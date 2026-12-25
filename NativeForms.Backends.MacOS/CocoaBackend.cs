@@ -184,7 +184,10 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// <c>+[NSEvent mouseLocation]</c> is in Cocoa's bottom-left screen space; it is flipped against the
   /// main display's height, the same flip <see cref="CocoaRuntime.TryScreenPoint"/> makes.
   /// </remarks>
-  public Point? GetCursorPosition() {
+  public Point? GetCursorPosition() => CursorPosition();
+
+  /// <summary>The pointer in top-left screen space, as <see cref="GetCursorPosition"/>.</summary>
+  internal static Point? CursorPosition() {
     var nsEvent = CocoaRuntime.objc_getClass("NSEvent");
     if (nsEvent == 0)
       return null;
@@ -942,9 +945,11 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// </summary>
   /// <remarks>
   /// <para>
-  /// The open popups get first refusal. A press outside the deepest one closes it and is swallowed,
-  /// which is what a pointer grab would do on the platforms that take one. The text box gets second
-  /// refusal, for the reason <see cref="CocoaTextBoxPeer.InterceptKey"/> gives: this is the only
+  /// The application's message filters see it first, as the Windows Forms loop offers them every message
+  /// (<see cref="CocoaMessageFilter"/>); a modal session offers only the presses and keys it peeks at. The open
+  /// popups get the next refusal. A press outside the deepest one closes it and is swallowed,
+  /// which is what a pointer grab would do on the platforms that take one. The text box comes after
+  /// them, for the reason <see cref="CocoaTextBoxPeer.InterceptKey"/> gives: this is the only
   /// place on this platform that stands ahead of the editor's own handling, so a key the toolkit
   /// consumes is one that is never sent on. A focused radio button is offered its keys the same way.
   /// </para>
@@ -961,7 +966,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   private static bool Intercept(nint theEvent) {
     try {
       CocoaWindowPeer.ObserveEvent(theEvent);
-      return CocoaPopupPeer.Intercept(theEvent) || CocoaWindowPeer.InterceptHelp(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent)
+      return CocoaMessageFilter.Filter(theEvent) || CocoaPopupPeer.Intercept(theEvent) || CocoaWindowPeer.InterceptHelp(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent)
           || CocoaRadioButtonPeer.InterceptKey(theEvent);
     } catch (Exception exception) when (Application.CatchesThreadExceptions) {
       // A handler the interception ran threw: reported like one from a callback, and the event consumed.

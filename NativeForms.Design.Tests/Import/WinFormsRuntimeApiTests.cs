@@ -284,6 +284,20 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void A_message_filter_converts_unguarded() {
+    var code = Converts("""
+          var filter = new Swallow();
+          Application.AddMessageFilter(filter);
+          Application.RemoveMessageFilter(filter);
+      """, """
+          class Swallow : IMessageFilter {
+            public bool PreFilterMessage(ref Message m) => m.Msg == 0x0100 && m.HWnd != IntPtr.Zero && m.LParam != IntPtr.Zero;
+          }
+      """);
+    Assert.That(code, Does.Contain("Application.AddMessageFilter(filter)").And.Contain("PreFilterMessage(ref Message m)"));
+  }
+
+  [Test]
   public void Form_dialog_members_convert_unguarded() {
     Converts("""
           using (var dialog = new Form()) {

@@ -182,8 +182,36 @@ What the WinForms-shaped runtime API (`Application.DoEvents`/`Idle`, `Screen`, `
 | `SendKeys` | `SendInput` | delivered to the focused control | delivered to the focused control |
 | Input languages | `GetKeyboardLayout`, `GetKeyboardLayoutList`, `SPI_GETDEFAULTINPUTLANG`; set with `ActivateKeyboardLayout` | the current culture; setting does nothing | as GTK |
 | `ThreadException` | every window message | timers, posted work and the core's events, not native signals | as GTK |
+| Message filters | every message the loops take from the queue | synthesized from GDK events | synthesized from `NSEvent`s |
 
 The macOS column is written and builds, but has not run on a Mac yet.
+
+### Message filters
+
+`Application.AddMessageFilter` sees a message before it is dispatched, and a filter that answers true
+swallows it. Win32 offers the real `MSG` of every message `Run`, a modal dialog's loop and `DoEvents`
+take from the queue, ahead of the toolkit's own mnemonic and help routing; a filter's changes to it are
+not dispatched. GTK (a GDK event handler in front of `gtk_main_do_event`) and Cocoa (the loop, in front
+of `sendEvent:`) have no window messages, so they synthesize the common input messages from their
+events, packed as Windows packs them, and swallowing one drops the whole platform event:
+
+| Message | `HWnd` | `wParam` | `lParam` | GTK 3 | Cocoa |
+|---|---|---|---|---|---|
+| `WM_KEYDOWN`, `WM_SYSKEYDOWN` with Alt | the focused control | the virtual key | 1, bit 29 with Alt, bit 30 on a repeat | key press | `keyDown` |
+| `WM_CHAR`, `WM_SYSCHAR` with Alt | the focused control | the typed character (Control+letter its control code) | as the key | after the key, when it types one | after the key, when it types one character |
+| `WM_KEYUP`, `WM_SYSKEYUP` with Alt | the focused control | the virtual key | `0xC0000001`, bit 29 with Alt | key release | `keyUp` |
+| `WM_MOUSEMOVE` | the control under the pointer | `MK_*` buttons, Shift, Control | client x, y | motion | moved and dragged |
+| `WM_L/R/M/XBUTTONDOWN`, `…UP` | as the move | as the move, after the event; `XBUTTON1`/`2` in the high word | client x, y | button press and release (buttons 1–3, 8, 9) | mouse down and up, `buttonNumber` 2–4 for the others |
+| `WM_L/R/M/XBUTTONDBLCLK` | as the move | as the press | client x, y | `GDK_2BUTTON_PRESS`, after a first press | a press with `clickCount` 2 |
+| `WM_MOUSEWHEEL`, `WM_MOUSEHWHEEL` | as the move | the delta (120 a notch) in the high word, `MK_*` in the low | screen x, y | scroll, discrete or smooth | `scrollWheel`, `scrollingDeltaY`/`X` |
+
+Only these messages exist on GTK and Cocoa: no `WM_PAINT`, `WM_TIMER`, `WM_SETFOCUS` or posted messages.
+`HWnd` is what `Control.Handle` answers for the control the message reaches (the `GtkWidget*` with the
+keyboard focus, or that owns the event's window; the first responder or the hit-tested `NSView*`).
+Nothing is synthesized while no filter is installed. A swallowed `WM_CHAR` swallows its key press too,
+because one platform event carries both. During a Cocoa modal dialog only presses and keys going down
+are offered. `GtkMessageFilterTests` puts real GDK events on the queue; the Cocoa column has not run on a
+Mac yet.
 
 ## Events the platform keeps
 

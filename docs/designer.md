@@ -2255,6 +2255,8 @@ becomes a `Uri` made of the toolkit's address string. `SetStyle` and `UpdateStyl
 the toolkit's canvas always works that way; `GetStyle` of any other style is reported (#578).
 Every toolkit control is `IDisposable` with an overridable `Dispose(bool)`, so a custom
 control's `Dispose(bool)` override and its `IsDisposed`, `Disposing` and `Disposed` uses stay as written (#578).
+`Application.AddMessageFilter`/`RemoveMessageFilter` and an `IMessageFilter` with its
+`PreFilterMessage(ref Message)` stay as written; GTK and Cocoa offer them the input messages they synthesize (#578).
 `tests/import-corpus/runtime` holds a sample
 that uses all of them, and `WinFormsRuntimeApi.baseline` counts, by symbol, what its conversion still
 guards or breaks; the count may only fall.

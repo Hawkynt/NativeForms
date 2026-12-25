@@ -44,6 +44,7 @@ public sealed partial class GtkBackend : IPlatformBackend {
       NativeMethods.gtk_init(0, 0);
       NormalizeFontDpi();
       HookThemeNotifications();
+      HookMessageFilters();
       _initialized = true;
     }
   }
