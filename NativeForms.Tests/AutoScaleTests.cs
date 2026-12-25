@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
+using Hawkynt.NativeForms.Backends;
 
 namespace Hawkynt.NativeForms.Tests;
 
@@ -333,5 +334,33 @@ internal sealed class AutoScaleTests {
       Assert.That(child.Margin, Is.EqualTo(new Padding(4)));
       Assert.That(child.Padding, Is.EqualTo(new Padding(8)));
     });
+  }
+  [Test]
+  public void Given_a_form_scaled_before_its_size_and_controls_are_set_then_they_keep_their_designed_pixels() {
+    // #650: a Windows Forms designer file without SuspendLayout() scales the form at AutoScaleMode = Font,
+    // before ClientSize and Controls.Add, which the import mirrors with PerformAutoScale() there. The
+    // corpus' binding form (designed at 10x25, run under 7x15) keeps its 800 x 450 client and its controls.
+    var backend = SegoeUi9();
+    BackendRegistry.Clear();
+    BackendRegistry.Register(backend);
+    try {
+      var form = new Form { AutoScaleDimensions = new SizeF(10f, 25f) };
+      form.PerformAutoScale();
+      form.AutoScaleMode = AutoScaleMode.Font;
+      form.PerformAutoScale();
+      var child = new Panel { Bounds = new(490, 246, 216, 31) };
+      form.ClientSize = new(800, 450);
+      form.Controls.Add(child);
+
+      Application.Run(form, backend);
+
+      Assert.Multiple(() => {
+        Assert.That(form.AutoScaleDimensions, Is.EqualTo(new SizeF(7f, 15f)), "scaled once, at the scaling point");
+        Assert.That(form.ClientSize, Is.EqualTo(new Size(800, 450)));
+        Assert.That(child.Bounds, Is.EqualTo(new Rectangle(490, 246, 216, 31)));
+      });
+    } finally {
+      BackendRegistry.Clear();
+    }
   }
 }

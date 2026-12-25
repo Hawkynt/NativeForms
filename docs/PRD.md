@@ -3764,6 +3764,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `AutoScaleMode.Font` against the designed `6×13` scales by 1; forms derived from a form of the
       project and user controls inherit it, .NET projects are left alone, and each form reports the
       change (`NetFrameworkFontImportTests`).
+- [x] A form whose layout is not suspended scales where Windows Forms scales (#650): Windows Forms scales
+      at once when `AutoScaleDimensions` or `AutoScaleMode` is set outside `SuspendLayout()`, before the
+      designer sets `ClientSize` and adds the controls, so they keep their designed pixels. The import
+      writes `this.PerformAutoScale();` after each such assignment of the form's own; a suspended layout
+      still scales when the form opens (`AutoScaleImportTests`, `AutoScaleTests`).
 - [x] Projects and files outside the selected folder (#585): a referenced project or solution entry
       that exists is copied with its folder and converted, the copy rooted at the common folder; a single
       included or imported file is copied alone; a missing referenced project or import is removed with
