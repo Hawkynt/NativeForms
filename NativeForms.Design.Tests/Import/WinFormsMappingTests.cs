@@ -82,10 +82,21 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
-  public void Given_AComboBoxColumn_Then_ItsChoiceMembersPointAtTheSelectors() {
+  public void Given_AComboBoxColumn_Then_ItsChoiceMembersKeepTheirNames() {
     foreach (var member in new[] { "DataSource", "DisplayMember", "ValueMember", "Items" })
-      Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", member), Has.Property("Kind").EqualTo(WinFormsMemberKind.Unsupported)
-          .And.Property("Note").Contains("Selector").Or.Property("Note").Contains("ValueSetter"), member);
+      Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", member), Has.Property("Kind").EqualTo(WinFormsMemberKind.Same)
+          .And.Property("Target").EqualTo(member), member);
+    Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", "DisplayMember")!.Note, Does.Contain("ItemDisplaySelector").And.Contain("ItemValueSelector"));
+  }
+
+  [Test]
+  public void Given_AComboBoxColumn_Then_HowItsListShowsCarriesOver() {
+    foreach (var member in new[] { "DisplayStyleForCurrentCellOnly", "DropDownWidth", "MaxDropDownItems", "Sorted" })
+      Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", member), Has.Property("Kind").EqualTo(WinFormsMemberKind.Same), member);
+    Assert.Multiple(() => {
+      Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", "DisplayStyle")!.Conversion, Is.EqualTo(WinFormsConversion.Enum));
+      Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", "AutoComplete")!.Kind, Is.EqualTo(WinFormsMemberKind.Unsupported));
+    });
   }
 
   [Test]

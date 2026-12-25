@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Globalization;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
@@ -9,7 +10,7 @@ namespace Hawkynt.NativeForms;
 /// covers every <see cref="DataGridViewColumnKind"/> — the kind-specific selectors are simply unused
 /// by the other kinds — which keeps the grid's paint switch free of per-cell objects.
 /// </summary>
-public sealed class DataGridViewColumn {
+public sealed partial class DataGridViewColumn {
   /// <summary>Creates a column bound to the given value selector.</summary>
   /// <param name="headerText">The text painted in the column header.</param>
   /// <param name="valueSelector">Maps a row item to the value shown in this cell (rendered via <c>ToString()</c>).</param>
@@ -38,6 +39,9 @@ public sealed class DataGridViewColumn {
 
   /// <summary>The column's index in its grid's <see cref="DataGridView.Columns"/>, or -1 outside a grid.</summary>
   public int Index => this.Owner?.IndexOf(this) ?? -1;
+
+  /// <summary>Whether <see cref="DataGridView.AutoGenerateColumns"/> made the column, so a new data source takes it away again.</summary>
+  internal bool IsGenerated;
 
   /// <summary>Whether the column reads its cell of an unbound row: made without a <see cref="ValueSelector"/>.</summary>
   internal bool IsUnbound { get; private set; }
@@ -98,6 +102,67 @@ public sealed class DataGridViewColumn {
       this.DisplayTextCache = null;
     }
   }
+
+  /// <summary>
+  /// The member of the row items the column shows and edits by name, as in WinForms; <c>""</c> (the default) for
+  /// none. Setting a name points <see cref="ValueSelector"/>, <see cref="ValueSetter"/> and <see cref="TextSetter"/> at
+  /// that member, found through the items' <c>[Bindable]</c> lookup (no reflection) and resolved once per item type;
+  /// an edit is parsed into the member's type. An item without the member shows nothing, and a read-only member
+  /// takes no edit. Selectors set afterwards replace these; <c>""</c> makes the column unbound again.
+  /// </summary>
+  public string DataPropertyName {
+    get => field ?? string.Empty;
+    set {
+      value ??= string.Empty;
+      if (value == this.DataPropertyName)
+        return;
+
+      field = value;
+      _boundType = null;
+      _boundMember = null;
+      if (value.Length > 0)
+        this.DataGridView?.OnColumnBound(this);
+      if (value.Length == 0) {
+        this.ValueSelector = NoValue;
+        this.IsUnbound = true;
+        this.ValueSetter = null;
+        this.TextSetter = null;
+        return;
+      }
+
+      this.ValueSelector = this.ReadBound;
+      this.ValueSetter = this.WriteBound;
+      this.TextSetter = this.WriteBound;
+    }
+  }
+
+  private Type? _boundType;
+  private BindableMember? _boundMember;
+
+  /// <summary>The <see cref="DataPropertyName"/> member of <paramref name="item"/>'s type, resolved for the last type seen.</summary>
+  private BindableMember? BoundMember(object item) {
+    var type = item.GetType();
+    if (_boundType != type) {
+      _boundMember = BindableMembers.FindBindable(item, this.DataPropertyName);
+      _boundType = type;
+    }
+
+    return _boundMember;
+  }
+
+  private object? ReadBound(object? item) => item is not null && this.BoundMember(item) is { } member ? member.GetValue(item) : null;
+
+  private void WriteBound(object? item, object? value) {
+    if (item is null || this.BoundMember(item) is not { IsReadOnly: false } member)
+      return;
+
+    var type = member.MemberType;
+    if (value is not null && !type.IsInstanceOfType(value) && type != typeof(object))
+      value = BindingFormatter.ParseObject(value, type, CultureInfo.CurrentCulture, null, BindingFormatter.DefaultDataSourceNullValue(type));
+    member.SetValue(item, value is DBNull ? null : value);
+  }
+
+  private void WriteBound(object? item, string text) => this.WriteBound(item, (object?)text);
 
   /// <summary>Optional selector producing a per-cell icon painted beside the text;
   /// <see langword="null"/> for none. <see cref="TextImageRelation"/> decides which side.</summary>

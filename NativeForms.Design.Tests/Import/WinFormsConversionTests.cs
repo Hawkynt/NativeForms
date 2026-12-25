@@ -2083,7 +2083,10 @@ internal sealed class WinFormsConversionTests {
 
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
-    var result = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+    var compilation = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+    // The [Bindable] generator runs in every converted project, as the toolkit package brings it.
+    CSharpGeneratorDriver.Create([new global::NativeForms.Generators.BindableMemberGenerator().AsSourceGenerator()])
+      .RunGeneratorsAndUpdateCompilation(compilation, out var result, out _);
     var errors = result.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
     Assert.That(errors, Is.Empty, string.Join("\n", errors) + "\n" + string.Join("\n", files.Values));
   }

@@ -2,9 +2,9 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 78
-members mapped: 1341
+members mapped: 1352
 members not mapped: 107
-members unsupported: 103
+members unsupported: 93
 types mapped: 92
 types partial: 17
 types unsupported: 9
@@ -152,18 +152,8 @@ member DataGridViewCell.Style: unsupported
 member DataGridViewCell.Tag: unsupported
 member DataGridViewCellStyle.DataSourceNullValue: unsupported
 member DataGridViewColumn.CellTemplate: unsupported
-member DataGridViewColumn.DataPropertyName: unsupported
 member DataGridViewColumn.HeaderCell: unsupported
 member DataGridViewComboBoxColumn.AutoComplete: unsupported
-member DataGridViewComboBoxColumn.DataSource: unsupported
-member DataGridViewComboBoxColumn.DisplayMember: unsupported
-member DataGridViewComboBoxColumn.DisplayStyle: unsupported
-member DataGridViewComboBoxColumn.DisplayStyleForCurrentCellOnly: unsupported
-member DataGridViewComboBoxColumn.DropDownWidth: unsupported
-member DataGridViewComboBoxColumn.Items: unsupported
-member DataGridViewComboBoxColumn.MaxDropDownItems: unsupported
-member DataGridViewComboBoxColumn.Sorted: unsupported
-member DataGridViewComboBoxColumn.ValueMember: unsupported
 member DataGridViewComboBoxEditingControl.EditingControlDataGridView: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlFormattedValue: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlRowIndex: not mapped

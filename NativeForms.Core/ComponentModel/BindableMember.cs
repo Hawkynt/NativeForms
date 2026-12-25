@@ -26,6 +26,12 @@ public abstract class BindableMember {
   /// <summary>The property name, as a binding's member path spells it.</summary>
   public string Name { get; }
 
+  /// <summary>The name shown for the property, as its <c>[DisplayName]</c> gives it; the <see cref="Name"/> without one.</summary>
+  public string DisplayName { get => field ?? this.Name; private init; }
+
+  /// <summary>Whether the property is shown, as its <c>[Browsable]</c> says; <see langword="true"/> without one. A grid generates no column for one that is not.</summary>
+  public bool IsBrowsable { get; private init; } = true;
+
   /// <summary>The property's type: what a value written through <see cref="SetValue"/> is parsed into.</summary>
   public abstract Type MemberType { get; }
 
@@ -61,14 +67,18 @@ public abstract class BindableMember {
   /// <param name="set">Writes the property; <see langword="null"/> for a read-only one.</param>
   /// <param name="addChanged">Subscribes to the property's change event, when it has one.</param>
   /// <param name="removeChanged">Removes that subscription.</param>
+  /// <param name="displayName">The name shown for the property; <see langword="null"/> for <paramref name="name"/>.</param>
+  /// <param name="browsable">Whether the property is shown (a grid generates a column for it).</param>
   public static BindableMember Create<TOwner, TValue>(
       string name,
       Func<TOwner, TValue> get,
       Action<TOwner, TValue>? set = null,
       Action<TOwner, EventHandler>? addChanged = null,
-      Action<TOwner, EventHandler>? removeChanged = null) {
+      Action<TOwner, EventHandler>? removeChanged = null,
+      string? displayName = null,
+      bool browsable = true) {
     ArgumentNullException.ThrowIfNull(get);
-    return new Typed<TOwner, TValue>(name, get, set, addChanged, removeChanged);
+    return new Typed<TOwner, TValue>(name, get, set, addChanged, removeChanged) { DisplayName = displayName!, IsBrowsable = browsable };
   }
 
   /// <summary>

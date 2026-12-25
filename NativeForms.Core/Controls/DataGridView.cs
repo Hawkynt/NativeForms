@@ -53,7 +53,6 @@ public partial class DataGridView : OwnerDrawnControl {
   private const int _MinColumnWidth = 8;
   private const int _ComboArrowRows = 5;
   private const int _ComboArrowZone = 16;
-  private const int _MaxComboPopupRows = 8;
   private const int _MaxListPopupRows = 12;
   private const int _CheckGlyphGap = 4;
 
@@ -1444,7 +1443,13 @@ public partial class DataGridView : OwnerDrawnControl {
       return SetSummaryText(column, column.CheckedItemsSelector?.Invoke(item));
 
     var value = this.CellValue(column, item);
-    if (column.Kind == DataGridViewColumnKind.ListBox && column.ItemDisplaySelector is { } display)
+    if (column.ItemValueSelector is not null && column.Kind is DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown or DataGridViewColumnKind.ListBox) {
+      // The cell holds a member of a choice: it shows that choice's text, as WinForms' DisplayMember.
+      var choices = column.Choices(item);
+      for (var i = 0; i < choices.Count; ++i)
+        if (Equals(column.ChoiceValue(choices[i]), value))
+          return ChoiceDisplayText(column, choices[i]);
+    } else if (column.Kind == DataGridViewColumnKind.ListBox && column.ItemDisplaySelector is { } display)
       return display(value);
 
     if (this.GetHandler(_cellFormattingEvent) is not null) {
@@ -2862,7 +2867,9 @@ public partial class DataGridView : OwnerDrawnControl {
       // combo and a single-select list, the joined set summary for the set-valued ones) plus the
       // drop affordance that says a list opens here.
       case DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.ListBox or DataGridViewColumnKind.CheckedListBox: {
-          var arrowZone = Math.Min(_ComboArrowZone, cellRect.Width);
+          var arrow = column.Kind != DataGridViewColumnKind.ComboBox
+            || column.ShowsDropDownArrow(modelIndex == this.SelectedRowIndex && _columns.IndexOf(column) == this.CurrentColumnIndex);
+          var arrowZone = arrow ? Math.Min(_ComboArrowZone, cellRect.Width) : 0;
           var textRect = new Rectangle(cellRect.X + _CellPadding, cellRect.Y, Math.Max(0, cellRect.Width - _CellPadding - arrowZone), cellRect.Height);
 
           // The rectangle already has the arrow zone taken out of it, so a value wider than what
@@ -2875,6 +2882,9 @@ public partial class DataGridView : OwnerDrawnControl {
               alignment);
 
           // The drop arrow: a themed triangle of stacked lines, like the ComboBox field's.
+          if (!arrow)
+            break;
+
           var centerX = cellRect.Right - arrowZone + (arrowZone / 2);
           var arrowTop = cellRect.Y + ((cellRect.Height - _ComboArrowRows) / 2);
           for (var i = 0; i < _ComboArrowRows; ++i)
@@ -3309,7 +3319,7 @@ public partial class DataGridView : OwnerDrawnControl {
         }
 
       case DataGridViewColumnKind.DomainUpDown: {
-          var choices = column.ItemsSelector!(item);
+          var choices = column.Choices(item);
           _editChoices = choices;
           var editor = new DomainUpDown { Bounds = cellBounds, TabStop = false };
           var current = this.CellValue(column, item);
@@ -3317,7 +3327,7 @@ public partial class DataGridView : OwnerDrawnControl {
             editor.Items.Add(ChoiceDisplayText(column, choices[i]));
 
           for (var i = 0; i < choices.Count; ++i)
-            if (Equals(choices[i], current)) {
+            if (Equals(column.ChoiceValue(choices[i]), current)) {
               editor.SelectedIndex = i;
               break;
             }
@@ -3408,10 +3418,11 @@ public partial class DataGridView : OwnerDrawnControl {
               if (!string.Equals(ChoiceDisplayText(column, choices[i]), text, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-              if (!this.ValidateCell(rowIndex, columnIndex, choices[i]))
+              var picked = column.ChoiceValue(choices[i]);
+              if (!this.ValidateCell(rowIndex, columnIndex, picked))
                 return false;
 
-              column.ValueSetter!(item, choices[i]);
+              column.ValueSetter!(item, picked);
               stored = true;
               break;
             }
@@ -3468,13 +3479,13 @@ public partial class DataGridView : OwnerDrawnControl {
   private static bool IsCellEditable(DataGridViewColumn column) => column.Kind switch {
     DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText
         => column.TextSetter is not null || column.IsUnbound || (column.ValueType is not null && column.ValueSetter is not null),
-    DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown => column.ItemsSelector is not null && column.ValueSetter is not null,
-    DataGridViewColumnKind.ListBox => column.ItemsSelector is not null && column.SelectionMode switch {
+    DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown => column.HasChoices && column.ValueSetter is not null,
+    DataGridViewColumnKind.ListBox => column.HasChoices && column.SelectionMode switch {
       global::Hawkynt.NativeForms.SelectionMode.None => false,
       global::Hawkynt.NativeForms.SelectionMode.One => column.ValueSetter is not null,
       _ => column.CheckedItemsSelector is not null && column.CheckedItemsSetter is not null,
     },
-    DataGridViewColumnKind.CheckedListBox => column.ItemsSelector is not null && column.CheckedItemsSelector is not null && column.CheckedItemsSetter is not null,
+    DataGridViewColumnKind.CheckedListBox => column.HasChoices && column.CheckedItemsSelector is not null && column.CheckedItemsSetter is not null,
     DataGridViewColumnKind.NumericUpDown => column.NumberSelector is not null && column.NumberSetter is not null,
     DataGridViewColumnKind.TimePicker => column.TimeSelector is not null && column.TimeSetter is not null,
     DataGridViewColumnKind.DateTime => column.DateSelector is not null && column.DateSetter is not null,
@@ -3924,16 +3935,16 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Opens the choice list of a <see cref="DataGridViewColumnKind.ComboBox"/> cell below
   /// the cell, hover starting on the current value.</summary>
   private void OpenComboPopup(IPlatformBackend backend, DataGridViewColumn column, object? item, Rectangle cellBounds) {
-    var choices = column.ItemsSelector!(item);
+    var choices = column.Choices(item);
     _editChoices = choices;
-    _editPopupRows = Math.Max(1, Math.Min(choices.Count, _MaxComboPopupRows));
-    _editPopupSize = new Size(cellBounds.Width, _editPopupRows * this.Theme.RowHeight);
+    _editPopupRows = Math.Max(1, Math.Min(choices.Count, column.MaxDropDownItems));
+    _editPopupSize = new Size(Math.Max(cellBounds.Width, column.DropDownWidth), _editPopupRows * this.Theme.RowHeight);
     _editPopupTop = 0;
 
     _editHoverIndex = -1;
     var current = this.CellValue(column, item);
     for (var i = 0; i < choices.Count; ++i)
-      if (Equals(choices[i], current)) {
+      if (Equals(column.ChoiceValue(choices[i]), current)) {
         _editHoverIndex = i;
         break;
       }
@@ -3953,7 +3964,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// view.
   /// </summary>
   private void OpenListPopup(IPlatformBackend backend, DataGridViewColumn column, object? item, Rectangle cellBounds) {
-    var choices = column.ItemsSelector!(item);
+    var choices = column.Choices(item);
     _editChoices = choices;
     _editPopupRows = Math.Max(1, Math.Min(choices.Count, _MaxListPopupRows));
     _editPopupSize = new Size(cellBounds.Width, _editPopupRows * this.Theme.RowHeight);
@@ -3980,7 +3991,7 @@ public partial class DataGridView : OwnerDrawnControl {
       _editItemStates = null;
       var current = this.CellValue(column, item);
       for (var i = 0; i < choices.Count; ++i)
-        if (Equals(choices[i], current)) {
+        if (Equals(column.ChoiceValue(choices[i]), current)) {
           _editHoverIndex = i;
           break;
         }
@@ -4237,11 +4248,12 @@ public partial class DataGridView : OwnerDrawnControl {
   private void CommitComboChoice(int index) {
     var rowIndex = _editRowIndex;
     var columnIndex = _editColumnIndex;
-    var choice = _editChoices![index];
+    var column = _columns[columnIndex];
+    var choice = column.ChoiceValue(_editChoices![index]);
     if (!this.ValidateCell(rowIndex, columnIndex, choice))
       return;
 
-    _columns[columnIndex].ValueSetter!(this.GetRowItem(rowIndex), choice);
+    column.ValueSetter!(this.GetRowItem(rowIndex), choice);
     this.InvalidateDisplayText(rowIndex);
     this.ReportStored(rowIndex, columnIndex, validated: true);
     this.EndEdit(rowIndex, columnIndex);
@@ -4458,10 +4470,10 @@ public partial class DataGridView : OwnerDrawnControl {
           // The mirror image of the cell's own summary: split it back on the separator and map
           // every piece onto a choice. One unknown piece fails the whole cell, so a partial set
           // is never written.
-          if (column.ItemsSelector is null || column.CheckedItemsSetter is not { } setter)
+          if (!column.HasChoices || column.CheckedItemsSetter is not { } setter)
             return false;
 
-          var choices = column.ItemsSelector(item);
+          var choices = column.Choices(item);
           var pieces = text.Split(',');
           var states = new bool[choices.Count];
           for (var p = 0; p < pieces.Length; ++p) {
@@ -4504,18 +4516,19 @@ public partial class DataGridView : OwnerDrawnControl {
         }
 
       case DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown or DataGridViewColumnKind.ListBox: {
-          if (column.ItemsSelector is null || column.ValueSetter is not { } setter)
+          if (!column.HasChoices || column.ValueSetter is not { } setter)
             return false;
 
-          var choices = column.ItemsSelector(item);
+          var choices = column.Choices(item);
           for (var i = 0; i < choices.Count; ++i) {
             if (!string.Equals(ChoiceDisplayText(column, choices[i]), text, StringComparison.Ordinal))
               continue;
 
-            if (!this.ValidateCell(rowIndex, columnIndex, choices[i]))
+            var picked = column.ChoiceValue(choices[i]);
+            if (!this.ValidateCell(rowIndex, columnIndex, picked))
               return false;
 
-            setter(item, choices[i]);
+            setter(item, picked);
             return true;
           }
 

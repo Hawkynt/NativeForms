@@ -16,6 +16,18 @@ internal sealed class WinFormsListBindings {
 
   /// <summary>The project's classes to mark <c>[Bindable]</c>, by full name.</summary>
   public HashSet<string> Bindable { get; } = new(StringComparer.Ordinal);
+
+  /// <summary>The grid each designer grid column is added to (<c>grid.Columns.Add</c>, <c>AddRange</c>), by the column's field.</summary>
+  public Dictionary<ISymbol, ISymbol> ColumnGrids { get; } = new(SymbolEqualityComparer.Default);
+
+  /// <summary>The combo box columns given a constant <c>DisplayMember</c>, and those given a <c>ValueMember</c>: WinForms takes either for the other.</summary>
+  public HashSet<ISymbol> DisplayMembers { get; } = new(SymbolEqualityComparer.Default);
+
+  /// <inheritdoc cref="DisplayMembers"/>
+  public HashSet<ISymbol> ValueMembers { get; } = new(SymbolEqualityComparer.Default);
+
+  /// <summary>The grids given <c>AutoGenerateColumns = false</c>, which generate no columns.</summary>
+  public HashSet<ISymbol> ManualColumns { get; } = new(SymbolEqualityComparer.Default);
 }
 
 // ListControl.DisplayMember/ValueMember and BindingSource: Windows Forms binds by member name through
@@ -25,6 +37,7 @@ internal sealed class WinFormsListBindings {
 // generator writes the lookup; whatever stays unknown is reported.
 internal sealed partial class WinFormsRewriter {
   private const string Bindable = "global::" + Toolkit + ".Bindable";
+  private const string ComboColumn = "DataGridViewComboBoxColumn";
 
   /// <summary>The project's list bindings, found by <see cref="ListBindings"/>; set by the converter.</summary>
   internal WinFormsListBindings? Lists { get; init; }
@@ -44,9 +57,13 @@ internal sealed partial class WinFormsRewriter {
   /// </summary>
   internal static WinFormsListBindings ListBindings(CSharpCompilation compilation, IEnumerable<SyntaxTree> trees, MigrationReport report) {
     var bindings = new Dictionary<ISymbol, ListBinding>(SymbolEqualityComparer.Default);
+    var columnGrids = new Dictionary<ISymbol, ISymbol>(SymbolEqualityComparer.Default);
     var named = new List<(ISymbol Receiver, SyntaxNode Where, SemanticModel Model)>();
+    var grids = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+    var result = new WinFormsListBindings();
     foreach (var tree in trees) {
       var model = compilation.GetSemanticModel(tree);
+      CollectColumnGrids(tree, model, columnGrids);
       foreach (var assignment in tree.GetRoot().DescendantNodes().OfType<AssignmentExpressionSyntax>()) {
         if (!assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) || assignment.Left is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: var member } left
             || ListKind(model, left.Expression) is not { } kind || model.GetSymbolInfo(left.Expression).Symbol is not { } receiver)
@@ -59,9 +76,17 @@ internal sealed partial class WinFormsRewriter {
           case "DataSource":
             binding.Sources.Add(assignment.Right);
             binding.Model = model;
+            if (kind == "DataGridView")
+              grids.Add(receiver);
             break;
-          case "DataMember" when kind == "BindingSource" && model.GetConstantValue(assignment.Right).Value is string dataMember:
+          case "DataMember" when kind is "BindingSource" or "DataGridView" && model.GetConstantValue(assignment.Right).Value is string dataMember:
             binding.DataMember = dataMember;
+            break;
+          case "AutoGenerateColumns" when kind == "DataGridView" && model.GetConstantValue(assignment.Right).Value is false:
+            result.ManualColumns.Add(receiver);
+            break;
+          case "DisplayMember" or "ValueMember" when kind == ComboColumn && model.GetConstantValue(assignment.Right).Value is string { Length: > 0 }:
+            (member == "DisplayMember" ? result.DisplayMembers : result.ValueMembers).Add(receiver);
             break;
           case "Sort" or "Filter" when kind == "BindingSource":
           case "DisplayMember" or "ValueMember" when kind != "BindingSource" && model.GetConstantValue(assignment.Right).Value is not string:
@@ -72,7 +97,9 @@ internal sealed partial class WinFormsRewriter {
       }
     }
 
-    var result = new WinFormsListBindings();
+    foreach (var (column, grid) in columnGrids)
+      result.ColumnGrids[column] = grid;
+
     var resolving = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
     foreach (var receiver in bindings.Keys)
       if (ItemType(receiver, bindings, compilation, resolving, result) is { } item)
@@ -80,6 +107,11 @@ internal sealed partial class WinFormsRewriter {
 
     foreach (var (receiver, where, model) in named)
       MarkByName(result.ItemTypes.GetValueOrDefault(receiver), where, model, result, report);
+
+    // A grid that generates its columns reads its items' member list, which the [Bindable] lookup serves.
+    foreach (var grid in grids)
+      if (!result.ManualColumns.Contains(grid) && BindableClass(result.ItemTypes.GetValueOrDefault(grid)) is { } bindable)
+        result.Bindable.Add(bindable);
 
     CollectDataBindings(compilation, trees, result);
 
@@ -90,13 +122,35 @@ internal sealed partial class WinFormsRewriter {
   private static string? ListKind(SemanticModel model, ExpressionSyntax receiver) {
     var type = model.GetTypeInfo(receiver).Type;
     if (type is null or { TypeKind: TypeKind.Error })
-      return type?.Name is "ListBox" or "ComboBox" or "CheckedListBox" or "BindingSource" ? type.Name : null; // no reference pack: go by the name
+      return type?.Name is "ListBox" or "ComboBox" or "CheckedListBox" or "BindingSource" or "DataGridView" or ComboColumn ? type.Name : null; // no reference pack: go by the name
 
     for (var t = type; t is not null; t = t.BaseType)
-      if (t.ContainingNamespace?.ToDisplayString() == Forms && t.Name is "ListControl" or "BindingSource")
+      if (t.ContainingNamespace?.ToDisplayString() == Forms && t.Name is "ListControl" or "BindingSource" or "DataGridView" or ComboColumn)
         return t.Name;
 
     return null;
+  }
+
+  /// <summary>Notes the grid of each column a <c>grid.Columns.Add(column)</c> or <c>grid.Columns.AddRange(new[] { … })</c> adds.</summary>
+  private static void CollectColumnGrids(SyntaxTree tree, SemanticModel model, Dictionary<ISymbol, ISymbol> into) {
+    foreach (var invocation in tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>()) {
+      if (invocation.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Add" or "AddRange" or "Insert" } call
+          || call.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Columns" } columns
+          || ListKind(model, columns.Expression) != "DataGridView" || model.GetSymbolInfo(columns.Expression).Symbol is not { } grid)
+        continue;
+
+      foreach (var argument in invocation.ArgumentList.Arguments) {
+        IEnumerable<ExpressionSyntax> added = argument.Expression switch {
+          ArrayCreationExpressionSyntax { Initializer: { } initializer } => initializer.Expressions,
+          ImplicitArrayCreationExpressionSyntax implicitArray => implicitArray.Initializer.Expressions,
+          CollectionExpressionSyntax collection => collection.Elements.OfType<ExpressionElementSyntax>().Select(static e => e.Expression),
+          var single => [single],
+        };
+        foreach (var column in added)
+          if (model.GetSymbolInfo(column).Symbol is IFieldSymbol or IPropertySymbol or ILocalSymbol && model.GetSymbolInfo(column).Symbol is { } symbol)
+            into.TryAdd(symbol, grid);
+      }
+    }
   }
 
   private static ITypeSymbol? ItemType(ISymbol receiver, Dictionary<ISymbol, ListBinding> bindings, CSharpCompilation compilation, HashSet<ISymbol> resolving, WinFormsListBindings result) {
@@ -226,16 +280,26 @@ internal sealed partial class WinFormsRewriter {
   /// gains the <c>NewItemFactory</c> Windows Forms' <c>AddNew</c> stands in for.
   /// </summary>
   private string[]? ListBindingStatement(ExpressionSyntax expression) {
-    if (expression is not AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: var member } left } assignment
-        || member is not ("DisplayMember" or "ValueMember" or "DataSource") || ListKind(model, left.Expression) is not { } kind)
+    if (expression is not AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: var member } left } assignment)
+      return null;
+    if (member == "DataPropertyName" && this.IsGridColumn(left.Expression))
+      return this.DataPropertyStatement(assignment, left.Expression);
+    if (member is not ("DisplayMember" or "ValueMember" or "DataSource") || ListKind(model, left.Expression) is not { } kind)
       return null;
 
     if (member == "DataSource")
-      return kind == "BindingSource" && assignment.Right is TypeOfExpressionSyntax typeOf ? this.ItemFactory(assignment, typeOf, left.Expression) : null;
+      return kind switch {
+        "BindingSource" when assignment.Right is TypeOfExpressionSyntax typeOf => this.ItemFactory(assignment, typeOf, left.Expression),
+        "DataGridView" => this.GridDataSourceStatement(assignment, left.Expression),
+        _ => null,
+      };
     if (kind == "BindingSource" || model.GetConstantValue(assignment.Right).Value is not string name || name.Length == 0)
       return null;
 
     var item = model.GetSymbolInfo(left.Expression).Symbol is { } symbol ? this.Lists?.ItemTypes.GetValueOrDefault(symbol) : null;
+    if (kind == ComboColumn)
+      return this.ChoiceMemberStatement(assignment, left.Expression, member, name, item);
+
     var method = member == "DisplayMember" ? "SetDisplayMember" : "SetValueMember";
     var field = name[(name.LastIndexOf('.') + 1)..];
     if (item is null) {
@@ -256,6 +320,145 @@ internal sealed partial class WinFormsRewriter {
 
     this.Record(assignment, member, $"Bound through a typed selector over {item.Name}, with no lookup at run time.");
     return [$"{this.Visit(left.Expression)}.{method}(static ({type} item) => {read}, {SymbolDisplay.FormatLiteral(name, quote: true)});"];
+  }
+
+  /// <summary>
+  /// A combo box column's <c>DisplayMember</c> or <c>ValueMember</c> over a known choice type: the compiled
+  /// <c>ItemDisplaySelector</c> or <c>ItemValueSelector</c>, and the other one too when the column names only this
+  /// member, as WinForms takes either for the other. Reported, and left to the <c>[Bindable]</c> lookup, otherwise.
+  /// </summary>
+  private string[]? ChoiceMemberStatement(AssignmentExpressionSyntax assignment, ExpressionSyntax column, string member, string name, ITypeSymbol? item) {
+    var selector = member == "DisplayMember" ? "ItemDisplaySelector" : "ItemValueSelector";
+    if (item is null) {
+      this.Record(assignment, member, $"The choices' item type of {column} is not known here (its DataSource is not a typed BindingSource, a typed list or a DataTable the importer can follow), so \"{name}\" resolves at run time through the choices' [Bindable] lookup: mark the item class [Bindable], or set the column's {selector}.", MigrationOutcome.NeedsAttention);
+      return null;
+    }
+
+    string read;
+    if (item.ToDisplayString() == "System.Data.DataRowView")
+      read = $"((global::System.Data.DataRowView)item!)[{SymbolDisplay.FormatLiteral(name, quote: true)}]";
+    else if (CodeNames.IsValid(name) && FindProperty(item, name) is not null)
+      read = $"(({item.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)})item!).{CodeNames.Escape(name)}";
+    else {
+      this.Record(assignment, member, $"{item.ToDisplayString()} has no public readable property \"{name}\", so each choice would stand for itself; check the member name.", MigrationOutcome.NeedsAttention);
+      return null;
+    }
+
+    var target = this.Visit(column)!.ToString();
+    var display = $"{target}.ItemDisplaySelector = static item => global::System.Convert.ToString({read}, global::System.Globalization.CultureInfo.CurrentCulture) ?? \"\";";
+    var value = $"{target}.ItemValueSelector = static item => {read};";
+    var symbol = model.GetSymbolInfo(column).Symbol;
+    var other = member == "DisplayMember" ? this.Lists?.ValueMembers : this.Lists?.DisplayMembers;
+    var alone = symbol is null || other?.Contains(symbol) != true;
+    this.Record(assignment, member, alone
+      ? $"Bound through compiled selectors over {item.Name}: the choice's {name} is its text and its value, as WinForms takes one member for the other."
+      : $"Bound through a compiled {selector} over {item.Name}, with no lookup at run time.");
+    return member == "DisplayMember"
+      ? alone ? [display, value] : [display]
+      : alone ? [value, display] : [value];
+  }
+
+  /// <summary>
+  /// <c>grid.DataSource = source</c> on a grid that generates its columns (<c>AutoGenerateColumns</c>): over an item class
+  /// of the project, marked <c>[Bindable]</c>, the columns are made for its type at once (<c>GenerateColumnsFor&lt;T&gt;</c>),
+  /// as WinForms shows the headers of an empty typed list; a <c>DataTable</c> is generated from at run time; any other
+  /// item type is reported, since the grid finds no member list for it.
+  /// </summary>
+  private string[]? GridDataSourceStatement(AssignmentExpressionSyntax assignment, ExpressionSyntax grid) {
+    if (assignment.Right.IsKind(SyntaxKind.NullLiteralExpression) || model.GetSymbolInfo(grid).Symbol is not { } symbol || this.Lists is not { } lists
+        || lists.ManualColumns.Contains(symbol))
+      return null;
+
+    var item = lists.ItemTypes.GetValueOrDefault(symbol);
+    if (item?.ToDisplayString() == "System.Data.DataRowView")
+      return null;
+
+    if (BindableClass(item) is null) {
+      this.Record(assignment, "AutoGenerateColumns", item is null
+        ? $"The item type of {grid} is not known here, so the columns AutoGenerateColumns makes come from the items at run time: only from [Bindable] items (or a DataTable); mark the item class [Bindable], or add the columns."
+        : $"{item.ToDisplayString()} is not a class of this project the importer can mark [Bindable], so AutoGenerateColumns finds no members to make columns from; implement IBindableItem on it, or add the columns.",
+        MigrationOutcome.NeedsAttention);
+      return null;
+    }
+
+    var type = item!.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+    var target = this.Visit(grid)!.ToString();
+    this.Record(assignment, "AutoGenerateColumns", $"The columns of {item.Name} are generated from its [Bindable] member list, with no reflection.");
+    return [$"{target}.DataSource = {this.Visit(assignment.Right)};", $"{target}.GenerateColumnsFor<{type}>();"];
+  }
+
+  /// <summary>Whether <paramref name="receiver"/> is a WinForms grid column.</summary>
+  private bool IsGridColumn(ExpressionSyntax receiver) {
+    for (var t = model.GetTypeInfo(receiver).Type; t is not null and not { TypeKind: TypeKind.Error }; t = t.BaseType)
+      if (t.Name == "DataGridViewColumn" && t.ContainingNamespace?.ToDisplayString() == Forms)
+        return true;
+
+    return false;
+  }
+
+  /// <summary>
+  /// <c>column.DataPropertyName = "Member"</c>: the column reads the member of the grid's item type through a compiled
+  /// selector and stores edits through a compiled setter (<c>TextSetter</c> for a string, <c>ValueSetter</c> with
+  /// <c>ValueType</c> otherwise); a <c>DataTable</c> row by column name. Reported, and left as it is, when the grid's item
+  /// type is not known or has no such member; the name then resolves at run time through the items' <c>[Bindable]</c> lookup.
+  /// </summary>
+  private string[]? DataPropertyStatement(AssignmentExpressionSyntax assignment, ExpressionSyntax column) {
+    const string Member = "DataPropertyName";
+    if (model.GetConstantValue(assignment.Right).Value is not string name || name.Length == 0)
+      return null;
+
+    var target = this.Visit(column)!.ToString();
+    var lists = this.Lists;
+    if (model.GetSymbolInfo(column).Symbol is not { } symbol || lists?.ColumnGrids.GetValueOrDefault(symbol) is not { } grid) {
+      this.Record(assignment, Member, $"{column} is not added to a grid's Columns here, so the item type it reads \"{name}\" from is not known; the name resolves at run time through the items' [Bindable] lookup: mark the item type [Bindable], or set the column's ValueSelector (and TextSetter or ValueSetter).", MigrationOutcome.NeedsAttention);
+      return null;
+    }
+
+    var gridName = grid.ContainingType is not null && grid is IFieldSymbol or IPropertySymbol ? "this." + grid.Name : grid.Name;
+    if (lists.ItemTypes.GetValueOrDefault(grid) is not { } item) {
+      this.Record(assignment, Member, $"The item type of {gridName} is not known here (its DataSource is not a typed BindingSource, a typed list or a DataTable the importer can follow), so \"{name}\" resolves at run time through the items' [Bindable] lookup: mark the item type [Bindable], or set the column's ValueSelector (and TextSetter or ValueSetter).", MigrationOutcome.NeedsAttention);
+      return null;
+    }
+
+    if (item.ToDisplayString() == "System.Data.DataRowView") {
+      var key = SymbolDisplay.FormatLiteral(name, quote: true);
+      const string View = "global::System.Data.DataRowView";
+      const string Row = "global::System.Data.DataRow";
+      this.Record(assignment, Member, $"Bound to the data row's \"{name}\" column through compiled selectors, with no lookup by reflection.");
+      return [
+        $"{target}.{Member} = {key};",
+        $"{target}.ValueSelector = static item => item switch {{ {View} __view => __view[{key}], {Row} __row => __row[{key}], _ => null }};",
+        $"{target}.ValueSetter = static (item, value) => {{ if (item is {View} __view) __view[{key}] = value ?? global::System.DBNull.Value; else if (item is {Row} __row) __row[{key}] = value ?? global::System.DBNull.Value; }};",
+        $"{target}.TextSetter = static (item, text) => {{ if (item is {View} __view) __view[{key}] = text; else if (item is {Row} __row) __row[{key}] = text; }};",
+      ];
+    }
+
+    if (!CodeNames.IsValid(name) || FindProperty(item, name) is not { } property) {
+      this.Record(assignment, Member, $"{item.ToDisplayString()} has no public readable property \"{name}\", so the column would show nothing; check the member name.", MigrationOutcome.NeedsAttention);
+      return null;
+    }
+
+    var type = item.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+    var read = $"(({type})item!).{CodeNames.Escape(name)}";
+    // The name stays too: the grid's generated columns leave out the fields its own columns bind by name.
+    var lines = new List<string> { $"{target}.{Member} = {SymbolDisplay.FormatLiteral(name, quote: true)};", $"{target}.ValueSelector = static item => {read};" };
+    var writable = property.SetMethod is { DeclaredAccessibility: Accessibility.Public, IsInitOnly: false } && !item.IsValueType;
+    if (writable && property.Type.SpecialType == SpecialType.System_String) {
+      lines.Add($"{target}.TextSetter = static (item, text) => {read} = text;");
+      lines.Add($"{target}.ValueSetter = static (item, value) => {read} = (string)value!;");
+    } else if (!writable) {
+      lines.Add($"{target}.ValueSetter = null;");
+      lines.Add($"{target}.TextSetter = null;");
+    } else {
+      var valueType = property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat); // int, int?, global::System.DateTime
+      lines.Add($"{target}.ValueType = typeof({valueType});");
+      lines.Add($"{target}.ValueSetter = static (item, value) => {read} = ({valueType})value!;");
+    }
+
+    this.Record(assignment, Member, writable
+      ? $"Bound to {item.Name}.{name} through a compiled selector and setter, with no lookup by reflection."
+      : $"Bound to {item.Name}.{name} through a compiled selector; the property has no public setter, so the column is display-only.");
+    return [.. lines];
   }
 
   /// <summary><c>DataSource = typeof(T)</c>, and the factory <c>AddNew</c> takes its new item from, when <c>T</c> has a public parameterless constructor.</summary>

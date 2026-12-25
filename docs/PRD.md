@@ -1156,7 +1156,14 @@ strategy (may differ per platform; note exceptions inline).
         and row header cells (`DataGridViewSelectionModeTests`); [x] `SelectedRows`/`SelectedCells`/`SelectedColumns` in the WinForms
         order over row and cell views, `DataGridViewColumn.Name` (`DataGridViewSelectedCollectionsTests`);
         [x] column `Visible`, `ToolTipText`, `Tag`, the check column's `ThreeState`/`TrueValue`/`FalseValue`/`IndeterminateValue`
-        and the button and link caption (`Text`, `UseColumnTextForValue`) (#449, `DataGridViewColumnMembersTests`)
+        and the button and link caption (`Text`, `UseColumnTextForValue`), and `DataPropertyName` through the items'
+        `[Bindable]` lookup (#449, `DataGridViewColumnMembersTests`); [x] combo box column choices from `Items` or
+        `DataSource`, a cell holding the `ItemValueSelector` member of its choice and showing its text, `DisplayMember`/`ValueMember`
+        by name, `Sorted`, `MaxDropDownItems`, `DropDownWidth`, `DisplayStyle`/`DisplayStyleForCurrentCellOnly`
+        (#449, `DataGridViewComboBoxColumnChoicesTests`); [x] a `BindingSource` data source is followed:
+        its list changes add, remove and repaint rows (#449, `DataGridViewBindingSourceFollowTests`); [x] `AutoGenerateColumns`
+        with WinForms' rules from the `[Bindable]` member list or a `DataTable`'s columns, `GenerateColumnsFor<T>`
+        (#449, `DataGridViewAutoGenerateColumnsTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
@@ -3521,9 +3528,22 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `…Given_AMemberOnlyCodeSets…`, `…Given_ASettableMemberOntoAGetterOnlyOne…`).
 - [x] Grid column types (#449): `DataGridViewColumn` and the text box, check box, combo box, button, image and link
       columns have entries onto the toolkit `DataGridViewColumn`, describing the rewriter's unbound column of the
-      matching `Kind`; header, size, sort, style, frozen and `ValueType` members carry over, the ones bound by name
-      (`DataPropertyName`, the combo box's `DataSource`/`DisplayMember`/`ValueMember`/`Items`) are unsupported with
-      the selector to use (`WinFormsMappingTests.Given_AGridColumnType…`, `…Given_AComboBoxColumn…`).
+      matching `Kind`; header, size, sort, style, frozen and `ValueType` members carry over, and so do the combo
+      box's `DataSource`/`DisplayMember`/`ValueMember`/`Items` (`WinFormsMappingTests.Given_AGridColumnType…`,
+      `…Given_AComboBoxColumn…`).
+- [x] Grid column `DataPropertyName` (#449): over a known item type (a typed `BindingSource` or list, a `DataTable` row
+      by column name) it becomes the column's compiled `ValueSelector`, with `TextSetter` or `ValueSetter` and
+      `ValueType` for edits; otherwise it stays, resolved through the items' `[Bindable]` lookup, and is reported
+      with the reason (`BoundColumnImportTests`).
+- [x] Grid combo box column choices (#449): `DisplayMember`/`ValueMember` over a known choice type (the column's typed
+      `BindingSource` or list, a `DataTable` by column name) become the compiled `ItemDisplaySelector` and
+      `ItemValueSelector`, one standing in for the other as in WinForms; otherwise they stay, resolved through the
+      choices' `[Bindable]` lookup, and are reported; `DataSource`, `Items`, `Sorted`, `MaxDropDownItems`, `DropDownWidth` and
+      `DisplayStyle`/`DisplayStyleForCurrentCellOnly` carry over; `AutoComplete` stays unsupported, as the popup has no text field
+      (`BoundColumnImportTests`, `WinFormsMappingTests.Given_AComboBoxColumn…`).
+- [x] Grid `AutoGenerateColumns` (#449): a grid bound to a project class marks it `[Bindable]` and makes its columns
+      with `GenerateColumnsFor<T>`; a bound designer column keeps its `DataPropertyName`, so no field gets a second column;
+      an item type the importer cannot follow is reported (`BoundColumnImportTests`).
 - [x] `docs/winforms-import.md` generated from the table (mapped, partial, unsupported per type, with
       properties and events, and the missing types); a test fails when it is stale.
 - [x] Follow-up issues for the NativeForms controls the table lists as missing (#347 to #354).

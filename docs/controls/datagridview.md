@@ -77,7 +77,7 @@ Inherits the common members of [`Control`](control.md).
 | `CurrentCell` | `DataGridViewCell?` | `null` | The current cell as a view, or `null`. Setting a cell makes its row the selected row and its column the current column; `null` leaves no current cell; a cell of another grid throws `ArgumentException`. |
 | `CurrentCellAddress` | `Point` (get) | `(-1, -1)` | The current cell as (column, row): `CurrentColumnIndex` and `SelectedRowIndex`, or (-1, -1) without a current row. |
 | `CurrentColumnIndex` | `int` | `0` | The column keyboard activation (Space/Enter) and F2 target; follows the last clicked cell. |
-| `DataSource` | `object?` | `null` | Replaces `Items` with the source's rows in one change (one-way snapshot, not a live view): any sequence, an `IListSource`, a `BindingSource`, or the list `DataMember` names; a single object is one row. Reads back what was last assigned. |
+| `DataSource` | `object?` | `null` | Replaces `Items` with the source's rows in one change: any sequence, an `IListSource`, a `BindingSource`, or the list `DataMember` names; a single object is one row. A `BindingSource` (without `DataMember`) is followed: its list changes refill the rows, an item change repaints them, and `Rows.Remove`/`Clear` remove from its list; any other source is a snapshot. Reads back what was last assigned. |
 | `DataMember` | `string` | `""` | The member of `DataSource` whose list the grid shows (over a `BindingSource`, the list of its current item), resolved through the items' `[Bindable]` lookup; read when the data source or the member is set. Raises `DataMemberChanged`. |
 | `EditingControl` | `Control?` (get) | `null` | The hosted editor while a `Text`/`MaskedText`/`NumericUpDown`/`TimePicker`/`DomainUpDown` cell edits; popup and dialog kinds host no child control. |
 | `EditMode` | `DataGridViewEditMode` | `EditOnKeystrokeOrF2` | How cells enter edit mode: keystroke/F2/double-click (default), `EditOnEnter` (a cell edits as soon as it becomes current), or `EditProgrammatically` (only `BeginEdit`). |
@@ -105,6 +105,7 @@ Inherits the common members of [`Control`](control.md).
 | `RowHeaderWidthSizeMode` | `DataGridViewRowHeadersWidthSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the row headers' right edge, `DisableResizing` does not; the `AutoSize…` modes size the column to the marker (row headers carry no text). |
 | `RowHeight` | `int` | font line + 9 | Pixel height of a data row: once realized, a line of the theme's font plus 9 pixels, as WinForms sizes its rows; the theme row height before. |
 | `RowHeightSelector` | `Func<object?, int?>?` | `null` | Explicit pixel height for a row. A null result allows automatic sizing. |
+| `AutoGenerateColumns` | `bool` | `true` | Whether binding `DataSource` makes a column for each field of the items that no column binds by `DataPropertyName`, as in WinForms: the items' public readable properties in declaration order through their `[Bindable]` member list (no reflection), or a `DataTable`'s or `DataView`'s columns. Each is named after its field, headed with its `[DisplayName]` (else its name), typed with `ValueType` and read-only for a read-only field; `[Browsable(false)]` and list-valued fields get none; `bool` and `CheckState` get a check box column. A new source replaces the generated columns; an emptied list keeps them; a column of the grid's own that binds a field later takes the generated one's place. Turning it off keeps the columns made so far. |
 | `AutoSize` | `bool` | `false` | Whether the container sizes the grid to its row headers and columns across and its header row and rows down, plus the border, so no scroll bar shows. Offered to the designer, where Windows Forms hides it on a grid. |
 | `AutoSizeColumnsMode` | `DataGridViewAutoSizeColumnMode` | `None` | The auto-size mode of every column whose own `AutoSizeMode` is `None`. |
 | `AutoSizeRowsMode` | `DataGridViewAutoSizeRowsMode` | `None` | `AllCells` grows each row from `RowHeight` to fit the tallest wrapped plain text cell. The grid measures rows on demand, using the current font and column width. Virtual scroll ranges still use estimated heights. |
@@ -183,6 +184,7 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | Method | Description |
 |---|---|
 | `BeginEdit(rowIndex, columnIndex)` | Puts the cell into edit mode; returns whether it did (see *Cell editing*). |
+| `GenerateColumnsFor<T>()` | Makes the columns `AutoGenerateColumns` makes for items of a `[Bindable]` type `T` before any item is there, so an empty typed list shows its headers; does nothing while `AutoGenerateColumns` is off. |
 | `ClearSelection()` | Deselects everything; the current cell stays (in a single-row `FullRowSelect` grid the selected row is the current row, so it goes). |
 | `CancelEdit()` | Leaves edit mode without writing, still raising `CellEndEdit`. |
 | `CommitEdit()` | Validates and writes the active edit; `false` means a `CellValidating` veto kept the cell editing. A no-op returning `true` while nothing edits. |
@@ -242,6 +244,7 @@ Core members:
 | `Tag` | `object?` | `null` | Data of the caller's own. |
 | `ToolTipText` | `string` | `""` | The column header's tip, shown while `ShowCellToolTips` is on. |
 | `TooltipSelector` | `Func<object?, string?>?` | `null` | Per-cell tooltip text, surfaced through `GetCellTooltip`. |
+| `DataPropertyName` | `string` | `""` | The item member the column shows and edits by name, found through the items' `[Bindable]` lookup (no reflection): sets `ValueSelector`, `ValueSetter` and `TextSetter`, parsing an edit into the member's type. An item without the member shows nothing; a read-only member takes no edit. Selectors set later replace these; `""` makes the column unbound again. |
 | `ValueSelector` | `Func<object?, object?>` | ctor | Maps a row item to the cell value, rendered via `ToString()`. |
 | `Visible` | `bool` | `true` | A hidden column takes no space, paints, hit-tests and copies nothing; the current cell leaves it. |
 | `ValueType` | `Type?` | `null` | The type a text edit stores: the text is converted to it (with the cell's `FormatProvider` and `NullValue`) and stored through `ValueSetter`; it is `CellParsing`'s `DesiredType`. `null` stores the text through `TextSetter`. |
@@ -262,7 +265,14 @@ Kind-specific content and editing members:
 | `EnabledSelector` | `Func<object?, bool>?` | `Button` | Whether the button is enabled; `null` means always. Disabled buttons grey their text and raise no `CellContentClick`. |
 | `ImagesSelector` | `Func<object?, IReadOnlyList<IImage>>?` | `MultiImage` | The icons painted side by side. Return a cached list — the selector runs on the paint path. |
 | `ItemDisplaySelector` | `Func<object?, string>?` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | A choice's display text in the popup. `null` falls back to `ToString()`. For the two list kinds it also shapes the closed cell's text, so writing it drops the cached display text. |
-| `ItemsSelector` | `Func<object?, IReadOnlyList<object?>>?` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | The choices the popup (or spinner) offers. Return a cached list; required to enter edit mode. |
+| `ItemsSelector` | `Func<object?, IReadOnlyList<object?>>?` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | The choices the popup (or spinner) offers, per row. Return a cached list. Without it the choices are `DataSource`'s, else `Items`; one of the three is required to enter edit mode. |
+| `Items` | `ObservableList<object?>` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | The choices while neither `ItemsSelector` nor `DataSource` is set, made on first use. |
+| `DataSource` | `object?` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | The choices while no `ItemsSelector` is set: a list (read live), an `IListSource` such as a `DataTable` (its list), or any other sequence (read when set). |
+| `ItemValueSelector` | `Func<object?, object?>?` | `ComboBox`, `DomainUpDown`, `ListBox` | Maps a choice to the value the cell holds and a pick stores, as WinForms' `ValueMember`; `null` stores the choice itself. With it the closed cell shows the text of the choice whose value it holds, and editing starts on that choice. |
+| `DisplayMember`, `ValueMember` | `string` | `ComboBox`, `DomainUpDown`, `ListBox` | The choice members, by name, through the choices' `[Bindable]` lookup: set `ItemDisplaySelector` and `ItemValueSelector`, either member standing in for the other when only one is named, as in WinForms. |
+| `Sorted` | `bool` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | Offers the `Items` choices sorted by display text; `DataSource` and `ItemsSelector` choices keep their order. |
+| `MaxDropDownItems` / `DropDownWidth` | `int` ×2 | `ComboBox` | The popup's row budget before it scrolls (8) and its width, never narrower than the cell (1, the cell's width). |
+| `DisplayStyle` / `DisplayStyleForCurrentCellOnly` | `DataGridViewComboBoxDisplayStyle`, `bool` | `ComboBox` | Whether the cell draws its drop-down arrow (`DropDownButton`, the default, and `ComboBox`) or only its text (`Nothing`), and whether that applies to the current cell alone. |
 | `Mask` | `string` | `MaskedText` | The input mask the hosted [`MaskedTextBox`](maskedtextbox.md) editor forces; empty hosts a plain masked box. Commits through `TextSetter`. |
 | `Minimum` / `Maximum` / `Increment` / `DecimalPlaces` | `decimal` ×3, `int` | `NumericUpDown` | Editor range (0..100), spinner/arrow step (1) and displayed digits (0). |
 | `MinTime` / `MaxTime` / `ShowSeconds` / `Use24HourClock` | `TimeSpan` ×2, `bool` ×2 | `TimePicker` | Editor window (`00:00:00`..`23:59:59`) and layout (seconds shown, 24-hour clock). |
@@ -364,8 +374,8 @@ approximated from the default `RowHeight`.
 ### Binding and the model-index contract
 
 Rows are plain objects in an `ObservableList<object?>`; mutations repaint, clamp selection and
-scroll, re-sort lazily and commit-or-cancel an edit whose row vanished. `DataSource` is a one-way
-snapshot (the getter returns the assigned sequence, not the rows). Binding is one-way for display — the write path is explicit, through the column setters
+scroll, re-sort lazily and commit-or-cancel an edit whose row vanished. `DataSource` is a snapshot,
+except that a `BindingSource` is followed (the getter returns the assigned source, not the rows). Binding is one-way for display — the write path is explicit, through the column setters
 (`TextSetter`, `CheckedSetter`, `ValueSetter`, `NumberSetter`, `DateSetter`). Everything public
 speaks model indices: `SelectedRowIndex`, all cell events and `BeginEdit`/`GetCellBounds` refer to
 `Items`/`Columns` positions, unaffected by sorting or column reorder. Only `TopRow` is a display
