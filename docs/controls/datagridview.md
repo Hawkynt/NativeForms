@@ -242,6 +242,7 @@ Core members:
 | `Tag` | `object?` | `null` | Data of the caller's own. |
 | `ToolTipText` | `string` | `""` | The column header's tip, shown while `ShowCellToolTips` is on. |
 | `TooltipSelector` | `Func<object?, string?>?` | `null` | Per-cell tooltip text, surfaced through `GetCellTooltip`. |
+| `DataPropertyName` | `string` | `""` | The item member the column shows and edits by name, found through the items' `[Bindable]` lookup (no reflection): sets `ValueSelector`, `ValueSetter` and `TextSetter`, parsing an edit into the member's type. An item without the member shows nothing; a read-only member takes no edit. Selectors set later replace these; `""` makes the column unbound again. |
 | `ValueSelector` | `Func<object?, object?>` | ctor | Maps a row item to the cell value, rendered via `ToString()`. |
 | `Visible` | `bool` | `true` | A hidden column takes no space, paints, hit-tests and copies nothing; the current cell leaves it. |
 | `ValueType` | `Type?` | `null` | The type a text edit stores: the text is converted to it (with the cell's `FormatProvider` and `NullValue`) and stored through `ValueSetter`; it is `CellParsing`'s `DesiredType`. `null` stores the text through `TextSetter`. |
@@ -262,7 +263,11 @@ Kind-specific content and editing members:
 | `EnabledSelector` | `Func<object?, bool>?` | `Button` | Whether the button is enabled; `null` means always. Disabled buttons grey their text and raise no `CellContentClick`. |
 | `ImagesSelector` | `Func<object?, IReadOnlyList<IImage>>?` | `MultiImage` | The icons painted side by side. Return a cached list — the selector runs on the paint path. |
 | `ItemDisplaySelector` | `Func<object?, string>?` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | A choice's display text in the popup. `null` falls back to `ToString()`. For the two list kinds it also shapes the closed cell's text, so writing it drops the cached display text. |
-| `ItemsSelector` | `Func<object?, IReadOnlyList<object?>>?` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | The choices the popup (or spinner) offers. Return a cached list; required to enter edit mode. |
+| `ItemsSelector` | `Func<object?, IReadOnlyList<object?>>?` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | The choices the popup (or spinner) offers, per row. Return a cached list. Without it the choices are `DataSource`'s, else `Items`; one of the three is required to enter edit mode. |
+| `Items` | `ObservableList<object?>` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | The choices while neither `ItemsSelector` nor `DataSource` is set, made on first use. |
+| `DataSource` | `object?` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | The choices while no `ItemsSelector` is set: a list (read live), an `IListSource` such as a `DataTable` (its list), or any other sequence (read when set). |
+| `ItemValueSelector` | `Func<object?, object?>?` | `ComboBox`, `DomainUpDown`, `ListBox` | Maps a choice to the value the cell holds and a pick stores, as WinForms' `ValueMember`; `null` stores the choice itself. With it the closed cell shows the text of the choice whose value it holds, and editing starts on that choice. |
+| `DisplayMember`, `ValueMember` | `string` | `ComboBox`, `DomainUpDown`, `ListBox` | The choice members, by name, through the choices' `[Bindable]` lookup: set `ItemDisplaySelector` and `ItemValueSelector`, either member standing in for the other when only one is named, as in WinForms. |
 | `Mask` | `string` | `MaskedText` | The input mask the hosted [`MaskedTextBox`](maskedtextbox.md) editor forces; empty hosts a plain masked box. Commits through `TextSetter`. |
 | `Minimum` / `Maximum` / `Increment` / `DecimalPlaces` | `decimal` ×3, `int` | `NumericUpDown` | Editor range (0..100), spinner/arrow step (1) and displayed digits (0). |
 | `MinTime` / `MaxTime` / `ShowSeconds` / `Use24HourClock` | `TimeSpan` ×2, `bool` ×2 | `TimePicker` | Editor window (`00:00:00`..`23:59:59`) and layout (seconds shown, 24-hour clock). |

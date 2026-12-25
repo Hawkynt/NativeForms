@@ -1156,9 +1156,11 @@ strategy (may differ per platform; note exceptions inline).
         and row header cells (`DataGridViewSelectionModeTests`); [x] `SelectedRows`/`SelectedCells`/`SelectedColumns` in the WinForms
         order over row and cell views, `DataGridViewColumn.Name` (`DataGridViewSelectedCollectionsTests`);
         [x] column `Visible`, `ToolTipText`, `Tag`, the check column's `ThreeState`/`TrueValue`/`FalseValue`/`IndeterminateValue`
-        and the button and link caption (`Text`, `UseColumnTextForValue`) (#449, `DataGridViewColumnMembersTests`);
-        [x] a `BindingSource` data source is followed: its list changes add, remove and repaint rows
-        (#449, `DataGridViewBindingSourceFollowTests`)
+        and the button and link caption (`Text`, `UseColumnTextForValue`), and `DataPropertyName` through the items'
+        `[Bindable]` lookup (#449, `DataGridViewColumnMembersTests`); [x] combo box column choices from `Items` or
+        `DataSource`, a cell holding the `ItemValueSelector` member of its choice and showing its text, `DisplayMember`/`ValueMember`
+        by name (#449, `DataGridViewComboBoxColumnChoicesTests`); [x] a `BindingSource` data source is followed:
+        its list changes add, remove and repaint rows (#449, `DataGridViewBindingSourceFollowTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter

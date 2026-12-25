@@ -192,4 +192,80 @@ internal sealed class DataGridViewColumnMembersTests {
       Assert.That(g.DrewText("Berlin"), Is.False);
     });
   }
+
+  // --- DataPropertyName ------------------------------------------------------------------------
+
+  [Test]
+  public void A_column_names_no_member_by_default() => Assert.That(new DataGridViewColumn("Name").DataPropertyName, Is.Empty);
+
+  [Test]
+  public void A_named_member_of_a_bindable_item_is_shown_and_an_edit_is_parsed_into_its_type() {
+    var grid = new DataGridView { Bounds = new(0, 0, 300, 110) }.Classic();
+    var age = new DataGridViewColumn("Age") { DataPropertyName = "Age" };
+    grid.Columns.Add(new DataGridViewColumn("Name") { DataPropertyName = "Name" });
+    grid.Columns.Add(age);
+    var row = new BoundColumnRow { Name = "Alice", Age = 30 };
+    grid.Items.Add(row);
+    var (_, canvas) = Realize(grid);
+
+    var g = canvas.RaisePaint();
+    grid.BeginEdit(0, 1);
+    grid.EditingControl!.Text = "31";
+    var committed = grid.CommitEdit();
+
+    Assert.Multiple(() => {
+      Assert.That(g.DrewText("Alice"), Is.True);
+      Assert.That(g.Operations.Exists(static o => o.StartsWith("text \"30\"", StringComparison.Ordinal)), Is.True);
+      Assert.That(committed, Is.True);
+      Assert.That(row.Age, Is.EqualTo(31), "parsed into int");
+      Assert.That(age.DataPropertyName, Is.EqualTo("Age"));
+    });
+  }
+
+  [Test]
+  public void A_named_member_an_item_does_not_have_shows_nothing_and_takes_no_edit() {
+    var grid = new DataGridView { Bounds = new(0, 0, 300, 110) }.Classic();
+    grid.Columns.Add(new DataGridViewColumn("Total") { DataPropertyName = "Total" });
+    grid.Columns.Add(new DataGridViewColumn("Label") { DataPropertyName = "Label" });
+    var row = new BoundColumnRow { Name = "Alice", Age = 30 };
+    grid.Items.Add(row);
+    Realize(grid);
+
+    grid.BeginEdit(0, 1);
+    grid.EditingControl!.Text = "changed";
+    grid.CommitEdit();
+
+    Assert.Multiple(() => {
+      Assert.That(grid.Rows[0].Cells[0].Value, Is.Null, "no such member");
+      Assert.That(grid.Rows[0].Cells[1].Value, Is.EqualTo("Alice (30)"), "read-only member reads");
+      Assert.That(row.Label, Is.EqualTo("Alice (30)"), "read-only member is left alone");
+    });
+  }
+
+  [Test]
+  public void A_selector_set_after_the_member_name_wins() {
+    var column = new DataGridViewColumn("Name") { DataPropertyName = "Name" };
+    column.ValueSelector = static _ => "fixed";
+
+    Assert.That(column.ValueSelector(new BoundColumnRow { Name = "Alice" }), Is.EqualTo("fixed"));
+  }
+
+  [Test]
+  public void Clearing_the_member_name_makes_the_column_unbound_again() {
+    var grid = new DataGridView();
+    grid.Columns.Add(new DataGridViewColumn("Name") { DataPropertyName = "Name" });
+    grid.Columns[0].DataPropertyName = "";
+    grid.Rows.Add(["cell"]);
+
+    Assert.That(grid.Rows[0].Cells[0].Value, Is.EqualTo("cell"));
+  }
+}
+
+[Bindable]
+internal sealed partial class BoundColumnRow {
+  public string Name { get; set; } = string.Empty;
+
+  public int Age { get; set; }
+
+  public string Label => $"{this.Name} ({this.Age})";
 }
