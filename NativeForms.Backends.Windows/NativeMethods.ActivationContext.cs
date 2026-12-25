@@ -33,6 +33,11 @@ internal static unsafe partial class NativeMethods {
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool ActivateActCtx(nint actCtx, out nuint cookie);
 
+  /// <summary>Pops the activation context <see cref="ActivateActCtx"/> pushed with <paramref name="cookie"/>.</summary>
+  [LibraryImport("kernel32.dll", SetLastError = true)]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool DeactivateActCtx(uint flags, nuint cookie);
+
   /// <summary>Writes the system directory (no trailing separator) and returns its length in characters.</summary>
   [LibraryImport("kernel32.dll", SetLastError = true)]
   internal static partial uint GetSystemDirectoryW(char* buffer, uint size);

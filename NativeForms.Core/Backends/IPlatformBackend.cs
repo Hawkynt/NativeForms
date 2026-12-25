@@ -226,6 +226,13 @@ public interface IPlatformBackend {
   DialogResult ShowMessageBox(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, IWindowPeer? owner = null);
 
   /// <summary>
+  /// Creates the platform's own task dialog (Win32 <c>TaskDialogIndirect</c>), or returns
+  /// <see langword="null"/> where the platform has none, and <see cref="TaskDialog"/> composes one
+  /// from the toolkit's controls.
+  /// </summary>
+  ITaskDialogPeer? CreateTaskDialog() => null;
+
+  /// <summary>
   /// Shows the platform's native file, save or folder dialog, application-modal. Returns the chosen
   /// absolute path(s) — one element unless <see cref="FileDialogOptions.Multiselect"/> — or
   /// <see langword="null"/> when the user cancelled.

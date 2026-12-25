@@ -50,7 +50,7 @@ internal sealed partial class MainForm {
 
     // The owner-drawn message box: a custom animated icon and arbitrary button labels — neither of
     // which the native dialog can show. Returns the index of the button pressed.
-    var customDialogButton = new Button { Bounds = new(16, 224, 300, 30), Text = "Custom MessageBox…" };
+    var customDialogButton = new Button { Bounds = new(16, 224, 145, 30), Text = "Custom box…" };
     customDialogButton.Click += (_, _) => {
       var choice = MessageBox.Show(
           "The gallery is rebuilding its thumbnails.",
@@ -59,6 +59,10 @@ internal sealed partial class MainForm {
           BuildSpinner());
       dialogResultLabel.Text = choice >= 0 ? $"Result: button {choice}" : "Result: dismissed";
     };
+
+    // The task dialog: Win32's own TaskDialogIndirect, composed from the toolkit's controls elsewhere.
+    var taskDialogButton = new Button { Bounds = new(171, 224, 145, 30), Text = "TaskDialog…" };
+    taskDialogButton.Click += (_, _) => dialogResultLabel.Text = $"Result: {ShowTaskDialog(this)}";
 
     // The two faces no platform button offers, so both are painted (PRD §12). They want to be on a
     // page somebody photographs, and next to the two widget buttons above them, because the point
@@ -85,13 +89,14 @@ internal sealed partial class MainForm {
         Caption("Button + MVVM counter", 16, 12),
         counterLabel, counterBar, clickButton, disabledButton,
         Caption("Button → modal dialog", 16, 134),
-        dialogButton, dialogResultLabel, customDialogButton,
+        dialogButton, dialogResultLabel, customDialogButton, taskDialogButton,
         Caption("Button: FlatStyle (painted)", 16, 266),
         flatButton, popupButton,
         Caption("CheckBox: Appearance = Button (painted)", 16, 332),
         toggleOn, flatToggle);
 
     this.Publish("basics.customDialog", customDialogButton);
+    this.Publish("basics.taskDialog", taskDialogButton);
     this.Publish("basics.flat", flatButton);
     this.Publish("basics.popup", popupButton);
 

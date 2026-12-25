@@ -7,6 +7,11 @@ ThreadExceptionDialog, Application.ThreadContext.OnThreadException and NativeWin
 The push and pull of ComponentModel/Binding.cs and the value
 conversions of ComponentModel/Binding.Formatting.cs are converted from Binding.PushData/PullData and
 the internal Formatter, with type converters and reflection replaced by compiled member accessors.
+The task dialog's model (Dialogs/TaskDialog: TaskDialog,
+TaskDialogPage and its controls) follows the API and the rules of System.Windows.Forms.TaskDialog —
+which button closes the dialog, the placeholder result, the order of the page events, the checks
+before a page shows and while it shows — and the Win32 backend's TaskDialogIndirect peer follows its
+use of the TDN_/TDM_ protocol. The composed dialog GTK and macOS show is an addition of this repository.
 https://github.com/dotnet/winforms
 
 The MIT License (MIT)
