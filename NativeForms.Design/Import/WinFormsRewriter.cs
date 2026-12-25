@@ -324,6 +324,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) {
     if (this.TranslateCall(node) is { } translated)
       return translated;
+    if (this.ControlStyleQuery(node) is { } style)
+      return style;
     this.DataBindingValue(node);
     var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
     var method = DesignValue.LastIdentifier(node.Expression);

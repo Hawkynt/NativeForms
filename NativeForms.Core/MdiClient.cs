@@ -180,9 +180,6 @@ public sealed class MdiClient : OwnerDrawnControl {
     form.Location = new(offset, offset);
   }
 
-  /// <summary>The workspace rectangle, in the workspace's coordinates.</summary>
-  private Rectangle ClientRectangle => new(0, 0, this.Width, this.Height);
-
   /// <summary>Raises a child's <see cref="Form.Load"/> once it is realized and shown, once per realization.</summary>
   internal void RaiseLoad(Form form) {
     if (form.MdiFrame is not { Loaded: false } frame || !form.IsHandleCreated || !form.IsVisibleLocal)

@@ -2246,7 +2246,10 @@ WinForms `XEventHandler` delegate type (`ScrollEventHandler`, `KeyEventHandler`,
 `System.ComponentModel.CancelEventHandler` become `EventHandler<XEventArgs>` wherever code-behind names them:
 fields, parameters, locals and event declarations. `+= new ScrollEventHandler(m)` and `-=` subscribe the method
 group `m`, and `Invoke`/`BeginInvoke(new D(m))` with a project delegate `D` that takes nothing passes `m` to the
-`Action` overload (#625). `tests/import-corpus/runtime` holds a sample
+`Action` overload (#625). The `Url` of the `WebBrowser` navigation arguments
+becomes a `Uri` made of the toolkit's address string. `SetStyle` and `UpdateStyles` are dropped, and `GetStyle` of
+`UserPaint`, `ResizeRedraw`, `AllPaintingInWmPaint`, `DoubleBuffer` or `OptimizedDoubleBuffer` is `true`, because
+the toolkit's canvas always works that way; `GetStyle` of any other style is reported (#578). `tests/import-corpus/runtime` holds a sample
 that uses all of them, and `WinFormsRuntimeApi.baseline` counts, by symbol, what its conversion still
 guards or breaks; the count may only fall.
 GDI+ painting in code-behind is converted onto the `Hawkynt.NativeForms.WinForms` package. Paint,

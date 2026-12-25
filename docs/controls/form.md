@@ -258,6 +258,7 @@ Events:
 | `FormClosed` | Raised after the window closed, with `FormClosedEventArgs.CloseReason` (the reason `FormClosing` reported) |
 | `HelpButtonClicked` | Raised by the `?` caption button; `Cancel` skips context-help mode |
 | `InputLanguageChanging` / `InputLanguageChanged` | Raised around a keyboard layout switch; cancelling refuses it (Win32) |
+| `InputLanguage.CurrentInputLanguage` / `DefaultInputLanguage` / `InstalledInputLanguages` / `FromCulture` | The keyboard input languages, asked of the platform (Win32 keyboard layouts; elsewhere the current culture); assigning `CurrentInputLanguage` switches the layout on Win32 |
 | `MinimumSizeChanged` / `MaximumSizeChanged` / `MaximizedBoundsChanged` | Raised when that property changes |
 | `Shown` | Raised once, after `Load` and the first paint |
 | `FormClosing` | Raised before the form closes, with `CloseReason`; settable `Cancel` vetoes |

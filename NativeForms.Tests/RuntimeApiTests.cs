@@ -249,6 +249,50 @@ internal sealed class RuntimeApiTests {
   }
 
   [Test]
+  public void ClientRectangle_is_the_client_area_at_the_origin() {
+    var panel = new Panel { Bounds = new(30, 40, 200, 100), Padding = new(5) };
+    var form = new Form { ClientSize = new(320, 240) };
+
+    Assert.Multiple(() => {
+      Assert.That(panel.ClientRectangle, Is.EqualTo(new Rectangle(0, 0, 200, 100)));
+      Assert.That(form.ClientRectangle, Is.EqualTo(new Rectangle(0, 0, 320, 240)));
+    });
+  }
+
+  // --- InputLanguage (#578) ------------------------------------------------------------------------
+
+  [Test]
+  public void Without_a_backend_the_input_language_is_the_current_culture() {
+    var current = InputLanguage.CurrentInputLanguage;
+
+    Assert.Multiple(() => {
+      Assert.That(current.Culture, Is.EqualTo(System.Globalization.CultureInfo.CurrentCulture));
+      Assert.That(InputLanguage.DefaultInputLanguage, Is.EqualTo(current));
+      Assert.That(InputLanguage.InstalledInputLanguages, Is.EqualTo(new[] { current }));
+      Assert.That(InputLanguage.FromCulture(current.Culture), Is.EqualTo(current));
+    });
+  }
+
+  [Test]
+  public void The_input_languages_come_from_the_backend_and_switching_reaches_it() {
+    var german = new InputLanguage(System.Globalization.CultureInfo.InvariantCulture, "German", 0x0407);
+    var english = new InputLanguage(System.Globalization.CultureInfo.InvariantCulture, "US", 0x0409);
+    var backend = new HeadlessBackend { InputLanguage = german, DefaultInputLanguage = english };
+    backend.InputLanguages.AddRange([english, german]);
+    BackendRegistry.Register(backend);
+
+    InputLanguage.CurrentInputLanguage = english;
+
+    Assert.Multiple(() => {
+      Assert.That(InputLanguage.CurrentInputLanguage, Is.SameAs(english));
+      Assert.That(InputLanguage.DefaultInputLanguage, Is.SameAs(english));
+      Assert.That(InputLanguage.InstalledInputLanguages, Is.EqualTo(new[] { english, german }));
+      Assert.That(new InputLanguage(System.Globalization.CultureInfo.InvariantCulture, "German", 0x0407), Is.EqualTo(german));
+      Assert.That(english, Is.Not.EqualTo(german));
+    });
+  }
+
+  [Test]
   public void BringToFront_and_SendToBack_restack_the_siblings_and_their_peers() {
     var backend = new HeadlessBackend();
     var form = new Form();

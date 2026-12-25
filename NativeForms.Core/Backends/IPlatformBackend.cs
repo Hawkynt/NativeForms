@@ -370,6 +370,19 @@ public interface IPlatformBackend {
   int? GetSystemMetric(SystemMetric metric) => null;
 
   /// <summary>
+  /// The keyboard input language in use (<paramref name="systemDefault"/> <see langword="false"/>) or the system's
+  /// default one — the seam behind <see cref="InputLanguage.CurrentInputLanguage"/> and
+  /// <see cref="InputLanguage.DefaultInputLanguage"/>. The default, <see langword="null"/>, falls back to the culture.
+  /// </summary>
+  InputLanguage? GetInputLanguage(bool systemDefault) => null;
+
+  /// <summary>The installed keyboard input languages, or <see langword="null"/> when the platform cannot list them (the default).</summary>
+  IReadOnlyList<InputLanguage>? GetInputLanguages() => null;
+
+  /// <summary>Switches the keyboard input language; the default, a platform that cannot, ignores it.</summary>
+  void SetInputLanguage(InputLanguage language) { }
+
+  /// <summary>
   /// The modifier keys held down right now, outside any key event — the seam behind <see cref="Control.ModifierKeys"/>.
   /// The default reports none.
   /// </summary>

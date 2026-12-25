@@ -1118,6 +1118,10 @@ public partial class Form : Control {
     this.Padding = ScalePadding(this.Padding, factor);
   }
 
+  /// <inheritdoc/>
+  /// <remarks>An MDI child's client area leaves out the caption and frame it wears inside its container.</remarks>
+  public override Rectangle ClientRectangle => new(Point.Empty, this.ClientSize);
+
   /// <summary>
   /// The client area — the space children are laid out into — which on every platform is also what
   /// <see cref="Control.Size"/> means for a form: the window peer adds the non-client frame itself

@@ -511,6 +511,21 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public int? GetSystemMetric(SystemMetric metric) => this.Metrics.TryGetValue(metric, out var value) ? value : null;
 
+  /// <summary>What <see cref="GetInputLanguage"/> reports for the language in use; <see cref="SetInputLanguage"/> sets it.</summary>
+  public InputLanguage? InputLanguage { get; set; }
+
+  /// <summary>What <see cref="GetInputLanguage"/> reports for the system default.</summary>
+  public InputLanguage? DefaultInputLanguage { get; set; }
+
+  /// <summary>What <see cref="GetInputLanguages"/> reports.</summary>
+  public List<InputLanguage> InputLanguages { get; } = [];
+
+  public InputLanguage? GetInputLanguage(bool systemDefault) => systemDefault ? this.DefaultInputLanguage : this.InputLanguage;
+
+  public IReadOnlyList<InputLanguage>? GetInputLanguages() => this.InputLanguages;
+
+  public void SetInputLanguage(InputLanguage language) => this.InputLanguage = language;
+
   /// <summary>What <see cref="GetModifierKeys"/> reports.</summary>
   public Keys ModifierKeys { get; set; }
 

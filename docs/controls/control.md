@@ -55,6 +55,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | Property | Type | Default | Description |
 |---|---|---|---|
 | `Anchor` | `AnchorStyles` | `Top \| Left` | Container edges the control is bound to: anchored edges keep their distance to the parent's `DisplayRectangle`, opposing anchors stretch, `None` drifts by half the delta. Assigning resets `Dock` to `None` — last one assigned wins, like WinForms |
+| `ClientRectangle` | `Rectangle` | — | The client area at the origin: the control's size, a form's `ClientSize` |
 | `DisplayRectangle` | `Rectangle` | — | The client rectangle available to content: the client area deflated by `Padding` (containers with chrome, like `GroupBox`, deflate further) |
 | `Dock` | `DockStyle` | `None` | The parent edge the control glues itself to. Assigning resets `Anchor` to its default. Docked siblings claim edges in **reverse `Controls` order** — the last-added child docks first, so designer-style `Add(fill); Add(toolbar); Add(menu)` stacks the menu topmost, and `Fill` takes the remainder. Hiding a docked control releases its space until it is shown again. |
 | `AutoScrollOffset` | `Point` | `(0, 0)` | Added to the position a scrolling container (`Panel`, `Form`) scrolls to when it brings this control into view — by focus or `ScrollControlIntoView`. Kept in the lazily allocated slots, so it costs an unset control nothing |

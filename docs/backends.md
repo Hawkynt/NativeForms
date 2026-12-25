@@ -180,6 +180,7 @@ What the WinForms-shaped runtime API (`Application.DoEvents`/`Idle`, `Screen`, `
 | Keys and buttons held | `GetKeyState` | the keymap's modifier state, the pointer's mask | `NSEvent` `modifierFlags`, `pressedMouseButtons` |
 | Clipboard images | `CF_DIB` | `GdkPixbuf` | TIFF out, TIFF or PNG in |
 | `SendKeys` | `SendInput` | delivered to the focused control | delivered to the focused control |
+| Input languages | `GetKeyboardLayout`, `GetKeyboardLayoutList`, `SPI_GETDEFAULTINPUTLANG`; set with `ActivateKeyboardLayout` | the current culture; setting does nothing | as GTK |
 | `ThreadException` | every window message | timers, posted work and the core's events, not native signals | as GTK |
 
 The macOS column is written and builds, but has not run on a Mac yet.
