@@ -2237,7 +2237,12 @@ with every overload including default button and options, `Invoke`/`BeginInvoke`
 `Hide` and `using` a dialog, `FormClosedEventArgs.CloseReason`, `Clipboard` with images and data objects,
 `Cursor.Current`, `Screen`, `SystemInformation`, `SendKeys`, `Keys`, `ModifierKeys`, `MouseButtons` and
 `MousePosition`. `Application.UseWaitCursor` comes from the compatibility package; `KeyEventArgs.Modifiers`
-and `KeyValue` are rewritten into `KeyData` and `KeyCode`. `tests/import-corpus/runtime` holds a sample
+and `KeyValue` are rewritten into `KeyData` and `KeyCode`. Toolkit events are `EventHandler<TArgs>`, so a
+WinForms `XEventHandler` delegate type (`ScrollEventHandler`, `KeyEventHandler`, ...) and
+`System.ComponentModel.CancelEventHandler` become `EventHandler<XEventArgs>` wherever code-behind names them:
+fields, parameters, locals and event declarations. `+= new ScrollEventHandler(m)` and `-=` subscribe the method
+group `m`, and `Invoke`/`BeginInvoke(new D(m))` with a project delegate `D` that takes nothing passes `m` to the
+`Action` overload (#625). `tests/import-corpus/runtime` holds a sample
 that uses all of them, and `WinFormsRuntimeApi.baseline` counts, by symbol, what its conversion still
 guards or breaks; the count may only fall.
 GDI+ painting in code-behind is converted onto the `Hawkynt.NativeForms.WinForms` package. Paint,

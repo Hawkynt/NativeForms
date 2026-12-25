@@ -3540,6 +3540,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       symbol the conversion of `tests/import-corpus/runtime` guards or breaks, ratcheted in
       `WinFormsRuntimeApi.baseline` (now 0/0); per-group conversions assert no `#if WINFORMS_ORIGINAL` remains
       (`WinFormsRuntimeApiTests`); behaviour headless (`RuntimeApiTests`) and on real GTK (`GtkRuntimeApiTests`).
+- [x] WinForms event delegate types in code-behind (#625): a `System.Windows.Forms` `XEventHandler` and
+      `System.ComponentModel.CancelEventHandler` become `EventHandler<XEventArgs>` in fields, parameters, locals
+      and event declarations; `+= new D(m)` and `-= new D(m)` become the method group; `Invoke`/`BeginInvoke(new D(m))`
+      with a parameterless project delegate passes `m` to the `Action` overload. Each converted form compiles
+      (`WinFormsCodeTests`).
 - [ ] Runtime API left for later (#471): `InputLanguage` and `Form.Deactivate` (#530), `CreateGraphics` (#470),
       the `LinkLabelLinkClickedEventArgs.Link`, `WebBrowserNavigatedEventArgs.Url`, `SplitterEventArgs`,
       `ToolStripDropDownClosedEventArgs.CloseReason` and `ItemDragEventArgs.Button` adapters, `WndProc`,
