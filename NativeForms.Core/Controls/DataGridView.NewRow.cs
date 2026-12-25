@@ -40,8 +40,10 @@ public partial class DataGridView {
 
   /// <summary>Whether the new row follows the rows.</summary>
   private bool ShowsNewRow
-      => this.AllowUserToAddRows && !this.ReadOnly && !this.VirtualMode
-          && (this.NewItemFactory is not null || this.DataSource is null || this.DataSource is IBindingList { AllowNew: true });
+      => this.AllowUserToAddRows && !this.ReadOnly
+          && (this.VirtualMode
+              ? this.ShowsVirtualNewRow
+              : this.NewItemFactory is not null || this.DataSource is null || this.DataSource is IBindingList { AllowNew: true });
 
   /// <summary>The rows the grid shows and scrolls through: the items plus the new row.</summary>
   private int DisplayRowCount => this.RowSourceCount + (this.ShowsNewRow ? 1 : 0);

@@ -1134,7 +1134,8 @@ strategy (may differ per platform; note exceptions inline).
         presentation selectors active (bounded-ops test at 100k); [x] column resize (header
         divider drag + `AllowUserToResizeColumns` + per-column `AutoSizeMode` over the visible
         window); [x] frozen columns (leading pinned run over a clipped scrolled run), [x] frozen rows
-        (#450: `DataGridViewRow.Frozen` pins the leading display rows; `DataGridViewFrozenRowsTests`)
+        (#450: `DataGridViewRow.Frozen` pins the leading display rows; `DataGridViewFrozenRowsTests`), [x] WinForms'
+        cell-valued virtual mode (#450: `CellValueNeeded`, `CellValuePushed`, `NewRowNeeded`; `DataGridViewVirtualCellsTests`)
   - [~] [x] `DataSource`/`ObservableList<object?>` one-way binding via reflection-free `ValueSelector`,
         [x] cell editing (hosted editors, F2/double-click/typing, commit/cancel semantics incl.
         scroll-out commit), [x] validation (`CellValidating` veto) done; [x] formatting beyond
@@ -2827,7 +2828,9 @@ next change starts from a considered list instead of an inbox.
    resolved at compile time instead of by reflection. Specified in **§14**.
 3. ~~**`DataGridView` virtual mode.**~~ **Shipped** — `VirtualMode` + `VirtualRowCount` (`-1` probes for
    an unknown size) + `RetrieveVirtualRow`, mirroring `ListView`. Sorting is left to the source while
-   virtual, since the grid cannot compare rows it never fetched.
+   virtual, since the grid cannot compare rows it never fetched. WinForms' cell-valued virtual mode (#450):
+   without a `RetrieveVirtualRow` handler, `CellValueNeeded` per painted cell, `CellValuePushed` for every
+   stored value and `NewRowNeeded` for the virtual new row (`DataGridViewVirtualCellsTests`).
 4. **An undo/redo service.** `PropertyGrid`, `DataGridView` and `CalendarView` each want it and none
    has it; `CodeTextBox` keeps its own text-edit history (#51). One `IUndoContext` with a command
    stack, opted into per control, beats bespoke implementations.

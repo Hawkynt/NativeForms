@@ -71,6 +71,8 @@ public partial class DataGridView {
 
   /// <summary>A cell's value: an unbound column's cell of an <c>object?[]</c> row, else the column's selector.</summary>
   private object? CellValue(DataGridViewColumn column, object? item) {
+    if (item is VirtualRow row)
+      return this.VirtualCellValue(_columns.IndexOf(column), row.Index);
     if (!column.IsUnbound)
       return column.ValueSelector(item);
 
@@ -88,7 +90,9 @@ public partial class DataGridView {
   /// </summary>
   private bool TryStoreCellValue(int columnIndex, object? item, object? value) {
     var column = _columns[columnIndex];
-    if (column.IsUnbound && item is object?[] unbound && columnIndex < unbound.Length)
+    if (item is VirtualRow row)
+      this.PushVirtualCellValue(columnIndex, row.Index, value);
+    else if (column.IsUnbound && item is object?[] unbound && columnIndex < unbound.Length)
       unbound[columnIndex] = value;
     else if (column.ValueSetter is { } setter)
       setter(item, value);
