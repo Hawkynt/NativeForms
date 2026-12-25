@@ -5,12 +5,14 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import random
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
 from urllib.parse import quote
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 
@@ -23,19 +25,37 @@ PACKAGES = ["NativeForms.Core", "NativeForms.Backends.Windows", "NativeForms.Bac
             "NativeForms.Backends.MacOS", "NativeForms.WinForms", "NativeForms.Charting"]
 
 
+# A download that fails with a 5xx or a connection error is tried again, up to ATTEMPTS times in all, waiting
+# 2, 4, 8, 16, 32 s (each stretched by up to half, so the parallel downloads do not return together). The raw
+# host answers bursts with 503 "Backend.max_conn reached" for longer than the 7 s the old retry waited. A 4xx
+# fails at once: the file is not there, and waiting does not change that.
+ATTEMPTS = 6
+
+
+def download(url, opener=urlopen, sleep=time.sleep):
+    """The bytes at url, retried on a 5xx answer or a connection error; any other failure is raised at once."""
+    for attempt in range(ATTEMPTS):
+        try:
+            with opener(url, timeout=30) as response:
+                return response.read()
+        except HTTPError as error:
+            if error.code < 500 or attempt == ATTEMPTS - 1:
+                raise
+            reason = f"HTTP {error.code}"
+        except OSError as error:
+            if attempt == ATTEMPTS - 1:
+                raise
+            reason = str(error)
+        delay = 2 ** (attempt + 1) * (1 + random.random() / 2)
+        print(f"download: {url}: {reason}; retrying in {delay:.0f} s", flush=True)
+        sleep(delay)
+
+
 def fetch(job):
     url, digest, cached, target = job
     data = cached.read_bytes() if cached.is_file() else b""
     if sha256(data).hexdigest() != digest:
-        for attempt in range(4):
-            try:
-                with urlopen(url, timeout=30) as response:
-                    data = response.read()
-                break
-            except OSError:
-                if attempt == 3:
-                    raise
-                time.sleep(2 ** attempt)
+        data = download(url)
         if sha256(data).hexdigest() != digest:
             raise ValueError(f"SHA-256 mismatch for {url}")
         cached.write_bytes(data)
