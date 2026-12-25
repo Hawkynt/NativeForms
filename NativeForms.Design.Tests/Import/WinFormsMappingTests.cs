@@ -28,8 +28,12 @@ internal sealed class WinFormsMappingTests {
   public void Given_AControlPropertyTheDesignerDoesNotOffer_Then_TheCheckFails() {
     // A toolkit property that exists but is not in the catalog (the designer could not show it).
     var hidden = ToolkitCatalog.Catalog.Find("Button")!;
-    var notCatalogued = WinFormsReference.Instance.Target("Button")!.GetMembers().OfType<Microsoft.CodeAnalysis.IPropertySymbol>()
-      .First(p => p.DeclaredAccessibility == Microsoft.CodeAnalysis.Accessibility.Public && hidden.FindProperty(p.Name) is null).Name;
+    var chain = new List<Microsoft.CodeAnalysis.INamedTypeSymbol>();
+    for (var t = WinFormsReference.Instance.Target("Button"); t is not null; t = t.BaseType)
+      chain.Add(t);
+    var notCatalogued = chain.SelectMany(static t => t.GetMembers()).OfType<Microsoft.CodeAnalysis.IPropertySymbol>()
+      .First(p => !p.IsStatic && !p.IsIndexer && p.DeclaredAccessibility == Microsoft.CodeAnalysis.Accessibility.Public && hidden.FindProperty(p.Name) is null
+        && p.SetMethod is { DeclaredAccessibility: Microsoft.CodeAnalysis.Accessibility.Public }).Name;
     var bogus = new WinFormsMapping(1, [
       .. Mapping.Types.Where(t => t.Name != "Button"),
       Mapping.FindType("Button")! with { Properties = [new("Text", WinFormsMemberKind.Rename, notCatalogued)] },
@@ -38,6 +42,34 @@ internal sealed class WinFormsMappingTests {
     var problems = WinFormsMappingValidator.Validate(bogus, ToolkitCatalog.Catalog, WinFormsReference.Instance);
 
     Assert.That(problems, Has.Some.Contains($"Button.Text → Button.{notCatalogued}: not in the toolkit catalog."));
+  }
+
+  [Test]
+  public void Given_AGetterOnlyMember_Then_ItMapsWithoutACatalogEntry() {
+    // The catalog lists what the designer can set; a member WinForms only reads at run time is never in it.
+    var grid = Mapping.FindType("DataGridView")!;
+    var reading = new WinFormsMapping(1, [
+      .. Mapping.Types.Where(t => t.Name != "DataGridView"),
+      grid with { Properties = [.. grid.Properties.Where(p => p.Source != "SelectedRows"), new("SelectedRows", WinFormsMemberKind.Same, "SelectedRows")] },
+    ], Mapping.Enums);
+
+    var problems = WinFormsMappingValidator.Validate(reading, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.That(problems, Is.Empty, string.Join(Environment.NewLine, problems));
+  }
+
+  [Test]
+  public void Given_ASettableMemberOntoAGetterOnlyOne_Then_TheCheckFails() {
+    // WinForms code assigns DataGridView.DataSource; a toolkit property without a setter could not take it.
+    var grid = Mapping.FindType("DataGridView")!;
+    var bogus = new WinFormsMapping(1, [
+      .. Mapping.Types.Where(t => t.Name != "DataGridView"),
+      grid with { Properties = [.. grid.Properties.Where(p => p.Source != "DataSource"), new("DataSource", WinFormsMemberKind.Rename, "SelectedRows")] },
+    ], Mapping.Enums);
+
+    var problems = WinFormsMappingValidator.Validate(bogus, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.That(problems, Has.Some.Contains("DataGridView.DataSource → DataGridView.SelectedRows: WinForms sets it, the toolkit's has no setter."));
   }
 
   [Test]

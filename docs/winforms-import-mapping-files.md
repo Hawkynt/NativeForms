@@ -120,7 +120,9 @@ type in handler signatures.
 
 ### Members
 
-A member is a name (`"ReadOnly"`: the same member) or an object. A `source` can be a dotted path
+A member is a name (`"ReadOnly"`: the same member) or an object. A member WinForms only reads, such as a
+grid's `SelectedRows`, is listed like any other; the toolkit's member needs a getter, and a setter only
+where WinForms has one. A `source` can be a dotted path
 (`Values.Text`, `Panel.Controls.Add`). A longer path wins over a shorter one, and a path below a dropped or
 unsupported member (`StateCommon.Back.Color1`) goes with it.
 

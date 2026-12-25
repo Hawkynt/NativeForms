@@ -47,6 +47,28 @@ internal sealed class WinFormsMappingFileTests {
     """;
 
   [Test]
+  public void Given_AFileListingAGetterOnlyMember_Then_ItMapsAndValidatesWithoutACatalogEntry() {
+    // A member WinForms only reads is a plain name in a file, as any other; no catalog entry is asked for.
+    var builtIn = WinFormsMapping.Default;
+    var grid = builtIn.FindType("DataGridView")!;
+    var without = new WinFormsMapping(builtIn.Version, [
+      .. builtIn.Types.Where(t => t.Name != "DataGridView"),
+      grid with { Properties = [.. grid.Properties.Where(p => p.Source != "SelectedCells")] },
+    ], builtIn.Enums);
+    var file = WinFormsMappingFile.Parse("""
+      { "format": 1, "name": "Reads", "version": 1, "types": [ { "source": "System.Windows.Forms.DataGridView", "properties": [ "SelectedCells" ] } ] }
+      """, "reads.json");
+
+    var mapping = WinFormsMappingFile.Merge(without, [file]);
+    var problems = WinFormsMappingValidator.Validate(mapping, ToolkitCatalog.Catalog, WinFormsReference.Instance);
+
+    Assert.Multiple(() => {
+      Assert.That(mapping.FindProperty("DataGridView", "SelectedCells")?.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(problems, Is.Empty, string.Join(Environment.NewLine, problems));
+    });
+  }
+
+  [Test]
   public void Given_AFileWithEveryTier_Then_ItReadsIntoTheTableVocabulary() {
     var file = WinFormsMappingFile.Parse(VendorGrid, "vendor.json");
     var mapping = WinFormsMappingFile.Merge(WinFormsMapping.Default, [file]);

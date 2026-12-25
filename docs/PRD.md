@@ -3459,6 +3459,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Both sides checked by tests: NativeForms targets against the toolkit catalog and assembly, WinForms
       sources against `Microsoft.WindowsDesktop.App.Ref` (metadata only); every public WinForms component
       class has an entry.
+- [x] Getter-only members (#449): a member WinForms only reads (`DataGridView.SelectedRows`) maps onto a toolkit
+      getter without a catalog entry; a member WinForms sets needs a toolkit setter
+      (`WinFormsMappingTests.Given_AGetterOnlyMember…`, `…Given_ASettableMemberOntoAGetterOnlyOne…`).
 - [x] `docs/winforms-import.md` generated from the table (mapped, partial, unsupported per type, with
       properties and events, and the missing types); a test fails when it is stale.
 - [x] Follow-up issues for the NativeForms controls the table lists as missing (#347 to #354).

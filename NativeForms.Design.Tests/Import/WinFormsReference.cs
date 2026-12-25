@@ -222,19 +222,25 @@ internal static partial class WinFormsMappingValidator {
       return;
     }
 
-    // A catalogued control must offer every mapped member in the catalog, so the designer can show it.
+    // A catalogued control must offer every mapped member the designer can set in the catalog, so the designer
+    // can show it. The catalog lists settable properties only: a member WinForms just reads (SelectedRows) maps
+    // onto a getter, and a member WinForms sets needs a toolkit setter.
     var info = catalog.Types.FirstOrDefault(t => t.FullName == target.ToDisplayString());
     var source = IsOutsideReferencePack(type) ? null : reference.Source(type.Source);
     ValidateTiers(mapping, type, target, reference, problems);
     foreach (var p in mapping.Effective(type.Source, static t => t.Properties).Where(p => p.Tier == WinFormsTier.Native)) {
       var where = $"{type.Name}.{p.Source} → {type.Target}.{p.Target}";
       var targetProperty = WinFormsReference.Property(target, p.Target!);
+      var sourceProperty = source is null ? null : WinFormsReference.Property(source, p.Source);
       if (targetProperty is null)
         problems.Add($"{where}: no such toolkit property.");
-      else if (info is not null && !type.IsBase && info.FindProperty(p.Target!) is null)
+      else if (!IsSettable(targetProperty)) {
+        if (sourceProperty is not null && IsSettable(sourceProperty))
+          problems.Add($"{where}: WinForms sets it, the toolkit's has no setter.");
+      } else if (info is not null && !type.IsBase && (sourceProperty is null || IsSettable(sourceProperty)) && info.FindProperty(p.Target!) is null)
         problems.Add($"{where}: not in the toolkit catalog.");
 
-      if (source is null || targetProperty is null || WinFormsReference.Property(source, p.Source) is not { } sourceProperty)
+      if (sourceProperty is null || targetProperty is null)
         continue;
 
       CheckValue(mapping, where, p, sourceProperty.Type, targetProperty.Type, problems);
@@ -264,6 +270,9 @@ internal static partial class WinFormsMappingValidator {
       if (!WinFormsReference.HasMethod(target, m.Target!))
         problems.Add($"{type.Name}.{m.Source} → {type.Target}.{m.Target}: no such toolkit method.");
   }
+
+  /// <summary>Whether code outside the type can assign the property: a public setter that is not init-only.</summary>
+  private static bool IsSettable(IPropertySymbol property) => property.SetMethod is { DeclaredAccessibility: Accessibility.Public, IsInitOnly: false };
 
   private static void CheckValue(WinFormsMapping mapping, string where, WinFormsMemberMap p, ITypeSymbol from, ITypeSymbol to, List<string> problems) {
     var (fromName, toName) = (Plain(from).Name, Plain(to).Name);
