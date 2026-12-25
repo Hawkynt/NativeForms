@@ -1,10 +1,10 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 67
-members mapped: 1189
-members not mapped: 192
-members unsupported: 80
+members dropped: 66
+members mapped: 1194
+members not mapped: 189
+members unsupported: 79
 types mapped: 81
 types partial: 13
 types unsupported: 9
@@ -12,8 +12,6 @@ types unsupported: 9
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
 member ContextMenu.RightToLeft: unsupported
-member Control.BindingContextChanged: not mapped
-member Control.DataBindings: unsupported
 member Control.ImeModeChanged: not mapped
 member Control.Site: not mapped
 member DataGrid.AllowNavigationChanged: unsupported
@@ -129,8 +127,6 @@ member DataGridView.ColumnStateChanged: not mapped
 member DataGridView.ColumnToolTipTextChanged: not mapped
 member DataGridView.ColumnWidthChanged: not mapped
 member DataGridView.DataBindingComplete: not mapped
-member DataGridView.DataMember: not mapped
-member DataGridView.DataMemberChanged: not mapped
 member DataGridView.DataSourceChanged: not mapped
 member DataGridView.DefaultValuesNeeded: not mapped
 member DataGridView.EditModeChanged: not mapped
