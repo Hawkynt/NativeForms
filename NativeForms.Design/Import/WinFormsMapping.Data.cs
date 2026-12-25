@@ -691,7 +691,8 @@ public sealed partial class WinFormsMapping {
         SameWith("AllowUserToAddRows", "Typing into the new row adds the item NewItemFactory makes, or an object?[] row in an unbound grid; a bound grid shows the new row for a binding list that allows new items or with a NewItemFactory."),
         Enum("AutoSizeRowsMode"),
         Enum("EditMode"),
-        Convert("SelectionMode", WinFormsConversion.Enum, "Selection stays row based; FullColumnSelect and ColumnHeaderSelect highlight the current cell, as CellSelect does."),
+        Enum("SelectionMode"),
+        Enum("ClipboardCopyMode") with { Note = "Row headers carry no text, so they never add a column to the copy." },
         Enum("AutoSizeColumnsMode") with { Note = "Applies to the columns whose own AutoSizeMode is None; the displayed-cells modes measure the visible rows, as AllCells does." },
         Enum("ScrollBars") with { Note = "A bar left out never shows; the wheel and the keyboard still scroll that way." },
         ..Same("AutoSize"),
@@ -737,8 +738,56 @@ public sealed partial class WinFormsMapping {
       Methods = [
         Rename("Columns.AddRange", "Columns.Add", "The columns are added one by one."),
         ..Same("Columns.Add"),
+        ..Same("ClearSelection", "SelectAll"),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+      ],
+    },
+    // Not components: the views DataGridView.SelectedRows, SelectedCells and SelectedColumns and a row's Cells hand
+    // out (#449). NativeForms keeps no row or cell objects, so each is a view over a row item and a column, made when
+    // read; the collections are snapshots, the most recently selected first as in WinForms.
+    Base("System.MarshalByRefObject", "System.Object", null),
+    Base("BaseCollection", "System.MarshalByRefObject", null),
+    Base("DataGridViewElement", "System.Object", null),
+    Base("DataGridViewBand", "DataGridViewElement", null) with {
+      Properties = [
+        Unsupported("ContextMenuStrip", WinFormsFallback.ConditionalCode, "Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip."),
+        Unsupported("Frozen", WinFormsFallback.ConditionalCode, "Freeze columns through DataGridViewColumn.Frozen; rows do not freeze."),
+        Unsupported("ReadOnly", WinFormsFallback.ConditionalCode, "Make cells read-only through the column's ReadOnly or ReadOnlyCellSelector over the row item."),
+        Unsupported("Resizable", WinFormsFallback.ConditionalCode, "Row resizing is the grid's AllowUserToResizeRows; columns have their own Resizable."),
+        Unsupported("Visible", WinFormsFallback.ConditionalCode, "Hide rows through the grid's RowHiddenSelector over the row item."),
+      ],
+    },
+    Map("DataGridViewSelectedRowCollection", "BaseCollection", "DataGridViewSelectedRowCollection") with {
+      Properties = [..Same("Count")],
+    },
+    Map("DataGridViewSelectedCellCollection", "BaseCollection", "DataGridViewSelectedCellCollection") with {
+      Properties = [..Same("Count")],
+    },
+    Map("DataGridViewSelectedColumnCollection", "BaseCollection", "DataGridViewSelectedColumnCollection") with {
+      Properties = [..Same("Count")],
+    },
+    Map("DataGridViewCellCollection", "BaseCollection", "DataGridViewCellCollection") with {
+      Properties = [..Same("Count")],
+      Events = [Drop("CollectionChanged", "A row's cells follow the grid's columns; Columns raises no change events.")],
+    },
+    Map("DataGridViewRow", "DataGridViewBand", "DataGridViewRow") with {
+      Properties = [
+        ..Same("Cells", "DataBoundItem", "DataGridView", "Index", "IsNewRow"),
+        SameWith("Selected", "Settable in FullRowSelect and RowHeaderSelect; selecting a row in the other modes throws, as in WinForms."),
+        Unsupported("DefaultCellStyle", WinFormsFallback.ConditionalCode, "A row's style comes from the grid's RowStyleSelector over the row item."),
+        Unsupported("ErrorText", WinFormsFallback.ConditionalCode, "A row's error text comes from the grid's RowErrorTextSelector or RowErrorTextNeeded."),
+        Unsupported("Height", WinFormsFallback.ConditionalCode, "A row's height comes from the grid's RowHeightSelector over the row item, or RowHeight."),
+        Drop("DividerHeight", "Rows have no divider of their own; the grid lines separate them."),
+      ],
+    },
+    Map("DataGridViewCell", "DataGridViewElement", "DataGridViewCell") with {
+      Properties = [
+        ..Same("ColumnIndex", "DataGridView", "FormattedValue", "OwningColumn", "OwningRow", "RowIndex"),
+        SameWith("Value", "Stored through the column's ValueSetter, else its TextSetter, else into an unbound object[] row; a column with none of them throws NotSupportedException."),
+        Unsupported("Style", WinFormsFallback.ConditionalCode, "A cell's style comes from the column's CellStyleSelector over the row item."),
+        Unsupported("Tag", WinFormsFallback.ConditionalCode, "Keep per-cell data on the row item; the grid keeps no cell objects to hold it."),
+        Unsupported("ContextMenuStrip", WinFormsFallback.ConditionalCode, "Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip."),
       ],
     },
     // Not a component: the value the style properties above take. A value type in NativeForms, so the importer
@@ -1496,9 +1545,10 @@ public sealed partial class WinFormsMapping {
     EnumMap("DataGridViewContentAlignment", "Drawing.ContentAlignment", "NotSet=", "TopLeft", "TopCenter", "TopRight", "MiddleLeft", "MiddleCenter", "MiddleRight", "BottomLeft", "BottomCenter", "BottomRight"),
     EnumMap("DataGridViewHeaderBorderStyle", "DataGridViewHeaderBorderStyle", "Custom", "Single", "Raised", "Sunken", "None"),
     EnumMap("DataGridViewRowHeadersWidthSizeMode", "DataGridViewRowHeadersWidthSizeMode", "EnableResizing", "DisableResizing", "AutoSizeToAllHeaders", "AutoSizeToDisplayedHeaders", "AutoSizeToFirstHeader"),
-    EnumMap("DataGridViewSelectionMode", "DataGridViewSelectionMode", "CellSelect", "FullRowSelect", "FullColumnSelect=CellSelect", "RowHeaderSelect", "ColumnHeaderSelect=CellSelect"),
+    EnumMap("DataGridViewSelectionMode", "DataGridViewSelectionMode", "CellSelect", "FullRowSelect", "FullColumnSelect", "RowHeaderSelect", "ColumnHeaderSelect"),
     EnumMap("DataGridViewTriState", "DataGridViewTriState", "NotSet", "True", "False"),
     EnumMap("DataGridViewAutoSizeColumnsMode", "DataGridViewAutoSizeColumnMode", "None", "ColumnHeader=", "AllCellsExceptHeader=AllCells", "AllCells", "DisplayedCellsExceptHeader=AllCells", "DisplayedCells=AllCells", "Fill"),
+    EnumMap("DataGridViewClipboardCopyMode", "DataGridViewClipboardCopyMode", "Disable", "EnableWithAutoHeaderText", "EnableWithoutHeaderText", "EnableAlwaysIncludeHeaderText"),
     EnumMap("DataGridViewEditMode", "DataGridViewEditMode", "EditOnEnter", "EditOnKeystroke=EditOnKeystrokeOrF2", "EditOnKeystrokeOrF2", "EditOnF2=EditOnKeystrokeOrF2", "EditProgrammatically"),
     EnumMap("DateTimePickerFormat", "DateTimePickerFormat", "Long", "Short", "Time", "Custom"),
     EnumMap("Day", "System.DayOfWeek", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Default="),

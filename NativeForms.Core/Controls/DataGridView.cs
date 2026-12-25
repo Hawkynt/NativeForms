@@ -297,7 +297,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>
   /// Whether several rows can be selected at once with Ctrl (toggle) and Shift (display-order
-  /// range) clicks and Shift+arrows, like a <see cref="SelectionMode.MultiExtended"/> list box.
+  /// range) clicks and Shift+arrows, like a <see cref="Hawkynt.NativeForms.SelectionMode.MultiExtended"/> list box.
   /// <see cref="SelectedRowIndex"/> stays the current row; <see cref="SelectedItems"/> enumerates
   /// the whole set. Defaults to <see langword="false"/>.
   /// </summary>
@@ -350,7 +350,6 @@ public partial class DataGridView : OwnerDrawnControl {
     get => _selectedRowIndex;
     set {
       var clamped = value < -1 || value >= this.DisplayRowCount ? -1 : value;
-      _rowHeaderSelection = false;
       if (clamped != _selectedRowIndex && !this.ValidateRowChange())
         return;
 
@@ -363,7 +362,8 @@ public partial class DataGridView : OwnerDrawnControl {
       }
 
       _anchorRowIndex = clamped;
-      if (clamped == _selectedRowIndex && !multiChanged)
+      var cellsChanged = this.CollapseToCurrentCell(clamped);
+      if (clamped == _selectedRowIndex && !multiChanged && !cellsChanged)
         return;
 
       _selectedRowIndex = clamped;
@@ -383,6 +383,14 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <see cref="MultiSelect"/> has built one, otherwise the single selected row.</summary>
   public IEnumerable<object?> SelectedItems {
     get {
+      if (this.HeaderSelectedRows is { Count: > 0 } headerRows) {
+        for (var i = 0; i < headerRows.Count; ++i)
+          if (headerRows[i] < this.RowSourceCount)
+            yield return this.GetRowItem(headerRows[i]);
+
+        yield break;
+      }
+
       if (this.MultiSelect && _multiSelection is { } multi) {
         for (var i = 0; i < multi.Count; ++i)
           if (multi[i] < this.RowSourceCount)
@@ -400,7 +408,13 @@ public partial class DataGridView : OwnerDrawnControl {
   /// cell.</summary>
   public int CurrentColumnIndex {
     get => _currentColumnIndex;
-    set => this.SetCurrentColumn(value);
+    set {
+      this.SetCurrentColumn(value);
+      if (this.CollapseToCurrentCell(_selectedRowIndex)) {
+        this.Invalidate();
+        this.OnSelectionChanged(EventArgs.Empty);
+      }
+    }
   }
 
   /// <summary>The display index of the first visible data row (vertical scroll position).
@@ -628,6 +642,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
   protected virtual void OnSelectionChanged(EventArgs e) {
+    this.TrackSelectionOrder();
     this.NotifyAccessibleCurrentCell();
     this.ReportCurrentCell();
     this.SelectionChanged?.Invoke(this, e);
@@ -799,6 +814,9 @@ public partial class DataGridView : OwnerDrawnControl {
 
     if (_anchorRowIndex >= this.RowSourceCount)
       _anchorRowIndex = this.RowSourceCount - 1;
+
+    this.TrimCellSelection(this.RowSourceCount);
+    this.ForgetSelectionOrder();
 
     if (this.IsEditing && _editRowIndex >= this.RowSourceCount)
       this.CancelEdit();
@@ -1222,9 +1240,11 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Whether the row is part of the selection: the Ctrl/Shift set while
   /// <see cref="MultiSelect"/> has built one, otherwise the single selected row.</summary>
   private bool IsRowSelected(int modelIndex)
-      => this.MultiSelect && _multiSelection is { } multi
-          ? multi.BinarySearch(modelIndex) >= 0
-          : modelIndex == _selectedRowIndex;
+      => this.HeaderSelectedRows is { } headerRows
+          ? headerRows.BinarySearch(modelIndex) >= 0
+          : this.MultiSelect && _multiSelection is { } multi
+              ? multi.BinarySearch(modelIndex) >= 0
+              : modelIndex == _selectedRowIndex;
 
   /// <summary>
   /// Applies a mouse row-selection gesture. Without <see cref="MultiSelect"/> this is a plain
@@ -1812,7 +1832,10 @@ public partial class DataGridView : OwnerDrawnControl {
       if (modelIndex != _selectedRowIndex && !this.ValidateRowChange())
         return;
 
-      this.SelectDisplayRange(_anchorRowIndex, modelIndex);
+      if (this.CellSelection is { Mode: not DataGridViewSelectionMode.FullColumnSelect, AnchorColumn: >= 0 } state)
+        this.SelectCellRectangle(state, _anchorRowIndex, state.AnchorColumn, modelIndex, Math.Min(_currentColumnIndex, _columns.Count - 1));
+      else if (!this.IsCellSelectionMode)
+        this.SelectDisplayRange(_anchorRowIndex, modelIndex);
       this.ApplyMultiSelection(modelIndex);
     } else
       this.SelectedRowIndex = modelIndex;
@@ -1883,14 +1906,14 @@ public partial class DataGridView : OwnerDrawnControl {
     if (this.MergedTextOf(item) is not null)
       return; // merged rows have no cells and take no selection
 
+    var columnIndex = this.HitTestColumn(e.X, out var cellLeft);
     if (this.IsRowSelectable(item)) {
-      this.SelectRowWithModifiers(rowIndex, e.Modifiers);
-      // A press on the row header picks the row as a whole.
-      _rowHeaderSelection = e.X < this.ContentLeft;
-      this.Invalidate();
+      if (this.IsCellSelectionMode)
+        this.SelectCellWithModifiers(rowIndex, columnIndex, e.Modifiers);
+      else
+        this.SelectRowWithModifiers(rowIndex, e.Modifiers);
     }
 
-    var columnIndex = this.HitTestColumn(e.X, out var cellLeft);
     if (columnIndex < 0)
       return;
 
@@ -1930,6 +1953,11 @@ public partial class DataGridView : OwnerDrawnControl {
 
     if (this.AllowUserToOrderColumns)
       _dragColumnIndex = columnIndex; // armed; a later move past a neighbor reorders
+
+    if (this.SelectsColumnsFromHeader) {
+      this.SelectColumnFromHeader(columnIndex, e.Modifiers); // the column modes select where others sort
+      return;
+    }
 
     var column = _columns[columnIndex];
     if (column.SortMode != DataGridViewColumnSortMode.Automatic)
@@ -2117,7 +2145,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// still behaves as a plain click.
   /// </summary>
   private void BeginMarquee(MouseEventArgs e) {
-    if (!this.MultiSelect)
+    if (!this.MultiSelect || this.IsCellSelectionMode)
       return;
 
     var combine = (e.Modifiers & KeyModifiers.Control) != 0
@@ -2253,6 +2281,9 @@ public partial class DataGridView : OwnerDrawnControl {
     switch (e.KeyCode) {
       case Keys.Down: this.MoveSelection(1, e.Shift); break;
       case Keys.Up: this.MoveSelection(-1, e.Shift); break;
+      case Keys.Left: handled = this.MoveCurrentColumn(-1, e.Shift); break;
+      case Keys.Right: handled = this.MoveCurrentColumn(1, e.Shift); break;
+      case Keys.A when e.Control && this.MultiSelect: this.SelectAll(); break;
       case Keys.Home when this.RowSourceCount > 0: this.SelectEdge(first: true); break;
       case Keys.End: this.SelectEdge(first: false); break;
       case Keys.PageDown: this.MoveSelection(this.VisibleRowCount, e.Shift); break;
@@ -2264,6 +2295,9 @@ public partial class DataGridView : OwnerDrawnControl {
         this.BeginEdit(_selectedRowIndex, Math.Min(_currentColumnIndex, _columns.Count - 1));
         break;
       case Keys.C when e.Control: {
+          if (this.ClipboardCopyMode == DataGridViewClipboardCopyMode.Disable)
+            break;
+
           var content = this.GetClipboardContent();
           if (content.Length > 0)
             this.Backend?.SetClipboardText(content);
@@ -2336,7 +2370,6 @@ public partial class DataGridView : OwnerDrawnControl {
     // Rows, headers and lines end with the last column; the background shows to the right of it and
     // below the last row, as in WinForms.
     var rowsRight = this.RowsRight;
-    var wholeRow = this.HighlightsWholeRow;
 
     g.PushClip(new Rectangle(contentLeft, 0, Math.Max(0, width - contentLeft), height));
 
@@ -2373,7 +2406,7 @@ public partial class DataGridView : OwnerDrawnControl {
       var rowHeight = this.GetRowHeightFor(item, modelIndex);
       var selected = this.IsRowSelected(modelIndex);
       var rowLevel = this.RowLevelStyle(item, IsAlternateDisplayRow(displayIndex));
-      var rowFill = this.PaintRowBackground(g, theme, new Rectangle(0, y, rowsRight, rowHeight), rowLevel, gridDefault, selected && wholeRow, background, fieldBack);
+      var rowFill = this.PaintRowBackground(g, theme, new Rectangle(0, y, rowsRight, rowHeight), rowLevel, gridDefault, selected, background, fieldBack);
 
       if (this.MergedTextOf(item) is { } mergedText)
         g.DrawText(mergedText, this.Font, theme.ControlText,
@@ -2540,6 +2573,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var map = _displayMap!;
     var x = this.ContentLeft;
     var passedFrozen = false;
+    var cellMode = !selected && this.IsCellSelectionMode;
     for (var d = 0; d < map.Length; ++d) {
       var column = _columns[map[d]];
       if (!passedFrozen && !column.Frozen) {
@@ -2547,9 +2581,13 @@ public partial class DataGridView : OwnerDrawnControl {
         x -= this.HorizontalOffset;
       }
 
-      if (column.Frozen == frozen)
-        this.PaintCell(g, theme, column, item, modelIndex, new Rectangle(x, y, column.Width, rowHeight),
-            selected && (this.HighlightsWholeRow || map[d] == Math.Min(_currentColumnIndex, _columns.Count - 1)), rowLevel, rowFill);
+      if (column.Frozen == frozen) {
+        var bounds = new Rectangle(x, y, column.Width, rowHeight);
+        if (cellMode && IsSelectedIn(this.CellSelection!, map[d], modelIndex))
+          this.PaintSelectedCell(g, theme, column, item, modelIndex, bounds, rowLevel);
+        else
+          this.PaintCell(g, theme, column, item, modelIndex, bounds, selected, rowLevel, rowFill);
+      }
 
       x += column.Width;
     }
@@ -2575,7 +2613,7 @@ public partial class DataGridView : OwnerDrawnControl {
       if (this.MergedTextOf(item) is null) {
         var selected = this.IsRowSelected(modelIndex);
         var rowLevel = this.RowLevelStyle(item, IsAlternateDisplayRow(displayIndex));
-        var rowFill = selected && this.HighlightsWholeRow
+        var rowFill = selected
             ? !rowLevel.SelectionBackColor.IsEmpty ? rowLevel.SelectionBackColor : !gridDefault.SelectionBackColor.IsEmpty ? gridDefault.SelectionBackColor : theme.SelectionBackground
             : rowLevel.BackColor.IsEmpty ? fieldBack : rowLevel.BackColor;
         this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, selected, frozen, rowLevel, rowFill);
@@ -4217,46 +4255,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Hides the cell tip and disarms any pending delay.</summary>
   private void HideCellToolTip() => _tip?.Hide();
 
-  // --- Clipboard ---------------------------------------------------------------------------------
-
-  /// <summary>
-  /// The selection as clipboard text: one line per selected row in display order, the cells in
-  /// display column order formatted through the usual display selectors and joined with tabs;
-  /// merged rows contribute their full-row text as the whole line. Empty without a selection.
-  /// Ctrl+C puts exactly this on the system clipboard through the backend.
-  /// </summary>
-  public string GetClipboardContent() {
-    this.EnsureSortMap();
-    this.EnsureDisplayMap();
-
-    var builder = new StringBuilder();
-    var map = _displayMap!;
-    var count = this.RowSourceCount;
-    var first = true;
-    for (var display = 0; display < count; ++display) {
-      var modelIndex = this.ToModelIndex(display);
-      if (!this.IsRowSelected(modelIndex))
-        continue;
-
-      if (!first)
-        builder.Append("\r\n");
-      first = false;
-
-      var item = this.GetRowItem(modelIndex);
-      if (this.MergedTextOf(item) is { } mergedText) {
-        builder.Append(mergedText);
-        continue;
-      }
-
-      for (var d = 0; d < map.Length; ++d) {
-        if (d > 0)
-          builder.Append('\t');
-        builder.Append(this.GetDisplayText(_columns[map[d]], item, modelIndex));
-      }
-    }
-
-    return builder.ToString();
-  }
+  // --- Paste -------------------------------------------------------------------------------------
 
   /// <summary>
   /// Pastes tab-separated text into the grid starting at the current cell: lines map onto display

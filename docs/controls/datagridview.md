@@ -88,6 +88,7 @@ Inherits the common members of [`Control`](control.md).
 | `Items` | `ObservableList<object?>` | empty | The row items. Mutating the collection repaints the control. |
 | `NewItemFactory` | `Func<object?>?` | `null` | Makes the item typing into the new row adds; a factory also shows the new row on a bound grid that cannot add items itself. Without one an unbound grid adds an `object?[]` of one value per column and a bound grid adds nothing. |
 | `NewRowIndex` | `int` (get) | — | The row index of the new row (one past the last item), or `-1` while no new row shows. |
+| `ClipboardCopyMode` | `DataGridViewClipboardCopyMode` | `EnableWithAutoHeaderText` | Whether Ctrl+C copies, and when the column header texts lead the copy (see *Keyboard and clipboard*). |
 | `MultiSelect` | `bool` | `false` | Whether Ctrl (toggle) and Shift (display-order range) clicks and Shift+arrows select several rows at once. |
 | `OverlayImagesSelector` | `Func<object?, IReadOnlyList<IImage>>?` | `null` | Badge icons drawn over the cell icon (shortcut/shared/offline style); return only the badges that currently apply. |
 | `OverlaySize` | `int` | `0` | Edge of one overlay badge; `0` uses half the host icon. |
@@ -107,9 +108,13 @@ Inherits the common members of [`Control`](control.md).
 | `RowHiddenSelector` | `Func<object?, bool>?` | `null` | Hides rows; hidden rows are skipped by painting, hit-testing and navigation. |
 | `RowSelectableSelector` | `Func<object?, bool>?` | `null` | Whether a row can be selected via mouse or keyboard; `null` means all. |
 | `SelectedItem` | `object?` | `null` | The selected row item; setting selects by `IndexOf`. |
-| `SelectedItems` | `IEnumerable<object?>` (get) | empty | The selected items in model order: the whole Ctrl/Shift set under `MultiSelect`, otherwise the single row. |
+| `SelectedCells` | `DataGridViewSelectedCellCollection` (get) | empty | The selected cells as `DataGridViewCell` views, in the WinForms order (see *Selection*). A snapshot. |
+| `SelectedColumns` | `DataGridViewSelectedColumnCollection` (get) | empty | The columns selected as a whole in the column modes, the most recently selected first. A snapshot. |
+| `SelectedRows` | `DataGridViewSelectedRowCollection` (get) | empty | The rows selected as a whole (`FullRowSelect`, or through their headers in `RowHeaderSelect`) as `DataGridViewRow` views, the most recently selected first. A snapshot. |
+| `SelectedCellAddresses` | `IEnumerable<Point>` (get) | empty | The selected cells as (column, row) model indices, row by row in model order — through their rows, columns or themselves. |
+| `SelectedItems` | `IEnumerable<object?>` (get) | empty | The selected items in model order: in the cell modes the rows selected through their headers, if any; otherwise the whole Ctrl/Shift set under `MultiSelect`, or the single current row. |
 | `SelectedRowIndex` | `int` | `-1` | The selected row's `Items` index (`-1` for none, `NewRowIndex` for the new row) — the current row while `MultiSelect` holds a wider set. Realizing a grid with no current row makes its first displayed row current, as WinForms does. Stable under sorting; assigning collapses a multi-selection to the one row. |
-| `SelectionMode` | `DataGridViewSelectionMode` | `RowHeaderSelect` | What a selected row highlights: its current cell (`CellSelect`, `RowHeaderSelect`) or the whole row (`FullRowSelect`); under `RowHeaderSelect` a press on a row header highlights that row. |
+| `SelectionMode` | `DataGridViewSelectionMode` | `RowHeaderSelect` | What a press selects: cells, with whole rows from their headers (the default, as in WinForms), rows, columns, or cells with columns from their headers (see *Selection*). |
 | `RowErrorTextSelector` | `Func<object?, string?>?` | `null` | A row's error text; a non-empty one shows the error glyph in its row header (see *Errors*). |
 | `ShowCellErrors` | `bool` | `true` | Whether a cell with error text shows the error glyph and the text as its tooltip. |
 | `ShowCellToolTips` | `bool` | `true` | Whether resting the pointer on a cell whose column has a `TooltipSelector` pops that text up near the cursor. |
@@ -167,23 +172,26 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `UserDeletingRow` / `UserDeletedRow` | Raised before (vetoable through `Cancel`) and after the Delete key removes a row. |
 | `SortCompare` | Raised for each pair of rows a sort compares when the column has no `SortComparison`: set `SortResult` (ascending order) and `Handled`; unhandled pairs keep the value order. One argument instance serves the whole sort. |
 | `Sorted` | Raised after `Sort` or a header click sorted the rows; not when the sort is cleared. |
-| `SelectionChanged` | Raised when `SelectedRowIndex` (or the multi-selection set) changes. |
+| `SelectionChanged` | Raised when `SelectedRowIndex`, the multi-selection set or the cell selection changes. |
 
 ### Methods
 
 | Method | Description |
 |---|---|
 | `BeginEdit(rowIndex, columnIndex)` | Puts the cell into edit mode; returns whether it did (see *Cell editing*). |
+| `ClearSelection()` | Deselects everything; the current cell stays (in a single-row `FullRowSelect` grid the selected row is the current row, so it goes). |
 | `CancelEdit()` | Leaves edit mode without writing, still raising `CellEndEdit`. |
 | `CommitEdit()` | Validates and writes the active edit; `false` means a `CellValidating` veto kept the cell editing. A no-op returning `true` while nothing edits. |
 | `EnsureVisible(int rowIndex)` | Scrolls so the given data row (an `Items` index) is visible. |
 | `GetCellBounds(rowIndex, columnIndex)` | The client-space rectangle of a cell, honoring scroll, per-row heights, hidden rows, sorting and display order; `Rectangle.Empty` outside the visible window. |
 | `GetCellErrorText(rowIndex, columnIndex)` / `GetRowErrorText(rowIndex)` | The error text of a cell or row, empty for none. |
 | `GetCellTooltip(rowIndex, columnIndex)` | The cell's error text while `ShowCellErrors` is on and it has one, else the text the column's `TooltipSelector` yields, or `null` (also for out-of-range indices). |
-| `GetClipboardContent()` | The selection as tab-separated text (see *Clipboard*). |
+| `GetClipboardContent()` | The selection as tab-separated text (see *Keyboard and clipboard*); throws `NotSupportedException` under `ClipboardCopyMode.Disable`. |
+| `IsCellSelected(columnIndex, rowIndex)` | Whether the cell is selected through its row, its column or itself. |
 | `IsCellReadOnly(rowItem, column)` | Whether the cell refuses edits and check toggling: read-only at any level (grid, column, or the column's per-cell predicate) wins, WinForms semantics. |
 | `Paste(string text)` | Pastes tab-separated text starting at the current cell (see *Clipboard*); Ctrl+V feeds this from the system clipboard. |
 | `ResetAlternatingRowColor()` | Clears an explicit `AlternatingRowColor` so it follows the theme again. |
+| `SelectAll()` | Selects every row, column or cell the `SelectionMode` selects in; does nothing without `MultiSelect`. Ctrl+A calls it. |
 | `Sort(column, order)` | Sorts the presentation by the column and direction; `null`/`SortOrder.None` clears the sort. `Items` is never mutated. |
 
 ### DataGridViewColumn
@@ -205,6 +213,7 @@ Core members:
 | `Frozen` | `bool` | `false` | Pins the column at the left edge: frozen columns form the leading display run and stay put while `HorizontalOffset` scrolls the rest underneath. |
 | `WrapText` | `bool` | `false` | A plain text cell breaks at words and explicit line breaks. Enable `AutoSizeRowsMode.AllCells` to grow rows, or supply an explicit height with `RowHeightSelector`. Clipped text ends in an ellipsis. |
 | `HeaderText` | `string` | ctor | Text painted in the column header. |
+| `Name` | `string` | `""` | The name a row's `Cells["…"]` finds the column by, regardless of case. |
 | `ImageGap` | `int` | `4` | Gap between adjacent icons of a `MultiImage` cell. |
 | `ImagePadding` | `int` | `2` | Inset from the cell edges for a `MultiImage` cell's icon strip. |
 | `ImageSelector` | `Func<object?, IImage?>?` | `null` | Optional per-cell icon beside the text (text kinds); `null` result means none. `TextImageRelation` picks the side. |
@@ -368,13 +377,13 @@ header clicks.
 
 ### Selection
 
-Selection is row based; `SelectionMode` decides what it highlights. The default `RowHeaderSelect`
-highlights the current cell of each selected row, and the whole row after a press on its row header;
-`CellSelect` always highlights the cell, `FullRowSelect` always the row. While the grid has the focus,
-the current cell carries a focus ring. When a grid is realized without a current row, its first
-displayed row (or, empty, the new row) becomes current with the first displayed column, as in WinForms.
+`SelectionMode` picks what a press selects, and a selected row highlights across its columns while a
+selected cell highlights on its own. The default `RowHeaderSelect` selects the pressed cell, and the
+whole row from its row header; `FullRowSelect` selects whole rows. While the grid has the focus, the
+current cell carries a focus ring. When a grid is realized without a current row, its first displayed
+row (or, empty, the new row) becomes current with the first displayed column, as in WinForms.
 
-A click below the header selects (clicks inside the header sort/resize/reorder instead),
+In `FullRowSelect`, a click below the header selects (clicks inside the header sort/resize/reorder instead),
 subject to `RowSelectableSelector`; merged rows take no selection. With `MultiSelect`, Ctrl+click
 toggles a row in the set, Shift+click selects the display-order range from the anchor (skipping
 hidden, unselectable and merged rows), a plain click collapses to the clicked row, and Shift+arrow
@@ -390,6 +399,27 @@ covers. The current row follows the edge being dragged, so a downward band leave
 row and an upward one on the top. Dragging past the top or bottom edge scrolls a row at a time and
 keeps sweeping. Hidden, unselectable and merged rows are skipped, as they are for every other
 selection gesture.
+
+The paragraphs above describe `FullRowSelect`. `CellSelect` selects the pressed cell; with `MultiSelect`, Ctrl toggles a cell and Shift selects the
+display-order rectangle from the anchor (the last plain or Ctrl press), and Left/Right move the current
+cell along the display columns (Shift extends). `RowHeaderSelect` does the same on the cells and selects
+whole rows from the row headers; `ColumnHeaderSelect` selects whole columns from the column headers, and
+`FullColumnSelect` selects the pressed cell's whole column. In the two column modes a header press
+selects instead of sorting. Moving the current cell by keyboard or code collapses the selection onto it;
+changing the mode collapses it to the current cell. `IsCellSelected` and `SelectedCellAddresses` read the
+cell selection; `SelectedItems` and the Delete key take the rows selected through their headers. The
+band drag is a row gesture and stays off in the cell modes.
+
+`SelectedRows`, `SelectedCells` and `SelectedColumns` read the selection the WinForms way. Each read is a
+snapshot of views: a `DataGridViewRow` over the row item at its `Index` into `Items` (`DataBoundItem`,
+`Cells`, `IsNewRow`, a settable `Selected`) and a `DataGridViewCell` over one column of it (`Value`,
+`FormattedValue`, `OwningRow`, `OwningColumn`, `Selected`), so `grid.SelectedRows[0].Cells["Id"].Value`
+reads the column named `Id`. The grid keeps no row or cell objects: two views of the same row or cell are
+equal, not the same object. As in WinForms the most recently selected comes first, and a range selected at
+once is added top to bottom, so it reads back bottom first; a cell range is added column by column.
+`SelectedRows` holds whole rows only — in `RowHeaderSelect` the rows selected through their headers, in the
+cell and column modes none. Setting a cell's `Value` stores through the column's `ValueSetter`, else its
+`TextSetter`, else into an unbound `object?[]` row, and raises `CellValueChanged`.
 
 ### Read-only
 
@@ -553,10 +583,19 @@ Copy and paste round-trip the set-valued kinds through the same summary the cell
 splits the text on commas, trims each piece and maps it onto a choice, writing the whole set at
 once. One unrecognised piece fails the cell, so a partial set is never written.
 
-`GetClipboardContent()` renders the selection as text: one line per selected row in display order,
-the cells in display column order through the usual display selectors, joined with tabs; merged
-rows contribute their full-row text as the whole line; empty without a selection. Ctrl+C puts
-exactly this on the system clipboard through the backend.
+`GetClipboardContent()` renders the selection as text: one line per row in display order, lines
+joined with CR LF, the cells in display column order through the usual display selectors, joined with
+tabs; empty without a selection. Whole rows copy every column, and merged rows their full-row text as
+the whole line; selected columns copy every row; cells copy the rectangle around them, with the
+unselected cells inside it left empty. Ctrl+C puts exactly this on the system clipboard through the
+backend, and Ctrl+A selects everything first.
+
+`ClipboardCopyMode` decides when a line of column header texts leads the copy, by the WinForms rules:
+`EnableWithAutoHeaderText` (the default) adds it when the selection takes in whole columns — always in
+`FullColumnSelect`, in `ColumnHeaderSelect` once a column is selected, in `FullRowSelect` once every
+row is; `EnableAlwaysIncludeHeaderText` always adds it, `EnableWithoutHeaderText` never, and hidden
+column headers are never copied. `Disable` turns Ctrl+C off. Row headers carry no text, so they never
+add a column.
 
 `Paste(string)` is the reverse — the Excel-style block paste every WinForms grid hand-rolls: lines
 map onto display rows from the current row downward (skipping hidden, unselectable and merged
@@ -635,12 +674,12 @@ data model is deliberately different, in service of trim-safety and constant mem
   until the row changes; `DataError` covers a throwing setter while an edit is stored, and without a
   handler the exception propagates where WinForms shows a message box. Error text comes from
   selectors and the `…ErrorTextNeeded` events, which fire in every mode, not only virtual or bound.
-- **Selection is row based.** `SelectionMode` only decides the highlight (current cell or whole row);
-  there is no cell or column selection, so `FullColumnSelect` and `ColumnHeaderSelect` do not exist (the
-  importer maps them to `CellSelect`). `DataGridViewColumn.SelectionMode` is unrelated: it governs how a
-  `ListBox` cell's *popup* picks. `MultiSelect` defaults to `false` (WinForms: `true`; the importer writes
-  `true` out where a form leaves it unset, #546), and the selection readout is
-  `SelectedItem`/`SelectedItems` — no `SelectedRows`/`SelectedCells` collections.
+- **Selection readout.** `MultiSelect` defaults to `false` (WinForms: `true`; the importer writes `true`
+  out where a form leaves it unset, #546). `SelectedRows`, `SelectedCells` and
+  `SelectedColumns` hand out views over the row items rather than the grid's own row and cell objects,
+  so a view has no `Height`, `Style`, `Tag` or `ContextMenuStrip` (the importer reports them), and row
+  headers copy no text. `DataGridViewColumn.SelectionMode` is unrelated: it governs
+  how a `ListBox` cell's *popup* picks.
 - **The new row's item comes from a factory.** Typing into the new row adds the item `NewItemFactory`
   makes, the reflection-free stand-in for WinForms creating it from the data source; an unbound grid
   without one adds an `object?[]` of one value per column, a bound grid nothing. The row events carry

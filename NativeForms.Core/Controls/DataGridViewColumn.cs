@@ -21,6 +21,10 @@ public sealed class DataGridViewColumn {
   /// <summary>The text painted in the column header.</summary>
   public string HeaderText { get; set; }
 
+  /// <summary>The name a row's <see cref="DataGridViewCellCollection"/> finds the column's cell by (<c>Cells["Id"]</c>),
+  /// matched regardless of case as in WinForms. Empty by default.</summary>
+  public string Name { get; set => field = value ?? string.Empty; } = string.Empty;
+
   /// <summary>How this column renders and reacts to clicks. Defaults to
   /// <see cref="DataGridViewColumnKind.Text"/>.</summary>
   public DataGridViewColumnKind Kind { get; set; }
