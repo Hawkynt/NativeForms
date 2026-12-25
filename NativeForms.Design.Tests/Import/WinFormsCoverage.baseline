@@ -2,8 +2,8 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 78
-members mapped: 1352
-members not mapped: 107
+members mapped: 1365
+members not mapped: 94
 members unsupported: 93
 types mapped: 92
 types partial: 17
@@ -82,19 +82,11 @@ member DataGridView.AllowUserToResizeRowsChanged: not mapped
 member DataGridView.AutoSizeColumnModeChanged: not mapped
 member DataGridView.AutoSizeColumnsModeChanged: not mapped
 member DataGridView.AutoSizeRowsModeChanged: not mapped
-member DataGridView.CellContentDoubleClick: not mapped
 member DataGridView.CellContextMenuStripChanged: not mapped
 member DataGridView.CellContextMenuStripNeeded: not mapped
 member DataGridView.CellEnter: not mapped
 member DataGridView.CellErrorTextChanged: not mapped
 member DataGridView.CellLeave: not mapped
-member DataGridView.CellMouseClick: not mapped
-member DataGridView.CellMouseDoubleClick: not mapped
-member DataGridView.CellMouseDown: not mapped
-member DataGridView.CellMouseEnter: not mapped
-member DataGridView.CellMouseLeave: not mapped
-member DataGridView.CellMouseMove: not mapped
-member DataGridView.CellMouseUp: not mapped
 member DataGridView.CellPainting: not mapped
 member DataGridView.CellStateChanged: not mapped
 member DataGridView.CellStyleChanged: not mapped
@@ -108,10 +100,8 @@ member DataGridView.ColumnContextMenuStripChanged: not mapped
 member DataGridView.ColumnDataPropertyNameChanged: not mapped
 member DataGridView.ColumnDefaultCellStyleChanged: not mapped
 member DataGridView.ColumnDisplayIndexChanged: not mapped
-member DataGridView.ColumnDividerDoubleClick: not mapped
 member DataGridView.ColumnDividerWidthChanged: not mapped
 member DataGridView.ColumnHeaderCellChanged: not mapped
-member DataGridView.ColumnHeaderMouseDoubleClick: not mapped
 member DataGridView.ColumnMinimumWidthChanged: not mapped
 member DataGridView.ColumnNameChanged: not mapped
 member DataGridView.ColumnRemoved: not mapped
@@ -128,13 +118,10 @@ member DataGridView.RowContextMenuStripChanged: not mapped
 member DataGridView.RowContextMenuStripNeeded: not mapped
 member DataGridView.RowDefaultCellStyleChanged: not mapped
 member DataGridView.RowDirtyStateNeeded: not mapped
-member DataGridView.RowDividerDoubleClick: not mapped
 member DataGridView.RowDividerHeightChanged: not mapped
 member DataGridView.RowEnter: not mapped
 member DataGridView.RowErrorTextChanged: not mapped
 member DataGridView.RowHeaderCellChanged: not mapped
-member DataGridView.RowHeaderMouseClick: not mapped
-member DataGridView.RowHeaderMouseDoubleClick: not mapped
 member DataGridView.RowHeightChanged: not mapped
 member DataGridView.RowHeightInfoNeeded: not mapped
 member DataGridView.RowHeightInfoPushed: not mapped

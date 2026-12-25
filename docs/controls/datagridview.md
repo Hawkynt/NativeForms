@@ -148,6 +148,13 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `CellClick` | Raised when a data cell is clicked, and on Space/Enter for the current cell. |
 | `CellContentClick` | Raised when the content of a check, button, link or multi-image cell is clicked; for multi-image cells `ContentIndex` names the icon (`-1` otherwise). |
 | `CellDoubleClick` | Raised when a cell is clicked twice within 500 ms. |
+| `CellMouseDown` / `CellMouseUp` | Raised when any mouse button goes down or comes up over a cell, header cells included (the column header row is `RowIndex` -1, the row header `ColumnIndex` -1); carry `Button`, `Clicks`, `Modifiers`, the cell-relative `X`/`Y` and `Location`. A press that grabs a divider or a header edge to resize raises none. |
+| `CellMouseClick` / `CellMouseDoubleClick` | Raised on release when the button went down over the same cell; the double click on the second release within the double-click time. |
+| `CellMouseMove` / `CellMouseEnter` / `CellMouseLeave` | Raised while the pointer moves over, enters and leaves cells (leaving the grid leaves the last cell). Tracked only while one of them has a handler. |
+| `CellContentDoubleClick` | Raised when the content of a check, button, link or multi-image cell is clicked twice, after its second `CellContentClick`. |
+| `RowHeaderMouseClick` / `RowHeaderMouseDoubleClick` | Raised after `CellMouseClick`/`CellMouseDoubleClick` on a row header. |
+| `ColumnHeaderMouseDoubleClick` | Raised after `CellMouseDoubleClick` on a column header. |
+| `ColumnDividerDoubleClick` / `RowDividerDoubleClick` | Raised when the divider right of a resizable column header or below a row header is double-clicked; unless `Handled`, the left button then calls `AutoResizeColumn`/`AutoResizeRow`. |
 | `CellEndEdit` | Raised after a cell leaves edit mode, whether the edit committed or was cancelled. |
 | `CellErrorTextNeeded` | Raised when a cell's error text is needed (painting, tooltip, `GetCellErrorText`); `ErrorText` starts as the column's `ErrorTextSelector` result. |
 | `CellFormatting` | Raised for a cell's value on its way to the screen; replace `Value` (set `FormattingApplied` when it is the final text) or change `CellStyle` (see *Cell editing*). |
@@ -183,6 +190,8 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 
 | Method | Description |
 |---|---|
+| `AutoResizeColumn(columnIndex)` | Sizes the column to its header text (with room for the sort arrow) and every row's display text, never below `MinimumWidth`. |
+| `AutoResizeRow(rowIndex)` | Sizes the row to its tallest cell content, as `AutoSizeRowsMode` would. |
 | `BeginEdit(rowIndex, columnIndex)` | Puts the cell into edit mode; returns whether it did (see *Cell editing*). |
 | `GenerateColumnsFor<T>()` | Makes the columns `AutoGenerateColumns` makes for items of a `[Bindable]` type `T` before any item is there, so an empty typed list shows its headers; does nothing while `AutoGenerateColumns` is off. |
 | `ClearSelection()` | Deselects everything; the current cell stays (in a single-row `FullRowSelect` grid the selected row is the current row, so it goes). |
@@ -744,7 +753,8 @@ data model is deliberately different, in service of trim-safety and constant mem
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
 - **Cell clicks land on mouse-down**, not mouse-up: selection, `CellClick`, `CellContentClick` and
-  `ColumnHeaderMouseClick` fire on the press. `FilterButtonClick` has no WinForms counterpart (WinForms
+  `ColumnHeaderMouseClick` fire on the press. `CellMouseClick`, `RowHeaderMouseClick` and the double
+  clicks fire on the release, as in WinForms. `FilterButtonClick` has no WinForms counterpart (WinForms
   headers carry no filter).
 - **Naming**: `GetCellBounds` (WinForms: `GetCellDisplayRectangle`), `TopRow` (WinForms:
   `FirstDisplayedScrollingRowIndex`), `ShowColumnHeaders`/`ShowRowHeaders` (WinForms:

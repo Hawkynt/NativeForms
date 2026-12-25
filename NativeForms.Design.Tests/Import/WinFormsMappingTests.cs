@@ -100,6 +100,18 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_AGridsMouseEvents_Then_TheyKeepTheirNames() {
+    foreach (var member in new[] { "CellMouseDown", "CellMouseUp", "CellMouseClick", "CellMouseDoubleClick", "CellMouseMove", "CellMouseEnter", "CellMouseLeave", "RowHeaderMouseClick", "RowHeaderMouseDoubleClick", "ColumnHeaderMouseDoubleClick", "CellContentDoubleClick" })
+      Assert.That(Mapping.FindEvent("DataGridView", member), Has.Property("Kind").EqualTo(WinFormsMemberKind.Same), member);
+    Assert.Multiple(() => {
+      Assert.That(Mapping.FindEvent("DataGridView", "ColumnDividerDoubleClick")!.Note, Does.Contain("pointer position"));
+      Assert.That(Mapping.FindEvent("DataGridView", "RowDividerDoubleClick")!.Note, Does.Contain("pointer position"));
+      Assert.That(Mapping.FindMethod("DataGridView", "AutoResizeColumn"), Has.Property("Kind").EqualTo(WinFormsMemberKind.Same));
+      Assert.That(Mapping.FindMethod("DataGridView", "AutoResizeRow"), Has.Property("Kind").EqualTo(WinFormsMemberKind.Same));
+    });
+  }
+
+  [Test]
   public void Given_AMemberOnlyCodeSets_Then_ItMapsWithoutACatalogEntry() {
     // CurrentCell is settable but hidden from the WinForms designer; the toolkit's is not catalogued either.
     var currentCell = Mapping.FindProperty("DataGridView", "CurrentCell");
