@@ -766,7 +766,7 @@ public sealed partial class WinFormsMapping {
     Base("DataGridViewBand", "DataGridViewElement", null) with {
       Properties = [
         Unsupported("ContextMenuStrip", WinFormsFallback.ConditionalCode, "Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip."),
-        Unsupported("Frozen", WinFormsFallback.ConditionalCode, "Freeze columns through DataGridViewColumn.Frozen; rows do not freeze yet."),
+        SameWith("Frozen", "A frozen row freezes every row above it; frozen rows are counted in display order."),
         SameWith("ReadOnly", "Kept with the row item; a read-only grid reads true for every row, as in WinForms."),
         Enum("Resizable") with { Note = "Kept with the row item; NotSet follows the grid's AllowUserToResizeRows." },
         SameWith("Visible", "Kept with the row item, so it follows the item through sorting."),
