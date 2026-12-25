@@ -3854,6 +3854,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       The tags the converter writes per line follow the repair pass and the C# import through a Myers line
       diff (`LineMatchTests`, `VisualBasicImportTests`, `MigrationReportWindowTests`,
       `WinFormsFallbacksTests`).
+- [x] Visual Basic `End` shuts down in order (#620): it becomes `Application.Exit()` then `Environment.Exit(0)`,
+      so the open forms hear `FormClosing`/`FormClosed` before the process ends; reported as adjusted, with the
+      `Finally` blocks still skipped as in Visual Basic (`VbConversionTests`, `ApplicationExitTests`).
 - [x] WinForms C# conversion (#238, #239). Read designer files and code-behind as a project, keep
       layout and scaling, wire events and components, map grid columns, bind typed source properties
       and register the backends at startup. Check the result with Roslyn and report unsupported APIs.

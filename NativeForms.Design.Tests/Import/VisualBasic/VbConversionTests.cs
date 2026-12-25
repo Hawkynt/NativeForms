@@ -525,6 +525,17 @@ internal sealed class VbConversionTests {
   }
 
   [Test]
+  public void End_closes_the_open_forms_before_it_ends_the_process() {
+    var (cs, report) = VbTestConverter.Convert("Module M\nSub Quit()\nEnd\nEnd Sub\nEnd Module");
+    VbTestConverter.AssertCompiles(cs);
+    Assert.That(cs, Does.Match(@"Application\.Exit\(\);\s+Environment\.Exit\(0\);"));
+    var item = report.Items.Single(i => i.Item == "End");
+    Assert.That(item.Outcome, Is.EqualTo(MigrationOutcome.Adjusted));
+    Assert.That(item.Line, Is.EqualTo(3));
+    Assert.That(item.Detail, Does.Contain("FormClosing"));
+  }
+
+  [Test]
   public void Element_access_calls_without_parentheses_and_default_properties() {
     var cs = Method("Dim list As New List(Of String) From {\"a\"}\nDim first = list(0)\nDim n = list.Count\nDim s = list(0).ToUpper\nDim box As New ListBox()\nDim item = box.Items(0)\nDim dict As New Dictionary(Of String, Integer)\nDim v = dict.Item(\"k\")");
     Assert.That(cs, Does.Contain("var first = list[0];"));

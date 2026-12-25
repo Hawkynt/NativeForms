@@ -185,6 +185,7 @@ internal sealed class ImportCorpusTests {
     yield return Wide("rct2launcher-vb", "OpenRCT2Launcher/Launcher/Launcher/Launcher.vbproj"); // VB.NET, Exit Try in nested blocks
     yield return Wide("cncviewer-vb", "Basic_CNC_Viewer/CNCViewer/ViewCNC.vbproj"); // VB.NET, application framework UnhandledException
     yield return Wide("basicbrowser-vb", "BasicBrowser/BasicBrowser.vbproj"); // VB.NET, single instance with StartupNextInstance
+    yield return Wide("viewport-vb", "Viewport/Viewport (1.0.0) Revival.vbproj"); // VB.NET, End with several forms open
 
     static TestCaseData Core(string sample, string source, bool winForms = false)
       => new TestCaseData(sample, source, winForms, false).SetName($"Pinned_project_builds_opens_and_renders({sample})");

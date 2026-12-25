@@ -142,9 +142,13 @@ internal sealed partial class VbConverter {
         _w.Line("System.Diagnostics.Debugger.Break();");
         break;
       case VbSimpleStatement { Keyword: "End" }:
+        // Visual Basic ends the process whatever happens; Application.Exit first lets every open form hear
+        // FormClosing and FormClosed (ApplicationExitCall), so its save-on-close code runs.
+        _w.Line("Application.Exit();");
         _w.Line("Environment.Exit(0);");
         this.Using("System");
-        this.Report(statement, "End", MigrationOutcome.Adjusted, "End became Environment.Exit(0): it ends the process without closing forms or running Finally blocks.");
+        this.Using("System.Windows.Forms");
+        this.Report(statement, "End", MigrationOutcome.Adjusted, "End became Application.Exit() then Environment.Exit(0): the open forms close first (FormClosing and FormClosed run), then the process ends whether or not a form cancelled; as in Visual Basic, the Finally blocks of the methods still running do not run.");
         break;
       case VbSimpleStatement { Keyword: "Yield", Value: { } value }:
         _w.Line("yield return " + this.Expr(value).Text + ";");

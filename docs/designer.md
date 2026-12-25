@@ -2138,6 +2138,7 @@ from, and `generate.yml` writes it on main after the landing.
 | `rct2launcher-vb` | [Krutonium/OpenRCT2Launcher](https://github.com/Krutonium/OpenRCT2Launcher/tree/67527903a8c3b98320d03cfc3c9a6b4679975684/Launcher) (MIT) | VB.NET, `Exit Try` in nested blocks, localized resources | 8 forms, build fails |
 | `cncviewer-vb` | [JasonTitcomb/Basic_CNC_Viewer](https://github.com/JasonTitcomb/Basic_CNC_Viewer/tree/b5df3a689fae0908a8df0bc8fce2ecb9d3411c31/CNCViewer) (MIT) | VB.NET, application framework `UnhandledException` | 13 forms, build fails |
 | `basicbrowser-vb` | [Walkman100/BasicBrowser](https://github.com/Walkman100/BasicBrowser/tree/020cf645786f2f6c90bb19d9dc3142332cc140b8) (MIT) | VB.NET, single instance with `StartupNextInstance`, web browser | 1 form, build fails |
+| `viewport-vb` | [Kya-Erebos/Viewport](https://github.com/Kya-Erebos/Viewport/tree/d78a143dc2e90290b1a389973d2584ef5088cb78) (MIT) | VB.NET, `End` with several forms open | 3 forms, build fails |
 
 [`import-corpus-coverage.md`](import-corpus-coverage.md) lists which mapped WinForms types and members
 the corpus forms use, and which mapped rows no corpus form exercises yet. It is generated from the
