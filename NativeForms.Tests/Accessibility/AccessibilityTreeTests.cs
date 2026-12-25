@@ -62,8 +62,9 @@ public sealed class AccessibilityTreeTests {
   }
 
   /// <summary>
-  /// The grid's rows are live elements: moving the current row in code is read back as the second row
-  /// selected. The parts of composite controls are published on GTK and Win32 so far.
+  /// The grid's rows are live elements: moving the current row in code is read back as the second row's
+  /// current cell selected, as WinForms' RowHeaderSelect selects it. The parts of composite controls are
+  /// published on GTK and Win32 so far.
   /// </summary>
   [Test]
   public void Moving_the_grids_current_row_selects_that_rows_element() {
@@ -80,9 +81,10 @@ public sealed class AccessibilityTreeTests {
       after = session.Read();
     });
     Assert.That(failure, Is.Null, failure);
-    Assert.That(before?.Find("Row 2")?.States, Does.Not.Contain("selected"), before?.Format());
-    Assert.That(after?.Find("Row 2")?.States, Does.Contain("selected"), after?.Format());
-    Assert.That(after?.Find("Row 1")?.States, Does.Not.Contain("selected"), after?.Format());
+    Assert.That(before?.Find("a2")?.States, Does.Not.Contain("selected"), before?.Format());
+    Assert.That(after?.Find("a2")?.States, Does.Contain("selected"), after?.Format());
+    Assert.That(after?.Find("a1")?.States, Does.Not.Contain("selected"), after?.Format());
+    Assert.That(after?.Find("Row 2")?.States, Does.Not.Contain("selected"), after?.Format());
   }
 
   private const string BasicsFirstCaption = "Button + MVVM counter";
