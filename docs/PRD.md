@@ -1081,9 +1081,12 @@ strategy (may differ per platform; note exceptions inline).
         on a throwing setter, `EditingControlShowing`, `CurrentCellChanged`/`CurrentCellAddress`,
         `StandardTab` cell-to-cell Tab, the editing pencil (`ShowEditingIcon`) and cell and row error
         glyphs and tooltips (`ErrorTextSelector`, `RowErrorTextSelector`, `…ErrorTextNeeded`,
-        `ShowCellErrors`/`ShowRowErrors`; `DataGridViewEditingPipelineTests`)
-        selectors (`DataGridViewCellStyle.Format`/`FormatProvider`/`NullValue`, #448), [x] `DataMember`
-        picks a member's list of the data source (#469, `DataGridViewDataMemberTests`)
+        `ShowCellErrors`/`ShowRowErrors`; `DataGridViewEditingPipelineTests`); [x] `DataMember`
+        picks a member's list of the data source (#469, `DataGridViewDataMemberTests`); [x] row management (#449):
+        typing into the new row adds its item (`NewItemFactory`, else an `object?[]` row when unbound;
+        `DefaultValuesNeeded`, `UserAddedRow`, `CancelRowEdit`), Delete-key deletion (`AllowUserToDeleteRows`, `UserDeletingRow`/
+        `UserDeletedRow`), per-row resize from the row headers (`AllowUserToResizeRows`), `RowCount`,
+        `RowsAdded`/`RowsRemoved`, `DataSource` list sources and `DataBindingComplete` (`DataGridViewRowManagementTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
@@ -1101,7 +1104,7 @@ strategy (may differ per platform; note exceptions inline).
         `WinFormsCellStyleImportTests`)
   - [x] WinForms' default look (#607): row headers on at 41 px (96 dpi) with the current-row marker
         placed as WinForms places it, the new row with its star (`AllowUserToAddRows`, `NewRowIndex`;
-        current but not editable), the first cell current on realization, a current-cell highlight under
+        editable since #449), the first cell current on realization, a current-cell highlight under
         `SelectionMode` (`RowHeaderSelect` default, `CellSelect`, `FullRowSelect`) and a focus ring,
         rows and headers only as wide as the columns over `BackgroundColor` (theme `Border` =
         `ControlDark`), `GridColor` from the new `ITheme.WindowFrame`, a `FixedSingle` frame in the text

@@ -505,10 +505,13 @@ public partial class DataGridView : OwnerDrawnControl {
   /// already ran its own <see cref="CellValidating"/>.</summary>
   public event EventHandler? PasteCompleted;
 
-  /// <summary>Replaces the rows from any sequence (one-way binding convenience); reads back the
-  /// sequence last assigned, or <see langword="null"/>. With a <see cref="DataMember"/> the rows are
-  /// the list that member names.</summary>
-  public IEnumerable? DataSource {
+  /// <summary>
+  /// Replaces the rows from a data source (one-way binding convenience): any sequence, an
+  /// <see cref="System.ComponentModel.IListSource"/>, a <see cref="BindingSource"/>, or an object whose
+  /// <see cref="DataMember"/> names its list; a single object is one row. Reads back what was last assigned,
+  /// or <see langword="null"/>. <see cref="DataBindingComplete"/> follows every fill.
+  /// </summary>
+  public object? DataSource {
     get;
     set {
       field = value;
@@ -549,17 +552,6 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Raises <see cref="DataMemberChanged"/>.</summary>
   protected virtual void OnDataMemberChanged(EventArgs e) => this.RaiseEvent(_dataMemberChangedEvent, e);
-
-  private void FillFromDataSource() {
-    this.Items.Clear();
-    if (this.DataSource is not { } source)
-      return;
-
-    var member = this.DataMember;
-    IEnumerable rows = member.Length == 0 ? source : new BindingSource(source, member);
-    foreach (var item in rows)
-      this.Items.Add(item);
-  }
 
   /// <inheritdoc/>
   protected override bool Focusable => true;
@@ -649,8 +641,8 @@ public partial class DataGridView : OwnerDrawnControl {
   /// </summary>
   private bool ValidateRowChange() {
     var current = _selectedRowIndex;
-    if (current < 0)
-      return true;
+    if (current < 0 || current >= this.RowSourceCount)
+      return true; // nothing current, or the new row, which has no item to validate
 
     var columnIndex = _columns.Count == 0 ? -1 : Math.Min(_currentColumnIndex, _columns.Count - 1);
     if (this.RowValidating is not null) {
@@ -813,6 +805,7 @@ public partial class DataGridView : OwnerDrawnControl {
     this.ClampScroll();
     this.Invalidate();
     this.SyncEditorToScroll();
+    this.ReportRowsChanged(e);
   }
 
   private void ClampScroll() {
@@ -931,12 +924,14 @@ public partial class DataGridView : OwnerDrawnControl {
       if (field == value)
         return;
 
+      var before = field;
       field = value;
       _virtualDiscovered = 0;
       _virtualCountFinal = false;
       if (this.VirtualMode) {
         _sortMap = null;
         this.Invalidate();
+        this.ReportVirtualRowCountChanged(before, value);
       }
     }
   }
@@ -1356,6 +1351,8 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   private int GetRowHeightFor(object? item, int modelIndex) {
+    if (this.TryGetResizedHeight(item, out var resized))
+      return resized;
     if (this.RowHeightSelector?.Invoke(item) is { } explicitHeight)
       return Math.Max(1, explicitHeight);
     var height = this.RowHeight;
@@ -1500,6 +1497,12 @@ public partial class DataGridView : OwnerDrawnControl {
       }
 
       currentY += h;
+    }
+
+    if (display >= count && this.ShowsNewRow && y >= currentY && y < currentY + this.RowHeight) {
+      rowTop = currentY;
+      rowHeight = this.RowHeight;
+      return count;
     }
 
     return -1;
@@ -1776,12 +1779,13 @@ public partial class DataGridView : OwnerDrawnControl {
     var remaining = Math.Abs(steps);
     var display = _selectedRowIndex >= 0 ? this.ToDisplayIndex(_selectedRowIndex) : -1;
     var target = -1;
+    var limit = this.DisplayRowCount; // the new row is a stop past the last data row
     while (remaining-- > 0) {
       var next = display + direction;
       while (next >= 0 && next < items && !this.IsRowNavigable(this.ToModelIndex(next)))
         next += direction;
 
-      if (next < 0 || next >= count)
+      if (next < 0 || next >= limit)
         break;
 
       display = next;
@@ -1839,7 +1843,7 @@ public partial class DataGridView : OwnerDrawnControl {
     if (this.IsEditing && !this.CommitEdit())
       return;
 
-    if (this.BeginHeaderEdgeDrag(e))
+    if (this.BeginHeaderEdgeDrag(e) || this.BeginRowResize(e))
       return;
 
     if (e.Y < this.HeaderHeight) {
@@ -1854,10 +1858,8 @@ public partial class DataGridView : OwnerDrawnControl {
     // under the pointer, the band covers that same row, and the two must not cancel out.
     this.BeginMarquee(e);
     if (rowIndex < 0 && this.HitTestNewRow(e.Y)) {
-      // The new row has no item: a press makes it current, nothing more.
-      if (this.HitTestColumn(e.X, out _) is var newRowColumn and >= 0)
-        _currentColumnIndex = newRowColumn;
-      this.SelectedRowIndex = this.NewRowIndex;
+      // The new row has no item yet: a press makes it current, and an edit begun there adds the item.
+      this.PressNewRow(e.X);
       return;
     }
 
@@ -2025,7 +2027,7 @@ public partial class DataGridView : OwnerDrawnControl {
       return;
     }
 
-    if (this.DragHeaderEdge(e))
+    if (this.DragHeaderEdge(e) || this.DragRowResize(e))
       return;
 
     if (_resizeColumnIndex >= 0 && _resizeColumnIndex < _columns.Count) {
@@ -2092,6 +2094,7 @@ public partial class DataGridView : OwnerDrawnControl {
     _resizeColumnIndex = -1;
     _dragColumnIndex = -1;
     this.EndHeaderEdgeDrag();
+    this.EndRowResize();
     this.EndMarquee();
   }
 
@@ -2244,6 +2247,7 @@ public partial class DataGridView : OwnerDrawnControl {
       case Keys.PageDown: this.MoveSelection(this.VisibleRowCount, e.Shift); break;
       case Keys.PageUp: this.MoveSelection(-this.VisibleRowCount, e.Shift); break;
       case Keys.Tab: handled = this.MoveCurrentCellByTab(e.Shift ? -1 : 1); break;
+      case Keys.Delete: handled = this.DeleteSelectedRows(); break;
       case Keys.F2 when _selectedRowIndex >= 0 && _columns.Count > 0
             && this.EditMode != DataGridViewEditMode.EditProgrammatically:
         this.BeginEdit(_selectedRowIndex, Math.Min(_currentColumnIndex, _columns.Count - 1));
@@ -3085,6 +3089,9 @@ public partial class DataGridView : OwnerDrawnControl {
   /// another cell is committed first; its validation veto also refuses the new edit.
   /// </summary>
   public bool BeginEdit(int rowIndex, int columnIndex) {
+    if (rowIndex >= 0 && rowIndex == this.NewRowIndex)
+      return this.BeginNewRowEdit(columnIndex);
+
     if (rowIndex < 0 || rowIndex >= this.RowSourceCount || columnIndex < 0 || columnIndex >= _columns.Count)
       return false;
 
@@ -3318,8 +3325,14 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Leaves edit mode without writing anything, raising <see cref="CellEndEdit"/>. A
   /// no-op while nothing edits.</summary>
   public void CancelEdit() {
-    if (this.IsEditing)
-      this.EndEdit(_editRowIndex, _editColumnIndex);
+    if (!this.IsEditing)
+      return;
+
+    var rowIndex = _editRowIndex;
+    var pending = this.IsPendingNewRow(rowIndex);
+    this.EndEdit(rowIndex, _editColumnIndex);
+    if (pending)
+      this.DropPendingNewRow(rowIndex);
   }
 
   /// <summary>Whether the column's kind can edit at all: its kind-specific selectors and setter
@@ -3374,6 +3387,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Tears the editor surface down (hosted child or popup), resets the edit state and
   /// raises <see cref="CellEndEdit"/> — the shared tail of commit and cancel.</summary>
   private void EndEdit(int rowIndex, int columnIndex) {
+    _rowState?.PendingNewItem = null; // a commit keeps the added row; a cancel dropped it already
     _editRowIndex = -1;
     _editColumnIndex = -1;
     _editChoices = null;

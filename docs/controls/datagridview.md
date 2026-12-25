@@ -48,7 +48,9 @@ Inherits the common members of [`Control`](control.md).
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `AllowUserToAddRows` | `bool` | `true` | Whether an empty *new row*, marked with a star in its row header, follows the last row, as in WinForms. Shown while the grid is unbound or bound to an `IBindingList` that allows new items, never in `VirtualMode`. It can be made current but has no item, so it does not edit; `NewRowIndex` is its row index. |
+| `AllowUserToAddRows` | `bool` | `true` | Whether an empty *new row*, marked with a star in its row header, follows the last row, as in WinForms. Shown while the grid is unbound, bound to an `IBindingList` that allows new items or has a `NewItemFactory`, never while `ReadOnly` or in `VirtualMode`. Typing into it adds the item `NewItemFactory` makes (see *Rows*); `NewRowIndex` is its row index. |
+| `AllowUserToDeleteRows` | `bool` | `true` | Whether the Delete key removes the selected rows from `Items`; nothing in a `ReadOnly` or virtual grid. |
+| `AllowUserToResizeRows` | `bool` | `true` | Whether dragging a row's bottom edge in the row headers resizes that row (needs `ShowRowHeaders`). |
 | `AllowUserToOrderColumns` | `bool` | `false` | Whether dragging a header past a neighbor reorders the display by rewriting `DisplayIndex` — `Columns` keeps its model order. |
 | `AllowUserToFilterColumns` | `bool` | `false` | Whether each header shows a filter funnel that opens the column's distinct values as a searchable, checkable menu. |
 | `AllowUserToResizeColumns` | `bool` | `true` | Whether dragging a column divider in the header resizes that column (±3 px grab zone). |
@@ -74,7 +76,7 @@ Inherits the common members of [`Control`](control.md).
 | `Columns` | `IList<DataGridViewColumn>` | empty | The columns shown. Mutate, then call `Invalidate()` to repaint. |
 | `CurrentCellAddress` | `Point` (get) | `(-1, -1)` | The current cell as (column, row): `CurrentColumnIndex` and `SelectedRowIndex`, or (-1, -1) without a current row. |
 | `CurrentColumnIndex` | `int` | `0` | The column keyboard activation (Space/Enter) and F2 target; follows the last clicked cell. |
-| `DataSource` | `IEnumerable?` | `null` | Clears `Items` and copies the sequence in (one-way snapshot, not a live view); reads back the sequence last assigned. With a `DataMember` the rows are the list that member names. |
+| `DataSource` | `object?` | `null` | Replaces `Items` with the source's rows in one change (one-way snapshot, not a live view): any sequence, an `IListSource`, a `BindingSource`, or the list `DataMember` names; a single object is one row. Reads back what was last assigned. |
 | `DataMember` | `string` | `""` | The member of `DataSource` whose list the grid shows (over a `BindingSource`, the list of its current item), resolved through the items' `[Bindable]` lookup; read when the data source or the member is set. Raises `DataMemberChanged`. |
 | `EditingControl` | `Control?` (get) | `null` | The hosted editor while a `Text`/`MaskedText`/`NumericUpDown`/`TimePicker`/`DomainUpDown` cell edits; popup and dialog kinds host no child control. |
 | `EditMode` | `DataGridViewEditMode` | `EditOnKeystrokeOrF2` | How cells enter edit mode: keystroke/F2/double-click (default), `EditOnEnter` (a cell edits as soon as it becomes current), or `EditProgrammatically` (only `BeginEdit`). |
@@ -84,6 +86,7 @@ Inherits the common members of [`Control`](control.md).
 | `IsEditing` | `bool` (get) | `false` | Whether a cell is currently in edit mode. |
 | `IsVerticalScrollBarVisible` / `IsHorizontalScrollBarVisible` | `bool` (get) | `false` | Whether the interactive scrollbar strips are currently shown (rows/columns overflow the viewport). |
 | `Items` | `ObservableList<object?>` | empty | The row items. Mutating the collection repaints the control. |
+| `NewItemFactory` | `Func<object?>?` | `null` | Makes the item typing into the new row adds; a factory also shows the new row on a bound grid that cannot add items itself. Without one an unbound grid adds an `object?[]` of one value per column and a bound grid adds nothing. |
 | `NewRowIndex` | `int` (get) | — | The row index of the new row (one past the last item), or `-1` while no new row shows. |
 | `MultiSelect` | `bool` | `false` | Whether Ctrl (toggle) and Shift (display-order range) clicks and Shift+arrows select several rows at once. |
 | `OverlayImagesSelector` | `Func<object?, IReadOnlyList<IImage>>?` | `null` | Badge icons drawn over the cell icon (shortcut/shared/offline style); return only the badges that currently apply. |
@@ -93,6 +96,7 @@ Inherits the common members of [`Control`](control.md).
 | `RowsDefaultCellStyle` | `DataGridViewCellStyle` | empty | The style of every row, below the alternating style on odd rows and above the column's. |
 | `RowStyleSelector` | `Func<object?, DataGridViewCellStyle>?` | `null` | A row's own style, over the row item: the row level of the chain, above every default. |
 | `RowTemplate` | `DataGridViewRowTemplate` | — | `Height` is `RowHeight`; `DefaultCellStyle` is a row-level style for every row, below `RowStyleSelector`. |
+| `RowCount` | `int` | `0` | The data rows (`Items`, or `VirtualRowCount` while virtual), not counting the new row. Setting it removes items from the end or adds `NewItemFactory` items — without one, `object?[]` rows of one value per column; in virtual mode it sets `VirtualRowCount`. |
 | `RowHeaderWidth` | `int` | `41` at 96 dpi | Pixel width of the row-header column; under the `AutoSize…` modes the width the marker needs. Raises `RowHeaderWidthChanged`. |
 | `RowHeaderWidthSizeMode` | `DataGridViewRowHeadersWidthSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the row headers' right edge, `DisableResizing` does not; the `AutoSize…` modes size the column to the marker (row headers carry no text). |
 | `RowHeight` | `int` | font line + 9 | Pixel height of a data row: once realized, a line of the theme's font plus 9 pixels, as WinForms sizes its rows; the theme row height before. |
@@ -126,6 +130,7 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 
 | Event | Description |
 |---|---|
+| `CancelRowEdit` | Raised after cancelling the first edit of a row the new row added removed that row again. |
 | `CellBeginEdit` | Raised before a cell enters edit mode; set `Cancel` to keep it read. |
 | `CellClick` | Raised when a data cell is clicked, and on Space/Enter for the current cell. |
 | `CellContentClick` | Raised when the content of a check, button, link or multi-image cell is clicked; for multi-image cells `ContentIndex` names the icon (`-1` otherwise). |
@@ -137,8 +142,11 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `CellValidated` | Raised after an edit passed `CellValidating` and was stored, before `CellEndEdit`. |
 | `CellValueChanged` | Raised after the user changed a cell's value: an edit stored, a check toggled, a choice, day or colour picked, a cell pasted. |
 | `CurrentCellChanged` | Raised when `CurrentCellAddress` moved to another row or column. |
+| `DataBindingComplete` | Raised after the rows were filled from `DataSource` and `DataMember`. |
 | `DataError` | Raised when a column's setter throws while an edit is stored; `Cancel` (on by default) keeps the cell editing, `ThrowException` rethrows. Without a handler the exception propagates. |
+| `DefaultValuesNeeded` | Raised when typing into the new row made its item, before it joins `Items`; fill in defaults through `Item`. |
 | `EditingControlShowing` | Raised when a hosted editor is set up over the edited cell, before the user types; `Control` is the editor. |
+| `RowsAdded` / `RowsRemoved` | Raised after rows were added to or removed from `Items` (a reset reports the old rows removed and the new ones added), or by a changed `VirtualRowCount`; carry `RowIndex` and `RowCount`. |
 | `RowErrorTextNeeded` | Raised when a row's error text is needed; `ErrorText` starts as `RowErrorTextSelector`'s result. |
 | `CellItemCheck` | Raised before an item's tick flips inside a `CheckedListBox` cell's popup — the grid-side sibling of `CheckedListBox.ItemCheck`, with the same veto shape (reset `NewValue` to `CurrentValue`). `Index` indexes the popup's item list; the cell is the one `SelectedRowIndex`/`CurrentColumnIndex` report while the popup is open. |
 | `CellValidating` | Raised before an edit commits, carrying `ProposedValue` (typed by the column's kind: `string`, `decimal`, the chosen item, `DateTime`, or — for the set-valued kinds — the whole `IReadOnlyList<object?>` of picked items); set `Cancel` to veto the write and keep the cell in edit mode. |
@@ -152,6 +160,8 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `PasteCompleted` | Raised after `Paste` processed clipboard text — every attempted cell already ran its own `CellValidating`. |
 | `RowValidated` | Raised after the current row was left without a `RowValidating` veto. |
 | `RowValidating` | Raised before the current row is left for another one, carrying the row being left; set `Cancel` to keep the selection where it is. |
+| `UserAddedRow` | Raised after typing into the new row added an item and began editing it; carries `RowIndex` and `Item`. |
+| `UserDeletingRow` / `UserDeletedRow` | Raised before (vetoable through `Cancel`) and after the Delete key removes a row. |
 | `SelectionChanged` | Raised when `SelectedRowIndex` (or the multi-selection set) changes. |
 
 ### Methods
@@ -495,6 +505,22 @@ the shared `ScrollBarRenderer` geometry, so they match the standalone
 Shift+wheel scrolls horizontally by 30 px per notch, clamped. `TopRow` is settable for programmatic
 vertical scrolling; `EnsureVisible` targets a row.
 
+### Rows
+
+With `AllowUserToAddRows` on (the default), the new row shows below the last row of an unbound grid,
+one bound to an `IBindingList` that allows new items, or one with a `NewItemFactory`, its header marked with an asterisk. It can
+be made current by a click or Down from the last row; typing into it (or F2, a double-click) makes
+the item — `NewItemFactory`'s, or for an unbound grid without one an `object?[]` of one value per
+column; a bound grid without a factory adds nothing — raises `DefaultValuesNeeded`, adds it to
+`Items` (`RowsAdded`), begins the edit and raises `UserAddedRow`, and a fresh new row follows.
+Cancelling that first edit removes the row again and raises `CancelRowEdit`; a committed value
+keeps it. `NewRowIndex` is its index, one past the last item; `RowCount` does not count it.
+
+The Delete key removes the selected rows (`AllowUserToDeleteRows`), last first, each behind a
+vetoable `UserDeletingRow` and followed by `UserDeletedRow`; the row that took the first one's place
+becomes current. Dragging a row's bottom edge in the row headers (`AllowUserToResizeRows`) gives
+that row its own height, which follows the item through sorting.
+
 ### Errors
 
 A column's `ErrorTextSelector` and the grid's `RowErrorTextSelector` give cells and rows error text;
@@ -599,20 +625,16 @@ data model is deliberately different, in service of trim-safety and constant mem
   until the row changes; `DataError` covers a throwing setter while an edit is stored, and without a
   handler the exception propagates where WinForms shows a message box. Error text comes from
   selectors and the `…ErrorTextNeeded` events, which fire in every mode, not only virtual or bound.
-- **Selection is full-row only.** The grid has no `SelectionMode` and no cell/column selection —
-  `DataGridViewColumn.SelectionMode` is unrelated: it governs how a `ListBox` cell's *popup* picks.
-  `MultiSelect` defaults to `false` (WinForms: `true`; the importer writes `true` out where a form leaves it unset, #546), and the selection readout is
-  `SelectedItem`/`SelectedItems` — no `SelectedRows`/`SelectedCells` collections.
-- **No new-row placeholder.** `AllowUserToAddRows`/`AllowUserToDeleteRows` and the `*` row do not
-  exist — mutate `Items` instead.
 - **Selection is row based.** `SelectionMode` only decides the highlight (current cell or whole row);
   there is no cell or column selection, so `FullColumnSelect` and `ColumnHeaderSelect` do not exist (the
   importer maps them to `CellSelect`). `DataGridViewColumn.SelectionMode` is unrelated: it governs how a
-  `ListBox` cell's *popup* picks. `MultiSelect` defaults to `false` (WinForms: `true`), and the selection
-  readout is `SelectedItem`/`SelectedItems` — no `SelectedRows`/`SelectedCells` collections.
-- **The new row does not add rows.** `AllowUserToAddRows` shows the `*` row and lets it become current,
-  but it has no item, so typing into it adds nothing — mutate `Items` instead. `AllowUserToDeleteRows`
-  does not exist.
+  `ListBox` cell's *popup* picks. `MultiSelect` defaults to `false` (WinForms: `true`; the importer writes
+  `true` out where a form leaves it unset, #546), and the selection readout is
+  `SelectedItem`/`SelectedItems` — no `SelectedRows`/`SelectedCells` collections.
+- **The new row's item comes from a factory.** Typing into the new row adds the item `NewItemFactory`
+  makes, the reflection-free stand-in for WinForms creating it from the data source; an unbound grid
+  without one adds an `object?[]` of one value per column, a bound grid nothing. The row events carry
+  `RowIndex` and `Item` instead of a row object, and `RowCount` excludes the new row.
 - **Virtualization is paint-only and always on.** Only the visible row window is painted and
   measured, whatever the row count — so there is no `VirtualMode` and no `CellValueNeeded`; the
   selectors already are the on-demand value source.
