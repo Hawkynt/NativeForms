@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="OnPaint"/>/<see cref="OnMouseDown"/>/… overrides. A subclass draws through
 /// <see cref="PaintEventArgs.Graphics"/> using <see cref="Theme"/> so it matches the host desktop.
 /// </summary>
-public abstract class OwnerDrawnControl : Control {
+public abstract partial class OwnerDrawnControl : Control {
   /// <inheritdoc/>
   /// <remarks>Owner-drawn by definition, unless a subclass overrides this to report a promotion.</remarks>
   public override bool IsNativeWidget => false;
@@ -240,26 +240,15 @@ public abstract class OwnerDrawnControl : Control {
         graphics.PopClip();
       }
     };
+    // Each input arrives as a window message at WndProc first, after the gates Windows applies ahead of it
+    // (a disabled window gets no input, a drag in flight owns the mouse and keys, the dialog keys are
+    // pre-processed); base.WndProc runs the Default… handling below.
     canvas.MouseDown += (_, e) => {
       if (!this.Enabled)
         return;
 
-      // The press is recorded before click-to-focus transfers focus, so focus-arrival logic
-      // (the radio auto-check) can tell a click apart from keyboard arrival — the same signal
-      // Windows Forms reads from the static MouseButtons state during WM_SETFOCUS.
-      this.IsMousePressInFlight = true;
-
-      // Clicking a focusable control focuses it before the handler runs, like WM_MOUSEACTIVATE.
-      if (this.Focusable)
-        this.Focus();
-
-      var physical = e;
-      e = this.MirrorInput(e);
-      this.OnMouseDown(e);
-      this.CanvasMouseDown?.Invoke(this, e);
-      this.RaiseMouseDown(e); // also detects and raises DoubleClick/MouseDoubleClick
-      if (e.Button == MouseButtons.Right && this.ContextMenuStrip is { } menu)
-        menu.Show(this, physical.Location);
+      var mirrored = this.MirrorInput(e);
+      this.Route(InputKind.MouseDown, mirrored, e);
     };
     canvas.MouseUp += (_, e) => {
       // The physical press ended no matter how the event routes below.
@@ -274,14 +263,7 @@ public abstract class OwnerDrawnControl : Control {
         if (!this.Enabled)
           return;
 
-        // The Windows Forms order: the control's own release handling (which raises Click), then
-        // MouseClick for a press that began here, then MouseUp.
-        e = this.MirrorInput(e);
-        this.OnMouseUp(e);
-        if (pressed)
-          this.RaiseMouseClick(e);
-
-        this.RaiseMouseUp(e);
+        this.Route(pressed ? InputKind.PressedMouseUp : InputKind.MouseUp, this.MirrorInput(e), e);
       } finally {
         // The release gave the captured mouse back: last, as the platform's capture change follows the release.
         if (pressed)
@@ -293,20 +275,12 @@ public abstract class OwnerDrawnControl : Control {
       if (DragDropSession.RouteMouseMove(this, e))
         return;
 
-      if (!this.Enabled)
-        return;
-
-      e = this.MirrorInput(e);
-      this.OnMouseMove(e);
-      this.CanvasMouseMove?.Invoke(this, e);
+      if (this.Enabled)
+        this.Route(InputKind.MouseMove, this.MirrorInput(e), e);
     };
     canvas.MouseWheel += (_, e) => {
-      if (!this.Enabled)
-        return;
-
-      e = this.MirrorInput(e);
-      this.OnMouseWheel(e);
-      this.RaiseMouseWheel(e);
+      if (this.Enabled)
+        this.Route(InputKind.MouseWheel, this.MirrorInput(e), e);
     };
     canvas.MouseLeave += (_, _) => {
       // Deliberately not gated: a control disabled mid-hover must still clear its hot state.
@@ -330,7 +304,7 @@ public abstract class OwnerDrawnControl : Control {
       if (this.FindForm() is { } form && form.ProcessDialogKey(this, e))
         e.Handled = true;
       else
-        this.DispatchKeyDown(e);
+        this.Route(InputKind.KeyDown, e, e);
 
       // A Ctrl or Alt chord that was handled (a menu shortcut, a KeyDown handler) is a command; GTK
       // still reports its character (Ctrl+S also types 's'), which must not reach the control as text.
@@ -343,7 +317,7 @@ public abstract class OwnerDrawnControl : Control {
         return;
 
       if (this.Enabled)
-        this.DispatchKeyUp(e);
+        this.Route(InputKind.KeyUp, e, e);
     };
     canvas.KeyPress += (_, e) => {
       var chord = _handledChord;
@@ -352,7 +326,7 @@ public abstract class OwnerDrawnControl : Control {
         return;
 
       if (this.Enabled && !IsCharacterOf(chord, e.KeyChar))
-        this.DispatchKeyPress(e);
+        this.Route(InputKind.KeyPress, e, e);
     };
 
     // A backend now exists, so an animated image assigned before realization can finally subscribe.

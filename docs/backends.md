@@ -208,7 +208,8 @@ events, packed as Windows packs them, and swallowing one drops the whole platfor
 Only these messages exist on GTK and Cocoa: no `WM_PAINT`, `WM_TIMER`, `WM_SETFOCUS` or posted messages.
 `HWnd` is what `Control.Handle` answers for the control the message reaches (the `GtkWidget*` with the
 keyboard focus, or that owns the event's window; the first responder or the hit-tested `NSView*`).
-Nothing is synthesized while no filter is installed. A swallowed `WM_CHAR` swallows its key press too,
+An owner-drawn control's `WndProc` gets the same packing for its own input on every backend, Win32 included
+([custom-controls.md](custom-controls.md#api)). Nothing is synthesized for the filters while none is installed. A swallowed `WM_CHAR` swallows its key press too,
 because one platform event carries both. During a Cocoa modal dialog only presses and keys going down
 are offered. `GtkMessageFilterTests` puts real GDK events on the queue; the Cocoa column has not run on a
 Mac yet.

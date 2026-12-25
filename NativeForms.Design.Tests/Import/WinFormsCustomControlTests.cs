@@ -206,6 +206,65 @@ internal sealed class WinFormsCustomControlTests : ImportFixture {
     });
   }
 
+  private static WinFormsConversionResult ConvertPad(string wndProc) => WinFormsConverter.Convert(new Dictionary<string, string> {
+    ["Pad.cs"] = $$"""
+      using System.Windows.Forms;
+
+      namespace Shapes;
+
+      public enum Msgs { WM_LBUTTONDOWN = 0x0201, WM_ERASEBKGND = 0x0014 }
+
+      public class Pad : Control {
+        private const int WM_KEYDOWN = 0x0100;
+        private const int WM_MOUSEWHEEL = 0x020A;
+        public int Seen;
+
+      {{wndProc}}
+      }
+      """,
+  });
+
+  [Test]
+  public void A_WndProc_of_an_owner_drawn_control_testing_only_input_messages_is_kept() {
+    var result = ConvertPad("""
+        protected override void WndProc(ref Message m) {
+          switch (m.Msg) {
+            case WM_KEYDOWN:
+              if ((Keys)(int)m.WParam == Keys.F2) { Seen++; return; }
+              break;
+            case 0x0202:
+              Seen++;
+              break;
+          }
+          if ((Msgs)m.Msg == Msgs.WM_LBUTTONDOWN || m.Msg == WM_MOUSEWHEEL)
+            Seen++;
+          base.WndProc(ref m);
+        }
+      """);
+    var code = result.Files["Pad.cs"];
+
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.That(code, Does.Contain("protected override void WndProc(ref Message m)").And.Not.Contain("#if WINFORMS_ORIGINAL"));
+    Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+  }
+
+  [TestCase("if (m.Msg == 0x0014) return; base.WndProc(ref m);", "0x0014")]
+  [TestCase("if ((Msgs)m.Msg == Msgs.WM_ERASEBKGND) return; base.WndProc(ref m);", "0x0014")]
+  [TestCase("switch (m.Msg) { case 0x0084: return; } base.WndProc(ref m);", "0x0084")]
+  [TestCase("if (m.Msg >= 0x0200 && m.Msg <= 0x0209) Seen++; base.WndProc(ref m);", "m.Msg")]
+  [TestCase("Seen = m.Msg; base.WndProc(ref m);", "m.Msg")]
+  [TestCase("if (m.Msg == 0x020E) Seen++; base.WndProc(ref m);", "0x020E")]
+  public void A_WndProc_handling_a_message_the_model_lacks_is_reported(string body, string named) {
+    var result = ConvertPad($"  protected override void WndProc(ref Message m) {{ {body} }}");
+    var code = result.Files["Pad.cs"];
+
+    WinFormsConversionTests.Compile(result.Files);
+    var item = result.Report.Items.Single(i => i.Outcome == MigrationOutcome.NeedsAttention);
+    Assert.That(item.Item, Is.EqualTo("WndProc"));
+    Assert.That(item.Detail, Does.Contain(named));
+    Assert.That(Guarded(code), Does.Contain("protected override void WndProc(ref Message m)"));
+  }
+
   private const string AddressBox = """
     using System;
     using System.ComponentModel;

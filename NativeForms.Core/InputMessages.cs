@@ -3,8 +3,8 @@ using System.Drawing;
 namespace Hawkynt.NativeForms;
 
 /// <summary>
-/// The window messages GTK and Cocoa synthesize from their input events for <see cref="Application.AddMessageFilter"/>
-/// (#578), packed as Windows packs them: the key messages carry the virtual key and the repeat, context,
+/// The window messages GTK and Cocoa synthesize from their input events for <see cref="Application.AddMessageFilter"/>,
+/// and every backend for an owner-drawn control's <c>WndProc</c> (#578), packed as Windows packs them: the key messages carry the virtual key and the repeat, context,
 /// previous-state and transition bits; the mouse messages the <c>MK_*</c> flags and the client point; the wheel
 /// messages the signed delta and the screen point. Each method offers what it builds to the filters and answers
 /// whether the platform event is to be swallowed; with no filter installed it builds nothing.
@@ -63,15 +63,13 @@ internal static class InputMessages {
     if (!Application.HasMessageFilters)
       return false;
 
-    var alt = (modifiers & KeyModifiers.Alt) != 0;
-    var flags = 1u | (alt ? _Context : 0) | (repeat ? _Previous : 0);
-    var m = Message.Create(hWnd, alt ? WM_SYSKEYDOWN : WM_KEYDOWN, (nint)(key & Keys.KeyCode), (nint)flags);
+    var m = KeyMessage(hWnd, key, modifiers, up: false, repeat);
     if (Application.FilterMessage(ref m))
       return true;
     if (typed == '\0')
       return false;
 
-    m = Message.Create(hWnd, alt ? WM_SYSCHAR : WM_CHAR, typed, (nint)flags);
+    m = CharMessage(hWnd, typed, modifiers, repeat);
     return Application.FilterMessage(ref m);
   }
 
@@ -80,10 +78,22 @@ internal static class InputMessages {
     if (!Application.HasMessageFilters)
       return false;
 
-    var alt = (modifiers & KeyModifiers.Alt) != 0;
-    var m = Message.Create(hWnd, alt ? WM_SYSKEYUP : WM_KEYUP, (nint)(key & Keys.KeyCode),
-      (nint)(1u | (alt ? _Context : 0) | _Previous | _Transition));
+    var m = KeyMessage(hWnd, key, modifiers, up: true, repeat: true);
     return Application.FilterMessage(ref m);
+  }
+
+  /// <summary><c>WM_KEYDOWN</c>/<c>WM_KEYUP</c>, or the <c>WM_SYSKEY…</c> pair with Alt, with Windows' <c>lParam</c> bits.</summary>
+  internal static Message KeyMessage(nint hWnd, Keys key, KeyModifiers modifiers, bool up, bool repeat) {
+    var alt = (modifiers & KeyModifiers.Alt) != 0;
+    var flags = 1u | (alt ? _Context : 0) | (repeat || up ? _Previous : 0) | (up ? _Transition : 0);
+    var msg = up ? (alt ? WM_SYSKEYUP : WM_KEYUP) : alt ? WM_SYSKEYDOWN : WM_KEYDOWN;
+    return Message.Create(hWnd, msg, (nint)(key & Keys.KeyCode), (nint)flags);
+  }
+
+  /// <summary><c>WM_CHAR</c>, or <c>WM_SYSCHAR</c> with Alt, for a typed character.</summary>
+  internal static Message CharMessage(nint hWnd, char typed, KeyModifiers modifiers, bool repeat) {
+    var alt = (modifiers & KeyModifiers.Alt) != 0;
+    return Message.Create(hWnd, alt ? WM_SYSCHAR : WM_CHAR, typed, (nint)(1u | (alt ? _Context : 0) | (repeat ? _Previous : 0)));
   }
 
   /// <summary>
@@ -100,12 +110,17 @@ internal static class InputMessages {
     if (!Application.HasMessageFilters || msg == 0)
       return false;
 
+    var m = MouseMessage(hWnd, msg, held, modifiers, client, xButton);
+    return Application.FilterMessage(ref m);
+  }
+
+  /// <summary>A pointer message with the <c>MK_*</c> state in <c>wParam</c> and the client point in <c>lParam</c>.</summary>
+  internal static Message MouseMessage(nint hWnd, int msg, MouseButtons held, KeyModifiers modifiers, Point client, MouseButtons xButton = MouseButtons.None) {
     var wParam = KeyState(held, modifiers);
     if (msg is WM_XBUTTONDOWN or WM_XBUTTONUP or WM_XBUTTONDBLCLK)
       wParam |= (xButton == MouseButtons.XButton2 ? 2 : 1) << 16;
 
-    var m = Message.Create(hWnd, msg, (nint)(uint)wParam, Point(client));
-    return Application.FilterMessage(ref m);
+    return Message.Create(hWnd, msg, (nint)(uint)wParam, Point(client));
   }
 
   /// <summary>
@@ -122,9 +137,14 @@ internal static class InputMessages {
     if (!Application.HasMessageFilters)
       return false;
 
-    var wParam = (delta << 16) | (KeyState(held, modifiers) & 0xFFFF);
-    var m = Message.Create(hWnd, horizontal ? WM_MOUSEHWHEEL : WM_MOUSEWHEEL, (nint)(uint)wParam, Point(screen));
+    var m = WheelMessage(hWnd, delta, horizontal, held, modifiers, screen);
     return Application.FilterMessage(ref m);
+  }
+
+  /// <summary>A wheel message: the signed delta in the high word of <c>wParam</c>, the screen point in <c>lParam</c>.</summary>
+  internal static Message WheelMessage(nint hWnd, int delta, bool horizontal, MouseButtons held, KeyModifiers modifiers, Point screen) {
+    var wParam = (delta << 16) | (KeyState(held, modifiers) & 0xFFFF);
+    return Message.Create(hWnd, horizontal ? WM_MOUSEHWHEEL : WM_MOUSEWHEEL, (nint)(uint)wParam, Point(screen));
   }
 
   /// <summary>The message a press (<paramref name="clicks"/> 1), double-click (2) or release of a button is; 0 for no button.</summary>
