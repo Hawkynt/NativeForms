@@ -1552,7 +1552,6 @@ DataGridViewTest.Designer.cs | this.resetFontButton.Size | Mapped | 1
 DataGridViewTest.Designer.cs | this.resetFontButton.TabIndex | Mapped | 1
 DataGridViewTest.Designer.cs | this.resetFontButton.Text | Mapped | 1
 DataGridViewTest.cs | CS0103 | NeedsAttention | 2
-DataGridViewTest.cs | CS0117 | NeedsAttention | 1
 DataGridViewTest.cs | CS0246 | NeedsAttention | 8
 DataGridViewTest.cs | CS1061 | NeedsAttention | 2
 DataGridViewTest.cs | CS1729 | NeedsAttention | 1
@@ -3870,10 +3869,11 @@ ScalingBeforeChanges.Designer.cs | this.checkBox1.Size | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.checkBox1.TabIndex | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.checkBox1.Text | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.checkBox1.UseVisualStyleBackColor | Mapped | 1
-ScalingBeforeChanges.cs | CS0103 | NeedsAttention | 5
+ScalingBeforeChanges.cs | CS0103 | NeedsAttention | 9
 ScalingBeforeChanges.cs | CS0246 | NeedsAttention | 18
+ScalingBeforeChanges.cs | CS1061 | NeedsAttention | 1
 ScalingBeforeChanges.cs | DesignerCategory | Adjusted | 1
-ScalingBeforeChanges.cs | WndProc | NeedsAttention | 2
+ScalingBeforeChanges.cs | WndProc | NeedsAttention | 1
 ScrollBars.Designer.cs | CS0123 | NeedsAttention | 3
 ScrollBars.Designer.cs | CheckBox.AutoSize | Same | 1
 ScrollBars.Designer.cs | CheckBox.CheckedChanged | Same | 1

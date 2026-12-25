@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 68
-members mapped: 1308
+members dropped: 69
+members mapped: 1316
 members not mapped: 107
-members unsupported: 90
-types mapped: 87
-types partial: 14
+members unsupported: 84
+types mapped: 89
+types partial: 13
 types unsupported: 9
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -209,7 +209,6 @@ type DataGridView: partial
 type DataGridViewCell: partial
 type DataGridViewCellStyle: partial
 type DataGridViewComboBoxEditingControl: unsupported
-type DataGridViewRow: partial
 type DataGridViewTextBoxEditingControl: unsupported
 type ErrorProvider: partial
 type MenuItem: partial

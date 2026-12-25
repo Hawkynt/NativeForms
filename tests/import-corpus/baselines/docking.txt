@@ -1602,7 +1602,6 @@ WinFormsUI/Docking/DockPane.cs | WndProc | NeedsAttention | 1
 WinFormsUI/Docking/DockPaneCaptionBase.cs | Control | Adjusted | 1
 WinFormsUI/Docking/DockPaneCaptionBase.cs | SetStyle | Adjusted | 2
 WinFormsUI/Docking/DockPaneCaptionBase.cs | System.Windows.Forms | Adjusted | 1
-WinFormsUI/Docking/DockPaneCaptionBase.cs | WndProc | NeedsAttention | 1
 WinFormsUI/Docking/DockPaneStripBase.cs | CS0029 | NeedsAttention | 7
 WinFormsUI/Docking/DockPaneStripBase.cs | CS0426 | NeedsAttention | 8
 WinFormsUI/Docking/DockPaneStripBase.cs | CS0546 | NeedsAttention | 8
@@ -1612,7 +1611,7 @@ WinFormsUI/Docking/DockPaneStripBase.cs | Control | Adjusted | 1
 WinFormsUI/Docking/DockPaneStripBase.cs | HitTest | NeedsAttention | 1
 WinFormsUI/Docking/DockPaneStripBase.cs | SetStyle | Adjusted | 2
 WinFormsUI/Docking/DockPaneStripBase.cs | System.Windows.Forms | Adjusted | 1
-WinFormsUI/Docking/DockPaneStripBase.cs | WndProc | NeedsAttention | 1
+WinFormsUI/Docking/DockPaneStripBase.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 7
 WinFormsUI/Docking/DockPanel.Appearance.cs | Browsable | Adjusted | 1
 WinFormsUI/Docking/DockPanel.Appearance.cs | DesignerSerializationVisibility | Adjusted | 1
 WinFormsUI/Docking/DockPanel.AutoHideWindow.cs | CS0019 | NeedsAttention | 161
@@ -1634,9 +1633,7 @@ WinFormsUI/Docking/DockPanel.DockDragHandler.cs | System.Windows.Forms | Adjuste
 WinFormsUI/Docking/DockPanel.DockDragHandler.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 35
 WinFormsUI/Docking/DockPanel.DockDragHandler.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 7
 WinFormsUI/Docking/DockPanel.DragHandler.cs | CS0103 | NeedsAttention | 14
-WinFormsUI/Docking/DockPanel.DragHandler.cs | CS0117 | NeedsAttention | 2
-WinFormsUI/Docking/DockPanel.DragHandler.cs | CS0246 | NeedsAttention | 56
-WinFormsUI/Docking/DockPanel.DragHandler.cs | CS0538 | NeedsAttention | 8
+WinFormsUI/Docking/DockPanel.DragHandler.cs | CS0246 | NeedsAttention | 8
 WinFormsUI/Docking/DockPanel.DragHandler.cs | CS1061 | NeedsAttention | 2
 WinFormsUI/Docking/DockPanel.DragHandler.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/DockPanel.DragHandler.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 21
@@ -1649,7 +1646,7 @@ WinFormsUI/Docking/DockPanel.FocusManager.cs | System.Windows.Forms | Adjusted |
 WinFormsUI/Docking/DockPanel.FocusManager.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 21
 WinFormsUI/Docking/DockPanel.MdiClientController.cs | Browsable | Adjusted | 1
 WinFormsUI/Docking/DockPanel.MdiClientController.cs | CS0103 | NeedsAttention | 21
-WinFormsUI/Docking/DockPanel.MdiClientController.cs | CS0246 | NeedsAttention | 16
+WinFormsUI/Docking/DockPanel.MdiClientController.cs | CS0246 | NeedsAttention | 8
 WinFormsUI/Docking/DockPanel.MdiClientController.cs | DesignerSerializationVisibility | Adjusted | 1
 WinFormsUI/Docking/DockPanel.MdiClientController.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/DockPanel.Persistor.cs | CS0019 | NeedsAttention | 21
