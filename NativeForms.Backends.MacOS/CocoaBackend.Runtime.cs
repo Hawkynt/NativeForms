@@ -104,7 +104,10 @@ public sealed partial class CocoaBackend {
 
   /// <inheritdoc/>
   /// <remarks><c>+[NSEvent pressedMouseButtons]</c>: bit 0 the left button, 1 the right, 2 the middle, 3 and 4 the side buttons.</remarks>
-  public MouseButtons GetMouseButtons() {
+  public MouseButtons GetMouseButtons() => PressedButtons();
+
+  /// <summary>The buttons <c>+[NSEvent pressedMouseButtons]</c> reports down.</summary>
+  internal static MouseButtons PressedButtons() {
     var nsEvent = CocoaRuntime.objc_getClass("NSEvent");
     if (nsEvent == 0)
       return MouseButtons.None;

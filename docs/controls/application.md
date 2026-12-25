@@ -191,6 +191,7 @@ The static services WinForms code-behind reaches for, served by the running back
 | `OpenForms` | The forms currently shown, in the order they opened; indexable by `Name` |
 | `ThreadException` | `System.Threading.ThreadExceptionEventHandler`. While it has a handler, an exception thrown by an event handler, a `Timer` tick, a `BeginInvoke` callback or a posted continuation goes to it instead of ending the loop. Win32 routes every window message through it; on GTK and macOS the native signal callbacks do not yet |
 | `ApplicationExit` | Raised once when `Run` returns |
+| `AddMessageFilter(IMessageFilter)` / `RemoveMessageFilter` | Adds or removes a filter whose `PreFilterMessage(ref Message)` sees messages before they are dispatched; the first that answers true swallows the message and ends the chain. Win32 offers every queued message; GTK and Cocoa offer the input messages they synthesize ([backends.md](../backends.md#message-filters)) |
 | `Idle` | Raised when the loop has run out of work. Win32 raises it each time the queue empties; GTK from an idle-priority source re-armed at most ten times a second; macOS once each time the loop finds nothing waiting. A backend without an idle hook gets a 100 ms `Timer` instead |
 | `UseWaitCursor` | In the `Hawkynt.NativeForms.WinForms` package: sets `UseWaitCursor` on every open form |
 | `SetUnhandledExceptionMode(UnhandledExceptionMode[, bool threadScope])` | Whether UI-thread exceptions are caught: `Automatic` (unless a debugger is attached and nobody subscribed), `ThrowException`, `CatchException`; a thread mode other than `Automatic` overrides the application mode |
@@ -233,6 +234,7 @@ Application.Run(new MainForm());
 - No `ThreadExit` event and no `ApplicationContext`. There is no `EnableVisualStyles`, `SetCompatibleTextRenderingDefault` or `SetHighDpiMode`: the platform's styles and DPI handling always apply, and the importer drops those calls from `Program.cs`.
 - `Exit()` only requests the loop to quit; it does not close forms individually or raise `FormClosing`. `ApplicationExit` follows when `Run` returns.
 - `ThreadException` is not raised for exceptions from GTK or Cocoa native signal callbacks yet.
+- Message filters see every queued message only on Win32. GTK and Cocoa synthesize the key, character, pointer and wheel messages from their own events; a filter's changes to a message are not dispatched, and there is no `IMessageModifyAndFilter`.
 - No `DoEvents()` (the loop is never pumped manually), no `Idle` event, no `OpenForms` collection, no `ApplicationExit`/`ThreadExit` events, no `EnableVisualStyles`/`SetHighDpiMode` bootstrap calls.
 - `Exit()` only requests the loop to quit; it raises no events and does not close forms individually.
 - `SetUnhandledExceptionMode` may be called at any time; Windows Forms throws once a window exists. The exception dialog's details leave out the loaded assemblies (listing them needs reflection), and its caption is the active form's text or the application's name rather than "Microsoft .NET".

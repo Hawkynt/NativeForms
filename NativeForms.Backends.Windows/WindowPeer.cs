@@ -25,18 +25,35 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   private static readonly ConcurrentDictionary<nint, WindowPeer> _windows = new();
 
   /// <summary>
-  /// The keys a message loop answers before dispatching: the first Tab or Alt that shows the window's
-  /// cues (never consumed), and a mnemonic or F1 that runs a handler the application wrote, so an
-  /// exception it throws is reported like one from a window procedure and the key counts as consumed.
+  /// What a message loop does before dispatching: the application's message filters, then the keys it answers
+  /// itself — the first Tab or Alt that shows the window's cues (never consumed), and a mnemonic or F1 that
+  /// runs a handler the application wrote. An exception a filter or handler throws is reported like one from a
+  /// window procedure, and the message counts as consumed.
   /// </summary>
   internal static bool PreDispatch(in NativeMethods.MSG message) {
     try {
+      if (Filter(in message))
+        return true;
+
       DispatchUICues(in message);
       return DispatchMnemonic(in message) || DispatchHelp(in message);
     } catch (Exception exception) when (Application.CatchesThreadExceptions) {
       Application.OnThreadException(exception);
       return true;
     }
+  }
+
+  /// <summary>
+  /// Offers the message to <see cref="Application.AddMessageFilter"/>'s filters, ahead of the toolkit's own
+  /// routing, as WinForms' loop does: the real <c>MSG</c>, whatever it is. A filter's changes to it are not
+  /// dispatched; answering true swallows it.
+  /// </summary>
+  internal static bool Filter(in NativeMethods.MSG message) {
+    if (!Application.HasMessageFilters)
+      return false;
+
+    var m = Message.Create(message.hwnd, (int)message.message, (nint)message.wParam, message.lParam);
+    return Application.FilterMessage(ref m);
   }
 
   // Translate Alt+key at the top level, including when a native child has focus.
