@@ -199,7 +199,8 @@ internal sealed class WinFormsCustomControlTests : ImportFixture {
 
     WinFormsConversionTests.Compile(result.Files);
     Assert.Multiple(() => {
-      Assert.That(Guarded(code), Does.Contain("protected override CreateParams CreateParams {").And.Contain("protected override void WndProc(ref Message m) {"));
+      Assert.That(Guarded(code), Does.Contain("protected override CreateParams CreateParams {").And.Not.Contain("WndProc"));
+      Assert.That(code, Does.Contain("protected override void WndProc(ref Message m) {"), "a native control's WndProc is kept");
       Assert.That(("\n" + code).Split("\n#if WINFORMS_ORIGINAL\n").Skip(1).Any(part => part.Split("#endif")[0].Contains("OnKeyPress")), Is.False, "OnKeyPress is the toolkit's");
       Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => $"{i.File}:{i.Line} {i.Item}"),
         Is.EquivalentTo(new[] { "HexBox.cs:6 CreateParams", "HexBox.cs:14 WndProc" }));
@@ -263,6 +264,82 @@ internal sealed class WinFormsCustomControlTests : ImportFixture {
     Assert.That(item.Item, Is.EqualTo("WndProc"));
     Assert.That(item.Detail, Does.Contain(named));
     Assert.That(Guarded(code), Does.Contain("protected override void WndProc(ref Message m)"));
+  }
+
+  [Test]
+  public void A_WndProc_of_a_form_handling_a_window_message_is_kept_and_noted_as_Win32_only() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Main.cs"] = """
+        using System;
+        using System.Windows.Forms;
+
+        namespace App;
+
+        public class Main : Form {
+          private const int WM_NCHITTEST = 0x0084;
+
+          protected override void WndProc(ref Message m) {
+            if (m.Msg == WM_NCHITTEST) {
+              DefWndProc(ref m);
+              if ((int)m.Result == 1)
+                m.Result = (IntPtr)2;
+              return;
+            }
+
+            base.WndProc(ref m);
+          }
+        }
+        """,
+    });
+    var code = result.Files["Main.cs"];
+
+    WinFormsConversionTests.Compile(result.Files);
+    var item = result.Report.Items.Single(i => i.Outcome == MigrationOutcome.NeedsAttention);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("protected override void WndProc(ref Message m)").And.Contain("DefWndProc(ref m);").And.Not.Contain("#if WINFORMS_ORIGINAL"));
+      Assert.That(item.Item, Is.EqualTo("WndProc"));
+      Assert.That(item.Detail, Does.Contain("every message on Win32").And.Contain("0x0084"));
+    });
+  }
+
+  [Test]
+  public void A_WndProc_of_a_native_control_testing_only_input_messages_is_kept_without_a_note() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["NoPaste.cs"] = """
+        using System.Windows.Forms;
+
+        namespace App;
+
+        public class NoPaste : TextBox {
+          protected override void WndProc(ref Message m) {
+            if (m.Msg == 0x0102 && (char)m.WParam == '\u0016')
+              return;
+            base.WndProc(ref m);
+          }
+        }
+        """,
+    });
+
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.That(result.Files["NoPaste.cs"], Does.Contain("protected override void WndProc(ref Message m)").And.Not.Contain("#if WINFORMS_ORIGINAL"));
+    Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+  }
+
+  [Test]
+  public void A_WndProc_of_an_owner_drawn_control_calling_DefWndProc_is_kept() {
+    var result = ConvertPad("""
+        protected override void WndProc(ref Message m) {
+          if (m.Msg == WM_KEYDOWN) {
+            DefWndProc(ref m);
+            return;
+          }
+          base.WndProc(ref m);
+        }
+      """);
+
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.That(result.Files["Pad.cs"], Does.Contain("DefWndProc(ref m);").And.Not.Contain("#if WINFORMS_ORIGINAL"));
+    Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
   }
 
   private const string AddressBox = """

@@ -18,7 +18,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// peer purely through the static <see cref="_windows"/> map keyed by HWND — no captured state crosses
 /// the native boundary.
 /// </remarks>
-internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
+internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindowMessageDefault {
   private const string ClassName = "HawkyntNativeFormsWindow";
 
   /// <summary>Maps a live HWND to its managed peer so the static <see cref="WndProc"/> can find it.</summary>
@@ -917,19 +917,31 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   /// <summary>
   /// The native window procedure. Static and <see cref="UnmanagedCallersOnlyAttribute"/> so it can be
   /// invoked directly by USER32 through a function pointer; it recovers the managed peer from the
-  /// static HWND map only.
+  /// static HWND map only. Every message of a window that has its form goes to the form's <c>WndProc</c>
+  /// first, whose <c>base.WndProc</c> runs <see cref="WndProcCore"/>.
   /// </summary>
   [UnmanagedCallersOnly]
   private static nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam) {
     // As Windows Forms' NativeWindow.Callback: an exception a handler throws is reported, and the
     // message counts as answered with 0.
     try {
-      return WndProcCore(hwnd, msg, wParam, lParam);
+      if (!_windows.TryGetValue(hwnd, out var window) || window.Owner is not { } form)
+        return WndProcCore(hwnd, msg, wParam, lParam);
+
+      var m = Message.Create(hwnd, (int)msg, wParam, lParam);
+      Control.OfferWindowMessage(form, ref m, window);
+      return m.Result;
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
       return 0;
     }
   }
+
+  /// <summary><c>base.WndProc</c> runs the toolkit's handling of the window's message; <c>DefWndProc</c> only <c>DefWindowProc</c>.</summary>
+  nint IWindowMessageDefault.RunDefault(in Message m, bool platformOnly)
+    => platformOnly
+        ? NativeMethods.DefWindowProcW(m.HWnd, (uint)m.Msg, m.WParam, m.LParam)
+        : WndProcCore(m.HWnd, (uint)m.Msg, m.WParam, m.LParam);
 
   private static nint WndProcCore(nint hwnd, uint msg, nint wParam, nint lParam) {
     switch (msg) {

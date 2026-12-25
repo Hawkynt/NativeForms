@@ -175,7 +175,10 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   private Win32UiaProvider? _uia;
 
   /// <inheritdoc/>
-  public void AttachAccessible(Control owner) => _accessibleOwner = owner;
+  public override void AttachAccessible(Control owner) {
+    base.AttachAccessible(owner);
+    _accessibleOwner = owner;
+  }
 
   /// <inheritdoc/>
   public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) => _uia?.Notify(kind, element);

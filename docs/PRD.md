@@ -445,8 +445,24 @@ strategy (may differ per platform; note exceptions inline).
       call it swallows the input; no allocation, no new `Control` field. The importer keeps a WinForms `WndProc`
       override on a control that becomes owner-drawn when every message it tests `m.Msg` against is one of
       those, and reports it under `#if WINFORMS_ORIGINAL` otherwise (another message, a range or a computed
-      test, `DefWndProc`, a form or native base). `WndProcTests` (headless), `WinFormsCustomControlTests`,
+      test). `DefWndProc` on an owner-drawn control skips the control's handling, as `DefWindowProc` would.
+      `WndProcTests` (headless), `WinFormsCustomControlTests`,
       runtime corpus `HotkeyPad.cs`.
+- [x] `WndProc` and `DefWndProc` on forms and native controls (#578): `Control.WndProc(ref Message m)` and
+      `Control.DefWndProc(ref Message m)` are protected virtuals on every control. On Win32 a form or native control
+      gets every message its window receives (the form's window procedure, the native control's subclass) before
+      the toolkit's handling. `base.WndProc` runs the toolkit's handling and the platform's, and `DefWndProc` the
+      platform's own procedure only (`DefWindowProc`, `DefSubclassProc`); either leaves its answer in `m.Result`.
+      GTK 3 and Cocoa have no window messages. There a form or native control gets the input messages the message
+      filters synthesize for it (the same set and packing), after the filters. `base.WndProc` and `DefWndProc` both
+      let the platform handle the event, and an override that calls neither swallows it. An owner-drawn control keeps
+      the input model of its canvas on every backend. On GTK and Cocoa the controls that receive messages are found
+      by handle in a static table, climbing from a widget inside a control to the control, so no `Control` field is
+      added and a control pays only while it is realized; Win32 peers know their control. The importer keeps
+      a form's or native control's `WndProc` and its `DefWndProc` calls. It reports, without guarding, an override
+      that tests messages outside the input set, because those arrive only on Win32. `WindowMessageTests`
+      (headless), `Win32WndProcTests` (Windows), `GtkMessageFilterTests` (real GTK), `WinFormsCustomControlTests`,
+      runtime corpus `NoPasteBox.cs`.
 - [x] `Control` base (Bounds/Location/Size/Left/Top/Width/Height, Visible, Enabled, Text, Parent,
       Controls, Click/TextChanged, realize/peer lifecycle)
 - [x] `ControlCollection`
@@ -3636,8 +3652,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       accessibility permission. With no form, or a key without a code, nothing is sent and the core delivers to the
       focused control as before. `GtkSendKeysTests`, `CocoaSendKeysTests` (the mappings), `GtkRuntimeApiTests`
       (real GTK: the filters see the keys, Shift types the capital, Control+A is the entry's own select-all).
-- [ ] Runtime API left for later (#471, #578): `CreateGraphics` (#470), `WndProc` of forms and native controls;
-      the Cocoa runtime services on a real Mac.
+- [ ] Runtime API left for later (#471, #578): `CreateGraphics` (#470); the Cocoa runtime services on a real Mac.
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

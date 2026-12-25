@@ -31,6 +31,12 @@ internal abstract class Win32ControlPeer : IControlPeer {
   /// <inheritdoc/>
   public nint NativeHandle => this.Handle;
 
+  /// <summary>The control the peer realizes, whose <c>WndProc</c> the window's messages are offered to.</summary>
+  internal Control? Owner;
+
+  /// <inheritdoc/>
+  public virtual void AttachAccessible(Control owner) => this.Owner = owner;
+
   /// <inheritdoc/>
   public virtual void SetBounds(Rectangle bounds) {
     _bounds = bounds;

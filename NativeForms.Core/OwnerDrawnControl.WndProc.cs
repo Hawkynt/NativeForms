@@ -27,11 +27,14 @@ public abstract partial class OwnerDrawnControl {
   /// right, middle and X button down/up/double-click messages and <c>WM_MOUSEWHEEL</c>, packed as the message
   /// filters see them (<c>docs/backends.md</c>). They come after the form's dialog keys and a drag in flight, and
   /// before the control's own handling, which <c>base.WndProc(ref m)</c> runs there and then: an override that
-  /// does not call it swallows the input. No other message arrives here.
+  /// does not call it swallows the input, and so does <see cref="Control.DefWndProc"/>, since a canvas has no
+  /// platform handling of its own. No other message arrives here.
   /// </summary>
-  protected virtual void WndProc(ref Message m) {
+  protected override void WndProc(ref Message m) {
     if (ReferenceEquals(_pending.Control, this) && _pending.Msg == m.Msg)
       this.RunDefault();
+    else
+      base.WndProc(ref m);
   }
 
   /// <summary>Offers one canvas input to <see cref="WndProc"/> as its message.</summary>

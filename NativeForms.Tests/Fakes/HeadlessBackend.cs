@@ -474,6 +474,9 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// <summary>Runs while <see cref="DoEvents"/> pumps, as waiting messages would.</summary>
   public Action? DoEventsAction { get; set; }
 
+  /// <summary>Whether realized controls are found by handle for synthesized window messages, as on GTK and Cocoa.</summary>
+  public bool SynthesizesWindowMessages { get; set; }
+
   public void DoEvents() {
     ++this.DoEventsCount;
     this.DoEventsAction?.Invoke();
