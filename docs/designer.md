@@ -2453,10 +2453,10 @@ designable control's mapped members must be in it) and assembly, WinForms member
 `Microsoft.WindowsDesktop.App.Ref` reference assemblies, which the test project downloads as metadata
 (nothing links WinForms, and it works on Linux). Another test fails when a public WinForms component class has
 no entry. [winforms-import.md](winforms-import.md) is generated from the table: per type mapped, partial or
-unsupported, with its properties and events, and the types NativeForms lacks. A test fails when it is stale;
-`NATIVEFORMS_REGENERATE_DOCS=1` rewrites it. It is a generated file, main-only like the others in
-`.github/generated-files.txt`: pull-request checks run with `NATIVEFORMS_REGENERATE_DOCS=1`, so it is
-regenerated there rather than compared, and `generate.yml` commits it on main after each landing.
+unsupported, with its properties and events, and the types NativeForms lacks. It is a generated file, main-only
+like the others in `.github/generated-files.txt`: its test regenerates it into the test output folder by default,
+fails when it is stale only with `NATIVEFORMS_ASSERT_GENERATED=1` (ci.yml on main), and
+`NATIVEFORMS_REGENERATE_DOCS=1` rewrites the committed copy; `generate.yml` commits it on main after each landing.
 
 #### Translate and compat tiers
 
@@ -2501,15 +2501,17 @@ To map a member through a tier:
    WinForms name and XML docs, keep any state in an `AttachedProperty<T>`, and test its WinForms behaviour headless
    (`WinFormsCompatTests`). Then add `Compat("Name")` to the table.
 3. Do not commit `docs/winforms-import.md` or `WinFormsCoverage.baseline`: they are generated on main after the
-   landing. `NATIVEFORMS_REGENERATE_DOCS=1` regenerates them locally for a look.
+   landing. A local run regenerates them into the test output folder; `NATIVEFORMS_REGENERATE_DOCS=1` rewrites
+   the committed copies for a look.
 
 Coverage only goes up (#467). `NativeForms.Design.Tests/Import/WinFormsCoverage.baseline` holds the summary
 counts and, by name, every type that is not fully mapped and every member that is unsupported or not mapped
 yet. A row that gets worse (a mapped member that is no longer listed, a mapped type that becomes partial)
 fails the test and names it, also on a pull request; a row that gets better asks for the baseline to be
-rewritten with `NATIVEFORMS_REGENERATE_DOCS=1`, which never writes a regression. Pull-request checks and
-`generate.yml` run with it set, so an improvement reaches the baseline on main without a pull request
-committing it; a deliberate regression is an edit by hand, the one change a pull request makes to this
+rewritten with `NATIVEFORMS_REGENERATE_DOCS=1`, which never writes a regression. By default the test only
+writes the improved baseline into the test output folder, and only `NATIVEFORMS_ASSERT_GENERATED=1` (ci.yml on
+main) fails on an improvement not committed yet; `generate.yml` rewrites it, so an improvement reaches the
+baseline on main without a pull request committing it; a deliberate regression is an edit by hand, the one change a pull request makes to this
 generated file, and shows in review. A third test names every *not mapped yet* member whose toolkit type already has one of the
 same name and type, so a member added to the toolkit cannot be forgotten in the table.
 

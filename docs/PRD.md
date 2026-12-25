@@ -3762,6 +3762,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         fails is behaviour: a regressed `WinFormsCoverage.baseline` row, a toolkit member left unmapped, a
         wide sample that regressed, a core baseline that changed, a gallery page out of order in the README,
         a package README that breaks the house template. Main (release) keeps asserting all of them.
+  - [x] Regenerating is the currency tests' default (`GeneratedDocument`, `GeneratedDocumentTests`): the
+        generated text goes to the test output folder, so a local run is green and the tree stays clean while
+        main's refresh is pending; `NATIVEFORMS_ASSERT_GENERATED=1`, set by ci.yml on main only, compares the
+        committed copies, and `NATIVEFORMS_REGENERATE_DOCS=1` still rewrites them
   - [x] `.github/workflows/scripts/strip-generated.sh <base>` resets a branch's generated files to the base's
         version (a README only inside its API block, a file the base lacks is kept) and commits that.
 - [x] Corpus coverage table (#478): `docs/import-corpus-coverage.md`, generated from the baselines, lists

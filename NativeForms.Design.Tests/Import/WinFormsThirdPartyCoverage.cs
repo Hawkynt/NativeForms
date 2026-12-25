@@ -90,12 +90,7 @@ internal sealed class WinFormsThirdPartyCoverageTests {
   public void Given_TheShippedFiles_Then_TheCommittedThirdPartyDocumentIsCurrent() {
     var files = WinFormsShippedMappingTests.Files().Select(WinFormsMappingFile.Load).OrderBy(f => f.Suite.Name, StringComparer.Ordinal).ToList();
     var expected = WinFormsThirdPartyCoverage.Render(files).ReplaceLineEndings("\n");
-    var path = Path.Combine(WinFormsShippedMappingTests.RepositoryRoot(), "docs", "winforms-import-third-party.md");
-    if (Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1")
-      File.WriteAllText(path, expected);
 
-    Assert.That(File.Exists(path), Is.True, $"{path} is missing; regenerate with NATIVEFORMS_REGENERATE_DOCS=1.");
-    Assert.That(File.ReadAllText(path).ReplaceLineEndings("\n"), Is.EqualTo(expected),
-      "docs/winforms-import-third-party.md is stale; regenerate with NATIVEFORMS_REGENERATE_DOCS=1.");
+    Assert.That(GeneratedDocument.Problem(WinFormsShippedMappingTests.RepositoryRoot(), "docs/winforms-import-third-party.md", expected), Is.Null);
   }
 }

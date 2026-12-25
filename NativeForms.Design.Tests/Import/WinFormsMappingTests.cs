@@ -121,13 +121,8 @@ internal sealed class WinFormsMappingTests {
   [Test]
   public void Given_TheTable_Then_TheCommittedCoverageDocumentIsCurrent() {
     var expected = WinFormsCoverage.Render(Mapping, WinFormsReference.Instance).ReplaceLineEndings("\n");
-    var path = Path.Combine(RepositoryRoot(), "docs", "winforms-import.md");
-    if (Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1")
-      File.WriteAllText(path, expected);
 
-    Assert.That(File.Exists(path), Is.True, $"{path} is missing; regenerate with NATIVEFORMS_REGENERATE_DOCS=1.");
-    Assert.That(File.ReadAllText(path).ReplaceLineEndings("\n"), Is.EqualTo(expected),
-      "docs/winforms-import.md is stale; regenerate with NATIVEFORMS_REGENERATE_DOCS=1.");
+    Assert.That(GeneratedDocument.Problem(RepositoryRoot(), "docs/winforms-import.md", expected), Is.Null);
   }
 
   [Test]
@@ -176,13 +171,8 @@ internal sealed class WinFormsMappingTests {
   public void Given_TheCorpusBaselines_Then_TheCommittedCorpusCoverageDocumentIsCurrent() {
     var root = RepositoryRoot();
     var expected = ImportCorpusCoverage.Render(Mapping, ImportCorpusCoverage.Baselines(root), ImportCorpusCoverage.VisualScores(root)).ReplaceLineEndings("\n");
-    var path = Path.Combine(root, "docs", "import-corpus-coverage.md");
-    if (Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1")
-      File.WriteAllText(path, expected);
 
-    Assert.That(File.Exists(path), Is.True, $"{path} is missing; regenerate with NATIVEFORMS_REGENERATE_DOCS=1.");
-    Assert.That(File.ReadAllText(path).ReplaceLineEndings("\n"), Is.EqualTo(expected),
-      "docs/import-corpus-coverage.md is stale; regenerate with NATIVEFORMS_REGENERATE_DOCS=1.");
+    Assert.That(GeneratedDocument.Problem(root, "docs/import-corpus-coverage.md", expected), Is.Null);
   }
 
   [Test]
@@ -224,18 +214,24 @@ internal sealed class WinFormsMappingTests {
   public void Given_TheTable_Then_CoverageDoesNotFallBehindTheBaseline() {
     var path = Path.Combine(RepositoryRoot(), "NativeForms.Design.Tests", "Import", "WinFormsCoverage.baseline");
     var current = WinFormsCoverage.Measure(Mapping, WinFormsReference.Instance);
-    var regenerate = Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1";
-    if (!File.Exists(path) && regenerate)
+    var mode = GeneratedDocument.Current;
+    if (!File.Exists(path) && mode == GeneratedDocument.Mode.Rewrite)
       File.WriteAllText(path, WinFormsCoverage.Write(current));
 
     Assert.That(File.Exists(path), Is.True, $"{path} is missing; write it with NATIVEFORMS_REGENERATE_DOCS=1.");
     var committed = WinFormsCoverage.Read(File.ReadAllText(path));
     var comparison = WinFormsCoverage.Compare(committed, current);
 
+    // A regression fails in every mode; an improvement the committed baseline does not hold yet is the refresh's to write.
     Assert.That(comparison.Worse, Is.Empty,
       "WinForms import coverage regressed (if that is deliberate, edit WinFormsCoverage.baseline by hand):" + Environment.NewLine + string.Join(Environment.NewLine, comparison.Worse));
-    if (regenerate && !comparison.IsUnchanged) {
+    if (mode == GeneratedDocument.Mode.Rewrite && !comparison.IsUnchanged) {
       File.WriteAllText(path, WinFormsCoverage.Write(current));
+      return;
+    }
+
+    if (mode == GeneratedDocument.Mode.Regenerate) {
+      GeneratedDocument.Write(Path.Combine(GeneratedDocument.OutputFolder, "NativeForms.Design.Tests", "Import", "WinFormsCoverage.baseline"), WinFormsCoverage.Write(current));
       return;
     }
 
