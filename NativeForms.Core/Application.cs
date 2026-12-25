@@ -217,6 +217,9 @@ public static partial class Application {
       if (!IsFollowingSystemTheme && _theme is not null)
         backend.SetApplicationAppearance(null);
     }
+
+    // A native callback that threw under ThrowException ended the loop: the exception leaves Run.
+    ThrowPendingNativeException();
   }
 
   /// <summary>

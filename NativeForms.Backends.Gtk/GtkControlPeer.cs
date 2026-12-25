@@ -237,8 +237,8 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
         peer.ClampAllocation();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -477,8 +477,8 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer && peer._widget == widget)
         peer.OnScaleFactorChanged();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -509,8 +509,8 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
         peer.ApplyCursor();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -756,8 +756,8 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
 
         return peer.RaiseContextMenu((int)e.X, (int)e.Y) ? 1 : 0;
       }
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -773,8 +773,8 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
 
       NativeMethods.gtk_widget_get_allocation(peer._widget, out var allocation);
       return peer.RaiseContextMenu(allocation.Width / 2, allocation.Height / 2) ? 1 : 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -897,8 +897,8 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
       }
 
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -912,8 +912,8 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
         peer.PointerLeave?.Invoke(peer, EventArgs.Empty);
 
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -927,8 +927,8 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
         peer.GotFocus?.Invoke(peer, EventArgs.Empty);
 
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -942,8 +942,8 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
         peer.LostFocus?.Invoke(peer, EventArgs.Empty);
 
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

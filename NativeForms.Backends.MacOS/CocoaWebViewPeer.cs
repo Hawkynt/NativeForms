@@ -432,8 +432,8 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
         call.Completed(null, ScriptError(error));
       else
         call.Completed(Json(result), null);
-    } catch {
-      // An exception must not unwind into WebKit's frames.
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -493,50 +493,60 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
 
   [UnmanagedCallersOnly]
   private static void DecidePolicy(nint self, nint selector, nint view, nint action, nint decision) {
-    var policy = _PolicyAllow;
     try {
-      var frame = CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("targetFrame"));
-      var mainFrame = frame != 0 && CocoaRuntime.SendBool(frame, CocoaRuntime.sel_registerName("isMainFrame"));
-      if (mainFrame && From(view) is { } peer && peer.Navigating is { } handler) {
-        var request = CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("request"));
-        var url = request == 0 ? string.Empty : Address(CocoaRuntime.SendPointer(request, CocoaRuntime.sel_registerName("URL")));
-        var e = new WebViewNavigatingEventArgs(url);
-        handler(peer, e);
-        if (e.Cancel)
-          policy = _PolicyCancel;
+      var policy = _PolicyAllow;
+      try {
+        var frame = CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("targetFrame"));
+        var mainFrame = frame != 0 && CocoaRuntime.SendBool(frame, CocoaRuntime.sel_registerName("isMainFrame"));
+        if (mainFrame && From(view) is { } peer && peer.Navigating is { } handler) {
+          var request = CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("request"));
+          var url = request == 0 ? string.Empty : Address(CocoaRuntime.SendPointer(request, CocoaRuntime.sel_registerName("URL")));
+          var e = new WebViewNavigatingEventArgs(url);
+          handler(peer, e);
+          if (e.Cancel)
+            policy = _PolicyCancel;
+        }
+      } catch (Exception exception) {
+        // The decision below still answers: the navigation goes ahead.
+        Application.OnNativeCallbackException(exception);
       }
-    } catch {
-      // An exception must not unwind into WebKit's frames; the navigation goes ahead.
-    }
 
-    // The decision block must be called exactly once: void (^)(WKNavigationActionPolicy).
-    if (decision != 0)
-      ((delegate* unmanaged<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
+      // The decision block must be called exactly once: void (^)(WKNavigationActionPolicy).
+      if (decision != 0)
+        ((delegate* unmanaged<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>A response WebKit cannot show: the download it would be is announced, and refused when cancelled.</summary>
   [UnmanagedCallersOnly]
   private static void DecideResponse(nint self, nint selector, nint view, nint navigationResponse, nint decision) {
-    var policy = _ResponseAllow;
     try {
-      if (From(view) is { } peer && peer.DownloadStarting is { } handler
-          && CocoaRuntime.SendBool(navigationResponse, CocoaRuntime.sel_registerName("isForMainFrame"))
-          && !CocoaRuntime.SendBool(navigationResponse, CocoaRuntime.sel_registerName("canShowMIMEType"))) {
-        var response = CocoaRuntime.SendPointer(navigationResponse, CocoaRuntime.sel_registerName("response"));
-        var url = response == 0 ? string.Empty : Address(CocoaRuntime.SendPointer(response, CocoaRuntime.sel_registerName("URL")));
-        var name = response == 0 ? string.Empty : CocoaNative.ReadString(CocoaRuntime.SendPointer(response, CocoaRuntime.sel_registerName("suggestedFilename")));
-        var e = new WebViewDownloadStartingEventArgs(url, name);
-        handler(peer, e);
-        if (e.Cancel)
-          policy = _ResponseCancel;
+      var policy = _ResponseAllow;
+      try {
+        if (From(view) is { } peer && peer.DownloadStarting is { } handler
+            && CocoaRuntime.SendBool(navigationResponse, CocoaRuntime.sel_registerName("isForMainFrame"))
+            && !CocoaRuntime.SendBool(navigationResponse, CocoaRuntime.sel_registerName("canShowMIMEType"))) {
+          var response = CocoaRuntime.SendPointer(navigationResponse, CocoaRuntime.sel_registerName("response"));
+          var url = response == 0 ? string.Empty : Address(CocoaRuntime.SendPointer(response, CocoaRuntime.sel_registerName("URL")));
+          var name = response == 0 ? string.Empty : CocoaNative.ReadString(CocoaRuntime.SendPointer(response, CocoaRuntime.sel_registerName("suggestedFilename")));
+          var e = new WebViewDownloadStartingEventArgs(url, name);
+          handler(peer, e);
+          if (e.Cancel)
+            policy = _ResponseCancel;
+        }
+      } catch (Exception exception) {
+        // The decision below still answers: the response goes ahead.
+        Application.OnNativeCallbackException(exception);
       }
-    } catch {
-      // An exception must not unwind into WebKit's frames; the response goes ahead.
-    }
 
-    // The decision block must be called exactly once: void (^)(WKNavigationResponsePolicy).
-    if (decision != 0)
-      ((delegate* unmanaged<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
+      // The decision block must be called exactly once: void (^)(WKNavigationResponsePolicy).
+      if (decision != 0)
+        ((delegate* unmanaged<nint, nint, void>)((BlockLiteral*)decision)->Invoke)(decision, policy);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>The page wants a window: none is created (nil), the core decides about the address.</summary>
@@ -547,8 +557,8 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
         var request = action == 0 ? 0 : CocoaRuntime.SendPointer(action, CocoaRuntime.sel_registerName("request"));
         handler(peer, new(request == 0 ? string.Empty : Address(CocoaRuntime.SendPointer(request, CocoaRuntime.sel_registerName("URL")))));
       }
-    } catch {
-      // An exception must not unwind into WebKit's frames.
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return 0;
@@ -563,8 +573,8 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
       peer._loadingUrl = Address(CocoaRuntime.SendPointer(view, CocoaRuntime.sel_registerName("URL")));
       peer._progress = -1;
       peer.ReportProgress(0);
-    } catch {
-      // An exception must not unwind into WebKit's frames.
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -585,8 +595,8 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
       peer.EndProgress();
       peer.Navigated?.Invoke(peer, new(Address(CocoaRuntime.SendPointer(view, CocoaRuntime.sel_registerName("URL")))));
       peer.ReadTitle();
-    } catch {
-      // An exception must not unwind into WebKit's frames.
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -609,8 +619,8 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
         CocoaNative.CFRelease(key);
 
       peer.NavigationFailed?.Invoke(peer, new(url.Length > 0 ? url : peer._loadingUrl, MapError(domain, (int)code), (int)code));
-    } catch {
-      // An exception must not unwind into WebKit's frames.
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -626,8 +636,8 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
       } else {
         peer.ReadTitle();
       }
-    } catch {
-      // An exception must not unwind into Foundation's frames.
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 

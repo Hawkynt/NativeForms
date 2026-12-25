@@ -294,8 +294,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
 
       var at = LocationOf(self, theEvent);
       canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -307,8 +307,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
 
       var at = LocationOf(self, theEvent);
       canvas.MouseUp?.Invoke(canvas, new(MouseButtons.Left, at.X, at.Y, 0, ModifiersOf(theEvent)));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -320,8 +320,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
 
       var at = LocationOf(self, theEvent);
       canvas.MouseDown?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -333,8 +333,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
 
       var at = LocationOf(self, theEvent);
       canvas.MouseUp?.Invoke(canvas, new(OtherButtonOf(theEvent), at.X, at.Y, 0, ModifiersOf(theEvent)));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -358,8 +358,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       var motion = new MouseEventArgs(MouseButtons.None, at.X, at.Y, 0, ModifiersOf(theEvent));
       canvas.MouseMove?.Invoke(canvas, motion);
       canvas.PointerMove?.Invoke(canvas, motion);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -370,8 +370,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
         canvas.MouseLeave?.Invoke(canvas, EventArgs.Empty);
         canvas.PointerLeave?.Invoke(canvas, EventArgs.Empty);
       }
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -384,8 +384,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       var at = LocationOf(self, theEvent);
       canvas.MouseDown?.Invoke(canvas, new(MouseButtons.Right, at.X, at.Y, 0, ModifiersOf(theEvent)));
       canvas.ContextMenuRequested?.Invoke(canvas, new(at));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -399,8 +399,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       // AppKit reports the wheel in points; the toolkit counts notches of 120 like every other backend.
       var delta = (int)(CocoaRuntime.SendDouble(theEvent, CocoaRuntime.sel_registerName("scrollingDeltaY")) * 120);
       canvas.MouseWheel?.Invoke(canvas, new(MouseButtons.None, at.X, at.Y, delta, ModifiersOf(theEvent)));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -422,8 +422,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       foreach (var c in CocoaNative.ReadString(characters))
         if (!char.IsControl(c))
           canvas.KeyPress?.Invoke(canvas, new(c));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -432,8 +432,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
     try {
       if (CanvasOf(self) is { } canvas)
         canvas.KeyUp?.Invoke(canvas, new(KeyOf(theEvent), ModifiersOf(theEvent)));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -542,8 +542,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
 
       var bounds = CocoaRuntime.SendRect(self, CocoaRuntime.sel_registerName("bounds"));
       CocoaRuntime.SendCursorRect(self, CocoaRuntime.sel_registerName("addCursorRect:cursor:"), bounds, cursor);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -575,8 +575,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
       var area = new Rectangle(0, 0, canvas._bounds.Width, canvas._bounds.Height);
       using var graphics = new CocoaGraphics(context);
       canvas.Paint?.Invoke(canvas, new(graphics, area));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -687,8 +687,8 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
         return 0;
 
       return CocoaRuntime.SendPointer(text, CocoaRuntime.sel_registerName("autorelease"));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

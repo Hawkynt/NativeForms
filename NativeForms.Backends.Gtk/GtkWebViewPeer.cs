@@ -193,8 +193,8 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
       Complete(userData, value, error);
       if (value != 0)
         NativeMethods.g_object_unref(value);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -207,8 +207,8 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
       Complete(userData, wrapped == 0 ? 0 : GtkWebKit.javascript_result_get_js_value(wrapped), error);
       if (wrapped != 0)
         GtkWebKit.javascript_result_unref(wrapped);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -311,8 +311,8 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
 
       GtkWebKit.policy_decision_ignore(decision);
       return 1;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -346,8 +346,8 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
       var request = action == 0 ? 0 : GtkWebKit.navigation_action_get_request(action);
       handler(peer, new(request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request))));
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -359,8 +359,8 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
     try {
       if (From(userData) is { _progress: >= 0 } peer)
         peer.ReportProgress((long)Math.Round(Math.Clamp(GtkWebKit.get_estimated_load_progress(view), 0, 1) * 100));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -388,8 +388,8 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
       peer._progress = -1;
       if (!peer._loadFailed)
         peer.Navigated?.Invoke(peer, new(GtkWebKit.Text(GtkWebKit.get_uri(view))));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -411,8 +411,8 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
       var url = failingUri != 0 ? GtkWebKit.Text(failingUri) : peer._loadingUrl;
       peer.NavigationFailed?.Invoke(peer, new(url, MapError(domain, code), code));
       return 0; // let WebKit show its own error page, as WebView2 does
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -435,8 +435,8 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
 
       peer._title = GtkWebKit.Text(GtkWebKit.get_title(view));
       peer.DocumentTitleChanged?.Invoke(peer, EventArgs.Empty);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 

@@ -15,6 +15,10 @@ public static partial class Application {
   [ThreadStatic]
   private static bool _inThreadException;
 
+  /// <summary>An exception a native callback caught under <see cref="UnhandledExceptionMode.ThrowException"/>, waiting for its loop to end.</summary>
+  [ThreadStatic]
+  private static ExceptionDispatchInfo? _pendingNative;
+
   /// <summary>
   /// Raised for an exception that escaped an event handler on the UI thread — a <see cref="Form.Load"/>,
   /// a <see cref="Control.Click"/>, a <see cref="Timer.Tick"/>, a paint, anything the message loop
@@ -52,10 +56,10 @@ public static partial class Application {
 
   /// <summary>
   /// Whether an exception escaping a UI-thread callback is caught and handed to
-  /// <see cref="OnThreadException(Exception)"/>, rather than left to propagate. Every place that calls
-  /// application code from the loop — a backend's window procedure or signal handler, a form's Load —
-  /// filters its catch on this, so a <see cref="UnhandledExceptionMode.ThrowException"/> exception is
-  /// never caught and keeps the stack it was thrown with.
+  /// <see cref="OnThreadException(Exception)"/>, rather than left to propagate. The managed places that call
+  /// application code from the loop (a form's Load, the idle notification) filter their catch on this, so a
+  /// <see cref="UnhandledExceptionMode.ThrowException"/> exception passes them with its stack; the native callback
+  /// it reaches hands it to <see cref="OnNativeCallbackException"/>.
   /// </summary>
   internal static bool CatchesThreadExceptions {
     get {
@@ -109,6 +113,37 @@ public static partial class Application {
     }
   }
 
+  /// <summary>
+  /// The one way out of every callback a platform calls into (a GTK signal, a Cocoa delegate method, a Win32 window
+  /// procedure): an exception must never unwind through the native frames below it. When the mode catches
+  /// (<see cref="CatchesThreadExceptions"/>) it is reported through <see cref="OnThreadException(Exception)"/> and the
+  /// loop goes on. Under <see cref="UnhandledExceptionMode.ThrowException"/> it is kept, the loop it was thrown in ends
+  /// (the innermost modal dialog is cancelled, or the main loop quits), and <see cref="Form.ShowDialog(Form?)"/>,
+  /// <see cref="DoEvents"/> or <see cref="Run(Form)"/> rethrows it with the stack it was thrown with. Only the first
+  /// such exception is kept until it is rethrown.
+  /// </summary>
+  internal static void OnNativeCallbackException(Exception exception) {
+    if (CatchesThreadExceptions) {
+      OnThreadException(exception);
+      return;
+    }
+
+    _pendingNative ??= ExceptionDispatchInfo.Capture(exception);
+    if (Form.InnermostModal is { } modal)
+      modal.DialogResult = DialogResult.Cancel;
+    else
+      Current?.Quit();
+  }
+
+  /// <summary>Rethrows the exception <see cref="OnNativeCallbackException"/> kept, once its loop returned.</summary>
+  internal static void ThrowPendingNativeException() {
+    if (_pendingNative is not { } pending)
+      return;
+
+    _pendingNative = null;
+    pending.Throw();
+  }
+
   /// <summary>Test seam: stands in for <see cref="Environment.Exit(int)"/> after the dialog's Quit.</summary>
   internal static Action<int>? ProcessExitForTest;
 
@@ -118,6 +153,7 @@ public static partial class Application {
     _applicationExceptionMode = UnhandledExceptionMode.Automatic;
     _threadExceptionMode = UnhandledExceptionMode.Automatic;
     _inThreadException = false;
+    _pendingNative = null;
     ProcessExitForTest = null;
     ThreadExceptionDialog.ConfiguredForTest = null;
   }

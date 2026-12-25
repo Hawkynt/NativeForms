@@ -116,7 +116,10 @@ public static partial class Application {
   /// As in WinForms, a handler that pumps messages can be re-entered (a second click while the first one runs);
   /// moving the work to a <see cref="Task"/> and back with <c>await</c> avoids that.
   /// </remarks>
-  public static void DoEvents() => Current?.DoEvents();
+  public static void DoEvents() {
+    Current?.DoEvents();
+    ThrowPendingNativeException();
+  }
 
   /// <summary>Raised once when the message loop of <see cref="Run(Form)"/> has ended, before <c>Run</c> returns.</summary>
   public static event EventHandler? ApplicationExit;

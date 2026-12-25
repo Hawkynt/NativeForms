@@ -419,6 +419,14 @@ strategy (may differ per platform; note exceptions inline).
       (thread and application scope, `Automatic` letting an attached debugger stop at the throw),
       `Application.OnThreadException`; the importer maps `ThreadExceptionDialog` and
       `UnhandledExceptionMode`. `ApplicationThreadExceptionTests`, `NativeThreadExceptionTests`
+- [x] Exceptions never unwind through native frames (#578): every callback GTK 3 or Cocoa calls into
+      (`[UnmanagedCallersOnly]`: signal, source, class, delegate and accessibility callbacks) and every Win32 site that
+      reported through `ThreadException` ends in one boundary, `Application.OnNativeCallbackException`. When the mode
+      catches, it goes to `ThreadException` as before. Under `UnhandledExceptionMode.ThrowException` the exception is
+      kept and the loop it was thrown in ends: the innermost modal dialog closes, or the main loop quits. Then
+      `ShowDialog`, `DoEvents` or `Application.Run` rethrows it with its original stack, so it reaches the code that
+      started the loop, as in Windows Forms. `NativeCallbackBoundaryTests` checks every callback of the GTK and Cocoa
+      backends; behaviour headless (`ApplicationThreadExceptionTests`) and on the GTK loop (`NativeThreadExceptionTests`).
 - [x] Message filters (#578): `Application.AddMessageFilter`/`RemoveMessageFilter` with
       `IMessageFilter.PreFilterMessage(ref Message)`; the first filter that answers true swallows the message.
       `Message` carries `HWnd`, `Msg`, `WParam`, `LParam` and `Result` (`Message.Create`). Win32 offers every
@@ -3614,8 +3622,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       override it. A converted control's `Dispose(bool)` override and its `IsDisposed`/`Disposing` reads are kept
       as written (`WinFormsRuntimeApiTests`); behaviour headless (`ControlDisposeTests`).
 - [ ] Runtime API left for later (#471, #578): `CreateGraphics` (#470), `WndProc` of forms and native controls;
-      `ThreadException` from GTK and Cocoa native signal callbacks; synthesized `SendKeys` on GTK and Cocoa; the
-      Cocoa runtime services on a real Mac.
+      synthesized `SendKeys` on GTK and Cocoa; the Cocoa runtime services on a real Mac.
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

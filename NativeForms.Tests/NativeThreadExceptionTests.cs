@@ -54,7 +54,46 @@ internal sealed class NativeThreadExceptionTests {
     });
   }
 
-  private static Observations RunOnNativeLoop(bool subscribe) {
+  [Test]
+  public void Given_ThrowException_Then_a_Tick_exception_ends_the_native_loop_and_leaves_Run_with_its_stack() {
+    var observed = RunOnNativeLoop(subscribe: false, (backend, observed) => {
+      Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+      var form = new Form { Text = "thread exception", ClientSize = new(320, 120) };
+      var thrower = new Timer { Interval = 100 };
+      thrower.Tick += (_, _) => {
+        ++observed.Ticks;
+        ThrowFromTick();
+      };
+      var watchdog = new Timer { Interval = 20_000 };
+      watchdog.Tick += (_, _) => {
+        watchdog.Stop();
+        observed.Failure ??= new TimeoutException("the loop did not end");
+        Application.Exit();
+      };
+      thrower.Start();
+      watchdog.Start();
+      try {
+        Application.Run(form, backend);
+      } catch (InvalidOperationException exception) when (exception.Message == "tick") {
+        observed.Received.Add(exception.StackTrace ?? "");
+      } finally {
+        thrower.Stop();
+        watchdog.Stop();
+      }
+    });
+
+    Assert.Multiple(() => {
+      Assert.That(observed.Failure, Is.Null, observed.Failure?.ToString());
+      Assert.That(observed.Ticks, Is.EqualTo(1), "the loop ended at the first exception");
+      Assert.That(observed.Received, Has.Count.EqualTo(1), "Run rethrew it");
+      Assert.That(observed.Received[0], Does.Contain(nameof(ThrowFromTick)), "with the stack it was thrown with");
+    });
+  }
+
+  [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+  private static void ThrowFromTick() => throw new InvalidOperationException("tick");
+
+  private static Observations RunOnNativeLoop(bool subscribe, Action<IPlatformBackend, Observations>? exercise = null) {
     Func<IPlatformBackend>? create = null;
     if (OperatingSystem.IsWindows())
       create = static () => new Win32Backend();
@@ -67,7 +106,10 @@ internal sealed class NativeThreadExceptionTests {
     var observed = new Observations();
     void Run() {
       try {
-        Exercise(create!(), subscribe, observed);
+        if (exercise is not null)
+          exercise(create!(), observed);
+        else
+          Exercise(create!(), subscribe, observed);
       } catch (Exception exception) {
         observed.Failure = exception;
       }

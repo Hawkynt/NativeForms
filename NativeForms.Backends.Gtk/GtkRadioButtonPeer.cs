@@ -104,13 +104,19 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnKeyPress(nint widget, nint eventPtr, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRadioButtonPeer peer)
-      return 0;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkRadioButtonPeer peer)
+        return 0;
 
-    unsafe {
-      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-      return peer.RaiseKeyDown(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State)) ? 1 : 0;
+      unsafe {
+        ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        return peer.RaiseKeyDown(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State)) ? 1 : 0;
+      }
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
+
+    return 0;
   }
 
   /// <inheritdoc />
@@ -133,8 +139,8 @@ internal sealed class GtkRadioButtonPeer : GtkControlPeer, IRadioButtonPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkRadioButtonPeer peer)
         peer.RaiseToggled();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

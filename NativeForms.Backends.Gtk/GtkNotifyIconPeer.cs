@@ -167,8 +167,8 @@ internal sealed unsafe class GtkNotifyIconPeer : INotifyIconPeer {
 
       peer._current = id;
       _shown[id] = peer;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -188,8 +188,8 @@ internal sealed unsafe class GtkNotifyIconPeer : INotifyIconPeer {
         peer.Finish(id, clicked);
       else
         RememberEarly(id, clicked);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 

@@ -244,26 +244,30 @@ public sealed partial class GtkBackend {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
   private static void OnUpdatePreview(nint chooser, nint userData) {
-    if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not PreviewTarget target)
-      return;
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not PreviewTarget target)
+        return;
 
-    var shown = false;
-    var raw = NativeMethods.gtk_file_chooser_get_preview_filename(chooser);
-    if (raw != 0) {
-      try {
-        var path = Marshal.PtrToStringUTF8(raw);
-        var pixbuf = string.IsNullOrEmpty(path) || Directory.Exists(path) ? 0 : NativeMethods.gdk_pixbuf_new_from_file_at_size(path, 160, 160, 0);
-        if (pixbuf != 0) {
-          NativeMethods.gtk_image_set_from_pixbuf(target.Image, pixbuf);
-          NativeMethods.g_object_unref(pixbuf);
-          shown = true;
+      var shown = false;
+      var raw = NativeMethods.gtk_file_chooser_get_preview_filename(chooser);
+      if (raw != 0) {
+        try {
+          var path = Marshal.PtrToStringUTF8(raw);
+          var pixbuf = string.IsNullOrEmpty(path) || Directory.Exists(path) ? 0 : NativeMethods.gdk_pixbuf_new_from_file_at_size(path, 160, 160, 0);
+          if (pixbuf != 0) {
+            NativeMethods.gtk_image_set_from_pixbuf(target.Image, pixbuf);
+            NativeMethods.g_object_unref(pixbuf);
+            shown = true;
+          }
+        } finally {
+          NativeMethods.g_free(raw);
         }
-      } finally {
-        NativeMethods.g_free(raw);
       }
-    }
 
-    NativeMethods.gtk_file_chooser_set_preview_widget_active(chooser, shown ? 1 : 0);
+      NativeMethods.gtk_file_chooser_set_preview_widget_active(chooser, shown ? 1 : 0);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>Records confirmed paths in GTK's recent files.</summary>
@@ -343,8 +347,12 @@ public sealed partial class GtkBackend {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
   private static void OnShowEditor(nint dialog, nint spec, nint userData) {
-    if (NativeMethods.g_object_get_bool(dialog, "show-editor"))
-      NativeMethods.g_object_set_int(dialog, "show-editor", 0, 0);
+    try {
+      if (NativeMethods.g_object_get_bool(dialog, "show-editor"))
+        NativeMethods.g_object_set_int(dialog, "show-editor", 0, 0);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   private static Color ToColor(GdkRGBA rgba) => Color.FromArgb(
@@ -467,8 +475,15 @@ public sealed partial class GtkBackend {
 
   /// <summary>The font chooser's filter, <c>gboolean (const PangoFontFamily*, const PangoFontFace*, gpointer)</c>: monospaced families only.</summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
-  private static int OnlyMonospace(nint family, nint face, nint userData)
-      => family != 0 && NativeMethods.pango_font_family_is_monospace(family) != 0 ? 1 : 0;
+  private static int OnlyMonospace(nint family, nint face, nint userData) {
+    try {
+      return family != 0 && NativeMethods.pango_font_family_is_monospace(family) != 0 ? 1 : 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
 
   /// <summary>Adds a dialog button whose response id is the <see cref="DialogResult"/> it stands for.</summary>
   private static void AddButton(nint dialog, string label, DialogResult result)

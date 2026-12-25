@@ -248,8 +248,8 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
       NativeMethods.cairo_restore(cr);
       NativeMethods.g_object_unref(layout);
       return 0; // propagate; the placeholder is an overlay, not a replacement
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -508,8 +508,8 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTextBoxPeer peer)
         peer.RaiseTextChanged();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -528,8 +528,8 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
         ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
         return peer.RaiseKeyDown(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State)) ? 1 : 0;
       }
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -543,8 +543,8 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
         peer.UnparkSelection();
 
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -558,8 +558,8 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
         peer.ParkSelection();
 
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -580,8 +580,8 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
 
         return peer.RaiseContextMenu((int)e.X, (int)e.Y) ? 1 : 0;
       }
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -596,8 +596,8 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
 
       NativeMethods.gtk_widget_get_allocation(widget, out var allocation);
       return peer.RaiseContextMenu(allocation.Width / 2, allocation.Height / 2) ? 1 : 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -619,8 +619,8 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
 
       handle.Free();
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

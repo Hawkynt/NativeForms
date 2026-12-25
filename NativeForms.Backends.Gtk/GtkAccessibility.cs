@@ -229,44 +229,65 @@ internal static unsafe class GtkAccessibility {
   private static nint Read(nint klass, int offset) => *(nint*)(klass + offset);
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-  private static void CanvasClassInit(nint klass, nint data)
-      => NativeMethods.gtk_widget_class_set_accessible_type(klass, _canvasAccessibleType);
+  private static void CanvasClassInit(nint klass, nint data) {
+    try {
+      NativeMethods.gtk_widget_class_set_accessible_type(klass, _canvasAccessibleType);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void CanvasAccessibleClassInit(nint klass, nint data) {
-    // The class starts as a copy of its parent's, so the parent's vfuncs are still in place to chain to.
-    _parentNChildren = (delegate* unmanaged[Cdecl]<nint, int>)Read(klass, GetNChildrenSlot);
-    _parentRefChild = (delegate* unmanaged[Cdecl]<nint, int, nint>)Read(klass, RefChildSlot);
-    _parentRefStateSet = (delegate* unmanaged[Cdecl]<nint, nint>)Read(klass, RefStateSetSlot);
-    _parentGetDescription = (delegate* unmanaged[Cdecl]<nint, nint>)Read(klass, GetDescriptionSlot);
-    Write(klass, GetNChildrenSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&CanvasNChildren);
-    Write(klass, RefChildSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&CanvasRefChild);
-    Write(klass, RefStateSetSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&CanvasRefStateSet);
-    Write(klass, GetDescriptionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&CanvasDescription);
+    try {
+      // The class starts as a copy of its parent's, so the parent's vfuncs are still in place to chain to.
+      _parentNChildren = (delegate* unmanaged[Cdecl]<nint, int>)Read(klass, GetNChildrenSlot);
+      _parentRefChild = (delegate* unmanaged[Cdecl]<nint, int, nint>)Read(klass, RefChildSlot);
+      _parentRefStateSet = (delegate* unmanaged[Cdecl]<nint, nint>)Read(klass, RefStateSetSlot);
+      _parentGetDescription = (delegate* unmanaged[Cdecl]<nint, nint>)Read(klass, GetDescriptionSlot);
+      Write(klass, GetNChildrenSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&CanvasNChildren);
+      Write(klass, RefChildSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&CanvasRefChild);
+      Write(klass, RefStateSetSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&CanvasRefStateSet);
+      Write(klass, GetDescriptionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&CanvasDescription);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void ElementClassInit(nint klass, nint data) {
-    Write(klass, GetNameSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementName);
-    Write(klass, GetDescriptionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementDescription);
-    Write(klass, GetNChildrenSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementNChildren);
-    Write(klass, RefChildSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&ElementRefChild);
-    Write(klass, GetIndexInParentSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementIndexInParent);
-    Write(klass, GetRoleSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementRole);
-    Write(klass, RefStateSetSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementRefStateSet);
+    try {
+      Write(klass, GetNameSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementName);
+      Write(klass, GetDescriptionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementDescription);
+      Write(klass, GetNChildrenSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementNChildren);
+      Write(klass, RefChildSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&ElementRefChild);
+      Write(klass, GetIndexInParentSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementIndexInParent);
+      Write(klass, GetRoleSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementRole);
+      Write(klass, RefStateSetSlot, (nint)(delegate* unmanaged[Cdecl]<nint, nint>)&ElementRefStateSet);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void ComponentInit(nint iface, nint data) {
-    Write(iface, ComponentGetExtentsSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int*, int*, int*, int*, int, void>)&ElementExtents);
-    Write(iface, ComponentGrabFocusSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementGrabFocus);
+    try {
+      Write(iface, ComponentGetExtentsSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int*, int*, int*, int*, int, void>)&ElementExtents);
+      Write(iface, ComponentGrabFocusSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementGrabFocus);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void ActionInit(nint iface, nint data) {
-    Write(iface, ActionDoActionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, int>)&ElementDoAction);
-    Write(iface, ActionGetNActionsSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementNActions);
-    Write(iface, ActionGetNameSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&ElementActionName);
+    try {
+      Write(iface, ActionDoActionSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, int>)&ElementDoAction);
+      Write(iface, ActionGetNActionsSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int>)&ElementNActions);
+      Write(iface, ActionGetNameSlot, (nint)(delegate* unmanaged[Cdecl]<nint, int, nint>)&ElementActionName);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   // --- The canvas's accessible ----------------------------------------------------------------
@@ -278,40 +299,58 @@ internal static unsafe class GtkAccessibility {
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static int CanvasNChildren(nint accessible) {
-    var widgets = _parentNChildren(accessible);
     try {
-      return widgets + (RootOf(accessible)?.GetChildCount() ?? 0);
-    } catch {
-      return widgets;
+      var widgets = _parentNChildren(accessible);
+      try {
+        return widgets + (RootOf(accessible)?.GetChildCount() ?? 0);
+      } catch {
+        return widgets;
+      }
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
+
+    return 0;
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static nint CanvasRefChild(nint accessible, int index) {
-    var widgets = _parentNChildren(accessible);
-    if (index < widgets)
-      return _parentRefChild(accessible, index);
-
     try {
-      return RootOf(accessible)?.GetChild(index - widgets) is { } child && ElementOf(child) is var handle && handle != 0
-          ? NativeMethods.g_object_ref(handle)
-          : 0;
-    } catch {
-      return 0;
+      var widgets = _parentNChildren(accessible);
+      if (index < widgets)
+        return _parentRefChild(accessible, index);
+
+      try {
+        return RootOf(accessible)?.GetChild(index - widgets) is { } child && ElementOf(child) is var handle && handle != 0
+            ? NativeMethods.g_object_ref(handle)
+            : 0;
+      } catch {
+        return 0;
+      }
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
+
+    return 0;
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static nint CanvasRefStateSet(nint accessible) {
-    var set = _parentRefStateSet(accessible);
     try {
-      if (set != 0 && RootOf(accessible) is { } root)
-        AddStates(set, root.State, element: false);
-    } catch {
-      // The widget's own states stand.
+      var set = _parentRefStateSet(accessible);
+      try {
+        if (set != 0 && RootOf(accessible) is { } root)
+          AddStates(set, root.State, element: false);
+      } catch {
+        // The widget's own states stand.
+      }
+
+      return set;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    return set;
+    return 0;
   }
 
   /// <summary>
@@ -321,22 +360,28 @@ internal static unsafe class GtkAccessibility {
   /// </summary>
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static nint CanvasDescription(nint accessible) {
-    var own = _parentGetDescription is null ? 0 : _parentGetDescription(accessible);
-    if (own != 0 && Marshal.ReadByte(own) != 0)
-      return own;
-
-    var widget = NativeMethods.gtk_accessible_get_widget(accessible);
-    if (widget == 0)
-      return own;
-
-    string? help;
     try {
-      help = RootOf(accessible)?.Help;
-    } catch {
-      help = null;
+      var own = _parentGetDescription is null ? 0 : _parentGetDescription(accessible);
+      if (own != 0 && Marshal.ReadByte(own) != 0)
+        return own;
+
+      var widget = NativeMethods.gtk_accessible_get_widget(accessible);
+      if (widget == 0)
+        return own;
+
+      string? help;
+      try {
+        help = RootOf(accessible)?.Help;
+      } catch {
+        help = null;
+      }
+
+      return string.IsNullOrEmpty(help) ? own : KeepString(widget, HelpSlot, help);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
-    return string.IsNullOrEmpty(help) ? own : KeepString(widget, HelpSlot, help);
+    return 0;
   }
 
   // --- The elements ---------------------------------------------------------------------------
@@ -344,121 +389,205 @@ internal static unsafe class GtkAccessibility {
   private static AccessibleObject? ElementFor(nint handle) => _elements.GetValueOrDefault(handle);
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-  private static nint ElementName(nint handle) => KeepString(handle, 0, Guard(handle, static e => e.Name));
+  private static nint ElementName(nint handle) {
+    try {
+      return KeepString(handle, 0, Guard(handle, static e => e.Name));
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-  private static nint ElementDescription(nint handle)
-      => KeepString(handle, 1, Guard(handle, static e => string.IsNullOrEmpty(e.Description) ? e.Help : e.Description));
+  private static nint ElementDescription(nint handle) {
+    try {
+      return KeepString(handle, 1, Guard(handle, static e => string.IsNullOrEmpty(e.Description) ? e.Help : e.Description));
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-  private static int ElementNChildren(nint handle) => Guard(handle, static e => e.GetChildCount());
+  private static int ElementNChildren(nint handle) {
+    try {
+      return Guard(handle, static e => e.GetChildCount());
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static nint ElementRefChild(nint handle, int index) {
-    var child = Guard(handle, e => e.GetChild(index));
-    var made = child is null ? 0 : ElementOf(child);
-    return made == 0 ? 0 : NativeMethods.g_object_ref(made);
+    try {
+      var child = Guard(handle, e => e.GetChild(index));
+      var made = child is null ? 0 : ElementOf(child);
+      return made == 0 ? 0 : NativeMethods.g_object_ref(made);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static int ElementIndexInParent(nint handle) {
-    var element = ElementFor(handle);
-    if (element is null)
-      return -1;
-
     try {
-      var index = element.IndexInParent;
+      var element = ElementFor(handle);
+      if (element is null)
+        return -1;
 
-      // Under the canvas, the element children follow the native child widgets.
-      if (index >= 0 && element.Parent?.Parent is null && element.Owner?.Peer is GtkControlPeer peer)
-        index += _parentNChildren(NativeMethods.gtk_widget_get_accessible(peer.WidgetHandle));
+      try {
+        var index = element.IndexInParent;
 
-      return index;
-    } catch {
-      return -1;
+        // Under the canvas, the element children follow the native child widgets.
+        if (index >= 0 && element.Parent?.Parent is null && element.Owner?.Peer is GtkControlPeer peer)
+          index += _parentNChildren(NativeMethods.gtk_widget_get_accessible(peer.WidgetHandle));
+
+        return index;
+      } catch {
+        return -1;
+      }
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
+
+    return -1;
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-  private static int ElementRole(nint handle) => Guard(handle, static e => GtkControlPeer.AtkRoleOf(e.Role));
+  private static int ElementRole(nint handle) {
+    try {
+      return Guard(handle, static e => GtkControlPeer.AtkRoleOf(e.Role));
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static nint ElementRefStateSet(nint handle) {
-    var set = NativeMethods.atk_state_set_new();
-    if (ElementFor(handle) is { } element)
-      try {
-        AddStates(set, element.State, element: true);
-      } catch {
-        // An element whose control is gone reports no states.
-      }
+    try {
+      var set = NativeMethods.atk_state_set_new();
+      if (ElementFor(handle) is { } element)
+        try {
+          AddStates(set, element.State, element: true);
+        } catch {
+          // An element whose control is gone reports no states.
+        }
 
-    return set;
+      return set;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void ElementExtents(nint handle, int* x, int* y, int* width, int* height, int coordinates) {
-    *x = *y = *width = *height = 0;
-    if (ElementFor(handle) is not { } element || element.Owner?.Peer is not GtkControlPeer peer)
-      return;
-
     try {
-      var bounds = element.Bounds;
-      if (bounds.IsEmpty)
+      *x = *y = *width = *height = 0;
+      if (ElementFor(handle) is not { } element || element.Owner?.Peer is not GtkControlPeer peer)
         return;
 
-      var window = NativeMethods.gtk_widget_get_window(peer.WidgetHandle);
-      var (left, top) = (0, 0);
-      if (window != 0)
-        NativeMethods.gdk_window_get_origin(window, out left, out top);
+      try {
+        var bounds = element.Bounds;
+        if (bounds.IsEmpty)
+          return;
 
-      switch (coordinates) {
-        case 1: { // ATK_XY_WINDOW: relative to the toplevel's window
-            var toplevel = NativeMethods.gtk_widget_get_window(NativeMethods.gtk_widget_get_toplevel(peer.WidgetHandle));
-            if (toplevel != 0) {
-              NativeMethods.gdk_window_get_origin(toplevel, out var windowLeft, out var windowTop);
-              left -= windowLeft;
-              top -= windowTop;
+        var window = NativeMethods.gtk_widget_get_window(peer.WidgetHandle);
+        var (left, top) = (0, 0);
+        if (window != 0)
+          NativeMethods.gdk_window_get_origin(window, out left, out top);
+
+        switch (coordinates) {
+          case 1: { // ATK_XY_WINDOW: relative to the toplevel's window
+              var toplevel = NativeMethods.gtk_widget_get_window(NativeMethods.gtk_widget_get_toplevel(peer.WidgetHandle));
+              if (toplevel != 0) {
+                NativeMethods.gdk_window_get_origin(toplevel, out var windowLeft, out var windowTop);
+                left -= windowLeft;
+                top -= windowTop;
+              }
+
+              break;
             }
+          case 2: { // ATK_XY_PARENT
+              var parent = element.Parent is { Parent: not null } inner ? inner.Bounds : default;
+              (left, top) = (-parent.X, -parent.Y);
+              break;
+            }
+        }
 
-            break;
-          }
-        case 2: { // ATK_XY_PARENT
-            var parent = element.Parent is { Parent: not null } inner ? inner.Bounds : default;
-            (left, top) = (-parent.X, -parent.Y);
-            break;
-          }
+        *x = left + bounds.X;
+        *y = top + bounds.Y;
+        *width = bounds.Width;
+        *height = bounds.Height;
+      } catch {
+        *x = *y = *width = *height = 0;
       }
-
-      *x = left + bounds.X;
-      *y = top + bounds.Y;
-      *width = bounds.Width;
-      *height = bounds.Height;
-    } catch {
-      *x = *y = *width = *height = 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-  private static int ElementGrabFocus(nint handle) => Guard(handle, static e => {
-    e.Focus();
-    return 1;
-  });
+  private static int ElementGrabFocus(nint handle) {
+    try {
+      return Guard(handle, static e => {
+        e.Focus();
+        return 1;
+      });
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-  private static int ElementNActions(nint handle) => Guard(handle, static e => e.DefaultAction is null ? 0 : 1);
+  private static int ElementNActions(nint handle) {
+    try {
+      return Guard(handle, static e => e.DefaultAction is null ? 0 : 1);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-  private static int ElementDoAction(nint handle, int index) => index != 0 ? 0 : Guard(handle, static e => {
-    if (e.DefaultAction is null)
-      return 0;
+  private static int ElementDoAction(nint handle, int index) {
+    try {
+      return index != 0 ? 0 : Guard(handle, static e => {
+        if (e.DefaultAction is null)
+          return 0;
 
-    e.DoDefaultAction();
-    return 1;
-  });
+        e.DoDefaultAction();
+        return 1;
+      });
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-  private static nint ElementActionName(nint handle, int index)
-      => index != 0 ? 0 : KeepString(handle, 2, Guard(handle, static e => e.DefaultAction));
+  private static nint ElementActionName(nint handle, int index) {
+    try {
+      return index != 0 ? 0 : KeepString(handle, 2, Guard(handle, static e => e.DefaultAction));
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
 
   /// <summary>Runs a query against an element, answering the default when it is gone or throws.</summary>
   private static T? Guard<T>(nint handle, Func<AccessibleObject, T> query) {

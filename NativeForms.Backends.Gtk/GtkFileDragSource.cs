@@ -190,8 +190,8 @@ internal static unsafe class GtkFileDragSource {
   private static void OnActionChanged(nint context, int action, nint userData) {
     try {
       DragDropSession.GiveNativeFeedback(ToEffects(action) & _allowed);
-    } catch {
-      // An exception must not unwind into GTK's C frames.
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -298,10 +298,10 @@ internal static unsafe class GtkFileDragSource {
   /// <summary>Native "drag-data-get": <c>void (GtkWidget*, GdkDragContext*, GtkSelectionData*, guint info, guint time, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
   private static void OnDragDataGet(nint widget, nint context, nint selectionData, uint info, uint time, nint userData) {
-    if (!_active)
-      return;
-
     try {
+      if (!_active)
+        return;
+
       if (info == _DirectSaveInfo) {
         AnswerDirectSave(context, selectionData);
         return;
@@ -313,8 +313,9 @@ internal static unsafe class GtkFileDragSource {
 
       if (_uris != null && NativeMethods.gtk_selection_data_set_uris(selectionData, (nint)_uris) != 0)
         _directSaveFailed = false; // a target that fell back from direct save got the files after all
-    } catch {
-      // An exception must not unwind into GTK's C frames; the target receives no data.
+    } catch (Exception exception) {
+      // The target receives no data.
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -391,7 +392,12 @@ internal static unsafe class GtkFileDragSource {
   /// Answers FALSE so GTK still plays its snap-back animation.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
   private static int OnDragFailed(nint widget, nint context, int result, nint userData) {
-    _failed = true;
+    try {
+      _failed = true;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
     return 0;
   }
 
@@ -399,17 +405,17 @@ internal static unsafe class GtkFileDragSource {
   /// outcome — none after a failure, or after a direct save that did not save — and returns to idle.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(System.Runtime.CompilerServices.CallConvCdecl) })]
   private static void OnDragEnd(nint widget, nint context, nint userData) {
-    if (!_active)
-      return;
-
-    var effect = _failed || _directSaveFailed
-        ? DragDropEffects.None
-        : ToEffects(NativeMethods.gdk_drag_context_get_selected_action(context)) & _allowed;
-    var completed = Clear();
     try {
+      if (!_active)
+        return;
+
+      var effect = _failed || _directSaveFailed
+          ? DragDropEffects.None
+          : ToEffects(NativeMethods.gdk_drag_context_get_selected_action(context)) & _allowed;
+      var completed = Clear();
       completed?.Invoke(effect);
-    } catch {
-      // An exception must not unwind into GTK's C frames.
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

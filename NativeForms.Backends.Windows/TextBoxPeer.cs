@@ -180,8 +180,8 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
         peer.PaintPlaceholder(hwnd);
 
       return result;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

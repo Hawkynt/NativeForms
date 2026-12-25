@@ -170,8 +170,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   private static void OnFocusVisibleChanged(nint window, nint spec, nint userData) {
     try {
       RaiseUICues(userData, UICues.ChangeFocus);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -180,8 +180,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   private static void OnMnemonicsVisibleChanged(nint window, nint spec, nint userData) {
     try {
       RaiseUICues(userData, UICues.ChangeKeyboard);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -376,8 +376,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       peer._whenPainted = null;
       pending?.Invoke();
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -394,8 +394,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
         peer.Activated?.Invoke(peer, EventArgs.Empty);
       else
         peer.Deactivated?.Invoke(peer, EventArgs.Empty);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -413,8 +413,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       var old = peer._scale;
       peer._scale = scale;
       peer.DpiChanged?.Invoke(peer, new DpiChangedEventArgs(96 * old, 96 * scale, Rectangle.Empty));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -467,8 +467,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       graphics.Bind(cr);
       BackgroundImageRenderer.Paint(graphics, image, peer._backgroundLayout, bounds, clip);
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -540,8 +540,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
       NativeMethods.gtk_drag_get_data(widget, context, target, time);
       return 1;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -590,8 +590,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
         NativeMethods.gtk_drag_finish(context, Bool(success), 0, time);
       }
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -612,8 +612,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       if (modifiers != KeyModifiers.Alt)
         return 0;
       return Form.FromWindowPeer(window)?.ProcessMnemonic(GtkCanvasPeer.ToKey(in key)) == true ? 1 : 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -633,8 +633,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
       peer.CloseModal();
       return 1;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     // A closing handler that threw keeps the window open, as it does in Windows Forms.
@@ -667,8 +667,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
       peer.BoundsChangedByUser?.Invoke(peer, bounds);
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -735,8 +735,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
         peer.MoveSizeEnded?.Invoke(peer, EventArgs.Empty);
 
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -765,8 +765,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       peer._windowState = state;
       peer.WindowStateChanged?.Invoke(peer, state);
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -786,8 +786,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       }
 
       NativeMethods.gtk_main_quit();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

@@ -259,8 +259,8 @@ internal static unsafe class CocoaFocus {
   private static byte WindowMakeFirstResponder(nint self, nint selector, nint responder) {
     try {
       return Forward(_windowBase, self, selector, responder);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -271,8 +271,8 @@ internal static unsafe class CocoaFocus {
   private static byte PanelMakeFirstResponder(nint self, nint selector, nint responder) {
     try {
       return Forward(_panelBase, self, selector, responder);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

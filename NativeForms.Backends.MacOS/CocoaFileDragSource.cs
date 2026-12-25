@@ -256,25 +256,32 @@ internal static unsafe class CocoaFileDragSource {
   }
 
   [UnmanagedCallersOnly]
-  private static nuint SourceOperationMask(nint self, nint selector, nint session, nint context)
-      => _sessions.TryGetValue(self, out var state) ? state.Mask : 0;
+  private static nuint SourceOperationMask(nint self, nint selector, nint session, nint context) {
+    try {
+      return _sessions.TryGetValue(self, out var state) ? state.Mask : 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
 
   [UnmanagedCallersOnly]
   private static void Ended(nint self, nint selector, nint session, CocoaRuntime.CGPoint screenPoint, nuint operation) {
-    if (!_sessions.TryRemove(self, out var state))
-      return;
-
-    // Released once AppKit is done with this callback, not from inside it.
-    CocoaRuntime.SendPointer(self, CocoaRuntime.sel_registerName("autorelease"));
-
-    // A drop fulfils its promises, possibly after this; a drag that ended in nothing never will.
-    if (operation == 0)
-      CocoaFilePromises.Forget(state.Providers);
-
     try {
+      if (!_sessions.TryRemove(self, out var state))
+        return;
+
+      // Released once AppKit is done with this callback, not from inside it.
+      CocoaRuntime.SendPointer(self, CocoaRuntime.sel_registerName("autorelease"));
+
+      // A drop fulfils its promises, possibly after this; a drag that ended in nothing never will.
+      if (operation == 0)
+        CocoaFilePromises.Forget(state.Providers);
+
       state.Completed(ToEffects(operation) & state.Allowed);
-    } catch {
-      // An exception must not unwind into AppKit's frames.
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

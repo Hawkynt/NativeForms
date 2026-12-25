@@ -175,4 +175,90 @@ internal sealed class ApplicationThreadExceptionTests {
     Assert.That(dialog.Message, Is.EqualTo("Disk almost full."));
     Assert.That(dialog.Controls.OfType<Button>().Select(static b => b.Text), Is.EqualTo(new[] { "&Continue" }));
   }
+
+  // ---- the native boundary (#578) ---------------------------------------------------------------
+
+  /// <summary>Throws inside a stand-in for a native callback and hands the exception to the boundary, as every backend callback does.</summary>
+  private static void NativeCallbackThrows(Exception exception) {
+    try {
+      throw exception;
+    } catch (Exception caught) {
+      Application.OnNativeCallbackException(caught);
+    }
+  }
+
+  [Test]
+  public void Given_a_catching_mode_When_a_native_callback_throws_Then_ThreadException_receives_it_and_the_loop_goes_on() {
+    var thrown = new InvalidOperationException("signal");
+    Exception? received = null;
+    Application.ThreadException += (_, e) => received = e.Exception;
+    var backend = new HeadlessBackend { RunAction = () => NativeCallbackThrows(thrown) };
+
+    Application.Run(new Form(), backend);
+
+    Assert.That(received, Is.SameAs(thrown));
+    Assert.That(backend.DidQuit, Is.False, "the loop goes on");
+  }
+
+  [Test]
+  public void Given_ThrowException_When_a_native_callback_throws_Then_the_loop_quits_and_Run_rethrows_it_with_its_stack() {
+    Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+    var thrown = new InvalidOperationException("signal");
+    Exception? received = null;
+    Application.ThreadException += (_, e) => received = e.Exception;
+    var backend = new HeadlessBackend { RunAction = () => NativeCallbackThrows(thrown) };
+
+    var caught = Assert.Throws<InvalidOperationException>(() => Application.Run(new Form(), backend));
+
+    Assert.That(caught, Is.SameAs(thrown));
+    Assert.That(caught!.StackTrace, Does.Contain(nameof(NativeCallbackThrows)), "the stack it was thrown with");
+    Assert.That(backend.DidQuit, Is.True, "the loop it was thrown in ends");
+    Assert.That(received, Is.Null, "ThrowException does not report it");
+  }
+
+  [Test]
+  public void Given_ThrowException_When_a_native_callback_throws_in_a_modal_dialog_Then_the_dialog_closes_and_ShowDialog_rethrows_it() {
+    Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+    var thrown = new InvalidOperationException("in the dialog");
+    var backend = new HeadlessBackend();
+    var dialog = new Form();
+    backend.ModalAction = _ => NativeCallbackThrows(thrown);
+
+    var caught = Assert.Throws<InvalidOperationException>(() => dialog.ShowDialog(null, backend));
+
+    Assert.That(caught, Is.SameAs(thrown));
+    Assert.That(dialog.DialogResult, Is.EqualTo(DialogResult.Cancel), "the boundary closed the dialog");
+    Assert.That(backend.DidQuit, Is.False, "only the dialog's loop ends");
+  }
+
+  [Test]
+  public void Given_ThrowException_When_a_native_callback_throws_during_DoEvents_Then_DoEvents_rethrows_it() {
+    Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+    var thrown = new InvalidOperationException("pumped");
+    Exception? seen = null;
+    var backend = new HeadlessBackend();
+    backend.DoEventsAction = () => NativeCallbackThrows(thrown);
+    backend.RunAction = () => {
+      try {
+        Application.DoEvents();
+      } catch (Exception exception) {
+        seen = exception;
+      }
+    };
+
+    Application.Run(new Form(), backend);
+
+    Assert.That(seen, Is.SameAs(thrown), "the code that pumped sees it");
+  }
+
+  [Test]
+  public void Given_a_rethrown_exception_Then_the_next_run_starts_clean() {
+    Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+    var first = new HeadlessBackend { RunAction = () => NativeCallbackThrows(new InvalidOperationException("once")) };
+    Assert.Throws<InvalidOperationException>(() => Application.Run(new Form(), first));
+
+    var second = new HeadlessBackend();
+
+    Assert.DoesNotThrow(() => Application.Run(new Form(), second));
+  }
 }

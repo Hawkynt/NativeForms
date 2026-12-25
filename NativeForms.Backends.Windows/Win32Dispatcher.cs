@@ -68,8 +68,8 @@ internal static unsafe class Win32Dispatcher {
     while (_queue.TryDequeue(out var action))
       try {
         action();
-      } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-        Application.OnThreadException(exception);
+      } catch (Exception exception) {
+        Application.OnNativeCallbackException(exception);
       }
   }
 

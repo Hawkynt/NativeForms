@@ -181,7 +181,7 @@ What the WinForms-shaped runtime API (`Application.DoEvents`/`Idle`, `Screen`, `
 | Clipboard images | `CF_DIB` | `GdkPixbuf` | TIFF out, TIFF or PNG in |
 | `SendKeys` | `SendInput` | delivered to the focused control | delivered to the focused control |
 | Input languages | `GetKeyboardLayout`, `GetKeyboardLayoutList`, `SPI_GETDEFAULTINPUTLANG`; set with `ActivateKeyboardLayout` | the current culture; setting does nothing | as GTK |
-| `ThreadException` | every window message | timers, posted work and the core's events, not native signals | as GTK |
+| `ThreadException` | every window message | every signal, source, class and drag callback | every delegate, action, block and data-source callback |
 | Message filters | every message the loops take from the queue | synthesized from GDK events | synthesized from `NSEvent`s |
 
 The macOS column is written and builds, but has not run on a Mac yet.
@@ -1259,10 +1259,9 @@ twice. A popup is a borderless window whose entire content is one canvas, and in
 An `NSSlider` has no small or large change, and an `NSTextField` no title colour; both are set out
 where they arise, as is the pair of `RichTextBox` limits that come down to Objective-C blocks.
 
-**Written down rather than written.** Two runtime services, both shared with GTK and listed under
+**Written down rather than written.** One runtime service, shared with GTK and listed under
 [the runtime services](#the-runtime-services): `SendKeys` goes to the focused control instead of being
-synthesized, and an exception thrown inside a native callback does not reach `Application.ThreadException`.
-Beyond those, nothing, and it is worth saying so out loud rather than quietly deleting the heading:
+synthesized. Beyond that, nothing, and it is worth saying so out loud rather than quietly deleting the heading:
 everything else this backend does not do is now
 either something the platform does not have, listed above and argued for, or a limit set out where it
 arises — an `NSSlider`'s step sizes, a drop-down that opens modally, a multiline box with no

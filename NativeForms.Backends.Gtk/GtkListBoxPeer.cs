@@ -187,8 +187,8 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkListBoxPeer peer)
         peer.RaiseSelectionChanged();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -201,8 +201,8 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkListBoxPeer peer)
         peer.ItemActivated?.Invoke(peer, EventArgs.Empty);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

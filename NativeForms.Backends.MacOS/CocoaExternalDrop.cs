@@ -75,7 +75,8 @@ internal static unsafe class CocoaExternalDrop {
           draggingInfo,
           CocoaRuntime.sel_registerName("draggingSourceOperationMask")));
       return (sourceMask & _Copy) != 0 ? _Copy : 0;
-    } catch {
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
       return 0;
     }
   }
@@ -113,7 +114,8 @@ internal static unsafe class CocoaExternalDrop {
         // Dropped virtual files are read while the drop is delivered; the received copies go now.
         CocoaFilePromises.TryDelete(promised.Folder);
       }
-    } catch {
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
       return 0;
     }
   }

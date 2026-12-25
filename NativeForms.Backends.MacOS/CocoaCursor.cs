@@ -240,8 +240,8 @@ internal static unsafe partial class CocoaCursor {
     try {
       if (_viewsByTarget.TryGetValue(self, out var view) && For(view) is var cursor && cursor != 0)
         CocoaRuntime.SendVoid(cursor, CocoaRuntime.sel_registerName("set"));
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
