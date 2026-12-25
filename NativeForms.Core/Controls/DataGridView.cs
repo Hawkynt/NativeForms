@@ -2495,6 +2495,11 @@ public partial class DataGridView : OwnerDrawnControl {
     // scrolling ones follow them from TopRow.
     var frozenRows = this.FrozenRowCount;
     var frozenBottom = 0;
+    // A RowPrePaint handler decides per row what paints; the later passes look its answer up by the row's place.
+    var prePaint = this.GetHandler(_rowPrePaintEvent) is not null;
+    var rowParts = prePaint ? this.Pipeline.RowParts ??= [] : null;
+    rowParts?.Clear();
+    var focusParts = DataGridViewPaintParts.All;
     var y = header;
     var display = this.FirstWalkRow;
     while (y < height && display < count) {
@@ -2511,15 +2516,29 @@ public partial class DataGridView : OwnerDrawnControl {
       var rowHeight = this.GetRowHeightFor(item, modelIndex);
       var selected = this.IsRowSelected(modelIndex);
       var rowLevel = this.RowLevelStyle(item, IsAlternateDisplayRow(displayIndex));
-      var rowFill = this.PaintRowBackground(g, theme, new Rectangle(0, y, rowsRight, rowHeight), rowLevel, gridDefault, selected, background, fieldBack);
+      var rowBounds = new Rectangle(0, y, rowsRight, rowHeight);
+      var parts = DataGridViewPaintParts.All;
+      if (prePaint) {
+        var row = new RowPaint(item, modelIndex, rowBounds, selected, rowLevel, this.RowFillOf(theme, rowLevel, gridDefault, selected, fieldBack));
+        parts = this.RaiseRowPrePaint(g, row, displayIndex, first: rowParts!.Count == 0, last: y + rowHeight >= height || display >= count);
+        rowParts.Add(parts);
+        if (modelIndex == _selectedRowIndex)
+          focusParts = parts;
+      }
 
-      if (this.MergedTextOf(item) is { } mergedText)
+      var rowFill = (parts & DataGridViewPaintParts.Background) != 0
+          ? this.PaintRowBackground(g, theme, rowBounds, rowLevel, gridDefault, selected, background, fieldBack)
+          : this.RowFillOf(theme, rowLevel, gridDefault, selected, fieldBack);
+
+      if ((parts & _ContentParts) == 0) {
+        // The handler took the content out, or painted the row itself.
+      } else if (this.MergedTextOf(item) is { } mergedText)
         g.DrawText(mergedText, this.Font, theme.ControlText,
             new Rectangle(contentLeft + _CellPadding, y, Math.Max(0, rowsRight - contentLeft - _CellPadding), rowHeight), ContentAlignment.MiddleLeft);
       else if (frozenWidth == 0)
         this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, selected, frozen: false, rowLevel, rowFill);
 
-      if (horizontalLines)
+      if (horizontalLines && (parts & DataGridViewPaintParts.Border) != 0)
         this.DrawCellEdge(g, theme, 0, y + rowHeight - 1, rowsRight - 1, y + rowHeight - 1, vertical: false, relief);
 
       y += rowHeight;
@@ -2538,9 +2557,9 @@ public partial class DataGridView : OwnerDrawnControl {
       // Pass 2: the scrolling cells, clipped so they slide under the frozen run; pass 3: the
       // frozen cells at their pinned positions, sealed with the frozen seam.
       g.PushClip(new Rectangle(scrollEdge, header, Math.Max(0, width - scrollEdge), Math.Max(0, height - header)));
-      this.PaintCellRun(g, theme, header, height, count, frozen: false, gridDefault, fieldBack);
+      this.PaintCellRun(g, theme, header, height, count, frozen: false, gridDefault, fieldBack, rowParts);
       g.PopClip();
-      this.PaintCellRun(g, theme, header, height, count, frozen: true, gridDefault, fieldBack);
+      this.PaintCellRun(g, theme, header, height, count, frozen: true, gridDefault, fieldBack, rowParts);
       g.DrawLine(theme.Border, scrollEdge - 1, 0, scrollEdge - 1, rowsBottom);
     }
 
@@ -2555,7 +2574,7 @@ public partial class DataGridView : OwnerDrawnControl {
     if (frozenBottom > 0)
       g.DrawLine(theme.Border, 0, frozenBottom - 1, rowsRight - 1, frozenBottom - 1);
 
-    if (this.Focused && this.CurrentCellBounds() is { IsEmpty: false } focusCell)
+    if ((focusParts & DataGridViewPaintParts.Focus) != 0 && this.Focused && this.CurrentCellBounds() is { IsEmpty: false } focusCell)
       GlyphRenderer.DrawFocusRing(g, theme, Rectangle.Inflate(focusCell, -1, -1) with { Width = focusCell.Width - 3, Height = focusCell.Height - 3 });
 
     if (_marquee is { Active: true } marquee)
@@ -2564,7 +2583,10 @@ public partial class DataGridView : OwnerDrawnControl {
     g.PopClip();
 
     if (this.ShowRowHeaders)
-      this.PaintRowHeaders(g, theme, header, Math.Min(height, rowsBottom), count);
+      this.PaintRowHeaders(g, theme, header, Math.Min(height, rowsBottom), count, rowParts);
+
+    if (this.GetHandler(_rowPostPaintEvent) is not null)
+      this.RaiseRowPostPaints(g, theme, header, height, count, rowsRight, gridDefault, fieldBack, rowParts);
 
     this.PaintScrollBars(g, theme);
     this.PaintBorder(g, theme, width, height);
@@ -2599,6 +2621,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var map = _displayMap!;
     var x = this.ContentLeft;
     var passedFrozen = false;
+    var painting = this.GetHandler(_cellPaintingEvent) is not null;
     for (var d = 0; d < map.Length; ++d) {
       var column = _columns[map[d]];
       if (!passedFrozen && !column.Frozen) {
@@ -2607,33 +2630,43 @@ public partial class DataGridView : OwnerDrawnControl {
       }
 
       if (column.Frozen == frozen) {
-        // The funnel takes the trailing corner and the sort arrow sits inboard of it, so the
-        // two never share pixels and the caption is told what both cost.
-        var filterReserve = this.AllowUserToFilterColumns ? _FilterZoneWidth : 0;
-        var sorted = ReferenceEquals(column, _sortedColumn) && _sortOrder != SortOrder.None;
-        var sortReserve = sorted ? _SortArrowZoneWidth : 0;
-
-        var headerText = this.PaintHeaderCell(g, theme, new Rectangle(x, 0, column.Width, header), column, headerStyle, filterReserve + sortReserve);
-        if (this.EnableHeadersVisualStyles)
-          g.DrawLine(this.GridColor, x + column.Width - 1, 0, x + column.Width - 1, header - 1);
-
-        if (sorted)
-          GlyphRenderer.DrawSortArrow(
-              g,
-              headerText,
-              new Rectangle(x + column.Width - _SortArrowZoneWidth - filterReserve, 0, 10, header),
-              _sortOrder == SortOrder.Ascending);
-
-        if (filterReserve > 0)
-          GlyphRenderer.DrawFilterFunnel(
-              g,
-              column.Filter is null ? headerText : theme.Accent,
-              new Rectangle(x + column.Width - _FilterZoneWidth, 0, _FilterGlyphWidth, header),
-              active: column.Filter is not null);
+        var bounds = new Rectangle(x, 0, column.Width, header);
+        if (painting)
+          this.PaintColumnHeaderThroughEvent(g, column, map[d], bounds, headerStyle);
+        else
+          this.PaintColumnHeader(g, theme, column, bounds, headerStyle);
       }
 
       x += column.Width;
     }
+  }
+
+  /// <summary>Paints one column header with its sort arrow, its filter funnel and its divider.</summary>
+  private void PaintColumnHeader(IGraphics g, ITheme theme, DataGridViewColumn column, Rectangle bounds, in DataGridViewCellStyle headerStyle) {
+    // The funnel takes the trailing corner and the sort arrow sits inboard of it, so the
+    // two never share pixels and the caption is told what both cost.
+    var (x, header) = (bounds.X, bounds.Height);
+    var filterReserve = this.AllowUserToFilterColumns ? _FilterZoneWidth : 0;
+    var sorted = ReferenceEquals(column, _sortedColumn) && _sortOrder != SortOrder.None;
+    var sortReserve = sorted ? _SortArrowZoneWidth : 0;
+
+    var headerText = this.PaintHeaderCell(g, theme, bounds, column, headerStyle, filterReserve + sortReserve);
+    if (this.EnableHeadersVisualStyles)
+      g.DrawLine(this.GridColor, x + column.Width - 1, 0, x + column.Width - 1, header - 1);
+
+    if (sorted)
+      GlyphRenderer.DrawSortArrow(
+          g,
+          headerText,
+          new Rectangle(x + column.Width - _SortArrowZoneWidth - filterReserve, 0, 10, header),
+          _sortOrder == SortOrder.Ascending);
+
+    if (filterReserve > 0)
+      GlyphRenderer.DrawFilterFunnel(
+          g,
+          column.Filter is null ? headerText : theme.Accent,
+          new Rectangle(x + column.Width - _FilterZoneWidth, 0, _FilterGlyphWidth, header),
+          active: column.Filter is not null);
   }
 
   /// <summary>
@@ -2685,6 +2718,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var x = this.ContentLeft;
     var passedFrozen = false;
     var cellMode = !selected && this.IsCellSelectionMode;
+    var painting = this.GetHandler(_cellPaintingEvent) is not null;
     for (var d = 0; d < map.Length; ++d) {
       var column = _columns[map[d]];
       if (!passedFrozen && !column.Frozen) {
@@ -2694,7 +2728,10 @@ public partial class DataGridView : OwnerDrawnControl {
 
       if (column.Frozen == frozen) {
         var bounds = new Rectangle(x, y, column.Width, rowHeight);
-        if (cellMode && IsSelectedIn(this.CellSelection!, map[d], modelIndex))
+        var cellSelected = cellMode && IsSelectedIn(this.CellSelection!, map[d], modelIndex);
+        if (painting)
+          this.PaintDataCellThroughEvent(g, column, map[d], item, modelIndex, bounds, selected, cellSelected, rowLevel, rowFill);
+        else if (cellSelected)
           this.PaintSelectedCell(g, theme, column, item, modelIndex, bounds, rowLevel);
         else
           this.PaintCell(g, theme, column, item, modelIndex, bounds, selected, rowLevel, rowFill);
@@ -2706,7 +2743,9 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Walks the visible rows painting the cells of one column run — the frozen-column
   /// passes of <see cref="OnPaint"/>. Merged rows were already painted full-width and are skipped.</summary>
-  private void PaintCellRun(IGraphics g, ITheme theme, int header, int height, int count, bool frozen, in DataGridViewCellStyle gridDefault, Color fieldBack) {
+  private void PaintCellRun(IGraphics g, ITheme theme, int header, int height, int count, bool frozen, in DataGridViewCellStyle gridDefault, Color fieldBack,
+      List<DataGridViewPaintParts>? rowParts) {
+    var ordinal = 0;
     var y = header;
     var display = this.FirstWalkRow;
     while (y < height && display < count) {
@@ -2721,13 +2760,12 @@ public partial class DataGridView : OwnerDrawnControl {
         continue;
 
       var rowHeight = this.GetRowHeightFor(item, modelIndex);
-      if (this.MergedTextOf(item) is null) {
+      var parts = rowParts is not null && ordinal < rowParts.Count ? rowParts[ordinal] : DataGridViewPaintParts.All;
+      ++ordinal;
+      if ((parts & _ContentParts) != 0 && this.MergedTextOf(item) is null) {
         var selected = this.IsRowSelected(modelIndex);
         var rowLevel = this.RowLevelStyle(item, IsAlternateDisplayRow(displayIndex));
-        var rowFill = selected
-            ? !rowLevel.SelectionBackColor.IsEmpty ? rowLevel.SelectionBackColor : !gridDefault.SelectionBackColor.IsEmpty ? gridDefault.SelectionBackColor : theme.SelectionBackground
-            : rowLevel.BackColor.IsEmpty ? fieldBack : rowLevel.BackColor;
-        this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, selected, frozen, rowLevel, rowFill);
+        this.PaintRowCells(g, theme, item, modelIndex, y, rowHeight, selected, frozen, rowLevel, this.RowFillOf(theme, rowLevel, gridDefault, selected, fieldBack));
       }
 
       y += rowHeight;
@@ -2786,15 +2824,33 @@ public partial class DataGridView : OwnerDrawnControl {
   private void PaintCell(IGraphics g, ITheme theme, DataGridViewColumn column, object? item, int modelIndex, Rectangle bounds, bool selected,
       in DataGridViewCellStyle rowLevel, Color rowFill) {
     var cellStyle = column.CellStyleSelector?.Invoke(item) ?? default;
-    var style = this.FormatStyleForPaint(column, item, modelIndex,
-        cellStyle.InheritFrom(rowLevel).InheritFrom(column.DefaultCellStyle).InheritFrom(this.DefaultCellStyle));
+    var style = this.PaintStyleOf(column, item, modelIndex, cellStyle, rowLevel);
+    this.PaintCell(g, theme, column, item, modelIndex, bounds, selected, cellStyle, style, rowFill, CellFill.WhereItDiffers, withContent: true);
+  }
+
+  /// <summary>The style a cell paints with: its own over the row level, the column's and the grid's, after <see cref="CellFormatting"/>.</summary>
+  private DataGridViewCellStyle PaintStyleOf(DataGridViewColumn column, object? item, int modelIndex, in DataGridViewCellStyle cellStyle, in DataGridViewCellStyle rowLevel)
+      => this.FormatStyleForPaint(column, item, modelIndex, cellStyle.InheritFrom(rowLevel).InheritFrom(column.DefaultCellStyle).InheritFrom(this.DefaultCellStyle));
+
+  /// <summary>Whether a cell fills its background: not at all, only where it differs from its row's, or always.</summary>
+  private enum CellFill : byte { None, WhereItDiffers, Always }
+
+  /// <summary>Paints one data cell in the given style: its background as <paramref name="fill"/> says, then its content
+  /// when <paramref name="withContent"/> asks for it.</summary>
+  private void PaintCell(IGraphics g, ITheme theme, DataGridViewColumn column, object? item, int modelIndex, Rectangle bounds, bool selected,
+      in DataGridViewCellStyle cellStyle, in DataGridViewCellStyle style, Color rowFill, CellFill fill, bool withContent) {
     // A selected cell takes the selection colours of its chain; where none is set, a colour the cell
     // itself sets still wins over the theme's selection, as it always has for CellStyleSelector.
     var back = !selected ? style.BackColor
         : !style.SelectionBackColor.IsEmpty ? style.SelectionBackColor
         : !cellStyle.BackColor.IsEmpty ? cellStyle.BackColor : theme.SelectionBackground;
-    if (!back.IsEmpty && back != rowFill)
+    if (fill == CellFill.Always && (back.IsEmpty ? rowFill : back) is { IsEmpty: false } always)
+      g.FillRectangle(always, bounds);
+    else if (fill == CellFill.WhereItDiffers && !back.IsEmpty && back != rowFill)
       g.FillRectangle(back, bounds);
+
+    if (!withContent)
+      return;
 
     var alignment = style.Alignment ?? column.Alignment;
     var foreColor = !selected ? (style.ForeColor.IsEmpty ? theme.ControlText : style.ForeColor)
@@ -3083,7 +3139,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Paints the row-header column: themed strip, per-row separators and the marker
   /// triangle on the selected row.</summary>
-  private void PaintRowHeaders(IGraphics g, ITheme theme, int header, int height, int count) {
+  private void PaintRowHeaders(IGraphics g, ITheme theme, int header, int height, int count, List<DataGridViewPaintParts>? rowParts) {
     var rowHeaderWidth = this.RowHeaderWidth;
     var visual = this.EnableHeadersVisualStyles;
     var style = this.RowHeaderDefaultCellStyle;
@@ -3091,7 +3147,8 @@ public partial class DataGridView : OwnerDrawnControl {
     var marker = visual || style.ForeColor.IsEmpty ? theme.HeaderText : style.ForeColor;
     var edge = visual ? DataGridViewHeaderBorderStyle.Single : this.RowHeaderBorderStyle;
     g.FillRectangle(back, new Rectangle(0, 0, rowHeaderWidth, height));
-    var showRowErrors = this.ShowRowErrors && this.MayHaveRowErrors;
+    var painting = this.GetHandler(_cellPaintingEvent) is not null;
+    var ordinal = 0;
 
     var y = header;
     var display = this.FirstWalkRow;
@@ -3107,21 +3164,15 @@ public partial class DataGridView : OwnerDrawnControl {
 
       var rowHeight = this.GetRowHeightFor(item, modelIndex);
       var cell = new Rectangle(0, y, rowHeaderWidth, rowHeight);
-      var current = modelIndex == _selectedRowIndex;
-      if (!visual && current && !style.SelectionBackColor.IsEmpty)
-        g.FillRectangle(style.SelectionBackColor, cell);
-      if (current) {
-        var glyph = !visual && !style.SelectionForeColor.IsEmpty ? style.SelectionForeColor : marker;
-        if (modelIndex == _editRowIndex && this.ShowEditingIcon)
-          PaintEditingPencil(g, glyph, cell);
+      // A row a RowPrePaint handler painted itself keeps its header to the handler too.
+      if (rowParts is null || ordinal >= rowParts.Count || rowParts[ordinal] != DataGridViewPaintParts.None) {
+        if (painting)
+          this.PaintRowHeaderThroughEvent(g, item, modelIndex, cell);
         else
-          GlyphRenderer.DrawRowMarker(g, glyph, MarkerZone(cell));
+          this.PaintRowHeaderCell(g, theme, item, modelIndex, cell);
       }
 
-      if (showRowErrors && this.RowErrorText(item, modelIndex).Length > 0)
-        this.PaintErrorGlyph(g, cell);
-
-      this.DrawRowHeaderEdge(g, theme, cell, edge);
+      ++ordinal;
       y += rowHeight;
     }
 
@@ -3139,6 +3190,28 @@ public partial class DataGridView : OwnerDrawnControl {
       g.DrawLine(this.GridColor, 0, header - 1, rowHeaderWidth, header - 1);
 
     g.DrawLine(this.GridColor, rowHeaderWidth - 1, 0, rowHeaderWidth - 1, height - 1);
+  }
+
+  /// <summary>Paints one row's header cell: the current-row marker or the editing pencil, the error glyph and its edge.</summary>
+  private void PaintRowHeaderCell(IGraphics g, ITheme theme, object? item, int modelIndex, Rectangle cell) {
+    var visual = this.EnableHeadersVisualStyles;
+    var style = this.RowHeaderDefaultCellStyle;
+    var marker = visual || style.ForeColor.IsEmpty ? theme.HeaderText : style.ForeColor;
+    var current = modelIndex == _selectedRowIndex;
+    if (!visual && current && !style.SelectionBackColor.IsEmpty)
+      g.FillRectangle(style.SelectionBackColor, cell);
+    if (current) {
+      var glyph = !visual && !style.SelectionForeColor.IsEmpty ? style.SelectionForeColor : marker;
+      if (modelIndex == _editRowIndex && this.ShowEditingIcon)
+        PaintEditingPencil(g, glyph, cell);
+      else
+        GlyphRenderer.DrawRowMarker(g, glyph, MarkerZone(cell));
+    }
+
+    if (this.ShowRowErrors && this.MayHaveRowErrors && this.RowErrorText(item, modelIndex).Length > 0)
+      this.PaintErrorGlyph(g, cell);
+
+    this.DrawRowHeaderEdge(g, theme, cell, visual ? DataGridViewHeaderBorderStyle.Single : this.RowHeaderBorderStyle);
   }
 
   /// <summary>How far the marker sits from a row header's left edge, as WinForms places its glyphs.</summary>

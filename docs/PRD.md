@@ -1121,7 +1121,10 @@ strategy (may differ per platform; note exceptions inline).
         `Move`/`Enter`/`Leave` over data and header cells, `RowHeaderMouseClick`/`DoubleClick`,
         `ColumnHeaderMouseDoubleClick`, `CellContentDoubleClick`, and the column and row divider double
         clicks that size to the contents unless handled (`AutoResizeColumn`/`AutoResizeRow`;
-        `DataGridViewMouseEventsTests`), [x] full merged rows
+        `DataGridViewMouseEventsTests`), [x] the WinForms paint events (#450): `CellPainting` over data and header cells
+        (`Handled`, `PaintBackground`/`PaintContent`/`Paint`, the by-reference `CellStyle`), `RowPrePaint` (`PaintParts`,
+        `Handled`, the `Paint…` methods) and `RowPostPaint`, one reused argument instance each
+        (`DataGridViewPaintEventsTests`), [x] full merged rows
         (`FullRowTextSelector`: one full-width cell, skipped by navigation/selection/editing)
   - [~] Virtualized rows (millions of rows, constant memory) [x] done — holds with all
         presentation selectors active (bounded-ops test at 100k); [x] column resize (header
