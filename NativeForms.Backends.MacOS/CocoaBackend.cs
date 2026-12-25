@@ -16,6 +16,9 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// <inheritdoc/>
   public bool IsSupported => OperatingSystem.IsMacOS();
 
+  /// <summary>Cocoa hands the input of realized forms and native controls to their <c>WndProc</c> as synthesized messages.</summary>
+  public bool SynthesizesWindowMessages => true;
+
   private ITheme? _theme;
   private CocoaPrintSystem? _printing;
 

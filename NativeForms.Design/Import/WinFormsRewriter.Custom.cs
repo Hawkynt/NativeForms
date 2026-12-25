@@ -19,8 +19,6 @@ internal sealed partial class WinFormsRewriter {
   /// <summary>Overrides of WinForms members that have no toolkit counterpart, and what to use instead.</summary>
   private static readonly Dictionary<string, string> NativeOnly = new(StringComparer.Ordinal) {
     ["CreateParams"] = "NativeForms creates the platform widgets itself and has no window styles; set the toolkit property the style stood for.",
-    ["WndProc"] = "Only owner-drawn NativeForms controls have a WndProc, and only for their key, character, pointer and wheel messages; handle the toolkit's events or override its On… methods.",
-    ["DefWndProc"] = "NativeForms controls have no window procedure; handle the toolkit's events or override its On… methods.",
     ["OnNotifyMessage"] = "NativeForms controls have no window messages.",
     ["CreateHandle"] = "The toolkit creates and destroys the native peer; use OnHandleCreated and OnHandleDestroyed.",
     ["DestroyHandle"] = "The toolkit creates and destroys the native peer; use OnHandleCreated and OnHandleDestroyed.",
@@ -30,7 +28,11 @@ internal sealed partial class WinFormsRewriter {
     ["OnPaintBackground"] = "NativeForms paints the background before OnPaint; draw it at the start of OnPaint.",
   };
 
-  private enum OverrideKind { Keep, Relay, Report }
+  /// <summary>
+  /// Keep the override as it is, keep it and note what needs a look (<see cref="KeepNoted"/>), relay it from the
+  /// toolkit's event, or keep the original under the guard and report it.
+  /// </summary>
+  private enum OverrideKind { Keep, KeepNoted, Relay, Report }
 
   /// <summary>What becomes of a member that overrides a WinForms member; <see langword="null"/> for any other member.</summary>
   private (OverrideKind Kind, string Detail)? OverrideOf(ISymbol member) {
@@ -50,8 +52,8 @@ internal sealed partial class WinFormsRewriter {
       if (t.GetMembers(name).Any(m => m.IsVirtual || m.IsAbstract || m.IsOverride)
           && t.GetMembers(name).Any(m => !m.IsSealed && m.DeclaredAccessibility is Accessibility.Protected or Accessibility.ProtectedOrInternal or Accessibility.Public
             && (m is IMethodSymbol tm ? tm.Parameters.Length == parameters : parameters < 0)))
-        return name == "WndProc" && member is IMethodSymbol wndProc && this.UncoveredMessage(wndProc) is { } why
-          ? (OverrideKind.Report, why)
+        return name == "WndProc" && member is IMethodSymbol wndProc && this.UncoveredMessage(wndProc, IsOwnerDrawn(toolkit)) is { } why
+          ? (IsOwnerDrawn(toolkit) ? OverrideKind.Report : OverrideKind.KeepNoted, why)
           : (OverrideKind.Keep, $"Overrides {t.Name}.{name}.");
 
     if (NativeOnly.TryGetValue(name, out var reason))
@@ -62,34 +64,43 @@ internal sealed partial class WinFormsRewriter {
     return (OverrideKind.Report, $"The toolkit's {toolkit.Name} has no overridable {name} and no {(name.StartsWith("On", StringComparison.Ordinal) ? name[2..] : name)} event.");
   }
 
+  /// <summary>Whether a toolkit type paints itself, so its <c>WndProc</c> gets only the canvas input.</summary>
+  private static bool IsOwnerDrawn(INamedTypeSymbol toolkit) {
+    for (var t = toolkit; t is not null; t = t.BaseType)
+      if (t.Name == "OwnerDrawnControl")
+        return true;
+    return false;
+  }
+
   /// <summary>The messages an owner-drawn control's <c>WndProc</c> receives: the key, character, button, move and vertical wheel messages.</summary>
   private static bool InMessageModel(long msg) => msg is 0x0100 or 0x0101 or 0x0102 or 0x0104 or 0x0105 or 0x0106 or >= 0x0200 and <= 0x020D;
 
   /// <summary>
   /// Why a <c>WndProc</c> override needs more than the toolkit's message model, or <see langword="null"/> when every
   /// test of <c>m.Msg</c> compares it with a constant of the model (<c>==</c>, <c>!=</c>, <c>switch</c> cases,
-  /// constant patterns with or without a <c>when</c> guard, through casts to an enum).
+  /// constant patterns with or without a <c>when</c> guard, through casts to an enum). The model is all an owner-drawn
+  /// control gets; a form or native control gets every message on Win32 and the model on GTK and Cocoa.
   /// </summary>
-  private string? UncoveredMessage(IMethodSymbol method) {
+  private string? UncoveredMessage(IMethodSymbol method, bool ownerDrawn) {
     if (method.Parameters is not [var parameter])
       return null;
 
-    const string Model = "NativeForms gives an owner-drawn control's WndProc only its key, character, pointer and vertical wheel messages";
+    var scope = ownerDrawn
+      ? "NativeForms gives an owner-drawn control's WndProc only its key, character, pointer and vertical wheel messages"
+      : "NativeForms gives a form's or native control's WndProc every message on Win32, but only its key, character, pointer and vertical wheel messages on GTK and Cocoa";
     foreach (var reference in method.DeclaringSyntaxReferences) {
       var declaration = reference.GetSyntax();
       var semantic = declaration.SyntaxTree == model.SyntaxTree ? model : model.Compilation.GetSemanticModel(declaration.SyntaxTree);
       foreach (var node in declaration.DescendantNodes()) {
-        if (node is IdentifierNameSyntax { Identifier.ValueText: "DefWndProc" })
-          return Model + "; it has no DefWndProc.";
         if (node is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Msg" } access
             || !SymbolEqualityComparer.Default.Equals(semantic.GetSymbolInfo(access.Expression).Symbol, parameter))
           continue;
 
         if (this.MessagesTested(access, semantic) is not { } tested)
-          return Model + $"; this override uses {parameter.Name}.Msg other than to compare it with a constant.";
+          return scope + $"; this override uses {parameter.Name}.Msg other than to compare it with a constant.";
         foreach (var msg in tested)
           if (!InMessageModel(msg))
-            return Model + $"; this override also handles 0x{msg:X4}.";
+            return scope + $"; this override also handles 0x{msg:X4}.";
       }
     }
 
@@ -203,6 +214,9 @@ internal sealed partial class WinFormsRewriter {
       case OverrideKind.Report:
         return this.KeepOriginal(node, node.Identifier.ValueText, detail);
       case OverrideKind.Keep:
+        return null;
+      case OverrideKind.KeepNoted:
+        this.Record(node, node.Identifier.ValueText, detail + " The override is kept: check what it does where those messages never come.", MigrationOutcome.NeedsAttention);
         return null;
     }
 

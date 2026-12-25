@@ -42,8 +42,26 @@ public sealed partial class GtkMessageFilterTests {
     }
   }
 
+  /// <summary>A native text box whose <c>WndProc</c> records its messages and swallows the key down of <see cref="Swallow"/>.</summary>
+  private sealed class Box : TextBox {
+    public readonly List<int> Seen = [];
+    public Keys Swallow;
+
+    protected override void WndProc(ref Message m) {
+      if (m.Msg is >= 0x0100 and <= 0x0106)
+        this.Seen.Add(m.Msg);
+      if (m.Msg == InputMessages.WM_KEYDOWN && (Keys)m.WParam == this.Swallow)
+        return;
+
+      base.WndProc(ref m);
+    }
+  }
+
   private sealed class Observations {
     public string? Failure;
+    public List<int> BoxSeen = [];
+    public string? BoxTyped;
+    public string? BoxAfterSwallow;
     public nint PadHandle;
     public List<Message> Typed = [];
     public List<string> TypedInput = [];
@@ -73,12 +91,14 @@ public sealed partial class GtkMessageFilterTests {
     var form = new Form { Text = "gtk message filter", Width = 320, Height = 200 };
     var pad = new Pad { Bounds = new Rectangle(20, 20, 200, 100) };
     form.Controls.Add(pad);
+    var box = new Box { Bounds = new Rectangle(20, 130, 200, 26) };
+    form.Controls.Add(box);
 
     var timer = new Timer { Interval = 400 };
     timer.Tick += (_, _) => {
       timer.Stop();
       try {
-        Exercise(observations, pad);
+        Exercise(observations, pad, box);
       } catch (Exception exception) {
         observations.Failure = exception.ToString();
       } finally {
@@ -100,7 +120,7 @@ public sealed partial class GtkMessageFilterTests {
     _observed = observations;
   }
 
-  private static void Exercise(Observations observations, Pad pad) {
+  private static void Exercise(Observations observations, Pad pad, Box box) {
     Pump();
     var top = FindToplevel();
     Assert.That(top, Is.Not.Zero, "no GtkWindow toplevel");
@@ -148,6 +168,18 @@ public sealed partial class GtkMessageFilterTests {
     } finally {
       Application.RemoveMessageFilter(recorder);
     }
+
+    // No filter now: the native box's own WndProc gets the keys typed into it.
+    box.Focus();
+    Pump();
+    Key(window, 'q');
+    Pump();
+    observations.BoxSeen = [.. box.Seen];
+    observations.BoxTyped = box.Text;
+    box.Swallow = Keys.Z;
+    Key(window, 'z');
+    Pump();
+    observations.BoxAfterSwallow = box.Text;
   }
 
   private static Observations Result() {
@@ -192,6 +224,17 @@ public sealed partial class GtkMessageFilterTests {
   [Test]
   public void A_swallowed_WM_LBUTTONDOWN_keeps_the_press_from_the_control()
       => Assert.That(Result().SwallowedClickInput, Is.Empty);
+
+  [Test]
+  public void A_native_text_box_gets_the_keys_typed_into_it_at_its_WndProc_and_base_types_them() {
+    var observed = Result();
+    Assert.That(observed.BoxSeen, Is.EqualTo(new[] { InputMessages.WM_KEYDOWN, InputMessages.WM_CHAR, InputMessages.WM_KEYUP }));
+    Assert.That(observed.BoxTyped, Is.EqualTo("q"));
+  }
+
+  [Test]
+  public void A_WndProc_that_swallows_a_key_down_keeps_the_key_from_the_native_text_box()
+      => Assert.That(Result().BoxAfterSwallow, Is.EqualTo("q"));
 
   // --- GTK plumbing (as GtkToolTipClickThroughTests, through the GDK queue) ---------------------
 

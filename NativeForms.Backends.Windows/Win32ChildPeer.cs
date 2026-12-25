@@ -10,7 +10,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// owning <see cref="WindowPeer"/> parents the peer through <see cref="CreateChildHandle"/>, at which
 /// point the buffered state captured by <see cref="Win32ControlPeer"/> is flushed onto it.
 /// </summary>
-internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPeer {
+internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPeer, IWindowMessageDefault {
   /// <summary>The subclass identity — one per peer class is enough, the HWND disambiguates.</summary>
   private const nuint _PointerSubclassId = 1;
 
@@ -124,44 +124,64 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
   }
 
   /// <summary>
-  /// The subclass procedure: observes the pointer messages, then always defers. Static and
-  /// <see cref="UnmanagedCallersOnlyAttribute"/> so COMCTL32 can call it through a function
-  /// pointer, with the peer found by HWND rather than through a captured closure or a handle in the
-  /// reference data — a window the map does not know is simply passed straight on.
+  /// The subclass procedure: offers every message to the control's <c>WndProc</c>, whose <c>base.WndProc</c> runs
+  /// <see cref="DefaultHandling"/>. Static and <see cref="UnmanagedCallersOnlyAttribute"/>
+  /// so COMCTL32 can call it through a function pointer, with the peer found by HWND rather than through a captured
+  /// closure or a handle in the reference data — a window the map does not know is simply passed straight on.
   /// </summary>
   [UnmanagedCallersOnly]
   private static nint PointerSubclassProc(nint hwnd, uint msg, nint wParam, nint lParam, nuint id, nint refData) {
     try {
-      if (_pointerPeers.TryGetValue(hwnd, out var peer))
-        switch (msg) {
-          case NativeMethods.WM_MOUSEMOVE:
-            peer.OnPointerMoveMessage(lParam);
-            break;
-          case NativeMethods.WM_MOUSELEAVE:
-            peer._leaveTracked = false;
-            peer.RaisePointerLeave();
-            break;
-          case NativeMethods.WM_CONTEXTMENU:
-            // A control that opened its own menu suppresses the default one (an edit's
-            // cut/copy/paste) by not deferring to DefSubclassProc.
-            if (peer.OnContextMenu(lParam))
-              return 0;
-            break;
-          case NativeMethods.WM_KEYDOWN:
-            if (peer.OnKeyDownMessage(wParam))
-              return 0;
-            break;
-          default:
-            break;
-        }
+      _pointerPeers.TryGetValue(hwnd, out var peer);
+      if (peer?.Owner is not { } owner)
+        return DefaultHandling(peer, hwnd, msg, wParam, lParam);
 
-      return NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
+      var m = Message.Create(hwnd, (int)msg, wParam, lParam);
+      Control.OfferWindowMessage(owner, ref m, peer);
+      return m.Result;
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
 
     return default;
   }
+
+  /// <summary>
+  /// The toolkit's handling of a native control's message: observes the pointer messages and offers the keys and
+  /// context menu to the control, then defers to the stock control.
+  /// </summary>
+  private static nint DefaultHandling(Win32ChildPeer? peer, nint hwnd, uint msg, nint wParam, nint lParam) {
+    if (peer is not null)
+      switch (msg) {
+        case NativeMethods.WM_MOUSEMOVE:
+          peer.OnPointerMoveMessage(lParam);
+          break;
+        case NativeMethods.WM_MOUSELEAVE:
+          peer._leaveTracked = false;
+          peer.RaisePointerLeave();
+          break;
+        case NativeMethods.WM_CONTEXTMENU:
+          // A control that opened its own menu suppresses the default one (an edit's
+          // cut/copy/paste) by not deferring to DefSubclassProc.
+          if (peer.OnContextMenu(lParam))
+            return 0;
+          break;
+        case NativeMethods.WM_KEYDOWN:
+          if (peer.OnKeyDownMessage(wParam))
+            return 0;
+          break;
+        default:
+          break;
+      }
+
+    return NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
+  }
+
+  /// <summary><c>base.WndProc</c> runs the toolkit's handling and the stock control's; <c>DefWndProc</c> only the latter.</summary>
+  nint IWindowMessageDefault.RunDefault(in Message m, bool platformOnly)
+    => platformOnly
+        ? NativeMethods.DefSubclassProc(m.HWnd, (uint)m.Msg, m.WParam, m.LParam)
+        : DefaultHandling(this, m.HWnd, (uint)m.Msg, m.WParam, m.LParam);
 
   /// <summary>
   /// Offers a <c>WM_KEYDOWN</c> to the peer before the stock control sees it; returning

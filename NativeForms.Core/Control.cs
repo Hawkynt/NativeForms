@@ -3046,6 +3046,7 @@ public abstract partial class Control {
     peer.SetText(this.PeerCaption);
     peer.SetEnabled(_enabled);
     peer.AttachAccessible(this);
+    this.RegisterMessageTarget(backend, peer);
     this.PushAccessibility();
     this.PushPeerVisible();
 
@@ -3073,8 +3074,10 @@ public abstract partial class Control {
 
     if (peer is IContainerPeer container) {
       if (_controls is { } children)
-        for (var i = 0; i < children.Count; ++i)
+        for (var i = 0; i < children.Count; ++i) {
           container.AddChild(children[i].RealizeSelf(backend));
+          children[i].RegisterMessageTargets(backend);
+        }
 
       this.OnChildrenRealized(container, backend);
     }
@@ -3095,6 +3098,7 @@ public abstract partial class Control {
       return;
 
     container.AddChild(child.RealizeSelf(_backend));
+    child.RegisterMessageTargets(_backend);
   }
 
   /// <summary>
@@ -3176,6 +3180,7 @@ public abstract partial class Control {
     // alike, so the shared clock never ticks a control whose backend is gone.
     AnimationClock.Instance.Unregister(this);
 
+    this.UnregisterMessageTarget(_peer);
     _peer.Dispose();
     _peer = null;
     _backend = null;

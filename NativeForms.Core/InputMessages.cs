@@ -6,8 +6,9 @@ namespace Hawkynt.NativeForms;
 /// The window messages GTK and Cocoa synthesize from their input events for <see cref="Application.AddMessageFilter"/>,
 /// and every backend for an owner-drawn control's <c>WndProc</c> (#578), packed as Windows packs them: the key messages carry the virtual key and the repeat, context,
 /// previous-state and transition bits; the mouse messages the <c>MK_*</c> flags and the client point; the wheel
-/// messages the signed delta and the screen point. Each method offers what it builds to the filters and answers
-/// whether the platform event is to be swallowed; with no filter installed it builds nothing.
+/// messages the signed delta and the screen point. Each method offers what it builds to the filters, then to the
+/// <c>WndProc</c> of the form or native control it is for, and answers whether the platform event is to be swallowed;
+/// with no filter and no such control it builds nothing.
 /// </summary>
 internal static class InputMessages {
   internal const int WM_KEYDOWN = 0x0100;
@@ -50,6 +51,32 @@ internal static class InputMessages {
   private const uint _Transition = 1u << 31;
 
   /// <summary>
+  /// Whether anyone takes the synthesized messages: a message filter, or a form or native control whose
+  /// <c>WndProc</c> a backend that synthesizes messages offers them to. Backends synthesize nothing otherwise.
+  /// </summary>
+  internal static bool IsWanted => Application.HasMessageFilters || Control.HasWindowMessageTargets;
+
+  /// <summary>
+  /// Offers one synthesized message to the filters, then to the <c>WndProc</c> of the form or native control it is
+  /// for; answers whether it was swallowed — by a filter, or by an override that called neither <c>base.WndProc</c>
+  /// nor <c>DefWndProc</c> — so the backend drops the event.
+  /// </summary>
+  /// <param name="m">The message, for the widget the event happened in.</param>
+  /// <param name="owner">The handle of the control that widget belongs to, when the backend climbed to one; 0 for the widget's own.</param>
+  internal static bool Offer(ref Message m, nint owner) {
+    if (Application.HasMessageFilters && Application.FilterMessage(ref m))
+      return true;
+
+    if (!Control.HasWindowMessageTargets)
+      return false;
+
+    if (owner != 0)
+      m.HWnd = owner;
+
+    return Control.OfferWindowMessage(ref m, null) == false;
+  }
+
+  /// <summary>
   /// A key going down: <c>WM_KEYDOWN</c> (<c>WM_SYSKEYDOWN</c> with Alt), then — when it types something —
   /// <c>WM_CHAR</c> (<c>WM_SYSCHAR</c>), as <c>TranslateMessage</c> would post it. A swallowed key message
   /// leaves the character unsent, as on Windows.
@@ -59,27 +86,28 @@ internal static class InputMessages {
   /// <param name="modifiers">The modifiers held.</param>
   /// <param name="typed">The character the key types, or <c>'\0'</c> for none.</param>
   /// <param name="repeat">Whether the key was already down (auto-repeat).</param>
-  internal static bool KeyDown(nint hWnd, Keys key, KeyModifiers modifiers, char typed, bool repeat) {
-    if (!Application.HasMessageFilters)
+  /// <param name="owner">The handle of the control the focused widget belongs to, for its <c>WndProc</c>; 0 for its own.</param>
+  internal static bool KeyDown(nint hWnd, Keys key, KeyModifiers modifiers, char typed, bool repeat, nint owner = 0) {
+    if (!IsWanted)
       return false;
 
     var m = KeyMessage(hWnd, key, modifiers, up: false, repeat);
-    if (Application.FilterMessage(ref m))
+    if (Offer(ref m, owner))
       return true;
     if (typed == '\0')
       return false;
 
     m = CharMessage(hWnd, typed, modifiers, repeat);
-    return Application.FilterMessage(ref m);
+    return Offer(ref m, owner);
   }
 
   /// <summary>A key going up: <c>WM_KEYUP</c>, or <c>WM_SYSKEYUP</c> with Alt.</summary>
-  internal static bool KeyUp(nint hWnd, Keys key, KeyModifiers modifiers) {
-    if (!Application.HasMessageFilters)
+  internal static bool KeyUp(nint hWnd, Keys key, KeyModifiers modifiers, nint owner = 0) {
+    if (!IsWanted)
       return false;
 
     var m = KeyMessage(hWnd, key, modifiers, up: true, repeat: true);
-    return Application.FilterMessage(ref m);
+    return Offer(ref m, owner);
   }
 
   /// <summary><c>WM_KEYDOWN</c>/<c>WM_KEYUP</c>, or the <c>WM_SYSKEY…</c> pair with Alt, with Windows' <c>lParam</c> bits.</summary>
@@ -106,12 +134,13 @@ internal static class InputMessages {
   /// <param name="modifiers">The modifiers held.</param>
   /// <param name="client">The pointer in the control's client coordinates.</param>
   /// <param name="xButton">For the <c>WM_XBUTTON*</c> messages, the side button that changed.</param>
-  internal static bool Mouse(nint hWnd, int msg, MouseButtons held, KeyModifiers modifiers, Point client, MouseButtons xButton = MouseButtons.None) {
-    if (!Application.HasMessageFilters || msg == 0)
+  /// <param name="owner">The handle of the control the widget belongs to, for its <c>WndProc</c>; 0 for its own.</param>
+  internal static bool Mouse(nint hWnd, int msg, MouseButtons held, KeyModifiers modifiers, Point client, MouseButtons xButton = MouseButtons.None, nint owner = 0) {
+    if (!IsWanted || msg == 0)
       return false;
 
     var m = MouseMessage(hWnd, msg, held, modifiers, client, xButton);
-    return Application.FilterMessage(ref m);
+    return Offer(ref m, owner);
   }
 
   /// <summary>A pointer message with the <c>MK_*</c> state in <c>wParam</c> and the client point in <c>lParam</c>.</summary>
@@ -133,12 +162,13 @@ internal static class InputMessages {
   /// <param name="held">The buttons down.</param>
   /// <param name="modifiers">The modifiers held.</param>
   /// <param name="screen">The pointer in screen coordinates.</param>
-  internal static bool Wheel(nint hWnd, int delta, bool horizontal, MouseButtons held, KeyModifiers modifiers, Point screen) {
-    if (!Application.HasMessageFilters)
+  /// <param name="owner">The handle of the control the widget belongs to, for its <c>WndProc</c>; 0 for its own.</param>
+  internal static bool Wheel(nint hWnd, int delta, bool horizontal, MouseButtons held, KeyModifiers modifiers, Point screen, nint owner = 0) {
+    if (!IsWanted)
       return false;
 
     var m = WheelMessage(hWnd, delta, horizontal, held, modifiers, screen);
-    return Application.FilterMessage(ref m);
+    return Offer(ref m, owner);
   }
 
   /// <summary>A wheel message: the signed delta in the high word of <c>wParam</c>, the screen point in <c>lParam</c>.</summary>

@@ -26,10 +26,13 @@ public sealed partial class GtkBackend {
   private static unsafe void HookMessageFilters()
     => GtkMessageNative.gdk_event_handler_set(&OnGdkEvent, 0, 0);
 
+  /// <summary>GTK hands the input of realized forms and native controls to their <c>WndProc</c> as synthesized messages.</summary>
+  public bool SynthesizesWindowMessages => true;
+
   [UnmanagedCallersOnly]
   private static void OnGdkEvent(nint gdkEvent, nint data) {
     try {
-      if (Application.HasMessageFilters && Filter(gdkEvent))
+      if (InputMessages.IsWanted && Filter(gdkEvent))
         return;
 
       NativeMethods.gtk_main_do_event(gdkEvent);
@@ -39,7 +42,10 @@ public sealed partial class GtkBackend {
     }
   }
 
-  /// <summary>Offers the messages <paramref name="gdkEvent"/> stands for to the filters; answers whether one swallowed it.</summary>
+  /// <summary>
+  /// Offers the messages <paramref name="gdkEvent"/> stands for to the filters, then to the <c>WndProc</c> of the form
+  /// or native control they are for; answers whether one swallowed it.
+  /// </summary>
   internal static unsafe bool Filter(nint gdkEvent) {
     var type = *(int*)gdkEvent;
     switch (type) {
@@ -51,12 +57,12 @@ public sealed partial class GtkBackend {
         if (type == GDK_KEY_RELEASE) {
           if (_keyDown == e.HardwareKeycode)
             _keyDown = 0;
-          return key != Keys.None && InputMessages.KeyUp(target, key, modifiers);
+          return key != Keys.None && InputMessages.KeyUp(target, key, modifiers, OwnerOf(target));
         }
 
         var repeat = _keyDown == e.HardwareKeycode;
         _keyDown = e.HardwareKeycode;
-        return key != Keys.None && InputMessages.KeyDown(target, key, modifiers, Typed(e.KeyVal, modifiers), repeat);
+        return key != Keys.None && InputMessages.KeyDown(target, key, modifiers, Typed(e.KeyVal, modifiers), repeat, OwnerOf(target));
       }
 
       case NativeMethods.GDK_BUTTON_PRESS or GDK_2BUTTON_PRESS or GDK_3BUTTON_PRESS or GDK_BUTTON_RELEASE: {
@@ -74,14 +80,15 @@ public sealed partial class GtkBackend {
         // GDK's state is the one before the event; Windows reports the buttons held after it.
         var held = release ? Held(e.State) & ~button : Held(e.State) | button;
         var msg = InputMessages.ButtonMessage(button, type == GDK_2BUTTON_PRESS ? 2 : 1, release);
-        return InputMessages.Mouse(GtkMessageNative.gtk_get_event_widget(gdkEvent), msg, held, GtkCanvasPeer.ToModifiers(e.State),
-          new((int)e.X, (int)e.Y), button);
+        var widget = GtkMessageNative.gtk_get_event_widget(gdkEvent);
+        return InputMessages.Mouse(widget, msg, held, GtkCanvasPeer.ToModifiers(e.State), new((int)e.X, (int)e.Y), button, OwnerOf(widget));
       }
 
       case GDK_MOTION_NOTIFY: {
         ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)gdkEvent);
-        return InputMessages.Mouse(GtkMessageNative.gtk_get_event_widget(gdkEvent), InputMessages.WM_MOUSEMOVE, Held(e.State),
-          GtkCanvasPeer.ToModifiers(e.State), new((int)e.X, (int)e.Y));
+        var widget = GtkMessageNative.gtk_get_event_widget(gdkEvent);
+        return InputMessages.Mouse(widget, InputMessages.WM_MOUSEMOVE, Held(e.State), GtkCanvasPeer.ToModifiers(e.State),
+          new((int)e.X, (int)e.Y), owner: OwnerOf(widget));
       }
 
       case GDK_SCROLL: {
@@ -93,8 +100,9 @@ public sealed partial class GtkBackend {
           3 => (120, true), // GDK_SCROLL_RIGHT
           _ => e.DeltaY != 0 ? ((int)(-e.DeltaY * 120), false) : ((int)(e.DeltaX * 120), true),
         };
-        return delta != 0 && InputMessages.Wheel(GtkMessageNative.gtk_get_event_widget(gdkEvent), delta, horizontal, Held(e.State),
-          GtkCanvasPeer.ToModifiers(e.State), new((int)e.XRoot, (int)e.YRoot));
+        var widget = GtkMessageNative.gtk_get_event_widget(gdkEvent);
+        return delta != 0 && InputMessages.Wheel(widget, delta, horizontal, Held(e.State),
+          GtkCanvasPeer.ToModifiers(e.State), new((int)e.XRoot, (int)e.YRoot), OwnerOf(widget));
       }
 
       default:
@@ -103,6 +111,25 @@ public sealed partial class GtkBackend {
   }
 
   /// <summary>The widget with the keyboard focus in <paramref name="widget"/>'s window, where Windows sends the key; else the widget.</summary>
+  /// <summary>
+  /// The widget of the control <paramref name="widget"/> belongs to — itself, or the nearest container that is a
+  /// control's, such as the scrolled window around a multiline box's text view or a form's window around its client
+  /// area — so the message reaches that control's <c>WndProc</c>; 0 for none.
+  /// </summary>
+  private static nint OwnerOf(nint widget) {
+    if (!Control.HasWindowMessageTargets)
+      return 0;
+
+    for (var depth = 0; widget != 0 && depth < 32; ++depth) {
+      if (Control.IsMessageTarget(widget))
+        return widget;
+
+      widget = GtkMessageNative.gtk_widget_get_parent(widget);
+    }
+
+    return 0;
+  }
+
   private static nint FocusOf(nint widget) {
     if (widget == 0)
       return 0;
@@ -149,4 +176,8 @@ internal static unsafe partial class GtkMessageNative {
 
   [LibraryImport(Gtk)]
   internal static partial int gtk_widget_is_toplevel(nint widget);
+
+  /// <summary>The widget's parent container, or zero for a toplevel.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_widget_get_parent(nint widget);
 }

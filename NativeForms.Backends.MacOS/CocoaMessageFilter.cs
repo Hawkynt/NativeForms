@@ -23,9 +23,12 @@ internal static class CocoaMessageFilter {
   private const int NSEventTypeOtherMouseUp = 26;
   private const int NSEventTypeOtherMouseDragged = 27;
 
-  /// <summary>Offers the messages <paramref name="theEvent"/> stands for to the filters; answers whether one swallowed it.</summary>
+  /// <summary>
+  /// Offers the messages <paramref name="theEvent"/> stands for to the filters, then to the <c>WndProc</c> of the form
+  /// or native control they are for; answers whether one swallowed it.
+  /// </summary>
   internal static bool Filter(nint theEvent) {
-    if (!Application.HasMessageFilters)
+    if (!InputMessages.IsWanted)
       return false;
 
     var type = (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type"));
@@ -39,10 +42,10 @@ internal static class CocoaMessageFilter {
         var target = window == 0 ? 0 : CocoaRuntime.SendPointer(window, CocoaRuntime.sel_registerName("firstResponder"));
         var modifiers = CocoaCanvasPeer.ModifiersOf(theEvent);
         if (type == NSEventTypeKeyUp)
-          return InputMessages.KeyUp(target, key, modifiers);
+          return InputMessages.KeyUp(target, key, modifiers, OwnerOf(target));
 
         var repeat = CocoaRuntime.SendBool(theEvent, CocoaRuntime.sel_registerName("isARepeat"));
-        return InputMessages.KeyDown(target, key, modifiers, Typed(theEvent), repeat);
+        return InputMessages.KeyDown(target, key, modifiers, Typed(theEvent), repeat, OwnerOf(target));
       }
 
       case NSEventTypeLeftMouseDown or NSEventTypeLeftMouseUp or NSEventTypeRightMouseDown or NSEventTypeRightMouseUp
@@ -63,12 +66,12 @@ internal static class CocoaMessageFilter {
         held = release ? held & ~button : held | button;
         var view = ViewUnder(window, theEvent);
         return InputMessages.Mouse(view, InputMessages.ButtonMessage(button, clicks == 2 ? 2 : 1, release), held,
-          CocoaCanvasPeer.ModifiersOf(theEvent), Local(view, theEvent), button);
+          CocoaCanvasPeer.ModifiersOf(theEvent), Local(view, theEvent), button, OwnerOf(view));
       }
 
       case NSEventTypeMouseMoved or NSEventTypeLeftMouseDragged or NSEventTypeRightMouseDragged or NSEventTypeOtherMouseDragged: {
         var view = ViewUnder(window, theEvent);
-        return InputMessages.Mouse(view, InputMessages.WM_MOUSEMOVE, Held(), CocoaCanvasPeer.ModifiersOf(theEvent), Local(view, theEvent));
+        return InputMessages.Mouse(view, InputMessages.WM_MOUSEMOVE, Held(), CocoaCanvasPeer.ModifiersOf(theEvent), Local(view, theEvent), owner: OwnerOf(view));
       }
 
       case NSEventTypeScrollWheel: {
@@ -82,7 +85,8 @@ internal static class CocoaMessageFilter {
           return false;
 
         var screen = CocoaBackend.CursorPosition() ?? Point.Empty;
-        return InputMessages.Wheel(ViewUnder(window, theEvent), delta, horizontal, Held(), CocoaCanvasPeer.ModifiersOf(theEvent), screen);
+        var under = ViewUnder(window, theEvent);
+        return InputMessages.Wheel(under, delta, horizontal, Held(), CocoaCanvasPeer.ModifiersOf(theEvent), screen, OwnerOf(under));
       }
 
       default:
@@ -122,4 +126,35 @@ internal static class CocoaMessageFilter {
 
   /// <summary>The buttons down now (<c>+[NSEvent pressedMouseButtons]</c>).</summary>
   private static MouseButtons Held() => CocoaBackend.PressedButtons();
+
+  /// <summary>
+  /// The view (or window) of the control <paramref name="view"/> belongs to — itself, or the nearest superview that
+  /// is a control's, up to the form's window — so the message reaches that control's <c>WndProc</c>; 0 for none.
+  /// </summary>
+  private static nint OwnerOf(nint view) {
+    if (!Control.HasWindowMessageTargets)
+      return 0;
+
+    for (var depth = 0; view != 0 && depth < 32; ++depth) {
+      if (Control.IsMessageTarget(view))
+        return view;
+
+      view = ParentOf(view);
+    }
+
+    return 0;
+  }
+
+  /// <summary>
+  /// A view's superview, or for a window's top view the window, so a message for a view inside a control (the text
+  /// view of a multiline box) or the content view of a form reaches the control's <c>WndProc</c>. Guarded, as
+  /// <c>CocoaFocus</c> climbs: a responder is not always a view, and an unknown selector aborts the process.
+  /// </summary>
+  private static nint ParentOf(nint view) {
+    if (!CocoaRuntime.Responds(view, "superview"))
+      return 0;
+
+    var parent = CocoaRuntime.SendPointer(view, CocoaRuntime.sel_registerName("superview"));
+    return parent != 0 ? parent : CocoaRuntime.SendPointer(view, CocoaRuntime.sel_registerName("window"));
+  }
 }

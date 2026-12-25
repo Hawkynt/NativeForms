@@ -342,6 +342,12 @@ public interface IPlatformBackend {
   void DoEvents() { }
 
   /// <summary>
+  /// Whether the backend synthesizes window messages from its events for <c>Control.WndProc</c> (GTK, Cocoa), and so
+  /// needs the realized controls found by handle. Win32 hands its real messages over itself. The default is no.
+  /// </summary>
+  bool SynthesizesWindowMessages => false;
+
+  /// <summary>
   /// Asks the loop to call <paramref name="handler"/> each time it has processed what was waiting and is about
   /// to wait, or stops that for <see langword="null"/>: the seam behind <see cref="Application.Idle"/>. Returns
   /// whether the backend does it; the default declines, and the core raises the event from a timer instead.

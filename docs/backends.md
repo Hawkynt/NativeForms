@@ -183,6 +183,7 @@ What the WinForms-shaped runtime API (`Application.DoEvents`/`Idle`, `Screen`, `
 | Input languages | `GetKeyboardLayout`, `GetKeyboardLayoutList`, `SPI_GETDEFAULTINPUTLANG`; set with `ActivateKeyboardLayout` | the current culture; setting does nothing | as GTK |
 | `ThreadException` | every window message | every signal, source, class and drag callback | every delegate, action, block and data-source callback |
 | Message filters | every message the loops take from the queue | synthesized from GDK events | synthesized from `NSEvent`s |
+| `WndProc` on forms and native controls | every window message | the synthesized input messages | the synthesized input messages |
 
 The macOS column is written and builds, but has not run on a Mac yet.
 
@@ -212,6 +213,27 @@ An owner-drawn control's `WndProc` gets the same packing for its own input on ev
 ([custom-controls.md](custom-controls.md#api)). Nothing is synthesized for the filters while none is installed. A swallowed `WM_CHAR` swallows its key press too,
 because one platform event carries both. During a Cocoa modal dialog only presses and keys going down
 are offered. `GtkMessageFilterTests` puts real GDK events on the queue; the Cocoa column has not run on a
+Mac yet.
+
+### WndProc on forms and native controls
+
+`WndProc(ref Message m)` and `DefWndProc(ref Message m)` are protected virtuals on every control. A form or a
+native control (`TextBox`, `Button`, a promoted list, …) gets:
+
+| | Win32 | GTK 3 | Cocoa |
+|---|---|---|---|
+| Messages | every message of the form's window procedure, or of the native control's subclass | the input messages above, for the control that holds the widget | the input messages above, for the control that holds the view |
+| When | before the toolkit's handling of the message | after the message filters, before GTK dispatches the event | after the message filters, before AppKit sends the event |
+| `base.WndProc(ref m)` | the toolkit's handling, then `DefWindowProc` or the stock control | the widget handles the event | the view handles the event |
+| `DefWndProc(ref m)` | `DefWindowProc` or the stock control only, skipping the toolkit | as `base.WndProc` | as `base.WndProc` |
+| Neither | the message goes no further; `m.Result` is the answer | the event is dropped | the event is dropped |
+
+On Win32 the answer either call leaves in `m.Result`, or the one the override sets, is what the window
+procedure returns. A message for a widget inside a control (the text view of a multiline box, the
+client area of a form) goes to that control, with its handle in `HWnd`. On a text box the toolkit's own
+key handling (the `KeyDown` seam, the context menu) runs ahead of `WndProc` on Win32. An owner-drawn
+control keeps its canvas model ([custom-controls.md](custom-controls.md#api)). `WindowMessageTests`
+(headless), `Win32WndProcTests` and `GtkMessageFilterTests` cover it; the Cocoa column has not run on a
 Mac yet.
 
 ## Events the platform keeps
