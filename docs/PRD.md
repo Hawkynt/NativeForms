@@ -3566,6 +3566,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       checks each row is mapped, compiles as WinForms code and matches `[DefaultValue]`; the converted form
       compiles, runs with WinForms' values and reopens in the designer with them set (`WinFormsDefaultsTests`);
       `winforms-import.md` lists the rows.
+  - [x] A hidden strip with the written-out `Dock = Top` (dockpanelsuite `DummyDoc`'s merge menu, #655) takes no room
+        at run time, as in Windows Forms; the designer shows hidden controls, so there it docks above the fill
+        (`WinFormsHiddenDockedStripTests`). The visual row compares that designer render while the conversion
+        does not build: 0.935, 0/1
 - [x] Date controls map completely (#457): every `DateTimePicker` and `MonthCalendar` member and event of the
       issue is native (`CalendarFont` through the font conversion, `DropDownAlign` through the new
       `LeftRightAlignment` enum, the bolded-date methods by name); `MonthCalendar.SelectionRange` moved from a
