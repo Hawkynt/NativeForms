@@ -320,8 +320,19 @@ internal sealed class ToolkitCatalogTests {
   [TestCase("RowsRemoved", "DataGridViewRowsRemovedEventArgs")]
   [TestCase("CancelRowEdit", "QuestionEventArgs")]
   [TestCase("DataBindingComplete", "DataGridViewBindingCompleteEventArgs")]
+  [TestCase("SortCompare", "DataGridViewSortCompareEventArgs")]
+  [TestCase("Sorted", "EventArgs")]
   public void Given_DataGridView_When_EventsAreListed_Then_TheEditingEventCarriesItsArguments(string name, string arguments)
     => Assert.That(Catalog.Find("DataGridView")?.FindEvent(name)?.ArgumentsTypeName, Does.EndWith("." + arguments));
+
+  // #449: the view settings are designable, with the toolkit's defaults.
+  [TestCase("ScrollBars", ScrollBars.Both)]
+  [TestCase("AutoSizeColumnsMode", DataGridViewAutoSizeColumnMode.None)]
+  [TestCase("AutoSize", false)]
+  public void Given_DataGridView_When_Listed_Then_TheViewSettingsAreDesignable(string property, object expected) {
+    var grid = Catalog.Find("DataGridView")!;
+    Assert.That(grid.GetDefaultValue(Property(grid, property)), Is.EqualTo(expected));
+  }
 
   [Test]
   public void Given_Splitter_When_Listed_Then_TheToolboxOffersItUnderContainersAndLayout() {

@@ -101,6 +101,8 @@ Inherits the common members of [`Control`](control.md).
 | `RowHeaderWidthSizeMode` | `DataGridViewRowHeadersWidthSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the row headers' right edge, `DisableResizing` does not; the `AutoSize…` modes size the column to the marker (row headers carry no text). |
 | `RowHeight` | `int` | font line + 9 | Pixel height of a data row: once realized, a line of the theme's font plus 9 pixels, as WinForms sizes its rows; the theme row height before. |
 | `RowHeightSelector` | `Func<object?, int?>?` | `null` | Explicit pixel height for a row. A null result allows automatic sizing. |
+| `AutoSize` | `bool` | `false` | Whether the container sizes the grid to its row headers and columns across and its header row and rows down, plus the border, so no scroll bar shows. Offered to the designer, where Windows Forms hides it on a grid. |
+| `AutoSizeColumnsMode` | `DataGridViewAutoSizeColumnMode` | `None` | The auto-size mode of every column whose own `AutoSizeMode` is `None`. |
 | `AutoSizeRowsMode` | `DataGridViewAutoSizeRowsMode` | `None` | `AllCells` grows each row from `RowHeight` to fit the tallest wrapped plain text cell. The grid measures rows on demand, using the current font and column width. Virtual scroll ranges still use estimated heights. |
 | `RowHiddenSelector` | `Func<object?, bool>?` | `null` | Hides rows; hidden rows are skipped by painting, hit-testing and navigation. |
 | `RowSelectableSelector` | `Func<object?, bool>?` | `null` | Whether a row can be selected via mouse or keyboard; `null` means all. |
@@ -116,6 +118,7 @@ Inherits the common members of [`Control`](control.md).
 | `StandardTab` | `bool` | `false` | Whether Tab moves the focus to the next control. Off, Tab and Shift+Tab walk the cells and leave the grid only past its last (before its first) cell. |
 | `ShowColumnHeaders` | `bool` | `true` | Whether the header row is painted. |
 | `ShowGridLines` | `bool` | `true` | Whether grid lines are painted: `false` is `CellBorderStyle.None`, `true` restores `Single`. |
+| `ScrollBars` | `ScrollBars` | `Both` | Which scroll bars show once the content overflows; a bar left out never shows, the wheel and keyboard still scroll. |
 | `ShowRowHeaders` | `bool` | `true` | Whether a header column is painted at the left edge, with a marker triangle on the current row and a star on the new row. |
 | `SortedColumn` | `DataGridViewColumn?` (get) | `null` | The column the grid is currently sorted by. |
 | `SortOrder` | `SortOrder` (get) | `None` | The active sort direction; `None` shows `Items` order. |
@@ -162,6 +165,8 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `RowValidating` | Raised before the current row is left for another one, carrying the row being left; set `Cancel` to keep the selection where it is. |
 | `UserAddedRow` | Raised after typing into the new row added an item and began editing it; carries `RowIndex` and `Item`. |
 | `UserDeletingRow` / `UserDeletedRow` | Raised before (vetoable through `Cancel`) and after the Delete key removes a row. |
+| `SortCompare` | Raised for each pair of rows a sort compares when the column has no `SortComparison`: set `SortResult` (ascending order) and `Handled`; unhandled pairs keep the value order. One argument instance serves the whole sort. |
+| `Sorted` | Raised after `Sort` or a header click sorted the rows; not when the sort is cleared. |
 | `SelectionChanged` | Raised when `SelectedRowIndex` (or the multi-selection set) changes. |
 
 ### Methods
@@ -190,7 +195,7 @@ Core members:
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `Alignment` | `ContentAlignment` | `MiddleLeft` | Alignment of header and cell content. |
-| `AutoSizeMode` | `DataGridViewAutoSizeColumnMode` | `None` | `AllCells` fits the widest cell text in the visible row window, remeasured each paint; `Fill` shares the leftover viewport width with the other fill columns by `FillWeight`, floored at `MinimumWidth`. |
+| `AutoSizeMode` | `DataGridViewAutoSizeColumnMode` | `None` | `AllCells` fits the widest cell text in the visible row window, remeasured each paint; `Fill` shares the leftover viewport width with the other fill columns by `FillWeight`, floored at `MinimumWidth`. `None` takes the grid's `AutoSizeColumnsMode`. |
 | `CellStyleSelector` | `Func<object?, DataGridViewCellStyle>?` | `null` | A cell's own style, over the row item: the top of the chain (see *Cell styles*). Its colours also win over the selection colours, as before styles inherited. |
 | `DefaultCellStyle` | `DataGridViewCellStyle` | empty | The column level of the chain: `Format`, `NullValue`, `Alignment`, colours, font, padding and wrap mode for every cell of the column. |
 | `DisplayIndex` | `int` | `-1` | The column's position in the display order (negative = its `Columns` position). Drag-reorder rewrites it on every column; `Columns` itself is never reordered. |
@@ -349,8 +354,11 @@ A click on a header whose `SortMode` is `Automatic` sorts ascending, a second cl
 sorted header paints a themed arrow. Sorting reorders a display→model index map — `Items` keeps
 insertion order, selection follows the item, keyboard navigation follows the display order. Ties
 keep model order. The map is rebuilt lazily after item changes, before the next paint. Rows compare
-via `SortComparison` when set, else via the `ValueSelector` values (`IComparable` when both sides
-are the same type, ordinal strings otherwise). `Sort(null, SortOrder.None)` restores `Items` order.
+via `SortComparison` when set, else through a handled `SortCompare`, else via the `ValueSelector`
+values (`IComparable` when both sides are the same type, ordinal strings otherwise); `SortCompare`
+hands over the two values and their `Items` indices, and its `SortResult` is reversed for descending.
+`Sorted` follows each applied sort, with the new order already in place. `Sort(null, SortOrder.None)`
+restores `Items` order.
 
 `ColumnHeaderMouseClick` reports every press on a header cell — any button, with the column index,
 `RowIndex` -1 and the point relative to the cell — before the grid sorts. To replace the built-in sort,
@@ -503,7 +511,9 @@ pages, and dragging a thumb scrubs `TopRow` (vertical) or `HorizontalOffset` (ho
 the shared `ScrollBarRenderer` geometry, so they match the standalone
 [scrollbars](scrollbar.md). The wheel scrolls three rows per notch (selection untouched);
 Shift+wheel scrolls horizontally by 30 px per notch, clamped. `TopRow` is settable for programmatic
-vertical scrolling; `EnsureVisible` targets a row.
+vertical scrolling; `EnsureVisible` targets a row. `ScrollBars` leaves a bar out: it never shows and
+never narrows the viewport, while the wheel, the keyboard and `TopRow`/`HorizontalOffset` still scroll.
+`AutoSize` sizes the grid to its content instead, so no bar is needed.
 
 ### Rows
 
