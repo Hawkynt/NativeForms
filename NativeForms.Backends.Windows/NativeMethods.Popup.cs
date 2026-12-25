@@ -60,6 +60,25 @@ internal static partial class NativeMethods {
   /// <summary>Answers which UI cues (<c>UISF_*</c>) a window hides.</summary>
   internal const uint WM_QUERYUISTATE = 0x0129;
 
+  /// <summary>Asks a window to change the UI state of its whole tree: DefWindowProc passes it up to the
+  /// top-level window, which applies it through <see cref="WM_UPDATEUISTATE"/>.</summary>
+  internal const uint WM_CHANGEUISTATE = 0x0127;
+
+  /// <summary><c>WM_CHANGEUISTATE</c> action: hide the cues named in the high word.</summary>
+  internal const int UIS_SET = 1;
+
+  /// <summary><c>WM_CHANGEUISTATE</c> action: show the cues named in the high word.</summary>
+  internal const int UIS_CLEAR = 2;
+
+  /// <summary>UI-state flag: focus rectangles are hidden.</summary>
+  internal const int UISF_HIDEFOCUS = 0x1;
+
+  /// <summary>UI-state flag: keyboard accelerators (mnemonic underlines) are hidden.</summary>
+  internal const int UISF_HIDEACCEL = 0x2;
+
+  /// <summary><c>SystemParametersInfo</c>: whether the user asked for keyboard cues to be shown always.</summary>
+  internal const uint SPI_GETKEYBOARDCUES = 0x100A;
+
   // --- Additional virtual key codes ---
 
   /// <summary>The Escape key.</summary>

@@ -25,12 +25,13 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   private static readonly ConcurrentDictionary<nint, WindowPeer> _windows = new();
 
   /// <summary>
-  /// The keys a message loop answers before dispatching: a mnemonic or F1 that runs a handler the
-  /// application wrote, so an exception it throws is reported like one from a window procedure and the
-  /// key counts as consumed.
+  /// The keys a message loop answers before dispatching: the first Tab or Alt that shows the window's
+  /// cues (never consumed), and a mnemonic or F1 that runs a handler the application wrote, so an
+  /// exception it throws is reported like one from a window procedure and the key counts as consumed.
   /// </summary>
   internal static bool PreDispatch(in NativeMethods.MSG message) {
     try {
+      DispatchUICues(in message);
       return DispatchMnemonic(in message) || DispatchHelp(in message);
     } catch (Exception exception) when (Application.CatchesThreadExceptions) {
       Application.OnThreadException(exception);
@@ -57,6 +58,47 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
       return false;
     var root = NativeMethods.GetAncestor(message.hwnd, 2); // GA_ROOT
     return _windows.TryGetValue(root, out var window) && Form.FromWindowPeer(window)?.ProcessHelpKey() == true;
+  }
+
+  // The first keyboard navigation shows the cues a fresh window hides (see HideCuesUntilKeyboardUse): Tab the
+  // focus rectangles, Alt or F10 the mnemonic underlines — what Windows Forms' ProcessUICues does on every key
+  // down. Seen at the top level, before dispatch, so a native child that keeps its keys still shows them. The
+  // message is never consumed.
+  internal static void DispatchUICues(in NativeMethods.MSG message) {
+    if (message.message != NativeMethods.WM_KEYDOWN && message.message != NativeMethods.WM_SYSKEYDOWN)
+      return;
+
+    var toShow = (int)message.wParam switch {
+      NativeMethods.VK_TAB => NativeMethods.UISF_HIDEFOCUS,
+      NativeMethods.VK_MENU or NativeMethods.VK_F10 => NativeMethods.UISF_HIDEACCEL,
+      _ => 0,
+    };
+    if (toShow == 0)
+      return;
+
+    var root = NativeMethods.GetAncestor(message.hwnd, 2); // GA_ROOT
+    if (!_windows.ContainsKey(root))
+      return;
+
+    var hidden = (int)NativeMethods.SendMessageW(root, NativeMethods.WM_QUERYUISTATE, 0, 0);
+    if ((hidden & toShow) != 0)
+      NativeMethods.SendMessageW(root, NativeMethods.WM_CHANGEUISTATE, NativeMethods.UIS_CLEAR | (toShow << 16), 0);
+  }
+
+  /// <summary>
+  /// Hides the focus rectangles and mnemonic underlines of a fresh window until the keyboard is used, unless the
+  /// user asked for keyboard cues always (<c>SPI_GETKEYBOARDCUES</c>) — the state Windows Forms gives every form
+  /// it creates. A child created later inherits it from the window, and <see cref="DispatchUICues"/> clears it.
+  /// </summary>
+  private void HideCuesUntilKeyboardUse() {
+    if (RuntimeNative.SystemParametersInfoW(NativeMethods.SPI_GETKEYBOARDCUES, 0, out var alwaysShown, 0) && alwaysShown != 0)
+      return;
+
+    NativeMethods.SendMessageW(
+        Handle,
+        NativeMethods.WM_CHANGEUISTATE,
+        NativeMethods.UIS_SET | ((NativeMethods.UISF_HIDEFOCUS | NativeMethods.UISF_HIDEACCEL) << 16),
+        0);
   }
 
   private static int _classRegistered;
@@ -159,12 +201,6 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
   /// <inheritdoc/>
   public event EventHandler<UICuesEventArgs>? UICuesChanged;
 
-  /// <summary>UI-state flag of <c>WM_QUERYUISTATE</c>: focus rectangles are hidden.</summary>
-  private const int UISF_HIDEFOCUS = 0x1;
-
-  /// <summary>UI-state flag of <c>WM_QUERYUISTATE</c>: keyboard accelerators (mnemonic underlines) are hidden.</summary>
-  private const int UISF_HIDEACCEL = 0x2;
-
   /// <inheritdoc/>
   /// <remarks><c>WM_QUERYUISTATE</c>: what the window hides; Windows keeps it per window and hands it to its children.</remarks>
   public UICues UICues {
@@ -174,9 +210,9 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
 
       var hidden = (int)NativeMethods.SendMessageW(this.Handle, NativeMethods.WM_QUERYUISTATE, 0, 0);
       var cues = UICues.Shown;
-      if ((hidden & UISF_HIDEFOCUS) != 0)
+      if ((hidden & NativeMethods.UISF_HIDEFOCUS) != 0)
         cues &= ~UICues.ShowFocus;
-      if ((hidden & UISF_HIDEACCEL) != 0)
+      if ((hidden & NativeMethods.UISF_HIDEACCEL) != 0)
         cues &= ~UICues.ShowKeyboard;
 
       return cues;
@@ -204,6 +240,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
 
     if (Handle != 0) {
       _windows[Handle] = this;
+      this.HideCuesUntilKeyboardUse();
       _dpi = NativeMethods.GetDpiForWindow(Handle);
       _oleDropTarget = Win32DropTarget.Register(Handle, this);
       if (!_oleDropTarget)

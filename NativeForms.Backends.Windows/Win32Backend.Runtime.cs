@@ -13,7 +13,7 @@ public sealed partial class Win32Backend {
 
   /// <inheritdoc/>
   /// <remarks>
-  /// <c>PeekMessageW(PM_REMOVE)</c> until the queue is empty, with the main loop's mnemonic and help routing. A
+  /// <c>PeekMessageW(PM_REMOVE)</c> until the queue is empty, with the main loop's cue, mnemonic and help routing. A
   /// <c>WM_QUIT</c> found on the way is posted again, so the outer loop still ends.
   /// </remarks>
   public void DoEvents() {
@@ -23,6 +23,7 @@ public sealed partial class Win32Backend {
         return;
       }
 
+      WindowPeer.DispatchUICues(in msg);
       if (WindowPeer.DispatchMnemonic(in msg) || WindowPeer.DispatchHelp(in msg))
         continue;
       NativeMethods.TranslateMessage(in msg);

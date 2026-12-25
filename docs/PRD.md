@@ -530,7 +530,11 @@ strategy (may differ per platform; note exceptions inline).
       when a press's capture ends (release, handover, `WM_CAPTURECHANGED`/`grab-broken-event` →
       `ICanvasPeer.CaptureLost`); `ChangeUICues` (`UICues`, `UICuesEventArgs`) broadcast over the form when
       its window's cues change (`WM_UPDATEUISTATE`, GtkWindow `focus-visible`/`mnemonics-visible`) with
-      `ShowFocusCues`/`ShowKeyboardCues`; `LiveSetting` (`AutomationLiveSetting`) on `Label`, `LinkLabel`
+      `ShowFocusCues`/`ShowKeyboardCues`. A Win32 window starts with both cues hidden, as a WinForms form
+      does (`WM_CHANGEUISTATE` `UIS_SET` at creation unless `SPI_GETKEYBOARDCUES`), and the message loop
+      shows them on the first Tab (focus rectangles) and Alt/F10 (underlines) with `UIS_CLEAR`; an
+      owner-drawn `TabControl` reports `DrawItemState.Focus` only while focus cues show and redraws when
+      they change (#632, `Win32UICuesTests`, `TabControlWinFormsTests`); `LiveSetting` (`AutomationLiveSetting`) on `Label`, `LinkLabel`
       and `ToolStripStatusLabel` announcing text changes (`IControlPeer.NotifyLiveRegion`: UIA live region
       via `IAccPropServices` + `EVENT_OBJECT_LIVEREGIONCHANGED` on native Win32 controls, a UIA notification
       from a canvas, ATK `notification`/`announcement`, `NSAccessibilityAnnouncementRequestedNotification`).

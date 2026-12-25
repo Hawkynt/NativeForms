@@ -426,6 +426,34 @@ internal sealed class TabControlWinFormsTests {
     Assert.That(raised, Is.Zero);
   }
 
+  /// <summary>
+  /// #632: the selected tab carries <see cref="DrawItemState.Focus"/> only while the window shows focus
+  /// rectangles, which Windows hides until the keyboard is used; when they appear the strip draws again.
+  /// </summary>
+  [Test]
+  public void OwnerDrawFixed_repaints_with_Focus_when_the_window_starts_showing_focus_cues() {
+    var tabs = Pages(300, "One", "Two");
+    tabs.DrawMode = TabDrawMode.OwnerDrawFixed;
+    var states = new List<DrawItemState>();
+    tabs.DrawItem += (_, e) => states.Add(e.State);
+    var canvas = Realize(tabs, out var backend);
+    var window = backend.Created.OfType<HeadlessWindowPeer>().First();
+    window.UICues = UICues.None;
+    canvas.RaisePaint();
+    var hidden = states.ToArray();
+    var invalidated = canvas.InvalidateCount;
+    states.Clear();
+
+    window.FireUICuesChanged(UICues.ShowFocus);
+    canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(hidden, Is.EqualTo(new[] { DrawItemState.Selected, DrawItemState.None }), "hidden cues: selected only");
+      Assert.That(canvas.InvalidateCount, Is.GreaterThan(invalidated), "the change asks for a repaint");
+      Assert.That(states, Is.EqualTo(new[] { DrawItemState.Selected | DrawItemState.Focus, DrawItemState.None }));
+    });
+  }
+
   // --- Tooltips ----------------------------------------------------------------------------------
 
   [Test]

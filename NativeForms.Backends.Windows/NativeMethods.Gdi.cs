@@ -228,8 +228,14 @@ internal static unsafe partial class NativeMethods {
   /// <summary>The Alt (menu) key.</summary>
   internal const int VK_MENU = 0x12;
 
+  /// <summary>The Tab key, which moves the focus.</summary>
+  internal const int VK_TAB = 0x09;
+
   /// <summary>The F1 key, which asks for help.</summary>
   internal const int VK_F1 = 0x70;
+
+  /// <summary>The F10 key, which opens the menu bar.</summary>
+  internal const int VK_F10 = 0x79;
 
   // --- GetWindowLongPtr / SetWindowLongPtr offsets ---
 

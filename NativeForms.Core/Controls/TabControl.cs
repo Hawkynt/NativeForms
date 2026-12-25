@@ -906,6 +906,15 @@ public class TabControl : OwnerDrawnControl {
     e.Handled = handled;
   }
 
+  /// <inheritdoc/>
+  /// <remarks>An owner-drawn strip tells its handler whether the selected tab holds a visible focus, so it
+  /// is drawn again when the window starts or stops showing focus rectangles.</remarks>
+  protected override void OnChangeUICues(UICuesEventArgs e) {
+    base.OnChangeUICues(e);
+    if (e.ChangeFocus && this.DrawMode == TabDrawMode.OwnerDrawFixed)
+      this.Invalidate();
+  }
+
   // --- Painting ----------------------------------------------------------------------------------
 
   /// <inheritdoc/>
