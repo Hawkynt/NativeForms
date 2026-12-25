@@ -11,9 +11,11 @@ internal sealed class ReadmeGalleryTests {
       root = root.Parent;
     Assert.That(root, Is.Not.Null);
     var readme = File.ReadAllText(Path.Combine(root!.FullName, "README.md"));
-    // The pictures are generated on main (.github/generated-files.txt): a pull request that adds a page gets its
-    // picture after the landing, so where the documents are regenerated only the README's order is checked.
-    var picturesFollowMain = Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1";
+    // The pictures are generated on main (.github/generated-files.txt): a page added since the last refresh gets
+    // its picture after the landing, so only where the generated files are asserted (NATIVEFORMS_ASSERT_GENERATED=1,
+    // ci.yml on main) must every picture exist; everywhere else only the README's order is checked.
+    var picturesFollowMain = Environment.GetEnvironmentVariable("NATIVEFORMS_ASSERT_GENERATED") != "1"
+        || Environment.GetEnvironmentVariable("NATIVEFORMS_REGENERATE_DOCS") == "1";
 
     Assert.That(GalleryProblems(readme, Autopilot.GalleryNames, path => File.Exists(Path.Combine(root.FullName, path)), picturesFollowMain), Is.Empty);
   }

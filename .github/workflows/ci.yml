@@ -34,14 +34,15 @@ jobs:
       # Generated files are main-only (.github/generated-files.txt): a pull request does not commit them,
       # and generate.yml refreshes them on main after each landing. So everywhere but main (pull-request
       # branches, merge-train) the package-README check is off, its lint runs in the package-readme job
-      # below, and the currency tests regenerate their documents instead of comparing them. What still
-      # fails is behaviour: a coverage row that regressed, a toolkit member left unmapped. On main (the
-      # release run) every generated file is asserted as before.
+      # below, and the currency tests regenerate their documents instead of comparing them (their default,
+      # so a local run is green too). What still fails is behaviour: a coverage row that regressed, a
+      # toolkit member left unmapped. On main (the release run) NATIVEFORMS_ASSERT_GENERATED=1 asserts
+      # every generated file.
       package-readme: ${{ github.ref == 'refs/heads/main' }}
       # GNOME Keyring for LibSecretStoreTests (#245). The test starts it on a private D-Bus session bus,
       # never on the runner's own, so it needs only the binaries.
       setup-command: >-
-        ${{ github.ref != 'refs/heads/main' && 'echo NATIVEFORMS_REGENERATE_DOCS=1 >> "$GITHUB_ENV";' || '' }}
+        ${{ github.ref == 'refs/heads/main' && 'echo NATIVEFORMS_ASSERT_GENERATED=1 >> "$GITHUB_ENV";' || 'echo NATIVEFORMS_REGENERATE_DOCS=1 >> "$GITHUB_ENV";' }}
         if [ "$RUNNER_OS" = Linux ]; then
         sudo apt-get update && sudo apt-get install -y --no-install-recommends gnome-keyring libsecret-1-0 dbus;
         fi
