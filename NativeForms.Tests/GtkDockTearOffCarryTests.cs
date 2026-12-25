@@ -13,8 +13,8 @@ namespace Hawkynt.NativeForms.Tests;
 /// sees every move and the release.
 ///
 /// The CI display has no window manager, so a window sits exactly where it is asked to and the read-back of
-/// its X position is meaningful. Without a display, with GDK on Wayland (<c>WAYLAND_DISPLAY</c> set) or
-/// without libXtst, it reports itself ignored.
+/// its X position is meaningful. Without a display, with GDK on Wayland (<c>WAYLAND_DISPLAY</c> set),
+/// without libXtst or on a screen too small for the form, it reports itself ignored.
 /// </summary>
 [TestFixture]
 [NonParallelizable]
@@ -30,6 +30,15 @@ public sealed partial class GtkDockTearOffCarryTests {
 
   [LibraryImport(X11)]
   private static partial int XFlush(nint display);
+
+  [LibraryImport(X11)]
+  private static partial int XDefaultScreen(nint display);
+
+  [LibraryImport(X11)]
+  private static partial int XDisplayWidth(nint display, int screen);
+
+  [LibraryImport(X11)]
+  private static partial int XDisplayHeight(nint display, int screen);
 
   [LibraryImport(XTest)]
   private static partial int XTestFakeMotionEvent(nint display, int screen, int x, int y, nuint delay);
@@ -61,8 +70,17 @@ public sealed partial class GtkDockTearOffCarryTests {
     if (x == 0)
       Assert.Ignore("The X display could not be opened.");
 
+    // XTest clamps the pointer to the screen: on a smaller one (xvfb-run's default is 640 × 480) the press
+    // misses the tool's caption, so the drag tears off whatever lies under the clamped pointer instead.
+    var bounds = new Rectangle(400, 150, 600, 400);
+    var screen = new Size(XDisplayWidth(x, XDefaultScreen(x)), XDisplayHeight(x, XDefaultScreen(x)));
+    if (!new Rectangle(Point.Empty, screen).Contains(bounds)) {
+      XCloseDisplay(x);
+      Assert.Ignore($"The screen ({screen.Width} × {screen.Height}) does not hold the form at {bounds}; run it on a larger display.");
+    }
+
     BackendRegistry.Register(backend);
-    var form = new Form { Text = "dock host", Bounds = new(400, 150, 600, 400) };
+    var form = new Form { Text = "dock host", Bounds = bounds };
     var dock = new DockPanel { Dock = DockStyle.Fill };
     var doc = new DockContent("Doc") { Name = "doc" };
     var tool = new DockContent("Tool") { Name = "tool" };
