@@ -286,6 +286,16 @@ public sealed class DataGridViewColumn {
   /// <see cref="DataGridView.Columns"/> itself is never reordered.</summary>
   public int DisplayIndex { get; set; } = -1;
 
+  /// <summary>
+  /// The type a <see cref="DataGridViewColumnKind.Text"/> or <see cref="DataGridViewColumnKind.MaskedText"/> edit
+  /// stores: the edited text is converted to it (with the cell style's <see cref="DataGridViewCellStyle.FormatProvider"/>
+  /// and <see cref="DataGridViewCellStyle.NullValue"/>) and stored through <see cref="ValueSetter"/>, or into the cell
+  /// of an unbound row; it is the <see cref="DataGridViewCellParsingEventArgs.DesiredType"/> of
+  /// <see cref="DataGridView.CellParsing"/>. <see langword="null"/> (the default) stores the text as it is, through
+  /// <see cref="TextSetter"/>. Set by hand: the grid does not inspect the row items to find it.
+  /// </summary>
+  public Type? ValueType { get; set; }
+
   /// <summary>Writes a committed <see cref="DataGridViewColumnKind.Text"/> edit back to the row
   /// item; <see langword="null"/> (the default) makes the cell display-only, like an unset
   /// <see cref="CheckedSetter"/>.</summary>

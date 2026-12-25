@@ -68,7 +68,7 @@ CustomDataGridViewColumn/MainForm.Designer.cs | this.label2.Name | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.label2.Size | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.label2.TabIndex | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.label2.Text | Mapped | 1
-CustomDataGridViewColumn/MainForm.cs | CS1061 | NeedsAttention | 2
+CustomDataGridViewColumn/MainForm.cs | CS1061 | NeedsAttention | 1
 CustomDataGridViewColumn/MainForm.cs | DataGridViewTextBoxColumn | Adjusted | 4
 CustomDataGridViewColumn/MainForm.cs | MaskedTextBoxColumn | Adjusted | 4
 CustomDataGridViewColumn/MainForm.cs | System.Windows.Forms | Adjusted | 1

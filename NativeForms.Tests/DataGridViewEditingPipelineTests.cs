@@ -156,6 +156,136 @@ internal sealed class DataGridViewEditingPipelineTests {
     Assert.That(rows[0].Name, Is.EqualTo("DAVE"));
   }
 
+  // --- ValueType: the DesiredType of an edit ---------------------------------------------------
+
+  private sealed class Measure {
+    public int? Count;
+    public decimal Price;
+  }
+
+  private static DataGridView MakeTypedGrid(out List<Measure> rows) {
+    rows = [new() { Count = 3, Price = 1.25m }];
+    var grid = new DataGridView { Bounds = new(0, 0, 220, 110), ShowRowHeaders = false, ColumnHeaderHeight = 22, RowHeight = 22 };
+    grid.Columns.Add(new DataGridViewColumn("Count", static o => ((Measure)o!).Count) {
+      ValueType = typeof(int?),
+      ValueSetter = static (o, value) => ((Measure)o!).Count = (int?)value,
+    });
+    grid.Columns.Add(new DataGridViewColumn("Price", static o => ((Measure)o!).Price) {
+      ValueType = typeof(decimal),
+      ValueSetter = static (o, value) => ((Measure)o!).Price = (decimal)value!,
+    });
+    grid.DataSource = rows;
+    return grid;
+  }
+
+  [Test]
+  public void ValueType_defaults_to_none_and_the_DesiredType_to_string() {
+    var column = new DataGridViewColumn("Name", static o => o);
+
+    Assert.That(column.ValueType, Is.Null);
+  }
+
+  [Test]
+  public void Given_a_ValueType_When_a_text_edit_commits_Then_the_text_is_converted_and_stored_through_the_ValueSetter() {
+    var grid = MakeTypedGrid(out var rows);
+    RealizeBackend(grid);
+    Type? desired = null;
+    grid.CellParsing += (_, e) => desired = e.DesiredType;
+
+    var began = grid.BeginEdit(0, 0);
+    grid.EditingControl!.Text = "42";
+    var committed = grid.CommitEdit();
+
+    Assert.Multiple(() => {
+      Assert.That(began, Is.True, "a ValueSetter with a ValueType makes the text cell editable");
+      Assert.That(committed, Is.True);
+      Assert.That(rows[0].Count, Is.EqualTo(42));
+      Assert.That(desired, Is.EqualTo(typeof(int?)));
+    });
+  }
+
+  [Test]
+  public void Given_a_ValueType_Then_the_conversion_reads_the_cells_FormatProvider() {
+    var grid = MakeTypedGrid(out var rows);
+    grid.Columns[1].DefaultCellStyle = grid.Columns[1].DefaultCellStyle with { FormatProvider = new System.Globalization.NumberFormatInfo { NumberDecimalSeparator = "," } };
+    RealizeBackend(grid);
+
+    grid.BeginEdit(0, 1);
+    grid.EditingControl!.Text = "2,5";
+    grid.CommitEdit();
+
+    Assert.That(rows[0].Price, Is.EqualTo(2.5m));
+  }
+
+  [Test]
+  public void Given_a_nullable_ValueType_Then_empty_text_stores_null() {
+    var grid = MakeTypedGrid(out var rows);
+    RealizeBackend(grid);
+
+    grid.BeginEdit(0, 0);
+    grid.EditingControl!.Text = string.Empty;
+    grid.CommitEdit();
+
+    Assert.That(rows[0].Count, Is.Null);
+  }
+
+  [Test]
+  public void Given_a_ValueType_Then_unconvertible_text_reaches_DataError_and_keeps_the_cell_editing() {
+    var grid = MakeTypedGrid(out var rows);
+    RealizeBackend(grid);
+    DataGridViewDataErrorEventArgs? error = null;
+    grid.DataError += (_, e) => error = e;
+
+    grid.BeginEdit(0, 1);
+    grid.EditingControl!.Text = "cheap";
+    var committed = grid.CommitEdit();
+
+    Assert.Multiple(() => {
+      Assert.That(committed, Is.False);
+      Assert.That(grid.IsEditing, Is.True);
+      Assert.That(rows[0].Price, Is.EqualTo(1.25m));
+      Assert.That(error?.Exception, Is.InstanceOf<FormatException>());
+    });
+  }
+
+  [Test]
+  public void Given_CellParsing_applies_its_value_Then_no_conversion_to_the_ValueType_runs() {
+    var grid = MakeTypedGrid(out var rows);
+    RealizeBackend(grid);
+    grid.CellParsing += (_, e) => {
+      e.Value = 7;
+      e.ParsingApplied = true;
+    };
+
+    grid.BeginEdit(0, 0);
+    grid.EditingControl!.Text = "seven";
+    grid.CommitEdit();
+
+    Assert.That(rows[0].Count, Is.EqualTo(7));
+  }
+
+  [Test]
+  public void An_unbound_text_cell_edits_into_its_row_converted_to_the_ValueType() {
+    var grid = new DataGridView { Bounds = new(0, 0, 220, 110), ShowRowHeaders = false, ColumnHeaderHeight = 22, RowHeight = 22 };
+    grid.Columns.Add("name", "Name");
+    grid.Columns.Add("count", "Count");
+    grid.Columns["count"]!.ValueType = typeof(int);
+    grid.Rows.Add("Pens", 3);
+    RealizeBackend(grid);
+
+    grid.BeginEdit(0, 0);
+    grid.EditingControl!.Text = "Pencils";
+    grid.CommitEdit();
+    grid.BeginEdit(0, 1);
+    grid.EditingControl!.Text = "12";
+    grid.CommitEdit();
+
+    Assert.Multiple(() => {
+      Assert.That(grid[0, 0].Value, Is.EqualTo("Pencils"));
+      Assert.That(grid[1, 0].Value, Is.EqualTo(12));
+    });
+  }
+
   [Test]
   public void A_commit_raises_validating_parsing_value_changed_validated_and_end_edit_in_order() {
     var grid = MakeGrid(out _);
