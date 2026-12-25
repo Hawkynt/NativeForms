@@ -36,10 +36,10 @@ frame "a11y DataGridView 3x3"
         table column header "A"
         table column header "B"
         table column header "C"
-        table row "Row 1" [focusable, selectable]
-          table cell "a1" [focusable, selectable]
-          table cell "b1" [focusable, selectable]
-          table cell "c1" [focusable, selectable]
+        table row "Row 1" [focusable, selectable, selected]
+          table cell "a1" [focusable, selectable, selected]
+          table cell "b1" [focusable, selectable, selected]
+          table cell "c1" [focusable, selectable, selected]
         table row "Row 2" [focusable, selectable]
           table cell "a2" [focusable, selectable]
           table cell "b2" [focusable, selectable]
