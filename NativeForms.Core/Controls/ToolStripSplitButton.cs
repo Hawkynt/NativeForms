@@ -12,6 +12,9 @@ namespace Hawkynt.NativeForms;
 /// click on the main zone raises that instead of a second click.
 /// </remarks>
 public class ToolStripSplitButton : ToolStripDropDownItem {
+  /// <summary>A button's caption doubles as its tooltip by default, as in Windows Forms.</summary>
+  private protected override bool DefaultAutoToolTip => true;
+
   /// <summary>The arrow zone's width a new split button starts with.</summary>
   internal const int DefaultDropDownButtonWidth = 12;
 

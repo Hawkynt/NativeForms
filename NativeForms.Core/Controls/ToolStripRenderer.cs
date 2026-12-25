@@ -4,16 +4,185 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms;
 
 /// <summary>
-/// The small paint helpers every strip surface shares: mnemonic-underlined captions and the check and
-/// radio marks of menu rows. One drawing lives here so a caption looks the same in the menu bar, a
-/// drop-down and a toolbar button.
+/// Paints the parts of a strip — its background, border and grip, each item's background, image and caption,
+/// separators, drop-down arrows and the overflow button — in the colours of the strip's <see cref="ITheme"/>.
+/// Derive from <see cref="ToolStripProfessionalRenderer"/> or <see cref="ToolStripSystemRenderer"/> and
+/// override the <c>OnRender…</c> methods to restyle strips, then assign the renderer to
+/// <see cref="ToolStripBase.Renderer"/> or <see cref="ToolStripManager.Renderer"/>.
 /// </summary>
-internal static class ToolStripRenderer {
+/// <remarks>
+/// The shape is Windows Forms': a public <c>Draw…</c> method per part calls the protected virtual
+/// <c>OnRender…</c> that paints it. The arguments are reused by the strip for every part of a paint pass,
+/// so a renderer allocates nothing per frame unless it chooses to; coordinates are the strip's.
+/// </remarks>
+public abstract class ToolStripRenderer {
+  /// <summary>Creates a renderer.</summary>
+  protected ToolStripRenderer() { }
+
+  /// <summary>Paints the strip's background.</summary>
+  public void DrawToolStripBackground(ToolStripRenderEventArgs e) => this.OnRenderToolStripBackground(e);
+
+  /// <summary>Paints the strip's border, after the items.</summary>
+  public void DrawToolStripBorder(ToolStripRenderEventArgs e) => this.OnRenderToolStripBorder(e);
+
+  /// <summary>Paints the strip's grip.</summary>
+  public void DrawGrip(ToolStripGripRenderEventArgs e) => this.OnRenderGrip(e);
+
+  /// <summary>Paints the background of a button (also a label or a host slot that has a <see cref="ToolStripItem.BackColor"/>).</summary>
+  public void DrawButtonBackground(ToolStripItemRenderEventArgs e) => this.OnRenderButtonBackground(e);
+
+  /// <summary>Paints the background of a drop-down button.</summary>
+  public void DrawDropDownButtonBackground(ToolStripItemRenderEventArgs e) => this.OnRenderDropDownButtonBackground(e);
+
+  /// <summary>Paints the background of a split button, its divider included.</summary>
+  public void DrawSplitButton(ToolStripItemRenderEventArgs e) => this.OnRenderSplitButtonBackground(e);
+
+  /// <summary>Paints the background and the chevron of the overflow button.</summary>
+  public void DrawOverflowButtonBackground(ToolStripItemRenderEventArgs e) => this.OnRenderOverflowButtonBackground(e);
+
+  /// <summary>Paints the fill of an item's own <see cref="ToolStripItem.BackColor"/>.</summary>
+  public void DrawItemBackground(ToolStripItemRenderEventArgs e) => this.OnRenderItemBackground(e);
+
+  /// <summary>Paints an item's image.</summary>
+  public void DrawItemImage(ToolStripItemImageRenderEventArgs e) => this.OnRenderItemImage(e);
+
+  /// <summary>Paints an item's caption.</summary>
+  public void DrawItemText(ToolStripItemTextRenderEventArgs e) => this.OnRenderItemText(e);
+
+  /// <summary>Paints a separator.</summary>
+  public void DrawSeparator(ToolStripSeparatorRenderEventArgs e) => this.OnRenderSeparator(e);
+
+  /// <summary>Paints a drop-down arrow.</summary>
+  public void DrawArrow(ToolStripArrowRenderEventArgs e) => this.OnRenderArrow(e);
+
+  /// <summary>Fills the strip with its background colour.</summary>
+  protected virtual void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+      => e.Graphics.FillRectangle(e.BackColor, e.AffectedBounds);
+
+  /// <summary>Paints no border; the stock renderers do not frame a strip.</summary>
+  protected virtual void OnRenderToolStripBorder(ToolStripRenderEventArgs e) { }
+
+  /// <summary>Paints the grip as a column (or row) of dots in the border colour, each with a light shadow.</summary>
+  protected virtual void OnRenderGrip(ToolStripGripRenderEventArgs e) {
+    if (e.GripStyle != ToolStripGripStyle.Visible)
+      return;
+
+    var g = e.Graphics;
+    var b = e.GripBounds;
+    var vertical = e.GripDisplayStyle == ToolStripGripDisplayStyle.Vertical;
+    var length = vertical ? b.Height : b.Width;
+    var across = vertical ? b.X + ((b.Width - 3) / 2) : b.Y + ((b.Height - 3) / 2);
+    for (var along = 2; along + 2 <= length - 2; along += 4) {
+      var (x, y) = vertical ? (across, b.Y + along) : (b.X + along, across);
+      g.FillRectangle(e.Theme.FieldBackground, new(x + 1, y + 1, 2, 2));
+      g.FillRectangle(e.Theme.Border, new(x, y, 2, 2));
+    }
+  }
+
+  /// <summary>Paints a button's hot, pressed and checked states.</summary>
+  protected virtual void OnRenderButtonBackground(ToolStripItemRenderEventArgs e) { }
+
+  /// <summary>Paints a drop-down button like a button.</summary>
+  protected virtual void OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs e) => this.OnRenderButtonBackground(e);
+
+  /// <summary>Paints a split button like a button, with the divider in front of its arrow zone.</summary>
+  protected virtual void OnRenderSplitButtonBackground(ToolStripItemRenderEventArgs e) {
+    this.OnRenderButtonBackground(e);
+    if (e.Item is not ToolStripSplitButton split)
+      return;
+
+    var b = e.ItemBounds;
+    var left = b.Right - split.DropDownButtonWidth;
+    e.Graphics.DrawLine(e.Theme.Border, left, b.Y + 3, left, b.Bottom - 4);
+  }
+
+  /// <summary>Paints the overflow button like a button, and its chevron: a bar over a down-pointing triangle.</summary>
+  protected virtual void OnRenderOverflowButtonBackground(ToolStripItemRenderEventArgs e) {
+    this.OnRenderButtonBackground(e);
+    var b = e.ItemBounds;
+    var color = e.Pressed && this.FillsPressed ? e.Theme.SelectionText : e.Theme.ControlText;
+    var midY = b.Y + (b.Height / 2);
+    if (e.ToolStrip is not ToolStrip { IsVertical: true }) {
+      e.Graphics.DrawLine(color, b.X + 4, midY - 6, b.X + 11, midY - 6);
+      Glyphs.PaintTriangle(e.Graphics, color, new(b.X + 4, midY - 3, 8, 5), GlyphDirection.Down);
+    } else {
+      var midX = b.X + (b.Width / 2);
+      e.Graphics.DrawLine(color, midX - 6, b.Y + 4, midX - 6, b.Y + 11);
+      Glyphs.PaintTriangle(e.Graphics, color, new(midX - 3, b.Y + 4, 5, 8), GlyphDirection.Right);
+    }
+  }
+
+  /// <summary>Fills the item's slot with its <see cref="ToolStripItem.BackColor"/>, when it has one.</summary>
+  protected virtual void OnRenderItemBackground(ToolStripItemRenderEventArgs e) {
+    if (e.Item is { BackColor: { IsEmpty: false } color })
+      e.Graphics.FillRectangle(color, e.ItemBounds);
+  }
+
+  /// <summary>Draws the item's image in its box.</summary>
+  protected virtual void OnRenderItemImage(ToolStripItemImageRenderEventArgs e) {
+    IconPlacement.Draw(e.Graphics, e.Image, e.ImageRectangle, e.Item?.IconScaling ?? Drawing.ImageScaling.Crisp,
+        e.Item is { RightToLeftAutoMirrorImage: true } && e.ToolStrip is { IsRightToLeft: true });
+  }
+
+  /// <summary>Draws the caption, its mnemonic underlined; a vertical caption is turned a quarter.</summary>
+  protected virtual void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
+    if (e.TextDirection is ToolStripTextDirection.Vertical90 or ToolStripTextDirection.Vertical270) {
+      e.Graphics.DrawTextRotated(e.Text, e.TextFont, e.TextColor, e.TextRectangle, e.TextDirection == ToolStripTextDirection.Vertical90);
+      return;
+    }
+
+    if (e.Item is { } item && ReferenceEquals(item.DisplayText, e.Text))
+      PaintMnemonicText(e.Graphics, e.TextFont, e.TextColor, item, e.TextRectangle);
+    else
+      e.Graphics.DrawText(e.Text, e.TextFont, e.TextColor, e.TextRectangle, ContentAlignment.MiddleLeft);
+  }
+
+  /// <summary>Draws a separator as a line in the border colour across the middle of its slot.</summary>
+  protected virtual void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e) {
+    var b = e.ItemBounds;
+    if (e.Vertical) {
+      var mid = b.X + (b.Width / 2);
+      e.Graphics.DrawLine(e.Theme.Border, mid, b.Y + 3, mid, b.Bottom - 4);
+    } else {
+      var mid = b.Y + (b.Height / 2);
+      e.Graphics.DrawLine(e.Theme.Border, b.X + 3, mid, b.Right - 4, mid);
+    }
+  }
+
+  /// <summary>Draws a small solid triangle pointing the arrow's way, centred in its box.</summary>
+  protected virtual void OnRenderArrow(ToolStripArrowRenderEventArgs e) {
+    var b = e.ArrowRectangle;
+    var horizontal = e.Direction is ArrowDirection.Left or ArrowDirection.Right;
+    var box = horizontal
+        ? new Rectangle(b.X + ((b.Width - 4) / 2), b.Y + ((b.Height - 6) / 2), 4, 6)
+        : new Rectangle(b.X + ((b.Width - 6) / 2), b.Y + (b.Height / 2) - 1, 6, 4);
+    var direction = e.Direction switch {
+      ArrowDirection.Left => GlyphDirection.Left,
+      ArrowDirection.Right => GlyphDirection.Right,
+      ArrowDirection.Up => GlyphDirection.Up,
+      _ => GlyphDirection.Down,
+    };
+
+    Glyphs.PaintTriangle(e.Graphics, e.ArrowColor, box, direction);
+  }
+
+  /// <summary>Whether this look fills a pressed item with the selection colour, which turns its caption to the selection text colour.</summary>
+  private protected virtual bool FillsPressed => false;
+
+  /// <summary>The colour of an item's caption in its current state.</summary>
+  internal Color TextColorFor(ITheme theme, ToolStripItem item, bool pressed)
+      => !item.Enabled ? theme.DisabledText
+          : pressed && this.FillsPressed ? theme.SelectionText
+          : item.ForeColor is { IsEmpty: false } fore ? fore
+          : theme.ControlText;
+
+  // --- The helpers every strip surface shares --------------------------------------------------
+
   /// <summary>
   /// Draws an item's caption middle-left in <paramref name="bounds"/> and underlines its mnemonic
   /// character. The item caches its parsed mnemonic strings, so this measures but never allocates.
   /// </summary>
-  public static void PaintMnemonicText(IGraphics g, Font font, Color color, ToolStripItem item, Rectangle bounds) {
+  internal static void PaintMnemonicText(IGraphics g, Font font, Color color, ToolStripItem item, Rectangle bounds) {
     var text = item.DisplayText;
     g.DrawText(text, font, color, bounds, ContentAlignment.MiddleLeft);
     if (item.MnemonicIndex < 0)
@@ -28,7 +197,7 @@ internal static class ToolStripRenderer {
   }
 
   /// <summary>Draws the two-stroke check mark of a checked menu item, centered in the leading column.</summary>
-  public static void PaintCheckMark(IGraphics g, Color color, int x, int y, int columnWidth, int rowHeight) {
+  internal static void PaintCheckMark(IGraphics g, Color color, int x, int y, int columnWidth, int rowHeight) {
     var cx = x + (columnWidth / 2);
     var cy = y + (rowHeight / 2);
     g.DrawLine(color, cx - 4, cy, cx - 1, cy + 3, 2);
@@ -37,11 +206,11 @@ internal static class ToolStripRenderer {
 
   /// <summary>Draws the mixed mark of an <see cref="CheckState.Indeterminate"/> menu item — a short
   /// bar, the menu sibling of a mixed check box — centered in the leading column.</summary>
-  public static void PaintMixedMark(IGraphics g, Color color, int x, int y, int columnWidth, int rowHeight)
+  internal static void PaintMixedMark(IGraphics g, Color color, int x, int y, int columnWidth, int rowHeight)
       => g.FillRectangle(color, new(x + (columnWidth / 2) - 4, y + (rowHeight / 2) - 1, 8, 2));
 
   /// <summary>Draws the filled radio bullet of a group-checked menu item, centered in the leading column.</summary>
-  public static void PaintRadioMark(IGraphics g, Color color, int x, int y, int columnWidth, int rowHeight)
+  internal static void PaintRadioMark(IGraphics g, Color color, int x, int y, int columnWidth, int rowHeight)
       => g.FillEllipse(color, new(x + ((columnWidth - 6) / 2), y + ((rowHeight - 6) / 2), 6, 6));
 
   /// <summary>
@@ -50,7 +219,7 @@ internal static class ToolStripRenderer {
   /// border colour as shade and the field background as light, one line wide for the
   /// <c>…Inner</c>/<c>…Outer</c> styles and two lines for the others.
   /// </summary>
-  public static void PaintBorder(IGraphics g, ITheme theme, Rectangle bounds, ToolStripStatusLabelBorderSides sides, Border3DStyle style) {
+  internal static void PaintBorder(IGraphics g, ITheme theme, Rectangle bounds, ToolStripStatusLabelBorderSides sides, Border3DStyle style) {
     if (sides == ToolStripStatusLabelBorderSides.None || bounds.Width <= 0 || bounds.Height <= 0)
       return;
 

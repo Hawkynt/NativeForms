@@ -311,6 +311,21 @@ internal sealed class AllocationBudgetTests {
   }
 
   [Test]
+  public void Strip_items_keep_their_settings_out_of_line_until_set() {
+    // Display style, alignment, margins, merge settings, colours and the rest live in one lazy part:
+    // a plain toolbar button pays for none of them, and its first non-default setting pays once.
+    var button = MeasurePerInstance(static () => new ToolStripButton("Paste"));
+    var styled = MeasurePerInstance(static () => new ToolStripButton("Paste") { DisplayStyle = ToolStripItemDisplayStyle.Image });
+    var strip = MeasurePerInstance(static () => new ToolStrip());
+
+    Assert.Multiple(() => {
+      Assert.That(button, Is.LessThan(192), $"ToolStripButton ~{button:F0} bytes");
+      Assert.That(styled, Is.LessThan(button + 320), $"styled ToolStripButton ~{styled:F0} bytes");
+      Assert.That(strip, Is.LessThan(768), $"ToolStrip ~{strip:F0} bytes");
+    });
+  }
+
+  [Test]
   public void Ribbon_fields_stay_small_per_instance() {
     // A field is an item, not a control: no hosted editor, no peer, and its items list is created
     // only when someone asks for it. The edit state lives on the ribbon, one at a time.

@@ -1,0 +1,399 @@
+using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
+
+namespace Hawkynt.NativeForms;
+
+/// <summary>
+/// What every strip control shares — <see cref="ToolStrip"/>, <see cref="MenuStrip"/> and
+/// <see cref="StatusStrip"/>: the item collection, the strip-wide settings (layout style, grip, overflow,
+/// image size, renderer, tooltips, merging, reordering, text direction) and the strip events. Windows Forms
+/// puts these on <c>ToolStrip</c>, which the menu and status bars derive from; here the three bars are
+/// siblings over this base, so each keeps its own layout and input handling.
+/// </summary>
+/// <remarks>
+/// <para>The settings live in one part made on the first change, so a strip that keeps the defaults pays a
+/// single null reference for all of them, and the events in the control's sparse event list (PRD §4).</para>
+/// <para><see cref="ToolStrip"/> honours every setting. <see cref="MenuStrip"/> and <see cref="StatusStrip"/>
+/// keep their own row layout and painting; they honour <see cref="AllowMerge"/>, the item events,
+/// <see cref="LayoutCompleted"/> and the change events, and carry the other settings so converted designer
+/// code keeps them.</para>
+/// </remarks>
+public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
+  private static readonly object _itemAddedEvent = new();
+  private static readonly object _itemRemovedEvent = new();
+  private static readonly object _itemClickedEvent = new();
+  private static readonly object _beginDragEvent = new();
+  private static readonly object _endDragEvent = new();
+  private static readonly object _layoutCompletedEvent = new();
+  private static readonly object _layoutStyleChangedEvent = new();
+  private static readonly object _rendererChangedEvent = new();
+  private static readonly object _paintGripEvent = new();
+
+  /// <summary>The default <see cref="ImageScalingSize"/>, as in Windows Forms.</summary>
+  internal static readonly Size DefaultImageScalingSize = new(16, 16);
+
+  /// <summary>The default <see cref="GripMargin"/>, as in Windows Forms.</summary>
+  internal static readonly Padding DefaultGripMargin = new(2);
+
+  /// <summary>The strip-wide settings nobody changed yet, made on the first change.</summary>
+  private sealed class StripSettings {
+    public bool AllowMerge = true;
+    public bool AllowItemReorder;
+    public bool? CanOverflow;
+    public ToolStripGripStyle? GripStyle;
+    public Padding GripMargin = DefaultGripMargin;
+    public Size ImageScalingSize = DefaultImageScalingSize;
+    public ToolStripLayoutStyle? LayoutStyle;
+    public ToolStripRenderMode RenderMode = ToolStripRenderMode.ManagerRenderMode;
+    public ToolStripRenderer? Renderer;
+    public bool? ShowItemToolTips;
+    public bool? Stretch;
+    public ToolStripTextDirection TextDirection = ToolStripTextDirection.Horizontal;
+    public List<ToolStripManager.MergeRecord>? MergeHistory;
+  }
+
+  private StripSettings? _settings;
+
+  private StripSettings Settings => _settings ??= new();
+
+  /// <summary>Creates an empty strip.</summary>
+  private protected ToolStripBase() => this.Items = new(this);
+
+  /// <summary>The strip's items. Mutating the collection (or any item in it) lays the strip out anew and repaints it.</summary>
+  public ToolStripItemCollection Items { get; }
+
+  /// <summary>Whether <see cref="ToolStripManager.Merge(IToolStrip, IToolStrip)"/> may merge this strip, as
+  /// source or target. Defaults to <see langword="true"/>.</summary>
+  public bool AllowMerge {
+    get => _settings?.AllowMerge ?? true;
+    set {
+      if (value != this.AllowMerge)
+        this.Settings.AllowMerge = value;
+    }
+  }
+
+  /// <summary>
+  /// Whether the user can rearrange the items by dragging them with Alt held, as in Windows Forms.
+  /// <see cref="BeginDrag"/> and <see cref="EndDrag"/> bracket the gesture. Off by default.
+  /// </summary>
+  public bool AllowItemReorder {
+    get => _settings?.AllowItemReorder ?? false;
+    set {
+      if (value != this.AllowItemReorder)
+        this.Settings.AllowItemReorder = value;
+    }
+  }
+
+  /// <summary>Whether items that do not fit move into an overflow drop-down. On by default for a
+  /// <see cref="ToolStrip"/>, off for the menu and status bars.</summary>
+  public bool CanOverflow {
+    get => _settings?.CanOverflow ?? this.DefaultCanOverflow;
+    set {
+      if (value == this.CanOverflow)
+        return;
+
+      this.Settings.CanOverflow = value;
+      this.OnStripLayoutChanged();
+    }
+  }
+
+  /// <summary>The <see cref="CanOverflow"/> of a strip nobody set it on.</summary>
+  private protected virtual bool DefaultCanOverflow => false;
+
+  /// <summary>
+  /// Whether the strip shows its dotted move grip at the leading edge. Hidden by default: the platforms'
+  /// own toolbars show none, and the grip moves nothing outside a tool strip panel. (Windows Forms shows it
+  /// on a <c>ToolStrip</c> by default.)
+  /// </summary>
+  public ToolStripGripStyle GripStyle {
+    get => _settings?.GripStyle ?? ToolStripGripStyle.Hidden;
+    set {
+      if (value is < ToolStripGripStyle.Hidden or > ToolStripGripStyle.Visible)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not a ToolStripGripStyle value.");
+
+      if (value == this.GripStyle)
+        return;
+
+      this.Settings.GripStyle = value;
+      this.OnStripLayoutChanged();
+    }
+  }
+
+  /// <summary>The space around the grip. Defaults to 2 pixels on every side.</summary>
+  public Padding GripMargin {
+    get => _settings?.GripMargin ?? DefaultGripMargin;
+    set {
+      if (value == this.GripMargin)
+        return;
+
+      this.Settings.GripMargin = value;
+      this.OnStripLayoutChanged();
+    }
+  }
+
+  /// <summary>The size item images are scaled to (<see cref="ToolStripItem.ImageScaling"/>). Defaults to 16×16.</summary>
+  public Size ImageScalingSize {
+    get => _settings?.ImageScalingSize ?? DefaultImageScalingSize;
+    set {
+      if (value == this.ImageScalingSize)
+        return;
+
+      this.Settings.ImageScalingSize = value;
+      this.OnStripLayoutChanged();
+    }
+  }
+
+  /// <summary>How the strip arranges its items. A <see cref="ToolStrip"/> defaults to
+  /// <see cref="ToolStripLayoutStyle.StackWithOverflow"/>, the menu bar to a horizontal stack and the
+  /// status bar to <see cref="ToolStripLayoutStyle.Table"/>, as in Windows Forms.</summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a <see cref="ToolStripLayoutStyle"/> member.</exception>
+  public ToolStripLayoutStyle LayoutStyle {
+    get => _settings?.LayoutStyle ?? this.DefaultLayoutStyle;
+    set {
+      if (value is < ToolStripLayoutStyle.StackWithOverflow or > ToolStripLayoutStyle.Table)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not a ToolStripLayoutStyle value.");
+
+      if (value == this.LayoutStyle)
+        return;
+
+      this.Settings.LayoutStyle = value;
+      this.OnStripLayoutChanged();
+      this.OnLayoutStyleChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>The <see cref="LayoutStyle"/> of a strip nobody set it on.</summary>
+  private protected virtual ToolStripLayoutStyle DefaultLayoutStyle => ToolStripLayoutStyle.HorizontalStackWithOverflow;
+
+  /// <summary>
+  /// Which renderer paints the strip: <see cref="ToolStripRenderMode.ManagerRenderMode"/> (the default)
+  /// uses <see cref="ToolStripManager.Renderer"/>, <see cref="ToolStripRenderMode.System"/> and
+  /// <see cref="ToolStripRenderMode.Professional"/> the stock renderers. Assigning <see cref="Renderer"/>
+  /// switches it to <see cref="ToolStripRenderMode.Custom"/>, which cannot be chosen directly.
+  /// </summary>
+  /// <exception cref="NotSupportedException">The value is <see cref="ToolStripRenderMode.Custom"/>.</exception>
+  public ToolStripRenderMode RenderMode {
+    get => _settings?.RenderMode ?? ToolStripRenderMode.ManagerRenderMode;
+    set {
+      if (value is < ToolStripRenderMode.Custom or > ToolStripRenderMode.ManagerRenderMode)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not a ToolStripRenderMode value.");
+      if (value == ToolStripRenderMode.Custom)
+        throw new NotSupportedException("Assign Renderer to use a custom renderer; RenderMode cannot be set to Custom.");
+
+      if (value == this.RenderMode && _settings?.Renderer is null)
+        return;
+
+      var settings = this.Settings;
+      settings.RenderMode = value;
+      settings.Renderer = null;
+      this.OnRendererChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>
+  /// The renderer that paints the strip. Reading it gives the one <see cref="RenderMode"/> selects;
+  /// assigning one sets <see cref="RenderMode"/> to <see cref="ToolStripRenderMode.Custom"/>, and assigning
+  /// <see langword="null"/> goes back to <see cref="ToolStripRenderMode.ManagerRenderMode"/>.
+  /// </summary>
+  public ToolStripRenderer Renderer {
+    get => _settings?.Renderer ?? ToolStripManager.RendererFor(this.RenderMode);
+    set {
+      if (ReferenceEquals(value, _settings?.Renderer))
+        return;
+
+      var settings = this.Settings;
+      settings.Renderer = value;
+      settings.RenderMode = value is null ? ToolStripRenderMode.ManagerRenderMode : ToolStripRenderMode.Custom;
+      this.OnRendererChanged(EventArgs.Empty);
+    }
+  }
+
+  /// <summary>Whether hovering an item shows its <see cref="ToolStripItem.ToolTipText"/>. On by default
+  /// for a <see cref="ToolStrip"/>, off for the menu and status bars, as in Windows Forms.</summary>
+  public bool ShowItemToolTips {
+    get => _settings?.ShowItemToolTips ?? this.DefaultShowItemToolTips;
+    set {
+      if (value != this.ShowItemToolTips)
+        this.Settings.ShowItemToolTips = value;
+    }
+  }
+
+  /// <summary>The <see cref="ShowItemToolTips"/> of a strip nobody set it on.</summary>
+  private protected virtual bool DefaultShowItemToolTips => false;
+
+  /// <summary>
+  /// Whether the strip spans the whole row of the tool strip panel it sits in rather than its own
+  /// length. Off by default for a <see cref="ToolStrip"/>, on for the menu and status bars; a strip docked
+  /// straight on a form spans its edge either way.
+  /// </summary>
+  public bool Stretch {
+    get => _settings?.Stretch ?? this.DefaultStretch;
+    set {
+      if (value != this.Stretch)
+        this.Settings.Stretch = value;
+    }
+  }
+
+  /// <summary>The <see cref="Stretch"/> of a strip nobody set it on.</summary>
+  private protected virtual bool DefaultStretch => true;
+
+  /// <summary>Which way the item captions run unless an item says otherwise. Defaults to <see cref="ToolStripTextDirection.Horizontal"/>.</summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a <see cref="ToolStripTextDirection"/> member.</exception>
+  public ToolStripTextDirection TextDirection {
+    get => _settings?.TextDirection ?? ToolStripTextDirection.Horizontal;
+    set {
+      if (value is < ToolStripTextDirection.Inherit or > ToolStripTextDirection.Vertical270)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not a ToolStripTextDirection value.");
+
+      if (value == this.TextDirection)
+        return;
+
+      this.Settings.TextDirection = value;
+      this.OnStripLayoutChanged();
+    }
+  }
+
+  /// <inheritdoc/>
+  List<ToolStripManager.MergeRecord>? IToolStrip.MergeHistory {
+    get => _settings?.MergeHistory;
+    set => this.Settings.MergeHistory = value;
+  }
+
+  // --- Events ----------------------------------------------------------------------------------
+
+  /// <summary>Raised after an item joined <see cref="Items"/>.</summary>
+  public event EventHandler<ToolStripItemEventArgs>? ItemAdded {
+    add => this.AddHandler(_itemAddedEvent, value);
+    remove => this.RemoveHandler(_itemAddedEvent, value);
+  }
+
+  /// <summary>Raised after an item left <see cref="Items"/>.</summary>
+  public event EventHandler<ToolStripItemEventArgs>? ItemRemoved {
+    add => this.AddHandler(_itemRemovedEvent, value);
+    remove => this.RemoveHandler(_itemRemovedEvent, value);
+  }
+
+  /// <summary>Raised when an item on the strip is clicked, before the item's own <see cref="ToolStripItem.Click"/>.</summary>
+  public event EventHandler<ToolStripItemClickedEventArgs>? ItemClicked {
+    add => this.AddHandler(_itemClickedEvent, value);
+    remove => this.RemoveHandler(_itemClickedEvent, value);
+  }
+
+  /// <summary>Raised when the user starts dragging an item to reorder it (<see cref="AllowItemReorder"/>).</summary>
+  public event EventHandler? BeginDrag {
+    add => this.AddHandler(_beginDragEvent, value);
+    remove => this.RemoveHandler(_beginDragEvent, value);
+  }
+
+  /// <summary>Raised when the user drops a dragged item.</summary>
+  public event EventHandler? EndDrag {
+    add => this.AddHandler(_endDragEvent, value);
+    remove => this.RemoveHandler(_endDragEvent, value);
+  }
+
+  /// <summary>Raised after a layout pass placed the items.</summary>
+  public event EventHandler? LayoutCompleted {
+    add => this.AddHandler(_layoutCompletedEvent, value);
+    remove => this.RemoveHandler(_layoutCompletedEvent, value);
+  }
+
+  /// <summary>Raised after <see cref="LayoutStyle"/> changed.</summary>
+  public event EventHandler? LayoutStyleChanged {
+    add => this.AddHandler(_layoutStyleChangedEvent, value);
+    remove => this.RemoveHandler(_layoutStyleChangedEvent, value);
+  }
+
+  /// <summary>Raised after <see cref="Renderer"/> or <see cref="RenderMode"/> changed.</summary>
+  public event EventHandler? RendererChanged {
+    add => this.AddHandler(_rendererChangedEvent, value);
+    remove => this.RemoveHandler(_rendererChangedEvent, value);
+  }
+
+  /// <summary>Raised after the grip was painted, with its bounds as the clip rectangle.</summary>
+  public event EventHandler<PaintEventArgs>? PaintGrip {
+    add => this.AddHandler(_paintGripEvent, value);
+    remove => this.RemoveHandler(_paintGripEvent, value);
+  }
+
+  /// <summary>Raises <see cref="ItemAdded"/>.</summary>
+  protected virtual void OnItemAdded(ToolStripItemEventArgs e) => (this.GetHandler(_itemAddedEvent) as EventHandler<ToolStripItemEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="ItemRemoved"/>.</summary>
+  protected virtual void OnItemRemoved(ToolStripItemEventArgs e) => (this.GetHandler(_itemRemovedEvent) as EventHandler<ToolStripItemEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="ItemClicked"/>.</summary>
+  protected virtual void OnItemClicked(ToolStripItemClickedEventArgs e) => (this.GetHandler(_itemClickedEvent) as EventHandler<ToolStripItemClickedEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="BeginDrag"/>.</summary>
+  protected virtual void OnBeginDrag(EventArgs e) => this.RaiseEvent(_beginDragEvent, e);
+
+  /// <summary>Raises <see cref="EndDrag"/>.</summary>
+  protected virtual void OnEndDrag(EventArgs e) => this.RaiseEvent(_endDragEvent, e);
+
+  /// <summary>Raises <see cref="LayoutCompleted"/>.</summary>
+  protected virtual void OnLayoutCompleted(EventArgs e) => this.RaiseEvent(_layoutCompletedEvent, e);
+
+  /// <summary>Raises <see cref="LayoutStyleChanged"/>.</summary>
+  protected virtual void OnLayoutStyleChanged(EventArgs e) => this.RaiseEvent(_layoutStyleChangedEvent, e);
+
+  /// <summary>Raises <see cref="RendererChanged"/>; the strip repaints in the new renderer.</summary>
+  protected virtual void OnRendererChanged(EventArgs e) {
+    this.Invalidate();
+    this.RaiseEvent(_rendererChangedEvent, e);
+  }
+
+  /// <summary>Raises <see cref="PaintGrip"/>.</summary>
+  protected virtual void OnPaintGrip(PaintEventArgs e) => (this.GetHandler(_paintGripEvent) as EventHandler<PaintEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Whether a <see cref="PaintGrip"/> handler listens; the arguments are made only then.</summary>
+  private protected bool WantsPaintGrip => this.GetHandler(_paintGripEvent) is not null;
+
+  /// <summary>Raises <see cref="ItemClicked"/> for <paramref name="item"/>, making the arguments only when somebody listens.</summary>
+  private protected void RaiseItemClicked(ToolStripItem item) {
+    if (this.GetHandler(_itemClickedEvent) is not null)
+      this.OnItemClicked(new(item));
+  }
+
+  /// <inheritdoc/>
+  void IToolStrip.OnItemAdded(ToolStripItem item) {
+    if (this.GetHandler(_itemAddedEvent) is not null)
+      this.OnItemAdded(new(item));
+  }
+
+  /// <inheritdoc/>
+  void IToolStrip.OnItemRemoved(ToolStripItem item) {
+    if (this.GetHandler(_itemRemovedEvent) is not null)
+      this.OnItemRemoved(new(item));
+  }
+
+  // --- The strip's side of the item state ------------------------------------------------------
+
+  /// <summary>The highlighted item — under the pointer or reached with the keyboard — or <see langword="null"/>.</summary>
+  internal virtual ToolStripItem? SelectedItem => null;
+
+  /// <summary>The item being pressed right now, or <see langword="null"/>.</summary>
+  internal virtual ToolStripItem? PressedItem => null;
+
+  /// <summary>The slot of <paramref name="item"/> after the last layout pass; empty when it has none.</summary>
+  internal virtual Rectangle ItemBounds(ToolStripItem item) => Rectangle.Empty;
+
+  /// <summary>Where the last layout pass put <paramref name="item"/>.</summary>
+  internal virtual ToolStripItemPlacement ItemPlacement(ToolStripItem item)
+      => item.Available ? ToolStripItemPlacement.Main : ToolStripItemPlacement.None;
+
+  /// <summary>A setting that moves the items changed: lay the strip out anew and repaint it.</summary>
+  private protected virtual void OnStripLayoutChanged() {
+    this.PerformLayout();
+    this.Invalidate();
+  }
+
+  /// <summary>Lays out the ordinary children and then the items, and reports the finished pass.</summary>
+  private protected sealed override void OnLayout() {
+    base.OnLayout();
+    this.LayoutItems();
+    this.OnLayoutCompleted(EventArgs.Empty);
+  }
+
+  /// <summary>Places the items; the strips' share of the layout pass, run after the ordinary children.</summary>
+  private protected virtual void LayoutItems() { }
+}

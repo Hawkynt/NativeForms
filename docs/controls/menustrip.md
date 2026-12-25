@@ -47,14 +47,19 @@ form.Controls.Add(strip);
 | `OpenIndex` | `int` (get) | Index of the top-level item whose drop-down is open, `-1` for none. |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
-`OwnerDrawnControl` (`Invalidate`, `Focus`). The bar is focusable.
+`OwnerDrawnControl` (`Invalidate`, `Focus`). The bar is focusable. It derives from `ToolStripBase`,
+whose strip settings and events (`ItemClicked`, `ItemAdded`/`ItemRemoved`, `Renderer`, `AllowMerge`, …)
+are documented on the [`ToolStrip`](toolstrip.md) page; a menu bar keeps its own single-row layout and
+paints with the theme, so `LayoutStyle`, `GripStyle`, `CanOverflow` and `Renderer` are stored there
+(for the importer and merging) without changing how it looks.
 
 ### ToolStripItem (the shared item model)
 
 `ToolStripItem` is the abstract base of everything a strip hosts — menu items, toolbar buttons,
 separators, status labels. An item is **not** a `Control`: it owns no peer and no bounds; the
 hosting strip (or the drop-down engine) lays it out and paints it, and state changes bubble through
-the owning collection into a repaint.
+the owning collection into a repaint. The display, alignment, merge, mouse and paint members are
+listed on the [`ToolStrip`](toolstrip.md#toolstripitem) page.
 
 | Member | Type | Default | Description |
 |---|---|---|---|
@@ -74,7 +79,7 @@ the owning collection into a repaint.
 | `Tag` | `object?` | `null` | Arbitrary caller data. |
 | `Text` | `string` | `""` | The caption. `&` marks the following character as the mnemonic; `&&` escapes a literal ampersand. |
 | `UseMnemonic` | `bool` | `true` (`false` on `ToolStripStatusLabel`) | Whether `&` in `Text` marks a mnemonic. Off, the caption is shown exactly as typed — for data such as a path `F:\F&T`. |
-| `Visible` | `bool` | `true` | Whether the item occupies space and paints. |
+| `Visible` | `bool` | `true` | Whether the item is shown: `Available` while the strip is visible. Setting it sets `Available`, the flag the layout reads. |
 
 ### ToolStripMenuItem
 
@@ -114,7 +119,9 @@ mirroring the Windows Forms hierarchy:
 ### ToolStripItemCollection
 
 `IReadOnlyList<ToolStripItem>` with `Add`, `AddRange(params ToolStripItem[])` (single change
-notification), `Insert`, `Remove`, `RemoveAt`, `Clear`, `IndexOf`, `Count` and an indexer. The
+notification), `Insert`, `Remove`, `RemoveAt`, `Clear`, `IndexOf`, `Contains`, `CopyTo`, `Count`, an
+indexer, and the `Name` lookups `this[string]`, `ContainsKey`, `IndexOfKey`, `RemoveByKey` and
+`Find(key, searchAllChildren)`. Adding an item that belongs to another collection moves it. The
 collection never touches a surface itself — the same item tree serves menu bars, drop-downs,
 toolbars and status bars.
 
@@ -167,9 +174,9 @@ model — tracked in [docs/PRD.md](../PRD.md) §7.1/§7.6.
 
 ## Differences from System.Windows.Forms.MenuStrip
 
-- **Items are not controls**: `ToolStripItem` owns no peer, no bounds and no per-item events beyond
-  the surface above — the hosting strip lays out and paints. There is **no `ItemClicked`** on the
-  bar itself; a drop-down raises `ItemClicked`, its item `DropDownItemClicked`.
+- **Items are not controls**: `ToolStripItem` owns no peer — the hosting strip lays out and paints it
+  and raises its mouse and paint events. `ItemClicked` is raised by the bar, a drop-down and the item
+  (`DropDownItemClicked`) alike.
 - `CheckOnClick` toggles `Checked`, so a mixed item turns off on a click, as in WinForms.
 - `MenuActivate`/`MenuDeactivate` follow the drop-downs; Alt alone does not put the bar in menu mode.
 - **`CheckedGroup` is a NativeForms extension**: sibling items sharing a group string are mutually

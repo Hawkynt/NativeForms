@@ -29,18 +29,111 @@ form.Controls.Add(strip);
 
 ### ToolStrip
 
-| Member | Type | Description |
-|---|---|---|
-| `AutoSize` | `bool` | On by default, as in Windows Forms: the bar grows to one row of items (the taller of an icon and a text line, plus the button padding) on realization and on theme and font changes; a taller height stays. Off, it keeps the height it is given. `AutoSizeChanged` reports a change. Items have an `AutoSize` of their own (see the item model) |
-| `HasOverflow` | `bool` (get) | Whether the bar currently needs the overflow chevron. |
-| `ImageList` | `ImageList?` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms (the only image list WinForms has); an item's own list wins. Kept on `Items`, so the strip has no extra field. |
-| `Items` | `ToolStripItemCollection` | The toolbar items. Mutating the collection (or any item in it) repaints the bar. |
+`ToolStrip`, [`MenuStrip`](menustrip.md) and [`StatusStrip`](statusstrip.md) share `ToolStripBase`, which
+holds the members below; the defaults in brackets are the ones `MenuStrip`/`StatusStrip` use where they differ.
+
+| Member | Type | Default | Description |
+|---|---|---|---|
+| `AutoSize` | `bool` | `true` | On by default, as in Windows Forms: the bar grows to one row of items (the taller of an icon and a text line, plus the button padding) on realization and on theme and font changes; a taller height stays. Off, it keeps the height it is given. `AutoSizeChanged` reports a change. Items have an `AutoSize` of their own (see the item model) |
+| `Items` | `ToolStripItemCollection` | | The items. Mutating the collection (or any item in it) relays out and repaints the bar. `Items["name"]`, `ContainsKey`, `IndexOfKey`, `RemoveByKey` and `Find(key, searchAllChildren)` look items up by `Name`; adding an item that sits on another strip moves it. |
+| `LayoutStyle` | `ToolStripLayoutStyle` | `StackWithOverflow` (`HorizontalStackWithOverflow`, `Table`) | `StackWithOverflow` runs horizontally, or vertically when docked left or right; `HorizontalStackWithOverflow` and `VerticalStackWithOverflow` fix the direction; `Flow` wraps rows; `Table` stacks one column. `LayoutStyleChanged` follows a change. |
+| `CanOverflow` | `bool` | `true` (`false`) | Whether items that do not fit move behind the overflow chevron; off, they are left off the bar (an item that starts inside the bar stays, clipped). |
+| `HasOverflow` | `bool` (get) | | Whether the bar currently shows the chevron. |
+| `OverflowButtonBounds` | `Rectangle` (get) | | Where the chevron is; empty without one. |
+| `GripStyle` | `ToolStripGripStyle` | `Hidden` | `Visible` paints a dotted grip at the leading edge and moves the items past it. |
+| `GripMargin` | `Padding` | `2` | The space around the grip. |
+| `GripRectangle` | `Rectangle` (get) | | Where the grip is; empty while hidden. |
+| `ImageList` | `ImageList?` | `null` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms (the only image list WinForms has); an item's own list wins. Kept on `Items`, so the strip has no extra field. |
+| `ImageScalingSize` | `Size` | `16×16` | The icon box of items with `ImageScaling = SizeToFit`. Icons scale by whole factors only, so they stay crisp. |
+| `RenderMode` | `ToolStripRenderMode` | `ManagerRenderMode` | `Professional` or `System` picks a stock renderer, `ManagerRenderMode` follows `ToolStripManager.Renderer`. Setting `Custom` throws; assigning a renderer sets it. |
+| `Renderer` | `ToolStripRenderer` | | The renderer that paints the bar. Assigning `null` returns to `ManagerRenderMode`. `RendererChanged` follows. |
+| `ShowItemToolTips` | `bool` | `true` (`false`) | Whether hovering an item shows its `ToolTipText`. |
+| `Stretch` | `bool` | `false` (`true`) | Whether the strip fills its row in a container (stored for the importer and layout hosts). |
+| `TextDirection` | `ToolStripTextDirection` | `Horizontal` | The text direction items inherit: `Vertical90` and `Vertical270` turn captions a quarter. |
+| `AllowItemReorder` | `bool` | `false` | Whether dragging an item with Alt held moves it along the bar, between `BeginDrag` and `EndDrag`. |
+| `AllowUserToOrderItems` | `bool` | `false` | The same without Alt (toolkit extension, PRD §14); `ItemOrderChanged` reports the move. |
+| `AllowMerge` | `bool` | `true` | Whether `ToolStripManager.Merge` may merge into or out of the strip. |
+| `IsVertical` | `bool` (get) | | Whether the items run down a column. |
+| `ItemAdded`, `ItemRemoved` | `ToolStripItemEventArgs` | | Raised as the collection changes. |
+| `ItemClicked` | `ToolStripItemClickedEventArgs` | | Raised before the item's own `Click`. |
+| `LayoutCompleted` | event | | Raised after every layout pass. |
+| `PaintGrip` | `PaintEventArgs` | | Raised after the grip is painted, with the grip rectangle as clip. |
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
-`OwnerDrawnControl` (`Invalidate`, `Focus`). Items share the `ToolStripItem` model documented on
-the [`MenuStrip`](menustrip.md) page: `Text` (with mnemonics), `Image`/`ImageList`/`ImageIndex`,
-`BackgroundImage`/`BackgroundImageLayout` (the strip's own, from `Control`, paints behind the items),
-`Enabled`, `Visible`, `Command`, `Tag`, `Click`, `PerformClick()`, `TextChanged`/`EnabledChanged`/`VisibleChanged`.
+`OwnerDrawnControl` (`Invalidate`, `Focus`). `BackgroundImage`/`BackgroundImageLayout` (the strip's own, from `Control`)
+paint behind the items.
+
+### ToolStripItem
+
+The members every item kind shares; `Text` (with mnemonics), `Image`/`ImageList`/`ImageIndex`, `Command`,
+`Tag`, `Click`, `PerformClick()`, `BackgroundImage`/`BackgroundImageLayout` and `RightToLeftAutoMirrorImage` are
+described on the [`MenuStrip`](menustrip.md) page.
+
+| Member | Type | Default | Description |
+|---|---|---|---|
+| `Name` | `string` | `""` | The key the collection lookups use. |
+| `DisplayStyle` | `ToolStripItemDisplayStyle` | `ImageAndText` | `None`, `Text`, `Image` or `ImageAndText`. With `Image` the caption becomes the tooltip (`AutoToolTip`). `DisplayStyleChanged` follows. |
+| `Alignment` | `ToolStripItemAlignment` | `Left` | `Right` lays the item out from the far end of the bar (status strips: right of every spring). |
+| `ImageAlign`, `TextAlign` | `ContentAlignment` | `MiddleCenter` | Where the icon and caption sit in the item. |
+| `TextImageRelation` | `TextImageRelation` | `ImageBeforeText` | How icon and caption are arranged; mirrored right to left. |
+| `ImageScaling` | `ToolStripItemImageScaling` | `SizeToFit` | `SizeToFit` boxes the icon in the strip's `ImageScalingSize`, `None` draws it at its own size. |
+| `ImageTransparentColor` | `Color` | `Empty` | A colour keyed out of a decoded `Image` (made once per image and colour). |
+| `BackColor`, `ForeColor` | `Color` | `Empty` | Overrides of the item fill and caption colour; `…Changed` events follow. |
+| `Font` | `Font?` | `null` | The caption font; `null` takes the theme font. |
+| `Margin`, `Padding` | `Padding` | `0` | The space around and inside the item. |
+| `TextDirection` | `ToolStripTextDirection` | `Inherit` | The caption direction; `Inherit` takes the strip's. |
+| `RightToLeft` | `RightToLeft` | `Inherit` | Mirrors the icon and caption order. `RightToLeftChanged` follows. |
+| `Overflow` | `ToolStripItemOverflow` | `AsNeeded` | `Always` keeps the item in the overflow menu, `Never` keeps it on the bar. |
+| `Placement` | `ToolStripItemPlacement` (get) | | `Main`, `Overflow` or `None` after the last layout. |
+| `Bounds` | `Rectangle` (get) | | The slot on the strip; empty when not on it. `LocationChanged` follows a move. |
+| `AutoToolTip` | `bool` | `true` for buttons, `false` otherwise | Whether an empty `ToolTipText` reads as the caption. |
+| `DoubleClickEnabled` | `bool` | `false` | Whether two quick clicks raise `DoubleClick` (the first still clicks). |
+| `Available` | `bool` | `true` | Whether the item takes part in the layout; `AvailableChanged` and `VisibleChanged` follow. |
+| `Visible` | `bool` | | `Available` while the strip is visible; `false` while the strip is hidden. Setting it sets `Available`. |
+| `Owner`, `OwnerItem` | `IToolStrip?`, `ToolStripItem?` (get) | | The strip or drop-down holding the item, and the item whose drop-down that is. `OwnerChanged` follows. |
+| `Selected`, `Pressed` | `bool` (get) | | Whether the pointer is over the item, and whether it is held down. `SelectedChanged` follows. |
+| `MergeAction`, `MergeIndex` | `MergeAction`, `int` | `Append`, `-1` | How `ToolStripManager.Merge` treats the item. |
+| `CommandParameter` | `object?` | `null` | Passed to the `Command`'s `CanExecute`/`Execute`. `CommandChanged`, `CommandParameterChanged`, `CommandCanExecuteChanged` follow. |
+| `AccessibleName`, `AccessibleDescription`, `AccessibleRole` | | | The accessibility overrides; `QueryAccessibilityHelp` lets a handler supply help. |
+| `MouseDown`, `MouseUp`, `MouseMove` | `MouseEventArgs` | | Pointer events in item coordinates, raised only while a handler listens. |
+| `MouseEnter`, `MouseLeave`, `MouseHover` | event | | Hover tracking; `MouseHover` after the system hover time. |
+| `Paint` | `PaintEventArgs` | | Raised after the item is painted. The graphics draw in strip coordinates; `ClipRectangle` is the item's `Bounds`. |
+
+### ToolStripRenderer and ToolStripManager
+
+A `ToolStripRenderer` paints a strip part by part through the WinForms pairs: the public
+`DrawToolStripBackground`, `DrawToolStripBorder`, `DrawGrip`, `DrawButtonBackground`,
+`DrawDropDownButtonBackground`, `DrawSplitButton`, `DrawOverflowButtonBackground`, `DrawItemBackground`,
+`DrawItemImage`, `DrawItemText`, `DrawSeparator` and `DrawArrow` call the protected virtual
+`OnRender…` methods a subclass overrides. The arguments (`ToolStripRenderEventArgs`,
+`ToolStripItemRenderEventArgs`, `ToolStripItemTextRenderEventArgs`, …) carry the graphics, the
+`ITheme`, the item and its state; a strip reuses one set for every part, so painting allocates nothing.
+`ToolStripProfessionalRenderer` is the toolkit look and `ToolStripSystemRenderer` a bevelled one; both
+take their colours from the theme.
+
+```csharp
+sealed class CapsRenderer : ToolStripProfessionalRenderer {
+  protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+      => e.Graphics.DrawText(e.Text.ToUpperInvariant(), e.TextFont, e.TextColor, e.TextRectangle, ContentAlignment.MiddleLeft);
+}
+
+strip.Renderer = new CapsRenderer();
+```
+
+`ToolStripManager` holds the application-wide `Renderer` (and `RenderMode`, `RendererChanged`) that
+strips in `ManagerRenderMode` use, and merges strips the way an MDI parent merges a child's menu:
+
+```csharp
+ToolStripManager.Merge(childMenu, parentMenu);   // child items move into the parent
+ToolStripManager.RevertMerge(parentMenu);        // every merge undone, items back home
+```
+
+`Merge(source, target)` follows each source item's `MergeAction`: `Append` adds it at the end, `Insert`
+puts it at `MergeIndex`, `Replace` swaps it for the matching target item, `Remove` takes the match
+out, `MatchOnly` merges only its drop-down items into the match. Items match by text (ignoring case and
+`&`), or else by `MergeIndex`. Both strips need `AllowMerge`, and any two `IToolStrip`s merge —
+`ToolStripDropDown` included. `RevertMerge(target, source)` undoes one source and reapplies the merges
+made after it.
 
 ### ToolStripButton
 
@@ -139,27 +232,36 @@ control's text.
 - **Command gating.** A `Command` whose `CanExecute` returns false disables the button (greyed,
   never arms); `CanExecuteChanged` re-evaluates and repaints — the same wiring as menu items and a
   bound `Button`.
-- **Overflow.** Items overflow as a suffix: layout stops at the first visible item whose right edge
-  would cross into the 16 px chevron zone. Clicking the chevron opens every overflowed item as a
-  popup menu through the shared engine, right-aligned under the chevron; committing an overflowed
-  item clicks it and closes the popup. When everything fits, no chevron is painted.
+- **Overflow.** The stack layouts follow the WinForms split-stack layout: items are placed from the
+  leading end (right-aligned ones from the far end); when the row does not fit, items with
+  `Overflow = AsNeeded` move behind the 16 px chevron from the end of the list backwards. Clicking the
+  chevron opens every overflowed item as a popup menu through the shared engine, right-aligned under
+  the chevron; committing an overflowed item clicks it and closes the popup. When everything fits, no
+  chevron is painted.
 - **Drop-downs.** Drop-down and split buttons open their menu below the bar, left-aligned with the
   item, through the same `MenuDropDown` engine as [`MenuStrip`](menustrip.md) — identical row
   anatomy, cascading and light dismissal.
-- Buttons are laid out as padding + 16 px icon + caption (+ 12 px arrow zone for drop-down/split
-  buttons); an icon comes from `Image` or `ImageList` + `ImageIndex`/`ImageKey`, the item's own list or else the
-  strip's (`ImageListVariantTests`).
+- Buttons are laid out as padding + icon box + caption (+ 12 px arrow zone for drop-down/split
+  buttons) plus the item's `Margin`/`Padding`; an icon comes from `Image` or `ImageList` + `ImageIndex`/`ImageKey`,
+  the item's own list or else the strip's (`ImageListVariantTests`).
 - Testable headlessly: `ToolStripTests` pin painting, hover/pressed fills, the commit contract,
   toggling, command gating, both split-button zones, and the chevron geometry and popup;
-  `ToolStripSplitButtonTests` the split-button events and the arrow widths.
+  `ToolStripSplitButtonTests` the split-button events and the arrow widths; `ToolStripLayoutTests`
+  the layout styles, overflow, grip, renderers, reordering and merging; `ToolStripItemBehaviorTests`
+  the item settings and events.
 - The standalone control-sized siblings are documented in [`SplitButton`](splitbutton.md).
 
 ## Differences from System.Windows.Forms.ToolStrip
 
-- **No `ItemClicked`** on the bar — per-item `Click`/`Command`; the drop-downs raise theirs (see
-  [menustrip.md](menustrip.md) for the shared item-model differences, including the `CheckedGroup`
-  extension).
+- **`GripStyle` defaults to `Hidden`** (WinForms: `Visible`): a toolkit strip is a plain docked control
+  without rafting or `ToolStripContainer`, so a grip would promise a drag that does nothing.
+- **An item's `Paint` handler draws in strip coordinates**, with the item's `Bounds` as
+  `ClipRectangle`; WinForms translates the graphics to the item.
+- **Icons scale by whole factors** to `ImageScalingSize`, so a 16 px icon in a 24 px box stays 16 px
+  and sharp instead of being blurred to 24.
+- **`Table` is a single column**: the WinForms `LayoutSettings` (column and row counts) are not offered.
 - **Hosted controls are not hosted in the overflow drop-down**: an overflowed `ToolStripControlHost`
   is listed as a menu row (its caption; a combo or text box item shows the control's text), and its
   control is hidden until the bar has room again.
-- No `GripStyle`/rafting/`ToolStripContainer`; the bar is a plain docked control.
+- `AllowClickThrough` is not offered: every backend's canvas already takes the click that activates
+  its window.

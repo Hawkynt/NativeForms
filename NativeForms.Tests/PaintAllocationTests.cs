@@ -959,6 +959,18 @@ internal sealed class PaintAllocationTests {
   }
 
   [Test]
+  public void ToolStrip_with_grip_overflow_and_vertical_text_repaint_allocates_nothing() {
+    // The renderer pipeline refills one set of render arguments per strip for every part it paints.
+    var strip = new ToolStrip { Bounds = new(0, 0, 90, 40), GripStyle = ToolStripGripStyle.Visible };
+    strip.Items.Add(new ToolStripButton("Run") { TextDirection = ToolStripTextDirection.Vertical90 });
+    strip.Items.Add(new ToolStripButton("Stop") { BackColor = System.Drawing.Color.Red, Alignment = ToolStripItemAlignment.Right });
+    for (var i = 0; i < 6; ++i)
+      strip.Items.Add(new ToolStripButton("Item" + i));
+
+    Assert.That(MeasureSteadyStatePaint(strip), Is.Zero);
+  }
+
+  [Test]
   public void StatusStrip_steady_state_repaint_allocates_nothing() {
     var strip = new StatusStrip { Bounds = new(0, 0, 320, 24) };
     strip.Items.AddRange(

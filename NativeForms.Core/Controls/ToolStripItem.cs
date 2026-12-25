@@ -11,9 +11,9 @@ namespace Hawkynt.NativeForms;
 /// hosting strip (or the drop-down engine) lays it out and paints it. State changes bubble to the
 /// owning collection so the strip repaints without the item ever knowing who displays it.
 /// </summary>
-public abstract class ToolStripItem {
+public abstract partial class ToolStripItem {
   /// <summary>The collection currently holding this item, or <see langword="null"/> while detached.</summary>
-  internal ToolStripItemCollection? Owner { get; set; }
+  internal ToolStripItemCollection? Collection { get; set; }
 
   /// <summary>The caption. <c>&amp;</c> marks the following character as the mnemonic
   /// (<c>&amp;&amp;</c> escapes a literal ampersand).</summary>
@@ -162,7 +162,7 @@ public abstract class ToolStripItem {
   /// <see cref="ToolStrip.ImageList"/> of the strip that hosts it (the only one Windows Forms has), or
   /// <see langword="null"/> for none.</summary>
   public ImageList? ImageList {
-    get => field ?? this.Owner?.ImageList;
+    get => field ?? this.Collection?.ImageList;
     set {
       if (ReferenceEquals(field, value))
         return;
@@ -203,7 +203,7 @@ public abstract class ToolStripItem {
   /// view-model guard greys the item out automatically.
   /// </summary>
   public bool Enabled {
-    get => field && (this.Command?.CanExecute(null) ?? true);
+    get => field && (this.Command?.CanExecute(this.CommandParameter) ?? true);
     set {
       if (field == value)
         return;
@@ -222,15 +222,15 @@ public abstract class ToolStripItem {
   /// <see cref="Size"/>; the height is always the strip's row.
   /// </summary>
   public bool AutoSize {
-    get => field;
+    get => _settings?.AutoSize ?? true;
     set {
-      if (field == value)
+      if (value == this.AutoSize)
         return;
 
-      field = value;
+      this.Settings.AutoSize = value;
       this.NotifyOwner();
     }
-  } = true;
+  }
 
   /// <summary>
   /// The designed size of the item. The strip lays the item out at this width while
@@ -238,19 +238,22 @@ public abstract class ToolStripItem {
   /// otherwise; the height follows the strip's row either way.
   /// </summary>
   public Size Size {
-    get => field;
+    get => _settings?.Size ?? default;
     set {
-      if (field == value)
+      if (value == this.Size)
         return;
 
-      field = value;
+      this.Settings.Size = value;
       if (!this.AutoSize)
         this.NotifyOwner();
     }
   }
 
-  /// <summary>Whether the item occupies space and paints.</summary>
-  public bool Visible {
+  /// <summary>
+  /// Whether the item takes part in its strip: it occupies space and paints when there is room. This is
+  /// the item's own flag, which <see cref="Visible"/> combines with the visibility of the strip.
+  /// </summary>
+  public bool Available {
     get => field;
     set {
       if (field == value)
@@ -258,9 +261,19 @@ public abstract class ToolStripItem {
 
       field = value;
       this.NotifyOwner();
+      this.OnAvailableChanged(EventArgs.Empty);
       this.OnVisibleChanged(EventArgs.Empty);
     }
   } = true;
+
+  /// <summary>
+  /// Whether the item is shown: it is <see cref="Available"/> and the strip control hosting it is visible.
+  /// A detached item, or one in a drop-down, reports its own flag. Setting it sets <see cref="Available"/>.
+  /// </summary>
+  public bool Visible {
+    get => this.Available && (this.Collection?.Host is not Control host || host.Visible);
+    set => this.Available = value;
+  }
 
   private static readonly object _textChangedEvent = new();
   private static readonly object _enabledChangedEvent = new();
@@ -307,7 +320,12 @@ public abstract class ToolStripItem {
   /// <remarks>
   /// This matters most for an icon-only button, which otherwise states nowhere at all what it does.
   /// </remarks>
-  public string? ToolTipText { get; set; }
+  /// <para>With <see cref="AutoToolTip"/> on and no tip text set, the tip is the caption without its
+  /// mnemonic marker, as in Windows Forms.</para>
+  public string? ToolTipText {
+    get => field is { Length: > 0 } || !this.AutoToolTip || this.DisplayText.Length == 0 ? field : this.DisplayText;
+    set;
+  }
 
   /// <summary>Arbitrary user data riding along with the item.</summary>
   public object? Tag { get; set; }
@@ -331,6 +349,7 @@ public abstract class ToolStripItem {
         value.CanExecuteChanged += this.OnCanExecuteChanged;
 
       this.NotifyOwner();
+      this.OnCommandChanged(EventArgs.Empty);
     }
   }
 
@@ -345,8 +364,9 @@ public abstract class ToolStripItem {
 
     this.OnClick(EventArgs.Empty);
     var command = this.Command;
-    if (command is not null && command.CanExecute(null))
-      command.Execute(null);
+    var parameter = this.CommandParameter;
+    if (command is not null && command.CanExecute(parameter))
+      command.Execute(parameter);
   }
 
   /// <summary>Raises <see cref="Click"/>. Subclasses toggle their check state before delegating here.</summary>
@@ -360,10 +380,12 @@ public abstract class ToolStripItem {
     // An AnimatedImage — what the decoders hand back, and what a caller builds for a drawn icon —
     // describes pixels rather than being a bitmap the backend can blit, so it is resolved to its
     // current frame here. Handing it over raw paints nothing at all.
-    if (this.Image is { } direct)
+    if (this.Image is { } image) {
+      var direct = this.KeyTransparent(image);
       return direct is AnimatedImage animated && backend is not null
           ? animated.FrameImage(backend, animated.CurrentFrameIndex(Environment.TickCount64))
           : direct;
+    }
 
     var images = this.ImageList;
     var index = ImageList.ResolveIndex(images, this.ImageIndex, this.ImageKey);
@@ -377,14 +399,14 @@ public abstract class ToolStripItem {
 
   /// <summary>How this item's icon is resampled in its slot: its <see cref="ImageList"/>'s
   /// <see cref="NativeForms.ImageList.Scaling"/>, and <see cref="ImageScaling.Crisp"/> for a direct <see cref="Image"/>.</summary>
-  internal ImageScaling IconScaling => this.Image is null && this.ImageList is { } images ? images.Scaling : ImageScaling.Crisp;
+  internal Drawing.ImageScaling IconScaling => this.Image is null && this.ImageList is { } images ? images.Scaling : Drawing.ImageScaling.Crisp;
 
   /// <summary>Whether this item shows any icon — a direct <see cref="Image"/> or a resolvable
   /// <see cref="ImageIndex"/>/<see cref="ImageKey"/> in the owning <see cref="ImageList"/>.</summary>
   internal bool HasIcon => this.Image is not null || ImageList.ResolveIndex(this.ImageList, this.ImageIndex, this.ImageKey) >= 0;
 
   /// <summary>Tells the owning collection (and thus the hosting strip) that this item changed.</summary>
-  private protected void NotifyOwner() => this.Owner?.NotifyItemChanged();
+  private protected void NotifyOwner() => this.Collection?.NotifyItemChanged();
 
   /// <summary>
   /// Splits the caption into its painted text and mnemonic metadata: the first single <c>&amp;</c>
@@ -426,5 +448,8 @@ public abstract class ToolStripItem {
   }
 
   /// <summary>The command's guard changed; the effective <see cref="Enabled"/> may differ now.</summary>
-  private void OnCanExecuteChanged(object? sender, EventArgs e) => this.NotifyOwner();
+  private void OnCanExecuteChanged(object? sender, EventArgs e) {
+    this.NotifyOwner();
+    this.OnCommandCanExecuteChanged(e);
+  }
 }

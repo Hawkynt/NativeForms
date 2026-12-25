@@ -7,8 +7,19 @@ namespace Hawkynt.NativeForms;
 /// <see cref="Changed"/>, which the hosting strip turns into a repaint — the collection itself never
 /// touches a surface, so the same item tree serves menu bars, drop-downs, toolbars and status bars.
 /// </summary>
+/// <remarks>
+/// Items are also found by their <see cref="ToolStripItem.Name"/>: <c>Items["saveButton"]</c>,
+/// <see cref="ContainsKey"/>, <see cref="IndexOfKey"/> and <see cref="Find"/> compare names ignoring case,
+/// as Windows Forms does.
+/// </remarks>
 public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   private readonly List<ToolStripItem> _items = [];
+
+  /// <summary>Creates a collection that belongs to nothing — a strip or drop-down passes itself instead.</summary>
+  public ToolStripItemCollection() { }
+
+  /// <summary>Creates the collection of <paramref name="host"/>.</summary>
+  internal ToolStripItemCollection(IToolStrip host) => this.Host = host;
 
   /// <summary>Raised when items are added/removed or an item's visual state changes.</summary>
   internal event EventHandler? Changed;
@@ -26,17 +37,25 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
     }
   }
 
+  /// <summary>The strip or drop-down whose items these are, or <see langword="null"/> for a loose list.</summary>
+  internal IToolStrip? Host { get; }
+
   /// <summary>The number of items, including invisible ones.</summary>
   public int Count => _items.Count;
 
   /// <summary>The item at <paramref name="index"/>.</summary>
   public ToolStripItem this[int index] => _items[index];
 
+  /// <summary>The first item whose <see cref="ToolStripItem.Name"/> is <paramref name="key"/> (ignoring case),
+  /// or <see langword="null"/> when there is none.</summary>
+  public ToolStripItem? this[string key] => this.IndexOfKey(key) is var index and >= 0 ? _items[index] : null;
+
   /// <summary>Appends an item.</summary>
   public void Add(ToolStripItem item) {
     ArgumentNullException.ThrowIfNull(item);
+    item.Collection?.Remove(item);
     _items.Add(item);
-    item.Owner = this;
+    this.Adopt(item);
     this.NotifyItemChanged();
   }
 
@@ -44,8 +63,9 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   public void AddRange(params ToolStripItem[] items) {
     ArgumentNullException.ThrowIfNull(items);
     foreach (var item in items) {
+      item.Collection?.Remove(item);
       _items.Add(item);
-      item.Owner = this;
+      this.Adopt(item);
     }
 
     this.NotifyItemChanged();
@@ -54,8 +74,15 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   /// <summary>Inserts an item at <paramref name="index"/>.</summary>
   public void Insert(int index, ToolStripItem item) {
     ArgumentNullException.ThrowIfNull(item);
+    if (item.Collection is { } previous) {
+      if (ReferenceEquals(previous, this) && _items.IndexOf(item) is var at and >= 0 && at < index)
+        --index;
+
+      previous.Remove(item);
+    }
+
     _items.Insert(index, item);
-    item.Owner = this;
+    this.Adopt(item);
     this.NotifyItemChanged();
   }
 
@@ -64,15 +91,22 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
     if (!_items.Remove(item))
       return;
 
-    item.Owner = null;
+    this.Release(item);
     this.NotifyItemChanged();
   }
 
   /// <summary>Removes the item at <paramref name="index"/>.</summary>
   public void RemoveAt(int index) {
-    _items[index].Owner = null;
+    var item = _items[index];
     _items.RemoveAt(index);
+    this.Release(item);
     this.NotifyItemChanged();
+  }
+
+  /// <summary>Removes the first item named <paramref name="key"/>; a no-op when there is none.</summary>
+  public void RemoveByKey(string key) {
+    if (this.IndexOfKey(key) is var index and >= 0)
+      this.RemoveAt(index);
   }
 
   /// <summary>Removes all items.</summary>
@@ -80,15 +114,58 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
     if (_items.Count == 0)
       return;
 
-    foreach (var item in _items)
-      item.Owner = null;
-
+    var removed = _items.ToArray();
     _items.Clear();
+    foreach (var item in removed)
+      this.Release(item);
+
     this.NotifyItemChanged();
   }
 
   /// <summary>The index of <paramref name="item"/>, or -1 when it is not present.</summary>
   public int IndexOf(ToolStripItem item) => _items.IndexOf(item);
+
+  /// <summary>Whether <paramref name="item"/> is in the collection.</summary>
+  public bool Contains(ToolStripItem item) => _items.Contains(item);
+
+  /// <summary>Whether an item is named <paramref name="key"/> (ignoring case).</summary>
+  public bool ContainsKey(string? key) => this.IndexOfKey(key) >= 0;
+
+  /// <summary>The index of the first item named <paramref name="key"/> (ignoring case), or -1.</summary>
+  public int IndexOfKey(string? key) {
+    if (string.IsNullOrEmpty(key))
+      return -1;
+
+    for (var i = 0; i < _items.Count; ++i)
+      if (string.Equals(_items[i].Name, key, StringComparison.OrdinalIgnoreCase))
+        return i;
+
+    return -1;
+  }
+
+  /// <summary>
+  /// Every item named <paramref name="key"/> (ignoring case), in order; with
+  /// <paramref name="searchAllChildren"/> the drop-down items of each item are searched too, depth first.
+  /// </summary>
+  public ToolStripItem[] Find(string key, bool searchAllChildren) {
+    ArgumentException.ThrowIfNullOrEmpty(key);
+    var found = new List<ToolStripItem>();
+    Collect(this, key, searchAllChildren, found);
+    return [.. found];
+
+    static void Collect(ToolStripItemCollection items, string key, bool deep, List<ToolStripItem> found) {
+      foreach (var item in items._items) {
+        if (string.Equals(item.Name, key, StringComparison.OrdinalIgnoreCase))
+          found.Add(item);
+
+        if (deep && item is ToolStripDropDownItem { HasDropDownItems: true } parent)
+          Collect(parent.DropDownItems, key, deep, found);
+      }
+    }
+  }
+
+  /// <summary>Copies the items into <paramref name="array"/> starting at <paramref name="index"/>.</summary>
+  public void CopyTo(ToolStripItem[] array, int index) => _items.CopyTo(array, index);
 
   /// <inheritdoc/>
   public IEnumerator<ToolStripItem> GetEnumerator() => _items.GetEnumerator();
@@ -104,4 +181,38 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
 
   /// <summary>Tells the hosting strip a live item's text changed, so it announces it.</summary>
   internal void NotifyLiveRegion(ToolStripStatusLabel item) => this.LiveRegionChanged?.Invoke(this, item);
+
+  /// <summary>
+  /// Moves <paramref name="item"/> from whatever collection holds it to <paramref name="index"/> here (the
+  /// end for -1) — the move <see cref="ToolStripManager.Merge(IToolStrip, IToolStrip)"/> makes. Returns the
+  /// index it landed on.
+  /// </summary>
+  internal int MoveIn(ToolStripItem item, int index = -1) {
+    if (index < 0 || index > _items.Count)
+      index = _items.Count;
+
+    this.Insert(index, item);
+    return _items.IndexOf(item);
+  }
+
+  /// <summary>Takes <paramref name="item"/> in: it now belongs here, and its strip hears of it.</summary>
+  private void Adopt(ToolStripItem item) {
+    var before = item.Owner;
+    item.Collection = this;
+    this.Host?.OnItemAdded(item);
+    if (!ReferenceEquals(before, item.Owner))
+      item.RaiseOwnerChanged();
+  }
+
+  /// <summary>Lets <paramref name="item"/> go after it left the list.</summary>
+  private void Release(ToolStripItem item) {
+    if (!ReferenceEquals(item.Collection, this))
+      return;
+
+    var before = item.Owner;
+    item.Collection = null;
+    this.Host?.OnItemRemoved(item);
+    if (before is not null)
+      item.RaiseOwnerChanged();
+  }
 }

@@ -134,6 +134,26 @@ public sealed class AnimatedImage : IImage {
     return _grayImages[index] ??= backend.CreateImage(_decoded.Width, _decoded.Height, Grayscale(_decoded.Frames[index].Argb));
   }
 
+  /// <summary>
+  /// A copy whose pixels of colour <paramref name="key"/> (compared without alpha) are fully transparent —
+  /// the colour-key transparency of classic toolbar bitmaps (<c>ToolStripItem.ImageTransparentColor</c>).
+  /// </summary>
+  internal AnimatedImage WithTransparentKey(System.Drawing.Color key) {
+    var rgb = key.ToArgb() & 0x00FFFFFF;
+    var frames = new ImageFrame[_decoded.Frames.Count];
+    for (var f = 0; f < frames.Length; ++f) {
+      var source = _decoded.Frames[f];
+      var argb = (int[])source.Argb.Clone();
+      for (var i = 0; i < argb.Length; ++i)
+        if ((argb[i] & 0x00FFFFFF) == rgb)
+          argb[i] = 0;
+
+      frames[f] = new(argb, source.DelayMilliseconds);
+    }
+
+    return new(new DecodedImage(_decoded.Width, _decoded.Height, frames, _decoded.LoopCount));
+  }
+
   /// <inheritdoc/>
   public void Dispose() => this.DisposeImages();
 

@@ -897,9 +897,9 @@ internal sealed class WinFormsConversionTests {
 
     Assert.Multiple(() => {
       Assert.That(converted.Split('\n').Select(l => l.TrimStart()), Has.None.StartsWith("#if"), converted);
-      // Only the item names stay behind, as for every tool strip item: the toolkit's items have none.
-      Assert.That(result.Files["Finder.cs"].Split('\n').Where(l => l.Contains("this.stage") || l.Contains("this.query")).Select(l => l.Trim()),
-        Is.EqualTo(new[] { "this.stage.Name = \"stage\";", "this.query.Name = \"query\";" }), result.Files["Finder.cs"]);
+      // Nothing stays behind: the toolkit's items carry a Name too (#460).
+      Assert.That(result.Files["Finder.cs"].Split('\n').Where(l => l.Contains("this.stage") || l.Contains("this.query")), Is.Empty, result.Files["Finder.cs"]);
+      Assert.That(converted, Does.Contain("this.stage.Name = \"stage\";").And.Contain("this.query.Name = \"query\";"));
       Assert.That(converted, Does.Contain("new global::Hawkynt.NativeForms.ToolStripComboBox()").And.Contain("new global::Hawkynt.NativeForms.ToolStripTextBox()"));
       Assert.That(converted, Does.Contain("ContentAlignment.MiddleRight"));
       Assert.That(converted, Does.Contain("stage.SelectedIndexChanged +=").And.Contain("query.TextChanged +=").And.Contain("query.KeyDown +="));
@@ -1984,6 +1984,101 @@ internal sealed class WinFormsConversionTests {
     var doc = DesignDocument.Parse(converted);
     Assert.That(doc.Diagnostics.Where(d => d.IsError), Is.Empty, converted);
     Assert.That(doc.Write(), Is.EqualTo(converted));
+  }
+
+  [Test]
+  public void Given_a_tool_strip_with_layout_merge_and_item_appearance_Then_every_member_maps_and_the_designer_replays_them() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Shell.Designer.cs"] = """
+        namespace Store;
+        partial class Shell {
+          private void InitializeComponent() {
+            this.bar = new System.Windows.Forms.ToolStrip();
+            this.save = new System.Windows.Forms.ToolStripButton();
+            this.help = new System.Windows.Forms.ToolStripButton();
+            this.SuspendLayout();
+            this.bar.AllowItemReorder = true;
+            this.bar.AllowMerge = false;
+            this.bar.CanOverflow = false;
+            this.bar.GripMargin = new System.Windows.Forms.Padding(3);
+            this.bar.GripStyle = System.Windows.Forms.ToolStripGripStyle.Visible;
+            this.bar.ImageScalingSize = new System.Drawing.Size(24, 24);
+            this.bar.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.save, this.help });
+            this.bar.LayoutStyle = System.Windows.Forms.ToolStripLayoutStyle.Flow;
+            this.bar.RenderMode = System.Windows.Forms.ToolStripRenderMode.System;
+            this.bar.ShowItemToolTips = false;
+            this.bar.Stretch = true;
+            this.bar.TextDirection = System.Windows.Forms.ToolStripTextDirection.Vertical90;
+            this.bar.ItemClicked += new System.Windows.Forms.ToolStripItemClickedEventHandler(this.BarClicked);
+            this.bar.ItemAdded += new System.Windows.Forms.ToolStripItemEventHandler(this.BarChanged);
+            this.bar.LayoutCompleted += new System.EventHandler(this.Laid);
+            this.save.AccessibleName = "Save file";
+            this.save.AutoToolTip = false;
+            this.save.BackColor = System.Drawing.Color.Yellow;
+            this.save.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.save.DoubleClickEnabled = true;
+            this.save.ImageAlign = System.Drawing.ContentAlignment.TopLeft;
+            this.save.ImageScaling = System.Windows.Forms.ToolStripItemImageScaling.None;
+            this.save.ImageTransparentColor = System.Drawing.Color.Magenta;
+            this.save.Margin = new System.Windows.Forms.Padding(1, 2, 3, 4);
+            this.save.MergeAction = System.Windows.Forms.MergeAction.Insert;
+            this.save.MergeIndex = 2;
+            this.save.Name = "save";
+            this.save.Overflow = System.Windows.Forms.ToolStripItemOverflow.Always;
+            this.save.Text = "Save";
+            this.save.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageAboveText;
+            this.save.MouseHover += new System.EventHandler(this.Hovered);
+            this.save.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Pressed);
+            this.help.Alignment = System.Windows.Forms.ToolStripItemAlignment.Right;
+            this.help.Name = "help";
+            this.help.Text = "Help";
+            this.help.TextDirection = System.Windows.Forms.ToolStripTextDirection.Horizontal;
+            this.Controls.Add(this.bar);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.ToolStrip bar;
+          private System.Windows.Forms.ToolStripButton save;
+          private System.Windows.Forms.ToolStripButton help;
+        }
+        """,
+      ["Shell.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Shell : Form {
+          public Shell() { InitializeComponent(); }
+          private void BarClicked(object sender, ToolStripItemClickedEventArgs e) { _ = e.ClickedItem; }
+          private void BarChanged(object sender, ToolStripItemEventArgs e) { _ = e.Item; }
+          private void Laid(object sender, EventArgs e) {}
+          private void Hovered(object sender, EventArgs e) {}
+          private void Pressed(object sender, MouseEventArgs e) { _ = e.X; }
+          public void MergeWith(ToolStrip child) { ToolStripManager.Merge(child, bar); ToolStripManager.RevertMerge(bar); }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Shell.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.That(converted.Split('\n').Select(l => l.TrimStart()), Has.None.StartsWith("#if"), converted);
+
+    var scene = DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog);
+    var bar = (ToolStrip)scene.Find("bar")!;
+    var save = (ToolStripButton)bar.Items[0];
+    var help = (ToolStripButton)bar.Items[1];
+    Assert.Multiple(() => {
+      Assert.That((bar.AllowItemReorder, bar.AllowMerge, bar.CanOverflow, bar.ShowItemToolTips, bar.Stretch), Is.EqualTo((true, false, false, false, true)));
+      Assert.That((bar.GripStyle, bar.GripMargin), Is.EqualTo((ToolStripGripStyle.Visible, new Padding(3))));
+      Assert.That(bar.ImageScalingSize, Is.EqualTo(new Size(24, 24)));
+      Assert.That((bar.LayoutStyle, bar.RenderMode, bar.TextDirection), Is.EqualTo((ToolStripLayoutStyle.Flow, ToolStripRenderMode.System, ToolStripTextDirection.Vertical90)));
+      Assert.That((save.Name, save.AccessibleName, save.AutoToolTip, save.DoubleClickEnabled), Is.EqualTo(("save", "Save file", false, true)));
+      Assert.That((save.BackColor, save.ImageTransparentColor), Is.EqualTo((Color.Yellow, Color.Magenta)));
+      Assert.That((save.DisplayStyle, save.ImageScaling, save.Overflow), Is.EqualTo((ToolStripItemDisplayStyle.Text, ToolStripItemImageScaling.None, ToolStripItemOverflow.Always)));
+      Assert.That((save.ImageAlign, save.TextImageRelation), Is.EqualTo((Hawkynt.NativeForms.Drawing.ContentAlignment.TopLeft, Hawkynt.NativeForms.Drawing.TextImageRelation.ImageAboveText)));
+      Assert.That(save.Margin, Is.EqualTo(new Padding(1, 2, 3, 4)));
+      Assert.That((save.MergeAction, save.MergeIndex), Is.EqualTo((MergeAction.Insert, 2)));
+      Assert.That((help.Alignment, help.TextDirection), Is.EqualTo((ToolStripItemAlignment.Right, ToolStripTextDirection.Horizontal)));
+      Assert.That(bar.Items["help"], Is.SameAs(help));
+    });
   }
 
   internal static void Compile(IReadOnlyDictionary<string, string> files) {

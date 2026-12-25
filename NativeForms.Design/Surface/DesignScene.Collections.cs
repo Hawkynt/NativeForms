@@ -120,12 +120,7 @@ public sealed partial class DesignScene {
       return;
     }
 
-    var collection = control switch {
-      MenuStrip menu => menu.Items,
-      ToolStrip tools => tools.Items,
-      StatusStrip status => status.Items,
-      _ => null,
-    };
+    var collection = control is ToolStripBase strip ? strip.Items : null;
     if (path == "Items" && collection is not null)
       this.AddStripItem(collection, component);
   }
@@ -219,6 +214,30 @@ public sealed partial class DesignScene {
         case "IntegralHeight" when item is ToolStripComboBox combo && TryConvert<bool>(p.Value, out var integral): combo.IntegralHeight = integral; break;
         case "FlatStyle" when item is ToolStripComboBox combo && TryConvert<FlatStyle>(p.Value, out var flat): combo.FlatStyle = flat; break;
         case "Sorted" when item is ToolStripComboBox combo && TryConvert<bool>(p.Value, out var sorted): combo.Sorted = sorted; break;
+        case "Name" when TryConvert<string>(p.Value, out var name): item.Name = name; break;
+        case "Visible" when TryConvert<bool>(p.Value, out var visible): item.Available = visible; break;
+        case "Available" when TryConvert<bool>(p.Value, out var available): item.Available = available; break;
+        case "DisplayStyle" when TryConvert<ToolStripItemDisplayStyle>(p.Value, out var display): item.DisplayStyle = display; break;
+        case "Alignment" when TryConvert<ToolStripItemAlignment>(p.Value, out var side): item.Alignment = side; break;
+        case "ImageAlign" when TryConvert<Drawing.ContentAlignment>(p.Value, out var align): item.ImageAlign = align; break;
+        case "TextAlign" when TryConvert<Drawing.ContentAlignment>(p.Value, out var align): item.TextAlign = align; break;
+        case "TextImageRelation" when TryConvert<Drawing.TextImageRelation>(p.Value, out var relation): item.TextImageRelation = relation; break;
+        case "ImageScaling" when TryConvert<ToolStripItemImageScaling>(p.Value, out var scaling): item.ImageScaling = scaling; break;
+        case "ImageTransparentColor" when TryConvert<System.Drawing.Color>(p.Value, out var color): item.ImageTransparentColor = color; break;
+        case "Overflow" when TryConvert<ToolStripItemOverflow>(p.Value, out var overflow): item.Overflow = overflow; break;
+        case "AutoToolTip" when TryConvert<bool>(p.Value, out var auto): item.AutoToolTip = auto; break;
+        case "DoubleClickEnabled" when TryConvert<bool>(p.Value, out var twice): item.DoubleClickEnabled = twice; break;
+        case "BackColor" when TryConvert<System.Drawing.Color>(p.Value, out var color): item.BackColor = color; break;
+        case "ForeColor" when TryConvert<System.Drawing.Color>(p.Value, out var color): item.ForeColor = color; break;
+        case "Margin" when TryConvert<Padding>(p.Value, out var margin): item.Margin = margin; break;
+        case "Padding" when TryConvert<Padding>(p.Value, out var padding): item.Padding = padding; break;
+        case "MergeAction" when TryConvert<MergeAction>(p.Value, out var merge): item.MergeAction = merge; break;
+        case "MergeIndex" when TryConvert<int>(p.Value, out var index): item.MergeIndex = index; break;
+        case "TextDirection" when TryConvert<ToolStripTextDirection>(p.Value, out var direction): item.TextDirection = direction; break;
+        case "RightToLeft" when TryConvert<RightToLeft>(p.Value, out var rtl): item.RightToLeft = rtl; break;
+        case "AccessibleName" when TryConvert<string>(p.Value, out var accessible): item.AccessibleName = accessible; break;
+        case "AccessibleDescription" when TryConvert<string>(p.Value, out var description): item.AccessibleDescription = description; break;
+        case "AccessibleRole" when TryConvert<AccessibleRole>(p.Value, out var role): item.AccessibleRole = role; break;
       }
     if (item is ToolStripDropDownItem parent)
       foreach (var op in component.Operations)

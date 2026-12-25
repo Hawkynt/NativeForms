@@ -272,7 +272,7 @@ public partial class Ribbon : OwnerDrawnControl {
     return false;
 
     static bool TryFire(RibbonItem item, Keys keyData) {
-      if (item.ShortcutKeys != keyData || !item.Visible || !item.Enabled)
+      if (item.ShortcutKeys != keyData || !item.Available || !item.Enabled)
         return false;
 
       item.PerformClick();
@@ -449,7 +449,7 @@ public partial class Ribbon : OwnerDrawnControl {
     count = 0;
     isLarge = false;
     var items = group.Items;
-    while (cursor < items.Count && (items[cursor] is not RibbonItem || !items[cursor].Visible))
+    while (cursor < items.Count && (items[cursor] is not RibbonItem || !items[cursor].Available))
       ++cursor;
 
     if (cursor >= items.Count)
@@ -465,7 +465,7 @@ public partial class Ribbon : OwnerDrawnControl {
 
     var width = 0;
     while (cursor < items.Count && count < _SmallRowsPerColumn) {
-      if (items[cursor] is not RibbonItem item || !item.Visible) {
+      if (items[cursor] is not RibbonItem item || !item.Available) {
         ++cursor;
         continue;
       }

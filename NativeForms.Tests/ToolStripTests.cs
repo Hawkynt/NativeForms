@@ -323,7 +323,7 @@ internal sealed class ToolStripTests {
   [Test]
   public void An_item_without_tooltip_text_never_arms_the_delay() {
     var strip = CreateStrip(out var canvas, out var backend);
-    strip.Items.Add(new ToolStripButton("Run"));
+    strip.Items.Add(new ToolStripButton("Run") { AutoToolTip = false });
 
     canvas.RaiseMouseMove(5, 5);
 

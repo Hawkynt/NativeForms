@@ -1,0 +1,25 @@
+namespace Hawkynt.NativeForms;
+
+/// <summary>
+/// Anything that hosts a strip of items: the bars (<see cref="ToolStrip"/>, <see cref="MenuStrip"/>,
+/// <see cref="StatusStrip"/>) and the drop-downs (<see cref="ToolStripDropDown"/>, <see cref="ContextMenuStrip"/>).
+/// It is what <see cref="ToolStripItem.Owner"/> answers and what <see cref="ToolStripManager.Merge(IToolStrip, IToolStrip)"/>
+/// merges, so a child window's menu bar merges into its parent's whatever kind of strip either is.
+/// </summary>
+public interface IToolStrip {
+  /// <summary>The hosted items.</summary>
+  ToolStripItemCollection Items { get; }
+
+  /// <summary>Whether <see cref="ToolStripManager.Merge(IToolStrip, IToolStrip)"/> may merge this strip,
+  /// as source or as target.</summary>
+  bool AllowMerge { get; }
+
+  /// <summary>Called after <paramref name="item"/> joined <see cref="Items"/>.</summary>
+  internal void OnItemAdded(ToolStripItem item) { }
+
+  /// <summary>Called after <paramref name="item"/> left <see cref="Items"/>.</summary>
+  internal void OnItemRemoved(ToolStripItem item) { }
+
+  /// <summary>The merges applied to this strip as a target, newest last; created on the first merge.</summary>
+  internal List<ToolStripManager.MergeRecord>? MergeHistory { get; set; }
+}

@@ -29,7 +29,7 @@ public class ToolStripStatusLabel : ToolStripLabel {
   protected override void OnTextChanged(EventArgs e) {
     base.OnTextChanged(e);
     if (this.LiveSetting != AutomationLiveSetting.Off)
-      this.Owner?.NotifyLiveRegion(this);
+      this.Collection?.NotifyLiveRegion(this);
   }
 
   /// <summary>Whether this panel stretches to absorb the width the fixed panels leave unused.</summary>

@@ -95,6 +95,16 @@ public interface IGraphics {
   void PopClip();
 
   /// <summary>
+  /// Draws one line of text turned a quarter, centred in <paramref name="bounds"/>: reading top to bottom
+  /// when <paramref name="clockwise"/>, bottom to top otherwise — the vertical captions of a strip
+  /// (<c>ToolStripTextDirection.Vertical90</c>/<c>Vertical270</c>). The box is the turned text's: as wide as
+  /// a line is tall. The shipped backends turn the text; the default draws it level, centred, so a surface
+  /// that cannot turn text still shows it.
+  /// </summary>
+  void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise)
+      => this.DrawText(text, font, color, bounds, ContentAlignment.MiddleCenter);
+
+  /// <summary>
   /// Draws text within <paramref name="bounds"/>, shortening it first as <paramref name="trimming"/>
   /// asks when it is wider than the rectangle.
   /// </summary>

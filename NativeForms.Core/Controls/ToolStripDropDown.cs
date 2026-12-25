@@ -19,15 +19,22 @@ namespace Hawkynt.NativeForms;
 /// one go is to cancel a close whose reason is <see cref="ToolStripDropDownCloseReason.ItemClicked"/>.
 /// </remarks>
 [DesignerBrowsable(false)]
-public class ToolStripDropDown : Component {
+public class ToolStripDropDown : Component, IToolStrip {
   private MenuDropDown? _engine;
   private IPlatformBackend? _backend;
 
   /// <summary>Creates an empty drop-down.</summary>
-  public ToolStripDropDown() => this.Items = new();
+  public ToolStripDropDown() => this.Items = new(this);
 
   /// <summary>The items the drop-down lists.</summary>
   public ToolStripItemCollection Items { get; }
+
+  /// <summary>Whether <see cref="ToolStripManager.Merge(IToolStrip, IToolStrip)"/> may merge this drop-down's
+  /// items. Defaults to <see langword="true"/>.</summary>
+  public bool AllowMerge { get; set; } = true;
+
+  /// <inheritdoc/>
+  List<ToolStripManager.MergeRecord>? IToolStrip.MergeHistory { get; set; }
 
   /// <summary>The item whose drop-down this is, or <see langword="null"/> for a free-standing one such
   /// as a context menu.</summary>

@@ -127,6 +127,7 @@ internal static partial class CocoaNative {
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextRestoreGState(nint context);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextTranslateCTM(nint context, double tx, double ty);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextScaleCTM(nint context, double sx, double sy);
+  [LibraryImport(_CoreGraphics)] internal static partial void CGContextRotateCTM(nint context, double angle);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextSetRGBFillColor(nint context, double r, double g, double b, double a);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextSetRGBStrokeColor(nint context, double r, double g, double b, double a);
   [LibraryImport(_CoreGraphics)] internal static partial void CGContextSetLineWidth(nint context, double width);

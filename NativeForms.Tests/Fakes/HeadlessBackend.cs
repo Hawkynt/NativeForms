@@ -2068,6 +2068,12 @@ internal sealed class RecordingGraphics : IGraphics {
     this.TextRects.Add((text, bounds));
   }
 
+  public void DrawTextRotated(string text, Font font, Color color, Rectangle bounds, bool clockwise) {
+    this.Record($"vtext \"{text}\" {Hex(color)} {(clockwise ? "cw" : "ccw")} @{bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}", bounds);
+    this.TextDraws.Add((text, font));
+    this.TextRects.Add((text, bounds));
+  }
+
   /// <summary>Records <c>image WxH @x,y,w,h m11,m12,m21,m22,dx,dy</c>.</summary>
   public void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, System.Numerics.Matrix3x2 transform) {
     this.DrawnScalings.Add(scaling);

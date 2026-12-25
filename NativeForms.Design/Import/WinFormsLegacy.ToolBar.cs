@@ -218,6 +218,8 @@ internal static partial class WinFormsLegacy {
           if (type == "ToolStripSeparator" && member is not ("" or "Visible" or "Enabled" or "Tag" or "Name"))
             return [];
           switch (member) {
+            case "" when value is ObjectCreationExpressionSyntax && type != "ToolStripSeparator":
+              return [statement.ToString(), $"this.{field}.AutoToolTip = false;"];
             case "Style":
               var style = Member(value);
               this.Record(statement, $"{field}.Style", style switch {

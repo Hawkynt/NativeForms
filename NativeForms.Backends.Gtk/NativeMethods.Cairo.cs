@@ -220,6 +220,10 @@ internal static partial class NativeMethods {
   [LibraryImport(Cairo)]
   internal static partial void cairo_scale(nint cr, double sx, double sy);
 
+  /// <summary>Rotates the coordinate system by <paramref name="angle"/> radians (clockwise on a y-down surface).</summary>
+  [LibraryImport(Cairo)]
+  internal static partial void cairo_rotate(nint cr, double angle);
+
   // --- Pango text layout ----------------------------------------------------------------------
 
   /// <summary>Creates a <c>PangoLayout</c> wired to the Cairo context's font options and resolution.</summary>
