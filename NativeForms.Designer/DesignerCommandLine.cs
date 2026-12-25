@@ -235,8 +235,11 @@ public sealed record DesignerCommandLine(string? File, string? Project, bool Sho
   private static int? LegacyCodePage(string value) {
     System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
     try {
-      var encoding = int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number)
-        ? System.Text.Encoding.GetEncoding(number) : System.Text.Encoding.GetEncoding(value.Trim());
+      var numbered = int.TryParse(value, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var number);
+      var encoding = numbered ? System.Text.Encoding.GetEncoding(number) : System.Text.Encoding.GetEncoding(value.Trim());
+      // 0 to 3 stand for the system's own code pages (0 is UTF-8 on .NET, the ANSI code page on Windows): no fixed choice.
+      if (numbered && encoding.CodePage != number)
+        return null;
       return encoding is System.Text.UTF8Encoding or System.Text.UnicodeEncoding or System.Text.UTF32Encoding || encoding.CodePage == 65000 ? null : encoding.CodePage;
     } catch (Exception e) when (e is ArgumentException or NotSupportedException) {
       return null;

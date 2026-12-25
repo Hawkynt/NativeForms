@@ -64,6 +64,7 @@ internal sealed class ImportCommandTests {
   [TestCase("import", "App.csproj", "--code-page")]
   [TestCase("import", "App.csproj", "--code-page", "klingon")]
   [TestCase("import", "App.csproj", "--code-page=0")]
+  [TestCase("import", "App.csproj", "--code-page=1")]
   [TestCase("import", "App.csproj", "--code-page", "65001")]
   [TestCase("import", "App.csproj", "--out")]
   [TestCase("import", "App.csproj", "--out", "--no-build")]
