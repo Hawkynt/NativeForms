@@ -1154,7 +1154,9 @@ strategy (may differ per platform; note exceptions inline).
         row-header and column-header selection, Ctrl/Shift cell rectangles, Left/Right, `SelectAll`/Ctrl+A,
         `ClearSelection`, `IsCellSelected`, `SelectedCellAddresses`) and `ClipboardCopyMode` header text
         and row header cells (`DataGridViewSelectionModeTests`); [x] `SelectedRows`/`SelectedCells`/`SelectedColumns` in the WinForms
-        order over row and cell views, `DataGridViewColumn.Name` (`DataGridViewSelectedCollectionsTests`)
+        order over row and cell views, `DataGridViewColumn.Name` (`DataGridViewSelectedCollectionsTests`);
+        [x] column `Visible`, `ToolTipText`, `Tag`, the check column's `ThreeState`/`TrueValue`/`FalseValue`/`IndeterminateValue`
+        and the button and link caption (`Text`, `UseColumnTextForValue`) (#449, `DataGridViewColumnMembersTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter

@@ -239,8 +239,11 @@ Core members:
 | `SortComparison` | `Comparison<object?>?` | `null` | Row-item comparison used when this column sorts; `null` compares the `ValueSelector` values. |
 | `SortMode` | `DataGridViewColumnSortMode` | `NotSortable` | `Automatic` makes a header click toggle ascending/descending. |
 | `TextImageRelation` | `TextImageRelation` | `ImageBeforeText` | Where the `ImageSelector` icon sits relative to the cell text. Side-by-side relations keep the column's `Alignment` governing the text; the stacked relations centre it. |
+| `Tag` | `object?` | `null` | Data of the caller's own. |
+| `ToolTipText` | `string` | `""` | The column header's tip, shown while `ShowCellToolTips` is on. |
 | `TooltipSelector` | `Func<object?, string?>?` | `null` | Per-cell tooltip text, surfaced through `GetCellTooltip`. |
 | `ValueSelector` | `Func<object?, object?>` | ctor | Maps a row item to the cell value, rendered via `ToString()`. |
+| `Visible` | `bool` | `true` | A hidden column takes no space, paints, hit-tests and copies nothing; the current cell leaves it. |
 | `ValueType` | `Type?` | `null` | The type a text edit stores: the text is converted to it (with the cell's `FormatProvider` and `NullValue`) and stored through `ValueSetter`; it is `CellParsing`'s `DesiredType`. `null` stores the text through `TextSetter`. |
 | `Width` | `int` | `100` | Column width in pixels. |
 
@@ -250,10 +253,12 @@ Kind-specific content and editing members:
 |---|---|---|---|
 | `CheckedItemsSelector` | `Func<object?, IReadOnlyList<object?>>?` | `CheckedListBox`, multi-select `ListBox` | The items currently in the cell's set. Their display texts, joined with `", "`, are the closed cell's text — cached per row, so this never runs on the paint path. |
 | `CheckedItemsSetter` | `Action<object?, IReadOnlyList<object?>>?` | `CheckedListBox`, multi-select `ListBox` | Writes the whole picked set back. The grid hands over a freshly allocated array in `ItemsSelector` order and keeps no reference to it. |
-| `CheckedSelector` | `Func<object?, bool>?` | `Check` | The cell's check state; unset renders unchecked. |
-| `CheckedSetter` | `Action<object?, bool>?` | `Check` | Writes the toggled state back on click unless the cell is read-only; `null` makes the glyph display-only. |
+| `CheckedSelector` | `Func<object?, bool>?` | `Check` | The cell's check state. Unset, the cell reads its value the WinForms way: a `bool` or `CheckState`, else `TrueValue`, `FalseValue` or `IndeterminateValue`; anything else is unchecked. |
+| `CheckedSetter` | `Action<object?, bool>?` | `Check` | Writes the toggled state back on click unless the cell is read-only; `null` with a `CheckedSelector` makes the glyph display-only, and with neither the click stores the next state's value (`TrueValue`/`FalseValue`/`IndeterminateValue`, else a `CheckState` or `bool`) through the cell, as an unbound row does. |
+| `ThreeState` / `TrueValue` / `FalseValue` / `IndeterminateValue` | `bool` / `object?` | `Check` | A third, indeterminate state (a click cycles unchecked, checked, indeterminate) and the cell values that stand for each state. |
 | `ColorSelector` / `ColorSetter` | `Func<object?, Color>?` / `Action<object?, Color>?` | `Color` | The swatch color and the write-back of the picked color; both are required for the cell to edit. |
 | `DateSelector` / `DateSetter` | `Func<object?, DateTime>?` / `Action<object?, DateTime>?` | `DateTime` | Seed and write-back of the popup calendar; the picked day keeps the seed's time of day. |
+| `Text` / `UseColumnTextForValue` | `string?` / `bool` | `Button`, `Link` | A fixed caption every cell shows instead of its own value while `UseColumnTextForValue` is on. |
 | `EnabledSelector` | `Func<object?, bool>?` | `Button` | Whether the button is enabled; `null` means always. Disabled buttons grey their text and raise no `CellContentClick`. |
 | `ImagesSelector` | `Func<object?, IReadOnlyList<IImage>>?` | `MultiImage` | The icons painted side by side. Return a cached list — the selector runs on the paint path. |
 | `ItemDisplaySelector` | `Func<object?, string>?` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | A choice's display text in the popup. `null` falls back to `ToString()`. For the two list kinds it also shapes the closed cell's text, so writing it drops the cached display text. |

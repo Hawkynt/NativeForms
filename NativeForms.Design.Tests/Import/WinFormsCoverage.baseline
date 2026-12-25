@@ -2,11 +2,11 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 78
-members mapped: 1330
+members mapped: 1341
 members not mapped: 107
-members unsupported: 114
-types mapped: 89
-types partial: 20
+members unsupported: 103
+types mapped: 92
+types partial: 17
 types unsupported: 9
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -147,22 +147,13 @@ member DataGridView.RowUnshared: not mapped
 member DataGridView.Scroll: not mapped
 member DataGridViewBand.ContextMenuStrip: unsupported
 member DataGridViewBand.Frozen: unsupported
-member DataGridViewButtonColumn.Text: unsupported
-member DataGridViewButtonColumn.UseColumnTextForButtonValue: unsupported
 member DataGridViewCell.ContextMenuStrip: unsupported
 member DataGridViewCell.Style: unsupported
 member DataGridViewCell.Tag: unsupported
 member DataGridViewCellStyle.DataSourceNullValue: unsupported
-member DataGridViewCheckBoxColumn.FalseValue: unsupported
-member DataGridViewCheckBoxColumn.IndeterminateValue: unsupported
-member DataGridViewCheckBoxColumn.ThreeState: unsupported
-member DataGridViewCheckBoxColumn.TrueValue: unsupported
 member DataGridViewColumn.CellTemplate: unsupported
 member DataGridViewColumn.DataPropertyName: unsupported
 member DataGridViewColumn.HeaderCell: unsupported
-member DataGridViewColumn.Tag: unsupported
-member DataGridViewColumn.ToolTipText: unsupported
-member DataGridViewColumn.Visible: unsupported
 member DataGridViewComboBoxColumn.AutoComplete: unsupported
 member DataGridViewComboBoxColumn.DataSource: unsupported
 member DataGridViewComboBoxColumn.DisplayMember: unsupported
@@ -182,8 +173,6 @@ member DataGridViewImageColumn.Icon: unsupported
 member DataGridViewImageColumn.Image: unsupported
 member DataGridViewImageColumn.ImageLayout: unsupported
 member DataGridViewImageColumn.ValuesAreIcons: unsupported
-member DataGridViewLinkColumn.Text: unsupported
-member DataGridViewLinkColumn.UseColumnTextForLinkValue: unsupported
 member DataGridViewTextBoxColumn.MaxInputLength: unsupported
 member DataGridViewTextBoxEditingControl.EditingControlDataGridView: not mapped
 member DataGridViewTextBoxEditingControl.EditingControlFormattedValue: not mapped
@@ -236,15 +225,12 @@ type DataGridBoolColumn: partial
 type DataGridTableStyle: partial
 type DataGridTextBox: unsupported
 type DataGridView: partial
-type DataGridViewButtonColumn: partial
 type DataGridViewCell: partial
 type DataGridViewCellStyle: partial
-type DataGridViewCheckBoxColumn: partial
 type DataGridViewColumn: partial
 type DataGridViewComboBoxColumn: partial
 type DataGridViewComboBoxEditingControl: unsupported
 type DataGridViewImageColumn: partial
-type DataGridViewLinkColumn: partial
 type DataGridViewTextBoxColumn: partial
 type DataGridViewTextBoxEditingControl: unsupported
 type ErrorProvider: partial

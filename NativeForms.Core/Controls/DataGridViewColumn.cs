@@ -280,6 +280,65 @@ public sealed class DataGridViewColumn {
   /// rest underneath them.</summary>
   public bool Frozen { get; set; }
 
+  /// <summary>Whether the column shows. A hidden column takes no space, paints, hit-tests and copies nothing, and the
+  /// current cell leaves it, as in WinForms. Defaults to <see langword="true"/>.</summary>
+  public bool Visible {
+    get => !field;
+    set {
+      if (field == !value)
+        return;
+
+      field = !value;
+      this.DataGridView?.OnColumnVisibilityChanged(this);
+    }
+  }
+
+  /// <summary>The tip the column header shows while the pointer rests on it (with
+  /// <see cref="DataGridView.ShowCellToolTips"/>); empty for none.</summary>
+  public string ToolTipText { get; set => field = value ?? string.Empty; } = string.Empty;
+
+  /// <summary>Data of the caller's own.</summary>
+  public object? Tag { get; set; }
+
+  /// <summary>
+  /// Whether a <see cref="DataGridViewColumnKind.Check"/> cell has an indeterminate third state: a click then cycles
+  /// unchecked, checked, indeterminate, and a cell that stores its state (no <see cref="CheckedSetter"/>) stores a
+  /// <see cref="CheckState"/> unless the values below are set.
+  /// </summary>
+  public bool ThreeState { get; set; }
+
+  /// <summary>The cell value a <see cref="DataGridViewColumnKind.Check"/> cell without <see cref="CheckedSelector"/>
+  /// shows checked, and stores when checked; <see langword="null"/> stands for <see langword="true"/>.</summary>
+  public object? TrueValue { get; set; }
+
+  /// <summary>The cell value a check cell shows unchecked, and stores when unchecked; <see langword="null"/> stands
+  /// for <see langword="false"/>.</summary>
+  public object? FalseValue { get; set; }
+
+  /// <summary>The cell value a <see cref="ThreeState"/> check cell shows indeterminate, and stores when it becomes
+  /// so; <see langword="null"/> stands for <see cref="CheckState.Indeterminate"/>.</summary>
+  public object? IndeterminateValue { get; set; }
+
+  /// <summary>The caption every <see cref="DataGridViewColumnKind.Button"/> or <see cref="DataGridViewColumnKind.Link"/>
+  /// cell shows while <see cref="UseColumnTextForValue"/> is on.</summary>
+  public string? Text {
+    get => field;
+    set {
+      field = value;
+      this.DisplayTextCache = null;
+    }
+  }
+
+  /// <summary>Whether button and link cells show <see cref="Text"/> instead of their own value (WinForms'
+  /// <c>UseColumnTextForButtonValue</c> and <c>UseColumnTextForLinkValue</c>).</summary>
+  public bool UseColumnTextForValue {
+    get => field;
+    set {
+      field = value;
+      this.DisplayTextCache = null;
+    }
+  }
+
   /// <summary>The column's position in the display order, or a negative value (the default) for its
   /// position in <see cref="DataGridView.Columns"/>. A drag-reorder gesture rewrites it on every
   /// column; assigning it directly reorders the presentation on the next repaint —

@@ -602,7 +602,8 @@ public partial class DataGridView : OwnerDrawnControl {
     get {
       var total = 0;
       for (var i = 0; i < _columns.Count; ++i)
-        total += _columns[i].Width;
+        if (_columns[i].Visible)
+          total += _columns[i].Width;
       return total;
     }
   }
@@ -612,7 +613,7 @@ public partial class DataGridView : OwnerDrawnControl {
     get {
       var total = 0;
       for (var i = 0; i < _columns.Count; ++i)
-        if (_columns[i].Frozen)
+        if (_columns[i].Frozen && _columns[i].Visible)
           total += _columns[i].Width;
       return total;
     }
@@ -1056,13 +1057,20 @@ public partial class DataGridView : OwnerDrawnControl {
   /// indirection like the sort map — <see cref="Columns"/> is never reordered.
   /// </summary>
   private void EnsureDisplayMap() {
-    var count = _columns.Count;
+    // Hidden columns stay out of the map, so everything that walks the display order skips them.
+    var columns = _columns;
+    var count = 0;
+    for (var i = 0; i < columns.Count; ++i)
+      if (columns[i].Visible)
+        ++count;
+
     var map = _displayMap;
     if (map is null || map.Length != count)
       _displayMap = map = new int[count];
 
-    for (var i = 0; i < count; ++i)
-      map[i] = i;
+    for (int i = 0, d = 0; i < columns.Count; ++i)
+      if (columns[i].Visible)
+        map[d++] = i;
 
     for (var i = 1; i < count; ++i) {
       var value = map[i];
@@ -1391,7 +1399,7 @@ public partial class DataGridView : OwnerDrawnControl {
       return height;
     for (var i = 0; i < _columns.Count; ++i) {
       var column = _columns[i];
-      if (column.Kind != DataGridViewColumnKind.Text)
+      if (column.Kind != DataGridViewColumnKind.Text || !column.Visible)
         continue;
       var style = this.CellStyle(column, item, modelIndex);
       var width = column.Width - 2 * _CellPadding - style.Padding.Horizontal;
@@ -1428,6 +1436,9 @@ public partial class DataGridView : OwnerDrawnControl {
   private string ComputeDisplayText(DataGridViewColumn column, object? item, int modelIndex) {
     if (column.DisplayTextSelector?.Invoke(item) is { } overridden)
       return overridden;
+
+    if (column.UseColumnTextForValue && column.Kind is DataGridViewColumnKind.Button or DataGridViewColumnKind.Link)
+      return column.Text ?? string.Empty;
 
     if (IsSetValued(column))
       return SetSummaryText(column, column.CheckedItemsSelector?.Invoke(item));
@@ -2002,6 +2013,65 @@ public partial class DataGridView : OwnerDrawnControl {
             _ => this.AllowUserToResizeColumns,
           };
 
+  /// <summary>
+  /// A check cell's state: its <see cref="DataGridViewColumn.CheckedSelector"/>, else its value read the WinForms
+  /// way — a <see cref="bool"/> or a <see cref="CheckState"/> as it is, the column's
+  /// <see cref="DataGridViewColumn.TrueValue"/>, <see cref="DataGridViewColumn.FalseValue"/> or
+  /// <see cref="DataGridViewColumn.IndeterminateValue"/>, and anything else unchecked.
+  /// </summary>
+  private CheckState CheckStateOf(DataGridViewColumn column, object? item) {
+    if (column.CheckedSelector is { } selector)
+      return selector(item) ? CheckState.Checked : CheckState.Unchecked;
+
+    var value = this.CellValue(column, item);
+    if (value is null)
+      return CheckState.Unchecked;
+    if (column.TrueValue is { } trueValue && Equals(value, trueValue))
+      return CheckState.Checked;
+    if (column.FalseValue is { } falseValue && Equals(value, falseValue))
+      return CheckState.Unchecked;
+    if (column.ThreeState && column.IndeterminateValue is { } indeterminate && Equals(value, indeterminate))
+      return CheckState.Indeterminate;
+
+    return value switch {
+      bool flag => flag ? CheckState.Checked : CheckState.Unchecked,
+      CheckState state when column.ThreeState || state != CheckState.Indeterminate => state,
+      _ => CheckState.Unchecked,
+    };
+  }
+
+  /// <summary>The value a click stores in a check cell in <paramref name="state"/>: the next state (unchecked,
+  /// checked, then indeterminate under <see cref="DataGridViewColumn.ThreeState"/>) as the column's value for it,
+  /// else as a <see cref="CheckState"/> (three states) or a <see cref="bool"/>.</summary>
+  private static object NextCheckValue(DataGridViewColumn column, CheckState state) {
+    var next = state switch {
+      CheckState.Unchecked => CheckState.Checked,
+      CheckState.Checked when column.ThreeState => CheckState.Indeterminate,
+      _ => CheckState.Unchecked,
+    };
+
+    return next switch {
+      CheckState.Checked => column.TrueValue ?? (column.ThreeState ? CheckState.Checked : true),
+      CheckState.Indeterminate => column.IndeterminateValue ?? CheckState.Indeterminate,
+      _ => column.FalseValue ?? (column.ThreeState ? CheckState.Unchecked : false),
+    };
+  }
+
+  /// <summary>A column was shown or hidden: the current cell leaves a hidden column for the first one shown, and the
+  /// grid repaints.</summary>
+  internal void OnColumnVisibilityChanged(DataGridViewColumn column) {
+    if (!column.Visible && _columns.IndexOf(column) is var index and >= 0 && index == _currentColumnIndex) {
+      if (this.IsEditing && index == _editColumnIndex)
+        this.CancelEdit();
+
+      this.EnsureDisplayMap();
+      if (_displayMap is [var first, ..])
+        this.SetCurrentColumn(first);
+    }
+
+    this.Invalidate();
+  }
+
   private void HandleCellMouseDown(int rowIndex, int columnIndex, object? item, int cellX, int rowHeight) {
     var now = Environment.TickCount64;
     var isDouble = rowIndex == _lastClickRowIndex
@@ -2022,10 +2092,13 @@ public partial class DataGridView : OwnerDrawnControl {
     switch (column.Kind) {
       case DataGridViewColumnKind.Check: {
           this.OnCellContentClick(new(rowIndex, columnIndex));
-          if (column.CheckedSetter is null || this.IsCellReadOnly(item, column))
+          if (this.IsCellReadOnly(item, column))
             break;
 
-          column.CheckedSetter(item, !(column.CheckedSelector?.Invoke(item) ?? false));
+          if (column.CheckedSetter is { } checkedSetter)
+            checkedSetter(item, !(column.CheckedSelector?.Invoke(item) ?? false));
+          else if (column.CheckedSelector is not null || !this.TryStoreCellValue(columnIndex, item, NextCheckValue(column, this.CheckStateOf(column, item))))
+            break;
           this.InvalidateDisplayText(rowIndex);
           this.Invalidate();
           this.ReportStored(rowIndex, columnIndex, validated: false);
@@ -2712,7 +2785,7 @@ public partial class DataGridView : OwnerDrawnControl {
               cellRect.Y + ((cellRect.Height - boxSize) / 2),
               boxSize,
               boxSize);
-          GlyphRenderer.DrawCheckBox(g, theme, box, column.CheckedSelector?.Invoke(item) ?? false);
+          GlyphRenderer.DrawCheckBox(g, theme, box, this.CheckStateOf(column, item));
           break;
         }
 
@@ -3049,7 +3122,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var columns = _columns;
     for (var c = 0; c < columns.Count; ++c) {
       var column = columns[c];
-      if (this.InheritedAutoSizeMode(column) != DataGridViewAutoSizeColumnMode.AllCells)
+      if (!column.Visible || this.InheritedAutoSizeMode(column) != DataGridViewAutoSizeColumnMode.AllCells)
         continue;
 
       var font = this.Font;
@@ -3098,6 +3171,9 @@ public partial class DataGridView : OwnerDrawnControl {
     var hasFill = false;
     for (var i = 0; i < columns.Count; ++i) {
       var column = columns[i];
+      if (!column.Visible)
+        continue;
+
       if (this.InheritedAutoSizeMode(column) == DataGridViewAutoSizeColumnMode.Fill) {
         totalWeight += column.FillWeight;
         hasFill = true;
@@ -3114,7 +3190,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var weightUsed = 0f;
     for (var i = 0; i < columns.Count; ++i) {
       var column = columns[i];
-      if (this.InheritedAutoSizeMode(column) != DataGridViewAutoSizeColumnMode.Fill)
+      if (!column.Visible || this.InheritedAutoSizeMode(column) != DataGridViewAutoSizeColumnMode.Fill)
         continue;
 
       weightUsed += column.FillWeight;
@@ -4239,8 +4315,8 @@ public partial class DataGridView : OwnerDrawnControl {
     var hoverRowHeight = 0;
     var hoverCellX = 0;
     var rowIndex = e.Y >= this.HeaderHeight ? this.HitTestRow(e.Y, out hoverRowHeight, out _) : -1;
-    var columnIndex = rowIndex >= 0 ? this.HitTestColumn(e.X, out hoverCellX) : -1;
-    var imageIndex = columnIndex >= 0 ? this.HitTestCellImage(rowIndex, columnIndex, hoverCellX, hoverRowHeight) : -1;
+    var columnIndex = rowIndex >= 0 || (e.Y >= 0 && e.Y < this.HeaderHeight) ? this.HitTestColumn(e.X, out hoverCellX) : -1;
+    var imageIndex = columnIndex >= 0 && rowIndex >= 0 ? this.HitTestCellImage(rowIndex, columnIndex, hoverCellX, hoverRowHeight) : -1;
     (_tip ??= new(this, this.HoveredCellTooltip)).Location = e.Location;
     if (rowIndex == _hoverRowIndex && columnIndex == _hoverColumnIndex && imageIndex == _hoverImageIndex)
       return;
@@ -4253,7 +4329,9 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>The hovered cell's tip text, or <see langword="null"/> when there is nothing to show.</summary>
   private string? HoveredCellTooltip()
-      => _hoverRowIndex >= 0 && _hoverColumnIndex >= 0 ? this.GetCellTooltip(_hoverRowIndex, _hoverColumnIndex, _hoverImageIndex) : null;
+      => (uint)_hoverColumnIndex >= (uint)_columns.Count ? null
+          : _hoverRowIndex >= 0 ? this.GetCellTooltip(_hoverRowIndex, _hoverColumnIndex, _hoverImageIndex)
+          : _columns[_hoverColumnIndex].ToolTipText is { Length: > 0 } headerTip ? headerTip : null;
 
   /// <summary>Hides the cell tip and disarms any pending delay.</summary>
   private void HideCellToolTip() => _tip?.Hide();
