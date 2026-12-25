@@ -44,7 +44,9 @@ internal sealed partial class WinFormsRewriter {
     var statements = new List<StatementSyntax>();
     var trivia = new SyntaxTriviaList();
     var styles = _initializing ? this.PlanCellStyles(node.Statements) : null;
+    var suspended = 0;
     foreach (var statement in node.Statements) {
+      suspended += OwnLayoutSuspension(statement);
       List<StatementSyntax> rewritten;
       if (styles is not null && styles.TryGetValue(statement, out var style)) {
         rewritten = [];
@@ -67,6 +69,11 @@ internal sealed partial class WinFormsRewriter {
           && this.Owner(label) == "Label" && (_clickableLabels ??= new(StringComparer.Ordinal)).Add(DesignValue.LastIdentifier(label))) {
         this.Record(statement, label + ".Click", "Enable pointer activation on published NativeForms labels.");
         rewritten.Add(ParseStatement($"EnableImportedLabelClicks({label});\n").WithLeadingTrivia(Whitespace("    ")));
+      }
+      if (_initializing && !userControl && suspended <= 0 && rewritten.Count != 0 && node.Parent is MethodDeclarationSyntax
+          && OwnAutoScaleAssignment(statement) is { } scaling) {
+        this.Record(statement, scaling, "Windows Forms scales the form when this is set while its layout is not suspended; the controls and sizes set after it keep their designed pixels.");
+        rewritten.Add(ParseStatement("this.PerformAutoScale();\n").WithLeadingTrivia(statement.GetLeadingTrivia().Where(t => t.IsKind(SyntaxKind.WhitespaceTrivia))));
       }
       if (rewritten.Count == 0) {
         trivia = trivia.AddRange(statement.GetLeadingTrivia()).AddRange(statement.GetTrailingTrivia());
@@ -91,6 +98,27 @@ internal sealed partial class WinFormsRewriter {
 
     return node.WithStatements(List(statements)).WithCloseBraceToken(node.CloseBraceToken.WithLeadingTrivia(trivia.AddRange(node.CloseBraceToken.LeadingTrivia)));
   }
+
+  /// <summary>+1 for the form's own <c>SuspendLayout()</c>, -1 for its <c>ResumeLayout(...)</c>, 0 for anything else.</summary>
+  private static int OwnLayoutSuspension(StatementSyntax statement) => statement is ExpressionStatementSyntax {
+    Expression: InvocationExpressionSyntax { Expression: var callee },
+  } && OwnMember(callee) is { } name
+    ? name switch { "SuspendLayout" => 1, "ResumeLayout" => -1, _ => 0 }
+    : 0;
+
+  /// <summary>The name of the form's own <c>AutoScaleDimensions</c> or <c>AutoScaleMode</c> this statement assigns.</summary>
+  private static string? OwnAutoScaleAssignment(StatementSyntax statement) => statement is ExpressionStatementSyntax {
+    Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: var target },
+  } && OwnMember(target) is "AutoScaleDimensions" or "AutoScaleMode"
+    ? OwnMember(target)
+    : null;
+
+  /// <summary>The member name of <c>this.Name</c> or a bare <c>Name</c>; null for a member of anything else.</summary>
+  private static string? OwnMember(ExpressionSyntax expression) => expression switch {
+    MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax, Name.Identifier.ValueText: var name } => name,
+    IdentifierNameSyntax { Identifier.ValueText: var name } => name,
+    _ => null,
+  };
 
   public override SyntaxNode? VisitGlobalStatement(GlobalStatementSyntax node) {
     // A top-level program has no BlockSyntax around Application.Run.

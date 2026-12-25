@@ -1961,6 +1961,13 @@ assignment rather than an application-wide default keeps the toolkit's own defau
 theme's, survives in the designer, and also covers forms in class libraries. Projects that already
 target .NET are left alone.
 
+Windows Forms scales a form the moment its `AutoScaleDimensions` or `AutoScaleMode` is set while its
+layout is not suspended, and only what the form holds at that moment. A designer file without
+`SuspendLayout()` therefore scales the form before it sets `ClientSize` and adds the controls, which
+keep their designed pixels. A NativeForms form scales once, when it is first realized, so the importer
+writes `this.PerformAutoScale();` after each of those two assignments where the form's own layout is not
+suspended, and reports it as adjusted. A suspended layout still scales when the form opens.
+
 ### Third-party controls
 
 Controls from vendor suites come in through mapping files, which name the toolkit type each vendor type
