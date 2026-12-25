@@ -513,7 +513,8 @@ public partial class DataGridView {
   /// order, lines joined with CR LF, each cell formatted through the usual display selectors. Whole rows
   /// (FullRowSelect) copy every column and merged rows their full-row text; selected columns copy every row;
   /// cells copy the rectangle around them, with the unselected cells inside it empty. The column header texts
-  /// lead as <see cref="ClipboardCopyMode"/> says. Empty without a selection; Ctrl+C puts exactly this on the
+  /// lead as <see cref="ClipboardCopyMode"/> says, and so do the row header cells, which copy empty, as in WinForms.
+  /// Empty without a selection; Ctrl+C puts exactly this on the
   /// system clipboard through the backend.
   /// </summary>
   /// <exception cref="NotSupportedException"><see cref="ClipboardCopyMode"/> is
@@ -533,6 +534,7 @@ public partial class DataGridView {
   }
 
   private string RowClipboardContent(bool always, bool auto) {
+    var rowHeaders = this.ShowRowHeaders && (always || auto); // WinForms: full rows always bring their header cell
     var builder = new StringBuilder();
     var map = _displayMap!;
     var count = this.RowSourceCount;
@@ -548,6 +550,8 @@ public partial class DataGridView {
       if (!first)
         builder.Append("\r\n");
       first = false;
+      if (rowHeaders)
+        builder.Append('\t'); // the row header cell, which holds no text
 
       var item = this.GetRowItem(modelIndex);
       if (this.MergedTextOf(item) is { } mergedText) {
@@ -566,7 +570,7 @@ public partial class DataGridView {
       return string.Empty;
 
     if (this.ShowColumnHeaders && (always || (auto && everyRow)))
-      this.InsertHeaderLine(builder, 0, map.Length - 1);
+      this.InsertHeaderLine(builder, 0, map.Length - 1, rowHeaders);
 
     return builder.ToString();
   }
@@ -611,6 +615,10 @@ public partial class DataGridView {
     if (rowEnd < 0 || columnEnd < 0)
       return string.Empty;
 
+    // WinForms: a cell mode brings the row header cells when asked to always, and RowHeaderSelect also when a row
+    // is selected as a whole.
+    var rowHeaders = this.ShowRowHeaders
+        && (always || (auto && state.Mode == DataGridViewSelectionMode.RowHeaderSelect && (state.AllCells || state.Rows.Count > 0)));
     var builder = new StringBuilder();
     var first = true;
     for (var display = rowStart; display <= rowEnd; ++display) {
@@ -622,6 +630,8 @@ public partial class DataGridView {
       if (!first)
         builder.Append("\r\n");
       first = false;
+      if (rowHeaders)
+        builder.Append('\t'); // the row header cell, which holds no text
 
       for (var d = columnStart; d <= columnEnd; ++d) {
         if (d > columnStart)
@@ -640,7 +650,7 @@ public partial class DataGridView {
       _ => false,
     });
     if (this.ShowColumnHeaders && headers)
-      this.InsertHeaderLine(builder, columnStart, columnEnd);
+      this.InsertHeaderLine(builder, columnStart, columnEnd, rowHeaders);
 
     return builder.ToString();
 
@@ -655,10 +665,14 @@ public partial class DataGridView {
   }
 
   /// <summary>Puts the header texts of the display columns from <paramref name="start"/> to
-  /// <paramref name="end"/> in front of the copied lines.</summary>
-  private void InsertHeaderLine(StringBuilder builder, int start, int end) {
+  /// <paramref name="end"/> in front of the copied lines, after the empty top-left header cell when the lines carry
+  /// <paramref name="rowHeaders"/>.</summary>
+  private void InsertHeaderLine(StringBuilder builder, int start, int end, bool rowHeaders) {
     var map = _displayMap!;
     var header = new StringBuilder();
+    if (rowHeaders)
+      header.Append('\t');
+
     for (var d = start; d <= end; ++d) {
       if (d > start)
         header.Append('\t');

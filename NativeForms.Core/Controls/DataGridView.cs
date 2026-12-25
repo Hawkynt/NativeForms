@@ -3269,7 +3269,7 @@ public partial class DataGridView : OwnerDrawnControl {
     _editColumnIndex = columnIndex;
     this.SetCurrentColumn(columnIndex);
     this.Invalidate();
-    this.ShowEditingControl();
+    this.ShowEditingControl(column, item, rowIndex);
     return true;
   }
 
@@ -3390,7 +3390,8 @@ public partial class DataGridView : OwnerDrawnControl {
   /// must be present, like a check cell without a <see cref="DataGridViewColumn.CheckedSetter"/>
   /// is display-only.</summary>
   private static bool IsCellEditable(DataGridViewColumn column) => column.Kind switch {
-    DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText => column.TextSetter is not null,
+    DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText
+        => column.TextSetter is not null || column.IsUnbound || (column.ValueType is not null && column.ValueSetter is not null),
     DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown => column.ItemsSelector is not null && column.ValueSetter is not null,
     DataGridViewColumnKind.ListBox => column.ItemsSelector is not null && column.SelectionMode switch {
       global::Hawkynt.NativeForms.SelectionMode.None => false,

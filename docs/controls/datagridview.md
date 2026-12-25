@@ -157,7 +157,7 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `DataBindingComplete` | Raised after the rows were filled from `DataSource` and `DataMember`. |
 | `DataError` | Raised when a column's setter throws while an edit is stored; `Cancel` (on by default) keeps the cell editing, `ThrowException` rethrows. Without a handler the exception propagates. |
 | `DefaultValuesNeeded` | Raised when typing into the new row made its item, before it joins `Items`; fill in defaults through `Item`. |
-| `EditingControlShowing` | Raised when a hosted editor is set up over the edited cell, before the user types; `Control` is the editor. |
+| `EditingControlShowing` | Raised when a hosted editor is set up over the edited cell, before the user types; `Control` is the editor, `CellStyle` (by reference) the style it takes afterwards. |
 | `RowsAdded` / `RowsRemoved` | Raised after rows were added to or removed from `Items` (a reset reports the old rows removed and the new ones added), or by a changed `VirtualRowCount`; carry `RowIndex` and `RowCount`. |
 | `RowErrorTextNeeded` | Raised when a row's error text is needed; `ErrorText` starts as `RowErrorTextSelector`'s result. |
 | `CellItemCheck` | Raised before an item's tick flips inside a `CheckedListBox` cell's popup — the grid-side sibling of `CheckedListBox.ItemCheck`, with the same veto shape (reset `NewValue` to `CurrentValue`). `Index` indexes the popup's item list; the cell is the one `SelectedRowIndex`/`CurrentColumnIndex` report while the popup is open. |
@@ -241,6 +241,7 @@ Core members:
 | `TextImageRelation` | `TextImageRelation` | `ImageBeforeText` | Where the `ImageSelector` icon sits relative to the cell text. Side-by-side relations keep the column's `Alignment` governing the text; the stacked relations centre it. |
 | `TooltipSelector` | `Func<object?, string?>?` | `null` | Per-cell tooltip text, surfaced through `GetCellTooltip`. |
 | `ValueSelector` | `Func<object?, object?>` | ctor | Maps a row item to the cell value, rendered via `ToString()`. |
+| `ValueType` | `Type?` | `null` | The type a text edit stores: the text is converted to it (with the cell's `FormatProvider` and `NullValue`) and stored through `ValueSetter`; it is `CellParsing`'s `DesiredType`. `null` stores the text through `TextSetter`. |
 | `Width` | `int` | `100` | Column width in pixels. |
 
 Kind-specific content and editing members:
@@ -263,9 +264,9 @@ Kind-specific content and editing members:
 | `NumberSelector` / `NumberSetter` | `Func<object?, decimal>?` / `Action<object?, decimal>?` | `NumericUpDown` | Seed and write-back of the hosted numeric editor; the written value is already clamped into [`Minimum`, `Maximum`]. |
 | `ProgressSelector` | `Func<object?, int>?` | `Progress` | The 0..100 fill; out-of-range values clamp. |
 | `SelectionMode` | `SelectionMode` | `ListBox` | `One` (default) makes the cell single-valued; `MultiSimple`/`MultiExtended` make it set-valued; `None` makes it display-only. Ignored by every other kind. |
-| `TextSetter` | `Action<object?, string>?` | `Text` | Writes a committed edit back; `null` (the default) keeps the cell display-only. |
+| `TextSetter` | `Action<object?, string>?` | `Text` | Writes a committed edit back; `null` (the default) keeps the cell display-only, unless the column has a `ValueType` and a `ValueSetter` or is unbound. |
 | `TimeSelector` / `TimeSetter` | `Func<object?, TimeSpan>?` / `Action<object?, TimeSpan>?` | `TimePicker` | Seed and write-back of the hosted time editor; the written value is already inside [`MinTime`, `MaxTime`]. |
-| `ValueSetter` | `Action<object?, object?>?` | `ComboBox`, `DomainUpDown`, single-select `ListBox` | Writes the picked choice back to the row item. |
+| `ValueSetter` | `Action<object?, object?>?` | `ComboBox`, `DomainUpDown`, single-select `ListBox`, `Text` | Writes the picked choice back to the row item, and a text edit's parsed or `ValueType`-converted value. |
 
 ### Column kinds
 
@@ -489,15 +490,20 @@ may store it as-is. A single-select `ListBox` cell behaves exactly like a `Combo
 commits at once and dismissal cancels.
 
 A commit runs WinForms' pipeline: `CellValidating` (a veto keeps the cell editing), for a text or
-masked-text cell `CellParsing` (a handler that converts the text and sets `ParsingApplied` has the
-value stored as it is through the column's `ValueSetter`; otherwise the column's `TextSetter` gets the
-text, or whatever string the handler left), the setter, `CellValueChanged`, `CellValidated`, and
+masked-text cell `CellParsing` (its `DesiredType` is the column's `ValueType`, else `string`; a
+handler that converts the text and sets `ParsingApplied` has the value stored as it is through the
+column's `ValueSetter`; otherwise a column with a `ValueType` converts the text to it — with the
+cell's `FormatProvider`, empty text or the `NullValue` text standing for no value — and stores that
+through `ValueSetter`, and one without gives its `TextSetter` the text, or whatever string the
+handler left; a cell of an unbound row takes the value itself, so unbound text columns edit without
+setters), the setter, `CellValueChanged`, `CellValidated`, and
 `CellEndEdit`. A setter that throws raises `DataError` with `Parsing | Commit`: the cell keeps
 editing while `Cancel` stays on (the default), clearing it ends the edit without a write, and
 `ThrowException` or no handler at all lets the exception propagate. `EditingControlShowing` hands
-the hosted editor over before the user types. On the way to the screen `CellFormatting` sees the
-value the column selects and the style the cell inherited: the text it formats is kept until the
-row changes (and is what copying, filtering and auto-sizing see), the style it sets applies at every
+the hosted editor and the cell's inherited `CellStyle` (by reference) over before the user types;
+the font, colours and alignment the style ends with are then given to the editor, as WinForms does.
+On the way to the screen `CellFormatting` sees the value the column selects and the style the cell
+inherited: the text it formats is kept until the row changes (and is what copying, filtering and auto-sizing see), the style it sets applies at every
 paint. `CellStyle` is returned by reference, so `e.CellStyle.BackColor = c` works as in WinForms.
 
 While a cell edits, the edited row's header shows a pencil instead of the marker (`ShowEditingIcon`).
@@ -621,8 +627,10 @@ backend, and Ctrl+A selects everything first.
 `EnableWithAutoHeaderText` (the default) adds it when the selection takes in whole columns — always in
 `FullColumnSelect`, in `ColumnHeaderSelect` once a column is selected, in `FullRowSelect` once every
 row is; `EnableAlwaysIncludeHeaderText` always adds it, `EnableWithoutHeaderText` never, and hidden
-column headers are never copied. `Disable` turns Ctrl+C off. Row headers carry no text, so they never
-add a column.
+column headers are never copied. `Disable` turns Ctrl+C off. Row header cells lead each line (and the
+empty top-left cell the header line) by the WinForms rules too: always in `FullRowSelect` under the
+auto mode, in `RowHeaderSelect` once a row is selected, with `EnableAlwaysIncludeHeaderText` in every
+mode, and never while `ShowRowHeaders` is off. Rows carry no header value, so the cell copies empty.
 
 `Paste(string)` is the reverse — the Excel-style block paste every WinForms grid hand-rolls: lines
 map onto display rows from the current row downward (skipping hidden, unselectable and merged
@@ -697,7 +705,8 @@ data model is deliberately different, in service of trim-safety and constant mem
   into `Items`) + `CurrentColumnIndex` (model index into `Columns`), read together as
   `CurrentCellAddress`.
 - **The edit pipeline writes through the column's setters.** `CellParsing` stores a parsed value
-  through `ValueSetter`; `CellFormatting` passes no `DesiredType`, and the text it formats is kept
+  through `ValueSetter`; `CellFormatting` passes no `DesiredType`, `ValueType` is set by hand rather than taken
+  from the bound member, and the text it formats is kept
   until the row changes; `DataError` covers a throwing setter while an edit is stored, and without a
   handler the exception propagates where WinForms shows a message box. Error text comes from
   selectors and the `…ErrorTextNeeded` events, which fire in every mode, not only virtual or bound.
@@ -705,7 +714,7 @@ data model is deliberately different, in service of trim-safety and constant mem
   out where a form leaves it unset, #546). `SelectedRows`, `SelectedCells` and
   `SelectedColumns` hand out views over the row items rather than the grid's own row and cell objects,
   so a view has no `Height`, `Style`, `Tag` or `ContextMenuStrip` (the importer reports them), and row
-  headers copy no text. `DataGridViewColumn.SelectionMode` is unrelated: it governs
+  header cells copy empty. `DataGridViewColumn.SelectionMode` is unrelated: it governs
   how a `ListBox` cell's *popup* picks.
 - **The new row's item comes from a factory.** Typing into the new row adds the item `NewItemFactory`
   makes, the reflection-free stand-in for WinForms creating it from the data source; an unbound grid
@@ -714,8 +723,9 @@ data model is deliberately different, in service of trim-safety and constant mem
 - **Virtualization is paint-only and always on.** Only the visible row window is painted and
   measured, whatever the row count — so there is no `VirtualMode` and no `CellValueNeeded`; the
   selectors already are the on-demand value source.
-- **`EditingControlShowing` passes no `CellStyle`.** Style the editor through `e.Control`; the active
-  hosted editor is also exposed directly through the `EditingControl` property.
+- **`EditingControlShowing`'s `CellStyle` is a struct returned by reference**, so
+  `e.CellStyle.BackColor = c` works; the active hosted editor is also exposed directly through the
+  `EditingControl` property.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
 - **Cell clicks land on mouse-down**, not mouse-up: selection, `CellClick`, `CellContentClick` and
