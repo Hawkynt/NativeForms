@@ -43,12 +43,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 1138 |
+| native | 1143 |
 | translate | 49 |
 | compat | 2 |
-| drop | 67 |
-| unsupported | 80 |
-| not mapped yet | 192 |
+| drop | 66 |
+| unsupported | 79 |
+| not mapped yet | 189 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -71,7 +71,7 @@ only where its behaviour is clear.
 | `DataGridTableStyle` | `DataGridView` | partial | 13/21 | 0/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
 | `DataGridTextBoxColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
-| `DataGridView` | `DataGridView` | partial | 33/42 | 35/117 |
+| `DataGridView` | `DataGridView` | partial | 34/42 | 36/117 |
 | `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
@@ -208,10 +208,10 @@ Derives from `ToolStrip`.
 
 - Events:
   - mapped: `AddingNew`, `CurrentChanged`, `CurrentItemChanged`, `DataError`, `DataMemberChanged`, `DataSourceChanged`, `PositionChanged`
+  - mapped with a difference:
+    - `BindingComplete`: Raised for the Binding objects of Control.DataBindings that bind through the source, with FormattingEnabled set, as in Windows Forms.
   - translated:
     - `ListChanged` (on `ListChanged`, handler gets `new global::System.ComponentModel.ListChangedEventArgs({e}.ChangeType switch { ComponentModel.ListChangeType.Added => global::System.ComponentModel.ListChangedType.ItemAdded, ComponentModel.ListChangeType.Removed => global::System.ComponentModel.ListChangedType.ItemDeleted, ComponentModel.ListChangeType.Replaced => global::System.ComponentModel.ListChangedType.ItemChanged, ComponentModel.ListChangeType.Moved => global::System.ComponentModel.ListChangedType.ItemMoved, _ => global::System.ComponentModel.ListChangedType.Reset }, {e}.Index, {e}.OldIndex)`): The source reports NativeForms' ListChangedEventArgs; the handler receives the System.ComponentModel arguments made from them (schema changes are never reported).
-  - dropped:
-    - `BindingComplete`: Raised by Windows Forms Binding objects as they push a value; the importer turns DataBindings into typed Bind bindings, which report a failed read through their onError callback instead.
 
 - Methods:
   - dropped:
@@ -485,10 +485,11 @@ Derives from `Control`.
   - mapped: `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AlternatingRowsDefaultCellStyle`, `AutoSizeRowsMode` (enum), `BackgroundColor`, `BorderStyle` (enum), `CellBorderStyle` (enum), `ColumnHeadersBorderStyle` (→ `ColumnHeaderBorderStyle`), `ColumnHeadersDefaultCellStyle` (→ `ColumnHeaderDefaultCellStyle`), `ColumnHeadersHeight` (→ `ColumnHeaderHeight`), `ColumnHeadersHeightSizeMode` (→ `ColumnHeaderHeightSizeMode`), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `DataSource`, `DefaultCellStyle`, `EditMode` (enum), `EnableHeadersVisualStyles`, `GridColor`, `MultiSelect`, `ReadOnly`, `RowHeadersBorderStyle` (→ `RowHeaderBorderStyle`), `RowHeadersDefaultCellStyle` (→ `RowHeaderDefaultCellStyle`), `RowHeadersVisible` (→ `ShowRowHeaders`), `RowHeadersWidth` (→ `RowHeaderWidth`), `RowHeadersWidthSizeMode` (→ `RowHeaderWidthSizeMode`), `RowTemplate`, `RowsDefaultCellStyle`, `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`, `VirtualMode`
   - mapped with a difference:
     - `Columns.AddRange` (→ `Columns.Add`): The columns are added one by one.
-  - not mapped yet: `AllowUserToAddRows`, `AllowUserToDeleteRows`, `AllowUserToResizeRows`, `AutoSize`, `AutoSizeColumnsMode`, `ClipboardCopyMode`, `DataMember`, `ScrollBars`, `SelectionMode`
+    - `DataMember`: Resolved as BindingSource.DataMember resolves it, through the data source's [Bindable] lookup; the rows are read when DataSource or DataMember is set.
+  - not mapped yet: `AllowUserToAddRows`, `AllowUserToDeleteRows`, `AllowUserToResizeRows`, `AutoSize`, `AutoSizeColumnsMode`, `ClipboardCopyMode`, `ScrollBars`, `SelectionMode`
 
 - Events:
-  - mapped: `AlternatingRowsDefaultCellStyleChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyleChanged` (→ `ColumnHeaderBorderStyleChanged`), `ColumnHeadersDefaultCellStyleChanged` (→ `ColumnHeaderDefaultCellStyleChanged`), `ColumnHeadersHeightChanged` (→ `ColumnHeaderHeightChanged`), `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DefaultCellStyleChanged`, `GridColorChanged`, `RowErrorTextNeeded`, `RowHeadersBorderStyleChanged` (→ `RowHeaderBorderStyleChanged`), `RowHeadersDefaultCellStyleChanged` (→ `RowHeaderDefaultCellStyleChanged`), `RowHeadersWidthChanged` (→ `RowHeaderWidthChanged`), `RowValidated`, `RowValidating`, `RowsDefaultCellStyleChanged`, `SelectionChanged`
+  - mapped: `AlternatingRowsDefaultCellStyleChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyleChanged` (→ `ColumnHeaderBorderStyleChanged`), `ColumnHeadersDefaultCellStyleChanged` (→ `ColumnHeaderDefaultCellStyleChanged`), `ColumnHeadersHeightChanged` (→ `ColumnHeaderHeightChanged`), `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataMemberChanged`, `DefaultCellStyleChanged`, `GridColorChanged`, `RowErrorTextNeeded`, `RowHeadersBorderStyleChanged` (→ `RowHeaderBorderStyleChanged`), `RowHeadersDefaultCellStyleChanged` (→ `RowHeaderDefaultCellStyleChanged`), `RowHeadersWidthChanged` (→ `RowHeaderWidthChanged`), `RowValidated`, `RowValidating`, `RowsDefaultCellStyleChanged`, `SelectionChanged`
   - mapped with a difference:
     - `CellFormatting`: e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint.
     - `CellParsing`: A value the handler parsed (ParsingApplied) is stored through the column's ValueSetter; otherwise the text goes to its TextSetter.
@@ -496,7 +497,7 @@ Derives from `Control`.
     - `DataError`: Raised when a column's setter throws while an edit is stored. Without a handler the exception propagates where WinForms shows a message box.
     - `EditingControlShowing`: e.CellStyle is not passed; style the editor through e.Control.
     - `RowHeadersWidthSizeModeChanged` (→ `RowHeaderWidthSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
-  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CancelRowEdit`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellLeave`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnHeaderMouseDoubleClick`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `DataBindingComplete`, `DataMemberChanged`, `DataSourceChanged`, `DefaultValuesNeeded`, `EditModeChanged`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerDoubleClick`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowHeaderCellChanged`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowUnshared`, `RowsAdded`, `RowsRemoved`, `Scroll`, `SortCompare`, `Sorted`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow`
+  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CancelRowEdit`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellLeave`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnHeaderMouseDoubleClick`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `DataBindingComplete`, `DataSourceChanged`, `DefaultValuesNeeded`, `EditModeChanged`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerDoubleClick`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowHeaderCellChanged`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowUnshared`, `RowsAdded`, `RowsRemoved`, `Scroll`, `SortCompare`, `Sorted`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow`
 
 - Methods:
   - mapped: `Columns.Add`
@@ -1407,23 +1408,24 @@ Members declared here apply to every type that derives from them.
   - mapped: `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (enum), `AllowDrop`, `Anchor` (enum), `BackColor`, `BackgroundImage` (image), `BackgroundImageLayout` (enum), `CausesValidation`, `ContextMenuStrip`, `Cursor` (cursor), `Dock` (enum), `Enabled`, `Font` (font), `ForeColor`, `Location`, `Margin`, `MaximumSize`, `MinimumSize`, `Name`, `Padding`, `RightToLeft` (enum), `Size`, `TabIndex`, `TabStop`, `Tag`, `Text`, `Visible`
   - mapped with a difference:
     - `ContextMenu` (→ `ContextMenuStrip`): The .NET Framework ContextMenu becomes a ContextMenuStrip (#468).
+    - `DataBindings.Add`: Binding objects as in Windows Forms. Where Roslyn knows the data source's item type the importer gives each binding its compiled members (MemberPath), so nothing is looked up at run time; otherwise the names resolve through the items' [Bindable] lookup, and the importer marks the project's classes it binds [Bindable] (and partial).
   - compat:
     - `UseWaitCursor` (from `Hawkynt.NativeForms.WinForms`)
   - dropped:
     - `ImeMode`: The platform's input method handles text entry; NativeForms has no per-control IME mode.
-  - unsupported:
-    - `DataBindings` (`#if WINFORMS_ORIGINAL`): WinForms bindings name members by string and convert by reflection; rebind with Bind (docs/designer.md, Data bindings).
   - not mapped yet: `Site`
 
 - Events:
-  - mapped: `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `CausesValidationChanged`, `ChangeUICues`, `Click`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DoubleClick`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `Paint`, `ParentChanged`, `PreviewKeyDown`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Resize`, `RightToLeftChanged`, `SizeChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `Validated`, `Validating`, `VisibleChanged`
+  - mapped: `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidationChanged`, `ChangeUICues`, `Click`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DoubleClick`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `Paint`, `ParentChanged`, `PreviewKeyDown`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Resize`, `RightToLeftChanged`, `SizeChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `Validated`, `Validating`, `VisibleChanged`
   - dropped:
     - `RegionChanged`: NativeForms controls have no Region, so nothing can change it and the event never fires.
     - `StyleChanged`: NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event.
-  - not mapped yet: `BindingContextChanged`, `ImeModeChanged`
+  - not mapped yet: `ImeModeChanged`
 
 - Methods:
-  - mapped: `SuspendLayout`, `ResumeLayout`, `PerformLayout`, `Controls.Add`, `Controls.AddRange`
+  - mapped: `SuspendLayout`, `ResumeLayout`, `PerformLayout`, `Controls.Add`, `Controls.AddRange`, `DataBindings.Clear`, `DataBindings.Remove`
+  - mapped with a difference:
+    - `DataBindings.Add`: Binding objects as in Windows Forms. Where Roslyn knows the data source's item type the importer gives each binding its compiled members (MemberPath), so nothing is looked up at run time; otherwise the names resolve through the items' [Bindable] lookup, and the importer marks the project's classes it binds [Bindable] (and partial).
 
 ### `ScrollableControl`
 
@@ -1646,6 +1648,8 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.AutoSizeMode` | `Hawkynt.NativeForms.AutoSizeMode` | – | – |
 | `System.Windows.Forms.AutoValidate` | `Hawkynt.NativeForms.AutoValidate` | – | – |
 | `System.Windows.Forms.Automation.AutomationLiveSetting` | `Hawkynt.NativeForms.AutomationLiveSetting` | – | – |
+| `System.Windows.Forms.BindingCompleteContext` | `Hawkynt.NativeForms.BindingCompleteContext` | – | – |
+| `System.Windows.Forms.BindingCompleteState` | `Hawkynt.NativeForms.BindingCompleteState` | – | – |
 | `System.Windows.Forms.Border3DStyle` | `Hawkynt.NativeForms.Border3DStyle` | – | – |
 | `System.Windows.Forms.BorderStyle` | `Hawkynt.NativeForms.BorderStyle` | – | – |
 | `System.Windows.Forms.CharacterCasing` | `Hawkynt.NativeForms.CharacterCasing` | – | – |
@@ -1653,6 +1657,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.ColorDepth` | `Hawkynt.NativeForms.ColorDepth` | – | – |
 | `System.Windows.Forms.ColumnHeaderStyle` | `Hawkynt.NativeForms.ColumnHeaderStyle` | – | – |
 | `System.Windows.Forms.ComboBoxStyle` | `Hawkynt.NativeForms.ComboBoxStyle` | – | – |
+| `System.Windows.Forms.ControlUpdateMode` | `Hawkynt.NativeForms.ControlUpdateMode` | – | – |
 | `System.Windows.Forms.DataGridViewAutoSizeRowsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeRowsMode` | `AllCellsExceptHeaders` → `AllCells`, `DisplayedCellsExceptHeaders` → `AllCells`, `DisplayedCells` → `AllCells` | `AllHeaders`, `DisplayedHeaders` |
 | `System.Windows.Forms.DataGridViewCellBorderStyle` | `Hawkynt.NativeForms.DataGridViewCellBorderStyle` | – | – |
 | `System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode` | `Hawkynt.NativeForms.DataGridViewColumnHeadersHeightSizeMode` | – | – |
@@ -1661,6 +1666,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.DataGridViewHeaderBorderStyle` | `Hawkynt.NativeForms.DataGridViewHeaderBorderStyle` | – | – |
 | `System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode` | `Hawkynt.NativeForms.DataGridViewRowHeadersWidthSizeMode` | – | – |
 | `System.Windows.Forms.DataGridViewTriState` | `Hawkynt.NativeForms.DataGridViewTriState` | – | – |
+| `System.Windows.Forms.DataSourceUpdateMode` | `Hawkynt.NativeForms.DataSourceUpdateMode` | – | – |
 | `System.Windows.Forms.DataVisualization.Charting.AxisType` | `Hawkynt.NativeForms.Charting.ChartAxisType` | – | – |
 | `System.Windows.Forms.DataVisualization.Charting.ChartColorPalette` | `Hawkynt.NativeForms.Charting.ChartColorPalette` | `None` → `Custom` | – |
 | `System.Windows.Forms.DataVisualization.Charting.ChartDashStyle` | `Hawkynt.NativeForms.Charting.ChartLineStyle` | `NotSet` → `Solid` | – |

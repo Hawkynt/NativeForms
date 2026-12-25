@@ -18,7 +18,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 |---|---|---:|---|
 | `System.Drawing.Printing.PrintDocument` | `Printing.PrintDocument` | 1 | 1 of 6 |
 | `System.Windows.Forms.BindingNavigator` | `BindingNavigator` | 0 | 0 of 11 |
-| `System.Windows.Forms.BindingSource` | `BindingSource` | 1 | 0 of 13 |
+| `System.Windows.Forms.BindingSource` | `BindingSource` | 1 | 1 of 14 |
 | `System.Windows.Forms.Button` | `Button` | 18 | 1 of 2 |
 | `System.Windows.Forms.ButtonBase` (base) | `ButtonBase` | 0 | 3 of 18 |
 | `System.Windows.Forms.CheckBox` | `CheckBox` | 3 | 3 of 9 |
@@ -29,13 +29,13 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.CommonDialog` (base) | `CommonDialog` | 0 | 0 of 2 |
 | `System.Windows.Forms.ContextMenu` | `ContextMenuStrip` | 0 | 0 of 2 |
 | `System.Windows.Forms.ContextMenuStrip` | `ContextMenuStrip` | 4 | – |
-| `System.Windows.Forms.Control` (base) | `Control` | 0 | 24 of 89 |
+| `System.Windows.Forms.Control` (base) | `Control` | 0 | 24 of 90 |
 | `System.Windows.Forms.DataGrid` | `DataGridView` | 0 | 0 of 19 |
 | `System.Windows.Forms.DataGridBoolColumn` | `DataGridViewColumn` | 0 | 0 of 3 |
 | `System.Windows.Forms.DataGridColumnStyle` (base) | `DataGridViewColumn` | 0 | 0 of 6 |
 | `System.Windows.Forms.DataGridTableStyle` | `DataGridView` | 0 | 0 of 12 |
 | `System.Windows.Forms.DataGridTextBoxColumn` | `DataGridViewColumn` | 0 | 0 of 2 |
-| `System.Windows.Forms.DataGridView` | `DataGridView` | 8 | 9 of 67 |
+| `System.Windows.Forms.DataGridView` | `DataGridView` | 8 | 9 of 69 |
 | `System.Windows.Forms.DataGridViewCellStyle` | `DataGridViewCellStyle` | 0 | 0 of 12 |
 | `System.Windows.Forms.DataVisualization.Charting.Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | 0 | 0 of 16 |
 | `System.Windows.Forms.DataVisualization.Charting.Chart` | `Hawkynt.NativeForms.Charting.Chart` | 0 | 0 of 8 |
@@ -192,13 +192,13 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `ComboBox`: `AutoCompleteMode`, `AutoCompleteSource`, `DrawItem`, `DrawMode`, `DropDown`, `DropDownClosed`, `DropDownHeight`, `DropDownStyleChanged`, `DropDownWidth`, `FlatStyle`, `IntegralHeight`, `ItemHeight`, `MaxDropDownItems`, `MaxLength`, `MeasureItem`, `SelectionChangeCommitted`, `Sorted`, `TextUpdate`
 - `CommonDialog`: `HelpRequest`, `Tag`
 - `ContextMenu`: `Collapse`, `Popup`
-- `Control`: `AccessibleDescription`, `AccessibleName`, `AccessibleRole`, `AllowDrop`, `BackColorChanged`, `BackgroundImage`, `BackgroundImageChanged`, `BackgroundImageLayout`, `BackgroundImageLayoutChanged`, `CausesValidation`, `CausesValidationChanged`, `ChangeUICues`, `ClientSizeChanged`, `ContextMenu`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `Cursor`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `KeyDown`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `ParentChanged`, `PreviewKeyDown`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Resize`, `RightToLeft`, `RightToLeftChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `Tag`, `UseWaitCursor`, `Validated`, `Validating`, `VisibleChanged`
+- `Control`: `AccessibleDescription`, `AccessibleName`, `AccessibleRole`, `AllowDrop`, `BackColorChanged`, `BackgroundImage`, `BackgroundImageChanged`, `BackgroundImageLayout`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidation`, `CausesValidationChanged`, `ChangeUICues`, `ClientSizeChanged`, `ContextMenu`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `Cursor`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `KeyDown`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `ParentChanged`, `PreviewKeyDown`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Resize`, `RightToLeft`, `RightToLeftChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `Tag`, `UseWaitCursor`, `Validated`, `Validating`, `VisibleChanged`
 - `DataGrid`: `AllowSorting`, `AlternatingBackColor`, `CaptionBackColor`, `CaptionFont`, `CaptionForeColor`, `CaptionText`, `CaptionVisible`, `ColumnHeadersVisible`, `CurrentCellChanged`, `CurrentRowIndex`, `DataMember`, `DataSource`, `GridLineStyle`, `PreferredColumnWidth`, `PreferredRowHeight`, `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible`, `TableStyles`
 - `DataGridBoolColumn`: `FalseValue`, `NullValue`, `TrueValue`
 - `DataGridColumnStyle`: `Alignment`, `HeaderText`, `MappingName`, `NullText`, `ReadOnly`, `Width`
 - `DataGridTableStyle`: `AllowSorting`, `AlternatingBackColor`, `ColumnHeadersVisible`, `DataGrid`, `GridColumnStyles`, `GridLineStyle`, `MappingName`, `PreferredColumnWidth`, `PreferredRowHeight`, `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible`
 - `DataGridTextBoxColumn`: `Format`, `FormatInfo`
-- `DataGridView`: `AlternatingRowsDefaultCellStyle`, `AlternatingRowsDefaultCellStyleChanged`, `AutoSizeRowsMode`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyle`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellFormatting`, `CellParsing`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyle`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeight`, `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersHeightSizeModeChanged`, `ColumnHeadersVisible`, `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataError`, `DataSource`, `DefaultCellStyleChanged`, `EditMode`, `EditingControlShowing`, `EnableHeadersVisualStyles`, `GridColorChanged`, `RowErrorTextNeeded`, `RowHeadersBorderStyle`, `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyle`, `RowHeadersDefaultCellStyleChanged`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthChanged`, `RowHeadersWidthSizeMode`, `RowHeadersWidthSizeModeChanged`, `RowTemplate`, `RowValidated`, `RowValidating`, `RowsDefaultCellStyle`, `RowsDefaultCellStyleChanged`, `SelectionChanged`, `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`
+- `DataGridView`: `AlternatingRowsDefaultCellStyle`, `AlternatingRowsDefaultCellStyleChanged`, `AutoSizeRowsMode`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyle`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellFormatting`, `CellParsing`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyle`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeight`, `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersHeightSizeModeChanged`, `ColumnHeadersVisible`, `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataError`, `DataMember`, `DataMemberChanged`, `DataSource`, `DefaultCellStyleChanged`, `EditMode`, `EditingControlShowing`, `EnableHeadersVisualStyles`, `GridColorChanged`, `RowErrorTextNeeded`, `RowHeadersBorderStyle`, `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyle`, `RowHeadersDefaultCellStyleChanged`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthChanged`, `RowHeadersWidthSizeMode`, `RowHeadersWidthSizeModeChanged`, `RowTemplate`, `RowValidated`, `RowValidating`, `RowsDefaultCellStyle`, `RowsDefaultCellStyleChanged`, `SelectionChanged`, `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`
 - `DataGridViewCellStyle`: `Alignment`, `BackColor`, `Font`, `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode`
 - `Axis`: `Interval`, `IsLogarithmic`, `IsMarginVisible`, `IsReversed`, `IsStartedFromZero`, `LabelStyle`, `LineColor`, `LineWidth`, `MajorGrid`, `Maximum`, `Minimum`, `MinorGrid`, `Tag`, `Title`, `TitleFont`, `TitleForeColor`
 - `Chart`: `BorderlineColor`, `BorderlineDashStyle`, `BorderlineWidth`, `Customize`, `Palette`, `PaletteCustomColors`, `PostPaint`, `PrePaint`
@@ -344,7 +344,6 @@ build is compared through the designer's render; one whose original does not bui
 | docking | `DockSample_DummyOutputWindow.Designer.cs` | 0.601 | 2/2 |
 | grid | `DataGridViewPaging_MainForm.Designer.cs` | 0.603 | 0/3 |
 | fctb | `Tester_CustomWordWrapSample.Designer.cs` | 0.610 | 2/2 |
-| matching | `MatchingGame_MainForm.Designer.cs` | 0.614 | 0/17 |
 | fctb | `Tester_AutocompleteSample.Designer.cs` | 0.615 | 2/2 |
 | fctb | `Tester_DocumentMapSample.Designer.cs` | 0.631 | 3/3 |
 | fctb | `Tester_BookmarksSample.Designer.cs` | 0.635 | 2/3 |
@@ -357,18 +356,18 @@ build is compared through the designer's render; one whose original does not bui
 | fctb | `Tester_PowerfulSample.Designer.cs` | 0.715 | 1/2 |
 | usercontrol | `ClearableTextBox.Designer.cs` | 0.719 | 3/3 |
 | vertical-tabs | `Form1.Designer.cs` | 0.723 | 0/2 |
-| framework | `Form1.Designer.cs` | 0.733 | 0/1 |
 | fctb | `Tester_MacrosSample.Designer.cs` | 0.734 | 2/2 |
 | fctb | `Tester_SimplestSyntaxHighlightingSample.Designer.cs` | 0.736 | 2/2 |
-| fctb | `FastColoredTextBox_GoToForm.Designer.cs` | 0.738 | 3/4 |
 | fctb | `Tester_AutoIndentSample.Designer.cs` | 0.741 | 5/5 |
 | fctb | `Tester_GifImageDrawingSample.Designer.cs` | 0.744 | 1/1 |
 | fctb | `Tester_HintSample.Designer.cs` | 0.745 | 8/8 |
 | fctb | `Tester_LazyLoadingSample.Designer.cs` | 0.749 | 1/3 |
+| fctb | `FastColoredTextBox_GoToForm.Designer.cs` | 0.750 | 3/4 |
 | grid | `MultipleLayeredColumnHeader_MainForm.Designer.cs` | 0.753 | 0/2 |
 | fctb | `Tester_RulerSample.Designer.cs` | 0.756 | 2/2 |
 | formatting | `Form1.Designer.cs` | 0.757 | 0/12 |
 | fctb | `Tester_AutocompleteSample4.Designer.cs` | 0.764 | 2/2 |
+| matching | `MatchingGame_MainForm.Designer.cs` | 0.764 | 0/17 |
 | fctb | `Tester_MarkerToolSample.Designer.cs` | 0.768 | 1/1 |
 | fctb | `Tester_SimplestCodeFoldingSample.Designer.cs` | 0.773 | 2/2 |
 | fctb | `Tester_BilingualHighlighterSample.Designer.cs` | 0.774 | 1/1 |
@@ -381,19 +380,20 @@ build is compared through the designer's render; one whose original does not bui
 | fctb | `Tester_DiffMergeSample.Designer.cs` | 0.849 | 14/14 |
 | docking | `DockSample_DummySolutionExplorer.Designer.cs` | 0.858 | 1/1 |
 | fctb | `Tester_PowerfulCSharpEditor.Designer.cs` | 0.860 | 3/6 |
-| docking | `DockSample_AboutDialog.Designer.cs` | 0.866 | 6/6 |
 | usercontrol | `Form1.Designer.cs` | 0.866 | 3/3 |
 | binding | `Form1.Designer.cs` | 0.872 | 1/3 |
 | binding-source | `Form1.Designer.cs` | 0.872 | 1/3 |
 | fctb | `Tester_AutocompleteSample3.Designer.cs` | 0.874 | 2/2 |
+| docking | `DockSample_AboutDialog.Designer.cs` | 0.884 | 6/6 |
 | darkui | `Example_Forms_Docking_DockDocument.Designer.cs` | 0.919 | 2/2 |
+| framework | `Form1.Designer.cs` | 0.921 | 0/1 |
 | docking | `DockSample_DummyTaskList.Designer.cs` | 0.935 | 1/1 |
 | invoke | `FormInvokeSync.Designer.cs` | 0.938 | 0/3 |
 | invoke | `FormBackgroundWorker.Designer.cs` | 0.944 | 0/2 |
 | painting | `Form1.Designer.cs` | 0.946 | 0/2 |
 | docking | `DockSample_DummyDoc.Designer.cs` | 0.950 | 1/1 |
 | usercontrol-guidelines | `Form1.Designer.cs` | 0.954 | 0/0 |
-| settings | `Form1.Designer.cs` | 0.956 | 2/2 |
 | docking | `DockSample_DummyToolbox.Designer.cs` | 0.962 | 2/2 |
+| settings | `Form1.Designer.cs` | 0.962 | 2/2 |
 | control | `UserControl1.Designer.cs` | 1.000 | 0/0 |
 | docking | `DockSample_ToolWindow.Designer.cs` | 1.000 | 0/0 |

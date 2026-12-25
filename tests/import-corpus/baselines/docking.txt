@@ -6,9 +6,11 @@ DockSample/AboutDialog.Designer.cs | Button.Size | Same | 1
 DockSample/AboutDialog.Designer.cs | Button.TabIndex | Same | 1
 DockSample/AboutDialog.Designer.cs | Button.Text | Same | 1
 DockSample/AboutDialog.Designer.cs | Dispose | Adjusted | 1
+DockSample/AboutDialog.Designer.cs | Font | Adjusted | 2
 DockSample/AboutDialog.Designer.cs | Form.AcceptButton | Same | 1
 DockSample/AboutDialog.Designer.cs | Form.CancelButton | Same | 1
 DockSample/AboutDialog.Designer.cs | Form.ClientSize | Same | 1
+DockSample/AboutDialog.Designer.cs | Form.Font | Convert | 1
 DockSample/AboutDialog.Designer.cs | Form.FormBorderStyle | Convert | 1
 DockSample/AboutDialog.Designer.cs | Form.Load | Same | 1
 DockSample/AboutDialog.Designer.cs | Form.MaximizeBox | Same | 1
@@ -32,6 +34,7 @@ DockSample/AboutDialog.Designer.cs | this.AcceptButton | Mapped | 1
 DockSample/AboutDialog.Designer.cs | this.CancelButton | Mapped | 1
 DockSample/AboutDialog.Designer.cs | this.ClientSize | Mapped | 1
 DockSample/AboutDialog.Designer.cs | this.Controls.Add | Mapped | 6
+DockSample/AboutDialog.Designer.cs | this.Font | Mapped | 1
 DockSample/AboutDialog.Designer.cs | this.FormBorderStyle | Mapped | 1
 DockSample/AboutDialog.Designer.cs | this.Load | Mapped | 1
 DockSample/AboutDialog.Designer.cs | this.MaximizeBox | Mapped | 1
@@ -119,6 +122,8 @@ DockSample/DummyDoc.Designer.cs | CS0234 | NeedsAttention | 1
 DockSample/DummyDoc.Designer.cs | CS1061 | NeedsAttention | 9
 DockSample/DummyDoc.Designer.cs | ClientSize | Adjusted | 1
 DockSample/DummyDoc.Designer.cs | Dispose | Adjusted | 1
+DockSample/DummyDoc.Designer.cs | Font | Adjusted | 2
+DockSample/DummyDoc.Designer.cs | Form.Font | Convert | 1
 DockSample/DummyDoc.Designer.cs | Form.Name | Same | 1
 DockSample/DummyDoc.Designer.cs | Form.Padding | Same | 1
 DockSample/DummyDoc.Designer.cs | Form.Size | Same | 1
@@ -155,6 +160,7 @@ DockSample/DummyDoc.Designer.cs | source | ToolStripMenuItem | 6
 DockSample/DummyDoc.Designer.cs | source | ToolTip | 1
 DockSample/DummyDoc.Designer.cs | this.ClientSize | Mapped | 1
 DockSample/DummyDoc.Designer.cs | this.Controls.Add | Mapped | 2
+DockSample/DummyDoc.Designer.cs | this.Font | Mapped | 1
 DockSample/DummyDoc.Designer.cs | this.MainMenuStrip | Mapped | 1
 DockSample/DummyDoc.Designer.cs | this.Name | Mapped | 1
 DockSample/DummyDoc.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
@@ -808,8 +814,9 @@ DockSample/MainForm.Designer.cs | CS0234 | NeedsAttention | 10
 DockSample/MainForm.Designer.cs | CS1061 | NeedsAttention | 7
 DockSample/MainForm.Designer.cs | Dispose | Adjusted | 1
 DockSample/MainForm.Designer.cs | DockBackColor | Adjusted | 1
-DockSample/MainForm.Designer.cs | Font | Adjusted | 1
+DockSample/MainForm.Designer.cs | Font | Adjusted | 3
 DockSample/MainForm.Designer.cs | Form.ClientSize | Same | 1
+DockSample/MainForm.Designer.cs | Form.Font | Convert | 1
 DockSample/MainForm.Designer.cs | Form.IsMdiContainer | Same | 1
 DockSample/MainForm.Designer.cs | Form.Load | Same | 1
 DockSample/MainForm.Designer.cs | Form.MainMenuStrip | Same | 1
@@ -933,6 +940,7 @@ DockSample/MainForm.Designer.cs | subMenuToolStripMenuItem.Name | Adjusted | 1
 DockSample/MainForm.Designer.cs | this.ClientSize | Mapped | 1
 DockSample/MainForm.Designer.cs | this.Closing | Mapped | 1
 DockSample/MainForm.Designer.cs | this.Controls.Add | Mapped | 4
+DockSample/MainForm.Designer.cs | this.Font | Mapped | 1
 DockSample/MainForm.Designer.cs | this.IsMdiContainer | Mapped | 1
 DockSample/MainForm.Designer.cs | this.Load | Mapped | 1
 DockSample/MainForm.Designer.cs | this.MainMenuStrip | Mapped | 1
@@ -1285,8 +1293,10 @@ DockSample/Properties/Resources.resx | SplashScreen | Adjusted | 1
 DockSample/Properties/Settings.settings | Settings | Adjusted | 1
 DockSample/SplashScreen.Designer.cs | CS0234 | NeedsAttention | 1
 DockSample/SplashScreen.Designer.cs | Dispose | Adjusted | 1
+DockSample/SplashScreen.Designer.cs | Font | Adjusted | 2
 DockSample/SplashScreen.Designer.cs | Form.ClientSize | Same | 1
 DockSample/SplashScreen.Designer.cs | Form.ControlBox | Same | 1
+DockSample/SplashScreen.Designer.cs | Form.Font | Convert | 1
 DockSample/SplashScreen.Designer.cs | Form.FormBorderStyle | Convert | 1
 DockSample/SplashScreen.Designer.cs | Form.Name | Same | 1
 DockSample/SplashScreen.Designer.cs | Form.ShowIcon | Same | 1
@@ -1297,6 +1307,7 @@ DockSample/SplashScreen.Designer.cs | source | Form | 1
 DockSample/SplashScreen.Designer.cs | this.BackgroundImage | Mapped | 1
 DockSample/SplashScreen.Designer.cs | this.ClientSize | Mapped | 1
 DockSample/SplashScreen.Designer.cs | this.ControlBox | Mapped | 1
+DockSample/SplashScreen.Designer.cs | this.Font | Mapped | 1
 DockSample/SplashScreen.Designer.cs | this.FormBorderStyle | Mapped | 1
 DockSample/SplashScreen.Designer.cs | this.Name | Mapped | 1
 DockSample/SplashScreen.Designer.cs | this.ResumeLayout | Mapped | 1
@@ -1309,6 +1320,8 @@ DockSample/SplashScreen.cs | System.Windows.Forms | Adjusted | 1
 DockSample/ToolWindow.Designer.cs | CS1061 | NeedsAttention | 5
 DockSample/ToolWindow.Designer.cs | ClientSize | Adjusted | 1
 DockSample/ToolWindow.Designer.cs | Dispose | Adjusted | 1
+DockSample/ToolWindow.Designer.cs | Font | Adjusted | 2
+DockSample/ToolWindow.Designer.cs | Form.Font | Convert | 1
 DockSample/ToolWindow.Designer.cs | Form.Name | Same | 1
 DockSample/ToolWindow.Designer.cs | Form.Size | Same | 1
 DockSample/ToolWindow.Designer.cs | TabText | Adjusted | 1
@@ -1325,6 +1338,7 @@ DockSample/ToolWindow.Designer.cs | source | Form | 1
 DockSample/ToolWindow.Designer.cs | source | ToolStripMenuItem | 3
 DockSample/ToolWindow.Designer.cs | this.ClientSize | Mapped | 1
 DockSample/ToolWindow.Designer.cs | this.DockAreas | Fallback | 1
+DockSample/ToolWindow.Designer.cs | this.Font | Mapped | 1
 DockSample/ToolWindow.Designer.cs | this.Name | Mapped | 1
 DockSample/ToolWindow.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 DockSample/ToolWindow.Designer.cs | this.ResumeLayout | Mapped | 1

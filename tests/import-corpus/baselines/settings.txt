@@ -18,9 +18,11 @@ Form1.Designer.cs | Button.Size | Same | 1
 Form1.Designer.cs | Button.TabIndex | Same | 1
 Form1.Designer.cs | Button.Text | Same | 1
 Form1.Designer.cs | Dispose | Adjusted | 1
+Form1.Designer.cs | Font | Adjusted | 2
 Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
 Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
 Form1.Designer.cs | Form.ClientSize | Same | 1
+Form1.Designer.cs | Form.Font | Convert | 1
 Form1.Designer.cs | Form.Load | Same | 1
 Form1.Designer.cs | Form.Name | Same | 1
 Form1.Designer.cs | Form.Text | Same | 1
@@ -43,6 +45,7 @@ Form1.Designer.cs | this.AutoScaleDimensions | Mapped | 1
 Form1.Designer.cs | this.AutoScaleMode | Mapped | 1
 Form1.Designer.cs | this.ClientSize | Mapped | 1
 Form1.Designer.cs | this.Controls.Add | Mapped | 2
+Form1.Designer.cs | this.Font | Mapped | 1
 Form1.Designer.cs | this.Load | Mapped | 1
 Form1.Designer.cs | this.Name | Mapped | 1
 Form1.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
@@ -71,7 +74,8 @@ Form1.Designer.cs | this.toolStripStatusLabel1 | Mapped | 1
 Form1.Designer.cs | this.toolStripStatusLabel1.Size | Mapped | 1
 Form1.Designer.cs | this.toolStripStatusLabel1.Text | Mapped | 1
 Form1.Designer.cs | toolStripStatusLabel1.Name | Adjusted | 1
-Form1.cs | CS1061 | NeedsAttention | 2
+Form1.cs | Binding | Adjusted | 1
+Form1.cs | CS1061 | NeedsAttention | 1
 Form1.cs | System.Windows.Forms | Adjusted | 1
 MyAppSettings.cs | CS0021 | NeedsAttention | 2
 MyAppSettings.cs | CS0246 | NeedsAttention | 8
