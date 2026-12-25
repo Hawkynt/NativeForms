@@ -537,7 +537,7 @@ public class ToolStrip : ToolStripBase {
 
       var item = this.Items[i];
       var margin = item.Margin;
-      var size = this.PreferredSize(i, item);
+      var size = this.ItemPreferredSize(i, item);
       var trailing = item.Alignment == ToolStripItemAlignment.Right;
       var (before, along, after) = vertical ? (margin.Top, size.Height, margin.Bottom) : (margin.Left, size.Width, margin.Right);
       var start = trailing ? trailStart - after - along : leadEnd + before;
@@ -577,7 +577,7 @@ public class ToolStrip : ToolStripBase {
         continue;
 
       var margin = item.Margin;
-      var size = this.PreferredSize(i, item);
+      var size = this.ItemPreferredSize(i, item);
       var width = size.Width + margin.Horizontal;
       if (x > display.Left && x + width > display.Right) {
         x = display.Left;
@@ -604,7 +604,7 @@ public class ToolStrip : ToolStripBase {
         continue;
 
       var margin = item.Margin;
-      var size = this.PreferredSize(i, item);
+      var size = this.ItemPreferredSize(i, item);
       slots[i] = new(display.Left + margin.Left, y + margin.Top, size.Width, size.Height);
       placements[i] = ToolStripItemPlacement.Main;
       y += size.Height + margin.Vertical;
@@ -613,18 +613,18 @@ public class ToolStrip : ToolStripBase {
 
   /// <summary>How much room the item takes along the stack, its margins included.</summary>
   private int Extent(int index, ToolStripItem item, bool vertical) {
-    var size = this.PreferredSize(index, item);
+    var size = this.ItemPreferredSize(index, item);
     var margin = item.Margin;
     return vertical ? size.Height + margin.Vertical : size.Width + margin.Horizontal;
   }
 
   /// <summary>The pixel width of the item at <paramref name="index"/>, so a test can aim at one
   /// without restating the measuring rules.</summary>
-  internal int MeasureItemWidth(int index) => this.PreferredSize(index, this.Items[index]).Width;
+  internal int MeasureItemWidth(int index) => this.ItemPreferredSize(index, this.Items[index]).Width;
 
   /// <summary>The preferred size of the item at <paramref name="index"/>, from the cache when it is
   /// warm, measured (and cached) otherwise.</summary>
-  private Size PreferredSize(int index, ToolStripItem item) {
+  private Size ItemPreferredSize(int index, ToolStripItem item) {
     var font = this.Theme.DefaultFont;
     var scaling = this.ImageScalingSize;
     var cache = _sizes;
