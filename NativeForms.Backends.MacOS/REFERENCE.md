@@ -26,6 +26,7 @@ Implements `IPlatformBackend`.
 | `IsWebViewAvailable` | `bool IsWebViewAvailable { get; }` |  |
 | `Name` | `string Name { get; }` |  |
 | `Printing` | `IPrintSystem Printing { get; }` |  |
+| `SynthesizesWindowMessages` | `bool SynthesizesWindowMessages { get; }` | Cocoa hands the input of realized forms and native controls to their `WndProc` as synthesized messages. |
 | `TextUnitsPerPoint` | `double TextUnitsPerPoint { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |
 | `Beep` | `void Beep()` |  |
@@ -68,6 +69,7 @@ Implements `IPlatformBackend`.
 | `PumpEvents` | `int PumpEvents(int limit = 64)` | Runs whatever is waiting in the application's queue through one turn of this loop — the toolkit's interception first, then AppKit's own dispatch — and answers how many events it handled. |
 | `Quit` | `void Quit()` |  |
 | `Run` | `void Run(IWindowPeer mainWindow)` |  |
+| `SendKeys` | `bool SendKeys(ReadOnlySpan<KeyStroke> strokes)` |  |
 | `SetApplicationAppearance` | `void SetApplicationAppearance(bool? dark)` |  |
 | `SetClipboardImage` | `bool SetClipboardImage(IImage image)` |  |
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |

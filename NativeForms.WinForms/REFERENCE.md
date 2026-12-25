@@ -394,7 +394,7 @@ Implements `IDisposable`.
 | `VisibleClipBounds` | `RectangleF VisibleClipBounds { get; }` | The clip's bounds in world coordinates. |
 | `BeginContainer` | `GraphicsContainer BeginContainer()` | Saves the state, as `Save`. |
 | `Clear` | `void Clear(Color color)` | Fills the clip — or, without one, the whole surface — with `color`. |
-| `Dispose` | `void Dispose()` | Pops the clip this pushed onto the surface. |
+| `Dispose` | `void Dispose()` | Pops the clip this pushed onto the surface, and disposes a control's `ControlGraphics` it wraps (an imported `CreateGraphics()`). |
 | `DrawArc` | `void DrawArc(Pen pen, Rectangle rect, float startAngle, float sweepAngle)` | Strokes an arc. |
 | `DrawArc` | `void DrawArc(Pen pen, RectangleF rect, float startAngle, float sweepAngle)` | Strokes an arc of the ellipse inscribed in the rectangle, from `startAngle` through `sweepAngle` degrees clockwise. |
 | `DrawArc` | `void DrawArc(Pen pen, float x, float y, float width, float height, float startAngle, float sweepAngle)` | Strokes an arc. |
