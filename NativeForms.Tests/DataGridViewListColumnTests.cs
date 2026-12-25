@@ -36,7 +36,7 @@ internal sealed class DataGridViewListColumnTests {
   /// header is 22 px and every row 22 px, so row 1's cell is y 44..66.</summary>
   private static DataGridView MakeGrid(out List<Row> rows) {
     rows = [new() { Name = "Alice" }, new() { Name = "Bob" }, new() { Name = "Carol" }];
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Row)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Status", static o => ((Row)o!).Status) { Width = 60 });
     grid.DataSource = rows;

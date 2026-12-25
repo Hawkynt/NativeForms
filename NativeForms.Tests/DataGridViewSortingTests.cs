@@ -22,7 +22,7 @@ internal sealed class DataGridViewSortingTests {
 
   private static DataGridView MakeGrid() {
     // 22px header + 4 rows at 22px; the Age column (x 100..160) sorts automatically.
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Age", static o => ((Person)o!).Age) {
       Width = 60,

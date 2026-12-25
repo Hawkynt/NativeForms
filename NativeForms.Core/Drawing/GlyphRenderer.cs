@@ -227,6 +227,22 @@ internal static class GlyphRenderer {
       g.DrawLine(color, left + i, cy - 3 + i, left + i, cy + 4 - i);
   }
 
+  /// <summary>
+  /// Draws the new-row star of a grid's row header — WinForms' five-pixel asterisk — with its left edge at
+  /// <paramref name="bounds"/>' left, centered vertically.
+  /// </summary>
+  public static void DrawNewRowMarker(IGraphics g, Color color, Rectangle bounds) {
+    var x = bounds.X;
+    var y = bounds.Y + (bounds.Height / 2) - 2;
+    g.DrawLine(color, x + 2, y, x + 2, y + 2);         // the upper arm
+    g.DrawLine(color, x, y + 1, x, y + 2);             // the left and right arms
+    g.DrawLine(color, x + 4, y + 1, x + 4, y + 2);
+    g.DrawLine(color, x, y + 2, x + 4, y + 2);         // the centre bar
+    g.DrawLine(color, x + 1, y + 3, x + 3, y + 3);
+    g.DrawLine(color, x + 1, y + 4, x + 1, y + 4);     // the lower arms
+    g.DrawLine(color, x + 3, y + 4, x + 3, y + 4);
+  }
+
   /// <summary>The number of stacked-line rows in the themed drop-down arrow.</summary>
   private const int _ComboArrowRows = 5;
 

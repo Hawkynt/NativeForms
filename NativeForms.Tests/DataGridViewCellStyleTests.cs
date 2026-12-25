@@ -20,7 +20,7 @@ internal sealed class DataGridViewCellStyleTests {
 
   private static DataGridView Grid(int rows = 6) {
     // 22 px header + 22 px rows: row r spans y = 22 + 22·r.
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 22 + (22 * rows)) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 22 + (22 * rows)) }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Row)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("Value", static o => ((Row)o!).Value) { Width = 80 });
     for (var i = 0; i < rows; ++i)
@@ -36,7 +36,8 @@ internal sealed class DataGridViewCellStyleTests {
     return backend.Created.OfType<HeadlessCanvasPeer>().Single();
   }
 
-  private static string Fill(Color color, int y, int width = 200, int x = 0, int height = 22)
+  // Rows end with the last column (100 + 80 px), the background shows right of it (#607).
+  private static string Fill(Color color, int y, int width = 180, int x = 0, int height = 22)
     => $"fill #{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2} {x},{y},{width},{height}";
 
   private static int RowTop(int row) => 22 + (22 * row);
@@ -181,9 +182,9 @@ internal sealed class DataGridViewCellStyleTests {
 
   [Test]
   public void Two_templates_with_the_same_height_and_style_are_equal() {
-    var grid = new DataGridView();
+    var grid = new DataGridView().Classic();
     Assert.Multiple(() => {
-      Assert.That(grid.RowTemplate, Is.EqualTo(new DataGridView().RowTemplate), "an untouched template is not written by the designer");
+      Assert.That(grid.RowTemplate, Is.EqualTo(new DataGridView().Classic().RowTemplate), "an untouched template is not written by the designer");
       Assert.That(new DataGridViewRowTemplate { Height = 22 }, Is.EqualTo(grid.RowTemplate));
       Assert.That(new DataGridViewRowTemplate { Height = 22, DefaultCellStyle = new() { BackColor = _Red } }, Is.Not.EqualTo(grid.RowTemplate));
     });
@@ -284,7 +285,8 @@ internal sealed class DataGridViewCellStyleTests {
 
     Assert.Multiple(() => {
       Assert.That(g.Operations, Does.Contain($"line #FFFF0000 99,22-99,{grid.Height}"), "the column divider");
-      Assert.That(g.Operations.Exists(o => o.StartsWith("line #FFFF0000 0,", StringComparison.Ordinal)), Is.False, "no row lines");
+      Assert.That(g.Operations.Exists(o => o.StartsWith("line #FFFF0000 0,", StringComparison.Ordinal) && !o.StartsWith("line #FFFF0000 0,21-", StringComparison.Ordinal)),
+          Is.False, "no row lines, only the header's bottom edge");
       Assert.That(grid.ShowGridLines, Is.True);
     });
   }

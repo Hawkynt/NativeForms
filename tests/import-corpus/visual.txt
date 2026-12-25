@@ -76,11 +76,11 @@ flexgrid | MainForm.Designer.cs | 0.000 | 0/0
 formatting | Form1.Designer.cs | 0.757 | 0/12
 framework | Form1.Designer.cs | 0.921 | 0/1
 graphics | MainForm.Designer.cs | 0.838 | 0/9
-grid | CustomDataGridViewColumn_MainForm.Designer.cs | 0.764 | 2/3
-grid | DataGridViewPaging_MainForm.Designer.cs | 0.603 | 0/3
-grid | EditingControlHosting_MainForm.Designer.cs | 0.615 | 1/2
-grid | JustInTimeDataLoading_MainForm.Designer.cs | 0.587 | 0/2
-grid | MultipleLayeredColumnHeader_MainForm.Designer.cs | 0.801 | 1/2
+grid | CustomDataGridViewColumn_MainForm.Designer.cs | 0.769 | 0/3
+grid | DataGridViewPaging_MainForm.Designer.cs | 0.666 | 0/3
+grid | EditingControlHosting_MainForm.Designer.cs | 0.799 | 0/2
+grid | JustInTimeDataLoading_MainForm.Designer.cs | 0.641 | 0/2
+grid | MultipleLayeredColumnHeader_MainForm.Designer.cs | 0.868 | 0/2
 invoke | FormBackgroundWorker.Designer.cs | 0.944 | 0/2
 invoke | FormInvokeSync.Designer.cs | 0.938 | 0/3
 localized | DownloadUpdateDialog.Designer.cs | 0.000 | 0/0

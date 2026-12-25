@@ -44,7 +44,7 @@ internal sealed class DataGridViewColumnTypesTests {
 
   private static DataGridView MakeGrid(DataGridViewColumn column) {
     // 22px header + 4 rows at 22px; a single 100px column.
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 110) }.Classic();
     grid.Columns.Add(column);
     return grid;
   }

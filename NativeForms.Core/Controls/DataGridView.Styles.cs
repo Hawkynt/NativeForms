@@ -145,17 +145,18 @@ public partial class DataGridView {
     this.Invalidate();
   }
 
-  /// <summary>The colour of the area no row covers, or <see cref="Color.Empty"/> (the default) for the
-  /// theme's field background.</summary>
+  /// <summary>The colour of the area no row covers — below the last row and right of the last column — or
+  /// <see cref="Color.Empty"/> (the default) for the theme's <see cref="ITheme.Border"/>, the 3-D shadow
+  /// colour WinForms paints there (<c>SystemColors.ControlDark</c>).</summary>
   public Color BackgroundColor {
-    get => _styles is { BackgroundColor.IsEmpty: false } s ? s.BackgroundColor : this.Theme.FieldBackground;
+    get => _styles is { BackgroundColor.IsEmpty: false } s ? s.BackgroundColor : this.Theme.Border;
     set => this.SetAppearance(ref this.Styles.BackgroundColor, value, _styles!.BackgroundColorChanged);
   }
 
-  /// <summary>The colour of the lines between cells, or <see cref="Color.Empty"/> (the default) for the
-  /// theme's grid line.</summary>
+  /// <summary>The colour of the lines between cells and headers, or <see cref="Color.Empty"/> (the default) for
+  /// the theme's <see cref="ITheme.WindowFrame"/>, as in WinForms (<c>SystemColors.WindowFrame</c>).</summary>
   public Color GridColor {
-    get => _styles is { GridColor.IsEmpty: false } s ? s.GridColor : this.Theme.GridLine;
+    get => _styles is { GridColor.IsEmpty: false } s ? s.GridColor : this.Theme.WindowFrame;
     set => this.SetAppearance(ref this.Styles.GridColor, value, _styles!.GridColorChanged);
   }
 
@@ -484,7 +485,8 @@ public partial class DataGridView {
         g.DrawLine(theme.GridLine, 1, 1, 1, height - 2);
         return;
       default:
-        g.DrawRectangle(theme.Border, new Rectangle(0, 0, width - 1, height - 1));
+        // WinForms frames FixedSingle in the text colour (SystemColors.ControlText).
+        g.DrawRectangle(theme.ControlText, new Rectangle(0, 0, width - 1, height - 1));
         return;
     }
   }
@@ -500,7 +502,7 @@ public partial class DataGridView {
     var style = this.HeaderStyle();
     var font = style.Font ?? this.Font;
     var padding = style.Padding;
-    var wrap = style.WrapMode == DataGridViewTriState.True;
+    var wrap = style.WrapMode != DataGridViewTriState.False;
     var lineHeight = Math.Max(1, g.MeasureText("Ag", font).Height);
     var lines = 1;
     if (wrap)

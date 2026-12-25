@@ -26,7 +26,7 @@ Window "a11y DataGridView 3x3" [focusable]
     HeaderItem "B"
     HeaderItem "C"
     DataItem "Row 1" [focusable]
-      DataItem "a1" [focusable]
+      DataItem "a1" [focusable, selected]
       DataItem "b1" [focusable]
       DataItem "c1" [focusable]
     DataItem "Row 2" [focusable]

@@ -19,7 +19,7 @@ public partial class DataGridView {
 
   /// <summary>Tells the platform the current cell moved, so the screen reader follows it.</summary>
   private void NotifyAccessibleCurrentCell() {
-    if (!this.HasAccessibilityObject || _selectedRowIndex < 0)
+    if (!this.HasAccessibilityObject || _selectedRowIndex < 0 || this.IsNewRow(_selectedRowIndex))
       return;
 
     var grid = (GridAccessibleObject)this.AccessibilityObject;
@@ -67,7 +67,7 @@ public partial class DataGridView {
     }
 
     public override AccessibleObject? GetFocused()
-        => grid._selectedRowIndex >= 0 ? this.RowFor(grid._selectedRowIndex).CellFor(grid._currentColumnIndex) : null;
+        => grid._selectedRowIndex >= 0 && !grid.IsNewRow(grid._selectedRowIndex) ? this.RowFor(grid._selectedRowIndex).CellFor(grid._currentColumnIndex) : null;
 
     public RowAccessibleObject RowFor(int modelIndex) {
       _rows ??= [];
@@ -155,7 +155,7 @@ public partial class DataGridView {
     public override AccessibleStates State {
       get {
         var state = AccessibleStates.Selectable | AccessibleStates.Focusable;
-        if (this.Grid.IsRowSelected(modelIndex))
+        if (this.Grid.HighlightsWholeRow && this.Grid.IsRowSelected(modelIndex))
           state |= AccessibleStates.Selected;
 
         if (this.Bounds.IsEmpty)
@@ -222,11 +222,12 @@ public partial class DataGridView {
       get {
         var grid = row.Grid;
         var state = AccessibleStates.Selectable | AccessibleStates.Focusable;
-        var selected = grid.IsRowSelected(row.ModelIndex);
-        if (selected)
+        var rowSelected = grid.IsRowSelected(row.ModelIndex);
+        // As painted: a selected row's cells all highlight only while the whole row does, else its current cell.
+        if (rowSelected && (grid.HighlightsWholeRow || column == Math.Min(grid._currentColumnIndex, grid._columns.Count - 1)))
           state |= AccessibleStates.Selected;
 
-        if (selected && grid._selectedRowIndex == row.ModelIndex && grid._currentColumnIndex == column && grid.Focused)
+        if (rowSelected && grid._selectedRowIndex == row.ModelIndex && grid._currentColumnIndex == column && grid.Focused)
           state |= AccessibleStates.Focused;
 
         if ((uint)column < (uint)grid._columns.Count && grid.TryGetRowItem(row.ModelIndex, out var item)

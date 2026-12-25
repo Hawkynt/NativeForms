@@ -88,6 +88,8 @@ internal sealed class MigrationReportWindow : Form {
       Dock = DockStyle.Fill,
       ReadOnly = true,
       ShowRowHeaders = false,
+      AllowUserToAddRows = false,
+      SelectionMode = DataGridViewSelectionMode.FullRowSelect,
       RowHeight = 24,
       AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
       AllowUserToResizeColumns = true,

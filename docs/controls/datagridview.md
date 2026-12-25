@@ -48,6 +48,7 @@ Inherits the common members of [`Control`](control.md).
 
 | Property | Type | Default | Description |
 |---|---|---|---|
+| `AllowUserToAddRows` | `bool` | `true` | Whether an empty *new row*, marked with a star in its row header, follows the last row, as in WinForms. Shown while the grid is unbound or bound to an `IBindingList` that allows new items, never in `VirtualMode`. It can be made current but has no item, so it does not edit; `NewRowIndex` is its row index. |
 | `AllowUserToOrderColumns` | `bool` | `false` | Whether dragging a header past a neighbor reorders the display by rewriting `DisplayIndex` — `Columns` keeps its model order. |
 | `AllowUserToFilterColumns` | `bool` | `false` | Whether each header shows a filter funnel that opens the column's distinct values as a searchable, checkable menu. |
 | `AllowUserToResizeColumns` | `bool` | `true` | Whether dragging a column divider in the header resizes that column (±3 px grab zone). |
@@ -59,15 +60,15 @@ Inherits the common members of [`Control`](control.md).
 | `AlternatingRowColor` | `Color` | theme-derived | Background tint of alternating rows. Unset, the theme's field background moved 4% toward its text colour (`#F6F6F6` on the default light theme, a lifted dark on a dark one); the plain field background in high contrast, so rows are not striped. An explicit colour wins; `ResetAlternatingRowColor()` or `Color.Empty` returns to the theme. |
 | `AlternatingRows` | `bool` | `false` | Whether every other data row (in display order) is tinted with `AlternatingRowColor`. |
 | `AlternatingRowsDefaultCellStyle` | `DataGridViewCellStyle` | empty | The style of the odd rows in display order (see *Cell styles*). Its `BackColor` stripes those rows whether or not `AlternatingRows` is on. |
-| `BackgroundColor` | `Color` | `Empty` | The area below the last row and right of the last column; `Empty` uses the theme's field background. |
-| `BorderStyle` | `BorderStyle` | `FixedSingle` | The frame around the grid: `None`, `FixedSingle` (a grid-coloured line) or `Fixed3D` (sunken). |
+| `BackgroundColor` | `Color` | `Empty` | The area below the last row and right of the last column; `Empty` uses the theme's `Border` colour — the 3-D shadow grey WinForms paints there (`SystemColors.ControlDark`). |
+| `BorderStyle` | `BorderStyle` | `FixedSingle` | The frame around the grid: `None`, `FixedSingle` (a line in the theme's text colour, as WinForms draws it) or `Fixed3D` (sunken). |
 | `CellBorderStyle` | `DataGridViewCellBorderStyle` | `Single` | Which cell edges are drawn and how: `Single`, `Raised`, `Sunken`, their `…Vertical`/`…Horizontal` variants, or `None`. |
 | `ColumnHeaderBorderStyle` / `RowHeaderBorderStyle` | `DataGridViewHeaderBorderStyle` | `Raised` | The edges of the header cells while `EnableHeadersVisualStyles` is off: `Single`, `Raised`, `Sunken` or `None`. |
 | `ColumnHeaderDefaultCellStyle` / `RowHeaderDefaultCellStyle` | `DataGridViewCellStyle` | empty | The style of the header cells. Font, alignment, padding and wrap mode always apply; colours only while `EnableHeadersVisualStyles` is off. Unset members fall back to `DefaultCellStyle`. |
 | `DefaultCellStyle` | `DataGridViewCellStyle` | empty | The bottom of the style chain: what a cell shows when no row, column or cell level sets a member. |
 | `EnableHeadersVisualStyles` | `bool` | `true` | Whether the headers paint as the platform's native header parts. Off, they paint flat in the header styles' colours with `…HeaderBorderStyle` edges. |
-| `GridColor` | `Color` | `Empty` | The colour of the grid lines and the single border; `Empty` uses the theme's grid-line colour. |
-| `ColumnHeaderHeight` | `int` | `22` | Pixel height of the column-header row; under `ColumnHeaderHeightSizeMode.AutoSize` it reads the height the header text needs. Raises `ColumnHeaderHeightChanged`. |
+| `GridColor` | `Color` | `Empty` | The colour of the lines between cells and headers; `Empty` uses the theme's `WindowFrame` colour, as WinForms does (`SystemColors.WindowFrame`). |
+| `ColumnHeaderHeight` | `int` | `23` at 96 dpi | Pixel height of the column-header row; under `ColumnHeaderHeightSizeMode.AutoSize` it reads the height the header text needs — captions wrap unless the header style's `WrapMode` is `False`. Raises `ColumnHeaderHeightChanged`. |
 | `ColumnHeaderHeightSizeMode` | `DataGridViewColumnHeadersHeightSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the header's bottom edge, `DisableResizing` does not, `AutoSize` fits the tallest (wrapped) header text. |
 | `RetrieveVirtualRow` | `event EventHandler<RetrieveVirtualRowEventArgs>` | — | Fetches the row item at an index while `VirtualMode` is on. Called once per visible row per paint. |
 | `Columns` | `IList<DataGridViewColumn>` | empty | The columns shown. Mutate, then call `Invalidate()` to repaint. |
@@ -83,6 +84,7 @@ Inherits the common members of [`Control`](control.md).
 | `IsEditing` | `bool` (get) | `false` | Whether a cell is currently in edit mode. |
 | `IsVerticalScrollBarVisible` / `IsHorizontalScrollBarVisible` | `bool` (get) | `false` | Whether the interactive scrollbar strips are currently shown (rows/columns overflow the viewport). |
 | `Items` | `ObservableList<object?>` | empty | The row items. Mutating the collection repaints the control. |
+| `NewRowIndex` | `int` (get) | — | The row index of the new row (one past the last item), or `-1` while no new row shows. |
 | `MultiSelect` | `bool` | `false` | Whether Ctrl (toggle) and Shift (display-order range) clicks and Shift+arrows select several rows at once. |
 | `OverlayImagesSelector` | `Func<object?, IReadOnlyList<IImage>>?` | `null` | Badge icons drawn over the cell icon (shortcut/shared/offline style); return only the badges that currently apply. |
 | `OverlaySize` | `int` | `0` | Edge of one overlay badge; `0` uses half the host icon. |
@@ -91,16 +93,17 @@ Inherits the common members of [`Control`](control.md).
 | `RowsDefaultCellStyle` | `DataGridViewCellStyle` | empty | The style of every row, below the alternating style on odd rows and above the column's. |
 | `RowStyleSelector` | `Func<object?, DataGridViewCellStyle>?` | `null` | A row's own style, over the row item: the row level of the chain, above every default. |
 | `RowTemplate` | `DataGridViewRowTemplate` | — | `Height` is `RowHeight`; `DefaultCellStyle` is a row-level style for every row, below `RowStyleSelector`. |
-| `RowHeaderWidth` | `int` | `24` | Pixel width of the row-header column; under the `AutoSize…` modes the width the marker needs. Raises `RowHeaderWidthChanged`. |
+| `RowHeaderWidth` | `int` | `41` at 96 dpi | Pixel width of the row-header column; under the `AutoSize…` modes the width the marker needs. Raises `RowHeaderWidthChanged`. |
 | `RowHeaderWidthSizeMode` | `DataGridViewRowHeadersWidthSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the row headers' right edge, `DisableResizing` does not; the `AutoSize…` modes size the column to the marker (row headers carry no text). |
-| `RowHeight` | `int` | theme row height | Pixel height of a data row. |
+| `RowHeight` | `int` | font line + 9 | Pixel height of a data row: once realized, a line of the theme's font plus 9 pixels, as WinForms sizes its rows; the theme row height before. |
 | `RowHeightSelector` | `Func<object?, int?>?` | `null` | Explicit pixel height for a row. A null result allows automatic sizing. |
 | `AutoSizeRowsMode` | `DataGridViewAutoSizeRowsMode` | `None` | `AllCells` grows each row from `RowHeight` to fit the tallest wrapped plain text cell. The grid measures rows on demand, using the current font and column width. Virtual scroll ranges still use estimated heights. |
 | `RowHiddenSelector` | `Func<object?, bool>?` | `null` | Hides rows; hidden rows are skipped by painting, hit-testing and navigation. |
 | `RowSelectableSelector` | `Func<object?, bool>?` | `null` | Whether a row can be selected via mouse or keyboard; `null` means all. |
 | `SelectedItem` | `object?` | `null` | The selected row item; setting selects by `IndexOf`. |
 | `SelectedItems` | `IEnumerable<object?>` (get) | empty | The selected items in model order: the whole Ctrl/Shift set under `MultiSelect`, otherwise the single row. |
-| `SelectedRowIndex` | `int` | `-1` | The selected row's `Items` index (`-1` for none) — the current row while `MultiSelect` holds a wider set. Stable under sorting; assigning collapses a multi-selection to the one row. |
+| `SelectedRowIndex` | `int` | `-1` | The selected row's `Items` index (`-1` for none, `NewRowIndex` for the new row) — the current row while `MultiSelect` holds a wider set. Realizing a grid with no current row makes its first displayed row current, as WinForms does. Stable under sorting; assigning collapses a multi-selection to the one row. |
+| `SelectionMode` | `DataGridViewSelectionMode` | `RowHeaderSelect` | What a selected row highlights: its current cell (`CellSelect`, `RowHeaderSelect`) or the whole row (`FullRowSelect`); under `RowHeaderSelect` a press on a row header highlights that row. |
 | `RowErrorTextSelector` | `Func<object?, string?>?` | `null` | A row's error text; a non-empty one shows the error glyph in its row header (see *Errors*). |
 | `ShowCellErrors` | `bool` | `true` | Whether a cell with error text shows the error glyph and the text as its tooltip. |
 | `ShowCellToolTips` | `bool` | `true` | Whether resting the pointer on a cell whose column has a `TooltipSelector` pops that text up near the cursor. |
@@ -109,7 +112,7 @@ Inherits the common members of [`Control`](control.md).
 | `StandardTab` | `bool` | `false` | Whether Tab moves the focus to the next control. Off, Tab and Shift+Tab walk the cells and leave the grid only past its last (before its first) cell. |
 | `ShowColumnHeaders` | `bool` | `true` | Whether the header row is painted. |
 | `ShowGridLines` | `bool` | `true` | Whether grid lines are painted: `false` is `CellBorderStyle.None`, `true` restores `Single`. |
-| `ShowRowHeaders` | `bool` | `false` | Whether a header column is painted at the left edge, with a marker triangle on the selected row. |
+| `ShowRowHeaders` | `bool` | `true` | Whether a header column is painted at the left edge, with a marker triangle on the current row and a star on the new row. |
 | `SortedColumn` | `DataGridViewColumn?` (get) | `null` | The column the grid is currently sorted by. |
 | `SortOrder` | `SortOrder` (get) | `None` | The active sort direction; `None` shows `Items` order. |
 | `TopRow` | `int` | `0` | Display index of the first visible data row (vertical scroll position). Settable — the value clamps into the scroll range; the vertical scrollbar thumb reads and writes it. |
@@ -347,7 +350,13 @@ header clicks.
 
 ### Selection
 
-Full-row: a click below the header selects (clicks inside the header sort/resize/reorder instead),
+Selection is row based; `SelectionMode` decides what it highlights. The default `RowHeaderSelect`
+highlights the current cell of each selected row, and the whole row after a press on its row header;
+`CellSelect` always highlights the cell, `FullRowSelect` always the row. While the grid has the focus,
+the current cell carries a focus ring. When a grid is realized without a current row, its first
+displayed row (or, empty, the new row) becomes current with the first displayed column, as in WinForms.
+
+A click below the header selects (clicks inside the header sort/resize/reorder instead),
 subject to `RowSelectableSelector`; merged rows take no selection. With `MultiSelect`, Ctrl+click
 toggles a row in the set, Shift+click selects the display-order range from the anchor (skipping
 hidden, unselectable and merged rows), a plain click collapses to the clicked row, and Shift+arrow
@@ -559,9 +568,12 @@ equal value.
 
 ### Theming
 
-Header band and row headers in the theme's header colors, data rows over field background with
-selection background/text, grid lines in the grid-line color, sort arrows and the row marker in
-header text color, links and progress fills in the accent color. `AlternatingRows` tints odd
+The defaults follow WinForms' look with the theme standing in for `SystemColors`: header band and row
+headers in the theme's header colors, rows and headers only as wide as the columns, the area outside
+them in `BackgroundColor` (the theme's `Border`, WinForms' `ControlDark`), data rows over field
+background with selection background/text, lines between cells and headers in `GridColor` (the theme's
+`WindowFrame`), the `FixedSingle` frame in the text colour, sort arrows, the row marker and the
+new-row star in header text color, links and progress fills in the accent color. `AlternatingRows` tints odd
 display rows with a stripe derived from the theme, so it stays subtle in a dark theme too.
 
 **Not yet implemented** (per `docs/PRD.md` §7.4): DPI + dark mode polish.
@@ -593,6 +605,14 @@ data model is deliberately different, in service of trim-safety and constant mem
   `SelectedItem`/`SelectedItems` — no `SelectedRows`/`SelectedCells` collections.
 - **No new-row placeholder.** `AllowUserToAddRows`/`AllowUserToDeleteRows` and the `*` row do not
   exist — mutate `Items` instead.
+- **Selection is row based.** `SelectionMode` only decides the highlight (current cell or whole row);
+  there is no cell or column selection, so `FullColumnSelect` and `ColumnHeaderSelect` do not exist (the
+  importer maps them to `CellSelect`). `DataGridViewColumn.SelectionMode` is unrelated: it governs how a
+  `ListBox` cell's *popup* picks. `MultiSelect` defaults to `false` (WinForms: `true`), and the selection
+  readout is `SelectedItem`/`SelectedItems` — no `SelectedRows`/`SelectedCells` collections.
+- **The new row does not add rows.** `AllowUserToAddRows` shows the `*` row and lets it become current,
+  but it has no item, so typing into it adds nothing — mutate `Items` instead. `AllowUserToDeleteRows`
+  does not exist.
 - **Virtualization is paint-only and always on.** Only the visible row window is painted and
   measured, whatever the row count — so there is no `VirtualMode` and no `CellValueNeeded`; the
   selectors already are the on-demand value source.

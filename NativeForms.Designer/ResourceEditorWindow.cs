@@ -99,6 +99,8 @@ internal sealed class ResourceEditorWindow : Form {
       Dock = DockStyle.Fill,
       RowHeight = 24,
       ShowRowHeaders = false,
+      AllowUserToAddRows = false,
+      SelectionMode = DataGridViewSelectionMode.FullRowSelect,
       AllowUserToResizeColumns = true,
       FullRowTextSelector = static o => ((ResourceRow)o!).Header,
     };

@@ -15,7 +15,7 @@ internal sealed class DataGridViewHeaderEventTests {
 
   private static DataGridView MakeGrid(out HeadlessBackend backend, out HeadlessCanvasPeer canvas) {
     // Columns at x 0..100 (Name) and 100..200 (City); the funnel claims the last 16 px of each header.
-    var grid = new DataGridView { Bounds = new(0, 0, 200, 200), AllowUserToFilterColumns = true };
+    var grid = new DataGridView { Bounds = new(0, 0, 200, 200), AllowUserToFilterColumns = true }.Classic();
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Person)o!).Name));
     grid.Columns.Add(new DataGridViewColumn("City", static o => ((Person)o!).City) { SortMode = DataGridViewColumnSortMode.Automatic });
     grid.Items.AddRange([new Person("Alice", "Berlin"), new Person("Bob", "Munich")]);
