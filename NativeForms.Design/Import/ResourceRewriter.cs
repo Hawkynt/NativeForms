@@ -189,6 +189,22 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
     _ => false,
   };
 
+  /// <summary>
+  /// Whether <paramref name="statement"/> is a local the resource import wrote from a serialized value (a list
+  /// item, a tree node): its initializer creates a toolkit type. It is designer code the import wrote, so it
+  /// stays in <c>InitializeComponent</c> with the <c>AddRange</c> that reads it.
+  /// </summary>
+  internal static bool IsSerializedLocal(StatementSyntax statement)
+    => statement is LocalDeclarationStatementSyntax { Declaration.Variables: [{ Initializer.Value: var value }] }
+      && Unwrapped(value) is ObjectCreationExpressionSyntax { Type: var type }
+      && type.ToString().StartsWith("global::Hawkynt.NativeForms.", StringComparison.Ordinal);
+
+  private static ExpressionSyntax Unwrapped(ExpressionSyntax value) => value switch {
+    ParenthesizedExpressionSyntax p => Unwrapped(p.Expression),
+    CastExpressionSyntax c => Unwrapped(c.Expression),
+    _ => value,
+  };
+
   private string[] ImageAssignment(string owner, string member, string source) {
     if (member == "Cursor")
       return [$"{owner}.Cursor = global::Hawkynt.NativeForms.Cursor.FromBytes({source});"];
