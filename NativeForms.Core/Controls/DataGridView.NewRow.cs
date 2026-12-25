@@ -6,13 +6,8 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms;
 
 // The parts of WinForms' default look that are behaviour as much as paint (#607): the new row at the
-// bottom, the first cell made current when the grid appears, and a selection that highlights the
-// current cell rather than the row.
+// bottom and the first cell made current when the grid appears.
 public partial class DataGridView {
-  /// <summary>Whether the current row was picked through its row header, which highlights the whole row
-  /// under <see cref="DataGridViewSelectionMode.RowHeaderSelect"/>.</summary>
-  private bool _rowHeaderSelection;
-
   /// <summary>Whether realizing the grid makes its first cell current, as WinForms does. On by default; the
   /// tests of behaviour that predates it (#607) switch it off to start without a current row.</summary>
   internal bool MakesFirstCellCurrent { get; set; } = true;
@@ -42,20 +37,6 @@ public partial class DataGridView {
 
   /// <summary>The row index of the new row — one past the last item — or -1 while no new row shows.</summary>
   public int NewRowIndex => this.ShowsNewRow ? this.RowSourceCount : -1;
-
-  /// <summary>
-  /// Whether a selected row shows as its current cell or as the whole row. Defaults to
-  /// <see cref="DataGridViewSelectionMode.RowHeaderSelect"/>, as in WinForms.
-  /// </summary>
-  public DataGridViewSelectionMode SelectionMode {
-    get => field;
-    set {
-      if (value == field)
-        return;
-      field = value;
-      this.Invalidate();
-    }
-  } = DataGridViewSelectionMode.RowHeaderSelect;
 
   /// <summary>Whether the new row follows the rows.</summary>
   private bool ShowsNewRow
@@ -93,11 +74,6 @@ public partial class DataGridView {
 
   /// <summary>Whether a row index is the new row's.</summary>
   private bool IsNewRow(int rowIndex) => rowIndex >= 0 && rowIndex == this.NewRowIndex;
-
-  /// <summary>Whether a selected row highlights across its columns rather than in its current cell.</summary>
-  private bool HighlightsWholeRow
-      => this.SelectionMode == DataGridViewSelectionMode.FullRowSelect
-          || (_rowHeaderSelection && this.SelectionMode == DataGridViewSelectionMode.RowHeaderSelect);
 
   /// <inheritdoc/>
   private protected override void OnRealized(IControlPeer peer) {
@@ -155,7 +131,7 @@ public partial class DataGridView {
       if (!column.Frozen && cell.Left < frozenEdge)
         cell = Rectangle.FromLTRB(frozenEdge, cell.Top, cell.Right, cell.Bottom);
       if (cell.Width > 0) {
-        var highlighted = current && (this.HighlightsWholeRow || map[d] == Math.Min(_currentColumnIndex, _columns.Count - 1));
+        var highlighted = current && (this.SelectionMode == DataGridViewSelectionMode.FullRowSelect || map[d] == Math.Min(_currentColumnIndex, _columns.Count - 1));
         g.FillRectangle(highlighted ? selection : fieldBack, cell);
       }
 

@@ -463,6 +463,8 @@ public partial class DataGridView {
     }
 
     this.SetCurrentColumn(columnIndex);
+    if (this.CollapseToCurrentCell(_selectedRowIndex))
+      this.OnSelectionChanged(EventArgs.Empty);
     this.Invalidate();
     return true;
   }

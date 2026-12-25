@@ -1095,7 +1095,11 @@ strategy (may differ per platform; note exceptions inline).
         `UserDeletedRow`), per-row resize from the row headers (`AllowUserToResizeRows`), `RowCount`,
         `RowsAdded`/`RowsRemoved`, `DataSource` list sources and `DataBindingComplete` (`DataGridViewRowManagementTests`);
         [x] sorting events and view (#449): `SortCompare`, `Sorted`, `ScrollBars`,
-        `AutoSizeColumnsMode`, `AutoSize` (`DataGridViewSortingAndViewTests`)
+        `AutoSizeColumnsMode`, `AutoSize` (`DataGridViewSortingAndViewTests`);
+        [x] selection modes and clipboard (#449): `SelectionMode` (cell, full-row, full-column,
+        row-header and column-header selection, Ctrl/Shift cell rectangles, Left/Right, `SelectAll`/Ctrl+A,
+        `ClearSelection`, `IsCellSelected`, `SelectedCellAddresses`) and `ClipboardCopyMode` header text
+        (`DataGridViewSelectionModeTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter

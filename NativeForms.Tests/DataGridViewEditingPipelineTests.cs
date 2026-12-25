@@ -114,6 +114,7 @@ internal sealed class DataGridViewEditingPipelineTests {
         e.FormattingApplied = true;
       }
     };
+    grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
     grid.SelectedRowIndex = 0;
 
     Assert.That(grid.GetClipboardContent(), Does.StartWith("#Alice\t30"));

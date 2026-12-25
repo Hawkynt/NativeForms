@@ -371,7 +371,11 @@ public partial class DataGridView {
 
     var count = this.RowSourceCount;
     List<int> rows = [];
-    if (this.MultiSelect && _multiSelection is { Count: > 0 } multi) {
+    if (this.HeaderSelectedRows is { } headerRows) {
+      foreach (var index in headerRows)
+        if (index < count)
+          rows.Add(index);
+    } else if (this.MultiSelect && _multiSelection is { Count: > 0 } multi) {
       foreach (var index in multi)
         if (index < count)
           rows.Add(index);
@@ -404,6 +408,7 @@ public partial class DataGridView {
 
     // The rows moved under the selection: start over from the row that took the first one's place.
     _multiSelection?.Clear();
+    _selection?.Clear();
     _selectedRowIndex = -1;
     _anchorRowIndex = -1;
     var next = Math.Min(rows[0], this.DisplayRowCount - 1);
