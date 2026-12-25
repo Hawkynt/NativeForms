@@ -8,7 +8,8 @@ TabItem "Basics"
   Text "Button → modal dialog"
   Button "Show a modal MessageBox…" [focusable]
   Text "Result: (not asked yet)"
-  Button "Custom MessageBox…" [focusable]
+  Button "Custom box…" [focusable]
+  Button "TaskDialog…" [focusable]
   Text "Button: FlatStyle (painted)"
   Button "Flat" [focusable]
   Button "Popup" [focusable]
