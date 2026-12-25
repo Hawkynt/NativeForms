@@ -1,11 +1,11 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 67
-members mapped: 1301
+members dropped: 68
+members mapped: 1308
 members not mapped: 107
 members unsupported: 90
-types mapped: 86
+types mapped: 87
 types partial: 14
 types unsupported: 9
 

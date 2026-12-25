@@ -10,7 +10,7 @@ corpus form sets or subscribes it. Each member is counted for the type that decl
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
 43 samples, 352 converted forms and user controls; 62 of
-100 mapped designable types are used, 38 are untested.
+101 mapped designable types are used, 39 are untested.
 
 ## Types
 
@@ -35,11 +35,12 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataGridColumnStyle` (base) | `DataGridViewColumn` | 0 | 0 of 6 |
 | `System.Windows.Forms.DataGridTableStyle` | `DataGridView` | 0 | 0 of 12 |
 | `System.Windows.Forms.DataGridTextBoxColumn` | `DataGridViewColumn` | 0 | 0 of 2 |
-| `System.Windows.Forms.DataGridView` | `DataGridView` | 10 | 15 of 88 |
+| `System.Windows.Forms.DataGridView` | `DataGridView` | 10 | 15 of 94 |
 | `System.Windows.Forms.DataGridViewCell` | `DataGridViewCell` | 0 | 0 of 7 |
 | `System.Windows.Forms.DataGridViewCellCollection` | `DataGridViewCellCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewCellStyle` | `DataGridViewCellStyle` | 0 | 0 of 12 |
 | `System.Windows.Forms.DataGridViewRow` | `DataGridViewRow` | 0 | 0 of 6 |
+| `System.Windows.Forms.DataGridViewRowCollection` | `DataGridViewRowCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewSelectedCellCollection` | `DataGridViewSelectedCellCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewSelectedColumnCollection` | `DataGridViewSelectedColumnCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewSelectedRowCollection` | `DataGridViewSelectedRowCollection` | 0 | 0 of 1 |
@@ -147,6 +148,7 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.DataGridViewCellCollection`
 - `System.Windows.Forms.DataGridViewCellStyle`
 - `System.Windows.Forms.DataGridViewRow`
+- `System.Windows.Forms.DataGridViewRowCollection`
 - `System.Windows.Forms.DataGridViewSelectedCellCollection`
 - `System.Windows.Forms.DataGridViewSelectedColumnCollection`
 - `System.Windows.Forms.DataGridViewSelectedRowCollection`
@@ -196,11 +198,12 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DataGridColumnStyle`: `Alignment`, `HeaderText`, `MappingName`, `NullText`, `ReadOnly`, `Width`
 - `DataGridTableStyle`: `AllowSorting`, `AlternatingBackColor`, `ColumnHeadersVisible`, `DataGrid`, `GridColumnStyles`, `GridLineStyle`, `MappingName`, `PreferredColumnWidth`, `PreferredRowHeight`, `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible`
 - `DataGridTextBoxColumn`: `Format`, `FormatInfo`
-- `DataGridView`: `AlternatingRowsDefaultCellStyle`, `AlternatingRowsDefaultCellStyleChanged`, `AutoSize`, `AutoSizeColumnsMode`, `AutoSizeRowsMode`, `BackgroundColorChanged`, `BorderStyleChanged`, `CancelRowEdit`, `CellBeginEdit`, `CellBorderStyle`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellFormatting`, `CellParsing`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ClipboardCopyMode`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyle`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeight`, `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersHeightSizeModeChanged`, `ColumnHeadersVisible`, `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataBindingComplete`, `DataError`, `DataMember`, `DataMemberChanged`, `DataSource`, `DefaultCellStyleChanged`, `DefaultValuesNeeded`, `EditMode`, `EditingControlShowing`, `EnableHeadersVisualStyles`, `GridColorChanged`, `RowCount`, `RowErrorTextNeeded`, `RowHeadersBorderStyle`, `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyle`, `RowHeadersDefaultCellStyleChanged`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthChanged`, `RowHeadersWidthSizeMode`, `RowHeadersWidthSizeModeChanged`, `RowTemplate`, `RowValidated`, `RowValidating`, `RowsDefaultCellStyle`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `SelectionChanged`, `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `SortCompare`, `Sorted`, `StandardTab`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow`
+- `DataGridView`: `AlternatingRowsDefaultCellStyle`, `AlternatingRowsDefaultCellStyleChanged`, `AutoSize`, `AutoSizeColumnsMode`, `AutoSizeRowsMode`, `BackgroundColorChanged`, `BorderStyleChanged`, `CancelRowEdit`, `CellBeginEdit`, `CellBorderStyle`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellFormatting`, `CellParsing`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ClipboardCopyMode`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyle`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeight`, `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersHeightSizeModeChanged`, `ColumnHeadersVisible`, `CurrentCell`, `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `CurrentRow`, `DataBindingComplete`, `DataError`, `DataMember`, `DataMemberChanged`, `DataSource`, `DefaultCellStyleChanged`, `DefaultValuesNeeded`, `EditMode`, `EditingControlShowing`, `EnableHeadersVisualStyles`, `GridColorChanged`, `RowCount`, `RowErrorTextNeeded`, `RowHeadersBorderStyle`, `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyle`, `RowHeadersDefaultCellStyleChanged`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthChanged`, `RowHeadersWidthSizeMode`, `RowHeadersWidthSizeModeChanged`, `RowTemplate`, `RowValidated`, `RowValidating`, `Rows`, `RowsDefaultCellStyle`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `SelectedCells`, `SelectedColumns`, `SelectedRows`, `SelectionChanged`, `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `SortCompare`, `Sorted`, `StandardTab`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow`
 - `DataGridViewCell`: `ColumnIndex`, `DataGridView`, `FormattedValue`, `OwningColumn`, `OwningRow`, `RowIndex`, `Value`
 - `DataGridViewCellCollection`: `Count`
 - `DataGridViewCellStyle`: `Alignment`, `BackColor`, `Font`, `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode`
 - `DataGridViewRow`: `Cells`, `DataBoundItem`, `DataGridView`, `Index`, `IsNewRow`, `Selected`
+- `DataGridViewRowCollection`: `Count`
 - `DataGridViewSelectedCellCollection`: `Count`
 - `DataGridViewSelectedColumnCollection`: `Count`
 - `DataGridViewSelectedRowCollection`: `Count`

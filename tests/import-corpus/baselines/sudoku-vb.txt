@@ -166,9 +166,8 @@ gui/Form1.Designer.cs | this.btnSolution.Name | Mapped | 1
 gui/Form1.Designer.cs | this.btnSolution.Size | Mapped | 1
 gui/Form1.Designer.cs | this.btnSolution.TabIndex | Mapped | 1
 gui/Form1.Designer.cs | this.btnSolution.Text | Mapped | 1
-gui/Form1.cs | CS1061 | NeedsAttention | 7
+gui/Form1.cs | CS1061 | NeedsAttention | 5
 gui/Form1.cs | DataGridView1.Rows[y].Cells[x].Style.ForeColor | Adjusted | 4
-gui/Form1.cs | Rows.Add | Adjusted | 1
 gui/Form1.cs | System.Windows.Forms | Adjusted | 1
 gui/Form1.resx | $this.Icon | Adjusted | 1
 gui/Form1.vb | ComboBox1.SelectedIndexChanged | Adjusted | 1

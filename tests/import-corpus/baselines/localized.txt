@@ -23,7 +23,6 @@ AutoUpdater.cs | System.Windows.Forms | Adjusted | 1
 AutoUpdaterBuilder.Options.cs | CS0246 | NeedsAttention | 4
 AutoUpdaterBuilder.Options.cs | System.Windows | NeedsAttention | 1
 AutoUpdaterBuilder.Options.cs | System.Windows.Forms | Adjusted | 1
-AutoUpdaterBuilder.cs | CS0117 | NeedsAttention | 1
 AutoUpdaterBuilder.cs | CS0234 | NeedsAttention | 3
 AutoUpdaterBuilder.cs | CS1503 | NeedsAttention | 5
 AutoUpdaterBuilder.cs | EnableVisualStyles | Adjusted | 1
@@ -535,7 +534,7 @@ UpdateDialog.Designer.cs | this.webView2.Visible | Mapped | 1
 UpdateDialog.Designer.cs | this.webView2.ZoomFactor | Mapped | 1
 UpdateDialog.Designer.cs | webBrowser | Adjusted | 1
 UpdateDialog.Designer.cs | webView2 | Adjusted | 1
-UpdateDialog.cs | CS0103 | NeedsAttention | 5
+UpdateDialog.cs | CS0103 | NeedsAttention | 3
 UpdateDialog.cs | CS0234 | NeedsAttention | 1
 UpdateDialog.cs | CS0246 | NeedsAttention | 3
 UpdateDialog.cs | CS1061 | NeedsAttention | 1
