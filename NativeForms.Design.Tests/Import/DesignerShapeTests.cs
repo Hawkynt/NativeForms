@@ -283,6 +283,31 @@ internal sealed class DesignerShapeTests : ImportFixture {
     });
   }
 
+  [TestCase("System.Windows.Forms.Form", TestName = "A form without fields")]
+  [TestCase("UserControl", TestName = "A user control without fields")]
+  public void Given_ASingleFileFormWithoutDesignerFields_Then_ItsBaseTypeMakesItAForm(string baseType) {
+    // A form is known by its base type, not by its fields or a partner file (#600).
+    var code = $$"""
+      using System.Windows.Forms;
+      public class About : {{baseType}} {
+        public About() {
+          InitializeComponent();
+        }
+
+        private void InitializeComponent() {
+          this.Text = "About";
+          this.ClientSize = new System.Drawing.Size(200, 100);
+        }
+      }
+      """;
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> { ["About.cs"] = code }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Assert.Multiple(() => {
+      Assert.That(result.Files.Keys, Is.EquivalentTo(new[] { "About.cs", "About.Designer.cs" }));
+      Assert.That(result.Forms, Is.EqualTo(new[] { "About.Designer.cs" }));
+      Assert.That(DesignDocument.Parse(result.Files["About.Designer.cs"]).Diagnostics, Is.Empty, result.Files["About.Designer.cs"]);
+    });
+  }
+
   [TestCase("class Helper { void InitializeComponent() { } }", TestName = "No base type: no form")]
   [TestCase("class Wizard : Base { void InitializeComponent() { Prepare(); } void Prepare() { } } class Base { }", TestName = "No designer fields: no form")]
   public void Given_AClassThatOnlyNamesAMethodInitializeComponent_Then_ItIsNotSplit(string code) {
@@ -290,6 +315,67 @@ internal sealed class DesignerShapeTests : ImportFixture {
     Assert.Multiple(() => {
       Assert.That(result.Files.Keys, Is.EqualTo(new[] { "Helper.cs" }));
       Assert.That(result.Forms, Is.Empty);
+    });
+  }
+
+  [Test]
+  public void Given_ASingleFileUserControlWithItsContainerAfterABlankLine_Then_EveryDesignerFieldLeavesTheCodeBehind() {
+    // The shape of the DataVisualization chart samples (#600): the component fields, one blank line, then
+    // components under its own comment. Both removals claimed that blank line, and the second was lost.
+    const string code = """
+      namespace Charts
+      {
+      	public class Sample : System.Windows.Forms.UserControl
+      	{
+      		private System.Windows.Forms.Label label1;
+      		private System.Windows.Forms.Panel panel1;
+
+      		/// <summary> 
+      		/// Required designer variable.
+      		/// </summary>
+      		private System.ComponentModel.Container components = null;
+
+      		public Sample()
+      		{
+      			InitializeComponent();
+      		}
+
+      		protected override void Dispose( bool disposing )
+      		{
+      			if( disposing )
+      			{
+      				if(components != null)
+      				{
+      					components.Dispose();
+      				}
+      			}
+      			base.Dispose( disposing );
+      		}
+
+      		#region Component Designer generated code
+      		private void InitializeComponent()
+      		{
+      			this.label1 = new System.Windows.Forms.Label();
+      			this.panel1 = new System.Windows.Forms.Panel();
+      			this.panel1.Controls.Add(this.label1);
+      			this.Controls.Add(this.panel1);
+      		}
+      		#endregion
+
+      		private void Sample_Load(object sender, System.EventArgs e)
+      		{
+      		}
+      	}
+      }
+      """;
+    var split = LegacyDesignerCode.Split("Sample.cs", code, new());
+    Assert.That(split, Is.Not.Null);
+    var (designer, codeBehind) = split!.Value;
+    Assert.Multiple(() => {
+      Assert.That(codeBehind, Does.Not.Contain("components = null").And.Not.Contain("label1").And.Not.Contain("panel1"), codeBehind);
+      Assert.That(codeBehind.ReplaceLineEndings("\n"), Does.Contain("\t{\n\t\tpublic Sample()"), "no blank line is left where the fields were");
+      Assert.That(designer, Does.Contain("private System.ComponentModel.Container components = null;").And.Contain("Required designer variable."), designer);
+      Assert.That(designer.Split("components = null").Length + codeBehind.Split("components = null").Length, Is.EqualTo(3), "components is declared once");
     });
   }
 

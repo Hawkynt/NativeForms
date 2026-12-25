@@ -2283,8 +2283,10 @@ written into a new partial `Form1.Designer.cs`. It gets the file's using directi
 comments. Its class becomes `partial`. A project with an explicit item list gets
 `<Compile Include="Form1.Designer.cs">` nested under `Form1.cs`. The form's `.resx` nests under the
 pair as in a Visual Studio 2005 project. The report names the moved members on the class's line. A
-nested form class, or one under `#if`, stays as it is and is reported instead. A class with a method
-called `InitializeComponent` but no base type or designer fields is no form and stays untouched.
+nested form class, or one under `#if`, stays as it is and is reported instead. A form is known by its
+base type: a class that derives from `Form` or `UserControl` is split even when it has no component
+fields, such as an empty dialog. A class with a method called `InitializeComponent` but no base type,
+or another base and no designer fields, is no form and stays untouched.
 
 **Hand-written statements move out.** A statement in `InitializeComponent` that touches no
 component, such as a loop that creates buttons or a call to a helper, moves to

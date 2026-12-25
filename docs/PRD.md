@@ -3689,7 +3689,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       Written-out defaults (#570) are not part of format 1 yet.
 - [x] Older and other designers' code (#476, `LegacyDesignerCode`): a .NET 1.x single-file form is split into
       `Form1.cs` and a partial `Form1.Designer.cs` (fields, `components`, `Dispose`, `InitializeComponent` with its
-      `#region`; an explicit item list gets the nested `Compile` item); bare `SuspendLayout`/`ResumeLayout`/
+      `#region`; an explicit item list gets the nested `Compile` item; a class deriving from `Form` or `UserControl`
+      is a form without component fields, and fields separated by a blank line all leave the code-behind, #600); bare `SuspendLayout`/`ResumeLayout`/
       `PerformLayout` are layout calls; CodeDom decimals become literals; `AutoScaleBaseSize` and `AutoScale`
       become `AutoScaleDimensions`/`AutoScaleMode` (literal in `InitializeComponent`, a translate rule in code-behind);
       `ResourceManager(typeof(Form1))` is read like `ComponentResourceManager`; the nested `components != null`
