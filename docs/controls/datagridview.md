@@ -579,6 +579,14 @@ columns, an insert after the new row, and values in virtual mode. `RemoveAt`, `R
 changes and allows removal (or a `BindingSource` that allows it), as in WinForms. The new row cannot be removed.
 `CurrentRow`, `CurrentCell` and `grid[column, row]` hand out the same views.
 
+A row view also carries the row's own settings, kept with its item — so they follow it through sorting and go
+with it when it is removed — and made only for a row that is given one: `Height` (at least 4 pixels; the height
+the user drags it to is the same setting), `Visible` (a hidden row takes no space, as with `RowHiddenSelector`),
+`ReadOnly` (reads `true` on a read-only grid), `Resizable` (`NotSet` follows `AllowUserToResizeRows`), `ErrorText`
+(before `RowErrorTextSelector`), `Tag`, and `DefaultCellStyle`, the row level of the style chain over
+`RowStyleSelector` — a value, so assign a changed copy. The new row has no item and takes none of them. Rows do
+not freeze yet.
+
 ### Errors
 
 A column's `ErrorTextSelector` and the grid's `RowErrorTextSelector` give cells and rows error text;

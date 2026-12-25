@@ -371,6 +371,8 @@ public partial class DataGridView {
   private DataGridViewCellStyle RowLevelStyle(object? item, bool alternate) {
     var styles = _styles;
     var row = styles?.RowStyleSelector?.Invoke(item) ?? default;
+    if ((_rowState?.AnyStyle ?? false) && this.TryGetRowExtras(item, out var extras) && !extras.Style.IsEmpty)
+      row = extras.Style.InheritFrom(row);
     if (row.BackColor.IsEmpty && this.RowBackColorSelector?.Invoke(item) is { } rowBack)
       row.BackColor = rowBack;
     if (styles is null)

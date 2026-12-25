@@ -263,7 +263,8 @@ public partial class DataGridView {
       => column.ErrorTextSelector is not null || this.GetHandler(_cellErrorTextNeededEvent) is not null;
 
   /// <summary>Whether rows may carry error text at all.</summary>
-  private bool MayHaveRowErrors => _pipeline?.RowErrorTextSelector is not null || this.GetHandler(_rowErrorTextNeededEvent) is not null;
+  private bool MayHaveRowErrors => _pipeline?.RowErrorTextSelector is not null || this.GetHandler(_rowErrorTextNeededEvent) is not null
+      || (_rowState?.AnyErrorText ?? false);
 
   private string CellErrorText(DataGridViewColumn column, object? item, int rowIndex, int columnIndex) {
     var text = column.ErrorTextSelector?.Invoke(item);
@@ -277,7 +278,7 @@ public partial class DataGridView {
   }
 
   private string RowErrorText(object? item, int rowIndex) {
-    var text = _pipeline?.RowErrorTextSelector?.Invoke(item);
+    var text = this.OwnRowErrorText(item) ?? _pipeline?.RowErrorTextSelector?.Invoke(item);
     if (this.GetHandler(_rowErrorTextNeededEvent) is null)
       return text ?? string.Empty;
 
