@@ -2424,6 +2424,15 @@ application data folder, under the settings namespace. Application values are re
 Missing or corrupt files use the project defaults. Existing user profiles are left in place.
 Review custom types, providers and configuration keys that cannot be used as property names in
 the migration report. Code that accesses the Windows registry directly remains platform-specific.
+Colours are saved as WinForms writes them: a known colour's name, else `A, R, G, B`.
+
+A hand-written settings class, one deriving from `ApplicationSettingsBase` with `[UserScopedSetting]`,
+`[ApplicationScopedSetting]` and `[DefaultSettingValue]` properties, keeps its members. It loses the base
+class and the settings attributes and becomes `partial`; a generated `<file>.NativeForms.cs` holds the values its
+`this["Name"]` accessors read and write, loads them on first use, and adds `Save()`, `Reload()`, `Reset()` and
+`Upgrade()`, persisted like the generated class (#578). A class that uses more of the base class, such as
+`Synchronized`, `SettingsKey`, `PropertyChanged` or an override, stays as written and is reported with the
+members it uses.
 
 ### Opening nested forms
 
