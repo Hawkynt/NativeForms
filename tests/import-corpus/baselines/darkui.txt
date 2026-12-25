@@ -9,12 +9,11 @@ DarkUI/Controls/DarkButton.cs | OnPaint | NeedsAttention | 1
 DarkUI/Controls/DarkButton.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkCheckBox.cs | CS0103 | NeedsAttention | 12
 DarkUI/Controls/DarkCheckBox.cs | System.Windows.Forms | Adjusted | 1
-DarkUI/Controls/DarkComboBox.cs | CS0103 | NeedsAttention | 6
+DarkUI/Controls/DarkComboBox.cs | CS0103 | NeedsAttention | 8
 DarkUI/Controls/DarkComboBox.cs | CS0115 | NeedsAttention | 4
 DarkUI/Controls/DarkComboBox.cs | CS0117 | NeedsAttention | 3
-DarkUI/Controls/DarkComboBox.cs | CS0234 | NeedsAttention | 1
+DarkUI/Controls/DarkComboBox.cs | CS0234 | NeedsAttention | 2
 DarkUI/Controls/DarkComboBox.cs | CS0246 | NeedsAttention | 2
-DarkUI/Controls/DarkComboBox.cs | PaintCombobox | NeedsAttention | 1
 DarkUI/Controls/DarkComboBox.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkContextMenu.cs | CS0103 | NeedsAttention | 1
 DarkUI/Controls/DarkContextMenu.cs | System.Windows.Forms | Adjusted | 1

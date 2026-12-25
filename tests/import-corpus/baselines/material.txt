@@ -3,10 +3,9 @@ MaterialSkin.sln | CS2001 | NeedsAttention | 1
 MaterialSkin.sln | build | Failed | 1
 MaterialSkin.sln | forms | 1 | 1
 MaterialSkin/Animations/AnimationManager.cs | System.Windows.Forms | Adjusted | 1
-MaterialSkin/Controls/MaterialCheckbox.cs | CS0103 | NeedsAttention | 2
+MaterialSkin/Controls/MaterialCheckbox.cs | CS0103 | NeedsAttention | 1
 MaterialSkin/Controls/MaterialCheckbox.cs | CS0115 | NeedsAttention | 1
 MaterialSkin/Controls/MaterialCheckbox.cs | CS0117 | NeedsAttention | 1
-MaterialSkin/Controls/MaterialCheckbox.cs | DrawCheckMarkBitmap | NeedsAttention | 1
 MaterialSkin/Controls/MaterialCheckbox.cs | GetPreferredSize | NeedsAttention | 1
 MaterialSkin/Controls/MaterialCheckbox.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialContextMenuStrip.cs | CS0103 | NeedsAttention | 4

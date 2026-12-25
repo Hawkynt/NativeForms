@@ -52,7 +52,27 @@ WinForms' `System.Windows.Forms.FlatButtonAppearance`: the colours of a flat or 
 
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
-[`Brush`](#brush) · [`Brushes`](#brushes) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonState`](#buttonstate) · [`CombineMode`](#combinemode) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`DashCap`](#dashcap) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`HotkeyPrefix`](#hotkeyprefix) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelOffsetMode`](#pixeloffsetmode) · [`Region`](#region) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemPens`](#systempens) · [`TextFormatFlags`](#textformatflags) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint)
+[`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonState`](#buttonstate) · [`CharacterRange`](#characterrange) · [`ColorBlend`](#colorblend) · [`CombineMode`](#combinemode) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`DashCap`](#dashcap) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelOffsetMode`](#pixeloffsetmode) · [`Region`](#region) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemPens`](#systempens) · [`TextFormatFlags`](#textformatflags) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`WrapMode`](#wrapmode)
+
+#### `Bitmaps`
+
+GDI+'s `new Bitmap(width, height)`: an off-screen bitmap of the running backend that `FromImage` draws on and any surface draws as an image.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Create` | `static IBitmapSurface Create(int width, int height)` | A white bitmap of `width` × `height` pixels. |
+| `Create` | `static IBitmapSurface Create(int width, int height, Color background)` | A bitmap of `width` × `height` pixels filled with the opaque `background`. |
+
+#### `Blend`
+
+GDI+'s `System.Drawing.Drawing2D.Blend`: how much of the far colour a gradient has at each position.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Blend` | `Blend()` | One factor at one position. |
+| `Blend` | `Blend(int count)` | `count` factors and positions, all zero. |
+| `Factors` | `float[] Factors { get; set; }` | The share of the far colour, 0 to 1, at each position. |
+| `Positions` | `float[] Positions { get; set; }` | The positions, 0 to 1, ascending. |
 
 #### `Brush`
 
@@ -241,6 +261,34 @@ WinForms' `System.Windows.Forms.ButtonState`: how `ControlPaint` draws a button,
 | `Flat` | `16384` | Flat. |
 | `All` | `18176` | Every flag. |
 
+#### `CharacterRange`
+
+GDI+'s `System.Drawing.CharacterRange`: a run of characters in a string, from `First`.
+
+Implements `IEquatable<CharacterRange>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CharacterRange` | `CharacterRange(int first, int length)` | The run of `length` characters from `first`. |
+| `First` | `int First { get; set; }` | The index of the first character. |
+| `Length` | `int Length { get; set; }` | How many characters. |
+| `Equals` | `bool Equals(CharacterRange other)` |  |
+| `Equals` | `override bool Equals(object obj)` |  |
+| `GetHashCode` | `override int GetHashCode()` |  |
+| `operator !=` | `static bool operator !=(CharacterRange cr1, CharacterRange cr2)` | Whether they differ. |
+| `operator ==` | `static bool operator ==(CharacterRange cr1, CharacterRange cr2)` | Whether both are the same run. |
+
+#### `ColorBlend`
+
+GDI+'s `System.Drawing.Drawing2D.ColorBlend`: the colours of a gradient of several colours and where they are.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ColorBlend` | `ColorBlend()` | One colour at one position. |
+| `ColorBlend` | `ColorBlend(int count)` | `count` colours and positions. |
+| `Colors` | `Color[] Colors { get; set; }` | The colours. |
+| `Positions` | `float[] Positions { get; set; }` | Their positions, 0 to 1, ascending. |
+
 #### `CombineMode`
 
 GDI+'s `System.Drawing.Drawing2D.CombineMode`: how a new clip joins the current one.
@@ -251,7 +299,7 @@ GDI+'s `System.Drawing.Drawing2D.CombineMode`: how a new clip joins the current 
 | `Intersect` | `1` | The overlap of both. |
 | `Union` | `2` | Both together (their bounding box here). |
 | `Xor` | `3` | Either but not both (the bounding box of both here). |
-| `Exclude` | `4` | The old minus the new (the old clip unchanged here). |
+| `Exclude` | `4` | The old minus the new (the new one's box, under a rotation). |
 | `Complement` | `5` | The new minus the old (the new clip here). |
 
 #### `CompositingMode`
@@ -333,10 +381,11 @@ Implements `IDisposable`.
 | `DpiX` | `float DpiX { get; }` | Horizontal resolution: 96 dots per inch times the surface's `DeviceScale`. |
 | `DpiY` | `float DpiY { get; }` | Vertical resolution: 96 dots per inch times the surface's `DeviceScale`. |
 | `InterpolationMode` | `InterpolationMode InterpolationMode { get; set; }` | `NearestNeighbor` draws enlarged images crisp (`Crisp`); every other mode smooth. |
-| `IsClipEmpty` | `bool IsClipEmpty { get; }` | Whether the clip is empty. |
+| `IsClipEmpty` | `bool IsClipEmpty { get; }` | Whether the clip is empty: no area, or all of it cut out. |
 | `IsVisibleClipEmpty` | `bool IsVisibleClipEmpty { get; }` | Whether the clip is empty. |
 | `PageUnit` | `GraphicsUnit PageUnit { get; set; }` | Kept for imported code; drawing is in pixels. |
 | `PixelOffsetMode` | `PixelOffsetMode PixelOffsetMode { get; set; }` | Kept for imported code. |
+| `RenderingOrigin` | `Point RenderingOrigin { get; set; }` | Where, in device pixels, the 8 × 8 tile of a `HatchBrush` starts. |
 | `SmoothingMode` | `SmoothingMode SmoothingMode { get; set; }` | Kept for imported code; every backend anti-aliases curves. |
 | `Surface` | `IGraphics Surface { get; }` | The toolkit surface drawn on. |
 | `TextContrast` | `int TextContrast { get; set; }` | Kept for imported code. |
@@ -407,6 +456,8 @@ Implements `IDisposable`.
 | `DrawString` | `void DrawString(string s, Font font, Brush brush, RectangleF layoutRectangle, StringFormat format = null)` | Draws text inside `layoutRectangle`, wrapped at its width and aligned as `format` says. |
 | `DrawString` | `void DrawString(string s, Font font, Brush brush, float x, float y, StringFormat format = null)` | Draws text with its top left at (`x`, `y`). |
 | `EndContainer` | `void EndContainer(GraphicsContainer container)` | Restores what `BeginContainer` saved. |
+| `ExcludeClip` | `void ExcludeClip(Rectangle rect)` | Cuts `rect` (its box, under a rotation) out of the clip. |
+| `ExcludeClip` | `void ExcludeClip(Region region)` | Cuts the bounds of `region` out of the clip; an infinite region leaves nothing. |
 | `FillClosedCurve` | `void FillClosedCurve(Brush brush, PointF[] points, FillMode fillmode = 0, float tension = 0.5)` | Fills a closed cardinal spline through the points. |
 | `FillClosedCurve` | `void FillClosedCurve(Brush brush, Point[] points, FillMode fillmode = 0, float tension = 0.5)` | Fills a closed cardinal spline through the points. |
 | `FillEllipse` | `void FillEllipse(Brush brush, Rectangle rect)` | Fills the ellipse inscribed in the rectangle. |
@@ -432,6 +483,7 @@ Implements `IDisposable`.
 | `FillRoundedRectangle` | `void FillRoundedRectangle(Brush brush, Rectangle rect, Size radius)` | Fills a rectangle with rounded corners. |
 | `FillRoundedRectangle` | `void FillRoundedRectangle(Brush brush, RectangleF rect, SizeF radius)` | Fills a rectangle with rounded corners. |
 | `Flush` | `void Flush()` | Does nothing: every call draws at once. |
+| `FromImage` | `static Graphics FromImage(IImage image)` | Draws onto an off-screen bitmap: one made by `Create` or `IPlatformBackend.CreateBitmapSurface` (an imported `new Bitmap(width, height)` becomes the former). Disposing the graphics leaves the bitmap alone, as in GDI+. |
 | `GetNearestColor` | `Color GetNearestColor(Color color)` | The colour itself: every surface draws in true colour. |
 | `IntersectClip` | `void IntersectClip(Rectangle rect)` | Narrows the clip to `rect`. |
 | `IntersectClip` | `void IntersectClip(RectangleF rect)` | Narrows the clip to `rect`. |
@@ -439,9 +491,10 @@ Implements `IDisposable`.
 | `IsVisible` | `bool IsVisible(Point point)` | Whether the point lies inside the clip. |
 | `IsVisible` | `bool IsVisible(PointF point)` | Whether the point lies inside the clip. |
 | `IsVisible` | `bool IsVisible(Rectangle rect)` | Whether any part of the rectangle lies inside the clip. |
-| `IsVisible` | `bool IsVisible(RectangleF rect)` | Whether any part of the rectangle lies inside the clip. |
+| `IsVisible` | `bool IsVisible(RectangleF rect)` | Whether any part of the rectangle lies inside the clip (not inside one cut-out alone). |
 | `IsVisible` | `bool IsVisible(float x, float y)` | Whether the point lies inside the clip. |
 | `IsVisible` | `bool IsVisible(int x, int y)` | Whether the point lies inside the clip. |
+| `MeasureCharacterRanges` | `Region[] MeasureCharacterRanges(string text, Font font, RectangleF layoutRect, StringFormat stringFormat)` | Where each of `stringFormat`'s measurable ranges of `text` lands when it is drawn in `layoutRect`, in world coordinates: the text is laid out as `DrawString` lays it out, and a range runs from the width of the line up to its first character to the width up to its last. |
 | `MeasureString` | `SizeF MeasureString(string text, Font font)` | The size the text takes on one line per hard break. |
 | `MeasureString` | `SizeF MeasureString(string text, Font font, PointF origin, StringFormat stringFormat)` | The size the text takes on one line per hard break. |
 | `MeasureString` | `SizeF MeasureString(string text, Font font, SizeF layoutArea)` | The size the text takes when wrapped at the layout's width. |
@@ -558,6 +611,84 @@ GDI+'s `System.Drawing.GraphicsUnit`. Kept for imported code; NativeForms draws 
 | `Inch` | `4` | Inches. |
 | `Document` | `5` | Document units (1/300 inch). |
 | `Millimeter` | `6` | Millimetres. |
+
+#### `HatchBrush`
+
+GDI+'s `System.Drawing.Drawing2D.HatchBrush`: an 8 × 8 pattern of a foreground and a background colour, repeated from the graphics' `RenderingOrigin` in device pixels whatever the world transform, as GDI+ draws it. Filled through `FillPath`.
+
+Inherits `Brush`. Implements `ICloneable`, `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `HatchBrush` | `HatchBrush(HatchStyle hatchstyle, Color foreColor)` | A hatch in `foreColor` on black. |
+| `HatchBrush` | `HatchBrush(HatchStyle hatchstyle, Color foreColor, Color backColor)` | A hatch in `foreColor` on `backColor`. |
+| `BackgroundColor` | `Color BackgroundColor { get; }` | The colour between them. |
+| `ForegroundColor` | `Color ForegroundColor { get; }` | The colour of the pattern's lines and dots. |
+| `HatchStyle` | `HatchStyle HatchStyle { get; }` | The pattern. |
+| `Clone` | `override object Clone()` | A copy of the brush. |
+
+#### `HatchStyle`
+
+GDI+'s `System.Drawing.Drawing2D.HatchStyle`: the 53 patterns of a `HatchBrush`, with GDI+'s values.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Horizontal` | `0` | Horizontal lines. |
+| `Vertical` | `1` | Vertical lines. |
+| `ForwardDiagonal` | `2` | Lines from top left to bottom right, anti-aliased. |
+| `BackwardDiagonal` | `3` | Lines from top right to bottom left, anti-aliased. |
+| `Cross` | `4` | Horizontal and vertical lines. |
+| `DiagonalCross` | `5` | Both diagonals, anti-aliased. |
+| `Percent05` | `6` | 5 percent of the pixels in the foreground colour. |
+| `Percent10` | `7` | 10 percent. |
+| `Percent20` | `8` | 20 percent. |
+| `Percent25` | `9` | 25 percent. |
+| `Percent30` | `10` | 30 percent. |
+| `Percent40` | `11` | 40 percent. |
+| `Percent50` | `12` | 50 percent. |
+| `Percent60` | `13` | 60 percent. |
+| `Percent70` | `14` | 70 percent. |
+| `Percent75` | `15` | 75 percent. |
+| `Percent80` | `16` | 80 percent. |
+| `Percent90` | `17` | 90 percent. |
+| `LightDownwardDiagonal` | `18` | Thin downward diagonals, closely spaced. |
+| `LightUpwardDiagonal` | `19` | Thin upward diagonals, closely spaced. |
+| `DarkDownwardDiagonal` | `20` | Thick downward diagonals. |
+| `DarkUpwardDiagonal` | `21` | Thick upward diagonals. |
+| `WideDownwardDiagonal` | `22` | Wide downward diagonals. |
+| `WideUpwardDiagonal` | `23` | Wide upward diagonals. |
+| `LightVertical` | `24` | Thin vertical lines, closely spaced. |
+| `LightHorizontal` | `25` | Thin horizontal lines, closely spaced. |
+| `NarrowVertical` | `26` | Vertical lines every other column. |
+| `NarrowHorizontal` | `27` | Horizontal lines every other row. |
+| `DarkVertical` | `28` | Thick vertical lines. |
+| `DarkHorizontal` | `29` | Thick horizontal lines. |
+| `DashedDownwardDiagonal` | `30` | Dashed downward diagonals. |
+| `DashedUpwardDiagonal` | `31` | Dashed upward diagonals. |
+| `DashedHorizontal` | `32` | Dashed horizontal lines. |
+| `DashedVertical` | `33` | Dashed vertical lines. |
+| `SmallConfetti` | `34` | Small confetti. |
+| `LargeConfetti` | `35` | Large confetti. |
+| `ZigZag` | `36` | Horizontal zigzags. |
+| `Wave` | `37` | Horizontal waves. |
+| `DiagonalBrick` | `38` | Diagonal bricks. |
+| `HorizontalBrick` | `39` | Horizontal bricks. |
+| `Weave` | `40` | A woven pattern. |
+| `Plaid` | `41` | A plaid. |
+| `Divot` | `42` | Divots. |
+| `DottedGrid` | `43` | A grid of dots. |
+| `DottedDiamond` | `44` | Dotted diamonds. |
+| `Shingle` | `45` | Diagonal shingles. |
+| `Trellis` | `46` | A trellis. |
+| `Sphere` | `47` | Spheres. |
+| `SmallGrid` | `48` | A small grid. |
+| `SmallCheckerBoard` | `49` | A small checkerboard. |
+| `LargeCheckerBoard` | `50` | A large checkerboard. |
+| `OutlinedDiamond` | `51` | Outlined diamonds. |
+| `SolidDiamond` | `52` | Solid diamonds. |
+| `LargeGrid` | `4` | The same as `Cross`. |
+| `Min` | `0` | The first style, `Horizontal`. |
+| `Max` | `4` | GDI+'s value: `LargeGrid`. |
 
 #### `HotkeyPrefix`
 
@@ -683,6 +814,37 @@ GDI+'s `System.Drawing.Drawing2D.MatrixOrder`: whether an operation applies befo
 | --- | --- | --- |
 | `Prepend` | `0` | The new operation applies first. |
 | `Append` | `1` | The new operation applies last. |
+
+#### `PathGradientBrush`
+
+GDI+'s `System.Drawing.Drawing2D.PathGradientBrush`: the colour runs from `CenterColor` at `CenterPoint` out to the `SurroundColors` on the boundary, blended between neighbouring boundary points, shaped by `Blend` or replaced by `InterpolationColors`.
+
+Inherits `Brush`. Implements `ICloneable`, `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `PathGradientBrush` | `PathGradientBrush(GraphicsPath path)` | A gradient over the points of `path`. |
+| `PathGradientBrush` | `PathGradientBrush(PointF[] points)` | A gradient over the polygon through `points`. |
+| `PathGradientBrush` | `PathGradientBrush(PointF[] points, WrapMode wrapMode)` | A gradient over the polygon through `points`. |
+| `PathGradientBrush` | `PathGradientBrush(Point[] points)` | A gradient over the polygon through `points`. |
+| `PathGradientBrush` | `PathGradientBrush(Point[] points, WrapMode wrapMode)` | A gradient over the polygon through `points`. |
+| `Blend` | `Blend Blend { get; set; }` | How the centre colour falls off towards the boundary: factors of it at positions from the boundary (0) to the centre (1). |
+| `CenterColor` | `Color CenterColor { get; set; }` | The colour at the centre; black by default. |
+| `CenterPoint` | `PointF CenterPoint { get; set; }` | Where the centre colour is; the mean of the points by default. |
+| `FocusScales` | `PointF FocusScales { get; set; }` | How far, as a share of the path, the centre colour reaches before it starts to fall off. |
+| `InterpolationColors` | `ColorBlend InterpolationColors { get; set; }` | Several colours from the boundary (position 0) to the centre (1), in place of the surround and centre colours. |
+| `Rectangle` | `RectangleF Rectangle { get; }` | The box around the boundary. |
+| `SurroundColors` | `Color[] SurroundColors { get; set; }` | The colours of the boundary points, one each; the last stands for the points after it. White by default. |
+| `Transform` | `Matrix Transform { get; set; }` | A copy of the transform from the brush's coordinates to the world; setting it copies the matrix in. |
+| `WrapMode` | `WrapMode WrapMode { get; set; }` | How the gradient repeats beyond its box; clamped by default. |
+| `Clone` | `override object Clone()` | A copy of the brush. |
+| `MultiplyTransform` | `void MultiplyTransform(Matrix matrix, MatrixOrder order = 0)` | Combines the transform with `matrix`. |
+| `ResetTransform` | `void ResetTransform()` | Resets the transform. |
+| `RotateTransform` | `void RotateTransform(float angle, MatrixOrder order = 0)` | Adds a clockwise rotation. |
+| `ScaleTransform` | `void ScaleTransform(float sx, float sy, MatrixOrder order = 0)` | Adds a scale. |
+| `SetBlendTriangularShape` | `void SetBlendTriangularShape(float focus, float scale = 1)` | A linear fall-off: all of `scale` of the centre colour at `focus`, none at either end. |
+| `SetSigmaBellShape` | `void SetSigmaBellShape(float focus, float scale = 1)` | A bell-shaped fall-off (two standard deviations of a normal distribution each side) peaking at `focus` with `scale`. |
+| `TranslateTransform` | `void TranslateTransform(float dx, float dy, MatrixOrder order = 0)` | Adds a translation. |
 
 #### `Pen`
 
@@ -959,6 +1121,7 @@ Implements `ICloneable`, `IDisposable`.
 | `Trimming` | `StringTrimming Trimming { get; set; }` | How text that does not fit is cut. |
 | `Clone` | `object Clone()` |  |
 | `Dispose` | `void Dispose()` | Does nothing: the format holds no native resource. |
+| `SetMeasurableCharacterRanges` | `void SetMeasurableCharacterRanges(CharacterRange[] ranges)` | The ranges `MeasureCharacterRanges` measures, at most 32 as in GDI+. |
 
 #### `StringFormatFlags`
 
@@ -1179,3 +1342,39 @@ GDI+'s `System.Drawing.Text.TextRenderingHint`. Kept for imported code; NativeFo
 | `AntiAliasGridFit` | `3` | Grid-fitted and anti-aliased. |
 | `AntiAlias` | `4` | Anti-aliased. |
 | `ClearTypeGridFit` | `5` | ClearType. |
+
+#### `TextureBrush`
+
+GDI+'s `System.Drawing.TextureBrush`: an image (or a part of it) repeated as `WrapMode` says, placed by the brush's `Transform` and then the graphics' world transform. The image's pixels are read once, when the brush is made (`TryCopyPixels`); filled through `FillPath`.
+
+Inherits `Brush`. Implements `ICloneable`, `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `TextureBrush` | `TextureBrush(IImage bitmap)` | The whole image, tiled. |
+| `TextureBrush` | `TextureBrush(IImage image, Rectangle dstRect)` | The part `dstRect` of the image (in its pixels), tiled. |
+| `TextureBrush` | `TextureBrush(IImage image, RectangleF dstRect)` | The part `dstRect` of the image (in its pixels), tiled. |
+| `TextureBrush` | `TextureBrush(IImage image, WrapMode wrapMode)` | The whole image, repeated as `wrapMode` says. |
+| `TextureBrush` | `TextureBrush(IImage image, WrapMode wrapMode, Rectangle dstRect)` | The part `dstRect` of the image, repeated as `wrapMode` says. |
+| `TextureBrush` | `TextureBrush(IImage image, WrapMode wrapMode, RectangleF dstRect)` | The part `dstRect` of the image (the whole image when it is empty), repeated as `wrapMode` says. |
+| `Image` | `IImage Image { get; }` | The image the brush was made from. |
+| `Transform` | `Matrix Transform { get; set; }` | A copy of the transform from the image's pixels to the world; setting it copies the matrix in. |
+| `WrapMode` | `WrapMode WrapMode { get; set; }` | How the image repeats. |
+| `Clone` | `override object Clone()` | A copy of the brush. |
+| `MultiplyTransform` | `void MultiplyTransform(Matrix matrix, MatrixOrder order = 0)` | Combines the transform with `matrix`. |
+| `ResetTransform` | `void ResetTransform()` | Resets the transform. |
+| `RotateTransform` | `void RotateTransform(float angle, MatrixOrder order = 0)` | Adds a clockwise rotation. |
+| `ScaleTransform` | `void ScaleTransform(float sx, float sy, MatrixOrder order = 0)` | Adds a scale. |
+| `TranslateTransform` | `void TranslateTransform(float dx, float dy, MatrixOrder order = 0)` | Adds a translation. |
+
+#### `WrapMode`
+
+GDI+'s `System.Drawing.Drawing2D.WrapMode`: how a texture or gradient repeats beyond its own area.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Tile` | `0` | Repeated. |
+| `TileFlipX` | `1` | Repeated, every other column mirrored. |
+| `TileFlipY` | `2` | Repeated, every other row mirrored. |
+| `TileFlipXY` | `3` | Repeated, mirrored both ways every other tile. |
+| `Clamp` | `4` | Not repeated. |
