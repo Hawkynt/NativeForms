@@ -10957,7 +10957,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`FillMode`](#fillmode) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`PatternWrap`](#patternwrap) · [`PixelPattern`](#pixelpattern) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeParts`](#themeparts) · [`ThemeResource`](#themeresource)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`FillMode`](#fillmode) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeParts`](#themeparts) · [`ThemeResource`](#themeresource)
 
 #### `AnimatedImage`
 
@@ -11224,7 +11224,6 @@ The drawing surface passed to a control's paint handler. A minimal, immediate-mo
 | `DrawImageMirrored` | `void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling)` | Draws an image flipped left to right into `bounds`, resampled as `scaling` asks — a direction-dependent icon (a back arrow, an indent glyph) shown in a right-to-left context, as `ToolStripItem.RightToLeftAutoMirrorImage` asks for. The default draws it unflipped; the shipped backends flip it. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle bounds)` | Draws an image, scaled into `bounds`. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling)` | Draws an image scaled into `bounds`, resampled as `scaling` asks: nearest-neighbour where `Crisp` enlarges it, the smooth filter of `DrawImage` otherwise. The box is not adjusted — placing an icon on whole multiples of its size is the caller's part. The default draws as the two-argument overload. |
-| `DrawImage` | `void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, Matrix3x2 transform)` | Draws an image scaled into `bounds`, as `DrawImage` does, then maps it onto the surface through `transform`: rotated, sheared, scaled or mirrored with its box. |
 | `DrawLine` | `void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1)` | Draws a straight line. |
 | `DrawLine` | `void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness, DashStyle dashStyle)` | Draws a straight line in a dash pattern; `Solid` is `DrawLine`. The pattern starts at (`x1`, `y1`). |
 | `DrawPolygon` | `void DrawPolygon(Color color, ReadOnlySpan<Point> points, int thickness = 1, DashStyle dashStyle = 0)` | Strokes the closed outline through `points` — the last point joins back to the first. Fewer than two points draw nothing. |
@@ -11234,19 +11233,16 @@ The drawing surface passed to a control's paint handler. A minimal, immediate-mo
 | `DrawShadow` | `void DrawShadow(Rectangle shape, int radius, Point offset, int blur, Color color)` | Paints a soft shadow for a (rounded) `shape`, moved by `offset` and fading out over `blur` pixels around it; where it is fully covered it has `color`'s opacity. A `blur` of 0 or less is a hard shadow. Paint the shadow first and the shape over it — the shadow also covers the area under the shape. |
 | `DrawText` | `void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = 0)` | Draws text within `bounds` using the given alignment. Text wider than the rectangle is clipped at its edges, whatever the alignment, on every backend. |
 | `DrawText` | `void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming)` | Draws text within `bounds`, shortening it first as `trimming` asks when it is wider than the rectangle. |
-| `DrawText` | `void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment, TextTrimming trimming, Matrix3x2 transform)` | Draws text as `DrawText` lays it out in `bounds`, then maps the result onto the surface through `transform`: under a rotation or shear the glyphs are rotated or sheared with their box, under a scale the font grows with it. |
 | `DrawThemePart` | `bool DrawThemePart(ThemePart part, ThemePartState state, Rectangle bounds)` | Draws a standard piece of chrome — a check box, a scroll-bar arrow, a tree glyph — exactly as the platform's own controls draw it in the active visual style, stretched into `bounds`. Returns `false` when this surface cannot, and the caller then draws the toolkit's own rendering; the default declines, so a backend that has not been taught a platform renderer keeps today's look. |
 | `Ellipsize` | `string Ellipsize(string text, Font font, int maxWidth)` | Fits `text` to `maxWidth` pixels: the same string when it already fits, otherwise the longest prefix of whole grapheme clusters that fits together with a trailing "…" — or "…" alone. Empty when not even "…" fits or the width is zero or negative. Measured with `MeasureText`, so the answer is what this surface will draw; results are memoized, so a repaint allocates nothing. |
 | `FillEllipse` | `void FillEllipse(Color color, Rectangle bounds)` | Fills an ellipse inscribed in the given bounds. |
 | `FillGradient` | `void FillGradient(Color start, Color end, Rectangle bounds, GradientDirection direction, int radius = 0)` | Fills a rectangle — rounded when `radius` is positive — with a linear gradient: the first row (or column) is `start`, the last `end`, every channel including alpha linear in between. The radius is clamped to half the shorter side. |
 | `FillPath` | `void FillPath(Color color, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = 0)` | Fills a path of several closed figures as one shape: `points` holds the figures' vertices one after the other, `figureLengths` how many belong to each, and `fillMode` decides what is inside where figures overlap — by the default `Alternate` rule a figure inside another is a hole, as in a GDI+ `GraphicsPath`. Vertices are pixel corners, as for `FillPolygon`; a figure of fewer than three points adds nothing, and lengths beyond the points given are cut short. |
-| `FillPath` | `void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = 0)` | Fills a path of several closed figures, as `FillPath` does, with a picture instead of one colour: `pattern`'s pixels, placed by its transform and repeated as its wrap says — a GDI+ hatch, texture or path gradient. Each pixel's colour blends by its alpha as a translucent fill does. |
 | `FillPolygon` | `void FillPolygon(Color color, ReadOnlySpan<Point> points)` | Fills the polygon through `points` by the nonzero winding rule (a self-intersecting star is filled solid). The vertices are pixel corners, as for `FillRectangle`: a polygon on the corners of a rectangle fills exactly that rectangle. Fewer than three points fill nothing. |
 | `FillRectangle` | `void FillRectangle(Color color, Rectangle bounds)` | Fills a rectangle with a solid color. |
 | `FillRoundedRectangle` | `void FillRoundedRectangle(Color color, Rectangle bounds, int radius)` | Fills a rectangle whose corners are rounded with the given radius; a radius of at least half the smaller dimension yields a pill/circle. |
 | `MeasureText` | `Size MeasureText(string text, Font font)` | Measures the pixel size a string would occupy in the given font. |
 | `PopClip` | `void PopClip()` | Restores the clip region pushed by the matching `PushClip`. |
-| `PushClip` | `void PushClip(ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = 0)` | Intersects the clip region with a path of closed figures, filled by `fillMode`'s rule (with `Alternate` a figure inside another cuts a hole), and pushes it on the same stack as `PushClip`; `PopClip` takes it off again. Points are pixel corners, as for `FillPath`. The default clips to the path's bounding box. |
 | `PushClip` | `void PushClip(Rectangle bounds)` | Intersects the clip region with `bounds` and pushes it on a stack. |
 
 #### `IImage`
@@ -11260,7 +11256,6 @@ Implements `IDisposable`.
 | `DisabledImage` | `IImage DisabledImage { get; }` | A greyed-out copy of this image for a disabled control, or `null` when there is none. A control draws this instead of computing the grey itself, so the disabled look lives with the image. Rendering backends realise it lazily from their own pixels; the headless and benchmark fakes have no pixels and return `null`. |
 | `Height` | `int Height { get; }` | The bitmap height in pixels. |
 | `Width` | `int Width { get; }` | The bitmap width in pixels. |
-| `TryCopyPixels` | `bool TryCopyPixels(Span<int> argb)` | Copies the image's pixels into `argb` as row-major, straight-alpha 0xAARRGGBB — the layout `IPlatformBackend.CreateImage` takes — and answers `true`; or answers `false` and leaves it alone when the image has no pixels to give. The shipped backends' images and bitmap surfaces give them; the default gives none. |
 
 #### `ITheme`
 
@@ -11323,34 +11318,6 @@ How an image is resampled when it is drawn into a box of another size, in device
 | --- | --- | --- |
 | `Crisp` | `0` | For icon art, and the default. An image already as many device pixels as the box is copied pixel for pixel. An `ImageList` entry drawn at another size is drawn from a copy the list makes at exactly that size, once: enlarged with the xBRZ pixel-art scaler (2× to 6×), which keeps hard edges hard and smooths stair-stepped diagonals, then area-averaged down to the box where the factor overshoots — never bilinearly interpolated. An image that has no pixels to give (a native image set directly on a control) is enlarged by the largest whole factor that fits, with nearest-neighbour sampling and centred, and reduced smoothly when larger than the box. A variant added for the drawn size (`AddVariant`) is always preferred to any of this. |
 | `Smooth` | `1` | For pictures. The image fills the box, resampled with the platform's smooth filter at any factor — soft rather than blocky when enlarged. |
-
-#### `PatternWrap`
-
-How a `PixelPattern` covers the plane beyond its own pixels, with the names and values of GDI+'s `System.Drawing.Drawing2D.WrapMode`.
-
-| Value | Numeric | Summary |
-| --- | --- | --- |
-| `Tile` | `0` | Repeated in both directions. |
-| `TileFlipX` | `1` | Repeated, every other column of tiles mirrored left to right. |
-| `TileFlipY` | `2` | Repeated, every other row of tiles mirrored top to bottom. |
-| `TileFlipXY` | `3` | Repeated, mirrored in both directions every other tile. |
-| `Clamp` | `4` | Not repeated: outside the pattern's pixels nothing is filled. |
-
-#### `PixelPattern`
-
-What `FillPath` fills with: a picture of straight-alpha 0xAARRGGBB pixels, row by row, placed on the surface by a transform and repeated as `Wrap` says — a hatch's 8 × 8 tile, a texture, a gradient computed into pixels. A `ref struct` over the caller's pixels, so filling with it allocates nothing.
-
-| Member | Signature | Summary |
-| --- | --- | --- |
-| `PixelPattern` | `PixelPattern(ReadOnlySpan<int> argb, int width, int height, Matrix3x2 transform, PatternWrap wrap = 0)` | A pattern over `argb`, `width` pixels a row. |
-| `Argb` | `ReadOnlySpan<int> Argb { get; }` | The pixels, row-major 0xAARRGGBB, straight alpha. |
-| `Height` | `int Height { get; }` | Rows. |
-| `RepeatedSize` | `ValueTuple<int, int> RepeatedSize { get; }` | The size of `WriteRepeatedTile`'s tile. |
-| `Transform` | `Matrix3x2 Transform { get; }` | From the pattern's pixel space to the surface's. |
-| `Width` | `int Width { get; }` | Pixels a row. |
-| `Wrap` | `PatternWrap Wrap { get; }` | How the pattern repeats beyond its pixels. |
-| `Sample` | `int Sample(double u, double v)` | The pattern's colour at the point (`u`, `v`) of its own space, wrapped as `Wrap` says; transparent outside a clamped pattern. |
-| `WriteRepeatedTile` | `ValueTuple<int, int> WriteRepeatedTile(Span<int> into)` | The tile a native pattern repeats plainly to show this one: its own pixels, or for a mirrored wrap the 2 × 1, 1 × 2 or 2 × 2 block of the tile and its mirror images. Writes it into `into` (straight alpha) and returns its size. |
 
 #### `TextImageRelation`
 
