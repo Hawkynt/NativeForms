@@ -236,7 +236,8 @@ internal sealed class WinFormsTierTests : ImportFixture {
     var packages = XElement.Parse(this.Read("Store.csproj")).Descendants("PackageReference").Select(p => (string?)p.Attribute("Include")).ToList();
 
     Assert.That(packages.Contains(WinFormsMapping.ChartingPackage), Is.EqualTo(uses), string.Join(", ", packages));
-    Assert.That(packages.Contains("System.Windows.Forms.DataVisualization"), Is.EqualTo(!uses), string.Join(", ", packages));
+    // Unused, the package still goes: it is built on WinForms for .NET Framework and net10.0 cannot restore it (#585).
+    Assert.That(packages.Contains("System.Windows.Forms.DataVisualization"), Is.False, string.Join(", ", packages));
   }
 
   [Test]
