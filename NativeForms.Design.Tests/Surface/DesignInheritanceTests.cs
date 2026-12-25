@@ -122,7 +122,7 @@ internal sealed class DesignInheritanceTests {
     var written = document.Write();
 
     Assert.Multiple(() => {
-      Assert.That(written, Does.Contain("""
+      Assert.That(written.ReplaceLineEndings("\n"), Does.Contain("""
             // okButton
             //
             this.okButton.Text = "&Store";

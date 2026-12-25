@@ -63,7 +63,7 @@ internal sealed class WinFormsCustomControlTests : ImportFixture {
   [Test]
   public void A_button_subclass_derives_from_the_toolkit_button_keeps_its_overrides_and_paints_through_IGraphics() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> { ["RoundButton.cs"] = RoundButton });
-    var code = result.Files["RoundButton.cs"];
+    var code = result.Files["RoundButton.cs"].ReplaceLineEndings("\n");
 
     WinFormsConversionTests.Compile(result.Files);
     Assert.Multiple(() => {
@@ -85,7 +85,7 @@ internal sealed class WinFormsCustomControlTests : ImportFixture {
   [Test]
   public void Designer_attributes_become_the_ones_the_designer_reads_and_the_rest_is_reported() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> { ["RoundButton.cs"] = RoundButton });
-    var code = result.Files["RoundButton.cs"];
+    var code = result.Files["RoundButton.cs"].ReplaceLineEndings("\n");
     var rows = result.Report.Items.Where(i => i.File == "RoundButton.cs").Select(i => $"{i.Line} {i.Item} {i.Outcome}").ToList();
 
     Assert.Multiple(() => {
@@ -142,7 +142,7 @@ internal sealed class WinFormsCustomControlTests : ImportFixture {
         }
         """,
     });
-    var code = result.Files["Gauge.cs"];
+    var code = result.Files["Gauge.cs"].ReplaceLineEndings("\n");
 
     WinFormsConversionTests.Compile(result.Files);
     Assert.Multiple(() => {
@@ -195,7 +195,7 @@ internal sealed class WinFormsCustomControlTests : ImportFixture {
         }
         """,
     });
-    var code = result.Files["HexBox.cs"];
+    var code = result.Files["HexBox.cs"].ReplaceLineEndings("\n");
 
     WinFormsConversionTests.Compile(result.Files);
     Assert.Multiple(() => {
@@ -279,7 +279,7 @@ internal sealed class WinFormsCustomControlTests : ImportFixture {
     });
 
     var files = new[] { "AddressBox.cs", "AddressBox.Designer.cs" }.ToDictionary(f => f, this.Read);
-    Assert.That(string.Concat(files.Values), Does.Not.Contain("this.Load +=\n#if").And.Not.Contain("#if WINFORMS_ORIGINAL\n        this.Load"), "Load is the toolkit's");
+    Assert.That(string.Concat(files.Values).ReplaceLineEndings("\n"), Does.Not.Contain("this.Load +=\n#if").And.Not.Contain("#if WINFORMS_ORIGINAL\n        this.Load"), "Load is the toolkit's");
     var form = new Form();
     var control = Create(files, "AddressBook.AddressBox");
     form.Controls.Add(control);
@@ -356,7 +356,7 @@ internal sealed class WinFormsCustomControlTests : ImportFixture {
       ["BaseForm.cs"] = BaseForm, ["BaseForm.Designer.cs"] = BaseFormDesigner,
       ["EditForm.cs"] = EditForm, ["EditForm.Designer.cs"] = EditFormDesigner,
     });
-    var designer = result.Files["EditForm.Designer.cs"];
+    var designer = result.Files["EditForm.Designer.cs"].ReplaceLineEndings("\n");
 
     WinFormsConversionTests.Compile(result.Files);
     Assert.Multiple(() => {
@@ -364,7 +364,7 @@ internal sealed class WinFormsCustomControlTests : ImportFixture {
       Assert.That(designer, Does.Contain("this.okButton.Text = \"&Save\";"));
       Assert.That(designer, Does.Not.Contain("okButton = new").And.Not.Contain("Button okButton"), "the inherited button is not created again");
       Assert.That(designer, Does.Not.Contain("UseVisualStyleBackColor"), "an inherited control's unsupported member moves as on the base form");
-      Assert.That(result.Files["EditForm.cs"], Does.Contain("partial void OnUnsupportedWinFormsMembers() {\n#if WINFORMS_ORIGINAL\n    this.okButton.UseVisualStyleBackColor = false;"));
+      Assert.That(result.Files["EditForm.cs"].ReplaceLineEndings("\n"), Does.Contain("partial void OnUnsupportedWinFormsMembers() {\n#if WINFORMS_ORIGINAL\n    this.okButton.UseVisualStyleBackColor = false;"));
       Assert.That(result.Report.Items.Where(i => i.File == "EditForm.Designer.cs" && i.Item == "okButton.UseVisualStyleBackColor").Select(i => (i.Line, i.Outcome)),
         Is.EqualTo(new[] { (8, MigrationOutcome.Adjusted) }));
       Assert.That(Guarded(designer), Is.Empty, designer);
