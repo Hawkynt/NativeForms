@@ -323,8 +323,8 @@ public class Label : OwnerDrawnControl {
   private Size Measure(IPlatformBackend backend, int boundWidth) {
     var font = this.Font;
     var caption = this.UseMnemonic ? Mnemonics.Strip(this.Text) : this.Text;
-    var textSize = backend.MeasureText(caption, font);
     if (this.HasAnyImage) {
+      var textSize = backend.MeasureText(caption, font);
       var imageSize = this.AnyImageSize(backend);
       if (caption.Length == 0)
         return imageSize;
@@ -334,17 +334,19 @@ public class Label : OwnerDrawnControl {
           : new(Math.Max(imageSize.Width, textSize.Width), imageSize.Height + ContentLayout.Gap + textSize.Height);
     }
 
+    // A caption alone asks for what the platform's label measure gives, margins included (#653).
+    var captionSize = backend.MeasureLabelText(caption, font);
     var limit = boundWidth > 0 ? boundWidth : int.MaxValue;
     if (this.MaximumSize.Width > 0)
       limit = Math.Min(limit, this.MaximumSize.Width);
 
     if (limit == int.MaxValue)
-      return textSize;
+      return captionSize;
 
     var padding = this.Padding;
     var lines = WrapCaption(caption, Math.Max(1, limit - padding.Horizontal), s => backend.MeasureText(s, font).Width);
     var height = (lines.Count * backend.MeasureText("Ag", font).Height) + padding.Vertical;
-    var width = boundWidth > 0 ? limit : Math.Min(textSize.Width + padding.Horizontal, limit);
+    var width = boundWidth > 0 ? limit : Math.Min(captionSize.Width + padding.Horizontal, limit);
     return new(width, height);
   }
 

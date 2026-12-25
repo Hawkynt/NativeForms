@@ -647,6 +647,47 @@ internal sealed class Win32Graphics : IGraphics {
   }
 
   /// <summary>
+  /// What Windows Forms' <c>Label.GetPreferredSizeCore</c> measures for <paramref name="text"/> (#653):
+  /// <c>TextRenderer.MeasureText</c> without <c>NoPadding</c>, which is <c>DrawTextEx</c> with
+  /// <c>DT_CALCRECT</c>, no width limit and glyph-overhang margins of <c>ceil(tmHeight / 6)</c> left and
+  /// <c>ceil(tmHeight / 6 * 1.5)</c> right (dotnet/winforms <c>TextExtensions.GetTextMargins</c>, MIT;
+  /// the factors are copied from there). The extent comes from <c>DrawTextEx</c> itself, so the line's
+  /// ink overhang is not added: the right margin is what covers it in Windows Forms too.
+  /// </summary>
+  internal static unsafe Size MeasureLabelText(nint hdc, string text, Font font, int dpi) {
+    if (string.IsNullOrEmpty(text))
+      return Size.Empty;
+
+    var hFont = Win32FontCache.Get(font, dpi);
+    if (hFont == 0)
+      return Size.Empty;
+
+    var oldFont = NativeMethods.SelectObject(hdc, hFont);
+    try {
+      NativeMethods.GetTextMetricsW(hdc, out var metrics);
+      var overhang = metrics.tmHeight / 6f;
+      var margins = new NativeMethods.DRAWTEXTPARAMS {
+        cbSize = (uint)sizeof(NativeMethods.DRAWTEXTPARAMS),
+        iLeftMargin = (int)Math.Ceiling(overhang),
+        iRightMargin = (int)Math.Ceiling(overhang * (1 + _ItalicPaddingFactor)),
+      };
+
+      // Colour glyphs are painted and measured by DirectWrite; the margins are the font's either way.
+      if (ColorGlyphScan.MayContainColorGlyphs(text) && Win32ColorText.TryMeasure(text, font, dpi, out var measured))
+        return new(measured.Width + margins.iLeftMargin + margins.iRightMargin, measured.Height);
+
+      var rect = new NativeMethods.RECT { right = int.MaxValue, bottom = int.MaxValue };
+      NativeMethods.DrawTextExW(hdc, text, text.Length, ref rect, NativeMethods.DT_CALCRECT | NativeMethods.DT_NOPREFIX, ref margins);
+      return new(rect.right - rect.left, rect.bottom - rect.top);
+    } finally {
+      NativeMethods.SelectObject(hdc, oldFont);
+    }
+  }
+
+  /// <summary>The extra right margin, in overhang paddings, Windows Forms keeps for italics (<c>ItalicPaddingFactor</c>).</summary>
+  private const float _ItalicPaddingFactor = 1 / 2f;
+
+  /// <summary>
   /// The widest <see cref="Win32InkOverhang"/> of the characters that end the lines of
   /// <paramref name="text"/>, so a multi-line measure covers its overhanging line ends too.
   /// </summary>

@@ -219,6 +219,15 @@ public interface IPlatformBackend {
   Size MeasureText(string text, Font font);
 
   /// <summary>
+  /// The size an auto-sized <see cref="Label"/>'s caption asks for: <see cref="MeasureText"/> plus the
+  /// room the platform's label text engine keeps either side of it. The default is
+  /// <see cref="MeasureText"/>. Win32 answers the measure Windows Forms' <c>Label</c> takes
+  /// (<c>TextRenderer</c> without <c>NoPadding</c>), whose glyph-overhang margins make a caption 7 px
+  /// wider than its extent in Segoe UI 9 pt (#653).
+  /// </summary>
+  Size MeasureLabelText(string text, Font font) => this.MeasureText(text, font);
+
+  /// <summary>
   /// Shows the platform's native message box, application-modal, and blocks until the user picks a
   /// button. With an <paramref name="owner"/> the box is owned by (transient to) that window.
   /// Returns which button was pressed.

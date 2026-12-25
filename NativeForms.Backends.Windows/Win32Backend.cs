@@ -342,6 +342,19 @@ public sealed partial class Win32Backend : IPlatformBackend {
   }
 
   /// <inheritdoc/>
+  public Size MeasureLabelText(string text, Font font) {
+    var hdc = NativeMethods.GetDC(0);
+    if (hdc == 0)
+      return Size.Empty;
+
+    try {
+      return Win32Graphics.MeasureLabelText(hdc, text, font, this.MeasureDpi);
+    } finally {
+      NativeMethods.ReleaseDC(0, hdc);
+    }
+  }
+
+  /// <inheritdoc/>
   public IPrintSystem? Printing => _printing ??= new Win32PrintSystem();
 
   /// <inheritdoc/>
