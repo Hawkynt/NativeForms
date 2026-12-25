@@ -76,7 +76,6 @@ CustomDataGridViewColumn/MaskedTextBoxColumn.cs | MaskedTextBoxColumn | NeedsAtt
 CustomDataGridViewColumn/MaskedTextBoxColumn.cs | System.Windows.Forms | Adjusted | 1
 CustomDataGridViewColumn/MaskedTextBoxEditingControl.cs | MaskedTextBoxEditingControl | NeedsAttention | 1
 CustomDataGridViewColumn/MaskedTextBoxEditingControl.cs | System.Windows.Forms | Adjusted | 1
-DataGridViewPaging/MainForm.Designer.cs | CS1061 | NeedsAttention | 8
 DataGridViewPaging/MainForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.Anchor | Convert | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.Location | Same | 1
@@ -102,6 +101,9 @@ DataGridViewPaging/MainForm.Designer.cs | ToolStrip.Size | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | ToolStrip.TabIndex | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | ToolStrip.Text | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | ToolStripButton.Click | Same | 4
+DataGridViewPaging/MainForm.Designer.cs | ToolStripButton.DisplayStyle | Convert | 4
+DataGridViewPaging/MainForm.Designer.cs | ToolStripButton.ImageTransparentColor | Same | 4
+DataGridViewPaging/MainForm.Designer.cs | ToolStripButton.Name | Same | 4
 DataGridViewPaging/MainForm.Designer.cs | ToolStripButton.Size | Same | 4
 DataGridViewPaging/MainForm.Designer.cs | ToolStripButton.Text | Same | 4
 DataGridViewPaging/MainForm.Designer.cs | component | DataGridView | 1
@@ -158,6 +160,7 @@ DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonFirst.Click | Mapp
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonFirst.DisplayStyle | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonFirst.Image | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonFirst.ImageTransparentColor | Mapped | 1
+DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonFirst.Name | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonFirst.Size | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonFirst.Text | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonLast | Mapped | 1
@@ -165,6 +168,7 @@ DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonLast.Click | Mappe
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonLast.DisplayStyle | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonLast.Image | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonLast.ImageTransparentColor | Mapped | 1
+DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonLast.Name | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonLast.Size | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonLast.Text | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonNext | Mapped | 1
@@ -172,6 +176,7 @@ DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonNext.Click | Mappe
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonNext.DisplayStyle | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonNext.Image | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonNext.ImageTransparentColor | Mapped | 1
+DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonNext.Name | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonNext.Size | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonNext.Text | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonPrev | Mapped | 1
@@ -179,12 +184,9 @@ DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonPrev.Click | Mappe
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonPrev.DisplayStyle | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonPrev.Image | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonPrev.ImageTransparentColor | Mapped | 1
+DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonPrev.Name | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonPrev.Size | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStripButtonPrev.Text | Mapped | 1
-DataGridViewPaging/MainForm.Designer.cs | toolStripButtonFirst.Name | Adjusted | 1
-DataGridViewPaging/MainForm.Designer.cs | toolStripButtonLast.Name | Adjusted | 1
-DataGridViewPaging/MainForm.Designer.cs | toolStripButtonNext.Name | Adjusted | 1
-DataGridViewPaging/MainForm.Designer.cs | toolStripButtonPrev.Name | Adjusted | 1
 DataGridViewPaging/MainForm.cs | DataSource | Adjusted | 5
 DataGridViewPaging/MainForm.cs | System.Windows.Forms | Adjusted | 1
 DataGridViewPaging/MainForm.resx | toolStripButtonFirst.Image | Adjusted | 1
