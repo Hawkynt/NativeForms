@@ -76,7 +76,8 @@ public static class WinFormsConverter {
       if (rootType == "UserControl")
         controls.Add(file);
       forms.Add(file);
-      var fallback = WinFormsFallbacks.Apply(file, designer, codeFile, code, mapping, report);
+      var withDefaults = WinFormsDefaults.Apply(file, designer, mapping, report);
+      var fallback = WinFormsFallbacks.Apply(file, withDefaults, codeFile, code, mapping, report);
       files[file] = fallback.Designer;
       if (fallback.CodeBehind.Length > 0)
         files[codeFile] = fallback.CodeBehind;

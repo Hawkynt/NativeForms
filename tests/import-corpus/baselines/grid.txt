@@ -9,6 +9,7 @@ CSWinFormDataGridView.csproj | app.manifest | Adjusted | 1
 CSWinFormDataGridView.csproj | build | Succeeded | 1
 CSWinFormDataGridView.csproj | forms | 5 | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | DataGridView.Location | Same | 1
+CustomDataGridViewColumn/MainForm.Designer.cs | DataGridView.MultiSelect | Same | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | DataGridView.Name | Same | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | DataGridView.Size | Same | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | DataGridView.TabIndex | Same | 1
@@ -48,6 +49,7 @@ CustomDataGridViewColumn/MainForm.Designer.cs | this.SuspendLayout | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.Text | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.employeesDataGridView | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.employeesDataGridView.Location | Mapped | 1
+CustomDataGridViewColumn/MainForm.Designer.cs | this.employeesDataGridView.MultiSelect | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.employeesDataGridView.Name | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.employeesDataGridView.RowTemplate.Height | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.employeesDataGridView.Size | Mapped | 1
@@ -79,6 +81,7 @@ CustomDataGridViewColumn/MaskedTextBoxEditingControl.cs | System.Windows.Forms |
 DataGridViewPaging/MainForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.Anchor | Convert | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.Location | Same | 1
+DataGridViewPaging/MainForm.Designer.cs | DataGridView.MultiSelect | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.Name | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.Size | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | DataGridView.TabIndex | Same | 1
@@ -95,6 +98,7 @@ DataGridViewPaging/MainForm.Designer.cs | GroupBox.Size | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | GroupBox.TabIndex | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | GroupBox.TabStop | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | GroupBox.Text | Same | 1
+DataGridViewPaging/MainForm.Designer.cs | ToolStrip.Dock | Convert | 1
 DataGridViewPaging/MainForm.Designer.cs | ToolStrip.Location | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | ToolStrip.Name | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | ToolStrip.Size | Same | 1
@@ -131,6 +135,7 @@ DataGridViewPaging/MainForm.Designer.cs | this.dataGridView1 | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.dataGridView1.Anchor | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.dataGridView1.ColumnHeadersHeightSizeMode | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.dataGridView1.Location | Mapped | 1
+DataGridViewPaging/MainForm.Designer.cs | this.dataGridView1.MultiSelect | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.dataGridView1.Name | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.dataGridView1.Size | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.dataGridView1.TabIndex | Mapped | 1
@@ -146,6 +151,7 @@ DataGridViewPaging/MainForm.Designer.cs | this.groupBox1.TabIndex | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.groupBox1.TabStop | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.groupBox1.Text | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStrip1 | Mapped | 1
+DataGridViewPaging/MainForm.Designer.cs | this.toolStrip1.Dock | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStrip1.Items.AddRange | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStrip1.Location | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.toolStrip1.Name | Mapped | 1
@@ -195,6 +201,7 @@ DataGridViewPaging/MainForm.resx | toolStripButtonNext.Image | Adjusted | 1
 DataGridViewPaging/MainForm.resx | toolStripButtonPrev.Image | Adjusted | 1
 EditingControlHosting/MainForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 EditingControlHosting/MainForm.Designer.cs | DataGridView.Location | Same | 1
+EditingControlHosting/MainForm.Designer.cs | DataGridView.MultiSelect | Same | 1
 EditingControlHosting/MainForm.Designer.cs | DataGridView.Name | Same | 1
 EditingControlHosting/MainForm.Designer.cs | DataGridView.Size | Same | 1
 EditingControlHosting/MainForm.Designer.cs | DataGridView.TabIndex | Same | 1
@@ -233,6 +240,7 @@ EditingControlHosting/MainForm.Designer.cs | this.Text | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.dataGridView1 | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.dataGridView1.ColumnHeadersHeightSizeMode | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.dataGridView1.Location | Mapped | 1
+EditingControlHosting/MainForm.Designer.cs | this.dataGridView1.MultiSelect | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.dataGridView1.Name | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.dataGridView1.Size | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.dataGridView1.TabIndex | Mapped | 1
@@ -253,6 +261,7 @@ EditingControlHosting/MainForm.cs | System.Windows.Forms | Adjusted | 1
 EditingControlHosting/MainForm.cs | dataGridView1_EditingControlShowing | NeedsAttention | 1
 JustInTimeDataLoading/MainForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 JustInTimeDataLoading/MainForm.Designer.cs | DataGridView.Location | Same | 1
+JustInTimeDataLoading/MainForm.Designer.cs | DataGridView.MultiSelect | Same | 1
 JustInTimeDataLoading/MainForm.Designer.cs | DataGridView.Name | Same | 1
 JustInTimeDataLoading/MainForm.Designer.cs | DataGridView.Size | Same | 1
 JustInTimeDataLoading/MainForm.Designer.cs | DataGridView.TabIndex | Same | 1
@@ -293,6 +302,7 @@ JustInTimeDataLoading/MainForm.Designer.cs | this.Text | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.dataGridView1 | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.dataGridView1.ColumnHeadersHeightSizeMode | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.dataGridView1.Location | Mapped | 1
+JustInTimeDataLoading/MainForm.Designer.cs | this.dataGridView1.MultiSelect | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.dataGridView1.Name | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.dataGridView1.Size | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.dataGridView1.TabIndex | Mapped | 1
@@ -310,6 +320,7 @@ JustInTimeDataLoading/MainForm.cs | System.Windows.Forms | Adjusted | 1
 JustInTimeDataLoading/MainForm.cs | dataGridView1_CellValueNeeded | NeedsAttention | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | DataGridView.Location | Same | 1
+MultipleLayeredColumnHeader/MainForm.Designer.cs | DataGridView.MultiSelect | Same | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | DataGridView.Name | Same | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | DataGridView.Size | Same | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | DataGridView.TabIndex | Same | 1
@@ -348,6 +359,7 @@ MultipleLayeredColumnHeader/MainForm.Designer.cs | this.Text | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.dataGridView1 | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.dataGridView1.ColumnHeadersHeightSizeMode | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.dataGridView1.Location | Mapped | 1
+MultipleLayeredColumnHeader/MainForm.Designer.cs | this.dataGridView1.MultiSelect | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.dataGridView1.Name | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.dataGridView1.Size | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.dataGridView1.TabIndex | Mapped | 1

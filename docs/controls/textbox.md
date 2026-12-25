@@ -105,7 +105,7 @@ Inherits the common members of [`Control`](control.md).
 
 - **`BorderStyle.FixedSingle` looks like `Fixed3D`** — the native editor has one frame style per platform, so only `None` vs. framed is distinguished.
 - **`TextAlign` is a `ContentAlignment`**, not a `HorizontalAlignment` — the toolkit has one alignment enum; `HorizontalAlignment.Left`/`Center`/`Right` are `MiddleLeft`/`MiddleCenter`/`MiddleRight`, which is how the WinForms importer maps them.
-- **`MaxLength` defaults to `0` = unlimited** — WinForms defaults to 32767. Same property name, different default and sentinel.
+- **`MaxLength` defaults to `0` = unlimited** — WinForms defaults to 32767. Same property name, different default and sentinel. The WinForms importer writes WinForms' default out where a form leaves it unset (#546).
 - **Undo is one level on every backend**, as the Win32 `EDIT` keeps it; on GTK 3 and Cocoa the core's buffer stands in for the missing native one.
 - **`AutoCompleteSource` has no shell sources**: `HistoryList`, `RecentlyUsedList` and `AllUrl` are Windows shell lists with no cross-platform counterpart; the importer maps them to `None`, and `AllSystemSources` to `FileSystem`.
 - **A multiline box shows no scroll bar by default**, as in WinForms; set `ScrollBars` for one.

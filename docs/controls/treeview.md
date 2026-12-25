@@ -198,7 +198,7 @@ milliseconds auto-expands it. A completed drop selects the moved node and scroll
 - **The event args carry no `TreeViewAction`**: `TreeViewEventArgs` has only `Node`, `TreeViewCancelEventArgs` only `Node` and `Cancel` — a handler cannot tell mouse from keyboard from programmatic origin.
 - **`SelectedNode = null` raises no event**: clearing the selection fires neither `BeforeSelect` nor `AfterSelect` (WinForms raises `AfterSelect` with a null node); the veto pipeline runs only when selecting an actual node.
 - `BeforeSelect`/`BeforeCheck` and `ExpandAll`/`CollapseAll` exist as in WinForms (node-level folding is `Expand`/`ExpandAll`/`Collapse`/`Toggle` on `TreeNode`; there is no `TreeNode.CollapseAll`).
-- **`FullRowSelect` defaults to `true`** and only decides how far the highlight reaches: a click right of a label selects the node either way, and `ShowLines` does not switch it off as it does on Win32.
+- **`FullRowSelect` defaults to `true`** and only decides how far the highlight reaches: a click right of a label selects the node either way, and `ShowLines` does not switch it off as it does on Win32. The WinForms importer writes WinForms' default out where a form leaves it unset (#546).
 - **`DrawTreeNodeEventArgs.Graphics` is the toolkit's `IGraphics`**, not a GDI+ `Graphics`; `Node`, `Bounds`, `State` and `DrawDefault` are the same.
 - **`TreeNodeMouseClickEventArgs` is not a `MouseEventArgs`**: it carries the same `Node`, `Button`, `Clicks`, `X`, `Y`, `Delta` and `Location`.
 - **`TreeNode.FullPath` on a detached node** returns the path with a backslash instead of throwing.

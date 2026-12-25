@@ -144,6 +144,42 @@ public sealed record WinFormsMemberMap(
   WinFormsFallback Fallback = WinFormsFallback.None,
   string? Args = null,
   WinFormsTranslation? Translation = null) {
+  /// <summary>
+  /// WinForms' default value, as a WinForms C# expression (<c>true</c>,
+  /// <c>System.Windows.Forms.DockStyle.Top</c>), where the toolkit deliberately starts with another one (#546).
+  /// The WinForms designer never writes a value equal to its default, so the importer writes this one out for
+  /// every instance whose <c>InitializeComponent</c> does not assign the member; the statement then goes
+  /// through the mapping like any other, and the designer shows it as set. <see langword="null"/>: the
+  /// defaults agree, or the difference is left documented.
+  /// </summary>
+  public string? WinFormsDefault { get; init; }
+
+  /// <summary>
+  /// With <see cref="WinFormsDefault"/>: the members of which <c>InitializeComponent</c> must assign at least
+  /// one before the default is written, because the default changes nothing without them (a button's
+  /// <c>TextImageRelation</c> without an image). Empty: always.
+  /// </summary>
+  public IReadOnlyList<string> WinFormsDefaultWhen { get; init; } = [];
+
+  /// <summary>Equal field by field, <see cref="WinFormsDefaultWhen"/> by its members in order.</summary>
+  public bool Equals(WinFormsMemberMap? other)
+    => other is not null && this.Source == other.Source && this.Kind == other.Kind && this.Target == other.Target
+       && this.Conversion == other.Conversion && this.Note == other.Note && this.Fallback == other.Fallback && this.Args == other.Args
+       && Equals(this.Translation, other.Translation) && this.SourceType == other.SourceType
+       && this.WinFormsDefault == other.WinFormsDefault && this.WinFormsDefaultWhen.SequenceEqual(other.WinFormsDefaultWhen);
+
+  /// <inheritdoc/>
+  public override int GetHashCode()
+    => HashCode.Combine(this.Source, this.Kind, this.Target, this.Conversion, this.Note, this.Fallback, this.Args, HashCode.Combine(this.Translation, this.SourceType, this.WinFormsDefault, this.WinFormsDefaultWhen.Count));
+
+  /// <summary>This mapping, with WinForms' default written out where an instance leaves the member unset (<see cref="WinFormsDefault"/>).</summary>
+  /// <param name="winFormsDefault">WinForms' default, as a WinForms C# expression.</param>
+  /// <param name="when">The members of which one must be assigned (<see cref="WinFormsDefaultWhen"/>); none: always.</param>
+  public WinFormsMemberMap DefaultDiffers(string winFormsDefault, params string[] when) {
+    ArgumentException.ThrowIfNullOrWhiteSpace(winFormsDefault);
+    return this with { WinFormsDefault = winFormsDefault, WinFormsDefaultWhen = when };
+  }
+
   /// <summary>Whether the member carries over: natively (same, renamed, converted), translated or through the compatibility package.</summary>
   public bool IsMapped => this.Tier is WinFormsTier.Native or WinFormsTier.Translate or WinFormsTier.Compat;
 
@@ -423,6 +459,10 @@ public sealed partial class WinFormsMapping {
 
     return result;
   }
+
+  /// <summary>The properties of a type, its own and inherited, whose WinForms default the importer writes out (<see cref="WinFormsMemberMap.WinFormsDefault"/>), in table order.</summary>
+  public IReadOnlyList<WinFormsMemberMap> DefaultsThatDiffer(string type)
+    => [.. this.Effective(type, static t => t.Properties).Where(static p => p.WinFormsDefault is not null)];
 
   private WinFormsMemberMap? Find(string type, string member, Func<WinFormsTypeMap, IReadOnlyList<WinFormsMemberMap>> members) {
     ArgumentNullException.ThrowIfNull(type);

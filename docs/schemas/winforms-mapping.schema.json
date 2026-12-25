@@ -69,6 +69,8 @@
             "type": { "type": "string", "description": "The member's type (a property), or its parameter types, comma-separated (a method), for the checks." },
             "note": { "type": "string" },
             "fallback": { "$ref": "#/$defs/fallback" },
+            "default": { "type": "string", "description": "WinForms' default, as a WinForms C# expression, where NativeForms starts with another one; written out for every instance that leaves the member unset." },
+            "defaultWhen": { "type": "array", "items": { "type": "string" }, "description": "With default: members of which InitializeComponent must assign one before the default is written." },
             "rule": {
               "type": "object",
               "additionalProperties": false,

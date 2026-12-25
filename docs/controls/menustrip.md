@@ -174,6 +174,8 @@ model — tracked in [docs/PRD.md](../PRD.md) §7.1/§7.6.
 
 ## Differences from System.Windows.Forms.MenuStrip
 
+- **`Dock` defaults to `None`**, where WinForms docks the strip at the top. The WinForms importer writes
+  WinForms' `Dock` out for a strip whose form does not set it (#546).
 - **Items are not controls**: `ToolStripItem` owns no peer — the hosting strip lays out and paints it
   and raises its mouse and paint events. `ItemClicked` is raised by the bar, a drop-down and the item
   (`DropDownItemClicked`) alike.

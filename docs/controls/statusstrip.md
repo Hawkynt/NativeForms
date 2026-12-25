@@ -116,6 +116,8 @@ eport.ftv` reads correctly; set `UseMnemonic = true` to get a mnemonic underline
 
 ## Differences from System.Windows.Forms.StatusStrip
 
+- **`Dock` defaults to `None`**, where WinForms docks the strip at the bottom. The WinForms importer writes
+  WinForms' `Dock` out for a strip whose form does not set it (#546).
 - **`ToolStripProgressBarItem` replaces `ToolStripProgressBar`** — an owner-drawn item painting
   through the shared gauge renderer, not a hosted `ProgressBar` control; its marquee runs on the
   strip's clock.

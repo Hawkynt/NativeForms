@@ -95,6 +95,6 @@ should not change its rendering out from under the user. See
 ## Differences from System.Windows.Forms.CheckBox
 
 - **`FlatAppearance` is flat properties** (`FlatBorderColor`, …), as on [`Button`](button.md); imported code keeps `FlatAppearance` through the `Hawkynt.NativeForms.WinForms` package.
-- **`TextImageRelation` defaults to `ImageBeforeText`**, not `Overlay`.
+- **`TextImageRelation` defaults to `ImageBeforeText`**, not `Overlay`. The WinForms importer writes `Overlay` out for a check box with an image that leaves it unset (#546).
 - **`PerformClick()` toggles**: the `Click` pipeline flips `Checked` first, so a programmatic click behaves exactly like a user click (gated by effective `Enabled`/`Visible`).
 - **Space toggles on key-up**, matching the native press-then-release feel.
