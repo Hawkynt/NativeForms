@@ -415,6 +415,13 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// real font's extents, e.g. Segoe UI's 347 px wide alphabet.</summary>
   public Func<string, Font, Size>? TextMeasure { get; set; }
 
+  /// <summary>When set, answers <see cref="IPlatformBackend.MeasureLabelText"/>; unset it is
+  /// <see cref="MeasureText"/>, the interface's default.</summary>
+  public Func<string, Font, Size>? LabelTextMeasure { get; set; }
+
+  public Size MeasureLabelText(string text, Font font)
+      => this.LabelTextMeasure is { } measure ? measure(text, font) : this.MeasureText(text, font);
+
   public Size MeasureText(string text, Font font) {
     if (this.TextMeasure is { } measure)
       return measure(text, font);

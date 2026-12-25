@@ -832,6 +832,9 @@ strategy (may differ per platform; note exceptions inline).
         is one line); the layout engine measures the docked/anchored width in the same pass.
         Unconstrained labels stay on one line
   - [ ] Verify wrapped native label alignment on Win32 and Cocoa.
+  - [x] Auto-sized width as in Windows Forms (#653): `IPlatformBackend.MeasureLabelText`, on Win32 the
+        `DrawTextEx` measure with the glyph-overhang margins `TextRenderer` keeps (Segoe UI 9 pt `label1`
+        38 × 15, `Win32LabelTextMeasureTests`; headless `LabelTests`)
   - [x] `DefaultSize` 100×23 (`Control.DefaultSize`, Windows Forms semantics), so a docked label is visible
   - [x] `Padding` insets the caption: a padded label moves to its painted half (no platform static can
         inset text), and back when the padding is cleared

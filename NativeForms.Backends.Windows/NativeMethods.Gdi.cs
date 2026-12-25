@@ -289,6 +289,50 @@ internal static unsafe partial class NativeMethods {
     public uint dwHoverTime;
   }
 
+  /// <summary>The margins and tab length <c>DrawTextExW</c> lays text out with.</summary>
+  [StructLayout(LayoutKind.Sequential)]
+  internal struct DRAWTEXTPARAMS {
+    /// <summary>The structure's size in bytes.</summary>
+    public uint cbSize;
+
+    /// <summary>The tab stop spacing, in average character widths.</summary>
+    public int iTabLength;
+
+    /// <summary>The left margin, in pixels.</summary>
+    public int iLeftMargin;
+
+    /// <summary>The right margin, in pixels.</summary>
+    public int iRightMargin;
+
+    /// <summary>The number of characters processed (out).</summary>
+    public uint uiLengthDrawn;
+  }
+
+  /// <summary>The metrics of a GDI font, as filled in by <c>GetTextMetricsW</c>; only the cell height is read.</summary>
+  [StructLayout(LayoutKind.Sequential)]
+  internal struct TEXTMETRICW {
+    public int tmHeight;
+    public int tmAscent;
+    public int tmDescent;
+    public int tmInternalLeading;
+    public int tmExternalLeading;
+    public int tmAveCharWidth;
+    public int tmMaxCharWidth;
+    public int tmWeight;
+    public int tmOverhang;
+    public int tmDigitizedAspectX;
+    public int tmDigitizedAspectY;
+    public ushort tmFirstChar;
+    public ushort tmLastChar;
+    public ushort tmDefaultChar;
+    public ushort tmBreakChar;
+    public byte tmItalic;
+    public byte tmUnderlined;
+    public byte tmStruckOut;
+    public byte tmPitchAndFamily;
+    public byte tmCharSet;
+  }
+
   /// <summary>A width/height pair, as filled in by <c>GetTextExtentPoint32W</c>.</summary>
   [StructLayout(LayoutKind.Sequential)]
   internal struct SIZE {
@@ -508,6 +552,15 @@ internal static unsafe partial class NativeMethods {
   /// <summary>Draws formatted text inside a rectangle (see <c>DT_*</c>).</summary>
   [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
   internal static partial int DrawTextW(nint hdc, string lpchText, int cchText, ref RECT lprc, uint format);
+
+  /// <summary>Draws or measures formatted text with margins and tab stops (see <c>DT_*</c>, <see cref="DRAWTEXTPARAMS"/>).</summary>
+  [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
+  internal static partial int DrawTextExW(nint hdc, string lpchText, int cchText, ref RECT lprc, uint format, ref DRAWTEXTPARAMS lpdtp);
+
+  /// <summary>Reads the metrics of the font selected into <paramref name="hdc"/>.</summary>
+  [LibraryImport("gdi32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool GetTextMetricsW(nint hdc, out TEXTMETRICW lptm);
 
   /// <summary>Requests notification (<c>WM_MOUSELEAVE</c>) when the pointer leaves a window.</summary>
   [LibraryImport("user32.dll")]
