@@ -3,12 +3,14 @@ using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
 
-// What an item shows and where: display style, alignment, image scaling, the appearance overrides and the
+// What an item shows and where: its size, display style, alignment, image scaling, the appearance overrides and the
 // merge settings. Most items never change any of these, so they live in one part made on the first set —
 // an item that keeps the defaults pays a single null reference for all of them (PRD §4).
 public abstract partial class ToolStripItem {
   /// <summary>The rarely changed settings of an item, made on the first set.</summary>
   private sealed class ItemSettings {
+    public bool AutoSize = true;
+    public Size Size;
     public ToolStripItemDisplayStyle? DisplayStyle;
     public ToolStripItemAlignment Alignment;
     public ContentAlignment ImageAlign = ContentAlignment.MiddleCenter;

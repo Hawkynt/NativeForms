@@ -222,15 +222,15 @@ public abstract partial class ToolStripItem {
   /// <see cref="Size"/>; the height is always the strip's row.
   /// </summary>
   public bool AutoSize {
-    get => field;
+    get => _settings?.AutoSize ?? true;
     set {
-      if (field == value)
+      if (value == this.AutoSize)
         return;
 
-      field = value;
+      this.Settings.AutoSize = value;
       this.NotifyOwner();
     }
-  } = true;
+  }
 
   /// <summary>
   /// The designed size of the item. The strip lays the item out at this width while
@@ -238,12 +238,12 @@ public abstract partial class ToolStripItem {
   /// otherwise; the height follows the strip's row either way.
   /// </summary>
   public Size Size {
-    get => field;
+    get => _settings?.Size ?? default;
     set {
-      if (field == value)
+      if (value == this.Size)
         return;
 
-      field = value;
+      this.Settings.Size = value;
       if (!this.AutoSize)
         this.NotifyOwner();
     }
