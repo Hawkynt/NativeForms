@@ -368,6 +368,39 @@ Without the generator the attribute is inert: the class still compiles and the s
 work — only `SetDataSource`'s name overload is unavailable, because the interface is unimplemented. See
 [PropertyGrid — getting the generator](controls/propertygrid.md#getting-the-generator).
 
+## Windows Forms bindings — `DataBindings`
+
+Code ported from Windows Forms binds a control property to a data member by name, and so can code here:
+
+```csharp
+nameBox.DataBindings.Add("Text", customers, "Name", true, DataSourceUpdateMode.OnPropertyChanged);
+cityBox.DataBindings.Add("Text", customers, "Address.City");          // a nested path
+priceBox.DataBindings.Add(new Binding("Text", order, "Price", true) { FormatString = "C2" });
+```
+
+`Binding` behaves as in Windows Forms: `Format`/`Parse`, `FormattingEnabled`, `FormatString`, `FormatInfo`,
+`NullValue`, `DataSourceNullValue`, `ControlUpdateMode`, `DataSourceUpdateMode` (`OnValidation` writes back when
+the control validates, `OnPropertyChanged` on every change, `Never` only through `WriteValue`) and
+`BindingComplete`. A binding to a `BindingSource` or a list follows its current item; the controls of a form
+share one `CurrencyManager` per data source through `BindingContext` (`Position`, `Current`, `PositionChanged`,
+`EndCurrentEdit`, `CancelCurrentEdit`, `Refresh`), a plain object binds through a `PropertyManager`.
+
+The names resolve without reflection. Each member comes from the item's `[Bindable]` lookup, which also writes
+the member and follows its change — `INotifyPropertyChanged`, or a `NameChanged` event as Windows Forms'
+convention has it; the control property from the toolkit's own table (`Text`, `Checked`, `Value`,
+`SelectedValue`, …) or a `[Bindable]` control's lookup. Where neither knows a name, pass the members compiled:
+
+```csharp
+box.DataBindings.Add(new Binding("Text", source, "Beverage") {
+    MemberPath = [BindableMember.Create<DataRowView, object?>("Beverage", static r => r["Beverage"], static (r, v) => r["Beverage"] = v)],
+});
+```
+
+That is what the WinForms importer writes when Roslyn knows the data source's item type — so a converted form
+binds a `DataTable` column, or any class, with no lookup at run time — and where it does not, it marks the
+project's classes on the path `[Bindable]` (and partial). A name that resolves nowhere throws
+`ArgumentException` at the `Add` that named it.
+
 ## Worked example
 
 The demo's bound counter, self-contained: `CounterViewModel` from above plus the form that binds to
@@ -436,8 +469,8 @@ Application.Run(new CounterForm());
 **Lambdas everywhere.** Every binding/configuration surface — the `Bind` sugar, column
 value/image/style selectors, read-only predicates, display-text/tooltip providers — accepts plain
 `Func<>`/`Action<>` lambdas, never string member names and never `Expression<>` trees (interpreted
-under NativeAOT). The WinForms string API (`DataBindings.Add("Text", vm, "Name")`) is a permanent
-non-goal — it needs reflection.
+under NativeAOT). The WinForms string API (`DataBindings.Add("Text", vm, "Name")`) is there for ported
+code, and resolves its names through `[Bindable]` or compiled members, never through reflection.
 
 Planned, not yet implemented — tracked box-by-box in `docs/PRD.md` §3 and §6:
 

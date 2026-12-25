@@ -255,6 +255,7 @@ mirrors the coordinate system and lives on the controls WinForms offers it on �
 | `SystemColorsChanged` | Raised on every control of a shown form after the desktop theme or colours changed, or `Application.Theme` was replaced |
 | `DpiChangedBeforeParent` / `DpiChangedAfterParent` | Raised on every control of a shown form (not the form) when the window's display scale changes: all *Before* events first, then all *After* events |
 | `DataContextChanged` | Raised after the effective `DataContext` changed (see below) |
+| `BindingContextChanged` | Raised after the effective `BindingContext` changed: set here or on an ancestor, or by joining or leaving a parent (see below) |
 | `CausesValidationChanged` | Raised after `CausesValidation` changed |
 | `Validating` / `Validated` | Raised when the control is validated (see below); `Validating` carries a `CancelEventArgs` whose `Cancel` rejects the value, and `Validated` follows only when nobody cancelled |
 
@@ -309,6 +310,18 @@ nameBox.BindDataContext<TextBox, Person>((box, p) => box.Bind(p, nameof(p.Name),
 ```
 
 While the context is not of the requested type no binding is made. It is not shown in the designer, as in WinForms.
+
+### DataBindings and BindingContext
+
+`DataBindings` (`ControlBindingsCollection`, made on first use) holds the control's Windows Forms bindings:
+`box.DataBindings.Add("Text", customers, "Name", true, DataSourceUpdateMode.OnPropertyChanged)` shows the
+current customer's name and writes edits back. `Add(Binding)`, `Remove`, `RemoveAt`, `Clear`, the indexer by
+property name and `DefaultDataSourceUpdateMode` are as in WinForms; a property bound twice, or a name that
+resolves nowhere, throws `ArgumentException` at the `Add`. `BindingContext` (`BindingContext?`) gives the
+controls below it one `CurrencyManager` per data source, so the controls of a form bound to the same list move
+together; a control uses its own, else its parent's, and one without a parent makes its own until it is added.
+Neither is shown in the designer. Names resolve without reflection, through `[Bindable]` or compiled members —
+see [MVVM — Windows Forms bindings](../mvvm.md#windows-forms-bindings--databindings).
 
 ### Support types
 

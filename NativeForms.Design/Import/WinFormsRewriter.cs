@@ -259,6 +259,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {
     var source = this.SourceType(node.Type);
     var result = (ObjectCreationExpressionSyntax)base.VisitObjectCreationExpression(node)!;
+    if (this.BindingCreation(node, result) is { } binding)
+      return binding;
     if (this.GridKind(node.Type) is { } kind && node.ArgumentList?.Arguments.Count is null or 0) {
       this.Record(node, node.Type.ToString(), $"Use a {kind} column. Set its selector to read the bound model.");
       var init = result.Initializer ?? InitializerExpression(SyntaxKind.ObjectInitializerExpression);
@@ -305,6 +307,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) {
     if (this.TranslateCall(node) is { } translated)
       return translated;
+    this.DataBindingValue(node);
     var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
     var method = DesignValue.LastIdentifier(node.Expression);
     if (method is "Invoke" or "BeginInvoke" && node.ArgumentList.Arguments is [var arg]

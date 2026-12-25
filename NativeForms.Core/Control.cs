@@ -1816,7 +1816,10 @@ public abstract partial class Control {
   protected virtual void OnParentChanged(EventArgs e) => _pointer?.ParentChanged?.Invoke(this, e);
 
   /// <summary>Raises <see cref="ParentChanged"/>; called by <see cref="ControlCollection"/>.</summary>
-  internal void RaiseParentChanged() => this.OnParentChanged(EventArgs.Empty);
+  internal void RaiseParentChanged() {
+    this.OnParentChanged(EventArgs.Empty);
+    this.OnParentChangedForBindings();
+  }
 
   /// <summary>
   /// Whether the parent's layout leaves this control where it is: no docking, no anchoring, no flow

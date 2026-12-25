@@ -4,6 +4,9 @@ and ControlPaint.DrawBackgroundImage; the layout, texts and button verdicts of
 Dialogs/ThreadExceptionDialog.cs and the routing of Application.ThreadException and
 Application.SetUnhandledExceptionMode in Application.ThreadException.cs are converted from
 ThreadExceptionDialog, Application.ThreadContext.OnThreadException and NativeWindow.
+The push and pull of ComponentModel/Binding.cs and the value
+conversions of ComponentModel/Binding.Formatting.cs are converted from Binding.PushData/PullData and
+the internal Formatter, with type converters and reflection replaced by compiled member accessors.
 https://github.com/dotnet/winforms
 
 The MIT License (MIT)

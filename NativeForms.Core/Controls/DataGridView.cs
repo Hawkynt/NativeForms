@@ -495,18 +495,59 @@ public partial class DataGridView : OwnerDrawnControl {
   public event EventHandler? PasteCompleted;
 
   /// <summary>Replaces the rows from any sequence (one-way binding convenience); reads back the
-  /// sequence last assigned, or <see langword="null"/>.</summary>
+  /// sequence last assigned, or <see langword="null"/>. With a <see cref="DataMember"/> the rows are
+  /// the list that member names.</summary>
   public IEnumerable? DataSource {
     get;
     set {
       field = value;
-      this.Items.Clear();
-      if (value is null)
+      this.FillFromDataSource();
+    }
+  }
+
+  private static readonly object _dataMemberKey = new();
+  private static readonly object _dataMemberChangedEvent = new();
+
+  /// <summary>
+  /// The member of <see cref="DataSource"/> whose list the grid shows, or empty for the data source itself:
+  /// resolved as <see cref="BindingSource.DataMember"/> resolves it — through the items' <c>[Bindable]</c>
+  /// lookup, and over a <see cref="BindingSource"/> the list of its current item. The rows are read when the
+  /// data source or the member is set.
+  /// </summary>
+  public string DataMember {
+    get => this.TryGetAttached(_dataMemberKey, out var member) ? (string)member! : string.Empty;
+    set {
+      value ??= string.Empty;
+      if (value == this.DataMember)
         return;
 
-      foreach (var item in value)
-        this.Items.Add(item);
+      if (value.Length == 0)
+        this.ClearAttached(_dataMemberKey);
+      else
+        this.SetAttached(_dataMemberKey, value);
+      this.FillFromDataSource();
+      this.OnDataMemberChanged(EventArgs.Empty);
     }
+  }
+
+  /// <summary>Raised after <see cref="DataMember"/> changed.</summary>
+  public event EventHandler? DataMemberChanged {
+    add => this.AddHandler(_dataMemberChangedEvent, value);
+    remove => this.RemoveHandler(_dataMemberChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="DataMemberChanged"/>.</summary>
+  protected virtual void OnDataMemberChanged(EventArgs e) => this.RaiseEvent(_dataMemberChangedEvent, e);
+
+  private void FillFromDataSource() {
+    this.Items.Clear();
+    if (this.DataSource is not { } source)
+      return;
+
+    var member = this.DataMember;
+    IEnumerable rows = member.Length == 0 ? source : new BindingSource(source, member);
+    foreach (var item in rows)
+      this.Items.Add(item);
   }
 
   /// <inheritdoc/>

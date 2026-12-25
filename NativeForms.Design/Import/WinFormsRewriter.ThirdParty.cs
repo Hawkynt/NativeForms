@@ -118,7 +118,7 @@ internal sealed partial class WinFormsRewriter {
     var suite = Mapping.FindSuite(source);
     if (suite is not null)
       _suites.Add(suite);
-    var origin = (Mapping.FindType(source)?.Origin ?? suite?.Origin) is { } o ? $" ({Path.GetFileName(o)})" : "";
+    var origin = (Mapping.FindType(source)?.Origin ?? suite?.Origin) is { } o ? $" ({System.IO.Path.GetFileName(o)})" : "";
     this.Record(node, source, $"Mapped to {target} by the {suite?.Name ?? "third-party"} mapping{origin}.", MigrationOutcome.Mapped);
   }
 
@@ -133,7 +133,7 @@ internal sealed partial class WinFormsRewriter {
       return false;
 
     _suites.Add(suite);
-    this.Record(node, ns, $"The {suite.Name} namespace goes; its types are mapped to NativeForms ({Path.GetFileName(suite.Origin ?? "")}).");
+    this.Record(node, ns, $"The {suite.Name} namespace goes; its types are mapped to NativeForms ({System.IO.Path.GetFileName(suite.Origin ?? "")}).");
     return true;
   }
 }

@@ -25,6 +25,36 @@ internal partial class BindablePerson {
   public static string Kind => "person";
 }
 
+/// <summary>A derived model: the members its project base declares are bindable too.</summary>
+[Bindable]
+internal partial class BindableEmployee : BindablePerson {
+  public string Title {
+    get => field;
+    set {
+      field = value;
+      this.TitleChanged?.Invoke(this, EventArgs.Empty);
+    }
+  } = string.Empty;
+
+  public event EventHandler? TitleChanged;
+
+  /// <summary>A change event with arguments of its own still reports the change.</summary>
+  public int Grade {
+    get => field;
+    set {
+      field = value;
+      this.GradeChanged?.Invoke(this, new GradeEventArgs());
+    }
+  }
+
+  public event EventHandler<GradeEventArgs>? GradeChanged;
+
+  /// <summary>Init-only, so not writable through the member.</summary>
+  public string Badge { get; init; } = "B-1";
+}
+
+internal sealed class GradeEventArgs : EventArgs;
+
 /// <summary>
 /// PRD §6: <c>DataSource</c> plus a member <em>name</em>, resolved at compile time.
 ///
@@ -164,5 +194,76 @@ internal sealed class BindableMemberGeneratorTests {
     combo.SetDataSource(_People);
 
     Assert.That(combo.Items.Select(combo.DisplaySelector), Is.EqualTo(new[] { "<Ada>", "<Grace>" }));
+  }
+
+  // --- Bindable members: what a Binding resolves a name into (#469) --------------------------------
+
+  [Test]
+  public void A_bindable_member_reads_writes_and_knows_its_type() {
+    var person = new BindablePerson { Name = "Ada" };
+    var member = BindablePerson.GetBindableMember("Name")!;
+
+    member.SetValue(person, "Grace");
+
+    Assert.Multiple(() => {
+      Assert.That(member.Name, Is.EqualTo("Name"));
+      Assert.That(member.MemberType, Is.EqualTo(typeof(string)));
+      Assert.That(member.GetValue(person), Is.EqualTo("Grace"));
+      Assert.That(member.IsReadOnly, Is.False);
+      Assert.That(BindablePerson.GetBindableMember("Initial")!.IsReadOnly, Is.True, "get-only");
+      Assert.That(BindablePerson.GetBindableMember("Missing"), Is.Null);
+      Assert.That(((IBindableItem)person).FindBindableMember("Id"), Is.SameAs(BindablePerson.GetBindableMember("Id")), "made once and shared");
+    });
+  }
+
+  [Test]
+  public void A_member_hears_its_NameChanged_event_of_either_shape() {
+    var employee = new BindableEmployee();
+    var title = BindableEmployee.GetBindableMember("Title")!;
+    var grade = BindableEmployee.GetBindableMember("Grade")!;
+    var heard = 0;
+    EventHandler count = (_, _) => ++heard; // one instance: an adapted subscription is removed by the handler it was made for
+    title.AddValueChanged(employee, count);
+    grade.AddValueChanged(employee, count);
+
+    employee.Title = "Dr";
+    employee.Grade = 2;
+    title.RemoveValueChanged(employee, count);
+    grade.RemoveValueChanged(employee, count);
+    employee.Title = "Prof";
+    employee.Grade = 3;
+
+    Assert.Multiple(() => {
+      Assert.That(heard, Is.EqualTo(2), "heard once each, and no longer once removed");
+      Assert.That(title.SupportsChangeEvents, Is.True);
+      Assert.That(BindableEmployee.GetBindableMember("Badge")!.SupportsChangeEvents, Is.False);
+    });
+  }
+
+  [Test]
+  public void A_derived_model_offers_its_project_bases_members_and_not_init_only_writes() {
+    var employee = new BindableEmployee { Name = "Ada" };
+
+    Assert.Multiple(() => {
+      Assert.That(BindableEmployee.GetMemberAccessor("Name")!(employee), Is.EqualTo("Ada"));
+      Assert.That(BindableEmployee.GetBindableMember("Badge")!.IsReadOnly, Is.True, "init-only");
+    });
+  }
+
+  [Test]
+  public void A_hand_written_lookup_offers_read_only_members() {
+    IBindableItem item = new HandWritten();
+
+    var member = item.FindBindableMember("Value")!;
+
+    Assert.Multiple(() => {
+      Assert.That(member.GetValue(item), Is.EqualTo(42));
+      Assert.That(member.IsReadOnly, Is.True);
+      Assert.That(item.FindBindableMember("Other"), Is.Null);
+    });
+  }
+
+  private sealed class HandWritten : IBindableItem {
+    public Func<object?, object?>? FindMember(string memberName) => memberName == "Value" ? static _ => 42 : null;
   }
 }

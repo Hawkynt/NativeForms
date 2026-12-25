@@ -73,7 +73,8 @@ Inherits the common members of [`Control`](control.md).
 | `Columns` | `IList<DataGridViewColumn>` | empty | The columns shown. Mutate, then call `Invalidate()` to repaint. |
 | `CurrentCellAddress` | `Point` (get) | `(-1, -1)` | The current cell as (column, row): `CurrentColumnIndex` and `SelectedRowIndex`, or (-1, -1) without a current row. |
 | `CurrentColumnIndex` | `int` | `0` | The column keyboard activation (Space/Enter) and F2 target; follows the last clicked cell. |
-| `DataSource` | `IEnumerable?` | `null` | Clears `Items` and copies the sequence in (one-way snapshot, not a live view); reads back the sequence last assigned. |
+| `DataSource` | `IEnumerable?` | `null` | Clears `Items` and copies the sequence in (one-way snapshot, not a live view); reads back the sequence last assigned. With a `DataMember` the rows are the list that member names. |
+| `DataMember` | `string` | `""` | The member of `DataSource` whose list the grid shows (over a `BindingSource`, the list of its current item), resolved through the items' `[Bindable]` lookup; read when the data source or the member is set. Raises `DataMemberChanged`. |
 | `EditingControl` | `Control?` (get) | `null` | The hosted editor while a `Text`/`MaskedText`/`NumericUpDown`/`TimePicker`/`DomainUpDown` cell edits; popup and dialog kinds host no child control. |
 | `EditMode` | `DataGridViewEditMode` | `EditOnKeystrokeOrF2` | How cells enter edit mode: keystroke/F2/double-click (default), `EditOnEnter` (a cell edits as soon as it becomes current), or `EditProgrammatically` (only `BeginEdit`). |
 | `FullRowTextSelector` | `Func<object?, string?>?` | `null` | Merges a row into one full-width cell: a non-`null` result paints that text across every column (a group/separator row), skipped by selection, navigation and editing. |
@@ -143,6 +144,7 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `BackgroundColorChanged`, `GridColorChanged`, `BorderStyleChanged`, `CellBorderStyleChanged`, `ColumnHeaderBorderStyleChanged`, `RowHeaderBorderStyleChanged` | Raised after the matching appearance property took a different value. |
 | `ColumnHeaderHeightChanged`, `RowHeaderWidthChanged` | Raised after the header height or row-header width changed, by code or by the user dragging the header edge. |
 | `ColumnHeaderHeightSizeModeChanged`, `RowHeaderWidthSizeModeChanged` | Raised after the size mode changed. |
+| `DataMemberChanged` | Raised after `DataMember` changed. |
 | `CurrentCellDirtyStateChanged` | Raised when `IsCurrentCellDirty` flips — on the first editor change after the edit begins, and again when the edit ends. |
 | `PasteCompleted` | Raised after `Paste` processed clipboard text — every attempted cell already ran its own `CellValidating`. |
 | `RowValidated` | Raised after the current row was left without a `RowValidating` veto. |

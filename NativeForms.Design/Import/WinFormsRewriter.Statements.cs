@@ -159,6 +159,11 @@ internal sealed partial class WinFormsRewriter {
         yield break;
       }
 
+      if (DataBindingsAdd(invocation, model) is var (control, arguments) && this.DataBindingStatement(invocation, control, arguments) is { } added) {
+        yield return ParseStatement(added).WithTriviaFrom(statement);
+        yield break;
+      }
+
       if (method == "AddRange" && call.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Columns" } columns
           && this.Owner(columns.Expression) == "DataGridView" && invocation.ArgumentList.Arguments is [var array]
           && Elements(array.Expression) is { } elements) {
@@ -212,7 +217,10 @@ internal sealed partial class WinFormsRewriter {
   }
 
   private string? Binding(InvocationExpressionSyntax invocation, ExpressionSyntax target) {
+    // Only the shapes Bind keeps as they are: no formatting, the default update mode.
     if (invocation.ArgumentList.Arguments is not [var to, var source, var from, ..]
+        || invocation.ArgumentList.Arguments.Count > 4
+        || invocation.ArgumentList.Arguments.Count == 4 && !invocation.ArgumentList.Arguments[3].Expression.IsKind(SyntaxKind.FalseLiteralExpression)
         || model.GetConstantValue(to.Expression).Value as string is not { } targetProperty
         || model.GetConstantValue(from.Expression).Value as string is not { } path
         || !CodeNames.IsValid(targetProperty) || !CodeNames.IsValid(path)
@@ -225,8 +233,7 @@ internal sealed partial class WinFormsRewriter {
     if (!CodeNames.IsValid(sourceName) || source.Expression is not (IdentifierNameSyntax or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax }))
       return null;
 
-    var writes = property.SetMethod?.DeclaredAccessibility == Accessibility.Public && targetProperty is "Text" or "Checked" or "SelectedIndex" or "Value"
-      && !invocation.ArgumentList.Arguments.Any(a => a.Expression.ToString().EndsWith("DataSourceUpdateMode.Never", StringComparison.Ordinal));
+    var writes = property.SetMethod?.DeclaredAccessibility == Accessibility.Public && targetProperty is "Text" or "Checked" or "SelectedIndex" or "Value";
     var binding = new DesignBinding(target.ToString(), targetProperty, sourceName, path, writes ? BindingMode.TwoWay : BindingMode.OneWay,
       sourceType.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
     _imports.Add(Components);

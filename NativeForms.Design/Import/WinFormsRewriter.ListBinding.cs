@@ -81,6 +81,8 @@ internal sealed partial class WinFormsRewriter {
     foreach (var (receiver, where, model) in named)
       MarkByName(result.ItemTypes.GetValueOrDefault(receiver), where, model, result, report);
 
+    CollectDataBindings(compilation, trees, result);
+
     return result;
   }
 

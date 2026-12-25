@@ -31,4 +31,12 @@ internal static class BindableMembers {
   /// </summary>
   public static Func<object?, object?>? Find(object? item, string memberName)
       => item is IBindableItem bindable ? bindable.FindMember(memberName) : null;
+
+  /// <summary>
+  /// A named member of <paramref name="item"/> as a <see cref="BindableMember"/>: through its
+  /// <see cref="IBindableItem"/> lookup, else, for a control, one of the toolkit's common control properties;
+  /// <see langword="null"/> when neither knows the name.
+  /// </summary>
+  public static BindableMember? FindBindable(object? item, string memberName)
+      => item is Control control ? ControlBindingMembers.Find(control, memberName) : (item as IBindableItem)?.FindBindableMember(memberName);
 }

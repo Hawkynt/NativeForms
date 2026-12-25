@@ -52,4 +52,18 @@ public interface IBindableItem {
   /// </summary>
   /// <param name="memberName">The property name, matched exactly and case-sensitively.</param>
   Func<object?, object?>? FindMember(string memberName);
+
+  /// <summary>
+  /// The named public property of this object's type as a <see cref="BindableMember"/> — readable, and
+  /// writable and observable where the property is — or <see langword="null"/> when it has no such member.
+  /// What a <see cref="Binding"/> resolves a member name into.
+  /// </summary>
+  /// <remarks>
+  /// The generator implements it with a cached member per property that writes through the setter and hears
+  /// the property's <c>NameChanged</c> event. Implemented by hand, the default offers a read-only member over
+  /// <see cref="FindMember"/>.
+  /// </remarks>
+  /// <param name="memberName">The property name, matched exactly and case-sensitively.</param>
+  BindableMember? FindBindableMember(string memberName)
+      => this.FindMember(memberName) is { } get ? BindableMember.ReadOnly(memberName, get) : null;
 }
