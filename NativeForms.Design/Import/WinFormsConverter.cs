@@ -34,10 +34,14 @@ public static class WinFormsConverter {
   /// contains the Windows Desktop reference pack's DLLs. Otherwise the installed SDK and NuGet caches
   /// are searched, with a reported syntactic fallback when no pack is installed. The mapping defaults to
   /// <see cref="WinFormsMapping.Default"/>; <see cref="WinFormsMappingSources"/> lays mapping files over it.
+  /// <paramref name="implicitUsings"/> says the project turns on the SDK's
+  /// implicit usings (<c>&lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</c>, every .NET 6+ template), which the
+  /// converted code still relies on.
   /// </summary>
   public static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources,
-      string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null)
-    => Convert(sources, [], [], referenceDirectory, report, cancellationToken, mapping);
+      string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null,
+      bool implicitUsings = false)
+    => Convert(sources, [], [], referenceDirectory, report, cancellationToken, mapping, implicitUsings: implicitUsings);
 
   /// <summary>
   /// Converts the C# sources of one project. <paramref name="referenced"/> holds the original sources of the
@@ -47,7 +51,7 @@ public static class WinFormsConverter {
   internal static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources, IReadOnlyCollection<string> referenced,
       IReadOnlyCollection<string> referencedConverted,
       string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null,
-      bool keepFrameworkFont = false) {
+      bool keepFrameworkFont = false, bool implicitUsings = false) {
     ArgumentNullException.ThrowIfNull(sources);
     report ??= new();
     mapping ??= WinFormsMapping.Default;
@@ -55,9 +59,25 @@ public static class WinFormsConverter {
     var files = new Dictionary<string, string>(sources, ProjectImporter.Paths);
     var forms = new List<string>();
     var controls = new HashSet<string>(ProjectImporter.Paths);
-    var designed = keepFrameworkFont ? DesignedTypes(sources) : null;
-    foreach (var (file, designer) in sources) {
+
+    // A single-file form (.NET 1.x) gets the .Designer.cs the designer reads and writes (#476).
+    foreach (var (file, text) in sources.OrderBy(s => s.Key, StringComparer.Ordinal)) {
       cancellationToken.ThrowIfCancellationRequested();
+      if (!file.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) || file.EndsWith(DesignerSuffix, StringComparison.OrdinalIgnoreCase))
+        continue;
+      var designerFile = LegacyDesignerCode.DesignerFileOf(file);
+      if (files.Keys.Any(k => k.Equals(designerFile, StringComparison.OrdinalIgnoreCase)) || !LegacyDesignerCode.DeclaresInitializeComponent(text)
+          || LegacyDesignerCode.Split(file, text, report) is not { } split)
+        continue;
+      files[file] = split.CodeBehind;
+      files[designerFile] = split.Designer;
+    }
+
+    // After the split, so a single-file form counts as designed too.
+    var designed = keepFrameworkFont ? DesignedTypes(files) : null;
+    foreach (var file in files.Keys.Order(StringComparer.Ordinal).ToList()) {
+      cancellationToken.ThrowIfCancellationRequested();
+      var designer = files[file];
       if (!file.EndsWith(DesignerSuffix, StringComparison.OrdinalIgnoreCase) || !designer.Contains("InitializeComponent", StringComparison.Ordinal))
         continue;
 
@@ -66,6 +86,10 @@ public static class WinFormsConverter {
       if (!files.ContainsKey(codeFile) && sources.Keys.FirstOrDefault(k => k.Equals(codeFile, StringComparison.OrdinalIgnoreCase)) is { } partner)
         codeFile = partner;
       var code = files.GetValueOrDefault(codeFile, "");
+      (designer, code) = LegacyDesignerCode.Normalize(file, designer, codeFile, code, report);
+      files[file] = designer;
+      if (code.Length > 0)
+        files[codeFile] = code;
       var model = DesignDocument.Parse(designer);
       var rootType = CodeBehind.RootType(code, model.Header) ?? model.RootType;
       if (!model.HasInitializeComponent)
@@ -91,12 +115,13 @@ public static class WinFormsConverter {
     WinFormsLegacy.Apply(files, report, cancellationToken);
     var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
     var trees = files.Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: cancellationToken)).ToArray();
-    var implicitUsings = CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using System.Windows.Forms;");
+    var assumed = CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using System.Windows.Forms;"
+      + (implicitUsings ? ImportDiagnostics.SdkImplicitUsings.Replace("global using global::System;", "", StringComparison.Ordinal) : ""));
     if (referenced.Count > 0)
       references.Add(CSharpCompilation.Create(ReferencedProjects,
-        [.. referenced.Select(code => CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)), implicitUsings],
+        [.. referenced.Select(code => CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)), assumed],
         references, new(OutputKind.DynamicallyLinkedLibrary)).ToMetadataReference());
-    var original = CSharpCompilation.Create("BeforeImport", [.. trees, implicitUsings], references, new(OutputKind.DynamicallyLinkedLibrary));
+    var original = CSharpCompilation.Create("BeforeImport", [.. trees, assumed], references, new(OutputKind.DynamicallyLinkedLibrary));
     var clashes = new HashSet<string>(StringComparer.Ordinal);
     var formSet = new HashSet<string>(forms, ProjectImporter.Paths);
     var usesCompat = false;
@@ -130,7 +155,7 @@ public static class WinFormsConverter {
 
     var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
       .Select(s => s.Key).ToHashSet(ProjectImporter.Paths);
-    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted, drawing);
+    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted, drawing, implicitUsings);
     // A method kept whole: what the conversion did inside it no longer happens.
     foreach (var (file, methods) in drawingItems)
       foreach (var (method, items) in methods)
@@ -241,8 +266,9 @@ internal sealed partial class ProjectConversion {
     var mapping = this.LoadMapping();
     var prepared = this.RewriteResources(sources, token);
     var own = sources.Keys.Select(f => Path.Combine(_root, f)).ToArray();
+    var implicitUsings = _xml.Descendants("ImplicitUsings").Any(e => e.Value.Trim().ToLowerInvariant() is "enable" or "true");
     var result = WinFormsConverter.Convert(prepared, _solution?.Referenced(_project, own) ?? [], _solution?.ReferencedConverted(_project, own) ?? [],
-      report: _report, cancellationToken: token, mapping: mapping, keepFrameworkFont: _netFramework);
+      report: _report, cancellationToken: token, mapping: mapping, keepFrameworkFont: _netFramework, implicitUsings: implicitUsings);
     this.SwapSuitePackages(mapping, result);
     if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
         && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))

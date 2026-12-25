@@ -28,7 +28,8 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
     var initialize = root.DescendantNodes().OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.ValueText == "InitializeComponent");
     if (form is not null && initialize?.Body is { } body) {
       foreach (var variable in body.Statements.OfType<LocalDeclarationStatementSyntax>().SelectMany(s => s.Declaration.Variables))
-        if (variable.Initializer?.Value is ObjectCreationExpressionSyntax manager && DesignValue.LastIdentifier(manager.Type) == "ComponentResourceManager")
+        // ComponentResourceManager since Visual Studio 2005; a plain ResourceManager(typeof(Form1)) before.
+        if (variable.Initializer?.Value is ObjectCreationExpressionSyntax manager && DesignValue.LastIdentifier(manager.Type) is "ComponentResourceManager" or "ResourceManager")
           _managers.Add(variable.Identifier.ValueText);
       // Rows the designer reads by name (collection items: tree.Nodes, pick.Items1) are not properties for
       // ApplyResources, which skips what it cannot assign; they are converted where they are read.
@@ -171,11 +172,44 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
     return null;
   }
 
+  private const string IconLocal = "__icon";
+
+  /// <summary>
+  /// Whether a statement is one of the two a form's icon becomes: the decoded icon's local, or the form's
+  /// <c>SetIcon</c> call that reads it. They are designer code the import wrote, so they stay together in
+  /// <c>InitializeComponent</c> however the hand-written statements around them move.
+  /// </summary>
+  internal static bool IsIconStatement(StatementSyntax statement) => statement switch {
+    LocalDeclarationStatementSyntax { Declaration.Variables: [{ Identifier.ValueText: var name, Initializer.Value: InvocationExpressionSyntax {
+        Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Decode", Expression: var decoder } } }] }
+      => name.StartsWith(IconLocal, StringComparison.Ordinal) && DesignValue.LastIdentifier(decoder) == "ImageDecoder",
+    ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "SetIcon" },
+        ArgumentList.Arguments: [{ Expression: MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax local } }, ..] } }
+      => local.Identifier.ValueText.StartsWith(IconLocal, StringComparison.Ordinal),
+    _ => false,
+  };
+
+  /// <summary>
+  /// Whether <paramref name="statement"/> is a local the resource import wrote from a serialized value (a list
+  /// item, a tree node): its initializer creates a toolkit type. It is designer code the import wrote, so it
+  /// stays in <c>InitializeComponent</c> with the <c>AddRange</c> that reads it.
+  /// </summary>
+  internal static bool IsSerializedLocal(StatementSyntax statement)
+    => statement is LocalDeclarationStatementSyntax { Declaration.Variables: [{ Initializer.Value: var value }] }
+      && Unwrapped(value) is ObjectCreationExpressionSyntax { Type: var type }
+      && type.ToString().StartsWith("global::Hawkynt.NativeForms.", StringComparison.Ordinal);
+
+  private static ExpressionSyntax Unwrapped(ExpressionSyntax value) => value switch {
+    ParenthesizedExpressionSyntax p => Unwrapped(p.Expression),
+    CastExpressionSyntax c => Unwrapped(c.Expression),
+    _ => value,
+  };
+
   private string[] ImageAssignment(string owner, string member, string source) {
     if (member == "Cursor")
       return [$"{owner}.Cursor = global::Hawkynt.NativeForms.Cursor.FromBytes({source});"];
     if (member == "Icon" && this.IsForm(owner)) {
-      var temp = "__icon" + _icon++;
+      var temp = IconLocal + _icon++;
       return [$"var {temp} = {Drawing}ImageDecoder.Decode({source});", $"{owner}.SetIcon({temp}.Width, {temp}.Height, {temp}.Frames[0].Argb);"];
     }
     return [$"{owner}.{CodeNames.EscapePath(member)} = {Drawing}AnimatedImage.Decode({source});"];

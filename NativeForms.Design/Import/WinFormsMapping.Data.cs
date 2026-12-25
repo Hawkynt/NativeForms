@@ -267,6 +267,14 @@ public sealed partial class WinFormsMapping {
         Enum("StartPosition"),
         Enum("WindowState"),
         Convert("Icon", WinFormsConversion.Image, "A resource icon becomes SetIcon with its decoded pixels."),
+        Translate("AutoScaleBaseSize", new() {
+          Set = "{target}.AutoScaleMode = global::Hawkynt.NativeForms.AutoScaleMode.Font; {target}.AutoScaleDimensions = new global::System.Drawing.SizeF({value.0} * 6F / 5F, {value.1});",
+          Get = "new global::System.Drawing.Size((int)global::System.Math.Round({target}.AutoScaleDimensions.Width * 5F / 6F), (int){target}.AutoScaleDimensions.Height)",
+        }, "The .NET 1.x font measure becomes AutoScaleDimensions with AutoScaleMode.Font, the width scaled by 6/5 from the pangram measure to the average character width (5 × 13, MS Sans Serif 8.25, becomes 6 × 13); in InitializeComponent the import writes the literal values."),
+        Translate("AutoScale", new() {
+          Set = "{target}.AutoScaleMode = ({value}) ? global::Hawkynt.NativeForms.AutoScaleMode.Font : global::Hawkynt.NativeForms.AutoScaleMode.None;",
+          Get = "{target}.AutoScaleMode != global::Hawkynt.NativeForms.AutoScaleMode.None",
+        }, "The .NET 1.x scaling switch: false turns scaling off (AutoScaleMode.None)."),
         ..Same("IsMdiContainer", "MdiChildrenMinimizedAnchorBottom"),
         Enum("AutoValidate"),
         ..Same("RightToLeftLayout"),
@@ -274,7 +282,6 @@ public sealed partial class WinFormsMapping {
           Set = "{value}.Dock = global::Hawkynt.NativeForms.DockStyle.Top; {target}.Controls.Add({value});",
           Get = "global::System.Linq.Enumerable.FirstOrDefault(global::System.Linq.Enumerable.OfType<global::Hawkynt.NativeForms.MenuStrip>({target}.Controls))",
         }, "The MainMenu becomes a MenuStrip docked at the top of the client area. In InitializeComponent the form grows by the strip's height and its other controls move down, so the layout keeps its place (#468)."),
-        Drop("AutoScaleBaseSize", "The .NET Framework 1.x scaling base; NativeForms scales at the form by AutoScaleMode and AutoScaleDimensions."),
       ],
       Events = [
         ..Same("Activated", "AutoSizeChanged", "AutoValidateChanged", "Deactivate", "DpiChanged", "FormClosed", "FormClosing", "HelpButtonClicked", "InputLanguageChanged", "InputLanguageChanging", "Load", "MdiChildActivate"),

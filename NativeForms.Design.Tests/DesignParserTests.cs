@@ -360,4 +360,27 @@ internal sealed class DesignParserTests {
   [TestCase("partial class U : UserControl { private void InitializeComponent() { } }", "Form", "UserControl")]
   public void Given_ARootTypeFromTheCodeBehind_When_Parsed_Then_ItAppliesOnlyWithoutABaseList(string text, string? fallback, string root)
     => Assert.That(DesignDocument.Parse(text, rootType: fallback).RootType, Is.EqualTo(root));
+
+  [Test]
+  public void Given_LayoutCallsWithoutThis_When_Parsed_Then_TheyAreTheFormsLayoutCalls() {
+    var doc = DesignDocument.Parse("""
+      partial class F {
+        private void InitializeComponent() {
+          ok = new Button();
+          SuspendLayout();
+          Controls.Add(ok);
+          ResumeLayout(false);
+          PerformLayout();
+        }
+        private Button ok;
+      }
+      """);
+    var layout = doc.Statements.Where(s => s.Kind == DesignStatementKind.Layout).ToList();
+    Assert.Multiple(() => {
+      Assert.That(layout.Select(s => (s.Target, s.Member)), Is.EqualTo(new[] {
+        (DesignDocument.RootName, "SuspendLayout"), (DesignDocument.RootName, "ResumeLayout"), (DesignDocument.RootName, "PerformLayout") }));
+      Assert.That(layout[1].Arguments, Is.EqualTo(new[] { "false" }));
+      Assert.That(doc.Statements.Select(s => s.Kind), Has.None.EqualTo(DesignStatementKind.Foreign));
+    });
+  }
 }

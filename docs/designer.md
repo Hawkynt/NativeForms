@@ -549,7 +549,7 @@ The designer owns only the component fields, `components`, `InitializeComponent`
 | What | Where it goes |
 |---|---|
 | A foreign member: a method, a non-component field, a property, an event, a constructor, a nested type, ... | `MyForm.cs`, as written, with the comments right above it. A `#region` whose members all move goes whole. |
-| A customized `Dispose(bool)`: anything but the `if (disposing && components != null) components.Dispose(); base.Dispose(disposing);` pattern (in its usual spellings) | `MyForm.cs`, whole. The designer never writes a `Dispose` of its own. |
+| A customized `Dispose(bool)`: anything but the `if (disposing && components != null) components.Dispose(); base.Dispose(disposing);` pattern (in its usual spellings, including the nested `if (disposing) { if (components != null) ... }` of Visual Studio .NET 2003 and SharpDevelop) | `MyForm.cs`, whole. The designer never writes a `Dispose` of its own. |
 | A `Foreign` statement of `InitializeComponent` (`LoadSettings();`, `_cache = new();`) | `partial void OnComponentsInitialized()` in `MyForm.cs`, in order, after what an earlier save put there. |
 
 For moved statements, `.Designer.cs` declares `partial void OnComponentsInitialized();` after
@@ -2240,6 +2240,58 @@ whole the same way. The converted project references the package only when conve
 The importer wires clickable labels to the painted widget for the pinned package versions.
 It also lists platform compatibility warnings (CA1416) even after a successful build. Review
 uses of Windows APIs such as registry-backed settings before running the app elsewhere.
+
+### Older and other designers' code
+
+The importer reads `InitializeComponent` in every shape a designer wrote it, not only the modern
+Visual Studio one, and brings it into the shape the designer opens (`LegacyDesignerCode`, #476).
+`DesignerShapes.cs` in the design tests holds one form per shape. `DesignerShapes.baseline` records
+what each one still leaves for review. A test fails when a shape converts worse.
+
+| Written as | Converted to |
+|---|---|
+| A .NET 1.x single-file form: `InitializeComponent` in `Form1.cs`, inside `#region Windows Form Designer generated code`, no partial class | `Form1.cs` and a partial `Form1.Designer.cs`, see below |
+| `System.Windows.Forms.` qualified names, or `using` and simple names; `this.` or none (.NET 8) | Either way, as written; bare `SuspendLayout()`, `ResumeLayout(false)` and `PerformLayout()` are layout calls |
+| `((System.ComponentModel.ISupportInitialize)(x)).BeginInit()` / `EndInit()` | Dropped with a report entry; toolkit controls need no bracket |
+| `Controls.AddRange(new Control[] { ... })`, `Items.AddRange(new object[] { ... })` | Kept; the surface shows the children and items |
+| `new System.EventHandler(this.x_Click)` or a method group | The method group |
+| `new System.Decimal(new int[] { 50, 0, 0, 0 })` (CodeDom's decimal) | `50M` |
+| `AutoScaleBaseSize = new Size(5, 13)` (.NET 1.x) | `AutoScaleDimensions = new SizeF(6F, 13F)` and `AutoScaleMode.Font` |
+| `AutoScale = false` | `AutoScaleMode.None` |
+| `new ResourceManager(typeof(Form1))` (before 2005) and `ComponentResourceManager` | Both read with `GetObject`/`GetString`, see *Imported resources* |
+| `Dispose(bool)` testing `components != null` inside `if (disposing)` (VS 2003, SharpDevelop) | The designer's own `Dispose`, as for the modern pattern |
+| A loop, a helper call or other code a designer does not write | Moved to `OnComponentsInitialized()` in the code-behind |
+
+**Single-file forms are split.** The designer reads and writes only a `.Designer.cs`. A form whose
+`InitializeComponent` lives in its own file therefore becomes two files. The component fields,
+`components`, the designer's `Dispose(bool)` and `InitializeComponent` with its `#region` move as
+written into a new partial `Form1.Designer.cs`. It gets the file's using directives and namespace.
+`Form1.cs` keeps everything else: the constructor, `Main`, the event handlers, attributes and
+comments. Its class becomes `partial`. A project with an explicit item list gets
+`<Compile Include="Form1.Designer.cs">` nested under `Form1.cs`. The form's `.resx` nests under the
+pair as in a Visual Studio 2005 project. The report names the moved members on the class's line. A
+nested form class, or one under `#if`, stays as it is and is reported instead. A class with a method
+called `InitializeComponent` but no base type or designer fields is no form and stays untouched.
+
+**Hand-written statements move out.** A statement in `InitializeComponent` that touches no
+component, such as a loop that creates buttons or a call to a helper, moves to
+`partial void OnComponentsInitialized()` in the code-behind before the conversion. This is the move
+a save makes (*Moving code out of the designer file on save*). The statement now runs after the
+designed initialization. Each move is reported with the line it came from. A statement that cannot
+move, a `return` or one that shares a local with code that stays, remains in the designer file. The
+designer shows it read-only, and the report lists it as needing attention with its line. Nothing is
+dropped.
+
+**Scaling.** .NET 1.x scaled by `AutoScaleBaseSize`, a pangram measured with GDI+ and divided by
+44.55. `AutoScaleDimensions` is the alphabet's average character width, which reads about a fifth
+wider for the same font. The importer scales the width by 6/5, so MS Sans Serif 8.25's `5 × 13`
+becomes `6 × 13`, the value Visual Studio 2005 writes for that font. For other fonts the result is
+close but not exact. Check forms with other fonts on the surface. In code-behind,
+`AutoScaleBaseSize` and `AutoScale` translate through the mapping table to the same toolkit members.
+
+**Implicit usings.** A .NET 6+ project usually turns on `<ImplicitUsings>`. The importer then checks
+the converted code with the SDK's implicit usings, as the real build does.
+`WinFormsConverter.Convert(..., implicitUsings: true)` does the same in memory.
 
 ### Imported resources
 

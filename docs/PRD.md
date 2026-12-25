@@ -3659,6 +3659,18 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `WinFormsSuiteSampleTests`); unmapped third-party types grouped per vendor with the members used
       (`WinFormsThirdPartyTests`); `docs/winforms-import-third-party.md` generated from the shipped files.
       Written-out defaults (#570) are part of format 1: a member's `default` and `defaultWhen`.
+      Written-out defaults (#570) are not part of format 1 yet.
+- [x] Older and other designers' code (#476, `LegacyDesignerCode`): a .NET 1.x single-file form is split into
+      `Form1.cs` and a partial `Form1.Designer.cs` (fields, `components`, `Dispose`, `InitializeComponent` with its
+      `#region`; an explicit item list gets the nested `Compile` item); bare `SuspendLayout`/`ResumeLayout`/
+      `PerformLayout` are layout calls; CodeDom decimals become literals; `AutoScaleBaseSize` and `AutoScale`
+      become `AutoScaleDimensions`/`AutoScaleMode` (literal in `InitializeComponent`, a translate rule in code-behind);
+      `ResourceManager(typeof(Form1))` is read like `ComponentResourceManager`; the nested `components != null`
+      `Dispose` is the designer's own; hand-written statements move to `OnComponentsInitialized()` before the
+      conversion, and what cannot move stays and is reported with file and line; `ImplicitUsings` projects are
+      checked with the SDK's usings. Seven shapes (.NET 1.1 single file, 2.0, 4.x, .NET 8 without `this.`,
+      SharpDevelop, MonoDevelop-style, hand-edited) compile and reopen without parse diagnostics or `Foreign`
+      statements, and `DesignerShapes.baseline` ratchets what is left (`DesignerShapeTests`).
 - [ ] Check the import wizard, report navigation and first form interactively on each backend
       (GTK 3 checked, Windows and macOS pending).
 - [x] Pin licensed source files, compare migration outcomes and mapping counts, build and open every

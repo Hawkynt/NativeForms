@@ -515,4 +515,26 @@ internal sealed class WinFormsTierTests : ImportFixture {
 
   internal static void Raise(NotifyIcon icon, string method)
     => typeof(NotifyIcon).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(icon, [null, EventArgs.Empty]);
+
+  [Test]
+  public void Given_Net11ScalingInTheCodeBehind_Then_TheTranslationRuleWritesTheToolkitScaling() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Wide.cs"] = """
+        using System.Drawing;
+        using System.Windows.Forms;
+        public class Wide : Form {
+          public Wide() {
+            this.AutoScale = true;
+            this.AutoScaleBaseSize = new Size(5, 13);
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["Wide.cs"];
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("this.AutoScaleMode = (true) ? global::Hawkynt.NativeForms.AutoScaleMode.Font : global::Hawkynt.NativeForms.AutoScaleMode.None;"));
+      Assert.That(code, Does.Contain("this.AutoScaleDimensions = new global::System.Drawing.SizeF(5 * 6F / 5F, 13);"));
+    });
+  }
 }
