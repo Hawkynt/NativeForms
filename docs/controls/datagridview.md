@@ -71,6 +71,7 @@ Inherits the common members of [`Control`](control.md).
 | `ColumnHeaderHeightSizeMode` | `DataGridViewColumnHeadersHeightSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the header's bottom edge, `DisableResizing` does not, `AutoSize` fits the tallest (wrapped) header text. |
 | `RetrieveVirtualRow` | `event EventHandler<RetrieveVirtualRowEventArgs>` | — | Fetches the row item at an index while `VirtualMode` is on. Called once per visible row per paint. |
 | `Columns` | `IList<DataGridViewColumn>` | empty | The columns shown. Mutate, then call `Invalidate()` to repaint. |
+| `CurrentCellAddress` | `Point` (get) | `(-1, -1)` | The current cell as (column, row): `CurrentColumnIndex` and `SelectedRowIndex`, or (-1, -1) without a current row. |
 | `CurrentColumnIndex` | `int` | `0` | The column keyboard activation (Space/Enter) and F2 target; follows the last clicked cell. |
 | `DataSource` | `IEnumerable?` | `null` | Clears `Items` and copies the sequence in (one-way snapshot, not a live view); reads back the sequence last assigned. |
 | `EditingControl` | `Control?` (get) | `null` | The hosted editor while a `Text`/`MaskedText`/`NumericUpDown`/`TimePicker`/`DomainUpDown` cell edits; popup and dialog kinds host no child control. |
@@ -99,7 +100,12 @@ Inherits the common members of [`Control`](control.md).
 | `SelectedItem` | `object?` | `null` | The selected row item; setting selects by `IndexOf`. |
 | `SelectedItems` | `IEnumerable<object?>` (get) | empty | The selected items in model order: the whole Ctrl/Shift set under `MultiSelect`, otherwise the single row. |
 | `SelectedRowIndex` | `int` | `-1` | The selected row's `Items` index (`-1` for none) — the current row while `MultiSelect` holds a wider set. Stable under sorting; assigning collapses a multi-selection to the one row. |
+| `RowErrorTextSelector` | `Func<object?, string?>?` | `null` | A row's error text; a non-empty one shows the error glyph in its row header (see *Errors*). |
+| `ShowCellErrors` | `bool` | `true` | Whether a cell with error text shows the error glyph and the text as its tooltip. |
 | `ShowCellToolTips` | `bool` | `true` | Whether resting the pointer on a cell whose column has a `TooltipSelector` pops that text up near the cursor. |
+| `ShowEditingIcon` | `bool` | `true` | Whether the edited row's header shows a pencil instead of the current-row marker while a cell edits. |
+| `ShowRowErrors` | `bool` | `true` | Whether a row with error text shows the error glyph in its row header. |
+| `StandardTab` | `bool` | `false` | Whether Tab moves the focus to the next control. Off, Tab and Shift+Tab walk the cells and leave the grid only past its last (before its first) cell. |
 | `ShowColumnHeaders` | `bool` | `true` | Whether the header row is painted. |
 | `ShowGridLines` | `bool` | `true` | Whether grid lines are painted: `false` is `CellBorderStyle.None`, `true` restores `Single`. |
 | `ShowRowHeaders` | `bool` | `false` | Whether a header column is painted at the left edge, with a marker triangle on the selected row. |
@@ -121,6 +127,15 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `CellContentClick` | Raised when the content of a check, button, link or multi-image cell is clicked; for multi-image cells `ContentIndex` names the icon (`-1` otherwise). |
 | `CellDoubleClick` | Raised when a cell is clicked twice within 500 ms. |
 | `CellEndEdit` | Raised after a cell leaves edit mode, whether the edit committed or was cancelled. |
+| `CellErrorTextNeeded` | Raised when a cell's error text is needed (painting, tooltip, `GetCellErrorText`); `ErrorText` starts as the column's `ErrorTextSelector` result. |
+| `CellFormatting` | Raised for a cell's value on its way to the screen; replace `Value` (set `FormattingApplied` when it is the final text) or change `CellStyle` (see *Cell editing*). |
+| `CellParsing` | Raised after `CellValidating` accepted a text or masked-text edit, before it is stored; set `ParsingApplied` to store the converted `Value` through `ValueSetter`. |
+| `CellValidated` | Raised after an edit passed `CellValidating` and was stored, before `CellEndEdit`. |
+| `CellValueChanged` | Raised after the user changed a cell's value: an edit stored, a check toggled, a choice, day or colour picked, a cell pasted. |
+| `CurrentCellChanged` | Raised when `CurrentCellAddress` moved to another row or column. |
+| `DataError` | Raised when a column's setter throws while an edit is stored; `Cancel` (on by default) keeps the cell editing, `ThrowException` rethrows. Without a handler the exception propagates. |
+| `EditingControlShowing` | Raised when a hosted editor is set up over the edited cell, before the user types; `Control` is the editor. |
+| `RowErrorTextNeeded` | Raised when a row's error text is needed; `ErrorText` starts as `RowErrorTextSelector`'s result. |
 | `CellItemCheck` | Raised before an item's tick flips inside a `CheckedListBox` cell's popup — the grid-side sibling of `CheckedListBox.ItemCheck`, with the same veto shape (reset `NewValue` to `CurrentValue`). `Index` indexes the popup's item list; the cell is the one `SelectedRowIndex`/`CurrentColumnIndex` report while the popup is open. |
 | `CellValidating` | Raised before an edit commits, carrying `ProposedValue` (typed by the column's kind: `string`, `decimal`, the chosen item, `DateTime`, or — for the set-valued kinds — the whole `IReadOnlyList<object?>` of picked items); set `Cancel` to veto the write and keep the cell in edit mode. |
 | `CellValidating` | Raised before an edit commits, carrying `ProposedValue` (typed by the column's kind: `string`, `decimal`, `TimeSpan`, the chosen item, or `DateTime`); set `Cancel` to veto the write and keep the cell in edit mode. |
@@ -143,7 +158,8 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `CommitEdit()` | Validates and writes the active edit; `false` means a `CellValidating` veto kept the cell editing. A no-op returning `true` while nothing edits. |
 | `EnsureVisible(int rowIndex)` | Scrolls so the given data row (an `Items` index) is visible. |
 | `GetCellBounds(rowIndex, columnIndex)` | The client-space rectangle of a cell, honoring scroll, per-row heights, hidden rows, sorting and display order; `Rectangle.Empty` outside the visible window. |
-| `GetCellTooltip(rowIndex, columnIndex)` | The text the column's `TooltipSelector` yields for the cell, or `null` (also for out-of-range indices). |
+| `GetCellErrorText(rowIndex, columnIndex)` / `GetRowErrorText(rowIndex)` | The error text of a cell or row, empty for none. |
+| `GetCellTooltip(rowIndex, columnIndex)` | The cell's error text while `ShowCellErrors` is on and it has one, else the text the column's `TooltipSelector` yields, or `null` (also for out-of-range indices). |
 | `GetClipboardContent()` | The selection as tab-separated text (see *Clipboard*). |
 | `IsCellReadOnly(rowItem, column)` | Whether the cell refuses edits and check toggling: read-only at any level (grid, column, or the column's per-cell predicate) wins, WinForms semantics. |
 | `Paste(string text)` | Pastes tab-separated text starting at the current cell (see *Clipboard*); Ctrl+V feeds this from the system clipboard. |
@@ -405,6 +421,20 @@ holding the picked items in `ItemsSelector` order; the grid keeps no reference t
 may store it as-is. A single-select `ListBox` cell behaves exactly like a `ComboBox` one: the click
 commits at once and dismissal cancels.
 
+A commit runs WinForms' pipeline: `CellValidating` (a veto keeps the cell editing), for a text or
+masked-text cell `CellParsing` (a handler that converts the text and sets `ParsingApplied` has the
+value stored as it is through the column's `ValueSetter`; otherwise the column's `TextSetter` gets the
+text, or whatever string the handler left), the setter, `CellValueChanged`, `CellValidated`, and
+`CellEndEdit`. A setter that throws raises `DataError` with `Parsing | Commit`: the cell keeps
+editing while `Cancel` stays on (the default), clearing it ends the edit without a write, and
+`ThrowException` or no handler at all lets the exception propagate. `EditingControlShowing` hands
+the hosted editor over before the user types. On the way to the screen `CellFormatting` sees the
+value the column selects and the style the cell inherited: the text it formats is kept until the
+row changes (and is what copying, filtering and auto-sizing see), the style it sets applies at every
+paint. `CellStyle` is returned by reference, so `e.CellStyle.BackColor = c` works as in WinForms.
+
+While a cell edits, the edited row's header shows a pencil instead of the marker (`ShowEditingIcon`).
+
 Row-level validation piggybacks on the current row: leaving it for another one raises the vetoable
 `RowValidating` (a `Cancel` keeps the selection where it is), then `RowValidated` once the move
 committed.
@@ -454,12 +484,23 @@ the shared `ScrollBarRenderer` geometry, so they match the standalone
 Shift+wheel scrolls horizontally by 30 px per notch, clamped. `TopRow` is settable for programmatic
 vertical scrolling; `EnsureVisible` targets a row.
 
+### Errors
+
+A column's `ErrorTextSelector` and the grid's `RowErrorTextSelector` give cells and rows error text;
+`CellErrorTextNeeded` and `RowErrorTextNeeded` supply or override it. While `ShowCellErrors` is on a
+cell with error text paints the error glyph (the `ErrorProvider` one) at its right edge, and the text
+is its tooltip, ahead of the column's `TooltipSelector`; while `ShowRowErrors` is on a row with error
+text paints the glyph in its row header. Both run on the paint path only while a selector or handler
+is set, and the events reuse one argument instance.
+
 ### Keyboard and clipboard
 
 Up/Down move the selection by one display row, PageUp/PageDown by one visible page, Home/End to the
 edges — always skipping hidden, unselectable and merged rows; Shift extends under `MultiSelect`.
 Space/Enter raise `CellClick` on the current cell, F2 edits it, printable characters start a text or
-numeric edit.
+numeric edit. Tab and Shift+Tab move the current cell through the display columns, wrapping over the
+row edges, and leave the grid past its last (before its first) cell; `StandardTab` hands Tab to the
+form's focus navigation instead. While a cell edits, Tab commits and moves to the next editable cell.
 
 Copy and paste round-trip the set-valued kinds through the same summary the cell shows: `Paste`
 splits the text on commas, trims each piece and maps it onto a choice, writing the whole set at
@@ -537,11 +578,13 @@ data model is deliberately different, in service of trim-safety and constant mem
   does not compile; assign a copy (`with { … }`). The importer rewrites the WinForms form. Colours use
   `Color.Empty` for "inherit", and `DataSourceNullValue` does not exist (no data-source write-back).
 - **No `CurrentCell` object.** The current position is the pair `SelectedRowIndex` (model index
-  into `Items`) + `CurrentColumnIndex` (model index into `Columns`).
-- **The edit pipeline is `CellValidating` → column setter → `CellEndEdit`.** There is no
-  `CellValueChanged` (the setter *is* the value change — react there) and no `CellParsing`
-  (conversion is the column kind's job); `CellFormatting` exists as the `FormatSelector` lambda,
-  not an event.
+  into `Items`) + `CurrentColumnIndex` (model index into `Columns`), read together as
+  `CurrentCellAddress`.
+- **The edit pipeline writes through the column's setters.** `CellParsing` stores a parsed value
+  through `ValueSetter`; `CellFormatting` passes no `DesiredType`, and the text it formats is kept
+  until the row changes; `DataError` covers a throwing setter while an edit is stored, and without a
+  handler the exception propagates where WinForms shows a message box. Error text comes from
+  selectors and the `…ErrorTextNeeded` events, which fire in every mode, not only virtual or bound.
 - **Selection is full-row only.** The grid has no `SelectionMode` and no cell/column selection —
   `DataGridViewColumn.SelectionMode` is unrelated: it governs how a `ListBox` cell's *popup* picks.
   `MultiSelect` defaults to `false` (WinForms: `true`), and the selection readout is
@@ -551,8 +594,8 @@ data model is deliberately different, in service of trim-safety and constant mem
 - **Virtualization is paint-only and always on.** Only the visible row window is painted and
   measured, whatever the row count — so there is no `VirtualMode` and no `CellValueNeeded`; the
   selectors already are the on-demand value source.
-- **No `EditingControlShowing`.** The active hosted editor is exposed directly through the
-  `EditingControl` property.
+- **`EditingControlShowing` passes no `CellStyle`.** Style the editor through `e.Control`; the active
+  hosted editor is also exposed directly through the `EditingControl` property.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
 - **Cell clicks land on mouse-down**, not mouse-up: selection, `CellClick`, `CellContentClick` and

@@ -657,6 +657,7 @@ public sealed partial class WinFormsMapping {
     Map("DataGridView", "Control", "DataGridView") with {
       Properties = [
         ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "MultiSelect", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
+        ..Same("ShowCellErrors", "ShowEditingIcon", "ShowRowErrors", "StandardTab"),
         Enum("AutoSizeRowsMode"),
         Enum("EditMode"),
         ..Same("AlternatingRowsDefaultCellStyle", "BackgroundColor", "DefaultCellStyle", "EnableHeadersVisualStyles", "GridColor", "RowTemplate", "RowsDefaultCellStyle"),
@@ -675,6 +676,11 @@ public sealed partial class WinFormsMapping {
       ],
       Events = [
         ..Same("CellBeginEdit", "CellClick", "CellContentClick", "CellDoubleClick", "CellEndEdit", "CellValidating", "ColumnHeaderMouseClick", "CurrentCellDirtyStateChanged", "RowValidated", "RowValidating", "SelectionChanged"),
+        ..Same("CellErrorTextNeeded", "CellValidated", "CellValueChanged", "CurrentCellChanged", "RowErrorTextNeeded"),
+        SameWith("CellFormatting", "e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint."),
+        SameWith("CellParsing", "A value the handler parsed (ParsingApplied) is stored through the column's ValueSetter; otherwise the text goes to its TextSetter."),
+        SameWith("DataError", "Raised when a column's setter throws while an edit is stored. Without a handler the exception propagates where WinForms shows a message box."),
+        SameWith("EditingControlShowing", "e.CellStyle is not passed; style the editor through e.Control."),
         ..Same("AlternatingRowsDefaultCellStyleChanged", "BackgroundColorChanged", "BorderStyleChanged", "CellBorderStyleChanged", "DefaultCellStyleChanged", "GridColorChanged", "RowsDefaultCellStyleChanged"),
         Rename("ColumnHeadersBorderStyleChanged", "ColumnHeaderBorderStyleChanged"),
         Rename("ColumnHeadersDefaultCellStyleChanged", "ColumnHeaderDefaultCellStyleChanged"),
