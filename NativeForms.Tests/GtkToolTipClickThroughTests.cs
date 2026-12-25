@@ -19,7 +19,9 @@ namespace Hawkynt.NativeForms.Tests;
 /// lost — so a headless assertion could only ever check the flag, not the grab. Input is injected
 /// in-process as genuine <c>GdkEvent</c>s handed to <c>gtk_main_do_event</c>, the entry point the GDK
 /// X11 backend itself calls; without a display the fixture reports itself ignored rather than passing
-/// vacuously.
+/// vacuously. The window is activated with a synthetic focus-change event first: a display without a
+/// window manager (Xvfb) never gives a toplevel the keyboard, and a widget in an inactive window gets
+/// no focus-in, so <see cref="Control.Focused"/> would stay false whatever the tip did.
 /// </remarks>
 [TestFixture]
 public sealed partial class GtkToolTipClickThroughTests {
@@ -110,6 +112,9 @@ public sealed partial class GtkToolTipClickThroughTests {
 
     var window = gtk_widget_get_window(top);
     Assert.That(window, Is.Not.Zero, "the toplevel has no GdkWindow");
+    Activate(window);
+    Pump();
+    Assert.That(gtk_window_is_active(top), Is.Not.Zero, "the toplevel did not take the keyboard");
 
     // Rest the pointer on the owner-drawn control until its tip floats.
     Motion(window, hovered.PointToScreen(new Point(hovered.Width / 2, hovered.Height / 2)));
@@ -177,6 +182,19 @@ public sealed partial class GtkToolTipClickThroughTests {
   }
 
   // --- GTK plumbing ----------------------------------------------------------------------------
+
+  /// <summary>Gives the toplevel the keyboard as a window manager would, so focus-in events flow.</summary>
+  private static void Activate(nint window) {
+    var evt = gdk_event_new(_GdkFocusChange);
+    unsafe {
+      ref var focus = ref Unsafe.AsRef<GdkEventFocus>((void*)evt);
+      focus.Window = g_object_ref(window);
+      focus.SendEvent = 1;
+      focus.In = 1;
+    }
+
+    Dispatch(evt, Keyboard());
+  }
 
   /// <summary>Moves, presses and releases in the middle of a control, then drains the loop.</summary>
   private static void ClickInside(nint window, Control control) {
@@ -353,7 +371,17 @@ public sealed partial class GtkToolTipClickThroughTests {
   private const int _GdkButtonRelease = 7;
   private const int _GdkKeyPress = 8;
   private const int _GdkKeyRelease = 9;
+  private const int _GdkFocusChange = 12;
   private const uint _Button1Mask = 1 << 8;
+
+  /// <summary>The C layout of <c>GdkEventFocus</c>.</summary>
+  [StructLayout(LayoutKind.Sequential)]
+  private struct GdkEventFocus {
+    public int Type;
+    public nint Window;
+    public sbyte SendEvent;
+    public short In;
+  }
 
   /// <summary>The C layout of <c>GdkEventKey</c> up to the keyboard group.</summary>
   [StructLayout(LayoutKind.Sequential)]
@@ -420,6 +448,7 @@ public sealed partial class GtkToolTipClickThroughTests {
 
   [LibraryImport(Gtk)] private static partial nint gtk_widget_get_window(nint widget);
   [LibraryImport(Gtk)] private static partial nint gtk_widget_get_name(nint widget);
+  [LibraryImport(Gtk)] private static partial int gtk_window_is_active(nint window);
   [LibraryImport(Gtk)] private static partial nint gtk_window_list_toplevels();
   [LibraryImport(Gtk)] private static partial int gtk_test_widget_wait_for_draw(nint widget);
   [LibraryImport(Gtk)] private static partial int gtk_events_pending();
