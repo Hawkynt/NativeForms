@@ -129,6 +129,38 @@ public sealed partial class Win32Backend {
   private static int? Parameter(uint action) => RuntimeNative.SystemParametersInfoW(action, 0, out var value, 0) ? value : null;
 
   /// <inheritdoc/>
+  /// <remarks><c>GetKeyboardLayout</c> of the calling thread, or <c>SPI_GETDEFAULTINPUTLANG</c> for the default (#578).</remarks>
+  public unsafe InputLanguage? GetInputLanguage(bool systemDefault) {
+    nint hkl = 0;
+    if (systemDefault)
+      return RuntimeNative.SystemParametersInfoW(RuntimeNative.SPI_GETDEFAULTINPUTLANG, 0, &hkl, 0) && hkl != 0 ? Win32InputLanguage.FromHkl(hkl) : null;
+    hkl = RuntimeNative.GetKeyboardLayout(0);
+    return hkl == 0 ? null : Win32InputLanguage.FromHkl(hkl);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>GetKeyboardLayoutList</c>, in the system's order.</remarks>
+  public unsafe IReadOnlyList<InputLanguage>? GetInputLanguages() {
+    var count = RuntimeNative.GetKeyboardLayoutList(0, null);
+    if (count <= 0)
+      return null;
+    var layouts = new nint[count];
+    fixed (nint* list = layouts)
+      count = RuntimeNative.GetKeyboardLayoutList(count, list);
+    var languages = new InputLanguage[Math.Max(0, count)];
+    for (var i = 0; i < languages.Length; ++i)
+      languages[i] = Win32InputLanguage.FromHkl(layouts[i]);
+    return languages;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>ActivateKeyboardLayout</c> of the language's <c>HKL</c>; one without a handle is not a Win32 layout and is ignored.</remarks>
+  public void SetInputLanguage(InputLanguage language) {
+    if (language.Handle != 0)
+      RuntimeNative.ActivateKeyboardLayout(language.Handle, 0);
+  }
+
+  /// <inheritdoc/>
   public Keys GetModifierKeys()
       => (NativeMethods.GetKeyState(0x10) < 0 ? Keys.Shift : Keys.None)
          | (NativeMethods.GetKeyState(0x11) < 0 ? Keys.Control : Keys.None)
@@ -261,6 +293,21 @@ public sealed partial class Win32Backend {
 
 /// <summary>The USER32 calls of the runtime API seams.</summary>
 internal static unsafe partial class RuntimeNative {
+  internal const uint SPI_GETDEFAULTINPUTLANG = 0x0059;
+
+  [LibraryImport("user32.dll")]
+  internal static partial nint GetKeyboardLayout(uint idThread);
+
+  [LibraryImport("user32.dll")]
+  internal static partial int GetKeyboardLayoutList(int nBuff, nint* lpList);
+
+  [LibraryImport("user32.dll")]
+  internal static partial nint ActivateKeyboardLayout(nint hkl, uint flags);
+
+  [LibraryImport("user32.dll", EntryPoint = "SystemParametersInfoW")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool SystemParametersInfoW(uint uiAction, uint uiParam, nint* pvParam, uint fWinIni);
+
   internal const uint PM_NOREMOVE = 0;
   internal const uint PM_REMOVE = 1;
   internal const uint WM_QUIT = 0x0012;

@@ -941,6 +941,12 @@ public abstract partial class Control {
   }
 
   /// <summary>
+  /// The client area at the origin, matching <c>System.Windows.Forms.Control.ClientRectangle</c>: a control's
+  /// whole size, and a form's <see cref="Form.ClientSize"/>.
+  /// </summary>
+  public virtual Rectangle ClientRectangle => new(0, 0, this.Width, this.Height);
+
+  /// <summary>
   /// The client rectangle available to content: the full client area deflated by
   /// <see cref="Padding"/>. Containers with chrome of their own (a <see cref="GroupBox"/> frame)
   /// deflate further.
