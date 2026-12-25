@@ -135,9 +135,8 @@ internal sealed class WinFormsImageListImportTests : ImportFixture {
     Assert.Multiple(() => {
       Assert.That(designer, Does.Not.Contain("WINFORMS_ORIGINAL"));
       Assert.That(designer, Does.Contain("new global::Hawkynt.NativeForms.ImageList(this.components)").Or.Contain("new ImageList(this.components)"), designer);
-      // The importer's own check compiles without the resource generators, so it cannot see the generated
-      // HomeAssets accessor; Run below compiles with them.
-      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention && !i.Detail.Contains("'HomeAssets'", StringComparison.Ordinal)), Is.Empty, designer);
+      // The importer's own check runs the resource generators, so it sees the generated HomeAssets accessor (#577).
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty, designer);
       Assert.That(DesignDocument.Parse(designer).Diagnostics, Is.Empty, designer);
     });
 

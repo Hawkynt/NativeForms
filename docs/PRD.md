@@ -3672,6 +3672,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       the generated accessor's `ResourceManager` (strings and byte resources, culture-aware, no manifest
       resource), with the line in the report; an unknown name is reported as needing attention (#608;
       `ResourceImportTests`, `ResxAccessorGeneratorTests`).
+- [x] The import's compiler check runs the toolkit's generators (resource accessors, form resources,
+      bindable members, property grids) over the converted `AdditionalFiles` with the project's
+      `RootNamespace`, so a form's `…Assets` class and a `Strings.resx` accessor are neither reported for review
+      nor guarded under `#if WINFORMS_ORIGINAL` (#577, `ResourceImportTests`, `WinFormsImageListImportTests`).
 - [x] Keep the designer's image lists as written (#567): `new ImageList(this.components)`, `ImageSize`,
       `ColorDepth`, `TransparentColor` and `ToolStrip.ImageList` carry over, an `ImageStream` of another
       size sets `ImageSize` first, and the controls that use the list get it; code-behind

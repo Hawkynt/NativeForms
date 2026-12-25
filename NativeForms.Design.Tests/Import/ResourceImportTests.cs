@@ -565,8 +565,7 @@ internal sealed class ResourceImportTests : ImportFixture {
     var result = await this.Import();
     var designer = this.Read("Home.Designer.cs");
     var code = this.Read("Home.cs");
-    // The compile check runs without the resource generators, so it misses the assets class (#577).
-    var attention = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention && !i.Detail.Contains("'HomeAssets'", StringComparison.Ordinal)).ToList();
+    var attention = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).ToList();
     Assert.Multiple(() => {
       Assert.That(designer + code, Does.Not.Contain("WINFORMS_ORIGINAL").And.Not.Contain("GetObject").And.Not.Contain("GetString"), designer + code);
       Assert.That(code, Does.Contain("other.Clear();").And.Contain("other.AddRange(images);").And.Contain("other.SetKeyName(0, \"first\");"), code);
@@ -633,6 +632,48 @@ internal sealed class ResourceImportTests : ImportFixture {
       Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.Item), Is.EquivalentTo(new[] { "Missing", "Lines" }));
       Assert.That(result.Report.Items.Single(i => i.Item == "Lines").Detail, Does.Contain("System.String[]"));
     });
+  }
+
+  [Test]
+  public async Task The_compile_check_sees_the_accessor_the_generator_makes_from_a_strings_resx() {
+    // The shape of dockpanelsuite (#577): a Strings.resx with Visual Studio's accessor, used by the code.
+    this.WriteForm("", "this.Text = \"designed\";");
+    this.Write("Home.cs", """
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Home : Form {
+        public Home() {
+          InitializeComponent();
+          this.Text = Strings.Caption;
+          this.Controls.Add(new Label { Text = Strings.Greeting });
+        }
+      }
+      """);
+    this.Write("Strings.Designer.cs", """
+      namespace Store {
+        internal class Strings {
+          private static global::System.Resources.ResourceManager resourceMan;
+          internal static global::System.Resources.ResourceManager ResourceManager => resourceMan ??= new global::System.Resources.ResourceManager("Store.Strings", typeof(Strings).Assembly);
+          internal static string Caption => ResourceManager.GetString("Caption");
+          internal static string Greeting => ResourceManager.GetString("Greeting");
+        }
+      }
+      """);
+    this.Write("Strings.resx", """
+      <root>
+        <data name="Caption" xml:space="preserve"><value>Docking</value></data>
+        <data name="Greeting" xml:space="preserve"><value>Hello</value></data>
+      </root>
+      """);
+    var result = await this.Import();
+    var code = this.Read("Home.cs");
+    var attention = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).ToList();
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(code, Does.Contain("this.Text = Strings.Caption;"), code);
+      Assert.That(attention, Is.Empty, string.Join("\n", attention.Select(i => $"{i.File}:{i.Line} {i.Item} {i.Detail}")));
+    });
+    this.Compile(result);
   }
 
   /// <summary>Compiles the converted project with the resource generators and creates the form <c>Store.Home</c>.</summary>

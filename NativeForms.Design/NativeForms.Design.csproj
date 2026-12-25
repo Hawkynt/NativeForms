@@ -68,8 +68,10 @@
     <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
     <!-- The chart package: its Chart is catalogued beside the toolkit's controls, and imported charts compile against it. -->
     <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <!-- Referenced as an assembly too: the import's compiler check runs the generators a converted project's
+         build runs (resource accessors, form resources, bindable members, property grids), #577. -->
     <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj"
-                      OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
   </ItemGroup>
 
   <!-- The compiler does not load a referenced assembly's XML documentation, so the catalog's property
