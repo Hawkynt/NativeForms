@@ -156,8 +156,9 @@ internal sealed class DataGridViewDefaultLookTests {
     var peer = Realize(grid);
     var header = grid.ColumnHeaderHeight;
     var rowHeight = grid.RowHeight;
-    peer.RaiseMouseDown(5, header + rowHeight + 2);
-    peer.RaiseMouseUp(5, header + rowHeight + 2);
+    // Mid-row: near the row's top or bottom edge the press grabs the edge to resize, as in WinForms.
+    peer.RaiseMouseDown(5, header + rowHeight + (rowHeight / 2));
+    peer.RaiseMouseUp(5, header + rowHeight + (rowHeight / 2));
     var g = peer.RaisePaint();
 
     Assert.Multiple(() => {

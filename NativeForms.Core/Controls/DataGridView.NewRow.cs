@@ -19,11 +19,14 @@ public partial class DataGridView {
 
   /// <summary>
   /// Whether an empty row marked with a star follows the last row, as WinForms shows it while users may add
-  /// rows. Defaults to <see langword="true"/>. It shows while the grid is unbound or bound to an
-  /// <see cref="IBindingList"/> that allows new items, and never in <see cref="VirtualMode"/>.
+  /// rows. Defaults to <see langword="true"/>. It shows while the grid is unbound, bound to an
+  /// <see cref="IBindingList"/> that allows new items or has a <see cref="NewItemFactory"/>, and never while <see cref="ReadOnly"/> or in
+  /// <see cref="VirtualMode"/>.
   /// </summary>
   /// <remarks>The new row can be made current (by the pointer, the arrow keys or
-  /// <see cref="SelectedRowIndex"/>) but has no item, so it does not edit.</remarks>
+  /// <see cref="SelectedRowIndex"/>) and has no item until an edit begins in it: that adds the item
+  /// <see cref="NewItemFactory"/> makes (an unbound grid without one gets one cell value per column),
+  /// raising <see cref="DefaultValuesNeeded"/> and <see cref="UserAddedRow"/>.</remarks>
   public bool AllowUserToAddRows {
     get => field;
     set {
@@ -56,7 +59,8 @@ public partial class DataGridView {
 
   /// <summary>Whether the new row follows the rows.</summary>
   private bool ShowsNewRow
-      => this.AllowUserToAddRows && !this.VirtualMode && (this.DataSource is null || this.DataSource is IBindingList { AllowNew: true });
+      => this.AllowUserToAddRows && !this.ReadOnly && !this.VirtualMode
+          && (this.NewItemFactory is not null || this.DataSource is null || this.DataSource is IBindingList { AllowNew: true });
 
   /// <summary>The rows the grid shows and scrolls through: the items plus the new row.</summary>
   private int DisplayRowCount => this.RowSourceCount + (this.ShowsNewRow ? 1 : 0);

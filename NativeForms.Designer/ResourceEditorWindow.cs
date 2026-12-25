@@ -102,6 +102,7 @@ internal sealed class ResourceEditorWindow : Form {
       AllowUserToAddRows = false,
       SelectionMode = DataGridViewSelectionMode.FullRowSelect,
       AllowUserToResizeColumns = true,
+      AllowUserToDeleteRows = false, // a key goes through the Remove command, which keeps the files in step
       FullRowTextSelector = static o => ((ResourceRow)o!).Header,
     };
     this.Grid.AllowDrop = true;
