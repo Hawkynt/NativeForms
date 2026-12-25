@@ -63,6 +63,26 @@ internal static unsafe class Win32CommonControls {
     }
   }
 
+  /// <summary>
+  /// Pushes the version 6 context for a call that must see ComCtl32 version 6 whatever the calling thread has
+  /// active, as Windows Forms' <c>ThemingScope</c> does around its own <c>TaskDialogIndirect</c>; pass the
+  /// result to <see cref="Leave"/>. 0 when there is no context to push.
+  /// </summary>
+  internal static nuint Enter() {
+    Activate();
+    try {
+      return IsAvailable && NativeMethods.ActivateActCtx(_context, out var cookie) ? cookie : 0;
+    } catch (EntryPointNotFoundException) {
+      return 0;
+    }
+  }
+
+  /// <summary>Pops what <see cref="Enter"/> pushed.</summary>
+  internal static void Leave(nuint cookie) {
+    if (cookie != 0)
+      NativeMethods.DeactivateActCtx(0, cookie);
+  }
+
   /// <summary>Creates the context over shell32's manifest, or returns -1.</summary>
   private static nint Create() {
     var directory = stackalloc char[NativeMethods.MAX_PATH];

@@ -25,17 +25,22 @@ internal sealed unsafe class Win32TaskDialogPeer : ITaskDialogPeer {
 
   /// <summary>
   /// Whether this Windows offers <c>TaskDialogIndirect</c> (ComCtl32 version 6 is bound). The export is
-  /// looked up in the <c>comctl32.dll</c> <c>LoadLibraryW</c> returns under the thread's activation context
-  /// (<see cref="Win32CommonControls"/>), as <see cref="Win32VisualStyles.ComCtlMajorVersion"/> does: a
-  /// <c>LibraryImport</c> or <c>NativeLibrary.TryLoad</c> may bind the unthemed version 5, which lacks it.
+  /// looked up in the <c>comctl32.dll</c> <c>LoadLibraryW</c> returns with the version 6 context pushed
+  /// (<see cref="Win32CommonControls.Enter"/>): the calling thread's own context, a <c>LibraryImport</c> or
+  /// <c>NativeLibrary.TryLoad</c> may give the unthemed version 5, which lacks it.
   /// </summary>
   internal static bool IsAvailable {
     get {
       if (_available is { } known)
         return known;
 
-      var module = NativeMethods.LoadLibraryW("comctl32.dll");
-      _taskDialogIndirect = module != 0 ? NativeMethods.GetProcAddress(module, "TaskDialogIndirect") : 0;
+      var cookie = Win32CommonControls.Enter();
+      try {
+        var module = NativeMethods.LoadLibraryW("comctl32.dll");
+        _taskDialogIndirect = module != 0 ? NativeMethods.GetProcAddress(module, "TaskDialogIndirect") : 0;
+      } finally {
+        Win32CommonControls.Leave(cookie);
+      }
       _available = _taskDialogIndirect != 0;
       return _available.Value;
     }
@@ -54,7 +59,14 @@ internal sealed unsafe class Win32TaskDialogPeer : ITaskDialogPeer {
       _page = this.Build(content);
       int button;
       var show = (delegate* unmanaged[Stdcall]<NativeMethods.TASKDIALOGCONFIG*, int*, int*, int*, int>)_taskDialogIndirect;
-      var hr = show(_page.Config, &button, null, null);
+      // The dialog's own controls are created inside the call: version 6 stays pushed for all of it.
+      var cookie = Win32CommonControls.Enter();
+      int hr;
+      try {
+        hr = show(_page.Config, &button, null, null);
+      } finally {
+        Win32CommonControls.Leave(cookie);
+      }
       _error?.Throw();
       Marshal.ThrowExceptionForHR(hr);
       return button;
