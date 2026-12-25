@@ -10,6 +10,7 @@ AsyncEventHandlers.csproj | app.manifest | Adjusted | 1
 AsyncEventHandlers.csproj | build | Succeeded | 1
 AsyncEventHandlers.csproj | forms | 0 | 1
 FormAsyncEventHandlers.cs | CS1061 | NeedsAttention | 8
+FormAsyncEventHandlers.cs | Invoke | Adjusted | 1
 FormAsyncEventHandlers.cs | System.Windows.Forms | Adjusted | 1
 Program.cs | Application.Run | Adjusted | 1
 Program.cs | Initialize | Adjusted | 1

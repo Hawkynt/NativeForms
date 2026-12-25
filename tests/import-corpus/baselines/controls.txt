@@ -1296,10 +1296,15 @@ CurrentDPILabel.cs | CS0123 | NeedsAttention | 2
 CurrentDPILabel.cs | CS0246 | NeedsAttention | 4
 CurrentDPILabel.cs | DefaultValue | Adjusted | 1
 CurrentDPILabel.cs | DesignerCategory | Adjusted | 1
-CustomComCtl32Button.cs | CS0103 | NeedsAttention | 1
+CustomComCtl32Button.Designer.cs | ClientSize | Mapped | 1
+CustomComCtl32Button.Designer.cs | Form.ClientSize | Same | 1
+CustomComCtl32Button.Designer.cs | InitializeComponent | Adjusted | 3
+CustomComCtl32Button.Designer.cs | source | Form | 1
+CustomComCtl32Button.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+CustomComCtl32Button.cs | CustomComCtl32Button | Adjusted | 1
 CustomComCtl32Button.cs | DesignerCategory | Adjusted | 1
-CustomComCtl32Button.cs | InitializeComponent | NeedsAttention | 1
-DataGridViewInVirtualModeTest.Designer.cs | CS1061 | NeedsAttention | 6
+CustomComCtl32Button.cs | OnComponentsInitialized | NeedsAttention | 1
+DataGridViewInVirtualModeTest.Designer.cs | CS1061 | NeedsAttention | 2
 DataGridViewInVirtualModeTest.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 DataGridViewInVirtualModeTest.Designer.cs | Columns.AddRange | Adjusted | 1
 DataGridViewInVirtualModeTest.Designer.cs | DataGridView.Anchor | Convert | 1
@@ -1374,7 +1379,7 @@ DataGridViewTest.Designer.cs | Button.Size | Same | 2
 DataGridViewTest.Designer.cs | Button.TabIndex | Same | 2
 DataGridViewTest.Designer.cs | Button.Text | Same | 2
 DataGridViewTest.Designer.cs | CS0123 | NeedsAttention | 3
-DataGridViewTest.Designer.cs | CS1061 | NeedsAttention | 14
+DataGridViewTest.Designer.cs | CS1061 | NeedsAttention | 6
 DataGridViewTest.Designer.cs | ColumnHeadersDefaultCellStyle | Adjusted | 1
 DataGridViewTest.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 DataGridViewTest.Designer.cs | Columns.AddRange | Adjusted | 1
@@ -1548,8 +1553,10 @@ DataGridViewTest.Designer.cs | this.resetFontButton.Size | Mapped | 1
 DataGridViewTest.Designer.cs | this.resetFontButton.TabIndex | Mapped | 1
 DataGridViewTest.Designer.cs | this.resetFontButton.Text | Mapped | 1
 DataGridViewTest.cs | CS0103 | NeedsAttention | 2
-DataGridViewTest.cs | CS0246 | NeedsAttention | 10
-DataGridViewTest.cs | CS1061 | NeedsAttention | 5
+DataGridViewTest.cs | CS0117 | NeedsAttention | 1
+DataGridViewTest.cs | CS0246 | NeedsAttention | 8
+DataGridViewTest.cs | CS1061 | NeedsAttention | 6
+DataGridViewTest.cs | CS1729 | NeedsAttention | 1
 DataGridViewTest.cs | ColumnHeadersDefaultCellStyle | Adjusted | 3
 DataGridViewTest.cs | DesignerCategory | Adjusted | 1
 DataGridViewTest.cs | RowHeadersDefaultCellStyle | Adjusted | 3
@@ -5300,7 +5307,7 @@ TrackBars.Designer.cs | this.trackBar1.TabIndex | Mapped | 1
 TrackBars.Designer.cs | tickstyleNone.UseVisualStyleBackColor | Adjusted | 1
 TrackBars.Designer.cs | trackBar1.BeginInit | Adjusted | 1
 TrackBars.Designer.cs | trackBar1.EndInit | Adjusted | 1
-TrackBars.cs | CS0103 | NeedsAttention | 6
+TrackBars.cs | CS0103 | NeedsAttention | 4
 TrackBars.cs | CS0246 | NeedsAttention | 20
 TrackBars.cs | DesignerCategory | Adjusted | 1
 TreeViewTest.Designer.cs | CS0234 | NeedsAttention | 1
@@ -5394,6 +5401,7 @@ WinformsControlsTest.csproj | ComboBoxes.Designer.cs | Adjusted | 1
 WinformsControlsTest.csproj | ComboBoxes.resx | Adjusted | 1
 WinformsControlsTest.csproj | ComboBoxesWithScrollBars.Designer.cs | Adjusted | 1
 WinformsControlsTest.csproj | ComboBoxesWithScrollBars.resx | Adjusted | 1
+WinformsControlsTest.csproj | CustomComCtl32Button.Designer.cs | Adjusted | 1
 WinformsControlsTest.csproj | DataGridViewInVirtualModeTest.Designer.cs | Adjusted | 1
 WinformsControlsTest.csproj | DataGridViewInVirtualModeTest.resx | Adjusted | 1
 WinformsControlsTest.csproj | DataGridViewTest.Designer.cs | Adjusted | 1
@@ -5472,4 +5480,4 @@ WinformsControlsTest.csproj | TrackBars.resx | Adjusted | 1
 WinformsControlsTest.csproj | TreeViewTest.Designer.cs | Adjusted | 1
 WinformsControlsTest.csproj | TreeViewTest.resx | Adjusted | 1
 WinformsControlsTest.csproj | build | Failed | 1
-WinformsControlsTest.csproj | forms | 40 | 1
+WinformsControlsTest.csproj | forms | 41 | 1

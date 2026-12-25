@@ -9,7 +9,6 @@ gui/Form1.Designer.cs | Button.Name | Same | 2
 gui/Form1.Designer.cs | Button.Size | Same | 2
 gui/Form1.Designer.cs | Button.TabIndex | Same | 2
 gui/Form1.Designer.cs | Button.Text | Same | 2
-gui/Form1.Designer.cs | CS1061 | NeedsAttention | 10
 gui/Form1.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 gui/Form1.Designer.cs | ColumnHeadersVisible | Adjusted | 1
 gui/Form1.Designer.cs | Columns.AddRange | Adjusted | 1
@@ -31,6 +30,7 @@ gui/Form1.Designer.cs | DataGridView.Margin | Same | 1
 gui/Form1.Designer.cs | DataGridView.MultiSelect | Same | 1
 gui/Form1.Designer.cs | DataGridView.Name | Same | 1
 gui/Form1.Designer.cs | DataGridView.Paint | Same | 1
+gui/Form1.Designer.cs | DataGridView.ScrollBars | Convert | 1
 gui/Form1.Designer.cs | DataGridView.Size | Same | 1
 gui/Form1.Designer.cs | DataGridView.TabIndex | Same | 1
 gui/Form1.Designer.cs | DataGridView1.BeginInit | Adjusted | 1
