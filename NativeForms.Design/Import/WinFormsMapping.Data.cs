@@ -692,7 +692,7 @@ public sealed partial class WinFormsMapping {
         Enum("AutoSizeRowsMode"),
         Enum("EditMode"),
         Enum("SelectionMode"),
-        Enum("ClipboardCopyMode") with { Note = "Row headers carry no text, so they never add a column to the copy." },
+        Enum("ClipboardCopyMode") with { Note = "Rows carry no header value, so a copied row header cell is empty." },
         Enum("AutoSizeColumnsMode") with { Note = "Applies to the columns whose own AutoSizeMode is None; the displayed-cells modes measure the visible rows, as AllCells does." },
         Enum("ScrollBars") with { Note = "A bar left out never shows; the wheel and the keyboard still scroll that way." },
         ..Same("AutoSize"),

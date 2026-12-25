@@ -281,6 +281,49 @@ internal sealed class DataGridViewSelectionModeTests {
   }
 
   [Test]
+  public void Full_rows_copy_a_leading_row_header_cell_while_row_headers_show() {
+    var grid = MakeGrid(DataGridViewSelectionMode.FullRowSelect, multi: true);
+    grid.ShowRowHeaders = true;
+    Realize(grid);
+    grid.Rows[0].Selected = true;
+
+    Assert.That(grid.GetClipboardContent(), Is.EqualTo("\tAlice\t30"), "auto: the row header leads every full row");
+
+    grid.SelectAll();
+    Assert.That(grid.GetClipboardContent(), Is.EqualTo("\tName\tAge\r\n\tAlice\t30\r\n\tBob\t25\r\n\tCarol\t40"),
+        "the top-left header cell leads the header line");
+
+    grid.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableWithoutHeaderText;
+    Assert.That(grid.GetClipboardContent(), Is.EqualTo("Alice\t30\r\nBob\t25\r\nCarol\t40"));
+
+    grid.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableWithAutoHeaderText;
+    grid.ShowRowHeaders = false;
+    Assert.That(grid.GetClipboardContent(), Is.EqualTo("Name\tAge\r\nAlice\t30\r\nBob\t25\r\nCarol\t40"), "hidden row headers are never copied");
+  }
+
+  [Test]
+  public void Cells_copy_a_row_header_cell_as_WinForms_does_per_mode() {
+    var grid = MakeGrid(DataGridViewSelectionMode.CellSelect);
+    grid.ShowRowHeaders = true;
+    var (canvas, _) = Realize(grid);
+    canvas.RaiseMouseDown(grid.RowHeaderWidth + 110, 50); // Bob's age
+
+    Assert.That(grid.GetClipboardContent(), Is.EqualTo("25"), "CellSelect, auto: no headers");
+
+    grid.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText;
+    Assert.That(grid.GetClipboardContent(), Is.EqualTo("\tAge\r\n\t25"));
+
+    grid.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableWithAutoHeaderText;
+    grid.SelectionMode = DataGridViewSelectionMode.RowHeaderSelect;
+    grid.Rows[1].Selected = true;
+    Assert.That(grid.GetClipboardContent(), Is.EqualTo("\tBob\t25"), "RowHeaderSelect, auto: a selected row brings its header");
+
+    grid.SelectionMode = DataGridViewSelectionMode.ColumnHeaderSelect;
+    canvas.RaiseMouseDown(grid.RowHeaderWidth + 110, 5); // the Age header
+    Assert.That(grid.GetClipboardContent(), Is.EqualTo("Age\r\n30\r\n25\r\n40"), "ColumnHeaderSelect, auto: column headers only");
+  }
+
+  [Test]
   public void Disable_copies_nothing() {
     var grid = MakeGrid(DataGridViewSelectionMode.FullRowSelect);
     grid.ClipboardCopyMode = DataGridViewClipboardCopyMode.Disable;

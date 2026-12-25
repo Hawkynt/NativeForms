@@ -1129,7 +1129,7 @@ strategy (may differ per platform; note exceptions inline).
         [x] selection modes and clipboard (#449): `SelectionMode` (cell, full-row, full-column,
         row-header and column-header selection, Ctrl/Shift cell rectangles, Left/Right, `SelectAll`/Ctrl+A,
         `ClearSelection`, `IsCellSelected`, `SelectedCellAddresses`) and `ClipboardCopyMode` header text
-        (`DataGridViewSelectionModeTests`); [x] `SelectedRows`/`SelectedCells`/`SelectedColumns` in the WinForms
+        and row header cells (`DataGridViewSelectionModeTests`); [x] `SelectedRows`/`SelectedCells`/`SelectedColumns` in the WinForms
         order over row and cell views, `DataGridViewColumn.Name` (`DataGridViewSelectedCollectionsTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),

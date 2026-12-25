@@ -627,8 +627,10 @@ backend, and Ctrl+A selects everything first.
 `EnableWithAutoHeaderText` (the default) adds it when the selection takes in whole columns — always in
 `FullColumnSelect`, in `ColumnHeaderSelect` once a column is selected, in `FullRowSelect` once every
 row is; `EnableAlwaysIncludeHeaderText` always adds it, `EnableWithoutHeaderText` never, and hidden
-column headers are never copied. `Disable` turns Ctrl+C off. Row headers carry no text, so they never
-add a column.
+column headers are never copied. `Disable` turns Ctrl+C off. Row header cells lead each line (and the
+empty top-left cell the header line) by the WinForms rules too: always in `FullRowSelect` under the
+auto mode, in `RowHeaderSelect` once a row is selected, with `EnableAlwaysIncludeHeaderText` in every
+mode, and never while `ShowRowHeaders` is off. Rows carry no header value, so the cell copies empty.
 
 `Paste(string)` is the reverse — the Excel-style block paste every WinForms grid hand-rolls: lines
 map onto display rows from the current row downward (skipping hidden, unselectable and merged
@@ -712,7 +714,7 @@ data model is deliberately different, in service of trim-safety and constant mem
   out where a form leaves it unset, #546). `SelectedRows`, `SelectedCells` and
   `SelectedColumns` hand out views over the row items rather than the grid's own row and cell objects,
   so a view has no `Height`, `Style`, `Tag` or `ContextMenuStrip` (the importer reports them), and row
-  headers copy no text. `DataGridViewColumn.SelectionMode` is unrelated: it governs
+  header cells copy empty. `DataGridViewColumn.SelectionMode` is unrelated: it governs
   how a `ListBox` cell's *popup* picks.
 - **The new row's item comes from a factory.** Typing into the new row adds the item `NewItemFactory`
   makes, the reflection-free stand-in for WinForms creating it from the data source; an unbound grid
