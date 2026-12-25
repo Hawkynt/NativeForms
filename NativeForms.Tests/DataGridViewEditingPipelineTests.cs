@@ -34,7 +34,8 @@ internal sealed class DataGridViewEditingPipelineTests {
   // 22px header + rows at 22px; columns Name 0..100, Age 100..160, Done 160..200.
   private static DataGridView MakeGrid(out List<Row> rows) {
     rows = [new() { Name = "Alice", Age = 30 }, new() { Name = "Bob", Age = 25 }, new() { Name = "Carol", Age = 40 }];
-    var grid = new DataGridView { Bounds = new(0, 0, 220, 110) };
+    // The coordinates below are those of a grid without row headers and with 22 px header and data rows.
+    var grid = new DataGridView { Bounds = new(0, 0, 220, 110), ShowRowHeaders = false, ColumnHeaderHeight = 22, RowHeight = 22 };
     grid.Columns.Add(new DataGridViewColumn("Name", static o => ((Row)o!).Name) {
       TextSetter = static (o, value) => ((Row)o!).Name = value,
     });
