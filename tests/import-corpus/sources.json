@@ -2215,5 +2215,37 @@
       "SpyUO.sln": "339ad2da9b929c6e15c2cbcd1e9819e98f58be6c364fbfa0f4f99f190bea383f"
     },
     "set": "wide"
+  },
+  "DosX-dev/PassByCode": {
+    "commit": "d8a05246fe198b11bd58f355b81b2de816a9a4b3",
+    "license": "MIT",
+    "files": {
+      "LICENSE": "cb6bb6ab2f25a5b0e2be4f26a5f167892eddc57c1f0b99ab5db6ec19e3e15438",
+      "source/App.config": "40e63af2fdcb5396469dcd75a8fa46d43b38a83ddc65fead648e54f1c362222e",
+      "source/ApplicationEvents.vb": "36c58883c5d473ec122c937670d8377a28acf60b65e8be3fca07eaaf53a2f54d",
+      "source/DoNotCaptureMe.vb": "700d631a58e53ac024abaa6fc76b6432ab29f6bcd3cf00f9479b0b28e23d63f5",
+      "source/ExtraBlackUI.Helper.vb": "194df3ef5ee54235b028e56db6a1466776fa847391a2627144e32df1dfe671ae",
+      "source/ExtraBlackUI.vb": "eac3f22f4772e7184cc7abcd42db49d745e0ba45cfc32cc4ee6f566475896054",
+      "source/Icons.Designer.vb": "d65bb9de6c241453ebdda0c53ee611fe5c0a73b0a57fd7b4342cfd06bfe85319",
+      "source/Icons.resx": "3c0381505514c3f67016cdde73580b0cf70bdb9add66532daa6e3bbaa15ce98b",
+      "source/Main.Designer.vb": "5083c7ed10b75a469caba0c2dc794d2b7f05a59ec51bc2a4209302921580e490",
+      "source/Main.resx": "efb49891609ff9224dc07414729c1870e424ddb8fa7d160bb62a136819034552",
+      "source/Main.vb": "bb27f499a9150f0eab61b2c71b1f040c068c099e39b1e2abe8022214c541f5e3",
+      "source/My Project/Application.Designer.vb": "cd94a88ba334d854529fd4458d32aadaa5a5be6ab5d9e0ab9e5f4d9c99784c87",
+      "source/My Project/Application.myapp": "09a5dfdd9ba5b6a2f54128342fd02ba1c6346e3dbab839dc4d28cb7b0b311164",
+      "source/My Project/AssemblyInfo.vb": "3ed04ee3a67aefc0058f5abf61e3c69d0810bc2957931922a9079c914ad4d8af",
+      "source/My Project/Resources.Designer.vb": "33dae93bf96b620e422b3aa051cbf0324ef3b18efdbb9998dff08eebbe71004a",
+      "source/My Project/Resources.resx": "4e124f5a7694ffe813c60601b1b73c53e47536b1f1c0e798d4d55bfc2ca3774f",
+      "source/My Project/Settings.Designer.vb": "f902913900d4d26d349934bf543dad3008d55e9be9c97886e66b86173ddcbdda",
+      "source/My Project/Settings.settings": "8b69ccd0f9c62cf44fecb8a9de2f0c307ff382a60ad3b9ec9c660ab28552c1f2",
+      "source/PassByCode.sln": "3ceb8e234b0f51842ea66d93c8ffdf1556ac49d7161730f6d268b9f5c3b7818c",
+      "source/PassByCode.vbproj": "202944afb3d09a5e2a9af17efa6914eec0f654b034ba074ef26278e6b43f50b0",
+      "source/PasswordGenerator.vb": "9e43b43f50ed4fbd1eb1db6161e728fdba6df71d0d8f74172d034fa21b264bcc",
+      "source/Resources/Copy.16.16.png": "b090e26ceaedd6c035b045e77b95bd1a67bbda8542e192d91dbb423b0bb7e6b2",
+      "source/Resources/Editor.16.16.png": "07191ed8268a6e1984696ec91ac0db216d9aa214b146e825eca5a15cb911e7fb",
+      "source/Resources/QuestionMark.16.16.png": "aa0425a13fa0327c4cb23708b1bafbee75670d059dd6ad6602b344d275e6edb8",
+      "source/favicon.ico": "7f3f4d3672c7ffedb5ad93e64d7b1911124cfb3a6a440ebdbbc9a72d3b1f5457"
+    },
+    "set": "wide"
   }
 }

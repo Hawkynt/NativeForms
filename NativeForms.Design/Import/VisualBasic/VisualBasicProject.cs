@@ -165,12 +165,14 @@ internal sealed class VisualBasicProject {
     var repaired = VbSemanticRepair.Repair(output, this.References(otherProjects), _report, _root, token);
     foreach (var (path, text) in repaired)
       File.WriteAllText(path, text, new UTF8Encoding(true));
+    // The marshalling the LibraryImport generator writes for a Declare is unsafe code.
+    var unsafeCode = repaired.Values.Any(t => t.Contains("[LibraryImport(", StringComparison.Ordinal));
 
     foreach (var file in all)
       File.Delete(file);
     if (File.Exists(myApp))
       File.Delete(myApp);
-    this.WriteProject(program, generated, framework is not null);
+    this.WriteProject(program, generated, framework is not null, unsafeCode);
   }
 
   /// <summary>The assemblies and referenced C# sources the converted code is checked against.</summary>
@@ -339,7 +341,7 @@ internal sealed class VisualBasicProject {
 
   // ---- The project file -----------------------------------------------------------------------------------
 
-  private void WriteProject(string? program, IReadOnlyList<string> generated, bool framework) {
+  private void WriteProject(string? program, IReadOnlyList<string> generated, bool framework, bool unsafeCode) {
     var generatedNames = generated.Select(f => Path.GetRelativePath(_folder, f).Replace('\\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
     foreach (var element in _xml.Descendants().ToList()) {
       var local = element.Name.LocalName;
@@ -392,6 +394,14 @@ internal sealed class VisualBasicProject {
         if (File.Exists(Path.Combine(_folder, "My Project", "Settings.settings")) && !compile.Elements(_ns + "Compile").Any(e => Include(e).Equals(settings, StringComparison.OrdinalIgnoreCase)))
           compile.Add(new XElement(_ns + "Compile", new XAttribute("Include", settings)));
       }
+    }
+    if (unsafeCode && !_xml.Descendants(_ns + "AllowUnsafeBlocks").Any(e => e.Value.Trim().Equals("true", StringComparison.OrdinalIgnoreCase))) {
+      _xml.Descendants(_ns + "AllowUnsafeBlocks").Remove();
+      var properties = _xml.Elements(_ns + "PropertyGroup").FirstOrDefault(g => g.Attribute("Condition") is null);
+      if (properties is null)
+        _xml.AddFirst(properties = new XElement(_ns + "PropertyGroup"));
+      properties.Add(new XElement(_ns + "AllowUnsafeBlocks", "true"));
+      this.Report(_path, 0, "AllowUnsafeBlocks", MigrationOutcome.Adjusted, "Turned on: the LibraryImport generator writes the marshalling of the Declare statements as unsafe code.");
     }
     // An empty group or property set left behind is noise.
     foreach (var group in _xml.Elements().Where(e => e.Name.LocalName is "ItemGroup" or "PropertyGroup" && !e.HasElements).ToList())

@@ -124,6 +124,11 @@ internal sealed partial class VbConverter {
 
   // ---- Types -------------------------------------------------------------------------------------------------
 
+  /// <summary>Whether a P/Invoke is in the type or a nested one; a LibraryImport and the types around it are partial.</summary>
+  private static bool HoldsPlatformInvoke(VbTypeBlock block)
+    => block.Members.Any(m => m is VbMethod { Kind: VbMethodKind.Declare } || m is VbMethod method && DllImportOf(method) is not null
+      || m is VbTypeBlock nested && HoldsPlatformInvoke(nested));
+
   private void TypeBlock(VbTypeBlock block) {
     this.Before(block);
     var symbol = this.SymbolOf(block);
@@ -136,8 +141,12 @@ internal sealed partial class VbConverter {
       modifiers += "abstract ";
     if (block.Has("NotInheritable") && block.Kind == "Class")
       modifiers += "sealed ";
-    if (block.Has("Partial") || symbol?.IsPartial == true)
-      modifiers += "partial ";
+    if (block.Has("Partial") || symbol?.IsPartial == true || HoldsPlatformInvoke(block)) {
+      if (block.Kind == "Module")
+        keyword = "static partial class";
+      else
+        modifiers += "partial ";
+    }
     if (block.Kind == "Module" && outerType is not null)
       this.Report(block, "Module " + block.Identifier, MigrationOutcome.NeedsAttention, "A module inside a type became a nested static class.");
 
@@ -450,7 +459,10 @@ internal sealed partial class VbConverter {
 
   // ---- Methods -------------------------------------------------------------------------------------------------
 
-  private string ParameterList(IReadOnlyList<VbParameter> parameters, bool declare = false) {
+  /// <param name="parameters">The parameters of the method.</param>
+  /// <param name="invoke">The P/Invoke the method is, whose parameters get the marshalling the runtime gave them; <see langword="null"/> for other methods.</param>
+  /// <param name="library">Whether the P/Invoke became a LibraryImport, which needs the Win32 <c>BOOL</c> of a <c>Boolean</c> spelled out.</param>
+  private string ParameterList(IReadOnlyList<VbParameter> parameters, PlatformInvoke? invoke = null, bool library = false) {
     var items = new List<string>();
     foreach (var parameter in parameters) {
       var attributes = string.Concat(parameter.Attributes.Select(a => this.AttributeList(a, null) + " "));
@@ -458,12 +470,19 @@ internal sealed partial class VbConverter {
       var prefix = parameter.Has("ByRef") ? (parameter.Attributes.SelectMany(a => a.Attributes).Any(a => VbProjectModel.LastName(a.Name) is "Out" or "OutAttribute") ? "out " : "ref ") : "";
       if (prefix == "out ")
         attributes = "";
+      var marshalled = parameter.Attributes.SelectMany(a => a.Attributes).Any(a => VbProjectModel.LastName(a.Name) is "MarshalAs" or "MarshalAsAttribute");
+      if (invoke is not null && !marshalled) {
+        if (library && type == "bool")
+          attributes += "[MarshalAs(UnmanagedType.Bool)] ";
+        // Visual Basic passes a ByRef String of a Declare as a BSTR, where C# would pass a char**.
+        else if (!library && invoke.Declare && type == "string" && prefix.Length > 0)
+          attributes += "[MarshalAs(UnmanagedType." + invoke.CharSet switch { "Ansi" => "AnsiBStr", "Unicode" => "BStr", _ => "TBStr" } + ")] ";
+      }
       if (parameter.Has("ParamArray"))
         prefix = "params ";
       var value = parameter.Default is null ? "" : " = " + this.DefaultValue(parameter, type);
       items.Add(attributes + prefix + type + " " + CSharpWriter.Name(parameter.Name.Identifier) + value);
     }
-    _ = declare;
     return string.Join(", ", items);
   }
 
@@ -514,6 +533,15 @@ internal sealed partial class VbConverter {
 
   private void Method(VbMethod method) {
     this.Before(method);
+    // A P/Invoke writes its own attributes.
+    if (method.Kind == VbMethodKind.Declare) {
+      this.Declare(method);
+      return;
+    }
+    if (DllImportOf(method) is { } dllImport) {
+      this.DllImportMethod(method, dllImport);
+      return;
+    }
     var shared = method.Has("Shared") || _type?.IsModule == true;
     this.Attributes(method.Attributes);
     foreach (var list in method.ReturnAttributes)
@@ -524,9 +552,6 @@ internal sealed partial class VbConverter {
       foreach (var item in method.Handles)
         this.Report(method, item.Container + "." + item.Event, MigrationOutcome.Adjusted, this.HandlesTarget(_type, item));
     switch (method.Kind) {
-      case VbMethodKind.Declare:
-        this.Declare(method);
-        return;
       case VbMethodKind.Operator:
         this.Operator(method);
         return;
@@ -663,17 +688,233 @@ internal sealed partial class VbConverter {
     this.After(method);
   }
 
+  /// <summary>What a <c>Declare</c> or a <c>&lt;DllImport&gt;</c> method asks of the runtime, as the Visual Basic compiler records it.</summary>
+  /// <param name="Library">The library, as a C# expression.</param>
+  /// <param name="EntryPoint">The entry point the attribute or the <c>Alias</c> names; <see langword="null"/> for the method's name.</param>
+  /// <param name="CharSet"><c>Ansi</c>, <c>Unicode</c> or <c>Auto</c>.</param>
+  /// <param name="Declare">Whether it is a <c>Declare</c>, whose <c>ByVal String</c> Visual Basic passes as a buffer and <c>ByRef String</c> as a BSTR.</param>
+  /// <param name="Unsupported">A setting a LibraryImport has no counterpart for, or <see langword="null"/>.</param>
+  private sealed record PlatformInvoke(string Library, string? EntryPoint, string CharSet, bool ExactSpelling, bool SetLastError, bool Declare, string? Unsupported = null);
+
+  /// <summary>The system libraries whose text functions come as an A and a W export, the names the runtime looked for.</summary>
+  private static readonly HashSet<string> WindowsLibraries = new(StringComparer.OrdinalIgnoreCase) {
+    "user32", "kernel32", "gdi32", "advapi32", "shell32", "comctl32", "comdlg32", "winmm", "shlwapi", "ole32", "oleaut32",
+    "winspool.drv", "version", "mpr", "netapi32", "wininet", "dwmapi", "uxtheme", "imm32", "setupapi", "crypt32", "secur32", "psapi",
+  };
+
+  /// <summary>The <c>&lt;DllImport&gt;</c> attribute of a method, or <see langword="null"/>.</summary>
+  private static VbAttribute? DllImportOf(VbMethod method)
+    => method.Kind is VbMethodKind.Sub or VbMethodKind.Function
+      ? method.Attributes.SelectMany(l => l.Attributes).FirstOrDefault(a => VbProjectModel.LastName(a.Name) is "DllImport" or "DllImportAttribute") : null;
+
+  /// <summary>A <c>Declare</c>: <c>SetLastError</c> always, the exact name unless <c>Auto</c>, ANSI unless it says otherwise.</summary>
   private void Declare(VbMethod method) {
+    var charSet = method.CharSet is { } set ? char.ToUpperInvariant(set[0]) + set[1..].ToLowerInvariant() : "Ansi";
+    this.Invoke(method, new(CSharpWriter.String(method.Library ?? ""), method.Alias, charSet, charSet != "Auto", SetLastError: true, Declare: true), null);
+  }
+
+  /// <summary>A method with <c>&lt;DllImport&gt;</c> and an empty body: the runtime calls the library, as a C# <c>static extern</c> does.</summary>
+  private void DllImportMethod(VbMethod method, VbAttribute attribute) {
+    string? entryPoint = null, unsupported = null;
+    var charSet = "Ansi";
+    bool exact = false, lastError = false;
+    var library = attribute.Arguments.FirstOrDefault(a => a.Name is null)?.Value is { } value ? this.Expr(value).Text : "\"\"";
+    foreach (var argument in attribute.Arguments.Where(a => a.Name is not null && a.Value is not null)) {
+      var text = this.Expr(argument.Value!).Text;
+      switch (VbProjectModel.Identifier(argument.Name!)) {
+        case "EntryPoint":
+          entryPoint = argument.Value is VbLiteral { Token.Value: string name } ? name : null;
+          unsupported ??= entryPoint is null ? "its entry point is not a constant string." : null;
+          break;
+        case "CharSet":
+          charSet = text.Split('.')[^1] is "Unicode" or "Auto" ? text.Split('.')[^1] : "Ansi";
+          break;
+        case "ExactSpelling":
+          exact = text == "true";
+          break;
+        case "SetLastError":
+          lastError = text == "true";
+          break;
+        case var other:
+          unsupported ??= "LibraryImport has no " + other + ".";
+          break;
+      }
+    }
+    this.Invoke(method, new(library, entryPoint, charSet, exact, lastError, Declare: false, unsupported), attribute);
+  }
+
+  /// <summary>
+  /// A P/Invoke becomes a source-generated <c>[LibraryImport]</c> (#620) with the marshalling the runtime gave it:
+  /// <c>SetLastError</c>, the entry point it looked up, ANSI or UTF-16 strings and Win32 <c>BOOL</c> booleans.
+  /// What the generator cannot marshal stays a <c>[DllImport]</c>, reported.
+  /// </summary>
+  /// <param name="attribute">The <c>&lt;DllImport&gt;</c> the method was written with, or <see langword="null"/> for a <c>Declare</c>.</param>
+  private void Invoke(VbMethod method, PlatformInvoke invoke, VbAttribute? attribute) {
     this.Using("System.Runtime.InteropServices");
-    var options = new List<string> { CSharpWriter.String(method.Library ?? "") };
-    if (method.Alias is { } alias)
-      options.Add("EntryPoint = " + CSharpWriter.String(alias));
-    options.Add("CharSet = CharSet." + (method.CharSet is { } charSet ? char.ToUpperInvariant(charSet[0]) + charSet[1..].ToLowerInvariant() : "Ansi"));
-    _w.Line("[DllImport(" + string.Join(", ", options) + ")]");
+    foreach (var list in method.Attributes)
+      if (this.AttributeList(new(list.Target, [.. list.Attributes.Where(a => a != attribute)]), null) is { Length: > 0 } other)
+        _w.Line(other);
+    foreach (var list in method.ReturnAttributes)
+      if (this.AttributeList(list, "return") is { Length: > 0 } returns)
+        _w.Line(returns);
     var returnType = method.ReturnType is null ? "void" : this.TypeName(method.ReturnType);
-    _w.Line(this.Access(method, VbMemberContext.Member) + "static extern " + returnType + " " + CSharpWriter.Name(method.Identifier) + "(" + this.ParameterList(method.Parameters, declare: true) + ");");
-    this.Report(method, "Declare " + method.Identifier, MigrationOutcome.Adjusted, "Became a DllImport. For NativeAOT, consider LibraryImport.");
+    var name = CSharpWriter.Name(method.Identifier);
+    var item = (attribute is null ? "Declare " : "DllImport ") + method.Identifier;
+    var access = this.Access(method, VbMemberContext.Member);
+    if ((invoke.Unsupported ?? this.LibraryImportBlocker(method, invoke, returnType)) is { } blocker) {
+      if (attribute is not null)
+        _w.Line(this.AttributeList(new(null, [attribute]), null));
+      else {
+        var options = new List<string> { invoke.Library };
+        if (invoke.EntryPoint is { } alias)
+          options.Add("EntryPoint = " + CSharpWriter.String(alias));
+        options.Add("SetLastError = true");
+        options.Add("CharSet = CharSet." + invoke.CharSet);
+        if (invoke.ExactSpelling)
+          options.Add("ExactSpelling = true");
+        _w.Line("[DllImport(" + string.Join(", ", options) + ")]");
+      }
+      _w.Line(access + "static extern " + returnType + " " + name + "(" + this.ParameterList(method.Parameters, invoke, library: false) + ");");
+      this.Report(method, item, MigrationOutcome.NeedsAttention,
+        "Kept as a DllImport: " + blocker + " Its marshalling is made at run time, which NativeAOT and trimming support only in part; declare it with LibraryImport and blittable types.");
+      this.After(method);
+      return;
+    }
+
+    var text = returnType is "string" or "char" || method.Parameters.Any(p => this.ParameterType(p) is "string" or "char");
+    var entry = invoke.EntryPoint ?? method.Identifier;
+    var notes = new List<string>();
+    // Without ExactSpelling the runtime looked up the W export first (Unicode), or the A export after the name (ANSI).
+    // A LibraryImport takes the name as it is: name the export a Windows library has.
+    var library = invoke.Library.Trim('"');
+    library = library.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ? library[..^4] : library;
+    if (!invoke.ExactSpelling && text && !entry.EndsWith('W') && !entry.EndsWith('A')) {
+      var suffix = invoke.CharSet == "Ansi" ? "A" : "W";
+      if (WindowsLibraries.Contains(library)) {
+        entry += suffix;
+        notes.Add("The runtime looked up " + entry + "; the LibraryImport names it.");
+      } else
+        notes.Add("The runtime also looked for " + entry + suffix + "; the LibraryImport calls " + entry + " only.");
+    }
+    var arguments = new List<string> { invoke.Library };
+    if (entry != method.Identifier)
+      arguments.Add("EntryPoint = " + CSharpWriter.String(entry));
+    if (invoke.SetLastError)
+      arguments.Add("SetLastError = true");
+    if (text && invoke.CharSet == "Ansi") {
+      this.Using("System.Runtime.InteropServices.Marshalling");
+      arguments.Add("StringMarshalling = StringMarshalling.Custom, StringMarshallingCustomType = typeof(AnsiStringMarshaller)");
+    } else if (text)
+      arguments.Add("StringMarshalling = StringMarshalling.Utf16");
+    _w.Line("[LibraryImport(" + string.Join(", ", arguments) + ")]");
+    if (returnType == "bool" && method.ReturnAttributes.Count == 0)
+      _w.Line("[return: MarshalAs(UnmanagedType.Bool)]");
+    _w.Line(access + "static partial " + returnType + " " + name + "(" + this.ParameterList(method.Parameters, invoke, library: true) + ");");
+    if (invoke.Declare && method.Parameters.Any(p => !p.Has("ByRef") && this.ParameterType(p) == "string"))
+      notes.Add("Visual Basic copied a ByVal String back after the call; the LibraryImport passes it in only. Where the function fills the string, pass a char[] buffer instead.");
+    this.Report(method, item, notes.Count == 0 ? MigrationOutcome.Mapped : MigrationOutcome.Adjusted, "Became a LibraryImport." + string.Concat(notes.Select(n => " " + n)));
     this.After(method);
+  }
+
+  /// <summary>The C# types the LibraryImport generator passes as they are.</summary>
+  private static readonly HashSet<string> BlittableTypes = [
+    "byte", "sbyte", "short", "ushort", "int", "uint", "long", "ulong", "float", "double",
+    "IntPtr", "UIntPtr", "nint", "nuint", "System.IntPtr", "System.UIntPtr",
+  ];
+
+  /// <summary>The <c>UnmanagedType</c> values of a <c>MarshalAs</c> the LibraryImport generator accepts on a <c>Declare</c>'s parameter.</summary>
+  private static readonly HashSet<string> GeneratedMarshalAs = ["Bool", "VariantBool", "I1", "U1", "I2", "U2", "I4", "U4", "I8", "U8", "LPWStr", "LPStr", "LPUTF8Str"];
+
+  /// <summary>Why the <c>Declare</c> cannot be a LibraryImport, or <see langword="null"/> when it can.</summary>
+  private string? LibraryImportBlocker(VbMethod method, PlatformInvoke invoke, string returnType) {
+    var charSet = invoke.CharSet;
+    if (!this.MarshalAsGenerated(method.ReturnAttributes))
+      return "its return value has a MarshalAs the generator does not accept.";
+    if (method.ReturnType is not null && returnType != "void" && !BlittableTypes.Contains(returnType) && returnType is not ("bool" or "string")
+        && !(returnType == "char" && charSet != "Ansi") && !this.IsBlittableProjectType(method.ReturnType, []))
+      return "it returns " + returnType + ".";
+    foreach (var parameter in method.Parameters) {
+      var type = this.ParameterType(parameter);
+      var byRef = parameter.Has("ByRef");
+      var label = "'" + parameter.Name.Identifier + "' ";
+      if (parameter.Has("ParamArray"))
+        return label + "is a ParamArray.";
+      if (!this.MarshalAsGenerated(parameter.Attributes))
+        return label + "has a MarshalAs the generator does not accept.";
+      var directions = parameter.Attributes.SelectMany(a => a.Attributes).Select(a => VbProjectModel.LastName(a.Name)).Where(n => n is "In" or "InAttribute" or "Out" or "OutAttribute").ToList();
+      if (type.EndsWith(']')) {
+        // A one-dimensional array of blittable elements is pinned, as the runtime did.
+        var element = type[..type.IndexOf('[')];
+        if (byRef || type.Contains(',') || type.IndexOf('[') != type.LastIndexOf('[') || !BlittableTypes.Contains(element) && !(parameter.Type is { } elementType && this.IsBlittableProjectType(elementType is VbArrayType array ? array.Element : elementType, [])))
+          return label + "is an array of " + element + (byRef ? " passed ByRef." : ".");
+        continue;
+      }
+      if (directions.Count > 0 && !(byRef && directions.All(d => d.StartsWith("Out", StringComparison.Ordinal))))
+        return label + "has an In or Out attribute.";
+      if (type == "string") {
+        if (byRef && invoke.Declare)
+          return label + "is a ByRef String, which Visual Basic passes as a BSTR.";
+        continue;
+      }
+      if (type == "char") {
+        if (charSet == "Ansi")
+          return label + "is an ANSI Char.";
+        continue;
+      }
+      if (type == "bool" || BlittableTypes.Contains(type) || parameter.Type is { } declared && this.IsBlittableProjectType(declared, []))
+        continue;
+      return label + "is " + (type == "object" ? "an Object" : "a " + type) + ".";
+    }
+    return null;
+  }
+
+  /// <summary>Whether every <c>MarshalAs</c> of the lists names an <c>UnmanagedType</c> the generator accepts.</summary>
+  private bool MarshalAsGenerated(IReadOnlyList<VbAttributeList> lists) {
+    foreach (var attribute in lists.SelectMany(l => l.Attributes).Where(a => VbProjectModel.LastName(a.Name) is "MarshalAs" or "MarshalAsAttribute"))
+      if (attribute.Arguments.Count != 1 || attribute.Arguments[0].Value is not { } value || !GeneratedMarshalAs.Contains(this.Expr(value).Text.Split('.')[^1]))
+        return false;
+    return true;
+  }
+
+  /// <summary>Whether the type, named at the place being converted, is a project enum or a blittable project structure.</summary>
+  private bool IsBlittableProjectType(VbType type, HashSet<VbTypeSymbol> seen)
+    => type is VbNamedType && _project.ResolveType(type, _file, _type, _ns) is { } symbol && this.IsBlittable(symbol, seen);
+
+  /// <summary>Whether the project type is an enum, or a structure whose instance fields are all blittable.</summary>
+  /// <param name="seen">The structures whose fields are being checked, so a structure that contains itself is not.</param>
+  private bool IsBlittable(VbTypeSymbol symbol, HashSet<VbTypeSymbol> seen) {
+    if (symbol.Kind == "Enum")
+      return true;
+    if (symbol.Kind != "Structure" || !seen.Add(symbol))
+      return false;
+    var blittable = this.FieldsBlittable(symbol, seen);
+    seen.Remove(symbol);
+    return blittable;
+  }
+
+  private bool FieldsBlittable(VbTypeSymbol symbol, HashSet<VbTypeSymbol> seen) {
+    foreach (var (file, declaration) in symbol.Parts) {
+      if (declaration is not VbTypeBlock block)
+        return false;
+      foreach (var field in block.Members.OfType<VbField>().Where(f => !f.Has("Shared") && !f.Has("Const"))) {
+        // VBFixedString, VBFixedArray and MarshalAs ask the runtime to marshal the field.
+        if (field.Attributes.Count > 0)
+          return false;
+        foreach (var declarator in field.Declarators) {
+          if (declarator.Names.Any(n => n.Arrays.Count > 0 || n.Nullable))
+            return false;
+          var blittable = declarator.Type switch {
+            VbPredefinedType predefined => BlittableTypes.Contains(PredefinedTypes[predefined.Keyword]),
+            VbNamedType { Dotted: "IntPtr" or "UIntPtr" or "System.IntPtr" or "System.UIntPtr" } => true,
+            VbNamedType named => _project.ResolveType(named, file, symbol, symbol.Namespace) is { } inner && this.IsBlittable(inner, seen),
+            _ => false,
+          };
+          if (!blittable)
+            return false;
+        }
+      }
+    }
+    return true;
   }
 
   private void Operator(VbMethod method) {

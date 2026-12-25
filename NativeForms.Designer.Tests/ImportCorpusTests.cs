@@ -181,6 +181,7 @@ internal sealed class ImportCorpusTests {
     yield return Wide("vertical-tabs", "docs-desktop/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/TabControl.RightAlignedTabs/CS/TestVerticalTabsCS.csproj"); // Owner-drawn tabs, legacy project
     yield return Wide("settings", "docs-desktop/dotnet-desktop-guide/samples/snippets/csharp/VS_Snippets_Winforms/ApplicationSettings.Create/CS/AppSettingsArchitectureProject.csproj"); // Application settings, legacy project
     yield return Wide("names-vb", "docs-desktop/dotnet-desktop-guide/winforms/get-started/snippets/create-app-visual-studio/vb/Names.vbproj"); // VB.NET
+    yield return Wide("passbycode-vb", "PassByCode/source/PassByCode.vbproj"); // VB.NET Declare statements in a class and a module, the application framework
 
     static TestCaseData Core(string sample, string source, bool winForms = false)
       => new TestCaseData(sample, source, winForms, false).SetName($"Pinned_project_builds_opens_and_renders({sample})");

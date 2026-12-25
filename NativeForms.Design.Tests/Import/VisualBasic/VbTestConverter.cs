@@ -1,6 +1,7 @@
 using Hawkynt.NativeForms.Design.VisualBasic;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Hawkynt.NativeForms.Design.Tests;
 
@@ -35,15 +36,43 @@ internal static class VbTestConverter {
   }
 
   /// <summary>The compiler errors of C# sources compiled together as a WinForms application library.</summary>
-  internal static List<string> Errors(IEnumerable<string> sources) {
+  /// <param name="libraryImports">Whether to run the SDK's LibraryImport generator, which implements the <c>[LibraryImport]</c> partial methods.</param>
+  internal static List<string> Errors(IEnumerable<string> sources, bool libraryImports = false) {
     var trees = sources.Select((s, i) => CSharpSyntaxTree.ParseText(s, path: "File" + i + ".cs")).ToList();
-    var compilation = CSharpCompilation.Create("Converted", trees, WinFormsConverter.DesktopReferences(), new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
+    Compilation compilation = CSharpCompilation.Create("Converted", trees, WinFormsConverter.DesktopReferences(), new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));
+    if (libraryImports) {
+      var generators = LibraryImportGenerator.Value.GetGenerators(LanguageNames.CSharp);
+      Assert.That(generators, Is.Not.Empty, "The LibraryImport generator of the reference pack did not load.");
+      CSharpGeneratorDriver.Create(generators).RunGeneratorsAndUpdateCompilation(compilation, out compilation, out var failures);
+      Assert.That(failures.Where(d => d.Severity == DiagnosticSeverity.Error), Is.Empty);
+    }
     return compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.ToString()).ToList();
   }
 
   /// <summary>Asserts that the C# compiles; on failure the message shows the errors and the code.</summary>
-  internal static void AssertCompiles(params string[] sources) {
-    var errors = Errors(sources);
+  internal static void AssertCompiles(params string[] sources) => AssertCompiles(false, sources);
+
+  /// <inheritdoc cref="AssertCompiles(string[])"/>
+  internal static void AssertCompiles(bool libraryImports, params string[] sources) {
+    var errors = Errors(sources, libraryImports);
     Assert.That(errors, Is.Empty, () => string.Join("\n", errors) + "\n\n" + string.Join("\n-----\n", sources));
+  }
+
+  /// <summary>The LibraryImport generator the SDK runs in every build, from the reference pack beside the running runtime.</summary>
+  private static readonly Lazy<AnalyzerFileReference> LibraryImportGenerator = new(() => {
+    var packs = Path.GetFullPath("../../../packs/Microsoft.NETCore.App.Ref", Path.GetDirectoryName(typeof(object).Assembly.Location)!);
+    var version = Environment.Version;
+    var folder = Directory.GetDirectories(packs, version.Major + "." + version.Minor + ".*")
+      .Select(d => Path.Combine(d, "analyzers", "dotnet", "cs")).Where(Directory.Exists)
+      .OrderByDescending(d => Version.TryParse(Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(d)))), out var v) ? v : new()).First();
+    var loader = new PackLoader();
+    loader.AddDependencyLocation(Path.Combine(folder, "Microsoft.Interop.SourceGeneration.dll"));
+    return new(Path.Combine(folder, "Microsoft.Interop.LibraryImportGenerator.dll"), loader);
+  });
+
+  private sealed class PackLoader : IAnalyzerAssemblyLoader {
+    // The generator's own helper assembly is not on the probing path of the test host: load it up front.
+    public void AddDependencyLocation(string fullPath) => this.LoadFromPath(fullPath);
+    public System.Reflection.Assembly LoadFromPath(string fullPath) => System.Runtime.Loader.AssemblyLoadContext.Default.LoadFromAssemblyPath(fullPath);
   }
 }

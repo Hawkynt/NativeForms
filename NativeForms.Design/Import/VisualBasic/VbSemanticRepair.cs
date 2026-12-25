@@ -34,7 +34,7 @@ internal static class VbSemanticRepair {
       var last = round == Rounds - 1;
       var trees = current.Select(f => CSharpSyntaxTree.ParseText(f.Value, Parse, f.Key, cancellationToken: token)).ToList();
       compilation = CSharpCompilation.Create("VisualBasicImport", trees, metadata, new(OutputKind.WindowsApplication, allowUnsafe: true));
-      diagnostics = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.SourceTree is not null)
+      diagnostics = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.SourceTree is not null && !ImportDiagnostics.ImplementedByGenerator(d, token))
         .GroupBy(d => d.Location.SourceTree!).ToDictionary(g => g.Key, g => g.ToList());
       var changed = false;
       foreach (var tree in trees) {
