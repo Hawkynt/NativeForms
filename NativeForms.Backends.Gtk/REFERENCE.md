@@ -27,6 +27,7 @@ Implements `IPlatformBackend`.
 | `IsWebViewAvailable` | `bool IsWebViewAvailable { get; }` |  |
 | `Name` | `string Name { get; }` |  |
 | `Printing` | `IPrintSystem Printing { get; }` |  |
+| `SynthesizesWindowMessages` | `bool SynthesizesWindowMessages { get; }` | GTK hands the input of realized forms and native controls to their `WndProc` as synthesized messages. |
 | `Theme` | `ITheme Theme { get; }` |  |
 | `Beep` | `void Beep()` |  |
 | `ClearClipboard` | `void ClearClipboard()` |  |
@@ -68,6 +69,7 @@ Implements `IPlatformBackend`.
 | `Quit` | `void Quit()` |  |
 | `Run` | `void Run(IWindowPeer mainWindow)` |  |
 | `SampleScreenPixel` | `Color SampleScreenPixel(Point screen)` |  |
+| `SendKeys` | `bool SendKeys(ReadOnlySpan<KeyStroke> strokes)` |  |
 | `SetClipboardImage` | `bool SetClipboardImage(IImage image)` |  |
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |
 | `SetIdleHandler` | `bool SetIdleHandler(Action handler)` |  |

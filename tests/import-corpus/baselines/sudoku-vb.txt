@@ -35,6 +35,9 @@ gui/Form1.Designer.cs | DataGridView.Size | Same | 1
 gui/Form1.Designer.cs | DataGridView.TabIndex | Same | 1
 gui/Form1.Designer.cs | DataGridView1.BeginInit | Adjusted | 1
 gui/Form1.Designer.cs | DataGridView1.EndInit | Adjusted | 1
+gui/Form1.Designer.cs | DataGridViewColumn.HeaderText | Same | 9
+gui/Form1.Designer.cs | DataGridViewColumn.Name | Same | 9
+gui/Form1.Designer.cs | DataGridViewColumn.Width | Same | 9
 gui/Form1.Designer.cs | Dispose(bool) | Adjusted | 1
 gui/Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
 gui/Form1.Designer.cs | Form.AutoScaleMode | Convert | 1

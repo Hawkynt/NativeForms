@@ -65,7 +65,7 @@ src/Ookii.Dialogs.WinForms/DialogHelper.cs | System.Windows.Forms | Adjusted | 1
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS0103 | NeedsAttention | 2
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS1069 | NeedsAttention | 7
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS1503 | NeedsAttention | 1
-src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS3001 | NeedsAttention | 1
+src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS3001 | NeedsAttention | 2
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS3003 | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS3009 | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | Category | Adjusted | 3
@@ -98,13 +98,12 @@ src/Ookii.Dialogs.WinForms/InputDialog.cs | System.Windows.Forms | Adjusted | 1
 src/Ookii.Dialogs.WinForms/InputDialog.designer.cs | Dispose(bool) | Adjusted | 1
 src/Ookii.Dialogs.WinForms/InputDialog.designer.cs | components | Mapped | 1
 src/Ookii.Dialogs.WinForms/InputDialog.designer.cs | source | Form | 1
-src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS0103 | NeedsAttention | 2
+src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS0103 | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS0234 | NeedsAttention | 2
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS0246 | NeedsAttention | 7
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS1069 | NeedsAttention | 4
-src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS1503 | NeedsAttention | 2
-src/Ookii.Dialogs.WinForms/InputDialogForm.cs | Font | Adjusted | 1
-src/Ookii.Dialogs.WinForms/InputDialogForm.cs | SizeDialog | NeedsAttention | 1
+src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS1503 | NeedsAttention | 3
+src/Ookii.Dialogs.WinForms/InputDialogForm.cs | Font | Adjusted | 2
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | System.Windows.Forms | Adjusted | 1
 src/Ookii.Dialogs.WinForms/InputDialogForm.designer.cs | $this | Adjusted | 1
 src/Ookii.Dialogs.WinForms/InputDialogForm.designer.cs | Button.Anchor | Convert | 2

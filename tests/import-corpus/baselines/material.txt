@@ -4,7 +4,6 @@ MaterialSkin.sln | forms | 1 | 1
 MaterialSkin/Animations/AnimationManager.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialCheckbox.cs | Browsable | Adjusted | 4
 MaterialSkin/Controls/MaterialCheckbox.cs | Category | Adjusted | 1
-MaterialSkin/Controls/MaterialCheckbox.cs | GetPreferredSize | NeedsAttention | 1
 MaterialSkin/Controls/MaterialCheckbox.cs | OnCreateControl | NeedsAttention | 1
 MaterialSkin/Controls/MaterialCheckbox.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialContextMenuStrip.cs | Browsable | Adjusted | 3
@@ -22,9 +21,8 @@ MaterialSkin/Controls/MaterialDivider.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialFlatButton.cs | Browsable | Adjusted | 3
 MaterialSkin/Controls/MaterialFlatButton.cs | OnCreateControl | NeedsAttention | 1
 MaterialSkin/Controls/MaterialFlatButton.cs | System.Windows.Forms | Adjusted | 1
-MaterialSkin/Controls/MaterialFlatButton.cs | Text | NeedsAttention | 1
 MaterialSkin/Controls/MaterialForm.cs | Browsable | Adjusted | 3
-MaterialSkin/Controls/MaterialForm.cs | CS0103 | NeedsAttention | 6
+MaterialSkin/Controls/MaterialForm.cs | CS0103 | NeedsAttention | 7
 MaterialSkin/Controls/MaterialForm.cs | CreateParams | NeedsAttention | 1
 MaterialSkin/Controls/MaterialForm.cs | DoubleBuffered | Adjusted | 1
 MaterialSkin/Controls/MaterialForm.cs | OnMouseDown | Adjusted | 1
@@ -58,13 +56,11 @@ MaterialSkin/Controls/MaterialProgressBar.cs | SetStyle | Adjusted | 2
 MaterialSkin/Controls/MaterialProgressBar.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialRadioButton.cs | Browsable | Adjusted | 4
 MaterialSkin/Controls/MaterialRadioButton.cs | Category | Adjusted | 1
-MaterialSkin/Controls/MaterialRadioButton.cs | GetPreferredSize | NeedsAttention | 1
 MaterialSkin/Controls/MaterialRadioButton.cs | OnCreateControl | NeedsAttention | 1
 MaterialSkin/Controls/MaterialRadioButton.cs | SetStyle | Adjusted | 1
 MaterialSkin/Controls/MaterialRadioButton.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialRaisedButton.cs | Browsable | Adjusted | 3
 MaterialSkin/Controls/MaterialRaisedButton.cs | System.Windows.Forms | Adjusted | 1
-MaterialSkin/Controls/MaterialRaisedButton.cs | Text | NeedsAttention | 1
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | Browsable | Adjusted | 3
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | CS0103 | NeedsAttention | 1
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | CS0234 | NeedsAttention | 2

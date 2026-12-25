@@ -1303,7 +1303,6 @@ CustomComCtl32Button.Designer.cs | source | Form | 1
 CustomComCtl32Button.Designer.cs | this.OnComponentsInitialized | Mapped | 1
 CustomComCtl32Button.cs | CustomComCtl32Button | Adjusted | 1
 CustomComCtl32Button.cs | DesignerCategory | Adjusted | 1
-DataGridViewInVirtualModeTest.Designer.cs | CS1061 | NeedsAttention | 2
 DataGridViewInVirtualModeTest.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 DataGridViewInVirtualModeTest.Designer.cs | Columns.AddRange | Adjusted | 1
 DataGridViewInVirtualModeTest.Designer.cs | DataGridView.Anchor | Convert | 1
@@ -1313,6 +1312,8 @@ DataGridViewInVirtualModeTest.Designer.cs | DataGridView.Name | Same | 1
 DataGridViewInVirtualModeTest.Designer.cs | DataGridView.Size | Same | 1
 DataGridViewInVirtualModeTest.Designer.cs | DataGridView.TabIndex | Same | 1
 DataGridViewInVirtualModeTest.Designer.cs | DataGridView.VirtualMode | Same | 1
+DataGridViewInVirtualModeTest.Designer.cs | DataGridViewColumn.HeaderText | Same | 4
+DataGridViewInVirtualModeTest.Designer.cs | DataGridViewColumn.Name | Same | 4
 DataGridViewInVirtualModeTest.Designer.cs | Dispose | Adjusted | 1
 DataGridViewInVirtualModeTest.Designer.cs | Font | Adjusted | 1
 DataGridViewInVirtualModeTest.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -1378,7 +1379,6 @@ DataGridViewTest.Designer.cs | Button.Size | Same | 2
 DataGridViewTest.Designer.cs | Button.TabIndex | Same | 2
 DataGridViewTest.Designer.cs | Button.Text | Same | 2
 DataGridViewTest.Designer.cs | CS0123 | NeedsAttention | 3
-DataGridViewTest.Designer.cs | CS1061 | NeedsAttention | 6
 DataGridViewTest.Designer.cs | ColumnHeadersDefaultCellStyle | Adjusted | 1
 DataGridViewTest.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 DataGridViewTest.Designer.cs | Columns.AddRange | Adjusted | 1
@@ -1388,6 +1388,9 @@ DataGridViewTest.Designer.cs | DataGridView.MultiSelect | Same | 1
 DataGridViewTest.Designer.cs | DataGridView.Name | Same | 1
 DataGridViewTest.Designer.cs | DataGridView.Size | Same | 1
 DataGridViewTest.Designer.cs | DataGridView.TabIndex | Same | 1
+DataGridViewTest.Designer.cs | DataGridViewColumn.HeaderText | Same | 8
+DataGridViewTest.Designer.cs | DataGridViewColumn.Name | Same | 8
+DataGridViewTest.Designer.cs | DataGridViewColumn.Visible | Same | 1
 DataGridViewTest.Designer.cs | Dispose | Adjusted | 1
 DataGridViewTest.Designer.cs | Font | Adjusted | 5
 DataGridViewTest.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -1416,7 +1419,9 @@ DataGridViewTest.Designer.cs | NumericUpDown.ValueChanged | Same | 1
 DataGridViewTest.Designer.cs | System.Windows.Forms.DataGridViewCellStyle dataGridViewCe... | NeedsAttention | 2
 DataGridViewTest.Designer.cs | System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft | Adjusted | 2
 DataGridViewTest.Designer.cs | System.Windows.Forms.HorizontalAlignment.Right | Adjusted | 1
+DataGridViewTest.Designer.cs | UseColumnTextForButtonValue | Adjusted | 1
 DataGridViewTest.Designer.cs | changeFontButton.UseVisualStyleBackColor | Adjusted | 1
+DataGridViewTest.Designer.cs | column4.AutoComplete | Fallback | 1
 DataGridViewTest.Designer.cs | component | Button | 2
 DataGridViewTest.Designer.cs | component | CurrentDPILabel | 1
 DataGridViewTest.Designer.cs | component | DataGridView | 1
@@ -1485,7 +1490,6 @@ DataGridViewTest.Designer.cs | this.column3 | Adjusted | 1
 DataGridViewTest.Designer.cs | this.column3.HeaderText | Mapped | 1
 DataGridViewTest.Designer.cs | this.column3.Name | Mapped | 1
 DataGridViewTest.Designer.cs | this.column4 | Adjusted | 1
-DataGridViewTest.Designer.cs | this.column4.AutoComplete | Mapped | 1
 DataGridViewTest.Designer.cs | this.column4.HeaderText | Mapped | 1
 DataGridViewTest.Designer.cs | this.column4.Items.AddRange | Mapped | 1
 DataGridViewTest.Designer.cs | this.column4.Name | Mapped | 1
@@ -3869,11 +3873,11 @@ ScalingBeforeChanges.Designer.cs | this.checkBox1.Size | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.checkBox1.TabIndex | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.checkBox1.Text | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.checkBox1.UseVisualStyleBackColor | Mapped | 1
-ScalingBeforeChanges.cs | CS0103 | NeedsAttention | 9
+ScalingBeforeChanges.cs | CS0103 | NeedsAttention | 15
 ScalingBeforeChanges.cs | CS0246 | NeedsAttention | 18
-ScalingBeforeChanges.cs | CS1061 | NeedsAttention | 1
+ScalingBeforeChanges.cs | CS1061 | NeedsAttention | 3
+ScalingBeforeChanges.cs | CS1503 | NeedsAttention | 2
 ScalingBeforeChanges.cs | DesignerCategory | Adjusted | 1
-ScalingBeforeChanges.cs | WndProc | NeedsAttention | 1
 ScrollBars.Designer.cs | CS0123 | NeedsAttention | 3
 ScrollBars.Designer.cs | CheckBox.AutoSize | Same | 1
 ScrollBars.Designer.cs | CheckBox.CheckedChanged | Same | 1

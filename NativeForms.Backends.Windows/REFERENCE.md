@@ -50,6 +50,7 @@ Implements `IPlatformBackend`.
 | `CreateTimer` | `ITimerPeer CreateTimer()` |  |
 | `CreateTrackBar` | `ITrackBarPeer CreateTrackBar(bool vertical)` |  |
 | `CreateWebView` | `IWebViewPeer CreateWebView()` |  |
+| `CreateWindowGraphics` | `IGraphics CreateWindowGraphics(IControlPeer peer)` |  |
 | `CreateWindow` | `IWindowPeer CreateWindow()` |  |
 | `DoEvents` | `void DoEvents()` |  |
 | `GetClipboardImage` | `IImage GetClipboardImage()` |  |
