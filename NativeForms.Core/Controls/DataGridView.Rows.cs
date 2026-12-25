@@ -48,6 +48,10 @@ public partial class DataGridView {
 
     // The Rows view, made on first use.
     public DataGridViewRowCollection? Rows;
+
+    // The binding source the rows follow, and how deep the grid is in a change of its own to that source's list.
+    public BindingSource? Followed;
+    public int OwnChange;
   }
 
   private RowState? _rowState;
@@ -207,6 +211,45 @@ public partial class DataGridView {
   /// <summary>Replaces the rows with the data source's (through <see cref="DataMember"/>) in one change, then
   /// reports <see cref="DataBindingComplete"/>.</summary>
   private void FillFromDataSource() {
+    this.FollowSource(this.DataMember.Length == 0 ? this.DataSource as BindingSource : null);
+    this.RefillRows();
+  }
+
+  /// <summary>Follows the list of the binding source the grid is bound to, as WinForms' grid does, and stops following
+  /// the one before.</summary>
+  private void FollowSource(BindingSource? source) {
+    var state = _rowState;
+    if (ReferenceEquals(state?.Followed, source))
+      return;
+
+    state?.Followed?.ListChanged -= this.OnFollowedListChanged;
+    if (source is null) {
+      state!.Followed = null;
+      return;
+    }
+
+    state = this.RowSettings;
+    state.Followed = source;
+    source.ListChanged += this.OnFollowedListChanged;
+  }
+
+  /// <summary>A change of the followed list: an item's change repaints it, anything else reads the rows again — unless
+  /// the grid made the change itself.</summary>
+  private void OnFollowedListChanged(object? sender, ListChangedEventArgs e) {
+    if (_rowState is not { OwnChange: 0 })
+      return;
+
+    if (e.ChangeType == ListChangeType.Replaced) {
+      this.InvalidateDisplayText();
+      this.Invalidate();
+      return;
+    }
+
+    this.RefillRows();
+  }
+
+  /// <summary>Replaces the rows with the data source's in one change, then reports <see cref="DataBindingComplete"/>.</summary>
+  private void RefillRows() {
     var rows = ResolveRows(this.DataSource, this.DataMember);
     this.Items.ReplaceAll(rows is null ? [] : Enumerate(rows));
     if (this.GetHandler(_dataBindingCompleteEvent) is not null)

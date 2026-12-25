@@ -77,7 +77,7 @@ Inherits the common members of [`Control`](control.md).
 | `CurrentCell` | `DataGridViewCell?` | `null` | The current cell as a view, or `null`. Setting a cell makes its row the selected row and its column the current column; `null` leaves no current cell; a cell of another grid throws `ArgumentException`. |
 | `CurrentCellAddress` | `Point` (get) | `(-1, -1)` | The current cell as (column, row): `CurrentColumnIndex` and `SelectedRowIndex`, or (-1, -1) without a current row. |
 | `CurrentColumnIndex` | `int` | `0` | The column keyboard activation (Space/Enter) and F2 target; follows the last clicked cell. |
-| `DataSource` | `object?` | `null` | Replaces `Items` with the source's rows in one change (one-way snapshot, not a live view): any sequence, an `IListSource`, a `BindingSource`, or the list `DataMember` names; a single object is one row. Reads back what was last assigned. |
+| `DataSource` | `object?` | `null` | Replaces `Items` with the source's rows in one change: any sequence, an `IListSource`, a `BindingSource`, or the list `DataMember` names; a single object is one row. A `BindingSource` (without `DataMember`) is followed: its list changes refill the rows, an item change repaints them, and `Rows.Remove`/`Clear` remove from its list; any other source is a snapshot. Reads back what was last assigned. |
 | `DataMember` | `string` | `""` | The member of `DataSource` whose list the grid shows (over a `BindingSource`, the list of its current item), resolved through the items' `[Bindable]` lookup; read when the data source or the member is set. Raises `DataMemberChanged`. |
 | `EditingControl` | `Control?` (get) | `null` | The hosted editor while a `Text`/`MaskedText`/`NumericUpDown`/`TimePicker`/`DomainUpDown` cell edits; popup and dialog kinds host no child control. |
 | `EditMode` | `DataGridViewEditMode` | `EditOnKeystrokeOrF2` | How cells enter edit mode: keystroke/F2/double-click (default), `EditOnEnter` (a cell edits as soon as it becomes current), or `EditProgrammatically` (only `BeginEdit`). |
@@ -364,8 +364,8 @@ approximated from the default `RowHeight`.
 ### Binding and the model-index contract
 
 Rows are plain objects in an `ObservableList<object?>`; mutations repaint, clamp selection and
-scroll, re-sort lazily and commit-or-cancel an edit whose row vanished. `DataSource` is a one-way
-snapshot (the getter returns the assigned sequence, not the rows). Binding is one-way for display — the write path is explicit, through the column setters
+scroll, re-sort lazily and commit-or-cancel an edit whose row vanished. `DataSource` is a snapshot,
+except that a `BindingSource` is followed (the getter returns the assigned source, not the rows). Binding is one-way for display — the write path is explicit, through the column setters
 (`TextSetter`, `CheckedSetter`, `ValueSetter`, `NumberSetter`, `DateSetter`). Everything public
 speaks model indices: `SelectedRowIndex`, all cell events and `BeginEdit`/`GetCellBounds` refer to
 `Items`/`Columns` positions, unaffected by sorting or column reorder. Only `TopRow` is a display

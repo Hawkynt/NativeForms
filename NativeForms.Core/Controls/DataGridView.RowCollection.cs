@@ -160,7 +160,7 @@ public partial class DataGridView {
 
       var at = list.IndexOf(item);
       if (at >= 0)
-        list.RemoveAt(at);
+        this.ChangeBoundList(list, at, static (l, i) => l.RemoveAt(i));
     }
 
     if (_rowState is { } state && ReferenceEquals(state.PendingNewItem, item))
@@ -179,12 +179,25 @@ public partial class DataGridView {
       if (this.BoundRowList() is not { } list || !AllowsRemoval(list))
         throw new InvalidOperationException(_CantClearRowsMessage);
 
-      list.Clear();
+      this.ChangeBoundList(list, 0, static (l, _) => l.Clear());
     }
 
     if (_rowState is { } state)
       state.PendingNewItem = null;
     this.Items.Clear();
+  }
+
+  /// <summary>Changes the bound list without the followed binding source reading the rows back mid-change.</summary>
+  private void ChangeBoundList(IList list, int index, Action<IList, int> change) {
+    var state = _rowState;
+    if (state is not null)
+      ++state.OwnChange;
+    try {
+      change(list, index);
+    } finally {
+      if (state is not null)
+        --state.OwnChange;
+    }
   }
 
   /// <summary>The list the rows were read from: the <see cref="DataMember"/>'s list, a list source's list, or the
