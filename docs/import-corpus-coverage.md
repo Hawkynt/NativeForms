@@ -10,7 +10,7 @@ corpus form sets or subscribes it. Each member is counted for the type that decl
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
 43 samples, 352 converted forms and user controls; 62 of
-101 mapped designable types are used, 39 are untested.
+102 mapped designable types are used, 40 are untested.
 
 ## Types
 
@@ -39,7 +39,8 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataGridViewCell` | `DataGridViewCell` | 0 | 0 of 7 |
 | `System.Windows.Forms.DataGridViewCellCollection` | `DataGridViewCellCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewCellStyle` | `DataGridViewCellStyle` | 0 | 0 of 12 |
-| `System.Windows.Forms.DataGridViewRow` | `DataGridViewRow` | 0 | 0 of 6 |
+| `System.Windows.Forms.DataGridViewColumnCollection` | `DataGridViewColumnCollection` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataGridViewRow` | `DataGridViewRow` | 0 | 0 of 9 |
 | `System.Windows.Forms.DataGridViewRowCollection` | `DataGridViewRowCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewSelectedCellCollection` | `DataGridViewSelectedCellCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewSelectedColumnCollection` | `DataGridViewSelectedColumnCollection` | 0 | 0 of 1 |
@@ -147,6 +148,7 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.DataGridViewCell`
 - `System.Windows.Forms.DataGridViewCellCollection`
 - `System.Windows.Forms.DataGridViewCellStyle`
+- `System.Windows.Forms.DataGridViewColumnCollection`
 - `System.Windows.Forms.DataGridViewRow`
 - `System.Windows.Forms.DataGridViewRowCollection`
 - `System.Windows.Forms.DataGridViewSelectedCellCollection`
@@ -202,7 +204,8 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DataGridViewCell`: `ColumnIndex`, `DataGridView`, `FormattedValue`, `OwningColumn`, `OwningRow`, `RowIndex`, `Value`
 - `DataGridViewCellCollection`: `Count`
 - `DataGridViewCellStyle`: `Alignment`, `BackColor`, `Font`, `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode`
-- `DataGridViewRow`: `Cells`, `DataBoundItem`, `DataGridView`, `Index`, `IsNewRow`, `Selected`
+- `DataGridViewColumnCollection`: `Count`
+- `DataGridViewRow`: `Cells`, `DataBoundItem`, `DataGridView`, `DefaultCellStyle`, `ErrorText`, `Height`, `Index`, `IsNewRow`, `Selected`
 - `DataGridViewRowCollection`: `Count`
 - `DataGridViewSelectedCellCollection`: `Count`
 - `DataGridViewSelectedColumnCollection`: `Count`

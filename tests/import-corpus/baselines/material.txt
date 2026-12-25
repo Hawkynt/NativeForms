@@ -25,8 +25,6 @@ MaterialSkin/Controls/MaterialFlatButton.cs | System.Windows.Forms | Adjusted | 
 MaterialSkin/Controls/MaterialFlatButton.cs | Text | NeedsAttention | 1
 MaterialSkin/Controls/MaterialForm.cs | Browsable | Adjusted | 3
 MaterialSkin/Controls/MaterialForm.cs | CS0103 | NeedsAttention | 6
-MaterialSkin/Controls/MaterialForm.cs | CS0117 | NeedsAttention | 1
-MaterialSkin/Controls/MaterialForm.cs | CS0246 | NeedsAttention | 4
 MaterialSkin/Controls/MaterialForm.cs | CreateParams | NeedsAttention | 1
 MaterialSkin/Controls/MaterialForm.cs | DoubleBuffered | Adjusted | 1
 MaterialSkin/Controls/MaterialForm.cs | OnMouseDown | Adjusted | 1

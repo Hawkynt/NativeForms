@@ -38,17 +38,17 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 87 |
-| partial | 14 |
+| mapped | 89 |
+| partial | 13 |
 | unsupported | 9 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1255 |
+| native | 1263 |
 | translate | 51 |
 | compat | 2 |
-| drop | 68 |
-| unsupported | 90 |
+| drop | 69 |
+| unsupported | 84 |
 | not mapped yet | 107 |
 
 | WinForms | NativeForms | Status | Properties | Events |
@@ -76,8 +76,9 @@ only where its behaviour is clear.
 | `DataGridViewCell` | `DataGridViewCell` | partial | 7/10 | – |
 | `DataGridViewCellCollection` | `DataGridViewCellCollection` | mapped | 1/1 | 1/1 |
 | `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
+| `DataGridViewColumnCollection` | `DataGridViewColumnCollection` | mapped | 1/1 | 1/1 |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
-| `DataGridViewRow` | `DataGridViewRow` | partial | 7/10 | – |
+| `DataGridViewRow` | `DataGridViewRow` | mapped | 10/10 | – |
 | `DataGridViewRowCollection` | `DataGridViewRowCollection` | mapped | 1/1 | 1/1 |
 | `DataGridViewSelectedCellCollection` | `DataGridViewSelectedCellCollection` | mapped | 1/1 | – |
 | `DataGridViewSelectedColumnCollection` | `DataGridViewSelectedColumnCollection` | mapped | 1/1 | – |
@@ -516,7 +517,7 @@ Derives from `Control`.
   - mapped with a difference:
     - `AllowUserToAddRows`: Typing into the new row adds the item NewItemFactory makes, or an object?[] row in an unbound grid; a bound grid shows the new row for a binding list that allows new items or with a NewItemFactory.
     - `AutoSizeColumnsMode` (enum): Applies to the columns whose own AutoSizeMode is None; the displayed-cells modes measure the visible rows, as AllCells does.
-    - `ClipboardCopyMode` (enum): Row headers carry no text, so they never add a column to the copy.
+    - `ClipboardCopyMode` (enum): Rows carry no header value, so a copied row header cell is empty.
     - `Columns.AddRange` (→ `Columns.Add`): The columns are added one by one.
     - `CurrentCell`: Setting a cell makes its row the selected row and its column the current column.
     - `DataMember`: Resolved as BindingSource.DataMember resolves it, through the data source's [Bindable] lookup; the rows are read when DataSource or DataMember is set.
@@ -531,11 +532,11 @@ Derives from `Control`.
   - mapped with a difference:
     - `CancelRowEdit`: Raised in every mode, when cancelling the first edit of a row the new row added removes that row again.
     - `CellFormatting`: e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint.
-    - `CellParsing`: A value the handler parsed (ParsingApplied) is stored through the column's ValueSetter; otherwise the text goes to its TextSetter.
+    - `CellParsing`: A value the handler parsed (ParsingApplied), or the text converted to the column's ValueType, is stored through its ValueSetter; otherwise the text goes to its TextSetter.
     - `ColumnHeadersHeightSizeModeChanged` (→ `ColumnHeaderHeightSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
     - `DataError`: Raised when a column's setter throws while an edit is stored. Without a handler the exception propagates where WinForms shows a message box.
     - `DefaultValuesNeeded`: e.Item is the new row item, made by NewItemFactory; there is no e.Row.
-    - `EditingControlShowing`: e.CellStyle is not passed; style the editor through e.Control.
+    - `EditingControlShowing`: e.CellStyle is a struct returned by reference; the font, colours and alignment it ends with reach the editor.
     - `RowHeadersWidthSizeModeChanged` (→ `RowHeaderWidthSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
     - `SortCompare`: Raised in every grid that is not virtual, bound or not; a column's SortComparison decides without asking.
     - `UserAddedRow`: e.RowIndex and e.Item stand for e.Row.
@@ -584,20 +585,33 @@ Derives from `Object`.
   - unsupported:
     - `DataSourceNullValue` (`#if WINFORMS_ORIGINAL`): Edits write back through the column's setters, which receive the edited value; map an empty entry to the data source's null there.
 
-### `DataGridViewRow` → `DataGridViewRow` (partial)
+### `DataGridViewColumnCollection` → `DataGridViewColumnCollection` (mapped)
+
+Derives from `BaseCollection`.
+
+- Properties:
+  - mapped: `Count`
+
+- Events:
+  - dropped:
+    - `CollectionChanged`: The grid's columns raise no change events; code that changes them repaints the grid itself.
+
+- Methods:
+  - mapped: `Add`, `AddRange`, `Insert`, `Remove`, `RemoveAt`, `Clear`, `Contains`, `IndexOf`
+
+### `DataGridViewRow` → `DataGridViewRow` (mapped)
 
 Derives from `DataGridViewBand`.
 
 - Properties:
   - mapped: `Cells`, `DataBoundItem`, `DataGridView`, `Index`, `IsNewRow`
   - mapped with a difference:
+    - `DefaultCellStyle`: A value kept with the row item: the row level of the style chain, over the grid's RowStyleSelector.
+    - `ErrorText`: Kept with the row item; it comes before the grid's RowErrorTextSelector.
+    - `Height`: Kept with the row item, at least 4 pixels; the row keeps the height the user drags it to.
     - `Selected`: Settable in FullRowSelect and RowHeaderSelect; selecting a row in the other modes throws, as in WinForms.
   - dropped:
     - `DividerHeight`: Rows have no divider of their own; the grid lines separate them.
-  - unsupported:
-    - `DefaultCellStyle` (`#if WINFORMS_ORIGINAL`): A row's style comes from the grid's RowStyleSelector over the row item.
-    - `ErrorText` (`#if WINFORMS_ORIGINAL`): A row's error text comes from the grid's RowErrorTextSelector or RowErrorTextNeeded.
-    - `Height` (`#if WINFORMS_ORIGINAL`): A row's height comes from the grid's RowHeightSelector over the row item, or RowHeight.
 
 ### `DataGridViewRowCollection` → `DataGridViewRowCollection` (mapped)
 
@@ -1748,12 +1762,14 @@ Derives from `Object`.
 Derives from `DataGridViewElement`.
 
 - Properties:
+  - mapped with a difference:
+    - `ReadOnly`: Kept with the row item; a read-only grid reads true for every row, as in WinForms.
+    - `Resizable` (enum): Kept with the row item; NotSet follows the grid's AllowUserToResizeRows.
+    - `Tag`: Kept with the row item, so it follows the item through sorting.
+    - `Visible`: Kept with the row item, so it follows the item through sorting.
   - unsupported:
     - `ContextMenuStrip` (`#if WINFORMS_ORIGINAL`): Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip.
-    - `Frozen` (`#if WINFORMS_ORIGINAL`): Freeze columns through DataGridViewColumn.Frozen; rows do not freeze.
-    - `ReadOnly` (`#if WINFORMS_ORIGINAL`): Make cells read-only through the column's ReadOnly or ReadOnlyCellSelector over the row item.
-    - `Resizable` (`#if WINFORMS_ORIGINAL`): Row resizing is the grid's AllowUserToResizeRows; columns have their own Resizable.
-    - `Visible` (`#if WINFORMS_ORIGINAL`): Hide rows through the grid's RowHiddenSelector over the row item.
+    - `Frozen` (`#if WINFORMS_ORIGINAL`): Freeze columns through DataGridViewColumn.Frozen; rows do not freeze yet.
 
 ### `ChartElement` → `Hawkynt.NativeForms.Charting.ChartElement`
 

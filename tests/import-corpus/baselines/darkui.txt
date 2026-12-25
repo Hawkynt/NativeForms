@@ -418,11 +418,8 @@ DarkUI/Renderers/DarkToolStripRenderer.cs | OnRenderDropDownButtonBackground | N
 DarkUI/Renderers/DarkToolStripRenderer.cs | OnRenderItemImage | NeedsAttention | 1
 DarkUI/Renderers/DarkToolStripRenderer.cs | OnRenderSeparator | NeedsAttention | 1
 DarkUI/Renderers/DarkToolStripRenderer.cs | System.Windows.Forms | Adjusted | 1
-DarkUI/Win32/ControlScrollFilter.cs | CS0246 | NeedsAttention | 4
 DarkUI/Win32/ControlScrollFilter.cs | System.Windows.Forms | Adjusted | 1
-DarkUI/Win32/DockContentDragFilter.cs | CS0246 | NeedsAttention | 4
 DarkUI/Win32/DockContentDragFilter.cs | System.Windows.Forms | Adjusted | 1
-DarkUI/Win32/DockResizeFilter.cs | CS0246 | NeedsAttention | 4
 DarkUI/Win32/DockResizeFilter.cs | CS1929 | NeedsAttention | 1
 DarkUI/Win32/DockResizeFilter.cs | System.Windows.Forms | Adjusted | 1
 Example/Example.csproj | ../DarkUI/DarkUI.csproj | Mapped | 1
@@ -1607,7 +1604,6 @@ Example/Forms/MainForm.Designer.cs | this.toolStripStatusLabel6.Name | Mapped | 
 Example/Forms/MainForm.Designer.cs | this.toolStripStatusLabel6.Size | Mapped | 1
 Example/Forms/MainForm.Designer.cs | this.toolStripStatusLabel6.Spring | Mapped | 1
 Example/Forms/MainForm.Designer.cs | this.toolStripStatusLabel6.TextAlign | Mapped | 1
-Example/Forms/MainForm.cs | CS0117 | NeedsAttention | 3
 Example/Forms/MainForm.cs | CS1929 | NeedsAttention | 2
 Example/Forms/MainForm.cs | DockContentEventArgs | Adjusted | 1
 Example/Forms/MainForm.cs | System.Windows.Forms | Adjusted | 1
