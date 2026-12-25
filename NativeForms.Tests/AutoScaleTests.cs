@@ -265,4 +265,73 @@ internal sealed class AutoScaleTests {
 
     Assert.That(radio.Location, Is.EqualTo(new Point(x, y)), "the caption measured at realization is not an edge moving");
   }
+
+  /// <summary>Segoe UI 9 pt at 96 dpi as GDI measures it: the 52-letter alphabet 347 px wide, a 15 px line.</summary>
+  private static HeadlessBackend SegoeUi9() => new() { TextMeasure = (text, _) => text.Length == 52 ? new Size(347, 15) : new Size(7 * text.Length, 15) };
+
+  [TestCase(347, 7f)]
+  [TestCase(338, 6f)]
+  [TestCase(390, 8f)]
+  [TestCase(364, 7f)]
+  public void Font_mode_rounds_the_average_character_width_to_a_whole_pixel_as_Windows_Forms_does(int alphabetWidth, float expected) {
+    // #604: ContainerControl.GetFontAutoScaleDimensions rounds alphabet / 52 with Math.Round (to even):
+    // 347 / 52 = 6.67 -> 7, 338 / 52 = 6.5 -> 6, 390 / 52 = 7.5 -> 8.
+    var form = new Form { AutoScaleMode = AutoScaleMode.Font };
+    Application.Run(form, new HeadlessBackend { TextMeasure = (text, _) => new Size(text.Length == 52 ? alphabetWidth : 7, 15) });
+
+    Assert.That(form.CurrentAutoScaleDimensions, Is.EqualTo(new SizeF(expected, 15f)));
+  }
+
+  [Test]
+  public void Given_a_form_designed_at_6x13_under_Segoe_UI_9_then_it_scales_by_7_6_and_15_13_like_Windows_Forms() {
+    // #604, the corpus' EditingControlHosting form: a 628 x 441 client is 733 x 509 in Windows Forms.
+    var form = new Form { AutoScaleDimensions = new SizeF(6f, 13f), AutoScaleMode = AutoScaleMode.Font, ClientSize = new(628, 441) };
+
+    Application.Run(form, SegoeUi9());
+
+    Assert.Multiple(() => {
+      Assert.That(form.CurrentAutoScaleDimensions, Is.EqualTo(new SizeF(7f, 15f)));
+      Assert.That(form.ClientSize, Is.EqualTo(new Size(733, 509)));
+    });
+  }
+
+  [Test]
+  public void Given_a_form_designed_at_7x15_under_Segoe_UI_9_then_nothing_scales() {
+    var child = new Button { Bounds = new(12, 12, 75, 23) };
+    var form = new Form { AutoScaleDimensions = new SizeF(7f, 15f), AutoScaleMode = AutoScaleMode.Font, ClientSize = new(800, 450) };
+    form.Controls.Add(child);
+
+    Application.Run(form, SegoeUi9());
+
+    Assert.Multiple(() => {
+      Assert.That(form.ClientSize, Is.EqualTo(new Size(800, 450)));
+      Assert.That(child.Bounds, Is.EqualTo(new Rectangle(12, 12, 75, 23)));
+    });
+  }
+
+  [Test]
+  public void A_child_scales_its_location_and_size_each_rounded_on_its_own_like_Windows_Forms() {
+    // Control.GetScaledBounds: X, Y, width and height each (int)Math.Round(value * factor) in float.
+    // 10 * 7 / 6 = 11.67 -> 12 and 10 * 15 / 13 = 11.54 -> 12 for both the location and the size, where
+    // scaling the far edges instead (20 * 7 / 6 = 23.33 -> 23) would have left the child 11 x 11.
+    var child = new Panel { Bounds = new(10, 10, 10, 10) };
+    var form = new Form { AutoScaleDimensions = new SizeF(6f, 13f), AutoScaleMode = AutoScaleMode.Font, ClientSize = new(300, 200) };
+    form.Controls.Add(child);
+
+    Application.Run(form, SegoeUi9());
+
+    Assert.That(child.Bounds, Is.EqualTo(new Rectangle(12, 12, 12, 12)));
+  }
+
+  [Test]
+  public void Margins_and_paddings_round_half_to_even_like_Windows_Forms() {
+    // 3 * 1.5 = 4.5 -> 4 and 5 * 1.5 = 7.5 -> 8 (Math.Round's default), as Control.ScaleControl does.
+    var child = new Panel { Bounds = new(10, 20, 100, 30), Margin = new Padding(3), Padding = new Padding(5) };
+    Run(DpiForm(child), 1.5);
+
+    Assert.Multiple(() => {
+      Assert.That(child.Margin, Is.EqualTo(new Padding(4)));
+      Assert.That(child.Padding, Is.EqualTo(new Padding(8)));
+    });
+  }
 }

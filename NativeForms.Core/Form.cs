@@ -1034,7 +1034,8 @@ public partial class Form : Control {
   /// <summary>
   /// The dimensions of the display the form opens on, in the unit <see cref="AutoScaleMode"/> picks:
   /// <c>96 × scale</c> for <see cref="AutoScaleMode.Dpi"/>, the form font's average character width
-  /// (the alphabet's width ÷ 52) and line height for <see cref="AutoScaleMode.Font"/>. Empty without a
+  /// (the alphabet's width ÷ 52, rounded to a whole pixel as Windows Forms does) and line height for
+  /// <see cref="AutoScaleMode.Font"/>. Empty without a
   /// backend or for a mode that does not scale.
   /// </summary>
   public SizeF CurrentAutoScaleDimensions => this.MeasureAutoScale(this.ScaleBackend);
@@ -1087,9 +1088,12 @@ public partial class Form : Control {
         var dpi = (float)(96d * backend.GetDpiScale());
         return new(dpi, dpi);
       case AutoScaleMode.Font:
-        // The Windows Forms measure: the alphabet's width over its 52 letters, and the line height.
+        // The Windows Forms measure (ContainerControl.GetFontAutoScaleDimensions): the alphabet's width
+        // over its 52 letters, rounded to a whole pixel with Math.Round's default (half to even), and
+        // the line height. A fixed-pitch font's alphabet is 52 equal advances, so the rounded average
+        // is the tmAveCharWidth Windows Forms reads for one.
         var size = backend.MeasureText(AutoScaleAlphabet, this.Font);
-        return new(size.Width / (float)AutoScaleAlphabet.Length, size.Height);
+        return new((int)Math.Round(size.Width / (float)AutoScaleAlphabet.Length), size.Height);
       default:
         return SizeF.Empty;
     }
