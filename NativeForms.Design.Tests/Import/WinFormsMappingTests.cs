@@ -58,6 +58,36 @@ internal sealed class WinFormsMappingTests {
     Assert.That(problems, Is.Empty, string.Join(Environment.NewLine, problems));
   }
 
+  [TestCase("DataGridViewColumn")]
+  [TestCase("DataGridViewTextBoxColumn")]
+  [TestCase("DataGridViewCheckBoxColumn")]
+  [TestCase("DataGridViewComboBoxColumn")]
+  [TestCase("DataGridViewButtonColumn")]
+  [TestCase("DataGridViewImageColumn")]
+  [TestCase("DataGridViewLinkColumn")]
+  public void Given_AGridColumnType_Then_TheTableDescribesWhatItsMembersBecome(string column) {
+    // The rewriter makes every designer column a toolkit DataGridViewColumn of the matching Kind; the table says so.
+    var type = Mapping.FindType(column);
+    var members = Mapping.Effective(column, static t => t.Properties).Select(static p => p.Source).ToHashSet();
+
+    Assert.Multiple(() => {
+      Assert.That(type?.Target, Is.EqualTo("DataGridViewColumn"));
+      Assert.That(type!.Note, Is.Not.Empty);
+      Assert.That(members, Is.SupersetOf(new[] {
+        "HeaderText", "Name", "Width", "ValueType", "DataPropertyName", "ReadOnly", "Visible", "SortMode", "AutoSizeMode",
+        "DefaultCellStyle", "FillWeight", "MinimumWidth", "Frozen",
+      }));
+      Assert.That(Mapping.FindProperty(column, "Frozen")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "columns freeze; only rows do not yet");
+    });
+  }
+
+  [Test]
+  public void Given_AComboBoxColumn_Then_ItsChoiceMembersPointAtTheSelectors() {
+    foreach (var member in new[] { "DataSource", "DisplayMember", "ValueMember", "Items" })
+      Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", member), Has.Property("Kind").EqualTo(WinFormsMemberKind.Unsupported)
+          .And.Property("Note").Contains("Selector").Or.Property("Note").Contains("ValueSetter"), member);
+  }
+
   [Test]
   public void Given_AMemberOnlyCodeSets_Then_ItMapsWithoutACatalogEntry() {
     // CurrentCell is settable but hidden from the WinForms designer; the toolkit's is not catalogued either.

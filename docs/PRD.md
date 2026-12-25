@@ -3501,6 +3501,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       getter without a catalog entry, and so does one only code sets (`CurrentCell`, hidden from the designer); a
       member WinForms sets needs a toolkit setter (`WinFormsMappingTests.Given_AGetterOnlyMember…`,
       `…Given_AMemberOnlyCodeSets…`, `…Given_ASettableMemberOntoAGetterOnlyOne…`).
+- [x] Grid column types (#449): `DataGridViewColumn` and the text box, check box, combo box, button, image and link
+      columns have entries onto the toolkit `DataGridViewColumn`, describing the rewriter's unbound column of the
+      matching `Kind`; header, size, sort, style, frozen and `ValueType` members carry over, the ones bound by name
+      (`DataPropertyName`, the combo box's `DataSource`/`DisplayMember`/`ValueMember`/`Items`) are unsupported with
+      the selector to use (`WinFormsMappingTests.Given_AGridColumnType…`, `…Given_AComboBoxColumn…`).
 - [x] `docs/winforms-import.md` generated from the table (mapped, partial, unsupported per type, with
       properties and events, and the missing types); a test fails when it is stale.
 - [x] Follow-up issues for the NativeForms controls the table lists as missing (#347 to #354).

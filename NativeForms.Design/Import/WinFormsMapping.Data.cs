@@ -799,6 +799,90 @@ public sealed partial class WinFormsMapping {
         Drop("DividerHeight", "Rows have no divider of their own; the grid lines separate them."),
       ],
     },
+    // The column types: the rewriter turns `new DataGridViewXxxColumn()` into an unbound DataGridViewColumn of the
+    // matching Kind; the members below then carry over (or not) as on any other object.
+    Map("DataGridViewColumn", "DataGridViewBand", "DataGridViewColumn") with {
+      Note = "One toolkit class covers every column type; DataGridViewColumnKind picks how the cells render and edit. A designer column becomes an unbound column (new DataGridViewColumn(\"\") with its Kind) that shows its cell of an unbound row until its ValueSelector is set.",
+      Properties = [
+        ..Same("DisplayIndex", "FillWeight", "HeaderText", "MinimumWidth", "Name", "ReadOnly", "Width"),
+        SameWith("ValueType", "The type a text edit converts to; set by hand, as the toolkit does not read it from the bound member."),
+        SameWith("Frozen", "Frozen columns form the leading display run and stay put while the rest scroll."),
+        SameWith("DefaultCellStyle", "A value: the column level of the style chain."),
+        Enum("AutoSizeMode") with { Note = "NotSet and None both follow the grid's AutoSizeColumnsMode; the header and displayed-cell modes measure the visible rows, as AllCells does." },
+        Enum("Resizable") with { Note = "NotSet follows the grid's AllowUserToResizeColumns." },
+        Enum("SortMode"),
+        Unsupported("DataPropertyName", WinFormsFallback.ConditionalCode, "Columns bind through the reflection-free ValueSelector (and TextSetter or ValueSetter for edits), not by member name."),
+        Unsupported("Visible", WinFormsFallback.ConditionalCode, "Columns always show; remove the column from Columns to hide it."),
+        Unsupported("Tag", WinFormsFallback.ConditionalCode, "A column keeps no data of the caller's own; keep it beside the column."),
+        Unsupported("ToolTipText", WinFormsFallback.ConditionalCode, "Header cells show no tooltip; the column's TooltipSelector gives the cells theirs."),
+        Drop("DividerWidth", "Columns have no divider of their own; the grid lines separate them."),
+        Unsupported("CellTemplate", WinFormsFallback.ConditionalCode, "The grid keeps no cell objects; the column's Kind and selectors stand for the template."),
+        Unsupported("HeaderCell", WinFormsFallback.ConditionalCode, "The header is painted from HeaderText; there is no header cell object."),
+      ],
+    },
+    Map("DataGridViewTextBoxColumn", "DataGridViewColumn", "DataGridViewColumn") with {
+      Note = "Kind Text: the cell edits in a TextBox through TextSetter, or ValueSetter with ValueType.",
+      Properties = [
+        Enum("SortMode") with { Note = "Columns default to NotSortable in the toolkit (WinForms text columns: Automatic); set it to Automatic to keep header-click sorting." },
+        Unsupported("MaxInputLength", WinFormsFallback.ConditionalCode, "Limit the text in EditingControlShowing through the editor's MaxLength."),
+      ],
+    },
+    Map("DataGridViewCheckBoxColumn", "DataGridViewColumn", "DataGridViewColumn") with {
+      Note = "Kind Check: the cell reads CheckedSelector and writes CheckedSetter.",
+      Properties = [
+        Unsupported("ThreeState", WinFormsFallback.ConditionalCode, "Check cells have two states."),
+        Unsupported("TrueValue", WinFormsFallback.ConditionalCode, "CheckedSelector and CheckedSetter convert between the row's value and the check state."),
+        Unsupported("FalseValue", WinFormsFallback.ConditionalCode, "CheckedSelector and CheckedSetter convert between the row's value and the check state."),
+        Unsupported("IndeterminateValue", WinFormsFallback.ConditionalCode, "Check cells have two states."),
+        Drop("FlatStyle", "The check box is painted in the platform's own theme."),
+      ],
+    },
+    Map("DataGridViewComboBoxColumn", "DataGridViewColumn", "DataGridViewColumn") with {
+      Note = "Kind ComboBox: the cell offers the choices of ItemsSelector, shown through ItemDisplaySelector, and writes the pick through ValueSetter.",
+      Properties = [
+        Unsupported("DataSource", WinFormsFallback.ConditionalCode, "Return the choices from the column's ItemsSelector."),
+        Unsupported("DisplayMember", WinFormsFallback.ConditionalCode, "Name a choice through the column's ItemDisplaySelector."),
+        Unsupported("ValueMember", WinFormsFallback.ConditionalCode, "Store the member of the picked choice in the column's ValueSetter."),
+        Unsupported("Items", WinFormsFallback.ConditionalCode, "Return a cached list of the choices from the column's ItemsSelector."),
+        Unsupported("AutoComplete", WinFormsFallback.ConditionalCode, "The choice popup does not complete typed text."),
+        Unsupported("DisplayStyle", WinFormsFallback.ConditionalCode, "The cell shows the drop-down button while it is current."),
+        Unsupported("DisplayStyleForCurrentCellOnly", WinFormsFallback.ConditionalCode, "The cell shows the drop-down button while it is current."),
+        Unsupported("DropDownWidth", WinFormsFallback.ConditionalCode, "The popup is as wide as the cell."),
+        Unsupported("MaxDropDownItems", WinFormsFallback.ConditionalCode, "The popup's height follows the number of choices."),
+        Unsupported("Sorted", WinFormsFallback.ConditionalCode, "Return the choices sorted from ItemsSelector."),
+        Drop("FlatStyle", "The cell is painted in the platform's own theme."),
+      ],
+    },
+    Map("DataGridViewButtonColumn", "DataGridViewColumn", "DataGridViewColumn") with {
+      Note = "Kind Button: the cell paints a push button captioned with its value; a press raises CellContentClick.",
+      Properties = [
+        Unsupported("Text", WinFormsFallback.ConditionalCode, "The caption is the cell's value; return the fixed text from the column's ValueSelector."),
+        Unsupported("UseColumnTextForButtonValue", WinFormsFallback.ConditionalCode, "The caption is the cell's value; return the fixed text from the column's ValueSelector."),
+        Drop("FlatStyle", "The button is painted in the platform's own theme."),
+      ],
+    },
+    Map("DataGridViewImageColumn", "DataGridViewColumn", "DataGridViewColumn") with {
+      Note = "Kind MultiImage: the cell paints the images of ImagesSelector.",
+      Properties = [
+        Unsupported("Image", WinFormsFallback.ConditionalCode, "Return the image from the column's ImagesSelector."),
+        Unsupported("Icon", WinFormsFallback.ConditionalCode, "Return the image from the column's ImagesSelector."),
+        Unsupported("ValuesAreIcons", WinFormsFallback.ConditionalCode, "Images are IImage values, whatever their source."),
+        Unsupported("ImageLayout", WinFormsFallback.ConditionalCode, "Size the images through the column's ImageSize and ImageScaling."),
+        Unsupported("Description", WinFormsFallback.ConditionalCode, "Give the cells an accessible text through the column's TooltipSelector."),
+      ],
+    },
+    Map("DataGridViewLinkColumn", "DataGridViewColumn", "DataGridViewColumn") with {
+      Note = "Kind Link: the cell paints its value as a link; a click raises CellContentClick.",
+      Properties = [
+        Unsupported("Text", WinFormsFallback.ConditionalCode, "The link text is the cell's value; return the fixed text from the column's ValueSelector."),
+        Unsupported("UseColumnTextForLinkValue", WinFormsFallback.ConditionalCode, "The link text is the cell's value; return the fixed text from the column's ValueSelector."),
+        Drop("LinkColor", "Links take the theme's link colour."),
+        Drop("ActiveLinkColor", "Links take the theme's link colour."),
+        Drop("VisitedLinkColor", "Links take the theme's link colour."),
+        Drop("LinkBehavior", "Links are painted the platform's way."),
+        Drop("TrackVisitedState", "Links keep no visited state."),
+      ],
+    },
     Map("DataGridViewCell", "DataGridViewElement", "DataGridViewCell") with {
       Properties = [
         ..Same("ColumnIndex", "DataGridView", "FormattedValue", "OwningColumn", "OwningRow", "RowIndex"),
@@ -1566,6 +1650,8 @@ public sealed partial class WinFormsMapping {
     EnumMap("DataGridViewSelectionMode", "DataGridViewSelectionMode", "CellSelect", "FullRowSelect", "FullColumnSelect", "RowHeaderSelect", "ColumnHeaderSelect"),
     EnumMap("DataGridViewTriState", "DataGridViewTriState", "NotSet", "True", "False"),
     EnumMap("DataGridViewAutoSizeColumnsMode", "DataGridViewAutoSizeColumnMode", "None", "ColumnHeader=", "AllCellsExceptHeader=AllCells", "AllCells", "DisplayedCellsExceptHeader=AllCells", "DisplayedCells=AllCells", "Fill"),
+    EnumMap("DataGridViewAutoSizeColumnMode", "DataGridViewAutoSizeColumnMode", "NotSet=None", "None", "ColumnHeader=AllCells", "AllCellsExceptHeader=AllCells", "AllCells", "DisplayedCellsExceptHeader=AllCells", "DisplayedCells=AllCells", "Fill"),
+    EnumMap("DataGridViewColumnSortMode", "DataGridViewColumnSortMode", "NotSortable", "Automatic", "Programmatic=NotSortable"),
     EnumMap("DataGridViewClipboardCopyMode", "DataGridViewClipboardCopyMode", "Disable", "EnableWithAutoHeaderText", "EnableWithoutHeaderText", "EnableAlwaysIncludeHeaderText"),
     EnumMap("DataGridViewEditMode", "DataGridViewEditMode", "EditOnEnter", "EditOnKeystroke=EditOnKeystrokeOrF2", "EditOnKeystrokeOrF2", "EditOnF2=EditOnKeystrokeOrF2", "EditProgrammatically"),
     EnumMap("DateTimePickerFormat", "DateTimePickerFormat", "Long", "Short", "Time", "Custom"),
