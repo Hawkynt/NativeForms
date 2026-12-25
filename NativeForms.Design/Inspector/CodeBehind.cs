@@ -84,6 +84,19 @@ public static class CodeBehind {
     return null;
   }
 
+  /// <summary>The right-most identifier of the designed type's base class (<c>Form</c> for <c>System.Windows.Forms.Form</c>), or <see langword="null"/> when no part in the file names one.</summary>
+  internal static string? BaseTypeName(string? text, DesignTypeHeader header) {
+    ArgumentNullException.ThrowIfNull(header);
+    if (string.IsNullOrEmpty(text))
+      return null;
+
+    foreach (var part in Parts(Parse(text), header))
+      if (part.BaseList?.Types.FirstOrDefault()?.Type is { } type)
+        return DesignValue.LastIdentifier(type);
+
+    return null;
+  }
+
   /// <summary>Every member name the designed type declares in a file (fields, properties, methods, events, nested types).</summary>
   /// <param name="text">The file's text, or <see langword="null"/> when it does not exist.</param>
   /// <param name="header">The designed type.</param>

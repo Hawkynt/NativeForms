@@ -19,6 +19,7 @@ internal sealed partial class ProjectConversion {
   private readonly WinFormsMappingSources _mappings;
   private bool _usesCompat;
   private bool _usesCharting;
+  private bool _netFramework;
 
   internal ProjectConversion(string root, string project, MigrationReport report, string? packageVersion = null, ImportSolution? solution = null,
       WinFormsMappingSources? mappings = null) {
@@ -52,6 +53,7 @@ internal sealed partial class ProjectConversion {
       _xml.DescendantsAndSelf().Attributes().Where(a => a.IsNamespaceDeclaration && a.Value == ns.NamespaceName).Remove();
     }
 
+    _netFramework = TargetsNetFramework(_xml, legacy);
     var winForms = _xml.Descendants("UseWindowsForms").Any(IsTrue) || _xml.Descendants("Reference").Any(e => Include(e).Split(',')[0] == "System.Windows.Forms");
     var executable = _xml.Descendants("OutputType").Any(e => e.Value.ToLowerInvariant() is "exe" or "winexe");
     var usesToolkit = winForms || executable || _xml.Descendants("Compile").Any(c => c.Element("SubType")?.Value is "Form" or "UserControl");
@@ -138,6 +140,19 @@ internal sealed partial class ProjectConversion {
 
   [System.Text.RegularExpressions.GeneratedRegex(@"AssemblyVersion(Attribute)?\s*\(\s*""[^""]*\*")]
   private static partial System.Text.RegularExpressions.Regex WildcardVersion();
+
+  /// <summary>
+  /// Whether the project ran on .NET Framework: a project without an SDK always did; an SDK project when
+  /// its first target framework, the one Visual Studio designs against, is <c>net20</c> to <c>net481</c>.
+  /// </summary>
+  private static bool TargetsNetFramework(XElement xml, bool legacy) {
+    if (legacy)
+      return true;
+
+    var frameworks = xml.Descendants().FirstOrDefault(e => e.Name.LocalName is "TargetFramework" or "TargetFrameworks")?.Value;
+    var first = frameworks?.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault() ?? "";
+    return first.Length is >= 5 and <= 6 && first.StartsWith("net", StringComparison.OrdinalIgnoreCase) && first.Skip(3).All(char.IsAsciiDigit);
+  }
 
   private bool ExplicitSources => _properties.Elements("EnableDefaultCompileItems").Concat(_xml.Descendants("EnableDefaultCompileItems"))
     .Any(e => e.Value.Equals("false", StringComparison.OrdinalIgnoreCase))

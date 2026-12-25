@@ -1918,6 +1918,19 @@ reference by project GUID a `ProjectReference` to the project in the imported tr
 references and GUIDs not found are reported. From there the project converts like any legacy one. Its
 forms have no `.Designer.cs` yet; the converter's split of single-file forms gives them one.
 
+A form designed on .NET Framework ran in Microsoft Sans Serif 8.25 pt, the default font there; .NET
+Core 3.0 changed the default to Segoe UI 9 pt. The form's `AutoScaleDimensions` (usually `6×13`) were
+measured in the old font, so under any other font `AutoScaleMode.Font` scales the whole form, about
+11 % wider and 15 % taller. When a project ran on .NET Framework (a project without an SDK, or an SDK
+project whose first target framework is `net20` to `net481`), the importer writes that font out on
+each form that does not set `Font` itself, as Microsoft's migration advice does with
+`Application.SetDefaultFont`, and reports it as adjusted. That includes forms on a third-party base
+such as `MetroForm`, which ran in the same default. A form derived from another form of the project,
+and a user control, inherits the font from its base or from the form it sits on, as before. A per-form
+assignment rather than an application-wide default keeps the toolkit's own default the platform
+theme's, survives in the designer, and also covers forms in class libraries. Projects that already
+target .NET are left alone.
+
 ### Third-party controls
 
 Controls from vendor suites come in through mapping files, which name the toolkit type each vendor type
