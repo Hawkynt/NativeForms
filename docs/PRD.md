@@ -648,6 +648,10 @@ strategy (may differ per platform; note exceptions inline).
         disposed, so no container re-realizes, routes input to, or re-adds a gone peer
 - [~] `Form` (native) — title, client area, close event, Show *(realize/show done; below pending)*
   - [x] Realize + show + close event
+  - [x] A modeless form whose window closed releases its peer tree after `FormClosed`, as `ShowDialog` does
+        after its loop: no stale widget is written to later (a theme change crashed the GTK suite in
+        `gtk_widget_override_color`), and `Show` opens a new window (#649, `FormLifecycleTests`,
+        `GtkClosedFormTests`)
   - [x] Win32 client area erases in the dialog face (`COLOR_BTNFACE`, `SystemColors.Control`) when no
         `BackColor` is set, the colour the stock labels and group boxes on it assume, also around a
         `BackgroundImage`; a set `BackColor` still wins (#603, `Win32FormBackgroundTests`)

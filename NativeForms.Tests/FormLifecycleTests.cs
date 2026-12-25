@@ -144,6 +144,78 @@ internal sealed class FormLifecycleTests {
   }
 
   [Test]
+  public void A_closed_modeless_form_releases_the_peers_of_its_window() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    var button = new Button { Text = "OK" };
+    form.Controls.Add(button);
+    Application.Run(form, backend);
+    var window = (HeadlessWindowPeer)form.WindowPeer!;
+    var child = (HeadlessPeer)button.Peer!;
+
+    form.Close();
+
+    Assert.Multiple(() => {
+      Assert.That(form.WindowPeer, Is.Null, "the native window is gone, so the form is unrealized");
+      Assert.That(button.Peer, Is.Null, "the children went with the window");
+      Assert.That(window.DisposeCount, Is.EqualTo(1));
+      Assert.That(child.DisposeCount, Is.EqualTo(1));
+    });
+  }
+
+  [Test]
+  public void A_user_close_releases_the_peers_too_after_FormClosed_saw_them() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    var realizedAtClosed = false;
+    form.FormClosed += (_, _) => realizedAtClosed = form.WindowPeer is not null;
+    Application.Run(form, backend);
+    var window = backend.Created.OfType<HeadlessWindowPeer>().Single();
+
+    window.Close();
+
+    Assert.Multiple(() => {
+      Assert.That(realizedAtClosed, Is.True, "FormClosed still sees the live form");
+      Assert.That(form.WindowPeer, Is.Null);
+    });
+  }
+
+  [Test]
+  public void A_closed_modeless_form_shows_again_on_a_new_window() {
+    var backend = new HeadlessBackend();
+    var main = new Form();
+    var extra = new Form();
+    HeadlessWindowPeer? first = null;
+    HeadlessWindowPeer? second = null;
+    backend.RunAction = () => {
+      extra.Show();
+      first = (HeadlessWindowPeer)extra.WindowPeer!;
+      extra.Close();
+      extra.Show();
+      second = (HeadlessWindowPeer?)extra.WindowPeer;
+    };
+
+    Application.Run(main, backend);
+
+    Assert.Multiple(() => {
+      Assert.That(second, Is.Not.Null.And.Not.SameAs(first));
+      Assert.That(second!.Shown, Is.True);
+    });
+  }
+
+  [Test]
+  public void A_vetoed_close_keeps_the_peers() {
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    form.FormClosing += (_, e) => e.Cancel = true;
+    Application.Run(form, backend);
+
+    form.Close();
+
+    Assert.That(form.WindowPeer, Is.Not.Null);
+  }
+
+  [Test]
   public void ClientSize_mirrors_Size_until_peers_report_nonclient_metrics() {
     var form = new Form { Bounds = new(0, 0, 300, 200) };
     Assert.That(form.ClientSize, Is.EqualTo(new Size(300, 200)));

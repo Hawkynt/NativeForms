@@ -1310,6 +1310,13 @@ public partial class Form : Control {
     var reason = _closingReason == CloseReason.None ? CloseReason.UserClosing : _closingReason;
     _closingReason = CloseReason.None;
     this.OnFormClosed(new FormClosedEventArgs(reason));
+
+    // A modeless window is gone once it closed, and the native children with it: the form lets its
+    // peers go, as ShowDialog does after its loop, so nothing writes into destroyed widgets later (an
+    // application theme change, a property set) and Show opens a new window. A modal window is only
+    // hidden here; ShowDialog releases it when its loop returns.
+    if (!_modal)
+      this.DisposePeerTree();
   }
 
   /// <summary>

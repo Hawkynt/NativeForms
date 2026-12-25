@@ -17,14 +17,17 @@ internal sealed class FormOwnerTests {
     var backend = new HeadlessBackend();
     var main = new Form();
     var tool = new Form { Owner = main };
+    Hawkynt.NativeForms.Backends.IWindowPeer? owner = null, mainWindow = null;
     backend.RunAction = () => {
       tool.Show();
+      owner = PeerOf(tool).LastOwner;
+      mainWindow = main.WindowPeer;
       tool.Close();
     };
 
     Application.Run(main, backend);
 
-    Assert.That(PeerOf(tool).LastOwner, Is.SameAs(main.WindowPeer));
+    Assert.That(owner, Is.Not.Null.And.SameAs(mainWindow));
   }
 
   [Test]
