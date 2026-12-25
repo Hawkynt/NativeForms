@@ -44,12 +44,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 1312 |
+| native | 1316 |
 | translate | 51 |
 | compat | 2 |
 | drop | 78 |
-| unsupported | 93 |
-| not mapped yet | 94 |
+| unsupported | 92 |
+| not mapped yet | 91 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -72,7 +72,7 @@ only where its behaviour is clear.
 | `DataGridTableStyle` | `DataGridView` | partial | 13/21 | 0/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
 | `DataGridTextBoxColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
-| `DataGridView` | `DataGridView` | partial | 50/50 | 59/117 |
+| `DataGridView` | `DataGridView` | partial | 50/50 | 62/117 |
 | `DataGridViewButtonColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
 | `DataGridViewCell` | `DataGridViewCell` | partial | 7/10 | – |
 | `DataGridViewCellCollection` | `DataGridViewCellCollection` | mapped | 1/1 | 1/1 |
@@ -540,6 +540,7 @@ Derives from `Control`.
   - mapped with a difference:
     - `CancelRowEdit`: Raised in every mode, when cancelling the first edit of a row the new row added removes that row again.
     - `CellFormatting`: e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint.
+    - `CellPainting`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.CellBounds, e.CellStyle, e.Value, e.FormattedValue, e.State, e.Handled and PaintBackground/PaintContent/Paint carry over. A header cell paints whole for any part.
     - `CellParsing`: A value the handler parsed (ParsingApplied), or the text converted to the column's ValueType, is stored through its ValueSetter; otherwise the text goes to its TextSetter.
     - `ColumnDividerDoubleClick`: e.ColumnIndex, e.Button, e.Modifiers and e.Handled are passed; the pointer position is not.
     - `ColumnHeadersHeightSizeModeChanged` (→ `ColumnHeaderHeightSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
@@ -548,11 +549,13 @@ Derives from `Control`.
     - `EditingControlShowing`: e.CellStyle is a struct returned by reference; the font, colours and alignment it ends with reach the editor.
     - `RowDividerDoubleClick`: e.RowIndex, e.Button, e.Modifiers and e.Handled are passed; the pointer position is not.
     - `RowHeadersWidthSizeModeChanged` (→ `RowHeaderWidthSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
+    - `RowPostPaint`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.RowBounds and the Paint… methods carry over.
+    - `RowPrePaint`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.RowBounds, e.PaintParts, e.Handled and the Paint… methods carry over.
     - `SortCompare`: Raised in every grid that is not virtual, bound or not; a column's SortComparison decides without asking.
     - `UserAddedRow`: e.RowIndex and e.Item stand for e.Row.
     - `UserDeletedRow`: e.RowIndex and e.Item stand for e.Row.
     - `UserDeletingRow`: e.RowIndex and e.Item stand for e.Row.
-  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellLeave`, `CellPainting`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `DataSourceChanged`, `EditModeChanged`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowHeaderCellChanged`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowUnshared`, `Scroll`
+  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellLeave`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `DataSourceChanged`, `EditModeChanged`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowHeaderCellChanged`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowStateChanged`, `RowUnshared`, `Scroll`
 
 - Methods:
   - mapped: `Columns.Add`, `Rows.Add`, `Rows.Insert`, `Rows.Remove`, `Rows.RemoveAt`, `Rows.Clear`, `ClearSelection`, `SelectAll`, `AutoResizeColumn`, `AutoResizeRow`
@@ -1869,13 +1872,13 @@ Derives from `DataGridViewElement`.
 
 - Properties:
   - mapped with a difference:
+    - `Frozen`: A frozen row freezes every row above it; frozen rows are counted in display order.
     - `ReadOnly`: Kept with the row item; a read-only grid reads true for every row, as in WinForms.
     - `Resizable` (enum): Kept with the row item; NotSet follows the grid's AllowUserToResizeRows.
     - `Tag`: Kept with the row item, so it follows the item through sorting.
     - `Visible`: Kept with the row item, so it follows the item through sorting.
   - unsupported:
     - `ContextMenuStrip` (`#if WINFORMS_ORIGINAL`): Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip.
-    - `Frozen` (`#if WINFORMS_ORIGINAL`): Freeze columns through DataGridViewColumn.Frozen; rows do not freeze yet.
 
 ### `ChartElement` → `Hawkynt.NativeForms.Charting.ChartElement`
 
