@@ -2,15 +2,11 @@ CustomControl1.Designer.cs | CS1061 | NeedsAttention | 1
 CustomControl1.Designer.cs | Dispose | Adjusted | 1
 CustomControl1.Designer.cs | components | Mapped | 1
 CustomControl1.Designer.cs | source | Form | 1
-CustomControl1.cs | CS0246 | NeedsAttention | 1
-CustomControl2.Designer.cs | CS0534 | NeedsAttention | 1
 CustomControl2.Designer.cs | CS1061 | NeedsAttention | 1
 CustomControl2.Designer.cs | Dispose | Adjusted | 1
 CustomControl2.Designer.cs | components | Mapped | 1
 CustomControl2.Designer.cs | source | Form | 1
-CustomControl2.cs | CS0115 | NeedsAttention | 2
-CustomControl2.cs | CS0117 | NeedsAttention | 1
-CustomControl2.cs | CS0534 | NeedsAttention | 1
+CustomControl2.cs | Control | Adjusted | 1
 CustomControl2.cs | System.Windows.Forms | Adjusted | 1
 CustomControlProject.csproj | CustomControl1.Designer.cs | Adjusted | 1
 CustomControlProject.csproj | CustomControl1.resx | Adjusted | 1
@@ -27,7 +23,7 @@ CustomControlProject.csproj | Project | Adjusted | 1
 CustomControlProject.csproj | TargetFramework | Adjusted | 1
 CustomControlProject.csproj | UseWindowsForms | Adjusted | 1
 CustomControlProject.csproj | app.manifest | Adjusted | 1
-CustomControlProject.csproj | build | Failed | 1
+CustomControlProject.csproj | build | Succeeded | 1
 CustomControlProject.csproj | forms | 3 | 1
 Form1.Designer.cs | AutoScaleDimensions | Mapped | 1
 Form1.Designer.cs | AutoScaleMode | Mapped | 1
@@ -56,5 +52,4 @@ Form1.Designer.cs | placeholder | CustomControl1 | 1
 Form1.Designer.cs | source | CustomControl1 | 1
 Form1.Designer.cs | source | Form | 1
 Program.cs | Application.Run | Adjusted | 1
-Program.cs | CS0246 | NeedsAttention | 2
 Program.cs | Initialize | Adjusted | 1

@@ -1,5 +1,3 @@
-Form1.cs | CS0103 | NeedsAttention | 74
-Form1.cs | CS0246 | NeedsAttention | 78
 Form1.cs | System.Windows.Forms | Adjusted | 1
 Program.cs | Application.Run | Adjusted | 1
 Program.cs | EnableVisualStyles | Adjusted | 1
@@ -14,5 +12,5 @@ TaskDialogDemo.csproj | Project | Adjusted | 1
 TaskDialogDemo.csproj | TargetFramework | Adjusted | 1
 TaskDialogDemo.csproj | UseWindowsForms | Adjusted | 1
 TaskDialogDemo.csproj | app.manifest | Adjusted | 1
-TaskDialogDemo.csproj | build | Failed | 1
+TaskDialogDemo.csproj | build | Succeeded | 1
 TaskDialogDemo.csproj | forms | 0 | 1

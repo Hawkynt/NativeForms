@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 81 |
-| partial | 13 |
+| mapped | 82 |
+| partial | 12 |
 | unsupported | 9 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1143 |
-| translate | 49 |
+| native | 1225 |
+| translate | 51 |
 | compat | 2 |
-| drop | 66 |
+| drop | 65 |
 | unsupported | 79 |
-| not mapped yet | 189 |
+| not mapped yet | 113 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -71,7 +71,7 @@ only where its behaviour is clear.
 | `DataGridTableStyle` | `DataGridView` | partial | 13/21 | 0/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
 | `DataGridTextBoxColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
-| `DataGridView` | `DataGridView` | partial | 34/42 | 36/117 |
+| `DataGridView` | `DataGridView` | partial | 39/43 | 44/117 |
 | `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
@@ -82,7 +82,7 @@ only where its behaviour is clear.
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
-| `Form` | `Form` | mapped | 36/36 | 23/23 |
+| `Form` | `Form` | mapped | 37/37 | 23/23 |
 | `Grid` | `Hawkynt.NativeForms.Charting.ChartGrid` | mapped | 5/5 | – |
 | `GroupBox` | `GroupBox` | mapped | 4/4 | 1/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
@@ -122,17 +122,17 @@ only where its behaviour is clear.
 | `SplitterPanel` | `Panel` | mapped | – | – |
 | `StatusBar` | `StatusStrip` | partial | 3/3 | 1/2 |
 | `StatusBarPanel` | `ToolStripStatusLabel` | partial | 7/11 | – |
-| `StatusStrip` | `StatusStrip` | mapped | 1/1 | – |
+| `StatusStrip` | `StatusStrip` | mapped | 2/2 | – |
 | `TabControl` | `TabControl` | mapped | 11/11 | 7/7 |
 | `TabPage` | `TabPage` | mapped | 4/4 | – |
 | `TableLayoutPanel` | `TableLayoutPanel` | mapped | 4/4 | 1/1 |
-| `TextBox` | `TextBox` | mapped | 10/10 | 1/1 |
+| `TextBox` | `TextBox` | mapped | 11/11 | 1/1 |
 | `ThreadExceptionDialog` | `ThreadExceptionDialog` | mapped | – | – |
 | `Timer` | `Timer` | mapped | 3/3 | 1/1 |
 | `Title` | `Hawkynt.NativeForms.Charting.ChartTitle` | mapped | 7/7 | – |
 | `ToolBar` | `ToolStrip` | partial | 9/11 | 2/3 |
 | `ToolBarButton` | `ToolStripButton` | mapped | 12/12 | – |
-| `ToolStrip` | `ToolStrip` | partial | 6/19 | 2/11 |
+| `ToolStrip` | `ToolStrip` | partial | 19/20 | 11/11 |
 | `ToolStripButton` | `ToolStripButton` | mapped | 3/3 | 2/2 |
 | `ToolStripComboBox` | `ToolStripComboBox` | mapped | 12/12 | 6/6 |
 | `ToolStripContainer` | – | unsupported | 0/9 | – |
@@ -152,7 +152,7 @@ only where its behaviour is clear.
 | `ToolTip` | `ToolTip` | mapped | 16/16 | 2/2 |
 | `TrackBar` | `TrackBar` | mapped | 10/10 | 4/4 |
 | `TreeView` | `TreeView` | mapped | 24/24 | 16/16 |
-| `UserControl` | `UserControl` | partial | 4/4 | 2/3 |
+| `UserControl` | `UserControl` | mapped | 4/4 | 3/3 |
 | `VScrollBar` | `VScrollBar` | mapped | – | – |
 | `WebBrowser` | `WebView` | mapped | 8/8 | 6/6 |
 
@@ -169,6 +169,28 @@ only where its behaviour is clear.
 | `ToolStripOverflowButton` | `#if WINFORMS_ORIGINAL` | Created by the tool strip itself, never designed. |
 | `ToolStripPanel` | placeholder | Part of ToolStripContainer. |
 | `ToolStripPanelRow` | `#if WINFORMS_ORIGINAL` | Part of ToolStripContainer. |
+
+## Defaults written out
+
+The WinForms designer leaves out every value that equals WinForms' default. Where NativeForms starts
+with another value, the importer writes WinForms' default into `InitializeComponent` for each control
+that does not set the member, so the form keeps its behaviour and the designer shows the value as set.
+A row with a condition applies only to a control that sets one of those members.
+
+| WinForms | Member | WinForms default, written out | NativeForms default | Only when set |
+| --- | --- | --- | --- | --- |
+| `ButtonBase` | `TextImageRelation` | `TextImageRelation.Overlay` | – | `Image`, `ImageIndex`, `ImageKey` |
+| `TabControl` | `Padding` → `ItemPadding` | `new System.Drawing.Point(6, 3)` | `(10, 3)` | – |
+| `TextBox` | `MaxLength` | `32767` | `0` | – |
+| `ComboBox` | `AutoCompleteSource` | `AutoCompleteSource.None` | `AutoCompleteSource.ListItems` | `AutoCompleteMode` |
+| `ComboBox` | `DropDownStyle` | `ComboBoxStyle.DropDown` | `ComboBoxStyle.DropDownList` | – |
+| `ListView` | `FullRowSelect` | `false` | `true` | – |
+| `ListView` | `HideSelection` | `false` | `true` | – |
+| `ListView` | `View` | `View.LargeIcon` | `ListViewView.Details` | – |
+| `TreeView` | `FullRowSelect` | `false` | `true` | – |
+| `DataGridView` | `MultiSelect` | `true` | `false` | – |
+| `ToolStrip` | `Dock` | `DockStyle.Top` | `DockStyle.None` | – |
+| `StatusStrip` | `Dock` | `DockStyle.Bottom` | `DockStyle.None` | – |
 
 ## Controls and components
 
@@ -299,7 +321,7 @@ Derives from `CommonDialog`.
 Derives from `ListControl`.
 
 - Properties:
-  - mapped: `AutoCompleteCustomSource` (through `AutoCompleteCustomSource.Add`), `AutoCompleteMode` (enum), `AutoCompleteSource` (enum), `DrawMode` (enum), `DropDownHeight`, `DropDownStyle` (enum), `DropDownWidth`, `FlatStyle` (enum), `IntegralHeight`, `ItemHeight`, `Items` (through `Items.Add`), `MaxDropDownItems`, `MaxLength`, `Sorted`
+  - mapped: `AutoCompleteCustomSource` (through `AutoCompleteCustomSource.Add`), `AutoCompleteMode` (enum), `AutoCompleteSource` (enum; WinForms default `System.Windows.Forms.AutoCompleteSource.None` written out), `DrawMode` (enum), `DropDownHeight`, `DropDownStyle` (enum; WinForms default `System.Windows.Forms.ComboBoxStyle.DropDown` written out), `DropDownWidth`, `FlatStyle` (enum), `IntegralHeight`, `ItemHeight`, `Items` (through `Items.Add`), `MaxDropDownItems`, `MaxLength`, `Sorted`
 
 - Events:
   - mapped: `DrawItem`, `DropDown`, `DropDownClosed`, `DropDownStyleChanged`, `MeasureItem`, `SelectedIndexChanged`, `SelectionChangeCommitted`, `TextUpdate`
@@ -482,22 +504,29 @@ Derives from `DataGridColumnStyle`. A text column.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AlternatingRowsDefaultCellStyle`, `AutoSizeRowsMode` (enum), `BackgroundColor`, `BorderStyle` (enum), `CellBorderStyle` (enum), `ColumnHeadersBorderStyle` (→ `ColumnHeaderBorderStyle`), `ColumnHeadersDefaultCellStyle` (→ `ColumnHeaderDefaultCellStyle`), `ColumnHeadersHeight` (→ `ColumnHeaderHeight`), `ColumnHeadersHeightSizeMode` (→ `ColumnHeaderHeightSizeMode`), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `DataSource`, `DefaultCellStyle`, `EditMode` (enum), `EnableHeadersVisualStyles`, `GridColor`, `MultiSelect`, `ReadOnly`, `RowHeadersBorderStyle` (→ `RowHeaderBorderStyle`), `RowHeadersDefaultCellStyle` (→ `RowHeaderDefaultCellStyle`), `RowHeadersVisible` (→ `ShowRowHeaders`), `RowHeadersWidth` (→ `RowHeaderWidth`), `RowHeadersWidthSizeMode` (→ `RowHeaderWidthSizeMode`), `RowTemplate`, `RowsDefaultCellStyle`, `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`, `VirtualMode`
+  - mapped: `AllowUserToDeleteRows`, `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AllowUserToResizeRows`, `AlternatingRowsDefaultCellStyle`, `AutoSizeRowsMode` (enum), `BackgroundColor`, `BorderStyle` (enum), `CellBorderStyle` (enum), `ColumnHeadersBorderStyle` (→ `ColumnHeaderBorderStyle`), `ColumnHeadersDefaultCellStyle` (→ `ColumnHeaderDefaultCellStyle`), `ColumnHeadersHeight` (→ `ColumnHeaderHeight`), `ColumnHeadersHeightSizeMode` (→ `ColumnHeaderHeightSizeMode`), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `DataSource`, `DefaultCellStyle`, `EditMode` (enum), `EnableHeadersVisualStyles`, `GridColor`, `MultiSelect` (WinForms default `true` written out), `ReadOnly`, `RowCount`, `RowHeadersBorderStyle` (→ `RowHeaderBorderStyle`), `RowHeadersDefaultCellStyle` (→ `RowHeaderDefaultCellStyle`), `RowHeadersVisible` (→ `ShowRowHeaders`), `RowHeadersWidth` (→ `RowHeaderWidth`), `RowHeadersWidthSizeMode` (→ `RowHeaderWidthSizeMode`), `RowTemplate`, `RowsDefaultCellStyle`, `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`, `VirtualMode`
   - mapped with a difference:
+    - `AllowUserToAddRows`: Typing into the new row adds the item NewItemFactory makes, or an object?[] row in an unbound grid; a bound grid shows the new row for a binding list that allows new items or with a NewItemFactory.
     - `Columns.AddRange` (→ `Columns.Add`): The columns are added one by one.
     - `DataMember`: Resolved as BindingSource.DataMember resolves it, through the data source's [Bindable] lookup; the rows are read when DataSource or DataMember is set.
-  - not mapped yet: `AllowUserToAddRows`, `AllowUserToDeleteRows`, `AllowUserToResizeRows`, `AutoSize`, `AutoSizeColumnsMode`, `ClipboardCopyMode`, `ScrollBars`, `SelectionMode`
+    - `SelectionMode` (enum): Selection stays row based; FullColumnSelect and ColumnHeaderSelect highlight the current cell, as CellSelect does.
+  - not mapped yet: `AutoSize`, `AutoSizeColumnsMode`, `ClipboardCopyMode`, `ScrollBars`
 
 - Events:
-  - mapped: `AlternatingRowsDefaultCellStyleChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyleChanged` (→ `ColumnHeaderBorderStyleChanged`), `ColumnHeadersDefaultCellStyleChanged` (→ `ColumnHeaderDefaultCellStyleChanged`), `ColumnHeadersHeightChanged` (→ `ColumnHeaderHeightChanged`), `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataMemberChanged`, `DefaultCellStyleChanged`, `GridColorChanged`, `RowErrorTextNeeded`, `RowHeadersBorderStyleChanged` (→ `RowHeaderBorderStyleChanged`), `RowHeadersDefaultCellStyleChanged` (→ `RowHeaderDefaultCellStyleChanged`), `RowHeadersWidthChanged` (→ `RowHeaderWidthChanged`), `RowValidated`, `RowValidating`, `RowsDefaultCellStyleChanged`, `SelectionChanged`
+  - mapped: `AlternatingRowsDefaultCellStyleChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyleChanged` (→ `ColumnHeaderBorderStyleChanged`), `ColumnHeadersDefaultCellStyleChanged` (→ `ColumnHeaderDefaultCellStyleChanged`), `ColumnHeadersHeightChanged` (→ `ColumnHeaderHeightChanged`), `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataBindingComplete`, `DataMemberChanged`, `DefaultCellStyleChanged`, `GridColorChanged`, `RowErrorTextNeeded`, `RowHeadersBorderStyleChanged` (→ `RowHeaderBorderStyleChanged`), `RowHeadersDefaultCellStyleChanged` (→ `RowHeaderDefaultCellStyleChanged`), `RowHeadersWidthChanged` (→ `RowHeaderWidthChanged`), `RowValidated`, `RowValidating`, `RowsAdded`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `SelectionChanged`
   - mapped with a difference:
+    - `CancelRowEdit`: Raised in every mode, when cancelling the first edit of a row the new row added removes that row again.
     - `CellFormatting`: e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint.
     - `CellParsing`: A value the handler parsed (ParsingApplied) is stored through the column's ValueSetter; otherwise the text goes to its TextSetter.
     - `ColumnHeadersHeightSizeModeChanged` (→ `ColumnHeaderHeightSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
     - `DataError`: Raised when a column's setter throws while an edit is stored. Without a handler the exception propagates where WinForms shows a message box.
+    - `DefaultValuesNeeded`: e.Item is the new row item, made by NewItemFactory; there is no e.Row.
     - `EditingControlShowing`: e.CellStyle is not passed; style the editor through e.Control.
     - `RowHeadersWidthSizeModeChanged` (→ `RowHeaderWidthSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
-  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CancelRowEdit`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellLeave`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnHeaderMouseDoubleClick`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `DataBindingComplete`, `DataSourceChanged`, `DefaultValuesNeeded`, `EditModeChanged`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerDoubleClick`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowHeaderCellChanged`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowUnshared`, `RowsAdded`, `RowsRemoved`, `Scroll`, `SortCompare`, `Sorted`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow`
+    - `UserAddedRow`: e.RowIndex and e.Item stand for e.Row.
+    - `UserDeletedRow`: e.RowIndex and e.Item stand for e.Row.
+    - `UserDeletingRow`: e.RowIndex and e.Item stand for e.Row.
+  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellLeave`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnHeaderMouseDoubleClick`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `DataSourceChanged`, `EditModeChanged`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerDoubleClick`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowHeaderCellChanged`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowUnshared`, `Scroll`, `SortCompare`, `Sorted`
 
 - Methods:
   - mapped: `Columns.Add`
@@ -601,9 +630,9 @@ Derives from `ContainerControl`.
     - `ShowIcon`: Off, only Win32 has a caption icon to hide; other window managers draw none.
     - `ShowInTaskbar`: An owned form has no taskbar button of its own either way (WinForms gives it one).
   - translated:
+    - `AutoScale` (set: `{target}.AutoScaleMode = ({value}) ? AutoScaleMode.Font : AutoScaleMode.None;`; read: `{target}.AutoScaleMode != AutoScaleMode.None`): The .NET 1.x scaling switch: false turns scaling off (AutoScaleMode.None).
+    - `AutoScaleBaseSize` (set: `{target}.AutoScaleMode = AutoScaleMode.Font; {target}.AutoScaleDimensions = new global::System.Drawing.SizeF({value.0} * 6F / 5F, {value.1});`; read: `new global::System.Drawing.Size((int)global::System.Math.Round({target}.AutoScaleDimensions.Width * 5F / 6F), (int){target}.AutoScaleDimensions.Height)`): The .NET 1.x font measure becomes AutoScaleDimensions with AutoScaleMode.Font, the width scaled by 6/5 from the pangram measure to the average character width (5 × 13, MS Sans Serif 8.25, becomes 6 × 13); in InitializeComponent the import writes the literal values.
     - `Menu` (set: `{value}.Dock = DockStyle.Top; {target}.Controls.Add({value});`; read: `global::System.Linq.Enumerable.FirstOrDefault(global::System.Linq.Enumerable.OfType<MenuStrip>({target}.Controls))`): The MainMenu becomes a MenuStrip docked at the top of the client area. In InitializeComponent the form grows by the strip's height and its other controls move down, so the layout keeps its place (#468).
-  - dropped:
-    - `AutoScaleBaseSize`: The .NET Framework 1.x scaling base; NativeForms scales at the form by AutoScaleMode and AutoScaleDimensions.
 
 - Events:
   - mapped: `Activated`, `AutoSizeChanged`, `AutoValidateChanged`, `Deactivate`, `DpiChanged`, `FormBorderColorChanged`, `FormCaptionBackColorChanged`, `FormCaptionTextColorChanged`, `FormClosed`, `FormClosing`, `FormCornerPreferenceChanged`, `HelpButtonClicked`, `InputLanguageChanged`, `InputLanguageChanging`, `Load`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `RightToLeftLayoutChanged`, `Shown`
@@ -710,7 +739,7 @@ Derives from `ListControl`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `Activation` (enum), `Alignment` (enum), `AllowColumnReorder`, `AutoArrange`, `BackgroundImageTiled`, `BorderStyle` (enum), `CheckBoxes`, `Columns` (through `Columns.Add`), `FullRowSelect`, `GridLines`, `GroupImageList`, `Groups` (through `Groups.Add`), `HeaderStyle` (enum), `HideSelection`, `HotTracking`, `HoverSelection`, `Items` (through `Items.Add`), `LabelEdit`, `LabelWrap`, `LargeImageList`, `MultiSelect`, `OwnerDraw`, `RightToLeftLayout`, `Scrollable`, `ShowGroups`, `ShowItemToolTips`, `SmallImageList`, `Sorting` (enum), `StateImageList`, `TileSize`, `View` (enum), `VirtualListSize`, `VirtualMode`
+  - mapped: `Activation` (enum), `Alignment` (enum), `AllowColumnReorder`, `AutoArrange`, `BackgroundImageTiled`, `BorderStyle` (enum), `CheckBoxes`, `Columns` (through `Columns.Add`), `FullRowSelect` (WinForms default `false` written out), `GridLines`, `GroupImageList`, `Groups` (through `Groups.Add`), `HeaderStyle` (enum), `HideSelection` (WinForms default `false` written out), `HotTracking`, `HoverSelection`, `Items` (through `Items.Add`), `LabelEdit`, `LabelWrap`, `LargeImageList`, `MultiSelect`, `OwnerDraw`, `RightToLeftLayout`, `Scrollable`, `ShowGroups`, `ShowItemToolTips`, `SmallImageList`, `Sorting` (enum), `StateImageList`, `TileSize`, `View` (enum; WinForms default `System.Windows.Forms.View.LargeIcon` written out), `VirtualListSize`, `VirtualMode`
 
 - Events:
   - mapped: `AfterLabelEdit`, `BeforeLabelEdit`, `CacheVirtualItems`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `GroupCollapsedStateChanged`, `GroupTaskLinkClick`, `ItemActivate`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `RetrieveVirtualItem`, `RightToLeftLayoutChanged`, `SearchForVirtualItem`, `SelectedIndexChanged`, `VirtualItemsSelectionRangeChanged`
@@ -1060,7 +1089,7 @@ Derives from `Control`. Docked at the bottom unless it sets Dock, as a StatusBar
 Derives from `ToolStrip`.
 
 - Properties:
-  - mapped: `SizingGrip`
+  - mapped: `Dock` (enum; WinForms default `System.Windows.Forms.DockStyle.Bottom` written out), `SizingGrip`
 
 ### `TabControl` → `TabControl` (mapped)
 
@@ -1069,7 +1098,7 @@ Derives from `Control`.
 - Properties:
   - mapped: `Alignment` (enum), `Appearance` (enum), `DrawMode` (enum), `HotTrack`, `ImageList`, `ItemSize`, `Multiline`, `RightToLeftLayout`, `ShowToolTips`, `SizeMode` (enum)
   - mapped with a difference:
-    - `Padding` (→ `ItemPadding`): WinForms' TabControl.Padding is the space around each tab's caption (a Point), not the control's padding.
+    - `Padding` (→ `ItemPadding`; WinForms default `new System.Drawing.Point(6, 3)` written out): WinForms' TabControl.Padding is the space around each tab's caption (a Point), not the control's padding.
 
 - Events:
   - mapped: `Deselected`, `Deselecting`, `DrawItem`, `RightToLeftLayoutChanged`, `Selected`, `SelectedIndexChanged`, `Selecting`
@@ -1106,7 +1135,7 @@ Derives from `Panel`.
 Derives from `TextBoxBase`.
 
 - Properties:
-  - mapped: `AcceptsReturn`, `AutoCompleteCustomSource` (through `AutoCompleteCustomSource.Add`), `AutoCompleteMode` (enum), `AutoCompleteSource` (enum), `CharacterCasing` (enum), `PasswordChar`, `PlaceholderText`, `ScrollBars` (enum), `TextAlign` (enum), `UseSystemPasswordChar`
+  - mapped: `AcceptsReturn`, `AutoCompleteCustomSource` (through `AutoCompleteCustomSource.Add`), `AutoCompleteMode` (enum), `AutoCompleteSource` (enum), `CharacterCasing` (enum), `MaxLength` (WinForms default `32767` written out), `PasswordChar`, `PlaceholderText`, `ScrollBars` (enum), `TextAlign` (enum), `UseSystemPasswordChar`
 
 - Events:
   - mapped: `TextAlignChanged`
@@ -1178,21 +1207,21 @@ Style picks the item: PushButton a ToolStripButton, ToggleButton one that checks
 
 ### `ToolStrip` → `ToolStrip` (partial)
 
-Derives from `ScrollableControl`.
+Derives from `ScrollableControl`. MenuStrip and StatusStrip derive from ToolStripBase, as ToolStrip does, rather than from ToolStrip; the strip members below carry over to all three.
 
 - Properties:
-  - mapped: `AutoSize`, `ImageList`, `Items` (through `Items.Add`)
+  - mapped: `AllowItemReorder`, `AllowMerge`, `AutoSize`, `CanOverflow`, `Dock` (enum; WinForms default `System.Windows.Forms.DockStyle.Top` written out), `GripMargin`, `GripStyle` (enum), `ImageList`, `ImageScalingSize`, `Items` (through `Items.Add`), `LayoutStyle` (enum), `RenderMode` (enum), `ShowItemToolTips`, `Stretch`, `TextDirection` (enum)
   - dropped:
+    - `AllowClickThrough`: NativeForms strips always act on the click that activates their window, which is what AllowClickThrough = true asks for; the designer writes it only then.
     - `AutoScroll`: WinForms hides it on a tool strip, which does not scroll its own content.
     - `AutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on a tool strip: it does not scroll its own content.
     - `AutoScrollMinSize`: Only counts while AutoScroll is on, which WinForms hides on a tool strip: it does not scroll its own content.
-  - not mapped yet: `AllowClickThrough`, `AllowItemReorder`, `AllowMerge`, `BindingContext`, `CanOverflow`, `GripMargin`, `GripStyle`, `ImageScalingSize`, `LayoutStyle`, `RenderMode`, `ShowItemToolTips`, `Stretch`, `TextDirection`
+  - not mapped yet: `BindingContext`
 
 - Events:
-  - mapped: `AutoSizeChanged`
+  - mapped: `AutoSizeChanged`, `BeginDrag`, `EndDrag`, `ItemAdded`, `ItemClicked`, `ItemRemoved`, `LayoutCompleted`, `LayoutStyleChanged`, `PaintGrip`, `RendererChanged`
   - dropped:
     - `Scroll`: A tool strip never scrolls its own content, so the event never fires.
-  - not mapped yet: `BeginDrag`, `EndDrag`, `ItemAdded`, `ItemClicked`, `ItemRemoved`, `LayoutCompleted`, `LayoutStyleChanged`, `PaintGrip`, `RendererChanged`
 
 - Methods:
   - mapped: `Items.Add`, `Items.AddRange`
@@ -1335,7 +1364,7 @@ Derives from `Control`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `BorderStyle` (enum), `CheckBoxes`, `DrawMode` (enum), `FullRowSelect`, `HideSelection`, `HotTracking`, `ImageIndex`, `ImageKey`, `ImageList`, `Indent`, `ItemHeight`, `LabelEdit`, `LineColor`, `Nodes` (through `Nodes.Add`), `PathSeparator`, `RightToLeftLayout`, `Scrollable`, `SelectedImageIndex`, `SelectedImageKey`, `ShowLines`, `ShowNodeToolTips`, `ShowPlusMinus`, `ShowRootLines`, `StateImageList`
+  - mapped: `BorderStyle` (enum), `CheckBoxes`, `DrawMode` (enum), `FullRowSelect` (WinForms default `false` written out), `HideSelection`, `HotTracking`, `ImageIndex`, `ImageKey`, `ImageList`, `Indent`, `ItemHeight`, `LabelEdit`, `LineColor`, `Nodes` (through `Nodes.Add`), `PathSeparator`, `RightToLeftLayout`, `Scrollable`, `SelectedImageIndex`, `SelectedImageKey`, `ShowLines`, `ShowNodeToolTips`, `ShowPlusMinus`, `ShowRootLines`, `StateImageList`
 
 - Events:
   - mapped: `AfterCheck`, `AfterCollapse`, `AfterExpand`, `AfterLabelEdit`, `AfterSelect`, `BeforeCheck`, `BeforeCollapse`, `BeforeExpand`, `BeforeLabelEdit`, `BeforeSelect`, `ItemDrag`, `NodeMouseClick`, `NodeMouseDoubleClick`, `NodeMouseHover`, `RightToLeftLayoutChanged`
@@ -1345,16 +1374,15 @@ Derives from `Control`.
 - Methods:
   - mapped: `Nodes.Add`, `Nodes.AddRange`
 
-### `UserControl` → `UserControl` (partial)
+### `UserControl` → `UserControl` (mapped)
 
-Derives from `ContainerControl`. NativeForms' UserControl is a Panel, so the panel's members carry over.
+Derives from `ContainerControl`. NativeForms' UserControl is a Panel with a designer file, so the panel's members carry over; a project's own user controls derive from it.
 
 - Properties:
   - mapped: `AutoSize`, `AutoSizeMode` (enum), `AutoValidate` (enum), `BorderStyle` (enum)
 
 - Events:
-  - mapped: `AutoSizeChanged`, `AutoValidateChanged`
-  - not mapped yet: `Load`
+  - mapped: `AutoSizeChanged`, `AutoValidateChanged`, `Load`
 
 - Methods:
   - mapped: `Validate`, `ValidateChildren`
@@ -1451,7 +1479,7 @@ Derives from `ScrollableControl`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AutoEllipsis`, `AutoSize`, `Command`, `CommandParameter`, `FlatStyle` (enum), `Image` (image), `ImageAlign` (enum), `ImageIndex`, `ImageKey`, `ImageList`, `TextAlign` (enum), `TextImageRelation` (enum), `UseMnemonic`
+  - mapped: `AutoEllipsis`, `AutoSize`, `Command`, `CommandParameter`, `FlatStyle` (enum), `Image` (image), `ImageAlign` (enum), `ImageIndex`, `ImageKey`, `ImageList`, `TextAlign` (enum), `TextImageRelation` (enum; WinForms default `System.Windows.Forms.TextImageRelation.Overlay` written out), `UseMnemonic`
   - compat:
     - `FlatAppearance` (from `Hawkynt.NativeForms.WinForms`): The toolkit keeps the colours as FlatBorderColor, FlatBorderSize, FlatMouseDownBackColor, FlatMouseOverBackColor and FlatCheckedBackColor; the package's FlatAppearance writes through to them.
   - dropped:
@@ -1538,14 +1566,10 @@ Derives from `CommonDialog`.
 Derives from `BindableComponent`.
 
 - Properties:
-  - mapped: `AutoSize`, `BackgroundImage` (image), `BackgroundImageLayout` (enum), `Enabled`, `Image` (image), `RightToLeftAutoMirrorImage`, `Size`, `Tag`, `Text`, `ToolTipText`, `Visible`
-  - dropped:
-    - `Name`: NativeForms tool strip items have no Name; the field identifies the item.
-  - not mapped yet: `AccessibleDescription`, `AccessibleName`, `AccessibleRole`, `Alignment`, `AutoToolTip`, `BackColor`, `CommandParameter`, `DisplayStyle`, `DoubleClickEnabled`, `Font`, `ForeColor`, `ImageAlign`, `ImageScaling`, `ImageTransparentColor`, `Margin`, `MergeAction`, `MergeIndex`, `Overflow`, `Padding`, `RightToLeft`, `TextAlign`, `TextDirection`, `TextImageRelation`
+  - mapped: `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (enum), `Alignment` (enum), `AutoSize`, `AutoToolTip`, `BackColor`, `BackgroundImage` (image), `BackgroundImageLayout` (enum), `Command`, `CommandParameter`, `DisplayStyle` (enum), `DoubleClickEnabled`, `Enabled`, `Font` (font), `ForeColor`, `Image` (image), `ImageAlign` (enum), `ImageScaling` (enum), `ImageTransparentColor`, `Margin`, `MergeAction` (enum), `MergeIndex`, `Name`, `Overflow` (enum), `Padding`, `RightToLeft` (enum), `RightToLeftAutoMirrorImage`, `Size`, `Tag`, `Text`, `TextAlign` (enum), `TextDirection` (enum), `TextImageRelation` (enum), `ToolTipText`, `Visible`
 
 - Events:
-  - mapped: `Click`, `EnabledChanged`, `TextChanged`, `VisibleChanged`
-  - not mapped yet: `BackColorChanged`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameterChanged`, `DisplayStyleChanged`, `DoubleClick`, `ForeColorChanged`, `LocationChanged`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `OwnerChanged`, `Paint`, `QueryAccessibilityHelp`, `RightToLeftChanged`, `SelectedChanged`
+  - mapped: `BackColorChanged`, `Click`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameterChanged`, `DisplayStyleChanged`, `DoubleClick`, `EnabledChanged`, `ForeColorChanged`, `LocationChanged`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `OwnerChanged`, `Paint`, `QueryAccessibilityHelp`, `RightToLeftChanged`, `SelectedChanged`, `TextChanged`, `VisibleChanged`
 
 ### `ToolStripDropDownItem` → `ToolStripDropDownItem`
 
@@ -1576,7 +1600,7 @@ Derives from `ToolStripItem`.
 Derives from `ToolStrip`; its members do not carry over. A drop-down is a window of its own in WinForms; NativeForms' ToolStripDropDown is a component, so only the members listed here carry over.
 
 - Properties:
-  - mapped: `AutoClose`, `DefaultDropDownDirection` (enum), `DropShadowEnabled`
+  - mapped: `AllowMerge`, `AutoClose`, `DefaultDropDownDirection` (enum), `DropShadowEnabled`
 
 - Events:
   - mapped: `Closed`, `Closing`, `Opened`, `Opening`
@@ -1665,6 +1689,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.DataGridViewEditMode` | `Hawkynt.NativeForms.DataGridViewEditMode` | `EditOnKeystroke` → `EditOnKeystrokeOrF2`, `EditOnF2` → `EditOnKeystrokeOrF2` | – |
 | `System.Windows.Forms.DataGridViewHeaderBorderStyle` | `Hawkynt.NativeForms.DataGridViewHeaderBorderStyle` | – | – |
 | `System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode` | `Hawkynt.NativeForms.DataGridViewRowHeadersWidthSizeMode` | – | – |
+| `System.Windows.Forms.DataGridViewSelectionMode` | `Hawkynt.NativeForms.DataGridViewSelectionMode` | `FullColumnSelect` → `CellSelect`, `ColumnHeaderSelect` → `CellSelect` | – |
 | `System.Windows.Forms.DataGridViewTriState` | `Hawkynt.NativeForms.DataGridViewTriState` | – | – |
 | `System.Windows.Forms.DataSourceUpdateMode` | `Hawkynt.NativeForms.DataSourceUpdateMode` | – | – |
 | `System.Windows.Forms.DataVisualization.Charting.AxisType` | `Hawkynt.NativeForms.Charting.ChartAxisType` | – | – |
@@ -1699,6 +1724,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.LinkBehavior` | `Hawkynt.NativeForms.LinkBehavior` | – | – |
 | `System.Windows.Forms.ListViewAlignment` | `Hawkynt.NativeForms.ListViewAlignment` | – | – |
 | `System.Windows.Forms.MaskFormat` | `Hawkynt.NativeForms.MaskFormat` | – | – |
+| `System.Windows.Forms.MergeAction` | `Hawkynt.NativeForms.MergeAction` | – | – |
 | `System.Windows.Forms.Orientation` | `Hawkynt.NativeForms.Orientation` | – | – |
 | `System.Windows.Forms.PictureBoxSizeMode` | `Hawkynt.NativeForms.PictureBoxSizeMode` | – | – |
 | `System.Windows.Forms.ProgressBarStyle` | `Hawkynt.NativeForms.ProgressBarStyle` | `Continuous` → `Blocks` | – |
@@ -1717,10 +1743,21 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.TabSizeMode` | `Hawkynt.NativeForms.TabSizeMode` | – | – |
 | `System.Windows.Forms.TableLayoutPanelCellBorderStyle` | `Hawkynt.NativeForms.TableLayoutPanelCellBorderStyle` | `Inset` → `Single`, `InsetDouble` → `Single`, `Outset` → `Single`, `OutsetDouble` → `Single`, `OutsetPartial` → `Single` | – |
 | `System.Windows.Forms.TableLayoutPanelGrowStyle` | `Hawkynt.NativeForms.TableLayoutPanelGrowStyle` | – | – |
+| `System.Windows.Forms.TaskDialogExpanderPosition` | `Hawkynt.NativeForms.TaskDialogExpanderPosition` | – | – |
+| `System.Windows.Forms.TaskDialogProgressBarState` | `Hawkynt.NativeForms.TaskDialogProgressBarState` | – | – |
+| `System.Windows.Forms.TaskDialogStartupLocation` | `Hawkynt.NativeForms.TaskDialogStartupLocation` | – | – |
 | `System.Windows.Forms.TextImageRelation` | `Hawkynt.NativeForms.Drawing.TextImageRelation` | – | – |
 | `System.Windows.Forms.TickStyle` | `Hawkynt.NativeForms.TickStyle` | – | – |
 | `System.Windows.Forms.ToolStripDropDownDirection` | `Hawkynt.NativeForms.ToolStripDropDownDirection` | – | – |
+| `System.Windows.Forms.ToolStripGripStyle` | `Hawkynt.NativeForms.ToolStripGripStyle` | – | – |
+| `System.Windows.Forms.ToolStripItemAlignment` | `Hawkynt.NativeForms.ToolStripItemAlignment` | – | – |
+| `System.Windows.Forms.ToolStripItemDisplayStyle` | `Hawkynt.NativeForms.ToolStripItemDisplayStyle` | – | – |
+| `System.Windows.Forms.ToolStripItemImageScaling` | `Hawkynt.NativeForms.ToolStripItemImageScaling` | – | – |
+| `System.Windows.Forms.ToolStripItemOverflow` | `Hawkynt.NativeForms.ToolStripItemOverflow` | – | – |
+| `System.Windows.Forms.ToolStripLayoutStyle` | `Hawkynt.NativeForms.ToolStripLayoutStyle` | – | – |
+| `System.Windows.Forms.ToolStripRenderMode` | `Hawkynt.NativeForms.ToolStripRenderMode` | `Custom` → `ManagerRenderMode` | – |
 | `System.Windows.Forms.ToolStripStatusLabelBorderSides` | `Hawkynt.NativeForms.ToolStripStatusLabelBorderSides` | – | – |
+| `System.Windows.Forms.ToolStripTextDirection` | `Hawkynt.NativeForms.ToolStripTextDirection` | – | – |
 | `System.Windows.Forms.ToolTipIcon` | `Hawkynt.NativeForms.ToolTipIcon` | – | – |
 | `System.Windows.Forms.TreeViewDrawMode` | `Hawkynt.NativeForms.TreeViewDrawMode` | – | – |
 | `System.Windows.Forms.UnhandledExceptionMode` | `Hawkynt.NativeForms.UnhandledExceptionMode` | – | – |

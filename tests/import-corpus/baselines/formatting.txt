@@ -4,7 +4,7 @@ Form1.Designer.cs | Button.Name | Same | 1
 Form1.Designer.cs | Button.Size | Same | 1
 Form1.Designer.cs | Button.TabIndex | Same | 1
 Form1.Designer.cs | Button.Text | Same | 1
-Form1.Designer.cs | ComboBox.DropDownStyle | Convert | 1
+Form1.Designer.cs | ComboBox.DropDownStyle | Convert | 2
 Form1.Designer.cs | ComboBox.FormattingEnabled | Same | 2
 Form1.Designer.cs | ComboBox.Location | Same | 2
 Form1.Designer.cs | ComboBox.Name | Same | 2
@@ -35,12 +35,14 @@ Form1.Designer.cs | RadioButton.Size | Same | 2
 Form1.Designer.cs | RadioButton.TabIndex | Same | 2
 Form1.Designer.cs | RadioButton.TabStop | Same | 2
 Form1.Designer.cs | RadioButton.Text | Same | 2
+Form1.Designer.cs | StatusStrip.Dock | Convert | 1
 Form1.Designer.cs | StatusStrip.Location | Same | 1
 Form1.Designer.cs | StatusStrip.Name | Same | 1
 Form1.Designer.cs | StatusStrip.Size | Same | 1
 Form1.Designer.cs | StatusStrip.TabIndex | Same | 1
 Form1.Designer.cs | StatusStrip.Text | Same | 1
 Form1.Designer.cs | TextBox.Location | Same | 2
+Form1.Designer.cs | TextBox.MaxLength | Same | 2
 Form1.Designer.cs | TextBox.Name | Same | 2
 Form1.Designer.cs | TextBox.ReadOnly | Same | 1
 Form1.Designer.cs | TextBox.Size | Same | 2
@@ -95,6 +97,7 @@ Form1.Designer.cs | this.FormatLabel.Size | Mapped | 1
 Form1.Designer.cs | this.FormatLabel.TabIndex | Mapped | 1
 Form1.Designer.cs | this.FormatLabel.Text | Mapped | 1
 Form1.Designer.cs | this.FormatStrings | Mapped | 1
+Form1.Designer.cs | this.FormatStrings.DropDownStyle | Mapped | 1
 Form1.Designer.cs | this.FormatStrings.FormattingEnabled | Mapped | 1
 Form1.Designer.cs | this.FormatStrings.Location | Mapped | 1
 Form1.Designer.cs | this.FormatStrings.Name | Mapped | 1
@@ -123,6 +126,7 @@ Form1.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Form1.Designer.cs | this.PerformLayout | Mapped | 1
 Form1.Designer.cs | this.Result | Mapped | 1
 Form1.Designer.cs | this.Result.Location | Mapped | 1
+Form1.Designer.cs | this.Result.MaxLength | Mapped | 1
 Form1.Designer.cs | this.Result.Name | Mapped | 1
 Form1.Designer.cs | this.Result.ReadOnly | Mapped | 1
 Form1.Designer.cs | this.Result.Size | Mapped | 1
@@ -136,6 +140,7 @@ Form1.Designer.cs | this.ResultLabel.TabIndex | Mapped | 1
 Form1.Designer.cs | this.ResultLabel.Text | Mapped | 1
 Form1.Designer.cs | this.ResumeLayout | Mapped | 1
 Form1.Designer.cs | this.StatusBar | Mapped | 1
+Form1.Designer.cs | this.StatusBar.Dock | Mapped | 1
 Form1.Designer.cs | this.StatusBar.Location | Mapped | 1
 Form1.Designer.cs | this.StatusBar.Name | Mapped | 1
 Form1.Designer.cs | this.StatusBar.Size | Mapped | 1
@@ -145,6 +150,7 @@ Form1.Designer.cs | this.SuspendLayout | Mapped | 1
 Form1.Designer.cs | this.Text | Mapped | 1
 Form1.Designer.cs | this.Value | Mapped | 1
 Form1.Designer.cs | this.Value.Location | Mapped | 1
+Form1.Designer.cs | this.Value.MaxLength | Mapped | 1
 Form1.Designer.cs | this.Value.Name | Mapped | 1
 Form1.Designer.cs | this.Value.Size | Mapped | 1
 Form1.Designer.cs | this.Value.TabIndex | Mapped | 1

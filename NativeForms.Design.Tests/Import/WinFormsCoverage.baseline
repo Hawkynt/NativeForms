@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 66
-members mapped: 1194
-members not mapped: 189
+members dropped: 65
+members mapped: 1278
+members not mapped: 113
 members unsupported: 79
-types mapped: 81
-types partial: 13
+types mapped: 82
+types partial: 12
 types unsupported: 9
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -74,20 +74,16 @@ member DataGridTableStyle.SelectionBackColorChanged: unsupported
 member DataGridTableStyle.SelectionForeColor: unsupported
 member DataGridTableStyle.SelectionForeColorChanged: unsupported
 member DataGridTextBox.IsInEditOrNavigateMode: not mapped
-member DataGridView.AllowUserToAddRows: not mapped
 member DataGridView.AllowUserToAddRowsChanged: not mapped
-member DataGridView.AllowUserToDeleteRows: not mapped
 member DataGridView.AllowUserToDeleteRowsChanged: not mapped
 member DataGridView.AllowUserToOrderColumnsChanged: not mapped
 member DataGridView.AllowUserToResizeColumnsChanged: not mapped
-member DataGridView.AllowUserToResizeRows: not mapped
 member DataGridView.AllowUserToResizeRowsChanged: not mapped
 member DataGridView.AutoSize: not mapped
 member DataGridView.AutoSizeColumnModeChanged: not mapped
 member DataGridView.AutoSizeColumnsMode: not mapped
 member DataGridView.AutoSizeColumnsModeChanged: not mapped
 member DataGridView.AutoSizeRowsModeChanged: not mapped
-member DataGridView.CancelRowEdit: not mapped
 member DataGridView.CellContentDoubleClick: not mapped
 member DataGridView.CellContextMenuStripChanged: not mapped
 member DataGridView.CellContextMenuStripNeeded: not mapped
@@ -126,9 +122,7 @@ member DataGridView.ColumnSortModeChanged: not mapped
 member DataGridView.ColumnStateChanged: not mapped
 member DataGridView.ColumnToolTipTextChanged: not mapped
 member DataGridView.ColumnWidthChanged: not mapped
-member DataGridView.DataBindingComplete: not mapped
 member DataGridView.DataSourceChanged: not mapped
-member DataGridView.DefaultValuesNeeded: not mapped
 member DataGridView.EditModeChanged: not mapped
 member DataGridView.MultiSelectChanged: not mapped
 member DataGridView.NewRowNeeded: not mapped
@@ -153,16 +147,10 @@ member DataGridView.RowPostPaint: not mapped
 member DataGridView.RowPrePaint: not mapped
 member DataGridView.RowStateChanged: not mapped
 member DataGridView.RowUnshared: not mapped
-member DataGridView.RowsAdded: not mapped
-member DataGridView.RowsRemoved: not mapped
 member DataGridView.Scroll: not mapped
 member DataGridView.ScrollBars: not mapped
-member DataGridView.SelectionMode: not mapped
 member DataGridView.SortCompare: not mapped
 member DataGridView.Sorted: not mapped
-member DataGridView.UserAddedRow: not mapped
-member DataGridView.UserDeletedRow: not mapped
-member DataGridView.UserDeletingRow: not mapped
 member DataGridViewCellStyle.DataSourceNullValue: unsupported
 member DataGridViewComboBoxEditingControl.EditingControlDataGridView: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlFormattedValue: not mapped
@@ -191,28 +179,7 @@ member StatusBarPanel.Width: unsupported
 member ToolBar.AutoSizeChanged: unsupported
 member ToolBar.BorderStyle: unsupported
 member ToolBar.ButtonSize: unsupported
-member ToolStrip.AllowClickThrough: not mapped
-member ToolStrip.AllowItemReorder: not mapped
-member ToolStrip.AllowMerge: not mapped
-member ToolStrip.BeginDrag: not mapped
 member ToolStrip.BindingContext: not mapped
-member ToolStrip.CanOverflow: not mapped
-member ToolStrip.EndDrag: not mapped
-member ToolStrip.GripMargin: not mapped
-member ToolStrip.GripStyle: not mapped
-member ToolStrip.ImageScalingSize: not mapped
-member ToolStrip.ItemAdded: not mapped
-member ToolStrip.ItemClicked: not mapped
-member ToolStrip.ItemRemoved: not mapped
-member ToolStrip.LayoutCompleted: not mapped
-member ToolStrip.LayoutStyle: not mapped
-member ToolStrip.LayoutStyleChanged: not mapped
-member ToolStrip.PaintGrip: not mapped
-member ToolStrip.RenderMode: not mapped
-member ToolStrip.RendererChanged: not mapped
-member ToolStrip.ShowItemToolTips: not mapped
-member ToolStrip.Stretch: not mapped
-member ToolStrip.TextDirection: not mapped
 member ToolStripContainer.BottomToolStripPanel: not mapped
 member ToolStripContainer.BottomToolStripPanelVisible: not mapped
 member ToolStripContainer.ContentPanel: not mapped
@@ -226,48 +193,6 @@ member ToolStripContentPanel.Load: not mapped
 member ToolStripContentPanel.RenderMode: not mapped
 member ToolStripContentPanel.RendererChanged: not mapped
 member ToolStripControlHost.Site: not mapped
-member ToolStripItem.AccessibleDescription: not mapped
-member ToolStripItem.AccessibleName: not mapped
-member ToolStripItem.AccessibleRole: not mapped
-member ToolStripItem.Alignment: not mapped
-member ToolStripItem.AutoToolTip: not mapped
-member ToolStripItem.BackColor: not mapped
-member ToolStripItem.BackColorChanged: not mapped
-member ToolStripItem.CommandCanExecuteChanged: not mapped
-member ToolStripItem.CommandChanged: not mapped
-member ToolStripItem.CommandParameter: not mapped
-member ToolStripItem.CommandParameterChanged: not mapped
-member ToolStripItem.DisplayStyle: not mapped
-member ToolStripItem.DisplayStyleChanged: not mapped
-member ToolStripItem.DoubleClick: not mapped
-member ToolStripItem.DoubleClickEnabled: not mapped
-member ToolStripItem.Font: not mapped
-member ToolStripItem.ForeColor: not mapped
-member ToolStripItem.ForeColorChanged: not mapped
-member ToolStripItem.ImageAlign: not mapped
-member ToolStripItem.ImageScaling: not mapped
-member ToolStripItem.ImageTransparentColor: not mapped
-member ToolStripItem.LocationChanged: not mapped
-member ToolStripItem.Margin: not mapped
-member ToolStripItem.MergeAction: not mapped
-member ToolStripItem.MergeIndex: not mapped
-member ToolStripItem.MouseDown: not mapped
-member ToolStripItem.MouseEnter: not mapped
-member ToolStripItem.MouseHover: not mapped
-member ToolStripItem.MouseLeave: not mapped
-member ToolStripItem.MouseMove: not mapped
-member ToolStripItem.MouseUp: not mapped
-member ToolStripItem.Overflow: not mapped
-member ToolStripItem.OwnerChanged: not mapped
-member ToolStripItem.Padding: not mapped
-member ToolStripItem.Paint: not mapped
-member ToolStripItem.QueryAccessibilityHelp: not mapped
-member ToolStripItem.RightToLeft: not mapped
-member ToolStripItem.RightToLeftChanged: not mapped
-member ToolStripItem.SelectedChanged: not mapped
-member ToolStripItem.TextAlign: not mapped
-member ToolStripItem.TextDirection: not mapped
-member ToolStripItem.TextImageRelation: not mapped
 member ToolStripPanel.AutoSize: not mapped
 member ToolStripPanel.AutoSizeChanged: not mapped
 member ToolStripPanel.Orientation: not mapped
@@ -276,7 +201,6 @@ member ToolStripPanel.RendererChanged: not mapped
 member ToolStripPanel.RowMargin: not mapped
 member ToolStripPanelRow.Margin: not mapped
 member ToolStripPanelRow.Padding: not mapped
-member UserControl.Load: not mapped
 type ContextMenu: partial
 type DataGrid: partial
 type DataGridBoolColumn: partial
@@ -298,4 +222,3 @@ type ToolStripOverflow: unsupported
 type ToolStripOverflowButton: unsupported
 type ToolStripPanel: unsupported
 type ToolStripPanelRow: unsupported
-type UserControl: partial

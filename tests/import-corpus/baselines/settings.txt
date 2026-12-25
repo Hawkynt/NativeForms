@@ -26,11 +26,13 @@ Form1.Designer.cs | Form.Font | Convert | 1
 Form1.Designer.cs | Form.Load | Same | 1
 Form1.Designer.cs | Form.Name | Same | 1
 Form1.Designer.cs | Form.Text | Same | 1
+Form1.Designer.cs | StatusStrip.Dock | Convert | 1
 Form1.Designer.cs | StatusStrip.Location | Same | 1
 Form1.Designer.cs | StatusStrip.Name | Same | 1
 Form1.Designer.cs | StatusStrip.Size | Same | 1
 Form1.Designer.cs | StatusStrip.TabIndex | Same | 1
 Form1.Designer.cs | StatusStrip.Text | Same | 1
+Form1.Designer.cs | ToolStripStatusLabel.Name | Same | 1
 Form1.Designer.cs | ToolStripStatusLabel.Size | Same | 1
 Form1.Designer.cs | ToolStripStatusLabel.Text | Same | 1
 Form1.Designer.cs | button1.UseVisualStyleBackColor | Adjusted | 1
@@ -61,6 +63,7 @@ Form1.Designer.cs | this.button1.Size | Mapped | 1
 Form1.Designer.cs | this.button1.TabIndex | Mapped | 1
 Form1.Designer.cs | this.button1.Text | Mapped | 1
 Form1.Designer.cs | this.statusStrip1 | Mapped | 1
+Form1.Designer.cs | this.statusStrip1.Dock | Mapped | 1
 Form1.Designer.cs | this.statusStrip1.Items.AddRange | Mapped | 1
 Form1.Designer.cs | this.statusStrip1.Location | Mapped | 1
 Form1.Designer.cs | this.statusStrip1.Name | Mapped | 1
@@ -71,9 +74,9 @@ Form1.Designer.cs | this.statusStrip1.SuspendLayout | Mapped | 1
 Form1.Designer.cs | this.statusStrip1.TabIndex | Mapped | 1
 Form1.Designer.cs | this.statusStrip1.Text | Mapped | 1
 Form1.Designer.cs | this.toolStripStatusLabel1 | Mapped | 1
+Form1.Designer.cs | this.toolStripStatusLabel1.Name | Mapped | 1
 Form1.Designer.cs | this.toolStripStatusLabel1.Size | Mapped | 1
 Form1.Designer.cs | this.toolStripStatusLabel1.Text | Mapped | 1
-Form1.Designer.cs | toolStripStatusLabel1.Name | Adjusted | 1
 Form1.cs | Binding | Adjusted | 1
 Form1.cs | CS1061 | NeedsAttention | 1
 Form1.cs | System.Windows.Forms | Adjusted | 1
