@@ -118,7 +118,6 @@ DockSample/DockSample.csproj | Properties/Settings.Designer.cs | Adjusted | 1
 DockSample/DockSample.csproj | Reference | Adjusted | 5
 DockSample/DockSample.csproj | TargetFrameworkVersion | Adjusted | 1
 DockSample/DockSample.csproj | app.manifest | Adjusted | 1
-DockSample/DummyDoc.Designer.cs | CS0234 | NeedsAttention | 1
 DockSample/DummyDoc.Designer.cs | CS1061 | NeedsAttention | 7
 DockSample/DummyDoc.Designer.cs | ClientSize | Adjusted | 1
 DockSample/DummyDoc.Designer.cs | Dispose | Adjusted | 1
@@ -232,7 +231,6 @@ DockSample/DummyDoc.cs | System.Windows.Forms | Adjusted | 1
 DockSample/DummyDoc.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 DockSample/DummyDoc.cs | WeifenLuo.WinFormsUI.Docking.DockContent | Mapped | 1
 DockSample/DummyDoc.resx | $this.Icon | Adjusted | 1
-DockSample/DummyOutputWindow.Designer.cs | CS0234 | NeedsAttention | 1
 DockSample/DummyOutputWindow.Designer.cs | CS1061 | NeedsAttention | 4
 DockSample/DummyOutputWindow.Designer.cs | ClientSize | Adjusted | 1
 DockSample/DummyOutputWindow.Designer.cs | ComboBox.Dock | Convert | 1
@@ -299,7 +297,6 @@ DockSample/DummyOutputWindow.Designer.cs | this.textBox1.Text | Mapped | 1
 DockSample/DummyOutputWindow.Designer.cs | this.textBox1.WordWrap | Mapped | 1
 DockSample/DummyOutputWindow.cs | System.Windows.Forms | Adjusted | 1
 DockSample/DummyOutputWindow.resx | $this.Icon | Adjusted | 1
-DockSample/DummyPropertyWindow.Designer.cs | CS0234 | NeedsAttention | 1
 DockSample/DummyPropertyWindow.Designer.cs | CS1061 | NeedsAttention | 5
 DockSample/DummyPropertyWindow.Designer.cs | ClientSize | Adjusted | 1
 DockSample/DummyPropertyWindow.Designer.cs | ComboBox.Dock | Convert | 1
@@ -370,7 +367,6 @@ DockSample/DummyPropertyWindow.Designer.cs | this.propertyGrid.TabIndex | Mapped
 DockSample/DummyPropertyWindow.cs | SelectedObject | NeedsAttention | 1
 DockSample/DummyPropertyWindow.cs | System.Windows.Forms | Adjusted | 1
 DockSample/DummyPropertyWindow.resx | $this.Icon | Adjusted | 1
-DockSample/DummySolutionExplorer.Designer.cs | CS0234 | NeedsAttention | 11
 DockSample/DummySolutionExplorer.Designer.cs | CS1061 | NeedsAttention | 67
 DockSample/DummySolutionExplorer.Designer.cs | CS1729 | NeedsAttention | 62
 DockSample/DummySolutionExplorer.Designer.cs | ClientSize | Adjusted | 1
@@ -743,7 +739,6 @@ DockSample/DummySolutionExplorer.cs | CS0103 | NeedsAttention | 1
 DockSample/DummySolutionExplorer.cs | CS0115 | NeedsAttention | 1
 DockSample/DummySolutionExplorer.resx | $this.Icon | Adjusted | 1
 DockSample/DummySolutionExplorer.resx | imageList1.ImageStream | Adjusted | 1
-DockSample/DummyTaskList.Designer.cs | CS0234 | NeedsAttention | 1
 DockSample/DummyTaskList.Designer.cs | CS1061 | NeedsAttention | 5
 DockSample/DummyTaskList.Designer.cs | ClientSize | Adjusted | 1
 DockSample/DummyTaskList.Designer.cs | ColumnHeader.Text | Same | 5
@@ -815,7 +810,6 @@ DockSample/DummyTaskList.Designer.cs | this.listView1.UseCompatibleStateImageBeh
 DockSample/DummyTaskList.Designer.cs | this.listView1.View | Mapped | 1
 DockSample/DummyTaskList.cs | System.Windows.Forms | Adjusted | 1
 DockSample/DummyTaskList.resx | $this.Icon | Adjusted | 1
-DockSample/DummyToolbox.Designer.cs | CS0234 | NeedsAttention | 2
 DockSample/DummyToolbox.Designer.cs | CS1061 | NeedsAttention | 4
 DockSample/DummyToolbox.Designer.cs | ClientSize | Adjusted | 1
 DockSample/DummyToolbox.Designer.cs | Dispose | Adjusted | 1
@@ -885,7 +879,6 @@ DockSample/DummyToolbox.Designer.cs | this.label2.Text | Mapped | 1
 DockSample/DummyToolbox.Designer.cs | this.label2.TextAlign | Mapped | 1
 DockSample/DummyToolbox.resx | $this.Icon | Adjusted | 1
 DockSample/DummyToolbox.resx | imageList.ImageStream | Adjusted | 1
-DockSample/MainForm.Designer.cs | CS0234 | NeedsAttention | 10
 DockSample/MainForm.Designer.cs | CS1061 | NeedsAttention | 2
 DockSample/MainForm.Designer.cs | Dispose | Adjusted | 1
 DockSample/MainForm.Designer.cs | DockBackColor | Adjusted | 1
@@ -1351,8 +1344,8 @@ DockSample/MainForm.Designer.cs | vS2015BlueTheme1 (VS2015BlueTheme) | NeedsAtte
 DockSample/MainForm.Designer.cs | vS2015DarkTheme1 (VS2015DarkTheme) | NeedsAttention | 1
 DockSample/MainForm.Designer.cs | vS2015LightTheme1 (VS2015LightTheme) | NeedsAttention | 1
 DockSample/MainForm.Designer.cs | vsToolStripExtender1 (VisualStudioToolStripExtender) | NeedsAttention | 1
-DockSample/MainForm.cs | CS0103 | NeedsAttention | 36
-DockSample/MainForm.cs | CS0122 | NeedsAttention | 12
+DockSample/MainForm.cs | CS0103 | NeedsAttention | 14
+DockSample/MainForm.cs | CS0122 | NeedsAttention | 1
 DockSample/MainForm.cs | CS0161 | NeedsAttention | 1
 DockSample/MainForm.cs | CS0200 | NeedsAttention | 5
 DockSample/MainForm.cs | CS0246 | NeedsAttention | 8
@@ -1365,6 +1358,28 @@ DockSample/MainForm.cs | Show | NeedsAttention | 11
 DockSample/MainForm.cs | System.Windows.Forms | Adjusted | 1
 DockSample/MainForm.cs | Text | Adjusted | 4
 DockSample/MainForm.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
+DockSample/MainForm.cs | this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2003, vS2003Theme1); | NeedsAttention | 1
+DockSample/MainForm.cs | this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2005, vS2005Theme1); | NeedsAttention | 1
+DockSample/MainForm.cs | this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2012, vS2012BlueTheme1); | NeedsAttention | 1
+DockSample/MainForm.cs | this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2012, vS2012DarkTheme1); | NeedsAttention | 1
+DockSample/MainForm.cs | this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2012, vS2012LightTheme1); | NeedsAttention | 1
+DockSample/MainForm.cs | this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2013, vS2013BlueTheme1); | NeedsAttention | 1
+DockSample/MainForm.cs | this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2013, vS2013DarkTheme1); | NeedsAttention | 1
+DockSample/MainForm.cs | this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2013, vS2013LightTheme1); | NeedsAttention | 1
+DockSample/MainForm.cs | this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2015, vS2015BlueTheme1); | NeedsAttention | 1
+DockSample/MainForm.cs | this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2015, vS2015DarkTheme1); | NeedsAttention | 1
+DockSample/MainForm.cs | this.EnableVSRenderer(VisualStudioToolStripExtender.VsVersion.Vs2015, vS2015LightTheme1); | NeedsAttention | 1
+DockSample/MainForm.cs | this.dockPanel.Theme = this.vS2003Theme1; | NeedsAttention | 1
+DockSample/MainForm.cs | this.dockPanel.Theme = this.vS2005Theme1; | NeedsAttention | 1
+DockSample/MainForm.cs | this.dockPanel.Theme = this.vS2012BlueTheme1; | NeedsAttention | 1
+DockSample/MainForm.cs | this.dockPanel.Theme = this.vS2012DarkTheme1; | NeedsAttention | 1
+DockSample/MainForm.cs | this.dockPanel.Theme = this.vS2012LightTheme1; | NeedsAttention | 1
+DockSample/MainForm.cs | this.dockPanel.Theme = this.vS2013BlueTheme1; | NeedsAttention | 1
+DockSample/MainForm.cs | this.dockPanel.Theme = this.vS2013DarkTheme1; | NeedsAttention | 1
+DockSample/MainForm.cs | this.dockPanel.Theme = this.vS2013LightTheme1; | NeedsAttention | 1
+DockSample/MainForm.cs | this.dockPanel.Theme = this.vS2015BlueTheme1; | NeedsAttention | 1
+DockSample/MainForm.cs | this.dockPanel.Theme = this.vS2015DarkTheme1; | NeedsAttention | 1
+DockSample/MainForm.cs | this.dockPanel.Theme = this.vS2015LightTheme1; | NeedsAttention | 1
 DockSample/MainForm.cs | vsToolStripExtender1.DefaultRenderer = _toolStripProfessionalRenderer; | NeedsAttention | 1
 DockSample/MainForm.cs | vsToolStripExtender1.SetStyle(mainMenu, version, theme); | NeedsAttention | 1
 DockSample/MainForm.cs | vsToolStripExtender1.SetStyle(statusBar, version, theme); | NeedsAttention | 1
@@ -1377,7 +1392,6 @@ DockSample/Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
 DockSample/Program.cs | System.Windows.Forms | Adjusted | 1
 DockSample/Properties/Resources.resx | SplashScreen | Adjusted | 1
 DockSample/Properties/Settings.settings | Settings | Adjusted | 1
-DockSample/SplashScreen.Designer.cs | CS0234 | NeedsAttention | 1
 DockSample/SplashScreen.Designer.cs | Dispose | Adjusted | 1
 DockSample/SplashScreen.Designer.cs | Font | Adjusted | 2
 DockSample/SplashScreen.Designer.cs | Form.ClientSize | Same | 1
@@ -1520,7 +1534,6 @@ WinFormsUI/Docking/DefaultTheme.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/DefaultTheme.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 35
 WinFormsUI/Docking/DefaultTheme.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 7
 WinFormsUI/Docking/DockAreasEditor.cs | CS0103 | NeedsAttention | 7
-WinFormsUI/Docking/DockAreasEditor.cs | CS0117 | NeedsAttention | 1
 WinFormsUI/Docking/DockAreasEditor.cs | CS0234 | NeedsAttention | 8
 WinFormsUI/Docking/DockAreasEditor.cs | CS0246 | NeedsAttention | 37
 WinFormsUI/Docking/DockAreasEditor.cs | System.Windows.Forms | Adjusted | 1
@@ -1535,14 +1548,14 @@ WinFormsUI/Docking/DockContent.cs | Localizable | NeedsAttention | 14
 WinFormsUI/Docking/DockContent.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/DockContent.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 35
 WinFormsUI/Docking/DockContent.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 42
-WinFormsUI/Docking/DockContentHandler.cs | CS0019 | NeedsAttention | 91
+WinFormsUI/Docking/DockContentHandler.cs | CS0019 | NeedsAttention | 105
 WinFormsUI/Docking/DockContentHandler.cs | CS0029 | NeedsAttention | 1
-WinFormsUI/Docking/DockContentHandler.cs | CS0117 | NeedsAttention | 20
+WinFormsUI/Docking/DockContentHandler.cs | CS0117 | NeedsAttention | 1
 WinFormsUI/Docking/DockContentHandler.cs | CS0152 | NeedsAttention | 42
 WinFormsUI/Docking/DockContentHandler.cs | CS0165 | NeedsAttention | 14
 WinFormsUI/Docking/DockContentHandler.cs | CS0200 | NeedsAttention | 1
 WinFormsUI/Docking/DockContentHandler.cs | CS0266 | NeedsAttention | 133
-WinFormsUI/Docking/DockContentHandler.cs | CS1061 | NeedsAttention | 18
+WinFormsUI/Docking/DockContentHandler.cs | CS1061 | NeedsAttention | 11
 WinFormsUI/Docking/DockContentHandler.cs | CS1503 | NeedsAttention | 26
 WinFormsUI/Docking/DockContentHandler.cs | DockState.DockBottom | Adjusted | 4
 WinFormsUI/Docking/DockContentHandler.cs | DockState.DockBottomAutoHide | Adjusted | 1
@@ -1558,7 +1571,7 @@ WinFormsUI/Docking/DockContentHandler.cs | DocumentTabStripLocation.Bottom | Adj
 WinFormsUI/Docking/DockContentHandler.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/DockContentHandler.cs | WeifenLuo.WinFormsUI.Docking.DockContent | Mapped | 14
 WinFormsUI/Docking/DockContentHandler.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 56
-WinFormsUI/Docking/DockContentHandler.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 258
+WinFormsUI/Docking/DockContentHandler.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 282
 WinFormsUI/Docking/DockOutlineBase.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/DockOutlineBase.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 7
 WinFormsUI/Docking/DockPane.SplitterControl.cs | CS0019 | NeedsAttention | 7
@@ -1566,9 +1579,8 @@ WinFormsUI/Docking/DockPane.SplitterControl.cs | Control | Adjusted | 1
 WinFormsUI/Docking/DockPane.SplitterControl.cs | SetStyle | Adjusted | 1
 WinFormsUI/Docking/DockPane.SplitterControl.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/DockPane.SplitterControl.cs | ToolboxItem | Adjusted | 1
-WinFormsUI/Docking/DockPane.cs | CS0019 | NeedsAttention | 119
-WinFormsUI/Docking/DockPane.cs | CS0103 | NeedsAttention | 84
-WinFormsUI/Docking/DockPane.cs | CS0117 | NeedsAttention | 15
+WinFormsUI/Docking/DockPane.cs | CS0019 | NeedsAttention | 140
+WinFormsUI/Docking/DockPane.cs | CS0103 | NeedsAttention | 77
 WinFormsUI/Docking/DockPane.cs | CS0200 | NeedsAttention | 11
 WinFormsUI/Docking/DockPane.cs | CS0266 | NeedsAttention | 42
 WinFormsUI/Docking/DockPane.cs | CS1061 | NeedsAttention | 4
@@ -1587,7 +1599,7 @@ WinFormsUI/Docking/DockPane.cs | SetStyle | Adjusted | 1
 WinFormsUI/Docking/DockPane.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/DockPane.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/Docking/DockPane.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 28
-WinFormsUI/Docking/DockPane.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 121
+WinFormsUI/Docking/DockPane.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 133
 WinFormsUI/Docking/DockPane.cs | WndProc | NeedsAttention | 1
 WinFormsUI/Docking/DockPaneCaptionBase.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/Docking/DockPaneCaptionBase.cs | Control | Adjusted | 1
@@ -1608,8 +1620,7 @@ WinFormsUI/Docking/DockPaneStripBase.cs | WndProc | NeedsAttention | 1
 WinFormsUI/Docking/DockPanel.Appearance.cs | Browsable | Adjusted | 1
 WinFormsUI/Docking/DockPanel.Appearance.cs | DesignerSerializationVisibility | Adjusted | 1
 WinFormsUI/Docking/DockPanel.AutoHideWindow.cs | CS0019 | NeedsAttention | 161
-WinFormsUI/Docking/DockPanel.AutoHideWindow.cs | CS0103 | NeedsAttention | 49
-WinFormsUI/Docking/DockPanel.AutoHideWindow.cs | CS0117 | NeedsAttention | 1
+WinFormsUI/Docking/DockPanel.AutoHideWindow.cs | CS0103 | NeedsAttention | 28
 WinFormsUI/Docking/DockPanel.AutoHideWindow.cs | CS1061 | NeedsAttention | 1
 WinFormsUI/Docking/DockPanel.AutoHideWindow.cs | Dispose | NeedsAttention | 1
 WinFormsUI/Docking/DockPanel.AutoHideWindow.cs | DockState.DockBottomAutoHide | Adjusted | 4
@@ -1644,11 +1655,10 @@ WinFormsUI/Docking/DockPanel.FocusManager.cs | System.Windows.Forms | Adjusted |
 WinFormsUI/Docking/DockPanel.FocusManager.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 21
 WinFormsUI/Docking/DockPanel.MdiClientController.cs | Browsable | Adjusted | 1
 WinFormsUI/Docking/DockPanel.MdiClientController.cs | CS0103 | NeedsAttention | 21
-WinFormsUI/Docking/DockPanel.MdiClientController.cs | CS0246 | NeedsAttention | 39
+WinFormsUI/Docking/DockPanel.MdiClientController.cs | CS0246 | NeedsAttention | 16
 WinFormsUI/Docking/DockPanel.MdiClientController.cs | DesignerSerializationVisibility | Adjusted | 1
 WinFormsUI/Docking/DockPanel.MdiClientController.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/DockPanel.Persistor.cs | CS0019 | NeedsAttention | 21
-WinFormsUI/Docking/DockPanel.Persistor.cs | CS0117 | NeedsAttention | 19
 WinFormsUI/Docking/DockPanel.Persistor.cs | CS1061 | NeedsAttention | 1
 WinFormsUI/Docking/DockPanel.Persistor.cs | CS1929 | NeedsAttention | 7
 WinFormsUI/Docking/DockPanel.Persistor.cs | DockState.Float | Adjusted | 1
@@ -1662,11 +1672,9 @@ WinFormsUI/Docking/DockPanel.SplitterDragHandler.cs | System.Windows.Forms | Adj
 WinFormsUI/Docking/DockPanel.SplitterDragHandler.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 7
 WinFormsUI/Docking/DockPanel.cs | Browsable | Adjusted | 11
 WinFormsUI/Docking/DockPanel.cs | CS0019 | NeedsAttention | 77
-WinFormsUI/Docking/DockPanel.cs | CS0103 | NeedsAttention | 140
-WinFormsUI/Docking/DockPanel.cs | CS0117 | NeedsAttention | 3
+WinFormsUI/Docking/DockPanel.cs | CS0103 | NeedsAttention | 98
 WinFormsUI/Docking/DockPanel.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/Docking/DockPanel.cs | CS0200 | NeedsAttention | 2
-WinFormsUI/Docking/DockPanel.cs | CS0246 | NeedsAttention | 15
 WinFormsUI/Docking/DockPanel.cs | CS1061 | NeedsAttention | 5
 WinFormsUI/Docking/DockPanel.cs | CS1503 | NeedsAttention | 45
 WinFormsUI/Docking/DockPanel.cs | Category | Adjusted | 1
@@ -1703,7 +1711,6 @@ WinFormsUI/Docking/DockPanelSkin.cs | CS0103 | NeedsAttention | 14
 WinFormsUI/Docking/DockPanelSkin.cs | DefaultValue | Adjusted | 8
 WinFormsUI/Docking/DockPanelSkin.cs | TypeConverter | NeedsAttention | 56
 WinFormsUI/Docking/DockWindow.cs | CS0019 | NeedsAttention | 147
-WinFormsUI/Docking/DockWindow.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/Docking/DockWindow.cs | DockState.DockBottom | Adjusted | 4
 WinFormsUI/Docking/DockWindow.cs | DockState.DockLeft | Adjusted | 5
 WinFormsUI/Docking/DockWindow.cs | DockState.DockRight | Adjusted | 5
@@ -1726,7 +1733,6 @@ WinFormsUI/Docking/DockWindowCollection.cs | DockState.DockTop | Adjusted | 2
 WinFormsUI/Docking/DockWindowCollection.cs | DockState.DockTopAutoHide | Adjusted | 1
 WinFormsUI/Docking/DockWindowCollection.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 7
 WinFormsUI/Docking/DockWindowCollection.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 7
-WinFormsUI/Docking/DragForm.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/Docking/DragForm.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/Docking/DragForm.cs | CS1503 | NeedsAttention | 21
 WinFormsUI/Docking/DragForm.cs | CreateParams | NeedsAttention | 1
@@ -1743,8 +1749,8 @@ WinFormsUI/Docking/DummyControl.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/DummyControl.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/Docking/Enums.cs | CS0234 | NeedsAttention | 8
 WinFormsUI/Docking/FloatWindow.cs | CS0019 | NeedsAttention | 14
-WinFormsUI/Docking/FloatWindow.cs | CS0103 | NeedsAttention | 14
-WinFormsUI/Docking/FloatWindow.cs | CS0117 | NeedsAttention | 3
+WinFormsUI/Docking/FloatWindow.cs | CS0103 | NeedsAttention | 7
+WinFormsUI/Docking/FloatWindow.cs | CS0117 | NeedsAttention | 1
 WinFormsUI/Docking/FloatWindow.cs | CS0266 | NeedsAttention | 7
 WinFormsUI/Docking/FloatWindow.cs | CS1503 | NeedsAttention | 8
 WinFormsUI/Docking/FloatWindow.cs | DockState.DockBottom | Adjusted | 1
@@ -1773,23 +1779,20 @@ WinFormsUI/Docking/Helpers/DockHelper.cs | DockState.Float | Adjusted | 1
 WinFormsUI/Docking/Helpers/DockHelper.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/Helpers/DockHelper.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 14
 WinFormsUI/Docking/Helpers/DockHelper.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 35
-WinFormsUI/Docking/Helpers/DrawHelper.cs | CS0161 | NeedsAttention | 14
-WinFormsUI/Docking/Helpers/DrawHelper.cs | CS1061 | NeedsAttention | 2
+WinFormsUI/Docking/Helpers/DrawHelper.cs | CS0161 | NeedsAttention | 7
+WinFormsUI/Docking/Helpers/DrawHelper.cs | CS1061 | NeedsAttention | 1
 WinFormsUI/Docking/Helpers/DrawHelper.cs | CS1501 | NeedsAttention | 7
 WinFormsUI/Docking/Helpers/DrawHelper.cs | CalculateGraphicsPathFromBitmap | NeedsAttention | 1
 WinFormsUI/Docking/Helpers/DrawHelper.cs | System.Windows.Forms | Adjusted | 1
-WinFormsUI/Docking/Helpers/ResourceHelper.cs | CS0122 | NeedsAttention | 6
-WinFormsUI/Docking/Helpers/ResourceHelper.cs | CS0234 | NeedsAttention | 1
 WinFormsUI/Docking/Helpers/ResourceHelper.cs | new ResourceManager("WeifenLuo.WinFormsUI.Docking.Strings") | Adjusted | 1
 WinFormsUI/Docking/Helpers/Win32Helper.cs | CS0117 | NeedsAttention | 7
-WinFormsUI/Docking/Helpers/Win32Helper.cs | CS1061 | NeedsAttention | 7
 WinFormsUI/Docking/Helpers/Win32Helper.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/IImageService.cs | CS0103 | NeedsAttention | 49
 WinFormsUI/Docking/IImageService.cs | CS0144 | NeedsAttention | 21
 WinFormsUI/Docking/IImageService.cs | CS0227 | NeedsAttention | 7
 WinFormsUI/Docking/IImageService.cs | CS1061 | NeedsAttention | 24
 WinFormsUI/Docking/IImageService.cs | GetImage | NeedsAttention | 1
-WinFormsUI/Docking/InertButtonBase.cs | CS0103 | NeedsAttention | 21
+WinFormsUI/Docking/InertButtonBase.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/Docking/InertButtonBase.cs | Control | Adjusted | 1
 WinFormsUI/Docking/InertButtonBase.cs | OnMouseEnter | Adjusted | 1
 WinFormsUI/Docking/InertButtonBase.cs | OnPaint | NeedsAttention | 1
@@ -1809,7 +1812,6 @@ WinFormsUI/Docking/SplitterBase.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/SplitterBase.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/Docking/SplitterBase.cs | WndProc | NeedsAttention | 1
 WinFormsUI/Docking/ThemeBase.cs | CS0103 | NeedsAttention | 7
-WinFormsUI/Docking/ThemeBase.cs | CS0117 | NeedsAttention | 4
 WinFormsUI/Docking/ThemeBase.cs | CS0200 | NeedsAttention | 2
 WinFormsUI/Docking/ThemeBase.cs | CS0246 | NeedsAttention | 8
 WinFormsUI/Docking/ThemeBase.cs | CS1503 | NeedsAttention | 1
@@ -1827,9 +1829,12 @@ WinFormsUI/Docking/VisualStudioToolStripExtender.Designer.cs | method DisposeImp
 WinFormsUI/Docking/VisualStudioToolStripExtender.Designer.cs | source | Form | 7
 WinFormsUI/Docking/VisualStudioToolStripExtender.Designer.cs | this.FormClosed | Mapped | 6
 WinFormsUI/Docking/VisualStudioToolStripExtender.cs | System.Windows.Forms | Adjusted | 1
+WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | CS0039 | NeedsAttention | 14
 WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | CS0122 | NeedsAttention | 7
+WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | CS0128 | NeedsAttention | 42
 WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | CS1061 | NeedsAttention | 7
+WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | CS1503 | NeedsAttention | 42
 WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | CS1729 | NeedsAttention | 7
 WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | Initialize | NeedsAttention | 1
 WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | OnRenderButtonBackground | NeedsAttention | 1
@@ -1839,8 +1844,6 @@ WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | OnRenderItemText | NeedsAt
 WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | OnRenderMenuItemBackground | NeedsAttention | 1
 WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | OnRenderSeparator | NeedsAttention | 1
 WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | OnRenderStatusStripSizingGrip | NeedsAttention | 1
-WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | OnRenderToolStripBackground | NeedsAttention | 1
-WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | OnRenderToolStripBorder | NeedsAttention | 1
 WinFormsUI/Docking/VisualStudioToolStripRenderer.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/ThemeVS2003.csproj | AssemblyInfo | Adjusted | 1
 WinFormsUI/ThemeVS2003.csproj | Docking/Strings.Designer.cs | Adjusted | 1
@@ -1859,14 +1862,13 @@ WinFormsUI/ThemeVS2003.csproj | ThemeVS2015/Resources.Designer.cs | Adjusted | 1
 WinFormsUI/ThemeVS2003.csproj | UseWindowsForms | Adjusted | 1
 WinFormsUI/ThemeVS2003.csproj | VisualStudioToolStripExtender.Designer.cs | Adjusted | 1
 WinFormsUI/ThemeVS2003.csproj | WinFormsUI.csproj | Mapped | 1
-WinFormsUI/ThemeVS2003/InertButton.cs | CS0103 | NeedsAttention | 28
+WinFormsUI/ThemeVS2003/InertButton.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/ThemeVS2003/InertButton.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/ThemeVS2003/InertButton.cs | CS0161 | NeedsAttention | 14
-WinFormsUI/ThemeVS2003/InertButton.cs | CS1061 | NeedsAttention | 9
+WinFormsUI/ThemeVS2003/InertButton.cs | CS1061 | NeedsAttention | 2
 WinFormsUI/ThemeVS2003/InertButton.cs | CS1503 | NeedsAttention | 21
 WinFormsUI/ThemeVS2003/InertButton.cs | CS1729 | NeedsAttention | 7
 WinFormsUI/ThemeVS2003/InertButton.cs | Dispose | NeedsAttention | 1
-WinFormsUI/ThemeVS2003/InertButton.cs | DrawBorder | NeedsAttention | 1
 WinFormsUI/ThemeVS2003/InertButton.cs | DrawImage | NeedsAttention | 1
 WinFormsUI/ThemeVS2003/InertButton.cs | OnMouseEnter | Adjusted | 1
 WinFormsUI/ThemeVS2003/InertButton.cs | SetStyle | Adjusted | 4
@@ -1903,11 +1905,9 @@ WinFormsUI/ThemeVS2003/VS2003AutoHideStrip.cs | System.Windows.Forms | Adjusted 
 WinFormsUI/ThemeVS2003/VS2003AutoHideStrip.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/ThemeVS2003/VS2003AutoHideStrip.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 7
 WinFormsUI/ThemeVS2003/VS2003AutoHideStrip.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 70
-WinFormsUI/ThemeVS2003/VS2003DockPaneCaption.cs | CS0103 | NeedsAttention | 14
-WinFormsUI/ThemeVS2003/VS2003DockPaneCaption.cs | CS0117 | NeedsAttention | 9
+WinFormsUI/ThemeVS2003/VS2003DockPaneCaption.cs | CS0117 | NeedsAttention | 21
 WinFormsUI/ThemeVS2003/VS2003DockPaneCaption.cs | CS0119 | NeedsAttention | 6
 WinFormsUI/ThemeVS2003/VS2003DockPaneCaption.cs | CS0128 | NeedsAttention | 21
-WinFormsUI/ThemeVS2003/VS2003DockPaneCaption.cs | CS0234 | NeedsAttention | 28
 WinFormsUI/ThemeVS2003/VS2003DockPaneCaption.cs | CS0507 | NeedsAttention | 7
 WinFormsUI/ThemeVS2003/VS2003DockPaneCaption.cs | CS1061 | NeedsAttention | 1
 WinFormsUI/ThemeVS2003/VS2003DockPaneCaption.cs | CS1503 | NeedsAttention | 21
@@ -1916,20 +1916,17 @@ WinFormsUI/ThemeVS2003/VS2003DockPaneCaption.cs | System.Windows.Forms | Adjuste
 WinFormsUI/ThemeVS2003/VS2003DockPaneCaption.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | Active | Adjusted | 2
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS0019 | NeedsAttention | 7
-WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS0103 | NeedsAttention | 70
-WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS0117 | NeedsAttention | 16
+WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS0103 | NeedsAttention | 14
+WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS0117 | NeedsAttention | 34
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS0119 | NeedsAttention | 24
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS0128 | NeedsAttention | 21
-WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS0234 | NeedsAttention | 42
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS0507 | NeedsAttention | 28
-WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS0534 | NeedsAttention | 7
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS1061 | NeedsAttention | 2
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS1503 | NeedsAttention | 21
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS1674 | NeedsAttention | 7
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | CS1729 | NeedsAttention | 7
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | Dispose | NeedsAttention | 1
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | Font | Adjusted | 1
-WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | GetOutline | NeedsAttention | 1
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | GetTabOriginalWidth_Document | NeedsAttention | 1
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | GetTabOriginalWidth_ToolWindow | NeedsAttention | 1
 WinFormsUI/ThemeVS2003/VS2003DockPaneStrip.cs | OnLayout | Adjusted | 1
@@ -1979,11 +1976,11 @@ WinFormsUI/ThemeVS2005/Resources.resx | DockPane_Dock | Adjusted | 1
 WinFormsUI/ThemeVS2005/Resources.resx | DockPane_Option | Adjusted | 1
 WinFormsUI/ThemeVS2005/Resources.resx | DockPane_OptionOverflow | Adjusted | 1
 WinFormsUI/ThemeVS2005/VS2005AutoHideStrip.cs | CS0019 | NeedsAttention | 98
-WinFormsUI/ThemeVS2005/VS2005AutoHideStrip.cs | CS0103 | NeedsAttention | 14
+WinFormsUI/ThemeVS2005/VS2005AutoHideStrip.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/ThemeVS2005/VS2005AutoHideStrip.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005/VS2005AutoHideStrip.cs | CS0266 | NeedsAttention | 28
 WinFormsUI/ThemeVS2005/VS2005AutoHideStrip.cs | CS0507 | NeedsAttention | 7
-WinFormsUI/ThemeVS2005/VS2005AutoHideStrip.cs | CS1061 | NeedsAttention | 7
+WinFormsUI/ThemeVS2005/VS2005AutoHideStrip.cs | CS1061 | NeedsAttention | 14
 WinFormsUI/ThemeVS2005/VS2005AutoHideStrip.cs | CS1503 | NeedsAttention | 49
 WinFormsUI/ThemeVS2005/VS2005AutoHideStrip.cs | CS7036 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005/VS2005AutoHideStrip.cs | CalculateTabs | NeedsAttention | 1
@@ -2037,12 +2034,10 @@ WinFormsUI/ThemeVS2005/VS2005DockOutlineFactory.cs | SetOutline | NeedsAttention
 WinFormsUI/ThemeVS2005/VS2005DockOutlineFactory.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/ThemeVS2005/VS2005DockOutlineFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2005/VS2005DockOutlineFactory.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 3
-WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | CS0103 | NeedsAttention | 42
-WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | CS0117 | NeedsAttention | 3
+WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | CS0117 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | CS0128 | NeedsAttention | 21
-WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | CS0234 | NeedsAttention | 28
 WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | CS0507 | NeedsAttention | 7
-WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | CS1061 | NeedsAttention | 7
+WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | CS1061 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | CS1503 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | CS1729 | NeedsAttention | 7
 WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | Dispose | NeedsAttention | 1
@@ -2050,7 +2045,7 @@ WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | OnLayout | Adjusted | 1
 WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/ThemeVS2005/VS2005DockPaneCaption.cs | ToolboxItem | Adjusted | 2
 WinFormsUI/ThemeVS2005/VS2005DockPaneSplitterControlFactory.cs | CS0019 | NeedsAttention | 7
-WinFormsUI/ThemeVS2005/VS2005DockPaneSplitterControlFactory.cs | CS0103 | NeedsAttention | 35
+WinFormsUI/ThemeVS2005/VS2005DockPaneSplitterControlFactory.cs | CS0103 | NeedsAttention | 28
 WinFormsUI/ThemeVS2005/VS2005DockPaneSplitterControlFactory.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005/VS2005DockPaneSplitterControlFactory.cs | CS0246 | NeedsAttention | 14
 WinFormsUI/ThemeVS2005/VS2005DockPaneSplitterControlFactory.cs | CS0535 | NeedsAttention | 7
@@ -2060,10 +2055,9 @@ WinFormsUI/ThemeVS2005/VS2005DockPaneSplitterControlFactory.cs | ToolboxItem | A
 WinFormsUI/ThemeVS2005/VS2005DockPaneSplitterControlFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | Active | Adjusted | 2
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | CS0037 | NeedsAttention | 7
-WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | CS0103 | NeedsAttention | 70
-WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | CS0117 | NeedsAttention | 9
+WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | CS0103 | NeedsAttention | 49
+WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | CS0117 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | CS0128 | NeedsAttention | 21
-WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | CS0234 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | CS0507 | NeedsAttention | 28
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | CS1061 | NeedsAttention | 32
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | CS1501 | NeedsAttention | 2
@@ -2077,7 +2071,6 @@ WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | DrawTab_Document | NeedsAttentio
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | DrawTab_ToolWindow | NeedsAttention | 1
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | Font | Adjusted | 2
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | GetOutline_Document | NeedsAttention | 1
-WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | GetOutline_ToolWindow | NeedsAttention | 1
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | GetTabOutline_Document | NeedsAttention | 1
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | OnLayout | Adjusted | 1
 WinFormsUI/ThemeVS2005/VS2005DockPaneStrip.cs | SetStyle | Adjusted | 1
@@ -2095,8 +2088,7 @@ WinFormsUI/ThemeVS2005/VS2005DockWindowFactory.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/ThemeVS2005/VS2005DockWindowFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2005/VS2005DockWindowFactory.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 2
 WinFormsUI/ThemeVS2005/VS2005DockWindowFactory.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 2
-WinFormsUI/ThemeVS2005/VS2005PaneIndicatorFactory.cs | CS0103 | NeedsAttention | 21
-WinFormsUI/ThemeVS2005/VS2005PaneIndicatorFactory.cs | CS0234 | NeedsAttention | 56
+WinFormsUI/ThemeVS2005/VS2005PaneIndicatorFactory.cs | CS0103 | NeedsAttention | 14
 WinFormsUI/ThemeVS2005/VS2005PaneIndicatorFactory.cs | CS0246 | NeedsAttention | 63
 WinFormsUI/ThemeVS2005/VS2005PaneIndicatorFactory.cs | CS0535 | NeedsAttention | 7
 WinFormsUI/ThemeVS2005/VS2005PaneIndicatorFactory.cs | CS1061 | NeedsAttention | 1
@@ -2104,8 +2096,6 @@ WinFormsUI/ThemeVS2005/VS2005PaneIndicatorFactory.cs | System.Windows.Forms | Ad
 WinFormsUI/ThemeVS2005/VS2005PaneIndicatorFactory.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/ThemeVS2005/VS2005PaneIndicatorFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2005/VS2005PaneIndicatorFactory.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 1
-WinFormsUI/ThemeVS2005/VS2005PanelIndicatorFactory.cs | CS0103 | NeedsAttention | 7
-WinFormsUI/ThemeVS2005/VS2005PanelIndicatorFactory.cs | CS0234 | NeedsAttention | 70
 WinFormsUI/ThemeVS2005/VS2005PanelIndicatorFactory.cs | CS0246 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005/VS2005PanelIndicatorFactory.cs | CS0535 | NeedsAttention | 7
 WinFormsUI/ThemeVS2005/VS2005PanelIndicatorFactory.cs | System.Windows.Forms | Adjusted | 1
@@ -2137,11 +2127,11 @@ WinFormsUI/ThemeVS2005Multithreading.csproj | UseWindowsForms | Adjusted | 1
 WinFormsUI/ThemeVS2005Multithreading.csproj | VisualStudioToolStripExtender.Designer.cs | Adjusted | 1
 WinFormsUI/ThemeVS2005Multithreading.csproj | WinFormsUI.csproj | Mapped | 1
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | CS0019 | NeedsAttention | 98
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | CS0103 | NeedsAttention | 14
+WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | CS0266 | NeedsAttention | 28
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | CS0507 | NeedsAttention | 7
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | CS1061 | NeedsAttention | 7
+WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | CS1061 | NeedsAttention | 14
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | CS1503 | NeedsAttention | 49
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | CS7036 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | CalculateTabs | NeedsAttention | 1
@@ -2156,13 +2146,10 @@ WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | Syst
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 7
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingAutoHideStrip.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 83
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | CS0103 | NeedsAttention | 42
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | CS0117 | NeedsAttention | 3
+WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | CS0117 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | CS0128 | NeedsAttention | 21
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | CS0234 | NeedsAttention | 28
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | CS0246 | NeedsAttention | 7
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | CS0507 | NeedsAttention | 7
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | CS1061 | NeedsAttention | 7
+WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | CS1061 | NeedsAttention | 25
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | CS1503 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | CS1729 | NeedsAttention | 7
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | Dispose | NeedsAttention | 1
@@ -2171,13 +2158,11 @@ WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | Sy
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneCaption.cs | ToolboxItem | Adjusted | 2
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | Active | Adjusted | 2
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS0037 | NeedsAttention | 7
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS0103 | NeedsAttention | 70
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS0117 | NeedsAttention | 9
+WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS0103 | NeedsAttention | 49
+WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS0117 | NeedsAttention | 21
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS0128 | NeedsAttention | 21
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS0234 | NeedsAttention | 21
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS0246 | NeedsAttention | 7
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS0507 | NeedsAttention | 28
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS1061 | NeedsAttention | 32
+WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS1061 | NeedsAttention | 35
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS1501 | NeedsAttention | 2
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS1503 | NeedsAttention | 29
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | CS1729 | NeedsAttention | 14
@@ -2189,22 +2174,17 @@ WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | Draw
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | DrawTab_ToolWindow | NeedsAttention | 1
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | Font | Adjusted | 2
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | GetOutline_Document | NeedsAttention | 1
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | GetOutline_ToolWindow | NeedsAttention | 1
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | GetTabOutline_Document | NeedsAttention | 1
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | OnLayout | Adjusted | 1
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | SetStyle | Adjusted | 1
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingDockPaneStrip.cs | ToolboxItem | Adjusted | 2
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPaneIndicator.cs | CS0103 | NeedsAttention | 14
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPaneIndicator.cs | CS0234 | NeedsAttention | 56
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPaneIndicator.cs | CS0246 | NeedsAttention | 7
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPaneIndicator.cs | CS0535 | NeedsAttention | 21
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPaneIndicator.cs | CS1061 | NeedsAttention | 1
+WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPaneIndicator.cs | CS0103 | NeedsAttention | 7
+WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPaneIndicator.cs | CS0535 | NeedsAttention | 14
+WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPaneIndicator.cs | CS1061 | NeedsAttention | 9
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPaneIndicator.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPaneIndicator.cs | ToolboxItem | Adjusted | 1
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPanelIndicator.cs | CS0103 | NeedsAttention | 7
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPanelIndicator.cs | CS0234 | NeedsAttention | 70
-WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPanelIndicator.cs | CS0246 | NeedsAttention | 7
+WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPanelIndicator.cs | CS1061 | NeedsAttention | 10
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPanelIndicator.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingPanelIndicator.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/ThemeVS2005Multithreading/VS2005MultithreadingTheme.cs | CS0738 | NeedsAttention | 14
@@ -2228,7 +2208,6 @@ WinFormsUI/ThemeVS2012.csproj | UseWindowsForms | Adjusted | 1
 WinFormsUI/ThemeVS2012.csproj | VisualStudioToolStripExtender.Designer.cs | Adjusted | 1
 WinFormsUI/ThemeVS2012.csproj | WinFormsUI.csproj | Mapped | 1
 WinFormsUI/ThemeVS2012/ImageService.cs | CS0103 | NeedsAttention | 350
-WinFormsUI/ThemeVS2012/ImageService.cs | CS0234 | NeedsAttention | 385
 WinFormsUI/ThemeVS2012/ImageService.cs | CS0246 | NeedsAttention | 21
 WinFormsUI/ThemeVS2012/ImageService.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2012/PaintingService.cs | CS0246 | NeedsAttention | 7
@@ -2282,7 +2261,6 @@ WinFormsUI/ThemeVS2012/VS2012AutoHideStripFactory.cs | CS0246 | NeedsAttention |
 WinFormsUI/ThemeVS2012/VS2012AutoHideStripFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012AutoHideStripFactory.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 1
 WinFormsUI/ThemeVS2012/VS2012AutoHideWindowControl.cs | CS0019 | NeedsAttention | 56
-WinFormsUI/ThemeVS2012/VS2012AutoHideWindowControl.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/ThemeVS2012/VS2012AutoHideWindowControl.cs | DockState.DockBottomAutoHide | Adjusted | 2
 WinFormsUI/ThemeVS2012/VS2012AutoHideWindowControl.cs | DockState.DockLeftAutoHide | Adjusted | 2
 WinFormsUI/ThemeVS2012/VS2012AutoHideWindowControl.cs | DockState.DockRightAutoHide | Adjusted | 2
@@ -2296,9 +2274,9 @@ WinFormsUI/ThemeVS2012/VS2012AutoHideWindowFactory.cs | CS0426 | NeedsAttention 
 WinFormsUI/ThemeVS2012/VS2012AutoHideWindowFactory.cs | CS1503 | NeedsAttention | 7
 WinFormsUI/ThemeVS2012/VS2012AutoHideWindowFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012AutoHideWindowFactory.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 1
-WinFormsUI/ThemeVS2012/VS2012BlueTheme.cs | CS0103 | NeedsAttention | 7
+WinFormsUI/ThemeVS2012/VS2012BlueTheme.cs | CS0104 | NeedsAttention | 7
 WinFormsUI/ThemeVS2012/VS2012BlueTheme.cs | CS1503 | NeedsAttention | 14
-WinFormsUI/ThemeVS2012/VS2012DarkTheme.cs | CS0103 | NeedsAttention | 7
+WinFormsUI/ThemeVS2012/VS2012DarkTheme.cs | CS1503 | NeedsAttention | 7
 WinFormsUI/ThemeVS2012/VS2012DockIndicatorFactory.cs | CS0246 | NeedsAttention | 28
 WinFormsUI/ThemeVS2012/VS2012DockIndicatorFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012DockOutlineFactory.cs | CS0103 | NeedsAttention | 77
@@ -2313,8 +2291,8 @@ WinFormsUI/ThemeVS2012/VS2012DockOutlineFactory.cs | SetOutline | NeedsAttention
 WinFormsUI/ThemeVS2012/VS2012DockOutlineFactory.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012DockOutlineFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012DockOutlineFactory.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 3
-WinFormsUI/ThemeVS2012/VS2012DockPaneCaption.cs | CS0103 | NeedsAttention | 42
-WinFormsUI/ThemeVS2012/VS2012DockPaneCaption.cs | CS0117 | NeedsAttention | 3
+WinFormsUI/ThemeVS2012/VS2012DockPaneCaption.cs | CS0103 | NeedsAttention | 7
+WinFormsUI/ThemeVS2012/VS2012DockPaneCaption.cs | CS0117 | NeedsAttention | 21
 WinFormsUI/ThemeVS2012/VS2012DockPaneCaption.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/ThemeVS2012/VS2012DockPaneCaption.cs | CS0507 | NeedsAttention | 7
 WinFormsUI/ThemeVS2012/VS2012DockPaneCaption.cs | CS1061 | NeedsAttention | 7
@@ -2335,8 +2313,8 @@ WinFormsUI/ThemeVS2012/VS2012DockPaneSplitterControlFactory.cs | CS0246 | NeedsA
 WinFormsUI/ThemeVS2012/VS2012DockPaneSplitterControlFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | Active | Adjusted | 2
 WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | CS0037 | NeedsAttention | 7
-WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | CS0103 | NeedsAttention | 56
-WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | CS0117 | NeedsAttention | 1
+WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | CS0103 | NeedsAttention | 35
+WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | CS0117 | NeedsAttention | 7
 WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | CS0507 | NeedsAttention | 28
 WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | CS1061 | NeedsAttention | 32
@@ -2351,7 +2329,6 @@ WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | DrawTab_Document | NeedsAttentio
 WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | DrawTab_ToolWindow | NeedsAttention | 1
 WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | Font | Adjusted | 2
 WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | GetOutline_Document | NeedsAttention | 1
-WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | GetOutline_ToolWindow | NeedsAttention | 1
 WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | OnLayout | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | SetStyle | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | System.Windows.Forms | Adjusted | 1
@@ -2359,7 +2336,6 @@ WinFormsUI/ThemeVS2012/VS2012DockPaneStrip.cs | ToolboxItem | Adjusted | 2
 WinFormsUI/ThemeVS2012/VS2012DockPaneStripFactory.cs | CS0246 | NeedsAttention | 28
 WinFormsUI/ThemeVS2012/VS2012DockPaneStripFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012DockWindow.cs | CS0019 | NeedsAttention | 28
-WinFormsUI/ThemeVS2012/VS2012DockWindow.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/ThemeVS2012/VS2012DockWindow.cs | DockState.DockBottom | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012DockWindow.cs | DockState.DockLeft | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012DockWindow.cs | DockState.DockRight | Adjusted | 1
@@ -2371,23 +2347,21 @@ WinFormsUI/ThemeVS2012/VS2012DockWindowFactory.cs | CS0246 | NeedsAttention | 21
 WinFormsUI/ThemeVS2012/VS2012DockWindowFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012DockWindowFactory.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 1
 WinFormsUI/ThemeVS2012/VS2012DockWindowFactory.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 1
-WinFormsUI/ThemeVS2012/VS2012LightTheme.cs | CS0103 | NeedsAttention | 7
+WinFormsUI/ThemeVS2012/VS2012LightTheme.cs | CS1503 | NeedsAttention | 7
 WinFormsUI/ThemeVS2012/VS2012PaletteFactory.cs | CS0246 | NeedsAttention | 14
 WinFormsUI/ThemeVS2012/VS2012PaletteFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
-WinFormsUI/ThemeVS2012/VS2012PaneIndicatorFactory.cs | CS0103 | NeedsAttention | 21
+WinFormsUI/ThemeVS2012/VS2012PaneIndicatorFactory.cs | CS0103 | NeedsAttention | 14
 WinFormsUI/ThemeVS2012/VS2012PaneIndicatorFactory.cs | CS0246 | NeedsAttention | 21
 WinFormsUI/ThemeVS2012/VS2012PaneIndicatorFactory.cs | CS0426 | NeedsAttention | 56
 WinFormsUI/ThemeVS2012/VS2012PaneIndicatorFactory.cs | CS1061 | NeedsAttention | 1
 WinFormsUI/ThemeVS2012/VS2012PaneIndicatorFactory.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012PaneIndicatorFactory.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012PaneIndicatorFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
-WinFormsUI/ThemeVS2012/VS2012PanelIndicatorFactory.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/ThemeVS2012/VS2012PanelIndicatorFactory.cs | CS0246 | NeedsAttention | 21
 WinFormsUI/ThemeVS2012/VS2012PanelIndicatorFactory.cs | CS0426 | NeedsAttention | 14
 WinFormsUI/ThemeVS2012/VS2012PanelIndicatorFactory.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012PanelIndicatorFactory.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/ThemeVS2012/VS2012PanelIndicatorFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
-WinFormsUI/ThemeVS2012/VS2012SplitterControl.cs | CS0103 | NeedsAttention | 14
 WinFormsUI/ThemeVS2012/VS2012SplitterControl.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/ThemeVS2012/VS2012SplitterControl.cs | CS1503 | NeedsAttention | 21
 WinFormsUI/ThemeVS2012/VS2012SplitterControl.cs | Dispose | NeedsAttention | 1
@@ -2432,8 +2406,8 @@ WinFormsUI/ThemeVS2013.csproj | WinFormsUI.csproj | Mapped | 1
 WinFormsUI/ThemeVS2013/Resources.resx | vs2013blue_vstheme | Adjusted | 1
 WinFormsUI/ThemeVS2013/Resources.resx | vs2013dark_vstheme | Adjusted | 1
 WinFormsUI/ThemeVS2013/Resources.resx | vs2013light_vstheme | Adjusted | 1
-WinFormsUI/ThemeVS2013/VS2013BlueTheme.cs | CS0103 | NeedsAttention | 7
-WinFormsUI/ThemeVS2013/VS2013DarkTheme.cs | CS0103 | NeedsAttention | 7
+WinFormsUI/ThemeVS2013/VS2013BlueTheme.cs | CS1503 | NeedsAttention | 7
+WinFormsUI/ThemeVS2013/VS2013DarkTheme.cs | CS1503 | NeedsAttention | 7
 WinFormsUI/ThemeVS2013/VS2013DockPane.cs | CS0103 | NeedsAttention | 7
 WinFormsUI/ThemeVS2013/VS2013DockPane.cs | CS0119 | NeedsAttention | 7
 WinFormsUI/ThemeVS2013/VS2013DockPane.cs | CS0246 | NeedsAttention | 56
@@ -2443,8 +2417,8 @@ WinFormsUI/ThemeVS2013/VS2013DockPane.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/ThemeVS2013/VS2013DockPane.cs | ToolboxItem | Adjusted | 1
 WinFormsUI/ThemeVS2013/VS2013DockPane.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2013/VS2013DockPane.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 1
-WinFormsUI/ThemeVS2013/VS2013DockPaneCaption.cs | CS0103 | NeedsAttention | 42
-WinFormsUI/ThemeVS2013/VS2013DockPaneCaption.cs | CS0117 | NeedsAttention | 3
+WinFormsUI/ThemeVS2013/VS2013DockPaneCaption.cs | CS0103 | NeedsAttention | 7
+WinFormsUI/ThemeVS2013/VS2013DockPaneCaption.cs | CS0117 | NeedsAttention | 21
 WinFormsUI/ThemeVS2013/VS2013DockPaneCaption.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/ThemeVS2013/VS2013DockPaneCaption.cs | CS0507 | NeedsAttention | 7
 WinFormsUI/ThemeVS2013/VS2013DockPaneCaption.cs | CS1061 | NeedsAttention | 7
@@ -2465,7 +2439,7 @@ WinFormsUI/ThemeVS2013/VS2013DockPaneSplitterControlFactory.cs | WeifenLuo.WinFo
 WinFormsUI/ThemeVS2013/VS2013DockPaneStrip.cs | Active | Adjusted | 2
 WinFormsUI/ThemeVS2013/VS2013DockPaneStrip.cs | CS0037 | NeedsAttention | 7
 WinFormsUI/ThemeVS2013/VS2013DockPaneStrip.cs | CS0103 | NeedsAttention | 924
-WinFormsUI/ThemeVS2013/VS2013DockPaneStrip.cs | CS0117 | NeedsAttention | 1
+WinFormsUI/ThemeVS2013/VS2013DockPaneStrip.cs | CS0104 | NeedsAttention | 7
 WinFormsUI/ThemeVS2013/VS2013DockPaneStrip.cs | CS0119 | NeedsAttention | 147
 WinFormsUI/ThemeVS2013/VS2013DockPaneStrip.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/ThemeVS2013/VS2013DockPaneStrip.cs | CS0246 | NeedsAttention | 140
@@ -2487,7 +2461,7 @@ WinFormsUI/ThemeVS2013/VS2013DockPaneStrip.cs | ToolboxItem | Adjusted | 2
 WinFormsUI/ThemeVS2013/VS2013DockPaneStrip.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 WinFormsUI/ThemeVS2013/VS2013DockPaneStripFactory.cs | CS0246 | NeedsAttention | 21
 WinFormsUI/ThemeVS2013/VS2013DockPaneStripFactory.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
-WinFormsUI/ThemeVS2013/VS2013LightTheme.cs | CS0103 | NeedsAttention | 7
+WinFormsUI/ThemeVS2013/VS2013LightTheme.cs | CS1503 | NeedsAttention | 7
 WinFormsUI/ThemeVS2013/VS2013SplitterControl.cs | CS0103 | NeedsAttention | 42
 WinFormsUI/ThemeVS2013/VS2013SplitterControl.cs | CS0128 | NeedsAttention | 21
 WinFormsUI/ThemeVS2013/VS2013SplitterControl.cs | CS0246 | NeedsAttention | 14
@@ -2533,9 +2507,9 @@ WinFormsUI/ThemeVS2015.csproj | WinFormsUI.csproj | Mapped | 1
 WinFormsUI/ThemeVS2015/Resources.resx | vs2015blue_vstheme | Adjusted | 1
 WinFormsUI/ThemeVS2015/Resources.resx | vs2015dark_vstheme | Adjusted | 1
 WinFormsUI/ThemeVS2015/Resources.resx | vs2015light_vstheme | Adjusted | 1
-WinFormsUI/ThemeVS2015/VS2015BlueTheme.cs | CS0103 | NeedsAttention | 7
-WinFormsUI/ThemeVS2015/VS2015DarkTheme.cs | CS0103 | NeedsAttention | 7
-WinFormsUI/ThemeVS2015/VS2015LightTheme.cs | CS0103 | NeedsAttention | 7
+WinFormsUI/ThemeVS2015/VS2015BlueTheme.cs | CS1503 | NeedsAttention | 7
+WinFormsUI/ThemeVS2015/VS2015DarkTheme.cs | CS1503 | NeedsAttention | 7
+WinFormsUI/ThemeVS2015/VS2015LightTheme.cs | CS1503 | NeedsAttention | 7
 WinFormsUI/ThemeVS2015/VS2015ThemeBase.cs | CS0266 | NeedsAttention | 91
 WinFormsUI/ThemeVS2015/VS2015ThemeBase.cs | CS1503 | NeedsAttention | 14
 WinFormsUI/ThemeVS2015/VS2015ThemeBase.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 7

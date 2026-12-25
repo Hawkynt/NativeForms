@@ -25,8 +25,6 @@ Dll/Packets/Normal/PlaySound.cs | System.Windows.Forms | Adjusted | 1
 Dll/Packets/Normal/WorldItem.cs | CS0103 | NeedsAttention | 1
 Dll/Packets/Packet.cs | System.Windows.Forms | Adjusted | 1
 Exe/About.Designer.cs | AutoScaleBaseSize | Adjusted | 1
-Exe/About.Designer.cs | CS0102 | NeedsAttention | 1
-Exe/About.Designer.cs | CS0229 | NeedsAttention | 2
 Exe/About.Designer.cs | Dispose | Adjusted | 1
 Exe/About.Designer.cs | Font | Adjusted | 6
 Exe/About.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -110,7 +108,6 @@ Exe/About.Designer.cs | this.llUodreams.Text | Mapped | 1
 Exe/About.cs | About | Adjusted | 1
 Exe/About.cs | System.Windows.Forms | Adjusted | 1
 Exe/Display.Designer.cs | AutoScaleBaseSize | Adjusted | 1
-Exe/Display.Designer.cs | CS0234 | NeedsAttention | 1
 Exe/Display.Designer.cs | CS1061 | NeedsAttention | 3
 Exe/Display.Designer.cs | ColumnHeader.Text | Same | 8
 Exe/Display.Designer.cs | ColumnHeader.Width | Same | 6
@@ -842,8 +839,6 @@ Exe/LootFilterForm.Designer.cs | this.ToggleWearable.Text | Mapped | 1
 Exe/LootFilterForm.cs | LootFilterForm | Adjusted | 1
 Exe/LootFilterForm.cs | System.Windows.Forms | Adjusted | 1
 Exe/PacketDetails.Designer.cs | AutoScaleBaseSize | Adjusted | 1
-Exe/PacketDetails.Designer.cs | CS0102 | NeedsAttention | 1
-Exe/PacketDetails.Designer.cs | CS0229 | NeedsAttention | 2
 Exe/PacketDetails.Designer.cs | Dispose | Adjusted | 1
 Exe/PacketDetails.Designer.cs | Font | Adjusted | 9
 Exe/PacketDetails.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -991,8 +986,8 @@ Exe/PacketListViewItem.cs | CS0103 | NeedsAttention | 9
 Exe/PacketListViewItem.cs | CS0509 | NeedsAttention | 1
 Exe/PacketListViewItem.cs | CS1729 | NeedsAttention | 1
 Exe/PacketListViewItem.cs | System.Windows.Forms | Adjusted | 1
+Exe/PacketPump.cs | BeginInvoke | Adjusted | 1
 Exe/PacketPump.cs | CS1501 | NeedsAttention | 1
-Exe/PacketPump.cs | CS1503 | NeedsAttention | 1
 Exe/PacketPump.cs | System.Windows.Forms | Adjusted | 1
 Exe/PacketRecoder.cs | CS1501 | NeedsAttention | 1
 Exe/PacketRecoder.cs | CS1729 | NeedsAttention | 1
@@ -1002,8 +997,6 @@ Exe/PropsFilter.Designer.cs | Button.Location | Same | 2
 Exe/PropsFilter.Designer.cs | Button.Name | Same | 2
 Exe/PropsFilter.Designer.cs | Button.TabIndex | Same | 2
 Exe/PropsFilter.Designer.cs | Button.Text | Same | 2
-Exe/PropsFilter.Designer.cs | CS0102 | NeedsAttention | 1
-Exe/PropsFilter.Designer.cs | CS0229 | NeedsAttention | 2
 Exe/PropsFilter.Designer.cs | CheckedListBox.ItemCheck | Same | 1
 Exe/PropsFilter.Designer.cs | CheckedListBox.Location | Same | 1
 Exe/PropsFilter.Designer.cs | CheckedListBox.Name | Same | 1
@@ -1160,8 +1153,6 @@ Exe/SelectBook.Designer.cs | Button.Name | Same | 2
 Exe/SelectBook.Designer.cs | Button.Size | Same | 1
 Exe/SelectBook.Designer.cs | Button.TabIndex | Same | 2
 Exe/SelectBook.Designer.cs | Button.Text | Same | 2
-Exe/SelectBook.Designer.cs | CS0102 | NeedsAttention | 1
-Exe/SelectBook.Designer.cs | CS0229 | NeedsAttention | 2
 Exe/SelectBook.Designer.cs | Dispose | Adjusted | 1
 Exe/SelectBook.Designer.cs | Font | Adjusted | 2
 Exe/SelectBook.Designer.cs | Form.AcceptButton | Same | 1

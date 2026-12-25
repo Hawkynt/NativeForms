@@ -37,18 +37,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 82 |
-| partial | 12 |
+| mapped | 86 |
+| partial | 14 |
 | unsupported | 9 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1225 |
+| native | 1248 |
 | translate | 51 |
 | compat | 2 |
-| drop | 65 |
-| unsupported | 79 |
-| not mapped yet | 113 |
+| drop | 67 |
+| unsupported | 90 |
+| not mapped yet | 107 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -71,9 +71,15 @@ only where its behaviour is clear.
 | `DataGridTableStyle` | `DataGridView` | partial | 13/21 | 0/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
 | `DataGridTextBoxColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
-| `DataGridView` | `DataGridView` | partial | 39/43 | 44/117 |
+| `DataGridView` | `DataGridView` | partial | 43/43 | 46/117 |
+| `DataGridViewCell` | `DataGridViewCell` | partial | 7/10 | – |
+| `DataGridViewCellCollection` | `DataGridViewCellCollection` | mapped | 1/1 | 1/1 |
 | `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
+| `DataGridViewRow` | `DataGridViewRow` | partial | 7/10 | – |
+| `DataGridViewSelectedCellCollection` | `DataGridViewSelectedCellCollection` | mapped | 1/1 | – |
+| `DataGridViewSelectedColumnCollection` | `DataGridViewSelectedColumnCollection` | mapped | 1/1 | – |
+| `DataGridViewSelectedRowCollection` | `DataGridViewSelectedRowCollection` | mapped | 1/1 | – |
 | `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataPoint` | `Hawkynt.NativeForms.Charting.ChartPoint` | mapped | 11/11 | – |
 | `DateTimePicker` | `DateTimePicker` | mapped | 16/16 | 5/5 |
@@ -504,16 +510,17 @@ Derives from `DataGridColumnStyle`. A text column.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AllowUserToDeleteRows`, `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AllowUserToResizeRows`, `AlternatingRowsDefaultCellStyle`, `AutoSizeRowsMode` (enum), `BackgroundColor`, `BorderStyle` (enum), `CellBorderStyle` (enum), `ColumnHeadersBorderStyle` (→ `ColumnHeaderBorderStyle`), `ColumnHeadersDefaultCellStyle` (→ `ColumnHeaderDefaultCellStyle`), `ColumnHeadersHeight` (→ `ColumnHeaderHeight`), `ColumnHeadersHeightSizeMode` (→ `ColumnHeaderHeightSizeMode`), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `DataSource`, `DefaultCellStyle`, `EditMode` (enum), `EnableHeadersVisualStyles`, `GridColor`, `MultiSelect` (WinForms default `true` written out), `ReadOnly`, `RowCount`, `RowHeadersBorderStyle` (→ `RowHeaderBorderStyle`), `RowHeadersDefaultCellStyle` (→ `RowHeaderDefaultCellStyle`), `RowHeadersVisible` (→ `ShowRowHeaders`), `RowHeadersWidth` (→ `RowHeaderWidth`), `RowHeadersWidthSizeMode` (→ `RowHeaderWidthSizeMode`), `RowTemplate`, `RowsDefaultCellStyle`, `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`, `VirtualMode`
+  - mapped: `AllowUserToDeleteRows`, `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AllowUserToResizeRows`, `AlternatingRowsDefaultCellStyle`, `AutoSize`, `AutoSizeRowsMode` (enum), `BackgroundColor`, `BorderStyle` (enum), `CellBorderStyle` (enum), `ColumnHeadersBorderStyle` (→ `ColumnHeaderBorderStyle`), `ColumnHeadersDefaultCellStyle` (→ `ColumnHeaderDefaultCellStyle`), `ColumnHeadersHeight` (→ `ColumnHeaderHeight`), `ColumnHeadersHeightSizeMode` (→ `ColumnHeaderHeightSizeMode`), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `DataSource`, `DefaultCellStyle`, `EditMode` (enum), `EnableHeadersVisualStyles`, `GridColor`, `MultiSelect` (WinForms default `true` written out), `ReadOnly`, `RowCount`, `RowHeadersBorderStyle` (→ `RowHeaderBorderStyle`), `RowHeadersDefaultCellStyle` (→ `RowHeaderDefaultCellStyle`), `RowHeadersVisible` (→ `ShowRowHeaders`), `RowHeadersWidth` (→ `RowHeaderWidth`), `RowHeadersWidthSizeMode` (→ `RowHeaderWidthSizeMode`), `RowTemplate`, `RowsDefaultCellStyle`, `SelectionMode` (enum), `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`, `VirtualMode`
   - mapped with a difference:
     - `AllowUserToAddRows`: Typing into the new row adds the item NewItemFactory makes, or an object?[] row in an unbound grid; a bound grid shows the new row for a binding list that allows new items or with a NewItemFactory.
+    - `AutoSizeColumnsMode` (enum): Applies to the columns whose own AutoSizeMode is None; the displayed-cells modes measure the visible rows, as AllCells does.
+    - `ClipboardCopyMode` (enum): Row headers carry no text, so they never add a column to the copy.
     - `Columns.AddRange` (→ `Columns.Add`): The columns are added one by one.
     - `DataMember`: Resolved as BindingSource.DataMember resolves it, through the data source's [Bindable] lookup; the rows are read when DataSource or DataMember is set.
-    - `SelectionMode` (enum): Selection stays row based; FullColumnSelect and ColumnHeaderSelect highlight the current cell, as CellSelect does.
-  - not mapped yet: `AutoSize`, `AutoSizeColumnsMode`, `ClipboardCopyMode`, `ScrollBars`
+    - `ScrollBars` (enum): A bar left out never shows; the wheel and the keyboard still scroll that way.
 
 - Events:
-  - mapped: `AlternatingRowsDefaultCellStyleChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyleChanged` (→ `ColumnHeaderBorderStyleChanged`), `ColumnHeadersDefaultCellStyleChanged` (→ `ColumnHeaderDefaultCellStyleChanged`), `ColumnHeadersHeightChanged` (→ `ColumnHeaderHeightChanged`), `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataBindingComplete`, `DataMemberChanged`, `DefaultCellStyleChanged`, `GridColorChanged`, `RowErrorTextNeeded`, `RowHeadersBorderStyleChanged` (→ `RowHeaderBorderStyleChanged`), `RowHeadersDefaultCellStyleChanged` (→ `RowHeaderDefaultCellStyleChanged`), `RowHeadersWidthChanged` (→ `RowHeaderWidthChanged`), `RowValidated`, `RowValidating`, `RowsAdded`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `SelectionChanged`
+  - mapped: `AlternatingRowsDefaultCellStyleChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyleChanged` (→ `ColumnHeaderBorderStyleChanged`), `ColumnHeadersDefaultCellStyleChanged` (→ `ColumnHeaderDefaultCellStyleChanged`), `ColumnHeadersHeightChanged` (→ `ColumnHeaderHeightChanged`), `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataBindingComplete`, `DataMemberChanged`, `DefaultCellStyleChanged`, `GridColorChanged`, `RowErrorTextNeeded`, `RowHeadersBorderStyleChanged` (→ `RowHeaderBorderStyleChanged`), `RowHeadersDefaultCellStyleChanged` (→ `RowHeaderDefaultCellStyleChanged`), `RowHeadersWidthChanged` (→ `RowHeaderWidthChanged`), `RowValidated`, `RowValidating`, `RowsAdded`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `SelectionChanged`, `Sorted`
   - mapped with a difference:
     - `CancelRowEdit`: Raised in every mode, when cancelling the first edit of a row the new row added removes that row again.
     - `CellFormatting`: e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint.
@@ -523,18 +530,43 @@ Derives from `Control`.
     - `DefaultValuesNeeded`: e.Item is the new row item, made by NewItemFactory; there is no e.Row.
     - `EditingControlShowing`: e.CellStyle is not passed; style the editor through e.Control.
     - `RowHeadersWidthSizeModeChanged` (→ `RowHeaderWidthSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
+    - `SortCompare`: Raised in every grid that is not virtual, bound or not; a column's SortComparison decides without asking.
     - `UserAddedRow`: e.RowIndex and e.Item stand for e.Row.
     - `UserDeletedRow`: e.RowIndex and e.Item stand for e.Row.
     - `UserDeletingRow`: e.RowIndex and e.Item stand for e.Row.
-  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellLeave`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnHeaderMouseDoubleClick`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `DataSourceChanged`, `EditModeChanged`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerDoubleClick`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowHeaderCellChanged`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowUnshared`, `Scroll`, `SortCompare`, `Sorted`
+  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellLeave`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValueNeeded`, `CellValuePushed`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnHeaderMouseDoubleClick`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `DataSourceChanged`, `EditModeChanged`, `MultiSelectChanged`, `NewRowNeeded`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerDoubleClick`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowHeaderCellChanged`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowUnshared`, `Scroll`
 
 - Methods:
-  - mapped: `Columns.Add`
+  - mapped: `Columns.Add`, `ClearSelection`, `SelectAll`
   - mapped with a difference:
     - `Columns.AddRange` (→ `Columns.Add`): The columns are added one by one.
   - dropped:
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+
+### `DataGridViewCell` → `DataGridViewCell` (partial)
+
+Derives from `DataGridViewElement`.
+
+- Properties:
+  - mapped: `ColumnIndex`, `DataGridView`, `FormattedValue`, `OwningColumn`, `OwningRow`, `RowIndex`
+  - mapped with a difference:
+    - `Value`: Stored through the column's ValueSetter, else its TextSetter, else into an unbound object[] row; a column with none of them throws NotSupportedException.
+  - unsupported:
+    - `ContextMenuStrip` (`#if WINFORMS_ORIGINAL`): Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip.
+    - `Style` (`#if WINFORMS_ORIGINAL`): A cell's style comes from the column's CellStyleSelector over the row item.
+    - `Tag` (`#if WINFORMS_ORIGINAL`): Keep per-cell data on the row item; the grid keeps no cell objects to hold it.
+
+### `DataGridViewCellCollection` → `DataGridViewCellCollection` (mapped)
+
+Derives from `BaseCollection`.
+
+- Properties:
+  - mapped: `Count`
+
+- Events:
+  - dropped:
+    - `CollectionChanged`: A row's cells follow the grid's columns; Columns raises no change events.
 
 ### `DataGridViewCellStyle` → `DataGridViewCellStyle` (partial)
 
@@ -544,6 +576,42 @@ Derives from `Object`.
   - mapped: `Alignment` (enum), `BackColor`, `Font` (font), `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode` (enum)
   - unsupported:
     - `DataSourceNullValue` (`#if WINFORMS_ORIGINAL`): Edits write back through the column's setters, which receive the edited value; map an empty entry to the data source's null there.
+
+### `DataGridViewRow` → `DataGridViewRow` (partial)
+
+Derives from `DataGridViewBand`.
+
+- Properties:
+  - mapped: `Cells`, `DataBoundItem`, `DataGridView`, `Index`, `IsNewRow`
+  - mapped with a difference:
+    - `Selected`: Settable in FullRowSelect and RowHeaderSelect; selecting a row in the other modes throws, as in WinForms.
+  - dropped:
+    - `DividerHeight`: Rows have no divider of their own; the grid lines separate them.
+  - unsupported:
+    - `DefaultCellStyle` (`#if WINFORMS_ORIGINAL`): A row's style comes from the grid's RowStyleSelector over the row item.
+    - `ErrorText` (`#if WINFORMS_ORIGINAL`): A row's error text comes from the grid's RowErrorTextSelector or RowErrorTextNeeded.
+    - `Height` (`#if WINFORMS_ORIGINAL`): A row's height comes from the grid's RowHeightSelector over the row item, or RowHeight.
+
+### `DataGridViewSelectedCellCollection` → `DataGridViewSelectedCellCollection` (mapped)
+
+Derives from `BaseCollection`.
+
+- Properties:
+  - mapped: `Count`
+
+### `DataGridViewSelectedColumnCollection` → `DataGridViewSelectedColumnCollection` (mapped)
+
+Derives from `BaseCollection`.
+
+- Properties:
+  - mapped: `Count`
+
+### `DataGridViewSelectedRowCollection` → `DataGridViewSelectedRowCollection` (mapped)
+
+Derives from `BaseCollection`.
+
+- Properties:
+  - mapped: `Count`
 
 ### `DataPoint` → `Hawkynt.NativeForms.Charting.ChartPoint` (mapped)
 
@@ -1642,6 +1710,30 @@ A column style of the table style that applies becomes a typed DataGridView colu
     - `ReadOnlyChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
     - `WidthChanged` (`#if WINFORMS_ORIGINAL`): Grid columns raise no change events.
 
+### `MarshalByRefObject`
+
+Derives from `Object`.
+
+### `BaseCollection`
+
+Derives from `MarshalByRefObject`.
+
+### `DataGridViewElement`
+
+Derives from `Object`.
+
+### `DataGridViewBand`
+
+Derives from `DataGridViewElement`.
+
+- Properties:
+  - unsupported:
+    - `ContextMenuStrip` (`#if WINFORMS_ORIGINAL`): Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip.
+    - `Frozen` (`#if WINFORMS_ORIGINAL`): Freeze columns through DataGridViewColumn.Frozen; rows do not freeze.
+    - `ReadOnly` (`#if WINFORMS_ORIGINAL`): Make cells read-only through the column's ReadOnly or ReadOnlyCellSelector over the row item.
+    - `Resizable` (`#if WINFORMS_ORIGINAL`): Row resizing is the grid's AllowUserToResizeRows; columns have their own Resizable.
+    - `Visible` (`#if WINFORMS_ORIGINAL`): Hide rows through the grid's RowHiddenSelector over the row item.
+
 ### `ChartElement` → `Hawkynt.NativeForms.Charting.ChartElement`
 
 - Properties:
@@ -1682,14 +1774,16 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.ColumnHeaderStyle` | `Hawkynt.NativeForms.ColumnHeaderStyle` | – | – |
 | `System.Windows.Forms.ComboBoxStyle` | `Hawkynt.NativeForms.ComboBoxStyle` | – | – |
 | `System.Windows.Forms.ControlUpdateMode` | `Hawkynt.NativeForms.ControlUpdateMode` | – | – |
+| `System.Windows.Forms.DataGridViewAutoSizeColumnsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeColumnMode` | `AllCellsExceptHeader` → `AllCells`, `DisplayedCellsExceptHeader` → `AllCells`, `DisplayedCells` → `AllCells` | `ColumnHeader` |
 | `System.Windows.Forms.DataGridViewAutoSizeRowsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeRowsMode` | `AllCellsExceptHeaders` → `AllCells`, `DisplayedCellsExceptHeaders` → `AllCells`, `DisplayedCells` → `AllCells` | `AllHeaders`, `DisplayedHeaders` |
 | `System.Windows.Forms.DataGridViewCellBorderStyle` | `Hawkynt.NativeForms.DataGridViewCellBorderStyle` | – | – |
+| `System.Windows.Forms.DataGridViewClipboardCopyMode` | `Hawkynt.NativeForms.DataGridViewClipboardCopyMode` | – | – |
 | `System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode` | `Hawkynt.NativeForms.DataGridViewColumnHeadersHeightSizeMode` | – | – |
 | `System.Windows.Forms.DataGridViewContentAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | – | `NotSet` |
 | `System.Windows.Forms.DataGridViewEditMode` | `Hawkynt.NativeForms.DataGridViewEditMode` | `EditOnKeystroke` → `EditOnKeystrokeOrF2`, `EditOnF2` → `EditOnKeystrokeOrF2` | – |
 | `System.Windows.Forms.DataGridViewHeaderBorderStyle` | `Hawkynt.NativeForms.DataGridViewHeaderBorderStyle` | – | – |
 | `System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode` | `Hawkynt.NativeForms.DataGridViewRowHeadersWidthSizeMode` | – | – |
-| `System.Windows.Forms.DataGridViewSelectionMode` | `Hawkynt.NativeForms.DataGridViewSelectionMode` | `FullColumnSelect` → `CellSelect`, `ColumnHeaderSelect` → `CellSelect` | – |
+| `System.Windows.Forms.DataGridViewSelectionMode` | `Hawkynt.NativeForms.DataGridViewSelectionMode` | – | – |
 | `System.Windows.Forms.DataGridViewTriState` | `Hawkynt.NativeForms.DataGridViewTriState` | – | – |
 | `System.Windows.Forms.DataSourceUpdateMode` | `Hawkynt.NativeForms.DataSourceUpdateMode` | – | – |
 | `System.Windows.Forms.DataVisualization.Charting.AxisType` | `Hawkynt.NativeForms.Charting.ChartAxisType` | – | – |

@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 65
-members mapped: 1278
-members not mapped: 113
-members unsupported: 79
-types mapped: 82
-types partial: 12
+members dropped: 67
+members mapped: 1301
+members not mapped: 107
+members unsupported: 90
+types mapped: 86
+types partial: 14
 types unsupported: 9
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -79,9 +79,7 @@ member DataGridView.AllowUserToDeleteRowsChanged: not mapped
 member DataGridView.AllowUserToOrderColumnsChanged: not mapped
 member DataGridView.AllowUserToResizeColumnsChanged: not mapped
 member DataGridView.AllowUserToResizeRowsChanged: not mapped
-member DataGridView.AutoSize: not mapped
 member DataGridView.AutoSizeColumnModeChanged: not mapped
-member DataGridView.AutoSizeColumnsMode: not mapped
 member DataGridView.AutoSizeColumnsModeChanged: not mapped
 member DataGridView.AutoSizeRowsModeChanged: not mapped
 member DataGridView.CellContentDoubleClick: not mapped
@@ -105,7 +103,6 @@ member DataGridView.CellToolTipTextChanged: not mapped
 member DataGridView.CellToolTipTextNeeded: not mapped
 member DataGridView.CellValueNeeded: not mapped
 member DataGridView.CellValuePushed: not mapped
-member DataGridView.ClipboardCopyMode: not mapped
 member DataGridView.ColumnAdded: not mapped
 member DataGridView.ColumnContextMenuStripChanged: not mapped
 member DataGridView.ColumnDataPropertyNameChanged: not mapped
@@ -148,9 +145,6 @@ member DataGridView.RowPrePaint: not mapped
 member DataGridView.RowStateChanged: not mapped
 member DataGridView.RowUnshared: not mapped
 member DataGridView.Scroll: not mapped
-member DataGridView.ScrollBars: not mapped
-member DataGridView.SortCompare: not mapped
-member DataGridView.Sorted: not mapped
 member DataGridViewBand.ContextMenuStrip: unsupported
 member DataGridViewBand.Frozen: unsupported
 member DataGridViewBand.ReadOnly: unsupported

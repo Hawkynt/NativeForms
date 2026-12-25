@@ -63,12 +63,12 @@ FastColoredTextBox/FastColoredTextBox.cs | Bindable | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | Browsable | Adjusted | 87
 FastColoredTextBox/FastColoredTextBox.cs | CS0019 | NeedsAttention | 2
 FastColoredTextBox/FastColoredTextBox.cs | CS0029 | NeedsAttention | 1
-FastColoredTextBox/FastColoredTextBox.cs | CS0103 | NeedsAttention | 25
+FastColoredTextBox/FastColoredTextBox.cs | CS0103 | NeedsAttention | 20
 FastColoredTextBox/FastColoredTextBox.cs | CS0117 | NeedsAttention | 8
 FastColoredTextBox/FastColoredTextBox.cs | CS0118 | NeedsAttention | 3
 FastColoredTextBox/FastColoredTextBox.cs | CS0200 | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | CS0234 | NeedsAttention | 2
-FastColoredTextBox/FastColoredTextBox.cs | CS0246 | NeedsAttention | 6
+FastColoredTextBox/FastColoredTextBox.cs | CS0246 | NeedsAttention | 2
 FastColoredTextBox/FastColoredTextBox.cs | CS0509 | NeedsAttention | 2
 FastColoredTextBox/FastColoredTextBox.cs | CS1061 | NeedsAttention | 33
 FastColoredTextBox/FastColoredTextBox.cs | CS1501 | NeedsAttention | 16
@@ -124,7 +124,7 @@ FastColoredTextBox/FastColoredTextBox.csproj | System.Design | NeedsAttention | 
 FastColoredTextBox/FastColoredTextBox.csproj | System.XML | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.csproj | TargetFrameworkProfile | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.csproj | TargetFrameworkVersion | Adjusted | 1
-FastColoredTextBox/FileTextSource.cs | CS1061 | NeedsAttention | 4
+FastColoredTextBox/FileTextSource.cs | CS1061 | NeedsAttention | 3
 FastColoredTextBox/FileTextSource.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 1
 FastColoredTextBox/FindForm.Designer.cs | Button.Click | Same | 2
 FastColoredTextBox/FindForm.Designer.cs | Button.Location | Same | 2
@@ -372,7 +372,7 @@ FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.Name | Same | 5
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.Size | Same | 5
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.TabIndex | Same | 5
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.Text | Same | 5
-FastColoredTextBox/HotkeysEditorForm.Designer.cs | CS1061 | NeedsAttention | 12
+FastColoredTextBox/HotkeysEditorForm.Designer.cs | CS1061 | NeedsAttention | 9
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Columns.AddRange | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | DataGridView.AllowUserToAddRows | Same | 1
@@ -551,7 +551,7 @@ FastColoredTextBox/MacrosManager.cs | CS1061 | NeedsAttention | 8
 FastColoredTextBox/MacrosManager.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 FastColoredTextBox/MacrosManager.cs | System.Windows.Forms | Adjusted | 1
 FastColoredTextBox/Range.cs | CS0021 | NeedsAttention | 50
-FastColoredTextBox/Range.cs | CS1061 | NeedsAttention | 53
+FastColoredTextBox/Range.cs | CS1061 | NeedsAttention | 51
 FastColoredTextBox/Range.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 5
 FastColoredTextBox/ReplaceForm.Designer.cs | Button.Click | Same | 4
 FastColoredTextBox/ReplaceForm.Designer.cs | Button.Location | Same | 4
@@ -737,8 +737,6 @@ FastColoredTextBox/TextSource.cs | FastColoredTextBoxNS.FastColoredTextBox | Map
 FastColoredTextBox/TypeDescriptor.cs | CS1061 | NeedsAttention | 2
 FastColoredTextBox/TypeDescriptor.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 3
 FastColoredTextBox/TypeDescriptor.cs | System.Windows.Forms | Adjusted | 1
-FastColoredTextBox/UnfocusablePanel.cs | CS0103 | NeedsAttention | 1
-FastColoredTextBox/UnfocusablePanel.cs | CS1503 | NeedsAttention | 1
 FastColoredTextBox/UnfocusablePanel.cs | SetStyle | Adjusted | 2
 FastColoredTextBox/UnfocusablePanel.cs | System.Windows.Forms | Adjusted | 1
 FastColoredTextBox/UnfocusablePanel.cs | ToolboxItem | Adjusted | 1
@@ -818,7 +816,6 @@ Tester/AutoIndentCharsSample.Designer.cs | this.label1.TabIndex | Mapped | 1
 Tester/AutoIndentCharsSample.Designer.cs | this.label1.Text | Mapped | 1
 Tester/AutoIndentCharsSample.cs | CS1061 | NeedsAttention | 2
 Tester/AutoIndentCharsSample.cs | System.Windows.Forms | Adjusted | 1
-Tester/AutoIndentSample.Designer.cs | CS0234 | NeedsAttention | 3
 Tester/AutoIndentSample.Designer.cs | CS1061 | NeedsAttention | 2
 Tester/AutoIndentSample.Designer.cs | ComboBox.Anchor | Convert | 1
 Tester/AutoIndentSample.Designer.cs | ComboBox.DropDownStyle | Convert | 1
@@ -1014,7 +1011,6 @@ Tester/AutocompleteSample.Designer.cs | this.label1.TabIndex | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.label1.Text | Mapped | 1
 Tester/AutocompleteSample.cs | FastColoredTextBoxNS | Adjusted | 1
 Tester/AutocompleteSample.cs | System.Windows.Forms | Adjusted | 1
-Tester/AutocompleteSample2.Designer.cs | CS0234 | NeedsAttention | 3
 Tester/AutocompleteSample2.Designer.cs | CS1061 | NeedsAttention | 2
 Tester/AutocompleteSample2.Designer.cs | Dispose | Adjusted | 1
 Tester/AutocompleteSample2.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
@@ -1293,7 +1289,6 @@ Tester/BilingualHighlighterSample.cs | FastColoredTextBoxNS | Adjusted | 1
 Tester/BilingualHighlighterSample.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 1
 Tester/BilingualHighlighterSample.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 Tester/BilingualHighlighterSample.cs | System.Windows.Forms | Adjusted | 1
-Tester/BookmarksSample.Designer.cs | CS0234 | NeedsAttention | 3
 Tester/BookmarksSample.Designer.cs | CS1061 | NeedsAttention | 1
 Tester/BookmarksSample.Designer.cs | Dispose | Adjusted | 1
 Tester/BookmarksSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
@@ -1800,7 +1795,6 @@ Tester/CustomScrollBarsSample.Designer.cs | this.vScrollBar.Name | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.vScrollBar.Scroll | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.vScrollBar.Size | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.vScrollBar.TabIndex | Mapped | 1
-Tester/CustomScrollBarsSample.cs | CS0246 | NeedsAttention | 1
 Tester/CustomScrollBarsSample.cs | CS1061 | NeedsAttention | 5
 Tester/CustomScrollBarsSample.cs | Control | Adjusted | 1
 Tester/CustomScrollBarsSample.cs | FastColoredTextBoxNS | Adjusted | 1
@@ -2575,7 +2569,6 @@ Tester/GifImageDrawingSample.Designer.cs | this.fctb.WordWrap | Mapped | 1
 Tester/GifImageDrawingSample.Designer.cs | this.fctb.Zoom | Mapped | 1
 Tester/GifImageDrawingSample.cs | CS0103 | NeedsAttention | 4
 Tester/GifImageDrawingSample.cs | CS0122 | NeedsAttention | 1
-Tester/GifImageDrawingSample.cs | CS0234 | NeedsAttention | 6
 Tester/GifImageDrawingSample.cs | CS0246 | NeedsAttention | 1
 Tester/GifImageDrawingSample.cs | CS1061 | NeedsAttention | 2
 Tester/GifImageDrawingSample.cs | CS1729 | NeedsAttention | 1
@@ -4237,9 +4230,8 @@ Tester/OpenTypeFontSample.cs | OpenTypeFontStyle | NeedsAttention | 1
 Tester/OpenTypeFontSample.cs | System.Windows.Forms | Adjusted | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.tsFiles)).BeginInit | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.tsFiles)).EndInit | Mapped | 1
-Tester/PowerfulCSharpEditor.Designer.cs | CS0234 | NeedsAttention | 23
 Tester/PowerfulCSharpEditor.Designer.cs | CS0246 | NeedsAttention | 4
-Tester/PowerfulCSharpEditor.Designer.cs | CS1061 | NeedsAttention | 9
+Tester/PowerfulCSharpEditor.Designer.cs | CS1061 | NeedsAttention | 6
 Tester/PowerfulCSharpEditor.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ColumnHeadersVisible | Adjusted | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Columns.AddRange | Adjusted | 1
@@ -4255,6 +4247,7 @@ Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.Location | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.MultiSelect | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.Name | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.ReadOnly | Same | 1
+Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.ScrollBars | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.SelectionMode | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.Size | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.TabIndex | Same | 1
@@ -4848,6 +4841,7 @@ Tester/PowerfulCSharpEditor.Designer.cs | this.undoToolStripMenuItem.Size | Mapp
 Tester/PowerfulCSharpEditor.Designer.cs | this.undoToolStripMenuItem.Text | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | tsFiles (FarsiLibrary.Win.FATabStrip) | NeedsAttention | 1
 Tester/PowerfulCSharpEditor.cs | AutoIndent | Adjusted | 1
+Tester/PowerfulCSharpEditor.cs | BeginInvoke | Adjusted | 1
 Tester/PowerfulCSharpEditor.cs | CS0021 | NeedsAttention | 8
 Tester/PowerfulCSharpEditor.cs | CS0103 | NeedsAttention | 7
 Tester/PowerfulCSharpEditor.cs | CS0117 | NeedsAttention | 1
@@ -6132,7 +6126,6 @@ TesterVB/AutocompleteSample.Designer.cs | this.label1.Size | Mapped | 1
 TesterVB/AutocompleteSample.Designer.cs | this.label1.TabIndex | Mapped | 1
 TesterVB/AutocompleteSample.Designer.cs | this.label1.Text | Mapped | 1
 TesterVB/AutocompleteSample.cs | Strings | Adjusted | 1
-TesterVB/AutocompleteSample2.Designer.cs | CS0234 | NeedsAttention | 3
 TesterVB/AutocompleteSample2.Designer.cs | CS1061 | NeedsAttention | 2
 TesterVB/AutocompleteSample2.Designer.cs | Dispose(bool) | Adjusted | 1
 TesterVB/AutocompleteSample2.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
@@ -6208,7 +6201,6 @@ TesterVB/AutocompleteSample2.cs | CS1503 | NeedsAttention | 3
 TesterVB/AutocompleteSample2.cs | CS1729 | NeedsAttention | 3
 TesterVB/AutocompleteSample2.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/AutocompleteSample2.resx | imageList1.ImageStream | Adjusted | 1
-TesterVB/BookmarksSample.Designer.cs | CS0234 | NeedsAttention | 3
 TesterVB/BookmarksSample.Designer.cs | CS1061 | NeedsAttention | 1
 TesterVB/BookmarksSample.Designer.cs | Dispose(bool) | Adjusted | 1
 TesterVB/BookmarksSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
@@ -6396,8 +6388,6 @@ TesterVB/ConsoleTextBox.cs | CS0246 | NeedsAttention | 1
 TesterVB/ConsoleTextBox.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/ConsoleTextBox.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 1
 TesterVB/ConsoleTextBox.cs | System.Windows.Forms | Adjusted | 1
-TesterVB/CustomFoldingSample.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/CustomFoldingSample.Designer.cs | CS0229 | NeedsAttention | 9
 TesterVB/CustomFoldingSample.Designer.cs | CS1061 | NeedsAttention | 8
 TesterVB/CustomFoldingSample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/CustomFoldingSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
@@ -6529,8 +6519,7 @@ TesterVB/CustomStyleSample.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/CustomStyleSample.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 TesterVB/CustomStyleSample.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/CustomStyleSample.vb | fctb.TextChanged | Adjusted | 1
-TesterVB/DynamicSyntaxHighlighting.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/DynamicSyntaxHighlighting.Designer.cs | CS0229 | NeedsAttention | 21
+TesterVB/DynamicSyntaxHighlighting.Designer.cs | CS1061 | NeedsAttention | 9
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | Dispose | Adjusted | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
@@ -6582,11 +6571,11 @@ TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.label1.Name | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.label1.Size | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.label1.TabIndex | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.label1.Text | Mapped | 1
-TesterVB/DynamicSyntaxHighlighting.cs | CS0229 | NeedsAttention | 5
-TesterVB/DynamicSyntaxHighlighting.cs | CS0246 | NeedsAttention | 5
+TesterVB/DynamicSyntaxHighlighting.cs | CS0122 | NeedsAttention | 1
+TesterVB/DynamicSyntaxHighlighting.cs | CS0246 | NeedsAttention | 4
+TesterVB/DynamicSyntaxHighlighting.cs | CS1061 | NeedsAttention | 4
 TesterVB/DynamicSyntaxHighlighting.cs | DynamicSyntaxHighlighting | Adjusted | 1
 TesterVB/DynamicSyntaxHighlighting.cs | FastColoredTextBoxNS | Adjusted | 1
-TesterVB/DynamicSyntaxHighlighting.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/EllipseStyle.cs | CS0103 | NeedsAttention | 2
@@ -6621,7 +6610,6 @@ TesterVB/GifImageDrawingSample.Designer.cs | this.fctb.TabIndex | Mapped | 1
 TesterVB/GifImageDrawingSample.Designer.cs | this.fctb.TextChanged | Mapped | 1
 TesterVB/GifImageDrawingSample.Designer.cs | this.fctb.WordWrap | Mapped | 1
 TesterVB/GifImageDrawingSample.cs | CS0103 | NeedsAttention | 1
-TesterVB/GifImageDrawingSample.cs | CS0234 | NeedsAttention | 6
 TesterVB/GifImageDrawingSample.cs | CS1061 | NeedsAttention | 2
 TesterVB/GifImageDrawingSample.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/GifImageDrawingSample.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
@@ -6635,9 +6623,7 @@ TesterVB/GifImageStyle.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/GifImageStyle.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/GifImageStyle.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/IMEsample.Designer.cs | AutoIndent | Adjusted | 1
-TesterVB/IMEsample.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/IMEsample.Designer.cs | CS0103 | NeedsAttention | 1
-TesterVB/IMEsample.Designer.cs | CS0229 | NeedsAttention | 18
+TesterVB/IMEsample.Designer.cs | CS1061 | NeedsAttention | 5
 TesterVB/IMEsample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/IMEsample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/IMEsample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
@@ -6685,15 +6671,12 @@ TesterVB/IMEsample.Designer.cs | this.label1.Size | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.label1.TabIndex | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.label1.Text | Mapped | 1
 TesterVB/IMEsample.cs | FastColoredTextBoxNS | Adjusted | 1
-TesterVB/IMEsample.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 1
 TesterVB/IMEsample.cs | IMEsample | Adjusted | 1
 TesterVB/IMEsample.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/InvisibleCharsRenderer.cs | CS0246 | NeedsAttention | 1
 TesterVB/InvisibleCharsRenderer.cs | Draw | NeedsAttention | 1
 TesterVB/InvisibleCharsRenderer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/JokeSample.Designer.cs | AutoIndent | Adjusted | 1
-TesterVB/JokeSample.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/JokeSample.Designer.cs | CS0229 | NeedsAttention | 5
 TesterVB/JokeSample.Designer.cs | CS1061 | NeedsAttention | 3
 TesterVB/JokeSample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/JokeSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
@@ -6889,8 +6872,6 @@ TesterVB/LoggerSample.Designer.cs | Button.Name | Same | 1
 TesterVB/LoggerSample.Designer.cs | Button.Size | Same | 1
 TesterVB/LoggerSample.Designer.cs | Button.TabIndex | Same | 1
 TesterVB/LoggerSample.Designer.cs | Button.Text | Same | 1
-TesterVB/LoggerSample.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/LoggerSample.Designer.cs | CS0229 | NeedsAttention | 9
 TesterVB/LoggerSample.Designer.cs | CS1061 | NeedsAttention | 5
 TesterVB/LoggerSample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/LoggerSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
@@ -7091,9 +7072,7 @@ TesterVB/MainForm.vb | button7.Click | Adjusted | 1
 TesterVB/MainForm.vb | button8.Click | Adjusted | 1
 TesterVB/MainForm.vb | button9.Click | Adjusted | 1
 TesterVB/MarkerToolSample.Designer.cs | AutoIndent | Adjusted | 1
-TesterVB/MarkerToolSample.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/MarkerToolSample.Designer.cs | CS0229 | NeedsAttention | 25
-TesterVB/MarkerToolSample.Designer.cs | CS1061 | NeedsAttention | 4
+TesterVB/MarkerToolSample.Designer.cs | CS1061 | NeedsAttention | 22
 TesterVB/MarkerToolSample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/MarkerToolSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/MarkerToolSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
@@ -7102,7 +7081,7 @@ TesterVB/MarkerToolSample.Designer.cs | Form.Font | Convert | 1
 TesterVB/MarkerToolSample.Designer.cs | Form.Text | Same | 1
 TesterVB/MarkerToolSample.Designer.cs | InitializeComponent | Adjusted | 6
 TesterVB/MarkerToolSample.Designer.cs | System.Windows.Forms | Adjusted | 1
-TesterVB/MarkerToolSample.Designer.cs | ToolStripMenuItem.Click | Same | 5
+TesterVB/MarkerToolSample.Designer.cs | ToolStripMenuItem.Click | Same | 1
 TesterVB/MarkerToolSample.Designer.cs | ToolStripMenuItem.Name | Same | 5
 TesterVB/MarkerToolSample.Designer.cs | ToolStripMenuItem.Size | Same | 5
 TesterVB/MarkerToolSample.Designer.cs | ToolStripMenuItem.Tag | Same | 4
@@ -7184,12 +7163,14 @@ TesterVB/MarkerToolSample.Designer.cs | this.toolStripMenuItem1.Size | Mapped | 
 TesterVB/MarkerToolSample.Designer.cs | this.toolStripMenuItem2 | Mapped | 1
 TesterVB/MarkerToolSample.Designer.cs | this.toolStripMenuItem2.Name | Mapped | 1
 TesterVB/MarkerToolSample.Designer.cs | this.toolStripMenuItem2.Size | Mapped | 1
-TesterVB/MarkerToolSample.cs | CS0229 | NeedsAttention | 22
-TesterVB/MarkerToolSample.cs | CS0246 | NeedsAttention | 13
+TesterVB/MarkerToolSample.cs | CS0246 | NeedsAttention | 9
+TesterVB/MarkerToolSample.cs | CS1061 | NeedsAttention | 10
 TesterVB/MarkerToolSample.cs | FastColoredTextBoxNS | Adjusted | 1
-TesterVB/MarkerToolSample.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 1
 TesterVB/MarkerToolSample.cs | MarkerToolSample | Adjusted | 1
 TesterVB/MarkerToolSample.cs | System.Windows.Forms | Adjusted | 1
+TesterVB/MarkerToolSample.cs | fctb_PaintLine | NeedsAttention | 1
+TesterVB/MarkerToolSample.cs | fctb_Resize | NeedsAttention | 1
+TesterVB/MarkerToolSample.cs | markAsYellowToolStripMenuItem_Click | NeedsAttention | 1
 TesterVB/My Project/Resources.resx | _property | Adjusted | 1
 TesterVB/My Project/Resources.resx | backward0_16x16 | Adjusted | 1
 TesterVB/My Project/Resources.resx | bookmark__plus | Adjusted | 1
@@ -7211,9 +7192,9 @@ TesterVB/My Project/Resources.resx | unsure | Adjusted | 1
 TesterVB/My Project/Settings.settings | MySettings | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.tsFiles).BeginInit | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.tsFiles).EndInit | Mapped | 1
-TesterVB/PowerfulCSharpEditor.Designer.cs | CS0234 | NeedsAttention | 10
+TesterVB/PowerfulCSharpEditor.Designer.cs | CS0234 | NeedsAttention | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | CS0246 | NeedsAttention | 3
-TesterVB/PowerfulCSharpEditor.Designer.cs | CS1061 | NeedsAttention | 9
+TesterVB/PowerfulCSharpEditor.Designer.cs | CS1061 | NeedsAttention | 6
 TesterVB/PowerfulCSharpEditor.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ColumnHeadersVisible | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Columns.AddRange | Adjusted | 1
@@ -7229,6 +7210,7 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.Location | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.MultiSelect | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.Name | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.ReadOnly | Same | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.ScrollBars | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.SelectionMode | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.Size | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.TabIndex | Same | 1
@@ -7983,8 +7965,6 @@ TesterVB/Program.cs | Application.Run | Adjusted | 1
 TesterVB/Program.cs | EnableVisualStyles | Adjusted | 1
 TesterVB/Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
 TesterVB/Program.cs | System.Windows.Forms | Adjusted | 1
-TesterVB/SimplestCodeFoldingSample.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/SimplestCodeFoldingSample.Designer.cs | CS0229 | NeedsAttention | 9
 TesterVB/SimplestCodeFoldingSample.Designer.cs | CS1061 | NeedsAttention | 8
 TesterVB/SimplestCodeFoldingSample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
@@ -8040,8 +8020,7 @@ TesterVB/SimplestCodeFoldingSample.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/SimplestCodeFoldingSample.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.cs | SimplestCodeFoldingSample | Adjusted | 1
 TesterVB/SimplestCodeFoldingSample.cs | System.Windows.Forms | Adjusted | 1
-TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | CS0229 | NeedsAttention | 16
+TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | CS1061 | NeedsAttention | 6
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
@@ -8088,18 +8067,13 @@ TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.label1.Name | Mappe
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.label1.Size | Mapped | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.label1.TabIndex | Mapped | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.label1.Text | Mapped | 1
-TesterVB/SimplestSyntaxHighlightingSample.cs | CS0229 | NeedsAttention | 1
 TesterVB/SimplestSyntaxHighlightingSample.cs | CS0246 | NeedsAttention | 3
 TesterVB/SimplestSyntaxHighlightingSample.cs | CS1061 | NeedsAttention | 2
 TesterVB/SimplestSyntaxHighlightingSample.cs | FastColoredTextBoxNS | Adjusted | 1
-TesterVB/SimplestSyntaxHighlightingSample.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 1
 TesterVB/SimplestSyntaxHighlightingSample.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 TesterVB/SimplestSyntaxHighlightingSample.cs | SimplestSyntaxHighlightingSample | Adjusted | 1
 TesterVB/SimplestSyntaxHighlightingSample.cs | System.Windows.Forms | Adjusted | 1
-TesterVB/SplitSample.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/SplitSample.Designer.cs | CS0103 | NeedsAttention | 1
-TesterVB/SplitSample.Designer.cs | CS0229 | NeedsAttention | 19
-TesterVB/SplitSample.Designer.cs | CS1061 | NeedsAttention | 9
+TesterVB/SplitSample.Designer.cs | CS1061 | NeedsAttention | 18
 TesterVB/SplitSample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/SplitSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/SplitSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 4
@@ -8195,12 +8169,10 @@ TesterVB/SplitSample.Designer.cs | this.splitter1.TabIndex | Mapped | 1
 TesterVB/SplitSample.Designer.cs | this.splitter1.TabStop | Mapped | 1
 TesterVB/SplitSample.cs | CS1061 | NeedsAttention | 1
 TesterVB/SplitSample.cs | FastColoredTextBoxNS | Adjusted | 1
-TesterVB/SplitSample.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 1
 TesterVB/SplitSample.cs | SplitSample | Adjusted | 1
 TesterVB/SplitSample.cs | System.Windows.Forms | Adjusted | 1
-TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | CS0229 | NeedsAttention | 20
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | CS0246 | NeedsAttention | 2
+TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | CS1061 | NeedsAttention | 7
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | Dispose | Adjusted | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
@@ -8249,9 +8221,7 @@ TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | this.label1.Name | Map
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | this.label1.Size | Mapped | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | this.label1.TabIndex | Mapped | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | this.label1.Text | Mapped | 1
-TesterVB/SyntaxHighlightingByXmlDescription.cs | CS0229 | NeedsAttention | 1
 TesterVB/SyntaxHighlightingByXmlDescription.cs | FastColoredTextBoxNS | Adjusted | 1
-TesterVB/SyntaxHighlightingByXmlDescription.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 1
 TesterVB/SyntaxHighlightingByXmlDescription.cs | SyntaxHighlightingByXmlDescription | Adjusted | 1
 TesterVB/SyntaxHighlightingByXmlDescription.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/TbInfo.cs | CS0246 | NeedsAttention | 1
@@ -8275,8 +8245,6 @@ TesterVB/TesterVB.csproj | TargetFrameworkVersion | Adjusted | 1
 TesterVB/TesterVB.csproj | app.manifest | Adjusted | 1
 TesterVB/TesterVB.vbproj | Application framework | Adjusted | 1
 TesterVB/TesterVB.vbproj | Project | Adjusted | 1
-TesterVB/TooltipSample.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/TooltipSample.Designer.cs | CS0229 | NeedsAttention | 9
 TesterVB/TooltipSample.Designer.cs | CS1061 | NeedsAttention | 10
 TesterVB/TooltipSample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/TooltipSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
@@ -8340,8 +8308,6 @@ TesterVB/TooltipSample.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/TooltipSample.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/TooltipSample.cs | TooltipSample | Adjusted | 1
 TesterVB/TooltipSample.vb | fctb.ToolTipNeeded | Adjusted | 1
-TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | CS0102 | NeedsAttention | 1
-TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | CS0229 | NeedsAttention | 9
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | CS1061 | NeedsAttention | 8
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | Dispose | Adjusted | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1

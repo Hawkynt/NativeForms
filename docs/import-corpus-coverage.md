@@ -9,8 +9,8 @@ tested when the original designer code of a corpus form creates it; a member cou
 corpus form sets or subscribes it. Each member is counted for the type that declares it, so `Font` set on
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
-43 samples, 351 converted forms and user controls; 62 of
-94 mapped designable types are used, 32 are untested.
+43 samples, 352 converted forms and user controls; 62 of
+100 mapped designable types are used, 38 are untested.
 
 ## Types
 
@@ -35,8 +35,14 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataGridColumnStyle` (base) | `DataGridViewColumn` | 0 | 0 of 6 |
 | `System.Windows.Forms.DataGridTableStyle` | `DataGridView` | 0 | 0 of 12 |
 | `System.Windows.Forms.DataGridTextBoxColumn` | `DataGridViewColumn` | 0 | 0 of 2 |
-| `System.Windows.Forms.DataGridView` | `DataGridView` | 10 | 14 of 82 |
+| `System.Windows.Forms.DataGridView` | `DataGridView` | 10 | 15 of 88 |
+| `System.Windows.Forms.DataGridViewCell` | `DataGridViewCell` | 0 | 0 of 7 |
+| `System.Windows.Forms.DataGridViewCellCollection` | `DataGridViewCellCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewCellStyle` | `DataGridViewCellStyle` | 0 | 0 of 12 |
+| `System.Windows.Forms.DataGridViewRow` | `DataGridViewRow` | 0 | 0 of 6 |
+| `System.Windows.Forms.DataGridViewSelectedCellCollection` | `DataGridViewSelectedCellCollection` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataGridViewSelectedColumnCollection` | `DataGridViewSelectedColumnCollection` | 0 | 0 of 1 |
+| `System.Windows.Forms.DataGridViewSelectedRowCollection` | `DataGridViewSelectedRowCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataVisualization.Charting.Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | 0 | 0 of 16 |
 | `System.Windows.Forms.DataVisualization.Charting.Chart` | `Hawkynt.NativeForms.Charting.Chart` | 1 | 4 of 8 |
 | `System.Windows.Forms.DataVisualization.Charting.ChartArea` | `Hawkynt.NativeForms.Charting.ChartArea` | 0 | 0 of 7 |
@@ -57,7 +63,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.FlowLayoutPanel` | `FlowLayoutPanel` | 5 | 1 of 2 |
 | `System.Windows.Forms.FolderBrowserDialog` | `FolderBrowserDialog` | 1 | 4 of 12 |
 | `System.Windows.Forms.FontDialog` | `FontDialog` | 0 | 1 of 16 |
-| `System.Windows.Forms.Form` | `Form` | 169 | 23 of 60 |
+| `System.Windows.Forms.Form` | `Form` | 170 | 23 of 60 |
 | `System.Windows.Forms.GroupBox` | `GroupBox` | 5 | 0 of 4 |
 | `System.Windows.Forms.HScrollBar` | `HScrollBar` | 2 | – |
 | `System.Windows.Forms.HelpProvider` | `HelpProvider` | 0 | 0 of 2 |
@@ -137,7 +143,13 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.DataGridBoolColumn`
 - `System.Windows.Forms.DataGridTableStyle`
 - `System.Windows.Forms.DataGridTextBoxColumn`
+- `System.Windows.Forms.DataGridViewCell`
+- `System.Windows.Forms.DataGridViewCellCollection`
 - `System.Windows.Forms.DataGridViewCellStyle`
+- `System.Windows.Forms.DataGridViewRow`
+- `System.Windows.Forms.DataGridViewSelectedCellCollection`
+- `System.Windows.Forms.DataGridViewSelectedColumnCollection`
+- `System.Windows.Forms.DataGridViewSelectedRowCollection`
 - `System.Windows.Forms.DataVisualization.Charting.Axis`
 - `System.Windows.Forms.DataVisualization.Charting.ChartArea`
 - `System.Windows.Forms.DataVisualization.Charting.ChartPaintEventArgs`
@@ -184,8 +196,14 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DataGridColumnStyle`: `Alignment`, `HeaderText`, `MappingName`, `NullText`, `ReadOnly`, `Width`
 - `DataGridTableStyle`: `AllowSorting`, `AlternatingBackColor`, `ColumnHeadersVisible`, `DataGrid`, `GridColumnStyles`, `GridLineStyle`, `MappingName`, `PreferredColumnWidth`, `PreferredRowHeight`, `ReadOnly`, `RowHeaderWidth`, `RowHeadersVisible`
 - `DataGridTextBoxColumn`: `Format`, `FormatInfo`
-- `DataGridView`: `AlternatingRowsDefaultCellStyle`, `AlternatingRowsDefaultCellStyleChanged`, `AutoSizeRowsMode`, `BackgroundColorChanged`, `BorderStyleChanged`, `CancelRowEdit`, `CellBeginEdit`, `CellBorderStyle`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellFormatting`, `CellParsing`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyle`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeight`, `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersHeightSizeModeChanged`, `ColumnHeadersVisible`, `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataBindingComplete`, `DataError`, `DataMember`, `DataMemberChanged`, `DataSource`, `DefaultCellStyleChanged`, `DefaultValuesNeeded`, `EditMode`, `EditingControlShowing`, `EnableHeadersVisualStyles`, `GridColorChanged`, `RowCount`, `RowErrorTextNeeded`, `RowHeadersBorderStyle`, `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyle`, `RowHeadersDefaultCellStyleChanged`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthChanged`, `RowHeadersWidthSizeMode`, `RowHeadersWidthSizeModeChanged`, `RowTemplate`, `RowValidated`, `RowValidating`, `RowsDefaultCellStyle`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `SelectionChanged`, `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow`
+- `DataGridView`: `AlternatingRowsDefaultCellStyle`, `AlternatingRowsDefaultCellStyleChanged`, `AutoSize`, `AutoSizeColumnsMode`, `AutoSizeRowsMode`, `BackgroundColorChanged`, `BorderStyleChanged`, `CancelRowEdit`, `CellBeginEdit`, `CellBorderStyle`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellFormatting`, `CellParsing`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ClipboardCopyMode`, `ColumnHeaderMouseClick`, `ColumnHeadersBorderStyle`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyle`, `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeight`, `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeMode`, `ColumnHeadersHeightSizeModeChanged`, `ColumnHeadersVisible`, `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataBindingComplete`, `DataError`, `DataMember`, `DataMemberChanged`, `DataSource`, `DefaultCellStyleChanged`, `DefaultValuesNeeded`, `EditMode`, `EditingControlShowing`, `EnableHeadersVisualStyles`, `GridColorChanged`, `RowCount`, `RowErrorTextNeeded`, `RowHeadersBorderStyle`, `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyle`, `RowHeadersDefaultCellStyleChanged`, `RowHeadersVisible`, `RowHeadersWidth`, `RowHeadersWidthChanged`, `RowHeadersWidthSizeMode`, `RowHeadersWidthSizeModeChanged`, `RowTemplate`, `RowValidated`, `RowValidating`, `RowsDefaultCellStyle`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `SelectionChanged`, `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `SortCompare`, `Sorted`, `StandardTab`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow`
+- `DataGridViewCell`: `ColumnIndex`, `DataGridView`, `FormattedValue`, `OwningColumn`, `OwningRow`, `RowIndex`, `Value`
+- `DataGridViewCellCollection`: `Count`
 - `DataGridViewCellStyle`: `Alignment`, `BackColor`, `Font`, `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode`
+- `DataGridViewRow`: `Cells`, `DataBoundItem`, `DataGridView`, `Index`, `IsNewRow`, `Selected`
+- `DataGridViewSelectedCellCollection`: `Count`
+- `DataGridViewSelectedColumnCollection`: `Count`
+- `DataGridViewSelectedRowCollection`: `Count`
 - `Axis`: `Interval`, `IsLogarithmic`, `IsMarginVisible`, `IsReversed`, `IsStartedFromZero`, `LabelStyle`, `LineColor`, `LineWidth`, `MajorGrid`, `Maximum`, `Minimum`, `MinorGrid`, `Tag`, `Title`, `TitleFont`, `TitleForeColor`
 - `Chart`: `Customize`, `Palette`, `PaletteCustomColors`, `PostPaint`
 - `ChartArea`: `AxisX`, `AxisY`, `AxisY2`, `BackColor`, `BorderColor`, `BorderWidth`, `Visible`
@@ -285,15 +303,12 @@ build is compared through the designer's render; one whose original does not bui
 | localized | `DownloadUpdateDialog.Designer.cs` | 0.000 | 0/0 |
 | localized | `RemindLaterDialog.Designer.cs` | 0.000 | 0/0 |
 | localized | `UpdateDialog.Designer.cs` | 0.000 | 0/0 |
-| extend | `CustomControl1.Designer.cs` | 0.011 | 0/0 |
 | fctb | `FastColoredTextBox_Ruler.Designer.cs` | 0.040 | 0/0 |
 | binding-grid | `Form1.Designer.cs` | 0.183 | 0/0 |
-| painting | `UserControl1.Designer.cs` | 0.238 | 0/0 |
 | darkui | `Example_Forms_Docking_DockProperties.Designer.cs` | 0.243 | 0/15 |
 | darkui | `Example_Forms_Dialogs_DialogAbout.Designer.cs` | 0.244 | 5/6 |
-| fctb | `Tester_JokeSample.Designer.cs` | 0.250 | 1/1 |
-| usercontrol-guidelines | `UserControl1.Designer.cs` | 0.250 | 0/0 |
-| fctb | `Tester_MainForm.Designer.cs` | 0.256 | 0/78 |
+| fctb | `Tester_JokeSample.Designer.cs` | 0.251 | 1/1 |
+| fctb | `Tester_MainForm.Designer.cs` | 0.259 | 0/78 |
 | fctb | `Tester_CustomTextSourceSample.Designer.cs` | 0.263 | 2/2 |
 | darkui | `Example_Forms_Dialogs_DialogControls.Designer.cs` | 0.287 | 0/31 |
 | fctb | `Tester_VisibleRangeChangedDelayedSample.Designer.cs` | 0.297 | 2/2 |
@@ -303,83 +318,90 @@ build is compared through the designer's render; one whose original does not bui
 | darkui | `Example_Forms_Docking_DockProject.Designer.cs` | 0.318 | 0/1 |
 | darkui | `Example_Forms_MainForm.Designer.cs` | 0.319 | 3/5 |
 | fctb | `Tester_OpenTypeFontSample.Designer.cs` | 0.336 | 8/8 |
-| print-preview | `Form1.Designer.cs` | 0.350 | 0/2 |
 | fctb | `Tester_CustomWordWrapSample.Designer.cs` | 0.360 | 2/2 |
 | darkui | `DarkUI_Forms_DarkMessageBox.Designer.cs` | 0.362 | 1/2 |
 | docking | `DockSample_DummyPropertyWindow.Designer.cs` | 0.364 | 1/2 |
 | darkui | `Example_Forms_Docking_DockHistory.Designer.cs` | 0.369 | 0/1 |
-| print-form | `Form1.Designer.cs` | 0.372 | 0/2 |
-| print | `Form1.Designer.cs` | 0.380 | 0/2 |
-| print-text | `Form1.Designer.cs` | 0.380 | 0/2 |
 | darkui | `Example_Forms_Docking_DockConsole.Designer.cs` | 0.395 | 0/1 |
-| docking | `DockSample_MainForm.Designer.cs` | 0.447 | 3/4 |
+| docking | `DockSample_MainForm.Designer.cs` | 0.447 | 4/4 |
+| extend | `CustomControl1.Designer.cs` | 0.448 | 0/0 |
 | fctb | `Tester_SyntaxHighlightingByXmlDescription.Designer.cs` | 0.473 | 1/1 |
-| fctb | `Tester_CustomTextSourceSample2.Designer.cs` | 0.474 | 0/4 |
+| fctb | `Tester_CustomTextSourceSample2.Designer.cs` | 0.479 | 0/4 |
 | material | `MaterialSkinExample_MainForm.Designer.cs` | 0.479 | 6/13 |
 | darkui | `DarkUI_Forms_DarkDialog.Designer.cs` | 0.484 | 1/2 |
-| fctb | `Tester_CustomStyleSample.Designer.cs` | 0.520 | 2/2 |
 | fctb | `Tester_Sandbox.Designer.cs` | 0.524 | 0/2 |
-| fctb | `Tester_BookmarksSample.Designer.cs` | 0.536 | 2/3 |
 | ookii | `src_Ookii.Dialogs.WinForms_InputDialogForm.designer.cs` | 0.539 | 0/5 |
-| fctb | `Tester_LoggerSample.Designer.cs` | 0.554 | 3/3 |
+| fctb | `Tester_CustomStyleSample.Designer.cs` | 0.542 | 2/2 |
+| fctb | `Tester_LoggerSample.Designer.cs` | 0.559 | 3/3 |
 | fctb | `Tester_PredefinedStylesSample.Designer.cs` | 0.572 | 2/2 |
-| binding-source | `Form3.Designer.cs` | 0.576 | 0/0 |
-| binding-source | `Form2.Designer.cs` | 0.584 | 0/0 |
 | fctb | `Tester_CustomHint.Designer.cs` | 0.594 | 3/3 |
 | docking | `DockSample_SplashScreen.Designer.cs` | 0.595 | 0/0 |
 | docking | `DockSample_DummyOutputWindow.Designer.cs` | 0.601 | 2/2 |
-| fctb | `Tester_AutocompleteSample.Designer.cs` | 0.615 | 2/2 |
-| fctb | `Tester_PowerfulSample.Designer.cs` | 0.627 | 1/2 |
-| fctb | `Tester_DocumentMapSample.Designer.cs` | 0.631 | 3/3 |
-| fctb | `Tester_CustomFoldingSample.Designer.cs` | 0.641 | 2/2 |
+| fctb | `Tester_BookmarksSample.Designer.cs` | 0.612 | 3/3 |
 | grid | `JustInTimeDataLoading_MainForm.Designer.cs` | 0.641 | 0/2 |
-| fctb | `Tester_AutocompleteSample2.Designer.cs` | 0.646 | 2/2 |
-| fctb | `Tester_TooltipSample.Designer.cs` | 0.663 | 2/2 |
+| fctb | `Tester_AutocompleteSample.Designer.cs` | 0.647 | 2/2 |
+| fctb | `Tester_CustomFoldingSample.Designer.cs` | 0.656 | 2/2 |
+| fctb | `Tester_AutocompleteSample2.Designer.cs` | 0.660 | 2/2 |
 | grid | `DataGridViewPaging_MainForm.Designer.cs` | 0.666 | 0/3 |
-| fctb | `Tester_SplitSample.Designer.cs` | 0.695 | 5/5 |
-| fctb | `Tester_DynamicSyntaxHighlighting.Designer.cs` | 0.708 | 2/2 |
 | fctb | `Tester_HintSample.Designer.cs` | 0.711 | 8/8 |
 | fctb | `Tester_MacrosSample.Designer.cs` | 0.721 | 2/2 |
-| vertical-tabs | `Form1.Designer.cs` | 0.723 | 0/2 |
-| fctb | `Tester_SimplestSyntaxHighlightingSample.Designer.cs` | 0.736 | 2/2 |
-| fctb | `Tester_AutoIndentSample.Designer.cs` | 0.741 | 5/5 |
-| fctb | `Tester_GifImageDrawingSample.Designer.cs` | 0.744 | 1/1 |
-| fctb | `Tester_LazyLoadingSample.Designer.cs` | 0.749 | 1/3 |
+| custom-composite | `AddressBox.Designer.cs` | 0.725 | 5/5 |
+| fctb | `Tester_DynamicSyntaxHighlighting.Designer.cs` | 0.740 | 2/2 |
+| fctb | `Tester_PowerfulSample.Designer.cs` | 0.742 | 2/2 |
 | fctb | `FastColoredTextBox_GoToForm.Designer.cs` | 0.750 | 3/4 |
 | fctb | `Tester_RulerSample.Designer.cs` | 0.750 | 2/2 |
-| formatting | `Form1.Designer.cs` | 0.757 | 0/12 |
+| custom-composite | `MainForm.Designer.cs` | 0.758 | 2/2 |
+| fctb | `Tester_AutoIndentSample.Designer.cs` | 0.758 | 5/5 |
 | fctb | `Tester_SimplestCodeFoldingSample.Designer.cs` | 0.758 | 2/2 |
-| usercontrol | `ClearableTextBox.Designer.cs` | 0.759 | 2/3 |
-| fctb | `Tester_AutocompleteSample4.Designer.cs` | 0.764 | 2/2 |
-| fctb | `Tester_MarkerToolSample.Designer.cs` | 0.768 | 1/1 |
-| grid | `CustomDataGridViewColumn_MainForm.Designer.cs` | 0.769 | 0/3 |
-| fctb | `Tester_BilingualHighlighterSample.Designer.cs` | 0.774 | 1/1 |
-| fctb | `Tester_ReadOnlyBlocksSample.Designer.cs` | 0.793 | 2/2 |
-| grid | `EditingControlHosting_MainForm.Designer.cs` | 0.799 | 0/2 |
-| fctb | `Tester_HyperlinkSample.Designer.cs` | 0.818 | 1/1 |
-| fctb | `Tester_CustomScrollBarsSample.Designer.cs` | 0.821 | 6/6 |
-| fctb | `Tester_AutoIndentCharsSample.Designer.cs` | 0.822 | 2/2 |
-| extend | `Form1.Designer.cs` | 0.835 | 1/1 |
-| graphics | `MainForm.Designer.cs` | 0.838 | 0/9 |
-| fctb | `Tester_DiffMergeSample.Designer.cs` | 0.849 | 14/14 |
+| fctb | `Tester_SimplestSyntaxHighlightingSample.Designer.cs` | 0.758 | 2/2 |
+| usercontrol | `ClearableTextBox.Designer.cs` | 0.759 | 3/3 |
+| fctb | `Tester_AutocompleteSample4.Designer.cs` | 0.776 | 2/2 |
+| fctb | `Tester_GifImageDrawingSample.Designer.cs` | 0.781 | 1/1 |
+| fctb | `Tester_LazyLoadingSample.Designer.cs` | 0.789 | 3/3 |
+| fctb | `Tester_MarkerToolSample.Designer.cs` | 0.798 | 1/1 |
+| fctb | `Tester_ReadOnlyBlocksSample.Designer.cs` | 0.801 | 2/2 |
+| fctb | `Tester_BilingualHighlighterSample.Designer.cs` | 0.803 | 1/1 |
+| fctb | `Tester_DocumentMapSample.Designer.cs` | 0.808 | 3/3 |
+| fctb | `Tester_SplitSample.Designer.cs` | 0.808 | 5/5 |
+| fctb | `Tester_TooltipSample.Designer.cs` | 0.809 | 2/2 |
+| binding-source | `Form3.Designer.cs` | 0.813 | 0/0 |
+| fctb | `Tester_CustomScrollBarsSample.Designer.cs` | 0.831 | 6/6 |
+| fctb | `Tester_HyperlinkSample.Designer.cs` | 0.832 | 1/1 |
+| binding-source | `Form2.Designer.cs` | 0.841 | 0/0 |
+| fctb | `Tester_AutoIndentCharsSample.Designer.cs` | 0.841 | 2/2 |
 | docking | `DockSample_DummySolutionExplorer.Designer.cs` | 0.858 | 1/1 |
-| fctb | `Tester_PowerfulCSharpEditor.Designer.cs` | 0.860 | 3/6 |
+| grid | `CustomDataGridViewColumn_MainForm.Designer.cs` | 0.861 | 2/3 |
 | matching | `MatchingGame_MainForm.Designer.cs` | 0.863 | 17/17 |
-| binding | `Form1.Designer.cs` | 0.866 | 1/3 |
-| grid | `MultipleLayeredColumnHeader_MainForm.Designer.cs` | 0.868 | 0/2 |
-| binding-source | `Form1.Designer.cs` | 0.872 | 1/3 |
-| fctb | `Tester_AutocompleteSample3.Designer.cs` | 0.874 | 2/2 |
+| grid | `EditingControlHosting_MainForm.Designer.cs` | 0.864 | 2/2 |
+| fctb | `Tester_DiffMergeSample.Designer.cs` | 0.865 | 14/14 |
+| extend | `Form1.Designer.cs` | 0.873 | 1/1 |
+| formatting | `Form1.Designer.cs` | 0.881 | 8/12 |
+| fctb | `Tester_AutocompleteSample3.Designer.cs` | 0.883 | 2/2 |
 | docking | `DockSample_AboutDialog.Designer.cs` | 0.884 | 6/6 |
+| fctb | `Tester_PowerfulCSharpEditor.Designer.cs` | 0.891 | 6/6 |
+| binding | `Form1.Designer.cs` | 0.912 | 1/3 |
+| binding-source | `Form1.Designer.cs` | 0.912 | 1/3 |
+| print-preview | `Form1.Designer.cs` | 0.917 | 2/2 |
 | darkui | `Example_Forms_Docking_DockDocument.Designer.cs` | 0.919 | 2/2 |
-| framework | `Form1.Designer.cs` | 0.921 | 0/1 |
+| grid | `MultipleLayeredColumnHeader_MainForm.Designer.cs` | 0.929 | 2/2 |
+| print-form | `Form1.Designer.cs` | 0.933 | 1/2 |
+| vertical-tabs | `Form1.Designer.cs` | 0.933 | 1/2 |
+| docking | `DockSample_DummyDoc.Designer.cs` | 0.935 | 0/1 |
 | docking | `DockSample_DummyTaskList.Designer.cs` | 0.935 | 1/1 |
-| invoke | `FormInvokeSync.Designer.cs` | 0.938 | 0/3 |
-| invoke | `FormBackgroundWorker.Designer.cs` | 0.944 | 0/2 |
-| painting | `Form1.Designer.cs` | 0.946 | 0/2 |
-| docking | `DockSample_DummyDoc.Designer.cs` | 0.950 | 1/1 |
-| usercontrol-guidelines | `Form1.Designer.cs` | 0.954 | 0/0 |
-| usercontrol | `Form1.Designer.cs` | 0.956 | 2/3 |
+| graphics | `MainForm.Designer.cs` | 0.937 | 9/9 |
+| custom-inherit | `EditForm.Designer.cs` | 0.941 | 2/2 |
+| framework | `Form1.Designer.cs` | 0.952 | 0/1 |
+| usercontrol | `Form1.Designer.cs` | 0.956 | 3/3 |
+| print | `Form1.Designer.cs` | 0.958 | 2/2 |
+| print-text | `Form1.Designer.cs` | 0.958 | 2/2 |
 | docking | `DockSample_DummyToolbox.Designer.cs` | 0.962 | 2/2 |
 | settings | `Form1.Designer.cs` | 0.962 | 2/2 |
+| invoke | `FormInvokeSync.Designer.cs` | 0.989 | 3/3 |
+| invoke | `FormBackgroundWorker.Designer.cs` | 0.993 | 2/2 |
 | control | `UserControl1.Designer.cs` | 1.000 | 0/0 |
+| custom-inherit | `BaseForm.Designer.cs` | 1.000 | 3/3 |
 | docking | `DockSample_ToolWindow.Designer.cs` | 1.000 | 0/0 |
+| painting | `Form1.Designer.cs` | 1.000 | 2/2 |
+| painting | `UserControl1.Designer.cs` | 1.000 | 0/0 |
+| usercontrol-guidelines | `Form1.Designer.cs` | 1.000 | 0/0 |
+| usercontrol-guidelines | `UserControl1.Designer.cs` | 1.000 | 0/0 |

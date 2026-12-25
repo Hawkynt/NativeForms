@@ -56,12 +56,15 @@ Implements `IPlatformBackend`.
 | `GetClipboardText` | `string GetClipboardText()` |  |
 | `GetCursorPosition` | `Point? GetCursorPosition()` |  |
 | `GetDpiScale` | `double GetDpiScale()` |  |
+| `GetInputLanguage` | `InputLanguage GetInputLanguage(bool systemDefault)` |  |
+| `GetInputLanguages` | `IReadOnlyList<InputLanguage> GetInputLanguages()` |  |
 | `GetModifierKeys` | `Keys GetModifierKeys()` |  |
 | `GetMouseButtons` | `MouseButtons GetMouseButtons()` |  |
 | `GetScreenSize` | `Size GetScreenSize()` |  |
 | `GetScreens` | `IReadOnlyList<ScreenInfo> GetScreens()` |  |
 | `GetSystemMetric` | `int? GetSystemMetric(SystemMetric metric)` |  |
 | `HandledFileDialogFlags` | `FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options)` |  |
+| `MeasureLabelText` | `Size MeasureLabelText(string text, Font font)` |  |
 | `MeasureText` | `Size MeasureText(string text, Font font)` |  |
 | `OpenUri` | `bool OpenUri(string uri)` |  |
 | `Post` | `void Post(Action action)` |  |
@@ -72,6 +75,7 @@ Implements `IPlatformBackend`.
 | `SetClipboardImage` | `bool SetClipboardImage(IImage image)` |  |
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |
 | `SetIdleHandler` | `bool SetIdleHandler(Action handler)` |  |
+| `SetInputLanguage` | `void SetInputLanguage(InputLanguage language)` |  |
 | `SetLiteRendering` | `void SetLiteRendering(bool lite)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(in ColorDialogOptions options)` |  |

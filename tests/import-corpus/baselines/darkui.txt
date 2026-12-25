@@ -2,7 +2,6 @@
 DarkUI.sln | build | Failed | 1
 DarkUI.sln | forms | 11 | 1
 DarkUI/Controls/DarkButton.cs | Browsable | Adjusted | 8
-DarkUI/Controls/DarkButton.cs | CS0103 | NeedsAttention | 5
 DarkUI/Controls/DarkButton.cs | CS0117 | NeedsAttention | 2
 DarkUI/Controls/DarkButton.cs | Category | Adjusted | 2
 DarkUI/Controls/DarkButton.cs | DefaultEvent | Adjusted | 1
@@ -16,13 +15,12 @@ DarkUI/Controls/DarkButton.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkButton.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkButton.cs | ToolboxBitmap | Adjusted | 1
 DarkUI/Controls/DarkCheckBox.cs | Browsable | Adjusted | 16
-DarkUI/Controls/DarkCheckBox.cs | CS0103 | NeedsAttention | 7
+DarkUI/Controls/DarkCheckBox.cs | CS0103 | NeedsAttention | 2
 DarkUI/Controls/DarkCheckBox.cs | DesignerSerializationVisibility | Adjusted | 16
 DarkUI/Controls/DarkCheckBox.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkCheckBox.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkComboBox.cs | Browsable | Adjusted | 4
-DarkUI/Controls/DarkComboBox.cs | CS0103 | NeedsAttention | 4
-DarkUI/Controls/DarkComboBox.cs | CS0234 | NeedsAttention | 2
+DarkUI/Controls/DarkComboBox.cs | CS0103 | NeedsAttention | 2
 DarkUI/Controls/DarkComboBox.cs | DesignerSerializationVisibility | Adjusted | 4
 DarkUI/Controls/DarkComboBox.cs | Dispose | NeedsAttention | 1
 DarkUI/Controls/DarkComboBox.cs | OnInvalidated | NeedsAttention | 1
@@ -33,9 +31,7 @@ DarkUI/Controls/DarkContextMenu.cs | CS0103 | NeedsAttention | 1
 DarkUI/Controls/DarkContextMenu.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkDropdownItem.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkDropdownList.cs | Browsable | Adjusted | 3
-DarkUI/Controls/DarkDropdownList.cs | CS0103 | NeedsAttention | 33
 DarkUI/Controls/DarkDropdownList.cs | CS0117 | NeedsAttention | 1
-DarkUI/Controls/DarkDropdownList.cs | CS0234 | NeedsAttention | 6
 DarkUI/Controls/DarkDropdownList.cs | CS1061 | NeedsAttention | 3
 DarkUI/Controls/DarkDropdownList.cs | CS1501 | NeedsAttention | 1
 DarkUI/Controls/DarkDropdownList.cs | Category | Adjusted | 4
@@ -79,12 +75,10 @@ DarkUI/Controls/DarkNumericUpDown.cs | OnTextBoxLostFocus | NeedsAttention | 1
 DarkUI/Controls/DarkNumericUpDown.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkNumericUpDown.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkRadioButton.cs | Browsable | Adjusted | 15
-DarkUI/Controls/DarkRadioButton.cs | CS0103 | NeedsAttention | 6
+DarkUI/Controls/DarkRadioButton.cs | CS0103 | NeedsAttention | 2
 DarkUI/Controls/DarkRadioButton.cs | DesignerSerializationVisibility | Adjusted | 15
 DarkUI/Controls/DarkRadioButton.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkRadioButton.cs | System.Windows.Forms | Adjusted | 1
-DarkUI/Controls/DarkScrollBar.cs | CS0103 | NeedsAttention | 1
-DarkUI/Controls/DarkScrollBar.cs | CS0234 | NeedsAttention | 1
 DarkUI/Controls/DarkScrollBar.cs | Category | Adjusted | 5
 DarkUI/Controls/DarkScrollBar.cs | Control | Adjusted | 1
 DarkUI/Controls/DarkScrollBar.cs | DefaultValue | Adjusted | 5
@@ -93,7 +87,7 @@ DarkUI/Controls/DarkScrollBar.cs | OnPaint | NeedsAttention | 1
 DarkUI/Controls/DarkScrollBar.cs | SetStyle | Adjusted | 2
 DarkUI/Controls/DarkScrollBar.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkScrollBase.cs | Browsable | Adjusted | 4
-DarkUI/Controls/DarkScrollBase.cs | CS0103 | NeedsAttention | 15
+DarkUI/Controls/DarkScrollBase.cs | CS0103 | NeedsAttention | 9
 DarkUI/Controls/DarkScrollBase.cs | Category | Adjusted | 2
 DarkUI/Controls/DarkScrollBase.cs | Control | Adjusted | 1
 DarkUI/Controls/DarkScrollBase.cs | DefaultValue | Adjusted | 2
@@ -108,14 +102,13 @@ DarkUI/Controls/DarkScrollView.cs | OnPaintBackground | NeedsAttention | 1
 DarkUI/Controls/DarkScrollView.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkScrollView.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkSectionPanel.cs | Browsable | Adjusted | 1
-DarkUI/Controls/DarkSectionPanel.cs | CS0103 | NeedsAttention | 4
+DarkUI/Controls/DarkSectionPanel.cs | CS0103 | NeedsAttention | 3
 DarkUI/Controls/DarkSectionPanel.cs | Category | Adjusted | 1
 DarkUI/Controls/DarkSectionPanel.cs | Description | Adjusted | 1
 DarkUI/Controls/DarkSectionPanel.cs | DesignerSerializationVisibility | Adjusted | 1
 DarkUI/Controls/DarkSectionPanel.cs | OnPaintBackground | NeedsAttention | 1
 DarkUI/Controls/DarkSectionPanel.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkSectionPanel.cs | System.Windows.Forms | Adjusted | 1
-DarkUI/Controls/DarkSeparator.cs | CS0103 | NeedsAttention | 4
 DarkUI/Controls/DarkSeparator.cs | Control | Adjusted | 1
 DarkUI/Controls/DarkSeparator.cs | OnPaintBackground | NeedsAttention | 1
 DarkUI/Controls/DarkSeparator.cs | SetStyle | Adjusted | 1
@@ -127,8 +120,7 @@ DarkUI/Controls/DarkTitle.cs | CS0103 | NeedsAttention | 2
 DarkUI/Controls/DarkTitle.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkToolStrip.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkTreeView.cs | Browsable | Adjusted | 4
-DarkUI/Controls/DarkTreeView.cs | CS0103 | NeedsAttention | 10
-DarkUI/Controls/DarkTreeView.cs | CS0234 | NeedsAttention | 7
+DarkUI/Controls/DarkTreeView.cs | CS0103 | NeedsAttention | 1
 DarkUI/Controls/DarkTreeView.cs | Category | Adjusted | 5
 DarkUI/Controls/DarkTreeView.cs | DefaultValue | Adjusted | 5
 DarkUI/Controls/DarkTreeView.cs | Description | Adjusted | 5
@@ -160,8 +152,7 @@ DarkUI/Docking/DarkDockContent.cs | DesignerSerializationVisibility | Adjusted |
 DarkUI/Docking/DarkDockContent.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Docking/DarkDockContent.cs | ToolboxItem | Adjusted | 1
 DarkUI/Docking/DarkDockGroup.cs | BuildTabs | NeedsAttention | 1
-DarkUI/Docking/DarkDockGroup.cs | CS0103 | NeedsAttention | 11
-DarkUI/Docking/DarkDockGroup.cs | CS0234 | NeedsAttention | 7
+DarkUI/Docking/DarkDockGroup.cs | CS0103 | NeedsAttention | 4
 DarkUI/Docking/DarkDockGroup.cs | OnPaintBackground | NeedsAttention | 1
 DarkUI/Docking/DarkDockGroup.cs | SetStyle | Adjusted | 1
 DarkUI/Docking/DarkDockGroup.cs | System.Windows.Forms | Adjusted | 1
@@ -169,7 +160,6 @@ DarkUI/Docking/DarkDockGroup.cs | ToolboxItem | Adjusted | 1
 DarkUI/Docking/DarkDockPanel.cs | Browsable | Adjusted | 9
 DarkUI/Docking/DarkDockPanel.cs | DesignerSerializationVisibility | Adjusted | 9
 DarkUI/Docking/DarkDockPanel.cs | System.Windows.Forms | Adjusted | 1
-DarkUI/Docking/DarkDockRegion.cs | CS0103 | NeedsAttention | 13
 DarkUI/Docking/DarkDockRegion.cs | OnCreateControl | NeedsAttention | 1
 DarkUI/Docking/DarkDockRegion.cs | OnLayout | Adjusted | 1
 DarkUI/Docking/DarkDockRegion.cs | System.Windows.Forms | Adjusted | 1
@@ -180,8 +170,6 @@ DarkUI/Docking/DarkDocument.cs | Browsable | Adjusted | 1
 DarkUI/Docking/DarkDocument.cs | DesignerSerializationVisibility | Adjusted | 1
 DarkUI/Docking/DarkDocument.cs | ToolboxItem | Adjusted | 1
 DarkUI/Docking/DarkToolWindow.cs | Browsable | Adjusted | 1
-DarkUI/Docking/DarkToolWindow.cs | CS0103 | NeedsAttention | 16
-DarkUI/Docking/DarkToolWindow.cs | CS0234 | NeedsAttention | 8
 DarkUI/Docking/DarkToolWindow.cs | DesignerSerializationVisibility | Adjusted | 1
 DarkUI/Docking/DarkToolWindow.cs | OnPaintBackground | NeedsAttention | 1
 DarkUI/Docking/DarkToolWindow.cs | SetStyle | Adjusted | 1
@@ -382,7 +370,6 @@ DarkUI/Forms/DarkMessageBox.Designer.cs | this.picIcon.Name | Mapped | 1
 DarkUI/Forms/DarkMessageBox.Designer.cs | this.picIcon.Size | Mapped | 1
 DarkUI/Forms/DarkMessageBox.Designer.cs | this.picIcon.TabIndex | Mapped | 1
 DarkUI/Forms/DarkMessageBox.Designer.cs | this.picIcon.TabStop | Mapped | 1
-DarkUI/Forms/DarkMessageBox.cs | CS0234 | NeedsAttention | 4
 DarkUI/Forms/DarkMessageBox.cs | CS1061 | NeedsAttention | 1
 DarkUI/Forms/DarkMessageBox.cs | DefaultValue | Adjusted | 1
 DarkUI/Forms/DarkMessageBox.cs | Description | Adjusted | 1
@@ -419,7 +406,6 @@ DarkUI/Icons/TreeViewIcons.resx | node_closed_full | Adjusted | 1
 DarkUI/Icons/TreeViewIcons.resx | node_open | Adjusted | 1
 DarkUI/Icons/TreeViewIcons.resx | node_open_empty | Adjusted | 1
 DarkUI/Renderers/DarkMenuRenderer.cs | CS0200 | NeedsAttention | 1
-DarkUI/Renderers/DarkMenuRenderer.cs | CS0234 | NeedsAttention | 1
 DarkUI/Renderers/DarkMenuRenderer.cs | Initialize | NeedsAttention | 1
 DarkUI/Renderers/DarkMenuRenderer.cs | InitializeItem | NeedsAttention | 1
 DarkUI/Renderers/DarkMenuRenderer.cs | OnRenderImageMargin | NeedsAttention | 1
@@ -429,7 +415,6 @@ DarkUI/Renderers/DarkMenuRenderer.cs | OnRenderSeparator | NeedsAttention | 1
 DarkUI/Renderers/DarkMenuRenderer.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Renderers/DarkToolStripRenderer.cs | CS0115 | NeedsAttention | 2
 DarkUI/Renderers/DarkToolStripRenderer.cs | CS0117 | NeedsAttention | 1
-DarkUI/Renderers/DarkToolStripRenderer.cs | CS0234 | NeedsAttention | 2
 DarkUI/Renderers/DarkToolStripRenderer.cs | CS0246 | NeedsAttention | 1
 DarkUI/Renderers/DarkToolStripRenderer.cs | CS1061 | NeedsAttention | 1
 DarkUI/Renderers/DarkToolStripRenderer.cs | OnRenderButtonBackground | NeedsAttention | 1
@@ -461,7 +446,6 @@ Example/Example.csproj | Reference | Adjusted | 5
 Example/Example.csproj | TargetFrameworkProfile | Adjusted | 1
 Example/Example.csproj | TargetFrameworkVersion | Adjusted | 1
 Example/Example.csproj | app.manifest | Adjusted | 1
-Example/Forms/Dialogs/DialogAbout.Designer.cs | CS0234 | NeedsAttention | 1
 Example/Forms/Dialogs/DialogAbout.Designer.cs | CS1061 | NeedsAttention | 1
 Example/Forms/Dialogs/DialogAbout.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Dialogs/DialogAbout.Designer.cs | Font | Adjusted | 6
@@ -569,7 +553,6 @@ Example/Forms/Dialogs/DialogAbout.cs | System.Windows.Forms | Adjusted | 1
 Example/Forms/Dialogs/DialogAbout.resx | $this.Icon | Adjusted | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.darkNumericUpDown1)).BeginInit | Mapped | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.darkNumericUpDown1)).EndInit | Mapped | 1
-Example/Forms/Dialogs/DialogControls.Designer.cs | CS0234 | NeedsAttention | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | CS1061 | NeedsAttention | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | Font | Adjusted | 1
@@ -958,9 +941,7 @@ Example/Forms/Dialogs/DialogControls.Designer.cs | this.treeTest.Size | Mapped |
 Example/Forms/Dialogs/DialogControls.Designer.cs | this.treeTest.TabIndex | Mapped | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | this.treeTest.Text | Mapped | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | treeTest (DarkUI.Controls.DarkTreeView) | NeedsAttention | 1
-Example/Forms/Dialogs/DialogControls.cs | CS0234 | NeedsAttention | 3
 Example/Forms/Dialogs/DialogControls.resx | $this.Icon | Adjusted | 1
-Example/Forms/Docking/DockConsole.Designer.cs | CS0234 | NeedsAttention | 1
 Example/Forms/Docking/DockConsole.Designer.cs | CS1061 | NeedsAttention | 4
 Example/Forms/Docking/DockConsole.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockConsole.Designer.cs | Font | Adjusted | 1
@@ -1048,7 +1029,6 @@ Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.Size | Mapped 
 Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.TabIndex | Mapped | 1
 Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.Text | Mapped | 1
 Example/Forms/Docking/DockDocument.cs | System.Windows.Forms | Adjusted | 1
-Example/Forms/Docking/DockHistory.Designer.cs | CS0234 | NeedsAttention | 1
 Example/Forms/Docking/DockHistory.Designer.cs | CS1061 | NeedsAttention | 4
 Example/Forms/Docking/DockHistory.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockHistory.Designer.cs | Font | Adjusted | 1
@@ -1078,7 +1058,6 @@ Example/Forms/Docking/DockHistory.Designer.cs | this.lstHistory.Name | Mapped | 
 Example/Forms/Docking/DockHistory.Designer.cs | this.lstHistory.Size | Mapped | 1
 Example/Forms/Docking/DockHistory.Designer.cs | this.lstHistory.TabIndex | Mapped | 1
 Example/Forms/Docking/DockHistory.Designer.cs | this.lstHistory.Text | Mapped | 1
-Example/Forms/Docking/DockLayers.Designer.cs | CS0234 | NeedsAttention | 1
 Example/Forms/Docking/DockLayers.Designer.cs | CS1061 | NeedsAttention | 4
 Example/Forms/Docking/DockLayers.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockLayers.Designer.cs | Font | Adjusted | 1
@@ -1121,8 +1100,6 @@ Example/Forms/Docking/DockLayers.Designer.cs | this.lstLayers.ShowIcons | Mapped
 Example/Forms/Docking/DockLayers.Designer.cs | this.lstLayers.Size | Mapped | 1
 Example/Forms/Docking/DockLayers.Designer.cs | this.lstLayers.TabIndex | Mapped | 1
 Example/Forms/Docking/DockLayers.Designer.cs | this.lstLayers.Text | Mapped | 1
-Example/Forms/Docking/DockLayers.cs | CS0234 | NeedsAttention | 1
-Example/Forms/Docking/DockProject.Designer.cs | CS0234 | NeedsAttention | 1
 Example/Forms/Docking/DockProject.Designer.cs | CS1061 | NeedsAttention | 4
 Example/Forms/Docking/DockProject.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockProject.Designer.cs | Font | Adjusted | 1
@@ -1156,8 +1133,6 @@ Example/Forms/Docking/DockProject.Designer.cs | this.treeProject.ShowIcons | Map
 Example/Forms/Docking/DockProject.Designer.cs | this.treeProject.Size | Mapped | 1
 Example/Forms/Docking/DockProject.Designer.cs | this.treeProject.TabIndex | Mapped | 1
 Example/Forms/Docking/DockProject.Designer.cs | this.treeProject.Text | Mapped | 1
-Example/Forms/Docking/DockProject.cs | CS0234 | NeedsAttention | 3
-Example/Forms/Docking/DockProperties.Designer.cs | CS0234 | NeedsAttention | 1
 Example/Forms/Docking/DockProperties.Designer.cs | CS1061 | NeedsAttention | 4
 Example/Forms/Docking/DockProperties.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockProperties.Designer.cs | Font | Adjusted | 1
@@ -1352,7 +1327,6 @@ Example/Forms/Docking/DockProperties.Designer.cs | this.pnlMain.ResumeLayout | M
 Example/Forms/Docking/DockProperties.Designer.cs | this.pnlMain.Size | Mapped | 1
 Example/Forms/Docking/DockProperties.Designer.cs | this.pnlMain.SuspendLayout | Mapped | 1
 Example/Forms/Docking/DockProperties.Designer.cs | this.pnlMain.TabIndex | Mapped | 1
-Example/Forms/MainForm.Designer.cs | CS0234 | NeedsAttention | 13
 Example/Forms/MainForm.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/MainForm.Designer.cs | Font | Adjusted | 1
 Example/Forms/MainForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -1638,7 +1612,6 @@ Example/Forms/MainForm.Designer.cs | this.toolStripStatusLabel6.Size | Mapped | 
 Example/Forms/MainForm.Designer.cs | this.toolStripStatusLabel6.Spring | Mapped | 1
 Example/Forms/MainForm.Designer.cs | this.toolStripStatusLabel6.TextAlign | Mapped | 1
 Example/Forms/MainForm.cs | CS0117 | NeedsAttention | 3
-Example/Forms/MainForm.cs | CS0234 | NeedsAttention | 4
 Example/Forms/MainForm.cs | CS1929 | NeedsAttention | 2
 Example/Forms/MainForm.cs | DockContentEventArgs | Adjusted | 1
 Example/Forms/MainForm.cs | System.Windows.Forms | Adjusted | 1
