@@ -415,6 +415,15 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// real font's extents, e.g. Segoe UI's 347 px wide alphabet.</summary>
   public Func<string, Font, Size>? TextMeasure { get; set; }
 
+  /// <summary>
+  /// Plays a platform that draws on a window outside its paint (Win32): the surface
+  /// <see cref="CreateWindowGraphics"/> hands out. <see langword="null"/> (the default) plays GTK 3 and Cocoa, which cannot.
+  /// </summary>
+  public Func<IControlPeer, IGraphics?>? WindowGraphics { get; set; }
+
+  /// <inheritdoc/>
+  public IGraphics? CreateWindowGraphics(IControlPeer peer) => this.WindowGraphics?.Invoke(peer);
+
   /// <summary>When set, answers <see cref="IPlatformBackend.MeasureLabelText"/>; unset it is
   /// <see cref="MeasureText"/>, the interface's default.</summary>
   public Func<string, Font, Size>? LabelTextMeasure { get; set; }

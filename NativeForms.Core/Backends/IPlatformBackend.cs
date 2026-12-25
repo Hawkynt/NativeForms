@@ -150,6 +150,16 @@ public interface IPlatformBackend {
       => throw new NotSupportedException($"The {this.Name} backend has no off-screen bitmap surfaces.");
 
   /// <summary>
+  /// A surface that draws on a realized control's window at once, outside its paint, for
+  /// <see cref="Control.CreateGraphics"/>; the platform's next repaint of the window erases what it drew.
+  /// When the surface is <see cref="IDisposable"/>, disposing it releases what it holds (Win32's device
+  /// context). <see langword="null"/> (the default) means the platform draws only inside a paint, as GTK 3
+  /// and Cocoa do; the control then replays the drawing over its own painting.
+  /// </summary>
+  /// <param name="peer">The control's peer.</param>
+  IGraphics? CreateWindowGraphics(IControlPeer peer) => null;
+
+  /// <summary>
   /// Reads the on-screen colour at a screen point — the eyedropper's source. Returns
   /// <see cref="Color.Empty"/> when the platform cannot sample the screen (Wayland forbids reading
   /// other surfaces, the placeholder backends do not implement it), so a caller falls back gracefully.

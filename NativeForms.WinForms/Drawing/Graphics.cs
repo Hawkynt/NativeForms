@@ -419,12 +419,15 @@ public sealed class Graphics : IDisposable {
 
   private RectangleF World(RectangleF device) => _transform.Inverse() is { } inverse ? inverse.Bounds(device) : device;
 
-  /// <summary>Pops the clip this pushed onto the surface.</summary>
+  /// <summary>Pops the clip this pushed onto the surface, and disposes a control's <see cref="ControlGraphics"/> it wraps (an imported <c>CreateGraphics()</c>).</summary>
   public void Dispose() {
     if (_pushed) {
       _surface.PopClip();
       _pushed = false;
     }
+
+    if (_surface is ControlGraphics created)
+      created.Dispose();
   }
 
   /// <summary>Does nothing: every call draws at once.</summary>

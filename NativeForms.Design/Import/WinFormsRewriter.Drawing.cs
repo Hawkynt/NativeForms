@@ -94,8 +94,8 @@ internal sealed partial class WinFormsRewriter {
           if (type?.ToDisplayString() != DrawingGraphics)
             break;
           draws = true;
-          // The surface an event hands to its handler is the one thing that becomes a Graphics; CreateGraphics does not.
-          if (symbol is not IPropertySymbol { Name: "Graphics" })
+          // The surface an event hands to its handler and a control's CreateGraphics become a Graphics; nothing else does.
+          if (symbol is not IPropertySymbol { Name: "Graphics" } && !IsCreateGraphics(symbol))
             missing.Add($"{owner.Name}.{symbol.Name}");
           break;
         }
@@ -115,6 +115,18 @@ internal sealed partial class WinFormsRewriter {
       return IdentifierName(local).WithTriviaFrom(node);
     return ParseExpression($"new global::{Shim}.Graphics({this.Visit(node.Expression)}.Graphics)").WithTriviaFrom(node);
   }
+
+  /// <summary>A control's <c>CreateGraphics()</c> as the package's Graphics around the toolkit's <c>ControlGraphics</c>, which it disposes with itself.</summary>
+  private ExpressionSyntax? CreatedGraphics(InvocationExpressionSyntax node) {
+    if (!_drawing || node.ArgumentList.Arguments.Count != 0 || !IsCreateGraphics(model.GetSymbolInfo(node).Symbol))
+      return null;
+    var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
+    return ParseExpression($"new global::{Shim}.Graphics({visited.WithoutTrivia()})").WithTriviaFrom(node);
+  }
+
+  private static bool IsCreateGraphics(ISymbol? symbol)
+    => symbol is IMethodSymbol { Name: "CreateGraphics", Parameters.Length: 0, ReturnType: var type, ContainingType: var owner }
+       && type.ToDisplayString() == DrawingGraphics && !GdiPlusMapping.IsDrawingType(owner.OriginalDefinition.ToDisplayString());
 
   private static bool IsSurface(SemanticModel model, MemberAccessExpressionSyntax node)
     => node.Name.Identifier.ValueText == "Graphics"

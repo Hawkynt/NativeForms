@@ -2263,7 +2263,9 @@ guards or breaks; the count may only fall.
 GDI+ painting in code-behind is converted onto the `Hawkynt.NativeForms.WinForms` package. Paint,
 `DrawItem` and other handlers keep their `Graphics`, `Pen`, `Brush`, `StringFormat`, `GraphicsPath`,
 `Matrix`, `TextRenderer` and `ControlPaint` calls. Each `e.Graphics` becomes one wrapper around the toolkit's
-`IGraphics` for the whole handler, so transforms and clips behave as in WinForms. `SystemColors`,
+`IGraphics` for the whole handler, so transforms and clips behave as in WinForms. A control's `CreateGraphics()`
+becomes the same wrapper around the toolkit's `ControlGraphics`, which it disposes with itself; it measures on
+every backend and draws as [backends.md](backends.md#drawing-outside-a-paint) describes (#578). `SystemColors`,
 `SystemBrushes` and `SystemPens` follow the NativeForms theme in that code. A method that uses something
 without a counterpart, such as a `HatchBrush` or `Graphics.FromHdc`, stays under `#if WINFORMS_ORIGINAL`.
 The report entry names what it uses. A converted method that fails on a toolkit member it calls is kept

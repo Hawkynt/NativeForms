@@ -279,6 +279,10 @@ public sealed partial class Win32Backend : IPlatformBackend {
       => new Win32BitmapSurface(width, height, background);
 
   /// <inheritdoc/>
+  /// <remarks>The window's own device context, as Windows Forms' <c>CreateGraphics</c> takes it; the next <c>WM_PAINT</c> paints over it.</remarks>
+  public IGraphics? CreateWindowGraphics(IControlPeer peer) => Win32Graphics.ForWindow(peer.NativeHandle);
+
+  /// <inheritdoc/>
   public Color SampleScreenPixel(Point screen) {
     var hdc = NativeMethods.GetDC(0);
     if (hdc == 0)
