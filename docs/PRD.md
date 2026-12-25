@@ -3575,6 +3575,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `Invoke`/`BeginInvoke` with one to three arguments (the importer's target for `Invoke(Delegate, params object[])`),
       `DefaultFont`, `FromHandle`/`FromChildHandle`, `Application.MessageLoop`/`RenderWithVisualStyles`,
       `SystemInformation.MenuFont`; headless (`RuntimeApiTests`) and converted (`WinFormsRuntimeApiTests`).
+- [x] `Control.Dispose` (#578): every control is `IDisposable`. `Dispose()` runs the overridable
+      `protected virtual Dispose(bool)` once; the base disposes the children, leaves the parent (releasing its
+      peer, or the window of a top-level form), then sets `IsDisposed` and raises `Disposed`; `Disposing` is true
+      while it runs. The flags are bits of the packed state and the event lives in the sparse event list, so an
+      undisposed control pays nothing (`AllocationBudgetTests`). `Form` (not while it runs modally) and `WebView`
+      override it. A converted control's `Dispose(bool)` override and its `IsDisposed`/`Disposing` reads are kept
+      as written (`WinFormsRuntimeApiTests`); behaviour headless (`ControlDisposeTests`).
 - [ ] Runtime API left for later (#471, #578): `CreateGraphics` (#470), `WndProc` overrides and
       `Application.AddMessageFilter` (`IMessageFilter`, `Message`); `ThreadException` from GTK and Cocoa native
       signal callbacks; synthesized `SendKeys` on GTK and Cocoa; the Cocoa runtime services on a real Mac.

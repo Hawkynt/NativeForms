@@ -35,7 +35,7 @@ namespace Hawkynt.NativeForms;
 /// </para>
 /// </remarks>
 [DesignerCategory("Data and visualization")]
-public class WebView : OwnerDrawnControl, IDisposable {
+public class WebView : OwnerDrawnControl {
   private static readonly object _documentCompletedEvent = new();
   private static readonly object _newWindowEvent = new();
   private static readonly object _progressChangedEvent = new();
@@ -84,9 +84,6 @@ public class WebView : OwnerDrawnControl, IDisposable {
 
   /// <summary>Whether a real browser engine is attached right now (rather than the placeholder).</summary>
   public override bool IsNativeWidget => _web is not null;
-
-  /// <summary>Whether <see cref="Dispose()"/> has been called.</summary>
-  public bool IsDisposed { get; private set; }
 
   /// <summary>
   /// The address shown, or <see langword="null"/> for none. Before realization (and on the placeholder) it is
@@ -521,33 +518,18 @@ public class WebView : OwnerDrawnControl, IDisposable {
     }
   }
 
-  /// <summary>Tears the engine down and removes the control from its parent. Every later command throws
-  /// <see cref="ObjectDisposedException"/>; calling this again does nothing.</summary>
-  public void Dispose() {
-    this.Dispose(true);
-    GC.SuppressFinalize(this);
+  /// <summary>Tears the engine down and removes the control from its parent; every later command throws
+  /// <see cref="ObjectDisposedException"/>.</summary>
+  protected override void Dispose(bool disposing) {
+    if (disposing && !this.IsDisposed) {
+      _printPending = false;
+      this.CancelScripts(sentOnly: false);
+    }
+
+    base.Dispose(disposing);
   }
 
-  /// <summary>Releases the engine; <paramref name="disposing"/> is <see langword="false"/> only from a finalizer,
-  /// which this class does not declare.</summary>
-  protected virtual void Dispose(bool disposing) {
-    if (this.IsDisposed)
-      return;
-
-    this.IsDisposed = true;
-    if (!disposing)
-      return;
-
-    _printPending = false;
-    this.CancelScripts(sentOnly: false);
-
-    if (this.Parent is { } parent)
-      parent.Controls.Remove(this);
-    else
-      this.DisposePeerTree();
-  }
-
-  private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(this.IsDisposed, this);
+  private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(this.IsDisposed || this.Disposing, this);
 
   /// <summary>Accepts exactly the absolute http, https and file addresses; anything else is an argument error.</summary>
   private static void Validate(string url) {
