@@ -3538,7 +3538,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Grid combo box column choices (#449): `DisplayMember`/`ValueMember` over a known choice type (the column's typed
       `BindingSource` or list, a `DataTable` by column name) become the compiled `ItemDisplaySelector` and
       `ItemValueSelector`, one standing in for the other as in WinForms; otherwise they stay, resolved through the
-      choices' `[Bindable]` lookup, and are reported; `DataSource` and `Items` carry over (`BoundColumnImportTests`).
+      choices' `[Bindable]` lookup, and are reported; `DataSource`, `Items`, `Sorted`, `MaxDropDownItems`, `DropDownWidth` and
+      `DisplayStyle`/`DisplayStyleForCurrentCellOnly` carry over; `AutoComplete` stays unsupported, as the popup has no text field
+      (`BoundColumnImportTests`, `WinFormsMappingTests.Given_AComboBoxColumn…`).
 - [x] Grid `AutoGenerateColumns` (#449): a grid bound to a project class marks it `[Bindable]` and makes its columns
       with `GenerateColumnsFor<T>`; a bound designer column keeps its `DataPropertyName`, so no field gets a second column;
       an item type the importer cannot follow is reported (`BoundColumnImportTests`).

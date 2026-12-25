@@ -90,6 +90,16 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_AComboBoxColumn_Then_HowItsListShowsCarriesOver() {
+    foreach (var member in new[] { "DisplayStyleForCurrentCellOnly", "DropDownWidth", "MaxDropDownItems", "Sorted" })
+      Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", member), Has.Property("Kind").EqualTo(WinFormsMemberKind.Same), member);
+    Assert.Multiple(() => {
+      Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", "DisplayStyle")!.Conversion, Is.EqualTo(WinFormsConversion.Enum));
+      Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", "AutoComplete")!.Kind, Is.EqualTo(WinFormsMemberKind.Unsupported));
+    });
+  }
+
+  [Test]
   public void Given_AMemberOnlyCodeSets_Then_ItMapsWithoutACatalogEntry() {
     // CurrentCell is settable but hidden from the WinForms designer; the toolkit's is not catalogued either.
     var currentCell = Mapping.FindProperty("DataGridView", "CurrentCell");
