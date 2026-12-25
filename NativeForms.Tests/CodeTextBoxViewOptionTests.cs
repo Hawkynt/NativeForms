@@ -149,6 +149,24 @@ internal sealed class CodeTextBoxViewOptionTests {
   }
 
   [Test]
+  public void Unrealized_and_drawn_off_screen_the_rows_and_wraps_follow_the_font_the_graphics_measures() {
+    // The designer renders an unrealized editor onto a bitmap: no backend, so the graphics is what measures.
+    var box = new CodeTextBox { Bounds = new(0, 0, 300, 300), ShowLineNumbers = false };
+    var g = new RecordingGraphics { Surface = new(0, 0, 400, 300), FontScaleBase = box.Font.SizeInPoints };
+    box.Font = new(box.Font.Family, box.Font.SizeInPoints * 2);
+    box.Text = "first\nsecond " + new string('x', 30);
+    box.WordWrap = true;
+
+    box.DrawTo(g);
+
+    var rows = g.TextRects.Where(t => t.Text.Trim().Length > 0).Select(t => (t.Text, t.Bounds.Y)).ToList();
+    Assert.Multiple(() => {
+      Assert.That(rows.First(r => r.Text.StartsWith("second", StringComparison.Ordinal)).Y, Is.EqualTo(32), "a 32 px line, measured at twice the size");
+      Assert.That(rows.Any(r => r.Text.StartsWith('x') && r.Y == 64), Is.True, "the long word wraps at 14 px per character onto a third row");
+    });
+  }
+
+  [Test]
   public void Ctrl_wheel_and_ctrl_keys_change_the_zoom() {
     var box = Create(out var canvas, out _);
     box.Text = "x";

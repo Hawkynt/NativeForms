@@ -2087,7 +2087,18 @@ internal sealed class RecordingGraphics : IGraphics {
 
   private static float N(float value) => MathF.Round(value, 3) + 0f;
 
-  public Size MeasureText(string text, Font font) => Measure(text);
+  /// <summary>When set, <see cref="MeasureText"/> scales its answer by the font's size over this size in
+  /// points, as a real graphics' text grows with the font. Unset by default.</summary>
+  public float? FontScaleBase { get; init; }
+
+  public Size MeasureText(string text, Font font) {
+    var size = Measure(text);
+    if (this.FontScaleBase is not { } fontBase || fontBase <= 0)
+      return size;
+
+    var factor = font.SizeInPoints / fontBase;
+    return new((int)Math.Round(size.Width * factor), (int)Math.Round(size.Height * factor));
+  }
 
   /// <summary>The deterministic measurement shared with <see cref="HeadlessBackend.MeasureText"/>.</summary>
   internal static Size Measure(string text) => new((text?.Length ?? 0) * _CharWidth, _LineHeight);
