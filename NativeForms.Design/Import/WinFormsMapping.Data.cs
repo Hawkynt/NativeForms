@@ -729,6 +729,15 @@ public sealed partial class WinFormsMapping {
         SameWith("RowDividerDoubleClick", "e.RowIndex, e.Button, e.Modifiers and e.Handled are passed; the pointer position is not."),
         SameWith("CellPainting", "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.CellBounds, e.CellStyle, e.Value, e.FormattedValue, e.State, e.Handled and PaintBackground/PaintContent/Paint carry over. A header cell paints whole for any part."),
         SameWith("RowPrePaint", "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.RowBounds, e.PaintParts, e.Handled and the Paint… methods carry over."),
+        ..Same("CellEnter", "CellLeave", "RowEnter", "RowLeave", "Scroll"),
+        ..Same("AllowUserToAddRowsChanged", "AllowUserToDeleteRowsChanged", "AllowUserToOrderColumnsChanged", "AllowUserToResizeColumnsChanged", "AllowUserToResizeRowsChanged"),
+        ..Same("DataSourceChanged", "EditModeChanged", "MultiSelectChanged", "ReadOnlyChanged"),
+        ..Same("ColumnAdded", "ColumnRemoved", "ColumnWidthChanged", "ColumnNameChanged", "ColumnDisplayIndexChanged"),
+        SameWith("CellToolTipTextNeeded", "Raised for every cell whose tip is needed, bound or not, not only in VirtualMode or with a DataSource."),
+        SameWith("CellContextMenuStripNeeded", "Raised for every right-clicked cell, bound or not; the menu falls back to the row's, the column's and the grid's."),
+        SameWith("RowContextMenuStripNeeded", "Raised for every right-clicked row whose cell has no menu, bound or not."),
+        RenameHandler("AutoSizeColumnsModeChanged", "AutoSizeColumnsModeChanged", "EventArgs", "The previous modes are not passed; read AutoSizeColumnsMode."),
+        RenameHandler("AutoSizeRowsModeChanged", "AutoSizeRowsModeChanged", "EventArgs", "The previous mode is not passed; read AutoSizeRowsMode."),
         SameWith("CellValueNeeded", "Raised in VirtualMode while no RetrieveVirtualRow handler serves row items; the virtual rows are RowCount's."),
         SameWith("CellValuePushed", "Raised in VirtualMode while no RetrieveVirtualRow handler serves row items."),
         SameWith("NewRowNeeded", "e.RowIndex stands for e.Row; the new row of a virtual grid shows while this is handled, and RowCount grows by one after it."),
@@ -771,7 +780,7 @@ public sealed partial class WinFormsMapping {
     Base("DataGridViewElement", "System.Object", null),
     Base("DataGridViewBand", "DataGridViewElement", null) with {
       Properties = [
-        Unsupported("ContextMenuStrip", WinFormsFallback.ConditionalCode, "Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip."),
+        Unsupported("ContextMenuStrip", WinFormsFallback.ConditionalCode, "A row gives its menu through the grid's RowContextMenuStripNeeded; a column has its own ContextMenuStrip."),
         SameWith("Frozen", "A frozen row freezes every row above it; frozen rows are counted in display order."),
         SameWith("ReadOnly", "Kept with the row item; a read-only grid reads true for every row, as in WinForms."),
         Enum("Resizable") with { Note = "Kept with the row item; NotSet follows the grid's AllowUserToResizeRows." },
@@ -818,6 +827,7 @@ public sealed partial class WinFormsMapping {
       Note = "One toolkit class covers every column type; DataGridViewColumnKind picks how the cells render and edit. A designer column becomes an unbound column (new DataGridViewColumn(\"\") with its Kind) that shows its cell of an unbound row until its ValueSelector is set.",
       Properties = [
         ..Same("DisplayIndex", "FillWeight", "HeaderText", "MinimumWidth", "Name", "ReadOnly", "Width"),
+        SameWith("ContextMenuStrip", "Opened by a right-click on the column's cells when no CellContextMenuStripNeeded or RowContextMenuStripNeeded handler gave a menu."),
         SameWith("ValueType", "The type a text edit converts to; set by hand, as the toolkit does not read it from the bound member."),
         SameWith("Frozen", "Frozen columns form the leading display run and stay put while the rest scroll."),
         SameWith("DefaultCellStyle", "A value: the column level of the style chain."),
@@ -900,7 +910,7 @@ public sealed partial class WinFormsMapping {
         SameWith("Value", "Stored through the column's ValueSetter, else its TextSetter, else into an unbound object[] row; a column with none of them throws NotSupportedException."),
         Unsupported("Style", WinFormsFallback.ConditionalCode, "A cell's style comes from the column's CellStyleSelector over the row item."),
         Unsupported("Tag", WinFormsFallback.ConditionalCode, "Keep per-cell data on the row item; the grid keeps no cell objects to hold it."),
-        Unsupported("ContextMenuStrip", WinFormsFallback.ConditionalCode, "Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip."),
+        Unsupported("ContextMenuStrip", WinFormsFallback.ConditionalCode, "A cell gives its menu through the grid's CellContextMenuStripNeeded."),
       ],
     },
     // Not a component: the value the style properties above take. A value type in NativeForms, so the importer
