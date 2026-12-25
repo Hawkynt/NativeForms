@@ -97,7 +97,16 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 
 The application framework (`MyType` `WindowsForms`, `My Project/Application.myapp` with `MySubMain`)
 becomes `Program.cs`: visual styles, the main form (or its default instance), the splash screen, a
-single-instance mutex and saving `My.Settings` on exit, as the framework did. A project whose
+single-instance mutex and saving `My.Settings` on exit, as the framework did. When `ApplicationEvents.vb` handles an
+event of `My.MyApplication`, or the application is single-instance, `Program.cs` also gets the part of
+`MyApplication` that `WindowsFormsApplicationBase` provided: `Startup` before the main form is created
+(`e.CommandLine`, `e.Cancel` ends the application), `Shutdown` after the main form closed,
+`UnhandledException` for an exception the message loop or the start did not handle (`e.ExitApplication`;
+not while a debugger is attached), `StartupNextInstance` in the running instance when the application
+is started again (the second start hands over its command line through a named pipe; `e.BringToForeground`
+restores and activates the main form) and `NetworkAvailabilityChanged` on the UI thread, with
+`CommandLineArgs` and `MainForm`. Their event arguments, which only the Windows `Microsoft.VisualBasic.Forms`
+assembly has, are declared in `My` beside it. A project whose
 `StartupObject` names a form gets the `Main` Visual Basic generated for it. `My Project/AssemblyInfo.vb`
 converts like any other file.
 
@@ -114,8 +123,6 @@ name the `.vb` line it came from as `convertedFrom`.
 - **XML literals**, XML axis properties and `Imports <xmlns:…>`: no C# counterpart; kept as Visual Basic.
 - **Arrays with a lower bound** other than 0 and `ReDim Preserve` of a multi-dimensional array: kept as
   Visual Basic.
-- **Application framework events** in `ApplicationEvents.vb` (`Startup`, `Shutdown`,
-  `UnhandledException`) convert, but nothing raises them: call them from `Program.cs`.
 - **`End`** becomes `Environment.Exit(0)`, which skips `Finally` blocks and form closing.
 - **`Option Explicit Off`**: undeclared variables need declarations.
 - **`My` members** with no counterpart (`My.Computer.Network.DownloadFile`, `My.Computer.Audio`, …) stay as

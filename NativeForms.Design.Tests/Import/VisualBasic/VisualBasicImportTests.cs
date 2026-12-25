@@ -118,6 +118,77 @@ internal sealed class VisualBasicImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Application_framework_events_are_raised_by_the_program_and_compile() {
+    this.Write("Names.vbproj", """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <TargetFramework>net8.0-windows</TargetFramework>
+          <StartupObject>Sub Main</StartupObject>
+          <UseWindowsForms>true</UseWindowsForms>
+          <MyType>WindowsForms</MyType>
+        </PropertyGroup>
+        <ItemGroup>
+          <Import Include="System.Drawing" />
+          <Import Include="System.Windows.Forms" />
+        </ItemGroup>
+      </Project>
+      """);
+    this.Write("Form1.vb", FormCode);
+    this.Write("Form1.Designer.vb", FormDesigner);
+    this.Write("Form1.resx", "<root/>");
+    this.Write("My Project/Application.myapp", MyApp.Replace("<SingleInstance>false</SingleInstance>", "<SingleInstance>true</SingleInstance>"));
+    this.Write("My Project/Application.Designer.vb", "Namespace My\nPartial Friend Class MyApplication\nEnd Class\nEnd Namespace");
+    this.Write("ApplicationEvents.vb", """
+      Imports Microsoft.VisualBasic.ApplicationServices
+
+      Namespace My
+          Partial Friend Class MyApplication
+              Private Sub OnStart(sender As Object, e As StartupEventArgs) Handles Me.Startup
+                  If e.CommandLine.Contains("/quit") Then e.Cancel = True
+              End Sub
+
+              Private Sub OnEnd(sender As Object, e As EventArgs) Handles Me.Shutdown
+                  Console.WriteLine("ended")
+              End Sub
+
+              Private Sub OnFailure(sender As Object, e As Microsoft.VisualBasic.ApplicationServices.UnhandledExceptionEventArgs) Handles Me.UnhandledException
+                  Console.WriteLine(e.Exception.Message)
+                  e.ExitApplication = False
+              End Sub
+
+              Private Sub OnNext(sender As Object, e As ApplicationServices.StartupNextInstanceEventArgs) Handles Me.StartupNextInstance
+                  e.BringToForeground = e.CommandLine.Count > 0
+              End Sub
+
+              Private Sub OnNetwork(sender As Object, e As Microsoft.VisualBasic.Devices.NetworkAvailableEventArgs) Handles Me.NetworkAvailabilityChanged
+                  Console.WriteLine(e.IsNetworkAvailable)
+              End Sub
+          End Class
+      End Namespace
+      """);
+
+    var result = await this.Import("Names.vbproj");
+
+    var program = this.Read("Program.cs");
+    var events = this.Read("ApplicationEvents.cs");
+    Assert.Multiple(() => {
+      Assert.That(program, Does.Contain("static void Main(string[] args)"));
+      Assert.That(program, Does.Contain("if (!application.OnStartup(args))"));
+      Assert.That(program, Does.Contain("Application.Run(main);"));
+      Assert.That(program, Does.Contain("application.OnShutdown();"));
+      Assert.That(program, Does.Contain("NamedPipeServerStream"), "a second start hands its command line to the first");
+      Assert.That(events, Does.Contain("global::Names.My.StartupEventArgs e"));
+      Assert.That(events, Does.Contain("global::Names.My.UnhandledExceptionEventArgs e"));
+      Assert.That(events, Does.Contain("global::Names.My.StartupNextInstanceEventArgs e"));
+      Assert.That(events, Does.Contain("global::Names.My.NetworkAvailableEventArgs e"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.File + ": " + i.Item + " " + i.Detail), Is.Empty);
+      Assert.That(result.Report.Items.Single(i => i.Item == "Application framework events").Detail,
+        Does.Contain("Startup").And.Contain("Shutdown").And.Contain("UnhandledException").And.Contain("StartupNextInstance").And.Contain("NetworkAvailabilityChanged"));
+    });
+  }
+
+  [Test]
   public async Task Report_entries_name_the_visual_basic_line_and_the_converted_csharp_line() {
     this.Write("Names.vbproj", """
       <Project Sdk="Microsoft.NET.Sdk">

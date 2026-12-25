@@ -38,6 +38,8 @@ internal sealed partial class VbConverter {
     if (parts.Count == 1 && PredefinedTypes.TryGetValue(parts[0], out var predefined) && named.Parts[0].Name.Escaped == false && named.Parts[0].TypeArguments is null
         && parts[0] is not ("Date" or "Object" or "String" or "Decimal" or "Double" or "Single" or "Char" or "Byte" or "SByte" or "Boolean"))
       return predefined;
+    if (this.ApplicationFrameworkType(named, parts) is { } framework)
+      return framework;
     var symbol = _project.ResolveType(named, _file, _type, _ns);
     if (symbol is not null) {
       // The declared spelling of each type in the chain.
@@ -62,6 +64,29 @@ internal sealed partial class VbConverter {
         text.Append('<').Append(string.Join(arguments.All(a => a is null) ? "," : ", ", arguments.Select(a => a is null ? "" : this.TypeName(a)))).Append('>');
     }
     return text.ToString();
+  }
+
+  /// <summary>The event arguments of the Visual Basic application framework, by name, with the namespace that declares them.</summary>
+  private static readonly Dictionary<string, (string Name, string Namespace)> ApplicationFrameworkTypes = new(StringComparer.OrdinalIgnoreCase) {
+    ["StartupEventArgs"] = ("StartupEventArgs", "Microsoft.VisualBasic.ApplicationServices"),
+    ["StartupNextInstanceEventArgs"] = ("StartupNextInstanceEventArgs", "Microsoft.VisualBasic.ApplicationServices"),
+    ["UnhandledExceptionEventArgs"] = ("UnhandledExceptionEventArgs", "Microsoft.VisualBasic.ApplicationServices"),
+    ["NetworkAvailableEventArgs"] = ("NetworkAvailableEventArgs", "Microsoft.VisualBasic.Devices"),
+  };
+
+  /// <summary>
+  /// The type <c>Program.cs</c> declares in <c>My</c> for an event argument of the application framework, which lives in
+  /// the Windows-only <c>Microsoft.VisualBasic.Forms</c> assembly; <see langword="null"/> for any other type.
+  /// </summary>
+  private string? ApplicationFrameworkType(VbNamedType named, List<string> parts) {
+    if (!_project.ApplicationFramework || named.Parts[^1].TypeArguments is not null || !ApplicationFrameworkTypes.TryGetValue(parts[^1], out var type))
+      return null;
+    var written = string.Join('.', parts.Take(parts.Count - 1));
+    var declared = parts.Count == 1
+      ? _project.Prefixes(_file, _ns).Contains(type.Namespace, StringComparer.OrdinalIgnoreCase)
+      : type.Namespace.Equals(written, StringComparison.OrdinalIgnoreCase)
+        || !named.Global && type.Namespace.EndsWith("." + written, StringComparison.OrdinalIgnoreCase);
+    return declared ? "global::" + (_project.RootNamespace.Length > 0 ? _project.RootNamespace + "." : "") + "My." + type.Name : null;
   }
 
   /// <summary>A method named in <c>NameOf</c> is a method group, not the call a bare method name becomes elsewhere.</summary>

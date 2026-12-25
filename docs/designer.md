@@ -2136,6 +2136,8 @@ from, and `generate.yml` writes it on main after the landing.
 | `names-vb` | [dotnet/docs-desktop](https://github.com/dotnet/docs-desktop/tree/542aa2c79729faee79374896d9caaf7bd1201f4e/dotnet-desktop-guide/winforms/get-started/snippets/create-app-visual-studio/vb) (MIT) | VB.NET, application framework | 1 form, build succeeds |
 | `passbycode-vb` | [DosX-dev/PassByCode](https://github.com/DosX-dev/PassByCode/tree/d8a05246fe198b11bd58f355b81b2de816a9a4b3/source) (MIT) | VB.NET `Declare` and `<DllImport>` methods, application framework, custom controls | 1 form, build fails |
 | `rct2launcher-vb` | [Krutonium/OpenRCT2Launcher](https://github.com/Krutonium/OpenRCT2Launcher/tree/67527903a8c3b98320d03cfc3c9a6b4679975684/Launcher) (MIT) | VB.NET, `Exit Try` in nested blocks, localized resources | 8 forms, build fails |
+| `cncviewer-vb` | [JasonTitcomb/Basic_CNC_Viewer](https://github.com/JasonTitcomb/Basic_CNC_Viewer/tree/b5df3a689fae0908a8df0bc8fce2ecb9d3411c31/CNCViewer) (MIT) | VB.NET, application framework `UnhandledException` | 13 forms, build fails |
+| `basicbrowser-vb` | [Walkman100/BasicBrowser](https://github.com/Walkman100/BasicBrowser/tree/020cf645786f2f6c90bb19d9dc3142332cc140b8) (MIT) | VB.NET, single instance with `StartupNextInstance`, web browser | 1 form, build fails |
 
 [`import-corpus-coverage.md`](import-corpus-coverage.md) lists which mapped WinForms types and members
 the corpus forms use, and which mapped rows no corpus form exercises yet. It is generated from the
