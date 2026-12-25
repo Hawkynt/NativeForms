@@ -30,6 +30,15 @@ public sealed class DataGridViewColumn {
 
   private static readonly Func<object?, object?> NoValue = static _ => null;
 
+  /// <summary>The columns the column belongs to, set while it is in a grid's <see cref="DataGridView.Columns"/>.</summary>
+  internal DataGridViewColumnCollection? Owner { get; set; }
+
+  /// <summary>The grid whose <see cref="DataGridView.Columns"/> holds the column, or <see langword="null"/>.</summary>
+  public DataGridView? DataGridView => this.Owner?.Grid;
+
+  /// <summary>The column's index in its grid's <see cref="DataGridView.Columns"/>, or -1 outside a grid.</summary>
+  public int Index => this.Owner?.IndexOf(this) ?? -1;
+
   /// <summary>Whether the column reads its cell of an unbound row: made without a <see cref="ValueSelector"/>.</summary>
   internal bool IsUnbound { get; private set; }
 

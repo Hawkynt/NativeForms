@@ -1108,7 +1108,9 @@ strategy (may differ per platform; note exceptions inline).
         refused or removing from the bound list), `CurrentRow`, `CurrentCell`, `grid[column, row]` and unbound
         columns reading their cell of an `object?[]` row (#449, `DataGridViewRowCollectionTests`); [x] a row's own
         `Height`, `Visible`, `ReadOnly`, `Resizable`, `ErrorText`, `Tag` and `DefaultCellStyle`, kept with its item
-        (#449, `DataGridViewRowStateTests`); [ ] frozen rows;
+        (#449, `DataGridViewRowStateTests`); [ ] frozen rows; [x] `Columns` as a `DataGridViewColumnCollection`: by `Name`
+        (`Columns["Id"]`, `Contains`, `Remove`), `Add(name, headerText)`, `AddRange`, `DataGridViewColumn.Index`
+        (#449, `DataGridViewColumnCollectionTests`);
         [x] sorting events and view (#449): `SortCompare`, `Sorted`, `ScrollBars`,
         `AutoSizeColumnsMode`, `AutoSize` (`DataGridViewSortingAndViewTests`);
         [x] selection modes and clipboard (#449): `SelectionMode` (cell, full-row, full-column,

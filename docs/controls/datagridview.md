@@ -73,7 +73,7 @@ Inherits the common members of [`Control`](control.md).
 | `ColumnHeaderHeight` | `int` | `23` at 96 dpi | Pixel height of the column-header row; under `ColumnHeaderHeightSizeMode.AutoSize` it reads the height the header text needs — captions wrap unless the header style's `WrapMode` is `False`. Raises `ColumnHeaderHeightChanged`. |
 | `ColumnHeaderHeightSizeMode` | `DataGridViewColumnHeadersHeightSizeMode` | `EnableResizing` | `EnableResizing` lets the user drag the header's bottom edge, `DisableResizing` does not, `AutoSize` fits the tallest (wrapped) header text. |
 | `RetrieveVirtualRow` | `event EventHandler<RetrieveVirtualRowEventArgs>` | — | Fetches the row item at an index while `VirtualMode` is on. Called once per visible row per paint. |
-| `Columns` | `IList<DataGridViewColumn>` | empty | The columns shown. Mutate, then call `Invalidate()` to repaint. |
+| `Columns` | `DataGridViewColumnCollection` | empty | The columns shown, a list that also finds a column by `Name` regardless of case (`Columns["Id"]`, `null` when none has it; `Contains(name)`, `Remove(name)`) and adds an unbound one by name and header (`Add(name, headerText)`, returning its index), as in WinForms. Mutate, then call `Invalidate()` to repaint. |
 | `CurrentCell` | `DataGridViewCell?` | `null` | The current cell as a view, or `null`. Setting a cell makes its row the selected row and its column the current column; `null` leaves no current cell; a cell of another grid throws `ArgumentException`. |
 | `CurrentCellAddress` | `Point` (get) | `(-1, -1)` | The current cell as (column, row): `CurrentColumnIndex` and `SelectedRowIndex`, or (-1, -1) without a current row. |
 | `CurrentColumnIndex` | `int` | `0` | The column keyboard activation (Space/Enter) and F2 target; follows the last clicked cell. |
@@ -220,6 +220,7 @@ Core members:
 | `Frozen` | `bool` | `false` | Pins the column at the left edge: frozen columns form the leading display run and stay put while `HorizontalOffset` scrolls the rest underneath. |
 | `WrapText` | `bool` | `false` | A plain text cell breaks at words and explicit line breaks. Enable `AutoSizeRowsMode.AllCells` to grow rows, or supply an explicit height with `RowHeightSelector`. Clipped text ends in an ellipsis. |
 | `HeaderText` | `string` | ctor | Text painted in the column header. |
+| `Index` / `DataGridView` | `int` / `DataGridView?` (get) | `-1` / `null` | The column's index in its grid's `Columns` and that grid, while it is in one. |
 | `Name` | `string` | `""` | The name a row's `Cells["…"]` finds the column by, regardless of case. |
 | `ImageGap` | `int` | `4` | Gap between adjacent icons of a `MultiImage` cell. |
 | `ImagePadding` | `int` | `2` | Inset from the cell edges for a `MultiImage` cell's icon strip. |
