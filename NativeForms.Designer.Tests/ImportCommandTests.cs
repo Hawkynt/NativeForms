@@ -29,7 +29,43 @@ internal sealed class ImportCommandTests {
     });
   }
 
+  [TestCase("1253", 1253)]
+  [TestCase("shift_jis", 932)]
+  [TestCase("Windows-1251", 1251)]
+  public void Import_takes_the_code_page_of_legacy_sources_by_number_or_name(string value, int codePage) {
+    // #600: a project that sets no CodePage was read in Windows-1252; the option names another ANSI code page.
+    var cli = DesignerCommandLine.Parse(["import", "App.csproj", "--code-page", value]);
+    Assert.Multiple(() => {
+      Assert.That(cli.Error, Is.Null);
+      Assert.That(cli.Import!.LegacyCodePage, Is.EqualTo(codePage));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.csproj", "--code-page=" + value]).Import!.LegacyCodePage, Is.EqualTo(codePage));
+      Assert.That(DesignerCommandLine.Parse(["import", "App.csproj"]).Import!.LegacyCodePage, Is.Null, "no option: the importer's default");
+      Assert.That(DesignerCommandLine.Usage, Does.Contain("--code-page"));
+    });
+  }
+
+  [Test]
+  public async Task The_code_page_option_decodes_sources_without_a_byte_order_mark() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch, winForms: true);
+    var root = Path.GetDirectoryName(file)!;
+    // "Καλημέρα" in Windows-1253, which is not valid UTF-8 and reads as Latin letters in Windows-1252.
+    File.WriteAllBytes(Path.Combine(root, "Greeting.cs"),
+      [.. "class Greeting { const string Text = \""u8, 0xCA, 0xE1, 0xEB, 0xE7, 0xEC, 0xDD, 0xF1, 0xE1, .. "\"; }"u8]);
+    var output = scratch.File("Converted");
+    var result = await ImportCommand.RunAsync(new(file, output, Build: false) { LegacyCodePage = 1253 }, TextWriter.Null, TextWriter.Null);
+    Assert.Multiple(() => {
+      Assert.That(result, Is.Zero);
+      Assert.That(File.ReadAllText(Path.Combine(output, "Greeting.cs")), Does.Contain("Καλημέρα"));
+    });
+  }
+
   [TestCase("import")]
+  [TestCase("import", "App.csproj", "--code-page")]
+  [TestCase("import", "App.csproj", "--code-page", "klingon")]
+  [TestCase("import", "App.csproj", "--code-page=0")]
+  [TestCase("import", "App.csproj", "--code-page=1")]
+  [TestCase("import", "App.csproj", "--code-page", "65001")]
   [TestCase("import", "App.csproj", "--out")]
   [TestCase("import", "App.csproj", "--out", "--no-build")]
   [TestCase("import", "App.csproj", "--report=")]

@@ -3620,7 +3620,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       and `[MigratedFrom]` for a control without a counterpart; components without one kept under
       `#if WINFORMS_ORIGINAL`; unsupported and dropped `InitializeComponent` statements moved to
       `partial void OnUnsupportedWinFormsMembers()` in the code-behind under `#if WINFORMS_ORIGINAL`; code-behind
-      uses of missing members guarded in place; the form still compiles (tested with Roslyn).
+      uses of missing members guarded in place; the form still compiles (tested with Roslyn). A statement that
+      names a missing component, and an `if`, loop, `switch`, `using` or `lock` whose condition or expression
+      uses one, is guarded whole (#600, `WinFormsFallbacksTests`).
 - [x] Guarding the unbraced body of an `if`, `else`, loop, `using`, `lock`, `fixed` or label wraps it in a
       block first (`if (…) {` `#if WINFORMS_ORIGINAL` … `#endif` `}`), so the file parses with the symbol
       defined and undefined; a syntax error in a converted file whose original parsed is reported as a
@@ -3639,7 +3641,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       UTF-16 without one, an XML-declared code page, UTF-8, else the project's `CodePage` or
       `ProjectImportOptions.LegacyCodePage` (Windows-1252); staged as UTF-8 (with a byte-order mark when the
       original had one) and reported with the encoding read; an undecodable file is reported and skipped
-      instead of ending the import (`SourceEncodingTests`).
+      instead of ending the import (`SourceEncodingTests`). The command line chooses the code page by number or
+      name, `--code-page 1253` or `--code-page shift_jis` (#600, `ImportCommandTests`).
 - [x] Visual Studio .NET 2002/2003 projects (#590): `<VisualStudioProject>` C# projects, from the project or a
       format 8.00 solution, become SDK projects: settings, per-configuration properties, explicit items with
       `SubType`/`DependentUpon`/`Link`, references, project references by GUID within the tree; COM references,
@@ -3711,7 +3714,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       Written-out defaults (#570) are not part of format 1 yet.
 - [x] Older and other designers' code (#476, `LegacyDesignerCode`): a .NET 1.x single-file form is split into
       `Form1.cs` and a partial `Form1.Designer.cs` (fields, `components`, `Dispose`, `InitializeComponent` with its
-      `#region`; an explicit item list gets the nested `Compile` item); bare `SuspendLayout`/`ResumeLayout`/
+      `#region`; an explicit item list gets the nested `Compile` item; a class deriving from `Form` or `UserControl`
+      is a form without component fields, and fields separated by a blank line all leave the code-behind, #600); bare `SuspendLayout`/`ResumeLayout`/
       `PerformLayout` are layout calls; CodeDom decimals become literals; `AutoScaleBaseSize` and `AutoScale`
       become `AutoScaleDimensions`/`AutoScaleMode` (literal in `InitializeComponent`, a translate rule in code-behind);
       `ResourceManager(typeof(Form1))` is read like `ComponentResourceManager`; the nested `components != null`

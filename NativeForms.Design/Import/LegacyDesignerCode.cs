@@ -56,18 +56,20 @@ internal static class LegacyDesignerCode {
     if (document.HasErrors)
       return null;
 
-    // A form has a base type and designer fields besides InitializeComponent; any other class keeps its method.
+    // A form derives from Form or UserControl, or has a base type and designer fields besides InitializeComponent;
+    // any other class keeps its method. An empty dialog has no fields, so its base type decides (#600).
     var moving = type.Members.Where(m => IsDesignerMember(document, m)).ToList();
-    if (type.BaseList is null || !moving.Exists(m => m is FieldDeclarationSyntax))
+    if (type.BaseList is null || !(moving.Exists(m => m is FieldDeclarationSyntax) || DerivesFromFormType(type)))
       return null;
     var editor = new TextBlocks(text, type);
     var blocks = editor.Blocks(moving);
     var nl = document.NewLine;
 
-    // The code-behind: the file without the moved blocks (adjacent ones removed as one), the class made partial.
+    // The code-behind: the file without the moved blocks (adjacent ones removed as one, also across blank
+    // lines, which each removal would otherwise claim), the class made partial.
     var merged = new List<(int Start, int End)>();
     foreach (var block in blocks)
-      if (merged.Count > 0 && merged[^1].End == block.Start)
+      if (merged.Count > 0 && text.AsSpan(merged[^1].End, block.Start - merged[^1].End).IsWhiteSpace())
         merged[^1] = (merged[^1].Start, block.End);
       else
         merged.Add(block);
@@ -116,6 +118,12 @@ internal static class LegacyDesignerCode {
     });
     return (sb.ToString(), code);
   }
+
+  /// <summary>Whether the class names <c>Form</c> or <c>UserControl</c> as its base, qualified or not.</summary>
+  private static bool DerivesFromFormType(ClassDeclarationSyntax type)
+    => type.BaseList?.Types.FirstOrDefault()?.Type is { } baseType
+      && (baseType is QualifiedNameSyntax q ? q.Right : baseType is AliasQualifiedNameSyntax a ? a.Name : baseType) is IdentifierNameSyntax { Identifier.ValueText: "Form" or "UserControl" }
+      && (baseType is not QualifiedNameSyntax qualified || qualified.Left.ToString().Replace("global::", "", StringComparison.Ordinal) == "System.Windows.Forms");
 
   /// <summary>The members a designer owns: the component fields and <c>components</c>, <c>InitializeComponent</c> and its <c>Dispose(bool)</c>.</summary>
   private static bool IsDesignerMember(DesignDocument document, MemberDeclarationSyntax member) => member switch {

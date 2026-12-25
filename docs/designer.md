@@ -1859,6 +1859,7 @@ The same conversion works from a terminal without a display.
 nativeforms-designer import "My App.sln" --out "My App.NativeForms"
 nativeforms-designer report "My App.NativeForms/migration.json"
 nativeforms-designer import MyApp.csproj --no-build --report changes.md
+nativeforms-designer import Legacy.csproj --code-page 1251
 ```
 
 By default the importer runs `dotnet build` in Release mode on the result. **Build only projects
@@ -1914,7 +1915,8 @@ Importing the converted project again leaves the files untouched.
 Sources from the .NET Framework era are often saved in the system's ANSI code page or as UTF-16.
 The importer reads every C#, resource, project and settings file by its byte-order mark, then as
 UTF-16 without one, the encoding an XML declaration names, or UTF-8, and otherwise in the project's
-`CodePage` or `ProjectImportOptions.LegacyCodePage` (Windows-1252 by default). It saves each such
+`CodePage` or `ProjectImportOptions.LegacyCodePage` (Windows-1252 by default; `--code-page 1253` or
+`--code-page shift_jis` on the command line). It saves each such
 file as UTF-8, with a byte-order mark when the original had one, and reports the encoding it read.
 A file no encoding decodes is copied unchanged, left out of the conversion and reported. The
 in-place backup keeps the original bytes.
@@ -2290,8 +2292,10 @@ written into a new partial `Form1.Designer.cs`. It gets the file's using directi
 comments. Its class becomes `partial`. A project with an explicit item list gets
 `<Compile Include="Form1.Designer.cs">` nested under `Form1.cs`. The form's `.resx` nests under the
 pair as in a Visual Studio 2005 project. The report names the moved members on the class's line. A
-nested form class, or one under `#if`, stays as it is and is reported instead. A class with a method
-called `InitializeComponent` but no base type or designer fields is no form and stays untouched.
+nested form class, or one under `#if`, stays as it is and is reported instead. A form is known by its
+base type: a class that derives from `Form` or `UserControl` is split even when it has no component
+fields, such as an empty dialog. A class with a method called `InitializeComponent` but no base type,
+or another base and no designer fields, is no form and stays untouched.
 
 **Hand-written statements move out.** A statement in `InitializeComponent` that touches no
 component, such as a loop that creates buttons or a call to a helper, moves to
@@ -2556,7 +2560,9 @@ every change:
   The form compiles, the code is kept, and the report says where it went (`MainForm.cs:31`).
 - **Code-behind** statements that use what a placeholder or a missing component lacks
   (`chart1.Series.Clear()`) stay where they are, under `#if WINFORMS_ORIGINAL`, and the report lists them as
-  needing attention.
+  needing attention. That includes a statement that only names a missing component (`Show(printDialog1)`).
+  An `if`, loop, `switch`, `using` or `lock` whose condition or expression uses one goes whole
+  (`if (printDialog1.ShowDialog() == DialogResult.OK) { … }`), because its body would be left without it.
 - **Shims** are only generated where their behaviour is clear; this pass generates none.
 
 The pass handles fallbacks only; the rewrite of what the table maps (#238) adds its own mapped and adjusted

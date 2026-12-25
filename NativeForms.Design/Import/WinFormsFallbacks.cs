@@ -306,11 +306,19 @@ public static class WinFormsFallbacks {
     var root = CSharpSyntaxTree.ParseText(code).GetCompilationUnitRoot();
     List<TextChange> changes = [];
     var guarded = new HashSet<StatementSyntax>();
-    foreach (var statement in root.DescendantNodes().OfType<StatementSyntax>().Where(s => s is ExpressionStatementSyntax or LocalDeclarationStatementSyntax or ReturnStatementSyntax)) {
-      if (statement.Ancestors().OfType<StatementSyntax>().Any(guarded.Contains))
+    foreach (var statement in root.DescendantNodes().OfType<StatementSyntax>()) {
+      // A simple statement is checked whole; a control-flow statement by its header (condition, expression), so a
+      // condition that names a missing component takes the whole statement with it (#600). Bodies are checked on their own.
+      var checkedPart = statement is ExpressionStatementSyntax or LocalDeclarationStatementSyntax or ReturnStatementSyntax or ThrowStatementSyntax or YieldStatementSyntax
+        ? [statement] : Header(statement);
+      if (checkedPart.Count == 0 || statement.Ancestors().OfType<StatementSyntax>().Any(guarded.Contains))
         continue;
 
-      var reason = statement.DescendantNodesAndSelf().OfType<MemberAccessExpressionSyntax>().Select(m => Unfit(m, fields, mapping)).FirstOrDefault(r => r is not null);
+      var reason = checkedPart.SelectMany(n => n.DescendantNodesAndSelf()).Select(n => n switch {
+        MemberAccessExpressionSyntax m => Unfit(m, fields, mapping),
+        IdentifierNameSyntax i => MissingReference(i, fields),
+        _ => null,
+      }).FirstOrDefault(r => r is not null);
       if (reason is null)
         continue;
 
@@ -323,6 +331,29 @@ public static class WinFormsFallbacks {
     }
 
     return changes.Count == 0 ? code : text.WithChanges(Order(changes)).ToString();
+  }
+
+  /// <summary>The parts of a control-flow statement outside its body, which run before it; empty for any other statement.</summary>
+  private static List<SyntaxNode> Header(StatementSyntax statement) => statement switch {
+    IfStatementSyntax s => [s.Condition],
+    WhileStatementSyntax s => [s.Condition],
+    DoStatementSyntax s => [s.Condition],
+    SwitchStatementSyntax s => [s.Expression],
+    CommonForEachStatementSyntax s => [s.Expression],
+    ForStatementSyntax s => [.. (s.Declaration is null ? [] : new SyntaxNode[] { s.Declaration }), .. s.Initializers, .. (s.Condition is null ? [] : new SyntaxNode[] { s.Condition }), .. s.Incrementors],
+    UsingStatementSyntax s => s.Declaration is not null ? [s.Declaration] : s.Expression is not null ? [s.Expression] : [],
+    LockStatementSyntax s => [s.Expression],
+    _ => [],
+  };
+
+  /// <summary>Why a name refers to a missing component, which is kept under <c>#if</c> and so does not exist; else <see langword="null"/>.</summary>
+  private static string? MissingReference(IdentifierNameSyntax name, Dictionary<string, Field> fields) {
+    if (!fields.TryGetValue(name.Identifier.ValueText, out var field) || field.Kind != FieldKind.Missing)
+      return null;
+    // other.row1 is another object's member; this.row1 and row1 are the field.
+    if (name.Parent is MemberAccessExpressionSyntax access && access.Name == name && access.Expression is not ThisExpressionSyntax)
+      return null;
+    return $"{field.Name} was a {Simple(field.Type)}, which NativeForms does not have.";
   }
 
   /// <summary>Why a member access does not compile against the fallback, or <see langword="null"/>.</summary>
