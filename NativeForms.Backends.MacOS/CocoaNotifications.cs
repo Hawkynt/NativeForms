@@ -116,8 +116,8 @@ internal static unsafe class CocoaNotifications {
     try {
       if (_routes.TryGetValue(note, out var route))
         route.Shown();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -126,8 +126,8 @@ internal static unsafe class CocoaNotifications {
     try {
       if (_routes.TryGetValue(note, out var route))
         route.Clicked();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -135,8 +135,8 @@ internal static unsafe class CocoaNotifications {
   private static byte ShouldPresent(nint self, nint selector, nint center, nint note) {
     try {
       return 1;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

@@ -55,8 +55,8 @@ internal sealed class GtkLinkLabelPeer : GtkControlPeer, ILinkLabelPeer {
         peer.LinkActivated?.Invoke(peer, EventArgs.Empty);
 
       return 1;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

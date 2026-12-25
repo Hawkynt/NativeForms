@@ -37,8 +37,8 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
 
       DispatchUICues(in message);
       return DispatchMnemonic(in message) || DispatchHelp(in message);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
       return true;
     }
   }
@@ -925,8 +925,8 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer {
     // message counts as answered with 0.
     try {
       return WndProcCore(hwnd, msg, wParam, lParam);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
       return 0;
     }
   }

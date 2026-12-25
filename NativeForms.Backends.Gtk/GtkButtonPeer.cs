@@ -162,8 +162,8 @@ internal sealed class GtkButtonPeer : GtkControlPeer, IButtonPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkButtonPeer peer)
         peer.RaiseClicked();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

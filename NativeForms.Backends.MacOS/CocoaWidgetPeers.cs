@@ -377,8 +377,8 @@ internal sealed unsafe class CocoaLinkLabelPeer : CocoaControlPeer, ILinkLabelPe
 
       label.LinkActivated?.Invoke(label, EventArgs.Empty);
       return 1; // handled: the application's LinkClicked is the hook, not the platform's browser
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

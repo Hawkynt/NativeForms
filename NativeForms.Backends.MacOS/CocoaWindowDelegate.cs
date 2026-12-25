@@ -120,35 +120,80 @@ internal static unsafe class CocoaWindowDelegate {
     try {
       if (_targets.TryGetValue(self, out var target))
         target.OnWindowNotice(notice);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
   [UnmanagedCallersOnly]
-  private static void WillMove(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.WillMove);
+  private static void WillMove(nint self, nint selector, nint notification) {
+    try {
+      Notify(self, CocoaWindowNotice.WillMove);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly]
-  private static void DidMove(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.DidMove);
+  private static void DidMove(nint self, nint selector, nint notification) {
+    try {
+      Notify(self, CocoaWindowNotice.DidMove);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly]
-  private static void DidResize(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.DidResize);
+  private static void DidResize(nint self, nint selector, nint notification) {
+    try {
+      Notify(self, CocoaWindowNotice.DidResize);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly]
-  private static void WillStartLiveResize(nint self, nint selector, nint notification)
-      => Notify(self, CocoaWindowNotice.WillStartLiveResize);
+  private static void WillStartLiveResize(nint self, nint selector, nint notification) {
+    try {
+      Notify(self, CocoaWindowNotice.WillStartLiveResize);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly]
-  private static void DidEndLiveResize(nint self, nint selector, nint notification)
-      => Notify(self, CocoaWindowNotice.DidEndLiveResize);
+  private static void DidEndLiveResize(nint self, nint selector, nint notification) {
+    try {
+      Notify(self, CocoaWindowNotice.DidEndLiveResize);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly]
-  private static void DidBecomeKey(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.DidBecomeKey);
+  private static void DidBecomeKey(nint self, nint selector, nint notification) {
+    try {
+      Notify(self, CocoaWindowNotice.DidBecomeKey);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly]
-  private static void DidResignKey(nint self, nint selector, nint notification) => Notify(self, CocoaWindowNotice.DidResignKey);
+  private static void DidResignKey(nint self, nint selector, nint notification) {
+    try {
+      Notify(self, CocoaWindowNotice.DidResignKey);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   [UnmanagedCallersOnly]
-  private static void DidChangeBackingProperties(nint self, nint selector, nint notification)
-      => Notify(self, CocoaWindowNotice.DidChangeBackingProperties);
+  private static void DidChangeBackingProperties(nint self, nint selector, nint notification) {
+    try {
+      Notify(self, CocoaWindowNotice.DidChangeBackingProperties);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 }

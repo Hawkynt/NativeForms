@@ -144,8 +144,8 @@ internal sealed class GtkScrollBarPeer : GtkControlPeer, IScrollBarPeer {
         peer.LatchScrollType(scrollType);
 
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -159,8 +159,8 @@ internal sealed class GtkScrollBarPeer : GtkControlPeer, IScrollBarPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkScrollBarPeer peer)
         peer.RaiseValueChanged();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

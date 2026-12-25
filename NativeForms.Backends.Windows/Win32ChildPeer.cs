@@ -156,8 +156,8 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
         }
 
       return NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

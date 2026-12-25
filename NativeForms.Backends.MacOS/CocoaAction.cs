@@ -75,8 +75,8 @@ internal static unsafe class CocoaAction {
     try {
       if (_handlers.TryGetValue(self, out var handler))
         handler();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }
@@ -183,8 +183,8 @@ internal static unsafe class CocoaAppearanceObserver {
     try {
       if (_handlers.TryGetValue(self, out var handler))
         handler();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }
@@ -360,8 +360,8 @@ internal static unsafe class CocoaTextViewDelegate {
     try {
       if (_selections.TryGetValue(self, out var handler))
         handler();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -371,8 +371,8 @@ internal static unsafe class CocoaTextViewDelegate {
     try {
       if (_changes.TryGetValue(self, out var handler))
         handler();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -384,8 +384,8 @@ internal static unsafe class CocoaTextViewDelegate {
 
       handler(url);
       return 1; // handled here, so AppKit does not also open it
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -414,8 +414,8 @@ internal static unsafe class CocoaTextViewDelegate {
       var content = CocoaRuntime.SendPointer(textView, CocoaRuntime.sel_registerName("string"));
       var current = (int)CocoaRuntime.SendInteger(content, CocoaRuntime.sel_registerName("length"));
       return current - (int)range.Length + added <= limit ? (byte)1 : (byte)0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -547,8 +547,8 @@ internal static unsafe class CocoaLengthFormatter {
       return strings != 0 && CocoaRuntime.SendBool(value, CocoaRuntime.sel_registerName("isKindOfClass:"), strings)
           ? value
           : 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -562,8 +562,8 @@ internal static unsafe class CocoaLengthFormatter {
         Marshal.WriteIntPtr(value, text);
 
       return 1;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -607,8 +607,8 @@ internal static unsafe class CocoaLengthFormatter {
       }
 
       return 0; // "not as proposed" -- the substitute above is what stands
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

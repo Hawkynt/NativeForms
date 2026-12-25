@@ -160,10 +160,14 @@ internal sealed unsafe class GtkPrintSystem : IPrintSystem {
 
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static int OnPrinter(nint printer, nint data) {
-    if (_enumerating is { } list && Marshal.PtrToStringUTF8(NativeMethods.gtk_printer_get_name(printer)) is { Length: > 0 } name) {
-      list.Add(name);
-      if (NativeMethods.gtk_printer_is_default(printer) != 0)
-        _enumeratedDefault = name;
+    try {
+      if (_enumerating is { } list && Marshal.PtrToStringUTF8(NativeMethods.gtk_printer_get_name(printer)) is { Length: > 0 } name) {
+        list.Add(name);
+        if (NativeMethods.gtk_printer_is_default(printer) != 0)
+          _enumeratedDefault = name;
+      }
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return 0;
@@ -350,29 +354,37 @@ internal sealed unsafe class GtkPrintSystem : IPrintSystem {
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static void OnRequestPageSetup(nint operation, nint context, int pageNumber, nint setup, nint data) {
-      if (From(data) is not { } job || (uint)pageNumber >= (uint)job._pages.Count)
-        return;
+      try {
+        if (From(data) is not { } job || (uint)pageNumber >= (uint)job._pages.Count)
+          return;
 
-      var settings = job._pages[pageNumber].PageSettings;
-      var paper = settings.PaperSize;
-      var fresh = CreatePageSetup(settings.Landscape, paper.RawKind, paper.PaperName, paper.Width, paper.Height);
-      NativeMethods.gtk_page_setup_set_orientation(setup, NativeMethods.gtk_page_setup_get_orientation(fresh));
-      NativeMethods.gtk_page_setup_set_paper_size(setup, NativeMethods.gtk_page_setup_get_paper_size(fresh));
-      NativeMethods.g_object_unref(fresh);
+        var settings = job._pages[pageNumber].PageSettings;
+        var paper = settings.PaperSize;
+        var fresh = CreatePageSetup(settings.Landscape, paper.RawKind, paper.PaperName, paper.Width, paper.Height);
+        NativeMethods.gtk_page_setup_set_orientation(setup, NativeMethods.gtk_page_setup_get_orientation(fresh));
+        NativeMethods.gtk_page_setup_set_paper_size(setup, NativeMethods.gtk_page_setup_get_paper_size(fresh));
+        NativeMethods.g_object_unref(fresh);
+      } catch (Exception exception) {
+        Application.OnNativeCallbackException(exception);
+      }
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static void OnDrawPage(nint operation, nint context, int pageNumber, nint data) {
-      if (From(data) is not { } job || (uint)pageNumber >= (uint)job._pages.Count)
-        return;
+      try {
+        if (From(data) is not { } job || (uint)pageNumber >= (uint)job._pages.Count)
+          return;
 
-      var cr = NativeMethods.gtk_print_context_get_cairo_context(context);
-      if (cr == 0)
-        return;
+        var cr = NativeMethods.gtk_print_context_get_cairo_context(context);
+        if (cr == 0)
+          return;
 
-      var graphics = job._graphics ??= new GtkGraphics(cr);
-      graphics.Bind(cr);
-      job._pages[pageNumber].Render(graphics, _PointsPerUnit, _FontScale);
+        var graphics = job._graphics ??= new GtkGraphics(cr);
+        graphics.Bind(cr);
+        job._pages[pageNumber].Render(graphics, _PointsPerUnit, _FontScale);
+      } catch (Exception exception) {
+        Application.OnNativeCallbackException(exception);
+      }
     }
   }
 }

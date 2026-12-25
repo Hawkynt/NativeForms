@@ -268,8 +268,8 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
       peer.Dismiss();
       peer.ReplayPress(eventPtr);
       return 1;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -317,8 +317,8 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
       }
 
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -348,8 +348,8 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
 
       peer.Dismiss();
       return 0; // let the event propagate; dismissal is a side effect, not a consumption
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -371,8 +371,8 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
 
       peer.Dismiss();
       return 1;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

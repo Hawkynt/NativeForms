@@ -267,8 +267,8 @@ internal sealed unsafe class Win32NotifyIconPeer : INotifyIconPeer {
     // message counts as answered with 0.
     try {
       return WndProcCore(hwnd, msg, wParam, lParam);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
       return 0;
     }
   }

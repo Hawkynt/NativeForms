@@ -154,8 +154,8 @@ internal sealed class GtkTrackBarPeer(bool vertical) : GtkControlPeer, ITrackBar
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkTrackBarPeer peer)
         peer.RaiseValueChanged();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

@@ -127,8 +127,8 @@ internal sealed class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkComboBoxPeer peer)
         peer.RaiseChanged();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -141,8 +141,8 @@ internal sealed class GtkComboBoxPeer : GtkControlPeer, IComboBoxPeer {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkComboBoxPeer peer)
         peer.RaisePopupShown();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

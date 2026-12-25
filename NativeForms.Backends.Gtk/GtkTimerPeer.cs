@@ -64,8 +64,8 @@ internal sealed class GtkTimerPeer : ITimerPeer {
         peer.RaiseTick();
 
       return 1;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     // The timer keeps ticking after a Tick handler threw, as a Windows Forms timer does.

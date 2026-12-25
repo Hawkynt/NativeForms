@@ -139,8 +139,8 @@ public sealed partial class GtkBackend : IPlatformBackend {
 
       backend._theme = null;
       backend.ThemeChanged?.Invoke(backend, EventArgs.Empty);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -528,8 +528,8 @@ public sealed partial class GtkBackend : IPlatformBackend {
       handle.Free();
       action?.Invoke();
       return 0;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;

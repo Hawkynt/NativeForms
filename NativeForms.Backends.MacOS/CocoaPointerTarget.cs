@@ -109,8 +109,8 @@ internal static unsafe class CocoaPointerTarget {
 
       var at = CocoaCanvasPeer.LocationOf(peer.Handle, theEvent);
       peer.RaisePointerMove(at.X, at.Y);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 
@@ -119,8 +119,8 @@ internal static unsafe class CocoaPointerTarget {
     try {
       if (_peers.TryGetValue(self, out var peer))
         peer.RaisePointerLeave();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
   }
 }

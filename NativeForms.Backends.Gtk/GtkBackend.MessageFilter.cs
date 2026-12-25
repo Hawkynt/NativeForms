@@ -31,13 +31,12 @@ public sealed partial class GtkBackend {
     try {
       if (Application.HasMessageFilters && Filter(gdkEvent))
         return;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      // As a throwing filter on Win32: reported, and the event counts as consumed.
-      Application.OnThreadException(exception);
-      return;
-    }
 
-    NativeMethods.gtk_main_do_event(gdkEvent);
+      NativeMethods.gtk_main_do_event(gdkEvent);
+    } catch (Exception exception) {
+      // As a throwing filter on Win32: reported, and the event counts as consumed.
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   /// <summary>Offers the messages <paramref name="gdkEvent"/> stands for to the filters; answers whether one swallowed it.</summary>

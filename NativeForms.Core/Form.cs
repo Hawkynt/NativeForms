@@ -32,6 +32,13 @@ public partial class Form : Control {
   private double _dpiScale;
   private Control? _activeControl;
   private bool _modal;
+
+  /// <summary>The modal dialog whose loop runs innermost on this thread, or <see langword="null"/>.</summary>
+  [ThreadStatic]
+  private static Form? _innermostModal;
+
+  /// <summary>The modal dialog whose loop runs innermost on this thread: the one a native callback's exception ends.</summary>
+  internal static Form? InnermostModal => _innermostModal;
   private FormWindowState _windowState;
   private CloseReason _closeReason;
 
@@ -1200,12 +1207,18 @@ public partial class Form : Control {
     _modal = true;
     this.UpdateSizeGrip();
     this.ScheduleShown(window, backend);
+    var outer = _innermostModal;
+    _innermostModal = this;
     try {
       window.RunModal(owner?.WindowPeer);
     } finally {
+      _innermostModal = outer;
       _modal = false;
       this.DisposePeerTree();
     }
+
+    // A native callback threw under ThrowException and closed the dialog: the exception surfaces here.
+    Application.ThrowPendingNativeException();
 
     if (this.DialogResult == DialogResult.None)
       this.DialogResult = DialogResult.Cancel;

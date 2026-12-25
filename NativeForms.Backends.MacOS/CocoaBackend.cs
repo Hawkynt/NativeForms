@@ -968,9 +968,9 @@ public sealed partial class CocoaBackend : IPlatformBackend {
       CocoaWindowPeer.ObserveEvent(theEvent);
       return CocoaMessageFilter.Filter(theEvent) || CocoaPopupPeer.Intercept(theEvent) || CocoaWindowPeer.InterceptHelp(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent)
           || CocoaRadioButtonPeer.InterceptKey(theEvent);
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
+    } catch (Exception exception) {
       // A handler the interception ran threw: reported like one from a callback, and the event consumed.
-      Application.OnThreadException(exception);
+      Application.OnNativeCallbackException(exception);
       return true;
     }
   }
@@ -987,15 +987,15 @@ public sealed partial class CocoaBackend : IPlatformBackend {
       busy = true;
       try {
         action();
-      } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-        Application.OnThreadException(exception);
+      } catch (Exception exception) {
+        Application.OnNativeCallbackException(exception);
       }
     }
 
     try {
       CocoaWindowPeer.PollGestures();
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return busy;

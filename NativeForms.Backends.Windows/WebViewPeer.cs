@@ -212,8 +212,8 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
         peer._documentScriptId = new string(id);
 
       return NativeMethods.S_OK;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -294,8 +294,8 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
         sink.Completed(json == null ? null : new string(json), null);
 
       return NativeMethods.S_OK;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -325,8 +325,8 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
       NativeMethods.Release(exception);
       sink.Completed(null, new WebViewScriptException(name.Length == 0 ? message : message.Length == 0 ? name : $"{name}: {message}"));
       return NativeMethods.S_OK;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -385,8 +385,8 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
       peer.Attach(controller);
       return NativeMethods.S_OK;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
@@ -482,8 +482,8 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
       }
 
       return NativeMethods.S_OK;
-    } catch (Exception exception) when (Application.CatchesThreadExceptions) {
-      Application.OnThreadException(exception);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
     }
 
     return default;
