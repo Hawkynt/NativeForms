@@ -1,0 +1,196 @@
+using System.Collections;
+
+namespace Hawkynt.NativeForms;
+
+/// <summary>
+/// The columns of a <see cref="DataGridView"/>, in their model order: a list, plus the Windows Forms lookups by
+/// <see cref="DataGridViewColumn.Name"/> (matched regardless of case) and <see cref="Add(string?, string?)"/>. It is the
+/// grid's own column store, so it costs no object beyond the list it replaces, and <c>foreach</c> over it allocates
+/// nothing. Changing it does not repaint the grid; call <see cref="Control.Invalidate()"/> afterwards.
+/// </summary>
+public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IReadOnlyList<DataGridViewColumn> {
+  private DataGridViewColumn[] _items = [];
+
+  internal DataGridViewColumnCollection(DataGridView grid) => this.Grid = grid;
+
+  /// <summary>The grid the columns belong to.</summary>
+  internal DataGridView Grid { get; }
+
+  /// <summary>The number of columns.</summary>
+  public int Count { get; private set; }
+
+  bool ICollection<DataGridViewColumn>.IsReadOnly => false;
+
+  /// <summary>The column at <paramref name="index"/>.</summary>
+  public DataGridViewColumn this[int index] {
+    get {
+      if ((uint)index >= (uint)this.Count)
+        throw new ArgumentOutOfRangeException(nameof(index));
+
+      return _items[index];
+    }
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      if ((uint)index >= (uint)this.Count)
+        throw new ArgumentOutOfRangeException(nameof(index));
+
+      this.Release(_items[index]);
+      _items[index] = value;
+      value.Owner = this;
+    }
+  }
+
+  /// <summary>The column named <paramref name="columnName"/>, matched regardless of case, or <see langword="null"/> when
+  /// no column has that name, as in Windows Forms.</summary>
+  public DataGridViewColumn? this[string columnName] {
+    get {
+      ArgumentNullException.ThrowIfNull(columnName);
+      var index = this.IndexOfName(columnName);
+      return index < 0 ? null : _items[index];
+    }
+  }
+
+  /// <summary>Adds <paramref name="dataGridViewColumn"/> at the end and returns its index.</summary>
+  public int Add(DataGridViewColumn dataGridViewColumn) {
+    this.Insert(this.Count, dataGridViewColumn);
+    return this.Count - 1;
+  }
+
+  /// <summary>Adds an unbound column (<see cref="DataGridViewColumn(string)"/>) named <paramref name="columnName"/> with
+  /// <paramref name="headerText"/> in its header, as Windows Forms adds a text box column, and returns its index.</summary>
+  public int Add(string? columnName, string? headerText)
+    => this.Add(new DataGridViewColumn(headerText ?? string.Empty) { Name = columnName ?? string.Empty });
+
+  void ICollection<DataGridViewColumn>.Add(DataGridViewColumn item) => this.Add(item);
+
+  /// <summary>Adds the columns at the end, in order.</summary>
+  public void AddRange(params DataGridViewColumn[] dataGridViewColumns) {
+    ArgumentNullException.ThrowIfNull(dataGridViewColumns);
+    foreach (var column in dataGridViewColumns)
+      this.Add(column);
+  }
+
+  /// <summary>Inserts <paramref name="dataGridViewColumn"/> at <paramref name="columnIndex"/>.</summary>
+  public void Insert(int columnIndex, DataGridViewColumn dataGridViewColumn) {
+    ArgumentNullException.ThrowIfNull(dataGridViewColumn);
+    if ((uint)columnIndex > (uint)this.Count)
+      throw new ArgumentOutOfRangeException(nameof(columnIndex));
+
+    if (this.Count == _items.Length)
+      Array.Resize(ref _items, Math.Max(4, _items.Length * 2));
+    if (columnIndex < this.Count)
+      Array.Copy(_items, columnIndex, _items, columnIndex + 1, this.Count - columnIndex);
+
+    _items[columnIndex] = dataGridViewColumn;
+    ++this.Count;
+    dataGridViewColumn.Owner = this;
+  }
+
+  /// <summary>Removes the column at <paramref name="index"/>.</summary>
+  public void RemoveAt(int index) {
+    if ((uint)index >= (uint)this.Count)
+      throw new ArgumentOutOfRangeException(nameof(index));
+
+    this.Release(_items[index]);
+    --this.Count;
+    if (index < this.Count)
+      Array.Copy(_items, index + 1, _items, index, this.Count - index);
+    _items[this.Count] = null!;
+  }
+
+  /// <summary>Removes <paramref name="dataGridViewColumn"/>; <see langword="false"/> when it is not one of these columns.</summary>
+  public bool Remove(DataGridViewColumn dataGridViewColumn) {
+    var index = this.IndexOf(dataGridViewColumn);
+    if (index < 0)
+      return false;
+
+    this.RemoveAt(index);
+    return true;
+  }
+
+  /// <summary>Removes the column named <paramref name="columnName"/>; throws <see cref="ArgumentException"/> when no
+  /// column has that name, as in Windows Forms.</summary>
+  public void Remove(string columnName) {
+    ArgumentNullException.ThrowIfNull(columnName);
+    var index = this.IndexOfName(columnName);
+    if (index < 0)
+      throw new ArgumentException($"Column named {columnName} cannot be found.", nameof(columnName));
+
+    this.RemoveAt(index);
+  }
+
+  /// <summary>Removes every column.</summary>
+  public void Clear() {
+    for (var i = 0; i < this.Count; ++i)
+      this.Release(_items[i]);
+
+    Array.Clear(_items, 0, this.Count);
+    this.Count = 0;
+  }
+
+  /// <summary>Whether <paramref name="dataGridViewColumn"/> is one of these columns.</summary>
+  public bool Contains(DataGridViewColumn dataGridViewColumn) => this.IndexOf(dataGridViewColumn) >= 0;
+
+  /// <summary>Whether a column is named <paramref name="columnName"/>, matched regardless of case.</summary>
+  public bool Contains(string columnName) {
+    ArgumentNullException.ThrowIfNull(columnName);
+    return this.IndexOfName(columnName) >= 0;
+  }
+
+  /// <summary>The index of <paramref name="dataGridViewColumn"/>, or -1.</summary>
+  public int IndexOf(DataGridViewColumn dataGridViewColumn) {
+    for (var i = 0; i < this.Count; ++i)
+      if (ReferenceEquals(_items[i], dataGridViewColumn))
+        return i;
+
+    return -1;
+  }
+
+  /// <inheritdoc/>
+  public void CopyTo(DataGridViewColumn[] array, int arrayIndex) => Array.Copy(_items, 0, array, arrayIndex, this.Count);
+
+  /// <summary>The columns in order; a value enumerator, so <c>foreach</c> allocates nothing.</summary>
+  public Enumerator GetEnumerator() => new(this);
+
+  IEnumerator<DataGridViewColumn> IEnumerable<DataGridViewColumn>.GetEnumerator() => this.GetEnumerator();
+
+  IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
+
+  private int IndexOfName(string columnName) {
+    for (var i = 0; i < this.Count; ++i)
+      if (string.Equals(_items[i].Name, columnName, StringComparison.OrdinalIgnoreCase))
+        return i;
+
+    return -1;
+  }
+
+  private void Release(DataGridViewColumn column) {
+    if (ReferenceEquals(column.Owner, this))
+      column.Owner = null;
+  }
+
+  /// <summary>Walks the columns in order.</summary>
+  public struct Enumerator : IEnumerator<DataGridViewColumn> {
+    private readonly DataGridViewColumnCollection _columns;
+    private int _index;
+
+    internal Enumerator(DataGridViewColumnCollection columns) {
+      _columns = columns;
+      _index = -1;
+    }
+
+    /// <inheritdoc/>
+    public readonly DataGridViewColumn Current => _columns._items[_index];
+
+    readonly object IEnumerator.Current => this.Current;
+
+    /// <inheritdoc/>
+    public bool MoveNext() => ++_index < _columns.Count;
+
+    /// <inheritdoc/>
+    public void Reset() => _index = -1;
+
+    /// <inheritdoc/>
+    public readonly void Dispose() { }
+  }
+}

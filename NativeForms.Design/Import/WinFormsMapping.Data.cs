@@ -775,6 +775,11 @@ public sealed partial class WinFormsMapping {
     Map("DataGridViewSelectedColumnCollection", "BaseCollection", "DataGridViewSelectedColumnCollection") with {
       Properties = [..Same("Count")],
     },
+    Map("DataGridViewColumnCollection", "BaseCollection", "DataGridViewColumnCollection") with {
+      Properties = [..Same("Count")],
+      Methods = [..Same("Add", "AddRange", "Insert", "Remove", "RemoveAt", "Clear", "Contains", "IndexOf")],
+      Events = [Drop("CollectionChanged", "The grid's columns raise no change events; code that changes them repaints the grid itself.")],
+    },
     Map("DataGridViewRowCollection", "System.Object", "DataGridViewRowCollection") with {
       Properties = [..Same("Count")],
       Methods = [..Same("Add", "Insert", "Remove", "RemoveAt", "Clear", "Contains", "IndexOf")],

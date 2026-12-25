@@ -61,7 +61,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// summary — and what <see cref="Paste"/> splits such a summary back apart on.</summary>
   private const string _SetSummarySeparator = ", ";
 
-  private readonly List<DataGridViewColumn> _columns = [];
+  private readonly DataGridViewColumnCollection _columns;
 
   private int _selectedRowIndex = -1;
   private int _topRow;
@@ -121,12 +121,14 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Creates a data grid.</summary>
   public DataGridView() {
+    _columns = new(this);
     this.Items = new();
     this.Items.ListChanged += this.OnItemsChanged;
   }
 
-  /// <summary>The columns shown. Mutate then call <see cref="OwnerDrawnControl.Invalidate()"/> to repaint.</summary>
-  public IList<DataGridViewColumn> Columns => _columns;
+  /// <summary>The columns shown, found by index or by <see cref="DataGridViewColumn.Name"/>. Mutate then call
+  /// <see cref="OwnerDrawnControl.Invalidate()"/> to repaint.</summary>
+  public DataGridViewColumnCollection Columns => _columns;
 
   /// <summary>The row items shown. Mutating this collection repaints the control.</summary>
   public ObservableList<object?> Items { get; }
