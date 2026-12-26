@@ -1419,7 +1419,6 @@ DataGridViewTest.Designer.cs | System.Windows.Forms.DataGridViewContentAlignment
 DataGridViewTest.Designer.cs | System.Windows.Forms.HorizontalAlignment.Right | Adjusted | 1
 DataGridViewTest.Designer.cs | UseColumnTextForButtonValue | Adjusted | 1
 DataGridViewTest.Designer.cs | changeFontButton.UseVisualStyleBackColor | Adjusted | 1
-DataGridViewTest.Designer.cs | column4.AutoComplete | Fallback | 1
 DataGridViewTest.Designer.cs | component | Button | 2
 DataGridViewTest.Designer.cs | component | CurrentDPILabel | 1
 DataGridViewTest.Designer.cs | component | DataGridView | 1
@@ -1488,6 +1487,7 @@ DataGridViewTest.Designer.cs | this.column3 | Adjusted | 1
 DataGridViewTest.Designer.cs | this.column3.HeaderText | Mapped | 1
 DataGridViewTest.Designer.cs | this.column3.Name | Mapped | 1
 DataGridViewTest.Designer.cs | this.column4 | Adjusted | 1
+DataGridViewTest.Designer.cs | this.column4.AutoComplete | Mapped | 1
 DataGridViewTest.Designer.cs | this.column4.HeaderText | Mapped | 1
 DataGridViewTest.Designer.cs | this.column4.Items.AddRange | Mapped | 1
 DataGridViewTest.Designer.cs | this.column4.Name | Mapped | 1
@@ -1554,8 +1554,9 @@ DataGridViewTest.Designer.cs | this.resetFontButton.Size | Mapped | 1
 DataGridViewTest.Designer.cs | this.resetFontButton.TabIndex | Mapped | 1
 DataGridViewTest.Designer.cs | this.resetFontButton.Text | Mapped | 1
 DataGridViewTest.cs | CS0103 | NeedsAttention | 2
+DataGridViewTest.cs | CS0117 | NeedsAttention | 1
 DataGridViewTest.cs | CS0246 | NeedsAttention | 8
-DataGridViewTest.cs | CS1061 | NeedsAttention | 2
+DataGridViewTest.cs | CS1061 | NeedsAttention | 1
 DataGridViewTest.cs | CS1729 | NeedsAttention | 1
 DataGridViewTest.cs | ColumnHeadersDefaultCellStyle | Adjusted | 3
 DataGridViewTest.cs | DesignerCategory | Adjusted | 1

@@ -1,7 +1,6 @@
  | ExtraBlack (third-party): 3 types without a mapping | NeedsAttention | 1
 DoNotCaptureMe.vb | Declare GetWindowDisplayAffinity | Mapped | 1
 DoNotCaptureMe.vb | Declare SetWindowDisplayAffinity | Mapped | 1
-ExtraBlackUI.Helper.cs | CS1112 | NeedsAttention | 4
 ExtraBlackUI.Helper.cs | System.Windows.Forms | Adjusted | 1
 ExtraBlackUI.Helper.vb | Declare DwmSetWindowAttribute | Mapped | 1
 ExtraBlackUI.Helper.vb | DllImport SendMessage | Adjusted | 1
@@ -374,20 +373,15 @@ Main.Designer.cs | this.captureProtection.Name | Mapped | 1
 Main.Designer.cs | this.captureProtection.Size | Mapped | 1
 Main.Designer.cs | this.captureProtection.TabIndex | Mapped | 1
 Main.Designer.cs | this.captureProtection.Text | Mapped | 1
-Main.cs | CS1061 | NeedsAttention | 5
-Main.cs | CS1503 | NeedsAttention | 5
 Main.cs | System.Windows.Forms | Adjusted | 1
 Main.resx | $this.Icon | Adjusted | 1
 Main.vb | CopyResult.Click | Adjusted | 1
 Main.vb | GHLink.LinkClicked | Adjusted | 1
 Main.vb | Generate.Click | Adjusted | 1
 Main.vb | Main() | Adjusted | 1
-Main.vb | MsgBox | NeedsAttention | 5
 Main.vb | MyBase.Load | Adjusted | 1
 Main.vb | MyBase.Resize | Adjusted | 1
 Main.vb | ShowMessage.Click | Adjusted | 1
-Main.vb | Statement | NeedsAttention | 2
-Main.vb | Syntax | NeedsAttention | 2
 Main.vb | captureProtection.CheckedChanged | Adjusted | 1
 My Project/Settings.settings | MySettings | Adjusted | 1
 PassByCode.csproj | AssemblyInfo | Adjusted | 1
