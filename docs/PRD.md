@@ -1108,7 +1108,10 @@ strategy (may differ per platform; note exceptions inline).
       `DrawDefault`), `ItemSelectionChanged`, the virtual-mode events (`CacheVirtualItems`,
       `SearchForVirtualItem` via `FindItemWithText`, `VirtualItemsSelectionRangeChanged`) and
       `ColumnHeader.ImageIndex`/`ImageKey`/`Tag` with change repaint done, all mapped by the import;
-      `RightToLeftLayout` pending (#456)
+      `RightToLeftLayout` pending (#456); `ColumnHeader.Name`/`Index`/`ListView` and WinForms'
+      `ColumnHeaderCollection` shapes on `Columns` (the `Add`/`Insert` overloads with width, alignment,
+      key and image; `IndexOfKey`/`ContainsKey`/`RemoveByKey`), so runtime column code converts
+      unguarded (#765, `ColumnHeaderCollectionTests`)
 - [~] `TreeView` (owner) — nodes with expand/collapse (themed +/− glyphs, cancelable
       Before/After pipeline), per-node icons (`ImageIndex`/`SelectedImageIndex` via `ImageList`,
       lazily materialized), checkboxes (`AfterCheck`, shared `CheckGlyph`), full keyboard nav
