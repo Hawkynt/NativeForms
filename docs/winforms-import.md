@@ -38,17 +38,17 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 100 |
-| partial | 12 |
+| mapped | 104 |
+| partial | 10 |
 | unsupported | 8 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1394 |
+| native | 1417 |
 | translate | 51 |
-| compat | 2 |
-| drop | 83 |
-| unsupported | 80 |
+| compat | 3 |
+| drop | 86 |
+| unsupported | 76 |
 | not mapped yet | 32 |
 
 | WinForms | NativeForms | Status | Properties | Events |
@@ -72,20 +72,22 @@ only where its behaviour is clear.
 | `DataGridTableStyle` | `DataGridView` | partial | 13/21 | 0/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
 | `DataGridTextBoxColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
-| `DataGridView` | `DataGridView` | partial | 50/50 | 115/117 |
+| `DataGridView` | `DataGridView` | mapped | 50/50 | 117/117 |
 | `DataGridViewButtonColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
 | `DataGridViewCell` | `DataGridViewCell` | mapped | 14/14 | – |
 | `DataGridViewCellCollection` | `DataGridViewCellCollection` | mapped | 1/1 | 1/1 |
 | `DataGridViewCellStyle` | `DataGridViewCellStyle` | mapped | 13/13 | – |
 | `DataGridViewCheckBoxColumn` | `DataGridViewColumn` | mapped | 5/5 | – |
-| `DataGridViewColumn` | `DataGridViewColumn` | partial | 19/21 | – |
+| `DataGridViewColumn` | `DataGridViewColumn` | mapped | 21/21 | – |
 | `DataGridViewColumnCollection` | `DataGridViewColumnCollection` | mapped | 1/1 | 1/1 |
+| `DataGridViewColumnHeaderCell` | `DataGridViewColumnHeaderCell` | mapped | 5/5 | – |
 | `DataGridViewComboBoxColumn` | `DataGridViewColumn` | mapped | 11/11 | – |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataGridViewImageColumn` | `DataGridViewColumn` | mapped | 5/5 | – |
 | `DataGridViewLinkColumn` | `DataGridViewColumn` | mapped | 7/7 | – |
-| `DataGridViewRow` | `DataGridViewRow` | mapped | 12/12 | – |
+| `DataGridViewRow` | `DataGridViewRow` | mapped | 13/13 | – |
 | `DataGridViewRowCollection` | `DataGridViewRowCollection` | mapped | 1/1 | 1/1 |
+| `DataGridViewRowHeaderCell` | `DataGridViewRowHeaderCell` | mapped | 5/5 | – |
 | `DataGridViewSelectedCellCollection` | `DataGridViewSelectedCellCollection` | mapped | 1/1 | – |
 | `DataGridViewSelectedColumnCollection` | `DataGridViewSelectedColumnCollection` | mapped | 1/1 | – |
 | `DataGridViewSelectedRowCollection` | `DataGridViewSelectedRowCollection` | mapped | 1/1 | – |
@@ -515,7 +517,7 @@ Derives from `DataGridColumnStyle`. A text column.
   - dropped:
     - `PropertyDescriptor`: Set by the grid at run time from MappingName; the column reads the field by name.
 
-### `DataGridView` → `DataGridView` (partial)
+### `DataGridView` → `DataGridView` (mapped)
 
 Derives from `Control`.
 
@@ -550,6 +552,7 @@ Derives from `Control`.
     - `CellValueNeeded`: Raised in VirtualMode while no RetrieveVirtualRow handler serves row items; the virtual rows are RowCount's.
     - `CellValuePushed`: Raised in VirtualMode while no RetrieveVirtualRow handler serves row items.
     - `ColumnDividerDoubleClick`: e.ColumnIndex, e.Button, e.Modifiers and e.Handled are passed; the pointer position is not.
+    - `ColumnHeaderCellChanged`: Raised when a header cell is assigned whole to a column's HeaderCell, which takes its settings.
     - `ColumnHeadersHeightSizeModeChanged` (→ `ColumnHeaderHeightSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
     - `ColumnStateChanged`: Raised when a column's Frozen, ReadOnly, Resizable or Visible changes; a column's selection raises SelectionChanged only.
     - `DataError`: Raised when a column's setter throws while an edit is stored. Without a handler the exception propagates where WinForms shows a message box.
@@ -561,6 +564,7 @@ Derives from `Control`.
     - `RowDirtyStateNeeded`: Raised in VirtualMode when IsCurrentRowDirty is read; Response starts as what the grid knows.
     - `RowDividerDoubleClick`: e.RowIndex, e.Button, e.Modifiers and e.Handled are passed; the pointer position is not.
     - `RowErrorTextChanged`: e.RowIndex and e.Item stand for e.Row.
+    - `RowHeaderCellChanged`: e.RowIndex and e.Item stand for e.Row. Raised when a header cell is assigned whole to a row's HeaderCell, which takes its settings.
     - `RowHeadersWidthSizeModeChanged` (→ `RowHeaderWidthSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
     - `RowHeightChanged`: e.RowIndex and e.Item stand for e.Row. Raised when the height is set, dragged or sized to the contents.
     - `RowHeightInfoNeeded`: Raised in VirtualMode or with a DataSource while AutoSizeRowsMode is None, whenever the row is laid out; one argument instance serves every row.
@@ -578,9 +582,6 @@ Derives from `Control`.
     - `ColumnDividerWidthChanged`: Columns have no divider of their own, so it never changes.
     - `RowDividerHeightChanged`: Rows have no divider of their own, so it never changes.
     - `RowUnshared`: The grid keeps no row objects, so no row is shared or ever unshared.
-  - unsupported:
-    - `ColumnHeaderCellChanged` (`#if WINFORMS_ORIGINAL`): The header is painted from HeaderText; there is no header cell object to change.
-    - `RowHeaderCellChanged` (`#if WINFORMS_ORIGINAL`): Row headers are painted by the grid; there is no header cell object to change.
 
 - Methods:
   - mapped: `Columns.Add`, `Rows.Add`, `Rows.Insert`, `Rows.Remove`, `Rows.RemoveAt`, `Rows.Clear`, `ClearSelection`, `SelectAll`, `AutoResizeColumn`, `AutoResizeRow`
@@ -653,7 +654,7 @@ Derives from `DataGridViewColumn`. Kind Check: the cell reads CheckedSelector an
   - dropped:
     - `FlatStyle`: The check box is painted in the platform's own theme.
 
-### `DataGridViewColumn` → `DataGridViewColumn` (partial)
+### `DataGridViewColumn` → `DataGridViewColumn` (mapped)
 
 Derives from `DataGridViewBand`. One toolkit class covers every column type; DataGridViewColumnKind picks how the cells render and edit. A designer column becomes an unbound column (new DataGridViewColumn("") with its Kind) that shows its cell of an unbound row until its ValueSelector is set.
 
@@ -665,15 +666,14 @@ Derives from `DataGridViewBand`. One toolkit class covers every column type; Dat
     - `DataPropertyName`: Where the importer knows the grid's item type (a typed BindingSource or list, a DataTable row by column name) it writes the column's compiled ValueSelector, with TextSetter (a string) or ValueSetter and ValueType for edits; otherwise the name resolves through the items' [Bindable] lookup, and the import reports it.
     - `DefaultCellStyle`: A value: the column level of the style chain.
     - `Frozen`: Frozen columns form the leading display run and stay put while the rest scroll.
+    - `HeaderCell`: A view over the column: its Value is HeaderText, its ToolTipText the column's; one assigned whole hands its settings over.
     - `Resizable` (enum): NotSet follows the grid's AllowUserToResizeColumns.
     - `ToolTipText`: The header's tip, shown while ShowCellToolTips is on; the column's TooltipSelector gives the cells theirs.
     - `ValueType`: The type a text edit converts to; set by hand, as the toolkit does not read it from the bound member.
     - `Visible`: A hidden column takes no space and the current cell leaves it, as in WinForms.
   - dropped:
+    - `CellTemplate`: The grid keeps no cell objects: the column's Kind, which the column type gives, and its selectors stand for the template.
     - `DividerWidth`: Columns have no divider of their own; the grid lines separate them.
-  - unsupported:
-    - `CellTemplate` (`#if WINFORMS_ORIGINAL`): The grid keeps no cell objects; the column's Kind and selectors stand for the template.
-    - `HeaderCell` (`#if WINFORMS_ORIGINAL`): The header is painted from HeaderText; there is no header cell object.
 
 ### `DataGridViewColumnCollection` → `DataGridViewColumnCollection` (mapped)
 
@@ -688,6 +688,19 @@ Derives from `BaseCollection`.
 
 - Methods:
   - mapped: `Add`, `AddRange`, `Insert`, `Remove`, `RemoveAt`, `Clear`, `Contains`, `IndexOf`
+
+### `DataGridViewColumnHeaderCell` → `DataGridViewColumnHeaderCell` (mapped)
+
+Derives from `DataGridViewHeaderCell`.
+
+- Properties:
+  - mapped with a difference:
+    - `InheritedStyle`: The header's own style, then the grid's ColumnHeaderDefaultCellStyle and DefaultCellStyle.
+    - `SortGlyphDirection` (enum): Follows the grid's sort unless code sets it; the next sort clears what code set.
+    - `Style`: The header's own, over the grid's ColumnHeaderDefaultCellStyle; a value, so assign a changed copy.
+    - `Value`: The column's HeaderText.
+  - dropped:
+    - `ErrorText`: A column header shows no error glyph.
 
 ### `DataGridViewComboBoxColumn` → `DataGridViewColumn` (mapped)
 
@@ -740,6 +753,7 @@ Derives from `DataGridViewBand`.
   - mapped with a difference:
     - `DefaultCellStyle`: A value kept with the row item: the row level of the style chain, over the grid's RowStyleSelector.
     - `ErrorText`: Kept with the row item; it comes before the grid's RowErrorTextSelector.
+    - `HeaderCell`: A view over the row: its Value, kept with the row item, paints in the row header; one assigned whole hands its settings over.
     - `Height`: Kept with the row item, at least its MinimumHeight; the row keeps the height the user drags it to.
     - `InheritedStyle`: The row's style, then on an alternating row AlternatingRowsDefaultCellStyle, RowsDefaultCellStyle and the grid's DefaultCellStyle; a member none of them sets is empty, as the theme supplies it.
     - `MinimumHeight`: Kept with the row item; 4 pixels while unset, where WinForms' default is 3.
@@ -760,6 +774,18 @@ Derives from `Object`.
 
 - Methods:
   - mapped: `Add`, `Insert`, `Remove`, `RemoveAt`, `Clear`, `Contains`, `IndexOf`
+
+### `DataGridViewRowHeaderCell` → `DataGridViewRowHeaderCell` (mapped)
+
+Derives from `DataGridViewHeaderCell`.
+
+- Properties:
+  - mapped with a difference:
+    - `ErrorText`: The row's ErrorText.
+    - `InheritedStyle`: The header's own style, then the grid's RowHeaderDefaultCellStyle and DefaultCellStyle.
+    - `Style`: The header's own, over the grid's RowHeaderDefaultCellStyle; a value, so assign a changed copy.
+    - `ToolTipText`: Shown while ShowCellToolTips is on; the row's error text comes first while ShowRowErrors is on.
+    - `Value`: Kept with the row item and painted as text beside the current-row marker.
 
 ### `DataGridViewSelectedCellCollection` → `DataGridViewSelectedCellCollection` (mapped)
 
@@ -1712,6 +1738,7 @@ Members declared here apply to every type that derives from them.
     - `ContextMenu` (→ `ContextMenuStrip`): The .NET Framework ContextMenu becomes a ContextMenuStrip (#468).
     - `DataBindings.Add`: Binding objects as in Windows Forms. Where Roslyn knows the data source's item type the importer gives each binding its compiled members (MemberPath), so nothing is looked up at run time; otherwise the names resolve through the items' [Bindable] lookup, and the importer marks the project's classes it binds [Bindable] (and partial).
   - compat:
+    - `Region` (from `Hawkynt.NativeForms.WinForms`): Kept on the control; no backend applies it as a shape yet, so the control stays rectangular.
     - `UseWaitCursor` (from `Hawkynt.NativeForms.WinForms`)
   - dropped:
     - `ImeMode`: The platform's input method handles text entry; NativeForms has no per-control IME mode.
@@ -1720,7 +1747,7 @@ Members declared here apply to every type that derives from them.
 - Events:
   - mapped: `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidationChanged`, `ChangeUICues`, `Click`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DoubleClick`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `Paint`, `ParentChanged`, `PreviewKeyDown`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Resize`, `RightToLeftChanged`, `SizeChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `Validated`, `Validating`, `VisibleChanged`
   - dropped:
-    - `RegionChanged`: NativeForms controls have no Region, so nothing can change it and the event never fires.
+    - `RegionChanged`: The compatibility package's Region raises no change event, so a handler never runs.
     - `StyleChanged`: NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event.
   - not mapped yet: `ImeModeChanged`
 
@@ -1949,6 +1976,18 @@ Derives from `DataGridViewElement`.
     - `Tag`: Kept with the row item, so it follows the item through sorting.
     - `Visible`: Kept with the row item, so it follows the item through sorting.
 
+### `DataGridViewHeaderCell`
+
+Derives from `DataGridViewCell`.
+
+- Properties:
+  - mapped: `ColumnIndex`, `DataGridView`, `FormattedValue`, `OwningColumn`, `OwningRow`, `RowIndex`, `Tag`, `ToolTipText`
+  - mapped with a difference:
+    - `ContextMenuStrip`: A right-click on the header starts CellContextMenuStripNeeded from it; the column's or row's menu, then the grid's, follow.
+    - `ReadOnly`: Always true; setting it throws InvalidOperationException.
+  - dropped:
+    - `ValueType`: A header holds its caption as is; nothing converts to a value type.
+
 ### `ArrangedElementCollection`
 
 Derives from `Object`.
@@ -2105,7 +2144,7 @@ same way, and the project references the package only when converted drawing is 
 | Area | Types | Mapped members | Unsupported members | Unsupported types |
 | --- | ---: | ---: | ---: | --- |
 | shapes | 13 | 34 | 19 | – |
-| text | 11 | 15 | 5 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection` |
+| text | 11 | 31 | 10 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection` |
 | images | 11 | 33 | 9 | – |
 | transforms | 3 | 36 | 17 | `CoordinateSpace` |
 | clipping | 2 | 22 | 9 | – |
@@ -2234,8 +2273,14 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.CharacterRange` → `Hawkynt.NativeForms.WinForms.Drawing.CharacterRange`
   - mapped: every member
 
-- `System.Drawing.Font` → `Hawkynt.NativeForms.Drawing.Font`: The toolkit's font through the WinForms mapping's font conversion.
-  - mapped: every member
+- `System.Drawing.Font` → `Hawkynt.NativeForms.Drawing.Font`: The toolkit's font through the WinForms mapping's font conversion; the package reads it in GDI+'s shape (Name, Size, Bold, Height as the line the backend measures in 96-DPI pixels). Clone is the font itself and Dispose does nothing: a NativeForms font is an immutable value.
+  - mapped: every member but those below
+  - unsupported:
+    - `FromHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.
+    - `FromHfont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.
+    - `FromLogFont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.
+    - `ToHfont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.
+    - `ToLogFont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.
 
 - `System.Drawing.FontStyle` → `Hawkynt.NativeForms.Drawing.FontStyle`
   - mapped: every member

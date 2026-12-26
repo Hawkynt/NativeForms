@@ -107,6 +107,21 @@ internal sealed partial class WinFormsRewriter {
   /// <summary>Whether using the type means the member draws: a shim type, or one with no counterpart; not a colour, point or font.</summary>
   private static bool Draws(GdiPlusTypeMap map) => map.Target is null || map.Target.StartsWith(Shim + ".", StringComparison.Ordinal);
 
+  /// <summary>
+  /// A member of a GDI+ type converted to a toolkit type (<c>Font.Height</c> on the toolkit's font) that the package
+  /// serves as an extension member: the file imports the package's namespace, and the project references it.
+  /// </summary>
+  private void DrawingCompatMember(MemberAccessExpressionSyntax node) {
+    if (designer || model.GetSymbolInfo(node).Symbol is not { ContainingType: { } owner } symbol
+        || symbol is not (IPropertySymbol or IMethodSymbol { MethodKind: MethodKind.Ordinary }))
+      return;
+    if (Drawing.FindType(owner.OriginalDefinition.ToDisplayString()) is not { Target: { } target } map || target.StartsWith(Shim + ".", StringComparison.Ordinal)
+        || map.Members.FirstOrDefault(m => m.Source == symbol.Name) is not { Tier: WinFormsTier.Compat })
+      return;
+    _imports.Add(WinFormsMapping.CompatNamespace);
+    this.UsesCompat = true;
+  }
+
   /// <summary><c>e.Graphics</c> as the package's Graphics: the handler's local, or a new one around the surface where there is none.</summary>
   private ExpressionSyntax? DrawingSurface(MemberAccessExpressionSyntax node) {
     if (!_drawing || !IsSurface(model, node))

@@ -338,6 +338,63 @@ internal sealed class WinFormsDrawingConversionTests {
     });
   }
 
+  private const string Fonts = """
+    using System.Drawing;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Sketch : Form {
+      public int Lines(int count) => Font.Height * count;
+      public string Describe() {
+        var font = new Font("Sans", 9f, FontStyle.Bold);
+        var clone = (Font)font.Clone();
+        font.Dispose();
+        return clone.Name + (clone.Bold ? " bold " : " ") + clone.Size + (clone.Italic || clone.Underline || clone.Strikeout ? "" : " plain");
+      }
+      public void Caption(object sender, PaintEventArgs e) {
+        e.Graphics.DrawString("x", Font, Brushes.Black, 0, Font.GetHeight(e.Graphics));
+      }
+    }
+    """;
+
+  [Test]
+  public void Given_GdiPlusFontMembers_Then_TheyReadThroughThePackageAndBuild() {
+    var result = Convert(Fonts, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("using Hawkynt.NativeForms.WinForms;"), code);
+      Assert.That(code, Does.Contain("Font.Height * count"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.UsesCompat, Is.True, "the project needs the package");
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(form.GetType().GetMethod("Describe")!.Invoke(form, []), Is.EqualTo("Sans bold 9 plain"));
+      Assert.That(form.GetType().GetMethod("Lines")!.Invoke(form, [2]), Is.GreaterThan(0));
+    });
+  }
+
+  [Test]
+  public void Given_AFontMadeFromAWin32Handle_Then_TheMethodIsKeptAndTheHandleNamed() {
+    const string handles = """
+      using System;
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public void Native(object sender, PaintEventArgs e) {
+          e.Graphics.DrawString("x", Font.FromHfont(IntPtr.Zero), Brushes.Black, 0, 0);
+        }
+      }
+      """;
+    var result = Convert(handles, designer: null);
+
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Sketch.cs"], Does.Contain("#if WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Single(i => i.Item == "Native").Detail, Does.Contain("Font.FromHfont"));
+    });
+  }
+
   [Test]
   public void Given_UnsupportedGdiPlusMembers_Then_TheMethodIsKeptAndReportedWithFileAndLine() {
     var result = Convert(Code);

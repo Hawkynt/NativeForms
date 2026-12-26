@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 83
-members mapped: 1447
+members dropped: 86
+members mapped: 1471
 members not mapped: 32
-members unsupported: 80
-types mapped: 100
-types partial: 12
+members unsupported: 76
+types mapped: 104
+types partial: 10
 types unsupported: 8
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -72,10 +72,6 @@ member DataGridTableStyle.SelectionBackColorChanged: unsupported
 member DataGridTableStyle.SelectionForeColor: unsupported
 member DataGridTableStyle.SelectionForeColorChanged: unsupported
 member DataGridTextBox.IsInEditOrNavigateMode: not mapped
-member DataGridView.ColumnHeaderCellChanged: unsupported
-member DataGridView.RowHeaderCellChanged: unsupported
-member DataGridViewColumn.CellTemplate: unsupported
-member DataGridViewColumn.HeaderCell: unsupported
 member DataGridViewComboBoxEditingControl.EditingControlDataGridView: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlFormattedValue: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlRowIndex: not mapped
@@ -126,8 +122,6 @@ type DataGrid: partial
 type DataGridBoolColumn: partial
 type DataGridTableStyle: partial
 type DataGridTextBox: unsupported
-type DataGridView: partial
-type DataGridViewColumn: partial
 type DataGridViewComboBoxEditingControl: unsupported
 type ErrorProvider: partial
 type MenuItem: partial
