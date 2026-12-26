@@ -77,9 +77,9 @@ public sealed class DataGridViewCellPaintingEventArgs : EventArgs {
   internal bool CellSelected;
 
   /// <summary>Readies the instance for another cell; the paint path reuses one rather than allocate per cell.</summary>
-  internal void Reset(IGraphics graphics, Rectangle bounds, int columnIndex, int rowIndex, DataGridViewElementStates state, in DataGridViewCellStyle style) {
+  internal void Reset(IGraphics graphics, Rectangle clip, Rectangle bounds, int columnIndex, int rowIndex, DataGridViewElementStates state, in DataGridViewCellStyle style) {
     this.Graphics = graphics;
-    this.ClipBounds = bounds;
+    this.ClipBounds = clip;
     this.CellBounds = bounds;
     this.ColumnIndex = columnIndex;
     this.RowIndex = rowIndex;

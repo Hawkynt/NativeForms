@@ -2585,6 +2585,8 @@ public partial class DataGridView : OwnerDrawnControl {
     this.AutoSizeColumns(g);
     this.ApplyFillWidths();
     this.MeasureAutoHeaderHeight(g);
+    if (this.GetHandler(_cellPaintingEvent) is not null || this.GetHandler(_rowPrePaintEvent) is not null || this.GetHandler(_rowPostPaintEvent) is not null)
+      this.Pipeline.PaintClip = e.ClipRectangle;
 
     var header = this.HeaderHeight;
     var contentLeft = this.ContentLeft;

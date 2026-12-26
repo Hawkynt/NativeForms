@@ -40,6 +40,9 @@ public partial class DataGridView {
     public DataGridViewRowPrePaintEventArgs? RowPrePaint;
     public DataGridViewRowPostPaintEventArgs? RowPostPaint;
 
+    // The area the paint under way redraws, the paint events' ClipBounds; set only while one of them is handled.
+    public Rectangle PaintClip;
+
     // Asked once per row a paint visits while RetrieveVirtualRow serves the rows; a handler that asks for another row
     // while it serves one gets an instance of its own.
     public RetrieveVirtualRowEventArgs? VirtualRowProbe;
