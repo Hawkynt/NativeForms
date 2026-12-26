@@ -154,9 +154,68 @@ public partial class ListBox : ListControl {
   /// <remarks>A promoted list has one selection and one caret, and the platform keeps them together.</remarks>
   public int FocusedIndex => _native is null ? _focusedIndex : this.SelectedIndex;
 
-  /// <summary>The index of the first visible row (scroll position); in a <see cref="MultiColumn"/>
-  /// list the first item of the first visible column.</summary>
-  public int TopIndex => _native is { } peer ? peer.GetTopIndex() : _topIndex;
+  /// <summary>
+  /// The index of the first visible row (scroll position); in a <see cref="MultiColumn"/> list the first item of the
+  /// first visible column. Setting it scrolls there, as far as the rows reach: the last row stays at the bottom.
+  /// Set before the list is shown, it opens scrolled there.
+  /// </summary>
+  public int TopIndex {
+    get => _native is { } peer ? peer.GetTopIndex() : _topIndex;
+    set {
+      value = Math.Max(0, value);
+      if (_native is { } peer) {
+        peer.SetTopIndex(value);
+        return;
+      }
+
+      _topIndex = value;
+      if (!this.IsRealized)
+        return;
+
+      this.ClampScroll();
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>What <see cref="FindString(string?)"/> and <see cref="FindStringExact(string?)"/> return when no item matches.</summary>
+  public const int NoMatches = -1;
+
+  /// <summary>
+  /// The index of the first item whose display text starts with <paramref name="s"/>, compared without regard to
+  /// case; <see cref="NoMatches"/> when none does or <paramref name="s"/> is <see langword="null"/>.
+  /// </summary>
+  public int FindString(string? s) => this.FindString(s, -1);
+
+  /// <summary>
+  /// The index of the first item after <paramref name="startIndex"/> whose display text starts with
+  /// <paramref name="s"/>, compared without regard to case. The search wraps past the last item to the first and
+  /// ends at <paramref name="startIndex"/>; -1 starts at the top.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The list has items and <paramref name="startIndex"/> is below -1 or not below their count.</exception>
+  public int FindString(string? s, int startIndex) => this.FindItem(s, startIndex, exact: false);
+
+  /// <summary>
+  /// The index of the first item whose display text is <paramref name="s"/>, compared without regard to case;
+  /// <see cref="NoMatches"/> when none is or <paramref name="s"/> is <see langword="null"/>.
+  /// </summary>
+  public int FindStringExact(string? s) => this.FindStringExact(s, -1);
+
+  /// <summary>
+  /// The index of the first item after <paramref name="startIndex"/> whose display text is <paramref name="s"/>,
+  /// compared without regard to case, wrapping like <see cref="FindString(string?, int)"/>.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The list has items and <paramref name="startIndex"/> is below -1 or not below their count.</exception>
+  public int FindStringExact(string? s, int startIndex) => this.FindItem(s, startIndex, exact: true);
+
+  /// <summary>
+  /// Opens a batch of <see cref="ListControl.Items"/> changes. The list repaints at the next frame however many
+  /// items changed in between, so there is nothing to hold back; the pair is there so a batch reads the same as in
+  /// WinForms.
+  /// </summary>
+  public void BeginUpdate() { }
+
+  /// <summary>Closes a batch opened by <see cref="BeginUpdate"/>.</summary>
+  public void EndUpdate() { }
 
   private IListBoxPeer? _native;
   private bool? _nativeOffered;
@@ -195,6 +254,8 @@ public partial class ListBox : ListControl {
       if (offered is { } peer) {
         _native = peer;
         this.PushNativeItems(peer);
+        if (_topIndex > 0)
+          peer.SetTopIndex(_topIndex);
         peer.SelectionChanged += this.OnNativeSelectionChanged;
         peer.ItemActivated += this.OnNativeItemActivated;
         return peer;
