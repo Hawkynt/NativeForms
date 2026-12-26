@@ -109,6 +109,10 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_text_buffer_remove_tag(nint buffer, nint tag, in GtkTextIter start, in GtkTextIter end);
 
+  /// <summary>Removes every tag from the characters between the two iterators.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_text_buffer_remove_all_tags(nint buffer, in GtkTextIter start, in GtkTextIter end);
+
   /// <summary>Inserts text at the iterator (which afterwards points past the insertion); -1 length means NUL-terminated.</summary>
   [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
   internal static partial void gtk_text_buffer_insert(nint buffer, ref GtkTextIter iter, string text, int len);

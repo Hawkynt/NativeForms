@@ -528,6 +528,45 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
       this.ApplyRtf(rtf);
   }
 
+  /// <inheritdoc />
+  /// <remarks>The selected stretch of the buffer, read back through its tags like <see cref="GetRtf"/>.</remarks>
+  public string GetSelectedRtf() {
+    var (start, length) = this.GetSelection();
+    return _widget == 0
+        ? RtfSerializer.Slice(this.GetRtf(), start, length)
+        : RtfSerializer.Write(this.ExportDocument(start, start + length));
+  }
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// Deletes the selection and inserts the document's text at its place with its tags, so the rest of the buffer and
+  /// its formatting stay as they are. A bulleted paragraph gets its literal bullet where it starts a line.
+  /// </remarks>
+  public void SetSelectedRtf(string rtf) {
+    var (start, length) = this.GetSelection();
+    if (_widget == 0) {
+      this.SetRtf(RtfSerializer.Splice(this.GetRtf(), start, length, rtf, out var buffered));
+      this.SetSelection(start + buffered, 0);
+      return;
+    }
+
+    var buffer = this.Buffer;
+    int inserted;
+    _replacing = true;
+    try {
+      NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var from, start);
+      NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var to, start + length);
+      NativeMethods.gtk_text_buffer_delete(buffer, ref from, ref to);
+      var text = this.GetText();
+      inserted = this.InsertDocument(start, RtfSerializer.ParseFragment(rtf), atLineStart: start == 0 || start <= text.Length && text[start - 1] == '\n');
+    } finally {
+      _replacing = false;
+    }
+
+    // Not reported as a change: the core reads the text back itself, knowing where the edit began.
+    this.SetSelection(start + inserted, 0);
+  }
+
   // --- Formatting helpers ----------------------------------------------------------------------
 
   /// <summary>Applies or removes the named tag over a character range, creating the tag on first use.</summary>
@@ -697,26 +736,54 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   /// <summary>Replaces the buffer from RTF, rebuilding the tag soup run by run.</summary>
   private void ApplyRtf(string rtf) {
     var document = RtfSerializer.Parse(rtf);
-    var buffer = this.Buffer;
+    NativeMethods.gtk_text_buffer_set_text(this.Buffer, PlainOf(document, atLineStart: true), -1);
+    this.TagDocument(0, document, atLineStart: true);
+    this.ApplyZoom();
+    this.RefreshLinks();
+  }
 
+  /// <summary>
+  /// Inserts <paramref name="document"/> at <paramref name="offset"/>: its text, without the tags of the text around
+  /// it, then its own tags. Returns the number of characters inserted.
+  /// </summary>
+  private int InsertDocument(int offset, RichDocument document, bool atLineStart) {
+    var buffer = this.Buffer;
+    var plain = PlainOf(document, atLineStart);
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var iter, offset);
+    NativeMethods.gtk_text_buffer_insert(buffer, ref iter, plain, -1);
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var from, offset);
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var to, offset + plain.Length);
+    NativeMethods.gtk_text_buffer_remove_all_tags(buffer, in from, in to);
+    this.TagDocument(offset, document, atLineStart);
+    this.ApplyZoom();
+    this.RefreshLinks();
+    return plain.Length;
+  }
+
+  /// <summary>The buffer text of <paramref name="document"/>: its paragraphs on lines of their own, a bulleted one
+  /// behind its literal bullet wherever it starts a line.</summary>
+  private static string PlainOf(RichDocument document, bool atLineStart) {
     var plain = new System.Text.StringBuilder();
     for (var p = 0; p < document.Paragraphs.Count; ++p) {
       if (p != 0)
         plain.Append('\n');
 
       var paragraph = document.Paragraphs[p];
-      if (paragraph.Bullet)
+      if (paragraph.Bullet && (p != 0 || atLineStart))
         plain.Append(_BulletPrefix);
 
       plain.Append(paragraph.ToPlainText());
     }
 
-    NativeMethods.gtk_text_buffer_set_text(buffer, plain.ToString(), -1);
+    return plain.ToString();
+  }
 
-    var offset = 0;
-    foreach (var paragraph in document.Paragraphs) {
+  /// <summary>Tags the text of <paramref name="document"/>, as <see cref="PlainOf"/> laid it out from <paramref name="offset"/>.</summary>
+  private void TagDocument(int offset, RichDocument document, bool atLineStart) {
+    for (var p = 0; p < document.Paragraphs.Count; ++p) {
+      var paragraph = document.Paragraphs[p];
       var paragraphStart = offset;
-      if (paragraph.Bullet)
+      if (paragraph.Bullet && (p != 0 || atLineStart))
         offset += _BulletPrefix.Length;
 
       foreach (var run in paragraph.Runs) {
@@ -747,19 +814,21 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
 
       ++offset; // the '\n'
     }
-
-    this.ApplyZoom();
-    this.RefreshLinks();
   }
 
   /// <summary>Rebuilds a <see cref="RichDocument"/> from the buffer by walking its tag toggles.</summary>
-  private RichDocument ExportDocument() {
+  private RichDocument ExportDocument(int from = 0, int to = int.MaxValue) {
     var buffer = this.Buffer;
     var document = new RichDocument();
     var paragraph = new RichParagraph();
 
     NativeMethods.gtk_text_buffer_get_bounds(buffer, out var iter, out var end);
-    var endOffset = NativeMethods.gtk_text_iter_get_offset(in end);
+    var total = NativeMethods.gtk_text_iter_get_offset(in end);
+    var endOffset = Math.Clamp(to, 0, total);
+    if (endOffset < total)
+      NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out end, endOffset);
+    if (from > 0)
+      NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out iter, Math.Min(from, endOffset));
     while (NativeMethods.gtk_text_iter_get_offset(in iter) < endOffset) {
       var segmentEnd = iter;
       NativeMethods.gtk_text_iter_forward_to_tag_toggle(ref segmentEnd, 0);

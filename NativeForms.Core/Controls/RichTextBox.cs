@@ -286,6 +286,47 @@ public class RichTextBox : TextBox {
     }
   }
 
+  /// <summary>
+  /// The selection as RTF (the NativeForms subset, or the platform's own writer where it has one); an empty document
+  /// when nothing is selected. Assigning replaces the selection with the document — or, where the value does not open
+  /// like RTF (<c>{\rtf</c>), with the value as plain text — and leaves the caret after it; <see langword="null"/> or
+  /// empty deletes the selection. Before realization both directions work on the buffered <see cref="Rtf"/>.
+  /// </summary>
+  /// <example>
+  /// <code>
+  /// log.Select(log.Text.Length, 0);
+  /// log.SelectedRtf = @"{\rtf1\ansi{\colortbl ;\red200\green0\blue0;}\par{\b\cf1 error:} disk full}";
+  /// </code>
+  /// </example>
+  public string SelectedRtf {
+    get {
+      if (_peer is { } peer)
+        return peer.GetSelectedRtf();
+
+      var (start, length) = this.BufferedSelection();
+      return RtfSerializer.Slice(this.Rtf, start, length);
+    }
+    set {
+      if (_peer is { } peer) {
+        var editStart = this.SelectionStart;
+        peer.SetSelectedRtf(value ?? string.Empty);
+        this.TakePeerText(editStart);
+        return;
+      }
+
+      var (start, length) = this.BufferedSelection();
+      this.Rtf = RtfSerializer.Splice(this.Rtf, start, length, value, out var inserted);
+      this.Select(start + inserted, 0);
+    }
+  }
+
+  /// <summary>The buffered selection, clamped to the buffered text.</summary>
+  private (int Start, int Length) BufferedSelection() {
+    var text = this.Text.Length;
+    var start = Math.Clamp(this.SelectionStart, 0, text);
+    return (start, Math.Clamp(this.SelectionLength, 0, text - start));
+  }
+
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) => backend.CreateRichTextBox();
 
   private protected override void OnRealized(IControlPeer peer) {

@@ -643,6 +643,28 @@ public interface IRichTextBoxPeer : ITextBoxPeer {
   /// <summary>Raised when the user activates a detected link; the argument is the link's text (the URL).</summary>
   event EventHandler<string>? LinkClicked;
 
+  /// <summary>
+  /// Returns the current selection as an RTF document — an empty one when nothing is selected. The default slices the
+  /// core subset out of <see cref="GetRtf"/>, for a peer whose offsets are those of its RTF document's plain text;
+  /// a platform with a native RTF writer writes the selection itself (Win32 <c>SFF_SELECTION</c>).
+  /// </summary>
+  string GetSelectedRtf() {
+    var (start, length) = this.GetSelection();
+    return Text.RtfSerializer.Slice(this.GetRtf(), start, length);
+  }
+
+  /// <summary>
+  /// Replaces the current selection with <paramref name="rtf"/>, an RTF document or, where it does not open like one,
+  /// plain text, and leaves the caret after what was inserted. The default splices the parsed fragment into
+  /// <see cref="GetRtf"/> and sets the result through <see cref="SetRtf"/>; a platform with a native RTF reader pastes
+  /// it over the selection itself. The core reads the resulting text back afterwards, so a peer need not report it.
+  /// </summary>
+  void SetSelectedRtf(string rtf) {
+    var (start, length) = this.GetSelection();
+    this.SetRtf(Text.RtfSerializer.Splice(this.GetRtf(), start, length, rtf, out var inserted));
+    this.SetSelection(start + inserted, 0);
+  }
+
   /// <summary>Selects whole words while the user drags a selection, as the Win32 rich edit's
   /// <c>ECO_AUTOWORDSELECTION</c> does. The core only sends <see langword="true"/> to a fresh widget.</summary>
   void SetAutoWordSelection(bool enabled) { }

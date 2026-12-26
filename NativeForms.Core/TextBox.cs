@@ -651,13 +651,23 @@ public partial class TextBox : Control {
   /// normalizer that rewrites the value has to be able to say where the caret belongs afterwards.
   /// </summary>
   private void OnPeerTextChanged(object? sender, EventArgs e) {
-    var peer = _peer;
-    if (peer is null || this.Pushing)
-      return;
+    if (_peer is { } peer && !this.Pushing)
+      this.TakePeerText(peer, peer.GetSelection().Start);
+  }
 
+  /// <summary>
+  /// Takes the widget's text after the core itself changed it through the peer in a way the peer need not report (a
+  /// rich editor pasting RTF over the selection), as the user edit that began at <paramref name="editStart"/>. Nothing
+  /// happens when the widget already reported it.
+  /// </summary>
+  private protected void TakePeerText(int editStart) {
+    if (_peer is { } peer)
+      this.TakePeerText(peer, editStart);
+  }
+
+  private void TakePeerText(ITextBoxPeer peer, int editStart) {
     var raw = peer.GetText();
     var previous = _text;
-    var editStart = peer.GetSelection().Start;
     var value = this.NormalizeUserEdit(raw, editStart, out var caret);
     var changed = previous != value;
     _text = value;

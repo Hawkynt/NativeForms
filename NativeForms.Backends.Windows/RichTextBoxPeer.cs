@@ -274,6 +274,54 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
     if (Handle == 0)
       return _rtf ?? RtfSerializer.Write(RichDocument.FromPlainText(this.GetText()));
 
+    return this.StreamOut(NativeMethods.SF_RTF);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>EM_STREAMOUT</c> with <c>SFF_SELECTION</c>: the rich edit's own writer, fonts and all.</remarks>
+  public string GetSelectedRtf() {
+    if (Handle != 0)
+      return this.StreamOut(NativeMethods.SF_RTF | NativeMethods.SFF_SELECTION);
+
+    var (start, length) = this.GetSelection();
+    return RtfSerializer.Slice(this.GetRtf(), start, length);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <c>EM_SETTEXTEX</c> with <c>ST_SELECTION</c>, for the reason <see cref="WriteRtf"/> gives: the rich edit's own
+  /// reader pastes the document over the selection, undoably, and leaves the caret after it. Plain text goes in
+  /// through <see cref="TextBoxPeer.ReplaceSelection"/>, so it is not read in the ANSI code page.
+  /// </remarks>
+  public void SetSelectedRtf(string rtf) {
+    if (Handle == 0) {
+      var (start, length) = this.GetSelection();
+      this.SetRtf(RtfSerializer.Splice(this.GetRtf(), start, length, rtf, out var inserted));
+      this.SetSelection(start + inserted, 0);
+      return;
+    }
+
+    if (!RtfSerializer.IsRtf(rtf)) {
+      this.ReplaceSelection(rtf);
+      return;
+    }
+
+    var options = new NativeMethods.SETTEXTEX {
+      flags = NativeMethods.ST_SELECTION | NativeMethods.ST_KEEPUNDO,
+      codepage = NativeMethods.CP_ACP,
+    };
+    var payload = Encoding.Latin1.GetBytes(rtf + '\0');
+    _writing = true;
+    try {
+      fixed (byte* text = payload)
+        NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETTEXTEX, (nint)(&options), (nint)text);
+    } finally {
+      _writing = false;
+    }
+  }
+
+  /// <summary>Streams the document, or with <c>SFF_SELECTION</c> the selection, out of the live window in <paramref name="format"/>.</summary>
+  private string StreamOut(nint format) {
     var buffer = new MemoryStream();
     var cookie = GCHandle.Alloc(buffer);
     try {
@@ -281,7 +329,7 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
         dwCookie = GCHandle.ToIntPtr(cookie),
         pfnCallback = (nint)(delegate* unmanaged<nint, nint, int, int*, uint>)&StreamOutCallback,
       };
-      NativeMethods.SendMessageW(Handle, NativeMethods.EM_STREAMOUT, NativeMethods.SF_RTF, (nint)(&stream));
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_STREAMOUT, format, (nint)(&stream));
     } finally {
       cookie.Free();
     }
