@@ -2672,5 +2672,35 @@
       "vportObjects.vb": "5c28fc3e47dab8351407b3fde34614ba06ed1f7e24e6c0f99e05d659ab722450"
     },
     "set": "wide"
+  },
+  "Tinkerer-Zlosk/Irregular-Grid-Painter": {
+    "commit": "e4c71563d81a842c13a2d8d83eb60cf94bf22b1e",
+    "license": "MIT",
+    "files": {
+      "LICENSE": "97182db658e2754b0a5812455a92b8a9bfc68cc3520729dcf9566f66cbc2e152",
+      "src/AssemblyInfo.vb": "c88dc972f1803b2c3b7b74a748b0785255524b2f12cc0410ed30aed6ea197ac7",
+      "src/Dir2Mnu.vb": "7a706310ef117ffb336931e9f728cdacefe586728714165011e5f3a64007dd00",
+      "src/DirectoryDialog.vb": "27bfe87a50de16dc65a13576db0065543f5125f56cb4457ed76428722e715a08",
+      "src/GraphicsHelper.vb": "a6bd4e5c8e7b5b08d05d5ce6964452b8b4762d2fa5154561670a55589283ecd7",
+      "src/INIReader.vb": "35bf3647f98da4d4173ed572e83aaf82fd2bc34e69e1fb428140a9fcd239be1f",
+      "src/PCStitch.vb": "6a3dccaed01cc20e02151814147b1378ca31879156ba8cd4e46be84a55f5356e",
+      "src/Patterns.sln": "6707662138f5cb4728088f1f49912f315a096217742a5517b5a482da5d1c2b5d",
+      "src/Patterns.vbproj": "a6c78094dd0d83577e12fafbf23ae5af9278c130c39c48af8c5b5a1899c1f49b",
+      "src/StopWatch.vb": "7ff812d78d6d610ed3f30144142a25d634f0fabff5e5269777c9f03dbd53f78b",
+      "src/Validate.vb": "195f404d9dd04475584c613ab2dcb378297572b94f5fddba3cffc3cb473ce820",
+      "src/VersionInfo.resx": "7bb807cceeb543f7d1372b75b8d3f37401302f4b40ed4b204cb1d5bfb3941c9c",
+      "src/VersionInfo.vb": "0caed2811a0303a099fcd139b1f59ee1feaff7607e3f78b8d1c6fd6b09a5d21e",
+      "src/app.config": "c45c9d1d30f940289498be2af978d74178a5c24ceb7755c2648f6c7a89353813",
+      "src/frmColorCount.resx": "c17dbfbc4a15ddb263cb423ad92ba5486b722e5bd19aa8a15572a3ae2883bcb8",
+      "src/frmColorCount.vb": "a6d71c843c4d49abde29ed9f11874a6a3f77259698a660369b1f184ae971fa12",
+      "src/frmFileNew.resx": "edf0493737ae69d06f135eca0a1904db2d1e74f96c206919124c3bfdd12c9574",
+      "src/frmFileNew.vb": "8615cdcc4836539ae7973e85f59bbb9ec04c9d060a2ad9e2cc46376817dd6242",
+      "src/frmMain.resx": "6a5793b4e3681c0db244ac2506a1a85f1d4ddd19c8b0bd36aa859fc2a2882807",
+      "src/frmMain.vb": "ce22fc4c4fb0eef2ece6a3a3019aa3477f9a3566def2c1f64589292d0b129981",
+      "src/igp.ini": "305b2216fdac60058cd78f3b1c75c48ab25e90eb267d473aa768dec3bef7eb5a",
+      "src/igpPattern.vb": "4bd33365bdba854899823fd7698d4da7f78723e963f3de3d2b07a351b654e2d4",
+      "src/igpTestPattern.vb": "d972eff2c31f38d5ad8d5189bbb94eeb88ecaa11ed9a52180379423bed688d01"
+    },
+    "set": "wide"
   }
 }

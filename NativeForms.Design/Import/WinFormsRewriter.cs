@@ -191,6 +191,12 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return node;
     if ((this.TranslateRead(node, null, node.Identifier.ValueText) ?? this.CompatMember(node, null, node.Identifier.ValueText)) is { } tier)
       return tier;
+    // An event of the form itself, subscribed without "this." (Closing += Ask): renamed as this.Closing would be.
+    if (model.GetSymbolInfo(node).Symbol is IEventSymbol { IsStatic: false, ContainingType: { } eventOwner }
+        && Mapping.FindEvent(eventOwner.ToDisplayString(), node.Identifier.ValueText) is { Kind: WinFormsMemberKind.Rename, Target: { } renamedEvent }) {
+      this.Record(node, node.Identifier.ValueText, $"Renamed to {renamedEvent}.");
+      return IdentifierName(renamedEvent).WithTriviaFrom(node);
+    }
     var type = this.SourceType(node);
     if (type?.StartsWith("System.Drawing.", StringComparison.Ordinal) == true && Simple(type) is "Size" or "Point" or "SizeF" or "PointF" or "Rectangle" or "RectangleF" or "Color" or "SystemColors")
       _imports.Add("System.Drawing");
