@@ -416,7 +416,8 @@ demand, and the columns' selectors read it. Without one the grid works as WinFor
 changed data shows after a repaint; nothing is cached), an edit, a toggle, a paste or `DataGridViewCell.Value` hands
 the new value to `CellValuePushed`, and while `NewRowNeeded` is handled the new row shows — typing into it raises
 `NewRowNeeded`, grows `RowCount` by one and pushes the typed values; cancelling that first edit shrinks it again and
-raises `CancelRowEdit`. Combo box cells of such a grid do not edit, as they store through `ValueSetter`.
+raises `CancelRowEdit`. A combo box or domain up-down cell hands the picked choice to `CellValuePushed` too, as it
+stores the pick in the row's cells in an unbound grid.
 
 A virtual or bound grid exchanges row heights the WinForms way: while `AutoSizeRowsMode` is `None` it asks
 `RowHeightInfoNeeded` for each row it lays out or paints (`Height` starts as the height the grid would give it and

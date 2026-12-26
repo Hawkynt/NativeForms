@@ -230,6 +230,25 @@ internal sealed class DataGridViewComboBoxColumnChoicesTests {
       Assert.That(onlyCurrent.Operations.Exists(static o => o.StartsWith("line ", StringComparison.Ordinal) && o.Contains(",52-", StringComparison.Ordinal)), Is.True, "row 1 is");
     });
   }
+
+  [Test]
+  public void An_unbound_combo_cell_stores_the_picked_choice_in_its_row() {
+    var grid = new DataGridView { Bounds = new(0, 0, 300, 110) }.Classic();
+    grid.Columns.Add("Color", "Color");
+    grid.Columns[0].Kind = DataGridViewColumnKind.ComboBox;
+    grid.Columns[0].Items.AddRange(["Red", "Green", "Blue"]);
+    grid.Rows.Add("Blue");
+    var (_, canvas) = Realize(grid);
+
+    var began = grid.BeginEdit(0, 0);
+    canvas.RaiseKeyDown(Keys.Up); // from Blue, the cell's value
+    canvas.RaiseKeyDown(Keys.Enter);
+
+    Assert.Multiple(() => {
+      Assert.That(began, Is.True);
+      Assert.That(grid[0, 0].Value, Is.EqualTo("Green"));
+    });
+  }
 }
 
 [Bindable]

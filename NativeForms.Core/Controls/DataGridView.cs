@@ -3674,8 +3674,7 @@ public partial class DataGridView : OwnerDrawnControl {
               if (!this.ValidateCell(rowIndex, columnIndex, picked))
                 return false;
 
-              column.ValueSetter!(item, picked);
-              stored = true;
+              stored = this.TryStoreCellValue(columnIndex, item, picked);
               break;
             }
 
@@ -3731,7 +3730,8 @@ public partial class DataGridView : OwnerDrawnControl {
   private static bool IsCellEditable(DataGridViewColumn column) => column.Kind switch {
     DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText
         => column.TextSetter is not null || column.IsUnbound || (column.ValueType is not null && column.ValueSetter is not null),
-    DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown => column.HasChoices && column.ValueSetter is not null,
+    // An unbound column stores the pick in its row's cells, or hands it to CellValuePushed in virtual mode.
+    DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown => column.HasChoices && (column.ValueSetter is not null || column.IsUnbound),
     DataGridViewColumnKind.ListBox => column.HasChoices && column.SelectionMode switch {
       global::Hawkynt.NativeForms.SelectionMode.None => false,
       global::Hawkynt.NativeForms.SelectionMode.One => column.ValueSetter is not null,
@@ -4507,7 +4507,9 @@ public partial class DataGridView : OwnerDrawnControl {
     if (!this.ValidateCell(rowIndex, columnIndex, choice))
       return;
 
-    column.ValueSetter!(this.GetRowItem(rowIndex), choice);
+    if (!this.TryStoreCellValue(columnIndex, this.GetRowItem(rowIndex), choice))
+      return;
+
     this.InvalidateDisplayText(rowIndex);
     this.ReportStored(rowIndex, columnIndex, validated: true);
     this.EndEdit(rowIndex, columnIndex);
@@ -4802,7 +4804,7 @@ public partial class DataGridView : OwnerDrawnControl {
         }
 
       case DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown or DataGridViewColumnKind.ListBox: {
-          if (!column.HasChoices || column.ValueSetter is not { } setter)
+          if (!column.HasChoices || (column.ValueSetter is null && !column.IsUnbound))
             return false;
 
           var choices = column.Choices(item);
@@ -4814,8 +4816,7 @@ public partial class DataGridView : OwnerDrawnControl {
             if (!this.ValidateCell(rowIndex, columnIndex, picked))
               return false;
 
-            setter(item, picked);
-            return true;
+            return this.TryStoreCellValue(columnIndex, item, picked);
           }
 
           return false;
