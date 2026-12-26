@@ -3803,6 +3803,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       symbol the conversion of `tests/import-corpus/runtime` guards or breaks, ratcheted in
       `WinFormsRuntimeApi.baseline` (now 0/0); per-group conversions assert no `#if WINFORMS_ORIGINAL` remains
       (`WinFormsRuntimeApiTests`); behaviour headless (`RuntimeApiTests`) and on real GTK (`GtkRuntimeApiTests`).
+- [x] `ListView.UseCompatibleStateImageBehavior` dropped with its reason (#765): NativeForms has one state image
+      behaviour, WinForms' with the setting off, which its designer writes; a code-behind assignment goes, the
+      designer's moves to `OnUnsupportedWinFormsMembers` for reference (`WinFormsRuntimeApiTests`).
 - [x] WinForms event delegate types in code-behind (#625): a `System.Windows.Forms` `XEventHandler` and
       `System.ComponentModel.CancelEventHandler` become `EventHandler<XEventArgs>` in fields, parameters, locals
       and event declarations; `+= new D(m)` and `-= new D(m)` become the method group; `Invoke`/`BeginInvoke(new D(m))`

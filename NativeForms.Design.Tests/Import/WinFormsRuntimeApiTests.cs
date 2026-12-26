@@ -246,6 +246,47 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void A_list_views_compatible_state_image_setting_is_dropped_in_designer_and_code_behind() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Files.Designer.cs"] = """
+        namespace Sample;
+        partial class Files {
+          private void InitializeComponent() {
+            this.list = new System.Windows.Forms.ListView();
+            this.SuspendLayout();
+            this.list.UseCompatibleStateImageBehavior = false;
+            this.list.View = System.Windows.Forms.View.Details;
+            this.Controls.Add(this.list);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.ListView list;
+        }
+        """,
+      ["Files.cs"] = """
+        using System.Windows.Forms;
+        namespace Sample;
+        public partial class Files : Form {
+          public Files() {
+            InitializeComponent();
+            list.UseCompatibleStateImageBehavior = true;
+          }
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+
+    WinFormsConversionTests.Compile(result.Files);
+    var code = result.Files["Files.cs"];
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Files.Designer.cs"], Does.Not.Contain("UseCompatibleStateImageBehavior"));
+      // Nothing is dropped silently: the designer's statement is kept for reference (WinFormsFallbacks), the code-behind's goes.
+      Assert.That(code, Does.Not.Contain("UseCompatibleStateImageBehavior = true"), code);
+      Assert.That(code[code.IndexOf("OnUnsupportedWinFormsMembers() {", StringComparison.Ordinal)..], Does.Contain("this.list.UseCompatibleStateImageBehavior = false;"), code);
+      Assert.That(result.Report.Items.Where(static i => i.Item.EndsWith("UseCompatibleStateImageBehavior", StringComparison.Ordinal)).Select(static i => i.Outcome),
+        Is.Not.Empty.And.All.EqualTo(MigrationOutcome.Adjusted), result.Report.ToMarkdown());
+    });
+  }
+
+  [Test]
   public void A_dropped_setting_whose_value_has_side_effects_is_left_for_the_compiler_check() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Customers.cs"] = """
