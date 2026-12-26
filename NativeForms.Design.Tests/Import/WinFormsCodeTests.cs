@@ -178,6 +178,36 @@ internal sealed class WinFormsCodeTests {
   }
 
   [Test]
+  public void A_grids_column_and_row_change_handlers_carry_over() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["View.cs"] = """
+        using System.Windows.Forms;
+        class View : Form {
+          DataGridView grid = new DataGridView();
+          string last = "";
+          View() {
+            grid.ColumnStateChanged += new DataGridViewColumnStateChangedEventHandler(ColumnState);
+            grid.AutoSizeColumnModeChanged += new DataGridViewAutoSizeColumnModeEventHandler(ColumnMode);
+            grid.ColumnSortModeChanged += (s, e) => last = e.Column.Name;
+            grid.RowStateChanged += RowState;
+            grid.RowHeightChanged += (s, e) => last = "height";
+          }
+          void ColumnState(object sender, DataGridViewColumnStateChangedEventArgs e) {
+            if (e.StateChanged == DataGridViewElementStates.Frozen) last = e.Column.Name;
+          }
+          void ColumnMode(object sender, DataGridViewAutoSizeColumnModeEventArgs e) => last = e.PreviousMode.ToString();
+          void RowState(object sender, DataGridViewRowStateChangedEventArgs e) => last = e.Row.Index + " " + e.StateChanged;
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(result.Files["View.cs"], Does.Contain("e.Row.Index").And.Not.Contain("#if WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
+  [Test]
   public void A_grid_paint_handler_without_GDI_drawing_carries_over() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["View.cs"] = """

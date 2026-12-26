@@ -168,6 +168,11 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `DataSourceChanged`, `EditModeChanged`, `MultiSelectChanged`, `ReadOnlyChanged` | Raised after the matching setting took a different value. |
 | `ColumnAdded` / `ColumnRemoved` | Raised after a column joined or left `Columns`; carry `Column`. |
 | `ColumnWidthChanged`, `ColumnNameChanged`, `ColumnDisplayIndexChanged` | Raised after a column's `Width` (set, dragged or auto-sized), `Name` or `DisplayIndex` changed. |
+| `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnMinimumWidthChanged`, `ColumnSortModeChanged`, `ColumnToolTipTextChanged` | Raised after the column's matching setting took a different value; carry `Column`. |
+| `AutoSizeColumnModeChanged` | Raised after a column's `AutoSizeMode` changed; carries `Column` and `PreviousMode`. |
+| `ColumnStateChanged` | Raised after a column's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed; carries `Column` and `StateChanged`. |
+| `RowDefaultCellStyleChanged`, `RowErrorTextChanged`, `RowHeightChanged` | Raised after a row's `DefaultCellStyle`, `ErrorText` or `Height` (set, dragged or sized to its contents) changed; carry `RowIndex` and `Item`. |
+| `RowStateChanged` | Raised after a row's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed; carries `Row` and `StateChanged`. Freezing or thawing a row raises it for every row that changes with it. |
 | `CellParsing` | Raised after `CellValidating` accepted a text or masked-text edit, before it is stored; set `ParsingApplied` to store the converted `Value` through `ValueSetter`. |
 | `CellValidated` | Raised after an edit passed `CellValidating` and was stored, before `CellEndEdit`. |
 | `CellValueChanged` | Raised after the user changed a cell's value: an edit stored, a check toggled, a choice, day or colour picked, a cell pasted. |
@@ -777,6 +782,11 @@ data model is deliberately different, in service of trim-safety and constant mem
   the current cell moves, after a `RowValidating` veto had its say, and not when the grid gains or loses the focus.
   `CellToolTipTextNeeded`, `CellContextMenuStripNeeded` and `RowContextMenuStripNeeded` are raised for every grid,
   not only for a bound or virtual one.
+- **`ColumnStateChanged` and `RowStateChanged` report `Frozen`, `ReadOnly`, `Resizable` and `Visible`**; selecting a
+  column or a row raises `SelectionChanged` only. The grid keeps no cell or header cell objects, so the cells'
+  `…Changed` events, `CellStateChanged`, `ColumnHeaderCellChanged` and `RowHeaderCellChanged` are not raised, nor
+  `RowUnshared`. A virtual grid gives every row `RowHeight` and stores each edit through `CellValuePushed`, so it
+  raises no `RowHeightInfoNeeded`/`RowHeightInfoPushed` or `RowDirtyStateNeeded`.
 - **The paint events draw on the toolkit's `IGraphics`**, not on a GDI+ `Graphics`, and their `ClipBounds` is the
   cell's or the rows' area rather than the invalidated rectangle. A header cell's `PaintBackground` and `PaintContent`
   paint the whole header cell. `RowPrePaint` is not raised for the new row.

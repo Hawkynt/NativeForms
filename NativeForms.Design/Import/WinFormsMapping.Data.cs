@@ -18,6 +18,8 @@ public sealed partial class WinFormsMapping {
   private const string ParentRows = "Parent rows only show after navigating to related rows, which DataGridView does not do.";
   private const string NoNavigation = "DataGridView shows one table and never navigates to related rows.";
   private const string GridColours = "Grid colours and fonts follow the theme (DataGridView cell styles, #448).";
+  private const string RowArgs = "e.RowIndex and e.Item stand for e.Row.";
+  private const string NoCellObjects = "The grid keeps no cell objects, so a cell has no settings of its own to change; the column's selectors give them.";
   private const string OwnerDrawGraphics = "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.";
   private const string DataBindingsNote = "Binding objects as in Windows Forms. Where Roslyn knows the data source's item type the importer gives each binding its compiled members (MemberPath), so nothing is looked up at run time; otherwise the names resolve through the items' [Bindable] lookup, and the importer marks the project's classes it binds [Bindable] (and partial).";
   private const string ChoiceMemberByName = "Where the importer knows the choices' item type it writes the column's compiled ItemDisplaySelector and ItemValueSelector instead, either member standing in for the other as in WinForms; otherwise the name resolves through the choices' [Bindable] lookup.";
@@ -738,6 +740,23 @@ public sealed partial class WinFormsMapping {
         ..Same("AllowUserToAddRowsChanged", "AllowUserToDeleteRowsChanged", "AllowUserToOrderColumnsChanged", "AllowUserToResizeColumnsChanged", "AllowUserToResizeRowsChanged"),
         ..Same("DataSourceChanged", "EditModeChanged", "MultiSelectChanged", "ReadOnlyChanged"),
         ..Same("ColumnAdded", "ColumnRemoved", "ColumnWidthChanged", "ColumnNameChanged", "ColumnDisplayIndexChanged"),
+        ..Same("AutoSizeColumnModeChanged", "ColumnContextMenuStripChanged", "ColumnDataPropertyNameChanged", "ColumnDefaultCellStyleChanged", "ColumnMinimumWidthChanged", "ColumnSortModeChanged", "ColumnToolTipTextChanged"),
+        SameWith("ColumnStateChanged", "Raised when a column's Frozen, ReadOnly, Resizable or Visible changes; a column's selection raises SelectionChanged only."),
+        SameWith("RowDefaultCellStyleChanged", RowArgs),
+        SameWith("RowErrorTextChanged", RowArgs),
+        SameWith("RowHeightChanged", RowArgs + " Raised when the height is set, dragged or sized to the contents."),
+        SameWith("RowStateChanged", "Raised when a row's Frozen, ReadOnly, Resizable or Visible changes, for every row that freezing or thawing one changes; a row's selection raises SelectionChanged only."),
+        Drop("ColumnDividerWidthChanged", "Columns have no divider of their own, so it never changes."),
+        Drop("RowDividerHeightChanged", "Rows have no divider of their own, so it never changes."),
+        Drop("RowUnshared", "The grid keeps no row objects, so no row is shared or ever unshared."),
+        ..NoChangeEvents(NoCellObjects, "CellContextMenuStripChanged", "CellErrorTextChanged", "CellStateChanged", "CellStyleChanged", "CellStyleContentChanged", "CellToolTipTextChanged"),
+        Unsupported("ColumnHeaderCellChanged", WinFormsFallback.ConditionalCode, "The header is painted from HeaderText; there is no header cell object to change."),
+        Unsupported("RowHeaderCellChanged", WinFormsFallback.ConditionalCode, "Row headers are painted by the grid; there is no header cell object to change."),
+        Unsupported("RowContextMenuStripChanged", WinFormsFallback.ConditionalCode, "A row gives its menu through RowContextMenuStripNeeded; it has no menu of its own to change."),
+        Unsupported("RowMinimumHeightChanged", WinFormsFallback.ConditionalCode, "Rows share a fixed minimum height of 4 pixels."),
+        Unsupported("RowDirtyStateNeeded", WinFormsFallback.ConditionalCode, "A virtual grid does not ask whether a row has uncommitted changes; CellValuePushed stores each edit as it ends."),
+        Unsupported("RowHeightInfoNeeded", WinFormsFallback.ConditionalCode, "A virtual grid gives every row RowHeight; it keeps no per-row heights to ask for."),
+        Unsupported("RowHeightInfoPushed", WinFormsFallback.ConditionalCode, "A virtual grid gives every row RowHeight; rows of a virtual grid are not resized."),
         SameWith("CellToolTipTextNeeded", "Raised for every cell whose tip is needed, bound or not, not only in VirtualMode or with a DataSource."),
         SameWith("CellContextMenuStripNeeded", "Raised for every right-clicked cell, bound or not; the menu falls back to the row's, the column's and the grid's."),
         SameWith("RowContextMenuStripNeeded", "Raised for every right-clicked row whose cell has no menu, bound or not."),
@@ -805,7 +824,7 @@ public sealed partial class WinFormsMapping {
     Map("DataGridViewColumnCollection", "BaseCollection", "DataGridViewColumnCollection") with {
       Properties = [..Same("Count")],
       Methods = [..Same("Add", "AddRange", "Insert", "Remove", "RemoveAt", "Clear", "Contains", "IndexOf")],
-      Events = [Drop("CollectionChanged", "The grid's columns raise no change events; code that changes them repaints the grid itself.")],
+      Events = [Drop("CollectionChanged", "ColumnAdded and ColumnRemoved report the same changes on the grid.")],
     },
     Map("DataGridViewRowCollection", "System.Object", "DataGridViewRowCollection") with {
       Properties = [..Same("Count")],
@@ -1386,8 +1405,9 @@ public sealed partial class WinFormsMapping {
         Unsupported("Navigate", WinFormsFallback.ConditionalCode, NoNavigation),
         Unsupported("BackButtonClick", WinFormsFallback.ConditionalCode, NoNavigation),
         Unsupported("ShowParentDetailsButtonClick", WinFormsFallback.ConditionalCode, NoNavigation),
-        Unsupported("Scroll", WinFormsFallback.ConditionalCode, "DataGridView raises no Scroll event."),
-        ..NoChangeEvents("DataGridView raises no event when this setting changes.", "AllowNavigationChanged", "BackgroundColorChanged", "BorderStyleChanged", "CaptionVisibleChanged", "DataSourceChanged", "FlatModeChanged", "ParentRowsLabelStyleChanged", "ParentRowsVisibleChanged", "ReadOnlyChanged"),
+        Unsupported("Scroll", WinFormsFallback.ConditionalCode, "DataGridView's Scroll passes ScrollEventArgs where DataGrid's passes EventArgs; subscribe the handler to it by hand."),
+        ..Same("DataSourceChanged", "ReadOnlyChanged"),
+        ..NoChangeEvents("DataGridView raises no event when this setting changes.", "AllowNavigationChanged", "BackgroundColorChanged", "BorderStyleChanged", "CaptionVisibleChanged", "FlatModeChanged", "ParentRowsLabelStyleChanged", "ParentRowsVisibleChanged"),
       ],
       Methods = [
         Restructure("SetDataBinding", "DataSource is the table DataMember names."),

@@ -119,6 +119,31 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_AGridsColumnAndRowChangedEvents_Then_EveryOneHasAMapping() {
+    string[] carried = [
+      "AutoSizeColumnModeChanged", "ColumnContextMenuStripChanged", "ColumnDataPropertyNameChanged", "ColumnDefaultCellStyleChanged",
+      "ColumnMinimumWidthChanged", "ColumnSortModeChanged", "ColumnStateChanged", "ColumnToolTipTextChanged",
+      "RowDefaultCellStyleChanged", "RowErrorTextChanged", "RowHeightChanged", "RowStateChanged",
+    ];
+    string[] unsupported = [
+      "CellContextMenuStripChanged", "CellErrorTextChanged", "CellStateChanged", "CellStyleChanged", "CellStyleContentChanged", "CellToolTipTextChanged",
+      "ColumnHeaderCellChanged", "RowHeaderCellChanged", "RowContextMenuStripChanged", "RowMinimumHeightChanged",
+      "RowDirtyStateNeeded", "RowHeightInfoNeeded", "RowHeightInfoPushed",
+    ];
+
+    Assert.Multiple(() => {
+      foreach (var member in carried)
+        Assert.That(Mapping.FindEvent("DataGridView", member)?.Kind, Is.EqualTo(WinFormsMemberKind.Same), member);
+      foreach (var member in new[] { "ColumnDividerWidthChanged", "RowDividerHeightChanged", "RowUnshared" })
+        Assert.That(Mapping.FindEvent("DataGridView", member)?.Kind, Is.EqualTo(WinFormsMemberKind.Drop), member);
+      foreach (var member in unsupported)
+        Assert.That(Mapping.FindEvent("DataGridView", member)?.Kind, Is.EqualTo(WinFormsMemberKind.Unsupported), member);
+      Assert.That(Mapping.FindEvent("DataGrid", "DataSourceChanged")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "DataGridView raises it now");
+      Assert.That(Mapping.FindEvent("DataGrid", "ReadOnlyChanged")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "DataGridView raises it now");
+    });
+  }
+
+  [Test]
   public void Given_AVirtualGridsCellValueEvents_Then_TheyCarryOver() {
     foreach (var member in new[] { "CellValueNeeded", "CellValuePushed", "NewRowNeeded" })
       Assert.That(Mapping.FindEvent("DataGridView", member)!.Note, Does.Contain("VirtualMode").Or.Contain("virtual"), member);

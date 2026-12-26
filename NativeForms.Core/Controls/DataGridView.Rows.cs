@@ -43,6 +43,7 @@ public partial class DataGridView {
     public bool AnyStyle;
     public bool AnyResizable;
     public object? ResizeItem;
+    public int ResizeIndex;
     public int ResizeStart;
     public int ResizeStartHeight;
 
@@ -517,6 +518,7 @@ public partial class DataGridView {
 
     var state = this.RowSettings;
     state.ResizeItem = item;
+    state.ResizeIndex = this.GetHandler(_rowHeightChangedEvent) is null ? -1 : this.Items.IndexOf(item);
     state.ResizeStart = e.Y;
     state.ResizeStartHeight = height;
     return true;
@@ -558,6 +560,7 @@ public partial class DataGridView {
 
     extras.Height = height;
     this.OnRowLayoutChanged();
+    this.ReportRowHeightChanged(state.ResizeIndex);
     return true;
   }
 

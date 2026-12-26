@@ -373,7 +373,13 @@ public partial class DataGridView {
     if (this.Backend is not { } backend || !this.TryGetRowItem(rowIndex, out var item) || item is null)
       return;
 
-    this.RowExtrasFor(item).Height = this.ContentRowHeight(item, rowIndex, backend);
+    var extras = this.RowExtrasFor(item);
+    var height = this.ContentRowHeight(item, rowIndex, backend);
+    if (extras.Height == height)
+      return;
+
+    extras.Height = height;
     this.OnRowLayoutChanged();
+    this.ReportRowHeightChanged(rowIndex);
   }
 }

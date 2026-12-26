@@ -1142,14 +1142,17 @@ strategy (may differ per platform; note exceptions inline).
         (`DataGridViewPaintEventsTests`), [x] the WinForms notification events (#450): `CellEnter`/`CellLeave`/`RowEnter`/
         `RowLeave`, `CellToolTipTextNeeded`, `CellContextMenuStripNeeded`/`RowContextMenuStripNeeded` with the column's
         `ContextMenuStrip`, `Scroll`, the settings' `…Changed` events and `ColumnAdded`/`ColumnRemoved`/`ColumnWidthChanged`/
-        `ColumnNameChanged`/`ColumnDisplayIndexChanged` (`DataGridViewNotificationEventsTests`), [x] full merged rows
+        `ColumnNameChanged`/`ColumnDisplayIndexChanged` (`DataGridViewNotificationEventsTests`), [x] the column and row
+        `…Changed` events (#450): `AutoSizeColumnModeChanged`, `ColumnStateChanged`, `RowStateChanged`, `RowHeightChanged`
+        and their siblings (`DataGridViewBandEventsTests`), [x] full merged rows
         (`FullRowTextSelector`: one full-width cell, skipped by navigation/selection/editing)
   - [~] Virtualized rows (millions of rows, constant memory) [x] done — holds with all
         presentation selectors active (bounded-ops test at 100k); [x] column resize (header
         divider drag + `AllowUserToResizeColumns` + per-column `AutoSizeMode` over the visible
         window); [x] frozen columns (leading pinned run over a clipped scrolled run), [x] frozen rows
         (#450: `DataGridViewRow.Frozen` pins the leading display rows; `DataGridViewFrozenRowsTests`), [x] WinForms'
-        cell-valued virtual mode (#450: `CellValueNeeded`, `CellValuePushed`, `NewRowNeeded`; `DataGridViewVirtualCellsTests`)
+        cell-valued virtual mode (#450: `CellValueNeeded`, `CellValuePushed`, `NewRowNeeded`; a million rows scrolled to
+        the end ask for the visible rows only and repaint without allocating; `DataGridViewVirtualCellsTests`)
   - [~] [x] `DataSource`/`ObservableList<object?>` one-way binding via reflection-free `ValueSelector`,
         [x] cell editing (hosted editors, F2/double-click/typing, commit/cancel semantics incl.
         scroll-out commit), [x] validation (`CellValidating` veto) done; [x] formatting beyond

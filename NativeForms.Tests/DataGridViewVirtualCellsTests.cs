@@ -51,6 +51,40 @@ internal sealed class DataGridViewVirtualCellsTests {
   }
 
   [Test]
+  public void Given_a_million_rows_scrolled_to_the_end_Then_only_the_visible_rows_ask_and_a_repaint_allocates_nothing() {
+    var grid = new DataGridView { Bounds = new(0, 0, 300, 110), VirtualMode = true, MakesFirstCellCurrent = false }.Classic();
+    grid.RowHeight = 22;
+    grid.ColumnHeaderHeight = 22;
+    grid.Columns.Add("A", "A");
+    grid.Columns.Add("B", "B");
+    grid.RowCount = 1_000_000;
+    var asked = new HashSet<int>(16);
+    var recording = true;
+    grid.CellValueNeeded += (_, e) => {
+      if (recording)
+        asked.Add(e.RowIndex);
+      e.Value = "cell";
+    };
+    var canvas = Realize(grid);
+    grid.TopRow = grid.RowCount - 1;
+
+    canvas.RaisePaint();
+    recording = false;
+    var graphics = new NullGraphics();
+    canvas.RaisePaint(graphics); // warm-up
+    var before = GC.GetAllocatedBytesForCurrentThread();
+    canvas.RaisePaint(graphics);
+    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+
+    Assert.Multiple(() => {
+      Assert.That(asked, Is.All.GreaterThanOrEqualTo(999_990), "only the rows at the end are asked for");
+      Assert.That(asked, Has.Count.InRange(1, 6), "no more rows than fit, plus the one cut off");
+      Assert.That(asked, Does.Contain(999_999), "the last row shows");
+      Assert.That(bytes, Is.Zero, $"{bytes} bytes to repaint a million-row virtual grid");
+    });
+  }
+
+  [Test]
   public void A_cell_asks_again_on_every_paint_so_changed_data_shows_after_a_repaint() {
     var store = new Dictionary<(int, int), object?>();
     var grid = MakeGrid(store);
