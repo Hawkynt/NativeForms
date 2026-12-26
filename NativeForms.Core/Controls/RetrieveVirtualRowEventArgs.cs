@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="DataGridView.VirtualMode"/>; the handler assigns <see cref="Item"/>.</summary>
 public sealed class RetrieveVirtualRowEventArgs(int rowIndex) : EventArgs {
   /// <summary>The zero-based model index of the row being fetched.</summary>
-  public int RowIndex { get; } = rowIndex;
+  public int RowIndex { get; private set; } = rowIndex;
 
   /// <summary>Set by the handler to the object the row's cells read through the column selectors.</summary>
   public object? Item { get; set; }
@@ -13,4 +13,11 @@ public sealed class RetrieveVirtualRowEventArgs(int rowIndex) : EventArgs {
   /// = -1) when <see cref="RowIndex"/> is past the end, so the grid stops probing and fixes its extent.
   /// Leaving <see cref="Item"/> null has the same effect.</summary>
   public bool EndOfRows { get; set; }
+
+  /// <summary>Readies the instance for the next row, so one serves every probe of a paint.</summary>
+  internal void Reset(int rowIndex) {
+    this.RowIndex = rowIndex;
+    this.Item = null;
+    this.EndOfRows = false;
+  }
 }

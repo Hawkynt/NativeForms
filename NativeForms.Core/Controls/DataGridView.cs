@@ -1087,10 +1087,25 @@ public partial class DataGridView : OwnerDrawnControl {
       return true;
     }
 
-    var probe = new RetrieveVirtualRowEventArgs(modelIndex);
-    this.RetrieveVirtualRow?.Invoke(this, probe);
+    var pipeline = this.Pipeline;
+    var shared = !pipeline.VirtualRowProbeBusy;
+    var probe = shared ? pipeline.VirtualRowProbe ??= new(modelIndex) : new RetrieveVirtualRowEventArgs(modelIndex);
+    probe.Reset(modelIndex);
+    bool endOfRows;
+    try {
+      pipeline.VirtualRowProbeBusy = true;
+      this.RetrieveVirtualRow?.Invoke(this, probe);
+      (item, endOfRows) = (probe.Item, probe.EndOfRows);
+    } finally {
+      if (shared) {
+        pipeline.VirtualRowProbeBusy = false;
+        probe.Item = null; // hold no row past its probe
+      }
+    }
+
     if (this.UnknownVirtualSize) {
-      if (probe.EndOfRows || probe.Item is null) {
+      if (endOfRows || item is null) {
+        item = null;
         _virtualCountFinal = true;
         _virtualDiscovered = modelIndex;
         return false;
@@ -1100,8 +1115,7 @@ public partial class DataGridView : OwnerDrawnControl {
         _virtualDiscovered = modelIndex + 1;
     }
 
-    item = probe.Item;
-    return probe.Item is not null || !this.UnknownVirtualSize;
+    return item is not null || !this.UnknownVirtualSize;
   }
 
   /// <summary>The row item at a model index, or <see langword="null"/> when it does not exist.</summary>

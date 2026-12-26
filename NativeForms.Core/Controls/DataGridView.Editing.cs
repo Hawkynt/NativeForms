@@ -40,6 +40,11 @@ public partial class DataGridView {
     public DataGridViewRowPrePaintEventArgs? RowPrePaint;
     public DataGridViewRowPostPaintEventArgs? RowPostPaint;
 
+    // Asked once per row a paint visits while RetrieveVirtualRow serves the rows; a handler that asks for another row
+    // while it serves one gets an instance of its own.
+    public RetrieveVirtualRowEventArgs? VirtualRowProbe;
+    public bool VirtualRowProbeBusy;
+
     // What has been typed into the open combo popup, for AutoComplete.
     public string? ComboTyped;
 

@@ -120,4 +120,41 @@ internal sealed class DataGridViewVirtualModeTests {
 
     Assert.That(texts[0], Does.Contain("\"R2\""), "the grid did not reorder rows it never fetched");
   }
+
+  [Test]
+  public void A_repaint_of_a_virtual_grid_allocates_nothing() {
+    var grid = MakeGrid(out _, out var canvas);
+    var rows = Enumerable.Range(0, 100_000).Select(static i => new Row("R" + i)).ToArray();
+    grid.VirtualRowCount = rows.Length;
+    grid.VirtualMode = true;
+    grid.RetrieveVirtualRow += (_, e) => e.Item = rows[e.RowIndex];
+    grid.TopRow = 50_000;
+
+    canvas.RaisePaint();
+    var graphics = new NullGraphics();
+    canvas.RaisePaint(graphics);
+    canvas.RaisePaint(graphics); // warm-up
+    var before = GC.GetAllocatedBytesForCurrentThread();
+    canvas.RaisePaint(graphics);
+    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+
+    Assert.That(bytes, Is.Zero, $"{bytes} bytes to repaint the rows RetrieveVirtualRow serves");
+  }
+
+  [Test]
+  public void A_handler_that_reads_another_row_gets_both_rows_right() {
+    var grid = MakeGrid(out _, out var canvas);
+    grid.VirtualRowCount = 10;
+    grid.VirtualMode = true;
+    grid.RetrieveVirtualRow += (_, e) => {
+      if (e.RowIndex == 3)
+        _ = grid.Rows[4].Cells[0].Value; // asks for row 4 in the middle of serving row 3
+      e.Item = new Row("R" + e.RowIndex);
+    };
+
+    Assert.Multiple(() => {
+      Assert.That(grid.Rows[3].Cells[0].Value, Is.EqualTo("R3"));
+      Assert.That(grid.Rows[4].Cells[0].Value, Is.EqualTo("R4"));
+    });
+  }
 }
