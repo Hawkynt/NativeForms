@@ -846,6 +846,11 @@ data model is deliberately different, in service of trim-safety and constant mem
   `DataGridViewComboBoxEditingControl` that is not shown, with the cell's choices as `Items` and `SelectedIndex`
   following the pick (`SelectedIndexChanged` comes before the value is stored); setting `SelectedIndex` or
   `EditingControlFormattedValue` in code selects a choice that `CommitEdit` stores. Its `DropDownStyle` changes nothing.
+  Both take the cell style `EditingControlShowing`'s handlers leave through `ApplyCellStyleToEditingControl`,
+  and `EditingControlWantsInputKey` keeps the keys they use (the text box: Left/Right while the caret can move,
+  Home/End/Delete; the combo: the arrows, page keys and F4); `NotifyCurrentCellDirty` marks the edit dirty from code.
+- **`SharedRow` is the row view** (rows are never shared or unshared), and `AutoResizeRowHeadersWidth` sizes the row
+  header column once to the `HeaderCell` values, never narrower than the current-row marker needs.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
 - **`FilterButtonClick` has no WinForms counterpart** (WinForms headers carry no filter); it fires on the

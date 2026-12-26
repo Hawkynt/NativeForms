@@ -27,6 +27,10 @@ public sealed class DataGridViewRowCollection : IReadOnlyList<DataGridViewRow> {
     }
   }
 
+  /// <summary>The row at <paramref name="rowIndex"/>, as WinForms' <c>SharedRow</c>: rows are views, so this is
+  /// <see cref="this[int]"/>.</summary>
+  public DataGridViewRow SharedRow(int rowIndex) => this[rowIndex];
+
   /// <summary>Adds an empty unbound row before the new row and returns its index.</summary>
   public int Add() => _grid.AddRows(-1, 1, values: null);
 
