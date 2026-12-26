@@ -33,7 +33,7 @@ internal sealed class LoopBackend : IPlatformBackend {
   public IRichTextBoxPeer CreateRichTextBox() => throw new NotSupportedException();
   public ICanvasPeer CreateCanvas() => throw new NotSupportedException();
   public IPopupPeer CreatePopup(IWindowPeer? owner) => throw new NotSupportedException();
-  public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb) => throw new NotSupportedException();
+  public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb) => new LoopImage(width, height, argb.ToArray());
   public ITimerPeer CreateTimer() => throw new NotSupportedException();
   public INotifyIconPeer CreateNotifyIcon() => throw new NotSupportedException();
   public Size GetScreenSize() => new(1920, 1080);
@@ -70,6 +70,22 @@ internal abstract class LoopPeer : IControlPeer {
 }
 
 /// <summary>A window whose <see cref="Close"/> runs the veto and raises <see cref="Closed"/>, as the native close does.</summary>
+/// <summary>An image that keeps its pixels, so a test reads back what a converted program drew.</summary>
+internal sealed class LoopImage(int width, int height, int[] pixels) : IImage {
+  public int Width => width;
+  public int Height => height;
+  public int[] Pixels => pixels;
+
+  public bool TryCopyPixels(Span<int> argb) {
+    if (argb.Length < pixels.Length)
+      return false;
+    pixels.CopyTo(argb);
+    return true;
+  }
+
+  public void Dispose() { }
+}
+
 internal sealed class LoopWindowPeer : LoopPeer, IWindowPeer {
   public event EventHandler? Closed;
   public event EventHandler<System.ComponentModel.CancelEventArgs>? CloseRequested;

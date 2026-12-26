@@ -27,10 +27,10 @@ in its baseline (48 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 655 | 6,446 | 113,248 |
+| mapped | 662 | 6,537 | 113,361 |
 | rewritten | 3 | 471 | 2,436 |
-| out of scope | 38 | 291 | 92 |
-| missing | 591 | 5,668 | 1,804 |
+| out of scope | 38 | 300 | 92 |
+| missing | 584 | 5,568 | 1,691 |
 | **all** | 1,287 | 12,876 | 117,580 |
 
 The mapped uses include 205 of members missing on their declaring type's counterpart, used through a derived type whose counterpart has them (`Control.ClientSize` on a `UserControl`).
@@ -46,7 +46,6 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `TreeNode.Name` | 72 | 2 | Lists, trees and image lists (#765) |  |
 | `TreeNode..ctor(string, int, int)` | 55 | 1 | Lists, trees and image lists (#765) | NativeForms' constructors take other arguments |
 | `Font.Height` | 54 | 4 | GDI+ drawing, imaging and fonts (#768) | `Drawing.Font` has no such member |
-| `Imaging.ImageAttributes` | 36 | 3 | GDI+ drawing, imaging and fonts (#768) | Colour matrices and remapping have no counterpart. |
 | `Control.ClientSize` | 35 | 6 | Control, form and layout members (#770) | NativeForms has it only on `Form`, `PrintPreviewDialog`, `ThreadExceptionDialog`, `UserControl` |
 | `Control.Region` | 31 | 1 | Control, form and layout members (#770) |  |
 | `Image.Clone()` | 30 | 3 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
@@ -55,11 +54,9 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `Image.FromFile(string)` | 22 | 3 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `FontFamily` | 21 | 4 | GDI+ drawing, imaging and fonts (#768) | Fonts are a family name, a size and a style; use the family's name. |
 | `Control.OnCreateControl()` | 20 | 2 | Control, form and layout members (#770) |  |
-| `Imaging.ColorMap` | 19 | 3 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `RichTextBox.SelectedRtf` | 19 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `DragEventArgs.DropImageType` | 18 | 1 | Drag and drop and the clipboard (#764) |  |
 | `ImageList.Images` | 18 | 4 | Lists, trees and image lists (#765) |  |
-| `Imaging.ImageAttributes..ctor()` | 17 | 3 | GDI+ drawing, imaging and fonts (#768) | Colour matrices and remapping have no counterpart. |
 | `DropImageType` | 16 | 1 | Drag and drop and the clipboard (#764) | no `DropImageType` in NativeForms |
 | `RichTextBoxStreamType` | 16 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) | no `RichTextBoxStreamType` in NativeForms |
 | `ToolStripProfessionalRenderer.ColorTable` | 16 | 1 | ToolStrip, menus and their renderers (#761) |  |
@@ -93,12 +90,15 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `Bitmap..ctor(Image)` | 8 | 3 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `BufferedGraphics.Render()` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
 | `IDeviceContext` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
+| `Imaging.PixelFormat` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
+| `Imaging.PixelFormat.Format32bppArgb` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
+| `DataGridViewColumn.CellTemplate` | 8 | 1 | DataGridView (#715) | unsupported in the mapping: The grid keeps no cell objects; the column's Kind and selectors stand for the template. |
 
 ## Missing groups
 
 | Group | Issue | Types | Members | Uses |
 | --- | --- | ---: | ---: | ---: |
-| GDI+ drawing, imaging and fonts | #768 | 115 | 1,271 | 598 |
+| GDI+ drawing, imaging and fonts | #768 | 108 | 1,171 | 485 |
 | Control, form and layout members | #770 | 45 | 364 | 290 |
 | Lists, trees and image lists | #765 | 54 | 347 | 260 |
 | ToolStrip, menus and their renderers | #761 | 42 | 479 | 175 |
@@ -123,6 +123,7 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | Win32 interop structures for P/Invoke | 2 | 15 | 0 |
 | Win32 window class and style bits; each backend creates its own native widgets | 1 | 14 | 16 |
 | Win32 window subclassing; a NativeForms control has no window procedure of its own to replace | 1 | 13 | 16 |
+| CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB | 0 | 9 | 0 |
 | binary serialization, obsolete in .NET (SYSLIB0051) | 0 | 4 | 0 |
 | COM OLE initialization of the UI thread; no backend needs it | 0 | 1 | 0 |
 
@@ -884,41 +885,39 @@ Missing (2): every member
 
 #### `ColorAdjustType` (3)
 
-missing: not in the GDI+ table; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.ColorAdjustType`
 
-Missing (7): every member; used: `Bitmap` (2), `Default` (1)
+Mapped (7): every member; used: `Bitmap` (2), `Default` (1)
 
 #### `ColorChannelFlag`
 
-missing: not in the GDI+ table; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.ColorChannelFlag`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `ColorMap` (19)
 
-missing: not in the GDI+ table; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.ColorMap`
 
-Missing (3): every member; used: `.ctor()` (8), `NewColor` (8), `OldColor` (8)
+Mapped (3): every member; used: `.ctor()` (8), `NewColor` (8), `OldColor` (8)
 
 #### `ColorMapType`
 
-missing: not in the GDI+ table; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.ColorMapType`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `ColorMatrix`
 
-missing: Colour matrices have no counterpart.; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.ColorMatrix`
 
-Missing (29):
-
-- `.ctor()`, `.ctor(float[][])`, `.ctor(params ReadOnlySpan<float>)`, `Matrix00`, `Matrix01`, `Matrix02`, `Matrix03`, `Matrix04`, `Matrix10`, `Matrix11`, `Matrix12`, `Matrix13`, `Matrix14`, `Matrix20`, `Matrix21`, `Matrix22`, `Matrix23`, `Matrix24`, `Matrix30`, `Matrix31`, `Matrix32`, `Matrix33`, `Matrix34`, `Matrix40`, `Matrix41`, `Matrix42`, `Matrix43`, `Matrix44`, `this[int, int]`: Colour matrices have no counterpart.
+Mapped (29): every member
 
 #### `ColorMatrixFlag`
 
-missing: not in the GDI+ table; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.ColorMatrixFlag`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `ColorMode`
 
@@ -988,11 +987,13 @@ Missing (5): every member
 
 #### `ImageAttributes` (36)
 
-missing: Colour matrices and remapping have no counterpart.; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.ImageAttributes`
 
-Missing (51):
+Out of scope (9):
 
-- `.ctor()` (17), `ClearBrushRemapTable()`, `ClearColorKey()`, `ClearColorKey(ColorAdjustType)`, `ClearColorMatrix()`, `ClearColorMatrix(ColorAdjustType)`, `ClearGamma()`, `ClearGamma(ColorAdjustType)`, `ClearNoOp()`, `ClearNoOp(ColorAdjustType)`, `ClearOutputChannel()`, `ClearOutputChannel(ColorAdjustType)`, `ClearOutputChannelColorProfile()`, `ClearOutputChannelColorProfile(ColorAdjustType)`, `ClearRemapTable()`, `ClearRemapTable(ColorAdjustType)`, `ClearThreshold()`, `ClearThreshold(ColorAdjustType)`, `Clone()`, `Dispose()` (2), `GetAdjustedPalette(ColorPalette, ColorAdjustType)`, `SetBrushRemapTable(params ColorMap[])`, `SetBrushRemapTable(params ReadOnlySpan<(Color OldColor, Color NewColor)>)`, `SetBrushRemapTable(params ReadOnlySpan<ColorMap>)`, `SetColorKey(Color, Color)`, `SetColorKey(Color, Color, ColorAdjustType)` (3), `SetColorMatrices(ColorMatrix, ColorMatrix)`, `SetColorMatrices(ColorMatrix, ColorMatrix, ColorMatrixFlag)`, `SetColorMatrices(ColorMatrix, ColorMatrix, ColorMatrixFlag, ColorAdjustType)`, `SetColorMatrix(ColorMatrix)`, `SetColorMatrix(ColorMatrix, ColorMatrixFlag)`, `SetColorMatrix(ColorMatrix, ColorMatrixFlag, ColorAdjustType)`, `SetGamma(float)`, `SetGamma(float, ColorAdjustType)`, `SetNoOp()`, `SetNoOp(ColorAdjustType)`, `SetOutputChannel(ColorChannelFlag)`, `SetOutputChannel(ColorChannelFlag, ColorAdjustType)`, `SetOutputChannelColorProfile(string)`, `SetOutputChannelColorProfile(string, ColorAdjustType)`, `SetRemapTable(ColorAdjustType, params ReadOnlySpan<(Color OldColor, Color NewColor)>)`, `SetRemapTable(ColorAdjustType, params ReadOnlySpan<ColorMap>)`, `SetRemapTable(ColorMap[], ColorAdjustType)`, `SetRemapTable(params ColorMap[])` (6), `SetRemapTable(params ReadOnlySpan<(Color OldColor, Color NewColor)>)`, `SetRemapTable(params ReadOnlySpan<ColorMap>)`, `SetThreshold(float)`, `SetThreshold(float, ColorAdjustType)`, `SetWrapMode(WrapMode)`, `SetWrapMode(WrapMode, Color)`, `SetWrapMode(WrapMode, Color, bool)`: Colour matrices and remapping have no counterpart.
+- `ClearOutputChannel()`, `ClearOutputChannel(ColorAdjustType)`, `ClearOutputChannelColorProfile()`, `ClearOutputChannelColorProfile(ColorAdjustType)`, `GetAdjustedPalette(ColorPalette, ColorAdjustType)`, `SetOutputChannel(ColorChannelFlag)`, `SetOutputChannel(ColorChannelFlag, ColorAdjustType)`, `SetOutputChannelColorProfile(string)`, `SetOutputChannelColorProfile(string, ColorAdjustType)`: CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB
+
+Mapped (42): `.ctor()` (17), `ClearBrushRemapTable()`, `ClearColorKey()`, `ClearColorKey(ColorAdjustType)`, `ClearColorMatrix()`, `ClearColorMatrix(ColorAdjustType)`, `ClearGamma()`, `ClearGamma(ColorAdjustType)`, `ClearNoOp()`, `ClearNoOp(ColorAdjustType)`, `ClearRemapTable()`, `ClearRemapTable(ColorAdjustType)`, `ClearThreshold()`, `ClearThreshold(ColorAdjustType)`, `Clone()`, `Dispose()` (2), `SetBrushRemapTable(params ColorMap[])`, `SetBrushRemapTable(params ReadOnlySpan<(Color OldColor, Color NewColor)>)`, `SetBrushRemapTable(params ReadOnlySpan<ColorMap>)`, `SetColorKey(Color, Color)`, `SetColorKey(Color, Color, ColorAdjustType)` (3), `SetColorMatrices(ColorMatrix, ColorMatrix)`, `SetColorMatrices(ColorMatrix, ColorMatrix, ColorMatrixFlag)`, `SetColorMatrices(ColorMatrix, ColorMatrix, ColorMatrixFlag, ColorAdjustType)`, `SetColorMatrix(ColorMatrix)`, `SetColorMatrix(ColorMatrix, ColorMatrixFlag)`, `SetColorMatrix(ColorMatrix, ColorMatrixFlag, ColorAdjustType)`, `SetGamma(float)`, `SetGamma(float, ColorAdjustType)`, `SetNoOp()`, `SetNoOp(ColorAdjustType)`, `SetRemapTable(ColorAdjustType, params ReadOnlySpan<(Color OldColor, Color NewColor)>)`, `SetRemapTable(ColorAdjustType, params ReadOnlySpan<ColorMap>)`, `SetRemapTable(ColorMap[], ColorAdjustType)`, `SetRemapTable(params ColorMap[])` (6), `SetRemapTable(params ReadOnlySpan<(Color OldColor, Color NewColor)>)`, `SetRemapTable(params ReadOnlySpan<ColorMap>)`, `SetThreshold(float)`, `SetThreshold(float, ColorAdjustType)`, `SetWrapMode(WrapMode)`, `SetWrapMode(WrapMode, Color)`, `SetWrapMode(WrapMode, Color, bool)`
 
 #### `ImageCodecFlags`
 

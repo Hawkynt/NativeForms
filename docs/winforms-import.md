@@ -2106,7 +2106,7 @@ same way, and the project references the package only when converted drawing is 
 | --- | ---: | ---: | ---: | --- |
 | shapes | 13 | 34 | 19 | – |
 | text | 11 | 15 | 5 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection` |
-| images | 4 | 15 | 4 | `ImageAttributes`, `ColorMatrix` |
+| images | 11 | 33 | 9 | – |
 | transforms | 3 | 36 | 17 | `CoordinateSpace` |
 | clipping | 2 | 22 | 9 | – |
 | paths | 2 | 30 | 11 | – |
@@ -2256,9 +2256,32 @@ same way, and the project references the package only when converted drawing is 
   - unsupported:
     - `GetStockIcon`: The stock icon catalogue of Windows; the ten SystemIcons properties cover the standard ones.
 
-- `System.Drawing.Imaging.ImageAttributes` → unsupported: Colour matrices and remapping have no counterpart.
+- `System.Drawing.Imaging.ImageAttributes` → `Hawkynt.NativeForms.WinForms.Drawing.ImageAttributes`: DrawImage with attributes recolours the image's pixels first, in GDI+'s order: colour key, remap table, colour matrices (SkipGrays, AltGrays), gamma, threshold; per ColorAdjustType, an image taking its Bitmap settings over the default ones. The recoloured copy is kept until the image or a setting changes. The wrap mode is kept; images are drawn clamped to their edges.
+  - mapped: `ClearBrushRemapTable`, `ClearColorKey`, `ClearColorMatrix`, `ClearGamma`, `ClearNoOp`, `ClearRemapTable`, `ClearThreshold`, `Clone`, `Dispose`, `SetBrushRemapTable`, `SetColorKey`, `SetColorMatrices`, `SetColorMatrix`, `SetGamma`, `SetNoOp`, `SetRemapTable`, `SetThreshold`, `SetWrapMode`
+  - unsupported:
+    - `SetOutputChannel`: CMYK output channels and ICC colour profiles have no counterpart: every backend draws in RGB.
+    - `ClearOutputChannel`: CMYK output channels and ICC colour profiles have no counterpart: every backend draws in RGB.
+    - `SetOutputChannelColorProfile`: CMYK output channels and ICC colour profiles have no counterpart: every backend draws in RGB.
+    - `ClearOutputChannelColorProfile`: CMYK output channels and ICC colour profiles have no counterpart: every backend draws in RGB.
+    - `GetAdjustedPalette`: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
 
-- `System.Drawing.Imaging.ColorMatrix` → unsupported: Colour matrices have no counterpart.
+- `System.Drawing.Imaging.ColorMatrix` → `Hawkynt.NativeForms.WinForms.Drawing.ColorMatrix`: Applied in 1/256 steps, as GDI+ does.
+  - mapped: every member
+
+- `System.Drawing.Imaging.ColorMap` → `Hawkynt.NativeForms.WinForms.Drawing.ColorMap`
+  - mapped: every member
+
+- `System.Drawing.Imaging.ColorMapType` → `Hawkynt.NativeForms.WinForms.Drawing.ColorMapType`
+  - mapped: every member
+
+- `System.Drawing.Imaging.ColorMatrixFlag` → `Hawkynt.NativeForms.WinForms.Drawing.ColorMatrixFlag`
+  - mapped: every member
+
+- `System.Drawing.Imaging.ColorAdjustType` → `Hawkynt.NativeForms.WinForms.Drawing.ColorAdjustType`
+  - mapped: every member
+
+- `System.Drawing.Imaging.ColorChannelFlag` → `Hawkynt.NativeForms.WinForms.Drawing.ColorChannelFlag`: Named only; SetOutputChannel has no counterpart.
+  - mapped: every member
 
 - `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member
