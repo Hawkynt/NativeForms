@@ -1,3 +1,5 @@
+using Hawkynt.NativeForms.Drawing;
+
 namespace Hawkynt.NativeForms;
 
 /// <summary>
@@ -10,13 +12,24 @@ namespace Hawkynt.NativeForms;
 /// a <see cref="Footer"/> row under its items and a title image from <see cref="ListView.GroupImageList"/> —
 /// the Vista-era group features, owner-drawn in the theme on every platform.
 /// </summary>
-public sealed class ListViewGroup {
+public sealed partial class ListViewGroup {
   /// <summary>Creates a group with an empty header.</summary>
   public ListViewGroup() { }
 
   /// <summary>Creates a group with the given header caption.</summary>
   /// <param name="header">The caption shown in the group's header row.</param>
   public ListViewGroup(string header) => this.Header = header;
+
+  /// <summary>Creates a group with the given key and header caption, as WinForms' <c>ListViewGroup(string, string)</c>.</summary>
+  /// <param name="key">The group's <see cref="Name"/>.</param>
+  /// <param name="headerText">The caption shown in the group's header row.</param>
+  public ListViewGroup(string? key, string? headerText) {
+    this.Name = key!;
+    this.Header = headerText!;
+  }
+
+  /// <summary>Creates a group with the given header caption and its alignment.</summary>
+  public ListViewGroup(string header, ContentAlignment headerAlignment) : this(header) => this.HeaderAlignment = headerAlignment;
 
   /// <summary>The caption shown in the group's header row.</summary>
   public string Header {

@@ -200,13 +200,20 @@ the constructors `ListViewSubItem()` and `ListViewSubItem(ListViewItem owner, st
 
 ### ListViewGroup
 
-Constructors: `ListViewGroup()`, `ListViewGroup(string header)`.
+Constructors: `ListViewGroup()`, `ListViewGroup(string header)`, and WinForms' `ListViewGroup(string key, string headerText)`
+and `ListViewGroup(string header, ContentAlignment headerAlignment)` (WinForms' `HorizontalAlignment`, which the importer
+maps). `Groups.Add(string key, string headerText)` appends a new keyed group, as in WinForms.
 
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `CollapsedState` | `ListViewGroupCollapsedState` | `Default` | `Default` shows no collapse glyph; `Expanded`/`Collapsed` show one, and `Collapsed` hides the group's items. |
 | `Footer` | `string` | `""` | A line shown below the group's items. |
+| `FooterAlignment` | `ContentAlignment` | `MiddleLeft` | Where the footer text sits across its row; only the column counts. |
 | `Header` | `string` | `""` | The caption shown in the group's header row. |
+| `HeaderAlignment` | `ContentAlignment` | `MiddleLeft` | Where the caption and its subtitle sit across the header row (left, centred or right); only the column counts. |
+| `Items` | `GroupItemCollection` (get) | empty | The items of the group's list that are in the group, in list order. `Add`/`AddRange` put an item in the group (`ListViewItem.Group`), `Remove`/`Clear` take it out; an item still has to be in the list's `Items` to show, and a group in no list counts none (WinForms keeps its own list). |
+| `ListView` | `ListView?` (get) | `null` | The list the group is one of the `Groups` of. |
+| `Name` | `string` | `""` | The group's key; never painted. |
 | `Subtitle` | `string` | `""` | Greyed text after the caption. |
 | `Tag` | `object?` | `null` | Arbitrary caller data. |
 | `TaskLink` | `string` | `""` | A link at the header's trailing edge; a click raises `GroupTaskLinkClick`. |
