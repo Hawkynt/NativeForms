@@ -129,6 +129,11 @@ internal static partial class WinFormsApiCoverage {
       return "the Win32 WM_COMMAND notification reflected to the list box; a NativeForms list box raises its events itself";
     if (name == Forms + "TreeView" && member.Name is "GetItemRenderStyles")
       return "the Win32 custom-draw hook (NM_CUSTOMDRAW) for a node's colours and font; set the node's ForeColor, BackColor and NodeFont, or draw it in DrawNode";
+    if (name is Forms + "ListBox" or Forms + "ComboBox" && member.Name is "AddItemsCore")
+      return "obsolete in WinForms since .NET Framework 2.0, with no replacement; `Items.AddRange` adds items";
+    if (name == Forms + "ListBox" && member.Name is "CreateItemCollection"
+        || name == Forms + "ListBox.ObjectCollection" && member is IMethodSymbol { MethodKind: MethodKind.Constructor })
+      return "a subclass's own item collection; a NativeForms list box owns one observable `Items` list, which a subclass follows through its `ListChanged`";
     if (name == Forms + "ImageListStreamer" && member.Name is "Dispose")
       return "a NativeForms image list has no stream object: the designer's `ImageStream` resource becomes the list's images";
     if (name == Forms + "Application" && member.Name is "OleRequired")
