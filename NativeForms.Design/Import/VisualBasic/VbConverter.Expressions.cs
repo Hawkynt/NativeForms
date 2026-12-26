@@ -508,6 +508,10 @@ internal sealed partial class VbConverter {
       return new(callee.AsPrimary + "(" + string.Join(", ", args.Select(a => a.Text)) + ")");
     }
 
+    // CallByName(o, "Name", CallType.Get / Method, …) with a literal name is the member access it stands for.
+    if (this.CallByName(invocation) is { Type: "GET" or "METHOD" } byName)
+      return this.Expr(byName.Member);
+
     // A VB runtime function called unqualified (Mid, Len, MsgBox) or through its module (Strings.Left).
     if (this.RuntimeFunction(target) is { } function) {
       var args = arguments.Select(a => a.Value is null ? new CsExpr("") : this.Expr(a.Value)).ToList();
@@ -587,6 +591,56 @@ internal sealed partial class VbConverter {
     var required = method.Parameters.Count(p => !p.Has("Optional") && !p.Has("ParamArray"));
     return arguments.Count >= required && (arguments.Count <= method.Parameters.Count || method.Parameters.Any(p => p.Has("ParamArray")));
   }
+
+  /// <summary>
+  /// <c>CallByName(o, "Name", type, args…)</c> with a literal member name: the member access it makes at run time,
+  /// as Visual Basic syntax, so that it converts as if written directly. <c>Get</c> reads the property (with its
+  /// arguments), <c>Method</c> calls it; for <c>Let</c> and <c>Set</c> <see cref="CallByNameResult.Member"/> is the
+  /// assignment target and <see cref="CallByNameResult.Value"/> the value. Null when the call is not of that form.
+  /// </summary>
+  private CallByNameResult? CallByName(VbInvocation invocation) {
+    if (this.RuntimeFunction(invocation.Target) is not { } function || !function.Equals("CallByName", StringComparison.OrdinalIgnoreCase)
+        || invocation.Arguments is not [{ Name: null, Value: { } receiver }, { Name: null, Value: VbLiteral { Token: { Kind: VbTokenKind.StringLiteral, Value: string name } literal } }, { Name: null, Value: { } kind }, ..]
+        || invocation.Arguments.Skip(3).Any(a => a.Name is not null || a.Value is null || a.LowerBound is not null)
+        || name.Length == 0 || !(char.IsLetter(name[0]) || name[0] == '_') || !name.All(c => char.IsLetterOrDigit(c) || c == '_')
+        || CallTypeOf(kind) is not { } type)
+      return null;
+    var token = new VbToken { Kind = VbTokenKind.Identifier, Start = literal.Start, Length = literal.Length, FullStart = literal.FullStart, Line = literal.Line, Column = literal.Column, Text = name, Identifier = name };
+    VbExpression member = Positioned(new VbMemberAccess(receiver, ".", token, null), invocation);
+    var rest = invocation.Arguments.Skip(3).ToList();
+    if (type is "LET" or "SET") {
+      if (rest.Count == 0)
+        return null;
+      if (rest.Count > 1)
+        member = Positioned(new VbInvocation(member, rest[..^1]), invocation);
+      return new(type, member, rest[^1].Value);
+    }
+    if (type == "METHOD" || rest.Count > 0)
+      member = Positioned(new VbInvocation(member, rest), invocation);
+    return new(type, member, null);
+
+    static T Positioned<T>(T node, VbNode at) where T : VbNode {
+      node.First = at.First;
+      node.Last = at.Last;
+      return node;
+    }
+  }
+
+  /// <summary><c>CallType.Get</c>, <c>vbGet</c> or the value of one (1 Method, 2 Get, 4 Let, 8 Set), upper-cased.</summary>
+  private static string? CallTypeOf(VbExpression kind) {
+    var member = kind switch {
+      VbMemberAccess { Operator: ".", Target: { } holder } access when (holder switch { VbName n => n.Identifier, VbMemberAccess m => m.Identifier, _ => "" })
+        .Equals("CallType", StringComparison.OrdinalIgnoreCase) => access.Identifier,
+      VbName { Identifier: var constant } when constant.StartsWith("vb", StringComparison.OrdinalIgnoreCase) => constant[2..],
+      VbLiteral { Token: { Kind: VbTokenKind.IntegerLiteral, Value: var value } } => System.Convert.ToInt64(value, System.Globalization.CultureInfo.InvariantCulture) switch {
+        1 => "Method", 2 => "Get", 4 => "Let", 8 => "Set", _ => null,
+      },
+      _ => null,
+    };
+    return member?.ToUpperInvariant() is "GET" or "LET" or "SET" or "METHOD" ? member.ToUpperInvariant() : null;
+  }
+
+  private sealed record CallByNameResult(string Type, VbExpression Member, VbExpression? Value);
 
   /// <summary>The runtime function an invocation target names, if it is one and nothing in scope hides it.</summary>
   private string? RuntimeFunction(VbExpression target) {

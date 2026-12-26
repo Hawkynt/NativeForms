@@ -98,6 +98,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `Error number` | `throw ProjectData.CreateProjectError(number)`, the exception the runtime maps the number to, with `Err` set |
 | XML literal `<a b=<%= x %>>text<%= y %></a>`, `<?xml …?>` document, `<!-- -->`, `<![CDATA[…]]>`, `<?pi …?>` | `new XElement("a", …)`, `XDocument`, `XComment`, `XCData`, `XProcessingInstruction`, built as Visual Basic builds them: whitespace-only text dropped, an attribute whose value is `Nothing` left out, `<a></a>` non-empty, prefixes resolved from the literal's `xmlns` attributes and `Imports <xmlns:p="…">` (declared on the root element) |
 | XML axis properties `x.<a>`, `x...<a>`, `x.@a`, `x.@a = v`; `GetXmlNamespace(p)` | `x.Elements(name)`, `x.Descendants(name)`, `(string)x.Attribute(name)`, `x.SetAttributeValue(name, v)` (removes the attribute for `Nothing`); `XNamespace.Get("…")`. Element names take the imported default namespace, attribute names only an explicit prefix. On a sequence of elements `.Value` and `.@a` act on its first element (`FirstOrDefault()?.Value`) and `(i)` is `ElementAtOrDefault(i)`, as in Visual Basic |
+| `CallByName(o, "Name", CallType.Get / Let / Set / Method, args…)` with a literal name | the member access itself: `o.Name`, `o.Name = value;`, `o.Name(args)`, converted as if written so (an indexed property becomes its accessor call or indexer) |
 | Comments, `'''` documentation comments, `#Region` | `//`, `///`, `#region` |
 
 The application framework (`MyType` `WindowsForms`, `My Project/Application.myapp` with `MySubMain`)
@@ -137,6 +138,10 @@ name the `.vb` line it came from as `convertedFrom`.
   Visual Basic. `My.Computer.Registry` becomes `Microsoft.Win32.Registry`, reported as Windows only.
 - **Runtime functions that rely on Windows or late binding** (`CreateObject`, `GetObject`, `CallByName`,
   `Shell`, `InputBox`, `GetSetting`, …) still call `Microsoft.VisualBasic.Interaction`, and are reported.
+  `CallByName` with a member name that is not a literal finds the member through reflection, and `CreateObject` /
+  `GetObject` make COM objects called through `IDispatch`: neither survives trimming or NativeAOT, and the report
+  says so, with the BCL replacement for common ProgIDs (`WScript.Shell`, `Scripting.FileSystemObject`, the XMLHTTP
+  objects, ADO).
 - Optional `Date` parameters default to `DateTime.MinValue`: C# has no date constants.
 - **`ByVal String` of a `Declare`**: Visual Basic hands it over as a buffer and copies what the function wrote
   back into the string; the `LibraryImport` passes it in only. A function that fills the string needs a

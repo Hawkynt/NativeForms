@@ -3929,6 +3929,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       value); an `On Error GoTo` handler may `Resume` at an exit label; `Err` is the runtime's, set and cleared as
       the Visual Basic compiler does. Results agree with the same code compiled by `vbc` (`VbConversionTests`;
       corpus `terraingen-vb`).
+- [x] Visual Basic `CallByName` with a literal member name becomes the typed member access (#620): `Get` reads,
+      `Let`/`Set` assign, `Method` calls, with the results vbc gives; `CallByName` with a computed name and
+      `CreateObject`/`GetObject` are reported as not trim/NativeAOT-safe, with replacements for common ProgIDs
+      (`VbConversionTests`).
 - [x] Visual Basic XML literals convert (#620): elements, documents, comments, CDATA sections and processing
       instructions with `<%= %>` holes become the LINQ to XML tree Visual Basic builds (whitespace-only text
       dropped, a `Nothing` attribute left out, `<a></a>` non-empty, `xmlns` and `Imports <xmlns:p>` prefixes

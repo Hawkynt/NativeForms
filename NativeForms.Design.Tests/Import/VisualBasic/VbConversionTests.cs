@@ -568,6 +568,81 @@ internal sealed class VbConversionTests {
     });
   }
 
+  [Test]
+  public void CallByName_with_a_literal_name_becomes_the_typed_member_access_with_the_results_of_Visual_Basic() {
+    // Expected output from vbc on the Visual Basic runtime.
+    var (cs, report) = VbTestConverter.Convert("""
+      Option Strict On
+      Option Infer On
+      Imports Microsoft.VisualBasic
+      Imports System.Collections.Generic
+      Public Class Box
+        Public Property Name As String = "box"
+        Public Items As New List(Of String)
+        Private _cells As New Dictionary(Of Integer, String)
+        Public Property Cell(index As Integer) As String
+          Get
+            Return If(_cells.ContainsKey(index), _cells(index), "-")
+          End Get
+          Set(value As String)
+            _cells(index) = value
+          End Set
+        End Property
+        Public Function Describe(prefix As String, count As Integer) As String
+          Return prefix & Name & count
+        End Function
+        Public Sub Clear()
+          Items.Clear()
+        End Sub
+      End Class
+      Public Module M
+        Public Function Run() As String
+          Dim b As New Box()
+          Dim s = CStr(CallByName(b, "Name", CallType.Get))
+          CallByName(b, "Name", CallType.Let, "crate")
+          s &= "|" & b.Name
+          CallByName(b.Items, "Add", CallType.Method, "one")
+          CallByName(b.Items, "Add", vbMethod, "two")
+          s &= "|" & b.Items.Count & "|" & CStr(CallByName(b, "Describe", CallType.Method, "#", 3))
+          CallByName(b, "Cell", CallType.Let, 2, "x")
+          s &= "|" & CStr(CallByName(b, "Cell", vbGet, 2)) & CStr(CallByName(b, "Cell", CallType.Get, 5))
+          CallByName(b, "Clear", CallType.Method)
+          s &= "|" & b.Items.Count
+          Return s
+        End Function
+      End Module
+      """);
+    Assert.Multiple(() => {
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("box|crate|2|#crate3|x-|0"), cs);
+      Assert.That(cs, Does.Not.Contain("CallByName"));
+      Assert.That(cs, Does.Contain("b.Name = \"crate\";"));
+      Assert.That(report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.Item + ": " + i.Detail), Is.Empty);
+    });
+  }
+
+  [Test]
+  public void Late_bound_runtime_helpers_that_stay_are_reported_as_not_AOT_safe() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Option Strict Off
+      Imports Microsoft.VisualBasic
+      Public Module M
+        Public Sub Run(o As Object, name As String)
+          CallByName(o, name, CallType.Method)
+          Dim shell = CreateObject("WScript.Shell")
+          Dim http = CreateObject("MSXML2.XMLHTTP")
+        End Sub
+      End Module
+      """);
+    var items = report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).ToList();
+    Assert.Multiple(() => {
+      Assert.That(items.Single(i => i.Item == "CallByName").Detail, Does.Contain("reflection").And.Contain("NativeAOT"));
+      Assert.That(items.Where(i => i.Item == "CreateObject").Select(i => i.Detail), Has.All.Contain("COM").And.All.Contain("NativeAOT"));
+      Assert.That(items.Single(i => i.Item == "CreateObject" && i.Line == 6).Detail, Does.Contain("Process.Start"));
+      Assert.That(items.Single(i => i.Item == "CreateObject" && i.Line == 7).Detail, Does.Contain("HttpClient"));
+      Assert.That(cs, Does.Contain("Interaction.CallByName(o, name, CallType.Method)"));
+    });
+  }
+
   // ---- Expressions ------------------------------------------------------------------------------------
 
   [Test]
