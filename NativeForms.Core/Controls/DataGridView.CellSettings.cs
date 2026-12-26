@@ -45,9 +45,12 @@ public partial class DataGridView {
     remove => this.RemoveHandler(_cellToolTipTextChangedEvent, value);
   }
 
-  /// <summary>A cell's own <see cref="DataGridViewCell.ReadOnly"/> changed.</summary>
+  /// <summary>A cell's own <see cref="DataGridViewCell.ReadOnly"/> changed, or it joined or left the selection on its own.</summary>
   public event EventHandler<DataGridViewCellStateChangedEventArgs>? CellStateChanged {
-    add => this.AddHandler(_cellStateChangedEvent, value);
+    add {
+      this.StartReportingSelection();
+      this.AddHandler(_cellStateChangedEvent, value);
+    }
     remove => this.RemoveHandler(_cellStateChangedEvent, value);
   }
 

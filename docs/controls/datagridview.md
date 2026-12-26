@@ -171,13 +171,13 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `ColumnWidthChanged`, `ColumnNameChanged`, `ColumnDisplayIndexChanged` | Raised after a column's `Width` (set, dragged or auto-sized), `Name` or `DisplayIndex` changed. |
 | `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnMinimumWidthChanged`, `ColumnSortModeChanged`, `ColumnToolTipTextChanged` | Raised after the column's matching setting took a different value; carry `Column`. |
 | `AutoSizeColumnModeChanged` | Raised after a column's `AutoSizeMode` changed; carries `Column` and `PreviousMode`. |
-| `ColumnStateChanged` | Raised after a column's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed; carries `Column` and `StateChanged`. |
+| `ColumnStateChanged` | Raised after a column's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed, and for each column a selection change selected or deselected (`Selected`); carries `Column` and `StateChanged`. |
 | `RowDefaultCellStyleChanged`, `RowErrorTextChanged`, `RowHeightChanged`, `RowContextMenuStripChanged`, `RowMinimumHeightChanged` | Raised after a row's `DefaultCellStyle`, `ErrorText`, `Height` (set, dragged or sized to its contents), `ContextMenuStrip` or `MinimumHeight` changed; carry `RowIndex` and `Item`. |
 | `RowHeightInfoNeeded` / `RowHeightInfoPushed` | Raised in `VirtualMode` or with a `DataSource`: a row's height is needed while `AutoSizeRowsMode` is `None` (set `Height`, `MinimumHeight`), or a row took a new height or minimum (set `Handled` to keep it yourself). |
 | `RowDirtyStateNeeded` | Raised in `VirtualMode` when `IsCurrentRowDirty` is read; set `Response`. |
 | `CellStyleChanged`, `CellErrorTextChanged`, `CellToolTipTextChanged`, `CellContextMenuStripChanged` | Raised after a cell's own `Style`, `ErrorText`, `ToolTipText` or `ContextMenuStrip` changed; carry `RowIndex` and `ColumnIndex`. |
-| `CellStateChanged` | Raised after a cell's own `ReadOnly` changed; carries `Cell` and `StateChanged`. |
-| `RowStateChanged` | Raised after a row's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed; carries `Row` and `StateChanged`. Freezing or thawing a row raises it for every row that changes with it. |
+| `CellStateChanged` | Raised after a cell's own `ReadOnly` changed, and for each cell selected or deselected on its own, not through its row or column (`Selected`); carries `Cell` and `StateChanged`. |
+| `RowStateChanged` | Raised after a row's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed, and for each row a selection change selected or deselected (`Selected`); carries `Row` and `StateChanged`. Freezing or thawing a row raises it for every row that changes with it. |
 | `CellParsing` | Raised after `CellValidating` accepted a text or masked-text edit, before it is stored; set `ParsingApplied` to store the converted `Value` through `ValueSetter`. |
 | `CellValidated` | Raised after an edit passed `CellValidating` and was stored, before `CellEndEdit`. |
 | `CellValueChanged` | Raised after the user changed a cell's value: an edit stored, a check toggled, a choice, day or colour picked, a cell pasted. |
@@ -829,8 +829,9 @@ data model is deliberately different, in service of trim-safety and constant mem
   the current cell moves, after a `RowValidating` veto had its say, and not when the grid gains or loses the focus.
   `CellToolTipTextNeeded`, `CellContextMenuStripNeeded` and `RowContextMenuStripNeeded` are raised for every grid,
   not only for a bound or virtual one.
-- **`ColumnStateChanged` and `RowStateChanged` report `Frozen`, `ReadOnly`, `Resizable` and `Visible`**; selecting a
-  column or a row raises `SelectionChanged` only; `CellStateChanged` reports a cell's own `ReadOnly`. Header cells are
+- **`ColumnStateChanged`, `RowStateChanged` and `CellStateChanged` report `Frozen`, `ReadOnly`, `Resizable`, `Visible`
+  and `Selected`**: a selection change reports what it deselected, then what it selected, before `SelectionChanged`,
+  from a snapshot the grid keeps only while one of them is handled. Header cells are
   views, so `ColumnHeaderCellChanged` and `RowHeaderCellChanged` are raised only when a header cell is assigned whole;
   `RowUnshared` is not raised;
   a style is a value assigned whole, so `CellStyleContentChanged` is not raised either. A row's `MinimumHeight` is

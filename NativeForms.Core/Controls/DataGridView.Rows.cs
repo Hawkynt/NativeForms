@@ -51,6 +51,12 @@ public partial class DataGridView {
 
     // The current row's item once a value of it was stored, until the row is left (IsCurrentRowDirty).
     public object? DirtyItem;
+
+    // The selection last reported through RowStateChanged, ColumnStateChanged and CellStateChanged, kept from the first
+    // subscription on, so a selection change reports what it selected and deselected.
+    public int[]? ReportedRows;
+    public DataGridViewColumn[]? ReportedColumns;
+    public long[]? ReportedCells;
     public object? ResizeItem;
     public int ResizeIndex;
     public int ResizeStart;

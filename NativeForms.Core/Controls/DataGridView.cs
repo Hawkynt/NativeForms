@@ -694,6 +694,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
   protected virtual void OnSelectionChanged(EventArgs e) {
     this.TrackSelectionOrder();
+    this.ReportSelectedStates();
     this.NotifyAccessibleCurrentCell();
     this.ReportCurrentCell();
     this.SelectionChanged?.Invoke(this, e);

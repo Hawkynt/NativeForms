@@ -1246,7 +1246,9 @@ strategy (may differ per platform; note exceptions inline).
         [x] a text cell edits in a `DataGridViewTextBoxEditingControl`, WinForms' `IDataGridViewEditingControl` over a
         `TextBox` (#715, `DataGridViewEditingControlTests`); [x] `DataGridViewColumn.HeaderCell` and `DataGridViewRow.HeaderCell`,
         views with the header's value, tip, style, menu and tag, the sort glyph, the row header's painted value, and
-        `ColumnHeaderCellChanged`/`RowHeaderCellChanged` (#715, `DataGridViewHeaderCellTests`)
+        `ColumnHeaderCellChanged`/`RowHeaderCellChanged` (#715, `DataGridViewHeaderCellTests`); [x] `RowStateChanged`,
+        `ColumnStateChanged` and `CellStateChanged` report `Selected` for what a selection change deselected and selected
+        (#715, `DataGridViewSelectedStateTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
