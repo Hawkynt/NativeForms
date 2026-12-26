@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 81
-members mapped: 1414
+members dropped: 82
+members mapped: 1418
 members not mapped: 36
-members unsupported: 101
-types mapped: 94
-types partial: 15
+members unsupported: 96
+types mapped: 95
+types partial: 14
 types unsupported: 9
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -96,11 +96,6 @@ member DataGridViewComboBoxEditingControl.EditingControlDataGridView: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlFormattedValue: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlRowIndex: not mapped
 member DataGridViewComboBoxEditingControl.EditingControlValueChanged: not mapped
-member DataGridViewImageColumn.Description: unsupported
-member DataGridViewImageColumn.Icon: unsupported
-member DataGridViewImageColumn.Image: unsupported
-member DataGridViewImageColumn.ImageLayout: unsupported
-member DataGridViewImageColumn.ValuesAreIcons: unsupported
 member DataGridViewTextBoxEditingControl.EditingControlDataGridView: not mapped
 member DataGridViewTextBoxEditingControl.EditingControlFormattedValue: not mapped
 member DataGridViewTextBoxEditingControl.EditingControlRowIndex: not mapped
@@ -156,7 +151,6 @@ type DataGridViewCell: partial
 type DataGridViewCellStyle: partial
 type DataGridViewColumn: partial
 type DataGridViewComboBoxEditingControl: unsupported
-type DataGridViewImageColumn: partial
 type DataGridViewTextBoxEditingControl: unsupported
 type ErrorProvider: partial
 type MenuItem: partial

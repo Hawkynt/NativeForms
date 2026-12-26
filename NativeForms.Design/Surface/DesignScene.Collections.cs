@@ -99,6 +99,8 @@ public sealed partial class DesignScene {
           case "WrapText" when TryConvert<bool>(p.Value, out var wrap): column.WrapText = wrap; break;
           case "AutoSizeMode" when TryConvert<DataGridViewAutoSizeColumnMode>(p.Value, out var mode): column.AutoSizeMode = mode; break;
           case "DefaultCellStyle" when TryConvert<DataGridViewCellStyle>(p.Value, out var style): column.DefaultCellStyle = style; break;
+          case "ImageLayout" when TryConvert<DataGridViewImageCellLayout>(p.Value, out var layout): column.ImageLayout = layout; break;
+          case "Description" when TryConvert<string>(p.Value, out var description): column.Description = description; break;
         }
       grid.Columns.Add(column);
       _items.Add(component);

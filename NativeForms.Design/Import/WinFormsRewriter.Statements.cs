@@ -301,7 +301,7 @@ internal sealed partial class WinFormsRewriter {
     "DataGridViewButtonColumn" => "Button",
     "DataGridViewComboBoxColumn" => "ComboBox",
     "DataGridViewLinkColumn" => "Link",
-    "DataGridViewImageColumn" => "MultiImage",
+    "DataGridViewImageColumn" => "Image",
     _ => null,
   };
 }

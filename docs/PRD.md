@@ -3580,6 +3580,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       choices' `[Bindable]` lookup, and are reported; `DataSource`, `Items`, `Sorted`, `MaxDropDownItems`, `DropDownWidth` and
       `DisplayStyle`/`DisplayStyleForCurrentCellOnly` carry over, and so do `AutoComplete` and the text column's
       `MaxInputLength` (#715) (`BoundColumnImportTests`, `WinFormsMappingTests.Given_AComboBoxColumn…`).
+- [x] Grid image column (#715): a designer `DataGridViewImageColumn` becomes an `Image` column; `Image` (and `Icon`, as an
+      image) converts through the resource images, `ImageLayout` and `Description` carry over, `ValuesAreIcons` drops
+      (`WinFormsConversionTests.Given_ADesignerImageColumn…`, `WinFormsMappingTests.Given_AnImageColumn…`).
 - [x] Grid `AutoGenerateColumns` (#449): a grid bound to a project class marks it `[Bindable]` and makes its columns
       with `GenerateColumnsFor<T>`; a bound designer column keeps its `DataPropertyName`, so no field gets a second column;
       an item type the importer cannot follow is reported (`BoundColumnImportTests`).

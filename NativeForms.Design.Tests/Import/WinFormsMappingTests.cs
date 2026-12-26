@@ -120,6 +120,18 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_AnImageColumn_Then_ItsImageMembersCarryOver() {
+    Assert.Multiple(() => {
+      Assert.That(Mapping.FindProperty("DataGridViewImageColumn", "Image")?.Conversion, Is.EqualTo(WinFormsConversion.Image));
+      Assert.That(Mapping.FindProperty("DataGridViewImageColumn", "Icon")?.Target, Is.EqualTo("Image"));
+      Assert.That(Mapping.FindProperty("DataGridViewImageColumn", "ImageLayout")?.Conversion, Is.EqualTo(WinFormsConversion.Enum));
+      Assert.That(Mapping.FindProperty("DataGridViewImageColumn", "Description")?.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(Mapping.FindProperty("DataGridViewImageColumn", "ValuesAreIcons")?.Kind, Is.EqualTo(WinFormsMemberKind.Drop));
+      Assert.That(Mapping.FindEnum("System.Windows.Forms.DataGridViewImageCellLayout")!.Map("Stretch"), Is.EqualTo("Stretch"));
+    });
+  }
+
+  [Test]
   public void Given_AGridsColumnAndRowChangedEvents_Then_EveryOneHasAMapping() {
     string[] carried = [
       "AutoSizeColumnModeChanged", "ColumnContextMenuStripChanged", "ColumnDataPropertyNameChanged", "ColumnDefaultCellStyleChanged",
