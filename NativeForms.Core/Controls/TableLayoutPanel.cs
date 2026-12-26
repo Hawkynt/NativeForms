@@ -146,6 +146,76 @@ public class TableLayoutPanel : Panel {
     this.PerformLayout();
   }
 
+  /// <summary>Pins a control to the given cell, as <see cref="SetCellPosition(Control, int, int)"/> does.</summary>
+  public void SetCellPosition(Control control, TableLayoutPanelCellPosition position) => this.SetCellPosition(control, position.Column, position.Row);
+
+  /// <summary>Pins a control to a column; with no row of its own it takes the first free cell of that column.
+  /// -1 lets it auto-place along that axis again.</summary>
+  public void SetColumn(Control control, int column) {
+    ArgumentNullException.ThrowIfNull(control);
+    var slot = this.GetSlot(control);
+    slot.Column = Math.Max(-1, column);
+    _slots[control] = slot;
+    this.PerformLayout();
+  }
+
+  /// <summary>Pins a control to a row; with no column of its own it takes the first free cell of that row.
+  /// -1 lets it auto-place along that axis again.</summary>
+  public void SetRow(Control control, int row) {
+    ArgumentNullException.ThrowIfNull(control);
+    var slot = this.GetSlot(control);
+    slot.Row = Math.Max(-1, row);
+    _slots[control] = slot;
+    this.PerformLayout();
+  }
+
+  /// <summary>The column a control was pinned to, or -1.</summary>
+  public int GetColumn(Control control) => this.GetCellPosition(control).Column;
+
+  /// <summary>The row a control was pinned to, or -1.</summary>
+  public int GetRow(Control control) => this.GetCellPosition(control).Row;
+
+  /// <summary>The cell a child is laid out in, pinned or auto-placed, or (-1, -1) for a control the table does not place.</summary>
+  public TableLayoutPanelCellPosition GetPositionFromControl(Control? control) {
+    var children = this.Controls;
+    var index = children.Count - 1;
+    while (index >= 0 && !ReferenceEquals(children[index], control))
+      --index;
+    if (index < 0)
+      return new(-1, -1);
+
+    this.PlaceChildren(children.Count, out _, out _);
+    var placement = _placements[index];
+    return placement.Column < 0 ? new(-1, -1) : new(placement.Column, placement.Row);
+  }
+
+  /// <summary>The child laid out in the cell at <paramref name="column"/>, <paramref name="row"/> (its span
+  /// included), or <see langword="null"/>.</summary>
+  public Control? GetControlFromPosition(int column, int row) {
+    var children = this.Controls.Count;
+    this.PlaceChildren(children, out _, out _);
+    for (var i = 0; i < children; ++i) {
+      var placement = _placements[i];
+      if (placement.Column >= 0 && column >= placement.Column && column < placement.Column + placement.ColumnSpan
+          && row >= placement.Row && row < placement.Row + placement.RowSpan)
+        return this.Controls[i];
+    }
+
+    return null;
+  }
+
+  /// <summary>The widths of the columns the last layout used, in pixels.</summary>
+  public int[] GetColumnWidths() => Tracks(_columnWidths, _layoutColumns);
+
+  /// <summary>The heights of the rows the last layout used, in pixels.</summary>
+  public int[] GetRowHeights() => Tracks(_rowHeights, _layoutRows);
+
+  private static int[] Tracks(int[] sizes, int count) {
+    var tracks = new int[count];
+    Array.Copy(sizes, tracks, Math.Min(count, sizes.Length));
+    return tracks;
+  }
+
   /// <summary>The cell a control was pinned to, or (-1, -1) while it auto-places.</summary>
   public TableLayoutPanelCellPosition GetCellPosition(Control control)
       => _slots.TryGetValue(control, out var slot) ? new(slot.Column, slot.Row) : new(-1, -1);
@@ -395,6 +465,30 @@ public class TableLayoutPanel : Panel {
         continue;
 
       var placed = false;
+
+      // Pinned along one axis only: the first free cell of that column or row, in flow order.
+      var pinned = this.GetSlot(this.Controls[i]);
+      if (pinned.Column >= 0 || pinned.Row >= 0) {
+        var pinnedColumn = pinned.Column < 0 ? -1 : Math.Min(pinned.Column, columns - 1);
+        var pinnedRow = pinned.Row < 0 ? -1 : Math.Min(pinned.Row, rows - 1);
+        for (var cell = 0; cell < cells && !placed; ++cell) {
+          var column = cell % columns;
+          var row = cell / columns;
+          if ((pinnedColumn < 0 || column == pinnedColumn) && (pinnedRow < 0 || row == pinnedRow)
+              && column + placement.ColumnSpan <= columns && row + placement.RowSpan <= rows
+              && this.IsFree(column, row, placement.ColumnSpan, placement.RowSpan, columns)) {
+            placement.Column = column;
+            placement.Row = row;
+            this.Occupy(placement, columns);
+            _placements[i] = placement;
+            placed = true;
+          }
+        }
+
+        if (!placed)
+          unplaced += placement.ColumnSpan * placement.RowSpan;
+        continue;
+      }
 
       while (cursor < cells) {
         var column = cursor % columns;

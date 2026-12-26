@@ -55,8 +55,13 @@ form.Controls.Add(table);
 |---|---|
 | `Controls.Add(control, column, row)` | Adds a child pinned to a cell (`TableLayoutControlCollection`); `-1` auto-places that coordinate, below `-1` throws. |
 | `GetCellPosition(control)` | The `TableLayoutPanelCellPosition` a control was pinned to, or `(-1, -1)` while it auto-places. |
+| `GetColumn(control)` / `GetRow(control)` | The column or row a control was pinned to, or -1. |
+| `GetColumnWidths()` / `GetRowHeights()` | The track sizes in pixels the last layout used. |
+| `GetControlFromPosition(column, row)` | The child laid out in that cell, its span included, or `null`. |
+| `GetPositionFromControl(control)` | The cell a child is laid out in, pinned or auto-placed; `(-1, -1)` for a control the table does not place. |
 | `PerformLayout()` | Recomputes the grid and repositions every child. Runs automatically on every structural change — an explicit call is rarely needed. |
-| `SetCellPosition(control, column, row)` | Pins a control to the given cell; auto-placement flows the other children around it. |
+| `SetCellPosition(control, column, row)` / `SetCellPosition(control, position)` | Pins a control to the given cell; auto-placement flows the other children around it. |
+| `SetColumn(control, column)` / `SetRow(control, row)` | Pins one axis; a control pinned along one axis only takes the first free cell of that column or row, in flow order. -1 unpins the axis. |
 | `SetColumnSpan(control, value)` / `GetColumnSpan(control)` | Stretches a control across neighboring columns; 1 by default. |
 | `SetRowSpan(control, value)` / `GetRowSpan(control)` | Stretches a control across neighboring rows; 1 by default. |
 
@@ -110,7 +115,7 @@ auto-sized tracks). Tracks beyond the styled ones share the remaining space equa
 - Explicit cell positions past the grid are clamped into it; WinForms' `AddRows`/`AddColumns` grow
   the grid to reach them in the growing direction (NativeForms does so only for `AddColumns`).
 - **`CellPaint` draws on the toolkit's `IGraphics`**, not a GDI+ `Graphics`.
-- **`SetCellPosition(control, column, row)` takes an int pair**, not a
-  `TableLayoutPanelCellPosition` argument (the struct exists as `GetCellPosition`'s return type).
+- `LayoutSettings` (the serialized grid of a localizable form) is not offered: the grid lives in
+  `ColumnCount`, `RowCount` and the styles.
 - A child's `Anchor`/`Dock` inside its cell is not honored yet (each child fills cell minus
   `Margin`); WinForms aligns and stretches by anchor within the cell.
