@@ -18,6 +18,57 @@ FlexGridShowcaseDemo.csproj | MainForm.resx | Adjusted | 1
 FlexGridShowcaseDemo.csproj | Project | Adjusted | 1
 FlexGridShowcaseDemo.csproj | TargetFramework | Adjusted | 1
 FlexGridShowcaseDemo.csproj | UseWindowsForms | Adjusted | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Bitmap | 36
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color | 13
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.DarkBlue | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.FromArgb(int, int, int) | 7
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.Green | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.Red | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.Transparent | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Color.White | 2
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Font | 3
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Font..ctor(string, float) | 3
+FlexGridShowcaseDemo.csproj | api | System.Drawing.FontStyle | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.FontStyle.Bold | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Icon | 4
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Image | 5
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Point | 2
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Point..ctor(int, int) | 2
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Size | 7
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Size..ctor(int, int) | 4
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Size.Width (set) | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.Size.Width | 4
+FlexGridShowcaseDemo.csproj | api | System.Drawing.SizeF | 1
+FlexGridShowcaseDemo.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Application | 4
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Application.SetHighDpiMode(HighDpiMode) | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Font | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Size (set) | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Size | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Text (set) | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 2
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Control.Text | 2
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.DockStyle | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.DockStyle.Fill | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.FormStartPosition | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.HighDpiMode | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.HighDpiMode.SystemAware | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Label | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Padding | 3
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.Padding..ctor(int) | 3
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.RightToLeft | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.RightToLeft.Inherit | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.TextFormatFlags | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.TextFormatFlags.WordBreak | 1
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.TextRenderer | 2
+FlexGridShowcaseDemo.csproj | api | System.Windows.Forms.TextRenderer.MeasureText(string, Font, Size, TextFormatFlags) | 1
 FlexGridShowcaseDemo.csproj | app.manifest | Adjusted | 1
 FlexGridShowcaseDemo.csproj | build | Failed | 1
 FlexGridShowcaseDemo.csproj | forms | 1 | 1

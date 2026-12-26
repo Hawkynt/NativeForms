@@ -5475,5 +5475,1903 @@ WinformsControlsTest.csproj | TrackBars.Designer.cs | Adjusted | 1
 WinformsControlsTest.csproj | TrackBars.resx | Adjusted | 1
 WinformsControlsTest.csproj | TreeViewTest.Designer.cs | Adjusted | 1
 WinformsControlsTest.csproj | TreeViewTest.resx | Adjusted | 1
+WinformsControlsTest.csproj | api | System.Drawing.Bitmap | 18
+WinformsControlsTest.csproj | api | System.Drawing.Bitmap..ctor(string) | 8
+WinformsControlsTest.csproj | api | System.Drawing.Brush | 1
+WinformsControlsTest.csproj | api | System.Drawing.Brushes | 2
+WinformsControlsTest.csproj | api | System.Drawing.Brushes.Green | 1
+WinformsControlsTest.csproj | api | System.Drawing.Brushes.Red | 1
+WinformsControlsTest.csproj | api | System.Drawing.Color | 102
+WinformsControlsTest.csproj | api | System.Drawing.Color.FromArgb(int, Color) | 1
+WinformsControlsTest.csproj | api | System.Drawing.Color.FromArgb(int, int, int) | 27
+WinformsControlsTest.csproj | api | System.Drawing.Color.FromArgb(int, int, int, int) | 34
+WinformsControlsTest.csproj | api | System.Drawing.Color.Gold | 1
+WinformsControlsTest.csproj | api | System.Drawing.Color.IndianRed | 1
+WinformsControlsTest.csproj | api | System.Drawing.Color.Indigo | 1
+WinformsControlsTest.csproj | api | System.Drawing.Color.LightSkyBlue | 1
+WinformsControlsTest.csproj | api | System.Drawing.Color.Magenta | 9
+WinformsControlsTest.csproj | api | System.Drawing.Color.Maroon | 1
+WinformsControlsTest.csproj | api | System.Drawing.Color.MediumPurple | 2
+WinformsControlsTest.csproj | api | System.Drawing.Color.OldLace | 1
+WinformsControlsTest.csproj | api | System.Drawing.Color.Transparent | 17
+WinformsControlsTest.csproj | api | System.Drawing.Color.White | 6
+WinformsControlsTest.csproj | api | System.Drawing.ContentAlignment | 4
+WinformsControlsTest.csproj | api | System.Drawing.ContentAlignment.MiddleCenter | 1
+WinformsControlsTest.csproj | api | System.Drawing.ContentAlignment.MiddleLeft | 1
+WinformsControlsTest.csproj | api | System.Drawing.ContentAlignment.MiddleRight | 2
+WinformsControlsTest.csproj | api | System.Drawing.Design.UITypeEditor | 9
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.GraphicsPath | 1
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.GraphicsPath..ctor() | 1
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.GraphicsPath.AddArc(Rectangle, float, float) | 5
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.HatchBrush | 1
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.HatchBrush..ctor(HatchStyle, Color, Color) | 1
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.HatchStyle | 1
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.HatchStyle.DiagonalCross | 1
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.LinearGradientBrush | 1
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.LinearGradientBrush..ctor(Rectangle, Color, Color, LinearGradientMode) | 1
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.LinearGradientMode | 1
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.LinearGradientMode.Horizontal | 1
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.SmoothingMode | 1
+WinformsControlsTest.csproj | api | System.Drawing.Drawing2D.SmoothingMode.AntiAlias | 1
+WinformsControlsTest.csproj | api | System.Drawing.Font | 48
+WinformsControlsTest.csproj | api | System.Drawing.Font..ctor(Font, FontStyle) | 7
+WinformsControlsTest.csproj | api | System.Drawing.Font..ctor(FontFamily, float) | 3
+WinformsControlsTest.csproj | api | System.Drawing.Font..ctor(FontFamily, float, FontStyle) | 2
+WinformsControlsTest.csproj | api | System.Drawing.Font..ctor(string, float) | 2
+WinformsControlsTest.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle) | 25
+WinformsControlsTest.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit) | 1
+WinformsControlsTest.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 6
+WinformsControlsTest.csproj | api | System.Drawing.Font.FontFamily | 5
+WinformsControlsTest.csproj | api | System.Drawing.Font.Size | 2
+WinformsControlsTest.csproj | api | System.Drawing.Font.Style | 2
+WinformsControlsTest.csproj | api | System.Drawing.FontStyle | 39
+WinformsControlsTest.csproj | api | System.Drawing.FontStyle.Bold | 29
+WinformsControlsTest.csproj | api | System.Drawing.FontStyle.Italic | 4
+WinformsControlsTest.csproj | api | System.Drawing.FontStyle.Regular | 6
+WinformsControlsTest.csproj | api | System.Drawing.Graphics | 1
+WinformsControlsTest.csproj | api | System.Drawing.Graphics.DrawPath(Pen, GraphicsPath) | 1
+WinformsControlsTest.csproj | api | System.Drawing.Graphics.DrawString(string, Font, Brush, RectangleF) | 1
+WinformsControlsTest.csproj | api | System.Drawing.Graphics.DrawString(string, Font, Brush, RectangleF, StringFormat) | 1
+WinformsControlsTest.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, Rectangle) | 2
+WinformsControlsTest.csproj | api | System.Drawing.Graphics.SmoothingMode (set) | 1
+WinformsControlsTest.csproj | api | System.Drawing.Graphics.SmoothingMode | 1
+WinformsControlsTest.csproj | api | System.Drawing.GraphicsUnit | 7
+WinformsControlsTest.csproj | api | System.Drawing.GraphicsUnit.Point | 7
+WinformsControlsTest.csproj | api | System.Drawing.Icon | 1
+WinformsControlsTest.csproj | api | System.Drawing.Icon.ExtractIcon(string, int, int) | 1
+WinformsControlsTest.csproj | api | System.Drawing.Icon.ToBitmap() | 3
+WinformsControlsTest.csproj | api | System.Drawing.Image | 17
+WinformsControlsTest.csproj | api | System.Drawing.Image.FromFile(string) | 17
+WinformsControlsTest.csproj | api | System.Drawing.Pen | 1
+WinformsControlsTest.csproj | api | System.Drawing.Pen..ctor(Color, float) | 1
+WinformsControlsTest.csproj | api | System.Drawing.Point | 304
+WinformsControlsTest.csproj | api | System.Drawing.Point..ctor(int, int) | 303
+WinformsControlsTest.csproj | api | System.Drawing.Point.X | 1
+WinformsControlsTest.csproj | api | System.Drawing.Point.Y | 1
+WinformsControlsTest.csproj | api | System.Drawing.Rectangle | 7
+WinformsControlsTest.csproj | api | System.Drawing.Rectangle..ctor(Point, Size) | 2
+WinformsControlsTest.csproj | api | System.Drawing.Rectangle..ctor(int, int, int, int) | 5
+WinformsControlsTest.csproj | api | System.Drawing.Rectangle.Height | 2
+WinformsControlsTest.csproj | api | System.Drawing.Rectangle.Width | 2
+WinformsControlsTest.csproj | api | System.Drawing.Rectangle.X | 1
+WinformsControlsTest.csproj | api | System.Drawing.Rectangle.Y | 1
+WinformsControlsTest.csproj | api | System.Drawing.Size | 396
+WinformsControlsTest.csproj | api | System.Drawing.Size..ctor(int, int) | 394
+WinformsControlsTest.csproj | api | System.Drawing.Size.Height | 3
+WinformsControlsTest.csproj | api | System.Drawing.Size.Width | 4
+WinformsControlsTest.csproj | api | System.Drawing.SizeF | 37
+WinformsControlsTest.csproj | api | System.Drawing.SizeF..ctor(float, float) | 37
+WinformsControlsTest.csproj | api | System.Drawing.SolidBrush | 1
+WinformsControlsTest.csproj | api | System.Drawing.SolidBrush..ctor(Color) | 1
+WinformsControlsTest.csproj | api | System.Drawing.StockIconId | 3
+WinformsControlsTest.csproj | api | System.Drawing.StockIconId.DesktopPC | 2
+WinformsControlsTest.csproj | api | System.Drawing.StockIconId.Shield | 1
+WinformsControlsTest.csproj | api | System.Drawing.StockIconOptions | 1
+WinformsControlsTest.csproj | api | System.Drawing.StockIconOptions.SmallIcon | 1
+WinformsControlsTest.csproj | api | System.Drawing.StringAlignment | 1
+WinformsControlsTest.csproj | api | System.Drawing.StringAlignment.Far | 1
+WinformsControlsTest.csproj | api | System.Drawing.StringFormat | 1
+WinformsControlsTest.csproj | api | System.Drawing.StringFormat.GenericDefault | 1
+WinformsControlsTest.csproj | api | System.Drawing.SystemColors | 13
+WinformsControlsTest.csproj | api | System.Drawing.SystemColors.Control | 4
+WinformsControlsTest.csproj | api | System.Drawing.SystemColors.ControlDarkDark | 1
+WinformsControlsTest.csproj | api | System.Drawing.SystemColors.Highlight | 2
+WinformsControlsTest.csproj | api | System.Drawing.SystemColors.HighlightText | 2
+WinformsControlsTest.csproj | api | System.Drawing.SystemColors.Info | 1
+WinformsControlsTest.csproj | api | System.Drawing.SystemColors.Window | 2
+WinformsControlsTest.csproj | api | System.Drawing.SystemColors.WindowText | 1
+WinformsControlsTest.csproj | api | System.Drawing.SystemFonts | 1
+WinformsControlsTest.csproj | api | System.Drawing.SystemFonts.MessageBoxFont | 1
+WinformsControlsTest.csproj | api | System.Drawing.SystemIcons | 4
+WinformsControlsTest.csproj | api | System.Drawing.SystemIcons.GetStockIcon(StockIconId, StockIconOptions) | 3
+WinformsControlsTest.csproj | api | System.Drawing.SystemIcons.Shield | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.AccessibleRole | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.AccessibleRole.CheckButton | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.AccessibleRole.Indicator | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.AccessibleRole.Table | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.AnchorStyles | 120
+WinformsControlsTest.csproj | api | System.Windows.Forms.AnchorStyles.Bottom | 25
+WinformsControlsTest.csproj | api | System.Windows.Forms.AnchorStyles.Left | 32
+WinformsControlsTest.csproj | api | System.Windows.Forms.AnchorStyles.Right | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.AnchorStyles.Top | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.Appearance | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Appearance.Button | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Application | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Application.RenderWithVisualStyles | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Application.SetColorMode(SystemColorMode) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Application.SetUnhandledExceptionMode(UnhandledExceptionMode) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.AutoScaleMode | 42
+WinformsControlsTest.csproj | api | System.Windows.Forms.AutoScaleMode.Dpi | 10
+WinformsControlsTest.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 32
+WinformsControlsTest.csproj | api | System.Windows.Forms.AutoSizeMode | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.AutoSizeMode.GrowAndShrink | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.AxHost | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.AxHost.State | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.BorderStyle | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.BorderStyle.FixedSingle | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.Button | 169
+WinformsControlsTest.csproj | api | System.Windows.Forms.Button..ctor() | 83
+WinformsControlsTest.csproj | api | System.Windows.Forms.Button.AutoSizeMode (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Button.AutoSizeMode | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Button.DialogResult (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Button.DialogResult | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Button.NotifyDefault(bool) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.AutoEllipsis (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.AutoEllipsis on System.Windows.Forms.Button | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.AutoEllipsis | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.FlatAppearance on System.Windows.Forms.Button | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.FlatAppearance | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle (set) | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle on System.Windows.Forms.Button | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle on System.Windows.Forms.CheckBox | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle on System.Windows.Forms.RadioButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.Image (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.Image on System.Windows.Forms.Button | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.Image | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.TextAlign (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.TextAlign on System.Windows.Forms.Button | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.TextAlign | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.TextImageRelation (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.TextImageRelation on System.Windows.Forms.Button | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.TextImageRelation | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 89
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 64
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.CheckBox | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.RadioButton | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 89
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckBox | 57
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckBox..ctor() | 29
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckBox.Appearance (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckBox.Appearance | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckBox.CheckState (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckBox.CheckState | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckBox.Checked (set) | 14
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckBox.Checked | 35
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckBox.CheckedChanged | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckBox.ThreeState (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckBox.ThreeState | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckState | 25
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckState.Checked | 15
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckState.Indeterminate | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckState.Unchecked | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckedListBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckedListBox..ctor() | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckedListBox.Click | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckedListBox.Items then Add | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckedListBox.Items then AddRange | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckedListBox.Items | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckedListBox.ObjectCollection.Add(object, CheckState) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.CheckedListBox.SetItemCheckState(int, CheckState) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColorDepth | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColorDepth.Depth24Bit | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColorDepth.Depth8Bit | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColorDialog | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColumnHeader | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColumnHeader..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColumnHeader.ImageIndex (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColumnHeader.ImageIndex | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColumnHeaderAutoResizeStyle | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColumnHeaderAutoResizeStyle.HeaderSize | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColumnStyle | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColumnStyle..ctor(SizeType) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ColumnStyle..ctor(SizeType, float) | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox | 41
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox..ctor() | 20
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.DataSource (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.DataSource | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.DrawItem | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.DrawMode (set) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.DrawMode | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.DropDownHeight (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.DropDownHeight | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle (set) | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.FlatStyle (set) | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.FlatStyle | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.IntegralHeight (set) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.IntegralHeight | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.Items then Add | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.Items then AddRange | 14
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.Items | 20
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.MaxDropDownItems (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.MaxDropDownItems | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.MeasureItem | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.Add(object) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.Count | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.this[int] | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.Padding (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.Padding | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBox.SelectedIndexChanged | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBoxStyle | 17
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBoxStyle.DropDown | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBoxStyle.DropDownList | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.ComboBoxStyle.Simple | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.CommonDialog | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.OpenFileDialog | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) on System.Windows.Forms.ColorDialog | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) on System.Windows.Forms.OpenFileDialog | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 36
+WinformsControlsTest.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 36
+WinformsControlsTest.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 36
+WinformsControlsTest.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 42
+WinformsControlsTest.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 40
+WinformsControlsTest.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.UserControl | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 42
+WinformsControlsTest.csproj | api | System.Windows.Forms.ContextMenuStrip | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ContextMenuStrip..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleDescription (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleDescription on System.Windows.Forms.GroupBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleDescription on System.Windows.Forms.Label | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleDescription | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleName (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleName on System.Windows.Forms.GroupBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleName on System.Windows.Forms.Label | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleName | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleRole (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleRole on System.Windows.Forms.GroupBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleRole on System.Windows.Forms.Label | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AccessibleRole | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AllowDrop (set) | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AllowDrop on System.Windows.Forms.ContextMenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AllowDrop on System.Windows.Forms.Form | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AllowDrop on System.Windows.Forms.PictureBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AllowDrop on System.Windows.Forms.RichTextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AllowDrop on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AllowDrop | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor (set) | 40
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Button | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.CheckBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.ComboBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.DataGridView | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.DateTimePicker | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Label | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.ListView | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.MonthCalendar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.NumericUpDown | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.PictureBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.PropertyGrid | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.TrackBar | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Anchor | 40
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 143
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Button | 29
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.CheckBox | 29
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.ContextMenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.FlowLayoutPanel | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Form | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 72
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.LinkLabel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.RadioButton | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.TableLayoutPanel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.AutoSize | 145
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackColor (set) | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.CheckedListBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Form | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Label | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Panel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.SplitterPanel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TableLayoutPanel | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackColor | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackgroundImage (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackgroundImage on System.Windows.Forms.Button | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackgroundImage | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackgroundImageLayout (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackgroundImageLayout on System.Windows.Forms.Button | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BackgroundImageLayout | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BeginInvoke(Action) on System.Windows.Forms.Form | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.BeginInvoke(Action) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Bounds (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Bounds on System.Windows.Forms.ListView | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Bounds | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 45
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Label | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.ListView | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Click | 51
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.Form | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.Panel | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ClientRectangle | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ClientSize on System.Windows.Forms.Panel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ClientSize | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ContainsFocus on System.Windows.Forms.DataGridView | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ContainsFocus | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ContextMenuStrip (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ContextMenuStrip on System.Windows.Forms.Form | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ContextMenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 320
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ControlCollection.Remove(Control) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ControlCollection.this[int] | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.FlowLayoutPanel | 37
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 241
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.GroupBox | 20
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Panel | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.SplitterPanel | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.TabControl | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.TabPage | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Controls then Add | 320
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Controls then Remove | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Controls | 326
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DefaultFont | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DeviceDpi on System.Windows.Forms.Form | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DeviceDpi on System.Windows.Forms.Label | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DeviceDpi then ToString | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DeviceDpi | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DoDragDrop(object, DragDropEffects, Bitmap, Point, bool) on System.Windows.Forms.PictureBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DoDragDrop(object, DragDropEffects, Bitmap, Point, bool) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock (set) | 44
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Button | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.CheckBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.FlowLayoutPanel | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Label | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.ListView | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Panel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.PictureBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.PropertyGrid | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.RichTextBox | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TableLayoutPanel | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.ToolStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Dock | 44
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DoubleBuffered (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DoubleBuffered on System.Windows.Forms.Form | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DoubleBuffered | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DoubleClick on System.Windows.Forms.Panel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DoubleClick | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DpiChangedAfterParent on System.Windows.Forms.Label | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DpiChangedAfterParent | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DragDrop on System.Windows.Forms.PictureBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DragDrop on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DragDrop | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DragEnter on System.Windows.Forms.Form | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DragEnter on System.Windows.Forms.PictureBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DragEnter on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DragEnter | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DragOver on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.DragOver | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Enabled (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.TextBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Enabled | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Enter on System.Windows.Forms.ComboBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Enter on System.Windows.Forms.DomainUpDown | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Enter on System.Windows.Forms.ListView | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Enter on System.Windows.Forms.MaskedTextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Enter on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Enter | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Focus() on System.Windows.Forms.Button | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Focus() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Font (set) | 23
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Button | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.CheckBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Form | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.MenuStrip | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.RadioButton | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.RichTextBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.ToolStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Font | 36
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.GiveFeedback on System.Windows.Forms.PictureBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.GiveFeedback | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Handle on System.Windows.Forms.Form | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Handle | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.HandleCreated on System.Windows.Forms.Label | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.HandleCreated | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Height (set) | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Button | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.ComboBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Form | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Panel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.TableLayoutPanel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.TrackBar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Height | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.IsHandleCreated on System.Windows.Forms.Form | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.IsHandleCreated | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.KeyDown on System.Windows.Forms.RichTextBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.KeyDown | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Left (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.Button | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.Label | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.TrackBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Left | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location (set) | 286
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 74
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckBox | 23
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckedListBox | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ComboBox | 19
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.DataGridView | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.DateTimePicker | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.DomainUpDown | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.FlowLayoutPanel | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.GroupBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.HScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 58
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.LinkLabel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ListBox | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ListView | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.MaskedTextBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.MonthCalendar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.NumericUpDown | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Panel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.PictureBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ProgressBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.PropertyGrid | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.RadioButton | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.RichTextBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.SplitContainer | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.StatusStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TabControl | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TableLayoutPanel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ToolStrip | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TrackBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TreeView | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.VScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Location | 288
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin (set) | 56
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Button | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.CheckBox | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.ComboBox | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.DateTimePicker | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.GroupBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Label | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.NumericUpDown | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.PictureBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.PropertyGrid | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.RadioButton | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.SplitContainer | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.TrackBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Margin | 57
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.MinimumSize (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.Form | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.MinimumSize | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.Button | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.PictureBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.MouseDown | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.MouseUp on System.Windows.Forms.Button | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.MouseUp | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name (set) | 322
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 64
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckBox | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckedListBox | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ComboBox | 19
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.DataGridView | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.DateTimePicker | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.DomainUpDown | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.FlowLayoutPanel | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 40
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.GroupBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.HScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 55
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.LinkLabel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ListBox | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ListView | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.MaskedTextBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.MonthCalendar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.NumericUpDown | 15
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Panel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.PictureBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ProgressBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.PropertyGrid | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RadioButton | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RichTextBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.SplitContainer | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.StatusStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TabControl | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TabPage | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TableLayoutPanel | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ToolStrip | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TrackBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TreeView | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.VScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Name | 322
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.OnHandleCreated(EventArgs) on System.Windows.Forms.Form | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.OnHandleCreated(EventArgs) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.OnPaintBackground(PaintEventArgs) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Padding (set) | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.CheckBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.FlowLayoutPanel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.Form | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.GroupBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.Label | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.Panel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.TabPage | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.TableLayoutPanel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Padding | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Paint | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Parent (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Parent on System.Windows.Forms.FlowLayoutPanel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Parent | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.FlowLayoutPanel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 20
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.GroupBox | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Panel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.StatusStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.TabPage | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.TableLayoutPanel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.ToolStrip | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PerformLayout() | 36
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PointToClient(Point) on System.Windows.Forms.Form | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.PointToClient(Point) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Refresh() on System.Windows.Forms.ListView | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Refresh() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout() on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.ComboBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.FlowLayoutPanel | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 40
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.GroupBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Panel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.SplitContainer | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.SplitterPanel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.StatusStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TabControl | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TabPage | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TableLayoutPanel | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.ToolStrip | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 77
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.RightToLeft (set) | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.Form | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.HScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.Panel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.RichTextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.TextBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.TrackBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.RightToLeft | 10
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Scale(SizeF) on System.Windows.Forms.CheckBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Scale(SizeF) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Select() on System.Windows.Forms.RichTextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Select() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.Panel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Show() on System.Windows.Forms.Form | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Show() | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size (set) | 281
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 67
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckBox | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckedListBox | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ComboBox | 22
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.DataGridView | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.DateTimePicker | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.DomainUpDown | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.FlowLayoutPanel | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.GroupBox | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.HScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 56
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.LinkLabel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ListBox | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ListView | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.MaskedTextBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.NumericUpDown | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Panel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.PictureBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ProgressBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.PropertyGrid | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.RadioButton | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.RichTextBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.SplitContainer | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.StatusStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TabControl | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TabPage | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TableLayoutPanel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ToolStrip | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TrackBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TreeView | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.VScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Size | 284
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SizeChanged on System.Windows.Forms.TrackBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SizeChanged | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.ComboBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.FlowLayoutPanel | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 40
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.GroupBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.MenuStrip | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Panel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.SplitContainer | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.SplitterPanel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.StatusStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TabControl | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TabPage | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TableLayoutPanel | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.ToolStrip | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 76
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 256
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 64
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckBox | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckedListBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ComboBox | 19
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.DataGridView | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.DateTimePicker | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.DomainUpDown | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.FlowLayoutPanel | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.GroupBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.HScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 53
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.LinkLabel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ListBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ListView | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.MaskedTextBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.MonthCalendar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.NumericUpDown | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Panel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ProgressBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.PropertyGrid | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.RadioButton | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.RichTextBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.SplitContainer | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.StatusStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TabControl | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TableLayoutPanel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 17
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ToolStrip | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TrackBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TreeView | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.VScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabIndex | 256
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabStop (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabStop on System.Windows.Forms.Button | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.TabStop | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Tag (set) | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Tag on System.Windows.Forms.Button | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Tag | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text (set) | 299
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 87
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.CheckBox | 28
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.ComboBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.DomainUpDown | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 47
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.GroupBox | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 89
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.LinkLabel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.MaskedTextBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RadioButton | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RichTextBox | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.StatusStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TabPage | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.ToolStrip | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Text | 313
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Top (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.Button | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.Label | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.TrackBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Top | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Width (set) | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Button | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.ComboBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Form | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.TrackBar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.Width | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.WndProc(ref Message) on System.Windows.Forms.CheckBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.WndProc(ref Message) on System.Windows.Forms.Form | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Control.WndProc(ref Message) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ControlStyles | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ControlStyles.SupportsTransparentBackColor | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ControlStyles.UserPaint | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Cursor | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Cursor.Position | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataFormats | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataFormats.FileDrop | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.CancelRowEdit | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.CellValueNeeded | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.CellValuePushed | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersDefaultCellStyle (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersDefaultCellStyle | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersHeightSizeMode (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersHeightSizeMode | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.Columns then AddRange | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.Columns | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.DefaultCellStyle (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.DefaultCellStyle | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.IsCurrentCellDirty | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.NewRowNeeded | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.RowCount (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.RowCount | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.RowDirtyStateNeeded | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.RowHeadersDefaultCellStyle | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.RowValidated | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.Rows then Add | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.Rows | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.UserDeletingRow | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.VirtualMode (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridView.VirtualMode | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewBand.Index on System.Windows.Forms.DataGridViewRow | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewBand.Index | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewBand.Visible (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewBand.Visible on System.Windows.Forms.DataGridViewComboBoxColumn | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewBand.Visible on System.Windows.Forms.DataGridViewRow | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewBand.Visible | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewButtonColumn | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewButtonColumn..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewButtonColumn.Text (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewButtonColumn.Text | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewButtonColumn.UseColumnTextForButtonValue (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewButtonColumn.UseColumnTextForButtonValue | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCell.Value (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCell.Value on System.Windows.Forms.DataGridViewRowHeaderCell | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCell.Value | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellCollection.this[int] | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellEventArgs | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellEventArgs.RowIndex | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.Alignment (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.Alignment | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.BackColor (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.BackColor | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.Font (set) | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.Font | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.ForeColor (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.ForeColor | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.SelectionBackColor (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.SelectionBackColor | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.SelectionForeColor (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.SelectionForeColor | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.WrapMode (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellStyle.WrapMode | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellValueEventArgs | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellValueEventArgs.ColumnIndex | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellValueEventArgs.RowIndex | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellValueEventArgs.Value (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCellValueEventArgs.Value | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCheckBoxColumn | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCheckBoxColumn..ctor() | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCheckBoxColumn.ThreeState (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewCheckBoxColumn.ThreeState | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText (set) | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText on System.Windows.Forms.DataGridViewButtonColumn | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText on System.Windows.Forms.DataGridViewCheckBoxColumn | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText on System.Windows.Forms.DataGridViewComboBoxColumn | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText on System.Windows.Forms.DataGridViewImageColumn | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText on System.Windows.Forms.DataGridViewTextBoxColumn | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.Name (set) | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.Name on System.Windows.Forms.DataGridViewButtonColumn | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.Name on System.Windows.Forms.DataGridViewCheckBoxColumn | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.Name on System.Windows.Forms.DataGridViewComboBoxColumn | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.Name on System.Windows.Forms.DataGridViewImageColumn | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.Name on System.Windows.Forms.DataGridViewTextBoxColumn | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumn.Name | 14
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumnCollection.AddRange(params DataGridViewColumn[]) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumnCollection.this[int] | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewComboBoxCell.ObjectCollection.Add(object) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewComboBoxCell.ObjectCollection.AddRange(params object[]) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewComboBoxColumn | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewComboBoxColumn..ctor() | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewComboBoxColumn.AutoComplete (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewComboBoxColumn.AutoComplete | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewComboBoxColumn.Items then Add | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewComboBoxColumn.Items then AddRange | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewComboBoxColumn.Items | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewContentAlignment | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewImageColumn | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewImageColumn..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewImageColumn.Image (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewImageColumn.Image | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewRow | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewRow..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewRow.Cells | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewRow.HeaderCell | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewRowCancelEventArgs | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewRowCancelEventArgs.Row | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewRowCollection.Add(DataGridViewRow) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewRowCollection.Add(params object[]) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewRowCollection.Count | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewRowCollection.this[int] | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewRowEventArgs | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewTextBoxColumn | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewTextBoxColumn..ctor() | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewTriState | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewTriState.False | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataGridViewTriState.True | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataObject | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DataObject..ctor(string, object) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateRangeEventArgs | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateRangeEventArgs.Start | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker | 15
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker..ctor() | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker.CustomFormat (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker.CustomFormat | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker.Format (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker.Format | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker.MaximumDateTime | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker.MinimumDateTime | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker.ShowCheckBox (set) | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker.ShowCheckBox | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker.ShowUpDown (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker.ShowUpDown | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePicker.Value | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePickerFormat | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePickerFormat.Custom | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePickerFormat.Long | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePickerFormat.Short | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DateTimePickerFormat.Time | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Day | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DialogResult | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.DialogResult.OK | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DialogResult.Yes | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DockStyle | 46
+WinformsControlsTest.csproj | api | System.Windows.Forms.DockStyle.Bottom | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.DockStyle.Fill | 28
+WinformsControlsTest.csproj | api | System.Windows.Forms.DockStyle.Left | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DockStyle.Right | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DockStyle.Top | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.DomainUpDown | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.DomainUpDown..ctor() | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.DomainUpDown.Items (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DomainUpDown.Items then Add | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DomainUpDown.Items then AddRange | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DomainUpDown.Items | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.DomainUpDown.SelectedIndex (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DomainUpDown.SelectedIndex | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DpiChangedEventArgs | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DpiChangedEventArgs.DeviceDpiNew | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DpiChangedEventArgs.DeviceDpiOld | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragDropEffects | 23
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragDropEffects.All | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragDropEffects.Copy | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragDropEffects.Link | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragDropEffects.None | 10
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs.Data then GetData | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs.Data then GetDataPresent | 17
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs.Data | 32
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs.DropImageType (set) | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs.DropImageType | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs.Effect (set) | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs.Effect | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs.Message (set) | 15
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs.Message | 15
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs.MessageReplacementToken (set) | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.DragEventArgs.MessageReplacementToken | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawItemEventArgs | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawItemEventArgs.Bounds | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawItemEventArgs.DrawBackground() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawItemEventArgs.DrawFocusRectangle() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawItemEventArgs.Font | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawItemEventArgs.ForeColor | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawItemEventArgs.Graphics then DrawString | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawItemEventArgs.Graphics | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawItemEventArgs.Index | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawMode | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawMode.Normal | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawMode.OwnerDrawFixed | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DrawMode.OwnerDrawVariable | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.DropImageType | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.DropImageType.Copy | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DropImageType.Link | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.DropImageType.None | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.DropImageType.Warning | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ErrorProvider | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ErrorProvider..ctor(IContainer) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ErrorProvider.Clear() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ErrorProvider.ContainerControl (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ErrorProvider.ContainerControl | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ErrorProvider.Icon (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ErrorProvider.Icon | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ErrorProvider.SetError(Control, string) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.FileDialog.FileName (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.FileDialog.FileName | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.FileDialog.FileNames on System.Windows.Forms.OpenFileDialog | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.FileDialog.FileNames | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.FileDialog.SupportMultiDottedExtensions (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FileDialog.SupportMultiDottedExtensions on System.Windows.Forms.OpenFileDialog | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FileDialog.SupportMultiDottedExtensions | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatButtonAppearance.BorderColor (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatButtonAppearance.BorderColor | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatButtonAppearance.BorderSize (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatButtonAppearance.BorderSize | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatButtonAppearance.MouseDownBackColor (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatButtonAppearance.MouseDownBackColor | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatButtonAppearance.MouseOverBackColor (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatButtonAppearance.MouseOverBackColor | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatStyle | 36
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatStyle.Flat | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatStyle.Popup | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatStyle.Standard | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlatStyle.System | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlowDirection | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlowDirection.LeftToRight | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlowDirection.TopDown | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlowLayoutPanel | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlowLayoutPanel..ctor() | 10
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlowLayoutPanel.FlowDirection (set) | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.FlowLayoutPanel.FlowDirection | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.FolderBrowserDialog | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.FolderBrowserDialog..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FolderBrowserDialog.Description (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FolderBrowserDialog.Description | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FolderBrowserDialog.InitialDirectory (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FolderBrowserDialog.InitialDirectory | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FolderBrowserDialog.ShowNewFolderButton (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FolderBrowserDialog.ShowNewFolderButton | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FolderBrowserDialog.UseDescriptionForTitle (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FolderBrowserDialog.UseDescriptionForTitle | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form | 55
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form..ctor() | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.AcceptButton (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.AcceptButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.AutoSizeMode (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.AutoSizeMode | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 38
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.ClientSize | 38
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Close() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.DpiChanged | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.FormBorderStyle (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.FormBorderStyle | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Icon (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Icon | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.IsMdiContainer (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.IsMdiContainer | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Load | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.MainMenuStrip (set) | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.MainMenuStrip | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Margin (set) | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Margin | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.MaximizeBox (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.MaximizeBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.MdiChildrenMinimizedAnchorBottom (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.MdiChildrenMinimizedAnchorBottom | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.MdiParent (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.MdiParent | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.MinimizeBox (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.MinimizeBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.OnLoad(EventArgs) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.OnShown(EventArgs) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Owner (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Owner | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.RightToLeftLayout (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.RightToLeftLayout | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Show(IWin32Window) | 43
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.ShowDialog() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.ShowDialog(IWin32Window) on System.Windows.Forms.ThreadExceptionDialog | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.ShowDialog(IWin32Window) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.ShowIcon (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.ShowIcon | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.ShowInTaskbar (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.ShowInTaskbar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Shown | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Size (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.Size | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.SizeGripStyle (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.SizeGripStyle | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.StartPosition | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.WindowState (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.Form.WindowState | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.FormBorderStyle | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.FormBorderStyle.FixedDialog | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FormBorderStyle.SizableToolWindow | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.FormStartPosition | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.FormWindowState | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.FormWindowState.Maximized | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.FormWindowState.Normal | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.GiveFeedbackEventArgs | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.GiveFeedbackEventArgs.CursorOffset (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.GiveFeedbackEventArgs.CursorOffset | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.GiveFeedbackEventArgs.DragImage (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.GiveFeedbackEventArgs.DragImage | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.GiveFeedbackEventArgs.Effect then Equals | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.GiveFeedbackEventArgs.Effect | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.GiveFeedbackEventArgs.UseDefaultDragImage (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.GiveFeedbackEventArgs.UseDefaultDragImage | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.GroupBox | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.GroupBox..ctor() | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.GroupBox.FlatStyle (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.GroupBox.FlatStyle | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.GroupBox.TabStop (set) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.GroupBox.TabStop | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.HScrollBar | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.HScrollBar..ctor() | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.HelpNavigator | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.HelpNavigator.KeywordIndex | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.HorizontalAlignment | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.HorizontalAlignment.Center | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.HorizontalAlignment.Left | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.HorizontalAlignment.Right | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.IDataObject.GetData(string) | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.IDataObject.GetDataPresent(string) | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.IDataObject.GetDataPresent(string, bool) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageLayout | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageLayout.Center | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList..ctor() | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList..ctor(IContainer) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ColorDepth (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ColorDepth | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ImageCollection.Add(Image) | 10
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ImageCollection.Add(string, Image) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ImageCollection.Clear() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ImageCollection.SetKeyName(int, string) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ImageCollection.this[int] (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ImageCollection.this[int] | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ImageSize (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ImageSize | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ImageStream (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.ImageStream | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.Images then Add | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.Images then Clear | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.Images then SetKeyName | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.Images | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.TransparentColor (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageList.TransparentColor | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ImageListStreamer | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ItemCheckedEventArgs | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ItemCheckedEventArgs..ctor(ListViewItem) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.KeyEventArgs | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.KeyEventArgs.Control | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.KeyEventArgs.KeyCode | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Keys | 10
+WinformsControlsTest.csproj | api | System.Windows.Forms.Keys.C | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Keys.Control | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Keys.F | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Keys.N | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Keys.O | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Label | 129
+WinformsControlsTest.csproj | api | System.Windows.Forms.Label..ctor() | 73
+WinformsControlsTest.csproj | api | System.Windows.Forms.Label.FlatStyle (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Label.FlatStyle | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Label.TextAlign (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Label.TextAlign | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count on System.Windows.Forms.Control.ControlCollection | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.LinkClickedEventArgs | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.LinkClickedEventArgs.LinkLength | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.LinkClickedEventArgs.LinkStart | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.LinkClickedEventArgs.LinkText | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.LinkLabel | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.LinkLabel..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.LinkLabel.TabStop (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.LinkLabel.TabStop | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.LinkLabel.UseCompatibleTextRendering (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.LinkLabel.UseCompatibleTextRendering | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox | 14
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox..ctor() | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.Click | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.DrawItem | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.DrawMode (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.DrawMode | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.ItemHeight (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.ItemHeight | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.Items then Add | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.Items then AddRange | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.Items then Clear | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.Items | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.MeasureItem | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.Add(object) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.AddRange(params object[]) on System.Windows.Forms.CheckedListBox.ObjectCollection | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.AddRange(params object[]) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.Clear() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.Count | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.this[int] | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.SelectionMode (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListBox.SelectionMode | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListControl.DisplayMember (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListControl.DisplayMember on System.Windows.Forms.ComboBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListControl.DisplayMember | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled (set) | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.CheckedListBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.ComboBox | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.ListBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListControl.SelectedIndex (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ComboBox | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListControl.SelectedIndex | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView..ctor() | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.AllowColumnReorder (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.AllowColumnReorder | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.AutoResizeColumns(ColumnHeaderAutoResizeStyle) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.CheckBoxes (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.CheckBoxes | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Clear() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.ColumnHeaderCollection.Add(string, int, HorizontalAlignment) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.ColumnHeaderCollection.Add(string, string, int, HorizontalAlignment, int) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.ColumnHeaderCollection.AddRange(params ColumnHeader[]) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.ColumnHeaderCollection.Count | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Columns then Add | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Columns then AddRange | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Columns | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.FocusedItem | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.FullRowSelect (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.FullRowSelect | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.GridLines (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.GridLines | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.GroupCollapsedStateChanged | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.GroupTaskLinkClick | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Groups then Add | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Groups then AddRange | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Groups | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.HideSelection (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.HideSelection | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.InsertionMark then NearestIndex | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.InsertionMark | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Items then Add | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Items then AddRange | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Items | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.LabelEdit (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.LabelEdit | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.LargeImageList (set) | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.LargeImageList | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.ListViewItemCollection.Add(ListViewItem) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.ListViewItemCollection.AddRange(params ListViewItem[]) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.ListViewItemCollection.this[int] | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.OnItemChecked(ItemCheckedEventArgs) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.RetrieveVirtualItem | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.SelectedIndexChanged | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.SelectedIndexCollection.Count | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.SelectedIndexCollection.this[int] | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.SelectedIndices | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.SmallImageList (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.SmallImageList | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Sorting (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.Sorting | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.TileSize (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.TileSize | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.UseCompatibleStateImageBehavior (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.UseCompatibleStateImageBehavior | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.View (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.View | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.VirtualListSize (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.VirtualListSize | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.VirtualMode (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListView.VirtualMode | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroup | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroup..ctor() | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroup.CollapsedState (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroup.CollapsedState | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroup.Header (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroup.Header | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroup.Subtitle (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroup.Subtitle | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroup.TaskLink (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroup.TaskLink | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroupCollapsedState | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroupCollapsedState.Collapsed | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroupCollapsedState.Expanded | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroupCollection.Add(ListViewGroup) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroupCollection.AddRange(params ListViewGroup[]) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroupCollection.this[int] | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroupEventArgs | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewGroupEventArgs.GroupIndex | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewInsertionMark.NearestIndex(Point) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem..ctor() | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem..ctor(string) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem..ctor(string, int) | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.Checked (set) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.Checked | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.Clone() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.Group (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.Group | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.ImageIndex (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.ImageIndex | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.ImageKey (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.ImageKey | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.ListViewSubItemCollection.Add(string) | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.Name (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.Name | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.SubItems then Add | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.SubItems | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.Text (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ListViewItem.Text | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.MaskedTextBox | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.MaskedTextBox..ctor() | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.MaskedTextBox.Mask (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MaskedTextBox.Mask | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MaskedTextBox.PasswordChar (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MaskedTextBox.PasswordChar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MaskedTextBox.UseSystemPasswordChar (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MaskedTextBox.UseSystemPasswordChar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MaskedTextBox.ValidatingType (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MaskedTextBox.ValidatingType | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MeasureItemEventArgs | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MeasureItemEventArgs.Index | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MeasureItemEventArgs.ItemHeight (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.MeasureItemEventArgs.ItemHeight | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.MenuStrip | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.MenuStrip..ctor() | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Message | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Message.LParam | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Message.Result (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Message.Result | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Message.WParam | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBox | 17
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBox.Show(IWin32Window, string, string) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBox.Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBox.Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions, string, HelpNavigator, object) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBox.Show(string) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBox.Show(string, string) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons, MessageBoxIcon) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBoxButtons | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBoxButtons.OK | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBoxButtons.YesNo | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBoxDefaultButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBoxDefaultButton.Button2 | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBoxIcon | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBoxIcon.Information | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBoxIcon.Warning | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBoxOptions | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBoxOptions.DefaultDesktopOnly | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MessageBoxOptions.ServiceNotification | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.AddBoldedDate(DateTime) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.AnnuallyBoldedDates (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.AnnuallyBoldedDates | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.BoldedDates (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.BoldedDates then Contains | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.BoldedDates | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.DateSelected | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.FirstDayOfWeek (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.FirstDayOfWeek | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.MaxDate (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.MaxDate | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.MinDate (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.MinDate | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.MonthlyBoldedDates (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.MonthlyBoldedDates | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.RemoveBoldedDate(DateTime) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.ShowToday (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.ShowToday | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.ShowWeekNumbers (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.ShowWeekNumbers | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.MonthCalendar.UpdateBoldedDates() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.MouseEventArgs | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.NumericUpDown | 31
+WinformsControlsTest.csproj | api | System.Windows.Forms.NumericUpDown..ctor() | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.NumericUpDown.Maximum (set) | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.NumericUpDown.Maximum | 15
+WinformsControlsTest.csproj | api | System.Windows.Forms.NumericUpDown.Minimum (set) | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.NumericUpDown.Minimum | 10
+WinformsControlsTest.csproj | api | System.Windows.Forms.NumericUpDown.Value (set) | 15
+WinformsControlsTest.csproj | api | System.Windows.Forms.NumericUpDown.Value | 35
+WinformsControlsTest.csproj | api | System.Windows.Forms.NumericUpDown.ValueChanged | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.OpenFileDialog | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.OpenFileDialog..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.OpenFileDialog.Multiselect (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.OpenFileDialog.Multiselect | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Orientation | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Orientation.Horizontal | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Orientation.Vertical | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Padding | 83
+WinformsControlsTest.csproj | api | System.Windows.Forms.Padding..ctor(int) | 14
+WinformsControlsTest.csproj | api | System.Windows.Forms.Padding..ctor(int, int, int, int) | 69
+WinformsControlsTest.csproj | api | System.Windows.Forms.Padding.All | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PaintEventArgs | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then FillRectangle | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Panel | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.Panel..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Panel.AutoSizeMode (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Panel.AutoSizeMode on System.Windows.Forms.FlowLayoutPanel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Panel.AutoSizeMode on System.Windows.Forms.TableLayoutPanel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Panel.AutoSizeMode | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Panel.BorderStyle (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.Panel.BorderStyle on System.Windows.Forms.FlowLayoutPanel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Panel.BorderStyle on System.Windows.Forms.TabPage | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Panel.BorderStyle | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox..ctor() | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.BorderStyle (set) | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.BorderStyle | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.CancelAsync() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.Image (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.Image | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.InitialImage (set) | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.InitialImage | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.LoadAsync(string) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.LoadCompleted | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.LoadProgressChanged | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.SizeMode (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.SizeMode | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.TabIndex (set) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.TabIndex | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.TabStop (set) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.TabStop | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.WaitOnLoad (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBox.WaitOnLoad | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBoxSizeMode | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PictureBoxSizeMode.StretchImage | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PrintDialog | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.PrintDialog..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ProgressBar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ProgressBar..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ProgressBar.Value (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ProgressBar.Value | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.PropertyGrid | 10
+WinformsControlsTest.csproj | api | System.Windows.Forms.PropertyGrid..ctor() | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.PropertyGrid.CommandsBorderColor (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.PropertyGrid.CommandsBorderColor | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.PropertyGrid.Controls | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.PropertyGrid.SelectedObject (set) | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.PropertyGrid.SelectedObject | 17
+WinformsControlsTest.csproj | api | System.Windows.Forms.PropertyGrid.SelectedObjectsChanged | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.QuestionEventArgs | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.QuestionEventArgs.Response (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.QuestionEventArgs.Response | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RadioButton | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.RadioButton..ctor() | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.RadioButton.Appearance (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.RadioButton.Appearance | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.RadioButton.Checked (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.RadioButton.Checked | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.RadioButton.CheckedChanged | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.RadioButton.TabStop (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.RadioButton.TabStop | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.RetrieveVirtualItemEventArgs.Item (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.RetrieveVirtualItemEventArgs.Item | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.RetrieveVirtualItemEventArgs.ItemIndex | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox | 17
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox..ctor() | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.DetectUrls (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.DetectUrls | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.DragDrop | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.DragEnter | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.EnableAutoDragDrop (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.EnableAutoDragDrop | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.Find(string) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.LinkClicked | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.LoadFile(string, RichTextBoxStreamType) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.Rtf (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.Rtf | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.ScrollBars (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBox.ScrollBars | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBoxScrollBars | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBoxScrollBars.Vertical | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBoxStreamType | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.RichTextBoxStreamType.RichText | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.RightToLeft | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.RightToLeft.Inherit | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.RightToLeft.No | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.RightToLeft.Yes | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.RowStyle | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.RowStyle..ctor(SizeType, float) | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.SaveFileDialog | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.SaveFileDialog..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Maximum (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Maximum on System.Windows.Forms.HScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Maximum on System.Windows.Forms.VScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Maximum | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Minimum (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Minimum on System.Windows.Forms.HScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Minimum on System.Windows.Forms.VScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Minimum | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Scroll on System.Windows.Forms.HScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Scroll on System.Windows.Forms.VScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Scroll | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Value (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Value on System.Windows.Forms.HScrollBar | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Value on System.Windows.Forms.VScrollBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBar.Value | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBars | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBars.Both | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollBars.Vertical | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollEventArgs | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll (set) | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll on System.Windows.Forms.FlowLayoutPanel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll on System.Windows.Forms.Panel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll on System.Windows.Forms.SplitterPanel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll on System.Windows.Forms.TabPage | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll on System.Windows.Forms.TableLayoutPanel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.SelectionMode | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SelectionMode.MultiSimple | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SizeGripStyle | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SizeGripStyle.Show | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SizeType | 21
+WinformsControlsTest.csproj | api | System.Windows.Forms.SizeType.Absolute | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.SizeType.AutoSize | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SizeType.Percent | 14
+WinformsControlsTest.csproj | api | System.Windows.Forms.SortOrder | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.SortOrder.Ascending | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.BorderStyle (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.BorderStyle | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.Dock (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.Dock | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.Panel1 then ResumeLayout | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.Panel1 then SuspendLayout | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.Panel1 | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.Panel2 then ResumeLayout | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.Panel2 then SuspendLayout | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.Panel2 | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.SplitterDistance (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.SplitterDistance | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.SplitterWidth (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SplitContainer.SplitterWidth | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.StatusStrip | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.StatusStrip..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SystemColorMode | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SystemColorMode.Classic | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SystemInformation | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.SystemInformation.HighContrast | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabControl | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabControl..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabControl.SelectedIndex (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabControl.SelectedIndex | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabControl.ShowToolTips (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabControl.ShowToolTips | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabPage | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabPage..ctor() | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabPage.Location (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabPage.Location | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabPage.TabIndex (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabPage.TabIndex | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabPage.ToolTipText (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabPage.ToolTipText | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabPage.UseVisualStyleBackColor (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TabPage.UseVisualStyleBackColor | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutColumnStyleCollection.Add(ColumnStyle) | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutControlCollection.Add(Control, int, int) | 40
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel..ctor() | 10
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnCount (set) | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnCount | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles then Add | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel.Controls then Add | 40
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel.Controls | 40
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel.RowCount (set) | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel.RowCount | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel.RowStyles then Add | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel.RowStyles | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutPanel.SetRowSpan(Control, int) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TableLayoutRowStyleCollection.Add(RowStyle) | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialog | 10
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialog.ShowDialog(IWin32Window, TaskDialogPage, TaskDialogStartupLocation) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialog.ShowDialog(TaskDialogPage, TaskDialogStartupLocation) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton | 38
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton..ctor(string, bool, bool) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.AllowCloseDialog (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.AllowCloseDialog on System.Windows.Forms.TaskDialogCommandLinkButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.AllowCloseDialog | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.Cancel | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.Click on System.Windows.Forms.TaskDialogCommandLinkButton | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.Click | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.Close | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.Enabled (set) | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.Enabled on System.Windows.Forms.TaskDialogCommandLinkButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.Enabled | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.Help | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.No | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.OK | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.PerformClick() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.ShowShieldIcon (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.ShowShieldIcon on System.Windows.Forms.TaskDialogCommandLinkButton | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.ShowShieldIcon | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.Visible (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.Visible | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.Yes | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogButton.op_Equality(TaskDialogButton, TaskDialogButton) | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogCommandLinkButton | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogCommandLinkButton..ctor(string, string, bool, bool) | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogControl.Tag (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogControl.Tag on System.Windows.Forms.TaskDialogButton | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogControl.Tag on System.Windows.Forms.TaskDialogCommandLinkButton | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogControl.Tag | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogExpander | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogExpander..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogExpander..ctor(string) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogExpander.Expanded | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogExpander.ExpandedChanged | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogExpander.Position (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogExpander.Position | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogExpander.Text (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogExpander.Text | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogExpanderPosition | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogExpanderPosition.AfterFootnote | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogFootnote | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogFootnote..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogFootnote.Text (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogFootnote.Text | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogIcon | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogIcon..ctor(Icon) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogIcon.Information | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogIcon.ShieldSuccessGreenBar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogIcon.ShieldWarningYellowBar | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogIcon.Warning | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogLinkClickedEventArgs.LinkHref | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage..ctor() | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.AllowCancel (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.AllowCancel | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.AllowMinimize (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.AllowMinimize | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Buttons (set) | 10
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Buttons then Add | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Buttons | 18
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Caption (set) | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Caption | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Created | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.DefaultButton (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.DefaultButton | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Destroyed | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.EnableLinks (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.EnableLinks | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Expander (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Expander | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Footnote (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Footnote | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Heading (set) | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Heading | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.HelpRequest | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Icon (set) | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Icon | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.LinkClicked | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Navigate(TaskDialogPage) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.ProgressBar (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.ProgressBar | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.RadioButtons then Add | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.RadioButtons | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Text (set) | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Text | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Verification (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogPage.Verification | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogProgressBar | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogProgressBar..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogProgressBar.State (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogProgressBar.State | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogProgressBar.Value (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogProgressBar.Value | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogProgressBarState | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogProgressBarState.Marquee | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogProgressBarState.Normal | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogProgressBarState.Paused | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogRadioButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogRadioButton.Checked | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogRadioButton.CheckedChanged | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogRadioButtonCollection.Add(string) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox..ctor(string, bool) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox.Checked | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox.CheckedChanged | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox.Text (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox.Text | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBox | 46
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBox..ctor() | 23
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBox.PasswordChar (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBox.PasswordChar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBox.PlaceholderText (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBox.PlaceholderText | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBox.ScrollBars (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBox.ScrollBars | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBox.UseSystemPasswordChar (set) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBox.UseSystemPasswordChar | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Clear() on System.Windows.Forms.RichTextBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Clear() on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Clear() | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Click on System.Windows.Forms.TextBox | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Click | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Lines (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Lines on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Lines | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Multiline (set) | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Multiline on System.Windows.Forms.RichTextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Multiline on System.Windows.Forms.TextBox | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Multiline | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Select(int, int) on System.Windows.Forms.RichTextBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.Select(int, int) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.SelectionLength (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.SelectionLength on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.SelectionLength | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.SelectionStart (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.SelectionStart on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.SelectionStart | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.TextLength on System.Windows.Forms.TextBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.TextLength | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.WordWrap (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.WordWrap on System.Windows.Forms.TextBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextBoxBase.WordWrap | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextImageRelation | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TextImageRelation.ImageBeforeText | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ThreadExceptionDialog | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ThreadExceptionDialog..ctor(Exception) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TickStyle | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TickStyle.BottomRight | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TickStyle.None | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Timer | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Timer..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Timer.Enabled (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Timer.Enabled | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.Timer.Interval (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Timer.Interval | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.Timer.Tick | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip | 19
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip..ctor() | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.BackColor (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.BackColor on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.BackColor | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.GripStyle (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.GripStyle | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.ImageScalingSize (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.ImageScalingSize on System.Windows.Forms.ContextMenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.ImageScalingSize on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.ImageScalingSize | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.ContextMenuStrip | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.MenuStrip | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.StatusStrip | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.Items then Add | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.Items then AddRange | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.Items then Clear | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.Items | 24
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.LayoutStyle (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.LayoutStyle | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.TabStop (set) | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.TabStop on System.Windows.Forms.MenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.TabStop on System.Windows.Forms.StatusStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStrip.TabStop | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripButton | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripButton..ctor() | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripButton..ctor(string) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripButton.CheckOnClick (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripButton.CheckOnClick | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripButton.CheckState (set) | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripButton.CheckState | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripComboBox | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripComboBox..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripComboBox.DropDownStyle (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripComboBox.DropDownStyle | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripComboBox.Items then AddRange | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripComboBox.Items | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripControlHost | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripControlHost..ctor(Control) | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDown.Opening on System.Windows.Forms.ContextMenuStrip | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDown.Opening | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDownButton | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDownButton..ctor() | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDown (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDown on System.Windows.Forms.ToolStripDropDownButton | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDown | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems on System.Windows.Forms.ToolStripDropDownButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems on System.Windows.Forms.ToolStripMenuItem | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems on System.Windows.Forms.ToolStripSplitButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems then AddRange | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems | 13
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripGripStyle | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripGripStyle.Hidden | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem | 26
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.AccessibleRole (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.AccessibleRole on System.Windows.Forms.ToolStripButton | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.AccessibleRole | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Alignment (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Alignment on System.Windows.Forms.ToolStripMenuItem | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Alignment | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.AllowDrop (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.AllowDrop on System.Windows.Forms.ToolStripMenuItem | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.AllowDrop | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.AutoSize (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.AutoSize on System.Windows.Forms.ToolStripDropDownButton | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.AutoSize | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripMenuItem | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Click | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle (set) | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle on System.Windows.Forms.ToolStripButton | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle on System.Windows.Forms.ToolStripSplitButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.DoDragDrop(object, DragDropEffects, Bitmap, Point, bool) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.DragEnter | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Enabled (set) | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Enabled on System.Windows.Forms.ToolStripButton | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Enabled on System.Windows.Forms.ToolStripMenuItem | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Enabled | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.GetPreferredSize(Size) on System.Windows.Forms.ToolStripSeparator | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.GetPreferredSize(Size) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Height (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Height on System.Windows.Forms.ToolStripDropDownButton | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Height | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Image (set) | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripButton | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripDropDownButton | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripMenuItem | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Image | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.ImageScaling (set) | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.ImageScaling on System.Windows.Forms.ToolStripMenuItem | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.ImageScaling | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor (set) | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor on System.Windows.Forms.ToolStripButton | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor on System.Windows.Forms.ToolStripDropDownButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor on System.Windows.Forms.ToolStripSplitButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.MouseDown | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name (set) | 66
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripButton | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripComboBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripDropDownButton | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripLabel | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripMenuItem | 41
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripProgressBar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripSeparator | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripSplitButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripStatusLabel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripTextBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Name | 66
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size (set) | 62
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripButton | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripComboBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripDropDownButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripLabel | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripMenuItem | 38
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripProgressBar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripSeparator | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripSplitButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripStatusLabel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripTextBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Size | 64
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Text (set) | 65
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripButton | 7
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripComboBox | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripDropDownButton | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripLabel | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripMenuItem | 45
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripSplitButton | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripStatusLabel | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripTextBox | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Text | 65
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText (set) | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText on System.Windows.Forms.ToolStripMenuItem | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Visible (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Visible on System.Windows.Forms.ToolStripSeparator | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Visible | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Width (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Width on System.Windows.Forms.ToolStripDropDownButton | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItem.Width | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemAlignment | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemAlignment.Left | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemAlignment.Right | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemCollection.Add(ToolStripItem) | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemCollection.AddRange(params ToolStripItem[]) | 20
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemCollection.Clear() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemDisplayStyle | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemDisplayStyle.Image | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemDisplayStyle.ImageAndText | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemDisplayStyle.Text | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemImageScaling | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemImageScaling.None | 6
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripItemImageScaling.SizeToFit | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripLabel | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripLabel..ctor() | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripLayoutStyle | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripLayoutStyle.HorizontalStackWithOverflow | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripLayoutStyle.VerticalStackWithOverflow | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripMenuItem | 83
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripMenuItem..ctor() | 45
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckOnClick (set) | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckOnClick | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckState (set) | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckState | 12
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripMenuItem.Checked (set) | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripMenuItem.Checked | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripMenuItem.ShortcutKeys (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripMenuItem.ShortcutKeys | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripProgressBar | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripProgressBar..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripProgressBar.Value (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripProgressBar.Value | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripSeparator | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripSeparator..ctor() | 5
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripSplitButton | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripSplitButton..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripStatusLabel | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripStatusLabel..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripTextBox | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolStripTextBox..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip | 16
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip..ctor(IContainer) | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip.AutoPopDelay (set) | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip.AutoPopDelay | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip.AutomaticDelay (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip.AutomaticDelay | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip.InitialDelay (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip.InitialDelay | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip.IsBalloon (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip.IsBalloon | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip.ReshowDelay (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip.ReshowDelay | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.ToolTip.SetToolTip(Control, string) | 11
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.Maximum (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.Maximum | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.Minimum (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.Minimum | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.Orientation (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.Orientation | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.RightToLeftLayout (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.RightToLeftLayout | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.Scroll | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.TickFrequency (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.TickFrequency | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.TickStyle (set) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.TickStyle | 3
+WinformsControlsTest.csproj | api | System.Windows.Forms.TrackBar.Value | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeNode | 31
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeNode..ctor(string) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeNode..ctor(string, TreeNode[]) | 8
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeNode.Name (set) | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeNode.Name | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeNode.Text (set) | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeNode.Text | 9
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeNodeCollection.AddRange(params TreeNode[]) | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeView | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeView..ctor() | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeView.CheckBoxes (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeView.CheckBoxes | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeView.ExpandAll() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeView.ImageList (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeView.ImageList | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeView.Nodes then AddRange | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeView.Nodes | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeView.ShowNodeToolTips (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.TreeView.ShowNodeToolTips | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.UnhandledExceptionMode | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.UnhandledExceptionMode.ThrowException | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.UpDownBase.TextAlign (set) | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.UpDownBase.TextAlign on System.Windows.Forms.NumericUpDown | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.UpDownBase.TextAlign | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.UserControl | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.VScrollBar | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.VScrollBar..ctor() | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.View | 4
+WinformsControlsTest.csproj | api | System.Windows.Forms.View.Details | 2
+WinformsControlsTest.csproj | api | System.Windows.Forms.View.LargeIcon | 1
+WinformsControlsTest.csproj | api | System.Windows.Forms.View.Tile | 1
 WinformsControlsTest.csproj | build | Failed | 1
 WinformsControlsTest.csproj | forms | 41 | 1

@@ -1,3 +1,372 @@
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Brush | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Brushes | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Brushes.Black | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Color | 2
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Color.SkyBlue | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.ColorTranslator | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.ColorTranslator.ToWin32(Color) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Design.UITypeEditor | 9
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Drawing2D.HatchBrush | 2
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Drawing2D.HatchBrush..ctor(HatchStyle, Color, Color) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Drawing2D.HatchStyle | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Drawing2D.HatchStyle.OutlinedDiamond | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Font | 11
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Font..ctor(Font, FontStyle) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Font.ToHfont() | 2
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.FontStyle | 2
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.FontStyle.Bold | 2
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Graphics | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Graphics.FillRectangle(Brush, Rectangle) | 6
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.IDeviceContext | 8
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.IDeviceContext.GetHdc() | 2
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.IDeviceContext.ReleaseHdc() | 2
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Icon | 9
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Icon.FromHandle(nint) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Icon.Handle | 3
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Point | 13
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Point..ctor(int, int) | 5
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Point.Empty | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Point.X | 3
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Point.Y | 4
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Point.op_Addition(Point, Size) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Rectangle | 17
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Rectangle..ctor(int, int, int, int) | 7
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Rectangle.Bottom | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Rectangle.Height | 7
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Rectangle.Left | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Rectangle.Right | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Rectangle.Top | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Rectangle.Width | 6
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Rectangle.X | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Rectangle.Y | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Size | 14
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Size..ctor(int, int) | 11
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Size.Height | 8
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.Size.Width | 8
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.SizeF | 6
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.SizeF..ctor(float, float) | 3
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.SizeF.Height | 5
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.SizeF.Width | 6
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.SolidBrush | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.SolidBrush..ctor(Color) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.SystemColors | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.SystemColors.WindowText | 1
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.SystemFonts | 2
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.SystemFonts.IconTitleFont | 2
+Ookii.Dialogs.WinForms.sln | api | System.Drawing.ToolboxBitmapAttribute..ctor(Type, string) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.AnchorStyles | 7
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.AnchorStyles.Left | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.AnchorStyles.Right | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.AnchorStyles.Top | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Application | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Application.RenderWithVisualStyles | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Application.Run(Form) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.AutoScaleMode | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.AutoScaleMode.Font | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.BindingContext | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.BindingContext..ctor() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.BoundsSpecified | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Button | 6
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Button..ctor() | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Button.DialogResult (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Button.DialogResult | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ComboBox | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ComboBox..ctor() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ComboBox.DropDownStyle (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ComboBox.DropDownStyle | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ComboBox.Items then AddRange | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ComboBox.Items | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ComboBoxStyle | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ComboBoxStyle.DropDownList | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.CommonDialog | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.CommonDialog.HelpRequest on System.Windows.Forms.FileDialog | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.CommonDialog.HelpRequest | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.CommonDialog.OnHelpRequest(EventArgs) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.CommonDialog.Reset() on System.Windows.Forms.FileDialog | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.CommonDialog.Reset() | 9
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.CommonDialog.RunDialog(nint) | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) on System.Windows.Forms.FileDialog | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) on System.Windows.Forms.FolderBrowserDialog | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) | 5
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Anchor (set) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Button | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.ComboBox | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Anchor | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.AutoSize (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.AutoSize | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Form | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.BackColor | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Click | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.Panel | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.ClientRectangle | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 8
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 5
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Panel | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Controls then Add | 8
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Controls | 8
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.CreateGraphics() on System.Windows.Forms.Panel | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.CreateGraphics() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Font (set) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Form | 6
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Font | 6
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Height (set) | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Form | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.TextBox | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Height | 6
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.Form | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Invalidate() | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Location (set) | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ComboBox | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Location | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.MaximumSize (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.MaximumSize on System.Windows.Forms.Form | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.MaximumSize | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.MinimumSize (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.Form | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.MinimumSize | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Name (set) | 10
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ComboBox | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Panel | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Name | 10
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.OnHandleCreated(EventArgs) on System.Windows.Forms.Form | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.OnHandleCreated(EventArgs) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.OnPaintBackground(PaintEventArgs) on System.Windows.Forms.Form | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.OnPaintBackground(PaintEventArgs) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.OnResize(EventArgs) on System.Windows.Forms.Form | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.OnResize(EventArgs) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Paint on System.Windows.Forms.Panel | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Paint | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Panel | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.PerformLayout() | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.PointToClient(Point) on System.Windows.Forms.Form | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.PointToClient(Point) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Panel | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.ScaleControl(SizeF, BoundsSpecified) on System.Windows.Forms.Form | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.ScaleControl(SizeF, BoundsSpecified) | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Size (set) | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ComboBox | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Size | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Panel | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.SuspendLayout() | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.TabIndex (set) | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ComboBox | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.TabIndex | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Text (set) | 5
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Text | 7
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Top (set) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Top on System.Windows.Forms.TextBox | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.Top | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.WndProc(ref Message) on System.Windows.Forms.Form | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Control.WndProc(ref Message) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ControlBindingsCollection | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ControlBindingsCollection..ctor(IBindableComponent) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Cursor | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Cursor.Position | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.DialogResult | 22
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.DialogResult.Cancel | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.DialogResult.OK | 12
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.DialogResult.Yes | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.AddExtension (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.AddExtension | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.CheckFileExists (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.CheckFileExists | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.CheckPathExists (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.CheckPathExists | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.DefaultExt (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.DefaultExt | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.DereferenceLinks (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.DereferenceLinks | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.FileName (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.FileName | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.FileNames | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.FileOk | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.Filter (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.Filter | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.FilterIndex (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.FilterIndex | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.InitialDirectory (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.InitialDirectory | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.RestoreDirectory (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.RestoreDirectory | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.ShowHelp (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.ShowHelp | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.SupportMultiDottedExtensions (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.SupportMultiDottedExtensions | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.Title (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.Title | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.ValidateNames (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FileDialog.ValidateNames | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FolderBrowserDialog | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FolderBrowserDialog..ctor() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FolderBrowserDialog.Description (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FolderBrowserDialog.Description | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FolderBrowserDialog.RootFolder (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FolderBrowserDialog.RootFolder | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FolderBrowserDialog.SelectedPath (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FolderBrowserDialog.SelectedPath | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FolderBrowserDialog.ShowNewFolderButton (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FolderBrowserDialog.ShowNewFolderButton | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.AcceptButton (set) | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.AcceptButton | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.CancelButton (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.CancelButton | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.CenterToScreen() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.ClientSize (set) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.ClientSize | 17
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.DialogResult (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.DialogResult | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.FormBorderStyle (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.FormBorderStyle | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.Icon (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.Icon | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.Load | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.MaximizeBox (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.MaximizeBox | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.MinimizeBox (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.MinimizeBox | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.OnFormClosed(FormClosedEventArgs) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.OnLoad(EventArgs) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.ShowDialog(IWin32Window) | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.ShowInTaskbar (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Form.ShowInTaskbar | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FormBorderStyle | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FormBorderStyle.FixedDialog | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.FormClosedEventArgs | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.HelpEventArgs | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.HelpEventArgs..ctor(Point) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.IBindableComponent | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.IBindableComponent.BindingContext | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.IBindableComponent.DataBindings | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.IWin32Window | 13
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.IWin32Window.Handle | 7
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Label | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Label..ctor() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ListControl.FormattingEnabled (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.ComboBox | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ListControl.FormattingEnabled | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ListControl.SelectedIndex (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ComboBox | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.ListControl.SelectedIndex | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Message | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Message.LParam | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Message.Msg | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Message.Result (set) | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Message.Result | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBox | 14
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBox.Show(IWin32Window, string, string) | 13
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBox.Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBoxButtons | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBoxButtons.OK | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBoxButtons.YesNo | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBoxDefaultButton | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBoxDefaultButton.Button1 | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBoxIcon | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBoxIcon.Exclamation | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBoxOptions | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBoxOptions.RightAlign | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.MessageBoxOptions.RtlReading | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.NativeWindow | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.NativeWindow..ctor() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.NativeWindow.AssignHandle(nint) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.NativeWindow.ReleaseHandle() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.OpenFileDialog | 9
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.OpenFileDialog..ctor() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.OpenFileDialog.Multiselect (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.OpenFileDialog.Multiselect | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.OpenFileDialog.OpenFile() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.OpenFileDialog.ReadOnlyChecked (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.OpenFileDialog.ReadOnlyChecked | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.OpenFileDialog.ShowReadOnly (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.OpenFileDialog.ShowReadOnly | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Padding | 6
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Padding.All | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Padding.Bottom (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Padding.Bottom | 11
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Padding.Left (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Padding.Left | 11
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Padding.Right (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Padding.Right | 11
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Padding.Top (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Padding.Top | 11
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Padding.op_Inequality(Padding, Padding) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.PaintEventArgs | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.PaintEventArgs.ClipRectangle | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.PaintEventArgs.Graphics then FillRectangle | 6
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.PaintEventArgs.Graphics | 9
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.PaintEventHandler | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Panel | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Panel..ctor() | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.SaveFileDialog | 7
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.SaveFileDialog..ctor() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.SaveFileDialog.CreatePrompt (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.SaveFileDialog.CreatePrompt | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.SaveFileDialog.OpenFile() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.SaveFileDialog.OverwritePrompt (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.SaveFileDialog.OverwritePrompt | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Screen | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Screen.FromControl(Control) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.Screen.WorkingArea | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextBox | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextBox..ctor() | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextBox.UseSystemPasswordChar (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextBox.UseSystemPasswordChar | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextBoxBase.MaxLength (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextBoxBase.MaxLength on System.Windows.Forms.TextBox | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextBoxBase.MaxLength | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextBoxBase.Multiline (set) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextBoxBase.Multiline on System.Windows.Forms.TextBox | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextBoxBase.Multiline | 3
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextFormatFlags | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextFormatFlags.WordBreak | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextRenderer | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextRenderer.DrawText(IDeviceContext, string, Font, Rectangle, Color, TextFormatFlags) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.TextRenderer.MeasureText(IDeviceContext, string, Font, Size, TextFormatFlags) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleElement | 16
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleElement.CreateElement(string, int, int) | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleElement.Window | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleElement.Window.Caption | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleElement.Window.Caption.Active | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleRenderer | 9
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleRenderer..ctor(VisualStyleElement) | 4
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleRenderer.DrawBackground(IDeviceContext, Rectangle, Rectangle) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleRenderer.DrawText(IDeviceContext, Rectangle, string, bool, TextFormatFlags) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleRenderer.GetTextExtent(IDeviceContext, Rectangle, string, TextFormatFlags) | 1
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleRenderer.Handle | 2
+Ookii.Dialogs.WinForms.sln | api | System.Windows.Forms.VisualStyles.VisualStyleRenderer.IsSupported | 1
 Ookii.Dialogs.WinForms.sln | build | Failed | 1
 Ookii.Dialogs.WinForms.sln | forms | 6 | 1
 sample/net462/Ookii.Dialogs.WinForms.SampleNet462.csproj | ../../src/Ookii.Dialogs.WinForms/Ookii.Dialogs.WinForms.csproj | Mapped | 1

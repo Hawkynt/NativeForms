@@ -75,6 +75,110 @@ Sample_Print_Application.csproj | Hawkynt.NativeForms.Backends.Windows | Adjuste
 Sample_Print_Application.csproj | Project | Adjusted | 1
 Sample_Print_Application.csproj | TargetFramework | Adjusted | 1
 Sample_Print_Application.csproj | UseWindowsForms | Adjusted | 1
+Sample_Print_Application.csproj | api | System.Drawing.Brushes | 1
+Sample_Print_Application.csproj | api | System.Drawing.Brushes.Red | 1
+Sample_Print_Application.csproj | api | System.Drawing.Font | 2
+Sample_Print_Application.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit) | 2
+Sample_Print_Application.csproj | api | System.Drawing.FontStyle | 2
+Sample_Print_Application.csproj | api | System.Drawing.FontStyle.Bold | 1
+Sample_Print_Application.csproj | api | System.Drawing.FontStyle.Regular | 1
+Sample_Print_Application.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, Rectangle) | 1
+Sample_Print_Application.csproj | api | System.Drawing.GraphicsUnit | 2
+Sample_Print_Application.csproj | api | System.Drawing.GraphicsUnit.Point | 2
+Sample_Print_Application.csproj | api | System.Drawing.Point | 2
+Sample_Print_Application.csproj | api | System.Drawing.Point..ctor(int, int) | 2
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintDocument | 2
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintDocument..ctor() | 1
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintDocument.DocumentName (set) | 1
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintDocument.DocumentName | 2
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintDocument.EndPrint | 1
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintDocument.Print() | 1
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintDocument.PrintPage | 1
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintEventArgs | 1
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintEventHandler | 1
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintPageEventArgs | 1
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintPageEventArgs.Graphics then FillRectangle | 1
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintPageEventArgs.Graphics | 1
+Sample_Print_Application.csproj | api | System.Drawing.Printing.PrintPageEventHandler | 1
+Sample_Print_Application.csproj | api | System.Drawing.Rectangle | 1
+Sample_Print_Application.csproj | api | System.Drawing.Rectangle..ctor(int, int, int, int) | 1
+Sample_Print_Application.csproj | api | System.Drawing.Size | 3
+Sample_Print_Application.csproj | api | System.Drawing.Size..ctor(int, int) | 3
+Sample_Print_Application.csproj | api | System.Drawing.SizeF | 1
+Sample_Print_Application.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Application | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Button | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Button..ctor() | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.PrintDialog | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.AutoSize | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Click | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Controls then Add | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Controls | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Font (set) | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Button | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Font | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Location (set) | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Location | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Name (set) | 3
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Name | 3
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.PerformLayout() | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Size (set) | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Size | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.TabIndex | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Text (set) | 3
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Control.Text | 3
+Sample_Print_Application.csproj | api | System.Windows.Forms.DialogResult | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.DialogResult.OK | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Form | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.Label | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.Label..ctor() | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.MessageBox | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.MessageBox.Show(string) | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.PrintDialog | 2
+Sample_Print_Application.csproj | api | System.Windows.Forms.PrintDialog..ctor() | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.PrintDialog.Document (set) | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.PrintDialog.Document | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.PrintDialog.UseEXDialog (set) | 1
+Sample_Print_Application.csproj | api | System.Windows.Forms.PrintDialog.UseEXDialog | 1
 Sample_Print_Application.csproj | app.manifest | Adjusted | 1
 Sample_Print_Application.csproj | build | Succeeded | 1
 Sample_Print_Application.csproj | forms | 1 | 1

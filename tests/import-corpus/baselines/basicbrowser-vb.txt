@@ -584,6 +584,433 @@ BasicBrowser.csproj | Import | Adjusted | 2
 BasicBrowser.csproj | Project | Adjusted | 1
 BasicBrowser.csproj | Reference | Adjusted | 4
 BasicBrowser.csproj | TargetFrameworkVersion | Adjusted | 1
+BasicBrowser.csproj | api | System.Drawing.Color | 18
+BasicBrowser.csproj | api | System.Drawing.Color.Magenta | 18
+BasicBrowser.csproj | api | System.Drawing.ContentAlignment | 1
+BasicBrowser.csproj | api | System.Drawing.ContentAlignment.MiddleCenter | 1
+BasicBrowser.csproj | api | System.Drawing.Point | 4
+BasicBrowser.csproj | api | System.Drawing.Point..ctor(int, int) | 4
+BasicBrowser.csproj | api | System.Drawing.Size | 58
+BasicBrowser.csproj | api | System.Drawing.Size..ctor(int, int) | 58
+BasicBrowser.csproj | api | System.Drawing.SizeF | 1
+BasicBrowser.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.AnchorStyles | 5
+BasicBrowser.csproj | api | System.Windows.Forms.AnchorStyles.Bottom | 1
+BasicBrowser.csproj | api | System.Windows.Forms.AnchorStyles.Left | 1
+BasicBrowser.csproj | api | System.Windows.Forms.AnchorStyles.Right | 1
+BasicBrowser.csproj | api | System.Windows.Forms.AnchorStyles.Top | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Application | 9
+BasicBrowser.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Application.Exit() | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Application.OpenForms | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Application.Run(ApplicationContext) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Application.StartupPath | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Application.ThreadException | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ApplicationContext | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ApplicationContext..ctor(Form) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ApplicationContext.MainForm (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ApplicationContext.MainForm | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ApplicationContext.OnMainFormClosed(object, EventArgs) | 2
+BasicBrowser.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+BasicBrowser.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+BasicBrowser.csproj | api | System.Windows.Forms.CheckState | 1
+BasicBrowser.csproj | api | System.Windows.Forms.CheckState.Checked | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Clipboard | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Clipboard.GetText() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.Add(object) | 4
+BasicBrowser.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.Count | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.RemoveAt(int) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.OpenFileDialog | 2
+BasicBrowser.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Anchor (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.TabControl | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Anchor | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.BringToFront() on System.Windows.Forms.Form | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.BringToFront() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.TabControl | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Click | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 6
+BasicBrowser.csproj | api | System.Windows.Forms.Control.ControlCollection.this[int] | 36
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 6
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.TabPage | 36
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Controls then Add | 6
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Controls | 42
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Dock (set) | 3
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Label | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TextBox | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.WebBrowser | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Dock | 3
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Focus() on System.Windows.Forms.WebBrowser | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Focus() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Height (set) | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Form | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Height | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Control.IsDisposed on System.Windows.Forms.Form | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.IsDisposed | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.KeyUp on System.Windows.Forms.TabControl | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.KeyUp | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Location (set) | 4
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.MenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.StatusStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TabControl | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ToolStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Location | 4
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Name (set) | 5
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.MenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.StatusStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TabControl | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ToolStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Name | 5
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Parent (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Parent on System.Windows.Forms.WebBrowser | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Parent | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.MenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.StatusStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.ToolStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.PerformLayout() | 4
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Refresh() on System.Windows.Forms.WebBrowser | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Refresh() | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Resize on System.Windows.Forms.Form | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Resize | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.MenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.StatusStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.ToolStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 4
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Show() on System.Windows.Forms.Form | 3
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Show() | 3
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Size (set) | 4
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.MenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.StatusStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TabControl | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ToolStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Size | 4
+BasicBrowser.csproj | api | System.Windows.Forms.Control.SizeChanged on System.Windows.Forms.Form | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.SizeChanged | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.MenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.StatusStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.ToolStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 4
+BasicBrowser.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 4
+BasicBrowser.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.MenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.StatusStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TabControl | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ToolStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.TabIndex | 4
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Text (set) | 15
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 6
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.MenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.StatusStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TabPage | 5
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.ToolStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Text | 17
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Visible (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.WebBrowser | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Visible | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Width (set) | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Form | 3
+BasicBrowser.csproj | api | System.Windows.Forms.Control.Width | 3
+BasicBrowser.csproj | api | System.Windows.Forms.DialogResult | 2
+BasicBrowser.csproj | api | System.Windows.Forms.DialogResult.OK | 2
+BasicBrowser.csproj | api | System.Windows.Forms.DockStyle | 3
+BasicBrowser.csproj | api | System.Windows.Forms.DockStyle.Fill | 3
+BasicBrowser.csproj | api | System.Windows.Forms.FileDialog.FileName (set) | 2
+BasicBrowser.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 5
+BasicBrowser.csproj | api | System.Windows.Forms.FileDialog.FileName | 5
+BasicBrowser.csproj | api | System.Windows.Forms.FileDialog.Filter (set) | 2
+BasicBrowser.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.OpenFileDialog | 2
+BasicBrowser.csproj | api | System.Windows.Forms.FileDialog.Filter | 2
+BasicBrowser.csproj | api | System.Windows.Forms.FileDialog.Title (set) | 2
+BasicBrowser.csproj | api | System.Windows.Forms.FileDialog.Title on System.Windows.Forms.OpenFileDialog | 2
+BasicBrowser.csproj | api | System.Windows.Forms.FileDialog.Title | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Form | 9
+BasicBrowser.csproj | api | System.Windows.Forms.Form..ctor() | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Form.Activate() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.Close() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.DialogResult | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.HelpButton (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.HelpButton | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.Icon (set) | 3
+BasicBrowser.csproj | api | System.Windows.Forms.Form.Icon | 3
+BasicBrowser.csproj | api | System.Windows.Forms.Form.Load | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Form.MainMenuStrip (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.MainMenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.Opacity (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.Opacity | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 3
+BasicBrowser.csproj | api | System.Windows.Forms.Form.StartPosition | 3
+BasicBrowser.csproj | api | System.Windows.Forms.Form.TopMost (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.TopMost | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Form.WindowState (set) | 4
+BasicBrowser.csproj | api | System.Windows.Forms.Form.WindowState | 6
+BasicBrowser.csproj | api | System.Windows.Forms.FormStartPosition | 3
+BasicBrowser.csproj | api | System.Windows.Forms.FormStartPosition.CenterParent | 2
+BasicBrowser.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 1
+BasicBrowser.csproj | api | System.Windows.Forms.FormWindowState | 4
+BasicBrowser.csproj | api | System.Windows.Forms.FormWindowState.Maximized | 1
+BasicBrowser.csproj | api | System.Windows.Forms.FormWindowState.Minimized | 2
+BasicBrowser.csproj | api | System.Windows.Forms.FormWindowState.Normal | 1
+BasicBrowser.csproj | api | System.Windows.Forms.KeyEventArgs | 1
+BasicBrowser.csproj | api | System.Windows.Forms.KeyEventArgs.KeyCode | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Keys | 43
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.Alt | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.Control | 11
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.Enter | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.F4 | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.N | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.O | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.P | 3
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.Q | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.R | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.S | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.Shift | 3
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.T | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.U | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Keys.W | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Label | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Label..ctor() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Label.TextAlign (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Label.TextAlign | 1
+BasicBrowser.csproj | api | System.Windows.Forms.MenuStrip | 2
+BasicBrowser.csproj | api | System.Windows.Forms.MenuStrip..ctor() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.MenuStrip.GripStyle (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.MenuStrip.GripStyle | 1
+BasicBrowser.csproj | api | System.Windows.Forms.MouseEventArgs | 3
+BasicBrowser.csproj | api | System.Windows.Forms.MouseEventArgs.Button | 3
+BasicBrowser.csproj | api | System.Windows.Forms.OpenFileDialog | 4
+BasicBrowser.csproj | api | System.Windows.Forms.OpenFileDialog..ctor() | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ScrollBars | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ScrollBars.Both | 1
+BasicBrowser.csproj | api | System.Windows.Forms.StatusStrip | 2
+BasicBrowser.csproj | api | System.Windows.Forms.StatusStrip..ctor() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl | 2
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl..ctor() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl.SelectTab(int) | 4
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl.SelectedIndex (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl.SelectedIndex | 6
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl.SelectedTab | 33
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl.TabCount | 11
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl.TabPageCollection.Add(TabPage) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl.TabPageCollection.RemoveAt(int) | 2
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl.TabPageCollection.this[int] | 8
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl.TabPages then Add | 1
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl.TabPages then RemoveAt | 2
+BasicBrowser.csproj | api | System.Windows.Forms.TabControl.TabPages | 11
+BasicBrowser.csproj | api | System.Windows.Forms.TabPage | 3
+BasicBrowser.csproj | api | System.Windows.Forms.TabPage..ctor() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.TextBox | 2
+BasicBrowser.csproj | api | System.Windows.Forms.TextBox..ctor() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.TextBox.ScrollBars (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.TextBox.ScrollBars | 1
+BasicBrowser.csproj | api | System.Windows.Forms.TextBoxBase.Multiline (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.TextBoxBase.Multiline on System.Windows.Forms.TextBox | 1
+BasicBrowser.csproj | api | System.Windows.Forms.TextBoxBase.Multiline | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Timer | 2
+BasicBrowser.csproj | api | System.Windows.Forms.Timer..ctor(IContainer) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Timer.Interval (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Timer.Interval | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Timer.Start() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Timer.Stop() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.Timer.Tick | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip..ctor() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.AllowItemReorder (set) | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.AllowItemReorder on System.Windows.Forms.MenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.AllowItemReorder | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.CanOverflow (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.CanOverflow | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.MenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.StatusStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.Items then AddRange | 3
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.Items | 3
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.LayoutStyle (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.LayoutStyle | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.RenderMode (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.RenderMode on System.Windows.Forms.MenuStrip | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.RenderMode | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.Stretch (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStrip.Stretch | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripButton | 18
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripButton..ctor() | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox | 4
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox..ctor() | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox.Items then Add | 4
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox.Items then AddRange | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox.Items then RemoveAt | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox.Items | 8
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox.MaxDropDownItems (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox.MaxDropDownItems | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox.SelectAll() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox.SelectedIndex | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox.SelectedIndexChanged | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox.SelectedItem then ToString | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripComboBox.SelectedItem | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripControlHost.Focus() on System.Windows.Forms.ToolStripComboBox | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripControlHost.Focus() | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripControlHost.Focused on System.Windows.Forms.ToolStripComboBox | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripControlHost.Focused | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripControlHost.GotFocus on System.Windows.Forms.ToolStripComboBox | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripControlHost.GotFocus | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripControlHost.KeyDown on System.Windows.Forms.ToolStripComboBox | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripControlHost.KeyDown | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItemClicked on System.Windows.Forms.ToolStripSplitButton | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItemClicked | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems on System.Windows.Forms.ToolStripMenuItem | 6
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems on System.Windows.Forms.ToolStripSplitButton | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems then AddRange | 6
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems then Clear | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems | 7
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripGripStyle | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripGripStyle.Visible | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Alignment (set) | 3
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Alignment on System.Windows.Forms.ToolStripButton | 3
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Alignment | 3
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.AutoToolTip (set) | 8
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.AutoToolTip on System.Windows.Forms.ToolStripMenuItem | 8
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.AutoToolTip | 8
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripButton | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripMenuItem | 19
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Click | 28
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle (set) | 11
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle on System.Windows.Forms.ToolStripButton | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle on System.Windows.Forms.ToolStripSplitButton | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle | 11
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Enabled (set) | 45
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Enabled on System.Windows.Forms.ToolStripButton | 18
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Enabled on System.Windows.Forms.ToolStripMenuItem | 21
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Enabled on System.Windows.Forms.ToolStripSplitButton | 6
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Enabled | 45
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Image (set) | 29
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripButton | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripMenuItem | 18
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripSplitButton | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Image | 29
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor (set) | 18
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor on System.Windows.Forms.ToolStripButton | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor on System.Windows.Forms.ToolStripMenuItem | 7
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor on System.Windows.Forms.ToolStripSplitButton | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor | 18
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Invalidate() on System.Windows.Forms.ToolStripComboBox | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Invalidate() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.MouseUp on System.Windows.Forms.ToolStripMenuItem | 3
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.MouseUp | 3
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Name (set) | 52
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripButton | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripComboBox | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripMenuItem | 28
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripProgressBar | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripSeparator | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripSplitButton | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripStatusLabel | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Name | 52
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Size (set) | 53
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripButton | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripComboBox | 3
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripMenuItem | 28
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripProgressBar | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripSeparator | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripSplitButton | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripStatusLabel | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Size | 53
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Text (set) | 47
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripButton | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripComboBox | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripMenuItem | 28
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripSplitButton | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripStatusLabel | 5
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Text | 54
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.TextChanged on System.Windows.Forms.ToolStripComboBox | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.TextChanged | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText (set) | 4
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText on System.Windows.Forms.ToolStripButton | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText on System.Windows.Forms.ToolStripComboBox | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText on System.Windows.Forms.ToolStripMenuItem | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText on System.Windows.Forms.ToolStripStatusLabel | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText | 4
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Visible (set) | 4
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Visible on System.Windows.Forms.ToolStripMenuItem | 3
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Visible on System.Windows.Forms.ToolStripSeparator | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItem.Visible | 4
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItemAlignment | 3
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItemAlignment.Right | 3
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItemClickedEventArgs | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItemClickedEventArgs.ClickedItem | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItemCollection.AddRange(params ToolStripItem[]) | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItemCollection.Clear() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItemDisplayStyle | 11
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripItemDisplayStyle.Image | 11
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripLayoutStyle | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripLayoutStyle.HorizontalStackWithOverflow | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripMenuItem | 56
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripMenuItem..ctor() | 28
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckOnClick (set) | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckOnClick | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckState (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckState | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripMenuItem.Checked (set) | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripMenuItem.Checked | 4
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckedChanged | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripMenuItem.ShortcutKeys (set) | 13
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripMenuItem.ShortcutKeys | 13
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripProgressBar | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripProgressBar..ctor() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripProgressBar.Value (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripProgressBar.Value | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripRenderMode | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripRenderMode.Professional | 1
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripSeparator | 18
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripSeparator..ctor() | 9
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripSplitButton | 4
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripSplitButton..ctor() | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripSplitButton.ButtonClick | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripStatusLabel | 2
+BasicBrowser.csproj | api | System.Windows.Forms.ToolStripStatusLabel..ctor() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser | 38
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser..ctor() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.CanGoBack | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.CanGoBackChanged | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.CanGoForward | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.CanGoForwardChanged | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.DocumentCompleted | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.DocumentText (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.DocumentText | 2
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.DocumentTitle | 4
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.DocumentTitleChanged | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.GoBack() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.GoForward() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.GoHome() | 2
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.IsBusy | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.Navigate(string) | 6
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.Navigated | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.ProgressChanged | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.ScriptErrorsSuppressed (set) | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.ScriptErrorsSuppressed | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.ShowPageSetupDialog() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.ShowPrintDialog() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.ShowPrintPreviewDialog() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.ShowPropertiesDialog() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.ShowSaveAsDialog() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.StatusText | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.StatusTextChanged | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.Stop() | 1
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.Url then ToString | 3
+BasicBrowser.csproj | api | System.Windows.Forms.WebBrowser.Url | 6
 BasicBrowser.csproj | app.manifest | Adjusted | 1
 BasicBrowser.csproj | build | Failed | 1
 BasicBrowser.csproj | forms | 1 | 1

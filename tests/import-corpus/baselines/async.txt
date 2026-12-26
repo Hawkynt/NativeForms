@@ -6,6 +6,71 @@ AsyncEventHandlers.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
 AsyncEventHandlers.csproj | Project | Adjusted | 1
 AsyncEventHandlers.csproj | TargetFramework | Adjusted | 1
 AsyncEventHandlers.csproj | UseWindowsForms | Adjusted | 1
+AsyncEventHandlers.csproj | api | System.Drawing.Point | 7
+AsyncEventHandlers.csproj | api | System.Drawing.Point..ctor(int, int) | 7
+AsyncEventHandlers.csproj | api | System.Drawing.Size | 1
+AsyncEventHandlers.csproj | api | System.Drawing.Size..ctor(int, int) | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Application | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Button | 10
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Button..ctor() | 4
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.AutoSize | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Bottom on System.Windows.Forms.Button | 4
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Bottom on System.Windows.Forms.Label | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Bottom on System.Windows.Forms.ProgressBar | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Bottom | 6
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 4
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Click | 4
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 7
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 7
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Controls then Add | 7
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Controls | 7
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Enabled (set) | 6
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 6
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Enabled | 6
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Height (set) | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.TextBox | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Height | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Invoke(Action) on System.Windows.Forms.Form | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Invoke(Action) | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.InvokeAsync(Action, CancellationToken) on System.Windows.Forms.ProgressBar | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.InvokeAsync(Action, CancellationToken) | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.InvokeAsync(Func<CancellationToken, ValueTask>, CancellationToken) on System.Windows.Forms.Form | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.InvokeAsync(Func<CancellationToken, ValueTask>, CancellationToken) | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Location (set) | 7
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 4
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ProgressBar | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Location | 7
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Text (set) | 16
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 4
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 8
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 4
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Text | 16
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Width (set) | 7
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Button | 8
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.ProgressBar | 2
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.TextBox | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Control.Width | 11
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Form | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Form.Size (set) | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Form.Size | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Label | 2
+AsyncEventHandlers.csproj | api | System.Windows.Forms.Label..ctor() | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.MessageBox | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.MessageBox.Show(string) | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.ProgressBar | 2
+AsyncEventHandlers.csproj | api | System.Windows.Forms.ProgressBar..ctor() | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.ProgressBar.Value (set) | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.ProgressBar.Value | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.TextBox | 2
+AsyncEventHandlers.csproj | api | System.Windows.Forms.TextBox..ctor() | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.TextBoxBase.Multiline (set) | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.TextBoxBase.Multiline on System.Windows.Forms.TextBox | 1
+AsyncEventHandlers.csproj | api | System.Windows.Forms.TextBoxBase.Multiline | 1
 AsyncEventHandlers.csproj | app.manifest | Adjusted | 1
 AsyncEventHandlers.csproj | build | Succeeded | 1
 AsyncEventHandlers.csproj | forms | 0 | 1

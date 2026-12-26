@@ -5,6 +5,227 @@ PotPlayerBridge.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
 PotPlayerBridge.csproj | Project | Adjusted | 1
 PotPlayerBridge.csproj | TargetFramework | Adjusted | 1
 PotPlayerBridge.csproj | UseWindowsForms | Adjusted | 1
+PotPlayerBridge.csproj | api | System.Drawing.Color | 3
+PotPlayerBridge.csproj | api | System.Drawing.Color.Firebrick | 1
+PotPlayerBridge.csproj | api | System.Drawing.Color.Gray | 1
+PotPlayerBridge.csproj | api | System.Drawing.Color.SeaGreen | 1
+PotPlayerBridge.csproj | api | System.Drawing.ContentAlignment | 2
+PotPlayerBridge.csproj | api | System.Drawing.ContentAlignment.MiddleLeft | 2
+PotPlayerBridge.csproj | api | System.Drawing.Font | 1
+PotPlayerBridge.csproj | api | System.Drawing.Font..ctor(string, float) | 1
+PotPlayerBridge.csproj | api | System.Drawing.Icon | 6
+PotPlayerBridge.csproj | api | System.Drawing.Icon.ExtractAssociatedIcon(string) | 2
+PotPlayerBridge.csproj | api | System.Drawing.Size | 1
+PotPlayerBridge.csproj | api | System.Drawing.Size..ctor(int, int) | 1
+PotPlayerBridge.csproj | api | System.Drawing.SystemIcons | 2
+PotPlayerBridge.csproj | api | System.Drawing.SystemIcons.Application | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.AnchorStyles | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.AnchorStyles.Left | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Application | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Application.Run(ApplicationContext) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Application.SetHighDpiMode(HighDpiMode) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.ApplicationContext | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.ApplicationContext.ExitThread() | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.ApplicationContext.ExitThreadCore() | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Button | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.Button..ctor() | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.Button.DialogResult (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Button.DialogResult | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.ColumnStyle | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.ColumnStyle..ctor(SizeType) | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.ColumnStyle..ctor(SizeType, float) | 3
+PotPlayerBridge.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) on System.Windows.Forms.OpenFileDialog | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.ContextMenuStrip | 3
+PotPlayerBridge.csproj | api | System.Windows.Forms.ContextMenuStrip..ctor() | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Anchor (set) | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Label | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.LinkLabel | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Anchor | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 11
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Button | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.FlowLayoutPanel | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 3
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.LinkLabel | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.TableLayoutPanel | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.AutoSize | 11
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 3
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Click | 3
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.FlowLayoutPanel | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Controls then Add | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Controls | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Dock (set) | 7
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.FlowLayoutPanel | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Label | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TableLayoutPanel | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TextBox | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Dock | 7
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Enabled (set) | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Enabled | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Font (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Form | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Font | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.ForeColor (set) | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Label | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.ForeColor | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.IsDisposed on System.Windows.Forms.ApplicationContext | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.IsDisposed | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Margin (set) | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.FlowLayoutPanel | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Label | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.TableLayoutPanel | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Margin | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Padding (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.TableLayoutPanel | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Padding | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Show() on System.Windows.Forms.Form | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Show() | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Text (set) | 13
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 3
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.LinkLabel | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 8
+PotPlayerBridge.csproj | api | System.Windows.Forms.Control.Text | 17
+PotPlayerBridge.csproj | api | System.Windows.Forms.DialogResult | 3
+PotPlayerBridge.csproj | api | System.Windows.Forms.DialogResult.Cancel | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.DialogResult.OK | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.DockStyle | 7
+PotPlayerBridge.csproj | api | System.Windows.Forms.DockStyle.Fill | 7
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.CheckFileExists (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.CheckFileExists on System.Windows.Forms.OpenFileDialog | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.CheckFileExists | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.FileName | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.Filter (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.OpenFileDialog | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.Filter | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory on System.Windows.Forms.OpenFileDialog | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.Title (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.Title on System.Windows.Forms.OpenFileDialog | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FileDialog.Title | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FlowDirection | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FlowDirection.RightToLeft | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FlowLayoutPanel | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.FlowLayoutPanel..ctor() | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.FlowLayoutPanel.FlowDirection (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FlowLayoutPanel.FlowDirection | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FlowLayoutPanel.WrapContents (set) | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.FlowLayoutPanel.WrapContents | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.AcceptButton (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.AcceptButton | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.Activate() | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.CancelButton (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.CancelButton | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.Close() | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.DialogResult (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.DialogResult | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.FormBorderStyle (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.FormBorderStyle | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.FormClosed | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.Icon (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.Icon | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.MaximizeBox (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.MaximizeBox | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.MinimizeBox (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.MinimizeBox | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.StartPosition | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.WindowState (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Form.WindowState | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.FormBorderStyle | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FormBorderStyle.FixedDialog | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FormStartPosition | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FormWindowState | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.FormWindowState.Minimized | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.FormWindowState.Normal | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.HighDpiMode | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.HighDpiMode.PerMonitorV2 | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Label | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.Label..ctor() | 3
+PotPlayerBridge.csproj | api | System.Windows.Forms.Label.TextAlign (set) | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Label.TextAlign | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.LinkLabel | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.LinkLabel..ctor() | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.LinkLabel.LinkClicked | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.MessageBox | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons, MessageBoxIcon) | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.MessageBoxButtons | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.MessageBoxButtons.OK | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.MessageBoxIcon | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.MessageBoxIcon.Error | 3
+PotPlayerBridge.csproj | api | System.Windows.Forms.MessageBoxIcon.Warning | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon..ctor() | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon.ContextMenuStrip (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon.ContextMenuStrip | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon.DoubleClick | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon.Icon (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon.Icon | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon.ShowBalloonTip(int, string, string, ToolTipIcon) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon.Text (set) | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon.Text | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon.Visible (set) | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.NotifyIcon.Visible | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.OpenFileDialog | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.OpenFileDialog..ctor() | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Padding | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.Padding..ctor(int) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Padding..ctor(int, int, int, int) | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.RowStyle | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.RowStyle..ctor(SizeType) | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.RowStyle..ctor(SizeType, float) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.SizeType | 10
+PotPlayerBridge.csproj | api | System.Windows.Forms.SizeType.Absolute | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.SizeType.AutoSize | 6
+PotPlayerBridge.csproj | api | System.Windows.Forms.SizeType.Percent | 3
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutColumnStyleCollection.Add(ColumnStyle) | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutControlCollection.Add(Control, int, int) | 10
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel..ctor() | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnCount (set) | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnCount | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles then Add | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel.Controls then Add | 10
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel.Controls | 10
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel.RowCount (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel.RowCount | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel.RowStyles then Add | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel.RowStyles | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutPanel.SetColumnSpan(Control, int) | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.TableLayoutRowStyleCollection.Add(RowStyle) | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.TextBox | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.TextBox..ctor() | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Timer | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.Timer..ctor() | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Timer.Interval (set) | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Timer.Interval | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Timer.Start() | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Timer.Stop() | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.Timer.Tick | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.ContextMenuStrip | 7
+PotPlayerBridge.csproj | api | System.Windows.Forms.ToolStrip.Items then Add | 7
+PotPlayerBridge.csproj | api | System.Windows.Forms.ToolStrip.Items | 7
+PotPlayerBridge.csproj | api | System.Windows.Forms.ToolStripItemCollection.Add(ToolStripItem) | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.ToolStripItemCollection.Add(string, Image, EventHandler) | 5
+PotPlayerBridge.csproj | api | System.Windows.Forms.ToolStripSeparator | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.ToolStripSeparator..ctor() | 2
+PotPlayerBridge.csproj | api | System.Windows.Forms.ToolTipIcon | 8
+PotPlayerBridge.csproj | api | System.Windows.Forms.ToolTipIcon.Error | 1
+PotPlayerBridge.csproj | api | System.Windows.Forms.ToolTipIcon.Info | 4
+PotPlayerBridge.csproj | api | System.Windows.Forms.ToolTipIcon.Warning | 1
 PotPlayerBridge.csproj | build | Succeeded | 1
 PotPlayerBridge.csproj | forms | 0 | 1
 Program.cs | Application.Run | Adjusted | 1

@@ -26523,6 +26523,980 @@ ChartSamples.csproj | ZOrder.Designer.cs | Adjusted | 1
 ChartSamples.csproj | ZOrder.resx | Adjusted | 1
 ChartSamples.csproj | ZoomingExtents.Designer.cs | Adjusted | 1
 ChartSamples.csproj | ZoomingExtents.resx | Adjusted | 1
+ChartSamples.csproj | api | System.Drawing.Bitmap | 11
+ChartSamples.csproj | api | System.Drawing.Bitmap..ctor(Stream) | 2
+ChartSamples.csproj | api | System.Drawing.Bitmap..ctor(int, int) | 3
+ChartSamples.csproj | api | System.Drawing.Brush | 1
+ChartSamples.csproj | api | System.Drawing.Brushes | 2
+ChartSamples.csproj | api | System.Drawing.Brushes.Black | 2
+ChartSamples.csproj | api | System.Drawing.Color | 2920
+ChartSamples.csproj | api | System.Drawing.Color.AliceBlue | 5
+ChartSamples.csproj | api | System.Drawing.Color.Black | 71
+ChartSamples.csproj | api | System.Drawing.Color.Blue | 1
+ChartSamples.csproj | api | System.Drawing.Color.DarkOrange | 1
+ChartSamples.csproj | api | System.Drawing.Color.DimGray | 2
+ChartSamples.csproj | api | System.Drawing.Color.DodgerBlue | 1
+ChartSamples.csproj | api | System.Drawing.Color.Empty | 16
+ChartSamples.csproj | api | System.Drawing.Color.FromArgb(int, Color) | 15
+ChartSamples.csproj | api | System.Drawing.Color.FromArgb(int, int, int) | 491
+ChartSamples.csproj | api | System.Drawing.Color.FromArgb(int, int, int, int) | 1260
+ChartSamples.csproj | api | System.Drawing.Color.FromName(string) | 71
+ChartSamples.csproj | api | System.Drawing.Color.Gainsboro | 24
+ChartSamples.csproj | api | System.Drawing.Color.Gold | 8
+ChartSamples.csproj | api | System.Drawing.Color.Goldenrod | 1
+ChartSamples.csproj | api | System.Drawing.Color.Gray | 17
+ChartSamples.csproj | api | System.Drawing.Color.Green | 2
+ChartSamples.csproj | api | System.Drawing.Color.IndianRed | 2
+ChartSamples.csproj | api | System.Drawing.Color.Khaki | 2
+ChartSamples.csproj | api | System.Drawing.Color.LightBlue | 3
+ChartSamples.csproj | api | System.Drawing.Color.LightGray | 4
+ChartSamples.csproj | api | System.Drawing.Color.LightSkyBlue | 1
+ChartSamples.csproj | api | System.Drawing.Color.LightSteelBlue | 2
+ChartSamples.csproj | api | System.Drawing.Color.Lime | 1
+ChartSamples.csproj | api | System.Drawing.Color.LimeGreen | 4
+ChartSamples.csproj | api | System.Drawing.Color.Maroon | 1
+ChartSamples.csproj | api | System.Drawing.Color.MidnightBlue | 1
+ChartSamples.csproj | api | System.Drawing.Color.Navy | 2
+ChartSamples.csproj | api | System.Drawing.Color.OldLace | 49
+ChartSamples.csproj | api | System.Drawing.Color.Orange | 2
+ChartSamples.csproj | api | System.Drawing.Color.OrangeRed | 1
+ChartSamples.csproj | api | System.Drawing.Color.PaleGoldenrod | 4
+ChartSamples.csproj | api | System.Drawing.Color.PaleTurquoise | 1
+ChartSamples.csproj | api | System.Drawing.Color.PaleVioletRed | 1
+ChartSamples.csproj | api | System.Drawing.Color.Red | 26
+ChartSamples.csproj | api | System.Drawing.Color.Silver | 4
+ChartSamples.csproj | api | System.Drawing.Color.SlateGray | 1
+ChartSamples.csproj | api | System.Drawing.Color.Tan | 1
+ChartSamples.csproj | api | System.Drawing.Color.Tomato | 1
+ChartSamples.csproj | api | System.Drawing.Color.Transparent | 361
+ChartSamples.csproj | api | System.Drawing.Color.White | 354
+ChartSamples.csproj | api | System.Drawing.Color.WhiteSmoke | 57
+ChartSamples.csproj | api | System.Drawing.Color.Yellow | 1
+ChartSamples.csproj | api | System.Drawing.ContentAlignment | 802
+ChartSamples.csproj | api | System.Drawing.ContentAlignment.MiddleCenter | 3
+ChartSamples.csproj | api | System.Drawing.ContentAlignment.MiddleLeft | 225
+ChartSamples.csproj | api | System.Drawing.ContentAlignment.MiddleRight | 557
+ChartSamples.csproj | api | System.Drawing.ContentAlignment.TopCenter | 2
+ChartSamples.csproj | api | System.Drawing.ContentAlignment.TopLeft | 14
+ChartSamples.csproj | api | System.Drawing.ContentAlignment.TopRight | 1
+ChartSamples.csproj | api | System.Drawing.Drawing2D.Blend | 4
+ChartSamples.csproj | api | System.Drawing.Drawing2D.Blend..ctor(int) | 2
+ChartSamples.csproj | api | System.Drawing.Drawing2D.Blend.Factors | 6
+ChartSamples.csproj | api | System.Drawing.Drawing2D.Blend.Positions | 6
+ChartSamples.csproj | api | System.Drawing.Drawing2D.GraphicsPath | 9
+ChartSamples.csproj | api | System.Drawing.Drawing2D.GraphicsPath..ctor() | 4
+ChartSamples.csproj | api | System.Drawing.Drawing2D.GraphicsPath.AddArc(int, int, int, int, float, float) | 4
+ChartSamples.csproj | api | System.Drawing.Drawing2D.GraphicsPath.AddLine(int, int, int, int) | 8
+ChartSamples.csproj | api | System.Drawing.Drawing2D.GraphicsPath.AddPolygon(params PointF[]) | 2
+ChartSamples.csproj | api | System.Drawing.Drawing2D.GraphicsPath.Dispose() | 1
+ChartSamples.csproj | api | System.Drawing.Drawing2D.GraphicsPath.IsVisible(PointF) | 1
+ChartSamples.csproj | api | System.Drawing.Drawing2D.LinearGradientBrush | 4
+ChartSamples.csproj | api | System.Drawing.Drawing2D.LinearGradientBrush..ctor(Rectangle, Color, Color, float) | 2
+ChartSamples.csproj | api | System.Drawing.Drawing2D.LinearGradientBrush.Blend (set) | 2
+ChartSamples.csproj | api | System.Drawing.Drawing2D.LinearGradientBrush.Blend | 2
+ChartSamples.csproj | api | System.Drawing.Drawing2D.Matrix | 2
+ChartSamples.csproj | api | System.Drawing.Drawing2D.Matrix..ctor() | 1
+ChartSamples.csproj | api | System.Drawing.Drawing2D.Matrix.RotateAt(float, PointF) | 1
+ChartSamples.csproj | api | System.Drawing.Drawing2D.Matrix.TransformPoints(params PointF[]) | 1
+ChartSamples.csproj | api | System.Drawing.Drawing2D.SmoothingMode | 4
+ChartSamples.csproj | api | System.Drawing.Drawing2D.SmoothingMode.AntiAlias | 2
+ChartSamples.csproj | api | System.Drawing.Font | 965
+ChartSamples.csproj | api | System.Drawing.Font..ctor(string, float) | 70
+ChartSamples.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle) | 512
+ChartSamples.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 372
+ChartSamples.csproj | api | System.Drawing.Font.Height | 6
+ChartSamples.csproj | api | System.Drawing.Font.Name | 2
+ChartSamples.csproj | api | System.Drawing.FontFamily | 8
+ChartSamples.csproj | api | System.Drawing.FontFamily.Families | 4
+ChartSamples.csproj | api | System.Drawing.FontFamily.Name | 4
+ChartSamples.csproj | api | System.Drawing.FontStyle | 911
+ChartSamples.csproj | api | System.Drawing.FontStyle.Bold | 537
+ChartSamples.csproj | api | System.Drawing.FontStyle.Italic | 4
+ChartSamples.csproj | api | System.Drawing.FontStyle.Regular | 346
+ChartSamples.csproj | api | System.Drawing.FontStyle.Strikeout | 3
+ChartSamples.csproj | api | System.Drawing.FontStyle.Underline | 3
+ChartSamples.csproj | api | System.Drawing.Graphics | 24
+ChartSamples.csproj | api | System.Drawing.Graphics.Clear(Color) | 6
+ChartSamples.csproj | api | System.Drawing.Graphics.Dispose() | 7
+ChartSamples.csproj | api | System.Drawing.Graphics.DpiX | 4
+ChartSamples.csproj | api | System.Drawing.Graphics.DpiY | 4
+ChartSamples.csproj | api | System.Drawing.Graphics.DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes) | 12
+ChartSamples.csproj | api | System.Drawing.Graphics.DrawLine(Pen, PointF, PointF) | 9
+ChartSamples.csproj | api | System.Drawing.Graphics.DrawPath(Pen, GraphicsPath) | 2
+ChartSamples.csproj | api | System.Drawing.Graphics.DrawPolygon(Pen, params PointF[]) | 2
+ChartSamples.csproj | api | System.Drawing.Graphics.DrawRectangle(Pen, Rectangle) | 2
+ChartSamples.csproj | api | System.Drawing.Graphics.DrawString(string, Font, Brush, RectangleF) | 1
+ChartSamples.csproj | api | System.Drawing.Graphics.DrawString(string, Font, Brush, RectangleF, StringFormat) | 5
+ChartSamples.csproj | api | System.Drawing.Graphics.FillPath(Brush, GraphicsPath) | 4
+ChartSamples.csproj | api | System.Drawing.Graphics.FillPolygon(Brush, params PointF[]) | 4
+ChartSamples.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, int, int, int, int) | 4
+ChartSamples.csproj | api | System.Drawing.Graphics.FromImage(Image) | 3
+ChartSamples.csproj | api | System.Drawing.Graphics.MeasureString(string, Font) | 5
+ChartSamples.csproj | api | System.Drawing.Graphics.SmoothingMode (set) | 4
+ChartSamples.csproj | api | System.Drawing.Graphics.SmoothingMode | 6
+ChartSamples.csproj | api | System.Drawing.GraphicsUnit | 385
+ChartSamples.csproj | api | System.Drawing.GraphicsUnit.Pixel | 13
+ChartSamples.csproj | api | System.Drawing.GraphicsUnit.Point | 372
+ChartSamples.csproj | api | System.Drawing.Icon | 4
+ChartSamples.csproj | api | System.Drawing.Icon..ctor(string) | 2
+ChartSamples.csproj | api | System.Drawing.Image | 17
+ChartSamples.csproj | api | System.Drawing.Image.Clone() | 4
+ChartSamples.csproj | api | System.Drawing.Image.Dispose() | 1
+ChartSamples.csproj | api | System.Drawing.Image.FromFile(string) | 3
+ChartSamples.csproj | api | System.Drawing.Image.Height on System.Drawing.Bitmap | 8
+ChartSamples.csproj | api | System.Drawing.Image.Height | 21
+ChartSamples.csproj | api | System.Drawing.Image.Width on System.Drawing.Bitmap | 8
+ChartSamples.csproj | api | System.Drawing.Image.Width | 45
+ChartSamples.csproj | api | System.Drawing.Imaging.ColorAdjustType | 1
+ChartSamples.csproj | api | System.Drawing.Imaging.ColorAdjustType.Default | 1
+ChartSamples.csproj | api | System.Drawing.Imaging.ColorMap | 6
+ChartSamples.csproj | api | System.Drawing.Imaging.ColorMap..ctor() | 2
+ChartSamples.csproj | api | System.Drawing.Imaging.ColorMap.NewColor (set) | 2
+ChartSamples.csproj | api | System.Drawing.Imaging.ColorMap.NewColor | 2
+ChartSamples.csproj | api | System.Drawing.Imaging.ColorMap.OldColor (set) | 2
+ChartSamples.csproj | api | System.Drawing.Imaging.ColorMap.OldColor | 2
+ChartSamples.csproj | api | System.Drawing.Imaging.ImageAttributes | 22
+ChartSamples.csproj | api | System.Drawing.Imaging.ImageAttributes..ctor() | 11
+ChartSamples.csproj | api | System.Drawing.Imaging.ImageAttributes.Dispose() | 2
+ChartSamples.csproj | api | System.Drawing.Imaging.ImageAttributes.SetColorKey(Color, Color, ColorAdjustType) | 1
+ChartSamples.csproj | api | System.Drawing.Imaging.ImageAttributes.SetRemapTable(params ColorMap[]) | 2
+ChartSamples.csproj | api | System.Drawing.Imaging.ImageFormat | 2
+ChartSamples.csproj | api | System.Drawing.Imaging.ImageFormat.Bmp | 2
+ChartSamples.csproj | api | System.Drawing.KnownColor | 22
+ChartSamples.csproj | api | System.Drawing.Pen | 26
+ChartSamples.csproj | api | System.Drawing.Pen..ctor(Color) | 4
+ChartSamples.csproj | api | System.Drawing.Pen..ctor(Color, float) | 16
+ChartSamples.csproj | api | System.Drawing.Point | 1576
+ChartSamples.csproj | api | System.Drawing.Point..ctor(int, int) | 1567
+ChartSamples.csproj | api | System.Drawing.Point.Empty | 6
+ChartSamples.csproj | api | System.Drawing.Point.IsEmpty | 1
+ChartSamples.csproj | api | System.Drawing.Point.X | 1
+ChartSamples.csproj | api | System.Drawing.Point.Y | 1
+ChartSamples.csproj | api | System.Drawing.PointF | 100
+ChartSamples.csproj | api | System.Drawing.PointF..ctor(float, float) | 29
+ChartSamples.csproj | api | System.Drawing.PointF.Empty | 8
+ChartSamples.csproj | api | System.Drawing.PointF.X (set) | 41
+ChartSamples.csproj | api | System.Drawing.PointF.X | 63
+ChartSamples.csproj | api | System.Drawing.PointF.Y (set) | 40
+ChartSamples.csproj | api | System.Drawing.PointF.Y | 63
+ChartSamples.csproj | api | System.Drawing.Printing.Margins | 1
+ChartSamples.csproj | api | System.Drawing.Printing.Margins..ctor(int, int, int, int) | 1
+ChartSamples.csproj | api | System.Drawing.Printing.PrintDocument | 3
+ChartSamples.csproj | api | System.Drawing.Printing.PrintDocument..ctor() | 3
+ChartSamples.csproj | api | System.Drawing.Printing.PrintPageEventArgs | 2
+ChartSamples.csproj | api | System.Drawing.Printing.PrintPageEventArgs.Graphics then DrawString | 1
+ChartSamples.csproj | api | System.Drawing.Printing.PrintPageEventArgs.Graphics then MeasureString | 1
+ChartSamples.csproj | api | System.Drawing.Printing.PrintPageEventArgs.Graphics | 5
+ChartSamples.csproj | api | System.Drawing.Printing.PrintPageEventArgs.HasMorePages (set) | 2
+ChartSamples.csproj | api | System.Drawing.Printing.PrintPageEventArgs.HasMorePages | 2
+ChartSamples.csproj | api | System.Drawing.Printing.PrintPageEventArgs.MarginBounds | 11
+ChartSamples.csproj | api | System.Drawing.Printing.PrintPageEventHandler | 3
+ChartSamples.csproj | api | System.Drawing.Printing.PrinterResolution | 2
+ChartSamples.csproj | api | System.Drawing.Printing.PrinterResolution.Kind then ToString | 1
+ChartSamples.csproj | api | System.Drawing.Printing.PrinterResolution.Kind | 2
+ChartSamples.csproj | api | System.Drawing.Printing.PrinterResolutionKind | 1
+ChartSamples.csproj | api | System.Drawing.Printing.PrinterResolutionKind.Low | 1
+ChartSamples.csproj | api | System.Drawing.Rectangle | 52
+ChartSamples.csproj | api | System.Drawing.Rectangle..ctor(Point, Size) | 4
+ChartSamples.csproj | api | System.Drawing.Rectangle..ctor(int, int, int, int) | 14
+ChartSamples.csproj | api | System.Drawing.Rectangle.Bottom | 11
+ChartSamples.csproj | api | System.Drawing.Rectangle.Contains(int, int) | 2
+ChartSamples.csproj | api | System.Drawing.Rectangle.Empty | 2
+ChartSamples.csproj | api | System.Drawing.Rectangle.Height (set) | 9
+ChartSamples.csproj | api | System.Drawing.Rectangle.Height | 30
+ChartSamples.csproj | api | System.Drawing.Rectangle.Inflate(int, int) | 2
+ChartSamples.csproj | api | System.Drawing.Rectangle.Location | 8
+ChartSamples.csproj | api | System.Drawing.Rectangle.Right | 16
+ChartSamples.csproj | api | System.Drawing.Rectangle.Round(RectangleF) | 1
+ChartSamples.csproj | api | System.Drawing.Rectangle.Size | 8
+ChartSamples.csproj | api | System.Drawing.Rectangle.Width (set) | 18
+ChartSamples.csproj | api | System.Drawing.Rectangle.Width | 36
+ChartSamples.csproj | api | System.Drawing.Rectangle.X (set) | 15
+ChartSamples.csproj | api | System.Drawing.Rectangle.X | 42
+ChartSamples.csproj | api | System.Drawing.Rectangle.Y (set) | 6
+ChartSamples.csproj | api | System.Drawing.Rectangle.Y | 32
+ChartSamples.csproj | api | System.Drawing.RectangleF | 17
+ChartSamples.csproj | api | System.Drawing.RectangleF..ctor(float, float, float, float) | 4
+ChartSamples.csproj | api | System.Drawing.RectangleF.Empty | 1
+ChartSamples.csproj | api | System.Drawing.RectangleF.Height (set) | 2
+ChartSamples.csproj | api | System.Drawing.RectangleF.Height | 9
+ChartSamples.csproj | api | System.Drawing.RectangleF.Width (set) | 2
+ChartSamples.csproj | api | System.Drawing.RectangleF.Width | 9
+ChartSamples.csproj | api | System.Drawing.RectangleF.X (set) | 3
+ChartSamples.csproj | api | System.Drawing.RectangleF.X | 8
+ChartSamples.csproj | api | System.Drawing.RectangleF.Y (set) | 3
+ChartSamples.csproj | api | System.Drawing.RectangleF.Y | 10
+ChartSamples.csproj | api | System.Drawing.Size | 1687
+ChartSamples.csproj | api | System.Drawing.Size..ctor(int, int) | 1683
+ChartSamples.csproj | api | System.Drawing.SizeF | 9
+ChartSamples.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+ChartSamples.csproj | api | System.Drawing.SizeF.Height (set) | 1
+ChartSamples.csproj | api | System.Drawing.SizeF.Height | 14
+ChartSamples.csproj | api | System.Drawing.SizeF.Width (set) | 1
+ChartSamples.csproj | api | System.Drawing.SizeF.Width | 6
+ChartSamples.csproj | api | System.Drawing.SolidBrush | 29
+ChartSamples.csproj | api | System.Drawing.SolidBrush..ctor(Color) | 20
+ChartSamples.csproj | api | System.Drawing.StringAlignment | 61
+ChartSamples.csproj | api | System.Drawing.StringAlignment.Center | 33
+ChartSamples.csproj | api | System.Drawing.StringAlignment.Far | 8
+ChartSamples.csproj | api | System.Drawing.StringAlignment.Near | 5
+ChartSamples.csproj | api | System.Drawing.StringFormat | 14
+ChartSamples.csproj | api | System.Drawing.StringFormat..ctor() | 7
+ChartSamples.csproj | api | System.Drawing.StringFormat.Alignment (set) | 7
+ChartSamples.csproj | api | System.Drawing.StringFormat.Alignment | 7
+ChartSamples.csproj | api | System.Drawing.StringFormat.Dispose() | 4
+ChartSamples.csproj | api | System.Drawing.StringFormat.FormatFlags (set) | 4
+ChartSamples.csproj | api | System.Drawing.StringFormat.FormatFlags | 4
+ChartSamples.csproj | api | System.Drawing.StringFormat.LineAlignment (set) | 5
+ChartSamples.csproj | api | System.Drawing.StringFormat.LineAlignment | 5
+ChartSamples.csproj | api | System.Drawing.StringFormat.Trimming (set) | 4
+ChartSamples.csproj | api | System.Drawing.StringFormat.Trimming | 4
+ChartSamples.csproj | api | System.Drawing.StringFormatFlags | 4
+ChartSamples.csproj | api | System.Drawing.StringFormatFlags.LineLimit | 4
+ChartSamples.csproj | api | System.Drawing.StringTrimming | 4
+ChartSamples.csproj | api | System.Drawing.StringTrimming.EllipsisCharacter | 4
+ChartSamples.csproj | api | System.Drawing.SystemColors | 45
+ChartSamples.csproj | api | System.Drawing.SystemColors.Control | 35
+ChartSamples.csproj | api | System.Drawing.SystemColors.Highlight | 6
+ChartSamples.csproj | api | System.Drawing.SystemColors.Window | 4
+ChartSamples.csproj | api | System.Windows.Forms.AnchorStyles | 312
+ChartSamples.csproj | api | System.Windows.Forms.AnchorStyles.Bottom | 6
+ChartSamples.csproj | api | System.Windows.Forms.AnchorStyles.Left | 74
+ChartSamples.csproj | api | System.Windows.Forms.AnchorStyles.Right | 78
+ChartSamples.csproj | api | System.Windows.Forms.AnchorStyles.Top | 78
+ChartSamples.csproj | api | System.Windows.Forms.Appearance | 1
+ChartSamples.csproj | api | System.Windows.Forms.Appearance.Button | 1
+ChartSamples.csproj | api | System.Windows.Forms.Application | 13
+ChartSamples.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+ChartSamples.csproj | api | System.Windows.Forms.Application.ExecutablePath | 2
+ChartSamples.csproj | api | System.Windows.Forms.Application.Exit() | 2
+ChartSamples.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Application.StartupPath | 6
+ChartSamples.csproj | api | System.Windows.Forms.BorderStyle | 7
+ChartSamples.csproj | api | System.Windows.Forms.BorderStyle.Fixed3D | 1
+ChartSamples.csproj | api | System.Windows.Forms.BorderStyle.FixedSingle | 2
+ChartSamples.csproj | api | System.Windows.Forms.BorderStyle.None | 4
+ChartSamples.csproj | api | System.Windows.Forms.Button | 68
+ChartSamples.csproj | api | System.Windows.Forms.Button..ctor() | 33
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle (set) | 6
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle on System.Windows.Forms.Button | 6
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle | 6
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.Image on System.Windows.Forms.Button | 28
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.Image | 28
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.ImageAlign (set) | 6
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.ImageAlign on System.Windows.Forms.Button | 2
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.ImageAlign on System.Windows.Forms.CheckBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.ImageAlign on System.Windows.Forms.RadioButton | 2
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.ImageAlign | 6
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.ImageIndex (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.ImageIndex on System.Windows.Forms.Button | 4
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.ImageIndex | 4
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.ImageList (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.ImageList on System.Windows.Forms.Button | 6
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.ImageList | 6
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.TextAlign (set) | 109
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.TextAlign on System.Windows.Forms.Button | 2
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.TextAlign on System.Windows.Forms.CheckBox | 99
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.TextAlign on System.Windows.Forms.RadioButton | 8
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.TextAlign | 109
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 33
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 30
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.CheckBox | 3
+ChartSamples.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 33
+ChartSamples.csproj | api | System.Windows.Forms.ButtonState | 6
+ChartSamples.csproj | api | System.Windows.Forms.ButtonState.Normal | 2
+ChartSamples.csproj | api | System.Windows.Forms.ButtonState.Pushed | 2
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox | 276
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox..ctor() | 138
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox.Appearance (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox.Appearance | 1
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox.CheckAlign (set) | 98
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox.CheckAlign | 98
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox.CheckState (set) | 46
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox.CheckState | 46
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox.Checked (set) | 73
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox.Checked then ToString | 8
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox.Checked | 301
+ChartSamples.csproj | api | System.Windows.Forms.CheckBox.CheckedChanged | 131
+ChartSamples.csproj | api | System.Windows.Forms.CheckState | 46
+ChartSamples.csproj | api | System.Windows.Forms.CheckState.Checked | 46
+ChartSamples.csproj | api | System.Windows.Forms.Clipboard | 6
+ChartSamples.csproj | api | System.Windows.Forms.Clipboard.SetDataObject(object) | 6
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox | 562
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox..ctor() | 281
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle (set) | 281
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle | 281
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.ItemHeight (set) | 3
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.ItemHeight | 3
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.Items then Add | 112
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.Items then AddRange | 219
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.Items then Clear | 10
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.Items then IndexOf | 19
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.Items | 360
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.Add(object) | 112
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 219
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.Clear() | 10
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.IndexOf(object) | 19
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.SelectedIndexChanged | 272
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.SelectedItem then ToString | 200
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.SelectedItem | 365
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.SelectedText | 4
+ChartSamples.csproj | api | System.Windows.Forms.ComboBox.SelectionChangeCommitted | 2
+ChartSamples.csproj | api | System.Windows.Forms.ComboBoxStyle | 281
+ChartSamples.csproj | api | System.Windows.Forms.ComboBoxStyle.DropDownList | 281
+ChartSamples.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.SaveFileDialog | 2
+ChartSamples.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() | 2
+ChartSamples.csproj | api | System.Windows.Forms.ContainerControl.ParentForm on System.Windows.Forms.UserControl | 11
+ChartSamples.csproj | api | System.Windows.Forms.ContainerControl.ParentForm | 11
+ChartSamples.csproj | api | System.Windows.Forms.ContextMenu | 4
+ChartSamples.csproj | api | System.Windows.Forms.ContextMenu..ctor() | 2
+ChartSamples.csproj | api | System.Windows.Forms.ContextMenu.Popup | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control | 40
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleDescription (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleDescription on System.Windows.Forms.Button | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleDescription on System.Windows.Forms.Label | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleDescription on System.Windows.Forms.Panel | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleDescription on System.Windows.Forms.UserControl | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleDescription | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleName (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleName on System.Windows.Forms.Button | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleName on System.Windows.Forms.Label | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleName on System.Windows.Forms.Panel | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleName on System.Windows.Forms.UserControl | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.AccessibleName | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.AllowDrop (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.AllowDrop on System.Windows.Forms.Button | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.AllowDrop | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Anchor (set) | 78
+ChartSamples.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Button | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Label | 66
+ChartSamples.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.ListBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Panel | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.TextBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.UserControl | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Anchor | 78
+ChartSamples.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.AutoSize | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackColor (set) | 145
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Button | 40
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.CheckBox | 3
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Label | 9
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Panel | 9
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.RichTextBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Splitter | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TextBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TreeView | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.UserControl | 88
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackColor | 157
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackgroundImage (set) | 5
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackgroundImage on System.Windows.Forms.Button | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackgroundImage on System.Windows.Forms.Panel | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackgroundImage on System.Windows.Forms.UserControl | 23
+ChartSamples.csproj | api | System.Windows.Forms.Control.BackgroundImage | 25
+ChartSamples.csproj | api | System.Windows.Forms.Control.Bottom on System.Windows.Forms.Label | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Bottom | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.BringToFront() on System.Windows.Forms.Panel | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.BringToFront() | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Capture (set) | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Capture on System.Windows.Forms.Button | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Capture | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 35
+ChartSamples.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.CheckBox | 3
+ChartSamples.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Label | 14
+ChartSamples.csproj | api | System.Windows.Forms.Control.Click | 52
+ChartSamples.csproj | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.Button | 58
+ChartSamples.csproj | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.Label | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.UserControl | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.ClientRectangle then Contains | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.ClientRectangle | 68
+ChartSamples.csproj | api | System.Windows.Forms.Control.Contains(Control) on System.Windows.Forms.UserControl | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Contains(Control) | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.ContextMenu (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.ContextMenu on System.Windows.Forms.RichTextBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.ContextMenu | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 1398
+ChartSamples.csproj | api | System.Windows.Forms.Control.ControlCollection.AddRange(params Control[]) | 36
+ChartSamples.csproj | api | System.Windows.Forms.Control.ControlCollection.Remove(Control) | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.ControlCollection.RemoveAt(int) | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.ControlCollection.SetChildIndex(Control, int) | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.ControlCollection.this[int] | 22
+ChartSamples.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 19
+ChartSamples.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.GroupBox | 11
+ChartSamples.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Panel | 991
+ChartSamples.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.UserControl | 453
+ChartSamples.csproj | api | System.Windows.Forms.Control.Controls then Add | 1398
+ChartSamples.csproj | api | System.Windows.Forms.Control.Controls then AddRange | 36
+ChartSamples.csproj | api | System.Windows.Forms.Control.Controls then Remove | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Controls then RemoveAt | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Controls then SetChildIndex | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Controls | 1478
+ChartSamples.csproj | api | System.Windows.Forms.Control.CreateGraphics() on System.Windows.Forms.Form | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.CreateGraphics() on System.Windows.Forms.UserControl | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.CreateGraphics() | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Cursor (set) | 9
+ChartSamples.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.UserControl | 9
+ChartSamples.csproj | api | System.Windows.Forms.Control.Cursor | 9
+ChartSamples.csproj | api | System.Windows.Forms.Control.Dock (set) | 36
+ChartSamples.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Button | 8
+ChartSamples.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Panel | 16
+ChartSamples.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.PictureBox | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.RichTextBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TreeView | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.UserControl | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Dock | 38
+ChartSamples.csproj | api | System.Windows.Forms.Control.DragOver on System.Windows.Forms.Button | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.DragOver | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Enabled (set) | 220
+ChartSamples.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 8
+ChartSamples.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.CheckBox | 37
+ChartSamples.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.ComboBox | 140
+ChartSamples.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.GroupBox | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Label | 8
+ChartSamples.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.NumericUpDown | 17
+ChartSamples.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.TextBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Enabled | 220
+ChartSamples.csproj | api | System.Windows.Forms.Control.Font (set) | 369
+ChartSamples.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Button | 11
+ChartSamples.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.CheckBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.ComboBox | 3
+ChartSamples.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 205
+ChartSamples.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.ListBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Panel | 8
+ChartSamples.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.TextBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.TreeView | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.UserControl | 142
+ChartSamples.csproj | api | System.Windows.Forms.Control.Font | 379
+ChartSamples.csproj | api | System.Windows.Forms.Control.ForeColor (set) | 14
+ChartSamples.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Button | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Label | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Panel | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.UserControl | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.ForeColor | 16
+ChartSamples.csproj | api | System.Windows.Forms.Control.Height (set) | 12
+ChartSamples.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Button | 10
+ChartSamples.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Label | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Panel | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.UserControl | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.WebBrowser | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Height | 22
+ChartSamples.csproj | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.Button | 14
+ChartSamples.csproj | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.Panel | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.UserControl | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Invalidate() | 22
+ChartSamples.csproj | api | System.Windows.Forms.Control.KeyPress on System.Windows.Forms.TextBox | 3
+ChartSamples.csproj | api | System.Windows.Forms.Control.KeyPress | 3
+ChartSamples.csproj | api | System.Windows.Forms.Control.Left (set) | 18
+ChartSamples.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.Button | 8
+ChartSamples.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.Label | 26
+ChartSamples.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.Panel | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.PictureBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.Splitter | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Left | 42
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location (set) | 1428
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 34
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckBox | 138
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ComboBox | 281
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.GroupBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 725
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ListBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.NumericUpDown | 41
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Panel | 151
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.PictureBox | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.RadioButton | 15
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Splitter | 3
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 22
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TreeView | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.UserControl | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.WebBrowser | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Location | 1428
+ChartSamples.csproj | api | System.Windows.Forms.Control.MinimumSize (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.Form | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.MinimumSize | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.Button | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.TextBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.MouseDown | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name (set) | 1568
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 33
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckBox | 138
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ComboBox | 281
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 3
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.GroupBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 724
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ListBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.NumericUpDown | 41
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Panel | 150
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.PictureBox | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RadioButton | 15
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Splitter | 3
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 22
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TreeView | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.UserControl | 142
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.WebBrowser | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Name | 1568
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnMouseDown(MouseEventArgs) on System.Windows.Forms.Button | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnMouseDown(MouseEventArgs) | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnMouseMove(MouseEventArgs) on System.Windows.Forms.Button | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnMouseMove(MouseEventArgs) | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) on System.Windows.Forms.Button | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnPaint(PaintEventArgs) on System.Windows.Forms.UserControl | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnPaint(PaintEventArgs) | 10
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnPaintBackground(PaintEventArgs) on System.Windows.Forms.Label | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnPaintBackground(PaintEventArgs) on System.Windows.Forms.UserControl | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnPaintBackground(PaintEventArgs) | 10
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnResize(EventArgs) on System.Windows.Forms.UserControl | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnResize(EventArgs) | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.OnTextChanged(EventArgs) | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Paint on System.Windows.Forms.Panel | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Paint | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Parent on System.Windows.Forms.Button | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Parent | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.GroupBox | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Panel | 15
+ChartSamples.csproj | api | System.Windows.Forms.Control.PerformLayout() | 16
+ChartSamples.csproj | api | System.Windows.Forms.Control.ProcessDialogKey(Keys) on System.Windows.Forms.UserControl | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.ProcessDialogKey(Keys) | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Resize on System.Windows.Forms.Form | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Resize on System.Windows.Forms.Panel | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Resize | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.ResumeLayout() on System.Windows.Forms.UserControl | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.ResumeLayout() | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 5
+ChartSamples.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.GroupBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Panel | 144
+ChartSamples.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.UserControl | 142
+ChartSamples.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 295
+ChartSamples.csproj | api | System.Windows.Forms.Control.Right on System.Windows.Forms.Label | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Right on System.Windows.Forms.Panel | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Right on System.Windows.Forms.PictureBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Right on System.Windows.Forms.Splitter | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Right on System.Windows.Forms.UserControl | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Right | 18
+ChartSamples.csproj | api | System.Windows.Forms.Control.RightToLeft (set) | 22
+ChartSamples.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.CheckBox | 18
+ChartSamples.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.Label | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.RadioButton | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.RightToLeft | 22
+ChartSamples.csproj | api | System.Windows.Forms.Control.Scale(SizeF) on System.Windows.Forms.UserControl | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.Scale(SizeF) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.Scale(float, float) on System.Windows.Forms.UserControl | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.Scale(float, float) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Control.SendToBack() on System.Windows.Forms.Label | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.SendToBack() on System.Windows.Forms.Panel | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.SendToBack() | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.Button | 8
+ChartSamples.csproj | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.Label | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.PictureBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.UserControl | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) | 14
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size (set) | 1534
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 34
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckBox | 138
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ComboBox | 258
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.GroupBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 713
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ListBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.NumericUpDown | 41
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Panel | 151
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.PictureBox | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.RadioButton | 15
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Splitter | 3
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 22
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TreeView | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.UserControl | 143
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.WebBrowser | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Size | 1534
+ChartSamples.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 5
+ChartSamples.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.GroupBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Panel | 144
+ChartSamples.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.UserControl | 146
+ChartSamples.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 299
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 1418
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 32
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckBox | 138
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ComboBox | 281
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.GroupBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 723
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ListBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.NumericUpDown | 41
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Panel | 149
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.RadioButton | 15
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Splitter | 3
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 22
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TreeView | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.UserControl | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.WebBrowser | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.TabIndex | 1418
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text (set) | 996
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 44
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.CheckBox | 138
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.ComboBox | 132
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 5
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.GroupBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 768
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Panel | 12
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RadioButton | 15
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RichTextBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 48
+ChartSamples.csproj | api | System.Windows.Forms.Control.Text | 1170
+ChartSamples.csproj | api | System.Windows.Forms.Control.TextChanged on System.Windows.Forms.TextBox | 16
+ChartSamples.csproj | api | System.Windows.Forms.Control.TextChanged | 16
+ChartSamples.csproj | api | System.Windows.Forms.Control.Top (set) | 8
+ChartSamples.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.Button | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.Label | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.Panel | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.UserControl | 10
+ChartSamples.csproj | api | System.Windows.Forms.Control.Top | 24
+ChartSamples.csproj | api | System.Windows.Forms.Control.Update() on System.Windows.Forms.Panel | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Update() | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Visible (set) | 28
+ChartSamples.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.Button | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.ComboBox | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.Label | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.Panel | 14
+ChartSamples.csproj | api | System.Windows.Forms.Control.Visible | 28
+ChartSamples.csproj | api | System.Windows.Forms.Control.Width (set) | 14
+ChartSamples.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Button | 12
+ChartSamples.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Form | 12
+ChartSamples.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Label | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Panel | 6
+ChartSamples.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Splitter | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.UserControl | 4
+ChartSamples.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.WebBrowser | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.Width | 46
+ChartSamples.csproj | api | System.Windows.Forms.Control.WndProc(ref Message) on System.Windows.Forms.Form | 2
+ChartSamples.csproj | api | System.Windows.Forms.Control.WndProc(ref Message) | 4
+ChartSamples.csproj | api | System.Windows.Forms.ControlPaint | 2
+ChartSamples.csproj | api | System.Windows.Forms.ControlPaint.DrawButton(Graphics, Rectangle, ButtonState) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ControlStyles | 14
+ChartSamples.csproj | api | System.Windows.Forms.ControlStyles.AllPaintingInWmPaint | 2
+ChartSamples.csproj | api | System.Windows.Forms.ControlStyles.DoubleBuffer | 2
+ChartSamples.csproj | api | System.Windows.Forms.ControlStyles.ResizeRedraw | 8
+ChartSamples.csproj | api | System.Windows.Forms.ControlStyles.UserPaint | 2
+ChartSamples.csproj | api | System.Windows.Forms.Cursors | 16
+ChartSamples.csproj | api | System.Windows.Forms.Cursors.Default | 6
+ChartSamples.csproj | api | System.Windows.Forms.Cursors.Hand | 8
+ChartSamples.csproj | api | System.Windows.Forms.Cursors.NoMove2D | 1
+ChartSamples.csproj | api | System.Windows.Forms.Cursors.SizeNS | 1
+ChartSamples.csproj | api | System.Windows.Forms.DialogResult | 2
+ChartSamples.csproj | api | System.Windows.Forms.DialogResult.OK | 2
+ChartSamples.csproj | api | System.Windows.Forms.DockStyle | 40
+ChartSamples.csproj | api | System.Windows.Forms.DockStyle.Bottom | 2
+ChartSamples.csproj | api | System.Windows.Forms.DockStyle.Fill | 20
+ChartSamples.csproj | api | System.Windows.Forms.DockStyle.Left | 4
+ChartSamples.csproj | api | System.Windows.Forms.DockStyle.None | 6
+ChartSamples.csproj | api | System.Windows.Forms.DockStyle.Right | 2
+ChartSamples.csproj | api | System.Windows.Forms.DockStyle.Top | 6
+ChartSamples.csproj | api | System.Windows.Forms.DragEventArgs | 2
+ChartSamples.csproj | api | System.Windows.Forms.DragEventHandler | 2
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.SaveFileDialog | 16
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.FileName then EndsWith | 14
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.FileName | 16
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.Filter (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.SaveFileDialog | 2
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.Filter | 2
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.FilterIndex (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.FilterIndex on System.Windows.Forms.SaveFileDialog | 4
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.FilterIndex | 4
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.RestoreDirectory (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.RestoreDirectory on System.Windows.Forms.SaveFileDialog | 2
+ChartSamples.csproj | api | System.Windows.Forms.FileDialog.RestoreDirectory | 2
+ChartSamples.csproj | api | System.Windows.Forms.FlatStyle | 6
+ChartSamples.csproj | api | System.Windows.Forms.FlatStyle.Flat | 4
+ChartSamples.csproj | api | System.Windows.Forms.FlatStyle.Standard | 2
+ChartSamples.csproj | api | System.Windows.Forms.Form | 3
+ChartSamples.csproj | api | System.Windows.Forms.Form.AutoScaleBaseSize (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.AutoScaleBaseSize | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 3
+ChartSamples.csproj | api | System.Windows.Forms.Form.ClientSize | 3
+ChartSamples.csproj | api | System.Windows.Forms.Form.Close() | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.ControlBox (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.ControlBox | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.FormBorderStyle (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.FormBorderStyle | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.Icon (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.Form.Icon | 4
+ChartSamples.csproj | api | System.Windows.Forms.Form.Load | 3
+ChartSamples.csproj | api | System.Windows.Forms.Form.MaximizeBox (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.MaximizeBox | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.MinimizeBox (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.MinimizeBox | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.ShowDialog(IWin32Window) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.Form.StartPosition | 2
+ChartSamples.csproj | api | System.Windows.Forms.Form.TopMost (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.TopMost | 1
+ChartSamples.csproj | api | System.Windows.Forms.Form.WindowState | 2
+ChartSamples.csproj | api | System.Windows.Forms.FormBorderStyle | 1
+ChartSamples.csproj | api | System.Windows.Forms.FormBorderStyle.FixedSingle | 1
+ChartSamples.csproj | api | System.Windows.Forms.FormStartPosition | 2
+ChartSamples.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 2
+ChartSamples.csproj | api | System.Windows.Forms.FormWindowState | 2
+ChartSamples.csproj | api | System.Windows.Forms.FormWindowState.Minimized | 2
+ChartSamples.csproj | api | System.Windows.Forms.GroupBox | 8
+ChartSamples.csproj | api | System.Windows.Forms.GroupBox..ctor() | 4
+ChartSamples.csproj | api | System.Windows.Forms.GroupBox.TabStop (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.GroupBox.TabStop | 4
+ChartSamples.csproj | api | System.Windows.Forms.ImageList | 8
+ChartSamples.csproj | api | System.Windows.Forms.ImageList..ctor(IContainer) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ImageList.ImageCollection.SetKeyName(int, string) | 10
+ChartSamples.csproj | api | System.Windows.Forms.ImageList.ImageStream (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ImageList.ImageStream | 2
+ChartSamples.csproj | api | System.Windows.Forms.ImageList.Images then SetKeyName | 10
+ChartSamples.csproj | api | System.Windows.Forms.ImageList.Images | 10
+ChartSamples.csproj | api | System.Windows.Forms.ImageList.TransparentColor (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ImageList.TransparentColor | 2
+ChartSamples.csproj | api | System.Windows.Forms.ImageListStreamer | 2
+ChartSamples.csproj | api | System.Windows.Forms.KeyEventArgs | 6
+ChartSamples.csproj | api | System.Windows.Forms.KeyEventArgs.KeyCode | 15
+ChartSamples.csproj | api | System.Windows.Forms.KeyEventArgs.Shift | 2
+ChartSamples.csproj | api | System.Windows.Forms.KeyEventHandler | 4
+ChartSamples.csproj | api | System.Windows.Forms.KeyPressEventArgs | 3
+ChartSamples.csproj | api | System.Windows.Forms.KeyPressEventArgs.Handled (set) | 7
+ChartSamples.csproj | api | System.Windows.Forms.KeyPressEventArgs.Handled | 7
+ChartSamples.csproj | api | System.Windows.Forms.KeyPressEventArgs.KeyChar then ToString | 1
+ChartSamples.csproj | api | System.Windows.Forms.KeyPressEventArgs.KeyChar | 9
+ChartSamples.csproj | api | System.Windows.Forms.KeyPressEventHandler | 3
+ChartSamples.csproj | api | System.Windows.Forms.Keys | 21
+ChartSamples.csproj | api | System.Windows.Forms.Keys.Back | 1
+ChartSamples.csproj | api | System.Windows.Forms.Keys.End | 1
+ChartSamples.csproj | api | System.Windows.Forms.Keys.Enter | 2
+ChartSamples.csproj | api | System.Windows.Forms.Keys.Home | 1
+ChartSamples.csproj | api | System.Windows.Forms.Keys.Left | 6
+ChartSamples.csproj | api | System.Windows.Forms.Keys.PageDown | 1
+ChartSamples.csproj | api | System.Windows.Forms.Keys.PageUp | 1
+ChartSamples.csproj | api | System.Windows.Forms.Keys.Right | 6
+ChartSamples.csproj | api | System.Windows.Forms.Label | 1454
+ChartSamples.csproj | api | System.Windows.Forms.Label..ctor() | 724
+ChartSamples.csproj | api | System.Windows.Forms.Label.BorderStyle (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.Label.BorderStyle | 2
+ChartSamples.csproj | api | System.Windows.Forms.Label.ImageAlign (set) | 8
+ChartSamples.csproj | api | System.Windows.Forms.Label.ImageAlign | 8
+ChartSamples.csproj | api | System.Windows.Forms.Label.TextAlign (set) | 515
+ChartSamples.csproj | api | System.Windows.Forms.Label.TextAlign | 515
+ChartSamples.csproj | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count on System.Windows.Forms.Control.ControlCollection | 10
+ChartSamples.csproj | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count | 10
+ChartSamples.csproj | api | System.Windows.Forms.LinkLabel.Link.LinkData then ToString | 2
+ChartSamples.csproj | api | System.Windows.Forms.LinkLabel.Link.LinkData | 2
+ChartSamples.csproj | api | System.Windows.Forms.LinkLabelLinkClickedEventArgs | 2
+ChartSamples.csproj | api | System.Windows.Forms.LinkLabelLinkClickedEventArgs.Link | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox | 6
+ChartSamples.csproj | api | System.Windows.Forms.ListBox..ctor() | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.BeginUpdate() | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.EndUpdate() | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.FindString(string) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.IntegralHeight (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.IntegralHeight | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.ItemHeight (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.ItemHeight | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.Items then Add | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.Items | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.NoMatches | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.Add(object) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.SelectedIndexChanged | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.SelectedItem | 6
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.TopIndex (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListBox.TopIndex | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListControl.GetItemText(object) on System.Windows.Forms.ComboBox | 74
+ChartSamples.csproj | api | System.Windows.Forms.ListControl.GetItemText(object) | 74
+ChartSamples.csproj | api | System.Windows.Forms.ListControl.SelectedIndex (set) | 307
+ChartSamples.csproj | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ComboBox | 419
+ChartSamples.csproj | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ListBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.ListControl.SelectedIndex | 421
+ChartSamples.csproj | api | System.Windows.Forms.Menu.MenuItemCollection.AddRange(MenuItem[]) | 2
+ChartSamples.csproj | api | System.Windows.Forms.Menu.MenuItemCollection.this[int] | 2
+ChartSamples.csproj | api | System.Windows.Forms.Menu.MenuItems on System.Windows.Forms.ContextMenu | 4
+ChartSamples.csproj | api | System.Windows.Forms.Menu.MenuItems then AddRange | 2
+ChartSamples.csproj | api | System.Windows.Forms.Menu.MenuItems | 4
+ChartSamples.csproj | api | System.Windows.Forms.MenuItem | 10
+ChartSamples.csproj | api | System.Windows.Forms.MenuItem..ctor() | 4
+ChartSamples.csproj | api | System.Windows.Forms.MenuItem.Click | 4
+ChartSamples.csproj | api | System.Windows.Forms.MenuItem.Enabled (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.MenuItem.Enabled | 2
+ChartSamples.csproj | api | System.Windows.Forms.MenuItem.Index (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.MenuItem.Index | 4
+ChartSamples.csproj | api | System.Windows.Forms.MenuItem.Text (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.MenuItem.Text | 4
+ChartSamples.csproj | api | System.Windows.Forms.Message | 2
+ChartSamples.csproj | api | System.Windows.Forms.Message.Msg | 2
+ChartSamples.csproj | api | System.Windows.Forms.MessageBox | 11
+ChartSamples.csproj | api | System.Windows.Forms.MessageBox.Show(IWin32Window, string) | 1
+ChartSamples.csproj | api | System.Windows.Forms.MessageBox.Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon) | 10
+ChartSamples.csproj | api | System.Windows.Forms.MessageBoxButtons | 10
+ChartSamples.csproj | api | System.Windows.Forms.MessageBoxButtons.OK | 10
+ChartSamples.csproj | api | System.Windows.Forms.MessageBoxIcon | 10
+ChartSamples.csproj | api | System.Windows.Forms.MessageBoxIcon.Exclamation | 10
+ChartSamples.csproj | api | System.Windows.Forms.MouseButtons | 4
+ChartSamples.csproj | api | System.Windows.Forms.MouseButtons.Left | 4
+ChartSamples.csproj | api | System.Windows.Forms.MouseEventArgs | 30
+ChartSamples.csproj | api | System.Windows.Forms.MouseEventArgs.Button | 2
+ChartSamples.csproj | api | System.Windows.Forms.MouseEventArgs.Location | 1
+ChartSamples.csproj | api | System.Windows.Forms.MouseEventArgs.X | 21
+ChartSamples.csproj | api | System.Windows.Forms.MouseEventArgs.Y | 22
+ChartSamples.csproj | api | System.Windows.Forms.MouseEventHandler | 25
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown | 82
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown..ctor() | 41
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown.Increment (set) | 17
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown.Increment | 17
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown.Maximum (set) | 33
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown.Maximum | 33
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown.Minimum (set) | 18
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown.Minimum | 18
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown.Value (set) | 67
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown.Value then ToString | 11
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown.Value | 131
+ChartSamples.csproj | api | System.Windows.Forms.NumericUpDown.ValueChanged | 41
+ChartSamples.csproj | api | System.Windows.Forms.PaintEventArgs | 20
+ChartSamples.csproj | api | System.Windows.Forms.PaintEventArgs.ClipRectangle | 18
+ChartSamples.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then Clear | 4
+ChartSamples.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawImage | 6
+ChartSamples.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawRectangle | 2
+ChartSamples.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawString | 2
+ChartSamples.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics | 16
+ChartSamples.csproj | api | System.Windows.Forms.PaintEventHandler | 6
+ChartSamples.csproj | api | System.Windows.Forms.Panel | 302
+ChartSamples.csproj | api | System.Windows.Forms.Panel..ctor() | 150
+ChartSamples.csproj | api | System.Windows.Forms.Panel.BorderStyle (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Panel.BorderStyle | 1
+ChartSamples.csproj | api | System.Windows.Forms.PictureBox | 10
+ChartSamples.csproj | api | System.Windows.Forms.PictureBox..ctor() | 4
+ChartSamples.csproj | api | System.Windows.Forms.PictureBox.Image (set) | 12
+ChartSamples.csproj | api | System.Windows.Forms.PictureBox.Image then Clone | 4
+ChartSamples.csproj | api | System.Windows.Forms.PictureBox.Image | 32
+ChartSamples.csproj | api | System.Windows.Forms.PictureBox.SizeMode (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.PictureBox.SizeMode | 2
+ChartSamples.csproj | api | System.Windows.Forms.PictureBox.TabIndex (set) | 6
+ChartSamples.csproj | api | System.Windows.Forms.PictureBox.TabIndex | 6
+ChartSamples.csproj | api | System.Windows.Forms.PictureBox.TabStop (set) | 6
+ChartSamples.csproj | api | System.Windows.Forms.PictureBox.TabStop | 6
+ChartSamples.csproj | api | System.Windows.Forms.PictureBoxSizeMode | 2
+ChartSamples.csproj | api | System.Windows.Forms.PictureBoxSizeMode.AutoSize | 2
+ChartSamples.csproj | api | System.Windows.Forms.RadioButton | 30
+ChartSamples.csproj | api | System.Windows.Forms.RadioButton..ctor() | 15
+ChartSamples.csproj | api | System.Windows.Forms.RadioButton.CheckAlign (set) | 8
+ChartSamples.csproj | api | System.Windows.Forms.RadioButton.CheckAlign | 8
+ChartSamples.csproj | api | System.Windows.Forms.RadioButton.Checked (set) | 7
+ChartSamples.csproj | api | System.Windows.Forms.RadioButton.Checked | 19
+ChartSamples.csproj | api | System.Windows.Forms.RadioButton.CheckedChanged | 15
+ChartSamples.csproj | api | System.Windows.Forms.RadioButton.TabStop (set) | 9
+ChartSamples.csproj | api | System.Windows.Forms.RadioButton.TabStop | 9
+ChartSamples.csproj | api | System.Windows.Forms.RichTextBox | 14
+ChartSamples.csproj | api | System.Windows.Forms.RichTextBox..ctor() | 2
+ChartSamples.csproj | api | System.Windows.Forms.RichTextBox.Rtf (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.RichTextBox.Rtf | 4
+ChartSamples.csproj | api | System.Windows.Forms.RightToLeft | 22
+ChartSamples.csproj | api | System.Windows.Forms.RightToLeft.No | 13
+ChartSamples.csproj | api | System.Windows.Forms.RightToLeft.Yes | 9
+ChartSamples.csproj | api | System.Windows.Forms.SaveFileDialog | 4
+ChartSamples.csproj | api | System.Windows.Forms.SaveFileDialog..ctor() | 2
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll on System.Windows.Forms.UserControl | 2
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.AutoScroll | 2
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.DockPadding on System.Windows.Forms.Panel | 12
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.DockPadding | 12
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.DockPaddingEdges.Bottom (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.DockPaddingEdges.Bottom | 2
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.DockPaddingEdges.Left (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.DockPaddingEdges.Left | 4
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.DockPaddingEdges.Right (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.DockPaddingEdges.Right | 2
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.DockPaddingEdges.Top (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.ScrollableControl.DockPaddingEdges.Top | 4
+ChartSamples.csproj | api | System.Windows.Forms.Splitter | 6
+ChartSamples.csproj | api | System.Windows.Forms.Splitter..ctor() | 3
+ChartSamples.csproj | api | System.Windows.Forms.Splitter.MinSize (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.Splitter.MinSize | 2
+ChartSamples.csproj | api | System.Windows.Forms.Splitter.SplitterMoved | 2
+ChartSamples.csproj | api | System.Windows.Forms.Splitter.SplitterMoving | 2
+ChartSamples.csproj | api | System.Windows.Forms.Splitter.TabStop (set) | 3
+ChartSamples.csproj | api | System.Windows.Forms.Splitter.TabStop | 3
+ChartSamples.csproj | api | System.Windows.Forms.SplitterEventArgs | 4
+ChartSamples.csproj | api | System.Windows.Forms.SplitterEventArgs.SplitX (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.SplitterEventArgs.SplitX | 4
+ChartSamples.csproj | api | System.Windows.Forms.SplitterEventHandler | 4
+ChartSamples.csproj | api | System.Windows.Forms.TextBox | 47
+ChartSamples.csproj | api | System.Windows.Forms.TextBox..ctor() | 22
+ChartSamples.csproj | api | System.Windows.Forms.TextBox.AcceptsReturn (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.TextBox.AcceptsReturn | 2
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.BorderStyle (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.BorderStyle on System.Windows.Forms.RichTextBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.BorderStyle | 2
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength on System.Windows.Forms.TextBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength | 4
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.ReadOnly (set) | 6
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.ReadOnly on System.Windows.Forms.RichTextBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.ReadOnly on System.Windows.Forms.TextBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.ReadOnly | 6
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.SelectAll() on System.Windows.Forms.TextBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.SelectAll() | 4
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.SelectedText on System.Windows.Forms.RichTextBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.SelectedText | 4
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.SelectionLength (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.SelectionLength on System.Windows.Forms.TextBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.SelectionLength | 2
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.SelectionStart (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.SelectionStart on System.Windows.Forms.TextBox | 2
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.SelectionStart | 2
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.WordWrap (set) | 4
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.WordWrap on System.Windows.Forms.RichTextBox | 4
+ChartSamples.csproj | api | System.Windows.Forms.TextBoxBase.WordWrap | 4
+ChartSamples.csproj | api | System.Windows.Forms.Timer | 4
+ChartSamples.csproj | api | System.Windows.Forms.Timer..ctor(IContainer) | 2
+ChartSamples.csproj | api | System.Windows.Forms.Timer.Enabled (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.Timer.Enabled | 2
+ChartSamples.csproj | api | System.Windows.Forms.Timer.Interval (set) | 1
+ChartSamples.csproj | api | System.Windows.Forms.Timer.Interval | 1
+ChartSamples.csproj | api | System.Windows.Forms.Timer.Tick | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeNode | 36
+ChartSamples.csproj | api | System.Windows.Forms.TreeNode..ctor(string) | 4
+ChartSamples.csproj | api | System.Windows.Forms.TreeNode.ImageIndex (set) | 6
+ChartSamples.csproj | api | System.Windows.Forms.TreeNode.ImageIndex | 6
+ChartSamples.csproj | api | System.Windows.Forms.TreeNode.Nodes | 6
+ChartSamples.csproj | api | System.Windows.Forms.TreeNode.SelectedImageIndex (set) | 6
+ChartSamples.csproj | api | System.Windows.Forms.TreeNode.SelectedImageIndex | 6
+ChartSamples.csproj | api | System.Windows.Forms.TreeNode.Tag (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeNode.Tag | 28
+ChartSamples.csproj | api | System.Windows.Forms.TreeNodeCollection | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeNodeCollection.Add(TreeNode) | 4
+ChartSamples.csproj | api | System.Windows.Forms.TreeNodeCollection.Count | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeNodeCollection.this[int] | 14
+ChartSamples.csproj | api | System.Windows.Forms.TreeView | 6
+ChartSamples.csproj | api | System.Windows.Forms.TreeView..ctor() | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.AfterCollapse | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.AfterExpand | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.AfterSelect | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.BeginUpdate() | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.BorderStyle (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.BorderStyle | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.EndUpdate() | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.HideSelection (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.HideSelection | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.HotTracking (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.HotTracking | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.ImageIndex (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.ImageIndex | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.ImageList (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.ImageList | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.Indent (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.Indent | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.Nodes | 16
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.SelectedImageIndex (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.SelectedImageIndex | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.SelectedNode (set) | 8
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.SelectedNode | 16
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.ShowLines (set) | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeView.ShowLines | 2
+ChartSamples.csproj | api | System.Windows.Forms.TreeViewEventArgs | 6
+ChartSamples.csproj | api | System.Windows.Forms.TreeViewEventArgs.Node | 16
+ChartSamples.csproj | api | System.Windows.Forms.TreeViewEventHandler | 6
+ChartSamples.csproj | api | System.Windows.Forms.UserControl | 146
+ChartSamples.csproj | api | System.Windows.Forms.UserControl.Load | 95
+ChartSamples.csproj | api | System.Windows.Forms.WebBrowser | 4
+ChartSamples.csproj | api | System.Windows.Forms.WebBrowser..ctor() | 2
+ChartSamples.csproj | api | System.Windows.Forms.WebBrowser.Navigate(string) | 2
 ChartSamples.csproj | app.manifest | Adjusted | 1
 ChartSamples.csproj | build | Failed | 1
 ChartSamples.csproj | forms | 143 | 1

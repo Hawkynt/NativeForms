@@ -15,6 +15,184 @@ AutoUpdater.NET.csproj | UpdateDialog.resx | Adjusted | 1
 AutoUpdater.NET.csproj | UseWindowsForms | Adjusted | 1
 AutoUpdater.NET.csproj | UseWpf | NeedsAttention | 1
 AutoUpdater.NET.csproj | WindowsBase | NeedsAttention | 1
+AutoUpdater.NET.csproj | api | System.Drawing.Bitmap | 18
+AutoUpdater.NET.csproj | api | System.Drawing.Bitmap.GetHicon() | 1
+AutoUpdater.NET.csproj | api | System.Drawing.Color | 1
+AutoUpdater.NET.csproj | api | System.Drawing.Color.White | 1
+AutoUpdater.NET.csproj | api | System.Drawing.Icon | 4
+AutoUpdater.NET.csproj | api | System.Drawing.Icon.Clone() | 1
+AutoUpdater.NET.csproj | api | System.Drawing.Icon.FromHandle(nint) | 1
+AutoUpdater.NET.csproj | api | System.Drawing.Size | 7
+AutoUpdater.NET.csproj | api | System.Drawing.Size..ctor(int, int) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Application | 5
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Application.ExecutablePath | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Application.Exit() | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Application.MessageLoop | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.AutoScaleMode | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.AutoScaleMode.Dpi | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Button | 8
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Button..ctor() | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Button.DialogResult (set) | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Button.DialogResult | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ButtonBase.Image (set) | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ButtonBase.Image on System.Windows.Forms.Button | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ButtonBase.Image | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 6
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.RadioButton | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 6
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ComboBox | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ComboBox..ctor() | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ComboBox.Items then AddRange | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ComboBox.Items | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ComboBoxStyle | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ComboBoxStyle.DropDownList | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Click | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 14
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 14
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Controls then Add | 14
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Controls | 14
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Enabled (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.ComboBox | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Enabled | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Height (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Form | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Label | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.WebBrowser | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Height | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Hide() on System.Windows.Forms.Label | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Hide() on System.Windows.Forms.WebBrowser | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Hide() | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.IsDisposed on System.Windows.Forms.Form | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.IsDisposed | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.MaximumSize (set) | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.MaximumSize on System.Windows.Forms.Label | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.MaximumSize | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Name (set) | 23
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ComboBox | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 7
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.PictureBox | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ProgressBar | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RadioButton | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TableLayoutPanel | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.WebBrowser | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Name | 23
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.TableLayoutPanel | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.PerformLayout() | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TableLayoutPanel | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TableLayoutPanel | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Text (set) | 6
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 5
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Text | 6
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Visible (set) | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.Button | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Visible | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.WebBrowser | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Control.Width | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.DialogResult | 19
+AutoUpdater.NET.csproj | api | System.Windows.Forms.DialogResult.Abort | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.DialogResult.Cancel | 5
+AutoUpdater.NET.csproj | api | System.Windows.Forms.DialogResult.OK | 8
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.AcceptButton (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.AcceptButton | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.Close() | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.ControlBox (set) | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.ControlBox | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.DialogResult (set) | 10
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.DialogResult | 10
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.FormBorderStyle (set) | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.FormBorderStyle | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.FormClosing | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.Icon (set) | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.Icon | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.Load | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.MaximizeBox (set) | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.MaximizeBox | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.MinimizeBox (set) | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.MinimizeBox | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.ShowDialog(IWin32Window) | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.ShowIcon (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.ShowIcon | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.ShowInTaskbar (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.ShowInTaskbar | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.Size (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.Size | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.TopMost (set) | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Form.TopMost | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.FormBorderStyle | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.FormBorderStyle.FixedDialog | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.FormClosingEventArgs | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.FormClosingEventHandler | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.IWin32Window | 5
+AutoUpdater.NET.csproj | api | System.Windows.Forms.IWin32Window.Handle | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Label | 14
+AutoUpdater.NET.csproj | api | System.Windows.Forms.Label..ctor() | 7
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.ComboBox | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ListControl.SelectedIndex (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ComboBox | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ListControl.SelectedIndex | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.MessageBox | 9
+AutoUpdater.NET.csproj | api | System.Windows.Forms.MessageBox.Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon) | 8
+AutoUpdater.NET.csproj | api | System.Windows.Forms.MessageBoxButtons | 9
+AutoUpdater.NET.csproj | api | System.Windows.Forms.MessageBoxButtons.OK | 9
+AutoUpdater.NET.csproj | api | System.Windows.Forms.MessageBoxIcon | 9
+AutoUpdater.NET.csproj | api | System.Windows.Forms.MessageBoxIcon.Error | 8
+AutoUpdater.NET.csproj | api | System.Windows.Forms.MessageBoxIcon.Information | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.MethodInvoker | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.PictureBox | 6
+AutoUpdater.NET.csproj | api | System.Windows.Forms.PictureBox..ctor() | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.PictureBox.Image (set) | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.PictureBox.Image | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.PictureBox.TabStop (set) | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.PictureBox.TabStop | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ProgressBar | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ProgressBar..ctor() | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ProgressBar.Style (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ProgressBar.Style | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ProgressBar.Value (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ProgressBar.Value | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ProgressBarStyle | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.ProgressBarStyle.Marquee | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.RadioButton | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.RadioButton..ctor() | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.RadioButton.Checked (set) | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.RadioButton.Checked | 4
+AutoUpdater.NET.csproj | api | System.Windows.Forms.RadioButton.CheckedChanged | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.RadioButton.TabStop (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.RadioButton.TabStop | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.TableLayoutControlCollection.Add(Control, int, int) | 7
+AutoUpdater.NET.csproj | api | System.Windows.Forms.TableLayoutPanel | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.TableLayoutPanel..ctor() | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.TableLayoutPanel.Controls then Add | 7
+AutoUpdater.NET.csproj | api | System.Windows.Forms.TableLayoutPanel.Controls | 7
+AutoUpdater.NET.csproj | api | System.Windows.Forms.TableLayoutPanel.SetColumnSpan(Control, int) | 3
+AutoUpdater.NET.csproj | api | System.Windows.Forms.TableLayoutPanel.SetRowSpan(Control, int) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.WebBrowser | 2
+AutoUpdater.NET.csproj | api | System.Windows.Forms.WebBrowser..ctor() | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.WebBrowser.Navigate(string) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.WebBrowser.Navigate(string, string, byte[], string) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.WebBrowser.ScriptErrorsSuppressed (set) | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.WebBrowser.ScriptErrorsSuppressed | 1
+AutoUpdater.NET.csproj | api | System.Windows.Forms.WebBrowser.Version | 1
 AutoUpdater.NET.csproj | build | Failed | 1
 AutoUpdater.NET.csproj | forms | 3 | 1
 AutoUpdater.cs | CS0246 | NeedsAttention | 1

@@ -173,6 +173,142 @@ FormatUtility.csproj | Project | Adjusted | 1
 FormatUtility.csproj | Resources.Designer.cs | Adjusted | 1
 FormatUtility.csproj | TargetFramework | Adjusted | 1
 FormatUtility.csproj | UseWindowsForms | Adjusted | 1
+FormatUtility.csproj | api | System.Drawing.Point | 12
+FormatUtility.csproj | api | System.Drawing.Point..ctor(int, int) | 12
+FormatUtility.csproj | api | System.Drawing.Size | 13
+FormatUtility.csproj | api | System.Drawing.Size..ctor(int, int) | 13
+FormatUtility.csproj | api | System.Drawing.SizeF | 1
+FormatUtility.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+FormatUtility.csproj | api | System.Windows.Forms.Application | 3
+FormatUtility.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+FormatUtility.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+FormatUtility.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+FormatUtility.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+FormatUtility.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+FormatUtility.csproj | api | System.Windows.Forms.Button | 2
+FormatUtility.csproj | api | System.Windows.Forms.Button..ctor() | 1
+FormatUtility.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 3
+FormatUtility.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 1
+FormatUtility.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.RadioButton | 2
+FormatUtility.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 3
+FormatUtility.csproj | api | System.Windows.Forms.ComboBox | 4
+FormatUtility.csproj | api | System.Windows.Forms.ComboBox..ctor() | 2
+FormatUtility.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle (set) | 1
+FormatUtility.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle | 1
+FormatUtility.csproj | api | System.Windows.Forms.ComboBox.Items then AddRange | 3
+FormatUtility.csproj | api | System.Windows.Forms.ComboBox.Items then Clear | 2
+FormatUtility.csproj | api | System.Windows.Forms.ComboBox.Items | 6
+FormatUtility.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 3
+FormatUtility.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.Clear() | 2
+FormatUtility.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.this[int] | 1
+FormatUtility.csproj | api | System.Windows.Forms.ComboBox.SelectedIndexChanged | 2
+FormatUtility.csproj | api | System.Windows.Forms.ComboBoxStyle | 1
+FormatUtility.csproj | api | System.Windows.Forms.ComboBoxStyle.DropDownList | 1
+FormatUtility.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+FormatUtility.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+FormatUtility.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+FormatUtility.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+FormatUtility.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+FormatUtility.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 6
+FormatUtility.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 4
+FormatUtility.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.RadioButton | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.AutoSize | 6
+FormatUtility.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.Click | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 12
+FormatUtility.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 12
+FormatUtility.csproj | api | System.Windows.Forms.Control.Controls then Add | 12
+FormatUtility.csproj | api | System.Windows.Forms.Control.Controls | 12
+FormatUtility.csproj | api | System.Windows.Forms.Control.Enabled (set) | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Enabled | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Location (set) | 12
+FormatUtility.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ComboBox | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 4
+FormatUtility.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.RadioButton | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.StatusStrip | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Location | 12
+FormatUtility.csproj | api | System.Windows.Forms.Control.Name (set) | 13
+FormatUtility.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ComboBox | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 4
+FormatUtility.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RadioButton | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.StatusStrip | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Name | 13
+FormatUtility.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.PerformLayout() | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.Size (set) | 12
+FormatUtility.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ComboBox | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 4
+FormatUtility.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.RadioButton | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.StatusStrip | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Size | 12
+FormatUtility.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 12
+FormatUtility.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ComboBox | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 4
+FormatUtility.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.RadioButton | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.StatusStrip | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.TabIndex | 12
+FormatUtility.csproj | api | System.Windows.Forms.Control.Text (set) | 27
+FormatUtility.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.ComboBox | 4
+FormatUtility.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 2
+FormatUtility.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 8
+FormatUtility.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RadioButton | 4
+FormatUtility.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.StatusStrip | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 19
+FormatUtility.csproj | api | System.Windows.Forms.Control.Text | 40
+FormatUtility.csproj | api | System.Windows.Forms.Control.TextChanged on System.Windows.Forms.TextBox | 1
+FormatUtility.csproj | api | System.Windows.Forms.Control.TextChanged | 1
+FormatUtility.csproj | api | System.Windows.Forms.Form | 1
+FormatUtility.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+FormatUtility.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+FormatUtility.csproj | api | System.Windows.Forms.Form.Load | 1
+FormatUtility.csproj | api | System.Windows.Forms.Label | 8
+FormatUtility.csproj | api | System.Windows.Forms.Label..ctor() | 4
+FormatUtility.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled (set) | 2
+FormatUtility.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.ComboBox | 2
+FormatUtility.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled | 2
+FormatUtility.csproj | api | System.Windows.Forms.ListControl.SelectedIndex (set) | 3
+FormatUtility.csproj | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ComboBox | 4
+FormatUtility.csproj | api | System.Windows.Forms.ListControl.SelectedIndex | 4
+FormatUtility.csproj | api | System.Windows.Forms.RadioButton | 4
+FormatUtility.csproj | api | System.Windows.Forms.RadioButton..ctor() | 2
+FormatUtility.csproj | api | System.Windows.Forms.RadioButton.Checked (set) | 1
+FormatUtility.csproj | api | System.Windows.Forms.RadioButton.Checked | 4
+FormatUtility.csproj | api | System.Windows.Forms.RadioButton.CheckedChanged | 2
+FormatUtility.csproj | api | System.Windows.Forms.RadioButton.TabStop (set) | 2
+FormatUtility.csproj | api | System.Windows.Forms.RadioButton.TabStop | 2
+FormatUtility.csproj | api | System.Windows.Forms.StatusStrip | 2
+FormatUtility.csproj | api | System.Windows.Forms.StatusStrip..ctor() | 1
+FormatUtility.csproj | api | System.Windows.Forms.TextBox | 4
+FormatUtility.csproj | api | System.Windows.Forms.TextBox..ctor() | 2
+FormatUtility.csproj | api | System.Windows.Forms.TextBoxBase.ReadOnly (set) | 1
+FormatUtility.csproj | api | System.Windows.Forms.TextBoxBase.ReadOnly on System.Windows.Forms.TextBox | 1
+FormatUtility.csproj | api | System.Windows.Forms.TextBoxBase.ReadOnly | 1
+FormatUtility.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.StatusStrip | 1
+FormatUtility.csproj | api | System.Windows.Forms.ToolStrip.Items then AddRange | 1
+FormatUtility.csproj | api | System.Windows.Forms.ToolStrip.Items | 1
+FormatUtility.csproj | api | System.Windows.Forms.ToolStripItem | 1
+FormatUtility.csproj | api | System.Windows.Forms.ToolStripItem.Text (set) | 10
+FormatUtility.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripStatusLabel | 10
+FormatUtility.csproj | api | System.Windows.Forms.ToolStripItem.Text | 10
+FormatUtility.csproj | api | System.Windows.Forms.ToolStripItemCollection.AddRange(params ToolStripItem[]) | 1
+FormatUtility.csproj | api | System.Windows.Forms.ToolStripStatusLabel | 2
+FormatUtility.csproj | api | System.Windows.Forms.ToolStripStatusLabel..ctor() | 1
 FormatUtility.csproj | app.manifest | Adjusted | 1
 FormatUtility.csproj | build | Succeeded | 1
 FormatUtility.csproj | forms | 1 | 1

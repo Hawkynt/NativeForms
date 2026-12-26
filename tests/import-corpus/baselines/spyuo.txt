@@ -1277,5 +1277,415 @@ Exe/SelectProcess.Designer.cs | this.lbProcesses.Size | Mapped | 1
 Exe/SelectProcess.Designer.cs | this.lbProcesses.TabIndex | Mapped | 1
 Exe/SelectProcess.cs | SelectProcess | Adjusted | 1
 Exe/SelectProcess.cs | System.Windows.Forms | Adjusted | 1
+SpyUO.sln | api | System.Drawing.ContentAlignment | 2
+SpyUO.sln | api | System.Drawing.ContentAlignment.TopRight | 2
+SpyUO.sln | api | System.Drawing.Font | 15
+SpyUO.sln | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 15
+SpyUO.sln | api | System.Drawing.FontStyle | 15
+SpyUO.sln | api | System.Drawing.FontStyle.Bold | 4
+SpyUO.sln | api | System.Drawing.FontStyle.Regular | 11
+SpyUO.sln | api | System.Drawing.GraphicsUnit | 15
+SpyUO.sln | api | System.Drawing.GraphicsUnit.Point | 15
+SpyUO.sln | api | System.Drawing.Icon | 1
+SpyUO.sln | api | System.Drawing.Point | 58
+SpyUO.sln | api | System.Drawing.Point..ctor(int, int) | 58
+SpyUO.sln | api | System.Drawing.Size | 71
+SpyUO.sln | api | System.Drawing.Size..ctor(int, int) | 71
+SpyUO.sln | api | System.Windows.Forms.Application | 3
+SpyUO.sln | api | System.Windows.Forms.Application.ApplicationExit | 1
+SpyUO.sln | api | System.Windows.Forms.Application.Exit() | 1
+SpyUO.sln | api | System.Windows.Forms.Application.Run(Form) | 1
+SpyUO.sln | api | System.Windows.Forms.Button | 36
+SpyUO.sln | api | System.Windows.Forms.Button..ctor() | 18
+SpyUO.sln | api | System.Windows.Forms.Button.DialogResult (set) | 10
+SpyUO.sln | api | System.Windows.Forms.Button.DialogResult | 10
+SpyUO.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 9
+SpyUO.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 1
+SpyUO.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.CheckBox | 6
+SpyUO.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.RadioButton | 2
+SpyUO.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 9
+SpyUO.sln | api | System.Windows.Forms.CheckBox | 14
+SpyUO.sln | api | System.Windows.Forms.CheckBox..ctor() | 7
+SpyUO.sln | api | System.Windows.Forms.CheckBox.CheckState (set) | 6
+SpyUO.sln | api | System.Windows.Forms.CheckBox.CheckState | 6
+SpyUO.sln | api | System.Windows.Forms.CheckBox.CheckStateChanged | 5
+SpyUO.sln | api | System.Windows.Forms.CheckBox.Checked (set) | 9
+SpyUO.sln | api | System.Windows.Forms.CheckBox.Checked | 17
+SpyUO.sln | api | System.Windows.Forms.CheckBox.CheckedChanged | 2
+SpyUO.sln | api | System.Windows.Forms.CheckState | 18
+SpyUO.sln | api | System.Windows.Forms.CheckState.Checked | 5
+SpyUO.sln | api | System.Windows.Forms.CheckState.Indeterminate | 5
+SpyUO.sln | api | System.Windows.Forms.CheckState.Unchecked | 4
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox | 8
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox..ctor() | 4
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.GetItemCheckState(int) | 1
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.GetItemChecked(int) | 3
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.ItemCheck | 4
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.Items then Add | 4
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.Items then AddRange | 2
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.Items then Clear | 2
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.Items | 12
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.ObjectCollection.Add(object, CheckState) | 2
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.ObjectCollection.Add(object, bool) | 1
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.SetItemCheckState(int, CheckState) | 1
+SpyUO.sln | api | System.Windows.Forms.CheckedListBox.SetItemChecked(int, bool) | 2
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader | 17
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader..ctor() | 8
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader.Text (set) | 8
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader.Text | 9
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader.Width (set) | 6
+SpyUO.sln | api | System.Windows.Forms.ColumnHeader.Width | 6
+SpyUO.sln | api | System.Windows.Forms.ColumnHeaderStyle | 1
+SpyUO.sln | api | System.Windows.Forms.ColumnHeaderStyle.Nonclickable | 1
+SpyUO.sln | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.OpenFileDialog | 4
+SpyUO.sln | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.SaveFileDialog | 12
+SpyUO.sln | api | System.Windows.Forms.CommonDialog.ShowDialog() | 16
+SpyUO.sln | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) on System.Windows.Forms.OpenFileDialog | 1
+SpyUO.sln | api | System.Windows.Forms.CommonDialog.ShowDialog(IWin32Window) | 1
+SpyUO.sln | api | System.Windows.Forms.ContextMenuStrip | 2
+SpyUO.sln | api | System.Windows.Forms.ContextMenuStrip..ctor(IContainer) | 1
+SpyUO.sln | api | System.Windows.Forms.Control | 8
+SpyUO.sln | api | System.Windows.Forms.Control.AutoSize (set) | 10
+SpyUO.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.CheckBox | 6
+SpyUO.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 2
+SpyUO.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.RadioButton | 2
+SpyUO.sln | api | System.Windows.Forms.Control.AutoSize | 10
+SpyUO.sln | api | System.Windows.Forms.Control.BeginInvoke(Delegate) | 1
+SpyUO.sln | api | System.Windows.Forms.Control.BeginInvoke(Delegate, params object[]) on System.Windows.Forms.Form | 1
+SpyUO.sln | api | System.Windows.Forms.Control.BeginInvoke(Delegate, params object[]) | 2
+SpyUO.sln | api | System.Windows.Forms.Control.CheckForIllegalCrossThreadCalls (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Control.CheckForIllegalCrossThreadCalls | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 9
+SpyUO.sln | api | System.Windows.Forms.Control.Click | 9
+SpyUO.sln | api | System.Windows.Forms.Control.ContextMenuStrip (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Control.ContextMenuStrip on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.ContextMenuStrip | 1
+SpyUO.sln | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 20
+SpyUO.sln | api | System.Windows.Forms.Control.ControlCollection.AddRange(params Control[]) | 6
+SpyUO.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 26
+SpyUO.sln | api | System.Windows.Forms.Control.Controls then Add | 20
+SpyUO.sln | api | System.Windows.Forms.Control.Controls then AddRange | 6
+SpyUO.sln | api | System.Windows.Forms.Control.Controls | 26
+SpyUO.sln | api | System.Windows.Forms.Control.Dock (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Dock | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled (set) | 27
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 3
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Label | 6
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.RadioButton | 12
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.TextBox | 6
+SpyUO.sln | api | System.Windows.Forms.Control.Enabled | 27
+SpyUO.sln | api | System.Windows.Forms.Control.Font (set) | 15
+SpyUO.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 5
+SpyUO.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.TextBox | 8
+SpyUO.sln | api | System.Windows.Forms.Control.Font | 15
+SpyUO.sln | api | System.Windows.Forms.Control.Handle on System.Windows.Forms.Form | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Handle | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Leave on System.Windows.Forms.TextBox | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Leave | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Location (set) | 58
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 18
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckBox | 7
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckedListBox | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 12
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.RadioButton | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 11
+SpyUO.sln | api | System.Windows.Forms.Control.Location | 58
+SpyUO.sln | api | System.Windows.Forms.Control.Margin (set) | 2
+SpyUO.sln | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.RadioButton | 2
+SpyUO.sln | api | System.Windows.Forms.Control.Margin | 2
+SpyUO.sln | api | System.Windows.Forms.Control.MinimumSize (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.Form | 1
+SpyUO.sln | api | System.Windows.Forms.Control.MinimumSize | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Name (set) | 69
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 18
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckBox | 7
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckedListBox | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ContextMenuStrip | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 8
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 12
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ListBox | 2
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RadioButton | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 11
+SpyUO.sln | api | System.Windows.Forms.Control.Name | 69
+SpyUO.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+SpyUO.sln | api | System.Windows.Forms.Control.PerformLayout() | 1
+SpyUO.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 8
+SpyUO.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) | 8
+SpyUO.sln | api | System.Windows.Forms.Control.Show() on System.Windows.Forms.Form | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Show() | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Size (set) | 54
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 11
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckBox | 7
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckedListBox | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ContextMenuStrip | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 12
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ListBox | 2
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.RadioButton | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 11
+SpyUO.sln | api | System.Windows.Forms.Control.Size | 54
+SpyUO.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 8
+SpyUO.sln | api | System.Windows.Forms.Control.SuspendLayout() | 8
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex (set) | 60
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 18
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckBox | 7
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckedListBox | 4
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 12
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ListBox | 2
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ListView | 1
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.RadioButton | 4
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 11
+SpyUO.sln | api | System.Windows.Forms.Control.TabIndex | 60
+SpyUO.sln | api | System.Windows.Forms.Control.Text (set) | 70
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 18
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.CheckBox | 7
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 8
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 12
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.LinkLabel | 1
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RadioButton | 4
+SpyUO.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 25
+SpyUO.sln | api | System.Windows.Forms.Control.Text | 75
+SpyUO.sln | api | System.Windows.Forms.Control.TextChanged on System.Windows.Forms.TextBox | 1
+SpyUO.sln | api | System.Windows.Forms.Control.TextChanged | 1
+SpyUO.sln | api | System.Windows.Forms.DialogResult | 33
+SpyUO.sln | api | System.Windows.Forms.DialogResult.Cancel | 5
+SpyUO.sln | api | System.Windows.Forms.DialogResult.OK | 27
+SpyUO.sln | api | System.Windows.Forms.DockStyle | 1
+SpyUO.sln | api | System.Windows.Forms.DockStyle.Fill | 1
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileName (set) | 14
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 10
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.SaveFileDialog | 22
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileName | 32
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileNames on System.Windows.Forms.OpenFileDialog | 1
+SpyUO.sln | api | System.Windows.Forms.FileDialog.FileNames | 1
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Filter (set) | 15
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.OpenFileDialog | 5
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.SaveFileDialog | 10
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Filter | 15
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Title (set) | 4
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Title on System.Windows.Forms.SaveFileDialog | 4
+SpyUO.sln | api | System.Windows.Forms.FileDialog.Title | 4
+SpyUO.sln | api | System.Windows.Forms.Form | 8
+SpyUO.sln | api | System.Windows.Forms.Form.AcceptButton (set) | 5
+SpyUO.sln | api | System.Windows.Forms.Form.AcceptButton | 5
+SpyUO.sln | api | System.Windows.Forms.Form.AutoScaleBaseSize (set) | 8
+SpyUO.sln | api | System.Windows.Forms.Form.AutoScaleBaseSize | 8
+SpyUO.sln | api | System.Windows.Forms.Form.CancelButton (set) | 5
+SpyUO.sln | api | System.Windows.Forms.Form.CancelButton | 5
+SpyUO.sln | api | System.Windows.Forms.Form.ClientSize (set) | 8
+SpyUO.sln | api | System.Windows.Forms.Form.ClientSize | 8
+SpyUO.sln | api | System.Windows.Forms.Form.FormBorderStyle (set) | 7
+SpyUO.sln | api | System.Windows.Forms.Form.FormBorderStyle | 7
+SpyUO.sln | api | System.Windows.Forms.Form.FormClosing | 1
+SpyUO.sln | api | System.Windows.Forms.Form.Icon (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Form.Icon | 1
+SpyUO.sln | api | System.Windows.Forms.Form.MaximizeBox (set) | 7
+SpyUO.sln | api | System.Windows.Forms.Form.MaximizeBox | 7
+SpyUO.sln | api | System.Windows.Forms.Form.Menu (set) | 1
+SpyUO.sln | api | System.Windows.Forms.Form.Menu | 1
+SpyUO.sln | api | System.Windows.Forms.Form.MinimizeBox (set) | 7
+SpyUO.sln | api | System.Windows.Forms.Form.MinimizeBox | 7
+SpyUO.sln | api | System.Windows.Forms.Form.ShowDialog() | 6
+SpyUO.sln | api | System.Windows.Forms.Form.ShowInTaskbar (set) | 6
+SpyUO.sln | api | System.Windows.Forms.Form.ShowInTaskbar | 6
+SpyUO.sln | api | System.Windows.Forms.Form.Shown | 1
+SpyUO.sln | api | System.Windows.Forms.Form.StartPosition (set) | 7
+SpyUO.sln | api | System.Windows.Forms.Form.StartPosition | 7
+SpyUO.sln | api | System.Windows.Forms.Form.TopMost (set) | 5
+SpyUO.sln | api | System.Windows.Forms.Form.TopMost | 10
+SpyUO.sln | api | System.Windows.Forms.FormBorderStyle | 7
+SpyUO.sln | api | System.Windows.Forms.FormBorderStyle.FixedDialog | 7
+SpyUO.sln | api | System.Windows.Forms.FormClosingEventArgs | 1
+SpyUO.sln | api | System.Windows.Forms.FormClosingEventHandler | 1
+SpyUO.sln | api | System.Windows.Forms.FormStartPosition | 7
+SpyUO.sln | api | System.Windows.Forms.FormStartPosition.CenterParent | 7
+SpyUO.sln | api | System.Windows.Forms.HorizontalAlignment | 1
+SpyUO.sln | api | System.Windows.Forms.HorizontalAlignment.Center | 1
+SpyUO.sln | api | System.Windows.Forms.ItemCheckEventArgs | 4
+SpyUO.sln | api | System.Windows.Forms.ItemCheckEventArgs.Index | 2
+SpyUO.sln | api | System.Windows.Forms.ItemCheckEventArgs.NewValue | 5
+SpyUO.sln | api | System.Windows.Forms.ItemCheckEventHandler | 4
+SpyUO.sln | api | System.Windows.Forms.Label | 24
+SpyUO.sln | api | System.Windows.Forms.Label..ctor() | 12
+SpyUO.sln | api | System.Windows.Forms.Label.TextAlign (set) | 2
+SpyUO.sln | api | System.Windows.Forms.Label.TextAlign | 2
+SpyUO.sln | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count on System.Windows.Forms.ToolStripItemCollection | 1
+SpyUO.sln | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count | 1
+SpyUO.sln | api | System.Windows.Forms.LinkArea | 1
+SpyUO.sln | api | System.Windows.Forms.LinkArea..ctor(int, int) | 1
+SpyUO.sln | api | System.Windows.Forms.LinkBehavior | 1
+SpyUO.sln | api | System.Windows.Forms.LinkBehavior.HoverUnderline | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel | 2
+SpyUO.sln | api | System.Windows.Forms.LinkLabel..ctor() | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.LinkArea (set) | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.LinkArea | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.LinkBehavior (set) | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.LinkBehavior | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.LinkClicked | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.TabStop (set) | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabel.TabStop | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabelLinkClickedEventArgs | 1
+SpyUO.sln | api | System.Windows.Forms.LinkLabelLinkClickedEventHandler | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox | 4
+SpyUO.sln | api | System.Windows.Forms.ListBox..ctor() | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.BeginUpdate() on System.Windows.Forms.CheckedListBox | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.BeginUpdate() | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.EndUpdate() on System.Windows.Forms.CheckedListBox | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.EndUpdate() | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.HorizontalScrollbar (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.HorizontalScrollbar | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.Items then AddRange | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.Items | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Add(object) on System.Windows.Forms.CheckedListBox.ObjectCollection | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Add(object) | 1
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.AddRange(params object[]) on System.Windows.Forms.CheckedListBox.ObjectCollection | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.AddRange(params object[]) | 4
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Clear() on System.Windows.Forms.CheckedListBox.ObjectCollection | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Clear() | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Count on System.Windows.Forms.CheckedListBox.ObjectCollection | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.Count | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.ObjectCollection.this[int] | 2
+SpyUO.sln | api | System.Windows.Forms.ListBox.SelectedIndexChanged on System.Windows.Forms.CheckedListBox | 3
+SpyUO.sln | api | System.Windows.Forms.ListBox.SelectedIndexChanged | 3
+SpyUO.sln | api | System.Windows.Forms.ListBox.SelectedItem on System.Windows.Forms.CheckedListBox | 3
+SpyUO.sln | api | System.Windows.Forms.ListBox.SelectedItem | 5
+SpyUO.sln | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.CheckedListBox | 10
+SpyUO.sln | api | System.Windows.Forms.ListControl.SelectedIndex | 10
+SpyUO.sln | api | System.Windows.Forms.ListView | 4
+SpyUO.sln | api | System.Windows.Forms.ListView..ctor() | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.BeginUpdate() | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ColumnHeaderCollection.AddRange(params ColumnHeader[]) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ColumnHeaderCollection.Count | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ColumnHeaderCollection.this[int] | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Columns then AddRange | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Columns | 3
+SpyUO.sln | api | System.Windows.Forms.ListView.EndUpdate() | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.EnsureVisible(int) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.FullRowSelect (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.FullRowSelect | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.GridLines (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.GridLines | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.HeaderStyle (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.HeaderStyle | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ItemActivate | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Items then Add | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Items then Clear | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Items then RemoveAt | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.Items | 10
+SpyUO.sln | api | System.Windows.Forms.ListView.ListViewItemCollection.Add(ListViewItem) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ListViewItemCollection.Clear() | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ListViewItemCollection.Count | 2
+SpyUO.sln | api | System.Windows.Forms.ListView.ListViewItemCollection.RemoveAt(int) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.ListViewItemCollection.this[int] | 2
+SpyUO.sln | api | System.Windows.Forms.ListView.MultiSelect (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.MultiSelect | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedIndexChanged | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedIndexCollection.Count | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedIndexCollection.this[int] | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedIndices | 2
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedItems | 7
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedListViewItemCollection | 2
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedListViewItemCollection.Count | 3
+SpyUO.sln | api | System.Windows.Forms.ListView.SelectedListViewItemCollection.this[int] | 6
+SpyUO.sln | api | System.Windows.Forms.ListView.UseCompatibleStateImageBehavior (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.UseCompatibleStateImageBehavior | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.View (set) | 1
+SpyUO.sln | api | System.Windows.Forms.ListView.View | 1
+SpyUO.sln | api | System.Windows.Forms.ListViewItem | 2
+SpyUO.sln | api | System.Windows.Forms.ListViewItem..ctor(string) | 1
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.ListViewSubItem.Text (set) | 2
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.ListViewSubItem.Text | 3
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.ListViewSubItemCollection.Add(string) | 7
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.ListViewSubItemCollection.this[int] | 3
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.SubItems then Add | 7
+SpyUO.sln | api | System.Windows.Forms.ListViewItem.SubItems | 10
+SpyUO.sln | api | System.Windows.Forms.MainMenu | 2
+SpyUO.sln | api | System.Windows.Forms.MainMenu..ctor(IContainer) | 1
+SpyUO.sln | api | System.Windows.Forms.Menu.MenuItemCollection.AddRange(MenuItem[]) | 8
+SpyUO.sln | api | System.Windows.Forms.Menu.MenuItems on System.Windows.Forms.MainMenu | 1
+SpyUO.sln | api | System.Windows.Forms.Menu.MenuItems on System.Windows.Forms.MenuItem | 7
+SpyUO.sln | api | System.Windows.Forms.Menu.MenuItems then AddRange | 8
+SpyUO.sln | api | System.Windows.Forms.Menu.MenuItems | 8
+SpyUO.sln | api | System.Windows.Forms.MenuItem | 76
+SpyUO.sln | api | System.Windows.Forms.MenuItem..ctor() | 34
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Checked (set) | 5
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Checked | 7
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Click | 26
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Enabled (set) | 35
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Enabled | 35
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Index (set) | 34
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Index | 34
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Shortcut (set) | 3
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Shortcut | 3
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Text (set) | 34
+SpyUO.sln | api | System.Windows.Forms.MenuItem.Text | 34
+SpyUO.sln | api | System.Windows.Forms.MessageBox | 18
+SpyUO.sln | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons, MessageBoxIcon) | 18
+SpyUO.sln | api | System.Windows.Forms.MessageBoxButtons | 18
+SpyUO.sln | api | System.Windows.Forms.MessageBoxButtons.OK | 18
+SpyUO.sln | api | System.Windows.Forms.MessageBoxIcon | 18
+SpyUO.sln | api | System.Windows.Forms.MessageBoxIcon.Error | 17
+SpyUO.sln | api | System.Windows.Forms.MessageBoxIcon.Information | 1
+SpyUO.sln | api | System.Windows.Forms.OpenFileDialog | 10
+SpyUO.sln | api | System.Windows.Forms.OpenFileDialog..ctor() | 5
+SpyUO.sln | api | System.Windows.Forms.OpenFileDialog.Multiselect (set) | 1
+SpyUO.sln | api | System.Windows.Forms.OpenFileDialog.Multiselect | 1
+SpyUO.sln | api | System.Windows.Forms.Padding | 2
+SpyUO.sln | api | System.Windows.Forms.Padding..ctor(int, int, int, int) | 2
+SpyUO.sln | api | System.Windows.Forms.RadioButton | 8
+SpyUO.sln | api | System.Windows.Forms.RadioButton..ctor() | 4
+SpyUO.sln | api | System.Windows.Forms.RadioButton.Checked (set) | 4
+SpyUO.sln | api | System.Windows.Forms.RadioButton.Checked | 6
+SpyUO.sln | api | System.Windows.Forms.RadioButton.CheckedChanged | 3
+SpyUO.sln | api | System.Windows.Forms.RadioButton.TabStop (set) | 2
+SpyUO.sln | api | System.Windows.Forms.RadioButton.TabStop | 2
+SpyUO.sln | api | System.Windows.Forms.SaveFileDialog | 20
+SpyUO.sln | api | System.Windows.Forms.SaveFileDialog..ctor() | 10
+SpyUO.sln | api | System.Windows.Forms.ScrollBars | 2
+SpyUO.sln | api | System.Windows.Forms.ScrollBars.Vertical | 2
+SpyUO.sln | api | System.Windows.Forms.Shortcut | 3
+SpyUO.sln | api | System.Windows.Forms.Shortcut.CtrlA | 1
+SpyUO.sln | api | System.Windows.Forms.Shortcut.CtrlS | 1
+SpyUO.sln | api | System.Windows.Forms.Shortcut.Del | 1
+SpyUO.sln | api | System.Windows.Forms.TextBox | 22
+SpyUO.sln | api | System.Windows.Forms.TextBox..ctor() | 11
+SpyUO.sln | api | System.Windows.Forms.TextBox.AcceptsReturn (set) | 1
+SpyUO.sln | api | System.Windows.Forms.TextBox.AcceptsReturn | 1
+SpyUO.sln | api | System.Windows.Forms.TextBox.ScrollBars (set) | 2
+SpyUO.sln | api | System.Windows.Forms.TextBox.ScrollBars | 2
+SpyUO.sln | api | System.Windows.Forms.TextBox.TextAlign (set) | 1
+SpyUO.sln | api | System.Windows.Forms.TextBox.TextAlign | 1
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.AcceptsTab (set) | 1
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.AcceptsTab on System.Windows.Forms.TextBox | 1
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.AcceptsTab | 1
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.Multiline (set) | 2
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.Multiline on System.Windows.Forms.TextBox | 2
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.Multiline | 2
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.ReadOnly (set) | 8
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.ReadOnly on System.Windows.Forms.TextBox | 8
+SpyUO.sln | api | System.Windows.Forms.TextBoxBase.ReadOnly | 8
+SpyUO.sln | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.ContextMenuStrip | 3
+SpyUO.sln | api | System.Windows.Forms.ToolStrip.Items then Clear | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStrip.Items | 3
+SpyUO.sln | api | System.Windows.Forms.ToolStripButton | 2
+SpyUO.sln | api | System.Windows.Forms.ToolStripButton..ctor(string) | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripDropDown.Opening on System.Windows.Forms.ContextMenuStrip | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripDropDown.Opening | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripButton | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripItem.Click | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripItemCollection | 2
+SpyUO.sln | api | System.Windows.Forms.ToolStripItemCollection.Add(ToolStripItem) | 1
+SpyUO.sln | api | System.Windows.Forms.ToolStripItemCollection.Clear() | 1
+SpyUO.sln | api | System.Windows.Forms.View | 1
+SpyUO.sln | api | System.Windows.Forms.View.Details | 1
 SpyUO.sln | build | Failed | 1
 SpyUO.sln | forms | 8 | 1
