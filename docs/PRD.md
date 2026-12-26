@@ -1526,6 +1526,12 @@ strategy (may differ per platform; note exceptions inline).
         an item added to another strip moves there
     - [x] The importer maps every member above (`WinFormsMapping`; `AllowClickThrough` dropped because every
           backend's canvas takes the first click) and the designer replays the item settings inside a strip
+    - [x] Item geometry for converted code (#761): `Width`/`Height` (the slot once laid out, else `Size`; setting
+          them sets `Size`), `ContentRectangle` (inside the two-pixel edge, in item coordinates as in WinForms),
+          `IsOnDropDown` (in a drop-down or the overflow) and `IsOnOverflow`; a drop-down opens at a screen point
+          (`Show(Point)`, `Show(Point, direction)`, `Show(int, int)`, on its owner item's form or the active one),
+          at client coordinates (`Show(Control, int, int)`), again where it last was (`Show()`), and `Visible`
+          reads and sets whether it is open
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on

@@ -17,7 +17,7 @@ public class ToolStripProgressBarItem : ToolStripItem {
   private int _marqueeElapsed;
 
   /// <summary>The fixed pixel width the gauge occupies in the strip. Defaults to 100.</summary>
-  public int Width {
+  public new int Width {
     get => field;
     set {
       var clamped = Math.Max(1, value);

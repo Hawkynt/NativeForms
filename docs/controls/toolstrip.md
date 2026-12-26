@@ -88,6 +88,9 @@ described on the [`MenuStrip`](menustrip.md) page.
 | `Overflow` | `ToolStripItemOverflow` | `AsNeeded` | `Always` keeps the item in the overflow menu, `Never` keeps it on the bar. |
 | `Placement` | `ToolStripItemPlacement` (get) | | `Main`, `Overflow` or `None` after the last layout. |
 | `Bounds` | `Rectangle` (get) | | The slot on the strip; empty when not on it. `LocationChanged` follows a move. |
+| `Width`, `Height` | `int` | | The slot's size once laid out, else `Size`'s; setting them sets `Size` (the width counts while `AutoSize` is off). |
+| `ContentRectangle` | `Rectangle` (get) | | Where image and caption go: inside a two-pixel edge, in the item's own coordinates (0, 0 is its corner), as in WinForms. |
+| `IsOnDropDown`, `IsOnOverflow` | `bool` (get) | | Whether the item lists in a drop-down (a menu's, a context menu or the overflow), and whether it is in the overflow. |
 | `AutoToolTip` | `bool` | `true` for buttons, `false` otherwise | Whether an empty `ToolTipText` reads as the caption. |
 | `DoubleClickEnabled` | `bool` | `false` | Whether two quick clicks raise `DoubleClick` (the first still clicks). |
 | `Available` | `bool` | `true` | Whether the item takes part in the layout; `AvailableChanged` and `VisibleChanged` follow. |
