@@ -34,6 +34,16 @@ public sealed class TreeNode {
   /// <summary>Creates a node with the given label.</summary>
   public TreeNode(string text) => this.Text = text;
 
+  /// <summary>
+  /// The node's key, as WinForms' <c>Name</c>: what <see cref="TreeNodeCollection.this[string]"/>,
+  /// <see cref="TreeNodeCollection.Find"/> and the other keyed collection members look nodes up by, ignoring case.
+  /// Empty (the default) is no key; <see langword="null"/> is normalized to empty. It is never painted.
+  /// </summary>
+  public string Name {
+    get => field;
+    set => field = value ?? string.Empty;
+  } = string.Empty;
+
   /// <summary>The node's label.</summary>
   public string Text {
     get => field;

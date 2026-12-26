@@ -100,6 +100,8 @@ internal static class SerializedValues {
     var text = String(node, "Text") ?? "";
     var label = $"Tree node '{text}'";
     List<string> set = [];
+    if (String(node, "Name") is { Length: > 0 } name)
+      set.Add("Name = " + Literal(name));
     if (String(node, "ToolTipText") is { Length: > 0 } tip)
       set.Add("ToolTipText = " + Literal(tip));
     if (Bool(node, "IsChecked"))
@@ -118,8 +120,6 @@ internal static class SerializedValues {
       if (FontText(bag, "Font") is { } font)
         notes.Add(new($"{label}: its font ({font}) follows the tree's font; NativeForms nodes have no NodeFont.", MigrationOutcome.NeedsAttention));
     }
-    if (String(node, "Name") is { Length: > 0 } name && name != text)
-      notes.Add(new($"{label}: its Name '{name}' is dropped; NativeForms finds nodes by their text.", MigrationOutcome.Adjusted));
     if (node.HasMember("UserData") && node.GetSerializationRecord("UserData") is { } data)
       notes.Add(new($"{label}: its Tag ({data.TypeName.FullName}) is not carried over; set it in code.", MigrationOutcome.NeedsAttention));
 

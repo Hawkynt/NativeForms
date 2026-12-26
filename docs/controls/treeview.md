@@ -114,6 +114,7 @@ Constructors: `TreeNode()`, `TreeNode(string text)`.
 | `ImageKey` | `string?` | `null` | The image-list key of the node's icon — the string alternative to `ImageIndex` (index wins when both are set). |
 | `IsExpanded` | `bool` (get) | `false` | Whether the node's children are currently shown. |
 | `Level` | `int` (get) | `0` | Zero-based depth: 0 for roots, parent level + 1 below. |
+| `Name` | `string` | `""` | The node's key, as WinForms' `Name`: what the keyed `TreeNodeCollection` members look it up by, ignoring case. Never painted; `null` becomes `""`. |
 | `Nodes` | `TreeNodeCollection` (get) | empty | The child nodes, created on first access. |
 | `Parent` | `TreeNode?` (get) | `null` | The parent node; `null` for roots. |
 | `SelectedImageIndex` | `int` | `-1` | The icon used while the node is selected, or `-1` for the tree's `SelectedImageIndex` (and then the normal image). |
@@ -137,9 +138,17 @@ Constructors: `TreeNode()`, `TreeNode(string text)`.
 ### TreeNodeCollection
 
 An `IReadOnlyList<TreeNode>` with `Add(string)`, `Add(TreeNode)`, `AddRange`, `Insert`, `Remove`,
-`RemoveAt`, `Clear` and `IndexOf`. Adding a node that already lives in a collection throws — remove
+`RemoveAt`, `Clear`, `IndexOf`, `Contains`, `CopyTo`, `IsReadOnly` and a settable `this[int]` (the node
+there leaves with its subtree). Adding a node that already lives in a collection throws — remove
 it first. Every structural change re-parents the affected subtree and, if a control is attached,
 re-flattens and repaints; removing the subtree holding the selected node clears the selection.
+
+The keyed members work on `TreeNode.Name`, ignoring case, as in WinForms: `this[string]` (the first
+match, or `null`), `IndexOfKey`, `ContainsKey`, `RemoveByKey` (an unknown key does nothing) and
+`Find(key, searchAllChildren)`, which lists this collection's matches before it descends into each
+child's subtree and throws for an empty key. `Add` and `Insert` take a key in front of the label, with
+an image index (and selected image index) or an image key (and selected image key) behind it, and
+return the new node.
 
 ## Notes
 

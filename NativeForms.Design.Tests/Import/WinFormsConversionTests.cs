@@ -2359,6 +2359,48 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_tree_nodes_the_designer_names_Then_their_keys_carry_over_and_code_behind_finds_them_by_key() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Explorer.Designer.cs"] = """
+        namespace Store;
+        partial class Explorer {
+          private void InitializeComponent() {
+            System.Windows.Forms.TreeNode treeNode1 = new System.Windows.Forms.TreeNode("Leaf");
+            this.tree = new System.Windows.Forms.TreeView();
+            this.SuspendLayout();
+            treeNode1.Name = "leaf";
+            treeNode1.Text = "Leaf";
+            this.tree.Nodes.AddRange(new System.Windows.Forms.TreeNode[] { treeNode1 });
+            this.Controls.Add(this.tree);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TreeView tree;
+        }
+        """,
+      ["Explorer.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Explorer : Form {
+          public Explorer() { InitializeComponent(); }
+          private void Rename() {
+            var leaf = tree.Nodes["leaf"];
+            if (tree.Nodes.ContainsKey("leaf") && tree.Nodes.Find("leaf", true).Length == 1)
+              Text = leaf.Name + tree.Nodes.IndexOfKey("leaf");
+            tree.Nodes.Add("next", "Next", 1, 2);
+            tree.Nodes.RemoveByKey("stale");
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Explorer.Designer.cs"], Does.Not.Contain("WINFORMS_ORIGINAL").And.Contain("treeNode1.Name = \"leaf\";"), result.Files["Explorer.Designer.cs"]);
+      Assert.That(result.Files["Explorer.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Explorer.cs"]);
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var compilation = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
