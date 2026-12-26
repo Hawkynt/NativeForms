@@ -34,9 +34,12 @@ public class ControlCollection : IReadOnlyList<Control> {
   internal void Insert(int index, Control control) {
     ArgumentNullException.ThrowIfNull(control);
 
-    // As in Windows Forms, a control has one parent: adding one that has another moves it, and adding a child again changes nothing.
-    if (ReferenceEquals(control.Parent, _owner) && _items.Contains(control))
+    // As in Windows Forms, a control has one parent: adding one that has another moves it, and adding a child again
+    // moves it to the end, the top of the z-order.
+    if (ReferenceEquals(control.Parent, _owner) && _items.Contains(control)) {
+      control.BringToFront();
       return;
+    }
     if (control.Parent is { } previous && previous.HasChildren)
       previous.Controls.Remove(control);
     index = Math.Min(index, _items.Count);

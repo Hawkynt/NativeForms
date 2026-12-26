@@ -54,20 +54,33 @@ internal sealed class ControlParentSetterTests {
   }
 
   [Test]
-  public void Adding_a_control_that_has_a_parent_moves_it_and_adding_a_child_again_changes_nothing() {
+  public void Adding_a_control_that_has_a_parent_moves_it_and_adding_a_child_again_moves_it_last() {
     var left = new Panel();
     var right = new Panel();
     var button = new Button();
+    var label = new Label();
     left.Controls.Add(button);
 
     right.Controls.Add(button);
+    right.Controls.Add(label);
     right.Controls.Add(button);
 
     Assert.Multiple(() => {
       Assert.That(left.Controls, Is.Empty);
-      Assert.That(right.Controls, Is.EqualTo(new Control[] { button }));
+      Assert.That(right.Controls, Is.EqualTo(new Control[] { label, button }));
       Assert.That(button.Parent, Is.SameAs(right));
     });
+  }
+
+  [Test]
+  public void Assigning_the_same_Parent_again_changes_nothing() {
+    var panel = new Panel();
+    Button button = new(), other = new();
+    panel.Controls.AddRange(button, other);
+
+    button.Parent = panel;
+
+    Assert.That(panel.Controls, Is.EqualTo(new Control[] { button, other }));
   }
 
   [Test]
