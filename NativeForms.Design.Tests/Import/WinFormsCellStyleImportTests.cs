@@ -112,13 +112,13 @@ internal sealed class WinFormsCellStyleImportTests {
       Assert.That(designer, Does.Contain("WrapMode = global::Hawkynt.NativeForms.DataGridViewTriState.True }"));
       Assert.That(designer, Does.Not.Contain("SystemColors.Control,").And.Not.Contain("SystemColors.WindowText").And.Not.Contain("HighlightText"),
         "WinForms' default colours are left to the theme");
-      Assert.That(designer, Does.Contain("this.price.DefaultCellStyle = new DataGridViewCellStyle { Alignment = global::Hawkynt.NativeForms.Drawing.ContentAlignment.MiddleRight, Format = \"N2\", NullValue = \"-\" };"));
-      Assert.That(designer, Does.Contain("#if WINFORMS_ORIGINAL").And.Contain("DataSourceNullValue = null;"), "the unsupported member is kept, not compiled");
+      Assert.That(designer, Does.Contain("this.price.DefaultCellStyle = new DataGridViewCellStyle { Alignment = global::Hawkynt.NativeForms.Drawing.ContentAlignment.MiddleRight, Format = \"N2\", NullValue = \"-\", DataSourceNullValue = null };"),
+        "DataSourceNullValue carries over (#715)");
       Assert.That(designer, Does.Contain("this.grid.ColumnHeaderHeightSizeMode = global::Hawkynt.NativeForms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;"));
       Assert.That(designer, Does.Contain("this.grid.ShowRowHeaders = false;").And.Contain("this.grid.RowHeaderWidth = 51;").And.Contain("this.grid.ColumnHeaderHeight = 29;"));
       Assert.That(designer, Does.Contain("this.grid.ColumnHeaderBorderStyle = global::Hawkynt.NativeForms.DataGridViewHeaderBorderStyle.Single;"));
       Assert.That(designer, Does.Contain("this.grid.RowTemplate.Height = 29;"));
-      Assert.That(result.Report.Items.Any(i => i.Item == "DataGridViewCellStyle.DataSourceNullValue" && i.Outcome == MigrationOutcome.Fallback), Is.True);
+      Assert.That(result.Report.Items.Any(i => i.Item == "DataGridViewCellStyle.DataSourceNullValue" && i.Outcome == MigrationOutcome.Fallback), Is.False);
     });
   }
 
@@ -163,6 +163,8 @@ internal sealed class WinFormsCellStyleImportTests {
       Assert.That(grid.ShowRowHeaders, Is.False);
       Assert.That(grid.Columns.Single().DefaultCellStyle.Format, Is.EqualTo("N2"));
       Assert.That(grid.Columns.Single().DefaultCellStyle.Alignment, Is.EqualTo(ContentAlignment.MiddleRight));
+      Assert.That(grid.Columns.Single().DefaultCellStyle.IsDataSourceNullValueDefault, Is.False, "the designer's DataSourceNullValue = null");
+      Assert.That(grid.Columns.Single().DefaultCellStyle.DataSourceNullValue, Is.Null);
     });
   }
 }

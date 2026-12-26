@@ -399,7 +399,7 @@ public partial class DataGridView {
     if (!applied)
       value = valueType is null
           ? value as string ?? value?.ToString() ?? string.Empty
-          : BindingFormatter.ParseObject(value, valueType, style.FormatProvider, style.NullValue, BindingFormatter.DefaultDataSourceNullValue(valueType));
+          : BindingFormatter.ParseObject(value, valueType, style.FormatProvider, style.NullValue, style.DataSourceNullValueFor(valueType));
 
     if (item is VirtualRow row)
       this.PushVirtualCellValue(columnIndex, row.Index, value);

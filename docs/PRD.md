@@ -1183,7 +1183,8 @@ strategy (may differ per platform; note exceptions inline).
   - [~] [x] `DataSource`/`ObservableList<object?>` one-way binding via reflection-free `ValueSelector`,
         [x] cell editing (hosted editors, F2/double-click/typing, commit/cancel semantics incl.
         scroll-out commit), [x] validation (`CellValidating` veto) done; [x] formatting beyond
-        selectors (`DataGridViewCellStyle.Format`/`FormatProvider`/`NullValue`, #448); [x] the WinForms
+        selectors (`DataGridViewCellStyle.Format`/`FormatProvider`/`NullValue`, #448), and `DataSourceNullValue`, what
+        an emptied cell stores (#715, `DataGridViewDataSourceNullValueTests`); [x] the WinForms
         editing pipeline (#449): `CellFormatting` (value and by-reference style), `CellParsing`
         (`ParsingApplied` stores through `ValueSetter`), `CellValueChanged`, `CellValidated`, `DataError`
         on a throwing setter, `EditingControlShowing` (with the by-reference `CellStyle` the editor then
@@ -3637,6 +3638,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       same way; `Clone()` and `new DataGridViewCellStyle(other)` become value copies; a style parameter the method
       changes, a style field given to or read from a property, and a local given to a target out of reach are reported,
       never left changing a copy (`WinFormsCellStyleMutationTests`).
+- [x] Grid cell style `DataSourceNullValue` (#715) carries over, in the designer's style initializers and on the canvas
+      (`WinFormsCellStyleImportTests`).
 - [x] Grid row heights and dirty state (#715): a row's `MinimumHeight`, `RowMinimumHeightChanged`, the virtual and bound
       grids' `RowHeightInfoNeeded`/`RowHeightInfoPushed` and `RowDirtyStateNeeded` carry over
       (`WinFormsMappingTests.Given_AGridsColumnAndRowChangedEvents…`, `…Given_ACellsAndARowsOwnSettings…`).

@@ -24,6 +24,8 @@ namespace Hawkynt.NativeForms;
 public struct DataGridViewCellStyle : IEquatable<DataGridViewCellStyle> {
   private object? _nullValue;
   private bool _hasNullValue;
+  private object? _dataSourceNullValue;
+  private bool _hasDataSourceNullValue;
 
   /// <summary>An empty style: every member inherits.</summary>
   public DataGridViewCellStyle() { }
@@ -91,6 +93,27 @@ public struct DataGridViewCellStyle : IEquatable<DataGridViewCellStyle> {
   /// <summary>Whether <see cref="NullValue"/> inherits.</summary>
   public readonly bool IsNullValueDefault => !_hasNullValue;
 
+  /// <summary>
+  /// What an edit stores when the cell is left showing <see cref="NullValue"/> (empty, by default): the data source's
+  /// null. Unset, or set to <see cref="DBNull"/>, inherits and reads <see cref="DBNull"/>, as in WinForms; then a member
+  /// of a reference type gets <see langword="null"/> and any other <see cref="DBNull"/>. Any other value,
+  /// <see langword="null"/> included, is set.
+  /// </summary>
+  public object? DataSourceNullValue {
+    readonly get => _hasDataSourceNullValue ? _dataSourceNullValue : DBNull.Value;
+    set {
+      _dataSourceNullValue = value;
+      _hasDataSourceNullValue = value is not DBNull;
+    }
+  }
+
+  /// <summary>Whether <see cref="DataSourceNullValue"/> inherits.</summary>
+  public readonly bool IsDataSourceNullValueDefault => !_hasDataSourceNullValue;
+
+  /// <summary>The data source null an edit to <paramref name="type"/> stores: the set one, else the type's.</summary>
+  internal readonly object? DataSourceNullValueFor(Type? type)
+      => _hasDataSourceNullValue ? _dataSourceNullValue : BindingFormatter.DefaultDataSourceNullValue(type);
+
   /// <summary>Data of the caller's own, carried along and inherited like the other members.</summary>
   public object? Tag { get; set; }
 
@@ -129,6 +152,11 @@ public struct DataGridViewCellStyle : IEquatable<DataGridViewCellStyle> {
       result._hasNullValue = fallback._hasNullValue;
     }
 
+    if (!result._hasDataSourceNullValue) {
+      result._dataSourceNullValue = fallback._dataSourceNullValue;
+      result._hasDataSourceNullValue = fallback._hasDataSourceNullValue;
+    }
+
     result.Tag ??= fallback.Tag;
     return result;
   }
@@ -152,7 +180,9 @@ public struct DataGridViewCellStyle : IEquatable<DataGridViewCellStyle> {
       && this.SelectionForeColor == other.SelectionForeColor && this.SelectionBackColor == other.SelectionBackColor
       && this.Font == other.Font && this.Alignment == other.Alignment && this.WrapMode == other.WrapMode
       && this.Padding == other.Padding && this.Format == other.Format && Equals(this.FormatProvider, other.FormatProvider)
-      && _hasNullValue == other._hasNullValue && Equals(_nullValue, other._nullValue) && Equals(this.Tag, other.Tag);
+      && _hasNullValue == other._hasNullValue && Equals(_nullValue, other._nullValue)
+      && _hasDataSourceNullValue == other._hasDataSourceNullValue && Equals(_dataSourceNullValue, other._dataSourceNullValue)
+      && Equals(this.Tag, other.Tag);
 
   /// <inheritdoc/>
   public override readonly bool Equals(object? obj) => obj is DataGridViewCellStyle other && this.Equals(other);
@@ -190,6 +220,8 @@ public struct DataGridViewCellStyle : IEquatable<DataGridViewCellStyle> {
       parts.Add($"Format={this.Format}");
     if (_hasNullValue)
       parts.Add($"NullValue={_nullValue ?? "null"}");
+    if (_hasDataSourceNullValue)
+      parts.Add($"DataSourceNullValue={_dataSourceNullValue ?? "null"}");
     return string.Join(", ", parts);
   }
 }

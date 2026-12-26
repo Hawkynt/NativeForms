@@ -961,7 +961,7 @@ public sealed partial class WinFormsMapping {
         Enum("Alignment"),
         Convert("Font", WinFormsConversion.Font),
         Enum("WrapMode"),
-        Unsupported("DataSourceNullValue", WinFormsFallback.ConditionalCode, "Edits write back through the column's setters, which receive the edited value; map an empty entry to the data source's null there."),
+        SameWith("DataSourceNullValue", "Stored by an edit parsed to the column's ValueType that leaves the cell showing NullValue; unset, a reference-type member gets null and any other DBNull."),
       ],
       Methods = [
         Translate("ApplyStyle", new() { Call = "{target} = ({0}).InheritFrom({target});" },

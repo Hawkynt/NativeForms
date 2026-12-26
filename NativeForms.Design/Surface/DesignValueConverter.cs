@@ -158,6 +158,7 @@ public static class DesignValueConverter {
         case "Font": style.Font = Required<Drawing.Font>(value); break;
         case "Format": style.Format = Evaluate(value, typeof(string)) as string ?? string.Empty; break;
         case "NullValue": style.NullValue = Evaluate(value, typeof(object)); break;
+        case "DataSourceNullValue": style.DataSourceNullValue = Evaluate(value, typeof(object)); break;
         case "Tag": style.Tag = Evaluate(value, typeof(object)); break;
         default: return null;
       }
