@@ -118,6 +118,16 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
   }
 
   /// <inheritdoc />
+  public void SetTopIndex(int index) {
+    if (_treeView == 0 || index < 0)
+      return;
+
+    var path = NativeMethods.gtk_tree_path_new_from_indicesv([index], 1);
+    NativeMethods.gtk_tree_view_scroll_to_cell(_treeView, path, 0, 1, 0, 0); // aligned: the row at the top
+    NativeMethods.gtk_tree_path_free(path);
+  }
+
+  /// <inheritdoc />
   public int GetTopIndex() {
     if (_treeView == 0)
       return 0;

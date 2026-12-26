@@ -80,7 +80,7 @@ Inherits the common members of [`Control`](control.md).
 | `SelectedItem` | `object?` | `null` | The first selected item; setting selects by `IndexOf`. |
 | `SelectedItems` | `IReadOnlyList<object?>` (get) | empty | The selected items in index order — a live view over `SelectedIndices`. |
 | `SelectionMode` | `SelectionMode` | `One` | How the user selects: `None`, `One`, `MultiSimple` or `MultiExtended`. Changing the mode clears the selection. |
-| `TopIndex` | `int` (get) | `0` | Index of the first visible row (scroll position); for `MultiColumn`, the first item of the first visible column. |
+| `TopIndex` | `int` | `0` | Index of the first visible row (scroll position); for `MultiColumn`, the first item of the first visible column. Setting it scrolls there as far as the rows reach (the last row stays at the bottom); set before the list is shown, it opens scrolled there. |
 
 ### Events
 
@@ -94,8 +94,11 @@ Inherits the common members of [`Control`](control.md).
 
 | Method | Description |
 |---|---|
+| `BeginUpdate()` / `EndUpdate()` | Bracket a batch of `Items` changes, as in WinForms. Mutations coalesce into one repaint anyway, so the pair holds nothing back. |
 | `ClearSelected()` | Deselects every row. |
 | `EnsureVisible(int index)` | Scrolls so the given index is inside the visible row range. |
+| `FindString(string? s[, int startIndex])` | The first item after `startIndex` (-1: from the top), wrapping, whose display text starts with `s`, ignoring case; `ListBox.NoMatches` (-1) for none. |
+| `FindStringExact(string? s[, int startIndex])` | The same for a display text equal to `s`. |
 | `GetItemHeight(int index)` | The row's height: measured for `OwnerDrawVariable`, otherwise `ItemHeight`. |
 | `GetItemRectangle(int index)` | The row's rectangle at the current scroll position, in client coordinates. |
 | `GetSelected(int index)` | Whether the row at the given index is selected. |
@@ -164,8 +167,7 @@ changing the selection. Keyboard moves call `EnsureVisible`.
 ## Differences from System.Windows.Forms.ListBox
 
 - **Binding is selector-based**: `DisplaySelector`/`ImageSelector` replace `DisplayMember` (no reflection); `DataSource` is a set-only snapshot, not a live currency-managed binding.
-- **`Sorted` moves items** within `Items` (one `Moved` notification each), so a bound `ObservableList` sees the order too. **No `BeginUpdate`/`EndUpdate`**: painting is virtualized and mutations coalesce into one repaint, so the batching seam is unnecessary.
+- **`Sorted` moves items** within `Items` (one `Moved` notification each), so a bound `ObservableList` sees the order too. `BeginUpdate`/`EndUpdate` exist but hold nothing back: painting is virtualized and mutations coalesce into one repaint.
 - **`IntegralHeight` keeps the bounds**: the strip too short for a row stays empty instead of the control shrinking to whole rows.
 - **`MeasureItem` runs lazily** — on the first paint or layout query after an item arrives — rather than inside `Items.Add`, and `DrawItemEventArgs.Graphics` is the toolkit's `IGraphics`, not `System.Drawing.Graphics`.
-- **`TopIndex` is read-only** (WinForms lets you assign it); scroll programmatically via `EnsureVisible`.
 - `SetSelected`/`ClearSelected`/`GetSelected` exist as in WinForms; `SelectedIndexChanged` fires once per gesture, not once per changed row.

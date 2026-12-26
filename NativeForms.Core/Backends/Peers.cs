@@ -915,6 +915,9 @@ public interface IListBoxPeer : IControlPeer {
   /// </summary>
   int GetTopIndex();
 
+  /// <summary>Scrolls so the given index is the first visible row, as far as the rows reach.</summary>
+  void SetTopIndex(int index) => this.ScrollIntoView(index);
+
   /// <summary>The index of the row at the given client coordinates, or -1 for none.</summary>
   int IndexFromPoint(int x, int y);
 }

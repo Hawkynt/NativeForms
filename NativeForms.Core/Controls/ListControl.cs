@@ -155,6 +155,26 @@ public abstract class ListControl : OwnerDrawnControl {
     }
   }
 
+  /// <summary>The search behind the lists' <c>FindString</c> and <c>FindStringExact</c>: the first item after
+  /// <paramref name="startIndex"/>, wrapping, whose display text starts with or is <paramref name="s"/>, ignoring case.</summary>
+  private protected int FindItem(string? s, int startIndex, bool exact) {
+    var count = this.Items.Count;
+    if (s is null || count == 0)
+      return -1;
+
+    if (startIndex < -1 || startIndex >= count)
+      throw new ArgumentOutOfRangeException(nameof(startIndex), startIndex, null);
+
+    for (var step = 1; step <= count; ++step) {
+      var i = (startIndex + step) % count;
+      var text = this.DisplaySelector(this.Items[i]);
+      if (exact ? string.Equals(text, s, StringComparison.CurrentCultureIgnoreCase) : text.StartsWith(s, StringComparison.CurrentCultureIgnoreCase))
+        return i;
+    }
+
+    return -1;
+  }
+
   /// <summary>The text the list shows for <paramref name="item"/>: <see cref="DisplaySelector"/> applied to it, empty for <see langword="null"/>.</summary>
   public string GetItemText(object? item) => item is null ? string.Empty : this.DisplaySelector(item) ?? string.Empty;
 

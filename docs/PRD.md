@@ -1061,7 +1061,9 @@ strategy (may differ per platform; note exceptions inline).
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,
       `SelectionMode` (None/One/MultiSimple/MultiExtended: Ctrl/Shift click + keyboard, sorted
-      `SelectedIndices`, anchor ranges, caret via `FocusedIndex`)
+      `SelectedIndices`, anchor ranges, caret via `FocusedIndex`); `FindString`/`FindStringExact` with
+      `NoMatches`, `BeginUpdate`/`EndUpdate` and a settable `TopIndex` (painted and platform lists) as in
+      WinForms (#765, `ListBoxFindUpdateTests`)
 - [x] `CheckedListBox` (owner) — per-item check state over the ListBox engine (`ItemCheck`
       veto-able before the flip, `CheckOnClick`, Space toggles selection, shared `CheckGlyph`
       with CheckBox, check states survive item mutation)

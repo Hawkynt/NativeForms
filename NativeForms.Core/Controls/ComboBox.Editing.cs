@@ -108,22 +108,4 @@ public partial class ComboBox {
 
   /// <summary>Closes a batch opened by <see cref="BeginUpdate"/>.</summary>
   public void EndUpdate() { }
-
-  private int FindItem(string? s, int startIndex, bool exact) {
-    var count = this.Items.Count;
-    if (s is null || count == 0)
-      return -1;
-
-    if (startIndex < -1 || startIndex >= count)
-      throw new ArgumentOutOfRangeException(nameof(startIndex), startIndex, null);
-
-    for (var step = 1; step <= count; ++step) {
-      var i = (startIndex + step) % count;
-      var text = this.DisplaySelector(this.Items[i]);
-      if (exact ? string.Equals(text, s, StringComparison.CurrentCultureIgnoreCase) : text.StartsWith(s, StringComparison.CurrentCultureIgnoreCase))
-        return i;
-    }
-
-    return -1;
-  }
 }
