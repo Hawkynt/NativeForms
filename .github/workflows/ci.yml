@@ -252,13 +252,14 @@ jobs:
           xvfb-run -a --server-args="-screen 0 1600x1000x24"
           dbus-run-session --
           dotnet test NativeForms.Tests --configuration Release --no-build
-          --blame-crash --logger "trx;LogFileName=gtk-display.trx" --results-directory "${{ runner.temp }}/gtk-display"
+          --blame-crash --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type none
+          --logger "trx;LogFileName=gtk-display.trx" --results-directory "${{ runner.temp }}/gtk-display"
       - name: Upload the results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: gtk-display-results
-          # The results and the crash blame's sequence file, not the dump (hundreds of megabytes).
+          # The results and the blame's sequence file, which names a crashed or hung test; not the dump (hundreds of megabytes).
           path: |
             ${{ runner.temp }}/gtk-display/**/*.trx
             ${{ runner.temp }}/gtk-display/**/Sequence_*.xml
