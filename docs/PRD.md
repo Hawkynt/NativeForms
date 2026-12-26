@@ -1125,7 +1125,10 @@ strategy (may differ per platform; note exceptions inline).
       (`OwnerDrawText`/`OwnerDrawAll`) with `DrawNode` (one reused `IGraphics` args object, `DrawDefault`),
       `NodeMouseClick`/`NodeMouseDoubleClick` (any button, right clicks do not select), `NodeMouseHover`
       and `ItemDrag` with the mouse button (`ItemDragEventArgs`, left and right drags) done, all mapped by
-      the import; `RightToLeftLayout` mirrors the tree (#456)
+      the import; `RightToLeftLayout` mirrors the tree (#456); `TreeNode.Name` with the keyed
+      `TreeNodeCollection` (`this[string]`, `IndexOfKey`, `ContainsKey`, `RemoveByKey`, `Find`, the keyed
+      `Add`/`Insert` overloads) and `Contains`/`CopyTo`/`IsReadOnly`/settable `this[int]`, so runtime code
+      and designer-written node names convert unguarded (#765, `TreeNodeKeyTests`)
 - [~] `TreeListView` (owner) — TreeView × ListView-Details hybrid done: hierarchy in the first
       column + selector-driven sub-item columns (`TreeListViewColumn`), shared engine pieces
       factored (`ITreeNodeHost`, `TreeRowList`, `TreeNavigation`, `HeaderRowPainter`,
@@ -4018,8 +4021,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `SetKeyName` native), also in localizable forms and without a corrupt stream's keys; `TreeNode`,
       `ListViewItem`, string arrays and the value types of older designers as code where
       `InitializeComponent` reads them, nested in `AddRange` arrays and locals too; cursors, icons and
-      PNG metafiles as typed bytes; linked text, byte and stream files embedded; what cannot convert (a
-      culture file's object, an unknown type, a vector metafile, a node's `Name`) reported with file,
+      PNG metafiles as typed bytes; linked text, byte and stream files embedded (a node's `Name` too, #765);
+      what cannot convert (a culture file's object, an unknown type, a vector metafile) reported with file,
       type and size. A localizable form built from real-shaped records compiles with the generators,
       runs with nothing under `#if WINFORMS_ORIGINAL` and reopens without parse diagnostics
       (`SerializedValueTests`, `LegacyImageTests`, `ResourceImportTests`, `ImageListTests`).

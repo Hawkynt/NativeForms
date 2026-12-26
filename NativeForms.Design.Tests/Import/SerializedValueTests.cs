@@ -52,14 +52,12 @@ internal sealed class SerializedValueTests {
     var result = SerializedValues.Decode(Write(root));
     Assert.Multiple(() => {
       Assert.That(result.TypeName, Is.EqualTo("System.Windows.Forms.TreeNode"));
-      Assert.That(result.Code, Is.EqualTo("new global::Hawkynt.NativeForms.TreeNode(\"Root\") { ImageKey = \"folder\", Nodes = { "
-        + "new global::Hawkynt.NativeForms.TreeNode(\"Leaf \\\"1\\\"\") { ToolTipText = \"Tip\", Checked = true, ImageIndex = 2, SelectedImageIndex = 3, ForeColor = global::System.Drawing.Color.Red }, "
-        + "new global::Hawkynt.NativeForms.TreeNode(\"Second\") } }"));
+      Assert.That(result.Code, Is.EqualTo("new global::Hawkynt.NativeForms.TreeNode(\"Root\") { Name = \"Root\", ImageKey = \"folder\", Nodes = { "
+        + "new global::Hawkynt.NativeForms.TreeNode(\"Leaf \\\"1\\\"\") { Name = \"Leaf\", ToolTipText = \"Tip\", Checked = true, ImageIndex = 2, SelectedImageIndex = 3, ForeColor = global::System.Drawing.Color.Red }, "
+        + "new global::Hawkynt.NativeForms.TreeNode(\"Second\") { Name = \"Node2\" } } }"));
       Assert.That(result.Notes.Select(n => (n.Outcome, n.Detail)), Is.EqualTo(new[] {
         (MigrationOutcome.NeedsAttention, "Tree node 'Leaf \"1\"': its font (Tahoma, 9pt, style=Bold) follows the tree's font; NativeForms nodes have no NodeFont."),
-        (MigrationOutcome.Adjusted, "Tree node 'Leaf \"1\"': its Name 'Leaf' is dropped; NativeForms finds nodes by their text."),
-        (MigrationOutcome.Adjusted, "Tree node 'Second': its Name 'Node2' is dropped; NativeForms finds nodes by their text."),
-      }));
+      }), "the node's Name is its key in NativeForms too");
     });
   }
 
