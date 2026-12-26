@@ -44,6 +44,7 @@ internal sealed class DataGridViewSortingTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(130, 5); // Age header
+    canvas.RaiseMouseUp(130, 5);
 
     var g = canvas.RaisePaint();
     Assert.Multiple(() => {
@@ -55,6 +56,7 @@ internal sealed class DataGridViewSortingTests {
     });
 
     canvas.RaiseMouseDown(130, 5);
+    canvas.RaiseMouseUp(130, 5);
 
     g = canvas.RaisePaint();
     Assert.Multiple(() => {
@@ -70,6 +72,7 @@ internal sealed class DataGridViewSortingTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(130, 5);
+    canvas.RaiseMouseUp(130, 5);
     canvas.RaisePaint();
 
     Assert.Multiple(() => {
@@ -86,6 +89,7 @@ internal sealed class DataGridViewSortingTests {
 
     var before = canvas.RaisePaint();
     canvas.RaiseMouseDown(130, 5);
+    canvas.RaiseMouseUp(130, 5);
     var after = canvas.RaisePaint();
 
     // The arrow strokes with the header text color; no other header-colored lines exist.
@@ -102,6 +106,7 @@ internal sealed class DataGridViewSortingTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(130, 5); // "ascending" under the inverted comparison
+    canvas.RaiseMouseUp(130, 5);
 
     var g = canvas.RaisePaint();
     Assert.That(TextRowY(g, "Alice"), Is.EqualTo(22), "custom comparison drives the order");
@@ -113,6 +118,7 @@ internal sealed class DataGridViewSortingTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(50, 5); // Name header, default NotSortable
+    canvas.RaiseMouseUp(50, 5);
 
     Assert.Multiple(() => {
       Assert.That(grid.SortedColumn, Is.Null);
@@ -127,6 +133,7 @@ internal sealed class DataGridViewSortingTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(130, 5);
+    canvas.RaiseMouseUp(130, 5);
 
     Assert.Multiple(() => {
       Assert.That(grid.SelectedRowIndex, Is.EqualTo(1), "model index is stable");
@@ -139,6 +146,7 @@ internal sealed class DataGridViewSortingTests {
     var grid = MakeGrid();
     var canvas = Realize(grid);
     canvas.RaiseMouseDown(130, 5); // ascending by age: Carol, Bob, Alice
+    canvas.RaiseMouseUp(130, 5);
     grid.SelectedRowIndex = 2;     // Carol (display row 0)
 
     canvas.RaiseKeyDown(Keys.Down);
@@ -153,6 +161,7 @@ internal sealed class DataGridViewSortingTests {
     grid.CellClick += (_, e) => click = e;
     var canvas = Realize(grid);
     canvas.RaiseMouseDown(130, 5); // ascending: display row 0 is Carol = Items[2]
+    canvas.RaiseMouseUp(130, 5);
 
     canvas.RaiseMouseDown(10, 30); // first data row
 
@@ -168,6 +177,7 @@ internal sealed class DataGridViewSortingTests {
     var grid = MakeGrid();
     var canvas = Realize(grid);
     canvas.RaiseMouseDown(130, 5); // ascending by age
+    canvas.RaiseMouseUp(130, 5);
 
     grid.Items.Add(new Person("Dave", 1));
 
@@ -183,6 +193,7 @@ internal sealed class DataGridViewSortingTests {
     var grid = MakeGrid();
     var canvas = Realize(grid);
     canvas.RaiseMouseDown(130, 5);
+    canvas.RaiseMouseUp(130, 5);
 
     grid.Sort(null, SortOrder.None);
 

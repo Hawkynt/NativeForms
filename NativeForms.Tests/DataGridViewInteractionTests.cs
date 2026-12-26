@@ -352,6 +352,7 @@ internal sealed class DataGridViewInteractionTests {
     grid.Columns[1].SortMode = DataGridViewColumnSortMode.Automatic;
     var canvas = Realize(grid);
     canvas.RaiseMouseDown(130, 5); // sort ascending by age: Bob(25), Alice(30), Carol(40)
+    canvas.RaiseMouseUp(130, 5);
 
     canvas.RaiseMouseDown(10, 30);                                  // Bob (display row 0)
     canvas.RaiseMouseDown(10, 50, modifiers: KeyModifiers.Control); // + Alice (display row 1)
