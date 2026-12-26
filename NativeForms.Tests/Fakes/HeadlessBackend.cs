@@ -381,6 +381,14 @@ internal sealed class HeadlessBackend : IPlatformBackend {
     return this.SystemIconFactory?.Invoke(icon, size);
   }
 
+  /// <summary>Every <see cref="GetFileIcon"/> call, in order.</summary>
+  public List<(string Path, int Size)> FileIconRequests { get; } = [];
+
+  public IImage? GetFileIcon(string path, int size) {
+    this.FileIconRequests.Add((path, size));
+    return this.CreateImage(size, size, new int[size * size]);
+  }
+
   public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb)
       => this.ImageFactory is { } factory ? factory(width, height, argb.ToArray()) : new HeadlessImage(width, height, argb.ToArray());
 

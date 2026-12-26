@@ -28,4 +28,25 @@ public interface IImage : IDisposable {
   /// </summary>
   /// <param name="argb">At least <see cref="Width"/> × <see cref="Height"/> long.</param>
   bool TryCopyPixels(Span<int> argb) => false;
+
+  /// <summary>
+  /// The icon the platform shows for the file at <paramref name="filePath"/>, at the system icon size, as
+  /// <c>System.Drawing.Icon.ExtractAssociatedIcon</c> returns it: the file's own icon for a program, else the icon
+  /// of its file type. <see langword="null"/> when the platform has none or no backend is available.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="filePath"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentException"><paramref name="filePath"/> is empty.</exception>
+  /// <exception cref="FileNotFoundException">There is no file at <paramref name="filePath"/>.</exception>
+  static IImage? ExtractAssociatedIcon(string filePath) {
+    ArgumentNullException.ThrowIfNull(filePath);
+    if (filePath.Length == 0)
+      throw new ArgumentException("The path is empty.", nameof(filePath));
+
+    filePath = Path.GetFullPath(filePath);
+    if (!File.Exists(filePath))
+      throw new FileNotFoundException(message: null, fileName: filePath);
+
+    var backend = Application.Current ?? Backends.BackendRegistry.TryResolve();
+    return backend?.GetFileIcon(filePath, SystemIcons.Size);
+  }
 }
