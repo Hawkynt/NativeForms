@@ -3900,6 +3900,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       value); an `On Error GoTo` handler may `Resume` at an exit label; `Err` is the runtime's, set and cleared as
       the Visual Basic compiler does. Results agree with the same code compiled by `vbc` (`VbConversionTests`;
       corpus `terraingen-vb`).
+- [x] Visual Basic XML literals convert (#620): elements, documents, comments, CDATA sections and processing
+      instructions with `<%= %>` holes become the LINQ to XML tree Visual Basic builds (whitespace-only text
+      dropped, a `Nothing` attribute left out, `<a></a>` non-empty, `xmlns` and `Imports <xmlns:p>` prefixes
+      resolved); an attribute such as `(<Out> x` stays an attribute (`VbLexerTests`, `VbParserTests`,
+      `VbConversionTests`; corpus `giftomp4-vb`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
       a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
       (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime

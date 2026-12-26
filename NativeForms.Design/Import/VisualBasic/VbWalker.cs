@@ -44,6 +44,7 @@ internal static class VbWalker {
     VbTernary n => Of(n.Condition, n.WhenTrue, n.WhenFalse),
     VbLambda n => Of(n.Body, n.Statement).Concat(n.Block ?? []),
     VbInterpolatedString n => n.Parts.Select(p => p.Expression).OfType<VbNode>(),
+    VbXmlLiteral n => n.Embedded,
     VbLocalDeclaration n => n.Declarators.SelectMany(d => Of(d.Value).Concat(d.Names.SelectMany(m => m.Arrays.SelectMany(a => Arguments(a.Bounds ?? []))))),
     VbAssignment n => Of(n.Target, n.Value),
     VbExpressionStatement n => Of(n.Expression),

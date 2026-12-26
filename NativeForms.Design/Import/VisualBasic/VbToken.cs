@@ -18,6 +18,8 @@ internal enum VbTokenKind {
   DateLiteral,
   /// <summary><c>$"…{expression}…"</c>; <see cref="VbToken.Parts"/> holds the pieces.</summary>
   InterpolatedString,
+  /// <summary>An XML literal; <see cref="VbToken.Xml"/> holds its structure.</summary>
+  XmlLiteral,
   /// <summary>An operator or punctuator; <see cref="VbToken.Text"/> says which.</summary>
   Punctuation,
   /// <summary>A character no rule accepts.</summary>
@@ -96,6 +98,8 @@ internal sealed class VbToken {
   /// <summary>Whether an integer literal was written in hexadecimal, octal or binary (<c>&amp;H</c>, <c>&amp;O</c>, <c>&amp;B</c>).</summary>
   internal char Radix { get; init; }
   internal IReadOnlyList<VbInterpolationPart>? Parts { get; init; }
+  /// <summary>The structure of an <see cref="VbTokenKind.XmlLiteral"/>.</summary>
+  internal VbXmlNode? Xml { get; init; }
 
   internal bool Is(string punctuation) => this.Kind == VbTokenKind.Punctuation && this.Text == punctuation;
 

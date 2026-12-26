@@ -132,6 +132,10 @@ internal sealed class VbLexer {
         this.ScanString(start, interpolated: true);
       else if (c == '#' && this.TryScanDate())
         continue;
+      else if (c == '<' && this.XmlMayStart() && VbXml.Scan(_text, _position, out var xmlEnd) is { } xml) {
+        _position = xmlEnd;
+        this.Add(VbTokenKind.XmlLiteral, start, xmlEnd - start, xml: xml);
+      }
       else if (this.MatchOperator() is { } op) {
         _position += op.Length;
         this.Add(VbTokenKind.Punctuation, start, op.Length);
@@ -151,12 +155,12 @@ internal sealed class VbLexer {
 
   private void Add(VbTokenKind kind, int start, int length, string? keyword = null, string? identifier = null, bool escaped = false,
       string? typeCharacter = null, object? value = null, VbLiteralType literalType = VbLiteralType.None, char radix = '\0',
-      IReadOnlyList<VbInterpolationPart>? parts = null) {
+      IReadOnlyList<VbInterpolationPart>? parts = null, VbXmlNode? xml = null) {
     var line = LineOf(_lineStarts, start);
     _tokens.Add(new() {
       Kind = kind, Start = start, Length = length, FullStart = _triviaStart, Line = line, Column = start - _lineStarts[line - 1] + 1,
       Text = _text.Substring(start, length), Leading = [.. _trivia], Keyword = keyword, Identifier = identifier, Escaped = escaped,
-      TypeCharacter = typeCharacter, Value = value, LiteralType = literalType, Radix = radix, Parts = parts,
+      TypeCharacter = typeCharacter, Value = value, LiteralType = literalType, Radix = radix, Parts = parts, Xml = xml,
     });
     _trivia.Clear();
   }
@@ -501,6 +505,24 @@ internal sealed class VbLexer {
     if (_position < _text.Length && _text[_position] == '}')
       ++_position;
     return new(null, expressionStart, expressionEnd - expressionStart, alignment, format);
+  }
+
+  // An XML literal starts only where an expression may: after an operator, an opening bracket, a comma or a keyword
+  // such as Return. There a "<" is no comparison; an attribute such as "(<Out> x" is not well-formed XML.
+  private static readonly HashSet<string> XmlPrecedingKeywords = new(StringComparer.Ordinal) { "Return", "Yield", "Is", "IsNot", "In", "Select", "Await" };
+
+  private bool XmlMayStart() {
+    for (var i = _tokens.Count - 1; i >= 0; --i) {
+      var previous = _tokens[i];
+      if (previous.Kind == VbTokenKind.EndOfLine)
+        continue;
+      return previous.Kind switch {
+        VbTokenKind.Punctuation => previous.Text is "=" or "(" or "," or ":=" or "&" or "{" or "+" or "<>",
+        VbTokenKind.Keyword => XmlPrecedingKeywords.Contains(previous.Keyword!),
+        _ => false,
+      };
+    }
+    return false;
   }
 
   private bool TryScanDate() {

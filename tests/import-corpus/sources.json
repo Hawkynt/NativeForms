@@ -2772,5 +2772,26 @@
       "windows-potplayer-client/uninstall.ps1": "b2ceb40ec53c3c87eea17422d68ab4a04063c0154ffb311715e6f6319d2e9263"
     },
     "set": "wide"
+  },
+  "DestroyerDarkNess/GifToMP4": {
+    "commit": "4098e7d795ebdedea30184689e274204d0845658",
+    "license": "MIT",
+    "files": {
+      "GIFtoMP4.sln": "8d908dba6264bd4aa474012e6fe059e64653279f35281898ed519763d085dd60",
+      "GIFtoMP4/App.config": "5b71595dfa7a9e273f26004a029867cf962064019f1b8422a7fb5c7c725ec651",
+      "GIFtoMP4/Form1.Designer.vb": "13f2795f068752fcfb878669aaf4457bf423619dce7a8c90bf7ef0bb9eb9f3f7",
+      "GIFtoMP4/Form1.resx": "e094ca269fc4f5ac89a94ef404bb7cc3f2660f290eb189017d7c31189c5134ea",
+      "GIFtoMP4/Form1.vb": "3a5e9b06f90e78528a3d52b2aa9ad882d55bc62c59fd0d62f6977308a52893a1",
+      "GIFtoMP4/GIFtoMP4.vbproj": "bb586127991d3a2823f282ec2a2c5d0e2c90c1fc946c004b15e27d475ed9b87f",
+      "GIFtoMP4/My Project/Application.Designer.vb": "fc387423bec560cb73c6baeeee5b79b46ff4add05412f232f37ba0ba5176b78d",
+      "GIFtoMP4/My Project/Application.myapp": "d8244f945551135bcdbc41b350a9796dc368cddc73eef4ac625c76bdd6dfcd0d",
+      "GIFtoMP4/My Project/AssemblyInfo.vb": "3ec2097b024f2f4b6f569a95386f088e60edd81923ed15b8b902937ec0d86c8b",
+      "GIFtoMP4/My Project/Resources.Designer.vb": "7d3cbcacec3d2e997219ba4fb195335445e6b6e8aa62a2f9fec8524cd648bf89",
+      "GIFtoMP4/My Project/Resources.resx": "371e85c5a747a1e3e935a09a4ab2695323dd1d90e79d61a33d75c91409e47072",
+      "GIFtoMP4/My Project/Settings.Designer.vb": "6c21b80ddf262f12dbb0702391d9975773b6978b15c1700de0345fb391ff1ff7",
+      "GIFtoMP4/My Project/Settings.settings": "8b69ccd0f9c62cf44fecb8a9de2f0c307ff382a60ad3b9ec9c660ab28552c1f2",
+      "LICENSE": "5acc5a582615f97cad5c0a782cf1b34c73424ffa36c57a960eb07bede127d980"
+    },
+    "set": "wide"
   }
 }

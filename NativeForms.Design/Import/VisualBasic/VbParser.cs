@@ -312,12 +312,12 @@ internal sealed class VbParser {
     do {
       this.SkipLineEnds();
       if (this.Current.Is("<")) {
-        // An XML namespace import: <xmlns:p="uri">.
+        // An XML namespace import: <xmlns:p="uri">. Its ":" is no statement separator, so read the text up to ">".
         var start = this.Current.Start;
-        while (!this.Current.Is(">") && !this.Current.IsTerminator)
+        var close = _text.IndexOf('>', start);
+        var end = close < 0 ? start + 1 : close + 1;
+        while (this.Current.Start < end && this.Current.Kind is not (VbTokenKind.EndOfLine or VbTokenKind.EndOfFile))
           this.Next();
-        var end = this.Current.Start + this.Current.Length;
-        this.Accept(">");
         clauses.Add(new(null, null, _text[start..end]));
         continue;
       }
@@ -1483,6 +1483,9 @@ internal sealed class VbParser {
       case VbTokenKind.InterpolatedString:
         this.Next();
         return this.Node(this.Interpolated(token), first);
+      case VbTokenKind.XmlLiteral:
+        this.Next();
+        return this.Node(this.XmlLiteral(token), first);
       case VbTokenKind.Identifier:
         return this.IdentifierPrimary(first);
       case VbTokenKind.Punctuation:
@@ -1748,8 +1751,44 @@ internal sealed class VbParser {
     return new(parts);
   }
 
+  private VbXmlLiteral XmlLiteral(VbToken token) {
+    var holes = new List<VbXmlEmbedded>();
+    Collect(token.Xml!, holes);
+    var expressions = new VbExpression[holes.Count];
+    foreach (var hole in holes) {
+      expressions[hole.Index] = ParseExpression(_text.Substring(hole.Start, hole.Length), out var diagnostics);
+      var line = token.Line + _text.AsSpan(token.Start, hole.Start - token.Start).Count('\n');
+      foreach (var diagnostic in diagnostics)
+        _diagnostics.Add(diagnostic with { Line = line + diagnostic.Line - 1 });
+    }
+    return new(token.Xml!, expressions);
+
+    static void Collect(VbXmlNode node, List<VbXmlEmbedded> holes) {
+      switch (node) {
+        case VbXmlEmbedded embedded:
+          holes.Add(embedded);
+          break;
+        case VbXmlAttribute { Expression: { } value }:
+          holes.Add(value);
+          break;
+        case VbXmlElement element:
+          if (element.NameExpression is { } name)
+            holes.Add(name);
+          foreach (var child in element.Attributes)
+            Collect(child, holes);
+          foreach (var child in element.Content)
+            Collect(child, holes);
+          break;
+        case VbXmlDocument document:
+          foreach (var child in document.Content)
+            Collect(child, holes);
+          break;
+      }
+    }
+  }
+
   private void SkipXml() {
-    // XML literals are reported, not converted: skip to the end of the logical line.
+    // A malformed XML literal is reported, not converted: skip to the end of the logical line.
     var depth = 0;
     while (this.Current.Kind != VbTokenKind.EndOfFile) {
       if (this.Current.Is("("))
