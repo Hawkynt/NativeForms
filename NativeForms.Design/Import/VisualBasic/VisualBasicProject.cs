@@ -58,6 +58,10 @@ internal sealed class VisualBasicProject {
   /// <c>.csproj</c> paths; solutions and project references in the stage follow the new names.
   /// </summary>
   /// <param name="maps">Receives, by full <c>.cs</c> path, which Visual Basic line each converted line came from.</param>
+  /// <param name="root">The staged folder.</param>
+  /// <param name="projects">The project files found in it.</param>
+  /// <param name="report">Receives what each conversion adjusted or kept.</param>
+  /// <param name="token">Cancels the conversion.</param>
   internal static List<string> ConvertAll(string root, IReadOnlyList<string> projects, MigrationReport report, CancellationToken token, Dictionary<string, VbLineMap>? maps = null) {
     maps ??= new(ProjectImporter.Paths);
     var vb = projects.Where(IsVisualBasic).ToList();

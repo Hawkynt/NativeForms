@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
 /// <see cref="ListView.OwnerDraw"/> (#451): <see cref="ListView.DrawItem"/>, <see cref="ListView.DrawSubItem"/>
-/// and <see cref="ListView.DrawColumnHeader"/> paint through <see cref="IGraphics"/>, and
+/// and <see cref="ListView.DrawColumnHeader"/> paint through <see cref="Hawkynt.NativeForms.Drawing.IGraphics"/>, and
 /// <c>DrawDefault</c> hands a part back to the list. Details: header 0..22, rows 22 px; "Name" 0..140, "Size" 140..220.
 /// </summary>
 [TestFixture]

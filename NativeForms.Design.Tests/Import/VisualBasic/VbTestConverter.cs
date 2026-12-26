@@ -37,6 +37,7 @@ internal static class VbTestConverter {
 
   /// <summary>The compiler errors of C# sources compiled together as a WinForms application library.</summary>
   /// <param name="libraryImports">Whether to run the SDK's LibraryImport generator, which implements the <c>[LibraryImport]</c> partial methods.</param>
+  /// <param name="sources">The C# sources.</param>
   internal static List<string> Errors(IEnumerable<string> sources, bool libraryImports = false) {
     var trees = sources.Select((s, i) => CSharpSyntaxTree.ParseText(s, path: "File" + i + ".cs")).ToList();
     Compilation compilation = CSharpCompilation.Create("Converted", trees, WinFormsConverter.DesktopReferences(), new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true));

@@ -35,7 +35,7 @@ public sealed record DesignRelocationEntry(DesignRelocationKind Kind, string Wha
   public override string ToString() => this.Reason is null ? $"{this.Kind}: {this.What}" : $"{this.Kind}: {this.What} ({this.Reason})";
 }
 
-/// <summary>The outcome of <see cref="DesignRelocation.Relocate"/>: both texts and the report of what moved where.</summary>
+/// <summary>The outcome of <see cref="DesignRelocation.Relocate(string, string?, string, System.Func{string, bool}?)"/>: both texts and the report of what moved where.</summary>
 /// <param name="DesignerText">The new <c>.Designer.cs</c> text; the old one when nothing moved.</param>
 /// <param name="CodeBehind">The new code-behind text (created when it did not exist and something moved), or the old one.</param>
 /// <param name="Entries">What moved, in file order, then what was kept and why.</param>

@@ -38,6 +38,11 @@ internal static class ImportDiagnostics {
   /// <param name="referenced">The converted sources of the projects this one references.</param>
   /// <param name="implicitUsings">Whether the project turns on the SDK's implicit usings.</param>
   /// <param name="generated">The project's <c>AdditionalFiles</c> and build properties, for the toolkit's source generators.</param>
+  /// <param name="files">The converted sources, by path.</param>
+  /// <param name="platform">The references the converted project compiles against.</param>
+  /// <param name="report">Receives what the compiler finds.</param>
+  /// <param name="token">Cancels the check.</param>
+  /// <param name="drawing">By file, the methods whose GDI+ drawing is kept as the original code.</param>
   internal static void Check(Dictionary<string, string> files, MetadataReference[] platform, MigrationReport report, CancellationToken token,
       IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null, IReadOnlyDictionary<string, List<string>>? drawing = null, bool implicitUsings = false,
       GeneratorInputs? generated = null) {

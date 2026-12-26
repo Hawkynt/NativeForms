@@ -287,6 +287,11 @@ internal sealed class ImportCorpusTests {
 
   /// <summary>Opens one converted form in the designer and renders it; records every way it falls short.</summary>
   /// <param name="projectCatalogs">Whether the toolbox reads the project's own controls from the converted sources, as the self-made samples use them.</param>
+  /// <param name="form">The converted form's path.</param>
+  /// <param name="relative">The form's path relative to the sample, as the report names it.</param>
+  /// <param name="snapshot">Where the rendered PNG is written.</param>
+  /// <param name="original">The original form's designer source, whose components get their bounds written next to the image; <see langword="null"/> for a sample that is not WinForms.</param>
+  /// <param name="rows">Receives a row for every way the form falls short.</param>
   private static bool OpenAndRender(string form, string relative, string snapshot, string? original, List<string> rows, bool projectCatalogs = false) {
     var winForms = original is not null;
     var prompts = new SmokePrompts();
