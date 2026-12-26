@@ -24,6 +24,14 @@ internal sealed partial class WinFormsRewriter {
         return null;
       }
 
+    // The owner-draw arguments' DrawText(TextFormatFlags) is the package's extension member (#765).
+    if (name == "DrawText" && model.GetSymbolInfo(node).Symbol is IMethodSymbol { Parameters: [{ Type.Name: "TextFormatFlags" }], ContainingType: { } drawn }
+        && drawn.ToDisplayString() is Forms + ".DrawListViewItemEventArgs" or Forms + ".DrawListViewSubItemEventArgs" or Forms + ".DrawListViewColumnHeaderEventArgs") {
+      _imports.Add(WinFormsMapping.CompatNamespace);
+      this.UsesCompat = true;
+      return null;
+    }
+
     // KeyEventArgs.Modifiers is Keys in WinForms and the modifier flags in the toolkit: read the modifier bits of KeyData.
     if (model.GetSymbolInfo(node).Symbol is IPropertySymbol { ContainingType: { } args } property
         && args.ToDisplayString() == Forms + ".KeyEventArgs" && !IsWritten(node)) {

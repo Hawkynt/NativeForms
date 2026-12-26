@@ -355,7 +355,9 @@ in-place sub-item edits, call `Invalidate()`.
 **Owner draw.** With `OwnerDraw` on, every painted item raises `DrawItem`, every Details cell
 `DrawSubItem` and every header cell `DrawColumnHeader`. The arguments carry the toolkit's `IGraphics`,
 the bounds, the item and its `ListViewItemStates`, plus `DrawBackground`/`DrawText`/`DrawFocusRectangle`
-helpers that paint the themed parts; setting `DrawDefault` hands the element back to the list. With no
+helpers that paint the themed parts (`DrawText(ContentAlignment)` places the text elsewhere; the compatibility
+package adds WinForms' `DrawText(TextFormatFlags)`), and `DrawListViewSubItemEventArgs.SubItem` is the cell being
+drawn (`Item.Cells[ColumnIndex]`); setting `DrawDefault` hands the element back to the list. With no
 handler attached the list paints as usual. The argument objects are reused, so painting allocates
 nothing; do not keep them past the handler.
 

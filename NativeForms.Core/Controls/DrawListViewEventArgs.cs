@@ -51,9 +51,12 @@ public sealed class DrawListViewItemEventArgs : EventArgs {
   }
 
   /// <summary>Draws the item's label in <see cref="Bounds"/>, shortened to fit, in the list's font and the state's colour.</summary>
-  public void DrawText() {
+  public void DrawText() => this.DrawText(ContentAlignment.MiddleLeft);
+
+  /// <summary>Draws the item's label as <see cref="DrawText()"/>, placed in <see cref="Bounds"/> as <paramref name="alignment"/> says.</summary>
+  public void DrawText(ContentAlignment alignment) {
     if (_owner is { } owner)
-      DrawCellText(this.Graphics, owner, this.Item.Text, this.Bounds, this.State, ContentAlignment.MiddleLeft);
+      DrawCellText(this.Graphics, owner, this.Item.Text, this.Bounds, this.State, alignment);
   }
 
   internal void Reset(ListView owner, IGraphics graphics, ListViewItem item, Rectangle bounds, int itemIndex, ListViewItemStates state) {
@@ -133,10 +136,16 @@ public sealed class DrawListViewSubItemEventArgs : EventArgs {
   }
 
   /// <summary>Draws <see cref="Text"/> in <see cref="Bounds"/>, shortened to fit, aligned as the column.</summary>
-  public void DrawText() {
+  public void DrawText() => this.DrawText(this.Header.TextAlign);
+
+  /// <summary>Draws <see cref="Text"/> as <see cref="DrawText()"/>, placed in <see cref="Bounds"/> as <paramref name="alignment"/> says.</summary>
+  public void DrawText(ContentAlignment alignment) {
     if (_owner is { } owner)
-      DrawListViewItemEventArgs.DrawCellText(this.Graphics, owner, this.Text, this.Bounds, this.ItemState, this.Header.TextAlign);
+      DrawListViewItemEventArgs.DrawCellText(this.Graphics, owner, this.Text, this.Bounds, this.ItemState, alignment);
   }
+
+  /// <summary>The item's cell being drawn, as WinForms' <c>SubItem</c>: <c>Item.Cells[ColumnIndex]</c>, or <see langword="null"/> past its last cell.</summary>
+  public ListViewItem.ListViewSubItem? SubItem => this.ColumnIndex >= 0 && this.ColumnIndex < 1 + this.Item.SubItems.Count ? this.Item.Cells[this.ColumnIndex] : null;
 
   internal void Reset(ListView owner, IGraphics graphics, Rectangle bounds, ListViewItem item, string text, int itemIndex, int columnIndex, ColumnHeader header, ListViewItemStates itemState) {
     _owner = owner;
@@ -201,9 +210,12 @@ public sealed class DrawListViewColumnHeaderEventArgs : EventArgs {
   public void DrawBackground() => this.Graphics.FillRectangle(this.BackColor, this.Bounds);
 
   /// <summary>Draws the caption in <see cref="Bounds"/>, shortened to fit, aligned as the column.</summary>
-  public void DrawText() {
+  public void DrawText() => this.DrawText(this.Header.TextAlign);
+
+  /// <summary>Draws the caption as <see cref="DrawText()"/>, placed in <see cref="Bounds"/> as <paramref name="alignment"/> says.</summary>
+  public void DrawText(ContentAlignment alignment) {
     var rect = new Rectangle(this.Bounds.X + 2, this.Bounds.Y, Math.Max(0, this.Bounds.Width - 4), this.Bounds.Height);
-    this.Graphics.DrawText(TextTrim.ToWidth(this.Graphics, this.Header.Text, this.Font, rect.Width), this.Font, this.ForeColor, rect, this.Header.TextAlign);
+    this.Graphics.DrawText(TextTrim.ToWidth(this.Graphics, this.Header.Text, this.Font, rect.Width), this.Font, this.ForeColor, rect, alignment);
   }
 
   internal void Reset(IGraphics graphics, Rectangle bounds, int columnIndex, ColumnHeader header, ListViewItemStates state, Color foreColor, Color backColor, Font font) {
