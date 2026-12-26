@@ -168,6 +168,7 @@ changing the selection. Keyboard moves call `EnsureVisible`.
 
 ## Differences from System.Windows.Forms.ListBox
 
+- **No `WmReflectCommand`**: there is no reflected Win32 WM_COMMAND; the list box raises its events itself.
 - **Binding is selector-based**: `DisplaySelector`/`ImageSelector` replace `DisplayMember` (no reflection); `DataSource` is a set-only snapshot, not a live currency-managed binding.
 - **`Sorted` moves items** within `Items` (one `Moved` notification each), so a bound `ObservableList` sees the order too. `BeginUpdate`/`EndUpdate` exist but hold nothing back: painting is virtualized and mutations coalesce into one repaint.
 - **`IntegralHeight` keeps the bounds**: the strip too short for a row stays empty instead of the control shrinking to whole rows.

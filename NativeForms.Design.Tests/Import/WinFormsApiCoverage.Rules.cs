@@ -121,6 +121,14 @@ internal static partial class WinFormsApiCoverage {
       return ActiveX;
     if (name == Forms + "WebBrowser" && member.Name is "ActiveXInstance")
       return ActiveX;
+    if (name == Forms + "ImageList" && member.Name is "Handle" or "HandleCreated" or "RecreateHandle")
+      return "the Win32 image list handle (HIMAGELIST); a NativeForms image list keeps its images and draws them through the backend";
+    if (name == Forms + "ListView" && member.Name is "RealizeProperties" or "UpdateExtendedStyles")
+      return "copies the list's settings into its Win32 list-view window; a NativeForms list paints itself from its properties";
+    if (name == Forms + "ListBox" && member.Name is "WmReflectCommand")
+      return "the Win32 WM_COMMAND notification reflected to the list box; a NativeForms list box raises its events itself";
+    if (name == Forms + "TreeView" && member.Name is "GetItemRenderStyles")
+      return "the Win32 custom-draw hook (NM_CUSTOMDRAW) for a node's colours and font; set the node's ForeColor, BackColor and NodeFont, or draw it in DrawNode";
     if (name == Forms + "ImageListStreamer" && member.Name is "Dispose")
       return "a NativeForms image list has no stream object: the designer's `ImageStream` resource becomes the list's images";
     if (name == Forms + "Application" && member.Name is "OleRequired")
