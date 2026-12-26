@@ -1134,7 +1134,8 @@ public partial class Form : Control {
   /// </summary>
   /// <remarks>An MDI child is the exception: its <see cref="Control.Size"/> includes the caption and frame it
   /// wears inside its container, the way Windows Forms counts them.</remarks>
-  public Size ClientSize {
+  [DesignerBrowsable(true)]
+  public override Size ClientSize {
     get {
       if (_mdiFrame is not { } frame)
         return this.Size;

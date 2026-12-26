@@ -53,7 +53,8 @@ public class UserControl : Panel {
   /// The size of the area its controls are laid out in, which a <c>.Designer.cs</c> sets as for a form.
   /// The same as <see cref="Control.Size"/>, as for a <see cref="Form"/>.
   /// </summary>
-  public Size ClientSize {
+  [DesignerBrowsable(true)]
+  public override Size ClientSize {
     get => this.Size;
     set => this.Size = value;
   }

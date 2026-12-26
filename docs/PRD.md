@@ -3807,6 +3807,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       drawing code into the compatibility package's `Graphics` around it, which disposes it with itself
       (`WinFormsDrawingConversionTests`); behaviour headless (`CreateGraphicsTests`).
 - [ ] Runtime API left for later (#471, #578): the Cocoa runtime services on a real Mac.
+- [ ] Control, form and layout members (#770): the `Control`, `ScrollableControl` and container members converted
+      code lost, each with a counterpart or a reason (`docs/winforms-api-coverage.md`).
+  - [x] `Control.ClientSize` on every control: `ClientRectangle`'s size, settable (the size that gives the client
+        area that size, the location stays); `Form` (an MDI child's frame left out) and `UserControl` override it.
+        Computed in Core, so every backend honours it; the designer keeps showing it only on forms and user
+        controls (`ControlMembersTests`, converted unguarded in `WinFormsControlMembersTests`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry
