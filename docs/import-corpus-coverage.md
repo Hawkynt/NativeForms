@@ -9,7 +9,7 @@ tested when the original designer code of a corpus form creates it; a member cou
 corpus form sets or subscribes it. Each member is counted for the type that declares it, so `Font` set on
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
-48 samples, 378 converted forms and user controls; 67 of
+49 samples, 381 converted forms and user controls; 67 of
 109 mapped designable types are used, 42 are untested.
 
 ## Types
@@ -68,18 +68,18 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DateTimePicker` | `DateTimePicker` | 2 | 3 of 21 |
 | `System.Windows.Forms.DomainUpDown` | `DomainUpDown` | 2 | 0 of 3 |
 | `System.Windows.Forms.ErrorProvider` | `ErrorProvider` | 1 | 0 of 6 |
-| `System.Windows.Forms.FileDialog` (base) | `FileDialog` | 0 | 5 of 20 |
+| `System.Windows.Forms.FileDialog` (base) | `FileDialog` | 0 | 6 of 20 |
 | `System.Windows.Forms.FlowLayoutPanel` | `FlowLayoutPanel` | 5 | 1 of 2 |
 | `System.Windows.Forms.FolderBrowserDialog` | `FolderBrowserDialog` | 1 | 4 of 12 |
 | `System.Windows.Forms.FontDialog` | `FontDialog` | 0 | 1 of 16 |
-| `System.Windows.Forms.Form` | `Form` | 193 | 26 of 60 |
+| `System.Windows.Forms.Form` | `Form` | 196 | 26 of 62 |
 | `System.Windows.Forms.GroupBox` | `GroupBox` | 5 | 0 of 4 |
 | `System.Windows.Forms.HScrollBar` | `HScrollBar` | 2 | – |
 | `System.Windows.Forms.HelpProvider` | `HelpProvider` | 0 | 0 of 2 |
 | `System.Windows.Forms.ImageList` | `ImageList` | 8 | 3 of 5 |
 | `System.Windows.Forms.Label` | `Label` | 65 | 8 of 14 |
 | `System.Windows.Forms.LinkLabel` | `LinkLabel` | 2 | 5 of 8 |
-| `System.Windows.Forms.ListBox` | `ListBox` | 2 | 8 of 15 |
+| `System.Windows.Forms.ListBox` | `ListBox` | 2 | 9 of 15 |
 | `System.Windows.Forms.ListControl` (base) | `ListControl` | 0 | 2 of 16 |
 | `System.Windows.Forms.ListView` | `ListView` | 3 | 12 of 53 |
 | `System.Windows.Forms.MainMenu` | `MenuStrip` | 0 | 0 of 2 |
@@ -242,17 +242,17 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DateTimePicker`: `CalendarFont`, `CalendarForeColor`, `CalendarMonthBackground`, `CalendarTitleBackColor`, `CalendarTitleForeColor`, `CalendarTrailingForeColor`, `Checked`, `CloseUp`, `CustomFormat`, `DropDown`, `DropDownAlign`, `FormatChanged`, `MaxDate`, `MinDate`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Value`, `ValueChanged`
 - `DomainUpDown`: `SelectedItemChanged`, `Sorted`, `Wrap`
 - `ErrorProvider`: `BlinkRate`, `BlinkStyle`, `Icon`, `RightToLeft`, `RightToLeftChanged`, `Tag`
-- `FileDialog`: `AddExtension`, `AddToRecent`, `AutoUpgradeEnabled`, `CheckFileExists`, `CheckPathExists`, `DereferenceLinks`, `FileOk`, `FilterIndex`, `InitialDirectory`, `OkRequiresInteraction`, `RestoreDirectory`, `ShowHelp`, `ShowHiddenFiles`, `ShowPinnedPlaces`, `ValidateNames`
+- `FileDialog`: `AddExtension`, `AddToRecent`, `AutoUpgradeEnabled`, `CheckFileExists`, `CheckPathExists`, `DereferenceLinks`, `FilterIndex`, `InitialDirectory`, `OkRequiresInteraction`, `RestoreDirectory`, `ShowHelp`, `ShowHiddenFiles`, `ShowPinnedPlaces`, `ValidateNames`
 - `FlowLayoutPanel`: `WrapContents`
 - `FolderBrowserDialog`: `AddToRecent`, `AutoUpgradeEnabled`, `Multiselect`, `OkRequiresInteraction`, `RootFolder`, `SelectedPath`, `ShowHiddenFiles`, `ShowPinnedPlaces`
 - `FontDialog`: `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `Apply`, `FixedPitchOnly`, `Font`, `FontMustExist`, `MaxSize`, `MinSize`, `ScriptsOnly`, `ShowApply`, `ShowColor`, `ShowEffects`, `ShowHelp`
-- `Form`: `Activated`, `AutoScale`, `AutoScaleBaseSize`, `AutoSize`, `AutoSizeChanged`, `AutoSizeMode`, `AutoValidate`, `AutoValidateChanged`, `Deactivate`, `FormBorderColor`, `FormBorderColorChanged`, `FormCaptionBackColor`, `FormCaptionBackColorChanged`, `FormCaptionTextColor`, `FormCaptionTextColorChanged`, `FormClosed`, `FormCornerPreference`, `FormCornerPreferenceChanged`, `FormScreenCaptureMode`, `HelpButtonClicked`, `Icon`, `InputLanguageChanged`, `InputLanguageChanging`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate`, `MdiChildrenMinimizedAnchorBottom`, `Menu`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `TransparencyKey`
+- `Form`: `Activated`, `AutoScale`, `AutoScaleBaseSize`, `AutoSize`, `AutoSizeChanged`, `AutoSizeMode`, `AutoValidate`, `AutoValidateChanged`, `Closed`, `Closing`, `Deactivate`, `FormBorderColor`, `FormBorderColorChanged`, `FormCaptionBackColor`, `FormCaptionBackColorChanged`, `FormCaptionTextColor`, `FormCaptionTextColorChanged`, `FormClosed`, `FormCornerPreference`, `FormCornerPreferenceChanged`, `FormScreenCaptureMode`, `HelpButtonClicked`, `Icon`, `InputLanguageChanged`, `InputLanguageChanging`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate`, `MdiChildrenMinimizedAnchorBottom`, `Menu`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `TransparencyKey`
 - `GroupBox`: `AutoSize`, `AutoSizeChanged`, `AutoSizeMode`, `FlatStyle`
 - `HelpProvider`: `HelpNamespace`, `Tag`
 - `ImageList`: `ImageStream`, `Tag`
 - `Label`: `AutoEllipsis`, `AutoSizeChanged`, `Image`, `ImageKey`, `LiveSetting`, `TextAlignChanged`
 - `LinkLabel`: `DisabledLinkColor`, `LinkVisited`, `VisitedLinkColor`
-- `ListBox`: `BorderStyle`, `ColumnWidth`, `HorizontalExtent`, `MultiColumn`, `ScrollAlwaysVisible`, `Sorted`, `UseTabStops`
+- `ListBox`: `BorderStyle`, `ColumnWidth`, `HorizontalExtent`, `ScrollAlwaysVisible`, `Sorted`, `UseTabStops`
 - `ListControl`: `DataSource`, `DataSourceChanged`, `DisplayMemberChanged`, `Format`, `FormatInfo`, `FormatInfoChanged`, `FormatString`, `FormatStringChanged`, `FormattingEnabledChanged`, `SelectedIndex`, `SelectedValue`, `SelectedValueChanged`, `ValueMember`, `ValueMemberChanged`
 - `ListView`: `Activation`, `AfterLabelEdit`, `Alignment`, `BackgroundImageTiled`, `BeforeLabelEdit`, `BorderStyle`, `CacheVirtualItems`, `CheckBoxes`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `GroupCollapsedStateChanged`, `GroupImageList`, `GroupTaskLinkClick`, `HotTracking`, `HoverSelection`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `LabelEdit`, `LabelWrap`, `OwnerDraw`, `RetrieveVirtualItem`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SearchForVirtualItem`, `ShowGroups`, `ShowItemToolTips`, `Sorting`, `StateImageList`, `TileSize`, `VirtualItemsSelectionRangeChanged`, `VirtualListSize`, `VirtualMode`
 - `MainMenu`: `Collapse`, `RightToLeft`

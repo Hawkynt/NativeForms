@@ -108,6 +108,7 @@ FastColoredTextBox/FastColoredTextBox.cs | ProcessMnemonic | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | SetStyle | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | System.Windows.Forms | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | TabLength | Adjusted | 6
+FastColoredTextBox/FastColoredTextBox.cs | TextChangedDelayed | Adjusted | 2
 FastColoredTextBox/FastColoredTextBox.cs | TypeConverter | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | WndProc | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.csproj | AssemblyInfo | Adjusted | 1

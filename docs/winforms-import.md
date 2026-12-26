@@ -44,7 +44,7 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 1378 |
+| native | 1380 |
 | translate | 51 |
 | compat | 2 |
 | drop | 83 |
@@ -98,7 +98,7 @@ only where its behaviour is clear.
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
-| `Form` | `Form` | mapped | 37/37 | 23/23 |
+| `Form` | `Form` | mapped | 37/37 | 25/25 |
 | `Grid` | `Hawkynt.NativeForms.Charting.ChartGrid` | mapped | 5/5 | – |
 | `GroupBox` | `GroupBox` | mapped | 4/4 | 1/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
@@ -873,6 +873,9 @@ Derives from `ContainerControl`.
 
 - Events:
   - mapped: `Activated`, `AutoSizeChanged`, `AutoValidateChanged`, `Deactivate`, `DpiChanged`, `FormBorderColorChanged`, `FormCaptionBackColorChanged`, `FormCaptionTextColorChanged`, `FormClosed`, `FormClosing`, `FormCornerPreferenceChanged`, `HelpButtonClicked`, `InputLanguageChanged`, `InputLanguageChanging`, `Load`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `RightToLeftLayoutChanged`, `Shown`
+  - mapped with a difference:
+    - `Closed` (→ `FormClosed`): The obsolete Closed event is FormClosed, raised at the same point; its handler binds unchanged.
+    - `Closing` (→ `FormClosing`): The obsolete Closing event is FormClosing, raised at the same point; its handler binds unchanged.
 
 - Methods:
   - mapped: `Validate`, `ValidateChildren`
