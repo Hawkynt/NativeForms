@@ -200,7 +200,7 @@ public class GroupBox : OwnerDrawnControl {
     var font = this.Font;
     var backColor = this.BackColor;
     var full = new Rectangle(0, 0, this.Width, this.Height);
-    this.PaintBackground(e, full);
+    this.OnPaintBackground(e);
 
     // A promoted frame's border and caption are the stock widget's own — painting them here as well
     // would show a second copy wherever this surface gets printed behind a child or into a capture.

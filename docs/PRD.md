@@ -3867,6 +3867,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `IsInputKey`, `ProcessDialogKey` up the chain, then menu shortcuts and its own navigation, as WinForms orders
         them; where the chain runs (owner-drawn controls, `TextBox`, radio buttons) on every backend, documented for
         native widgets that keep their keys (`ProcessCmdKeyTests`, `WinFormsKeyPreprocessingTests`).
+  - [x] `OnPaintBackground(PaintEventArgs)` on `OwnerDrawnControl`: the base fills `BackColor` and the background
+        image; `Panel`, `Label`, `LinkLabel`, `CheckBox`, `RadioButton`, `GroupBox` and `ListView` paint theirs
+        through it. The importer keeps a converted override and, as WinForms paints the background first, has the
+        class's `OnPaint` call it at the start where the toolkit base does not (or the override skips the base), or
+        adds an `OnPaint` that does; a form's override stays guarded with the reason (`OnPaintBackgroundTests`,
+        `WinFormsPaintBackgroundTests`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

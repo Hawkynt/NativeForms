@@ -23,7 +23,7 @@ internal sealed partial class WinFormsRewriter {
     ["CreateHandle"] = "The toolkit creates and destroys the native peer; use OnHandleCreated and OnHandleDestroyed.",
     ["DestroyHandle"] = "The toolkit creates and destroys the native peer; use OnHandleCreated and OnHandleDestroyed.",
     ["ProcessKeyPreview"] = "NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).",
-    ["OnPaintBackground"] = "NativeForms paints the background before OnPaint; draw it at the start of OnPaint.",
+    ["OnPaintBackground"] = "A form or native control paints its own background, so NativeForms has no OnPaintBackground to override there; draw it at the start of a Paint handler.",
   };
 
   /// <summary>
@@ -298,6 +298,76 @@ internal sealed partial class WinFormsRewriter {
     code.Append(memberIndent).Append('}');
     var constructor = ParseMemberDeclaration(code.ToString())!.WithTrailingTrivia(LineFeed, LineFeed);
     return rewritten.WithMembers(rewritten.Members.Insert(0, constructor));
+  }
+
+  /// <summary>The toolkit controls whose <c>OnPaint</c> starts with <c>OnPaintBackground</c>, as Windows Forms paints it first.</summary>
+  private static readonly HashSet<string> PaintsBackgroundFirst = new(StringComparer.Ordinal) { "Panel", "Label", "CheckBox", "RadioButton", "GroupBox", "ListView" };
+
+  /// <summary>
+  /// An <c>OnPaintBackground</c> override on an owner-drawn base: Windows Forms paints the background before <c>OnPaint</c>,
+  /// whether or not <c>OnPaint</c> calls its base. The toolkit controls of <see cref="PaintsBackgroundFirst"/> do that from
+  /// their own <c>OnPaint</c>; otherwise, or when the class's <c>OnPaint</c> skips its base, the class's <c>OnPaint</c> calls
+  /// <c>OnPaintBackground</c> first, and a class with no <c>OnPaint</c> gets one that does. Only the first class of the
+  /// project's chain to override <c>OnPaintBackground</c> does it: virtual dispatch reaches the overrides below it.
+  /// </summary>
+  private ClassDeclarationSyntax PaintBackgroundFirst(ClassDeclarationSyntax original, ClassDeclarationSyntax rewritten) {
+    static bool IsPaintOverride(MethodDeclarationSyntax m, string name)
+      => m.Identifier.ValueText == name && m.Modifiers.Any(SyntaxKind.OverrideKeyword) && m.ParameterList.Parameters.Count == 1;
+
+    if (original.Members.OfType<MethodDeclarationSyntax>().FirstOrDefault(m => IsPaintOverride(m, "OnPaintBackground")) is not { } background
+        || model.GetDeclaredSymbol(original) is not { } type || model.GetDeclaredSymbol(background) is not { } symbol
+        || this.OverrideOf(symbol) is not (OverrideKind.Keep, _) || this.ToolkitBase(type) is not { } toolkit)
+      return rewritten;
+    for (var b = type.BaseType; b is not null && b.Locations.Any(l => l.IsInSource); b = b.BaseType)
+      if (b.GetMembers("OnPaintBackground").Any(m => m.IsOverride))
+        return rewritten;
+
+    var routes = false;
+    for (var t = toolkit; t is not null && !routes; t = t.BaseType)
+      routes = PaintsBackgroundFirst.Contains(t.Name) && t.ContainingNamespace?.ToDisplayString() == Toolkit;
+
+    if (rewritten.Members.OfType<MethodDeclarationSyntax>().FirstOrDefault(m => IsPaintOverride(m, "OnPaint")) is { } paint) {
+      var callsBase = paint.DescendantNodes().OfType<InvocationExpressionSyntax>()
+        .Any(i => i.Expression is MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax, Name.Identifier.ValueText: "OnPaint" });
+      if (routes && callsBase)
+        return rewritten;
+
+      var argument = paint.ParameterList.Parameters[0].Identifier.ValueText;
+      var indent = paint.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
+      var step = original.Members.FirstOrDefault()?.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToString() is { } member
+        && original.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToString() is var outer && member.Length > outer.Length ? member[outer.Length..] : "  ";
+      var first = ParseStatement($"{indent}{step}this.OnPaintBackground({argument});\n");
+      MethodDeclarationSyntax painted;
+      if (paint.Body is { Statements.Count: > 0 } body)
+        painted = paint.WithBody(body.WithStatements(body.Statements.Insert(0, first)));
+      else if (paint.Body is { } empty)
+        painted = paint.WithBody(empty.WithStatements(SingletonList(first))
+          .WithOpenBraceToken(empty.OpenBraceToken.WithTrailingTrivia(LineFeed))
+          .WithCloseBraceToken(empty.CloseBraceToken.WithLeadingTrivia(Whitespace(indent))));
+      else {
+        var expression = ParseStatement($"{indent}{step}{paint.ExpressionBody!.Expression.WithoutTrivia()};\n");
+        painted = paint.WithExpressionBody(null).WithSemicolonToken(default)
+          .WithBody(Block(first, expression).WithOpenBraceToken(Token(TriviaList(Space), SyntaxKind.OpenBraceToken, TriviaList(LineFeed)))
+            .WithCloseBraceToken(Token(TriviaList(Whitespace(indent)), SyntaxKind.CloseBraceToken, paint.SemicolonToken.TrailingTrivia)));
+        painted = painted.WithParameterList(painted.ParameterList.WithTrailingTrivia());
+      }
+
+      this.Record(background, "OnPaintBackground", "Windows Forms paints the background before OnPaint; the converted OnPaint calls OnPaintBackground first.");
+      return rewritten.ReplaceNode(paint, painted);
+    }
+
+    if (routes || type.GetMembers("OnPaint").Any(m => m.IsOverride))
+      return rewritten;
+
+    _imports.Add(Toolkit);
+    var memberIndent = original.Members.FirstOrDefault()?.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToString() ?? "  ";
+    var classIndent = original.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
+    var inner = memberIndent.Length > classIndent.Length ? memberIndent[classIndent.Length..] : "  ";
+    var added = ParseMemberDeclaration(
+      $"{memberIndent}protected override void OnPaint(PaintEventArgs e) {{\n{memberIndent}{inner}this.OnPaintBackground(e);\n{memberIndent}{inner}base.OnPaint(e);\n{memberIndent}}}\n")!
+      .WithLeadingTrivia(LineFeed, Whitespace(memberIndent));
+    this.Record(background, "OnPaintBackground", "Windows Forms paints the background before OnPaint; an OnPaint override calls OnPaintBackground first.");
+    return rewritten.AddMembers(added);
   }
 
   /// <summary><c>SetStyle</c>, <c>UpdateStyles</c>, <c>DoubleBuffered</c> and <c>ResizeRedraw</c> of a project's control: the toolkit's canvas does what they ask for.</summary>

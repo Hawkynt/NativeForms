@@ -597,7 +597,7 @@ public partial class LinkLabel : Label {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
-    g.FillRectangle(this.BackColor, new Rectangle(0, 0, this.Width, this.Height));
+    this.OnPaintBackground(e);
     if (this.BorderStyle == BorderStyle.FixedSingle)
       g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
 

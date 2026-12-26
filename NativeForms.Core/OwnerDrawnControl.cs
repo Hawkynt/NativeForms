@@ -440,6 +440,18 @@ public abstract partial class OwnerDrawnControl : Control {
       BackgroundImageRenderer.Paint(graphics, image, this.BackgroundImageLayout, bounds, clip, this.IsRightToLeft);
   }
 
+  /// <summary>
+  /// Paints the control's background, as Windows Forms' <c>Control.OnPaintBackground</c>: the base paints
+  /// <see cref="Control.BackColor"/> and <see cref="Control.BackgroundImage"/> over the client rectangle
+  /// (<see cref="PaintBackground"/>). <see cref="Panel"/>, <see cref="Label"/>, <see cref="LinkLabel"/>, <see cref="CheckBox"/>,
+  /// <see cref="RadioButton"/>, <see cref="GroupBox"/> and <see cref="ListView"/> call it at the start of their
+  /// <see cref="OnPaint"/>, so a subclass of one of them overrides it to paint a background of its own, or to
+  /// paint none. Other controls paint their whole face in <see cref="OnPaint"/>; a control deriving from
+  /// <see cref="OwnerDrawnControl"/> itself calls it first in its own <see cref="OnPaint"/> when it wants it.
+  /// </summary>
+  /// <param name="e">The paint in progress.</param>
+  protected virtual void OnPaintBackground(PaintEventArgs e) => this.PaintBackground(e, this.ClientRectangle);
+
   /// <summary>Paints the control. Override to draw through <see cref="PaintEventArgs.Graphics"/>;
   /// <see cref="Control.Paint"/> handlers draw on top once it returns, whether or not an override calls the base.</summary>
   protected virtual void OnPaint(PaintEventArgs e) { }
