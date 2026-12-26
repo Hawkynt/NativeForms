@@ -369,7 +369,7 @@ public class RadioButton : ButtonBase {
 
     var textColor = this.Enabled ? this.ForeColor : theme.DisabledText;
 
-    this.PaintBackground(e, new Rectangle(0, 0, this.Width, this.Height));
+    this.OnPaintBackground(e);
     var content = this.LayOutGlyph(this.DisplayRectangle, theme.CheckBoxSize, out var circle);
     if (this.FlatStyle == FlatStyle.Flat || (this.FlatStyle == FlatStyle.Popup && !this.IsHovered && !this.IsPressed))
       GlyphRenderer.DrawFlatRadioButton(g, theme, circle, this.Checked, this.Enabled, this.FlatGlyphFill, this.FlatGlyphBorder, this.FlatBorderSize);

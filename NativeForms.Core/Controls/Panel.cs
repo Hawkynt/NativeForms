@@ -447,8 +447,7 @@ public class Panel : OwnerDrawnControl, IScrollHost {
   /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
-    var full = new Rectangle(0, 0, this.Width, this.Height);
-    this.PaintBackground(e, full);
+    this.OnPaintBackground(e);
 
     switch (this.BorderStyle) {
       case BorderStyle.FixedSingle:

@@ -647,7 +647,7 @@ public class Label : OwnerDrawnControl {
     var theme = this.Theme;
     var font = this.Font;
     var client = this.DisplayRectangle;
-    this.PaintBackground(e, new Rectangle(0, 0, this.Width, this.Height));
+    this.OnPaintBackground(e);
 
     if (this.BorderStyle == BorderStyle.FixedSingle)
       g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
