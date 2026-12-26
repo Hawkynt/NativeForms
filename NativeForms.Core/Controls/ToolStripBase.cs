@@ -59,6 +59,14 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
   /// <summary>Creates an empty strip.</summary>
   private protected ToolStripBase() => this.Items = new(this);
 
+  /// <inheritdoc/>
+  /// <remarks>The items without a context of their own use the strip's, so their bindings follow it (#626).</remarks>
+  protected override void OnBindingContextChanged(EventArgs e) {
+    base.OnBindingContextChanged(e);
+    foreach (var item in this.Items)
+      item.NotifyBindingContextChanged(force: false);
+  }
+
   /// <summary>The strip's items. Mutating the collection (or any item in it) lays the strip out anew and repaints it.</summary>
   public ToolStripItemCollection Items { get; }
 

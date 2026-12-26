@@ -44,6 +44,9 @@ public abstract partial class ToolStripItem {
 
     /// <summary>When the last click that could start a double click landed, as a tick count.</summary>
     public long LastClickTicks;
+
+    /// <summary>The item's data binding state, made on first use (#626).</summary>
+    public ItemBindings? Bindings;
   }
 
   private ItemSettings? _settings;

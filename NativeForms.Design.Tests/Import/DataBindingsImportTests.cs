@@ -144,6 +144,55 @@ internal sealed class DataBindingsImportTests {
   }
 
   [Test]
+  public void A_strip_items_bindings_convert_and_bind() {
+    // #626: ToolStripItem is a bindable component in Windows Forms too.
+    const string designer = """
+      namespace Store;
+      partial class Shop {
+        private void InitializeComponent() {
+          this.strip = new System.Windows.Forms.ToolStrip();
+          this.save = new System.Windows.Forms.ToolStripButton();
+          this.strip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { this.save });
+          this.strip.Name = "strip";
+          this.save.Name = "save";
+          this.Controls.Add(this.strip);
+        }
+        private System.Windows.Forms.ToolStrip strip;
+        private System.Windows.Forms.ToolStripButton save;
+      }
+      """;
+    const string code = """
+      using System.Windows.Forms;
+      namespace Store;
+      public class Document {
+        public string Title { get; set; } = "Draft";
+        public bool Dirty { get; set; } = true;
+      }
+      public partial class Shop : Form {
+        public readonly Document Document = new();
+        public Shop() {
+          InitializeComponent();
+          save.DataBindings.Add("Text", Document, "Title");
+          save.DataBindings.Add("ToolTipText", Document, "Title");
+          save.DataBindings.Add("Checked", Document, "Dirty");
+        }
+      }
+      """;
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> { ["Shop.Designer.cs"] = designer, ["Shop.cs"] = code },
+      referenceDirectory: WinFormsReference.Instance.Folder);
+
+    Assert.That(result.Report.Items.Where(i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback), Is.Empty, result.Report.ToMarkdown());
+    Assert.That(result.Files["Shop.cs"], Does.Contain("PropertyMember = global::Hawkynt.NativeForms.BindableMember.Create(\"ToolTipText\", static (global::Hawkynt.NativeForms.ToolStripButton c) => c.ToolTipText"), result.Files["Shop.cs"]);
+
+    var save = Field<ToolStripButton>(Run(result.Files), "save");
+    Assert.Multiple(() => {
+      Assert.That(save.Text, Is.EqualTo("Draft"));
+      Assert.That(save.ToolTipText, Is.EqualTo("Draft"));
+      Assert.That(save.Checked, Is.True);
+    });
+  }
+
+  [Test]
   public void Classes_named_at_run_time_are_marked_Bindable() {
     var code = Convert().Files["Shop.cs"].ReplaceLineEndings("\n");
 

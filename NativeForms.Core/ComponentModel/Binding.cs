@@ -6,7 +6,8 @@ namespace Hawkynt.NativeForms;
 
 /// <summary>
 /// A Windows Forms simple binding: one property of a control shows a member of a data source and, as the
-/// <see cref="DataSourceUpdateMode"/> says, writes edits back. Added to <see cref="Control.DataBindings"/>.
+/// <see cref="DataSourceUpdateMode"/> says, writes edits back. Added to <see cref="Control.DataBindings"/> or a strip
+/// item's <see cref="ToolStripItem.DataBindings"/>.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -133,17 +134,17 @@ public class Binding {
   /// <summary>The compiled control property, used instead of looking <see cref="PropertyName"/> up on the control.</summary>
   public BindableMember? PropertyMember { get; init; }
 
-  /// <summary>The control the binding belongs to, once it was added to a <see cref="Control.DataBindings"/>.</summary>
-  public Control? Control { get; private set; }
+  /// <summary>The control or strip item the binding belongs to, once it was added to its <see cref="IBindableComponent.DataBindings"/>.</summary>
+  public IBindableComponent? BindableComponent { get; private set; }
 
-  /// <summary>The control the binding belongs to; the Windows Forms name for <see cref="Control"/>.</summary>
-  public Control? BindableComponent => this.Control;
+  /// <summary>The control the binding belongs to; <see langword="null"/> while it belongs to none, or to a strip item.</summary>
+  public Control? Control => this.BindableComponent as Control;
 
-  /// <summary>The currency the binding follows: its data source's, from the control's <see cref="Control.BindingContext"/>.</summary>
+  /// <summary>The currency the binding follows: its data source's, from the component's <see cref="IBindableComponent.BindingContext"/>.</summary>
   public BindingManagerBase? BindingManagerBase => _manager;
 
-  /// <summary>Whether the binding is live: added to a control, and its currency is not suspended.</summary>
-  public bool IsBinding => this.Control is not null && _manager is { IsBindingSuspended: false } && _property is not null;
+  /// <summary>Whether the binding is live: added to a component, and its currency is not suspended.</summary>
+  public bool IsBinding => this.BindableComponent is not null && _manager is { IsBindingSuspended: false } && _property is not null;
 
   // --- How it is bound ----------------------------------------------------------------------------
 
@@ -291,7 +292,7 @@ public class Binding {
     var parseFailed = false;
     object? parsed = null;
     Exception? error = null;
-    var value = _property!.GetValue(this.Control!);
+    var value = _property!.GetValue(this.BindableComponent!);
     try {
       parsed = this.ParseObject(value);
     } catch (Exception ex) {
@@ -336,7 +337,7 @@ public class Binding {
   internal bool PushData(bool force = false) {
     if (!force && _controlUpdateMode == ControlUpdateMode.Never)
       return false;
-    if ((_state & States.InPushOrPull) != 0 || this.Control is null || _property is null)
+    if ((_state & States.InPushOrPull) != 0 || this.BindableComponent is null || _property is null)
       return false;
 
     _state |= States.InPushOrPull;
@@ -410,7 +411,7 @@ public class Binding {
   }
 
   private void SetPropValue(object? value) {
-    var control = this.Control!;
+    var control = this.BindableComponent!;
     _state |= States.InSetPropValue;
     try {
       if (value is null || BindingFormatter.IsNullData(value, this.DataSourceNullValue))
@@ -590,15 +591,15 @@ public class Binding {
 
   // --- Life cycle ---------------------------------------------------------------------------------
 
-  /// <summary>Attaches the binding to <paramref name="control"/> and shows the data source's value.</summary>
-  /// <exception cref="ArgumentException">The control or the data source has no such property.</exception>
-  internal void Attach(Control control) {
-    var property = this.PropertyMember ?? ControlBindingMembers.Find(control, this.PropertyName)
-      ?? throw new ArgumentException($"Cannot bind to the property '{this.PropertyName}' on the target control: {control.GetType().Name} has no such property that can be found without reflection. Bind with a compiled PropertyMember, or mark the control class [Bindable] (and partial).", "propertyName");
+  /// <summary>Attaches the binding to <paramref name="component"/> and shows the data source's value.</summary>
+  /// <exception cref="ArgumentException">The component or the data source has no such property.</exception>
+  internal void Attach(IBindableComponent component) {
+    var property = this.PropertyMember ?? ControlBindingMembers.Find(component, this.PropertyName)
+      ?? throw new ArgumentException($"Cannot bind to the property '{this.PropertyName}' on the target control: {component.GetType().Name} has no such property that can be found without reflection. Bind with a compiled PropertyMember, or mark the control class [Bindable] (and partial).", "propertyName");
     if (this.DataSource is null)
       throw new ArgumentNullException("dataSource", "A binding needs a data source.");
 
-    this.Control = control;
+    this.BindableComponent = component;
     _property = property;
     try {
       this.Connect(strict: true);
@@ -611,13 +612,13 @@ public class Binding {
   /// <summary>Detaches the binding from its control and its data source.</summary>
   internal void Detach() {
     this.Disconnect();
-    this.Control = null;
+    this.BindableComponent = null;
     _property = null;
   }
 
   /// <summary>Binds again when the control's <see cref="Control.BindingContext"/> is another one now.</summary>
   internal void UpdateContext() {
-    if (this.Control is not { } control || ReferenceEquals(control.BindingContext, _context))
+    if (this.BindableComponent is not { } control || ReferenceEquals(control.BindingContext, _context))
       return;
 
     // A binding source is its own currency in every context: nothing to bind again, and a pending edit stays.
@@ -632,13 +633,15 @@ public class Binding {
   }
 
   private void Connect(bool strict) {
-    var control = this.Control!;
-    _context = control.BindingContext!;
+    var component = this.BindableComponent!;
+    _context = component.BindingContext!;
     _manager = _context[this.DataSource!];
     _manager.Bindings.AddCore(this);
     _manager.CurrentItemChanged += this.OnCurrencyChanged;
-    _property!.AddValueChanged(control, _targetChanged ??= this.OnTargetChanged);
-    control.Validating += this.OnTargetValidating;
+    _property!.AddValueChanged(component, _targetChanged ??= this.OnTargetChanged);
+    // A strip item is never validated: as in Windows Forms, OnValidation writes back only through WriteValue.
+    if (component is Control control)
+      control.Validating += this.OnTargetValidating;
     this.Walk(strict);
     if (_controlUpdateMode == ControlUpdateMode.Never)
       this.PullData(reformat: false, force: true);
@@ -653,10 +656,11 @@ public class Binding {
       manager.Bindings.RemoveCore(this);
     }
 
-    if (this.Control is { } control) {
+    if (this.BindableComponent is { } component) {
       if (_targetChanged is not null)
-        _property?.RemoveValueChanged(control, _targetChanged);
-      control.Validating -= this.OnTargetValidating;
+        _property?.RemoveValueChanged(component, _targetChanged);
+      if (component is Control control)
+        control.Validating -= this.OnTargetValidating;
     }
 
     _manager = null;
