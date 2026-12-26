@@ -68,6 +68,8 @@ internal sealed class WinFormsCellStyleMutationTests {
           e.CellStyle.ForeColor = Color.Gray;
       }
 
+      public object[] Inherited() => [grid.Rows[1].Cells[0].InheritedStyle.ForeColor, grid.Rows[0].InheritedStyle.ForeColor, grid.Rows[1].Cells[1].InheritedStyle.Format];
+
       public Color Formatted() {
         var e = new DataGridViewCellFormattingEventArgs(1, 0, "1", new DataGridViewCellStyle());
         OnCellFormatting(grid, e);
@@ -109,6 +111,7 @@ internal sealed class WinFormsCellStyleMutationTests {
       Assert.That(grid.Columns[0].DefaultCellStyle.NullValue, Is.EqualTo("-"), "through a typed style local");
       Assert.That(grid.Columns[0].DefaultCellStyle.Alignment, Is.EqualTo(Drawing.ContentAlignment.MiddleRight), "through a typed style local");
       Assert.That(shop.GetType().GetMethod("Formatted")!.Invoke(shop, []), Is.EqualTo(Color.Gray), "the style a formatting handler is handed");
+      Assert.That(shop.GetType().GetMethod("Inherited")!.Invoke(shop, []), Is.EqualTo(new object[] { Color.Blue, Color.Maroon, "N2" }), "InheritedStyle walks the chain");
     });
   }
 

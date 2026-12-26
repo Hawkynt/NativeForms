@@ -54,6 +54,13 @@ public sealed class DataGridViewCell : IEquatable<DataGridViewCell> {
     set => this.DataGridView.SetCellViewStyle(this.ColumnIndex, this.RowIndex, value);
   }
 
+  /// <summary>The style the cell shows: its <see cref="Style"/> over the column's
+  /// <see cref="DataGridViewColumn.CellStyleSelector"/>, the row's <see cref="DataGridViewRow.DefaultCellStyle"/>, on an
+  /// alternating row <see cref="DataGridView.AlternatingRowsDefaultCellStyle"/>, <see cref="DataGridView.RowsDefaultCellStyle"/>,
+  /// the column's and the grid's <see cref="DataGridView.DefaultCellStyle"/>, as WinForms resolves it. A member no level
+  /// sets stays empty: the theme supplies it.</summary>
+  public DataGridViewCellStyle InheritedStyle => this.DataGridView.GetCellViewInheritedStyle(this.ColumnIndex, this.RowIndex);
+
   /// <summary>Data of the caller's own, kept with the row item, so it follows the item through sorting.</summary>
   public object? Tag {
     get => this.DataGridView.GetCellViewTag(this.ColumnIndex, this.RowIndex);

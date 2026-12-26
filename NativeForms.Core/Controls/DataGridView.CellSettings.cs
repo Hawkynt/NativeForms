@@ -63,7 +63,8 @@ public partial class DataGridView {
          && cells.TryGetValue(column, out var cell) ? cell : null;
 
   private CellExtras? CellExtrasOrNull(int columnIndex, int rowIndex)
-      => (uint)columnIndex < (uint)_columns.Count ? this.CellExtrasOrNull(_columns[columnIndex], this.RowItemOrNull(rowIndex)) : null;
+      => (uint)columnIndex < (uint)_columns.Count && (_rowState?.AnyCellSettings ?? false) && this.RowExtrasOrNull(rowIndex)?.Cells is { } cells
+         && cells.TryGetValue(_columns[columnIndex], out var cell) ? cell : null;
 
   /// <summary>A cell's own settings, made on first use; throws for a cell without a row item.</summary>
   private CellExtras CellExtrasAt(int columnIndex, int rowIndex) {
@@ -92,6 +93,17 @@ public partial class DataGridView {
 
   private string? OwnCellToolTipText(DataGridViewColumn column, object? item)
       => this.CellExtrasOrNull(column, item)?.ToolTipText is { Length: > 0 } text ? text : null;
+
+  /// <summary>A cell's style through the chain WinForms' <c>InheritedStyle</c> walks: the cell level, the row levels
+  /// (<see cref="InheritedRowLevel"/>), the column's and the grid's style.</summary>
+  internal DataGridViewCellStyle GetCellViewInheritedStyle(int columnIndex, int rowIndex) {
+    ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)columnIndex, (uint)_columns.Count, nameof(columnIndex));
+    var column = _columns[columnIndex];
+    var cell = column.CellStyleSelector?.Invoke(this.RowItemOrNull(rowIndex)) ?? default;
+    if (this.CellExtrasOrNull(columnIndex, rowIndex) is { Style.IsEmpty: false } own)
+      cell = own.Style.InheritFrom(cell);
+    return cell.InheritFrom(this.InheritedRowLevel(rowIndex)).InheritFrom(column.DefaultCellStyle).InheritFrom(this.DefaultCellStyle);
+  }
 
   internal DataGridViewCellStyle GetCellViewStyle(int columnIndex, int rowIndex) => this.CellExtrasOrNull(columnIndex, rowIndex)?.Style ?? default;
 
