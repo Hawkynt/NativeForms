@@ -2903,7 +2903,8 @@ next change starts from a considered list instead of an inbox.
    `PopulateGrid(PropertyGrid)` — the `C--FrameworkExtensions` ergonomic, with every member reference
    resolved at compile time instead of by reflection. Specified in **§14**.
 3. ~~**`DataGridView` virtual mode.**~~ **Shipped** — `VirtualMode` + `VirtualRowCount` (`-1` probes for
-   an unknown size) + `RetrieveVirtualRow`, mirroring `ListView`. Sorting is left to the source while
+   an unknown size) + `RetrieveVirtualRow` (one reused argument instance, so a repaint allocates nothing; #715),
+   mirroring `ListView`. Sorting is left to the source while
    virtual, since the grid cannot compare rows it never fetched. WinForms' cell-valued virtual mode (#450):
    without a `RetrieveVirtualRow` handler, `CellValueNeeded` per painted cell, `CellValuePushed` for every
    stored value and `NewRowNeeded` for the virtual new row (`DataGridViewVirtualCellsTests`).
