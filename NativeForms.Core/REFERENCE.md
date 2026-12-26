@@ -3002,10 +3002,12 @@ Implements `IEquatable<DataGridViewCellStyle>`.
 | `DataGridViewCellStyle` | `DataGridViewCellStyle(Color? foreColor = null, Color? backColor = null, ContentAlignment? alignment = null)` | A style with the given colors and alignment; `null` inherits. |
 | `Alignment` | `ContentAlignment? Alignment { get; set; }` | The content alignment, or `null` to inherit. |
 | `BackColor` | `Color BackColor { get; set; }` | The background, or `Empty` to inherit. |
+| `DataSourceNullValue` | `object DataSourceNullValue { get; set; }` | What an edit stores when the cell is left showing `NullValue` (empty, by default): the data source's null. Unset, or set to `DBNull`, inherits and reads `DBNull`, as in WinForms; then a member of a reference type gets `null` and any other `DBNull`. Any other value, `null` included, is set. |
 | `Font` | `Font? Font { get; set; }` | The font, or `null` to inherit. |
 | `ForeColor` | `Color ForeColor { get; set; }` | The text color, or `Empty` to inherit. |
 | `FormatProvider` | `IFormatProvider FormatProvider { get; set; }` | The culture-specific formatting the value is shown with, or `null` to inherit (the current culture when nothing sets it). |
 | `Format` | `string Format { get; set; }` | The format string a value that implements `IFormattable` is shown with (`"N2"`, `"d"`), or empty to inherit. A column's `FormatSelector` wins over it. |
+| `IsDataSourceNullValueDefault` | `bool IsDataSourceNullValueDefault { get; }` | Whether `DataSourceNullValue` inherits. |
 | `IsEmpty` | `bool IsEmpty { get; }` | Whether every member inherits. |
 | `IsNullValueDefault` | `bool IsNullValueDefault { get; }` | Whether `NullValue` inherits. |
 | `NullValue` | `object NullValue { get; set; }` | What a cell whose value is `null` or `DBNull` shows. Unset, or set to the empty string, inherits; any other value, `null` included, is set. |
@@ -11692,7 +11694,7 @@ Inherits `EventArgs`.
 
 ### Namespace `Hawkynt.NativeForms.Backends`
 
-[`BackendRegistry`](#backendregistry) · [`ColorDialogFlags`](#colordialogflags) · [`ColorDialogOptions`](#colordialogoptions) · [`ContextMenuRequestedEventArgs`](#contextmenurequestedeventargs) · [`ExternalDropBridge`](#externaldropbridge) · [`FileDialogFilter`](#filedialogfilter) · [`FileDialogFlags`](#filedialogflags) · [`FileDialogKind`](#filedialogkind) · [`FileDialogOptions`](#filedialogoptions) · [`FontDialogFlags`](#fontdialogflags) · [`FontDialogOptions`](#fontdialogoptions) · [`FontDialogResult`](#fontdialogresult) · [`IButtonPeer`](#ibuttonpeer) · [`ICanvasPeer`](#icanvaspeer) · [`ICheckBoxPeer`](#icheckboxpeer) · [`IComboBoxPeer`](#icomboboxpeer) · [`IContainerPeer`](#icontainerpeer) · [`IControlPeer`](#icontrolpeer) · [`IFileDragSourcePeer`](#ifiledragsourcepeer) · [`IGroupBoxPeer`](#igroupboxpeer) · [`ILabelPeer`](#ilabelpeer) · [`ILinkLabelPeer`](#ilinklabelpeer) · [`IListBoxPeer`](#ilistboxpeer) · [`INotifyIconPeer`](#inotifyiconpeer) · [`IPlatformBackend`](#iplatformbackend) · [`IPopupPeer`](#ipopuppeer) · [`IPrintJob`](#iprintjob) · [`IPrintSystem`](#iprintsystem) · [`IProgressBarPeer`](#iprogressbarpeer) · [`IRadioButtonPeer`](#iradiobuttonpeer) · [`IRichTextBoxPeer`](#irichtextboxpeer) · [`IRightToLeftLayoutPeer`](#irighttoleftlayoutpeer) · [`IScrollBarPeer`](#iscrollbarpeer) · [`ITaskDialogEvents`](#itaskdialogevents) · [`ITaskDialogPeer`](#itaskdialogpeer) · [`ITextBoxPeer`](#itextboxpeer) · [`ITimerPeer`](#itimerpeer) · [`ITrackBarPeer`](#itrackbarpeer) · [`ITrackBarTickPeer`](#itrackbartickpeer) · [`IVirtualFileDragSourcePeer`](#ivirtualfiledragsourcepeer) · [`IWebViewPeer`](#iwebviewpeer) · [`IWindowPeer`](#iwindowpeer) · [`PageSetupChoice`](#pagesetupchoice) · [`PageSetupDialogFlags`](#pagesetupdialogflags) · [`PageSetupDialogOptions`](#pagesetupdialogoptions) · [`PrintDialogFlags`](#printdialogflags) · [`PrintDialogOptions`](#printdialogoptions) · [`PrintJobOptions`](#printjoboptions) · [`PrinterChoice`](#printerchoice) · [`TaskDialogButtonContent`](#taskdialogbuttoncontent) · [`TaskDialogContent`](#taskdialogcontent) · [`TaskDialogRadioButtonContent`](#taskdialogradiobuttoncontent) · [`TaskDialogStandardIcon`](#taskdialogstandardicon) · [`TaskDialogTextElement`](#taskdialogtextelement)
+[`BackendRegistry`](#backendregistry) · [`ColorDialogFlags`](#colordialogflags) · [`ColorDialogOptions`](#colordialogoptions) · [`ContextMenuRequestedEventArgs`](#contextmenurequestedeventargs) · [`ExternalDropBridge`](#externaldropbridge) · [`FileDialogFilter`](#filedialogfilter) · [`FileDialogFlags`](#filedialogflags) · [`FileDialogKind`](#filedialogkind) · [`FileDialogOptions`](#filedialogoptions) · [`FontDialogFlags`](#fontdialogflags) · [`FontDialogOptions`](#fontdialogoptions) · [`FontDialogResult`](#fontdialogresult) · [`IButtonPeer`](#ibuttonpeer) · [`ICanvasPeer`](#icanvaspeer) · [`ICheckBoxPeer`](#icheckboxpeer) · [`IComboBoxPeer`](#icomboboxpeer) · [`IContainerPeer`](#icontainerpeer) · [`IControlPeer`](#icontrolpeer) · [`IFileDragSourcePeer`](#ifiledragsourcepeer) · [`IGroupBoxPeer`](#igroupboxpeer) · [`ILabelPeer`](#ilabelpeer) · [`ILinkLabelPeer`](#ilinklabelpeer) · [`IListBoxPeer`](#ilistboxpeer) · [`INotifyIconPeer`](#inotifyiconpeer) · [`IPlatformBackend`](#iplatformbackend) · [`IPopupPeer`](#ipopuppeer) · [`IPrintJob`](#iprintjob) · [`IPrintSystem`](#iprintsystem) · [`IProgressBarPeer`](#iprogressbarpeer) · [`IRadioButtonPeer`](#iradiobuttonpeer) · [`IRichTextBoxPeer`](#irichtextboxpeer) · [`IRightToLeftLayoutPeer`](#irighttoleftlayoutpeer) · [`IScrollBarPeer`](#iscrollbarpeer) · [`ITaskDialogEvents`](#itaskdialogevents) · [`ITaskDialogPeer`](#itaskdialogpeer) · [`ITextBoxPeer`](#itextboxpeer) · [`ITimerPeer`](#itimerpeer) · [`ITrackBarPeer`](#itrackbarpeer) · [`ITrackBarTickPeer`](#itrackbartickpeer) · [`IVirtualFileDragSourcePeer`](#ivirtualfiledragsourcepeer) · [`IWebViewPeer`](#iwebviewpeer) · [`IWindowPeer`](#iwindowpeer) · [`PageSetupChoice`](#pagesetupchoice) · [`PageSetupDialogFlags`](#pagesetupdialogflags) · [`PageSetupDialogOptions`](#pagesetupdialogoptions) · [`PrintDialogFlags`](#printdialogflags) · [`PrintDialogOptions`](#printdialogoptions) · [`PrintJobOptions`](#printjoboptions) · [`PrinterChoice`](#printerchoice) · [`SystemIcon`](#systemicon) · [`TaskDialogButtonContent`](#taskdialogbuttoncontent) · [`TaskDialogContent`](#taskdialogcontent) · [`TaskDialogRadioButtonContent`](#taskdialogradiobuttoncontent) · [`TaskDialogStandardIcon`](#taskdialogstandardicon) · [`TaskDialogTextElement`](#taskdialogtextelement)
 
 #### `BackendRegistry`
 
@@ -12105,6 +12107,7 @@ A platform toolkit binding. One implementation exists per windowing system (Win3
 | `GetMouseButtons` | `MouseButtons GetMouseButtons()` | The mouse buttons held down right now, outside any mouse event — the seam behind `MouseButtons`. The default reports none. |
 | `GetScreenSize` | `Size GetScreenSize()` | The pixel size of the primary screen. The core uses it to place forms whose `StartPosition` asks for centering — the policy stays platform-agnostic and the peers only ever see the resulting bounds. |
 | `GetScreens` | `IReadOnlyList<ScreenInfo> GetScreens()` | The monitors of the desktop — the seam behind `Screen` — or `null` when the platform cannot enumerate them (the default): the core then reports one screen of `GetScreenSize`. |
+| `GetSystemIcon` | `IImage GetSystemIcon(SystemIcon icon, int size)` | The platform's own icon for `icon` at `size` pixels square — what `SystemIcons` answers: Win32 `LoadIcon`, the GTK icon theme, the Cocoa system images. `null` where the platform has none; `SystemIcons` then draws a glyph. |
 | `GetSystemMetric` | `int? GetSystemMetric(SystemMetric metric)` | One desktop metric or setting — the seam behind `SystemInformation` — or `null` when the platform has none (the default): the core then answers with the Windows default at 96 DPI. |
 | `HandledFileDialogFlags` | `FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options)` | Which of the checks in `options` the dialog this backend would show for them performs itself (overwrite and create prompts, existence checks, extension adding …); the core runs the rest after the dialog answers. The default claims none. |
 | `MeasureLabelText` | `Size MeasureLabelText(string text, Font font)` | The size an auto-sized `Label`'s caption asks for: `MeasureText` plus the room the platform's label text engine keeps either side of it. The default is `MeasureText`. Win32 answers the measure Windows Forms' `Label` takes (`TextRenderer` without `NoPadding`), whose glyph-overhang margins make a caption 7 px wider than its extent in Segoe UI 9 pt (#653). |
@@ -12538,6 +12541,20 @@ A printer and how to print on it — the marshalled form of `PrinterSettings`.
 | `ToPage` | `int ToPage { get; init; }` | The last page under `SomePages`. |
 | `ApplyTo` | `void ApplyTo(PrinterSettings settings)` | Writes the choice into `settings`. |
 | `From` | `static PrinterChoice From(PrinterSettings settings)` | The settings' current values. |
+
+#### `SystemIcon`
+
+The icons `SystemIcons` offers, which a backend loads from the platform (`GetSystemIcon`). `Asterisk`, `Exclamation` and `Hand` are the older names of `Information`, `Warning` and `Error`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Application` | `0` | The default application icon (Win32 `IDI_APPLICATION`). |
+| `Error` | `1` | The error icon (Win32 `IDI_HAND`). |
+| `Question` | `2` | The question icon (Win32 `IDI_QUESTION`). |
+| `Warning` | `3` | The warning icon (Win32 `IDI_EXCLAMATION`). |
+| `Information` | `4` | The information icon (Win32 `IDI_ASTERISK`). |
+| `WinLogo` | `5` | The operating system's logo (Win32 `IDI_WINLOGO`). |
+| `Shield` | `6` | The administrator shield (Win32 `IDI_SHIELD`). |
 
 #### `TaskDialogButtonContent`
 
@@ -13088,7 +13105,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`ControlGraphics`](#controlgraphics) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`FillMode`](#fillmode) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`PatternWrap`](#patternwrap) · [`PixelPattern`](#pixelpattern) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeParts`](#themeparts) · [`ThemeResource`](#themeresource)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`ControlGraphics`](#controlgraphics) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`FillMode`](#fillmode) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`PatternWrap`](#patternwrap) · [`PixelPattern`](#pixelpattern) · [`SystemIcons`](#systemicons) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeParts`](#themeparts) · [`ThemeResource`](#themeresource)
 
 #### `AnimatedImage`
 
@@ -13525,6 +13542,24 @@ What `FillPath` fills with: a picture of straight-alpha 0xAARRGGBB pixels, row b
 | `Wrap` | `PatternWrap Wrap { get; }` | How the pattern repeats beyond its pixels. |
 | `Sample` | `int Sample(double u, double v)` | The pattern's colour at the point (`u`, `v`) of its own space, wrapped as `Wrap` says; transparent outside a clamped pattern. |
 | `WriteRepeatedTile` | `ValueTuple<int, int> WriteRepeatedTile(Span<int> into)` | The tile a native pattern repeats plainly to show this one: its own pixels, or for a mirrored wrap the 2 × 1, 1 × 2 or 2 × 2 block of the tile and its mirror images. Writes it into `into` (straight alpha) and returns its size. |
+
+#### `SystemIcons`
+
+The platform's standard icons, as `System.Drawing.SystemIcons` offers them: each is the platform's own picture — Win32 `LoadIcon`, the GTK icon theme, the Cocoa system images — at the system icon size (32 pixels square). A backend without one gets a themed glyph drawn in the same colours as the owner-drawn message box. The images are shared: one per icon and backend, so do not dispose them.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Size` | `const int Size` | The side of a system icon, in pixels: the Win32 `SM_CXICON` default. |
+| `Application` | `static IImage Application { get; }` | The default application icon. |
+| `Asterisk` | `static IImage Asterisk { get; }` | The information icon; the older name of `Information`. |
+| `Error` | `static IImage Error { get; }` | The error icon. |
+| `Exclamation` | `static IImage Exclamation { get; }` | The warning icon; the older name of `Warning`. |
+| `Hand` | `static IImage Hand { get; }` | The error icon; the older name of `Error`. |
+| `Information` | `static IImage Information { get; }` | The information icon. |
+| `Question` | `static IImage Question { get; }` | The question icon. |
+| `Shield` | `static IImage Shield { get; }` | The administrator shield. |
+| `Warning` | `static IImage Warning { get; }` | The warning icon. |
+| `WinLogo` | `static IImage WinLogo { get; }` | The operating system's logo (on GTK the desktop's own, on Cocoa the computer). |
 
 #### `TextImageRelation`
 

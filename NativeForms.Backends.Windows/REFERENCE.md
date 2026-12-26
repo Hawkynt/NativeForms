@@ -63,6 +63,7 @@ Implements `IPlatformBackend`.
 | `GetMouseButtons` | `MouseButtons GetMouseButtons()` |  |
 | `GetScreenSize` | `Size GetScreenSize()` |  |
 | `GetScreens` | `IReadOnlyList<ScreenInfo> GetScreens()` |  |
+| `GetSystemIcon` | `IImage GetSystemIcon(SystemIcon icon, int size)` |  |
 | `GetSystemMetric` | `int? GetSystemMetric(SystemMetric metric)` |  |
 | `HandledFileDialogFlags` | `FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options)` |  |
 | `MeasureLabelText` | `Size MeasureLabelText(string text, Font font)` |  |

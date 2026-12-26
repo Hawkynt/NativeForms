@@ -7052,8 +7052,6 @@ TesterVB/MainForm.Designer.cs | this.label8.Text | Mapped | 1
 TesterVB/MainForm.Designer.cs | this.label8.TextAlign | Mapped | 1
 TesterVB/MainForm.Designer.vb | MainForm() | Adjusted | 1
 TesterVB/MainForm.cs | Button.UseVisualStyleBackColor | Adjusted | 22
-TesterVB/MainForm.cs | CS0751 | NeedsAttention | 1
-TesterVB/MainForm.cs | CS0759 | NeedsAttention | 1
 TesterVB/MainForm.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/MainForm.vb | button1.Click | Adjusted | 1
 TesterVB/MainForm.vb | button10.Click | Adjusted | 1
