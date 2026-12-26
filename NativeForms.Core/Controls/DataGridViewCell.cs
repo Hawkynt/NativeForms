@@ -95,6 +95,22 @@ public sealed class DataGridViewCell : IEquatable<DataGridViewCell> {
     set => this.DataGridView.SetCellViewReadOnly(this.ColumnIndex, this.RowIndex, value);
   }
 
+  /// <summary>The type of the control the cell edits in, as WinForms' <c>EditType</c>: the text box editing control for a
+  /// text cell, the combo box editing control for a combo box cell, the up-down or time picker for those kinds;
+  /// <see langword="null"/> for a cell that edits in a popup, a dialog or not at all.</summary>
+  public Type? EditType => this.OwningColumn.Kind switch {
+    DataGridViewColumnKind.Text => typeof(DataGridViewTextBoxEditingControl),
+    DataGridViewColumnKind.MaskedText => typeof(MaskedTextBox),
+    DataGridViewColumnKind.ComboBox => typeof(DataGridViewComboBoxEditingControl),
+    DataGridViewColumnKind.NumericUpDown => typeof(NumericUpDown),
+    DataGridViewColumnKind.DomainUpDown => typeof(DomainUpDown),
+    DataGridViewColumnKind.TimePicker => typeof(TimePicker),
+    _ => null,
+  };
+
+  /// <summary>Whether this cell edits now.</summary>
+  public bool IsInEditMode => this.DataGridView.IsEditingCell(this.ColumnIndex, this.RowIndex);
+
   /// <inheritdoc/>
   public bool Equals(DataGridViewCell? other)
       => other is not null && ReferenceEquals(other.DataGridView, this.DataGridView) && other.ColumnIndex == this.ColumnIndex && other.RowIndex == this.RowIndex;

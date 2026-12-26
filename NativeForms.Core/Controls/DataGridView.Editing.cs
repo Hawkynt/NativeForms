@@ -454,6 +454,23 @@ public partial class DataGridView {
       this.OnCellValidated(new(rowIndex, columnIndex));
   }
 
+  internal bool IsEditingCell(int columnIndex, int rowIndex) => _editRowIndex == rowIndex && _editColumnIndex == columnIndex && rowIndex >= 0;
+
+  /// <summary>Whether the current cell edits, as WinForms' <c>IsCurrentCellInEditMode</c>: <see cref="IsEditing"/>.</summary>
+  public bool IsCurrentCellInEditMode => this.IsEditing;
+
+  /// <summary>Marks the edited cell's value changed or not, as a custom editor tells WinForms' grid: raises
+  /// <see cref="CurrentCellDirtyStateChanged"/> when <see cref="IsCurrentCellDirty"/> flips. Does nothing while no cell
+  /// edits.</summary>
+  /// <param name="dirty">Whether the value changed.</param>
+  public void NotifyCurrentCellDirty(bool dirty) {
+    if (!this.IsEditing || _editDirty == dirty)
+      return;
+
+    _editDirty = dirty;
+    this.OnCurrentCellDirtyStateChanged(EventArgs.Empty);
+  }
+
   /// <summary>
   /// Hands a freshly hosted editor and the cell's inherited style to <see cref="EditingControlShowing"/>, then gives
   /// the editor the style's set font, colours and (for a text box) the alignment, as WinForms' editing controls take
@@ -468,6 +485,11 @@ public partial class DataGridView {
       var e = new DataGridViewEditingControlShowingEventArgs(editor, style);
       this.OnEditingControlShowing(e);
       style = e.CellStyle;
+    }
+
+    if (editor is IDataGridViewEditingControl editing) {
+      editing.ApplyCellStyleToEditingControl(style with { Alignment = style.Alignment ?? column.Alignment });
+      return;
     }
 
     if (style.Font is { } font)

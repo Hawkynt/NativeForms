@@ -39,6 +39,28 @@ public class DataGridViewComboBoxEditingControl : ComboBox, IDataGridViewEditing
   /// <summary>A drop-down list has no text to select: nothing to do, as in WinForms.</summary>
   public void PrepareEditingControlForEdit(bool selectAll) { }
 
+  /// <summary>Takes the cell's font and colours.</summary>
+  public void ApplyCellStyleToEditingControl(DataGridViewCellStyle dataGridViewCellStyle) {
+    if (dataGridViewCellStyle.Font is { } font)
+      this.Font = font;
+    if (!dataGridViewCellStyle.BackColor.IsEmpty)
+      this.BackColor = System.Drawing.Color.FromArgb(255, dataGridViewCellStyle.BackColor);
+    if (!dataGridViewCellStyle.ForeColor.IsEmpty)
+      this.ForeColor = dataGridViewCellStyle.ForeColor;
+  }
+
+  /// <summary>The list keeps the keys that move its selection, as WinForms' combo box editing control: Up, Down,
+  /// Page Up, Page Down, Home, End and F4.</summary>
+  public bool EditingControlWantsInputKey(Keys keyData, bool dataGridViewWantsInputKey)
+      => (keyData & Keys.KeyCode) is Keys.Up or Keys.Down or Keys.PageUp or Keys.PageDown or Keys.Home or Keys.End or Keys.F4
+        || !dataGridViewWantsInputKey;
+
+  /// <inheritdoc/>
+  public Cursor EditingPanelCursor => Cursors.Default;
+
+  /// <inheritdoc/>
+  public bool RepositionEditingControlOnValueChange => false;
+
   /// <inheritdoc/>
   protected override void OnSelectedIndexChanged(EventArgs e) {
     if (this.EditingControlDataGridView is not null)

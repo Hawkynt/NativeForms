@@ -488,7 +488,7 @@ public partial class DataGridView {
       var index = rows[i];
       var item = this.Items[index];
       if (this.GetHandler(_userDeletingRowEvent) is not null) {
-        var e = new DataGridViewRowCancelEventArgs(index, item);
+        var e = new DataGridViewRowCancelEventArgs(this, index, item);
         this.OnUserDeletingRow(e);
         if (e.Cancel)
           continue;

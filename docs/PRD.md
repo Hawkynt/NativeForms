@@ -1275,7 +1275,11 @@ strategy (may differ per platform; note exceptions inline).
         [x] a text cell edits in a `DataGridViewTextBoxEditingControl`, WinForms' `IDataGridViewEditingControl` over a
         `TextBox` (#715, `DataGridViewEditingControlTests`); [x] a combo box cell's edit hands out a
         `DataGridViewComboBoxEditingControl` whose selection follows the popup's pick (#715,
-        `DataGridViewComboBoxEditingControlTests`); [x] `DataGridViewColumn.HeaderCell` and `DataGridViewRow.HeaderCell`,
+        `DataGridViewComboBoxEditingControlTests`); [x] the editing controls' `ApplyCellStyleToEditingControl`,
+        `EditingControlWantsInputKey`, `EditingPanelCursor` and `RepositionEditingControlOnValueChange`,
+        `IsCurrentCellInEditMode`, `NotifyCurrentCellDirty`, `Rows.SharedRow`, `DataGridViewRowCancelEventArgs.Row`,
+        `AutoResizeRowHeadersWidth` and a cell's `EditType`/`IsInEditMode` (#715, `DataGridViewCorpusMembersTests`);
+        [x] `DataGridViewColumn.HeaderCell` and `DataGridViewRow.HeaderCell`,
         views with the header's value, tip, style, menu and tag, the sort glyph, the row header's painted value, and
         `ColumnHeaderCellChanged`/`RowHeaderCellChanged` (#715, `DataGridViewHeaderCellTests`); [x] `RowStateChanged`,
         `ColumnStateChanged` and `CellStateChanged` report `Selected` for what a selection change deselected and selected
