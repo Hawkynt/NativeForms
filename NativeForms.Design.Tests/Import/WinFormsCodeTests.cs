@@ -64,7 +64,7 @@ internal sealed class WinFormsCodeTests {
           }
           void PaintHeader(object sender, PaintEventArgs e) {
             using var brush = new SolidBrush(grid.ColumnHeadersDefaultCellStyle.BackColor);
-            e.Graphics.FillRectangle(brush, grid.GetCellDisplayRectangle(0, -1, true));
+            e.Graphics.FillRectangle(brush, grid.EditingPanel.Bounds);
           }
         }
         """,

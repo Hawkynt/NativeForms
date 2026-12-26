@@ -1286,6 +1286,10 @@ strategy (may differ per platform; note exceptions inline).
         `EditingControlWantsInputKey`, `EditingPanelCursor` and `RepositionEditingControlOnValueChange`,
         `IsCurrentCellInEditMode`, `NotifyCurrentCellDirty`, `Rows.SharedRow`, `DataGridViewRowCancelEventArgs.Row`,
         `AutoResizeRowHeadersWidth` and a cell's `EditType`/`IsInEditMode` (#715, `DataGridViewCorpusMembersTests`);
+        [x] `HitTest` with `HitTestInfo`, `GetCellDisplayRectangle`/`GetRowDisplayRectangle`/`GetColumnDisplayRectangle`,
+        `DisplayedRowCount`/`DisplayedColumnCount`, `FirstDisplayedScrollingRowIndex`/`…ColumnIndex`/`…ColumnHiddenWidth`,
+        `FirstDisplayedCell`, `HorizontalScrollingOffset`/`VerticalScrollingOffset`, `InvalidateCell`/`Row`/`Column` and
+        `UpdateCellValue`/`UpdateCellErrorText`/`UpdateRowErrorText`/`UpdateRowHeightInfo` (#715, `DataGridViewDisplayTests`);
         [x] `DataGridViewColumn.HeaderCell` and `DataGridViewRow.HeaderCell`,
         views with the header's value, tip, style, menu and tag, the sort glyph, the row header's painted value, and
         `ColumnHeaderCellChanged`/`RowHeaderCellChanged` (#715, `DataGridViewHeaderCellTests`); [x] `RowStateChanged`,
