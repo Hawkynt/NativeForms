@@ -2584,6 +2584,9 @@ every change:
   `LinkLabel.UseMnemonic`, `ImeMode`), or one a placeholder cannot take (`chart1.Palette`, `BeginInit`). Each
   moves to `partial void OnUnsupportedWinFormsMembers()` in the code-behind, under `#if WINFORMS_ORIGINAL`.
   The form compiles, the code is kept, and the report says where it went (`MainForm.cs:31`).
+  The same assignment of a dropped setting in the code-behind (`grid.ImeMode = ImeMode.Disable;` in a user
+  control's constructor) goes, and the report keeps it as adjusted; one whose receiver or value calls or
+  creates something stays for the compiler check to report.
 - **Code-behind** statements that use what a placeholder or a missing component lacks
   (`chart1.Series.Clear()`) stay where they are, under `#if WINFORMS_ORIGINAL`, and the report lists them as
   needing attention. That includes a statement that only names a missing component (`Show(printDialog1)`).

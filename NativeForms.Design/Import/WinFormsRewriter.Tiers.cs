@@ -69,6 +69,34 @@ internal sealed partial class WinFormsRewriter {
     return this.ThirdPartyOwner(receiver) ?? this.Owner(receiver);
   }
 
+  /// <summary>
+  /// Whether the statement assigns a property the mapping drops (#626: <c>DataGridView.ImeMode</c> in a user
+  /// control's constructor), so it goes and the report keeps it, as InitializeComponent's do. A receiver or value
+  /// that may have side effects (a call, a creation) keeps the statement for the compiler check to report.
+  /// </summary>
+  private bool IsDroppedAssignment(ExpressionStatementSyntax statement) {
+    if (statement.Expression is not AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: var left, Right: var value }
+        || Member(left) is not var (receiver, name, node)
+        || receiver is not null && !IsPure(receiver) || !IsPure(value))
+      return false;
+
+    var symbol = model.GetSymbolInfo(node).Symbol;
+    if (symbol is not (null or IPropertySymbol { IsStatic: false }) || symbol?.ContainingType?.ContainingNamespace?.ToDisplayString() is { } declared && declared != Forms
+        || this.TierOwner(receiver, node, symbol) is not { } owner || Mapping.FindProperty(owner, name) is not { Kind: WinFormsMemberKind.Drop } map)
+      return false;
+
+    this.Record(statement, $"{Simple(owner)}.{name}", "Dropped: " + (map.Note ?? "NativeForms has no such setting."));
+    return true;
+
+    static bool IsPure(ExpressionSyntax expression) => expression.DescendantNodesAndSelf().All(static n => n
+      is LiteralExpressionSyntax or IdentifierNameSyntax or MemberAccessExpressionSyntax or QualifiedNameSyntax or AliasQualifiedNameSyntax
+      or ThisExpressionSyntax or BaseExpressionSyntax or ParenthesizedExpressionSyntax or CastExpressionSyntax or PredefinedTypeSyntax
+      or BinaryExpressionSyntax or DefaultExpressionSyntax or TypeOfExpressionSyntax or GenericNameSyntax or TypeArgumentListSyntax
+      or PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.UnaryMinusExpression or (int)SyntaxKind.LogicalNotExpression or (int)SyntaxKind.BitwiseNotExpression });
+
+    static string Simple(string type) => type[(type.LastIndexOf('.') + 1)..];
+  }
+
   /// <summary>A statement that uses a Translate member, as the statements its rule makes, or <see langword="null"/> to leave it as it is.</summary>
   private string[]? TranslateStatement(ExpressionStatementSyntax statement) {
     switch (statement.Expression) {
