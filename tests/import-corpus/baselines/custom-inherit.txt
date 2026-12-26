@@ -70,7 +70,6 @@ CaptionLabel.cs | Description | Adjusted | 1
 CaptionLabel.cs | Font | Adjusted | 1
 CaptionLabel.cs | System.Windows.Forms | Adjusted | 1
 CaptionLabel.cs | ToolboxItem | Adjusted | 1
-EditForm.Designer.cs | CS1061 | NeedsAttention | 2
 EditForm.Designer.cs | Dispose | Adjusted | 1
 EditForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
 EditForm.Designer.cs | Form.ClientSize | Same | 1
