@@ -1365,10 +1365,8 @@ DataGridViewInVirtualModeTest.Designer.cs | this.personNameColumn | Adjusted | 1
 DataGridViewInVirtualModeTest.Designer.cs | this.personNameColumn.HeaderText | Mapped | 1
 DataGridViewInVirtualModeTest.Designer.cs | this.personNameColumn.Name | Mapped | 1
 DataGridViewInVirtualModeTest.cs | CS0246 | NeedsAttention | 4
-DataGridViewInVirtualModeTest.cs | CS1061 | NeedsAttention | 7
+DataGridViewInVirtualModeTest.cs | CS1061 | NeedsAttention | 4
 DataGridViewInVirtualModeTest.cs | DesignerCategory | Adjusted | 1
-DataGridViewInVirtualModeTest.cs | dataGridView1_CellValueNeeded | NeedsAttention | 1
-DataGridViewInVirtualModeTest.cs | dataGridView1_CellValuePushed | NeedsAttention | 1
 DataGridViewTest.Designer.cs | Button.Anchor | Convert | 2
 DataGridViewTest.Designer.cs | Button.AutoSize | Same | 2
 DataGridViewTest.Designer.cs | Button.Click | Same | 2

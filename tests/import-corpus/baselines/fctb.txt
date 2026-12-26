@@ -4231,7 +4231,7 @@ Tester/OpenTypeFontSample.cs | System.Windows.Forms | Adjusted | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.tsFiles)).BeginInit | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.tsFiles)).EndInit | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | CS0246 | NeedsAttention | 4
-Tester/PowerfulCSharpEditor.Designer.cs | CS1061 | NeedsAttention | 5
+Tester/PowerfulCSharpEditor.Designer.cs | CS1061 | NeedsAttention | 4
 Tester/PowerfulCSharpEditor.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ColumnHeadersVisible | Adjusted | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Columns.AddRange | Adjusted | 1
@@ -4242,6 +4242,7 @@ Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.AllowUserToResizeRows | S
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.BackgroundColor | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.BorderStyle | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.CellMouseClick | Same | 1
+Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.CellValueNeeded | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.Dock | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.GridColor | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | DataGridView.Location | Same | 1
@@ -4872,7 +4873,6 @@ Tester/PowerfulCSharpEditor.cs | ShowReplaceDialog | Adjusted | 1
 Tester/PowerfulCSharpEditor.cs | System.Windows.Forms | Adjusted | 1
 Tester/PowerfulCSharpEditor.cs | TextChangedDelayed | Adjusted | 1
 Tester/PowerfulCSharpEditor.cs | Zoom | Adjusted | 1
-Tester/PowerfulCSharpEditor.cs | dgvObjectExplorer_CellValueNeeded | NeedsAttention | 1
 Tester/PowerfulCSharpEditor.resx | btInvisibleChars.Image | Adjusted | 1
 Tester/PowerfulCSharpEditor.resx | btShowFoldingLines.Image | Adjusted | 1
 Tester/PowerfulCSharpEditor.resx | btZoom.Image | Adjusted | 1
@@ -7201,7 +7201,7 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | ((System.ComponentModel.ISupportInit
 TesterVB/PowerfulCSharpEditor.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.tsFiles).EndInit | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | CS0234 | NeedsAttention | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | CS0246 | NeedsAttention | 3
-TesterVB/PowerfulCSharpEditor.Designer.cs | CS1061 | NeedsAttention | 5
+TesterVB/PowerfulCSharpEditor.Designer.cs | CS1061 | NeedsAttention | 4
 TesterVB/PowerfulCSharpEditor.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ColumnHeadersVisible | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Columns.AddRange | Adjusted | 1
@@ -7212,6 +7212,7 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.AllowUserToResizeRows |
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.BackgroundColor | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.BorderStyle | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.CellMouseClick | Same | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.CellValueNeeded | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.Dock | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.GridColor | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | DataGridView.Location | Same | 1
@@ -7754,7 +7755,6 @@ TesterVB/PowerfulCSharpEditor.cs | ShowFindDialog | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.cs | ShowFoldingLines | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.cs | ShowReplaceDialog | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.cs | System.Windows.Forms | Adjusted | 1
-TesterVB/PowerfulCSharpEditor.cs | dgvObjectExplorer_CellValueNeeded | NeedsAttention | 1
 TesterVB/PowerfulCSharpEditor.resx | btInvisibleChars.Image | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.resx | btShowFoldingLines.Image | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.resx | copyToolStripButton.Image | Adjusted | 1
