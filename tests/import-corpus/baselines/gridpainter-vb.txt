@@ -6,7 +6,6 @@ Dir2Mnu.cs | CS1061 | NeedsAttention | 3
 Dir2Mnu.cs | MenuItem.MenuItems | Adjusted | 1
 Dir2Mnu.cs | Strings | Adjusted | 1
 Dir2Mnu.cs | System.Windows.Forms | Adjusted | 1
-DirectoryDialog.cs | CS0246 | NeedsAttention | 1
 DirectoryDialog.cs | System.Windows.Forms | Adjusted | 1
 DirectoryDialog.vb | Declare CoTaskMemFree | Mapped | 1
 DirectoryDialog.vb | Declare SHBrowseForFolder | NeedsAttention | 1
