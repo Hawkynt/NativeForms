@@ -1133,6 +1133,9 @@ strategy (may differ per platform; note exceptions inline).
         "Drag and Drop", "Cut", "Paste", "Unknown" as WinForms names the Rich Edit `UNDONAMEID`s). Win32 asks the
         rich edit (`EM_CANREDO`, `EM_REDO`, `EM_GETUNDONAME`, `EM_GETREDONAME`); GTK and Cocoa answer from the
         core's one-level buffer, which can redo the edit an `Undo` took back until the next edit
+  - [x] `Find` (#766): all seven WinForms overloads with `RichTextBoxFinds` (`MatchCase`, `WholeWord`,
+        `Reverse`, `NoHighlight`), the `EM_FINDTEXT` range rules (an empty range searches everything) and the
+        character-set scan; searched in the core over `Text`, so every backend answers alike
 
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,

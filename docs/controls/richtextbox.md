@@ -55,6 +55,8 @@ var rtf = editor.Rtf;                        // the whole document as RTF
 |---|---|
 | `CanRedo` / `Redo()` | Whether there is an undone edit to repeat, and repeating it. Win32 uses the rich edit's history; GTK and Cocoa the core's one level: the edit `Undo` took back can be redone until the next edit. |
 | `UndoActionName` / `RedoActionName` | What `Undo` would take back / `Redo` would repeat: "Typing", "Delete", "Drag and Drop", "Cut", "Paste" or "Unknown"; empty while there is none. |
+| `Find(string)` / `Find(string, RichTextBoxFinds)` / `Find(string, int, RichTextBoxFinds)` / `Find(string, int, int, RichTextBoxFinds)` | Searches the text, or `start` up to `end` (-1: the end; an empty range: everything), and returns the match's index or -1. Case is ignored unless `MatchCase`; `WholeWord` wants non-word characters around it; `Reverse` finds the last match; the match is selected unless `NoHighlight`. Searched in the core over `Text`, identical on every backend. |
+| `Find(char[])` / `Find(char[], int)` / `Find(char[], int, int)` | The index of the first character from the set, or -1; the selection stays. |
 
 ### Events
 
@@ -87,4 +89,6 @@ Inherits the members of [`TextBox`](textbox.md) and the common members of [`Cont
 - **`SelectionAlignment` is a `ContentAlignment`**, not WinForms' `HorizontalAlignment`; only its horizontal component is meaningful.
 - **The `Selection…` getters return the last value written**, not the state under the caret — they are write-through commands, effective only while realized (see Notes).
 - `LinkClicked` matches WinForms; no `Find`, no `LoadFile`/`SaveFile` yet.
+- `LinkClicked` matches WinForms; there is no `SelectionIndent`/`SelectionHangingIndent`, no `LoadFile`/`SaveFile` yet.
+- **`Find` with `WholeWord`** counts letters, digits and `_` as word characters; Rich Edit's own word-break table is not documented in that detail.
 - **No `ImeChange`**: only Rich Edit 1.0 ever raised it, and the importer drops it.
