@@ -953,6 +953,20 @@ public abstract partial class Control : IWin32Window {
   public virtual Rectangle ClientRectangle => new(0, 0, this.Width, this.Height);
 
   /// <summary>
+  /// The size of the client area, <see cref="ClientRectangle"/>'s size, as <c>System.Windows.Forms.Control.ClientSize</c>.
+  /// Setting it resizes the control so its client area gets that size; the location stays. A control's client area
+  /// is its whole size, so on a control this is <see cref="Size"/>; a <see cref="Form"/> has its own.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public virtual Size ClientSize {
+    get => this.ClientRectangle.Size;
+    set {
+      var client = this.ClientRectangle.Size;
+      this.Size = new(value.Width + this.Width - client.Width, value.Height + this.Height - client.Height);
+    }
+  }
+
+  /// <summary>
   /// The client rectangle available to content: the full client area deflated by
   /// <see cref="Padding"/>. Containers with chrome of their own (a <see cref="GroupBox"/> frame)
   /// deflate further.

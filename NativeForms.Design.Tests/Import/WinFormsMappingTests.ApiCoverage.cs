@@ -223,10 +223,10 @@ internal sealed partial class WinFormsMappingTests {
       using System.Drawing;
       using System.Windows.Forms;
 
-      class Settings : UserControl {
+      class Settings : Form {
         void Fit(Label label) {
-          ClientSize = new Size(200, 100);
-          var size = label?.ClientSize;
+          SelectNextControl(label, true, true, true, true);
+          label?.SelectNextControl(null, true, true, true, true);
         }
       }
       """;
@@ -235,14 +235,15 @@ internal sealed partial class WinFormsMappingTests {
 
     var weights = Weigh(all, Uses(new Dictionary<string, string[]> { ["sample"] = [.. WinFormsApiUses.Rows("App.csproj", uses)] }));
 
-    var clientSize = RowOf(Api, Forms + "Control", "ClientSize");
+    const string member = "SelectNextControl(Control, bool, bool, bool, bool)";
+    var select = RowOf(Api, Forms + "Control", member);
     Assert.Multiple(() => {
-      Assert.That(uses, Does.ContainKey($"{Forms}Control.ClientSize").WithValue(2));
-      Assert.That(uses, Does.ContainKey($"{Forms}Control.ClientSize on {Forms}UserControl").WithValue(1));
-      Assert.That(uses, Does.ContainKey($"{Forms}Control.ClientSize on {Forms}Label").WithValue(1));
-      Assert.That(clientSize.Status, Is.EqualTo(Status.Missing));
-      Assert.That(clientSize.On, Does.Contain(Forms + "UserControl").And.Not.Contain(Forms + "Label"));
-      Assert.That(weights[clientSize.Key].Count, Is.EqualTo(1), "only the use on the label is missing");
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.{member}").WithValue(2));
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.{member} on {Forms}Form").WithValue(1));
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.{member} on {Forms}Label").WithValue(1));
+      Assert.That(select.Status, Is.EqualTo(Status.Missing));
+      Assert.That(select.On, Does.Contain(Forms + "Form").And.Not.Contain(Forms + "Label"));
+      Assert.That(weights[select.Key].Count, Is.EqualTo(1), "only the use on the label is missing");
       Assert.That(weights[ThroughDerived].Count, Is.EqualTo(1));
     });
   }
