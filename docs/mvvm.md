@@ -397,7 +397,8 @@ box.DataBindings.Add(new Binding("Text", source, "Beverage") {
 });
 ```
 
-That is what the WinForms importer writes when Roslyn knows the data source's item type — so a converted form
+The name-based `Add` takes them too (`memberPath:`, `propertyMember:`) and returns the binding. That is what the
+WinForms importer writes when Roslyn knows the data source's item type — so a converted form
 binds a `DataTable` column, or any class, with no lookup at run time — and where it does not, it marks the
 project's classes on the path `[Bindable]` (and partial). A name that resolves nowhere throws
 `ArgumentException` at the `Add` that named it.

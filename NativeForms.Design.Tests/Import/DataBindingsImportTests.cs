@@ -155,6 +155,51 @@ internal sealed class DataBindingsImportTests {
   }
 
   [Test]
+  public void A_binding_used_as_a_value_gets_compiled_members_too() {
+    // #626: DataBindings.Add returns the binding; used as a value it keeps the call and passes the compiled members.
+    const string code = """
+      using System.Windows.Forms;
+      namespace Store;
+      public class Order {
+        public decimal Price { get; set; } = 2.5m;
+        public string Note { get; set; } = "rush";
+      }
+      public partial class Till : Form {
+        public readonly Order Order = new();
+        public readonly TextBox Price = new();
+        public readonly TextBox Note = new();
+        public Binding Priced;
+        public Till() {
+          Controls.Add(Price);
+          Controls.Add(Note);
+          Priced = BindPrice();
+          var named = Note.DataBindings.Add("AccessibleName", Order, "Note");
+        }
+        private Binding BindPrice() => Price.DataBindings.Add("Text", Order, "Price", true, DataSourceUpdateMode.OnPropertyChanged);
+      }
+      """;
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> { ["Till.cs"] = code }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Till.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty, result.Report.ToMarkdown());
+      Assert.That(converted, Does.Contain("Price.DataBindings.Add(\"Text\", Order, \"Price\", true, global::Hawkynt.NativeForms.DataSourceUpdateMode.OnPropertyChanged, memberPath: [global::Hawkynt.NativeForms.BindableMember.Create(\"Price\", static (global::Store.Order o) => o.Price, static (o, v) => o.Price = v)])"), converted);
+      Assert.That(converted, Does.Contain("propertyMember: global::Hawkynt.NativeForms.BindableMember.Create(\"AccessibleName\""), converted);
+    });
+
+    var till = Run(result.Files, "Store.Till");
+    var price = (TextBox)Public(till, "Price")!;
+    var note = (TextBox)Public(till, "Note")!;
+    var priced = (Binding)Public(till, "Priced")!;
+    Assert.Multiple(() => {
+      Assert.That(price.Text, Is.EqualTo("2.5"));
+      Assert.That(note.AccessibleName, Is.EqualTo("rush"));
+      Assert.That(priced.MemberPath, Has.Count.EqualTo(1), "the returned binding carries the compiled members");
+      Assert.That(priced.BindableComponent, Is.SameAs(price));
+    });
+  }
+
+  [Test]
   public void What_stays_unknown_is_reported_with_its_line() {
     var result = Convert();
     var attention = result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention && i.File == "Shop.cs").ToList();

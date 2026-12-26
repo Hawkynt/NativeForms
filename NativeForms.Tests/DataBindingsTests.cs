@@ -730,4 +730,25 @@ internal sealed class DataBindingsTests {
       Assert.That(box.DataBindings, Is.Empty);
     });
   }
+
+  [Test]
+  public void Add_by_name_takes_compiled_members_and_returns_the_binding() {
+    var table = new DataTable();
+    table.Columns.Add("Beverages");
+    table.Rows.Add("coffee");
+    var box = new TextBox();
+    var form = new Form();
+    form.Controls.Add(box);
+    var member = BindableMember.Create("Beverages", static (DataRowView o) => o["Beverages"], static (o, v) => o["Beverages"] = v);
+    var accessible = BindableMember.Create("AccessibleName", static (TextBox c) => c.AccessibleName, static (c, v) => c.AccessibleName = v);
+
+    var binding = box.DataBindings.Add("AccessibleName", table, "Beverages", memberPath: [member], propertyMember: accessible);
+
+    Assert.Multiple(() => {
+      Assert.That(box.AccessibleName, Is.EqualTo("coffee"));
+      Assert.That(binding.MemberPath, Is.EqualTo(new[] { member }));
+      Assert.That(binding.PropertyMember, Is.SameAs(accessible));
+      Assert.That(box.DataBindings, Is.EqualTo(new[] { binding }));
+    });
+  }
 }

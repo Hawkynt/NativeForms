@@ -187,15 +187,26 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
-  /// A <c>DataBindings.Add(name, source, member, …)</c> whose result is used: it stays a call by name, so what
-  /// the run-time lookup cannot find is reported.
+  /// A <c>DataBindings.Add(name, source, member, …)</c> whose result is used (an expression body, a local, a
+  /// return): it stays the call that returns the binding, with its compiled members as the <c>memberPath</c> and
+  /// <c>propertyMember</c> arguments; <see langword="null"/> when there are none to pass, or it is a statement.
   /// </summary>
-  private void DataBindingValue(InvocationExpressionSyntax invocation) {
+  private InvocationExpressionSyntax? DataBindingValue(InvocationExpressionSyntax invocation) {
     if (invocation.Parent is ExpressionStatementSyntax || DataBindingsAdd(invocation, model) is not var (control, arguments))
-      return;
+      return null;
 
-    if (this.CompiledBinding(invocation, control, arguments, apply: false).Count > 0)
-      this.Record(invocation, "DataBindings.Add", "The binding is used as a value, so it stays a call by name, and its members need compiled members (MemberPath, PropertyMember) the call cannot take; add a new Binding with them instead.", MigrationOutcome.NeedsAttention);
+    var members = this.CompiledBinding(invocation, control, arguments);
+    if (members.Count == 0)
+      return null;
+
+    var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(invocation)!;
+    // MemberPath = […] and PropertyMember = … as the named arguments memberPath: […] and propertyMember: ….
+    var passed = members.Select(static m => {
+      var split = m.IndexOf(" = ", StringComparison.Ordinal);
+      return $"{char.ToLowerInvariant(m[0])}{m[1..split]}: {m[(split + 3)..]}";
+    });
+    var list = visited.ArgumentList.ToString();
+    return visited.WithArgumentList(ParseArgumentList($"{list[..^1]}, {string.Join(", ", passed)})").WithTriviaFrom(visited.ArgumentList));
   }
 
   /// <summary><c>new Binding(…)</c> with its compiled members as an initializer, or <see langword="null"/> to keep it as it is.</summary>
@@ -213,7 +224,7 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>The <c>MemberPath</c> and <c>PropertyMember</c> initializers a binding gets; what stays to the run-time lookup is recorded.</summary>
-  private List<string> CompiledBinding(SyntaxNode node, ExpressionSyntax? control, SeparatedSyntaxList<ArgumentSyntax> arguments, bool apply = true) {
+  private List<string> CompiledBinding(SyntaxNode node, ExpressionSyntax? control, SeparatedSyntaxList<ArgumentSyntax> arguments) {
     List<string> members = [];
     var where = node is InvocationExpressionSyntax ? "DataBindings.Add" : "Binding";
     var compilation = (CSharpCompilation)model.Compilation;
@@ -247,7 +258,7 @@ internal sealed partial class WinFormsRewriter {
         this.Record(node, where, $"{controlType.Name}.{property} is not a property the toolkit binds by name, nor one the mapping carries over as it is; bind it with a compiled PropertyMember.", MigrationOutcome.NeedsAttention);
     }
 
-    if (apply && members.Count > 0)
+    if (members.Count > 0)
       this.Record(node, where, "Bound through compiled members, with no lookup at run time.");
     return members;
   }

@@ -3760,6 +3760,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       sample's user control) goes and is reported as adjusted, as `InitializeComponent`'s do; a receiver or
       value with a call or a creation stays for the compiler check. A converted `Program.cs` keeps
       `[STAThread]` unguarded under the SDK's implicit usings (#626, `WinFormsRuntimeApiTests`)
+- [x] `DataBindings.Add` used as a value (an expression body, a local, a return) gets compiled members too (#626):
+      the call that returns the binding stays and passes them as the `memberPath:`/`propertyMember:` arguments the
+      toolkit's name-based `Add` takes (`DataBindingsImportTests`, `DataBindingsTests`)
 - [x] Controls .NET removed convert onto their successors (#468, `WinFormsLegacy`), recognised by name and
       namespace in designer and code-behind: `MainMenu`/`ContextMenu`/`MenuItem` to `MenuStrip`/
       `ContextMenuStrip`/`ToolStripMenuItem` (`Form.Menu` docked with the layout moved down, `Shortcut` to
