@@ -106,98 +106,204 @@ public sealed class GraphicsContainer {
 }
 
 /// <summary>
-/// GDI+'s <c>System.Drawing.Region</c>, kept as a rectangle: clipping to it clips to its bounds. A region made
-/// from a path, or the union of two that do not make a rectangle, is clipped to the box around it.
+/// GDI+'s <c>System.Drawing.Region</c>: a set of disjoint rectangles, combined exactly by <see cref="Intersect(Region)"/>,
+/// <see cref="Union(Region)"/>, <see cref="Exclude(Region)"/>, <see cref="Xor(Region)"/> and
+/// <see cref="Complement(Region)"/>. A region made from a path is the box around it.
 /// </summary>
+/// <remarks>
+/// An infinite region is GDI+'s huge square from -4194304 to 4194304. Clipping to a region clips to its bounds less
+/// the gaps between its rectangles (<see cref="Graphics.SetClip(Region, CombineMode)"/>); filling it fills each one.
+/// </remarks>
 public sealed class Region : IDisposable, ICloneable {
+  /// <summary>GDI+'s infinite region.</summary>
+  private static readonly RectangleF _Huge = new(-4194304, -4194304, 8388608, 8388608);
+
+  private List<RectangleF> _parts = [];
   private bool _infinite;
-  private RectangleF _bounds;
 
   /// <summary>An infinite region.</summary>
-  public Region() => _infinite = true;
+  public Region() => this.MakeInfinite();
 
   /// <summary>The rectangle.</summary>
-  public Region(RectangleF rect) => _bounds = rect;
+  public Region(RectangleF rect) => Add(_parts, rect);
 
   /// <summary>The rectangle.</summary>
-  public Region(Rectangle rect) => _bounds = rect;
+  public Region(Rectangle rect) : this((RectangleF)rect) { }
 
   /// <summary>The box around the path.</summary>
-  public Region(GraphicsPath path) {
-    ArgumentNullException.ThrowIfNull(path);
-    _bounds = path.GetBounds();
-  }
+  public Region(GraphicsPath path) : this((path ?? throw new ArgumentNullException(nameof(path))).GetBounds()) { }
 
   internal bool Infinite => _infinite;
 
-  internal RectangleF Box => _bounds;
+  /// <summary>The bounds of the rectangles; empty when there are none.</summary>
+  internal RectangleF Box {
+    get {
+      if (_parts.Count == 0)
+        return RectangleF.Empty;
+
+      var box = _parts[0];
+      for (var i = 1; i < _parts.Count; ++i)
+        box = RectangleF.Union(box, _parts[i]);
+      return box;
+    }
+  }
+
+  /// <summary>The disjoint rectangles.</summary>
+  internal List<RectangleF> Parts => _parts;
 
   /// <summary>Makes it infinite.</summary>
-  public void MakeInfinite() => (_infinite, _bounds) = (true, RectangleF.Empty);
+  public void MakeInfinite() {
+    _parts.Clear();
+    _parts.Add(_Huge);
+    _infinite = true;
+  }
 
   /// <summary>Makes it empty.</summary>
-  public void MakeEmpty() => (_infinite, _bounds) = (false, RectangleF.Empty);
-
-  /// <summary>Keeps only the part inside <paramref name="rect"/>.</summary>
-  public void Intersect(RectangleF rect) {
-    _bounds = _infinite ? rect : RectangleF.Intersect(_bounds, rect);
+  public void MakeEmpty() {
+    _parts.Clear();
     _infinite = false;
   }
+
+  /// <summary>Keeps only the part inside <paramref name="rect"/>.</summary>
+  public void Intersect(RectangleF rect) => this.Intersect(new Region(rect));
 
   /// <summary>Keeps only the part inside <paramref name="rect"/>.</summary>
   public void Intersect(Rectangle rect) => this.Intersect((RectangleF)rect);
 
   /// <summary>Keeps only the part inside the box around <paramref name="path"/>.</summary>
-  public void Intersect(GraphicsPath path) {
-    ArgumentNullException.ThrowIfNull(path);
-    this.Intersect(path.GetBounds());
-  }
+  public void Intersect(GraphicsPath path) => this.Intersect(new Region(path));
 
   /// <summary>Keeps only the part inside <paramref name="region"/>.</summary>
   public void Intersect(Region region) {
     ArgumentNullException.ThrowIfNull(region);
-    if (!region._infinite)
-      this.Intersect(region._bounds);
+    var result = new List<RectangleF>();
+    foreach (var a in _parts)
+      foreach (var b in region._parts)
+        Add(result, RectangleF.Intersect(a, b));
+    this.Become(result, _infinite && region._infinite);
   }
 
-  /// <summary>Adds <paramref name="rect"/>; the result is the box around both.</summary>
-  public void Union(RectangleF rect) {
-    if (!_infinite)
-      _bounds = _bounds.IsEmpty ? rect : RectangleF.Union(_bounds, rect);
-  }
+  /// <summary>Adds <paramref name="rect"/>.</summary>
+  public void Union(RectangleF rect) => this.Union(new Region(rect));
 
-  /// <summary>Adds <paramref name="rect"/>; the result is the box around both.</summary>
+  /// <summary>Adds <paramref name="rect"/>.</summary>
   public void Union(Rectangle rect) => this.Union((RectangleF)rect);
 
-  /// <summary>Adds <paramref name="region"/>; the result is the box around both.</summary>
+  /// <summary>Adds the box around <paramref name="path"/>.</summary>
+  public void Union(GraphicsPath path) => this.Union(new Region(path));
+
+  /// <summary>Adds <paramref name="region"/>.</summary>
   public void Union(Region region) {
     ArgumentNullException.ThrowIfNull(region);
-    if (region._infinite)
+    if (_infinite || region._infinite) {
       this.MakeInfinite();
-    else
-      this.Union(region._bounds);
+      return;
+    }
+
+    var result = new List<RectangleF>(_parts);
+    result.AddRange(Subtract(region._parts, _parts));
+    this.Become(result, false);
+  }
+
+  /// <summary>Takes <paramref name="rect"/> out.</summary>
+  public void Exclude(RectangleF rect) => this.Exclude(new Region(rect));
+
+  /// <summary>Takes <paramref name="rect"/> out.</summary>
+  public void Exclude(Rectangle rect) => this.Exclude((RectangleF)rect);
+
+  /// <summary>Takes the box around <paramref name="path"/> out.</summary>
+  public void Exclude(GraphicsPath path) => this.Exclude(new Region(path));
+
+  /// <summary>Takes <paramref name="region"/> out.</summary>
+  public void Exclude(Region region) {
+    ArgumentNullException.ThrowIfNull(region);
+    this.Become(Subtract(_parts, region._parts), false);
+  }
+
+  /// <summary>Becomes the part of <paramref name="rect"/> outside it.</summary>
+  public void Complement(RectangleF rect) => this.Complement(new Region(rect));
+
+  /// <summary>Becomes the part of <paramref name="rect"/> outside it.</summary>
+  public void Complement(Rectangle rect) => this.Complement((RectangleF)rect);
+
+  /// <summary>Becomes the part of the box around <paramref name="path"/> outside it.</summary>
+  public void Complement(GraphicsPath path) => this.Complement(new Region(path));
+
+  /// <summary>Becomes the part of <paramref name="region"/> outside it.</summary>
+  public void Complement(Region region) {
+    ArgumentNullException.ThrowIfNull(region);
+    this.Become(Subtract(region._parts, _parts), false);
+  }
+
+  /// <summary>Keeps what exactly one of it and <paramref name="rect"/> covers.</summary>
+  public void Xor(RectangleF rect) => this.Xor(new Region(rect));
+
+  /// <summary>Keeps what exactly one of it and <paramref name="rect"/> covers.</summary>
+  public void Xor(Rectangle rect) => this.Xor((RectangleF)rect);
+
+  /// <summary>Keeps what exactly one of it and the box around <paramref name="path"/> covers.</summary>
+  public void Xor(GraphicsPath path) => this.Xor(new Region(path));
+
+  /// <summary>Keeps what exactly one of it and <paramref name="region"/> covers.</summary>
+  public void Xor(Region region) {
+    ArgumentNullException.ThrowIfNull(region);
+    var result = Subtract(_parts, region._parts);
+    result.AddRange(Subtract(region._parts, _parts));
+    this.Become(result, false);
   }
 
   /// <summary>Moves it.</summary>
   public void Translate(float dx, float dy) {
-    if (!_infinite)
-      _bounds.Offset(dx, dy);
+    if (_infinite)
+      return;
+
+    for (var i = 0; i < _parts.Count; ++i) {
+      var part = _parts[i];
+      part.Offset(dx, dy);
+      _parts[i] = part;
+    }
   }
 
   /// <summary>Moves it.</summary>
   public void Translate(int dx, int dy) => this.Translate((float)dx, dy);
 
+  /// <summary>Maps every rectangle through <paramref name="matrix"/>; under a rotation or shear each becomes the box around it.</summary>
+  public void Transform(Matrix matrix) {
+    ArgumentNullException.ThrowIfNull(matrix);
+    if (_infinite)
+      return;
+
+    var result = new List<RectangleF>(_parts.Count);
+    foreach (var part in _parts)
+      result.AddRange(Subtract([matrix.Value.Bounds(part)], result));
+    this.Become(result, false);
+  }
+
+  /// <summary>Its rectangles, mapped through <paramref name="matrix"/>.</summary>
+  public RectangleF[] GetRegionScans(Matrix matrix) {
+    ArgumentNullException.ThrowIfNull(matrix);
+    var scans = new RectangleF[_parts.Count];
+    for (var i = 0; i < scans.Length; ++i)
+      scans[i] = matrix.Value.Bounds(_parts[i]);
+    return scans;
+  }
+
   /// <summary>Its bounds; an infinite region reports GDI+'s huge square.</summary>
-  public RectangleF GetBounds(Graphics g) => _infinite ? new(-4194304, -4194304, 8388608, 8388608) : _bounds;
+  public RectangleF GetBounds(Graphics g) => this.Box;
 
   /// <summary>Whether it is empty.</summary>
-  public bool IsEmpty(Graphics g) => !_infinite && (_bounds.Width <= 0 || _bounds.Height <= 0);
+  public bool IsEmpty(Graphics g) => _parts.Count == 0;
 
   /// <summary>Whether it is infinite.</summary>
   public bool IsInfinite(Graphics g) => _infinite;
 
   /// <summary>Whether the point is inside.</summary>
-  public bool IsVisible(PointF point) => _infinite || _bounds.Contains(point);
+  public bool IsVisible(PointF point) {
+    foreach (var part in _parts)
+      if (part.Contains(point))
+        return true;
+    return false;
+  }
 
   /// <summary>Whether the point is inside.</summary>
   public bool IsVisible(Point point) => this.IsVisible((PointF)point);
@@ -206,7 +312,12 @@ public sealed class Region : IDisposable, ICloneable {
   public bool IsVisible(float x, float y) => this.IsVisible(new PointF(x, y));
 
   /// <summary>Whether any part of the rectangle is inside.</summary>
-  public bool IsVisible(RectangleF rect) => _infinite || _bounds.IntersectsWith(rect);
+  public bool IsVisible(RectangleF rect) {
+    foreach (var part in _parts)
+      if (part.IntersectsWith(rect))
+        return true;
+    return false;
+  }
 
   /// <summary>Whether any part of the rectangle is inside.</summary>
   public bool IsVisible(Rectangle rect) => this.IsVisible((RectangleF)rect);
@@ -214,8 +325,40 @@ public sealed class Region : IDisposable, ICloneable {
   /// <inheritdoc/>
   public object Clone() => this.Copy();
 
-  internal Region Copy() => new() { _infinite = _infinite, _bounds = _bounds };
+  internal Region Copy() => new() { _parts = [.. _parts], _infinite = _infinite };
 
   /// <summary>Does nothing: the region holds no native resource.</summary>
   public void Dispose() => GC.SuppressFinalize(this);
+
+  private void Become(List<RectangleF> parts, bool infinite) => (_parts, _infinite) = (parts, infinite);
+
+  private static void Add(List<RectangleF> parts, RectangleF rect) {
+    if (rect.Width > 0 && rect.Height > 0)
+      parts.Add(rect);
+  }
+
+  /// <summary>What of <paramref name="from"/> lies outside every rectangle of <paramref name="cut"/>, as disjoint rectangles.</summary>
+  private static List<RectangleF> Subtract(IReadOnlyList<RectangleF> from, IReadOnlyList<RectangleF> cut) {
+    var pieces = new List<RectangleF>(from.Count);
+    foreach (var part in from)
+      Add(pieces, part);
+    foreach (var hole in cut) {
+      for (var i = pieces.Count - 1; i >= 0; --i) {
+        var piece = pieces[i];
+        if (!piece.IntersectsWith(hole))
+          continue;
+
+        // The bands above and below the hole, then the slabs left and right of it between them.
+        pieces.RemoveAt(i);
+        var top = MathF.Max(piece.Top, hole.Top);
+        var bottom = MathF.Min(piece.Bottom, hole.Bottom);
+        Add(pieces, RectangleF.FromLTRB(piece.Left, piece.Top, piece.Right, top));
+        Add(pieces, RectangleF.FromLTRB(piece.Left, bottom, piece.Right, piece.Bottom));
+        Add(pieces, RectangleF.FromLTRB(piece.Left, top, MathF.Max(piece.Left, hole.Left), bottom));
+        Add(pieces, RectangleF.FromLTRB(MathF.Min(piece.Right, hole.Right), top, piece.Right, bottom));
+      }
+    }
+
+    return pieces;
+  }
 }

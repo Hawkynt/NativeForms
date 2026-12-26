@@ -16,7 +16,7 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 /// stay what they are; under rotation or shear shapes become polygons, and text and images are handed to the
 /// surface with the transform (<see cref="IGraphics.DrawText(string, Font, Color, Rectangle, ContentAlignment, TextTrimming, System.Numerics.Matrix3x2)"/>,
 /// <see cref="IGraphics.DrawImage(IImage, Rectangle, ImageScaling, System.Numerics.Matrix3x2)"/>), which rotates and shears them.</para>
-/// <para>The clip is a rectangle (a <see cref="Region"/> is clipped to its bounds) less the rectangles cut out of it
+/// <para>The clip is a rectangle (a <see cref="Region"/>'s bounds less the gaps between its rectangles) less the rectangles cut out of it
 /// (<see cref="ExcludeClip(Rectangle)"/>, <see cref="CombineMode.Exclude"/>), pushed on the surface's clip stack
 /// (as a path with holes once something is cut out) and popped again by <see cref="Dispose"/>,
 /// <see cref="ResetClip"/> and <see cref="Restore"/>.</para>
@@ -166,7 +166,13 @@ public sealed class Graphics : IDisposable {
 
   /// <summary>The clip, in world coordinates; infinite when none is set.</summary>
   public Region Clip {
-    get => _clip is { } clip ? new(this.World(clip)) : new();
+    get {
+      var region = _clip is { } clip ? new Region(this.World(clip)) : new Region();
+      if (_holes is { Count: > 0 } holes)
+        foreach (var hole in holes)
+          region.Exclude(this.World(hole));
+      return region;
+    }
     set => this.SetClip(value ?? throw new ArgumentNullException(nameof(value)), CombineMode.Replace);
   }
 
@@ -204,12 +210,28 @@ public sealed class Graphics : IDisposable {
   /// <summary>Clips to <paramref name="rect"/>, combined with the current clip by <paramref name="combineMode"/>.</summary>
   public void SetClip(Rectangle rect, CombineMode combineMode = CombineMode.Replace) => this.SetClip((RectangleF)rect, combineMode);
 
-  /// <summary>Clips to the bounds of <paramref name="region"/>.</summary>
+  /// <summary>
+  /// Clips to <paramref name="region"/>: its bounds less the gaps between its rectangles where it replaces or narrows
+  /// the clip, each of its rectangles where it is cut out, its bounds where it widens the clip.
+  /// </summary>
   public void SetClip(Region region, CombineMode combineMode) {
     ArgumentNullException.ThrowIfNull(region);
-    if (!region.Infinite)
-      this.SetClip(region.Box, combineMode);
-    else if (combineMode is CombineMode.Replace or CombineMode.Union)
+    if (!region.Infinite && combineMode == CombineMode.Exclude) {
+      foreach (var part in region.Parts)
+        this.Cut(Device(_transform.Bounds(part)));
+      this.ApplyClip();
+    } else if (!region.Infinite) {
+      var box = region.Box;
+      this.SetClip(box, combineMode);
+      if (combineMode is not (CombineMode.Replace or CombineMode.Intersect) || !_transform.IsAxisAligned || region.Parts.Count <= 1)
+        return;
+
+      using var gaps = new Region(box);
+      gaps.Exclude(region);
+      foreach (var gap in gaps.Parts)
+        this.Cut(Device(_transform.Bounds(gap)));
+      this.ApplyClip();
+    } else if (combineMode is CombineMode.Replace or CombineMode.Union)
       this.ResetClip();
     else if (combineMode == CombineMode.Exclude) {
       _holes?.Clear();
@@ -825,10 +847,11 @@ public sealed class Graphics : IDisposable {
       _surface.FillPath(brush.Solid, all, lengths, path.FillMode);
   }
 
-  /// <summary>Fills the region's bounds.</summary>
+  /// <summary>Fills each rectangle of the region.</summary>
   public void FillRegion(Brush brush, Region region) {
     ArgumentNullException.ThrowIfNull(region);
-    this.FillRectangle(brush, region.GetBounds(this));
+    foreach (var part in region.Parts)
+      this.FillRectangle(brush, part);
   }
 
   // ---- text ---------------------------------------------------------------------------------------
@@ -925,7 +948,7 @@ public sealed class Graphics : IDisposable {
   /// <see cref="DrawString(string, Font, Brush, RectangleF, StringFormat)"/> lays it out, and a range runs from the
   /// width of the line up to its first character to the width up to its last.
   /// </summary>
-  /// <remarks>A range over several lines gives the box around its parts, as a <see cref="Region"/> is one box here.</remarks>
+  /// <remarks>A range over several lines gives the box around its parts.</remarks>
   /// <exception cref="ArgumentException">A range reaches outside the text.</exception>
   public Region[] MeasureCharacterRanges(string? text, Font font, RectangleF layoutRect, StringFormat? stringFormat) {
     var ranges = stringFormat is null ? [] : stringFormat.Ranges;
