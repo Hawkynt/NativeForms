@@ -643,6 +643,38 @@ internal sealed class VbConversionTests {
     });
   }
 
+  [Test]
+  public void A_type_the_project_declares_in_namespace_My_is_reached_through_My_as_any_type() {
+    // My.MyApplication is the project's own partial class, not a member of the My namespace the runtime provides.
+    var (cs, report) = VbTestConverter.Convert("""
+      Namespace My
+        Partial Friend Class MyApplication
+          Friend Shared Lines As New System.Collections.Generic.List(Of String)
+          Friend Shared Sub Log(text As String)
+            Lines.Add(text)
+          End Sub
+        End Class
+        Friend Module Helpers
+          Friend Function Twice(text As String) As String
+            Return text & text
+          End Function
+        End Module
+      End Namespace
+      Public Module M
+        Public Function Run() As String
+          My.MyApplication.Log("shown")
+          My.MyApplication.Log(My.Helpers.Twice("ab"))
+          Return String.Join(",", My.MyApplication.Lines) & "|" & My.MyApplication.Lines.Count
+        End Function
+      End Module
+      """);
+    Assert.Multiple(() => {
+      Assert.That(report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.Item + ": " + i.Detail), Is.Empty);
+      Assert.That(cs, Does.Not.Contain("VISUALBASIC_ORIGINAL"));
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("shown,abab|2"), cs);
+    });
+  }
+
   // ---- Expressions ------------------------------------------------------------------------------------
 
   [Test]
