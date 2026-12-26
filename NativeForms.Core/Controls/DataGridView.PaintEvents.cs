@@ -230,9 +230,9 @@ public partial class DataGridView {
     g.PushClip(clip);
     if (e.RowIndex < 0) {
       if (e.Column is { } header)
-        this.PaintColumnHeader(g, theme, header, e.CellBounds, e.CellStyle);
+        this.PaintColumnHeader(g, theme, header, e.CellBounds, e.CellStyle, parts);
     } else if (e.Column is not { } column)
-      this.PaintRowHeaderCell(g, theme, e.Item, e.RowIndex, e.CellBounds);
+      this.PaintRowHeaderCell(g, theme, e.Item, e.RowIndex, e.CellBounds, parts, ownBackground: always);
     else {
       var background = (parts & (DataGridViewPaintParts.Background | DataGridViewPaintParts.SelectionBackground)) != 0;
       var selected = (e.State & DataGridViewElementStates.Selected) != 0 && (!always || (parts & DataGridViewPaintParts.SelectionBackground) != 0);

@@ -159,7 +159,7 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `CellEndEdit` | Raised after a cell leaves edit mode, whether the edit committed or was cancelled. |
 | `CellErrorTextNeeded` | Raised when a cell's error text is needed (painting, tooltip, `GetCellErrorText`); `ErrorText` starts as the column's `ErrorTextSelector` result. |
 | `CellFormatting` | Raised for a cell's value on its way to the screen; replace `Value` (set `FormattingApplied` when it is the final text) or change `CellStyle` (see *Cell editing*). |
-| `CellPainting` | Raised before each painted cell — data cells, column header cells (`RowIndex` -1) and row header cells (`ColumnIndex` -1). `Graphics`, `CellBounds`, `ClipBounds` (the area the paint redraws), `State`, `Value`, `FormattedValue`, `ErrorText` and the by-reference `CellStyle` (after `CellFormatting`; a change paints) describe it; `PaintBackground`, `PaintContent` and `Paint(clip, parts)` have the grid paint parts of it (a header cell paints whole); `Handled` leaves the cell to the handler. One argument instance serves every cell. |
+| `CellPainting` | Raised before each painted cell — data cells, column header cells (`RowIndex` -1) and row header cells (`ColumnIndex` -1). `Graphics`, `CellBounds`, `ClipBounds` (the area the paint redraws), `State`, `Value`, `FormattedValue`, `ErrorText` and the by-reference `CellStyle` (after `CellFormatting`; a change paints) describe it; `PaintBackground`, `PaintContent` and `Paint(clip, parts)` have the grid paint parts of it (a header cell's caption, sort arrow, funnel and row marker are its content); `Handled` leaves the cell to the handler. One argument instance serves every cell. |
 | `CellValueNeeded` / `CellValuePushed` | Raised in `VirtualMode` without a `RetrieveVirtualRow` handler: a cell needs its `Value` (on every paint), or took a new one (see *Virtualization*). One argument instance serves every `CellValueNeeded`. |
 | `NewRowNeeded` | Raised when typing into the new row of such a virtual grid made it a row, before `RowCount` grows by one; the virtual new row shows only while this is handled. |
 | `CellEnter` / `CellLeave`, `RowEnter` / `RowLeave` | Raised when the current cell moves: `CellLeave` for the old cell, `RowLeave` and `RowEnter` when the row changes, then `CellEnter` for the new cell, ahead of `CurrentCellChanged`. |
@@ -839,8 +839,7 @@ data model is deliberately different, in service of trim-safety and constant mem
   a style is a value assigned whole, so `CellStyleContentChanged` is not raised either. A row's `MinimumHeight` is
   4 pixels while unset, where WinForms' is 3.
 - **The paint events draw on the toolkit's `IGraphics`**, not on a GDI+ `Graphics`; their `ClipBounds` is the
-  invalidated rectangle, as in WinForms. A header cell's `PaintBackground` and `PaintContent` paint the whole header
-  cell.
+  invalidated rectangle, as in WinForms.
 - **`EditingControlShowing`'s `CellStyle` is a struct returned by reference**, so
   `e.CellStyle.BackColor = c` works; the active hosted editor is also exposed directly through the
   `EditingControl` property. A combo box cell picks in a popup list and hosts no `DataGridViewComboBoxEditingControl`;
