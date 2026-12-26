@@ -15,45 +15,81 @@ namespace Hawkynt.NativeForms;
 /// <c>OnRender…</c> that paints it. The arguments are reused by the strip for every part of a paint pass,
 /// so a renderer allocates nothing per frame unless it chooses to; coordinates are the strip's.
 /// </remarks>
-public abstract class ToolStripRenderer {
+public abstract partial class ToolStripRenderer {
   /// <summary>Creates a renderer.</summary>
   protected ToolStripRenderer() { }
 
   /// <summary>Paints the strip's background.</summary>
-  public void DrawToolStripBackground(ToolStripRenderEventArgs e) => this.OnRenderToolStripBackground(e);
+  public void DrawToolStripBackground(ToolStripRenderEventArgs e) {
+    this.OnRenderToolStripBackground(e);
+    this.Raise(_renderToolStripBackgroundEvent, e);
+  }
 
   /// <summary>Paints the strip's border, after the items.</summary>
-  public void DrawToolStripBorder(ToolStripRenderEventArgs e) => this.OnRenderToolStripBorder(e);
+  public void DrawToolStripBorder(ToolStripRenderEventArgs e) {
+    this.OnRenderToolStripBorder(e);
+    this.Raise(_renderToolStripBorderEvent, e);
+  }
 
   /// <summary>Paints the strip's grip.</summary>
-  public void DrawGrip(ToolStripGripRenderEventArgs e) => this.OnRenderGrip(e);
+  public void DrawGrip(ToolStripGripRenderEventArgs e) {
+    this.OnRenderGrip(e);
+    this.Raise(_renderGripEvent, e);
+  }
 
   /// <summary>Paints the background of a button (also a label or a host slot that has a <see cref="ToolStripItem.BackColor"/>).</summary>
-  public void DrawButtonBackground(ToolStripItemRenderEventArgs e) => this.OnRenderButtonBackground(e);
+  public void DrawButtonBackground(ToolStripItemRenderEventArgs e) {
+    this.OnRenderButtonBackground(e);
+    this.Raise(_renderButtonBackgroundEvent, e);
+  }
 
   /// <summary>Paints the background of a drop-down button.</summary>
-  public void DrawDropDownButtonBackground(ToolStripItemRenderEventArgs e) => this.OnRenderDropDownButtonBackground(e);
+  public void DrawDropDownButtonBackground(ToolStripItemRenderEventArgs e) {
+    this.OnRenderDropDownButtonBackground(e);
+    this.Raise(_renderDropDownButtonBackgroundEvent, e);
+  }
 
   /// <summary>Paints the background of a split button, its divider included.</summary>
-  public void DrawSplitButton(ToolStripItemRenderEventArgs e) => this.OnRenderSplitButtonBackground(e);
+  public void DrawSplitButton(ToolStripItemRenderEventArgs e) {
+    this.OnRenderSplitButtonBackground(e);
+    this.Raise(_renderSplitButtonBackgroundEvent, e);
+  }
 
   /// <summary>Paints the background and the chevron of the overflow button.</summary>
-  public void DrawOverflowButtonBackground(ToolStripItemRenderEventArgs e) => this.OnRenderOverflowButtonBackground(e);
+  public void DrawOverflowButtonBackground(ToolStripItemRenderEventArgs e) {
+    this.OnRenderOverflowButtonBackground(e);
+    this.Raise(_renderOverflowButtonBackgroundEvent, e);
+  }
 
   /// <summary>Paints the fill of an item's own <see cref="ToolStripItem.BackColor"/>.</summary>
-  public void DrawItemBackground(ToolStripItemRenderEventArgs e) => this.OnRenderItemBackground(e);
+  public void DrawItemBackground(ToolStripItemRenderEventArgs e) {
+    this.OnRenderItemBackground(e);
+    this.Raise(_renderItemBackgroundEvent, e);
+  }
 
   /// <summary>Paints an item's image.</summary>
-  public void DrawItemImage(ToolStripItemImageRenderEventArgs e) => this.OnRenderItemImage(e);
+  public void DrawItemImage(ToolStripItemImageRenderEventArgs e) {
+    this.OnRenderItemImage(e);
+    this.Raise(_renderItemImageEvent, e);
+  }
 
   /// <summary>Paints an item's caption.</summary>
-  public void DrawItemText(ToolStripItemTextRenderEventArgs e) => this.OnRenderItemText(e);
+  public void DrawItemText(ToolStripItemTextRenderEventArgs e) {
+    this.OnRenderItemText(e);
+    this.Raise(_renderItemTextEvent, e);
+  }
 
   /// <summary>Paints a separator.</summary>
-  public void DrawSeparator(ToolStripSeparatorRenderEventArgs e) => this.OnRenderSeparator(e);
+  public void DrawSeparator(ToolStripSeparatorRenderEventArgs e) {
+    this.OnRenderSeparator(e);
+    this.Raise(_renderSeparatorEvent, e);
+  }
 
   /// <summary>Paints a drop-down arrow.</summary>
-  public void DrawArrow(ToolStripArrowRenderEventArgs e) => this.OnRenderArrow(e);
+  public void DrawArrow(ToolStripArrowRenderEventArgs e) {
+    this.OnRenderArrow(e);
+    this.Raise(_renderArrowEvent, e);
+  }
 
   /// <summary>Fills the strip with its background colour.</summary>
   protected virtual void OnRenderToolStripBackground(ToolStripRenderEventArgs e)

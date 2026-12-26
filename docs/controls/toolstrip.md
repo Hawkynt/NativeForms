@@ -116,6 +116,14 @@ A `ToolStripRenderer` paints a strip part by part through the WinForms pairs: th
 `ToolStripProfessionalRenderer` is the toolkit look and `ToolStripSystemRenderer` a bevelled one; both
 take their colours from the theme.
 
+The menu, label and status parts have their pairs too: `DrawMenuItemBackground` (the menu bar's items),
+`DrawLabelBackground`, `DrawToolStripStatusLabelBackground` and `DrawStatusStripSizingGrip`, with `DrawImageMargin` and
+`DrawItemCheck` for drop-down menus. Every `Draw…` raises a `Render…` event after the part is painted
+(`RenderButtonBackground`, `RenderItemText`, …), so code can draw over a part without deriving. A renderer that takes
+a realized tool strip over gets it in `Initialize(ToolStrip)`, and each item, and every item added later, in
+`InitializeItem`; that is where a theme sets strip and item colours. Drop-down rows are painted by the menu engine and
+do not go through the renderer yet.
+
 ```csharp
 sealed class CapsRenderer : ToolStripProfessionalRenderer {
   protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)

@@ -167,7 +167,15 @@ public class StatusStrip : ToolStripBase {
     var theme = this.Theme;
     var height = this.Height;
     var full = new Rectangle(0, 0, this.Width, height);
-    g.FillRectangle(theme.ControlBackground, full);
+    var renderer = this.Renderer;
+    var args = ToolStrip.RenderArguments.Shared;
+    var strip = args.Strip;
+    strip.Graphics = g;
+    strip.Theme = theme;
+    strip.ToolStrip = this;
+    strip.AffectedBounds = full;
+    strip.BackColor = theme.ControlBackground;
+    renderer.DrawToolStripBackground(strip);
     this.PaintBackgroundImage(g, full, e.ClipRectangle);
     g.DrawLine(theme.Border, 0, 0, this.Width - 1, 0);
 
@@ -181,13 +189,34 @@ public class StatusStrip : ToolStripBase {
       // Painting never moves it: a bounds write here would be a layout side effect of the paint, and
       // on Win32 moving a child window invalidates this one — the next paint would move it again (#426).
       if (item is not ToolStripControlHost) {
+        if (item is ToolStripStatusLabel) {
+          var background = args.Item;
+          FillItemArgs(background, g, theme, this, item, slots[i]);
+          background.Selected = i == _hoverIndex && item.Enabled;
+          background.Pressed = i == _pressedIndex;
+          renderer.DrawToolStripStatusLabelBackground(background);
+        }
+
         item.PaintBackgroundImage(g, slots[i], this.Backend);
         this.PaintPanel(g, item, i, slots[i]);
       }
     }
 
     if (this.SizingGrip)
-      PaintSizingGrip(g, theme, this.Width, height);
+      renderer.DrawStatusStripSizingGrip(strip);
+  }
+
+  /// <summary>Fills the item arguments of one part.</summary>
+  internal static void FillItemArgs(ToolStripItemRenderEventArgs target, IGraphics g, ITheme theme, ToolStripBase strip, ToolStripItem item, Rectangle slot) {
+    target.Graphics = g;
+    target.Theme = theme;
+    target.ToolStrip = strip;
+    target.Item = item;
+    target.ItemBounds = slot;
+    target.Selected = false;
+    target.Pressed = false;
+    target.Checked = false;
+    target.Enabled = item.Enabled;
   }
 
   private protected override void OnRealized(IControlPeer peer) {
@@ -406,17 +435,6 @@ public class StatusStrip : ToolStripBase {
       this.Cursor = Cursors.Hand;
     else
       this.ResetCursor();
-  }
-
-  /// <summary>Paints the diagonal dot grip in the bottom-right corner.</summary>
-  private static void PaintSizingGrip(IGraphics g, ITheme theme, int width, int height) {
-    // Three diagonal rows of 2×2 dots, shortest row innermost — the classic resize affordance.
-    for (var row = 0; row < 3; ++row)
-      for (var dot = 0; dot <= row; ++dot) {
-        var x = width - 3 - (row * 4) + (dot * 4);
-        var y = height - 3 - (dot * 4);
-        g.FillRectangle(theme.DisabledText, new(x, y, 2, 2));
-      }
   }
 
   /// <summary>The measured width of a fixed (non-spring) panel.</summary>

@@ -1555,6 +1555,14 @@ strategy (may differ per platform; note exceptions inline).
             button, overflow, strip background, border, grip and separator from the table it was given
             (gradients begin → middle → end, `RoundedEdges` leaving the border's corners out); without one it
             keeps the theme look, and `ColorTable` hands out the theme's table
+      - [x] The rest of the WinForms renderer shape (#761): `DrawMenuItemBackground`, `DrawImageMargin`,
+            `DrawItemCheck`, `DrawLabelBackground`, `DrawToolStripStatusLabelBackground` and
+            `DrawStatusStripSizingGrip` with their `OnRender…` overrides; a `Render…` event per part raised after it
+            paints (handlers kept sparse, none stored until subscribed); `Initialize(ToolStrip)` when a renderer
+            takes a realized tool strip over and `InitializeItem` for each of its items and every item added later;
+            `Offset2X`/`Offset2Y` and `ScaleArrowOffsetsIfNeeded`. The menu bar paints its background, items and
+            captions, the status bar its background, labels and sizing grip, and the tool strip its labels through
+            the renderer; drop-down rows are still painted by the menu engine
     - [x] `ToolStripManager.Merge`/`RevertMerge` (both overloads, the latter reapplying later merges), `Renderer`,
           `RenderMode`, `RendererChanged`; merging follows the WinForms rules (`MergeAction` `Append`, `Insert`,
           `Replace`, `Remove`, `MatchOnly` matched by text then `MergeIndex`, recursing into drop-downs) and
