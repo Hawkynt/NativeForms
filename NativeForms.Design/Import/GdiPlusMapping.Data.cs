@@ -426,8 +426,8 @@ public sealed partial class GdiPlusMapping {
         Ok("TransformVectors", "transforms"),
         Ok("Clone", "transforms"),
         Ok("Dispose", "transforms"),
-        No("MatrixElements", "transforms", "Use Elements."),
-        No("VectorTransformPoints", "transforms", "Use TransformVectors."),
+        Ok("MatrixElements", "transforms"),
+        Ok("VectorTransformPoints", "transforms"),
       ],
     },
     new("System.Drawing.Drawing2D.MatrixOrder", "Hawkynt.NativeForms.WinForms.Drawing.MatrixOrder", "transforms") {

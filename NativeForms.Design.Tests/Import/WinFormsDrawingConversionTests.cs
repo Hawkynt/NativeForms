@@ -367,6 +367,28 @@ internal sealed class WinFormsDrawingConversionTests {
     """;
 
   [Test]
+  public void Given_AParallelogramMatrix_Then_ItConvertsAndBuilds() {
+    const string skew = """
+      using System.Drawing;
+      using System.Drawing.Drawing2D;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public void Skewed(object sender, PaintEventArgs e) {
+          using (var matrix = new Matrix(new Rectangle(0, 0, 10, 10), new[] { new Point(0, 0), new Point(10, 0), new Point(5, 10) })) {
+            e.Graphics.Transform = matrix;
+            e.Graphics.FillRectangle(Brushes.Red, 0, 0, 10, 10);
+          }
+        }
+      }
+      """;
+    var result = Convert(skew, designer: null);
+
+    Run(result.Files);
+    Assert.That(result.Files["Sketch.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"), result.Files["Sketch.cs"]);
+  }
+
+  [Test]
   public void Given_InPlaceImageEdits_Then_TheyAssignTheEditedCopyAndBuild() {
     const string edits = """
       using System.Drawing;

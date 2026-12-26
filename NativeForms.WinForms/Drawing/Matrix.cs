@@ -13,12 +13,53 @@ public sealed class Matrix : IDisposable, ICloneable {
   /// <summary>A matrix of the six elements.</summary>
   public Matrix(float m11, float m12, float m21, float m22, float dx, float dy) => this.Value = new(m11, m12, m21, m22, dx, dy);
 
+  /// <summary>A matrix of the elements of <paramref name="matrix"/>, as GDI+'s <c>Matrix(Matrix3x2)</c>.</summary>
+  public Matrix(System.Numerics.Matrix3x2 matrix) => this.Value = new(matrix.M11, matrix.M12, matrix.M21, matrix.M22, matrix.M31, matrix.M32);
+
+  /// <summary>
+  /// The matrix that maps <paramref name="rect"/> onto the parallelogram of <paramref name="plgpts"/>, as GDI+'s
+  /// <c>Matrix(Rectangle, Point[])</c>: its top-left corner to the first point, its top-right to the second and its
+  /// bottom-left to the third.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="plgpts"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentException">There are not three points, or the rectangle is empty.</exception>
+  public Matrix(Rectangle rect, params Point[] plgpts) : this((RectangleF)rect, Floats(plgpts)) { }
+
+  /// <summary>The matrix that maps <paramref name="rect"/> onto the parallelogram of <paramref name="plgpts"/>; see <see cref="Matrix(Rectangle, Point[])"/>.</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="plgpts"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentException">There are not three points, or the rectangle is empty.</exception>
+  public Matrix(RectangleF rect, params PointF[] plgpts) {
+    ArgumentNullException.ThrowIfNull(plgpts);
+    if (plgpts.Length != 3)
+      throw new ArgumentException("A parallelogram takes three points.", nameof(plgpts));
+    if (rect.Width == 0 || rect.Height == 0)
+      throw new ArgumentException("The rectangle is empty.", nameof(rect));
+
+    var (p0, p1, p2) = (plgpts[0], plgpts[1], plgpts[2]);
+    var m11 = (p1.X - p0.X) / rect.Width;
+    var m12 = (p1.Y - p0.Y) / rect.Width;
+    var m21 = (p2.X - p0.X) / rect.Height;
+    var m22 = (p2.Y - p0.Y) / rect.Height;
+    this.Value = new(m11, m12, m21, m22, p0.X - (rect.X * m11) - (rect.Y * m21), p0.Y - (rect.X * m12) - (rect.Y * m22));
+  }
+
   internal Matrix(Affine value) => this.Value = value;
+
+  private static PointF[] Floats(Point[] points) {
+    ArgumentNullException.ThrowIfNull(points);
+    return Array.ConvertAll(points, p => (PointF)p);
+  }
 
   internal Affine Value { get; private set; }
 
   /// <summary>The six elements: m11, m12, m21, m22, dx, dy.</summary>
   public float[] Elements => [this.Value.M11, this.Value.M12, this.Value.M21, this.Value.M22, this.Value.Dx, this.Value.Dy];
+
+  /// <summary>The elements as a <see cref="System.Numerics.Matrix3x2"/>, as GDI+'s <c>MatrixElements</c>.</summary>
+  public System.Numerics.Matrix3x2 MatrixElements {
+    get => new(this.Value.M11, this.Value.M12, this.Value.M21, this.Value.M22, this.Value.Dx, this.Value.Dy);
+    set => this.Value = new(value.M11, value.M12, value.M21, value.M22, value.M31, value.M32);
+  }
 
   /// <summary>The x translation.</summary>
   public float OffsetX => this.Value.Dx;
@@ -82,6 +123,13 @@ public sealed class Matrix : IDisposable, ICloneable {
     ArgumentNullException.ThrowIfNull(pts);
     for (var i = 0; i < pts.Length; ++i)
       pts[i] = this.Value.ApplyVector(pts[i].X, pts[i].Y);
+  }
+
+  /// <summary>Transforms the vectors in place, without the translation, rounded to whole pixels, as GDI+'s <c>VectorTransformPoints</c>.</summary>
+  public void VectorTransformPoints(params Point[] pts) {
+    ArgumentNullException.ThrowIfNull(pts);
+    for (var i = 0; i < pts.Length; ++i)
+      pts[i] = Point.Round(this.Value.ApplyVector(pts[i].X, pts[i].Y));
   }
 
   /// <inheritdoc/>

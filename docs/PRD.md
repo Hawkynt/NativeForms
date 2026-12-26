@@ -4323,6 +4323,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       flip, GDI+'s values; the bottom-left pixel's colour, as GDI+ keys it); any other receiver keeps the method.
       `Clone(rectangle, format)` crops, `GetThumbnailImage` scales by area averaging, `GetBounds` gives the pixels and
       `SetResolution` does nothing, the resolution staying 96 (`WinFormsImageEditTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+'s `Matrix` from a parallelogram or a `Matrix3x2` (#768): `new Matrix(rectangle, points)` maps the rectangle's
+      top-left, top-right and bottom-left corners onto the three points and refuses other counts or an empty
+      rectangle; `new Matrix(Matrix3x2)`, `MatrixElements` and `VectorTransformPoints` (rounded, no translation)
+      (`WinFormsMatrixTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ members that take or make a Win32 GDI handle are out of scope with their reason (#768, `GdiPlusMapping`):
       `Graphics.FromHdc`, `GetHdc`, `ReleaseHdc` and their `Internal` forms, `IDeviceContext`, `Brush.SetNativeBrush`,
       `Region.FromHrgn`/`GetHrgn`/`ReleaseHrgn`, `Image.FromHbitmap`, `Bitmap.GetHbitmap`/`GetHicon`/`FromHicon`/
