@@ -1064,7 +1064,10 @@ strategy (may differ per platform; note exceptions inline).
       `SelectedIndices`, anchor ranges, caret via `FocusedIndex`)
 - [x] `CheckedListBox` (owner) — per-item check state over the ListBox engine (`ItemCheck`
       veto-able before the flip, `CheckOnClick`, Space toggles selection, shared `CheckGlyph`
-      with CheckBox, check states survive item mutation)
+      with CheckBox, check states survive item mutation); the three WinForms check states (#765):
+      `GetItemCheckState`/`SetItemCheckState` with `Indeterminate` (counted as checked, unchecked by a
+      toggle), `ItemCheckEventArgs` in `CheckState` with WinForms' constructor order (also for `ListView` and
+      the grid's `CellItemCheck`), `Items.Add(item, CheckState)`/`Add(item, bool)` (`CheckedListBoxCheckStateTests`)
 - [x] List-control appearance and owner drawing (#446) — `DrawMode` (`OwnerDrawFixed`/`OwnerDrawVariable`)
       with `DrawItem`/`MeasureItem` over `IGraphics`-based `DrawItemEventArgs`/`MeasureItemEventArgs`
       (bounds, index, `DrawItemState`, font, colours, `DrawBackground`, `DrawFocusRectangle`; args reused,
