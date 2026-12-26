@@ -46,6 +46,7 @@ tabs.ImageList = icons;
 | `Multiline` | `bool` | `false` | Wraps tabs that do not fit into further rows (columns on a side strip) instead of scrolling; the selected row moves next to the page. |
 | `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the tabs run from the right and a `Left`/`Right` strip moves to the other side, the pages with it. See [right-to-left layout](control.md#right-to-left). |
 | `RowCount` | `int` (get) | `1` | The rows of tabs the strip shows. |
+| `TabCount` | `int` (get) | `0` | The number of pages, `TabPages.Count`, as in WinForms. |
 | `SelectedIndex` | `int` | `-1` | Index of the visible page, `-1` while there are no pages. Out-of-range values coerce to `-1`. |
 | `SelectedTab` | `TabPage?` | `null` | The visible page; setting selects by `IndexOf`. |
 | `ShowCloseButtons` | `bool` | `false` | Whether each tab paints an × close button that the caption makes room for. |

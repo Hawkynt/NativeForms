@@ -789,7 +789,8 @@ strategy (may differ per platform; note exceptions inline).
         `DrawItemEventArgs`, allocation-free); `HotTrack`; `ShowToolTips` + `TabPage.ToolTipText`;
         public `GetTabRect`. Owner-drawn on every backend, as the strip always was.
         `RightToLeftLayout` mirrors the strip and the pages (#456). An owner-drawn tab is framed after
-        its `DrawItem`, and `State` carries `Focus` only while focus cues show, as in Windows (#470)
+        its `DrawItem`, and `State` carries `Focus` only while focus cues show, as in Windows (#470);
+        `TabCount` (`TabPages.Count`) for runtime code (#765, `TabControlWinFormsTests`)
 - [x] `SplitContainer` (owner) — horizontal/vertical orientation, live splitter drag +
       `SplitterMoved`, min-size clamps (deferred until the container has a size, so a distance set
       before the form is shown survives), keyboard splitter movement; `BorderStyle`, `IsSplitterFixed`,

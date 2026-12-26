@@ -270,6 +270,9 @@ public class TabControl : OwnerDrawnControl {
   /// <summary>The number of rows of tabs the strip shows: 1 unless <see cref="Multiline"/> wrapped them.</summary>
   public int RowCount => _rowCount;
 
+  /// <summary>The number of pages, as WinForms' <c>TabCount</c>: <c>TabPages.Count</c>.</summary>
+  public int TabCount => this.TabPages.Count;
+
   /// <summary>The index of the visible page, or -1 while there are no pages.</summary>
   /// <remarks>
   /// Once the control is shown, a change raises <see cref="Deselecting"/> and <see cref="Selecting"/>
