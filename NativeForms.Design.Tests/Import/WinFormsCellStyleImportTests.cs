@@ -89,6 +89,9 @@ internal sealed class WinFormsCellStyleImportTests {
         grid.Rows[0].ContextMenuStrip = new ContextMenuStrip();
         grid.CellStyleChanged += OnCellStyleChanged;
         grid.EditingControlShowing += OnEditingControlShowing;
+        grid.Rows[0].HeaderCell.Value = "1";
+        grid.Columns[0].HeaderCell.Style.ForeColor = System.Drawing.Color.Navy;
+        grid.Columns[0].HeaderCell.SortGlyphDirection = SortOrder.Ascending;
       }
       private void OnEditingControlShowing(object sender, DataGridViewEditingControlShowingEventArgs e) {
         if (e.Control is DataGridViewTextBoxEditingControl box)
@@ -145,6 +148,9 @@ internal sealed class WinFormsCellStyleImportTests {
       Assert.That(code, Does.Contain("grid.Rows[0].ContextMenuStrip = new ContextMenuStrip();").And.Contain("grid.CellStyleChanged += OnCellStyleChanged;"));
       Assert.That(code, Does.Contain("if (e.Control is DataGridViewTextBoxEditingControl box)"), "the text editing control carries over (#715)");
       Assert.That(code, Does.Contain("private void OnEditingControlShowing(object sender, DataGridViewEditingControlShowingEventArgs e)"), "the handler itself carries over");
+      Assert.That(code, Does.Contain("grid.Rows[0].HeaderCell.Value = \"1\";"), "header cells carry over (#715)");
+      Assert.That(code, Does.Contain("grid.Columns[0].HeaderCell.Style = grid.Columns[0].HeaderCell.Style with { ForeColor = System.Drawing.Color.Navy };"));
+      Assert.That(code, Does.Contain("grid.Columns[0].HeaderCell.SortGlyphDirection = global::Hawkynt.NativeForms.SortOrder.Ascending;").Or.Contain("grid.Columns[0].HeaderCell.SortGlyphDirection = SortOrder.Ascending;"));
       Assert.That(code, Does.Contain("#if WINFORMS_ORIGINAL\nprivate void OnComboEditing("), "a combo cell hosts no editing control");
       Assert.That(code[..code.IndexOf("OnEditingControlShowing(object", StringComparison.Ordinal)], Does.Not.Contain("#if WINFORMS_ORIGINAL"),
         "every cell and row setting carries over");

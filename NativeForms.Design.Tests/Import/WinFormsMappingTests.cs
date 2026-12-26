@@ -139,10 +139,9 @@ internal sealed partial class WinFormsMappingTests {
       "RowDefaultCellStyleChanged", "RowErrorTextChanged", "RowHeightChanged", "RowStateChanged",
       "CellContextMenuStripChanged", "CellErrorTextChanged", "CellStateChanged", "CellStyleChanged", "CellToolTipTextChanged",
       "RowContextMenuStripChanged", "RowMinimumHeightChanged", "RowDirtyStateNeeded", "RowHeightInfoNeeded", "RowHeightInfoPushed",
-    ];
-    string[] unsupported = [
       "ColumnHeaderCellChanged", "RowHeaderCellChanged",
     ];
+    string[] unsupported = [];
 
     Assert.Multiple(() => {
       foreach (var member in carried)
@@ -164,6 +163,20 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(Mapping.FindProperty("DataGridViewRow", "ContextMenuStrip")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "a row's menu");
       Assert.That(Mapping.FindProperty("DataGridViewRow", "MinimumHeight")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "a row's minimum height");
       Assert.That(Mapping.FindProperty("DataGridViewColumn", "ContextMenuStrip")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "a column's menu");
+    });
+  }
+
+  [Test]
+  public void Given_AColumnsAndARowsHeaderCell_Then_TheyCarryOverAsViews() {
+    Assert.Multiple(() => {
+      Assert.That(Mapping.FindProperty("DataGridViewColumn", "HeaderCell")?.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(Mapping.FindProperty("DataGridViewRow", "HeaderCell")?.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(Mapping.FindProperty("DataGridViewColumnHeaderCell", "SortGlyphDirection")?.Conversion, Is.EqualTo(WinFormsConversion.Enum));
+      foreach (var member in new[] { "Value", "Style", "ToolTipText", "OwningColumn", "Tag" })
+        Assert.That(Mapping.FindProperty("DataGridViewColumnHeaderCell", member)?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "DataGridViewColumnHeaderCell." + member);
+      foreach (var member in new[] { "Value", "ToolTipText", "ErrorText", "OwningRow" })
+        Assert.That(Mapping.FindProperty("DataGridViewRowHeaderCell", member)?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "DataGridViewRowHeaderCell." + member);
+      Assert.That(Mapping.FindProperty("DataGridViewColumn", "CellTemplate")?.Kind, Is.EqualTo(WinFormsMemberKind.Drop), "the Kind stands for the template");
     });
   }
 

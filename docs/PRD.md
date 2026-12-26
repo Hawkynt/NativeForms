@@ -3652,6 +3652,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `EditingControlShowing` handler; one that looks for a `DataGridViewComboBoxEditingControl` is kept under
       `#if WINFORMS_ORIGINAL`, as a combo cell picks in a popup (`WinFormsCellStyleImportTests`,
       `WinFormsMappingTests.Given_TheGridsTextBoxEditingControl…`).
+- [x] Grid header cells (#715): `DataGridViewColumn.HeaderCell`, `DataGridViewRow.HeaderCell`, their header cell types and
+      `ColumnHeaderCellChanged`/`RowHeaderCellChanged` carry over (a `HeaderCell.Style` member assignment becomes a `with`
+      copy); `CellTemplate` drops, as the column's `Kind` stands for it (`WinFormsCellStyleImportTests`,
+      `WinFormsMappingTests.Given_AColumnsAndARowsHeaderCell…`).
 - [x] Grid row heights and dirty state (#715): a row's `MinimumHeight`, `RowMinimumHeightChanged`, the virtual and bound
       grids' `RowHeightInfoNeeded`/`RowHeightInfoPushed` and `RowDirtyStateNeeded` carry over
       (`WinFormsMappingTests.Given_AGridsColumnAndRowChangedEvents…`, `…Given_ACellsAndARowsOwnSettings…`).
