@@ -179,10 +179,20 @@ Constructors: `ColumnHeader()`, `ColumnHeader(string text)`, `ColumnHeader(strin
 |---|---|---|---|
 | `DisplayIndex` | `int` | its index | Where the column is shown. Setting it moves the column (the model order in `Columns` stays); set before the column is added, it is applied when it joins. |
 | `ImageIndex` / `ImageKey` | `int` / `string?` | `-1` / `null` | The header icon from the owner's `SmallImageList`; the index wins. |
+| `Index` | `int` (get) | `-1` | The column's position in its list view's `Columns`; `-1` while it is in none. |
+| `ListView` | `ListView?` (get) | `null` | The list view the column belongs to. |
+| `Name` | `string` | `""` | The column's key, as WinForms' `Name`: what `Columns.IndexOfKey`, `ContainsKey` and `RemoveByKey` look it up by, ignoring case. Never painted; `null` becomes `""`. |
 | `Tag` | `object?` | `null` | Arbitrary caller data. |
 | `Text` | `string` | `""` | Header caption. |
 | `TextAlign` | `ContentAlignment` | `MiddleLeft` | Alignment of header and cell text. |
 | `Width` | `int` | `120` | Column width in pixels; a header divider drag changes it (see `ColumnWidthChanging`). |
+
+`Columns` also takes the shapes of WinForms' `ColumnHeaderCollection`, as extension members
+(`ColumnHeaderCollectionExtensions`): `Add` with a caption; a caption and width; a caption, width and
+`TextAlign`; a key and caption; a key, caption and width; or a key, caption, width, `TextAlign` and an image
+index or key; each returns the new column. `Insert` takes the same shapes behind an index. `IndexOfKey`,
+`ContainsKey` and `RemoveByKey` (an unknown key does nothing) work on `Name`, ignoring case. A column given no
+width, or a negative one (WinForms' -1 and -2 size it to its content or header), keeps the default width.
 
 ### ListViewView
 

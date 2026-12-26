@@ -94,6 +94,22 @@ public class ColumnHeader {
   public object? Tag { get; set; }
 
   /// <summary>
+  /// The column's key, as WinForms' <c>Name</c>: what <c>Columns.IndexOfKey</c>, <c>ContainsKey</c> and
+  /// <c>RemoveByKey</c> look it up by, ignoring case. Empty (the default) is no key; <see langword="null"/> is
+  /// normalized to empty. It is never painted.
+  /// </summary>
+  public string Name {
+    get => field;
+    set => field = value ?? string.Empty;
+  } = string.Empty;
+
+  /// <summary>The list view the column belongs to, or <see langword="null"/> while it is not in one.</summary>
+  public ListView? ListView => this.Owner;
+
+  /// <summary>The column's position in its list view's <see cref="ListView.Columns"/>, or -1 while it is not in one.</summary>
+  public int Index => this.Owner?.Columns.IndexOf(this) ?? -1;
+
+  /// <summary>
   /// Where the column is shown, counted from the left, while <see cref="ListView.Columns"/> keeps the
   /// order the sub-items follow. Setting it on an attached column moves it there and shifts the columns in
   /// between, as dragging its header does (<see cref="ListView.AllowColumnReorder"/>); a column not yet
