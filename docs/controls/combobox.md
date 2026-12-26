@@ -53,6 +53,7 @@ Plain values work without any selector: the default `DisplaySelector` calls `ToS
 | `ImageSelector` | `Func<object?, IImage?>?` | `null` | Optional selector producing an icon per item; wins over `ImageList` + `ImageIndexSelector` when both are set. Placed like any directly set icon: pixel for pixel, enlarged by whole factors (nearest-neighbour), reduced smoothly. |
 | `Items` | `ObservableList<object?>` | empty | The items offered by the drop-down. Mutating the collection repaints the control and keeps the selection on the same item across inserts/removes. |
 | `MaxDropDownItems` | `int` | `8` | Maximum rows the drop-down shows before it scrolls. |
+| `PreferredHeight` | `int` (get) | measured | One line of the font plus the field's border and padding, as WinForms; measured by the combo box's backend (or the running one), `0` with none. |
 | `PlaceholderText` | `string` | `""` | Greyed hint shown while nothing is selected (closed style) or the hosted editor is empty. |
 | `SelectedIndex` | `int` | `-1` | Selected item index, `-1` for none. Out-of-range values coerce to `-1`. |
 | `SelectedItem` | `object?` | `null` | The selected item; setting selects by `IndexOf`. |
@@ -84,6 +85,7 @@ The inherited `Text` property is overridden: in the editable style it mirrors th
 | `FindString(s[, startIndex])` | The first item after `startIndex` (`-1`, the default, starts at the top; the search wraps) whose display text starts with `s`, ignoring case; `-1` for none or a `null` `s`. A `startIndex` outside `-1 … Count - 1` throws. |
 | `FindStringExact(s[, startIndex])` | As `FindString`, for the whole display text. |
 | `GetItemHeight(index)` | A row's height: what `MeasureItem` reported in an `OwnerDrawVariable` combo (asked first if it has not been), `ItemHeight` otherwise. |
+| `OnSelectedItemChanged(EventArgs)` (protected virtual) | Called when code sets `SelectedIndex` or `SelectedItem` to another item, just before `OnSelectedIndexChanged`, as in WinForms; a choice in the list raises only the latter. |
 | `OpenDropDown()` | Opens the popup below the field: field width, one row per item up to `MaxDropDownItems`, hover starting on the selected item. A no-op while open or before realization. |
 | `Select(start, length)`, `SelectAll()` | Select in the editable style's field; nothing in the `DropDownList` style. Negative values throw. |
 

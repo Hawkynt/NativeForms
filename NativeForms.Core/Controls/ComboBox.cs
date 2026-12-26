@@ -205,9 +205,16 @@ public partial class ComboBox : ListControl {
       _native?.SetSelectedIndex(clamped);
       this.PushSelectionIntoEditor();
       this.Invalidate();
+      this.OnSelectedItemChanged(EventArgs.Empty);
       this.OnSelectedIndexChanged(EventArgs.Empty);
     }
   }
+
+  /// <summary>
+  /// Called when code sets <see cref="SelectedIndex"/> (or <see cref="SelectedItem"/>) to another item, just before
+  /// <see cref="OnSelectedIndexChanged"/>, as in WinForms; a choice in the list raises only the latter.
+  /// </summary>
+  protected virtual void OnSelectedItemChanged(EventArgs e) { }
 
   /// <summary>The selected item, or <see langword="null"/> for none.</summary>
   public object? SelectedItem {
@@ -429,13 +436,20 @@ public partial class ComboBox : ListControl {
   /// The height the closed field needs to show its text: one measured line plus the border and
   /// padding; 0 before realization, when nothing can be measured yet.
   /// </summary>
-  internal int PreferredHeight
+  internal int FieldHeight
       => this.Backend is { } backend ? backend.MeasureText("Ag", this.Font).Height + _FieldChrome : 0;
+
+  /// <summary>
+  /// The height the combo box wants, as WinForms': one measured line of its font plus the field's border and padding.
+  /// Measured by the combo box's backend, else the running one; 0 while there is none.
+  /// </summary>
+  public int PreferredHeight
+      => (this.Backend ?? Application.Current) is { } backend ? backend.MeasureText("Ag", this.Font).Height + _FieldChrome : 0;
 
   /// <summary>The closed drop-down field is as tall as its text needs, like the fixed-height
   /// Windows Forms combo.</summary>
   private protected override int MinimumContentHeight
-      => this.DropDownStyle == ComboBoxStyle.Simple ? 0 : this.PreferredHeight;
+      => this.DropDownStyle == ComboBoxStyle.Simple ? 0 : this.FieldHeight;
 
   private protected override void OnUnrealized() {
     if (_native is { } peer) {
