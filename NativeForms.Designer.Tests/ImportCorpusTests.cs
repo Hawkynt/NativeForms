@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Xml.Linq;
 using Hawkynt.NativeForms.Design;
+using Hawkynt.NativeForms.Design.VisualBasic;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Designer.Tests;
@@ -260,7 +261,32 @@ internal sealed class ImportCorpusTests {
         await NativeScreenshot(form, snapshot);
     }
 
-    Compare(corpus, output, sample, wide, [.. rows.GroupBy(row => row).Select(group => $"{group.Key} | {group.Count()}")]);
+    string[] api = winForms ? [.. ApiRows(entry, input)] : [];
+    Compare(corpus, output, sample, wide, [.. rows.GroupBy(row => row).Select(group => $"{group.Key} | {group.Count()}"), .. api]);
+  }
+
+  /// <summary>
+  /// The WinForms API the original sources call (#435), one <c>Entry | api | Key | count</c> row per member or type:
+  /// every C# file under the project's folder, or the C# the Visual Basic conversion makes of its files, bound
+  /// against the runtime and the WinForms reference pack. docs/winforms-api-coverage.md ranks the members by them.
+  /// </summary>
+  internal static IEnumerable<string> ApiRows(string entry, string input) {
+    var folder = Path.GetDirectoryName(Path.GetFullPath(input))!;
+    using var scratch = new ScratchFolder();
+    if (VisualBasicProject.IsVisualBasic(input)) {
+      CopyFolder(folder, scratch.Path);
+      VisualBasicProject.ConvertAll(scratch.Path, [Path.GetFileName(input)], new MigrationReport(), CancellationToken.None);
+      folder = scratch.Path;
+    }
+
+    var sources = Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
+      .Select(f => (Path.GetRelativePath(folder, f).Replace('\\', '/'), File.ReadAllText(f))).ToList();
+    // A WinForms project with ImplicitUsings gets the SDK's global usings, System.Drawing and System.Windows.Forms among them.
+    if (Directory.EnumerateFiles(folder, "*.csproj", SearchOption.AllDirectories).Any(p => XDocument.Load(p).Descendants()
+          .Any(e => e.Name.LocalName == "ImplicitUsings" && e.Value.Trim().ToLowerInvariant() is "enable" or "true")))
+      sources.Add(("(implicit usings)", ImportDiagnostics.SdkImplicitUsings + "global using global::System.Drawing;\nglobal using global::System.Windows.Forms;\n"));
+    var compilation = Design.Tests.WinFormsApiUses.Compile(sources, WinFormsConverter.DesktopReferences());
+    return [.. Design.Tests.WinFormsApiUses.Rows(entry, Design.Tests.WinFormsApiUses.Count(compilation))];
   }
 
   private static void CopyFolder(string from, string to) {

@@ -69,7 +69,8 @@ work is implemented **and** tested (and, for visuals, verified on the target pla
 
 **Generated files are main-only — never commit them in a pull request.** `.github/generated-files.txt`
 lists them: the screenshots, the package READMEs' API sections and `REFERENCE.md`, the import documents
-(`docs/winforms-import*.md`, `docs/import-corpus-coverage.md`), `WinFormsCoverage.baseline` and the
+(`docs/winforms-import*.md`, `docs/import-corpus-coverage.md`, `docs/winforms-api-coverage.md`),
+`WinFormsCoverage.baseline`, `WinFormsApiCoverage.baseline` and the
 wide corpus baselines. Their currency tests regenerate them into the test output folder instead of
 comparing them, which is the default, so a local `dotnet test` is green while main's refresh is pending;
 only ci.yml on main (the release run) sets `NATIVEFORMS_ASSERT_GENERATED=1` and compares the committed

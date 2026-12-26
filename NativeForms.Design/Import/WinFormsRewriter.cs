@@ -96,36 +96,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return Mapping.FindType(type) is { IsThirdParty: true } thirdParty ? thirdParty.FullTarget
         : Mapping.FindEnum(type) is { } thirdPartyEnum ? thirdPartyEnum.Target : null;
 
-    if (type.StartsWith(Forms + ".", StringComparison.Ordinal)) {
-      // A nested type (LinkLabel.Link) keeps its path under the mapped outer type.
-      var relative = type[(Forms.Length + 1)..];
-      if (relative.IndexOf('.') is var dot and > 0 && Mapping.FindType(Forms + "." + relative[..dot]) is { Target: [var first, ..] } outer && char.IsLetter(first))
-        return Toolkit + "." + outer.Target + relative[dot..];
-
-      var name = Simple(type);
-      if (ColumnKind(name) is not null)
-        return Toolkit + ".DataGridViewColumn";
-      if (name == "MethodInvoker")
-        return "System.Action";
-      // The toolkit types every event as EventHandler<TArgs>, so a WinForms XEventHandler names EventHandler<XEventArgs> (#625).
-      if (name.EndsWith("EventHandler", StringComparison.Ordinal) && name.Length > "EventHandler".Length
-          && this.TargetType(type[..^"Handler".Length] + "Args") is { } args)
-        return $"System.EventHandler<global::{args}>";
-      if (name == "UserControl")
-        return Toolkit + ".UserControl";
-      if (name is "DataGridViewAutoSizeModeEventArgs" or "DataGridViewAutoSizeColumnsModeEventArgs" or "PropertyTabChangedEventArgs")
-        return "System.EventArgs";
-      if (name is "WebBrowserNavigatedEventArgs" or "WebBrowserDocumentCompletedEventArgs")
-        return Toolkit + ".WebViewNavigatedEventArgs";
-      if (name is "WebBrowserNavigatingEventArgs" or "WebBrowserProgressChangedEventArgs")
-        return Toolkit + ".WebView" + name["WebBrowser".Length..];
-      if (name == "SelectedGridItemChangedEventArgs")
-        return Toolkit + ".SelectedRowChangedEventArgs";
-      if (Mapping.FindEnum(type) is { } mappedEnum)
-        return mappedEnum.Target;
-      var mappedType = Mapping.FindType(type)?.Target ?? name;
-      return mappedType.StartsWith(Toolkit + ".", StringComparison.Ordinal) ? mappedType : Toolkit + "." + mappedType;
-    }
+    if (type.StartsWith(Forms + ".", StringComparison.Ordinal))
+      return FormsTarget(Mapping, type);
 
     if (type.StartsWith(SourcePrinting + ".", StringComparison.Ordinal))
       return PrintingType(Simple(type));
@@ -139,8 +111,43 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     };
   }
 
+  /// <summary>
+  /// The type converted code names for a <c>System.Windows.Forms</c> type (full name), through the mapping's types and
+  /// enums, else the toolkit type of the same name. <c>docs/winforms-api-coverage.md</c> resolves types the same way.
+  /// </summary>
+  internal static string? FormsTarget(WinFormsMapping mapping, string type) {
+    // A nested type (LinkLabel.Link) keeps its path under the mapped outer type.
+    var relative = type[(Forms.Length + 1)..];
+    if (relative.IndexOf('.') is var dot and > 0 && mapping.FindType(Forms + "." + relative[..dot]) is { Target: [var first, ..] } outer && char.IsLetter(first))
+      return Toolkit + "." + outer.Target + relative[dot..];
+
+    var name = Simple(type);
+    if (ColumnKind(name) is not null)
+      return Toolkit + ".DataGridViewColumn";
+    if (name == "MethodInvoker")
+      return "System.Action";
+    // The toolkit types every event as EventHandler<TArgs>, so a WinForms XEventHandler names EventHandler<XEventArgs> (#625).
+    if (name.EndsWith("EventHandler", StringComparison.Ordinal) && name.Length > "EventHandler".Length
+        && FormsTarget(mapping, type[..^"Handler".Length] + "Args") is { } args)
+      return $"System.EventHandler<global::{args}>";
+    if (name == "UserControl")
+      return Toolkit + ".UserControl";
+    if (name is "DataGridViewAutoSizeModeEventArgs" or "DataGridViewAutoSizeColumnsModeEventArgs" or "PropertyTabChangedEventArgs")
+      return "System.EventArgs";
+    if (name is "WebBrowserNavigatedEventArgs" or "WebBrowserDocumentCompletedEventArgs")
+      return Toolkit + ".WebViewNavigatedEventArgs";
+    if (name is "WebBrowserNavigatingEventArgs" or "WebBrowserProgressChangedEventArgs")
+      return Toolkit + ".WebView" + name["WebBrowser".Length..];
+    if (name == "SelectedGridItemChangedEventArgs")
+      return Toolkit + ".SelectedRowChangedEventArgs";
+    if (mapping.FindEnum(type) is { } mappedEnum)
+      return mappedEnum.Target;
+    var mappedType = mapping.FindType(type)?.Target ?? name;
+    return mappedType.StartsWith(Toolkit + ".", StringComparison.Ordinal) ? mappedType : Toolkit + "." + mappedType;
+  }
+
   // System.Drawing.Printing keeps its shape in Hawkynt.NativeForms.Printing; its handler delegates become EventHandler<T>.
-  private static string? PrintingType(string name) => name switch {
+  internal static string? PrintingType(string name) => name switch {
     "PrintPageEventHandler" or "PrintEventHandler" or "QueryPageSettingsEventHandler" => $"System.EventHandler<global::{Printing}.{name[..^"Handler".Length]}Args>",
     "PrintDocument" or "PrintPageEventArgs" or "PrintEventArgs" or "QueryPageSettingsEventArgs" or "PageSettings" or "PrinterSettings"
       or "Margins" or "PaperSize" or "PaperKind" or "PrintRange" or "Duplex" or "PrintAction" or "InvalidPrinterException" => Printing + "." + name,

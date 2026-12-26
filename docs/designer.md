@@ -2561,6 +2561,19 @@ baseline on main without a pull request committing it; a deliberate regression i
 generated file, and shows in review. A third test names every *not mapped yet* member whose toolkit type already has one of the
 same name and type, so a member added to the toolkit cannot be forgotten in the table.
 
+#### Runtime API coverage
+
+The table covers what the designer sets; [winforms-api-coverage.md](winforms-api-coverage.md) covers the rest of
+WinForms (#435): every public and protected member of `System.Windows.Forms` and of the `System.Drawing` types
+WinForms code uses, read from the reference pack, as *mapped* (the counterpart, the compatibility package or the
+GDI+ shim has it), *rewritten* (a translation rule or a rewritten call), *out of scope* (with the reason) or
+*missing*. Each import-corpus baseline counts the members its sample's sources use (`Entry | api | Member | count`
+rows, written by `ImportCorpusTests`; a Visual Basic sample is counted on its C# conversion), and the report ranks
+the missing members by those counts. Every missing member belongs to a group in `WinFormsApiCoverage.Groups.cs`
+with the issue that closes it. `WinFormsApiCoverage.baseline` ratchets the statuses as `WinFormsCoverage.baseline`
+does: when a member gets its counterpart or its mapping row, its status and the totals move and the baseline is
+rewritten with `NATIVEFORMS_REGENERATE_DOCS=1`; a row that gets worse fails.
+
 #### Defaults that differ
 
 The WinForms designer never writes a value that equals WinForms' default, so a `MenuStrip` docked at the top

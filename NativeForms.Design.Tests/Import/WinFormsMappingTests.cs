@@ -2,7 +2,7 @@ namespace Hawkynt.NativeForms.Design.Tests;
 
 /// <summary>#235: the WinForms → NativeForms mapping table, checked against both sides.</summary>
 [TestFixture]
-internal sealed class WinFormsMappingTests {
+internal sealed partial class WinFormsMappingTests {
   private static WinFormsMapping Mapping => WinFormsMapping.Default;
 
   [Test]

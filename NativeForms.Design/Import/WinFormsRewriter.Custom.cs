@@ -17,7 +17,7 @@ internal sealed partial class WinFormsRewriter {
     CSharpCompilation.Create("Toolkit", [], [.. WinFormsConverter.Platform.Value, ImportDiagnostics.Toolkit]));
 
   /// <summary>Overrides of WinForms members that have no toolkit counterpart, and what to use instead.</summary>
-  private static readonly Dictionary<string, string> NativeOnly = new(StringComparer.Ordinal) {
+  internal static readonly Dictionary<string, string> NativeOnly = new(StringComparer.Ordinal) {
     ["CreateParams"] = "NativeForms creates the platform widgets itself and has no window styles; set the toolkit property the style stood for.",
     ["OnNotifyMessage"] = "NativeForms controls have no window messages.",
     ["CreateHandle"] = "The toolkit creates and destroys the native peer; use OnHandleCreated and OnHandleDestroyed.",

@@ -7,6 +7,101 @@ AddressBook.csproj | MainForm.Designer.cs | Adjusted | 1
 AddressBook.csproj | Project | Adjusted | 1
 AddressBook.csproj | TargetFramework | Adjusted | 1
 AddressBook.csproj | UseWindowsForms | Adjusted | 1
+AddressBook.csproj | api | System.Drawing.Point | 7
+AddressBook.csproj | api | System.Drawing.Point..ctor(int, int) | 7
+AddressBook.csproj | api | System.Drawing.Size | 9
+AddressBook.csproj | api | System.Drawing.Size..ctor(int, int) | 9
+AddressBook.csproj | api | System.Drawing.SizeF | 2
+AddressBook.csproj | api | System.Drawing.SizeF..ctor(float, float) | 2
+AddressBook.csproj | api | System.Windows.Forms.AnchorStyles | 8
+AddressBook.csproj | api | System.Windows.Forms.AnchorStyles.Left | 2
+AddressBook.csproj | api | System.Windows.Forms.AnchorStyles.Right | 2
+AddressBook.csproj | api | System.Windows.Forms.AnchorStyles.Top | 2
+AddressBook.csproj | api | System.Windows.Forms.Application | 3
+AddressBook.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+AddressBook.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+AddressBook.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+AddressBook.csproj | api | System.Windows.Forms.AutoScaleMode | 2
+AddressBook.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 2
+AddressBook.csproj | api | System.Windows.Forms.Button | 2
+AddressBook.csproj | api | System.Windows.Forms.Button..ctor() | 1
+AddressBook.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 1
+AddressBook.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 1
+AddressBook.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 1
+AddressBook.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 2
+AddressBook.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+AddressBook.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.UserControl | 1
+AddressBook.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 2
+AddressBook.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 2
+AddressBook.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+AddressBook.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.UserControl | 1
+AddressBook.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Anchor (set) | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.TextBox | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Anchor | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.AutoSize | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 7
+AddressBook.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.UserControl | 5
+AddressBook.csproj | api | System.Windows.Forms.Control.Controls then Add | 7
+AddressBook.csproj | api | System.Windows.Forms.Control.Controls | 7
+AddressBook.csproj | api | System.Windows.Forms.Control.Enabled (set) | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Enabled | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Focus() on System.Windows.Forms.TextBox | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.Focus() | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.Location (set) | 7
+AddressBook.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 3
+AddressBook.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.UserControl | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.Location | 7
+AddressBook.csproj | api | System.Windows.Forms.Control.Name (set) | 9
+AddressBook.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 3
+AddressBook.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.UserControl | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Name | 9
+AddressBook.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.UserControl | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.PerformLayout() | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.UserControl | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Size (set) | 8
+AddressBook.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 3
+AddressBook.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.UserControl | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Size | 8
+AddressBook.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.UserControl | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 7
+AddressBook.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 3
+AddressBook.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.UserControl | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.TabIndex | 7
+AddressBook.csproj | api | System.Windows.Forms.Control.Text (set) | 7
+AddressBook.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+AddressBook.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 2
+AddressBook.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 6
+AddressBook.csproj | api | System.Windows.Forms.Control.Text | 10
+AddressBook.csproj | api | System.Windows.Forms.Control.TextChanged on System.Windows.Forms.TextBox | 3
+AddressBook.csproj | api | System.Windows.Forms.Control.TextChanged | 3
+AddressBook.csproj | api | System.Windows.Forms.Form | 1
+AddressBook.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+AddressBook.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+AddressBook.csproj | api | System.Windows.Forms.Label | 4
+AddressBook.csproj | api | System.Windows.Forms.Label..ctor() | 2
+AddressBook.csproj | api | System.Windows.Forms.TextBox | 6
+AddressBook.csproj | api | System.Windows.Forms.TextBox..ctor() | 3
+AddressBook.csproj | api | System.Windows.Forms.UserControl | 1
+AddressBook.csproj | api | System.Windows.Forms.UserControl.Load | 1
 AddressBook.csproj | app.manifest | Adjusted | 1
 AddressBook.csproj | build | Succeeded | 1
 AddressBook.csproj | forms | 2 | 1
