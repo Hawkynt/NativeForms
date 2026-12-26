@@ -106,7 +106,7 @@ Inherits the common members of [`Control`](control.md).
 | `ColumnClick` | Raised when a clickable Details column header is clicked, before any automatic sort; `ColumnClickEventArgs.Column` is the index into `Columns`. |
 | `ColumnReordered` | Raised before a dragged header moves; `OldDisplayIndex`, `NewDisplayIndex` and `Header` describe the move, `Cancel` keeps the old order. |
 | `ColumnWidthChanged` | Raised after a column's width changed, by a divider drag or in code. |
-| `ColumnWidthChanging` | Raised while a divider is dragged; `NewWidth` can be adjusted and `Cancel` keeps the width. |
+| `ColumnWidthChanging` | Raised while a divider is dragged; `NewWidth` can be adjusted and `Cancel` keeps the width. Code can build the arguments with WinForms' `ColumnWidthChangingEventArgs(columnIndex, newWidth, cancel)`, and a label edit's with `LabelEditEventArgs(item)` (no label). |
 | `DrawColumnHeader` | With `OwnerDraw`, paints one header cell; `DrawDefault = true` leaves it to the list. |
 | `DrawItem` | With `OwnerDraw`, paints one item (in Details, its row background); `DrawDefault = true` leaves it to the list. |
 | `DrawSubItem` | With `OwnerDraw`, paints one Details cell; `DrawDefault = true` leaves it to the list. |

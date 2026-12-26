@@ -34,6 +34,9 @@ public sealed class ItemCheckedEventArgs(ListViewItem item) : EventArgs {
 /// discards it, leaving the item's original text in place.
 /// </summary>
 public sealed class LabelEditEventArgs(int item, string? label) : EventArgs {
+  /// <summary>Describes an edit of item <paramref name="item"/> without a label, as WinForms' <c>LabelEditEventArgs(int)</c>.</summary>
+  public LabelEditEventArgs(int item) : this(item, null) { }
+
   /// <summary>The index of the edited item.</summary>
   public int Item { get; } = item;
 
@@ -90,6 +93,9 @@ public sealed class ColumnWidthChangedEventArgs(int columnIndex) : EventArgs {
 /// <summary>A column is being resized by its header divider: <see cref="NewWidth"/> can be changed, and
 /// <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> keeps the old width. See <see cref="ListView.ColumnWidthChanging"/>.</summary>
 public sealed class ColumnWidthChangingEventArgs(int columnIndex, int newWidth) : System.ComponentModel.CancelEventArgs {
+  /// <summary>Describes a resize of column <paramref name="columnIndex"/> to <paramref name="newWidth"/>, already cancelled if <paramref name="cancel"/>.</summary>
+  public ColumnWidthChangingEventArgs(int columnIndex, int newWidth, bool cancel) : this(columnIndex, newWidth) => this.Cancel = cancel;
+
   /// <summary>The index of the column in <see cref="ListView.Columns"/>.</summary>
   public int ColumnIndex { get; } = columnIndex;
 
