@@ -330,6 +330,54 @@ public partial class Form : Control {
     }
   }
 
+  /// <summary>
+  /// The form's location relative to the working area of its screen (the part task bars and docks leave free),
+  /// as Windows Forms' <c>DesktopLocation</c>; assigning places it there.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public Point DesktopLocation {
+    get {
+      var area = Screen.GetWorkingArea(this);
+      var location = this.Location;
+      return new(location.X - area.X, location.Y - area.Y);
+    }
+    set => this.SetDesktopLocation(value.X, value.Y);
+  }
+
+  /// <summary>The form's bounds relative to the working area of its screen; assigning places it there.</summary>
+  [DesignerBrowsable(false)]
+  public Rectangle DesktopBounds {
+    get {
+      var area = Screen.GetWorkingArea(this);
+      var bounds = this.Bounds;
+      return new(bounds.X - area.X, bounds.Y - area.Y, bounds.Width, bounds.Height);
+    }
+    set => this.SetDesktopBounds(value.X, value.Y, value.Width, value.Height);
+  }
+
+  /// <summary>Moves the form to <paramref name="x"/>, <paramref name="y"/> of its screen's working area.</summary>
+  public void SetDesktopLocation(int x, int y) {
+    var area = Screen.GetWorkingArea(this);
+    this.Location = new(area.X + x, area.Y + y);
+  }
+
+  /// <summary>Places the form at <paramref name="x"/>, <paramref name="y"/> of its screen's working area, at the given size.</summary>
+  public void SetDesktopBounds(int x, int y, int width, int height) {
+    var area = Screen.GetWorkingArea(this);
+    this.Bounds = new(area.X + x, area.Y + y, width, height);
+  }
+
+  /// <summary>Centers the form in the working area of the screen it is on, as <see cref="FormStartPosition.CenterScreen"/> does at show time.</summary>
+  protected void CenterToScreen() => this.CenterIn(Screen.GetWorkingArea(this));
+
+  /// <summary>Centers the form over its <see cref="Owner"/>, or without one in the working area of its screen.</summary>
+  protected void CenterToParent() => this.CenterIn(this.Owner is { } owner ? owner.Bounds : Screen.GetWorkingArea(this));
+
+  private void CenterIn(Rectangle area) {
+    var size = this.Size;
+    this.Location = new(area.X + (area.Width - size.Width) / 2, area.Y + (area.Height - size.Height) / 2);
+  }
+
   /// <summary>Keeps the window above all normal windows.</summary>
   public bool TopMost {
     get => field;

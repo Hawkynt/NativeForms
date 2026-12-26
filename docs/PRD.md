@@ -3914,6 +3914,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `ParentForm`, `Contains(Control)` and `ContainsFocus` on every control (`ContainerControl.ParentForm` maps
         through every derived type): the parent's form, a descendant test, the focus from the form's active control;
         Core only, so every backend answers alike (`ControlParentChainTests`, `WinFormsParentChainTests`).
+  - [x] `Form` placement: `CenterToScreen` and `CenterToParent` (the owner, else the working area),
+        `DesktopLocation`/`DesktopBounds` with `SetDesktopLocation`/`SetDesktopBounds`, relative to the working area
+        of the form's screen (`Screen`), computed in Core for every backend (`FormPlacementTests`,
+        `WinFormsFormPlacementTests`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry
