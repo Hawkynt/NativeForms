@@ -186,6 +186,8 @@ internal static partial class WinFormsApiCoverage {
       return "the untyped base of the column and row style collections, which NativeForms types per axis: reach the styles through `ColumnStyles` (`TableLayoutStyleCollection<ColumnStyle>`) or `RowStyles`";
     if (name is Forms + "ScrollableControl.DockPaddingEdgesConverter")
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer writes Padding itself, without TypeDescriptor";
+    if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name) is { Target: null, Note: { } note } && GdiPlusMapping.OutOfScopeNotes.Contains(note))
+      return Plain(note);
     if (name == Forms + "NativeWindow")
       return "Win32 window subclassing; a NativeForms control has no window procedure of its own to replace";
     if (GridTypeScope(name) is { } grid)
@@ -473,6 +475,9 @@ internal static partial class WinFormsApiCoverage {
       return "the Win32 window handle of the dialog while it shows; the dialog the toolkit composes where the platform has none owns no such handle, and NativeForms changes a shown dialog through its page";
     if (name == Forms + "TaskDialogIcon" && member.Name is "IconHandle")
       return "the Win32 icon handle (HICON) of a custom icon; a NativeForms TaskDialogIcon carries an image that each backend turns into its own icon";
+    if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is { } scoped
+        && scoped is not (GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes or GdiPlusMapping.Win32Handles) && GdiPlusMapping.OutOfScopeNotes.Contains(scoped))
+      return Plain(scoped);
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes)
       return "CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB";
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.ScreenDrawing)

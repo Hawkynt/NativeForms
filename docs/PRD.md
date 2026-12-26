@@ -4284,9 +4284,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       sans-serif, serif and monospace faces of the platform (GDI+'s on Windows, Helvetica/Times/Courier on macOS,
       fontconfig's aliases elsewhere), `GetName`, `IsStyleAvailable` (always, the backend synthesises styles),
       `GetEmHeight` (2048) and `GetLineSpacing` from the backend's measured line, equality by name; the `FontFamily`
-      constructors of `Font` with a unit keep family, size and style. `GetCellAscent`, `GetCellDescent`, `Families`
-      and `GetFamilies` stay unsupported until the backends report face metrics and installed families
-      (`WinFormsFontCompatTests`, `WinFormsDrawingConversionTests`).
+      constructors of `Font` with a unit keep family, size and style. `GetCellAscent` and `GetCellDescent` stay
+      unsupported until the backends report face metrics; `Families` and `GetFamilies` are out of scope with the font
+      collections (`WinFormsFontCompatTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ regions combined exactly in the compatibility package (#768, `Region`): a set of disjoint rectangles
       (a path's region is its box, an infinite one GDI+'s huge square) that `Intersect`, `Union`, `Exclude`, `Xor`
       and `Complement` combine exactly, by rectangle, path or region; `Translate`, `Transform` (each rectangle's box
@@ -4369,6 +4369,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `TileFlipXY` mirror every other repeat; `Clamp` refused as GDI+ refuses it) and the brush transform (`Transform`,
       `Multiply`/`Reset`/`Rotate`/`Scale`/`TranslateTransform`) take the same path (`WinFormsLinearGradientBlendTests`,
       `WinFormsDrawingConversionTests`).
+- [x] GDI+ members with no counterpart for good are out of scope with their reason (#768, `GdiPlusMapping.OutOfScopeNotes`):
+      metafiles (`Metafile` and its headers, record types, `EnumerateMetafile`, `AddMetafileComment`), drawing on or
+      capturing the screen (`CopyFromScreen`, `CopyPixelOperation`, the reversible frames of `ControlPaint`), font
+      collections (`InstalledFontCollection`, `PrivateFontCollection`), device-context state and cached device
+      bitmaps (`GetContextInfo`, `CachedBitmap`), toolbox pictures (`ToolboxBitmapAttribute`; `ControlPaint`'s grab
+      handles and frames are drawn), icons inside executables (`Icon.ExtractIcon`), digit
+      substitution, and `ControlPaint`'s HBITMAP masks with the Win32 handles. Members that could be drawn later keep
+      their "not yet" note and stay missing (`WinFormsMappingTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),
