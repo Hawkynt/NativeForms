@@ -482,6 +482,42 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_GraphicsFromHwnd_Then_ItConvertsToThePackagesGraphicsAndMeasures() {
+    const string measuring = """
+      using System;
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public float Measure(string text) {
+          using (var desktop = Graphics.FromHwnd(IntPtr.Zero))
+          using (var own = Graphics.FromHwnd(this.Handle))
+            return Math.Max(desktop.MeasureString(text, Font).Width, own.MeasureString(text, Font).Width);
+        }
+      }
+      """;
+    var result = Convert(measuring, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    object? width;
+    try {
+      width = form.GetType().GetMethod("Measure")!.Invoke(form, ["Hello"]);
+    } finally {
+      BackendRegistry.Clear();
+    }
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Graphics.FromHwnd("), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That((float)width!, Is.GreaterThan(0f));
+    });
+  }
+
+  [Test]
   public void Given_AFontMadeFromAWin32Handle_Then_TheMethodIsKeptAndTheHandleNamed() {
     const string handles = """
       using System;

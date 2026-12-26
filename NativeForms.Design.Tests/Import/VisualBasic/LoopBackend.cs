@@ -34,6 +34,7 @@ internal sealed class LoopBackend : IPlatformBackend {
   public ICanvasPeer CreateCanvas() => throw new NotSupportedException();
   public IPopupPeer CreatePopup(IWindowPeer? owner) => throw new NotSupportedException();
   public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb) => new LoopImage(width, height, argb.ToArray());
+  public IBitmapSurface CreateBitmapSurface(int width, int height, Color background) => new LoopBitmap(width, height, background);
   public ITimerPeer CreateTimer() => throw new NotSupportedException();
   public INotifyIconPeer CreateNotifyIcon() => throw new NotSupportedException();
   public Size GetScreenSize() => new(1920, 1080);
@@ -83,6 +84,30 @@ internal sealed class LoopImage(int width, int height, int[] pixels) : IImage {
   }
 
   public void Dispose() { }
+}
+
+/// <summary>An off-screen bitmap that keeps its background and measures text as the backend does; drawing on it is dropped.</summary>
+internal sealed class LoopBitmap(int width, int height, Color background) : IBitmapSurface, IGraphics {
+  public int Width => width;
+  public int Height => height;
+  public IGraphics Graphics => this;
+
+  public void CopyPixels(Span<int> argb) => argb[..(width * height)].Fill(background.ToArgb());
+
+  public void Dispose() { }
+
+  public void FillRectangle(Color color, Rectangle bounds) { }
+  public void DrawRectangle(Color color, Rectangle bounds, int thickness = 1) { }
+  public void FillEllipse(Color color, Rectangle bounds) { }
+  public void DrawEllipse(Color color, Rectangle bounds, int thickness = 1) { }
+  public void FillRoundedRectangle(Color color, Rectangle bounds, int radius) { }
+  public void DrawRoundedRectangle(Color color, Rectangle bounds, int radius, int thickness = 1) { }
+  public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1) { }
+  public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = ContentAlignment.TopLeft) { }
+  public Size MeasureText(string text, Font font) => new(text.Length * 7, 16);
+  public void DrawImage(IImage image, Rectangle bounds) { }
+  public void PushClip(Rectangle bounds) { }
+  public void PopClip() { }
 }
 
 /// <summary>A window whose <see cref="Close"/> runs the veto and raises <see cref="Closed"/>, as the native close does.</summary>

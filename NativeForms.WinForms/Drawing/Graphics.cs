@@ -29,6 +29,7 @@ public sealed class Graphics : IDisposable {
   private bool _pushed;
   private Point[] _buffer = [];
   private List<PointF>? _scratch;
+  private IDisposable? _owned;
 
   /// <summary>Wraps <paramref name="surface"/>.</summary>
   public Graphics(IGraphics surface) => _surface = surface ?? throw new ArgumentNullException(nameof(surface));
@@ -44,6 +45,20 @@ public sealed class Graphics : IDisposable {
     return image is IBitmapSurface bitmap
       ? new(bitmap.Graphics)
       : throw new ArgumentException("Only an off-screen bitmap (Bitmaps.Create, IPlatformBackend.CreateBitmapSurface) can be drawn on.", nameof(image));
+  }
+
+  /// <summary>
+  /// GDI+'s <c>Graphics.FromHwnd</c>: the surface of the realized control whose native handle is <paramref name="hwnd"/>
+  /// (its <see cref="Control.CreateGraphics"/>). Any other handle, as the desktop's <c>IntPtr.Zero</c> that code passes
+  /// to measure text, gets an off-screen surface of the running backend: it measures as a control would, and what is
+  /// drawn on it is shown nowhere. Dispose it when done; that releases the control's surface or the off-screen one.
+  /// </summary>
+  /// <exception cref="PlatformNotSupportedException">No control owns the handle and no backend is registered.</exception>
+  public static Graphics FromHwnd(nint hwnd) {
+    if (Control.FromHandle(hwnd) is { } control)
+      return new(control.CreateGraphics());
+    var measuring = Bitmaps.Create(1, 1);
+    return new(measuring.Graphics) { _owned = measuring };
   }
 
   /// <summary>The toolkit surface drawn on.</summary>
@@ -419,7 +434,7 @@ public sealed class Graphics : IDisposable {
 
   private RectangleF World(RectangleF device) => _transform.Inverse() is { } inverse ? inverse.Bounds(device) : device;
 
-  /// <summary>Pops the clip this pushed onto the surface, and disposes a control's <see cref="ControlGraphics"/> it wraps (an imported <c>CreateGraphics()</c>).</summary>
+  /// <summary>Pops the clip this pushed onto the surface, and disposes a control's <see cref="ControlGraphics"/> it wraps (an imported <c>CreateGraphics()</c>) or the off-screen surface <see cref="FromHwnd"/> made.</summary>
   public void Dispose() {
     if (_pushed) {
       _surface.PopClip();
@@ -428,6 +443,8 @@ public sealed class Graphics : IDisposable {
 
     if (_surface is ControlGraphics created)
       created.Dispose();
+    _owned?.Dispose();
+    _owned = null;
   }
 
   /// <summary>Does nothing: every call draws at once.</summary>

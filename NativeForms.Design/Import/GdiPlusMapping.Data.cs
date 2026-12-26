@@ -98,7 +98,7 @@ public sealed partial class GdiPlusMapping {
         Ok("DpiY", "state"),
         Ok("GetNearestColor", "state"),
         No("FromHdc", "state", Win32Handles),
-        No("FromHwnd", "state", "A window handle has no counterpart; paint in a Paint handler."),
+        Ok("FromHwnd", "state"),
         Ok("FromImage", "state"),
         No("GetHdc", "state", Win32Handles),
         No("ReleaseHdc", "state", Win32Handles),
