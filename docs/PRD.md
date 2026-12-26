@@ -1185,7 +1185,7 @@ strategy (may differ per platform; note exceptions inline).
         `ColumnHeaderMouseDoubleClick`, `CellContentDoubleClick`, and the column and row divider double
         clicks that size to the contents unless handled (`AutoResizeColumn`/`AutoResizeRow`;
         `DataGridViewMouseEventsTests`), [x] the WinForms paint events (#450): `CellPainting` over data and header cells
-        (`Handled`, `PaintBackground`/`PaintContent`/`Paint`, the by-reference `CellStyle`), `RowPrePaint` (`PaintParts`,
+        (`Handled`, `PaintBackground`/`PaintContent`/`Paint`, header cells' parts apart (#715), the by-reference `CellStyle`), `RowPrePaint` (`PaintParts`,
         `Handled`, the `Paint…` methods) and `RowPostPaint`, the new row's included and `ClipBounds` the invalidated area
         (#715), one reused argument instance each
         (`DataGridViewPaintEventsTests`), [x] the WinForms notification events (#450): `CellEnter`/`CellLeave`/`RowEnter`/

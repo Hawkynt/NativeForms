@@ -304,4 +304,63 @@ internal sealed class DataGridViewPaintEventsTests {
 
     Assert.That(clips, Is.EquivalentTo(new[] { invalidated }), "every raise reports the invalidated rectangle, as in WinForms");
   }
+
+  [Test]
+  public void A_column_header_paints_its_background_and_its_content_apart() {
+    var grid = MakeGrid();
+    grid.EnableHeadersVisualStyles = false;
+    grid.ColumnHeaderDefaultCellStyle = grid.ColumnHeaderDefaultCellStyle with { BackColor = Color.Yellow };
+    var canvas = Realize(grid);
+    var parts = DataGridViewPaintParts.None;
+    grid.CellPainting += (_, e) => {
+      if (e.RowIndex != -1 || e.ColumnIndex != 0)
+        return;
+
+      e.Paint(e.ClipBounds, parts);
+      e.Handled = true;
+    };
+
+    parts = DataGridViewPaintParts.Background;
+    var background = canvas.RaisePaint();
+    parts = DataGridViewPaintParts.ContentForeground;
+    var content = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(background.Operations, Does.Contain("fill #FFFFFF00 0,0,100,22"));
+      Assert.That(Draws(background, "Name"), Is.False, "the background alone has no caption");
+      Assert.That(content.Operations, Does.Not.Contain("fill #FFFFFF00 0,0,100,22"), "the content alone has no face");
+      Assert.That(Draws(content, "Name"), Is.True);
+      Assert.That(Draws(content, "Age"), Is.True, "the other header paints whole");
+    });
+  }
+
+  [Test]
+  public void A_row_header_paints_its_background_and_its_content_apart() {
+    var grid = MakeGrid(rowHeaders: true);
+    grid.EnableHeadersVisualStyles = false;
+    grid.RowHeaderDefaultCellStyle = grid.RowHeaderDefaultCellStyle with { BackColor = Color.Yellow };
+    grid.Rows[0].HeaderCell.Value = "1";
+    var canvas = Realize(grid);
+    var parts = DataGridViewPaintParts.None;
+    grid.CellPainting += (_, e) => {
+      if (e.RowIndex != 0 || e.ColumnIndex != -1)
+        return;
+
+      e.Graphics.FillRectangle(Color.Red, e.CellBounds); // what the grid paints must show over this
+      e.Paint(e.ClipBounds, parts);
+      e.Handled = true;
+    };
+
+    parts = DataGridViewPaintParts.Background;
+    var background = canvas.RaisePaint();
+    parts = DataGridViewPaintParts.ContentForeground;
+    var content = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(background.Operations, Does.Contain("fill #FFFFFF00 0,22,40,22"), "the background covers the handler's fill");
+      Assert.That(Draws(background, "1"), Is.False);
+      Assert.That(content.Operations, Does.Not.Contain("fill #FFFFFF00 0,22,40,22"));
+      Assert.That(Draws(content, "1"), Is.True);
+    });
+  }
 }

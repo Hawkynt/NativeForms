@@ -2796,7 +2796,8 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   /// <summary>Paints one column header with its sort arrow, its filter funnel and its divider.</summary>
-  private void PaintColumnHeader(IGraphics g, ITheme theme, DataGridViewColumn column, Rectangle bounds, in DataGridViewCellStyle headerStyle) {
+  private void PaintColumnHeader(IGraphics g, ITheme theme, DataGridViewColumn column, Rectangle bounds, in DataGridViewCellStyle headerStyle,
+      DataGridViewPaintParts parts = DataGridViewPaintParts.All) {
     // The funnel takes the trailing corner and the sort arrow sits inboard of it, so the
     // two never share pixels and the caption is told what both cost.
     var (x, header) = (bounds.X, bounds.Height);
@@ -2805,9 +2806,13 @@ public partial class DataGridView : OwnerDrawnControl {
     var sorted = glyph != SortOrder.None;
     var sortReserve = sorted ? _SortArrowZoneWidth : 0;
 
-    var headerText = this.PaintHeaderCell(g, theme, bounds, column, headerStyle, filterReserve + sortReserve);
-    if (this.EnableHeadersVisualStyles)
+    var headerText = this.PaintHeaderCell(g, theme, bounds, column, headerStyle, filterReserve + sortReserve, parts);
+    if (this.EnableHeadersVisualStyles && (parts & DataGridViewPaintParts.Border) != 0)
       g.DrawLine(this.GridColor, x + column.Width - 1, 0, x + column.Width - 1, header - 1);
+
+    // The sort arrow and the funnel are the header's content, as its caption is.
+    if ((parts & DataGridViewPaintParts.ContentForeground) == 0)
+      return;
 
     if (sorted)
       GlyphRenderer.DrawSortArrow(
@@ -2829,27 +2834,34 @@ public partial class DataGridView : OwnerDrawnControl {
   /// the platform's header part and the theme's colours draw it; without, the header style's colours and
   /// <see cref="ColumnHeaderBorderStyle"/>. The style's font, alignment, padding and wrap mode apply either way.
   /// </summary>
-  private Color PaintHeaderCell(IGraphics g, ITheme theme, Rectangle bounds, DataGridViewColumn column, in DataGridViewCellStyle style, int trailingReserve) {
+  private Color PaintHeaderCell(IGraphics g, ITheme theme, Rectangle bounds, DataGridViewColumn column, in DataGridViewCellStyle style, int trailingReserve,
+      DataGridViewPaintParts parts = DataGridViewPaintParts.All) {
     var font = style.Font ?? this.Font;
     var alignment = style.Alignment ?? column.Alignment;
     var padding = style.Padding;
     // Header captions wrap unless the style says otherwise, as WinForms' default header style does.
     var wrap = style.WrapMode != DataGridViewTriState.False;
-    if (this.EnableHeadersVisualStyles && !wrap && padding == default) {
+    var background = (parts & DataGridViewPaintParts.Background) != 0;
+    if (this.EnableHeadersVisualStyles && !wrap && padding == default && parts == DataGridViewPaintParts.All) {
       GlyphRenderer.DrawHeaderCell(g, theme, bounds, column.HeaderText, alignment, _CellPadding, separator: false, trailingReserve: trailingReserve, font: font);
       return theme.HeaderText;
     }
 
     Color foreColor;
     if (this.EnableHeadersVisualStyles) {
-      if (!g.TryDrawThemePart(ThemePart.HeaderItem, ThemePartState.Normal, bounds))
+      if (background && !g.TryDrawThemePart(ThemePart.HeaderItem, ThemePartState.Normal, bounds))
         g.FillRectangle(theme.HeaderBackground, bounds);
       foreColor = theme.HeaderText;
     } else {
-      g.FillRectangle(style.BackColor.IsEmpty ? theme.HeaderBackground : style.BackColor, bounds);
-      DrawHeaderEdge(g, theme, bounds, this.ColumnHeaderBorderStyle);
+      if (background)
+        g.FillRectangle(style.BackColor.IsEmpty ? theme.HeaderBackground : style.BackColor, bounds);
+      if ((parts & DataGridViewPaintParts.Border) != 0)
+        DrawHeaderEdge(g, theme, bounds, this.ColumnHeaderBorderStyle);
       foreColor = style.ForeColor.IsEmpty ? theme.HeaderText : style.ForeColor;
     }
+
+    if ((parts & DataGridViewPaintParts.ContentForeground) == 0)
+      return foreColor;
 
     var textRect = new Rectangle(
         bounds.X + _CellPadding + padding.Left,
@@ -3382,13 +3394,34 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   /// <summary>Paints one row's header cell: the current-row marker or the editing pencil, the error glyph and its edge.</summary>
-  private void PaintRowHeaderCell(IGraphics g, ITheme theme, object? item, int modelIndex, Rectangle cell) {
+  /// <remarks>The header strip under the cells is filled once for every row; a <see cref="CellPainting"/> handler that
+  /// asks for the background (<paramref name="ownBackground"/>) has the cell's own filled again over what it drew.</remarks>
+  private void PaintRowHeaderCell(IGraphics g, ITheme theme, object? item, int modelIndex, Rectangle cell,
+      DataGridViewPaintParts parts = DataGridViewPaintParts.All, bool ownBackground = false) {
     var visual = this.EnableHeadersVisualStyles;
     var style = this.RowHeaderStyleOf(item);
     var marker = visual || style.ForeColor.IsEmpty ? theme.HeaderText : style.ForeColor;
     var current = modelIndex == _selectedRowIndex;
-    if (!visual && current && !style.SelectionBackColor.IsEmpty)
-      g.FillRectangle(style.SelectionBackColor, cell);
+    if ((parts & DataGridViewPaintParts.Background) != 0) {
+      if (ownBackground)
+        g.FillRectangle(visual || style.BackColor.IsEmpty ? theme.HeaderBackground : style.BackColor, cell);
+      if (!visual && current && !style.SelectionBackColor.IsEmpty)
+        g.FillRectangle(style.SelectionBackColor, cell);
+    }
+
+    if ((parts & DataGridViewPaintParts.ContentForeground) != 0)
+      this.PaintRowHeaderContent(g, theme, item, modelIndex, cell, style, current, marker);
+
+    if ((parts & DataGridViewPaintParts.ErrorIcon) != 0 && this.ShowRowErrors && this.MayHaveRowErrors && this.RowErrorText(item, modelIndex).Length > 0)
+      this.PaintErrorGlyph(g, cell);
+
+    if ((parts & DataGridViewPaintParts.Border) != 0)
+      this.DrawRowHeaderEdge(g, theme, cell, visual ? DataGridViewHeaderBorderStyle.Single : this.RowHeaderBorderStyle);
+  }
+
+  /// <summary>A row header's content: the current-row marker or the editing pencil, and its text.</summary>
+  private void PaintRowHeaderContent(IGraphics g, ITheme theme, object? item, int modelIndex, Rectangle cell, in DataGridViewCellStyle style, bool current, Color marker) {
+    var visual = this.EnableHeadersVisualStyles;
     if (current) {
       var glyph = !visual && !style.SelectionForeColor.IsEmpty ? style.SelectionForeColor : marker;
       if (modelIndex == _editRowIndex && this.ShowEditingIcon)
@@ -3399,11 +3432,6 @@ public partial class DataGridView : OwnerDrawnControl {
 
     if (this.RowHeaderText(item) is { Length: > 0 } headerText)
       this.PaintRowHeaderText(g, theme, headerText, cell, style);
-
-    if (this.ShowRowErrors && this.MayHaveRowErrors && this.RowErrorText(item, modelIndex).Length > 0)
-      this.PaintErrorGlyph(g, cell);
-
-    this.DrawRowHeaderEdge(g, theme, cell, visual ? DataGridViewHeaderBorderStyle.Single : this.RowHeaderBorderStyle);
   }
 
   /// <summary>How far the marker sits from a row header's left edge, as WinForms places its glyphs.</summary>
