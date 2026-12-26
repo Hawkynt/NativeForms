@@ -301,5 +301,5 @@ pointer rests on an item and stops when it leaves; nothing runs while none of th
 - **No `UseCompatibleStateImageBehavior`**: there is one state image behaviour, WinForms' with it off (what its designer writes); the importer drops the setting.
 - **`BorderStyle.FixedSingle` and `Fixed3D`** draw the same themed frame.
 - **`Alignment = Left`** applies to ungrouped, non-virtual icon views; grouped and virtual lists keep the row flow.
-- `ItemActivate`, `BeforeLabelEdit` and `AfterLabelEdit` exist as in WinForms. `ItemCheck` uses the shared bool-based `ItemCheckEventArgs` (see [checkedlistbox.md](checkedlistbox.md)), not `CheckState`.
+- `ItemActivate`, `BeforeLabelEdit` and `AfterLabelEdit` exist as in WinForms. `ItemCheck` carries `CheckState`s in the shared `ItemCheckEventArgs` (see [checkedlistbox.md](checkedlistbox.md)); an item is checked only for `Checked`, a redirect to `Indeterminate` leaves it unchecked.
 - No `HitTest`/`InsertionMark`, no per-subitem objects (`SubItems` is a `List<string>`), and no `RightToLeftLayout` yet.

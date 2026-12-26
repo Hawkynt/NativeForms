@@ -45,14 +45,20 @@ Inherits everything from [`ListBox`](listbox.md) — items, selectors, selection
 
 | Event | Description |
 |---|---|
-| `ItemCheck` | Raised before an item's check state flips. `ItemCheckEventArgs` carries `Index`, `CurrentValue` and a writable `NewValue`; a handler vetoes the flip by resetting `NewValue` to `CurrentValue` (or redirects it to any state). |
+| `ItemCheck` | Raised before an item's check state changes. `ItemCheckEventArgs` carries `Index`, `CurrentValue` and a writable `NewValue`, both `CheckState`s; a handler vetoes the change by resetting `NewValue` to `CurrentValue` (or redirects it to any state). |
 
 ### Methods
 
 | Method | Description |
 |---|---|
-| `GetItemChecked(int index)` | Whether the item at the given index is checked. |
-| `SetItemChecked(int index, bool value)` | Sets the check state, raising `ItemCheck` first. Setting the state an item already has does nothing. |
+| `GetItemChecked(int index)` | Whether the item at the given index is checked: `Checked` or `Indeterminate`, as in WinForms. |
+| `GetItemCheckState(int index)` | The item's `CheckState`. |
+| `SetItemChecked(int index, bool value)` | Checks or unchecks the item, raising `ItemCheck` first. Setting the state an item already has does nothing. |
+| `SetItemCheckState(int index, CheckState value)` | Sets the item's state, `Indeterminate` included (drawn as the theme's mixed box), raising `ItemCheck` first. |
+
+`Items` takes WinForms' `Add(object item, CheckState check)` and `Add(object item, bool isChecked)` too
+(`CheckedListBoxItemsExtensions`): the item starts in that state, also where `Sorted` places it, and the
+index is returned. On another list's items they throw `InvalidOperationException`.
 
 ## Notes
 
@@ -61,6 +67,7 @@ Inherits everything from [`ListBox`](listbox.md) — items, selectors, selection
 the classic control), then toggles the check when the row was already selected before the press — or
 on every click with `CheckOnClick`. Space toggles the check of every selected row; in the multi
 selection modes this replaces the inherited Space gesture (which would toggle selection membership).
+A toggle unchecks a checked or indeterminate item and checks an unchecked one, as in WinForms.
 All toggling funnels through `SetItemChecked`, so the `ItemCheck` veto covers mouse, keyboard and
 code alike, and the state is still unflipped while the event runs.
 
@@ -76,7 +83,6 @@ inherited: only the visible row window is painted, whatever the item count.
 
 ## Differences from System.Windows.Forms.CheckedListBox
 
-- **`ItemCheckEventArgs` is `bool`-based**, not `CheckState`-based — there is no indeterminate state — and its constructor order is `(index, currentValue, newValue)`, the reverse of WinForms' `(index, newCheckValue, currentCheckValue)`. Port handlers by property name (`CurrentValue`/`NewValue`), not argument position.
 - **Multi-selection is allowed**: the control inherits every `SelectionMode` (WinForms forces `One`), and **Space toggles the check of *all* selected rows**, not just the caret item.
 - **`ThreeDCheckBoxes` always shows**: WinForms ignores it under visual styles; here it adds the sunken edge in every theme. `UseCompatibleTextRendering` has no counterpart (one text renderer) and the importer drops it.
 - `CheckOnClick`, `GetItemChecked`/`SetItemChecked` and `CheckedItems`/`CheckedIndices` match WinForms; there is no `CheckedItemCollection` class — the live views are plain `IReadOnlyList`s.

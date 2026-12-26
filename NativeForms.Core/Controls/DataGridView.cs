@@ -4435,12 +4435,12 @@ public partial class DataGridView : OwnerDrawnControl {
       return;
 
     if (this.CellItemCheck is not null) {
-      var args = new ItemCheckEventArgs(index, current, value);
+      var args = new ItemCheckEventArgs(index, ItemCheckEventArgs.Of(value), ItemCheckEventArgs.Of(current));
       this.OnCellItemCheck(args);
-      if (args.NewValue == current)
+      if (args.NewValue == CheckState.Checked == current)
         return;
 
-      value = args.NewValue;
+      value = args.NewValue == CheckState.Checked;
     }
 
     states[index] = value;

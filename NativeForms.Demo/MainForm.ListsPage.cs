@@ -55,7 +55,7 @@ internal sealed partial class MainForm {
     checkedList.SetItemChecked(0, true);
     checkedList.SetItemChecked(1, true);
     checkedList.ItemCheck += (_, e) =>
-        this.SetStatus($"CheckedListBox: \"{checkedList.Items[e.Index]}\" will be {(e.NewValue ? "checked" : "unchecked")}.");
+        this.SetStatus($"CheckedListBox: \"{checkedList.Items[e.Index]}\" will be {(e.NewValue == CheckState.Checked ? "checked" : "unchecked")}.");
 
     var comboList = new ComboBox {
       Bounds = new(16, 368, 300, 26),

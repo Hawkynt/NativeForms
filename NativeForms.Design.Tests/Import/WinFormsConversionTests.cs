@@ -2439,6 +2439,43 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_check_states_the_designer_sets_on_a_checked_list_Then_they_and_a_three_state_handler_convert_unguarded() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Options.Designer.cs"] = """
+        namespace Store;
+        partial class Options {
+          private void InitializeComponent() {
+            this.choices = new System.Windows.Forms.CheckedListBox();
+            this.SuspendLayout();
+            this.choices.Items.AddRange(new object[] { "One", "Two", "Three" });
+            this.choices.SetItemCheckState(0, System.Windows.Forms.CheckState.Checked);
+            this.choices.SetItemCheckState(1, System.Windows.Forms.CheckState.Indeterminate);
+            this.choices.Name = "choices";
+            this.Controls.Add(this.choices);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.CheckedListBox choices;
+        }
+        """,
+      ["Options.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Options : Form {
+          public Options() {
+            InitializeComponent();
+            choices.ItemCheck += (s, e) => { if (e.NewValue == CheckState.Indeterminate) e.NewValue = CheckState.Checked; };
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(result.Files.Values, Has.None.Contains("WINFORMS_ORIGINAL"), string.Join("\n", result.Files.Values));
+      Assert.That(result.Files["Options.Designer.cs"], Does.Contain("this.choices.SetItemCheckState(1, global::Hawkynt.NativeForms.CheckState.Indeterminate);"));
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var compilation = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

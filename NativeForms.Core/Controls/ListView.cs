@@ -1096,12 +1096,13 @@ public partial class ListView : OwnerDrawnControl {
     if (current == value)
       return;
 
-    var args = new ItemCheckEventArgs(index, current, value);
+    var args = new ItemCheckEventArgs(index, ItemCheckEventArgs.Of(value), ItemCheckEventArgs.Of(current));
     this.OnItemCheck(args);
-    if (args.NewValue == current)
+    var result = args.NewValue == CheckState.Checked; // an item is checked or not; Indeterminate leaves it unchecked
+    if (result == current)
       return;
 
-    item.SetCheckedCore(args.NewValue);
+    item.SetCheckedCore(result);
     this.Invalidate();
     this.OnItemChecked(new(item));
   }

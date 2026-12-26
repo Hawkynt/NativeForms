@@ -6,18 +6,25 @@ using Hawkynt.NativeForms.Drawing;
 namespace Hawkynt.NativeForms;
 
 /// <summary>
-/// Describes a pending check-state flip in a <see cref="CheckedListBox"/>. Raised before the state
-/// changes; a handler vetoes the flip by resetting <see cref="NewValue"/> to <see cref="CurrentValue"/>.
+/// Describes a pending check-state change in a <see cref="CheckedListBox"/>, a <see cref="ListView"/> or a grid's
+/// drop-down list, as Windows Forms' <c>ItemCheckEventArgs</c>. Raised before the state changes; a handler vetoes it
+/// by resetting <see cref="NewValue"/> to <see cref="CurrentValue"/>, or redirects it to another state.
 /// </summary>
-public sealed class ItemCheckEventArgs(int index, bool currentValue, bool newValue) : EventArgs {
-  /// <summary>The index of the item about to flip.</summary>
+/// <param name="index">The index of the item about to change.</param>
+/// <param name="newCheckValue">The state the item is about to take.</param>
+/// <param name="currentValue">The item's state right now.</param>
+public sealed class ItemCheckEventArgs(int index, CheckState newCheckValue, CheckState currentValue) : EventArgs {
+  /// <summary>The index of the item about to change.</summary>
   public int Index { get; } = index;
 
   /// <summary>The item's check state right now.</summary>
-  public bool CurrentValue { get; } = currentValue;
+  public CheckState CurrentValue { get; } = currentValue;
 
   /// <summary>The state the item is about to take; writable so a handler can override or veto it.</summary>
-  public bool NewValue { get; set; } = newValue;
+  public CheckState NewValue { get; set; } = newCheckValue;
+
+  /// <summary>The check state of a two-state check: <see cref="CheckState.Checked"/> or <see cref="CheckState.Unchecked"/>.</summary>
+  internal static CheckState Of(bool isChecked) => isChecked ? CheckState.Checked : CheckState.Unchecked;
 }
 
 /// <summary>
@@ -40,8 +47,17 @@ public class CheckedListBox : ListBox {
 
   private const int _GlyphGap = 4;
 
+  /// <summary>The check list each <see cref="ListControl.Items"/> list belongs to, for the <c>Items.Add</c> overloads with a check state.</summary>
+  private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ObservableList<object?>, CheckedListBox> _owners = new();
+
+  /// <summary>Creates an empty check list.</summary>
+  public CheckedListBox() => _owners.AddOrUpdate(this.Items, this);
+
+  /// <summary>The check list <paramref name="items"/> belongs to, or <see langword="null"/>.</summary>
+  internal static CheckedListBox? OwnerOf(ObservableList<object?> items) => _owners.TryGetValue(items, out var owner) ? owner : null;
+
   /// <summary>Per-item check states, index-aligned with <see cref="ListControl.Items"/>.</summary>
-  private readonly List<bool> _checkStates = [];
+  private readonly List<CheckState> _checkStates = [];
 
   /// <summary>Whether a single click toggles the check; otherwise a row must be selected first and
   /// only a click on the already-selected row toggles.</summary>
@@ -81,19 +97,30 @@ public class CheckedListBox : ListBox {
   /// <summary>Raised before an item's check state flips; see <see cref="ItemCheckEventArgs"/>.</summary>
   public event EventHandler<ItemCheckEventArgs>? ItemCheck;
 
-  /// <summary>Whether the item at the given index is checked.</summary>
-  public bool GetItemChecked(int index) => _checkStates[index];
+  /// <summary>Whether the item at the given index is checked: <see cref="CheckState.Checked"/> or
+  /// <see cref="CheckState.Indeterminate"/>, as in Windows Forms.</summary>
+  public bool GetItemChecked(int index) => _checkStates[index] != CheckState.Unchecked;
 
   /// <summary>
-  /// Sets the item's check state, raising <see cref="ItemCheck"/> first; a handler may veto or
-  /// redirect the change. Setting the state an item already has does nothing.
+  /// Checks or unchecks the item, raising <see cref="ItemCheck"/> first; a handler may veto or redirect the change.
+  /// Setting the state an item already has does nothing.
   /// </summary>
-  public void SetItemChecked(int index, bool value) {
+  public void SetItemChecked(int index, bool value) => this.SetItemCheckState(index, ItemCheckEventArgs.Of(value));
+
+  /// <summary>The item's check state, as Windows Forms' <c>GetItemCheckState</c>.</summary>
+  public CheckState GetItemCheckState(int index) => _checkStates[index];
+
+  /// <summary>
+  /// Sets the item's check state, <see cref="CheckState.Indeterminate"/> included, raising <see cref="ItemCheck"/>
+  /// first; a handler may veto or redirect the change. Setting the state an item already has does nothing.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">No item has that index.</exception>
+  public void SetItemCheckState(int index, CheckState value) {
     var current = _checkStates[index];
     if (current == value)
       return;
 
-    var args = new ItemCheckEventArgs(index, current, value);
+    var args = new ItemCheckEventArgs(index, value, current);
     this.OnItemCheck(args);
     if (args.NewValue == current)
       return;
@@ -102,6 +129,21 @@ public class CheckedListBox : ListBox {
     this.Invalidate();
   }
 
+  /// <summary>Adds <paramref name="item"/> to <see cref="ListControl.Items"/> checked or not and returns its index.</summary>
+  internal int AddItem(object? item, CheckState state) {
+    _addState = state; // the Added notification takes it, so it travels with the item when Sorted places it
+    try {
+      this.Items.Add(item);
+    } finally {
+      _addState = CheckState.Unchecked;
+    }
+
+    return this.ItemsSorted ? this.Items.IndexOf(item) : this.Items.Count - 1;
+  }
+
+  /// <summary>The state an item being added takes: <see cref="CheckState.Unchecked"/> but inside <see cref="AddItem"/>.</summary>
+  private CheckState _addState;
+
   /// <summary>Raises <see cref="ItemCheck"/>.</summary>
   protected virtual void OnItemCheck(ItemCheckEventArgs e) => this.ItemCheck?.Invoke(this, e);
 
@@ -109,7 +151,7 @@ public class CheckedListBox : ListBox {
   protected override void OnItemsChanged(ListChangedEventArgs e) {
     switch (e.ChangeType) {
       case ListChangeType.Added:
-        _checkStates.Insert(e.Index, false);
+        _checkStates.Insert(e.Index, _addState);
         break;
 
       case ListChangeType.Removed:
@@ -117,7 +159,7 @@ public class CheckedListBox : ListBox {
         break;
 
       case ListChangeType.Replaced:
-        _checkStates[e.Index] = false;
+        _checkStates[e.Index] = CheckState.Unchecked;
         break;
 
       case ListChangeType.Moved: {
@@ -130,7 +172,7 @@ public class CheckedListBox : ListBox {
       case ListChangeType.Reset:
         _checkStates.Clear();
         for (var i = this.Items.Count; i > 0; --i)
-          _checkStates.Add(false);
+          _checkStates.Add(CheckState.Unchecked);
         break;
     }
 
@@ -208,7 +250,7 @@ public class CheckedListBox : ListBox {
         var count = 0;
         var states = owner._checkStates;
         for (var i = 0; i < states.Count; ++i)
-          if (states[i])
+          if (states[i] != CheckState.Unchecked)
             ++count;
 
         return count;
@@ -219,7 +261,7 @@ public class CheckedListBox : ListBox {
       get {
         var states = owner._checkStates;
         for (var i = 0; i < states.Count; ++i)
-          if (states[i] && index-- == 0)
+          if (states[i] != CheckState.Unchecked && index-- == 0)
             return i;
 
         throw new ArgumentOutOfRangeException(nameof(index));
@@ -228,7 +270,7 @@ public class CheckedListBox : ListBox {
 
     public IEnumerator<int> GetEnumerator() {
       for (var i = 0; i < owner._checkStates.Count; ++i)
-        if (owner._checkStates[i])
+        if (owner._checkStates[i] != CheckState.Unchecked)
           yield return i;
     }
 
@@ -243,10 +285,29 @@ public class CheckedListBox : ListBox {
 
     public IEnumerator<object?> GetEnumerator() {
       for (var i = 0; i < owner._checkStates.Count; ++i)
-        if (owner._checkStates[i])
+        if (owner._checkStates[i] != CheckState.Unchecked)
           yield return owner.Items[i];
     }
 
     IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
   }
+}
+
+/// <summary>
+/// The Windows Forms <c>CheckedListBox.ObjectCollection.Add</c> overloads on a <see cref="CheckedListBox"/>'s
+/// <see cref="ListControl.Items"/>: an item added with its check state.
+/// </summary>
+public static class CheckedListBoxItemsExtensions {
+  extension(ObservableList<object?> items) {
+    /// <summary>Adds <paramref name="item"/> checked or not and returns its index.</summary>
+    /// <exception cref="InvalidOperationException">The list is not a <see cref="CheckedListBox"/>'s items.</exception>
+    public int Add(object? item, bool isChecked) => Owner(items).AddItem(item, ItemCheckEventArgs.Of(isChecked));
+
+    /// <summary>Adds <paramref name="item"/> with the check state <paramref name="check"/> and returns its index.</summary>
+    /// <exception cref="InvalidOperationException">The list is not a <see cref="CheckedListBox"/>'s items.</exception>
+    public int Add(object? item, CheckState check) => Owner(items).AddItem(item, check);
+  }
+
+  private static CheckedListBox Owner(ObservableList<object?> items)
+    => CheckedListBox.OwnerOf(items) ?? throw new InvalidOperationException("Only a CheckedListBox's items take a check state.");
 }
