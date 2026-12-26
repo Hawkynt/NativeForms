@@ -2,10 +2,10 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 83
-members mapped: 1435
+members mapped: 1441
 members not mapped: 36
-members unsupported: 85
-types mapped: 96
+members unsupported: 81
+types mapped: 97
 types partial: 13
 types unsupported: 9
 
@@ -73,11 +73,7 @@ member DataGridTableStyle.SelectionForeColor: unsupported
 member DataGridTableStyle.SelectionForeColorChanged: unsupported
 member DataGridTextBox.IsInEditOrNavigateMode: not mapped
 member DataGridView.ColumnHeaderCellChanged: unsupported
-member DataGridView.RowDirtyStateNeeded: unsupported
 member DataGridView.RowHeaderCellChanged: unsupported
-member DataGridView.RowHeightInfoNeeded: unsupported
-member DataGridView.RowHeightInfoPushed: unsupported
-member DataGridView.RowMinimumHeightChanged: unsupported
 member DataGridViewCellStyle.DataSourceNullValue: unsupported
 member DataGridViewColumn.CellTemplate: unsupported
 member DataGridViewColumn.HeaderCell: unsupported

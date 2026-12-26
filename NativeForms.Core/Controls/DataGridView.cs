@@ -707,8 +707,10 @@ public partial class DataGridView : OwnerDrawnControl {
   /// </summary>
   private bool ValidateRowChange() {
     var current = _selectedRowIndex;
-    if (current < 0 || current >= this.RowSourceCount)
+    if (current < 0 || current >= this.RowSourceCount) {
+      this.ClearRowDirty();
       return true; // nothing current, or the new row, which has no item to validate
+    }
 
     var columnIndex = _columns.Count == 0 ? -1 : Math.Min(_currentColumnIndex, _columns.Count - 1);
     if (this.RowValidating is not null) {
@@ -721,6 +723,7 @@ public partial class DataGridView : OwnerDrawnControl {
     if (this.RowValidated is not null)
       this.OnRowValidated(new(current, columnIndex));
 
+    this.ClearRowDirty();
     return true;
   }
 
@@ -1460,6 +1463,15 @@ public partial class DataGridView : OwnerDrawnControl {
   }
 
   private int GetRowHeightFor(object? item, int modelIndex) {
+    var height = this.OwnRowHeightFor(item, modelIndex);
+    if (_rowState?.AnyMinimumHeight ?? false)
+      height = Math.Max(this.OwnMinimumRowHeight(item), height);
+    return this.GetHandler(_rowHeightInfoNeededEvent) is null ? height : this.RowHeightThroughEvent(modelIndex, height, item);
+  }
+
+  /// <summary>A row's height before its minimum and <see cref="RowHeightInfoNeeded"/>: its own, the selector's, the
+  /// contents' or <see cref="RowHeight"/>.</summary>
+  private int OwnRowHeightFor(object? item, int modelIndex) {
     if (this.TryGetResizedHeight(item, out var resized))
       return resized;
     if (this.RowHeightSelector?.Invoke(item) is { } explicitHeight)

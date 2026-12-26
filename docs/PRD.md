@@ -1224,7 +1224,9 @@ strategy (may differ per platform; note exceptions inline).
         item, with `CellStyleChanged`, `CellContextMenuStripChanged`, `CellErrorTextChanged`, `CellToolTipTextChanged`,
         `CellStateChanged` and `RowContextMenuStripChanged` (#715, `DataGridViewCellSettingsTests`); [x] a cell's and a
         row's `InheritedStyle`, the style chain resolved as WinForms does, the new row's own styles included (#715,
-        `DataGridViewCellSettingsTests`)
+        `DataGridViewCellSettingsTests`); [x] a row's own
+        `MinimumHeight` with `RowMinimumHeightChanged`, a virtual or bound grid's `RowHeightInfoNeeded`/`RowHeightInfoPushed`,
+        and `IsCurrentRowDirty` with the virtual grid's `RowDirtyStateNeeded` (#715, `DataGridViewRowHeightInfoTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
@@ -3630,6 +3632,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       same way; `Clone()` and `new DataGridViewCellStyle(other)` become value copies; a style parameter the method
       changes, a style field given to or read from a property, and a local given to a target out of reach are reported,
       never left changing a copy (`WinFormsCellStyleMutationTests`).
+- [x] Grid row heights and dirty state (#715): a row's `MinimumHeight`, `RowMinimumHeightChanged`, the virtual and bound
+      grids' `RowHeightInfoNeeded`/`RowHeightInfoPushed` and `RowDirtyStateNeeded` carry over
+      (`WinFormsMappingTests.Given_AGridsColumnAndRowChangedEvents…`, `…Given_ACellsAndARowsOwnSettings…`).
 - [x] Grid `AutoGenerateColumns` (#449): a grid bound to a project class marks it `[Bindable]` and makes its columns
       with `GenerateColumnsFor<T>`; a bound designer column keeps its `DataPropertyName`, so no field gets a second column;
       an item type the importer cannot follow is reported (`BoundColumnImportTests`).

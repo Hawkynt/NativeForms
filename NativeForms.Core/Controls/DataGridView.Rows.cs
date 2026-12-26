@@ -46,6 +46,10 @@ public partial class DataGridView {
     public bool AnyStyle;
     public bool AnyResizable;
     public bool AnyCellSettings;
+    public bool AnyMinimumHeight;
+
+    // The current row's item once a value of it was stored, until the row is left (IsCurrentRowDirty).
+    public object? DirtyItem;
     public object? ResizeItem;
     public int ResizeIndex;
     public int ResizeStart;
@@ -558,7 +562,17 @@ public partial class DataGridView {
     if (_rowState is not { ResizeItem: { } item } state)
       return false;
 
-    var height = Math.Max(_MinRowHeight, state.ResizeStartHeight + (e.Y - state.ResizeStart));
+    var minimum = this.OwnMinimumRowHeight(item);
+    var height = Math.Max(minimum, state.ResizeStartHeight + (e.Y - state.ResizeStart));
+    if (height == this.GetRowHeightFor(item, state.ResizeIndex))
+      return true;
+
+    if (this.PushRowHeight(state.ResizeIndex, height, minimum)) {
+      this.OnRowLayoutChanged();
+      this.ReportRowHeightChanged(state.ResizeIndex);
+      return true;
+    }
+
     var extras = this.RowExtrasFor(item);
     if (extras.Height == height)
       return true;
