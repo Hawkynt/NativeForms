@@ -871,7 +871,7 @@ public sealed partial class WinFormsMapping {
       Note = "Kind Text: the cell edits in a TextBox through TextSetter, or ValueSetter with ValueType.",
       Properties = [
         Enum("SortMode") with { Note = "Columns default to NotSortable in the toolkit (WinForms text columns: Automatic); set it to Automatic to keep header-click sorting." },
-        Unsupported("MaxInputLength", WinFormsFallback.ConditionalCode, "Limit the text in EditingControlShowing through the editor's MaxLength."),
+        SameWith("MaxInputLength", "Caps what the user types into the cell's editor; values code or a selector stores are not cut, as in WinForms."),
       ],
     },
     Map("DataGridViewCheckBoxColumn", "DataGridViewColumn", "DataGridViewColumn") with {
@@ -891,7 +891,7 @@ public sealed partial class WinFormsMapping {
         SameWith("DisplayMember", ChoiceMemberByName),
         SameWith("ValueMember", ChoiceMemberByName),
         SameWith("Items", "The choices while no DataSource is set."),
-        Unsupported("AutoComplete", WinFormsFallback.ConditionalCode, "The choice popup does not complete typed text."),
+        SameWith("AutoComplete", "Typing while the choice popup is open moves to the first choice whose display text starts with the typed text."),
         Enum("DisplayStyle") with { Note = "ComboBox draws as DropDownButton does: the text and the drop-down arrow, in the platform's theme." },
         ..Same("DisplayStyleForCurrentCellOnly", "DropDownWidth", "MaxDropDownItems"),
         SameWith("Sorted", "Sorts the Items choices by their display text; a DataSource or ItemsSelector keeps its order."),

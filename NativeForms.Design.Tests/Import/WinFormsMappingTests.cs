@@ -95,7 +95,8 @@ internal sealed class WinFormsMappingTests {
       Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", member), Has.Property("Kind").EqualTo(WinFormsMemberKind.Same), member);
     Assert.Multiple(() => {
       Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", "DisplayStyle")!.Conversion, Is.EqualTo(WinFormsConversion.Enum));
-      Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", "AutoComplete")!.Kind, Is.EqualTo(WinFormsMemberKind.Unsupported));
+      Assert.That(Mapping.FindProperty("DataGridViewComboBoxColumn", "AutoComplete")!.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(Mapping.FindProperty("DataGridViewTextBoxColumn", "MaxInputLength")!.Kind, Is.EqualTo(WinFormsMemberKind.Same));
     });
   }
 
