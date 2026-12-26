@@ -20,6 +20,9 @@ internal enum VbTokenKind {
   InterpolatedString,
   /// <summary>An XML literal; <see cref="VbToken.Xml"/> holds its structure.</summary>
   XmlLiteral,
+  /// <summary>An XML axis property (VB spec 11.24): <c>.&lt;name&gt;</c>, <c>...&lt;name&gt;</c>, <c>.@name</c> or
+  /// <c>.@&lt;name&gt;</c>; <see cref="VbToken.Identifier"/> holds the XML name.</summary>
+  XmlAxis,
   /// <summary>An operator or punctuator; <see cref="VbToken.Text"/> says which.</summary>
   Punctuation,
   /// <summary>A character no rule accepts.</summary>

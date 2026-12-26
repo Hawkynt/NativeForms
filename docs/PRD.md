@@ -3926,6 +3926,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       dropped, a `Nothing` attribute left out, `<a></a>` non-empty, `xmlns` and `Imports <xmlns:p>` prefixes
       resolved); an attribute such as `(<Out> x` stays an attribute (`VbLexerTests`, `VbParserTests`,
       `VbConversionTests`; corpus `giftomp4-vb`).
+- [x] Visual Basic XML axis properties and `GetXmlNamespace` convert (#620): `.<a>`, `...<a>`, `.@a` (read and
+      assigned) become `Elements`, `Descendants`, `Attribute`/`SetAttributeValue` with the imported namespaces, a
+      sequence's `.Value`, `.@a` and `(i)` act on its first element or `ElementAtOrDefault`, and `GetXmlNamespace(p)`
+      becomes `XNamespace.Get`, with the results vbc gives (`VbLexerTests`, `VbParserTests`, `VbConversionTests`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
       a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
       (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime

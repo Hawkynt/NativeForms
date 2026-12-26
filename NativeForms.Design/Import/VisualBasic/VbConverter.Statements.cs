@@ -216,6 +216,10 @@ internal sealed partial class VbConverter {
       _w.Line(receiver + "Set" + property.Name + "(" + args + (args.Length > 0 ? ", " : "") + this.Expr(assignment.Value).Text + ");");
       return;
     }
+    if (assignment is { Operator: "=", Target: VbXmlMemberAccess { Axis: VbXmlAxis.Attribute } attributeAxis }) {
+      this.XmlAttributeAssignment(attributeAxis, assignment.Value);
+      return;
+    }
     if (assignment.Target is VbInvocation { Target: VbName { Identifier: var mid } } midCall && mid.Equals("Mid", StringComparison.OrdinalIgnoreCase)) {
       this.MidStatement(midCall, assignment.Value);
       return;

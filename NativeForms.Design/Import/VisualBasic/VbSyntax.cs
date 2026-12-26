@@ -187,6 +187,21 @@ internal sealed class VbXmlLiteral(VbXmlNode root, IReadOnlyList<VbExpression> e
   internal IReadOnlyList<VbExpression> Embedded { get; } = embedded;
 }
 
+/// <summary>Which XML axis property: <c>.&lt;a&gt;</c>, <c>...&lt;a&gt;</c> or <c>.@a</c>.</summary>
+internal enum VbXmlAxis { Child, Descendant, Attribute }
+
+/// <summary>An XML axis property (VB spec 11.24); a null <see cref="Target"/> is the <c>With</c> object.</summary>
+internal sealed class VbXmlMemberAccess(VbExpression? target, VbXmlAxis axis, VbXmlName name) : VbExpression {
+  internal VbExpression? Target { get; } = target;
+  internal VbXmlAxis Axis { get; } = axis;
+  internal VbXmlName Name { get; } = name;
+}
+
+/// <summary><c>GetXmlNamespace(p)</c>; <see cref="Prefix"/> is empty for the default namespace.</summary>
+internal sealed class VbGetXmlNamespace(string prefix) : VbExpression {
+  internal string Prefix { get; } = prefix;
+}
+
 /// <summary>An expression the converter does not translate (malformed XML literals, query expressions); <see cref="What"/> names it.</summary>
 internal sealed class VbUnsupportedExpression(string what) : VbExpression {
   internal string What { get; } = what;

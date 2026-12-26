@@ -1424,6 +1424,9 @@ internal sealed class VbParser {
         this.Next();
         var name = this.Next();
         expression = this.Node(new VbMemberAccess(expression, "!", name, null), first);
+      } else if (token.Kind == VbTokenKind.XmlAxis) {
+        this.Next();
+        expression = this.Node(XmlAxis(expression, token), first);
       } else if (token.Is("(")) {
         var arguments = this.Arguments();
         expression = this.Node(new VbInvocation(expression, arguments), first);
@@ -1433,6 +1436,14 @@ internal sealed class VbParser {
       } else
         return expression;
     }
+  }
+
+  private static VbXmlMemberAccess XmlAxis(VbExpression? target, VbToken token) {
+    var axis = token.Text.StartsWith("...", StringComparison.Ordinal) ? VbXmlAxis.Descendant
+      : token.Text.StartsWith(".@", StringComparison.Ordinal) ? VbXmlAxis.Attribute : VbXmlAxis.Child;
+    var name = token.Identifier!;
+    var colon = name.IndexOf(':');
+    return new(target, axis, colon < 0 ? new(null, name) : new(name[..colon], name[(colon + 1)..]));
   }
 
   private List<VbArgument> Arguments(string open = "(") {
@@ -1486,6 +1497,10 @@ internal sealed class VbParser {
       case VbTokenKind.XmlLiteral:
         this.Next();
         return this.Node(this.XmlLiteral(token), first);
+      case VbTokenKind.XmlAxis:
+        // An axis of the With object.
+        this.Next();
+        return this.Node(XmlAxis(null, token), first);
       case VbTokenKind.Identifier:
         return this.IdentifierPrimary(first);
       case VbTokenKind.Punctuation:
@@ -1583,8 +1598,12 @@ internal sealed class VbParser {
       }
       case "GetXmlNamespace": {
         this.Next();
-        this.Arguments();
-        return this.Node(new VbUnsupportedExpression("GetXmlNamespace"), first);
+        var arguments = this.Arguments();
+        return this.Node<VbExpression>(arguments switch {
+          [] => new VbGetXmlNamespace(""),
+          [{ Name: null, Value: VbName { Identifier: var prefix } }] => new VbGetXmlNamespace(prefix),
+          _ => new VbUnsupportedExpression("GetXmlNamespace"),
+        }, first);
       }
       case "TypeOf": {
         this.Next();

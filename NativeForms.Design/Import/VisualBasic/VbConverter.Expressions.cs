@@ -137,6 +137,8 @@ internal sealed partial class VbConverter {
     VbLambda lambda => this.Lambda(lambda),
     VbInterpolatedString interpolated => this.Interpolated(interpolated),
     VbXmlLiteral xml => this.XmlLiteral(xml),
+    VbXmlMemberAccess axis => this.XmlMemberAccess(axis),
+    VbGetXmlNamespace getXmlNamespace => this.GetXmlNamespace(getXmlNamespace),
     VbUnsupportedExpression unsupported => throw NotConverted(unsupported.What, $"{unsupported.What}s have no C# counterpart."),
     _ => throw NotConverted(expression.GetType().Name[2..], "This expression is not converted."),
   };
@@ -287,6 +289,8 @@ internal sealed partial class VbConverter {
 
   private CsExpr MemberAccess(VbMemberAccess access, bool callee, IReadOnlyList<CsExpr>? args = null) {
     var identifier = access.Identifier;
+    if (access is { Operator: ".", Target: { } sequence } && identifier.Equals("Value", StringComparison.OrdinalIgnoreCase) && this.IsXmlSequence(sequence))
+      return new(this.FirstXmlElement(sequence) + ".Value");
     if (access.Operator == "!") {
       var dictionary = access.Target is null ? this.WithTarget() : this.Expr(access.Target).AsPrimary;
       return new(dictionary + "[" + CSharpWriter.String(identifier) + "]");
@@ -482,6 +486,12 @@ internal sealed partial class VbConverter {
     var target = invocation.Target;
     var arguments = invocation.Arguments;
     var open = invocation.NullConditional ? "?[" : "[";
+
+    // A sequence of XML elements indexed as Visual Basic indexes a queryable source: ElementAtOrDefault.
+    if (!invocation.NullConditional && arguments is [{ Name: null, Value: { } index }] && this.IsXmlSequence(target)) {
+      this.Using("System.Linq");
+      return new(this.Expr(target).AsPrimary + ".ElementAtOrDefault(" + this.Expr(index).Text + ")");
+    }
 
     // My.Computer.FileSystem.ReadAllText(path) and other My calls.
     if (target is VbMemberAccess && Path(target) is { } path && this.IsMy(path)) {
@@ -1125,6 +1135,14 @@ internal sealed partial class VbConverter {
         };
       case VbInterpolatedString:
         return "string";
+      case VbXmlMemberAccess axis:
+        return axis.Axis == VbXmlAxis.Attribute ? "string" : XmlSequence;
+      case VbGetXmlNamespace:
+        return "XNamespace";
+      case VbMemberAccess { Operator: ".", Target: { } sequence } value when value.Identifier.Equals("Value", StringComparison.OrdinalIgnoreCase) && this.IsXmlSequence(sequence):
+        return "string";
+      case VbInvocation { Arguments: [{ Name: null, Value: not null }], NullConditional: false } element when this.IsXmlSequence(element.Target):
+        return "XElement";
       case VbXmlLiteral xml:
         return xml.Root switch {
           VbXmlDocument => "XDocument",
