@@ -14,11 +14,17 @@ public class ControlCollection : IReadOnlyList<Control> {
   // Internal: only the toolkit derives (TableLayoutControlCollection), through Control's factory.
   internal ControlCollection(Control owner) => _owner = owner;
 
+  /// <summary>The control whose children these are.</summary>
+  public Control Owner => _owner;
+
   /// <summary>The number of child controls.</summary>
   public int Count => _items.Count;
 
   /// <summary>The child control at the given index.</summary>
   public Control this[int index] => _items[index];
+
+  /// <summary>The first child named <paramref name="key"/> (ignoring case), or <see langword="null"/>.</summary>
+  public Control? this[string? key] => this.IndexOfKey(key) is var index and >= 0 ? _items[index] : null;
 
   /// <summary>
   /// Adds a control and sets its <see cref="Control.Parent"/> to the owner. When the owner is
@@ -110,6 +116,65 @@ public class ControlCollection : IReadOnlyList<Control> {
           if (control.HasChildren)
             Collect(control.Controls, key, deep, found);
     }
+  }
+
+  /// <summary>The position of a child, or -1 when it is none.</summary>
+  public int IndexOf(Control? control) => control is null ? -1 : _items.IndexOf(control);
+
+  /// <summary>The position of a child.</summary>
+  /// <exception cref="ArgumentException"><paramref name="child"/> is not a child of the owner.</exception>
+  public int GetChildIndex(Control child) => this.GetChildIndex(child, true);
+
+  /// <summary>The position of a child; for a control that is none, -1, or with <paramref name="throwException"/> an exception.</summary>
+  /// <exception cref="ArgumentException"><paramref name="child"/> is not a child and <paramref name="throwException"/> is set.</exception>
+  public int GetChildIndex(Control child, bool throwException) {
+    var index = this.IndexOf(child);
+    if (index < 0 && throwException)
+      throw new ArgumentException("The control is not a child of this control.", nameof(child));
+    return index;
+  }
+
+  /// <summary>
+  /// Moves a child to <paramref name="newIndex"/>; -1 or an index past the end moves it last. The index is the
+  /// docking order (the last child docks first), and the native children are stacked again in the new order, the
+  /// last one on top.
+  /// </summary>
+  /// <exception cref="ArgumentException"><paramref name="child"/> is not a child of the owner.</exception>
+  public void SetChildIndex(Control child, int newIndex) {
+    var index = this.GetChildIndex(child);
+    if (newIndex < 0 || newIndex >= _items.Count)
+      newIndex = _items.Count - 1;
+    if (newIndex == index)
+      return;
+
+    _items.RemoveAt(index);
+    _items.Insert(newIndex, child);
+    _owner.RestackChildren(Math.Min(index, newIndex));
+    _owner.PerformLayout(child, "ChildIndex");
+  }
+
+  /// <summary>Removes the child at <paramref name="index"/>, as <see cref="Remove"/> does.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not a position in the collection.</exception>
+  public void RemoveAt(int index) => this.Remove(_items[index]);
+
+  /// <summary>The position of the first child named <paramref name="key"/> (ignoring case), or -1.</summary>
+  public int IndexOfKey(string? key) {
+    if (string.IsNullOrEmpty(key))
+      return -1;
+    for (var i = 0; i < _items.Count; ++i)
+      if (string.Equals(_items[i].Name, key, StringComparison.OrdinalIgnoreCase))
+        return i;
+    return -1;
+  }
+
+  /// <summary>Whether a child is named <paramref name="key"/> (ignoring case).</summary>
+  public bool ContainsKey(string? key) => this.IndexOfKey(key) >= 0;
+
+  /// <summary>Removes the first child named <paramref name="key"/> (ignoring case), if there is one.</summary>
+  public void RemoveByKey(string? key) {
+    var index = this.IndexOfKey(key);
+    if (index >= 0)
+      this.RemoveAt(index);
   }
 
   /// <summary>Moves a child last, to the top of the z-order; whether it moved.</summary>

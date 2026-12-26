@@ -87,6 +87,7 @@ internal static partial class WinFormsApiCoverage {
   private const string DesignTime = "design-time support of the Visual Studio designer; the NativeForms designer brings its own (docs/designer.md)";
   private const string ActiveX = "ActiveX hosting through COM, Windows only; NativeForms hosts no ActiveX controls";
   private const string WindowClass = "Win32 window class and style bits; each backend creates its own native widgets";
+  private const string ChildCollection = "a control's own child collection class; a NativeForms control creates its `Controls` itself, so add, move and remove children through it";
   private const string Serialization = "binary serialization, obsolete in .NET (SYSLIB0051)";
 
   /// <summary>Why a whole type is out of scope, or <see langword="null"/>.</summary>
@@ -101,6 +102,8 @@ internal static partial class WinFormsApiCoverage {
       return ActiveX;
     if (name == Forms + "CreateParams")
       return WindowClass;
+    if (name is Forms + "Form.ControlCollection" or Forms + "MdiClient.ControlCollection" or Forms + "TabControl.ControlCollection" or Forms + "TabPage.TabPageControlCollection")
+      return ChildCollection;
     if (name == Forms + "NativeWindow")
       return "Win32 window subclassing; a NativeForms control has no window procedure of its own to replace";
 
@@ -115,6 +118,10 @@ internal static partial class WinFormsApiCoverage {
       return Serialization;
     if (name == Forms + "TreeNode" && member.Name is "Handle" or "FromHandle")
       return "the Win32 tree item handle (HTREEITEM); a NativeForms tree paints its nodes itself and has none";
+    if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name is Forms + "Control.ControlCollection" or Forms + "TableLayoutControlCollection")
+      return ChildCollection;
+    if (member.Name == "CreateControlsInstance" && name.StartsWith(Forms, StringComparison.Ordinal))
+      return ChildCollection;
     if (member.Name == "CreateParams" && name.StartsWith(Forms, StringComparison.Ordinal))
       return WindowClass;
     if (name == Forms + "WebBrowserBase" && member.Name is "AttachInterfaces" or "DetachInterfaces" or "CreateSink" or "DetachSink" or "CreateWebBrowserSiteBase" or "ActiveXInstance")
