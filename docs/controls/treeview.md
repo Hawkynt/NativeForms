@@ -112,6 +112,7 @@ writes nested nodes; a child that already has a parent throws.
 | `Bounds` | `Rectangle` (get) | empty | The node's label in client coordinates; empty while the node is not on a shown row. |
 | `BackColor` | `Color` | `Color.Empty` | Fill behind the node's label (the label area, not the whole row); `Color.Empty` for none. A selected node shows the selection colours instead. |
 | `Checked` | `bool` | `false` | The check state. Changing it raises `AfterCheck` on an attached control. |
+| `ContextMenuStrip` | `ContextMenuStrip?` | `null` | The menu a right-click on the node's row opens instead of the tree's `ContextMenuStrip`. |
 | `FirstNode` | `TreeNode?` (get) | `null` | The first child; `null` without children. |
 | `ForeColor` | `Color` | `Color.Empty` | The label's text colour; `Color.Empty` uses the tree's `ForeColor`. A selected node shows the selection colours instead. |
 | `FullPath` | `string` (get) | the label | The labels from the root down to the node, joined by the tree's `PathSeparator` (a backslash while detached). |
@@ -127,6 +128,7 @@ writes nested nodes; a child that already has a parent throws.
 | `Name` | `string` | `""` | The node's key, as WinForms' `Name`: what the keyed `TreeNodeCollection` members look it up by, ignoring case. Never painted; `null` becomes `""`. |
 | `NextNode` | `TreeNode?` (get) | `null` | The next sibling; `null` for the last one. |
 | `NextVisibleNode` | `TreeNode?` (get) | `null` | The node shown after this one: an expanded node's first child, else the next sibling of the node or its nearest ancestor that has one. |
+| `NodeFont` | `Font?` | `null` | The font of the node's label; `null` uses the tree's `Font`. The row keeps the tree's height. |
 | `Nodes` | `TreeNodeCollection` (get) | empty | The child nodes, created on first access. |
 | `Parent` | `TreeNode?` (get) | `null` | The parent node; `null` for roots. |
 | `PrevNode` | `TreeNode?` (get) | `null` | The previous sibling; `null` for the first one. |
@@ -143,6 +145,7 @@ writes nested nodes; a child that already has a parent throws.
 | Method | Description |
 |---|---|
 | `BeginEdit()` | Starts renaming the node in its tree, as `TreeView.BeginEdit(node)`; a no-op outside a tree. |
+| `Clone()` | A copy of the node and of all its children, copied in turn: label, key, images, colours, font, tip, menu, check state and the same `Tag`. The copy is in no collection and starts collapsed. |
 | `Collapse()` | Hides the children (same pipeline). When the selected node vanishes under the collapsing one, the selection moves up to this node. |
 | `EndEdit(bool cancel)` | Ends renaming the node, committing the text unless `cancel`; a no-op while it is not being renamed. |
 | `EnsureVisible()` | Expands every ancestor and scrolls the attached control until this node is on screen. |

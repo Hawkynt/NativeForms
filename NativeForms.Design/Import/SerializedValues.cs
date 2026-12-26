@@ -117,8 +117,8 @@ internal static class SerializedValues {
         set.Add("ForeColor = " + fore);
       if (ColorCode(bag, "BackColor") is { } back)
         set.Add("BackColor = " + back);
-      if (FontText(bag, "Font") is { } font)
-        notes.Add(new($"{label}: its font ({font}) follows the tree's font; NativeForms nodes have no NodeFont.", MigrationOutcome.NeedsAttention));
+      if (bag.HasMember("Font") && bag.GetSerializationRecord("Font") is ClassRecord { TypeName.FullName: "System.Drawing.Font" } font)
+        set.Add("NodeFont = " + FontCode(font));
     }
     if (node.HasMember("UserData") && node.GetSerializationRecord("UserData") is { } data)
       notes.Add(new($"{label}: its Tag ({data.TypeName.FullName}) is not carried over; set it in code.", MigrationOutcome.NeedsAttention));
@@ -227,8 +227,10 @@ internal static class SerializedValues {
   private static string? FontText(ClassRecord record, string member)
     => record.HasMember(member) && record.GetSerializationRecord(member) is ClassRecord font && font.TypeName.FullName == "System.Drawing.Font" ? FontText(font) : null;
 
-  private static string FontText(ClassRecord font) {
-    // Font.GetObjectData: Name, Size (in Unit), Style and Unit.
+  private static readonly (int Bit, string Name)[] _FontStyles = [(1, "Bold"), (2, "Italic"), (4, "Underline"), (8, "Strikeout")];
+
+  /// <summary>A font record's family, size in points and style names (Font.GetObjectData: Name, Size in Unit, Style and Unit).</summary>
+  private static (string Name, float Points, IEnumerable<string> Styles) FontParts(ClassRecord font) {
     var name = String(font, "Name") ?? throw new FormatException("A font needs a family name.");
     var size = font.GetSingle("Size");
     var unit = font.HasMember("Unit") ? Enum(font, "Unit") : 3;
@@ -240,10 +242,24 @@ internal static class SerializedValues {
       _ => size * 72 / 96, // World, Display and Pixel are pixels on a 96-DPI screen.
     };
     var style = font.HasMember("Style") ? Enum(font, "Style") : 0;
+    return (name, points, _FontStyles.Where(s => (style & s.Bit) != 0).Select(s => s.Name));
+  }
+
+  private static string FontText(ClassRecord font) {
+    var (name, points, styles) = FontParts(font);
     var text = $"{name}, {points.ToString("R", _Invariant)}pt";
-    if (style != 0)
-      text += ", style=" + string.Join(", ", new[] { (1, "Bold"), (2, "Italic"), (4, "Underline"), (8, "Strikeout") }.Where(s => (style & s.Item1) != 0).Select(s => s.Item2));
+    if (styles.Any())
+      text += ", style=" + string.Join(", ", styles);
     return text;
+  }
+
+  /// <summary>A font record as a toolkit <c>Font</c> construction.</summary>
+  private static string FontCode(ClassRecord font) {
+    var (name, points, styles) = FontParts(font);
+    var code = $"new {Toolkit}Drawing.Font({Literal(name)}, {SyntaxFactory.Literal(points).Text}";
+    if (styles.Any())
+      code += ", " + string.Join(" | ", styles.Select(s => $"{Toolkit}Drawing.FontStyle.{s}"));
+    return code + ")";
   }
 
   /// <summary>A value type WinForms' converters also write as text: that text and its type, or <see langword="null"/>.</summary>

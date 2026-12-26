@@ -53,11 +53,9 @@ internal sealed class SerializedValueTests {
     Assert.Multiple(() => {
       Assert.That(result.TypeName, Is.EqualTo("System.Windows.Forms.TreeNode"));
       Assert.That(result.Code, Is.EqualTo("new global::Hawkynt.NativeForms.TreeNode(\"Root\") { Name = \"Root\", ImageKey = \"folder\", Nodes = { "
-        + "new global::Hawkynt.NativeForms.TreeNode(\"Leaf \\\"1\\\"\") { Name = \"Leaf\", ToolTipText = \"Tip\", Checked = true, ImageIndex = 2, SelectedImageIndex = 3, ForeColor = global::System.Drawing.Color.Red }, "
+        + "new global::Hawkynt.NativeForms.TreeNode(\"Leaf \\\"1\\\"\") { Name = \"Leaf\", ToolTipText = \"Tip\", Checked = true, ImageIndex = 2, SelectedImageIndex = 3, ForeColor = global::System.Drawing.Color.Red, NodeFont = new global::Hawkynt.NativeForms.Drawing.Font(\"Tahoma\", 9F, global::Hawkynt.NativeForms.Drawing.FontStyle.Bold) }, "
         + "new global::Hawkynt.NativeForms.TreeNode(\"Second\") { Name = \"Node2\" } } }"));
-      Assert.That(result.Notes.Select(n => (n.Outcome, n.Detail)), Is.EqualTo(new[] {
-        (MigrationOutcome.NeedsAttention, "Tree node 'Leaf \"1\"': its font (Tahoma, 9pt, style=Bold) follows the tree's font; NativeForms nodes have no NodeFont."),
-      }), "the node's Name is its key in NativeForms too");
+      Assert.That(result.Notes, Is.Empty, "the node's Name is its key and its font its NodeFont in NativeForms too");
     });
   }
 

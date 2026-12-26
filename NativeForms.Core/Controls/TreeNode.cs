@@ -24,6 +24,8 @@ public sealed class TreeNode {
     public string ToolTipText = string.Empty;
     public int StateImageIndex = -1;
     public string? StateImageKey;
+    public Drawing.Font? NodeFont;
+    public ContextMenuStrip? ContextMenuStrip;
   }
 
   private Style? _style;
@@ -109,6 +111,31 @@ public sealed class TreeNode {
         return;
 
       (_style ??= new()).ToolTipText = value;
+    }
+  }
+
+  /// <summary>The font of the node's label, or <see langword="null"/> (the default) for the tree's
+  /// <see cref="Control.Font"/>, as WinForms' <c>NodeFont</c>. The row keeps the tree's height.</summary>
+  public Drawing.Font? NodeFont {
+    get => _style?.NodeFont;
+    set {
+      if (Nullable.Equals(this.NodeFont, value))
+        return;
+
+      (_style ??= new()).NodeFont = value;
+      _host?.Invalidate();
+    }
+  }
+
+  /// <summary>The menu a right-click on the node's row opens instead of the tree's <see cref="Control.ContextMenuStrip"/>,
+  /// or <see langword="null"/> (the default) for the tree's.</summary>
+  public ContextMenuStrip? ContextMenuStrip {
+    get => _style?.ContextMenuStrip;
+    set {
+      if (value is null && _style is null)
+        return;
+
+      (_style ??= new()).ContextMenuStrip = value;
     }
   }
 
@@ -381,6 +408,39 @@ public sealed class TreeNode {
         count += nodes[i].GetNodeCount(true);
 
     return count;
+  }
+
+  /// <summary>
+  /// A copy of the node and, copied in turn, of all its children, as WinForms' <c>Clone</c>: its label, key, images,
+  /// colours, font, tip, menu, check state and <see cref="Tag"/> (the same object). The copy is in no collection and
+  /// starts collapsed; a child loader that has not run yet is not copied.
+  /// </summary>
+  public TreeNode Clone() {
+    var copy = new TreeNode(this.Text) {
+      Name = this.Name,
+      ImageIndex = this.ImageIndex,
+      ImageKey = this.ImageKey,
+      SelectedImageIndex = this.SelectedImageIndex,
+      SelectedImageKey = this.SelectedImageKey,
+      Checked = this.Checked,
+      Tag = this.Tag,
+    };
+    if (_style is { } style)
+      copy._style = new() {
+        ForeColor = style.ForeColor,
+        BackColor = style.BackColor,
+        ToolTipText = style.ToolTipText,
+        StateImageIndex = style.StateImageIndex,
+        StateImageKey = style.StateImageKey,
+        NodeFont = style.NodeFont,
+        ContextMenuStrip = style.ContextMenuStrip,
+      };
+
+    if (_nodes is { Count: > 0 } nodes)
+      for (var i = 0; i < nodes.Count; ++i)
+        copy.Nodes.Add(nodes[i].Clone());
+
+    return copy;
   }
 
   /// <summary>The control this node is attached to, or <see langword="null"/> while detached.</summary>
