@@ -243,6 +243,7 @@ Properties:
 | `WindowPeer` | `IWindowPeer?` | `null` | The native window peer once the form is shown (read-only) |
 | `Opacity` | `double` | `1.0` | Overall opacity, clamped to 0…1; compositor-dependent on Linux |
 | `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the client area runs from the right: children (and the containers inside, which follow) are placed mirrored, so a control docked or anchored left sits at the right; logical `Bounds` stay as set. Without it only the text direction changes. See [right-to-left layout](control.md#right-to-left) |
+| `DesktopLocation` / `DesktopBounds` | `Point` / `Rectangle` | — | The location and bounds relative to the working area of the form's screen (without task bars and docks); assigning places the form there |
 | `StartPosition` | `FormStartPosition` | `Manual` | Placement policy applied once, at show time, by rewriting `Bounds` in the core |
 | `TopMost` | `bool` | `false` | Keeps the window above all normal windows |
 | `WindowState` | `FormWindowState` | `Normal` | Normal/minimized/maximized, synced two-way with the native window |
@@ -281,6 +282,8 @@ Methods:
 | `Hide()` | `Visible = false`; the form stays realized |
 | `LayoutMdi(MdiLayout)` | Cascades, tiles side by side (`TileVertical`) or stacked (`TileHorizontal`), or lines up the minimized children (`ArrangeIcons`) |
 | `PerformAutoScale()` | Scales the form and its controls by `AutoScaleFactor` now and adopts the current dimensions. Runs by itself before the form is first realized; call it after adding a designed control tree at run time |
+| `SetDesktopLocation(x, y)` / `SetDesktopBounds(x, y, width, height)` | Places the form in its screen's working area |
+| `CenterToScreen()` / `CenterToParent()` | `protected`: centers the form in its screen's working area / over its `Owner` (without one, the working area) |
 | `OnLoad` / `OnShown` / `OnActivated` / `OnDeactivate` / `OnFormClosing` / `OnFormClosed` / `OnResize` / `OnSizeChanged` | `protected virtual` raisers for subclasses, one per event above |
 | `SetIcon(int, int, ReadOnlySpan<int>)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels |
 | `Show()` | Shows the form modelessly and returns immediately. Throws without a running message loop |
