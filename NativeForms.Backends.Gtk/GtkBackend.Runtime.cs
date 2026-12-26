@@ -189,24 +189,7 @@ public sealed partial class GtkBackend {
     if (pixbuf == 0)
       return null;
     try {
-      var (width, height) = (GtkRuntimeNative.gdk_pixbuf_get_width(pixbuf), GtkRuntimeNative.gdk_pixbuf_get_height(pixbuf));
-      var channels = GtkRuntimeNative.gdk_pixbuf_get_n_channels(pixbuf);
-      var stride = NativeMethods.gdk_pixbuf_get_rowstride(pixbuf);
-      var pixels = (byte*)NativeMethods.gdk_pixbuf_get_pixels(pixbuf);
-      if (width <= 0 || height <= 0 || channels is not (3 or 4) || pixels == null)
-        return null;
-
-      var argb = new int[width * height];
-      for (var y = 0; y < height; ++y) {
-        var row = pixels + (y * stride);
-        for (var x = 0; x < width; ++x) {
-          var p = row + (x * channels);
-          var a = channels == 4 ? p[3] : 0xFF;
-          argb[(y * width) + x] = (a << 24) | (p[0] << 16) | (p[1] << 8) | p[2];
-        }
-      }
-
-      return new GtkImage(width, height, argb);
+      return FromPixbuf(pixbuf);
     } finally {
       NativeMethods.g_object_unref(pixbuf);
     }

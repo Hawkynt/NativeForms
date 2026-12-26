@@ -7,6 +7,8 @@ public sealed partial class GdiPlusMapping {
 
   private static GdiPlusMemberMap Ok(string member, string area) => new(member, WinFormsTier.Compat, area);
 
+  private static GdiPlusMemberMap Native(string member, string area) => new(member, WinFormsTier.Native, area);
+
   private static GdiPlusMemberMap No(string member, string area, string note) => new(member, WinFormsTier.Unsupported, area, note);
 
   private static IEnumerable<GdiPlusTypeMap> CreateTypes() => [
@@ -156,6 +158,22 @@ public sealed partial class GdiPlusMapping {
     new("System.Drawing.SystemPens", "Hawkynt.NativeForms.WinForms.Drawing.SystemPens", "pens and brushes") {
       Note = "In the colour the NativeForms theme gives the system colour now.",
       AllMembers = true,
+    },
+    new("System.Drawing.SystemIcons", "Hawkynt.NativeForms.Drawing.SystemIcons", "images") {
+      Note = "The platform's own icons as shared IImages at 32 pixels: Win32 LoadIcon, the GTK icon theme, the Cocoa alert and application icons.",
+      Members = [
+        Native("Application", "images"),
+        Native("Asterisk", "images"),
+        Native("Error", "images"),
+        Native("Exclamation", "images"),
+        Native("Hand", "images"),
+        Native("Information", "images"),
+        Native("Question", "images"),
+        Native("Shield", "images"),
+        Native("Warning", "images"),
+        Native("WinLogo", "images"),
+        No("GetStockIcon", "images", "The stock icon catalogue of Windows; the ten SystemIcons properties cover the standard ones."),
+      ],
     },
     new("System.Drawing.SystemColors", "Hawkynt.NativeForms.WinForms.Drawing.SystemColors", "pens and brushes") {
       Note = "In code-behind, read from the NativeForms theme (application theme, else the desktop's); colours the theme has no role for keep System.Drawing's value. Designer files keep System.Drawing.SystemColors.",

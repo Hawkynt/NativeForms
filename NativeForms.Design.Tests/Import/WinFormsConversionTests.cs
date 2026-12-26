@@ -958,6 +958,34 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_SystemIcons_in_code_behind_Then_they_become_the_platform_icons_and_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["TrayIcons.cs"] = """
+        using System.Drawing;
+        using System.Windows.Forms;
+        class TrayIcons {
+          readonly NotifyIcon _tray = new NotifyIcon();
+
+          Icon Fallback() => SystemIcons.Application;
+
+          void Show(bool failed) {
+            _tray.Icon = failed ? SystemIcons.Error : SystemIcons.Information;
+            var all = new[] { SystemIcons.Asterisk, SystemIcons.Exclamation, SystemIcons.Hand, SystemIcons.Question, SystemIcons.Shield, SystemIcons.Warning, SystemIcons.WinLogo };
+            _tray.Text = all.Length.ToString();
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["TrayIcons.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("System.Windows.Forms").And.Not.Contain("System.Drawing.SystemIcons"), code);
+      Assert.That(code, Does.Contain("SystemIcons.Application"), code);
+      Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+    Compile(result.Files);
+  }
+
+  [Test]
   public void Application_thread_exception_handling_converts_onto_the_toolkit_and_compiles() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Program.cs"] = """
