@@ -321,7 +321,7 @@ public partial class DataGridView {
   /// <summary>Raises <see cref="CurrentCellChanged"/> when the current cell is not the one last reported.
   /// Costs one handler lookup while nobody listens.</summary>
   private void ReportCurrentCell() {
-    if (this.GetHandler(_currentCellChangedEvent) is null)
+    if (!this.ListensToCurrentCell)
       return;
 
     var state = this.Pipeline;
@@ -329,9 +329,12 @@ public partial class DataGridView {
     if (address.X == state.ReportedColumn && address.Y == state.ReportedRow)
       return;
 
+    var from = new Point(state.ReportedColumn, state.ReportedRow);
     state.ReportedColumn = address.X;
     state.ReportedRow = address.Y;
-    this.OnCurrentCellChanged(EventArgs.Empty);
+    this.ReportCellMove(from, address);
+    if (this.GetHandler(_currentCellChangedEvent) is not null)
+      this.OnCurrentCellChanged(EventArgs.Empty);
   }
 
   /// <summary>The text a cell shows after <see cref="CellFormatting"/>, or <see langword="null"/> while nobody

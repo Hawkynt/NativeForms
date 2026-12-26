@@ -112,6 +112,13 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_AGridsNotificationEvents_Then_TheyCarryOver() {
+    foreach (var member in new[] { "CellEnter", "CellLeave", "RowEnter", "RowLeave", "Scroll", "AllowUserToAddRowsChanged", "ReadOnlyChanged", "ColumnAdded", "ColumnWidthChanged", "CellToolTipTextNeeded", "CellContextMenuStripNeeded", "RowContextMenuStripNeeded" })
+      Assert.That(Mapping.FindEvent("DataGridView", member), Has.Property("Kind").EqualTo(WinFormsMemberKind.Same), member);
+    Assert.That(Mapping.FindEvent("DataGridView", "AutoSizeColumnsModeChanged")!.Args, Is.EqualTo("EventArgs"));
+  }
+
+  [Test]
   public void Given_AVirtualGridsCellValueEvents_Then_TheyCarryOver() {
     foreach (var member in new[] { "CellValueNeeded", "CellValuePushed", "NewRowNeeded" })
       Assert.That(Mapping.FindEvent("DataGridView", member)!.Note, Does.Contain("VirtualMode").Or.Contain("virtual"), member);

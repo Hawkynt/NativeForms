@@ -113,7 +113,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
         return $"System.EventHandler<global::{args}>";
       if (name == "UserControl")
         return Toolkit + ".UserControl";
-      if (name is "DataGridViewAutoSizeModeEventArgs" or "PropertyTabChangedEventArgs")
+      if (name is "DataGridViewAutoSizeModeEventArgs" or "DataGridViewAutoSizeColumnsModeEventArgs" or "PropertyTabChangedEventArgs")
         return "System.EventArgs";
       if (name is "WebBrowserNavigatedEventArgs" or "WebBrowserDocumentCompletedEventArgs")
         return Toolkit + ".WebViewNavigatedEventArgs";

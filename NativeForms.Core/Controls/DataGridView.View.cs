@@ -44,6 +44,7 @@ public partial class DataGridView {
 
       (_view ??= new()).AutoSizeColumnsMode = value;
       this.Invalidate();
+      this.RaiseChanged(_autoSizeColumnsModeChangedEvent);
     }
   }
 

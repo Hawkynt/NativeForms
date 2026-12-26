@@ -142,6 +142,7 @@ public partial class DataGridView : OwnerDrawnControl {
       this.ClampScroll();
       this.SyncEditorToScroll();
       this.Invalidate();
+      this.RaiseChanged(_autoSizeRowsModeChangedEvent);
     }
   }
 
@@ -277,7 +278,15 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Whether dragging a column divider in the header resizes that column. Defaults to
   /// <see langword="true"/>; the grab zone is ±3 px around the divider.</summary>
-  public bool AllowUserToResizeColumns { get; set; } = true;
+  public bool AllowUserToResizeColumns {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.RaiseChanged(_allowUserToResizeColumnsChangedEvent);
+    }
+  } = true;
 
   /// <summary>
   /// Whether each column header offers a filter: a funnel glyph that opens the column's distinct
@@ -294,7 +303,15 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Whether dragging a column header past a neighbor reorders the display: the drag
   /// rewrites <see cref="DataGridViewColumn.DisplayIndex"/> on every column while
   /// <see cref="Columns"/> keeps its model order. Defaults to <see langword="false"/>.</summary>
-  public bool AllowUserToOrderColumns { get; set; }
+  public bool AllowUserToOrderColumns {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.RaiseChanged(_allowUserToOrderColumnsChangedEvent);
+    }
+  }
 
   /// <summary>
   /// Whether several rows can be selected at once with Ctrl (toggle) and Shift (display-order
@@ -302,7 +319,15 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <see cref="SelectedRowIndex"/> stays the current row; <see cref="SelectedItems"/> enumerates
   /// the whole set. Defaults to <see langword="false"/>.
   /// </summary>
-  public bool MultiSelect { get; set; }
+  public bool MultiSelect {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.RaiseChanged(_multiSelectChangedEvent);
+    }
+  }
 
   /// <summary>
   /// Optional selector merging a row into one full-width cell: a row whose result is
@@ -314,7 +339,16 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Whether every cell in the grid refuses edits and check toggling. Combined with the
   /// column and per-cell levels by <see cref="IsCellReadOnly"/>.</summary>
-  public bool ReadOnly { get; set; }
+  public bool ReadOnly {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.Invalidate();
+      this.RaiseChanged(_readOnlyChangedEvent);
+    }
+  }
 
   /// <summary>Optional per-row background color over the row item; <see langword="null"/> (selector
   /// or result) keeps the default. Runs on the paint path — return a plain color, capture nothing.</summary>
@@ -338,9 +372,11 @@ public partial class DataGridView : OwnerDrawnControl {
   public int HorizontalOffset {
     get => Math.Min(field, this.MaxHorizontalOffset);
     set {
+      var before = this.HorizontalOffset;
       field = Math.Max(0, value);
       this.Invalidate();
       this.SyncEditorToScroll();
+      this.ReportScroll(before, this.HorizontalOffset, ScrollOrientation.HorizontalScroll);
     }
   }
 
@@ -424,16 +460,26 @@ public partial class DataGridView : OwnerDrawnControl {
   public int TopRow {
     get => _topRow;
     set {
+      var before = _topRow;
       _topRow = Math.Max(0, value);
       this.ClampScroll();
       this.Invalidate();
       this.SyncEditorToScroll();
+      this.ReportScroll(before, _topRow, ScrollOrientation.VerticalScroll);
     }
   }
 
   /// <summary>How cells enter edit mode. Defaults to
   /// <see cref="DataGridViewEditMode.EditOnKeystrokeOrF2"/>.</summary>
-  public DataGridViewEditMode EditMode { get; set; }
+  public DataGridViewEditMode EditMode {
+    get => field;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.RaiseChanged(_editModeChangedEvent);
+    }
+  }
 
   /// <summary>Whether resting the pointer on a cell whose column has a
   /// <see cref="DataGridViewColumn.TooltipSelector"/> pops that text up near the cursor. Defaults
@@ -529,8 +575,11 @@ public partial class DataGridView : OwnerDrawnControl {
   public object? DataSource {
     get;
     set {
+      var changed = !ReferenceEquals(field, value);
       field = value;
       this.FillFromDataSource();
+      if (changed)
+        this.RaiseChanged(_dataSourceChangedEvent);
     }
   }
 
@@ -735,7 +784,7 @@ public partial class DataGridView : OwnerDrawnControl {
     if (imageIndex >= 0 && column.ImageTooltipSelector is { } perImage && perImage(item, imageIndex) is { } text)
       return text;
 
-    return column.TooltipSelector?.Invoke(item);
+    return this.ToolTipThroughEvent(columnIndex, rowIndex, column.TooltipSelector?.Invoke(item));
   }
 
   /// <summary>The index of the icon under a point inside a <see cref="DataGridViewColumnKind.MultiImage"/>
@@ -799,6 +848,7 @@ public partial class DataGridView : OwnerDrawnControl {
     if (display < this.FrozenRowCount)
       return;
 
+    var before = _topRow;
     if (display < _topRow)
       _topRow = display;
     else if (display >= _topRow + this.VisibleRowCount) {
@@ -808,6 +858,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
     this.ClampScroll();
     this.SyncEditorToScroll();
+    this.ReportScroll(before, _topRow, ScrollOrientation.VerticalScroll);
   }
 
   private void OnItemsChanged(object? sender, ListChangedEventArgs e) {
@@ -1808,10 +1859,12 @@ public partial class DataGridView : OwnerDrawnControl {
   /// the shared tail of the wheel, the scrollbar arrows and the channel pages.</summary>
   private void ScrollRows(int delta) {
     this.EnsureSortMap();
+    var before = _topRow;
     _topRow = this.StepDisplayRow(_topRow, Math.Sign(delta), Math.Abs(delta));
     this.ClampScroll();
     this.Invalidate();
     this.SyncEditorToScroll();
+    this.ReportScroll(before, _topRow, ScrollOrientation.VerticalScroll);
   }
 
   /// <summary>Steps a display row index by up to <paramref name="steps"/> non-hidden rows.</summary>
@@ -4457,7 +4510,7 @@ public partial class DataGridView : OwnerDrawnControl {
   private string? HoveredCellTooltip()
       => (uint)_hoverColumnIndex >= (uint)_columns.Count ? null
           : _hoverRowIndex >= 0 ? this.GetCellTooltip(_hoverRowIndex, _hoverColumnIndex, _hoverImageIndex)
-          : _columns[_hoverColumnIndex].ToolTipText is { Length: > 0 } headerTip ? headerTip : null;
+          : this.ToolTipThroughEvent(_hoverColumnIndex, -1, _columns[_hoverColumnIndex].ToolTipText is { Length: > 0 } headerTip ? headerTip : null);
 
   /// <summary>Hides the cell tip and disarms any pending delay.</summary>
   private void HideCellToolTip() => _tip?.Hide();
