@@ -40,7 +40,7 @@ menu item's drop-down as well.
 | `DropShadowEnabled` | `bool` (default `true`) | Whether the platform draws a shadow under the menu: `CS_DROPSHADOW` on Win32, `hasShadow` on Cocoa; a GTK popup looks as the compositor and theme decide. |
 | `IsOpen` | `bool` (get) | Whether the menu is currently open. |
 | `ItemClicked` | event (`ToolStripItemClickedEventArgs`) | Raised when an item is clicked, before the menu closes and before the item's `Click`. |
-| `Items` | `ToolStripItemCollection` | The menu items, sharing the [`MenuStrip`](menustrip.md) item model — icons, check/radio marks, shortcut text, nested submenus, `ICommand` wiring. |
+| `Items` | `ToolStripItemCollection` | The menu items, sharing the [`MenuStrip`](menustrip.md) item model — icons, check/radio marks, shortcut text, nested submenus, `ICommand` wiring. `Items.Add("Exit", image, onClick)` (and `Add(text)`, `Add(text, image)`) appends and returns a `ToolStripMenuItem`, `"-"` a separator, as in Windows Forms. |
 | `Opened` | event | Raised after the menu is shown. |
 | `Opening` | event | Raised before the menu is measured and shown, with a settable `CancelEventArgs.Cancel` — veto to keep it closed, or populate `Items` for the context on the fly; a menu still empty afterwards does not open. |
 | `OwnerItem` | `ToolStripItem?` (get) | The item whose drop-down this is, `null` for a free-standing menu. |

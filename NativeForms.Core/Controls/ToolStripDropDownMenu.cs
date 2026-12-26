@@ -1,3 +1,4 @@
+using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
@@ -21,4 +22,9 @@ public class ToolStripDropDownMenu : ToolStripDropDown {
   /// <summary>Whether a column carries the item icons (and the marks, without a check margin).
   /// Defaults to <see langword="true"/>.</summary>
   public bool ShowImageMargin { get; set; } = true;
+
+  /// <summary>A menu drop-down creates a <see cref="ToolStripMenuItem"/>, or a <see cref="ToolStripSeparator"/> for the text <c>"-"</c>, as in Windows Forms.</summary>
+  /// <inheritdoc/>
+  protected internal override ToolStripItem CreateDefaultItem(string? text, IImage? image, EventHandler? onClick)
+    => IToolStrip.CreateMenuItem(text, image, onClick);
 }

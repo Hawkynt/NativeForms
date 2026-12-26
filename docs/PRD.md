@@ -1412,6 +1412,12 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `ToolStripProgressBarItem` `Style` (`Marquee` sweeps on one clock per strip, at the shortest
         `MarqueeAnimationSpeed`, only while one sweeps on a realized strip), `Step`/`PerformStep`/`Increment`;
         hosted by `ToolStrip` too (#461)
+  - [x] `ToolStripItemCollection` `Add` overloads of Windows Forms: `Add(text)`, `Add(image)`, `Add(text, image)` and
+        `Add(text, image, onClick)` return the item the owning strip's `CreateDefaultItem` makes (a `ToolStripButton`
+        on a `ToolStrip` or a plain `ToolStripDropDown`, a `ToolStripMenuItem` on a `MenuStrip`, a `ContextMenuStrip`
+        or a menu item's drop-down, a `ToolStripStatusLabel` on a `StatusStrip`, a `ToolStripSeparator` for `"-"`);
+        `Add(item)` returns its index; `AddRange(ToolStripItemCollection)` moves another strip's items; mapped for
+        the import (`ToolStripItemCollectionAddTests`, `WinFormsConversionTests`)
   - [x] Strip layout and rendering (#458): `ToolStripBase` is the shared base of `ToolStrip`, `MenuStrip` and
         `StatusStrip` (`Items`, `AllowMerge`, `AllowItemReorder`, `CanOverflow`, `GripStyle`/`GripMargin`,
         `ImageScalingSize`, `LayoutStyle`, `RenderMode`/`Renderer`, `ShowItemToolTips`, `Stretch`,

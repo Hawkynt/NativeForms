@@ -1,4 +1,5 @@
 using System.Collections;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
 
@@ -50,13 +51,49 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   /// or <see langword="null"/> when there is none.</summary>
   public ToolStripItem? this[string key] => this.IndexOfKey(key) is var index and >= 0 ? _items[index] : null;
 
-  /// <summary>Appends an item.</summary>
-  public void Add(ToolStripItem item) {
+  /// <summary>Appends an item and returns its index.</summary>
+  public int Add(ToolStripItem item) {
     ArgumentNullException.ThrowIfNull(item);
     item.Collection?.Remove(item);
     _items.Add(item);
     this.Adopt(item);
     this.NotifyItemChanged();
+    return _items.Count - 1;
+  }
+
+  /// <summary>Appends the owning strip's default item with caption <paramref name="text"/> and returns it
+  /// (see <see cref="Add(string?, IImage?, EventHandler?)"/>).</summary>
+  public ToolStripItem Add(string? text) => this.Add(text, null, null);
+
+  /// <summary>Appends the owning strip's default item showing <paramref name="image"/> and returns it
+  /// (see <see cref="Add(string?, IImage?, EventHandler?)"/>).</summary>
+  public ToolStripItem Add(IImage? image) => this.Add(null, image, null);
+
+  /// <summary>Appends the owning strip's default item with a caption and an icon and returns it
+  /// (see <see cref="Add(string?, IImage?, EventHandler?)"/>).</summary>
+  public ToolStripItem Add(string? text, IImage? image) => this.Add(text, image, null);
+
+  /// <summary>
+  /// Appends the item the owning strip creates by default and returns it, as Windows Forms does: a
+  /// <see cref="ToolStripButton"/> on a <see cref="ToolStrip"/> or a plain <see cref="ToolStripDropDown"/>,
+  /// a <see cref="ToolStripMenuItem"/> on a <see cref="MenuStrip"/>, a <see cref="ContextMenuStrip"/> or a
+  /// menu item's drop-down, a <see cref="ToolStripStatusLabel"/> on a <see cref="StatusStrip"/>; the text
+  /// <c>"-"</c> makes a <see cref="ToolStripSeparator"/> everywhere. A collection that belongs to no strip
+  /// creates a button.
+  /// </summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  public ToolStripItem Add(string? text, IImage? image, EventHandler? onClick) {
+    var item = this.Host is { } host ? host.CreateDefaultItem(text, image, onClick) : IToolStrip.CreateButtonItem(text, image, onClick);
+    this.Add(item);
+    return item;
+  }
+
+  /// <summary>Moves every item of <paramref name="items"/> here, in order, with a single change notification.</summary>
+  public void AddRange(ToolStripItemCollection items) {
+    ArgumentNullException.ThrowIfNull(items);
+    this.AddRange(items._items.ToArray());
   }
 
   /// <summary>Appends several items with a single change notification.</summary>
