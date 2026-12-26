@@ -247,6 +247,17 @@ internal sealed class VbConversionTests {
   }
 
   [Test]
+  public void Lower_bound_0_converts_and_another_is_reported_as_the_visual_basic_dotnet_error_it_is() {
+    var (cs, report) = VbTestConverter.Convert("Module M\nSub Run()\nDim a(0 To 3) As Integer\nDim b(1 To 3) As Integer\nEnd Sub\nEnd Module\n");
+    VbTestConverter.AssertCompiles(cs);
+
+    Assert.Multiple(() => {
+      Assert.That(cs, Does.Contain("int[] a = new int[4];"));
+      Assert.That(report.Items.Single(i => i.Item == "Array bounds").Detail, Does.Contain("BC32059"));
+    });
+  }
+
+  [Test]
   public void For_loops_with_step_and_bounds_evaluated_once() {
     var cs = Method("Dim items As New List(Of Integer)\nFor i As Integer = 0 To items.Count - 1\nNext\nFor j = 10 To 1 Step -2\nNext\nFor Each x As Integer In items\nNext");
     Assert.That(cs, Does.Contain("for (int i = 0, loopTo = items.Count - 1; i <= loopTo; i++)"));

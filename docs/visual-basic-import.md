@@ -123,8 +123,9 @@ name the `.vb` line it came from as `convertedFrom`.
 - **Unstructured error handling** other than the two shapes above (`Resume`, `Resume label`, several
   handlers, `On Error GoTo` partway through a method): the statement stays as Visual Basic.
 - **XML literals**, XML axis properties and `Imports <xmlns:…>`: no C# counterpart; kept as Visual Basic.
-- **Arrays with a lower bound** other than 0 and `ReDim Preserve` of a multi-dimensional array: kept as
-  Visual Basic.
+- **Arrays with a lower bound** other than 0 (`Dim a(1 To 3)`): Visual Basic .NET rejects them (BC32059), so
+  such a line is Visual Basic 6 code that never compiled; it is kept as Visual Basic and reported. `0 To n`
+  converts. `ReDim Preserve` of a multi-dimensional array: kept as Visual Basic.
 - **`End`** becomes `Application.Exit()` then `Environment.Exit(0)`: the open forms close first, so their `FormClosing` and `FormClosed` handlers run; the process then ends even when a form cancelled, and as in Visual Basic the `Finally` blocks of the methods still running do not run.
 - **`Option Explicit Off`**: undeclared variables need declarations.
 - **`My` members** with no counterpart (`My.Computer.Network.DownloadFile`, `My.Computer.Audio`, …) stay as
