@@ -234,4 +234,59 @@ internal sealed class DataGridViewPaintEventsTests {
 
     Assert.That(Draws(g, "Alice"), Is.True);
   }
+
+  [Test]
+  public void The_new_row_raises_RowPrePaint_and_RowPostPaint_last() {
+    var grid = MakeGrid(rowHeaders: true);
+    grid.AllowUserToAddRows = true;
+    var canvas = Realize(grid);
+    var log = new List<string>();
+    grid.RowPrePaint += (_, e) => log.Add($"pre {e.RowIndex} {e.RowBounds.Y} {e.IsLastVisibleRow}");
+    grid.RowPostPaint += (_, e) => log.Add($"post {e.RowIndex} {e.RowBounds.Y} {e.IsLastVisibleRow}");
+
+    canvas.RaisePaint();
+
+    Assert.That(log, Is.EqualTo(new[] {
+      "pre 0 22 False", "pre 1 44 False", "pre 2 66 True",
+      "post 0 22 False", "post 1 44 False", "post 2 66 True",
+    }));
+  }
+
+  [Test]
+  public void A_handled_new_row_leaves_its_cells_and_its_header_to_the_handler() {
+    var grid = MakeGrid(rowHeaders: true);
+    grid.AllowUserToAddRows = true;
+    grid.DefaultCellStyle = grid.DefaultCellStyle with { BackColor = Color.Yellow };
+    var canvas = Realize(grid);
+    grid.CurrentCell = grid[0, 0];
+    var posted = new List<int>();
+    grid.RowPrePaint += (_, e) => e.Handled = e.RowIndex == grid.NewRowIndex;
+    grid.RowPostPaint += (_, e) => posted.Add(e.RowIndex);
+
+    var g = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(g.Operations, Has.None.StartsWith("fill #FFFFFF00 40,66,"), "no new row cell fills");
+      Assert.That(posted, Is.EqualTo(new[] { 0, 1 }), "a handled row is not posted");
+    });
+  }
+
+  [Test]
+  public void A_RowPostPaint_handler_paints_the_new_row_again() {
+    var grid = MakeGrid();
+    grid.AllowUserToAddRows = true;
+    grid.DefaultCellStyle = grid.DefaultCellStyle with { BackColor = Color.Yellow };
+    var canvas = Realize(grid);
+    grid.CurrentCell = grid[0, 0];
+    var g = canvas.RaisePaint();
+    var once = g.Operations.Count(static o => o.StartsWith("fill #FFFFFF00 0,66,100,22"));
+    grid.RowPostPaint += (_, e) => {
+      if (e.RowIndex == grid.NewRowIndex)
+        e.PaintCellsBackground(e.ClipBounds, false);
+    };
+
+    g = canvas.RaisePaint();
+
+    Assert.That(g.Operations.Count(static o => o.StartsWith("fill #FFFFFF00 0,66,100,22")), Is.EqualTo(once + 1));
+  }
 }

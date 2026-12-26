@@ -198,7 +198,7 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `DataMemberChanged` | Raised after `DataMember` changed. |
 | `CurrentCellDirtyStateChanged` | Raised when `IsCurrentCellDirty` flips — on the first editor change after the edit begins, and again when the edit ends. |
 | `PasteCompleted` | Raised after `Paste` processed clipboard text — every attempted cell already ran its own `CellValidating`. |
-| `RowPrePaint` | Raised before each painted row with its `RowBounds` (the header included), `State`, `InheritedRowStyle`, `IsFirstDisplayedRow` and `IsLastVisibleRow`. Take parts out of `PaintParts` to leave them unpainted (`Background`, `ContentForeground` for the cells' content, `Border` for the grid line, `Focus`), have the grid paint parts through `PaintCells`, `PaintCellsBackground`, `PaintCellsContent`, `PaintHeader` and `DrawFocus`, or set `Handled` to leave the whole row, its header included, to the handler. |
+| `RowPrePaint` | Raised before each painted row with its `RowBounds` (the header included), `State`, `InheritedRowStyle`, `IsFirstDisplayedRow` and `IsLastVisibleRow`; the new row comes last, at `NewRowIndex`. Take parts out of `PaintParts` to leave them unpainted (`Background`, `ContentForeground` for the cells' content, `Border` for the grid line, `Focus`), have the grid paint parts through `PaintCells`, `PaintCellsBackground`, `PaintCellsContent`, `PaintHeader` and `DrawFocus`, or set `Handled` to leave the whole row, its header included, to the handler. |
 | `RowPostPaint` | Raised for each painted row once the cells and the row headers are painted (so a handler can number the rows in their headers), with the same members as `RowPrePaint` but `Handled`; not for a row a `RowPrePaint` handler took over. |
 | `RowValidated` | Raised after the current row was left without a `RowValidating` veto. |
 | `RowValidating` | Raised before the current row is left for another one, carrying the row being left; set `Cancel` to keep the selection where it is. |
@@ -827,7 +827,7 @@ data model is deliberately different, in service of trim-safety and constant mem
   4 pixels while unset, where WinForms' is 3.
 - **The paint events draw on the toolkit's `IGraphics`**, not on a GDI+ `Graphics`, and their `ClipBounds` is the
   cell's or the rows' area rather than the invalidated rectangle. A header cell's `PaintBackground` and `PaintContent`
-  paint the whole header cell. `RowPrePaint` is not raised for the new row.
+  paint the whole header cell.
 - **`EditingControlShowing`'s `CellStyle` is a struct returned by reference**, so
   `e.CellStyle.BackColor = c` works; the active hosted editor is also exposed directly through the
   `EditingControl` property. A combo box cell picks in a popup list and hosts no `DataGridViewComboBoxEditingControl`;

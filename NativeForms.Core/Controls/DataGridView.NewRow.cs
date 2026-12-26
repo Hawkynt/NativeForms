@@ -112,8 +112,8 @@ public partial class DataGridView {
   }
 
   /// <summary>Paints the new row at <paramref name="y"/>: empty cells across the columns, highlighted like
-  /// any current row, and its bottom line.</summary>
-  private int PaintNewRow(IGraphics g, ITheme theme, int y, in DataGridViewCellStyle gridDefault, Color fieldBack) {
+  /// any current row, and its bottom line — those of the <paramref name="parts"/> a row paint handler left in.</summary>
+  private int PaintNewRow(IGraphics g, ITheme theme, int y, in DataGridViewCellStyle gridDefault, Color fieldBack, DataGridViewPaintParts parts = DataGridViewPaintParts.All) {
     var rowHeight = this.RowHeight;
     var current = _selectedRowIndex >= 0 && _selectedRowIndex == this.NewRowIndex;
     var map = _displayMap!;
@@ -133,7 +133,7 @@ public partial class DataGridView {
       var cell = new Rectangle(left, y, column.Width, rowHeight);
       if (!column.Frozen && cell.Left < frozenEdge)
         cell = Rectangle.FromLTRB(frozenEdge, cell.Top, cell.Right, cell.Bottom);
-      if (cell.Width > 0) {
+      if (cell.Width > 0 && (parts & DataGridViewPaintParts.Background) != 0) {
         var highlighted = current && (this.SelectionMode == DataGridViewSelectionMode.FullRowSelect || map[d] == Math.Min(_currentColumnIndex, _columns.Count - 1));
         g.FillRectangle(highlighted ? selection : fieldBack, cell);
       }
@@ -141,10 +141,26 @@ public partial class DataGridView {
       x += column.Width;
     }
 
-    if (this.HasHorizontalLines)
+    if (this.HasHorizontalLines && (parts & DataGridViewPaintParts.Border) != 0)
       this.DrawCellEdge(g, theme, this.ContentLeft, y + rowHeight - 1, this.RowsRight - 1, y + rowHeight - 1, vertical: false, this.CellRelief);
     return rowHeight;
   }
+
+  /// <summary>Paints the new row's header cell: the star, after the current-row marker while the new row is current.</summary>
+  private void PaintNewRowHeader(IGraphics g, ITheme theme, Rectangle cell) {
+    var visual = this.EnableHeadersVisualStyles;
+    var style = this.RowHeaderDefaultCellStyle;
+    var marker = visual || style.ForeColor.IsEmpty ? theme.HeaderText : style.ForeColor;
+    if (this.IsNewRow(_selectedRowIndex))
+      GlyphRenderer.DrawRowMarker(g, marker, MarkerZone(cell));
+    GlyphRenderer.DrawNewRowMarker(g, marker, cell with { X = cell.X + _MarkerLeft + 5, Width = 5 });
+
+    this.DrawRowHeaderEdge(g, theme, cell, visual ? DataGridViewHeaderBorderStyle.Single : this.RowHeaderBorderStyle);
+  }
+
+  /// <summary>The new row at <paramref name="y"/> as a row paint handler sees it: no item, the grid's own style.</summary>
+  private RowPaint NewRowPaint(int y, in DataGridViewCellStyle gridDefault, Color fieldBack)
+      => new(null, this.NewRowIndex, new Rectangle(0, y, this.RowsRight, this.RowHeight), this.IsNewRow(_selectedRowIndex), gridDefault, fieldBack);
 
   /// <summary>Whether a y-coordinate falls in the new row, below the last row.</summary>
   private bool HitTestNewRow(int y) {
