@@ -473,6 +473,41 @@ internal sealed class VbConversionTests {
   }
 
   [Test]
+  public void Extension_methods_become_this_parameters_and_are_called_as_members() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Imports System.Runtime.CompilerServices
+
+      Public Module Text
+          <Extension()>
+          Public Function Twice(s As String, Optional separator As String = "") As String
+              Return s & separator & s
+          End Function
+
+          <System.Runtime.CompilerServices.Extension>
+          Public Sub Grow(ByRef n As Integer)
+              n += 1
+          End Sub
+      End Module
+
+      Public Module M
+          Public Function Run() As String
+              Dim n = 1
+              n.Grow()
+              Return "ab".Twice("-") & Twice("c") & n
+          End Function
+      End Module
+      """);
+
+    Assert.Multiple(() => {
+      Assert.That(cs, Does.Contain("public static string Twice(this string s, string separator = \"\")"));
+      Assert.That(cs, Does.Contain("public static void Grow(this ref int n)"));
+      Assert.That(cs, Does.Not.Contain("[Extension"));
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("ab-abcc2"));
+      Assert.That(report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
+  [Test]
   public void Mid_statement_replaces_characters_in_place() {
     var (cs, report) = VbTestConverter.Convert("""
       Public Class Box
