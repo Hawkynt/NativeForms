@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// row that is given one. The grid keeps no row objects.
 /// </summary>
 public partial class DataGridView {
-  private const string _NoRowItemMessage = "The row has no item to keep its settings with: the new row, or a virtual row the source did not supply.";
+  private const string _NoRowItemMessage = "The row has no item to keep its settings with: a virtual row the source did not supply.";
 
   /// <summary>One row's own settings.</summary>
   private sealed class RowExtras {
@@ -30,12 +30,27 @@ public partial class DataGridView {
   /// <summary>A row item's own settings, made on first use.</summary>
   private RowExtras RowExtrasFor(object item) => (this.RowSettings.Extras ??= new()).GetValue(item, static _ => new());
 
-  /// <summary>The settings of the row at a row index, made on first use; throws for a row without an item.</summary>
+  /// <summary>The settings of the row at a row index, made on first use: the new row keeps its own until it becomes a
+  /// row, as WinForms' does (<c>foreach (DataGridViewRow row in grid.Rows)</c> visits it too); throws for a virtual row
+  /// without an item.</summary>
   private RowExtras RowExtrasAt(int rowIndex)
-    => this.RowItemOrNull(rowIndex) is { } item ? this.RowExtrasFor(item) : throw new InvalidOperationException(_NoRowItemMessage);
+    => this.RowItemOrNull(rowIndex) is { } item ? this.RowExtrasFor(item)
+        : this.IsNewRow(rowIndex) ? this.RowSettings.NewRowExtras ??= new()
+        : throw new InvalidOperationException(_NoRowItemMessage);
 
   /// <summary>The settings of the row at a row index, if it has any.</summary>
-  private RowExtras? RowExtrasOrNull(int rowIndex) => this.TryGetRowExtras(this.RowItemOrNull(rowIndex), out var extras) ? extras : null;
+  private RowExtras? RowExtrasOrNull(int rowIndex)
+    => this.RowItemOrNull(rowIndex) is { } item ? this.TryGetRowExtras(item, out var extras) ? extras : null
+        : this.IsNewRow(rowIndex) ? _rowState?.NewRowExtras : null;
+
+  /// <summary>The new row became the row of <paramref name="item"/>: the settings it was given go with it.</summary>
+  private void HandNewRowSettingsTo(object item) {
+    if (_rowState is not { NewRowExtras: { } extras } state)
+      return;
+
+    state.NewRowExtras = null;
+    (state.Extras ??= new()).AddOrUpdate(item, extras);
+  }
 
   /// <summary>The rows' heights, visibility or own error glyphs changed: lay out and paint again.</summary>
   private void OnRowLayoutChanged() {

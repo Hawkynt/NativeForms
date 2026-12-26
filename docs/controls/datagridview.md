@@ -649,8 +649,9 @@ with it when it is removed — and made only for a row that is given one: `Heigh
 the user drags it to is the same setting), `Visible` (a hidden row takes no space, as with `RowHiddenSelector`),
 `ReadOnly` (reads `true` on a read-only grid), `Resizable` (`NotSet` follows `AllowUserToResizeRows`), `ErrorText`
 (before `RowErrorTextSelector`), `Tag`, and `DefaultCellStyle`, the row level of the style chain over
-`RowStyleSelector` — a value, so assign a changed copy — and `ContextMenuStrip` (see below). The new row has no
-item and takes none of them.
+`RowStyleSelector` — a value, so assign a changed copy — and `ContextMenuStrip` (see below). The new row keeps the
+settings it is given, as code that walks every row gives them, until it becomes a row: then they go with its item
+and a fresh new row starts without them.
 
 A cell view carries the cell's own settings the same way, kept with the row item and the column and made only for a
 cell that is given one: `Style`, the top of the style chain over the column's `CellStyleSelector` (a value: assign a
@@ -770,7 +771,10 @@ data model is deliberately different, in service of trim-safety and constant mem
   kept with the row item, and the selectors (`RowStyleSelector`, `CellStyleSelector`, …) give the rest.
   `RowTemplate` is a `DataGridViewRowTemplate` holding the height and a style for every row.
 - **Styles are values.** `DataGridViewCellStyle` is a struct, so `grid.DefaultCellStyle.BackColor = c`
-  does not compile; assign a copy (`with { … }`). The importer rewrites the WinForms form. Colours use
+  does not compile; assign a copy (`with { … }`). The importer rewrites the WinForms form: a member set through a
+  grid's, column's, row's or cell's style becomes `x.Style = x.Style with { … }`, and one set through a local that
+  holds a style read from them writes the copy back (`x.Style = s = s with { … }`); a local it cannot write back
+  (read through a call, or assigned again) is reported. Colours use
   `Color.Empty` for "inherit", and `DataSourceNullValue` does not exist (no data-source write-back).
 - **No `CurrentCell` object.** The current position is the pair `SelectedRowIndex` (model index
   into `Items`) + `CurrentColumnIndex` (model index into `Columns`), read together as

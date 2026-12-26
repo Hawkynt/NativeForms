@@ -165,14 +165,17 @@ internal sealed class DataGridViewRowStateTests {
   }
 
   [Test]
-  public void Given_the_new_row_When_a_setting_is_stored_Then_it_throws_for_want_of_an_item() {
+  public void Given_the_new_row_When_a_setting_is_stored_Then_the_new_row_keeps_it() {
     var grid = MakeGrid();
     grid.AllowUserToAddRows = true;
     grid.NewItemFactory = static () => new Row("");
+    var defaults = grid.Rows[3].Tag;
+
+    grid.Rows[3].Tag = "x";
 
     Assert.Multiple(() => {
-      Assert.That(grid.Rows[3].Tag, Is.Null, "the new row reads the defaults");
-      Assert.Throws<InvalidOperationException>(() => grid.Rows[3].Tag = "x");
+      Assert.That(defaults, Is.Null, "the new row reads the defaults");
+      Assert.That(grid.Rows[3].Tag, Is.EqualTo("x"), "WinForms code that walks every row sets the new row's too");
     });
   }
 

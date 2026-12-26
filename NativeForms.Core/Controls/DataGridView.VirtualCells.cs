@@ -94,6 +94,7 @@ public partial class DataGridView {
     this.VirtualRowCount = index + 1;
     var row = this.VirtualRowAt(index);
     this.RowSettings.PendingNewItem = row;
+    this.HandNewRowSettingsTo(row);
     return index;
   }
 }
