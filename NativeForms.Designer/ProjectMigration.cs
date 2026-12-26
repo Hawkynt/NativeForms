@@ -13,10 +13,14 @@ internal sealed record ImportRequest(string Input, string? OutputDirectory = nul
   /// <c>CodePage</c> (<c>--code-page</c>, #600); <see langword="null"/>: the importer's default, Windows-1252.</summary>
   public int? LegacyCodePage { get; init; }
 
+  /// <summary>How long the check build may take before it is stopped and recorded as not finished (#736);
+  /// <see langword="null"/>: no limit.</summary>
+  public TimeSpan? BuildTimeout { get; init; }
+
   /// <inheritdoc/>
   public bool Equals(ImportRequest? other)
-    => other is not null && (this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion, this.LegacyCodePage)
-      == (other.Input, other.OutputDirectory, other.InPlace, other.ReportPath, other.Build, other.PackageVersion, other.LegacyCodePage)
+    => other is not null && (this.Input, this.OutputDirectory, this.InPlace, this.ReportPath, this.Build, this.PackageVersion, this.LegacyCodePage, this.BuildTimeout)
+      == (other.Input, other.OutputDirectory, other.InPlace, other.ReportPath, other.Build, other.PackageVersion, other.LegacyCodePage, other.BuildTimeout)
       && this.Mappings.SequenceEqual(other.Mappings);
 
   /// <inheritdoc/>
@@ -91,7 +95,7 @@ internal static partial class ProjectMigration {
     bool? built = null;
     if (request.Build && project.Projects.Count > 0) {
       progress?.Report("Building " + Path.GetFileName(project.EntryPoint));
-      built = await BuildAsync(project.EntryPoint, folder, report, token).ConfigureAwait(false);
+      built = await BuildAsync(project.EntryPoint, folder, report, request.BuildTimeout, token).ConfigureAwait(false);
       if (built.Value) {
         var confirmed = new MigrationReport();
         foreach (var item in report.Items)
@@ -212,7 +216,17 @@ internal static partial class ProjectMigration {
   [GeneratedRegex(@"^(?<file>.+?)(?:\((?<line>\d+)(?:,\d+)*\))?\s*:\s*(?<severity>error|warning)\s+(?<code>[A-Z]+\d+)\s*:\s*(?<message>.+)$", RegexOptions.CultureInvariant)]
   private static partial Regex BuildDiagnostic();
 
-  private static async Task<bool> BuildAsync(string entry, string folder, MigrationReport report, CancellationToken token) {
+  /// <summary>
+  /// The analysis settings of the project stay in the converted project, but the check build runs with the
+  /// default analysis and without warnings as errors (#736): a heavy analyzer configuration can neither keep it
+  /// busy for many minutes nor fail it, and the platform check (CA1416) the report lists still runs.
+  /// </summary>
+  internal static readonly string[] CheckBuildProperties = [
+    "-p:AnalysisMode=Default", "-p:AnalysisLevelSuffix=", "-p:TreatWarningsAsErrors=false", "-p:CodeAnalysisTreatWarningsAsErrors=false",
+    "-p:WarningsAsErrors=", "-p:CodeAnalysisRuleSet=",
+  ];
+
+  private static async Task<bool> BuildAsync(string entry, string folder, MigrationReport report, TimeSpan? timeout, CancellationToken token) {
     // Build through the resolved path: given a path through a symbolic link, MSBuild keeps the link in
     // ProjectDir while the compiler resolves its inputs, and the two no longer share a prefix.
     entry = RealPath(entry);
@@ -223,7 +237,12 @@ internal static partial class ProjectMigration {
       RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
       Environment = { ["DOTNET_CLI_UI_LANGUAGE"] = "en" },
     };
+    foreach (var property in CheckBuildProperties)
+      info.ArgumentList.Add(property);
     using var process = new Process { StartInfo = info };
+    using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
+    if (timeout is { } span)
+      limit.CancelAfter(span);
     try {
       token.ThrowIfCancellationRequested();
       process.Start();
@@ -234,13 +253,17 @@ internal static partial class ProjectMigration {
     var stdout = process.StandardOutput.ReadToEndAsync();
     var stderr = process.StandardError.ReadToEndAsync();
     try {
-      await process.WaitForExitAsync(token).ConfigureAwait(false);
+      await process.WaitForExitAsync(limit.Token).ConfigureAwait(false);
     } catch (OperationCanceledException) {
       try {
         process.Kill(entireProcessTree: true);
       } catch (InvalidOperationException) when (process.HasExited) { }
       await process.WaitForExitAsync().ConfigureAwait(false);
-      throw;
+      await Task.WhenAll(stdout, stderr).ConfigureAwait(false);
+      token.ThrowIfCancellationRequested();
+      report.Add(new(Path.GetFileName(entry), 0, "Build timeout", MigrationOutcome.NeedsAttention,
+        FormattableString.Invariant($"The check build did not finish within {timeout!.Value.TotalSeconds:0.###} s and was stopped.")));
+      return false;
     } finally {
       await Task.WhenAll(stdout, stderr).ConfigureAwait(false);
     }

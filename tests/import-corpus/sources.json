@@ -2772,5 +2772,26 @@
       "windows-potplayer-client/uninstall.ps1": "b2ceb40ec53c3c87eea17422d68ab4a04063c0154ffb311715e6f6319d2e9263"
     },
     "set": "wide"
+  },
+  "jellyfin/jellyfin-server-windows": {
+    "commit": "6952a548230f0b9d4f75ee2335419a794817bba6",
+    "license": "MIT",
+    "files": {
+      ".editorconfig": "fe94a52751bd106ea37c6b05f1f261aa061516559de1c9340d24971a625ee2e3",
+      "Jellyfin.Windows.Tray/Jellyfin.Windows.Tray.csproj": "ba002a3560bbfab13921c8f637a82b8fecc68ce3cd8d47124c62169144b325a4",
+      "Jellyfin.Windows.Tray/JellyfinIcon.ico": "a3aa754d2efc227e5487b5aab520e2cafd098f62dbcb6ec0f8ec2450ae8238e8",
+      "Jellyfin.Windows.Tray/Program.cs": "17a6ad3274cc25f9314b5c2a2dc979e6eaaf95e704d0cbfd7a20da4200ce2126",
+      "Jellyfin.Windows.Tray/Properties/Resources.Designer.cs": "b5628e6d38ef8c83df8ae1e635b5d25e2da02e6a96dbf2703e89e85c0956fc2e",
+      "Jellyfin.Windows.Tray/Properties/Resources.resx": "6ff53e676d5b772e0dbd513554cca93f3dd3b0e586225fb76c65f9cae931fe95",
+      "Jellyfin.Windows.Tray/Resources/AppIcon.png": "da4cb761515d260e9d17a3cfb20104a9fb77438963b6c6b2c8282e86cd13ae44",
+      "Jellyfin.Windows.Tray/Resources/JellyfinIcon.ico": "a3aa754d2efc227e5487b5aab520e2cafd098f62dbcb6ec0f8ec2450ae8238e8",
+      "Jellyfin.Windows.Tray/RunType.cs": "296d70ca8aa6e85024b31deda3ae50fbe47761f92e908d078e5cf6a18e560849",
+      "Jellyfin.Windows.Tray/StringExtensions.cs": "6af57261fc80c08e748cb471e45aa4a2641558dde41b2c64fc221a57822f466a",
+      "Jellyfin.Windows.Tray/TrayApplicationContext.cs": "a89cfdfa335956ce5cac3c80f6146a457d14b17d3c61e0b5fb7db3bfe2366ad1",
+      "Jellyfin.Windows.Tray/app.manifest": "5fdda039e85c4f98a413e5abaad17f73e6985e30ffe2eb214c7281d7c15d88dd",
+      "LICENSE": "64e174f2b59b32c80be596c6614fa182979e69da2bc5906f09c06108010838a4",
+      "jellyfin.ruleset": "8dc1cb631f8521fdae7129a5d471027b77707d363ca521cf7b6aba8b0ccd9930"
+    },
+    "set": "wide"
   }
 }

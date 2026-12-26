@@ -2142,6 +2142,7 @@ from, and `generate.yml` writes it on main after the landing.
 | `terraingen-vb` | [CastelliDevHub/swTerrainGenerator](https://github.com/CastelliDevHub/swTerrainGenerator/tree/765a3c2314a68e2dcd05244ae02ad584532ea1ac) (MIT) | VB.NET, `On Error Resume Next` before declarations with values | 1 form, build fails |
 | `viewport-vb` | [Kya-Erebos/Viewport](https://github.com/Kya-Erebos/Viewport/tree/d78a143dc2e90290b1a389973d2584ef5088cb78) (MIT) | VB.NET, `End` with several forms open | 3 forms, build fails |
 | `gridpainter-vb` | [Tinkerer-Zlosk/Irregular-Grid-Painter](https://github.com/Tinkerer-Zlosk/Irregular-Grid-Painter/tree/e4c71563d81a842c13a2d8d83eb60cf94bf22b1e/src) (MIT) | VB.NET, the obsolete `Form.Closing` event, XML literals | 3 forms, build fails |
+| `jellyfin-tray` | [jellyfin/jellyfin-server-windows](https://github.com/jellyfin/jellyfin-server-windows/tree/6952a548230f0b9d4f75ee2335419a794817bba6) (MIT) | A tray `ApplicationContext` under `AnalysisMode=AllEnabledByDefault`, `TreatWarningsAsErrors`, a rule set and analyzer packages (#736) | 0 forms, build fails |
 
 [`import-corpus-coverage.md`](import-corpus-coverage.md) lists which mapped WinForms types and members
 the corpus forms use, and which mapped rows no corpus form exercises yet. It is generated from the
@@ -2284,6 +2285,13 @@ whole the same way. The converted project references the package only when conve
 The importer wires clickable labels to the painted widget for the pinned package versions.
 It also lists platform compatibility warnings (CA1416) even after a successful build. Review
 uses of Windows APIs such as registry-backed settings before running the app elsewhere.
+
+The converted project keeps the project's analysis settings (`AnalysisMode`, `AnalysisLevel`,
+`TreatWarningsAsErrors`, `WarningsAsErrors`, `CodeAnalysisRuleSet`, analyzer packages); the report lists
+each as carried over. The importer's own check build runs with the default analysis and without warnings
+as errors, so such a configuration neither fails it nor keeps it busy for minutes, and your own build still
+applies it. A check build given a time limit (the import corpus allows 10 minutes,
+`NATIVEFORMS_CORPUS_BUILD_TIMEOUT` in seconds) is stopped and reported as `Build timeout` when it runs over.
 
 ### Older and other designers' code
 

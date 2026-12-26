@@ -142,6 +142,62 @@ internal sealed class ImportCommandTests {
   }
 
   [Test]
+  public async Task Given_strict_analysis_settings_When_imported_Then_they_are_kept_and_reported_and_the_check_build_ignores_them() {
+    // #736: a faithful translation keeps the settings; the check build runs with the default analysis and
+    // without warnings as errors, so a heavy analyzer configuration can neither hang nor fail it.
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch);
+    var folder = Path.GetDirectoryName(file)!;
+    File.WriteAllText(file, """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <TargetFramework>net8.0</TargetFramework>
+          <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+          <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+          <CodeAnalysisRuleSet>strict.ruleset</CodeAnalysisRuleSet>
+        </PropertyGroup>
+      </Project>
+      """);
+    File.WriteAllText(Path.Combine(folder, "strict.ruleset"), """
+      <RuleSet Name="strict" ToolsVersion="16.0">
+        <Rules AnalyzerId="Microsoft.CodeAnalysis.CSharp" RuleNamespace="Microsoft.CodeAnalysis.CSharp">
+          <Rule Id="CS0168" Action="Error" />
+        </Rules>
+      </RuleSet>
+      """);
+    File.WriteAllText(Path.Combine(folder, "Source.cs"), "public class A { public void M() { int unused; } }");
+    var output = scratch.File("converted");
+
+    var result = await ProjectMigration.RunAsync(new(file, output));
+
+    var items = result.Project.Report.Items;
+    var project = File.ReadAllText(Path.Combine(output, "App.csproj"));
+    Assert.Multiple(() => {
+      Assert.That(result.Built, Is.True, result.Project.Report.ToMarkdown());
+      Assert.That(project, Does.Contain("<TreatWarningsAsErrors>true</TreatWarningsAsErrors>")
+        .And.Contain("<AnalysisMode>AllEnabledByDefault</AnalysisMode>").And.Contain("<CodeAnalysisRuleSet>strict.ruleset</CodeAnalysisRuleSet>"));
+      foreach (var setting in (string[])["TreatWarningsAsErrors", "AnalysisMode", "CodeAnalysisRuleSet"])
+        Assert.That(items.Any(i => i.Item == setting && i.Outcome == MigrationOutcome.Mapped && i.Detail.Contains("carried over", StringComparison.Ordinal)), Is.True, setting);
+    });
+  }
+
+  [Test]
+  public async Task Given_a_build_timeout_When_the_check_build_does_not_finish_Then_it_is_recorded_and_the_import_completes() {
+    using var scratch = new ScratchFolder();
+    var file = Project(scratch);
+    File.WriteAllText(Path.Combine(Path.GetDirectoryName(file)!, "Source.cs"), "public class A {}");
+
+    var result = await ProjectMigration.RunAsync(new(file, scratch.File("converted")) { BuildTimeout = TimeSpan.FromMilliseconds(1) });
+
+    Assert.Multiple(() => {
+      Assert.That(result.Built, Is.False);
+      Assert.That(result.Project.Report.Items.Any(i => i.Item == "Build timeout" && i.Outcome == MigrationOutcome.NeedsAttention), Is.True,
+        result.Project.Report.ToMarkdown());
+      Assert.That(File.Exists(result.ReportPath), Is.True);
+    });
+  }
+
+  [Test]
   public async Task Compiler_diagnostics_use_the_output_folder_even_when_a_parent_is_a_link() {
     if (OperatingSystem.IsWindows())
       Assert.Ignore("Creating directory links requires elevated privileges on some Windows hosts.");
