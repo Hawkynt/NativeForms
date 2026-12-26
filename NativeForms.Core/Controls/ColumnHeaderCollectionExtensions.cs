@@ -6,7 +6,8 @@ namespace Hawkynt.NativeForms;
 /// <summary>
 /// The Windows Forms shapes of <c>ListView.ColumnHeaderCollection</c> on <see cref="ListView.Columns"/>: columns
 /// created from a caption, a width, an alignment, a key and an image, and found or removed by their
-/// <see cref="ColumnHeader.Name"/>, ignoring case.
+/// <see cref="ColumnHeader.Name"/>, ignoring case. <see cref="ColumnByKey"/> is WinForms' <c>Columns[key]</c>; the importer
+/// rewrites that indexer to it.
 /// </summary>
 public static class ColumnHeaderCollectionExtensions {
   extension(ObservableList<ColumnHeader> columns) {
@@ -55,6 +56,9 @@ public static class ColumnHeaderCollectionExtensions {
     /// <summary>Inserts a column with the key, caption, width, text alignment and header image key at <paramref name="index"/>.</summary>
     public void Insert(int index, string? key, string? text, int width, ContentAlignment textAlign, string? imageKey)
       => columns.Insert(index, Make(key, text, width, textAlign, imageKey: imageKey));
+
+    /// <summary>The first column whose <see cref="ColumnHeader.Name"/> is <paramref name="key"/>, ignoring case, or <see langword="null"/> (WinForms' <c>Columns[key]</c>).</summary>
+    public ColumnHeader? ColumnByKey(string? key) => columns.IndexOfKey(key) is var index and >= 0 ? columns[index] : null;
 
     /// <summary>The index of the first column whose <see cref="ColumnHeader.Name"/> is <paramref name="key"/>, ignoring case, or -1.</summary>
     public int IndexOfKey(string? key) {
