@@ -1222,7 +1222,33 @@ public class ToolStrip : ToolStripBase {
     if (this.Backend is null || !item.CanOpenDropDown)
       return;
 
-    this.Engine.Open(item.DropDown, this.PointToScreen(_vertical ? new(slot.Right, slot.Y) : new(slot.X, slot.Bottom)));
+    var direction = item.DropDownDirection;
+    this.Engine.Open(item.DropDown, this.PointToScreen(DropDownAnchor(slot, direction)), direction: direction);
+  }
+
+  /// <inheritdoc/>
+  internal override void ShowItemDropDown(ToolStripDropDownItem item) {
+    if (this.MainSlot(item) is { } slot && item.Enabled)
+      this.OpenItemDropDown(item, slot);
+  }
+
+  /// <inheritdoc/>
+  internal override Point DropDownLocationOf(ToolStripDropDownItem item) {
+    if (this.MainSlot(item) is not { } slot || this.Backend is null)
+      return Point.Empty;
+
+    var direction = item.DropDownDirection;
+    return this.PointToScreen(DropDownOrigin(slot, direction, this.Engine.ComputeSize(item.DropDownItems)));
+  }
+
+  /// <summary>The item's slot when the last layout put it on the strip, else <see langword="null"/>.</summary>
+  private Rectangle? MainSlot(ToolStripItem item) {
+    var index = this.Items.IndexOf(item);
+    if (index < 0)
+      return null;
+
+    this.EnsureLayout();
+    return _placements![index] == ToolStripItemPlacement.Main ? _slots![index] : null;
   }
 
   /// <summary>Opens the overflow drop-down: every item in the overflow, in order, right-aligned under the

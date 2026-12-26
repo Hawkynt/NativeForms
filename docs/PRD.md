@@ -1456,6 +1456,12 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Split and drop-down buttons (#461): `ToolStripSplitButton.ButtonClick` on the main zone only (the
         arrow only opens the drop-down), `ButtonDoubleClick` (a quick second click, once a handler listens),
         `DefaultItem`/`DefaultItemChanged`, `DropDownButtonWidth`; `ToolStripDropDownButton.ShowDropDownArrow`
+    - [x] Runtime members converted code calls (#761): `ToolStripDropDownItem.ShowDropDown()`/`HideDropDown()`
+          (an item on a `ToolStrip` or `MenuStrip`), the `OnDropDownShow`/`OnDropDownHide` hooks (before
+          `DropDownOpened`/`DropDownClosed`), `DropDownDirection` (honoured by both strips) and
+          `DropDownLocation`; the split button's `ButtonBounds`/`SplitterBounds`/`DropDownButtonBounds`,
+          `ButtonPressed`/`ButtonSelected`/`DropDownButtonPressed`/`DropDownButtonSelected`,
+          `ResetDropDownButtonWidth()`
   - [x] `ToolStripLabel` (#461), its own item instead of a status label: no hover or pressed look, and a link
         mode (`IsLink`, `LinkBehavior`, `LinkColor`/`ActiveLinkColor`/`VisitedLinkColor`, `LinkVisited`, hand
         cursor) on tool and status strips; `ToolStripStatusLabel` derives from it and adds `BorderSides` in a

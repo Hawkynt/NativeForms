@@ -162,6 +162,10 @@ plain one and still opens the drop-down. Constructors: `ToolStripDropDownButton(
 A two-zone button: the main zone clicks like a plain `ToolStripButton`, while the separate arrow zone —
 marked off by a separator line — opens the `DropDownItems` drop-down. Constructors:
 `ToolStripSplitButton()`, `ToolStripSplitButton(string text)`.
+`ButtonBounds`, `SplitterBounds` and `DropDownButtonBounds` give the zones in item coordinates;
+`ButtonPressed`, `ButtonSelected` (also while the drop-down is open), `DropDownButtonPressed` (the
+drop-down is open) and `DropDownButtonSelected` their state, as a ported renderer reads them.
+`ResetDropDownButtonWidth()` puts the arrow zone back to 12 px.
 
 | Member | Type | Default | Description |
 |---|---|---|---|

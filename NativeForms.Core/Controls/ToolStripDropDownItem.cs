@@ -1,3 +1,4 @@
+using System.Drawing;
 using CancelEventArgs = System.ComponentModel.CancelEventArgs;
 
 namespace Hawkynt.NativeForms;
@@ -16,6 +17,7 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 public abstract class ToolStripDropDownItem : ToolStripItem {
   private ToolStripDropDown? _dropDown;
+  private ToolStripDropDownDirection _dropDownDirection = ToolStripDropDownDirection.Default;
 
   /// <summary>
   /// The drop-down this item opens. Created on first use as a <see cref="ToolStripDropDownMenu"/>, so
@@ -90,9 +92,55 @@ public abstract class ToolStripDropDownItem : ToolStripItem {
     return !e.Cancel;
   }
 
-  internal void RaiseDropDownOpened() => this.OnDropDownOpened(EventArgs.Empty);
+  internal void RaiseDropDownOpened() {
+    this.OnDropDownShow(EventArgs.Empty);
+    this.OnDropDownOpened(EventArgs.Empty);
+  }
 
-  internal void RaiseDropDownClosed() => this.OnDropDownClosed(EventArgs.Empty);
+  internal void RaiseDropDownClosed() {
+    this.OnDropDownHide(EventArgs.Empty);
+    this.OnDropDownClosed(EventArgs.Empty);
+  }
+
+  /// <summary>
+  /// Which way the drop-down extends from the item. <see cref="ToolStripDropDownDirection.Default"/>
+  /// (the initial value) reads as the natural side: beside the item in a drop-down (its
+  /// <see cref="ToolStripDropDown.DefaultDropDownDirection"/>) or a vertical strip, below it otherwise.
+  /// </summary>
+  public ToolStripDropDownDirection DropDownDirection {
+    get => _dropDownDirection != ToolStripDropDownDirection.Default
+        ? _dropDownDirection
+        : this.Owner switch {
+            ToolStripDropDown dropDown => dropDown.DefaultDropDownDirection,
+            ToolStrip { IsVertical: true } => ToolStripDropDownDirection.Right,
+            _ => ToolStripDropDownDirection.BelowRight,
+          };
+    set => _dropDownDirection = value;
+  }
+
+  /// <summary>The screen point the drop-down's top-left corner opens at from its strip, for the
+  /// current <see cref="DropDownDirection"/>; <see cref="Point.Empty"/> while the item is not on a
+  /// realized <see cref="ToolStrip"/> or <see cref="MenuStrip"/>.</summary>
+  public Point DropDownLocation => (this.Owner as ToolStripBase)?.DropDownLocationOf(this) ?? Point.Empty;
+
+  /// <summary>Opens the drop-down as a click on the item would. Only an item on a
+  /// <see cref="ToolStrip"/> or <see cref="MenuStrip"/> opens; one inside a drop-down opens with its menu.</summary>
+  public void ShowDropDown() => (this.Owner as ToolStripBase)?.ShowItemDropDown(this);
+
+  /// <summary>Closes the drop-down if it is open.</summary>
+  public void HideDropDown() {
+    if (_dropDown is { IsOpen: true } dropDown)
+      dropDown.Close();
+  }
+
+  /// <summary>Whether the drop-down exists and is open, without creating it.</summary>
+  internal bool IsDropDownOpen => _dropDown is { IsOpen: true };
+
+  /// <summary>Called as the drop-down shows, before <see cref="DropDownOpened"/>.</summary>
+  protected virtual void OnDropDownShow(EventArgs e) { }
+
+  /// <summary>Called as the drop-down hides, before <see cref="DropDownClosed"/>.</summary>
+  protected virtual void OnDropDownHide(EventArgs e) { }
 
   internal void RaiseDropDownItemClicked(ToolStripItemClickedEventArgs e) => this.OnDropDownItemClicked(e);
 
