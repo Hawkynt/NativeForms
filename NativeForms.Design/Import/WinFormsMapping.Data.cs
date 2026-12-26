@@ -155,6 +155,9 @@ public sealed partial class WinFormsMapping {
       Events = [
         ..Same("HelpRequest"),
       ],
+      Methods = [
+        ..Same("ShowDialog"),
+      ],
     },
     Map("FileDialog", "CommonDialog", "FileDialog") with {
       IsBase = true,
@@ -301,7 +304,11 @@ public sealed partial class WinFormsMapping {
       ],
       Methods = [
         ..Same("Validate", "ValidateChildren"),
+        ..Same("Show", "ShowDialog"),
       ],
+    },
+    Map("IWin32Window", null, "IWin32Window") with {
+      Properties = [..Same("Handle")],
     },
     Map("UserControl", "ContainerControl", "UserControl") with {
       Note = "NativeForms' UserControl is a Panel with a designer file, so the panel's members carry over; a project's own user controls derive from it.",

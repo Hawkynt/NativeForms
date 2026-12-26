@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// A top-level window. Maps to a native window on every platform; its <see cref="Control.Text"/> is
 /// the title-bar caption and its <see cref="Control.Controls"/> are laid out in the client area.
 /// Shown modelessly through <see cref="Application.Run(Form)"/> or modally through
-/// <see cref="ShowDialog(Form?)"/>.
+/// <see cref="ShowDialog(IWin32Window?)"/>.
 /// </summary>
 /// <remarks>
 /// Window-management state — border style, window state, size limits, icon, top-most, opacity — is
@@ -111,7 +111,7 @@ public partial class Form : Control {
   /// <summary>
   /// Raised after the form is realized and before it is first shown — the moment initialization
   /// code that needs live peers (measuring, focusing) traditionally runs. Fires on every show:
-  /// once per <see cref="Application.Run(Form)"/>, <see cref="Show"/> or <see cref="ShowDialog(Form?)"/>,
+  /// once per <see cref="Application.Run(Form)"/>, <see cref="Show()"/> or <see cref="ShowDialog(IWin32Window?)"/>,
   /// since the form unrealizes between them.
   /// </summary>
   public event EventHandler? Load;
@@ -143,7 +143,7 @@ public partial class Form : Control {
   internal bool IsInMoveSizeLoop { get; private set; }
 
   /// <summary>
-  /// The verdict this form reports from <see cref="ShowDialog(Form?)"/>. Setting a value other than
+  /// The verdict this form reports from <see cref="ShowDialog(IWin32Window?)"/>. Setting a value other than
   /// <see cref="DialogResult.None"/> while the form is shown modally closes it — the WinForms
   /// contract a <see cref="Button.DialogResult"/> click relies on.
   /// </summary>
@@ -995,7 +995,7 @@ public partial class Form : Control {
   /// <summary>
   /// Closes the form as the native close button would, running the <see cref="FormClosing"/> veto
   /// with <see cref="CloseReason.ProgrammaticClosing"/> first. A no-op before realization; on a
-  /// modal form this ends the <see cref="ShowDialog(Form?)"/> loop.
+  /// modal form this ends the <see cref="ShowDialog(IWin32Window?)"/> loop.
   /// </summary>
   public void Close() {
     if (_mdiFrame is not null) {
@@ -1177,14 +1177,35 @@ public partial class Form : Control {
   }
 
   /// <summary>
+  /// Shows this form modelessly, owned by <paramref name="owner"/> (see <see cref="Owner"/>), as Windows Forms does: a
+  /// control stands for its top-level form, another <see cref="IWin32Window"/> for the open form with its handle.
+  /// </summary>
+  /// <exception cref="InvalidOperationException">The form would own itself, is already visible, or no message loop is running.</exception>
+  public void Show(IWin32Window? owner) {
+    var form = owner.OwnerForm();
+    if (ReferenceEquals(form, this))
+      throw new InvalidOperationException("A form cannot be shown with itself as its owner.");
+    if (this.Visible && _window is not null)
+      throw new InvalidOperationException("A visible form cannot be shown with an owner; hide it first.");
+    for (var chain = form; chain is not null; chain = chain.Owner)
+      if (ReferenceEquals(chain, this))
+        throw new InvalidOperationException("A form cannot be shown with a form it owns as its owner.");
+
+    this.Owner = form;
+    this.Show();
+  }
+
+  /// <summary>
   /// Shows this form modally: <paramref name="owner"/> (when given) is disabled while a nested
   /// native message loop runs, and the call blocks until the form closes. Returns
   /// <see cref="DialogResult"/> — <see cref="DialogResult.Cancel"/> when the form was closed
   /// without a verdict (close box, Alt+F4). The form unrealizes on return and can be shown again.
   /// </summary>
   /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
-  public DialogResult ShowDialog(Form? owner = null)
-      => this.ShowDialog(owner, Application.Current ?? throw new InvalidOperationException(
+  /// <remarks>As in Windows Forms the owner may be any <see cref="IWin32Window"/>: a control stands for its top-level
+  /// form, another window for the open form with its handle.</remarks>
+  public DialogResult ShowDialog(IWin32Window? owner = null)
+      => this.ShowDialog(owner.OwnerForm(), Application.Current ?? throw new InvalidOperationException(
           "Form.ShowDialog needs a running backend — call it from inside Application.Run."));
 
   /// <summary>Shows this form modally on an explicit backend. Intended for tests.</summary>

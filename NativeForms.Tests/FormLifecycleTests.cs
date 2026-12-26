@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// The Windows Forms window lifecycle: <see cref="Form.Load"/> fires after realization and before
 /// the first show, <see cref="Form.FormClosing"/> previews every close path (user close button,
 /// <see cref="Form.Close"/>, modal teardown) with the right <see cref="CloseReason"/> and can veto
-/// it, modeless <see cref="Form.Show"/> needs a running loop, and <see cref="Form.ClientSize"/>
+/// it, modeless <see cref="Form.Show()"/> needs a running loop, and <see cref="Form.ClientSize"/>
 /// rounds out the port surface.
 /// </summary>
 [TestFixture]

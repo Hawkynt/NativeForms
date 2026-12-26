@@ -117,15 +117,15 @@ public static class MessageBox {
       => Show(RequireBackend(), null, text, caption, buttons, icon);
 
   /// <summary>Shows <paramref name="text"/> owned by <paramref name="owner"/> with an OK button and no caption or icon.</summary>
-  public static DialogResult Show(Form owner, string text)
+  public static DialogResult Show(IWin32Window owner, string text)
       => Show(owner, text, string.Empty);
 
   /// <summary>Shows <paramref name="text"/> owned by <paramref name="owner"/> under <paramref name="caption"/> with an OK button.</summary>
-  public static DialogResult Show(Form owner, string text, string caption)
+  public static DialogResult Show(IWin32Window owner, string text, string caption)
       => Show(owner, text, caption, MessageBoxButtons.OK);
 
   /// <summary>Shows <paramref name="text"/> owned by <paramref name="owner"/> under <paramref name="caption"/> with the given button set.</summary>
-  public static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons)
+  public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons)
       => Show(owner, text, caption, buttons, MessageBoxIcon.None);
 
   /// <summary>
@@ -134,8 +134,8 @@ public static class MessageBox {
   /// unrealized owner falls back to the running application backend without ownership.
   /// </summary>
   /// <exception cref="InvalidOperationException">The owner is unrealized and no application message loop is running.</exception>
-  public static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
-      => Show(owner?.Backend ?? RequireBackend(), owner, text, caption, buttons, icon);
+  public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
+      => Show(owner.OwnerForm()?.Backend ?? RequireBackend(), owner.OwnerForm(), text, caption, buttons, icon);
 
   /// <summary>Shows <paramref name="text"/> with the given buttons and icon, <paramref name="defaultButton"/> focused.</summary>
   /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
@@ -150,13 +150,13 @@ public static class MessageBox {
 
   /// <summary>Shows <paramref name="text"/> owned by <paramref name="owner"/> with the given buttons and icon, <paramref name="defaultButton"/> focused.</summary>
   /// <exception cref="InvalidOperationException">The owner is unrealized and no application message loop is running.</exception>
-  public static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
-      => Show(owner?.Backend ?? RequireBackend(), owner, text, caption, buttons, icon, defaultButton, MessageBoxOptions.None);
+  public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)
+      => Show(owner.OwnerForm()?.Backend ?? RequireBackend(), owner.OwnerForm(), text, caption, buttons, icon, defaultButton, MessageBoxOptions.None);
 
   /// <summary>Shows <paramref name="text"/> owned by <paramref name="owner"/> with the given buttons, icon, focused button and <paramref name="options"/>.</summary>
   /// <exception cref="InvalidOperationException">The owner is unrealized and no application message loop is running.</exception>
-  public static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options)
-      => Show(owner?.Backend ?? RequireBackend(), owner, text, caption, buttons, icon, defaultButton, options);
+  public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options)
+      => Show(owner.OwnerForm()?.Backend ?? RequireBackend(), owner.OwnerForm(), text, caption, buttons, icon, defaultButton, options);
 
   /// <summary>Shows the message box on an explicit backend. Intended for tests.</summary>
   internal static DialogResult Show(IPlatformBackend backend, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
@@ -195,8 +195,8 @@ public static class MessageBox {
 
   /// <summary>Shows a message box owned by <paramref name="owner"/> with a custom <paramref name="icon"/>
   /// image and the given standard button set.</summary>
-  public static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, IImage icon)
-      => ShowOwnerDrawn(owner?.Backend ?? RequireBackend(), owner, text, caption, buttons, MessageBoxIcon.None, icon);
+  public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, IImage icon)
+      => ShowOwnerDrawn(owner.OwnerForm()?.Backend ?? RequireBackend(), owner.OwnerForm(), text, caption, buttons, MessageBoxIcon.None, icon);
 
   /// <summary>
   /// Shows a message box with arbitrary <paramref name="buttonLabels"/> (left to right) and an
@@ -207,8 +207,8 @@ public static class MessageBox {
       => ShowCustomButtons(RequireBackend(), null, text, caption, buttonLabels, icon, standardIcon);
 
   /// <summary>The owner-taking counterpart of <see cref="Show(string, string, IReadOnlyList{string}, IImage, MessageBoxIcon)"/>.</summary>
-  public static int Show(Form owner, string text, string caption, IReadOnlyList<string> buttonLabels, IImage? icon = null, MessageBoxIcon standardIcon = MessageBoxIcon.None)
-      => ShowCustomButtons(owner?.Backend ?? RequireBackend(), owner, text, caption, buttonLabels, icon, standardIcon);
+  public static int Show(IWin32Window owner, string text, string caption, IReadOnlyList<string> buttonLabels, IImage? icon = null, MessageBoxIcon standardIcon = MessageBoxIcon.None)
+      => ShowCustomButtons(owner.OwnerForm()?.Backend ?? RequireBackend(), owner.OwnerForm(), text, caption, buttonLabels, icon, standardIcon);
 
   /// <summary>Custom-button overload on an explicit backend. Intended for tests.</summary>
   internal static int Show(IPlatformBackend backend, string text, string caption, IReadOnlyList<string> buttonLabels, IImage? icon, MessageBoxIcon standardIcon)
