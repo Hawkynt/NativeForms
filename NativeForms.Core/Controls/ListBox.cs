@@ -67,6 +67,9 @@ public partial class ListBox : ListControl {
   /// <inheritdoc/>
   internal override bool ItemsSorted => this.Sorted;
 
+  /// <inheritdoc/>
+  protected override bool AllowSelection => this.SelectionMode != SelectionMode.None;
+
   /// <summary>Optional selector producing an icon for an item; <see langword="null"/> for none.</summary>
   public Func<object?, IImage?>? ImageSelector {
     get => field;

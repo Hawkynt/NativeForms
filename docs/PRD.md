@@ -1099,7 +1099,9 @@ strategy (may differ per platform; note exceptions inline).
       an insertion by comparing against what was *typed* rather than what the field shows, because
       typing over a selected completion shortens the field. Done; `Simple` style pending;
       `OnSelectedIndexChanged` declared on `ListControl` as in WinForms, overridden by `ComboBox` and `ListBox`
-      (#765, `ListControlSelectedIndexChangedTests`)
+      (#765, `ListControlSelectedIndexChangedTests`); `ListControl`'s protected members for subclasses — `AllowSelection` (a `ListBox` with `SelectionMode.None`
+      says no), `DataManager`, `FilterItemOnProperty` (both overloads, through the `[Bindable]` lookup),
+      `RefreshItem`/`RefreshItems`, `SetItemCore`/`SetItemsCore` (#765, `ListControlProtectedMembersTests`)
 - [~] `ListView` (owner, native metrics) — Details/List/LargeIcon/SmallIcon/Tile views, columns,
       per-item icons (`Large`/`SmallImageList` + `ImageIndex`), sub-items, groups (flattened
       header rows), checkboxes (`ItemCheck` veto + corner overlay in icon views), MultiExtended
