@@ -575,7 +575,7 @@ Derives from `Control`.
     - `SortCompare`: Raised in every grid that is not virtual, bound or not; a column's SortComparison decides without asking.
     - `UserAddedRow`: e.RowIndex and e.Item stand for e.Row.
     - `UserDeletedRow`: e.RowIndex and e.Item stand for e.Row.
-    - `UserDeletingRow`: e.RowIndex and e.Item stand for e.Row.
+    - `UserDeletingRow`: e.Row is the row view; e.RowIndex and e.Item are passed too.
   - dropped:
     - `CellStyleContentChanged`: A DataGridViewCellStyle is a value, so no style changes in place; a changed one is assigned whole and raises that level's style-changed event.
     - `ColumnDividerWidthChanged`: Columns have no divider of their own, so it never changes.
@@ -2163,7 +2163,7 @@ same way, and the project references the package only when converted drawing is 
 | gradients | 6 | 15 | 5 | – |
 | hatches | 3 | 7 | 0 | – |
 | compositing | 6 | 8 | 0 | – |
-| pens and brushes | 12 | 14 | 11 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
+| pens and brushes | 12 | 17 | 7 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
 | state | 2 | 10 | 9 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager` |
 
 ### Shapes
@@ -2479,16 +2479,13 @@ same way, and the project references the package only when converted drawing is 
 
 ### Pens and brushes
 
-- `System.Drawing.Pen` → `Hawkynt.NativeForms.WinForms.Drawing.Pen`: Holds no native resource; `using` blocks and Dispose stay and do nothing.
-  - mapped: `Color`, `Width`, `Brush`, `DashStyle`, `StartCap`, `EndCap`, `LineJoin`, `SetLineCap`, `Clone`, `Dispose`
+- `System.Drawing.Pen` → `Hawkynt.NativeForms.WinForms.Drawing.Pen`: Holds no native resource; `using` blocks and Dispose stay and do nothing. A DashPattern (DashStyle.Custom) is cut into solid dashes in multiples of the width, from DashOffset, the phase running on across corners; dashes end flat.
+  - mapped: `Color`, `Width`, `Brush`, `DashStyle`, `StartCap`, `EndCap`, `LineJoin`, `SetLineCap`, `Clone`, `Dispose`, `DashPattern`, `DashOffset`, `DashCap`
   - unsupported:
     - `Alignment`: Strokes are centred.
     - `CompoundArray`: No compound lines.
     - `CustomEndCap`: No custom caps.
     - `CustomStartCap`: No custom caps.
-    - `DashCap`: Dashes end as the backend ends them.
-    - `DashOffset`: Dash patterns start at the line's start.
-    - `DashPattern`: Only the five dash styles.
     - `MiterLimit`: Corners join as the backend joins them.
     - `PenType`: Every pen is a solid colour.
   - unsupported (transforms):
@@ -2528,10 +2525,8 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Drawing2D.LineJoin` → `Hawkynt.NativeForms.WinForms.Drawing.LineJoin`: Kept on the pen; lines end and join as the backend draws them.
   - mapped: every member
 
-- `System.Drawing.Drawing2D.DashStyle` → `Hawkynt.NativeForms.Drawing.DashStyle`: The toolkit's own dash styles.
-  - mapped: every member but those below
-  - unsupported:
-    - `Custom`: Only the five dash styles.
+- `System.Drawing.Drawing2D.DashStyle` → `Hawkynt.NativeForms.Drawing.DashStyle`: The toolkit's own dash styles; Custom is the package pen's DashPattern, which the package cuts into dashes itself.
+  - mapped: every member
 
 - `System.Drawing.Drawing2D.CustomLineCap` → unsupported: No custom caps.
 

@@ -25,6 +25,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - `ImageAttributes` on `DrawImage`: colour key, `ColorMap` remap tables, `ColorMatrix` (with the grey options), gamma and threshold, per `ColorAdjustType`, recoloured once and reused while nothing changes.
 - GDI+'s `Font` members on the toolkit's immutable font: `Name`, `Size`, `Bold`, `Italic`, `Height` and `GetHeight` (the line the backend measures), `Clone`, `Dispose` and `FontFamily`; a `FontFamily` shim with the platform's generic faces that builds toolkit fonts.
 - GDI+'s image members on the toolkit's `IImage`: `IImage.FromFile`/`FromStream` (decoded in-house), `Clone`, `GetPixel` and, on a `Bitmaps.Create` bitmap, `SetPixel`.
+- Custom dash patterns: `Pen.DashPattern` and `DashOffset` cut every stroke into dashes in multiples of the width.
 - No reflection: trim- and NativeAOT-safe.
 
 ## 🚀 Quick start

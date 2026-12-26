@@ -110,7 +110,7 @@ public sealed partial class GdiPlusMapping {
       ],
     },
     new("System.Drawing.Pen", "Hawkynt.NativeForms.WinForms.Drawing.Pen", "pens and brushes") {
-      Note = "Holds no native resource; `using` blocks and Dispose stay and do nothing.",
+      Note = "Holds no native resource; `using` blocks and Dispose stay and do nothing. A DashPattern (DashStyle.Custom) is cut into solid dashes in multiples of the width, from DashOffset, the phase running on across corners; dashes end flat.",
       Members = [
         Ok("Color", "pens and brushes"),
         Ok("Width", "pens and brushes"),
@@ -126,9 +126,9 @@ public sealed partial class GdiPlusMapping {
         No("CompoundArray", "pens and brushes", "No compound lines."),
         No("CustomEndCap", "pens and brushes", "No custom caps."),
         No("CustomStartCap", "pens and brushes", "No custom caps."),
-        No("DashCap", "pens and brushes", "Dashes end as the backend ends them."),
-        No("DashOffset", "pens and brushes", "Dash patterns start at the line's start."),
-        No("DashPattern", "pens and brushes", "Only the five dash styles."),
+        Ok("DashPattern", "pens and brushes"),
+        Ok("DashOffset", "pens and brushes"),
+        Ok("DashCap", "pens and brushes"),
         No("MiterLimit", "pens and brushes", "Corners join as the backend joins them."),
         No("PenType", "pens and brushes", "Every pen is a solid colour."),
         No("Transform", "transforms", "No pen transforms."),
@@ -345,11 +345,8 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Drawing2D.DashStyle", "Hawkynt.NativeForms.Drawing.DashStyle", "pens and brushes") {
-      Note = "The toolkit's own dash styles.",
+      Note = "The toolkit's own dash styles; Custom is the package pen's DashPattern, which the package cuts into dashes itself.",
       AllMembers = true,
-      Members = [
-        No("Custom", "pens and brushes", "Only the five dash styles."),
-      ],
     },
     new("System.Drawing.Drawing2D.FillMode", "Hawkynt.NativeForms.Drawing.FillMode", "paths") {
       Note = "The toolkit's own fill rules (IGraphics.FillPath).",

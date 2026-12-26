@@ -179,8 +179,50 @@ public sealed class Pen : IDisposable, ICloneable {
   /// <summary>The brush the pen was made from; a stroke uses its single colour.</summary>
   public Brush? Brush { get; set; }
 
-  /// <summary>The dash pattern; <c>Custom</c> has no counterpart and is not offered.</summary>
+  private float[]? _pattern;
+
+  /// <summary>
+  /// The dash pattern: one of the toolkit's styles, or <see cref="DashStyle.Custom"/> for <see cref="DashPattern"/>
+  /// (solid until a pattern is set).
+  /// </summary>
   public DashStyle DashStyle { get; set; }
+
+  /// <summary>
+  /// The lengths of dashes and gaps, alternately, in multiples of the width, as GDI+'s <c>Pen.DashPattern</c>.
+  /// Setting it makes the style <see cref="DashStyle.Custom"/>; reading it gives a copy, or the pattern of a
+  /// predefined style (Dash is 3, 1), and nothing for a solid pen.
+  /// </summary>
+  /// <exception cref="ArgumentException">The pattern is empty or holds a length that is not positive.</exception>
+  public float[] DashPattern {
+    get => this.DashStyle switch {
+      DashStyle.Custom => _pattern is null ? [1f] : [.. _pattern],
+      DashStyle.Dash => [3f, 1f],
+      DashStyle.Dot => [1f, 1f],
+      DashStyle.DashDot => [3f, 1f, 1f, 1f],
+      DashStyle.DashDotDot => [3f, 1f, 1f, 1f, 1f, 1f],
+      _ => [],
+    };
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      if (value.Length == 0)
+        throw new ArgumentException("A dash pattern has at least one length.", nameof(value));
+      foreach (var length in value)
+        if (!(length > 0) || float.IsInfinity(length))
+          throw new ArgumentException("Every length of a dash pattern is positive.", nameof(value));
+
+      _pattern = [.. value];
+      this.DashStyle = DashStyle.Custom;
+    }
+  }
+
+  /// <summary>How far into the pattern a line starts, in multiples of the width, as GDI+'s <c>Pen.DashOffset</c>.</summary>
+  public float DashOffset { get; set; }
+
+  /// <summary>Kept for imported code; dashes end flat, as the backend ends a line.</summary>
+  public DashCap DashCap { get; set; }
+
+  /// <summary>The custom pattern a stroke is cut into, or empty for a solid or predefined one, which the surface draws.</summary>
+  internal ReadOnlySpan<float> CustomPattern => this.DashStyle == DashStyle.Custom && _pattern is not null ? _pattern : default;
 
   /// <summary>Kept for imported code; lines end as the backend ends them.</summary>
   public LineCap StartCap { get; set; }
@@ -188,8 +230,8 @@ public sealed class Pen : IDisposable, ICloneable {
   /// <summary>Kept for imported code; lines end as the backend ends them.</summary>
   public LineCap EndCap { get; set; }
 
-  /// <summary>Sets both caps at once; the dash cap is not kept.</summary>
-  public void SetLineCap(LineCap startCap, LineCap endCap, DashCap dashCap) => (this.StartCap, this.EndCap) = (startCap, endCap);
+  /// <summary>Sets the three caps at once.</summary>
+  public void SetLineCap(LineCap startCap, LineCap endCap, DashCap dashCap) => (this.StartCap, this.EndCap, this.DashCap) = (startCap, endCap, dashCap);
 
   /// <summary>Kept for imported code; corners join as the backend joins them.</summary>
   public LineJoin LineJoin { get; set; }
@@ -206,7 +248,10 @@ public sealed class Pen : IDisposable, ICloneable {
   }
 
   /// <inheritdoc/>
-  public object Clone() => new Pen(_color, _width) { Brush = this.Brush, DashStyle = this.DashStyle, StartCap = this.StartCap, EndCap = this.EndCap, LineJoin = this.LineJoin };
+  public object Clone() => new Pen(_color, _width) {
+    Brush = this.Brush, DashStyle = this.DashStyle, _pattern = _pattern is null ? null : [.. _pattern], DashOffset = this.DashOffset, DashCap = this.DashCap,
+    StartCap = this.StartCap, EndCap = this.EndCap, LineJoin = this.LineJoin,
+  };
 
   /// <summary>Does nothing: the pen holds no native resource.</summary>
   public void Dispose() => GC.SuppressFinalize(this);
