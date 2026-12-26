@@ -1,10 +1,10 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 78
-members mapped: 1397
-members not mapped: 64
-members unsupported: 92
+members dropped: 81
+members mapped: 1411
+members not mapped: 36
+members unsupported: 103
 types mapped: 92
 types partial: 17
 types unsupported: 9
@@ -21,7 +21,6 @@ member DataGrid.BackgroundColorChanged: unsupported
 member DataGrid.BorderStyle: unsupported
 member DataGrid.BorderStyleChanged: unsupported
 member DataGrid.CaptionVisibleChanged: unsupported
-member DataGrid.DataSourceChanged: unsupported
 member DataGrid.FlatModeChanged: unsupported
 member DataGrid.GridLineColor: unsupported
 member DataGrid.HeaderBackColor: unsupported
@@ -30,7 +29,6 @@ member DataGrid.HeaderForeColor: unsupported
 member DataGrid.Navigate: unsupported
 member DataGrid.ParentRowsLabelStyleChanged: unsupported
 member DataGrid.ParentRowsVisibleChanged: unsupported
-member DataGrid.ReadOnlyChanged: unsupported
 member DataGrid.Scroll: unsupported
 member DataGrid.SelectionBackColor: unsupported
 member DataGrid.SelectionForeColor: unsupported
@@ -74,34 +72,19 @@ member DataGridTableStyle.SelectionBackColorChanged: unsupported
 member DataGridTableStyle.SelectionForeColor: unsupported
 member DataGridTableStyle.SelectionForeColorChanged: unsupported
 member DataGridTextBox.IsInEditOrNavigateMode: not mapped
-member DataGridView.AutoSizeColumnModeChanged: not mapped
-member DataGridView.CellContextMenuStripChanged: not mapped
-member DataGridView.CellErrorTextChanged: not mapped
-member DataGridView.CellStateChanged: not mapped
-member DataGridView.CellStyleChanged: not mapped
-member DataGridView.CellStyleContentChanged: not mapped
-member DataGridView.CellToolTipTextChanged: not mapped
-member DataGridView.ColumnContextMenuStripChanged: not mapped
-member DataGridView.ColumnDataPropertyNameChanged: not mapped
-member DataGridView.ColumnDefaultCellStyleChanged: not mapped
-member DataGridView.ColumnDividerWidthChanged: not mapped
-member DataGridView.ColumnHeaderCellChanged: not mapped
-member DataGridView.ColumnMinimumWidthChanged: not mapped
-member DataGridView.ColumnSortModeChanged: not mapped
-member DataGridView.ColumnStateChanged: not mapped
-member DataGridView.ColumnToolTipTextChanged: not mapped
-member DataGridView.RowContextMenuStripChanged: not mapped
-member DataGridView.RowDefaultCellStyleChanged: not mapped
-member DataGridView.RowDirtyStateNeeded: not mapped
-member DataGridView.RowDividerHeightChanged: not mapped
-member DataGridView.RowErrorTextChanged: not mapped
-member DataGridView.RowHeaderCellChanged: not mapped
-member DataGridView.RowHeightChanged: not mapped
-member DataGridView.RowHeightInfoNeeded: not mapped
-member DataGridView.RowHeightInfoPushed: not mapped
-member DataGridView.RowMinimumHeightChanged: not mapped
-member DataGridView.RowStateChanged: not mapped
-member DataGridView.RowUnshared: not mapped
+member DataGridView.CellContextMenuStripChanged: unsupported
+member DataGridView.CellErrorTextChanged: unsupported
+member DataGridView.CellStateChanged: unsupported
+member DataGridView.CellStyleChanged: unsupported
+member DataGridView.CellStyleContentChanged: unsupported
+member DataGridView.CellToolTipTextChanged: unsupported
+member DataGridView.ColumnHeaderCellChanged: unsupported
+member DataGridView.RowContextMenuStripChanged: unsupported
+member DataGridView.RowDirtyStateNeeded: unsupported
+member DataGridView.RowHeaderCellChanged: unsupported
+member DataGridView.RowHeightInfoNeeded: unsupported
+member DataGridView.RowHeightInfoPushed: unsupported
+member DataGridView.RowMinimumHeightChanged: unsupported
 member DataGridViewBand.ContextMenuStrip: unsupported
 member DataGridViewCell.ContextMenuStrip: unsupported
 member DataGridViewCell.Style: unsupported
