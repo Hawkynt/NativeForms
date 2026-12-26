@@ -1483,6 +1483,9 @@ strategy (may differ per platform; note exceptions inline).
           `ComboBox`) and `DropDownStyleChanged`/`TextUpdate`. No state of their own; every WinForms row
           of both items maps, and the designer replays the settings and the custom completion lists
           (`ToolStripHostedItemTests`, `ComboBoxOwnerDrawTests`, `WinFormsConversionTests`)
+    - [x] The editing members (#761): `ToolStripTextBox.CanUndo`/`Undo`/`ClearUndo`/`Copy`/`Cut`/`Paste`/
+          `DeselectAll`/`ScrollToCaret`, and `ToolStripComboBox.SelectionChangeCommitted` (so an
+          `OnSelectionChangeCommitted` override converts to a handler)
 - [x] `StatusStrip` — `ToolStripStatusLabel` (incl. `Spring`; `&` shown as typed, `ToolStripItem.UseMnemonic`), embedded progress item (shared
       renderer), size grip, hosted controls via `ToolStripControlHost` (`HostWidth` slot, inset 2 px,
       pushed right by springs, hidden with their item) (#105); hosts are placed by the layout pass, before

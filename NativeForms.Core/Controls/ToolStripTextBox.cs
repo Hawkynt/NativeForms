@@ -206,6 +206,30 @@ public class ToolStripTextBox : ToolStripControlHost {
   /// <summary>Appends <paramref name="text"/> and parks the caret at the end.</summary>
   public void AppendText(string text) => this.TextBox.AppendText(text);
 
+  /// <summary>Whether <see cref="Undo"/> has an edit to take back.</summary>
+  public bool CanUndo => this.TextBox.CanUndo;
+
+  /// <summary>Takes the last edit back.</summary>
+  public void Undo() => this.TextBox.Undo();
+
+  /// <summary>Forgets the edit <see cref="Undo"/> would take back.</summary>
+  public void ClearUndo() => this.TextBox.ClearUndo();
+
+  /// <summary>Copies the selection to the clipboard.</summary>
+  public void Copy() => this.TextBox.Copy();
+
+  /// <summary>Moves the selection to the clipboard.</summary>
+  public void Cut() => this.TextBox.Cut();
+
+  /// <summary>Replaces the selection with the clipboard's text.</summary>
+  public void Paste() => this.TextBox.Paste();
+
+  /// <summary>Collapses the selection to the caret.</summary>
+  public void DeselectAll() => this.TextBox.DeselectAll();
+
+  /// <summary>Scrolls the box so the caret is in view.</summary>
+  public void ScrollToCaret() => this.TextBox.ScrollToCaret();
+
   /// <inheritdoc/>
   private protected override bool DefaultUseMnemonic => false;
 
