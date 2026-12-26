@@ -247,6 +247,24 @@ internal sealed class DataGridViewHeaderCellTests {
   }
 
   [Test]
+  public void A_row_headers_value_leads_its_line_on_the_clipboard() {
+    var grid = Grid();
+    grid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+    grid.MultiSelect = true;
+    grid.Rows[0].HeaderCell.Value = 1;
+    grid.Rows[1].HeaderCell.Value = 2;
+    Realize(grid);
+
+    grid.SelectAll();
+    Assert.That(grid.GetClipboardContent(), Is.EqualTo("\tName\tOther\r\n1\tAlice\tAlice\r\n2\tBob\tBob"));
+
+    grid.SelectionMode = DataGridViewSelectionMode.CellSelect;
+    grid.ClipboardCopyMode = DataGridViewClipboardCopyMode.EnableAlwaysIncludeHeaderText;
+    grid.SelectAll();
+    Assert.That(grid.GetClipboardContent(), Is.EqualTo("\tName\tOther\r\n1\tAlice\tAlice\r\n2\tBob\tBob"), "a cell mode copies the header value too");
+  }
+
+  [Test]
   public void Repainting_numbered_row_headers_allocates_nothing() {
     var grid = Grid();
     var canvas = Realize(grid);
