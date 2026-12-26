@@ -189,6 +189,83 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void A_converted_Program_keeps_STAThread_and_needs_no_attention_with_implicit_usings() {
+    // The binding-source corpus sample's Program.cs (#626): no using System, the SDK's implicit usings bring it.
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Program.cs"] = """
+        namespace Sample
+        {
+            internal static class Program
+            {
+                [STAThread]
+                static void Main()
+                {
+                    ApplicationConfiguration.Initialize();
+                    Application.Run(new Form());
+                }
+            }
+        }
+        """,
+    }, WinFormsReference.Instance.Folder, implicitUsings: true);
+    var code = result.Files["Program.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("[STAThread]").And.Not.Contain("#if WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback), Is.Empty, result.Report.ToMarkdown());
+    });
+  }
+
+  [Test]
+  public void A_code_behind_setting_the_mapping_drops_goes_and_is_reported() {
+    // The binding-source corpus sample's CustomerControl (#626) sets its grid's ImeMode in its constructor.
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Customers.cs"] = """
+        using System.Windows.Forms;
+        namespace Sample;
+        public class Customers : UserControl {
+          private DataGridView grid;
+          public Customers() {
+            this.grid = new System.Windows.Forms.DataGridView();
+            this.grid.ImeMode = System.Windows.Forms.ImeMode.Disable;
+            grid.ImeMode = ImeMode.Off;
+            this.grid.TabIndex = 1;
+            this.Controls.Add(this.grid);
+          }
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+    var code = result.Files["Customers.cs"];
+
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("ImeMode").And.Not.Contain("#if WINFORMS_ORIGINAL"), code);
+      Assert.That(code, Does.Contain("this.grid.TabIndex = 1;"));
+      Assert.That(result.Report.Items.Where(i => i.Item == "DataGridView.ImeMode").Select(i => (i.Line, i.Outcome)),
+        Is.EqualTo(new[] { (7, MigrationOutcome.Adjusted), (8, MigrationOutcome.Adjusted) }), result.Report.ToMarkdown());
+    });
+  }
+
+  [Test]
+  public void A_dropped_setting_whose_value_has_side_effects_is_left_for_the_compiler_check() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Customers.cs"] = """
+        using System.Windows.Forms;
+        namespace Sample;
+        public class Customers : UserControl {
+          private DataGridView grid = new DataGridView();
+          private int asked;
+          private ImeMode Next() { ++asked; return ImeMode.Off; }
+          public Customers() {
+            grid.ImeMode = Next();
+          }
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+
+    Assert.That(result.Report.Items.Where(i => i.Item == "DataGridView.ImeMode"), Is.Empty, "the call would be lost with the statement");
+  }
+
+  [Test]
   public void MessageBox_overloads_return_their_result_unguarded() {
     var code = Converts("""
           if (MessageBox.Show(this, "Save?", "App", MessageBoxButtons.YesNo) == DialogResult.Yes) Text = "saved";

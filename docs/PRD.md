@@ -3756,6 +3756,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       run time (a member name in a variable, a user control's own property) are marked `[Bindable]` partial;
       what stays unknown is reported with its file and line. The converted form compiles and binds, formats and
       writes back (`DataBindingsImportTests`)
+- [x] A code-behind assignment of a setting the table drops (`DataGridView.ImeMode` in the binding-source
+      sample's user control) goes and is reported as adjusted, as `InitializeComponent`'s do; a receiver or
+      value with a call or a creation stays for the compiler check. A converted `Program.cs` keeps
+      `[STAThread]` unguarded under the SDK's implicit usings (#626, `WinFormsRuntimeApiTests`)
 - [x] Controls .NET removed convert onto their successors (#468, `WinFormsLegacy`), recognised by name and
       namespace in designer and code-behind: `MainMenu`/`ContextMenu`/`MenuItem` to `MenuStrip`/
       `ContextMenuStrip`/`ToolStripMenuItem` (`Form.Menu` docked with the layout moved down, `Shortcut` to

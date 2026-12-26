@@ -158,7 +158,7 @@ internal sealed partial class WinFormsRewriter {
       yield break;
     }
 
-    if (this.IsControlStyle(expression))
+    if (this.IsControlStyle(expression) || this.IsDroppedAssignment(expression))
       yield break;
 
     if (this.GridStatement(expression.Expression) is { } grid) {
