@@ -3958,6 +3958,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         removes it; `Controls.Add` of a control with another parent moves it and a second add of a child moves it
         last, as WinForms. The backing field replaces the auto-property's, so no new field (`ControlParentSetterTests`,
         `WinFormsParentSetterTests`).
+  - [x] `LayoutEventArgs.AffectedComponent` (the affected control) and `PaintEventArgs.Dispose()` (a no-op: the
+        arguments borrow their graphics); the protected `Dispose(bool)` is out of scope, the class being sealed
+        (`EventArgsMembersTests`, `WinFormsEventArgsMembersTests`).
   - [x] `Controls` index and key members: `IndexOf`, `GetChildIndex` (throwing or -1), `SetChildIndex` (the docking
         order; the native children restack from the lower position on), `RemoveAt`, `this[key]`, `IndexOfKey`, `ContainsKey`,
         `RemoveByKey` and `Owner`, in Core for every backend. A control's own collection class (the collection

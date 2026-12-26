@@ -138,6 +138,8 @@ internal static partial class WinFormsApiCoverage {
       return "the Win32 custom-draw hook (NM_CUSTOMDRAW) for a node's colours and font; set the node's ForeColor, BackColor and NodeFont, or draw it in DrawNode";
     if (name == Forms + "ImageListStreamer" && member.Name is "Dispose")
       return "a NativeForms image list has no stream object: the designer's `ImageStream` resource becomes the list's images";
+    if (name == Forms + "PaintEventArgs" && member is IMethodSymbol { Name: "Dispose", Parameters.Length: 1 })
+      return "the disposer a derived arguments class overrides; NativeForms' PaintEventArgs is sealed and borrows its graphics, so `Dispose()` is all there is";
     if (name == Forms + "Application" && member.Name is "OleRequired")
       return "COM OLE initialization of the UI thread; no backend needs it";
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes)
