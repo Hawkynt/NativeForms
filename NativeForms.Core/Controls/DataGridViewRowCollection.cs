@@ -85,6 +85,110 @@ public sealed class DataGridViewRowCollection : IReadOnlyList<DataGridViewRow> {
   /// <summary>The index of <paramref name="dataGridViewRow"/>, or -1 when it is not one of these rows.</summary>
   public int IndexOf(DataGridViewRow dataGridViewRow) => this.Contains(dataGridViewRow) ? dataGridViewRow.Index : -1;
 
+  /// <summary>The grid the rows belong to.</summary>
+  public DataGridView DataGridView => _grid;
+
+  /// <summary>Copies the rows into <paramref name="array"/> from <paramref name="index"/> on.</summary>
+  public void CopyTo(DataGridViewRow[] array, int index) {
+    ArgumentNullException.ThrowIfNull(array);
+    for (var i = 0; i < this.Count; ++i)
+      array[index + i] = this[i];
+  }
+
+  /// <summary>Adds an empty unbound row taking the row at <paramref name="indexSource"/>'s own style and height, and
+  /// returns its index.</summary>
+  public int AddCopy(int indexSource) => this.AddCopies(indexSource, 1);
+
+  /// <summary>Adds <paramref name="count"/> empty unbound rows taking the row at <paramref name="indexSource"/>'s own
+  /// style and height, and returns the index of the last.</summary>
+  public int AddCopies(int indexSource, int count) {
+    var source = this[indexSource];
+    var (style, height) = (source.DefaultCellStyle, source.Height);
+    var last = this.Add(count);
+    this.CopySettings(style, height, last - count + 1, count);
+    return last;
+  }
+
+  /// <summary>Inserts an empty unbound row at <paramref name="indexDestination"/> taking the row at
+  /// <paramref name="indexSource"/>'s own style and height.</summary>
+  public void InsertCopy(int indexSource, int indexDestination) => this.InsertCopies(indexSource, indexDestination, 1);
+
+  /// <summary>Inserts <paramref name="count"/> empty unbound rows at <paramref name="indexDestination"/> taking the row at
+  /// <paramref name="indexSource"/>'s own style and height.</summary>
+  public void InsertCopies(int indexSource, int indexDestination, int count) {
+    var source = this[indexSource];
+    var (style, height) = (source.DefaultCellStyle, source.Height);
+    this.Insert(indexDestination, count);
+    this.CopySettings(style, height, indexDestination, count);
+  }
+
+  private void CopySettings(DataGridViewCellStyle style, int height, int first, int count) {
+    for (var i = 0; i < count; ++i) {
+      var row = this[first + i];
+      row.DefaultCellStyle = style;
+      row.Height = height;
+    }
+  }
+
+  /// <summary>How many rows have all of <paramref name="includeFilter"/>'s states.</summary>
+  public int GetRowCount(DataGridViewElementStates includeFilter) {
+    var count = 0;
+    for (var i = 0; i < this.Count; ++i)
+      if (DataGridView.HasStates(_grid.RowStatesOf(i), includeFilter, DataGridViewElementStates.None))
+        ++count;
+    return count;
+  }
+
+  /// <summary>The combined height of the rows that have all of <paramref name="includeFilter"/>'s states.</summary>
+  public int GetRowsHeight(DataGridViewElementStates includeFilter) {
+    var height = 0;
+    for (var i = 0; i < this.Count; ++i)
+      if (DataGridView.HasStates(_grid.RowStatesOf(i), includeFilter, DataGridViewElementStates.None))
+        height += this[i].Height;
+    return height;
+  }
+
+  /// <summary>The states of the row at <paramref name="rowIndex"/>.</summary>
+  public DataGridViewElementStates GetRowState(int rowIndex) {
+    ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual((uint)rowIndex, (uint)this.Count, nameof(rowIndex));
+    return _grid.RowStatesOf(rowIndex);
+  }
+
+  /// <summary>The first row, in index order, with all of <paramref name="includeFilter"/>'s states, or -1.</summary>
+  public int GetFirstRow(DataGridViewElementStates includeFilter) => this.GetFirstRow(includeFilter, DataGridViewElementStates.None);
+
+  /// <summary>The first row with all of <paramref name="includeFilter"/>'s states and none of <paramref name="excludeFilter"/>'s, or -1.</summary>
+  public int GetFirstRow(DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter) => this.GetNextRow(-1, includeFilter, excludeFilter);
+
+  /// <summary>The last row with all of <paramref name="includeFilter"/>'s states, or -1.</summary>
+  public int GetLastRow(DataGridViewElementStates includeFilter) => this.GetPreviousRow(this.Count, includeFilter, DataGridViewElementStates.None);
+
+  /// <summary>The next row after <paramref name="indexStart"/> with all of <paramref name="includeFilter"/>'s states, or -1.</summary>
+  public int GetNextRow(int indexStart, DataGridViewElementStates includeFilter) => this.GetNextRow(indexStart, includeFilter, DataGridViewElementStates.None);
+
+  /// <summary>The next row after <paramref name="indexStart"/> with all of <paramref name="includeFilter"/>'s states and
+  /// none of <paramref name="excludeFilter"/>'s, or -1.</summary>
+  public int GetNextRow(int indexStart, DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter) {
+    ArgumentOutOfRangeException.ThrowIfLessThan(indexStart, -1);
+    for (var i = indexStart + 1; i < this.Count; ++i)
+      if (DataGridView.HasStates(_grid.RowStatesOf(i), includeFilter, excludeFilter))
+        return i;
+    return -1;
+  }
+
+  /// <summary>The row before <paramref name="indexStart"/> with all of <paramref name="includeFilter"/>'s states, or -1.</summary>
+  public int GetPreviousRow(int indexStart, DataGridViewElementStates includeFilter) => this.GetPreviousRow(indexStart, includeFilter, DataGridViewElementStates.None);
+
+  /// <summary>The row before <paramref name="indexStart"/> with all of <paramref name="includeFilter"/>'s states and none
+  /// of <paramref name="excludeFilter"/>'s, or -1.</summary>
+  public int GetPreviousRow(int indexStart, DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter) {
+    ArgumentOutOfRangeException.ThrowIfGreaterThan(indexStart, this.Count);
+    for (var i = Math.Min(indexStart, this.Count) - 1; i >= 0; --i)
+      if (DataGridView.HasStates(_grid.RowStatesOf(i), includeFilter, excludeFilter))
+        return i;
+    return -1;
+  }
+
   /// <summary>The rows in index order, the new row last.</summary>
   public IEnumerator<DataGridViewRow> GetEnumerator() {
     for (var i = 0; i < this.Count; ++i)

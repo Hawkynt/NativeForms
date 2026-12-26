@@ -123,6 +123,47 @@ public sealed class DataGridViewRow : IEquatable<DataGridViewRow> {
   /// resolves it. A member no level sets stays empty: the theme supplies it.</summary>
   public DataGridViewCellStyle InheritedStyle => this.DataGridView.GetRowViewInheritedStyle(this.Index);
 
+  /// <summary>Whether the row shows on screen.</summary>
+  public bool Displayed => (this.State & DataGridViewElementStates.Displayed) != 0;
+
+  /// <summary>The row's states: displayed, frozen, read only, resizable, selected, visible.</summary>
+  public DataGridViewElementStates State => this.DataGridView.RowStatesOf(this.Index);
+
+  /// <summary>The states of the row at <paramref name="rowIndex"/>.</summary>
+  public DataGridViewElementStates GetState(int rowIndex) => this.DataGridView.Rows.GetRowState(rowIndex);
+
+  /// <summary>Whether the row has a style of its own.</summary>
+  public bool HasDefaultCellStyle => !this.DefaultCellStyle.IsEmpty;
+
+  /// <summary>The error text the row at <paramref name="rowIndex"/> shows.</summary>
+  public string GetErrorText(int rowIndex) => this.DataGridView.Rows[rowIndex].ErrorText;
+
+  /// <summary>The menu a right-click on the row at <paramref name="rowIndex"/> opens without a handler: its own, else the grid's.</summary>
+  public ContextMenuStrip? GetContextMenuStrip(int rowIndex) => this.DataGridView.Rows[rowIndex].ContextMenuStrip ?? this.DataGridView.ContextMenuStrip;
+
+  /// <summary>The height the row at <paramref name="rowIndex"/> wants: one line for its header, the tallest wrapped cell
+  /// for the cell modes.</summary>
+  public int GetPreferredHeight(int rowIndex, DataGridViewAutoSizeRowMode autoSizeRowMode, bool fixedWidth) {
+    if (autoSizeRowMode == DataGridViewAutoSizeRowMode.RowHeader)
+      return this.DataGridView.RowHeight;
+
+    var height = this.DataGridView.RowHeight;
+    for (var i = 0; i < this.DataGridView.Columns.Count; ++i)
+      height = Math.Max(height, this.DataGridView.PreferredCellSize(i, rowIndex).Height);
+    return height;
+  }
+
+  /// <summary>Sets the row's cell values, one per column in order; <see langword="false"/> when there are more values
+  /// than columns (the extra ones are left out).</summary>
+  public bool SetValues(params object?[] values) {
+    ArgumentNullException.ThrowIfNull(values);
+    var cells = this.Cells;
+    var count = Math.Min(values.Length, cells.Count);
+    for (var i = 0; i < count; ++i)
+      cells[i].Value = values[i];
+    return values.Length <= cells.Count;
+  }
+
   /// <inheritdoc/>
   public bool Equals(DataGridViewRow? other) => other is not null && ReferenceEquals(other.DataGridView, this.DataGridView) && other.Index == this.Index;
 

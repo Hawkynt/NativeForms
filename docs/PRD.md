@@ -1319,6 +1319,10 @@ strategy (may differ per platform; note exceptions inline).
         [x] a cell is the WinForms cell class of its column's kind (`DataGridViewTextBoxCell`, `…CheckBoxCell`,
         `…ComboBoxCell`, `…ButtonCell`, `…LinkCell`, `…ImageCell`), reading its kind settings from the column, and a combo
         box cell's own `Items` are its choices (#715, `DataGridViewCellTypesTests`, `WinFormsCellTypesImportTests`);
+        [x] the element states: `State`/`Displayed`/`InheritedState` of rows, columns and cells, the row and column
+        collections' `GetRowCount`/`GetRowsHeight`/`Get…Row` and `GetColumnCount`/`GetColumnsWidth`/`Get…Column`, the
+        cell and column `Selected` setters, a cell's `Size`, `ContentBounds`, `EditedFormattedValue` and inherited
+        lookups, `SetValues` and the row copies (#715, `DataGridViewStateQueriesTests`);
         [x] `DataGridViewColumn.HeaderCell` and `DataGridViewRow.HeaderCell`,
         views with the header's value, tip, style, menu and tag, the sort glyph, the row header's painted value, and
         `ColumnHeaderCellChanged`/`RowHeaderCellChanged` (#715, `DataGridViewHeaderCellTests`); [x] `RowStateChanged`,

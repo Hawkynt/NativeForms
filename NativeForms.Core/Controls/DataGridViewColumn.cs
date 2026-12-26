@@ -399,6 +399,61 @@ public sealed partial class DataGridViewColumn {
   /// </summary>
   public bool WrapText { get; set; }
 
+  /// <summary>Whether the whole column is selected (in <see cref="DataGridViewSelectionMode.FullColumnSelect"/> and
+  /// <see cref="DataGridViewSelectionMode.ColumnHeaderSelect"/>); setting it selects the column there and throws
+  /// <see cref="InvalidOperationException"/> in the other modes, as in WinForms.</summary>
+  public bool Selected {
+    get => (this.State & DataGridViewElementStates.Selected) != 0;
+    set {
+      if (this.DataGridView is { } grid)
+        grid.SetColumnSelected(this.Index, value);
+    }
+  }
+
+  /// <summary>Whether the column shows on screen.</summary>
+  public bool Displayed => (this.State & DataGridViewElementStates.Displayed) != 0;
+
+  /// <summary>The column's states: displayed, frozen, read only, resizable, selected, visible; none before it joins a grid.</summary>
+  public DataGridViewElementStates State => this.DataGridView is { } grid ? grid.ColumnStatesOf(this.Index) : DataGridViewElementStates.None;
+
+  /// <summary>Whether the column has a style of its own.</summary>
+  public bool HasDefaultCellStyle => !this.DefaultCellStyle.IsEmpty;
+
+  /// <summary>The style the column's cells start from: its <see cref="DefaultCellStyle"/> over the grid's.</summary>
+  public DataGridViewCellStyle InheritedStyle => this.DataGridView is { } grid ? this.DefaultCellStyle.InheritFrom(grid.DefaultCellStyle) : this.DefaultCellStyle;
+
+  /// <summary>How the column sizes: its own <see cref="AutoSizeMode"/>, else the grid's <see cref="DataGridView.AutoSizeColumnsMode"/>.</summary>
+  public DataGridViewAutoSizeColumnMode InheritedAutoSizeMode
+      => this.AutoSizeMode != DataGridViewAutoSizeColumnMode.None || this.DataGridView is not { } grid ? this.AutoSizeMode : grid.AutoSizeColumnsMode;
+
+  /// <summary>Whether the column shows a member of the grid's data source (it has a <see cref="DataPropertyName"/> and the
+  /// grid a <see cref="DataGridView.DataSource"/>).</summary>
+  public bool IsDataBound => this.DataPropertyName.Length > 0 && this.DataGridView?.DataSource is not null;
+
+  /// <summary>The WinForms cell class the column's cells are, by its <see cref="Kind"/>.</summary>
+  public Type CellType => this.Kind switch {
+    DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText => typeof(DataGridViewTextBoxCell),
+    DataGridViewColumnKind.Check => typeof(DataGridViewCheckBoxCell),
+    DataGridViewColumnKind.ComboBox => typeof(DataGridViewComboBoxCell),
+    DataGridViewColumnKind.Button => typeof(DataGridViewButtonCell),
+    DataGridViewColumnKind.Link => typeof(DataGridViewLinkCell),
+    DataGridViewColumnKind.Image => typeof(DataGridViewImageCell),
+    _ => typeof(DataGridViewCell),
+  };
+
+  /// <summary>The width the column wants by <paramref name="autoSizeColumnMode"/>: the widest of its cells
+  /// for the measuring modes, its <see cref="Width"/> otherwise; its width before the grid is realized.</summary>
+  public int GetPreferredWidth(DataGridViewAutoSizeColumnMode autoSizeColumnMode, bool fixedHeight) {
+    if (autoSizeColumnMode is DataGridViewAutoSizeColumnMode.None or DataGridViewAutoSizeColumnMode.Fill || this.DataGridView is not { } grid)
+      return this.Width;
+
+    var width = this.Width;
+    var widest = 0;
+    for (var row = 0; row < grid.Rows.Count; ++row)
+      widest = Math.Max(widest, grid.PreferredCellSize(this.Index, row).Width);
+    return widest > 0 ? Math.Max(this.MinimumWidth, widest) : width;
+  }
+
   /// <summary>Whether the column is pinned at the left edge: frozen columns form the leading run of
   /// the display order and stay put while <see cref="DataGridView.HorizontalOffset"/> scrolls the
   /// rest underneath them.</summary>

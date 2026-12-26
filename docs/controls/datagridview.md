@@ -866,6 +866,10 @@ data model is deliberately different, in service of trim-safety and constant mem
   WinForms has no class for). Their kind settings (`MaxInputLength`, `TrueValue`, `DisplayMember`, …) are the column's
   and read only on the cell. A combo box cell's `Items` is its own: while it holds any, the cell offers them instead of
   the column's choices, and a column with no choices of its own edits only the cells that have some.
+- **Element states are read when asked**: a row's, column's or cell's `State`, `Displayed` and `InheritedState` and the
+  collections' `GetRowCount`, `GetFirstRow`, `GetNextColumn`, … come from the grid's settings and the visible window;
+  nothing is stored per element. Rows are walked in index order, columns in display order. `AddCopy` and `InsertCopy`
+  add empty unbound rows with the source row's own style and height.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
 - **`FilterButtonClick` has no WinForms counterpart** (WinForms headers carry no filter); it fires on the
