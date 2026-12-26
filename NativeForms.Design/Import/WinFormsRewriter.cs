@@ -252,6 +252,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
 
     if (this.RuntimeMember(node, type, name) is { } runtime)
       return runtime;
+    this.DrawingCompatMember(node);
 
     if ((this.TranslateRead(node, node.Expression, name) ?? this.CompatMember(node, node.Expression, name)) is { } tier)
       return tier;

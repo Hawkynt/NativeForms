@@ -27,15 +27,15 @@ in its baseline (48 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 662 | 6,537 | 113,361 |
-| rewritten | 3 | 471 | 2,436 |
-| out of scope | 38 | 300 | 92 |
-| missing | 584 | 5,568 | 1,691 |
-| **all** | 1,287 | 12,876 | 117,580 |
+| mapped | 665 | 6,607 | 113,727 |
+| rewritten | 3 | 473 | 2,354 |
+| out of scope | 38 | 311 | 96 |
+| missing | 581 | 5,484 | 1,403 |
+| **all** | 1,287 | 12,875 | 117,580 |
 
-The mapped uses include 205 of members missing on their declaring type's counterpart, used through a derived type whose counterpart has them (`Control.ClientSize` on a `UserControl`).
+The mapped uses include 154 of members missing on their declaring type's counterpart, used through a derived type whose counterpart has them (`Control.ClientSize` on a `UserControl`).
 
-The rewritten uses include 63 of properties that are not mapped, read to call a method a mapping row rewrites (`ImageList.Images.SetKeyName`).
+The rewritten uses include 18 of properties that are not mapped, read to call a method a mapping row rewrites (`ToolBar.Buttons.Add`).
 
 ## Build first
 
@@ -43,11 +43,7 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 
 | Member | Uses | Samples | Group | Why |
 | --- | ---: | ---: | --- | --- |
-| `TreeNode.Name` | 72 | 2 | Lists, trees and image lists (#765) |  |
 | `TreeNode..ctor(string, int, int)` | 55 | 1 | Lists, trees and image lists (#765) | NativeForms' constructors take other arguments |
-| `Font.Height` | 54 | 4 | GDI+ drawing, imaging and fonts (#768) | `Drawing.Font` has no such member |
-| `Control.ClientSize` | 35 | 6 | Control, form and layout members (#770) | NativeForms has it only on `Form`, `PrintPreviewDialog`, `ThreadExceptionDialog`, `UserControl` |
-| `Control.Region` | 31 | 1 | Control, form and layout members (#770) |  |
 | `Image.Clone()` | 30 | 3 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `Bitmap.GetPixel(int, int)` | 23 | 4 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `Control.OnPaintBackground(PaintEventArgs)` | 23 | 5 | Control, form and layout members (#770) | NativeForms paints the background before OnPaint; draw it at the start of OnPaint. |
@@ -56,7 +52,6 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `Control.OnCreateControl()` | 20 | 2 | Control, form and layout members (#770) |  |
 | `RichTextBox.SelectedRtf` | 19 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `DragEventArgs.DropImageType` | 18 | 1 | Drag and drop and the clipboard (#764) |  |
-| `ImageList.Images` | 18 | 4 | Lists, trees and image lists (#765) |  |
 | `DropImageType` | 16 | 1 | Drag and drop and the clipboard (#764) | no `DropImageType` in NativeForms |
 | `RichTextBoxStreamType` | 16 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) | no `RichTextBoxStreamType` in NativeForms |
 | `ToolStripProfessionalRenderer.ColorTable` | 16 | 1 | ToolStrip, menus and their renderers (#761) |  |
@@ -76,10 +71,8 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `Control.ContainsFocus` | 11 | 3 | Control, form and layout members (#770) |  |
 | `ImageListStreamer` | 11 | 4 | Lists, trees and image lists (#765) | no `ImageListStreamer` in NativeForms |
 | `Control.ControlCollection.SetChildIndex(Control, int)` | 10 | 4 | Control, form and layout members (#770) |  |
-| `ImageList.ImageCollection.Add(Image)` | 10 | 1 | Lists, trees and image lists (#765) |  |
 | `RichTextBoxStreamType.RichText` | 10 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `Drawing2D.DashStyle.Custom` | 9 | 2 | GDI+ drawing, imaging and fonts (#768) | Only the five dash styles. |
-| `Font.Dispose()` | 9 | 2 | GDI+ drawing, imaging and fonts (#768) | `Drawing.Font` has no such member |
 | `Icon.ToBitmap()` | 9 | 2 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `Pen.DashPattern` | 9 | 2 | GDI+ drawing, imaging and fonts (#768) | Only the five dash styles. |
 | `CommonDialog.Reset()` | 9 | 1 | Application, input and system services (#769) | NativeForms has it only on `PageSetupDialog`, `PrintDialog` |
@@ -92,21 +85,28 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `IDeviceContext` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `Imaging.PixelFormat` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `Imaging.PixelFormat.Format32bppArgb` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
-| `DataGridViewColumn.CellTemplate` | 8 | 1 | DataGridView (#715) | unsupported in the mapping: The grid keeps no cell objects; the column's Kind and selectors stand for the template. |
+| `ImeMode` | 8 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) | no `ImeMode` in NativeForms |
+| `KeysConverter` | 8 | 1 | Application, input and system services (#769) | no `KeysConverter` in NativeForms |
+| `ToolStripItem.ContentRectangle` | 8 | 2 | ToolStrip, menus and their renderers (#761) |  |
+| `TreeNode..ctor(string, TreeNode[])` | 8 | 1 | Lists, trees and image lists (#765) | NativeForms' constructors take other arguments |
+| `Imaging.ImageFormat` | 7 | 2 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
+| `SystemFonts` | 7 | 3 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
+| `DropImageType.None` | 7 | 1 | Drag and drop and the clipboard (#764) |  |
+| `TextBoxBase.TextLength` | 7 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 
 ## Missing groups
 
 | Group | Issue | Types | Members | Uses |
 | --- | --- | ---: | ---: | ---: |
-| GDI+ drawing, imaging and fonts | #768 | 108 | 1,171 | 485 |
-| Control, form and layout members | #770 | 45 | 364 | 290 |
-| Lists, trees and image lists | #765 | 54 | 347 | 260 |
+| GDI+ drawing, imaging and fonts | #768 | 108 | 1,142 | 390 |
+| Control, form and layout members | #770 | 45 | 362 | 224 |
 | ToolStrip, menus and their renderers | #761 | 42 | 479 | 175 |
+| Lists, trees and image lists | #765 | 52 | 305 | 152 |
 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) | #766 | 15 | 108 | 130 |
 | Drag and drop and the clipboard | #764 | 13 | 96 | 94 |
 | Application, input and system services | #769 | 36 | 245 | 88 |
-| DataGridView | #715 | 67 | 449 | 54 |
 | Visual styles and control renderers | #763 | 239 | 902 | 45 |
+| DataGridView | #715 | 65 | 438 | 35 |
 | Remaining controls and types | #771 | 85 | 337 | 27 |
 | WebBrowser and the HTML document | #544 | 17 | 234 | 20 |
 | Accessibility objects | #269 | 21 | 146 | 7 |
@@ -123,6 +123,7 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | Win32 interop structures for P/Invoke | 2 | 15 | 0 |
 | Win32 window class and style bits; each backend creates its own native widgets | 1 | 14 | 16 |
 | Win32 window subclassing; a NativeForms control has no window procedure of its own to replace | 1 | 13 | 16 |
+| Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON); each backend owns its native objects | 0 | 11 | 4 |
 | CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB | 0 | 9 | 0 |
 | binary serialization, obsolete in .NET (SYSLIB0051) | 0 | 4 | 0 |
 | COM OLE initialization of the UI thread; no backend needs it | 0 | 1 | 0 |
@@ -233,9 +234,13 @@ Missing (17): every member
 
 mapped: → `Drawing.Font`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (33):
+Missing (4):
 
-- `.ctor(FontFamily, float, FontStyle, GraphicsUnit)` (1), `.ctor(FontFamily, float, FontStyle, GraphicsUnit, byte)`, `.ctor(FontFamily, float, FontStyle, GraphicsUnit, byte, bool)`, `Bold` (3), `Clone()` (1), `Dispose()` (9), `FontFamily` (13), `FromHdc(nint)`, `FromHfont(nint)`, `FromLogFont(in LOGFONT)`, `FromLogFont(in LOGFONT, nint)`, `FromLogFont(object)` (1), `FromLogFont(object, nint)`, `GdiCharSet` (1), `GdiVerticalFont` (1), `GetHeight()`, `GetHeight(Graphics)`, `GetHeight(float)`, `Height` (54), `IsSystemFont`, `Italic` (3), `Name` (6), `OriginalFontName`, `Size` (6), `Strikeout` (3), `SystemFontName`, `ToHfont()` (2), `ToLogFont(object)` (1), `ToLogFont(object, Graphics)`, `ToLogFont(out LOGFONT)`, `ToLogFont(out LOGFONT, Graphics)`, `Underline` (3), `Unit` (1): `Drawing.Font` has no such member
+- `.ctor(FontFamily, float, FontStyle, GraphicsUnit)` (1), `.ctor(FontFamily, float, FontStyle, GraphicsUnit, byte)`, `.ctor(FontFamily, float, FontStyle, GraphicsUnit, byte, bool)`, `FontFamily` (13): `Drawing.Font` has no such member
+
+Out of scope (11):
+
+- `FromHdc(nint)`, `FromHfont(nint)`, `FromLogFont(in LOGFONT)`, `FromLogFont(in LOGFONT, nint)`, `FromLogFont(object)` (1), `FromLogFont(object, nint)`, `ToHfont()` (2), `ToLogFont(object)` (1), `ToLogFont(object, Graphics)`, `ToLogFont(out LOGFONT)`, `ToLogFont(out LOGFONT, Graphics)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON); each backend owns its native objects
 
 Rewritten (4):
 
@@ -243,7 +248,7 @@ Rewritten (4):
 - `.ctor(string, float, FontStyle, GraphicsUnit, byte)` (510), `.ctor(string, float, FontStyle, GraphicsUnit, byte, bool)` (1): family, point size and style kept; the unit and character set are dropped
 - `.ctor(string, float, FontStyle, GraphicsUnit)` (12): family, point size and style kept; the unit is dropped
 
-Mapped (8): `.ctor(FontFamily, float)` (21), `.ctor(FontFamily, float, FontStyle)` (3), `.ctor(FontFamily, float, GraphicsUnit)`, `.ctor(string, float)` (130), `.ctor(string, float, FontStyle)` (538), `.ctor(string, float, GraphicsUnit)`, `SizeInPoints` (6), `Style` (4)
+Mapped (26): `.ctor(FontFamily, float)` (21), `.ctor(FontFamily, float, FontStyle)` (3), `.ctor(FontFamily, float, GraphicsUnit)`, `.ctor(string, float)` (130), `.ctor(string, float, FontStyle)` (538), `.ctor(string, float, GraphicsUnit)`, `Bold` (3), `Clone()` (1), `Dispose()` (9), `GdiCharSet` (1), `GdiVerticalFont` (1), `GetHeight()`, `GetHeight(Graphics)`, `GetHeight(float)`, `Height` (54), `IsSystemFont`, `Italic` (3), `Name` (6), `OriginalFontName`, `Size` (6), `SizeInPoints` (6), `Strikeout` (3), `Style` (4), `SystemFontName`, `Underline` (3), `Unit` (1)
 
 #### `FontConverter`
 
@@ -2288,13 +2293,12 @@ Mapped (1): `.ctor()` (7)
 
 mapped: → `Control`; missing ones: Control, form and layout members (#770)
 
-Missing (135):
+Missing (133):
 
-- `AccessibilityNotifyClients(AccessibleEvents, int)`, `AccessibilityNotifyClients(AccessibleEvents, int, int)`, `AccessibleDefaultActionDescription`, `CanEnableIme`, `CanSelect`, `Capture` (14), `CheckForIllegalCrossThreadCalls` (2), `CompanyName`, `Contains(Control)` (9), `ContainsFocus` (11), `ContextMenuChanged` (2), `CreateControl()`, `Created` (1), `DefaultBackColor`, `DefaultCursor`, `DefaultForeColor`, `DefaultImeMode`, `DefaultMargin`, `DefaultMaximumSize`, `DefaultMinimumSize`, `DefaultPadding`, `DeviceDpi` (6), `DoDragDropAsJson<T>(T, DragDropEffects)`, `DoDragDropAsJson<T>(T, DragDropEffects, Bitmap, Point, bool)`, `DrawToBitmap(Bitmap, Rectangle)`, `FontHeight` (1), `GetAccessibilityObjectById(int)`, `GetContainerControl()`, `GetNextControl(Control, bool)`, `GetScaledBounds(Rectangle, SizeF, BoundsSpecified)`, `GetTopLevel()`, `ImeModeBase`, `ImeModeChanged` (2), `InitLayout()`, `Invalidated` (2), `InvokeGotFocus(Control, EventArgs)`, `InvokeLostFocus(Control, EventArgs)`, `InvokeOnClick(Control, EventArgs)`, `InvokePaint(Control, PaintEventArgs)`, `InvokePaintBackground(Control, PaintEventArgs)`, `IsAccessible`, `IsAncestorSiteInDesignMode`, `IsInputChar(char)`, `IsKeyLocked(Keys)`, `IsMirrored`, `IsMnemonic(char, string)`, `LayoutEngine`, `LogicalToDeviceUnits(Size)`, `LogicalToDeviceUnits(int)`, `NotifyInvalidate(Rectangle)`, `OnContextMenuChanged(EventArgs)`, `OnCreateControl()` (20), `OnImeModeChanged(EventArgs)`, `OnInvalidated(InvalidateEventArgs)` (2), `OnParentBackColorChanged(EventArgs)`, `OnParentBackgroundImageChanged(EventArgs)`, `OnParentBindingContextChanged(EventArgs)`, `OnParentCursorChanged(EventArgs)`, `OnParentDataContextChanged(EventArgs)`, `OnParentEnabledChanged(EventArgs)`, `OnParentFontChanged(EventArgs)`, `OnParentForeColorChanged(EventArgs)`, `OnParentRightToLeftChanged(EventArgs)`, `OnParentVisibleChanged(EventArgs)`, `OnPrint(PaintEventArgs)`, `OnRegionChanged(EventArgs)`, `OnStyleChanged(EventArgs)`, `PreProcessControlMessage(ref Message)`, `PreProcessMessage(ref Message)`, `ProcessDialogChar(char)`, `ProcessKeyEventArgs(ref Message)`, `ProcessKeyMessage(ref Message)` (2), `ProcessMnemonic(char)` (3), `ProductName`, `ProductVersion`, `PropagatingImeMode`, `RaiseDragEvent(object, DragEventArgs)`, `RaiseKeyEvent(object, KeyEventArgs)`, `RaiseMouseEvent(object, MouseEventArgs)`, `RaisePaintEvent(object, PaintEventArgs)`, `RecreateHandle()`, `RecreatingHandle`, `ReflectMessage(nint, ref Message)`, `Region` (31), `RenderRightToLeft`, `RescaleConstantsForDpi(int, int)`, `ResetBindings()`, `ResetImeMode()`, `ResetMouseEventArgs()` (3), `ResetRightToLeft()`, `ResetText()`, `RtlTranslateAlignment(ContentAlignment)`, `RtlTranslateAlignment(HorizontalAlignment)`, `RtlTranslateAlignment(LeftRightAlignment)`, `RtlTranslateContent(ContentAlignment)`, `RtlTranslateHorizontal(HorizontalAlignment)`, `RtlTranslateLeftRight(LeftRightAlignment)`, `ScaleBitmapLogicalToDevice(ref Bitmap)`, `ScaleChildren`, `ScaleCore(float, float)`, `SetBounds(int, int, int, int)`, `SetBounds(int, int, int, int, BoundsSpecified)`, `SetBoundsCore(int, int, int, int, BoundsSpecified)` (4), `SetClientSizeCore(int, int)`, `SetTopLevel(bool)`, `SetVisibleCore(bool)`, `SizeFromClientSize(Size)`, `TopLevelControl`, `UpdateBounds()`, `UpdateBounds(int, int, int, int)`, `UpdateBounds(int, int, int, int, int, int)`, `UpdateZOrder()`, `WindowTarget`
+- `AccessibilityNotifyClients(AccessibleEvents, int)`, `AccessibilityNotifyClients(AccessibleEvents, int, int)`, `AccessibleDefaultActionDescription`, `CanEnableIme`, `CanSelect`, `Capture` (14), `CheckForIllegalCrossThreadCalls` (2), `CompanyName`, `Contains(Control)` (9), `ContainsFocus` (11), `ContextMenuChanged` (2), `CreateControl()`, `Created` (1), `DefaultBackColor`, `DefaultCursor`, `DefaultForeColor`, `DefaultImeMode`, `DefaultMargin`, `DefaultMaximumSize`, `DefaultMinimumSize`, `DefaultPadding`, `DeviceDpi` (6), `DoDragDropAsJson<T>(T, DragDropEffects)`, `DoDragDropAsJson<T>(T, DragDropEffects, Bitmap, Point, bool)`, `DrawToBitmap(Bitmap, Rectangle)`, `FontHeight` (1), `GetAccessibilityObjectById(int)`, `GetContainerControl()`, `GetNextControl(Control, bool)`, `GetScaledBounds(Rectangle, SizeF, BoundsSpecified)`, `GetTopLevel()`, `ImeModeBase`, `ImeModeChanged` (2), `InitLayout()`, `Invalidated` (2), `InvokeGotFocus(Control, EventArgs)`, `InvokeLostFocus(Control, EventArgs)`, `InvokeOnClick(Control, EventArgs)`, `InvokePaint(Control, PaintEventArgs)`, `InvokePaintBackground(Control, PaintEventArgs)`, `IsAccessible`, `IsAncestorSiteInDesignMode`, `IsInputChar(char)`, `IsKeyLocked(Keys)`, `IsMirrored`, `IsMnemonic(char, string)`, `LayoutEngine`, `LogicalToDeviceUnits(Size)`, `LogicalToDeviceUnits(int)`, `NotifyInvalidate(Rectangle)`, `OnContextMenuChanged(EventArgs)`, `OnCreateControl()` (20), `OnImeModeChanged(EventArgs)`, `OnInvalidated(InvalidateEventArgs)` (2), `OnParentBackColorChanged(EventArgs)`, `OnParentBackgroundImageChanged(EventArgs)`, `OnParentBindingContextChanged(EventArgs)`, `OnParentCursorChanged(EventArgs)`, `OnParentDataContextChanged(EventArgs)`, `OnParentEnabledChanged(EventArgs)`, `OnParentFontChanged(EventArgs)`, `OnParentForeColorChanged(EventArgs)`, `OnParentRightToLeftChanged(EventArgs)`, `OnParentVisibleChanged(EventArgs)`, `OnPrint(PaintEventArgs)`, `OnRegionChanged(EventArgs)`, `OnStyleChanged(EventArgs)`, `PreProcessControlMessage(ref Message)`, `PreProcessMessage(ref Message)`, `ProcessDialogChar(char)`, `ProcessKeyEventArgs(ref Message)`, `ProcessKeyMessage(ref Message)` (2), `ProcessMnemonic(char)` (3), `ProductName`, `ProductVersion`, `PropagatingImeMode`, `RaiseDragEvent(object, DragEventArgs)`, `RaiseKeyEvent(object, KeyEventArgs)`, `RaiseMouseEvent(object, MouseEventArgs)`, `RaisePaintEvent(object, PaintEventArgs)`, `RecreateHandle()`, `RecreatingHandle`, `ReflectMessage(nint, ref Message)`, `RenderRightToLeft`, `RescaleConstantsForDpi(int, int)`, `ResetBindings()`, `ResetImeMode()`, `ResetMouseEventArgs()` (3), `ResetRightToLeft()`, `ResetText()`, `RtlTranslateAlignment(ContentAlignment)`, `RtlTranslateAlignment(HorizontalAlignment)`, `RtlTranslateAlignment(LeftRightAlignment)`, `RtlTranslateContent(ContentAlignment)`, `RtlTranslateHorizontal(HorizontalAlignment)`, `RtlTranslateLeftRight(LeftRightAlignment)`, `ScaleBitmapLogicalToDevice(ref Bitmap)`, `ScaleChildren`, `ScaleCore(float, float)`, `SetBounds(int, int, int, int)`, `SetBounds(int, int, int, int, BoundsSpecified)`, `SetBoundsCore(int, int, int, int, BoundsSpecified)` (4), `SetClientSizeCore(int, int)`, `SetTopLevel(bool)`, `SetVisibleCore(bool)`, `SizeFromClientSize(Size)`, `TopLevelControl`, `UpdateBounds()`, `UpdateBounds(int, int, int, int)`, `UpdateBounds(int, int, int, int, int, int)`, `UpdateZOrder()`, `WindowTarget`
 - `OnNotifyMessage(Message)`: NativeForms controls have no window messages.
 - `CreateControlsInstance()`: NativeForms has a method of that name
 - `SelectNextControl(Control, bool, bool, bool, bool)`: NativeForms has it only on `Form`, `PrintPreviewDialog`, `ThreadExceptionDialog`
-- `ClientSize` (35): NativeForms has it only on `Form`, `PrintPreviewDialog`, `ThreadExceptionDialog`, `UserControl`
 - `DoDragDrop(object, DragDropEffects, Bitmap, Point, bool)` (1), `Invalidate(Rectangle, bool)` (1), `Invalidate(Region, bool)`, `Scale(float, float)` (1): NativeForms has it with other parameters
 - `ScaleControl(SizeF, BoundsSpecified)` (4), `Select(bool, bool)`: NativeForms has it with other parameters or not overridable
 - `ProcessCmdKey(ref Message, Keys)` (6), `ProcessDialogKey(Keys)` (6), `ProcessKeyPreview(ref Message)`: NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).
@@ -2315,8 +2319,8 @@ Rewritten (16):
 - `OnMouseDoubleClick(MouseEventArgs)` (7): an override runs from the `MouseDoubleClick` event
 - `OnMouseEnter(EventArgs)` (8): an override runs from the `MouseEnter` event
 - `OnPreviewKeyDown(PreviewKeyDownEventArgs)` (2): an override runs from the `PreviewKeyDown` event
-- `RegionChanged` (2): dropped: NativeForms controls have no Region, so nothing can change it and the event never fires.
 - `StyleChanged` (2): dropped: NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event.
+- `RegionChanged` (2): dropped: The compatibility package's Region raises no change event, so a handler never runs.
 - `ImeMode` (8): dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 - `UpdateStyles()`: dropped: the canvas has no styles to apply
 - `DoubleBuffered` (5): dropped: the canvas is always double-buffered
@@ -2325,7 +2329,7 @@ Rewritten (16):
 - `CreateGraphics()` (32): the compatibility package's `Graphics` around the control's `ControlGraphics`
 - `BeginInvoke(Delegate, params object[])` (2), `Invoke(Delegate, params object[])`: the generic overload, each argument cast to its parameter's type
 
-Mapped (239): `AccessibilityObject`, `AccessibleDescription` (6), `AccessibleName` (6), `AccessibleRole` (2), `AllowDrop` (25), `Anchor` (212), `AutoScrollOffset`, `AutoSize` (412), `AutoSizeChanged`, `BackColor` (486), `BackColorChanged` (4), `BackgroundImage` (33), `BackgroundImageChanged`, `BackgroundImageLayout` (5), `BackgroundImageLayoutChanged`, `BeginInvoke(Action)` (4), `BeginInvoke(Delegate)` (6), `BindingContext`, `BindingContextChanged` (2), `Bottom` (13), `Bounds` (68), `BringToFront()` (13), `CanFocus`, `CausesValidation` (1), `CausesValidationChanged` (2), `ChangeUICues` (2), `Click` (327), `ClientRectangle` (357), `ClientSizeChanged` (3), `ContextMenu` (2), `ContextMenuStrip` (19), `ContextMenuStripChanged` (2), `ControlAdded` (3), `ControlRemoved` (3), `Controls` (3,017), `CreateAccessibilityInstance()` (2), `Cursor` (311), `CursorChanged` (2), `DataBindings` (7), `DataContext`, `DataContextChanged`, `DefWndProc(ref Message)` (1), `DefaultFont` (3), `DefaultSize` (3), `DisplayRectangle` (1), `Disposing` (2), `DoDragDrop(object, DragDropEffects)` (2), `Dock` (338), `DockChanged` (2), `DoubleClick` (5), `DpiChangedAfterParent` (1), `DpiChangedBeforeParent`, `DragDrop` (10), `DragEnter` (11), `DragLeave` (2), `DragOver` (5), `Enabled` (414), `EnabledChanged` (2), `EndInvoke(IAsyncResult)`, `Enter` (7), `FindForm()` (7), `Focus()` (38), `Focused` (16), `Font` (720), `FontChanged` (2), `ForeColor` (247), `ForeColorChanged` (2), `FromChildHandle(nint)` (3), `FromHandle(nint)` (1), `GetAutoSizeMode()`, `GetChildAtPoint(Point)` (1), `GetChildAtPoint(Point, GetChildAtPointSkip)`, `GetPreferredSize(Size)` (7), `GiveFeedback` (7), `GotFocus` (5), `Handle` (76), `HandleCreated` (6), `HandleDestroyed` (5), `HasChildren`, `Height` (200), `HelpRequested` (2), `Hide()` (11), `Invalidate()` (229), `Invalidate(Rectangle)` (9), `Invalidate(Region)`, `Invalidate(bool)` (1), `Invoke(Action)` (2), `Invoke(Delegate)`, `Invoke<T>(Func<T>)`, `InvokeAsync(Action, CancellationToken)` (2), `InvokeAsync(Func<CancellationToken, ValueTask>, CancellationToken)` (2), `InvokeAsync<T>(Func<CancellationToken, ValueTask<T>>, CancellationToken)`, `InvokeAsync<T>(Func<T>, CancellationToken)`, `InvokeRequired` (4), `IsDisposed` (37), `IsHandleCreated` (5), `IsInputKey(Keys)` (2), `KeyDown` (17), `KeyPress` (80), `KeyUp` (5), `Layout` (4), `Leave` (4), `Left` (71), `Location` (2,863), `LocationChanged` (3), `LostFocus` (7), `Margin` (231), `MarginChanged` (2), `MaximumSize` (11), `MinimumSize` (30), `ModifierKeys` (29), `MouseButtons` (3), `MouseCaptureChanged` (2), `MouseClick`, `MouseDoubleClick` (4), `MouseDown` (27), `MouseEnter` (8), `MouseHover` (2), `MouseLeave` (7), `MouseMove` (12), `MousePosition` (40), `MouseUp` (13), `MouseWheel` (4), `Move` (2), `Name` (3,191), `OnAutoSizeChanged(EventArgs)`, `OnBackColorChanged(EventArgs)` (2), `OnBackgroundImageChanged(EventArgs)` (1), `OnBackgroundImageLayoutChanged(EventArgs)`, `OnBindingContextChanged(EventArgs)`, `OnCausesValidationChanged(EventArgs)`, `OnChangeUICues(UICuesEventArgs)`, `OnClick(EventArgs)` (8), `OnClientSizeChanged(EventArgs)` (2), `OnContextMenuStripChanged(EventArgs)`, `OnControlAdded(ControlEventArgs)`, `OnControlRemoved(ControlEventArgs)`, `OnCursorChanged(EventArgs)`, `OnDataContextChanged(EventArgs)`, `OnDockChanged(EventArgs)`, `OnDpiChangedAfterParent(EventArgs)`, `OnDpiChangedBeforeParent(EventArgs)`, `OnDragDrop(DragEventArgs)` (2), `OnDragEnter(DragEventArgs)` (2), `OnDragLeave(EventArgs)` (2), `OnDragOver(DragEventArgs)` (4), `OnEnabledChanged(EventArgs)` (2), `OnEnter(EventArgs)` (6), `OnFontChanged(EventArgs)` (2), `OnForeColorChanged(EventArgs)`, `OnGiveFeedback(GiveFeedbackEventArgs)`, `OnGotFocus(EventArgs)` (16), `OnHandleCreated(EventArgs)` (9), `OnHandleDestroyed(EventArgs)`, `OnHelpRequested(HelpEventArgs)`, `OnKeyDown(KeyEventArgs)` (14), `OnKeyPress(KeyPressEventArgs)` (4), `OnKeyUp(KeyEventArgs)` (6), `OnLeave(EventArgs)` (2), `OnLocationChanged(EventArgs)`, `OnLostFocus(EventArgs)` (16), `OnMarginChanged(EventArgs)`, `OnMouseCaptureChanged(EventArgs)` (8), `OnMouseClick(MouseEventArgs)` (6), `OnMouseDown(MouseEventArgs)` (56), `OnMouseHover(EventArgs)` (6), `OnMouseLeave(EventArgs)` (34), `OnMouseMove(MouseEventArgs)` (52), `OnMouseUp(MouseEventArgs)` (45), `OnMouseWheel(MouseEventArgs)` (5), `OnMove(EventArgs)`, `OnPaddingChanged(EventArgs)`, `OnPaint(PaintEventArgs)` (107), `OnParentChanged(EventArgs)` (4), `OnQueryContinueDrag(QueryContinueDragEventArgs)`, `OnResize(EventArgs)` (32), `OnRightToLeftChanged(EventArgs)` (18), `OnSizeChanged(EventArgs)` (11), `OnSystemColorsChanged(EventArgs)`, `OnTabIndexChanged(EventArgs)` (2), `OnTabStopChanged(EventArgs)` (2), `OnTextChanged(EventArgs)` (19), `OnValidated(EventArgs)`, `OnValidating(CancelEventArgs)`, `OnVisibleChanged(EventArgs)` (2), `Padding` (101), `PaddingChanged`, `Paint` (23), `Parent` (69), `ParentChanged` (3), `PerformLayout()` (214), `PerformLayout(Control, string)`, `PointToClient(Point)` (62), `PointToScreen(Point)` (65), `PreferredSize`, `PreviewKeyDown` (2), `QueryAccessibilityHelp` (2), `QueryContinueDrag` (2), `RectangleToClient(Rectangle)` (7), `RectangleToScreen(Rectangle)` (40), `Refresh()` (19), `ResetBackColor()` (3), `ResetCursor()`, `ResetFont()`, `ResetForeColor()`, `Resize` (13), `ResumeLayout()` (30), `ResumeLayout(bool)` (644), `Right` (25), `RightToLeft` (230), `RightToLeftChanged` (2), `Scale(SizeF)` (2), `Scale(float)`, `Select()` (10), `SendToBack()` (11), `SetAutoSizeMode(AutoSizeMode)`, `Show()` (55), `ShowFocusCues`, `ShowKeyboardCues`, `Size` (3,014), `SizeChanged` (9), `SuspendLayout()` (670), `SystemColorsChanged` (2), `TabIndex` (2,758), `TabIndexChanged` (2), `TabStop` (11), `TabStopChanged` (2), `Tag` (113), `Text` (3,127), `TextChanged` (110), `Top` (49), `Update()` (10), `UseWaitCursor`, `Validated` (2), `Validating` (2), `Visible` (181), `VisibleChanged` (4), `Width` (244), `WndProc(ref Message)` (37)
+Mapped (241): `AccessibilityObject`, `AccessibleDescription` (6), `AccessibleName` (6), `AccessibleRole` (2), `AllowDrop` (25), `Anchor` (212), `AutoScrollOffset`, `AutoSize` (412), `AutoSizeChanged`, `BackColor` (486), `BackColorChanged` (4), `BackgroundImage` (33), `BackgroundImageChanged`, `BackgroundImageLayout` (5), `BackgroundImageLayoutChanged`, `BeginInvoke(Action)` (4), `BeginInvoke(Delegate)` (6), `BindingContext`, `BindingContextChanged` (2), `Bottom` (13), `Bounds` (68), `BringToFront()` (13), `CanFocus`, `CausesValidation` (1), `CausesValidationChanged` (2), `ChangeUICues` (2), `Click` (327), `ClientRectangle` (357), `ClientSize` (86), `ClientSizeChanged` (3), `ContextMenu` (2), `ContextMenuStrip` (19), `ContextMenuStripChanged` (2), `ControlAdded` (3), `ControlRemoved` (3), `Controls` (3,017), `CreateAccessibilityInstance()` (2), `Cursor` (311), `CursorChanged` (2), `DataBindings` (7), `DataContext`, `DataContextChanged`, `DefWndProc(ref Message)` (1), `DefaultFont` (3), `DefaultSize` (3), `DisplayRectangle` (1), `Disposing` (2), `DoDragDrop(object, DragDropEffects)` (2), `Dock` (338), `DockChanged` (2), `DoubleClick` (5), `DpiChangedAfterParent` (1), `DpiChangedBeforeParent`, `DragDrop` (10), `DragEnter` (11), `DragLeave` (2), `DragOver` (5), `Enabled` (414), `EnabledChanged` (2), `EndInvoke(IAsyncResult)`, `Enter` (7), `FindForm()` (7), `Focus()` (38), `Focused` (16), `Font` (720), `FontChanged` (2), `ForeColor` (247), `ForeColorChanged` (2), `FromChildHandle(nint)` (3), `FromHandle(nint)` (1), `GetAutoSizeMode()`, `GetChildAtPoint(Point)` (1), `GetChildAtPoint(Point, GetChildAtPointSkip)`, `GetPreferredSize(Size)` (7), `GiveFeedback` (7), `GotFocus` (5), `Handle` (76), `HandleCreated` (6), `HandleDestroyed` (5), `HasChildren`, `Height` (200), `HelpRequested` (2), `Hide()` (11), `Invalidate()` (229), `Invalidate(Rectangle)` (9), `Invalidate(Region)`, `Invalidate(bool)` (1), `Invoke(Action)` (2), `Invoke(Delegate)`, `Invoke<T>(Func<T>)`, `InvokeAsync(Action, CancellationToken)` (2), `InvokeAsync(Func<CancellationToken, ValueTask>, CancellationToken)` (2), `InvokeAsync<T>(Func<CancellationToken, ValueTask<T>>, CancellationToken)`, `InvokeAsync<T>(Func<T>, CancellationToken)`, `InvokeRequired` (4), `IsDisposed` (37), `IsHandleCreated` (5), `IsInputKey(Keys)` (2), `KeyDown` (17), `KeyPress` (80), `KeyUp` (5), `Layout` (4), `Leave` (4), `Left` (71), `Location` (2,863), `LocationChanged` (3), `LostFocus` (7), `Margin` (231), `MarginChanged` (2), `MaximumSize` (11), `MinimumSize` (30), `ModifierKeys` (29), `MouseButtons` (3), `MouseCaptureChanged` (2), `MouseClick`, `MouseDoubleClick` (4), `MouseDown` (27), `MouseEnter` (8), `MouseHover` (2), `MouseLeave` (7), `MouseMove` (12), `MousePosition` (40), `MouseUp` (13), `MouseWheel` (4), `Move` (2), `Name` (3,191), `OnAutoSizeChanged(EventArgs)`, `OnBackColorChanged(EventArgs)` (2), `OnBackgroundImageChanged(EventArgs)` (1), `OnBackgroundImageLayoutChanged(EventArgs)`, `OnBindingContextChanged(EventArgs)`, `OnCausesValidationChanged(EventArgs)`, `OnChangeUICues(UICuesEventArgs)`, `OnClick(EventArgs)` (8), `OnClientSizeChanged(EventArgs)` (2), `OnContextMenuStripChanged(EventArgs)`, `OnControlAdded(ControlEventArgs)`, `OnControlRemoved(ControlEventArgs)`, `OnCursorChanged(EventArgs)`, `OnDataContextChanged(EventArgs)`, `OnDockChanged(EventArgs)`, `OnDpiChangedAfterParent(EventArgs)`, `OnDpiChangedBeforeParent(EventArgs)`, `OnDragDrop(DragEventArgs)` (2), `OnDragEnter(DragEventArgs)` (2), `OnDragLeave(EventArgs)` (2), `OnDragOver(DragEventArgs)` (4), `OnEnabledChanged(EventArgs)` (2), `OnEnter(EventArgs)` (6), `OnFontChanged(EventArgs)` (2), `OnForeColorChanged(EventArgs)`, `OnGiveFeedback(GiveFeedbackEventArgs)`, `OnGotFocus(EventArgs)` (16), `OnHandleCreated(EventArgs)` (9), `OnHandleDestroyed(EventArgs)`, `OnHelpRequested(HelpEventArgs)`, `OnKeyDown(KeyEventArgs)` (14), `OnKeyPress(KeyPressEventArgs)` (4), `OnKeyUp(KeyEventArgs)` (6), `OnLeave(EventArgs)` (2), `OnLocationChanged(EventArgs)`, `OnLostFocus(EventArgs)` (16), `OnMarginChanged(EventArgs)`, `OnMouseCaptureChanged(EventArgs)` (8), `OnMouseClick(MouseEventArgs)` (6), `OnMouseDown(MouseEventArgs)` (56), `OnMouseHover(EventArgs)` (6), `OnMouseLeave(EventArgs)` (34), `OnMouseMove(MouseEventArgs)` (52), `OnMouseUp(MouseEventArgs)` (45), `OnMouseWheel(MouseEventArgs)` (5), `OnMove(EventArgs)`, `OnPaddingChanged(EventArgs)`, `OnPaint(PaintEventArgs)` (107), `OnParentChanged(EventArgs)` (4), `OnQueryContinueDrag(QueryContinueDragEventArgs)`, `OnResize(EventArgs)` (32), `OnRightToLeftChanged(EventArgs)` (18), `OnSizeChanged(EventArgs)` (11), `OnSystemColorsChanged(EventArgs)`, `OnTabIndexChanged(EventArgs)` (2), `OnTabStopChanged(EventArgs)` (2), `OnTextChanged(EventArgs)` (19), `OnValidated(EventArgs)`, `OnValidating(CancelEventArgs)`, `OnVisibleChanged(EventArgs)` (2), `Padding` (101), `PaddingChanged`, `Paint` (23), `Parent` (69), `ParentChanged` (3), `PerformLayout()` (214), `PerformLayout(Control, string)`, `PointToClient(Point)` (62), `PointToScreen(Point)` (65), `PreferredSize`, `PreviewKeyDown` (2), `QueryAccessibilityHelp` (2), `QueryContinueDrag` (2), `RectangleToClient(Rectangle)` (7), `RectangleToScreen(Rectangle)` (40), `Refresh()` (19), `Region` (31), `ResetBackColor()` (3), `ResetCursor()`, `ResetFont()`, `ResetForeColor()`, `Resize` (13), `ResumeLayout()` (30), `ResumeLayout(bool)` (644), `Right` (25), `RightToLeft` (230), `RightToLeftChanged` (2), `Scale(SizeF)` (2), `Scale(float)`, `Select()` (10), `SendToBack()` (11), `SetAutoSizeMode(AutoSizeMode)`, `Show()` (55), `ShowFocusCues`, `ShowKeyboardCues`, `Size` (3,014), `SizeChanged` (9), `SuspendLayout()` (670), `SystemColorsChanged` (2), `TabIndex` (2,758), `TabIndexChanged` (2), `TabStop` (11), `TabStopChanged` (2), `Tag` (113), `Text` (3,127), `TextChanged` (110), `Top` (49), `Update()` (10), `UseWaitCursor`, `Validated` (2), `Validating` (2), `Visible` (181), `VisibleChanged` (4), `Width` (244), `WndProc(ref Message)` (37)
 
 #### `Control.ControlAccessibleObject` (2)
 
@@ -2627,16 +2631,14 @@ Mapped (3): `.ctor(PropertyDescriptor)`, `.ctor(PropertyDescriptor, bool)`, `.ct
 
 mapped: → `DataGridView`; missing ones: DataGridView (#715)
 
-Missing (106):
+Missing (102):
 
-- `AccessibilityNotifyCurrentCellChanged(Point)`, `AdjustColumnHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool)`, `AdjustedTopLeftHeaderBorderStyle`, `AdvancedCellBorderStyle`, `AdvancedColumnHeadersBorderStyle`, `AdvancedRowHeadersBorderStyle`, `AreAllCellsSelected(bool)`, `AutoGenerateColumnsChanged`, `AutoResizeColumnHeadersHeight()`, `AutoResizeColumnHeadersHeight(bool, bool)`, `AutoResizeColumnHeadersHeight(int)`, `AutoResizeColumnHeadersHeight(int, bool, bool)`, `AutoResizeColumns()`, `AutoResizeColumns(DataGridViewAutoSizeColumnsMode)`, `AutoResizeColumns(DataGridViewAutoSizeColumnsMode, bool)`, `AutoResizeRowHeadersWidth(DataGridViewRowHeadersWidthSizeMode)` (2), `AutoResizeRowHeadersWidth(DataGridViewRowHeadersWidthSizeMode, bool, bool)`, `AutoResizeRowHeadersWidth(int, DataGridViewRowHeadersWidthSizeMode)`, `AutoResizeRowHeadersWidth(int, DataGridViewRowHeadersWidthSizeMode, bool, bool)`, `AutoResizeRows()`, `AutoResizeRows(DataGridViewAutoSizeRowsMode)`, `AutoResizeRows(DataGridViewAutoSizeRowsMode, bool)`, `AutoResizeRows(int, int, DataGridViewAutoSizeRowMode, bool)`, `CreateColumnsInstance()`, `CreateRowsInstance()`, `DisplayedColumnCount(bool)`, `DisplayedRowCount(bool)`, `EditingPanel`, `EndEdit()`, `EndEdit(DataGridViewDataErrorContexts)`, `FirstDisplayedCell`, `FirstDisplayedScrollingColumnHiddenWidth`, `FirstDisplayedScrollingColumnIndex`, `FirstDisplayedScrollingRowIndex`, `GetCellCount(DataGridViewElementStates)`, `GetCellDisplayRectangle(int, int, bool)` (3), `GetColumnDisplayRectangle(int, bool)`, `GetRowDisplayRectangle(int, bool)`, `HitTest(int, int)`, `HorizontalScrollBar`, `HorizontalScrollingOffset`, `InvalidateCell(DataGridViewCell)`, `InvalidateCell(int, int)`, `InvalidateColumn(int)`, `InvalidateRow(int)`, `IsCurrentCellInEditMode` (1), `NotifyCurrentCellDirty(bool)` (1), `OnAutoGenerateColumnsChanged(EventArgs)`, `OnCellStyleContentChanged(DataGridViewCellStyleContentChangedEventArgs)`, `OnColumnDividerWidthChanged(DataGridViewColumnEventArgs)`, `OnColumnHeaderCellChanged(DataGridViewColumnEventArgs)`, `OnColumnHeadersBorderStyleChanged(EventArgs)`, `OnColumnHeadersDefaultCellStyleChanged(EventArgs)`, `OnColumnHeadersHeightChanged(EventArgs)`, `OnColumnHeadersHeightSizeModeChanged(DataGridViewAutoSizeModeEventArgs)`, `OnRowDividerHeightChanged(DataGridViewRowEventArgs)`, `OnRowHeaderCellChanged(DataGridViewRowEventArgs)`, `OnRowHeadersBorderStyleChanged(EventArgs)`, `OnRowHeadersDefaultCellStyleChanged(EventArgs)`, `OnRowHeadersWidthChanged(EventArgs)`, `OnRowHeadersWidthSizeModeChanged(DataGridViewAutoSizeModeEventArgs)`, `OnRowStateChanged(int, DataGridViewRowStateChangedEventArgs)`, `OnRowUnshared(DataGridViewRowEventArgs)`, `ProcessAKey(Keys)`, `ProcessControlShiftF10Keys(Keys)`, `ProcessDataGridViewKey(KeyEventArgs)`, `ProcessDeleteKey(Keys)`, `ProcessDownKey(Keys)`, `ProcessEndKey(Keys)`, `ProcessEnterKey(Keys)`, `ProcessEscapeKey(Keys)`, `ProcessF2Key(Keys)`, `ProcessF3Key(Keys)`, `ProcessHomeKey(Keys)`, `ProcessInsertKey(Keys)`, `ProcessLeftKey(Keys)`, `ProcessNextKey(Keys)`, `ProcessPriorKey(Keys)`, `ProcessRightKey(Keys)`, `ProcessSpaceKey(Keys)`, `ProcessTabKey(Keys)`, `ProcessUpKey(Keys)`, `ProcessZeroKey(Keys)`, `RefreshEdit()`, `SetCurrentCellAddressCore(int, int, bool, bool, bool)`, `SetSelectedCellCore(int, int, bool)`, `SetSelectedColumnCore(int, bool)`, `SetSelectedRowCore(int, bool)`, `TopLeftHeaderCell`, `UpdateCellErrorText(int, int)`, `UpdateCellValue(int, int)`, `UpdateRowErrorText(int)`, `UpdateRowErrorText(int, int)`, `UpdateRowHeightInfo(int, bool)`, `UserSetCursor`, `VerticalScrollBar`, `VerticalScrollingOffset`
+- `AccessibilityNotifyCurrentCellChanged(Point)`, `AdjustColumnHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool)`, `AdjustedTopLeftHeaderBorderStyle`, `AdvancedCellBorderStyle`, `AdvancedColumnHeadersBorderStyle`, `AdvancedRowHeadersBorderStyle`, `AreAllCellsSelected(bool)`, `AutoGenerateColumnsChanged`, `AutoResizeColumnHeadersHeight()`, `AutoResizeColumnHeadersHeight(bool, bool)`, `AutoResizeColumnHeadersHeight(int)`, `AutoResizeColumnHeadersHeight(int, bool, bool)`, `AutoResizeColumns()`, `AutoResizeColumns(DataGridViewAutoSizeColumnsMode)`, `AutoResizeColumns(DataGridViewAutoSizeColumnsMode, bool)`, `AutoResizeRowHeadersWidth(DataGridViewRowHeadersWidthSizeMode)` (2), `AutoResizeRowHeadersWidth(DataGridViewRowHeadersWidthSizeMode, bool, bool)`, `AutoResizeRowHeadersWidth(int, DataGridViewRowHeadersWidthSizeMode)`, `AutoResizeRowHeadersWidth(int, DataGridViewRowHeadersWidthSizeMode, bool, bool)`, `AutoResizeRows()`, `AutoResizeRows(DataGridViewAutoSizeRowsMode)`, `AutoResizeRows(DataGridViewAutoSizeRowsMode, bool)`, `AutoResizeRows(int, int, DataGridViewAutoSizeRowMode, bool)`, `CreateColumnsInstance()`, `CreateRowsInstance()`, `DisplayedColumnCount(bool)`, `DisplayedRowCount(bool)`, `EditingPanel`, `EndEdit()`, `EndEdit(DataGridViewDataErrorContexts)`, `FirstDisplayedCell`, `FirstDisplayedScrollingColumnHiddenWidth`, `FirstDisplayedScrollingColumnIndex`, `FirstDisplayedScrollingRowIndex`, `GetCellCount(DataGridViewElementStates)`, `GetCellDisplayRectangle(int, int, bool)` (3), `GetColumnDisplayRectangle(int, bool)`, `GetRowDisplayRectangle(int, bool)`, `HitTest(int, int)`, `HorizontalScrollBar`, `HorizontalScrollingOffset`, `InvalidateCell(DataGridViewCell)`, `InvalidateCell(int, int)`, `InvalidateColumn(int)`, `InvalidateRow(int)`, `IsCurrentCellInEditMode` (1), `NotifyCurrentCellDirty(bool)` (1), `OnAutoGenerateColumnsChanged(EventArgs)`, `OnCellStyleContentChanged(DataGridViewCellStyleContentChangedEventArgs)`, `OnColumnDividerWidthChanged(DataGridViewColumnEventArgs)`, `OnColumnHeadersBorderStyleChanged(EventArgs)`, `OnColumnHeadersDefaultCellStyleChanged(EventArgs)`, `OnColumnHeadersHeightChanged(EventArgs)`, `OnColumnHeadersHeightSizeModeChanged(DataGridViewAutoSizeModeEventArgs)`, `OnRowDividerHeightChanged(DataGridViewRowEventArgs)`, `OnRowHeadersBorderStyleChanged(EventArgs)`, `OnRowHeadersDefaultCellStyleChanged(EventArgs)`, `OnRowHeadersWidthChanged(EventArgs)`, `OnRowHeadersWidthSizeModeChanged(DataGridViewAutoSizeModeEventArgs)`, `OnRowStateChanged(int, DataGridViewRowStateChangedEventArgs)`, `OnRowUnshared(DataGridViewRowEventArgs)`, `ProcessAKey(Keys)`, `ProcessControlShiftF10Keys(Keys)`, `ProcessDataGridViewKey(KeyEventArgs)`, `ProcessDeleteKey(Keys)`, `ProcessDownKey(Keys)`, `ProcessEndKey(Keys)`, `ProcessEnterKey(Keys)`, `ProcessEscapeKey(Keys)`, `ProcessF2Key(Keys)`, `ProcessF3Key(Keys)`, `ProcessHomeKey(Keys)`, `ProcessInsertKey(Keys)`, `ProcessLeftKey(Keys)`, `ProcessNextKey(Keys)`, `ProcessPriorKey(Keys)`, `ProcessRightKey(Keys)`, `ProcessSpaceKey(Keys)`, `ProcessTabKey(Keys)`, `ProcessUpKey(Keys)`, `ProcessZeroKey(Keys)`, `RefreshEdit()`, `SetCurrentCellAddressCore(int, int, bool, bool, bool)`, `SetSelectedCellCore(int, int, bool)`, `SetSelectedColumnCore(int, bool)`, `SetSelectedRowCore(int, bool)`, `TopLeftHeaderCell`, `UpdateCellErrorText(int, int)`, `UpdateCellValue(int, int)`, `UpdateRowErrorText(int)`, `UpdateRowErrorText(int, int)`, `UpdateRowHeightInfo(int, bool)`, `UserSetCursor`, `VerticalScrollBar`, `VerticalScrollingOffset`
 - `CommitEdit(DataGridViewDataErrorContexts)`: NativeForms has it with other parameters
 - `BeginEdit(bool)`, `OnDataError(bool, DataGridViewDataErrorEventArgs)`, `PaintBackground(Graphics, Rectangle, Rectangle)`, `Sort(IComparer)`: NativeForms has it with other parameters or not overridable
 - `this[int, int] (set)`, `this[string, int] (set)`: an assignment: NativeForms has no setter
-- `RowHeaderCellChanged`: unsupported in the mapping: Row headers are painted by the grid; there is no header cell object to change.
-- `ColumnHeaderCellChanged`: unsupported in the mapping: The header is painted from HeaderText; there is no header cell object to change.
 
-Rewritten (58):
+Rewritten (60):
 
 - `OnAllowUserToAddRowsChanged(EventArgs)`: an override runs from the `AllowUserToAddRowsChanged` event
 - `OnAllowUserToDeleteRowsChanged(EventArgs)`: an override runs from the `AllowUserToDeleteRowsChanged` event
@@ -2664,6 +2666,7 @@ Rewritten (58):
 - `OnColumnDataPropertyNameChanged(DataGridViewColumnEventArgs)`: an override runs from the `ColumnDataPropertyNameChanged` event
 - `OnColumnDefaultCellStyleChanged(DataGridViewColumnEventArgs)`: an override runs from the `ColumnDefaultCellStyleChanged` event
 - `OnColumnDisplayIndexChanged(DataGridViewColumnEventArgs)`: an override runs from the `ColumnDisplayIndexChanged` event
+- `OnColumnHeaderCellChanged(DataGridViewColumnEventArgs)`: an override runs from the `ColumnHeaderCellChanged` event
 - `OnColumnMinimumWidthChanged(DataGridViewColumnEventArgs)`: an override runs from the `ColumnMinimumWidthChanged` event
 - `OnColumnNameChanged(DataGridViewColumnEventArgs)`: an override runs from the `ColumnNameChanged` event
 - `OnColumnRemoved(DataGridViewColumnEventArgs)`: an override runs from the `ColumnRemoved` event
@@ -2683,6 +2686,7 @@ Rewritten (58):
 - `OnRowDirtyStateNeeded(QuestionEventArgs)`: an override runs from the `RowDirtyStateNeeded` event
 - `OnRowEnter(DataGridViewCellEventArgs)`: an override runs from the `RowEnter` event
 - `OnRowErrorTextChanged(DataGridViewRowEventArgs)`: an override runs from the `RowErrorTextChanged` event
+- `OnRowHeaderCellChanged(DataGridViewRowEventArgs)`: an override runs from the `RowHeaderCellChanged` event
 - `OnRowHeightChanged(DataGridViewRowEventArgs)`: an override runs from the `RowHeightChanged` event
 - `OnRowHeightInfoNeeded(DataGridViewRowHeightInfoNeededEventArgs)`: an override runs from the `RowHeightInfoNeeded` event
 - `OnRowHeightInfoPushed(DataGridViewRowHeightInfoPushedEventArgs)`: an override runs from the `RowHeightInfoPushed` event
@@ -2697,7 +2701,7 @@ Rewritten (58):
 - `RowUnshared`: dropped: The grid keeps no row objects, so no row is shared or ever unshared.
 - `ColumnCount` (16): read: `Columns.Count`
 
-Mapped (239): `.ctor()` (18), `AllowUserToAddRows` (4), `AllowUserToAddRowsChanged`, `AllowUserToDeleteRows` (4), `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumns` (1), `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumns` (3), `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRows` (3), `AllowUserToResizeRowsChanged`, `AlternatingRowsDefaultCellStyle`, `AlternatingRowsDefaultCellStyleChanged`, `AutoGenerateColumns`, `AutoResizeColumn(int)`, `AutoResizeColumn(int, DataGridViewAutoSizeColumnMode)`, `AutoResizeColumn(int, DataGridViewAutoSizeColumnMode, bool)`, `AutoResizeRow(int)`, `AutoResizeRow(int, DataGridViewAutoSizeRowMode)`, `AutoResizeRow(int, DataGridViewAutoSizeRowMode, bool)`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsMode`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsMode` (1), `AutoSizeRowsModeChanged`, `BackColorChanged`, `BackgroundColor` (2), `BackgroundColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BorderStyle` (1), `BorderStyleChanged`, `CancelEdit()`, `CancelRowEdit` (1), `CellBeginEdit` (1), `CellBorderStyle`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellDoubleClick`, `CellEndEdit` (1), `CellEnter`, `CellErrorTextChanged`, `CellErrorTextNeeded`, `CellFormatting`, `CellLeave`, `CellMouseClick` (1), `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting` (1), `CellParsing`, `CellStateChanged`, `CellStyleChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValidated`, `CellValidating`, `CellValueChanged`, `CellValueNeeded` (3), `CellValuePushed` (1), `ClearSelection()`, `ClearSelection(int, int, bool)`, `ClipboardCopyMode`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnHeaderMouseClick`, `ColumnHeaderMouseDoubleClick`, `ColumnHeadersBorderStyle`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyle` (8), `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeight` (2), `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeMode` (14), `ColumnHeadersHeightSizeModeChanged`, `ColumnHeadersVisible` (2), `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `Columns` (38), `CurrentCell` (7), `CurrentCellAddress` (1), `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `CurrentRow`, `DataBindingComplete`, `DataError`, `DataMember` (3), `DataMemberChanged`, `DataSource` (16), `DataSourceChanged`, `DefaultCellStyle` (5), `DefaultCellStyleChanged`, `DefaultValuesNeeded`, `EditMode`, `EditModeChanged`, `EditingControl` (1), `EditingControlShowing` (1), `EnableHeadersVisualStyles`, `FontChanged`, `ForeColorChanged`, `GetClipboardContent()`, `GridColor` (2), `GridColorChanged`, `IsCurrentCellDirty` (1), `IsCurrentRowDirty`, `MultiSelect` (2), `MultiSelectChanged`, `NewRowIndex`, `NewRowNeeded` (1), `OnCancelRowEdit(QuestionEventArgs)`, `OnCellBeginEdit(DataGridViewCellCancelEventArgs)`, `OnCellClick(DataGridViewCellEventArgs)`, `OnCellContentClick(DataGridViewCellEventArgs)`, `OnCellContentDoubleClick(DataGridViewCellEventArgs)`, `OnCellDoubleClick(DataGridViewCellEventArgs)`, `OnCellEndEdit(DataGridViewCellEventArgs)`, `OnCellErrorTextNeeded(DataGridViewCellErrorTextNeededEventArgs)`, `OnCellFormatting(DataGridViewCellFormattingEventArgs)`, `OnCellMouseClick(DataGridViewCellMouseEventArgs)`, `OnCellMouseDoubleClick(DataGridViewCellMouseEventArgs)`, `OnCellMouseDown(DataGridViewCellMouseEventArgs)`, `OnCellMouseEnter(DataGridViewCellEventArgs)`, `OnCellMouseLeave(DataGridViewCellEventArgs)`, `OnCellMouseMove(DataGridViewCellMouseEventArgs)`, `OnCellMouseUp(DataGridViewCellMouseEventArgs)`, `OnCellPainting(DataGridViewCellPaintingEventArgs)`, `OnCellParsing(DataGridViewCellParsingEventArgs)`, `OnCellValidated(DataGridViewCellEventArgs)`, `OnCellValidating(DataGridViewCellValidatingEventArgs)`, `OnCellValueChanged(DataGridViewCellEventArgs)`, `OnCellValueNeeded(DataGridViewCellValueEventArgs)`, `OnCellValuePushed(DataGridViewCellValueEventArgs)`, `OnColumnDividerDoubleClick(DataGridViewColumnDividerDoubleClickEventArgs)`, `OnColumnHeaderMouseClick(DataGridViewCellMouseEventArgs)`, `OnColumnHeaderMouseDoubleClick(DataGridViewCellMouseEventArgs)`, `OnCurrentCellChanged(EventArgs)`, `OnCurrentCellDirtyStateChanged(EventArgs)`, `OnDataBindingComplete(DataGridViewBindingCompleteEventArgs)`, `OnDataMemberChanged(EventArgs)`, `OnDefaultValuesNeeded(DataGridViewRowEventArgs)`, `OnEditingControlShowing(DataGridViewEditingControlShowingEventArgs)`, `OnNewRowNeeded(DataGridViewRowEventArgs)`, `OnRowDividerDoubleClick(DataGridViewRowDividerDoubleClickEventArgs)`, `OnRowErrorTextNeeded(DataGridViewRowErrorTextNeededEventArgs)`, `OnRowHeaderMouseClick(DataGridViewCellMouseEventArgs)`, `OnRowHeaderMouseDoubleClick(DataGridViewCellMouseEventArgs)`, `OnRowPostPaint(DataGridViewRowPostPaintEventArgs)`, `OnRowPrePaint(DataGridViewRowPrePaintEventArgs)`, `OnRowValidated(DataGridViewCellEventArgs)`, `OnRowValidating(DataGridViewCellCancelEventArgs)`, `OnRowsAdded(DataGridViewRowsAddedEventArgs)`, `OnRowsRemoved(DataGridViewRowsRemovedEventArgs)`, `OnSelectionChanged(EventArgs)`, `OnSortCompare(DataGridViewSortCompareEventArgs)`, `OnSorted(EventArgs)`, `OnUserAddedRow(DataGridViewRowEventArgs)`, `OnUserDeletedRow(DataGridViewRowEventArgs)`, `OnUserDeletingRow(DataGridViewRowCancelEventArgs)`, `Padding`, `PaddingChanged`, `ReadOnly` (2), `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowCount` (13), `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded` (1), `RowDividerDoubleClick`, `RowEnter`, `RowErrorTextChanged`, `RowErrorTextNeeded`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeadersBorderStyle` (1), `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyle` (3), `RowHeadersDefaultCellStyleChanged`, `RowHeadersVisible` (3), `RowHeadersWidth` (2), `RowHeadersWidthChanged`, `RowHeadersWidthSizeMode` (1), `RowHeadersWidthSizeModeChanged`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowTemplate` (6), `RowValidated` (1), `RowValidating`, `Rows` (51), `RowsAdded` (1), `RowsDefaultCellStyle`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `Scroll` (1), `ScrollBars` (2), `SelectAll()`, `SelectedCells` (7), `SelectedColumns`, `SelectedRows`, `SelectionChanged`, `SelectionMode` (2), `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `Sort(DataGridViewColumn, ListSortDirection)`, `SortCompare`, `SortOrder`, `Sorted`, `SortedColumn`, `StandardTab`, `TextChanged`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow` (1), `VirtualMode` (3), `this[int, int]` (5), `this[string, int]`
+Mapped (241): `.ctor()` (18), `AllowUserToAddRows` (4), `AllowUserToAddRowsChanged`, `AllowUserToDeleteRows` (4), `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumns` (1), `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumns` (3), `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRows` (3), `AllowUserToResizeRowsChanged`, `AlternatingRowsDefaultCellStyle`, `AlternatingRowsDefaultCellStyleChanged`, `AutoGenerateColumns`, `AutoResizeColumn(int)`, `AutoResizeColumn(int, DataGridViewAutoSizeColumnMode)`, `AutoResizeColumn(int, DataGridViewAutoSizeColumnMode, bool)`, `AutoResizeRow(int)`, `AutoResizeRow(int, DataGridViewAutoSizeRowMode)`, `AutoResizeRow(int, DataGridViewAutoSizeRowMode, bool)`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsMode`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsMode` (1), `AutoSizeRowsModeChanged`, `BackColorChanged`, `BackgroundColor` (2), `BackgroundColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BorderStyle` (1), `BorderStyleChanged`, `CancelEdit()`, `CancelRowEdit` (1), `CellBeginEdit` (1), `CellBorderStyle`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellContentDoubleClick`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellDoubleClick`, `CellEndEdit` (1), `CellEnter`, `CellErrorTextChanged`, `CellErrorTextNeeded`, `CellFormatting`, `CellLeave`, `CellMouseClick` (1), `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellPainting` (1), `CellParsing`, `CellStateChanged`, `CellStyleChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `CellValidated`, `CellValidating`, `CellValueChanged`, `CellValueNeeded` (3), `CellValuePushed` (1), `ClearSelection()`, `ClearSelection(int, int, bool)`, `ClipboardCopyMode`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerDoubleClick`, `ColumnHeaderCellChanged`, `ColumnHeaderMouseClick`, `ColumnHeaderMouseDoubleClick`, `ColumnHeadersBorderStyle`, `ColumnHeadersBorderStyleChanged`, `ColumnHeadersDefaultCellStyle` (8), `ColumnHeadersDefaultCellStyleChanged`, `ColumnHeadersHeight` (2), `ColumnHeadersHeightChanged`, `ColumnHeadersHeightSizeMode` (14), `ColumnHeadersHeightSizeModeChanged`, `ColumnHeadersVisible` (2), `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `Columns` (38), `CurrentCell` (7), `CurrentCellAddress` (1), `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `CurrentRow`, `DataBindingComplete`, `DataError`, `DataMember` (3), `DataMemberChanged`, `DataSource` (16), `DataSourceChanged`, `DefaultCellStyle` (5), `DefaultCellStyleChanged`, `DefaultValuesNeeded`, `EditMode`, `EditModeChanged`, `EditingControl` (1), `EditingControlShowing` (1), `EnableHeadersVisualStyles`, `FontChanged`, `ForeColorChanged`, `GetClipboardContent()`, `GridColor` (2), `GridColorChanged`, `IsCurrentCellDirty` (1), `IsCurrentRowDirty`, `MultiSelect` (2), `MultiSelectChanged`, `NewRowIndex`, `NewRowNeeded` (1), `OnCancelRowEdit(QuestionEventArgs)`, `OnCellBeginEdit(DataGridViewCellCancelEventArgs)`, `OnCellClick(DataGridViewCellEventArgs)`, `OnCellContentClick(DataGridViewCellEventArgs)`, `OnCellContentDoubleClick(DataGridViewCellEventArgs)`, `OnCellDoubleClick(DataGridViewCellEventArgs)`, `OnCellEndEdit(DataGridViewCellEventArgs)`, `OnCellErrorTextNeeded(DataGridViewCellErrorTextNeededEventArgs)`, `OnCellFormatting(DataGridViewCellFormattingEventArgs)`, `OnCellMouseClick(DataGridViewCellMouseEventArgs)`, `OnCellMouseDoubleClick(DataGridViewCellMouseEventArgs)`, `OnCellMouseDown(DataGridViewCellMouseEventArgs)`, `OnCellMouseEnter(DataGridViewCellEventArgs)`, `OnCellMouseLeave(DataGridViewCellEventArgs)`, `OnCellMouseMove(DataGridViewCellMouseEventArgs)`, `OnCellMouseUp(DataGridViewCellMouseEventArgs)`, `OnCellPainting(DataGridViewCellPaintingEventArgs)`, `OnCellParsing(DataGridViewCellParsingEventArgs)`, `OnCellValidated(DataGridViewCellEventArgs)`, `OnCellValidating(DataGridViewCellValidatingEventArgs)`, `OnCellValueChanged(DataGridViewCellEventArgs)`, `OnCellValueNeeded(DataGridViewCellValueEventArgs)`, `OnCellValuePushed(DataGridViewCellValueEventArgs)`, `OnColumnDividerDoubleClick(DataGridViewColumnDividerDoubleClickEventArgs)`, `OnColumnHeaderMouseClick(DataGridViewCellMouseEventArgs)`, `OnColumnHeaderMouseDoubleClick(DataGridViewCellMouseEventArgs)`, `OnCurrentCellChanged(EventArgs)`, `OnCurrentCellDirtyStateChanged(EventArgs)`, `OnDataBindingComplete(DataGridViewBindingCompleteEventArgs)`, `OnDataMemberChanged(EventArgs)`, `OnDefaultValuesNeeded(DataGridViewRowEventArgs)`, `OnEditingControlShowing(DataGridViewEditingControlShowingEventArgs)`, `OnNewRowNeeded(DataGridViewRowEventArgs)`, `OnRowDividerDoubleClick(DataGridViewRowDividerDoubleClickEventArgs)`, `OnRowErrorTextNeeded(DataGridViewRowErrorTextNeededEventArgs)`, `OnRowHeaderMouseClick(DataGridViewCellMouseEventArgs)`, `OnRowHeaderMouseDoubleClick(DataGridViewCellMouseEventArgs)`, `OnRowPostPaint(DataGridViewRowPostPaintEventArgs)`, `OnRowPrePaint(DataGridViewRowPrePaintEventArgs)`, `OnRowValidated(DataGridViewCellEventArgs)`, `OnRowValidating(DataGridViewCellCancelEventArgs)`, `OnRowsAdded(DataGridViewRowsAddedEventArgs)`, `OnRowsRemoved(DataGridViewRowsRemovedEventArgs)`, `OnSelectionChanged(EventArgs)`, `OnSortCompare(DataGridViewSortCompareEventArgs)`, `OnSorted(EventArgs)`, `OnUserAddedRow(DataGridViewRowEventArgs)`, `OnUserDeletedRow(DataGridViewRowEventArgs)`, `OnUserDeletingRow(DataGridViewRowCancelEventArgs)`, `Padding`, `PaddingChanged`, `ReadOnly` (2), `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowCount` (13), `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded` (1), `RowDividerDoubleClick`, `RowEnter`, `RowErrorTextChanged`, `RowErrorTextNeeded`, `RowHeaderCellChanged`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeadersBorderStyle` (1), `RowHeadersBorderStyleChanged`, `RowHeadersDefaultCellStyle` (3), `RowHeadersDefaultCellStyleChanged`, `RowHeadersVisible` (3), `RowHeadersWidth` (2), `RowHeadersWidthChanged`, `RowHeadersWidthSizeMode` (1), `RowHeadersWidthSizeModeChanged`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowPostPaint`, `RowPrePaint`, `RowStateChanged`, `RowTemplate` (6), `RowValidated` (1), `RowValidating`, `Rows` (51), `RowsAdded` (1), `RowsDefaultCellStyle`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `Scroll` (1), `ScrollBars` (2), `SelectAll()`, `SelectedCells` (7), `SelectedColumns`, `SelectedRows`, `SelectionChanged`, `SelectionMode` (2), `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `Sort(DataGridViewColumn, ListSortDirection)`, `SortCompare`, `SortOrder`, `Sorted`, `SortedColumn`, `StandardTab`, `TextChanged`, `UserAddedRow`, `UserDeletedRow`, `UserDeletingRow` (1), `VirtualMode` (3), `this[int, int]` (5), `this[string, int]`
 
 #### `DataGridView.DataGridViewAccessibleObject`
 
@@ -3096,18 +3100,17 @@ Mapped (4): every member
 
 mapped: → `DataGridViewColumn`; missing ones: DataGridView (#715)
 
-Missing (8):
+Missing (6):
 
 - `CellType`, `Disposed`, `GetPreferredWidth(DataGridViewAutoSizeColumnMode, bool)`, `InheritedAutoSizeMode`, `IsDataBound`, `Site`
-- `CellTemplate` (8): unsupported in the mapping: The grid keeps no cell objects; the column's Kind and selectors stand for the template.
-- `HeaderCell` (6): unsupported in the mapping: The header is painted from HeaderText; there is no header cell object.
 
-Rewritten (2):
+Rewritten (3):
 
 - `DividerWidth`: dropped: Columns have no divider of their own; the grid lines separate them.
+- `CellTemplate` (8): dropped: The grid keeps no cell objects: the column's Kind, which the column type gives, and its selectors stand for the template.
 - `.ctor()`: in `InitializeComponent`: a `DataGridViewColumn` of `Kind` Text
 
-Mapped (12): `.ctor(DataGridViewCell)` (1), `AutoSizeMode` (2), `DataPropertyName` (3), `DisplayIndex`, `FillWeight`, `HeaderText` (37), `MinimumWidth` (1), `Name` (29), `SortMode`, `ToolTipText`, `ValueType` (1), `Width` (20)
+Mapped (13): `.ctor(DataGridViewCell)` (1), `AutoSizeMode` (2), `DataPropertyName` (3), `DisplayIndex`, `FillWeight`, `HeaderCell` (6), `HeaderText` (37), `MinimumWidth` (1), `Name` (29), `SortMode`, `ToolTipText`, `ValueType` (1), `Width` (20)
 
 #### `DataGridViewColumnCollection`
 
@@ -3155,13 +3158,13 @@ mapped: → `System.EventHandler<DataGridViewColumnEventArgs>`
 
 #### `DataGridViewColumnHeaderCell`
 
-missing: no `DataGridViewColumnHeaderCell` in NativeForms; missing ones: DataGridView (#715)
+mapped: → `DataGridViewColumnHeaderCell`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `DataGridViewColumnHeaderCell.DataGridViewColumnHeaderCellAccessibleObject`
 
-missing: no `DataGridViewColumnHeaderCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+missing: no `DataGridViewColumnHeaderCell.DataGridViewColumnHeaderCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
 
 Missing (1): every member
 
@@ -3280,7 +3283,8 @@ missing: no `DataGridViewElement` in NativeForms; missing ones: DataGridView (#7
 
 Missing (9):
 
-- `.ctor()`, `OnDataGridViewChanged()`, `RaiseCellClick(DataGridViewCellEventArgs)`, `RaiseCellContentClick(DataGridViewCellEventArgs)`, `RaiseCellContentDoubleClick(DataGridViewCellEventArgs)`, `RaiseCellValueChanged(DataGridViewCellEventArgs)`, `RaiseDataError(DataGridViewDataErrorEventArgs)`, `RaiseMouseWheel(MouseEventArgs)`, `State`
+- `OnDataGridViewChanged()`, `RaiseCellClick(DataGridViewCellEventArgs)`, `RaiseCellContentClick(DataGridViewCellEventArgs)`, `RaiseCellContentDoubleClick(DataGridViewCellEventArgs)`, `RaiseCellValueChanged(DataGridViewCellEventArgs)`, `RaiseDataError(DataGridViewDataErrorEventArgs)`, `RaiseMouseWheel(MouseEventArgs)`, `State`
+- `.ctor()`: NativeForms has it only on `DataGridViewColumnHeaderCell`, `DataGridViewRowHeaderCell`
 
 Mapped (1): `DataGridView` (21)
 
@@ -3300,7 +3304,11 @@ Mapped (5): every member; used: `None` (1)
 
 missing: no `DataGridViewHeaderCell` in NativeForms; missing ones: DataGridView (#715)
 
-Missing (2): every member
+Missing (1):
+
+- `ButtonState`
+
+Mapped (1): `.ctor()`
 
 #### `DataGridViewHitTestType`
 
@@ -3372,15 +3380,15 @@ Mapped (9): every member
 
 mapped: → `DataGridViewRow`; missing ones: DataGridView (#715)
 
-Missing (17):
+Missing (16):
 
-- `.ctor()` (1), `AccessibilityObject`, `AdjustRowHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool)`, `CreateAccessibilityInstance()`, `CreateCells(DataGridView)`, `CreateCells(DataGridView, params object[])`, `CreateCellsInstance()`, `DrawFocus(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, DataGridViewCellStyle, bool)`, `GetContextMenuStrip(int)`, `GetErrorText(int)`, `GetPreferredHeight(int, DataGridViewAutoSizeRowMode, bool)`, `GetState(int)`, `HeaderCell` (5), `Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool)`, `PaintCells(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`, `PaintHeader(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`, `SetValues(params object[])`
+- `.ctor()` (1), `AccessibilityObject`, `AdjustRowHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool)`, `CreateAccessibilityInstance()`, `CreateCells(DataGridView)`, `CreateCells(DataGridView, params object[])`, `CreateCellsInstance()`, `DrawFocus(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, DataGridViewCellStyle, bool)`, `GetContextMenuStrip(int)`, `GetErrorText(int)`, `GetPreferredHeight(int, DataGridViewAutoSizeRowMode, bool)`, `GetState(int)`, `Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool)`, `PaintCells(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`, `PaintHeader(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`, `SetValues(params object[])`
 
 Rewritten (1):
 
 - `DividerHeight`: dropped: Rows have no divider of their own; the grid lines separate them.
 
-Mapped (6): `Cells` (24), `DataBoundItem`, `ErrorText`, `Height` (3), `IsNewRow`, `MinimumHeight`
+Mapped (7): `Cells` (24), `DataBoundItem`, `ErrorText`, `HeaderCell` (5), `Height` (3), `IsNewRow`, `MinimumHeight`
 
 #### `DataGridViewRow.DataGridViewRowAccessibleObject`
 
@@ -3464,13 +3472,13 @@ mapped: → `System.EventHandler<DataGridViewRowEventArgs>`
 
 #### `DataGridViewRowHeaderCell`
 
-missing: no `DataGridViewRowHeaderCell` in NativeForms; missing ones: DataGridView (#715)
+mapped: → `DataGridViewRowHeaderCell`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `DataGridViewRowHeaderCell.DataGridViewRowHeaderCellAccessibleObject`
 
-missing: no `DataGridViewRowHeaderCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+missing: no `DataGridViewRowHeaderCell.DataGridViewRowHeaderCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
 
 Missing (1): every member
 
@@ -4487,27 +4495,21 @@ Mapped (5): every member; used: `Center` (2), `Zoom` (1)
 
 mapped: → `ImageList`; missing ones: Lists, trees and image lists (#765)
 
-Missing (7):
+Missing (6):
 
-- `Draw(Graphics, Point, int)`, `Draw(Graphics, int, int, int)`, `Draw(Graphics, int, int, int, int, int)`, `Handle`, `HandleCreated`, `Images` (18), `RecreateHandle`
+- `Draw(Graphics, Point, int)`, `Draw(Graphics, int, int, int)`, `Draw(Graphics, int, int, int, int, int)`, `Handle`, `HandleCreated`, `RecreateHandle`
 
 Rewritten (1):
 
 - `ImageStream` (11): translated: A stream from the .resx becomes one AddPng per image, keyed by Images.SetKeyName; in code the stream is the list itself, and assigning one copies its images.
 
-Mapped (6): `.ctor()` (3), `.ctor(IContainer)` (14), `ColorDepth` (2), `ImageSize` (1), `Tag`, `TransparentColor` (12)
+Mapped (7): `.ctor()` (3), `.ctor(IContainer)` (14), `ColorDepth` (2), `ImageSize` (1), `Images` (63), `Tag`, `TransparentColor` (12)
 
 #### `ImageList.ImageCollection`
 
-missing: no `ImageList.ImageCollection` in NativeForms; missing ones: Lists, trees and image lists (#765)
+mapped: → `ImageList.ImageCollection`
 
-Missing (22):
-
-- `Add(Icon)`, `Add(Image)` (10), `Add(Image, Color)`, `Add(string, Icon)`, `Add(string, Image)` (3), `AddRange(params Image[])`, `AddStrip(Image)`, `Clear()` (1), `Contains(Image)`, `ContainsKey(string)`, `Count`, `Empty`, `GetEnumerator()`, `IndexOf(Image)`, `IndexOfKey(string)`, `IsReadOnly`, `Keys`, `Remove(Image)`, `RemoveAt(int)`, `RemoveByKey(string)`, `this[int]` (4), `this[string]`
-
-Rewritten (1):
-
-- `SetKeyName(int, string)` (45): in `InitializeComponent`: the resource rewriter names the images it took from the stream
+Mapped (23): every member; used: `Add(Image)` (10), `Add(string, Image)` (3), `Clear()` (1), `SetKeyName(int, string)` (45), `this[int]` (4)
 
 #### `ImageListStreamer` (11)
 
@@ -7376,28 +7378,22 @@ Missing (15): every member
 
 mapped: → `TreeNode`; missing ones: Lists, trees and image lists (#765)
 
-Missing (26):
+Missing (25):
 
-- `BeginEdit()`, `Bounds`, `Clone()`, `ContextMenuStrip`, `Deserialize(SerializationInfo, StreamingContext)`, `EndEdit(bool)`, `FirstNode`, `FromHandle(TreeView, nint)`, `GetNodeCount(bool)`, `Handle`, `Index` (1), `IsEditing`, `IsSelected`, `IsVisible`, `LastNode`, `Name` (72), `NextNode`, `NextVisibleNode`, `NodeFont`, `PrevNode`, `PrevVisibleNode`, `Remove()`, `Serialize(SerializationInfo, StreamingContext)`
+- `BeginEdit()`, `Bounds`, `Clone()`, `ContextMenuStrip`, `Deserialize(SerializationInfo, StreamingContext)`, `EndEdit(bool)`, `FirstNode`, `FromHandle(TreeView, nint)`, `GetNodeCount(bool)`, `Handle`, `Index` (1), `IsEditing`, `IsSelected`, `IsVisible`, `LastNode`, `NextNode`, `NextVisibleNode`, `NodeFont`, `PrevNode`, `PrevVisibleNode`, `Remove()`, `Serialize(SerializationInfo, StreamingContext)`
 - `.ctor(string, TreeNode[])` (8), `.ctor(string, int, int)` (55), `.ctor(string, int, int, TreeNode[])` (7): NativeForms' constructors take other arguments
 
 Out of scope (1):
 
 - `.ctor(SerializationInfo, StreamingContext)`: binary serialization, obsolete in .NET (SYSLIB0051)
 
-Mapped (26): `.ctor()`, `.ctor(string)` (6), `BackColor`, `Checked` (4), `Collapse()`, `Collapse(bool)`, `EnsureVisible()`, `Expand()`, `ExpandAll()`, `ForeColor` (5), `FullPath`, `ImageIndex` (68), `ImageKey`, `IsExpanded`, `Level`, `Nodes` (6), `Parent`, `SelectedImageIndex` (68), `SelectedImageKey`, `StateImageIndex`, `StateImageKey`, `Tag` (31), `Text` (72), `Toggle()`, `ToolTipText`, `TreeView`
+Mapped (27): `.ctor()`, `.ctor(string)` (6), `BackColor`, `Checked` (4), `Collapse()`, `Collapse(bool)`, `EnsureVisible()`, `Expand()`, `ExpandAll()`, `ForeColor` (5), `FullPath`, `ImageIndex` (68), `ImageKey`, `IsExpanded`, `Level`, `Name` (72), `Nodes` (6), `Parent`, `SelectedImageIndex` (68), `SelectedImageKey`, `StateImageIndex`, `StateImageKey`, `Tag` (31), `Text` (72), `Toggle()`, `ToolTipText`, `TreeView`
 
 #### `TreeNodeCollection` (2)
 
-mapped: → `TreeNodeCollection`; missing ones: Lists, trees and image lists (#765)
+mapped: → `TreeNodeCollection`
 
-Missing (18):
-
-- `Contains(TreeNode)`, `ContainsKey(string)`, `CopyTo(Array, int)`, `Find(string, bool)`, `IndexOfKey(string)`, `IsReadOnly`, `RemoveByKey(string)`
-- `Add(string, string)`, `Add(string, string, int)`, `Add(string, string, int, int)`, `Add(string, string, string)`, `Add(string, string, string, string)`, `Insert(int, string, string)`, `Insert(int, string, string, int)`, `Insert(int, string, string, int, int)`, `Insert(int, string, string, string)`, `Insert(int, string, string, string, string)`: NativeForms has it with other parameters or not overridable
-- `this[int] (set)`: an assignment: NativeForms has no setter
-
-Mapped (13): `Add(TreeNode)` (4), `Add(string)` (1), `AddRange(params TreeNode[])` (3), `Clear()` (1), `Count` (2), `GetEnumerator()`, `IndexOf(TreeNode)`, `Insert(int, TreeNode)`, `Insert(int, string)`, `Remove(TreeNode)`, `RemoveAt(int)`, `this[int]` (14), `this[string]`
+Mapped (30): every member; used: `Add(TreeNode)` (4), `Add(string)` (1), `AddRange(params TreeNode[])` (3), `Clear()` (1), `Count` (2), `this[int]` (14)
 
 #### `TreeNodeConverter`
 

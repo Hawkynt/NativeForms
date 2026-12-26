@@ -109,6 +109,8 @@ internal static partial class WinFormsApiCoverage {
       return "COM OLE initialization of the UI thread; no backend needs it";
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes)
       return "CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB";
+    if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name) is { Note: GdiPlusMapping.Win32Handles })
+      return "Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON); each backend owns its native objects";
     if (member.Name is "GetLifetimeService" or "InitializeLifetimeService" or "CreateObjRef")
       return "remoting, removed from .NET";
 

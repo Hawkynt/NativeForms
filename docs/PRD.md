@@ -3746,6 +3746,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       changes, so a warm repaint allocates nothing; the wrap mode is kept and images draw clamped. The importer maps
       the `System.Drawing.Imaging` types and drops their using; CMYK output channels, ICC profiles and
       `GetAdjustedPalette` are out of scope (`WinFormsImageAttributesTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+ font members in the compatibility package (#768, `FontCompat`): extension members on the toolkit's `Font`
+      read it in GDI+'s shape: `Name`, `OriginalFontName`, `SystemFontName`, `Size` (points), `Unit` (always `Point`),
+      `Bold`/`Italic`/`Underline`/`Strikeout`, `IsSystemFont`, `GdiCharSet`, `GdiVerticalFont`, `Height` (the line the
+      running backend measures, in 96-DPI pixels, rounded up as GDI+ does; 1.2 em without a backend) and the three
+      `GetHeight` overloads, `Clone` (the immutable value itself) and `Dispose` (nothing to release). The importer
+      imports the package's namespace where converted code uses one; the Win32 handle members (`FromHdc`,
+      `FromHfont`, `FromLogFont`, `ToHfont`, `ToLogFont`) are out of scope and keep a drawing method under
+      `#if WINFORMS_ORIGINAL` (`WinFormsFontCompatTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),

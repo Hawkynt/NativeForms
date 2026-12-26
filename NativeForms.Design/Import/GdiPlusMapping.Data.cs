@@ -15,6 +15,9 @@ public sealed partial class GdiPlusMapping {
   /// <summary>Why a member that works on an indexed colour palette has no counterpart.</summary>
   internal const string NoPalettes = "Indexed colour palettes have no counterpart: every image is 32-bit ARGB.";
 
+  /// <summary>Why a member that takes or makes a Win32 GDI handle has no counterpart.</summary>
+  internal const string Win32Handles = "A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.";
+
   private static GdiPlusMemberMap No(string member, string area, string note) => new(member, WinFormsTier.Unsupported, area, note);
 
   private static IEnumerable<GdiPlusTypeMap> CreateTypes() => [
@@ -580,8 +583,31 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Font", "Hawkynt.NativeForms.Drawing.Font", "text") {
-      Note = "The toolkit's font through the WinForms mapping's font conversion.",
+      Note = "The toolkit's font through the WinForms mapping's font conversion; the package reads it in GDI+'s shape (Name, Size, Bold, Height as the line the backend measures in 96-DPI pixels). Clone is the font itself and Dispose does nothing: a NativeForms font is an immutable value.",
       AllMembers = true,
+      Members = [
+        Ok("Name", "text"),
+        Ok("OriginalFontName", "text"),
+        Ok("SystemFontName", "text"),
+        Ok("Size", "text"),
+        Ok("Unit", "text"),
+        Ok("Bold", "text"),
+        Ok("Italic", "text"),
+        Ok("Underline", "text"),
+        Ok("Strikeout", "text"),
+        Ok("IsSystemFont", "text"),
+        Ok("GdiCharSet", "text"),
+        Ok("GdiVerticalFont", "text"),
+        Ok("Height", "text"),
+        Ok("GetHeight", "text"),
+        Ok("Clone", "text"),
+        Ok("Dispose", "text"),
+        No("FromHdc", "text", Win32Handles),
+        No("FromHfont", "text", Win32Handles),
+        No("FromLogFont", "text", Win32Handles),
+        No("ToHfont", "text", Win32Handles),
+        No("ToLogFont", "text", Win32Handles),
+      ],
     },
     new("System.Drawing.FontStyle", "Hawkynt.NativeForms.Drawing.FontStyle", "text") {
       AllMembers = true,
