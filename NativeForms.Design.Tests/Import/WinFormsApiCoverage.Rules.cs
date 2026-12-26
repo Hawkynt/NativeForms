@@ -34,6 +34,7 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "Cursors", "WaitCursor", null, "`Cursors.Wait`"),
     (Forms + "Cursors", "Default", null, "`Cursors.Arrow`"),
     (Forms + "ImageList", "ImageStream", null, "in `InitializeComponent`: the resource rewriter makes the stream the list's images"),
+    (Forms + "ImageListStreamer", "*", TypeId, "the cast of the `ImageStream` resource in `InitializeComponent`, which goes with the stream the resource rewriter makes the list's images"),
     (Forms + "ControlStyles", "*", null, "goes with the `SetStyle` or `GetStyle` call it is an argument of"),
     (Forms + "Timer", ".ctor", ".ctor(IContainer)", "in `InitializeComponent`: created, then added to the form's component container"),
     (Forms + "NotifyIcon", ".ctor", ".ctor(IContainer)", "in `InitializeComponent`: created, then added to the form's component container"),
@@ -105,6 +106,8 @@ internal static partial class WinFormsApiCoverage {
       return ActiveX;
     if (name == Forms + "WebBrowser" && member.Name is "ActiveXInstance")
       return ActiveX;
+    if (name == Forms + "ImageListStreamer" && member.Name is "Dispose")
+      return "a NativeForms image list has no stream object: the designer's `ImageStream` resource becomes the list's images";
     if (name == Forms + "Application" && member.Name is "OleRequired")
       return "COM OLE initialization of the UI thread; no backend needs it";
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes)
