@@ -3803,6 +3803,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       table. `MdiList` waits on #550, `MergeType`/`MergeOrder` and `DefaultItem` on #552, and grid colours on
       #448. The converted forms compile with nothing under `#if WINFORMS_ORIGINAL` in the designer, reopen and
       behave (`WinFormsLegacyTests`).
+- [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
+      `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
+      unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus
+      `gridpainter-vb`).
 - [x] Fallback policy (#236, `WinFormsFallbacks`): placeholder `Panel` with name, bounds, docking and children
       and `[MigratedFrom]` for a control without a counterpart; components without one kept under
       `#if WINFORMS_ORIGINAL`; unsupported and dropped `InitializeComponent` statements moved to

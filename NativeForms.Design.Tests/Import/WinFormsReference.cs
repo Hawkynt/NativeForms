@@ -91,6 +91,18 @@ internal sealed class WinFormsReference {
   public static string? ArgsOf(IEventSymbol e) => (e.Type as INamedTypeSymbol)?.DelegateInvokeMethod?.Parameters.LastOrDefault()?.Type.Name;
 
   /// <summary>
+  /// Whether a handler of <paramref name="source"/> binds to <paramref name="target"/> unchanged: the toolkit's
+  /// arguments derive from the WinForms ones (Closing's CancelEventArgs and FormClosing's FormClosingEventArgs).
+  /// </summary>
+  public static bool HandlerBinds(IEventSymbol source, IEventSymbol target) {
+    var from = (source.Type as INamedTypeSymbol)?.DelegateInvokeMethod?.Parameters.LastOrDefault()?.Type.ToDisplayString();
+    for (var t = (target.Type as INamedTypeSymbol)?.DelegateInvokeMethod?.Parameters.LastOrDefault()?.Type; t is not null; t = t.BaseType)
+      if (t.ToDisplayString() == from)
+        return true;
+    return false;
+  }
+
+  /// <summary>
   /// The properties and events a type declares that the WinForms designer offers: public, settable (or a
   /// collection the designer fills), not hidden, and not already offered by a base type.
   /// </summary>
@@ -264,7 +276,7 @@ internal static partial class WinFormsMappingValidator {
 
       var (from, to) = (WinFormsReference.ArgsOf(sourceEvent), WinFormsReference.ArgsOf(targetEvent));
       var expected = e.Conversion == WinFormsConversion.EventArgs ? e.Args : from;
-      if (to != expected)
+      if (to != expected && !(e.Conversion != WinFormsConversion.EventArgs && WinFormsReference.HandlerBinds(sourceEvent, targetEvent)))
         problems.Add($"{where}: the handler takes {to}, the table says {expected}.");
     }
 

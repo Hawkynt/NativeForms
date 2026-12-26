@@ -415,6 +415,49 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_the_obsolete_Closing_and_Closed_events_Then_the_import_subscribes_FormClosing_and_FormClosed() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Editor.Designer.cs"] = """
+        namespace Notes;
+        partial class Editor {
+          private void InitializeComponent() {
+            this.SuspendLayout();
+            this.Closing += new System.ComponentModel.CancelEventHandler(this.AskToSave);
+            this.Closed += new System.EventHandler(this.Forget);
+            this.ResumeLayout(false);
+          }
+        }
+        """,
+      ["Editor.cs"] = """
+        using System;
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        namespace Notes;
+        public partial class Editor : Form {
+          public Editor() {
+            InitializeComponent();
+            Closing += Log;
+          }
+          private bool dirty;
+          private void AskToSave(object sender, CancelEventArgs e) { e.Cancel = dirty; }
+          private void Log(object sender, CancelEventArgs e) { }
+          private void Forget(object sender, EventArgs e) { }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Editor.Designer.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(converted, Does.Contain("this.FormClosing += this.AskToSave;"));
+      Assert.That(converted, Does.Contain("this.FormClosed += this.Forget;"));
+      Assert.That(result.Files["Editor.cs"], Does.Contain("FormClosing += Log;"));
+      Assert.That(result.Report.Items.Where(i => i.File.StartsWith("Editor", StringComparison.Ordinal)).Select(i => i.Outcome),
+        Has.None.EqualTo(MigrationOutcome.NeedsAttention).And.None.EqualTo(MigrationOutcome.Fallback));
+    });
+  }
+
+  [Test]
   public void Given_a_form_using_validation_Then_the_import_carries_it_over_in_the_designer_and_the_code_behind() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Order.Designer.cs"] = """

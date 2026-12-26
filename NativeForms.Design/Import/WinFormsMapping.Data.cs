@@ -295,6 +295,9 @@ public sealed partial class WinFormsMapping {
         ..Same("FormBorderColorChanged", "FormCaptionBackColorChanged", "FormCaptionTextColorChanged", "FormCornerPreferenceChanged"),
         ..Same("MaximizedBoundsChanged", "MaximumSizeChanged", "MinimumSizeChanged", "ResizeBegin", "ResizeEnd", "Shown"),
         ..Same("RightToLeftLayoutChanged"),
+        // The obsolete .NET Framework events: FormClosingEventArgs is a CancelEventArgs, so their handlers bind as they are.
+        Rename("Closing", "FormClosing", "The obsolete Closing event is FormClosing, raised at the same point; its handler binds unchanged."),
+        Rename("Closed", "FormClosed", "The obsolete Closed event is FormClosed, raised at the same point; its handler binds unchanged."),
       ],
       Methods = [
         ..Same("Validate", "ValidateChildren"),
