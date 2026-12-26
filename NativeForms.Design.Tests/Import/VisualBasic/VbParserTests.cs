@@ -256,8 +256,9 @@ internal sealed class VbParserTests {
   }
 
   [Test]
-  public void Xml_literal_and_query_are_kept_as_unsupported() {
-    Assert.That(((VbUnsupportedExpression)Expression("<a>1</a>")).What, Is.EqualTo("XML literal"));
+  public void Xml_literal_parses_its_embedded_expressions_and_query_is_kept_as_unsupported() {
+    var xml = (VbXmlLiteral)Expression("<a b=<%= x %>><%= y + 1 %></a>");
+    Assert.That(xml.Embedded.Select(e => e.GetType()), Is.EqualTo(new[] { typeof(VbName), typeof(VbBinary) }));
     Assert.That(((VbUnsupportedExpression)Expression("From x In xs Where x > 1 Select x")).What, Is.EqualTo("Query expression"));
   }
 

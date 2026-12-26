@@ -181,7 +181,13 @@ internal sealed class VbInterpolatedString(IReadOnlyList<VbInterpolation> parts)
   internal IReadOnlyList<VbInterpolation> Parts { get; } = parts;
 }
 
-/// <summary>An expression the converter does not translate (XML literals, query expressions); <see cref="What"/> names it.</summary>
+/// <summary>An XML literal; <see cref="Embedded"/> holds its holes' expressions by <see cref="VbXmlEmbedded.Index"/>.</summary>
+internal sealed class VbXmlLiteral(VbXmlNode root, IReadOnlyList<VbExpression> embedded) : VbExpression {
+  internal VbXmlNode Root { get; } = root;
+  internal IReadOnlyList<VbExpression> Embedded { get; } = embedded;
+}
+
+/// <summary>An expression the converter does not translate (malformed XML literals, query expressions); <see cref="What"/> names it.</summary>
 internal sealed class VbUnsupportedExpression(string what) : VbExpression {
   internal string What { get; } = what;
 }
