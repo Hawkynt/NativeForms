@@ -24,7 +24,6 @@ public class UserControl : Panel {
   protected override Size DefaultSize => new(150, 150);
 
   private static readonly object _loadEvent = new();
-  private bool _loaded;
 
   /// <summary>
   /// Raised once, when the user control first gets its native handle: after its own controls got theirs,
@@ -40,13 +39,10 @@ public class UserControl : Panel {
   protected virtual void OnLoad(EventArgs e) => this.RaiseEvent(_loadEvent, e);
 
   /// <inheritdoc/>
-  protected override void OnHandleCreated(EventArgs e) {
-    base.OnHandleCreated(e);
-    if (_loaded)
-      return;
-
-    _loaded = true;
-    this.OnLoad(e);
+  /// <remarks>Raises <see cref="Load"/> after the base, as Windows Forms' user control does.</remarks>
+  protected override void OnCreateControl() {
+    base.OnCreateControl();
+    this.OnLoad(EventArgs.Empty);
   }
 
   /// <summary>

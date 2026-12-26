@@ -66,6 +66,9 @@ public abstract partial class Control : IWin32Window {
 
     /// <summary><see cref="Dispose()"/> has run; see <see cref="IsDisposed"/>.</summary>
     Disposed = 1 << 19,
+
+    /// <summary><see cref="OnCreateControl"/> has run; see <see cref="Created"/>.</summary>
+    Created = 1 << 20,
   }
 
   /// <summary>The bit position of the packed <see cref="AnchorStyles"/> flags inside <see cref="_state"/>.</summary>
@@ -1847,6 +1850,20 @@ public abstract partial class Control : IWin32Window {
   public bool IsHandleCreated => _peer is not null;
 
   /// <summary>
+  /// Whether the control has been created: its native peer exists and <see cref="OnCreateControl"/> has run,
+  /// as <c>System.Windows.Forms.Control.Created</c>. A bit of the packed state, so it costs no field.
+  /// </summary>
+  public bool Created => (_state & State.Created) != 0 && _peer is not null;
+
+  /// <summary>
+  /// Runs once in the control's life, the first time it gets its native peer: after <see cref="OnHandleCreated"/>,
+  /// with its children's peers in place, as Windows Forms' <c>Control.OnCreateControl</c>. A later re-creation (a
+  /// peer swap, or removal from a form and adding again) does not run it again. <see cref="Created"/> is already
+  /// <see langword="true"/> here. <see cref="UserControl"/> raises its <c>Load</c> from it.
+  /// </summary>
+  protected virtual void OnCreateControl() { }
+
+  /// <summary>
   /// Raised once the control's native peer exists and its state is flushed into it — after its
   /// children's, so a handler sees the child handles too. Raised again after a peer re-creation.
   /// </summary>
@@ -3133,6 +3150,10 @@ public abstract partial class Control : IWin32Window {
     }
 
     this.OnHandleCreated(EventArgs.Empty);
+    if ((_state & State.Created) == 0) {
+      _state |= State.Created;
+      this.OnCreateControl();
+    }
 
     // Only now can an auto-sized control measure its content: the backend that measures it exists.
     this.RequestAutoSize(nameof(this.Peer));

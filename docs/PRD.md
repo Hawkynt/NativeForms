@@ -3880,6 +3880,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         class's `OnPaint` call it at the start where the toolkit base does not (or the override skips the base), or
         adds an `OnPaint` that does; a form's override stays guarded with the reason (`OnPaintBackgroundTests`,
         `WinFormsPaintBackgroundTests`).
+  - [x] `Control.OnCreateControl()` and `Created`: run once in a control's life, after the first `OnHandleCreated`
+        with the children's peers in place, flagged by a bit of the packed state (no field); `UserControl` raises
+        `Load` from it after its base, as WinForms, and loses its own flag field. Core realization path, so every
+        backend runs it (`OnCreateControlTests`, `WinFormsCreateControlTests`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry
