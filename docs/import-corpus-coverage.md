@@ -10,7 +10,7 @@ corpus form sets or subscribes it. Each member is counted for the type that decl
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
 53 samples, 383 converted forms and user controls; 67 of
-111 mapped designable types are used, 44 are untested.
+112 mapped designable types are used, 45 are untested.
 
 ## Types
 
@@ -52,6 +52,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataGridViewSelectedColumnCollection` | `DataGridViewSelectedColumnCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewSelectedRowCollection` | `DataGridViewSelectedRowCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewTextBoxColumn` | `DataGridViewColumn` | 3 | 0 of 2 |
+| `System.Windows.Forms.DataGridViewTextBoxEditingControl` | `DataGridViewTextBoxEditingControl` | 0 | 0 of 4 |
 | `System.Windows.Forms.DataVisualization.Charting.Axis` | `Hawkynt.NativeForms.Charting.ChartAxis` | 0 | 0 of 16 |
 | `System.Windows.Forms.DataVisualization.Charting.Chart` | `Hawkynt.NativeForms.Charting.Chart` | 1 | 4 of 8 |
 | `System.Windows.Forms.DataVisualization.Charting.ChartArea` | `Hawkynt.NativeForms.Charting.ChartArea` | 0 | 0 of 7 |
@@ -165,6 +166,7 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.DataGridViewSelectedCellCollection`
 - `System.Windows.Forms.DataGridViewSelectedColumnCollection`
 - `System.Windows.Forms.DataGridViewSelectedRowCollection`
+- `System.Windows.Forms.DataGridViewTextBoxEditingControl`
 - `System.Windows.Forms.DataVisualization.Charting.Axis`
 - `System.Windows.Forms.DataVisualization.Charting.ChartArea`
 - `System.Windows.Forms.DataVisualization.Charting.ChartPaintEventArgs`
@@ -230,6 +232,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DataGridViewSelectedColumnCollection`: `Count`
 - `DataGridViewSelectedRowCollection`: `Count`
 - `DataGridViewTextBoxColumn`: `MaxInputLength`, `SortMode`
+- `DataGridViewTextBoxEditingControl`: `EditingControlDataGridView`, `EditingControlFormattedValue`, `EditingControlRowIndex`, `EditingControlValueChanged`
 - `Axis`: `Interval`, `IsLogarithmic`, `IsMarginVisible`, `IsReversed`, `IsStartedFromZero`, `LabelStyle`, `LineColor`, `LineWidth`, `MajorGrid`, `Maximum`, `Minimum`, `MinorGrid`, `Tag`, `Title`, `TitleFont`, `TitleForeColor`
 - `Chart`: `Customize`, `Palette`, `PaletteCustomColors`, `PostPaint`
 - `ChartArea`: `AxisX`, `AxisY`, `AxisY2`, `BackColor`, `BorderColor`, `BorderWidth`, `Visible`
