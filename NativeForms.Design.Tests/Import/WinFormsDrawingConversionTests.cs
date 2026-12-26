@@ -534,7 +534,7 @@ internal sealed class WinFormsDrawingConversionTests {
         private DataGridView grid = new DataGridView();
         public Sketch() { grid.Paint += GridPaint; }
         private void GridPaint(object sender, PaintEventArgs e) {
-          Rectangle r = grid.GetCellDisplayRectangle(0, -1, true);
+          Rectangle r = grid.EditingPanel.Bounds;
           r.Width = r.Width / grid.ColumnCount;
           using (var brush = new SolidBrush(Color.Red))
             e.Graphics.FillRectangle(brush, r);
@@ -547,7 +547,7 @@ internal sealed class WinFormsDrawingConversionTests {
     Assert.Multiple(() => {
       Assert.That(code, Does.Contain("#if WINFORMS_ORIGINAL"), code);
       Assert.That(result.Report.Items.Where(i => i.Item == "GridPaint").Select(i => i.Outcome), Is.EqualTo(new[] { MigrationOutcome.NeedsAttention }));
-      Assert.That(result.Report.Items.Single(i => i.Item == "GridPaint").Detail, Does.Contain("GetCellDisplayRectangle"));
+      Assert.That(result.Report.Items.Single(i => i.Item == "GridPaint").Detail, Does.Contain("EditingPanel"));
       Assert.That(result.Report.Items.Where(i => i.Item == "ColumnCount"), Is.Empty, "what the conversion did inside the kept method is not reported");
       Assert.That(result.UsesCompat, Is.False, "the drawing that would need the package is not compiled");
     });

@@ -626,7 +626,6 @@ EditingControlHosting/MainForm.Designer.cs | this.label1.Name | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.label1.Size | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.label1.TabIndex | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.label1.Text | Mapped | 1
-EditingControlHosting/MainForm.cs | CS1061 | NeedsAttention | 2
 EditingControlHosting/MainForm.cs | DataGridViewTextBoxColumn | Adjusted | 1
 EditingControlHosting/MainForm.cs | System.Windows.Forms | Adjusted | 1
 JustInTimeDataLoading/MainForm.Designer.cs | ColumnHeadersHeightSizeMode | Adjusted | 1

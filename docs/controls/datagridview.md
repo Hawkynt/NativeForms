@@ -851,6 +851,11 @@ data model is deliberately different, in service of trim-safety and constant mem
   Home/End/Delete; the combo: the arrows, page keys and F4); `NotifyCurrentCellDirty` marks the edit dirty from code.
 - **`SharedRow` is the row view** (rows are never shared or unshared), and `AutoResizeRowHeadersWidth` sizes the row
   header column once to the `HeaderCell` values, never narrower than the current-row marker needs.
+- **The display geometry is WinForms'**: `HitTest` names the cell, header or scroll bar under a point, the
+  `Get…DisplayRectangle` calls give what shows of a cell, row or column (empty once scrolled out, clipped with
+  `cutOverflow`), and `FirstDisplayedScrollingRowIndex`/`…ColumnIndex` and `HorizontalScrollingOffset` read and set
+  the same scroll state as `TopRow` and `HorizontalOffset`. The grid keeps the text it formatted, so a value changed
+  outside it shows after `UpdateCellValue`, `InvalidateCell`, `InvalidateRow` or `InvalidateColumn`.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
 - **`FilterButtonClick` has no WinForms counterpart** (WinForms headers carry no filter); it fires on the
