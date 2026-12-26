@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat)
+[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`ImageCompat`](#imagecompat)
 
 #### `ApplicationCompat`
 
@@ -77,6 +77,21 @@ The members of GDI+'s `System.Drawing.Font` that the toolkit's `Font` descriptor
 | `get_Underline` | `static bool get_Underline(Font font)` | Whether the style is underlined. |
 | `get_Unit` | `static GraphicsUnit get_Unit(Font font)` | The unit of `Size`: always `Point`, as a NativeForms font is sized in points. |
 
+#### `ImageCompat`
+
+The members of GDI+'s `System.Drawing.Image` and `Bitmap` that the toolkit's `IImage` does not carry (#768): loading from a file or stream, `Clone`, and `GetPixel`/`SetPixel`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Clone` | `static IImage Clone(this IImage image)` | A copy, as GDI+'s `Image.Clone()`: of a loaded image a new bitmap of its pixels, of an off-screen surface a new surface with the same picture, which can be drawn on in its turn. An image that gives no pixels (an animated one) is its own copy, as it never changes. |
+| `FromFile` | `static IImage FromFile(string filename)` | Loads the image in the file, as GDI+'s `Image.FromFile`: PNG, BMP, JPEG, GIF, ICO, CUR, ANI or PCX, decoded in-house (`ImageDecoder`) into the running backend's bitmap; an animated GIF or ANI becomes an `AnimatedImage`, which the toolkit's controls animate. |
+| `FromFile` | `static IImage FromFile(string filename, bool useEmbeddedColorManagement)` | Loads the image in the file, as `FromFile(string)`; colour profiles are not applied. |
+| `FromStream` | `static IImage FromStream(Stream stream)` | Loads the image the stream holds from its current position, as GDI+'s `Image.FromStream`; see `FromFile`. |
+| `FromStream` | `static IImage FromStream(Stream stream, bool useEmbeddedColorManagement)` | Loads the image the stream holds; colour profiles are not applied. |
+| `FromStream` | `static IImage FromStream(Stream stream, bool useEmbeddedColorManagement, bool validateImageData)` | Loads the image the stream holds; colour profiles are not applied, and the data is always checked. |
+| `GetPixel` | `static Color GetPixel(this IImage image, int x, int y)` | The colour of the pixel, as GDI+'s `Bitmap.GetPixel`. |
+| `SetPixel` | `static void SetPixel(this IImage image, int x, int y, Color color)` | Sets the pixel's colour, as GDI+'s `Bitmap.SetPixel`, on an off-screen surface (`Bitmaps.Create`, an imported `new Bitmap(width, height)`). A surface is opaque: a translucent colour is blended over the pixel there. |
+
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
 [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonState`](#buttonstate) · [`CharacterRange`](#characterrange) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`DashCap`](#dashcap) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelOffsetMode`](#pixeloffsetmode) · [`Region`](#region) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemPens`](#systempens) · [`TextFormatFlags`](#textformatflags) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`WrapMode`](#wrapmode)
@@ -87,8 +102,13 @@ GDI+'s `new Bitmap(width, height)`: an off-screen bitmap of the running backend 
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `Create` | `static IBitmapSurface Create(IImage image)` | A bitmap of `image`'s size with the image drawn on it, as GDI+'s `new Bitmap(image)`: a copy that can be drawn on and set pixel by pixel. The bitmap is opaque, so transparent parts of the image come out white. |
+| `Create` | `static IBitmapSurface Create(IImage original, Size size)` | A bitmap of `size` with `original` drawn scaled onto it, as GDI+'s `new Bitmap(image, size)`. |
+| `Create` | `static IBitmapSurface Create(IImage original, int width, int height)` | A bitmap of `width` × `height` pixels with `original` drawn scaled onto it, as GDI+'s `new Bitmap(image, width, height)`. |
 | `Create` | `static IBitmapSurface Create(int width, int height)` | A white bitmap of `width` × `height` pixels. |
 | `Create` | `static IBitmapSurface Create(int width, int height, Color background)` | A bitmap of `width` × `height` pixels filled with the opaque `background`. |
+| `FromFile` | `static IImage FromFile(string filename)` | The image in the file, as GDI+'s `new Bitmap(filename)`; see `IImage.FromFile` of `ImageCompat`. |
+| `FromStream` | `static IImage FromStream(Stream stream)` | The image the stream holds, as GDI+'s `new Bitmap(stream)`; see `IImage.FromStream` of `ImageCompat`. |
 
 #### `Blend`
 
