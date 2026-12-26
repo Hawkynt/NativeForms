@@ -49,6 +49,30 @@ internal sealed class DataGridViewRowManagementTests {
   // --- The new row -----------------------------------------------------------------------------
 
   [Test]
+  public void The_new_row_keeps_its_own_settings_and_hands_them_to_the_row_typed_into_it() {
+    var grid = MakeGrid(out _);
+    var canvas = CanvasOf(RealizeBackend(grid));
+    var newRow = grid.Rows[grid.NewRowIndex];
+
+    // WinForms code walks every row, the new one included: foreach (DataGridViewRow row in grid.Rows) …
+    newRow.DefaultCellStyle = newRow.DefaultCellStyle with { ForeColor = System.Drawing.Color.Blue };
+    newRow.Tag = "fresh";
+    var kept = (newRow.DefaultCellStyle.ForeColor, newRow.Tag);
+
+    canvas.RaiseMouseDown(10, 74); // the new row, Name
+    canvas.RaiseMouseUp(10, 74);
+    canvas.RaiseKeyPress('Z');
+    canvas.RaiseKeyDown(Keys.Enter);
+
+    Assert.Multiple(() => {
+      Assert.That(kept, Is.EqualTo((System.Drawing.Color.Blue, (object)"fresh")));
+      Assert.That(grid.Rows[2].DefaultCellStyle.ForeColor, Is.EqualTo(System.Drawing.Color.Blue), "the row typed into keeps them");
+      Assert.That(grid.Rows[2].Tag, Is.EqualTo("fresh"));
+      Assert.That(grid.Rows[grid.NewRowIndex].Tag, Is.Null, "the fresh new row starts without them");
+    });
+  }
+
+  [Test]
   public void The_new_row_shows_while_rows_can_be_added_and_made() {
     var grid = MakeGrid(out _);
 

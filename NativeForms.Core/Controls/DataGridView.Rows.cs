@@ -30,6 +30,9 @@ public partial class DataGridView {
     // The item typing into the new row added, until a value of it is stored or the edit is cancelled.
     public object? PendingNewItem;
 
+    // The settings given to the new row, which has no item yet to keep them with.
+    public RowExtras? NewRowExtras;
+
     // The row count RowsAdded/RowsRemoved last reported from, so a reset can say what went.
     public int KnownRowCount;
 
@@ -363,6 +366,7 @@ public partial class DataGridView {
       this.OnDefaultValuesNeeded(new(index, item));
 
     this.RowSettings.PendingNewItem = item;
+    this.HandNewRowSettingsTo(item!);
     this.Items.Add(item);
     return index;
   }
