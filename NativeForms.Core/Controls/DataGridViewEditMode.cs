@@ -13,7 +13,7 @@ public enum DataGridViewEditMode {
   /// moving there from a committed edit; the keystroke gestures keep working.</summary>
   EditOnEnter,
 
-  /// <summary>Only an explicit <see cref="DataGridView.BeginEdit"/> call begins an edit; every
+  /// <summary>Only an explicit <see cref="DataGridView.BeginEdit(int, int)"/> call begins an edit; every
   /// user gesture is ignored.</summary>
   EditProgrammatically,
 }

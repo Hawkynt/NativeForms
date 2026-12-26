@@ -56,7 +56,7 @@ public partial class DataGridView {
     remove => this.RemoveHandler(_sortCompareEvent, value);
   }
 
-  /// <summary>Raised after <see cref="Sort"/>, or a header click, sorted the rows.</summary>
+  /// <summary>Raised after <see cref="Sort(DataGridViewColumn?, SortOrder)"/>, or a header click, sorted the rows.</summary>
   public event EventHandler? Sorted {
     add => this.AddHandler(_sortedEvent, value);
     remove => this.RemoveHandler(_sortedEvent, value);

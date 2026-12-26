@@ -25,6 +25,7 @@ public partial class DataGridView {
   private static readonly object _editModeChangedEvent = new();
   private static readonly object _multiSelectChangedEvent = new();
   private static readonly object _readOnlyChangedEvent = new();
+  private static readonly object _autoGenerateColumnsChangedEvent = new();
   private static readonly object _columnAddedEvent = new();
   private static readonly object _columnRemovedEvent = new();
   private static readonly object _columnWidthChangedEvent = new();
@@ -97,6 +98,9 @@ public partial class DataGridView {
 
   /// <summary><see cref="ReadOnly"/> changed.</summary>
   public event EventHandler? ReadOnlyChanged { add => this.AddHandler(_readOnlyChangedEvent, value); remove => this.RemoveHandler(_readOnlyChangedEvent, value); }
+
+  /// <summary><see cref="AutoGenerateColumns"/> changed.</summary>
+  public event EventHandler? AutoGenerateColumnsChanged { add => this.AddHandler(_autoGenerateColumnsChangedEvent, value); remove => this.RemoveHandler(_autoGenerateColumnsChangedEvent, value); }
 
   /// <summary>A column joined <see cref="Columns"/>.</summary>
   public event EventHandler<DataGridViewColumnEventArgs>? ColumnAdded { add => this.AddHandler(_columnAddedEvent, value); remove => this.RemoveHandler(_columnAddedEvent, value); }
