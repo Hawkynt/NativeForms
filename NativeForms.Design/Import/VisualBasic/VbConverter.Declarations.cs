@@ -441,7 +441,8 @@ internal sealed partial class VbConverter {
   /// <summary>The length of an array dimension whose VB upper bound (or <c>lower To upper</c>) is given.</summary>
   private string Length(VbArgument bound) {
     if (bound.LowerBound is { } lower && this.Expr(lower).Text != "0")
-      throw NotConverted("Array bounds", "Arrays with a lower bound other than 0 have no C# counterpart.");
+      throw NotConverted("Array bounds", "Visual Basic .NET allows only 0 as the lower bound of an array (error BC32059), so this line did not compile: "
+        + "it is Visual Basic 6 code. Declare the array from 0 and shift its indexes.");
     var upper = bound.Value!;
     if (upper is VbLiteral { Token: { Kind: VbTokenKind.IntegerLiteral, Value: ulong value } })
       return (value + 1).ToString(System.Globalization.CultureInfo.InvariantCulture);
