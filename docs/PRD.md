@@ -3853,6 +3853,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       (`VisualBasicImportTests`; corpus `cncviewer-vb`, `basicbrowser-vb`).
 - [x] Visual Basic array lower bounds (#620): `Dim a(0 To n)` converts; another lower bound is the Visual Basic
       .NET error BC32059 (Visual Basic 6 code that never compiled), kept and reported as such (`VbConversionTests`).
+- [x] Visual Basic `MsgBox` with the style as a number converts (#620): `MsgBox("x", 4 + 32)` or `&H40` becomes
+      `MessageBox.Show` with the buttons and icon those flags name; a flag `MessageBox` lacks keeps the reported
+      `Interaction.MsgBox` with the number cast, so it compiles (`VbConversionTests`; corpus `passbycode-vb`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
       a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
       (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime

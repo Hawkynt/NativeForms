@@ -210,7 +210,7 @@ internal sealed class VisualBasicImportTests : ImportFixture {
           Private Sub btnAdd_Click(sender As Object, e As EventArgs) Handles btnAdd.Click
               Dim target As Object = txtName
               target.Focus()
-              MsgBox("Added.", &H10)
+              MsgBox("Added.", &H100)
           End Sub
       End Class
       """);

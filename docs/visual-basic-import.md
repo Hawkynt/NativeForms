@@ -84,7 +84,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `#1/2/2000#`, `&HFF`, `&B101`, `&O17`, `"x"c`, type suffixes | `new DateTime(…)`, hex, binary and decimal literals, `'x'`, C# suffixes or casts |
 | String functions (`Len`, `Mid`, `Left`, `UCase`, `InStr`, …), `vbCrLf`, `ControlChars` | `Microsoft.VisualBasic.Strings` calls, character and string literals |
 | String literal spanning lines (Visual Basic 14) | string literal with the same line breaks |
-| `MsgBox`, `MsgBoxStyle`, `MsgBoxResult` | `MessageBox.Show` with buttons and icon, `DialogResult` |
+| `MsgBox`, `MsgBoxStyle` (named or as a number such as `4 + 32`, `&H40`), `MsgBoxResult` | `MessageBox.Show` with buttons and icon, `DialogResult`; a style `MessageBox` lacks (a default button, system modality) keeps `Interaction.MsgBox`, reported |
 | `My.Settings` | the imported settings class (`My Project/Settings.settings`) |
 | `My.Resources` | the generated resource accessor (`My Project/Resources.resx`) |
 | `My.Forms.F`, `F.Show()` on a form type (default instance) | static `F.Default` property, created on first use and again after the form is disposed |

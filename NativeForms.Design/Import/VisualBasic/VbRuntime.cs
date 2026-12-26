@@ -214,7 +214,19 @@ internal static class VbRuntime {
     if (args.Count < 2 || args[1].Text.Length == 0)
       return new(new(title is null ? $"MessageBox.Show({text})" : $"MessageBox.Show({text}, {title})"), ["System.Windows.Forms"]);
     string? buttons = null, icon = null;
+    var numeric = false;
     foreach (var part in args[1].Text.Split(['|', '+'], StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)) {
+      // A number (MsgBox("x", 4 + 32), &H40) is the MsgBoxStyle flags themselves: buttons in the low bits, then the icon.
+      if (StyleNumber(part) is { } flags) {
+        numeric = true;
+        if ((flags & ~0x77) != 0 || (flags & 7) > 5)
+          return UnmappedMsgBox(args, numeric);
+        if ((flags & 7) != 0)
+          buttons = StyleButtons[flags & 7];
+        if ((flags & 0x70) != 0)
+          icon = StyleIcons[(flags & 0x70) >> 4];
+        continue;
+      }
       var member = part.Split('.')[^1];
       if (member.StartsWith("vb", StringComparison.OrdinalIgnoreCase))
         member = member[2..];
@@ -223,12 +235,39 @@ internal static class VbRuntime {
       else if (Icons.TryGetValue(member, out var i))
         icon = i;
       else if (member is not ("DefaultButton1" or "ApplicationModal"))
-        return new(new($"Interaction.MsgBox({string.Join(", ", args.Select(a => a.Text))})"), [VisualBasic],
-          "MsgBox with this style has no MessageBox counterpart. Choose the buttons and icon.", NeedsAttention: true);
+        return UnmappedMsgBox(args, numeric || args[1].Text.Any(char.IsDigit));
     }
     var call = $"MessageBox.Show({text}, {title ?? "\"\""}" + (buttons is null && icon is null ? ")"
       : $", MessageBoxButtons.{buttons ?? "OK"}" + (icon is null ? ")" : $", MessageBoxIcon.{icon})"));
     return new(new(call), ["System.Windows.Forms"]);
+  }
+
+  /// <summary><c>MsgBoxStyle</c>'s button values 0 to 5 (<c>OkOnly</c> … <c>RetryCancel</c>) as <c>MessageBoxButtons</c>.</summary>
+  private static readonly string[] StyleButtons = ["OK", "OKCancel", "AbortRetryIgnore", "YesNoCancel", "YesNo", "RetryCancel"];
+
+  /// <summary><c>MsgBoxStyle</c>'s icon values 16, 32, 48, 64 (<c>Critical</c> … <c>Information</c>) by value / 16, as <c>MessageBoxIcon</c>.</summary>
+  private static readonly string?[] StyleIcons = [null, "Error", "Question", "Warning", "Information", null, null, null];
+
+  /// <summary>The value of a converted integer literal (<c>64</c>, <c>0x40</c>); null for anything else.</summary>
+  private static int? StyleNumber(string text) {
+    var styles = System.Globalization.NumberStyles.None;
+    if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) {
+      text = text[2..];
+      styles = System.Globalization.NumberStyles.AllowHexSpecifier;
+    }
+    return int.TryParse(text.TrimEnd('u', 'U', 'l', 'L'), styles, System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : null;
+  }
+
+  /// <summary>
+  /// The Visual Basic call kept for a style <c>MessageBox</c> lacks (a default button, system modality, help);
+  /// a style given as a number is cast, as Visual Basic converted it.
+  /// </summary>
+  private static VbRuntimeMapping UnmappedMsgBox(IReadOnlyList<CsExpr> args, bool numeric) {
+    var texts = args.Select(a => a.Text).ToList();
+    if (numeric)
+      texts[1] = "(MsgBoxStyle)(" + texts[1] + ")";
+    return new(new($"Interaction.MsgBox({string.Join(", ", texts)})"), [VisualBasic],
+      "MsgBox with this style has no MessageBox counterpart. Choose the buttons and icon.", NeedsAttention: true);
   }
 
   // ---- My --------------------------------------------------------------------------------------------------
