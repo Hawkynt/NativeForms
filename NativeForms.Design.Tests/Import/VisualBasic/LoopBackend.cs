@@ -69,7 +69,6 @@ internal abstract class LoopPeer : IControlPeer {
   public void Dispose() { }
 }
 
-/// <summary>A window whose <see cref="Close"/> runs the veto and raises <see cref="Closed"/>, as the native close does.</summary>
 /// <summary>An image that keeps its pixels, so a test reads back what a converted program drew.</summary>
 internal sealed class LoopImage(int width, int height, int[] pixels) : IImage {
   public int Width => width;
@@ -86,6 +85,7 @@ internal sealed class LoopImage(int width, int height, int[] pixels) : IImage {
   public void Dispose() { }
 }
 
+/// <summary>A window whose <see cref="Close"/> runs the veto and raises <see cref="Closed"/>, as the native close does.</summary>
 internal sealed class LoopWindowPeer : LoopPeer, IWindowPeer {
   public event EventHandler? Closed;
   public event EventHandler<System.ComponentModel.CancelEventArgs>? CloseRequested;
