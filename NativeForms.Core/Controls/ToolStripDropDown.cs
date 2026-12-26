@@ -51,8 +51,9 @@ public class ToolStripDropDown : Component, IToolStrip {
   List<ToolStripManager.MergeRecord>? IToolStrip.MergeHistory { get; set; }
 
   /// <summary>The item whose drop-down this is, or <see langword="null"/> for a free-standing one such
-  /// as a context menu.</summary>
-  public ToolStripItem? OwnerItem { get; internal set; }
+  /// as a context menu. Setting it only changes what the drop-down opens next to; it does not make it
+  /// that item's <see cref="ToolStripDropDownItem.DropDown"/>.</summary>
+  public ToolStripItem? OwnerItem { get; set; }
 
   /// <summary>Whether the drop-down is open.</summary>
   public bool IsOpen => this.Host is not null;

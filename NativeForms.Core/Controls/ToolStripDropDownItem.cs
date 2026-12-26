@@ -25,7 +25,7 @@ public abstract class ToolStripDropDownItem : ToolStripItem {
   /// several buttons — to open that instead. Assigning <see langword="null"/> goes back to a fresh default.
   /// </summary>
   public ToolStripDropDown DropDown {
-    get => _dropDown ?? this.Attach(new ToolStripDropDownMenu());
+    get => _dropDown ?? this.Attach(this.CreateDefaultDropDown());
     set {
       if (ReferenceEquals(_dropDown, value))
         return;
@@ -43,6 +43,13 @@ public abstract class ToolStripDropDownItem : ToolStripItem {
       this.NotifyOwner();
     }
   }
+
+  /// <summary>Whether the item has a drop-down yet: assigned, or created by reading <see cref="DropDown"/>.</summary>
+  public bool HasDropDown => _dropDown is not null;
+
+  /// <summary>Creates the drop-down <see cref="DropDown"/> starts with: a <see cref="ToolStripDropDownMenu"/>.
+  /// Override to open a drop-down of your own kind instead.</summary>
+  protected virtual ToolStripDropDown CreateDefaultDropDown() => new ToolStripDropDownMenu();
 
   /// <summary>The child items shown when this item's drop-down opens: the <see cref="DropDown"/>'s items.</summary>
   public ToolStripItemCollection DropDownItems => this.DropDown.Items;

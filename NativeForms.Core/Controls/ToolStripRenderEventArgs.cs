@@ -141,11 +141,11 @@ public sealed class ToolStripArrowRenderEventArgs : ToolStripItemRenderEventArgs
   internal ToolStripArrowRenderEventArgs() { }
 
   /// <summary>The arrow's box.</summary>
-  public Rectangle ArrowRectangle { get; internal set; }
+  public Rectangle ArrowRectangle { get; set; }
 
   /// <summary>The arrow's colour.</summary>
   public Color ArrowColor { get; set; }
 
   /// <summary>Which way the arrow points.</summary>
-  public ArrowDirection Direction { get; internal set; }
+  public ArrowDirection Direction { get; set; }
 }

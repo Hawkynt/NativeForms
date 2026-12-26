@@ -19,6 +19,7 @@ public class ToolStripControlHost : ToolStripItem {
     // (PRD §12). An application that wants the platform widget can opt back in per control.
     control.UseNativeWidget ??= false;
     this.Control = control;
+    this.OnSubscribeControlEvents(control);
   }
 
   /// <summary>The hosted control.</summary>
@@ -39,6 +40,28 @@ public class ToolStripControlHost : ToolStripItem {
 
   /// <summary>Gives the hosted control the keyboard focus.</summary>
   public void Focus() => this.Control.Focus();
+
+  /// <summary>Whether the hosted control has the keyboard focus.</summary>
+  public bool Focused => this.Control.Focused;
+
+  /// <summary>
+  /// Hook for a derived host to subscribe to its control's own events — a numeric box's
+  /// <c>ValueChanged</c>, say — and re-raise them as item events. Called once from the constructor;
+  /// the host's own forwarded events (<see cref="KeyDown"/>, <see cref="Enter"/>, …) need no call.
+  /// </summary>
+  protected virtual void OnSubscribeControlEvents(Control? control) { }
+
+  /// <summary>Counterpart of <see cref="OnSubscribeControlEvents"/>, called from <see cref="Dispose"/>.</summary>
+  protected virtual void OnUnsubscribeControlEvents(Control? control) { }
+
+  /// <summary>Releases the item: unsubscribes from the hosted control, then disposes it.</summary>
+  public void Dispose() {
+    if (this.Control.IsDisposed)
+      return;
+
+    this.OnUnsubscribeControlEvents(this.Control);
+    this.Control.Dispose();
+  }
 
   /// <summary>Raised when the hosted control's text changes — every keystroke in a text box, every
   /// new selection or edit in a combo box.</summary>

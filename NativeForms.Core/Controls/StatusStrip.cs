@@ -88,6 +88,10 @@ public class StatusStrip : ToolStripBase {
     }
   }
 
+  /// <summary>The square the resize grip takes at the right end of the strip, in strip coordinates;
+  /// empty while <see cref="SizingGrip"/> is off.</summary>
+  public Rectangle SizeGripBounds => this.SizingGrip ? new(Math.Max(0, this.Width - GripSize), 0, Math.Min(GripSize, this.Width), this.Height) : Rectangle.Empty;
+
   /// <summary>Whether the resize grip is painted in the bottom-right corner.</summary>
   public bool SizingGrip {
     get => field;

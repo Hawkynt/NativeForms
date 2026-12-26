@@ -433,6 +433,13 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
     };
   }
 
+  /// <summary>Highlights <paramref name="item"/> (<see cref="ToolStripItem.Select"/>); a strip without
+  /// a highlight ignores it.</summary>
+  internal virtual void SelectItem(ToolStripItem item) { }
+
+  /// <summary>The size the strip measures <paramref name="item"/> at (<see cref="ToolStripItem.GetPreferredSize"/>).</summary>
+  internal virtual Size PreferredSizeOf(ToolStripItem item) => item.Size;
+
   /// <summary>Where the last layout pass put <paramref name="item"/>.</summary>
   internal virtual ToolStripItemPlacement ItemPlacement(ToolStripItem item)
       => item.Available ? ToolStripItemPlacement.Main : ToolStripItemPlacement.None;

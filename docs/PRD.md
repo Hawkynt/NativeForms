@@ -1585,6 +1585,12 @@ strategy (may differ per platform; note exceptions inline).
           (`Show(Point)`, `Show(Point, direction)`, `Show(int, int)`, on its owner item's form or the active one),
           at client coordinates (`Show(Control, int, int)`), again where it last was (`Show()`), and `Visible`
           reads and sets whether it is open
+    - [x] Runtime members converted code calls (#761): item `Invalidate()`/`Invalidate(Rectangle)` (the
+          slot on the strip), `Select()` (keyboard-style highlight, `SelectedChanged`), `GetPreferredSize`
+          (the strip's measured size); `ToolStripControlHost.Focused`, `OnSubscribeControlEvents`/
+          `OnUnsubscribeControlEvents` (constructor / `Dispose`); `ToolStripDropDownItem.HasDropDown` and
+          an overridable `CreateDefaultDropDown`; a settable `ToolStripDropDown.OwnerItem`; settable
+          `ArrowRectangle`/`Direction` on the arrow args; `StatusStrip.SizeGripBounds`
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on

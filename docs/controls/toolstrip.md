@@ -245,6 +245,13 @@ strip.Items.Add(new ToolStripControlHost(zoom) { HostWidth = 90 });
 `Focus()` focuses the hosted control, and the host forwards its `TextChanged`, `KeyDown`, `KeyUp`,
 `KeyPress`, `Enter`, `Leave`, `GotFocus`, `LostFocus`, `Validating` and `Validated` events (the sender
 is the hosted control) and its `CausesValidation`.
+`Focused` reports the hosted control's focus. A derived host hooks its control's own events in
+`OnSubscribeControlEvents` (called from the constructor) and unhooks them in `OnUnsubscribeControlEvents`
+(called from `Dispose()`, which then disposes the control).
+
+An item's `Invalidate()` repaints its slot, `Select()` highlights it as the keyboard would, and
+`GetPreferredSize(Size)` returns the size the strip measures it at. A drop-down item's `HasDropDown`
+tells whether its drop-down exists yet; override `CreateDefaultDropDown()` to open your own kind.
 
 ### ToolStripComboBox and ToolStripTextBox
 
