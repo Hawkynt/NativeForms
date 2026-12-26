@@ -1579,6 +1579,10 @@ strategy (may differ per platform; note exceptions inline).
         an item added to another strip moves there
     - [x] The importer maps every member above (`WinFormsMapping`; `AllowClickThrough` dropped because every
           backend's canvas takes the first click) and the designer replays the item settings inside a strip
+    - [x] Item members around the settings (#761): `ResetBackColor`/`ForeColor`/`Font`/`Image`/`DisplayStyle`/
+          `Margin`/`Padding`/`RightToLeft`/`TextDirection`, overridable `DefaultMargin`/`DefaultPadding`,
+          `CanSelect` (not a separator, not a plain label), `GetCurrentParent()`/`Parent`, `OnParentChanged`,
+          `ShowKeyboardCues`, and `DismissWhenClicked` (an item that returns false keeps its menu open)
     - [x] Item geometry for converted code (#761): `Width`/`Height` (the slot once laid out, else `Size`; setting
           them sets `Size`), `ContentRectangle` (inside the two-pixel edge, in item coordinates as in WinForms),
           `IsOnDropDown` (in a drop-down or the overflow) and `IsOnOverflow`; a drop-down opens at a screen point

@@ -25,7 +25,7 @@ public abstract partial class ToolStripItem {
     public Color ImageTransparentColor;
     public Font? Font;
     public Padding? Margin;
-    public Padding Padding;
+    public Padding? Padding;
     public MergeAction MergeAction;
     public int MergeIndex = -1;
     public ToolStripTextDirection TextDirection;
@@ -253,7 +253,7 @@ public abstract partial class ToolStripItem {
   /// item already spaces a toolbar the way the platform does.
   /// </summary>
   public Padding Margin {
-    get => _settings?.Margin ?? default;
+    get => _settings?.Margin ?? this.DefaultMargin;
     set {
       if (value == this.Margin)
         return;
@@ -265,7 +265,7 @@ public abstract partial class ToolStripItem {
 
   /// <summary>Extra space inside the item, around its image and text, on top of the standard button padding.</summary>
   public Padding Padding {
-    get => _settings?.Padding ?? default;
+    get => _settings?.Padding ?? this.DefaultPadding;
     set {
       if (value == this.Padding)
         return;

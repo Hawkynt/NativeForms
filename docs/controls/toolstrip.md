@@ -97,6 +97,10 @@ described on the [`MenuStrip`](menustrip.md) page.
 | `Visible` | `bool` | | `Available` while the strip is visible; `false` while the strip is hidden. Setting it sets `Available`. |
 | `Owner`, `OwnerItem` | `IToolStrip?`, `ToolStripItem?` (get) | | The strip or drop-down holding the item, and the item whose drop-down that is. `OwnerChanged` follows. |
 | `Selected`, `Pressed` | `bool` (get) | | Whether the pointer is over the item, and whether it is held down. `SelectedChanged` follows. |
+| `CanSelect` | `bool` (get, virtual) | `true` | Whether the item can take the highlight: `false` for a separator and a label that is not a link. |
+| `GetCurrentParent()` | `ToolStripBase?` | | The strip the item is on; `null` in a drop-down or detached. A derived item hears of a move in `OnParentChanged(old, new)`. |
+| `Reset…()` | method | | `ResetBackColor`, `ResetForeColor`, `ResetFont`, `ResetImage`, `ResetDisplayStyle`, `ResetMargin`, `ResetPadding`, `ResetRightToLeft`, `ResetTextDirection` put a setting back to its default; a derived item sets those of margin and padding with `DefaultMargin`/`DefaultPadding`. |
+| `DismissWhenClicked` | `bool` (protected, virtual) | `true` | Whether a click in a drop-down closes the menu; override to keep it open. |
 | `MergeAction`, `MergeIndex` | `MergeAction`, `int` | `Append`, `-1` | How `ToolStripManager.Merge` treats the item. |
 | `CommandParameter` | `object?` | `null` | Passed to the `Command`'s `CanExecute`/`Execute`. `CommandChanged`, `CommandParameterChanged`, `CommandCanExecuteChanged` follow. |
 | `AccessibleName`, `AccessibleDescription`, `AccessibleRole` | | | The accessibility overrides; `QueryAccessibilityHelp` lets a handler supply help. |

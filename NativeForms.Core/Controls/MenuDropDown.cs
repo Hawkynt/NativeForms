@@ -584,7 +584,8 @@ internal sealed class MenuDropDown {
       level.OwnerItem?.RaiseDropDownItemClicked(clicked);
     }
 
-    this.CloseAll(ToolStripDropDownCloseReason.ItemClicked);
+    if (item.DismissWhenClicked)
+      this.CloseAll(ToolStripDropDownCloseReason.ItemClicked);
     item.PerformClick();
     this.Refit();
   }

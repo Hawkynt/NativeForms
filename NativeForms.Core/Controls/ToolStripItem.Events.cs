@@ -275,7 +275,10 @@ public abstract partial class ToolStripItem {
   /// <summary>Whether a <see cref="Paint"/> handler listens.</summary>
   internal bool WantsPaint => _events?[_paintEvent] is not null;
 
-  internal void RaiseOwnerChanged() => this.OnOwnerChanged(EventArgs.Empty);
+  internal void RaiseOwnerChanged(IToolStrip? before) {
+    this.OnParentChanged(before as ToolStripBase, this.Owner as ToolStripBase);
+    this.OnOwnerChanged(EventArgs.Empty);
+  }
   internal void RaiseSelectedChanged() => this.OnSelectedChanged(EventArgs.Empty);
   internal void RaiseLocationChanged() => this.OnLocationChanged(EventArgs.Empty);
   internal void RaiseDoubleClick() => this.OnDoubleClick(EventArgs.Empty);
