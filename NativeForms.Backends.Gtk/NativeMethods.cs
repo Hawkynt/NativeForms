@@ -158,6 +158,10 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_window_unmaximize(nint window);
 
+  /// <summary>Whether the window takes the input focus when it is mapped.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_window_set_focus_on_map(nint window, int setting);
+
   /// <summary>Asks the window manager to keep the window above all normal windows.</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_window_set_keep_above(nint window, int setting);
