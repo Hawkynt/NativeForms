@@ -188,6 +188,11 @@ public sealed partial class WinFormsMapping {
         ..Same("Click", "EnabledChanged", "TextChanged", "VisibleChanged"),
         ..Same("BackColorChanged", "CommandCanExecuteChanged", "CommandChanged", "CommandParameterChanged", "DisplayStyleChanged", "DoubleClick", "ForeColorChanged", "LocationChanged", "OwnerChanged", "Paint", "QueryAccessibilityHelp", "RightToLeftChanged", "SelectedChanged"),
         ..Same("MouseDown", "MouseEnter", "MouseHover", "MouseLeave", "MouseMove", "MouseUp"),
+        ..Same("BindingContextChanged"),
+      ],
+      Methods = [
+        SameWith("DataBindings.Add", DataBindingsNote),
+        ..Same("DataBindings.Clear", "DataBindings.Remove"),
       ],
     },
     Map("ToolStripDropDownItem", "ToolStripItem", "ToolStripDropDownItem") with {

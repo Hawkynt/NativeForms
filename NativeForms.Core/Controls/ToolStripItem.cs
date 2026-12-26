@@ -13,7 +13,16 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 public abstract partial class ToolStripItem {
   /// <summary>The collection currently holding this item, or <see langword="null"/> while detached.</summary>
-  internal ToolStripItemCollection? Collection { get; set; }
+  internal ToolStripItemCollection? Collection {
+    get;
+    set {
+      if (ReferenceEquals(field, value))
+        return;
+
+      field = value;
+      this.OnCollectionChangedForBindings();
+    }
+  }
 
   /// <summary>The caption. <c>&amp;</c> marks the following character as the mnemonic
   /// (<c>&amp;&amp;</c> escapes a literal ampersand).</summary>

@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms;
 // without a parent (a form, or a control not added yet) makes one for itself, which it gives up for the
 // parent's once it is added. Bindings follow such a change: when a control joins or leaves a parent while
 // anything listens (a binding, or a BindingContextChanged handler), the subtree is told.
-public abstract partial class Control {
+public abstract partial class Control : IBindableComponent {
   private static readonly object _dataBindingsKey = new();
   private static readonly object _bindingContextKey = new();
   private static readonly object _implicitBindingContextKey = new();
@@ -89,6 +89,9 @@ public abstract partial class Control {
   protected virtual void OnBindingContextChanged(EventArgs e) => this.RaiseEvent(_bindingContextChangedEvent, e);
 
   internal static void RetainBindingContextListener() => ++_bindingContextListeners;
+
+  /// <summary>Whether a parent change has anybody to tell: a binding, or a <c>BindingContextChanged</c> handler, of a control or a strip item.</summary>
+  internal static bool HasBindingContextListeners => _bindingContextListeners > 0;
 
   internal static void ReleaseBindingContextListener() => --_bindingContextListeners;
 

@@ -72,6 +72,8 @@ described on the [`MenuStrip`](menustrip.md) page.
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `Name` | `string` | `""` | The key the collection lookups use. |
+| `DataBindings` | `ControlBindingsCollection` | empty | The item's simple data bindings, as a control's (see [MVVM](../mvvm.md)); made on first use. |
+| `BindingContext` | `BindingContext?` | the strip's | The currencies the bindings follow: set here, else the strip's (a drop-down's items: the owning item's); an item on no strip makes its own. Raises `BindingContextChanged`. |
 | `DisplayStyle` | `ToolStripItemDisplayStyle` | `ImageAndText` | `None`, `Text`, `Image` or `ImageAndText`. With `Image` the caption becomes the tooltip (`AutoToolTip`). `DisplayStyleChanged` follows. |
 | `Alignment` | `ToolStripItemAlignment` | `Left` | `Right` lays the item out from the far end of the bar (status strips: right of every spring). |
 | `ImageAlign`, `TextAlign` | `ContentAlignment` | `MiddleCenter` | Where the icon and caption sit in the item. |

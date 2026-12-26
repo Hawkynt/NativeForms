@@ -30,17 +30,18 @@ public class BindingsCollection : IReadOnlyList<Binding> {
 }
 
 /// <summary>
-/// The <see cref="Binding"/>s of one control: <see cref="Control.DataBindings"/>. Adding a binding binds it, and
-/// removing it lets the control and the data source go.
+/// The <see cref="Binding"/>s of one control or strip item: <see cref="Control.DataBindings"/>,
+/// <see cref="ToolStripItem.DataBindings"/>. Adding a binding binds it, and removing it lets the component and the
+/// data source go.
 /// </summary>
 public class ControlBindingsCollection : BindingsCollection {
-  internal ControlBindingsCollection(Control control) => this.Control = control;
+  internal ControlBindingsCollection(IBindableComponent component) => this.BindableComponent = component;
 
-  /// <summary>The control the bindings belong to.</summary>
-  public Control Control { get; }
+  /// <summary>The control or strip item the bindings belong to.</summary>
+  public IBindableComponent BindableComponent { get; }
 
-  /// <summary>The control the bindings belong to; the Windows Forms name for <see cref="Control"/>.</summary>
-  public Control BindableComponent => this.Control;
+  /// <summary>The control the bindings belong to; <see langword="null"/> for a strip item's.</summary>
+  public Control? Control => this.BindableComponent as Control;
 
   /// <summary>When the bindings <see cref="Add(string, object?, string?, bool, DataSourceUpdateMode?, object?, string, IFormatProvider?)"/> makes write back, unless it is told.</summary>
   public DataSourceUpdateMode DefaultDataSourceUpdateMode { get; set; } = DataSourceUpdateMode.OnValidation;
@@ -60,12 +61,12 @@ public class ControlBindingsCollection : BindingsCollection {
   /// <exception cref="ArgumentException">The control property is bound already, the binding belongs to another control, or a name does not resolve.</exception>
   public void Add(Binding binding) {
     ArgumentNullException.ThrowIfNull(binding);
-    if (binding.Control is not null)
+    if (binding.BindableComponent is not null)
       throw new ArgumentException("This binding belongs to a control already; remove it there first.", nameof(binding));
     if (this[binding.PropertyName] is not null)
       throw new ArgumentException($"The property '{binding.PropertyName}' is bound already; remove that binding first.", nameof(binding));
 
-    binding.Attach(this.Control);
+    binding.Attach(this.BindableComponent);
     this.AddCore(binding);
   }
 

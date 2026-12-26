@@ -402,6 +402,13 @@ binds a `DataTable` column, or any class, with no lookup at run time — and whe
 project's classes on the path `[Bindable]` (and partial). A name that resolves nowhere throws
 `ArgumentException` at the `Add` that named it.
 
+A strip item is a bindable component too (`IBindableComponent`, as in Windows Forms):
+`saveButton.DataBindings.Add("Enabled", document, "IsDirty")`. It binds `Text`, `Enabled`, `Visible`, `Tag`,
+`BackColor`, `ForeColor`, `Image`, `ToolTipText`, `Checked`/`CheckState` (buttons and menu items),
+`SelectedIndex`/`SelectedItem` (`ToolStripComboBox`) and `Value` (`ToolStripProgressBarItem`) by name, and follows
+the `BindingContext` of its strip (a drop-down's items that of the owning item); as in Windows Forms it is never
+validated, so `OnValidation` writes back only through `WriteValue`.
+
 ## Worked example
 
 The demo's bound counter, self-contained: `CounterViewModel` from above plus the form that binds to
