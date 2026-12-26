@@ -2189,7 +2189,8 @@ available, the report flags the reduced accuracy of name-based mapping.
 
 The converter registers all three backends, translates designer fields, events, component cleanup,
 fonts, enums, invocations and `DataBindings.Add`/`new Binding` (a typed `Bind` on a known observable
-source, compiled members where the item type is known, `[Bindable]` on the project's classes otherwise). It converts
+source, compiled members where the item type is known — passed as `memberPath:`/`propertyMember:` arguments where
+the returned binding is used as a value — `[Bindable]` on the project's classes otherwise). It converts
 table coordinates, grid columns, unbound rows and data tables. Check custom column selectors,
 virtual grids and third-party themes in the report. The initial compiler check runs the
 toolkit's source generators the converted build runs, over the project's `AdditionalFiles`: a form's

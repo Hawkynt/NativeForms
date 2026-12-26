@@ -43,7 +43,7 @@ public class ControlBindingsCollection : BindingsCollection {
   /// <summary>The control the bindings belong to; <see langword="null"/> for a strip item's.</summary>
   public Control? Control => this.BindableComponent as Control;
 
-  /// <summary>When the bindings <see cref="Add(string, object?, string?, bool, DataSourceUpdateMode?, object?, string, IFormatProvider?)"/> makes write back, unless it is told.</summary>
+  /// <summary>When the bindings <see cref="Add(string, object?, string?, bool, DataSourceUpdateMode?, object?, string, IFormatProvider?, IReadOnlyList{BindableMember}?, BindableMember?)"/> makes write back, unless it is told.</summary>
   public DataSourceUpdateMode DefaultDataSourceUpdateMode { get; set; } = DataSourceUpdateMode.OnValidation;
 
   /// <summary>The binding of the control property <paramref name="propertyName"/> (matched ignoring case), or <see langword="null"/>.</summary>
@@ -83,6 +83,9 @@ public class ControlBindingsCollection : BindingsCollection {
   /// <param name="nullValue">What the control shows for a null value.</param>
   /// <param name="formatString">The format string.</param>
   /// <param name="formatInfo">The culture or provider formatting uses.</param>
+  /// <param name="memberPath">The compiled members of <paramref name="dataMember"/> (<see cref="Binding.MemberPath"/>); <see langword="null"/> to look the names up.</param>
+  /// <param name="propertyMember">The compiled control property (<see cref="Binding.PropertyMember"/>); <see langword="null"/> to look it up.</param>
+  /// <remarks>The compiled members are what the WinForms importer passes where the returned binding is used as a value.</remarks>
   /// <exception cref="ArgumentException">The property is bound already, or a name does not resolve.</exception>
   public Binding Add(
       string propertyName,
@@ -92,8 +95,13 @@ public class ControlBindingsCollection : BindingsCollection {
       DataSourceUpdateMode? updateMode = null,
       object? nullValue = null,
       string formatString = "",
-      IFormatProvider? formatInfo = null) {
-    var binding = new Binding(propertyName, dataSource, dataMember, formattingEnabled, updateMode ?? this.DefaultDataSourceUpdateMode, nullValue, formatString, formatInfo);
+      IFormatProvider? formatInfo = null,
+      IReadOnlyList<BindableMember>? memberPath = null,
+      BindableMember? propertyMember = null) {
+    var binding = new Binding(propertyName, dataSource, dataMember, formattingEnabled, updateMode ?? this.DefaultDataSourceUpdateMode, nullValue, formatString, formatInfo) {
+      MemberPath = memberPath,
+      PropertyMember = propertyMember,
+    };
     this.Add(binding);
     return binding;
   }
