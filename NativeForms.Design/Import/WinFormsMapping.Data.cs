@@ -1824,6 +1824,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("ToolStripItemOverflow", "ToolStripItemOverflow", "Never", "Always", "AsNeeded"),
     EnumMap("ToolStripLayoutStyle", "ToolStripLayoutStyle", "StackWithOverflow", "HorizontalStackWithOverflow", "VerticalStackWithOverflow", "Flow", "Table"),
     EnumMap("ToolStripRenderMode", "ToolStripRenderMode", "Custom=ManagerRenderMode", "System", "Professional", "ManagerRenderMode"),
+    EnumMap("ToolStripManagerRenderMode", "ToolStripRenderMode", "Custom", "System", "Professional"),
     EnumMap("ToolStripTextDirection", "ToolStripTextDirection", "Inherit", "Horizontal", "Vertical90", "Vertical270"),
     EnumMap("ToolStripDropDownDirection", "ToolStripDropDownDirection", "AboveLeft", "AboveRight", "BelowLeft", "BelowRight", "Left", "Right", "Default"),
     EnumMap("ToolStripStatusLabelBorderSides", "ToolStripStatusLabelBorderSides", "None", "Left", "Top", "Right", "Bottom", "All"),

@@ -1512,6 +1512,10 @@ strategy (may differ per platform; note exceptions inline).
           `RenderMode`, `RendererChanged`; merging follows the WinForms rules (`MergeAction` `Append`, `Insert`,
           `Replace`, `Remove`, `MatchOnly` matched by text then `MergeIndex`, recursing into drop-downs) and
           works between any two `IToolStrip`s that allow it, `ToolStripDropDown` included
+      - [x] By name and by rule (#761): `FindToolStrip` (a strip on an open form, nested ones too), `Merge(source,
+            targetName)` and `RevertMerge(targetName)`, `IsValidShortcut` (WinForms' rule), `IsShortcutDefined` (menu
+            items of open forms, drop-downs included), `VisualStylesEnabled` (kept, announced, always the theme
+            look); `ToolStripBase.Orientation`; WinForms' `ToolStripManagerRenderMode` imports as `ToolStripRenderMode`
     - [x] `IGraphics.DrawTextRotated` for `Vertical90`/`Vertical270` text (Win32 escapement font, Cairo and
           CoreGraphics rotation; a level fallback for other surfaces)
   - [x] Item appearance and events (#460): `DisplayStyle`, `Alignment`, `ImageAlign`/`TextAlign`/

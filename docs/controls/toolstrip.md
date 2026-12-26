@@ -130,6 +130,11 @@ ToolStripManager.Merge(childMenu, parentMenu);   // child items move into the pa
 ToolStripManager.RevertMerge(parentMenu);        // every merge undone, items back home
 ```
 
+`FindToolStrip(name)` finds a strip on an open form by its `Name`, and `Merge(source, targetName)` /
+`RevertMerge(targetName)` merge into it by name. `IsValidShortcut(keys)` applies WinForms' rule (Delete, Insert and the
+function keys alone, any other key with Control or Alt) and `IsShortcutDefined(keys)` tells whether a menu item of an
+open form already uses the chord. A strip's `Orientation` is `Vertical` while it lays its items out in a column.
+
 `Merge(source, target)` follows each source item's `MergeAction`: `Append` adds it at the end, `Insert`
 puts it at `MergeIndex`, `Replace` swaps it for the matching target item, `Remove` takes the match
 out, `MatchOnly` merges only its drop-down items into the match. Items match by text (ignoring case and
