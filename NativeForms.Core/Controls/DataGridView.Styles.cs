@@ -393,7 +393,7 @@ public partial class DataGridView {
 
   /// <summary>A cell's style resolved through the whole chain except the theme: cell, row level, column, grid.</summary>
   private DataGridViewCellStyle CellStyle(DataGridViewColumn column, object? item, in DataGridViewCellStyle rowLevel) {
-    var cell = column.CellStyleSelector?.Invoke(item) ?? default;
+    var cell = this.OwnCellStyle(column, item);
     return cell.InheritFrom(rowLevel).InheritFrom(column.DefaultCellStyle).InheritFrom(this.DefaultCellStyle);
   }
 

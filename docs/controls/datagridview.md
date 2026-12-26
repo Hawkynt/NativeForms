@@ -171,7 +171,9 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnMinimumWidthChanged`, `ColumnSortModeChanged`, `ColumnToolTipTextChanged` | Raised after the column's matching setting took a different value; carry `Column`. |
 | `AutoSizeColumnModeChanged` | Raised after a column's `AutoSizeMode` changed; carries `Column` and `PreviousMode`. |
 | `ColumnStateChanged` | Raised after a column's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed; carries `Column` and `StateChanged`. |
-| `RowDefaultCellStyleChanged`, `RowErrorTextChanged`, `RowHeightChanged` | Raised after a row's `DefaultCellStyle`, `ErrorText` or `Height` (set, dragged or sized to its contents) changed; carry `RowIndex` and `Item`. |
+| `RowDefaultCellStyleChanged`, `RowErrorTextChanged`, `RowHeightChanged`, `RowContextMenuStripChanged` | Raised after a row's `DefaultCellStyle`, `ErrorText`, `Height` (set, dragged or sized to its contents) or `ContextMenuStrip` changed; carry `RowIndex` and `Item`. |
+| `CellStyleChanged`, `CellErrorTextChanged`, `CellToolTipTextChanged`, `CellContextMenuStripChanged` | Raised after a cell's own `Style`, `ErrorText`, `ToolTipText` or `ContextMenuStrip` changed; carry `RowIndex` and `ColumnIndex`. |
+| `CellStateChanged` | Raised after a cell's own `ReadOnly` changed; carries `Cell` and `StateChanged`. |
 | `RowStateChanged` | Raised after a row's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed; carries `Row` and `StateChanged`. Freezing or thawing a row raises it for every row that changes with it. |
 | `CellParsing` | Raised after `CellValidating` accepted a text or masked-text edit, before it is stored; set `ParsingApplied` to store the converted `Value` through `ValueSetter`. |
 | `CellValidated` | Raised after an edit passed `CellValidating` and was stored, before `CellEndEdit`. |
@@ -647,7 +649,16 @@ with it when it is removed — and made only for a row that is given one: `Heigh
 the user drags it to is the same setting), `Visible` (a hidden row takes no space, as with `RowHiddenSelector`),
 `ReadOnly` (reads `true` on a read-only grid), `Resizable` (`NotSet` follows `AllowUserToResizeRows`), `ErrorText`
 (before `RowErrorTextSelector`), `Tag`, and `DefaultCellStyle`, the row level of the style chain over
-`RowStyleSelector` — a value, so assign a changed copy. The new row has no item and takes none of them.
+`RowStyleSelector` — a value, so assign a changed copy — and `ContextMenuStrip` (see below). The new row has no
+item and takes none of them.
+
+A cell view carries the cell's own settings the same way, kept with the row item and the column and made only for a
+cell that is given one: `Style`, the top of the style chain over the column's `CellStyleSelector` (a value: assign a
+changed copy); `ErrorText`, before the column's `ErrorTextSelector`; `ToolTipText`, before its `TooltipSelector`;
+`ReadOnly`, which sets the cell's own and reads `true` as well in a read-only grid, column or row; `Tag`; and
+`ContextMenuStrip`. A right-click raises `CellContextMenuStripNeeded` starting from the cell's menu, then
+`RowContextMenuStripNeeded` starting from the row's, then opens the column's, then the grid's. A grid whose cells
+have no settings of their own pays one flag test per painted cell.
 
 `Frozen` pins rows under the column headers as WinForms does: freezing a row freezes every row above it, thawing
 one thaws every row below it, counted in display order (so a sort leaves the leading rows frozen, whichever items
@@ -753,11 +764,11 @@ display rows with a stripe derived from the theme, so it stays subtle in a dark 
 The grid keeps the WinForms *shape* — columns, cell events, in-place editing, header sort — but its
 data model is deliberately different, in service of trim-safety and constant memory:
 
-- **No `Rows` collection, no cell objects.** Rows are your own objects in `Items`
+- **No row or cell objects.** Rows are your own objects in `Items`
   (`ObservableList<object?>`); every cell reads and writes through the column's selector/setter
-  lambdas. There are no `DataGridViewRow`/`DataGridViewCell` instances to index, style or tag: a
-  row's style comes from `RowStyleSelector`, a cell's from `CellStyleSelector`, and `RowTemplate` is
-  a `DataGridViewRowTemplate` holding the height and a style for every row.
+  lambdas. `Rows`, `Cells` and `grid[column, row]` hand out views; a row's or cell's own settings are
+  kept with the row item, and the selectors (`RowStyleSelector`, `CellStyleSelector`, …) give the rest.
+  `RowTemplate` is a `DataGridViewRowTemplate` holding the height and a style for every row.
 - **Styles are values.** `DataGridViewCellStyle` is a struct, so `grid.DefaultCellStyle.BackColor = c`
   does not compile; assign a copy (`with { … }`). The importer rewrites the WinForms form. Colours use
   `Color.Empty` for "inherit", and `DataSourceNullValue` does not exist (no data-source write-back).
@@ -772,9 +783,8 @@ data model is deliberately different, in service of trim-safety and constant mem
   selectors and the `…ErrorTextNeeded` events, which fire in every mode, not only virtual or bound.
 - **Selection readout.** `MultiSelect` defaults to `false` (WinForms: `true`; the importer writes `true`
   out where a form leaves it unset, #546). `SelectedRows`, `SelectedCells` and
-  `SelectedColumns` hand out views over the row items rather than the grid's own row and cell objects,
-  so a view has no `Height`, `Style`, `Tag` or `ContextMenuStrip` (the importer reports them), and row
-  header cells copy empty. `DataGridViewColumn.SelectionMode` is unrelated: it governs
+  `SelectedColumns` hand out views over the row items rather than the grid's own row and cell objects;
+  the settings a view carries are kept with the row item, and row header cells copy empty. `DataGridViewColumn.SelectionMode` is unrelated: it governs
   how a `ListBox` cell's *popup* picks.
 - **The new row's item comes from a factory.** Typing into the new row adds the item `NewItemFactory`
   makes, the reflection-free stand-in for WinForms creating it from the data source; an unbound grid
@@ -789,9 +799,9 @@ data model is deliberately different, in service of trim-safety and constant mem
   `CellToolTipTextNeeded`, `CellContextMenuStripNeeded` and `RowContextMenuStripNeeded` are raised for every grid,
   not only for a bound or virtual one.
 - **`ColumnStateChanged` and `RowStateChanged` report `Frozen`, `ReadOnly`, `Resizable` and `Visible`**; selecting a
-  column or a row raises `SelectionChanged` only. The grid keeps no cell or header cell objects, so the cells'
-  `…Changed` events, `CellStateChanged`, `ColumnHeaderCellChanged` and `RowHeaderCellChanged` are not raised, nor
-  `RowUnshared`. A virtual grid gives every row `RowHeight` and stores each edit through `CellValuePushed`, so it
+  column or a row raises `SelectionChanged` only; `CellStateChanged` reports a cell's own `ReadOnly`. The grid keeps
+  no header cell objects, so `ColumnHeaderCellChanged` and `RowHeaderCellChanged` are not raised, nor `RowUnshared`;
+  a style is a value assigned whole, so `CellStyleContentChanged` is not raised either. A virtual grid gives every row `RowHeight` and stores each edit through `CellValuePushed`, so it
   raises no `RowHeightInfoNeeded`/`RowHeightInfoPushed` or `RowDirtyStateNeeded`.
 - **The paint events draw on the toolkit's `IGraphics`**, not on a GDI+ `Graphics`, and their `ClipBounds` is the
   cell's or the rows' area rather than the invalidated rectangle. A header cell's `PaintBackground` and `PaintContent`

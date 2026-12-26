@@ -270,14 +270,14 @@ public partial class DataGridView {
 
   /// <summary>Whether a column's cells may carry error text at all, so the paint path asks nothing otherwise.</summary>
   private bool MayHaveCellErrors(DataGridViewColumn column)
-      => column.ErrorTextSelector is not null || this.GetHandler(_cellErrorTextNeededEvent) is not null;
+      => column.ErrorTextSelector is not null || this.GetHandler(_cellErrorTextNeededEvent) is not null || (_rowState?.AnyCellSettings ?? false);
 
   /// <summary>Whether rows may carry error text at all.</summary>
   private bool MayHaveRowErrors => _pipeline?.RowErrorTextSelector is not null || this.GetHandler(_rowErrorTextNeededEvent) is not null
       || (_rowState?.AnyErrorText ?? false);
 
   private string CellErrorText(DataGridViewColumn column, object? item, int rowIndex, int columnIndex) {
-    var text = column.ErrorTextSelector?.Invoke(item);
+    var text = this.OwnCellErrorText(column, item) ?? column.ErrorTextSelector?.Invoke(item);
     if (this.GetHandler(_cellErrorTextNeededEvent) is null)
       return text ?? string.Empty;
 

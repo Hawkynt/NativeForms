@@ -762,7 +762,8 @@ public partial class DataGridView : OwnerDrawnControl {
   /// or the column's per-cell predicate) makes the cell read-only, matching WinForms semantics.
   /// </summary>
   public bool IsCellReadOnly(object? rowItem, DataGridViewColumn column)
-      => this.ReadOnly || column.ReadOnly || (column.ReadOnlyCellSelector?.Invoke(rowItem) ?? false) || this.IsRowReadOnly(rowItem);
+      => this.ReadOnly || column.ReadOnly || (column.ReadOnlyCellSelector?.Invoke(rowItem) ?? false) || this.IsRowReadOnly(rowItem)
+         || this.IsCellOwnReadOnly(column, rowItem);
 
   /// <summary>The tooltip text the column's <see cref="DataGridViewColumn.TooltipSelector"/> yields
   /// for the given cell, or <see langword="null"/>. Indices are model (Items/Columns) indices.</summary>
@@ -784,7 +785,7 @@ public partial class DataGridView : OwnerDrawnControl {
     if (imageIndex >= 0 && column.ImageTooltipSelector is { } perImage && perImage(item, imageIndex) is { } text)
       return text;
 
-    return this.ToolTipThroughEvent(columnIndex, rowIndex, column.TooltipSelector?.Invoke(item));
+    return this.ToolTipThroughEvent(columnIndex, rowIndex, this.OwnCellToolTipText(column, item) ?? column.TooltipSelector?.Invoke(item));
   }
 
   /// <summary>The index of the icon under a point inside a <see cref="DataGridViewColumnKind.MultiImage"/>
@@ -2908,7 +2909,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Paints one data cell according to its column's <see cref="DataGridViewColumnKind"/>.</summary>
   private void PaintCell(IGraphics g, ITheme theme, DataGridViewColumn column, object? item, int modelIndex, Rectangle bounds, bool selected,
       in DataGridViewCellStyle rowLevel, Color rowFill) {
-    var cellStyle = column.CellStyleSelector?.Invoke(item) ?? default;
+    var cellStyle = this.OwnCellStyle(column, item);
     var style = this.PaintStyleOf(column, item, modelIndex, cellStyle, rowLevel);
     this.PaintCell(g, theme, column, item, modelIndex, bounds, selected, cellStyle, style, rowFill, CellFill.WhereItDiffers, withContent: true);
   }

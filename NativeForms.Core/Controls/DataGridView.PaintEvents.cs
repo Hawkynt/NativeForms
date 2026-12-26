@@ -152,7 +152,7 @@ public partial class DataGridView {
   /// <summary>Raises <see cref="CellPainting"/> for a data cell, then paints it unless the handler did.</summary>
   private void PaintDataCellThroughEvent(IGraphics g, DataGridViewColumn column, int columnIndex, object? item, int modelIndex, Rectangle bounds,
       bool rowSelected, bool cellSelected, in DataGridViewCellStyle rowLevel, Color rowFill) {
-    var own = column.CellStyleSelector?.Invoke(item) ?? default;
+    var own = this.OwnCellStyle(column, item);
     var style = this.PaintStyleOf(column, item, modelIndex, own, rowLevel);
     var state = DataGridViewElementStates.Displayed | DataGridViewElementStates.Visible
                 | (rowSelected || cellSelected ? DataGridViewElementStates.Selected : 0)

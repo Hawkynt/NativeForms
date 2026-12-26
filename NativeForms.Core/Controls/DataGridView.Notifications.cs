@@ -184,17 +184,20 @@ public partial class DataGridView {
     if (!this.CellAt(location, out var columnIndex, out var rowIndex, out _))
       return this.ContextMenuStrip;
 
-    ContextMenuStrip? menu = null;
+    var menu = rowIndex >= 0 && columnIndex >= 0 ? this.GetCellViewContextMenuStrip(columnIndex, rowIndex) : null;
     if (this.GetHandler(_cellContextMenuStripNeededEvent) is EventHandler<DataGridViewCellContextMenuStripNeededEventArgs> cellHandler) {
-      var e = new DataGridViewCellContextMenuStripNeededEventArgs(columnIndex, rowIndex);
+      var e = new DataGridViewCellContextMenuStripNeededEventArgs(columnIndex, rowIndex) { ContextMenuStrip = menu };
       cellHandler(this, e);
       menu = e.ContextMenuStrip;
     }
 
-    if (menu is null && rowIndex >= 0 && this.GetHandler(_rowContextMenuStripNeededEvent) is EventHandler<DataGridViewRowContextMenuStripNeededEventArgs> rowHandler) {
-      var e = new DataGridViewRowContextMenuStripNeededEventArgs(rowIndex);
-      rowHandler(this, e);
-      menu = e.ContextMenuStrip;
+    if (menu is null && rowIndex >= 0) {
+      menu = this.GetRowViewContextMenuStrip(rowIndex);
+      if (this.GetHandler(_rowContextMenuStripNeededEvent) is EventHandler<DataGridViewRowContextMenuStripNeededEventArgs> rowHandler) {
+        var e = new DataGridViewRowContextMenuStripNeededEventArgs(rowIndex) { ContextMenuStrip = menu };
+        rowHandler(this, e);
+        menu = e.ContextMenuStrip;
+      }
     }
 
     if (menu is null && columnIndex >= 0)

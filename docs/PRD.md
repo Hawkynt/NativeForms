@@ -1202,7 +1202,10 @@ strategy (may differ per platform; note exceptions inline).
         moves to the first choice starting with the typed text) and the text column's `MaxInputLength` capping its editor
         (#715, `DataGridViewInputLimitsTests`); [x] the image column (#715): kind `Image` shows the cell's value or the
         column's `Image`, laid out by `ImageLayout` (`Normal`, `Stretch`, `Zoom`), a click on it is a content click, and
-        `Description` names it for assistive technology (`DataGridViewImageColumnTests`)
+        `Description` names it for assistive technology (`DataGridViewImageColumnTests`); [x] a cell's own `Style`, `Tag`,
+        `ContextMenuStrip`, `ErrorText`, `ToolTipText` and `ReadOnly` and a row's own `ContextMenuStrip`, kept with the row
+        item, with `CellStyleChanged`, `CellContextMenuStripChanged`, `CellErrorTextChanged`, `CellToolTipTextChanged`,
+        `CellStateChanged` and `RowContextMenuStripChanged` (#715, `DataGridViewCellSettingsTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
