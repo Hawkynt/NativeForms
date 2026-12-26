@@ -178,6 +178,27 @@ internal static unsafe partial class NativeMethods {
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool DestroyIcon(nint hIcon);
 
+  /// <summary>The system's stock icons for <see cref="LoadIconW"/> (<c>IDI_*</c>, WinUser.h).</summary>
+  internal const int IDI_APPLICATION = 32512;
+  internal const int IDI_HAND = 32513;
+  internal const int IDI_QUESTION = 32514;
+  internal const int IDI_EXCLAMATION = 32515;
+  internal const int IDI_ASTERISK = 32516;
+  internal const int IDI_WINLOGO = 32517;
+  internal const int IDI_SHIELD = 32518;
+
+  /// <summary><c>DI_NORMAL</c>: draw an icon with its image and mask.</summary>
+  internal const uint DI_NORMAL = 0x0003;
+
+  /// <summary>Loads a shared icon; with a 0 instance <paramref name="lpIconName"/> is an <c>IDI_*</c> stock icon.</summary>
+  [LibraryImport("user32.dll", EntryPoint = "LoadIconW")]
+  internal static partial nint LoadIconW(nint hInstance, nint lpIconName);
+
+  /// <summary>Draws an icon into a device context, scaled to the given size.</summary>
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool DrawIconEx(nint hdc, int xLeft, int yTop, nint hIcon, int cxWidth, int cyWidth, uint istepIfAniCur, nint hbrFlickerFreeDraw, uint diFlags);
+
   /// <summary>Creates a device-dependent bitmap; used for the monochrome icon mask.</summary>
   [LibraryImport("gdi32.dll", SetLastError = true)]
   internal static partial nint CreateBitmap(int nWidth, int nHeight, uint nPlanes, uint nBitCount, nint lpBits);

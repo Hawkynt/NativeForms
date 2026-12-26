@@ -324,6 +324,11 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       `IImage.TryCopyPixels(Span<int>)` (additive, default `false`) reads an image's pixels back on every backend
       and from a bitmap surface. Pinned by `PatternFillTests` and, on GDI+, Cairo and Core Graphics, by
       `NativePatternFillTests`.
+- [x] `SystemIcons` (#733): `Application`, `Asterisk`, `Error`, `Exclamation`, `Hand`, `Information`, `Question`,
+      `Shield`, `Warning`, `WinLogo` as the platform's own 32-pixel icons through `IPlatformBackend.GetSystemIcon` —
+      Win32 `LoadIconW`/`DrawIconEx`, the GTK icon theme, Cocoa alert and application icons — shared per backend, a
+      themed glyph where the platform has none; mapped from `System.Drawing.SystemIcons` (`SystemIconsTests`, real
+      icons under xvfb, on Windows and on macOS; `WinFormsConversionTests`)
 - [x] Off-screen bitmap surface (#66): `IPlatformBackend.CreateBitmapSurface(width, height,
       background)` returns an `IBitmapSurface` — an `IImage` with an `IGraphics` over a backend bitmap,
       drawn through the ordinary `DrawImage` path and read back with `CopyPixels(Span<int>)` as ARGB

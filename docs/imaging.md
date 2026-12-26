@@ -51,6 +51,24 @@ pictureBox.AnimatedImage = image;   // still or animated
   **grayscale**; re-enabling **resumes exactly where it stopped** (the paused span is excluded from the
   clock — distinct from hiding, which keeps the virtual clock running).
 
+## System icons
+
+`Hawkynt.NativeForms.Drawing.SystemIcons` offers the platform's standard icons as `System.Drawing.SystemIcons` does:
+`Application`, `Error`, `Question`, `Warning`, `Information`, `WinLogo`, `Shield`, and the older names `Asterisk`
+(Information), `Exclamation` (Warning) and `Hand` (Error). Each is an `IImage` of 32 × 32 pixels, loaded once per
+backend and shared, so do not dispose it.
+
+| Backend | Source |
+|---|---|
+| Win32 | `LoadIconW` with the `IDI_*` stock icon, drawn with `DrawIconEx` |
+| GTK | the default icon theme by freedesktop name (`dialog-error`, `dialog-warning`, `dialog-information`, `dialog-question`, `application-x-executable`, `start-here`, `security-high`, with fallbacks) |
+| Cocoa | the application icon, `NSComputer`, and `-[NSWorkspace iconForFileType:]` with the alert type codes `'stop'`, `'caut'`, `'note'`, `'ques'`, `'lock'` |
+
+A backend that has no such icon (`IPlatformBackend.GetSystemIcon` answers `null`) gets a glyph in the colours of the
+owner-drawn message box. An icon is read back by drawing it once over black and once over white, which recovers
+each pixel's coverage, so masked and alpha icons both keep their transparent edge. The import maps
+`System.Drawing.SystemIcons` onto this class.
+
 ## Custom cursors from a `.cur` / `.ani` file
 
 `Cursor.FromBytes` turns image bytes into a custom bitmap pointer and honours a `.cur`'s hotspot; assign

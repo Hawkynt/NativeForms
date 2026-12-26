@@ -370,6 +370,17 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public ICanvasPeer CreateCanvas() => this.Track(this.OfferVirtualFileDrag ? new HeadlessVirtualFileCanvasPeer() : new HeadlessCanvasPeer());
   public IPopupPeer CreatePopup(IWindowPeer? owner) => this.Track(new HeadlessPopupPeer { OwnerWindow = owner });
+  /// <summary>What <see cref="GetSystemIcon"/> answers; <see langword="null"/> (the default) leaves it to the glyph.</summary>
+  public Func<SystemIcon, int, IImage?>? SystemIconFactory { get; set; }
+
+  /// <summary>Every <see cref="GetSystemIcon"/> call, in order.</summary>
+  public List<(SystemIcon Icon, int Size)> SystemIconRequests { get; } = [];
+
+  public IImage? GetSystemIcon(SystemIcon icon, int size) {
+    this.SystemIconRequests.Add((icon, size));
+    return this.SystemIconFactory?.Invoke(icon, size);
+  }
+
   public IImage CreateImage(int width, int height, ReadOnlySpan<int> argb)
       => this.ImageFactory is { } factory ? factory(width, height, argb.ToArray()) : new HeadlessImage(width, height, argb.ToArray());
 

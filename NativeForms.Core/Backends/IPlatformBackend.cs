@@ -137,6 +137,13 @@ public interface IPlatformBackend {
   IImage CreateImage(int width, int height, ReadOnlySpan<int> argb);
 
   /// <summary>
+  /// The platform's own icon for <paramref name="icon"/> at <paramref name="size"/> pixels square — what
+  /// <see cref="Drawing.SystemIcons"/> answers: Win32 <c>LoadIcon</c>, the GTK icon theme, the Cocoa system
+  /// images. <see langword="null"/> where the platform has none; <see cref="Drawing.SystemIcons"/> then draws a glyph.
+  /// </summary>
+  IImage? GetSystemIcon(SystemIcon icon, int size) => null;
+
+  /// <summary>
   /// Creates an off-screen bitmap of <paramref name="width"/> × <paramref name="height"/> pixels, filled
   /// with <paramref name="background"/>, that can be drawn on through
   /// <see cref="IBitmapSurface.Graphics"/>, drawn as an image and read back as ARGB pixels. The surface

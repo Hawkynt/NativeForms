@@ -178,7 +178,15 @@ public sealed partial class CocoaBackend {
 
     var width = (int)CocoaRuntime.SendInteger(representation, CocoaRuntime.sel_registerName("pixelsWide"));
     var height = (int)CocoaRuntime.SendInteger(representation, CocoaRuntime.sel_registerName("pixelsHigh"));
-    if (width <= 0 || height <= 0)
+    return FromCGImage(picture, width, height);
+  }
+
+  /// <summary>
+  /// <paramref name="picture"/> (a <c>CGImage</c>) drawn into a bitmap context of the toolkit's own pixel format at
+  /// <paramref name="width"/> × <paramref name="height"/> and read back with the alpha taken out again.
+  /// </summary>
+  internal static unsafe CocoaImage? FromCGImage(nint picture, int width, int height) {
+    if (picture == 0 || width <= 0 || height <= 0)
       return null;
 
     var space = CocoaNative.CGColorSpaceCreateDeviceRGB();
