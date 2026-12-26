@@ -255,6 +255,13 @@ public abstract class ListControl : OwnerDrawnControl {
     remove => _binding?.Format -= value;
   }
 
+  /// <summary>
+  /// Called when <see cref="SelectedIndex"/> changed, as WinForms' <c>ListControl.OnSelectedIndexChanged</c>: raises
+  /// <see cref="SelectedValueChanged"/> and moves a bound <see cref="BindingSource"/> along. <see cref="ListBox"/> and
+  /// <see cref="ComboBox"/> raise their <c>SelectedIndexChanged</c> first; an override calls the base.
+  /// </summary>
+  protected virtual void OnSelectedIndexChanged(EventArgs e) => this.OnListSelectionChanged();
+
   /// <summary>The selection moved; the subclasses call this from their selection-changed path.</summary>
   private protected void OnListSelectionChanged() => _binding?.OnSelectionChanged();
 }
