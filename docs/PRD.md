@@ -422,6 +422,11 @@ strategy (may differ per platform; note exceptions inline).
 
 ### 7.1 Foundation
 - [x] `Application` (`Run`, `Exit`, backend selection)
+- [x] `Application.Exit` closes the open forms as Windows Forms does (#620): every open form hears
+      `FormClosing` with `CloseReason.ApplicationExitCall` (an MDI container's children first, with
+      `MdiFormClosing`); one cancel keeps them all open and the loop running, and `Exit(CancelEventArgs)`
+      tells the caller. Otherwise every form closes (`FormClosed` with the same reason) and the loop ends.
+      Only the forms of the running loop's backend take part: one a finished loop left open cannot veto.
 - [x] Unhandled UI-thread exceptions (#609): an exception escaping an event handler the loop dispatched
       (a form's `Load` or `Shown`, a window or timer procedure on Win32, a signal or source handler on GTK,
       a callback or posted action on Cocoa) goes to `Application.ThreadException`, or without a subscriber
@@ -3850,6 +3855,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       The tags the converter writes per line follow the repair pass and the C# import through a Myers line
       diff (`LineMatchTests`, `VisualBasicImportTests`, `MigrationReportWindowTests`,
       `WinFormsFallbacksTests`).
+- [x] Visual Basic `End` shuts down in order (#620): it becomes `Application.Exit()` then `Environment.Exit(0)`,
+      so the open forms hear `FormClosing`/`FormClosed` before the process ends; reported as adjusted, with the
+      `Finally` blocks still skipped as in Visual Basic (`VbConversionTests`, `ApplicationExitTests`).
 - [x] WinForms C# conversion (#238, #239). Read designer files and code-behind as a project, keep
       layout and scaling, wire events and components, map grid columns, bind typed source properties
       and register the backends at startup. Check the result with Roslyn and report unsupported APIs.

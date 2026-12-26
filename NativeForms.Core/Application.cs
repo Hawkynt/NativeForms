@@ -235,6 +235,49 @@ public static partial class Application {
 
   private static void OnSystemThemeChanged(object? sender, EventArgs e) => SystemThemeChanged?.Invoke(null, EventArgs.Empty);
 
-  /// <summary>Requests the running message loop to exit.</summary>
-  public static void Exit() => Current?.Quit();
+  /// <summary>
+  /// Closes the open forms and ends the running message loop, as Windows Forms does: every form open on the running
+  /// loop's backend first hears
+  /// <see cref="Form.FormClosing"/> with <see cref="CloseReason.ApplicationExitCall"/>; one cancel keeps them all
+  /// open and the loop running. Otherwise every form closes (<see cref="Form.FormClosed"/>) and the loop ends.
+  /// </summary>
+  public static void Exit() => Exit(null);
+
+  /// <summary>
+  /// Closes the open forms and ends the running message loop like <see cref="Exit()"/>, telling the caller through
+  /// <paramref name="e"/> when a form's <see cref="Form.FormClosing"/> cancelled.
+  /// </summary>
+  /// <param name="e">Set to cancelled when a form kept the application open; may be <see langword="null"/>.</param>
+  public static void Exit(System.ComponentModel.CancelEventArgs? e) {
+    // A FormClosing or FormClosed handler that calls Exit again is already part of this exit.
+    if (Current is not { } backend || _exiting)
+      return;
+
+    _exiting = true;
+    try {
+      // Only the forms of the running loop: one a finished loop (or another backend) left open is not part of
+      // this application run, and its veto would keep this loop going for ever.
+      var open = Form.OpenWindows();
+      var forms = new List<Form>(open.Count);
+      foreach (var form in open)
+        if (ReferenceEquals(form.Backend, backend))
+          forms.Add(form);
+
+      foreach (var form in forms)
+        if (form.VetoesExit()) {
+          if (e is not null)
+            e.Cancel = true;
+          return;
+        }
+
+      foreach (var form in forms)
+        form.CloseForExit();
+      backend.Quit();
+    } finally {
+      _exiting = false;
+    }
+  }
+
+  /// <summary>Whether <see cref="Exit(System.ComponentModel.CancelEventArgs?)"/> is closing the forms.</summary>
+  private static bool _exiting;
 }

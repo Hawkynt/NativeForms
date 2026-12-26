@@ -123,7 +123,7 @@ name the `.vb` line it came from as `convertedFrom`.
 - **XML literals**, XML axis properties and `Imports <xmlns:…>`: no C# counterpart; kept as Visual Basic.
 - **Arrays with a lower bound** other than 0 and `ReDim Preserve` of a multi-dimensional array: kept as
   Visual Basic.
-- **`End`** becomes `Environment.Exit(0)`, which skips `Finally` blocks and form closing.
+- **`End`** becomes `Application.Exit()` then `Environment.Exit(0)`: the open forms close first, so their `FormClosing` and `FormClosed` handlers run; the process then ends even when a form cancelled, and as in Visual Basic the `Finally` blocks of the methods still running do not run.
 - **`Option Explicit Off`**: undeclared variables need declarations.
 - **`My` members** with no counterpart (`My.Computer.Network.DownloadFile`, `My.Computer.Audio`, …) stay as
   Visual Basic. `My.Computer.Registry` becomes `Microsoft.Win32.Registry`, reported as Windows only.

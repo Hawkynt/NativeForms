@@ -98,7 +98,7 @@ public partial class Form : Control {
   /// <summary>
   /// Whether closing this form quits the application's message loop. A single-window program leaves
   /// this alone: it ends with its main window. An application that opens several top-level windows
-  /// clears it on all of them and calls <see cref="Application.Exit"/> when its last window closes,
+  /// clears it on all of them and calls <see cref="Application.Exit()"/> when its last window closes,
   /// so closing any one window closes only that window.
   /// </summary>
   /// <remarks>
@@ -1282,12 +1282,41 @@ public partial class Form : Control {
   }
 
   /// <summary>
+  /// Asks the form whether <see cref="Application.Exit()"/> may close it: an MDI container's children hear
+  /// <see cref="CloseReason.MdiFormClosing"/> first, then the form <see cref="CloseReason.ApplicationExitCall"/>.
+  /// </summary>
+  /// <returns><see langword="true"/> when a handler cancelled.</returns>
+  internal bool VetoesExit() {
+    var args = new FormClosingEventArgs(CloseReason.ApplicationExitCall) { Cancel = this.MdiChildrenVetoClose() };
+    this.OnFormClosing(args);
+    return args.Cancel;
+  }
+
+  /// <summary>Closes the window for <see cref="Application.Exit()"/>, whose veto every form already passed.</summary>
+  internal void CloseForExit() {
+    if (_window is not { } window)
+      return;
+
+    _closeReason = CloseReason.ApplicationExitCall;
+    try {
+      window.Close();
+    } finally {
+      _closeReason = CloseReason.None;
+    }
+  }
+
+  /// <summary>
   /// Runs the <see cref="FormClosing"/> veto for a close the peer announces before committing:
   /// the reason is <see cref="CloseReason.ProgrammaticClosing"/> while a <see cref="Close"/> call
   /// is on the stack, <see cref="CloseReason.UserClosing"/> for a platform-initiated close (the
   /// native close button, Alt+F4). Cancelling keeps the window open.
   /// </summary>
   private void OnPeerCloseRequested(object? sender, System.ComponentModel.CancelEventArgs e) {
+    if (_closeReason == CloseReason.ApplicationExitCall) {
+      _closingReason = CloseReason.ApplicationExitCall;
+      return;
+    }
+
     var args = new FormClosingEventArgs(_closeReason == CloseReason.None ? CloseReason.UserClosing : _closeReason) {
       // An MDI container asks its children first; any one of them can keep it open.
       Cancel = this.MdiChildrenVetoClose(),

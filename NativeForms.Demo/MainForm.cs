@@ -240,7 +240,7 @@ internal sealed partial class MainForm : Form {
 
   /// <summary>
   /// The menu bar: a File menu with icons, shortcut display, a checkable Autosave item and an Exit
-  /// item calling <see cref="Application.Exit"/>, plus a Help menu opening the localized <see cref="AboutForm"/>.
+  /// item calling <see cref="Application.Exit()"/>, plus a Help menu opening the localized <see cref="AboutForm"/>.
   /// </summary>
   private MenuStrip BuildMenuStrip() {
     var strip = new MenuStrip();
