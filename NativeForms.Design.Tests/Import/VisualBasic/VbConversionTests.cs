@@ -357,7 +357,9 @@ internal sealed class VbConversionTests {
     var (cs, report) = VbTestConverter.Convert("Module M\nSub Run()\nOn Error GoTo Failed\nDim x = 1\nExit Sub\nFailed:\nConsole.WriteLine(Err.Description)\nEnd Sub\nEnd Module");
     VbTestConverter.AssertCompiles(cs);
     Assert.That(cs, Does.Contain("catch (Exception ex)"));
-    Assert.That(cs, Does.Contain("Console.WriteLine(ex.Message);"));
+    // Err is the Visual Basic runtime's, set from the exception as Visual Basic does.
+    Assert.That(cs, Does.Contain("ProjectData.SetProjectError(ex);"));
+    Assert.That(cs, Does.Contain("Console.WriteLine(Information.Err().Description);"));
     Assert.That(report.Items.Any(i => i.Item == "On Error GoTo Failed" && i.Line == 3));
   }
 
@@ -365,6 +367,91 @@ internal sealed class VbConversionTests {
   public void On_error_resume_next_wraps_simple_statements() {
     var cs = Method("On Error Resume Next\nConsole.WriteLine(1)\nConsole.WriteLine(2)");
     Assert.That(cs.Split("catch").Length - 1, Is.EqualTo(2));
+  }
+
+  // The expected values come from the same Visual Basic compiled by vbc and run on the Visual Basic runtime.
+
+  [Test]
+  public void On_error_resume_next_reaches_into_ifs_declarations_and_returns_as_Visual_Basic_does() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Public Module M
+          Function Boom() As Boolean
+              Throw New InvalidOperationException("x")
+          End Function
+
+          Public Function Run() As String
+              Dim log As String = ""
+              On Error Resume Next
+              If Boom() Then
+                  log &= "then;"
+              Else
+                  log &= "else;"
+              End If
+              If False Then
+                  log &= "x;"
+              ElseIf Boom() Then
+                  log &= "elseif;"
+              End If
+              If True Then
+                  log &= "a;"
+                  Boom()
+                  log &= "b;"
+              End If
+              Dim n As Integer = CInt("zz")
+              Dim s As String = "q"
+              s = CStr(Boom())
+              log &= "n=" & n & ";s=" & s & ";" & Err.Number
+              Return log
+          End Function
+
+          Public Function Failing() As Boolean
+              Return Fails() Is Nothing
+          End Function
+
+          Function Fails() As String
+              On Error Resume Next
+              Return "x" & Mid("abc", 0, 1)
+          End Function
+      End Module
+      """);
+
+    Assert.Multiple(() => {
+      // An error in a condition goes on into its block; a failed initializer or assignment leaves the old value.
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("then;elseif;a;b;n=0;s=q;5"));
+      // A failed Return goes on to the end of the function, which returns Nothing.
+      Assert.That(VbTestConverter.Run(cs, "M", "Failing"), Is.EqualTo(true));
+      Assert.That(report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
+  [Test]
+  public void On_error_goto_after_declarations_with_an_exit_label_resumed_by_the_handler() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Public Module M
+          Public Function Run() As String
+              Return Count("ab") & " " & Count(Nothing)
+          End Function
+
+          Function Count(s As String) As Integer
+              Dim n As Integer
+              On Error GoTo PROC_ERR
+              n = s.Length
+              n = n * 2
+      PROC_EXIT:
+              Count = n + 1
+              Exit Function
+      PROC_ERR:
+              n = -10 - Err.Number
+              Resume PROC_EXIT
+          End Function
+      End Module
+      """);
+
+    Assert.Multiple(() => {
+      // Err.Number is Visual Basic's own number for the exception: 91 for a NullReferenceException.
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("5 -100"));
+      Assert.That(report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
   }
 
   [Test]

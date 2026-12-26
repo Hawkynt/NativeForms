@@ -128,6 +128,9 @@ internal static class VbRuntime {
         return new(new("DateTime.Today"), ["System"]);
       case "TIMEOFDAY":
         return new(new("DateTime.Now.TimeOfDay"), ["System"], "TimeOfDay is now a TimeSpan.");
+      // Methods of the runtime that Visual Basic calls without parentheses.
+      case "ERR" or "ERL":
+        return new(new("Information." + Canonical(name) + "()"), [VisualBasic]);
     }
     if (ModuleOf.TryGetValue(name, out var module))
       return new(new(module + "." + Canonical(name)), [VisualBasic]);

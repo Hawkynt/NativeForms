@@ -220,8 +220,6 @@ internal sealed partial class VbConverter {
       return new(local.Name);
     if (!callee && _method?.ResultVariable is { } result && identifier.Equals(_method.Name, StringComparison.OrdinalIgnoreCase))
       return new(result);
-    if (identifier.Equals("Err", StringComparison.OrdinalIgnoreCase) && _errObject is not null)
-      return new(_errObject);
 
     if (this.MemberOfScope(identifier) is { } member) {
       var spelled = CSharpWriter.Name(member.Member.Name) + typeArguments;
@@ -313,13 +311,6 @@ internal sealed partial class VbConverter {
         this.Mapped(access, holder, dialog);
         return dialog.Expression;
       }
-      if (holder.Equals("Err", StringComparison.OrdinalIgnoreCase) && _errObject is not null)
-        return identifier.ToUpperInvariant() switch {
-          "DESCRIPTION" => new(_errObject + ".Message"),
-          "NUMBER" => new(_errObject + ".HResult"),
-          "SOURCE" => new(_errObject + ".Source"),
-          _ => throw NotConverted("Err." + identifier, "Err." + identifier + " has no counterpart on the caught exception."),
-        };
       if (holder is "Strings" or "Conversion" or "Interaction" or "Information" or "DateAndTime" or "FileSystem" or "VBMath" or "Financial"
           or "Constants" or "MsgBoxStyle" or "CompareMethod" or "TriState" or "VbStrConv" or "FirstDayOfWeek" or "DateInterval" or "OpenMode" or "AppWinStyle"
           || holder.Equals("Microsoft", StringComparison.Ordinal) && identifier == "VisualBasic")

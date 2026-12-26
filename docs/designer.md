@@ -2138,6 +2138,7 @@ from, and `generate.yml` writes it on main after the landing.
 | `rct2launcher-vb` | [Krutonium/OpenRCT2Launcher](https://github.com/Krutonium/OpenRCT2Launcher/tree/67527903a8c3b98320d03cfc3c9a6b4679975684/Launcher) (MIT) | VB.NET, `Exit Try` in nested blocks, localized resources | 8 forms, build fails |
 | `cncviewer-vb` | [JasonTitcomb/Basic_CNC_Viewer](https://github.com/JasonTitcomb/Basic_CNC_Viewer/tree/b5df3a689fae0908a8df0bc8fce2ecb9d3411c31/CNCViewer) (MIT) | VB.NET, application framework `UnhandledException` | 13 forms, build fails |
 | `basicbrowser-vb` | [Walkman100/BasicBrowser](https://github.com/Walkman100/BasicBrowser/tree/020cf645786f2f6c90bb19d9dc3142332cc140b8) (MIT) | VB.NET, single instance with `StartupNextInstance`, web browser | 1 form, build fails |
+| `terraingen-vb` | [CastelliDevHub/swTerrainGenerator](https://github.com/CastelliDevHub/swTerrainGenerator/tree/765a3c2314a68e2dcd05244ae02ad584532ea1ac) (MIT) | VB.NET, `On Error Resume Next` before declarations with values | 1 form, build fails |
 | `viewport-vb` | [Kya-Erebos/Viewport](https://github.com/Kya-Erebos/Viewport/tree/d78a143dc2e90290b1a389973d2584ef5088cb78) (MIT) | VB.NET, `End` with several forms open | 3 forms, build fails |
 | `gridpainter-vb` | [Tinkerer-Zlosk/Irregular-Grid-Painter](https://github.com/Tinkerer-Zlosk/Irregular-Grid-Painter/tree/e4c71563d81a842c13a2d8d83eb60cf94bf22b1e/src) (MIT) | VB.NET, the obsolete `Form.Closing` event, XML literals | 3 forms, build fails |
 

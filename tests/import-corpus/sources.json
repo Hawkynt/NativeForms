@@ -2702,5 +2702,27 @@
       "src/igpTestPattern.vb": "d972eff2c31f38d5ad8d5189bbb94eeb88ecaa11ed9a52180379423bed688d01"
     },
     "set": "wide"
+  },
+  "CastelliDevHub/swTerrainGenerator": {
+    "commit": "765a3c2314a68e2dcd05244ae02ad584532ea1ac",
+    "license": "MIT",
+    "files": {
+      "LICENSE": "4ca310ea53d0386ceec33578db56cae3328c9838c377fca93bb69b15e131eb91",
+      "My Project/Application.Designer.vb": "035745506c6970901b9ef8ab83b09dd595baed0e221e80c374408425d34f34b8",
+      "My Project/Application.myapp": "07b890a2e0ebd89b34e7f072eed7bd7b0585e37e9adc9a79ab2056145e928e40",
+      "My Project/AssemblyInfo.vb": "b4d81733d72a3d1989b3694f6a74ea9166edbd1aafe4ccec75a831cc94fa11ed",
+      "My Project/Resources.Designer.vb": "bc0e2b8775fc95392a46fa2d90b553618ec1a54000ad304cb4f9137fd4cedca8",
+      "My Project/Resources.resx": "66b5ebd1b0fc73f041ba669ce2184f6f471d5e3524efa34ca31233e9f5395262",
+      "My Project/Settings.Designer.vb": "3d35dd7fdbdfc7b8bc4827b51da07c06ee75b642f731d576d152d7388157ac09",
+      "My Project/Settings.settings": "aee1c3cda12a474a7a8ead292418eb734cde3c4a74a4977e0bb0ed160613a1eb",
+      "app.config": "78199a01cd133afcd32b2d5df860ff87ce47ed22c5d5f3e05ddb33fe80641104",
+      "frmMain.Designer.vb": "2b2d99d09a924579ea52bc8a50082795b703ceecccacfce9e3a2a76bf1866e1f",
+      "frmMain.resx": "76eb0d2af8b41973d83d1c7399e00b00e8766073a10a3f308f3a476792f45646",
+      "frmMain.vb": "fd550e3e109242e41dff62fc361649162daaf4107fe3f579c200a3541640914f",
+      "icon.ico": "c3ce59469f8207463229fb6bde31964116694569c5236dcaac141fa691fcd4f8",
+      "swTerrainGenerator.sln": "48c0d7a769f5cc1ff95020e75f8df3f052d1d36f5dde2253382fe44cb3473b21",
+      "swTerrainGenerator.vbproj": "db57121adc3cd899ea81f4fd6413b54e40c0343174ef624a8df344bc2db69e7c"
+    },
+    "set": "wide"
   }
 }

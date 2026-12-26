@@ -636,7 +636,10 @@ internal sealed partial class VbConverter {
     if (context.ResultVariable is { } result)
       _w.Line((context.ReturnType ?? "object") + " " + result + " = default;");
     _lastLine = _tree.Tokens[node.First].Line;
+    var outerBody = _methodBody;
+    _methodBody = body;
     this.Statements(body);
+    _methodBody = outerBody;
     this.Flush(_tree.Tokens[node.Last].Start);
     if (context.ResultVariable is { } resultValue && !EndsWithJump(body))
       _w.Line("return " + resultValue + ";");

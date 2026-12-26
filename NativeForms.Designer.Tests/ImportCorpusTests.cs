@@ -185,6 +185,7 @@ internal sealed class ImportCorpusTests {
     yield return Wide("rct2launcher-vb", "OpenRCT2Launcher/Launcher/Launcher/Launcher.vbproj"); // VB.NET, Exit Try in nested blocks
     yield return Wide("cncviewer-vb", "Basic_CNC_Viewer/CNCViewer/ViewCNC.vbproj"); // VB.NET, application framework UnhandledException
     yield return Wide("basicbrowser-vb", "BasicBrowser/BasicBrowser.vbproj"); // VB.NET, single instance with StartupNextInstance
+    yield return Wide("terraingen-vb", "swTerrainGenerator/swTerrainGenerator.vbproj"); // VB.NET, On Error Resume Next before declarations with values
     yield return Wide("viewport-vb", "Viewport/Viewport (1.0.0) Revival.vbproj"); // VB.NET, End with several forms open
     yield return Wide("gridpainter-vb", "Irregular-Grid-Painter/src/Patterns.vbproj"); // VB.NET, the obsolete Form.Closing event, XML literals
 
