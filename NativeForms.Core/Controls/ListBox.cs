@@ -134,11 +134,13 @@ public partial class ListBox : ListControl {
     }
   }
 
-  /// <summary>The selected row indices, sorted ascending. Empty for none.</summary>
-  public IReadOnlyList<int> SelectedIndices => _selectedIndices;
+  /// <summary>The selected row indices, sorted ascending; empty for none. <c>Add</c>, <c>Remove</c> and
+  /// <c>Clear</c> select and deselect rows, as WinForms' <c>SelectedIndexCollection</c>.</summary>
+  public SelectedIndexCollection SelectedIndices => this.SelectedItems.Indices;
 
-  /// <summary>The selected items, in index order. A live view over <see cref="SelectedIndices"/>.</summary>
-  public IReadOnlyList<object?> SelectedItems => field ??= new SelectedItemList(this);
+  /// <summary>The selected items, in index order; a live view over <see cref="SelectedIndices"/>. <c>Add</c>,
+  /// <c>Remove</c> and <c>Clear</c> select and deselect them, as WinForms' <c>SelectedObjectCollection</c>.</summary>
+  public SelectedObjectCollection SelectedItems => field ??= new(this);
 
   /// <summary>The first selected item, or <see langword="null"/>.</summary>
   public object? SelectedItem {
@@ -808,15 +810,130 @@ public partial class ListBox : ListControl {
   /// <summary>The edge of the square icon box <see cref="DrawRowContent"/> gives a row of <paramref name="bounds"/>.</summary>
   internal static int RowIconSize(Rectangle bounds) => bounds.Height - 4;
 
-  /// <summary>A live, allocation-free mapping of the selected indices onto their items.</summary>
-  private sealed class SelectedItemList(ListBox owner) : IReadOnlyList<object?> {
-    public int Count => owner._selectedIndices.Count;
+  /// <summary>
+  /// The selected row indices of a <see cref="ListBox"/>, sorted ascending, as WinForms'
+  /// <c>ListBox.SelectedIndexCollection</c>: a live view that selects and deselects rows through <see cref="Add"/>,
+  /// <see cref="Remove"/> and <see cref="Clear"/>. Like WinForms it reports <see cref="IsReadOnly"/>.
+  /// </summary>
+  public sealed class SelectedIndexCollection : IReadOnlyList<int>, ICollection {
+    private readonly ListBox _owner;
 
-    public object? this[int index] => owner.Items[owner._selectedIndices[index]];
+    internal SelectedIndexCollection(ListBox owner) => _owner = owner;
 
+    /// <inheritdoc/>
+    public int Count => _owner._selectedIndices.Count;
+
+    /// <summary>The index of the <paramref name="index"/>-th selected row.</summary>
+    public int this[int index] => _owner._selectedIndices[index];
+
+    /// <summary><see langword="true"/>, as WinForms reports it; <see cref="Add"/> and <see cref="Remove"/> still select.</summary>
+    public bool IsReadOnly => true;
+
+    /// <summary>Whether the row at <paramref name="selectedIndex"/> is selected.</summary>
+    public bool Contains(int selectedIndex) => _owner._selectedIndices.BinarySearch(selectedIndex) >= 0;
+
+    /// <summary>Where <paramref name="selectedIndex"/> stands among the selected rows, or -1 when it is not selected.</summary>
+    public int IndexOf(int selectedIndex) => _owner._selectedIndices.BinarySearch(selectedIndex) is >= 0 and var at ? at : -1;
+
+    /// <summary>Selects the row at <paramref name="index"/>, as <see cref="SetSelected"/>.</summary>
+    public void Add(int index) => _owner.SetSelected(index, true);
+
+    /// <summary>Deselects the row at <paramref name="index"/>; an unselected or unknown row does nothing.</summary>
+    public void Remove(int index) {
+      if (this.Contains(index))
+        _owner.SetSelected(index, false);
+    }
+
+    /// <summary>Deselects every row, as <see cref="ClearSelected"/>.</summary>
+    public void Clear() => _owner.ClearSelected();
+
+    /// <summary>Copies the selected indices into <paramref name="destination"/> from <paramref name="index"/> on.</summary>
+    public void CopyTo(Array destination, int index) {
+      ArgumentNullException.ThrowIfNull(destination);
+      var selected = _owner._selectedIndices;
+      for (var i = 0; i < selected.Count; ++i)
+        destination.SetValue(selected[i], index + i);
+    }
+
+    bool ICollection.IsSynchronized => false;
+
+    object ICollection.SyncRoot => this;
+
+    /// <inheritdoc/>
+    public IEnumerator<int> GetEnumerator() => _owner._selectedIndices.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
+  }
+
+  /// <summary>
+  /// The selected items of a <see cref="ListBox"/>, in index order, as WinForms' <c>ListBox.SelectedObjectCollection</c>:
+  /// a live view that selects and deselects items through <see cref="Add"/>, <see cref="Remove"/> and
+  /// <see cref="Clear"/>. Like WinForms it reports <see cref="IsReadOnly"/> and refuses assigning through the indexer.
+  /// </summary>
+  public sealed class SelectedObjectCollection : IReadOnlyList<object?>, ICollection {
+    private readonly ListBox _owner;
+
+    internal SelectedObjectCollection(ListBox owner) => _owner = owner;
+
+    /// <summary>The index view this item view maps, made on first use.</summary>
+    internal SelectedIndexCollection Indices => field ??= new(_owner);
+
+    /// <inheritdoc/>
+    public int Count => _owner._selectedIndices.Count;
+
+    /// <summary>The <paramref name="index"/>-th selected item; assigning one throws <see cref="NotSupportedException"/>, as in WinForms.</summary>
+    public object? this[int index] {
+      get => _owner.Items[_owner._selectedIndices[index]];
+      set => throw new NotSupportedException("The selected items are changed by selecting rows.");
+    }
+
+    /// <summary><see langword="true"/>, as WinForms reports it; <see cref="Add"/> and <see cref="Remove"/> still select.</summary>
+    public bool IsReadOnly => true;
+
+    /// <summary>Whether <paramref name="selectedObject"/> is a selected item.</summary>
+    public bool Contains(object? selectedObject) => this.IndexOf(selectedObject) >= 0;
+
+    /// <summary>Where <paramref name="selectedObject"/> stands among the selected items, or -1 when it is not selected.</summary>
+    public int IndexOf(object? selectedObject) {
+      var selected = _owner._selectedIndices;
+      for (var i = 0; i < selected.Count; ++i)
+        if (Equals(_owner.Items[selected[i]], selectedObject))
+          return i;
+
+      return -1;
+    }
+
+    /// <summary>Selects the first row holding <paramref name="value"/>; an item not in the list does nothing.</summary>
+    public void Add(object? value) {
+      if (_owner.Items.IndexOf(value) is >= 0 and var index)
+        _owner.SetSelected(index, true);
+    }
+
+    /// <summary>Deselects <paramref name="value"/>; an unselected item does nothing.</summary>
+    public void Remove(object? value) {
+      if (this.IndexOf(value) is >= 0 and var at)
+        _owner.SetSelected(_owner._selectedIndices[at], false);
+    }
+
+    /// <summary>Deselects every row, as <see cref="ClearSelected"/>.</summary>
+    public void Clear() => _owner.ClearSelected();
+
+    /// <summary>Copies the selected items into <paramref name="destination"/> from <paramref name="index"/> on.</summary>
+    public void CopyTo(Array destination, int index) {
+      ArgumentNullException.ThrowIfNull(destination);
+      var selected = _owner._selectedIndices;
+      for (var i = 0; i < selected.Count; ++i)
+        destination.SetValue(_owner.Items[selected[i]], index + i);
+    }
+
+    bool ICollection.IsSynchronized => false;
+
+    object ICollection.SyncRoot => this;
+
+    /// <inheritdoc/>
     public IEnumerator<object?> GetEnumerator() {
-      for (var i = 0; i < owner._selectedIndices.Count; ++i)
-        yield return owner.Items[owner._selectedIndices[i]];
+      for (var i = 0; i < _owner._selectedIndices.Count; ++i)
+        yield return _owner.Items[_owner._selectedIndices[i]];
     }
 
     IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();

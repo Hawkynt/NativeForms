@@ -88,11 +88,13 @@ public class CheckedListBox : ListBox {
   /// <inheritdoc/>
   private protected override bool SupportsOwnerDraw => false;
 
-  /// <summary>The checked row indices, sorted ascending. A live view over the check states.</summary>
-  public IReadOnlyList<int> CheckedIndices => field ??= new CheckedIndexList(this);
+  /// <summary>The checked row indices, sorted ascending; a live view over the check states, as WinForms'
+  /// <c>CheckedIndexCollection</c>. An indeterminate row counts as checked.</summary>
+  public CheckedIndexCollection CheckedIndices => field ??= new(this);
 
-  /// <summary>The checked items, in index order. A live view over the check states.</summary>
-  public IReadOnlyList<object?> CheckedItems => field ??= new CheckedItemList(this);
+  /// <summary>The checked items, in index order; a live view over the check states, as WinForms'
+  /// <c>CheckedItemCollection</c>. An indeterminate item counts as checked.</summary>
+  public CheckedItemCollection CheckedItems => field ??= new(this);
 
   /// <summary>Raised before an item's check state flips; see <see cref="ItemCheckEventArgs"/>.</summary>
   public event EventHandler<ItemCheckEventArgs>? ItemCheck;
@@ -243,12 +245,20 @@ public class CheckedListBox : ListBox {
   private static Color Shade(Color color, double factor)
       => Color.FromArgb(color.A, (int)(color.R * factor), (int)(color.G * factor), (int)(color.B * factor));
 
-  /// <summary>A live, sorted view of the indices whose check state is on.</summary>
-  private sealed class CheckedIndexList(CheckedListBox owner) : IReadOnlyList<int> {
+  /// <summary>
+  /// The checked row indices of a <see cref="CheckedListBox"/>, sorted ascending, as WinForms'
+  /// <c>CheckedListBox.CheckedIndexCollection</c>: a live, read-only view over the check states.
+  /// </summary>
+  public sealed class CheckedIndexCollection : IReadOnlyList<int>, ICollection {
+    private readonly CheckedListBox _owner;
+
+    internal CheckedIndexCollection(CheckedListBox owner) => _owner = owner;
+
+    /// <inheritdoc/>
     public int Count {
       get {
         var count = 0;
-        var states = owner._checkStates;
+        var states = _owner._checkStates;
         for (var i = 0; i < states.Count; ++i)
           if (states[i] != CheckState.Unchecked)
             ++count;
@@ -257,9 +267,10 @@ public class CheckedListBox : ListBox {
       }
     }
 
+    /// <summary>The index of the <paramref name="index"/>-th checked row.</summary>
     public int this[int index] {
       get {
-        var states = owner._checkStates;
+        var states = _owner._checkStates;
         for (var i = 0; i < states.Count; ++i)
           if (states[i] != CheckState.Unchecked && index-- == 0)
             return i;
@@ -268,25 +279,103 @@ public class CheckedListBox : ListBox {
       }
     }
 
+    /// <summary><see langword="true"/>: rows are checked through the list.</summary>
+    public bool IsReadOnly => true;
+
+    /// <summary>Whether the row at <paramref name="index"/> is checked or indeterminate.</summary>
+    public bool Contains(int index) => (uint)index < (uint)_owner._checkStates.Count && _owner._checkStates[index] != CheckState.Unchecked;
+
+    /// <summary>Where the row at <paramref name="index"/> stands among the checked rows, or -1 when it is unchecked.</summary>
+    public int IndexOf(int index) {
+      if (!this.Contains(index))
+        return -1;
+
+      var at = 0;
+      for (var i = 0; i < index; ++i)
+        if (_owner._checkStates[i] != CheckState.Unchecked)
+          ++at;
+
+      return at;
+    }
+
+    /// <summary>Copies the checked indices into <paramref name="destination"/> from <paramref name="index"/> on.</summary>
+    public void CopyTo(Array destination, int index) {
+      ArgumentNullException.ThrowIfNull(destination);
+      foreach (var row in this)
+        destination.SetValue(row, index++);
+    }
+
+    bool ICollection.IsSynchronized => false;
+
+    object ICollection.SyncRoot => this;
+
+    /// <inheritdoc/>
     public IEnumerator<int> GetEnumerator() {
-      for (var i = 0; i < owner._checkStates.Count; ++i)
-        if (owner._checkStates[i] != CheckState.Unchecked)
+      for (var i = 0; i < _owner._checkStates.Count; ++i)
+        if (_owner._checkStates[i] != CheckState.Unchecked)
           yield return i;
     }
 
     IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
   }
 
-  /// <summary>A live view of the items whose check state is on, in index order.</summary>
-  private sealed class CheckedItemList(CheckedListBox owner) : IReadOnlyList<object?> {
-    public int Count => owner.CheckedIndices.Count;
+  /// <summary>
+  /// The checked items of a <see cref="CheckedListBox"/>, in index order, as WinForms'
+  /// <c>CheckedListBox.CheckedItemCollection</c>: a live, read-only view; assigning through the indexer throws.
+  /// </summary>
+  public sealed class CheckedItemCollection : IReadOnlyList<object?>, ICollection {
+    private readonly CheckedListBox _owner;
 
-    public object? this[int index] => owner.Items[owner.CheckedIndices[index]];
+    internal CheckedItemCollection(CheckedListBox owner) => _owner = owner;
 
+    /// <inheritdoc/>
+    public int Count => _owner.CheckedIndices.Count;
+
+    /// <summary>The <paramref name="index"/>-th checked item; assigning one throws <see cref="NotSupportedException"/>, as in WinForms.</summary>
+    public object? this[int index] {
+      get => _owner.Items[_owner.CheckedIndices[index]];
+      set => throw new NotSupportedException("The checked items are changed by checking rows.");
+    }
+
+    /// <summary><see langword="true"/>: items are checked through the list.</summary>
+    public bool IsReadOnly => true;
+
+    /// <summary>Whether <paramref name="item"/> is checked or indeterminate.</summary>
+    public bool Contains(object? item) => this.IndexOf(item) >= 0;
+
+    /// <summary>Where <paramref name="item"/> stands among the checked items, or -1 when it is not checked.</summary>
+    public int IndexOf(object? item) {
+      var at = 0;
+      var states = _owner._checkStates;
+      for (var i = 0; i < states.Count; ++i) {
+        if (states[i] == CheckState.Unchecked)
+          continue;
+
+        if (Equals(_owner.Items[i], item))
+          return at;
+
+        ++at;
+      }
+
+      return -1;
+    }
+
+    /// <summary>Copies the checked items into <paramref name="destination"/> from <paramref name="index"/> on.</summary>
+    public void CopyTo(Array destination, int index) {
+      ArgumentNullException.ThrowIfNull(destination);
+      foreach (var item in this)
+        destination.SetValue(item, index++);
+    }
+
+    bool ICollection.IsSynchronized => false;
+
+    object ICollection.SyncRoot => this;
+
+    /// <inheritdoc/>
     public IEnumerator<object?> GetEnumerator() {
-      for (var i = 0; i < owner._checkStates.Count; ++i)
-        if (owner._checkStates[i] != CheckState.Unchecked)
-          yield return owner.Items[i];
+      for (var i = 0; i < _owner._checkStates.Count; ++i)
+        if (_owner._checkStates[i] != CheckState.Unchecked)
+          yield return _owner.Items[i];
     }
 
     IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();

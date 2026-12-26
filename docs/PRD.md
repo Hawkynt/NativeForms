@@ -1064,7 +1064,10 @@ strategy (may differ per platform; note exceptions inline).
       `SelectionMode` (None/One/MultiSimple/MultiExtended: Ctrl/Shift click + keyboard, sorted
       `SelectedIndices`, anchor ranges, caret via `FocusedIndex`); `FindString`/`FindStringExact` with
       `NoMatches`, `BeginUpdate`/`EndUpdate` and a settable `TopIndex` (painted and platform lists) as in
-      WinForms (#765, `ListBoxFindUpdateTests`)
+      WinForms (#765, `ListBoxFindUpdateTests`);
+      WinForms' `SelectedIndexCollection`/`SelectedObjectCollection` (`Add`/`Remove`/`Clear` select, `Contains`,
+      `IndexOf`, `CopyTo`, `IsReadOnly`) and `CheckedListBox`'s `CheckedIndexCollection`/`CheckedItemCollection`
+      (#765, `ListBoxSelectionCollectionTests`)
 - [x] `CheckedListBox` (owner) — per-item check state over the ListBox engine (`ItemCheck`
       veto-able before the flip, `CheckOnClick`, Space toggles selection, shared `CheckGlyph`
       with CheckBox, check states survive item mutation); the three WinForms check states (#765):

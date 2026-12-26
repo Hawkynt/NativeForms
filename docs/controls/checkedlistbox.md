@@ -35,8 +35,8 @@ Inherits everything from [`ListBox`](listbox.md) — items, selectors, selection
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `CheckedIndices` | `IReadOnlyList<int>` (get) | empty | The checked indices, sorted ascending — a live view over the check states. |
-| `CheckedItems` | `IReadOnlyList<object?>` (get) | empty | The checked items in index order — a live view over the check states. |
+| `CheckedIndices` | `CheckedListBox.CheckedIndexCollection` (get) | empty | The checked (and indeterminate) indices, sorted ascending — a live, read-only view over the check states with `Contains`, `IndexOf`, `CopyTo(Array, int)` and `IsReadOnly`. |
+| `CheckedItems` | `CheckedListBox.CheckedItemCollection` (get) | empty | The checked (and indeterminate) items in index order — the same view for items; assigning through the indexer throws `NotSupportedException`. |
 | `CheckOnClick` | `bool` | `false` | Whether a single click toggles the check. Otherwise the first click on a row only selects it and a further click toggles. |
 | `DrawMode` | `DrawMode` | `Normal` | Always `Normal`: the rows carry the check boxes, so the control paints them itself; assignments are ignored and `DrawItem`/`MeasureItem` never fire, as in WinForms. |
 | `ThreeDCheckBoxes` | `bool` | `false` | Adds the classic sunken edge (two lines of shadow and light, shaded from the theme's border) around each check box; off is the theme's flat box. |
@@ -85,4 +85,4 @@ inherited: only the visible row window is painted, whatever the item count.
 
 - **Multi-selection is allowed**: the control inherits every `SelectionMode` (WinForms forces `One`), and **Space toggles the check of *all* selected rows**, not just the caret item.
 - **`ThreeDCheckBoxes` always shows**: WinForms ignores it under visual styles; here it adds the sunken edge in every theme. `UseCompatibleTextRendering` has no counterpart (one text renderer) and the importer drops it.
-- `CheckOnClick`, `GetItemChecked`/`SetItemChecked` and `CheckedItems`/`CheckedIndices` match WinForms; there is no `CheckedItemCollection` class — the live views are plain `IReadOnlyList`s.
+- `CheckOnClick`, `GetItemChecked`/`SetItemChecked` and `CheckedItems`/`CheckedIndices` (WinForms' `CheckedItemCollection`/`CheckedIndexCollection`) match WinForms.
