@@ -3904,6 +3904,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       named pipe, `BringToForeground`) and `NetworkAvailabilityChanged` are raised by the generated `Program.cs`
       and its part of `My.MyApplication`, with the event arguments declared in `My`; reported per event
       (`VisualBasicImportTests`; corpus `cncviewer-vb`, `basicbrowser-vb`).
+- [x] Visual Basic `ShutdownMode` `AfterAllFormsClose` (#620): the generated `Program.cs` runs an
+      `ApplicationContext` that hands the main form on to another open form when it closes, so the application ends
+      with its last form; reported Adjusted (`VisualBasicImportTests`).
 - [x] Visual Basic array lower bounds (#620): `Dim a(0 To n)` converts; another lower bound is the Visual Basic
       .NET error BC32059 (Visual Basic 6 code that never compiled), kept and reported as such (`VbConversionTests`).
 - [x] Visual Basic `MsgBox` with the style as a number converts (#620): `MsgBox("x", 4 + 32)` or `&H40` becomes
