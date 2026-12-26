@@ -3958,6 +3958,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         removes it; `Controls.Add` of a control with another parent moves it and a second add of a child moves it
         last, as WinForms. The backing field replaces the auto-property's, so no new field (`ControlParentSetterTests`,
         `WinFormsParentSetterTests`).
+  - [x] `Controls` index and key members: `IndexOf`, `GetChildIndex` (throwing or -1), `SetChildIndex` (the docking
+        order; the native children restack from the lower position on), `RemoveAt`, `this[key]`, `IndexOfKey`, `ContainsKey`,
+        `RemoveByKey` and `Owner`, in Core for every backend. A control's own collection class (the collection
+        constructors, `Form.ControlCollection` and the other nested ones, `CreateControlsInstance`) is out of scope
+        with a reason (`ControlCollectionMembersTests`, `WinFormsControlCollectionMembersTests`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

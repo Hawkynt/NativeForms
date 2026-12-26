@@ -159,10 +159,15 @@ public abstract partial class Control {
       return;
 
     // A native container stacks its children in the order they were added: put every sibling back on top.
-    var siblings = parent.Controls;
-    for (var i = 1; i < siblings.Count; ++i)
-      siblings[i].RerealizePeer();
+    parent.RestackChildren(1);
     parent.PerformLayout(this, "ChildIndex");
+  }
+
+  /// <summary>Realizes the children from <paramref name="start"/> on again, so the native ones stack in the collection's order.</summary>
+  internal void RestackChildren(int start) {
+    var children = this.Controls;
+    for (var i = start; i < children.Count; ++i)
+      children[i].RerealizePeer();
   }
 
   /// <summary>

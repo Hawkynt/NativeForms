@@ -231,6 +231,8 @@ mirrors the coordinate system and lives on the controls WinForms offers it on �
 | `Show()` / `Hide()` / `Select()` | `Visible = true`, `Visible = false`, and `Focus()` |
 | `Update()` | Paints pending invalidations now by handling waiting events |
 | `Controls.Find(key, searchAllChildren)` | The controls named `key`, ignoring case, depth first |
+| `Controls.IndexOf(child)` / `GetChildIndex(child[, throwException])` / `SetChildIndex(child, index)` | A child's position, and moving it there (-1 or past the end: last); the position is the docking order, and the native children restack in it |
+| `Controls.RemoveAt(index)` / `Controls[key]` / `IndexOfKey(key)` / `ContainsKey(key)` / `RemoveByKey(key)` / `Owner` | Removing by position, finding (`null` when none) and removing by `Name` (ignoring case), and the control the collection belongs to |
 | `static DefaultFont` | The font of a control that sets none: the application's theme font, else the desktop's |
 | `static FromHandle(nint)` / `FromChildHandle(nint)` | The realized control of an open form whose native widget is the handle, or `null` |
 | `static ModifierKeys` / `MouseButtons` / `MousePosition` | The modifier keys and mouse buttons held now, and the pointer's screen position, asked of the platform (`GetKeyState`, GDK's keymap and pointer, `NSEvent`) |
@@ -359,8 +361,11 @@ see [MVVM — Windows Forms bindings](../mvvm.md#windows-forms-bindings--databin
 | `AddRange(params Control[])` | Adds several controls in order |
 | `Clear()` | Removes every child, clearing parents and disposing their peer trees |
 | `Contains(Control)` | Whether the control is a direct child |
-| `Count` / `this[int]` | Number of children / child at index |
-| `Remove(Control)` | Removes, clears `Parent` and disposes the child's peer tree; returns whether it was present |
+| `Count` / `this[int]` / `this[string]` | Number of children / child at index / first child of that `Name` (ignoring case), or `null` |
+| `IndexOf(Control)` / `GetChildIndex(Control[, bool])` / `SetChildIndex(Control, int)` | A child's position (-1, or an exception unless `false` is passed) and moving it there; see `Controls` members above |
+| `IndexOfKey` / `ContainsKey` / `RemoveByKey` | Finding and removing the first child of a `Name` (ignoring case) |
+| `Owner` | The control the collection belongs to |
+| `Remove(Control)` / `RemoveAt(int)` | Removes, clears `Parent` and disposes the child's peer tree; `Remove` returns whether it was present |
 
 Input and event-argument types (used chiefly by [owner-drawn controls](../custom-controls.md)):
 
@@ -382,7 +387,7 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 - **No `MouseDoubleClick` and no click counts** — `MouseEventArgs` carries no `Clicks`; controls that need a double-click gesture (e.g. the grid) detect it themselves.
 - **Validation is run by the form.** WinForms has every `ContainerControl` track its own active and unvalidated control; here the `Form` tracks the focus for its whole tree and a `UserControl` contributes its `AutoValidate`, which gives the same results. `ValidateChildren` walks the tab order, not the `Controls` collection order, and recurses into every control that has children.
 - **`Handle` does not create the handle, and there is no `CreateControl()`** (`OnCreateControl` and `Created` are there). WinForms creates the window on first `Handle` access; here realization stays owned by the form, so `Handle` is `0` until the form is shown — subscribe to `HandleCreated` instead. Lightweight owner-drawn children answer with their canvas, not a separate window per WinForms control.
-- **`BringToFront`/`SendToBack` re-create the moved control's native widget** to restack it, and the toolkit's top is the *end* of `Controls`.
+- **`BringToFront`/`SendToBack` re-create the moved control's native widget** to restack it, and the toolkit's top is the *end* of `Controls`. `Controls.SetChildIndex` re-creates the widgets from the lower of the two positions on, so its index keeps WinForms' docking order while index 0 is the bottom of the z-order, not the top.
 - **`ClientSize` is the whole size on a control.** WinForms leaves out a border or scroll bars a control draws in its non-client area (a `Fixed3D` panel, a multiline text box); a toolkit control draws them in its client area, so `ClientSize` equals `Size` there, and setting it sets `Size`.
 - **Key preprocessing runs where the form's key chain runs.** `ProcessCmdKey` and `ProcessDialogKey` are asked for keys on owner-drawn controls, a `TextBox` and a radio button, on Win32, GTK, Cocoa and headless alike; a native widget that keeps its keys (a native button, list or combo box) does not ask, the same limit as `KeyPreview`. `ProcessKeyPreview` and the message-level `PreProcessMessage` are not there.
 - **`Refresh()` is not synchronous** and `Invalidate` is a no-op on native-widget controls (see painting, above).
