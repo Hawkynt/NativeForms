@@ -842,8 +842,10 @@ data model is deliberately different, in service of trim-safety and constant mem
   invalidated rectangle, as in WinForms.
 - **`EditingControlShowing`'s `CellStyle` is a struct returned by reference**, so
   `e.CellStyle.BackColor = c` works; the active hosted editor is also exposed directly through the
-  `EditingControl` property. A combo box cell picks in a popup list and hosts no `DataGridViewComboBoxEditingControl`;
-  the importer keeps a handler that looks for one under `#if WINFORMS_ORIGINAL`.
+  `EditingControl` property. A combo box cell picks in the grid's popup list: its edit hands out a
+  `DataGridViewComboBoxEditingControl` that is not shown, with the cell's choices as `Items` and `SelectedIndex`
+  following the pick (`SelectedIndexChanged` comes before the value is stored); setting `SelectedIndex` or
+  `EditingControlFormattedValue` in code selects a choice that `CommitEdit` stores. Its `DropDownStyle` changes nothing.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
 - **`FilterButtonClick` has no WinForms counterpart** (WinForms headers carry no filter); it fires on the

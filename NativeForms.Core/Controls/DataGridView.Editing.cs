@@ -51,6 +51,9 @@ public partial class DataGridView {
     // What has been typed into the open combo popup, for AutoComplete.
     public string? ComboTyped;
 
+    // The editing control a combo cell's edit hands out, while one edits; the popup picks, the control follows.
+    public DataGridViewComboBoxEditingControl? ComboEditor;
+
     // What each row of the paint under way paints, in the order the paint visits them, while RowPrePaint is handled.
     public List<DataGridViewPaintParts>? RowParts;
   }

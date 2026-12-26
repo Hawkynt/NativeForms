@@ -1608,7 +1608,12 @@ public sealed partial class WinFormsMapping {
     Missing("ToolStripContentPanel", "Panel", WinFormsFallback.Placeholder, "Part of ToolStripContainer."),
     Missing("ToolStripPanel", "ContainerControl", WinFormsFallback.Placeholder, "Part of ToolStripContainer."),
     Missing("ToolStripPanelRow", Component, WinFormsFallback.ConditionalCode, "Part of ToolStripContainer."),
-    Missing("DataGridViewComboBoxEditingControl", "ComboBox", WinFormsFallback.ConditionalCode, "A combo box cell picks in a popup list rather than a hosted ComboBox; CellValueChanged reports the pick."),
+    // Handed out while a combo box cell edits; the grid's popup picks and the control follows the pick (#715).
+    Map("DataGridViewComboBoxEditingControl", "ComboBox", "DataGridViewComboBoxEditingControl") with {
+      Note = "The grid's popup list picks; the control is not shown, its Items are the cell's choices and SelectedIndex follows the pick (SelectedIndexChanged comes before the value is stored). DropDownStyle set on it changes nothing.",
+      Properties = [..Same("EditingControlDataGridView", "EditingControlFormattedValue", "EditingControlRowIndex", "EditingControlValueChanged")],
+      Methods = [..Same("GetEditingControlFormattedValue", "PrepareEditingControlForEdit")],
+    },
     // Made by the grid while a text cell edits, never designed; EditingControl and EditingControlShowing hand it out.
     Map("DataGridViewTextBoxEditingControl", "TextBox", "DataGridViewTextBoxEditingControl") with {
       Properties = [..Same("EditingControlDataGridView", "EditingControlFormattedValue", "EditingControlRowIndex", "EditingControlValueChanged")],
