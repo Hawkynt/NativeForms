@@ -17,6 +17,8 @@ public partial class DataGridView {
     public string? ErrorText;
     public object? Tag;
     public DataGridViewCellStyle Style;
+    public ContextMenuStrip? ContextMenuStrip;
+    public Dictionary<DataGridViewColumn, CellExtras>? Cells;
   }
 
   /// <summary>A row item's own settings, if it has any.</summary>

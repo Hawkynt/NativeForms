@@ -46,6 +46,48 @@ public sealed class DataGridViewCell : IEquatable<DataGridViewCell> {
   /// <summary>Whether the cell is selected, through its row, its column or itself.</summary>
   public bool Selected => this.DataGridView.IsCellSelected(this.ColumnIndex, this.RowIndex);
 
+  /// <summary>The cell level of the style chain, kept with the row item: it comes over the column's
+  /// <see cref="DataGridViewColumn.CellStyleSelector"/>, the row levels, the column's and the grid's style. Assign a
+  /// whole style to change it.</summary>
+  public DataGridViewCellStyle Style {
+    get => this.DataGridView.GetCellViewStyle(this.ColumnIndex, this.RowIndex);
+    set => this.DataGridView.SetCellViewStyle(this.ColumnIndex, this.RowIndex, value);
+  }
+
+  /// <summary>Data of the caller's own, kept with the row item, so it follows the item through sorting.</summary>
+  public object? Tag {
+    get => this.DataGridView.GetCellViewTag(this.ColumnIndex, this.RowIndex);
+    set => this.DataGridView.SetCellViewTag(this.ColumnIndex, this.RowIndex, value);
+  }
+
+  /// <summary>The menu a right-click on the cell opens: <see cref="DataGridView.CellContextMenuStripNeeded"/> starts from
+  /// it, and without one the row's, the column's and the grid's menu follow.</summary>
+  public ContextMenuStrip? ContextMenuStrip {
+    get => this.DataGridView.GetCellViewContextMenuStrip(this.ColumnIndex, this.RowIndex);
+    set => this.DataGridView.SetCellViewContextMenuStrip(this.ColumnIndex, this.RowIndex, value);
+  }
+
+  /// <summary>The cell's own error text, shown as the error glyph while <see cref="DataGridView.ShowCellErrors"/> is on;
+  /// it comes before the column's <see cref="DataGridViewColumn.ErrorTextSelector"/>. Empty for none.</summary>
+  public string ErrorText {
+    get => this.DataGridView.GetCellViewErrorText(this.ColumnIndex, this.RowIndex);
+    set => this.DataGridView.SetCellViewErrorText(this.ColumnIndex, this.RowIndex, value);
+  }
+
+  /// <summary>The cell's own tip; it comes before the column's <see cref="DataGridViewColumn.TooltipSelector"/>. Empty for
+  /// none.</summary>
+  public string ToolTipText {
+    get => this.DataGridView.GetCellViewToolTipText(this.ColumnIndex, this.RowIndex);
+    set => this.DataGridView.SetCellViewToolTipText(this.ColumnIndex, this.RowIndex, value);
+  }
+
+  /// <summary>Whether the cell refuses edits: its own setting, or a read-only grid, column or row, as in WinForms.
+  /// Setting it sets the cell's own.</summary>
+  public bool ReadOnly {
+    get => this.DataGridView.GetCellViewReadOnly(this.ColumnIndex, this.RowIndex);
+    set => this.DataGridView.SetCellViewReadOnly(this.ColumnIndex, this.RowIndex, value);
+  }
+
   /// <inheritdoc/>
   public bool Equals(DataGridViewCell? other)
       => other is not null && ReferenceEquals(other.DataGridView, this.DataGridView) && other.ColumnIndex == this.ColumnIndex && other.RowIndex == this.RowIndex;

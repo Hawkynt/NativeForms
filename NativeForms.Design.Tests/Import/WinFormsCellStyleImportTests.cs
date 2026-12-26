@@ -83,8 +83,14 @@ internal sealed class WinFormsCellStyleImportTests {
         grid.ColumnHeadersHeightSizeModeChanged += OnHeaderModeChanged;
         var bold = new DataGridViewCellStyle { BackColor = System.Drawing.Color.Yellow };
         grid.RowsDefaultCellStyle = bold;
+        grid.Rows[0].Cells[0].Style.BackColor = System.Drawing.Color.Red;
+        grid.Rows[0].Cells[0].ToolTipText = "Overdue";
+        grid.Rows[0].Cells[0].ReadOnly = true;
+        grid.Rows[0].ContextMenuStrip = new ContextMenuStrip();
+        grid.CellStyleChanged += OnCellStyleChanged;
       }
       private void OnHeaderModeChanged(object sender, DataGridViewAutoSizeModeEventArgs e) { }
+      private void OnCellStyleChanged(object sender, DataGridViewCellEventArgs e) { }
     }
     """;
 
@@ -125,6 +131,11 @@ internal sealed class WinFormsCellStyleImportTests {
       Assert.That(code, Does.Contain("grid.Columns[0].DefaultCellStyle = grid.Columns[0].DefaultCellStyle with { Format = \"C2\" };"));
       Assert.That(code, Does.Contain("grid.ColumnHeaderHeightSizeModeChanged += OnHeaderModeChanged;"));
       Assert.That(code, Does.Contain("new DataGridViewCellStyle { BackColor = System.Drawing.Color.Yellow }"), "a local stays a local");
+      Assert.That(code, Does.Contain("grid.Rows[0].Cells[0].Style = grid.Rows[0].Cells[0].Style with { BackColor = System.Drawing.Color.Red };"), "a cell's own style (#715)");
+      Assert.That(code, Does.Contain("grid.Rows[0].Cells[0].ToolTipText = \"Overdue\";").And.Contain("grid.Rows[0].Cells[0].ReadOnly = true;"));
+      Assert.That(code, Does.Contain("grid.Rows[0].ContextMenuStrip = new ContextMenuStrip();").And.Contain("grid.CellStyleChanged += OnCellStyleChanged;"));
+      Assert.That(code[..code.IndexOf("OnUnsupportedWinFormsMembers", StringComparison.Ordinal)], Does.Not.Contain("#if WINFORMS_ORIGINAL"),
+        "every cell and row setting carries over");
     });
   }
 

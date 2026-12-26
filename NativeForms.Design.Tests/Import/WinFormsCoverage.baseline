@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 82
-members mapped: 1418
+members dropped: 83
+members mapped: 1431
 members not mapped: 36
-members unsupported: 96
-types mapped: 95
-types partial: 14
+members unsupported: 85
+types mapped: 96
+types partial: 13
 types unsupported: 9
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -72,23 +72,12 @@ member DataGridTableStyle.SelectionBackColorChanged: unsupported
 member DataGridTableStyle.SelectionForeColor: unsupported
 member DataGridTableStyle.SelectionForeColorChanged: unsupported
 member DataGridTextBox.IsInEditOrNavigateMode: not mapped
-member DataGridView.CellContextMenuStripChanged: unsupported
-member DataGridView.CellErrorTextChanged: unsupported
-member DataGridView.CellStateChanged: unsupported
-member DataGridView.CellStyleChanged: unsupported
-member DataGridView.CellStyleContentChanged: unsupported
-member DataGridView.CellToolTipTextChanged: unsupported
 member DataGridView.ColumnHeaderCellChanged: unsupported
-member DataGridView.RowContextMenuStripChanged: unsupported
 member DataGridView.RowDirtyStateNeeded: unsupported
 member DataGridView.RowHeaderCellChanged: unsupported
 member DataGridView.RowHeightInfoNeeded: unsupported
 member DataGridView.RowHeightInfoPushed: unsupported
 member DataGridView.RowMinimumHeightChanged: unsupported
-member DataGridViewBand.ContextMenuStrip: unsupported
-member DataGridViewCell.ContextMenuStrip: unsupported
-member DataGridViewCell.Style: unsupported
-member DataGridViewCell.Tag: unsupported
 member DataGridViewCellStyle.DataSourceNullValue: unsupported
 member DataGridViewColumn.CellTemplate: unsupported
 member DataGridViewColumn.HeaderCell: unsupported
@@ -147,7 +136,6 @@ type DataGridBoolColumn: partial
 type DataGridTableStyle: partial
 type DataGridTextBox: unsupported
 type DataGridView: partial
-type DataGridViewCell: partial
 type DataGridViewCellStyle: partial
 type DataGridViewColumn: partial
 type DataGridViewComboBoxEditingControl: unsupported

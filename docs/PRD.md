@@ -1202,7 +1202,10 @@ strategy (may differ per platform; note exceptions inline).
         moves to the first choice starting with the typed text) and the text column's `MaxInputLength` capping its editor
         (#715, `DataGridViewInputLimitsTests`); [x] the image column (#715): kind `Image` shows the cell's value or the
         column's `Image`, laid out by `ImageLayout` (`Normal`, `Stretch`, `Zoom`), a click on it is a content click, and
-        `Description` names it for assistive technology (`DataGridViewImageColumnTests`)
+        `Description` names it for assistive technology (`DataGridViewImageColumnTests`); [x] a cell's own `Style`, `Tag`,
+        `ContextMenuStrip`, `ErrorText`, `ToolTipText` and `ReadOnly` and a row's own `ContextMenuStrip`, kept with the row
+        item, with `CellStyleChanged`, `CellContextMenuStripChanged`, `CellErrorTextChanged`, `CellToolTipTextChanged`,
+        `CellStateChanged` and `RowContextMenuStripChanged` (#715, `DataGridViewCellSettingsTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
@@ -3588,6 +3591,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Grid image column (#715): a designer `DataGridViewImageColumn` becomes an `Image` column; `Image` (and `Icon`, as an
       image) converts through the resource images, `ImageLayout` and `Description` carry over, `ValuesAreIcons` drops
       (`WinFormsConversionTests.Given_ADesignerImageColumn…`, `WinFormsMappingTests.Given_AnImageColumn…`).
+- [x] Grid cell and row settings (#715): `DataGridViewCell.Style` (a member assignment becomes a `with` copy), `Tag`,
+      `ContextMenuStrip`, `ErrorText`, `ToolTipText`, `ReadOnly`, a row's `ContextMenuStrip` and their change events
+      carry over; `CellStyleContentChanged` drops, as styles are values and never change in place
+      (`WinFormsCellStyleImportTests`, `WinFormsMappingTests.Given_ACellsAndARowsOwnSettings…`).
 - [x] Grid `AutoGenerateColumns` (#449): a grid bound to a project class marks it `[Bindable]` and makes its columns
       with `GenerateColumnsFor<T>`; a bound designer column keeps its `DataPropertyName`, so no field gets a second column;
       an item type the importer cannot follow is reported (`BoundColumnImportTests`).

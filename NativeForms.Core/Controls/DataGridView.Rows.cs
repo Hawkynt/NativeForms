@@ -42,6 +42,7 @@ public partial class DataGridView {
     public bool AnyErrorText;
     public bool AnyStyle;
     public bool AnyResizable;
+    public bool AnyCellSettings;
     public object? ResizeItem;
     public int ResizeIndex;
     public int ResizeStart;

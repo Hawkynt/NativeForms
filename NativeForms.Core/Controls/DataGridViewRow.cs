@@ -83,6 +83,13 @@ public sealed class DataGridViewRow : IEquatable<DataGridViewRow> {
     set => this.DataGridView.SetRowViewErrorText(this.Index, value);
   }
 
+  /// <summary>The menu a right-click on the row opens when its cell gives none: <see cref="DataGridView.RowContextMenuStripNeeded"/>
+  /// starts from it, and without one the column's and the grid's menu follow. Kept with the row item.</summary>
+  public ContextMenuStrip? ContextMenuStrip {
+    get => this.DataGridView.GetRowViewContextMenuStrip(this.Index);
+    set => this.DataGridView.SetRowViewContextMenuStrip(this.Index, value);
+  }
+
   /// <summary>Any object the application keeps with the row.</summary>
   public object? Tag {
     get => this.DataGridView.GetRowViewTag(this.Index);

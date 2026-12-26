@@ -137,22 +137,33 @@ internal sealed class WinFormsMappingTests {
       "AutoSizeColumnModeChanged", "ColumnContextMenuStripChanged", "ColumnDataPropertyNameChanged", "ColumnDefaultCellStyleChanged",
       "ColumnMinimumWidthChanged", "ColumnSortModeChanged", "ColumnStateChanged", "ColumnToolTipTextChanged",
       "RowDefaultCellStyleChanged", "RowErrorTextChanged", "RowHeightChanged", "RowStateChanged",
+      "CellContextMenuStripChanged", "CellErrorTextChanged", "CellStateChanged", "CellStyleChanged", "CellToolTipTextChanged",
+      "RowContextMenuStripChanged",
     ];
     string[] unsupported = [
-      "CellContextMenuStripChanged", "CellErrorTextChanged", "CellStateChanged", "CellStyleChanged", "CellStyleContentChanged", "CellToolTipTextChanged",
-      "ColumnHeaderCellChanged", "RowHeaderCellChanged", "RowContextMenuStripChanged", "RowMinimumHeightChanged",
+      "ColumnHeaderCellChanged", "RowHeaderCellChanged", "RowMinimumHeightChanged",
       "RowDirtyStateNeeded", "RowHeightInfoNeeded", "RowHeightInfoPushed",
     ];
 
     Assert.Multiple(() => {
       foreach (var member in carried)
         Assert.That(Mapping.FindEvent("DataGridView", member)?.Kind, Is.EqualTo(WinFormsMemberKind.Same), member);
-      foreach (var member in new[] { "ColumnDividerWidthChanged", "RowDividerHeightChanged", "RowUnshared" })
+      foreach (var member in new[] { "CellStyleContentChanged", "ColumnDividerWidthChanged", "RowDividerHeightChanged", "RowUnshared" })
         Assert.That(Mapping.FindEvent("DataGridView", member)?.Kind, Is.EqualTo(WinFormsMemberKind.Drop), member);
       foreach (var member in unsupported)
         Assert.That(Mapping.FindEvent("DataGridView", member)?.Kind, Is.EqualTo(WinFormsMemberKind.Unsupported), member);
       Assert.That(Mapping.FindEvent("DataGrid", "DataSourceChanged")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "DataGridView raises it now");
       Assert.That(Mapping.FindEvent("DataGrid", "ReadOnlyChanged")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "DataGridView raises it now");
+    });
+  }
+
+  [Test]
+  public void Given_ACellsAndARowsOwnSettings_Then_TheyCarryOver() {
+    Assert.Multiple(() => {
+      foreach (var member in new[] { "Style", "Tag", "ContextMenuStrip", "ErrorText", "ToolTipText", "ReadOnly" })
+        Assert.That(Mapping.FindProperty("DataGridViewCell", member)?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "DataGridViewCell." + member);
+      Assert.That(Mapping.FindProperty("DataGridViewRow", "ContextMenuStrip")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "a row's menu");
+      Assert.That(Mapping.FindProperty("DataGridViewColumn", "ContextMenuStrip")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "a column's menu");
     });
   }
 
