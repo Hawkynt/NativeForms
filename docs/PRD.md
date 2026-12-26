@@ -1178,7 +1178,8 @@ strategy (may differ per platform; note exceptions inline).
   - [~] [x] `DataSource`/`ObservableList<object?>` one-way binding via reflection-free `ValueSelector`,
         [x] cell editing (hosted editors, F2/double-click/typing, commit/cancel semantics incl.
         scroll-out commit), [x] validation (`CellValidating` veto) done; [x] formatting beyond
-        selectors (`DataGridViewCellStyle.Format`/`FormatProvider`/`NullValue`, #448); [x] the WinForms
+        selectors (`DataGridViewCellStyle.Format`/`FormatProvider`/`NullValue`, #448), and `DataSourceNullValue`, what
+        an emptied cell stores (#715, `DataGridViewDataSourceNullValueTests`); [x] the WinForms
         editing pipeline (#449): `CellFormatting` (value and by-reference style), `CellParsing`
         (`ParsingApplied` stores through `ValueSetter`), `CellValueChanged`, `CellValidated`, `DataError`
         on a throwing setter, `EditingControlShowing` (with the by-reference `CellStyle` the editor then

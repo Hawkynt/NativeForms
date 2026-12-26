@@ -561,7 +561,8 @@ A commit runs WinForms' pipeline: `CellValidating` (a veto keeps the cell editin
 masked-text cell `CellParsing` (its `DesiredType` is the column's `ValueType`, else `string`; a
 handler that converts the text and sets `ParsingApplied` has the value stored as it is through the
 column's `ValueSetter`; otherwise a column with a `ValueType` converts the text to it — with the
-cell's `FormatProvider`, empty text or the `NullValue` text standing for no value — and stores that
+cell's `FormatProvider`, empty text or the `NullValue` text standing for no value, which stores the style's
+`DataSourceNullValue` (unset: `null` for a reference type, `DBNull` for any other) — and stores that
 through `ValueSetter`, and one without gives its `TextSetter` the text, or whatever string the
 handler left; a cell of an unbound row takes the value itself, so unbound text columns edit without
 setters), the setter, `CellValueChanged`, `CellValidated`, and
@@ -744,6 +745,7 @@ the same without the cell and column levels, so a member none of them sets reads
 | `Padding` | `Padding.Empty` | Insets the content inside the cell. |
 | `Format` / `FormatProvider` | `""` / `null` | Composite format of an `IFormattable` value (`"N2"` shows 3.14159 as `3.14`), in the provider's culture. `FormatSelector` still wins. |
 | `NullValue` | unset | Shown for a `null` or `DBNull` value. |
+| `DataSourceNullValue` | unset (reads `DBNull`) | What an edit that leaves the cell showing `NullValue` stores; unset, `null` for a reference type and `DBNull` for any other. |
 | `Tag` | `null` | Your own data. |
 
 A style held by a property is a copy: change one member with
@@ -790,7 +792,8 @@ data model is deliberately different, in service of trim-safety and constant mem
   constructor become plain copies. What it cannot write back is reported: a local read through a call, assigned again
   or given to a target out of reach, a style parameter the method changes (the caller's style would have changed), and
   a style field given to or read from a property. Colours use
-  `Color.Empty` for "inherit", and `DataSourceNullValue` does not exist (no data-source write-back).
+  `Color.Empty` for "inherit". `DataSourceNullValue` applies to an edit parsed to the column's `ValueType`; unset, a
+  reference-type member gets `null` where WinForms' DBNull default would store `DBNull`.
 - **No `CurrentCell` object.** The current position is the pair `SelectedRowIndex` (model index
   into `Items`) + `CurrentColumnIndex` (model index into `Columns`), read together as
   `CurrentCellAddress`.
