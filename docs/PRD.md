@@ -3924,6 +3924,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       output path has linked ancestors, including nested aliases (`ImportCommandTests`).
 - [x] Preserve clickable WinForms labels with the pinned packages. Surface CA1416 platform
       warnings in the migration report even when the converted project builds successfully.
+- [x] Keep the project's analysis settings in the converted project and report each as carried over; the
+      check build runs with `AnalysisMode=Default` and without warnings as errors (a rule set dropped), so a
+      heavy analyzer configuration neither fails nor stalls it while CA1416 still runs; a build time limit
+      records `Build timeout` and the import completes (#736, `ImportCommandTests`; corpus `jellyfin-tray`).
 - [x] Generate typed settings from Settings.settings and app.config, including defaults, application
       and user scope, JSON save and reload, and a report for custom providers (#240).
 - [x] A hand-written `ApplicationSettingsBase` subclass (#578): its `[UserScopedSetting]`/`[ApplicationScopedSetting]`
