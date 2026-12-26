@@ -96,6 +96,13 @@ public sealed class TreeNodeCollection : IReadOnlyList<TreeNode> {
     if (node.OwnerCollection is not null)
       throw new ArgumentException("The node is already part of a collection; remove it first.", nameof(node));
 
+    // A sorted tree puts the node at its place among its siblings, after any it ties with, as WinForms' AddSorted.
+    if (this.Host is TreeView { Sorted: true } tree) {
+      if (node.HasChildren)
+        node.Nodes.SortDeep(tree.CompareNodes);
+      index = this.SortedIndex(node, tree.CompareNodes);
+    }
+
     _items.Insert(index, node);
     this.Attach(node, index);
     this.ReindexFrom(index);
@@ -123,6 +130,38 @@ public sealed class TreeNodeCollection : IReadOnlyList<TreeNode> {
   /// <summary>Inserts a new node with the given key, label, image key and selected image key at the given index and returns it.</summary>
   public TreeNode Insert(int index, string? key, string text, string? imageKey, string? selectedImageKey)
     => this.InsertNew(index, new TreeNode(text) { Name = key!, ImageKey = imageKey, SelectedImageKey = selectedImageKey });
+
+  /// <summary>Where <paramref name="node"/> goes among these sorted siblings: after the last that does not come after it.</summary>
+  private int SortedIndex(TreeNode node, Comparison<TreeNode> compare) {
+    int low = 0, high = _items.Count;
+    if (high > 0 && compare(_items[high - 1], node) <= 0)
+      return high;
+
+    while (low < high) {
+      var middle = (low + high) / 2;
+      if (compare(_items[middle], node) <= 0)
+        low = middle + 1;
+      else
+        high = middle;
+    }
+
+    return low;
+  }
+
+  /// <summary>
+  /// Sorts these nodes and every level below them. Nodes that compare equal end up in reverse order, as WinForms'
+  /// selection sort leaves them.
+  /// </summary>
+  internal void SortDeep(Comparison<TreeNode> compare) {
+    if (_items.Count > 1) {
+      _items.Sort((x, y) => compare(x, y) is var order and not 0 ? order : y.SiblingIndex.CompareTo(x.SiblingIndex));
+      this.ReindexFrom(0);
+    }
+
+    for (var i = 0; i < _items.Count; ++i)
+      if (_items[i].HasChildren)
+        _items[i].Nodes.SortDeep(compare);
+  }
 
   private TreeNode InsertNew(int index, TreeNode node) {
     this.Insert(index, node);

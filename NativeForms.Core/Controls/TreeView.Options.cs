@@ -36,6 +36,8 @@ public partial class TreeView {
     public bool Scrollable = true;
     public BorderStyle BorderStyle = BorderStyle.Fixed3D;
     public TreeViewDrawMode DrawMode;
+    public bool Sorted;
+    public System.Collections.IComparer? NodeSorter;
 
     public EventHandler<DrawTreeNodeEventArgs>? DrawNode;
     public EventHandler<TreeNodeMouseClickEventArgs>? NodeMouseClick;
