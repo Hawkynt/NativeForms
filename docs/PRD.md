@@ -1506,6 +1506,12 @@ strategy (may differ per platform; note exceptions inline).
           args; `ToolStripProfessionalRenderer` (the toolkit look, `ToolStripManager.Renderer`'s default) and
           `ToolStripSystemRenderer` (bevelled) paint from `ITheme`. A strip refills one set of render args per
           part, so painting allocates nothing; `RenderMode = Custom` throws, a custom renderer sets it
+      - [x] `ProfessionalColorTable` (#761): the 57 WinForms colours as overridable properties, each derived
+            from the theme (`Application.Theme`, or the desktop's with `UseSystemColors`); `ProfessionalColors`
+            reads the same values statically. `ToolStripProfessionalRenderer(ProfessionalColorTable)` paints
+            button, overflow, strip background, border, grip and separator from the table it was given
+            (gradients begin → middle → end, `RoundedEdges` leaving the border's corners out); without one it
+            keeps the theme look, and `ColorTable` hands out the theme's table
     - [x] `ToolStripManager.Merge`/`RevertMerge` (both overloads, the latter reapplying later merges), `Renderer`,
           `RenderMode`, `RendererChanged`; merging follows the WinForms rules (`MergeAction` `Append`, `Insert`,
           `Replace`, `Remove`, `MatchOnly` matched by text then `MergeIndex`, recursing into drop-downs) and
