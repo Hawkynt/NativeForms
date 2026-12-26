@@ -3720,6 +3720,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       curves, paths, regions) goes through `IGraphics.FillPath` with a `PixelPattern`; a warm repaint allocates
       nothing. The importer maps the types (`GdiPlusMapping`) and a converted handler fills with the patterns
       (`WinFormsBrushCompatTests`, `WinFormsDrawingConversionTests`).
+- [x] Image attributes in the compatibility package (#768, `ImageAttributes`, `ColorMap`, `ColorMatrix`): `DrawImage`
+      with attributes recolours the image's pixels (`IImage.TryCopyPixels`) before it is drawn, in GDI+'s order as
+      Wine's GDI+ applies it (converted, LGPL): colour key made transparent, remap table (first exact ARGB match),
+      colour matrix in 1/256 steps with `SkipGrays` and `AltGrays`, gamma, then the documented threshold; each setting
+      per `ColorAdjustType`, an image taking its `Bitmap` settings over the default ones setting by setting, `SetNoOp`
+      and `ClearNoOp` per kind, `Clone` independent. The recoloured copy is kept until the image or a setting
+      changes, so a warm repaint allocates nothing; the wrap mode is kept and images draw clamped. The importer maps
+      the `System.Drawing.Imaging` types and drops their using; CMYK output channels, ICC profiles and
+      `GetAdjustedPalette` are out of scope (`WinFormsImageAttributesTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),

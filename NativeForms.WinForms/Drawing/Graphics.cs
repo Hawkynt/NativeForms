@@ -1164,6 +1164,24 @@ public sealed class Graphics : IDisposable {
   public void DrawImage(IImage image, Rectangle destRect, float srcX, float srcY, float srcWidth, float srcHeight, GraphicsUnit srcUnit)
     => this.DrawImage(image, destRect, new RectangleF(srcX, srcY, srcWidth, srcHeight), srcUnit);
 
+  /// <summary>
+  /// Draws part of the image scaled into the destination, recoloured by <paramref name="imageAttr"/>'s
+  /// <see cref="ColorAdjustType.Bitmap"/> (else default) settings; without attributes it is drawn as it is.
+  /// </summary>
+  public void DrawImage(IImage image, Rectangle destRect, int srcX, int srcY, int srcWidth, int srcHeight, GraphicsUnit srcUnit, ImageAttributes? imageAttr) {
+    ArgumentNullException.ThrowIfNull(image);
+    this.DrawImage(imageAttr?.Apply(image) ?? image, destRect, new RectangleF(srcX, srcY, srcWidth, srcHeight), srcUnit);
+  }
+
+  /// <summary>
+  /// Draws part of the image scaled into the destination, recoloured by <paramref name="imageAttrs"/>'s
+  /// <see cref="ColorAdjustType.Bitmap"/> (else default) settings; without attributes it is drawn as it is.
+  /// </summary>
+  public void DrawImage(IImage image, Rectangle destRect, float srcX, float srcY, float srcWidth, float srcHeight, GraphicsUnit srcUnit, ImageAttributes? imageAttrs) {
+    ArgumentNullException.ThrowIfNull(image);
+    this.DrawImage(imageAttrs?.Apply(image) ?? image, destRect, new RectangleF(srcX, srcY, srcWidth, srcHeight), srcUnit);
+  }
+
   /// <summary>Draws the image at its own size with its top left at the point.</summary>
   public void DrawImageUnscaled(IImage image, Point point) => this.DrawImage(image, point);
 

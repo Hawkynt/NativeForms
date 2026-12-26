@@ -108,6 +108,8 @@ internal static partial class WinFormsApiCoverage {
       return ActiveX;
     if (name == Forms + "Application" && member.Name is "OleRequired")
       return "COM OLE initialization of the UI thread; no backend needs it";
+    if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes)
+      return "CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB";
     if (member.Name is "GetLifetimeService" or "InitializeLifetimeService" or "CreateObjRef")
       return "remoting, removed from .NET";
 

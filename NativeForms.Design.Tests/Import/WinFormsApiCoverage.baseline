@@ -1,12 +1,12 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 6446
-members missing: 5668
-members out of scope: 291
+members mapped: 6537
+members missing: 5568
+members out of scope: 300
 members rewritten: 471
-types mapped: 655
-types missing: 591
+types mapped: 662
+types missing: 584
 types out of scope: 38
 types rewritten: 3
 
@@ -419,55 +419,6 @@ member System.Drawing.Imaging.BitmapData.Stride: missing
 member System.Drawing.Imaging.BitmapData.Width: missing
 member System.Drawing.Imaging.CachedBitmap..ctor(Bitmap, Graphics): missing
 member System.Drawing.Imaging.CachedBitmap.Dispose(): missing
-member System.Drawing.Imaging.ColorAdjustType.Any: missing
-member System.Drawing.Imaging.ColorAdjustType.Bitmap: missing
-member System.Drawing.Imaging.ColorAdjustType.Brush: missing
-member System.Drawing.Imaging.ColorAdjustType.Count: missing
-member System.Drawing.Imaging.ColorAdjustType.Default: missing
-member System.Drawing.Imaging.ColorAdjustType.Pen: missing
-member System.Drawing.Imaging.ColorAdjustType.Text: missing
-member System.Drawing.Imaging.ColorChannelFlag.ColorChannelC: missing
-member System.Drawing.Imaging.ColorChannelFlag.ColorChannelK: missing
-member System.Drawing.Imaging.ColorChannelFlag.ColorChannelLast: missing
-member System.Drawing.Imaging.ColorChannelFlag.ColorChannelM: missing
-member System.Drawing.Imaging.ColorChannelFlag.ColorChannelY: missing
-member System.Drawing.Imaging.ColorMap..ctor(): missing
-member System.Drawing.Imaging.ColorMap.NewColor: missing
-member System.Drawing.Imaging.ColorMap.OldColor: missing
-member System.Drawing.Imaging.ColorMapType.Brush: missing
-member System.Drawing.Imaging.ColorMapType.Default: missing
-member System.Drawing.Imaging.ColorMatrix..ctor(): missing
-member System.Drawing.Imaging.ColorMatrix..ctor(float[][]): missing
-member System.Drawing.Imaging.ColorMatrix..ctor(params ReadOnlySpan<float>): missing
-member System.Drawing.Imaging.ColorMatrix.Matrix00: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix01: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix02: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix03: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix04: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix10: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix11: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix12: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix13: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix14: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix20: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix21: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix22: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix23: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix24: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix30: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix31: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix32: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix33: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix34: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix40: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix41: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix42: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix43: missing
-member System.Drawing.Imaging.ColorMatrix.Matrix44: missing
-member System.Drawing.Imaging.ColorMatrix.this[int, int]: missing
-member System.Drawing.Imaging.ColorMatrixFlag.AltGrays: missing
-member System.Drawing.Imaging.ColorMatrixFlag.Default: missing
-member System.Drawing.Imaging.ColorMatrixFlag.SkipGrays: missing
 member System.Drawing.Imaging.ColorMode.Argb32Mode: missing
 member System.Drawing.Imaging.ColorMode.Argb64Mode: missing
 member System.Drawing.Imaging.ColorPalette..ctor(PaletteType): missing
@@ -876,57 +827,15 @@ member System.Drawing.Imaging.FrameDimension.Guid: missing
 member System.Drawing.Imaging.FrameDimension.Page: missing
 member System.Drawing.Imaging.FrameDimension.Resolution: missing
 member System.Drawing.Imaging.FrameDimension.Time: missing
-member System.Drawing.Imaging.ImageAttributes..ctor(): missing
-member System.Drawing.Imaging.ImageAttributes.ClearBrushRemapTable(): missing
-member System.Drawing.Imaging.ImageAttributes.ClearColorKey(): missing
-member System.Drawing.Imaging.ImageAttributes.ClearColorKey(ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.ClearColorMatrix(): missing
-member System.Drawing.Imaging.ImageAttributes.ClearColorMatrix(ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.ClearGamma(): missing
-member System.Drawing.Imaging.ImageAttributes.ClearGamma(ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.ClearNoOp(): missing
-member System.Drawing.Imaging.ImageAttributes.ClearNoOp(ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.ClearOutputChannel(): missing
-member System.Drawing.Imaging.ImageAttributes.ClearOutputChannel(ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.ClearOutputChannelColorProfile(): missing
-member System.Drawing.Imaging.ImageAttributes.ClearOutputChannelColorProfile(ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.ClearRemapTable(): missing
-member System.Drawing.Imaging.ImageAttributes.ClearRemapTable(ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.ClearThreshold(): missing
-member System.Drawing.Imaging.ImageAttributes.ClearThreshold(ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.Clone(): missing
-member System.Drawing.Imaging.ImageAttributes.Dispose(): missing
-member System.Drawing.Imaging.ImageAttributes.GetAdjustedPalette(ColorPalette, ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.SetBrushRemapTable(params ColorMap[]): missing
-member System.Drawing.Imaging.ImageAttributes.SetBrushRemapTable(params ReadOnlySpan<(Color OldColor, Color NewColor)>): missing
-member System.Drawing.Imaging.ImageAttributes.SetBrushRemapTable(params ReadOnlySpan<ColorMap>): missing
-member System.Drawing.Imaging.ImageAttributes.SetColorKey(Color, Color): missing
-member System.Drawing.Imaging.ImageAttributes.SetColorKey(Color, Color, ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.SetColorMatrices(ColorMatrix, ColorMatrix): missing
-member System.Drawing.Imaging.ImageAttributes.SetColorMatrices(ColorMatrix, ColorMatrix, ColorMatrixFlag): missing
-member System.Drawing.Imaging.ImageAttributes.SetColorMatrices(ColorMatrix, ColorMatrix, ColorMatrixFlag, ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.SetColorMatrix(ColorMatrix): missing
-member System.Drawing.Imaging.ImageAttributes.SetColorMatrix(ColorMatrix, ColorMatrixFlag): missing
-member System.Drawing.Imaging.ImageAttributes.SetColorMatrix(ColorMatrix, ColorMatrixFlag, ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.SetGamma(float): missing
-member System.Drawing.Imaging.ImageAttributes.SetGamma(float, ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.SetNoOp(): missing
-member System.Drawing.Imaging.ImageAttributes.SetNoOp(ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.SetOutputChannel(ColorChannelFlag): missing
-member System.Drawing.Imaging.ImageAttributes.SetOutputChannel(ColorChannelFlag, ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.SetOutputChannelColorProfile(string): missing
-member System.Drawing.Imaging.ImageAttributes.SetOutputChannelColorProfile(string, ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.SetRemapTable(ColorAdjustType, params ReadOnlySpan<(Color OldColor, Color NewColor)>): missing
-member System.Drawing.Imaging.ImageAttributes.SetRemapTable(ColorAdjustType, params ReadOnlySpan<ColorMap>): missing
-member System.Drawing.Imaging.ImageAttributes.SetRemapTable(ColorMap[], ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.SetRemapTable(params ColorMap[]): missing
-member System.Drawing.Imaging.ImageAttributes.SetRemapTable(params ReadOnlySpan<(Color OldColor, Color NewColor)>): missing
-member System.Drawing.Imaging.ImageAttributes.SetRemapTable(params ReadOnlySpan<ColorMap>): missing
-member System.Drawing.Imaging.ImageAttributes.SetThreshold(float): missing
-member System.Drawing.Imaging.ImageAttributes.SetThreshold(float, ColorAdjustType): missing
-member System.Drawing.Imaging.ImageAttributes.SetWrapMode(WrapMode): missing
-member System.Drawing.Imaging.ImageAttributes.SetWrapMode(WrapMode, Color): missing
-member System.Drawing.Imaging.ImageAttributes.SetWrapMode(WrapMode, Color, bool): missing
+member System.Drawing.Imaging.ImageAttributes.ClearOutputChannel(): out of scope
+member System.Drawing.Imaging.ImageAttributes.ClearOutputChannel(ColorAdjustType): out of scope
+member System.Drawing.Imaging.ImageAttributes.ClearOutputChannelColorProfile(): out of scope
+member System.Drawing.Imaging.ImageAttributes.ClearOutputChannelColorProfile(ColorAdjustType): out of scope
+member System.Drawing.Imaging.ImageAttributes.GetAdjustedPalette(ColorPalette, ColorAdjustType): out of scope
+member System.Drawing.Imaging.ImageAttributes.SetOutputChannel(ColorChannelFlag): out of scope
+member System.Drawing.Imaging.ImageAttributes.SetOutputChannel(ColorChannelFlag, ColorAdjustType): out of scope
+member System.Drawing.Imaging.ImageAttributes.SetOutputChannelColorProfile(string): out of scope
+member System.Drawing.Imaging.ImageAttributes.SetOutputChannelColorProfile(string, ColorAdjustType): out of scope
 member System.Drawing.Imaging.ImageCodecFlags.BlockingDecode: missing
 member System.Drawing.Imaging.ImageCodecFlags.Builtin: missing
 member System.Drawing.Imaging.ImageCodecFlags.Decoder: missing
@@ -6009,12 +5918,6 @@ type System.Drawing.ImageConverter: missing
 type System.Drawing.ImageFormatConverter: missing
 type System.Drawing.Imaging.BitmapData: missing
 type System.Drawing.Imaging.CachedBitmap: missing
-type System.Drawing.Imaging.ColorAdjustType: missing
-type System.Drawing.Imaging.ColorChannelFlag: missing
-type System.Drawing.Imaging.ColorMap: missing
-type System.Drawing.Imaging.ColorMapType: missing
-type System.Drawing.Imaging.ColorMatrix: missing
-type System.Drawing.Imaging.ColorMatrixFlag: missing
 type System.Drawing.Imaging.ColorMode: missing
 type System.Drawing.Imaging.ColorPalette: missing
 type System.Drawing.Imaging.DitherType: missing
@@ -6049,7 +5952,6 @@ type System.Drawing.Imaging.EncoderParameterValueType: missing
 type System.Drawing.Imaging.EncoderParameters: missing
 type System.Drawing.Imaging.EncoderValue: missing
 type System.Drawing.Imaging.FrameDimension: missing
-type System.Drawing.Imaging.ImageAttributes: missing
 type System.Drawing.Imaging.ImageCodecFlags: missing
 type System.Drawing.Imaging.ImageCodecInfo: missing
 type System.Drawing.Imaging.ImageFlags: missing

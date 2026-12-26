@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Reflection;
+using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.WinForms;
 using Microsoft.CodeAnalysis;
@@ -68,6 +69,7 @@ internal sealed class WinFormsDrawingConversionTests {
   /// <summary>A surface that records the draw calls the test reads.</summary>
   private sealed class Recording : IGraphics {
     public readonly List<string> Calls = [];
+    public readonly List<IImage> Images = [];
 
     public double DeviceScale => 1;
     public void FillRectangle(Color color, Rectangle bounds) => this.Calls.Add($"fill {Name(color)} {bounds.X},{bounds.Y},{bounds.Width},{bounds.Height}");
@@ -86,7 +88,7 @@ internal sealed class WinFormsDrawingConversionTests {
     public Size MeasureText(string text, Hawkynt.NativeForms.Drawing.Font font) => new(text.Length * 7, 15);
     public void FillPath(in PixelPattern pattern, ReadOnlySpan<Point> points, ReadOnlySpan<int> figureLengths, FillMode fillMode = FillMode.Alternate)
       => this.Calls.Add($"pattern {pattern.Width}x{pattern.Height} {pattern.Wrap} {points.Length}");
-    public void DrawImage(IImage image, Rectangle bounds) { }
+    public void DrawImage(IImage image, Rectangle bounds) => this.Images.Add(image);
     public void PushClip(Rectangle bounds) { }
     public void PopClip() { }
 
@@ -263,6 +265,76 @@ internal sealed class WinFormsDrawingConversionTests {
       Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
       Assert.That(result.Report.Items.Where(i => i.Item is "Measured" or "Marker" && i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
         string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+    });
+  }
+
+  private const string Recoloured = """
+    using System.Drawing;
+    using System.Drawing.Imaging;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Sketch : Form {
+      public Image Picture { get; set; }
+      public void Recolour(object sender, PaintEventArgs e) {
+        var map = new ColorMap[1];
+        map[0] = new ColorMap();
+        map[0].OldColor = Color.Red;
+        map[0].NewColor = Color.Blue;
+        using (var attributes = new ImageAttributes()) {
+          attributes.SetRemapTable(map, ColorAdjustType.Bitmap);
+          attributes.SetColorMatrix(new ColorMatrix { Matrix33 = 1f });
+          e.Graphics.DrawImage(Picture, new Rectangle(0, 0, 2, 1), 0, 0, Picture.Width, Picture.Height, GraphicsUnit.Pixel, attributes);
+        }
+      }
+    }
+    """;
+
+  [Test]
+  public void Given_ImageAttributesWithARemapTable_Then_TheyConvertAndDrawTheImageRecoloured() {
+    var result = Convert(Recoloured, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    var surface = new Recording();
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    try {
+      form.GetType().GetProperty("Picture")!.SetValue(form, new LoopImage(2, 1, [System.Drawing.Color.Red.ToArgb(), System.Drawing.Color.Lime.ToArgb()]));
+      form.GetType().GetMethod("Recolour")!.Invoke(form, [form, new PaintEventArgs(surface, new(0, 0, 200, 100))]);
+    } finally {
+      BackendRegistry.Clear();
+    }
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.WinForms.Drawing.ImageAttributes()"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.ColorAdjustType.Bitmap"), code);
+      Assert.That(code, Does.Not.Contain("System.Drawing.Imaging"), "every imaging name is written in full");
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Item == "Recolour" && i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+      Assert.That(((LoopImage)surface.Images.Single()).Pixels, Is.EqualTo(new[] { System.Drawing.Color.Blue.ToArgb(), System.Drawing.Color.Lime.ToArgb() }));
+    });
+  }
+
+  [Test]
+  public void Given_ACmykOutputChannel_Then_TheMethodIsKeptAndTheMemberNamed() {
+    const string cmyk = """
+      using System.Drawing;
+      using System.Drawing.Imaging;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public Image Picture { get; set; }
+        public void Separate(object sender, PaintEventArgs e) {
+          var attributes = new ImageAttributes();
+          attributes.SetOutputChannel(ColorChannelFlag.ColorChannelC);
+          e.Graphics.DrawImage(Picture, new Rectangle(0, 0, 2, 1), 0, 0, 2, 1, GraphicsUnit.Pixel, attributes);
+        }
+      }
+      """;
+    var result = Convert(cmyk, designer: null);
+
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Sketch.cs"], Does.Contain("#if WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Single(i => i.Item == "Separate").Detail, Does.Contain("ImageAttributes.SetOutputChannel"));
     });
   }
 

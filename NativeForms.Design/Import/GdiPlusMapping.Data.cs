@@ -9,6 +9,12 @@ public sealed partial class GdiPlusMapping {
 
   private static GdiPlusMemberMap Native(string member, string area) => new(member, WinFormsTier.Native, area);
 
+  /// <summary>Why the CMYK output channel members of ImageAttributes have no counterpart.</summary>
+  internal const string NoCmyk = "CMYK output channels and ICC colour profiles have no counterpart: every backend draws in RGB.";
+
+  /// <summary>Why a member that works on an indexed colour palette has no counterpart.</summary>
+  internal const string NoPalettes = "Indexed colour palettes have no counterpart: every image is 32-bit ARGB.";
+
   private static GdiPlusMemberMap No(string member, string area, string note) => new(member, WinFormsTier.Unsupported, area, note);
 
   private static IEnumerable<GdiPlusTypeMap> CreateTypes() => [
@@ -468,11 +474,53 @@ public sealed partial class GdiPlusMapping {
     new("System.Drawing.Drawing2D.CoordinateSpace", null, "transforms") {
       Note = "Coordinate spaces have no counterpart.",
     },
-    new("System.Drawing.Imaging.ImageAttributes", null, "images") {
-      Note = "Colour matrices and remapping have no counterpart.",
+    new("System.Drawing.Imaging.ImageAttributes", "Hawkynt.NativeForms.WinForms.Drawing.ImageAttributes", "images") {
+      Note = "DrawImage with attributes recolours the image's pixels first, in GDI+'s order: colour key, remap table, colour matrices (SkipGrays, AltGrays), gamma, threshold; per ColorAdjustType, an image taking its Bitmap settings over the default ones. The recoloured copy is kept until the image or a setting changes. The wrap mode is kept; images are drawn clamped to their edges.",
+      Members = [
+        Ok("ClearBrushRemapTable", "images"),
+        Ok("ClearColorKey", "images"),
+        Ok("ClearColorMatrix", "images"),
+        Ok("ClearGamma", "images"),
+        Ok("ClearNoOp", "images"),
+        Ok("ClearRemapTable", "images"),
+        Ok("ClearThreshold", "images"),
+        Ok("Clone", "images"),
+        Ok("Dispose", "images"),
+        Ok("SetBrushRemapTable", "images"),
+        Ok("SetColorKey", "images"),
+        Ok("SetColorMatrices", "images"),
+        Ok("SetColorMatrix", "images"),
+        Ok("SetGamma", "images"),
+        Ok("SetNoOp", "images"),
+        Ok("SetRemapTable", "images"),
+        Ok("SetThreshold", "images"),
+        Ok("SetWrapMode", "images"),
+        No("SetOutputChannel", "images", NoCmyk),
+        No("ClearOutputChannel", "images", NoCmyk),
+        No("SetOutputChannelColorProfile", "images", NoCmyk),
+        No("ClearOutputChannelColorProfile", "images", NoCmyk),
+        No("GetAdjustedPalette", "images", NoPalettes),
+      ],
     },
-    new("System.Drawing.Imaging.ColorMatrix", null, "images") {
-      Note = "Colour matrices have no counterpart.",
+    new("System.Drawing.Imaging.ColorMatrix", "Hawkynt.NativeForms.WinForms.Drawing.ColorMatrix", "images") {
+      Note = "Applied in 1/256 steps, as GDI+ does.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.ColorMap", "Hawkynt.NativeForms.WinForms.Drawing.ColorMap", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.ColorMapType", "Hawkynt.NativeForms.WinForms.Drawing.ColorMapType", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.ColorMatrixFlag", "Hawkynt.NativeForms.WinForms.Drawing.ColorMatrixFlag", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.ColorAdjustType", "Hawkynt.NativeForms.WinForms.Drawing.ColorAdjustType", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.ColorChannelFlag", "Hawkynt.NativeForms.WinForms.Drawing.ColorChannelFlag", "images") {
+      Note = "Named only; SetOutputChannel has no counterpart.",
+      AllMembers = true,
     },
     new("System.Drawing.BufferedGraphics", null, "state") {
       Note = "Every NativeForms surface is double-buffered already.",

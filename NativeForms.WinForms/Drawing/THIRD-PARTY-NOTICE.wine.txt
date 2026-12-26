@@ -1,6 +1,8 @@
 HatchBrush.cs takes the 53 hatch patterns, their anti-aliased palette and the
 alpha-weighted colour blend, and PathGradientBrush.cs converts the triangular and
-sigma-bell blend shapes, from Wine's GDI+ (https://gitlab.winehq.org/wine/wine,
+sigma-bell blend shapes, and ImageAttributes.cs converts the colour key, remap
+table, colour matrix (in 1/256 steps, with the grey options) and gamma adjustment
+(apply_image_attributes), from Wine's GDI+ (https://gitlab.winehq.org/wine/wine,
 dlls/gdiplus/brush.c and dlls/gdiplus/graphics.c).
 
 Copyright (C) 2007 Google (Evan Stade)
