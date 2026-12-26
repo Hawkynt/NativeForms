@@ -633,6 +633,11 @@ Derives from `Object`.
   - unsupported:
     - `DataSourceNullValue` (`#if WINFORMS_ORIGINAL`): Edits write back through the column's setters, which receive the edited value; map an empty entry to the data source's null there.
 
+- Methods:
+  - translated:
+    - `ApplyStyle` (call: `{target} = ({0}).InheritFrom({target});`): The style takes every member the other one sets; the changed value is written back to the property, or to every property a local was read from or given to, as WinForms' shared style would change there. A field or parameter it cannot write back is reported.
+    - `Clone` (call: `_ = ({target});`): Reading a value copies it; new DataGridViewCellStyle(other) becomes (other), or (other) with { … } with an initializer.
+
 ### `DataGridViewCheckBoxColumn` → `DataGridViewColumn` (mapped)
 
 Derives from `DataGridViewColumn`. Kind Check: the cell reads CheckedSelector and writes CheckedSetter.
