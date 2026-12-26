@@ -515,4 +515,15 @@ internal sealed class TabControlWinFormsTests {
       Assert.That(new TabPage().ToolTipText, Is.Empty);
     });
   }
+
+  [Test]
+  public void Given_pages_added_and_removed_Then_TabCount_follows_TabPages() {
+    var tabs = new TabControl();
+    Assert.That(tabs.TabCount, Is.Zero);
+    tabs.TabPages.Add(new TabPage("One"));
+    tabs.TabPages.Add(new TabPage("Two"));
+    Assert.That(tabs.TabCount, Is.EqualTo(2));
+    tabs.TabPages.Remove(tabs.TabPages[0]);
+    Assert.That(tabs.TabCount, Is.EqualTo(1));
+  }
 }
