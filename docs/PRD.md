@@ -1186,7 +1186,8 @@ strategy (may differ per platform; note exceptions inline).
         clicks that size to the contents unless handled (`AutoResizeColumn`/`AutoResizeRow`;
         `DataGridViewMouseEventsTests`), [x] the WinForms paint events (#450): `CellPainting` over data and header cells
         (`Handled`, `PaintBackground`/`PaintContent`/`Paint`, the by-reference `CellStyle`), `RowPrePaint` (`PaintParts`,
-        `Handled`, the `Paint…` methods) and `RowPostPaint`, the new row's included (#715), one reused argument instance each
+        `Handled`, the `Paint…` methods) and `RowPostPaint`, the new row's included and `ClipBounds` the invalidated area
+        (#715), one reused argument instance each
         (`DataGridViewPaintEventsTests`), [x] the WinForms notification events (#450): `CellEnter`/`CellLeave`/`RowEnter`/
         `RowLeave`, `CellToolTipTextNeeded`, `CellContextMenuStripNeeded`/`RowContextMenuStripNeeded` with the column's
         `ContextMenuStrip`, `Scroll`, the settings' `…Changed` events and `ColumnAdded`/`ColumnRemoved`/`ColumnWidthChanged`/

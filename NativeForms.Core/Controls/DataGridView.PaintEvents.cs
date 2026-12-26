@@ -62,21 +62,18 @@ public partial class DataGridView {
   /// <summary>Raises <see cref="RowPrePaint"/> for a row and returns the parts the grid paints of it: none when handled.</summary>
   private DataGridViewPaintParts RaiseRowPrePaint(IGraphics g, in RowPaint row, int displayIndex, bool first, bool last) {
     var e = this.Pipeline.RowPrePaint ??= new(this);
-    e.Reset(g, this.RowsArea, row, this.RowStates(row.Selected, row.ModelIndex), first, last);
+    e.Reset(g, this.Pipeline.PaintClip, row, this.RowStates(row.Selected, row.ModelIndex), first, last);
     this.OnRowPrePaint(e);
     var parts = e.Handled ? DataGridViewPaintParts.None : e.PaintParts;
     e.Row = default;
     return parts;
   }
 
-  /// <summary>The area the rows paint in, below the column headers.</summary>
-  private Rectangle RowsArea => new(0, this.HeaderHeight, this.Width, Math.Max(0, this.Height - this.HeaderHeight));
-
   /// <summary>Raises <see cref="RowPostPaint"/> for every painted row a <see cref="RowPrePaint"/> handler did not take over.</summary>
   private void RaiseRowPostPaints(IGraphics g, ITheme theme, int header, int height, int count, int rowsRight, in DataGridViewCellStyle gridDefault, Color fieldBack,
       List<DataGridViewPaintParts>? rowParts) {
     var e = this.Pipeline.RowPostPaint ??= new(this);
-    var clip = this.RowsArea;
+    var clip = this.Pipeline.PaintClip;
     var ordinal = 0;
     var y = header;
     var display = this.FirstWalkRow;
@@ -182,7 +179,7 @@ public partial class DataGridView {
                 | (column.Frozen || this.ToDisplayIndex(modelIndex) < this.FrozenRowCount ? DataGridViewElementStates.Frozen : 0)
                 | (this.IsCellReadOnly(item, column) ? DataGridViewElementStates.ReadOnly : 0);
     var e = this.Pipeline.CellPainting ??= new(this);
-    e.Reset(g, bounds, columnIndex, modelIndex, state, style);
+    e.Reset(g, this.Pipeline.PaintClip, bounds, columnIndex, modelIndex, state, style);
     (e.Column, e.Item, e.OwnStyle, e.RowLevel, e.RowFill, e.CellSelected) = (column, item, own, rowLevel, rowFill, cellSelected);
     this.RaiseCellPainting(e);
   }
@@ -190,7 +187,7 @@ public partial class DataGridView {
   /// <summary>Raises <see cref="CellPainting"/> for a column header cell, then paints it unless the handler did.</summary>
   private void PaintColumnHeaderThroughEvent(IGraphics g, DataGridViewColumn column, int columnIndex, Rectangle bounds, in DataGridViewCellStyle headerStyle) {
     var e = this.Pipeline.CellPainting ??= new(this);
-    e.Reset(g, bounds, columnIndex, -1, DataGridViewElementStates.Displayed | DataGridViewElementStates.Visible | (column.Frozen ? DataGridViewElementStates.Frozen : 0), headerStyle);
+    e.Reset(g, this.Pipeline.PaintClip, bounds, columnIndex, -1, DataGridViewElementStates.Displayed | DataGridViewElementStates.Visible | (column.Frozen ? DataGridViewElementStates.Frozen : 0), headerStyle);
     (e.Column, e.Item, e.CellSelected) = (column, null, false);
     this.RaiseCellPainting(e);
   }
@@ -198,7 +195,7 @@ public partial class DataGridView {
   /// <summary>Raises <see cref="CellPainting"/> for a row header cell, then paints it unless the handler did.</summary>
   private void PaintRowHeaderThroughEvent(IGraphics g, object? item, int modelIndex, Rectangle bounds) {
     var e = this.Pipeline.CellPainting ??= new(this);
-    e.Reset(g, bounds, -1, modelIndex, this.RowStates(this.IsRowSelected(modelIndex), modelIndex), this.RowHeaderStyleOf(item));
+    e.Reset(g, this.Pipeline.PaintClip, bounds, -1, modelIndex, this.RowStates(this.IsRowSelected(modelIndex), modelIndex), this.RowHeaderStyleOf(item));
     (e.Column, e.Item, e.CellSelected) = (null, item, false);
     this.RaiseCellPainting(e);
   }

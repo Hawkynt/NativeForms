@@ -289,4 +289,19 @@ internal sealed class DataGridViewPaintEventsTests {
 
     Assert.That(g.Operations.Count(static o => o.StartsWith("fill #FFFFFF00 0,66,100,22")), Is.EqualTo(once + 1));
   }
+
+  [Test]
+  public void The_paint_events_ClipBounds_is_the_area_the_paint_redraws() {
+    var grid = MakeGrid(rowHeaders: true);
+    var canvas = Realize(grid);
+    var clips = new HashSet<Rectangle>();
+    grid.CellPainting += (_, e) => clips.Add(e.ClipBounds);
+    grid.RowPrePaint += (_, e) => clips.Add(e.ClipBounds);
+    grid.RowPostPaint += (_, e) => clips.Add(e.ClipBounds);
+    var invalidated = new Rectangle(10, 20, 150, 40);
+
+    canvas.RaisePaint(invalidated);
+
+    Assert.That(clips, Is.EquivalentTo(new[] { invalidated }), "every raise reports the invalidated rectangle, as in WinForms");
+  }
 }
