@@ -256,6 +256,29 @@ internal sealed class VbParserTests {
   }
 
   [Test]
+  public void Xml_axis_properties_parse_as_member_accesses_of_their_kind() {
+    var attribute = (VbXmlMemberAccess)Expression("doc...<p:item>.<first-name>.@<k-1>");
+    var child = (VbXmlMemberAccess)attribute.Target!;
+    var descendant = (VbXmlMemberAccess)child.Target!;
+    Assert.Multiple(() => {
+      Assert.That((attribute.Axis, attribute.Name), Is.EqualTo((VbXmlAxis.Attribute, new VbXmlName(null, "k-1"))));
+      Assert.That((child.Axis, child.Name), Is.EqualTo((VbXmlAxis.Child, new VbXmlName(null, "first-name"))));
+      Assert.That((descendant.Axis, descendant.Name), Is.EqualTo((VbXmlAxis.Descendant, new VbXmlName("p", "item"))));
+      Assert.That(descendant.Target, Is.TypeOf<VbName>());
+      Assert.That(((VbXmlMemberAccess)Expression("e.@id")).Name, Is.EqualTo(new VbXmlName(null, "id")));
+      Assert.That(((VbGetXmlNamespace)Expression("GetXmlNamespace(p)")).Prefix, Is.EqualTo("p"));
+      Assert.That(((VbGetXmlNamespace)Expression("GetXmlNamespace()")).Prefix, Is.EqualTo(""));
+    });
+  }
+
+  [Test]
+  public void Xml_axis_in_a_With_block_has_no_target() {
+    var with = (VbWith)Body("With e\nDim r = .<a>.@b\nEnd With")[0];
+    var value = (VbXmlMemberAccess)((VbLocalDeclaration)with.Block[0]).Declarators[0].Value!;
+    Assert.That(((VbXmlMemberAccess)value.Target!).Target, Is.Null);
+  }
+
+  [Test]
   public void Xml_literal_parses_its_embedded_expressions_and_query_is_kept_as_unsupported() {
     var xml = (VbXmlLiteral)Expression("<a b=<%= x %>><%= y + 1 %></a>");
     Assert.That(xml.Embedded.Select(e => e.GetType()), Is.EqualTo(new[] { typeof(VbName), typeof(VbBinary) }));

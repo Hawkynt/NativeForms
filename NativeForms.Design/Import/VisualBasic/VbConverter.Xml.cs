@@ -30,6 +30,74 @@ internal sealed partial class VbConverter {
     return true;
   }
 
+  /// <summary>The type of the element and descendant axes.</summary>
+  private const string XmlSequence = "IEnumerable<XElement>";
+
+  private bool IsXmlSequence(VbExpression expression) => this.InferType(expression) == XmlSequence;
+
+  // The first element of a sequence, or null: what Visual Basic's Value and attribute axis act on for a sequence.
+  private string FirstXmlElement(VbExpression sequence) {
+    this.Using("System.Linq");
+    return this.Expr(sequence).AsPrimary + ".FirstOrDefault()?";
+  }
+
+  // The receiver of an axis: the With object, an element (or document), or the first element of a sequence.
+  private string XmlAxisReceiver(VbXmlMemberAccess axis, bool element)
+    => axis.Target is null ? this.WithTarget() : element && this.IsXmlSequence(axis.Target) ? this.FirstXmlElement(axis.Target) : this.Expr(axis.Target).AsPrimary;
+
+  /// <summary>
+  /// The XML axis properties as the Visual Basic compiler emits them (VB spec 11.24): <c>.&lt;a&gt;</c> is
+  /// <c>Elements</c>, <c>...&lt;a&gt;</c> <c>Descendants</c> (both also on a sequence, through LINQ to XML's
+  /// extensions), <c>.@a</c> the attribute's value, of the first element on a sequence.
+  /// </summary>
+  private CsExpr XmlMemberAccess(VbXmlMemberAccess axis) {
+    this.Using("System.Xml.Linq");
+    var name = this.XmlAxisName(axis.Name, axis.Axis == VbXmlAxis.Attribute);
+    return axis.Axis switch {
+      VbXmlAxis.Child => new(this.XmlAxisReceiver(axis, element: false) + ".Elements(" + name + ")"),
+      VbXmlAxis.Descendant => new(this.XmlAxisReceiver(axis, element: false) + ".Descendants(" + name + ")"),
+      _ => new("(string)" + this.XmlAxisReceiver(axis, element: true) + ".Attribute(" + name + ")", CsExpr.Unary),
+    };
+  }
+
+  /// <summary><c>e.@a = value</c>: <c>SetAttributeValue</c>, which removes the attribute for Nothing, as Visual Basic does.</summary>
+  private void XmlAttributeAssignment(VbXmlMemberAccess axis, VbExpression value) {
+    this.Using("System.Xml.Linq");
+    _w.Line(this.XmlAxisReceiver(axis, element: true) + ".SetAttributeValue(" + this.XmlAxisName(axis.Name, attribute: true) + ", " + this.Converted(value, "string").Text + ");");
+  }
+
+  /// <summary><c>GetXmlNamespace(p)</c>: the namespace <c>Imports &lt;xmlns:p="…"&gt;</c> declares.</summary>
+  private CsExpr GetXmlNamespace(VbGetXmlNamespace getXmlNamespace) {
+    this.Using("System.Xml.Linq");
+    if (getXmlNamespace.Prefix is "xml" or "xmlns")
+      return new(getXmlNamespace.Prefix == "xml" ? "XNamespace.Xml" : "XNamespace.Xmlns");
+    if (_xmlImports.TryGetValue(getXmlNamespace.Prefix, out var uri))
+      return new("XNamespace.Get(" + CSharpWriter.String(uri) + ")");
+    if (getXmlNamespace.Prefix.Length == 0)
+      return new("XNamespace.None");
+    throw NotConverted("GetXmlNamespace", $"The XML namespace prefix '{getXmlNamespace.Prefix}' is not imported by Imports <xmlns:{getXmlNamespace.Prefix}=\"…\">.");
+  }
+
+  // An axis name: element names take the imported default namespace, attribute names only an explicit prefix.
+  private string XmlAxisName(VbXmlName name, bool attribute) {
+    var local = CSharpWriter.String(name.Local);
+    switch (name.Prefix) {
+      case null when attribute:
+        return local;
+      case "xmlns":
+        return "XNamespace.Xmlns + " + local;
+      case "xml":
+        return "XNamespace.Xml + " + local;
+    }
+    var prefix = name.Prefix ?? "";
+    if (!_xmlImports.TryGetValue(prefix, out var uri)) {
+      if (prefix.Length == 0)
+        return local;
+      throw NotConverted("XML axis property", $"The XML namespace prefix '{prefix}' is not imported by Imports <xmlns:{prefix}=\"…\">.");
+    }
+    return uri.Length == 0 ? local : "XName.Get(" + local + ", " + CSharpWriter.String(uri) + ")";
+  }
+
   private CsExpr XmlLiteral(VbXmlLiteral literal) {
     this.Using("System.Xml.Linq");
     var builder = new XmlBuilder(this, literal);

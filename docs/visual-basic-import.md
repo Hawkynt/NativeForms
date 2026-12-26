@@ -97,6 +97,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `Mid(text, start, length) = value` | `StringType.MidStmtStr(ref text, start, length, value)`, the runtime helper the Visual Basic compiler calls; a property goes through a local |
 | `Error number` | `throw ProjectData.CreateProjectError(number)`, the exception the runtime maps the number to, with `Err` set |
 | XML literal `<a b=<%= x %>>text<%= y %></a>`, `<?xml …?>` document, `<!-- -->`, `<![CDATA[…]]>`, `<?pi …?>` | `new XElement("a", …)`, `XDocument`, `XComment`, `XCData`, `XProcessingInstruction`, built as Visual Basic builds them: whitespace-only text dropped, an attribute whose value is `Nothing` left out, `<a></a>` non-empty, prefixes resolved from the literal's `xmlns` attributes and `Imports <xmlns:p="…">` (declared on the root element) |
+| XML axis properties `x.<a>`, `x...<a>`, `x.@a`, `x.@a = v`; `GetXmlNamespace(p)` | `x.Elements(name)`, `x.Descendants(name)`, `(string)x.Attribute(name)`, `x.SetAttributeValue(name, v)` (removes the attribute for `Nothing`); `XNamespace.Get("…")`. Element names take the imported default namespace, attribute names only an explicit prefix. On a sequence of elements `.Value` and `.@a` act on its first element (`FirstOrDefault()?.Value`) and `(i)` is `ElementAtOrDefault(i)`, as in Visual Basic |
 | Comments, `'''` documentation comments, `#Region` | `//`, `///`, `#region` |
 
 The application framework (`MyType` `WindowsForms`, `My Project/Application.myapp` with `MySubMain`)
@@ -124,7 +125,7 @@ name the `.vb` line it came from as `convertedFrom`.
   Basic. C# needs the type: the report names each call, and the import keeps the statement aside.
 - **Unstructured error handling** other than the shapes above (loops or `Select Case` after `On Error Resume
   Next`, `Resume` and `Resume Next` in a handler, several handlers): the statement stays as Visual Basic.
-- **XML axis properties** (`x.<child>`, `x...<descendant>`, `x.@attribute`) and `GetXmlNamespace`: kept as Visual Basic. An XML literal that is not well-formed is too.
+- **XML literals that are not well-formed**: kept as Visual Basic.
 - **Arrays with a lower bound** other than 0 (`Dim a(1 To 3)`): Visual Basic .NET rejects them (BC32059), so
   such a line is Visual Basic 6 code that never compiled; it is kept as Visual Basic and reported. `0 To n`
   converts.

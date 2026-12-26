@@ -37,6 +37,22 @@ internal sealed class VbLexerTests {
     });
   }
 
+  [Test]
+  public void Xml_axis_properties_are_one_token_each_with_their_xml_name() {
+    var tokens = Tokens("doc...<p:item>.<first-name>.@<k-1> & e.@id");
+    Assert.Multiple(() => {
+      Assert.That(tokens.Select(t => t.Kind), Is.EqualTo(new[] {
+        VbTokenKind.Identifier, VbTokenKind.XmlAxis, VbTokenKind.XmlAxis, VbTokenKind.XmlAxis, VbTokenKind.Punctuation, VbTokenKind.Identifier, VbTokenKind.XmlAxis }));
+      Assert.That(tokens.Where(t => t.Kind == VbTokenKind.XmlAxis).Select(t => t.Text), Is.EqualTo(new[] { "...<p:item>", ".<first-name>", ".@<k-1>", ".@id" }));
+    });
+  }
+
+  [TestCase("x.y")]
+  [TestCase("a.b < c")]
+  [TestCase("x = .5")]
+  public void Member_access_and_comparisons_are_no_xml_axis(string text) =>
+    Assert.That(Tokens(text).Select(t => t.Kind), Has.No.Member(VbTokenKind.XmlAxis));
+
   [TestCase("Sub F(<Out> ByRef x As Integer, <MarshalAs(UnmanagedType.LPStr)> s As String)")]
   [TestCase("If a <b Then")]
   [TestCase("<Serializable>\nClass C")]

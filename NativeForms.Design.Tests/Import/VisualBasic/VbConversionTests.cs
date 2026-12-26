@@ -526,6 +526,48 @@ internal sealed class VbConversionTests {
       + "|<!-- just a comment -->|<?pi some data?>|{urn:d}c"));
   }
 
+  [Test]
+  public void Xml_axis_properties_and_GetXmlNamespace_read_and_write_as_Visual_Basic_does() {
+    // Expected output from vbc: the default namespace import applies to element names, not to attribute names; on a
+    // sequence .Value, .@a and (i) act on its first element (or give Nothing), and setting .@a to Nothing removes it.
+    var (cs, report) = VbTestConverter.Convert("""
+      Option Strict On
+      Option Infer On
+      Imports System.Linq
+      Imports System.Xml.Linq
+      Imports <xmlns:p="urn:p">
+      Imports <xmlns="urn:d">
+      Public Module M
+        Public Function Run() As String
+          Dim doc = <?xml version="1.0"?>
+                    <root id="r1"><item k="a">one</item><item k="b">two</item><p:x a="q"><item k="c">deep</item></p:x></root>
+          Dim root = doc.<root>.First()
+          Dim kids = root.<item>
+          Dim s = kids.Count() & "|" & doc...<item>.Count() & "|" & root.@id & "|" & kids.@k & "|" & root.<item>.Value & "|" & kids(1).Value
+          s &= "|" & root.<p:x>.@a & "|" & (root.<missing>.Value Is Nothing) & "|" & (root.@nope Is Nothing) & "|" & root...<item>(2).@k
+          root.@id = "r2"
+          root.<item>.@k = "z"
+          root.@extra = "e"
+          root.@extra = Nothing
+          s &= "|" & root.@id & "|" & kids.First().@k & "|" & (root.Attribute("extra") Is Nothing)
+          Dim ns = GetXmlNamespace(p)
+          Dim dn = GetXmlNamespace()
+          s &= "|" & ns.NamespaceName & "|" & dn.NamespaceName & "|" & root.<item>.First().Name.ToString()
+          With root
+            s &= "|" & .<item>.Count() & "|" & .@id
+          End With
+          Return s
+        End Function
+      End Module
+      """);
+    Assert.Multiple(() => {
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("2|3|r1|a|one|two|q|True|True|c|r2|z|True|urn:p|urn:d|{urn:d}item|2|r2"), cs);
+      Assert.That(report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.Item + ": " + i.Detail), Is.Empty);
+      Assert.That(cs, Does.Contain("root.Elements(XName.Get(\"item\", \"urn:d\"))"));
+      Assert.That(cs, Does.Contain("(string)root.Attribute(\"id\")"));
+    });
+  }
+
   // ---- Expressions ------------------------------------------------------------------------------------
 
   [Test]

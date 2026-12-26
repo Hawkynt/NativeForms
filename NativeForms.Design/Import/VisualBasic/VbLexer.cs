@@ -136,6 +136,8 @@ internal sealed class VbLexer {
         _position = xmlEnd;
         this.Add(VbTokenKind.XmlLiteral, start, xmlEnd - start, xml: xml);
       }
+      else if (c == '.' && this.ScanXmlAxis() is { } axisName)
+        this.Add(VbTokenKind.XmlAxis, start, _position - start, identifier: axisName);
       else if (this.MatchOperator() is { } op) {
         _position += op.Length;
         this.Add(VbTokenKind.Punctuation, start, op.Length);
@@ -144,6 +146,46 @@ internal sealed class VbLexer {
         this.Add(VbTokenKind.Bad, start, 1);
       }
     }
+  }
+
+  // An XML axis property: "." or "..." then "<name>", or ".@" then "name" or "<name>" (VB spec 11.24). A "." is
+  // never followed by "<" or "@" otherwise, so this reads no member access or comparison as an axis.
+  private string? ScanXmlAxis() {
+    var p = _position + 1;
+    var descendant = this.Peek(1) == '.' && this.Peek(2) == '.';
+    if (descendant)
+      p += 2;
+    var attribute = !descendant && p < _text.Length && _text[p] == '@';
+    if (attribute)
+      ++p;
+    string? name;
+    if (p < _text.Length && _text[p] == '<') {
+      var end = p + 1;
+      while (end < _text.Length && IsXmlNameChar(_text[end]))
+        ++end;
+      if (end >= _text.Length || _text[end] != '>' || !IsXmlQualifiedName(_text[(p + 1)..end]))
+        return null;
+      name = _text[(p + 1)..end];
+      p = end + 1;
+    } else if (attribute && p < _text.Length && IsIdentifierStart(_text[p])) {
+      var end = p + 1;
+      while (end < _text.Length && IsIdentifierPart(_text[end]))
+        ++end;
+      name = _text[p..end];
+      p = end;
+    } else
+      return null;
+    _position = p;
+    return name;
+  }
+
+  private static bool IsXmlNameChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '-' or '.' or ':';
+
+  private static bool IsXmlQualifiedName(string name) {
+    var colon = name.IndexOf(':');
+    return colon < 0 ? IsXmlLocalName(name) : IsXmlLocalName(name[..colon]) && IsXmlLocalName(name[(colon + 1)..]);
+
+    static bool IsXmlLocalName(string part) => part.Length > 0 && (char.IsLetter(part[0]) || part[0] == '_') && !part.Contains(':');
   }
 
   private string? MatchOperator() {
