@@ -447,11 +447,12 @@ hands over the two values and their `Items` indices, and its `SortResult` is rev
 `Sorted` follows each applied sort, with the new order already in place. `Sort(null, SortOrder.None)`
 restores `Items` order.
 
-`ColumnHeaderMouseClick` reports every press on a header cell — any button, with the column index,
-`RowIndex` -1 and the point relative to the cell — before the grid sorts. To replace the built-in sort,
-leave the column `NotSortable` and call `Sort` (or anything else) from the handler; a right press is
-where a column menu goes. Presses on a column divider (resizing) and on the filter funnel are not
-header clicks.
+`ColumnHeaderMouseClick` reports every click on a header cell — pressed and released over the same
+header with any button, as in WinForms, with the column index, `RowIndex` -1 and the point relative to
+the cell — before the grid sorts on that release. To replace the built-in sort, leave the column
+`NotSortable` and call `Sort` (or anything else) from the handler; a right click is where a column menu
+goes. Presses on a column divider (resizing) and on the filter funnel, a release over another header and
+a drag that reorders the columns are not header clicks.
 
 ### Selection
 
@@ -845,9 +846,9 @@ data model is deliberately different, in service of trim-safety and constant mem
   the importer keeps a handler that looks for one under `#if WINFORMS_ORIGINAL`.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
-- **Cell clicks land on mouse-down**, not mouse-up: selection, `CellClick`, `CellContentClick` and
-  `ColumnHeaderMouseClick` fire on the press. `CellMouseClick`, `RowHeaderMouseClick` and the double
-  clicks fire on the release, as in WinForms. `FilterButtonClick` has no WinForms counterpart (WinForms
+- **Cell clicks land on mouse-down**, not mouse-up: `CellClick` and `CellContentClick` fire on the press.
+  Selection follows the press, and `CellMouseClick`, `ColumnHeaderMouseClick` (with the sort),
+  `RowHeaderMouseClick` and the double clicks fire on the release, as in WinForms. `FilterButtonClick` has no WinForms counterpart (WinForms
   headers carry no filter).
 - **Naming**: `GetCellBounds` (WinForms: `GetCellDisplayRectangle`), `TopRow` (WinForms:
   `FirstDisplayedScrollingRowIndex`), `ShowColumnHeaders`/`ShowRowHeaders` (WinForms:

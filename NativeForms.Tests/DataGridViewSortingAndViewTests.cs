@@ -103,6 +103,7 @@ internal sealed class DataGridViewSortingAndViewTests {
 
     grid.Sort(grid.Columns[0], SortOrder.Descending);
     canvas.RaiseMouseDown(130, 5);
+    canvas.RaiseMouseUp(130, 5);
     grid.Sort(null, SortOrder.None);
 
     Assert.That(order, Is.EqualTo(new[] { "Carolina,Bob,Alice", "Bob,Alice,Carolina" }), "each handler sees the new order");

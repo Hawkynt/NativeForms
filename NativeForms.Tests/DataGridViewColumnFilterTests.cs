@@ -215,6 +215,7 @@ internal sealed class DataGridViewColumnFilterTests {
     grid.Columns[1].SortMode = DataGridViewColumnSortMode.Automatic;
 
     canvas.RaiseMouseDown(130, 10); // well left of the funnel zone
+    canvas.RaiseMouseUp(130, 10);
 
     Assert.Multiple(() => {
       Assert.That(grid.SortedColumn, Is.SameAs(grid.Columns[1]));
@@ -229,6 +230,7 @@ internal sealed class DataGridViewColumnFilterTests {
     grid.Columns[1].SortMode = DataGridViewColumnSortMode.Automatic;
 
     canvas.RaiseMouseDown(195, 10);
+    canvas.RaiseMouseUp(195, 10);
 
     Assert.Multiple(() => {
       Assert.That(grid.SortedColumn, Is.SameAs(grid.Columns[1]));

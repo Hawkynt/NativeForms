@@ -1979,9 +1979,9 @@ public partial class DataGridView : OwnerDrawnControl {
     this.Focus();
     this.HideCellToolTip();
     if (e.Button != MouseButtons.Left) {
-      // Other buttons only report a header press — a column menu is the usual answer to it.
-      if (e.Y < this.HeaderHeight && this.HitTestColumnDivider(e.X) < 0 && this.HitTestColumn(e.X, out var left) is var column and >= 0)
-        this.OnColumnHeaderMouseClick(new(column, -1, e.X - left, e.Y, e.Button, e.Modifiers));
+      // Other buttons only arm a header click — a column menu is the usual answer to it.
+      if (e.Y < this.HeaderHeight && this.HitTestColumnDivider(e.X) < 0 && this.HitTestColumn(e.X, out _) >= 0)
+        this.Mouse.HeaderClick = true;
 
       return;
     }
@@ -2069,17 +2069,24 @@ public partial class DataGridView : OwnerDrawnControl {
       return;
     }
 
-    this.OnColumnHeaderMouseClick(new(columnIndex, -1, x - columnLeft, e.Y, e.Button, e.Modifiers));
+    // The click, and the sort it brings, come with the release over the same header, as in WinForms.
+    this.Mouse.HeaderClick = true;
 
     if (this.AllowUserToOrderColumns)
       _dragColumnIndex = columnIndex; // armed; a later move past a neighbor reorders
 
-    if (this.SelectsColumnsFromHeader) {
-      this.SelectColumnFromHeader(columnIndex, e.Modifiers); // the column modes select where others sort
-      return;
-    }
+    if (this.SelectsColumnsFromHeader)
+      this.SelectColumnFromHeader(columnIndex, e.Modifiers); // the column modes select on the press
+  }
 
-    var column = _columns[columnIndex];
+  /// <summary>A header cell was clicked — pressed and released over it: <see cref="ColumnHeaderMouseClick"/>, then
+  /// the built-in sort of an automatically sorted column, unless the column modes select from the header.</summary>
+  private void ColumnHeaderClicked(DataGridViewCellMouseEventArgs e) {
+    this.OnColumnHeaderMouseClick(e);
+    if (e.Button != MouseButtons.Left || this.SelectsColumnsFromHeader || (uint)e.ColumnIndex >= (uint)_columns.Count)
+      return;
+
+    var column = _columns[e.ColumnIndex];
     if (column.SortMode != DataGridViewColumnSortMode.Automatic)
       return;
 
@@ -2284,6 +2291,8 @@ public partial class DataGridView : OwnerDrawnControl {
         return; // a drag never crosses the frozen boundary
 
       this.MoveColumnToDisplayPositionOf(_dragColumnIndex, target);
+      if (_mouse is { } mouse)
+        mouse.HeaderClick = false; // a reorder is no click
       this.Invalidate();
       return;
     }

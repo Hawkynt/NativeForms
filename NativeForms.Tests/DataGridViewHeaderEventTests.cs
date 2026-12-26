@@ -28,6 +28,11 @@ internal sealed class DataGridViewHeaderEventTests {
     return grid;
   }
 
+  private static void Click(HeadlessCanvasPeer canvas, int x, int y, MouseButtons button = MouseButtons.Left, KeyModifiers modifiers = KeyModifiers.None) {
+    canvas.RaiseMouseDown(x, y, button, modifiers);
+    canvas.RaiseMouseUp(x, y, button, modifiers);
+  }
+
   // --- ColumnHeaderMouseClick ------------------------------------------------------------------
 
   [Test]
@@ -36,7 +41,7 @@ internal sealed class DataGridViewHeaderEventTests {
     DataGridViewCellMouseEventArgs? seen = null;
     grid.ColumnHeaderMouseClick += (_, e) => seen = e;
 
-    canvas.RaiseMouseDown(130, 10, MouseButtons.Left, KeyModifiers.Shift);
+    Click(canvas, 130, 10, MouseButtons.Left, KeyModifiers.Shift);
 
     Assert.That(seen, Is.Not.Null);
     Assert.Multiple(() => {
@@ -55,7 +60,7 @@ internal sealed class DataGridViewHeaderEventTests {
     DataGridViewColumn? sortedDuringEvent = grid.Columns[0];
     grid.ColumnHeaderMouseClick += (_, _) => sortedDuringEvent = grid.SortedColumn;
 
-    canvas.RaiseMouseDown(130, 10);
+    Click(canvas, 130, 10);
 
     Assert.Multiple(() => {
       Assert.That(sortedDuringEvent, Is.Null);
@@ -70,7 +75,7 @@ internal sealed class DataGridViewHeaderEventTests {
     var raised = 0;
     grid.ColumnHeaderMouseClick += (_, _) => ++raised;
 
-    canvas.RaiseMouseDown(130, 10);
+    Click(canvas, 130, 10);
 
     Assert.Multiple(() => {
       Assert.That(raised, Is.EqualTo(1));
@@ -84,7 +89,7 @@ internal sealed class DataGridViewHeaderEventTests {
     var button = MouseButtons.None;
     grid.ColumnHeaderMouseClick += (_, e) => button = e.Button;
 
-    canvas.RaiseMouseDown(30, 10, MouseButtons.Right);
+    Click(canvas, 30, 10, MouseButtons.Right);
 
     Assert.Multiple(() => {
       Assert.That(button, Is.EqualTo(MouseButtons.Right));
@@ -98,7 +103,7 @@ internal sealed class DataGridViewHeaderEventTests {
     var raised = 0;
     grid.ColumnHeaderMouseClick += (_, _) => ++raised;
 
-    canvas.RaiseMouseDown(195, 10);
+    Click(canvas, 195, 10);
 
     Assert.That(raised, Is.Zero);
   }
@@ -109,7 +114,7 @@ internal sealed class DataGridViewHeaderEventTests {
     var raised = 0;
     grid.ColumnHeaderMouseClick += (_, _) => ++raised;
 
-    canvas.RaiseMouseDown(100, 10);
+    Click(canvas, 100, 10);
 
     Assert.That(raised, Is.Zero);
   }
@@ -120,7 +125,7 @@ internal sealed class DataGridViewHeaderEventTests {
     var raised = 0;
     grid.ColumnHeaderMouseClick += (_, _) => ++raised;
 
-    canvas.RaiseMouseDown(30, grid.ColumnHeaderHeight + 5);
+    Click(canvas, 30, grid.ColumnHeaderHeight + 5);
 
     Assert.That(raised, Is.Zero);
   }
@@ -132,7 +137,66 @@ internal sealed class DataGridViewHeaderEventTests {
     var raised = 0;
     grid.ColumnHeaderMouseClick += (_, _) => ++raised;
 
-    canvas.RaiseMouseDown(30, 5);
+    Click(canvas, 30, 5);
+
+    Assert.That(raised, Is.Zero);
+  }
+
+  [Test]
+  public void A_press_alone_neither_raises_ColumnHeaderMouseClick_nor_sorts() {
+    var grid = MakeGrid(out _, out var canvas);
+    var raised = 0;
+    grid.ColumnHeaderMouseClick += (_, _) => ++raised;
+
+    canvas.RaiseMouseDown(130, 10);
+
+    Assert.Multiple(() => {
+      Assert.That(raised, Is.Zero, "WinForms raises it on the release");
+      Assert.That(grid.SortedColumn, Is.Null);
+    });
+  }
+
+  [Test]
+  public void A_press_released_over_another_header_is_no_click() {
+    var grid = MakeGrid(out _, out var canvas);
+    var raised = 0;
+    grid.ColumnHeaderMouseClick += (_, _) => ++raised;
+
+    canvas.RaiseMouseDown(130, 10);
+    canvas.RaiseMouseUp(30, 10);
+
+    Assert.Multiple(() => {
+      Assert.That(raised, Is.Zero);
+      Assert.That(grid.SortedColumn, Is.Null);
+    });
+  }
+
+  [Test]
+  public void A_header_dragged_to_a_new_place_is_reordered_not_sorted() {
+    var grid = MakeGrid(out _, out var canvas);
+    grid.AllowUserToOrderColumns = true;
+    var raised = 0;
+    grid.ColumnHeaderMouseClick += (_, _) => ++raised;
+
+    canvas.RaiseMouseDown(130, 10);
+    canvas.RaiseMouseMove(new MouseEventArgs(MouseButtons.Left, 30, 10, 0));
+    canvas.RaiseMouseUp(30, 10);
+
+    Assert.Multiple(() => {
+      Assert.That(grid.Columns[1].DisplayIndex, Is.Zero, "the drag reordered");
+      Assert.That(raised, Is.Zero);
+      Assert.That(grid.SortedColumn, Is.Null);
+    });
+  }
+
+  [Test]
+  public void A_press_on_the_funnel_released_there_is_no_header_click() {
+    var grid = MakeGrid(out _, out var canvas);
+    var raised = 0;
+    grid.ColumnHeaderMouseClick += (_, _) => ++raised;
+    grid.FilterButtonClick += (_, e) => e.Cancel = true;
+
+    Click(canvas, 195, 10);
 
     Assert.That(raised, Is.Zero);
   }
@@ -202,7 +266,7 @@ internal sealed class DataGridViewHeaderEventTests {
     grid.ColumnHeaderMouseClick += (_, _) => ++header;
     grid.FilterButtonClick += (_, _) => ++filter;
 
-    canvas.RaiseMouseDown(195, 10, MouseButtons.Right);
+    Click(canvas, 195, 10, MouseButtons.Right);
 
     Assert.Multiple(() => {
       Assert.That(header, Is.EqualTo(1));
