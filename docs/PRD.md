@@ -3887,6 +3887,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         with the children's peers in place, flagged by a bit of the packed state (no field); `UserControl` raises
         `Load` from it after its base, as WinForms, and loses its own flag field. Core realization path, so every
         backend runs it (`OnCreateControlTests`, `WinFormsCreateControlTests`).
+  - [x] `ParentForm`, `Contains(Control)` and `ContainsFocus` on every control (`ContainerControl.ParentForm` maps
+        through every derived type): the parent's form, a descendant test, the focus from the form's active control;
+        Core only, so every backend answers alike (`ControlParentChainTests`, `WinFormsParentChainTests`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

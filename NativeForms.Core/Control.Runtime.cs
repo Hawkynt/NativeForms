@@ -70,6 +70,33 @@ public abstract partial class Control {
   /// </summary>
   public static Control? FromChildHandle(nint handle) => FromHandle(handle);
 
+  /// <summary>
+  /// The form the control's parent sits on, as <c>System.Windows.Forms.ContainerControl.ParentForm</c>: for a user
+  /// control the form around it, for an MDI child its container form, for a top-level form or an unparented
+  /// control <see langword="null"/>.
+  /// </summary>
+  public Form? ParentForm => this.Parent?.FindForm();
+
+  /// <summary>
+  /// Whether <paramref name="control"/> is a child of this control, directly or further down, as
+  /// <c>System.Windows.Forms.Control.Contains</c>; <see langword="false"/> for the control itself and for <see langword="null"/>.
+  /// </summary>
+  public bool Contains(Control? control) => this.IsAncestorOf(control);
+
+  /// <summary>
+  /// Whether the control or one of its children has the keyboard focus, as <c>System.Windows.Forms.Control.ContainsFocus</c>.
+  /// The form tracks the focus for its whole tree, so this reads its active control; no walk over the children.
+  /// </summary>
+  public bool ContainsFocus {
+    get {
+      if (this.Focused)
+        return true;
+
+      var active = this.FindForm()?.ActiveControl;
+      return active is { Focused: true } && this.IsAncestorOf(active);
+    }
+  }
+
   /// <summary>The topmost child whose bounds contain <paramref name="point"/> (in this control's client coordinates), or <see langword="null"/>.</summary>
   public Control? GetChildAtPoint(Point point) => this.GetChildAtPoint(point, GetChildAtPointSkip.None);
 
