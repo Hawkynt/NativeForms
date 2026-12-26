@@ -4088,7 +4088,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Keep the designer's image lists as written (#567): `new ImageList(this.components)`, `ImageSize`,
       `ColorDepth`, `TransparentColor` and `ToolStrip.ImageList` carry over, an `ImageStream` of another
       size sets `ImageSize` first, and the controls that use the list get it; code-behind
-      `new ImageList()` compiles (`WinFormsImageListImportTests`, `ResourceImportTests`).
+      `new ImageList()` compiles (`WinFormsImageListImportTests`, `ResourceImportTests`); the
+      `(ImageListStreamer)` cast goes with the `ImageStream` assignment, so the type counts as rewritten
+      and its `Dispose` out of scope in the API coverage (#765).
 - [x] Binary-serialized `.resx` values (#475), read as [MS-NRBF] records with `System.Formats.Nrbf` and never
       deserialized: `ImageListStreamer` at every strip depth with its mask, pixel-identical, keyed by
       `Images.SetKeyName` (both now mapped: `ImageStream` as a translate rule onto `ImageList.AddRange`,
