@@ -9,7 +9,7 @@ tested when the original designer code of a corpus form creates it; a member cou
 corpus form sets or subscribes it. Each member is counted for the type that declares it, so `Font` set on
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
-52 samples, 383 converted forms and user controls; 67 of
+53 samples, 383 converted forms and user controls; 67 of
 111 mapped designable types are used, 44 are untested.
 
 ## Types

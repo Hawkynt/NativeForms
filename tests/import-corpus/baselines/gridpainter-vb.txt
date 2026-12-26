@@ -39,6 +39,7 @@ Patterns.csproj | Project | Adjusted | 1
 Patterns.csproj | Reference | Adjusted | 5
 Patterns.csproj | TargetFrameworkProfile | Adjusted | 1
 Patterns.csproj | TargetFrameworkVersion | Adjusted | 1
+Patterns.csproj | TreatWarningsAsErrors | Mapped | 2
 Patterns.csproj | app.manifest | Adjusted | 1
 Patterns.csproj | build | Failed | 1
 Patterns.csproj | forms | 3 | 1

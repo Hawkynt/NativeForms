@@ -638,7 +638,7 @@ BasicBrowser.vb | timerDelayedTab.Tick | Adjusted | 1
 BasicBrowser.vbproj | Application framework events | Adjusted | 1
 BasicBrowser.vbproj | Application framework | Adjusted | 1
 BasicBrowser.vbproj | Project | Adjusted | 1
-BasicBrowser.vbproj | ShutdownMode | NeedsAttention | 1
+BasicBrowser.vbproj | ShutdownMode | Adjusted | 1
 BasicBrowser.vbproj | SingleInstance | Adjusted | 1
 My Project/Resources.resx | 16x16_bookmark_add | Adjusted | 1
 My Project/Resources.resx | 16x16_bookmark_remove | Adjusted | 1
