@@ -220,6 +220,64 @@ internal sealed class DataBindingsImportTests {
     Assert.That(box.Text, Is.EqualTo("coffee"));
   }
 
+  [Test]
+  public void A_binding_source_over_a_DataSet_table_binds_the_converted_form() {
+    // The binding-source corpus sample (#626): DataMember names the DataSet's table, found at run time without reflection.
+    const string designer = """
+      namespace Store;
+      partial class Menu {
+        private System.ComponentModel.IContainer components;
+        private void InitializeComponent() {
+          this.components = new System.ComponentModel.Container();
+          this.set1 = new System.Data.DataSet();
+          this.bindingSource1 = new System.Windows.Forms.BindingSource(this.components);
+          this.dataGridView1 = new System.Windows.Forms.DataGridView();
+          this.textBox1 = new System.Windows.Forms.TextBox();
+          this.SuspendLayout();
+          this.set1.DataSetName = "NewDataSet";
+          this.dataGridView1.Name = "dataGridView1";
+          this.textBox1.Name = "textBox1";
+          this.Controls.Add(this.dataGridView1);
+          this.Controls.Add(this.textBox1);
+          this.ResumeLayout(false);
+        }
+        private System.Data.DataSet set1;
+        private System.Windows.Forms.BindingSource bindingSource1;
+        private System.Windows.Forms.DataGridView dataGridView1;
+        private System.Windows.Forms.TextBox textBox1;
+      }
+      """;
+    const string code = """
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Menu : Form {
+        public Menu() {
+          InitializeComponent();
+          set1.Tables.Add("Menu");
+          set1.Tables[0].Columns.Add("Beverages");
+          set1.Tables[0].Rows.Add("coffee");
+          set1.Tables[0].Rows.Add("tea");
+          bindingSource1.DataSource = set1;
+          bindingSource1.DataMember = "Menu";
+          dataGridView1.DataSource = bindingSource1;
+          textBox1.DataBindings.Add("Text", bindingSource1, "Beverages", true, DataSourceUpdateMode.OnPropertyChanged);
+        }
+      }
+      """;
+    var files = WinFormsConverter.Convert(new Dictionary<string, string> { ["Menu.Designer.cs"] = designer, ["Menu.cs"] = code },
+      referenceDirectory: WinFormsReference.Instance.Folder).Files;
+
+    var form = Run(files, "Store.Menu");
+    var grid = Field<DataGridView>(form, "dataGridView1");
+    Field<BindingSource>(form, "bindingSource1").MoveNext();
+
+    Assert.Multiple(() => {
+      Assert.That(grid.Items, Has.Count.EqualTo(2), "the table's rows");
+      Assert.That(grid.Columns.Select(c => c.Name), Is.EqualTo(new[] { "Beverages" }), "the table's columns");
+      Assert.That(Field<TextBox>(form, "textBox1").Text, Is.EqualTo("tea"), "the current row's column");
+    });
+  }
+
   private static object? Read(object owner, string path) {
     foreach (var name in path.Split('.'))
       owner = owner.GetType().GetProperty(name)!.GetValue(owner)!;
@@ -227,7 +285,7 @@ internal sealed class DataBindingsImportTests {
   }
 
   /// <summary>Compiles the converted files with the <c>[Bindable]</c> generator against the toolkit, and creates the form.</summary>
-  private static Form Run(IReadOnlyDictionary<string, string> files) {
+  private static Form Run(IReadOnlyDictionary<string, string> files, string form = "Store.Shop") {
     WinFormsConversionTests.Compile(files);
     var parse = new CSharpParseOptions(LanguageVersion.Preview);
     var compilation = WinFormsReference.Instance.Toolkit
@@ -240,7 +298,7 @@ internal sealed class DataBindingsImportTests {
     var emitted = generated.Emit(image);
     Assert.That(emitted.Success, Is.True, string.Join("\n", emitted.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
     var assembly = Assembly.Load(image.ToArray());
-    return (Form)Activator.CreateInstance(assembly.GetType("Store.Shop")!)!;
+    return (Form)Activator.CreateInstance(assembly.GetType(form)!)!;
   }
 
   private static object? Public(object owner, string name) => owner.GetType().GetField(name)!.GetValue(owner);

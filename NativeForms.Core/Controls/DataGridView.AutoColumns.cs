@@ -47,7 +47,8 @@ public partial class DataGridView {
     if (!this.AutoGenerateColumns)
       return;
 
-    var fields = rows switch {
+    // A binding source over a DataTable (or a DataSet's table) shows the table's view, whose columns name the fields.
+    var fields = (rows is BindingSource { List: var shown } ? shown : rows) switch {
       ITypedList typed => Fields(typed.GetItemProperties(null)),
       _ => FirstItem(rows) is IBindableItem item ? Fields(item.GetBindableMembers()) : null,
     };

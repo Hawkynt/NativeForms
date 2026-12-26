@@ -105,7 +105,9 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
   /// <summary>
   /// The list-valued property of <see cref="DataSource"/> to work on — of the current item when the data
   /// source is another binding source (a master-detail pair) — or empty for the data source itself. The name
-  /// resolves through the object's <see cref="IBindableItem"/> lookup; one it does not have raises
+  /// resolves through the object's <see cref="IBindableItem"/> lookup, else through the typed descriptors of the
+  /// list it is an item of (<see cref="System.ComponentModel.ITypedList"/>): a <c>DataSet</c>'s table, or the
+  /// relation of a <c>DataTable</c>'s current row, which the data set describes itself. One neither has raises
   /// <see cref="DataError"/> and leaves the source empty.
   /// </summary>
   public string DataMember {
@@ -537,31 +539,45 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
 
   private object? Resolve() {
     var source = _dataSource;
+    // The list the member's owner is an item of, whose typed descriptors may name the member (a DataTable's relations).
+    object? owners = null;
     if (source is BindingSource parent && _dataMember.Length > 0) {
       _parent = parent;
       parent.CurrentChanged += this.OnParentCurrentChanged;
+      owners = parent.List;
       source = parent.Current;
       if (source is null)
         return null;
     } else if (_dataMember.Length > 0 && source is not null) {
       // The member of a list source is read off the list's first item, as Windows Forms reads it off the
       // list's current item when nothing else is current.
-      if (source is not IListSource and IList { Count: > 0 } list)
+      if (source is not IListSource and IList { Count: > 0 } list) {
+        owners = list;
         source = list[0];
+      }
     }
 
     if (_dataMember.Length > 0) {
       if (source is Type)
         return null; // the designer's item type: no items yet, whatever the member
-      if (source is IListSource listSource)
+      if (source is IListSource listSource) {
+        // A DataSet's list is one item whose typed descriptors are its tables.
         source = listSource.GetList();
-      if (BindableMembers.Find(source, _dataMember) is not { } accessor) {
+        if (source is IList { Count: > 0 } items && BindableMembers.Find(source, _dataMember) is null) {
+          owners = items;
+          source = items[0];
+        }
+      }
+
+      if (BindableMembers.Find(source, _dataMember) is { } accessor)
+        source = accessor(source);
+      else if (BindableMembers.TryReadTypedListMember(owners, source, _dataMember, out var member))
+        source = member;
+      else {
         this.DataError?.Invoke(this, new(new ArgumentException(
           $"'{_dataMember}' is not a member of {source?.GetType().Name ?? "the data source"}; mark its class [Bindable] (and partial) so the member can be found without reflection.")));
         return null;
       }
-
-      source = accessor(source);
     }
 
     return source switch {
