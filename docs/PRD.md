@@ -1117,7 +1117,9 @@ strategy (may differ per platform; note exceptions inline).
       `RightToLeftLayout` pending (#456); `ColumnHeader.Name`/`Index`/`ListView` and WinForms'
       `ColumnHeaderCollection` shapes on `Columns` (the `Add`/`Insert` overloads with width, alignment,
       key and image; `IndexOfKey`/`ContainsKey`/`RemoveByKey`), so runtime column code converts
-      unguarded (#765, `ColumnHeaderCollectionTests`)
+      unguarded (#765, `ColumnHeaderCollectionTests`); `ListViewItem.Name`/`Index`/`ListView`/`Bounds`/
+      `Focused`/`EnsureVisible()`/`Remove()`/`Clone()` and the list's `FocusedItem`, `TopItem`, `GetItemRect`,
+      `Clear()` and `BeginUpdate`/`EndUpdate` as in WinForms (#765, `ListViewItemMembersTests`)
 - [~] `TreeView` (owner) — nodes with expand/collapse (themed +/− glyphs, cancelable
       Before/After pipeline), per-node icons (`ImageIndex`/`SelectedImageIndex` via `ImageList`,
       lazily materialized), checkboxes (`AfterCheck`, shared `CheckGlyph`), full keyboard nav

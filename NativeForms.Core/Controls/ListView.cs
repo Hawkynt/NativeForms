@@ -448,6 +448,80 @@ public partial class ListView : OwnerDrawnControl {
   /// <summary>The caret item keyboard navigation operates on, or -1 before any interaction.</summary>
   public int FocusedIndex => _focusedIndex;
 
+  /// <summary>The item keyboard navigation moves from, as WinForms' <c>FocusedItem</c>; <see langword="null"/> before
+  /// any interaction. Setting an item of this list moves the caret there without changing the selection.</summary>
+  public ListViewItem? FocusedItem {
+    get => _focusedIndex >= 0 && _focusedIndex < this.RowSourceCount && this.TryGetRowItem(_focusedIndex, out var item) ? item : null;
+    set {
+      if (value is not null && ReferenceEquals(value.Owner, this))
+        value.Focused = true;
+    }
+  }
+
+  /// <summary>Moves the caret to the item at <paramref name="index"/>, or clears it with -1.</summary>
+  internal void SetFocusedIndex(int index) {
+    if (_focusedIndex == index)
+      return;
+
+    _focusedIndex = index;
+    this.Invalidate();
+  }
+
+  /// <summary>
+  /// The item on the first shown row, as WinForms' <c>TopItem</c>; <see langword="null"/> for an empty list. Setting
+  /// an item of this list scrolls it to the top, as far as the rows reach; <see langword="null"/> changes nothing.
+  /// </summary>
+  /// <exception cref="InvalidOperationException">The <see cref="View"/> is <see cref="ListViewView.LargeIcon"/>,
+  /// <see cref="ListViewView.SmallIcon"/> or <see cref="ListViewView.Tile"/>, which WinForms refuses too.</exception>
+  public ListViewItem? TopItem {
+    get {
+      this.ThrowIfIconView();
+      var rows = this.FlatRowCount;
+      for (var r = _topIndex; r < rows; ++r)
+        if (this.GetFlatRow(r) is { Count: > 0 } row && this.TryGetRowItem(this.DisplayItem(row.Start), out var item))
+          return item;
+
+      return null;
+    }
+    set {
+      this.ThrowIfIconView();
+      if (value is null || !ReferenceEquals(value.Owner, this))
+        return;
+
+      var row = this.RowOfDisplayPos(this.DisplayPosOf(this.Items.IndexOf(value)));
+      if (row < 0)
+        return;
+
+      _topIndex = row;
+      this.ClampScroll();
+      this.Invalidate();
+    }
+  }
+
+  private void ThrowIfIconView() {
+    if (this.View is ListViewView.LargeIcon or ListViewView.SmallIcon or ListViewView.Tile)
+      throw new InvalidOperationException("TopItem is not available in the LargeIcon, SmallIcon and Tile views.");
+  }
+
+  /// <summary>The cell of the item at <paramref name="index"/>, as WinForms' <c>GetItemRect</c>; see <see cref="GetItemBounds(int)"/>.</summary>
+  public Rectangle GetItemRect(int index) => this.GetItemBounds(index);
+
+  /// <summary>Removes every item and every column, as WinForms' <c>Clear</c>.</summary>
+  public void Clear() {
+    this.Items.Clear();
+    this.Columns.Clear();
+  }
+
+  /// <summary>
+  /// Opens a batch of <see cref="Items"/> changes. The list re-flattens its rows and repaints once at the next frame
+  /// however many items changed in between, so there is nothing to hold back; the pair is there so a batch reads the
+  /// same as in WinForms.
+  /// </summary>
+  public void BeginUpdate() { }
+
+  /// <summary>Closes a batch opened by <see cref="BeginUpdate"/>.</summary>
+  public void EndUpdate() { }
+
   /// <summary>The index of the first visible flattened row (scroll position). Group header rows
   /// count as rows; in the icon views a row spans a whole rank of cells.</summary>
   public int TopIndex => _topIndex;

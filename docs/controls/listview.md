@@ -59,6 +59,7 @@ Inherits the common members of [`Control`](control.md).
 | `CheckedItems` | `IReadOnlyList<ListViewItem>` | (live) | The currently checked items — a live view over [`CheckedIndices`](listview.md). |
 | `Columns` | `ObservableList<ColumnHeader>` | empty | The columns for Details view. Mutating the collection repaints the control. |
 | `FocusedIndex` | `int` (get) | `-1` | The caret item keyboard navigation operates on, `-1` before any interaction. |
+| `FocusedItem` | `ListViewItem?` | `null` | The item at `FocusedIndex`; setting an item of this list moves the caret there without changing the selection. |
 | `FullRowSelect` | `bool` | `true` | Whether the selection highlight spans the full Details row; when `false` it covers only the first column. |
 | `GridLines` | `bool` | `false` | Whether Details draws grid lines between rows and columns. |
 | `GroupImageList` | `ImageList?` | `null` | The icon store for the group header images (`ListViewGroup.TitleImageIndex`/`TitleImageKey`). |
@@ -90,6 +91,7 @@ Inherits the common members of [`Control`](control.md).
 | `StateImageList` | `ImageList?` | `null` | Images shown before the icon by `ListViewItem.StateImageIndex`; with `CheckBoxes` on, its images 0 and 1 replace the check glyph. |
 | `TileSize` | `Size` | empty | The Tile view cell size; empty derives it from the large icon size. |
 | `TopIndex` | `int` (get) | `0` | Index of the first visible flattened row (scroll position). Group header rows count as rows; in the icon views a row spans a whole rank of cells. |
+| `TopItem` | `ListViewItem?` | `null` | The item on the first shown row; setting an item of this list scrolls it to the top as far as the rows reach. Throws `InvalidOperationException` in the `LargeIcon`, `SmallIcon` and `Tile` views, as in WinForms. |
 | `View` | `ListViewView` | `Details` | Item arrangement. Changing it commits a pending label edit. |
 | `VirtualListSize` | `int` | `0` | The number of rows in `VirtualMode`. |
 | `VirtualMode` | `bool` | `false` | Whether items are served on demand by `RetrieveVirtualItem` instead of held in `Items`. |
@@ -127,12 +129,15 @@ Inherits the common members of [`Control`](control.md).
 | Method | Description |
 |---|---|
 | `ArrangeIcons()` | Re-flows the icon views now; with `AutoArrange` off this takes the current width as the new cells-per-row count. |
+| `BeginUpdate()` / `EndUpdate()` | Bracket a batch of `Items` changes, as in WinForms; the rows re-flatten and repaint once at the next frame anyway, so the pair holds nothing back. |
 | `BeginEdit(int index)` | Starts editing the given item's label: a hosted native text box appears over it, pre-filled and fully selected. Throws `InvalidOperationException` while `LabelEdit` is off. |
+| `Clear()` | Removes every item and every column, as in WinForms. |
 | `EndEdit(bool cancel)` | Ends a pending label edit, committing the editor's text (or discarding it when `cancel` is set), then raises `AfterLabelEdit` — whose handler may still veto the commit. A no-op with no edit in progress. |
 | `EnsureVisible(int index)` | Scrolls so the given item is inside the visible row window. |
 | `FindItemWithText(string text, bool includeSubItemsInSearch = false, int startIndex = 0, bool isPrefixSearch = true)` | The first item from `startIndex` whose text (or, optionally, a sub-item's) starts with `text`, ignoring case; `null` for none. In `VirtualMode` it asks `SearchForVirtualItem`. |
 | `GetItemAt(int x, int y)` | The item under a client point, or `null`. |
 | `GetItemBounds(int index)` | The item's cell rectangle in client coordinates for the current scroll position (possibly outside the visible area). Details and List cells span the full control width. Throws for out-of-range indices. |
+| `GetItemRect(int index)` | The same rectangle, under its WinForms name. |
 | `Sort()` | Sorts `Items` in place — stably — by `ItemSorter` when set, else by the active column's text in the `Sorting` direction; a no-op while neither is active. Selected items stay selected and the caret follows its item. |
 
 ### ListViewItem
@@ -143,9 +148,14 @@ Constructors: `ListViewItem()`, `ListViewItem(string text)`,
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `Checked` | `bool` | `false` | The check state. Writes on an attached item run through the vetoable `ItemCheck` pipeline; detached items flip silently. |
+| `Bounds` | `Rectangle` (get) | empty | The item's cell, as `GetItemBounds(Index)`; empty for an item in no list or in a collapsed group. |
+| `Focused` | `bool` | `false` | Whether the item is its list's `FocusedItem`; setting it moves the caret without changing the selection. |
 | `Group` | `ListViewGroup?` | `null` | The group the item renders under, `null` for the default section. Changing it re-flattens the presentation. |
 | `Image` | `IImage?` | `null` | The explicit icon; `null` falls back to `ImageIndex`. |
 | `ImageIndex` | `int` | `-1` | Index into the owner's image list (large or small, per view), `-1` for none. |
+| `Index` | `int` (get) | `-1` | The item's position in its list's `Items`; `-1` for an item in no list. |
+| `ListView` | `ListView?` (get) | `null` | The list the item is in. |
+| `Name` | `string` | `""` | The item's key, as WinForms' `Name`; never painted, `null` becomes `""`. |
 | `Selected` | `bool` | `false` | Whether the item is selected. Writes on an attached item change the owner's selection (respecting `MultiSelect`) and raise its event; detached items just store the flag. |
 | `StateImageIndex` | `int` | `-1` | Index into the owner's `StateImageList`, `-1` for none. |
 | `SubItems` | `List<string>` (get) | empty | Texts for the remaining Details columns, in column order; the Tile view shows the first as its greyed second line. |
@@ -156,6 +166,9 @@ Constructors: `ListViewItem()`, `ListViewItem(string text)`,
 | Method | Description |
 |---|---|
 | `BeginEdit()` | Starts a label edit on the owning control; throws while detached or while the owner's `LabelEdit` is off. |
+| `Clone()` | A copy with the text, column texts, icon, images, tip, the same `Tag`, the group and the check state; in no list, not selected, and like WinForms without a `Name`. |
+| `EnsureVisible()` | Scrolls the item's list until the item is on screen. |
+| `Remove()` | Removes the item from its list; a no-op for an item in no list. |
 
 ### ListViewGroup
 

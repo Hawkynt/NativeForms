@@ -87,6 +87,70 @@ public sealed class ListViewItem {
   /// <summary>Arbitrary caller data associated with the item.</summary>
   public object? Tag { get; set; }
 
+  /// <summary>The item's key, as WinForms' <c>Name</c>. Empty (the default) is no key; <see langword="null"/> is
+  /// normalized to empty. It is never painted.</summary>
+  public string Name {
+    get => field;
+    set => field = value ?? string.Empty;
+  } = string.Empty;
+
+  /// <summary>The list the item is in, or <see langword="null"/>.</summary>
+  public ListView? ListView => this.Owner;
+
+  /// <summary>The item's position in its list's <see cref="ListView.Items"/>, or -1 for an item in no list.</summary>
+  public int Index => this.Owner?.Items.IndexOf(this) ?? -1;
+
+  /// <summary>The item's cell in client coordinates, as <see cref="ListView.GetItemBounds(int)"/>; empty for an item in
+  /// no list or in a collapsed group.</summary>
+  public System.Drawing.Rectangle Bounds
+      => this.Owner is { } owner && this.Index is >= 0 and var index ? owner.GetItemBounds(index) : System.Drawing.Rectangle.Empty;
+
+  /// <summary>
+  /// Whether the item is its list's <see cref="ListView.FocusedItem"/>, the caret keyboard navigation moves from.
+  /// Setting it moves the caret without changing the selection; an item in no list is never focused.
+  /// </summary>
+  public bool Focused {
+    get => this.Owner is { } owner && owner.FocusedIndex >= 0 && owner.FocusedIndex == this.Index;
+    set {
+      if (this.Owner is not { } owner || this.Index is not (>= 0 and var index))
+        return;
+
+      if (value)
+        owner.SetFocusedIndex(index);
+      else if (owner.FocusedIndex == index)
+        owner.SetFocusedIndex(-1);
+    }
+  }
+
+  /// <summary>Scrolls the item's list until the item is on screen; see <see cref="ListView.EnsureVisible(int)"/>.</summary>
+  public void EnsureVisible() {
+    if (this.Owner is { } owner && this.Index is >= 0 and var index)
+      owner.EnsureVisible(index);
+  }
+
+  /// <summary>Removes the item from its list; a no-op for an item in no list.</summary>
+  public void Remove() => this.Owner?.Items.Remove(this);
+
+  /// <summary>
+  /// A copy of the item, as WinForms' <c>Clone</c>: its text and column texts, icon, images, tip, <see cref="Tag"/>
+  /// (the same object), group and check state. The copy is in no list and not selected; like WinForms it has no
+  /// <see cref="Name"/>.
+  /// </summary>
+  public ListViewItem Clone() {
+    var copy = new ListViewItem(this.Text) {
+      Image = this.Image,
+      ImageIndex = this.ImageIndex,
+      ImageKey = this.ImageKey,
+      StateImageIndex = this.StateImageIndex,
+      ToolTipText = this.ToolTipText,
+      Tag = this.Tag,
+      Group = this.Group,
+      Checked = this.Checked,
+    };
+    copy.SubItems.AddRange(this.SubItems);
+    return copy;
+  }
+
   /// <summary>
   /// Whether the item is currently selected. Writes on an attached item change the owner's
   /// selection (respecting <see cref="ListView.MultiSelect"/>) and raise its selection event.
