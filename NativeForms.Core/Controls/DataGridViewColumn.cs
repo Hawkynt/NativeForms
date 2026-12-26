@@ -117,12 +117,12 @@ public sealed partial class DataGridViewColumn {
   public ContentAlignment Alignment { get; set; } = ContentAlignment.MiddleLeft;
 
   /// <summary>
-  /// The formatted cell text per model row, filled lazily by the grid and dropped whenever the
+  /// The formatted cell text per model row (a bounded window of rows past a few thousand), filled lazily by the grid and dropped whenever the
   /// rows or this column's text-shaping selectors change. Repainting an unchanged cell must never
   /// re-run a selector, box a value or re-format it — the §4 zero-steady-state-paint-allocation
   /// guarantee for grids.
   /// </summary>
-  internal string?[]? DisplayTextCache;
+  internal DataGridViewDisplayTextCache? DisplayTextCache;
 
   /// <summary>Maps a row item to the value shown in this cell (rendered via <c>ToString()</c>).</summary>
   public Func<object?, object?> ValueSelector {
