@@ -37,6 +37,21 @@ public abstract partial class OwnerDrawnControl : Control {
   /// release, so the canvas never reports one.</summary>
   internal void ForgetMousePress() => this.EndMousePress();
 
+  /// <inheritdoc/>
+  /// <remarks>An owner-drawn control holds the mouse from a button press on it until the release.</remarks>
+  private protected override bool HasMouseCapture => this.IsMousePressInFlight;
+
+  /// <inheritdoc/>
+  /// <remarks>Ends the press in flight, which raises <see cref="Control.MouseCaptureChanged"/>, and lets the canvas
+  /// give up the platform capture; the release that follows is no click.</remarks>
+  private protected override void ReleaseMouseCapture() {
+    if (!this.IsMousePressInFlight)
+      return;
+
+    this.EndMousePress();
+    _canvas?.ReleaseCapture();
+  }
+
   /// <summary>
   /// Ends the press in flight, if any, and raises <see cref="Control.MouseCaptureChanged"/>: the mouse the
   /// press captured is the control's no longer — released, taken by an operating-system drag, or taken

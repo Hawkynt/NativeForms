@@ -3919,6 +3919,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `DesktopLocation`/`DesktopBounds` with `SetDesktopLocation`/`SetDesktopBounds`, relative to the working area
         of the form's screen (`Screen`), computed in Core for every backend (`FormPlacementTests`,
         `WinFormsFormPlacementTests`).
+  - [x] `Control.Capture`: an owner-drawn control holds the mouse from a press until the release; `false` ends the
+        press (`MouseCaptureChanged`, no click on the release) through `ICanvasPeer.ReleaseCapture` (Win32
+        `ReleaseCapture`; GTK and Cocoa keep the implicit grab, documented); `true` without a press takes nothing
+        (`ControlCaptureTests`, `WinFormsControlCaptureTests`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry
