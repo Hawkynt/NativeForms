@@ -1474,7 +1474,7 @@ FastColoredTextBox/FastColoredTextBox.cs | Bindable | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | Browsable | Adjusted | 87
 FastColoredTextBox/FastColoredTextBox.cs | CS0019 | NeedsAttention | 2
 FastColoredTextBox/FastColoredTextBox.cs | CS0029 | NeedsAttention | 1
-FastColoredTextBox/FastColoredTextBox.cs | CS0103 | NeedsAttention | 16
+FastColoredTextBox/FastColoredTextBox.cs | CS0103 | NeedsAttention | 15
 FastColoredTextBox/FastColoredTextBox.cs | CS0117 | NeedsAttention | 8
 FastColoredTextBox/FastColoredTextBox.cs | CS0118 | NeedsAttention | 3
 FastColoredTextBox/FastColoredTextBox.cs | CS0200 | NeedsAttention | 1
@@ -1511,7 +1511,6 @@ FastColoredTextBox/FastColoredTextBox.cs | Keys.Prior | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | Localizable | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | Navigate | Adjusted | 2
 FastColoredTextBox/FastColoredTextBox.cs | OnMouseDoubleClick | Adjusted | 1
-FastColoredTextBox/FastColoredTextBox.cs | OnPaintBackground | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | PreferredLineWidth | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | PreferredLineWidth | NeedsAttention | 8
 FastColoredTextBox/FastColoredTextBox.cs | ProcessKeyMessage | NeedsAttention | 1

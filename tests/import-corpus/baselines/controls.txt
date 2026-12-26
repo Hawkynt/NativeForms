@@ -818,7 +818,6 @@ CollectionEditors.Designer.cs | this.textBox1.MaxLength | Mapped | 1
 CollectionEditors.Designer.cs | this.textBox1.Name | Mapped | 1
 CollectionEditors.Designer.cs | this.textBox1.Size | Mapped | 1
 CollectionEditors.Designer.cs | this.textBox1.TabIndex | Mapped | 1
-CollectionEditors.cs | CS0117 | NeedsAttention | 4
 CollectionEditors.cs | CS0246 | NeedsAttention | 4
 CollectionEditors.cs | DesignerCategory | Adjusted | 1
 CollectionEditors.cs | SelectedObject | NeedsAttention | 1
@@ -1552,7 +1551,6 @@ DataGridViewTest.Designer.cs | this.resetFontButton.Size | Mapped | 1
 DataGridViewTest.Designer.cs | this.resetFontButton.TabIndex | Mapped | 1
 DataGridViewTest.Designer.cs | this.resetFontButton.Text | Mapped | 1
 DataGridViewTest.cs | CS0103 | NeedsAttention | 2
-DataGridViewTest.cs | CS0117 | NeedsAttention | 1
 DataGridViewTest.cs | CS0246 | NeedsAttention | 8
 DataGridViewTest.cs | CS1729 | NeedsAttention | 1
 DataGridViewTest.cs | ColumnHeadersDefaultCellStyle | Adjusted | 3
@@ -2106,10 +2104,11 @@ DragDrop.Designer.cs | textBox.Name | Mapped | 1
 DragDrop.Designer.cs | textBox.Size | Mapped | 1
 DragDrop.Designer.cs | textBox.TabIndex | Mapped | 1
 DragDrop.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
+DragDrop.cs | Bitmap | Adjusted | 2
 DragDrop.cs | CS0103 | NeedsAttention | 10
 DragDrop.cs | CS0117 | NeedsAttention | 8
 DragDrop.cs | CS0123 | NeedsAttention | 2
-DragDrop.cs | CS0144 | NeedsAttention | 8
+DragDrop.cs | CS0144 | NeedsAttention | 6
 DragDrop.cs | CS0165 | NeedsAttention | 8
 DragDrop.cs | CS0246 | NeedsAttention | 6
 DragDrop.cs | CS1061 | NeedsAttention | 84
@@ -2587,10 +2586,9 @@ ListViewTest.Designer.cs | this.openFileDialog1.FileName | Mapped | 1
 ListViewTest.Designer.cs | this.openFileDialog1.Multiselect | Mapped | 1
 ListViewTest.Designer.cs | this.openFileDialog1.SupportMultiDottedExtensions | Mapped | 1
 ListViewTest.cs | CS0103 | NeedsAttention | 1
-ListViewTest.cs | CS0117 | NeedsAttention | 7
 ListViewTest.cs | CS0123 | NeedsAttention | 2
 ListViewTest.cs | CS0246 | NeedsAttention | 16
-ListViewTest.cs | CS1061 | NeedsAttention | 4
+ListViewTest.cs | CS1061 | NeedsAttention | 2
 ListViewTest.cs | CS1503 | NeedsAttention | 2
 ListViewTest.cs | DesignerCategory | Adjusted | 1
 ListViewTest.cs | HorizontalAlignment.Center | Adjusted | 1
@@ -3071,7 +3069,6 @@ MultipleControls.Designer.cs | Button.TabIndex | Same | 1
 MultipleControls.Designer.cs | Button.Text | Same | 1
 MultipleControls.Designer.cs | CS0117 | NeedsAttention | 1
 MultipleControls.Designer.cs | CS0123 | NeedsAttention | 1
-MultipleControls.Designer.cs | CS1061 | NeedsAttention | 4
 MultipleControls.Designer.cs | CheckBox.AutoSize | Same | 2
 MultipleControls.Designer.cs | CheckBox.Location | Same | 2
 MultipleControls.Designer.cs | CheckBox.Name | Same | 2
@@ -3410,10 +3407,8 @@ MultipleControls.Designer.cs | this.textBox1.Size | Mapped | 1
 MultipleControls.Designer.cs | this.textBox1.TabIndex | Mapped | 1
 MultipleControls.Designer.cs | this.textBox1.Text | Mapped | 1
 MultipleControls.cs | CS0103 | NeedsAttention | 1
-MultipleControls.cs | CS0117 | NeedsAttention | 4
 MultipleControls.cs | CS0246 | NeedsAttention | 7
 MultipleControls.cs | CS1061 | NeedsAttention | 1
-MultipleControls.cs | CS1501 | NeedsAttention | 1
 MultipleControls.cs | CS1503 | NeedsAttention | 3
 MultipleControls.cs | DesignerCategory | Adjusted | 1
 MultipleControls.cs | HorizontalAlignment.Center | Adjusted | 1
@@ -4946,7 +4941,6 @@ ToolStripTests.Designer.cs | this.uncheckedCheckOnClickToolStripMenuItem.CheckOn
 ToolStripTests.Designer.cs | this.uncheckedCheckOnClickToolStripMenuItem.Name | Mapped | 1
 ToolStripTests.Designer.cs | this.uncheckedCheckOnClickToolStripMenuItem.Size | Mapped | 1
 ToolStripTests.Designer.cs | this.uncheckedCheckOnClickToolStripMenuItem.Text | Mapped | 1
-ToolStripTests.cs | CS0117 | NeedsAttention | 2
 ToolStripTests.cs | DesignerCategory | Adjusted | 1
 ToolTipTests.Designer.cs | Button.AutoEllipsis | Same | 1
 ToolTipTests.Designer.cs | Button.AutoSize | Same | 7
@@ -5366,7 +5360,6 @@ VisualStylesButtons.cs | CS1061 | NeedsAttention | 12
 VisualStylesButtons.cs | DesignerCategory | Adjusted | 1
 VisualStylesButtons.cs | FlatAppearance | Adjusted | 6
 VisualStylesButtons.cs | Font | Adjusted | 7
-VisualStylesButtons.cs | OnPaintBackground | NeedsAttention | 1
 VisualStylesButtons.cs | SetStyle | Adjusted | 1
 WinformsControlsTest.csproj | ../../../../pkg/Microsoft.Private.Winforms/sdk/dotnet-wpf/System.Windows.Forms.Analyzers.props | NeedsAttention | 1
 WinformsControlsTest.csproj | ../../../BuildAssist/BuildAssist.msbuildproj | NeedsAttention | 1

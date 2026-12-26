@@ -1,14 +1,14 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 6673
-members missing: 5411
-members out of scope: 310
+members mapped: 6699
+members missing: 5377
+members out of scope: 317
 members rewritten: 481
 types mapped: 665
-types missing: 581
+types missing: 580
 types out of scope: 38
-types rewritten: 3
+types rewritten: 4
 
 member System.Drawing.Bitmap..ctor(Type, string): missing
 member System.Drawing.Bitmap..ctor(int, int, Graphics): missing
@@ -1981,7 +1981,6 @@ member System.Windows.Forms.Control.CreateControl(): missing
 member System.Windows.Forms.Control.CreateControlsInstance(): missing
 member System.Windows.Forms.Control.CreateHandle(): missing
 member System.Windows.Forms.Control.CreateParams: out of scope
-member System.Windows.Forms.Control.Created: missing
 member System.Windows.Forms.Control.DefaultBackColor: missing
 member System.Windows.Forms.Control.DefaultCursor: missing
 member System.Windows.Forms.Control.DefaultForeColor: missing
@@ -2024,7 +2023,6 @@ member System.Windows.Forms.Control.LogicalToDeviceUnits(Size): missing
 member System.Windows.Forms.Control.LogicalToDeviceUnits(int): missing
 member System.Windows.Forms.Control.NotifyInvalidate(Rectangle): missing
 member System.Windows.Forms.Control.OnContextMenuChanged(EventArgs): missing
-member System.Windows.Forms.Control.OnCreateControl(): missing
 member System.Windows.Forms.Control.OnImeModeChanged(EventArgs): missing
 member System.Windows.Forms.Control.OnInvalidated(InvalidateEventArgs): missing
 member System.Windows.Forms.Control.OnNotifyMessage(Message): missing
@@ -3391,7 +3389,7 @@ member System.Windows.Forms.ImageList.Draw(Graphics, int, int, int, int, int): m
 member System.Windows.Forms.ImageList.Handle: missing
 member System.Windows.Forms.ImageList.HandleCreated: missing
 member System.Windows.Forms.ImageList.RecreateHandle: missing
-member System.Windows.Forms.ImageListStreamer.Dispose(): missing
+member System.Windows.Forms.ImageListStreamer.Dispose(): out of scope
 member System.Windows.Forms.ImageListStreamer.GetObjectData(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.ImeContext.Disable(nint): missing
 member System.Windows.Forms.ImeContext.Enable(nint): missing
@@ -3469,15 +3467,9 @@ member System.Windows.Forms.ListBindingHelper.GetListItemType(object): missing
 member System.Windows.Forms.ListBindingHelper.GetListItemType(object, string): missing
 member System.Windows.Forms.ListBindingHelper.GetListName(object, PropertyDescriptor[]): missing
 member System.Windows.Forms.ListBox.AddItemsCore(object[]): missing
-member System.Windows.Forms.ListBox.BeginUpdate(): missing
 member System.Windows.Forms.ListBox.CreateItemCollection(): missing
 member System.Windows.Forms.ListBox.CustomTabOffsets: missing
 member System.Windows.Forms.ListBox.DefaultItemHeight: missing
-member System.Windows.Forms.ListBox.EndUpdate(): missing
-member System.Windows.Forms.ListBox.FindString(string): missing
-member System.Windows.Forms.ListBox.FindString(string, int): missing
-member System.Windows.Forms.ListBox.FindStringExact(string): missing
-member System.Windows.Forms.ListBox.FindStringExact(string, int): missing
 member System.Windows.Forms.ListBox.IndexFromPoint(Point): missing
 member System.Windows.Forms.ListBox.IntegerCollection..ctor(ListBox): missing
 member System.Windows.Forms.ListBox.IntegerCollection.Add(int): missing
@@ -3491,7 +3483,6 @@ member System.Windows.Forms.ListBox.IntegerCollection.IndexOf(int): missing
 member System.Windows.Forms.ListBox.IntegerCollection.Remove(int): missing
 member System.Windows.Forms.ListBox.IntegerCollection.RemoveAt(int): missing
 member System.Windows.Forms.ListBox.IntegerCollection.this[int]: missing
-member System.Windows.Forms.ListBox.NoMatches: missing
 member System.Windows.Forms.ListBox.ObjectCollection..ctor(ListBox, ListBox.ObjectCollection): missing
 member System.Windows.Forms.ListBox.ObjectCollection..ctor(ListBox, object[]): missing
 member System.Windows.Forms.ListBox.PreferredHeight: missing
@@ -3513,7 +3504,6 @@ member System.Windows.Forms.ListBox.SelectedObjectCollection.IsReadOnly: missing
 member System.Windows.Forms.ListBox.SelectedObjectCollection.Remove(object): missing
 member System.Windows.Forms.ListBox.SelectedObjectCollection.this[int] (set): missing
 member System.Windows.Forms.ListBox.Sort(): missing
-member System.Windows.Forms.ListBox.TopIndex (set): missing
 member System.Windows.Forms.ListBox.UseCustomTabOffsets: missing
 member System.Windows.Forms.ListBox.WmReflectCommand(ref Message): missing
 member System.Windows.Forms.ListControl..ctor(): missing
@@ -3529,7 +3519,6 @@ member System.Windows.Forms.ListControl.SetItemsCore(IList): missing
 member System.Windows.Forms.ListView.ArrangeIcons(ListViewAlignment): missing
 member System.Windows.Forms.ListView.AutoResizeColumn(int, ColumnHeaderAutoResizeStyle): missing
 member System.Windows.Forms.ListView.AutoResizeColumns(ColumnHeaderAutoResizeStyle): missing
-member System.Windows.Forms.ListView.BeginUpdate(): missing
 member System.Windows.Forms.ListView.CheckedIndexCollection..ctor(ListView): missing
 member System.Windows.Forms.ListView.CheckedIndexCollection.Contains(int): missing
 member System.Windows.Forms.ListView.CheckedIndexCollection.IndexOf(int): missing
@@ -3541,12 +3530,8 @@ member System.Windows.Forms.ListView.CheckedListViewItemCollection.CopyTo(Array,
 member System.Windows.Forms.ListView.CheckedListViewItemCollection.IndexOf(ListViewItem): missing
 member System.Windows.Forms.ListView.CheckedListViewItemCollection.IndexOfKey(string): missing
 member System.Windows.Forms.ListView.CheckedListViewItemCollection.IsReadOnly: missing
-member System.Windows.Forms.ListView.Clear(): missing
-member System.Windows.Forms.ListView.EndUpdate(): missing
 member System.Windows.Forms.ListView.FindNearestItem(SearchDirectionHint, Point): missing
 member System.Windows.Forms.ListView.FindNearestItem(SearchDirectionHint, int, int): missing
-member System.Windows.Forms.ListView.FocusedItem: missing
-member System.Windows.Forms.ListView.GetItemRect(int): missing
 member System.Windows.Forms.ListView.GetItemRect(int, ItemBoundsPortion): missing
 member System.Windows.Forms.ListView.HitTest(Point): missing
 member System.Windows.Forms.ListView.HitTest(int, int): missing
@@ -3571,7 +3556,6 @@ member System.Windows.Forms.ListView.SelectedListViewItemCollection.CopyTo(Array
 member System.Windows.Forms.ListView.SelectedListViewItemCollection.IndexOf(ListViewItem): missing
 member System.Windows.Forms.ListView.SelectedListViewItemCollection.IndexOfKey(string): missing
 member System.Windows.Forms.ListView.SelectedListViewItemCollection.IsReadOnly: missing
-member System.Windows.Forms.ListView.TopItem: missing
 member System.Windows.Forms.ListView.UpdateExtendedStyles(): missing
 member System.Windows.Forms.ListViewGroup..ctor(string, HorizontalAlignment): missing
 member System.Windows.Forms.ListViewGroup..ctor(string, string): missing
@@ -3598,20 +3582,14 @@ member System.Windows.Forms.ListViewInsertionMark.Color: missing
 member System.Windows.Forms.ListViewInsertionMark.Index: missing
 member System.Windows.Forms.ListViewInsertionMark.NearestIndex(Point): missing
 member System.Windows.Forms.ListViewItem.BackColor: missing
-member System.Windows.Forms.ListViewItem.Bounds: missing
-member System.Windows.Forms.ListViewItem.Clone(): missing
-member System.Windows.Forms.ListViewItem.Deserialize(SerializationInfo, StreamingContext): missing
-member System.Windows.Forms.ListViewItem.EnsureVisible(): missing
+member System.Windows.Forms.ListViewItem.Deserialize(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.ListViewItem.FindNearestItem(SearchDirectionHint): missing
-member System.Windows.Forms.ListViewItem.Focused: missing
 member System.Windows.Forms.ListViewItem.Font: missing
 member System.Windows.Forms.ListViewItem.ForeColor: missing
 member System.Windows.Forms.ListViewItem.GetBounds(ItemBoundsPortion): missing
 member System.Windows.Forms.ListViewItem.GetSubItemAt(int, int): missing
 member System.Windows.Forms.ListViewItem.ImageList: missing
 member System.Windows.Forms.ListViewItem.IndentCount: missing
-member System.Windows.Forms.ListViewItem.Index: missing
-member System.Windows.Forms.ListViewItem.ListView: missing
 member System.Windows.Forms.ListViewItem.ListViewSubItem..ctor(): missing
 member System.Windows.Forms.ListViewItem.ListViewSubItem..ctor(ListViewItem, string): missing
 member System.Windows.Forms.ListViewItem.ListViewSubItem..ctor(ListViewItem, string, Color, Color, Font): missing
@@ -3628,10 +3606,8 @@ member System.Windows.Forms.ListViewItem.ListViewSubItemCollection.AddRange(stri
 member System.Windows.Forms.ListViewItem.ListViewSubItemCollection.ContainsKey(string): missing
 member System.Windows.Forms.ListViewItem.ListViewSubItemCollection.IndexOfKey(string): missing
 member System.Windows.Forms.ListViewItem.ListViewSubItemCollection.RemoveByKey(string): missing
-member System.Windows.Forms.ListViewItem.Name: missing
 member System.Windows.Forms.ListViewItem.Position: missing
-member System.Windows.Forms.ListViewItem.Remove(): missing
-member System.Windows.Forms.ListViewItem.Serialize(SerializationInfo, StreamingContext): missing
+member System.Windows.Forms.ListViewItem.Serialize(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.ListViewItem.UseItemStyleForSubItems: missing
 member System.Windows.Forms.ListViewItemConverter..ctor(): missing
 member System.Windows.Forms.ListViewItemStateImageIndexConverter..ctor(): missing
@@ -4800,13 +4776,10 @@ member System.Windows.Forms.TrackBarRenderer.GetLeftPointingThumbSize(Graphics, 
 member System.Windows.Forms.TrackBarRenderer.GetRightPointingThumbSize(Graphics, TrackBarThumbState): missing
 member System.Windows.Forms.TrackBarRenderer.GetTopPointingThumbSize(Graphics, TrackBarThumbState): missing
 member System.Windows.Forms.TrackBarRenderer.IsSupported: missing
-member System.Windows.Forms.TreeNode.Clone(): missing
-member System.Windows.Forms.TreeNode.ContextMenuStrip: missing
-member System.Windows.Forms.TreeNode.Deserialize(SerializationInfo, StreamingContext): missing
-member System.Windows.Forms.TreeNode.FromHandle(TreeView, nint): missing
-member System.Windows.Forms.TreeNode.Handle: missing
-member System.Windows.Forms.TreeNode.NodeFont: missing
-member System.Windows.Forms.TreeNode.Serialize(SerializationInfo, StreamingContext): missing
+member System.Windows.Forms.TreeNode.Deserialize(SerializationInfo, StreamingContext): out of scope
+member System.Windows.Forms.TreeNode.FromHandle(TreeView, nint): out of scope
+member System.Windows.Forms.TreeNode.Handle: out of scope
+member System.Windows.Forms.TreeNode.Serialize(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.TreeNodeConverter..ctor(): missing
 member System.Windows.Forms.TreeView.BeginUpdate(): missing
 member System.Windows.Forms.TreeView.EndUpdate(): missing
@@ -6000,7 +5973,6 @@ type System.Windows.Forms.ITypedDataObject: missing
 type System.Windows.Forms.IWindowTarget: missing
 type System.Windows.Forms.ImageIndexConverter: missing
 type System.Windows.Forms.ImageKeyConverter: missing
-type System.Windows.Forms.ImageListStreamer: missing
 type System.Windows.Forms.ImeContext: missing
 type System.Windows.Forms.ImeMode: missing
 type System.Windows.Forms.ImeModeConversion: missing
