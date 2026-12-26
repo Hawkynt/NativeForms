@@ -1264,7 +1264,9 @@ strategy (may differ per platform; note exceptions inline).
         `MinimumHeight` with `RowMinimumHeightChanged`, a virtual or bound grid's `RowHeightInfoNeeded`/`RowHeightInfoPushed`,
         and `IsCurrentRowDirty` with the virtual grid's `RowDirtyStateNeeded` (#715, `DataGridViewRowHeightInfoTests`);
         [x] a text cell edits in a `DataGridViewTextBoxEditingControl`, WinForms' `IDataGridViewEditingControl` over a
-        `TextBox` (#715, `DataGridViewEditingControlTests`); [x] `DataGridViewColumn.HeaderCell` and `DataGridViewRow.HeaderCell`,
+        `TextBox` (#715, `DataGridViewEditingControlTests`); [x] a combo box cell's edit hands out a
+        `DataGridViewComboBoxEditingControl` whose selection follows the popup's pick (#715,
+        `DataGridViewComboBoxEditingControlTests`); [x] `DataGridViewColumn.HeaderCell` and `DataGridViewRow.HeaderCell`,
         views with the header's value, tip, style, menu and tag, the sort glyph, the row header's painted value, and
         `ColumnHeaderCellChanged`/`RowHeaderCellChanged` (#715, `DataGridViewHeaderCellTests`); [x] `RowStateChanged`,
         `ColumnStateChanged` and `CellStateChanged` report `Selected` for what a selection change deselected and selected
@@ -3685,10 +3687,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       never left changing a copy (`WinFormsCellStyleMutationTests`).
 - [x] Grid cell style `DataSourceNullValue` (#715) carries over, in the designer's style initializers and on the canvas
       (`WinFormsCellStyleImportTests`).
-- [x] Grid editing controls (#715): `DataGridViewTextBoxEditingControl` and its editing members carry over, and so does an
-      `EditingControlShowing` handler; one that looks for a `DataGridViewComboBoxEditingControl` is kept under
-      `#if WINFORMS_ORIGINAL`, as a combo cell picks in a popup (`WinFormsCellStyleImportTests`,
-      `WinFormsMappingTests.Given_TheGridsTextBoxEditingControl…`).
+- [x] Grid editing controls (#715): `DataGridViewTextBoxEditingControl`, `DataGridViewComboBoxEditingControl` and their
+      editing members carry over, and so does an `EditingControlShowing` handler that looks for either
+      (`WinFormsCellStyleImportTests`, `WinFormsMappingTests.Given_TheGridsTextBoxEditingControl…`,
+      `…Given_TheGridsComboBoxEditingControl…`).
 - [x] Grid header cells (#715): `DataGridViewColumn.HeaderCell`, `DataGridViewRow.HeaderCell`, their header cell types and
       `ColumnHeaderCellChanged`/`RowHeaderCellChanged` carry over (a `HeaderCell.Style` member assignment becomes a `with`
       copy); `CellTemplate` drops, as the column's `Kind` stands for it (`WinFormsCellStyleImportTests`,

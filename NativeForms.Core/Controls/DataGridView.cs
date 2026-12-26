@@ -684,12 +684,15 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>The hosted editor control while a <see cref="DataGridViewColumnKind.Text"/>,
   /// <see cref="DataGridViewColumnKind.MaskedText"/>, <see cref="DataGridViewColumnKind.NumericUpDown"/>
-  /// or <see cref="DataGridViewColumnKind.DomainUpDown"/> cell is in edit mode, or
-  /// <see langword="null"/> (popup- and dialog-based kinds host no child control).</summary>
+  /// or <see cref="DataGridViewColumnKind.DomainUpDown"/> cell is in edit mode, the
+  /// <see cref="DataGridViewComboBoxEditingControl"/> a <see cref="DataGridViewColumnKind.ComboBox"/> cell's edit hands
+  /// out (not hosted: the popup picks), or <see langword="null"/> (the other popup- and dialog-based kinds host no
+  /// child control).</summary>
   public Control? EditingControl => _textEditor is not null ? _textEditor
       : _numericEditor is not null ? _numericEditor
       : _timeEditor is not null ? _timeEditor
-      : _domainEditor;
+      : _domainEditor is not null ? _domainEditor
+      : _pipeline?.ComboEditor;
 
   /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
   protected virtual void OnSelectionChanged(EventArgs e) {
@@ -3666,6 +3669,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
       case DataGridViewColumnKind.ComboBox:
         this.OpenComboPopup(backend!, column, item, cellBounds);
+        this.MakeComboEditor(column, rowIndex);
         break;
 
       case DataGridViewColumnKind.ListBox or DataGridViewColumnKind.CheckedListBox:
@@ -3753,6 +3757,19 @@ public partial class DataGridView : OwnerDrawnControl {
             }
 
             break; // no match writes nothing — the cell keeps its value, like the editor's revert
+          }
+
+        case DataGridViewColumnKind.ComboBox: {
+            // A pick commits on its own; a choice code selected in the editing control is stored here.
+            if (_pipeline?.ComboEditor is not { EditingControlValueChanged: true, SelectedIndex: >= 0 } editor)
+              break;
+
+            var picked = column.ChoiceValue(editor.SelectedItem);
+            if (!this.ValidateCell(rowIndex, columnIndex, picked))
+              return false;
+
+            stored = this.TryStoreCellValue(columnIndex, item, picked);
+            break;
           }
 
         case DataGridViewColumnKind.ListBox or DataGridViewColumnKind.CheckedListBox: {
@@ -3862,6 +3879,11 @@ public partial class DataGridView : OwnerDrawnControl {
       _textEditor = null;
       textEditor.TextChanged -= this.OnEditorTextChanged;
       this.Controls.Remove(textEditor);
+    }
+
+    if (_pipeline is { ComboEditor: { } comboEditor } pipelineState) {
+      pipelineState.ComboEditor = null;
+      comboEditor.SelectedIndexChanged -= this.OnEditorTextChanged;
     }
 
     if (_numericEditor is { } numericEditor) {
@@ -4570,6 +4592,22 @@ public partial class DataGridView : OwnerDrawnControl {
     this.CancelEdit();
   }
 
+  /// <summary>Makes the <see cref="DataGridViewComboBoxEditingControl"/> a combo cell's edit hands out: the popup's
+  /// choices, the cell's value selected.</summary>
+  private void MakeComboEditor(DataGridViewColumn column, int rowIndex) {
+    var editor = new DataGridViewComboBoxEditingControl { DisplaySelector = choice => ChoiceDisplayText(column, choice) };
+    if (column.ItemValueSelector is { } value)
+      editor.ValueSelector = value;
+    var choices = _editChoices!;
+    for (var i = 0; i < choices.Count; ++i)
+      editor.Items.Add(choices[i]);
+    editor.SelectedIndex = _editHoverIndex;
+    editor.EditingControlDataGridView = this;
+    editor.EditingControlRowIndex = rowIndex;
+    editor.SelectedIndexChanged += this.OnEditorTextChanged;
+    this.Pipeline.ComboEditor = editor;
+  }
+
   /// <summary>Validates and writes the picked combo choice through the column's
   /// <see cref="DataGridViewColumn.ValueSetter"/>, ending the edit; a validation veto keeps the
   /// popup open.</summary>
@@ -4578,6 +4616,8 @@ public partial class DataGridView : OwnerDrawnControl {
     var columnIndex = _editColumnIndex;
     var column = _columns[columnIndex];
     var choice = column.ChoiceValue(_editChoices![index]);
+    if (_pipeline?.ComboEditor is { } editor)
+      editor.SelectedIndex = index; // the editing control selects the pick first, as WinForms' does
     if (!this.ValidateCell(rowIndex, columnIndex, choice))
       return;
 
