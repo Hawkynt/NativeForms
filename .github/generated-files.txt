@@ -14,11 +14,13 @@ docs/screenshots/backends/*.png
 NativeForms.*/README.md
 NativeForms.*/REFERENCE.md
 
-# The import documents (NATIVEFORMS_REGENERATE_DOCS=1) and the coverage ratchet's baseline.
+# The import documents (NATIVEFORMS_REGENERATE_DOCS=1) and the coverage ratchets' baselines.
 docs/winforms-import.md
 docs/winforms-import-third-party.md
 docs/import-corpus-coverage.md
+docs/winforms-api-coverage.md
 NativeForms.Design.Tests/Import/WinFormsCoverage.baseline
+NativeForms.Design.Tests/Import/WinFormsApiCoverage.baseline
 
 # The wide import-corpus baselines. The core ones are exact and owned by each pull request.
 tests/import-corpus/baselines/*.txt

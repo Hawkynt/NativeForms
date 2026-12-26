@@ -3665,6 +3665,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Coverage ratchet (#467): `WinFormsCoverage.baseline` holds the summary counts and every type and member
       that is not fully mapped; a test fails on a regressed row and names it, and asks for the baseline to be
       rewritten (`NATIVEFORMS_REGENERATE_DOCS=1`, which never writes a regression) when coverage improves.
+- [x] Runtime API coverage (#435): `docs/winforms-api-coverage.md`, generated from the reference pack, lists every
+      public and protected member of `System.Windows.Forms` and of the `System.Drawing` types WinForms code uses as
+      mapped, rewritten, out of scope (with the reason) or missing, weighted by its call sites in the import corpus
+      (the `api` rows of the corpus baselines) and ranked so the most used missing ones come first; every missing
+      member belongs to a group with the issue that closes it (#761 to #771, #715, #716, #544, #269).
+      `WinFormsApiCoverage.baseline` ratchets the statuses like `WinFormsCoverage.baseline`
+      (`WinFormsMappingTests.ApiCoverage`).
 - [x] Compatibility package `Hawkynt.NativeForms.WinForms` (`NativeForms.WinForms`, #512): WinForms members the
       toolkit does not carry, as C# 14 extension members on toolkit types (first: `Control.UseWaitCursor`, with
       its state in `AttachedProperty<T>`); packed with the other packages, `IsAotCompatible` with warnings as
@@ -4077,7 +4084,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Generated files are main-only, so a landing no longer leaves every open pull request to rebase over
       them. `.github/generated-files.txt` is the one list (globs, `!` excludes): the screenshots, every package
       README's API block and `REFERENCE.md`, `docs/winforms-import.md`, `docs/winforms-import-third-party.md`,
-      `docs/import-corpus-coverage.md`, `WinFormsCoverage.baseline` and the wide corpus baselines; the core
+      `docs/import-corpus-coverage.md`, `docs/winforms-api-coverage.md`, `WinFormsCoverage.baseline`,
+      `WinFormsApiCoverage.baseline` and the wide corpus baselines; the core
       baselines stay exact and owned by each pull request (`GeneratedFileListTests`, `ImportCorpusTests`).
   - [x] A pull request does not commit them. `generate.yml` commits only for main, through the
         `generated/refresh` pull request (after each landing, or `workflow_dispatch` on main); on a pull

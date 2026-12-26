@@ -1,0 +1,312 @@
+using static Hawkynt.NativeForms.Design.Tests.WinFormsApiCoverage;
+
+namespace Hawkynt.NativeForms.Design.Tests;
+
+/// <summary>#435: the runtime API coverage report, <c>docs/winforms-api-coverage.md</c>, and its ratchet.</summary>
+internal sealed partial class WinFormsMappingTests {
+  private const string Forms = "System.Windows.Forms.";
+
+  private static readonly Lazy<IReadOnlyList<TypeRows>> _api = new(() => Classify(Mapping, GdiPlusMapping.Default, WinFormsReference.Instance));
+
+  private static IReadOnlyList<TypeRows> Api => _api.Value;
+
+  private static string N(int value) => value.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
+
+  private static Row RowOf(IReadOnlyList<TypeRows> types, string type, string id)
+    => types.Single(t => t.Type == type).Members.Single(m => m.Id == id);
+
+  [Test]
+  public void Given_TheReferencePack_Then_TheCommittedApiCoverageDocumentIsCurrent() {
+    var root = RepositoryRoot();
+    var expected = Render(Api, WinFormsReference.Instance, ImportCorpusCoverage.Baselines(root)).ReplaceLineEndings("\n");
+
+    Assert.That(GeneratedDocument.Problem(root, "docs/winforms-api-coverage.md", expected), Is.Null);
+  }
+
+  [Test]
+  public void Given_TheReferencePack_Then_ApiCoverageDoesNotFallBehindTheBaseline() {
+    var path = Path.Combine(RepositoryRoot(), "NativeForms.Design.Tests", "Import", "WinFormsApiCoverage.baseline");
+    var current = Measure(Api);
+    var mode = GeneratedDocument.Current;
+    if (!File.Exists(path) && mode == GeneratedDocument.Mode.Rewrite)
+      File.WriteAllText(path, Write(current));
+
+    Assert.That(File.Exists(path), Is.True, $"{path} is missing; write it with NATIVEFORMS_REGENERATE_DOCS=1.");
+    var comparison = Compare(Read(File.ReadAllText(path)), current);
+
+    // A regression fails in every mode; an improvement the committed baseline does not hold yet is the refresh's to write.
+    Assert.That(comparison.Worse, Is.Empty,
+      "WinForms API coverage regressed (if that is deliberate, edit WinFormsApiCoverage.baseline by hand):" + Environment.NewLine + string.Join(Environment.NewLine, comparison.Worse));
+    if (mode == GeneratedDocument.Mode.Rewrite && !comparison.IsUnchanged) {
+      File.WriteAllText(path, Write(current));
+      return;
+    }
+
+    if (mode == GeneratedDocument.Mode.Regenerate) {
+      GeneratedDocument.Write(Path.Combine(GeneratedDocument.OutputFolder, "NativeForms.Design.Tests", "Import", "WinFormsApiCoverage.baseline"), Write(current));
+      return;
+    }
+
+    Assert.That(comparison.IsUnchanged, Is.True,
+      "WinForms API coverage improved; update WinFormsApiCoverage.baseline with NATIVEFORMS_REGENERATE_DOCS=1:" + Environment.NewLine
+      + string.Join(Environment.NewLine, comparison.Better.Concat(comparison.Counts)));
+  }
+
+  [Test]
+  public void Given_AMissingMemberThatGetsAMappingRow_Then_ItsStatusFlipsAndTheTotalsMove() {
+    var control = Mapping.FindType("Control")!;
+    var withCapture = new WinFormsMapping(1, [
+      .. Mapping.Types.Where(t => t != control),
+      control with { Properties = [.. control.Properties, new("Capture", WinFormsMemberKind.Compat, "Capture")] },
+    ], Mapping.Enums);
+    var after = Classify(withCapture, GdiPlusMapping.Default, WinFormsReference.Instance);
+    var (was, now) = (Measure(Api), Measure(after));
+
+    var improvement = Compare(was, now);
+    Assert.Multiple(() => {
+      Assert.That(RowOf(Api, Forms + "Control", "Capture").Status, Is.EqualTo(Status.Missing));
+      Assert.That(RowOf(after, Forms + "Control", "Capture"), Is.EqualTo(new Row(Forms + "Control", "Capture", Status.Mapped, "from `Hawkynt.NativeForms.WinForms`")));
+      Assert.That(improvement.Worse, Is.Empty);
+      Assert.That(improvement.Better, Is.EqualTo(new[] { $"member {Forms}Control.Capture: missing → mapped or rewritten" }));
+      Assert.That(improvement.Counts, Is.EquivalentTo(new[] {
+        $"members mapped: {was.Counts["members mapped"]} → {was.Counts["members mapped"] + 1}",
+        $"members missing: {was.Counts["members missing"]} → {was.Counts["members missing"] - 1}",
+      }));
+      Assert.That(Render(after, WinFormsReference.Instance, new Dictionary<string, string[]>()),
+        Does.Contain($"| missing | {N(now.Counts["types missing"])} | {N(now.Counts["members missing"])} | 0 |"));
+    });
+  }
+
+  [Test]
+  public void Given_AMappedMemberThatLosesItsMappingRow_Then_TheRatchetNamesTheRegressedRow() {
+    var item = Mapping.FindType("MenuItem")!;
+    var withoutShortcut = new WinFormsMapping(1, [
+      .. Mapping.Types.Where(t => t != item),
+      item with { Properties = [.. item.Properties.Where(p => p.Source != "Shortcut")] },
+    ], Mapping.Enums);
+    var before = Measure(Api);
+    var after = Measure(Classify(withoutShortcut, GdiPlusMapping.Default, WinFormsReference.Instance));
+
+    var regression = Compare(before, after);
+    Assert.Multiple(() => {
+      Assert.That(regression.Worse, Is.EqualTo(new[] { $"member {Forms}MenuItem.Shortcut: mapped or rewritten → missing" }));
+      Assert.That(regression.Better, Is.Empty);
+      Assert.That(Compare(after, before).Better, Is.EqualTo(new[] { $"member {Forms}MenuItem.Shortcut: missing → mapped or rewritten" }));
+      Assert.That(Compare(before, Read(Write(before))).IsUnchanged, Is.True, "round trip");
+    });
+  }
+
+  [Test]
+  public void Given_ACorpusProjectCallingBeginInvoke_Then_TheReportListsItWithItsCallCount() {
+    const string source = """
+      using System;
+      using System.Windows.Forms;
+
+      class MainForm : Form {
+        void Report(string text) {
+          if (InvokeRequired) {
+            BeginInvoke(new MethodInvoker(() => Text = text));
+            return;
+          }
+          label.BeginInvoke(new MethodInvoker(() => label.Text = text));
+          label.BeginInvoke(() => label.Text = "");
+        }
+
+        readonly Label label = new();
+      }
+      """;
+    var uses = WinFormsApiUses.Count(WinFormsApiUses.Compile([("MainForm.cs", source)], WinFormsReference.Instance.WinForms.References));
+    var baselines = new Dictionary<string, string[]> { ["sample"] = [.. WinFormsApiUses.Rows("App.csproj", uses)] };
+
+    var report = Render(Api, WinFormsReference.Instance, baselines);
+
+    Assert.Multiple(() => {
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.BeginInvoke(Delegate)").WithValue(2));
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.BeginInvoke(Action)").WithValue(1));
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.InvokeRequired").WithValue(1));
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.Text").WithValue(3));
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.Text (set)").WithValue(3));
+      Assert.That(uses, Does.ContainKey($"{Forms}Label..ctor()").WithValue(1));
+      Assert.That(RowOf(Api, Forms + "Control", "BeginInvoke(Delegate)").Status, Is.EqualTo(Status.Mapped));
+      Assert.That(report, Does.Contain("`BeginInvoke(Action)` (1), `BeginInvoke(Delegate)` (2)"));
+      Assert.That(report, Does.Contain("`Text` (3)"), "an assignment is a use of the member, counted once");
+      Assert.That(report, Does.Contain("(1 samples counted)"));
+    });
+  }
+
+  [Test]
+  public void Given_AMemberOutOfScope_Then_ItsRowNamesWhy() {
+    var createParams = RowOf(Api, Forms + "Control", "CreateParams");
+    var report = Render(Api, WinFormsReference.Instance, new Dictionary<string, string[]>());
+
+    Assert.Multiple(() => {
+      Assert.That(createParams.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(createParams.Detail, Does.Contain("window class"));
+      Assert.That(report, Does.Contain($"`CreateParams`: {createParams.Detail}"));
+      Assert.That(Api.SelectMany(t => t.Members.Prepend(t.Self)).Where(r => r.Status == Status.OutOfScope && string.IsNullOrWhiteSpace(r.Detail)).Select(r => r.Key), Is.Empty,
+        "every out-of-scope row gives its reason");
+    });
+  }
+
+  [Test]
+  public void Given_TheCoverage_Then_EveryMissingRowBelongsToAGroupWithAnIssue() {
+    var missing = Api.SelectMany(t => t.Members.Prepend(t.Self)).Where(r => r.Status == Status.Missing).ToList();
+
+    Assert.Multiple(() => {
+      Assert.That(missing.Select(r => GroupOf(r.Type)).Where(g => g.Issue <= 0).Select(g => g.Name).Distinct(), Is.Empty);
+      Assert.That(Groups.Select(g => g.Issue), Is.Unique, "one group per issue");
+      Assert.That(Api.SelectMany(t => t.Members.Prepend(t.Self)).Select(r => r.Key), Is.Unique, "every row has a key of its own");
+      Assert.That(GroupOf(Forms + "TreeNode").Name, Does.StartWith("Lists"));
+      Assert.That(GroupOf(Forms + "DataGridViewColumn").Issue, Is.EqualTo(715), "the grid before the removed DataGrid");
+      Assert.That(GroupOf(Forms + "Control.ControlAccessibleObject").Issue, Is.EqualTo(269), "accessibility before Control");
+      Assert.That(GroupOf("System.Drawing.Printing.PrinterResolution").Name, Is.EqualTo("Printing"), "printing before GDI+");
+    });
+  }
+
+  [Test]
+  public void Given_TheMembersTheIssueNames_Then_EachHasARowAndOnlyProcessCmdKeyIsMissing() {
+    // #435 names these: each has a row, and only ProcessCmdKey is still missing (#770).
+    string[] named = [
+      "Control.Invoke(Delegate)", "Control.BeginInvoke(Delegate)", "Control.InvokeRequired", "Control.CreateGraphics()", "Control.SetStyle(ControlStyles, bool)",
+      "Control.WndProc(ref Message)", "Control.DefWndProc(ref Message)", "Control.ProcessCmdKey(ref Message, Keys)", "Application.Run(Form)", "Application.DoEvents()",
+      "MessageBox.Show(string)", "Clipboard.SetText(string)", "Cursor.Current", "Cursors.WaitCursor", "SendKeys.Send(string)", "Screen.PrimaryScreen",
+      "SystemInformation.DoubleClickTime", "ControlPaint.DrawBorder3D(Graphics, Rectangle)", "TextRenderer.MeasureText(string, Font)",
+      "IMessageFilter.PreFilterMessage(ref Message)", "Application.AddMessageFilter(IMessageFilter)", "ToolStripManager.Renderer",
+    ];
+    var rows = Api.SelectMany(t => t.Members.Prepend(t.Self)).ToDictionary(r => r.Key, StringComparer.Ordinal);
+
+    Assert.Multiple(() => {
+      Assert.That(named.Where(n => !rows.ContainsKey(Forms + n)), Is.Empty, "no row");
+      Assert.That(named.Where(n => rows.TryGetValue(Forms + n, out var row) && row.Status == Status.Missing), Is.EqualTo(new[] { "Control.ProcessCmdKey(ref Message, Keys)" }));
+      Assert.That(GroupOf(Forms + "Control").Issue, Is.EqualTo(770));
+    });
+  }
+
+  [Test]
+  public void Given_TheRuntimeSampleThatConvertsWithNothingGuarded_Then_NoMemberItUsesIsMissing() {
+    // The oracle: tests/import-corpus/runtime converts with no statement guarded or broken (WinFormsRuntimeApi.baseline),
+    // so the report must not call any member it uses missing.
+    var sources = WinFormsRuntimeApiTests.Sources().Select(static s => (s.Key, s.Value));
+    var uses = WinFormsApiUses.Count(WinFormsApiUses.Compile(sources, WinFormsReference.Instance.WinForms.References));
+    var rows = Api.SelectMany(t => t.Members.Prepend(t.Self)).ToList();
+    var weights = Weigh(rows, Uses(new Dictionary<string, string[]> { ["runtime"] = [.. WinFormsApiUses.Rows("RuntimeApi.csproj", uses)] }));
+
+    Assert.That(uses, Has.Count.GreaterThan(100), "the sample uses the runtime API");
+    Assert.That(rows.Where(r => r.Status == Status.Missing && weights.GetValueOrDefault(r.Key)?.Count > 0).Select(r => $"{r.Key}: {r.Detail}"), Is.Empty);
+  }
+
+  [Test]
+  public void Given_BaselineApiRows_Then_UsesSumOverSamplesAndAssignmentsCountForTheMember() {
+    var baselines = new Dictionary<string, string[]> {
+      ["one"] = ["App.sln | build | Succeeded | 1", $"App.sln | api | {Forms}Control.Text | 2", $"App.sln | api | {Forms}Control.Text (set) | 3", $"App.sln | api | {Forms}Control.Parent (set) | 1"],
+      ["two"] = [$"Two.sln | api | {Forms}Control.Text | 4", "Main.cs | open | Succeeded | 1", $"Two.sln | api | {Forms}Nowhere.Member | 5"],
+    };
+    var uses = Uses(baselines);
+    Row[] rows = [new(Forms + "Control", "Text", Status.Mapped, null), new(Forms + "Control", "Parent", Status.Mapped, null), new(Forms + "Control", "Parent (set)", Status.Missing, null)];
+
+    var weights = Weigh(rows, uses);
+
+    Assert.Multiple(() => {
+      Assert.That(uses[$"{Forms}Control.Text"].Count, Is.EqualTo(6));
+      Assert.That(uses[$"{Forms}Control.Text"].Samples, Is.EqualTo(new[] { "one", "two" }));
+      Assert.That(uses, Has.Count.EqualTo(4));
+      Assert.That(weights[$"{Forms}Control.Text"].Count, Is.EqualTo(6), "the assignments are among the uses of Text already: it has no row of its own for them");
+      Assert.That(weights[$"{Forms}Control.Parent (set)"].Count, Is.EqualTo(1));
+      Assert.That(weights.ContainsKey($"{Forms}Control.Parent"), Is.False);
+      Assert.That(weights[""].Count, Is.EqualTo(5), "a key without a row");
+    });
+  }
+
+  [Test]
+  public void Given_AnInheritedMemberUsedThroughADerivedTypeWhoseCounterpartHasIt_Then_ThatUseIsMapped() {
+    const string source = """
+      using System.Drawing;
+      using System.Windows.Forms;
+
+      class Settings : UserControl {
+        void Fit(Label label) {
+          ClientSize = new Size(200, 100);
+          var size = label?.ClientSize;
+        }
+      }
+      """;
+    var uses = WinFormsApiUses.Count(WinFormsApiUses.Compile([("Settings.cs", source)], WinFormsReference.Instance.WinForms.References));
+    var all = Api.SelectMany(t => t.Members.Prepend(t.Self)).ToList();
+
+    var weights = Weigh(all, Uses(new Dictionary<string, string[]> { ["sample"] = [.. WinFormsApiUses.Rows("App.csproj", uses)] }));
+
+    var clientSize = RowOf(Api, Forms + "Control", "ClientSize");
+    Assert.Multiple(() => {
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.ClientSize").WithValue(2));
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.ClientSize on {Forms}UserControl").WithValue(1));
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.ClientSize on {Forms}Label").WithValue(1));
+      Assert.That(clientSize.Status, Is.EqualTo(Status.Missing));
+      Assert.That(clientSize.On, Does.Contain(Forms + "UserControl").And.Not.Contain(Forms + "Label"));
+      Assert.That(weights[clientSize.Key].Count, Is.EqualTo(1), "only the use on the label is missing");
+      Assert.That(weights[ThroughDerived].Count, Is.EqualTo(1));
+    });
+  }
+
+  [Test]
+  public void Given_APropertyReadToCallAMethodAMappingRowRewrites_Then_ThatUseIsRewritten() {
+    const string source = """
+      using System.Drawing;
+      using System.Windows.Forms;
+
+      class Icons {
+        readonly ImageList list = new();
+
+        void Name(Image image) {
+          list.Images.SetKeyName(0, "open");
+          list.Images.Add(image);
+        }
+      }
+      """;
+    var uses = WinFormsApiUses.Count(WinFormsApiUses.Compile([("Icons.cs", source)], WinFormsReference.Instance.WinForms.References));
+    var all = Api.SelectMany(t => t.Members.Prepend(t.Self)).ToList();
+
+    var weights = Weigh(all, Uses(new Dictionary<string, string[]> { ["sample"] = [.. WinFormsApiUses.Rows("App.csproj", uses)] }));
+
+    var images = RowOf(Api, Forms + "ImageList", "Images");
+    Assert.Multiple(() => {
+      Assert.That(uses, Does.ContainKey($"{Forms}ImageList.Images").WithValue(2));
+      Assert.That(uses, Does.ContainKey($"{Forms}ImageList.Images then SetKeyName").WithValue(1));
+      Assert.That(images.Status, Is.EqualTo(Status.Missing));
+      Assert.That(images.Then, Does.Contain("SetKeyName"));
+      Assert.That(weights[images.Key].Count, Is.EqualTo(1), "only the Add is missing");
+      Assert.That(weights[ThroughCall].Count, Is.EqualTo(1));
+    });
+  }
+
+  [Test]
+  public void Given_SourcesThatOverrideImplementAndIndex_Then_EachUseCountsForTheWinFormsMember() {
+    const string source = """
+      using System.Drawing;
+      using System.Windows.Forms;
+
+      class Canvas : Control, IMessageFilter {
+        protected override void OnPaint(PaintEventArgs e) {
+          using var pen = new Pen(Color.Red);
+          e.Graphics.DrawLine(pen, 0, 0, Width, Height);
+          var first = Controls[0];
+          Controls[0].Visible = Size != Size.Empty;
+        }
+
+        public bool PreFilterMessage(ref Message m) => false;
+      }
+      """;
+
+    var uses = WinFormsApiUses.Count(WinFormsApiUses.Compile([("Canvas.cs", source)], WinFormsReference.Instance.WinForms.References));
+
+    Assert.Multiple(() => {
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.OnPaint(PaintEventArgs)").WithValue(1), "the override");
+      Assert.That(uses, Does.ContainKey($"{Forms}IMessageFilter.PreFilterMessage(ref Message)").WithValue(1), "the implementation");
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.ControlCollection.this[int]").WithValue(2), "the indexer");
+      Assert.That(uses, Does.ContainKey($"{Forms}Control.Visible (set)").WithValue(1));
+      Assert.That(uses, Does.ContainKey("System.Drawing.Pen..ctor(Color)").WithValue(1));
+      Assert.That(uses, Does.ContainKey("System.Drawing.Size.op_Inequality(Size, Size)").WithValue(1), "the operator");
+      Assert.That(uses, Does.ContainKey("System.Drawing.Graphics.DrawLine(Pen, int, int, int, int)").WithValue(1));
+      Assert.That(uses.Keys, Has.None.StartsWith("Canvas"), "only WinForms and System.Drawing members");
+    });
+  }
+}
