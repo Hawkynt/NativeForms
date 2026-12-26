@@ -58,6 +58,61 @@ internal sealed class DataGridViewMouseEventsTests {
   }
 
   [Test]
+  public void CellClick_comes_with_the_release_over_the_pressed_cell() {
+    var grid = MakeGrid();
+    var (_, canvas) = Realize(grid);
+    var log = new List<string>();
+    grid.CellMouseUp += (_, e) => log.Add(Describe("up", e));
+    grid.CellClick += (_, e) => log.Add($"cell click {e.ColumnIndex},{e.RowIndex}");
+    grid.CellMouseClick += (_, e) => log.Add(Describe("click", e));
+
+    canvas.RaiseMouseDown(110, 50);
+    Assert.That(log, Is.Empty, "WinForms raises CellClick on the release");
+    canvas.RaiseMouseUp(110, 50);
+
+    Assert.That(log, Is.EqualTo(new[] { "up 1,1 @10,6 x1", "cell click 1,1", "click 1,1 @10,6 x1" }));
+  }
+
+  [Test]
+  public void A_press_released_over_another_cell_raises_no_CellClick_but_still_selects() {
+    var grid = MakeGrid();
+    var (_, canvas) = Realize(grid);
+    var clicks = 0;
+    grid.CellClick += (_, _) => ++clicks;
+
+    canvas.RaiseMouseDown(110, 50);
+    canvas.RaiseMouseUp(10, 30);
+
+    Assert.Multiple(() => {
+      Assert.That(clicks, Is.Zero);
+      Assert.That(grid.SelectedRowIndex, Is.EqualTo(1), "the press selected");
+    });
+  }
+
+  [Test]
+  public void A_check_cell_toggles_on_the_release() {
+    var grid = MakeGrid();
+    var flags = new Dictionary<object, bool>();
+    grid.Columns.Add(new DataGridViewColumn("On", static _ => null) {
+      Kind = DataGridViewColumnKind.Check, Width = 40,
+      CheckedSelector = o => flags.GetValueOrDefault(o!), CheckedSetter = (o, v) => flags[o!] = v,
+    });
+    var (_, canvas) = Realize(grid);
+    var content = 0;
+    grid.CellContentClick += (_, _) => ++content;
+
+    canvas.RaiseMouseDown(180, 30);
+    var pressed = (flags.GetValueOrDefault(grid.Items[0]!), content);
+    canvas.RaiseMouseUp(180, 30);
+
+    Assert.Multiple(() => {
+      Assert.That(pressed, Is.EqualTo((false, 0)), "nothing on the press");
+      Assert.That(flags[grid.Items[0]!], Is.True);
+      Assert.That(content, Is.EqualTo(1));
+    });
+  }
+
+  [Test]
   public void A_second_click_on_the_same_cell_is_a_double_click() {
     var grid = MakeGrid();
     var (_, canvas) = Realize(grid);

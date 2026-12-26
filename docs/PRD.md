@@ -1173,7 +1173,7 @@ strategy (may differ per platform; note exceptions inline).
         goodies, reflection-free): [x] row back-color/height/hidden/selectable predicates,
         [x] cell style/display-text/tooltip selectors, [x] clickable cells
         (`CellClick`/`CellDoubleClick`/`CellContentClick` with model row indices — stable under
-        sorting), [x] per-column `SortMode` + `SortComparison` over an index indirection
+        sorting — on the release, #715), [x] per-column `SortMode` + `SortComparison` over an index indirection
         (`Items` never mutated), [x] themed sort arrows, [x] `ColumnHeaderMouseClick` ahead of the
         built-in sort, both on the release (#715), and a cancellable `FilterButtonClick` with the header bounds ahead of the built-in
         filter menu (#64), [x] the WinForms mouse events (#450): `CellMouseDown`/`Up`/`Click`/`DoubleClick`/

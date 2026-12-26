@@ -51,6 +51,7 @@ internal sealed class DataGridViewColumnMembersTests {
     grid.Columns[1].Visible = false;
     var g = canvas.RaisePaint();
     canvas.RaiseMouseDown(110, 30); // where Age was: now City
+    canvas.RaiseMouseUp(110, 30);
 
     Assert.Multiple(() => {
       Assert.That(g.DrewText("Age"), Is.False, "no header");
@@ -123,9 +124,11 @@ internal sealed class DataGridViewColumnMembersTests {
     var (_, canvas) = Realize(grid);
 
     canvas.RaiseMouseDown(50, 30);
+    canvas.RaiseMouseUp(50, 30);
     Assert.That(grid[0, 0].Value, Is.EqualTo("Y"), "checked stores TrueValue");
 
     canvas.RaiseMouseDown(50, 30);
+    canvas.RaiseMouseUp(50, 30);
     Assert.That(grid[0, 0].Value, Is.EqualTo("N"), "unchecked stores FalseValue");
   }
 
@@ -136,6 +139,7 @@ internal sealed class DataGridViewColumnMembersTests {
     var (_, canvas) = Realize(grid);
 
     canvas.RaiseMouseDown(50, 30);
+    canvas.RaiseMouseUp(50, 30);
 
     Assert.That(grid[0, 0].Value, Is.EqualTo(true));
   }
@@ -149,6 +153,7 @@ internal sealed class DataGridViewColumnMembersTests {
 
     for (var i = 0; i < 3; ++i) {
       canvas.RaiseMouseDown(50, 30 + (i % 2)); // a little apart, so no press makes a double-click
+      canvas.RaiseMouseUp(50, 30 + (i % 2));
       states.Add(grid[0, 0].Value);
     }
 
