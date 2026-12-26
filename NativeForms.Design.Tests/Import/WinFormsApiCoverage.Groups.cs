@@ -27,6 +27,7 @@ internal static partial class WinFormsApiCoverage {
       Forms + "ListBindingConverter", Forms + "ListBindingHelper"]),
     new("WebBrowser and the HTML document", 544, [Forms + "WebBrowser", Forms + "Html"]),
     new("Accessibility objects", 269, ["*AccessibleObject", Forms + "Accessible", Forms + "AccessibleEvents"]),
+    new("ToolStripContainer and its panels", 349, [Forms + "ToolStripContainer", Forms + "ToolStripContentPanel", Forms + "ToolStripPanel"]),
     new("ToolStrip, menus and their renderers", 761, [Forms + "ToolStrip", Forms + "MenuStrip", Forms + "StatusStrip", Forms + "ContextMenuStrip",
       Forms + "ProfessionalColor", Forms + "ArrowDirection"]),
     new("Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar)", 762, [Forms + "Menu", Forms + "MainMenu", Forms + "ContextMenu",

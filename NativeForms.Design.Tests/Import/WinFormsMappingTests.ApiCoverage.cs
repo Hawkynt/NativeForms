@@ -160,6 +160,9 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(GroupOf(Forms + "DataGridViewColumn").Issue, Is.EqualTo(715), "the grid before the removed DataGrid");
       Assert.That(GroupOf(Forms + "Control.ControlAccessibleObject").Issue, Is.EqualTo(269), "accessibility before Control");
       Assert.That(GroupOf("System.Drawing.Printing.PrinterResolution").Name, Is.EqualTo("Printing"), "printing before GDI+");
+      Assert.That(GroupOf(Forms + "ToolStripPanelRow").Issue, Is.EqualTo(349), "the container's panels before the strips");
+      Assert.That(GroupOf(Forms + "ToolStripContentPanelRenderEventArgs").Issue, Is.EqualTo(349));
+      Assert.That(GroupOf(Forms + "ToolStripRenderer").Issue, Is.EqualTo(761));
     });
   }
 

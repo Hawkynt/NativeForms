@@ -3735,7 +3735,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       public and protected member of `System.Windows.Forms` and of the `System.Drawing` types WinForms code uses as
       mapped, rewritten, out of scope (with the reason) or missing, weighted by its call sites in the import corpus
       (the `api` rows of the corpus baselines) and ranked so the most used missing ones come first; every missing
-      member belongs to a group with the issue that closes it (#761 to #771, #715, #716, #544, #269).
+      member belongs to a group with the issue that closes it (#761 to #771, #715, #716, #544, #269; `ToolStripContainer` and its panels with #349, which builds them).
       `WinFormsApiCoverage.baseline` ratchets the statuses like `WinFormsCoverage.baseline`
       (`WinFormsMappingTests.ApiCoverage`).
 - [x] Compatibility package `Hawkynt.NativeForms.WinForms` (`NativeForms.WinForms`, #512): WinForms members the
