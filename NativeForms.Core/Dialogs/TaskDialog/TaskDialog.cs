@@ -58,8 +58,8 @@ public sealed class TaskDialog : ITaskDialogEvents {
   /// <summary>Shows <paramref name="page"/> modally, owned by <paramref name="owner"/>, and returns the button that closed it.</summary>
   /// <exception cref="ArgumentNullException"><paramref name="page"/> is <see langword="null"/>.</exception>
   /// <exception cref="InvalidOperationException">The page cannot be shown, or no message loop is running.</exception>
-  public static TaskDialogButton ShowDialog(Form owner, TaskDialogPage page, TaskDialogStartupLocation startupLocation = TaskDialogStartupLocation.CenterOwner)
-      => ShowDialog(owner?.Backend ?? RequireBackend(), owner, page, startupLocation);
+  public static TaskDialogButton ShowDialog(IWin32Window owner, TaskDialogPage page, TaskDialogStartupLocation startupLocation = TaskDialogStartupLocation.CenterOwner)
+      => ShowDialog(owner.OwnerForm()?.Backend ?? RequireBackend(), owner.OwnerForm(), page, startupLocation);
 
   /// <summary>Shows the dialog on an explicit backend. Intended for tests.</summary>
   internal static TaskDialogButton ShowDialog(IPlatformBackend backend, Form? owner, TaskDialogPage page, TaskDialogStartupLocation startupLocation) {

@@ -25,7 +25,7 @@ The verdict a dialog returns. The numeric values match both `System.Windows.Form
 
 ## MessageBox
 
-`MessageBox.Show(text[, caption[, buttons[, icon]]])` — and the owner-form overloads `Show(owner, text[, caption[, buttons[, icon]]])`, which parent the box to that window — shows the platform's native message box and returns the pressed button as a `DialogResult`. `MessageBoxButtons` (`OK`, `OKCancel`, `AbortRetryIgnore`, `YesNoCancel`, `YesNo`, `RetryCancel`) and `MessageBoxIcon` (`None`, `Error`, `Question`, `Warning`, `Information`) match the WinForms enums and the Win32 `MB_*` flags numerically. Null text or caption is treated as empty. Closing a GTK message dialog through the window manager instead of a button maps to the mildest available verdict: OK-only reports `OK` (as Win32 does), `YesNo` reports `No`, `AbortRetryIgnore` reports `Ignore`, the rest `Cancel`. `MessageBoxTests` pin the forwarding of every button set and the scripted result round-trip.
+`MessageBox.Show(text[, caption[, buttons[, icon]]])` — and the owner overloads `Show(owner, text[, caption[, buttons[, icon]]])`, which parent the box to the owner's window (any `IWin32Window`: a control stands for its top-level form) — shows the platform's native message box and returns the pressed button as a `DialogResult`. `MessageBoxButtons` (`OK`, `OKCancel`, `AbortRetryIgnore`, `YesNoCancel`, `YesNo`, `RetryCancel`) and `MessageBoxIcon` (`None`, `Error`, `Question`, `Warning`, `Information`) match the WinForms enums and the Win32 `MB_*` flags numerically. Null text or caption is treated as empty. Closing a GTK message dialog through the window manager instead of a button maps to the mildest available verdict: OK-only reports `OK` (as Win32 does), `YesNo` reports `No`, `AbortRetryIgnore` reports `Ignore`, the rest `Cancel`. `MessageBoxTests` pin the forwarding of every button set and the scripted result round-trip.
 
 The owner-drawn box (custom button labels or a custom icon image) lays out at the display's scale: its paddings, icon, button height and text column are 96-dpi design units multiplied by `GetDpiScale()`, so nothing is cut off at 150 %. Its message is shown as written; an `&` in it is text, not a mnemonic, while button captions keep theirs.
 
@@ -91,7 +91,7 @@ Every dialog is a `Component` (so a designer file creates it in the component tr
 
 ## Modal forms: Form.ShowDialog
 
-Any [`Form`](form.md) runs modally via `ShowDialog(Form? owner = null)`: the form realizes, shows application-modal (disabling/parenting to the owner's window when given) and blocks in a nested native loop until it closes. The WinForms contract holds:
+Any [`Form`](form.md) runs modally via `ShowDialog(IWin32Window? owner = null)`: the form realizes, shows application-modal (disabling/parenting to the owner's window when given) and blocks in a nested native loop until it closes. The WinForms contract holds:
 
 - Setting `Form.DialogResult` to anything but `None` while modal closes the dialog with that result; closing without one yields `Cancel`.
 - A click on a `Button` with a non-`None` `Button.DialogResult` walks up to its owning form — however deep in the container tree — sets the result and closes; outside a modal loop it only sets `Form.DialogResult`.
@@ -103,6 +103,7 @@ Any [`Form`](form.md) runs modally via `ShowDialog(Form? owner = null)`: the for
 ## Notes
 
 - Common dialogs are not controls: nothing realizes, there is no peer to keep — construct, set options, `ShowDialog()`, read the properties back after `OK`.
+- `ShowDialog(owner)` takes any `IWin32Window`, as `Form.ShowDialog` and `MessageBox.Show(owner, …)` do: a control stands for its top-level form, another window for the open form with its `Handle`. The file and folder dialogs open over the owner's window on Win32 and GTK; the colour, font and print dialogs, and Cocoa, show as without an owner.
 - Per [docs/PRD.md](../PRD.md) §7.8: `MessageBox`, `ColorDialog`, `FontDialog`, the folder browser and the option sets are done; the file dialogs pend `FilterIndex` write-back (the extension rule therefore follows the entry the dialog opened on).
 
 ## Differences from System.Windows.Forms

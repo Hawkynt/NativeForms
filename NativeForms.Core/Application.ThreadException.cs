@@ -118,7 +118,7 @@ public static partial class Application {
   /// procedure): an exception must never unwind through the native frames below it. When the mode catches
   /// (<see cref="CatchesThreadExceptions"/>) it is reported through <see cref="OnThreadException(Exception)"/> and the
   /// loop goes on. Under <see cref="UnhandledExceptionMode.ThrowException"/> it is kept, the loop it was thrown in ends
-  /// (the innermost modal dialog is cancelled, or the main loop quits), and <see cref="Form.ShowDialog(Form?)"/>,
+  /// (the innermost modal dialog is cancelled, or the main loop quits), and <see cref="Form.ShowDialog(IWin32Window?)"/>,
   /// <see cref="DoEvents"/> or <see cref="Run(Form)"/> rethrows it with the stack it was thrown with. Only the first
   /// such exception is kept until it is rethrown.
   /// </summary>

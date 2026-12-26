@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// <summary>
 /// The dialog <see cref="Application.OnThreadException(Exception)"/> shows for an exception nobody
 /// handled: the error glyph, the message, and Details / Continue / Quit, laid out as Windows Forms lays
-/// out its own. Details unfolds the exception text below the buttons. <see cref="Form.ShowDialog(Form?)"/>
+/// out its own. Details unfolds the exception text below the buttons. <see cref="Form.ShowDialog(IWin32Window?)"/>
 /// answers <see cref="DialogResult.Cancel"/> for Continue and <see cref="DialogResult.Abort"/> for Quit;
 /// a <see cref="WarningException"/> offers only Continue (and Help, answering
 /// <see cref="DialogResult.Yes"/>, when it names a help URL).

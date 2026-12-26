@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms;
 /// <summary>
 /// A window around a <see cref="PrintPreviewControl"/>, as <c>System.Windows.Forms.PrintPreviewDialog</c>:
 /// a bar to print, zoom, show one to six pages at once, go to a page and close, over the preview of
-/// <see cref="Document"/>. Show it with <see cref="Form.ShowDialog(Form?)"/>.
+/// <see cref="Document"/>. Show it with <see cref="Form.ShowDialog(IWin32Window?)"/>.
 /// </summary>
 /// <remarks>
 /// The print button prints the document directly, without a print dialog, as in WinForms; show a

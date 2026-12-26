@@ -5,7 +5,7 @@ namespace Hawkynt.NativeForms;
 
 /// <summary>
 /// Base class for the native common dialogs (<see cref="OpenFileDialog"/>, <see cref="ColorDialog"/> …).
-/// A dialog object is a thin option holder: <see cref="ShowDialog"/> hands the options to the running
+/// A dialog object is a thin option holder: <see cref="ShowDialog()"/> hands the options to the running
 /// backend, which presents the platform's own dialog application-modal and blocks until it closes.
 /// </summary>
 /// <remarks>
@@ -39,6 +39,25 @@ public abstract class CommonDialog : Component {
   /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
   public DialogResult ShowDialog()
       => this.RunDialog(this.Backend);
+
+  /// <summary>
+  /// Shows the native dialog owned by <paramref name="owner"/> and blocks until it closes, as Windows Forms does: a
+  /// control stands for its top-level form, another <see cref="IWin32Window"/> for the open form with its handle. The
+  /// file and folder dialogs open over the owner's window (Win32, GTK); the other dialogs, and Cocoa, show as without one.
+  /// </summary>
+  /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
+  public DialogResult ShowDialog(IWin32Window? owner) {
+    var previous = this.OwnerWindow;
+    this.OwnerWindow = owner.OwnerForm()?.WindowPeer;
+    try {
+      return this.RunDialog(this.Backend);
+    } finally {
+      this.OwnerWindow = previous;
+    }
+  }
+
+  /// <summary>The window of the owner <see cref="ShowDialog(IWin32Window?)"/> was given, while it runs.</summary>
+  private protected IWindowPeer? OwnerWindow { get; private set; }
 
   /// <summary>Raises <see cref="HelpRequest"/>.</summary>
   protected virtual void OnHelpRequest(EventArgs e) => this.HelpRequest?.Invoke(this, e);

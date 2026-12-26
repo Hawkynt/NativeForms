@@ -103,6 +103,7 @@ public sealed class FolderBrowserDialog : CommonDialog {
         : root;
 
     var options = new FileDialogOptions {
+      Owner = this.OwnerWindow,
       Kind = FileDialogKind.SelectFolder,
       Title = this.UseDescriptionForTitle || this.Title.Length == 0 ? this.Description : this.Title,
       FileName = string.Empty,

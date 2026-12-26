@@ -196,6 +196,7 @@ public abstract class FileDialog : CommonDialog {
     string[]? validated = null;
     var readOnly = this.Get(FileDialogFlags.ReadOnlyChecked);
     var options = new FileDialogOptions {
+      Owner = this.OwnerWindow,
       Kind = this.Kind,
       Title = this.Title,
       FileName = this.FileName,
@@ -390,7 +391,7 @@ public abstract class FileDialog : CommonDialog {
 
 /// <summary>
 /// The platform's native "Open file" dialog. Set the options, call
-/// <see cref="CommonDialog.ShowDialog"/>, and read <see cref="FileDialog.FileName"/> (or
+/// <see cref="CommonDialog.ShowDialog()"/>, and read <see cref="FileDialog.FileName"/> (or
 /// <see cref="FileNames"/> with <see cref="Multiselect"/>) after <see cref="DialogResult.OK"/>.
 /// </summary>
 public sealed class OpenFileDialog : FileDialog {
@@ -492,7 +493,7 @@ public sealed class OpenFileDialog : FileDialog {
 
 /// <summary>
 /// The platform's native "Save file" dialog. Set the options, call
-/// <see cref="CommonDialog.ShowDialog"/>, and read <see cref="FileDialog.FileName"/> after
+/// <see cref="CommonDialog.ShowDialog()"/>, and read <see cref="FileDialog.FileName"/> after
 /// <see cref="DialogResult.OK"/>. It asks before overwriting an existing file unless
 /// <see cref="OverwritePrompt"/> is switched off.
 /// </summary>

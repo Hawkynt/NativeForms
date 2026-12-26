@@ -17,7 +17,7 @@ namespace Hawkynt.NativeForms;
 /// are buffered by the peer and flushed when the native widget is created; writes made afterwards
 /// are forwarded to the widget immediately.
 /// </remarks>
-public abstract partial class Control {
+public abstract partial class Control : IWin32Window {
   /// <summary>Packed flag state, kept in one word so focus and layout cost no per-flag fields.</summary>
   [Flags]
   private enum State : uint {

@@ -94,6 +94,9 @@ public sealed partial class Win32Backend {
     return folders ? ShowFolderBrowser(in options) : ShowClassicFileDialog(in options);
   }
 
+  /// <summary>The window a file or folder dialog opens over and blocks: the given owner's, or none.</summary>
+  private static nint OwnerHandle(in FileDialogOptions options) => (options.Owner as Win32ControlPeer)?.Handle ?? 0;
+
   // --- The shell's IFileDialog ---------------------------------------------------------------------
 
   /// <summary>
@@ -155,7 +158,7 @@ public sealed partial class Win32Backend {
           cookie = 0;
       }
 
-      var shown = NativeMethods.FileDialogShow(dialog, 0);
+      var shown = NativeMethods.FileDialogShow(dialog, OwnerHandle(in options));
       if (sink?.Error is { } error)
         error.Throw();
 
@@ -433,6 +436,7 @@ public sealed partial class Win32Backend {
         Title: NullIfEmpty(options.Title ?? string.Empty),
         FlagsEx: options.Has(FileDialogFlags.ShowPinnedPlaces) ? 0u : NativeMethods.OFN_EX_NOPLACESBAR);
 
+    var owner = OwnerHandle(in options);
     return WithHook(hook, () => {
       fixed (char* filterPtr = filter)
       fixed (char* filePtr = file)
@@ -441,6 +445,7 @@ public sealed partial class Win32Backend {
       fixed (char* extPtr = extension) {
         var ofn = new NativeMethods.OPENFILENAMEW {
           lStructSize = (uint)sizeof(NativeMethods.OPENFILENAMEW),
+          hwndOwner = owner,
           lpstrFilter = (nint)filterPtr,
           nFilterIndex = request.FilterIndex,
           lpstrFile = (nint)filePtr,
@@ -519,6 +524,7 @@ public sealed partial class Win32Backend {
       fixed (char* titlePtr = NullIfEmpty(options.Title ?? string.Empty))
       fixed (char* startPtr = NullIfEmpty(options.InitialDirectory ?? string.Empty)) {
         var bi = new NativeMethods.BROWSEINFOW {
+          hwndOwner = OwnerHandle(in options),
           pidlRoot = root,
           pszDisplayName = (nint)display,
           lpszTitle = (nint)titlePtr,

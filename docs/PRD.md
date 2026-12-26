@@ -717,6 +717,11 @@ strategy (may differ per platform; note exceptions inline).
           `BoundsChangedByUser`. Implemented and compiles; not run on a Mac
   - [~] `ShowDialog()` modal + `DialogResult` (nested native loops, owner disable/transient,
         `AcceptButton`/`CancelButton` properties; Enter/Escape routing blocked on §7.1 focus model)
+  - [x] Owners as `IWin32Window`, as in Windows Forms (#733): every `Control` is one; `Form.ShowDialog(owner)`,
+        `Form.Show(owner)`, `CommonDialog.ShowDialog(owner)`, `MessageBox.Show(owner, …)` and
+        `TaskDialog.ShowDialog(owner, …)` take a control (its top-level form, an MDI child's frame) or any window by
+        `Handle`; file and folder dialogs open over the owner's window on Win32 (`hwndOwner`, `IFileDialog::Show`) and
+        GTK (transient parent); mapped for the import (`Win32WindowOwnerTests`, `WinFormsConversionTests`)
   - [x] MDI (#351): `IsMdiContainer` docks an `MdiClient` behind the form's other controls; `MdiParent`,
         `IsMdiChild`, `MdiChildren`, `ActiveMdiChild`, `ActivateMdiChild`, `MdiChildActivate`,
         `LayoutMdi(MdiLayout)` (Cascade, TileHorizontal, TileVertical, ArrangeIcons),

@@ -65,7 +65,7 @@ public partial class Form {
   /// <summary>
   /// The MDI container this form is a child of, or <see langword="null"/>. Assigning hosts the form inside
   /// the container's client area: it keeps its <see cref="ClientSize"/> and gets a caption and frame of its
-  /// own around it, and it stays hidden until <see cref="Show"/> (or <see cref="Control.Visible"/>) shows it.
+  /// own around it, and it stays hidden until <see cref="Show()"/> (or <see cref="Control.Visible"/>) shows it.
   /// </summary>
   /// <exception cref="ArgumentException">The value is not an MDI container, or is this form.</exception>
   [DesignerBrowsable(false)]

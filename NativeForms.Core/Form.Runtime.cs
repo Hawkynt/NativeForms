@@ -9,7 +9,7 @@ public partial class Form {
 
   /// <summary>
   /// Destroys the form's window if it is still open, without the <see cref="FormClosing"/> veto, and disposes its
-  /// controls, as WinForms' <c>Form.Dispose</c>. A dialog shown with <see cref="ShowDialog(Form?)"/> has already
+  /// controls, as WinForms' <c>Form.Dispose</c>. A dialog shown with <see cref="ShowDialog(IWin32Window?)"/> has already
   /// given its window up when the call returns, so <c>using (var dialog = new MyDialog()) dialog.ShowDialog(this);</c>
   /// costs nothing extra; disposing a dialog while it still runs modally does nothing.
   /// </summary>

@@ -924,6 +924,40 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_owners_given_as_IWin32Window_Then_the_dialog_calls_convert_and_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["SettingsForm.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        class SettingsForm : Form {
+          readonly TextBox _path = new TextBox();
+          readonly Button _browse = new Button();
+
+          void Browse() {
+            using var dialog = new OpenFileDialog { Filter = "Programs (*.exe)|*.exe" };
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+              _path.Text = dialog.FileName;
+            using var folders = new FolderBrowserDialog();
+            folders.ShowDialog(_browse);
+            MessageBox.Show(_browse, "Saved", "Settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            new Form().ShowDialog(_browse);
+            new Form().Show(Owner(this));
+          }
+
+          static IWin32Window Owner(IWin32Window window) => window;
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["SettingsForm.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("System.Windows.Forms"), code);
+      Assert.That(code, Does.Contain("dialog.ShowDialog(this)").And.Contain("MessageBox.Show(_browse,"), code);
+      Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+    Compile(result.Files);
+  }
+
+  [Test]
   public void Application_thread_exception_handling_converts_onto_the_toolkit_and_compiles() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Program.cs"] = """

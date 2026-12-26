@@ -288,7 +288,8 @@ Methods:
 | `static FromWindowPeer(IWindowPeer?)` | The open form whose window is the given peer, or `null`. For a backend that receives an owner peer (a message box) and needs the form, without reflection |
 | `ValidateChildren()` / `ValidateChildren(ValidationConstraints)` | Validates the form's controls in tab order, each container's controls before the container, whatever `AutoValidate` says; every control is validated even after one fails, and the focus stays. `Selectable` (the default) skips labels, panels and group boxes; `Enabled`, `Visible`, `TabStop` skip what they say; `ImmediateChildren` does not descend. Returns whether all are valid |
 | `Validate()` / `Validate(bool checkAutoValidate)` | Validates the focused control (or the one still waiting) and its containers; `true` skips it when its container is `Disable`. A failure under `EnablePreventFocusChange` keeps the focus on it. Returns whether it is valid |
-| `ShowDialog(Form? owner = null)` | Shows the form modally, blocks until it closes, returns `DialogResult` (`Cancel` when closed without a verdict). Throws without a running message loop |
+| `ShowDialog(IWin32Window? owner = null)` | Shows the form modally, blocks until it closes, returns `DialogResult` (`Cancel` when closed without a verdict). The owner is any `IWin32Window`, as in Windows Forms: a control stands for its top-level form, another window for the open form with its `Handle`. Throws without a running message loop |
+| `Show(IWin32Window? owner)` | Shows the form modelessly with the owner's top-level form as its `Owner`; throws for the form itself, a form it owns, or a form already shown |
 
 ## Differences from System.Windows.Forms.Form
 

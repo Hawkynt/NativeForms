@@ -26,7 +26,7 @@ else if (result == TaskDialogButton.Cancel)
     return;
 ```
 
-`ShowDialog(page[, startupLocation])` centres the dialog on the screen, `ShowDialog(owner, page[, startupLocation])` owns it by a form and centres it there. Both block until the dialog closes and return the button that closed it: the page's own instance, or for a standard result the page lacks (Cancel from the close box, the OK a page without buttons shows) a hidden placeholder that compares equal to `TaskDialogButton.Cancel` or `TaskDialogButton.OK`. Standard buttons compare by result, so `result == TaskDialogButton.Yes` works with any `Yes`. Run it on the UI thread from inside `Application.Run`.
+`ShowDialog(page[, startupLocation])` centres the dialog on the screen, `ShowDialog(owner, page[, startupLocation])` owns it by the owner's form (any `IWin32Window`) and centres it there. Both block until the dialog closes and return the button that closed it: the page's own instance, or for a standard result the page lacks (Cancel from the close box, the OK a page without buttons shows) a hidden placeholder that compares equal to `TaskDialogButton.Cancel` or `TaskDialogButton.OK`. Standard buttons compare by result, so `result == TaskDialogButton.Yes` works with any `Yes`. Run it on the UI thread from inside `Application.Run`.
 
 ## TaskDialogPage
 

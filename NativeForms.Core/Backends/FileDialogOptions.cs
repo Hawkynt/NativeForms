@@ -109,6 +109,9 @@ public readonly struct FileDialogOptions {
   /// <summary>Which dialog to present.</summary>
   public FileDialogKind Kind { get; init; }
 
+  /// <summary>The window the dialog opens over and blocks, or <see langword="null"/> for none (<see cref="CommonDialog.ShowDialog(IWin32Window?)"/>).</summary>
+  public IWindowPeer? Owner { get; init; }
+
   /// <summary>The title-bar caption; empty picks the platform default.</summary>
   public string Title { get; init; }
 
