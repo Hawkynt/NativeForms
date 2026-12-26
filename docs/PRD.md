@@ -3633,6 +3633,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       same way; `Clone()` and `new DataGridViewCellStyle(other)` become value copies; a style parameter the method
       changes, a style field given to or read from a property, and a local given to a target out of reach are reported,
       never left changing a copy (`WinFormsCellStyleMutationTests`).
+- [x] Grid cell style `DataSourceNullValue` (#715) carries over, in the designer's style initializers and on the canvas
+      (`WinFormsCellStyleImportTests`).
 - [x] Grid row heights and dirty state (#715): a row's `MinimumHeight`, `RowMinimumHeightChanged`, the virtual and bound
       grids' `RowHeightInfoNeeded`/`RowHeightInfoPushed` and `RowDirtyStateNeeded` carry over
       (`WinFormsMappingTests.Given_AGridsColumnAndRowChangedEvents…`, `…Given_ACellsAndARowsOwnSettings…`).
