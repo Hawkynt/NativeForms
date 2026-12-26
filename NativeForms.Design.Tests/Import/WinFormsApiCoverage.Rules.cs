@@ -122,6 +122,8 @@ internal static partial class WinFormsApiCoverage {
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor";
     if (name == Forms + "NativeWindow")
       return "Win32 window subclassing; a NativeForms control has no window procedure of its own to replace";
+    if (GridTypeScope(name) is { } grid)
+      return grid;
 
     return null;
   }
@@ -144,6 +146,124 @@ internal static partial class WinFormsApiCoverage {
     return false;
   }
 
+  // #715: what of the DataGridView group NativeForms leaves out, by kind. Each reason names what code uses instead.
+  private const string GridAccessibility = "NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet";
+  private const string GridBorders = "per-side 3-D border styles; the grid draws the theme's lines, chosen with `CellBorderStyle`, `ColumnHeadersBorderStyle` and `RowHeadersBorderStyle`";
+  private const string GridBases = "a base class of WinForms' grid elements; NativeForms rows, columns and header cells are separate views (`DataGridViewRow`, `DataGridViewColumn`, the header cells), each with the members of its own";
+  private const string GridViews = "rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`";
+  private const string GridViewOverrides = "a protected member of a cell or row: these are views of sealed kinds, so nothing derives from them; custom drawing goes through `CellPainting`/`RowPrePaint`, custom editors through `IDataGridViewEditingControl`";
+  private const string GridCustomCell = "the extension API of a custom cell class: NativeForms cells take their kind from the column, and the grid itself edits, formats, parses and copies them (`CellFormatting`, `CellParsing`, `EditingControlShowing`)";
+  private const string GridStyleValues = "cell styles are values: assigning one raises its owner's `…CellStyleChanged` event, so there is no in-place content change to report";
+  private const string GridChildren = "the grid's WinForms child controls; NativeForms paints its scroll bars and hosts the editor itself: scroll with `FirstDisplayedScrollingRowIndex` and `HorizontalScrollingOffset`, style the editor in `EditingControlShowing`";
+  private const string GridThemeLook = "a cell's look the platform theme decides: buttons, check boxes and links paint in its style, with no flat styles, link colours, visited-link tracking or icon values";
+  private const string GridDerivedGrid = "an internal of a derived grid: the NativeForms grid handles its keys in `OnKeyDown`, paints in `OnPaint`, and keeps selection and the current cell behind `CurrentCell`, `Selected` and `ClearSelection`";
+  private const string GridArgs = "the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments)";
+
+  /// <summary>Why a whole type of the DataGridView group is out of scope, or <see langword="null"/> (#715).</summary>
+  private static string? GridTypeScope(string name) {
+    if (!name.StartsWith(Forms + "DataGridView", StringComparison.Ordinal))
+      return null;
+    if (name.EndsWith("AccessibleObject", StringComparison.Ordinal))
+      return GridAccessibility;
+    return name switch {
+      Forms + "DataGridViewAdvancedBorderStyle" or Forms + "DataGridViewAdvancedCellBorderStyle" => GridBorders,
+      Forms + "DataGridViewTopLeftHeaderCell" => "the top-left corner header holds no value or style in NativeForms: it paints from the theme",
+      Forms + "DataGridView.DataGridViewControlCollection" => GridChildren,
+      Forms + "DataGridViewCellStyleContentChangedEventArgs" or Forms + "DataGridViewCellStyleContentChangedEventHandler" or Forms + "DataGridViewCellStyleScopes" => GridStyleValues,
+      Forms + "DataGridViewCellStyleConverter" or Forms + "DataGridViewColumnDesignTimeVisibleAttribute" => DesignTime,
+      _ => null,
+    };
+  }
+
+  /// <summary>Why a base type whose members map through the types deriving from it has no counterpart of its own, or
+  /// <see langword="null"/>: the reason holds for the type's row only, not for its members (#715).</summary>
+  private static string? OutOfScopeBase(string name) => name is Forms + "DataGridViewElement" or Forms + "DataGridViewBand" or Forms + "DataGridViewHeaderCell" ? GridBases : null;
+
+  /// <summary>Why one member of the DataGridView group is out of scope, or <see langword="null"/> (#715).</summary>
+  private static string? GridMemberScope(string name, ISymbol member, string id) {
+    if (!name.StartsWith(Forms + "DataGridView", StringComparison.Ordinal))
+      return null;
+    var protectedUse = member.DeclaredAccessibility is Accessibility.Protected or Accessibility.ProtectedOrInternal;
+    var setter = id.EndsWith("(set)", StringComparison.Ordinal);
+    if (member.Name is "AccessibilityObject" or "CreateAccessibilityInstance" or "AccessibilityNotifyCurrentCellChanged")
+      return GridAccessibility;
+    if (member.Name.StartsWith("Advanced", StringComparison.Ordinal) || member.Name.StartsWith("Adjust", StringComparison.Ordinal) || member.Name is "BorderWidths")
+      return GridBorders;
+
+    if (name == Forms + "DataGridViewContentAlignment" && member.Name == "NotSet")
+      return "an unset alignment is `null` in NativeForms: a style's `Alignment` is a `ContentAlignment?` that inherits while it holds no value";
+
+    if (name == Forms + "DataGridView") {
+      if (member.Name is "EditingPanel" or "HorizontalScrollBar" or "VerticalScrollBar" or "UserSetCursor")
+        return GridChildren;
+      if (member.Name == "TopLeftHeaderCell")
+        return GridTypeScope(Forms + "DataGridViewTopLeftHeaderCell");
+      if (member is IPropertySymbol { IsIndexer: true } && setter)
+        return GridViews;
+      if (member.Name is "CreateColumnsInstance" or "CreateRowsInstance")
+        return "a collection factory of a derived grid; the grid's `Columns` and `Rows` are its own and are not replaced";
+      if (member.Name == "OnRowUnshared")
+        return "rows are never shared in NativeForms, so none is unshared: a row is a view of its item";
+      if (member.Name == "OnCellStyleContentChanged")
+        return GridStyleValues;
+      if (member is IMethodSymbol { Parameters.Length: 2 } && member.Name.StartsWith("On", StringComparison.Ordinal))
+        return $"NeedsAttention: a two-argument raiser; the importer relays only a one-argument `OnX(e)` override from its event, so code subscribes to `{member.Name[2..]}` instead";
+      if (member.Name.StartsWith("On", StringComparison.Ordinal) && protectedUse)
+        return $"NeedsAttention: the raiser of an event NativeForms renames or drops (see its mapping row); the importer relays an override only from a same-named event, so code subscribes to the event instead";
+      if (protectedUse && (member.Name.StartsWith("Process", StringComparison.Ordinal) || member.Name.EndsWith("Core", StringComparison.Ordinal) || member.Name == "PaintBackground"))
+        return GridDerivedGrid;
+      return null;
+    }
+
+    if (name.EndsWith("EventArgs", StringComparison.Ordinal)) {
+      if (member is IMethodSymbol { MethodKind: MethodKind.Constructor })
+        return GridArgs;
+      if (member.Name == "ClipBounds" && setter)
+        return "the paint clip is the grid's: a handler narrows its drawing through `e.Graphics`";
+      if (name is Forms + "DataGridViewAutoSizeModeEventArgs" or Forms + "DataGridViewAutoSizeColumnsModeEventArgs")
+        return "the importer types these handlers' arguments as `EventArgs`: NativeForms raises a mode change without the previous mode, which a handler keeps itself";
+      return null;
+    }
+
+    if (name == Forms + "DataGridViewElement" && member.Name is ".ctor" or "State" or "OnDataGridViewChanged" || name == Forms + "DataGridViewElement" && member.Name.StartsWith("Raise", StringComparison.Ordinal)
+        || name == Forms + "DataGridViewBand" && member.Name is "DefaultHeaderCellType" or "HeaderCellCore" or "IsRow" || name == Forms + "DataGridViewHeaderCell" && member.Name is "ButtonState")
+      return GridBases;
+    if (name == Forms + "DataGridViewBand" && member.Name is "Clone" or "Dispose")
+      return GridViews;
+    if (name == Forms + "DataGridViewColumn" && member.Name is "Site" or "Disposed")
+      return "a NativeForms column is no component: it has no site and is never disposed; the designer tracks columns itself";
+    if (name is Forms + "DataGridViewSelectedCellCollection" or Forms + "DataGridViewSelectedRowCollection" or Forms + "DataGridViewSelectedColumnCollection"
+        && member.Name is "Clear" or "Insert")
+      return "read-only in WinForms too, where both throw `NotSupportedException`; `ClearSelection` and the `Selected` setters change the selection";
+    if (name == Forms + "DataGridViewRowCollection" && member.Name == "List")
+      return "the row list behind WinForms' collection; NativeForms keeps the rows' items in `Items`";
+    if (name is Forms + "DataGridViewCellCollection" or Forms + "DataGridViewRowCollection" or Forms + "DataGridViewColumnCollection") {
+      if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } || member.Name == "OnCollectionChanged")
+        return GridViews;
+      if (name == Forms + "DataGridViewCellCollection" && (member.Name is "Add" or "AddRange" or "Insert" or "Remove" or "RemoveAt" or "Clear" || setter))
+        return GridViews;
+      if (name == Forms + "DataGridViewRowCollection" && member.Name is "AddRange" or "InsertRange")
+        return GridViews;
+      return null;
+    }
+
+    if (name is not (Forms + "DataGridViewCell" or Forms + "DataGridViewRow") && !IsKindCell(name))
+      return null;
+    if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } || member.Name is "Clone" or "Dispose" or "CreateCells" or "CreateCellsInstance")
+      return GridViews;
+    if (protectedUse)
+      return GridViewOverrides;
+    if (member.Name is "FlatStyle" or "ActiveLinkColor" or "LinkColor" or "VisitedLinkColor" or "LinkBehavior" or "LinkVisited" or "TrackVisitedState" or "ValueIsIcon")
+      return GridThemeLook;
+    if (member.Name.StartsWith("MeasureText", StringComparison.Ordinal))
+      return "the measuring helpers of a custom-painted cell; code measures with `TextRenderer.MeasureText`";
+    if (member.Name is "InitializeEditingControl" or "PositionEditingControl" or "PositionEditingPanel" or "DetachEditingControl" or "KeyEntersEditMode"
+        or "ParseFormattedValue" or "GetFormattedValue" or "GetClipboardContent" or "GetPreferredSize" or "GetContentBounds" or "GetErrorIconBounds"
+        or "EditingCellFormattedValue" or "EditingCellValueChanged" or "GetEditingCellFormattedValue" or "PrepareEditingCellForEdit")
+      return GridCustomCell;
+    return null;
+  }
+
   private const string CellKindSettings = "a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them";
 
   /// <summary>The WinForms cell classes NativeForms hands out as views by the column's kind (#715).</summary>
@@ -155,6 +275,8 @@ internal static partial class WinFormsApiCoverage {
     var name = WinFormsApiUses.Key(type);
     if ((IsKindCell(name) || (name == Forms + "DataGridViewCell" && member.Name == "ValueType")) && member is IPropertySymbol && id.EndsWith("(set)", StringComparison.Ordinal))
       return CellKindSettings;
+    if (GridMemberScope(name, member, id) is { } grid)
+      return grid;
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor, Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] }
         || member is IMethodSymbol { Name: "GetObjectData" or "Serialize" or "Deserialize", Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] })
       return Serialization;

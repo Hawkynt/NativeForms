@@ -78,6 +78,9 @@ public struct DataGridViewCellStyle : IEquatable<DataGridViewCellStyle> {
   /// (the current culture when nothing sets it).</summary>
   public IFormatProvider? FormatProvider { get; set; }
 
+  /// <summary>Whether no <see cref="FormatProvider"/> is set, so values format with the current culture.</summary>
+  public readonly bool IsFormatProviderDefault => this.FormatProvider is null;
+
   /// <summary>
   /// What a cell whose value is <see langword="null"/> or <see cref="DBNull"/> shows. Unset, or set to the
   /// empty string, inherits; any other value, <see langword="null"/> included, is set.

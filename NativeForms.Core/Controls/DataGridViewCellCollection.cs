@@ -35,6 +35,23 @@ public sealed class DataGridViewCellCollection : IReadOnlyList<DataGridViewCell>
     }
   }
 
+  /// <summary>Whether <paramref name="dataGridViewCell"/> is a cell of this row.</summary>
+  public bool Contains(DataGridViewCell dataGridViewCell) => this.IndexOf(dataGridViewCell) >= 0;
+
+  /// <summary>The column index of <paramref name="dataGridViewCell"/> when it is a cell of this row, or -1.</summary>
+  public int IndexOf(DataGridViewCell dataGridViewCell)
+      => dataGridViewCell is not null && ReferenceEquals(dataGridViewCell.DataGridView, _row.DataGridView) && dataGridViewCell.RowIndex == _row.Index
+          && dataGridViewCell.ColumnIndex < this.Count ? dataGridViewCell.ColumnIndex : -1;
+
+  /// <summary>Copies the row's cells into <paramref name="array"/>, starting at <paramref name="index"/>.</summary>
+  public void CopyTo(DataGridViewCell[] array, int index) {
+    ArgumentNullException.ThrowIfNull(array);
+    ArgumentOutOfRangeException.ThrowIfNegative(index);
+    ArgumentOutOfRangeException.ThrowIfGreaterThan(this.Count, array.Length - index, nameof(array));
+    for (var i = 0; i < this.Count; ++i)
+      array[index + i] = DataGridViewCell.For(_row.DataGridView, i, _row.Index);
+  }
+
   /// <inheritdoc/>
   public IEnumerator<DataGridViewCell> GetEnumerator() {
     for (var i = 0; i < this.Count; ++i)

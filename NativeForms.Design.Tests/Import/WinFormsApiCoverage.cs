@@ -174,8 +174,8 @@ internal static partial class WinFormsApiCoverage {
       self = new(name, TypeId, Status.Rewritten, typeRewrite);
     else if (target is not null || targetName is not null && type.TypeKind == TypeKind.Delegate && toolkit.ResolvesDelegate(targetName))
       self = new(name, TypeId, Status.Mapped, targetName == name ? null : $"→ `{Short(targetName!)}`" + (collection is not null && typeDetail is not null ? $" ({typeDetail})" : ""));
-    else if (scope is not null)
-      self = new(name, TypeId, Status.OutOfScope, scope);
+    else if ((scope ?? OutOfScopeBase(name)) is { } typeScope)
+      self = new(name, TypeId, Status.OutOfScope, typeScope);
     else
       self = new(name, TypeId, Status.Missing, typeDetail ?? (targetName is null ? "no NativeForms counterpart" : $"no `{Short(targetName)}` in NativeForms"));
 

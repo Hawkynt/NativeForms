@@ -1330,6 +1330,11 @@ strategy (may differ per platform; note exceptions inline).
         collections' `GetRowCount`/`GetRowsHeight`/`Get…Row` and `GetColumnCount`/`GetColumnsWidth`/`Get…Column`, the
         cell and column `Selected` setters, a cell's `Size`, `ContentBounds`, `EditedFormattedValue` and inherited
         lookups, `SetValues` and the row copies (#715, `DataGridViewStateQueriesTests`);
+        [x] a row event's `Row`, `DataGridViewCellValidatingEventArgs.FormattedValue`, a style's `IsFormatProviderDefault`
+        and the cell collection's `Contains`/`IndexOf`/`CopyTo` (#715, `DataGridViewEventArgsMembersTests`); the rest of
+        the WinForms grid API is out of scope by kind, each with its reason in the API coverage report: accessible
+        objects (#269), advanced border styles, the element base classes, constructing or mutating views, protected
+        members of cells and rows, a derived grid's key and selection internals, flat styles and link colours;
         [x] `DataGridViewColumn.HeaderCell` and `DataGridViewRow.HeaderCell`,
         views with the header's value, tip, style, menu and tag, the sort glyph, the row header's painted value, and
         `ColumnHeaderCellChanged`/`RowHeaderCellChanged` (#715, `DataGridViewHeaderCellTests`); [x] `RowStateChanged`,
