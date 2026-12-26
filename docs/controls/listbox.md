@@ -76,9 +76,9 @@ Inherits the common members of [`Control`](control.md).
 | `UseTabStops` | `bool` | `true` | A tab in an item's text advances to the next stop, every eight average characters. |
 | `Items` | `ObservableList<object?>` | empty | The items shown. Mutating the collection repaints the control. |
 | `SelectedIndex` | `int` | `-1` | The first selected index, `-1` for none. Setting replaces the whole selection with the one item (in `None` mode it only moves the caret); out-of-range values coerce to `-1`. |
-| `SelectedIndices` | `IReadOnlyList<int>` (get) | empty | The selected indices, always sorted ascending regardless of click order. |
+| `SelectedIndices` | `ListBox.SelectedIndexCollection` (get) | empty | The selected indices, always sorted ascending regardless of click order. As WinForms' collection: `Add(index)`/`Remove(index)`/`Clear()` select and deselect, `Contains`, `IndexOf` (the position within the selection), `CopyTo(Array, int)`, and `IsReadOnly` reads `true` as in WinForms. |
 | `SelectedItem` | `object?` | `null` | The first selected item; setting selects by `IndexOf`. |
-| `SelectedItems` | `IReadOnlyList<object?>` (get) | empty | The selected items in index order — a live view over `SelectedIndices`. |
+| `SelectedItems` | `ListBox.SelectedObjectCollection` (get) | empty | The selected items in index order — a live view over `SelectedIndices`, with the same members for items; assigning through the indexer throws `NotSupportedException`, as in WinForms. |
 | `SelectionMode` | `SelectionMode` | `One` | How the user selects: `None`, `One`, `MultiSimple` or `MultiExtended`. Changing the mode clears the selection. |
 | `TopIndex` | `int` | `0` | Index of the first visible row (scroll position); for `MultiColumn`, the first item of the first visible column. Setting it scrolls there as far as the rows reach (the last row stays at the bottom); set before the list is shown, it opens scrolled there. |
 
