@@ -1238,7 +1238,9 @@ strategy (may differ per platform; note exceptions inline).
         `MinimumHeight` with `RowMinimumHeightChanged`, a virtual or bound grid's `RowHeightInfoNeeded`/`RowHeightInfoPushed`,
         and `IsCurrentRowDirty` with the virtual grid's `RowDirtyStateNeeded` (#715, `DataGridViewRowHeightInfoTests`);
         [x] a text cell edits in a `DataGridViewTextBoxEditingControl`, WinForms' `IDataGridViewEditingControl` over a
-        `TextBox` (#715, `DataGridViewEditingControlTests`)
+        `TextBox` (#715, `DataGridViewEditingControlTests`); [x] `DataGridViewColumn.HeaderCell` and `DataGridViewRow.HeaderCell`,
+        views with the header's value, tip, style, menu and tag, the sort glyph, the row header's painted value, and
+        `ColumnHeaderCellChanged`/`RowHeaderCellChanged` (#715, `DataGridViewHeaderCellTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter

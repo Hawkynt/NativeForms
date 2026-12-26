@@ -821,6 +821,10 @@ public partial class DataGridView : OwnerDrawnControl {
   /// never mutated — rebuilt lazily after item changes.
   /// </summary>
   public void Sort(DataGridViewColumn? column, SortOrder order) {
+    // A sort shows its own arrow: the glyphs code set on the headers go, as in WinForms.
+    for (var i = 0; i < _columns.Count; ++i)
+      _columns[i].SortGlyph = null;
+
     if (column is null || order == SortOrder.None) {
       _sortedColumn = null;
       _sortOrder = SortOrder.None;
@@ -2729,10 +2733,11 @@ public partial class DataGridView : OwnerDrawnControl {
 
       if (column.Frozen == frozen) {
         var bounds = new Rectangle(x, 0, column.Width, header);
+        var style = column.HeaderStyle is { IsEmpty: false } own ? own.InheritFrom(headerStyle) : headerStyle;
         if (painting)
-          this.PaintColumnHeaderThroughEvent(g, column, map[d], bounds, headerStyle);
+          this.PaintColumnHeaderThroughEvent(g, column, map[d], bounds, style);
         else
-          this.PaintColumnHeader(g, theme, column, bounds, headerStyle);
+          this.PaintColumnHeader(g, theme, column, bounds, style);
       }
 
       x += column.Width;
@@ -2745,7 +2750,8 @@ public partial class DataGridView : OwnerDrawnControl {
     // two never share pixels and the caption is told what both cost.
     var (x, header) = (bounds.X, bounds.Height);
     var filterReserve = this.AllowUserToFilterColumns ? _FilterZoneWidth : 0;
-    var sorted = ReferenceEquals(column, _sortedColumn) && _sortOrder != SortOrder.None;
+    var glyph = column.SortGlyph ?? (ReferenceEquals(column, _sortedColumn) ? _sortOrder : SortOrder.None);
+    var sorted = glyph != SortOrder.None;
     var sortReserve = sorted ? _SortArrowZoneWidth : 0;
 
     var headerText = this.PaintHeaderCell(g, theme, bounds, column, headerStyle, filterReserve + sortReserve);
@@ -2757,7 +2763,7 @@ public partial class DataGridView : OwnerDrawnControl {
           g,
           headerText,
           new Rectangle(x + column.Width - _SortArrowZoneWidth - filterReserve, 0, 10, header),
-          _sortOrder == SortOrder.Ascending);
+          glyph == SortOrder.Ascending);
 
     if (filterReserve > 0)
       GlyphRenderer.DrawFilterFunnel(
@@ -3332,7 +3338,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Paints one row's header cell: the current-row marker or the editing pencil, the error glyph and its edge.</summary>
   private void PaintRowHeaderCell(IGraphics g, ITheme theme, object? item, int modelIndex, Rectangle cell) {
     var visual = this.EnableHeadersVisualStyles;
-    var style = this.RowHeaderDefaultCellStyle;
+    var style = this.RowHeaderStyleOf(item);
     var marker = visual || style.ForeColor.IsEmpty ? theme.HeaderText : style.ForeColor;
     var current = modelIndex == _selectedRowIndex;
     if (!visual && current && !style.SelectionBackColor.IsEmpty)
@@ -3344,6 +3350,9 @@ public partial class DataGridView : OwnerDrawnControl {
       else
         GlyphRenderer.DrawRowMarker(g, glyph, MarkerZone(cell));
     }
+
+    if (this.RowHeaderText(item) is { Length: > 0 } headerText)
+      this.PaintRowHeaderText(g, theme, headerText, cell, style);
 
     if (this.ShowRowErrors && this.MayHaveRowErrors && this.RowErrorText(item, modelIndex).Length > 0)
       this.PaintErrorGlyph(g, cell);
@@ -4602,6 +4611,8 @@ public partial class DataGridView : OwnerDrawnControl {
     var hoverCellX = 0;
     var rowIndex = e.Y >= this.HeaderHeight ? this.HitTestRow(e.Y, out hoverRowHeight, out _) : -1;
     var columnIndex = rowIndex >= 0 || (e.Y >= 0 && e.Y < this.HeaderHeight) ? this.HitTestColumn(e.X, out hoverCellX) : -1;
+    if (columnIndex < 0 && rowIndex >= 0 && !(this.ShowRowHeaders && e.X < this.RowHeaderWidth))
+      columnIndex = -2; // past the last column: no row header tip
     var imageIndex = columnIndex >= 0 && rowIndex >= 0 ? this.HitTestCellImage(rowIndex, columnIndex, hoverCellX, hoverRowHeight) : -1;
     (_tip ??= new(this, this.HoveredCellTooltip)).Location = e.Location;
     if (rowIndex == _hoverRowIndex && columnIndex == _hoverColumnIndex && imageIndex == _hoverImageIndex)
@@ -4615,7 +4626,8 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>The hovered cell's tip text, or <see langword="null"/> when there is nothing to show.</summary>
   private string? HoveredCellTooltip()
-      => (uint)_hoverColumnIndex >= (uint)_columns.Count ? null
+      => _hoverColumnIndex == -1 && _hoverRowIndex >= 0 ? this.RowHeaderTooltip(_hoverRowIndex)
+          : (uint)_hoverColumnIndex >= (uint)_columns.Count ? null
           : _hoverRowIndex >= 0 ? this.GetCellTooltip(_hoverRowIndex, _hoverColumnIndex, _hoverImageIndex)
           : this.ToolTipThroughEvent(_hoverColumnIndex, -1, _columns[_hoverColumnIndex].ToolTipText is { Length: > 0 } headerTip ? headerTip : null);
 

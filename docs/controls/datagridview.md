@@ -253,6 +253,7 @@ Core members:
 | `Frozen` | `bool` | `false` | Pins the column at the left edge: frozen columns form the leading display run and stay put while `HorizontalOffset` scrolls the rest underneath. |
 | `WrapText` | `bool` | `false` | A plain text cell breaks at words and explicit line breaks. Enable `AutoSizeRowsMode.AllCells` to grow rows, or supply an explicit height with `RowHeightSelector`. Clipped text ends in an ellipsis. |
 | `HeaderText` | `string` | ctor | Text painted in the column header. |
+| `HeaderCell` | `DataGridViewColumnHeaderCell` | view | The header as WinForms' header cell, a view over the column: `Value` is `HeaderText`, `ToolTipText` the column's; `Style` (over `ColumnHeaderDefaultCellStyle`), `ContextMenuStrip` and `Tag` are the header's own; `SortGlyphDirection` follows the sort unless code sets it, and the next sort clears what code set. Assigning a header cell made with `new` takes its settings and raises `ColumnHeaderCellChanged`. |
 | `Index` / `DataGridView` | `int` / `DataGridView?` (get) | `-1` / `null` | The column's index in its grid's `Columns` and that grid, while it is in one. |
 | `Name` | `string` | `""` | The name a row's `Cells["…"]` finds the column by, regardless of case. |
 | `ImageGap` | `int` | `4` | Gap between adjacent icons of a `MultiImage` cell. |
@@ -665,6 +666,13 @@ the height raises the height), `Visible` (a hidden row takes no space, as with `
 settings it is given, as code that walks every row gives them, until it becomes a row: then they go with its item
 and a fresh new row starts without them.
 
+A row view's `HeaderCell` is a `DataGridViewRowHeaderCell`: its `Value` (a row number, say), `ToolTipText`, `Style`
+(over `RowHeaderDefaultCellStyle`), `ContextMenuStrip` and `Tag` are kept with the row item, and `ErrorText` is the
+row's. The value paints as text beside the current-row marker, formatted once when it is set; the tip shows over the
+row header after the row's error text. Header cells are always `ReadOnly`; a right-click on a header starts
+`CellContextMenuStripNeeded` from the header's own menu. A header cell's `InheritedStyle` is its own `Style`, then
+`ColumnHeaderDefaultCellStyle` or `RowHeaderDefaultCellStyle`, then `DefaultCellStyle`.
+
 A cell view carries the cell's own settings the same way, kept with the row item and the column and made only for a
 cell that is given one: `Style`, the top of the style chain over the column's `CellStyleSelector` (a value: assign a
 changed copy); `ErrorText`, before the column's `ErrorTextSelector`; `ToolTipText`, before its `TooltipSelector`;
@@ -821,8 +829,9 @@ data model is deliberately different, in service of trim-safety and constant mem
   `CellToolTipTextNeeded`, `CellContextMenuStripNeeded` and `RowContextMenuStripNeeded` are raised for every grid,
   not only for a bound or virtual one.
 - **`ColumnStateChanged` and `RowStateChanged` report `Frozen`, `ReadOnly`, `Resizable` and `Visible`**; selecting a
-  column or a row raises `SelectionChanged` only; `CellStateChanged` reports a cell's own `ReadOnly`. The grid keeps
-  no header cell objects, so `ColumnHeaderCellChanged` and `RowHeaderCellChanged` are not raised, nor `RowUnshared`;
+  column or a row raises `SelectionChanged` only; `CellStateChanged` reports a cell's own `ReadOnly`. Header cells are
+  views, so `ColumnHeaderCellChanged` and `RowHeaderCellChanged` are raised only when a header cell is assigned whole;
+  `RowUnshared` is not raised;
   a style is a value assigned whole, so `CellStyleContentChanged` is not raised either. A row's `MinimumHeight` is
   4 pixels while unset, where WinForms' is 3.
 - **The paint events draw on the toolkit's `IGraphics`**, not on a GDI+ `Graphics`, and their `ClipBounds` is the

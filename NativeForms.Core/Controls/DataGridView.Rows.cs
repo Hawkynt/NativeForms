@@ -47,6 +47,7 @@ public partial class DataGridView {
     public bool AnyResizable;
     public bool AnyCellSettings;
     public bool AnyMinimumHeight;
+    public bool AnyHeaderValue;
 
     // The current row's item once a value of it was stored, until the row is left (IsCurrentRowDirty).
     public object? DirtyItem;

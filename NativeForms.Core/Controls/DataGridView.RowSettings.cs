@@ -20,6 +20,12 @@ public partial class DataGridView {
     public DataGridViewCellStyle Style;
     public ContextMenuStrip? ContextMenuStrip;
     public Dictionary<DataGridViewColumn, CellExtras>? Cells;
+    public object? HeaderValue;
+    public string? HeaderText;
+    public string? HeaderToolTipText;
+    public object? HeaderTag;
+    public ContextMenuStrip? HeaderContextMenuStrip;
+    public DataGridViewCellStyle HeaderStyle;
   }
 
   /// <summary>A row item's own settings, if it has any.</summary>
