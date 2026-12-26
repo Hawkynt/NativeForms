@@ -439,9 +439,7 @@ public sealed partial class Win32Backend : IPlatformBackend {
   }
 
   /// <inheritdoc/>
-  public void Run(IWindowPeer mainWindow) {
-    ArgumentNullException.ThrowIfNull(mainWindow);
-
+  public void Run(IWindowPeer? mainWindow) {
     // The dispatcher's message-only window must live on the loop thread; creating it here also
     // drains anything posted before the loop started.
     Win32Dispatcher.EnsureCreated();

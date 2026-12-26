@@ -75,7 +75,7 @@ internal sealed class ExternalDropTests {
     public void SetClipboardText(string text) => throw new NotSupportedException();
     public string? GetClipboardText() => throw new NotSupportedException();
     public void Post(Action action) => action();
-    public void Run(IWindowPeer mainWindow) => this.Result = ExternalDropBridge.Route(mainWindow, data, allowed, point);
+    public void Run(IWindowPeer? mainWindow) => this.Result = ExternalDropBridge.Route(mainWindow!, data, allowed, point);
     public void Quit() { }
   }
 

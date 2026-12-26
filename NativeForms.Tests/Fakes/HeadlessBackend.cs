@@ -457,7 +457,7 @@ internal sealed class HeadlessBackend : IPlatformBackend {
     return peer;
   }
 
-  public void Run(IWindowPeer mainWindow) {
+  public void Run(IWindowPeer? mainWindow) {
     this.DidRun = true;
     this.RunAction?.Invoke();
   }

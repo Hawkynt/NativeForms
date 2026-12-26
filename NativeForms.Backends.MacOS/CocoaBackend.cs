@@ -856,7 +856,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// drained between events and <c>run</c> never comes back to let that happen.
   /// </para>
   /// </remarks>
-  public void Run(IWindowPeer mainWindow) {
+  public void Run(IWindowPeer? mainWindow) {
     var app = CocoaRuntime.SendToClass("NSApplication", "sharedApplication");
     if (app == 0)
       return;
@@ -865,7 +865,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("setActivationPolicy:"), 0);
     CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("finishLaunching"));
     CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("activateIgnoringOtherApps:"), true);
-    mainWindow.Show();
+    mainWindow?.Show();
 
     _running = true;
     var nextEvent = CocoaRuntime.sel_registerName("nextEventMatchingMask:untilDate:inMode:dequeue:");

@@ -129,31 +129,36 @@ internal sealed class ApplicationExitTests {
   [Test]
   public void Given_a_running_loop_When_another_form_is_shown_Then_only_the_main_form_ends_the_loop_when_it_closes() {
     // Windows Forms: Application.Run(main) runs until main closes; closing a form shown beside it closes only that form.
+    var events = new List<string>();
     var backend = new HeadlessBackend();
     var main = new Form();
     var other = new Form();
-    backend.RunAction = other.Show;
+    backend.RunAction = () => {
+      other.Show();
+      other.Close();
+      events.Add(backend.DidQuit ? "quit after other" : "running after other");
+      main.Close();
+      events.Add(backend.DidQuit ? "quit after main" : "running after main");
+    };
 
     Application.Run(main, backend);
 
-    Assert.Multiple(() => {
-      Assert.That(((HeadlessWindowPeer)main.WindowPeer!).QuitsOnClose, Is.True);
-      Assert.That(((HeadlessWindowPeer)other.WindowPeer!).QuitsOnClose, Is.False);
-    });
-    other.Close();
-    main.Close();
+    Assert.That(events, Is.EqualTo((string[])["running after other", "quit after main"]));
   }
 
   [Test]
   public void Given_a_form_that_clears_QuitsOnClose_When_it_is_the_main_form_Then_closing_it_does_not_end_the_loop() {
     var backend = new HeadlessBackend();
     var main = new Form { QuitsOnClose = false };
-    backend.RunAction = () => { };
+    var quitAfterClose = true;
+    backend.RunAction = () => {
+      main.Close();
+      quitAfterClose = backend.DidQuit;
+    };
 
     Application.Run(main, backend);
 
-    Assert.That(((HeadlessWindowPeer)main.WindowPeer!).QuitsOnClose, Is.False);
-    main.Close();
+    Assert.That(quitAfterClose, Is.False);
   }
 
   [Test]

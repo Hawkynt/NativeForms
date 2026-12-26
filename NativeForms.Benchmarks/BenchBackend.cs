@@ -47,7 +47,7 @@ internal sealed class BenchBackend : IPlatformBackend {
   public void SetClipboardText(string text) { }
   public string? GetClipboardText() => null;
   public void Post(Action action) => action();
-  public void Run(IWindowPeer mainWindow) { }
+  public void Run(IWindowPeer? mainWindow) { }
   public void Quit() { }
 }
 
