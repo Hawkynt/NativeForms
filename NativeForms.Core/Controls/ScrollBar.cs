@@ -164,7 +164,7 @@ public abstract class ScrollBar : OwnerDrawnControl {
       return;
 
     if (type == ScrollEventType.EndScroll) {
-      this.RaiseScroll(type);
+      this.Value = this.RaiseScroll(type);
       return;
     }
 
@@ -240,7 +240,7 @@ public abstract class ScrollBar : OwnerDrawnControl {
   protected override void OnMouseUp(MouseEventArgs e) {
     if (_dragging) {
       _dragging = false;
-      this.RaiseScroll(ScrollEventType.EndScroll);
+      this.Value = this.RaiseScroll(ScrollEventType.EndScroll);
       this.Invalidate();
     }
 
@@ -296,7 +296,8 @@ public abstract class ScrollBar : OwnerDrawnControl {
   private void ScrollBy(int delta, ScrollEventType type) => this.SetValue(_value + delta, type);
 
   /// <summary>Applies a user-gestured value: clamps, repaints, and raises <see cref="Scroll"/>
-  /// then <see cref="ValueChanged"/> — only when the value actually moved.</summary>
+  /// then <see cref="ValueChanged"/> — only when the value actually moved. A <see cref="Scroll"/> handler
+  /// may redirect the gesture through <see cref="ScrollEventArgs.NewValue"/>, as in Windows Forms.</summary>
   private void SetValue(int value, ScrollEventType type) {
     var clamped = Math.Clamp(value, _minimum, this.MaximumValue);
     if (_value == clamped)
@@ -304,15 +305,26 @@ public abstract class ScrollBar : OwnerDrawnControl {
 
     var old = _value;
     _value = clamped;
+    var wanted = Math.Clamp(this.RaiseScroll(type, old), _minimum, this.MaximumValue);
+    if (wanted != _value) {
+      _value = wanted;
+      _native?.SetValue(wanted);
+    }
+
     this.Invalidate();
-    this.RaiseScroll(type, old);
-    this.OnValueChanged(EventArgs.Empty);
+    if (_value != old)
+      this.OnValueChanged(EventArgs.Empty);
   }
 
   /// <summary>Raises <see cref="Scroll"/> without allocating when nobody listens.</summary>
-  private void RaiseScroll(ScrollEventType type, int? oldValue = null) {
-    if (this.Scroll is not null)
-      this.OnScroll(new(type, oldValue ?? _value, _value, this.IsVertical ? ScrollOrientation.VerticalScroll : ScrollOrientation.HorizontalScroll));
+  /// <returns>The value the handlers left in <see cref="ScrollEventArgs.NewValue"/>, else the current value.</returns>
+  private int RaiseScroll(ScrollEventType type, int? oldValue = null) {
+    if (this.Scroll is null)
+      return _value;
+
+    var e = new ScrollEventArgs(type, oldValue ?? _value, _value, this.IsVertical ? ScrollOrientation.VerticalScroll : ScrollOrientation.HorizontalScroll);
+    this.OnScroll(e);
+    return e.NewValue;
   }
 
   /// <summary>The event coordinate along the bar's axis.</summary>

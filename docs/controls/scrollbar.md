@@ -69,5 +69,5 @@ showing should not change its rendering out from under the user. See [PRD §12](
 
 ## Differences from System.Windows.Forms.ScrollBar
 
-- **`Scroll` cannot steer the value.** WinForms raises `Scroll` *before* committing and lets a handler rewrite `e.NewValue`; here `ScrollEventArgs.NewValue` is read-only and the event fires *after* the clamped value is already committed — observe, don't veto.
+- **`Scroll` steers the value after the fact.** As in WinForms a handler can rewrite `e.NewValue` (snap it, or veto with `e.OldValue`) and the bar takes it, clamped, on the owner-drawn and the native path; but WinForms raises `Scroll` *before* committing, here `Value` already reads the gesture's value inside the handler, and `ValueChanged` fires once with the final value (not at all when the handler restored the old one).
 - The Win32 range semantics (`Maximum − LargeChange + 1`) and the `Scroll`-vs-`ValueChanged` split match WinForms.
