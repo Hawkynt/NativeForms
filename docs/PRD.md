@@ -1135,7 +1135,10 @@ strategy (may differ per platform; note exceptions inline).
       and designer-written node names convert unguarded (#765, `TreeNodeKeyTests`); the WinForms
       constructors with image indices and children (`TreeNode(string, int, int)`, `(string, TreeNode[])`,
       `(string, int, int, TreeNode[])`), so designer-written nested nodes compile (#765,
-      `TreeNodeConstructorTests`)
+      `TreeNodeConstructorTests`); the node's own navigation and state (`Index`, `FirstNode`/`LastNode`,
+      `NextNode`/`PrevNode`, `NextVisibleNode`/`PrevVisibleNode`, `GetNodeCount`, `Remove()`, `IsSelected`,
+      `IsVisible`, `Bounds`, `BeginEdit()`/`EndEdit(bool)`/`IsEditing`) as in WinForms (#765,
+      `TreeNodeNavigationTests`)
 - [~] `TreeListView` (owner) — TreeView × ListView-Details hybrid done: hierarchy in the first
       column + selector-driven sub-item columns (`TreeListViewColumn`), shared engine pieces
       factored (`ITreeNodeHost`, `TreeRowList`, `TreeNavigation`, `HeaderRowPainter`,
