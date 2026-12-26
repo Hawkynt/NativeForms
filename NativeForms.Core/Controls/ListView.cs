@@ -1033,6 +1033,7 @@ public partial class ListView : OwnerDrawnControl {
 
   private void OnColumnsChanged(object? sender, ListChangedEventArgs e) {
     this.RebuildColumnOrder();
+    this.FitAutoWidths(); // a column added with WinForms' -1 or -2 to a shown list fits at once
     this.Invalidate();
   }
 

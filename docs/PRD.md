@@ -1119,7 +1119,9 @@ strategy (may differ per platform; note exceptions inline).
       key and image; `IndexOfKey`/`ContainsKey`/`RemoveByKey`), so runtime column code converts
       unguarded (#765, `ColumnHeaderCollectionTests`); `ListViewItem.Name`/`Index`/`ListView`/`Bounds`/
       `Focused`/`EnsureVisible()`/`Remove()`/`Clone()` and the list's `FocusedItem`, `TopItem`, `GetItemRect`,
-      `Clear()` and `BeginUpdate`/`EndUpdate` as in WinForms (#765, `ListViewItemMembersTests`)
+      `Clear()` and `BeginUpdate`/`EndUpdate` as in WinForms (#765, `ListViewItemMembersTests`); `AutoResizeColumn`/`AutoResizeColumns` with
+      `ColumnHeaderAutoResizeStyle`, `ColumnHeader.AutoResize`/`ImageList`/`Clone` and the widths -1 and -2 fitted
+      when the list can measure (#765, `ListViewAutoResizeTests`)
 - [~] `TreeView` (owner) — nodes with expand/collapse (themed +/− glyphs, cancelable
       Before/After pipeline), per-node icons (`ImageIndex`/`SelectedImageIndex` via `ImageList`,
       lazily materialized), checkboxes (`AfterCheck`, shared `CheckGlyph`), full keyboard nav
