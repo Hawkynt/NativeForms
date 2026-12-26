@@ -282,6 +282,10 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   /// <summary>The node whose row contains the given client point; see <see cref="GetNodeAt(int, int)"/>.</summary>
   public TreeNode? GetNodeAt(Point pt) => this.GetNodeAt(pt.X, pt.Y);
 
+  /// <summary>A right-click on a node's row opens the node's <see cref="TreeNode.ContextMenuStrip"/>, if it has one.</summary>
+  private protected override ContextMenuStrip? ContextMenuAt(Point location)
+      => this.GetNodeAt(location.X, location.Y)?.ContextMenuStrip ?? base.ContextMenuAt(location);
+
   /// <summary>Raised before <see cref="SelectedNode"/> changes to a node — on every selection path,
   /// mouse, keyboard and assignment alike; set <see cref="TreeViewCancelEventArgs.Cancel"/> to keep
   /// the current selection.</summary>
@@ -904,7 +908,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     if (label.IsEmpty)
       return label;
 
-    var width = this.Backend?.MeasureText(node.Text, this.Font).Width ?? label.Width;
+    var width = this.Backend?.MeasureText(node.Text, node.NodeFont ?? this.Font).Width ?? label.Width;
     return label with { Width = width };
   }
 
@@ -935,7 +939,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   /// pointer, so the drag reads like it is carrying the row.</summary>
   private void PaintDragImage(IGraphics g, ITheme theme, int rowHeight) {
     var node = _dragNode!;
-    var font = this.Font;
+    var font = node.NodeFont ?? this.Font;
     var iconSize = rowHeight - 4;
 
     var images = this.ImageList;
@@ -1018,8 +1022,9 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
       return; // the hosted editor covers the label while renaming
 
     var x = layout.TextLeft;
+    var font = node.NodeFont ?? this.Font;
     var labelWidth = !fullRow || drawMode == TreeViewDrawMode.OwnerDrawText || (!selected && !node.BackColor.IsEmpty) || this.IsHot(node)
-        ? g.MeasureText(node.Text, this.Font).Width + (2 * _TextPad)
+        ? g.MeasureText(node.Text, font).Width + (2 * _TextPad)
         : 0;
     var labelRect = new Rectangle(x, y, Math.Min(labelWidth, Math.Max(0, this.Width - x)), rowHeight);
     if (drawMode == TreeViewDrawMode.OwnerDrawText && this.OwnerDrawNode(g, node, labelRect, isSelected))
@@ -1035,9 +1040,9 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
         : hot ? theme.Accent
         : node.ForeColor is { IsEmpty: false } fore ? fore : this.ForeColor;
     var textRect = new Rectangle(x + _TextPad, y, this.Width - x - (2 * _TextPad), rowHeight);
-    g.DrawText(node.Text, this.Font, textColor, textRect, ContentAlignment.MiddleLeft);
+    g.DrawText(node.Text, font, textColor, textRect, ContentAlignment.MiddleLeft);
     if (hot && node.Text.Length > 0) {
-      var size = g.MeasureText(node.Text, this.Font);
+      var size = g.MeasureText(node.Text, font);
       var underline = y + Math.Min(rowHeight - 1, (rowHeight + size.Height) / 2);
       g.DrawLine(textColor, textRect.X, underline, textRect.X + Math.Min(size.Width, textRect.Width), underline);
     }

@@ -2427,11 +2427,11 @@ images are not reduced a second time. In code-behind, `a.ImageStream = b.ImageSt
 `a.Clear(); a.AddRange(b);` and `Images.SetKeyName` becomes `SetKeyName`.
 
 Other binary-serialized values become code where `InitializeComponent` reads them, also inside an
-`AddRange` array or a local's initializer: a `TreeNode` with its children, icons, check state and
-colours; a `ListViewItem` with its sub-items, icon and check state; a string array such as
+`AddRange` array or a local's initializer: a `TreeNode` with its children, name, icons, check state,
+colours and font; a `ListViewItem` with its sub-items, icon and check state; a string array such as
 `TextBox.Lines`; and the value types of older designers (`Point`, `Size`, `Rectangle`, `Color`,
-`Font`, `Padding`). What the toolkit has no member for (a node's `Name` and `NodeFont`, an item's own
-colours, font and group, a `Tag` object) is listed in the report. Typed values in converter text
+`Font`, `Padding`). What the toolkit has no member for (an item's own colours, font and group, a `Tag`
+object) is listed in the report. Typed values in converter text
 keep their form, and a font size in px, in, mm or doc becomes points (pixels at 96 DPI).
 
 The importer reads the records with `System.Formats.Nrbf`, never executes serialized classes, and

@@ -97,8 +97,10 @@ internal static partial class WinFormsApiCoverage {
   private static string? OutOfScope(INamedTypeSymbol type, ISymbol member, string id) {
     var name = WinFormsApiUses.Key(type);
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor, Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] }
-        || member is IMethodSymbol { Name: "GetObjectData", Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] })
+        || member is IMethodSymbol { Name: "GetObjectData" or "Serialize" or "Deserialize", Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] })
       return Serialization;
+    if (name == Forms + "TreeNode" && member.Name is "Handle" or "FromHandle")
+      return "the Win32 tree item handle (HTREEITEM); a NativeForms tree paints its nodes itself and has none";
     if (member.Name == "CreateParams" && name.StartsWith(Forms, StringComparison.Ordinal))
       return WindowClass;
     if (name == Forms + "WebBrowserBase" && member.Name is "AttachInterfaces" or "DetachInterfaces" or "CreateSink" or "DetachSink" or "CreateWebBrowserSiteBase" or "ActiveXInstance")
