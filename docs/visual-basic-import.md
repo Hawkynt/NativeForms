@@ -92,6 +92,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `Declare Function`, `Declare Sub` | `[LibraryImport]` `static partial` method with the marshalling Visual Basic gave it: `SetLastError`, the exact name for `Ansi` and `Unicode`, the `W` export of a Windows library for `Auto`, ANSI or UTF-16 strings, `[MarshalAs(UnmanagedType.Bool)]` booleans; the project gets `AllowUnsafeBlocks`. A `StringBuilder`, `Object`, delegate, `ByRef String` or a structure with references keeps a `static extern` `[DllImport]`, reported |
 | `<DllImport>` method with an empty body | the same `[LibraryImport]` with the attribute's `EntryPoint`, `CharSet` and `SetLastError`; `CallingConvention` and other settings a `LibraryImport` lacks keep a `static extern` `[DllImport]` |
 | `<Extension>` method in a module | `this` parameter (`this ref` for `ByRef`), called as a member as before |
+| `Imports` of a module or class (`Imports System.Math`) | `using static`, reaching its shared members and nested types |
 | `Exit Try` | `goto` to a label after the `try` statement, which runs `finally` on the way |
 | `Mid(text, start, length) = value` | `StringType.MidStmtStr(ref text, start, length, value)`, the runtime helper the Visual Basic compiler calls; a property goes through a local |
 | `Error number` | `throw ProjectData.CreateProjectError(number)`, the exception the runtime maps the number to, with `Err` set |

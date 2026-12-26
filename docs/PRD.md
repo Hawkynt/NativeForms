@@ -3840,6 +3840,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `VbConversionTests`, `VisualBasicImportTests`; corpus `names-vb`, `sudoku-vb`, fctb `TesterVB`).
 - [x] Visual Basic extension methods convert (#620): an `<Extension>` method becomes a C# `this` parameter
       (`this ref` for `ByRef`), without the attribute C# rejects, and runs as before (`VbConversionTests`).
+- [x] Visual Basic `Imports` of a module or class converts (#620): it becomes `using static`, so its shared
+      members and nested types resolve as in Visual Basic (`VbConversionTests`; corpus `rct2launcher-vb`).
 - [x] Visual Basic `Exit Try`, the `Mid` statement and the `Error` statement convert (#620): a `goto` past the
       `try` (through `finally`), `StringType.MidStmtStr` and `ProjectData.CreateProjectError`, run to the same
       results (`VbConversionTests`; corpus `rct2launcher-vb`).
