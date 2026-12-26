@@ -146,7 +146,7 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 |---|---|
 | `CancelRowEdit` | Raised after cancelling the first edit of a row the new row added removed that row again. |
 | `CellBeginEdit` | Raised before a cell enters edit mode; set `Cancel` to keep it read. |
-| `CellClick` | Raised when a data cell is clicked, and on Space/Enter for the current cell. |
+| `CellClick` | Raised when a data cell is clicked — pressed and released over it, on the release as in WinForms — and on Space/Enter for the current cell. |
 | `CellContentClick` | Raised when the content of a check, button, link or multi-image cell is clicked; for multi-image cells `ContentIndex` names the icon (`-1` otherwise). |
 | `CellDoubleClick` | Raised when a cell is clicked twice within 500 ms. |
 | `CellMouseDown` / `CellMouseUp` | Raised when any mouse button goes down or comes up over a cell, header cells included (the column header row is `RowIndex` -1, the row header `ColumnIndex` -1); carry `Button`, `Clicks`, `Modifiers`, the cell-relative `X`/`Y` and `Location`. A press that grabs a divider or a header edge to resize raises none. |
@@ -847,10 +847,11 @@ data model is deliberately different, in service of trim-safety and constant mem
   the importer keeps a handler that looks for one under `#if WINFORMS_ORIGINAL`.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
-- **Cell clicks land on mouse-down**, not mouse-up: `CellClick` and `CellContentClick` fire on the press.
-  Selection follows the press, and `CellMouseClick`, `ColumnHeaderMouseClick` (with the sort),
-  `RowHeaderMouseClick` and the double clicks fire on the release, as in WinForms. `FilterButtonClick` has no WinForms counterpart (WinForms
-  headers carry no filter).
+- **`FilterButtonClick` has no WinForms counterpart** (WinForms headers carry no filter); it fires on the
+  press. The other clicks land on the release, as in WinForms: selection follows the press, while
+  `CellClick`, `CellContentClick` (a check cell toggles there), `CellMouseClick`, `ColumnHeaderMouseClick`
+  (with the sort), `RowHeaderMouseClick` and the double clicks fire when the button comes up over the
+  pressed cell.
 - **Naming**: `GetCellBounds` (WinForms: `GetCellDisplayRectangle`), `TopRow` (WinForms:
   `FirstDisplayedScrollingRowIndex`), `ShowColumnHeaders`/`ShowRowHeaders` (WinForms:
   `ColumnHeadersVisible`/`RowHeadersVisible`), and the singular `ColumnHeader…`/`RowHeader…` for

@@ -32,6 +32,10 @@ public partial class DataGridView {
     // Whether the last press went to a header cell's click zone: its release over the same header is a header click.
     public bool HeaderClick;
 
+    // Whether the last press went to a data cell, with what its click needs on the release.
+    public bool ClickArmed, ClickDouble;
+    public int ClickX, ClickHeight;
+
     // The cell the pointer is over, for CellMouseEnter/CellMouseLeave; int.MinValue for none.
     public int OverColumn = int.MinValue, OverRow = int.MinValue;
   }
@@ -232,7 +236,7 @@ public partial class DataGridView {
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
     if (_mouse is { } last)
-      last.HeaderClick = false;
+      last.HeaderClick = last.ClickArmed = false;
 
     // A press on a divider resizes (and a second one sizes to the contents); it is no press on a cell.
     if (e.Button == MouseButtons.Left && this.OnDivider(e) is var divider and not 0) {
@@ -299,7 +303,10 @@ public partial class DataGridView {
 
     mouse.DownColumn = mouse.DownRow = int.MinValue;
     var headerClick = mouse.HeaderClick && rowIndex == -1 && columnIndex >= 0;
-    mouse.HeaderClick = false;
+    var cellClick = mouse.ClickArmed && rowIndex >= 0 && columnIndex >= 0;
+    mouse.HeaderClick = mouse.ClickArmed = false;
+    if (cellClick)
+      this.CellClicked(rowIndex, columnIndex, mouse.ClickX, mouse.ClickHeight, mouse.ClickDouble);
     this.OnCellMouseClick(args);
     if (headerClick)
       this.ColumnHeaderClicked(args);

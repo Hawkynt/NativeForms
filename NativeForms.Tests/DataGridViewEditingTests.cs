@@ -226,7 +226,9 @@ internal sealed class DataGridViewEditingTests {
     var canvas = CanvasOf(backend);
 
     canvas.RaiseMouseDown(10, 30); // row 0, Name
+    canvas.RaiseMouseUp(10, 30);
     canvas.RaiseMouseDown(10, 30);
+    canvas.RaiseMouseUp(10, 30);
 
     Assert.Multiple(() => {
       Assert.That(grid.IsEditing, Is.True);

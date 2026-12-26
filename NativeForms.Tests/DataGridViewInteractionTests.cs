@@ -37,6 +37,7 @@ internal sealed class DataGridViewInteractionTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(110, 50); // column 1, row 1
+    canvas.RaiseMouseUp(110, 50);
 
     Assert.Multiple(() => {
       Assert.That(click, Is.Not.Null);
@@ -57,7 +58,9 @@ internal sealed class DataGridViewInteractionTests {
     var canvas = Realize(grid);
 
     canvas.RaiseMouseDown(110, 50);
+    canvas.RaiseMouseUp(110, 50);
     canvas.RaiseMouseDown(110, 50);
+    canvas.RaiseMouseUp(110, 50);
 
     Assert.Multiple(() => {
       Assert.That(cellClicks, Is.EqualTo(2), "every press clicks");
@@ -283,9 +286,11 @@ internal sealed class DataGridViewInteractionTests {
     grid.HorizontalOffset = 50;
 
     canvas.RaiseMouseDown(50, 30); // inside the pinned Name column
+    canvas.RaiseMouseUp(50, 30);
     Assert.That(click!.ColumnIndex, Is.Zero, "the frozen column wins over the columns scrolled beneath it");
 
     canvas.RaiseMouseDown(105, 30); // Age spans 50..110 but only shows right of the 100px pin
+    canvas.RaiseMouseUp(105, 30);
     Assert.That(click.ColumnIndex, Is.EqualTo(1));
   }
 

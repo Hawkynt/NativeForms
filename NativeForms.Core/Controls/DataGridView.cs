@@ -2052,7 +2052,7 @@ public partial class DataGridView : OwnerDrawnControl {
       return;
 
     this.SetCurrentColumn(columnIndex);
-    this.HandleCellMouseDown(rowIndex, columnIndex, item, e.X - cellLeft, rowHeight);
+    this.HandleCellMouseDown(rowIndex, columnIndex, e.X - cellLeft, rowHeight);
     if (this.EditMode == DataGridViewEditMode.EditOnEnter)
       this.BeginEdit(rowIndex, columnIndex); // the cell became current, so it edits
   }
@@ -2200,7 +2200,8 @@ public partial class DataGridView : OwnerDrawnControl {
     this.Invalidate();
   }
 
-  private void HandleCellMouseDown(int rowIndex, int columnIndex, object? item, int cellX, int rowHeight) {
+  /// <summary>A press on a data cell: arms its click, which the release over the same cell delivers, as in WinForms.</summary>
+  private void HandleCellMouseDown(int rowIndex, int columnIndex, int cellX, int rowHeight) {
     var now = Environment.TickCount64;
     var isDouble = rowIndex == _lastClickRowIndex
         && columnIndex == _lastClickColumnIndex
@@ -2208,6 +2209,16 @@ public partial class DataGridView : OwnerDrawnControl {
     _lastClickRowIndex = rowIndex;
     _lastClickColumnIndex = columnIndex;
     _lastClickTime = isDouble ? 0 : now; // reset so a triple click is not two doubles
+
+    var mouse = this.Mouse;
+    (mouse.ClickArmed, mouse.ClickX, mouse.ClickHeight, mouse.ClickDouble) = (true, cellX, rowHeight, isDouble);
+  }
+
+  /// <summary>A data cell was clicked — pressed and released over it: <see cref="CellClick"/>, the double click and
+  /// the content click (a check cell toggles there).</summary>
+  private void CellClicked(int rowIndex, int columnIndex, int cellX, int rowHeight, bool isDouble) {
+    if ((uint)columnIndex >= (uint)_columns.Count || !this.TryGetRowItem(rowIndex, out var item))
+      return;
 
     this.OnCellClick(new(rowIndex, columnIndex));
     if (isDouble) {

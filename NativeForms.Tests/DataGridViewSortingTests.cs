@@ -164,6 +164,7 @@ internal sealed class DataGridViewSortingTests {
     canvas.RaiseMouseUp(130, 5);
 
     canvas.RaiseMouseDown(10, 30); // first data row
+    canvas.RaiseMouseUp(10, 30);
 
     Assert.Multiple(() => {
       Assert.That(click, Is.Not.Null);

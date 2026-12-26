@@ -331,7 +331,9 @@ internal sealed class DataGridViewEditingPipelineTests {
     DataGridViewCellEventArgs? changed = null;
     grid.CellValueChanged += (_, e) => changed = e;
 
-    CanvasOf(backend).RaiseMouseDown(180, 52); // row 1, Done
+    var canvas = CanvasOf(backend);
+    canvas.RaiseMouseDown(180, 52); // row 1, Done
+    canvas.RaiseMouseUp(180, 52);
 
     Assert.Multiple(() => {
       Assert.That(rows[1].Done, Is.True);
