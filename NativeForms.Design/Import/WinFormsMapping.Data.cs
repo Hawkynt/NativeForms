@@ -289,6 +289,7 @@ public sealed partial class WinFormsMapping {
         ..Same("IsMdiContainer", "MdiChildrenMinimizedAnchorBottom"),
         Enum("AutoValidate"),
         ..Same("RightToLeftLayout"),
+        Drop("AllowTransparency", "Each backend makes the window translucent when Opacity or TransparencyKey asks for it; there is nothing to allow first."),
         Translate("Menu", new() {
           Set = "{value}.Dock = global::Hawkynt.NativeForms.DockStyle.Top; {target}.Controls.Add({value});",
           Get = "global::System.Linq.Enumerable.FirstOrDefault(global::System.Linq.Enumerable.OfType<global::Hawkynt.NativeForms.MenuStrip>({target}.Controls))",
@@ -302,6 +303,8 @@ public sealed partial class WinFormsMapping {
         // The obsolete .NET Framework events: FormClosingEventArgs is a CancelEventArgs, so their handlers bind as they are.
         Rename("Closing", "FormClosing", "The obsolete Closing event is FormClosing, raised at the same point; its handler binds unchanged."),
         Rename("Closed", "FormClosed", "The obsolete Closed event is FormClosed, raised at the same point; its handler binds unchanged."),
+        Drop("MenuStart", "Raised for the native menu loop of the removed MainMenu; a MenuStrip raises MenuActivate on itself instead, so the handler never runs."),
+        Drop("MenuComplete", "Raised for the native menu loop of the removed MainMenu; a MenuStrip raises MenuDeactivate on itself instead, so the handler never runs."),
       ],
       Methods = [
         ..Same("Validate", "ValidateChildren"),

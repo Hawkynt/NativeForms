@@ -262,7 +262,7 @@ Events:
 | `InputLanguage.CurrentInputLanguage` / `DefaultInputLanguage` / `InstalledInputLanguages` / `FromCulture` | The keyboard input languages, asked of the platform (Win32 keyboard layouts; elsewhere the current culture); assigning `CurrentInputLanguage` switches the layout on Win32 |
 | `MinimumSizeChanged` / `MaximumSizeChanged` / `MaximizedBoundsChanged` | Raised when that property changes |
 | `Shown` | Raised once, after `Load` and the first paint |
-| `FormClosing` | Raised before the form closes, with `CloseReason`; settable `Cancel` vetoes |
+| `FormClosing` | Raised before the form closes, with `CloseReason`; settable `Cancel` vetoes (`new FormClosingEventArgs(reason, cancel)` starts with it set) |
 | `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed |
 | `MdiChildActivate` | Raised on an MDI container when `ActiveMdiChild` changes, to a child or to none |
 | `Load` | Raised after realization, before first show — on *every* show, since the form unrealizes between them |
@@ -285,6 +285,7 @@ Methods:
 | `SetDesktopLocation(x, y)` / `SetDesktopBounds(x, y, width, height)` | Places the form in its screen's working area |
 | `CenterToScreen()` / `CenterToParent()` | `protected`: centers the form in its screen's working area / over its `Owner` (without one, the working area) |
 | `OnLoad` / `OnShown` / `OnActivated` / `OnDeactivate` / `OnFormClosing` / `OnFormClosed` / `OnResize` / `OnSizeChanged` | `protected virtual` raisers for subclasses, one per event above |
+| `OnClosing(CancelEventArgs)` / `OnClosed(EventArgs)` | `protected virtual`, empty: called just before `OnFormClosing` (with the same arguments, so `Cancel` keeps the form open) and `OnFormClosed`, as Windows Forms calls the overrides of its obsolete `Closing`/`Closed` events |
 | `SetIcon(int, int, ReadOnlySpan<int>)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels |
 | `Show()` | Shows the form modelessly and returns immediately. Throws without a running message loop |
 | `ScrollControlIntoView(Control?)` / `SetAutoScrollMargin(int, int)` | As on [`Panel`](panel.md); `protected virtual ScrollToControl(Control)` decides where a focused child is scrolled to |
@@ -297,6 +298,7 @@ Methods:
 ## Differences from System.Windows.Forms.Form
 
 - **`StartPosition` defaults to `Manual`**, not `WindowsDefaultLocation` (see window management above).
+- **No `AllowTransparency`, `MenuStart` or `MenuComplete`.** A backend makes the window translucent whenever `Opacity` or `TransparencyKey` asks for it, and the `MainMenu` whose native menu loop raised the menu events becomes a `MenuStrip` on import (`MenuActivate`/`MenuDeactivate`); the import drops the three.
 - **`Size` is the client size, and equals `ClientSize`.** WinForms counts the frame in `Size`; here the frame is the platform's (a GTK window manager's decorations are not measurable before the window maps), so the form is sized by what it holds. A port that set `Size` to fit its content gets that content back unclipped; one that compensated for the frame by hand gets a window a frame larger.
 - **An owned form never has a taskbar button**, whatever `ShowInTaskbar` says. WinForms gives it one; here that would also give every floating pane and dialog a button.
 - **Chrome members a platform lacks are kept and ignored.** `HelpButton`, `SizeGripStyle`, `TransparencyKey`, `MaximizedBounds` and the frame colours act on Win32 only; [backends.md](../backends.md#window-chrome-and-window-notices) lists each platform's support.

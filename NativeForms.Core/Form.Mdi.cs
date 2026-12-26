@@ -257,7 +257,7 @@ public partial class Form {
   /// </summary>
   internal bool CloseMdiChild(CloseReason reason) {
     var args = new FormClosingEventArgs(reason);
-    this.OnFormClosing(args);
+    this.RaiseClosing(args);
     if (args.Cancel)
       return false;
 
@@ -265,7 +265,7 @@ public partial class Form {
     this.Parent?.Controls.Remove(this);
 
     _mdiFrame = null;
-    this.OnFormClosed(new FormClosedEventArgs(reason));
+    this.RaiseClosed(new FormClosedEventArgs(reason));
     container?.RefreshMdiWindowLists();
     return true;
   }
@@ -278,7 +278,7 @@ public partial class Form {
     var veto = false;
     foreach (var child in client.MdiChildren) {
       var args = new FormClosingEventArgs(CloseReason.MdiFormClosing);
-      child.OnFormClosing(args);
+      child.RaiseClosing(args);
       veto |= args.Cancel;
     }
 
@@ -291,7 +291,7 @@ public partial class Form {
       return;
 
     foreach (var child in client.MdiChildren)
-      child.OnFormClosed(new FormClosedEventArgs(CloseReason.MdiFormClosing));
+      child.RaiseClosed(new FormClosedEventArgs(CloseReason.MdiFormClosing));
   }
 
   /// <summary>The MDI keys of a child form (and of its container, for the active child): Ctrl+F4 closes it, Ctrl+F6 and Ctrl+Shift+F6 walk to the next and previous child.</summary>

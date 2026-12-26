@@ -90,6 +90,16 @@ internal static partial class WinFormsApiCoverage {
   private const string ChildCollection = "a control's own child collection class; a NativeForms control creates its `Controls` itself, so add, move and remove children through it";
   private const string Serialization = "binary serialization, obsolete in .NET (SYSLIB0051)";
 
+  /// <summary>Why a <c>Form</c> member is out of scope, or <see langword="null"/>.</summary>
+  private static string? FormOutOfScope(string member) => member switch {
+    "IsRestrictedWindow" => "partial-trust (Code Access Security) windows; .NET runs no partially trusted code",
+    "ApplyAutoScaling" or "GetAutoScaleSize" => "the .NET 1.x font scaling; the import translates AutoScaleBaseSize to AutoScaleDimensions",
+    "OnGetDpiScaledSize" => "the Win32 WM_GETDPISCALEDSIZE hook; each backend sizes the window for a new display scale itself",
+    "ShowAsync" or "ShowDialogAsync" => "the experimental asynchronous show (WFO5002); NativeForms shows through Show and ShowDialog",
+    "MergedMenu" or "OnMenuStart" or "OnMenuComplete" => "the native menu of the removed MainMenu; the import turns it into a MenuStrip, which merges through ToolStripManager and raises MenuActivate and MenuDeactivate",
+    _ => null,
+  };
+
   /// <summary>Why a whole type is out of scope, or <see langword="null"/>.</summary>
   private static string? OutOfScopeType(INamedTypeSymbol type) {
     var name = WinFormsApiUses.Key(type);
@@ -118,6 +128,8 @@ internal static partial class WinFormsApiCoverage {
       return Serialization;
     if (name == Forms + "TreeNode" && member.Name is "Handle" or "FromHandle")
       return "the Win32 tree item handle (HTREEITEM); a NativeForms tree paints its nodes itself and has none";
+    if (name == Forms + "Form" && FormOutOfScope(member.Name) is { } formReason)
+      return formReason;
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name is Forms + "Control.ControlCollection" or Forms + "TableLayoutControlCollection")
       return ChildCollection;
     if (member.Name == "CreateControlsInstance" && name.StartsWith(Forms, StringComparison.Ordinal))

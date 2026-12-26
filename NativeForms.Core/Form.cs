@@ -904,6 +904,26 @@ public partial class Form : Control {
   /// <summary>Raises <see cref="FormClosed"/>.</summary>
   protected virtual void OnFormClosed(FormClosedEventArgs e) => this.FormClosed?.Invoke(this, e);
 
+  /// <summary>
+  /// Called before <see cref="OnFormClosing"/> with the same arguments, so setting <c>Cancel</c> keeps the form open:
+  /// the override point of Windows Forms' obsolete <c>Closing</c> event, which NativeForms raises as
+  /// <see cref="FormClosing"/>.
+  /// </summary>
+  protected virtual void OnClosing(System.ComponentModel.CancelEventArgs e) { }
+
+  /// <summary>Called before <see cref="OnFormClosed"/>: the override point of Windows Forms' obsolete <c>Closed</c> event.</summary>
+  protected virtual void OnClosed(EventArgs e) { }
+
+  private void RaiseClosing(FormClosingEventArgs e) {
+    this.OnClosing(e);
+    this.OnFormClosing(e);
+  }
+
+  private void RaiseClosed(FormClosedEventArgs e) {
+    this.OnClosed(e);
+    this.OnFormClosed(e);
+  }
+
   /// <summary>Raises <see cref="ResizeBegin"/>.</summary>
   protected virtual void OnResizeBegin(EventArgs e) => this.ResizeBegin?.Invoke(this, e);
 
@@ -1361,7 +1381,7 @@ public partial class Form : Control {
   /// <returns><see langword="true"/> when a handler cancelled.</returns>
   internal bool VetoesExit() {
     var args = new FormClosingEventArgs(CloseReason.ApplicationExitCall) { Cancel = this.MdiChildrenVetoClose() };
-    this.OnFormClosing(args);
+    this.RaiseClosing(args);
     return args.Cancel;
   }
 
@@ -1400,7 +1420,7 @@ public partial class Form : Control {
     if (!_modal && !this.Validate(checkAutoValidate: true))
       args.Cancel = true;
 
-    this.OnFormClosing(args);
+    this.RaiseClosing(args);
     e.Cancel = args.Cancel;
     _closingReason = args.Cancel ? CloseReason.None : args.CloseReason;
   }
@@ -1411,7 +1431,7 @@ public partial class Form : Control {
     this.NotifyMdiChildrenClosed();
     var reason = _closingReason == CloseReason.None ? CloseReason.UserClosing : _closingReason;
     _closingReason = CloseReason.None;
-    this.OnFormClosed(new FormClosedEventArgs(reason));
+    this.RaiseClosed(new FormClosedEventArgs(reason));
 
     // A modeless window is gone once it closed, and the native children with it: the form lets its
     // peers go, as ShowDialog does after its loop, so nothing writes into destroyed widgets later (an
