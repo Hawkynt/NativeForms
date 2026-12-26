@@ -57,6 +57,7 @@ Implements `IPlatformBackend`.
 | `GetClipboardText` | `string GetClipboardText()` |  |
 | `GetCursorPosition` | `Point? GetCursorPosition()` |  |
 | `GetDpiScale` | `double GetDpiScale()` |  |
+| `GetFileIcon` | `IImage GetFileIcon(string path, int size)` |  |
 | `GetModifierKeys` | `Keys GetModifierKeys()` |  |
 | `GetMouseButtons` | `MouseButtons GetMouseButtons()` |  |
 | `GetScreenSize` | `Size GetScreenSize()` |  |

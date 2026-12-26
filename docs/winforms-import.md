@@ -38,18 +38,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 99 |
+| mapped | 100 |
 | partial | 12 |
-| unsupported | 9 |
+| unsupported | 8 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1390 |
+| native | 1394 |
 | translate | 51 |
 | compat | 2 |
 | drop | 83 |
 | unsupported | 80 |
-| not mapped yet | 36 |
+| not mapped yet | 32 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -90,7 +90,7 @@ only where its behaviour is clear.
 | `DataGridViewSelectedColumnCollection` | `DataGridViewSelectedColumnCollection` | mapped | 1/1 | – |
 | `DataGridViewSelectedRowCollection` | `DataGridViewSelectedRowCollection` | mapped | 1/1 | – |
 | `DataGridViewTextBoxColumn` | `DataGridViewColumn` | mapped | 2/2 | – |
-| `DataGridViewTextBoxEditingControl` | – | unsupported | 0/4 | – |
+| `DataGridViewTextBoxEditingControl` | `DataGridViewTextBoxEditingControl` | mapped | 4/4 | – |
 | `DataPoint` | `Hawkynt.NativeForms.Charting.ChartPoint` | mapped | 11/11 | – |
 | `DateTimePicker` | `DateTimePicker` | mapped | 16/16 | 5/5 |
 | `DomainUpDown` | `DomainUpDown` | mapped | 3/3 | 1/1 |
@@ -179,8 +179,7 @@ only where its behaviour is clear.
 | WinForms | Fallback | Why |
 | --- | --- | --- |
 | `DataGridTextBox` | placeholder | Removed from .NET along with DataGrid. |
-| `DataGridViewComboBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
-| `DataGridViewTextBoxEditingControl` | `#if WINFORMS_ORIGINAL` | Created by DataGridView while a cell is edited, never designed. |
+| `DataGridViewComboBoxEditingControl` | `#if WINFORMS_ORIGINAL` | A combo box cell picks in a popup list rather than a hosted ComboBox; CellValueChanged reports the pick. |
 | `ToolStripContainer` | placeholder | No tool strip container (docking tool strips at the form's edges) yet. |
 | `ToolStripContentPanel` | placeholder | Part of ToolStripContainer. |
 | `ToolStripOverflow` | `#if WINFORMS_ORIGINAL` | Created by the tool strip itself, never designed. |
@@ -791,6 +790,16 @@ Derives from `DataGridViewColumn`. Kind Text: the cell edits in a TextBox throug
   - mapped with a difference:
     - `MaxInputLength`: Caps what the user types into the cell's editor; values code or a selector stores are not cut, as in WinForms.
     - `SortMode` (enum): Columns default to NotSortable in the toolkit (WinForms text columns: Automatic); set it to Automatic to keep header-click sorting.
+
+### `DataGridViewTextBoxEditingControl` → `DataGridViewTextBoxEditingControl` (mapped)
+
+Derives from `TextBox`.
+
+- Properties:
+  - mapped: `EditingControlDataGridView`, `EditingControlFormattedValue`, `EditingControlRowIndex`, `EditingControlValueChanged`
+
+- Methods:
+  - mapped: `GetEditingControlFormattedValue`, `PrepareEditingControlForEdit`
 
 ### `DataPoint` → `Hawkynt.NativeForms.Charting.ChartPoint` (mapped)
 
@@ -2257,7 +2266,7 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; in drawing code `new Bitmap(width, height)` becomes the package's opaque off-screen `Bitmaps.Create(width, height)` for Graphics.FromImage. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member
 
-- `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member
 
 ### Transforms

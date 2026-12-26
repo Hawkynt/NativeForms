@@ -11,7 +11,5 @@ Program.cs | Application.Run | Adjusted | 1
 Program.cs | EnableVisualStyles | Adjusted | 1
 Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
 Program.cs | SetHighDpiMode | Adjusted | 1
-SettingsForm.cs | CS0117 | NeedsAttention | 1
 SettingsForm.cs | System.Windows.Forms | Adjusted | 1
-TrayApplicationContext.cs | CS0117 | NeedsAttention | 1
 TrayApplicationContext.cs | System.Windows.Forms | Adjusted | 1
