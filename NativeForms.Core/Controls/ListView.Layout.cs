@@ -67,7 +67,7 @@ public partial class ListView {
   /// <summary>
   /// Whether the icon views re-flow their cells when the list is resized, as WinForms' <c>AutoArrange</c>.
   /// With <see langword="false"/> the number of cells per row is fixed the first time the realized list
-  /// lays out (cells past the right edge are clipped) until <see cref="ArrangeIcons"/>, a view change or
+  /// lays out (cells past the right edge are clipped) until <see cref="ArrangeIcons()"/>, a view change or
   /// turning it on again. Defaults to <see langword="true"/>.
   /// </summary>
   public bool AutoArrange {
