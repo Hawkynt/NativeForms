@@ -2,7 +2,8 @@
 DarkUI.sln | build | Failed | 1
 DarkUI.sln | forms | 11 | 1
 DarkUI/Controls/DarkButton.cs | Browsable | Adjusted | 8
-DarkUI/Controls/DarkButton.cs | CS0117 | NeedsAttention | 2
+DarkUI/Controls/DarkButton.cs | Button.UseCompatibleTextRendering | Adjusted | 1
+DarkUI/Controls/DarkButton.cs | Button.UseVisualStyleBackColor | Adjusted | 1
 DarkUI/Controls/DarkButton.cs | Category | Adjusted | 2
 DarkUI/Controls/DarkButton.cs | DefaultEvent | Adjusted | 1
 DarkUI/Controls/DarkButton.cs | DefaultValue | Adjusted | 2
@@ -926,18 +927,18 @@ Example/Forms/Dialogs/DialogControls.Designer.cs | this.treeTest.TabIndex | Mapp
 Example/Forms/Dialogs/DialogControls.Designer.cs | this.treeTest.Text | Mapped | 1
 Example/Forms/Dialogs/DialogControls.Designer.cs | treeTest (DarkUI.Controls.DarkTreeView) | NeedsAttention | 1
 Example/Forms/Dialogs/DialogControls.resx | $this.Icon | Adjusted | 1
-Example/Forms/Docking/DockConsole.Designer.cs | CS1061 | NeedsAttention | 4
+Example/Forms/Docking/DockConsole.Designer.cs | CS1061 | NeedsAttention | 3
 Example/Forms/Docking/DockConsole.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockConsole.Designer.cs | Font | Adjusted | 1
 Example/Forms/Docking/DockConsole.Designer.cs | Form.Font | Convert | 1
 Example/Forms/Docking/DockConsole.Designer.cs | Form.Name | Same | 1
 Example/Forms/Docking/DockConsole.Designer.cs | Form.Size | Same | 1
+Example/Forms/Docking/DockConsole.Designer.cs | UserControl.AutoScaleMode | Adjusted | 1
 Example/Forms/Docking/DockConsole.Designer.cs | component | DarkListView | 1
 Example/Forms/Docking/DockConsole.Designer.cs | placeholder | DarkListView | 1
 Example/Forms/Docking/DockConsole.Designer.cs | source | DarkListView | 1
 Example/Forms/Docking/DockConsole.Designer.cs | source | Form | 1
 Example/Forms/Docking/DockConsole.Designer.cs | this.AutoScaleDimensions | Mapped | 1
-Example/Forms/Docking/DockConsole.Designer.cs | this.AutoScaleMode | Mapped | 1
 Example/Forms/Docking/DockConsole.Designer.cs | this.Controls.Add | Mapped | 1
 Example/Forms/Docking/DockConsole.Designer.cs | this.DefaultDockArea | Mapped | 1
 Example/Forms/Docking/DockConsole.Designer.cs | this.DockText | Mapped | 1
@@ -956,7 +957,7 @@ Example/Forms/Docking/DockConsole.Designer.cs | this.lstConsole.Name | Mapped | 
 Example/Forms/Docking/DockConsole.Designer.cs | this.lstConsole.Size | Mapped | 1
 Example/Forms/Docking/DockConsole.Designer.cs | this.lstConsole.TabIndex | Mapped | 1
 Example/Forms/Docking/DockConsole.Designer.cs | this.lstConsole.Text | Mapped | 1
-Example/Forms/Docking/DockDocument.Designer.cs | CS1061 | NeedsAttention | 3
+Example/Forms/Docking/DockDocument.Designer.cs | CS1061 | NeedsAttention | 2
 Example/Forms/Docking/DockDocument.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockDocument.Designer.cs | Font | Adjusted | 2
 Example/Forms/Docking/DockDocument.Designer.cs | Form.Font | Convert | 1
@@ -973,6 +974,7 @@ Example/Forms/Docking/DockDocument.Designer.cs | TextBox.Name | Same | 1
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.Size | Same | 1
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.TabIndex | Same | 1
 Example/Forms/Docking/DockDocument.Designer.cs | TextBox.Text | Same | 1
+Example/Forms/Docking/DockDocument.Designer.cs | UserControl.AutoScaleMode | Adjusted | 1
 Example/Forms/Docking/DockDocument.Designer.cs | cmbOptions (DarkUI.Controls.DarkDropdownList) | NeedsAttention | 1
 Example/Forms/Docking/DockDocument.Designer.cs | component | DarkDropdownList | 1
 Example/Forms/Docking/DockDocument.Designer.cs | component | TextBox | 1
@@ -981,7 +983,6 @@ Example/Forms/Docking/DockDocument.Designer.cs | source | DarkDropdownList | 1
 Example/Forms/Docking/DockDocument.Designer.cs | source | Form | 1
 Example/Forms/Docking/DockDocument.Designer.cs | source | TextBox | 1
 Example/Forms/Docking/DockDocument.Designer.cs | this.AutoScaleDimensions | Mapped | 1
-Example/Forms/Docking/DockDocument.Designer.cs | this.AutoScaleMode | Mapped | 1
 Example/Forms/Docking/DockDocument.Designer.cs | this.Controls.Add | Mapped | 2
 Example/Forms/Docking/DockDocument.Designer.cs | this.Font | Mapped | 1
 Example/Forms/Docking/DockDocument.Designer.cs | this.Name | Mapped | 1
@@ -1013,18 +1014,18 @@ Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.Size | Mapped 
 Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.TabIndex | Mapped | 1
 Example/Forms/Docking/DockDocument.Designer.cs | this.txtDocument.Text | Mapped | 1
 Example/Forms/Docking/DockDocument.cs | System.Windows.Forms | Adjusted | 1
-Example/Forms/Docking/DockHistory.Designer.cs | CS1061 | NeedsAttention | 4
+Example/Forms/Docking/DockHistory.Designer.cs | CS1061 | NeedsAttention | 3
 Example/Forms/Docking/DockHistory.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockHistory.Designer.cs | Font | Adjusted | 1
 Example/Forms/Docking/DockHistory.Designer.cs | Form.Font | Convert | 1
 Example/Forms/Docking/DockHistory.Designer.cs | Form.Name | Same | 1
 Example/Forms/Docking/DockHistory.Designer.cs | Form.Size | Same | 1
+Example/Forms/Docking/DockHistory.Designer.cs | UserControl.AutoScaleMode | Adjusted | 1
 Example/Forms/Docking/DockHistory.Designer.cs | component | DarkListView | 1
 Example/Forms/Docking/DockHistory.Designer.cs | placeholder | DarkListView | 1
 Example/Forms/Docking/DockHistory.Designer.cs | source | DarkListView | 1
 Example/Forms/Docking/DockHistory.Designer.cs | source | Form | 1
 Example/Forms/Docking/DockHistory.Designer.cs | this.AutoScaleDimensions | Mapped | 1
-Example/Forms/Docking/DockHistory.Designer.cs | this.AutoScaleMode | Mapped | 1
 Example/Forms/Docking/DockHistory.Designer.cs | this.Controls.Add | Mapped | 1
 Example/Forms/Docking/DockHistory.Designer.cs | this.DefaultDockArea | Mapped | 1
 Example/Forms/Docking/DockHistory.Designer.cs | this.DockText | Mapped | 1
@@ -1042,12 +1043,13 @@ Example/Forms/Docking/DockHistory.Designer.cs | this.lstHistory.Name | Mapped | 
 Example/Forms/Docking/DockHistory.Designer.cs | this.lstHistory.Size | Mapped | 1
 Example/Forms/Docking/DockHistory.Designer.cs | this.lstHistory.TabIndex | Mapped | 1
 Example/Forms/Docking/DockHistory.Designer.cs | this.lstHistory.Text | Mapped | 1
-Example/Forms/Docking/DockLayers.Designer.cs | CS1061 | NeedsAttention | 4
+Example/Forms/Docking/DockLayers.Designer.cs | CS1061 | NeedsAttention | 3
 Example/Forms/Docking/DockLayers.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockLayers.Designer.cs | Font | Adjusted | 1
 Example/Forms/Docking/DockLayers.Designer.cs | Form.Font | Convert | 1
 Example/Forms/Docking/DockLayers.Designer.cs | Form.Name | Same | 1
 Example/Forms/Docking/DockLayers.Designer.cs | Form.Size | Same | 1
+Example/Forms/Docking/DockLayers.Designer.cs | UserControl.AutoScaleMode | Adjusted | 1
 Example/Forms/Docking/DockLayers.Designer.cs | component | DarkDropdownList | 1
 Example/Forms/Docking/DockLayers.Designer.cs | component | DarkListView | 1
 Example/Forms/Docking/DockLayers.Designer.cs | placeholder | DarkDropdownList | 1
@@ -1056,7 +1058,6 @@ Example/Forms/Docking/DockLayers.Designer.cs | source | DarkDropdownList | 1
 Example/Forms/Docking/DockLayers.Designer.cs | source | DarkListView | 1
 Example/Forms/Docking/DockLayers.Designer.cs | source | Form | 1
 Example/Forms/Docking/DockLayers.Designer.cs | this.AutoScaleDimensions | Mapped | 1
-Example/Forms/Docking/DockLayers.Designer.cs | this.AutoScaleMode | Mapped | 1
 Example/Forms/Docking/DockLayers.Designer.cs | this.Controls.Add | Mapped | 2
 Example/Forms/Docking/DockLayers.Designer.cs | this.DefaultDockArea | Mapped | 1
 Example/Forms/Docking/DockLayers.Designer.cs | this.DockText | Mapped | 1
@@ -1084,18 +1085,18 @@ Example/Forms/Docking/DockLayers.Designer.cs | this.lstLayers.ShowIcons | Mapped
 Example/Forms/Docking/DockLayers.Designer.cs | this.lstLayers.Size | Mapped | 1
 Example/Forms/Docking/DockLayers.Designer.cs | this.lstLayers.TabIndex | Mapped | 1
 Example/Forms/Docking/DockLayers.Designer.cs | this.lstLayers.Text | Mapped | 1
-Example/Forms/Docking/DockProject.Designer.cs | CS1061 | NeedsAttention | 4
+Example/Forms/Docking/DockProject.Designer.cs | CS1061 | NeedsAttention | 3
 Example/Forms/Docking/DockProject.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockProject.Designer.cs | Font | Adjusted | 1
 Example/Forms/Docking/DockProject.Designer.cs | Form.Font | Convert | 1
 Example/Forms/Docking/DockProject.Designer.cs | Form.Name | Same | 1
 Example/Forms/Docking/DockProject.Designer.cs | Form.Size | Same | 1
+Example/Forms/Docking/DockProject.Designer.cs | UserControl.AutoScaleMode | Adjusted | 1
 Example/Forms/Docking/DockProject.Designer.cs | component | DarkTreeView | 1
 Example/Forms/Docking/DockProject.Designer.cs | placeholder | DarkTreeView | 1
 Example/Forms/Docking/DockProject.Designer.cs | source | DarkTreeView | 1
 Example/Forms/Docking/DockProject.Designer.cs | source | Form | 1
 Example/Forms/Docking/DockProject.Designer.cs | this.AutoScaleDimensions | Mapped | 1
-Example/Forms/Docking/DockProject.Designer.cs | this.AutoScaleMode | Mapped | 1
 Example/Forms/Docking/DockProject.Designer.cs | this.Controls.Add | Mapped | 1
 Example/Forms/Docking/DockProject.Designer.cs | this.DefaultDockArea | Mapped | 1
 Example/Forms/Docking/DockProject.Designer.cs | this.DockText | Mapped | 1
@@ -1117,7 +1118,7 @@ Example/Forms/Docking/DockProject.Designer.cs | this.treeProject.ShowIcons | Map
 Example/Forms/Docking/DockProject.Designer.cs | this.treeProject.Size | Mapped | 1
 Example/Forms/Docking/DockProject.Designer.cs | this.treeProject.TabIndex | Mapped | 1
 Example/Forms/Docking/DockProject.Designer.cs | this.treeProject.Text | Mapped | 1
-Example/Forms/Docking/DockProperties.Designer.cs | CS1061 | NeedsAttention | 4
+Example/Forms/Docking/DockProperties.Designer.cs | CS1061 | NeedsAttention | 3
 Example/Forms/Docking/DockProperties.Designer.cs | Dispose | Adjusted | 1
 Example/Forms/Docking/DockProperties.Designer.cs | Font | Adjusted | 1
 Example/Forms/Docking/DockProperties.Designer.cs | Form.Font | Convert | 1
@@ -1130,6 +1131,7 @@ Example/Forms/Docking/DockProperties.Designer.cs | Panel.Name | Same | 4
 Example/Forms/Docking/DockProperties.Designer.cs | Panel.Padding | Same | 4
 Example/Forms/Docking/DockProperties.Designer.cs | Panel.Size | Same | 4
 Example/Forms/Docking/DockProperties.Designer.cs | Panel.TabIndex | Same | 4
+Example/Forms/Docking/DockProperties.Designer.cs | UserControl.AutoScaleMode | Adjusted | 1
 Example/Forms/Docking/DockProperties.Designer.cs | cmbList (DarkUI.Controls.DarkDropdownList) | NeedsAttention | 1
 Example/Forms/Docking/DockProperties.Designer.cs | component | DarkCheckBox | 3
 Example/Forms/Docking/DockProperties.Designer.cs | component | DarkDropdownList | 1
@@ -1160,7 +1162,6 @@ Example/Forms/Docking/DockProperties.Designer.cs | source | DarkTitle | 3
 Example/Forms/Docking/DockProperties.Designer.cs | source | Form | 1
 Example/Forms/Docking/DockProperties.Designer.cs | source | Panel | 4
 Example/Forms/Docking/DockProperties.Designer.cs | this.AutoScaleDimensions | Mapped | 1
-Example/Forms/Docking/DockProperties.Designer.cs | this.AutoScaleMode | Mapped | 1
 Example/Forms/Docking/DockProperties.Designer.cs | this.Controls.Add | Mapped | 2
 Example/Forms/Docking/DockProperties.Designer.cs | this.DefaultDockArea | Mapped | 1
 Example/Forms/Docking/DockProperties.Designer.cs | this.DockText | Mapped | 1

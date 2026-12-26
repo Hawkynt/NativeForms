@@ -27,7 +27,7 @@ CustomControlProject.csproj | build | Succeeded | 1
 CustomControlProject.csproj | forms | 3 | 1
 Form1.Designer.cs | AutoScaleDimensions | Mapped | 1
 Form1.Designer.cs | AutoScaleMode | Mapped | 1
-Form1.Designer.cs | CS1061 | NeedsAttention | 1
+Form1.Designer.cs | Button.UseVisualStyleBackColor | Adjusted | 1
 Form1.Designer.cs | ClientSize | Mapped | 1
 Form1.Designer.cs | Controls.Add | Mapped | 1
 Form1.Designer.cs | Dispose | Adjusted | 1
@@ -47,7 +47,6 @@ Form1.Designer.cs | customControl11.Name | Mapped | 1
 Form1.Designer.cs | customControl11.Size | Mapped | 1
 Form1.Designer.cs | customControl11.TabIndex | Mapped | 1
 Form1.Designer.cs | customControl11.Text | Mapped | 1
-Form1.Designer.cs | customControl11.UseVisualStyleBackColor | Mapped | 1
 Form1.Designer.cs | placeholder | CustomControl1 | 1
 Form1.Designer.cs | source | CustomControl1 | 1
 Form1.Designer.cs | source | Form | 1

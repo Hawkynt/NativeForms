@@ -3843,7 +3843,7 @@ RichTextBoxes.cs | CS0227 | NeedsAttention | 1
 RichTextBoxes.cs | CS0246 | NeedsAttention | 10
 RichTextBoxes.cs | CS1061 | NeedsAttention | 9
 RichTextBoxes.cs | DesignerCategory | Adjusted | 1
-ScalingBeforeChanges.Designer.cs | CS1061 | NeedsAttention | 1
+ScalingBeforeChanges.Designer.cs | CheckBox.UseVisualStyleBackColor | Adjusted | 1
 ScalingBeforeChanges.Designer.cs | Dispose | Adjusted | 1
 ScalingBeforeChanges.Designer.cs | Form.AutoScaleDimensions | Same | 1
 ScalingBeforeChanges.Designer.cs | Form.AutoScaleMode | Convert | 1
@@ -3870,7 +3870,6 @@ ScalingBeforeChanges.Designer.cs | this.checkBox1.Name | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.checkBox1.Size | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.checkBox1.TabIndex | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.checkBox1.Text | Mapped | 1
-ScalingBeforeChanges.Designer.cs | this.checkBox1.UseVisualStyleBackColor | Mapped | 1
 ScalingBeforeChanges.cs | CS0103 | NeedsAttention | 15
 ScalingBeforeChanges.cs | CS0246 | NeedsAttention | 18
 ScalingBeforeChanges.cs | CS1061 | NeedsAttention | 3
@@ -5351,14 +5350,13 @@ TreeViewTest.Designer.cs | this.treeView1.ShowNodeToolTips | Mapped | 1
 TreeViewTest.cs | DesignerCategory | Adjusted | 1
 TreeViewTest.resx | imageList1.ImageStream | Adjusted | 1
 UserControls/UserControlWithFontNameEditor.cs | Browsable | Adjusted | 8
-UserControls/UserControlWithFontNameEditor.cs | CS0118 | NeedsAttention | 1
 UserControls/UserControlWithFontNameEditor.cs | CS0579 | NeedsAttention | 16
 UserControls/UserControlWithFontNameEditor.cs | Category | Adjusted | 8
 UserControls/UserControlWithFontNameEditor.cs | DesignerCategory | Adjusted | 1
 UserControls/UserControlWithFontNameEditor.cs | DesignerSerializationVisibility | Adjusted | 8
 UserControls/UserControlWithFontNameEditor.cs | Editor | NeedsAttention | 8
+UserControls/UserControlWithFontNameEditor.cs | UserControl.AutoScaleMode | Adjusted | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | Browsable | Adjusted | 1
-UserControls/UserControlWithObjectCollectionEditor.cs | CS0118 | NeedsAttention | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | CS0246 | NeedsAttention | 6
 UserControls/UserControlWithObjectCollectionEditor.cs | CS0579 | NeedsAttention | 2
 UserControls/UserControlWithObjectCollectionEditor.cs | Category | Adjusted | 1
@@ -5366,6 +5364,7 @@ UserControls/UserControlWithObjectCollectionEditor.cs | DesignerCategory | Adjus
 UserControls/UserControlWithObjectCollectionEditor.cs | DesignerSerializationVisibility | Adjusted | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | Editor | NeedsAttention | 1
 UserControls/UserControlWithObjectCollectionEditor.cs | TypeConverter | NeedsAttention | 1
+UserControls/UserControlWithObjectCollectionEditor.cs | UserControl.AutoScaleMode | Adjusted | 1
 VisualStylesButtons.cs | CS0103 | NeedsAttention | 10
 VisualStylesButtons.cs | CS0117 | NeedsAttention | 5
 VisualStylesButtons.cs | CS0123 | NeedsAttention | 3

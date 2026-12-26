@@ -22,8 +22,9 @@ Icons.resx | Copy.16.16 | Adjusted | 1
 Icons.resx | Editor.16.16 | Adjusted | 1
 Icons.resx | QuestionMark.16.16 | Adjusted | 1
 Main.Designer.cs | AnySecret (ExtraBlack.ExtraBlackTextbox) | NeedsAttention | 1
+Main.Designer.cs | Button.UseVisualStyleBackColor | Adjusted | 3
 Main.Designer.cs | CS0234 | NeedsAttention | 3
-Main.Designer.cs | CS1061 | NeedsAttention | 4
+Main.Designer.cs | CheckBox.UseVisualStyleBackColor | Adjusted | 1
 Main.Designer.cs | CopyResult (ExtraBlack.ExtraBlackButton) | NeedsAttention | 1
 Main.Designer.cs | Dispose(bool) | Adjusted | 1
 Main.Designer.cs | FlatAppearance | Adjusted | 6
@@ -116,7 +117,6 @@ Main.Designer.cs | this.CopyResult.Margin | Mapped | 1
 Main.Designer.cs | this.CopyResult.Name | Mapped | 1
 Main.Designer.cs | this.CopyResult.Size | Mapped | 1
 Main.Designer.cs | this.CopyResult.TabIndex | Mapped | 1
-Main.Designer.cs | this.CopyResult.UseVisualStyleBackColor | Mapped | 1
 Main.Designer.cs | this.Font | Mapped | 1
 Main.Designer.cs | this.ForeColor | Mapped | 1
 Main.Designer.cs | this.GHLbl | Mapped | 1
@@ -161,7 +161,6 @@ Main.Designer.cs | this.Generate.Name | Mapped | 1
 Main.Designer.cs | this.Generate.Size | Mapped | 1
 Main.Designer.cs | this.Generate.TabIndex | Mapped | 1
 Main.Designer.cs | this.Generate.Text | Mapped | 1
-Main.Designer.cs | this.Generate.UseVisualStyleBackColor | Mapped | 1
 Main.Designer.cs | this.Label2 | Mapped | 1
 Main.Designer.cs | this.Label2.Font | Mapped | 1
 Main.Designer.cs | this.Label2.ForeColor | Mapped | 1
@@ -309,7 +308,6 @@ Main.Designer.cs | this.ShowMessage.Margin | Mapped | 1
 Main.Designer.cs | this.ShowMessage.Name | Mapped | 1
 Main.Designer.cs | this.ShowMessage.Size | Mapped | 1
 Main.Designer.cs | this.ShowMessage.TabIndex | Mapped | 1
-Main.Designer.cs | this.ShowMessage.UseVisualStyleBackColor | Mapped | 1
 Main.Designer.cs | this.StartPosition | Mapped | 1
 Main.Designer.cs | this.SubTextAnySecretLbl | Mapped | 1
 Main.Designer.cs | this.SubTextAnySecretLbl.Anchor | Mapped | 1
@@ -376,7 +374,6 @@ Main.Designer.cs | this.captureProtection.Name | Mapped | 1
 Main.Designer.cs | this.captureProtection.Size | Mapped | 1
 Main.Designer.cs | this.captureProtection.TabIndex | Mapped | 1
 Main.Designer.cs | this.captureProtection.Text | Mapped | 1
-Main.Designer.cs | this.captureProtection.UseVisualStyleBackColor | Mapped | 1
 Main.cs | CS1061 | NeedsAttention | 5
 Main.cs | CS1503 | NeedsAttention | 5
 Main.cs | System.Windows.Forms | Adjusted | 1

@@ -15,7 +15,7 @@ FastColoredTextBox/AutocompleteMenu.cs | CS0117 | NeedsAttention | 3
 FastColoredTextBox/AutocompleteMenu.cs | CS0118 | NeedsAttention | 1
 FastColoredTextBox/AutocompleteMenu.cs | CS0200 | NeedsAttention | 1
 FastColoredTextBox/AutocompleteMenu.cs | CS0246 | NeedsAttention | 1
-FastColoredTextBox/AutocompleteMenu.cs | CS1061 | NeedsAttention | 30
+FastColoredTextBox/AutocompleteMenu.cs | CS1061 | NeedsAttention | 28
 FastColoredTextBox/AutocompleteMenu.cs | CS1501 | NeedsAttention | 1
 FastColoredTextBox/AutocompleteMenu.cs | DefaultValue | Adjusted | 2
 FastColoredTextBox/AutocompleteMenu.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 5
@@ -26,6 +26,7 @@ FastColoredTextBox/AutocompleteMenu.cs | OnPaint | NeedsAttention | 1
 FastColoredTextBox/AutocompleteMenu.cs | ProcessCmdKey | NeedsAttention | 1
 FastColoredTextBox/AutocompleteMenu.cs | SetStyle | Adjusted | 1
 FastColoredTextBox/AutocompleteMenu.cs | System.Windows.Forms | Adjusted | 1
+FastColoredTextBox/AutocompleteMenu.cs | ToolTip.ShowAlways | Adjusted | 2
 FastColoredTextBox/AutocompleteMenu.cs | ToolboxItem | Adjusted | 1
 FastColoredTextBox/Bookmarks.cs | CS0021 | NeedsAttention | 2
 FastColoredTextBox/Bookmarks.cs | CS1061 | NeedsAttention | 7
@@ -4856,11 +4857,12 @@ Tester/PowerfulCSharpEditor.cs | CS0117 | NeedsAttention | 1
 Tester/PowerfulCSharpEditor.cs | CS0120 | NeedsAttention | 8
 Tester/PowerfulCSharpEditor.cs | CS0246 | NeedsAttention | 40
 Tester/PowerfulCSharpEditor.cs | CS0815 | NeedsAttention | 1
-Tester/PowerfulCSharpEditor.cs | CS1061 | NeedsAttention | 49
+Tester/PowerfulCSharpEditor.cs | CS1061 | NeedsAttention | 48
 Tester/PowerfulCSharpEditor.cs | CS1503 | NeedsAttention | 3
 Tester/PowerfulCSharpEditor.cs | CS1729 | NeedsAttention | 3
 Tester/PowerfulCSharpEditor.cs | CurrentLineColor | Adjusted | 3
 Tester/PowerfulCSharpEditor.cs | Draw | NeedsAttention | 1
+Tester/PowerfulCSharpEditor.cs | FastColoredTextBox.BorderStyle | Adjusted | 1
 Tester/PowerfulCSharpEditor.cs | FastColoredTextBoxNS | Adjusted | 1
 Tester/PowerfulCSharpEditor.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 20
 Tester/PowerfulCSharpEditor.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 2
@@ -4887,8 +4889,10 @@ Tester/PowerfulCSharpEditor.resx | printToolStripButton.Image | Adjusted | 1
 Tester/PowerfulCSharpEditor.resx | saveToolStripButton.Image | Adjusted | 1
 Tester/PowerfulSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctb)).BeginInit | Mapped | 1
 Tester/PowerfulSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctb)).EndInit | Mapped | 1
-Tester/PowerfulSample.Designer.cs | CS1061 | NeedsAttention | 20
+Tester/PowerfulSample.Designer.cs | CS1061 | NeedsAttention | 18
 Tester/PowerfulSample.Designer.cs | Dispose | Adjusted | 1
+Tester/PowerfulSample.Designer.cs | FastColoredTextBox.BorderStyle | Adjusted | 1
+Tester/PowerfulSample.Designer.cs | FastColoredTextBox.ImeMode | Adjusted | 1
 Tester/PowerfulSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 Tester/PowerfulSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 Tester/PowerfulSample.Designer.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
@@ -5009,7 +5013,6 @@ Tester/PowerfulSample.Designer.cs | this.fctb.AutoIndentExistingLines | Mapped |
 Tester/PowerfulSample.Designer.cs | this.fctb.AutoIndentNeeded | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.BackBrush | Mapped | 1
-Tester/PowerfulSample.Designer.cs | this.fctb.BorderStyle | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.CharHeight | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.CharWidth | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.Cursor | Mapped | 1
@@ -5020,7 +5023,6 @@ Tester/PowerfulSample.Designer.cs | this.fctb.DelayedTextChangedInterval | Mappe
 Tester/PowerfulSample.Designer.cs | this.fctb.DisabledColor | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.Dock | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.Font | Mapped | 1
-Tester/PowerfulSample.Designer.cs | this.fctb.ImeMode | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.IsReplaceMode | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.Location | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.fctb.Name | Mapped | 1
@@ -6395,8 +6397,9 @@ TesterVB/ConsoleTextBox.cs | CS0246 | NeedsAttention | 1
 TesterVB/ConsoleTextBox.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/ConsoleTextBox.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 1
 TesterVB/ConsoleTextBox.cs | System.Windows.Forms | Adjusted | 1
-TesterVB/CustomFoldingSample.Designer.cs | CS1061 | NeedsAttention | 8
+TesterVB/CustomFoldingSample.Designer.cs | CS1061 | NeedsAttention | 7
 TesterVB/CustomFoldingSample.Designer.cs | Dispose | Adjusted | 1
+TesterVB/CustomFoldingSample.Designer.cs | FastColoredTextBox.BorderStyle | Adjusted | 1
 TesterVB/CustomFoldingSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/CustomFoldingSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/CustomFoldingSample.Designer.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
@@ -6424,7 +6427,6 @@ TesterVB/CustomFoldingSample.Designer.cs | this.fctb | Mapped | 1
 TesterVB/CustomFoldingSample.Designer.cs | this.fctb.AutoIndentNeeded | Mapped | 1
 TesterVB/CustomFoldingSample.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
 TesterVB/CustomFoldingSample.Designer.cs | this.fctb.BackBrush | Mapped | 1
-TesterVB/CustomFoldingSample.Designer.cs | this.fctb.BorderStyle | Mapped | 1
 TesterVB/CustomFoldingSample.Designer.cs | this.fctb.Cursor | Mapped | 1
 TesterVB/CustomFoldingSample.Designer.cs | this.fctb.DisabledColor | Mapped | 1
 TesterVB/CustomFoldingSample.Designer.cs | this.fctb.Dock | Mapped | 1
@@ -6456,8 +6458,9 @@ TesterVB/CustomFoldingSample.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/CustomStyleSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.fctb).BeginInit | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.fctb).EndInit | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | AutoIndent | Adjusted | 1
-TesterVB/CustomStyleSample.Designer.cs | CS1061 | NeedsAttention | 11
+TesterVB/CustomStyleSample.Designer.cs | CS1061 | NeedsAttention | 10
 TesterVB/CustomStyleSample.Designer.cs | Dispose | Adjusted | 1
+TesterVB/CustomStyleSample.Designer.cs | FastColoredTextBox.BorderStyle | Adjusted | 1
 TesterVB/CustomStyleSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/CustomStyleSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/CustomStyleSample.Designer.cs | Font | Adjusted | 3
@@ -6491,7 +6494,6 @@ TesterVB/CustomStyleSample.Designer.cs | this.fctb.AllowDrop | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | this.fctb.AutoIndent | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | this.fctb.BackBrush | Mapped | 1
-TesterVB/CustomStyleSample.Designer.cs | this.fctb.BorderStyle | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | this.fctb.Cursor | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | this.fctb.DisabledColor | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | this.fctb.Dock | Mapped | 1
@@ -6526,8 +6528,9 @@ TesterVB/CustomStyleSample.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/CustomStyleSample.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 TesterVB/CustomStyleSample.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/CustomStyleSample.vb | fctb.TextChanged | Adjusted | 1
-TesterVB/DynamicSyntaxHighlighting.Designer.cs | CS1061 | NeedsAttention | 9
+TesterVB/DynamicSyntaxHighlighting.Designer.cs | CS1061 | NeedsAttention | 8
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | Dispose | Adjusted | 1
+TesterVB/DynamicSyntaxHighlighting.Designer.cs | FastColoredTextBox.BorderStyle | Adjusted | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
@@ -6553,7 +6556,6 @@ TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.Text | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.fctb | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.fctb.BackBrush | Mapped | 1
-TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.fctb.BorderStyle | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.fctb.Cursor | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.fctb.DelayedTextChangedInterval | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.fctb.DisabledColor | Mapped | 1
@@ -6630,8 +6632,10 @@ TesterVB/GifImageStyle.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/GifImageStyle.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/GifImageStyle.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/IMEsample.Designer.cs | AutoIndent | Adjusted | 1
-TesterVB/IMEsample.Designer.cs | CS1061 | NeedsAttention | 5
+TesterVB/IMEsample.Designer.cs | CS1061 | NeedsAttention | 3
 TesterVB/IMEsample.Designer.cs | Dispose | Adjusted | 1
+TesterVB/IMEsample.Designer.cs | FastColoredTextBox.BorderStyle | Adjusted | 1
+TesterVB/IMEsample.Designer.cs | FastColoredTextBox.ImeMode | Adjusted | 1
 TesterVB/IMEsample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/IMEsample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/IMEsample.Designer.cs | Font | Adjusted | 4
@@ -6655,11 +6659,9 @@ TesterVB/IMEsample.Designer.cs | this.Text | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.fctb | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.fctb.AutoIndent | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
-TesterVB/IMEsample.Designer.cs | this.fctb.BorderStyle | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.fctb.Cursor | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.fctb.Dock | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.fctb.Font | Mapped | 1
-TesterVB/IMEsample.Designer.cs | this.fctb.ImeMode | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.fctb.LeftBracket | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.fctb.Location | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.fctb.Name | Mapped | 1
@@ -7052,9 +7054,9 @@ TesterVB/MainForm.Designer.cs | this.label8.TabIndex | Mapped | 1
 TesterVB/MainForm.Designer.cs | this.label8.Text | Mapped | 1
 TesterVB/MainForm.Designer.cs | this.label8.TextAlign | Mapped | 1
 TesterVB/MainForm.Designer.vb | MainForm() | Adjusted | 1
+TesterVB/MainForm.cs | Button.UseVisualStyleBackColor | Adjusted | 22
 TesterVB/MainForm.cs | CS0751 | NeedsAttention | 1
 TesterVB/MainForm.cs | CS0759 | NeedsAttention | 1
-TesterVB/MainForm.cs | CS1061 | NeedsAttention | 22
 TesterVB/MainForm.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/MainForm.vb | button1.Click | Adjusted | 1
 TesterVB/MainForm.vb | button10.Click | Adjusted | 1
@@ -7979,8 +7981,9 @@ TesterVB/Program.cs | Application.Run | Adjusted | 1
 TesterVB/Program.cs | EnableVisualStyles | Adjusted | 1
 TesterVB/Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
 TesterVB/Program.cs | System.Windows.Forms | Adjusted | 1
-TesterVB/SimplestCodeFoldingSample.Designer.cs | CS1061 | NeedsAttention | 8
+TesterVB/SimplestCodeFoldingSample.Designer.cs | CS1061 | NeedsAttention | 7
 TesterVB/SimplestCodeFoldingSample.Designer.cs | Dispose | Adjusted | 1
+TesterVB/SimplestCodeFoldingSample.Designer.cs | FastColoredTextBox.BorderStyle | Adjusted | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/SimplestCodeFoldingSample.Designer.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
@@ -8006,7 +8009,6 @@ TesterVB/SimplestCodeFoldingSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | this.fctb | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | this.fctb.BackBrush | Mapped | 1
-TesterVB/SimplestCodeFoldingSample.Designer.cs | this.fctb.BorderStyle | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | this.fctb.Cursor | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | this.fctb.DisabledColor | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | this.fctb.Dock | Mapped | 1
@@ -8322,8 +8324,9 @@ TesterVB/TooltipSample.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/TooltipSample.cs | System.Windows.Forms | Adjusted | 1
 TesterVB/TooltipSample.cs | TooltipSample | Adjusted | 1
 TesterVB/TooltipSample.vb | fctb.ToolTipNeeded | Adjusted | 1
-TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | CS1061 | NeedsAttention | 8
+TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | CS1061 | NeedsAttention | 7
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | Dispose | Adjusted | 1
+TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | FastColoredTextBox.BorderStyle | Adjusted | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | Font | Adjusted | 3
@@ -8348,7 +8351,6 @@ TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.fctb | Mapped | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.fctb.BackBrush | Mapped | 1
-TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.fctb.BorderStyle | Mapped | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.fctb.Cursor | Mapped | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.fctb.DelayedEventsInterval | Mapped | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.fctb.DisabledColor | Mapped | 1
