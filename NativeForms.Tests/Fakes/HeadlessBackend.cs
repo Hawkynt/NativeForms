@@ -1718,6 +1718,11 @@ internal class HeadlessCanvasPeer : HeadlessPeer, ICanvasPeer, IFileDragSourcePe
   /// <summary>The platform takes the mouse away mid-press, as another window capturing it would.</summary>
   public void RaiseCaptureLost() => this.CaptureLost?.Invoke(this, EventArgs.Empty);
 
+  /// <summary>How often the control gave the press's capture up (<see cref="Control.Capture"/> set to false).</summary>
+  public int CaptureReleases { get; private set; }
+
+  public void ReleaseCapture() => ++this.CaptureReleases;
+
   /// <summary>Every region passed to <see cref="Invalidate(Rectangle)"/>, in order.</summary>
   public List<Rectangle> InvalidatedRegions { get; } = [];
 

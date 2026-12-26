@@ -55,19 +55,19 @@ internal sealed partial class WinFormsMappingTests {
   [Test]
   public void Given_AMissingMemberThatGetsAMappingRow_Then_ItsStatusFlipsAndTheTotalsMove() {
     var control = Mapping.FindType("Control")!;
-    var withCapture = new WinFormsMapping(1, [
+    var withTarget = new WinFormsMapping(1, [
       .. Mapping.Types.Where(t => t != control),
-      control with { Properties = [.. control.Properties, new("Capture", WinFormsMemberKind.Compat, "Capture")] },
+      control with { Properties = [.. control.Properties, new("WindowTarget", WinFormsMemberKind.Compat, "WindowTarget")] },
     ], Mapping.Enums);
-    var after = Classify(withCapture, GdiPlusMapping.Default, WinFormsReference.Instance);
+    var after = Classify(withTarget, GdiPlusMapping.Default, WinFormsReference.Instance);
     var (was, now) = (Measure(Api), Measure(after));
 
     var improvement = Compare(was, now);
     Assert.Multiple(() => {
-      Assert.That(RowOf(Api, Forms + "Control", "Capture").Status, Is.EqualTo(Status.Missing));
-      Assert.That(RowOf(after, Forms + "Control", "Capture"), Is.EqualTo(new Row(Forms + "Control", "Capture", Status.Mapped, "from `Hawkynt.NativeForms.WinForms`")));
+      Assert.That(RowOf(Api, Forms + "Control", "WindowTarget").Status, Is.EqualTo(Status.Missing));
+      Assert.That(RowOf(after, Forms + "Control", "WindowTarget"), Is.EqualTo(new Row(Forms + "Control", "WindowTarget", Status.Mapped, "from `Hawkynt.NativeForms.WinForms`")));
       Assert.That(improvement.Worse, Is.Empty);
-      Assert.That(improvement.Better, Is.EqualTo(new[] { $"member {Forms}Control.Capture: missing → mapped or rewritten" }));
+      Assert.That(improvement.Better, Is.EqualTo(new[] { $"member {Forms}Control.WindowTarget: missing → mapped or rewritten" }));
       Assert.That(improvement.Counts, Is.EquivalentTo(new[] {
         $"members mapped: {was.Counts["members mapped"]} → {was.Counts["members mapped"] + 1}",
         $"members missing: {was.Counts["members missing"]} → {was.Counts["members missing"] - 1}",

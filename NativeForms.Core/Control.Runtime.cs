@@ -97,6 +97,33 @@ public abstract partial class Control {
     }
   }
 
+  /// <summary>
+  /// Whether the control holds the mouse, as <c>System.Windows.Forms.Control.Capture</c>: an owner-drawn control
+  /// captures it with a button press on it and lets go on the release, so this reads <see langword="true"/> in
+  /// between. Setting <see langword="false"/> gives it up there and then (raising <see cref="MouseCaptureChanged"/>),
+  /// and the release that follows is no click. Setting <see langword="true"/> asks for nothing more: the press
+  /// already holds the mouse, and the toolkit takes no capture without one.
+  /// </summary>
+  /// <remarks>
+  /// Win32 releases the window's capture; GTK and Cocoa keep the press's implicit grab until the button goes up, so
+  /// the moves still arrive. A native widget (a native button, a text box) keeps its own capture and reads
+  /// <see langword="false"/>.
+  /// </remarks>
+  [DesignerBrowsable(false)]
+  public bool Capture {
+    get => this.HasMouseCapture;
+    set {
+      if (!value)
+        this.ReleaseMouseCapture();
+    }
+  }
+
+  /// <summary>Whether the control holds the mouse; see <see cref="Capture"/>.</summary>
+  private protected virtual bool HasMouseCapture => false;
+
+  /// <summary>Gives the mouse up; see <see cref="Capture"/>.</summary>
+  private protected virtual void ReleaseMouseCapture() { }
+
   /// <summary>The topmost child whose bounds contain <paramref name="point"/> (in this control's client coordinates), or <see langword="null"/>.</summary>
   public Control? GetChildAtPoint(Point point) => this.GetChildAtPoint(point, GetChildAtPointSkip.None);
 

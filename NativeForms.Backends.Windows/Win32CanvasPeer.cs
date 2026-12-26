@@ -137,6 +137,12 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
     }
   }
 
+  /// <inheritdoc/>
+  public void ReleaseCapture() {
+    if (this.Handle != 0 && NativeMethods.GetCapture() == this.Handle)
+      this.ReleaseCaptureAfterRelease();
+  }
+
   /// <summary>Whether this canvas is giving the capture up itself, so its <c>WM_CAPTURECHANGED</c> is no loss.</summary>
   private bool _releasingCapture;
 
