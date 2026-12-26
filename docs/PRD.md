@@ -1190,7 +1190,8 @@ strategy (may differ per platform; note exceptions inline).
         window); [x] frozen columns (leading pinned run over a clipped scrolled run), [x] frozen rows
         (#450: `DataGridViewRow.Frozen` pins the leading display rows; `DataGridViewFrozenRowsTests`), [x] WinForms'
         cell-valued virtual mode (#450: `CellValueNeeded`, `CellValuePushed`, `NewRowNeeded`; a million rows scrolled to
-        the end ask for the visible rows only and repaint without allocating; `DataGridViewVirtualCellsTests`)
+        the end ask for the visible rows only and repaint without allocating; combo and domain cells edit there, #715;
+        `DataGridViewVirtualCellsTests`)
   - [~] [x] `DataSource`/`ObservableList<object?>` one-way binding via reflection-free `ValueSelector`,
         [x] cell editing (hosted editors, F2/double-click/typing, commit/cancel semantics incl.
         scroll-out commit), [x] validation (`CellValidating` veto) done; [x] formatting beyond

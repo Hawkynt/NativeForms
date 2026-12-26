@@ -115,6 +115,45 @@ internal sealed class DataGridViewVirtualCellsTests {
   }
 
   [Test]
+  public void A_combo_cell_edits_and_pushes_the_picked_choice() {
+    var store = new Dictionary<(int, int), object?>();
+    var grid = MakeGrid(store);
+    grid.Columns[1].Kind = DataGridViewColumnKind.ComboBox;
+    grid.Columns[1].Items.AddRange(["Red", "Green", "Blue"]);
+    var canvas = Realize(grid);
+    grid.CurrentCell = grid[1, 3];
+
+    var began = grid.BeginEdit(3, 1);
+    canvas.RaiseKeyDown(Keys.Down);
+    canvas.RaiseKeyDown(Keys.Enter);
+
+    Assert.Multiple(() => {
+      Assert.That(began, Is.True, "a virtual combo cell edits");
+      Assert.That(store[(1, 3)], Is.EqualTo("Red"));
+      Assert.That(grid.IsEditing, Is.False);
+    });
+  }
+
+  [Test]
+  public void A_domain_cell_edits_and_pushes_the_typed_choice() {
+    var store = new Dictionary<(int, int), object?>();
+    var grid = MakeGrid(store);
+    grid.Columns[1].Kind = DataGridViewColumnKind.DomainUpDown;
+    grid.Columns[1].Items.AddRange(["Red", "Green", "Blue"]);
+    Realize(grid);
+
+    var began = grid.BeginEdit(3, 1);
+    grid.EditingControl!.Text = "Green";
+    var committed = grid.CommitEdit();
+
+    Assert.Multiple(() => {
+      Assert.That(began, Is.True);
+      Assert.That(committed, Is.True);
+      Assert.That(store[(1, 3)], Is.EqualTo("Green"));
+    });
+  }
+
+  [Test]
   public void Setting_a_cell_value_pushes_it() {
     var store = new Dictionary<(int, int), object?>();
     var grid = MakeGrid(store);
