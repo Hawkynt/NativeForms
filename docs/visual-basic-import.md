@@ -57,7 +57,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | Function name assigned as result | local `result`, returned at the end and by `Exit Function` |
 | `Static` local | private field named after the method (reported) |
 | `Dim a(5)` (upper bound) | `new T[6]` |
-| `ReDim`, `ReDim Preserve` | new array, `Array.Resize` |
+| `ReDim`, `ReDim Preserve` | new array, `Array.Resize`; a multi-dimensional `ReDim Preserve` calls `Utils.CopyArray` as the Visual Basic compiler does (only the last dimension may change) |
 | `For … Step`, `For Each`, `Do While/Until … Loop`, `Do … Loop While/Until`, `While` | `for` (bounds and step evaluated once), `foreach`, `while`, `do … while` |
 | `Exit For/Do/While/Select`, `Continue For/Do/While` | `break`, `continue`, or `goto` to a label for an outer loop |
 | `Select Case` with constants, ranges `1 To 5`, `Is > 100` | `switch` with patterns; otherwise an `if` chain |
@@ -126,7 +126,7 @@ name the `.vb` line it came from as `convertedFrom`.
 - **XML literals**, XML axis properties and `Imports <xmlns:…>`: no C# counterpart; kept as Visual Basic.
 - **Arrays with a lower bound** other than 0 (`Dim a(1 To 3)`): Visual Basic .NET rejects them (BC32059), so
   such a line is Visual Basic 6 code that never compiled; it is kept as Visual Basic and reported. `0 To n`
-  converts. `ReDim Preserve` of a multi-dimensional array: kept as Visual Basic.
+  converts.
 - **`End`** becomes `Application.Exit()` then `Environment.Exit(0)`: the open forms close first, so their `FormClosing` and `FormClosed` handlers run; the process then ends even when a form cancelled, and as in Visual Basic the `Finally` blocks of the methods still running do not run.
 - **`Option Explicit Off`**: undeclared variables need declarations.
 - **`My` members** with no counterpart (`My.Computer.Network.DownloadFile`, `My.Computer.Audio`, …) stay as

@@ -3869,6 +3869,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Visual Basic `MsgBox` with the style as a number converts (#620): `MsgBox("x", 4 + 32)` or `&H40` becomes
       `MessageBox.Show` with the buttons and icon those flags name; a flag `MessageBox` lacks keeps the reported
       `Interaction.MsgBox` with the number cast, so it compiles (`VbConversionTests`; corpus `passbycode-vb`).
+- [x] Visual Basic `ReDim Preserve` of a multi-dimensional array converts (#620): `Utils.CopyArray` into the new
+      array, as the Visual Basic compiler emits it, keeping the elements and refusing a change to any but the
+      last dimension at run time as Visual Basic does (`VbConversionTests`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
       a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
       (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime
