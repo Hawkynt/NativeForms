@@ -699,6 +699,8 @@ internal sealed partial class VbConverter {
   /// <param name="CharSet"><c>Ansi</c>, <c>Unicode</c> or <c>Auto</c>.</param>
   /// <param name="Declare">Whether it is a <c>Declare</c>, whose <c>ByVal String</c> Visual Basic passes as a buffer and <c>ByRef String</c> as a BSTR.</param>
   /// <param name="Unsupported">A setting a LibraryImport has no counterpart for, or <see langword="null"/>.</param>
+  /// <param name="ExactSpelling">Whether the entry point is looked up only as written, without an <c>A</c> or <c>W</c> suffix.</param>
+  /// <param name="SetLastError">Whether the runtime keeps the Win32 last error for <c>Marshal.GetLastPInvokeError</c>.</param>
   private sealed record PlatformInvoke(string Library, string? EntryPoint, string CharSet, bool ExactSpelling, bool SetLastError, bool Declare, string? Unsupported = null);
 
   /// <summary>The system libraries whose text functions come as an A and a W export, the names the runtime looked for.</summary>
@@ -754,6 +756,8 @@ internal sealed partial class VbConverter {
   /// What the generator cannot marshal stays a <c>[DllImport]</c>, reported.
   /// </summary>
   /// <param name="attribute">The <c>&lt;DllImport&gt;</c> the method was written with, or <see langword="null"/> for a <c>Declare</c>.</param>
+  /// <param name="method">The <c>Declare</c> or <c>&lt;DllImport&gt;</c> method.</param>
+  /// <param name="invoke">What it asks of the runtime.</param>
   private void Invoke(VbMethod method, PlatformInvoke invoke, VbAttribute? attribute) {
     this.Using("System.Runtime.InteropServices");
     foreach (var list in method.Attributes)
@@ -887,6 +891,7 @@ internal sealed partial class VbConverter {
 
   /// <summary>Whether the project type is an enum, or a structure whose instance fields are all blittable.</summary>
   /// <param name="seen">The structures whose fields are being checked, so a structure that contains itself is not.</param>
+  /// <param name="symbol">The project type.</param>
   private bool IsBlittable(VbTypeSymbol symbol, HashSet<VbTypeSymbol> seen) {
     if (symbol.Kind == "Enum")
       return true;

@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
 /// <c>WndProc</c> and <c>DefWndProc</c> on forms and native controls (#578): a backend offers a realized control's
-/// window messages, real ones on Win32 (<see cref="Control.OfferWindowMessage"/> with the window's default) and the
+/// window messages, real ones on Win32 (<see cref="Control.OfferWindowMessage(Control, ref Message, IWindowMessageDefault?)"/> with the window's default) and the
 /// synthesized input messages on GTK and Cocoa (<see cref="InputMessages"/>), and the override decides whether the
 /// default runs.
 /// </summary>

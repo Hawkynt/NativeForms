@@ -29,7 +29,7 @@ internal static class GeneratedDocument {
   internal static Mode ModeOf(string? assert, string? rewrite)
       => rewrite == "1" ? Mode.Rewrite : assert == "1" ? Mode.Assert : Mode.Regenerate;
 
-  /// <summary>Where a regenerating run writes <paramref name="relative"/>: under the test output folder.</summary>
+  /// <summary>Where a regenerating run writes a generated file: under the test output folder.</summary>
   internal static string OutputFolder => Path.Combine(TestContext.CurrentContext.WorkDirectory, "generated");
 
   /// <summary>Checks or refreshes <paramref name="relative"/> under <paramref name="root"/> in this run's mode.</summary>

@@ -27,7 +27,8 @@ public sealed partial class Win32DispatcherTests {
   private static T OnNewThread<T>(Func<T> body) {
     T result = default!;
     var thread = new Thread(() => result = body());
-    thread.SetApartmentState(ApartmentState.STA);
+    if (OperatingSystem.IsWindows())
+      thread.SetApartmentState(ApartmentState.STA);
     thread.Start();
     thread.Join();
     return result;

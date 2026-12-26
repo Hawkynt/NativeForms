@@ -66,6 +66,10 @@ internal sealed partial class VbConverter {
   /// other files need (default instances of forms); the second pass writes the text and reports.
   /// </summary>
   /// <param name="lines">Receives, for each line of the C#, the Visual Basic line it came from (0 for none).</param>
+  /// <param name="project">The project the file belongs to.</param>
+  /// <param name="file">The file to convert.</param>
+  /// <param name="report">Receives what was adjusted or kept; <see langword="null"/> in the first pass.</param>
+  /// <param name="constants">The conditional compilation constants.</param>
   internal static string Convert(VbProjectModel project, VbFile file, MigrationReport? report, IReadOnlyDictionary<string, object?> constants, List<int>? lines = null) {
     var converter = new VbConverter(project, file, report, constants);
     return converter.ConvertFile(lines);
