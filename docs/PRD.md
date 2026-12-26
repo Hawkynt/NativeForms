@@ -3813,6 +3813,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `Declare`'s `ByRef String`, structures with references) and settings it has no counterpart for
       (`CallingConvention`, …) keep a `static extern` `[DllImport]`, reported (`VbDeclareTests`,
       `VisualBasicImportTests`; corpus `passbycode-vb`).
+- [x] Visual Basic report locations (#620): an entry of a converted `.vb` file names its `.vb` line and the
+      line of the converted `.cs` file (`convertedTo`). The report window opens that line, because the `.vb`
+      file is gone. An entry of a converted `.cs` file names the `.vb` line it came from (`convertedFrom`).
+      The tags the converter writes per line follow the repair pass and the C# import through a Myers line
+      diff (`LineMatchTests`, `VisualBasicImportTests`, `MigrationReportWindowTests`,
+      `WinFormsFallbacksTests`).
 - [x] WinForms C# conversion (#238, #239). Read designer files and code-behind as a project, keep
       layout and scaling, wire events and components, map grid columns, bind typed source properties
       and register the backends at startup. Check the result with Roslyn and report unsupported APIs.

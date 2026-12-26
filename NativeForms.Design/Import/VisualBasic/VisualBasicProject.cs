@@ -38,7 +38,11 @@ internal sealed class VisualBasicProject {
   private readonly XNamespace _ns;
   private readonly bool _sdk;
 
-  private VisualBasicProject(string root, string project, MigrationReport report) {
+  /// <summary>The line maps of the converted files, by full <c>.cs</c> path.</summary>
+  private readonly Dictionary<string, VbLineMap> _maps;
+
+  private VisualBasicProject(string root, string project, MigrationReport report, Dictionary<string, VbLineMap> maps) {
+    _maps = maps;
     _root = root;
     _project = project;
     _path = Path.Combine(root, project);
@@ -53,14 +57,16 @@ internal sealed class VisualBasicProject {
   /// Converts every <c>.vbproj</c> of <paramref name="projects"/> in the staged folder and returns the list with their
   /// <c>.csproj</c> paths; solutions and project references in the stage follow the new names.
   /// </summary>
-  internal static List<string> ConvertAll(string root, IReadOnlyList<string> projects, MigrationReport report, CancellationToken token) {
+  /// <param name="maps">Receives, by full <c>.cs</c> path, which Visual Basic line each converted line came from.</param>
+  internal static List<string> ConvertAll(string root, IReadOnlyList<string> projects, MigrationReport report, CancellationToken token, Dictionary<string, VbLineMap>? maps = null) {
+    maps ??= new(ProjectImporter.Paths);
     var vb = projects.Where(IsVisualBasic).ToList();
     if (vb.Count == 0)
       return [.. projects];
     var sources = projects.Where(p => !IsVisualBasic(p)).ToList();
     foreach (var project in vb) {
       token.ThrowIfCancellationRequested();
-      new VisualBasicProject(root, project, report).Convert(sources, token);
+      new VisualBasicProject(root, project, report, maps).Convert(sources, token);
     }
     var renamed = projects.Select(p => IsVisualBasic(p) ? Path.ChangeExtension(p, ".csproj") : p).ToList();
     foreach (var project in renamed)
@@ -148,9 +154,14 @@ internal sealed class VisualBasicProject {
     foreach (var file in model.Files)
       VbConverter.Convert(model, file, null, constants);
     var output = new Dictionary<string, string>(ProjectImporter.Paths);
+    var maps = new Dictionary<string, VbLineMap>(ProjectImporter.Paths);
+    var first = _report.Items.Count;
     foreach (var file in model.Files) {
       token.ThrowIfCancellationRequested();
-      output[Path.ChangeExtension(Path.Combine(_root, file.Path), ".cs")] = VbConverter.Convert(model, file, _report, constants);
+      var path = Path.ChangeExtension(Path.Combine(_root, file.Path), ".cs");
+      var lines = new List<int>();
+      output[path] = VbConverter.Convert(model, file, _report, constants, lines);
+      maps[path] = new(file.Path, this.Relative(path), output[path], lines);
     }
 
     string? program = null;
@@ -163,6 +174,9 @@ internal sealed class VisualBasicProject {
       output[Path.Combine(myProject, "Settings.Designer.cs")] = SettingsDeclaration(rootNamespace);
 
     var repaired = VbSemanticRepair.Repair(output, this.References(otherProjects), _report, _root, token);
+    foreach (var (path, map) in maps)
+      _maps[path] = repaired.TryGetValue(path, out var text) && text != map.Text ? map.Through(text, out _) : map;
+    _report.Revise(first, item => Locate(item, _maps.Values));
     foreach (var (path, text) in repaired)
       File.WriteAllText(path, text, new UTF8Encoding(true));
     // The marshalling the LibraryImport generator writes for a Declare is unsafe code.
@@ -173,6 +187,50 @@ internal sealed class VisualBasicProject {
     if (File.Exists(myApp))
       File.Delete(myApp);
     this.WriteProject(program, generated, framework is not null, unsafeCode);
+  }
+
+  /// <summary>
+  /// An entry of a converted <c>.vb</c> file with the <c>.cs</c> line its code went to, and an entry of a converted
+  /// <c>.cs</c> file with the <c>.vb</c> line it came from (#620).
+  /// </summary>
+  internal static MigrationItem Locate(MigrationItem item, IEnumerable<VbLineMap> maps) {
+    foreach (var map in maps) {
+      if (ProjectImporter.Paths.Equals(item.File, map.VbFile))
+        return item with { ConvertedTo = VbLineMap.Place(map.CsFile, map.CSharpLineOf(item.Line)) };
+      if (ProjectImporter.Paths.Equals(item.File, map.CsFile) && item.Line > 0 && map.VbLineOf(item.Line) is > 0 and var line)
+        return item with { ConvertedFrom = VbLineMap.Place(map.VbFile, line) };
+    }
+    return item;
+  }
+
+  /// <summary>
+  /// After the C# import rewrote the converted files: carries the lines of the Visual Basic conversion's entries
+  /// (before <paramref name="converted"/>) over to the final files, and locates the C# import's entries of converted
+  /// files in the <c>.vb</c> files (#620).
+  /// </summary>
+  /// <returns>The maps of the final files.</returns>
+  internal static List<VbLineMap> Follow(MigrationReport report, int converted, IReadOnlyDictionary<string, VbLineMap> maps) {
+    var final = new List<(VbLineMap Map, int[]? Lines)>();
+    foreach (var (path, map) in maps)
+      if (!File.Exists(path))
+        final.Add((map, null));
+      else if (File.ReadAllText(path) is var text && text != map.Text)
+        final.Add((map.Through(text, out var lines), lines));
+      else
+        final.Add((map, null));
+    var index = 0;
+    report.Revise(0, item => {
+      if (index++ >= converted)
+        return Locate(item, final.Select(f => f.Map));
+      foreach (var (map, lines) in final) {
+        if (item.ConvertedTo is not null && ProjectImporter.Paths.Equals(item.File, map.VbFile))
+          return item with { ConvertedTo = VbLineMap.Place(map.CsFile, map.CSharpLineOf(item.Line)) };
+        if (lines is not null && ProjectImporter.Paths.Equals(item.File, map.CsFile) && item.Line > 0 && item.Line <= lines.Length)
+          return item with { Line = lines[item.Line - 1] + 1 };
+      }
+      return item;
+    });
+    return [.. final.Select(f => f.Map)];
   }
 
   /// <summary>The assemblies and referenced C# sources the converted code is checked against.</summary>

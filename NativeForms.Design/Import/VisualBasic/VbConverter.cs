@@ -26,6 +26,8 @@ internal sealed partial class VbConverter {
   private readonly List<int> _lineStarts = [0];
   private readonly VbConditionals _conditionals;
   private CSharpWriter _w;
+  /// <summary>The Visual Basic line being converted, which every writer of the file tags its lines with.</summary>
+  private readonly CSharpWriter.SourceLine _source = new();
   private int _nextComment;
   private int _lastLine;
   private bool _reportedDisabled;
@@ -45,7 +47,7 @@ internal sealed partial class VbConverter {
     _tree = file.Tree;
     _report = report;
     _conditionals = new(constants);
-    _w = new();
+    _w = new() { Source = _source };
     var text = _tree.Text;
     for (var i = 0; i < text.Length; ++i)
       if (VbLexer.IsLineBreak(text[i])) {
@@ -63,9 +65,10 @@ internal sealed partial class VbConverter {
   /// Converts a file. <paramref name="report"/> is null in the first pass over the project, which only records what
   /// other files need (default instances of forms); the second pass writes the text and reports.
   /// </summary>
-  internal static string Convert(VbProjectModel project, VbFile file, MigrationReport? report, IReadOnlyDictionary<string, object?> constants) {
+  /// <param name="lines">Receives, for each line of the C#, the Visual Basic line it came from (0 for none).</param>
+  internal static string Convert(VbProjectModel project, VbFile file, MigrationReport? report, IReadOnlyDictionary<string, object?> constants, List<int>? lines = null) {
     var converter = new VbConverter(project, file, report, constants);
-    return converter.ConvertFile();
+    return converter.ConvertFile(lines);
   }
 
   // ---- Context --------------------------------------------------------------------------------------------
@@ -169,6 +172,7 @@ internal sealed partial class VbConverter {
         continue;
       }
       _reportedDisabled = false;
+      _source.Line = line;
       if (kind == VbTriviaKind.Directive) {
         this.Directive(text, line);
         _lastLine = line;
@@ -244,6 +248,7 @@ internal sealed partial class VbConverter {
     var token = _tree.Tokens[node.First];
     this.Flush(token.Start);
     this.Gap(token.Line);
+    _source.Line = token.Line;
   }
 
   private void After(VbNode node) {
@@ -254,12 +259,12 @@ internal sealed partial class VbConverter {
 
   // ---- The file ---------------------------------------------------------------------------------------------
 
-  private string ConvertFile() {
+  private string ConvertFile(List<int>? lines) {
     var root = _tree.Root;
     foreach (var diagnostic in _tree.Diagnostics)
       this.Report(diagnostic.Line, "Syntax", MigrationOutcome.NeedsAttention, diagnostic.Message);
 
-    var header = new CSharpWriter();
+    var header = new CSharpWriter { Source = _source };
     var body = _w;
     var first = root.Members.FirstOrDefault(m => m is not (VbOption or VbImports));
     _w = header;
@@ -308,11 +313,17 @@ internal sealed partial class VbConverter {
     var usings = new SortedSet<string>(_usings, Comparer<string>.Create(CompareUsings));
     var sb = new StringBuilder();
     sb.Append(header);
-    foreach (var ns in usings)
+    lines?.AddRange(header.Sources);
+    foreach (var ns in usings) {
       sb.Append(ns.Contains('=') ? "using " + ns + ";" : "using " + ns + ";").Append(_w.NewLine);
-    if (usings.Count > 0 && _w.Length > 0)
+      lines?.Add(0);
+    }
+    if (usings.Count > 0 && _w.Length > 0) {
       sb.Append(_w.NewLine);
+      lines?.Add(0);
+    }
     sb.Append(_w);
+    lines?.AddRange(_w.Sources);
     return sb.ToString();
   }
 
@@ -397,9 +408,13 @@ internal sealed partial class VbConverter {
   /// <summary>Keeps a declaration or statement as VB under <c>#if VISUALBASIC_ORIGINAL</c> and reports it.</summary>
   private void KeepOriginal(VbNode node, string what, string detail) {
     this.Report(node, what, MigrationOutcome.NeedsAttention, detail + $" The original is kept under #if {OriginalSymbol}.");
+    _source.Line = this.LineOf(node);
     _w.Directive("#if " + OriginalSymbol);
-    foreach (var line in _tree.TextOf(node).Split('\n'))
+    foreach (var line in _tree.TextOf(node).Split('\n')) {
       _w.Directive(line.TrimEnd('\r'));
+      ++_source.Line;
+    }
+    --_source.Line;
     _w.Directive("#endif");
     // The comments inside are part of the kept text.
     var end = _tree.Tokens[node.Last];

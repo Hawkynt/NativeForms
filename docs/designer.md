@@ -2601,6 +2601,13 @@ and needs attention (with why). It is written two ways:
 `nativeforms-designer report migration.json` shows a report as a grid. The entries needing attention come
 first, with a filter by outcome; double-click or Enter opens the entry's file.
 
+An entry about a file the import converted from Visual Basic names the `.vb` file and line, and its
+`convertedTo` names the line of the converted `.cs` file. Double-click opens that line, since the `.vb`
+file is gone. An entry about a converted `.cs` file names, in its `convertedFrom`, the `.vb` line the code
+came from. The converter tags each C# line it writes with its Visual Basic line. A line diff (Myers) carries
+the tags through the later rewrites of the file: the semantic repair, the C# import, and statements moved
+under `#if`.
+
 ## Not yet
 
 The language services are not in the designer app yet: they attach to the code view (#204,

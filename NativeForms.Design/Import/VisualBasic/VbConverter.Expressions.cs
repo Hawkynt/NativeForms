@@ -1021,6 +1021,8 @@ internal sealed partial class VbConverter {
 
     var outerMethod = _method;
     var outerBreakables = _breakables.ToList();
+    // The lambda's statements tag their own lines; the statement around it keeps its line.
+    var outerLine = _source.Line;
     this.PushScope();
     foreach (var parameter in lambda.Parameters)
       this.Declare(parameter.Name.Identifier, parameter.Type is null ? null : this.ParameterType(parameter));
@@ -1033,7 +1035,7 @@ internal sealed partial class VbConverter {
       };
       _breakables.Clear();
       if (lambda.Statement is { } statement && statement is VbExpressionStatement or VbAssignment) {
-        var single = new CSharpWriter { Indent = 0, NewLine = _w.NewLine };
+        var single = new CSharpWriter { Indent = 0, NewLine = _w.NewLine, Source = _source };
         var main = _w;
         _w = single;
         try {
@@ -1047,7 +1049,7 @@ internal sealed partial class VbConverter {
         return new(async + parameters + " => { " + text + " }", CsExpr.Lambda);
       }
       var block = lambda.Block ?? (lambda.Statement is { } one ? [one] : []);
-      var writer = new CSharpWriter { Indent = _w.Indent + 1, NewLine = _w.NewLine };
+      var writer = new CSharpWriter { Indent = _w.Indent + 1, NewLine = _w.NewLine, Source = _source };
       var outer = _w;
       _w = writer;
       try {
@@ -1063,6 +1065,7 @@ internal sealed partial class VbConverter {
       _method = outerMethod;
       _breakables.Clear();
       _breakables.AddRange(outerBreakables);
+      _source.Line = outerLine;
     }
   }
 

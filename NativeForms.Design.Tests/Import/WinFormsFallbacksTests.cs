@@ -333,6 +333,27 @@ internal sealed class WinFormsFallbacksTests {
   }
 
   [Test]
+  public void Given_AnEntryOfAConvertedFile_Then_ItsJsonNamesBothPlaces_AndReadsBack() {
+    // #620: an entry of a Visual Basic file names the converted C# line, and the other way round.
+    var report = new MigrationReport();
+    report.Add(new("Form1.vb", 6, "MsgBox", MigrationOutcome.NeedsAttention, "Choose.") { ConvertedTo = "Form1.cs:14" });
+    report.Add(new("Form1.cs", 9, "CS1061", MigrationOutcome.NeedsAttention, "No Focus.") { ConvertedFrom = "Form1.vb:5" });
+    var json = report.ToJson();
+
+    using var schema = JsonDocument.Parse(MigrationReport.JsonSchema);
+    using var document = JsonDocument.Parse(json);
+    var problems = new List<string>();
+    Validate(schema.RootElement, document.RootElement, "$", problems);
+
+    Assert.Multiple(() => {
+      Assert.That(problems, Is.Empty, string.Join(Environment.NewLine, problems));
+      Assert.That(MigrationReport.FromJson(json).Items, Is.EqualTo(report.Items));
+      Assert.That(document.RootElement.GetProperty("items")[0].GetProperty("convertedTo").GetString(), Is.EqualTo("Form1.cs:14"));
+      Assert.That(report.ToMarkdown(), Does.Contain("Choose. Converted to Form1.cs:14.").And.Contain("No Focus. Converted from Form1.vb:5."));
+    });
+  }
+
+  [Test]
   public void Given_TheSchema_Then_ItRejectsAnUnknownOutcome_AndAMissingField() {
     using var schema = JsonDocument.Parse(MigrationReport.JsonSchema);
     using var bad = JsonDocument.Parse("""{ "version": 1, "summary": { "mapped": 0, "adjusted": 0, "fallback": 0, "needsAttention": 0 }, "items": [ { "file": "a", "line": 1, "item": "x", "outcome": "lost" } ] }""");

@@ -33,7 +33,10 @@ public sealed record ProjectImportOptions {
 
 /// <summary>The project or solution to build, its projects and forms, and the changes made.</summary>
 public sealed record ProjectImportResult(string EntryPoint, IReadOnlyList<string> Projects, IReadOnlyList<string> Forms,
-    MigrationReport Report, string? BackupDirectory, bool AlreadyImported);
+    MigrationReport Report, string? BackupDirectory, bool AlreadyImported) {
+  /// <summary>Which Visual Basic line each line of a converted file came from, the files named as the report names them (#620).</summary>
+  internal IReadOnlyList<VisualBasic.VbLineMap> LineMaps { get; init; } = [];
+}
 
 /// <summary>
 /// Converts a C# project or a solution to NativeForms without executing the source project's MSBuild
@@ -70,9 +73,10 @@ public static class ProjectImporter {
       entryName = Path.ChangeExtension(entryName, ".csproj");
     List<string> projects = single ? [entryName] : graph.Projects.Select(p => Path.GetRelativePath(source, p)).ToList();
     var forms = new List<string>();
+    List<VisualBasic.VbLineMap> convertedMaps = [];
     ProjectImportResult Result(string directory, string? backup = null, bool alreadyImported = false)
       => new(Path.Combine(directory, entryName), projects.Select(p => Path.Combine(directory, p)).ToArray(),
-        forms.Select(p => Path.Combine(directory, p)).ToArray(), report, backup, alreadyImported);
+        forms.Select(p => Path.Combine(directory, p)).ToArray(), report, backup, alreadyImported) { LineMaps = convertedMaps };
 
     if (!single && projects.Count > 0 && projects.All(p => ProjectConversion.IsImported(Path.Combine(source, p), options.LegacyCodePage))) {
       report.Add(new(Path.GetFileName(entry), 0, "Project", MigrationOutcome.Mapped, "Already imported. No files changed."));
@@ -127,7 +131,9 @@ public static class ProjectImporter {
       if (options.InPlace)
         CopySources(original, stage, original, null, null, report, options.LegacyCodePage, null, cancellationToken);
       var staged = new MigrationReport();
-      projects = VisualBasic.VisualBasicProject.ConvertAll(stage, projects, staged, cancellationToken);
+      var lineMaps = new Dictionary<string, VisualBasic.VbLineMap>(Paths);
+      projects = VisualBasic.VisualBasicProject.ConvertAll(stage, projects, staged, cancellationToken, lineMaps);
+      var fromVisualBasic = staged.Items.Count;
       var solution = new ImportSolution(stage, projects, cancellationToken);
       foreach (var project in solution.Order(projects)) {
         cancellationToken.ThrowIfCancellationRequested();
@@ -156,10 +162,14 @@ public static class ProjectImporter {
           staged.Add(item);
         solution.Converted(project);
       }
+      var finalMaps = lineMaps.Count > 0 ? VisualBasic.VisualBasicProject.Follow(staged, fromVisualBasic, lineMaps) : [];
       // The conversion names files from the root of the copy. The report names them from the entry point's folder.
+      string Relative(string file) => Paths.Equals(source, root) || Path.IsPathRooted(file) ? file : Path.GetRelativePath(root, Path.Combine(source, file));
+      string? Rooted(string? place) => place?.LastIndexOf(':') is > 0 and var colon ? Relative(place[..colon]) + place[colon..] : place;
+      convertedMaps = [.. finalMaps.Select(m => m with { VbFile = Relative(m.VbFile), CsFile = Relative(m.CsFile) })];
       foreach (var item in staged.Items)
         report.Add(item.File.Length == 0 || Path.IsPathRooted(item.File) || Paths.Equals(source, root) ? item
-          : item with { File = Path.GetRelativePath(root, Path.Combine(source, item.File)) });
+          : item with { File = Path.GetRelativePath(root, Path.Combine(source, item.File)), ConvertedTo = Rooted(item.ConvertedTo), ConvertedFrom = Rooted(item.ConvertedFrom) });
 
       cancellationToken.ThrowIfCancellationRequested();
       if (options.ReservedReportPath is { } reserved) {
