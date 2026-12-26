@@ -514,7 +514,13 @@ public partial class Form : Control {
   /// </summary>
   internal bool ProcessDialogKey(Control source, KeyEventArgs e) {
     var keyData = e.KeyData;
-    if (source.WantsInputKey(keyData))
+    if (source.PreviewClaimsKey(keyData))
+      return false;
+
+    // Windows Forms' preprocessing: ProcessCmdKey up the parent chain, then IsInputKey, then ProcessDialogKey.
+    if (source.PreprocessKey(keyData, out var input))
+      return true;
+    if (input)
       return false;
 
     if (this.DispatchMenuShortcut(keyData))

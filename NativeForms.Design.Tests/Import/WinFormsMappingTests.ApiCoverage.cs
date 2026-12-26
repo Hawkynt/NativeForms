@@ -164,8 +164,8 @@ internal sealed partial class WinFormsMappingTests {
   }
 
   [Test]
-  public void Given_TheMembersTheIssueNames_Then_EachHasARowAndOnlyProcessCmdKeyIsMissing() {
-    // #435 names these: each has a row, and only ProcessCmdKey is still missing (#770).
+  public void Given_TheMembersTheIssueNames_Then_EachHasARowAndNoneIsMissing() {
+    // #435 names these: each has a row, and none is missing any more (ProcessCmdKey came with #770).
     string[] named = [
       "Control.Invoke(Delegate)", "Control.BeginInvoke(Delegate)", "Control.InvokeRequired", "Control.CreateGraphics()", "Control.SetStyle(ControlStyles, bool)",
       "Control.WndProc(ref Message)", "Control.DefWndProc(ref Message)", "Control.ProcessCmdKey(ref Message, Keys)", "Application.Run(Form)", "Application.DoEvents()",
@@ -177,7 +177,7 @@ internal sealed partial class WinFormsMappingTests {
 
     Assert.Multiple(() => {
       Assert.That(named.Where(n => !rows.ContainsKey(Forms + n)), Is.Empty, "no row");
-      Assert.That(named.Where(n => rows.TryGetValue(Forms + n, out var row) && row.Status == Status.Missing), Is.EqualTo(new[] { "Control.ProcessCmdKey(ref Message, Keys)" }));
+      Assert.That(named.Where(n => rows.TryGetValue(Forms + n, out var row) && row.Status == Status.Missing), Is.Empty);
       Assert.That(GroupOf(Forms + "Control").Issue, Is.EqualTo(770));
     });
   }

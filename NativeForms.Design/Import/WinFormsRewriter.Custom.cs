@@ -22,8 +22,6 @@ internal sealed partial class WinFormsRewriter {
     ["OnNotifyMessage"] = "NativeForms controls have no window messages.",
     ["CreateHandle"] = "The toolkit creates and destroys the native peer; use OnHandleCreated and OnHandleDestroyed.",
     ["DestroyHandle"] = "The toolkit creates and destroys the native peer; use OnHandleCreated and OnHandleDestroyed.",
-    ["ProcessCmdKey"] = "NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).",
-    ["ProcessDialogKey"] = "NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).",
     ["ProcessKeyPreview"] = "NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).",
     ["OnPaintBackground"] = "NativeForms paints the background before OnPaint; draw it at the start of OnPaint.",
   };
