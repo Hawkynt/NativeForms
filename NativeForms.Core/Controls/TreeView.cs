@@ -795,6 +795,9 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   /// <summary>Whether a label edit is currently open.</summary>
   public bool IsEditing => _editNode is not null;
 
+  /// <summary>The node being renamed, or <see langword="null"/>.</summary>
+  internal TreeNode? EditNode => _editNode;
+
   /// <summary>Raised before a label edit starts; a <see cref="NodeLabelEditEventArgs.CancelEdit"/> vetoes it.</summary>
   public event EventHandler<NodeLabelEditEventArgs>? BeforeLabelEdit;
 
@@ -893,6 +896,16 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
     var y = (row - top) * rowHeight;
     var x = this.LayoutRow(node, ReferenceEquals(node, _selectedNode), rowHeight).TextLeft;
     return new Rectangle(x + _TextPad, y, Math.Max(24, this.Width - x - (2 * _TextPad)), rowHeight);
+  }
+
+  /// <summary>The rectangle of a shown node's text, as WinForms' <c>TreeNode.Bounds</c>; empty when it is not on a shown row.</summary>
+  internal Rectangle GetNodeTextBounds(TreeNode node) {
+    var label = this.GetNodeLabelBounds(node);
+    if (label.IsEmpty)
+      return label;
+
+    var width = this.Backend?.MeasureText(node.Text, this.Font).Width ?? label.Width;
+    return label with { Width = width };
   }
 
   /// <inheritdoc/>

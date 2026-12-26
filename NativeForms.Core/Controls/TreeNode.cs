@@ -294,6 +294,95 @@ public sealed class TreeNode {
     }
   }
 
+  /// <summary>The node's position among its siblings, as WinForms' <c>Index</c>; 0 for a node in no collection.</summary>
+  public int Index => this.OwnerCollection is null ? 0 : this.SiblingIndex;
+
+  /// <summary>The first child, or <see langword="null"/> for a node without children.</summary>
+  public TreeNode? FirstNode => _nodes is { Count: > 0 } nodes ? nodes[0] : null;
+
+  /// <summary>The last child, or <see langword="null"/> for a node without children.</summary>
+  public TreeNode? LastNode => _nodes is { Count: > 0 } nodes ? nodes[^1] : null;
+
+  /// <summary>The sibling after this node, or <see langword="null"/> for the last one or a node in no collection.</summary>
+  public TreeNode? NextNode => this.HasNextSibling ? this.OwnerCollection![this.SiblingIndex + 1] : null;
+
+  /// <summary>The sibling before this node, or <see langword="null"/> for the first one or a node in no collection.</summary>
+  public TreeNode? PrevNode => this.OwnerCollection is not null && this.HasPreviousSibling ? this.OwnerCollection[this.SiblingIndex - 1] : null;
+
+  /// <summary>
+  /// The node shown after this one, as WinForms' <c>NextVisibleNode</c>: the first child of an expanded node, else
+  /// the next sibling of the node or of its nearest ancestor that has one; <see langword="null"/> at the end.
+  /// </summary>
+  public TreeNode? NextVisibleNode {
+    get {
+      if (this.IsExpanded && this.FirstNode is { } child)
+        return child;
+
+      for (var node = this; node is not null; node = node.Parent)
+        if (node.NextNode is { } next)
+          return next;
+
+      return null;
+    }
+  }
+
+  /// <summary>
+  /// The node shown before this one, as WinForms' <c>PrevVisibleNode</c>: the deepest shown descendant of the
+  /// previous sibling, else the parent; <see langword="null"/> for the first node.
+  /// </summary>
+  public TreeNode? PrevVisibleNode {
+    get {
+      if (this.PrevNode is not { } previous)
+        return this.Parent;
+
+      while (previous.IsExpanded && previous.LastNode is { } last)
+        previous = last;
+
+      return previous;
+    }
+  }
+
+  /// <summary>Whether the node is its control's selected node.</summary>
+  public bool IsSelected => _host is { } host && ReferenceEquals(host.SelectedNode, this);
+
+  /// <summary>Whether the node is on a row its tree shows now: attached, every ancestor expanded and scrolled into view.</summary>
+  public bool IsVisible => !this.Bounds.IsEmpty;
+
+  /// <summary>
+  /// The client-space rectangle of the node's label in its <see cref="TreeView"/>, as WinForms' <c>Bounds</c>;
+  /// empty when the node is not on a shown row.
+  /// </summary>
+  public Rectangle Bounds => (_host as TreeView)?.GetNodeTextBounds(this) ?? Rectangle.Empty;
+
+  /// <summary>Whether its tree is renaming this node.</summary>
+  public bool IsEditing => (_host as TreeView)?.EditNode == this;
+
+  /// <summary>Starts renaming the node in its tree, as <see cref="TreeView.BeginEdit(TreeNode)"/>; a no-op for a node outside a tree.</summary>
+  /// <exception cref="InvalidOperationException">The tree's <see cref="TreeView.LabelEdit"/> is off.</exception>
+  public void BeginEdit() => (_host as TreeView)?.BeginEdit(this);
+
+  /// <summary>Ends renaming the node, committing the text unless <paramref name="cancel"/>; a no-op while it is not being renamed.</summary>
+  public void EndEdit(bool cancel) {
+    if (this.IsEditing)
+      this.TreeView!.EndEdit(cancel);
+  }
+
+  /// <summary>Removes the node, with its children, from the collection it is in; a no-op for a node in no collection.</summary>
+  public void Remove() => this.OwnerCollection?.Remove(this);
+
+  /// <summary>How many children the node has, or with <paramref name="includeSubTrees"/> how many descendants.</summary>
+  public int GetNodeCount(bool includeSubTrees) {
+    if (_nodes is not { } nodes)
+      return 0;
+
+    var count = nodes.Count;
+    if (includeSubTrees)
+      for (var i = 0; i < nodes.Count; ++i)
+        count += nodes[i].GetNodeCount(true);
+
+    return count;
+  }
+
   /// <summary>The control this node is attached to, or <see langword="null"/> while detached.</summary>
   internal ITreeNodeHost? Host => _host;
 

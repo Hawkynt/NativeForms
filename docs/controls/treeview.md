@@ -109,17 +109,28 @@ writes nested nodes; a child that already has a parent throws.
 
 | Member | Type | Default | Description |
 |---|---|---|---|
+| `Bounds` | `Rectangle` (get) | empty | The node's label in client coordinates; empty while the node is not on a shown row. |
 | `BackColor` | `Color` | `Color.Empty` | Fill behind the node's label (the label area, not the whole row); `Color.Empty` for none. A selected node shows the selection colours instead. |
 | `Checked` | `bool` | `false` | The check state. Changing it raises `AfterCheck` on an attached control. |
+| `FirstNode` | `TreeNode?` (get) | `null` | The first child; `null` without children. |
 | `ForeColor` | `Color` | `Color.Empty` | The label's text colour; `Color.Empty` uses the tree's `ForeColor`. A selected node shows the selection colours instead. |
 | `FullPath` | `string` (get) | the label | The labels from the root down to the node, joined by the tree's `PathSeparator` (a backslash while detached). |
 | `ImageIndex` | `int` | `-1` | The image-list index of the node's icon, or `-1` for the tree's `ImageIndex`. |
 | `ImageKey` | `string?` | `null` | The image-list key of the node's icon — the string alternative to `ImageIndex` (index wins when both are set). |
+| `Index` | `int` (get) | `0` | The node's position among its siblings; `0` for a node in no collection. |
+| `IsEditing` | `bool` (get) | `false` | Whether the tree is renaming this node. |
 | `IsExpanded` | `bool` (get) | `false` | Whether the node's children are currently shown. |
+| `IsSelected` | `bool` (get) | `false` | Whether the node is its control's `SelectedNode`. |
+| `IsVisible` | `bool` (get) | `false` | Whether the node is on a row the tree shows now: attached, every ancestor expanded, scrolled into view. |
+| `LastNode` | `TreeNode?` (get) | `null` | The last child; `null` without children. |
 | `Level` | `int` (get) | `0` | Zero-based depth: 0 for roots, parent level + 1 below. |
 | `Name` | `string` | `""` | The node's key, as WinForms' `Name`: what the keyed `TreeNodeCollection` members look it up by, ignoring case. Never painted; `null` becomes `""`. |
+| `NextNode` | `TreeNode?` (get) | `null` | The next sibling; `null` for the last one. |
+| `NextVisibleNode` | `TreeNode?` (get) | `null` | The node shown after this one: an expanded node's first child, else the next sibling of the node or its nearest ancestor that has one. |
 | `Nodes` | `TreeNodeCollection` (get) | empty | The child nodes, created on first access. |
 | `Parent` | `TreeNode?` (get) | `null` | The parent node; `null` for roots. |
+| `PrevNode` | `TreeNode?` (get) | `null` | The previous sibling; `null` for the first one. |
+| `PrevVisibleNode` | `TreeNode?` (get) | `null` | The node shown before this one: the deepest shown descendant of the previous sibling, else the parent. |
 | `SelectedImageIndex` | `int` | `-1` | The icon used while the node is selected, or `-1` for the tree's `SelectedImageIndex` (and then the normal image). |
 | `SelectedImageKey` | `string?` | `null` | The keyed alternative to `SelectedImageIndex`. |
 | `StateImageIndex` | `int` | `-1` | The node's image in the tree's `StateImageList`, or `-1` for none. |
@@ -131,10 +142,14 @@ writes nested nodes; a child that already has a parent throws.
 
 | Method | Description |
 |---|---|
+| `BeginEdit()` | Starts renaming the node in its tree, as `TreeView.BeginEdit(node)`; a no-op outside a tree. |
 | `Collapse()` | Hides the children (same pipeline). When the selected node vanishes under the collapsing one, the selection moves up to this node. |
+| `EndEdit(bool cancel)` | Ends renaming the node, committing the text unless `cancel`; a no-op while it is not being renamed. |
 | `EnsureVisible()` | Expands every ancestor and scrolls the attached control until this node is on screen. |
 | `Expand()` | Shows the children. On an attached control this runs the cancelable Before/After pipeline; detached nodes just flip the state. |
 | `ExpandAll()` | Expands the node and every descendant. |
+| `GetNodeCount(bool includeSubTrees)` | The number of children, or of all descendants with `includeSubTrees`. |
+| `Remove()` | Removes the node and its subtree from the collection it is in; a no-op for a node in no collection. |
 | `SetChildLoader(Func<TreeNode, IEnumerable<TreeNode>>?)` | Registers a delegate that supplies the node's children the first time it is expanded — lazy population for large or **virtual** trees (folders, archive entries, remote listings). The node paints as expandable immediately; the loader runs once. `null` clears it. |
 | `Toggle()` | Expands a collapsed node, collapses an expanded one. |
 
