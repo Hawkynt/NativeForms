@@ -63,8 +63,8 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `Select Case` with constants, ranges `1 To 5`, `Is > 100` | `switch` with patterns; otherwise an `if` chain |
 | `With` | the target named once (a local `withObject` for an expression) |
 | `Using`, `SyncLock`, `Try … Catch … When … Finally` | `using`, `lock`, `try … catch … when … finally` |
-| `On Error GoTo handler` for a whole method | `try` around the body, `catch (Exception ex)`, `Err.Description`/`Err.Number` from `ex` |
-| `On Error Resume Next` before simple statements | each statement in its own `try`/`catch` |
+| `On Error GoTo handler` before the method's `Exit`, after any statements | `try` around the rest of the body, `catch (Exception ex)` that sets `Err` as the runtime does (`ProjectData.SetProjectError`), so `Err.Number` and `Err.Description` are Visual Basic's; a handler ending in `Resume exitLabel` runs the statements at that label after the `try`/`catch` |
+| `On Error Resume Next` before simple statements, declarations, `Return` and `If` blocks | each statement in its own `try`/`catch`; a failing `If` or `ElseIf` condition enters its block, a failed initializer or assignment leaves the old value, a failed `Return` returns the function's current value (as in Visual Basic) |
 | `/` on integers, `\`, `Mod`, `^` | `(double)a / b`, integer `/` (`Conversions.ToLong` for other types), `%`, `Math.Pow` |
 | `&` | `+` with a string operand, otherwise `string.Concat` |
 | `And`, `Or`, `Xor`, `Not` | `&`, `\|`, `^`, `!` or `~` (by operand type) |
@@ -121,8 +121,8 @@ name the `.vb` line it came from as `convertedFrom`.
 
 - **Late binding**: a member called on an `Object` under `Option Strict Off` binds at run time in Visual
   Basic. C# needs the type: the report names each call, and the import keeps the statement aside.
-- **Unstructured error handling** other than the two shapes above (`Resume`, `Resume label`, several
-  handlers, `On Error GoTo` partway through a method): the statement stays as Visual Basic.
+- **Unstructured error handling** other than the shapes above (loops or `Select Case` after `On Error Resume
+  Next`, `Resume` and `Resume Next` in a handler, several handlers): the statement stays as Visual Basic.
 - **XML literals**, XML axis properties and `Imports <xmlns:…>`: no C# counterpart; kept as Visual Basic.
 - **Arrays with a lower bound** other than 0 (`Dim a(1 To 3)`): Visual Basic .NET rejects them (BC32059), so
   such a line is Visual Basic 6 code that never compiled; it is kept as Visual Basic and reported. `0 To n`

@@ -36,7 +36,10 @@ internal sealed partial class VbConverter {
     var scopes = _scopes.Select(s => new Dictionary<string, Local>(s, StringComparer.OrdinalIgnoreCase)).ToList();
     var comment = _nextComment;
     try {
-      this.StatementCore(statement);
+      if (_resumeNext is not null)
+        this.ResumeNextStatement(statement);
+      else
+        this.StatementCore(statement);
       _w = main;
       _w.Raw(buffer);
     } catch (Unsupported e) {
@@ -154,7 +157,8 @@ internal sealed partial class VbConverter {
         _w.Line("yield return " + this.Expr(value).Text + ";");
         break;
       case VbOnError or VbResume:
-        throw NotConverted("On Error", "Unstructured error handling is converted only as a whole-method On Error GoTo handler or a list of simple statements after On Error Resume Next.");
+        throw NotConverted("On Error", "Unstructured error handling converts as an On Error GoTo handler before the method's Exit (which may Resume at an exit label), "
+          + "or as On Error Resume Next before simple statements, declarations, returns and If blocks; loops, Select Case, several handlers and Resume Next in a handler do not.");
       case VbSimpleStatement { Keyword: "Error", Value: { } number }:
         // The exception the Visual Basic runtime maps the error number to, which also sets Err.
         this.Using(CompilerServices);
@@ -793,65 +797,224 @@ internal sealed partial class VbConverter {
   // ---- On Error ------------------------------------------------------------------------------------------
 
   /// <summary>
-  /// The two shapes of unstructured error handling that convert safely: a method that starts with
-  /// <c>On Error GoTo handler</c>, leaves with <c>Exit Sub</c> before the handler label and does not resume; and a
-  /// list of simple statements after <c>On Error Resume Next</c>, each of which then ignores its own errors.
+  /// The shapes of unstructured error handling that convert with Visual Basic's meaning. Statements before the
+  /// <c>On Error</c> run unprotected, as in Visual Basic. After <c>On Error Resume Next</c> every statement, also in
+  /// the blocks of an <c>If</c>, ignores its own error: a condition that fails enters its block, a failed
+  /// initializer or assignment leaves the old value, a failed <c>Return</c> returns the function's current value.
+  /// <c>On Error GoTo handler</c> before an <c>Exit</c> becomes a <c>try</c>/<c>catch</c>; a handler may end with
+  /// <c>Resume</c> to an exit label, whose statements then run after both. The catch sets <c>Err</c> as the Visual
+  /// Basic runtime does (<c>ProjectData.SetProjectError</c>), so <c>Err.Number</c> is Visual Basic's number.
   /// </summary>
   private bool ErrorHandling(IReadOnlyList<VbStatement> statements) {
-    if (statements.Count == 0 || statements[0] is not VbOnError onError)
+    var at = -1;
+    for (var i = 0; i < statements.Count && at < 0; ++i)
+      if (statements[i] is VbOnError)
+        at = i;
+    // Statements before the On Error only in the method's own body: elsewhere the handler would cover less than in Visual Basic.
+    if (at < 0 || at > 0 && !ReferenceEquals(statements, _methodBody))
       return false;
-    var rest = statements.Skip(1).ToList();
+    var onError = (VbOnError)statements[at];
+    var prefix = statements.Take(at).ToList();
+    if (prefix.Any(s => s is VbLabel) || VbWalker.DescendantsOf(prefix).Any(n => n is VbOnError or VbResume or VbGoTo))
+      return false;
+    var rest = statements.Skip(at + 1).ToList();
     var nested = VbWalker.DescendantsOf(rest).Any(n => n is VbOnError or VbResume or VbGoTo);
+    var setsErr = VbWalker.DescendantsOf(statements).Any(n => n is VbName { Identifier: var id } && id.Equals("Err", StringComparison.OrdinalIgnoreCase));
     if (onError.ResumeNext) {
-      if (nested || rest.Any(s => s is not (VbAssignment or VbExpressionStatement or VbHandlerStatement or VbRaiseEvent)))
+      if (nested || !ResumeNextFits(rest))
         return false;
+      foreach (var statement in prefix)
+        this.Statement(statement);
       this.Before(onError);
-      this.Report(onError, "On Error Resume Next", MigrationOutcome.Adjusted, "Each statement after On Error Resume Next ignores its own exceptions in a try/catch.");
+      this.Report(onError, "On Error Resume Next", MigrationOutcome.Adjusted,
+        "Each statement after On Error Resume Next ignores its own exceptions in a try/catch; a condition that fails enters its block, as in Visual Basic.");
+      if (setsErr)
+        _w.Line("ProjectData.ClearProjectError();");
       this.After(onError);
-      foreach (var statement in rest) {
-        this.Before(statement);
-        _w.Line("try");
-        _w.Line("{");
-        ++_w.Indent;
-        this.StatementCore(statement);
-        --_w.Indent;
-        _w.Line("}");
-        _w.Line("catch");
-        _w.Line("{");
-        _w.Line("}");
-        this.After(statement);
+      var outer = _resumeNext;
+      _resumeNext = setsErr ? this.ErrCatch() : "catch";
+      try {
+        foreach (var statement in rest)
+          this.Statement(statement);
+      } finally {
+        _resumeNext = outer;
       }
       return true;
     }
     if (onError.Label is not { Kind: VbTokenKind.Identifier } label)
       return false;
-    var at = rest.FindIndex(s => s is VbLabel l && VbProjectModel.Identifier(l.Label).Equals(VbProjectModel.Identifier(label), StringComparison.OrdinalIgnoreCase));
-    if (at < 1 || rest[at - 1] is not VbExit { What: "Sub" or "Function" or "Property" } || nested)
+    bool Labels(VbStatement s, VbToken name) => s is VbLabel l && VbProjectModel.Identifier(l.Label).Equals(VbProjectModel.Identifier(name), StringComparison.OrdinalIgnoreCase);
+    var handlerAt = rest.FindIndex(s => Labels(s, label));
+    if (handlerAt < 1 || rest[handlerAt - 1] is not VbExit { What: "Sub" or "Function" or "Property" })
       return false;
-    var body = rest.Take(at - 1).ToList();
-    var handler = rest.Skip(at + 1).ToList();
-    if (VbWalker.DescendantsOf(handler).Any(n => n is VbLabel or VbExit { What: "Sub" or "Function" }) && handler.Count > 0 && handler[^1] is not VbExit)
-      return false;
-    this.Before(onError);
-    this.Report(onError, "On Error GoTo " + VbProjectModel.Identifier(label), MigrationOutcome.Adjusted, "The error handler became a catch block around the method body.");
-    _w.Line("try");
-    this.Block(body, StartOf(_tree, [rest[at]], this.EndOf(rest[at - 1])));
-    this.Using("System");
-    var exception = this.Fresh("ex");
-    _w.Line("catch (Exception " + exception + ")");
-    this.PushScope();
-    _errObject = exception;
-    try {
-      this.Block(handler, handler.Count > 0 ? this.EndOf(handler[^1]) + 1 : 0);
-    } finally {
-      _errObject = null;
-      this.PopScope();
+    var handler = rest.Skip(handlerAt + 1).ToList();
+    var body = rest.Take(handlerAt - 1).ToList();
+    List<VbStatement>? exit = null;
+    // The handler resumes at a label before the Exit: those statements run after the body and after the handler.
+    if (handler.Count > 0 && handler[^1] is VbResume { Label: { Kind: VbTokenKind.Identifier } resumeAt, Next: false }) {
+      var exitAt = body.FindIndex(s => Labels(s, resumeAt));
+      if (exitAt < 0)
+        return false;
+      exit = body.Skip(exitAt + 1).ToList();
+      body = body.Take(exitAt).ToList();
+      handler = handler.Take(handler.Count - 1).ToList();
     }
+    var flow = VbWalker.DescendantsOf(body).Concat(VbWalker.DescendantsOf(handler)).Concat(exit is null ? [] : VbWalker.DescendantsOf(exit));
+    if (flow.Any(n => n is VbOnError or VbResume or VbGoTo or VbLabel) || body.Concat(handler).Concat(exit ?? []).Any(s => s is VbLabel))
+      return false;
+    if (handler.Any(s => s is VbExit { What: "Sub" or "Function" or "Property" }) && handler.Count > 0 && handler[^1] is not VbExit)
+      return false;
+    foreach (var statement in prefix)
+      this.Statement(statement);
+    this.Before(onError);
+    this.Report(onError, "On Error GoTo " + VbProjectModel.Identifier(label), MigrationOutcome.Adjusted,
+      exit is null ? "The error handler became a catch block around the method body."
+        : "The error handler became a catch block around the method body; the statements it resumes at follow the try/catch.");
+    // As the Visual Basic compiler does: the On Error statement and a Resume clear Err.
+    if (setsErr) {
+      this.Using("Microsoft.VisualBasic.CompilerServices");
+      _w.Line("ProjectData.ClearProjectError();");
+    }
+    _w.Line("try");
+    this.Block(body, StartOf(_tree, [rest[handlerAt]], this.EndOf(rest[handlerAt - 1])));
+    var (header, set) = this.ErrCatchParts();
+    _w.Line(header);
+    _w.Line("{");
+    ++_w.Indent;
+    this.PushScope();
+    _w.Line(set);
+    this.Statements(handler);
+    if (exit is not null && setsErr)
+      _w.Line("ProjectData.ClearProjectError();");
+    this.Flush(handler.Count > 0 ? this.EndOf(handler[^1]) + 1 : 0);
+    this.PopScope();
+    --_w.Indent;
+    _w.Line("}");
+    if (exit is not null)
+      foreach (var statement in exit)
+        this.Statement(statement);
     return true;
   }
 
-  /// <summary>The exception variable that <c>Err</c> stands for in a converted error handler.</summary>
-  private string? _errObject;
+  /// <summary>The method body being converted; statements may come before its <c>On Error</c>.</summary>
+  private IReadOnlyList<VbStatement>? _methodBody;
+
+  /// <summary>The catch clause of each statement after <c>On Error Resume Next</c>; null outside one.</summary>
+  private string? _resumeNext;
+
+  /// <summary>A <c>catch</c> on one line that sets <c>Err</c> as the Visual Basic runtime does.</summary>
+  private string ErrCatch() {
+    var (header, set) = this.ErrCatchParts();
+    return header + " { " + set + " }";
+  }
+
+  /// <summary>The header of a <c>catch</c> and the line that sets <c>Err</c> from its exception (<c>ProjectData.SetProjectError</c>).</summary>
+  private (string Header, string Set) ErrCatchParts() {
+    this.Using("System");
+    this.Using("Microsoft.VisualBasic.CompilerServices");
+    var exception = this.Fresh("ex");
+    return ("catch (Exception " + exception + ")", "ProjectData.SetProjectError(" + exception + ");");
+  }
+
+  /// <summary>Whether every statement converts under <c>On Error Resume Next</c>: simple statements, declarations, returns and <c>If</c> blocks of them.</summary>
+  private static bool ResumeNextFits(IReadOnlyList<VbStatement> block) => block.All(s => s switch {
+    VbAssignment or VbExpressionStatement or VbHandlerStatement or VbRaiseEvent or VbReturn => true,
+    VbExit { What: "Sub" or "Function" or "Property" } => true,
+    VbLocalDeclaration d => !d.Modifiers.Contains("Static"),
+    VbIf i => ResumeNextFits(i.Then) && i.ElseIfs.All(e => ResumeNextFits(e.Block)) && (i.Else is null || ResumeNextFits(i.Else)),
+    _ => false,
+  });
+
+  /// <summary>One statement after <c>On Error Resume Next</c>, which goes on with the next statement when it fails.</summary>
+  private void ResumeNextStatement(VbStatement statement) {
+    switch (statement) {
+      case VbIf @if:
+        this.ResumeNextIf(@if, 0);
+        return;
+      case VbExit:
+      case VbReturn { Value: null }:
+        this.StatementCore(statement);
+        return;
+      case VbReturn @return:
+        // A failed Return goes on to End Function, which returns the function's current value.
+        this.Protected(() => this.StatementCore(@return));
+        if (_method?.ResultVariable is { } current)
+          _w.Line("return " + current + ";");
+        else if (_method?.ReturnType is { } returnType)
+          _w.Line("return " + (IsReferenceTypeName(returnType) ? "null" : "default") + ";");
+        else
+          _w.Line("return;");
+        return;
+      case VbLocalDeclaration declaration when declaration.Declarators.Any(d => d.Value is not null || d.AsNew) && !declaration.Modifiers.Contains("Const"):
+        this.ResumeNextDeclaration(declaration);
+        return;
+      case VbLocalDeclaration:
+        this.StatementCore(statement);
+        return;
+      default:
+        this.Protected(() => this.StatementCore(statement));
+        return;
+    }
+  }
+
+  /// <summary>Writes <paramref name="write"/> inside <c>try</c> with the catch of the current <c>On Error Resume Next</c>.</summary>
+  private void Protected(Action write) {
+    _w.Line("try");
+    _w.Line("{");
+    ++_w.Indent;
+    var outer = _resumeNext;
+    _resumeNext = null;
+    try {
+      write();
+    } finally {
+      _resumeNext = outer;
+    }
+    --_w.Indent;
+    _w.Line("}");
+    _w.Line(_resumeNext == "catch" ? "catch { }" : _resumeNext!);
+  }
+
+  /// <summary>A local declared first with its default, then given its value in a try: a failed initializer leaves the default.</summary>
+  private void ResumeNextDeclaration(VbLocalDeclaration declaration) {
+    foreach (var declarator in declaration.Declarators)
+      foreach (var name in declarator.Names) {
+        if (name.Arrays.Count > 0)
+          throw NotConverted("On Error Resume Next", "An array declared with a value after On Error Resume Next is not converted.");
+        var creation = declarator.AsNew ? declarator.Value as VbNew : null;
+        var type = creation is not null ? this.TypeName(creation.Type)
+          : this.DeclaredType(declarator, name) ?? (declarator.Value is null ? "object" : this.InferType(declarator.Value))
+          ?? throw NotConverted("On Error Resume Next", "The type of a local declared after On Error Resume Next is not known.");
+        var value = declarator.Value is null ? null : creation is not null ? this.Expr(creation).Text : this.Initializer(declarator.Value, type);
+        var local = this.Declare(name.Identifier, type, type.EndsWith(']')).Name;
+        _w.Line(type + " " + local + " = " + (IsReferenceTypeName(type) ? "null" : "default") + ";");
+        if (value is not null)
+          this.Protected(() => _w.Line(local + " = " + value + ";"));
+      }
+  }
+
+  /// <summary>An <c>If</c> whose failing condition enters its block, as Visual Basic resumes at the block's first statement.</summary>
+  private void ResumeNextIf(VbIf @if, int index) {
+    var end = this.EndOf(@if);
+    var (condition, block) = index == 0 ? (@if.Condition, @if.Then) : (@if.ElseIfs[index - 1].Condition, @if.ElseIfs[index - 1].Block);
+    var test = this.Fresh("condition");
+    _w.Line("var " + test + " = true;");
+    this.Protected(() => _w.Line(test + " = " + this.Condition(condition) + ";"));
+    _w.Line("if (" + test + ")");
+    var next = index < @if.ElseIfs.Count ? StartOf(_tree, @if.ElseIfs[index].Block, end) : StartOf(_tree, @if.Else ?? [], end);
+    this.Block(block, @if.SingleLine ? 0 : next);
+    if (index < @if.ElseIfs.Count) {
+      _w.Line("else");
+      _w.Line("{");
+      ++_w.Indent;
+      this.ResumeNextIf(@if, index + 1);
+      --_w.Indent;
+      _w.Line("}");
+    } else if (@if.Else is { } @else) {
+      _w.Line("else");
+      this.Block(@else, @if.SingleLine ? 0 : end);
+    }
+  }
+
 
   // ---- Handles in InitializeComponent ---------------------------------------------------------------------
 

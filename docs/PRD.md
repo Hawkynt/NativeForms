@@ -3876,6 +3876,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Visual Basic `ReDim Preserve` of a multi-dimensional array converts (#620): `Utils.CopyArray` into the new
       array, as the Visual Basic compiler emits it, keeping the elements and refusing a change to any but the
       last dimension at run time as Visual Basic does (`VbConversionTests`).
+- [x] Visual Basic `On Error` in the shapes real code uses converts with Visual Basic's meaning (#620): statements
+      may come before it; `On Error Resume Next` reaches into `If` blocks (a failing condition enters its block),
+      declarations with values (a failed one keeps the default) and `Return` (a failed one returns the current
+      value); an `On Error GoTo` handler may `Resume` at an exit label; `Err` is the runtime's, set and cleared as
+      the Visual Basic compiler does. Results agree with the same code compiled by `vbc` (`VbConversionTests`;
+      corpus `terraingen-vb`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
       a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
       (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime
