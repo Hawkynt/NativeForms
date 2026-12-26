@@ -620,6 +620,32 @@ internal sealed class VbConversionTests {
   }
 
   [Test]
+  public void Msg_box_with_the_style_as_a_number_becomes_message_box_show() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Imports System.Windows.Forms
+      Module M
+          Sub Run()
+              If MsgBox("Save?", 4 + 32, "App") = MsgBoxResult.Yes Then
+              End If
+              MsgBox("Done", &H40, "App")
+              MsgBox("Sure?", MsgBoxStyle.OkCancel + 48)
+              MsgBox("Help", 4 + 256)
+          End Sub
+      End Module
+      """);
+    VbTestConverter.AssertCompiles(cs);
+
+    Assert.Multiple(() => {
+      Assert.That(cs, Does.Contain("MessageBox.Show(\"Save?\", \"App\", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes"));
+      Assert.That(cs, Does.Contain("MessageBox.Show(\"Done\", \"App\", MessageBoxButtons.OK, MessageBoxIcon.Information);"));
+      Assert.That(cs, Does.Contain("MessageBox.Show(\"Sure?\", \"\", MessageBoxButtons.OKCancel, MessageBoxIcon.Warning);"));
+      // A default button MessageBox.Show is not given here stays the Visual Basic call, with the number cast as Visual Basic did.
+      Assert.That(cs, Does.Contain("Interaction.MsgBox(\"Help\", (MsgBoxStyle)(4 + 256));"));
+      Assert.That(report.Items.Count(i => i.Item == "MsgBox" && i.Outcome == MigrationOutcome.NeedsAttention), Is.EqualTo(1));
+    });
+  }
+
+  [Test]
   public void Element_access_calls_without_parentheses_and_default_properties() {
     var cs = Method("Dim list As New List(Of String) From {\"a\"}\nDim first = list(0)\nDim n = list.Count\nDim s = list(0).ToUpper\nDim box As New ListBox()\nDim item = box.Items(0)\nDim dict As New Dictionary(Of String, Integer)\nDim v = dict.Item(\"k\")");
     Assert.That(cs, Does.Contain("var first = list[0];"));
