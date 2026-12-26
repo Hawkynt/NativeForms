@@ -19,7 +19,6 @@ public sealed partial class WinFormsMapping {
   private const string NoNavigation = "DataGridView shows one table and never navigates to related rows.";
   private const string GridColours = "Grid colours and fonts follow the theme (DataGridView cell styles, #448).";
   private const string RowArgs = "e.RowIndex and e.Item stand for e.Row.";
-  private const string NoCellObjects = "The grid keeps no cell objects, so a cell has no settings of its own to change; the column's selectors give them.";
   private const string OwnerDrawGraphics = "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.";
   private const string DataBindingsNote = "Binding objects as in Windows Forms. Where Roslyn knows the data source's item type the importer gives each binding its compiled members (MemberPath), so nothing is looked up at run time; otherwise the names resolve through the items' [Bindable] lookup, and the importer marks the project's classes it binds [Bindable] (and partial).";
   private const string ChoiceMemberByName = "Where the importer knows the choices' item type it writes the column's compiled ItemDisplaySelector and ItemValueSelector instead, either member standing in for the other as in WinForms; otherwise the name resolves through the choices' [Bindable] lookup.";
@@ -749,10 +748,11 @@ public sealed partial class WinFormsMapping {
         Drop("ColumnDividerWidthChanged", "Columns have no divider of their own, so it never changes."),
         Drop("RowDividerHeightChanged", "Rows have no divider of their own, so it never changes."),
         Drop("RowUnshared", "The grid keeps no row objects, so no row is shared or ever unshared."),
-        ..NoChangeEvents(NoCellObjects, "CellContextMenuStripChanged", "CellErrorTextChanged", "CellStateChanged", "CellStyleChanged", "CellStyleContentChanged", "CellToolTipTextChanged"),
+        ..Same("CellContextMenuStripChanged", "CellErrorTextChanged", "CellStyleChanged", "CellToolTipTextChanged", "RowContextMenuStripChanged"),
+        SameWith("CellStateChanged", "Raised when a cell's own ReadOnly changes; a cell's selection raises SelectionChanged only."),
+        Drop("CellStyleContentChanged", "A DataGridViewCellStyle is a value, so no style changes in place; a changed one is assigned whole and raises that level's style-changed event."),
         Unsupported("ColumnHeaderCellChanged", WinFormsFallback.ConditionalCode, "The header is painted from HeaderText; there is no header cell object to change."),
         Unsupported("RowHeaderCellChanged", WinFormsFallback.ConditionalCode, "Row headers are painted by the grid; there is no header cell object to change."),
-        Unsupported("RowContextMenuStripChanged", WinFormsFallback.ConditionalCode, "A row gives its menu through RowContextMenuStripNeeded; it has no menu of its own to change."),
         Unsupported("RowMinimumHeightChanged", WinFormsFallback.ConditionalCode, "Rows share a fixed minimum height of 4 pixels."),
         Unsupported("RowDirtyStateNeeded", WinFormsFallback.ConditionalCode, "A virtual grid does not ask whether a row has uncommitted changes; CellValuePushed stores each edit as it ends."),
         Unsupported("RowHeightInfoNeeded", WinFormsFallback.ConditionalCode, "A virtual grid gives every row RowHeight; it keeps no per-row heights to ask for."),
@@ -804,7 +804,7 @@ public sealed partial class WinFormsMapping {
     Base("DataGridViewElement", "System.Object", null),
     Base("DataGridViewBand", "DataGridViewElement", null) with {
       Properties = [
-        Unsupported("ContextMenuStrip", WinFormsFallback.ConditionalCode, "A row gives its menu through the grid's RowContextMenuStripNeeded; a column has its own ContextMenuStrip."),
+        SameWith("ContextMenuStrip", "A row's is kept with the row item and starts the grid's RowContextMenuStripNeeded; a column's opens over its cells when no cell or row gives a menu."),
         SameWith("Frozen", "A frozen row freezes every row above it; frozen rows are counted in display order."),
         SameWith("ReadOnly", "Kept with the row item; a read-only grid reads true for every row, as in WinForms."),
         Enum("Resizable") with { Note = "Kept with the row item; NotSet follows the grid's AllowUserToResizeRows." },
@@ -932,9 +932,12 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("ColumnIndex", "DataGridView", "FormattedValue", "OwningColumn", "OwningRow", "RowIndex"),
         SameWith("Value", "Stored through the column's ValueSetter, else its TextSetter, else into an unbound object[] row; a column with none of them throws NotSupportedException."),
-        Unsupported("Style", WinFormsFallback.ConditionalCode, "A cell's style comes from the column's CellStyleSelector over the row item."),
-        Unsupported("Tag", WinFormsFallback.ConditionalCode, "Keep per-cell data on the row item; the grid keeps no cell objects to hold it."),
-        Unsupported("ContextMenuStrip", WinFormsFallback.ConditionalCode, "A cell gives its menu through the grid's CellContextMenuStripNeeded."),
+        SameWith("Style", "A value kept with the row item and the column, at the top of the style chain over the column's CellStyleSelector; assign a whole style to change it."),
+        SameWith("Tag", "Kept with the row item and the column, so it follows the item through sorting."),
+        SameWith("ContextMenuStrip", "Kept with the row item and the column; it starts the grid's CellContextMenuStripNeeded."),
+        SameWith("ErrorText", "Kept with the row item and the column; it comes before the column's ErrorTextSelector."),
+        SameWith("ToolTipText", "Kept with the row item and the column; it comes before the column's TooltipSelector."),
+        SameWith("ReadOnly", "Setting it sets the cell's own; reading it also reads true in a read-only grid, column or row, as in WinForms."),
       ],
     },
     // Not a component: the value the style properties above take. A value type in NativeForms, so the importer
