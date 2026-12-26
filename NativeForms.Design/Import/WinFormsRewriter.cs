@@ -314,6 +314,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return ParseExpression($"global::{Shim}.Bitmaps.Create({result.ArgumentList!.Arguments[0]}, {result.ArgumentList.Arguments[1]})").WithTriviaFrom(node);
     if (source == "System.Drawing.Bitmap" && this.BitmapCreation(node, result) is { } bitmap)
       return bitmap;
+    if (source == "System.Drawing.Icon" && this.IconCreation(node, result) is { } icon)
+      return icon;
     if (source == "System.Drawing.Font" && node.ArgumentList?.Arguments is [var prototype, _] && result.ArgumentList!.Arguments is [_, var style]
         && model.GetTypeInfo(prototype.Expression).Type?.ToDisplayString() == "System.Drawing.Font") {
       this.Record(node, "Font", "Use WithStyle: a NativeForms font is immutable and derives a styled copy.");

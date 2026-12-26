@@ -639,12 +639,17 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Image", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone); a member IImage lacks (Save) fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone), and reads its Size, Tag and resolution (96 DPI); a member IImage lacks (Save) fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
       Members = [
         Ok("FromFile", "images"),
         Ok("FromStream", "images"),
         Ok("Clone", "images"),
+        Ok("Size", "images"),
+        Ok("PhysicalDimension", "images"),
+        Ok("HorizontalResolution", "images"),
+        Ok("VerticalResolution", "images"),
+        Ok("Tag", "images"),
         No("FromHbitmap", "images", Win32Handles),
       ],
     },
@@ -661,9 +666,11 @@ public sealed partial class GdiPlusMapping {
       ],
     },
     new("System.Drawing.Icon", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon; `new Icon(file, stream or icon[, size])` becomes the package's `Icons`, ToBitmap a copy that keeps the transparency. A member IImage lacks (Save) fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
       Members = [
+        Ok("ToBitmap", "images"),
+        Ok("Size", "images"),
         No("FromHandle", "images", Win32Handles),
         No("Handle", "images", Win32Handles),
       ],

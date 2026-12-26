@@ -17,6 +17,9 @@ public static class ImageCompat {
   /// <summary>The pixels of each loaded image <see cref="GetPixel"/> has read, read once: such an image never changes.</summary>
   private static readonly ConditionalWeakTable<IImage, int[]> _pixels = new();
 
+  /// <summary>The <c>Tag</c> of each image that was given one, held as long as the image lives.</summary>
+  private static readonly ConditionalWeakTable<IImage, object> _tags = new();
+
   extension(IImage) {
     /// <summary>
     /// Loads the image in the file, as GDI+'s <c>Image.FromFile</c>: PNG, BMP, JPEG, GIF, ICO, CUR, ANI or PCX,
@@ -76,6 +79,36 @@ public static class ImageCompat {
   }
 
   extension(IImage image) {
+    /// <summary>The width and height in pixels, as GDI+'s <c>Image.Size</c>.</summary>
+    public Size Size => new(image.Width, image.Height);
+
+    /// <summary>The size as GDI+'s <c>Image.PhysicalDimension</c> gives it for a bitmap: in pixels.</summary>
+    public SizeF PhysicalDimension => new(image.Width, image.Height);
+
+    /// <summary>96 dots per inch, as GDI+ gives a bitmap made in memory: NativeForms draws images pixel for pixel.</summary>
+    public float HorizontalResolution => 96f;
+
+    /// <summary>96 dots per inch, as GDI+ gives a bitmap made in memory: NativeForms draws images pixel for pixel.</summary>
+    public float VerticalResolution => 96f;
+
+    /// <summary>Any object the code keeps with the image, as GDI+'s <c>Image.Tag</c>; it lives as long as the image.</summary>
+    public object? Tag {
+      get => _tags.TryGetValue(image, out var tag) ? tag : null;
+      set {
+        if (value is null)
+          _tags.Remove(image);
+        else
+          _tags.AddOrUpdate(image, value);
+      }
+    }
+
+    /// <summary>
+    /// The icon as a bitmap, as GDI+'s <c>Icon.ToBitmap()</c>: a copy of its pixels that keeps the transparency (see
+    /// <see cref="Clone"/>). Draw on a <c>Bitmaps.Create(icon)</c> copy instead where the bitmap is drawn on.
+    /// </summary>
+    /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+    public IImage ToBitmap() => image.Clone();
+
     /// <summary>
     /// A copy, as GDI+'s <c>Image.Clone()</c>: of a loaded image a new bitmap of its pixels, of an off-screen
     /// surface a new surface with the same picture, which can be drawn on in its turn. An image that gives no

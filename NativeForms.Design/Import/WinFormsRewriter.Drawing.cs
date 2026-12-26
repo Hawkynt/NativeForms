@@ -170,12 +170,43 @@ internal sealed partial class WinFormsRewriter {
       var arguments = creation.ArgumentList?.Arguments ?? default;
       var converts = owner.ToDisplayString() switch {
         "System.Drawing.Bitmap" => this.IsEmptyBitmap(arguments) || arguments.Count > 0 && this.BitmapLoad(arguments) is not null,
-        "System.Drawing.Icon" or "System.Drawing.Image" => false,
+        "System.Drawing.Icon" => this.IconLoad(arguments) is not null,
+        "System.Drawing.Image" => false,
         _ => true,
       };
       if (!converts)
         yield return $"{owner.Name}..ctor({string.Join(", ", constructor.Parameters.Select(static p => p.Type.Name))})";
     }
+  }
+
+  /// <summary>The <c>Icons</c> method a <c>new Icon(…)</c> of a file, stream or icon becomes, or <see langword="null"/>.</summary>
+  private string? IconLoad(SeparatedSyntaxList<ArgumentSyntax> original) {
+    if (original.Count is < 1 or > 3)
+      return null;
+    var type = model.GetTypeInfo(original[0].Expression).Type;
+    return type switch {
+      { SpecialType: SpecialType.System_String } => "FromFile",
+      _ when Derives(type, "System.IO.Stream") => "FromStream",
+      _ when Derives(type, "System.Drawing.Icon") && original.Count >= 2 => "Create",
+      _ => null,
+    };
+  }
+
+  /// <summary>
+  /// <c>new Icon(…)</c> of a file, a stream or another icon, with or without a size, as the package's <c>Icons</c>:
+  /// the loaded entry closest to the size, or the icon scaled; <see langword="null"/> for any other constructor.
+  /// </summary>
+  private ExpressionSyntax? IconCreation(ObjectCreationExpressionSyntax node, ObjectCreationExpressionSyntax result) {
+    if (designer || node.ArgumentList?.Arguments is not { Count: >= 1 and <= 3 } original || result.ArgumentList?.Arguments is not { } visited)
+      return null;
+    if (this.IconLoad(original) is not { } method)
+      return null;
+
+    this.Record(node, "Icon", method == "Create"
+      ? "Use Icons.Create: the icon scaled to the size, as a NativeForms icon holds one picture."
+      : $"Use Icons.{method}: the loaded entry closest to the size, which never changes.");
+    this.UsesCompat = true;
+    return ParseExpression($"global::{Shim}.Icons.{method}({string.Join(", ", visited)})").WithTriviaFrom(node);
   }
 
   private static bool Derives(ITypeSymbol? type, string name) {
