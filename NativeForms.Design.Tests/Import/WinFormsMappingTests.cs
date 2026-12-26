@@ -138,11 +138,10 @@ internal sealed class WinFormsMappingTests {
       "ColumnMinimumWidthChanged", "ColumnSortModeChanged", "ColumnStateChanged", "ColumnToolTipTextChanged",
       "RowDefaultCellStyleChanged", "RowErrorTextChanged", "RowHeightChanged", "RowStateChanged",
       "CellContextMenuStripChanged", "CellErrorTextChanged", "CellStateChanged", "CellStyleChanged", "CellToolTipTextChanged",
-      "RowContextMenuStripChanged",
+      "RowContextMenuStripChanged", "RowMinimumHeightChanged", "RowDirtyStateNeeded", "RowHeightInfoNeeded", "RowHeightInfoPushed",
     ];
     string[] unsupported = [
-      "ColumnHeaderCellChanged", "RowHeaderCellChanged", "RowMinimumHeightChanged",
-      "RowDirtyStateNeeded", "RowHeightInfoNeeded", "RowHeightInfoPushed",
+      "ColumnHeaderCellChanged", "RowHeaderCellChanged",
     ];
 
     Assert.Multiple(() => {
@@ -163,6 +162,7 @@ internal sealed class WinFormsMappingTests {
       foreach (var member in new[] { "Style", "Tag", "ContextMenuStrip", "ErrorText", "ToolTipText", "ReadOnly" })
         Assert.That(Mapping.FindProperty("DataGridViewCell", member)?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "DataGridViewCell." + member);
       Assert.That(Mapping.FindProperty("DataGridViewRow", "ContextMenuStrip")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "a row's menu");
+      Assert.That(Mapping.FindProperty("DataGridViewRow", "MinimumHeight")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "a row's minimum height");
       Assert.That(Mapping.FindProperty("DataGridViewColumn", "ContextMenuStrip")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "a column's menu");
     });
   }
