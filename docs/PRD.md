@@ -3924,6 +3924,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         area that size, the location stays); `Form` (an MDI child's frame left out) and `UserControl` override it.
         Computed in Core, so every backend honours it; the designer keeps showing it only on forms and user
         controls (`ControlMembersTests`, converted unguarded in `WinFormsControlMembersTests`).
+  - [x] `Padding` members: `Empty`, `Size`, `+`/`-` with `Add`/`Subtract`, and an `All` initializer that sets
+        every side; the struct stays a 16-byte readonly value (`PaddingTests`, `WinFormsPaddingTests`).
   - [x] `Control.Region` as a compat member: the compatibility package keeps the region in the control's sparse
         slots, reads it back and repaints when it changes; the importer maps it there (`this.` for an implicit
         receiver). No backend shapes the control by it yet (documented in `docs/controls/control.md`), and
