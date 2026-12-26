@@ -98,7 +98,7 @@ public partial class Form : Control {
   /// <summary>
   /// Whether closing this form quits the application's message loop. A single-window program leaves
   /// this alone: it ends with its main window. An application that opens several top-level windows
-  /// clears it on all of them and calls <see cref="Application.Exit"/> when its last window closes,
+  /// clears it on all of them and calls <see cref="Application.Exit()"/> when its last window closes,
   /// so closing any one window closes only that window.
   /// </summary>
   /// <remarks>

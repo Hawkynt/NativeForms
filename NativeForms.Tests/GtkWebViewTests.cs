@@ -32,9 +32,13 @@ public sealed class GtkWebViewTests {
     form.Controls.Add(view);
     var navigated = new List<string>();
     var failures = new List<WebViewNavigationFailedEventArgs>();
+    // Application.Exit closes the form, which releases the native widget: read it while the page shows.
+    var nativeWidget = false;
     void ExitWhenLoaded() {
-      if (navigated.Count > 0 && view.DocumentTitle == "WebKit page" || failures.Count > 0)
+      if (navigated.Count > 0 && view.DocumentTitle == "WebKit page" || failures.Count > 0) {
+        nativeWidget = view.IsNativeWidget;
         Application.Exit();
+      }
     }
 
     view.Navigated += (_, e) => {
@@ -58,7 +62,7 @@ public sealed class GtkWebViewTests {
 
     Assert.Multiple(() => {
       Assert.That(failures, Is.Empty, () => $"{failures[0].Error} {failures[0].NativeStatus}");
-      Assert.That(view.IsNativeWidget, Is.True);
+      Assert.That(nativeWidget, Is.True);
       Assert.That(navigated, Is.EqualTo(new[] { url }));
       Assert.That(view.DocumentTitle, Is.EqualTo("WebKit page"));
     });

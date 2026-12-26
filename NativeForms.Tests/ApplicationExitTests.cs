@@ -38,6 +38,7 @@ internal sealed class ApplicationExitTests {
       "main closing ApplicationExitCall", "tool closing ApplicationExitCall",
       "main closed ApplicationExitCall", "tool closed ApplicationExitCall"]));
     Assert.That(Application.OpenForms, Is.Empty);
+    Assert.That(main.IsHandleCreated, Is.False, "a closed form releases its native peers, as after the user closed it");
     Assert.That(backend.DidQuit, Is.True);
   }
 
