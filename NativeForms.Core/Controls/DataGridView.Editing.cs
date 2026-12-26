@@ -20,6 +20,7 @@ public partial class DataGridView {
 
   /// <summary>The pipeline's settings and reusable paint-path arguments, made on first use.</summary>
   private sealed class PipelineState {
+    public DataGridViewRowHeightInfoNeededEventArgs? RowHeightInfo;
     public bool HideEditingIcon;
     public bool HideCellErrors;
     public bool HideRowErrors;
@@ -434,6 +435,7 @@ public partial class DataGridView {
   /// <summary>Reports a stored value: <see cref="CellValueChanged"/>, then <see cref="CellValidated"/> when
   /// the store followed a validation.</summary>
   private void ReportStored(int rowIndex, int columnIndex, bool validated) {
+    this.MarkRowDirty(rowIndex);
     if (this.GetHandler(_cellValueChangedEvent) is not null)
       this.OnCellValueChanged(new(rowIndex, columnIndex));
 

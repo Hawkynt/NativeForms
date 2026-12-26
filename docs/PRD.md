@@ -1219,7 +1219,9 @@ strategy (may differ per platform; note exceptions inline).
         item, with `CellStyleChanged`, `CellContextMenuStripChanged`, `CellErrorTextChanged`, `CellToolTipTextChanged`,
         `CellStateChanged` and `RowContextMenuStripChanged` (#715, `DataGridViewCellSettingsTests`); [x] a cell's and a
         row's `InheritedStyle`, the style chain resolved as WinForms does, the new row's own styles included (#715,
-        `DataGridViewCellSettingsTests`)
+        `DataGridViewCellSettingsTests`); [x] a row's own
+        `MinimumHeight` with `RowMinimumHeightChanged`, a virtual or bound grid's `RowHeightInfoNeeded`/`RowHeightInfoPushed`,
+        and `IsCurrentRowDirty` with the virtual grid's `RowDirtyStateNeeded` (#715, `DataGridViewRowHeightInfoTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter

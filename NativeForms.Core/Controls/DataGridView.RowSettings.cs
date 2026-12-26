@@ -11,6 +11,7 @@ public partial class DataGridView {
   /// <summary>One row's own settings.</summary>
   private sealed class RowExtras {
     public int Height = -1; // -1: none of its own
+    public int MinimumHeight = -1; // -1: the grid's smallest height
     public bool Hidden;
     public bool ReadOnly;
     public DataGridViewTriState Resizable;
@@ -79,8 +80,18 @@ public partial class DataGridView {
       => this.RowItemOrNull(rowIndex) is { } item ? this.GetRowHeightFor(item, rowIndex) : this.RowHeight;
 
   internal void SetRowViewHeight(int rowIndex, int height) {
+    var minimum = this.GetRowViewMinimumHeight(rowIndex);
+    height = Math.Max(minimum, height);
+    if (height == this.GetRowViewHeight(rowIndex) && this.RowExtrasOrNull(rowIndex) is { Height: >= 0 })
+      return;
+
+    if (this.PushRowHeight(rowIndex, height, minimum)) {
+      this.OnRowLayoutChanged();
+      this.ReportRowHeightChanged(rowIndex);
+      return;
+    }
+
     var extras = this.RowExtrasAt(rowIndex);
-    height = Math.Max(_MinRowHeight, height);
     if (extras.Height == height)
       return;
 

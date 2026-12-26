@@ -83,6 +83,13 @@ public sealed class DataGridViewRow : IEquatable<DataGridViewRow> {
     set => this.DataGridView.SetRowViewErrorText(this.Index, value);
   }
 
+  /// <summary>The row's smallest height, at least 2: <see cref="Height"/> never goes below it, and raising it above the
+  /// height raises the height. Kept with the row item; the grid's smallest height, 4 pixels, while unset.</summary>
+  public int MinimumHeight {
+    get => this.DataGridView.GetRowViewMinimumHeight(this.Index);
+    set => this.DataGridView.SetRowViewMinimumHeight(this.Index, value);
+  }
+
   /// <summary>The menu a right-click on the row opens when its cell gives none: <see cref="DataGridView.RowContextMenuStripNeeded"/>
   /// starts from it, and without one the column's and the grid's menu follow. Kept with the row item.</summary>
   public ContextMenuStrip? ContextMenuStrip {

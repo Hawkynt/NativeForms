@@ -83,6 +83,7 @@ Inherits the common members of [`Control`](control.md).
 | `EditMode` | `DataGridViewEditMode` | `EditOnKeystrokeOrF2` | How cells enter edit mode: keystroke/F2/double-click (default), `EditOnEnter` (a cell edits as soon as it becomes current), or `EditProgrammatically` (only `BeginEdit`). |
 | `FullRowTextSelector` | `Func<object?, string?>?` | `null` | Merges a row into one full-width cell: a non-`null` result paints that text across every column (a group/separator row), skipped by selection, navigation and editing. |
 | `HorizontalOffset` | `int` | `0` | Horizontal scroll in pixels, clamped so the non-frozen columns never scroll past their width; frozen columns stay put. |
+| `IsCurrentRowDirty` | `bool` (get) | `false` | Whether the current row has an edited cell or stored a value since it became current; a `VirtualMode` grid asks `RowDirtyStateNeeded`. |
 | `IsCurrentCellDirty` | `bool` (get) | `false` | Whether the hosted editor's content changed since the edit began; cleared when the edit ends. Popup kinds commit through their pick gesture and never report dirty. |
 | `IsEditing` | `bool` (get) | `false` | Whether a cell is currently in edit mode. |
 | `IsVerticalScrollBarVisible` / `IsHorizontalScrollBarVisible` | `bool` (get) | `false` | Whether the interactive scrollbar strips are currently shown (rows/columns overflow the viewport). |
@@ -171,7 +172,9 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnMinimumWidthChanged`, `ColumnSortModeChanged`, `ColumnToolTipTextChanged` | Raised after the column's matching setting took a different value; carry `Column`. |
 | `AutoSizeColumnModeChanged` | Raised after a column's `AutoSizeMode` changed; carries `Column` and `PreviousMode`. |
 | `ColumnStateChanged` | Raised after a column's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed; carries `Column` and `StateChanged`. |
-| `RowDefaultCellStyleChanged`, `RowErrorTextChanged`, `RowHeightChanged`, `RowContextMenuStripChanged` | Raised after a row's `DefaultCellStyle`, `ErrorText`, `Height` (set, dragged or sized to its contents) or `ContextMenuStrip` changed; carry `RowIndex` and `Item`. |
+| `RowDefaultCellStyleChanged`, `RowErrorTextChanged`, `RowHeightChanged`, `RowContextMenuStripChanged`, `RowMinimumHeightChanged` | Raised after a row's `DefaultCellStyle`, `ErrorText`, `Height` (set, dragged or sized to its contents), `ContextMenuStrip` or `MinimumHeight` changed; carry `RowIndex` and `Item`. |
+| `RowHeightInfoNeeded` / `RowHeightInfoPushed` | Raised in `VirtualMode` or with a `DataSource`: a row's height is needed while `AutoSizeRowsMode` is `None` (set `Height`, `MinimumHeight`), or a row took a new height or minimum (set `Handled` to keep it yourself). |
+| `RowDirtyStateNeeded` | Raised in `VirtualMode` when `IsCurrentRowDirty` is read; set `Response`. |
 | `CellStyleChanged`, `CellErrorTextChanged`, `CellToolTipTextChanged`, `CellContextMenuStripChanged` | Raised after a cell's own `Style`, `ErrorText`, `ToolTipText` or `ContextMenuStrip` changed; carry `RowIndex` and `ColumnIndex`. |
 | `CellStateChanged` | Raised after a cell's own `ReadOnly` changed; carries `Cell` and `StateChanged`. |
 | `RowStateChanged` | Raised after a row's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed; carries `Row` and `StateChanged`. Freezing or thawing a row raises it for every row that changes with it. |
@@ -414,6 +417,13 @@ the new value to `CellValuePushed`, and while `NewRowNeeded` is handled the new 
 `NewRowNeeded`, grows `RowCount` by one and pushes the typed values; cancelling that first edit shrinks it again and
 raises `CancelRowEdit`. Combo box cells of such a grid do not edit, as they store through `ValueSetter`.
 
+A virtual or bound grid exchanges row heights the WinForms way: while `AutoSizeRowsMode` is `None` it asks
+`RowHeightInfoNeeded` for each row it lays out or paints (`Height` starts as the height the grid would give it and
+never goes below `MinimumHeight`; one argument instance serves every row), and a row's height or minimum set or
+dragged goes out through `RowHeightInfoPushed` first — a handled push leaves nothing with the grid, so the next ask
+gives the handler's answer. `IsCurrentRowDirty` reads whether the current row has an edited cell or stored a value
+since it became current; a virtual grid asks `RowDirtyStateNeeded`, its `Response` starting from that.
+
 ### Binding and the model-index contract
 
 Rows are plain objects in an `ObservableList<object?>`; mutations repaint, clamp selection and
@@ -645,8 +655,9 @@ changes and allows removal (or a `BindingSource` that allows it), as in WinForms
 `CurrentRow`, `CurrentCell` and `grid[column, row]` hand out the same views.
 
 A row view also carries the row's own settings, kept with its item — so they follow it through sorting and go
-with it when it is removed — and made only for a row that is given one: `Height` (at least 4 pixels; the height
-the user drags it to is the same setting), `Visible` (a hidden row takes no space, as with `RowHiddenSelector`),
+with it when it is removed — and made only for a row that is given one: `Height` (at least `MinimumHeight`; the
+height the user drags it to is the same setting), `MinimumHeight` (at least 2, 4 pixels while unset; raising it above
+the height raises the height), `Visible` (a hidden row takes no space, as with `RowHiddenSelector`),
 `ReadOnly` (reads `true` on a read-only grid), `Resizable` (`NotSet` follows `AllowUserToResizeRows`), `ErrorText`
 (before `RowErrorTextSelector`), `Tag`, and `DefaultCellStyle`, the row level of the style chain over
 `RowStyleSelector` — a value, so assign a changed copy — and `ContextMenuStrip` (see below). The new row keeps the
@@ -809,8 +820,8 @@ data model is deliberately different, in service of trim-safety and constant mem
 - **`ColumnStateChanged` and `RowStateChanged` report `Frozen`, `ReadOnly`, `Resizable` and `Visible`**; selecting a
   column or a row raises `SelectionChanged` only; `CellStateChanged` reports a cell's own `ReadOnly`. The grid keeps
   no header cell objects, so `ColumnHeaderCellChanged` and `RowHeaderCellChanged` are not raised, nor `RowUnshared`;
-  a style is a value assigned whole, so `CellStyleContentChanged` is not raised either. A virtual grid gives every row `RowHeight` and stores each edit through `CellValuePushed`, so it
-  raises no `RowHeightInfoNeeded`/`RowHeightInfoPushed` or `RowDirtyStateNeeded`.
+  a style is a value assigned whole, so `CellStyleContentChanged` is not raised either. A row's `MinimumHeight` is
+  4 pixels while unset, where WinForms' is 3.
 - **The paint events draw on the toolkit's `IGraphics`**, not on a GDI+ `Graphics`, and their `ClipBounds` is the
   cell's or the rows' area rather than the invalidated rectangle. A header cell's `PaintBackground` and `PaintContent`
   paint the whole header cell. `RowPrePaint` is not raised for the new row.
