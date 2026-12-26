@@ -233,6 +233,54 @@ internal sealed class WinFormsDrawingConversionTests {
     });
   }
 
+  private const string Shaded = """
+    using System.Drawing;
+    using System.Drawing.Drawing2D;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Sketch : Form {
+      public void Shaded(object sender, PaintEventArgs e) {
+        var bounds = new Rectangle(0, 0, 40, 20);
+        using (var brush = new LinearGradientBrush(bounds, Color.White, Color.Navy, LinearGradientMode.Vertical)) {
+          var blend = new Blend();
+          blend.Factors = new float[] { 0f, 0.6f, 1f };
+          blend.Positions = new float[] { 0f, 0.5f, 1f };
+          brush.Blend = blend;
+          e.Graphics.FillRectangle(brush, bounds);
+        }
+        using (var glass = new LinearGradientBrush(bounds, Color.Empty, Color.Empty, 0f)) {
+          var colors = new ColorBlend(3);
+          colors.Colors = new[] { Color.Red, Color.Lime, Color.Blue };
+          colors.Positions = new[] { 0f, 0.5f, 1f };
+          glass.InterpolationColors = colors;
+          glass.SetSigmaBellShape(0.5f);
+          e.Graphics.FillEllipse(glass, bounds);
+        }
+      }
+    }
+    """;
+
+  [Test]
+  public void Given_ALinearGradientWithABlendOrSeveralColours_Then_ItConvertsAndFillsWithAPattern() {
+    var result = Convert(Shaded, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    var surface = new Recording();
+
+    form.GetType().GetMethod("Shaded")!.Invoke(form, [form, new PaintEventArgs(surface, new(0, 0, 200, 100))]);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.WinForms.Drawing.Blend()"), code);
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.WinForms.Drawing.ColorBlend(3)"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(surface.Calls, Has.Count.EqualTo(2), string.Join("\n", surface.Calls));
+      Assert.That(surface.Calls[0], Does.StartWith("pattern 40x20 Clamp "), "the shaped gradient over the rectangle");
+      Assert.That(surface.Calls[1], Does.StartWith("pattern 40x20 Clamp "), "the bell over the ellipse's box");
+    });
+  }
+
   private const string Created = """
     using System.Drawing;
     using System.Windows.Forms;
