@@ -2486,8 +2486,17 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <inheritdoc/>
   protected override void OnKeyPress(KeyPressEventArgs e) {
-    if (this.IsEditing || char.IsControl(e.KeyChar))
+    if (char.IsControl(e.KeyChar))
       return;
+
+    if (this.IsEditing) {
+      if (_editPopupShown && _columns[_editColumnIndex] is { Kind: DataGridViewColumnKind.ComboBox, AutoComplete: true } combo) {
+        this.CompleteComboChoice(combo, e.KeyChar);
+        e.Handled = true;
+      }
+
+      return;
+    }
 
     if (_selectedRowIndex < 0 || _columns.Count == 0 || this.EditMode == DataGridViewEditMode.EditProgrammatically)
       return;
@@ -3437,7 +3446,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
     switch (column.Kind) {
       case DataGridViewColumnKind.Text: {
-          var editor = new TextBox { Text = this.GetEditText(column, item), Bounds = cellBounds, TabStop = false };
+          var editor = new TextBox { Text = this.GetEditText(column, item), Bounds = cellBounds, TabStop = false, MaxLength = column.MaxInputLength };
           _textEditor = editor;
           this.Controls.Add(editor);
           this.HookEditorDirty(editor);
@@ -4102,6 +4111,8 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>Opens the choice list of a <see cref="DataGridViewColumnKind.ComboBox"/> cell below
   /// the cell, hover starting on the current value.</summary>
   private void OpenComboPopup(IPlatformBackend backend, DataGridViewColumn column, object? item, Rectangle cellBounds) {
+    if (_pipeline is { } pipeline)
+      pipeline.ComboTyped = null;
     var choices = column.Choices(item);
     _editChoices = choices;
     _editPopupRows = Math.Max(1, Math.Min(choices.Count, column.MaxDropDownItems));
@@ -4445,6 +4456,35 @@ public partial class DataGridView : OwnerDrawnControl {
     this.InvalidateDisplayText(rowIndex);
     this.ReportStored(rowIndex, columnIndex, validated: true);
     this.EndEdit(rowIndex, columnIndex);
+  }
+
+  /// <summary>Moves the combo hover to the first choice whose display text starts with what was typed since the popup
+  /// opened, ignoring case; when nothing does any more, the keystroke starts a new search on its own.</summary>
+  private void CompleteComboChoice(DataGridViewColumn column, char typed) {
+    var pipeline = this.Pipeline;
+    var prefix = (pipeline.ComboTyped ?? string.Empty) + typed;
+    var found = this.FindComboChoice(column, prefix);
+    if (found < 0 && prefix.Length > 1) {
+      prefix = typed.ToString();
+      found = this.FindComboChoice(column, prefix);
+    }
+
+    pipeline.ComboTyped = found < 0 ? null : prefix;
+    if (found < 0 || found == _editHoverIndex)
+      return;
+
+    _editHoverIndex = found;
+    this.EnsureComboPopupVisible(found);
+    _editPopup?.InvalidateAll();
+  }
+
+  private int FindComboChoice(DataGridViewColumn column, string prefix) {
+    var choices = _editChoices!;
+    for (var i = 0; i < choices.Count; ++i)
+      if (ChoiceDisplayText(column, choices[i]).StartsWith(prefix, StringComparison.CurrentCultureIgnoreCase))
+        return i;
+
+    return -1;
   }
 
   /// <summary>Moves the combo hover row by <paramref name="delta"/>, clamped, scrolling it into view.</summary>

@@ -299,6 +299,8 @@ Kind-specific content and editing members:
 | `DisplayMember`, `ValueMember` | `string` | `ComboBox`, `DomainUpDown`, `ListBox` | The choice members, by name, through the choices' `[Bindable]` lookup: set `ItemDisplaySelector` and `ItemValueSelector`, either member standing in for the other when only one is named, as in WinForms. |
 | `Sorted` | `bool` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | Offers the `Items` choices sorted by display text; `DataSource` and `ItemsSelector` choices keep their order. |
 | `MaxDropDownItems` / `DropDownWidth` | `int` ×2 | `ComboBox` | The popup's row budget before it scrolls (8) and its width, never narrower than the cell (1, the cell's width). |
+| `AutoComplete` | `bool` | `ComboBox` | Typing while the popup is open moves to the first choice whose display text starts with the typed text, ignoring case; a keystroke that matches nothing any more starts a new search (`true`, as in WinForms). |
+| `MaxInputLength` | `int` | `Text` | The most characters the hosted editor takes (32767, as in WinForms; 0 for no limit); values code or a selector stores are not cut. |
 | `DisplayStyle` / `DisplayStyleForCurrentCellOnly` | `DataGridViewComboBoxDisplayStyle`, `bool` | `ComboBox` | Whether the cell draws its drop-down arrow (`DropDownButton`, the default, and `ComboBox`) or only its text (`Nothing`), and whether that applies to the current cell alone. |
 | `Mask` | `string` | `MaskedText` | The input mask the hosted [`MaskedTextBox`](maskedtextbox.md) editor forces; empty hosts a plain masked box. Commits through `TextSetter`. |
 | `Minimum` / `Maximum` / `Increment` / `DecimalPlaces` | `decimal` ×3, `int` | `NumericUpDown` | Editor range (0..100), spinner/arrow step (1) and displayed digits (0). |
