@@ -1,0 +1,152 @@
+using System.Drawing;
+using System.Runtime.CompilerServices;
+using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
+
+namespace Hawkynt.NativeForms.WinForms;
+
+/// <summary>
+/// The members of GDI+'s <c>System.Drawing.Image</c> and <c>Bitmap</c> that the toolkit's <see cref="IImage"/> does not
+/// carry (#768): loading from a file or stream, <c>Clone</c>, and <c>GetPixel</c>/<c>SetPixel</c>.
+/// </summary>
+/// <remarks>
+/// A loaded image is the backend's immutable bitmap; one made by <c>Bitmaps.Create</c> (an imported
+/// <c>new Bitmap(width, height)</c>) is an off-screen surface that can be drawn on and set pixel by pixel.
+/// </remarks>
+public static class ImageCompat {
+  /// <summary>The pixels of each loaded image <see cref="GetPixel"/> has read, read once: such an image never changes.</summary>
+  private static readonly ConditionalWeakTable<IImage, int[]> _pixels = new();
+
+  extension(IImage) {
+    /// <summary>
+    /// Loads the image in the file, as GDI+'s <c>Image.FromFile</c>: PNG, BMP, JPEG, GIF, ICO, CUR, ANI or PCX,
+    /// decoded in-house (<see cref="ImageDecoder"/>) into the running backend's bitmap; an animated GIF or ANI
+    /// becomes an <see cref="AnimatedImage"/>, which the toolkit's controls animate.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="filename"/> is <see langword="null"/>.</exception>
+    /// <exception cref="FileNotFoundException">There is no such file.</exception>
+    /// <exception cref="OutOfMemoryException">The file is no image NativeForms reads, as GDI+ reports it.</exception>
+    /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+    public static IImage FromFile(string filename) => FromFile(filename, useEmbeddedColorManagement: false);
+
+    /// <summary>Loads the image in the file, as <c>FromFile(string)</c>; colour profiles are not applied.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="filename"/> is <see langword="null"/>.</exception>
+    /// <exception cref="FileNotFoundException">There is no such file.</exception>
+    /// <exception cref="OutOfMemoryException">The file is no image NativeForms reads, as GDI+ reports it.</exception>
+    /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+    public static IImage FromFile(string filename, bool useEmbeddedColorManagement) {
+      ArgumentNullException.ThrowIfNull(filename);
+      var path = Path.GetFullPath(filename);
+      if (!File.Exists(path))
+        throw new FileNotFoundException(message: null, fileName: path);
+
+      try {
+        return Load(File.ReadAllBytes(path));
+      } catch (FormatException e) {
+        throw new OutOfMemoryException($"{path} is no image NativeForms reads: {e.Message}", e);
+      }
+    }
+
+    /// <summary>Loads the image the stream holds from its current position, as GDI+'s <c>Image.FromStream</c>; see <c>FromFile</c>.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The stream holds no image NativeForms reads, as GDI+ reports it.</exception>
+    /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+    public static IImage FromStream(Stream stream) => FromStream(stream, useEmbeddedColorManagement: false, validateImageData: true);
+
+    /// <summary>Loads the image the stream holds; colour profiles are not applied.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The stream holds no image NativeForms reads.</exception>
+    /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+    public static IImage FromStream(Stream stream, bool useEmbeddedColorManagement) => FromStream(stream, useEmbeddedColorManagement, validateImageData: true);
+
+    /// <summary>Loads the image the stream holds; colour profiles are not applied, and the data is always checked.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">The stream holds no image NativeForms reads.</exception>
+    /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+    public static IImage FromStream(Stream stream, bool useEmbeddedColorManagement, bool validateImageData) {
+      ArgumentNullException.ThrowIfNull(stream);
+      using var buffer = new MemoryStream();
+      stream.CopyTo(buffer);
+      try {
+        return Load(buffer.GetBuffer().AsSpan(0, (int)buffer.Length));
+      } catch (FormatException e) {
+        throw new ArgumentException($"The stream holds no image NativeForms reads: {e.Message}", nameof(stream), e);
+      }
+    }
+  }
+
+  extension(IImage image) {
+    /// <summary>
+    /// A copy, as GDI+'s <c>Image.Clone()</c>: of a loaded image a new bitmap of its pixels, of an off-screen
+    /// surface a new surface with the same picture, which can be drawn on in its turn. An image that gives no
+    /// pixels (an animated one) is its own copy, as it never changes.
+    /// </summary>
+    /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+    public IImage Clone() {
+      ArgumentNullException.ThrowIfNull(image);
+      if (image is IBitmapSurface surface) {
+        var copy = BackendRegistry.Resolve().CreateBitmapSurface(surface.Width, surface.Height, Color.White);
+        copy.Graphics.DrawImage(surface, new Rectangle(0, 0, surface.Width, surface.Height));
+        return copy;
+      }
+
+      var pixels = new int[image.Width * image.Height];
+      return image.TryCopyPixels(pixels) ? BackendRegistry.Resolve().CreateImage(image.Width, image.Height, pixels) : image;
+    }
+
+    /// <summary>The colour of the pixel, as GDI+'s <c>Bitmap.GetPixel</c>.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The pixel lies outside the image.</exception>
+    /// <exception cref="InvalidOperationException">The image gives no pixels.</exception>
+    /// <remarks>A loaded image is read once; an off-screen surface is read on every call, as it may have been drawn on.</remarks>
+    public Color GetPixel(int x, int y) {
+      ArgumentNullException.ThrowIfNull(image);
+      Check(image, x, y);
+      if (image is IBitmapSurface surface) {
+        var all = new int[surface.Width * surface.Height];
+        surface.CopyPixels(all);
+        return Color.FromArgb(all[(y * surface.Width) + x]);
+      }
+
+      if (!_pixels.TryGetValue(image, out var pixels)) {
+        pixels = new int[image.Width * image.Height];
+        if (!image.TryCopyPixels(pixels))
+          throw new InvalidOperationException("The image gives no pixels to read.");
+        _pixels.AddOrUpdate(image, pixels);
+      }
+
+      return Color.FromArgb(pixels[(y * image.Width) + x]);
+    }
+
+    /// <summary>
+    /// Sets the pixel's colour, as GDI+'s <c>Bitmap.SetPixel</c>, on an off-screen surface (<c>Bitmaps.Create</c>,
+    /// an imported <c>new Bitmap(width, height)</c>). A surface is opaque: a translucent colour is blended over the
+    /// pixel there.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The pixel lies outside the image.</exception>
+    /// <exception cref="InvalidOperationException">The image is a loaded one, which never changes.</exception>
+    public void SetPixel(int x, int y, Color color) {
+      ArgumentNullException.ThrowIfNull(image);
+      Check(image, x, y);
+      if (image is not IBitmapSurface surface)
+        throw new InvalidOperationException("A loaded image never changes; set pixels on a bitmap made by Bitmaps.Create, for example Bitmaps.Create(image).");
+
+      surface.Graphics.FillRectangle(color, new Rectangle(x, y, 1, 1));
+    }
+  }
+
+  private static void Check(IImage image, int x, int y) {
+    if ((uint)x >= (uint)image.Width)
+      throw new ArgumentOutOfRangeException(nameof(x), x, "The pixel lies outside the image.");
+    if ((uint)y >= (uint)image.Height)
+      throw new ArgumentOutOfRangeException(nameof(y), y, "The pixel lies outside the image.");
+  }
+
+  /// <summary>The decoded image as the running backend's bitmap, or an <see cref="AnimatedImage"/> for more than one frame.</summary>
+  internal static IImage Load(ReadOnlySpan<byte> data) {
+    var decoded = ImageDecoder.Decode(data);
+    if (decoded.IsAnimated)
+      return new AnimatedImage(decoded);
+
+    return BackendRegistry.Resolve().CreateImage(decoded.Width, decoded.Height, decoded.Frames[0].Argb);
+  }
+}

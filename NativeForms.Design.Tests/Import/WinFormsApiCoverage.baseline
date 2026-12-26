@@ -1,26 +1,19 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 6646
-members missing: 5445
+members mapped: 6673
+members missing: 5411
 members out of scope: 310
-members rewritten: 474
+members rewritten: 481
 types mapped: 665
 types missing: 581
 types out of scope: 38
 types rewritten: 3
 
-member System.Drawing.Bitmap..ctor(Image): missing
-member System.Drawing.Bitmap..ctor(Image, Size): missing
-member System.Drawing.Bitmap..ctor(Image, int, int): missing
-member System.Drawing.Bitmap..ctor(Stream): missing
-member System.Drawing.Bitmap..ctor(Stream, bool): missing
 member System.Drawing.Bitmap..ctor(Type, string): missing
 member System.Drawing.Bitmap..ctor(int, int, Graphics): missing
 member System.Drawing.Bitmap..ctor(int, int, PixelFormat): missing
 member System.Drawing.Bitmap..ctor(int, int, int, PixelFormat, nint): missing
-member System.Drawing.Bitmap..ctor(string): missing
-member System.Drawing.Bitmap..ctor(string, bool): missing
 member System.Drawing.Bitmap.ApplyEffect(Effect, Rectangle): missing
 member System.Drawing.Bitmap.Clone(Rectangle, PixelFormat): missing
 member System.Drawing.Bitmap.Clone(RectangleF, PixelFormat): missing
@@ -31,12 +24,10 @@ member System.Drawing.Bitmap.FromResource(nint, string): missing
 member System.Drawing.Bitmap.GetHbitmap(): missing
 member System.Drawing.Bitmap.GetHbitmap(Color): missing
 member System.Drawing.Bitmap.GetHicon(): missing
-member System.Drawing.Bitmap.GetPixel(int, int): missing
 member System.Drawing.Bitmap.LockBits(Rectangle, ImageLockMode, PixelFormat): missing
 member System.Drawing.Bitmap.LockBits(Rectangle, ImageLockMode, PixelFormat, BitmapData): missing
 member System.Drawing.Bitmap.MakeTransparent(): missing
 member System.Drawing.Bitmap.MakeTransparent(Color): missing
-member System.Drawing.Bitmap.SetPixel(int, int, Color): missing
 member System.Drawing.Bitmap.SetResolution(float, float): missing
 member System.Drawing.Bitmap.UnlockBits(BitmapData): missing
 member System.Drawing.BitmapSuffixInSameAssemblyAttribute..ctor(): missing
@@ -335,7 +326,6 @@ member System.Drawing.Icon..ctor(Type, string): missing
 member System.Drawing.Icon..ctor(string): missing
 member System.Drawing.Icon..ctor(string, Size): missing
 member System.Drawing.Icon..ctor(string, int, int): missing
-member System.Drawing.Icon.Clone(): missing
 member System.Drawing.Icon.ExtractIcon(string, int, bool): missing
 member System.Drawing.Icon.ExtractIcon(string, int, int): missing
 member System.Drawing.Icon.FromHandle(nint): missing
@@ -344,17 +334,11 @@ member System.Drawing.Icon.Save(Stream): missing
 member System.Drawing.Icon.Size: missing
 member System.Drawing.Icon.ToBitmap(): missing
 member System.Drawing.IconConverter..ctor(): missing
-member System.Drawing.Image.Clone(): missing
 member System.Drawing.Image.Dispose(bool): missing
 member System.Drawing.Image.Flags: missing
 member System.Drawing.Image.FrameDimensionsList: missing
-member System.Drawing.Image.FromFile(string): missing
-member System.Drawing.Image.FromFile(string, bool): missing
 member System.Drawing.Image.FromHbitmap(nint): missing
 member System.Drawing.Image.FromHbitmap(nint, nint): missing
-member System.Drawing.Image.FromStream(Stream): missing
-member System.Drawing.Image.FromStream(Stream, bool): missing
-member System.Drawing.Image.FromStream(Stream, bool, bool): missing
 member System.Drawing.Image.GetBounds(ref GraphicsUnit): missing
 member System.Drawing.Image.GetEncoderParameterList(Guid): missing
 member System.Drawing.Image.GetFrameCount(FrameDimension): missing
@@ -1880,8 +1864,6 @@ member System.Windows.Forms.CheckedListBox.CheckedItemCollection.CopyTo(Array, i
 member System.Windows.Forms.CheckedListBox.CheckedItemCollection.IndexOf(object): missing
 member System.Windows.Forms.CheckedListBox.CheckedItemCollection.IsReadOnly: missing
 member System.Windows.Forms.CheckedListBox.CheckedItemCollection.this[int] (set): missing
-member System.Windows.Forms.CheckedListBox.GetItemCheckState(int): missing
-member System.Windows.Forms.CheckedListBox.SetItemCheckState(int, CheckState): missing
 member System.Windows.Forms.Clipboard.ContainsAudio(): missing
 member System.Windows.Forms.Clipboard.ContainsData(string): missing
 member System.Windows.Forms.Clipboard.ContainsFileDropList(): missing
@@ -2046,7 +2028,6 @@ member System.Windows.Forms.Control.OnCreateControl(): missing
 member System.Windows.Forms.Control.OnImeModeChanged(EventArgs): missing
 member System.Windows.Forms.Control.OnInvalidated(InvalidateEventArgs): missing
 member System.Windows.Forms.Control.OnNotifyMessage(Message): missing
-member System.Windows.Forms.Control.OnPaintBackground(PaintEventArgs): missing
 member System.Windows.Forms.Control.OnParentBackColorChanged(EventArgs): missing
 member System.Windows.Forms.Control.OnParentBackgroundImageChanged(EventArgs): missing
 member System.Windows.Forms.Control.OnParentBindingContextChanged(EventArgs): missing
@@ -4819,27 +4800,12 @@ member System.Windows.Forms.TrackBarRenderer.GetLeftPointingThumbSize(Graphics, 
 member System.Windows.Forms.TrackBarRenderer.GetRightPointingThumbSize(Graphics, TrackBarThumbState): missing
 member System.Windows.Forms.TrackBarRenderer.GetTopPointingThumbSize(Graphics, TrackBarThumbState): missing
 member System.Windows.Forms.TrackBarRenderer.IsSupported: missing
-member System.Windows.Forms.TreeNode.BeginEdit(): missing
-member System.Windows.Forms.TreeNode.Bounds: missing
 member System.Windows.Forms.TreeNode.Clone(): missing
 member System.Windows.Forms.TreeNode.ContextMenuStrip: missing
 member System.Windows.Forms.TreeNode.Deserialize(SerializationInfo, StreamingContext): missing
-member System.Windows.Forms.TreeNode.EndEdit(bool): missing
-member System.Windows.Forms.TreeNode.FirstNode: missing
 member System.Windows.Forms.TreeNode.FromHandle(TreeView, nint): missing
-member System.Windows.Forms.TreeNode.GetNodeCount(bool): missing
 member System.Windows.Forms.TreeNode.Handle: missing
-member System.Windows.Forms.TreeNode.Index: missing
-member System.Windows.Forms.TreeNode.IsEditing: missing
-member System.Windows.Forms.TreeNode.IsSelected: missing
-member System.Windows.Forms.TreeNode.IsVisible: missing
-member System.Windows.Forms.TreeNode.LastNode: missing
-member System.Windows.Forms.TreeNode.NextNode: missing
-member System.Windows.Forms.TreeNode.NextVisibleNode: missing
 member System.Windows.Forms.TreeNode.NodeFont: missing
-member System.Windows.Forms.TreeNode.PrevNode: missing
-member System.Windows.Forms.TreeNode.PrevVisibleNode: missing
-member System.Windows.Forms.TreeNode.Remove(): missing
 member System.Windows.Forms.TreeNode.Serialize(SerializationInfo, StreamingContext): missing
 member System.Windows.Forms.TreeNodeConverter..ctor(): missing
 member System.Windows.Forms.TreeView.BeginUpdate(): missing

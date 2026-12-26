@@ -24,6 +24,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - GDI+ painting (`Hawkynt.NativeForms.WinForms.Drawing`): a `Graphics` over the toolkit's `IGraphics` with `Pen`, `Brush`/`SolidBrush`/`LinearGradientBrush`, `HatchBrush` (all 53 styles), `TextureBrush`, `PathGradientBrush`, `Brushes`, `Pens`, `SystemBrushes`, `SystemPens`, theme-backed `SystemColors`, `StringFormat`, `GraphicsPath`, `Matrix`, `Region`, `TextRenderer` and `ControlPaint`, so imported `Paint`, `DrawItem` and `OnPaint` code draws natively on every backend. World transforms (text and images rotate and shear with them), clipping (with `ExcludeClip` holes), `Save`/`Restore`, paths with holes, `Graphics.FromImage` over an off-screen `Bitmaps.Create` bitmap and `MeasureCharacterRanges` are honoured; a repaint with the same pens and brushes allocates nothing.
 - `ImageAttributes` on `DrawImage`: colour key, `ColorMap` remap tables, `ColorMatrix` (with the grey options), gamma and threshold, per `ColorAdjustType`, recoloured once and reused while nothing changes.
 - GDI+'s `Font` members on the toolkit's immutable font: `Name`, `Size`, `Bold`, `Italic`, `Height` and `GetHeight` (the line the backend measures), `Clone` and `Dispose`.
+- GDI+'s image members on the toolkit's `IImage`: `IImage.FromFile`/`FromStream` (decoded in-house), `Clone`, `GetPixel` and, on a `Bitmaps.Create` bitmap, `SetPixel`.
 - No reflection: trim- and NativeAOT-safe.
 
 ## 🚀 Quick start

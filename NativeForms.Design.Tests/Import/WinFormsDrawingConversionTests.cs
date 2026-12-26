@@ -374,6 +374,43 @@ internal sealed class WinFormsDrawingConversionTests {
     });
   }
 
+  private const string Pictures = """
+    using System.Drawing;
+    using System.IO;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Sketch : Form {
+      public Image Load(string path) => Image.FromFile(path);
+      public Bitmap Open(string path) => new Bitmap(path);
+      public Image Read(Stream stream) => new Bitmap(stream);
+      public Color Corner(Bitmap picture) => picture.GetPixel(0, 0);
+      public Image Copy(Image picture) => (Image)picture.Clone();
+      public Bitmap Editable(Image picture) {
+        var copy = new Bitmap(picture, picture.Width * 2, picture.Height);
+        copy.SetPixel(0, 0, Color.Red);
+        return copy;
+      }
+    }
+    """;
+
+  [Test]
+  public void Given_GdiPlusImageMembers_Then_TheyLoadCopyAndReadThroughThePackageAndBuild() {
+    var result = Convert(Pictures, designer: null);
+    var code = result.Files["Sketch.cs"];
+    Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("using Hawkynt.NativeForms.WinForms;"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Bitmaps.FromFile(path)"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Bitmaps.FromStream(stream)"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Bitmaps.Create(picture, picture.Width * 2, picture.Height)"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.UsesCompat, Is.True);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+    });
+  }
+
   [Test]
   public void Given_AFontMadeFromAWin32Handle_Then_TheMethodIsKeptAndTheHandleNamed() {
     const string handles = """
