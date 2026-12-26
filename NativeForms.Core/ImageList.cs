@@ -13,7 +13,7 @@ namespace Hawkynt.NativeForms;
 /// Windows Forms namesake, and like it the list is a <see cref="Component"/> a form's
 /// <c>components</c> container can own and dispose.
 /// </summary>
-public sealed class ImageList : Component {
+public sealed partial class ImageList : Component {
   private readonly List<int[]> _pixels = [];
   private readonly List<IImage?> _realized = [];
   private readonly List<string?> _keys = [];

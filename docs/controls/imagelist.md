@@ -33,6 +33,7 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 |---|---|---|
 | `ColorDepth` | `ColorDepth` | The depth entries are realized in. `Depth32Bit` (default) keeps colour and alpha; below that alpha becomes a mask (under half is transparent), `Depth16Bit` keeps 5 bits per channel, `Depth8Bit` snaps to the six-level colour cube, `Depth4Bit` to the 16 standard colours. The stored pixels stay as added. |
 | `Count` | `int` (read-only) | The number of images stored. |
+| `Images` | `ImageList.ImageCollection` (read-only) | The entries as WinForms' `ImageList.Images`; see below. Created on first access. |
 | `HasVariants` | `bool` (read-only) | Whether any entry carries per-DPI variants. |
 | `Container` | `IContainer?` (read-only) | The container that owns and disposes the list (from `Component`). |
 | `DefaultImageSize` | `Size` (static) | 16 × 16, the size of a list created without one. |
@@ -59,6 +60,17 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 | `Clear()` | Removes all images and disposes any realized native bitmaps. |
 | `Dispose()` | Disposes all realized native bitmaps, detaches the list from its `Container` and raises `Disposed` (once, as every `Component`); the pixel data stays usable, so the list can re-materialize later. |
 
+### Images
+
+`ImageList.ImageCollection`, WinForms' `ImageList.ImageCollection` over the same entries, keys matched without
+case: `Add(IImage)`, `Add(string key, IImage)`, `Add(IImage, Color transparentColor)` (that colour made
+transparent in this image only; returns the index), `AddRange(params IImage[])`, `AddStrip(IImage)` (tiles side by
+side at `ImageSize`; returns the first index), `this[int]` (a new image the caller owns; assigning replaces the
+entry's pixels and keeps its key), `this[string]` (`null` for an unknown key), `Count`, `Empty`, `IsReadOnly`,
+`Keys` (a copy, `""` for an unnamed entry), `IndexOfKey`, `ContainsKey`, `RemoveAt`, `RemoveByKey` (an unknown key
+does nothing), `SetKeyName`, `Clear` and enumeration. An `AnimatedImage` is added as an animated entry and read
+back as itself. Removing or replacing an entry raises `FrameChanged`, so the controls drawing from the list repaint.
+
 ## Notes
 
 - **Pre-realization storage**: `Add` works with no backend present — typically while a form is still being constructed — because only raw pixels are stored. The native `IImage` for an entry is created against the running backend on first use (internal `GetImage`) and cached per index; a backend swap (possible only in tests) drops the foreign cache and rebuilds.
@@ -79,9 +91,8 @@ listView.SmallImageList = icons;          // controls materialize entries on fir
 
 ## Differences from System.Windows.Forms.ImageList
 
-- **No `Images` collection.** The WinForms `ImageCollection` (with its `Image` objects, string keys and removal-by-key) maps to the flat API above: `Add`/`AddPng`/`AddIco` return the index you hand to a control's `ImageIndex`, `Count` sizes the list, `Clear` empties it. There is no `ImageKey` — indices only — and no per-entry removal.
 - **Changing `ImageSize` after adding images keeps them.** Windows Forms keeps its entries only until the list is first drawn and loses them after; NativeForms always resamples the stored entries to the new size. Per-DPI variants keep their own pixels. Code that sets `ImageSize` first, as designer code does, behaves the same.
-- **No `Images` collection.** The WinForms `ImageCollection` (with its `Image` objects, string keys and removal-by-key) maps to the flat API above: `Add`/`AddPng`/`AddIco` return the index you hand to a control's `ImageIndex`, the keyed overloads, `SetKeyName` and `IndexOfKey` serve `ImageKey`, `Count` sizes the list, `Clear` empties it. There is no per-entry removal.
+- **`Images` takes and hands out `IImage`s, not GDI+ bitmaps.** An image is copied in from its pixels (`IImage.TryCopyPixels`), so one without pixels is refused; reading an entry makes a new image of the running backend (none running or registered throws). Resampling to `ImageSize` is nearest-neighbour where WinForms filters. `Contains`, `IndexOf` and `Remove` of an image throw `NotSupportedException`, as in WinForms.
 - **No `ImageStream`.** The importer reads a `.resx` `ImageListStreamer` into one PNG per image and an `AddPng(key, …)` call each (`docs/designer.md`, Imported resources); in code the stream is the list itself.
 - **`ColorDepth` and `TransparentColor` act when an entry is realized**, not when it is stored, so changing them later is not lossy. `Depth8Bit` uses the six-level colour cube rather than the Windows halftone palette, and `TransparentColor` keys icons added with `AddIco` too (WinForms keys only bitmaps). Animated entries are left as they are.
 - `AddBadged` (compose a status badge onto a copy of an entry) is a NativeForms extension.

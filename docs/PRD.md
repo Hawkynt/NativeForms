@@ -1526,6 +1526,14 @@ strategy (may differ per platform; note exceptions inline).
         designer's `new ImageList(this.components)`); `ImageSize` is settable, sizing later images and
         resampling stored ones when changed after; `ToolStrip`/`MenuStrip`/`StatusStrip.ImageList` serve
         items without a list of their own (`ImageListTests`, `ImageListVariantTests`, `ComponentModelTests`)
+  - [x] Windows Forms' `Images` collection (#765): `ImageList.Images` is an `ImageList.ImageCollection` over
+        the same entries: `Add(IImage)`/`Add(key, IImage)`/`Add(IImage, Color)`/`AddRange`/`AddStrip` copy an
+        image in from its pixels, resampled to `ImageSize`; `this[int]`/`this[string]` hand out a new image of
+        the running backend, assigning replaces an entry and keeps its key; `Count`, `Empty`, `Keys`,
+        `IndexOfKey`, `ContainsKey`, `RemoveAt`, `RemoveByKey`, `SetKeyName`, `Clear`, enumeration; removing or
+        replacing repaints the controls drawing from the list; `Contains`/`IndexOf`/`Remove` of an image throw
+        as in WinForms. Code-behind using them converts unguarded (`ImageListImagesTests`, runtime sample
+        `ImageLists.cs`)
   - [x] `TransparentColor` and `ColorDepth` (#463): an opaque pixel of the transparent colour realizes
         transparent, and depths below 32 bits reduce an entry when it is realized (alpha as a mask, 5 bits
         per channel, the six-level cube, the 16 standard colours); the stored pixels stay as added, so

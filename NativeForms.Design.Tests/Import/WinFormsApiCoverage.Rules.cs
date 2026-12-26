@@ -34,7 +34,6 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "Cursors", "WaitCursor", null, "`Cursors.Wait`"),
     (Forms + "Cursors", "Default", null, "`Cursors.Arrow`"),
     (Forms + "ImageList", "ImageStream", null, "in `InitializeComponent`: the resource rewriter makes the stream the list's images"),
-    (Forms + "ImageList.ImageCollection", "SetKeyName", null, "in `InitializeComponent`: the resource rewriter names the images it took from the stream"),
     (Forms + "ControlStyles", "*", null, "goes with the `SetStyle` or `GetStyle` call it is an argument of"),
     (Forms + "Timer", ".ctor", ".ctor(IContainer)", "in `InitializeComponent`: created, then added to the form's component container"),
     (Forms + "NotifyIcon", ".ctor", ".ctor(IContainer)", "in `InitializeComponent`: created, then added to the form's component container"),

@@ -250,31 +250,31 @@ internal sealed partial class WinFormsMappingTests {
 
   [Test]
   public void Given_APropertyReadToCallAMethodAMappingRowRewrites_Then_ThatUseIsRewritten() {
+    // ToolBar.Buttons is missing on the tool strip that stands for a tool bar; Buttons.Add has a mapping row (#468).
     const string source = """
-      using System.Drawing;
       using System.Windows.Forms;
 
-      class Icons {
-        readonly ImageList list = new();
+      class Bar {
+        readonly ToolBar bar = new();
 
-        void Name(Image image) {
-          list.Images.SetKeyName(0, "open");
-          list.Images.Add(image);
+        int Fill(ToolBarButton button) {
+          bar.Buttons.Add(button);
+          return bar.Buttons.Count;
         }
       }
       """;
-    var uses = WinFormsApiUses.Count(WinFormsApiUses.Compile([("Icons.cs", source)], WinFormsReference.Instance.WinForms.References));
+    var uses = WinFormsApiUses.Count(WinFormsApiUses.Compile([("Bar.cs", source)], WinFormsReference.Instance.WinForms.References));
     var all = Api.SelectMany(t => t.Members.Prepend(t.Self)).ToList();
 
     var weights = Weigh(all, Uses(new Dictionary<string, string[]> { ["sample"] = [.. WinFormsApiUses.Rows("App.csproj", uses)] }));
 
-    var images = RowOf(Api, Forms + "ImageList", "Images");
+    var buttons = RowOf(Api, Forms + "ToolBar", "Buttons");
     Assert.Multiple(() => {
-      Assert.That(uses, Does.ContainKey($"{Forms}ImageList.Images").WithValue(2));
-      Assert.That(uses, Does.ContainKey($"{Forms}ImageList.Images then SetKeyName").WithValue(1));
-      Assert.That(images.Status, Is.EqualTo(Status.Missing));
-      Assert.That(images.Then, Does.Contain("SetKeyName"));
-      Assert.That(weights[images.Key].Count, Is.EqualTo(1), "only the Add is missing");
+      Assert.That(uses, Does.ContainKey($"{Forms}ToolBar.Buttons").WithValue(2));
+      Assert.That(uses, Does.ContainKey($"{Forms}ToolBar.Buttons then Add").WithValue(1));
+      Assert.That(buttons.Status, Is.EqualTo(Status.Missing));
+      Assert.That(buttons.Then, Does.Contain("Add"));
+      Assert.That(weights[buttons.Key].Count, Is.EqualTo(1), "only the Count is missing");
       Assert.That(weights[ThroughCall].Count, Is.EqualTo(1));
     });
   }

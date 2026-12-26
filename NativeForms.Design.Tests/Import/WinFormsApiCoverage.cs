@@ -36,8 +36,8 @@ internal static partial class WinFormsApiCoverage {
   /// (<see cref="WinFormsApiUses.OnInfix"/>) are mapped.
   /// </param>
   /// <param name="Then">
-  /// For a property that is not mapped: the methods called on it that a mapping row rewrites (<c>Images.SetKeyName</c>
-  /// of <c>ImageList</c>), whose uses (<see cref="WinFormsApiUses.ThenInfix"/>) are rewritten.
+  /// For a property that is not mapped: the methods called on it that a mapping row rewrites (<c>Buttons.Add</c>
+  /// of <c>ToolBar</c>), whose uses (<see cref="WinFormsApiUses.ThenInfix"/>) are rewritten.
   /// </param>
   internal sealed record Row(string Type, string Id, Status Status, string? Detail, IReadOnlyCollection<string>? On = null, IReadOnlyCollection<string>? Then = null) {
     /// <summary>The key the corpus counts it under.</summary>
