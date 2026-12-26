@@ -33,9 +33,17 @@ public class ControlCollection : IReadOnlyList<Control> {
   /// </summary>
   internal void Insert(int index, Control control) {
     ArgumentNullException.ThrowIfNull(control);
+
+    // As in Windows Forms, a control has one parent: adding one that has another moves it, and adding a child again changes nothing.
+    if (ReferenceEquals(control.Parent, _owner) && _items.Contains(control))
+      return;
+    if (control.Parent is { } previous && previous.HasChildren)
+      previous.Controls.Remove(control);
+    index = Math.Min(index, _items.Count);
+
     _owner.NotifyChildAdding(control);
     var before = control.CaptureAmbient();
-    control.Parent = _owner;
+    control.SetParentCore(_owner);
     _items.Insert(index, control);
 
     // Read before realizing, so the control's own theme stays the same on both sides of the compare.
@@ -68,7 +76,7 @@ public class ControlCollection : IReadOnlyList<Control> {
 
     var before = control.CaptureAmbient();
     _items.Remove(control);
-    control.Parent = null;
+    control.SetParentCore(null);
     var after = control.CaptureAmbient();
     _owner.UnrealizeChildPeer(control);
     control.DisposePeerTree();
@@ -137,7 +145,7 @@ public class ControlCollection : IReadOnlyList<Control> {
 
     for (var i = 0; i < removed.Length; ++i) {
       var control = removed[i];
-      control.Parent = null;
+      control.SetParentCore(null);
       after[i] = control.CaptureAmbient();
       _owner.UnrealizeChildPeer(control);
       control.DisposePeerTree();

@@ -290,7 +290,7 @@ public partial class Form : IScrollHost {
   private T CreateScrollBar<T>(T bar) where T : ScrollBar {
     bar.TabStop = false;
     bar.Visible = false;
-    bar.Parent = this;
+    bar.SetParentCore(this);
     bar.Scroll += this.OnScrollBarScroll;
     bar.MouseWheel += this.OnScrollBarWheel;
     return bar;
