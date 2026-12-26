@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
@@ -382,6 +383,24 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
     if (_widget != 0 && _multiline)
       NativeMethods.gtk_text_view_scroll_mark_onscreen(_textView, NativeMethods.gtk_text_buffer_get_insert(this.Buffer));
   }
+
+  /// <inheritdoc />
+  /// <remarks>The multiline view's display lines, so a wrapped line counts as the lines it is shown as; an entry has one.</remarks>
+  public int GetLineFromCharIndex(int index)
+    => _widget == 0 ? Text.TextLines.LineOf(this.GetText(), index) : _multiline ? GtkTextGeometry.LineOf(_textView, index) : 0;
+
+  /// <inheritdoc />
+  public int GetFirstCharIndexFromLine(int line)
+    => _widget == 0 ? Text.TextLines.FirstCharOf(this.GetText(), line) : _multiline ? GtkTextGeometry.FirstCharOf(_textView, line) : line == 0 ? 0 : -1;
+
+  /// <inheritdoc />
+  /// <remarks>The text view's cell of the character, or the entry's Pango layout, from the top-left of the widget.</remarks>
+  public Point? GetPositionFromCharIndex(int index)
+    => _widget == 0 ? null : _multiline ? GtkTextGeometry.PositionInView(_textView, _widget, index) : GtkTextGeometry.PositionInEntry(_widget, this.GetText(), index);
+
+  /// <inheritdoc />
+  public int GetCharIndexFromPosition(Point point)
+    => _widget == 0 ? -1 : _multiline ? GtkTextGeometry.IndexInView(_textView, _widget, point) : GtkTextGeometry.IndexInEntry(_widget, this.GetText(), point);
 
   /// <inheritdoc />
   public (int Start, int Length) GetSelection() {

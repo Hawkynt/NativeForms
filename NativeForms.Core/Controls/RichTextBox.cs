@@ -346,6 +346,10 @@ public class RichTextBox : TextBox {
     return (start, Math.Clamp(this.SelectionLength, 0, text - start));
   }
 
+  /// <inheritdoc/>
+  /// <remarks>A rich editor's caret can sit after the last character, so the end of the text has a position.</remarks>
+  private protected override bool PlacesTextEnd => true;
+
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) => backend.CreateRichTextBox();
 
   private protected override void OnRealized(IControlPeer peer) {

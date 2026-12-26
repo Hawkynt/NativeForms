@@ -27,10 +27,10 @@ in its baseline (48 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 695 | 7,273 | 114,340 |
-| rewritten | 4 | 494 | 2,425 |
+| mapped | 696 | 7,295 | 114,384 |
+| rewritten | 4 | 497 | 2,425 |
 | out of scope | 48 | 423 | 112 |
-| missing | 540 | 4,694 | 687 |
+| missing | 539 | 4,669 | 643 |
 | **all** | 1,287 | 12,884 | 117,564 |
 
 The mapped uses include 154 of members missing on their declaring type's counterpart, used through a derived type whose counterpart has them (`Control.ClientSize` on a `UserControl`).
@@ -48,10 +48,8 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `RichTextBoxStreamType` | 16 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) | no `RichTextBoxStreamType` in NativeForms |
 | `VisualStyles.VisualStyleElement` | 16 | 1 | Visual styles and control renderers (#763) | no `VisualStyleElement` in NativeForms |
 | `DragEventArgs.Message` | 15 | 1 | Drag and drop and the clipboard (#764) |  |
-| `TextBoxBase.GetFirstCharIndexFromLine(int)` | 13 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `DragEventArgs.MessageReplacementToken` | 12 | 1 | Drag and drop and the clipboard (#764) |  |
 | `MessageBoxIcon.Exclamation` | 12 | 2 | Application, input and system services (#769) |  |
-| `TextBoxBase.GetPositionFromCharIndex(int)` | 12 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `Graphics.FromHwnd(nint)` | 11 | 2 | GDI+ drawing, imaging and fonts (#768) | A window handle has no counterpart; paint in a Paint handler. |
 | `RichTextBoxStreamType.RichText` | 10 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `Icon.ToBitmap()` | 9 | 2 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
@@ -67,7 +65,6 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `Imaging.ImageFormat` | 7 | 2 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `SystemFonts` | 7 | 3 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `DropImageType.None` | 7 | 1 | Drag and drop and the clipboard (#764) |  |
-| `TextBoxBase.TextLength` | 7 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `Bitmap.LockBits(Rectangle, ImageLockMode, PixelFormat)` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `Bitmap.UnlockBits(BitmapData)` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `Image.Size` | 6 | 2 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
@@ -75,7 +72,6 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `Imaging.BitmapData.Scan0` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
 | `Imaging.BitmapData.Stride` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
 | `Imaging.ImageLockMode` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
-| `TextBoxBase.GetLineFromCharIndex(int)` | 6 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `FontFamily.Families` | 5 | 2 | GDI+ drawing, imaging and fonts (#768) | The backends do not list the installed families. |
 | `Cursor..ctor(Stream)` | 5 | 1 | Application, input and system services (#769) |  |
 | `FlatButtonAppearance.BorderColor` | 5 | 2 | Remaining controls and types (#771) |  |
@@ -93,15 +89,19 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `KeysConverter..ctor()` | 4 | 1 | Application, input and system services (#769) |  |
 | `LinkClickedEventArgs.LinkStart` | 4 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `RichTextBox.SaveFile(string, RichTextBoxStreamType)` | 4 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
+| `ToolStripRenderer.Initialize(ToolStrip)` | 4 | 2 | ToolStrip, menus and their renderers (#761) |  |
+| `ToolStripRenderer.InitializeItem(ToolStripItem)` | 4 | 1 | ToolStrip, menus and their renderers (#761) |  |
+| `VisualStyles.VisualStyleElement.CreateElement(string, int, int)` | 4 | 1 | Visual styles and control renderers (#763) |  |
+| `VisualStyles.VisualStyleRenderer..ctor(VisualStyleElement)` | 4 | 1 | Visual styles and control renderers (#763) |  |
 
 ## Missing groups
 
 | Group | Issue | Types | Members | Uses |
 | --- | --- | ---: | ---: | ---: |
 | GDI+ drawing, imaging and fonts | #768 | 103 | 1,076 | 195 |
-| Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) | #766 | 14 | 99 | 111 |
 | Drag and drop and the clipboard | #764 | 13 | 96 | 94 |
 | Application, input and system services | #769 | 36 | 245 | 88 |
+| Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) | #766 | 13 | 82 | 67 |
 | ToolStrip, menus and their renderers | #761 | 29 | 223 | 47 |
 | Visual styles and control renderers | #763 | 239 | 902 | 45 |
 | Control, form and layout members | #770 | 27 | 235 | 32 |
@@ -112,7 +112,7 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | Printing | #767 | 21 | 202 | 6 |
 | DataGridView | #715 | 56 | 328 | 4 |
 | Data binding | #716 | 11 | 67 | 3 |
-| Lists, trees and image lists | #765 | 7 | 17 | 2 |
+| Lists, trees and image lists | #765 | 2 | 9 | 2 |
 | ToolStripContainer and its panels | #349 | 9 | 73 | 0 |
 
 ## Out of scope
@@ -3907,13 +3907,9 @@ Mapped (12): every member; used: `Focus` (2), `NoFocusRect` (2), `Selected` (3)
 
 #### `DrawListViewColumnHeaderEventArgs` (1)
 
-mapped: → `DrawListViewColumnHeaderEventArgs`; missing ones: Lists, trees and image lists (#765)
+mapped: → `DrawListViewColumnHeaderEventArgs`
 
-Missing (1):
-
-- `DrawText(TextFormatFlags)`: NativeForms has it with other parameters
-
-Mapped (12): `.ctor(Graphics, Rectangle, int, ColumnHeader, ListViewItemStates, Color, Color, Font)`, `BackColor`, `Bounds` (7), `ColumnIndex`, `DrawBackground()`, `DrawDefault`, `DrawText()`, `Font`, `ForeColor`, `Graphics` (2), `Header` (1), `State`
+Mapped (13): every member; used: `Bounds` (7), `Graphics` (2), `Header` (1)
 
 #### `DrawListViewColumnHeaderEventHandler`
 
@@ -3921,13 +3917,9 @@ mapped: → `System.EventHandler<DrawListViewColumnHeaderEventArgs>`
 
 #### `DrawListViewItemEventArgs` (1)
 
-mapped: → `DrawListViewItemEventArgs`; missing ones: Lists, trees and image lists (#765)
+mapped: → `DrawListViewItemEventArgs`
 
-Missing (1):
-
-- `DrawText(TextFormatFlags)`: NativeForms has it with other parameters
-
-Mapped (10): `.ctor(Graphics, ListViewItem, Rectangle, int, ListViewItemStates)`, `Bounds` (9), `DrawBackground()`, `DrawDefault`, `DrawFocusRectangle()`, `DrawText()`, `Graphics` (1), `Item` (4), `ItemIndex`, `State` (1)
+Mapped (11): every member; used: `Bounds` (9), `Graphics` (1), `Item` (4), `State` (1)
 
 #### `DrawListViewItemEventHandler`
 
@@ -3935,14 +3927,9 @@ mapped: → `System.EventHandler<DrawListViewItemEventArgs>`
 
 #### `DrawListViewSubItemEventArgs`
 
-mapped: → `DrawListViewSubItemEventArgs`; missing ones: Lists, trees and image lists (#765)
+mapped: → `DrawListViewSubItemEventArgs`
 
-Missing (2):
-
-- `SubItem`
-- `DrawText(TextFormatFlags)`: NativeForms has it with other parameters
-
-Mapped (12): `.ctor(Graphics, Rectangle, ListViewItem, ListViewItem.ListViewSubItem, int, int, ColumnHeader, ListViewItemStates)`, `Bounds`, `ColumnIndex`, `DrawBackground()`, `DrawDefault`, `DrawFocusRectangle(Rectangle)`, `DrawText()`, `Graphics`, `Header`, `Item`, `ItemIndex`, `ItemState`
+Mapped (14): every member
 
 #### `DrawListViewSubItemEventHandler`
 
@@ -4545,11 +4532,7 @@ Mapped (5): every member; used: `Center` (2), `Zoom` (1)
 
 #### `ImageList` (37)
 
-mapped: → `ImageList`; missing ones: Lists, trees and image lists (#765)
-
-Missing (3):
-
-- `Draw(Graphics, Point, int)`, `Draw(Graphics, int, int, int)`, `Draw(Graphics, int, int, int, int, int)`
+mapped: → `ImageList`
 
 Out of scope (3):
 
@@ -4559,7 +4542,7 @@ Rewritten (1):
 
 - `ImageStream` (11): translated: A stream from the .resx becomes one AddPng per image, keyed by Images.SetKeyName; in code the stream is the list itself, and assigning one copies its images.
 
-Mapped (7): `.ctor()` (3), `.ctor(IContainer)` (14), `ColorDepth` (2), `ImageSize` (1), `Images` (63), `Tag`, `TransparentColor` (12)
+Mapped (10): `.ctor()` (3), `.ctor(IContainer)` (14), `ColorDepth` (2), `Draw(Graphics, Point, int)`, `Draw(Graphics, int, int, int)`, `Draw(Graphics, int, int, int, int, int)`, `ImageSize` (1), `Images` (63), `Tag`, `TransparentColor` (12)
 
 #### `ImageList.ImageCollection`
 
@@ -5045,7 +5028,11 @@ Mapped (3): every member; used: `Collapsed` (1), `Expanded` (1)
 
 mapped: → `ComponentModel.ObservableList<ListViewGroup>` (through `ListView.Groups`)
 
-Mapped (15): every member; used: `Add(ListViewGroup)` (3), `AddRange(params ListViewGroup[])` (1), `this[int]` (2)
+Rewritten (1):
+
+- `this[string]`: `Groups.GroupByKey(key)`: NativeForms' `Groups` is indexed by position only
+
+Mapped (14): `Add(ListViewGroup)` (3), `Add(string, string)`, `AddRange(ListViewGroupCollection)`, `AddRange(params ListViewGroup[])` (1), `Clear()`, `Contains(ListViewGroup)`, `CopyTo(Array, int)`, `Count`, `GetEnumerator()`, `IndexOf(ListViewGroup)`, `Insert(int, ListViewGroup)`, `Remove(ListViewGroup)`, `RemoveAt(int)`, `this[int]` (2)
 
 #### `ListViewGroupEventArgs` (2)
 
@@ -5073,11 +5060,7 @@ Missing (5): every member; used: `NearestIndex(Point)` (1)
 
 #### `ListViewItem` (28)
 
-mapped: → `ListViewItem`; missing ones: Lists, trees and image lists (#765)
-
-Missing (1):
-
-- `Position`
+mapped: → `ListViewItem`
 
 Out of scope (2):
 
@@ -5089,7 +5072,7 @@ Rewritten (3):
 - `.ctor(string, string, ListViewGroup)`: the label, with `ImageKey` and `Group` set
 - `.ctor(string, string)`: the label, with `ImageKey` set: NativeForms' two-string constructor takes the second column's text
 
-Mapped (48): `.ctor()` (4), `.ctor(ListViewGroup)`, `.ctor(ListViewItem.ListViewSubItem[], int)`, `.ctor(ListViewItem.ListViewSubItem[], int, ListViewGroup)`, `.ctor(ListViewItem.ListViewSubItem[], string)`, `.ctor(ListViewItem.ListViewSubItem[], string, ListViewGroup)`, `.ctor(SerializationInfo, StreamingContext)`, `.ctor(string)` (5), `.ctor(string, ListViewGroup)`, `.ctor(string, int)` (5), `.ctor(string, int, ListViewGroup)`, `.ctor(string[])` (1), `.ctor(string[], ListViewGroup)`, `.ctor(string[], int)`, `.ctor(string[], int, Color, Color, Font)`, `.ctor(string[], int, Color, Color, Font, ListViewGroup)`, `.ctor(string[], int, ListViewGroup)`, `.ctor(string[], string)`, `.ctor(string[], string, Color, Color, Font)`, `.ctor(string[], string, Color, Color, Font, ListViewGroup)`, `.ctor(string[], string, ListViewGroup)`, `BackColor`, `BeginEdit()`, `Bounds` (3), `Checked` (6), `Clone()` (1), `EnsureVisible()`, `FindNearestItem(SearchDirectionHint)`, `Focused`, `Font`, `ForeColor`, `GetBounds(ItemBoundsPortion)`, `GetSubItemAt(int, int)`, `Group` (3), `ImageIndex` (3), `ImageKey` (1), `ImageList`, `IndentCount`, `Index`, `ListView`, `Name` (1), `Remove()`, `Selected`, `StateImageIndex`, `Tag`, `Text` (5), `ToolTipText`, `UseItemStyleForSubItems`
+Mapped (49): `.ctor()` (4), `.ctor(ListViewGroup)`, `.ctor(ListViewItem.ListViewSubItem[], int)`, `.ctor(ListViewItem.ListViewSubItem[], int, ListViewGroup)`, `.ctor(ListViewItem.ListViewSubItem[], string)`, `.ctor(ListViewItem.ListViewSubItem[], string, ListViewGroup)`, `.ctor(SerializationInfo, StreamingContext)`, `.ctor(string)` (5), `.ctor(string, ListViewGroup)`, `.ctor(string, int)` (5), `.ctor(string, int, ListViewGroup)`, `.ctor(string[])` (1), `.ctor(string[], ListViewGroup)`, `.ctor(string[], int)`, `.ctor(string[], int, Color, Color, Font)`, `.ctor(string[], int, Color, Color, Font, ListViewGroup)`, `.ctor(string[], int, ListViewGroup)`, `.ctor(string[], string)`, `.ctor(string[], string, Color, Color, Font)`, `.ctor(string[], string, Color, Color, Font, ListViewGroup)`, `.ctor(string[], string, ListViewGroup)`, `BackColor`, `BeginEdit()`, `Bounds` (3), `Checked` (6), `Clone()` (1), `EnsureVisible()`, `FindNearestItem(SearchDirectionHint)`, `Focused`, `Font`, `ForeColor`, `GetBounds(ItemBoundsPortion)`, `GetSubItemAt(int, int)`, `Group` (3), `ImageIndex` (3), `ImageKey` (1), `ImageList`, `IndentCount`, `Index`, `ListView`, `Name` (1), `Position`, `Remove()`, `Selected`, `StateImageIndex`, `Tag`, `Text` (5), `ToolTipText`, `UseItemStyleForSubItems`
 
 #### `ListViewItem.ListViewSubItem` (1)
 
@@ -5186,9 +5169,9 @@ mapped: → `System.EventHandler<MaskInputRejectedEventArgs>`
 
 mapped: → `MaskedTextBox`; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
 
-Missing (4):
+Missing (2):
 
-- `FormatProvider`, `GetFirstCharIndexFromLine(int)`, `GetFirstCharIndexOfCurrentLine()`, `MaskedTextProvider`
+- `FormatProvider`, `MaskedTextProvider`
 
 Rewritten (3):
 
@@ -5196,7 +5179,7 @@ Rewritten (3):
 - `OnMaskChanged(EventArgs)`: an override runs from the `MaskChanged` event
 - `OnTextAlignChanged(EventArgs)`: an override runs from the `TextAlignChanged` event
 
-Mapped (40): `.ctor()` (7), `.ctor(MaskedTextProvider)`, `.ctor(string)`, `AcceptsTab`, `AcceptsTabChanged`, `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `CanUndo`, `ClearUndo()`, `Culture`, `CutCopyMaskFormat`, `HidePromptOnLeave`, `InsertKeyMode`, `IsOverwriteMode`, `IsOverwriteModeChanged`, `Lines`, `Mask` (5), `MaskChanged`, `MaskCompleted`, `MaskFull`, `MaskInputRejected`, `MultilineChanged`, `PasswordChar` (2), `PromptChar` (1), `ReadOnly`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `ScrollToCaret()`, `SkipLiterals`, `TextAlign` (1), `TextAlignChanged`, `TextMaskFormat`, `TypeValidationCompleted`, `Undo()`, `UseSystemPasswordChar` (1), `ValidateText()`, `ValidatingType` (3), `WordWrap`
+Mapped (42): `.ctor()` (7), `.ctor(MaskedTextProvider)`, `.ctor(string)`, `AcceptsTab`, `AcceptsTabChanged`, `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `CanUndo`, `ClearUndo()`, `Culture`, `CutCopyMaskFormat`, `GetFirstCharIndexFromLine(int)`, `GetFirstCharIndexOfCurrentLine()`, `HidePromptOnLeave`, `InsertKeyMode`, `IsOverwriteMode`, `IsOverwriteModeChanged`, `Lines`, `Mask` (5), `MaskChanged`, `MaskCompleted`, `MaskFull`, `MaskInputRejected`, `MultilineChanged`, `PasswordChar` (2), `PromptChar` (1), `ReadOnly`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `ScrollToCaret()`, `SkipLiterals`, `TextAlign` (1), `TextAlignChanged`, `TextMaskFormat`, `TypeValidationCompleted`, `Undo()`, `UseSystemPasswordChar` (1), `ValidateText()`, `ValidatingType` (3), `WordWrap`
 
 #### `MdiClient` (3)
 
@@ -6586,13 +6569,14 @@ Mapped (13): `.ctor()` (218), `AcceptsReturn` (40), `AutoCompleteCustomSource`, 
 
 #### `TextBoxBase`
 
-missing: no `TextBoxBase` in NativeForms; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+mapped: → `TextBox`
 
-Missing (15):
+Rewritten (2):
 
-- `ContainsNavigationKeyCode(Keys)`, `GetCharFromPosition(Point)`, `GetCharIndexFromPosition(Point)` (3), `GetFirstCharIndexFromLine(int)` (13), `GetFirstCharIndexOfCurrentLine()` (3), `GetLineFromCharIndex(int)` (6), `GetPositionFromCharIndex(int)` (12), `OnAcceptsTabChanged(EventArgs)`, `OnBorderStyleChanged(EventArgs)`, `OnHideSelectionChanged(EventArgs)`, `OnModifiedChanged(EventArgs)`, `OnMultilineChanged(EventArgs)`, `OnReadOnlyChanged(EventArgs)`, `PreferredHeight`, `TextLength` (7)
+- `OnHideSelectionChanged(EventArgs)`: an override runs from the `HideSelectionChanged` event
+- `OnModifiedChanged(EventArgs)`: an override runs from the `ModifiedChanged` event
 
-Mapped (39): `AcceptsTab` (2), `AcceptsTabChanged` (2), `AppendText(string)`, `AutoSizeChanged` (2), `BackgroundImageChanged` (2), `BackgroundImageLayoutChanged` (2), `BorderStyle` (10), `BorderStyleChanged` (2), `CanUndo` (1), `Clear()` (5), `ClearUndo()`, `Click` (6), `Copy()` (1), `Cut()` (1), `DeselectAll()`, `HideSelection` (1), `HideSelectionChanged` (2), `Lines` (3), `MaxLength` (102), `Modified`, `ModifiedChanged` (2), `MouseClick` (2), `Multiline` (23), `MultilineChanged` (2), `Padding` (1), `PaddingChanged` (2), `Paint` (2), `Paste()` (1), `ReadOnly` (17), `ReadOnlyChanged` (2), `ScrollToCaret()`, `Select(int, int)` (2), `SelectAll()` (8), `SelectedText` (45), `SelectionLength` (71), `SelectionStart` (82), `ShortcutsEnabled`, `Undo()` (1), `WordWrap` (7)
+Mapped (52): `AcceptsTab` (2), `AcceptsTabChanged` (2), `AppendText(string)`, `AutoSizeChanged` (2), `BackgroundImageChanged` (2), `BackgroundImageLayoutChanged` (2), `BorderStyle` (10), `BorderStyleChanged` (2), `CanUndo` (1), `Clear()` (5), `ClearUndo()`, `Click` (6), `ContainsNavigationKeyCode(Keys)`, `Copy()` (1), `Cut()` (1), `DeselectAll()`, `GetCharFromPosition(Point)`, `GetCharIndexFromPosition(Point)` (3), `GetFirstCharIndexFromLine(int)` (13), `GetFirstCharIndexOfCurrentLine()` (3), `GetLineFromCharIndex(int)` (6), `GetPositionFromCharIndex(int)` (12), `HideSelection` (1), `HideSelectionChanged` (2), `Lines` (3), `MaxLength` (102), `Modified`, `ModifiedChanged` (2), `MouseClick` (2), `Multiline` (23), `MultilineChanged` (2), `OnAcceptsTabChanged(EventArgs)`, `OnBorderStyleChanged(EventArgs)`, `OnMultilineChanged(EventArgs)`, `OnReadOnlyChanged(EventArgs)`, `Padding` (1), `PaddingChanged` (2), `Paint` (2), `Paste()` (1), `PreferredHeight`, `ReadOnly` (17), `ReadOnlyChanged` (2), `ScrollToCaret()`, `Select(int, int)` (2), `SelectAll()` (8), `SelectedText` (45), `SelectionLength` (71), `SelectionStart` (82), `ShortcutsEnabled`, `TextLength` (7), `Undo()` (1), `WordWrap` (7)
 
 #### `TextBoxRenderer`
 

@@ -386,6 +386,22 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   }
 
   /// <inheritdoc />
+  /// <remarks>The view's display lines, so a wrapped line counts as the lines it is shown as.</remarks>
+  public int GetLineFromCharIndex(int index)
+    => _widget == 0 ? Text.TextLines.LineOf(this.GetText(), index) : GtkTextGeometry.LineOf(_textView, index);
+
+  /// <inheritdoc />
+  public int GetFirstCharIndexFromLine(int line)
+    => _widget == 0 ? Text.TextLines.FirstCharOf(this.GetText(), line) : GtkTextGeometry.FirstCharOf(_textView, line);
+
+  /// <inheritdoc />
+  /// <remarks>The view's cell of the character, from the top-left of the scrolled window.</remarks>
+  public Point? GetPositionFromCharIndex(int index) => _widget == 0 ? null : GtkTextGeometry.PositionInView(_textView, _widget, index);
+
+  /// <inheritdoc />
+  public int GetCharIndexFromPosition(Point point) => _widget == 0 ? -1 : GtkTextGeometry.IndexInView(_textView, _widget, point);
+
+  /// <inheritdoc />
   public (int Start, int Length) GetSelection() {
     if (_widget == 0)
       return (_selectionStart, _selectionLength);

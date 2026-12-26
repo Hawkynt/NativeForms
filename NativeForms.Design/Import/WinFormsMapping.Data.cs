@@ -103,7 +103,7 @@ public sealed partial class WinFormsMapping {
         ..Same("AutoSizeChanged", "CommandCanExecuteChanged", "CommandChanged", "CommandParameterChanged"),
       ],
     },
-    Map("TextBoxBase", "Control", null) with {
+    Map("TextBoxBase", "Control", "TextBox") with {
       IsBase = true,
       Properties = [
         ..Same("AcceptsTab", "HideSelection", "Lines", "MaxLength", "Multiline", "ReadOnly", "ShortcutsEnabled", "WordWrap"),

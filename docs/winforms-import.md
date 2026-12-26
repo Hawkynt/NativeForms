@@ -1809,7 +1809,7 @@ Derives from `Control`.
 - Events:
   - mapped: `AutoSizeChanged`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameterChanged`
 
-### `TextBoxBase`
+### `TextBoxBase` → `TextBox`
 
 Derives from `Control`.
 
