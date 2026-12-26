@@ -49,6 +49,22 @@ internal static class VbTestConverter {
     return compilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.ToString()).ToList();
   }
 
+  /// <summary>Compiles the C# and calls the parameterless static method <paramref name="method"/> of the type named <paramref name="type"/>.</summary>
+  internal static object? Run(string cs, string type, string method) {
+    var compilation = CSharpCompilation.Create("Converted" + Guid.NewGuid().ToString("N"), [CSharpSyntaxTree.ParseText(cs)], WinFormsConverter.DesktopReferences(),
+      new(OutputKind.DynamicallyLinkedLibrary));
+    using var image = new MemoryStream();
+    var emitted = compilation.Emit(image);
+    Assert.That(emitted.Success, Is.True, () => string.Join("\n", emitted.Diagnostics) + "\n\n" + cs);
+    var context = new System.Runtime.Loader.AssemblyLoadContext(null, isCollectible: true);
+    try {
+      image.Position = 0;
+      return context.LoadFromStream(image).GetTypes().Single(t => t.Name == type).GetMethod(method)!.Invoke(null, null);
+    } finally {
+      context.Unload();
+    }
+  }
+
   /// <summary>Asserts that the C# compiles; on failure the message shows the errors and the code.</summary>
   internal static void AssertCompiles(params string[] sources) => AssertCompiles(false, sources);
 

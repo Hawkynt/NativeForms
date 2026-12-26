@@ -90,7 +90,7 @@ internal sealed partial class VbConverter {
     internal List<string> StaticFields { get; } = [];
   }
 
-  /// <summary>An enclosing loop or <c>Select Case</c>, for <c>Exit</c> and <c>Continue</c>.</summary>
+  /// <summary>An enclosing loop, <c>Select Case</c> or <c>Try</c>, for <c>Exit</c> and <c>Continue</c>.</summary>
   private sealed class Breakable {
     internal required string Kind { get; init; }
     /// <summary>Whether C# <c>break</c> leaves this construct (a loop or a switch, not an if-chain).</summary>

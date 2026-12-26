@@ -151,8 +151,11 @@ internal sealed partial class VbConverter {
         break;
       case VbOnError or VbResume:
         throw NotConverted("On Error", "Unstructured error handling is converted only as a whole-method On Error GoTo handler or a list of simple statements after On Error Resume Next.");
-      case VbSimpleStatement { Keyword: "Error" }:
-        throw NotConverted("Error", "The Error statement raises a VB runtime error; throw an exception instead.");
+      case VbSimpleStatement { Keyword: "Error", Value: { } number }:
+        // The exception the Visual Basic runtime maps the error number to, which also sets Err.
+        this.Using(CompilerServices);
+        _w.Line("throw ProjectData.CreateProjectError(" + this.Converted(number, "int").Text + ");");
+        break;
       case VbUnsupportedStatement unsupported:
         throw NotConverted("Statement", "This statement could not be read: " + unsupported.What);
       case VbLabel label:
@@ -205,8 +208,10 @@ internal sealed partial class VbConverter {
       _w.Line(receiver + "Set" + property.Name + "(" + args + (args.Length > 0 ? ", " : "") + this.Expr(assignment.Value).Text + ");");
       return;
     }
-    if (assignment.Target is VbInvocation { Target: VbName { Identifier: var mid } } && mid.Equals("Mid", StringComparison.OrdinalIgnoreCase))
-      throw NotConverted("Mid statement", "The Mid statement replaces characters in place; use string methods instead.");
+    if (assignment.Target is VbInvocation { Target: VbName { Identifier: var mid } } midCall && mid.Equals("Mid", StringComparison.OrdinalIgnoreCase)) {
+      this.MidStatement(midCall, assignment.Value);
+      return;
+    }
 
     var target = this.Target(assignment.Target);
     var type = this.InferType(assignment.Target);
@@ -239,6 +244,28 @@ internal sealed partial class VbConverter {
   }
 
   /// <summary>An assignment target; a function's own name is its result variable.</summary>
+  /// <summary>
+  /// <c>Mid(text, start[, length]) = value</c> replaces characters of <c>text</c> in place, never changing its length; the
+  /// runtime helper the Visual Basic compiler calls for it does exactly that. A property is read into a local and written back.
+  /// </summary>
+  private void MidStatement(VbInvocation mid, VbExpression value) {
+    if (mid.Arguments.Count is < 2 or > 3 || mid.Arguments.Any(a => a.Value is null || a.Name is not null))
+      throw NotConverted("Mid statement", "A Mid statement takes the string, the start and an optional length.");
+    this.Using(CompilerServices);
+    var start = this.Converted(mid.Arguments[1].Value!, "int").Text;
+    var length = mid.Arguments.Count == 3 ? this.Converted(mid.Arguments[2].Value!, "int").Text : "int.MaxValue";
+    var replacement = this.Converted(value, "string").Text;
+    if (mid.Arguments[0].Value is VbName { Identifier: var name } && this.FindLocal(name) is { IsArray: false } local) {
+      _w.Line("StringType.MidStmtStr(ref " + local.Name + ", " + start + ", " + length + ", " + replacement + ");");
+      return;
+    }
+    var target = this.Target(mid.Arguments[0].Value!).Text;
+    var text = this.Fresh("text");
+    _w.Line("var " + text + " = " + target + ";");
+    _w.Line("StringType.MidStmtStr(ref " + text + ", " + start + ", " + length + ", " + replacement + ");");
+    _w.Line(target + " = " + text + ";");
+  }
+
   private CsExpr Target(VbExpression target) {
     if (target is VbName name && _method?.ResultVariable is { } result && name.Identifier.Equals(_method.Name, StringComparison.OrdinalIgnoreCase) && this.FindLocal(name.Identifier) is null)
       return new(result);
@@ -457,8 +484,6 @@ internal sealed partial class VbConverter {
       case "Property":
         _w.Line(_method?.ResultVariable is { } result ? "return " + result + ";" : _method?.IsFunction == true ? "return default;" : "return;");
         return;
-      case "Try":
-        throw NotConverted("Exit Try", "Exit Try is not converted.");
     }
     var kind = exit.What == "Select" ? "Select" : exit.What;
     var index = _breakables.FindLastIndex(b => b.Kind == kind);
@@ -497,6 +522,9 @@ internal sealed partial class VbConverter {
 
   private void Try(VbTry @try) {
     var end = this.EndOf(@try);
+    // Exit Try leaves the Try or Catch block for the statement after End Try, through Finally: a goto past the try does.
+    var breakable = new Breakable { Kind = "Try" };
+    _breakables.Add(breakable);
     _w.Line("try");
     var next = @try.Catches.Count > 0 ? StartOf(_tree, @try.Catches[0].Block, end) : StartOf(_tree, @try.Finally ?? [], end);
     this.Block(@try.Block, next);
@@ -517,10 +545,13 @@ internal sealed partial class VbConverter {
       this.Block(@catch.Block, next);
       this.PopScope();
     }
+    _breakables.Remove(breakable);
     if (@try.Finally is { } @finally) {
       _w.Line("finally");
       this.Block(@finally, end);
     }
+    if (breakable.BreakLabel is { } exit)
+      _w.Line(exit + ":;");
   }
 
   private void Using(VbUsing @using) {

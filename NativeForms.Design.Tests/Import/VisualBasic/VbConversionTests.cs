@@ -442,6 +442,83 @@ internal sealed class VbConversionTests {
   }
 
   [Test]
+  public void Exit_try_leaves_the_try_and_runs_finally() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Public Module M
+          Public Function Run() As String
+              Dim log = ""
+              Try
+                  log &= "a"
+                  If log.Length > 0 Then Exit Try
+                  log &= "b"
+              Finally
+                  log &= "f"
+              End Try
+              Try
+                  Throw New InvalidOperationException()
+              Catch ex As InvalidOperationException
+                  log &= "c"
+                  Exit Try
+                  log &= "x"
+              End Try
+              Return log & "e"
+          End Function
+      End Module
+      """);
+
+    Assert.Multiple(() => {
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("afce"));
+      Assert.That(report.Items.Where(i => i.Item == "Exit Try"), Is.Empty);
+    });
+  }
+
+  [Test]
+  public void Mid_statement_replaces_characters_in_place() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Public Class Box
+          Public Property Text As String = "hello"
+      End Class
+
+      Public Module M
+          Public Function Run() As String
+              Dim s = "abcdef"
+              Mid(s, 2, 3) = "XYZW"
+              Mid(s, 5) = "123"
+              Dim b As New Box()
+              Mid(b.Text, 1, 1) = "J"
+              Return s & " " & b.Text
+          End Function
+      End Module
+      """);
+
+    Assert.Multiple(() => {
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("aXYZ12 Jello"));
+      Assert.That(report.Items.Where(i => i.Item == "Mid statement"), Is.Empty);
+    });
+  }
+
+  [Test]
+  public void Error_statement_raises_the_visual_basic_runtime_error() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Public Module M
+          Public Function Run() As String
+              Try
+                  Error 5
+              Catch ex As ArgumentException
+                  Return "argument"
+              End Try
+              Return "none"
+          End Function
+      End Module
+      """);
+
+    Assert.Multiple(() => {
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("argument"));
+      Assert.That(report.Items.Where(i => i.Item == "Error"), Is.Empty);
+    });
+  }
+
+  [Test]
   public void Msg_box_becomes_message_box_show() {
     var cs = Method("If MsgBox(\"Save?\", MsgBoxStyle.YesNo Or MsgBoxStyle.Question, \"App\") = MsgBoxResult.Yes Then\nEnd If");
     Assert.That(cs, Does.Contain("MessageBox.Show(\"Save?\", \"App\", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes"));
