@@ -110,6 +110,11 @@ Hawkynt.NativeForms.Designer           (the designer app, dotnet tool nativeform
       with the `INotifyPropertyChanged` and `XxxChanged` conventions, or passed compiled as
       `Binding.MemberPath` — never through reflection or `TypeDescriptor` (`DataBindingsTests`,
       `BindableMemberGeneratorTests`)
+- [x] `BindingSource.DataMember` and `DataGridView.DataMember` over a `DataSet` pick its table, and a detail
+      source over a master's `DataTable` rows follows a relation (#626): the names resolve through the list's
+      `ITypedList` descriptors, which the data set writes itself — no reflection, and Core stays free of
+      System.Data. A grid over a binding source of a table generates the table's columns; `DataGridView.DataSource`
+      takes any `object`, as WinForms code assigns it (`DataSetDataMemberTests`)
 - [x] `ICommand` wiring: `ToolStripItem.Command`, `SplitButton.Command` and `ButtonBase.Command`
       (`Button`, `CheckBox`, `RadioButton`; + `CommandParameter` and the `CommandChanged`,
       `CommandParameterChanged`, `CommandCanExecuteChanged` events, #442) — `Enabled` follows

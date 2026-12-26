@@ -589,7 +589,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// <summary>
   /// The member of <see cref="DataSource"/> whose list the grid shows, or empty for the data source itself:
   /// resolved as <see cref="BindingSource.DataMember"/> resolves it — through the items' <c>[Bindable]</c>
-  /// lookup, and over a <see cref="BindingSource"/> the list of its current item. The rows are read when the
+  /// lookup or a <c>DataSet</c>'s tables, and over a <see cref="BindingSource"/> the list of its current item. The rows are read when the
   /// data source or the member is set.
   /// </summary>
   public string DataMember {

@@ -39,4 +39,21 @@ internal static class BindableMembers {
   /// </summary>
   public static BindableMember? FindBindable(object? item, string memberName)
       => item is Control control ? ControlBindingMembers.Find(control, memberName) : (item as IBindableItem)?.FindBindableMember(memberName);
+
+  /// <summary>
+  /// Reads the member <paramref name="memberName"/> (matched ignoring case) of <paramref name="item"/>, an item of
+  /// <paramref name="list"/>, through the list's <see cref="System.ComponentModel.ITypedList"/> descriptors: a
+  /// <c>DataSet</c>'s tables, the relations of a <c>DataTable</c>'s rows. The list writes those descriptors itself,
+  /// so this finds them without reflection, and without the toolkit referencing System.Data.
+  /// </summary>
+  /// <returns>Whether the list has such a member.</returns>
+  public static bool TryReadTypedListMember(object? list, object? item, string memberName, out object? value) {
+    value = null;
+    if (list is not System.ComponentModel.ITypedList typed || item is null
+        || typed.GetItemProperties(null).Find(memberName, ignoreCase: true) is not { } descriptor)
+      return false;
+
+    value = descriptor.GetValue(item);
+    return true;
+  }
 }

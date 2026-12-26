@@ -686,7 +686,7 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("AllowUserToOrderColumns", "AllowUserToResizeColumns", "DataSource", "ReadOnly", "ShowCellToolTips", "VirtualMode"),
         ..Same("ShowCellErrors", "ShowEditingIcon", "ShowRowErrors", "StandardTab"),
-        SameWith("DataMember", "Resolved as BindingSource.DataMember resolves it, through the data source's [Bindable] lookup; the rows are read when DataSource or DataMember is set."),
+        SameWith("DataMember", "Resolved as BindingSource.DataMember resolves it, through the data source's [Bindable] lookup or a DataSet's tables; the rows are read when DataSource or DataMember is set."),
         SameWith("AutoGenerateColumns", "Columns come from the items' [Bindable] member list (no reflection) or a DataTable's columns, with WinForms' rules; the importer marks a known item class [Bindable] and writes GenerateColumnsFor<T>, and reports an item type it cannot follow."),
         Plain("MultiSelect").DefaultDiffers("true"),
         ..Same("AllowUserToDeleteRows", "AllowUserToResizeRows", "RowCount"),
@@ -1448,7 +1448,7 @@ public sealed partial class WinFormsMapping {
     Map("BindingSource", Component, "BindingSource") with {
       Properties = [
         ..Same("AllowNew"),
-        SameWith("DataMember", "Resolved through the data source's [Bindable] lookup; the importer marks the project's classes it binds through a member [Bindable] (and partial)."),
+        SameWith("DataMember", "Resolved through the data source's [Bindable] lookup, or a DataSet's table and a DataTable's relation by the data set's own typed descriptors; the importer marks the project's classes it binds through a member [Bindable] (and partial)."),
         SameWith("DataSource", "A type (the designer's typeof) is an empty list of that type; the importer adds a NewItemFactory for a type with a parameterless constructor, as NativeForms does not create items by reflection."),
         SameWith("Filter", "The DataView row-filter language, evaluated by the source over the items' [Bindable] members; Windows Forms hands it to a self-filtering list such as a DataView, and ignores it for any other list."),
         SameWith("Sort", "Members resolve through the items' [Bindable] lookup; the importer marks the project's item classes [Bindable] (and partial)."),
