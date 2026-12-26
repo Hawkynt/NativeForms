@@ -953,6 +953,11 @@ public sealed partial class WinFormsMapping {
         Enum("WrapMode"),
         Unsupported("DataSourceNullValue", WinFormsFallback.ConditionalCode, "Edits write back through the column's setters, which receive the edited value; map an empty entry to the data source's null there."),
       ],
+      Methods = [
+        Translate("ApplyStyle", new() { Call = "{target} = ({0}).InheritFrom({target});" },
+          "The style takes every member the other one sets; the changed value is written back to the property, or to every property a local was read from or given to, as WinForms' shared style would change there. A field or parameter it cannot write back is reported."),
+        Translate("Clone", new() { Call = "_ = ({target});" }, "Reading a value copies it; new DataGridViewCellStyle(other) becomes (other), or (other) with { … } with an initializer."),
+      ],
     },
     Map("PropertyGrid", "ContainerControl", "PropertyGrid") with {
       Properties = [

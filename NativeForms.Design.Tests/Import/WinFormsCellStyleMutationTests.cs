@@ -135,6 +135,118 @@ internal sealed class WinFormsCellStyleMutationTests {
       string.Join("\n", result.Report.Items));
   }
 
+  private const string References = """
+    using System.Drawing;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Shop : Form {
+      private DataGridViewCellStyle _plain = new DataGridViewCellStyle();
+
+      public Shop() {
+        InitializeComponent();
+        grid.Columns.Add("A", "A");
+        grid.Columns.Add("B", "B");
+        grid.Rows.Add("x", "1");
+        grid.Rows.Add("y", "2");
+
+        var shared = new DataGridViewCellStyle();
+        shared.ForeColor = Color.Navy;
+        grid.Columns[0].DefaultCellStyle = shared;
+        grid.Columns[1].DefaultCellStyle = shared;
+        shared.BackColor = Color.Red;
+
+        var copy = new DataGridViewCellStyle(grid.Columns[0].DefaultCellStyle) { Format = "N2" };
+        copy.BackColor = Color.Lime;
+        grid.Rows[0].DefaultCellStyle = copy;
+        grid.Rows[1].DefaultCellStyle = grid.Rows[0].DefaultCellStyle.Clone();
+
+        var highlight = new DataGridViewCellStyle { BackColor = Color.Gold };
+        grid.Rows[1].DefaultCellStyle.ApplyStyle(highlight);
+        _plain.ApplyStyle(highlight);
+        _plain.ForeColor = Color.Teal;
+      }
+
+      public Color[] Plain() => [_plain.BackColor, _plain.ForeColor];
+    }
+    """;
+
+  [Test]
+  public void Shared_copied_and_applied_styles_land_as_they_do_in_WinForms() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Shop.Designer.cs"] = Designer,
+      ["Shop.cs"] = References,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["Shop.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("grid.Columns[0].DefaultCellStyle = grid.Columns[1].DefaultCellStyle = shared = shared with { BackColor = Color.Red };"),
+        "one style given to two columns writes its change back to both");
+      Assert.That(code, Does.Not.Contain("Clone()"));
+      Assert.That(code, Does.Not.Contain("ApplyStyle"));
+      Assert.That(code, Does.Contain("grid.Rows[1].DefaultCellStyle = (highlight).InheritFrom(grid.Rows[1].DefaultCellStyle);"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty, string.Join("\n", result.Report.Items));
+    });
+
+    var shop = Run(result.Files);
+    var grid = (DataGridView)shop.GetType().GetField("grid", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(shop)!;
+
+    Assert.Multiple(() => {
+      Assert.That(grid.Columns[0].DefaultCellStyle.BackColor, Is.EqualTo(Color.Red), "the first column given the shared style");
+      Assert.That(grid.Columns[1].DefaultCellStyle.BackColor, Is.EqualTo(Color.Red), "the second column given the shared style");
+      Assert.That(grid.Columns[1].DefaultCellStyle.ForeColor, Is.EqualTo(Color.Navy), "set before it was given");
+      Assert.That(grid.Rows[0].DefaultCellStyle.ForeColor, Is.EqualTo(Color.Navy), "the copy constructor copies");
+      Assert.That(grid.Rows[0].DefaultCellStyle.Format, Is.EqualTo("N2"), "the copy constructor's initializer");
+      Assert.That(grid.Rows[0].DefaultCellStyle.BackColor, Is.EqualTo(Color.Lime), "a change of the copy");
+      Assert.That(grid.Columns[0].DefaultCellStyle.BackColor, Is.EqualTo(Color.Red), "a change of the copy leaves the original");
+      Assert.That(grid.Rows[1].DefaultCellStyle.Format, Is.EqualTo("N2"), "Clone copies");
+      Assert.That(grid.Rows[1].DefaultCellStyle.BackColor, Is.EqualTo(Color.Gold), "ApplyStyle takes what the other style sets");
+      Assert.That(grid.Rows[0].DefaultCellStyle.BackColor, Is.EqualTo(Color.Lime), "a change of the clone leaves the original");
+      Assert.That(shop.GetType().GetMethod("Plain")!.Invoke(shop, []), Is.EqualTo(new[] { Color.Gold, Color.Teal }), "ApplyStyle and a change on a field of its own");
+    });
+  }
+
+  [TestCase("""
+      private void Paint(DataGridViewCellStyle style) => style.BackColor = Color.Red;
+      private void Use() => Paint(grid.DefaultCellStyle);
+    """, "style.BackColor", TestName = "A style parameter the method changes is reported")]
+  [TestCase("""
+      private DataGridViewCellStyle _warning = new DataGridViewCellStyle();
+      private void Use() => grid.Columns[0].DefaultCellStyle = _warning;
+      private void Later() => _warning.ForeColor = Color.Red;
+    """, "_warning.ForeColor", TestName = "A style field given to a column and changed later is reported")]
+  [TestCase("""
+      private DataGridViewCellStyle _warning;
+      private void Use() => _warning = grid.DefaultCellStyle;
+      private void Later() => this._warning.ApplyStyle(new DataGridViewCellStyle { ForeColor = Color.Red });
+    """, "this._warning.ApplyStyle(new DataGridViewCellStyle { ForeColor = Color.Red })", TestName = "A style field read from the grid and applied to later is reported")]
+  [TestCase("""
+      private void Use(bool first) {
+        var style = new DataGridViewCellStyle();
+        if (first) {
+          DataGridViewColumn column = grid.Columns[0];
+          column.DefaultCellStyle = style;
+        }
+        style.BackColor = Color.Red;
+      }
+    """, "style.BackColor", TestName = "A style given to a target out of reach and changed later is reported")]
+  public void A_style_change_no_rewrite_can_carry_is_reported(string members, string item) {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Shop.Designer.cs"] = Designer,
+      ["Shop.cs"] = $$"""
+        using System.Drawing;
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Shop : Form {
+          public Shop() => InitializeComponent();
+        {{members}}
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+
+    Assert.That(result.Report.Items.Any(i => i.Outcome == MigrationOutcome.NeedsAttention && i.Item == item), Is.True,
+      string.Join("\n", result.Report.Items));
+    WinFormsConversionTests.Compile(result.Files);
+  }
+
   /// <summary>Compiles the converted files against the toolkit and the compatibility package, and creates the form.</summary>
   private static Form Run(IReadOnlyDictionary<string, string> files) {
     WinFormsConversionTests.Compile(files);
