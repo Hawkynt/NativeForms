@@ -519,6 +519,34 @@ internal sealed class VbConversionTests {
   }
 
   [Test]
+  public void Imports_of_a_module_or_class_become_using_static_and_reach_its_members() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Imports App.Tools
+      Imports System.Math
+
+      Public Module Tools
+          Public Function Twice(x As Integer) As Integer
+              Return x * 2
+          End Function
+      End Module
+
+      Public Class Calc
+          Public Shared Function Run() As String
+              Return CStr(Twice(2) + Sqrt(9))
+          End Function
+      End Class
+      """);
+
+    Assert.Multiple(() => {
+      // The converter already names the project's module at the call, so its import goes as unused.
+      Assert.That(cs, Does.Not.Contain("using App.Tools;"));
+      Assert.That(cs, Does.Contain("using static System.Math;"));
+      Assert.That(VbTestConverter.Run(cs, "Calc", "Run"), Is.EqualTo("7"));
+      Assert.That(report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
+  [Test]
   public void Mid_statement_replaces_characters_in_place() {
     var (cs, report) = VbTestConverter.Convert("""
       Public Class Box

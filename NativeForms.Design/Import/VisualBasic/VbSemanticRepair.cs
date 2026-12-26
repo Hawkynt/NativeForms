@@ -254,6 +254,11 @@ internal static class VbSemanticRepair {
         case "CS0165":
           this.Unassigned(node);
           break;
+        case "CS0138":
+          // VB imports a module or class as it imports a namespace: its shared members and nested types.
+          if (node.FirstAncestorOrSelf<UsingDirectiveSyntax>() is { Alias: null, StaticKeyword.RawKind: 0 } directive)
+            this.Replace(new TextSpan(directive.UsingKeyword.Span.End, 0), " static");
+          break;
         case "CS0176":
           if (node.FirstAncestorOrSelf<MemberAccessExpressionSyntax>() is { } staticAccess && model.GetSymbolInfo(staticAccess, token).CandidateSymbols.FirstOrDefault()?.ContainingType is { } owner)
             this.Replace(staticAccess.Expression, owner.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
