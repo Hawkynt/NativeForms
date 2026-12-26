@@ -18,6 +18,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 ## ✨ Features
 
 - WinForms members keep their WinForms shape (`form.UseWaitCursor = true;`), so imported code compiles unchanged.
+- `Control.Region`: kept on the control and read back; no backend shapes the control by it yet, so it stays rectangular.
 - C# 14 extension members on the toolkit's own types, and small view types where WinForms groups members into an object (`FlatAppearance`); no subclasses of the controls.
 - State an extension property needs lives in the control's lazy appearance slot (`AttachedProperty<T>`): a control that never uses the member pays nothing.
 - GDI+ painting (`Hawkynt.NativeForms.WinForms.Drawing`): a `Graphics` over the toolkit's `IGraphics` with `Pen`, `Brush`/`SolidBrush`/`LinearGradientBrush`, `HatchBrush` (all 53 styles), `TextureBrush`, `PathGradientBrush`, `Brushes`, `Pens`, `SystemBrushes`, `SystemPens`, theme-backed `SystemColors`, `StringFormat`, `GraphicsPath`, `Matrix`, `Region`, `TextRenderer` and `ControlPaint`, so imported `Paint`, `DrawItem` and `OnPaint` code draws natively on every backend. World transforms (text and images rotate and shear with them), clipping (with `ExcludeClip` holes), `Save`/`Restore`, paths with holes, `Graphics.FromImage` over an off-screen `Bitmaps.Create` bitmap and `MeasureCharacterRanges` are honoured; a repaint with the same pens and brushes allocates nothing.

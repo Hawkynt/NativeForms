@@ -3813,6 +3813,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         area that size, the location stays); `Form` (an MDI child's frame left out) and `UserControl` override it.
         Computed in Core, so every backend honours it; the designer keeps showing it only on forms and user
         controls (`ControlMembersTests`, converted unguarded in `WinFormsControlMembersTests`).
+  - [x] `Control.Region` as a compat member: the compatibility package keeps the region in the control's sparse
+        slots, reads it back and repaints when it changes; the importer maps it there (`this.` for an implicit
+        receiver). No backend shapes the control by it yet (documented in `docs/controls/control.md`), and
+        `RegionChanged` stays dropped (`ControlRegionCompatTests`, `WinFormsControlRegionTests`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

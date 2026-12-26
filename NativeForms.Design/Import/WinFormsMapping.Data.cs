@@ -50,6 +50,7 @@ public sealed partial class WinFormsMapping {
         Enum("RightToLeft"),
         Drop("ImeMode", "The platform's input method handles text entry; NativeForms has no per-control IME mode."),
         Compat("UseWaitCursor"),
+        Compat("Region", "Kept on the control; no backend applies it as a shape yet, so the control stays rectangular."),
         Rename("ContextMenu", "ContextMenuStrip", "The .NET Framework ContextMenu becomes a ContextMenuStrip (#468)."),
       ],
       Events = [
@@ -58,7 +59,7 @@ public sealed partial class WinFormsMapping {
         ..Same("Validated", "Validating"),
         ..Same("BindingContextChanged"),
         ..Same("BackgroundImageChanged", "BackgroundImageLayoutChanged", "ChangeUICues", "GiveFeedback", "MouseCaptureChanged", "QueryAccessibilityHelp", "QueryContinueDrag"),
-        Drop("RegionChanged", "NativeForms controls have no Region, so nothing can change it and the event never fires."),
+        Drop("RegionChanged", "The compatibility package's Region raises no change event, so a handler never runs."),
         Drop("StyleChanged", "NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event."),
       ],
       Methods = [
