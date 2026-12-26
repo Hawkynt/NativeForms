@@ -3,14 +3,30 @@ namespace Hawkynt.NativeForms;
 /// <summary>
 /// A cell of a <see cref="DataGridView"/>: a view over one column of one row item, as the row's
 /// <see cref="DataGridViewRow.Cells"/> and <see cref="DataGridView.SelectedCells"/> hand it out. The grid keeps no
-/// cell objects, so two views of the same cell are equal rather than the same object.
+/// cell objects, so two views of the same cell are equal rather than the same object. A cell of a column whose
+/// <see cref="DataGridViewColumn.Kind"/> WinForms has a cell class for is that class
+/// (<see cref="DataGridViewTextBoxCell"/>, <see cref="DataGridViewCheckBoxCell"/>, <see cref="DataGridViewComboBoxCell"/>,
+/// <see cref="DataGridViewButtonCell"/>, <see cref="DataGridViewLinkCell"/>, <see cref="DataGridViewImageCell"/>), so
+/// <c>grid[0, row] as DataGridViewComboBoxCell</c> works as it does there.
 /// </summary>
-public sealed class DataGridViewCell : IEquatable<DataGridViewCell> {
+public class DataGridViewCell : IEquatable<DataGridViewCell> {
   internal DataGridViewCell(DataGridView grid, int columnIndex, int rowIndex) {
     this.DataGridView = grid;
     this.ColumnIndex = columnIndex;
     this.RowIndex = rowIndex;
   }
+
+  /// <summary>The view of a cell, of the cell class its column's kind has.</summary>
+  internal static DataGridViewCell For(DataGridView grid, int columnIndex, int rowIndex)
+      => grid.Columns[columnIndex].Kind switch {
+        DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText => new DataGridViewTextBoxCell(grid, columnIndex, rowIndex),
+        DataGridViewColumnKind.Check => new DataGridViewCheckBoxCell(grid, columnIndex, rowIndex),
+        DataGridViewColumnKind.ComboBox => new DataGridViewComboBoxCell(grid, columnIndex, rowIndex),
+        DataGridViewColumnKind.Button => new DataGridViewButtonCell(grid, columnIndex, rowIndex),
+        DataGridViewColumnKind.Link => new DataGridViewLinkCell(grid, columnIndex, rowIndex),
+        DataGridViewColumnKind.Image => new DataGridViewImageCell(grid, columnIndex, rowIndex),
+        _ => new DataGridViewCell(grid, columnIndex, rowIndex),
+      };
 
   /// <summary>The grid the cell belongs to.</summary>
   public DataGridView DataGridView { get; }
@@ -122,5 +138,5 @@ public sealed class DataGridViewCell : IEquatable<DataGridViewCell> {
   public override int GetHashCode() => HashCode.Combine(this.DataGridView, this.ColumnIndex, this.RowIndex);
 
   /// <inheritdoc/>
-  public override string ToString() => "DataGridViewCell { ColumnIndex=" + this.ColumnIndex + ", RowIndex=" + this.RowIndex + " }";
+  public override string ToString() => this.GetType().Name + " { ColumnIndex=" + this.ColumnIndex + ", RowIndex=" + this.RowIndex + " }";
 }

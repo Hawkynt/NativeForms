@@ -860,6 +860,12 @@ data model is deliberately different, in service of trim-safety and constant mem
   `CommitEdit(context)` stores the value and keeps the cell in edit mode, and `RefreshEdit` puts the stored value back
   into the editor. `Sort(IComparer)` compares `DataGridViewRow`s and holds, rows added later sorted in, until a column
   sorts; like every sort it leaves `Items` in its order.
+- **A cell is its WinForms cell class**: `Cells[i]`, `grid[c, r]`, `CurrentCell` and `SelectedCells` hand out a
+  `DataGridViewTextBoxCell`, `DataGridViewCheckBoxCell`, `DataGridViewComboBoxCell`, `DataGridViewButtonCell`,
+  `DataGridViewLinkCell` or `DataGridViewImageCell` by the column's `Kind` (a plain `DataGridViewCell` for the kinds
+  WinForms has no class for). Their kind settings (`MaxInputLength`, `TrueValue`, `DisplayMember`, …) are the column's
+  and read only on the cell. A combo box cell's `Items` is its own: while it holds any, the cell offers them instead of
+  the column's choices, and a column with no choices of its own edits only the cells that have some.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
 - **`FilterButtonClick` has no WinForms counterpart** (WinForms headers carry no filter); it fires on the

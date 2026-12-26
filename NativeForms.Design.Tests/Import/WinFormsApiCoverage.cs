@@ -190,7 +190,9 @@ internal static partial class WinFormsApiCoverage {
       // Reading works where NativeForms has no setter; the assignments are a row of their own.
       if (row is { Status: Status.Missing, Detail: ReadOnly }) {
         rows.Add(row with { Status = Status.Mapped, Detail = "read-only in NativeForms; assigning it is the next row" });
-        rows.Add(row with { Id = id + WinFormsApiUses.SetSuffix, Detail = "an assignment: NativeForms has no setter" });
+        rows.Add(OutOfScope(type, member, id + WinFormsApiUses.SetSuffix) is { } scoped
+            ? row with { Id = id + WinFormsApiUses.SetSuffix, Status = Status.OutOfScope, Detail = scoped }
+            : row with { Id = id + WinFormsApiUses.SetSuffix, Detail = "an assignment: NativeForms has no setter" });
       } else
         rows.Add(row);
     }

@@ -1310,6 +1310,9 @@ strategy (may differ per platform; note exceptions inline).
         [x] `BeginEdit(bool)`, `EndEdit`, `CommitEdit(context)` (stores and keeps editing), `RefreshEdit`,
         `AreAllCellsSelected`, `GetCellCount`, the `AutoResizeColumns`/`AutoResizeRows`/`AutoResizeColumnHeadersHeight`
         overloads, `Sort(IComparer)` and `AutoGenerateColumnsChanged` (#715, `DataGridViewCommandsTests`);
+        [x] a cell is the WinForms cell class of its column's kind (`DataGridViewTextBoxCell`, `…CheckBoxCell`,
+        `…ComboBoxCell`, `…ButtonCell`, `…LinkCell`, `…ImageCell`), reading its kind settings from the column, and a combo
+        box cell's own `Items` are its choices (#715, `DataGridViewCellTypesTests`, `WinFormsCellTypesImportTests`);
         [x] `DataGridViewColumn.HeaderCell` and `DataGridViewRow.HeaderCell`,
         views with the header's value, tip, style, menu and tag, the sort glyph, the row header's painted value, and
         `ColumnHeaderCellChanged`/`RowHeaderCellChanged` (#715, `DataGridViewHeaderCellTests`); [x] `RowStateChanged`,

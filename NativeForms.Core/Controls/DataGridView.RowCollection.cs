@@ -44,7 +44,7 @@ public partial class DataGridView {
   /// </summary>
   [DesignerBrowsable(false)]
   public DataGridViewCell? CurrentCell {
-    get => this.CurrentCellAddress is { X: >= 0, Y: >= 0 } address ? new(this, address.X, address.Y) : null;
+    get => this.CurrentCellAddress is { X: >= 0, Y: >= 0 } address ? DataGridViewCell.For(this, address.X, address.Y) : null;
     set {
       if (value is null) {
         this.SelectedRowIndex = -1;
