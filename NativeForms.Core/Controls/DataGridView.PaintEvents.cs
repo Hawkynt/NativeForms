@@ -95,12 +95,22 @@ public partial class DataGridView {
         var selected = this.IsRowSelected(modelIndex);
         var rowLevel = this.RowLevelStyle(item, IsAlternateDisplayRow(displayIndex));
         var row = new RowPaint(item, modelIndex, new Rectangle(0, y, rowsRight, rowHeight), selected, rowLevel, this.RowFillOf(theme, rowLevel, gridDefault, selected, fieldBack));
-        e.Reset(g, clip, row, this.RowStates(selected, modelIndex), first: ordinal == 0, last: y + rowHeight >= height || display >= count, parts);
+        e.Reset(g, clip, row, this.RowStates(selected, modelIndex), first: ordinal == 0, last: y + rowHeight >= height || (display >= count && !this.ShowsNewRow), parts);
         this.OnRowPostPaint(e);
       }
 
       ++ordinal;
       y += rowHeight;
+    }
+
+    // The new row comes last, as the paint pass put it.
+    if (display >= count && this.ShowsNewRow && y < height) {
+      var parts = rowParts is not null && ordinal < rowParts.Count ? rowParts[ordinal] : DataGridViewPaintParts.All;
+      if (parts != DataGridViewPaintParts.None) {
+        var row = this.NewRowPaint(y, gridDefault, fieldBack);
+        e.Reset(g, clip, row, this.RowStates(row.Selected, row.ModelIndex), first: ordinal == 0, last: true, parts);
+        this.OnRowPostPaint(e);
+      }
     }
 
     e.Row = default;
@@ -112,6 +122,13 @@ public partial class DataGridView {
     var gridDefault = this.DefaultCellStyle;
     var bounds = row.Bounds;
     g.PushClip(clip);
+    if (this.IsNewRow(row.ModelIndex)) {
+      // The new row has no cells to paint content of: its background and its line are all there is.
+      this.PaintNewRow(g, theme, bounds.Y, gridDefault, this.FieldBack, parts);
+      g.PopClip();
+      return;
+    }
+
     var rowFill = row.RowFill;
     if ((parts & DataGridViewPaintParts.Background) != 0)
       rowFill = this.PaintRowBackground(g, theme, bounds, row.RowLevel, gridDefault, row.Selected && (parts & DataGridViewPaintParts.SelectionBackground) != 0, Color.Empty, this.FieldBack);
@@ -139,8 +156,14 @@ public partial class DataGridView {
 
   /// <summary>Paints a row's header cell again for a row paint handler.</summary>
   internal void PaintRowHeaderPart(IGraphics g, in RowPaint row) {
-    if (this.ShowRowHeaders)
-      this.PaintRowHeaderCell(g, this.Theme, row.Item, row.ModelIndex, new Rectangle(0, row.Bounds.Y, this.RowHeaderWidth, row.Bounds.Height));
+    if (!this.ShowRowHeaders)
+      return;
+
+    var cell = new Rectangle(0, row.Bounds.Y, this.RowHeaderWidth, row.Bounds.Height);
+    if (this.IsNewRow(row.ModelIndex))
+      this.PaintNewRowHeader(g, this.Theme, cell);
+    else
+      this.PaintRowHeaderCell(g, this.Theme, row.Item, row.ModelIndex, cell);
   }
 
   /// <summary>Draws the focus ring for a row paint handler, when the focused grid's current cell is in the row.</summary>

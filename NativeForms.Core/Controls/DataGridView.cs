@@ -2622,7 +2622,7 @@ public partial class DataGridView : OwnerDrawnControl {
       var parts = DataGridViewPaintParts.All;
       if (prePaint) {
         var row = new RowPaint(item, modelIndex, rowBounds, selected, rowLevel, this.RowFillOf(theme, rowLevel, gridDefault, selected, fieldBack));
-        parts = this.RaiseRowPrePaint(g, row, displayIndex, first: rowParts!.Count == 0, last: y + rowHeight >= height || display >= count);
+        parts = this.RaiseRowPrePaint(g, row, displayIndex, first: rowParts!.Count == 0, last: y + rowHeight >= height || (display >= count && !this.ShowsNewRow));
         rowParts.Add(parts);
         if (modelIndex == _selectedRowIndex)
           focusParts = parts;
@@ -2648,9 +2648,18 @@ public partial class DataGridView : OwnerDrawnControl {
         frozenBottom = y;
     }
 
-    // The new row follows the last row, when the loop above reached it.
-    if (display >= count && this.ShowsNewRow && y < height)
-      y += this.PaintNewRow(g, theme, y, gridDefault, fieldBack);
+    // The new row follows the last row, when the loop above reached it; its parts come last in the row paint answers.
+    if (display >= count && this.ShowsNewRow && y < height) {
+      var parts = DataGridViewPaintParts.All;
+      if (prePaint) {
+        parts = this.RaiseRowPrePaint(g, this.NewRowPaint(y, gridDefault, fieldBack), count, first: rowParts!.Count == 0, last: true);
+        rowParts.Add(parts);
+        if (this.IsNewRow(_selectedRowIndex))
+          focusParts = parts;
+      }
+
+      y += this.PaintNewRow(g, theme, y, gridDefault, fieldBack, parts);
+    }
 
     // The vertical lines end with the last row.
     var rowsBottom = Math.Min(height, y);
@@ -3320,14 +3329,9 @@ public partial class DataGridView : OwnerDrawnControl {
     }
 
     // The new row's header carries the star, after the marker while the new row is current.
-    if (display >= count && this.ShowsNewRow && y < height) {
-      var cell = new Rectangle(0, y, rowHeaderWidth, this.RowHeight);
-      if (this.IsNewRow(_selectedRowIndex))
-        GlyphRenderer.DrawRowMarker(g, marker, MarkerZone(cell));
-      GlyphRenderer.DrawNewRowMarker(g, marker, cell with { X = cell.X + _MarkerLeft + 5, Width = 5 });
-
-      this.DrawRowHeaderEdge(g, theme, cell, edge);
-    }
+    if (display >= count && this.ShowsNewRow && y < height
+        && (rowParts is null || ordinal >= rowParts.Count || rowParts[ordinal] != DataGridViewPaintParts.None))
+      this.PaintNewRowHeader(g, theme, new Rectangle(0, y, rowHeaderWidth, this.RowHeight));
 
     if (this.ShowColumnHeaders)
       g.DrawLine(this.GridColor, 0, header - 1, rowHeaderWidth, header - 1);
