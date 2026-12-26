@@ -1083,12 +1083,10 @@ DarkUI/Controls/DarkButton.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkButton.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkButton.cs | ToolboxBitmap | Adjusted | 1
 DarkUI/Controls/DarkCheckBox.cs | Browsable | Adjusted | 16
-DarkUI/Controls/DarkCheckBox.cs | CS0103 | NeedsAttention | 2
 DarkUI/Controls/DarkCheckBox.cs | DesignerSerializationVisibility | Adjusted | 16
 DarkUI/Controls/DarkCheckBox.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkCheckBox.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkComboBox.cs | Browsable | Adjusted | 4
-DarkUI/Controls/DarkComboBox.cs | CS0103 | NeedsAttention | 2
 DarkUI/Controls/DarkComboBox.cs | DesignerSerializationVisibility | Adjusted | 4
 DarkUI/Controls/DarkComboBox.cs | OnInvalidated | NeedsAttention | 1
 DarkUI/Controls/DarkComboBox.cs | OnSelectedValueChanged | Adjusted | 1
@@ -1109,7 +1107,6 @@ DarkUI/Controls/DarkDropdownList.cs | DesignerSerializationVisibility | Adjusted
 DarkUI/Controls/DarkDropdownList.cs | Font | Adjusted | 2
 DarkUI/Controls/DarkDropdownList.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkDropdownList.cs | System.Windows.Forms | Adjusted | 1
-DarkUI/Controls/DarkGroupBox.cs | CS0103 | NeedsAttention | 2
 DarkUI/Controls/DarkGroupBox.cs | Category | Adjusted | 1
 DarkUI/Controls/DarkGroupBox.cs | Description | Adjusted | 1
 DarkUI/Controls/DarkGroupBox.cs | DoubleBuffered | Adjusted | 1
@@ -1129,7 +1126,7 @@ DarkUI/Controls/DarkListView.cs | Font | Adjusted | 1
 DarkUI/Controls/DarkListView.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkMenuStrip.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkNumericUpDown.cs | Browsable | Adjusted | 2
-DarkUI/Controls/DarkNumericUpDown.cs | CS0103 | NeedsAttention | 5
+DarkUI/Controls/DarkNumericUpDown.cs | CS0103 | NeedsAttention | 3
 DarkUI/Controls/DarkNumericUpDown.cs | DarkNumericUpDown_Paint | NeedsAttention | 1
 DarkUI/Controls/DarkNumericUpDown.cs | DesignerSerializationVisibility | Adjusted | 2
 DarkUI/Controls/DarkNumericUpDown.cs | OnMouseEnter | Adjusted | 1
@@ -1137,7 +1134,6 @@ DarkUI/Controls/DarkNumericUpDown.cs | OnTextBoxLostFocus | NeedsAttention | 1
 DarkUI/Controls/DarkNumericUpDown.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkNumericUpDown.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkRadioButton.cs | Browsable | Adjusted | 15
-DarkUI/Controls/DarkRadioButton.cs | CS0103 | NeedsAttention | 2
 DarkUI/Controls/DarkRadioButton.cs | DesignerSerializationVisibility | Adjusted | 15
 DarkUI/Controls/DarkRadioButton.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkRadioButton.cs | System.Windows.Forms | Adjusted | 1
@@ -1149,7 +1145,7 @@ DarkUI/Controls/DarkScrollBar.cs | OnPaint | NeedsAttention | 1
 DarkUI/Controls/DarkScrollBar.cs | SetStyle | Adjusted | 2
 DarkUI/Controls/DarkScrollBar.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkScrollBase.cs | Browsable | Adjusted | 4
-DarkUI/Controls/DarkScrollBase.cs | CS0103 | NeedsAttention | 9
+DarkUI/Controls/DarkScrollBase.cs | CS0103 | NeedsAttention | 1
 DarkUI/Controls/DarkScrollBase.cs | Category | Adjusted | 2
 DarkUI/Controls/DarkScrollBase.cs | Control | Adjusted | 1
 DarkUI/Controls/DarkScrollBase.cs | DefaultValue | Adjusted | 2
@@ -1177,7 +1173,6 @@ DarkUI/Controls/DarkSeparator.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkStatusStrip.cs | OnPaintBackground | NeedsAttention | 1
 DarkUI/Controls/DarkStatusStrip.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkTextBox.cs | System.Windows.Forms | Adjusted | 1
-DarkUI/Controls/DarkTitle.cs | CS0103 | NeedsAttention | 2
 DarkUI/Controls/DarkTitle.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkToolStrip.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkTreeView.cs | Browsable | Adjusted | 4

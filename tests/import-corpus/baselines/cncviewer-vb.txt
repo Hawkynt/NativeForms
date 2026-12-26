@@ -193,7 +193,7 @@ BasicNCViewer/MG_BasicViewer.cs | CS0165 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0246 | NeedsAttention | 44
 BasicNCViewer/MG_BasicViewer.cs | CS0535 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0664 | NeedsAttention | 2
-BasicNCViewer/MG_BasicViewer.cs | CS1061 | NeedsAttention | 9
+BasicNCViewer/MG_BasicViewer.cs | CS1061 | NeedsAttention | 8
 BasicNCViewer/MG_BasicViewer.cs | CS1503 | NeedsAttention | 5
 BasicNCViewer/MG_BasicViewer.cs | CS1729 | NeedsAttention | 5
 BasicNCViewer/MG_BasicViewer.cs | CS8119 | NeedsAttention | 1
@@ -304,9 +304,8 @@ BasicNCViewer/clsDisplayLists3D.cs | CS0103 | NeedsAttention | 30
 BasicNCViewer/clsDisplayLists3D.cs | CS0246 | NeedsAttention | 29
 BasicNCViewer/clsDisplayLists3D.cs | CS1955 | NeedsAttention | 1
 BasicNCViewer/clsDisplayLists3D.cs | System.Windows.Forms | Adjusted | 1
-BasicNCViewer/clsMeasureElement.cs | CS0103 | NeedsAttention | 18
-BasicNCViewer/clsMeasureElement.cs | CS0246 | NeedsAttention | 35
-BasicNCViewer/clsMeasureElement.cs | Draw | NeedsAttention | 1
+BasicNCViewer/clsMeasureElement.cs | CS0103 | NeedsAttention | 24
+BasicNCViewer/clsMeasureElement.cs | CS0246 | NeedsAttention | 36
 BasicNCViewer/clsMeasureElement.cs | System.Windows.Forms | Adjusted | 1
 BasicNCViewer/clsMotionRecord.cs | CS0246 | NeedsAttention | 11
 BasicNCViewer/clsMotionRecord.cs | CS1061 | NeedsAttention | 1
@@ -491,7 +490,6 @@ BasicNCViewer/frmQuickPick.vb | frmQuickPick() | Adjusted | 1
 BasicNCViewer/frmQuickPick.vb | lstQuickPick.KeyPress | Adjusted | 1
 BasicNCViewer/frmQuickPick.vb | lstQuickPick.SelectedIndexChanged | Adjusted | 1
 ColorCombo.cs | CS0103 | NeedsAttention | 1
-ColorCombo.cs | CS1061 | NeedsAttention | 1
 ColorCombo.cs | DisplayMember | Adjusted | 1
 ColorCombo.cs | System.Windows.Forms | Adjusted | 1
 ColorCombo.designer.cs | CS1061 | NeedsAttention | 1
@@ -817,7 +815,7 @@ RichTextBox/MG_RichTextBox.cs | CS0206 | NeedsAttention | 2
 RichTextBox/MG_RichTextBox.cs | CS0234 | NeedsAttention | 5
 RichTextBox/MG_RichTextBox.cs | CS0236 | NeedsAttention | 3
 RichTextBox/MG_RichTextBox.cs | CS0246 | NeedsAttention | 1
-RichTextBox/MG_RichTextBox.cs | CS1061 | NeedsAttention | 18
+RichTextBox/MG_RichTextBox.cs | CS1061 | NeedsAttention | 16
 RichTextBox/MG_RichTextBox.cs | CS1501 | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | CS1503 | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | CS1510 | NeedsAttention | 19
@@ -853,9 +851,8 @@ RichTextBox/clsColorScheme.cs | CS0030 | NeedsAttention | 1
 RichTextBox/clsColorScheme.cs | CS0103 | NeedsAttention | 3
 RichTextBox/clsColorScheme.cs | CS0119 | NeedsAttention | 7
 RichTextBox/clsColorScheme.cs | CS0149 | NeedsAttention | 1
-RichTextBox/clsColorScheme.cs | CS0165 | NeedsAttention | 1
 RichTextBox/clsColorScheme.cs | CS0206 | NeedsAttention | 33
-RichTextBox/clsColorScheme.cs | CS1061 | NeedsAttention | 20
+RichTextBox/clsColorScheme.cs | CS1061 | NeedsAttention | 8
 RichTextBox/clsColorScheme.cs | CS1510 | NeedsAttention | 2
 RichTextBox/clsColorScheme.cs | CS1657 | NeedsAttention | 4
 RichTextBox/clsColorScheme.cs | DefaultValue | Adjusted | 1

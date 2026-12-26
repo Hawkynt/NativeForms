@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`FlatButtonAppearance`](#flatbuttonappearance)
+[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat)
 
 #### `ApplicationCompat`
 
@@ -34,7 +34,9 @@ WinForms members of `System.Windows.Forms.Control` that NativeForms controls do 
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `get_Region` | `static Region get_Region(Control control)` | The control's window shape, as WinForms' `Control.Region`, or `null` for its rectangle. The control keeps it and reads it back, and repaints when it changes. |
 | `get_UseWaitCursor` | `static bool get_UseWaitCursor(Control control)` | Whether the control and its children show the wait cursor, as WinForms' `Control.UseWaitCursor`: setting it sets it on every child too, and `Cursor` reads `Wait` while it is on. Turning it off gives each control its cursor back; one that inherited its cursor inherits again. |
+| `set_Region` | `static void set_Region(Control control, Region value)` | The control's window shape, as WinForms' `Control.Region`, or `null` for its rectangle. The control keeps it and reads it back, and repaints when it changes. |
 | `set_UseWaitCursor` | `static void set_UseWaitCursor(Control control, bool value)` | Whether the control and its children show the wait cursor, as WinForms' `Control.UseWaitCursor`: setting it sets it on every child too, and `Cursor` reads `Wait` while it is on. Turning it off gives each control its cursor back; one that inherited its cursor inherits again. |
 
 #### `FlatButtonAppearance`
@@ -50,9 +52,34 @@ WinForms' `System.Windows.Forms.FlatButtonAppearance`: the colours of a flat or 
 | `MouseDownBackColor` | `Color MouseDownBackColor { get; set; }` | The fill while pressed; `FlatMouseDownBackColor`. |
 | `MouseOverBackColor` | `Color MouseOverBackColor { get; set; }` | The fill under the pointer; `FlatMouseOverBackColor`. |
 
+#### `FontCompat`
+
+The members of GDI+'s `System.Drawing.Font` that the toolkit's `Font` descriptor does not carry (#768). A NativeForms font is an immutable family name, point size and style; these read it in GDI+'s shape.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Clone` | `static Font Clone(this Font font)` | The font itself, as GDI+'s `Font.Clone()`: a NativeForms font is an immutable value. |
+| `Dispose` | `static void Dispose(this Font font)` | Does nothing, as GDI+'s `Font.Dispose()` has nothing to release here: the backend owns the native font. |
+| `GetHeight` | `static float GetHeight(this Font font)` | The line spacing in 96-DPI pixels, as GDI+'s `Font.GetHeight()`; see `Height`. |
+| `GetHeight` | `static float GetHeight(this Font font, Graphics graphics)` | The line spacing in pixels at the resolution of `graphics`, as GDI+'s `Font.GetHeight(Graphics)`. |
+| `GetHeight` | `static float GetHeight(this Font font, float dpi)` | The line spacing in pixels at `dpi` dots per inch, as GDI+'s `Font.GetHeight(float)`. |
+| `get_Bold` | `static bool get_Bold(Font font)` | Whether the style is bold. |
+| `get_GdiCharSet` | `static byte get_GdiCharSet(Font font)` | The GDI character set, as GDI+ answers for a font made without one: 1, `DEFAULT_CHARSET`. |
+| `get_GdiVerticalFont` | `static bool get_GdiVerticalFont(Font font)` | Whether the font is a vertical GDI font: always `false`. |
+| `get_Height` | `static int get_Height(Font font)` | The line spacing in whole 96-DPI pixels, rounded up, as GDI+'s `Font.Height`: the height of a line of text the running backend measures, in the logical pixels NativeForms lays controls out in. |
+| `get_IsSystemFont` | `static bool get_IsSystemFont(Font font)` | Whether the font is one of WinForms' `SystemFonts`: always `false`, as a NativeForms font is a plain descriptor; the theme supplies the system font as one. |
+| `get_Italic` | `static bool get_Italic(Font font)` | Whether the style is italic. |
+| `get_Name` | `static string get_Name(Font font)` | The family name, as GDI+'s `Font.Name`; `Family`. |
+| `get_OriginalFontName` | `static string get_OriginalFontName(Font font)` | The family name the font was asked for, as GDI+'s `Font.OriginalFontName`; NativeForms keeps no other. |
+| `get_Size` | `static float get_Size(Font font)` | The size in `Unit`, as GDI+'s `Font.Size`; `SizeInPoints`. |
+| `get_Strikeout` | `static bool get_Strikeout(Font font)` | Whether the style is struck through. |
+| `get_SystemFontName` | `static string get_SystemFontName(Font font)` | The name of the system font this is, as GDI+'s `Font.SystemFontName`: always empty, as no NativeForms font is one. |
+| `get_Underline` | `static bool get_Underline(Font font)` | Whether the style is underlined. |
+| `get_Unit` | `static GraphicsUnit get_Unit(Font font)` | The unit of `Size`: always `Point`, as a NativeForms font is sized in points. |
+
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
-[`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonState`](#buttonstate) · [`CharacterRange`](#characterrange) · [`ColorBlend`](#colorblend) · [`CombineMode`](#combinemode) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`DashCap`](#dashcap) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelOffsetMode`](#pixeloffsetmode) · [`Region`](#region) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemPens`](#systempens) · [`TextFormatFlags`](#textformatflags) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`WrapMode`](#wrapmode)
+[`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonState`](#buttonstate) · [`CharacterRange`](#characterrange) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`DashCap`](#dashcap) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelOffsetMode`](#pixeloffsetmode) · [`Region`](#region) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemPens`](#systempens) · [`TextFormatFlags`](#textformatflags) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`WrapMode`](#wrapmode)
 
 #### `Bitmaps`
 
@@ -278,6 +305,20 @@ Implements `IEquatable<CharacterRange>`.
 | `operator !=` | `static bool operator !=(CharacterRange cr1, CharacterRange cr2)` | Whether they differ. |
 | `operator ==` | `static bool operator ==(CharacterRange cr1, CharacterRange cr2)` | Whether both are the same run. |
 
+#### `ColorAdjustType`
+
+GDI+'s `System.Drawing.Imaging.ColorAdjustType`: which kind of drawing a colour adjustment applies to.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Default` | `0` | Every kind that has no adjustment of its own. |
+| `Bitmap` | `1` | Images. |
+| `Brush` | `2` | Brushes. |
+| `Pen` | `3` | Pens. |
+| `Text` | `4` | Text. |
+| `Count` | `5` | The number of kinds; not a kind itself. |
+| `Any` | `6` | Reserved; not a kind itself. |
+
 #### `ColorBlend`
 
 GDI+'s `System.Drawing.Drawing2D.ColorBlend`: the colours of a gradient of several colours and where they are.
@@ -288,6 +329,48 @@ GDI+'s `System.Drawing.Drawing2D.ColorBlend`: the colours of a gradient of sever
 | `ColorBlend` | `ColorBlend(int count)` | `count` colours and positions. |
 | `Colors` | `Color[] Colors { get; set; }` | The colours. |
 | `Positions` | `float[] Positions { get; set; }` | Their positions, 0 to 1, ascending. |
+
+#### `ColorChannelFlag`
+
+GDI+'s `System.Drawing.Imaging.ColorChannelFlag`: a CMYK output channel.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `ColorChannelC` | `0` | Cyan. |
+| `ColorChannelM` | `1` | Magenta. |
+| `ColorChannelY` | `2` | Yellow. |
+| `ColorChannelK` | `3` | Black. |
+| `ColorChannelLast` | `4` | The last selected channel. |
+
+#### `ColorMap`
+
+GDI+'s `System.Drawing.Imaging.ColorMap`: one colour of an image and the colour drawn instead.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ColorMap` | `ColorMap()` | A map from and to `Empty`; set both colours. |
+| `ColorMap` | `ColorMap(Color oldColor, Color newColor)` | A map from `oldColor` to `newColor`. |
+| `NewColor` | `Color NewColor { get; set; }` | The colour drawn instead. |
+| `OldColor` | `Color OldColor { get; set; }` | The colour to replace; a pixel matches when its ARGB value is exactly this one's. |
+
+#### `ColorMapType`
+
+GDI+'s `System.Drawing.Imaging.ColorMapType`: what a colour remap table applies to.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Default` | `0` | Every kind of drawing. |
+| `Brush` | `1` | Brushes. |
+
+#### `ColorMatrixFlag`
+
+GDI+'s `System.Drawing.Imaging.ColorMatrixFlag`: which pixels a colour matrix changes.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Default` | `0` | Every pixel. |
+| `SkipGrays` | `1` | Every pixel but the greys (red, green and blue equal). |
+| `AltGrays` | `2` | The greys through the grey matrix, the others through the colour matrix. |
 
 #### `CombineMode`
 
@@ -423,7 +506,9 @@ Implements `IDisposable`.
 | `DrawImage` | `void DrawImage(IImage image, PointF point)` | Draws the image at its own size with its top left at the point. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, Rectangle srcRect, GraphicsUnit srcUnit)` | Draws part of the image scaled into the destination. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, float srcX, float srcY, float srcWidth, float srcHeight, GraphicsUnit srcUnit)` | Draws part of the image scaled into the destination. |
+| `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, float srcX, float srcY, float srcWidth, float srcHeight, GraphicsUnit srcUnit, ImageAttributes imageAttrs)` | Draws part of the image scaled into the destination, recoloured by `imageAttrs`'s `Bitmap` (else default) settings; without attributes it is drawn as it is. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, int srcX, int srcY, int srcWidth, int srcHeight, GraphicsUnit srcUnit)` | Draws part of the image scaled into the destination. |
+| `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, int srcX, int srcY, int srcWidth, int srcHeight, GraphicsUnit srcUnit, ImageAttributes imageAttr)` | Draws part of the image scaled into the destination, recoloured by `imageAttr`'s `Bitmap` (else default) settings; without attributes it is drawn as it is. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle rect)` | Draws the image scaled into the rectangle. |
 | `DrawImage` | `void DrawImage(IImage image, RectangleF destRect, RectangleF srcRect, GraphicsUnit srcUnit)` | Draws the part `srcRect` of the image (in its pixels) scaled into `destRect`: the whole image is scaled to match and clipped to the destination. |
 | `DrawImage` | `void DrawImage(IImage image, RectangleF rect)` | Draws the image scaled into the rectangle. |

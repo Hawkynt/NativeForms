@@ -941,12 +941,9 @@ MaterialSkin/Controls/MaterialTabControl.cs | Browsable | Adjusted | 3
 MaterialSkin/Controls/MaterialTabControl.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialTabControl.cs | WndProc | NeedsAttention | 1
 MaterialSkin/Controls/MaterialTabSelector.cs | Browsable | Adjusted | 3
-MaterialSkin/Controls/MaterialTabSelector.cs | CS0103 | NeedsAttention | 1
 MaterialSkin/Controls/MaterialTabSelector.cs | Control | Adjusted | 1
-MaterialSkin/Controls/MaterialTabSelector.cs | OnPaint | NeedsAttention | 1
 MaterialSkin/Controls/MaterialTabSelector.cs | SetStyle | Adjusted | 1
 MaterialSkin/Controls/MaterialTabSelector.cs | System.Windows.Forms | Adjusted | 1
-MaterialSkin/Controls/MaterialTabSelector.cs | UpdateTabRects | NeedsAttention | 1
 MaterialSkin/MaterialSkin.csproj | AssemblyInfo | Adjusted | 1
 MaterialSkin/MaterialSkin.csproj | AssemblyVersion | Adjusted | 1
 MaterialSkin/MaterialSkin.csproj | Controls/MaterialCheckBox.cs | Adjusted | 1
@@ -969,7 +966,7 @@ MaterialSkin/Properties/Resources.resx | Roboto_Regular | Adjusted | 1
 MaterialSkinExample/MainForm.Designer.cs | Button.UseVisualStyleBackColor | Adjusted | 7
 MaterialSkinExample/MainForm.Designer.cs | CS0234 | NeedsAttention | 10
 MaterialSkinExample/MainForm.Designer.cs | CS0246 | NeedsAttention | 2
-MaterialSkinExample/MainForm.Designer.cs | CS1061 | NeedsAttention | 8
+MaterialSkinExample/MainForm.Designer.cs | CS1061 | NeedsAttention | 7
 MaterialSkinExample/MainForm.Designer.cs | Dispose | Adjusted | 1
 MaterialSkinExample/MainForm.Designer.cs | Font | Adjusted | 3
 MaterialSkinExample/MainForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
@@ -981,6 +978,7 @@ MaterialSkinExample/MainForm.Designer.cs | Form.Font | Convert | 1
 MaterialSkinExample/MainForm.Designer.cs | Form.Name | Same | 1
 MaterialSkinExample/MainForm.Designer.cs | Form.Text | Same | 1
 MaterialSkinExample/MainForm.Designer.cs | InitializeComponent | Adjusted | 12
+MaterialSkinExample/MainForm.Designer.cs | ListView.UseCompatibleStateImageBehavior | Adjusted | 1
 MaterialSkinExample/MainForm.Designer.cs | RadioButton.UseVisualStyleBackColor | Adjusted | 4
 MaterialSkinExample/MainForm.Designer.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkinExample/MainForm.Designer.cs | System.Windows.Forms.View.Details | Adjusted | 1
@@ -1325,7 +1323,6 @@ MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.Name | Mapped 
 MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.OwnerDraw | Mapped | 1
 MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.Size | Mapped | 1
 MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.TabIndex | Mapped | 1
-MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.UseCompatibleStateImageBehavior | Mapped | 1
 MaterialSkinExample/MainForm.Designer.cs | this.materialListView1.View | Mapped | 1
 MaterialSkinExample/MainForm.Designer.cs | this.materialProgressBar1 | Mapped | 1
 MaterialSkinExample/MainForm.Designer.cs | this.materialProgressBar1.Anchor | Mapped | 1

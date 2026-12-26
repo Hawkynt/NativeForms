@@ -47,7 +47,7 @@ only where its behaviour is clear.
 | native | 1417 |
 | translate | 51 |
 | compat | 3 |
-| drop | 86 |
+| drop | 87 |
 | unsupported | 76 |
 | not mapped yet | 32 |
 
@@ -113,7 +113,7 @@ only where its behaviour is clear.
 | `Legend` | `Hawkynt.NativeForms.Charting.ChartLegend` | mapped | 7/7 | – |
 | `LinkLabel` | `LinkLabel` | mapped | 7/7 | 1/1 |
 | `ListBox` | `ListBox` | mapped | 13/13 | 3/3 |
-| `ListView` | `ListView` | mapped | 33/33 | 23/23 |
+| `ListView` | `ListView` | mapped | 34/34 | 23/23 |
 | `MainMenu` | `MenuStrip` | mapped | 1/1 | 1/1 |
 | `MaskedTextBox` | `MaskedTextBox` | mapped | 18/18 | 5/5 |
 | `MdiClient` | `MdiClient` | mapped | – | – |
@@ -547,14 +547,14 @@ Derives from `Control`.
     - `CellFormatting`: e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint.
     - `CellPainting`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.CellBounds, e.CellStyle, e.Value, e.FormattedValue, e.State, e.Handled and PaintBackground/PaintContent/Paint carry over. A header cell paints whole for any part.
     - `CellParsing`: A value the handler parsed (ParsingApplied), or the text converted to the column's ValueType, is stored through its ValueSetter; otherwise the text goes to its TextSetter.
-    - `CellStateChanged`: Raised when a cell's own ReadOnly changes; a cell's selection raises SelectionChanged only.
+    - `CellStateChanged`: Raised when a cell's own ReadOnly changes, and for each cell selected or deselected on its own rather than through its row or column.
     - `CellToolTipTextNeeded`: Raised for every cell whose tip is needed, bound or not, not only in VirtualMode or with a DataSource.
     - `CellValueNeeded`: Raised in VirtualMode while no RetrieveVirtualRow handler serves row items; the virtual rows are RowCount's.
     - `CellValuePushed`: Raised in VirtualMode while no RetrieveVirtualRow handler serves row items.
     - `ColumnDividerDoubleClick`: e.ColumnIndex, e.Button, e.Modifiers and e.Handled are passed; the pointer position is not.
     - `ColumnHeaderCellChanged`: Raised when a header cell is assigned whole to a column's HeaderCell, which takes its settings.
     - `ColumnHeadersHeightSizeModeChanged` (→ `ColumnHeaderHeightSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
-    - `ColumnStateChanged`: Raised when a column's Frozen, ReadOnly, Resizable or Visible changes; a column's selection raises SelectionChanged only.
+    - `ColumnStateChanged`: Raised when a column's Frozen, ReadOnly, Resizable, Visible or Selected changes; a selection change reports what it deselected, then what it selected, before SelectionChanged.
     - `DataError`: Raised when a column's setter throws while an edit is stored. Without a handler the exception propagates where WinForms shows a message box.
     - `DefaultValuesNeeded`: e.Item is the new row item, made by NewItemFactory; there is no e.Row.
     - `EditingControlShowing`: e.CellStyle is a struct returned by reference; the font, colours and alignment it ends with reach the editor.
@@ -572,7 +572,7 @@ Derives from `Control`.
     - `RowMinimumHeightChanged`: e.RowIndex and e.Item stand for e.Row.
     - `RowPostPaint`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.RowBounds and the Paint… methods carry over.
     - `RowPrePaint`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.RowBounds, e.PaintParts, e.Handled and the Paint… methods carry over.
-    - `RowStateChanged`: Raised when a row's Frozen, ReadOnly, Resizable or Visible changes, for every row that freezing or thawing one changes; a row's selection raises SelectionChanged only.
+    - `RowStateChanged`: Raised when a row's Frozen, ReadOnly, Resizable, Visible or Selected changes, for every row that freezing or thawing one changes; a selection change reports what it deselected, then what it selected.
     - `SortCompare`: Raised in every grid that is not virtual, bound or not; a column's SortComparison decides without asking.
     - `UserAddedRow`: e.RowIndex and e.Item stand for e.Row.
     - `UserDeletedRow`: e.RowIndex and e.Item stand for e.Row.
@@ -1030,6 +1030,8 @@ Derives from `Control`.
 
 - Properties:
   - mapped: `Activation` (enum), `Alignment` (enum), `AllowColumnReorder`, `AutoArrange`, `BackgroundImageTiled`, `BorderStyle` (enum), `CheckBoxes`, `Columns` (through `Columns.Add`), `FullRowSelect` (WinForms default `false` written out), `GridLines`, `GroupImageList`, `Groups` (through `Groups.Add`), `HeaderStyle` (enum), `HideSelection` (WinForms default `false` written out), `HotTracking`, `HoverSelection`, `Items` (through `Items.Add`), `LabelEdit`, `LabelWrap`, `LargeImageList`, `MultiSelect`, `OwnerDraw`, `RightToLeftLayout`, `Scrollable`, `ShowGroups`, `ShowItemToolTips`, `SmallImageList`, `Sorting` (enum), `StateImageList`, `TileSize`, `View` (enum; WinForms default `System.Windows.Forms.View.LargeIcon` written out), `VirtualListSize`, `VirtualMode`
+  - dropped:
+    - `UseCompatibleStateImageBehavior`: NativeForms has one state image behaviour, WinForms' with this off (what its designer writes): StateImageList images sit before the icon, and with CheckBoxes on images 0 and 1 stand for the check box.
 
 - Events:
   - mapped: `AfterLabelEdit`, `BeforeLabelEdit`, `CacheVirtualItems`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `GroupCollapsedStateChanged`, `GroupTaskLinkClick`, `ItemActivate`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `RetrieveVirtualItem`, `RightToLeftLayoutChanged`, `SearchForVirtualItem`, `SelectedIndexChanged`, `VirtualItemsSelectionRangeChanged`

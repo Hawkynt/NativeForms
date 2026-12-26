@@ -1,10 +1,10 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 6607
-members missing: 5484
-members out of scope: 311
-members rewritten: 473
+members mapped: 6646
+members missing: 5445
+members out of scope: 310
+members rewritten: 474
 types mapped: 665
 types missing: 581
 types out of scope: 38
@@ -1881,8 +1881,6 @@ member System.Windows.Forms.CheckedListBox.CheckedItemCollection.IndexOf(object)
 member System.Windows.Forms.CheckedListBox.CheckedItemCollection.IsReadOnly: missing
 member System.Windows.Forms.CheckedListBox.CheckedItemCollection.this[int] (set): missing
 member System.Windows.Forms.CheckedListBox.GetItemCheckState(int): missing
-member System.Windows.Forms.CheckedListBox.ObjectCollection.Add(object, CheckState): missing
-member System.Windows.Forms.CheckedListBox.ObjectCollection.Add(object, bool): missing
 member System.Windows.Forms.CheckedListBox.SetItemCheckState(int, CheckState): missing
 member System.Windows.Forms.Clipboard.ContainsAudio(): missing
 member System.Windows.Forms.Clipboard.ContainsData(string): missing
@@ -1911,9 +1909,6 @@ member System.Windows.Forms.ColorDialog.Options: missing
 member System.Windows.Forms.ColumnHeader.AutoResize(ColumnHeaderAutoResizeStyle): missing
 member System.Windows.Forms.ColumnHeader.Clone(): missing
 member System.Windows.Forms.ColumnHeader.ImageList: missing
-member System.Windows.Forms.ColumnHeader.Index: missing
-member System.Windows.Forms.ColumnHeader.ListView: missing
-member System.Windows.Forms.ColumnHeader.Name: missing
 member System.Windows.Forms.ColumnHeaderAutoResizeStyle.ColumnContent: missing
 member System.Windows.Forms.ColumnHeaderAutoResizeStyle.HeaderSize: missing
 member System.Windows.Forms.ColumnHeaderAutoResizeStyle.None: missing
@@ -2068,9 +2063,7 @@ member System.Windows.Forms.Control.OnStyleChanged(EventArgs): missing
 member System.Windows.Forms.Control.Parent (set): missing
 member System.Windows.Forms.Control.PreProcessControlMessage(ref Message): missing
 member System.Windows.Forms.Control.PreProcessMessage(ref Message): missing
-member System.Windows.Forms.Control.ProcessCmdKey(ref Message, Keys): missing
 member System.Windows.Forms.Control.ProcessDialogChar(char): missing
-member System.Windows.Forms.Control.ProcessDialogKey(Keys): missing
 member System.Windows.Forms.Control.ProcessKeyEventArgs(ref Message): missing
 member System.Windows.Forms.Control.ProcessKeyMessage(ref Message): missing
 member System.Windows.Forms.Control.ProcessKeyPreview(ref Message): missing
@@ -3568,21 +3561,6 @@ member System.Windows.Forms.ListView.CheckedListViewItemCollection.IndexOf(ListV
 member System.Windows.Forms.ListView.CheckedListViewItemCollection.IndexOfKey(string): missing
 member System.Windows.Forms.ListView.CheckedListViewItemCollection.IsReadOnly: missing
 member System.Windows.Forms.ListView.Clear(): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Add(string, int): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Add(string, int, HorizontalAlignment): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Add(string, string): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Add(string, string, int): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Add(string, string, int, HorizontalAlignment, int): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Add(string, string, int, HorizontalAlignment, string): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.ContainsKey(string): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.IndexOfKey(string): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Insert(int, string, int): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Insert(int, string, int, HorizontalAlignment): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Insert(int, string, string): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Insert(int, string, string, int): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Insert(int, string, string, int, HorizontalAlignment, int): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.Insert(int, string, string, int, HorizontalAlignment, string): missing
-member System.Windows.Forms.ListView.ColumnHeaderCollection.RemoveByKey(string): missing
 member System.Windows.Forms.ListView.EndUpdate(): missing
 member System.Windows.Forms.ListView.FindNearestItem(SearchDirectionHint, Point): missing
 member System.Windows.Forms.ListView.FindNearestItem(SearchDirectionHint, int, int): missing
@@ -3592,18 +3570,7 @@ member System.Windows.Forms.ListView.GetItemRect(int, ItemBoundsPortion): missin
 member System.Windows.Forms.ListView.HitTest(Point): missing
 member System.Windows.Forms.ListView.HitTest(int, int): missing
 member System.Windows.Forms.ListView.InsertionMark: missing
-member System.Windows.Forms.ListView.ListViewItemCollection.Add(string, int): missing
-member System.Windows.Forms.ListView.ListViewItemCollection.Add(string, string): missing
-member System.Windows.Forms.ListView.ListViewItemCollection.Add(string, string, int): missing
-member System.Windows.Forms.ListView.ListViewItemCollection.Add(string, string, string): missing
-member System.Windows.Forms.ListView.ListViewItemCollection.ContainsKey(string): missing
 member System.Windows.Forms.ListView.ListViewItemCollection.Find(string, bool): missing
-member System.Windows.Forms.ListView.ListViewItemCollection.IndexOfKey(string): missing
-member System.Windows.Forms.ListView.ListViewItemCollection.Insert(int, string, int): missing
-member System.Windows.Forms.ListView.ListViewItemCollection.Insert(int, string, string): missing
-member System.Windows.Forms.ListView.ListViewItemCollection.Insert(int, string, string, int): missing
-member System.Windows.Forms.ListView.ListViewItemCollection.Insert(int, string, string, string): missing
-member System.Windows.Forms.ListView.ListViewItemCollection.RemoveByKey(string): missing
 member System.Windows.Forms.ListView.ListViewItemSorter: missing
 member System.Windows.Forms.ListView.RealizeProperties(): missing
 member System.Windows.Forms.ListView.RedrawItems(int, int, bool): missing
@@ -3625,7 +3592,6 @@ member System.Windows.Forms.ListView.SelectedListViewItemCollection.IndexOfKey(s
 member System.Windows.Forms.ListView.SelectedListViewItemCollection.IsReadOnly: missing
 member System.Windows.Forms.ListView.TopItem: missing
 member System.Windows.Forms.ListView.UpdateExtendedStyles(): missing
-member System.Windows.Forms.ListView.UseCompatibleStateImageBehavior: missing
 member System.Windows.Forms.ListViewGroup..ctor(string, HorizontalAlignment): missing
 member System.Windows.Forms.ListViewGroup..ctor(string, string): missing
 member System.Windows.Forms.ListViewGroup.FooterAlignment: missing
@@ -3633,7 +3599,6 @@ member System.Windows.Forms.ListViewGroup.HeaderAlignment: missing
 member System.Windows.Forms.ListViewGroup.Items: missing
 member System.Windows.Forms.ListViewGroup.ListView: missing
 member System.Windows.Forms.ListViewGroup.Name: missing
-member System.Windows.Forms.ListViewGroupCollection.Add(string, string): missing
 member System.Windows.Forms.ListViewHitTestInfo..ctor(ListViewItem, ListViewItem.ListViewSubItem, ListViewHitTestLocations): missing
 member System.Windows.Forms.ListViewHitTestInfo.Item: missing
 member System.Windows.Forms.ListViewHitTestInfo.Location: missing
@@ -4315,7 +4280,6 @@ member System.Windows.Forms.TabControl.RemoveAll(): missing
 member System.Windows.Forms.TabControl.SelectTab(TabPage): missing
 member System.Windows.Forms.TabControl.SelectTab(int): missing
 member System.Windows.Forms.TabControl.SelectTab(string): missing
-member System.Windows.Forms.TabControl.TabCount: missing
 member System.Windows.Forms.TabControl.TabPageCollection..ctor(TabControl): missing
 member System.Windows.Forms.TabControl.TabPageCollection.Add(string, string): missing
 member System.Windows.Forms.TabControl.TabPageCollection.Add(string, string, int): missing
@@ -4855,10 +4819,6 @@ member System.Windows.Forms.TrackBarRenderer.GetLeftPointingThumbSize(Graphics, 
 member System.Windows.Forms.TrackBarRenderer.GetRightPointingThumbSize(Graphics, TrackBarThumbState): missing
 member System.Windows.Forms.TrackBarRenderer.GetTopPointingThumbSize(Graphics, TrackBarThumbState): missing
 member System.Windows.Forms.TrackBarRenderer.IsSupported: missing
-member System.Windows.Forms.TreeNode..ctor(SerializationInfo, StreamingContext): out of scope
-member System.Windows.Forms.TreeNode..ctor(string, TreeNode[]): missing
-member System.Windows.Forms.TreeNode..ctor(string, int, int): missing
-member System.Windows.Forms.TreeNode..ctor(string, int, int, TreeNode[]): missing
 member System.Windows.Forms.TreeNode.BeginEdit(): missing
 member System.Windows.Forms.TreeNode.Bounds: missing
 member System.Windows.Forms.TreeNode.Clone(): missing

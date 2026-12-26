@@ -567,7 +567,7 @@ BasicBrowser.cs | CS0117 | NeedsAttention | 2
 BasicBrowser.cs | CS0123 | NeedsAttention | 1
 BasicBrowser.cs | CS0200 | NeedsAttention | 1
 BasicBrowser.cs | CS0246 | NeedsAttention | 2
-BasicBrowser.cs | CS1061 | NeedsAttention | 25
+BasicBrowser.cs | CS1061 | NeedsAttention | 22
 BasicBrowser.cs | CS1503 | NeedsAttention | 1
 BasicBrowser.cs | DocumentText | Adjusted | 1
 BasicBrowser.cs | DocumentText | NeedsAttention | 1

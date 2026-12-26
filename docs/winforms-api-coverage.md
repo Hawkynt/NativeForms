@@ -27,10 +27,10 @@ in its baseline (48 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 665 | 6,607 | 113,727 |
-| rewritten | 3 | 473 | 2,354 |
-| out of scope | 38 | 311 | 96 |
-| missing | 581 | 5,484 | 1,403 |
+| mapped | 665 | 6,646 | 113,834 |
+| rewritten | 3 | 474 | 2,360 |
+| out of scope | 38 | 310 | 96 |
+| missing | 581 | 5,445 | 1,290 |
 | **all** | 1,287 | 12,875 | 117,580 |
 
 The mapped uses include 154 of members missing on their declaring type's counterpart, used through a derived type whose counterpart has them (`Control.ClientSize` on a `UserControl`).
@@ -43,7 +43,6 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 
 | Member | Uses | Samples | Group | Why |
 | --- | ---: | ---: | --- | --- |
-| `TreeNode..ctor(string, int, int)` | 55 | 1 | Lists, trees and image lists (#765) | NativeForms' constructors take other arguments |
 | `Image.Clone()` | 30 | 3 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `Bitmap.GetPixel(int, int)` | 23 | 4 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `Control.OnPaintBackground(PaintEventArgs)` | 23 | 5 | Control, form and layout members (#770) | NativeForms paints the background before OnPaint; draw it at the start of OnPaint. |
@@ -61,7 +60,6 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `Control.Capture` | 14 | 4 | Control, form and layout members (#770) |  |
 | `Control.Parent (set)` | 14 | 4 | Control, form and layout members (#770) | an assignment: NativeForms has no setter |
 | `Font.FontFamily` | 13 | 4 | GDI+ drawing, imaging and fonts (#768) | `Drawing.Font` has no such member |
-| `TabControl.TabCount` | 13 | 2 | Control, form and layout members (#770) |  |
 | `TextBoxBase.GetFirstCharIndexFromLine(int)` | 13 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `Bitmap..ctor(string)` | 12 | 2 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `DragEventArgs.MessageReplacementToken` | 12 | 1 | Drag and drop and the clipboard (#764) |  |
@@ -88,23 +86,25 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `ImeMode` | 8 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) | no `ImeMode` in NativeForms |
 | `KeysConverter` | 8 | 1 | Application, input and system services (#769) | no `KeysConverter` in NativeForms |
 | `ToolStripItem.ContentRectangle` | 8 | 2 | ToolStrip, menus and their renderers (#761) |  |
-| `TreeNode..ctor(string, TreeNode[])` | 8 | 1 | Lists, trees and image lists (#765) | NativeForms' constructors take other arguments |
 | `Imaging.ImageFormat` | 7 | 2 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `SystemFonts` | 7 | 3 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `DropImageType.None` | 7 | 1 | Drag and drop and the clipboard (#764) |  |
 | `TextBoxBase.TextLength` | 7 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
+| `ToolStripDropDown.Visible` | 7 | 2 | ToolStrip, menus and their renderers (#761) |  |
+| `ToolStripItem.Height` | 7 | 3 | ToolStrip, menus and their renderers (#761) |  |
+| `Bitmap.LockBits(Rectangle, ImageLockMode, PixelFormat)` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 
 ## Missing groups
 
 | Group | Issue | Types | Members | Uses |
 | --- | --- | ---: | ---: | ---: |
 | GDI+ drawing, imaging and fonts | #768 | 108 | 1,142 | 390 |
-| Control, form and layout members | #770 | 45 | 362 | 224 |
+| Control, form and layout members | #770 | 45 | 359 | 199 |
 | ToolStrip, menus and their renderers | #761 | 42 | 479 | 175 |
-| Lists, trees and image lists | #765 | 52 | 305 | 152 |
 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) | #766 | 15 | 108 | 130 |
 | Drag and drop and the clipboard | #764 | 13 | 96 | 94 |
 | Application, input and system services | #769 | 36 | 245 | 88 |
+| Lists, trees and image lists | #765 | 49 | 269 | 64 |
 | Visual styles and control renderers | #763 | 239 | 902 | 45 |
 | DataGridView | #715 | 65 | 438 | 35 |
 | Remaining controls and types | #771 | 85 | 337 | 27 |
@@ -125,7 +125,7 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | Win32 window subclassing; a NativeForms control has no window procedure of its own to replace | 1 | 13 | 16 |
 | Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON); each backend owns its native objects | 0 | 11 | 4 |
 | CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB | 0 | 9 | 0 |
-| binary serialization, obsolete in .NET (SYSLIB0051) | 0 | 4 | 0 |
+| binary serialization, obsolete in .NET (SYSLIB0051) | 0 | 3 | 0 |
 | COM OLE initialization of the UI thread; no backend needs it | 0 | 1 | 0 |
 
 ## By type
@@ -2066,13 +2066,9 @@ Mapped (3): `Count`, `GetEnumerator()`, `this[int]`
 
 #### `CheckedListBox.ObjectCollection`
 
-mapped: → `ComponentModel.ObservableList<object?>` (through `CheckedListBox.Items`); missing ones: Lists, trees and image lists (#765)
+mapped: → `ComponentModel.ObservableList<object?>` (through `CheckedListBox.Items`)
 
-Missing (2):
-
-- `Add(object, CheckState)` (3), `Add(object, bool)` (1): NativeForms has it with other parameters
-
-Mapped (1): `.ctor(CheckedListBox)`
+Mapped (3): every member; used: `Add(object, CheckState)` (3), `Add(object, bool)` (1)
 
 #### `Clipboard` (24)
 
@@ -2125,11 +2121,11 @@ mapped: → `System.EventHandler<ColumnClickEventArgs>`
 
 mapped: → `ColumnHeader`; missing ones: Lists, trees and image lists (#765)
 
-Missing (6):
+Missing (3):
 
-- `AutoResize(ColumnHeaderAutoResizeStyle)`, `Clone()`, `ImageList`, `Index`, `ListView`, `Name`
+- `AutoResize(ColumnHeaderAutoResizeStyle)`, `Clone()`, `ImageList`
 
-Mapped (10): `.ctor()` (19), `.ctor(int)`, `.ctor(string)`, `DisplayIndex`, `ImageIndex` (3), `ImageKey`, `Tag`, `Text` (19), `TextAlign`, `Width` (14)
+Mapped (13): `.ctor()` (19), `.ctor(int)`, `.ctor(string)`, `DisplayIndex`, `ImageIndex` (3), `ImageKey`, `Index`, `ListView`, `Name`, `Tag`, `Text` (19), `TextAlign`, `Width` (14)
 
 #### `ColumnHeaderAutoResizeStyle` (2)
 
@@ -2268,8 +2264,7 @@ mapped: → `ContextMenuStrip`; missing ones: Removed .NET Framework controls (M
 
 Missing (6):
 
-- `OnCollapse(EventArgs)`, `OnPopup(EventArgs)`, `SourceControl`
-- `ProcessCmdKey(ref Message, Keys, Control)`: NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).
+- `OnCollapse(EventArgs)`, `OnPopup(EventArgs)`, `ProcessCmdKey(ref Message, Keys, Control)`, `SourceControl`
 - `.ctor(MenuItem[])`: NativeForms' constructors take other arguments
 - `RightToLeft`: unsupported in the mapping: NativeForms drop-downs lay their items out left to right.
 
@@ -2293,7 +2288,7 @@ Mapped (1): `.ctor()` (7)
 
 mapped: → `Control`; missing ones: Control, form and layout members (#770)
 
-Missing (133):
+Missing (131):
 
 - `AccessibilityNotifyClients(AccessibleEvents, int)`, `AccessibilityNotifyClients(AccessibleEvents, int, int)`, `AccessibleDefaultActionDescription`, `CanEnableIme`, `CanSelect`, `Capture` (14), `CheckForIllegalCrossThreadCalls` (2), `CompanyName`, `Contains(Control)` (9), `ContainsFocus` (11), `ContextMenuChanged` (2), `CreateControl()`, `Created` (1), `DefaultBackColor`, `DefaultCursor`, `DefaultForeColor`, `DefaultImeMode`, `DefaultMargin`, `DefaultMaximumSize`, `DefaultMinimumSize`, `DefaultPadding`, `DeviceDpi` (6), `DoDragDropAsJson<T>(T, DragDropEffects)`, `DoDragDropAsJson<T>(T, DragDropEffects, Bitmap, Point, bool)`, `DrawToBitmap(Bitmap, Rectangle)`, `FontHeight` (1), `GetAccessibilityObjectById(int)`, `GetContainerControl()`, `GetNextControl(Control, bool)`, `GetScaledBounds(Rectangle, SizeF, BoundsSpecified)`, `GetTopLevel()`, `ImeModeBase`, `ImeModeChanged` (2), `InitLayout()`, `Invalidated` (2), `InvokeGotFocus(Control, EventArgs)`, `InvokeLostFocus(Control, EventArgs)`, `InvokeOnClick(Control, EventArgs)`, `InvokePaint(Control, PaintEventArgs)`, `InvokePaintBackground(Control, PaintEventArgs)`, `IsAccessible`, `IsAncestorSiteInDesignMode`, `IsInputChar(char)`, `IsKeyLocked(Keys)`, `IsMirrored`, `IsMnemonic(char, string)`, `LayoutEngine`, `LogicalToDeviceUnits(Size)`, `LogicalToDeviceUnits(int)`, `NotifyInvalidate(Rectangle)`, `OnContextMenuChanged(EventArgs)`, `OnCreateControl()` (20), `OnImeModeChanged(EventArgs)`, `OnInvalidated(InvalidateEventArgs)` (2), `OnParentBackColorChanged(EventArgs)`, `OnParentBackgroundImageChanged(EventArgs)`, `OnParentBindingContextChanged(EventArgs)`, `OnParentCursorChanged(EventArgs)`, `OnParentDataContextChanged(EventArgs)`, `OnParentEnabledChanged(EventArgs)`, `OnParentFontChanged(EventArgs)`, `OnParentForeColorChanged(EventArgs)`, `OnParentRightToLeftChanged(EventArgs)`, `OnParentVisibleChanged(EventArgs)`, `OnPrint(PaintEventArgs)`, `OnRegionChanged(EventArgs)`, `OnStyleChanged(EventArgs)`, `PreProcessControlMessage(ref Message)`, `PreProcessMessage(ref Message)`, `ProcessDialogChar(char)`, `ProcessKeyEventArgs(ref Message)`, `ProcessKeyMessage(ref Message)` (2), `ProcessMnemonic(char)` (3), `ProductName`, `ProductVersion`, `PropagatingImeMode`, `RaiseDragEvent(object, DragEventArgs)`, `RaiseKeyEvent(object, KeyEventArgs)`, `RaiseMouseEvent(object, MouseEventArgs)`, `RaisePaintEvent(object, PaintEventArgs)`, `RecreateHandle()`, `RecreatingHandle`, `ReflectMessage(nint, ref Message)`, `RenderRightToLeft`, `RescaleConstantsForDpi(int, int)`, `ResetBindings()`, `ResetImeMode()`, `ResetMouseEventArgs()` (3), `ResetRightToLeft()`, `ResetText()`, `RtlTranslateAlignment(ContentAlignment)`, `RtlTranslateAlignment(HorizontalAlignment)`, `RtlTranslateAlignment(LeftRightAlignment)`, `RtlTranslateContent(ContentAlignment)`, `RtlTranslateHorizontal(HorizontalAlignment)`, `RtlTranslateLeftRight(LeftRightAlignment)`, `ScaleBitmapLogicalToDevice(ref Bitmap)`, `ScaleChildren`, `ScaleCore(float, float)`, `SetBounds(int, int, int, int)`, `SetBounds(int, int, int, int, BoundsSpecified)`, `SetBoundsCore(int, int, int, int, BoundsSpecified)` (4), `SetClientSizeCore(int, int)`, `SetTopLevel(bool)`, `SetVisibleCore(bool)`, `SizeFromClientSize(Size)`, `TopLevelControl`, `UpdateBounds()`, `UpdateBounds(int, int, int, int)`, `UpdateBounds(int, int, int, int, int, int)`, `UpdateZOrder()`, `WindowTarget`
 - `OnNotifyMessage(Message)`: NativeForms controls have no window messages.
@@ -2301,7 +2296,7 @@ Missing (133):
 - `SelectNextControl(Control, bool, bool, bool, bool)`: NativeForms has it only on `Form`, `PrintPreviewDialog`, `ThreadExceptionDialog`
 - `DoDragDrop(object, DragDropEffects, Bitmap, Point, bool)` (1), `Invalidate(Rectangle, bool)` (1), `Invalidate(Region, bool)`, `Scale(float, float)` (1): NativeForms has it with other parameters
 - `ScaleControl(SizeF, BoundsSpecified)` (4), `Select(bool, bool)`: NativeForms has it with other parameters or not overridable
-- `ProcessCmdKey(ref Message, Keys)` (6), `ProcessDialogKey(Keys)` (6), `ProcessKeyPreview(ref Message)`: NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).
+- `ProcessKeyPreview(ref Message)`: NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).
 - `OnPaintBackground(PaintEventArgs)` (23): NativeForms paints the background before OnPaint; draw it at the start of OnPaint.
 - `.ctor()`, `.ctor(Control, string)`, `.ctor(Control, string, int, int, int, int)`, `.ctor(string)`, `.ctor(string, int, int, int, int)`: NativeForms' constructors are protected
 - `CreateHandle()`, `DestroyHandle()`: The toolkit creates and destroys the native peer; use OnHandleCreated and OnHandleDestroyed.
@@ -2329,7 +2324,7 @@ Rewritten (16):
 - `CreateGraphics()` (32): the compatibility package's `Graphics` around the control's `ControlGraphics`
 - `BeginInvoke(Delegate, params object[])` (2), `Invoke(Delegate, params object[])`: the generic overload, each argument cast to its parameter's type
 
-Mapped (241): `AccessibilityObject`, `AccessibleDescription` (6), `AccessibleName` (6), `AccessibleRole` (2), `AllowDrop` (25), `Anchor` (212), `AutoScrollOffset`, `AutoSize` (412), `AutoSizeChanged`, `BackColor` (486), `BackColorChanged` (4), `BackgroundImage` (33), `BackgroundImageChanged`, `BackgroundImageLayout` (5), `BackgroundImageLayoutChanged`, `BeginInvoke(Action)` (4), `BeginInvoke(Delegate)` (6), `BindingContext`, `BindingContextChanged` (2), `Bottom` (13), `Bounds` (68), `BringToFront()` (13), `CanFocus`, `CausesValidation` (1), `CausesValidationChanged` (2), `ChangeUICues` (2), `Click` (327), `ClientRectangle` (357), `ClientSize` (86), `ClientSizeChanged` (3), `ContextMenu` (2), `ContextMenuStrip` (19), `ContextMenuStripChanged` (2), `ControlAdded` (3), `ControlRemoved` (3), `Controls` (3,017), `CreateAccessibilityInstance()` (2), `Cursor` (311), `CursorChanged` (2), `DataBindings` (7), `DataContext`, `DataContextChanged`, `DefWndProc(ref Message)` (1), `DefaultFont` (3), `DefaultSize` (3), `DisplayRectangle` (1), `Disposing` (2), `DoDragDrop(object, DragDropEffects)` (2), `Dock` (338), `DockChanged` (2), `DoubleClick` (5), `DpiChangedAfterParent` (1), `DpiChangedBeforeParent`, `DragDrop` (10), `DragEnter` (11), `DragLeave` (2), `DragOver` (5), `Enabled` (414), `EnabledChanged` (2), `EndInvoke(IAsyncResult)`, `Enter` (7), `FindForm()` (7), `Focus()` (38), `Focused` (16), `Font` (720), `FontChanged` (2), `ForeColor` (247), `ForeColorChanged` (2), `FromChildHandle(nint)` (3), `FromHandle(nint)` (1), `GetAutoSizeMode()`, `GetChildAtPoint(Point)` (1), `GetChildAtPoint(Point, GetChildAtPointSkip)`, `GetPreferredSize(Size)` (7), `GiveFeedback` (7), `GotFocus` (5), `Handle` (76), `HandleCreated` (6), `HandleDestroyed` (5), `HasChildren`, `Height` (200), `HelpRequested` (2), `Hide()` (11), `Invalidate()` (229), `Invalidate(Rectangle)` (9), `Invalidate(Region)`, `Invalidate(bool)` (1), `Invoke(Action)` (2), `Invoke(Delegate)`, `Invoke<T>(Func<T>)`, `InvokeAsync(Action, CancellationToken)` (2), `InvokeAsync(Func<CancellationToken, ValueTask>, CancellationToken)` (2), `InvokeAsync<T>(Func<CancellationToken, ValueTask<T>>, CancellationToken)`, `InvokeAsync<T>(Func<T>, CancellationToken)`, `InvokeRequired` (4), `IsDisposed` (37), `IsHandleCreated` (5), `IsInputKey(Keys)` (2), `KeyDown` (17), `KeyPress` (80), `KeyUp` (5), `Layout` (4), `Leave` (4), `Left` (71), `Location` (2,863), `LocationChanged` (3), `LostFocus` (7), `Margin` (231), `MarginChanged` (2), `MaximumSize` (11), `MinimumSize` (30), `ModifierKeys` (29), `MouseButtons` (3), `MouseCaptureChanged` (2), `MouseClick`, `MouseDoubleClick` (4), `MouseDown` (27), `MouseEnter` (8), `MouseHover` (2), `MouseLeave` (7), `MouseMove` (12), `MousePosition` (40), `MouseUp` (13), `MouseWheel` (4), `Move` (2), `Name` (3,191), `OnAutoSizeChanged(EventArgs)`, `OnBackColorChanged(EventArgs)` (2), `OnBackgroundImageChanged(EventArgs)` (1), `OnBackgroundImageLayoutChanged(EventArgs)`, `OnBindingContextChanged(EventArgs)`, `OnCausesValidationChanged(EventArgs)`, `OnChangeUICues(UICuesEventArgs)`, `OnClick(EventArgs)` (8), `OnClientSizeChanged(EventArgs)` (2), `OnContextMenuStripChanged(EventArgs)`, `OnControlAdded(ControlEventArgs)`, `OnControlRemoved(ControlEventArgs)`, `OnCursorChanged(EventArgs)`, `OnDataContextChanged(EventArgs)`, `OnDockChanged(EventArgs)`, `OnDpiChangedAfterParent(EventArgs)`, `OnDpiChangedBeforeParent(EventArgs)`, `OnDragDrop(DragEventArgs)` (2), `OnDragEnter(DragEventArgs)` (2), `OnDragLeave(EventArgs)` (2), `OnDragOver(DragEventArgs)` (4), `OnEnabledChanged(EventArgs)` (2), `OnEnter(EventArgs)` (6), `OnFontChanged(EventArgs)` (2), `OnForeColorChanged(EventArgs)`, `OnGiveFeedback(GiveFeedbackEventArgs)`, `OnGotFocus(EventArgs)` (16), `OnHandleCreated(EventArgs)` (9), `OnHandleDestroyed(EventArgs)`, `OnHelpRequested(HelpEventArgs)`, `OnKeyDown(KeyEventArgs)` (14), `OnKeyPress(KeyPressEventArgs)` (4), `OnKeyUp(KeyEventArgs)` (6), `OnLeave(EventArgs)` (2), `OnLocationChanged(EventArgs)`, `OnLostFocus(EventArgs)` (16), `OnMarginChanged(EventArgs)`, `OnMouseCaptureChanged(EventArgs)` (8), `OnMouseClick(MouseEventArgs)` (6), `OnMouseDown(MouseEventArgs)` (56), `OnMouseHover(EventArgs)` (6), `OnMouseLeave(EventArgs)` (34), `OnMouseMove(MouseEventArgs)` (52), `OnMouseUp(MouseEventArgs)` (45), `OnMouseWheel(MouseEventArgs)` (5), `OnMove(EventArgs)`, `OnPaddingChanged(EventArgs)`, `OnPaint(PaintEventArgs)` (107), `OnParentChanged(EventArgs)` (4), `OnQueryContinueDrag(QueryContinueDragEventArgs)`, `OnResize(EventArgs)` (32), `OnRightToLeftChanged(EventArgs)` (18), `OnSizeChanged(EventArgs)` (11), `OnSystemColorsChanged(EventArgs)`, `OnTabIndexChanged(EventArgs)` (2), `OnTabStopChanged(EventArgs)` (2), `OnTextChanged(EventArgs)` (19), `OnValidated(EventArgs)`, `OnValidating(CancelEventArgs)`, `OnVisibleChanged(EventArgs)` (2), `Padding` (101), `PaddingChanged`, `Paint` (23), `Parent` (69), `ParentChanged` (3), `PerformLayout()` (214), `PerformLayout(Control, string)`, `PointToClient(Point)` (62), `PointToScreen(Point)` (65), `PreferredSize`, `PreviewKeyDown` (2), `QueryAccessibilityHelp` (2), `QueryContinueDrag` (2), `RectangleToClient(Rectangle)` (7), `RectangleToScreen(Rectangle)` (40), `Refresh()` (19), `Region` (31), `ResetBackColor()` (3), `ResetCursor()`, `ResetFont()`, `ResetForeColor()`, `Resize` (13), `ResumeLayout()` (30), `ResumeLayout(bool)` (644), `Right` (25), `RightToLeft` (230), `RightToLeftChanged` (2), `Scale(SizeF)` (2), `Scale(float)`, `Select()` (10), `SendToBack()` (11), `SetAutoSizeMode(AutoSizeMode)`, `Show()` (55), `ShowFocusCues`, `ShowKeyboardCues`, `Size` (3,014), `SizeChanged` (9), `SuspendLayout()` (670), `SystemColorsChanged` (2), `TabIndex` (2,758), `TabIndexChanged` (2), `TabStop` (11), `TabStopChanged` (2), `Tag` (113), `Text` (3,127), `TextChanged` (110), `Top` (49), `Update()` (10), `UseWaitCursor`, `Validated` (2), `Validating` (2), `Visible` (181), `VisibleChanged` (4), `Width` (244), `WndProc(ref Message)` (37)
+Mapped (243): `AccessibilityObject`, `AccessibleDescription` (6), `AccessibleName` (6), `AccessibleRole` (2), `AllowDrop` (25), `Anchor` (212), `AutoScrollOffset`, `AutoSize` (412), `AutoSizeChanged`, `BackColor` (486), `BackColorChanged` (4), `BackgroundImage` (33), `BackgroundImageChanged`, `BackgroundImageLayout` (5), `BackgroundImageLayoutChanged`, `BeginInvoke(Action)` (4), `BeginInvoke(Delegate)` (6), `BindingContext`, `BindingContextChanged` (2), `Bottom` (13), `Bounds` (68), `BringToFront()` (13), `CanFocus`, `CausesValidation` (1), `CausesValidationChanged` (2), `ChangeUICues` (2), `Click` (327), `ClientRectangle` (357), `ClientSize` (86), `ClientSizeChanged` (3), `ContextMenu` (2), `ContextMenuStrip` (19), `ContextMenuStripChanged` (2), `ControlAdded` (3), `ControlRemoved` (3), `Controls` (3,017), `CreateAccessibilityInstance()` (2), `Cursor` (311), `CursorChanged` (2), `DataBindings` (7), `DataContext`, `DataContextChanged`, `DefWndProc(ref Message)` (1), `DefaultFont` (3), `DefaultSize` (3), `DisplayRectangle` (1), `Disposing` (2), `DoDragDrop(object, DragDropEffects)` (2), `Dock` (338), `DockChanged` (2), `DoubleClick` (5), `DpiChangedAfterParent` (1), `DpiChangedBeforeParent`, `DragDrop` (10), `DragEnter` (11), `DragLeave` (2), `DragOver` (5), `Enabled` (414), `EnabledChanged` (2), `EndInvoke(IAsyncResult)`, `Enter` (7), `FindForm()` (7), `Focus()` (38), `Focused` (16), `Font` (720), `FontChanged` (2), `ForeColor` (247), `ForeColorChanged` (2), `FromChildHandle(nint)` (3), `FromHandle(nint)` (1), `GetAutoSizeMode()`, `GetChildAtPoint(Point)` (1), `GetChildAtPoint(Point, GetChildAtPointSkip)`, `GetPreferredSize(Size)` (7), `GiveFeedback` (7), `GotFocus` (5), `Handle` (76), `HandleCreated` (6), `HandleDestroyed` (5), `HasChildren`, `Height` (200), `HelpRequested` (2), `Hide()` (11), `Invalidate()` (229), `Invalidate(Rectangle)` (9), `Invalidate(Region)`, `Invalidate(bool)` (1), `Invoke(Action)` (2), `Invoke(Delegate)`, `Invoke<T>(Func<T>)`, `InvokeAsync(Action, CancellationToken)` (2), `InvokeAsync(Func<CancellationToken, ValueTask>, CancellationToken)` (2), `InvokeAsync<T>(Func<CancellationToken, ValueTask<T>>, CancellationToken)`, `InvokeAsync<T>(Func<T>, CancellationToken)`, `InvokeRequired` (4), `IsDisposed` (37), `IsHandleCreated` (5), `IsInputKey(Keys)` (2), `KeyDown` (17), `KeyPress` (80), `KeyUp` (5), `Layout` (4), `Leave` (4), `Left` (71), `Location` (2,863), `LocationChanged` (3), `LostFocus` (7), `Margin` (231), `MarginChanged` (2), `MaximumSize` (11), `MinimumSize` (30), `ModifierKeys` (29), `MouseButtons` (3), `MouseCaptureChanged` (2), `MouseClick`, `MouseDoubleClick` (4), `MouseDown` (27), `MouseEnter` (8), `MouseHover` (2), `MouseLeave` (7), `MouseMove` (12), `MousePosition` (40), `MouseUp` (13), `MouseWheel` (4), `Move` (2), `Name` (3,191), `OnAutoSizeChanged(EventArgs)`, `OnBackColorChanged(EventArgs)` (2), `OnBackgroundImageChanged(EventArgs)` (1), `OnBackgroundImageLayoutChanged(EventArgs)`, `OnBindingContextChanged(EventArgs)`, `OnCausesValidationChanged(EventArgs)`, `OnChangeUICues(UICuesEventArgs)`, `OnClick(EventArgs)` (8), `OnClientSizeChanged(EventArgs)` (2), `OnContextMenuStripChanged(EventArgs)`, `OnControlAdded(ControlEventArgs)`, `OnControlRemoved(ControlEventArgs)`, `OnCursorChanged(EventArgs)`, `OnDataContextChanged(EventArgs)`, `OnDockChanged(EventArgs)`, `OnDpiChangedAfterParent(EventArgs)`, `OnDpiChangedBeforeParent(EventArgs)`, `OnDragDrop(DragEventArgs)` (2), `OnDragEnter(DragEventArgs)` (2), `OnDragLeave(EventArgs)` (2), `OnDragOver(DragEventArgs)` (4), `OnEnabledChanged(EventArgs)` (2), `OnEnter(EventArgs)` (6), `OnFontChanged(EventArgs)` (2), `OnForeColorChanged(EventArgs)`, `OnGiveFeedback(GiveFeedbackEventArgs)`, `OnGotFocus(EventArgs)` (16), `OnHandleCreated(EventArgs)` (9), `OnHandleDestroyed(EventArgs)`, `OnHelpRequested(HelpEventArgs)`, `OnKeyDown(KeyEventArgs)` (14), `OnKeyPress(KeyPressEventArgs)` (4), `OnKeyUp(KeyEventArgs)` (6), `OnLeave(EventArgs)` (2), `OnLocationChanged(EventArgs)`, `OnLostFocus(EventArgs)` (16), `OnMarginChanged(EventArgs)`, `OnMouseCaptureChanged(EventArgs)` (8), `OnMouseClick(MouseEventArgs)` (6), `OnMouseDown(MouseEventArgs)` (56), `OnMouseHover(EventArgs)` (6), `OnMouseLeave(EventArgs)` (34), `OnMouseMove(MouseEventArgs)` (52), `OnMouseUp(MouseEventArgs)` (45), `OnMouseWheel(MouseEventArgs)` (5), `OnMove(EventArgs)`, `OnPaddingChanged(EventArgs)`, `OnPaint(PaintEventArgs)` (107), `OnParentChanged(EventArgs)` (4), `OnQueryContinueDrag(QueryContinueDragEventArgs)`, `OnResize(EventArgs)` (32), `OnRightToLeftChanged(EventArgs)` (18), `OnSizeChanged(EventArgs)` (11), `OnSystemColorsChanged(EventArgs)`, `OnTabIndexChanged(EventArgs)` (2), `OnTabStopChanged(EventArgs)` (2), `OnTextChanged(EventArgs)` (19), `OnValidated(EventArgs)`, `OnValidating(CancelEventArgs)`, `OnVisibleChanged(EventArgs)` (2), `Padding` (101), `PaddingChanged`, `Paint` (23), `Parent` (69), `ParentChanged` (3), `PerformLayout()` (214), `PerformLayout(Control, string)`, `PointToClient(Point)` (62), `PointToScreen(Point)` (65), `PreferredSize`, `PreviewKeyDown` (2), `ProcessCmdKey(ref Message, Keys)` (6), `ProcessDialogKey(Keys)` (6), `QueryAccessibilityHelp` (2), `QueryContinueDrag` (2), `RectangleToClient(Rectangle)` (7), `RectangleToScreen(Rectangle)` (40), `Refresh()` (19), `Region` (31), `ResetBackColor()` (3), `ResetCursor()`, `ResetFont()`, `ResetForeColor()`, `Resize` (13), `ResumeLayout()` (30), `ResumeLayout(bool)` (644), `Right` (25), `RightToLeft` (230), `RightToLeftChanged` (2), `Scale(SizeF)` (2), `Scale(float)`, `Select()` (10), `SendToBack()` (11), `SetAutoSizeMode(AutoSizeMode)`, `Show()` (55), `ShowFocusCues`, `ShowKeyboardCues`, `Size` (3,014), `SizeChanged` (9), `SuspendLayout()` (670), `SystemColorsChanged` (2), `TabIndex` (2,758), `TabIndexChanged` (2), `TabStop` (11), `TabStopChanged` (2), `Tag` (113), `Text` (3,127), `TextChanged` (110), `Top` (49), `Update()` (10), `UseWaitCursor`, `Validated` (2), `Validating` (2), `Visible` (181), `VisibleChanged` (4), `Width` (244), `WndProc(ref Message)` (37)
 
 #### `Control.ControlAccessibleObject` (2)
 
@@ -4928,14 +4923,15 @@ mapped: → `System.EventHandler<ListControlConvertEventArgs>`
 
 mapped: → `ListView`; missing ones: Lists, trees and image lists (#765)
 
-Missing (20):
+Missing (19):
 
-- `AutoResizeColumn(int, ColumnHeaderAutoResizeStyle)`, `AutoResizeColumns(ColumnHeaderAutoResizeStyle)` (2), `BeginUpdate()` (1), `Clear()` (1), `EndUpdate()` (1), `FindNearestItem(SearchDirectionHint, Point)`, `FindNearestItem(SearchDirectionHint, int, int)`, `FocusedItem` (1), `GetItemRect(int)`, `GetItemRect(int, ItemBoundsPortion)`, `HitTest(Point)`, `HitTest(int, int)`, `InsertionMark` (1), `ListViewItemSorter`, `RealizeProperties()`, `RedrawItems(int, int, bool)`, `TopItem`, `UpdateExtendedStyles()`, `UseCompatibleStateImageBehavior` (6)
+- `AutoResizeColumn(int, ColumnHeaderAutoResizeStyle)`, `AutoResizeColumns(ColumnHeaderAutoResizeStyle)` (2), `BeginUpdate()` (1), `Clear()` (1), `EndUpdate()` (1), `FindNearestItem(SearchDirectionHint, Point)`, `FindNearestItem(SearchDirectionHint, int, int)`, `FocusedItem` (1), `GetItemRect(int)`, `GetItemRect(int, ItemBoundsPortion)`, `HitTest(Point)`, `HitTest(int, int)`, `InsertionMark` (1), `ListViewItemSorter`, `RealizeProperties()`, `RedrawItems(int, int, bool)`, `TopItem`, `UpdateExtendedStyles()`
 - `ArrangeIcons(ListViewAlignment)`: NativeForms has it with other parameters
 
-Rewritten (1):
+Rewritten (2):
 
 - `OnRetrieveVirtualItem(RetrieveVirtualItemEventArgs)`: an override runs from the `RetrieveVirtualItem` event
+- `UseCompatibleStateImageBehavior` (6): dropped: NativeForms has one state image behaviour, WinForms' with this off (what its designer writes): StateImageList images sit before the icon, and with CheckBoxes on images 0 and 1 stand for the check box.
 
 Mapped (95): `.ctor()` (6), `Activation`, `AfterLabelEdit`, `Alignment`, `AllowColumnReorder` (3), `ArrangeIcons()`, `AutoArrange` (1), `BackgroundImageLayoutChanged`, `BackgroundImageTiled`, `BeforeLabelEdit`, `BorderStyle` (2), `CacheVirtualItems`, `CheckBoxes` (4), `CheckedIndices`, `CheckedItems`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `Columns` (16), `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `EnsureVisible(int)` (1), `FindItemWithText(string)`, `FindItemWithText(string, bool, int)`, `FindItemWithText(string, bool, int, bool)`, `FullRowSelect` (6), `GetItemAt(int, int)` (1), `GridLines` (4), `GroupCollapsedStateChanged` (1), `GroupImageList`, `GroupTaskLinkClick` (1), `Groups` (6), `HeaderStyle` (3), `HideSelection` (4), `HotTracking`, `HoverSelection`, `ItemActivate` (1), `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `Items` (20), `LabelEdit` (3), `LabelWrap`, `LargeImageList` (5), `MultiSelect` (2), `OnAfterLabelEdit(LabelEditEventArgs)`, `OnBeforeLabelEdit(LabelEditEventArgs)`, `OnCacheVirtualItems(CacheVirtualItemsEventArgs)`, `OnColumnClick(ColumnClickEventArgs)`, `OnColumnReordered(ColumnReorderedEventArgs)`, `OnColumnWidthChanged(ColumnWidthChangedEventArgs)`, `OnColumnWidthChanging(ColumnWidthChangingEventArgs)`, `OnDrawColumnHeader(DrawListViewColumnHeaderEventArgs)` (1), `OnDrawItem(DrawListViewItemEventArgs)` (1), `OnDrawSubItem(DrawListViewSubItemEventArgs)`, `OnGroupCollapsedStateChanged(ListViewGroupEventArgs)`, `OnGroupTaskLinkClick(ListViewGroupEventArgs)`, `OnItemActivate(EventArgs)`, `OnItemCheck(ItemCheckEventArgs)`, `OnItemChecked(ItemCheckedEventArgs)` (1), `OnItemDrag(ItemDragEventArgs)`, `OnItemMouseHover(ListViewItemMouseHoverEventArgs)`, `OnItemSelectionChanged(ListViewItemSelectionChangedEventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)`, `OnSearchForVirtualItem(SearchForVirtualItemEventArgs)`, `OnSelectedIndexChanged(EventArgs)`, `OnVirtualItemsSelectionRangeChanged(ListViewVirtualItemsSelectionRangeChangedEventArgs)`, `OwnerDraw` (2), `Padding`, `PaddingChanged`, `Paint`, `RetrieveVirtualItem` (3), `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SearchForVirtualItem`, `SelectedIndexChanged` (2), `SelectedIndices` (4), `SelectedItems` (7), `ShowGroups`, `ShowItemToolTips`, `SmallImageList` (3), `Sort()`, `Sorting` (2), `StateImageList`, `TextChanged`, `TileSize` (2), `View` (8), `VirtualItemsSelectionRangeChanged`, `VirtualListSize` (3), `VirtualMode` (3)
 
@@ -4961,27 +4957,19 @@ Mapped (4): `Count`, `GetEnumerator()`, `this[int]`, `this[string]`
 
 #### `ListView.ColumnHeaderCollection`
 
-mapped: → `ComponentModel.ObservableList<ColumnHeader>` (through `ListView.Columns`); missing ones: Lists, trees and image lists (#765)
+mapped: → `ComponentModel.ObservableList<ColumnHeader>` (through `ListView.Columns`)
 
-Missing (15):
-
-- `ContainsKey(string)`, `IndexOfKey(string)`, `RemoveByKey(string)`
-- `Insert(int, string, int)`, `Insert(int, string, int, HorizontalAlignment)`, `Insert(int, string, string)`, `Insert(int, string, string, int)`, `Insert(int, string, string, int, HorizontalAlignment, int)`, `Insert(int, string, string, int, HorizontalAlignment, string)`: NativeForms has it with other parameters
-- `Add(string, int)`, `Add(string, int, HorizontalAlignment)` (6), `Add(string, string)`, `Add(string, string, int)`, `Add(string, string, int, HorizontalAlignment, int)` (2), `Add(string, string, int, HorizontalAlignment, string)`: NativeForms has it with other parameters or not overridable
-
-Mapped (16): `.ctor(ListView)`, `Add(ColumnHeader)`, `Add(string)`, `AddRange(params ColumnHeader[])` (4), `Clear()`, `Contains(ColumnHeader)`, `Count` (2), `GetEnumerator()`, `IndexOf(ColumnHeader)`, `Insert(int, ColumnHeader)`, `Insert(int, string)`, `IsReadOnly`, `Remove(ColumnHeader)`, `RemoveAt(int)`, `this[int]` (1), `this[string]`
+Mapped (31): every member; used: `Add(string, int, HorizontalAlignment)` (6), `Add(string, string, int, HorizontalAlignment, int)` (2), `AddRange(params ColumnHeader[])` (4), `Count` (2), `this[int]` (1)
 
 #### `ListView.ListViewItemCollection`
 
 mapped: → `ComponentModel.ObservableList<ListViewItem>` (through `ListView.Items`); missing ones: Lists, trees and image lists (#765)
 
-Missing (12):
+Missing (1):
 
-- `ContainsKey(string)`, `Find(string, bool)`, `IndexOfKey(string)`, `RemoveByKey(string)`
-- `Insert(int, string, int)`, `Insert(int, string, string)`: NativeForms has it with other parameters
-- `Add(string, int)`, `Add(string, string)`, `Add(string, string, int)`, `Add(string, string, string)`, `Insert(int, string, string, int)`, `Insert(int, string, string, string)`: NativeForms has it with other parameters or not overridable
+- `Find(string, bool)`
 
-Mapped (18): `.ctor(ListView)`, `Add(ListViewItem)` (6), `Add(string)`, `AddRange(ListView.ListViewItemCollection)`, `AddRange(params ListViewItem[])` (1), `Clear()` (1), `Contains(ListViewItem)`, `CopyTo(Array, int)`, `Count` (2), `GetEnumerator()`, `IndexOf(ListViewItem)`, `Insert(int, ListViewItem)`, `Insert(int, string)`, `IsReadOnly`, `Remove(ListViewItem)`, `RemoveAt(int)` (1), `this[int]` (5), `this[string]`
+Mapped (29): `.ctor(ListView)`, `Add(ListViewItem)` (6), `Add(string)`, `Add(string, int)`, `Add(string, string)`, `Add(string, string, int)`, `Add(string, string, string)`, `AddRange(ListView.ListViewItemCollection)`, `AddRange(params ListViewItem[])` (1), `Clear()` (1), `Contains(ListViewItem)`, `ContainsKey(string)`, `CopyTo(Array, int)`, `Count` (2), `GetEnumerator()`, `IndexOf(ListViewItem)`, `IndexOfKey(string)`, `Insert(int, ListViewItem)`, `Insert(int, string)`, `Insert(int, string, int)`, `Insert(int, string, string)`, `Insert(int, string, string, int)`, `Insert(int, string, string, string)`, `IsReadOnly`, `Remove(ListViewItem)`, `RemoveAt(int)` (1), `RemoveByKey(string)`, `this[int]` (5), `this[string]`
 
 #### `ListView.SelectedIndexCollection`
 
@@ -5028,13 +5016,9 @@ Mapped (3): every member; used: `Collapsed` (1), `Expanded` (1)
 
 #### `ListViewGroupCollection`
 
-mapped: → `ComponentModel.ObservableList<ListViewGroup>` (through `ListView.Groups`); missing ones: Lists, trees and image lists (#765)
+mapped: → `ComponentModel.ObservableList<ListViewGroup>` (through `ListView.Groups`)
 
-Missing (1):
-
-- `Add(string, string)`: NativeForms has it with other parameters
-
-Mapped (14): `Add(ListViewGroup)` (3), `AddRange(ListViewGroupCollection)`, `AddRange(params ListViewGroup[])` (1), `Clear()`, `Contains(ListViewGroup)`, `CopyTo(Array, int)`, `Count`, `GetEnumerator()`, `IndexOf(ListViewGroup)`, `Insert(int, ListViewGroup)`, `Remove(ListViewGroup)`, `RemoveAt(int)`, `this[int]` (2), `this[string]`
+Mapped (15): every member; used: `Add(ListViewGroup)` (3), `AddRange(params ListViewGroup[])` (1), `this[int]` (2)
 
 #### `ListViewGroupEventArgs` (2)
 
@@ -5216,10 +5200,9 @@ missing: no `Menu` in NativeForms; missing ones: Removed .NET Framework controls
 
 Missing (15):
 
-- `.ctor(MenuItem[])`, `CloneMenu(Menu)`, `CreateMenuHandle()`, `FindHandle`, `FindMenuItem(int, nint)`, `FindMergePosition(int)`, `FindShortcut`, `GetContextMenu()`, `GetMainMenu()`, `IsParent` (1), `MdiListItem`, `MergeMenu(Menu)`
+- `.ctor(MenuItem[])`, `CloneMenu(Menu)`, `CreateMenuHandle()`, `FindHandle`, `FindMenuItem(int, nint)`, `FindMergePosition(int)`, `FindShortcut`, `GetContextMenu()`, `GetMainMenu()`, `IsParent` (1), `MdiListItem`, `MergeMenu(Menu)`, `ProcessCmdKey(ref Message, Keys)`
 - `Handle`: NativeForms has it only on `MenuStrip`
 - `Name`: NativeForms has it only on `MenuStrip`, `ToolStripMenuItem`
-- `ProcessCmdKey(ref Message, Keys)`: NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).
 
 Rewritten (1):
 
@@ -6275,11 +6258,11 @@ Mapped (3): every member
 
 mapped: → `TabControl`; missing ones: Control, form and layout members (#770)
 
-Missing (13):
+Missing (12):
 
-- `DeselectTab(TabPage)`, `DeselectTab(int)`, `DeselectTab(string)`, `GetControl(int)`, `GetItems()`, `GetItems(Type)`, `GetToolTipText(object)`, `RemoveAll()`, `SelectTab(TabPage)`, `SelectTab(int)` (4), `SelectTab(string)`, `TabCount` (13), `UpdateTabSelection(bool)`
+- `DeselectTab(TabPage)`, `DeselectTab(int)`, `DeselectTab(string)`, `GetControl(int)`, `GetItems()`, `GetItems(Type)`, `GetToolTipText(object)`, `RemoveAll()`, `SelectTab(TabPage)`, `SelectTab(int)` (4), `SelectTab(string)`, `UpdateTabSelection(bool)`
 
-Mapped (37): `.ctor()` (7), `Alignment` (1), `Appearance`, `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `Deselected` (1), `Deselecting`, `DrawItem` (1), `DrawMode` (1), `ForeColorChanged`, `GetTabRect(int)` (1), `HotTrack`, `ImageList`, `ItemSize` (3), `Multiline` (2), `OnDeselected(TabControlEventArgs)`, `OnDeselecting(TabControlCancelEventArgs)`, `OnDrawItem(DrawItemEventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)`, `OnSelected(TabControlEventArgs)`, `OnSelectedIndexChanged(EventArgs)`, `OnSelecting(TabControlCancelEventArgs)`, `Padding`, `Paint`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `RowCount`, `Selected`, `SelectedIndex` (23), `SelectedIndexChanged` (1), `SelectedTab` (33), `Selecting`, `ShowToolTips` (1), `SizeMode` (1), `TabPages` (19), `TextChanged`
+Mapped (38): `.ctor()` (7), `Alignment` (1), `Appearance`, `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `Deselected` (1), `Deselecting`, `DrawItem` (1), `DrawMode` (1), `ForeColorChanged`, `GetTabRect(int)` (1), `HotTrack`, `ImageList`, `ItemSize` (3), `Multiline` (2), `OnDeselected(TabControlEventArgs)`, `OnDeselecting(TabControlCancelEventArgs)`, `OnDrawItem(DrawItemEventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)`, `OnSelected(TabControlEventArgs)`, `OnSelectedIndexChanged(EventArgs)`, `OnSelecting(TabControlCancelEventArgs)`, `Padding`, `Paint`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `RowCount`, `Selected`, `SelectedIndex` (23), `SelectedIndexChanged` (1), `SelectedTab` (33), `Selecting`, `ShowToolTips` (1), `SizeMode` (1), `TabCount` (13), `TabPages` (19), `TextChanged`
 
 #### `TabControl.ControlCollection`
 
@@ -6971,10 +6954,9 @@ mapped: → `ToolStripItem`; missing ones: ToolStrip, menus and their renderers 
 
 Missing (70):
 
-- `AccessibilityObject`, `AccessibleDefaultActionDescription`, `AllowDrop` (3), `Anchor`, `CanSelect`, `ContentRectangle` (8), `CreateAccessibilityInstance()`, `DefaultMargin`, `DefaultPadding`, `DefaultSize` (1), `DismissWhenClicked`, `DoDragDrop(object, DragDropEffects)`, `DoDragDrop(object, DragDropEffects, Bitmap, Point, bool)` (3), `Dock`, `DragDrop`, `DragEnter` (3), `DragLeave`, `DragOver`, `GetCurrentParent()`, `GetPreferredSize(Size)` (1), `GiveFeedback`, `Height` (7), `Invalidate()` (1), `Invalidate(Rectangle)`, `IsDisposed`, `IsInputChar(char)`, `IsInputKey(Keys)`, `IsOnDropDown` (5), `IsOnOverflow`, `OnBoundsChanged()`, `OnDragDrop(DragEventArgs)`, `OnDragEnter(DragEventArgs)`, `OnDragLeave(EventArgs)`, `OnDragOver(DragEventArgs)`, `OnFontChanged(EventArgs)`, `OnGiveFeedback(GiveFeedbackEventArgs)`, `OnLayout(LayoutEventArgs)`, `OnOwnerFontChanged(EventArgs)`, `OnParentBackColorChanged(EventArgs)`, `OnParentChanged(ToolStrip, ToolStrip)`, `OnParentEnabledChanged(EventArgs)`, `OnParentForeColorChanged(EventArgs)`, `OnParentRightToLeftChanged(EventArgs)`, `OnQueryContinueDrag(QueryContinueDragEventArgs)`, `OnRequestCommandExecute(EventArgs)`, `Parent`, `ProcessMnemonic(char)`, `QueryContinueDrag`, `Renderer`, `ResetBackColor()`, `ResetDisplayStyle()`, `ResetFont()`, `ResetForeColor()`, `ResetImage()`, `ResetMargin()`, `ResetPadding()`, `ResetRightToLeft()`, `ResetTextDirection()`, `Select()` (1), `SetBounds(Rectangle)`, `SetVisibleCore(bool)`, `ShowKeyboardCues`
+- `AccessibilityObject`, `AccessibleDefaultActionDescription`, `AllowDrop` (3), `Anchor`, `CanSelect`, `ContentRectangle` (8), `CreateAccessibilityInstance()`, `DefaultMargin`, `DefaultPadding`, `DefaultSize` (1), `DismissWhenClicked`, `DoDragDrop(object, DragDropEffects)`, `DoDragDrop(object, DragDropEffects, Bitmap, Point, bool)` (3), `Dock`, `DragDrop`, `DragEnter` (3), `DragLeave`, `DragOver`, `GetCurrentParent()`, `GetPreferredSize(Size)` (1), `GiveFeedback`, `Height` (7), `Invalidate()` (1), `Invalidate(Rectangle)`, `IsDisposed`, `IsInputChar(char)`, `IsInputKey(Keys)`, `IsOnDropDown` (5), `IsOnOverflow`, `OnBoundsChanged()`, `OnDragDrop(DragEventArgs)`, `OnDragEnter(DragEventArgs)`, `OnDragLeave(EventArgs)`, `OnDragOver(DragEventArgs)`, `OnFontChanged(EventArgs)`, `OnGiveFeedback(GiveFeedbackEventArgs)`, `OnLayout(LayoutEventArgs)`, `OnOwnerFontChanged(EventArgs)`, `OnParentBackColorChanged(EventArgs)`, `OnParentChanged(ToolStrip, ToolStrip)`, `OnParentEnabledChanged(EventArgs)`, `OnParentForeColorChanged(EventArgs)`, `OnParentRightToLeftChanged(EventArgs)`, `OnQueryContinueDrag(QueryContinueDragEventArgs)`, `OnRequestCommandExecute(EventArgs)`, `Parent`, `ProcessCmdKey(ref Message, Keys)`, `ProcessDialogKey(Keys)`, `ProcessMnemonic(char)`, `QueryContinueDrag`, `Renderer`, `ResetBackColor()`, `ResetDisplayStyle()`, `ResetFont()`, `ResetForeColor()`, `ResetImage()`, `ResetMargin()`, `ResetPadding()`, `ResetRightToLeft()`, `ResetTextDirection()`, `Select()` (1), `SetBounds(Rectangle)`, `SetVisibleCore(bool)`, `ShowKeyboardCues`
 - `DefaultAutoToolTip`, `DefaultDisplayStyle`: NativeForms has a property of that name
 - `Width` (6): NativeForms has it only on `ToolStripProgressBarItem`
-- `ProcessCmdKey(ref Message, Keys)`, `ProcessDialogKey(Keys)`: NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).
 - `.ctor(string, Image, EventHandler)`, `.ctor(string, Image, EventHandler, string)`: NativeForms' constructors are protected
 - `Owner (set)`: an assignment: NativeForms has no setter
 
@@ -7378,16 +7360,11 @@ Missing (15): every member
 
 mapped: → `TreeNode`; missing ones: Lists, trees and image lists (#765)
 
-Missing (25):
+Missing (22):
 
 - `BeginEdit()`, `Bounds`, `Clone()`, `ContextMenuStrip`, `Deserialize(SerializationInfo, StreamingContext)`, `EndEdit(bool)`, `FirstNode`, `FromHandle(TreeView, nint)`, `GetNodeCount(bool)`, `Handle`, `Index` (1), `IsEditing`, `IsSelected`, `IsVisible`, `LastNode`, `NextNode`, `NextVisibleNode`, `NodeFont`, `PrevNode`, `PrevVisibleNode`, `Remove()`, `Serialize(SerializationInfo, StreamingContext)`
-- `.ctor(string, TreeNode[])` (8), `.ctor(string, int, int)` (55), `.ctor(string, int, int, TreeNode[])` (7): NativeForms' constructors take other arguments
 
-Out of scope (1):
-
-- `.ctor(SerializationInfo, StreamingContext)`: binary serialization, obsolete in .NET (SYSLIB0051)
-
-Mapped (27): `.ctor()`, `.ctor(string)` (6), `BackColor`, `Checked` (4), `Collapse()`, `Collapse(bool)`, `EnsureVisible()`, `Expand()`, `ExpandAll()`, `ForeColor` (5), `FullPath`, `ImageIndex` (68), `ImageKey`, `IsExpanded`, `Level`, `Name` (72), `Nodes` (6), `Parent`, `SelectedImageIndex` (68), `SelectedImageKey`, `StateImageIndex`, `StateImageKey`, `Tag` (31), `Text` (72), `Toggle()`, `ToolTipText`, `TreeView`
+Mapped (31): `.ctor()`, `.ctor(SerializationInfo, StreamingContext)`, `.ctor(string)` (6), `.ctor(string, TreeNode[])` (8), `.ctor(string, int, int)` (55), `.ctor(string, int, int, TreeNode[])` (7), `BackColor`, `Checked` (4), `Collapse()`, `Collapse(bool)`, `EnsureVisible()`, `Expand()`, `ExpandAll()`, `ForeColor` (5), `FullPath`, `ImageIndex` (68), `ImageKey`, `IsExpanded`, `Level`, `Name` (72), `Nodes` (6), `Parent`, `SelectedImageIndex` (68), `SelectedImageKey`, `StateImageIndex`, `StateImageKey`, `Tag` (31), `Text` (72), `Toggle()`, `ToolTipText`, `TreeView`
 
 #### `TreeNodeCollection` (2)
 
