@@ -782,6 +782,34 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_ABitmapMadeForAGraphics_Then_ItBecomesAnOffScreenBitmapAndBuilds() {
+    const string matching = """
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        private Bitmap cache;
+        private void Cached(object sender, PaintEventArgs e) {
+          cache = new Bitmap(4, 3, e.Graphics);
+          using (var g = Graphics.FromImage(cache))
+            g.Clear(Color.Red);
+          e.Graphics.DrawImage(cache, 0, 0);
+        }
+      }
+      """;
+    var result = Convert(matching, designer: null);
+    var code = result.Files["Sketch.cs"];
+    Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Bitmaps.Create(4, 3, __graphics)"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+    });
+  }
+
+  [Test]
   public void Given_ImageSave_Then_ItConvertsBuildsAndWritesTheFile() {
     const string saving = """
       using System.Drawing;

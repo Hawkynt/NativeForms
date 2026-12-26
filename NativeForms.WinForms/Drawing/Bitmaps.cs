@@ -27,6 +27,19 @@ public static class Bitmaps {
   /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
   public static IBitmapSurface Create(int width, int height, PixelFormat format) => Create(width, height, Color.White);
 
+  /// <summary>
+  /// A white bitmap of <paramref name="width"/> × <paramref name="height"/> pixels, as GDI+'s
+  /// <c>new Bitmap(width, height, graphics)</c>, which takes the resolution of <paramref name="graphics"/>: every
+  /// NativeForms surface is at 96 DPI, so it is the plain off-screen bitmap.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="graphics"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentOutOfRangeException">A side is zero or negative.</exception>
+  /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+  public static IBitmapSurface Create(int width, int height, Graphics graphics) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    return Create(width, height, Color.White);
+  }
+
   /// <summary>A bitmap of <paramref name="width"/> × <paramref name="height"/> pixels filled with the opaque <paramref name="background"/>.</summary>
   /// <exception cref="ArgumentOutOfRangeException">A side is zero or negative.</exception>
   /// <exception cref="ArgumentException"><paramref name="background"/> is not opaque.</exception>

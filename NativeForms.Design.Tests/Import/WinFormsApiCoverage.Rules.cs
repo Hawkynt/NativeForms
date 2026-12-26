@@ -92,6 +92,7 @@ internal static partial class WinFormsApiCoverage {
     ("System.Drawing.Bitmap", "MakeTransparent", "MakeTransparent()", "as a statement on an assignable bitmap: `bitmap = bitmap.MadeTransparent()`, the package's copy keyed on the bottom-left pixel"),
     ("System.Drawing.Bitmap", "MakeTransparent", "MakeTransparent(Color)", "as a statement on an assignable bitmap: `bitmap = bitmap.MadeTransparent(color)`, the package's keyed copy"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(int, int, PixelFormat)", "in drawing code: the compatibility package's off-screen `Bitmaps.Create(width, height, format)`, 32-bit whatever the format"),
+    ("System.Drawing.Bitmap", ".ctor", ".ctor(int, int, Graphics)", "in drawing code: the compatibility package's off-screen `Bitmaps.Create(width, height, graphics)`, at 96 DPI as every surface"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(string)", "the compatibility package's `Bitmaps.FromFile`: the loaded image"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(string, bool)", "the compatibility package's `Bitmaps.FromFile`; colour management is not applied"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(Stream)", "the compatibility package's `Bitmaps.FromStream`: the loaded image"),

@@ -4325,9 +4325,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       an off-screen bitmap onto a new one; `GetPixel` reads a loaded image once and a bitmap on every call;
       `SetPixel` sets a pixel of an off-screen bitmap and refuses a loaded image, which never changes. The importer
       turns `new Bitmap(file or stream)` into `Bitmaps.FromFile`/`FromStream` and `new Bitmap(image[, size])` into an
-      off-screen `Bitmaps.Create(image[, size])`, `new Bitmap(width, height)` into `Bitmaps.Create(width, height)` and
-      `new Icon(file, stream or icon[, size])` into `Icons`, in drawing code or not: a toolkit image is an interface,
-      so a member with any other `Bitmap`, `Icon` or `Image` constructor is kept under `#if WINFORMS_ORIGINAL` with the constructor named (`WinFormsImageCompatTests`,
+      off-screen `Bitmaps.Create(image[, size])`, `new Bitmap(width, height)` into `Bitmaps.Create(width, height)`,
+      `new Bitmap(width, height, graphics)` in drawing code into `Bitmaps.Create(width, height, graphics)` (at 96 DPI
+      as every surface) and `new Icon(file, stream or icon[, size])` into `Icons`, in drawing code or not: a toolkit
+      image is an interface, so a member with any other `Bitmap`, `Icon` or `Image` constructor is kept under
+      `#if WINFORMS_ORIGINAL` with the constructor named (`WinFormsImageCompatTests`,
       `WinFormsDrawingConversionTests`).
 - [x] GDI+ font families in the compatibility package (#768, `FontFamily`, `GenericFontFamilies`): a family name that
       converts to the name the toolkit's `Font` takes (`new Font(family, 9f)`), `Font.FontFamily`, the generic
