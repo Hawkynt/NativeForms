@@ -89,4 +89,9 @@ public enum DataGridViewColumnKind {
   /// <see cref="DataGridViewColumn.TimeSetter"/>, clamped by the column's
   /// <see cref="DataGridViewColumn.MinTime"/> and <see cref="DataGridViewColumn.MaxTime"/>.</summary>
   TimePicker,
+
+  /// <summary>One image: the cell's value as an <see cref="Drawing.IImage"/>, else the column's
+  /// <see cref="DataGridViewColumn.Image"/>, laid out by <see cref="DataGridViewColumn.ImageLayout"/>; a click on it
+  /// raises <see cref="DataGridView.CellContentClick"/>. WinForms' <c>DataGridViewImageColumn</c>.</summary>
+  Image,
 }

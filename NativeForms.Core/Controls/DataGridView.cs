@@ -1518,6 +1518,9 @@ public partial class DataGridView : OwnerDrawnControl {
     if (column.UseColumnTextForValue && column.Kind is DataGridViewColumnKind.Button or DataGridViewColumnKind.Link)
       return column.Text ?? string.Empty;
 
+    if (column.Kind == DataGridViewColumnKind.Image)
+      return string.Empty; // an image cell shows, and copies, no text
+
     if (IsSetValued(column))
       return SetSummaryText(column, column.CheckedItemsSelector?.Invoke(item));
 
@@ -2199,6 +2202,16 @@ public partial class DataGridView : OwnerDrawnControl {
 
       case DataGridViewColumnKind.Link: {
           this.ContentClicked(rowIndex, columnIndex, isDouble);
+          break;
+        }
+
+      case DataGridViewColumnKind.Image: {
+          if (this.ImageCellImage(column, item) is not { } image)
+            break;
+
+          var placed = ImageCellBounds(column, image, new(0, 0, column.Width, rowHeight), this.Backend?.GetDpiScale() ?? 1);
+          if (cellX >= Math.Max(0, placed.Left) && cellX < Math.Min(column.Width, placed.Right))
+            this.ContentClicked(rowIndex, columnIndex, isDouble);
           break;
         }
 
@@ -3005,6 +3018,20 @@ public partial class DataGridView : OwnerDrawnControl {
           break;
         }
 
+      case DataGridViewColumnKind.Image: {
+          if (this.ImageCellImage(column, item) is not { } frame)
+            break;
+
+          var placed = ImageCellBounds(column, frame, cellRect, g.DeviceScale);
+          var clip = column.ImageLayout is DataGridViewImageCellLayout.Normal or DataGridViewImageCellLayout.NotSet;
+          if (clip)
+            g.PushClip(cellRect);
+          g.DrawImage(frame, placed, column.ImageScaling);
+          if (clip)
+            g.PopClip();
+          break;
+        }
+
       case DataGridViewColumnKind.Progress: {
           var bar = new Rectangle(cellRect.X + 2, cellRect.Y + 2, Math.Max(0, cellRect.Width - 4), Math.Max(0, cellRect.Height - 4));
           GlyphRenderer.DrawProgressBar(g, theme, bar, column.ProgressSelector?.Invoke(item) ?? 0, 0, 100);
@@ -3196,6 +3223,31 @@ public partial class DataGridView : OwnerDrawnControl {
     for (var i = 0; i < overlays.Count && x + badge > host.Left; ++i, x -= badge)
       if (this.CurrentFrameOf(overlays[i]) is { } frame)
         IconPlacement.Draw(g, frame, new Rectangle(x, y, badge, badge));
+  }
+
+  /// <summary>The image an <see cref="DataGridViewColumnKind.Image"/> cell shows: its value when that is an image, else
+  /// the column's <see cref="DataGridViewColumn.Image"/>, at its current frame.</summary>
+  private IImage? ImageCellImage(DataGridViewColumn column, object? item)
+      => (this.CellValue(column, item) as IImage ?? column.Image) is { } image ? this.CurrentFrameOf(image) : null;
+
+  /// <summary>Where an <see cref="DataGridViewColumnKind.Image"/> cell's image lands in the cell, as its
+  /// <see cref="DataGridViewColumn.ImageLayout"/> places it; shared by painting and hit-testing.</summary>
+  private static Rectangle ImageCellBounds(DataGridViewColumn column, IImage image, Rectangle cell, double deviceScale) {
+    var scale = deviceScale > 0 && double.IsFinite(deviceScale) ? deviceScale : 1;
+    var width = image.Width / scale;
+    var height = image.Height / scale;
+    if (width <= 0 || height <= 0 || column.ImageLayout == DataGridViewImageCellLayout.Stretch)
+      return cell;
+
+    if (column.ImageLayout == DataGridViewImageCellLayout.Zoom) {
+      var factor = Math.Min(cell.Width / width, cell.Height / height);
+      width *= factor;
+      height *= factor;
+    }
+
+    var drawnWidth = (int)Math.Round(width);
+    var drawnHeight = (int)Math.Round(height);
+    return new(cell.X + ((cell.Width - drawnWidth) / 2), cell.Y + ((cell.Height - drawnHeight) / 2), drawnWidth, drawnHeight);
   }
 
   /// <summary>The icon edge and stride of a <see cref="DataGridViewColumnKind.MultiImage"/> cell, shared

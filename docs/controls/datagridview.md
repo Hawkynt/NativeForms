@@ -291,6 +291,9 @@ Kind-specific content and editing members:
 | `Text` / `UseColumnTextForValue` | `string?` / `bool` | `Button`, `Link` | A fixed caption every cell shows instead of its own value while `UseColumnTextForValue` is on. |
 | `EnabledSelector` | `Func<object?, bool>?` | `Button` | Whether the button is enabled; `null` means always. Disabled buttons grey their text and raise no `CellContentClick`. |
 | `ImagesSelector` | `Func<object?, IReadOnlyList<IImage>>?` | `MultiImage` | The icons painted side by side. Return a cached list — the selector runs on the paint path. |
+| `Image` | `IImage?` | `Image` | The image of the cells whose value is no image; `null` shows nothing. |
+| `ImageLayout` | `DataGridViewImageCellLayout` | `Image` | `Normal` (the default: its own size, centred, cut off at the cell), `Stretch` (over the whole cell) or `Zoom` (as large as fits, proportions kept). |
+| `Description` | `string` | `Image` | The words assistive technology reads for the cells' image. |
 | `ItemDisplaySelector` | `Func<object?, string>?` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | A choice's display text in the popup. `null` falls back to `ToString()`. For the two list kinds it also shapes the closed cell's text, so writing it drops the cached display text. |
 | `ItemsSelector` | `Func<object?, IReadOnlyList<object?>>?` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | The choices the popup (or spinner) offers, per row. Return a cached list. Without it the choices are `DataSource`'s, else `Items`; one of the three is required to enter edit mode. |
 | `Items` | `ObservableList<object?>` | `ComboBox`, `DomainUpDown`, `ListBox`, `CheckedListBox` | The choices while neither `ItemsSelector` nor `DataSource` is set, made on first use. |
@@ -321,6 +324,7 @@ Kind-specific content and editing members:
 | `Button` | Themed button face with the cell text | Click raises `CellContentClick` while `EnabledSelector` allows it. |
 | `Link` | Accent-colored, underlined text | Click raises `CellContentClick`. |
 | `MultiImage` | Icons from `ImagesSelector` side by side | Each icon hit-tests individually; the index arrives in `ContentIndex`. Clicks between or past icons raise nothing. |
+| `Image` | The cell's value as an `IImage`, else the column's `Image`, laid out by `ImageLayout` | A click on the image raises `CellContentClick`; no text, no edit. WinForms' `DataGridViewImageColumn`. |
 | `Progress` | Themed 0..100 fill from `ProgressSelector` | Display-only. |
 | `ComboBox` | The value text plus a drop arrow | Edits in a popup choice list; the pick commits through `ValueSetter`. |
 | `NumericUpDown` | The value as text | Edits in a hosted `NumericUpDown` clamped and stepped by the column. |

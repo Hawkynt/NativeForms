@@ -1195,7 +1195,9 @@ strategy (may differ per platform; note exceptions inline).
         with WinForms' rules from the `[Bindable]` member list or a `DataTable`'s columns, `GenerateColumnsFor<T>`
         (#449, `DataGridViewAutoGenerateColumnsTests`); [x] the combo column's `AutoComplete` (typing in the open popup
         moves to the first choice starting with the typed text) and the text column's `MaxInputLength` capping its editor
-        (#715, `DataGridViewInputLimitsTests`)
+        (#715, `DataGridViewInputLimitsTests`); [x] the image column (#715): kind `Image` shows the cell's value or the
+        column's `Image`, laid out by `ImageLayout` (`Normal`, `Stretch`, `Zoom`), a click on it is a content click, and
+        `Description` names it for assistive technology (`DataGridViewImageColumnTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
@@ -2923,12 +2925,12 @@ this is mostly a mapping exercise — and we cover more kinds than the reference
 | — (no reference equivalent)                                                    | `Link`, `MaskedText`, `DomainUpDown`, `Color`, `ListBox`, `CheckedListBox`, `TimePicker` |
 
 - [x] Attributes must be able to select **every one of our 15 kinds**, not only the nine the reference
-      covers. `[GridColumnKind]` takes the enum, so every kind is nameable, and the eight a property type
+      covers. `[GridColumnKind]` takes the enum, so every kind is nameable, and the nine a property type
       implies are inferred; `GeneratedColumnKindTests` sweeps the enum and fails if a kind is ever added
       without an annotation route.
 - [x] Kind is **inferred from the property type** and overridable by `[GridColumnKind]`: `bool` → `Check`,
       numeric → `NumericUpDown`, `DateTime`/`DateOnly` → `DateTime`, `TimeOnly` → `TimePicker`,
-      `Color` → `Color`, `enum` → `ComboBox`, `[Flags]` enum → `CheckedListBox`, else `Text`.
+      `Color` → `Color`, `IImage` → `Image`, `enum` → `ComboBox`, `[Flags]` enum → `CheckedListBox`, else `Text`.
 
 ### 16.2 Images
 

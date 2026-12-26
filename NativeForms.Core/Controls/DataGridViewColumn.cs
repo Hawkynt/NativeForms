@@ -639,6 +639,27 @@ public sealed partial class DataGridViewColumn {
     set => field = value ?? string.Empty;
   } = string.Empty;
 
+  /// <summary>The image an <see cref="DataGridViewColumnKind.Image"/> cell shows while its value is no image;
+  /// <see langword="null"/> (the default) shows nothing.</summary>
+  public IImage? Image {
+    get;
+    set {
+      field = value;
+      this.DisplayTextCache = null;
+    }
+  }
+
+  /// <summary>How an <see cref="DataGridViewColumnKind.Image"/> cell lays its image out;
+  /// <see cref="DataGridViewImageCellLayout.Normal"/> by default, as in WinForms.</summary>
+  public DataGridViewImageCellLayout ImageLayout { get; set; } = DataGridViewImageCellLayout.Normal;
+
+  /// <summary>What the image of an <see cref="DataGridViewColumnKind.Image"/> cell shows, in words: the name and the
+  /// description assistive technology reads for the cell; empty (the default) for none.</summary>
+  public string Description {
+    get;
+    set => field = value ?? string.Empty;
+  } = string.Empty;
+
   /// <summary>The most characters a <see cref="DataGridViewColumnKind.Text"/> cell's editor takes; <c>32767</c> by
   /// default, as in WinForms; <c>0</c> for no limit. Values a selector or code stores are not cut.</summary>
   public int MaxInputLength {

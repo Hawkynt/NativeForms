@@ -204,7 +204,14 @@ public partial class DataGridView {
 
     public override AccessibleRole Role => AccessibleRole.Cell;
 
-    public override string? Name => this.Value;
+    public override string? Name
+        => this.ImageDescription is { Length: > 0 } description ? description : this.Value;
+
+    /// <summary>The words an image cell's column gives its image, or <see langword="null"/> for any other cell.</summary>
+    private string? ImageDescription
+        => (uint)column < (uint)row.Grid._columns.Count && row.Grid._columns[column] is { Kind: DataGridViewColumnKind.Image } images
+            ? images.Description
+            : null;
 
     public override string? Value {
       get {
@@ -216,7 +223,8 @@ public partial class DataGridView {
     }
 
     public override string? Description
-        => (uint)column < (uint)row.Grid._columns.Count ? row.Grid._columns[column].HeaderText : null;
+        => this.ImageDescription is { Length: > 0 } description ? description
+            : (uint)column < (uint)row.Grid._columns.Count ? row.Grid._columns[column].HeaderText : null;
 
     public override AccessibleStates State {
       get {

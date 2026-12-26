@@ -374,6 +374,9 @@ public sealed class PropertyGridGenerator : IIncrementalGenerator {
     if (underlying.TypeKind == TypeKind.Enum)
       return HasFlags(underlying) ? "CheckedListBox" : "ComboBox";
 
+    if (IsImageShaped(underlying, list: false))
+      return "Image";
+
     var name = underlying.ToDisplayString();
     return name switch {
       "System.DateTime" or "System.DateOnly" => "DateTime",
