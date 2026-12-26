@@ -631,8 +631,14 @@ internal sealed partial class VbConverter {
       var lengths = clause.Arguments.Select(this.Length).ToList();
       var element = this.ElementType(clause.Target);
       if (reDim.Preserve) {
-        if (lengths.Count != 1)
-          throw NotConverted("ReDim Preserve", "ReDim Preserve of a multi-dimensional array is not converted.");
+        if (lengths.Count != 1) {
+          // What the Visual Basic compiler emits: the runtime copies the elements and allows only the last dimension to change.
+          if (element is null)
+            throw NotConverted("ReDim Preserve", "The element type of the array is not known.");
+          this.Using("Microsoft.VisualBasic.CompilerServices");
+          _w.Line(target + " = (" + element + "[" + new string(',', lengths.Count - 1) + "])Utils.CopyArray(" + target + ", new " + element + "[" + string.Join(", ", lengths) + "]);");
+          continue;
+        }
         this.Using("System");
         _w.Line("Array.Resize(ref " + target + ", " + lengths[0] + ");");
         continue;

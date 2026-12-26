@@ -258,6 +258,35 @@ internal sealed class VbConversionTests {
   }
 
   [Test]
+  public void ReDim_Preserve_of_a_multi_dimensional_array_keeps_its_elements_as_Visual_Basic_does() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Public Module M
+          Public Function Run() As String
+              Dim grid(2, 3) As Integer
+              grid(1, 1) = 5
+              grid(2, 3) = 7
+              ReDim Preserve grid(2, 6)
+              grid(2, 6) = 9
+              Dim failed = False
+              Try
+                  ReDim Preserve grid(4, 6)
+              Catch ex As ArrayTypeMismatchException
+                  failed = True
+              End Try
+              Return grid(1, 1) & grid(2, 3) & grid(2, 6) & UBound(grid, 2) & failed
+          End Function
+      End Module
+      """);
+
+    Assert.Multiple(() => {
+      Assert.That(cs, Does.Contain("grid = (int[,])Utils.CopyArray(grid, new int[3, 7]);"));
+      // Only the last dimension may change, as in Visual Basic: the runtime helper throws for the others.
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("5796True"));
+      Assert.That(report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
+  [Test]
   public void For_loops_with_step_and_bounds_evaluated_once() {
     var cs = Method("Dim items As New List(Of Integer)\nFor i As Integer = 0 To items.Count - 1\nNext\nFor j = 10 To 1 Step -2\nNext\nFor Each x As Integer In items\nNext");
     Assert.That(cs, Does.Contain("for (int i = 0, loopTo = items.Count - 1; i <= loopTo; i++)"));
