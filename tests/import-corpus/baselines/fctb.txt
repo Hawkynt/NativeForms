@@ -14,7 +14,6 @@ FastColoredTextBox/AutocompleteMenu.cs | CS0103 | NeedsAttention | 3
 FastColoredTextBox/AutocompleteMenu.cs | CS0117 | NeedsAttention | 3
 FastColoredTextBox/AutocompleteMenu.cs | CS0118 | NeedsAttention | 1
 FastColoredTextBox/AutocompleteMenu.cs | CS0200 | NeedsAttention | 1
-FastColoredTextBox/AutocompleteMenu.cs | CS0246 | NeedsAttention | 1
 FastColoredTextBox/AutocompleteMenu.cs | CS1061 | NeedsAttention | 28
 FastColoredTextBox/AutocompleteMenu.cs | CS1501 | NeedsAttention | 1
 FastColoredTextBox/AutocompleteMenu.cs | DefaultValue | Adjusted | 2
@@ -1422,7 +1421,6 @@ Tester/BookmarksSample.Designer.cs | this.toolStrip1.Size | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.SuspendLayout | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.TabIndex | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.toolStrip1.Text | Mapped | 1
-Tester/BookmarksSample.cs | CS0815 | NeedsAttention | 1
 Tester/BookmarksSample.cs | CS1061 | NeedsAttention | 4
 Tester/BookmarksSample.cs | FastColoredTextBoxNS | Adjusted | 1
 Tester/BookmarksSample.cs | System.Windows.Forms | Adjusted | 1
@@ -4857,7 +4855,6 @@ Tester/PowerfulCSharpEditor.cs | CS0103 | NeedsAttention | 7
 Tester/PowerfulCSharpEditor.cs | CS0117 | NeedsAttention | 1
 Tester/PowerfulCSharpEditor.cs | CS0120 | NeedsAttention | 8
 Tester/PowerfulCSharpEditor.cs | CS0246 | NeedsAttention | 40
-Tester/PowerfulCSharpEditor.cs | CS0815 | NeedsAttention | 1
 Tester/PowerfulCSharpEditor.cs | CS1061 | NeedsAttention | 48
 Tester/PowerfulCSharpEditor.cs | CS1503 | NeedsAttention | 3
 Tester/PowerfulCSharpEditor.cs | CS1729 | NeedsAttention | 3
@@ -6316,7 +6313,6 @@ TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.SuspendLayout | Mapped | 
 TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.TabIndex | Mapped | 1
 TesterVB/BookmarksSample.Designer.cs | this.toolStrip1.Text | Mapped | 1
 TesterVB/BookmarksSample.cs | CS0246 | NeedsAttention | 1
-TesterVB/BookmarksSample.cs | CS0815 | NeedsAttention | 1
 TesterVB/BookmarksSample.cs | CS1061 | NeedsAttention | 3
 TesterVB/BookmarksSample.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/BookmarksSample.resx | btAddBookmark.Image | Adjusted | 1
@@ -7743,7 +7739,7 @@ TesterVB/PowerfulCSharpEditor.cs | CS0103 | NeedsAttention | 7
 TesterVB/PowerfulCSharpEditor.cs | CS0117 | NeedsAttention | 3
 TesterVB/PowerfulCSharpEditor.cs | CS0246 | NeedsAttention | 42
 TesterVB/PowerfulCSharpEditor.cs | CS1061 | NeedsAttention | 43
-TesterVB/PowerfulCSharpEditor.cs | CS1503 | NeedsAttention | 5
+TesterVB/PowerfulCSharpEditor.cs | CS1503 | NeedsAttention | 4
 TesterVB/PowerfulCSharpEditor.cs | CS1729 | NeedsAttention | 3
 TesterVB/PowerfulCSharpEditor.cs | CreateTab | NeedsAttention | 1
 TesterVB/PowerfulCSharpEditor.cs | CurrentLineColor | Adjusted | 2

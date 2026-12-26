@@ -17,14 +17,13 @@ AutoUpdater.NET.csproj | UseWpf | NeedsAttention | 1
 AutoUpdater.NET.csproj | WindowsBase | NeedsAttention | 1
 AutoUpdater.NET.csproj | build | Failed | 1
 AutoUpdater.NET.csproj | forms | 3 | 1
-AutoUpdater.cs | CS0246 | NeedsAttention | 3
+AutoUpdater.cs | CS0246 | NeedsAttention | 1
 AutoUpdater.cs | System.Windows | NeedsAttention | 1
 AutoUpdater.cs | System.Windows.Forms | Adjusted | 1
-AutoUpdaterBuilder.Options.cs | CS0246 | NeedsAttention | 4
+AutoUpdaterBuilder.Options.cs | CS0246 | NeedsAttention | 1
 AutoUpdaterBuilder.Options.cs | System.Windows | NeedsAttention | 1
 AutoUpdaterBuilder.Options.cs | System.Windows.Forms | Adjusted | 1
 AutoUpdaterBuilder.cs | CS0234 | NeedsAttention | 3
-AutoUpdaterBuilder.cs | CS1503 | NeedsAttention | 5
 AutoUpdaterBuilder.cs | EnableVisualStyles | Adjusted | 1
 AutoUpdaterBuilder.cs | System.Windows.Forms | Adjusted | 1
 DownloadUpdateDialog.Designer.cs | $this | Adjusted | 1
@@ -543,6 +542,6 @@ UpdateDialog.cs | System.Windows.Forms | Adjusted | 1
 UpdateDialog.resx | $this.Icon | Adjusted | 1
 Utils.cs | CS0117 | NeedsAttention | 1
 Utils.cs | CS1061 | NeedsAttention | 2
-WpfWin32Window.cs | CS0234 | NeedsAttention | 4
+WpfWin32Window.cs | CS0234 | NeedsAttention | 2
 WpfWin32Window.cs | CS0246 | NeedsAttention | 3
 WpfWin32Window.cs | System.Windows | NeedsAttention | 1

@@ -38,17 +38,17 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 96 |
+| mapped | 98 |
 | partial | 13 |
 | unsupported | 9 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1380 |
+| native | 1389 |
 | translate | 51 |
 | compat | 2 |
 | drop | 83 |
-| unsupported | 85 |
+| unsupported | 81 |
 | not mapped yet | 36 |
 
 | WinForms | NativeForms | Status | Properties | Events |
@@ -72,9 +72,9 @@ only where its behaviour is clear.
 | `DataGridTableStyle` | `DataGridView` | partial | 13/21 | 0/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
 | `DataGridTextBoxColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
-| `DataGridView` | `DataGridView` | partial | 50/50 | 111/117 |
+| `DataGridView` | `DataGridView` | partial | 50/50 | 115/117 |
 | `DataGridViewButtonColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
-| `DataGridViewCell` | `DataGridViewCell` | mapped | 13/13 | – |
+| `DataGridViewCell` | `DataGridViewCell` | mapped | 14/14 | – |
 | `DataGridViewCellCollection` | `DataGridViewCellCollection` | mapped | 1/1 | 1/1 |
 | `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
 | `DataGridViewCheckBoxColumn` | `DataGridViewColumn` | mapped | 5/5 | – |
@@ -84,7 +84,7 @@ only where its behaviour is clear.
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
 | `DataGridViewImageColumn` | `DataGridViewColumn` | mapped | 5/5 | – |
 | `DataGridViewLinkColumn` | `DataGridViewColumn` | mapped | 7/7 | – |
-| `DataGridViewRow` | `DataGridViewRow` | mapped | 10/10 | – |
+| `DataGridViewRow` | `DataGridViewRow` | mapped | 12/12 | – |
 | `DataGridViewRowCollection` | `DataGridViewRowCollection` | mapped | 1/1 | 1/1 |
 | `DataGridViewSelectedCellCollection` | `DataGridViewSelectedCellCollection` | mapped | 1/1 | – |
 | `DataGridViewSelectedColumnCollection` | `DataGridViewSelectedColumnCollection` | mapped | 1/1 | – |
@@ -104,6 +104,7 @@ only where its behaviour is clear.
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
 | `HitTestResult` | `Hawkynt.NativeForms.Charting.ChartHitTestResult` | mapped | 6/6 | – |
+| `IWin32Window` | `IWin32Window` | mapped | 1/1 | – |
 | `ImageList` | `ImageList` | mapped | 5/5 | – |
 | `Label` | `Label` | mapped | 13/13 | 2/2 |
 | `LabelStyle` | `Hawkynt.NativeForms.Charting.ChartLabelStyle` | mapped | 4/4 | – |
@@ -154,6 +155,7 @@ only where its behaviour is clear.
 | `ToolStripContainer` | – | unsupported | 0/9 | – |
 | `ToolStripContentPanel` | – | unsupported | 0/1 | 0/2 |
 | `ToolStripDropDownButton` | `ToolStripDropDownButton` | mapped | 1/1 | – |
+| `ToolStripItemCollection` | `ToolStripItemCollection` | mapped | 1/1 | – |
 | `ToolStripLabel` | `ToolStripLabel` | mapped | 6/6 | – |
 | `ToolStripMenuItem` | `ToolStripMenuItem` | mapped | 6/6 | 2/2 |
 | `ToolStripOverflow` | – | unsupported | – | – |
@@ -557,10 +559,14 @@ Derives from `Control`.
     - `NewRowNeeded`: e.RowIndex stands for e.Row; the new row of a virtual grid shows while this is handled, and RowCount grows by one after it.
     - `RowContextMenuStripNeeded`: Raised for every right-clicked row whose cell has no menu, bound or not.
     - `RowDefaultCellStyleChanged`: e.RowIndex and e.Item stand for e.Row.
+    - `RowDirtyStateNeeded`: Raised in VirtualMode when IsCurrentRowDirty is read; Response starts as what the grid knows.
     - `RowDividerDoubleClick`: e.RowIndex, e.Button, e.Modifiers and e.Handled are passed; the pointer position is not.
     - `RowErrorTextChanged`: e.RowIndex and e.Item stand for e.Row.
     - `RowHeadersWidthSizeModeChanged` (→ `RowHeaderWidthSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
     - `RowHeightChanged`: e.RowIndex and e.Item stand for e.Row. Raised when the height is set, dragged or sized to the contents.
+    - `RowHeightInfoNeeded`: Raised in VirtualMode or with a DataSource while AutoSizeRowsMode is None, whenever the row is laid out; one argument instance serves every row.
+    - `RowHeightInfoPushed`: Raised in VirtualMode or with a DataSource when a row's Height or MinimumHeight is set or dragged; a handled push leaves nothing with the grid.
+    - `RowMinimumHeightChanged`: e.RowIndex and e.Item stand for e.Row.
     - `RowPostPaint`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.RowBounds and the Paint… methods carry over.
     - `RowPrePaint`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.RowBounds, e.PaintParts, e.Handled and the Paint… methods carry over.
     - `RowStateChanged`: Raised when a row's Frozen, ReadOnly, Resizable or Visible changes, for every row that freezing or thawing one changes; a row's selection raises SelectionChanged only.
@@ -575,11 +581,7 @@ Derives from `Control`.
     - `RowUnshared`: The grid keeps no row objects, so no row is shared or ever unshared.
   - unsupported:
     - `ColumnHeaderCellChanged` (`#if WINFORMS_ORIGINAL`): The header is painted from HeaderText; there is no header cell object to change.
-    - `RowDirtyStateNeeded` (`#if WINFORMS_ORIGINAL`): A virtual grid does not ask whether a row has uncommitted changes; CellValuePushed stores each edit as it ends.
     - `RowHeaderCellChanged` (`#if WINFORMS_ORIGINAL`): Row headers are painted by the grid; there is no header cell object to change.
-    - `RowHeightInfoNeeded` (`#if WINFORMS_ORIGINAL`): A virtual grid gives every row RowHeight; it keeps no per-row heights to ask for.
-    - `RowHeightInfoPushed` (`#if WINFORMS_ORIGINAL`): A virtual grid gives every row RowHeight; rows of a virtual grid are not resized.
-    - `RowMinimumHeightChanged` (`#if WINFORMS_ORIGINAL`): Rows share a fixed minimum height of 4 pixels.
 
 - Methods:
   - mapped: `Columns.Add`, `Rows.Add`, `Rows.Insert`, `Rows.Remove`, `Rows.RemoveAt`, `Rows.Clear`, `ClearSelection`, `SelectAll`, `AutoResizeColumn`, `AutoResizeRow`
@@ -607,6 +609,7 @@ Derives from `DataGridViewElement`.
   - mapped with a difference:
     - `ContextMenuStrip`: Kept with the row item and the column; it starts the grid's CellContextMenuStripNeeded.
     - `ErrorText`: Kept with the row item and the column; it comes before the column's ErrorTextSelector.
+    - `InheritedStyle`: The cell's style, the row's, on an alternating row AlternatingRowsDefaultCellStyle, RowsDefaultCellStyle, the column's and the grid's DefaultCellStyle; a member none of them sets is empty, as the theme supplies it.
     - `ReadOnly`: Setting it sets the cell's own; reading it also reads true in a read-only grid, column or row, as in WinForms.
     - `Style`: A value kept with the row item and the column, at the top of the style chain over the column's CellStyleSelector; assign a whole style to change it.
     - `Tag`: Kept with the row item and the column, so it follows the item through sorting.
@@ -632,6 +635,11 @@ Derives from `Object`.
   - mapped: `Alignment` (enum), `BackColor`, `Font` (font), `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode` (enum)
   - unsupported:
     - `DataSourceNullValue` (`#if WINFORMS_ORIGINAL`): Edits write back through the column's setters, which receive the edited value; map an empty entry to the data source's null there.
+
+- Methods:
+  - translated:
+    - `ApplyStyle` (call: `{target} = ({0}).InheritFrom({target});`): The style takes every member the other one sets; the changed value is written back to the property, or to every property a local was read from or given to, as WinForms' shared style would change there. A field or parameter it cannot write back is reported.
+    - `Clone` (call: `_ = ({target});`): Reading a value copies it; new DataGridViewCellStyle(other) becomes (other), or (other) with { … } with an initializer.
 
 ### `DataGridViewCheckBoxColumn` → `DataGridViewColumn` (mapped)
 
@@ -733,7 +741,9 @@ Derives from `DataGridViewBand`.
   - mapped with a difference:
     - `DefaultCellStyle`: A value kept with the row item: the row level of the style chain, over the grid's RowStyleSelector.
     - `ErrorText`: Kept with the row item; it comes before the grid's RowErrorTextSelector.
-    - `Height`: Kept with the row item, at least 4 pixels; the row keeps the height the user drags it to.
+    - `Height`: Kept with the row item, at least its MinimumHeight; the row keeps the height the user drags it to.
+    - `InheritedStyle`: The row's style, then on an alternating row AlternatingRowsDefaultCellStyle, RowsDefaultCellStyle and the grid's DefaultCellStyle; a member none of them sets is empty, as the theme supplies it.
+    - `MinimumHeight`: Kept with the row item; 4 pixels while unset, where WinForms' default is 3.
     - `Selected`: Settable in FullRowSelect and RowHeaderSelect; selecting a row in the other modes throws, as in WinForms.
   - dropped:
     - `DividerHeight`: Rows have no divider of their own; the grid lines separate them.
@@ -878,7 +888,7 @@ Derives from `ContainerControl`.
     - `Closing` (→ `FormClosing`): The obsolete Closing event is FormClosing, raised at the same point; its handler binds unchanged.
 
 - Methods:
-  - mapped: `Validate`, `ValidateChildren`
+  - mapped: `Validate`, `ValidateChildren`, `Show`, `ShowDialog`
 
 ### `Grid` → `Hawkynt.NativeForms.Charting.ChartGrid` (mapped)
 
@@ -913,6 +923,11 @@ Derives from `ScrollBar`.
 
 - Properties:
   - mapped: `Axis`, `ChartArea`, `ChartElementType` (→ `ElementType`), `Object`, `PointIndex`, `Series`
+
+### `IWin32Window` → `IWin32Window` (mapped)
+
+- Properties:
+  - mapped: `Handle`
 
 ### `ImageList` → `ImageList` (mapped)
 
@@ -1496,6 +1511,16 @@ Derives from `ToolStripDropDownItem`.
 - Properties:
   - mapped: `ShowDropDownArrow`
 
+### `ToolStripItemCollection` → `ToolStripItemCollection` (mapped)
+
+Derives from `ArrangedElementCollection`.
+
+- Properties:
+  - mapped: `Count`
+
+- Methods:
+  - mapped: `Add`, `AddRange`, `Insert`, `Remove`, `RemoveAt`, `RemoveByKey`, `Clear`, `Contains`, `ContainsKey`, `IndexOf`, `IndexOfKey`, `Find`, `CopyTo`
+
 ### `ToolStripLabel` → `ToolStripLabel` (mapped)
 
 Derives from `ToolStripItem`.
@@ -1791,6 +1816,9 @@ Derives from `Control`.
 - Events:
   - mapped: `HelpRequest`
 
+- Methods:
+  - mapped: `ShowDialog`
+
 ### `FileDialog` → `FileDialog`
 
 Derives from `CommonDialog`.
@@ -1911,6 +1939,10 @@ Derives from `DataGridViewElement`.
     - `Resizable` (enum): Kept with the row item; NotSet follows the grid's AllowUserToResizeRows.
     - `Tag`: Kept with the row item, so it follows the item through sorting.
     - `Visible`: Kept with the row item, so it follows the item through sorting.
+
+### `ArrangedElementCollection`
+
+Derives from `Object`.
 
 ### `ChartElement` → `Hawkynt.NativeForms.Charting.ChartElement`
 

@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms`
 
-[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Appearance`](#appearance) · [`Application`](#application) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`ArrowDirection`](#arrowdirection) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoCompleteSource`](#autocompletesource) · [`AutoCompleteStringCollection`](#autocompletestringcollection) · [`AutoScaleMode`](#autoscalemode) · [`AutoSizeMode`](#autosizemode) · [`AutoValidate`](#autovalidate) · [`AutomationLiveSetting`](#automationlivesetting) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BindableMember`](#bindablemember) · [`Binding`](#binding) · [`BindingCompleteContext`](#bindingcompletecontext) · [`BindingCompleteEventArgs`](#bindingcompleteeventargs) · [`BindingCompleteState`](#bindingcompletestate) · [`BindingContext`](#bindingcontext) · [`BindingManagerBase`](#bindingmanagerbase) · [`BindingManagerDataErrorEventArgs`](#bindingmanagerdataerroreventargs) · [`BindingMemberInfo`](#bindingmemberinfo) · [`BindingNavigator`](#bindingnavigator) · [`BindingSource`](#bindingsource) · [`BindingsCollection`](#bindingscollection) · [`Border3DStyle`](#border3dstyle) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`ButtonBase`](#buttonbase) · [`CacheVirtualItemsEventArgs`](#cachevirtualitemseventargs) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDepth`](#colordepth) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnHeaderStyle`](#columnheaderstyle) · [`ColumnReorderedEventArgs`](#columnreorderedeventargs) · [`ColumnStyle`](#columnstyle) · [`ColumnWidthChangedEventArgs`](#columnwidthchangedeventargs) · [`ColumnWidthChangingEventArgs`](#columnwidthchangingeventargs) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContentsResizedEventArgs`](#contentsresizedeventargs) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlBindingsCollection`](#controlbindingscollection) · [`ControlCollection`](#controlcollection) · [`ControlEventArgs`](#controleventargs) · [`ControlUpdateMode`](#controlupdatemode) · [`ConvertEventArgs`](#converteventargs) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`CurrencyManager`](#currencymanager) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataFormats`](#dataformats) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeColumnModeEventArgs`](#datagridviewautosizecolumnmodeeventargs) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewBindingCompleteEventArgs`](#datagridviewbindingcompleteeventargs) · [`DataGridViewCell`](#datagridviewcell) · [`DataGridViewCellBorderStyle`](#datagridviewcellborderstyle) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellCollection`](#datagridviewcellcollection) · [`DataGridViewCellContextMenuStripNeededEventArgs`](#datagridviewcellcontextmenustripneededeventargs) · [`DataGridViewCellErrorTextNeededEventArgs`](#datagridviewcellerrortextneededeventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellFormattingEventArgs`](#datagridviewcellformattingeventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellPaintingEventArgs`](#datagridviewcellpaintingeventargs) · [`DataGridViewCellParsingEventArgs`](#datagridviewcellparsingeventargs) · [`DataGridViewCellStateChangedEventArgs`](#datagridviewcellstatechangedeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellToolTipTextNeededEventArgs`](#datagridviewcelltooltiptextneededeventargs) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewCellValueEventArgs`](#datagridviewcellvalueeventargs) · [`DataGridViewClipboardCopyMode`](#datagridviewclipboardcopymode) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnCollection`](#datagridviewcolumncollection) · [`DataGridViewColumnCollection.Enumerator`](#datagridviewcolumncollectionenumerator) · [`DataGridViewColumnDividerDoubleClickEventArgs`](#datagridviewcolumndividerdoubleclickeventargs) · [`DataGridViewColumnEventArgs`](#datagridviewcolumneventargs) · [`DataGridViewColumnHeadersHeightSizeMode`](#datagridviewcolumnheadersheightsizemode) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewColumnStateChangedEventArgs`](#datagridviewcolumnstatechangedeventargs) · [`DataGridViewComboBoxDisplayStyle`](#datagridviewcomboboxdisplaystyle) · [`DataGridViewDataErrorContexts`](#datagridviewdataerrorcontexts) · [`DataGridViewDataErrorEventArgs`](#datagridviewdataerroreventargs) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewEditingControlShowingEventArgs`](#datagridvieweditingcontrolshowingeventargs) · [`DataGridViewElementStates`](#datagridviewelementstates) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewHeaderBorderStyle`](#datagridviewheaderborderstyle) · [`DataGridViewImageCellLayout`](#datagridviewimagecelllayout) · [`DataGridViewPaintParts`](#datagridviewpaintparts) · [`DataGridViewRow`](#datagridviewrow) · [`DataGridViewRowCancelEventArgs`](#datagridviewrowcanceleventargs) · [`DataGridViewRowCollection`](#datagridviewrowcollection) · [`DataGridViewRowContextMenuStripNeededEventArgs`](#datagridviewrowcontextmenustripneededeventargs) · [`DataGridViewRowDividerDoubleClickEventArgs`](#datagridviewrowdividerdoubleclickeventargs) · [`DataGridViewRowErrorTextNeededEventArgs`](#datagridviewrowerrortextneededeventargs) · [`DataGridViewRowEventArgs`](#datagridviewroweventargs) · [`DataGridViewRowHeadersWidthSizeMode`](#datagridviewrowheaderswidthsizemode) · [`DataGridViewRowPostPaintEventArgs`](#datagridviewrowpostpainteventargs) · [`DataGridViewRowPrePaintEventArgs`](#datagridviewrowprepainteventargs) · [`DataGridViewRowStateChangedEventArgs`](#datagridviewrowstatechangedeventargs) · [`DataGridViewRowTemplate`](#datagridviewrowtemplate) · [`DataGridViewRowsAddedEventArgs`](#datagridviewrowsaddedeventargs) · [`DataGridViewRowsRemovedEventArgs`](#datagridviewrowsremovedeventargs) · [`DataGridViewSelectedCellCollection`](#datagridviewselectedcellcollection) · [`DataGridViewSelectedColumnCollection`](#datagridviewselectedcolumncollection) · [`DataGridViewSelectedRowCollection`](#datagridviewselectedrowcollection) · [`DataGridViewSelectionMode`](#datagridviewselectionmode) · [`DataGridViewSortCompareEventArgs`](#datagridviewsortcompareeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DataObject`](#dataobject) · [`DataSourceUpdateMode`](#datasourceupdatemode) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPaddingEdges`](#dockpaddingedges) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DpiChangedEventArgs`](#dpichangedeventargs) · [`DragAction`](#dragaction) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawItemEventArgs`](#drawitemeventargs) · [`DrawItemState`](#drawitemstate) · [`DrawListViewColumnHeaderEventArgs`](#drawlistviewcolumnheadereventargs) · [`DrawListViewItemEventArgs`](#drawlistviewitemeventargs) · [`DrawListViewSubItemEventArgs`](#drawlistviewsubitemeventargs) · [`DrawMode`](#drawmode) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosedEventArgs`](#formclosedeventargs) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormCollection`](#formcollection) · [`FormCornerPreference`](#formcornerpreference) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GetChildAtPointSkip`](#getchildatpointskip) · [`GiveFeedbackEventArgs`](#givefeedbackeventargs) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`HScrollProperties`](#hscrollproperties) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableComponent`](#ibindablecomponent) · [`IBindableItem`](#ibindableitem) · [`IBindableMembers`](#ibindablemembers) · [`IDataObject`](#idataobject) · [`IGraphLayout`](#igraphlayout) · [`IGridEditable`](#igrideditable) · [`IMessageFilter`](#imessagefilter) · [`IToolStrip`](#itoolstrip) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageLayout`](#imagelayout) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`InputLanguage`](#inputlanguage) · [`InputLanguageChangedEventArgs`](#inputlanguagechangedeventargs) · [`InputLanguageChangingEventArgs`](#inputlanguagechangingeventargs) · [`InsertKeyMode`](#insertkeymode) · [`ItemActivation`](#itemactivation) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`KeyStroke`](#keystroke) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LayoutEventArgs`](#layouteventargs) · [`LeftRightAlignment`](#leftrightalignment) · [`LinkArea`](#linkarea) · [`LinkBehavior`](#linkbehavior) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkLabel.Link`](#linklabellink) · [`LinkLabel.LinkCollection`](#linklabellinkcollection) · [`LinkLabelLinkClickedEventArgs`](#linklabellinkclickedeventargs) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListControl`](#listcontrol) · [`ListControlConvertEventArgs`](#listcontrolconverteventargs) · [`ListView`](#listview) · [`ListViewAlignment`](#listviewalignment) · [`ListViewGroup`](#listviewgroup) · [`ListViewGroupCollapsedState`](#listviewgroupcollapsedstate) · [`ListViewGroupEventArgs`](#listviewgroupeventargs) · [`ListViewItem`](#listviewitem) · [`ListViewItemMouseHoverEventArgs`](#listviewitemmousehovereventargs) · [`ListViewItemSelectionChangedEventArgs`](#listviewitemselectionchangedeventargs) · [`ListViewItemStates`](#listviewitemstates) · [`ListViewView`](#listviewview) · [`ListViewVirtualItemsSelectionRangeChangedEventArgs`](#listviewvirtualitemsselectionrangechangedeventargs) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskFormat`](#maskformat) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MdiClient`](#mdiclient) · [`MdiLayout`](#mdilayout) · [`MeasureItemEventArgs`](#measureitemeventargs) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MergeAction`](#mergeaction) · [`Message`](#message) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxDefaultButton`](#messageboxdefaultbutton) · [`MessageBoxIcon`](#messageboxicon) · [`MessageBoxOptions`](#messageboxoptions) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`NumericUpDownAcceleration`](#numericupdownacceleration) · [`NumericUpDownAccelerationCollection`](#numericupdownaccelerationcollection) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PageSetupDialog`](#pagesetupdialog) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`PrintDialog`](#printdialog) · [`PrintPreviewControl`](#printpreviewcontrol) · [`PrintPreviewDialog`](#printpreviewdialog) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridCommand`](#propertygridcommand) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyManager`](#propertymanager) · [`PropertySort`](#propertysort) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QueryAccessibilityHelpEventArgs`](#queryaccessibilityhelpeventargs) · [`QueryContinueDragEventArgs`](#querycontinuedrageventargs) · [`QuestionEventArgs`](#questioneventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RichTextBoxScrollBars`](#richtextboxscrollbars) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`Screen`](#screen) · [`ScreenCaptureMode`](#screencapturemode) · [`ScreenInfo`](#screeninfo) · [`ScrollBar`](#scrollbar) · [`ScrollBars`](#scrollbars) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`ScrollOrientation`](#scrollorientation) · [`ScrollProperties`](#scrollproperties) · [`SearchBox`](#searchbox) · [`SearchDirectionHint`](#searchdirectionhint) · [`SearchForVirtualItemEventArgs`](#searchforvirtualitemeventargs) · [`SegmentedControl`](#segmentedcontrol) · [`SelectedRowChangedEventArgs`](#selectedrowchangedeventargs) · [`SelectionMode`](#selectionmode) · [`SelectionRange`](#selectionrange) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SendKeys`](#sendkeys) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeGripStyle`](#sizegripstyle) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`Splitter`](#splitter) · [`SplitterCancelEventArgs`](#splittercanceleventargs) · [`SplitterEventArgs`](#splittereventargs) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`SystemMetric`](#systemmetric) · [`TabAlignment`](#tabalignment) · [`TabAppearance`](#tabappearance) · [`TabControl`](#tabcontrol) · [`TabControlAction`](#tabcontrolaction) · [`TabControlCancelEventArgs`](#tabcontrolcanceleventargs) · [`TabControlEventArgs`](#tabcontroleventargs) · [`TabDrawMode`](#tabdrawmode) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TabSizeMode`](#tabsizemode) · [`TableLayoutCellPaintEventArgs`](#tablelayoutcellpainteventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutPanelGrowStyle`](#tablelayoutpanelgrowstyle) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TaskDialog`](#taskdialog) · [`TaskDialogButton`](#taskdialogbutton) · [`TaskDialogButtonCollection`](#taskdialogbuttoncollection) · [`TaskDialogCommandLinkButton`](#taskdialogcommandlinkbutton) · [`TaskDialogControl`](#taskdialogcontrol) · [`TaskDialogExpander`](#taskdialogexpander) · [`TaskDialogExpanderPosition`](#taskdialogexpanderposition) · [`TaskDialogFootnote`](#taskdialogfootnote) · [`TaskDialogIcon`](#taskdialogicon) · [`TaskDialogLinkClickedEventArgs`](#taskdialoglinkclickedeventargs) · [`TaskDialogPage`](#taskdialogpage) · [`TaskDialogProgressBar`](#taskdialogprogressbar) · [`TaskDialogProgressBarState`](#taskdialogprogressbarstate) · [`TaskDialogRadioButton`](#taskdialogradiobutton) · [`TaskDialogRadioButtonCollection`](#taskdialogradiobuttoncollection) · [`TaskDialogStartupLocation`](#taskdialogstartuplocation) · [`TaskDialogVerificationCheckBox`](#taskdialogverificationcheckbox) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`ThreadExceptionDialog`](#threadexceptiondialog) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripArrowRenderEventArgs`](#toolstriparrowrendereventargs) · [`ToolStripBase`](#toolstripbase) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDown`](#toolstripdropdown) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownCloseReason`](#toolstripdropdownclosereason) · [`ToolStripDropDownClosedEventArgs`](#toolstripdropdownclosedeventargs) · [`ToolStripDropDownClosingEventArgs`](#toolstripdropdownclosingeventargs) · [`ToolStripDropDownDirection`](#toolstripdropdowndirection) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripDropDownMenu`](#toolstripdropdownmenu) · [`ToolStripGripDisplayStyle`](#toolstripgripdisplaystyle) · [`ToolStripGripRenderEventArgs`](#toolstripgriprendereventargs) · [`ToolStripGripStyle`](#toolstripgripstyle) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemAlignment`](#toolstripitemalignment) · [`ToolStripItemClickedEventArgs`](#toolstripitemclickedeventargs) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripItemDisplayStyle`](#toolstripitemdisplaystyle) · [`ToolStripItemEventArgs`](#toolstripitemeventargs) · [`ToolStripItemImageRenderEventArgs`](#toolstripitemimagerendereventargs) · [`ToolStripItemImageScaling`](#toolstripitemimagescaling) · [`ToolStripItemOverflow`](#toolstripitemoverflow) · [`ToolStripItemPlacement`](#toolstripitemplacement) · [`ToolStripItemRenderEventArgs`](#toolstripitemrendereventargs) · [`ToolStripItemTextRenderEventArgs`](#toolstripitemtextrendereventargs) · [`ToolStripLabel`](#toolstriplabel) · [`ToolStripLayoutStyle`](#toolstriplayoutstyle) · [`ToolStripManager`](#toolstripmanager) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProfessionalRenderer`](#toolstripprofessionalrenderer) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripRenderEventArgs`](#toolstriprendereventargs) · [`ToolStripRenderMode`](#toolstriprendermode) · [`ToolStripRenderer`](#toolstriprenderer) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSeparatorRenderEventArgs`](#toolstripseparatorrendereventargs) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripStatusLabelBorderSides`](#toolstripstatuslabelbordersides) · [`ToolStripSystemRenderer`](#toolstripsystemrenderer) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolStripTextDirection`](#toolstriptextdirection) · [`ToolTip`](#tooltip) · [`ToolTipIcon`](#tooltipicon) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`TypeValidationEventArgs`](#typevalidationeventargs) · [`UICues`](#uicues) · [`UICuesEventArgs`](#uicueseventargs) · [`UnhandledExceptionMode`](#unhandledexceptionmode) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VScrollProperties`](#vscrollproperties) · [`ValidationConstraints`](#validationconstraints) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewDownloadStartingEventArgs`](#webviewdownloadstartingeventargs) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewNewWindowEventArgs`](#webviewnewwindoweventargs) · [`WebViewProgressChangedEventArgs`](#webviewprogresschangedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
+[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Appearance`](#appearance) · [`Application`](#application) · [`ApplicationContext`](#applicationcontext) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`ArrowDirection`](#arrowdirection) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoCompleteSource`](#autocompletesource) · [`AutoCompleteStringCollection`](#autocompletestringcollection) · [`AutoScaleMode`](#autoscalemode) · [`AutoSizeMode`](#autosizemode) · [`AutoValidate`](#autovalidate) · [`AutomationLiveSetting`](#automationlivesetting) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BindableMember`](#bindablemember) · [`Binding`](#binding) · [`BindingCompleteContext`](#bindingcompletecontext) · [`BindingCompleteEventArgs`](#bindingcompleteeventargs) · [`BindingCompleteState`](#bindingcompletestate) · [`BindingContext`](#bindingcontext) · [`BindingManagerBase`](#bindingmanagerbase) · [`BindingManagerDataErrorEventArgs`](#bindingmanagerdataerroreventargs) · [`BindingMemberInfo`](#bindingmemberinfo) · [`BindingNavigator`](#bindingnavigator) · [`BindingSource`](#bindingsource) · [`BindingsCollection`](#bindingscollection) · [`Border3DStyle`](#border3dstyle) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`ButtonBase`](#buttonbase) · [`CacheVirtualItemsEventArgs`](#cachevirtualitemseventargs) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDepth`](#colordepth) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnHeaderStyle`](#columnheaderstyle) · [`ColumnReorderedEventArgs`](#columnreorderedeventargs) · [`ColumnStyle`](#columnstyle) · [`ColumnWidthChangedEventArgs`](#columnwidthchangedeventargs) · [`ColumnWidthChangingEventArgs`](#columnwidthchangingeventargs) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContentsResizedEventArgs`](#contentsresizedeventargs) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlBindingsCollection`](#controlbindingscollection) · [`ControlCollection`](#controlcollection) · [`ControlEventArgs`](#controleventargs) · [`ControlUpdateMode`](#controlupdatemode) · [`ConvertEventArgs`](#converteventargs) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`CurrencyManager`](#currencymanager) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataFormats`](#dataformats) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeColumnModeEventArgs`](#datagridviewautosizecolumnmodeeventargs) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewBindingCompleteEventArgs`](#datagridviewbindingcompleteeventargs) · [`DataGridViewCell`](#datagridviewcell) · [`DataGridViewCellBorderStyle`](#datagridviewcellborderstyle) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellCollection`](#datagridviewcellcollection) · [`DataGridViewCellContextMenuStripNeededEventArgs`](#datagridviewcellcontextmenustripneededeventargs) · [`DataGridViewCellErrorTextNeededEventArgs`](#datagridviewcellerrortextneededeventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellFormattingEventArgs`](#datagridviewcellformattingeventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellPaintingEventArgs`](#datagridviewcellpaintingeventargs) · [`DataGridViewCellParsingEventArgs`](#datagridviewcellparsingeventargs) · [`DataGridViewCellStateChangedEventArgs`](#datagridviewcellstatechangedeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellToolTipTextNeededEventArgs`](#datagridviewcelltooltiptextneededeventargs) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewCellValueEventArgs`](#datagridviewcellvalueeventargs) · [`DataGridViewClipboardCopyMode`](#datagridviewclipboardcopymode) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnCollection`](#datagridviewcolumncollection) · [`DataGridViewColumnCollection.Enumerator`](#datagridviewcolumncollectionenumerator) · [`DataGridViewColumnDividerDoubleClickEventArgs`](#datagridviewcolumndividerdoubleclickeventargs) · [`DataGridViewColumnEventArgs`](#datagridviewcolumneventargs) · [`DataGridViewColumnHeadersHeightSizeMode`](#datagridviewcolumnheadersheightsizemode) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewColumnStateChangedEventArgs`](#datagridviewcolumnstatechangedeventargs) · [`DataGridViewComboBoxDisplayStyle`](#datagridviewcomboboxdisplaystyle) · [`DataGridViewDataErrorContexts`](#datagridviewdataerrorcontexts) · [`DataGridViewDataErrorEventArgs`](#datagridviewdataerroreventargs) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewEditingControlShowingEventArgs`](#datagridvieweditingcontrolshowingeventargs) · [`DataGridViewElementStates`](#datagridviewelementstates) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewHeaderBorderStyle`](#datagridviewheaderborderstyle) · [`DataGridViewImageCellLayout`](#datagridviewimagecelllayout) · [`DataGridViewPaintParts`](#datagridviewpaintparts) · [`DataGridViewRow`](#datagridviewrow) · [`DataGridViewRowCancelEventArgs`](#datagridviewrowcanceleventargs) · [`DataGridViewRowCollection`](#datagridviewrowcollection) · [`DataGridViewRowContextMenuStripNeededEventArgs`](#datagridviewrowcontextmenustripneededeventargs) · [`DataGridViewRowDividerDoubleClickEventArgs`](#datagridviewrowdividerdoubleclickeventargs) · [`DataGridViewRowErrorTextNeededEventArgs`](#datagridviewrowerrortextneededeventargs) · [`DataGridViewRowEventArgs`](#datagridviewroweventargs) · [`DataGridViewRowHeadersWidthSizeMode`](#datagridviewrowheaderswidthsizemode) · [`DataGridViewRowHeightInfoNeededEventArgs`](#datagridviewrowheightinfoneededeventargs) · [`DataGridViewRowHeightInfoPushedEventArgs`](#datagridviewrowheightinfopushedeventargs) · [`DataGridViewRowPostPaintEventArgs`](#datagridviewrowpostpainteventargs) · [`DataGridViewRowPrePaintEventArgs`](#datagridviewrowprepainteventargs) · [`DataGridViewRowStateChangedEventArgs`](#datagridviewrowstatechangedeventargs) · [`DataGridViewRowTemplate`](#datagridviewrowtemplate) · [`DataGridViewRowsAddedEventArgs`](#datagridviewrowsaddedeventargs) · [`DataGridViewRowsRemovedEventArgs`](#datagridviewrowsremovedeventargs) · [`DataGridViewSelectedCellCollection`](#datagridviewselectedcellcollection) · [`DataGridViewSelectedColumnCollection`](#datagridviewselectedcolumncollection) · [`DataGridViewSelectedRowCollection`](#datagridviewselectedrowcollection) · [`DataGridViewSelectionMode`](#datagridviewselectionmode) · [`DataGridViewSortCompareEventArgs`](#datagridviewsortcompareeventargs) · [`DataGridViewTriState`](#datagridviewtristate) · [`DataObject`](#dataobject) · [`DataSourceUpdateMode`](#datasourceupdatemode) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPaddingEdges`](#dockpaddingedges) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DpiChangedEventArgs`](#dpichangedeventargs) · [`DragAction`](#dragaction) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawItemEventArgs`](#drawitemeventargs) · [`DrawItemState`](#drawitemstate) · [`DrawListViewColumnHeaderEventArgs`](#drawlistviewcolumnheadereventargs) · [`DrawListViewItemEventArgs`](#drawlistviewitemeventargs) · [`DrawListViewSubItemEventArgs`](#drawlistviewsubitemeventargs) · [`DrawMode`](#drawmode) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosedEventArgs`](#formclosedeventargs) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormCollection`](#formcollection) · [`FormCornerPreference`](#formcornerpreference) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GetChildAtPointSkip`](#getchildatpointskip) · [`GiveFeedbackEventArgs`](#givefeedbackeventargs) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`HScrollProperties`](#hscrollproperties) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableComponent`](#ibindablecomponent) · [`IBindableItem`](#ibindableitem) · [`IBindableMembers`](#ibindablemembers) · [`IDataObject`](#idataobject) · [`IGraphLayout`](#igraphlayout) · [`IGridEditable`](#igrideditable) · [`IMessageFilter`](#imessagefilter) · [`IToolStrip`](#itoolstrip) · [`IWin32Window`](#iwin32window) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageLayout`](#imagelayout) · [`ImageList`](#imagelist) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`InputLanguage`](#inputlanguage) · [`InputLanguageChangedEventArgs`](#inputlanguagechangedeventargs) · [`InputLanguageChangingEventArgs`](#inputlanguagechangingeventargs) · [`InsertKeyMode`](#insertkeymode) · [`ItemActivation`](#itemactivation) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`KeyStroke`](#keystroke) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LayoutEventArgs`](#layouteventargs) · [`LeftRightAlignment`](#leftrightalignment) · [`LinkArea`](#linkarea) · [`LinkBehavior`](#linkbehavior) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkLabel.Link`](#linklabellink) · [`LinkLabel.LinkCollection`](#linklabellinkcollection) · [`LinkLabelLinkClickedEventArgs`](#linklabellinkclickedeventargs) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListControl`](#listcontrol) · [`ListControlConvertEventArgs`](#listcontrolconverteventargs) · [`ListView`](#listview) · [`ListViewAlignment`](#listviewalignment) · [`ListViewGroup`](#listviewgroup) · [`ListViewGroupCollapsedState`](#listviewgroupcollapsedstate) · [`ListViewGroupEventArgs`](#listviewgroupeventargs) · [`ListViewItem`](#listviewitem) · [`ListViewItemMouseHoverEventArgs`](#listviewitemmousehovereventargs) · [`ListViewItemSelectionChangedEventArgs`](#listviewitemselectionchangedeventargs) · [`ListViewItemStates`](#listviewitemstates) · [`ListViewView`](#listviewview) · [`ListViewVirtualItemsSelectionRangeChangedEventArgs`](#listviewvirtualitemsselectionrangechangedeventargs) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskFormat`](#maskformat) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MdiClient`](#mdiclient) · [`MdiLayout`](#mdilayout) · [`MeasureItemEventArgs`](#measureitemeventargs) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MergeAction`](#mergeaction) · [`Message`](#message) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxDefaultButton`](#messageboxdefaultbutton) · [`MessageBoxIcon`](#messageboxicon) · [`MessageBoxOptions`](#messageboxoptions) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`NumericUpDownAcceleration`](#numericupdownacceleration) · [`NumericUpDownAccelerationCollection`](#numericupdownaccelerationcollection) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PageSetupDialog`](#pagesetupdialog) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`PrintDialog`](#printdialog) · [`PrintPreviewControl`](#printpreviewcontrol) · [`PrintPreviewDialog`](#printpreviewdialog) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridCommand`](#propertygridcommand) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyManager`](#propertymanager) · [`PropertySort`](#propertysort) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QueryAccessibilityHelpEventArgs`](#queryaccessibilityhelpeventargs) · [`QueryContinueDragEventArgs`](#querycontinuedrageventargs) · [`QuestionEventArgs`](#questioneventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RichTextBoxScrollBars`](#richtextboxscrollbars) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`Screen`](#screen) · [`ScreenCaptureMode`](#screencapturemode) · [`ScreenInfo`](#screeninfo) · [`ScrollBar`](#scrollbar) · [`ScrollBars`](#scrollbars) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`ScrollOrientation`](#scrollorientation) · [`ScrollProperties`](#scrollproperties) · [`SearchBox`](#searchbox) · [`SearchDirectionHint`](#searchdirectionhint) · [`SearchForVirtualItemEventArgs`](#searchforvirtualitemeventargs) · [`SegmentedControl`](#segmentedcontrol) · [`SelectedRowChangedEventArgs`](#selectedrowchangedeventargs) · [`SelectionMode`](#selectionmode) · [`SelectionRange`](#selectionrange) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SendKeys`](#sendkeys) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeGripStyle`](#sizegripstyle) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`Splitter`](#splitter) · [`SplitterCancelEventArgs`](#splittercanceleventargs) · [`SplitterEventArgs`](#splittereventargs) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`SystemMetric`](#systemmetric) · [`TabAlignment`](#tabalignment) · [`TabAppearance`](#tabappearance) · [`TabControl`](#tabcontrol) · [`TabControlAction`](#tabcontrolaction) · [`TabControlCancelEventArgs`](#tabcontrolcanceleventargs) · [`TabControlEventArgs`](#tabcontroleventargs) · [`TabDrawMode`](#tabdrawmode) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TabSizeMode`](#tabsizemode) · [`TableLayoutCellPaintEventArgs`](#tablelayoutcellpainteventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutPanelGrowStyle`](#tablelayoutpanelgrowstyle) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TaskDialog`](#taskdialog) · [`TaskDialogButton`](#taskdialogbutton) · [`TaskDialogButtonCollection`](#taskdialogbuttoncollection) · [`TaskDialogCommandLinkButton`](#taskdialogcommandlinkbutton) · [`TaskDialogControl`](#taskdialogcontrol) · [`TaskDialogExpander`](#taskdialogexpander) · [`TaskDialogExpanderPosition`](#taskdialogexpanderposition) · [`TaskDialogFootnote`](#taskdialogfootnote) · [`TaskDialogIcon`](#taskdialogicon) · [`TaskDialogLinkClickedEventArgs`](#taskdialoglinkclickedeventargs) · [`TaskDialogPage`](#taskdialogpage) · [`TaskDialogProgressBar`](#taskdialogprogressbar) · [`TaskDialogProgressBarState`](#taskdialogprogressbarstate) · [`TaskDialogRadioButton`](#taskdialogradiobutton) · [`TaskDialogRadioButtonCollection`](#taskdialogradiobuttoncollection) · [`TaskDialogStartupLocation`](#taskdialogstartuplocation) · [`TaskDialogVerificationCheckBox`](#taskdialogverificationcheckbox) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`ThreadExceptionDialog`](#threadexceptiondialog) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripArrowRenderEventArgs`](#toolstriparrowrendereventargs) · [`ToolStripBase`](#toolstripbase) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDown`](#toolstripdropdown) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownCloseReason`](#toolstripdropdownclosereason) · [`ToolStripDropDownClosedEventArgs`](#toolstripdropdownclosedeventargs) · [`ToolStripDropDownClosingEventArgs`](#toolstripdropdownclosingeventargs) · [`ToolStripDropDownDirection`](#toolstripdropdowndirection) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripDropDownMenu`](#toolstripdropdownmenu) · [`ToolStripGripDisplayStyle`](#toolstripgripdisplaystyle) · [`ToolStripGripRenderEventArgs`](#toolstripgriprendereventargs) · [`ToolStripGripStyle`](#toolstripgripstyle) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemAlignment`](#toolstripitemalignment) · [`ToolStripItemClickedEventArgs`](#toolstripitemclickedeventargs) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripItemDisplayStyle`](#toolstripitemdisplaystyle) · [`ToolStripItemEventArgs`](#toolstripitemeventargs) · [`ToolStripItemImageRenderEventArgs`](#toolstripitemimagerendereventargs) · [`ToolStripItemImageScaling`](#toolstripitemimagescaling) · [`ToolStripItemOverflow`](#toolstripitemoverflow) · [`ToolStripItemPlacement`](#toolstripitemplacement) · [`ToolStripItemRenderEventArgs`](#toolstripitemrendereventargs) · [`ToolStripItemTextRenderEventArgs`](#toolstripitemtextrendereventargs) · [`ToolStripLabel`](#toolstriplabel) · [`ToolStripLayoutStyle`](#toolstriplayoutstyle) · [`ToolStripManager`](#toolstripmanager) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProfessionalRenderer`](#toolstripprofessionalrenderer) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripRenderEventArgs`](#toolstriprendereventargs) · [`ToolStripRenderMode`](#toolstriprendermode) · [`ToolStripRenderer`](#toolstriprenderer) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSeparatorRenderEventArgs`](#toolstripseparatorrendereventargs) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripStatusLabelBorderSides`](#toolstripstatuslabelbordersides) · [`ToolStripSystemRenderer`](#toolstripsystemrenderer) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolStripTextDirection`](#toolstriptextdirection) · [`ToolTip`](#tooltip) · [`ToolTipIcon`](#tooltipicon) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`TypeValidationEventArgs`](#typevalidationeventargs) · [`UICues`](#uicues) · [`UICuesEventArgs`](#uicueseventargs) · [`UnhandledExceptionMode`](#unhandledexceptionmode) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VScrollProperties`](#vscrollproperties) · [`ValidationConstraints`](#validationconstraints) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewDownloadStartingEventArgs`](#webviewdownloadstartingeventargs) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewNewWindowEventArgs`](#webviewnewwindoweventargs) · [`WebViewProgressChangedEventArgs`](#webviewprogresschangedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
 
 #### `AccessibleEvent`
 
@@ -111,7 +111,7 @@ The states an `AccessibleObject` reports to assistive technology, combined as fl
 
 An Outlook-style navigation pane (§7.9): a vertical stack of `AccordionPane`s, each a themed header row — toggle glyph, optional `ImageList` icon, caption, hover/pressed feedback — over a body of ordinary child controls. Headers keep their place; the open panes share whatever height the headers leave. `ExpandMode` decides whether opening a pane closes its siblings.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -156,7 +156,7 @@ How many panes of an `Accordion` may be open at once.
 
 One pane of an `Accordion`: a `Panel` whose `Text` is the header caption and whose children are the pane body. The owning accordion draws the header, owns the pane's bounds and vetoes its child peers while the pane is collapsed — a pane is never positioned by the Anchor/Dock engine.
 
-Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -255,14 +255,19 @@ Entry point for a NativeForms UI. Selects a backend, realizes the main form's co
 | `UICulture` | `static string UICulture { get; set; }` | The language the user interface shows, as a culture name (`de`, `fr-CA`; empty for the neutral resources). Generated resource accessors read it on every access, and forms with localized properties re-apply them when it changes, so assigning it switches the language at run time. |
 | `AddMessageFilter` | `static void AddMessageFilter(IMessageFilter value)` | Adds a filter that sees messages before they are dispatched. Win32 offers it every message its loops take from the queue; GTK and Cocoa offer the input messages they synthesize (`docs/backends.md`). |
 | `DoEvents` | `static void DoEvents()` | Processes the window messages that are waiting — input, paints, timers, posted work — and returns, so a long-running handler on the UI thread keeps its window responsive. Does nothing outside `Run`. |
+| `ExitThread` | `static void ExitThread()` | Ends the running message loop: through its `ExitThread`, so the context's `ThreadExit` is raised. Its forms stay as they are; `Exit` closes them. |
 | `Exit` | `static void Exit()` | Closes the open forms and ends the running message loop, as Windows Forms does: every form open on the running loop's backend first hears `FormClosing` with `ApplicationExitCall`; one cancel keeps them all open and the loop running. Otherwise every form closes (`FormClosed`) and the loop ends. |
 | `Exit` | `static void Exit(CancelEventArgs e)` | Closes the open forms and ends the running message loop like `Exit`, telling the caller through `e` when a form's `FormClosing` cancelled. |
 | `FollowSystemTheme` | `static void FollowSystemTheme(ITheme light, ITheme dark)` | Makes `Theme` follow the desktop with two fixed themes; see `FollowSystemTheme`. |
 | `FollowSystemTheme` | `static void FollowSystemTheme(ThemeResource light, ThemeResource dark)` | Makes `Theme` follow the desktop: `light` while the desktop runs a light theme, `dark` while it runs a dark one, switched without a restart when the desktop changes. A high-contrast desktop always wins: while one is active the application paints with the desktop's own theme (`Theme` is `null`). |
 | `OnThreadException` | `static void OnThreadException(Exception t)` | Reports `t` as an exception that escaped a UI-thread event handler: raises `ThreadException`, or without a subscriber shows the `ThreadExceptionDialog`, whose Quit ends the application. A call made while one is being reported is ignored. |
 | `RemoveMessageFilter` | `static void RemoveMessageFilter(IMessageFilter value)` | Removes a filter `AddMessageFilter` added; one that is not there is ignored. |
-| `Run` | `static void Run(Form mainForm)` | Shows `mainForm` and runs the message loop until it closes, choosing the backend registered for the current platform. |
-| `Run` | `static void Run(Form mainForm, IPlatformBackend backend)` | Shows `mainForm` and runs the message loop on an explicit backend. The calling thread becomes the UI thread: its id anchors `InvokeRequired`, and a `NativeFormsSynchronizationContext` is installed on it for the duration of the loop so `await` continuations resume on the loop. |
+| `Run` | `static void Run()` | Runs the message loop without a form until `ExitThread` or `Exit` (a tray or background application), choosing the backend registered for the current platform. |
+| `Run` | `static void Run(ApplicationContext context)` | Runs the message loop for `context`, choosing the backend registered for the current platform: its `MainForm` is shown, and the loop ends when the context raises `ThreadExit`. |
+| `Run` | `static void Run(ApplicationContext context, IPlatformBackend backend)` | Runs the message loop for `context` on an explicit backend. The calling thread becomes the UI thread: its id anchors `InvokeRequired`, and a `NativeFormsSynchronizationContext` is installed on it for the duration of the loop so `await` continuations resume on the loop. When the loop ended, `ThreadExit` is raised. |
+| `Run` | `static void Run(Form mainForm)` | Shows `mainForm` and runs the message loop until it closes, choosing the backend registered for the current platform. Forms shown beside it close without ending the loop. |
+| `Run` | `static void Run(Form mainForm, IPlatformBackend backend)` | Shows `mainForm` and runs the message loop on an explicit backend until it closes. |
+| `Run` | `static void Run(IPlatformBackend backend)` | Runs the message loop without a form on an explicit backend; see `Run`. |
 | `SetUnhandledExceptionMode` | `static void SetUnhandledExceptionMode(UnhandledExceptionMode mode)` | Sets what happens to an exception escaping a UI-thread event handler, for the calling thread. |
 | `SetUnhandledExceptionMode` | `static void SetUnhandledExceptionMode(UnhandledExceptionMode mode, bool threadScope)` | Sets what happens to an exception escaping a UI-thread event handler: for the calling thread when `threadScope` is `true`, otherwise for the application. A thread mode other than `Automatic` overrides the application mode. |
 | `StopFollowingSystemTheme` | `static void StopFollowingSystemTheme()` | Stops following the desktop; `Theme` keeps its current value. |
@@ -272,7 +277,27 @@ Entry point for a NativeForms UI. Selects a backend, realizes the main form's co
 | `SystemThemeChanged` | `static event EventHandler SystemThemeChanged` | Raised when the desktop's theme changed (`SystemTheme` has new values), while a loop runs. |
 | `ThemeChanged` | `static event EventHandler ThemeChanged` | Raised after every assignment to `Theme`; realized controls listen to it to adopt the new value. |
 | `ThreadException` | `static event ThreadExceptionEventHandler ThreadException` | Raised for an exception that escaped an event handler on the UI thread — a `Load`, a `Click`, a `Tick`, a paint, anything the message loop dispatched. The message loop goes on once the handler returns. Without a subscriber the `ThreadExceptionDialog` reports the exception and offers to continue or quit. |
+| `ThreadExit` | `static event EventHandler ThreadExit` | Raised on the loop's thread after its message loop ended. |
 | `UICultureChanged` | `static event EventHandler UICultureChanged` | Raised after `UICulture` changed. |
+
+#### `ApplicationContext`
+
+What a message loop runs for, as in Windows Forms: `Run` runs until the context raises `ThreadExit`. Closing `MainForm` calls `OnMainFormClosed`, which by default ends the loop; a derived context overrides it to live on (a tray application, one that ends with its last form). `Run` runs a context around its form.
+
+Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ApplicationContext` | `ApplicationContext()` | A context without a main form: the loop runs until `ExitThread` or `Exit`. |
+| `ApplicationContext` | `ApplicationContext(Form mainForm)` | A context whose loop ends when `mainForm` closes. |
+| `MainForm` | `Form MainForm { get; set; }` | The form whose closing calls `OnMainFormClosed`; `Run` shows it. Assigning another form moves that role to it; the form it had is no longer watched. |
+| `Tag` | `object Tag { get; set; }` | Data the application associates with the context. |
+| `Dispose` | `protected virtual void Dispose(bool disposing)` | Disposes `MainForm` when `disposing`, and forgets it. |
+| `Dispose` | `void Dispose()` | Disposes the context and its `MainForm`. |
+| `ExitThreadCore` | `protected virtual void ExitThreadCore()` | Raises `ThreadExit`. |
+| `ExitThread` | `void ExitThread()` | Ends the context's loop: calls `ExitThreadCore`. |
+| `OnMainFormClosed` | `protected virtual void OnMainFormClosed(object sender, EventArgs e)` | Called when `MainForm` closed; ends the loop unless a derived context does otherwise. |
+| `ThreadExit` | `event EventHandler ThreadExit` | Raised when the context's loop is to end: by `ExitThread`, or the main form closing. |
 
 #### `ApplicationMenu`
 
@@ -442,7 +467,7 @@ How assistive technology announces a change of an element's text, matching `Syst
 
 The Office-style backstage behind `ApplicationButton`: a view over the whole client area of the form, below the title bar, with a back arrow and a command list down the left and the selected `BackstagePage`'s content beside it. It hides the ribbon and everything else while open; Escape or the back arrow closes it and the window is as it was.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -701,7 +726,7 @@ Implements `IEquatable<BindingMemberInfo>`.
 
 A `ToolStrip` that pages through a `BindingSource`: first, previous, the position box with the count beside it, next, last, add and delete — the Windows Forms `BindingNavigator`. Each part is an ordinary item the navigator finds through its property (`MoveNextItem`, `PositionItem`, …), so designer-written code that builds its own items binds the same way as `AddStandardItems`.
 
-Inherits `ToolStrip`. Implements `IBindableComponent`, `IDisposable`, `IToolStrip`.
+Inherits `ToolStrip`. Implements `IBindableComponent`, `IDisposable`, `IToolStrip`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -836,7 +861,7 @@ The border a control paints around itself.
 
 An Explorer-style breadcrumb bar (§7.9): a row of `BreadcrumbItem` path segments separated by chevrons, each hover-highlit and clickable. When the segments outgrow the width the leading ones fold behind a "…" overflow chip (the trailing path and the last segment always stay visible), so a deep path never spills out of frame. Owner-drawn in the platform theme.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -974,7 +999,7 @@ Which window shape a `Breakpoint` is limited to.
 
 A push button. Backed by the platform's native button widget, so it looks and behaves exactly like every other button on the user's desktop — and owner-drawn in that platform's own theme for the one face no platform button can express, an image beside a caption (PRD §12).
 
-Inherits `ButtonBase`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `ButtonBase`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -995,7 +1020,7 @@ Inherits `ButtonBase`. Implements `IBindableComponent`, `IDisposable`.
 
 What `Button`, `CheckBox` and `RadioButton` share: the caption with its mnemonic, the image (direct or from an `ImageList`) and how it sits beside the caption, the face style with its flat colours, and the MVVM command a click executes.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -1046,7 +1071,7 @@ Inherits `EventArgs`.
 
 An owner-drawn, virtualized Outlook-style scheduling surface painted in the native theme — the scheduling counterpart of `MonthCalendar`, which is a date picker. It shows bound `Appointment`s in a `Day`, `WorkWeek`, `Week` or `Month` view: the first three paint a vertical time grid (hour rows on a configurable `TimeScale`, the `WorkDayStart`–`WorkDayEnd` band shaded, a "now" line, and overlapping appointments laid side by side the way Outlook packs a column); the month view paints a six-week day grid with a chip per appointment and a "+n more" overflow marker.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -1128,7 +1153,7 @@ How a `TextBox` normalizes the casing of assigned and typed text.
 
 An owner-drawn check box painted in the native theme (themed box, accent checkmark, themed text). Toggles on click or Space and raises `CheckedChanged`.
 
-Inherits `ButtonBase`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `ButtonBase`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -1169,7 +1194,7 @@ The state of a `CheckBox`, which is three-valued once `ThreeState` is on.
 
 A `ListBox` whose rows carry a themed check square in front of the text. Checking is independent of selection: by default the first click on a row selects it and a further click toggles its check (`CheckOnClick` makes every click toggle), Space toggles the selected rows, and every flip is announced through the vetoable `ItemCheck` event.
 
-Inherits `ListBox`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `ListBox`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -1209,7 +1234,7 @@ The system clipboard: text everywhere, images where the backend offers them — 
 
 A material-style analog time picker: a themed dial with a ring of hour numbers, a centre hub and a hand pointing at the selected value. Clicking or dragging the hand onto a number sets that part; the dial advances through stages — `Hour`, then `Minute`, then `Second` while `ShowSeconds` is on — and an `OK` affordance (or Enter on the last stage) commits. A 12-hour dial carries an AM/PM toggle. The control is drawn once in the core and runs on every backend.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -1467,7 +1492,7 @@ Implements `IEquatable<CodeSignatureParameter>`.
 
 A multiline plain-text code surface: a line-number gutter, a current-line highlight, tab/indent handling, a pluggable delegate `Tokenizer` that colours keyword / string / comment / number spans per line, and an optional `CompletionProvider` autocomplete drop-down. The caret and selection are managed by the control (it owner-draws the text, so colouring stays native-themed). The editing centrepiece an IDE builds on — richer than `RichTextBox`'s flat RTF for source code.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -1667,7 +1692,7 @@ Inherits `CommonDialog`. Implements `IDisposable`.
 
 A colour swatch that drops down a full mixer — the toolbar/ribbon/dialog colour chooser. The RGB/HSL/HSV/ CMYK tab picks the whole visual: RGB shows a saturation/value square with a hue bar, HSV a hue ring with an inner square, HSL a hue ring with an inner triangle, and CMYK a colour disc — each beside a value/lightness/ blackness bar and (when `AlphaEnabled`) an alpha bar. There are a hex field, new-versus-current preview, basic/custom swatch palettes, draggable numeric channel sliders and an eyedropper. The face shows the current `SelectedColor` and a chevron; a click opens the light-dismiss mixer, and every edit sets the colour and raises `SelectedColorChanged`.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -1778,7 +1803,7 @@ Inherits `CancelEventArgs`.
 
 A drop-down selector: an owner-drawn field in the native theme whose list opens as a light-dismiss popup (`IPopupPeer`) below the field. Rows are painted by the same renderer as `ListBox` rows — icons, hover highlight, theme selection colors — so the drop-down is pixel-identical to a list. `DropDownList` keeps the field closed and owner-painted; `DropDown` hosts a native `TextBox` over the field area for free-text editing. Items are arbitrary objects; text, icon and value come from reflection-free selector delegates, so binding stays trim/AOT-safe.
 
-Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -1870,6 +1895,7 @@ Inherits `Component`. Implements `IDisposable`.
 | `CommonDialog` | `protected CommonDialog()` | Creates a dialog bound to whatever backend the application runs on. |
 | `OnHelpRequest` | `protected virtual void OnHelpRequest(EventArgs e)` | Raises `HelpRequest`. |
 | `ShowDialog` | `DialogResult ShowDialog()` | Shows the native dialog and blocks until it closes. Returns `OK` when the user confirmed (the dialog's properties then carry the choice) or `Cancel` when they backed out. |
+| `ShowDialog` | `DialogResult ShowDialog(IWin32Window owner)` | Shows the native dialog owned by `owner` and blocks until it closes, as Windows Forms does: a control stands for its top-level form, another `IWin32Window` for the open form with its handle. The file and folder dialogs open over the owner's window (Win32, GTK); the other dialogs, and Cocoa, show as without one. |
 | `HelpRequest` | `event EventHandler HelpRequest` | Raised when the user presses the dialog's Help button — shown when the dialog's `ShowHelp` is set and the platform's dialog can carry one (see `docs/backends.md`). |
 
 #### `CompletionRequest`
@@ -1931,7 +1957,7 @@ Inherits `ToolStripDropDownMenu`. Implements `IDisposable`, `IToolStrip`.
 
 Base class for every visual element. The API mirrors `System.Windows.Forms.Control` closely enough that porting is mostly a namespace swap: absolute `Bounds` in parent-client pixels, a `Controls` child collection, and familiar `Click`/ `TextChanged` events.
 
-Implements `IBindableComponent`, `IDisposable`.
+Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -2295,7 +2321,7 @@ One culture a `CulturePicker` lists: its code, English and native names, text di
 
 A drop-down for choosing a language: every culture the runtime knows, each row showing its flag, its English name, its native name and its code, with an RTL badge on right-to-left languages and a globe for a language without a region. Typing filters the list across all three names. With `MultiSelect` the rows carry check boxes, for "add languages" dialogs.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -2428,7 +2454,7 @@ The names of the clipboard and drag-and-drop formats, as WinForms' `DataFormats`
 
 An owner-drawn, vertically virtualized data grid painted in the native theme. Rows are arbitrary objects bound through an `ObservableList`; each `DataGridViewColumn` maps a row to its cell content via reflection-free selector delegates, so binding stays trim/AOT-safe. Columns render as text, check, button, link, multi-image, progress, color, list or checked-list cells (`DataGridViewColumnKind`), headers sort through an index indirection that never mutates `Items`, and presentation (row colors/heights/visibility, cell styles, display formatting, cell tooltips) is driven by optional per-row/per-cell selectors. Cells edit in place through `BeginEdit` — a hosted editor, popup or dialog per `DataGridViewColumnKind`, entered per `EditMode`, with Tab/Enter walking the editable cells — columns can be frozen, fill-sized by weight, drag-reordered through a display-order indirection and copied to (or pasted from, via `Paste`) the clipboard as tab-separated text, `MultiSelect` extends the full-row selection to Ctrl/Shift sets, and overflowing content grows interactive scrollbar strips along the grid's edges.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -2472,6 +2498,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
 | `HeaderHeight` | `protected int HeaderHeight { get; }` | The pixel height of the column-header row, or 0 when hidden. |
 | `HorizontalOffset` | `int HorizontalOffset { get; set; }` | The horizontal scroll offset in pixels, clamped so the non-frozen columns never scroll past their total width; they are shifted left by this amount while frozen columns stay put. |
 | `IsCurrentCellDirty` | `bool IsCurrentCellDirty { get; }` | Whether the hosted editor's content has changed since the edit began — cleared when the edit ends. Popup-based kinds commit through their pick gesture and never report dirty. |
+| `IsCurrentRowDirty` | `bool IsCurrentRowDirty { get; }` | Whether the current row has changes not yet committed: an edited cell, or a value stored since the row became current. A `VirtualMode` grid asks `RowDirtyStateNeeded`. |
 | `IsEditing` | `bool IsEditing { get; }` | Whether a cell is currently in edit mode. |
 | `IsHorizontalScrollBarVisible` | `bool IsHorizontalScrollBarVisible { get; }` | Whether the horizontal scrollbar strip is currently shown (the columns overflow the viewport). |
 | `IsVerticalScrollBarVisible` | `bool IsVerticalScrollBarVisible { get; }` | Whether the vertical scrollbar strip is currently shown (the rows overflow the viewport). |
@@ -2693,6 +2720,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
 | `RowContextMenuStripChanged` | `event EventHandler<DataGridViewRowEventArgs> RowContextMenuStripChanged` | A row's `ContextMenuStrip` changed. |
 | `RowContextMenuStripNeeded` | `event EventHandler<DataGridViewRowContextMenuStripNeededEventArgs> RowContextMenuStripNeeded` | A row was right-clicked on a cell without a menu; set `ContextMenuStrip`. |
 | `RowDefaultCellStyleChanged` | `event EventHandler<DataGridViewRowEventArgs> RowDefaultCellStyleChanged` | A row's `DefaultCellStyle` changed. |
+| `RowDirtyStateNeeded` | `event EventHandler<QuestionEventArgs> RowDirtyStateNeeded` | A `VirtualMode` grid asks whether the current row has uncommitted changes (`IsCurrentRowDirty`); `Response` starts as what the grid knows. |
 | `RowDividerDoubleClick` | `event EventHandler<DataGridViewRowDividerDoubleClickEventArgs> RowDividerDoubleClick` | The divider below a resizable row header was double-clicked; unless handled, the row sizes to its contents. |
 | `RowEnter` | `event EventHandler<DataGridViewCellEventArgs> RowEnter` | A row became the current row. |
 | `RowErrorTextChanged` | `event EventHandler<DataGridViewRowEventArgs> RowErrorTextChanged` | A row's `ErrorText` changed. |
@@ -2704,7 +2732,10 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
 | `RowHeaderWidthChanged` | `event EventHandler RowHeaderWidthChanged` | Raised after `RowHeaderWidth` was assigned a new value or dragged. |
 | `RowHeaderWidthSizeModeChanged` | `event EventHandler RowHeaderWidthSizeModeChanged` | Raised after `RowHeaderWidthSizeMode` changed. |
 | `RowHeightChanged` | `event EventHandler<DataGridViewRowEventArgs> RowHeightChanged` | A row's `Height` changed: set, dragged or sized to its contents. |
+| `RowHeightInfoNeeded` | `event EventHandler<DataGridViewRowHeightInfoNeededEventArgs> RowHeightInfoNeeded` | A `VirtualMode` or bound grid needs a row's height while `AutoSizeRowsMode` is `None`; set `Height`. Raised whenever the row is laid out or painted, so keep it cheap. |
+| `RowHeightInfoPushed` | `event EventHandler<DataGridViewRowHeightInfoPushedEventArgs> RowHeightInfoPushed` | A row of a `VirtualMode` or bound grid took a new height or minimum height, set or dragged. |
 | `RowLeave` | `event EventHandler<DataGridViewCellEventArgs> RowLeave` | The current row is about to be another one. |
+| `RowMinimumHeightChanged` | `event EventHandler<DataGridViewRowEventArgs> RowMinimumHeightChanged` | A row's `MinimumHeight` changed. |
 | `RowPostPaint` | `event EventHandler<DataGridViewRowPostPaintEventArgs> RowPostPaint` | A row was painted, its cells and its header done; a handler may draw over it. |
 | `RowPrePaint` | `event EventHandler<DataGridViewRowPrePaintEventArgs> RowPrePaint` | A row is about to be painted; a handler may leave parts of it out or paint all of it itself. |
 | `RowStateChanged` | `event EventHandler<DataGridViewRowStateChangedEventArgs> RowStateChanged` | A row's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed; freezing or thawing a row raises it for every row whose state changed with it. |
@@ -2776,6 +2807,7 @@ Implements `IEquatable<DataGridViewCell>`.
 | `DataGridView` | `DataGridView DataGridView { get; }` | The grid the cell belongs to. |
 | `ErrorText` | `string ErrorText { get; set; }` | The cell's own error text, shown as the error glyph while `ShowCellErrors` is on; it comes before the column's `ErrorTextSelector`. Empty for none. |
 | `FormattedValue` | `object FormattedValue { get; }` | The text the cell shows (a `String`), through the column's display selectors and `CellFormatting`. |
+| `InheritedStyle` | `DataGridViewCellStyle InheritedStyle { get; }` | The style the cell shows: its `Style` over the column's `CellStyleSelector`, the row's `DefaultCellStyle`, on an alternating row `AlternatingRowsDefaultCellStyle`, `RowsDefaultCellStyle`, the column's and the grid's `DefaultCellStyle`, as WinForms resolves it. A member no level sets stays empty: the theme supplies it. |
 | `OwningColumn` | `DataGridViewColumn OwningColumn { get; }` | The column the cell is in. |
 | `OwningRow` | `DataGridViewRow OwningRow { get; }` | The row the cell is in. |
 | `ReadOnly` | `bool ReadOnly { get; set; }` | Whether the cell refuses edits: its own setting, or a read-only grid, column or row, as in WinForms. Setting it sets the cell's own. |
@@ -3412,7 +3444,9 @@ Implements `IEquatable<DataGridViewRow>`.
 | `Frozen` | `bool Frozen { get; set; }` | Whether the row stays under the column headers while the others scroll. Freezing a row freezes every row above it and thawing it thaws every row below it, as in WinForms; frozen rows are counted in display order. |
 | `Height` | `int Height { get; set; }` | The row's height in pixels: its own (set here or dragged by the user), else the one the grid gives it (`RowHeightSelector`, the auto-size mode, `RowHeight`). Setting it gives the row its own height, at least 4 pixels. |
 | `Index` | `int Index { get; }` | The row's index into `Items`. |
+| `InheritedStyle` | `DataGridViewCellStyle InheritedStyle { get; }` | The style the row's cells start from: its `DefaultCellStyle` over the grid's `RowStyleSelector`, on an alternating row `AlternatingRowsDefaultCellStyle`, `RowsDefaultCellStyle` and the grid's `DefaultCellStyle`, as WinForms resolves it. A member no level sets stays empty: the theme supplies it. |
 | `IsNewRow` | `bool IsNewRow { get; }` | Whether this is the new row below the last item. |
+| `MinimumHeight` | `int MinimumHeight { get; set; }` | The row's smallest height, at least 2: `Height` never goes below it, and raising it above the height raises the height. Kept with the row item; the grid's smallest height, 4 pixels, while unset. |
 | `ReadOnly` | `bool ReadOnly { get; set; }` | Whether the row's cells refuse edits; reads `true` on a `ReadOnly` grid, as in WinForms. |
 | `Resizable` | `DataGridViewTriState Resizable { get; set; }` | Whether the user may drag the row's edge in the row headers: the row's own setting, else `AllowUserToResizeRows`. |
 | `Selected` | `bool Selected { get; set; }` | Whether the row is selected as a whole. Setting it selects or deselects the row in `FullRowSelect` and `RowHeaderSelect` (alongside the others only with `MultiSelect`); selecting it in the other modes throws `InvalidOperationException`, as in WinForms. |
@@ -3519,6 +3553,31 @@ How the width of a `DataGridView`'s row-header column is decided.
 | `AutoSizeToAllHeaders` | `2` | Fitted to the content of every row header. |
 | `AutoSizeToDisplayedHeaders` | `3` | Fitted to the content of the row headers on screen. |
 | `AutoSizeToFirstHeader` | `4` | Fitted to the content of the first row header. |
+
+#### `DataGridViewRowHeightInfoNeededEventArgs`
+
+A virtual or bound grid asks for a row's height (`RowHeightInfoNeeded`). One instance serves every row, so do not keep it.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Height` | `int Height { get; set; }` | The row's height; starts as the height the grid would give it, and never goes below `MinimumHeight`. |
+| `MinimumHeight` | `int MinimumHeight { get; set; }` | The row's smallest height, at least 2; raising it above `Height` raises the height too. |
+| `RowIndex` | `int RowIndex { get; }` | The row's model index. |
+
+#### `DataGridViewRowHeightInfoPushedEventArgs`
+
+A row of a virtual or bound grid took a new height or minimum height (`RowHeightInfoPushed`). Set `Handled` when you keep it, so the grid keeps nothing and asks `RowHeightInfoNeeded` again.
+
+Inherits `HandledEventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DataGridViewRowHeightInfoPushedEventArgs` | `DataGridViewRowHeightInfoPushedEventArgs(int rowIndex, int height, int minimumHeight)` | A row of a virtual or bound grid took a new height or minimum height (`RowHeightInfoPushed`). Set `Handled` when you keep it, so the grid keeps nothing and asks `RowHeightInfoNeeded` again. |
+| `Height` | `int Height { get; }` | The row's new height. |
+| `MinimumHeight` | `int MinimumHeight { get; }` | The row's new smallest height. |
+| `RowIndex` | `int RowIndex { get; }` | The row's model index. |
 
 #### `DataGridViewRowPostPaintEventArgs`
 
@@ -3750,7 +3809,7 @@ Inherits `EventArgs`.
 
 A date field in the ComboBox shape: a closed, owner-drawn field showing `Value` in the invariant `Format` with a themed drop arrow, which opens a light-dismiss popup hosting the same month page as `MonthCalendar` — both surfaces run one shared engine, so they stay pixel- and behavior-identical. Clicking a day commits it into `Value` preserving the time of day; Escape or clicking elsewhere cancels. With `ShowCheckBox` the field carries a check box; while unchecked the text greys and the value cannot be changed. Closed, Up/Down step the day (the classic control steps whichever date part is focused — per-part focus is not implemented yet, and neither is time editing) and Alt+Down or F4 opens the calendar. With `ShowUpDown` a spinner replaces the drop arrow and the calendar never opens.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -3826,7 +3885,7 @@ The verdict a dialog returns from `ShowDialog` or `Show`. The numeric values mat
 
 A titled, dockable pane hosted by a `DockPanel` (§7.2). It is an ordinary container — its `Controls` hold real nested children that realize as native peers — with a caption bar (title, optional `ImageIndex` icon and close/float/auto-hide buttons) that the owning `DockPanel` paints just above the content, plus a `DockState` that says whether it is docked to an edge, in the central document well, floating in its own window, or collapsed to an auto-hide strip.
 
-Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -3919,7 +3978,7 @@ The `Padding` of a scrolling container edge by edge, as Windows Forms' `Scrollab
 
 A Visual-Studio-style docking manager (§7.2): a container that hosts movable `DockContent` panes around a central document tab well. It owns the layout tree — nested splitter regions whose leaves are tab groups — and paints every caption bar, tab strip, splitter and auto-hide edge strip itself in the native theme, so the whole arrangement is drawn and hit-tested in one place. Panes can be docked to an edge, tabbed together, split apart with draggable splitters, torn off into floating windows, or collapsed to auto-hide strips that fly out on hover; dragging a caption raises docking overlay guides with a translucent landing preview. The arrangement round-trips through `SaveLayout`/`LoadLayout`.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -3980,7 +4039,7 @@ The container edge a control glues itself to (see `Dock`). Docked siblings claim
 
 A spinner over a list of strings: the hosted editor shows the selected item, the spinner buttons and Up/Down keys walk through `Items` (wrapping around the ends when `Wrap` is on), and typing an item's text selects it at the next commit point.
 
-Inherits `UpDownBase`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `UpDownBase`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -4196,7 +4255,7 @@ Inherits `EventArgs`.
 
 A standalone button whose whole surface opens a drop-down of its `DropDownItems` below the control — the control-sized sibling of `ToolStripDropDownButton`; the trailing arrow zone just makes the affordance visible. Down, Enter and Space open the menu as well.
 
-Inherits `DropDownButtonBase`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `DropDownButtonBase`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -4209,7 +4268,7 @@ Inherits `DropDownButtonBase`. Implements `IBindableComponent`, `IDisposable`.
 
 The shared engine behind the standalone menu buttons `SplitButton` and `DropDownButton`: a themed button face with icon+text content, a trailing arrow zone, and a drop-down of `DropDownItems` opened below the control through the shared `MenuDropDown` engine — the same popup a `MenuStrip` or `ContextMenuStrip` shows. Subclasses decide which gestures run an action and which open the menu.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -4274,7 +4333,7 @@ Inherits `Component`. Implements `IDisposable`.
 
 A collapsible container (§7.9): a themed header row — triangle glyph plus `Text` — over a content area of ordinary child controls. Collapsing shrinks the control to the header row, remembers the expanded height and hides the child peers; the children's own visibility flags stay untouched, so expanding restores exactly what was there — while collapsed they read `Visible` as `false`, because that getter is effective and the content genuinely is not on screen. A header click or the Space key toggles.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -4328,7 +4387,7 @@ Inherits `CommonDialog`. Implements `IDisposable`.
 
 A file field: a hosted native `TextBox` holding the path plus a browse button that opens the platform's own `OpenFileDialog` or `SaveFileDialog` — chosen by `Mode` — and writes the choice back into `SelectedPath`.
 
-Inherits `PathPickerBase`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `PathPickerBase`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -4387,7 +4446,7 @@ The edge a `FlowLayoutPanel` flows its children from.
 
 A `Panel` that positions its own children: they flow in `Controls` order along `FlowDirection`, each keeping its own `Size` and offset by its `Margin`, wrapping into a new row or column at the client edge while `WrapContents` is on. Layout runs in logical space, so `AutoScroll` sees the flowed extent and scrolls the overflow by moving peers.
 
-Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -4423,7 +4482,7 @@ Inherits `CommonDialog`. Implements `IDisposable`.
 
 A folder field: a hosted native `TextBox` holding the directory plus a browse button that opens the platform's own `FolderBrowserDialog` and writes the choice back into `SelectedPath`.
 
-Inherits `PathPickerBase`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `PathPickerBase`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -4497,7 +4556,7 @@ Inherits `CommonDialog`. Implements `IDisposable`.
 
 A top-level window. Maps to a native window on every platform; its `Text` is the title-bar caption and its `Controls` are laid out in the client area. Shown modelessly through `Run` or modally through `ShowDialog`.
 
-Inherits `Control`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Control`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -4550,7 +4609,7 @@ Inherits `Control`. Implements `IBindableComponent`, `IDisposable`.
 | `MinimizeBox` | `bool MinimizeBox { get; set; }` | Whether the caption shows a minimize button. On GTK the value is advisory — the window manager owns the caption buttons. |
 | `Opacity` | `double Opacity { get; set; }` | The window's overall opacity, clamped to 0 (invisible) … 1 (opaque). On Linux the effect needs a compositing window manager. |
 | `Owner` | `Form Owner { get; set; }` | The form that owns this one, or `null`. An owned form stays above its owner and is minimized with it — a floating tool window, a find dialog. Ownership may change while the form is shown; a form cannot own itself, directly or through a chain of owners. |
-| `QuitsOnClose` | `bool QuitsOnClose { get; set; }` | Whether closing this form, when it is the main form `Run` shows, quits the application's message loop. As in Windows Forms, a form shown beside the main form closes alone, so on such a form this has no effect. An application that should outlive its main form clears it there and calls `Exit` when its last window closes. |
+| `QuitsOnClose` | `bool QuitsOnClose { get; set; }` | Whether closing this form, when it is the `MainForm` of the running loop (the form `Run` shows), calls `ApplicationContext`'s `OnMainFormClosed`, which ends the loop. Kept from before `ApplicationContext`: false on the main form keeps the loop running after it closed, until `ExitThread` or `Exit`. A form shown beside the main form closes alone whatever this says. |
 | `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether a right-to-left form mirrors its layout, off by default as in Windows Forms. When it is on and `RightToLeft` resolves to `Yes`, the client area runs from the right: a child at `Left = 10` sits 10 pixels from the right edge, a control docked or anchored left sits at the right, and the containers inside follow. The logical `Bounds` stay as set. Controls with a `RightToLeftLayout` of their own (tree, list, tab strip, gauges, date controls) decide their own surface. Without it, only the text direction changes. |
 | `ShowIcon` | `bool ShowIcon { get; set; }` | Whether the caption shows the `Icon`. Off, Win32 drops it from the caption (and gives the frame a dialog's edge, as Windows Forms does) while the taskbar keeps it; GTK and macOS window managers draw no caption icon to hide. |
 | `ShowInTaskbar` | `bool ShowInTaskbar { get; set; }` | Whether the window has an entry of its own in the taskbar. Off, Win32 takes an unowned form's button away through a hidden owner, GTK sets the skip-taskbar hint (which the window manager honours), and macOS leaves the window out of the Window menu. An owned form (`Owner`) has no button of its own either way. |
@@ -4605,8 +4664,9 @@ Inherits `Control`. Implements `IBindableComponent`, `IDisposable`.
 | `SetAutoScrollMargin` | `void SetAutoScrollMargin(int x, int y)` | Sets `AutoScrollMargin`; negative components count as 0. |
 | `SetDisplayRectLocation` | `protected void SetDisplayRectLocation(int x, int y)` | Scrolls so the content's top-left corner sits at (`x`, `y`): zero or negative, as `AutoScrollPosition` reads. |
 | `SetIcon` | `void SetIcon(int width, int height, ReadOnlySpan<int> argb)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels (row-major, length = width * height) — the same decoder-free pipeline as `ImageList` and `SetIcon`. `Icon` then holds the pixels as a decoded image. |
-| `ShowDialog` | `DialogResult ShowDialog(Form owner = null)` | Shows this form modally: `owner` (when given) is disabled while a nested native message loop runs, and the call blocks until the form closes. Returns `DialogResult` — `Cancel` when the form was closed without a verdict (close box, Alt+F4). The form unrealizes on return and can be shown again. |
+| `ShowDialog` | `DialogResult ShowDialog(IWin32Window owner = null)` | Shows this form modally: `owner` (when given) is disabled while a nested native message loop runs, and the call blocks until the form closes. Returns `DialogResult` — `Cancel` when the form was closed without a verdict (close box, Alt+F4). The form unrealizes on return and can be shown again. |
 | `Show` | `void Show()` | Shows this form modelessly on the running application's backend: the form realizes, appears, and the call returns immediately — the window then lives on the already-pumping message loop and closes through the usual `FormClosing`/`FormClosed` path. Showing an already-realized form just re-shows its window. |
+| `Show` | `void Show(IWin32Window owner)` | Shows this form modelessly, owned by `owner` (see `Owner`), as Windows Forms does: a control stands for its top-level form, another `IWin32Window` for the open form with its handle. |
 | `ValidateChildren` | `bool ValidateChildren()` | Validates every control on the form that can take the focus, in tab order, whatever `AutoValidate` says; the same as `ValidateChildren` with `Selectable`. Returns whether all of them are valid. |
 | `ValidateChildren` | `bool ValidateChildren(ValidationConstraints validationConstraints)` | Validates the form's controls in tab order — each container's controls before the container — skipping those `validationConstraints` excludes, whatever `AutoValidate` says. Every control is validated even after one fails, so each can flag its own error (an `ErrorProvider`); the focus does not move. Returns whether all of them are valid. |
 | `Validate` | `bool Validate()` | Validates the control that has the focus — or the one it left that still waits for validation — and its containers, whatever `AutoValidate` says. Returns whether it is valid; when it is not and its container prevents focus changes, the focus goes back to it. |
@@ -5082,7 +5142,7 @@ Inherits `CancelEventArgs`.
 
 A node/port/edge diagram: cards with input and output ports, directed edges drawn as splines, orthogonal or straight lines with arrowheads and labels, and collapsible groups. The user selects by click or rubber band, drags nodes, draws an edge by dragging from a port to a compatible port (`CanConnect`), deletes with the Delete key, zooms with the wheel, pans by dragging empty space or with the middle button, and finds the way with an optional `ShowMinimap`. Placement is pluggable through `GraphLayout`; without one, nodes stay where they are put.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -5300,7 +5360,7 @@ Inherits `Attribute`.
 
 The Office-style table-size picker: a grid of cells the pointer sweeps to choose an N×M table, with the hovered top-left block highlighted in the accent, a live "C × R Table" caption, and a click (or Enter) that commits through `RangeSelected`. Arrow keys move the hover, Escape cancels. Reusable and decoupled — it drops into a form directly, hosts inside a drop-down, or backs the ribbon's Table button; every surface shares one `GridPickerCore` so they stay pixel-identical.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -5383,7 +5443,7 @@ Inherits `Attribute`.
 
 An owner-drawn container that frames its children with a themed border and paints its `Text` as a caption over the top-left of that frame, optionally preceded by a small `Image`. Purely decorative — it takes no focus and handles no input; children are added to `Controls` as usual.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -5445,7 +5505,7 @@ The glyph a `GutterMarker` draws in the editor's marker margin.
 
 A horizontal `ScrollBar`: arrows at the left and right ends, the thumb travels along the x-axis.
 
-Inherits `ScrollBar`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `ScrollBar`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -5612,11 +5672,19 @@ Anything that hosts a strip of items: the bars (`ToolStrip`, `MenuStrip`, `Statu
 | `AllowMerge` | `bool AllowMerge { get; }` | Whether `Merge` may merge this strip, as source or as target. |
 | `Items` | `ToolStripItemCollection Items { get; }` | The hosted items. |
 
+#### `IWin32Window`
+
+A window by its native handle, as Windows Forms defines it: what the owner parameters of `ShowDialog`, `Show`, `ShowDialog` and `MessageBox` take. Every `Control` is one; any other implementation names a window by `Handle`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Handle` | `nint Handle { get; }` | The native handle of the window (an HWND, a GtkWidget*, an NSView*); 0 while it has none. |
+
 #### `IconLabel`
 
 A caption that renders an image and text together, owner-drawn in the platform theme.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -5703,7 +5771,7 @@ Inherits `Component`. Implements `IDisposable`.
 
 An inline, dismissible message strip: a severity stripe and icon, a bold title, a message, optional action links and a close (×) button — the in-window banner WinForms never had (its only notification surface is the OS tray `NotifyIcon`). Owner-drawn and native-themed; `Closed` fires when the user dismisses it, `ActionClicked` when the `ActionText` link is hit, and each of `Actions` raises its own `Click`.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -6124,7 +6192,7 @@ Virtual key codes for the keys the toolkit reacts to. Values follow the Win32 vi
 
 A caption backed by the platform's native label widget. Supports WinForms-style `AutoSize`, `AutoEllipsis`, `TextAlign`, `BorderStyle`, mnemonic rendering (`UseMnemonic`) and an `Image` (or an `ImageList` entry) beside the caption.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -6271,7 +6339,7 @@ Inherits `EventArgs`.
 
 A `Label` whose text holds one or more hyperlinks. Each `Link` covers a range of the text, carries its own `LinkData`, enabled and visited state, and is painted in `LinkColor`, `ActiveLinkColor` (while pressed), `VisitedLinkColor` or `DisabledLinkColor` — each defaulting to the theme. Clicking a link, or pressing Enter or Space while it has the focus, raises `LinkClicked` with that link; Tab and the arrow keys move the focus from link to link before leaving the label. A new label is one link over its whole text, as in Windows Forms.
 
-Inherits `Label`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Label`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -6400,7 +6468,7 @@ Implements `IEquatable<LinkedRange>`.
 
 An owner-drawn list painted in the native theme, with optional per-item icons, wheel/keyboard scrolling and the full set of WinForms selection modes (`SelectionMode`). Items are arbitrary objects; their text and icon are produced by reflection-free selector delegates, so binding stays trim/AOT-safe.
 
-Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -6459,7 +6527,7 @@ Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`.
 
 What `ListBox`, `CheckedListBox` and `ComboBox` share: the items, how an item becomes text and a value, and the data binding of Windows Forms' `ListControl` — `DataSource`, `DisplayMember`, `ValueMember`, `SelectedValue` and the formatting members — without reflection.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -6501,7 +6569,7 @@ Inherits `ConvertEventArgs`.
 
 An owner-drawn list view painted in the native theme, covering the full `ListViewView` family: `Details` (multi-column grid with a header row), `List` (single vertical column), `LargeIcon`/`SmallIcon` (cells flowing left-to-right in rows) and `Tile` (icon beside a two-line text block). Items can carry check boxes (`CheckBoxes`, vetoable through `ItemCheck`), group into titled sections (`Groups`/`ShowGroups`), sort in place (`Sorting`/`ItemSorter`/`Sort`, with `ColumnClick` on the Details header) and edit their labels through a hosted native text box (`LabelEdit`/`BeginEdit`). Pressing an item and dragging past a few pixels raises `ItemDrag`, and `GetItemAt` resolves a client point to its item, so rows can be dragged onto other controls with `DoDragDrop`. Selection follows the classic control: `MultiSelect` (default) gives the extended Ctrl/Shift model with sorted `SelectedIndices` and one `SelectedIndexChanged` per gesture. Painting is virtualized to the visible row window in every view, so it stays cheap for very large `Items` collections.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -6796,7 +6864,7 @@ Inherits `EventArgs`.
 
 A `TextBox` whose content is forced through an input mask — phone numbers, dates, license keys. The mask engine lives entirely in the core: the control uses the plain native text widget of every backend, maps every candidate value into the mask's slots and pushes the rendered result — and the caret that belongs with it — back to the widget.
 
-Inherits `TextBox`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `TextBox`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -6853,7 +6921,7 @@ Why a candidate value was rejected by a `MaskedTextBox` mask; the member names m
 
 The client area of an MDI container: the workspace the child forms live in, each with a caption and frame of its own that moves, resizes, minimizes, maximizes and closes it. Created by `IsMdiContainer`, docked to fill the container behind its other controls; the child forms are its `Controls`.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -6892,7 +6960,7 @@ Inherits `EventArgs`.
 
 The "hamburger" button of a modern application shell: a flat icon button that drops a full cascading `Menu` of secondary commands. The default glyph is the three-bar menu glyph drawn as vectors, so no icon font is needed; `Image` replaces it. The menu opens on the press and stays open on the release of the same click; Space, Enter, Down and the `ShortcutKeys` chord (Alt+F by default) open it from the keyboard, Escape closes it and returns the focus here. Host it on a `ToolStrip` through `ToolStripControlHost`.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -6927,7 +6995,7 @@ Where a `MenuButton` opens its menu.
 
 The application menu bar: a horizontal, owner-drawn row of top-level items whose drop-downs open through the shared `MenuDropDown` engine — icons, check marks, shortcut text, cascading submenus and light dismiss included. Clicking or Enter opens a drop-down, Left/Right walk the top-level items (switching an open menu live), Up/Down move inside the drop-down and Escape walks the cascade closed. Registered shortcut chords (`ShortcutKeys`) are dispatched through `ProcessShortcut`.
 
-Inherits `ToolStripBase`. Implements `IBindableComponent`, `IDisposable`, `IToolStrip`.
+Inherits `ToolStripBase`. Implements `IBindableComponent`, `IDisposable`, `IToolStrip`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -6939,6 +7007,7 @@ Inherits `ToolStripBase`. Implements `IBindableComponent`, `IDisposable`, `ITool
 | `MdiWindowListItem` | `ToolStripMenuItem MdiWindowListItem { get; set; }` | The menu whose drop-down lists the MDI container's child forms — a separator and one entry per shown child, numbered, the active one checked; choosing an entry activates that child (restoring it when it is minimized). `null` (the default) lists them nowhere. Only the menu bar of the container itself carries the list. |
 | `OpenIndex` | `int OpenIndex { get; }` | The index of the top-level item whose drop-down is open, or -1. |
 | `CloseDropDown` | `void CloseDropDown()` | Closes the open drop-down cascade, if any, unless the drop-down keeps itself open. |
+| `CreateDefaultItem` | `protected override ToolStripItem CreateDefaultItem(string text, IImage image, EventHandler onClick)` | A menu bar creates a `ToolStripMenuItem`, or a `ToolStripSeparator` for the text `"-"`, as in Windows Forms. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Claims the keys an open menu (or a keyboard-hovered bar) consumes, keeping the form's dialog-key handling — Enter → AcceptButton, Escape → CancelButton, Tab navigation — out of a running menu interaction. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnKeyPress` | `protected override void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
@@ -6995,13 +7064,13 @@ Shows the platform's native message box — `MessageBoxW` on Windows, a `GtkMess
 | --- | --- | --- |
 | `ButtonCaptions` | `static Func<DialogResult, string> ButtonCaptions { get; set; }` | Supplies the caption of each standard button (`OK`, `Cancel`, `Yes`, `No`, `Abort`, `Retry`, `Ignore`) in the owner-drawn box, for localisation; an `&` marks its mnemonic. `null`, or a null or empty answer, keeps the English caption. The platform box always uses the platform's own captions. |
 | `UseOwnerDrawn` | `static bool? UseOwnerDrawn { get; set; }` | Whether the standard-button overloads show the toolkit's themed, owner-drawn box instead of the platform's. `null` (the default) decides by the theme: the owner-drawn box under a dark theme, which the platform box would ignore, and the platform box otherwise (and always in high contrast, which the platform honours best). `true`/`false` force the choice. |
-| `Show` | `static DialogResult Show(Form owner, string text)` | Shows `text` owned by `owner` with an OK button and no caption or icon. |
-| `Show` | `static DialogResult Show(Form owner, string text, string caption)` | Shows `text` owned by `owner` under `caption` with an OK button. |
-| `Show` | `static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons)` | Shows `text` owned by `owner` under `caption` with the given button set. |
-| `Show` | `static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, IImage icon)` | Shows a message box owned by `owner` with a custom `icon` image and the given standard button set. |
-| `Show` | `static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)` | Shows `text` owned by (transient to) `owner` under `caption` with the given buttons and icon. The owner must be realized; an unrealized owner falls back to the running application backend without ownership. |
-| `Show` | `static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)` | Shows `text` owned by `owner` with the given buttons and icon, `defaultButton` focused. |
-| `Show` | `static DialogResult Show(Form owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options)` | Shows `text` owned by `owner` with the given buttons, icon, focused button and `options`. |
+| `Show` | `static DialogResult Show(IWin32Window owner, string text)` | Shows `text` owned by `owner` with an OK button and no caption or icon. |
+| `Show` | `static DialogResult Show(IWin32Window owner, string text, string caption)` | Shows `text` owned by `owner` under `caption` with an OK button. |
+| `Show` | `static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons)` | Shows `text` owned by `owner` under `caption` with the given button set. |
+| `Show` | `static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, IImage icon)` | Shows a message box owned by `owner` with a custom `icon` image and the given standard button set. |
+| `Show` | `static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)` | Shows `text` owned by (transient to) `owner` under `caption` with the given buttons and icon. The owner must be realized; an unrealized owner falls back to the running application backend without ownership. |
+| `Show` | `static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)` | Shows `text` owned by `owner` with the given buttons and icon, `defaultButton` focused. |
+| `Show` | `static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options)` | Shows `text` owned by `owner` with the given buttons, icon, focused button and `options`. |
 | `Show` | `static DialogResult Show(string text)` | Shows `text` with an OK button and no caption or icon. |
 | `Show` | `static DialogResult Show(string text, string caption)` | Shows `text` under `caption` with an OK button. |
 | `Show` | `static DialogResult Show(string text, string caption, MessageBoxButtons buttons)` | Shows `text` under `caption` with the given button set. |
@@ -7009,7 +7078,7 @@ Shows the platform's native message box — `MessageBoxW` on Windows, a `GtkMess
 | `Show` | `static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)` | Shows `text` under `caption` with the given buttons and icon. |
 | `Show` | `static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton)` | Shows `text` with the given buttons and icon, `defaultButton` focused. |
 | `Show` | `static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options)` | Shows `text` with the given buttons, icon, focused button and `options`. |
-| `Show` | `static int Show(Form owner, string text, string caption, IReadOnlyList<string> buttonLabels, IImage icon = null, MessageBoxIcon standardIcon = 0)` | The owner-taking counterpart of `Show`. |
+| `Show` | `static int Show(IWin32Window owner, string text, string caption, IReadOnlyList<string> buttonLabels, IImage icon = null, MessageBoxIcon standardIcon = 0)` | The owner-taking counterpart of `Show`. |
 | `Show` | `static int Show(string text, string caption, IReadOnlyList<string> buttonLabels, IImage icon = null, MessageBoxIcon standardIcon = 0)` | Shows a message box with arbitrary `buttonLabels` (left to right) and an optional custom `icon` or standard `standardIcon` glyph, and returns the zero-based index of the button pressed, or -1 if the dialog was closed another way. |
 
 #### `MessageBoxButtons`
@@ -7064,7 +7133,7 @@ How a message box is placed and laid out. The numeric values match `System.Windo
 
 An owner-drawn calendar in the native theme: one or more month pages (`CalendarDimensions`), each a title row ("July 2026", invariant), a day-of-week header of two-letter invariant names starting at `FirstDayOfWeek`, an optional week-number column and a 6×7 day grid with leading/trailing days greyed, `BoldedDates` bold and today circled in the accent color, over a "Today:" row (`ShowToday`). A click selects one day; Shift+click or dragging selects a range of up to `MaxSelectionCount` days. The keyboard moves a focus day (arrows), pages months (PageUp/PageDown, with Ctrl whole years), jumps to the month edges (Home/End) and selects (Enter/Space); the wheel and the arrows page `ScrollChange` months. Days outside [`MinDate`, `MaxDate`] paint disabled and reject clicks.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7173,7 +7242,7 @@ Inherits `SynchronizationContext`.
 
 A left navigation rail — the modern app-shell side bar: a vertical list of icon + caption items with a hamburger button that collapses the rail to icons-only, an accent stripe on the selected item, and `SelectedIndexChanged` so the host swaps the content region beside it. Owner-drawn and native-themed; icons come from an `ImageList`.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7258,7 +7327,7 @@ Inherits `Component`. Implements `IDisposable`.
 
 A spinner for a `Decimal` value: the hosted editor shows the number formatted to `DecimalPlaces`, the spinner buttons and Up/Down keys step by `Increment`, and assignments clamp into [`Minimum`, `Maximum`].
 
-Inherits `UpDownBase`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `UpDownBase`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7340,7 +7409,7 @@ The axis a range control lays its track along, matching `System.Windows.Forms.Or
 
 Base class for controls the toolkit paints itself (everything the platform has no native widget for, plus anything we want pixel-identical across platforms). It realizes onto a single `ICanvasPeer` and turns that surface's paint and input events into the familiar `OnPaint`/`OnMouseDown`/… overrides. A subclass draws through `Graphics` using `Theme` so it matches the host desktop.
 
-Inherits `Control`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Control`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7418,7 +7487,7 @@ Inherits `EventArgs`.
 
 A simple owner-drawn container that fills itself with the theme's control background and optionally draws a border. A grouping surface for other controls. With `AutoScroll` enabled it paints themed scrollbars whenever children overflow the client area and scrolls by physically moving the child peers — each child's logical `Bounds` stays untouched.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7455,7 +7524,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
 
 The shared engine behind `FilePicker` and `FolderPicker`: a hosted native `TextBox` carrying the path, framed by an owner-drawn surface that paints a themed browse button at the right edge. Clicking that button opens the platform's own file or folder dialog and writes the choice back; Enter inside the editor commits a typed path.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7477,7 +7546,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
 
 An owner-drawn image surface. Shows one `IImage` — or an `AnimatedImage`, whose current frame is picked from elapsed time and repainted by the shared animation clock — under a `SizeMode` policy (top-left at native size, stretched, centered, aspect-fit zoomed, fit-to-width / fit-to-height, or the box sized to the image), clipped to the client area, with an optional themed single-line border. The image can also be loaded from a path or URL (`ImageLocation`), with an initial image while it loads and an error image on failure.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7574,7 +7643,7 @@ Inherits `CommonDialog`. Implements `IDisposable`.
 
 Shows the pages of a `PrintDocument` as they will print, as `System.Windows.Forms.PrintPreviewControl`: `Columns` × `Rows` pages from `StartPage` on, fitted to the control (`AutoZoom`) or at `Zoom`.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7603,7 +7672,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
 
 A window around a `PrintPreviewControl`, as `System.Windows.Forms.PrintPreviewDialog`: a bar to print, zoom, show one to six pages at once, go to a page and close, over the preview of `Document`. Show it with `ShowDialog`.
 
-Inherits `Form`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Form`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7615,7 +7684,7 @@ Inherits `Form`. Implements `IBindableComponent`, `IDisposable`.
 
 An owner-drawn progress bar: a themed track filled with the accent color, either in proportion to `Value` (`Blocks`) or as an animated segment sweeping the track (`Marquee`). Horizontal bars fill left to right, vertical ones bottom to top. Purely visual — it takes no focus and handles no input.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7650,7 +7719,7 @@ How a `ProgressBar` presents progress.
 
 An Explorer-style tile: an icon, a primary caption, an optional secondary caption and a themed usage bar that turns a warning colour once `Value` reaches `WarningThreshold` — the shape a file manager uses to show how full a drive is.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7678,7 +7747,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
 
 A two-column property editor: name/value rows grouped under collapsible category headers, each value cell edited by a typed inline editor (text, number, check box, drop-down or colour). Reflection-free — rows are described by delegate get/set — with a description strip along the bottom and a draggable splitter. The inspector a settings screen, an IDE or a file-properties dialog is built from.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7929,7 +7998,7 @@ Implements `IEquatable<QuickInfoRun>`.
 
 An owner-drawn radio button painted in the native theme (themed ring, accent dot, themed text). Selecting it — by click or Space — checks it, unchecks its sibling radio buttons in the same parent and raises `Click`. Clearing `Checked` directly is permitted.
 
-Inherits `ButtonBase`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `ButtonBase`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -7957,7 +8026,7 @@ Inherits `ButtonBase`. Implements `IBindableComponent`, `IDisposable`.
 
 A two-thumb horizontal slider: a lower and an upper value over [`Minimum`, `Maximum`], with the span between them filled in the accent. Each thumb drags independently (never crossing the other), a track click moves the nearer thumb, and the arrow keys nudge the last-touched thumb — every gesture raising `RangeChanged`. Media trim, filter ranges and level endpoints. Owner-drawn and native-themed.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -8060,7 +8129,7 @@ Inherits `EventArgs`.
 
 An Office-style ribbon (§7.9): a strip of `RibbonTab`s across the top, each showing its `RibbonGroup`s side by side — every group a framed box with its caption running along the bottom edge. Items come in two sizes: `Large` (big icon over the caption, full group height) and `Small` (small icon beside the caption, three stacked per column), and that stacking is what makes a ribbon read as a ribbon. Groups that no longer fit collapse into a single drop-down button, and `Minimized` folds the group area away entirely, leaving the tabs.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -8343,7 +8412,7 @@ Inherits `RibbonItem`. Implements `IBindableComponent`.
 
 A rich-text editor: a `TextBox` (always multiline) whose selection can carry character styles, color and size, whose paragraphs can be aligned and bulleted, and whose whole document round-trips as RTF. Backed by the platform's rich editor (Win32 `RICHEDIT50W`, a tagged `GtkTextView`), so editing, caret and clipboard behave natively.
 
-Inherits `TextBox`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `TextBox`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -8422,7 +8491,7 @@ Inherits `TableLayoutStyle`.
 
 A horizontal or vertical measuring ruler to place beside a scrollable, zoomable surface — a design surface, an image or a page. It labels the surface's coordinates in a chosen `Units` at the surface's `Zoom` and scroll `Origin`, picks a `MajorStep` so that labels never overlap, marks the pointer's `Position` with a hairline, shades a selection's extent (`HighlightStart`, `HighlightLength`), shows guide `Markers`, and raises `GuideDragStarted`, `GuideDragged` and `GuideDropped` when a guide is pulled out of it. Owner-drawn in the theme's header colours and font; a horizontal ruler mirrors under right-to-left layout.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -8558,7 +8627,7 @@ Implements `IEquatable<ScreenInfo>`.
 
 The owner-drawn scrollbar engine behind `HScrollBar` and `VScrollBar`: themed arrows at both ends (with press-and-hold autorepeat), a thumb sized proportionally to `LargeChange` over the range, thumb-drag scrubbing and channel-click paging. Geometry and painting live in `ScrollBarRenderer`, shared with future scrolling hosts.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -8651,7 +8720,7 @@ One scroll bar of a scrolling container — `HorizontalScroll`, `VerticalScroll`
 
 A search field: a hosted native `TextBox` (placeholder "Search" by default) framed by an owner-drawn surface that paints a magnifier glyph at the left and, while text is present, a clear (×) zone at the right — clicking it empties the box and raises `SearchCleared`. Built like `UpDownBase`: the native editor fills the field so caret, selection, clipboard and IME stay platform-native.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -8701,7 +8770,7 @@ Inherits `EventArgs`.
 
 A horizontal group of mutually-exclusive toggle segments — the button-styled radio group (an iOS-style segmented picker): one rounded, bordered strip split into equal cells, the selected cell filled with the accent. A click or the arrow keys move the selection and raise `SelectedIndexChanged`. Owner-drawn, so it looks native in either theme.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -8846,7 +8915,7 @@ A sort direction, matching `System.Windows.Forms.SortOrder`.
 
 A standalone two-zone button, the control-sized sibling of `ToolStripSplitButton`: the main zone clicks like a plain button — raising `Click` and executing `Command` — while the separated arrow zone opens the `DropDownItems` drop-down below the control. Enter and Space run the main action; Down (plain or with Alt) opens the menu.
 
-Inherits `DropDownButtonBase`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `DropDownButtonBase`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -8862,7 +8931,7 @@ Inherits `DropDownButtonBase`. Implements `IBindableComponent`, `IDisposable`.
 
 An owner-drawn container split into two `Panel`s by a draggable bar. The panels are permanent nested children; the splitter is the only strip of the control's own surface left exposed, so mouse input there drags it — with live relayout while the button is held, a cancelable `SplitterMoving` before every step and a single `SplitterMoved` once it is released. Arrow keys nudge the splitter when it has focus.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -8897,7 +8966,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
 
 A bar docked to an edge of its parent, right beside a sibling docked to the same edge: dragging the bar resizes that sibling (its target), and the dock layout moves the bar and whatever fills the rest along with it. `MinSize` keeps the target from shrinking further, `MinExtra` keeps room for the rest of the parent. The drag is live, with a `SplitterMoving` before every step and one `SplitterMoved` on release; Escape cancels it. A click focuses the bar, and the arrow keys across it then move it by 8 px.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -8956,7 +9025,7 @@ Inherits `EventArgs`.
 
 An owner-drawn status bar: a row of `ToolStripStatusLabel` panels (text + icon), embedded `ToolStripProgressBarItem` gauges, hosted controls (`ToolStripControlHost`, e.g. a zoom slider) and an optional size grip in the bottom-right corner. Fixed panels take their measured width (a hosted control its `HostWidth`, or its own width when that is 0); panels marked `Spring` share whatever width is left over.
 
-Inherits `ToolStripBase`. Implements `IBindableComponent`, `IDisposable`, `IToolStrip`.
+Inherits `ToolStripBase`. Implements `IBindableComponent`, `IDisposable`, `IToolStrip`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -8965,6 +9034,7 @@ Inherits `ToolStripBase`. Implements `IBindableComponent`, `IDisposable`, `ITool
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×22. |
 | `ImageList` | `ImageList ImageList { get; set; }` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms, or `null`. Kept on `Items`, so the strip carries no extra field. |
 | `SizingGrip` | `bool SizingGrip { get; set; }` | Whether the resize grip is painted in the bottom-right corner. |
+| `CreateDefaultItem` | `protected override ToolStripItem CreateDefaultItem(string text, IImage image, EventHandler onClick)` | A status bar creates a `ToolStripStatusLabel`, or a `ToolStripSeparator` for the text `"-"`, as in Windows Forms. |
 | `GetItemWidth` | `int GetItemWidth(int index)` | The pixel width panel `index` currently occupies — fixed panels their measured width, springs their equal share of the leftover. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
@@ -9136,7 +9206,7 @@ How a `TabControl` paints its tabs, matching `System.Windows.Forms.TabAppearance
 
 An owner-drawn tab control. The header strip is painted in the native theme — caption (and optional `ImageList` icon) per tab, an accent underline on the active tab, hover feedback, and scroll arrows when the tabs overflow — while every `TabPage` is a real nested container whose children realize as native peers. Exactly one page is visible at a time; switching flips page visibility and re-applies the content-area bounds.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -9236,7 +9306,7 @@ Who paints the content of a `TabControl`'s tabs, matching `System.Windows.Forms.
 
 One page of a `TabControl`: a `Panel` whose `Text` is the tab caption and whose children fill the tab control's content area. Pages are managed through `TabPages` — the tab control owns their bounds and visibility.
 
-Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -9334,7 +9404,7 @@ table.Controls.Add(new TextBox(), 1, 0);
 
 A `Panel` that slices its client area into a `ColumnCount` × `RowCount` grid and fills each child into its cell minus the child's `Margin`. Tracks are sized by `ColumnStyles`/`RowStyles` (absolute pixels, auto-sized to the largest child, or a percent share of what is left); unstyled tracks share the remaining space equally. Children without an explicit `SetCellPosition` auto-place row-major into free cells, spans stretch across neighboring tracks, and `CellBorderStyle` paints the themed grid. When more children come than the grid has cells, `GrowStyle` adds rows or columns, or refuses the child; `CellPaint` lets a caller paint each cell. Layout runs in logical space, so `AutoScroll` scrolls an overflowing grid.
 
-Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -9421,7 +9491,7 @@ Implements `ITaskDialogEvents`.
 | `BoundPage` | `TaskDialogPage BoundPage { get; }` | The page shown now, or `null` once the dialog has closed. |
 | `UseOwnerDrawn` | `static bool? UseOwnerDrawn { get; set; }` | Whether task dialogs are composed from the toolkit's controls instead of shown by the platform. `null` (the default) decides as `UseOwnerDrawn` does: composed under a dark theme, which the Win32 dialog would ignore. Platforms without a task dialog always compose it. |
 | `Close` | `void Close()` | Closes the dialog with Cancel as the result, without raising any button's `Click`. |
-| `ShowDialog` | `static TaskDialogButton ShowDialog(Form owner, TaskDialogPage page, TaskDialogStartupLocation startupLocation = 1)` | Shows `page` modally, owned by `owner`, and returns the button that closed it. |
+| `ShowDialog` | `static TaskDialogButton ShowDialog(IWin32Window owner, TaskDialogPage page, TaskDialogStartupLocation startupLocation = 1)` | Shows `page` modally, owned by `owner`, and returns the button that closed it. |
 | `ShowDialog` | `static TaskDialogButton ShowDialog(TaskDialogPage page, TaskDialogStartupLocation startupLocation = 0)` | Shows `page` modally, centred on the screen, and returns the button that closed it. |
 
 ```csharp
@@ -9701,7 +9771,7 @@ Inherits `TaskDialogControl`.
 
 A text input box. Backed by the platform's native editor (a Win32 `EDIT`, a `GtkEntry`/`GtkTextView`), so caret, selection, clipboard and IME behave exactly like every other text field on the user's desktop.
 
-Inherits `Control`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Control`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -9813,7 +9883,7 @@ What happens to a `TextMarker` when an edit removes all of its text.
 
 The dialog `OnThreadException` shows for an exception nobody handled: the error glyph, the message, and Details / Continue / Quit, laid out as Windows Forms lays out its own. Details unfolds the exception text below the buttons. `ShowDialog` answers `Cancel` for Continue and `Abort` for Quit; a `WarningException` offers only Continue (and Help, answering `Yes`, when it names a help URL).
 
-Inherits `Form`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Form`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -9834,7 +9904,7 @@ Specifies where a `TrackBar` displays its tick marks.
 
 A time-of-day editor in the classic spinner shape: an owner-drawn field paints `Value` as `HH:mm[:ss]` (or `hh:mm[:ss] AM` on a 12-hour clock) with the part under the caret highlighted, and the themed `SpinnerRenderer` button column at the right edge steps exactly that part. Left/Right move the caret between parts, Up/Down step the selected one, and holding a spinner button auto-repeats through the shared `AutoRepeat` engine (500 ms, then every 50 ms) — the same cadence as `NumericUpDown`.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -9905,7 +9975,7 @@ Shows transient in-app notifications — small `InfoBar`s anchored to the bottom
 
 An owner-drawn on/off switch — the modern `CheckBox` alternative: a pill-shaped track (accent-filled while on, border-grey while off) with a themed thumb that sits left for off and right for on, and an optional caption beside it. Toggles on click or Space and raises `CheckedChanged`. The thumb snaps to its new side; there is no slide animation.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -9924,7 +9994,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
 
 A tag / chip input: a text field whose committed entries become removable chips. Enter or a comma turns the typed text into a chip; each chip carries an × zone that deletes it and Backspace on the empty editor removes the last one. An optional `AutoCompleteSource` delegate drops down a filtered suggestion list under the editor. The chips flow left-to-right and wrap; a hosted native `TextBox` holds the caret so typing, selection and clipboard stay platform-native. Used for tags, recipient fields and search scopes.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -9958,7 +10028,7 @@ A per-chip visual style returned by `ChipStyleProvider`. Any `null` colour falls
 
 An owner-drawn toolbar: a row (or column) of `ToolStripButton`s (icon + optional caption, hover/pressed/toggled states, command wiring), labels, separators, hosted controls and drop-down/split buttons whose menus open through the shared `MenuDropDown` engine. When the bar is too short the items that may overflow collapse behind an overflow button that opens them as a drop-down.
 
-Inherits `ToolStripBase`. Implements `IBindableComponent`, `IDisposable`, `IToolStrip`.
+Inherits `ToolStripBase`. Implements `IBindableComponent`, `IDisposable`, `IToolStrip`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -9996,7 +10066,7 @@ Inherits `ToolStripItemRenderEventArgs`.
 
 What every strip control shares — `ToolStrip`, `MenuStrip` and `StatusStrip`: the item collection, the strip-wide settings (layout style, grip, overflow, image size, renderer, tooltips, merging, reordering, text direction) and the strip events. Windows Forms puts these on `ToolStrip`, which the menu and status bars derive from; here the three bars are siblings over this base, so each keeps its own layout and input handling.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IToolStrip`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IToolStrip`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -10013,6 +10083,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `ShowItemToolTips` | `bool ShowItemToolTips { get; set; }` | Whether hovering an item shows its `ToolTipText`. On by default for a `ToolStrip`, off for the menu and status bars, as in Windows Forms. |
 | `Stretch` | `bool Stretch { get; set; }` | Whether the strip spans the whole row of the tool strip panel it sits in rather than its own length. Off by default for a `ToolStrip`, on for the menu and status bars; a strip docked straight on a form spans its edge either way. |
 | `TextDirection` | `ToolStripTextDirection TextDirection { get; set; }` | Which way the item captions run unless an item says otherwise. Defaults to `Horizontal`. |
+| `CreateDefaultItem` | `protected virtual ToolStripItem CreateDefaultItem(string text, IImage image, EventHandler onClick)` | The item `Add` creates on this strip: a `ToolStripButton`, or a `ToolStripSeparator` for the text `"-"`, as in Windows Forms. |
 | `OnBeginDrag` | `protected virtual void OnBeginDrag(EventArgs e)` | Raises `BeginDrag`. |
 | `OnBindingContextChanged` | `protected override void OnBindingContextChanged(EventArgs e)` | Raises `BindingContextChanged`. |
 | `OnEndDrag` | `protected virtual void OnEndDrag(EventArgs e)` | Raises `EndDrag`. |
@@ -10043,6 +10114,7 @@ Inherits `ToolStripItem`. Implements `IBindableComponent`.
 | --- | --- | --- |
 | `ToolStripButton` | `ToolStripButton()` | Creates an empty toolbar button. |
 | `ToolStripButton` | `ToolStripButton(string text)` | Creates a toolbar button with the given caption. |
+| `ToolStripButton` | `ToolStripButton(string text, IImage image, EventHandler onClick)` | Creates a toolbar button with a caption, an icon and a `Click` handler, as Windows Forms does. |
 | `CheckOnClick` | `bool CheckOnClick { get; set; }` | Whether clicking toggles `Checked` automatically. |
 | `CheckState` | `CheckState CheckState { get; set; }` | The three-valued toggle state. A toolbar button has no mixed glyph of its own, so `Indeterminate` latches it down like `Checked`, as in Windows Forms; the value is kept so the application reads back what it set. |
 | `Checked` | `bool Checked { get; set; }` | Whether the button is latched down (toggle state): `CheckState` is anything but `Unchecked`. Setting it picks `Checked` or `Unchecked`. |
@@ -10137,6 +10209,7 @@ Inherits `Component`. Implements `IDisposable`, `IToolStrip`.
 | `OwnerItem` | `ToolStripItem OwnerItem { get; }` | The item whose drop-down this is, or `null` for a free-standing one such as a context menu. |
 | `Close` | `void Close()` | Closes the drop-down, and any submenu open below it, unless a `Closing` handler keeps it open. |
 | `Close` | `void Close(ToolStripDropDownCloseReason reason)` | Closes the drop-down for `reason`, unless a `Closing` handler keeps it open. |
+| `CreateDefaultItem` | `protected virtual ToolStripItem CreateDefaultItem(string text, IImage image, EventHandler onClick)` | The item `Add` creates on this strip: a `ToolStripButton`, or a `ToolStripSeparator` for the text `"-"`, as in Windows Forms. |
 | `Dispose` | `protected override void Dispose(bool disposing)` | Closes the drop-down and drops its own engine (and with it the native popups). |
 | `OnClosed` | `protected virtual void OnClosed(ToolStripDropDownClosedEventArgs e)` | Raises `Closed`. |
 | `OnClosing` | `protected virtual void OnClosing(ToolStripDropDownClosingEventArgs e)` | Raises `Closing`. |
@@ -10243,6 +10316,7 @@ Inherits `ToolStripDropDown`. Implements `IDisposable`, `IToolStrip`.
 | `ToolStripDropDownMenu` | `ToolStripDropDownMenu()` |  |
 | `ShowCheckMargin` | `bool ShowCheckMargin { get; set; }` | Whether a separate column carries the check and radio marks. Defaults to `false`. |
 | `ShowImageMargin` | `bool ShowImageMargin { get; set; }` | Whether a column carries the item icons (and the marks, without a check margin). Defaults to `true`. |
+| `CreateDefaultItem` | `protected override ToolStripItem CreateDefaultItem(string text, IImage image, EventHandler onClick)` | A menu drop-down creates a `ToolStripMenuItem`, or a `ToolStripSeparator` for the text `"-"`, as in Windows Forms. |
 
 #### `ToolStripGripDisplayStyle`
 
@@ -10416,8 +10490,13 @@ Implements `IEnumerable`, `IEnumerable<ToolStripItem>`, `IReadOnlyCollection<Too
 | `Count` | `int Count { get; }` | The number of items, including invisible ones. |
 | `Item` | `ToolStripItem this[int index] { get; }` | The item at `index`. |
 | `Item` | `ToolStripItem this[string key] { get; }` | The first item whose `Name` is `key` (ignoring case), or `null` when there is none. |
+| `AddRange` | `void AddRange(ToolStripItemCollection items)` | Moves every item of `items` here, in order, with a single change notification. |
 | `AddRange` | `void AddRange(params ToolStripItem[] items)` | Appends several items with a single change notification. |
-| `Add` | `void Add(ToolStripItem item)` | Appends an item. |
+| `Add` | `ToolStripItem Add(IImage image)` | Appends the owning strip's default item showing `image` and returns it (see `Add`). |
+| `Add` | `ToolStripItem Add(string text)` | Appends the owning strip's default item with caption `text` and returns it (see `Add`). |
+| `Add` | `ToolStripItem Add(string text, IImage image)` | Appends the owning strip's default item with a caption and an icon and returns it (see `Add`). |
+| `Add` | `ToolStripItem Add(string text, IImage image, EventHandler onClick)` | Appends the item the owning strip creates by default and returns it, as Windows Forms does: a `ToolStripButton` on a `ToolStrip` or a plain `ToolStripDropDown`, a `ToolStripMenuItem` on a `MenuStrip`, a `ContextMenuStrip` or a menu item's drop-down, a `ToolStripStatusLabel` on a `StatusStrip`; the text `"-"` makes a `ToolStripSeparator` everywhere. A collection that belongs to no strip creates a button. |
+| `Add` | `int Add(ToolStripItem item)` | Appends an item and returns its index. |
 | `Clear` | `void Clear()` | Removes all items. |
 | `ContainsKey` | `bool ContainsKey(string key)` | Whether an item is named `key` (ignoring case). |
 | `Contains` | `bool Contains(ToolStripItem item)` | Whether `item` is in the collection. |
@@ -10730,6 +10809,7 @@ Inherits `ToolStripLabel`. Implements `IBindableComponent`.
 | --- | --- | --- |
 | `ToolStripStatusLabel` | `ToolStripStatusLabel()` | Creates an empty status label. |
 | `ToolStripStatusLabel` | `ToolStripStatusLabel(string text)` | Creates a status label with the given caption. |
+| `ToolStripStatusLabel` | `ToolStripStatusLabel(string text, IImage image, EventHandler onClick)` | Creates a status label with a caption, an icon and a `Click` handler, as Windows Forms does. |
 | `BorderSides` | `ToolStripStatusLabelBorderSides BorderSides { get; set; }` | Which edges carry a border; `None` for none. |
 | `BorderStyle` | `Border3DStyle BorderStyle { get; set; }` | How the edges in `BorderSides` are drawn. Defaults to `Flat`. |
 | `LiveSetting` | `AutomationLiveSetting LiveSetting { get; set; }` | Whether a screen reader announces the panel's new text when it changes, and how urgently — the live region a status bar is for. `Off` by default. The hosting `StatusStrip` makes the announcement. |
@@ -10862,7 +10942,7 @@ The icon in a tip's or a tray balloon's title row, as in WinForms.
 
 An owner-drawn slider: a themed groove with an accent-filled portion and thumb, plus optional tick marks every `TickFrequency` values. Clicking the track pages toward the click, dragging the thumb scrubs with live `ValueChanged` notifications, and the keyboard follows the native trackbar: arrows step by `SmallChange` (Left/Up toward the minimum), PageUp/PageDown by `LargeChange`, Home/End jump to the ends.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -10897,7 +10977,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
 
 An owner-drawn TreeView × ListView hybrid painted in the native theme: the first column renders an expandable `TreeNode` hierarchy (indent, expand/collapse glyphs, optional check boxes and per-node icons from an `ImageList`), the remaining columns render per-node text produced by reflection-free `TextSelector`s under a ListView-style header row. Selection is full-row; expand/collapse, checking and keyboard navigation behave exactly like `TreeView`. The expanded part of the tree is flattened into a list of visible rows and painting is virtualized to the rows intersecting the client area, so it stays cheap for very large trees.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -11105,7 +11185,7 @@ The state a node is painted in, as flags; see `State`.
 
 An owner-drawn tree view painted in the native theme: hierarchical `TreeNode`s with expand/collapse glyphs, optional connector lines, per-node icons from an `ImageList`, optional check boxes, single selection and wheel/keyboard scrolling. The expanded part of the tree is flattened into a list of visible rows and painting is virtualized to the rows intersecting the client area, so it stays cheap for very large trees.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -11299,7 +11379,7 @@ What happens to an exception that escapes an event handler on the UI thread, set
 
 The spinner-field engine behind `NumericUpDown` and `DomainUpDown`: a hosted native `TextBox` fills the field, and the owner-drawn surface paints the themed up/down button column at the right edge. Clicking a button steps once; holding it autorepeats (500 ms initial delay, then every 50 ms); the Up/Down keys step as well, unless `InterceptArrowKeys` is off. `UpDownAlign` moves the button column to the left edge; `ReadOnly`, `TextAlign` and `BorderStyle` go to the native editor, so every backend shows them its own way.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -11332,7 +11412,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
 
 The base of a reusable piece of UI that is designed like a form: a `Panel` with its own `InitializeComponent` in a `.Designer.cs`, placed on forms like any control. Derive from it, design it in the NativeForms Designer, and other forms show it with its own design. It is not in the toolbox itself; the project's user controls are.
 
-Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -11362,7 +11442,7 @@ public partial class AddressBox : UserControl {
 
 A vertical `ScrollBar`: arrows at the top and bottom ends, the thumb travels along the y-axis.
 
-Inherits `ScrollBar`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `ScrollBar`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -11409,7 +11489,7 @@ A file whose content is produced on demand rather than read from an existing pat
 
 Hosts the platform's own browser engine as a child control — WebView2 on Windows, WebKitGTK on GTK, WKWebView on macOS — for showing http(s) or local `file:///` pages inside a form.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -11566,7 +11646,7 @@ Inherits `Exception`. Implements `ISerializable`.
 
 A zoomable, pannable viewport. Displays an `Image` (and/or host-drawn `PaintContent`) scaled by `Zoom` and offset by a pan the user drives with a left-drag; the mouse wheel zooms about the cursor. `FitToWindow` and `ActualSize` frame the content, and optional `ShowRulers` draw tick bands along the top and left (drawn by `Ruler`). The working surface for an image editor and a document / media viewport.
 
-Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`.
+Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -11736,6 +11816,7 @@ Everything a backend needs to show a native file, save or folder dialog — the 
 | `InitialDirectory` | `string InitialDirectory { get; init; }` | The directory the dialog starts in; empty picks the platform default. |
 | `Kind` | `FileDialogKind Kind { get; init; }` | Which dialog to present. |
 | `Multiselect` | `bool Multiselect { get; init; }` | Whether the user may pick several files (or, for a folder dialog, folders) at once. |
+| `Owner` | `IWindowPeer Owner { get; init; }` | The window the dialog opens over and blocks, or `null` for none (`ShowDialog`). |
 | `ReadOnlyCheckedChanged` | `Action<bool> ReadOnlyCheckedChanged { get; init; }` | Called before a confirmed dialog returns with whether its "open as read-only" box was ticked. |
 | `RootFolder` | `string RootFolder { get; init; }` | The folder a folder dialog's tree is rooted at (the legacy Win32 browser), or null for the desktop. |
 | `Title` | `string Title { get; init; }` | The title-bar caption; empty picks the platform default. |
@@ -12031,7 +12112,7 @@ A platform toolkit binding. One implementation exists per windowing system (Win3
 | `OpenUri` | `bool OpenUri(string uri)` | Hands an absolute URI — a web address, a `file:` URI of a document, a `mailto:` link — to whatever the desktop opens it with (the browser, the help viewer, the mail client) and returns whether the platform accepted it. The seam behind `ShowHelp`. The default declines, so a backend opts in by overriding rather than being broken by a new member. |
 | `Post` | `void Post(Action action)` | Queues `action` for execution on the UI thread the message loop runs on and returns immediately. Safe to call from any thread; the loop executes queued work in posting order. The seam behind `BeginInvoke` and the toolkit's `SynchronizationContext`. |
 | `Quit` | `void Quit()` | Requests that the running message loop exit. |
-| `Run` | `void Run(IWindowPeer mainWindow)` | Enters the platform message loop and blocks until the main window closes or `Quit` is called. Must be invoked on the thread that created the widgets. |
+| `Run` | `void Run(IWindowPeer mainWindow)` | Enters the platform message loop and blocks until `Quit` is called; the core calls it when the running `ApplicationContext` ends. `mainWindow` is the main form's window, already shown, or null for a loop without a form. Must be invoked on the thread that created the widgets. |
 | `SampleScreenPixel` | `Color SampleScreenPixel(Point screen)` | Reads the on-screen colour at a screen point — the eyedropper's source. Returns `Empty` when the platform cannot sample the screen (Wayland forbids reading other surfaces, the placeholder backends do not implement it), so a caller falls back gracefully. |
 | `SendKeys` | `bool SendKeys(ReadOnlySpan<KeyStroke> strokes)` | Synthesizes key strokes as if the user typed them, into whichever window has the keyboard focus — the seam behind `SendKeys`. Returns whether the platform did; the default declines, and the core delivers the keys to the focused control of the active form itself. |
 | `SetApplicationAppearance` | `void SetApplicationAppearance(bool? dark)` | Requests dark or light native chrome for an explicit application theme. A null value restores the desktop appearance. |

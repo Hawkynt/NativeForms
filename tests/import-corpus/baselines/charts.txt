@@ -15563,7 +15563,6 @@ ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | ti
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.Designer.cs | title1.Text | Mapped | 1
-ChartFeatures/InteractiveCharting/Selection/Selection/Selection.cs | CS1503 | NeedsAttention | 2
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.cs | ChartElementType | Adjusted | 8
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.cs | ChartElementType.DataPoint | Adjusted | 2
 ChartFeatures/InteractiveCharting/Selection/Selection/Selection.cs | ChartElementType.DataPointLabel | Adjusted | 1

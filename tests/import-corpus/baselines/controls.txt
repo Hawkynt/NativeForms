@@ -118,7 +118,6 @@ Buttons.Designer.cs | this.toolTip1.IsBalloon | Mapped | 1
 Buttons.cs | CS0103 | NeedsAttention | 2
 Buttons.cs | CS0117 | NeedsAttention | 1
 Buttons.cs | CS0246 | NeedsAttention | 2
-Buttons.cs | CS1501 | NeedsAttention | 1
 Buttons.cs | DesignerCategory | Adjusted | 1
 Calendar.Designer.cs | Button.Anchor | Convert | 4
 Calendar.Designer.cs | Button.Click | Same | 4
@@ -1365,7 +1364,7 @@ DataGridViewInVirtualModeTest.Designer.cs | this.personNameColumn | Adjusted | 1
 DataGridViewInVirtualModeTest.Designer.cs | this.personNameColumn.HeaderText | Mapped | 1
 DataGridViewInVirtualModeTest.Designer.cs | this.personNameColumn.Name | Mapped | 1
 DataGridViewInVirtualModeTest.cs | CS0246 | NeedsAttention | 4
-DataGridViewInVirtualModeTest.cs | CS1061 | NeedsAttention | 4
+DataGridViewInVirtualModeTest.cs | CS1061 | NeedsAttention | 3
 DataGridViewInVirtualModeTest.cs | DesignerCategory | Adjusted | 1
 DataGridViewTest.Designer.cs | Button.Anchor | Convert | 2
 DataGridViewTest.Designer.cs | Button.AutoSize | Same | 2
@@ -1864,7 +1863,6 @@ Dialogs.ExposedClientGuidMetadata.cs | CS0246 | NeedsAttention | 2
 Dialogs.ExposedClientGuidMetadata.cs | TypeConverter | NeedsAttention | 1
 Dialogs.cs | CS0103 | NeedsAttention | 1
 Dialogs.cs | CS0246 | NeedsAttention | 20
-Dialogs.cs | CS1501 | NeedsAttention | 3
 Dialogs.cs | DesignerCategory | Adjusted | 1
 Dialogs.cs | SelectedObject | NeedsAttention | 4
 Dialogs.resx | OpenDialog | Adjusted | 1
@@ -2282,7 +2280,6 @@ FormBorderStyles.cs | DesignerCategory | Adjusted | 1
 FormBorderStyles.cs | FormBorderStyle.SizableToolWindow | Adjusted | 1
 FormOwnerTestForm.cs | CS0103 | NeedsAttention | 7
 FormOwnerTestForm.cs | CS0246 | NeedsAttention | 2
-FormOwnerTestForm.cs | CS1501 | NeedsAttention | 1
 FormOwnerTestForm.cs | DesignerCategory | Adjusted | 1
 FormShowInTaskbar.cs | CS0103 | NeedsAttention | 1
 FormShowInTaskbar.cs | CS0123 | NeedsAttention | 1

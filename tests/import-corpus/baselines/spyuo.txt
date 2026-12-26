@@ -407,7 +407,6 @@ Exe/Display.cs | CS0030 | NeedsAttention | 8
 Exe/Display.cs | CS0103 | NeedsAttention | 1
 Exe/Display.cs | CS0426 | NeedsAttention | 2
 Exe/Display.cs | CS1061 | NeedsAttention | 3
-Exe/Display.cs | CS1501 | NeedsAttention | 1
 Exe/Display.cs | CS1503 | NeedsAttention | 1
 Exe/Display.cs | Display | Adjusted | 1
 Exe/Display.cs | System.Windows.Forms | Adjusted | 1

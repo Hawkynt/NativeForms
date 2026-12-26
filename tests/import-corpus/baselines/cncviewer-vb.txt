@@ -194,7 +194,6 @@ BasicNCViewer/MG_BasicViewer.cs | CS0246 | NeedsAttention | 44
 BasicNCViewer/MG_BasicViewer.cs | CS0535 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0664 | NeedsAttention | 2
 BasicNCViewer/MG_BasicViewer.cs | CS1061 | NeedsAttention | 9
-BasicNCViewer/MG_BasicViewer.cs | CS1501 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS1503 | NeedsAttention | 5
 BasicNCViewer/MG_BasicViewer.cs | CS1729 | NeedsAttention | 5
 BasicNCViewer/MG_BasicViewer.cs | CS8119 | NeedsAttention | 1
