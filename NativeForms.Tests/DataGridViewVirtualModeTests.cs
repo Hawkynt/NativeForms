@@ -157,4 +157,23 @@ internal sealed class DataGridViewVirtualModeTests {
       Assert.That(grid.Rows[4].Cells[0].Value, Is.EqualTo("R4"));
     });
   }
+
+  [Test]
+  public void A_million_row_virtual_grid_keeps_the_texts_of_a_window_not_of_every_row() {
+    var grid = MakeGrid(out _, out var canvas);
+    var row = new Row("R");
+    grid.VirtualRowCount = 1_000_000;
+    grid.VirtualMode = true;
+    grid.RetrieveVirtualRow += (_, e) => e.Item = row;
+    grid.TopRow = 500_000;
+    var graphics = new NullGraphics();
+
+    var before = GC.GetAllocatedBytesForCurrentThread();
+    canvas.RaisePaint(graphics);
+    grid.TopRow = 900_000;
+    canvas.RaisePaint(graphics);
+    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+
+    Assert.That(bytes, Is.LessThan(256 * 1024), $"{bytes} bytes for two screens of a million-row grid");
+  }
 }

@@ -1529,13 +1529,19 @@ public partial class DataGridView : OwnerDrawnControl {
       return this.ComputeDisplayText(column, item, modelIndex);
 
     var count = this.RowSourceCount;
-    var cache = column.DisplayTextCache;
-    if (cache is null || cache.Length != count)
-      column.DisplayTextCache = cache = count > 0 ? new string?[count] : [];
+    if ((uint)modelIndex >= (uint)count)
+      return this.ComputeDisplayText(column, item, modelIndex);
 
-    return (uint)modelIndex < (uint)cache.Length
-        ? cache[modelIndex] ??= this.ComputeDisplayText(column, item, modelIndex)
-        : this.ComputeDisplayText(column, item, modelIndex);
+    var cache = column.DisplayTextCache;
+    if (cache is null || cache.RowCount != count)
+      column.DisplayTextCache = cache = new(count);
+
+    if (cache.Get(modelIndex) is { } cached)
+      return cached;
+
+    var text = this.ComputeDisplayText(column, item, modelIndex);
+    cache.Set(modelIndex, text);
+    return text;
   }
 
   /// <summary>Builds the text a cell displays: the display-text override, else — for a set-valued
@@ -1623,8 +1629,7 @@ public partial class DataGridView : OwnerDrawnControl {
   private void InvalidateDisplayText(int modelIndex) {
     var columns = _columns;
     for (var i = 0; i < columns.Count; ++i)
-      if (columns[i].DisplayTextCache is { } cache && (uint)modelIndex < (uint)cache.Length)
-        cache[modelIndex] = null;
+      columns[i].DisplayTextCache?.Clear(modelIndex);
   }
 
   /// <summary>The text an editor seeds from: the raw <see cref="DataGridViewColumn.ValueSelector"/>
