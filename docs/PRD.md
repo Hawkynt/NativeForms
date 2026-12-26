@@ -3819,6 +3819,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       constructors of `Font` with a unit keep family, size and style. `GetCellAscent`, `GetCellDescent`, `Families`
       and `GetFamilies` stay unsupported until the backends report face metrics and installed families
       (`WinFormsFontCompatTests`, `WinFormsDrawingConversionTests`).
+- [x] Custom dash patterns in the compatibility package (#768): `Pen.DashPattern` (setting it makes the style
+      `DashStyle.Custom`, the toolkit's value for a pattern the caller cuts itself; reading it gives a copy, a
+      predefined style's lengths, or nothing for a solid pen), `DashOffset` and `DashCap` (kept; dashes end flat).
+      Every stroke of a custom pen (lines, polylines, rectangles, ellipses, arcs, pies, curves, Beziers, paths) is cut
+      into solid lines in multiples of the width, from the offset, the phase running on across corners; a surface
+      handed `Custom` draws solid (`WinFormsDashPatternTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),

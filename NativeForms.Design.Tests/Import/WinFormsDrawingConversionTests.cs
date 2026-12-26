@@ -467,6 +467,33 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_ACustomDashPattern_Then_ItConvertsAndDrawsTheDashes() {
+    const string dashed = """
+      using System.Drawing;
+      using System.Drawing.Drawing2D;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public void Dashed(object sender, PaintEventArgs e) {
+          using var pen = new Pen(Color.Black, 1) { DashStyle = DashStyle.Custom, DashPattern = new[] { 2f, 2f }, DashOffset = 0f };
+          e.Graphics.DrawLine(pen, 0, 0, 7, 0);
+        }
+      }
+      """;
+    var result = Convert(dashed, designer: null);
+    var form = Run(result.Files);
+    var surface = new Recording();
+
+    form.GetType().GetMethod("Dashed")!.Invoke(form, [form, new PaintEventArgs(surface, new(0, 0, 200, 100))]);
+
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Sketch.cs"], Does.Contain("global::Hawkynt.NativeForms.Drawing.DashStyle.Custom"));
+      Assert.That(result.Files["Sketch.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(surface.Calls, Is.EqualTo(new[] { "line Black 0,0 2,0 1", "line Black 4,0 6,0 1" }), string.Join("\n", surface.Calls));
+    });
+  }
+
+  [Test]
   public void Given_UnsupportedGdiPlusMembers_Then_TheMethodIsKeptAndReportedWithFileAndLine() {
     var result = Convert(Code);
     var code = result.Files["Sketch.cs"];

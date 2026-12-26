@@ -490,7 +490,7 @@ public sealed class Graphics : IDisposable {
   public void DrawRectangle(Pen pen, RectangleF rect) {
     ArgumentNullException.ThrowIfNull(pen);
     if (!_transform.IsAxisAligned || pen.DashStyle != DashStyle.Solid) {
-      _surface.DrawPolygon(pen.Ink, this.Corners(rect), this.Stroke(pen), pen.DashStyle);
+      this.StrokeLines(pen, this.Corners(rect), this.Stroke(pen), closed: true);
       return;
     }
 
@@ -528,7 +528,10 @@ public sealed class Graphics : IDisposable {
     ArgumentNullException.ThrowIfNull(pen);
     var a = this.DevicePoint(x1, y1);
     var b = this.DevicePoint(x2, y2);
-    _surface.DrawLine(pen.Ink, a.X, a.Y, b.X, b.Y, this.Stroke(pen), pen.DashStyle);
+    if (pen.CustomPattern.IsEmpty)
+      _surface.DrawLine(pen.Ink, a.X, a.Y, b.X, b.Y, this.Stroke(pen), pen.DashStyle);
+    else
+      this.StrokeLines(pen, [a, b], this.Stroke(pen), closed: false);
   }
 
   /// <summary>Draws a line.</summary>
@@ -543,25 +546,25 @@ public sealed class Graphics : IDisposable {
   /// <summary>Draws connected lines through the points.</summary>
   public void DrawLines(Pen pen, params PointF[] points) {
     ArgumentNullException.ThrowIfNull(pen);
-    _surface.DrawPolyline(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+    this.StrokeLines(pen, this.DevicePoints(points), this.Stroke(pen), closed: false);
   }
 
   /// <summary>Draws connected lines through the points.</summary>
   public void DrawLines(Pen pen, params Point[] points) {
     ArgumentNullException.ThrowIfNull(pen);
-    _surface.DrawPolyline(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+    this.StrokeLines(pen, this.DevicePoints(points), this.Stroke(pen), closed: false);
   }
 
   /// <summary>Strokes the closed polygon through the points.</summary>
   public void DrawPolygon(Pen pen, params PointF[] points) {
     ArgumentNullException.ThrowIfNull(pen);
-    _surface.DrawPolygon(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+    this.StrokeLines(pen, this.DevicePoints(points), this.Stroke(pen), closed: true);
   }
 
   /// <summary>Strokes the closed polygon through the points.</summary>
   public void DrawPolygon(Pen pen, params Point[] points) {
     ArgumentNullException.ThrowIfNull(pen);
-    _surface.DrawPolygon(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+    this.StrokeLines(pen, this.DevicePoints(points), this.Stroke(pen), closed: true);
   }
 
   /// <summary>Fills the polygon through the points by the alternate rule, as GDI+ does by default.</summary>
@@ -617,7 +620,7 @@ public sealed class Graphics : IDisposable {
 
     var points = this.Scratch();
     Geometry.AppendEllipse(points, rect);
-    _surface.DrawPolygon(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+    this.StrokeLines(pen, this.DevicePoints(points), this.Stroke(pen), closed: true);
   }
 
   /// <summary>Strokes the ellipse inscribed in the rectangle.</summary>
@@ -634,7 +637,7 @@ public sealed class Graphics : IDisposable {
     ArgumentNullException.ThrowIfNull(pen);
     var points = this.Scratch();
     Geometry.AppendArc(points, rect, startAngle, sweepAngle);
-    _surface.DrawPolyline(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+    this.StrokeLines(pen, this.DevicePoints(points), this.Stroke(pen), closed: false);
   }
 
   /// <summary>Strokes an arc.</summary>
@@ -651,7 +654,7 @@ public sealed class Graphics : IDisposable {
     ArgumentNullException.ThrowIfNull(pen);
     var points = this.Scratch();
     Geometry.AppendRoundedRectangle(points, new(rect.X, rect.Y, rect.Width + 1, rect.Height + 1), radius);
-    _surface.DrawPolygon(pen.Ink, this.DevicePoints(points), this.Stroke(pen), pen.DashStyle);
+    this.StrokeLines(pen, this.DevicePoints(points), this.Stroke(pen), closed: true);
   }
 
   /// <summary>Strokes a rectangle with rounded corners.</summary>
@@ -671,7 +674,7 @@ public sealed class Graphics : IDisposable {
   /// <summary>Strokes a pie slice: the arc and the two radii.</summary>
   public void DrawPie(Pen pen, RectangleF rect, float startAngle, float sweepAngle) {
     ArgumentNullException.ThrowIfNull(pen);
-    _surface.DrawPolygon(pen.Ink, this.DevicePoints(this.Pie(rect, startAngle, sweepAngle)), this.Stroke(pen), pen.DashStyle);
+    this.StrokeLines(pen, this.DevicePoints(this.Pie(rect, startAngle, sweepAngle)), this.Stroke(pen), closed: true);
   }
 
   /// <summary>Strokes a pie slice.</summary>
@@ -710,6 +713,13 @@ public sealed class Graphics : IDisposable {
   /// <summary>Draws a cubic Bezier curve.</summary>
   public void DrawBezier(Pen pen, PointF pt1, PointF pt2, PointF pt3, PointF pt4) {
     ArgumentNullException.ThrowIfNull(pen);
+    if (!pen.CustomPattern.IsEmpty) {
+      var flat = this.Scratch();
+      flat.Add(pt1);
+      Geometry.AppendBezier(flat, pt1, pt2, pt3, pt4);
+      this.StrokeLines(pen, this.DevicePoints(flat), this.Stroke(pen), closed: false);
+      return;
+    }
     _surface.DrawBezier(pen.Ink, this.DevicePoint(pt1.X, pt1.Y), this.DevicePoint(pt2.X, pt2.Y), this.DevicePoint(pt3.X, pt3.Y),
       this.DevicePoint(pt4.X, pt4.Y), this.Stroke(pen), pen.DashStyle);
   }
@@ -730,7 +740,7 @@ public sealed class Graphics : IDisposable {
       flat.Add(points[0]);
     for (var i = 1; i + 2 < points.Length; i += 3)
       Geometry.AppendBezier(flat, points[i - 1], points[i], points[i + 1], points[i + 2]);
-    _surface.DrawPolyline(pen.Ink, this.DevicePoints(flat), this.Stroke(pen), pen.DashStyle);
+    this.StrokeLines(pen, this.DevicePoints(flat), this.Stroke(pen), closed: false);
   }
 
   /// <summary>Draws connected Bezier curves: a start point, then three points per curve.</summary>
@@ -741,7 +751,7 @@ public sealed class Graphics : IDisposable {
     ArgumentNullException.ThrowIfNull(pen);
     var flat = this.Scratch();
     Geometry.AppendCardinal(flat, points, tension, closed: false);
-    _surface.DrawPolyline(pen.Ink, this.DevicePoints(flat), this.Stroke(pen), pen.DashStyle);
+    this.StrokeLines(pen, this.DevicePoints(flat), this.Stroke(pen), closed: false);
   }
 
   /// <summary>Draws a cardinal spline through the points.</summary>
@@ -752,7 +762,7 @@ public sealed class Graphics : IDisposable {
     ArgumentNullException.ThrowIfNull(pen);
     var flat = this.Scratch();
     Geometry.AppendCardinal(flat, points, 0.5f, closed: true);
-    _surface.DrawPolygon(pen.Ink, this.DevicePoints(flat), this.Stroke(pen), pen.DashStyle);
+    this.StrokeLines(pen, this.DevicePoints(flat), this.Stroke(pen), closed: true);
   }
 
   /// <summary>Draws a closed cardinal spline through the points.</summary>
@@ -778,9 +788,9 @@ public sealed class Graphics : IDisposable {
       var (start, count, closed) = path.Figure(f);
       var points = this.DevicePoints(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(path.Points).Slice(start, count));
       if (closed)
-        _surface.DrawPolygon(pen.Ink, points, width, pen.DashStyle);
+        this.StrokeLines(pen, points, width, closed: true);
       else
-        _surface.DrawPolyline(pen.Ink, points, width, pen.DashStyle);
+        this.StrokeLines(pen, points, width, closed: false);
     }
   }
 
@@ -1237,6 +1247,62 @@ public sealed class Graphics : IDisposable {
   }
 
   private int Stroke(Pen pen) => Math.Max(1, Round(pen.Width * _transform.LineScale));
+
+  /// <summary>
+  /// Strokes the device points as connected lines (closed back to the first): through the surface in the pen's
+  /// style, or, for a custom pattern, cut here into solid dashes whose phase runs on across the corners.
+  /// </summary>
+  private void StrokeLines(Pen pen, ReadOnlySpan<Point> points, int width, bool closed) {
+    var pattern = pen.CustomPattern;
+    if (pattern.IsEmpty) {
+      if (closed)
+        _surface.DrawPolygon(pen.Ink, points, width, pen.DashStyle);
+      else
+        _surface.DrawPolyline(pen.Ink, points, width, pen.DashStyle);
+      return;
+    }
+    if (points.Length < 2)
+      return;
+
+    // GDI+ measures the pattern in widths of at least one pixel and starts it DashOffset widths in.
+    var unit = Math.Max(1f, width);
+    var total = 0f;
+    foreach (var length in pattern)
+      total += length;
+    var index = 0;
+    var into = ((pen.DashOffset % total) + total) % total;
+    while (into >= pattern[index]) {
+      into -= pattern[index];
+      index = (index + 1) % pattern.Length;
+    }
+    var left = (double)(pattern[index] - into) * unit;
+
+    var segments = closed ? points.Length : points.Length - 1;
+    for (var i = 0; i < segments; ++i) {
+      var a = points[i];
+      var b = points[(i + 1) % points.Length];
+      double dx = b.X - a.X, dy = b.Y - a.Y;
+      var length = Math.Sqrt((dx * dx) + (dy * dy));
+      if (length <= 0)
+        continue;
+
+      dx /= length;
+      dy /= length;
+      for (var position = 0.0; position < length;) {
+        var step = Math.Min(left, length - position);
+        if ((index & 1) == 0)
+          _surface.DrawLine(pen.Ink, (int)Math.Round(a.X + (dx * position)), (int)Math.Round(a.Y + (dy * position)),
+            (int)Math.Round(a.X + (dx * (position + step))), (int)Math.Round(a.Y + (dy * (position + step))), width);
+        position += step;
+        left -= step;
+        if (left > 1e-9)
+          continue;
+
+        index = (index + 1) % pattern.Length;
+        left = (double)pattern[index] * unit;
+      }
+    }
+  }
 
   private Span<Point> Buffer(int count) {
     if (_buffer.Length < count)

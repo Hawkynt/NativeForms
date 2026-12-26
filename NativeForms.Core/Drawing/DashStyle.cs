@@ -21,4 +21,10 @@ public enum DashStyle {
 
   /// <summary>A dash and two dots, repeated.</summary>
   DashDotDot,
+
+  /// <summary>
+  /// A pattern of the caller's own, as GDI+'s <c>DashStyle.Custom</c>: the caller cuts the stroke into dashes itself
+  /// (the compatibility package's <c>Pen.DashPattern</c>); a surface handed it draws the line solid.
+  /// </summary>
+  Custom,
 }
