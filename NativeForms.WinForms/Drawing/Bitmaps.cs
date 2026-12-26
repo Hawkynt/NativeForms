@@ -27,4 +27,46 @@ public static class Bitmaps {
     ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
     return BackendRegistry.Resolve().CreateBitmapSurface(width, height, background);
   }
+
+  /// <summary>
+  /// A bitmap of <paramref name="image"/>'s size with the image drawn on it, as GDI+'s <c>new Bitmap(image)</c>: a
+  /// copy that can be drawn on and set pixel by pixel. The bitmap is opaque, so transparent parts of the image
+  /// come out white.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="image"/> is <see langword="null"/>.</exception>
+  /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+  public static IBitmapSurface Create(IImage image) {
+    ArgumentNullException.ThrowIfNull(image);
+    return Create(image, image.Width, image.Height);
+  }
+
+  /// <summary>A bitmap of <paramref name="size"/> with <paramref name="original"/> drawn scaled onto it, as GDI+'s <c>new Bitmap(image, size)</c>.</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="original"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentOutOfRangeException">A side is zero or negative.</exception>
+  /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+  public static IBitmapSurface Create(IImage original, Size size) => Create(original, size.Width, size.Height);
+
+  /// <summary>A bitmap of <paramref name="width"/> × <paramref name="height"/> pixels with <paramref name="original"/> drawn scaled onto it, as GDI+'s <c>new Bitmap(image, width, height)</c>.</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="original"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentOutOfRangeException">A side is zero or negative.</exception>
+  /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+  public static IBitmapSurface Create(IImage original, int width, int height) {
+    ArgumentNullException.ThrowIfNull(original);
+    var bitmap = Create(width, height);
+    bitmap.Graphics.DrawImage(original, new Rectangle(0, 0, width, height), ImageScaling.Smooth);
+    return bitmap;
+  }
+
+  /// <summary>The image in the file, as GDI+'s <c>new Bitmap(filename)</c>; see <c>IImage.FromFile</c> of <see cref="ImageCompat"/>.</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="filename"/> is <see langword="null"/>.</exception>
+  /// <exception cref="FileNotFoundException">There is no such file.</exception>
+  /// <exception cref="OutOfMemoryException">The file is no image NativeForms reads, as GDI+ reports it.</exception>
+  /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+  public static IImage FromFile(string filename) => IImage.FromFile(filename);
+
+  /// <summary>The image the stream holds, as GDI+'s <c>new Bitmap(stream)</c>; see <c>IImage.FromStream</c> of <see cref="ImageCompat"/>.</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentException">The stream holds no image NativeForms reads.</exception>
+  /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+  public static IImage FromStream(Stream stream) => IImage.FromStream(stream);
 }

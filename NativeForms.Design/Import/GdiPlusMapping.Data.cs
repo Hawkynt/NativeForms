@@ -616,12 +616,21 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Image", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone); a member IImage lacks (Save) fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
+      Members = [
+        Ok("FromFile", "images"),
+        Ok("FromStream", "images"),
+        Ok("Clone", "images"),
+      ],
     },
     new("System.Drawing.Bitmap", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion; in drawing code `new Bitmap(width, height)` becomes the package's opaque off-screen `Bitmaps.Create(width, height)` for Graphics.FromImage. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion; `new Bitmap(width, height)` in drawing code and `new Bitmap(image[, size])` become the package's opaque off-screen `Bitmaps.Create`, `new Bitmap(file or stream)` the loaded image (`Bitmaps.FromFile`, `FromStream`). GetPixel reads any image; SetPixel sets one on an off-screen bitmap, as a loaded image never changes. A member IImage lacks (LockBits, Save) fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
+      Members = [
+        Ok("GetPixel", "images"),
+        Ok("SetPixel", "images"),
+      ],
     },
     new("System.Drawing.Icon", "Hawkynt.NativeForms.Drawing.IImage", "images") {
       Note = "The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.",

@@ -2147,7 +2147,7 @@ same way, and the project references the package only when converted drawing is 
 | --- | ---: | ---: | ---: | --- |
 | shapes | 13 | 34 | 19 | – |
 | text | 11 | 31 | 10 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection` |
-| images | 11 | 33 | 9 | – |
+| images | 11 | 38 | 9 | – |
 | transforms | 3 | 36 | 17 | `CoordinateSpace` |
 | clipping | 2 | 22 | 9 | – |
 | paths | 2 | 30 | 11 | – |
@@ -2330,10 +2330,10 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Imaging.ColorChannelFlag` → `Hawkynt.NativeForms.WinForms.Drawing.ColorChannelFlag`: Named only; SetOutputChannel has no counterpart.
   - mapped: every member
 
-- `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone); a member IImage lacks (Save) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member
 
-- `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; in drawing code `new Bitmap(width, height)` becomes the package's opaque off-screen `Bitmaps.Create(width, height)` for Graphics.FromImage. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; `new Bitmap(width, height)` in drawing code and `new Bitmap(image[, size])` become the package's opaque off-screen `Bitmaps.Create`, `new Bitmap(file or stream)` the loaded image (`Bitmaps.FromFile`, `FromStream`). GetPixel reads any image; SetPixel sets one on an off-screen bitmap, as a loaded image never changes. A member IImage lacks (LockBits, Save) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member
 
 - `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.

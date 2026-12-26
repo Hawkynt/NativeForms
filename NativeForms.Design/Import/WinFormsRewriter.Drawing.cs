@@ -122,6 +122,38 @@ internal sealed partial class WinFormsRewriter {
     this.UsesCompat = true;
   }
 
+  /// <summary>
+  /// <c>new Bitmap(…)</c> of a file, a stream or another image, as the package's <c>Bitmaps</c>: the loaded image, or
+  /// an off-screen bitmap with the image drawn on it; <see langword="null"/> for any other constructor.
+  /// </summary>
+  private ExpressionSyntax? BitmapCreation(ObjectCreationExpressionSyntax node, ObjectCreationExpressionSyntax result) {
+    if (designer || node.ArgumentList?.Arguments is not { Count: > 0 } original || result.ArgumentList?.Arguments is not { Count: > 0 } visited)
+      return null;
+    var type = model.GetTypeInfo(original[0].Expression).Type;
+    var method = type switch {
+      { SpecialType: SpecialType.System_String } when original.Count <= 2 => "FromFile",
+      _ when Derives(type, "System.IO.Stream") && original.Count <= 2 => "FromStream",
+      _ when Derives(type, "System.Drawing.Image") && original.Count <= 3 => "Create",
+      _ => null,
+    };
+    if (method is null)
+      return null;
+
+    // The flag of (string, bool) and (Stream, bool) asks for colour management, which NativeForms does not apply.
+    var arguments = method == "Create" ? string.Join(", ", visited) : visited[0].ToString();
+    this.Record(node, "Bitmap", method == "Create"
+      ? "Use Bitmaps.Create: an off-screen bitmap with the image drawn on it; transparent parts come out white."
+      : $"Use Bitmaps.{method}: the loaded image, which never changes; set pixels on a Bitmaps.Create copy.");
+    return ParseExpression($"global::{Shim}.Bitmaps.{method}({arguments})").WithTriviaFrom(node);
+
+    static bool Derives(ITypeSymbol? type, string name) {
+      for (var t = type; t is not null; t = t.BaseType)
+        if (t.ToDisplayString() == name)
+          return true;
+      return false;
+    }
+  }
+
   /// <summary><c>e.Graphics</c> as the package's Graphics: the handler's local, or a new one around the surface where there is none.</summary>
   private ExpressionSyntax? DrawingSurface(MemberAccessExpressionSyntax node) {
     if (!_drawing || !IsSurface(model, node))

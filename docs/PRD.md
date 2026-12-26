@@ -3772,6 +3772,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       imports the package's namespace where converted code uses one; the Win32 handle members (`FromHdc`,
       `FromHfont`, `FromLogFont`, `ToHfont`, `ToLogFont`) are out of scope and keep a drawing method under
       `#if WINFORMS_ORIGINAL` (`WinFormsFontCompatTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+ image members in the compatibility package (#768, `ImageCompat`, `Bitmaps`): `IImage.FromFile` and
+      `FromStream` (static extension members) decode PNG, BMP, JPEG, GIF, ICO, CUR, ANI and PCX in-house into the
+      backend's bitmap, an animated GIF or ANI into an `AnimatedImage`, and fail as GDI+ does (a missing file, an
+      unreadable one as `OutOfMemoryException`, an unreadable stream as `ArgumentException`); `Clone` copies the pixels,
+      an off-screen bitmap onto a new one; `GetPixel` reads a loaded image once and a bitmap on every call;
+      `SetPixel` sets a pixel of an off-screen bitmap and refuses a loaded image, which never changes. The importer
+      turns `new Bitmap(file or stream)` into `Bitmaps.FromFile`/`FromStream` and `new Bitmap(image[, size])` into an
+      off-screen `Bitmaps.Create(image[, size])` (`WinFormsImageCompatTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),
