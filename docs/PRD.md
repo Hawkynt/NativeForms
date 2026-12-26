@@ -4301,10 +4301,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       icon (`MemoryBmp` as PNG) and refuses a format without an encoder by name; `Icon.Save(stream)` an icon file;
       `RawFormat` is `MemoryBmp`. `ImageFormat` carries GDI+'s GUIDs and names (`WinFormsImageSaveTests`,
       `WinFormsDrawingConversionTests`).
+- [x] GDI+'s `BufferedGraphics` in the compatibility package (#768): `BufferedGraphicsManager.Current.Allocate(graphics,
+      rectangle)` gives an off-screen bitmap of the rectangle's size whose `Graphics` draws in the target's
+      coordinates; `Render()` and `Render(graphics)` draw it at the rectangle, and disposing releases it.
+      `MaximumBuffer` is kept and `Invalidate` does nothing, as no buffer is shared; the handle overloads are out of
+      scope (`WinFormsBufferedGraphicsTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ members that take or make a Win32 GDI handle are out of scope with their reason (#768, `GdiPlusMapping`):
       `Graphics.FromHdc`, `GetHdc`, `ReleaseHdc` and their `Internal` forms, `IDeviceContext`, `Brush.SetNativeBrush`,
       `Region.FromHrgn`/`GetHrgn`/`ReleaseHrgn`, `Image.FromHbitmap`, `Bitmap.GetHbitmap`/`GetHicon`/`FromHicon`/
-      `FromResource`, `Icon.Handle`/`FromHandle` and the font handles: each backend owns its native objects. A drawing
+      `FromResource`, `Icon.Handle`/`FromHandle`, `BufferedGraphics.Render(nint)`, `BufferedGraphicsContext.Allocate(nint,
+      Rectangle)` and the font handles: each backend owns its native objects. A drawing
       method using one stays under `#if WINFORMS_ORIGINAL` with the member named (`WinFormsMappingTests`).
 - [x] GDI+'s image animator in the compatibility package (#768, `ImageAnimator`): `CanAnimate` is true for an
       `AnimatedImage` of more than one frame; `Animate` raises the handler, with the image as the sender, each time

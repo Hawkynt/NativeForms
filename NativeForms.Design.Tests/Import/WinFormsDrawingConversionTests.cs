@@ -367,6 +367,43 @@ internal sealed class WinFormsDrawingConversionTests {
     """;
 
   [Test]
+  public void Given_APaintHandlerThatBuffersByHand_Then_ItConvertsAndRendersTheBufferOntoTheSurface() {
+    const string buffered = """
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public void Frame(object sender, PaintEventArgs e) {
+          using (var buffer = BufferedGraphicsManager.Current.Allocate(e.Graphics, new Rectangle(0, 0, 4, 4))) {
+            buffer.Graphics.Clear(Color.White);
+            buffer.Graphics.FillRectangle(Brushes.Red, 1, 1, 2, 2);
+            buffer.Render(e.Graphics);
+          }
+        }
+      }
+      """;
+    var result = Convert(buffered, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    var surface = new Recording();
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    try {
+      form.GetType().GetMethod("Frame")!.Invoke(form, [form, new PaintEventArgs(surface, new(0, 0, 200, 100))]);
+    } finally {
+      BackendRegistry.Clear();
+    }
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.BufferedGraphicsManager.Current.Allocate("), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(surface.Images, Has.Count.EqualTo(1), "the buffer is drawn onto the paint surface once");
+    });
+  }
+
+  [Test]
   public void Given_CreateGraphics_Then_TheControlsGraphicsIsWrappedInThePackagesGraphicsAndBuilds() {
     var result = Convert(Created, designer: null);
     var code = result.Files["Sketch.cs"];

@@ -446,7 +446,8 @@ internal static partial class WinFormsApiCoverage {
       return "reversible drawing straight onto the screen outside any window; Wayland and macOS give no client the screen, so draw the rubber band on the control's own canvas";
     // The Internal handle members and SetNativeBrush are hidden from the reference pack, so the GDI+ table cannot list them.
     if (GdiPlusMapping.IsDrawingType(name) && (GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name) is { Note: GdiPlusMapping.Win32Handles }
-        || member.Name is "FromHdcInternal" or "FromHwndInternal" or "ReleaseHdcInternal" or "SetNativeBrush"))
+        || member.Name is "FromHdcInternal" or "FromHwndInternal" or "ReleaseHdcInternal" or "SetNativeBrush"
+        || name.StartsWith("System.Drawing.BufferedGraphics", StringComparison.Ordinal) && member is IMethodSymbol { Parameters: [{ Type.SpecialType: SpecialType.System_IntPtr }, ..] }))
       return "Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects";
     if (member.Name is "GetLifetimeService" or "InitializeLifetimeService" or "CreateObjRef")
       return "remoting, removed from .NET";

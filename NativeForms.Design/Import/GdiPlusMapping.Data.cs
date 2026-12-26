@@ -544,14 +544,27 @@ public sealed partial class GdiPlusMapping {
       Note = "Named only; SetOutputChannel has no counterpart.",
       AllMembers = true,
     },
-    new("System.Drawing.BufferedGraphics", null, "state") {
-      Note = "Every NativeForms surface is double-buffered already.",
+    new("System.Drawing.BufferedGraphics", "Hawkynt.NativeForms.WinForms.Drawing.BufferedGraphics", "state") {
+      Note = "An off-screen bitmap of the allocated rectangle, drawn in the target's coordinates and rendered onto the target; every NativeForms surface is double-buffered already.",
+      Members = [
+        Ok("Graphics", "state"),
+        Ok("Render", "state"),
+        Ok("Dispose", "state"),
+      ],
     },
-    new("System.Drawing.BufferedGraphicsContext", null, "state") {
-      Note = "Every NativeForms surface is double-buffered already.",
+    new("System.Drawing.BufferedGraphicsContext", "Hawkynt.NativeForms.WinForms.Drawing.BufferedGraphicsContext", "state") {
+      Note = "Allocates a buffer per call; MaximumBuffer is kept and Invalidate does nothing, as no buffer is shared.",
+      Members = [
+        Ok("Allocate", "state"),
+        Ok("MaximumBuffer", "state"),
+        Ok("Invalidate", "state"),
+        Ok("Dispose", "state"),
+      ],
     },
-    new("System.Drawing.BufferedGraphicsManager", null, "state") {
-      Note = "Every NativeForms surface is double-buffered already.",
+    new("System.Drawing.BufferedGraphicsManager", "Hawkynt.NativeForms.WinForms.Drawing.BufferedGraphicsManager", "state") {
+      Members = [
+        Ok("Current", "state"),
+      ],
     },
     new("System.Drawing.FontFamily", "Hawkynt.NativeForms.WinForms.Drawing.FontFamily", "text") {
       Note = "A family name, which converts to the name where the toolkit's font takes one (`new Font(family, 9f)`); the generic families are the platform's faces; every style is available, as the backend synthesises it; metrics are in design units of an em of 2048, the line spacing measured by the backend.",
