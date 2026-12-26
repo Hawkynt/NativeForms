@@ -3831,6 +3831,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Visual Basic `Exit Try`, the `Mid` statement and the `Error` statement convert (#620): a `goto` past the
       `try` (through `finally`), `StringType.MidStmtStr` and `ProjectData.CreateProjectError`, run to the same
       results (`VbConversionTests`; corpus `rct2launcher-vb`).
+- [x] Visual Basic 14 multi-line string literals convert (#620): a string spans line breaks and keeps them; one
+      never closed still ends at its line, so the lines after it read (`VbLexerTests`, `VbConversionTests`;
+      corpus `passbycode-vb`).
 - [x] Visual Basic application framework events (#620): `Startup` (command line, cancel), `Shutdown`,
       `UnhandledException` (`ExitApplication`), `StartupNextInstance` (the second start's command line over a
       named pipe, `BringToForeground`) and `NetworkAvailabilityChanged` are raised by the generated `Program.cs`

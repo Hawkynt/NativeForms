@@ -83,6 +83,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `New T With {.X = 1}`, `From {…}`, `New With {.Id = 1}`, array literals | object, collection and anonymous initializers, `new T[] {…}` |
 | `#1/2/2000#`, `&HFF`, `&B101`, `&O17`, `"x"c`, type suffixes | `new DateTime(…)`, hex, binary and decimal literals, `'x'`, C# suffixes or casts |
 | String functions (`Len`, `Mid`, `Left`, `UCase`, `InStr`, …), `vbCrLf`, `ControlChars` | `Microsoft.VisualBasic.Strings` calls, character and string literals |
+| String literal spanning lines (Visual Basic 14) | string literal with the same line breaks |
 | `MsgBox`, `MsgBoxStyle`, `MsgBoxResult` | `MessageBox.Show` with buttons and icon, `DialogResult` |
 | `My.Settings` | the imported settings class (`My Project/Settings.settings`) |
 | `My.Resources` | the generated resource accessor (`My Project/Resources.resx`) |

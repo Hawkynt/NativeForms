@@ -498,6 +498,16 @@ internal sealed class VbConversionTests {
   }
 
   [Test]
+  public void Multi_line_string_keeps_its_line_breaks() {
+    var (cs, report) = VbTestConverter.Convert("Public Module M\r\n    Public Function Run() As String\r\n        Return \"one\r\ntwo \"\"q\"\"\" & $\"{1}\r\n{2}\"\r\n    End Function\r\nEnd Module\r\n");
+
+    Assert.Multiple(() => {
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("one\r\ntwo \"q\"1\r\n2"));
+      Assert.That(report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
+  [Test]
   public void Error_statement_raises_the_visual_basic_runtime_error() {
     var (cs, report) = VbTestConverter.Convert("""
       Public Module M

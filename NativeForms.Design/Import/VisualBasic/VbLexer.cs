@@ -404,6 +404,9 @@ internal sealed class VbLexer {
     var value = new StringBuilder();
     var parts = interpolated ? new List<VbInterpolationPart>() : null;
     var terminated = false;
+    // Visual Basic 14 lets a string span lines; one never closed ends at its first line break, so the lines after it still read.
+    var lineBreak = -1;
+    var lineBreakValue = 0;
     while (_position < _text.Length) {
       var c = _text[_position];
       if (IsQuote(c)) {
@@ -430,10 +433,16 @@ internal sealed class VbLexer {
           continue;
         }
       }
-      if (IsLineBreak(c) && !interpolated)
-        break;
+      if (IsLineBreak(c) && !interpolated && lineBreak < 0) {
+        lineBreak = _position;
+        lineBreakValue = value.Length;
+      }
       value.Append(c);
       ++_position;
+    }
+    if (!terminated && lineBreak >= 0) {
+      _position = lineBreak;
+      value.Length = lineBreakValue;
     }
 
     if (interpolated) {
