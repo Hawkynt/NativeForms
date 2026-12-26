@@ -90,6 +90,8 @@ Inherits the common members of [`Control`](control.md).
 | `MeasureItem` | `EventHandler<MeasureItemEventArgs>`: answers one item's `ItemHeight` (and `ItemWidth`) in an `OwnerDrawVariable` list; asked once per item, while the list paints (or on a one-pixel off-screen surface when layout needs it first). Subscribing asks again for every item. |
 | `SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes — a Shift+click range is one event, not one per row. |
 
+A subclass reacts to the change by overriding `OnSelectedIndexChanged`, which lives on `ListControl` as in WinForms; calling the base raises `SelectedIndexChanged` here and then `SelectedValueChanged`, as in `ComboBox`.
+
 ### Methods
 
 | Method | Description |

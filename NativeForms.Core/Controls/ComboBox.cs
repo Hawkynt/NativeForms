@@ -399,9 +399,9 @@ public partial class ComboBox : ListControl {
 
   /// <summary>Raises <see cref="SelectedIndexChanged"/>.</summary>
   /// <remarks>Then <see cref="ListControl.SelectedValueChanged"/>, and a bound <see cref="BindingSource"/> moves along.</remarks>
-  protected virtual void OnSelectedIndexChanged(EventArgs e) {
+  protected override void OnSelectedIndexChanged(EventArgs e) {
     this.SelectedIndexChanged?.Invoke(this, e);
-    this.OnListSelectionChanged();
+    base.OnSelectedIndexChanged(e);
   }
 
   /// <inheritdoc/>
