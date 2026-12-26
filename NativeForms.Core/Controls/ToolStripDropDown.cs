@@ -1,3 +1,4 @@
+using Hawkynt.NativeForms.Drawing;
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.ComponentModel;
@@ -32,6 +33,19 @@ public class ToolStripDropDown : Component, IToolStrip {
   /// <summary>Whether <see cref="ToolStripManager.Merge(IToolStrip, IToolStrip)"/> may merge this drop-down's
   /// items. Defaults to <see langword="true"/>.</summary>
   public bool AllowMerge { get; set; } = true;
+
+  /// <summary>
+  /// The item <see cref="ToolStripItemCollection.Add(string?, IImage?, EventHandler?)"/> creates on this strip:
+  /// a <see cref="ToolStripButton"/>, or a <see cref="ToolStripSeparator"/> for the text <c>"-"</c>, as in Windows Forms.
+  /// </summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  protected internal virtual ToolStripItem CreateDefaultItem(string? text, IImage? image, EventHandler? onClick)
+    => IToolStrip.CreateButtonItem(text, image, onClick);
+
+  /// <inheritdoc/>
+  ToolStripItem IToolStrip.CreateDefaultItem(string? text, IImage? image, EventHandler? onClick) => this.CreateDefaultItem(text, image, onClick);
 
   /// <inheritdoc/>
   List<ToolStripManager.MergeRecord>? IToolStrip.MergeHistory { get; set; }

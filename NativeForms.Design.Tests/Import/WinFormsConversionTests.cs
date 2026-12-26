@@ -882,6 +882,48 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_the_item_collection_Add_overloads_Then_they_convert_and_compile() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["TrayMenu.cs"] = """
+        using System;
+        using System.Drawing;
+        using System.Windows.Forms;
+        class TrayMenu {
+          readonly ContextMenuStrip _menu = new ContextMenuStrip();
+          readonly ToolStrip _bar = new ToolStrip();
+
+          TrayMenu(Image icon) {
+            _menu.Items.Add("Open", icon, OnOpen);
+            _menu.Items.Add("-");
+            ToolStripItem exit = _menu.Items.Add("Exit", null, (s, e) => Application.Exit());
+            exit.Name = "exit";
+            int index = _bar.Items.Add(new ToolStripButton("Save"));
+            _bar.Items.Add(icon);
+            _bar.Items.Add("Print", icon);
+            var copy = new ContextMenuStrip();
+            copy.Items.AddRange(_menu.Items);
+            Console.WriteLine(index + copy.Items.Count);
+          }
+
+          void OnOpen(object sender, EventArgs e) { }
+        }
+
+        class PlainStrip : ToolStrip {
+          protected override ToolStripItem CreateDefaultItem(string text, Image image, EventHandler onClick)
+            => new ToolStripLabel(text);
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["TrayMenu.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("System.Windows.Forms"), code);
+      Assert.That(code, Does.Contain("_menu.Items.Add(\"Open\", icon, OnOpen);").And.Contain("copy.Items.AddRange(_menu.Items);"), code);
+      Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+    Compile(result.Files);
+  }
+
+  [Test]
   public void Application_thread_exception_handling_converts_onto_the_toolkit_and_compiles() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Program.cs"] = """

@@ -48,6 +48,11 @@ public class StatusStrip : ToolStripBase {
   /// <inheritdoc/>
   private protected override void OnAutoSizeSwitched() => this.GrowToContentHeight();
 
+  /// <summary>A status bar creates a <see cref="ToolStripStatusLabel"/>, or a <see cref="ToolStripSeparator"/> for the text <c>"-"</c>, as in Windows Forms.</summary>
+  /// <inheritdoc/>
+  protected internal override ToolStripItem CreateDefaultItem(string? text, IImage? image, EventHandler? onClick)
+    => text == "-" ? new ToolStripSeparator() : new ToolStripStatusLabel(text, image, onClick);
+
   /// <summary>Creates an empty status bar with the size grip shown.</summary>
   public StatusStrip() {
     this.AutoSize = true;

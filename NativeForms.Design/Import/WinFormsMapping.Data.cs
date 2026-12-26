@@ -1020,6 +1020,11 @@ public sealed partial class WinFormsMapping {
         ..Same("Items.Add", "Items.AddRange"),
       ],
     },
+    Base("System.Windows.Forms.Layout.ArrangedElementCollection", "System.Object", null),
+    Map("ToolStripItemCollection", "System.Windows.Forms.Layout.ArrangedElementCollection", "ToolStripItemCollection") with {
+      Properties = [..Same("Count")],
+      Methods = [..Same("Add", "AddRange", "Insert", "Remove", "RemoveAt", "RemoveByKey", "Clear", "Contains", "ContainsKey", "IndexOf", "IndexOfKey", "Find", "CopyTo")],
+    },
     Map("MenuStrip", "ToolStrip", "MenuStrip") with {
       Properties = [
         ..Same("MdiWindowListItem"),

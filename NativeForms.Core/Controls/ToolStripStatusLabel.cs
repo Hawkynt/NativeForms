@@ -1,3 +1,5 @@
+using Hawkynt.NativeForms.Drawing;
+
 namespace Hawkynt.NativeForms;
 
 /// <summary>
@@ -13,6 +15,16 @@ public class ToolStripStatusLabel : ToolStripLabel {
 
   /// <summary>Creates a status label with the given caption.</summary>
   public ToolStripStatusLabel(string text) => this.Text = text;
+
+  /// <summary>Creates a status label with a caption, an icon and a <see cref="ToolStripItem.Click"/> handler, as Windows Forms does.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  public ToolStripStatusLabel(string? text, IImage? image, EventHandler? onClick) {
+    this.Text = text ?? "";
+    this.Image = image;
+    this.Click += onClick;
+  }
 
   /// <summary>A status panel shows data (paths, names) and is never keyboard-navigated, so
   /// <c>&amp;</c> is shown as typed unless <see cref="ToolStripItem.UseMnemonic"/> is turned on.</summary>

@@ -20,6 +20,17 @@ public interface IToolStrip {
   /// <summary>Called after <paramref name="item"/> left <see cref="Items"/>.</summary>
   internal void OnItemRemoved(ToolStripItem item) { }
 
+  /// <summary>The item <see cref="ToolStripItemCollection.Add(string?, Drawing.IImage?, EventHandler?)"/> creates here.</summary>
+  internal ToolStripItem CreateDefaultItem(string? text, Drawing.IImage? image, EventHandler? onClick) => CreateButtonItem(text, image, onClick);
+
+  /// <summary>The default item of a tool strip: a <see cref="ToolStripButton"/>, or a separator for <c>"-"</c>.</summary>
+  internal static ToolStripItem CreateButtonItem(string? text, Drawing.IImage? image, EventHandler? onClick)
+    => text == "-" ? new ToolStripSeparator() : new ToolStripButton(text, image, onClick);
+
+  /// <summary>The default item of a menu: a <see cref="ToolStripMenuItem"/>, or a separator for <c>"-"</c>.</summary>
+  internal static ToolStripItem CreateMenuItem(string? text, Drawing.IImage? image, EventHandler? onClick)
+    => text == "-" ? new ToolStripSeparator() : new ToolStripMenuItem(text, image, onClick);
+
   /// <summary>The merges applied to this strip as a target, newest last; created on the first merge.</summary>
   internal List<ToolStripManager.MergeRecord>? MergeHistory { get; set; }
 }

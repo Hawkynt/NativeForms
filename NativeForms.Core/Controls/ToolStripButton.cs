@@ -1,3 +1,5 @@
+using Hawkynt.NativeForms.Drawing;
+
 namespace Hawkynt.NativeForms;
 
 /// <summary>
@@ -14,6 +16,16 @@ public class ToolStripButton : ToolStripItem {
 
   /// <summary>Creates a toolbar button with the given caption.</summary>
   public ToolStripButton(string text) => this.Text = text;
+
+  /// <summary>Creates a toolbar button with a caption, an icon and a <see cref="ToolStripItem.Click"/> handler, as Windows Forms does.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  public ToolStripButton(string? text, IImage? image, EventHandler? onClick) {
+    this.Text = text ?? "";
+    this.Image = image;
+    this.Click += onClick;
+  }
 
   /// <summary>Whether the button is latched down (toggle state): <see cref="CheckState"/> is
   /// anything but <see cref="NativeForms.CheckState.Unchecked"/>. Setting it picks
