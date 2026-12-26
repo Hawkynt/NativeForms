@@ -550,7 +550,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Icon", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion; a member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
     },
     new("System.Windows.Forms.TextRenderer", "Hawkynt.NativeForms.WinForms.Drawing.TextRenderer", "text") {

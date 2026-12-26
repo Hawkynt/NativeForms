@@ -103,7 +103,7 @@ Any [`Form`](form.md) runs modally via `ShowDialog(IWin32Window? owner = null)`:
 ## Notes
 
 - Common dialogs are not controls: nothing realizes, there is no peer to keep — construct, set options, `ShowDialog()`, read the properties back after `OK`.
-- `ShowDialog(owner)` takes any `IWin32Window`, as `Form.ShowDialog` and `MessageBox.Show(owner, …)` do: a control stands for its top-level form, another window for the open form with its `Handle`. The file and folder dialogs open over the owner's window on Win32 and GTK; the colour, font and print dialogs, and Cocoa, show as without an owner.
+- `ShowDialog(owner)` takes any `IWin32Window`, as `Form.ShowDialog` and `MessageBox.Show(owner, …)` do: a control stands for its top-level form, another window for the open form with its `Handle`. The file and folder dialogs open over the owner's window on Win32 and GTK; the colour, font and print dialogs, and Cocoa, show as without an owner (#746).
 - Per [docs/PRD.md](../PRD.md) §7.8: `MessageBox`, `ColorDialog`, `FontDialog`, the folder browser and the option sets are done; the file dialogs pend `FilterIndex` write-back (the extension rule therefore follows the entry the dialog opened on).
 
 ## Differences from System.Windows.Forms

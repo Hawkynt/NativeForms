@@ -986,6 +986,36 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_Icon_ExtractAssociatedIcon_Then_it_becomes_the_file_icon_of_the_platform_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["PlayerIcon.cs"] = """
+        using System.Drawing;
+        using System.IO;
+        class PlayerIcon {
+          static Icon Load(string exe) {
+            try {
+              if (File.Exists(exe)) {
+                var icon = Icon.ExtractAssociatedIcon(exe);
+                if (icon is not null)
+                  return icon;
+              }
+            } catch {
+              // fall back to the system icon
+            }
+            return SystemIcons.Application;
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["PlayerIcon.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("ExtractAssociatedIcon(exe)").And.Not.Contain("System.Drawing.Icon"), code);
+      Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+    Compile(result.Files);
+  }
+
+  [Test]
   public void Application_thread_exception_handling_converts_onto_the_toolkit_and_compiles() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Program.cs"] = """

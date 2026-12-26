@@ -69,6 +69,15 @@ owner-drawn message box. An icon is read back by drawing it once over black and 
 each pixel's coverage, so masked and alpha icons both keep their transparent edge. The import maps
 `System.Drawing.SystemIcons` onto this class.
 
+## File icons
+
+`IImage.ExtractAssociatedIcon(filePath)` is `System.Drawing.Icon.ExtractAssociatedIcon`: the icon the platform shows
+for the file, 32 × 32 pixels — a program's own icon, otherwise its file type's. It throws for a null or empty path
+and `FileNotFoundException` for a missing file, and answers `null` when the platform has no icon. Win32 calls
+`ExtractAssociatedIconW` as Windows Forms does; GTK looks GIO's `standard::icon` (the content type's themed icon)
+up in the icon theme, `text-x-generic` when the theme has none of its names; Cocoa asks
+`-[NSWorkspace iconForFile:]`. The import maps `Icon.ExtractAssociatedIcon` onto it.
+
 ## Custom cursors from a `.cur` / `.ani` file
 
 `Cursor.FromBytes` turns image bytes into a custom bitmap pointer and honours a `.cur`'s hotspot; assign

@@ -329,6 +329,10 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       Win32 `LoadIconW`/`DrawIconEx`, the GTK icon theme, Cocoa alert and application icons — shared per backend, a
       themed glyph where the platform has none; mapped from `System.Drawing.SystemIcons` (`SystemIconsTests`, real
       icons under xvfb, on Windows and on macOS; `WinFormsConversionTests`)
+- [x] `IImage.ExtractAssociatedIcon(filePath)` (#733) as `Icon.ExtractAssociatedIcon`: full path, null/empty/missing
+      file throw as in Windows Forms; `IPlatformBackend.GetFileIcon` — Win32 `ExtractAssociatedIconW`, GTK GIO
+      `standard::icon` through the icon theme, Cocoa `iconForFile:` — at 32 pixels (`ExtractAssociatedIconTests`, real
+      icons under xvfb, on Windows and on macOS; `WinFormsConversionTests`)
 - [x] Off-screen bitmap surface (#66): `IPlatformBackend.CreateBitmapSurface(width, height,
       background)` returns an `IBitmapSurface` — an `IImage` with an `IGraphics` over a backend bitmap,
       drawn through the ordinary `DrawImage` path and read back with `CopyPixels(Span<int>)` as ARGB

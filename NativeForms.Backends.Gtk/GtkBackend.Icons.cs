@@ -38,6 +38,65 @@ public sealed partial class GtkBackend {
     return null;
   }
 
+  /// <inheritdoc/>
+  /// <remarks>
+  /// GIO's <c>standard::icon</c> of the file — its content type's themed icon with the generic fallbacks — looked up in
+  /// the default icon theme; <c>text-x-generic</c> when the theme has none of those names.
+  /// </remarks>
+  public IImage? GetFileIcon(string path, int size) {
+    EnsureInitialized();
+    var theme = GtkIconNative.gtk_icon_theme_get_default();
+    if (theme == 0)
+      return null;
+    var file = GtkIconNative.g_file_new_for_path(path);
+    if (file == 0)
+      return null;
+    try {
+      var info = GtkIconNative.g_file_query_info(file, "standard::icon", 0, 0, out var error);
+      if (error != 0)
+        NativeMethods.g_error_free(error);
+      if (info != 0)
+        try {
+          var icon = GtkIconNative.g_file_info_get_icon(info);
+          var lookup = icon == 0 ? 0 : GtkIconNative.gtk_icon_theme_lookup_by_gicon(theme, icon, size, GtkIconNative.GTK_ICON_LOOKUP_FORCE_SIZE);
+          if (lookup != 0)
+            try {
+              var pixbuf = GtkIconNative.gtk_icon_info_load_icon(lookup, out var loadError);
+              if (loadError != 0)
+                NativeMethods.g_error_free(loadError);
+              if (pixbuf != 0)
+                try {
+                  if (FromPixbuf(pixbuf) is { } image)
+                    return image;
+                } finally {
+                  NativeMethods.g_object_unref(pixbuf);
+                }
+            } finally {
+              NativeMethods.g_object_unref(lookup);
+            }
+        } finally {
+          NativeMethods.g_object_unref(info);
+        }
+    } finally {
+      NativeMethods.g_object_unref(file);
+    }
+
+    return Themed(theme, "text-x-generic", size);
+  }
+
+  private static IImage? Themed(nint theme, string name, int size) {
+    var pixbuf = GtkIconNative.gtk_icon_theme_load_icon(theme, name, size, GtkIconNative.GTK_ICON_LOOKUP_FORCE_SIZE, out var error);
+    if (error != 0)
+      NativeMethods.g_error_free(error);
+    if (pixbuf == 0)
+      return null;
+    try {
+      return FromPixbuf(pixbuf);
+    } finally {
+      NativeMethods.g_object_unref(pixbuf);
+    }
+  }
+
   /// <summary>The pixels of a <c>GdkPixbuf</c> (RGB or straight-alpha RGBA rows) as an image; <see langword="null"/> for one that has none.</summary>
   internal static unsafe GtkImage? FromPixbuf(nint pixbuf) {
     var (width, height) = (GtkRuntimeNative.gdk_pixbuf_get_width(pixbuf), GtkRuntimeNative.gdk_pixbuf_get_height(pixbuf));
@@ -71,6 +130,28 @@ internal static partial class GtkIconNative {
   /// <summary>The icon theme of the default screen; owned by GTK.</summary>
   [LibraryImport(Gtk)]
   internal static partial nint gtk_icon_theme_get_default();
+
+  private const string Gio = "libgio-2.0.so.0";
+
+  /// <summary>A <c>GFile</c> for a local path (to unref).</summary>
+  [LibraryImport(Gio, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial nint g_file_new_for_path(string path);
+
+  /// <summary>The file's <c>GFileInfo</c> with the asked attributes (to unref), or 0 and <paramref name="error"/>.</summary>
+  [LibraryImport(Gio, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial nint g_file_query_info(nint file, string attributes, int flags, nint cancellable, out nint error);
+
+  /// <summary>The <c>GIcon</c> of a file info; owned by the info.</summary>
+  [LibraryImport(Gio)]
+  internal static partial nint g_file_info_get_icon(nint info);
+
+  /// <summary>The theme's <c>GtkIconInfo</c> for a <c>GIcon</c> (to unref), or 0.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_icon_theme_lookup_by_gicon(nint theme, nint icon, int size, int flags);
+
+  /// <summary>Renders an icon info as a new <c>GdkPixbuf</c> (to unref), or 0 and <paramref name="error"/>.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_icon_info_load_icon(nint iconInfo, out nint error);
 
   /// <summary>Loads the named icon as a new <c>GdkPixbuf</c> (to unref), or returns 0 and sets <paramref name="error"/>.</summary>
   [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]

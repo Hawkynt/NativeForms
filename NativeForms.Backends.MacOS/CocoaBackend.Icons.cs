@@ -59,6 +59,20 @@ public sealed partial class CocoaBackend {
     }
   }
 
+  /// <inheritdoc/>
+  /// <remarks><c>-[NSWorkspace iconForFile:]</c>.</remarks>
+  public IImage? GetFileIcon(string path, int size) {
+    var text = CocoaRuntime.NSString(path);
+    try {
+      var workspace = CocoaRuntime.SendToClass("NSWorkspace", "sharedWorkspace");
+      var image = text == 0 || workspace == 0 ? 0 : CocoaRuntime.SendPointer(workspace, CocoaRuntime.sel_registerName("iconForFile:"), text);
+      return NSImagePixels(image, size);
+    } finally {
+      if (text != 0)
+        CocoaNative.CFRelease(text);
+    }
+  }
+
   /// <summary>The workspace's icon for a file type (an extension, a UTI or an HFS code such as <c>'stop'</c>).</summary>
   internal static nint ForFileType(string type) {
     var text = CocoaRuntime.NSString(type);

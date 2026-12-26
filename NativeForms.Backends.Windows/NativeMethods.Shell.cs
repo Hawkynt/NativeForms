@@ -194,6 +194,10 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("user32.dll", EntryPoint = "LoadIconW")]
   internal static partial nint LoadIconW(nint hInstance, nint lpIconName);
 
+  /// <summary>The icon of a file or of the program its type opens with; the path buffer must hold <c>MAX_PATH</c> characters.</summary>
+  [LibraryImport("shell32.dll")]
+  internal static partial nint ExtractAssociatedIconW(nint hInst, char* pszIconPath, ushort* piIcon);
+
   /// <summary>Draws an icon into a device context, scaled to the given size.</summary>
   [LibraryImport("user32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]

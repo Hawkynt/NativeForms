@@ -144,6 +144,14 @@ public interface IPlatformBackend {
   IImage? GetSystemIcon(SystemIcon icon, int size) => null;
 
   /// <summary>
+  /// The icon the platform shows for the file at <paramref name="path"/> (a full path to an existing file) at
+  /// <paramref name="size"/> pixels square — what <see cref="IImage.ExtractAssociatedIcon"/> answers: Win32
+  /// <c>ExtractAssociatedIconW</c>, the GIO content-type icon on GTK, <c>-[NSWorkspace iconForFile:]</c> on Cocoa;
+  /// <see langword="null"/> where the platform has none.
+  /// </summary>
+  IImage? GetFileIcon(string path, int size) => null;
+
+  /// <summary>
   /// Creates an off-screen bitmap of <paramref name="width"/> × <paramref name="height"/> pixels, filled
   /// with <paramref name="background"/>, that can be drawn on through
   /// <see cref="IBitmapSurface.Graphics"/>, drawn as an image and read back as ARGB pixels. The surface
