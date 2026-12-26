@@ -183,6 +183,8 @@ internal sealed class ImportCorpusTests {
     yield return Wide("names-vb", "docs-desktop/dotnet-desktop-guide/winforms/get-started/snippets/create-app-visual-studio/vb/Names.vbproj"); // VB.NET
     yield return Wide("passbycode-vb", "PassByCode/source/PassByCode.vbproj"); // VB.NET Declare statements in a class and a module, the application framework
     yield return Wide("rct2launcher-vb", "OpenRCT2Launcher/Launcher/Launcher/Launcher.vbproj"); // VB.NET, Exit Try in nested blocks
+    yield return Wide("cncviewer-vb", "Basic_CNC_Viewer/CNCViewer/ViewCNC.vbproj"); // VB.NET, application framework UnhandledException
+    yield return Wide("basicbrowser-vb", "BasicBrowser/BasicBrowser.vbproj"); // VB.NET, single instance with StartupNextInstance
 
     static TestCaseData Core(string sample, string source, bool winForms = false)
       => new TestCaseData(sample, source, winForms, false).SetName($"Pinned_project_builds_opens_and_renders({sample})");

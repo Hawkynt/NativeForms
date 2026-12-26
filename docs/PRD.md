@@ -3829,6 +3829,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Visual Basic `Exit Try`, the `Mid` statement and the `Error` statement convert (#620): a `goto` past the
       `try` (through `finally`), `StringType.MidStmtStr` and `ProjectData.CreateProjectError`, run to the same
       results (`VbConversionTests`; corpus `rct2launcher-vb`).
+- [x] Visual Basic application framework events (#620): `Startup` (command line, cancel), `Shutdown`,
+      `UnhandledException` (`ExitApplication`), `StartupNextInstance` (the second start's command line over a
+      named pipe, `BringToForeground`) and `NetworkAvailabilityChanged` are raised by the generated `Program.cs`
+      and its part of `My.MyApplication`, with the event arguments declared in `My`; reported per event
+      (`VisualBasicImportTests`; corpus `cncviewer-vb`, `basicbrowser-vb`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
       a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
       (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime

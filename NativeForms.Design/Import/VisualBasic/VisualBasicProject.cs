@@ -339,9 +339,13 @@ internal sealed class VisualBasicProject {
     }
     var formType = "global::" + form.FullName;
     var instance = form.UsesDefaultInstance ? formType + ".Default" : "new " + formType + "()";
+    // The events ApplicationEvents.vb handles, and a single instance, need the application model the framework ran.
+    var handled = framework is null ? [] : FrameworkEvents.Where(e => model.Types.Values.Any(t => t.Name.Equals("MyApplication", StringComparison.OrdinalIgnoreCase)
+      && t.Parts.Any(p => p.Declaration is VbTypeBlock block && Handles(block, e)))).ToList();
+    var hosted = framework is not null && (handled.Count > 0 || framework.SingleInstance);
     var w = new CSharpWriter();
     w.Line("using System;");
-    if (framework?.SingleInstance == true)
+    if (framework?.SingleInstance == true && !hosted)
       w.Line("using System.Threading;");
     w.Line("using System.Windows.Forms;");
     w.BlankLine();
@@ -350,30 +354,57 @@ internal sealed class VisualBasicProject {
     w.Line("/// <summary>The entry point that the Visual Basic application framework provided.</summary>");
     w.Open("internal static class Program");
     w.Line("[STAThread]");
-    w.Open("private static void Main()");
-    if (framework?.SingleInstance == true) {
-      w.Line("using var instance = new Mutex(true, " + CSharpWriter.String(rootNamespace.Length > 0 ? rootNamespace : form.Name) + " + \".SingleInstance\", out var first);");
-      w.Open("if (!first)");
-      w.Line("return;");
-      w.Close();
-    }
+    w.Open(hosted ? "private static void Main(string[] args)" : "private static void Main()");
     if (framework?.VisualStyles != false)
       w.Line("Application.EnableVisualStyles();");
     w.Line("Application.SetCompatibleTextRenderingDefault(false);");
+    if (hosted) {
+      w.Line("var application = new global::" + (rootNamespace.Length > 0 ? rootNamespace + "." : "") + "My.MyApplication();");
+      w.Open("if (!application.OnStartup(args))");
+      w.Line("return;");
+      w.Close();
+      w.Open("try");
+    }
+    var main = instance;
     if (framework?.SplashScreen is { } splashName && model.ResolveDotted(splashName.Split('.'), null, null, rootNamespace) is { } splash) {
       w.Line("var splash = new global::" + splash.FullName + "();");
       w.Line("splash.Show();");
       w.Line("Application.DoEvents();");
       w.Line("var main = " + instance + ";");
       w.Line("main.Shown += delegate { splash.Close(); };");
-      w.Line("Application.Run(main);");
+      main = "main";
       this.Report(_path, 0, "Splash screen", MigrationOutcome.Adjusted, $"Program.cs shows {splash.Name} until the main form is shown; the minimum display time of the application framework is not kept.");
-    } else
-      w.Line("Application.Run(" + instance + ");");
+    } else if (hosted) {
+      w.Line("var main = " + instance + ";");
+      main = "main";
+    }
+    if (hosted) {
+      w.Line("application.Watch(main);");
+      w.Line("Application.Run(main);");
+      w.Line("application.OnShutdown();");
+      w.Close();
+      w.Open("catch (Exception exception)");
+      w.Open("if (!application.OnUnhandledException(exception))");
+      w.Line("throw;");
+      w.Close();
+      w.Close();
+    } else {
+      if (framework?.SingleInstance == true) {
+        w.Line("using var instance = new Mutex(true, " + CSharpWriter.String(rootNamespace.Length > 0 ? rootNamespace : form.Name) + " + \".SingleInstance\", out var first);");
+        w.Open("if (!first)");
+        w.Line("return;");
+        w.Close();
+      }
+      w.Line("Application.Run(" + main + ");");
+    }
     if (framework?.SaveSettings == true && File.Exists(Path.Combine(_folder, "My Project", "Settings.settings")))
       w.Line(model.SettingsClass + ".Default.Save();");
     w.Close();
     w.Close();
+    if (hosted) {
+      w.BlankLine();
+      ApplicationModel(w, framework!.SingleInstance, (rootNamespace.Length > 0 ? rootNamespace : form.Name) + ".SingleInstance");
+    }
     if (rootNamespace.Length > 0)
       w.Close();
 
@@ -382,16 +413,249 @@ internal sealed class VisualBasicProject {
       if (framework.ShutdownMode != 0)
         this.Report(_path, 0, "ShutdownMode", MigrationOutcome.NeedsAttention, "The application now ends when the main form closes, not when the last form closes.");
       if (framework.SingleInstance)
-        this.Report(_path, 0, "SingleInstance", MigrationOutcome.Adjusted, "A second start of the application ends at once; StartupNextInstance is not raised.");
-      foreach (var type in model.Types.Values.Where(t => t.Name.Equals("MyApplication", StringComparison.OrdinalIgnoreCase)))
-        foreach (var (file, declaration) in type.Parts)
-          if (declaration is VbTypeBlock { Members.Count: > 0 })
-            _report.Add(new(file.Path, file.Tree.LineOf(declaration), "MyApplication", MigrationOutcome.NeedsAttention,
-              "Application framework events (Startup, Shutdown, UnhandledException) are not raised. Call the handlers from Program.cs."));
+        this.Report(_path, 0, "SingleInstance", MigrationOutcome.Adjusted,
+          "A second start hands its command line to the running instance through a named pipe and ends; the running instance raises StartupNextInstance and comes to the front.");
+      if (handled.Count > 0)
+        this.Report(_path, 0, "Application framework events", MigrationOutcome.Adjusted,
+          "Program.cs raises them as the application framework did: " + string.Join("; ", handled.Select(e => FrameworkEventWhen[e])) + ".");
     } else
       this.Report(_path, 0, "StartupObject", MigrationOutcome.Adjusted, "Program.cs starts " + form.Name + "; Visual Basic generated this entry point.");
     return w.ToString();
   }
+
+  /// <summary>The events of the application framework, in the order the framework documents them.</summary>
+  private static readonly string[] FrameworkEvents = ["Startup", "Shutdown", "UnhandledException", "StartupNextInstance", "NetworkAvailabilityChanged"];
+
+  /// <summary>When <c>Program.cs</c> raises each event of the application framework.</summary>
+  private static readonly Dictionary<string, string> FrameworkEventWhen = new() {
+    ["Startup"] = "Startup before the main form is created, ending the application when cancelled",
+    ["Shutdown"] = "Shutdown after the main form closed",
+    ["UnhandledException"] = "UnhandledException for an exception nothing handled, unless a debugger is attached",
+    ["StartupNextInstance"] = "StartupNextInstance in the running instance when the application is started again",
+    ["NetworkAvailabilityChanged"] = "NetworkAvailabilityChanged on the UI thread",
+  };
+
+  /// <summary>Whether a method of <paramref name="block"/> handles <c>Me.</c><paramref name="name"/> (or <c>MyBase.</c>).</summary>
+  private static bool Handles(VbTypeBlock block, string name)
+    => block.Members.OfType<VbMethod>().Any(m => m.Handles.Any(h => h.Path.Count == 2 && h.Event.Equals(name, StringComparison.OrdinalIgnoreCase)
+      && h.Container.ToUpperInvariant() is "ME" or "MYBASE" or "MYCLASS"));
+
+  /// <summary>
+  /// The part of <c>My.MyApplication</c> that does what <c>WindowsFormsApplicationBase</c> did around the main form,
+  /// with the event arguments of <c>Microsoft.VisualBasic.Forms</c>, which only Windows has.
+  /// </summary>
+  private static void ApplicationModel(CSharpWriter w, bool singleInstance, string pipe) {
+    foreach (var line in ApplicationModelSource.Replace("$SINGLE$", singleInstance ? "true" : "false").Replace("$PIPE$", CSharpWriter.String(pipe)).Split('\n'))
+      if (line.Length == 0)
+        w.BlankLine();
+      else
+        w.Line(line);
+  }
+
+  private const string ApplicationModelSource = """
+    namespace My
+    {
+        /// <summary>What the Visual Basic application framework did around the main form.</summary>
+        internal partial class MyApplication
+        {
+            private const string PipeName = $PIPE$;
+            private readonly bool _singleInstance = $SINGLE$;
+            private global::System.Threading.Mutex _instance;
+            private global::System.IO.Pipes.NamedPipeServerStream _pipe;
+            private global::System.Threading.SynchronizationContext _context;
+            private bool _handling;
+
+            /// <summary>Raised when the application starts, before the main form is created; cancel to end it.</summary>
+            public event EventHandler<StartupEventArgs> Startup;
+
+            /// <summary>Raised after the main form closed.</summary>
+            public event EventHandler Shutdown;
+
+            /// <summary>Raised for an exception nothing handled; the application ends unless the handler clears ExitApplication.</summary>
+            public event EventHandler<UnhandledExceptionEventArgs> UnhandledException;
+
+            /// <summary>Raised in the running instance of a single-instance application when it is started again.</summary>
+            public event EventHandler<StartupNextInstanceEventArgs> StartupNextInstance;
+
+            /// <summary>Raised on the UI thread when the network became available or unavailable.</summary>
+            public event EventHandler<NetworkAvailableEventArgs> NetworkAvailabilityChanged;
+
+            /// <summary>The command line the application started with, without the program.</summary>
+            public global::System.Collections.ObjectModel.ReadOnlyCollection<string> CommandLineArgs { get; private set; } = new(Array.Empty<string>());
+
+            /// <summary>The main form, once it was created.</summary>
+            public Form MainForm { get; set; }
+
+            /// <summary>Hands the command line to a running instance, or raises Startup; <see langword="false"/> ends the application.</summary>
+            internal bool OnStartup(string[] args)
+            {
+                this.CommandLineArgs = new(args);
+                if (_singleInstance)
+                {
+                    _instance = new global::System.Threading.Mutex(true, PipeName, out var first);
+                    if (!first)
+                    {
+                        Forward(args);
+                        return false;
+                    }
+                    _pipe = new global::System.IO.Pipes.NamedPipeServerStream(PipeName, global::System.IO.Pipes.PipeDirection.In, 1,
+                        global::System.IO.Pipes.PipeTransmissionMode.Byte, global::System.IO.Pipes.PipeOptions.Asynchronous | global::System.IO.Pipes.PipeOptions.CurrentUserOnly);
+                }
+                var e = new StartupEventArgs(this.CommandLineArgs);
+                this.Startup?.Invoke(this, e);
+                return !e.Cancel;
+            }
+
+            /// <summary>Follows the main form: exceptions the loop catches, a second start, the network.</summary>
+            internal void Watch(Form main)
+            {
+                this.MainForm = main;
+                if (this.UnhandledException != null && !global::System.Diagnostics.Debugger.IsAttached)
+                    Application.ThreadException += (sender, e) => this.OnUnhandledException(e.Exception);
+                main.Load += delegate
+                {
+                    _context = global::System.Threading.SynchronizationContext.Current;
+                    if (this.NetworkAvailabilityChanged != null)
+                        global::System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged += (sender, e)
+                            => _context.Post(_ => this.NetworkAvailabilityChanged?.Invoke(this, new NetworkAvailableEventArgs(e.IsAvailable)), null);
+                    if (_pipe != null)
+                        _ = this.Listen();
+                };
+            }
+
+            /// <summary>Raises Shutdown; the instance mutex is held until then.</summary>
+            internal void OnShutdown()
+            {
+                this.Shutdown?.Invoke(this, EventArgs.Empty);
+                GC.KeepAlive(_instance);
+            }
+
+            /// <summary>Raises UnhandledException; <see langword="false"/> when nothing handles it, so it goes on as it would have.</summary>
+            internal bool OnUnhandledException(Exception exception)
+            {
+                if (this.UnhandledException == null || _handling || global::System.Diagnostics.Debugger.IsAttached)
+                    return false;
+                var e = new UnhandledExceptionEventArgs(true, exception);
+                _handling = true;
+                try
+                {
+                    this.UnhandledException(this, e);
+                }
+                finally
+                {
+                    _handling = false;
+                }
+                if (e.ExitApplication)
+                    Application.Exit();
+                return true;
+            }
+
+            /// <summary>Raises StartupNextInstance and brings the main form to the front unless the handler said otherwise.</summary>
+            private void OnStartupNextInstance(string[] args)
+            {
+                var e = new StartupNextInstanceEventArgs(new(args), true);
+                this.StartupNextInstance?.Invoke(this, e);
+                if (!e.BringToForeground || this.MainForm == null)
+                    return;
+                if (this.MainForm.WindowState == FormWindowState.Minimized)
+                    this.MainForm.WindowState = FormWindowState.Normal;
+                this.MainForm.Activate();
+            }
+
+            /// <summary>Receives the command lines of later starts.</summary>
+            private async global::System.Threading.Tasks.Task Listen()
+            {
+                for (;;)
+                {
+                    string[] args = null;
+                    try
+                    {
+                        await _pipe.WaitForConnectionAsync().ConfigureAwait(false);
+                        using (var reader = new global::System.IO.BinaryReader(_pipe, global::System.Text.Encoding.UTF8, true))
+                        {
+                            args = new string[reader.ReadInt32()];
+                            for (var i = 0; i < args.Length; ++i)
+                                args[i] = reader.ReadString();
+                        }
+                    }
+                    catch (global::System.IO.IOException)
+                    {
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                        return;
+                    }
+                    if (_pipe.IsConnected)
+                        _pipe.Disconnect();
+                    if (args != null)
+                        _context.Post(_ => this.OnStartupNextInstance(args), null);
+                }
+            }
+
+            /// <summary>Hands the command line to the running instance.</summary>
+            private static void Forward(string[] args)
+            {
+                try
+                {
+                    using (var client = new global::System.IO.Pipes.NamedPipeClientStream(".", PipeName, global::System.IO.Pipes.PipeDirection.Out, global::System.IO.Pipes.PipeOptions.CurrentUserOnly))
+                    {
+                        client.Connect(2500);
+                        using (var writer = new global::System.IO.BinaryWriter(client, global::System.Text.Encoding.UTF8))
+                        {
+                            writer.Write(args.Length);
+                            foreach (var arg in args)
+                                writer.Write(arg);
+                        }
+                    }
+                }
+                catch (TimeoutException)
+                {
+                }
+                catch (global::System.IO.IOException)
+                {
+                }
+            }
+        }
+
+        /// <summary>The command line of the start; cancel to end the application.</summary>
+        internal class StartupEventArgs : global::System.ComponentModel.CancelEventArgs
+        {
+            public StartupEventArgs(global::System.Collections.ObjectModel.ReadOnlyCollection<string> args) => this.CommandLine = args;
+
+            public global::System.Collections.ObjectModel.ReadOnlyCollection<string> CommandLine { get; }
+        }
+
+        /// <summary>The command line of a later start, and whether the running instance comes to the front.</summary>
+        internal class StartupNextInstanceEventArgs : EventArgs
+        {
+            public StartupNextInstanceEventArgs(global::System.Collections.ObjectModel.ReadOnlyCollection<string> args, bool bringToForeground)
+            {
+                this.CommandLine = args;
+                this.BringToForeground = bringToForeground;
+            }
+
+            public global::System.Collections.ObjectModel.ReadOnlyCollection<string> CommandLine { get; }
+
+            public bool BringToForeground { get; set; }
+        }
+
+        /// <summary>An exception nothing handled, and whether the application ends.</summary>
+        internal class UnhandledExceptionEventArgs : global::System.Threading.ThreadExceptionEventArgs
+        {
+            public UnhandledExceptionEventArgs(bool exitApplication, Exception exception) : base(exception) => this.ExitApplication = exitApplication;
+
+            public bool ExitApplication { get; set; }
+        }
+
+        /// <summary>Whether the network is available.</summary>
+        internal class NetworkAvailableEventArgs : EventArgs
+        {
+            public NetworkAvailableEventArgs(bool networkAvailable) => this.IsNetworkAvailable = networkAvailable;
+
+            public bool IsNetworkAvailable { get; }
+        }
+    }
+    """;
 
   /// <summary>The settings class declaration the settings import replaces with its own; VB generates it in <c>My</c>.</summary>
   private static string SettingsDeclaration(string rootNamespace)
