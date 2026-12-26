@@ -156,6 +156,8 @@ internal static partial class WinFormsMappingValidator {
       "System.Drawing.Image" or "System.Drawing.Bitmap" or "System.Drawing.Icon" => $"global::{Toolkit}.Drawing.IImage",
       // ImageList.ImageStream reads as the list itself (its translate rule), so a stream is an ImageList.
       "System.Windows.Forms.ImageListStreamer" => $"global::{Toolkit}.ImageList",
+      // A GDI+ region is the compatibility package's shim (GdiPlusMapping).
+      "System.Drawing.Region" => $"global::{GdiPlusMapping.ShimNamespace}.Region",
       _ when plain.ContainingNamespace?.ToDisplayString() == "System.Windows.Forms" => reference.Target(mapping.FindType(name)?.Target ?? plain.Name) is { } t ? "global::" + t.ToDisplayString() : null,
       _ => plain.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
     };
