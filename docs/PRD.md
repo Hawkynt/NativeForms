@@ -3604,6 +3604,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       cell or row local, a loop over `Rows` (the new row keeps its settings until it becomes a row) or a formatting
       handler's `e.CellStyle` compiles and takes effect; a style local read from one of them writes its copy back, and
       one that cannot be written back is reported (`WinFormsCellStyleMutationTests`).
+- [x] Grid style references keep WinForms' sharing (#715): one style local given to several columns or cells and
+      changed afterwards writes the change back to each; `ApplyStyle` becomes `a = b.InheritFrom(a)`, written back the
+      same way; `Clone()` and `new DataGridViewCellStyle(other)` become value copies; a style parameter the method
+      changes, a style field given to or read from a property, and a local given to a target out of reach are reported,
+      never left changing a copy (`WinFormsCellStyleMutationTests`).
 - [x] Grid `AutoGenerateColumns` (#449): a grid bound to a project class marks it `[Bindable]` and makes its columns
       with `GenerateColumnsFor<T>`; a bound designer column keeps its `DataPropertyName`, so no field gets a second column;
       an item type the importer cannot follow is reported (`BoundColumnImportTests`).

@@ -99,6 +99,8 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>A statement that uses a Translate member, as the statements its rule makes, or <see langword="null"/> to leave it as it is.</summary>
   private string[]? TranslateStatement(ExpressionStatementSyntax statement) {
+    if (this.IsCellStyleCall(statement.Expression))
+      return null; // written back where the style came from (WinFormsRewriter.CellStyles)
     switch (statement.Expression) {
       case AssignmentExpressionSyntax assignment when Member(assignment.Left) is var (receiver, name, node): {
         var use = assignment.Kind() switch {

@@ -773,8 +773,11 @@ data model is deliberately different, in service of trim-safety and constant mem
 - **Styles are values.** `DataGridViewCellStyle` is a struct, so `grid.DefaultCellStyle.BackColor = c`
   does not compile; assign a copy (`with { … }`). The importer rewrites the WinForms form: a member set through a
   grid's, column's, row's or cell's style becomes `x.Style = x.Style with { … }`, and one set through a local that
-  holds a style read from them writes the copy back (`x.Style = s = s with { … }`); a local it cannot write back
-  (read through a call, or assigned again) is reported. Colours use
+  holds a style read from them, or given to them, writes the copy back to each (`a.Style = b.Style = s = s with { … }`).
+  `ApplyStyle(other)` becomes `s = other.InheritFrom(s)`, written back the same way, and `Clone()` and the copy
+  constructor become plain copies. What it cannot write back is reported: a local read through a call, assigned again
+  or given to a target out of reach, a style parameter the method changes (the caller's style would have changed), and
+  a style field given to or read from a property. Colours use
   `Color.Empty` for "inherit", and `DataSourceNullValue` does not exist (no data-source write-back).
 - **No `CurrentCell` object.** The current position is the pair `SelectedRowIndex` (model index
   into `Items`) + `CurrentColumnIndex` (model index into `Columns`), read together as

@@ -270,6 +270,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   public override SyntaxNode? VisitObjectCreationExpression(ObjectCreationExpressionSyntax node) {
     var source = this.SourceType(node.Type);
     var result = (ObjectCreationExpressionSyntax)base.VisitObjectCreationExpression(node)!;
+    if (this.CopiedCellStyle(node, result) is { } copied)
+      return copied;
     if (this.BindingCreation(node, result) is { } binding)
       return binding;
     if (this.GridKind(node.Type) is { } kind && node.ArgumentList?.Arguments.Count is null or 0) {
@@ -328,6 +330,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   }
 
   public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) {
+    if (this.ApplyCellStyle(node) is { } applied)
+      return applied;
+    if (this.CopiedCellStyle(node) is { } cloned)
+      return cloned;
     if (this.TranslateCall(node) is { } translated)
       return translated;
     if (this.ControlStyleQuery(node) is { } style)
