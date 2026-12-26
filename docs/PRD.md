@@ -1148,7 +1148,9 @@ strategy (may differ per platform; note exceptions inline).
       `ListViewItemCollection` shapes on `Items` (`Add`/`Insert` with key and icon, `IndexOfKey`/`ContainsKey`/`RemoveByKey`,
       `Find`) and `Items[key]`/`Columns[key]` rewritten to `ItemByKey`/`ColumnByKey` (#765, `ListViewItemCollectionTests`);
       the item's and cells' `ForeColor`/`BackColor`/`Font` (painted), `UseItemStyleForSubItems`, `IndentCount`, `ImageList`,
-      `ListViewSubItem.ResetStyle` and the colour constructors (#765, `ListViewItemStylesTests`)
+      `ListViewSubItem.ResetStyle` and the colour constructors (#765, `ListViewItemStylesTests`);
+      `GetItemRect(int, ItemBoundsPortion)`, `HitTest` with `ListViewHitTestInfo`/`ListViewHitTestLocations`,
+      `FindNearestItem` and the item's `GetBounds`/`GetSubItemAt`/`FindNearestItem` (#765, `ListViewHitTestTests`)
 - [~] `TreeView` (owner) — nodes with expand/collapse (themed +/− glyphs, cancelable
       Before/After pipeline), per-node icons (`ImageIndex`/`SelectedImageIndex` via `ImageList`,
       lazily materialized), checkboxes (`AfterCheck`, shared `CheckGlyph`), full keyboard nav

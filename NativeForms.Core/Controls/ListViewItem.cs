@@ -122,6 +122,20 @@ public sealed partial class ListViewItem {
     }
   }
 
+  /// <summary>A part of the item's cell in its list, as <see cref="ListView.GetItemRect(int, ItemBoundsPortion)"/>; empty in no list.</summary>
+  public System.Drawing.Rectangle GetBounds(ItemBoundsPortion portion)
+    => this.Owner is { } list && this.Index is >= 0 and var index ? list.GetItemRect(index, portion) : System.Drawing.Rectangle.Empty;
+
+  /// <summary>The item's cell under the client point in the Details view, or <see langword="null"/> when the point is not on this item.</summary>
+  public ListViewSubItem? GetSubItemAt(int x, int y)
+    => this.Owner?.HitTest(x, y) is { } hit && ReferenceEquals(hit.Item, this) ? hit.SubItem : null;
+
+  /// <summary>The item nearest this one in the direction, in the icon views of its list; see <see cref="ListView.FindNearestItem(SearchDirectionHint, int, int)"/>.</summary>
+  public ListViewItem? FindNearestItem(SearchDirectionHint searchDirection) {
+    var bounds = this.Bounds;
+    return this.Owner?.FindNearestItem(searchDirection, bounds.X + (bounds.Width / 2), bounds.Y + (bounds.Height / 2));
+  }
+
   /// <summary>Scrolls the item's list until the item is on screen; see <see cref="ListView.EnsureVisible(int)"/>.</summary>
   public void EnsureVisible() {
     if (this.Owner is { } owner && this.Index is >= 0 and var index)
