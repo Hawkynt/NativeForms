@@ -29,6 +29,8 @@ internal partial class EveryColumnKind {
 
   public Color Swatch { get; set; }
 
+  public Hawkynt.NativeForms.Drawing.IImage? Picture { get; set; }
+
   // --- Pinned, because no property type implies them -----------------------------------------
   [GridColumnKind(DataGridViewColumnKind.Button)]
   public string Action { get; set; } = "Go";
@@ -96,6 +98,7 @@ internal sealed class GeneratedColumnKindTests {
   [TestCase("Day", DataGridViewColumnKind.DateTime)]
   [TestCase("Clock", DataGridViewColumnKind.TimePicker)]
   [TestCase("Swatch", DataGridViewColumnKind.Color)]
+  [TestCase("Picture", DataGridViewColumnKind.Image)]
   public void A_property_type_infers_its_kind(string header, DataGridViewColumnKind expected)
       => Assert.That(KindOf(Populated(), header), Is.EqualTo(expected));
 

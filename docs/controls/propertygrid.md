@@ -109,7 +109,7 @@ for the list forms), or the build fails with `NFG002`/`NFG003`. The property pro
 usually itself `[GridIgnore]`d, since it feeds a column rather than being one.
 
 Column kinds are inferred from the property type: `bool` → `Check`, any numeric → `NumericUpDown`,
-`DateTime`/`DateOnly` → `DateTime`, `TimeOnly` → `TimePicker`, `Color` → `Color`, an `enum` → `ComboBox`,
+`DateTime`/`DateOnly` → `DateTime`, `TimeOnly` → `TimePicker`, `Color` → `Color`, `IImage` → `Image`, an `enum` → `ComboBox`,
 a `[Flags]` enum → `CheckedListBox`, anything else → `Text`. A settable property gets a `ValueSetter` so
 grid edits write back; a get-only property yields a read-only column.
 

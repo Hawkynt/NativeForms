@@ -191,6 +191,53 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_ADesignerImageColumn_Then_ItBecomesAnImageColumnWithItsLayoutAndDescription() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Photos.Designer.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        partial class Photos {
+          private void InitializeComponent() {
+            this.grid = new DataGridView();
+            this.picture = new DataGridViewImageColumn();
+            ((System.ComponentModel.ISupportInitialize)(this.grid)).BeginInit();
+            this.SuspendLayout();
+            this.picture.HeaderText = "Picture";
+            this.picture.ImageLayout = DataGridViewImageCellLayout.Zoom;
+            this.picture.Description = "Product photo";
+            this.picture.ValuesAreIcons = false;
+            this.grid.Columns.AddRange(new DataGridViewColumn[] { this.picture });
+            this.Controls.Add(this.grid);
+            ((System.ComponentModel.ISupportInitialize)(this.grid)).EndInit();
+            this.ResumeLayout(false);
+          }
+          private DataGridView grid;
+          private DataGridViewImageColumn picture;
+        }
+        """,
+      ["Photos.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Photos : Form {
+          public Photos() { InitializeComponent(); }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var converted = result.Files["Photos.Designer.cs"];
+    Compile(result.Files);
+    var scene = DesignScene.Build(DesignDocument.Parse(converted), ToolkitCatalog.Catalog);
+    var column = ((DataGridView)scene.Find("grid")!).Columns.Single();
+
+    Assert.Multiple(() => {
+      Assert.That(column.Kind, Is.EqualTo(DataGridViewColumnKind.Image));
+      Assert.That(column.ImageLayout, Is.EqualTo(DataGridViewImageCellLayout.Zoom));
+      Assert.That(column.Description, Is.EqualTo("Product photo"));
+      Assert.That(converted, Does.Not.Contain("ValuesAreIcons"), "icons and images are both IImage values");
+      Assert.That(result.Report.Items.Where(i => i.Outcome is MigrationOutcome.NeedsAttention or MigrationOutcome.Fallback), Is.Empty);
+    });
+  }
+
+  [Test]
   public void Given_AFormUsingHelpProvider_Then_TheImportMapsItInsteadOfGuardingIt() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Ask.Designer.cs"] = """

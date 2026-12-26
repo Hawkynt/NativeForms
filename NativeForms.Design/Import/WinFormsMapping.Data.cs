@@ -907,13 +907,13 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map("DataGridViewImageColumn", "DataGridViewColumn", "DataGridViewColumn") with {
-      Note = "Kind MultiImage: the cell paints the images of ImagesSelector.",
+      Note = "Kind Image: the cell paints its value as an image, else the column's Image, laid out by ImageLayout; a click on it raises CellContentClick.",
       Properties = [
-        Unsupported("Image", WinFormsFallback.ConditionalCode, "Return the image from the column's ImagesSelector."),
-        Unsupported("Icon", WinFormsFallback.ConditionalCode, "Return the image from the column's ImagesSelector."),
-        Unsupported("ValuesAreIcons", WinFormsFallback.ConditionalCode, "Images are IImage values, whatever their source."),
-        Unsupported("ImageLayout", WinFormsFallback.ConditionalCode, "Image cells draw square icon slots of the row height; size them through MaxImageSize and pick the resampling through ImageScaling."),
-        Unsupported("Description", WinFormsFallback.ConditionalCode, "Give the cells an accessible text through the column's TooltipSelector."),
+        Convert("Image", WinFormsConversion.Image),
+        new("Icon", WinFormsMemberKind.Convert, "Image", WinFormsConversion.Image, "Icons are images too: the column's Image shows in the cells without a value."),
+        Drop("ValuesAreIcons", "Icons and images are both IImage values, so the cells need not be told which."),
+        Enum("ImageLayout"),
+        SameWith("Description", "Names the cells' image for assistive technology."),
       ],
     },
     Map("DataGridViewLinkColumn", "DataGridViewColumn", "DataGridViewColumn") with {
@@ -1699,6 +1699,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("DataGridViewAutoSizeColumnMode", "DataGridViewAutoSizeColumnMode", "NotSet=None", "None", "ColumnHeader=AllCells", "AllCellsExceptHeader=AllCells", "AllCells", "DisplayedCellsExceptHeader=AllCells", "DisplayedCells=AllCells", "Fill"),
     EnumMap("DataGridViewColumnSortMode", "DataGridViewColumnSortMode", "NotSortable", "Automatic", "Programmatic=NotSortable"),
     EnumMap("DataGridViewComboBoxDisplayStyle", "DataGridViewComboBoxDisplayStyle", "ComboBox", "DropDownButton", "Nothing"),
+    EnumMap("DataGridViewImageCellLayout", "DataGridViewImageCellLayout", "NotSet", "Normal", "Stretch", "Zoom"),
     EnumMap("DataGridViewClipboardCopyMode", "DataGridViewClipboardCopyMode", "Disable", "EnableWithAutoHeaderText", "EnableWithoutHeaderText", "EnableAlwaysIncludeHeaderText"),
     EnumMap("DataGridViewEditMode", "DataGridViewEditMode", "EditOnEnter", "EditOnKeystroke=EditOnKeystrokeOrF2", "EditOnKeystrokeOrF2", "EditOnF2=EditOnKeystrokeOrF2", "EditProgrammatically"),
     EnumMap("DateTimePickerFormat", "DateTimePickerFormat", "Long", "Short", "Time", "Custom"),
