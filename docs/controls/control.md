@@ -46,7 +46,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | `Location` / `Size` / `Left` / `Top` / `Width` / `Height` | — | from `DefaultSize` | Views over the single `Bounds` field |
 | `Right` / `Bottom` | `int` | — | The far edges, `Left + Width` and `Top + Height`; read-only |
 | `Name` | `string` | `""` | Programmatic name — designer-style lookup data, never rendered. `null` resets to `""` |
-| `Parent` | `Control?` | `null` | The containing control; `null` for a top-level form. Set by `Controls.Add`/`Remove` |
+| `Parent` | `Control?` | `null` | The containing control; `null` for a top-level form. Set by `Controls.Add`/`Remove`; assigning it moves the control as WinForms does (out of its parent's `Controls`, into the new one's, with the same events and realization; `null` removes it). A control has one parent: `Controls.Add` of a control another parent holds moves it, and adding a child again moves it to the end of `Controls` (the top of the z-order); assigning the same parent changes nothing |
 | `Tag` | `object?` | `null` | Arbitrary caller-owned data; the toolkit never reads it |
 | `Text` | `string` | `""` | Caption text: button label, form title, label text. `null` is normalized to `""` |
 | `Visible` | `bool` | `true` | **Effective**, like WinForms: the getter reports `false` inside a hidden ancestor even while this control's own flag is set; the setter writes only the local flag |

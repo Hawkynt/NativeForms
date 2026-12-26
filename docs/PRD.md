@@ -3942,6 +3942,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         press (`MouseCaptureChanged`, no click on the release) through `ICanvasPeer.ReleaseCapture` (Win32
         `ReleaseCapture`; GTK and Cocoa keep the implicit grab, documented); `true` without a press takes nothing
         (`ControlCaptureTests`, `WinFormsControlCaptureTests`).
+  - [x] Assigning `Control.Parent`: moves the control through `Controls.Remove`/`Add` (events, realization), `null`
+        removes it; `Controls.Add` of a control with another parent moves it and a second add of a child moves it
+        last, as WinForms. The backing field replaces the auto-property's, so no new field (`ControlParentSetterTests`,
+        `WinFormsParentSetterTests`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

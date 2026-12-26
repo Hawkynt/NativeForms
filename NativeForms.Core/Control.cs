@@ -88,6 +88,7 @@ public abstract partial class Control : IWin32Window {
   private Rectangle _layoutBounds;
   private AppearanceState? _appearance;
   private ControlCollection? _controls;
+  private Control? _parent;
 
   /// <summary>
   /// The rarely-set appearance slots, allocated on the first explicit set so the thousands of
@@ -1021,8 +1022,27 @@ public abstract partial class Control : IWin32Window {
     }
   }
 
-  /// <summary>The containing control, or <see langword="null"/> for a top-level form.</summary>
-  public Control? Parent { get; internal set; }
+  /// <summary>
+  /// The containing control, or <see langword="null"/> for a top-level form. Setting it moves the control, as in
+  /// Windows Forms: it leaves its parent's <see cref="Controls"/> and joins the new parent's, with the same events and
+  /// realization as <see cref="ControlCollection.Add"/> and <see cref="ControlCollection.Remove"/>; <see langword="null"/>
+  /// only removes it.
+  /// </summary>
+  public Control? Parent {
+    get => _parent;
+    set {
+      if (ReferenceEquals(_parent, value))
+        return;
+
+      if (value is null)
+        _parent?.Controls.Remove(this);
+      else
+        value.Controls.Add(this);
+    }
+  }
+
+  /// <summary>Sets <see cref="Parent"/> alone, for <see cref="ControlCollection"/> and a control's own parts that are not among its children.</summary>
+  internal void SetParentCore(Control? parent) => _parent = parent;
 
   /// <summary>
   /// Forces this control onto a real platform widget (<see langword="true"/>) or onto the owner-drawn
