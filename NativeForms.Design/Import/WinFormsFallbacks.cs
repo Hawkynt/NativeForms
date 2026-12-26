@@ -374,11 +374,21 @@ public static class WinFormsFallbacks {
     return fits ? null : $"{owner} is a placeholder Panel for a {Simple(field.Type)}, which has no {member}.";
   }
 
+  /// <summary>The full name of the namespace a type is declared in; empty for the global namespace.</summary>
+  private static string NamespaceOf(SyntaxNode type)
+    => string.Join('.', type.Ancestors().OfType<BaseNamespaceDeclarationSyntax>().Reverse().Select(n => n.Name.ToString()));
+
   /// <summary>Adds <c>partial void OnUnsupportedWinFormsMembers()</c> with the moved statements to the form's class in the code-behind.</summary>
   private static string AddUnsupportedMethod(string designerFile, SourceText designer, string codeBehindFile, string code, string className,
       List<(StatementSyntax Statement, string Item, string Reason, MigrationOutcome Outcome)> moved, MigrationReport report) {
     var root = CSharpSyntaxTree.ParseText(code).GetCompilationUnitRoot();
-    var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(c => c.Identifier.ValueText == className);
+    // The designer's own class: a class of that name in another namespace is another type (a Visual Basic project
+    // may pair MainForm.Designer.vb of App.MainForm with MainForm.vb declaring App.App.MainForm).
+    var designerType = CSharpSyntaxTree.ParseText(designer.ToString()).GetCompilationUnitRoot().DescendantNodes().OfType<ClassDeclarationSyntax>()
+      .FirstOrDefault(c => c.Identifier.ValueText == className);
+    var designerNamespace = designerType is null ? null : NamespaceOf(designerType);
+    var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>()
+      .FirstOrDefault(c => c.Identifier.ValueText == className && (designerNamespace is null || NamespaceOf(c) == designerNamespace));
     var text = SourceText.From(code);
     var memberIndent = type?.Members.FirstOrDefault() is { } first ? Indent(text, first) : (type is null ? "  " : Indent(text, type) + "  ");
     var body = memberIndent + "  ";
@@ -394,7 +404,8 @@ public static class WinFormsFallbacks {
 
     string result;
     if (type is null) {
-      var ns = CSharpSyntaxTree.ParseText(designer.ToString()).GetCompilationUnitRoot().DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault()?.Name.ToString();
+      var ns = designerNamespace is { Length: > 0 } ? designerNamespace
+        : designerNamespace is null ? CSharpSyntaxTree.ParseText(designer.ToString()).GetCompilationUnitRoot().DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().FirstOrDefault()?.Name.ToString() : null;
       result = code.TrimEnd() + "\n\n" + (ns is null ? "" : $"namespace {ns} {{\n") + $"partial class {className} {{{method}}}\n" + (ns is null ? "" : "}\n");
     } else {
       var close = type.CloseBraceToken.SpanStart;
