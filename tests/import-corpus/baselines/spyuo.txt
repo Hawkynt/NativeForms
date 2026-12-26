@@ -6,6 +6,7 @@ Dll/Dll.csproj | Import | Adjusted | 1
 Dll/Dll.csproj | Project | Adjusted | 1
 Dll/Dll.csproj | Reference | Adjusted | 5
 Dll/Dll.csproj | TargetFrameworkVersion | Adjusted | 1
+Dll/Dll.csproj | TreatWarningsAsErrors | Mapped | 2
 Dll/Dll.csproj | Ultima | NeedsAttention | 1
 Dll/Loot Analyzer/Item.cs | CS0103 | NeedsAttention | 2
 Dll/Loot Analyzer/Item.cs | CS0246 | NeedsAttention | 6
@@ -422,6 +423,7 @@ Exe/Exe.csproj | Import | Adjusted | 1
 Exe/Exe.csproj | Project | Adjusted | 1
 Exe/Exe.csproj | Reference | Adjusted | 5
 Exe/Exe.csproj | TargetFrameworkVersion | Adjusted | 1
+Exe/Exe.csproj | TreatWarningsAsErrors | Mapped | 2
 Exe/Exe.csproj | Ultima | NeedsAttention | 1
 Exe/Exe.csproj | app.manifest | Adjusted | 1
 Exe/Filter.Designer.cs | AutoScaleBaseSize | Adjusted | 1

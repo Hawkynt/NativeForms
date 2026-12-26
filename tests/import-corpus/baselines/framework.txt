@@ -47,6 +47,7 @@ FullFxApp.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 FullFxApp.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
 FullFxApp.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
 FullFxApp.csproj | ImportWindowsDesktopTargets | Adjusted | 1
+FullFxApp.csproj | Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzers | Mapped | 1
 FullFxApp.csproj | Project | Adjusted | 1
 FullFxApp.csproj | TargetFramework | Adjusted | 1
 FullFxApp.csproj | UseWindowsForms | Adjusted | 1
