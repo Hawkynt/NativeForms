@@ -313,6 +313,7 @@ pointer rests on an item and stops when it leaves; nothing runs while none of th
 
 ## Differences from System.Windows.Forms.ListView
 
+- **No `RealizeProperties` or `UpdateExtendedStyles`**: they copy settings into the Win32 list-view window; this list paints itself from its properties.
 - **`View` defaults to `Details`**, not WinForms' `LargeIcon` — the multi-column grid is the common case here. The WinForms importer writes WinForms' default out where a form leaves it unset (#546).
 - **`HideSelection` defaults to `true`** (WinForms since .NET 7: `false`). The WinForms importer writes WinForms' default out where a form leaves it unset (#546).
 - **`FullRowSelect` defaults to `true`** (WinForms: `false`). The WinForms importer writes WinForms' default out where a form leaves it unset (#546).

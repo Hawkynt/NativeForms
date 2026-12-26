@@ -91,6 +91,7 @@ back as itself. Removing or replacing an entry raises `FrameChanged`, so the con
 
 ## Differences from System.Windows.Forms.ImageList
 
+- **No `Handle`, `HandleCreated` or `RecreateHandle`**: there is no Win32 image list (HIMAGELIST); the list keeps its images and draws them through the backend.
 - **Changing `ImageSize` after adding images keeps them.** Windows Forms keeps its entries only until the list is first drawn and loses them after; NativeForms always resamples the stored entries to the new size. Per-DPI variants keep their own pixels. Code that sets `ImageSize` first, as designer code does, behaves the same.
 - **`Images` takes and hands out `IImage`s, not GDI+ bitmaps.** An image is copied in from its pixels (`IImage.TryCopyPixels`), so one without pixels is refused; reading an entry makes a new image of the running backend (none running or registered throws). Resampling to `ImageSize` is nearest-neighbour where WinForms filters. `Contains`, `IndexOf` and `Remove` of an image throw `NotSupportedException`, as in WinForms.
 - **No `ImageStream`.** The importer reads a `.resx` `ImageListStreamer` into one PNG per image and an `AddPng(key, …)` call each (`docs/designer.md`, Imported resources); in code the stream is the list itself. There is no `ImageListStreamer`: the designer's `(ImageListStreamer)` cast goes with the assignment, and a streamer's `Dispose` has nothing to free.
