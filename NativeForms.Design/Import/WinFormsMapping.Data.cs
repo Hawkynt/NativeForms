@@ -64,6 +64,7 @@ public sealed partial class WinFormsMapping {
       ],
       Methods = [
         ..Same("SuspendLayout", "ResumeLayout", "PerformLayout", "Controls.Add", "Controls.AddRange"),
+        Compat("LogicalToDeviceUnits", "Control.LogicalToDevice, under the WinForms name."),
         SameWith("DataBindings.Add", DataBindingsNote),
         ..Same("DataBindings.Clear", "DataBindings.Remove"),
       ],

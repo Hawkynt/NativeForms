@@ -1643,6 +1643,11 @@ public abstract partial class Control : IWin32Window {
   public Rectangle RectangleToClient(Rectangle screenRectangle)
       => new(this.PointToClient(screenRectangle.Location), screenRectangle.Size);
 
+  /// <summary>The dots per inch the control is drawn at: 96 times the backend's display scale (96 before the control
+  /// is shown), as Windows Forms' <c>DeviceDpi</c>.</summary>
+  [DesignerBrowsable(false)]
+  public int DeviceDpi => _backend is { } backend ? (int)Math.Round(96 * backend.GetDpiScale()) : 96;
+
   /// <summary>
   /// Scales a logical (96-DPI) pixel length to device pixels using the backend's current DPI
   /// scale, rounding to the nearest pixel. Identity before realization — an unrealized control

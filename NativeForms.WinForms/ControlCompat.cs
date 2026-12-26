@@ -9,6 +9,12 @@ public static class ControlCompat {
   private static readonly AttachedProperty<Region?> _region = new();
 
   extension(Control control) {
+    /// <summary>A logical (96-DPI) length in device pixels, as WinForms' <c>LogicalToDeviceUnits</c>: <see cref="Control.LogicalToDevice(int)"/>.</summary>
+    public int LogicalToDeviceUnits(int value) => control.LogicalToDevice(value);
+
+    /// <summary>A logical (96-DPI) size in device pixels, as WinForms' <c>LogicalToDeviceUnits</c>: <see cref="Control.LogicalToDevice(System.Drawing.Size)"/>.</summary>
+    public System.Drawing.Size LogicalToDeviceUnits(System.Drawing.Size value) => control.LogicalToDevice(value);
+
     /// <summary>
     /// The control's window shape, as WinForms' <c>Control.Region</c>, or <see langword="null"/> for its rectangle.
     /// The control keeps it and reads it back, and repaints when it changes.

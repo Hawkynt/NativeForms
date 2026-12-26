@@ -84,6 +84,10 @@ internal static partial class WinFormsMappingValidator {
     foreach (var m in mapping.Effective(type.Source, static t => t.Methods).Where(m => m.Tier is WinFormsTier.Translate or WinFormsTier.Compat)) {
       var where = $"{type.Name}.{m.Source}";
       var method = source?.GetMembers(m.Source).OfType<IMethodSymbol>().FirstOrDefault(x => x.DeclaredAccessibility == Accessibility.Public);
+      // A compat row inherited from Control's map names a method Control declares, also for a type outside the reference pack.
+      if (method is null && m.Kind == WinFormsMemberKind.Compat && m.SourceType is null)
+        for (var declaring = source?.BaseType ?? reference.Source("System.Windows.Forms.Control"); declaring is not null && method is null; declaring = declaring.BaseType)
+          method = declaring.GetMembers(m.Source).OfType<IMethodSymbol>().FirstOrDefault(x => x.DeclaredAccessibility == Accessibility.Public);
       List<(string Type, string Name)> parameters = [(self, "target")];
       if (method is not null)
         for (var i = 0; i < method.Parameters.Length; ++i)
