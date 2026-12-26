@@ -3799,6 +3799,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `SetPixel` sets a pixel of an off-screen bitmap and refuses a loaded image, which never changes. The importer
       turns `new Bitmap(file or stream)` into `Bitmaps.FromFile`/`FromStream` and `new Bitmap(image[, size])` into an
       off-screen `Bitmaps.Create(image[, size])` (`WinFormsImageCompatTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+ font families in the compatibility package (#768, `FontFamily`, `GenericFontFamilies`): a family name that
+      converts to the name the toolkit's `Font` takes (`new Font(family, 9f)`), `Font.FontFamily`, the generic
+      sans-serif, serif and monospace faces of the platform (GDI+'s on Windows, Helvetica/Times/Courier on macOS,
+      fontconfig's aliases elsewhere), `GetName`, `IsStyleAvailable` (always, the backend synthesises styles),
+      `GetEmHeight` (2048) and `GetLineSpacing` from the backend's measured line, equality by name; the `FontFamily`
+      constructors of `Font` with a unit keep family, size and style. `GetCellAscent`, `GetCellDescent`, `Families`
+      and `GetFamilies` stay unsupported until the backends report face metrics and installed families
+      (`WinFormsFontCompatTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),

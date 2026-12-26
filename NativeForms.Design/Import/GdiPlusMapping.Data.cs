@@ -534,8 +534,26 @@ public sealed partial class GdiPlusMapping {
     new("System.Drawing.BufferedGraphicsManager", null, "state") {
       Note = "Every NativeForms surface is double-buffered already.",
     },
-    new("System.Drawing.FontFamily", null, "text") {
-      Note = "Fonts are a family name, a size and a style; use the family's name.",
+    new("System.Drawing.FontFamily", "Hawkynt.NativeForms.WinForms.Drawing.FontFamily", "text") {
+      Note = "A family name, which converts to the name where the toolkit's font takes one (`new Font(family, 9f)`); the generic families are the platform's faces; every style is available, as the backend synthesises it; metrics are in design units of an em of 2048, the line spacing measured by the backend.",
+      Members = [
+        Ok("Name", "text"),
+        Ok("GetName", "text"),
+        Ok("GenericSansSerif", "text"),
+        Ok("GenericSerif", "text"),
+        Ok("GenericMonospace", "text"),
+        Ok("IsStyleAvailable", "text"),
+        Ok("GetEmHeight", "text"),
+        Ok("GetLineSpacing", "text"),
+        Ok("Dispose", "text"),
+        No("GetCellAscent", "text", "The backends measure a line, not the ascent and descent of a face."),
+        No("GetCellDescent", "text", "The backends measure a line, not the ascent and descent of a face."),
+        No("Families", "text", "The backends do not list the installed families."),
+        No("GetFamilies", "text", "The backends do not list the installed families."),
+      ],
+    },
+    new("System.Drawing.Text.GenericFontFamilies", "Hawkynt.NativeForms.WinForms.Drawing.GenericFontFamilies", "text") {
+      AllMembers = true,
     },
     new("System.Drawing.Text.PrivateFontCollection", null, "text") {
       Note = "Fonts come from the platform.",
@@ -587,6 +605,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
       Members = [
         Ok("Name", "text"),
+        Ok("FontFamily", "text"),
         Ok("OriginalFontName", "text"),
         Ok("SystemFontName", "text"),
         Ok("Size", "text"),

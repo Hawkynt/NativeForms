@@ -10,7 +10,7 @@ corpus form sets or subscribes it. Each member is counted for the type that decl
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
 53 samples, 383 converted forms and user controls; 67 of
-114 mapped designable types are used, 47 are untested.
+115 mapped designable types are used, 48 are untested.
 
 ## Types
 
@@ -45,6 +45,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataGridViewColumnCollection` | `DataGridViewColumnCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.DataGridViewColumnHeaderCell` | `DataGridViewColumnHeaderCell` | 0 | 0 of 4 |
 | `System.Windows.Forms.DataGridViewComboBoxColumn` | `DataGridViewColumn` | 3 | 0 of 10 |
+| `System.Windows.Forms.DataGridViewComboBoxEditingControl` | `DataGridViewComboBoxEditingControl` | 0 | 0 of 4 |
 | `System.Windows.Forms.DataGridViewImageColumn` | `DataGridViewColumn` | 2 | 0 of 4 |
 | `System.Windows.Forms.DataGridViewLinkColumn` | `DataGridViewColumn` | 0 | 0 of 2 |
 | `System.Windows.Forms.DataGridViewRow` | `DataGridViewRow` | 0 | 0 of 12 |
@@ -163,6 +164,7 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.DataGridViewColumn`
 - `System.Windows.Forms.DataGridViewColumnCollection`
 - `System.Windows.Forms.DataGridViewColumnHeaderCell`
+- `System.Windows.Forms.DataGridViewComboBoxEditingControl`
 - `System.Windows.Forms.DataGridViewLinkColumn`
 - `System.Windows.Forms.DataGridViewRow`
 - `System.Windows.Forms.DataGridViewRowCollection`
@@ -229,6 +231,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DataGridViewColumnCollection`: `Count`
 - `DataGridViewColumnHeaderCell`: `InheritedStyle`, `SortGlyphDirection`, `Style`, `Value`
 - `DataGridViewComboBoxColumn`: `AutoComplete`, `DataSource`, `DisplayMember`, `DisplayStyle`, `DisplayStyleForCurrentCellOnly`, `DropDownWidth`, `Items`, `MaxDropDownItems`, `Sorted`, `ValueMember`
+- `DataGridViewComboBoxEditingControl`: `EditingControlDataGridView`, `EditingControlFormattedValue`, `EditingControlRowIndex`, `EditingControlValueChanged`
 - `DataGridViewImageColumn`: `Description`, `Icon`, `Image`, `ImageLayout`
 - `DataGridViewLinkColumn`: `Text`, `UseColumnTextForLinkValue`
 - `DataGridViewRow`: `Cells`, `DataBoundItem`, `DataGridView`, `DefaultCellStyle`, `ErrorText`, `HeaderCell`, `Height`, `Index`, `InheritedStyle`, `IsNewRow`, `MinimumHeight`, `Selected`
