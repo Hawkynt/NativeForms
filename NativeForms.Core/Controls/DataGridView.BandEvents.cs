@@ -54,9 +54,12 @@ public partial class DataGridView {
   }
 
   /// <summary>A column's <see cref="DataGridViewColumn.Frozen"/>, <see cref="DataGridViewColumn.ReadOnly"/>,
-  /// <see cref="DataGridViewColumn.Resizable"/> or <see cref="DataGridViewColumn.Visible"/> changed.</summary>
+  /// <see cref="DataGridViewColumn.Resizable"/> or <see cref="DataGridViewColumn.Visible"/> changed, or it joined or left the selection.</summary>
   public event EventHandler<DataGridViewColumnStateChangedEventArgs>? ColumnStateChanged {
-    add => this.AddHandler(_columnStateChangedEvent, value);
+    add {
+      this.StartReportingSelection();
+      this.AddHandler(_columnStateChangedEvent, value);
+    }
     remove => this.RemoveHandler(_columnStateChangedEvent, value);
   }
 
@@ -86,9 +89,13 @@ public partial class DataGridView {
 
   /// <summary>A row's <see cref="DataGridViewRow.Frozen"/>, <see cref="DataGridViewRow.ReadOnly"/>,
   /// <see cref="DataGridViewRow.Resizable"/> or <see cref="DataGridViewRow.Visible"/> changed; freezing or thawing a
-  /// row raises it for every row whose state changed with it.</summary>
+  /// row raises it for every row whose state changed with it, and so does a selection change for every row it selected or
+  /// deselected.</summary>
   public event EventHandler<DataGridViewRowStateChangedEventArgs>? RowStateChanged {
-    add => this.AddHandler(_rowStateChangedEvent, value);
+    add {
+      this.StartReportingSelection();
+      this.AddHandler(_rowStateChangedEvent, value);
+    }
     remove => this.RemoveHandler(_rowStateChangedEvent, value);
   }
 
