@@ -66,7 +66,9 @@ Inherits the common members of [`Control`](control.md).
 | `ShowRootLines` | `bool` | `true` | Whether root nodes get their own glyph/line cell. When `false`, everything shifts one indent level left and roots lose their glyphs. |
 | `StateImageList` | `ImageList?` | `null` | The images for `TreeNode.StateImageIndex`, drawn left of the icon; with `CheckBoxes` on, image 0 shows unchecked and image 1 checked instead of the check box. |
 | `TopIndex` | `int` (get) | `0` | Index of the first visible row in the flattened tree (scroll position). |
+| `TopNode` | `TreeNode?` | `null` | The node on the first shown row; setting a node of this tree expands its ancestors and scrolls it to the top, as far as the rows reach. |
 | `VisibleNodeCount` | `int` (get) | `0` | The number of rows the expanded part of the tree currently occupies. |
+| `VisibleCount` | `int` (get) | | How many whole rows the tree shows at once. |
 
 ### Events
 
@@ -98,8 +100,11 @@ The Before/After/expand/collapse/check args carry the affected node in `Node` an
 
 | Method | Description |
 |---|---|
+| `BeginUpdate()` / `EndUpdate()` | Bracket a batch of `Nodes` changes, as in WinForms. The rows re-flatten and repaint once at the next frame anyway, so the pair holds nothing back. |
 | `CollapseAll()` | Collapses every node in the tree. |
 | `ExpandAll()` | Expands every node in the tree. |
+| `GetNodeCount(bool includeSubTrees)` | The number of root nodes, or of all nodes with `includeSubTrees`. |
+| `HitTest(int x, int y)` / `HitTest(Point)` | A `TreeViewHitTestInfo` with the `Node` of the row at the point and the `Location` (`TreeViewHitTestLocations`, Win32's `TVHT_*` values): `PlusMinus`, `Indent`, `StateImage` (also the check box), `Image`, `Label`, `RightOfLabel`; `None` below the last row, `Above`/`Below`/`Left`/`RightOfClientArea` outside. |
 
 ### TreeNode
 

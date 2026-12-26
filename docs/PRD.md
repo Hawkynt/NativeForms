@@ -1158,7 +1158,8 @@ strategy (may differ per platform; note exceptions inline).
       node's Win32 `Handle`/`FromHandle` and binary `Serialize`/`Deserialize` are out of scope with their
       reason (#765, `TreeNodeFontMenuCloneTests`); `TreeViewAction` on `TreeViewEventArgs`/`TreeViewCancelEventArgs` (`ByMouse`,
       `ByKeyboard`, `Unknown`, `Expand`, `Collapse`) with the WinForms constructors, also on `TreeListView` (#765,
-      `TreeViewActionTests`)
+      `TreeViewActionTests`); `HitTest` with `TreeViewHitTestInfo`/`TreeViewHitTestLocations`, `TopNode`,
+      `VisibleCount`, `GetNodeCount` and `BeginUpdate`/`EndUpdate` on the tree (#765, `TreeViewHitTestTests`)
 - [~] `TreeListView` (owner) — TreeView × ListView-Details hybrid done: hierarchy in the first
       column + selector-driven sub-item columns (`TreeListViewColumn`), shared engine pieces
       factored (`ITreeNodeHost`, `TreeRowList`, `TreeNavigation`, `HeaderRowPainter`,
