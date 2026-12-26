@@ -109,6 +109,46 @@ public static class ImageCompat {
     /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
     public IImage ToBitmap() => image.Clone();
 
+    /// <summary><c>MemoryBmp</c>: NativeForms keeps no file format with an image, as GDI+ answers for a bitmap made in memory.</summary>
+    public Drawing.ImageFormat RawFormat => Drawing.ImageFormat.MemoryBmp;
+
+    /// <summary>Writes the image to the file as PNG, as GDI+'s <c>Image.Save(filename)</c> writes a bitmap made in memory.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="filename"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
+    public void Save(string filename) => image.Save(filename, Drawing.ImageFormat.Png);
+
+    /// <summary>Writes the image to the file in <paramref name="format"/>, as GDI+'s <c>Image.Save(filename, format)</c>; see <c>Save(Stream, ImageFormat)</c>.</summary>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="NotSupportedException">NativeForms has no encoder for the format.</exception>
+    /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
+    public void Save(string filename, Drawing.ImageFormat format) {
+      ArgumentNullException.ThrowIfNull(filename);
+      var bytes = Encode(image, format);
+      File.WriteAllBytes(filename, bytes);
+    }
+
+    /// <summary>Writes the icon to the stream as an icon file of one PNG entry, as GDI+'s <c>Icon.Save(stream)</c>.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="outputStream"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A side is over 256 pixels, the most an icon holds.</exception>
+    /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
+    public void Save(Stream outputStream) {
+      ArgumentNullException.ThrowIfNull(outputStream);
+      outputStream.Write(Encode(image, Drawing.ImageFormat.Icon));
+    }
+
+    /// <summary>
+    /// Writes the image to the stream in <paramref name="format"/>, as GDI+'s <c>Image.Save(stream, format)</c>, encoded
+    /// in-house (<see cref="ImageEncoder"/>): PNG (and <c>MemoryBmp</c> as PNG), a 32-bit BMP that keeps the alpha, or
+    /// an icon of one PNG entry.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+    /// <exception cref="NotSupportedException">NativeForms has no encoder for the format (JPEG, GIF, TIFF, the metafiles).</exception>
+    /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
+    public void Save(Stream stream, Drawing.ImageFormat format) {
+      ArgumentNullException.ThrowIfNull(stream);
+      stream.Write(Encode(image, format));
+    }
+
     /// <summary>
     /// A copy, as GDI+'s <c>Image.Clone()</c>: of a loaded image a new bitmap of its pixels, of an off-screen
     /// surface a new surface with the same picture, which can be drawn on in its turn. An image that gives no
@@ -165,6 +205,24 @@ public static class ImageCompat {
 
       surface.Graphics.FillRectangle(color, new Rectangle(x, y, 1, 1));
     }
+  }
+
+  private static byte[] Encode(IImage image, Drawing.ImageFormat format) {
+    ArgumentNullException.ThrowIfNull(image);
+    ArgumentNullException.ThrowIfNull(format);
+    var pixels = new int[image.Width * image.Height];
+    if (image is IBitmapSurface surface)
+      surface.CopyPixels(pixels);
+    else if (!image.TryCopyPixels(pixels))
+      throw new InvalidOperationException("The image gives no pixels to save.");
+
+    if (format.Equals(Drawing.ImageFormat.Png) || format.Equals(Drawing.ImageFormat.MemoryBmp))
+      return ImageEncoder.EncodePng(image.Width, image.Height, pixels);
+    if (format.Equals(Drawing.ImageFormat.Bmp))
+      return ImageEncoder.EncodeBmp(image.Width, image.Height, pixels);
+    if (format.Equals(Drawing.ImageFormat.Icon))
+      return ImageEncoder.EncodeIco(image.Width, image.Height, pixels);
+    throw new NotSupportedException($"NativeForms has no {format} encoder; save as Png, Bmp or Icon.");
   }
 
   private static void Check(IImage image, int x, int y) {
