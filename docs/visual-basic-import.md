@@ -88,6 +88,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `My.Settings` | the imported settings class (`My Project/Settings.settings`) |
 | `My.Resources` | the generated resource accessor (`My Project/Resources.resx`) |
 | `My.Forms.F`, `F.Show()` on a form type (default instance) | static `F.Default` property, created on first use and again after the form is disposed |
+| `My.MyApplication.Log(…)`, `My.Helpers.F()`: a type the project declares in `Namespace My` | that type, like any other: the runtime's `My` members are only those the project does not declare |
 | `My.Computer.FileSystem`, `My.Computer.Clipboard`, `My.Computer.Name`, `My.User.Name`, `My.Application.Info`, … | `File`, `Directory`, `Clipboard`, `Environment` and `Application` calls |
 | `Declare Function`, `Declare Sub` | `[LibraryImport]` `static partial` method with the marshalling Visual Basic gave it: `SetLastError`, the exact name for `Ansi` and `Unicode`, the `W` export of a Windows library for `Auto`, ANSI or UTF-16 strings, `[MarshalAs(UnmanagedType.Bool)]` booleans; the project gets `AllowUnsafeBlocks`. A `StringBuilder`, `Object`, delegate, `ByRef String` or a structure with references keeps a `static extern` `[DllImport]`, reported |
 | `<DllImport>` method with an empty body | the same `[LibraryImport]` with the attribute's `EntryPoint`, `CharSet` and `SetLastError`; `CallingConvention` and other settings a `LibraryImport` lacks keep a `static extern` `[DllImport]` |

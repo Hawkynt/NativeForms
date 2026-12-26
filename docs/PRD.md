@@ -3933,6 +3933,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `Let`/`Set` assign, `Method` calls, with the results vbc gives; `CallByName` with a computed name and
       `CreateObject`/`GetObject` are reported as not trim/NativeAOT-safe, with replacements for common ProgIDs
       (`VbConversionTests`).
+- [x] Visual Basic `My.X` where the project declares `X` in its own `My` namespace (`My.MyApplication`, a module)
+      converts as that type, not as a runtime `My` member (#620) (`VbConversionTests`).
 - [x] Visual Basic XML literals convert (#620): elements, documents, comments, CDATA sections and processing
       instructions with `<%= %>` holes become the LINQ to XML tree Visual Basic builds (whitespace-only text
       dropped, a `Nothing` attribute left out, `<a></a>` non-empty, `xmlns` and `Imports <xmlns:p>` prefixes

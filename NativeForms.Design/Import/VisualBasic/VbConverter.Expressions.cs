@@ -283,9 +283,12 @@ internal sealed partial class VbConverter {
     return path;
   }
 
+  // A path into the My namespace the Visual Basic runtime provides; a type the project declares in its own My
+  // namespace (My.MyApplication, a module of helpers) is reached as any other type.
   private bool IsMy(List<VbToken>? path)
     => path is { Count: >= 2 } && VbProjectModel.Identifier(path[0]).Equals("My", StringComparison.OrdinalIgnoreCase)
-      && this.FindLocal("My") is null && this.MemberOfScope("My") is null;
+      && this.FindLocal("My") is null && this.MemberOfScope("My") is null
+      && _project.ResolveDotted(["My", VbProjectModel.Identifier(path[1])], _file, _type, _ns) is null;
 
   private CsExpr MemberAccess(VbMemberAccess access, bool callee, IReadOnlyList<CsExpr>? args = null) {
     var identifier = access.Identifier;
