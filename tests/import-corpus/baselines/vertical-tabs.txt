@@ -91,6 +91,135 @@ TestVerticalTabsCS.csproj | Properties/Resources.Designer.cs | Adjusted | 1
 TestVerticalTabsCS.csproj | Properties/Settings.Designer.cs | Adjusted | 1
 TestVerticalTabsCS.csproj | Reference | Adjusted | 6
 TestVerticalTabsCS.csproj | TargetFrameworkVersion | Adjusted | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.Brush | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.Brushes | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.Brushes.Gray | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.Color | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.Color.Red | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.Font | 2
+TestVerticalTabsCS.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit) | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.FontStyle | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.FontStyle.Bold | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.Graphics | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.Graphics.DrawString(string, Font, Brush, RectangleF, StringFormat) | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, Rectangle) | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.GraphicsUnit | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.GraphicsUnit.Pixel | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.Point | 3
+TestVerticalTabsCS.csproj | api | System.Drawing.Point..ctor(int, int) | 3
+TestVerticalTabsCS.csproj | api | System.Drawing.Rectangle | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.Size | 5
+TestVerticalTabsCS.csproj | api | System.Drawing.Size..ctor(int, int) | 5
+TestVerticalTabsCS.csproj | api | System.Drawing.SizeF | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.SolidBrush | 2
+TestVerticalTabsCS.csproj | api | System.Drawing.SolidBrush..ctor(Color) | 2
+TestVerticalTabsCS.csproj | api | System.Drawing.StringAlignment | 2
+TestVerticalTabsCS.csproj | api | System.Drawing.StringAlignment.Center | 2
+TestVerticalTabsCS.csproj | api | System.Drawing.StringFormat | 3
+TestVerticalTabsCS.csproj | api | System.Drawing.StringFormat..ctor() | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.StringFormat..ctor(StringFormat) | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.StringFormat.Alignment (set) | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.StringFormat.Alignment | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.StringFormat.LineAlignment (set) | 1
+TestVerticalTabsCS.csproj | api | System.Drawing.StringFormat.LineAlignment | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Application | 3
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 3
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.TabControl | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Controls then Add | 3
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Controls | 3
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Dock (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TabControl | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Dock | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Location (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TabControl | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Location | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Name (set) | 4
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TabControl | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TabPage | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Name | 4
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Padding (set) | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.TabPage | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Padding | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TabControl | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Size (set) | 3
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TabControl | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TabPage | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Size | 3
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TabControl | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TabControl | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.TabIndex | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Text (set) | 3
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TabPage | 3
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Control.Text | 4
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DockStyle | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DockStyle.Fill | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DrawItemEventArgs | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DrawItemEventArgs.Bounds | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DrawItemEventArgs.DrawBackground() | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DrawItemEventArgs.ForeColor | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DrawItemEventArgs.Graphics | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DrawItemEventArgs.Index | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DrawItemEventArgs.State | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DrawItemEventHandler | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DrawItemState | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.DrawItemState.Selected | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Form | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Padding | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.Padding..ctor(int) | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabAlignment | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabAlignment.Right | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl..ctor() | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.Alignment (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.Alignment | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.DrawItem | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.DrawMode (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.DrawMode | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.GetTabRect(int) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.ItemSize (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.ItemSize | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.Multiline (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.Multiline | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.SelectedIndex (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.SelectedIndex | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.SizeMode (set) | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.SizeMode | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.TabPageCollection.this[int] | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabControl.TabPages | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabDrawMode | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabDrawMode.OwnerDrawFixed | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabPage | 5
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabPage..ctor() | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabPage.Location (set) | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabPage.Location | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabPage.TabIndex (set) | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabPage.TabIndex | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabPage.UseVisualStyleBackColor (set) | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabPage.UseVisualStyleBackColor | 2
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabSizeMode | 1
+TestVerticalTabsCS.csproj | api | System.Windows.Forms.TabSizeMode.Fixed | 1
 TestVerticalTabsCS.csproj | app.manifest | Adjusted | 1
 TestVerticalTabsCS.csproj | build | Succeeded | 1
 TestVerticalTabsCS.csproj | forms | 1 | 1

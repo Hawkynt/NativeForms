@@ -339,6 +339,272 @@ swTerrainGenerator.csproj | SolidWorks.Interop.sldworks | NeedsAttention | 1
 swTerrainGenerator.csproj | SolidWorks.Interop.swconst | NeedsAttention | 1
 swTerrainGenerator.csproj | TargetFrameworkProfile | Adjusted | 1
 swTerrainGenerator.csproj | TargetFrameworkVersion | Adjusted | 1
+swTerrainGenerator.csproj | api | System.Drawing.Icon | 1
+swTerrainGenerator.csproj | api | System.Drawing.Point | 24
+swTerrainGenerator.csproj | api | System.Drawing.Point..ctor(int, int) | 24
+swTerrainGenerator.csproj | api | System.Drawing.Size | 28
+swTerrainGenerator.csproj | api | System.Drawing.Size..ctor(int, int) | 28
+swTerrainGenerator.csproj | api | System.Drawing.SizeF | 1
+swTerrainGenerator.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.AnchorStyles | 25
+swTerrainGenerator.csproj | api | System.Windows.Forms.AnchorStyles.Bottom | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.AnchorStyles.Left | 6
+swTerrainGenerator.csproj | api | System.Windows.Forms.AnchorStyles.Right | 6
+swTerrainGenerator.csproj | api | System.Windows.Forms.AnchorStyles.Top | 6
+swTerrainGenerator.csproj | api | System.Windows.Forms.Application | 4
+swTerrainGenerator.csproj | api | System.Windows.Forms.Application.DoEvents() | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Application.Exit() | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.BaseCollection.Count on System.Windows.Forms.DataGridViewColumnCollection | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.BaseCollection.Count on System.Windows.Forms.DataGridViewSelectedCellCollection | 3
+swTerrainGenerator.csproj | api | System.Windows.Forms.BaseCollection.Count | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Button | 10
+swTerrainGenerator.csproj | api | System.Windows.Forms.Button..ctor() | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Button.DialogResult (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Button.DialogResult | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Clipboard | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Clipboard.Clear() | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Clipboard.ContainsText() | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Clipboard.GetText() | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Clipboard.SetText(string) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.OpenFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.SaveFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Anchor (set) | 6
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Button | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.DataGridView | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Anchor | 6
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.AutoSize | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Click | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 24
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 24
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Controls then Add | 24
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Controls | 24
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Height (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Form | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Height then ToString | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Height | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.ImeMode (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.ImeMode on System.Windows.Forms.Form | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.ImeMode | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.KeyDown on System.Windows.Forms.DataGridView | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.KeyDown | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Left (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.Form | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Left then ToString | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Left | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Location (set) | 24
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.DataGridView | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ProgressBar | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.StatusStrip | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Location | 24
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Margin (set) | 18
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Button | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Label | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.TextBox | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Margin | 18
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.MinimumSize (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.Form | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.MinimumSize | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Name (set) | 25
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.DataGridView | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ProgressBar | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.StatusStrip | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Name | 25
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.StatusStrip | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.PerformLayout() | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.StatusStrip | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Size (set) | 24
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.DataGridView | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ProgressBar | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.StatusStrip | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Size | 24
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.StatusStrip | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 24
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.DataGridView | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ProgressBar | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.StatusStrip | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.TabIndex | 24
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Text (set) | 31
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.StatusStrip | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 37
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Text | 52
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Top (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.Form | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Top then ToString | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Top | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Width (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Form | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Width then ToString | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Control.Width | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView..ctor() | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.AllowUserToAddRows (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.AllowUserToAddRows | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.AllowUserToDeleteRows (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.AllowUserToDeleteRows | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.AutoResizeRowHeadersWidth(DataGridViewRowHeadersWidthSizeMode) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.AutoSizeRowsMode (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.AutoSizeRowsMode | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.ColumnCount (set) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.ColumnCount | 14
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersHeightSizeMode (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersHeightSizeMode | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.Columns | 10
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.RowCount (set) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.RowCount | 7
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.Rows | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.SelectedCells | 7
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridView.this[int, int] | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewAutoSizeRowsMode | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewAutoSizeRowsMode.AllCells | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.ColumnIndex | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.RowIndex | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.Value (set) | 7
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.Value on System.Windows.Forms.DataGridViewColumnHeaderCell | 6
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.Value on System.Windows.Forms.DataGridViewRowHeaderCell | 4
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.Value then ToString | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCell.Value | 17
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewCellCollection.this[int] | 3
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderCell | 6
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewColumnCollection.this[int] | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewRow.Cells | 3
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewRow.HeaderCell | 4
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewRowCollection.Count | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewRowCollection.this[int] | 7
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.AutoSizeToAllHeaders | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.DataGridViewSelectedCellCollection.this[int] | 4
+swTerrainGenerator.csproj | api | System.Windows.Forms.DialogResult | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.DialogResult.Cancel | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DialogResult.No | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.DialogResult.OK | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.SaveFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FileName | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.Filter (set) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.OpenFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.SaveFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.Filter | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FilterIndex (set) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FilterIndex on System.Windows.Forms.OpenFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FilterIndex on System.Windows.Forms.SaveFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.FilterIndex | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory (set) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory on System.Windows.Forms.OpenFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory on System.Windows.Forms.SaveFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.Title (set) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.Title on System.Windows.Forms.OpenFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.Title on System.Windows.Forms.SaveFileDialog | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FileDialog.Title | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.Icon (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.Icon | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.Load | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.Margin (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.Margin | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.StartPosition | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.WindowState (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.WindowState then ToString | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Form.WindowState | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.FormStartPosition | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FormStartPosition.Manual | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.FormWindowState | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ImeMode | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ImeMode.Disable | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.KeyEventArgs | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.KeyEventArgs.KeyCode | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Keys | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.Label | 16
+swTerrainGenerator.csproj | api | System.Windows.Forms.Label..ctor() | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.MessageBox | 5
+swTerrainGenerator.csproj | api | System.Windows.Forms.MessageBox.Show(string) | 4
+swTerrainGenerator.csproj | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.MessageBoxButtons | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.MessageBoxButtons.YesNo | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.OpenFileDialog | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.OpenFileDialog..ctor() | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.Padding | 19
+swTerrainGenerator.csproj | api | System.Windows.Forms.Padding..ctor(int) | 11
+swTerrainGenerator.csproj | api | System.Windows.Forms.Padding..ctor(int, int, int, int) | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.ProgressBar | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ProgressBar..ctor() | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ProgressBar.Maximum (set) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ProgressBar.Maximum | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ProgressBar.Value (set) | 7
+swTerrainGenerator.csproj | api | System.Windows.Forms.ProgressBar.Value | 7
+swTerrainGenerator.csproj | api | System.Windows.Forms.SaveFileDialog | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.SaveFileDialog..ctor() | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.StatusStrip | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.StatusStrip..ctor() | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.TextBox | 16
+swTerrainGenerator.csproj | api | System.Windows.Forms.TextBox..ctor() | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength (set) | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength on System.Windows.Forms.TextBox | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength | 8
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.StatusStrip | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStrip.Items then AddRange | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStrip.Items | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripStatusLabel | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem.Click | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem.Name (set) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripStatusLabel | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem.Name | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem.Size (set) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripStatusLabel | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem.Size | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem.Text (set) | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripStatusLabel | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItem.Text | 2
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripItemCollection.AddRange(params ToolStripItem[]) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripLabel.IsLink (set) | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripLabel.IsLink on System.Windows.Forms.ToolStripStatusLabel | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripLabel.IsLink | 1
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripStatusLabel | 4
+swTerrainGenerator.csproj | api | System.Windows.Forms.ToolStripStatusLabel..ctor() | 2
 swTerrainGenerator.csproj | app.manifest | Adjusted | 1
 swTerrainGenerator.csproj | build | Failed | 1
 swTerrainGenerator.csproj | forms | 1 | 1

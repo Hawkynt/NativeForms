@@ -1194,6 +1194,470 @@ Launcher.csproj | Reference | Adjusted | 7
 Launcher.csproj | System.IO.Compression.FileSystem | NeedsAttention | 1
 Launcher.csproj | TargetFrameworkProfile | Adjusted | 1
 Launcher.csproj | TargetFrameworkVersion | Adjusted | 1
+Launcher.csproj | api | System.Drawing.ContentAlignment | 3
+Launcher.csproj | api | System.Drawing.ContentAlignment.MiddleLeft | 2
+Launcher.csproj | api | System.Drawing.ContentAlignment.TopCenter | 1
+Launcher.csproj | api | System.Drawing.Point | 139
+Launcher.csproj | api | System.Drawing.Point..ctor(int, int) | 139
+Launcher.csproj | api | System.Drawing.Rectangle.Height | 1
+Launcher.csproj | api | System.Drawing.Rectangle.Width | 1
+Launcher.csproj | api | System.Drawing.Size | 152
+Launcher.csproj | api | System.Drawing.Size..ctor(int, int) | 152
+Launcher.csproj | api | System.Drawing.SizeF | 8
+Launcher.csproj | api | System.Drawing.SizeF..ctor(float, float) | 8
+Launcher.csproj | api | System.Drawing.SystemColors | 3
+Launcher.csproj | api | System.Drawing.SystemColors.ButtonFace | 1
+Launcher.csproj | api | System.Drawing.SystemColors.Control | 1
+Launcher.csproj | api | System.Drawing.SystemColors.Window | 1
+Launcher.csproj | api | System.Windows.Forms.AnchorStyles | 8
+Launcher.csproj | api | System.Windows.Forms.AnchorStyles.Bottom | 2
+Launcher.csproj | api | System.Windows.Forms.AnchorStyles.None | 2
+Launcher.csproj | api | System.Windows.Forms.AnchorStyles.Right | 2
+Launcher.csproj | api | System.Windows.Forms.Application | 2
+Launcher.csproj | api | System.Windows.Forms.Application.DoEvents() | 2
+Launcher.csproj | api | System.Windows.Forms.AutoScaleMode | 8
+Launcher.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 8
+Launcher.csproj | api | System.Windows.Forms.Button | 48
+Launcher.csproj | api | System.Windows.Forms.Button..ctor() | 24
+Launcher.csproj | api | System.Windows.Forms.Button.DialogResult (set) | 3
+Launcher.csproj | api | System.Windows.Forms.Button.DialogResult | 3
+Launcher.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle (set) | 2
+Launcher.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle on System.Windows.Forms.Button | 2
+Launcher.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle | 2
+Launcher.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 61
+Launcher.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 20
+Launcher.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.CheckBox | 39
+Launcher.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.RadioButton | 2
+Launcher.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 61
+Launcher.csproj | api | System.Windows.Forms.CheckBox | 78
+Launcher.csproj | api | System.Windows.Forms.CheckBox..ctor() | 39
+Launcher.csproj | api | System.Windows.Forms.CheckBox.Checked (set) | 43
+Launcher.csproj | api | System.Windows.Forms.CheckBox.Checked | 97
+Launcher.csproj | api | System.Windows.Forms.CheckBox.CheckedChanged | 4
+Launcher.csproj | api | System.Windows.Forms.ColumnStyle | 2
+Launcher.csproj | api | System.Windows.Forms.ColumnStyle..ctor(SizeType, float) | 2
+Launcher.csproj | api | System.Windows.Forms.ComboBox | 22
+Launcher.csproj | api | System.Windows.Forms.ComboBox..ctor() | 11
+Launcher.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle (set) | 11
+Launcher.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle | 11
+Launcher.csproj | api | System.Windows.Forms.ComboBox.Items then AddRange | 11
+Launcher.csproj | api | System.Windows.Forms.ComboBox.Items | 11
+Launcher.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 11
+Launcher.csproj | api | System.Windows.Forms.ComboBoxStyle | 11
+Launcher.csproj | api | System.Windows.Forms.ComboBoxStyle.DropDownList | 11
+Launcher.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.FolderBrowserDialog | 2
+Launcher.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.OpenFileDialog | 1
+Launcher.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.SaveFileDialog | 1
+Launcher.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() | 4
+Launcher.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 8
+Launcher.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 8
+Launcher.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 8
+Launcher.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 8
+Launcher.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 8
+Launcher.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 8
+Launcher.csproj | api | System.Windows.Forms.Control | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Anchor (set) | 4
+Launcher.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Button | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.PictureBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.TableLayoutPanel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Anchor | 4
+Launcher.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 68
+Launcher.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.CheckBox | 39
+Launcher.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 26
+Launcher.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.RadioButton | 2
+Launcher.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.TableLayoutPanel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.AutoSize | 68
+Launcher.csproj | api | System.Windows.Forms.Control.BackColor (set) | 3
+Launcher.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Form | 1
+Launcher.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.PictureBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TableLayoutPanel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.BackColor | 3
+Launcher.csproj | api | System.Windows.Forms.Control.BackgroundImage (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Control.BackgroundImage on System.Windows.Forms.PictureBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.BackgroundImage | 1
+Launcher.csproj | api | System.Windows.Forms.Control.BackgroundImageLayout (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Control.BackgroundImageLayout on System.Windows.Forms.PictureBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.BackgroundImageLayout | 1
+Launcher.csproj | api | System.Windows.Forms.Control.CheckForIllegalCrossThreadCalls (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Control.CheckForIllegalCrossThreadCalls | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 24
+Launcher.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.PictureBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Click | 25
+Launcher.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 137
+Launcher.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 39
+Launcher.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.GroupBox | 4
+Launcher.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.TabControl | 9
+Launcher.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.TabPage | 85
+Launcher.csproj | api | System.Windows.Forms.Control.Controls then Add | 137
+Launcher.csproj | api | System.Windows.Forms.Control.Controls | 137
+Launcher.csproj | api | System.Windows.Forms.Control.Dock (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.WebBrowser | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Dock | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Enabled (set) | 23
+Launcher.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 17
+Launcher.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.CheckBox | 3
+Launcher.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.TextBox | 3
+Launcher.csproj | api | System.Windows.Forms.Control.Enabled | 23
+Launcher.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Form | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Height | 1
+Launcher.csproj | api | System.Windows.Forms.Control.IsDisposed on System.Windows.Forms.Form | 8
+Launcher.csproj | api | System.Windows.Forms.Control.IsDisposed | 8
+Launcher.csproj | api | System.Windows.Forms.Control.KeyDown on System.Windows.Forms.Form | 1
+Launcher.csproj | api | System.Windows.Forms.Control.KeyDown | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Left (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.Form | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Left | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Location (set) | 130
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 24
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckBox | 39
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ComboBox | 11
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.GroupBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 28
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.LinkLabel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.NumericUpDown | 7
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.PictureBox | 6
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.RadioButton | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.StatusStrip | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TabControl | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TableLayoutPanel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 6
+Launcher.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.WebBrowser | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Location | 130
+Launcher.csproj | api | System.Windows.Forms.Control.MaximumSize (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Control.MaximumSize on System.Windows.Forms.Label | 1
+Launcher.csproj | api | System.Windows.Forms.Control.MaximumSize | 1
+Launcher.csproj | api | System.Windows.Forms.Control.MinimumSize (set) | 2
+Launcher.csproj | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.WebBrowser | 2
+Launcher.csproj | api | System.Windows.Forms.Control.MinimumSize | 2
+Launcher.csproj | api | System.Windows.Forms.Control.ModifierKeys | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Name (set) | 147
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 24
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckBox | 39
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ComboBox | 11
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 8
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.GroupBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 28
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.LinkLabel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.NumericUpDown | 7
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.PictureBox | 6
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RadioButton | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.StatusStrip | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TabControl | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TabPage | 9
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TableLayoutPanel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 6
+Launcher.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.WebBrowser | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Name | 147
+Launcher.csproj | api | System.Windows.Forms.Control.Padding (set) | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.TabPage | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Padding | 2
+Launcher.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 5
+Launcher.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.StatusStrip | 1
+Launcher.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.TabPage | 9
+Launcher.csproj | api | System.Windows.Forms.Control.PerformLayout() | 15
+Launcher.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 8
+Launcher.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.GroupBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.StatusStrip | 1
+Launcher.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TabControl | 1
+Launcher.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TabPage | 9
+Launcher.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TableLayoutPanel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 21
+Launcher.csproj | api | System.Windows.Forms.Control.Size (set) | 139
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 24
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckBox | 39
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ComboBox | 11
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.GroupBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 28
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.LinkLabel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.NumericUpDown | 7
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.PictureBox | 6
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.RadioButton | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.StatusStrip | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TabControl | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TabPage | 9
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TableLayoutPanel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 6
+Launcher.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.WebBrowser | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Size | 139
+Launcher.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 8
+Launcher.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.GroupBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.StatusStrip | 1
+Launcher.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TabControl | 1
+Launcher.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TabPage | 9
+Launcher.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TableLayoutPanel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 21
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 124
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 24
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckBox | 39
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ComboBox | 11
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.GroupBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 28
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.LinkLabel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.NumericUpDown | 7
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.RadioButton | 2
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.StatusStrip | 1
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TabControl | 1
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TableLayoutPanel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 6
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.WebBrowser | 2
+Launcher.csproj | api | System.Windows.Forms.Control.TabIndex | 124
+Launcher.csproj | api | System.Windows.Forms.Control.TabStop (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Control.TabStop on System.Windows.Forms.WebBrowser | 1
+Launcher.csproj | api | System.Windows.Forms.Control.TabStop | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Text (set) | 130
+Launcher.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 24
+Launcher.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.CheckBox | 39
+Launcher.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 10
+Launcher.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.GroupBox | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 35
+Launcher.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.LinkLabel | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RadioButton | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.StatusStrip | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TabPage | 9
+Launcher.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 18
+Launcher.csproj | api | System.Windows.Forms.Control.Text | 140
+Launcher.csproj | api | System.Windows.Forms.Control.Top (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.Form | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Top | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Visible (set) | 9
+Launcher.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.Form | 5
+Launcher.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.PictureBox | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.WebBrowser | 2
+Launcher.csproj | api | System.Windows.Forms.Control.Visible | 9
+Launcher.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Form | 1
+Launcher.csproj | api | System.Windows.Forms.Control.Width | 1
+Launcher.csproj | api | System.Windows.Forms.DialogResult | 16
+Launcher.csproj | api | System.Windows.Forms.DialogResult.Cancel | 4
+Launcher.csproj | api | System.Windows.Forms.DialogResult.OK | 2
+Launcher.csproj | api | System.Windows.Forms.DialogResult.Yes | 4
+Launcher.csproj | api | System.Windows.Forms.DockStyle | 1
+Launcher.csproj | api | System.Windows.Forms.DockStyle.Fill | 1
+Launcher.csproj | api | System.Windows.Forms.FileDialog.FileName (set) | 1
+Launcher.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 2
+Launcher.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.SaveFileDialog | 2
+Launcher.csproj | api | System.Windows.Forms.FileDialog.FileName | 4
+Launcher.csproj | api | System.Windows.Forms.FileDialog.Filter (set) | 1
+Launcher.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.OpenFileDialog | 1
+Launcher.csproj | api | System.Windows.Forms.FileDialog.Filter | 1
+Launcher.csproj | api | System.Windows.Forms.FlatStyle | 2
+Launcher.csproj | api | System.Windows.Forms.FlatStyle.System | 2
+Launcher.csproj | api | System.Windows.Forms.FolderBrowserDialog | 4
+Launcher.csproj | api | System.Windows.Forms.FolderBrowserDialog..ctor() | 2
+Launcher.csproj | api | System.Windows.Forms.FolderBrowserDialog.Description (set) | 1
+Launcher.csproj | api | System.Windows.Forms.FolderBrowserDialog.Description | 1
+Launcher.csproj | api | System.Windows.Forms.FolderBrowserDialog.SelectedPath (set) | 1
+Launcher.csproj | api | System.Windows.Forms.FolderBrowserDialog.SelectedPath | 4
+Launcher.csproj | api | System.Windows.Forms.Form | 8
+Launcher.csproj | api | System.Windows.Forms.Form.AcceptButton (set) | 2
+Launcher.csproj | api | System.Windows.Forms.Form.AcceptButton | 2
+Launcher.csproj | api | System.Windows.Forms.Form.CancelButton (set) | 2
+Launcher.csproj | api | System.Windows.Forms.Form.CancelButton | 2
+Launcher.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 8
+Launcher.csproj | api | System.Windows.Forms.Form.ClientSize | 8
+Launcher.csproj | api | System.Windows.Forms.Form.Close() | 9
+Launcher.csproj | api | System.Windows.Forms.Form.ControlBox (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Form.ControlBox | 1
+Launcher.csproj | api | System.Windows.Forms.Form.DialogResult (set) | 2
+Launcher.csproj | api | System.Windows.Forms.Form.DialogResult | 2
+Launcher.csproj | api | System.Windows.Forms.Form.FormBorderStyle (set) | 10
+Launcher.csproj | api | System.Windows.Forms.Form.FormBorderStyle | 10
+Launcher.csproj | api | System.Windows.Forms.Form.FormClosing | 2
+Launcher.csproj | api | System.Windows.Forms.Form.Icon (set) | 6
+Launcher.csproj | api | System.Windows.Forms.Form.Icon | 6
+Launcher.csproj | api | System.Windows.Forms.Form.KeyPreview (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Form.KeyPreview | 1
+Launcher.csproj | api | System.Windows.Forms.Form.Load | 7
+Launcher.csproj | api | System.Windows.Forms.Form.MaximizeBox (set) | 8
+Launcher.csproj | api | System.Windows.Forms.Form.MaximizeBox | 8
+Launcher.csproj | api | System.Windows.Forms.Form.MinimizeBox (set) | 3
+Launcher.csproj | api | System.Windows.Forms.Form.MinimizeBox | 3
+Launcher.csproj | api | System.Windows.Forms.Form.ShowDialog() | 4
+Launcher.csproj | api | System.Windows.Forms.Form.ShowIcon (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Form.ShowIcon | 1
+Launcher.csproj | api | System.Windows.Forms.Form.ShowInTaskbar (set) | 6
+Launcher.csproj | api | System.Windows.Forms.Form.ShowInTaskbar | 6
+Launcher.csproj | api | System.Windows.Forms.Form.SizeGripStyle (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Form.SizeGripStyle | 1
+Launcher.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 2
+Launcher.csproj | api | System.Windows.Forms.Form.StartPosition | 2
+Launcher.csproj | api | System.Windows.Forms.Form.TopMost (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Form.TopMost | 1
+Launcher.csproj | api | System.Windows.Forms.Form.WindowState (set) | 4
+Launcher.csproj | api | System.Windows.Forms.Form.WindowState | 4
+Launcher.csproj | api | System.Windows.Forms.FormBorderStyle | 9
+Launcher.csproj | api | System.Windows.Forms.FormBorderStyle.Fixed3D | 8
+Launcher.csproj | api | System.Windows.Forms.FormBorderStyle.FixedDialog | 1
+Launcher.csproj | api | System.Windows.Forms.FormClosingEventArgs | 2
+Launcher.csproj | api | System.Windows.Forms.FormStartPosition | 2
+Launcher.csproj | api | System.Windows.Forms.FormStartPosition.CenterParent | 1
+Launcher.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 1
+Launcher.csproj | api | System.Windows.Forms.FormWindowState | 4
+Launcher.csproj | api | System.Windows.Forms.FormWindowState.Normal | 4
+Launcher.csproj | api | System.Windows.Forms.GroupBox | 2
+Launcher.csproj | api | System.Windows.Forms.GroupBox..ctor() | 1
+Launcher.csproj | api | System.Windows.Forms.GroupBox.TabStop (set) | 1
+Launcher.csproj | api | System.Windows.Forms.GroupBox.TabStop | 1
+Launcher.csproj | api | System.Windows.Forms.ImageLayout | 1
+Launcher.csproj | api | System.Windows.Forms.ImageLayout.Zoom | 1
+Launcher.csproj | api | System.Windows.Forms.KeyEventArgs | 1
+Launcher.csproj | api | System.Windows.Forms.Keys | 2
+Launcher.csproj | api | System.Windows.Forms.Keys.Alt | 2
+Launcher.csproj | api | System.Windows.Forms.Label | 56
+Launcher.csproj | api | System.Windows.Forms.Label..ctor() | 28
+Launcher.csproj | api | System.Windows.Forms.Label.TextAlign (set) | 3
+Launcher.csproj | api | System.Windows.Forms.Label.TextAlign on System.Windows.Forms.LinkLabel | 1
+Launcher.csproj | api | System.Windows.Forms.Label.TextAlign | 3
+Launcher.csproj | api | System.Windows.Forms.LinkLabel | 2
+Launcher.csproj | api | System.Windows.Forms.LinkLabel..ctor() | 1
+Launcher.csproj | api | System.Windows.Forms.LinkLabel.LinkClicked | 1
+Launcher.csproj | api | System.Windows.Forms.LinkLabel.TabStop (set) | 1
+Launcher.csproj | api | System.Windows.Forms.LinkLabel.TabStop | 1
+Launcher.csproj | api | System.Windows.Forms.LinkLabelLinkClickedEventArgs | 1
+Launcher.csproj | api | System.Windows.Forms.ListControl.DisplayMember (set) | 1
+Launcher.csproj | api | System.Windows.Forms.ListControl.DisplayMember on System.Windows.Forms.ComboBox | 1
+Launcher.csproj | api | System.Windows.Forms.ListControl.DisplayMember | 1
+Launcher.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled (set) | 11
+Launcher.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.ComboBox | 11
+Launcher.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled | 11
+Launcher.csproj | api | System.Windows.Forms.ListControl.SelectedIndex (set) | 11
+Launcher.csproj | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ComboBox | 22
+Launcher.csproj | api | System.Windows.Forms.ListControl.SelectedIndex | 22
+Launcher.csproj | api | System.Windows.Forms.MessageBox | 27
+Launcher.csproj | api | System.Windows.Forms.MessageBox.Show(string) | 2
+Launcher.csproj | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons) | 1
+Launcher.csproj | api | System.Windows.Forms.MessageBoxButtons | 13
+Launcher.csproj | api | System.Windows.Forms.MessageBoxButtons.OK | 6
+Launcher.csproj | api | System.Windows.Forms.MessageBoxButtons.OKCancel | 1
+Launcher.csproj | api | System.Windows.Forms.MessageBoxButtons.YesNo | 5
+Launcher.csproj | api | System.Windows.Forms.MessageBoxButtons.YesNoCancel | 1
+Launcher.csproj | api | System.Windows.Forms.MessageBoxIcon | 8
+Launcher.csproj | api | System.Windows.Forms.MessageBoxIcon.Error | 2
+Launcher.csproj | api | System.Windows.Forms.MessageBoxIcon.Information | 6
+Launcher.csproj | api | System.Windows.Forms.NumericUpDown | 14
+Launcher.csproj | api | System.Windows.Forms.NumericUpDown..ctor() | 7
+Launcher.csproj | api | System.Windows.Forms.NumericUpDown.Increment (set) | 5
+Launcher.csproj | api | System.Windows.Forms.NumericUpDown.Increment | 5
+Launcher.csproj | api | System.Windows.Forms.NumericUpDown.Maximum (set) | 5
+Launcher.csproj | api | System.Windows.Forms.NumericUpDown.Maximum | 5
+Launcher.csproj | api | System.Windows.Forms.NumericUpDown.Minimum (set) | 4
+Launcher.csproj | api | System.Windows.Forms.NumericUpDown.Minimum | 4
+Launcher.csproj | api | System.Windows.Forms.NumericUpDown.Value (set) | 9
+Launcher.csproj | api | System.Windows.Forms.NumericUpDown.Value | 16
+Launcher.csproj | api | System.Windows.Forms.OpenFileDialog | 2
+Launcher.csproj | api | System.Windows.Forms.OpenFileDialog..ctor() | 1
+Launcher.csproj | api | System.Windows.Forms.Padding | 2
+Launcher.csproj | api | System.Windows.Forms.Padding..ctor(int) | 2
+Launcher.csproj | api | System.Windows.Forms.PictureBox | 12
+Launcher.csproj | api | System.Windows.Forms.PictureBox..ctor() | 6
+Launcher.csproj | api | System.Windows.Forms.PictureBox.Image (set) | 5
+Launcher.csproj | api | System.Windows.Forms.PictureBox.Image | 5
+Launcher.csproj | api | System.Windows.Forms.PictureBox.SizeMode (set) | 1
+Launcher.csproj | api | System.Windows.Forms.PictureBox.SizeMode | 1
+Launcher.csproj | api | System.Windows.Forms.PictureBox.TabIndex (set) | 6
+Launcher.csproj | api | System.Windows.Forms.PictureBox.TabIndex | 6
+Launcher.csproj | api | System.Windows.Forms.PictureBox.TabStop (set) | 6
+Launcher.csproj | api | System.Windows.Forms.PictureBox.TabStop | 6
+Launcher.csproj | api | System.Windows.Forms.PictureBoxSizeMode | 1
+Launcher.csproj | api | System.Windows.Forms.PictureBoxSizeMode.Zoom | 1
+Launcher.csproj | api | System.Windows.Forms.RadioButton | 4
+Launcher.csproj | api | System.Windows.Forms.RadioButton..ctor() | 2
+Launcher.csproj | api | System.Windows.Forms.RadioButton.Checked (set) | 6
+Launcher.csproj | api | System.Windows.Forms.RadioButton.Checked | 8
+Launcher.csproj | api | System.Windows.Forms.RadioButton.TabStop (set) | 2
+Launcher.csproj | api | System.Windows.Forms.RadioButton.TabStop | 2
+Launcher.csproj | api | System.Windows.Forms.RowStyle | 1
+Launcher.csproj | api | System.Windows.Forms.RowStyle..ctor(SizeType, float) | 1
+Launcher.csproj | api | System.Windows.Forms.SaveFileDialog | 2
+Launcher.csproj | api | System.Windows.Forms.SaveFileDialog..ctor() | 1
+Launcher.csproj | api | System.Windows.Forms.Screen | 2
+Launcher.csproj | api | System.Windows.Forms.Screen.PrimaryScreen | 2
+Launcher.csproj | api | System.Windows.Forms.Screen.WorkingArea | 2
+Launcher.csproj | api | System.Windows.Forms.SizeGripStyle | 1
+Launcher.csproj | api | System.Windows.Forms.SizeGripStyle.Hide | 1
+Launcher.csproj | api | System.Windows.Forms.SizeType | 3
+Launcher.csproj | api | System.Windows.Forms.SizeType.Percent | 3
+Launcher.csproj | api | System.Windows.Forms.StatusStrip | 2
+Launcher.csproj | api | System.Windows.Forms.StatusStrip..ctor() | 1
+Launcher.csproj | api | System.Windows.Forms.TabControl | 2
+Launcher.csproj | api | System.Windows.Forms.TabControl..ctor() | 1
+Launcher.csproj | api | System.Windows.Forms.TabControl.ItemSize (set) | 1
+Launcher.csproj | api | System.Windows.Forms.TabControl.ItemSize | 1
+Launcher.csproj | api | System.Windows.Forms.TabControl.SelectedIndex (set) | 1
+Launcher.csproj | api | System.Windows.Forms.TabControl.SelectedIndex | 1
+Launcher.csproj | api | System.Windows.Forms.TabPage | 18
+Launcher.csproj | api | System.Windows.Forms.TabPage..ctor() | 9
+Launcher.csproj | api | System.Windows.Forms.TabPage.Location (set) | 9
+Launcher.csproj | api | System.Windows.Forms.TabPage.Location | 9
+Launcher.csproj | api | System.Windows.Forms.TabPage.TabIndex (set) | 9
+Launcher.csproj | api | System.Windows.Forms.TabPage.TabIndex | 9
+Launcher.csproj | api | System.Windows.Forms.TabPage.UseVisualStyleBackColor (set) | 9
+Launcher.csproj | api | System.Windows.Forms.TabPage.UseVisualStyleBackColor | 9
+Launcher.csproj | api | System.Windows.Forms.TableLayoutColumnStyleCollection.Add(ColumnStyle) | 2
+Launcher.csproj | api | System.Windows.Forms.TableLayoutControlCollection.Add(Control, int, int) | 2
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel | 2
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel..ctor() | 1
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnCount (set) | 1
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnCount | 1
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles then Add | 2
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles | 2
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.Controls then Add | 2
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.Controls | 2
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.GrowStyle (set) | 1
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.GrowStyle | 1
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.RowCount (set) | 1
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.RowCount | 1
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.RowStyles then Add | 1
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanel.RowStyles | 1
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanelGrowStyle | 1
+Launcher.csproj | api | System.Windows.Forms.TableLayoutPanelGrowStyle.FixedSize | 1
+Launcher.csproj | api | System.Windows.Forms.TableLayoutRowStyleCollection.Add(RowStyle) | 1
+Launcher.csproj | api | System.Windows.Forms.TextBox | 12
+Launcher.csproj | api | System.Windows.Forms.TextBox..ctor() | 6
+Launcher.csproj | api | System.Windows.Forms.TextBox.PasswordChar (set) | 1
+Launcher.csproj | api | System.Windows.Forms.TextBox.PasswordChar | 1
+Launcher.csproj | api | System.Windows.Forms.Timer | 2
+Launcher.csproj | api | System.Windows.Forms.Timer..ctor(IContainer) | 1
+Launcher.csproj | api | System.Windows.Forms.Timer.Enabled (set) | 2
+Launcher.csproj | api | System.Windows.Forms.Timer.Enabled | 2
+Launcher.csproj | api | System.Windows.Forms.Timer.Interval (set) | 1
+Launcher.csproj | api | System.Windows.Forms.Timer.Interval | 1
+Launcher.csproj | api | System.Windows.Forms.Timer.Tick | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.StatusStrip | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStrip.Items then AddRange | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStrip.Items | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStripItem | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStripItem.Name (set) | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripStatusLabel | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStripItem.Name | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStripItem.Size (set) | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripStatusLabel | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStripItem.Size | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStripItem.Text (set) | 7
+Launcher.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripStatusLabel | 7
+Launcher.csproj | api | System.Windows.Forms.ToolStripItem.Text | 7
+Launcher.csproj | api | System.Windows.Forms.ToolStripItemCollection.AddRange(params ToolStripItem[]) | 1
+Launcher.csproj | api | System.Windows.Forms.ToolStripStatusLabel | 2
+Launcher.csproj | api | System.Windows.Forms.ToolStripStatusLabel..ctor() | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser | 4
+Launcher.csproj | api | System.Windows.Forms.WebBrowser..ctor() | 2
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.AllowWebBrowserDrop (set) | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.AllowWebBrowserDrop | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.IsWebBrowserContextMenuEnabled (set) | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.IsWebBrowserContextMenuEnabled | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.Navigating | 2
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.NewWindow | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.ScriptErrorsSuppressed (set) | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.ScriptErrorsSuppressed | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.ScrollBarsEnabled (set) | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.ScrollBarsEnabled | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.StatusText | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.Url (set) | 4
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.Url | 4
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.WebBrowserShortcutsEnabled (set) | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowser.WebBrowserShortcutsEnabled | 1
+Launcher.csproj | api | System.Windows.Forms.WebBrowserNavigatingEventArgs | 2
+Launcher.csproj | api | System.Windows.Forms.WebBrowserNavigatingEventArgs.Url then ToString | 4
+Launcher.csproj | api | System.Windows.Forms.WebBrowserNavigatingEventArgs.Url | 5
 Launcher.csproj | app.manifest | Adjusted | 1
 Launcher.csproj | build | Failed | 1
 Launcher.csproj | forms | 8 | 1

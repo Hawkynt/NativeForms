@@ -51,6 +51,69 @@ FullFxApp.csproj | Microsoft.DotNet.UpgradeAssistant.Extensions.Default.Analyzer
 FullFxApp.csproj | Project | Adjusted | 1
 FullFxApp.csproj | TargetFramework | Adjusted | 1
 FullFxApp.csproj | UseWindowsForms | Adjusted | 1
+FullFxApp.csproj | api | System.Drawing.Font | 1
+FullFxApp.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 1
+FullFxApp.csproj | api | System.Drawing.FontStyle | 1
+FullFxApp.csproj | api | System.Drawing.FontStyle.Regular | 1
+FullFxApp.csproj | api | System.Drawing.GraphicsUnit | 1
+FullFxApp.csproj | api | System.Drawing.GraphicsUnit.Point | 1
+FullFxApp.csproj | api | System.Drawing.Point | 1
+FullFxApp.csproj | api | System.Drawing.Point..ctor(int, int) | 1
+FullFxApp.csproj | api | System.Drawing.Size | 2
+FullFxApp.csproj | api | System.Drawing.Size..ctor(int, int) | 2
+FullFxApp.csproj | api | System.Drawing.SizeF | 1
+FullFxApp.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+FullFxApp.csproj | api | System.Windows.Forms.Application | 3
+FullFxApp.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+FullFxApp.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+FullFxApp.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+FullFxApp.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+FullFxApp.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+FullFxApp.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+FullFxApp.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+FullFxApp.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+FullFxApp.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+FullFxApp.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+FullFxApp.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.AutoSize | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Controls then Add | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Controls | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Font (set) | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Font | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Location (set) | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Location | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Name (set) | 2
+FullFxApp.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Name | 2
+FullFxApp.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.PerformLayout() | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Size (set) | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Size | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.TabIndex | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Text (set) | 3
+FullFxApp.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+FullFxApp.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 2
+FullFxApp.csproj | api | System.Windows.Forms.Control.Text | 3
+FullFxApp.csproj | api | System.Windows.Forms.Form | 1
+FullFxApp.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+FullFxApp.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+FullFxApp.csproj | api | System.Windows.Forms.Form.Load | 1
+FullFxApp.csproj | api | System.Windows.Forms.Label | 2
+FullFxApp.csproj | api | System.Windows.Forms.Label..ctor() | 1
 FullFxApp.csproj | app.manifest | Adjusted | 1
 FullFxApp.csproj | build | Succeeded | 1
 FullFxApp.csproj | forms | 1 | 1

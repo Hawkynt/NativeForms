@@ -191,6 +191,184 @@ sudoku.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 sudoku.csproj | Project | Adjusted | 1
 sudoku.csproj | TargetFramework | Adjusted | 1
 sudoku.csproj | UseWindowsForms | Adjusted | 1
+sudoku.csproj | api | System.Drawing.Color | 9
+sudoku.csproj | api | System.Drawing.Color.Black | 6
+sudoku.csproj | api | System.Drawing.Color.Blue | 2
+sudoku.csproj | api | System.Drawing.Color.Red | 1
+sudoku.csproj | api | System.Drawing.Color.op_Equality(Color, Color) | 1
+sudoku.csproj | api | System.Drawing.Graphics.DrawLine(Pen, int, int, int, int) | 4
+sudoku.csproj | api | System.Drawing.Icon | 1
+sudoku.csproj | api | System.Drawing.Pen | 4
+sudoku.csproj | api | System.Drawing.Pen..ctor(Color, float) | 4
+sudoku.csproj | api | System.Drawing.Point | 5
+sudoku.csproj | api | System.Drawing.Point..ctor(int, int) | 5
+sudoku.csproj | api | System.Drawing.Size | 6
+sudoku.csproj | api | System.Drawing.Size..ctor(int, int) | 6
+sudoku.csproj | api | System.Drawing.SizeF | 1
+sudoku.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+sudoku.csproj | api | System.Windows.Forms.Application | 3
+sudoku.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+sudoku.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+sudoku.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+sudoku.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+sudoku.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+sudoku.csproj | api | System.Windows.Forms.Button | 4
+sudoku.csproj | api | System.Windows.Forms.Button..ctor() | 2
+sudoku.csproj | api | System.Windows.Forms.Button.PerformClick() | 2
+sudoku.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 2
+sudoku.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 2
+sudoku.csproj | api | System.Windows.Forms.ComboBox | 2
+sudoku.csproj | api | System.Windows.Forms.ComboBox..ctor() | 1
+sudoku.csproj | api | System.Windows.Forms.ComboBox.Items then AddRange | 1
+sudoku.csproj | api | System.Windows.Forms.ComboBox.Items | 1
+sudoku.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 1
+sudoku.csproj | api | System.Windows.Forms.ComboBox.SelectedIndexChanged | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+sudoku.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.AutoSize | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Click | 2
+sudoku.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Controls then Add | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Controls | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Location (set) | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Location | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Margin (set) | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Margin | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Name (set) | 6
+sudoku.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Name | 6
+sudoku.csproj | api | System.Windows.Forms.Control.Paint on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Paint | 1
+sudoku.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Control.PerformLayout() | 1
+sudoku.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Size (set) | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Size | 5
+sudoku.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 1
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 5
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.DataGridView | 1
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.TabIndex | 5
+sudoku.csproj | api | System.Windows.Forms.Control.Text (set) | 4
+sudoku.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 2
+sudoku.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 1
+sudoku.csproj | api | System.Windows.Forms.Control.Text | 4
+sudoku.csproj | api | System.Windows.Forms.DataGridView | 2
+sudoku.csproj | api | System.Windows.Forms.DataGridView..ctor() | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToAddRows (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToAddRows | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToDeleteRows (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToDeleteRows | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToOrderColumns (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToOrderColumns | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToResizeColumns (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToResizeColumns | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToResizeRows (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.AllowUserToResizeRows | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersHeightSizeMode (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersHeightSizeMode | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersVisible (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ColumnHeadersVisible | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.Columns then AddRange | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.Columns | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.MultiSelect (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.MultiSelect | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.RowHeadersVisible (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.RowHeadersVisible | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.Rows then Add | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.Rows | 14
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ScrollBars (set) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridView.ScrollBars | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.ReadOnly (set) | 2
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.ReadOnly | 2
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.Style | 5
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.Value (set) | 4
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.Value then ToString | 2
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCell.Value | 6
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCellCollection.this[int] | 13
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCellStyle.ForeColor (set) | 4
+sudoku.csproj | api | System.Windows.Forms.DataGridViewCellStyle.ForeColor | 5
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText (set) | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText on System.Windows.Forms.DataGridViewTextBoxColumn | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.HeaderText | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Name (set) | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Name on System.Windows.Forms.DataGridViewTextBoxColumn | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Name | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Width (set) | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Width on System.Windows.Forms.DataGridViewTextBoxColumn | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumn.Width | 9
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumnCollection.AddRange(params DataGridViewColumn[]) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewRow.Cells | 13
+sudoku.csproj | api | System.Windows.Forms.DataGridViewRowCollection.Add(int) | 1
+sudoku.csproj | api | System.Windows.Forms.DataGridViewRowCollection.this[int] | 13
+sudoku.csproj | api | System.Windows.Forms.DataGridViewTextBoxColumn | 18
+sudoku.csproj | api | System.Windows.Forms.DataGridViewTextBoxColumn..ctor() | 9
+sudoku.csproj | api | System.Windows.Forms.Form | 1
+sudoku.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+sudoku.csproj | api | System.Windows.Forms.Form.FormBorderStyle (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.FormBorderStyle | 1
+sudoku.csproj | api | System.Windows.Forms.Form.Icon (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.Icon | 1
+sudoku.csproj | api | System.Windows.Forms.Form.Load | 1
+sudoku.csproj | api | System.Windows.Forms.Form.Margin (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.Margin | 1
+sudoku.csproj | api | System.Windows.Forms.Form.MaximizeBox (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.MaximizeBox | 1
+sudoku.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 1
+sudoku.csproj | api | System.Windows.Forms.Form.StartPosition | 1
+sudoku.csproj | api | System.Windows.Forms.FormBorderStyle | 1
+sudoku.csproj | api | System.Windows.Forms.FormBorderStyle.FixedSingle | 1
+sudoku.csproj | api | System.Windows.Forms.FormStartPosition | 1
+sudoku.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 1
+sudoku.csproj | api | System.Windows.Forms.Label | 2
+sudoku.csproj | api | System.Windows.Forms.Label..ctor() | 1
+sudoku.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled (set) | 1
+sudoku.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.ComboBox | 1
+sudoku.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled | 1
+sudoku.csproj | api | System.Windows.Forms.ListControl.SelectedIndex (set) | 1
+sudoku.csproj | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ComboBox | 2
+sudoku.csproj | api | System.Windows.Forms.ListControl.SelectedIndex | 2
+sudoku.csproj | api | System.Windows.Forms.Padding | 6
+sudoku.csproj | api | System.Windows.Forms.Padding..ctor(int, int, int, int) | 6
+sudoku.csproj | api | System.Windows.Forms.PaintEventArgs | 1
+sudoku.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawLine | 4
+sudoku.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics | 4
+sudoku.csproj | api | System.Windows.Forms.ScrollBars | 1
+sudoku.csproj | api | System.Windows.Forms.ScrollBars.None | 1
 sudoku.csproj | build | Succeeded | 1
 sudoku.csproj | forms | 1 | 1
 sudoku.vbproj | Project | Adjusted | 1

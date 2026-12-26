@@ -1,4 +1,1071 @@
  | DarkUI (third-party): 13 types without a mapping | NeedsAttention | 1
+DarkUI.sln | api | System.Drawing.Bitmap | 114
+DarkUI.sln | api | System.Drawing.Bitmap..ctor(int, int) | 3
+DarkUI.sln | api | System.Drawing.Bitmap.GetPixel(int, int) | 2
+DarkUI.sln | api | System.Drawing.Bitmap.SetPixel(int, int, Color) | 2
+DarkUI.sln | api | System.Drawing.Color | 129
+DarkUI.sln | api | System.Drawing.Color.A | 1
+DarkUI.sln | api | System.Drawing.Color.Black | 1
+DarkUI.sln | api | System.Drawing.Color.FromArgb(int, int, int) | 57
+DarkUI.sln | api | System.Drawing.Color.Gainsboro | 2
+DarkUI.sln | api | System.Drawing.Color.Magenta | 1
+DarkUI.sln | api | System.Drawing.Color.Transparent | 1
+DarkUI.sln | api | System.Drawing.Color.op_Equality(Color, Color) | 1
+DarkUI.sln | api | System.Drawing.ContentAlignment | 15
+DarkUI.sln | api | System.Drawing.ContentAlignment.BottomCenter | 1
+DarkUI.sln | api | System.Drawing.ContentAlignment.MiddleCenter | 4
+DarkUI.sln | api | System.Drawing.ContentAlignment.MiddleLeft | 4
+DarkUI.sln | api | System.Drawing.Drawing2D.SmoothingMode | 2
+DarkUI.sln | api | System.Drawing.Drawing2D.SmoothingMode.Default | 1
+DarkUI.sln | api | System.Drawing.Drawing2D.SmoothingMode.HighQuality | 1
+DarkUI.sln | api | System.Drawing.Font | 21
+DarkUI.sln | api | System.Drawing.Font..ctor(Font, FontStyle) | 3
+DarkUI.sln | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 16
+DarkUI.sln | api | System.Drawing.FontStyle | 20
+DarkUI.sln | api | System.Drawing.FontStyle.Bold | 1
+DarkUI.sln | api | System.Drawing.FontStyle.Regular | 18
+DarkUI.sln | api | System.Drawing.Graphics | 45
+DarkUI.sln | api | System.Drawing.Graphics.DrawEllipse(Pen, Rectangle) | 1
+DarkUI.sln | api | System.Drawing.Graphics.DrawImageUnscaled(Image, Point) | 9
+DarkUI.sln | api | System.Drawing.Graphics.DrawImageUnscaled(Image, int, int) | 12
+DarkUI.sln | api | System.Drawing.Graphics.DrawLine(Pen, PointF, PointF) | 1
+DarkUI.sln | api | System.Drawing.Graphics.DrawLine(Pen, int, int, int, int) | 17
+DarkUI.sln | api | System.Drawing.Graphics.DrawRectangle(Pen, Rectangle) | 13
+DarkUI.sln | api | System.Drawing.Graphics.DrawString(string, Font, Brush, PointF) | 1
+DarkUI.sln | api | System.Drawing.Graphics.DrawString(string, Font, Brush, RectangleF, StringFormat) | 13
+DarkUI.sln | api | System.Drawing.Graphics.FillEllipse(Brush, Rectangle) | 1
+DarkUI.sln | api | System.Drawing.Graphics.FillRectangle(Brush, Rectangle) | 39
+DarkUI.sln | api | System.Drawing.Graphics.FromImage(Image) | 1
+DarkUI.sln | api | System.Drawing.Graphics.MeasureString(string, Font) | 5
+DarkUI.sln | api | System.Drawing.Graphics.MeasureString(string, Font, SizeF) | 1
+DarkUI.sln | api | System.Drawing.Graphics.SmoothingMode (set) | 2
+DarkUI.sln | api | System.Drawing.Graphics.SmoothingMode | 2
+DarkUI.sln | api | System.Drawing.Graphics.TranslateTransform(float, float) | 2
+DarkUI.sln | api | System.Drawing.GraphicsUnit | 16
+DarkUI.sln | api | System.Drawing.GraphicsUnit.Point | 16
+DarkUI.sln | api | System.Drawing.Icon | 3
+DarkUI.sln | api | System.Drawing.Image | 8
+DarkUI.sln | api | System.Drawing.Image.Dispose() on System.Drawing.Bitmap | 6
+DarkUI.sln | api | System.Drawing.Image.Dispose() | 6
+DarkUI.sln | api | System.Drawing.Image.Height on System.Drawing.Bitmap | 13
+DarkUI.sln | api | System.Drawing.Image.Height | 14
+DarkUI.sln | api | System.Drawing.Image.RotateFlip(RotateFlipType) on System.Drawing.Bitmap | 4
+DarkUI.sln | api | System.Drawing.Image.RotateFlip(RotateFlipType) | 4
+DarkUI.sln | api | System.Drawing.Image.Size | 5
+DarkUI.sln | api | System.Drawing.Image.Width on System.Drawing.Bitmap | 20
+DarkUI.sln | api | System.Drawing.Image.Width | 23
+DarkUI.sln | api | System.Drawing.Pen | 56
+DarkUI.sln | api | System.Drawing.Pen..ctor(Color) | 21
+DarkUI.sln | api | System.Drawing.Pen..ctor(Color, float) | 7
+DarkUI.sln | api | System.Drawing.Point | 156
+DarkUI.sln | api | System.Drawing.Point..ctor(int) | 1
+DarkUI.sln | api | System.Drawing.Point..ctor(int, int) | 101
+DarkUI.sln | api | System.Drawing.Point.Empty | 15
+DarkUI.sln | api | System.Drawing.Point.X | 37
+DarkUI.sln | api | System.Drawing.Point.Y (set) | 1
+DarkUI.sln | api | System.Drawing.Point.Y | 37
+DarkUI.sln | api | System.Drawing.Point.op_Equality(Point, Point) | 1
+DarkUI.sln | api | System.Drawing.Point.op_Inequality(Point, Point) | 1
+DarkUI.sln | api | System.Drawing.PointF | 5
+DarkUI.sln | api | System.Drawing.PointF..ctor(float, float) | 3
+DarkUI.sln | api | System.Drawing.Rectangle | 212
+DarkUI.sln | api | System.Drawing.Rectangle..ctor(Point, Size) | 5
+DarkUI.sln | api | System.Drawing.Rectangle..ctor(int, int, int, int) | 86
+DarkUI.sln | api | System.Drawing.Rectangle.Bottom | 16
+DarkUI.sln | api | System.Drawing.Rectangle.Contains(Point) | 55
+DarkUI.sln | api | System.Drawing.Rectangle.Height (set) | 8
+DarkUI.sln | api | System.Drawing.Rectangle.Height | 77
+DarkUI.sln | api | System.Drawing.Rectangle.IsEmpty | 1
+DarkUI.sln | api | System.Drawing.Rectangle.Left | 92
+DarkUI.sln | api | System.Drawing.Rectangle.Location (set) | 4
+DarkUI.sln | api | System.Drawing.Rectangle.Location | 19
+DarkUI.sln | api | System.Drawing.Rectangle.Right | 47
+DarkUI.sln | api | System.Drawing.Rectangle.Size | 5
+DarkUI.sln | api | System.Drawing.Rectangle.Top | 85
+DarkUI.sln | api | System.Drawing.Rectangle.Width (set) | 9
+DarkUI.sln | api | System.Drawing.Rectangle.Width | 85
+DarkUI.sln | api | System.Drawing.Rectangle.X (set) | 10
+DarkUI.sln | api | System.Drawing.Rectangle.X | 11
+DarkUI.sln | api | System.Drawing.Rectangle.Y (set) | 8
+DarkUI.sln | api | System.Drawing.Rectangle.Y | 9
+DarkUI.sln | api | System.Drawing.RotateFlipType | 4
+DarkUI.sln | api | System.Drawing.RotateFlipType.Rotate270FlipNone | 1
+DarkUI.sln | api | System.Drawing.RotateFlipType.Rotate90FlipNone | 1
+DarkUI.sln | api | System.Drawing.RotateFlipType.RotateNoneFlipY | 2
+DarkUI.sln | api | System.Drawing.Size | 145
+DarkUI.sln | api | System.Drawing.Size..ctor(int, int) | 137
+DarkUI.sln | api | System.Drawing.Size.Height (set) | 1
+DarkUI.sln | api | System.Drawing.Size.Height | 27
+DarkUI.sln | api | System.Drawing.Size.Width (set) | 1
+DarkUI.sln | api | System.Drawing.Size.Width | 33
+DarkUI.sln | api | System.Drawing.SizeF | 15
+DarkUI.sln | api | System.Drawing.SizeF..ctor(float, float) | 11
+DarkUI.sln | api | System.Drawing.SizeF.Height | 7
+DarkUI.sln | api | System.Drawing.SizeF.Width (set) | 1
+DarkUI.sln | api | System.Drawing.SizeF.Width | 8
+DarkUI.sln | api | System.Drawing.SolidBrush | 108
+DarkUI.sln | api | System.Drawing.SolidBrush..ctor(Color) | 54
+DarkUI.sln | api | System.Drawing.StringAlignment | 26
+DarkUI.sln | api | System.Drawing.StringAlignment.Center | 14
+DarkUI.sln | api | System.Drawing.StringAlignment.Near | 12
+DarkUI.sln | api | System.Drawing.StringFormat | 26
+DarkUI.sln | api | System.Drawing.StringFormat..ctor() | 13
+DarkUI.sln | api | System.Drawing.StringFormat.Alignment (set) | 13
+DarkUI.sln | api | System.Drawing.StringFormat.Alignment | 13
+DarkUI.sln | api | System.Drawing.StringFormat.FormatFlags (set) | 7
+DarkUI.sln | api | System.Drawing.StringFormat.FormatFlags | 7
+DarkUI.sln | api | System.Drawing.StringFormat.LineAlignment (set) | 13
+DarkUI.sln | api | System.Drawing.StringFormat.LineAlignment | 13
+DarkUI.sln | api | System.Drawing.StringFormat.Trimming (set) | 8
+DarkUI.sln | api | System.Drawing.StringFormat.Trimming | 8
+DarkUI.sln | api | System.Drawing.StringFormatFlags | 7
+DarkUI.sln | api | System.Drawing.StringFormatFlags.NoWrap | 7
+DarkUI.sln | api | System.Drawing.StringTrimming | 8
+DarkUI.sln | api | System.Drawing.StringTrimming.EllipsisCharacter | 8
+DarkUI.sln | api | System.Drawing.ToolboxBitmapAttribute..ctor(Type) on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Drawing.ToolboxBitmapAttribute..ctor(Type) | 1
+DarkUI.sln | api | System.Windows.Forms.AnchorStyles | 3
+DarkUI.sln | api | System.Windows.Forms.AnchorStyles.Bottom | 1
+DarkUI.sln | api | System.Windows.Forms.AnchorStyles.Left | 1
+DarkUI.sln | api | System.Windows.Forms.Appearance | 2
+DarkUI.sln | api | System.Windows.Forms.Application | 10
+DarkUI.sln | api | System.Windows.Forms.Application.AddMessageFilter(IMessageFilter) | 3
+DarkUI.sln | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+DarkUI.sln | api | System.Windows.Forms.Application.ProductName | 3
+DarkUI.sln | api | System.Windows.Forms.Application.ProductVersion then ToString | 1
+DarkUI.sln | api | System.Windows.Forms.Application.ProductVersion | 1
+DarkUI.sln | api | System.Windows.Forms.Application.Run(Form) | 1
+DarkUI.sln | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+DarkUI.sln | api | System.Windows.Forms.AutoScaleMode | 11
+DarkUI.sln | api | System.Windows.Forms.AutoScaleMode.Font | 11
+DarkUI.sln | api | System.Windows.Forms.BorderStyle | 2
+DarkUI.sln | api | System.Windows.Forms.BorderStyle.FixedSingle | 1
+DarkUI.sln | api | System.Windows.Forms.BorderStyle.None | 1
+DarkUI.sln | api | System.Windows.Forms.Button | 2
+DarkUI.sln | api | System.Windows.Forms.Button.DialogResult (set) | 8
+DarkUI.sln | api | System.Windows.Forms.Button.DialogResult | 8
+DarkUI.sln | api | System.Windows.Forms.Button.NotifyDefault(bool) | 2
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.AutoEllipsis on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.AutoEllipsis on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.AutoEllipsis | 2
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.FlatStyle on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.FlatStyle on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.FlatStyle on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.FlatStyle | 3
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.Image on System.Windows.Forms.Button | 7
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.Image on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.Image on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.Image | 9
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageAlign on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageAlign on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageAlign on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageAlign | 3
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageIndex on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageIndex on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageIndex | 2
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageKey on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageKey on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageKey | 2
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageList on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageList on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.ImageList | 2
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.TextAlign on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.TextAlign on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.TextAlign on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.TextAlign | 3
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.TextImageRelation on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.TextImageRelation on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.TextImageRelation on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.TextImageRelation | 3
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.UseCompatibleTextRendering (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.UseCompatibleTextRendering on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.UseCompatibleTextRendering | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 1
+DarkUI.sln | api | System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.CheckBox.Appearance | 1
+DarkUI.sln | api | System.Windows.Forms.CheckBox.CheckState (set) | 2
+DarkUI.sln | api | System.Windows.Forms.CheckBox.CheckState | 2
+DarkUI.sln | api | System.Windows.Forms.CheckBox.Checked (set) | 2
+DarkUI.sln | api | System.Windows.Forms.CheckBox.Checked | 3
+DarkUI.sln | api | System.Windows.Forms.CheckBox.ThreeState | 1
+DarkUI.sln | api | System.Windows.Forms.CheckState | 4
+DarkUI.sln | api | System.Windows.Forms.CheckState.Checked | 4
+DarkUI.sln | api | System.Windows.Forms.ColumnStyle | 3
+DarkUI.sln | api | System.Windows.Forms.ColumnStyle..ctor(SizeType, float) | 3
+DarkUI.sln | api | System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox..ctor() | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox.DrawMode (set) | 2
+DarkUI.sln | api | System.Windows.Forms.ComboBox.DrawMode | 2
+DarkUI.sln | api | System.Windows.Forms.ComboBox.DropDownStyle (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox.DropDownStyle | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox.FlatStyle (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox.FlatStyle | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox.Items then AddRange | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox.Items | 3
+DarkUI.sln | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox.ObjectCollection.Count | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox.ObjectCollection.this[int] | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox.OnDrawItem(DrawItemEventArgs) | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox.OnTextUpdate(EventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.ComboBox.SelectedItem then ToString | 1
+DarkUI.sln | api | System.Windows.Forms.ComboBox.SelectedItem | 2
+DarkUI.sln | api | System.Windows.Forms.ComboBoxStyle | 2
+DarkUI.sln | api | System.Windows.Forms.ComboBoxStyle.DropDownList | 1
+DarkUI.sln | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 11
+DarkUI.sln | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 5
+DarkUI.sln | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.UserControl | 6
+DarkUI.sln | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 11
+DarkUI.sln | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 11
+DarkUI.sln | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 5
+DarkUI.sln | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.UserControl | 6
+DarkUI.sln | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 11
+DarkUI.sln | api | System.Windows.Forms.ContextMenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control | 11
+DarkUI.sln | api | System.Windows.Forms.Control.Anchor (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Anchor | 1
+DarkUI.sln | api | System.Windows.Forms.Control.AutoSize (set) | 26
+DarkUI.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.CheckBox | 6
+DarkUI.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.ContextMenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 2
+DarkUI.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Panel | 6
+DarkUI.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.RadioButton | 7
+DarkUI.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.StatusStrip | 2
+DarkUI.sln | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.ToolStrip | 2
+DarkUI.sln | api | System.Windows.Forms.Control.AutoSize | 27
+DarkUI.sln | api | System.Windows.Forms.Control.BackColor (set) | 9
+DarkUI.sln | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Form | 2
+DarkUI.sln | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TextBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.UserControl | 4
+DarkUI.sln | api | System.Windows.Forms.Control.BackColor | 11
+DarkUI.sln | api | System.Windows.Forms.Control.BackgroundImage on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.BackgroundImage on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.BackgroundImage | 2
+DarkUI.sln | api | System.Windows.Forms.Control.BackgroundImageLayout on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.BackgroundImageLayout on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.BackgroundImageLayout | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Bottom | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Bounds (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Bounds on System.Windows.Forms.Form | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Bounds | 2
+DarkUI.sln | api | System.Windows.Forms.Control.BringToFront() on System.Windows.Forms.Form | 1
+DarkUI.sln | api | System.Windows.Forms.Control.BringToFront() | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Click | 2
+DarkUI.sln | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.Button | 5
+DarkUI.sln | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.CheckBox | 5
+DarkUI.sln | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.ComboBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.Form | 3
+DarkUI.sln | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.Panel | 22
+DarkUI.sln | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.RadioButton | 4
+DarkUI.sln | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.StatusStrip | 5
+DarkUI.sln | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.UserControl | 16
+DarkUI.sln | api | System.Windows.Forms.Control.ClientRectangle then Contains | 19
+DarkUI.sln | api | System.Windows.Forms.Control.ClientRectangle | 116
+DarkUI.sln | api | System.Windows.Forms.Control.ClientSize on System.Windows.Forms.Button | 4
+DarkUI.sln | api | System.Windows.Forms.Control.ClientSize on System.Windows.Forms.CheckBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.ClientSize on System.Windows.Forms.ComboBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.ClientSize on System.Windows.Forms.GroupBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.ClientSize on System.Windows.Forms.Label | 2
+DarkUI.sln | api | System.Windows.Forms.Control.ClientSize on System.Windows.Forms.NumericUpDown | 2
+DarkUI.sln | api | System.Windows.Forms.Control.ClientSize on System.Windows.Forms.RadioButton | 2
+DarkUI.sln | api | System.Windows.Forms.Control.ClientSize | 24
+DarkUI.sln | api | System.Windows.Forms.Control.Contains(Control) on System.Windows.Forms.UserControl | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Contains(Control) | 3
+DarkUI.sln | api | System.Windows.Forms.Control.ContainsFocus on System.Windows.Forms.Panel | 3
+DarkUI.sln | api | System.Windows.Forms.Control.ContainsFocus | 3
+DarkUI.sln | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 82
+DarkUI.sln | api | System.Windows.Forms.Control.ControlCollection.Remove(Control) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.ControlCollection.SetChildIndex(Control, int) | 4
+DarkUI.sln | api | System.Windows.Forms.Control.ControlCollection.this[int] | 5
+DarkUI.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.FlowLayoutPanel | 8
+DarkUI.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 14
+DarkUI.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.GroupBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.NumericUpDown | 4
+DarkUI.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Panel | 51
+DarkUI.sln | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.UserControl | 13
+DarkUI.sln | api | System.Windows.Forms.Control.Controls then Add | 82
+DarkUI.sln | api | System.Windows.Forms.Control.Controls then Remove | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Controls then SetChildIndex | 4
+DarkUI.sln | api | System.Windows.Forms.Control.Controls | 94
+DarkUI.sln | api | System.Windows.Forms.Control.CreateGraphics() on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.CreateGraphics() | 5
+DarkUI.sln | api | System.Windows.Forms.Control.Cursor (set) | 5
+DarkUI.sln | api | System.Windows.Forms.Control.Cursor | 8
+DarkUI.sln | api | System.Windows.Forms.Control.DefaultSize | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Dock (set) | 71
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Button | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.CheckBox | 6
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.FlowLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Label | 13
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Panel | 24
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.RadioButton | 7
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TableLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TextBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.UserControl | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Dock | 71
+DarkUI.sln | api | System.Windows.Forms.Control.DoubleBuffered (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Control.DoubleBuffered on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.DoubleBuffered | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Enabled (set) | 9
+DarkUI.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.CheckBox | 4
+DarkUI.sln | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.RadioButton | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Enabled | 17
+DarkUI.sln | api | System.Windows.Forms.Control.FindForm() on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.FindForm() on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.FindForm() | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Focus() on System.Windows.Forms.UserControl | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Focus() | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Focused on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Focused on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Focused on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Focused on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Focused on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Focused | 8
+DarkUI.sln | api | System.Windows.Forms.Control.Font (set) | 16
+DarkUI.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Button | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.ComboBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Form | 4
+DarkUI.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.GroupBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 8
+DarkUI.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Panel | 4
+DarkUI.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Font on System.Windows.Forms.UserControl | 7
+DarkUI.sln | api | System.Windows.Forms.Control.Font | 40
+DarkUI.sln | api | System.Windows.Forms.Control.ForeColor (set) | 10
+DarkUI.sln | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Label | 7
+DarkUI.sln | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.TextBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.ForeColor | 10
+DarkUI.sln | api | System.Windows.Forms.Control.FromHandle(nint) | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Height (set) | 4
+DarkUI.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Form | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Label | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Panel | 6
+DarkUI.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.PictureBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.ToolStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Height on System.Windows.Forms.UserControl | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Height | 21
+DarkUI.sln | api | System.Windows.Forms.Control.Hide() on System.Windows.Forms.Form | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Hide() | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.Button | 7
+DarkUI.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.CheckBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.ComboBox | 8
+DarkUI.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.Form | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.NumericUpDown | 8
+DarkUI.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.Panel | 13
+DarkUI.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.RadioButton | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.UserControl | 7
+DarkUI.sln | api | System.Windows.Forms.Control.Invalidate() | 85
+DarkUI.sln | api | System.Windows.Forms.Control.Left (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Left on System.Windows.Forms.Label | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Left | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Location (set) | 78
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 10
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckBox | 6
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.FlowLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 14
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Panel | 17
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.PictureBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.RadioButton | 7
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.StatusStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TableLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ToolStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Location on System.Windows.Forms.UserControl | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Location | 78
+DarkUI.sln | api | System.Windows.Forms.Control.Margin (set) | 13
+DarkUI.sln | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Button | 10
+DarkUI.sln | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Panel | 4
+DarkUI.sln | api | System.Windows.Forms.Control.Margin | 14
+DarkUI.sln | api | System.Windows.Forms.Control.MinimumSize (set) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.Form | 1
+DarkUI.sln | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.MinimumSize | 6
+DarkUI.sln | api | System.Windows.Forms.Control.ModifierKeys | 10
+DarkUI.sln | api | System.Windows.Forms.Control.MouseButtons | 2
+DarkUI.sln | api | System.Windows.Forms.Control.MouseDown | 2
+DarkUI.sln | api | System.Windows.Forms.Control.MousePosition | 5
+DarkUI.sln | api | System.Windows.Forms.Control.Name (set) | 87
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 10
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckBox | 6
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.FlowLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 5
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 14
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Panel | 17
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.PictureBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RadioButton | 7
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.StatusStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TableLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ToolStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Name on System.Windows.Forms.UserControl | 7
+DarkUI.sln | api | System.Windows.Forms.Control.Name | 87
+DarkUI.sln | api | System.Windows.Forms.Control.OnCreateControl() on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnCreateControl() on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnCreateControl() | 6
+DarkUI.sln | api | System.Windows.Forms.Control.OnEnter(EventArgs) on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnEnter(EventArgs) on System.Windows.Forms.UserControl | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnEnter(EventArgs) | 4
+DarkUI.sln | api | System.Windows.Forms.Control.OnFontChanged(EventArgs) on System.Windows.Forms.Label | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnFontChanged(EventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnGotFocus(EventArgs) on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnGotFocus(EventArgs) on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnGotFocus(EventArgs) on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnGotFocus(EventArgs) on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnGotFocus(EventArgs) on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnGotFocus(EventArgs) | 14
+DarkUI.sln | api | System.Windows.Forms.Control.OnInvalidated(InvalidateEventArgs) on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnInvalidated(InvalidateEventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnKeyDown(KeyEventArgs) on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnKeyDown(KeyEventArgs) on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnKeyDown(KeyEventArgs) | 10
+DarkUI.sln | api | System.Windows.Forms.Control.OnKeyUp(KeyEventArgs) on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnKeyUp(KeyEventArgs) on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnKeyUp(KeyEventArgs) | 4
+DarkUI.sln | api | System.Windows.Forms.Control.OnLayout(LayoutEventArgs) on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnLayout(LayoutEventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnLeave(EventArgs) on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnLeave(EventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnLostFocus(EventArgs) on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnLostFocus(EventArgs) on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnLostFocus(EventArgs) on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnLostFocus(EventArgs) on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnLostFocus(EventArgs) on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnLostFocus(EventArgs) | 14
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseCaptureChanged(EventArgs) on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseCaptureChanged(EventArgs) on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseCaptureChanged(EventArgs) on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseCaptureChanged(EventArgs) | 8
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseDoubleClick(MouseEventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseDown(MouseEventArgs) on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseDown(MouseEventArgs) on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseDown(MouseEventArgs) on System.Windows.Forms.Panel | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseDown(MouseEventArgs) on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseDown(MouseEventArgs) on System.Windows.Forms.UserControl | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseDown(MouseEventArgs) | 23
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseEnter(EventArgs) on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseEnter(EventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseLeave(EventArgs) on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseLeave(EventArgs) on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseLeave(EventArgs) on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseLeave(EventArgs) on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseLeave(EventArgs) on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseLeave(EventArgs) | 16
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseMove(MouseEventArgs) on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseMove(MouseEventArgs) on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseMove(MouseEventArgs) on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseMove(MouseEventArgs) on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseMove(MouseEventArgs) on System.Windows.Forms.UserControl | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseMove(MouseEventArgs) | 19
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) on System.Windows.Forms.UserControl | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseUp(MouseEventArgs) | 18
+DarkUI.sln | api | System.Windows.Forms.Control.OnMouseWheel(MouseEventArgs) | 4
+DarkUI.sln | api | System.Windows.Forms.Control.OnPaint(PaintEventArgs) on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnPaint(PaintEventArgs) | 16
+DarkUI.sln | api | System.Windows.Forms.Control.OnPaintBackground(PaintEventArgs) on System.Windows.Forms.Form | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnPaintBackground(PaintEventArgs) | 8
+DarkUI.sln | api | System.Windows.Forms.Control.OnPreviewKeyDown(PreviewKeyDownEventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnResize(EventArgs) on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnResize(EventArgs) on System.Windows.Forms.Panel | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnResize(EventArgs) on System.Windows.Forms.UserControl | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnResize(EventArgs) | 14
+DarkUI.sln | api | System.Windows.Forms.Control.OnSizeChanged(EventArgs) on System.Windows.Forms.Label | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnSizeChanged(EventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnTabIndexChanged(EventArgs) on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnTabIndexChanged(EventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnTabStopChanged(EventArgs) on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnTabStopChanged(EventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.Control.OnTextChanged(EventArgs) on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnTextChanged(EventArgs) on System.Windows.Forms.Label | 1
+DarkUI.sln | api | System.Windows.Forms.Control.OnTextChanged(EventArgs) | 4
+DarkUI.sln | api | System.Windows.Forms.Control.Padding (set) | 36
+DarkUI.sln | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.Button | 15
+DarkUI.sln | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.FlowLayoutPanel | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.Label | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.MenuStrip | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.Panel | 27
+DarkUI.sln | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.ToolStrip | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.UserControl | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Padding | 52
+DarkUI.sln | api | System.Windows.Forms.Control.Paint | 1
+DarkUI.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+DarkUI.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Panel | 6
+DarkUI.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.StatusStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.ToolStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.UserControl | 1
+DarkUI.sln | api | System.Windows.Forms.Control.PerformLayout() | 12
+DarkUI.sln | api | System.Windows.Forms.Control.PointToClient(Point) | 5
+DarkUI.sln | api | System.Windows.Forms.Control.PointToScreen(Point) on System.Windows.Forms.Panel | 8
+DarkUI.sln | api | System.Windows.Forms.Control.PointToScreen(Point) on System.Windows.Forms.UserControl | 6
+DarkUI.sln | api | System.Windows.Forms.Control.PointToScreen(Point) | 14
+DarkUI.sln | api | System.Windows.Forms.Control.RectangleToScreen(Rectangle) | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResizeRedraw (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResizeRedraw on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResizeRedraw | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout() on System.Windows.Forms.Form | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout() on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout() | 2
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.FlowLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 5
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Panel | 17
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.StatusStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TableLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.ToolStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.UserControl | 6
+DarkUI.sln | api | System.Windows.Forms.Control.ResumeLayout(bool) | 34
+DarkUI.sln | api | System.Windows.Forms.Control.Right on System.Windows.Forms.Label | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Right | 2
+DarkUI.sln | api | System.Windows.Forms.Control.RightToLeft (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.RightToLeft | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Select() on System.Windows.Forms.UserControl | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Select() | 6
+DarkUI.sln | api | System.Windows.Forms.Control.SendToBack() on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SendToBack() on System.Windows.Forms.Panel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SendToBack() | 2
+DarkUI.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.CheckBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.Panel | 2
+DarkUI.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.UserControl | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) | 15
+DarkUI.sln | api | System.Windows.Forms.Control.Show() on System.Windows.Forms.Form | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Show() | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Size (set) | 92
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 10
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckBox | 6
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ContextMenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.FlowLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 14
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Panel | 24
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.PictureBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.RadioButton | 7
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.StatusStrip | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TableLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ToolStrip | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Size on System.Windows.Forms.UserControl | 7
+DarkUI.sln | api | System.Windows.Forms.Control.Size | 96
+DarkUI.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.FlowLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 6
+DarkUI.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Panel | 18
+DarkUI.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.StatusStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TableLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.ToolStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.UserControl | 6
+DarkUI.sln | api | System.Windows.Forms.Control.SuspendLayout() | 36
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex (set) | 79
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 10
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckBox | 6
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.FlowLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 14
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Panel | 21
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.RadioButton | 7
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.StatusStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TableLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ToolStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.UserControl | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabIndex | 79
+DarkUI.sln | api | System.Windows.Forms.Control.TabStop on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabStop on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabStop on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Control.TabStop | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Text (set) | 53
+DarkUI.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.CheckBox | 7
+DarkUI.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 6
+DarkUI.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.GroupBox | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 20
+DarkUI.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RadioButton | 8
+DarkUI.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.StatusStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Text on System.Windows.Forms.ToolStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Text | 63
+DarkUI.sln | api | System.Windows.Forms.Control.Top (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Top on System.Windows.Forms.Label | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Top on System.Windows.Forms.PictureBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Top | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Update() | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Visible (set) | 18
+DarkUI.sln | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.Button | 3
+DarkUI.sln | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.Form | 4
+DarkUI.sln | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.Panel | 12
+DarkUI.sln | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.PictureBox | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.UserControl | 6
+DarkUI.sln | api | System.Windows.Forms.Control.Visible | 29
+DarkUI.sln | api | System.Windows.Forms.Control.Width (set) | 5
+DarkUI.sln | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Button | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Width on System.Windows.Forms.FlowLayoutPanel | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Label | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Panel | 9
+DarkUI.sln | api | System.Windows.Forms.Control.Width on System.Windows.Forms.ToolStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Control.Width on System.Windows.Forms.UserControl | 2
+DarkUI.sln | api | System.Windows.Forms.Control.Width | 21
+DarkUI.sln | api | System.Windows.Forms.ControlPaint | 1
+DarkUI.sln | api | System.Windows.Forms.ControlPaint.DrawImageDisabled(Graphics, Image, int, int, Color) | 1
+DarkUI.sln | api | System.Windows.Forms.ControlStyles | 46
+DarkUI.sln | api | System.Windows.Forms.ControlStyles.AllPaintingInWmPaint | 1
+DarkUI.sln | api | System.Windows.Forms.ControlStyles.DoubleBuffer | 1
+DarkUI.sln | api | System.Windows.Forms.ControlStyles.OptimizedDoubleBuffer | 12
+DarkUI.sln | api | System.Windows.Forms.ControlStyles.ResizeRedraw | 12
+DarkUI.sln | api | System.Windows.Forms.ControlStyles.Selectable | 4
+DarkUI.sln | api | System.Windows.Forms.ControlStyles.SupportsTransparentBackColor | 2
+DarkUI.sln | api | System.Windows.Forms.ControlStyles.UserMouse | 2
+DarkUI.sln | api | System.Windows.Forms.ControlStyles.UserPaint | 12
+DarkUI.sln | api | System.Windows.Forms.Cursor | 26
+DarkUI.sln | api | System.Windows.Forms.Cursor.Current (set) | 7
+DarkUI.sln | api | System.Windows.Forms.Cursor.Current | 7
+DarkUI.sln | api | System.Windows.Forms.Cursor.Position | 18
+DarkUI.sln | api | System.Windows.Forms.Cursor.op_Inequality(Cursor, Cursor) | 3
+DarkUI.sln | api | System.Windows.Forms.Cursors | 14
+DarkUI.sln | api | System.Windows.Forms.Cursors.Default | 3
+DarkUI.sln | api | System.Windows.Forms.Cursors.No | 5
+DarkUI.sln | api | System.Windows.Forms.Cursors.SizeAll | 4
+DarkUI.sln | api | System.Windows.Forms.Cursors.SizeNS | 1
+DarkUI.sln | api | System.Windows.Forms.Cursors.SizeWE | 1
+DarkUI.sln | api | System.Windows.Forms.DialogResult | 15
+DarkUI.sln | api | System.Windows.Forms.DialogResult.Abort | 1
+DarkUI.sln | api | System.Windows.Forms.DialogResult.Cancel | 2
+DarkUI.sln | api | System.Windows.Forms.DialogResult.Ignore | 1
+DarkUI.sln | api | System.Windows.Forms.DialogResult.No | 2
+DarkUI.sln | api | System.Windows.Forms.DialogResult.OK | 1
+DarkUI.sln | api | System.Windows.Forms.DialogResult.Retry | 1
+DarkUI.sln | api | System.Windows.Forms.DialogResult.Yes | 1
+DarkUI.sln | api | System.Windows.Forms.DockStyle | 74
+DarkUI.sln | api | System.Windows.Forms.DockStyle.Bottom | 2
+DarkUI.sln | api | System.Windows.Forms.DockStyle.Fill | 21
+DarkUI.sln | api | System.Windows.Forms.DockStyle.Left | 2
+DarkUI.sln | api | System.Windows.Forms.DockStyle.Right | 3
+DarkUI.sln | api | System.Windows.Forms.DockStyle.Top | 45
+DarkUI.sln | api | System.Windows.Forms.DrawItemEventArgs | 1
+DarkUI.sln | api | System.Windows.Forms.DrawItemEventArgs.Bounds | 1
+DarkUI.sln | api | System.Windows.Forms.DrawItemEventArgs.Graphics | 1
+DarkUI.sln | api | System.Windows.Forms.DrawItemEventArgs.Index | 3
+DarkUI.sln | api | System.Windows.Forms.DrawItemEventArgs.State | 3
+DarkUI.sln | api | System.Windows.Forms.DrawItemState | 6
+DarkUI.sln | api | System.Windows.Forms.DrawItemState.Focus | 2
+DarkUI.sln | api | System.Windows.Forms.DrawItemState.NoFocusRect | 2
+DarkUI.sln | api | System.Windows.Forms.DrawItemState.Selected | 2
+DarkUI.sln | api | System.Windows.Forms.DrawMode | 2
+DarkUI.sln | api | System.Windows.Forms.DrawMode.OwnerDrawVariable | 2
+DarkUI.sln | api | System.Windows.Forms.FlatStyle | 5
+DarkUI.sln | api | System.Windows.Forms.FlatStyle.Flat | 1
+DarkUI.sln | api | System.Windows.Forms.FlowLayoutPanel | 2
+DarkUI.sln | api | System.Windows.Forms.FlowLayoutPanel..ctor() | 1
+DarkUI.sln | api | System.Windows.Forms.Form | 4
+DarkUI.sln | api | System.Windows.Forms.Form.AcceptButton (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Form.AcceptButton | 3
+DarkUI.sln | api | System.Windows.Forms.Form.AllowTransparency (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Form.AllowTransparency | 1
+DarkUI.sln | api | System.Windows.Forms.Form.CancelButton (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Form.CancelButton | 2
+DarkUI.sln | api | System.Windows.Forms.Form.ClientSize (set) | 5
+DarkUI.sln | api | System.Windows.Forms.Form.ClientSize | 5
+DarkUI.sln | api | System.Windows.Forms.Form.Close() | 1
+DarkUI.sln | api | System.Windows.Forms.Form.FormBorderStyle (set) | 2
+DarkUI.sln | api | System.Windows.Forms.Form.FormBorderStyle | 2
+DarkUI.sln | api | System.Windows.Forms.Form.FormClosing | 1
+DarkUI.sln | api | System.Windows.Forms.Form.Icon (set) | 3
+DarkUI.sln | api | System.Windows.Forms.Form.Icon | 3
+DarkUI.sln | api | System.Windows.Forms.Form.Location (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Form.Location | 1
+DarkUI.sln | api | System.Windows.Forms.Form.MainMenuStrip (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Form.MainMenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Form.MaximizeBox (set) | 2
+DarkUI.sln | api | System.Windows.Forms.Form.MaximizeBox | 2
+DarkUI.sln | api | System.Windows.Forms.Form.MinimizeBox (set) | 2
+DarkUI.sln | api | System.Windows.Forms.Form.MinimizeBox | 2
+DarkUI.sln | api | System.Windows.Forms.Form.OnLoad(EventArgs) | 4
+DarkUI.sln | api | System.Windows.Forms.Form.Opacity (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Form.Opacity | 1
+DarkUI.sln | api | System.Windows.Forms.Form.ResizeEnd | 1
+DarkUI.sln | api | System.Windows.Forms.Form.ShowDialog() | 3
+DarkUI.sln | api | System.Windows.Forms.Form.ShowIcon (set) | 1
+DarkUI.sln | api | System.Windows.Forms.Form.ShowIcon | 1
+DarkUI.sln | api | System.Windows.Forms.Form.ShowInTaskbar (set) | 2
+DarkUI.sln | api | System.Windows.Forms.Form.ShowInTaskbar | 2
+DarkUI.sln | api | System.Windows.Forms.Form.ShowWithoutActivation | 1
+DarkUI.sln | api | System.Windows.Forms.Form.Size (set) | 4
+DarkUI.sln | api | System.Windows.Forms.Form.Size | 4
+DarkUI.sln | api | System.Windows.Forms.Form.StartPosition (set) | 5
+DarkUI.sln | api | System.Windows.Forms.Form.StartPosition | 5
+DarkUI.sln | api | System.Windows.Forms.FormBorderStyle | 2
+DarkUI.sln | api | System.Windows.Forms.FormBorderStyle.FixedSingle | 1
+DarkUI.sln | api | System.Windows.Forms.FormBorderStyle.None | 1
+DarkUI.sln | api | System.Windows.Forms.FormClosingEventArgs | 1
+DarkUI.sln | api | System.Windows.Forms.FormStartPosition | 5
+DarkUI.sln | api | System.Windows.Forms.FormStartPosition.CenterScreen | 4
+DarkUI.sln | api | System.Windows.Forms.FormStartPosition.Manual | 1
+DarkUI.sln | api | System.Windows.Forms.GroupBox | 1
+DarkUI.sln | api | System.Windows.Forms.GroupBox.TabStop (set) | 1
+DarkUI.sln | api | System.Windows.Forms.GroupBox.TabStop | 1
+DarkUI.sln | api | System.Windows.Forms.IButtonControl | 2
+DarkUI.sln | api | System.Windows.Forms.IMessageFilter | 3
+DarkUI.sln | api | System.Windows.Forms.IMessageFilter.PreFilterMessage(ref Message) | 3
+DarkUI.sln | api | System.Windows.Forms.ImageLayout | 2
+DarkUI.sln | api | System.Windows.Forms.ImageList | 2
+DarkUI.sln | api | System.Windows.Forms.InvalidateEventArgs | 1
+DarkUI.sln | api | System.Windows.Forms.KeyEventArgs | 7
+DarkUI.sln | api | System.Windows.Forms.KeyEventArgs.KeyCode | 25
+DarkUI.sln | api | System.Windows.Forms.Keys | 45
+DarkUI.sln | api | System.Windows.Forms.Keys.Alt | 1
+DarkUI.sln | api | System.Windows.Forms.Keys.Control | 6
+DarkUI.sln | api | System.Windows.Forms.Keys.Down | 8
+DarkUI.sln | api | System.Windows.Forms.Keys.F4 | 1
+DarkUI.sln | api | System.Windows.Forms.Keys.Left | 4
+DarkUI.sln | api | System.Windows.Forms.Keys.N | 1
+DarkUI.sln | api | System.Windows.Forms.Keys.Right | 4
+DarkUI.sln | api | System.Windows.Forms.Keys.Shift | 5
+DarkUI.sln | api | System.Windows.Forms.Keys.Space | 5
+DarkUI.sln | api | System.Windows.Forms.Keys.Up | 8
+DarkUI.sln | api | System.Windows.Forms.Label | 2
+DarkUI.sln | api | System.Windows.Forms.Label.TextAlign (set) | 5
+DarkUI.sln | api | System.Windows.Forms.Label.TextAlign | 5
+DarkUI.sln | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count on System.Windows.Forms.Control.ControlCollection | 1
+DarkUI.sln | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count on System.Windows.Forms.ToolStripItemCollection | 1
+DarkUI.sln | api | System.Windows.Forms.Layout.ArrangedElementCollection.Count | 2
+DarkUI.sln | api | System.Windows.Forms.LayoutEventArgs | 1
+DarkUI.sln | api | System.Windows.Forms.ListControl.FormattingEnabled (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.ListControl.FormattingEnabled | 1
+DarkUI.sln | api | System.Windows.Forms.ListControl.OnSelectedValueChanged(EventArgs) on System.Windows.Forms.ComboBox | 1
+DarkUI.sln | api | System.Windows.Forms.ListControl.OnSelectedValueChanged(EventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.Message | 3
+DarkUI.sln | api | System.Windows.Forms.Message.HWnd | 2
+DarkUI.sln | api | System.Windows.Forms.Message.LParam | 2
+DarkUI.sln | api | System.Windows.Forms.Message.Msg | 22
+DarkUI.sln | api | System.Windows.Forms.Message.WParam | 1
+DarkUI.sln | api | System.Windows.Forms.MouseButtons | 25
+DarkUI.sln | api | System.Windows.Forms.MouseButtons.Left | 16
+DarkUI.sln | api | System.Windows.Forms.MouseButtons.Middle | 1
+DarkUI.sln | api | System.Windows.Forms.MouseButtons.None | 1
+DarkUI.sln | api | System.Windows.Forms.MouseButtons.Right | 4
+DarkUI.sln | api | System.Windows.Forms.MouseEventArgs | 34
+DarkUI.sln | api | System.Windows.Forms.MouseEventArgs.Button | 17
+DarkUI.sln | api | System.Windows.Forms.MouseEventArgs.Delta | 4
+DarkUI.sln | api | System.Windows.Forms.MouseEventArgs.Location | 35
+DarkUI.sln | api | System.Windows.Forms.MouseEventArgs.X | 1
+DarkUI.sln | api | System.Windows.Forms.MouseEventArgs.Y | 1
+DarkUI.sln | api | System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.Padding | 61
+DarkUI.sln | api | System.Windows.Forms.Padding..ctor(int) | 22
+DarkUI.sln | api | System.Windows.Forms.Padding..ctor(int, int, int, int) | 37
+DarkUI.sln | api | System.Windows.Forms.Padding.Horizontal | 6
+DarkUI.sln | api | System.Windows.Forms.Padding.Left | 5
+DarkUI.sln | api | System.Windows.Forms.Padding.Right | 1
+DarkUI.sln | api | System.Windows.Forms.Padding.Top | 1
+DarkUI.sln | api | System.Windows.Forms.Padding.Vertical | 2
+DarkUI.sln | api | System.Windows.Forms.PaintEventArgs | 23
+DarkUI.sln | api | System.Windows.Forms.PaintEventArgs.ClipRectangle | 1
+DarkUI.sln | api | System.Windows.Forms.PaintEventArgs.Graphics | 18
+DarkUI.sln | api | System.Windows.Forms.Panel | 31
+DarkUI.sln | api | System.Windows.Forms.Panel..ctor() | 14
+DarkUI.sln | api | System.Windows.Forms.PictureBox | 2
+DarkUI.sln | api | System.Windows.Forms.PictureBox..ctor() | 1
+DarkUI.sln | api | System.Windows.Forms.PictureBox.Image (set) | 3
+DarkUI.sln | api | System.Windows.Forms.PictureBox.Image | 3
+DarkUI.sln | api | System.Windows.Forms.PictureBox.TabIndex (set) | 1
+DarkUI.sln | api | System.Windows.Forms.PictureBox.TabIndex | 1
+DarkUI.sln | api | System.Windows.Forms.PictureBox.TabStop (set) | 1
+DarkUI.sln | api | System.Windows.Forms.PictureBox.TabStop | 1
+DarkUI.sln | api | System.Windows.Forms.PreviewKeyDownEventArgs | 1
+DarkUI.sln | api | System.Windows.Forms.PreviewKeyDownEventArgs.IsInputKey (set) | 1
+DarkUI.sln | api | System.Windows.Forms.PreviewKeyDownEventArgs.IsInputKey | 1
+DarkUI.sln | api | System.Windows.Forms.PreviewKeyDownEventArgs.KeyCode | 1
+DarkUI.sln | api | System.Windows.Forms.RadioButton | 1
+DarkUI.sln | api | System.Windows.Forms.RadioButton.Appearance | 1
+DarkUI.sln | api | System.Windows.Forms.RadioButton.Checked (set) | 1
+DarkUI.sln | api | System.Windows.Forms.RadioButton.Checked | 2
+DarkUI.sln | api | System.Windows.Forms.RadioButton.TabStop (set) | 5
+DarkUI.sln | api | System.Windows.Forms.RadioButton.TabStop | 5
+DarkUI.sln | api | System.Windows.Forms.RightToLeft | 1
+DarkUI.sln | api | System.Windows.Forms.RightToLeft.No | 1
+DarkUI.sln | api | System.Windows.Forms.RowStyle | 1
+DarkUI.sln | api | System.Windows.Forms.RowStyle..ctor(SizeType, float) | 1
+DarkUI.sln | api | System.Windows.Forms.SizeType | 4
+DarkUI.sln | api | System.Windows.Forms.SizeType.Percent | 4
+DarkUI.sln | api | System.Windows.Forms.StatusStrip | 1
+DarkUI.sln | api | System.Windows.Forms.StatusStrip.Padding (set) | 2
+DarkUI.sln | api | System.Windows.Forms.StatusStrip.Padding | 2
+DarkUI.sln | api | System.Windows.Forms.StatusStrip.SizingGrip (set) | 2
+DarkUI.sln | api | System.Windows.Forms.StatusStrip.SizingGrip | 2
+DarkUI.sln | api | System.Windows.Forms.TableLayoutColumnStyleCollection.Add(ColumnStyle) | 3
+DarkUI.sln | api | System.Windows.Forms.TableLayoutControlCollection.Add(Control, int, int) | 3
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel | 2
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel..ctor() | 1
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel.ColumnCount (set) | 1
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel.ColumnCount | 1
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles then Add | 3
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles | 3
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel.Controls then Add | 3
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel.Controls | 3
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel.RowCount (set) | 1
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel.RowCount | 1
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel.RowStyles then Add | 1
+DarkUI.sln | api | System.Windows.Forms.TableLayoutPanel.RowStyles | 1
+DarkUI.sln | api | System.Windows.Forms.TableLayoutRowStyleCollection.Add(RowStyle) | 1
+DarkUI.sln | api | System.Windows.Forms.TextBox | 3
+DarkUI.sln | api | System.Windows.Forms.TextBox..ctor() | 1
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.BorderStyle (set) | 2
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.BorderStyle on System.Windows.Forms.TextBox | 2
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.BorderStyle | 2
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.Multiline (set) | 1
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.Multiline on System.Windows.Forms.TextBox | 1
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.Multiline | 1
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.Padding (set) | 1
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.Padding on System.Windows.Forms.TextBox | 1
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.Padding | 1
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.SelectionStart (set) | 1
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.SelectionStart on System.Windows.Forms.TextBox | 1
+DarkUI.sln | api | System.Windows.Forms.TextBoxBase.SelectionStart | 1
+DarkUI.sln | api | System.Windows.Forms.TextFormatFlags | 1
+DarkUI.sln | api | System.Windows.Forms.TextFormatFlags.WordBreak | 1
+DarkUI.sln | api | System.Windows.Forms.TextImageRelation | 6
+DarkUI.sln | api | System.Windows.Forms.TextImageRelation.ImageAboveText | 1
+DarkUI.sln | api | System.Windows.Forms.TextImageRelation.ImageBeforeText | 1
+DarkUI.sln | api | System.Windows.Forms.TextImageRelation.TextAboveImage | 1
+DarkUI.sln | api | System.Windows.Forms.TextImageRelation.TextBeforeImage | 1
+DarkUI.sln | api | System.Windows.Forms.TextRenderer | 1
+DarkUI.sln | api | System.Windows.Forms.TextRenderer.MeasureText(string, Font, Size, TextFormatFlags) | 1
+DarkUI.sln | api | System.Windows.Forms.Timer | 6
+DarkUI.sln | api | System.Windows.Forms.Timer..ctor() | 3
+DarkUI.sln | api | System.Windows.Forms.Timer.Enabled (set) | 3
+DarkUI.sln | api | System.Windows.Forms.Timer.Enabled | 3
+DarkUI.sln | api | System.Windows.Forms.Timer.Interval (set) | 3
+DarkUI.sln | api | System.Windows.Forms.Timer.Interval | 3
+DarkUI.sln | api | System.Windows.Forms.Timer.Start() | 2
+DarkUI.sln | api | System.Windows.Forms.Timer.Stop() | 2
+DarkUI.sln | api | System.Windows.Forms.Timer.Tick | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStrip | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.BackColor (set) | 5
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.BackColor on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.BackColor on System.Windows.Forms.StatusStrip | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.BackColor | 5
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.ForeColor (set) | 5
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.ForeColor on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.ForeColor on System.Windows.Forms.StatusStrip | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.ForeColor | 5
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.GripStyle (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.GripStyle | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.ContextMenuStrip | 11
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.StatusStrip | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Items then Add | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Items then AddRange | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Items then Clear | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Items then Remove | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Items | 14
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Renderer (set) | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Renderer on System.Windows.Forms.ContextMenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Renderer on System.Windows.Forms.MenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStrip.Renderer | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripArrowRenderEventArgs | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripArrowRenderEventArgs.ArrowColor (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripArrowRenderEventArgs.ArrowColor | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripArrowRenderEventArgs.ArrowRectangle (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripArrowRenderEventArgs.ArrowRectangle | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripButton | 6
+DarkUI.sln | api | System.Windows.Forms.ToolStripButton..ctor() | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripButton.Checked | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDown.Closed on System.Windows.Forms.ContextMenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDown.Closed | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDown.Show(Control, Point) on System.Windows.Forms.ContextMenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDown.Show(Control, Point) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDown.Show(Control, Point, ToolStripDropDownDirection) on System.Windows.Forms.ContextMenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDown.Show(Control, Point, ToolStripDropDownDirection) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDown.Visible on System.Windows.Forms.ContextMenuStrip | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDown.Visible | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDownClosedEventArgs | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDownDirection | 7
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDownDirection.AboveLeft | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDownDirection.AboveRight | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDownDirection.Default | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDownItem.DropDown on System.Windows.Forms.ToolStripMenuItem | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDownItem.DropDown | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems on System.Windows.Forms.ToolStripMenuItem | 5
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems then AddRange | 5
+DarkUI.sln | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems | 5
+DarkUI.sln | api | System.Windows.Forms.ToolStripGripRenderEventArgs | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripGripRenderEventArgs.GripStyle | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripGripStyle | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripGripStyle.Hidden | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem | 10
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.AutoSize (set) | 6
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.AutoSize on System.Windows.Forms.ToolStripButton | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.AutoSize on System.Windows.Forms.ToolStripMenuItem | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.AutoSize on System.Windows.Forms.ToolStripStatusLabel | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.AutoSize | 6
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.BackColor (set) | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.BackColor on System.Windows.Forms.ToolStripMenuItem | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.BackColor | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripButton | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripMenuItem | 12
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Click | 13
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.DisplayStyle (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.DisplayStyle on System.Windows.Forms.ToolStripButton | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.DisplayStyle | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Enabled | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Font (set) | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Font on System.Windows.Forms.ToolStripMenuItem | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Font | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.ForeColor (set) | 23
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.ForeColor on System.Windows.Forms.ToolStripButton | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.ForeColor on System.Windows.Forms.ToolStripMenuItem | 18
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.ForeColor on System.Windows.Forms.ToolStripSeparator | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.ForeColor | 23
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Height (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Height on System.Windows.Forms.ToolStripMenuItem | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Height | 5
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Image (set) | 14
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripButton | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripMenuItem | 13
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Image | 15
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.ImageIndex | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.ImageKey | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor on System.Windows.Forms.ToolStripButton | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.IsOnDropDown on System.Windows.Forms.ToolStripSeparator | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.IsOnDropDown | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Margin (set) | 7
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Margin on System.Windows.Forms.ToolStripSeparator | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Margin on System.Windows.Forms.ToolStripStatusLabel | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Margin | 7
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Name (set) | 24
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripButton | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripMenuItem | 18
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripSeparator | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripStatusLabel | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Name | 24
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Pressed | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Select() on System.Windows.Forms.ToolStripMenuItem | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Select() | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Selected on System.Windows.Forms.ToolStripButton | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Selected | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Size (set) | 26
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripButton | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripMenuItem | 21
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripSeparator | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripStatusLabel | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Size | 28
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Tag (set) | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Tag on System.Windows.Forms.ToolStripMenuItem | 9
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Tag | 9
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Text (set) | 21
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripButton | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripMenuItem | 18
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripStatusLabel | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Text | 21
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.TextAlign (set) | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.TextAlign on System.Windows.Forms.ToolStripMenuItem | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.TextAlign on System.Windows.Forms.ToolStripStatusLabel | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.TextAlign | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripItem.Width | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemCollection.Add(ToolStripItem) | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemCollection.AddRange(params ToolStripItem[]) | 8
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemCollection.Clear() | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemCollection.Remove(ToolStripItem) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemDisplayStyle | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemDisplayStyle.Image | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemImageRenderEventArgs | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemImageRenderEventArgs.Image | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemImageRenderEventArgs.ImageRectangle | 10
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Graphics on System.Windows.Forms.ToolStripItemImageRenderEventArgs | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Graphics on System.Windows.Forms.ToolStripSeparatorRenderEventArgs | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Graphics | 7
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Item on System.Windows.Forms.ToolStripItemImageRenderEventArgs | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Item on System.Windows.Forms.ToolStripSeparatorRenderEventArgs | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Item then GetType | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripItemRenderEventArgs.Item | 27
+DarkUI.sln | api | System.Windows.Forms.ToolStripMenuItem | 64
+DarkUI.sln | api | System.Windows.Forms.ToolStripMenuItem..ctor() | 18
+DarkUI.sln | api | System.Windows.Forms.ToolStripMenuItem..ctor(string) | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripMenuItem.CheckOnClick (set) | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripMenuItem.CheckOnClick | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripMenuItem.CheckState (set) | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripMenuItem.CheckState | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripMenuItem.Checked (set) | 7
+DarkUI.sln | api | System.Windows.Forms.ToolStripMenuItem.Checked | 7
+DarkUI.sln | api | System.Windows.Forms.ToolStripMenuItem.ShortcutKeys (set) | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripMenuItem.ShortcutKeys | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripOverflow | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderEventArgs | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderEventArgs.AffectedBounds on System.Windows.Forms.ToolStripGripRenderEventArgs | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderEventArgs.AffectedBounds | 7
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderEventArgs.Graphics on System.Windows.Forms.ToolStripGripRenderEventArgs | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderEventArgs.Graphics | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderEventArgs.ToolStrip then GetType | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderEventArgs.ToolStrip | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.Initialize(ToolStrip) | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.InitializeItem(ToolStripItem) | 4
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderArrow(ToolStripArrowRenderEventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderButtonBackground(ToolStripItemRenderEventArgs) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderGrip(ToolStripGripRenderEventArgs) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderImageMargin(ToolStripRenderEventArgs) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderItemCheck(ToolStripItemImageRenderEventArgs) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderItemImage(ToolStripItemImageRenderEventArgs) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderMenuItemBackground(ToolStripItemRenderEventArgs) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderOverflowButtonBackground(ToolStripItemRenderEventArgs) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderSeparator(ToolStripSeparatorRenderEventArgs) | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderToolStripBackground(ToolStripRenderEventArgs) | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripRenderer.OnRenderToolStripBorder(ToolStripRenderEventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripSeparator | 10
+DarkUI.sln | api | System.Windows.Forms.ToolStripSeparator..ctor() | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripSeparatorRenderEventArgs | 2
+DarkUI.sln | api | System.Windows.Forms.ToolStripStatusLabel | 6
+DarkUI.sln | api | System.Windows.Forms.ToolStripStatusLabel..ctor() | 3
+DarkUI.sln | api | System.Windows.Forms.ToolStripStatusLabel.Spring (set) | 1
+DarkUI.sln | api | System.Windows.Forms.ToolStripStatusLabel.Spring | 1
+DarkUI.sln | api | System.Windows.Forms.UpDownBase.OnTextBoxLostFocus(object, EventArgs) on System.Windows.Forms.NumericUpDown | 1
+DarkUI.sln | api | System.Windows.Forms.UpDownBase.OnTextBoxLostFocus(object, EventArgs) | 2
+DarkUI.sln | api | System.Windows.Forms.UserControl | 2
 DarkUI.sln | build | Failed | 1
 DarkUI.sln | forms | 11 | 1
 DarkUI/Controls/DarkButton.cs | Browsable | Adjusted | 8

@@ -11,6 +11,161 @@ TaskDialogDemo.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
 TaskDialogDemo.csproj | Project | Adjusted | 1
 TaskDialogDemo.csproj | TargetFramework | Adjusted | 1
 TaskDialogDemo.csproj | UseWindowsForms | Adjusted | 1
+TaskDialogDemo.csproj | api | System.Drawing.Point | 1
+TaskDialogDemo.csproj | api | System.Drawing.Point..ctor(int, int) | 1
+TaskDialogDemo.csproj | api | System.Drawing.Size | 1
+TaskDialogDemo.csproj | api | System.Drawing.Size..ctor(int, int) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Application | 4
+TaskDialogDemo.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Application.SetHighDpiMode(HighDpiMode) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Button | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.Button..ctor() | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Click | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Controls then Add | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Controls | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Location (set) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Location | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Size (set) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Size | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Text (set) | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.Control.Text | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.DialogResult | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.DialogResult.Yes | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Form | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Form.Icon | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.HighDpiMode | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.HighDpiMode.SystemAware | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.MessageBox | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.MessageBox.Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.MessageBoxButtons | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.MessageBoxButtons.YesNo | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.MessageBoxDefaultButton | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.MessageBoxDefaultButton.Button2 | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.MessageBoxIcon | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.MessageBoxIcon.Warning | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialog | 9
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialog.ShowDialog(IWin32Window, TaskDialogPage, TaskDialogStartupLocation) | 6
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialog.ShowDialog(TaskDialogPage, TaskDialogStartupLocation) | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton | 41
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton..ctor(string, bool, bool) | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.AllowCloseDialog (set) | 4
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.AllowCloseDialog on System.Windows.Forms.TaskDialogCommandLinkButton | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.AllowCloseDialog | 4
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.Cancel | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.Click on System.Windows.Forms.TaskDialogCommandLinkButton | 4
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.Click | 7
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.Close | 4
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.Enabled (set) | 5
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.Enabled on System.Windows.Forms.TaskDialogCommandLinkButton | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.Enabled | 5
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.Help | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.No | 6
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.OK | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.PerformClick() | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.ShowShieldIcon (set) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.ShowShieldIcon on System.Windows.Forms.TaskDialogCommandLinkButton | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.ShowShieldIcon | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.Visible (set) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.Visible | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.Yes | 5
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogButton.op_Equality(TaskDialogButton, TaskDialogButton) | 6
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogCommandLinkButton | 12
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogCommandLinkButton..ctor(string, string, bool, bool) | 8
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogControl.Tag (set) | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogControl.Tag on System.Windows.Forms.TaskDialogButton | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogControl.Tag on System.Windows.Forms.TaskDialogCommandLinkButton | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogControl.Tag | 4
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogExpander | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogExpander..ctor() | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogExpander..ctor(string) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogExpander.Expanded | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogExpander.ExpandedChanged | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogExpander.Position (set) | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogExpander.Position | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogExpander.Text (set) | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogExpander.Text | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogExpanderPosition | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogExpanderPosition.AfterFootnote | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogFootnote | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogFootnote..ctor() | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogFootnote.Text (set) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogFootnote.Text | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogIcon | 7
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogIcon..ctor(Icon) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogIcon.Information | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogIcon.ShieldSuccessGreenBar | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogIcon.ShieldWarningYellowBar | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogIcon.Warning | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage | 22
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage..ctor() | 12
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.AllowCancel (set) | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.AllowCancel | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.AllowMinimize (set) | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.AllowMinimize | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Buttons (set) | 10
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Buttons then Add | 8
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Buttons | 18
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Caption (set) | 8
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Caption | 8
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Created | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.DefaultButton (set) | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.DefaultButton | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Destroyed | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Expander (set) | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Expander | 5
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Footnote (set) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Footnote | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Heading (set) | 11
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Heading | 11
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.HelpRequest | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Icon (set) | 7
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Icon | 7
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Navigate(TaskDialogPage) | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.ProgressBar (set) | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.ProgressBar | 4
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.RadioButtons then Add | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.RadioButtons | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Text (set) | 10
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Text | 10
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Verification (set) | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogPage.Verification | 7
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogProgressBar | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogProgressBar..ctor() | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogProgressBar.State (set) | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogProgressBar.State | 4
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogProgressBar.Value (set) | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogProgressBar.Value | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogProgressBarState | 4
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogProgressBarState.Marquee | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogProgressBarState.Normal | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogProgressBarState.Paused | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogRadioButton | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogRadioButton.Checked | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogRadioButton.CheckedChanged | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogRadioButtonCollection.Add(string) | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox | 4
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox..ctor() | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox..ctor(string, bool) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox.Checked | 3
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox.CheckedChanged | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox.Text (set) | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.TaskDialogVerificationCheckBox.Text | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.Timer | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.Timer..ctor() | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Timer.Enabled (set) | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.Timer.Enabled | 2
+TaskDialogDemo.csproj | api | System.Windows.Forms.Timer.Interval (set) | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Timer.Interval | 1
+TaskDialogDemo.csproj | api | System.Windows.Forms.Timer.Tick | 1
 TaskDialogDemo.csproj | app.manifest | Adjusted | 1
 TaskDialogDemo.csproj | build | Succeeded | 1
 TaskDialogDemo.csproj | forms | 0 | 1

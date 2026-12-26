@@ -396,6 +396,305 @@ PassByCode.csproj | My Project/Settings.Designer.cs | Adjusted | 1
 PassByCode.csproj | Project | Adjusted | 1
 PassByCode.csproj | Reference | Adjusted | 10
 PassByCode.csproj | TargetFrameworkVersion | Adjusted | 1
+PassByCode.csproj | api | System.Drawing.Bitmap | 6
+PassByCode.csproj | api | System.Drawing.Color | 56
+PassByCode.csproj | api | System.Drawing.Color.FromArgb(int, int, int) | 24
+PassByCode.csproj | api | System.Drawing.Color.Maroon | 1
+PassByCode.csproj | api | System.Drawing.Color.Silver | 5
+PassByCode.csproj | api | System.Drawing.Color.White | 26
+PassByCode.csproj | api | System.Drawing.ContentAlignment | 9
+PassByCode.csproj | api | System.Drawing.ContentAlignment.MiddleCenter | 3
+PassByCode.csproj | api | System.Drawing.ContentAlignment.MiddleLeft | 1
+PassByCode.csproj | api | System.Drawing.ContentAlignment.MiddleRight | 1
+PassByCode.csproj | api | System.Drawing.ContentAlignment.TopCenter | 4
+PassByCode.csproj | api | System.Drawing.Font | 29
+PassByCode.csproj | api | System.Drawing.Font..ctor(string, float) | 2
+PassByCode.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 27
+PassByCode.csproj | api | System.Drawing.FontStyle | 27
+PassByCode.csproj | api | System.Drawing.FontStyle.Bold | 5
+PassByCode.csproj | api | System.Drawing.FontStyle.Regular | 22
+PassByCode.csproj | api | System.Drawing.Graphics.DrawRectangle(Pen, int, int, int, int) | 1
+PassByCode.csproj | api | System.Drawing.GraphicsUnit | 27
+PassByCode.csproj | api | System.Drawing.GraphicsUnit.Point | 27
+PassByCode.csproj | api | System.Drawing.Icon | 1
+PassByCode.csproj | api | System.Drawing.Pen | 2
+PassByCode.csproj | api | System.Drawing.Pen..ctor(Color, float) | 1
+PassByCode.csproj | api | System.Drawing.Point | 30
+PassByCode.csproj | api | System.Drawing.Point..ctor(int, int) | 28
+PassByCode.csproj | api | System.Drawing.Point.X (set) | 6
+PassByCode.csproj | api | System.Drawing.Point.X | 11
+PassByCode.csproj | api | System.Drawing.Point.Y (set) | 5
+PassByCode.csproj | api | System.Drawing.Point.Y | 8
+PassByCode.csproj | api | System.Drawing.Rectangle | 1
+PassByCode.csproj | api | System.Drawing.Rectangle.Height | 1
+PassByCode.csproj | api | System.Drawing.Rectangle.Width | 1
+PassByCode.csproj | api | System.Drawing.Size | 29
+PassByCode.csproj | api | System.Drawing.Size..ctor(int, int) | 27
+PassByCode.csproj | api | System.Drawing.Size.Height (set) | 4
+PassByCode.csproj | api | System.Drawing.Size.Height | 9
+PassByCode.csproj | api | System.Drawing.Size.Width (set) | 4
+PassByCode.csproj | api | System.Drawing.Size.Width | 10
+PassByCode.csproj | api | System.Drawing.SizeF | 1
+PassByCode.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+PassByCode.csproj | api | System.Windows.Forms.AnchorStyles | 47
+PassByCode.csproj | api | System.Windows.Forms.AnchorStyles.Bottom | 1
+PassByCode.csproj | api | System.Windows.Forms.AnchorStyles.Left | 6
+PassByCode.csproj | api | System.Windows.Forms.AnchorStyles.Right | 12
+PassByCode.csproj | api | System.Windows.Forms.AnchorStyles.Top | 16
+PassByCode.csproj | api | System.Windows.Forms.Application | 3
+PassByCode.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+PassByCode.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+PassByCode.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+PassByCode.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+PassByCode.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+PassByCode.csproj | api | System.Windows.Forms.BorderStyle | 6
+PassByCode.csproj | api | System.Windows.Forms.BorderStyle.FixedSingle | 6
+PassByCode.csproj | api | System.Windows.Forms.Button | 3
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.FlatAppearance on System.Windows.Forms.Button | 8
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.FlatAppearance | 8
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle (set) | 4
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle on System.Windows.Forms.Button | 4
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.FlatStyle | 4
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.Image (set) | 3
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.Image on System.Windows.Forms.Button | 3
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.Image | 3
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.ImageAlign (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.ImageAlign on System.Windows.Forms.Button | 1
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.ImageAlign | 1
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 4
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 3
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.CheckBox | 1
+PassByCode.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 4
+PassByCode.csproj | api | System.Windows.Forms.CharacterCasing | 2
+PassByCode.csproj | api | System.Windows.Forms.CharacterCasing.Lower | 1
+PassByCode.csproj | api | System.Windows.Forms.CharacterCasing.Upper | 1
+PassByCode.csproj | api | System.Windows.Forms.CheckBox | 1
+PassByCode.csproj | api | System.Windows.Forms.CheckBox.CheckState (set) | 2
+PassByCode.csproj | api | System.Windows.Forms.CheckBox.CheckState | 3
+PassByCode.csproj | api | System.Windows.Forms.CheckBox.Checked (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.CheckBox.Checked | 2
+PassByCode.csproj | api | System.Windows.Forms.CheckBox.CheckedChanged | 2
+PassByCode.csproj | api | System.Windows.Forms.CheckState | 3
+PassByCode.csproj | api | System.Windows.Forms.CheckState.Checked | 1
+PassByCode.csproj | api | System.Windows.Forms.CheckState.Indeterminate | 2
+PassByCode.csproj | api | System.Windows.Forms.Clipboard | 1
+PassByCode.csproj | api | System.Windows.Forms.Clipboard.SetText(string) | 1
+PassByCode.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+PassByCode.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Anchor (set) | 17
+PassByCode.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Button | 3
+PassByCode.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.CheckBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Label | 9
+PassByCode.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.LinkLabel | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.TextBox | 3
+PassByCode.csproj | api | System.Windows.Forms.Control.Anchor | 17
+PassByCode.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 3
+PassByCode.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.CheckBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.LinkLabel | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.AutoSize | 3
+PassByCode.csproj | api | System.Windows.Forms.Control.BackColor (set) | 17
+PassByCode.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Button | 7
+PassByCode.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.CheckBox | 2
+PassByCode.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Label | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TextBox | 7
+PassByCode.csproj | api | System.Windows.Forms.Control.BackColor | 18
+PassByCode.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 3
+PassByCode.csproj | api | System.Windows.Forms.Control.Click | 3
+PassByCode.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 26
+PassByCode.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 26
+PassByCode.csproj | api | System.Windows.Forms.Control.Controls then Add | 26
+PassByCode.csproj | api | System.Windows.Forms.Control.Controls | 26
+PassByCode.csproj | api | System.Windows.Forms.Control.Cursor (set) | 5
+PassByCode.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.TextBox | 5
+PassByCode.csproj | api | System.Windows.Forms.Control.Cursor | 5
+PassByCode.csproj | api | System.Windows.Forms.Control.Dock (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Label | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Dock | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Focus() on System.Windows.Forms.Button | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Focus() | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Font (set) | 29
+PassByCode.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Button | 4
+PassByCode.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.CheckBox | 2
+PassByCode.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 16
+PassByCode.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.LinkLabel | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.TextBox | 5
+PassByCode.csproj | api | System.Windows.Forms.Control.Font | 29
+PassByCode.csproj | api | System.Windows.Forms.Control.ForeColor (set) | 29
+PassByCode.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Button | 6
+PassByCode.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.CheckBox | 2
+PassByCode.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Label | 13
+PassByCode.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.TextBox | 7
+PassByCode.csproj | api | System.Windows.Forms.Control.ForeColor | 29
+PassByCode.csproj | api | System.Windows.Forms.Control.GotFocus on System.Windows.Forms.TextBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.GotFocus | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Handle on System.Windows.Forms.Form | 4
+PassByCode.csproj | api | System.Windows.Forms.Control.Handle on System.Windows.Forms.TextBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Handle | 5
+PassByCode.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Button | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Height | 2
+PassByCode.csproj | api | System.Windows.Forms.Control.KeyDown on System.Windows.Forms.TextBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.KeyDown | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Left (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.TextBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Left | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Location (set) | 32
+PassByCode.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 5
+PassByCode.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 27
+PassByCode.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.LinkLabel | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 6
+PassByCode.csproj | api | System.Windows.Forms.Control.Location | 40
+PassByCode.csproj | api | System.Windows.Forms.Control.LostFocus on System.Windows.Forms.TextBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.LostFocus | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Margin (set) | 3
+PassByCode.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Button | 3
+PassByCode.csproj | api | System.Windows.Forms.Control.Margin | 3
+PassByCode.csproj | api | System.Windows.Forms.Control.MinimumSize (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.MinimumSize | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.MouseEnter on System.Windows.Forms.Button | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.MouseEnter | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.MouseLeave on System.Windows.Forms.Button | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.MouseLeave | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Name (set) | 27
+PassByCode.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 3
+PassByCode.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 17
+PassByCode.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.LinkLabel | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 4
+PassByCode.csproj | api | System.Windows.Forms.Control.Name | 27
+PassByCode.csproj | api | System.Windows.Forms.Control.Paint on System.Windows.Forms.Button | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Paint | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.PerformLayout() | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Resize on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Resize | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Size (set) | 31
+PassByCode.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 4
+PassByCode.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 22
+PassByCode.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.LinkLabel | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 11
+PassByCode.csproj | api | System.Windows.Forms.Control.Size | 39
+PassByCode.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 26
+PassByCode.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 3
+PassByCode.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 17
+PassByCode.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.LinkLabel | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 4
+PassByCode.csproj | api | System.Windows.Forms.Control.TabIndex | 26
+PassByCode.csproj | api | System.Windows.Forms.Control.Text (set) | 22
+PassByCode.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.CheckBox | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 19
+PassByCode.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.LinkLabel | 2
+PassByCode.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 4
+PassByCode.csproj | api | System.Windows.Forms.Control.Text | 28
+PassByCode.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Button | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Form | 1
+PassByCode.csproj | api | System.Windows.Forms.Control.Width | 2
+PassByCode.csproj | api | System.Windows.Forms.Cursors | 5
+PassByCode.csproj | api | System.Windows.Forms.Cursors.Default | 5
+PassByCode.csproj | api | System.Windows.Forms.DockStyle | 1
+PassByCode.csproj | api | System.Windows.Forms.DockStyle.Bottom | 1
+PassByCode.csproj | api | System.Windows.Forms.FlatButtonAppearance.BorderColor (set) | 4
+PassByCode.csproj | api | System.Windows.Forms.FlatButtonAppearance.BorderColor | 4
+PassByCode.csproj | api | System.Windows.Forms.FlatButtonAppearance.MouseOverBackColor (set) | 4
+PassByCode.csproj | api | System.Windows.Forms.FlatButtonAppearance.MouseOverBackColor | 4
+PassByCode.csproj | api | System.Windows.Forms.FlatStyle | 4
+PassByCode.csproj | api | System.Windows.Forms.FlatStyle.Flat | 4
+PassByCode.csproj | api | System.Windows.Forms.Form | 2
+PassByCode.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.Form.ClientSize | 2
+PassByCode.csproj | api | System.Windows.Forms.Form.Icon (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.Form.Icon | 1
+PassByCode.csproj | api | System.Windows.Forms.Form.Load | 1
+PassByCode.csproj | api | System.Windows.Forms.Form.Location (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.Form.Location | 1
+PassByCode.csproj | api | System.Windows.Forms.Form.Margin (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.Form.Margin | 1
+PassByCode.csproj | api | System.Windows.Forms.Form.Size | 3
+PassByCode.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.Form.StartPosition | 1
+PassByCode.csproj | api | System.Windows.Forms.Form.WindowState | 1
+PassByCode.csproj | api | System.Windows.Forms.FormStartPosition | 1
+PassByCode.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 1
+PassByCode.csproj | api | System.Windows.Forms.FormWindowState | 1
+PassByCode.csproj | api | System.Windows.Forms.FormWindowState.Minimized | 1
+PassByCode.csproj | api | System.Windows.Forms.KeyEventArgs | 1
+PassByCode.csproj | api | System.Windows.Forms.KeyEventArgs.Control | 1
+PassByCode.csproj | api | System.Windows.Forms.KeyEventArgs.KeyCode | 1
+PassByCode.csproj | api | System.Windows.Forms.KeyEventArgs.SuppressKeyPress (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.KeyEventArgs.SuppressKeyPress | 1
+PassByCode.csproj | api | System.Windows.Forms.Keys | 1
+PassByCode.csproj | api | System.Windows.Forms.Keys.Back | 1
+PassByCode.csproj | api | System.Windows.Forms.Label | 34
+PassByCode.csproj | api | System.Windows.Forms.Label..ctor() | 17
+PassByCode.csproj | api | System.Windows.Forms.Label.BorderStyle (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.Label.BorderStyle | 1
+PassByCode.csproj | api | System.Windows.Forms.Label.TextAlign (set) | 8
+PassByCode.csproj | api | System.Windows.Forms.Label.TextAlign | 8
+PassByCode.csproj | api | System.Windows.Forms.Label.UseMnemonic (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.Label.UseMnemonic | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkBehavior | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkBehavior.AlwaysUnderline | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkLabel | 2
+PassByCode.csproj | api | System.Windows.Forms.LinkLabel..ctor() | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkLabel.ActiveLinkColor (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkLabel.ActiveLinkColor | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkLabel.LinkBehavior (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkLabel.LinkBehavior | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkLabel.LinkClicked | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkLabel.LinkColor (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkLabel.LinkColor | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkLabel.TabStop (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkLabel.TabStop | 1
+PassByCode.csproj | api | System.Windows.Forms.LinkLabelLinkClickedEventArgs | 1
+PassByCode.csproj | api | System.Windows.Forms.MessageBox | 6
+PassByCode.csproj | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons, MessageBoxIcon) | 6
+PassByCode.csproj | api | System.Windows.Forms.MessageBoxButtons | 6
+PassByCode.csproj | api | System.Windows.Forms.MessageBoxButtons.OK | 6
+PassByCode.csproj | api | System.Windows.Forms.MessageBoxIcon | 6
+PassByCode.csproj | api | System.Windows.Forms.MessageBoxIcon.Error | 5
+PassByCode.csproj | api | System.Windows.Forms.MessageBoxIcon.Information | 1
+PassByCode.csproj | api | System.Windows.Forms.Padding | 4
+PassByCode.csproj | api | System.Windows.Forms.Padding..ctor(int) | 4
+PassByCode.csproj | api | System.Windows.Forms.PaintEventArgs | 1
+PassByCode.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawRectangle | 1
+PassByCode.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics | 1
+PassByCode.csproj | api | System.Windows.Forms.Screen | 1
+PassByCode.csproj | api | System.Windows.Forms.Screen.Bounds | 1
+PassByCode.csproj | api | System.Windows.Forms.Screen.PrimaryScreen | 1
+PassByCode.csproj | api | System.Windows.Forms.SendKeys | 1
+PassByCode.csproj | api | System.Windows.Forms.SendKeys.Send(string) | 1
+PassByCode.csproj | api | System.Windows.Forms.TextBox | 2
+PassByCode.csproj | api | System.Windows.Forms.TextBox.CharacterCasing (set) | 2
+PassByCode.csproj | api | System.Windows.Forms.TextBox.CharacterCasing | 2
+PassByCode.csproj | api | System.Windows.Forms.TextBoxBase.BorderStyle (set) | 5
+PassByCode.csproj | api | System.Windows.Forms.TextBoxBase.BorderStyle on System.Windows.Forms.TextBox | 5
+PassByCode.csproj | api | System.Windows.Forms.TextBoxBase.BorderStyle | 5
+PassByCode.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength (set) | 1
+PassByCode.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength on System.Windows.Forms.TextBox | 1
+PassByCode.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength | 1
+PassByCode.csproj | api | System.Windows.Forms.TextBoxBase.ReadOnly on System.Windows.Forms.TextBox | 1
+PassByCode.csproj | api | System.Windows.Forms.TextBoxBase.ReadOnly | 1
+PassByCode.csproj | api | System.Windows.Forms.TextBoxBase.SelectionStart on System.Windows.Forms.TextBox | 1
+PassByCode.csproj | api | System.Windows.Forms.TextBoxBase.SelectionStart | 1
 PassByCode.csproj | app.manifest | Adjusted | 1
 PassByCode.csproj | build | Failed | 1
 PassByCode.csproj | forms | 1 | 1

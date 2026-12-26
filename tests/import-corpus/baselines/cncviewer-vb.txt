@@ -1036,6 +1036,1550 @@ ViewCNC.csproj | System.Web.Services | NeedsAttention | 1
 ViewCNC.csproj | TargetFrameworkProfile | Adjusted | 1
 ViewCNC.csproj | TargetFrameworkVersion | Adjusted | 1
 ViewCNC.csproj | WindowsFormsIntegration | NeedsAttention | 1
+ViewCNC.csproj | api | System.Drawing.Bitmap | 4
+ViewCNC.csproj | api | System.Drawing.Bitmap..ctor(Image) | 1
+ViewCNC.csproj | api | System.Drawing.Bitmap..ctor(int, int) | 1
+ViewCNC.csproj | api | System.Drawing.Bitmap.GetPixel(int, int) | 1
+ViewCNC.csproj | api | System.Drawing.Brush | 3
+ViewCNC.csproj | api | System.Drawing.Brushes | 4
+ViewCNC.csproj | api | System.Drawing.Brushes.Black | 4
+ViewCNC.csproj | api | System.Drawing.BufferedGraphics | 1
+ViewCNC.csproj | api | System.Drawing.BufferedGraphics.Dispose() | 2
+ViewCNC.csproj | api | System.Drawing.BufferedGraphics.Graphics | 1
+ViewCNC.csproj | api | System.Drawing.BufferedGraphics.Render() | 8
+ViewCNC.csproj | api | System.Drawing.BufferedGraphicsContext | 1
+ViewCNC.csproj | api | System.Drawing.BufferedGraphicsContext.Allocate(Graphics, Rectangle) | 1
+ViewCNC.csproj | api | System.Drawing.BufferedGraphicsContext.MaximumBuffer (set) | 1
+ViewCNC.csproj | api | System.Drawing.BufferedGraphicsContext.MaximumBuffer | 1
+ViewCNC.csproj | api | System.Drawing.BufferedGraphicsManager | 2
+ViewCNC.csproj | api | System.Drawing.BufferedGraphicsManager.Current | 2
+ViewCNC.csproj | api | System.Drawing.Color | 406
+ViewCNC.csproj | api | System.Drawing.Color.AliceBlue | 1
+ViewCNC.csproj | api | System.Drawing.Color.B | 19
+ViewCNC.csproj | api | System.Drawing.Color.Black | 87
+ViewCNC.csproj | api | System.Drawing.Color.Blue | 10
+ViewCNC.csproj | api | System.Drawing.Color.DarkGray | 8
+ViewCNC.csproj | api | System.Drawing.Color.DarkGreen | 9
+ViewCNC.csproj | api | System.Drawing.Color.DarkKhaki | 4
+ViewCNC.csproj | api | System.Drawing.Color.DarkRed | 4
+ViewCNC.csproj | api | System.Drawing.Color.DarkSeaGreen | 1
+ViewCNC.csproj | api | System.Drawing.Color.DarkTurquoise | 1
+ViewCNC.csproj | api | System.Drawing.Color.DodgerBlue | 9
+ViewCNC.csproj | api | System.Drawing.Color.Empty | 10
+ViewCNC.csproj | api | System.Drawing.Color.Equals(Color) | 1
+ViewCNC.csproj | api | System.Drawing.Color.ForestGreen | 7
+ViewCNC.csproj | api | System.Drawing.Color.FromArgb(int) | 11
+ViewCNC.csproj | api | System.Drawing.Color.FromArgb(int, Color) | 2
+ViewCNC.csproj | api | System.Drawing.Color.FromArgb(int, int, int) | 3
+ViewCNC.csproj | api | System.Drawing.Color.FromArgb(int, int, int, int) | 13
+ViewCNC.csproj | api | System.Drawing.Color.FromKnownColor(KnownColor) | 1
+ViewCNC.csproj | api | System.Drawing.Color.FromName(string) | 3
+ViewCNC.csproj | api | System.Drawing.Color.Fuchsia | 3
+ViewCNC.csproj | api | System.Drawing.Color.G | 19
+ViewCNC.csproj | api | System.Drawing.Color.Gray | 8
+ViewCNC.csproj | api | System.Drawing.Color.Green | 1
+ViewCNC.csproj | api | System.Drawing.Color.IsEmpty | 2
+ViewCNC.csproj | api | System.Drawing.Color.IsKnownColor | 1
+ViewCNC.csproj | api | System.Drawing.Color.IsSystemColor | 1
+ViewCNC.csproj | api | System.Drawing.Color.Magenta | 2
+ViewCNC.csproj | api | System.Drawing.Color.Name | 2
+ViewCNC.csproj | api | System.Drawing.Color.OrangeRed | 9
+ViewCNC.csproj | api | System.Drawing.Color.R | 19
+ViewCNC.csproj | api | System.Drawing.Color.Red | 2
+ViewCNC.csproj | api | System.Drawing.Color.Teal | 8
+ViewCNC.csproj | api | System.Drawing.Color.ToArgb() | 14
+ViewCNC.csproj | api | System.Drawing.Color.Transparent | 104
+ViewCNC.csproj | api | System.Drawing.Color.White | 5
+ViewCNC.csproj | api | System.Drawing.Color.op_Equality(Color, Color) | 4
+ViewCNC.csproj | api | System.Drawing.ColorTranslator | 1
+ViewCNC.csproj | api | System.Drawing.ColorTranslator.ToWin32(Color) | 1
+ViewCNC.csproj | api | System.Drawing.ContentAlignment | 81
+ViewCNC.csproj | api | System.Drawing.ContentAlignment.BottomLeft | 5
+ViewCNC.csproj | api | System.Drawing.ContentAlignment.MiddleLeft | 1
+ViewCNC.csproj | api | System.Drawing.ContentAlignment.MiddleRight | 74
+ViewCNC.csproj | api | System.Drawing.ContentAlignment.TopRight | 1
+ViewCNC.csproj | api | System.Drawing.Drawing2D.DashStyle | 63
+ViewCNC.csproj | api | System.Drawing.Drawing2D.DashStyle.Custom | 7
+ViewCNC.csproj | api | System.Drawing.Drawing2D.DashStyle.Dash | 6
+ViewCNC.csproj | api | System.Drawing.Drawing2D.DashStyle.Dot | 4
+ViewCNC.csproj | api | System.Drawing.Drawing2D.DashStyle.Solid | 40
+ViewCNC.csproj | api | System.Drawing.Drawing2D.GraphicsPath | 2
+ViewCNC.csproj | api | System.Drawing.Drawing2D.GraphicsPath..ctor() | 1
+ViewCNC.csproj | api | System.Drawing.Drawing2D.GraphicsPath.AddArc(float, float, float, float, float, float) | 4
+ViewCNC.csproj | api | System.Drawing.Drawing2D.GraphicsPath.AddLine(float, float, float, float) | 4
+ViewCNC.csproj | api | System.Drawing.Drawing2D.GraphicsPath.AddLine(int, int, int, int) | 2
+ViewCNC.csproj | api | System.Drawing.Drawing2D.GraphicsPath.CloseFigure() | 2
+ViewCNC.csproj | api | System.Drawing.Drawing2D.GraphicsPath.Reset() | 1
+ViewCNC.csproj | api | System.Drawing.Drawing2D.LineCap | 6
+ViewCNC.csproj | api | System.Drawing.Drawing2D.LineCap.ArrowAnchor | 4
+ViewCNC.csproj | api | System.Drawing.Drawing2D.LineCap.NoAnchor | 2
+ViewCNC.csproj | api | System.Drawing.Drawing2D.Matrix | 10
+ViewCNC.csproj | api | System.Drawing.Drawing2D.Matrix..ctor() | 5
+ViewCNC.csproj | api | System.Drawing.Drawing2D.Matrix.Dispose() | 2
+ViewCNC.csproj | api | System.Drawing.Drawing2D.Matrix.Invert() | 1
+ViewCNC.csproj | api | System.Drawing.Drawing2D.Matrix.Multiply(Matrix) | 2
+ViewCNC.csproj | api | System.Drawing.Drawing2D.Matrix.Reset() | 5
+ViewCNC.csproj | api | System.Drawing.Drawing2D.Matrix.Scale(float, float) | 7
+ViewCNC.csproj | api | System.Drawing.Drawing2D.Matrix.TransformPoints(params PointF[]) | 1
+ViewCNC.csproj | api | System.Drawing.Drawing2D.Matrix.Translate(float, float) | 9
+ViewCNC.csproj | api | System.Drawing.Drawing2D.SmoothingMode | 8
+ViewCNC.csproj | api | System.Drawing.Drawing2D.SmoothingMode.AntiAlias | 2
+ViewCNC.csproj | api | System.Drawing.Drawing2D.SmoothingMode.HighQuality | 4
+ViewCNC.csproj | api | System.Drawing.Drawing2D.SmoothingMode.HighSpeed | 1
+ViewCNC.csproj | api | System.Drawing.Drawing2D.SmoothingMode.None | 1
+ViewCNC.csproj | api | System.Drawing.Font | 51
+ViewCNC.csproj | api | System.Drawing.Font..ctor(Font, FontStyle) | 1
+ViewCNC.csproj | api | System.Drawing.Font..ctor(FontFamily, float) | 9
+ViewCNC.csproj | api | System.Drawing.Font..ctor(FontFamily, float, FontStyle) | 1
+ViewCNC.csproj | api | System.Drawing.Font..ctor(string, float) | 10
+ViewCNC.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle) | 1
+ViewCNC.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte) | 8
+ViewCNC.csproj | api | System.Drawing.Font..ctor(string, float, FontStyle, GraphicsUnit, byte, bool) | 1
+ViewCNC.csproj | api | System.Drawing.Font.Bold | 3
+ViewCNC.csproj | api | System.Drawing.Font.FontFamily | 6
+ViewCNC.csproj | api | System.Drawing.Font.GdiCharSet then ToString | 1
+ViewCNC.csproj | api | System.Drawing.Font.GdiCharSet | 1
+ViewCNC.csproj | api | System.Drawing.Font.GdiVerticalFont then ToString | 1
+ViewCNC.csproj | api | System.Drawing.Font.GdiVerticalFont | 1
+ViewCNC.csproj | api | System.Drawing.Font.Height | 12
+ViewCNC.csproj | api | System.Drawing.Font.Italic | 3
+ViewCNC.csproj | api | System.Drawing.Font.Name | 2
+ViewCNC.csproj | api | System.Drawing.Font.Size then ToString | 1
+ViewCNC.csproj | api | System.Drawing.Font.Size | 4
+ViewCNC.csproj | api | System.Drawing.Font.Strikeout | 3
+ViewCNC.csproj | api | System.Drawing.Font.Style | 1
+ViewCNC.csproj | api | System.Drawing.Font.Underline | 3
+ViewCNC.csproj | api | System.Drawing.Font.Unit | 1
+ViewCNC.csproj | api | System.Drawing.FontFamily | 8
+ViewCNC.csproj | api | System.Drawing.FontFamily.Families | 1
+ViewCNC.csproj | api | System.Drawing.FontFamily.GenericMonospace | 5
+ViewCNC.csproj | api | System.Drawing.FontFamily.IsStyleAvailable(FontStyle) | 1
+ViewCNC.csproj | api | System.Drawing.FontFamily.Name | 2
+ViewCNC.csproj | api | System.Drawing.FontStyle | 17
+ViewCNC.csproj | api | System.Drawing.FontStyle.Bold | 1
+ViewCNC.csproj | api | System.Drawing.FontStyle.Italic | 1
+ViewCNC.csproj | api | System.Drawing.FontStyle.Regular | 12
+ViewCNC.csproj | api | System.Drawing.FontStyle.Underline | 1
+ViewCNC.csproj | api | System.Drawing.Graphics | 37
+ViewCNC.csproj | api | System.Drawing.Graphics.Clear(Color) | 2
+ViewCNC.csproj | api | System.Drawing.Graphics.Clip (set) | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.Clip | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.DpiX | 9
+ViewCNC.csproj | api | System.Drawing.Graphics.DpiY | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.DrawArc(Pen, RectangleF, float, float) | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.DrawLine(Pen, Point, Point) | 6
+ViewCNC.csproj | api | System.Drawing.Graphics.DrawLine(Pen, PointF, PointF) | 3
+ViewCNC.csproj | api | System.Drawing.Graphics.DrawLine(Pen, float, float, float, float) | 2
+ViewCNC.csproj | api | System.Drawing.Graphics.DrawLine(Pen, int, int, int, int) | 7
+ViewCNC.csproj | api | System.Drawing.Graphics.DrawLines(Pen, params PointF[]) | 14
+ViewCNC.csproj | api | System.Drawing.Graphics.DrawRectangle(Pen, Rectangle) | 9
+ViewCNC.csproj | api | System.Drawing.Graphics.DrawRectangle(Pen, float, float, float, float) | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.DrawRectangle(Pen, int, int, int, int) | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.DrawString(string, Font, Brush, PointF) | 21
+ViewCNC.csproj | api | System.Drawing.Graphics.DrawString(string, Font, Brush, float, float) | 4
+ViewCNC.csproj | api | System.Drawing.Graphics.FillEllipse(Brush, RectangleF) | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.FillPath(Brush, GraphicsPath) | 2
+ViewCNC.csproj | api | System.Drawing.Graphics.FillPolygon(Brush, params PointF[]) | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, Rectangle) | 4
+ViewCNC.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, RectangleF) | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, int, int, int, int) | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.FromHwnd(nint) | 10
+ViewCNC.csproj | api | System.Drawing.Graphics.FromImage(Image) | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.MeasureString(string, Font) | 8
+ViewCNC.csproj | api | System.Drawing.Graphics.MultiplyTransform(Matrix) | 6
+ViewCNC.csproj | api | System.Drawing.Graphics.PageUnit (set) | 6
+ViewCNC.csproj | api | System.Drawing.Graphics.PageUnit | 6
+ViewCNC.csproj | api | System.Drawing.Graphics.ResetTransform() | 6
+ViewCNC.csproj | api | System.Drawing.Graphics.ScaleTransform(float, float) | 2
+ViewCNC.csproj | api | System.Drawing.Graphics.SmoothingMode (set) | 8
+ViewCNC.csproj | api | System.Drawing.Graphics.SmoothingMode | 8
+ViewCNC.csproj | api | System.Drawing.Graphics.TextRenderingHint (set) | 7
+ViewCNC.csproj | api | System.Drawing.Graphics.TextRenderingHint | 7
+ViewCNC.csproj | api | System.Drawing.Graphics.Transform then Translate | 1
+ViewCNC.csproj | api | System.Drawing.Graphics.Transform | 1
+ViewCNC.csproj | api | System.Drawing.GraphicsUnit | 17
+ViewCNC.csproj | api | System.Drawing.GraphicsUnit.Inch | 6
+ViewCNC.csproj | api | System.Drawing.GraphicsUnit.Millimeter | 1
+ViewCNC.csproj | api | System.Drawing.GraphicsUnit.Point | 8
+ViewCNC.csproj | api | System.Drawing.Icon | 1
+ViewCNC.csproj | api | System.Drawing.Image | 9
+ViewCNC.csproj | api | System.Drawing.Image.Height on System.Drawing.Bitmap | 1
+ViewCNC.csproj | api | System.Drawing.Image.Height | 1
+ViewCNC.csproj | api | System.Drawing.Image.Width on System.Drawing.Bitmap | 1
+ViewCNC.csproj | api | System.Drawing.Image.Width | 1
+ViewCNC.csproj | api | System.Drawing.KnownColor | 1
+ViewCNC.csproj | api | System.Drawing.KnownColor.Highlight | 1
+ViewCNC.csproj | api | System.Drawing.Pen | 20
+ViewCNC.csproj | api | System.Drawing.Pen..ctor(Color) | 6
+ViewCNC.csproj | api | System.Drawing.Pen..ctor(Color, float) | 4
+ViewCNC.csproj | api | System.Drawing.Pen.Color (set) | 24
+ViewCNC.csproj | api | System.Drawing.Pen.Color | 30
+ViewCNC.csproj | api | System.Drawing.Pen.DashOffset (set) | 1
+ViewCNC.csproj | api | System.Drawing.Pen.DashOffset | 1
+ViewCNC.csproj | api | System.Drawing.Pen.DashPattern (set) | 7
+ViewCNC.csproj | api | System.Drawing.Pen.DashPattern | 7
+ViewCNC.csproj | api | System.Drawing.Pen.DashStyle (set) | 22
+ViewCNC.csproj | api | System.Drawing.Pen.DashStyle | 22
+ViewCNC.csproj | api | System.Drawing.Pen.Dispose() | 2
+ViewCNC.csproj | api | System.Drawing.Pen.EndCap (set) | 7
+ViewCNC.csproj | api | System.Drawing.Pen.EndCap | 7
+ViewCNC.csproj | api | System.Drawing.Pen.StartCap (set) | 2
+ViewCNC.csproj | api | System.Drawing.Pen.StartCap | 2
+ViewCNC.csproj | api | System.Drawing.Pen.Width (set) | 19
+ViewCNC.csproj | api | System.Drawing.Pen.Width | 19
+ViewCNC.csproj | api | System.Drawing.Pens | 4
+ViewCNC.csproj | api | System.Drawing.Pens.Black | 3
+ViewCNC.csproj | api | System.Drawing.Pens.Red | 1
+ViewCNC.csproj | api | System.Drawing.Point | 370
+ViewCNC.csproj | api | System.Drawing.Point..ctor(int, int) | 320
+ViewCNC.csproj | api | System.Drawing.Point.Offset(int, int) | 12
+ViewCNC.csproj | api | System.Drawing.Point.X (set) | 14
+ViewCNC.csproj | api | System.Drawing.Point.X | 82
+ViewCNC.csproj | api | System.Drawing.Point.Y (set) | 15
+ViewCNC.csproj | api | System.Drawing.Point.Y | 88
+ViewCNC.csproj | api | System.Drawing.PointF | 61
+ViewCNC.csproj | api | System.Drawing.PointF..ctor(float, float) | 12
+ViewCNC.csproj | api | System.Drawing.PointF.X (set) | 23
+ViewCNC.csproj | api | System.Drawing.PointF.X | 93
+ViewCNC.csproj | api | System.Drawing.PointF.Y (set) | 20
+ViewCNC.csproj | api | System.Drawing.PointF.Y | 90
+ViewCNC.csproj | api | System.Drawing.PointF.op_Subtraction(PointF, SizeF) | 1
+ViewCNC.csproj | api | System.Drawing.Printing.PrintDocument | 2
+ViewCNC.csproj | api | System.Drawing.Printing.PrintDocument..ctor() | 1
+ViewCNC.csproj | api | System.Drawing.Printing.PrintDocument.Print() | 1
+ViewCNC.csproj | api | System.Drawing.Rectangle | 32
+ViewCNC.csproj | api | System.Drawing.Rectangle..ctor(Point, Size) | 2
+ViewCNC.csproj | api | System.Drawing.Rectangle..ctor(int, int, int, int) | 6
+ViewCNC.csproj | api | System.Drawing.Rectangle.Bottom | 6
+ViewCNC.csproj | api | System.Drawing.Rectangle.Contains(Point) | 1
+ViewCNC.csproj | api | System.Drawing.Rectangle.Contains(Rectangle) | 1
+ViewCNC.csproj | api | System.Drawing.Rectangle.Contains(int, int) | 2
+ViewCNC.csproj | api | System.Drawing.Rectangle.FromLTRB(int, int, int, int) | 1
+ViewCNC.csproj | api | System.Drawing.Rectangle.Height (set) | 10
+ViewCNC.csproj | api | System.Drawing.Rectangle.Height | 35
+ViewCNC.csproj | api | System.Drawing.Rectangle.Inflate(int, int) | 8
+ViewCNC.csproj | api | System.Drawing.Rectangle.Left | 4
+ViewCNC.csproj | api | System.Drawing.Rectangle.Location | 4
+ViewCNC.csproj | api | System.Drawing.Rectangle.Right | 5
+ViewCNC.csproj | api | System.Drawing.Rectangle.Size | 2
+ViewCNC.csproj | api | System.Drawing.Rectangle.Top | 6
+ViewCNC.csproj | api | System.Drawing.Rectangle.Width (set) | 15
+ViewCNC.csproj | api | System.Drawing.Rectangle.Width | 37
+ViewCNC.csproj | api | System.Drawing.Rectangle.X (set) | 13
+ViewCNC.csproj | api | System.Drawing.Rectangle.X | 18
+ViewCNC.csproj | api | System.Drawing.Rectangle.Y (set) | 12
+ViewCNC.csproj | api | System.Drawing.Rectangle.Y | 19
+ViewCNC.csproj | api | System.Drawing.RectangleF | 21
+ViewCNC.csproj | api | System.Drawing.RectangleF..ctor(PointF, SizeF) | 3
+ViewCNC.csproj | api | System.Drawing.RectangleF..ctor(float, float, float, float) | 2
+ViewCNC.csproj | api | System.Drawing.RectangleF.Height (set) | 8
+ViewCNC.csproj | api | System.Drawing.RectangleF.Height | 38
+ViewCNC.csproj | api | System.Drawing.RectangleF.Inflate(float, float) | 2
+ViewCNC.csproj | api | System.Drawing.RectangleF.Width (set) | 8
+ViewCNC.csproj | api | System.Drawing.RectangleF.Width | 46
+ViewCNC.csproj | api | System.Drawing.RectangleF.X (set) | 9
+ViewCNC.csproj | api | System.Drawing.RectangleF.X | 18
+ViewCNC.csproj | api | System.Drawing.RectangleF.Y (set) | 9
+ViewCNC.csproj | api | System.Drawing.RectangleF.Y | 18
+ViewCNC.csproj | api | System.Drawing.Region | 2
+ViewCNC.csproj | api | System.Drawing.Region..ctor(Rectangle) | 1
+ViewCNC.csproj | api | System.Drawing.Region.Dispose() | 1
+ViewCNC.csproj | api | System.Drawing.Size | 416
+ViewCNC.csproj | api | System.Drawing.Size..ctor(int, int) | 415
+ViewCNC.csproj | api | System.Drawing.Size.Width | 3
+ViewCNC.csproj | api | System.Drawing.SizeF | 17
+ViewCNC.csproj | api | System.Drawing.SizeF..ctor(float, float) | 11
+ViewCNC.csproj | api | System.Drawing.SizeF.Height | 5
+ViewCNC.csproj | api | System.Drawing.SizeF.Width | 8
+ViewCNC.csproj | api | System.Drawing.SolidBrush | 41
+ViewCNC.csproj | api | System.Drawing.SolidBrush..ctor(Color) | 22
+ViewCNC.csproj | api | System.Drawing.SolidBrush.Color (set) | 3
+ViewCNC.csproj | api | System.Drawing.SolidBrush.Color | 3
+ViewCNC.csproj | api | System.Drawing.SystemColors | 124
+ViewCNC.csproj | api | System.Drawing.SystemColors.Control | 5
+ViewCNC.csproj | api | System.Drawing.SystemColors.ControlText | 4
+ViewCNC.csproj | api | System.Drawing.SystemColors.Info | 1
+ViewCNC.csproj | api | System.Drawing.SystemColors.InfoText | 1
+ViewCNC.csproj | api | System.Drawing.SystemColors.Window | 56
+ViewCNC.csproj | api | System.Drawing.SystemColors.WindowText | 57
+ViewCNC.csproj | api | System.Drawing.SystemPens | 1
+ViewCNC.csproj | api | System.Drawing.SystemPens.ControlText | 1
+ViewCNC.csproj | api | System.Drawing.Text.TextRenderingHint | 7
+ViewCNC.csproj | api | System.Drawing.Text.TextRenderingHint.AntiAliasGridFit | 3
+ViewCNC.csproj | api | System.Drawing.Text.TextRenderingHint.ClearTypeGridFit | 4
+ViewCNC.csproj | api | System.Windows.Forms.AnchorStyles | 21
+ViewCNC.csproj | api | System.Windows.Forms.AnchorStyles.Bottom | 5
+ViewCNC.csproj | api | System.Windows.Forms.AnchorStyles.Left | 5
+ViewCNC.csproj | api | System.Windows.Forms.AnchorStyles.Right | 5
+ViewCNC.csproj | api | System.Windows.Forms.AnchorStyles.Top | 1
+ViewCNC.csproj | api | System.Windows.Forms.Application | 6
+ViewCNC.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+ViewCNC.csproj | api | System.Windows.Forms.Application.Exit() | 1
+ViewCNC.csproj | api | System.Windows.Forms.Application.ProductName | 1
+ViewCNC.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Application.ThreadException | 1
+ViewCNC.csproj | api | System.Windows.Forms.AutoScaleMode | 10
+ViewCNC.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 9
+ViewCNC.csproj | api | System.Windows.Forms.AutoScaleMode.None | 1
+ViewCNC.csproj | api | System.Windows.Forms.Binding | 2
+ViewCNC.csproj | api | System.Windows.Forms.BorderStyle | 4
+ViewCNC.csproj | api | System.Windows.Forms.BorderStyle.Fixed3D | 2
+ViewCNC.csproj | api | System.Windows.Forms.BorderStyle.FixedSingle | 2
+ViewCNC.csproj | api | System.Windows.Forms.Button | 35
+ViewCNC.csproj | api | System.Windows.Forms.Button..ctor() | 17
+ViewCNC.csproj | api | System.Windows.Forms.Button.DialogResult (set) | 5
+ViewCNC.csproj | api | System.Windows.Forms.Button.DialogResult | 5
+ViewCNC.csproj | api | System.Windows.Forms.ButtonBase.Image (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ButtonBase.Image on System.Windows.Forms.Button | 1
+ViewCNC.csproj | api | System.Windows.Forms.ButtonBase.Image | 1
+ViewCNC.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 29
+ViewCNC.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 11
+ViewCNC.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.CheckBox | 13
+ViewCNC.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.RadioButton | 5
+ViewCNC.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 29
+ViewCNC.csproj | api | System.Windows.Forms.CheckBox | 34
+ViewCNC.csproj | api | System.Windows.Forms.CheckBox..ctor() | 17
+ViewCNC.csproj | api | System.Windows.Forms.CheckBox.CheckState (set) | 4
+ViewCNC.csproj | api | System.Windows.Forms.CheckBox.CheckState | 5
+ViewCNC.csproj | api | System.Windows.Forms.CheckBox.CheckStateChanged | 9
+ViewCNC.csproj | api | System.Windows.Forms.CheckBox.Checked (set) | 21
+ViewCNC.csproj | api | System.Windows.Forms.CheckBox.Checked | 38
+ViewCNC.csproj | api | System.Windows.Forms.CheckBox.CheckedChanged | 4
+ViewCNC.csproj | api | System.Windows.Forms.CheckState | 12
+ViewCNC.csproj | api | System.Windows.Forms.CheckState.Checked | 10
+ViewCNC.csproj | api | System.Windows.Forms.CheckState.Unchecked | 2
+ViewCNC.csproj | api | System.Windows.Forms.Clipboard | 7
+ViewCNC.csproj | api | System.Windows.Forms.Clipboard.Clear() | 1
+ViewCNC.csproj | api | System.Windows.Forms.Clipboard.ContainsText() | 1
+ViewCNC.csproj | api | System.Windows.Forms.Clipboard.GetDataObject() | 3
+ViewCNC.csproj | api | System.Windows.Forms.Clipboard.GetText(TextDataFormat) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Clipboard.SetText(string, TextDataFormat) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ColorDialog | 6
+ViewCNC.csproj | api | System.Windows.Forms.ColorDialog..ctor() | 3
+ViewCNC.csproj | api | System.Windows.Forms.ColorDialog.AllowFullOpen (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ColorDialog.AllowFullOpen | 1
+ViewCNC.csproj | api | System.Windows.Forms.ColorDialog.Color (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ColorDialog.Color | 6
+ViewCNC.csproj | api | System.Windows.Forms.ColorDialog.CustomColors (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ColorDialog.CustomColors | 1
+ViewCNC.csproj | api | System.Windows.Forms.ColorDialog.SolidColorOnly (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ColorDialog.SolidColorOnly | 1
+ViewCNC.csproj | api | System.Windows.Forms.ColumnStyle | 2
+ViewCNC.csproj | api | System.Windows.Forms.ColumnStyle..ctor(SizeType, float) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ColumnStyle.Width (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.ColumnStyle.Width | 3
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox | 22
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox..ctor() | 10
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.BeginUpdate() | 1
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.DataSource (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.DataSource | 3
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.DrawMode (set) | 6
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.DrawMode | 6
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle (set) | 16
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.DropDownStyle | 16
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.EndUpdate() | 1
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.FindString(string) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.FindStringExact(string) | 7
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.Items then Add | 3
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.Items then AddRange | 8
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.Items then Clear | 1
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.Items then RemoveAt | 1
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.Items | 16
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.Add(object) | 5
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.AddRange(params object[]) | 8
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.Clear() | 3
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.Count | 2
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.ObjectCollection.RemoveAt(int) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.OnDrawItem(DrawItemEventArgs) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.OnMeasureItem(MeasureItemEventArgs) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.OnSelectionChangeCommitted(EventArgs) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.SelectedIndexChanged | 9
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.SelectedItem (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.SelectedItem then ToString | 2
+ViewCNC.csproj | api | System.Windows.Forms.ComboBox.SelectedItem | 4
+ViewCNC.csproj | api | System.Windows.Forms.ComboBoxStyle | 18
+ViewCNC.csproj | api | System.Windows.Forms.ComboBoxStyle.DropDownList | 18
+ViewCNC.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.ColorDialog | 3
+ViewCNC.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.OpenFileDialog | 1
+ViewCNC.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.PrintDialog | 1
+ViewCNC.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.SaveFileDialog | 1
+ViewCNC.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() | 6
+ViewCNC.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 9
+ViewCNC.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 8
+ViewCNC.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 9
+ViewCNC.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 10
+ViewCNC.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 8
+ViewCNC.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.UserControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 10
+ViewCNC.csproj | api | System.Windows.Forms.ContainerControl.ParentForm on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.ContainerControl.ParentForm then Focus | 1
+ViewCNC.csproj | api | System.Windows.Forms.ContainerControl.ParentForm | 1
+ViewCNC.csproj | api | System.Windows.Forms.ContextMenuStrip | 5
+ViewCNC.csproj | api | System.Windows.Forms.ContextMenuStrip..ctor(IContainer) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.Anchor (set) | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Button | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.TreeView | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Anchor | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.AutoSize (set) | 44
+ViewCNC.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.CheckBox | 16
+ViewCNC.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.Label | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.RadioButton | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.ToolStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.AutoSize on System.Windows.Forms.TrackBar | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.AutoSize | 44
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor (set) | 147
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Button | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.ComboBox | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Form | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.Label | 74
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.RichTextBox | 16
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TableLayoutPanel | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TextBox | 51
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TreeView | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.UserControl | 36
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor | 189
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColorChanged on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColorChanged on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColorChanged | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackgroundImage (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackgroundImage on System.Windows.Forms.Button | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackgroundImage | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackgroundImageLayout (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackgroundImageLayout on System.Windows.Forms.Button | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackgroundImageLayout | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Bounds on System.Windows.Forms.RichTextBox | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.Bounds then Contains | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Bounds | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.CausesValidation (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.CausesValidation on System.Windows.Forms.TabControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.CausesValidation | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.UserControl | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Click | 21
+ViewCNC.csproj | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.RichTextBox | 6
+ViewCNC.csproj | api | System.Windows.Forms.Control.ClientRectangle on System.Windows.Forms.UserControl | 10
+ViewCNC.csproj | api | System.Windows.Forms.Control.ClientRectangle then Contains | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ClientRectangle | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.ClientSizeChanged on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ClientSizeChanged | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ContextMenuStrip (set) | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.ContextMenuStrip on System.Windows.Forms.TreeView | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ContextMenuStrip on System.Windows.Forms.UserControl | 9
+ViewCNC.csproj | api | System.Windows.Forms.Control.ContextMenuStrip | 10
+ViewCNC.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 302
+ViewCNC.csproj | api | System.Windows.Forms.Control.ControlCollection.this[string] | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 32
+ViewCNC.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.GroupBox | 97
+ViewCNC.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Panel | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.SplitterPanel | 3
+ViewCNC.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.TabControl | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.TabPage | 154
+ViewCNC.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Controls then Add | 302
+ViewCNC.csproj | api | System.Windows.Forms.Control.Controls | 305
+ViewCNC.csproj | api | System.Windows.Forms.Control.CreateGraphics() on System.Windows.Forms.RichTextBox | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.CreateGraphics() on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.CreateGraphics() | 6
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor (set) | 192
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.Button | 7
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.CheckBox | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.ComboBox | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.Form | 11
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.Label | 77
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.Panel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.PictureBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.RadioButton | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.TextBox | 59
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.UserControl | 20
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor on System.Windows.Forms.VScrollBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Cursor | 195
+ViewCNC.csproj | api | System.Windows.Forms.Control.DataBindings on System.Windows.Forms.CheckBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.DataBindings then Add | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.DataBindings | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.DefWndProc(ref Message) on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.DefWndProc(ref Message) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Disposing on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Disposing | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.DoDragDrop(object, DragDropEffects) on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.DoDragDrop(object, DragDropEffects) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Dock (set) | 14
+ViewCNC.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.ListBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.PropertyGrid | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TabControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TableLayoutPanel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.ToolStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.TrackBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.UserControl | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.Dock | 14
+ViewCNC.csproj | api | System.Windows.Forms.Control.Enabled (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.TextBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Enabled | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Focus() on System.Windows.Forms.Form | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Focus() on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Focus() on System.Windows.Forms.TextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Focus() | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Focused on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Focused | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Font (set) | 15
+ViewCNC.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Button | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.ComboBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Form | 6
+ViewCNC.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.Label | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.RichTextBox | 6
+ViewCNC.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.TextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Font on System.Windows.Forms.UserControl | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.Font | 26
+ViewCNC.csproj | api | System.Windows.Forms.Control.FontHeight | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ForeColor (set) | 138
+ViewCNC.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Button | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.ComboBox | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Form | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Label | 76
+ViewCNC.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.Panel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ForeColor on System.Windows.Forms.TextBox | 51
+ViewCNC.csproj | api | System.Windows.Forms.Control.ForeColor | 142
+ViewCNC.csproj | api | System.Windows.Forms.Control.GotFocus on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.GotFocus | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Handle on System.Windows.Forms.RichTextBox | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.Handle on System.Windows.Forms.UserControl | 10
+ViewCNC.csproj | api | System.Windows.Forms.Control.Handle | 27
+ViewCNC.csproj | api | System.Windows.Forms.Control.Height (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.PictureBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.TrackBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.UserControl | 7
+ViewCNC.csproj | api | System.Windows.Forms.Control.Height | 10
+ViewCNC.csproj | api | System.Windows.Forms.Control.Hide() on System.Windows.Forms.Form | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Hide() | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.PictureBox | 3
+ViewCNC.csproj | api | System.Windows.Forms.Control.Invalidate() on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Invalidate() | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.Invalidate(Rectangle) on System.Windows.Forms.RichTextBox | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.Invalidate(Rectangle) | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.Invalidate(Rectangle, bool) on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Invalidate(Rectangle, bool) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.IsDisposed on System.Windows.Forms.Form | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.IsDisposed | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.KeyDown on System.Windows.Forms.Form | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.KeyDown on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.KeyDown on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.KeyDown | 3
+ViewCNC.csproj | api | System.Windows.Forms.Control.KeyPress on System.Windows.Forms.ListBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.KeyPress on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.KeyPress on System.Windows.Forms.TextBox | 69
+ViewCNC.csproj | api | System.Windows.Forms.Control.KeyPress | 71
+ViewCNC.csproj | api | System.Windows.Forms.Control.KeyUp on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.KeyUp | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Left on System.Windows.Forms.Form | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Left | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location (set) | 293
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.CheckBox | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ComboBox | 15
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.GroupBox | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Label | 95
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ListBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Panel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.PictureBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.PropertyGrid | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.RadioButton | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.RichTextBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.SplitContainer | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.StatusStrip | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TabControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TableLayoutPanel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 94
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.ToolStrip | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TrackBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TreeView | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.UserControl | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.VScrollBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Location | 293
+ViewCNC.csproj | api | System.Windows.Forms.Control.LostFocus on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.LostFocus | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin (set) | 26
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.Button | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.ListBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.PropertyGrid | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.SplitContainer | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.TabControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.TabPage | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.TableLayoutPanel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.TextBox | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.TrackBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.TreeView | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin on System.Windows.Forms.UserControl | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.Margin | 26
+ViewCNC.csproj | api | System.Windows.Forms.Control.MinimumSize (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.Form | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.MinimumSize on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MinimumSize | 3
+ViewCNC.csproj | api | System.Windows.Forms.Control.ModifierKeys | 9
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseDoubleClick on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseDoubleClick | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.PictureBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseDown on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseDown | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseEnter on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseEnter | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseMove on System.Windows.Forms.PictureBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseMove on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseMove on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseMove | 3
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseUp on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseUp on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseUp | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseWheel on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseWheel on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.MouseWheel | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name (set) | 318
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.CheckBox | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ComboBox | 15
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ContextMenuStrip | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.GroupBox | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Label | 95
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ListBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Panel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.PictureBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.PropertyGrid | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RadioButton | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.RichTextBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.SplitContainer | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.StatusStrip | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TabControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TabPage | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TableLayoutPanel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 94
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.ToolStrip | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TrackBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TreeView | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.UserControl | 14
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.VScrollBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Name | 322
+ViewCNC.csproj | api | System.Windows.Forms.Control.OnDoubleClick(EventArgs) on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.OnDoubleClick(EventArgs) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.OnHandleCreated(EventArgs) on System.Windows.Forms.ComboBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.OnHandleCreated(EventArgs) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.OnKeyDown(KeyEventArgs) on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.OnKeyDown(KeyEventArgs) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.OnKeyPress(KeyPressEventArgs) on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.OnKeyPress(KeyPressEventArgs) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.OnMouseDoubleClick(MouseEventArgs) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.OnTextChanged(EventArgs) on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.OnTextChanged(EventArgs) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Padding (set) | 10
+ViewCNC.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.SplitterPanel | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.TabPage | 6
+ViewCNC.csproj | api | System.Windows.Forms.Control.Padding on System.Windows.Forms.ToolStrip | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Padding | 10
+ViewCNC.csproj | api | System.Windows.Forms.Control.Paint on System.Windows.Forms.PictureBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Paint on System.Windows.Forms.TabPage | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Paint on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Paint | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Parent on System.Windows.Forms.UserControl | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Parent | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.GroupBox | 11
+ViewCNC.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.SplitterPanel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.StatusStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.TabPage | 9
+ViewCNC.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.ToolStrip | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.PerformLayout() | 30
+ViewCNC.csproj | api | System.Windows.Forms.Control.PointToClient(Point) on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.PointToClient(Point) on System.Windows.Forms.UserControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.PointToClient(Point) | 3
+ViewCNC.csproj | api | System.Windows.Forms.Control.PointToScreen(Point) on System.Windows.Forms.Form | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.PointToScreen(Point) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Refresh() on System.Windows.Forms.Form | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Refresh() on System.Windows.Forms.StatusStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Refresh() on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Refresh() | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Resize | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout() on System.Windows.Forms.ContextMenuStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout() on System.Windows.Forms.ToolStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout() | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.ContextMenuStrip | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.GroupBox | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Panel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.SplitContainer | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.SplitterPanel | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.StatusStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TabControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TabPage | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.TableLayoutPanel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.ToolStrip | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.UserControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 51
+ViewCNC.csproj | api | System.Windows.Forms.Control.RightToLeft (set) | 155
+ViewCNC.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.Button | 7
+ViewCNC.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.CheckBox | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.ComboBox | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.Form | 3
+ViewCNC.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.GroupBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.Label | 77
+ViewCNC.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.Panel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.RadioButton | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.RightToLeft on System.Windows.Forms.TextBox | 51
+ViewCNC.csproj | api | System.Windows.Forms.Control.RightToLeft | 155
+ViewCNC.csproj | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) on System.Windows.Forms.UserControl | 3
+ViewCNC.csproj | api | System.Windows.Forms.Control.SetStyle(ControlStyles, bool) | 3
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size (set) | 310
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.CheckBox | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ComboBox | 15
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ContextMenuStrip | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.GroupBox | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Label | 95
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ListBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Panel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.PictureBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.PropertyGrid | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.RadioButton | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.RichTextBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.SplitContainer | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.StatusStrip | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TabControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TabPage | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TableLayoutPanel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 94
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.ToolStrip | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TrackBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TreeView | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.UserControl | 10
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.VScrollBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Size | 310
+ViewCNC.csproj | api | System.Windows.Forms.Control.SizeChanged on System.Windows.Forms.Form | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.SizeChanged on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.SizeChanged | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.ContextMenuStrip | 3
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.GroupBox | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Panel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.SplitContainer | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.SplitterPanel | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.StatusStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TabControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TabPage | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.TableLayoutPanel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.ToolStrip | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.UserControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 53
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 291
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.CheckBox | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ComboBox | 15
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.GroupBox | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Label | 95
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ListBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Panel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.PropertyGrid | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.RadioButton | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.RichTextBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.SplitContainer | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.StatusStrip | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TabControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TableLayoutPanel | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 94
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.ToolStrip | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TrackBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TreeView | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.UserControl | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.VScrollBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.TabIndex | 291
+ViewCNC.csproj | api | System.Windows.Forms.Control.Tag (set) | 82
+ViewCNC.csproj | api | System.Windows.Forms.Control.Tag on System.Windows.Forms.Button | 6
+ViewCNC.csproj | api | System.Windows.Forms.Control.Tag on System.Windows.Forms.ContextMenuStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Tag on System.Windows.Forms.Form | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Tag on System.Windows.Forms.TextBox | 73
+ViewCNC.csproj | api | System.Windows.Forms.Control.Tag on System.Windows.Forms.ToolStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Tag then ToString | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Tag | 85
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text (set) | 421
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 16
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.CheckBox | 17
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.ComboBox | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 8
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.GroupBox | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Label | 94
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RadioButton | 16
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.RichTextBox | 6
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.StatusStrip | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TabPage | 13
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 324
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.ToolStrip | 4
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text then Trim | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Text | 526
+ViewCNC.csproj | api | System.Windows.Forms.Control.TextChanged on System.Windows.Forms.TextBox | 79
+ViewCNC.csproj | api | System.Windows.Forms.Control.TextChanged | 79
+ViewCNC.csproj | api | System.Windows.Forms.Control.Top on System.Windows.Forms.Form | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Top | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Update() on System.Windows.Forms.RichTextBox | 6
+ViewCNC.csproj | api | System.Windows.Forms.Control.Update() | 6
+ViewCNC.csproj | api | System.Windows.Forms.Control.Visible (set) | 12
+ViewCNC.csproj | api | System.Windows.Forms.Control.Visible on System.Windows.Forms.UserControl | 25
+ViewCNC.csproj | api | System.Windows.Forms.Control.Visible | 25
+ViewCNC.csproj | api | System.Windows.Forms.Control.VisibleChanged on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.VisibleChanged | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Width (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.PictureBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.ToolStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.UserControl | 5
+ViewCNC.csproj | api | System.Windows.Forms.Control.Width | 9
+ViewCNC.csproj | api | System.Windows.Forms.Control.WndProc(ref Message) on System.Windows.Forms.UserControl | 1
+ViewCNC.csproj | api | System.Windows.Forms.Control.WndProc(ref Message) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ControlBindingsCollection.Add(Binding) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ControlStyles | 3
+ViewCNC.csproj | api | System.Windows.Forms.ControlStyles.AllPaintingInWmPaint | 1
+ViewCNC.csproj | api | System.Windows.Forms.ControlStyles.OptimizedDoubleBuffer | 1
+ViewCNC.csproj | api | System.Windows.Forms.ControlStyles.UserPaint | 1
+ViewCNC.csproj | api | System.Windows.Forms.Cursor | 13
+ViewCNC.csproj | api | System.Windows.Forms.Cursor..ctor(Stream) | 5
+ViewCNC.csproj | api | System.Windows.Forms.Cursor.Position | 2
+ViewCNC.csproj | api | System.Windows.Forms.Cursor.op_Equality(Cursor, Cursor) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Cursors | 183
+ViewCNC.csproj | api | System.Windows.Forms.Cursors.Arrow | 2
+ViewCNC.csproj | api | System.Windows.Forms.Cursors.Cross | 1
+ViewCNC.csproj | api | System.Windows.Forms.Cursors.Default | 110
+ViewCNC.csproj | api | System.Windows.Forms.Cursors.Hand | 1
+ViewCNC.csproj | api | System.Windows.Forms.Cursors.IBeam | 59
+ViewCNC.csproj | api | System.Windows.Forms.Cursors.SizeAll | 1
+ViewCNC.csproj | api | System.Windows.Forms.Cursors.SizeNESW | 3
+ViewCNC.csproj | api | System.Windows.Forms.Cursors.SizeNS | 1
+ViewCNC.csproj | api | System.Windows.Forms.Cursors.WaitCursor | 5
+ViewCNC.csproj | api | System.Windows.Forms.DataFormats | 5
+ViewCNC.csproj | api | System.Windows.Forms.DataFormats.OemText | 1
+ViewCNC.csproj | api | System.Windows.Forms.DataFormats.Rtf | 2
+ViewCNC.csproj | api | System.Windows.Forms.DataFormats.Text | 1
+ViewCNC.csproj | api | System.Windows.Forms.DataFormats.UnicodeText | 1
+ViewCNC.csproj | api | System.Windows.Forms.DataObject | 2
+ViewCNC.csproj | api | System.Windows.Forms.DataObject..ctor(string, object) | 1
+ViewCNC.csproj | api | System.Windows.Forms.DataSourceUpdateMode | 2
+ViewCNC.csproj | api | System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged | 2
+ViewCNC.csproj | api | System.Windows.Forms.Design.ToolStripItemDesignerAvailability | 1
+ViewCNC.csproj | api | System.Windows.Forms.Design.ToolStripItemDesignerAvailability.ToolStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.Design.ToolStripItemDesignerAvailabilityAttribute..ctor(ToolStripItemDesignerAvailability) | 1
+ViewCNC.csproj | api | System.Windows.Forms.DialogResult | 21
+ViewCNC.csproj | api | System.Windows.Forms.DialogResult.Cancel | 4
+ViewCNC.csproj | api | System.Windows.Forms.DialogResult.OK | 12
+ViewCNC.csproj | api | System.Windows.Forms.DialogResult.Yes | 4
+ViewCNC.csproj | api | System.Windows.Forms.DockStyle | 15
+ViewCNC.csproj | api | System.Windows.Forms.DockStyle.Bottom | 2
+ViewCNC.csproj | api | System.Windows.Forms.DockStyle.Fill | 13
+ViewCNC.csproj | api | System.Windows.Forms.DragDropEffects | 8
+ViewCNC.csproj | api | System.Windows.Forms.DragDropEffects.Copy | 3
+ViewCNC.csproj | api | System.Windows.Forms.DragDropEffects.Move | 2
+ViewCNC.csproj | api | System.Windows.Forms.DragDropEffects.None | 2
+ViewCNC.csproj | api | System.Windows.Forms.DragEventArgs | 3
+ViewCNC.csproj | api | System.Windows.Forms.DragEventArgs.AllowedEffect | 3
+ViewCNC.csproj | api | System.Windows.Forms.DragEventArgs.Data then GetDataPresent | 1
+ViewCNC.csproj | api | System.Windows.Forms.DragEventArgs.Data | 1
+ViewCNC.csproj | api | System.Windows.Forms.DragEventArgs.Effect (set) | 4
+ViewCNC.csproj | api | System.Windows.Forms.DragEventArgs.Effect | 6
+ViewCNC.csproj | api | System.Windows.Forms.DragEventArgs.X | 1
+ViewCNC.csproj | api | System.Windows.Forms.DragEventArgs.Y | 1
+ViewCNC.csproj | api | System.Windows.Forms.DrawItemEventArgs | 1
+ViewCNC.csproj | api | System.Windows.Forms.DrawItemEventArgs.Bounds | 6
+ViewCNC.csproj | api | System.Windows.Forms.DrawItemEventArgs.DrawBackground() | 1
+ViewCNC.csproj | api | System.Windows.Forms.DrawItemEventArgs.DrawFocusRectangle() | 1
+ViewCNC.csproj | api | System.Windows.Forms.DrawItemEventArgs.Font | 1
+ViewCNC.csproj | api | System.Windows.Forms.DrawItemEventArgs.ForeColor | 1
+ViewCNC.csproj | api | System.Windows.Forms.DrawItemEventArgs.Graphics then FillRectangle | 1
+ViewCNC.csproj | api | System.Windows.Forms.DrawItemEventArgs.Graphics | 2
+ViewCNC.csproj | api | System.Windows.Forms.DrawItemEventArgs.Index | 2
+ViewCNC.csproj | api | System.Windows.Forms.DrawMode | 6
+ViewCNC.csproj | api | System.Windows.Forms.DrawMode.OwnerDrawFixed | 5
+ViewCNC.csproj | api | System.Windows.Forms.DrawMode.OwnerDrawVariable | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.CheckFileExists (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.CheckFileExists on System.Windows.Forms.SaveFileDialog | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.CheckFileExists | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.CheckPathExists (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.CheckPathExists on System.Windows.Forms.SaveFileDialog | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.CheckPathExists | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.OpenFileDialog | 3
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.FileName on System.Windows.Forms.SaveFileDialog | 3
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.FileName | 6
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.Filter (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.Filter on System.Windows.Forms.SaveFileDialog | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.Filter | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory on System.Windows.Forms.SaveFileDialog | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.InitialDirectory | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.Title (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.Title on System.Windows.Forms.OpenFileDialog | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.Title on System.Windows.Forms.SaveFileDialog | 1
+ViewCNC.csproj | api | System.Windows.Forms.FileDialog.Title | 2
+ViewCNC.csproj | api | System.Windows.Forms.Form | 12
+ViewCNC.csproj | api | System.Windows.Forms.Form..ctor() | 2
+ViewCNC.csproj | api | System.Windows.Forms.Form.AcceptButton (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.Form.AcceptButton | 3
+ViewCNC.csproj | api | System.Windows.Forms.Form.Activate() | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.CancelButton (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.Form.CancelButton | 3
+ViewCNC.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 8
+ViewCNC.csproj | api | System.Windows.Forms.Form.ClientSize | 8
+ViewCNC.csproj | api | System.Windows.Forms.Form.Close() | 9
+ViewCNC.csproj | api | System.Windows.Forms.Form.ControlBox (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.Form.ControlBox | 3
+ViewCNC.csproj | api | System.Windows.Forms.Form.DialogResult (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Form.DialogResult | 2
+ViewCNC.csproj | api | System.Windows.Forms.Form.FormBorderStyle (set) | 6
+ViewCNC.csproj | api | System.Windows.Forms.Form.FormBorderStyle | 6
+ViewCNC.csproj | api | System.Windows.Forms.Form.FormClosed | 2
+ViewCNC.csproj | api | System.Windows.Forms.Form.FormClosing | 3
+ViewCNC.csproj | api | System.Windows.Forms.Form.Icon (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.Icon | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.KeyPreview (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.KeyPreview | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.Load | 4
+ViewCNC.csproj | api | System.Windows.Forms.Form.Location (set) | 11
+ViewCNC.csproj | api | System.Windows.Forms.Form.Location | 14
+ViewCNC.csproj | api | System.Windows.Forms.Form.Margin (set) | 4
+ViewCNC.csproj | api | System.Windows.Forms.Form.Margin | 4
+ViewCNC.csproj | api | System.Windows.Forms.Form.MaximizeBox (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Form.MaximizeBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Form.MinimizeBox (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Form.MinimizeBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.Form.Opacity (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.Opacity | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.Show(IWin32Window) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.ShowDialog() | 6
+ViewCNC.csproj | api | System.Windows.Forms.Form.ShowInTaskbar (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.ShowInTaskbar | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.Size (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Form.Size | 4
+ViewCNC.csproj | api | System.Windows.Forms.Form.StartPosition (set) | 5
+ViewCNC.csproj | api | System.Windows.Forms.Form.StartPosition | 5
+ViewCNC.csproj | api | System.Windows.Forms.Form.TopMost (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.TopMost | 1
+ViewCNC.csproj | api | System.Windows.Forms.Form.WindowState (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.Form.WindowState | 5
+ViewCNC.csproj | api | System.Windows.Forms.FormBorderStyle | 6
+ViewCNC.csproj | api | System.Windows.Forms.FormBorderStyle.FixedDialog | 1
+ViewCNC.csproj | api | System.Windows.Forms.FormBorderStyle.FixedToolWindow | 3
+ViewCNC.csproj | api | System.Windows.Forms.FormBorderStyle.SizableToolWindow | 2
+ViewCNC.csproj | api | System.Windows.Forms.FormClosedEventArgs | 1
+ViewCNC.csproj | api | System.Windows.Forms.FormClosingEventArgs | 3
+ViewCNC.csproj | api | System.Windows.Forms.FormStartPosition | 5
+ViewCNC.csproj | api | System.Windows.Forms.FormStartPosition.CenterParent | 1
+ViewCNC.csproj | api | System.Windows.Forms.FormStartPosition.CenterScreen | 1
+ViewCNC.csproj | api | System.Windows.Forms.FormStartPosition.Manual | 3
+ViewCNC.csproj | api | System.Windows.Forms.FormWindowState | 4
+ViewCNC.csproj | api | System.Windows.Forms.FormWindowState.Minimized | 1
+ViewCNC.csproj | api | System.Windows.Forms.FormWindowState.Normal | 2
+ViewCNC.csproj | api | System.Windows.Forms.GroupBox | 27
+ViewCNC.csproj | api | System.Windows.Forms.GroupBox..ctor() | 13
+ViewCNC.csproj | api | System.Windows.Forms.GroupBox.TabStop (set) | 13
+ViewCNC.csproj | api | System.Windows.Forms.GroupBox.TabStop | 13
+ViewCNC.csproj | api | System.Windows.Forms.IDataObject.GetDataPresent(string, bool) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ImageLayout | 1
+ViewCNC.csproj | api | System.Windows.Forms.ImageLayout.Center | 1
+ViewCNC.csproj | api | System.Windows.Forms.KeyEventArgs | 5
+ViewCNC.csproj | api | System.Windows.Forms.KeyEventArgs.Alt | 1
+ViewCNC.csproj | api | System.Windows.Forms.KeyEventArgs.Control | 2
+ViewCNC.csproj | api | System.Windows.Forms.KeyEventArgs.KeyCode | 6
+ViewCNC.csproj | api | System.Windows.Forms.KeyEventArgs.KeyValue | 1
+ViewCNC.csproj | api | System.Windows.Forms.KeyEventArgs.SuppressKeyPress (set) | 8
+ViewCNC.csproj | api | System.Windows.Forms.KeyEventArgs.SuppressKeyPress | 8
+ViewCNC.csproj | api | System.Windows.Forms.KeyPressEventArgs | 11
+ViewCNC.csproj | api | System.Windows.Forms.KeyPressEventArgs.Handled (set) | 24
+ViewCNC.csproj | api | System.Windows.Forms.KeyPressEventArgs.Handled | 26
+ViewCNC.csproj | api | System.Windows.Forms.KeyPressEventArgs.KeyChar (set) | 5
+ViewCNC.csproj | api | System.Windows.Forms.KeyPressEventArgs.KeyChar then ToString | 1
+ViewCNC.csproj | api | System.Windows.Forms.KeyPressEventArgs.KeyChar | 23
+ViewCNC.csproj | api | System.Windows.Forms.Keys | 85
+ViewCNC.csproj | api | System.Windows.Forms.Keys.A | 1
+ViewCNC.csproj | api | System.Windows.Forms.Keys.B | 1
+ViewCNC.csproj | api | System.Windows.Forms.Keys.Back | 4
+ViewCNC.csproj | api | System.Windows.Forms.Keys.C | 1
+ViewCNC.csproj | api | System.Windows.Forms.Keys.Control | 21
+ViewCNC.csproj | api | System.Windows.Forms.Keys.Delete | 4
+ViewCNC.csproj | api | System.Windows.Forms.Keys.Escape | 3
+ViewCNC.csproj | api | System.Windows.Forms.Keys.F | 4
+ViewCNC.csproj | api | System.Windows.Forms.Keys.I | 3
+ViewCNC.csproj | api | System.Windows.Forms.Keys.Insert | 1
+ViewCNC.csproj | api | System.Windows.Forms.Keys.L | 1
+ViewCNC.csproj | api | System.Windows.Forms.Keys.P | 1
+ViewCNC.csproj | api | System.Windows.Forms.Keys.R | 4
+ViewCNC.csproj | api | System.Windows.Forms.Keys.Return | 2
+ViewCNC.csproj | api | System.Windows.Forms.Keys.S | 1
+ViewCNC.csproj | api | System.Windows.Forms.Keys.Shift | 10
+ViewCNC.csproj | api | System.Windows.Forms.Keys.T | 3
+ViewCNC.csproj | api | System.Windows.Forms.Keys.W | 1
+ViewCNC.csproj | api | System.Windows.Forms.Keys.X | 1
+ViewCNC.csproj | api | System.Windows.Forms.Keys.Y | 2
+ViewCNC.csproj | api | System.Windows.Forms.Keys.Z | 3
+ViewCNC.csproj | api | System.Windows.Forms.Label | 190
+ViewCNC.csproj | api | System.Windows.Forms.Label..ctor() | 95
+ViewCNC.csproj | api | System.Windows.Forms.Label.BorderStyle (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Label.BorderStyle | 1
+ViewCNC.csproj | api | System.Windows.Forms.Label.TextAlign (set) | 80
+ViewCNC.csproj | api | System.Windows.Forms.Label.TextAlign | 80
+ViewCNC.csproj | api | System.Windows.Forms.ListBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.ListBox..ctor() | 1
+ViewCNC.csproj | api | System.Windows.Forms.ListBox.ItemHeight (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ListBox.ItemHeight | 1
+ViewCNC.csproj | api | System.Windows.Forms.ListBox.Items then Add | 1
+ViewCNC.csproj | api | System.Windows.Forms.ListBox.Items | 1
+ViewCNC.csproj | api | System.Windows.Forms.ListBox.ObjectCollection.Add(object) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ListBox.SelectedIndexChanged | 1
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.DisplayMember (set) | 6
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.DisplayMember on System.Windows.Forms.ComboBox | 6
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.DisplayMember | 6
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled (set) | 11
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.ComboBox | 10
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled on System.Windows.Forms.ListBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.FormattingEnabled | 11
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.OnSelectedIndexChanged(EventArgs) on System.Windows.Forms.ComboBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.OnSelectedIndexChanged(EventArgs) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.SelectedIndex (set) | 19
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ComboBox | 27
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.SelectedIndex on System.Windows.Forms.ListBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.ListControl.SelectedIndex | 29
+ViewCNC.csproj | api | System.Windows.Forms.MeasureItemEventArgs | 1
+ViewCNC.csproj | api | System.Windows.Forms.MeasureItemEventArgs.ItemHeight (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.MeasureItemEventArgs.ItemHeight | 1
+ViewCNC.csproj | api | System.Windows.Forms.Message | 4
+ViewCNC.csproj | api | System.Windows.Forms.Message.Create(nint, int, nint, nint) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Message.LParam | 2
+ViewCNC.csproj | api | System.Windows.Forms.Message.Msg | 1
+ViewCNC.csproj | api | System.Windows.Forms.Message.Result (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Message.Result then ToInt32 | 1
+ViewCNC.csproj | api | System.Windows.Forms.Message.Result | 2
+ViewCNC.csproj | api | System.Windows.Forms.Message.WParam then ToInt32 | 1
+ViewCNC.csproj | api | System.Windows.Forms.Message.WParam | 1
+ViewCNC.csproj | api | System.Windows.Forms.MessageBox | 6
+ViewCNC.csproj | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons) | 1
+ViewCNC.csproj | api | System.Windows.Forms.MessageBox.Show(string, string, MessageBoxButtons, MessageBoxIcon) | 2
+ViewCNC.csproj | api | System.Windows.Forms.MessageBoxButtons | 6
+ViewCNC.csproj | api | System.Windows.Forms.MessageBoxButtons.OK | 4
+ViewCNC.csproj | api | System.Windows.Forms.MessageBoxButtons.YesNo | 2
+ViewCNC.csproj | api | System.Windows.Forms.MessageBoxIcon | 5
+ViewCNC.csproj | api | System.Windows.Forms.MessageBoxIcon.Information | 4
+ViewCNC.csproj | api | System.Windows.Forms.MessageBoxIcon.Warning | 1
+ViewCNC.csproj | api | System.Windows.Forms.MouseButtons | 9
+ViewCNC.csproj | api | System.Windows.Forms.MouseButtons.Left | 5
+ViewCNC.csproj | api | System.Windows.Forms.MouseButtons.Middle | 3
+ViewCNC.csproj | api | System.Windows.Forms.MouseButtons.Right | 1
+ViewCNC.csproj | api | System.Windows.Forms.MouseEventArgs | 13
+ViewCNC.csproj | api | System.Windows.Forms.MouseEventArgs.Button | 6
+ViewCNC.csproj | api | System.Windows.Forms.MouseEventArgs.Delta | 2
+ViewCNC.csproj | api | System.Windows.Forms.MouseEventArgs.Location | 2
+ViewCNC.csproj | api | System.Windows.Forms.MouseEventArgs.X | 10
+ViewCNC.csproj | api | System.Windows.Forms.MouseEventArgs.Y | 14
+ViewCNC.csproj | api | System.Windows.Forms.OpenFileDialog | 2
+ViewCNC.csproj | api | System.Windows.Forms.OpenFileDialog..ctor() | 1
+ViewCNC.csproj | api | System.Windows.Forms.Padding | 47
+ViewCNC.csproj | api | System.Windows.Forms.Padding..ctor(int) | 15
+ViewCNC.csproj | api | System.Windows.Forms.Padding..ctor(int, int, int, int) | 32
+ViewCNC.csproj | api | System.Windows.Forms.PaintEventArgs | 4
+ViewCNC.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawRectangle | 6
+ViewCNC.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then DrawString | 3
+ViewCNC.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then FillRectangle | 3
+ViewCNC.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics then MeasureString | 3
+ViewCNC.csproj | api | System.Windows.Forms.PaintEventArgs.Graphics | 15
+ViewCNC.csproj | api | System.Windows.Forms.Panel | 2
+ViewCNC.csproj | api | System.Windows.Forms.Panel..ctor() | 1
+ViewCNC.csproj | api | System.Windows.Forms.Panel.TabStop (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.Panel.TabStop | 1
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox | 4
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox..ctor() | 2
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox.BorderStyle (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox.BorderStyle | 1
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox.ErrorImage (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox.ErrorImage | 1
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox.Image (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox.Image | 2
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox.TabIndex (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox.TabIndex | 2
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox.TabStop (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.PictureBox.TabStop | 2
+ViewCNC.csproj | api | System.Windows.Forms.PrintDialog | 2
+ViewCNC.csproj | api | System.Windows.Forms.PrintDialog..ctor() | 1
+ViewCNC.csproj | api | System.Windows.Forms.PrintDialog.Document (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.PrintDialog.Document then Print | 1
+ViewCNC.csproj | api | System.Windows.Forms.PrintDialog.Document | 2
+ViewCNC.csproj | api | System.Windows.Forms.PropertyGrid | 2
+ViewCNC.csproj | api | System.Windows.Forms.PropertyGrid..ctor() | 1
+ViewCNC.csproj | api | System.Windows.Forms.PropertyGrid.Controls | 1
+ViewCNC.csproj | api | System.Windows.Forms.PropertyGrid.PropertySort (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.PropertyGrid.PropertySort | 1
+ViewCNC.csproj | api | System.Windows.Forms.PropertyGrid.SelectedObject (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.PropertyGrid.SelectedObject | 1
+ViewCNC.csproj | api | System.Windows.Forms.PropertySort | 1
+ViewCNC.csproj | api | System.Windows.Forms.PropertySort.Categorized | 1
+ViewCNC.csproj | api | System.Windows.Forms.PropertyValueChangedEventArgs | 1
+ViewCNC.csproj | api | System.Windows.Forms.RadioButton | 26
+ViewCNC.csproj | api | System.Windows.Forms.RadioButton..ctor() | 13
+ViewCNC.csproj | api | System.Windows.Forms.RadioButton.Checked (set) | 17
+ViewCNC.csproj | api | System.Windows.Forms.RadioButton.Checked | 31
+ViewCNC.csproj | api | System.Windows.Forms.RadioButton.CheckedChanged | 6
+ViewCNC.csproj | api | System.Windows.Forms.RadioButton.TabStop (set) | 9
+ViewCNC.csproj | api | System.Windows.Forms.RadioButton.TabStop | 9
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox | 3
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox..ctor() | 2
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.DetectUrls (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.DetectUrls | 1
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.DragDrop | 1
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.DragEnter | 1
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.DragOver | 1
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.LoadFile(string, RichTextBoxStreamType) | 1
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.OnSelectionChanged(EventArgs) | 2
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.OnVScroll(EventArgs) | 2
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.Rtf (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.Rtf | 2
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.SaveFile(string, RichTextBoxStreamType) | 4
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.SelectedRtf (set) | 10
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.SelectedRtf | 19
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.SelectionChanged | 1
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.SelectionFont | 2
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.SelectionIndent (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.SelectionIndent | 3
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.VScroll | 1
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.ZoomFactor (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBox.ZoomFactor | 12
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBoxStreamType | 12
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBoxStreamType.PlainText | 2
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBoxStreamType.RichNoOleObjs | 1
+ViewCNC.csproj | api | System.Windows.Forms.RichTextBoxStreamType.RichText | 7
+ViewCNC.csproj | api | System.Windows.Forms.RightToLeft | 155
+ViewCNC.csproj | api | System.Windows.Forms.RightToLeft.No | 155
+ViewCNC.csproj | api | System.Windows.Forms.RowStyle | 3
+ViewCNC.csproj | api | System.Windows.Forms.RowStyle..ctor(SizeType, float) | 3
+ViewCNC.csproj | api | System.Windows.Forms.RowStyle.Height (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.RowStyle.Height | 3
+ViewCNC.csproj | api | System.Windows.Forms.SaveFileDialog | 2
+ViewCNC.csproj | api | System.Windows.Forms.SaveFileDialog..ctor() | 1
+ViewCNC.csproj | api | System.Windows.Forms.Screen | 4
+ViewCNC.csproj | api | System.Windows.Forms.Screen.AllScreens | 2
+ViewCNC.csproj | api | System.Windows.Forms.Screen.Bounds then Contains | 2
+ViewCNC.csproj | api | System.Windows.Forms.Screen.Bounds | 2
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.LargeChange (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.LargeChange on System.Windows.Forms.VScrollBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.LargeChange | 1
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.Maximum (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.Maximum on System.Windows.Forms.VScrollBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.Maximum | 1
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.TabStop (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.TabStop on System.Windows.Forms.VScrollBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.TabStop | 1
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.Value on System.Windows.Forms.VScrollBar | 3
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.Value | 3
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.ValueChanged on System.Windows.Forms.VScrollBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBar.ValueChanged | 1
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBars | 2
+ViewCNC.csproj | api | System.Windows.Forms.ScrollBars.Vertical | 2
+ViewCNC.csproj | api | System.Windows.Forms.SizeType | 5
+ViewCNC.csproj | api | System.Windows.Forms.SizeType.Absolute | 1
+ViewCNC.csproj | api | System.Windows.Forms.SizeType.Percent | 4
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer | 2
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer..ctor() | 1
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.Dock (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.Dock | 1
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.Panel1 then PerformLayout | 1
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.Panel1 then ResumeLayout | 1
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.Panel1 then SuspendLayout | 1
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.Panel1 | 7
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.Panel1Collapsed (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.Panel1Collapsed | 3
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.Panel2 then ResumeLayout | 1
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.Panel2 then SuspendLayout | 1
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.Panel2 | 4
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.SplitterDistance (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.SplitterDistance | 4
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.SplitterWidth (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.SplitContainer.SplitterWidth | 1
+ViewCNC.csproj | api | System.Windows.Forms.SplitterPanel.Width | 1
+ViewCNC.csproj | api | System.Windows.Forms.StatusStrip | 4
+ViewCNC.csproj | api | System.Windows.Forms.StatusStrip..ctor() | 2
+ViewCNC.csproj | api | System.Windows.Forms.StatusStrip.Padding (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.StatusStrip.Padding | 2
+ViewCNC.csproj | api | System.Windows.Forms.StatusStrip.SizingGrip (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.StatusStrip.SizingGrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.SystemInformation | 6
+ViewCNC.csproj | api | System.Windows.Forms.SystemInformation.DoubleClickSize | 3
+ViewCNC.csproj | api | System.Windows.Forms.SystemInformation.DoubleClickTime | 3
+ViewCNC.csproj | api | System.Windows.Forms.TabControl | 4
+ViewCNC.csproj | api | System.Windows.Forms.TabControl..ctor() | 2
+ViewCNC.csproj | api | System.Windows.Forms.TabControl.ItemSize (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TabControl.ItemSize | 1
+ViewCNC.csproj | api | System.Windows.Forms.TabControl.Multiline (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TabControl.Multiline | 1
+ViewCNC.csproj | api | System.Windows.Forms.TabControl.SelectedIndex (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.TabControl.SelectedIndex | 3
+ViewCNC.csproj | api | System.Windows.Forms.TabControl.TabPages | 1
+ViewCNC.csproj | api | System.Windows.Forms.TabPage | 27
+ViewCNC.csproj | api | System.Windows.Forms.TabPage..ctor() | 13
+ViewCNC.csproj | api | System.Windows.Forms.TabPage.Location (set) | 13
+ViewCNC.csproj | api | System.Windows.Forms.TabPage.Location | 13
+ViewCNC.csproj | api | System.Windows.Forms.TabPage.TabIndex (set) | 13
+ViewCNC.csproj | api | System.Windows.Forms.TabPage.TabIndex | 13
+ViewCNC.csproj | api | System.Windows.Forms.TabPage.UseVisualStyleBackColor (set) | 13
+ViewCNC.csproj | api | System.Windows.Forms.TabPage.UseVisualStyleBackColor | 13
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutColumnStyleCollection.Add(ColumnStyle) | 2
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutColumnStyleCollection.this[int] | 3
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutControlCollection.Add(Control, int, int) | 4
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel | 2
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel..ctor() | 1
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.CellBorderStyle (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.CellBorderStyle | 1
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnCount (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnCount | 1
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles then Add | 2
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.ColumnStyles | 5
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.Controls then Add | 4
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.Controls | 4
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.RowCount (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.RowCount | 1
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.RowStyles then Add | 3
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanel.RowStyles | 6
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanelCellBorderStyle | 1
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutPanelCellBorderStyle.Single | 1
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutRowStyleCollection.Add(RowStyle) | 3
+ViewCNC.csproj | api | System.Windows.Forms.TableLayoutRowStyleCollection.this[int] | 3
+ViewCNC.csproj | api | System.Windows.Forms.TextBox | 194
+ViewCNC.csproj | api | System.Windows.Forms.TextBox..ctor() | 94
+ViewCNC.csproj | api | System.Windows.Forms.TextBox.AcceptsReturn (set) | 37
+ViewCNC.csproj | api | System.Windows.Forms.TextBox.AcceptsReturn | 37
+ViewCNC.csproj | api | System.Windows.Forms.TextBox.ScrollBars (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.TextBox.ScrollBars | 2
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.AcceptsTab (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.AcceptsTab on System.Windows.Forms.TextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.AcceptsTab | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.Clear() on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.Clear() | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.GetCharIndexFromPosition(Point) on System.Windows.Forms.RichTextBox | 3
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.GetCharIndexFromPosition(Point) | 3
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.GetFirstCharIndexFromLine(int) on System.Windows.Forms.RichTextBox | 13
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.GetFirstCharIndexFromLine(int) | 13
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.GetFirstCharIndexOfCurrentLine() on System.Windows.Forms.RichTextBox | 3
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.GetFirstCharIndexOfCurrentLine() | 3
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.GetLineFromCharIndex(int) on System.Windows.Forms.RichTextBox | 6
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.GetLineFromCharIndex(int) | 6
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.GetPositionFromCharIndex(int) on System.Windows.Forms.RichTextBox | 12
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.GetPositionFromCharIndex(int) | 12
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.HideSelection (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.HideSelection on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.HideSelection | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.Lines on System.Windows.Forms.TextBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.Lines | 2
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength (set) | 84
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength on System.Windows.Forms.TextBox | 84
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.MaxLength | 84
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.Multiline (set) | 4
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.Multiline on System.Windows.Forms.TextBox | 4
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.Multiline | 4
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.ReadOnly on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.ReadOnly | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.SelectedText (set) | 18
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.SelectedText on System.Windows.Forms.RichTextBox | 35
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.SelectedText | 35
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.SelectionLength (set) | 44
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.SelectionLength on System.Windows.Forms.RichTextBox | 62
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.SelectionLength | 62
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.SelectionStart (set) | 39
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.SelectionStart on System.Windows.Forms.RichTextBox | 71
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.SelectionStart | 71
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.TextLength on System.Windows.Forms.RichTextBox | 4
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.TextLength | 4
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.WordWrap (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.WordWrap on System.Windows.Forms.RichTextBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextBoxBase.WordWrap | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextDataFormat | 2
+ViewCNC.csproj | api | System.Windows.Forms.TextDataFormat.Text | 2
+ViewCNC.csproj | api | System.Windows.Forms.TextFormatFlags | 3
+ViewCNC.csproj | api | System.Windows.Forms.TextFormatFlags.NoPadding | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextFormatFlags.VerticalCenter | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextRenderer | 1
+ViewCNC.csproj | api | System.Windows.Forms.TextRenderer.DrawText(IDeviceContext, string, Font, Rectangle, Color, Color, TextFormatFlags) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TickStyle | 3
+ViewCNC.csproj | api | System.Windows.Forms.TickStyle.BottomRight | 1
+ViewCNC.csproj | api | System.Windows.Forms.TickStyle.None | 2
+ViewCNC.csproj | api | System.Windows.Forms.Timer | 9
+ViewCNC.csproj | api | System.Windows.Forms.Timer..ctor(IContainer) | 4
+ViewCNC.csproj | api | System.Windows.Forms.Timer.Enabled (set) | 15
+ViewCNC.csproj | api | System.Windows.Forms.Timer.Enabled | 16
+ViewCNC.csproj | api | System.Windows.Forms.Timer.Interval (set) | 8
+ViewCNC.csproj | api | System.Windows.Forms.Timer.Interval then ToString | 1
+ViewCNC.csproj | api | System.Windows.Forms.Timer.Interval | 10
+ViewCNC.csproj | api | System.Windows.Forms.Timer.Tick | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip | 11
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip..ctor() | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.CanOverflow (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.CanOverflow | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.GripMargin (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.GripMargin | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.GripStyle (set) | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.GripStyle | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.ImageScalingSize (set) | 7
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.ImageScalingSize on System.Windows.Forms.ContextMenuStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.ImageScalingSize on System.Windows.Forms.StatusStrip | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.ImageScalingSize | 7
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.ContextMenuStrip | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.StatusStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.Items then Add | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.Items then AddRange | 7
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.Items | 11
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.LayoutStyle (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStrip.LayoutStyle | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripButton | 69
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripButton..ctor() | 34
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripButton.CheckOnClick (set) | 11
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripButton.CheckOnClick | 11
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripButton.CheckState (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripButton.CheckState | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripButton.Checked (set) | 59
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripButton.Checked | 74
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripButton.CheckedChanged | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox | 6
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox..ctor() | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.BeginUpdate() | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.DropDownStyle (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.DropDownStyle | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.EndUpdate() | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.FindString(string) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.FindStringExact(string) | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.Items then Add | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.Items then Clear | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.Items then RemoveAt | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.Items | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.SelectedIndex (set) | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.SelectedIndex | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.SelectedIndexChanged | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.SelectedItem then ToString | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripComboBox.SelectedItem | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripControlHost | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripControlHost..ctor(Control) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripControlHost.Control | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripControlHost.OnSubscribeControlEvents(Control) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripControlHost.OnUnsubscribeControlEvents(Control) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDown.Closed on System.Windows.Forms.ContextMenuStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDown.Closed | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDown.Opening on System.Windows.Forms.ContextMenuStrip | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDown.Opening | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownButton | 12
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownButton..ctor() | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownClosedEventArgs | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItemClicked on System.Windows.Forms.ToolStripDropDownButton | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItemClicked | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems on System.Windows.Forms.ToolStripDropDownButton | 9
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems on System.Windows.Forms.ToolStripMenuItem | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems then Add | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems then AddRange | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems then Clear | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems then RemoveByKey | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripDropDownItem.DropDownItems | 11
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripGripStyle | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripGripStyle.Hidden | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem | 13
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Alignment (set) | 12
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Alignment on System.Windows.Forms.ToolStripButton | 9
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Alignment on System.Windows.Forms.ToolStripDropDownButton | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Alignment on System.Windows.Forms.ToolStripSeparator | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Alignment | 12
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.AutoSize (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.AutoSize on System.Windows.Forms.ToolStripMenuItem | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.AutoSize | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Bounds on System.Windows.Forms.ToolStripButton | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Bounds | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripButton | 29
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripMenuItem | 28
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Click | 57
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.DefaultSize | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle (set) | 33
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle on System.Windows.Forms.ToolStripButton | 28
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle on System.Windows.Forms.ToolStripDropDownButton | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.DisplayStyle | 33
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Enabled (set) | 7
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Enabled on System.Windows.Forms.ToolStripButton | 8
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Enabled | 8
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Font (set) | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Font on System.Windows.Forms.ToolStripComboBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Font on System.Windows.Forms.ToolStripMenuItem | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Font | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Image (set) | 80
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripButton | 37
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripDropDownButton | 7
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripMenuItem | 34
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Image on System.Windows.Forms.ToolStripStatusLabel | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Image | 82
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ImageScaling (set) | 11
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ImageScaling on System.Windows.Forms.ToolStripButton | 10
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ImageScaling on System.Windows.Forms.ToolStripDropDownButton | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ImageScaling | 11
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor (set) | 36
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor on System.Windows.Forms.ToolStripButton | 7
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor on System.Windows.Forms.ToolStripDropDownButton | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor on System.Windows.Forms.ToolStripMenuItem | 23
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor on System.Windows.Forms.ToolStripStatusLabel | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ImageTransparentColor | 36
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Margin (set) | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Margin on System.Windows.Forms.ToolStripControlHost | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Margin on System.Windows.Forms.ToolStripSeparator | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Margin on System.Windows.Forms.ToolStripStatusLabel | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Margin | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Name (set) | 85
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripButton | 33
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripComboBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripControlHost | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripDropDownButton | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripMenuItem | 36
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripProgressBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripSeparator | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripStatusLabel | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Name | 86
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.PerformClick() on System.Windows.Forms.ToolStripButton | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.PerformClick() on System.Windows.Forms.ToolStripMenuItem | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.PerformClick() | 6
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Size (set) | 84
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripButton | 33
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripComboBox | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripControlHost | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripDropDownButton | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripMenuItem | 34
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripProgressBar | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripSeparator | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripStatusLabel | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Size | 84
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag (set) | 66
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag on System.Windows.Forms.ToolStripButton | 31
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag on System.Windows.Forms.ToolStripDropDownButton | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag on System.Windows.Forms.ToolStripMenuItem | 42
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag then ToString | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag | 81
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Text (set) | 84
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripButton | 31
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripComboBox | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripDropDownButton | 7
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripMenuItem | 35
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripStatusLabel | 12
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Text | 89
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.TextAlign (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.TextAlign on System.Windows.Forms.ToolStripStatusLabel | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.TextAlign | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText (set) | 10
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText on System.Windows.Forms.ToolStripButton | 8
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText on System.Windows.Forms.ToolStripControlHost | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText on System.Windows.Forms.ToolStripDropDownButton | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.ToolTipText | 10
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Visible (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Visible | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemAlignment | 12
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemAlignment.Right | 12
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemClickedEventArgs | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemClickedEventArgs.ClickedItem | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemCollection.Add(ToolStripItem) | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemCollection.AddRange(params ToolStripItem[]) | 12
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemCollection.Clear() | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemCollection.RemoveByKey(string) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemCollection.this[int] | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemDisplayStyle | 33
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemDisplayStyle.Image | 33
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemImageScaling | 11
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItemImageScaling.None | 11
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripLayoutStyle | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripLayoutStyle.HorizontalStackWithOverflow | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem | 77
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem..ctor() | 34
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem..ctor(string) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckOnClick (set) | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckOnClick | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckState (set) | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckState | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem.Checked (set) | 9
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem.Checked | 19
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem.CheckedChanged | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem.ShortcutKeys (set) | 13
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripMenuItem.ShortcutKeys | 13
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripProgressBar | 2
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripProgressBar..ctor() | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripProgressBar.Maximum (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripProgressBar.Maximum | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripProgressBar.Value (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripProgressBar.Value | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripSeparator | 10
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripSeparator..ctor() | 5
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripStatusLabel | 6
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripStatusLabel..ctor() | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripStatusLabel.Spring (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripStatusLabel.Spring | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip | 6
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip..ctor(IContainer) | 3
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.AutoPopDelay (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.AutoPopDelay | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.InitialDelay (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.InitialDelay | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.IsBalloon (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.IsBalloon | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.ReshowDelay (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.ReshowDelay | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.SetToolTip(Control, string) | 4
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.ShowAlways (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.ShowAlways | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.UseAnimation (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.UseAnimation | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.UseFading (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolTip.UseFading | 1
+ViewCNC.csproj | api | System.Windows.Forms.TrackBar | 6
+ViewCNC.csproj | api | System.Windows.Forms.TrackBar..ctor() | 2
+ViewCNC.csproj | api | System.Windows.Forms.TrackBar.Maximum (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.TrackBar.Maximum | 6
+ViewCNC.csproj | api | System.Windows.Forms.TrackBar.Minimum (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.TrackBar.Minimum | 5
+ViewCNC.csproj | api | System.Windows.Forms.TrackBar.TickStyle (set) | 3
+ViewCNC.csproj | api | System.Windows.Forms.TrackBar.TickStyle | 3
+ViewCNC.csproj | api | System.Windows.Forms.TrackBar.Value (set) | 5
+ViewCNC.csproj | api | System.Windows.Forms.TrackBar.Value | 12
+ViewCNC.csproj | api | System.Windows.Forms.TrackBar.ValueChanged | 4
+ViewCNC.csproj | api | System.Windows.Forms.TreeNode | 3
+ViewCNC.csproj | api | System.Windows.Forms.TreeNode.Checked (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.TreeNode.Checked | 4
+ViewCNC.csproj | api | System.Windows.Forms.TreeNode.ForeColor (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.TreeNode.ForeColor | 5
+ViewCNC.csproj | api | System.Windows.Forms.TreeNode.Index | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeNode.Tag (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeNode.Tag | 3
+ViewCNC.csproj | api | System.Windows.Forms.TreeNodeCollection.Add(string) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeNodeCollection.Clear() | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView | 2
+ViewCNC.csproj | api | System.Windows.Forms.TreeView..ctor() | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.AfterCheck | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.CheckBoxes (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.CheckBoxes | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.HideSelection (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.HideSelection | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.Nodes then Add | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.Nodes then Clear | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.Nodes | 4
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.SelectedNode | 2
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.ShowLines (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.ShowLines | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.ShowPlusMinus (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.ShowPlusMinus | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.ShowRootLines (set) | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeView.ShowRootLines | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeViewAction | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeViewAction.Unknown | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeViewEventArgs | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeViewEventArgs.Action | 1
+ViewCNC.csproj | api | System.Windows.Forms.TreeViewEventArgs.Node | 2
+ViewCNC.csproj | api | System.Windows.Forms.UserControl | 2
+ViewCNC.csproj | api | System.Windows.Forms.UserControl.BorderStyle (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.UserControl.BorderStyle | 2
+ViewCNC.csproj | api | System.Windows.Forms.UserControl.Load | 2
+ViewCNC.csproj | api | System.Windows.Forms.VScrollBar | 2
+ViewCNC.csproj | api | System.Windows.Forms.VScrollBar..ctor() | 1
 ViewCNC.csproj | build | Failed | 1
 ViewCNC.csproj | forms | 13 | 1
 ViewCNC.csproj | frmBasicViewer.resX | Adjusted | 1

@@ -32,6 +32,35 @@ WinFormsProject1.csproj | TargetFramework | Adjusted | 1
 WinFormsProject1.csproj | UseWindowsForms | Adjusted | 1
 WinFormsProject1.csproj | UserControl1.Designer.cs | Adjusted | 1
 WinFormsProject1.csproj | UserControl1.resx | Adjusted | 1
+WinFormsProject1.csproj | api | System.Drawing.Size | 1
+WinFormsProject1.csproj | api | System.Drawing.Size..ctor(int, int) | 1
+WinFormsProject1.csproj | api | System.Drawing.SizeF | 1
+WinFormsProject1.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Application | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.AutoScaleMode | 2
+WinFormsProject1.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 2
+WinFormsProject1.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 2
+WinFormsProject1.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.UserControl | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 2
+WinFormsProject1.csproj | api | System.Windows.Forms.Control.Name (set) | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Control.Name | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Control.Text (set) | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Control.Text | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Form | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+WinFormsProject1.csproj | api | System.Windows.Forms.UserControl | 1
 WinFormsProject1.csproj | app.manifest | Adjusted | 1
 WinFormsProject1.csproj | build | Succeeded | 1
 WinFormsProject1.csproj | forms | 2 | 1

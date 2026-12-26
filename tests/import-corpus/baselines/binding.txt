@@ -81,6 +81,93 @@ binding_control_example.csproj | Project | Adjusted | 1
 binding_control_example.csproj | Properties/Settings.Designer.cs | Adjusted | 1
 binding_control_example.csproj | TargetFramework | Adjusted | 1
 binding_control_example.csproj | UseWindowsForms | Adjusted | 1
+binding_control_example.csproj | api | System.Drawing.Point | 3
+binding_control_example.csproj | api | System.Drawing.Point..ctor(int, int) | 3
+binding_control_example.csproj | api | System.Drawing.Size | 4
+binding_control_example.csproj | api | System.Drawing.Size..ctor(int, int) | 4
+binding_control_example.csproj | api | System.Drawing.SizeF | 1
+binding_control_example.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+binding_control_example.csproj | api | System.Windows.Forms.Application | 1
+binding_control_example.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+binding_control_example.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+binding_control_example.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+binding_control_example.csproj | api | System.Windows.Forms.Binding.BindingManagerBase then EndCurrentEdit | 1
+binding_control_example.csproj | api | System.Windows.Forms.Binding.BindingManagerBase | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingCompleteContext | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingCompleteContext.DataSourceUpdate | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingCompleteEventArgs | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingCompleteEventArgs.Binding | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingCompleteEventArgs.BindingCompleteContext | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingCompleteEventArgs.Exception | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingCompleteEventHandler | 2
+binding_control_example.csproj | api | System.Windows.Forms.BindingManagerBase.EndCurrentEdit() | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingSource | 2
+binding_control_example.csproj | api | System.Windows.Forms.BindingSource..ctor(IContainer) | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingSource.BindingComplete | 2
+binding_control_example.csproj | api | System.Windows.Forms.BindingSource.DataMember (set) | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingSource.DataMember | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingSource.DataSource (set) | 1
+binding_control_example.csproj | api | System.Windows.Forms.BindingSource.DataSource | 1
+binding_control_example.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+binding_control_example.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+binding_control_example.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+binding_control_example.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+binding_control_example.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+binding_control_example.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 3
+binding_control_example.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 3
+binding_control_example.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.TextBox | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.Controls then Add | 3
+binding_control_example.csproj | api | System.Windows.Forms.Control.Controls | 4
+binding_control_example.csproj | api | System.Windows.Forms.Control.DataBindings on System.Windows.Forms.TextBox | 2
+binding_control_example.csproj | api | System.Windows.Forms.Control.DataBindings then Add | 2
+binding_control_example.csproj | api | System.Windows.Forms.Control.DataBindings | 2
+binding_control_example.csproj | api | System.Windows.Forms.Control.Dock (set) | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.DataGridView | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.Dock | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.Location (set) | 3
+binding_control_example.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.DataGridView | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 2
+binding_control_example.csproj | api | System.Windows.Forms.Control.Location | 3
+binding_control_example.csproj | api | System.Windows.Forms.Control.Name (set) | 4
+binding_control_example.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.DataGridView | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 2
+binding_control_example.csproj | api | System.Windows.Forms.Control.Name | 4
+binding_control_example.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.PerformLayout() | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.Size (set) | 3
+binding_control_example.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.DataGridView | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 2
+binding_control_example.csproj | api | System.Windows.Forms.Control.Size | 3
+binding_control_example.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 3
+binding_control_example.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.DataGridView | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 2
+binding_control_example.csproj | api | System.Windows.Forms.Control.TabIndex | 3
+binding_control_example.csproj | api | System.Windows.Forms.Control.Text (set) | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+binding_control_example.csproj | api | System.Windows.Forms.Control.Text | 1
+binding_control_example.csproj | api | System.Windows.Forms.ControlBindingsCollection.Add(string, object, string, bool, DataSourceUpdateMode) | 2
+binding_control_example.csproj | api | System.Windows.Forms.DataGridView | 2
+binding_control_example.csproj | api | System.Windows.Forms.DataGridView..ctor() | 1
+binding_control_example.csproj | api | System.Windows.Forms.DataGridView.DataSource (set) | 2
+binding_control_example.csproj | api | System.Windows.Forms.DataGridView.DataSource | 2
+binding_control_example.csproj | api | System.Windows.Forms.DataGridView.RowHeadersWidth (set) | 1
+binding_control_example.csproj | api | System.Windows.Forms.DataGridView.RowHeadersWidth | 1
+binding_control_example.csproj | api | System.Windows.Forms.DataGridView.RowTemplate | 1
+binding_control_example.csproj | api | System.Windows.Forms.DataGridViewRow.Height (set) | 1
+binding_control_example.csproj | api | System.Windows.Forms.DataGridViewRow.Height | 1
+binding_control_example.csproj | api | System.Windows.Forms.DataSourceUpdateMode | 2
+binding_control_example.csproj | api | System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged | 2
+binding_control_example.csproj | api | System.Windows.Forms.DockStyle | 1
+binding_control_example.csproj | api | System.Windows.Forms.DockStyle.Top | 1
+binding_control_example.csproj | api | System.Windows.Forms.Form | 1
+binding_control_example.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+binding_control_example.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+binding_control_example.csproj | api | System.Windows.Forms.TextBox | 4
+binding_control_example.csproj | api | System.Windows.Forms.TextBox..ctor() | 2
 binding_control_example.csproj | app.manifest | Adjusted | 1
 binding_control_example.csproj | build | Succeeded | 1
 binding_control_example.csproj | forms | 1 | 1

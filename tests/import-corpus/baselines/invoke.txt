@@ -126,6 +126,92 @@ ThreadSafeCalls.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
 ThreadSafeCalls.csproj | Project | Adjusted | 1
 ThreadSafeCalls.csproj | TargetFramework | Adjusted | 1
 ThreadSafeCalls.csproj | UseWindowsForms | Adjusted | 1
+ThreadSafeCalls.csproj | api | System.Drawing.Point | 8
+ThreadSafeCalls.csproj | api | System.Drawing.Point..ctor(int, int) | 8
+ThreadSafeCalls.csproj | api | System.Drawing.Size | 7
+ThreadSafeCalls.csproj | api | System.Drawing.Size..ctor(int, int) | 7
+ThreadSafeCalls.csproj | api | System.Drawing.SizeF | 2
+ThreadSafeCalls.csproj | api | System.Drawing.SizeF..ctor(float, float) | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Application | 4
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Application.SetHighDpiMode(HighDpiMode) | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.AutoScaleMode | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Button | 10
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Button..ctor() | 5
+ThreadSafeCalls.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor (set) | 3
+ThreadSafeCalls.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor on System.Windows.Forms.Button | 3
+ThreadSafeCalls.csproj | api | System.Windows.Forms.ButtonBase.UseVisualStyleBackColor | 3
+ThreadSafeCalls.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 5
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Click | 5
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 8
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 8
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Controls then Add | 8
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Controls | 8
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Enabled (set) | 4
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Enabled on System.Windows.Forms.Button | 4
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Enabled | 4
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Height (set) | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Height on System.Windows.Forms.TextBox | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Height | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Invoke(Action) on System.Windows.Forms.TextBox | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Invoke(Action) | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.InvokeAsync(Action, CancellationToken) on System.Windows.Forms.TextBox | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.InvokeAsync(Action, CancellationToken) | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.InvokeAsync(Func<CancellationToken, ValueTask>, CancellationToken) on System.Windows.Forms.Form | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.InvokeAsync(Func<CancellationToken, ValueTask>, CancellationToken) | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.InvokeRequired on System.Windows.Forms.TextBox | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.InvokeRequired | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Location (set) | 8
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 5
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.TextBox | 3
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Location | 8
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Name (set) | 7
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 3
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.TextBox | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Name | 7
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.PerformLayout() | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Size (set) | 5
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 3
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.TextBox | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Size | 5
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 5
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 3
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.TextBox | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.TabIndex | 5
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Text (set) | 16
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 5
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.TextBox | 9
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Text | 16
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Width (set) | 3
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.Button | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Width on System.Windows.Forms.TextBox | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Control.Width | 3
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Form | 3
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.Form.ClientSize | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.HighDpiMode | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.HighDpiMode.SystemAware | 1
+ThreadSafeCalls.csproj | api | System.Windows.Forms.TextBox | 6
+ThreadSafeCalls.csproj | api | System.Windows.Forms.TextBox..ctor() | 3
+ThreadSafeCalls.csproj | api | System.Windows.Forms.TextBoxBase.Multiline (set) | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.TextBoxBase.Multiline on System.Windows.Forms.TextBox | 2
+ThreadSafeCalls.csproj | api | System.Windows.Forms.TextBoxBase.Multiline | 2
 ThreadSafeCalls.csproj | app.manifest | Adjusted | 1
 ThreadSafeCalls.csproj | build | Succeeded | 1
 ThreadSafeCalls.csproj | forms | 2 | 1
