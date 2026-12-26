@@ -44,12 +44,12 @@ only where its behaviour is clear.
 
 | Tier | Members |
 | --- | ---: |
-| native | 1319 |
+| native | 1344 |
 | translate | 51 |
 | compat | 2 |
 | drop | 78 |
 | unsupported | 92 |
-| not mapped yet | 88 |
+| not mapped yet | 64 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -72,13 +72,13 @@ only where its behaviour is clear.
 | `DataGridTableStyle` | `DataGridView` | partial | 13/21 | 0/20 |
 | `DataGridTextBox` | – | unsupported | 0/1 | – |
 | `DataGridTextBoxColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
-| `DataGridView` | `DataGridView` | partial | 50/50 | 65/117 |
+| `DataGridView` | `DataGridView` | partial | 50/50 | 89/117 |
 | `DataGridViewButtonColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
 | `DataGridViewCell` | `DataGridViewCell` | partial | 7/10 | – |
 | `DataGridViewCellCollection` | `DataGridViewCellCollection` | mapped | 1/1 | 1/1 |
 | `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
 | `DataGridViewCheckBoxColumn` | `DataGridViewColumn` | mapped | 5/5 | – |
-| `DataGridViewColumn` | `DataGridViewColumn` | partial | 18/20 | – |
+| `DataGridViewColumn` | `DataGridViewColumn` | partial | 19/21 | – |
 | `DataGridViewColumnCollection` | `DataGridViewColumnCollection` | mapped | 1/1 | 1/1 |
 | `DataGridViewComboBoxColumn` | `DataGridViewColumn` | partial | 10/11 | – |
 | `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
@@ -536,12 +536,16 @@ Derives from `Control`.
     - `SelectedRows`: Read only, as in WinForms: newest selection first; empty in the cell and column modes.
 
 - Events:
-  - mapped: `AlternatingRowsDefaultCellStyleChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellContentDoubleClick`, `CellDoubleClick`, `CellEndEdit`, `CellErrorTextNeeded`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnHeaderMouseClick`, `ColumnHeaderMouseDoubleClick`, `ColumnHeadersBorderStyleChanged` (→ `ColumnHeaderBorderStyleChanged`), `ColumnHeadersDefaultCellStyleChanged` (→ `ColumnHeaderDefaultCellStyleChanged`), `ColumnHeadersHeightChanged` (→ `ColumnHeaderHeightChanged`), `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataBindingComplete`, `DataMemberChanged`, `DefaultCellStyleChanged`, `GridColorChanged`, `RowErrorTextNeeded`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeadersBorderStyleChanged` (→ `RowHeaderBorderStyleChanged`), `RowHeadersDefaultCellStyleChanged` (→ `RowHeaderDefaultCellStyleChanged`), `RowHeadersWidthChanged` (→ `RowHeaderWidthChanged`), `RowValidated`, `RowValidating`, `RowsAdded`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `SelectionChanged`, `Sorted`
+  - mapped: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AlternatingRowsDefaultCellStyleChanged`, `BackgroundColorChanged`, `BorderStyleChanged`, `CellBeginEdit`, `CellBorderStyleChanged`, `CellClick`, `CellContentClick`, `CellContentDoubleClick`, `CellDoubleClick`, `CellEndEdit`, `CellEnter`, `CellErrorTextNeeded`, `CellLeave`, `CellMouseClick`, `CellMouseDoubleClick`, `CellMouseDown`, `CellMouseEnter`, `CellMouseLeave`, `CellMouseMove`, `CellMouseUp`, `CellValidated`, `CellValidating`, `CellValueChanged`, `ColumnAdded`, `ColumnDisplayIndexChanged`, `ColumnHeaderMouseClick`, `ColumnHeaderMouseDoubleClick`, `ColumnHeadersBorderStyleChanged` (→ `ColumnHeaderBorderStyleChanged`), `ColumnHeadersDefaultCellStyleChanged` (→ `ColumnHeaderDefaultCellStyleChanged`), `ColumnHeadersHeightChanged` (→ `ColumnHeaderHeightChanged`), `ColumnNameChanged`, `ColumnRemoved`, `ColumnWidthChanged`, `CurrentCellChanged`, `CurrentCellDirtyStateChanged`, `DataBindingComplete`, `DataMemberChanged`, `DataSourceChanged`, `DefaultCellStyleChanged`, `EditModeChanged`, `GridColorChanged`, `MultiSelectChanged`, `ReadOnlyChanged`, `RowEnter`, `RowErrorTextNeeded`, `RowHeaderMouseClick`, `RowHeaderMouseDoubleClick`, `RowHeadersBorderStyleChanged` (→ `RowHeaderBorderStyleChanged`), `RowHeadersDefaultCellStyleChanged` (→ `RowHeaderDefaultCellStyleChanged`), `RowHeadersWidthChanged` (→ `RowHeaderWidthChanged`), `RowLeave`, `RowValidated`, `RowValidating`, `RowsAdded`, `RowsDefaultCellStyleChanged`, `RowsRemoved`, `Scroll`, `SelectionChanged`, `Sorted`
   - mapped with a difference:
+    - `AutoSizeColumnsModeChanged` (→ `AutoSizeColumnsModeChanged`): The previous modes are not passed; read AutoSizeColumnsMode.
+    - `AutoSizeRowsModeChanged` (→ `AutoSizeRowsModeChanged`): The previous mode is not passed; read AutoSizeRowsMode.
     - `CancelRowEdit`: Raised in every mode, when cancelling the first edit of a row the new row added removes that row again.
+    - `CellContextMenuStripNeeded`: Raised for every right-clicked cell, bound or not; the menu falls back to the row's, the column's and the grid's.
     - `CellFormatting`: e.DesiredType is not passed. The text a handler formats is kept until the row changes; the style it sets applies at every paint.
     - `CellPainting`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.CellBounds, e.CellStyle, e.Value, e.FormattedValue, e.State, e.Handled and PaintBackground/PaintContent/Paint carry over. A header cell paints whole for any part.
     - `CellParsing`: A value the handler parsed (ParsingApplied), or the text converted to the column's ValueType, is stored through its ValueSetter; otherwise the text goes to its TextSetter.
+    - `CellToolTipTextNeeded`: Raised for every cell whose tip is needed, bound or not, not only in VirtualMode or with a DataSource.
     - `CellValueNeeded`: Raised in VirtualMode while no RetrieveVirtualRow handler serves row items; the virtual rows are RowCount's.
     - `CellValuePushed`: Raised in VirtualMode while no RetrieveVirtualRow handler serves row items.
     - `ColumnDividerDoubleClick`: e.ColumnIndex, e.Button, e.Modifiers and e.Handled are passed; the pointer position is not.
@@ -550,6 +554,7 @@ Derives from `Control`.
     - `DefaultValuesNeeded`: e.Item is the new row item, made by NewItemFactory; there is no e.Row.
     - `EditingControlShowing`: e.CellStyle is a struct returned by reference; the font, colours and alignment it ends with reach the editor.
     - `NewRowNeeded`: e.RowIndex stands for e.Row; the new row of a virtual grid shows while this is handled, and RowCount grows by one after it.
+    - `RowContextMenuStripNeeded`: Raised for every right-clicked row whose cell has no menu, bound or not.
     - `RowDividerDoubleClick`: e.RowIndex, e.Button, e.Modifiers and e.Handled are passed; the pointer position is not.
     - `RowHeadersWidthSizeModeChanged` (→ `RowHeaderWidthSizeModeChanged`): Whether the previous mode sized automatically is not passed; read the mode.
     - `RowPostPaint`: e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; e.RowBounds and the Paint… methods carry over.
@@ -558,7 +563,7 @@ Derives from `Control`.
     - `UserAddedRow`: e.RowIndex and e.Item stand for e.Row.
     - `UserDeletedRow`: e.RowIndex and e.Item stand for e.Row.
     - `UserDeletingRow`: e.RowIndex and e.Item stand for e.Row.
-  - not mapped yet: `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnModeChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `CellContextMenuStripChanged`, `CellContextMenuStripNeeded`, `CellEnter`, `CellErrorTextChanged`, `CellLeave`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `CellToolTipTextNeeded`, `ColumnAdded`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDisplayIndexChanged`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnMinimumWidthChanged`, `ColumnNameChanged`, `ColumnRemoved`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `ColumnWidthChanged`, `DataSourceChanged`, `EditModeChanged`, `MultiSelectChanged`, `ReadOnlyChanged`, `RowContextMenuStripChanged`, `RowContextMenuStripNeeded`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerHeightChanged`, `RowEnter`, `RowErrorTextChanged`, `RowHeaderCellChanged`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowLeave`, `RowMinimumHeightChanged`, `RowStateChanged`, `RowUnshared`, `Scroll`
+  - not mapped yet: `AutoSizeColumnModeChanged`, `CellContextMenuStripChanged`, `CellErrorTextChanged`, `CellStateChanged`, `CellStyleChanged`, `CellStyleContentChanged`, `CellToolTipTextChanged`, `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnDividerWidthChanged`, `ColumnHeaderCellChanged`, `ColumnMinimumWidthChanged`, `ColumnSortModeChanged`, `ColumnStateChanged`, `ColumnToolTipTextChanged`, `RowContextMenuStripChanged`, `RowDefaultCellStyleChanged`, `RowDirtyStateNeeded`, `RowDividerHeightChanged`, `RowErrorTextChanged`, `RowHeaderCellChanged`, `RowHeightChanged`, `RowHeightInfoNeeded`, `RowHeightInfoPushed`, `RowMinimumHeightChanged`, `RowStateChanged`, `RowUnshared`
 
 - Methods:
   - mapped: `Columns.Add`, `Rows.Add`, `Rows.Insert`, `Rows.Remove`, `Rows.RemoveAt`, `Rows.Clear`, `ClearSelection`, `SelectAll`, `AutoResizeColumn`, `AutoResizeRow`
@@ -586,7 +591,7 @@ Derives from `DataGridViewElement`.
   - mapped with a difference:
     - `Value`: Stored through the column's ValueSetter, else its TextSetter, else into an unbound object[] row; a column with none of them throws NotSupportedException.
   - unsupported:
-    - `ContextMenuStrip` (`#if WINFORMS_ORIGINAL`): Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip.
+    - `ContextMenuStrip` (`#if WINFORMS_ORIGINAL`): A cell gives its menu through the grid's CellContextMenuStripNeeded.
     - `Style` (`#if WINFORMS_ORIGINAL`): A cell's style comes from the column's CellStyleSelector over the row item.
     - `Tag` (`#if WINFORMS_ORIGINAL`): Keep per-cell data on the row item; the grid keeps no cell objects to hold it.
 
@@ -631,6 +636,7 @@ Derives from `DataGridViewBand`. One toolkit class covers every column type; Dat
   - mapped: `DisplayIndex`, `FillWeight`, `HeaderText`, `MinimumWidth`, `Name`, `ReadOnly`, `SortMode` (enum), `Tag`, `Width`
   - mapped with a difference:
     - `AutoSizeMode` (enum): NotSet and None both follow the grid's AutoSizeColumnsMode; the header and displayed-cell modes measure the visible rows, as AllCells does.
+    - `ContextMenuStrip`: Opened by a right-click on the column's cells when no CellContextMenuStripNeeded or RowContextMenuStripNeeded handler gave a menu.
     - `DataPropertyName`: Where the importer knows the grid's item type (a typed BindingSource or list, a DataTable row by column name) it writes the column's compiled ValueSelector, with TextSetter (a string) or ValueSetter and ValueType for edits; otherwise the name resolves through the items' [Bindable] lookup, and the import reports it.
     - `DefaultCellStyle`: A value: the column level of the style chain.
     - `Frozen`: Frozen columns form the leading display run and stay put while the rest scroll.
@@ -1881,7 +1887,7 @@ Derives from `DataGridViewElement`.
     - `Tag`: Kept with the row item, so it follows the item through sorting.
     - `Visible`: Kept with the row item, so it follows the item through sorting.
   - unsupported:
-    - `ContextMenuStrip` (`#if WINFORMS_ORIGINAL`): Show a menu from the grid's CellMouseClick or set the grid's ContextMenuStrip.
+    - `ContextMenuStrip` (`#if WINFORMS_ORIGINAL`): A row gives its menu through the grid's RowContextMenuStripNeeded; a column has its own ContextMenuStrip.
 
 ### `ChartElement` → `Hawkynt.NativeForms.Charting.ChartElement`
 
