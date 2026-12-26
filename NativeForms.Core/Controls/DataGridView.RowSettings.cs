@@ -69,6 +69,7 @@ public partial class DataGridView {
 
     extras.Height = height;
     this.OnRowLayoutChanged();
+    this.ReportRowHeightChanged(rowIndex);
   }
 
   internal bool GetRowViewVisible(int rowIndex) => !(this.RowExtrasOrNull(rowIndex)?.Hidden ?? false);
@@ -81,6 +82,7 @@ public partial class DataGridView {
     if (!visible)
       this.RowSettings.AnyHidden = true;
     this.OnRowLayoutChanged();
+    this.ReportRowStateChanged(rowIndex, DataGridViewElementStates.Visible);
   }
 
   /// <summary>How many leading display rows are frozen: they stay under the column headers while the others scroll.</summary>
@@ -109,10 +111,12 @@ public partial class DataGridView {
     if (frozen == this.GetRowViewFrozen(rowIndex) || this.ToDisplayIndex(rowIndex) is not (>= 0 and var display))
       return;
 
+    var before = this.FrozenRowCount;
     this.RowSettings.FrozenRows = frozen ? display + 1 : display;
     this.ClampScroll();
     this.Invalidate();
     this.SyncEditorToScroll();
+    this.ReportFrozenRowsChanged(before, this.FrozenRowCount);
   }
 
   internal bool GetRowViewReadOnly(int rowIndex) => this.ReadOnly || (this.RowExtrasOrNull(rowIndex)?.ReadOnly ?? false);
@@ -125,6 +129,7 @@ public partial class DataGridView {
     if (readOnly)
       this.RowSettings.AnyReadOnly = true;
     this.Invalidate();
+    this.ReportRowStateChanged(rowIndex, DataGridViewElementStates.ReadOnly);
   }
 
   internal DataGridViewTriState GetRowViewResizable(int rowIndex)
@@ -132,9 +137,14 @@ public partial class DataGridView {
           : this.AllowUserToResizeRows ? DataGridViewTriState.True : DataGridViewTriState.False;
 
   internal void SetRowViewResizable(int rowIndex, DataGridViewTriState resizable) {
-    this.RowExtrasAt(rowIndex).Resizable = resizable;
+    var extras = this.RowExtrasAt(rowIndex);
+    if (extras.Resizable == resizable)
+      return;
+
+    extras.Resizable = resizable;
     if (resizable == DataGridViewTriState.True)
       this.RowSettings.AnyResizable = true;
+    this.ReportRowStateChanged(rowIndex, DataGridViewElementStates.Resizable);
   }
 
   internal string GetRowViewErrorText(int rowIndex) => this.RowExtrasOrNull(rowIndex)?.ErrorText ?? string.Empty;
@@ -148,6 +158,7 @@ public partial class DataGridView {
     if (text.Length > 0)
       this.RowSettings.AnyErrorText = true;
     this.Invalidate();
+    this.ReportRowErrorTextChanged(rowIndex);
   }
 
   internal object? GetRowViewTag(int rowIndex) => this.RowExtrasOrNull(rowIndex)?.Tag;
@@ -170,5 +181,6 @@ public partial class DataGridView {
       this.RowSettings.AnyStyle = true;
     this.InvalidateDisplayText(rowIndex);
     this.Invalidate();
+    this.ReportRowDefaultCellStyleChanged(rowIndex);
   }
 }

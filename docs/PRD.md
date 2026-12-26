@@ -1136,7 +1136,9 @@ strategy (may differ per platform; note exceptions inline).
         (`DataGridViewPaintEventsTests`), [x] the WinForms notification events (#450): `CellEnter`/`CellLeave`/`RowEnter`/
         `RowLeave`, `CellToolTipTextNeeded`, `CellContextMenuStripNeeded`/`RowContextMenuStripNeeded` with the column's
         `ContextMenuStrip`, `Scroll`, the settings' `…Changed` events and `ColumnAdded`/`ColumnRemoved`/`ColumnWidthChanged`/
-        `ColumnNameChanged`/`ColumnDisplayIndexChanged` (`DataGridViewNotificationEventsTests`), [x] full merged rows
+        `ColumnNameChanged`/`ColumnDisplayIndexChanged` (`DataGridViewNotificationEventsTests`), [x] the column and row
+        `…Changed` events (#450): `AutoSizeColumnModeChanged`, `ColumnStateChanged`, `RowStateChanged`, `RowHeightChanged`
+        and their siblings (`DataGridViewBandEventsTests`), [x] full merged rows
         (`FullRowTextSelector`: one full-width cell, skipped by navigation/selection/editing)
   - [~] Virtualized rows (millions of rows, constant memory) [x] done — holds with all
         presentation selectors active (bounded-ops test at 100k); [x] column resize (header

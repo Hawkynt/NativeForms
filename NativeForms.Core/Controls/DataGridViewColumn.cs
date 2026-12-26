@@ -82,7 +82,13 @@ public sealed partial class DataGridViewColumn {
   /// receives.</summary>
   public int MinimumWidth {
     get => field;
-    set => field = Math.Max(2, value);
+    set {
+      value = Math.Max(2, value);
+      if (value == field)
+        return;
+      field = value;
+      this.DataGridView?.OnColumnMinimumWidthChanged(this);
+    }
   } = 8;
 
   /// <summary>The column's share of the leftover viewport width under
@@ -97,7 +103,15 @@ public sealed partial class DataGridViewColumn {
   /// and <see cref="DataGridViewTriState.False"/> override the grid's
   /// <see cref="DataGridView.AllowUserToResizeColumns"/>; <see cref="DataGridViewTriState.NotSet"/>
   /// (the default) inherits it — WinForms semantics.</summary>
-  public DataGridViewTriState Resizable { get; set; }
+  public DataGridViewTriState Resizable {
+    get;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.DataGridView?.OnColumnStateChanged(this, DataGridViewElementStates.Resizable);
+    }
+  }
 
   /// <summary>Alignment of the cell content within the column.</summary>
   public ContentAlignment Alignment { get; set; } = ContentAlignment.MiddleLeft;
@@ -144,12 +158,14 @@ public sealed partial class DataGridViewColumn {
         this.IsUnbound = true;
         this.ValueSetter = null;
         this.TextSetter = null;
+        this.DataGridView?.OnColumnDataPropertyNameChanged(this);
         return;
       }
 
       this.ValueSelector = this.ReadBound;
       this.ValueSetter = this.WriteBound;
       this.TextSetter = this.WriteBound;
+      this.DataGridView?.OnColumnDataPropertyNameChanged(this);
     }
   }
 
@@ -241,7 +257,15 @@ public sealed partial class DataGridViewColumn {
 
   /// <summary>Whether every cell in this column refuses edits and check toggling. Combined with the
   /// grid and per-cell levels by <see cref="DataGridView.IsCellReadOnly"/>.</summary>
-  public bool ReadOnly { get; set; }
+  public bool ReadOnly {
+    get;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.DataGridView?.OnColumnStateChanged(this, DataGridViewElementStates.ReadOnly);
+    }
+  }
 
   /// <summary>Optional per-cell read-only predicate over the row item; <see langword="null"/> means
   /// not read-only at the cell level.</summary>
@@ -292,6 +316,7 @@ public sealed partial class DataGridViewColumn {
         return;
       field = value;
       this.DisplayTextCache = null;
+      this.DataGridView?.OnColumnDefaultCellStyleChanged(this);
     }
   }
 
@@ -328,7 +353,15 @@ public sealed partial class DataGridViewColumn {
 
   /// <summary>Whether clicking this column's header sorts the grid. Defaults to
   /// <see cref="DataGridViewColumnSortMode.NotSortable"/>.</summary>
-  public DataGridViewColumnSortMode SortMode { get; set; }
+  public DataGridViewColumnSortMode SortMode {
+    get;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.DataGridView?.OnColumnSortModeChanged(this);
+    }
+  }
 
   /// <summary>
   /// The display values this column accepts, or <see langword="null"/> when it filters nothing.
@@ -347,7 +380,16 @@ public sealed partial class DataGridViewColumn {
 
   /// <summary>How the column width is computed. Defaults to
   /// <see cref="DataGridViewAutoSizeColumnMode.None"/>.</summary>
-  public DataGridViewAutoSizeColumnMode AutoSizeMode { get; set; }
+  public DataGridViewAutoSizeColumnMode AutoSizeMode {
+    get;
+    set {
+      if (value == field)
+        return;
+      var previous = field;
+      field = value;
+      this.DataGridView?.OnAutoSizeColumnModeChanged(this, previous);
+    }
+  }
 
   /// <summary>
   /// Whether a text cell without an icon breaks its text into lines at word boundaries and at its own
@@ -360,7 +402,15 @@ public sealed partial class DataGridViewColumn {
   /// <summary>Whether the column is pinned at the left edge: frozen columns form the leading run of
   /// the display order and stay put while <see cref="DataGridView.HorizontalOffset"/> scrolls the
   /// rest underneath them.</summary>
-  public bool Frozen { get; set; }
+  public bool Frozen {
+    get;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.DataGridView?.OnColumnStateChanged(this, DataGridViewElementStates.Frozen);
+    }
+  }
 
   /// <summary>Whether the column shows. A hidden column takes no space, paints, hit-tests and copies nothing, and the
   /// current cell leaves it, as in WinForms. Defaults to <see langword="true"/>.</summary>
@@ -372,17 +422,35 @@ public sealed partial class DataGridViewColumn {
 
       field = !value;
       this.DataGridView?.OnColumnVisibilityChanged(this);
+      this.DataGridView?.OnColumnStateChanged(this, DataGridViewElementStates.Visible);
     }
   }
 
   /// <summary>The tip the column header shows while the pointer rests on it (with
   /// <see cref="DataGridView.ShowCellToolTips"/>); empty for none.</summary>
-  public string ToolTipText { get; set => field = value ?? string.Empty; } = string.Empty;
+  public string ToolTipText {
+    get;
+    set {
+      value ??= string.Empty;
+      if (value == field)
+        return;
+      field = value;
+      this.DataGridView?.OnColumnToolTipTextChanged(this);
+    }
+  } = string.Empty;
 
   /// <summary>The menu a right-click on one of the column's cells opens when neither
   /// <see cref="DataGridView.CellContextMenuStripNeeded"/> nor <see cref="DataGridView.RowContextMenuStripNeeded"/> gave
   /// one; <see langword="null"/> (the default) falls back to the grid's.</summary>
-  public ContextMenuStrip? ContextMenuStrip { get; set; }
+  public ContextMenuStrip? ContextMenuStrip {
+    get;
+    set {
+      if (ReferenceEquals(value, field))
+        return;
+      field = value;
+      this.DataGridView?.OnColumnContextMenuStripChanged(this);
+    }
+  }
 
   /// <summary>Data of the caller's own.</summary>
   public object? Tag { get; set; }
