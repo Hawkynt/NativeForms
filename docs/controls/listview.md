@@ -288,6 +288,7 @@ pointer rests on an item and stops when it leaves; nothing runs while none of th
 - **Sorting is richer than the classic label-only model**: `Sorting` in WinForms compares item labels regardless of column; here a Details header click sorts by the *clicked* column, repeat clicks flip the direction, and the active column carries a themed sort glyph. `ItemSorter` is a `Comparison<ListViewItem>` delegate instead of an `IComparer` (`ListViewItemSorter`).
 - **`ShowColumnHeaders`** is a `bool` shortcut next to `HeaderStyle`.
 - **`DrawListViewSubItemEventArgs.Text`** carries the cell text, since sub-items are strings (WinForms: `e.SubItem.Text`); the draw arguments' `Graphics` is the toolkit's `IGraphics`.
+- **No `UseCompatibleStateImageBehavior`**: there is one state image behaviour, WinForms' with it off (what its designer writes); the importer drops the setting.
 - **`BorderStyle.FixedSingle` and `Fixed3D`** draw the same themed frame.
 - **`Alignment = Left`** applies to ungrouped, non-virtual icon views; grouped and virtual lists keep the row flow.
 - `ItemActivate`, `BeforeLabelEdit` and `AfterLabelEdit` exist as in WinForms. `ItemCheck` uses the shared bool-based `ItemCheckEventArgs` (see [checkedlistbox.md](checkedlistbox.md)), not `CheckState`.

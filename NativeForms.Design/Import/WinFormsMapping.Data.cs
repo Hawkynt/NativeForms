@@ -664,6 +664,7 @@ public sealed partial class WinFormsMapping {
         Enum("Sorting"),
         Enum("View").DefaultDiffers(Forms + "View.LargeIcon"),
         ..Same("RightToLeftLayout"),
+        Drop("UseCompatibleStateImageBehavior", "NativeForms has one state image behaviour, WinForms' with this off (what its designer writes): StateImageList images sit before the icon, and with CheckBoxes on images 0 and 1 stand for the check box."),
       ],
       Events = [
         ..Same("AfterLabelEdit", "BeforeLabelEdit", "CacheVirtualItems", "ColumnClick", "ColumnReordered", "ColumnWidthChanged", "ColumnWidthChanging", "GroupCollapsedStateChanged", "GroupTaskLinkClick", "ItemActivate", "ItemCheck", "ItemChecked", "ItemDrag", "ItemMouseHover", "ItemSelectionChanged", "RetrieveVirtualItem", "SearchForVirtualItem", "SelectedIndexChanged", "VirtualItemsSelectionRangeChanged"),
