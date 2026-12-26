@@ -96,10 +96,10 @@ public partial class Form : Control {
   }
 
   /// <summary>
-  /// Whether closing this form quits the application's message loop. A single-window program leaves
-  /// this alone: it ends with its main window. An application that opens several top-level windows
-  /// clears it on all of them and calls <see cref="Application.Exit()"/> when its last window closes,
-  /// so closing any one window closes only that window.
+  /// Whether closing this form, when it is the main form <see cref="Application.Run(Form)"/> shows, quits the
+  /// application's message loop. As in Windows Forms, a form shown beside the main form closes alone, so on
+  /// such a form this has no effect. An application that should outlive its main form clears it there and
+  /// calls <see cref="Application.Exit()"/> when its last window closes.
   /// </summary>
   /// <remarks>
   /// Assign before the form is shown; it is read once, when the window peer is created.
@@ -110,7 +110,7 @@ public partial class Form : Control {
   /// The effective value handed to the peer. A secondary window such as a floating docking pane
   /// overrides this to <see langword="false"/> regardless of what the caller asked for.
   /// </summary>
-  private protected virtual bool QuitsOnLoopClose => this.QuitsOnClose;
+  private protected virtual bool QuitsOnLoopClose => this.QuitsOnClose && Application.IsMainForm(this);
 
   /// <summary>
   /// Raised after the form is realized and before it is first shown — the moment initialization

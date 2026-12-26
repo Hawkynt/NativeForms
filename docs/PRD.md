@@ -427,6 +427,10 @@ strategy (may differ per platform; note exceptions inline).
       `MdiFormClosing`); one cancel keeps them all open and the loop running, and `Exit(CancelEventArgs)`
       tells the caller. Otherwise every form closes (`FormClosed` with the same reason) and the loop ends.
       Only the forms of the running loop's backend take part: one a finished loop left open cannot veto.
+- [x] `Application.Run(form)` ends with that form alone, as in Windows Forms (#620): a form shown beside it
+      closes without ending the loop, on every backend (the core hands each window peer its `SetQuitsOnClose`).
+      `Form.QuitsOnClose` now matters on the main form only: `false` keeps the loop running after it closes,
+      until `Application.Exit` (`ApplicationExitTests`).
 - [x] Unhandled UI-thread exceptions (#609): an exception escaping an event handler the loop dispatched
       (a form's `Load` or `Shown`, a window or timer procedure on Win32, a signal or source handler on GTK,
       a callback or posted action on Cocoa) goes to `Application.ThreadException`, or without a subscriber

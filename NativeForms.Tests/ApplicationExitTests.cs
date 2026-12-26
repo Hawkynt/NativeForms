@@ -127,6 +127,36 @@ internal sealed class ApplicationExitTests {
   }
 
   [Test]
+  public void Given_a_running_loop_When_another_form_is_shown_Then_only_the_main_form_ends_the_loop_when_it_closes() {
+    // Windows Forms: Application.Run(main) runs until main closes; closing a form shown beside it closes only that form.
+    var backend = new HeadlessBackend();
+    var main = new Form();
+    var other = new Form();
+    backend.RunAction = other.Show;
+
+    Application.Run(main, backend);
+
+    Assert.Multiple(() => {
+      Assert.That(((HeadlessWindowPeer)main.WindowPeer!).QuitsOnClose, Is.True);
+      Assert.That(((HeadlessWindowPeer)other.WindowPeer!).QuitsOnClose, Is.False);
+    });
+    other.Close();
+    main.Close();
+  }
+
+  [Test]
+  public void Given_a_form_that_clears_QuitsOnClose_When_it_is_the_main_form_Then_closing_it_does_not_end_the_loop() {
+    var backend = new HeadlessBackend();
+    var main = new Form { QuitsOnClose = false };
+    backend.RunAction = () => { };
+
+    Application.Run(main, backend);
+
+    Assert.That(((HeadlessWindowPeer)main.WindowPeer!).QuitsOnClose, Is.False);
+    main.Close();
+  }
+
+  [Test]
   public void Given_no_running_loop_When_Exit_is_called_Then_nothing_happens() {
     var e = new CancelEventArgs();
 
