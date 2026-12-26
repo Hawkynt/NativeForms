@@ -196,13 +196,36 @@ internal static class VbRuntime {
         return new(new("new FileInfo(" + args[0].Text + ").Length"), ["System.IO"]);
       case "MSGBOX":
         return MsgBox(args);
-      case "INPUTBOX" or "CREATEOBJECT" or "GETOBJECT" or "CALLBYNAME" or "APPACTIVATE" or "SHELL" or "GETSETTING" or "SAVESETTING" or "DELETESETTING" or "GETALLSETTINGS":
+      case "CALLBYNAME":
+        return new(new("Interaction.CallByName(" + string.Join(", ", args.Select(a => a.Text)) + ")"), [VisualBasic],
+          "CallByName finds the member by its name at run time through reflection, which trimming and NativeAOT do not keep. Call the member directly.",
+          NeedsAttention: true);
+      case "CREATEOBJECT" or "GETOBJECT":
+        return new(new("Interaction." + Canonical(name) + "(" + string.Join(", ", args.Select(a => a.Text)) + ")"), [VisualBasic],
+          $"{Canonical(name)} makes a COM object that is called late-bound through IDispatch; NativeAOT has no built-in COM interop. "
+          + ComReplacement(args.Count > 0 ? args[0].Text : ""), NeedsAttention: true);
+      case "INPUTBOX" or "APPACTIVATE" or "SHELL" or "GETSETTING" or "SAVESETTING" or "DELETESETTING" or "GETALLSETTINGS":
         return new(new("Interaction." + Canonical(name) + "(" + string.Join(", ", args.Select(a => a.Text)) + ")"), [VisualBasic],
           $"{Canonical(name)} relies on Windows or on late binding. Replace it with a toolkit or BCL call.", NeedsAttention: true);
     }
     if (ModuleOf.TryGetValue(name, out var module))
       return new(new(module + "." + Canonical(name) + "(" + string.Join(", ", args.Select(a => a.Text)) + ")"), [VisualBasic]);
     return null;
+  }
+
+  /// <summary>What replaces the COM object a ProgID names, for the ProgIDs Visual Basic projects use most.</summary>
+  private static string ComReplacement(string progId) {
+    var id = progId.Trim('"').ToUpperInvariant();
+    return id switch {
+      "WSCRIPT.SHELL" => "For WScript.Shell use Process.Start, Environment and Microsoft.Win32.Registry.",
+      "SCRIPTING.FILESYSTEMOBJECT" => "For Scripting.FileSystemObject use System.IO: File, Directory, Path and DriveInfo.",
+      "MSXML2.XMLHTTP" or "MICROSOFT.XMLHTTP" or "MSXML2.SERVERXMLHTTP" or "WINHTTP.WINHTTPREQUEST.5.1" => "For an HTTP request use HttpClient.",
+      "MSXML2.DOMDOCUMENT" or "MICROSOFT.XMLDOM" => "For an XML document use XDocument or XmlDocument.",
+      "EXCEL.APPLICATION" or "WORD.APPLICATION" or "OUTLOOK.APPLICATION" or "ACCESS.APPLICATION" or "POWERPOINT.APPLICATION"
+        => "Office automation has no NativeAOT path: write the document with a file-format library, or keep this part in a separate process.",
+      _ when id.StartsWith("ADODB.", StringComparison.Ordinal) || id.StartsWith("ADOX.", StringComparison.Ordinal) => "For ADO use ADO.NET (System.Data) and the database's provider.",
+      _ => "Replace it with a typed BCL or toolkit API, or a typed COM interop that the application keeps off NativeAOT.",
+    };
   }
 
   private static string Minus1(CsExpr dimension)

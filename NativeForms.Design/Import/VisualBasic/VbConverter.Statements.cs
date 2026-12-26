@@ -311,6 +311,11 @@ internal sealed partial class VbConverter {
 
   private void ExpressionStatement(VbExpressionStatement statement) {
     var expression = statement.Expression;
+    if (expression is VbInvocation invocation && this.CallByName(invocation) is { Type: "LET" or "SET", Value: { } value } assignment) {
+      var target = assignment.Member;
+      this.Assignment(new VbAssignment(target, "=", value) { First = invocation.First, Last = invocation.Last });
+      return;
+    }
     if (expression is VbUnary { Operator: "Await" } await) {
       _w.Line("await " + this.Expr(await.Operand).At(CsExpr.Unary) + ";");
       return;
