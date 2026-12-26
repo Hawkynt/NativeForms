@@ -574,7 +574,7 @@ Form1.Designer.cs | this.tmrUpdate.Enabled | Mapped | 1
 Form1.Designer.cs | this.tmrUpdate.Interval | Mapped | 1
 Form1.Designer.cs | this.tmrUpdate.Tick | Mapped | 1
 Form1.cs | CS0246 | NeedsAttention | 4
-Form1.cs | CS1061 | NeedsAttention | 2
+Form1.cs | Closing | Adjusted | 2
 Form1.cs | System.Windows.Forms | Adjusted | 1
 Form1.vb | End | Adjusted | 1
 Form1.vb | Form1() | Adjusted | 1

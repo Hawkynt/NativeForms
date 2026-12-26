@@ -879,12 +879,14 @@ DockSample/DummyToolbox.Designer.cs | this.label2.Text | Mapped | 1
 DockSample/DummyToolbox.Designer.cs | this.label2.TextAlign | Mapped | 1
 DockSample/DummyToolbox.resx | $this.Icon | Adjusted | 1
 DockSample/DummyToolbox.resx | imageList.ImageStream | Adjusted | 1
-DockSample/MainForm.Designer.cs | CS1061 | NeedsAttention | 2
+DockSample/MainForm.Designer.cs | CS1061 | NeedsAttention | 1
+DockSample/MainForm.Designer.cs | Closing | Adjusted | 1
 DockSample/MainForm.Designer.cs | Dispose | Adjusted | 1
 DockSample/MainForm.Designer.cs | DockBackColor | Adjusted | 1
 DockSample/MainForm.Designer.cs | Font | Adjusted | 3
 DockSample/MainForm.Designer.cs | Form.ClientSize | Same | 1
 DockSample/MainForm.Designer.cs | Form.Font | Convert | 1
+DockSample/MainForm.Designer.cs | Form.FormClosing | Same | 1
 DockSample/MainForm.Designer.cs | Form.IsMdiContainer | Same | 1
 DockSample/MainForm.Designer.cs | Form.Load | Same | 1
 DockSample/MainForm.Designer.cs | Form.MainMenuStrip | Same | 1
