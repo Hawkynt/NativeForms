@@ -4310,6 +4310,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `IconTitleFont`, `DefaultFont`, …) is the theme's user interface font, the application's theme first, and
       `GetFontByName` finds exactly those names; the importer maps it in and outside drawing code
       (`WinFormsDrawingCompatTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+'s image edits in the compatibility package (#768, `ImageEditCompat`, `RotateFlipType`): a NativeForms image
+      never changes, so the importer turns `image.RotateFlip(type)` and `bitmap.MakeTransparent([colour])`, as a
+      statement or a void member's body on a plain chain of names it can assign, into `image = image.RotateFlipped(type)`
+      and `bitmap = bitmap.MadeTransparent([colour])`, the package's edited copies (quarter turns then a horizontal
+      flip, GDI+'s values; the bottom-left pixel's colour, as GDI+ keys it); any other receiver keeps the method.
+      `Clone(rectangle, format)` crops, `GetThumbnailImage` scales by area averaging, `GetBounds` gives the pixels and
+      `SetResolution` does nothing, the resolution staying 96 (`WinFormsImageEditTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ members that take or make a Win32 GDI handle are out of scope with their reason (#768, `GdiPlusMapping`):
       `Graphics.FromHdc`, `GetHdc`, `ReleaseHdc` and their `Internal` forms, `IDeviceContext`, `Brush.SetNativeBrush`,
       `Region.FromHrgn`/`GetHrgn`/`ReleaseHrgn`, `Image.FromHbitmap`, `Bitmap.GetHbitmap`/`GetHicon`/`FromHicon`/

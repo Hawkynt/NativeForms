@@ -105,7 +105,7 @@ public static class Icons {
   }
 
   /// <summary>Area-averaged scaling with premultiplied alpha, so a transparent pixel adds no colour to its neighbours.</summary>
-  private static int[] Scale(int[] source, int sourceWidth, int sourceHeight, int width, int height) {
+  internal static int[] Scale(int[] source, int sourceWidth, int sourceHeight, int width, int height) {
     var result = new int[width * height];
     for (var y = 0; y < height; ++y) {
       var top = y * sourceHeight / height;

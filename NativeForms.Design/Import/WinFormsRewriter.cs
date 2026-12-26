@@ -374,6 +374,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return invoke;
     if (this.CreatedGraphics(node) is { } graphics)
       return graphics;
+    if (this.InPlaceImageEdit(node) is { } edited)
+      return edited;
     if (this.DataBindingValue(node) is { } binding)
       return binding;
     var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
