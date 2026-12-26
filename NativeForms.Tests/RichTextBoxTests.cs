@@ -130,6 +130,29 @@ internal sealed class RichTextBoxTests {
   }
 
   [Test]
+  public void LinkClicked_carries_where_the_link_sits_in_the_text() {
+    var box = new RichTextBox { Text = "see https://example.test/ now" };
+    var backend = Realize(box);
+    LinkClickedEventArgs? args = null;
+    box.LinkClicked += (_, e) => args = e;
+
+    PeerOf(backend).FireLinkClicked("https://example.test/", 4, 21);
+
+    Assert.That(args, Is.Not.Null);
+    Assert.That(args!.LinkText, Is.EqualTo("https://example.test/"));
+    Assert.That(args.LinkStart, Is.EqualTo(4));
+    Assert.That(args.LinkLength, Is.EqualTo(21));
+    Assert.That(box.Text.Substring(args.LinkStart, args.LinkLength), Is.EqualTo(args.LinkText));
+  }
+
+  [Test]
+  public void LinkClickedEventArgs_built_from_the_text_alone_has_an_empty_range() {
+    var args = new LinkClickedEventArgs("https://example.test/");
+
+    Assert.That((args.LinkStart, args.LinkLength), Is.EqualTo((0, 0)));
+  }
+
+  [Test]
   public void Rtf_set_on_the_realized_control_updates_the_text() {
     var box = new RichTextBox();
     var backend = Realize(box);

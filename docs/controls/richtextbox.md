@@ -50,7 +50,7 @@ var rtf = editor.Rtf;                        // the whole document as RTF
 
 | Name | Description |
 |---|---|
-| `LinkClicked` | Raised when the user activates an auto-detected link; `LinkClickedEventArgs.LinkText` carries the URL as it appears in the document. |
+| `LinkClicked` | Raised when the user activates an auto-detected link; `LinkClickedEventArgs.LinkText` carries the URL as it appears in the document, `LinkStart`/`LinkLength` where it sits in `Text` (Win32 from the `ENLINK` range, GTK from the link tag, Cocoa from the link attribute's effective range). |
 | `ContentsResized` | The content's extent changed; `ContentsResizedEventArgs.NewRectangle` is the size it needs. Win32 and GTK. |
 | `HScroll` / `VScroll` | The user scrolled the view horizontally / vertically. Win32 and GTK. |
 | `Protected` | The user tried to change protected text. |

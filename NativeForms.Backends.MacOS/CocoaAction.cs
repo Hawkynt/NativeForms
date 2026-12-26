@@ -229,7 +229,7 @@ internal static unsafe class CocoaTextViewDelegate {
   private static nint _class;
 
   /// <summary>What each delegate reports link clicks to, by delegate pointer.</summary>
-  private static readonly ConcurrentDictionary<nint, Action<string>> _handlers = new();
+  private static readonly ConcurrentDictionary<nint, Action<string, int>> _handlers = new();
 
   /// <summary>What each delegate reports the user's edits to, by delegate pointer.</summary>
   private static readonly ConcurrentDictionary<nint, Action> _changes = new();
@@ -254,8 +254,8 @@ internal static unsafe class CocoaTextViewDelegate {
     return allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
   }
 
-  /// <summary>Points a delegate's link clicks at <paramref name="handler"/>.</summary>
-  internal static void Report(nint target, Action<string> handler) {
+  /// <summary>Points a delegate's link clicks at <paramref name="handler"/>, which gets the URL and the index clicked.</summary>
+  internal static void Report(nint target, Action<string, int> handler) {
     if (target != 0)
       _handlers[target] = handler;
   }
@@ -382,7 +382,7 @@ internal static unsafe class CocoaTextViewDelegate {
       if (!_handlers.TryGetValue(self, out var handler) || UrlOf(link) is not { Length: > 0 } url)
         return 0;
 
-      handler(url);
+      handler(url, (int)index);
       return 1; // handled here, so AppKit does not also open it
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);

@@ -149,10 +149,22 @@ public sealed class PreviewKeyDownEventArgs(Keys keyData) : EventArgs {
   public bool IsInputKey { get; set; }
 }
 
-/// <summary>Carries the text of an activated inline link — an auto-detected URL in a <see cref="RichTextBox"/>.</summary>
-public sealed class LinkClickedEventArgs(string linkText) : EventArgs {
+/// <summary>
+/// Carries the link a <see cref="RichTextBox"/> user activated; see <see cref="RichTextBox.LinkClicked"/>: its text and
+/// where it is in the document.
+/// </summary>
+public sealed class LinkClickedEventArgs(string linkText, int linkStart, int linkLength) : EventArgs {
+  /// <summary>Carries a link without its place in the document (<see cref="LinkStart"/> and <see cref="LinkLength"/> 0).</summary>
+  public LinkClickedEventArgs(string linkText) : this(linkText, 0, 0) { }
+
   /// <summary>The link's text as it appears in the document (for URLs, the URL itself).</summary>
   public string LinkText { get; } = linkText;
+
+  /// <summary>The index of the link's first character in the document's text.</summary>
+  public int LinkStart { get; } = linkStart;
+
+  /// <summary>The number of characters the link spans.</summary>
+  public int LinkLength { get; } = linkLength;
 }
 
 /// <summary>Carries the size a <see cref="RichTextBox"/> document now needs; see <see cref="RichTextBox.ContentsResized"/>.</summary>

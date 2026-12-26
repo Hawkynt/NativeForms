@@ -38,7 +38,7 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
   private bool _writing;
 
   /// <inheritdoc/>
-  public event EventHandler<string>? LinkClicked;
+  public event EventHandler<LinkClickedEventArgs>? LinkClicked;
 
   /// <inheritdoc/>
   public event EventHandler? Protected;
@@ -469,7 +469,10 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
     fixed (char* text = buffer) {
       var range = new NativeMethods.TEXTRANGE { chrg = link->chrg, lpstrText = (nint)text };
       var copied = (int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_GETTEXTRANGE, 0, (nint)(&range));
-      LinkClicked?.Invoke(this, new string(buffer, 0, Math.Clamp(copied, 0, length)));
+      // The range is the rich edit's, one character a paragraph mark; the core counts the same (see GetSelection).
+      var start = CoreIndexOf(this.GetText(), link->chrg.cpMin);
+      var end = CoreIndexOf(this.GetText(), link->chrg.cpMax);
+      LinkClicked?.Invoke(this, new(new string(buffer, 0, Math.Clamp(copied, 0, length)), start, end - start));
     }
   }
 

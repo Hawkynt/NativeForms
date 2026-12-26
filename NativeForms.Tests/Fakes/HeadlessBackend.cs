@@ -1446,7 +1446,7 @@ internal sealed class HeadlessRichTextBoxPeer : HeadlessTextBoxPeer, IRichTextBo
   public bool DetectUrls { get; private set; }
   public float Zoom { get; private set; } = 1f;
 
-  public event EventHandler<string>? LinkClicked;
+  public event EventHandler<LinkClickedEventArgs>? LinkClicked;
 
   public void SetSelectionStyle(FontStyle style, bool enabled)
       => this.RichCalls.Add($"style={style},{enabled}@{this.SelectionStart},{this.SelectionLength}");
@@ -1481,7 +1481,7 @@ internal sealed class HeadlessRichTextBoxPeer : HeadlessTextBoxPeer, IRichTextBo
   }
 
   /// <summary>Raises <see cref="LinkClicked"/> as the platform would when the user activates a link.</summary>
-  public void FireLinkClicked(string linkText) => this.LinkClicked?.Invoke(this, linkText);
+  public void FireLinkClicked(string linkText, int start = 0, int length = 0) => this.LinkClicked?.Invoke(this, new(linkText, start, length));
 
   public bool AutoWordSelection { get; private set; }
   public int BulletIndent { get; private set; }

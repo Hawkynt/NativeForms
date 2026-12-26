@@ -670,8 +670,8 @@ public interface IRichTextBoxPeer : ITextBoxPeer {
   /// <see cref="ITextBoxPeer.TextChangedByUser"/> like any other widget-side change.</summary>
   void SetRtf(string rtf);
 
-  /// <summary>Raised when the user activates a detected link; the argument is the link's text (the URL).</summary>
-  event EventHandler<string>? LinkClicked;
+  /// <summary>Raised when the user activates a detected link, with the link's text (the URL) and where it is in the text.</summary>
+  event EventHandler<LinkClickedEventArgs>? LinkClicked;
 
   /// <summary>
   /// Returns the current selection as an RTF document — an empty one when nothing is selected. The default slices the
