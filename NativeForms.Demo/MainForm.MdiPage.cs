@@ -63,7 +63,7 @@ internal sealed partial class MainForm {
   /// <summary>Opens a classic MDI application: a container form whose menu bar lists its windows and merges
   /// the active document's own Format menu.</summary>
   private void OpenMdiWindow() {
-    var window = new Form { Text = "MDI application", Size = new(720, 480), QuitsOnClose = false, StartPosition = FormStartPosition.CenterScreen };
+    var window = new Form { Text = "MDI application", Size = new(720, 480), StartPosition = FormStartPosition.CenterScreen };
     var menu = new MenuStrip { Dock = DockStyle.Top };
     var file = new ToolStripMenuItem("&File");
     var newDocument = new ToolStripMenuItem("&New") { ShortcutKeys = Keys.Control | Keys.N };

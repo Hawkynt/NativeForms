@@ -164,6 +164,12 @@ public static partial class Application {
   /// </summary>
   internal static IPlatformBackend? Current { get; private set; }
 
+  /// <summary>The form <see cref="Run(Form)"/> shows, whose closing ends the loop; null outside it.</summary>
+  private static Form? _mainForm;
+
+  /// <summary>Whether <paramref name="form"/> is the main form of the running loop: the only one whose closing ends it.</summary>
+  internal static bool IsMainForm(Form form) => ReferenceEquals(form, _mainForm);
+
   /// <summary>
   /// Whether a message loop is running and the caller is not on its thread — the condition under
   /// which UI state must be reached through <see cref="Control.Invoke"/> instead of directly.
@@ -192,6 +198,8 @@ public static partial class Application {
     ArgumentNullException.ThrowIfNull(backend);
 
     Current = backend;
+    var previousMainForm = _mainForm;
+    _mainForm = mainForm;
     backend.ThemeChanged += OnSystemThemeChanged;
     if (IsFollowingSystemTheme)
       AttachFollow(backend);
@@ -213,6 +221,7 @@ public static partial class Application {
       SynchronizationContext.SetSynchronizationContext(previousContext);
       _loopThreadId = -1;
       backend.ThemeChanged -= OnSystemThemeChanged;
+      _mainForm = previousMainForm;
       Current = null;
       if (!IsFollowingSystemTheme && _theme is not null)
         backend.SetApplicationAppearance(null);
