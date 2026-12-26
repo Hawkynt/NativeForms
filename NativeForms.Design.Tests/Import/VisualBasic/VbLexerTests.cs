@@ -94,6 +94,23 @@ internal sealed class VbLexerTests {
   }
 
   [Test]
+  public void String_spans_line_breaks_as_Visual_Basic_14_allows() {
+    var tokens = Tokens("x = \"one\r\ntwo \"\"q\"\"\"\r\ny = 1");
+    Assert.That(tokens.Select(t => t.Kind), Is.EqualTo(new[] {
+      VbTokenKind.Identifier, VbTokenKind.Punctuation, VbTokenKind.StringLiteral,
+      VbTokenKind.Identifier, VbTokenKind.Punctuation, VbTokenKind.IntegerLiteral }));
+    Assert.That((tokens[2].Value, tokens[2].Line, tokens[3].Line), Is.EqualTo(("one\r\ntwo \"q\"", 1, 3)));
+  }
+
+  [Test]
+  public void Unterminated_string_ends_at_its_line_so_the_next_lines_still_read() {
+    var tokens = Tokens("x = \"open\r\ny = 1");
+    Assert.That(tokens.Select(t => t.Kind), Is.EqualTo(new[] {
+      VbTokenKind.Identifier, VbTokenKind.Punctuation, VbTokenKind.Bad,
+      VbTokenKind.Identifier, VbTokenKind.Punctuation, VbTokenKind.IntegerLiteral }));
+  }
+
+  [Test]
   public void Interpolated_string_keeps_its_holes() {
     var token = Single("$\"a{x,5:N2}b{{c}}\"");
     Assert.That(token.Kind, Is.EqualTo(VbTokenKind.InterpolatedString));
