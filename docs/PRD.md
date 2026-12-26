@@ -3943,6 +3943,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         with the children's peers in place, flagged by a bit of the packed state (no field); `UserControl` raises
         `Load` from it after its base, as WinForms, and loses its own flag field. Core realization path, so every
         backend runs it (`OnCreateControlTests`, `WinFormsCreateControlTests`).
+  - [x] `FlowLayoutPanel.SetFlowBreak`/`GetFlowBreak`: a child that ends its row or column (with `WrapContents`
+        off too), kept in sparse slots; the measure counts the extra line (`FlowLayoutFlowBreakTests`,
+        `WinFormsFlowBreakTests`).
   - [x] `ParentForm`, `Contains(Control)` and `ContainsFocus` on every control (`ContainerControl.ParentForm` maps
         through every derived type): the parent's form, a descendant test, the focus from the form's active control;
         Core only, so every backend answers alike (`ControlParentChainTests`, `WinFormsParentChainTests`).
