@@ -312,6 +312,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     // interface, so a plain `new` of it would not compile.
     if (!designer && source == "System.Drawing.Bitmap" && node.ArgumentList?.Arguments is { } sides && this.IsEmptyBitmap(sides))
       return ParseExpression($"global::{Shim}.Bitmaps.Create({result.ArgumentList!.Arguments[0]}, {result.ArgumentList.Arguments[1]})").WithTriviaFrom(node);
+    if (_drawing && source == "System.Drawing.Bitmap" && node.ArgumentList?.Arguments is { } formatted && this.IsFormattedBitmap(formatted))
+      return ParseExpression($"global::{Shim}.Bitmaps.Create({result.ArgumentList!.Arguments[0]}, {result.ArgumentList.Arguments[1]}, {result.ArgumentList.Arguments[2]})").WithTriviaFrom(node);
     if (source == "System.Drawing.Bitmap" && this.BitmapCreation(node, result) is { } bitmap)
       return bitmap;
     if (source == "System.Drawing.Icon" && this.IconCreation(node, result) is { } icon)

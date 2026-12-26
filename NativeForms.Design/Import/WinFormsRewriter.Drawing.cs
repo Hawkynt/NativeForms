@@ -40,7 +40,7 @@ internal sealed partial class WinFormsRewriter {
       return null;
 
     var (draws, missing) = this.DrawingUse(node);
-    var uncreatable = this.UnconvertedImageCreations(node).ToList();
+    var uncreatable = this.UnconvertedImageCreations(node, draws).ToList();
     if (!draws && uncreatable.Count == 0)
       return null;
     missing.UnionWith(uncreatable);
@@ -159,17 +159,25 @@ internal sealed partial class WinFormsRewriter {
       && model.GetTypeInfo(arguments[0].Expression).Type?.SpecialType == SpecialType.System_Int32
       && model.GetTypeInfo(arguments[1].Expression).Type?.SpecialType == SpecialType.System_Int32;
 
+  /// <summary>Whether <c>new Bitmap(…)</c> is an empty bitmap of a pixel format: (width, height, format).</summary>
+  private bool IsFormattedBitmap(SeparatedSyntaxList<ArgumentSyntax> arguments)
+    => arguments.Count == 3
+      && model.GetTypeInfo(arguments[0].Expression).Type?.SpecialType == SpecialType.System_Int32
+      && model.GetTypeInfo(arguments[1].Expression).Type?.SpecialType == SpecialType.System_Int32
+      && model.GetTypeInfo(arguments[2].Expression).Type?.ToDisplayString() == "System.Drawing.Imaging.PixelFormat";
+
   /// <summary>
   /// The image constructors in the member the importer cannot turn into the package's <c>Bitmaps</c>: a toolkit image
-  /// is an interface, so such a <c>new</c> would not compile anywhere, in drawing code or not.
+  /// is an interface, so such a <c>new</c> would not compile anywhere, in drawing code or not. A bitmap of a pixel
+  /// format converts only in a member that <paramref name="draws"/>.
   /// </summary>
-  private IEnumerable<string> UnconvertedImageCreations(SyntaxNode member) {
+  private IEnumerable<string> UnconvertedImageCreations(SyntaxNode member, bool draws) {
     foreach (var creation in member.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()) {
       if (model.GetSymbolInfo(creation).Symbol is not IMethodSymbol { ContainingType: { } owner } constructor)
         continue;
       var arguments = creation.ArgumentList?.Arguments ?? default;
       var converts = owner.ToDisplayString() switch {
-        "System.Drawing.Bitmap" => this.IsEmptyBitmap(arguments) || arguments.Count > 0 && this.BitmapLoad(arguments) is not null,
+        "System.Drawing.Bitmap" => this.IsEmptyBitmap(arguments) || draws && this.IsFormattedBitmap(arguments) || arguments.Count > 0 && this.BitmapLoad(arguments) is not null,
         "System.Drawing.Icon" => this.IconLoad(arguments) is not null,
         "System.Drawing.Image" => false,
         _ => true,

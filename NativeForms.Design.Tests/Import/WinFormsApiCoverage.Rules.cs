@@ -70,6 +70,7 @@ internal static partial class WinFormsApiCoverage {
     ("System.Drawing.Font", ".ctor", ".ctor(FontFamily, float, FontStyle, GraphicsUnit, byte)", "family, point size and style kept; the unit and character set are dropped"),
     ("System.Drawing.Font", ".ctor", ".ctor(FontFamily, float, FontStyle, GraphicsUnit, byte, bool)", "family, point size and style kept; the unit and character set are dropped"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(int, int)", "in drawing code: the compatibility package's off-screen `Bitmaps.Create(width, height)`"),
+    ("System.Drawing.Bitmap", ".ctor", ".ctor(int, int, PixelFormat)", "in drawing code: the compatibility package's off-screen `Bitmaps.Create(width, height, format)`, 32-bit whatever the format"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(string)", "the compatibility package's `Bitmaps.FromFile`: the loaded image"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(string, bool)", "the compatibility package's `Bitmaps.FromFile`; colour management is not applied"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(Stream)", "the compatibility package's `Bitmaps.FromStream`: the loaded image"),

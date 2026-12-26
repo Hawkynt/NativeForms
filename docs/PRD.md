@@ -4271,6 +4271,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       every image reads `Size`, `PhysicalDimension` (pixels), `HorizontalResolution`/`VerticalResolution` (96) and a
       `Tag` kept as long as the image lives. The importer turns `new Icon(file, stream or icon[, size])` into the
       package's `Icons` (`WinFormsIconCompatTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+ direct pixel access in the compatibility package (#768, `LockBitsCompat`, `BitmapData`, `PixelFormat`,
+      `ImageLockMode`): `LockBits` copies a rectangle into an unmanaged buffer in GDI+'s layout (rows a multiple of
+      four bytes, blue-green-red-alpha) as 24-bit RGB, 32-bit RGB, ARGB or premultiplied ARGB, or into the caller's
+      buffer (`UserInputBuffer`); `UnlockBits` draws what was written onto an off-screen bitmap and frees the buffer;
+      a loaded image locks for reading only, a palette format or a rectangle outside the image throws. Every image
+      reports `Format32bppArgb`; `GetPixelFormatSize` and the `Is…PixelFormat` helpers read GDI+'s bits, and the
+      shim enums carry GDI+'s values, checked against the reference pack. The importer turns
+      `new Bitmap(width, height, format)` into `Bitmaps.Create(width, height, format)` (`WinFormsLockBitsTests`,
+      `WinFormsDrawingConversionTests`).
 - [x] GDI+ members that take or make a Win32 GDI handle are out of scope with their reason (#768, `GdiPlusMapping`):
       `Graphics.FromHdc`, `GetHdc`, `ReleaseHdc` and their `Internal` forms, `IDeviceContext`, `Brush.SetNativeBrush`,
       `Region.FromHrgn`/`GetHrgn`/`ReleaseHrgn`, `Image.FromHbitmap`, `Bitmap.GetHbitmap`/`GetHicon`/`FromHicon`/
