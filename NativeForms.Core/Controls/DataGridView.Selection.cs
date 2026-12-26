@@ -550,10 +550,10 @@ public partial class DataGridView {
       if (!first)
         builder.Append("\r\n");
       first = false;
-      if (rowHeaders)
-        builder.Append('\t'); // the row header cell, which holds no text
-
       var item = this.GetRowItem(modelIndex);
+      if (rowHeaders)
+        builder.Append(this.RowHeaderText(item)).Append('\t'); // the row header cell's value, if it has one
+
       if (this.MergedTextOf(item) is { } mergedText) {
         builder.Append(mergedText);
         continue;
@@ -631,7 +631,7 @@ public partial class DataGridView {
         builder.Append("\r\n");
       first = false;
       if (rowHeaders)
-        builder.Append('\t'); // the row header cell, which holds no text
+        builder.Append(this.RowHeaderText(item)).Append('\t'); // the row header cell's value, if it has one
 
       for (var d = columnStart; d <= columnEnd; ++d) {
         if (d > columnStart)

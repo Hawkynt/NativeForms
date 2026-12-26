@@ -761,8 +761,8 @@ public sealed partial class WinFormsMapping {
         ..Same("CellContextMenuStripChanged", "CellErrorTextChanged", "CellStyleChanged", "CellToolTipTextChanged", "RowContextMenuStripChanged"),
         SameWith("CellStateChanged", "Raised when a cell's own ReadOnly changes; a cell's selection raises SelectionChanged only."),
         Drop("CellStyleContentChanged", "A DataGridViewCellStyle is a value, so no style changes in place; a changed one is assigned whole and raises that level's style-changed event."),
-        Unsupported("ColumnHeaderCellChanged", WinFormsFallback.ConditionalCode, "The header is painted from HeaderText; there is no header cell object to change."),
-        Unsupported("RowHeaderCellChanged", WinFormsFallback.ConditionalCode, "Row headers are painted by the grid; there is no header cell object to change."),
+        SameWith("ColumnHeaderCellChanged", "Raised when a header cell is assigned whole to a column's HeaderCell, which takes its settings."),
+        SameWith("RowHeaderCellChanged", RowArgs + " Raised when a header cell is assigned whole to a row's HeaderCell, which takes its settings."),
         SameWith("RowMinimumHeightChanged", RowArgs),
         SameWith("RowDirtyStateNeeded", "Raised in VirtualMode when IsCurrentRowDirty is read; Response starts as what the grid knows."),
         SameWith("RowHeightInfoNeeded", "Raised in VirtualMode or with a DataSource while AutoSizeRowsMode is None, whenever the row is laid out; one argument instance serves every row."),
@@ -852,6 +852,7 @@ public sealed partial class WinFormsMapping {
         SameWith("DefaultCellStyle", "A value kept with the row item: the row level of the style chain, over the grid's RowStyleSelector."),
         SameWith("InheritedStyle", "The row's style, then on an alternating row AlternatingRowsDefaultCellStyle, RowsDefaultCellStyle and the grid's DefaultCellStyle; a member none of them sets is empty, as the theme supplies it."),
         SameWith("ErrorText", "Kept with the row item; it comes before the grid's RowErrorTextSelector."),
+        SameWith("HeaderCell", "A view over the row: its Value, kept with the row item, paints in the row header; one assigned whole hands its settings over."),
         SameWith("Height", "Kept with the row item, at least its MinimumHeight; the row keeps the height the user drags it to."),
         SameWith("MinimumHeight", "Kept with the row item; 4 pixels while unset, where WinForms' default is 3."),
         Drop("DividerHeight", "Rows have no divider of their own; the grid lines separate them."),
@@ -875,8 +876,8 @@ public sealed partial class WinFormsMapping {
         SameWith("ToolTipText", "The header's tip, shown while ShowCellToolTips is on; the column's TooltipSelector gives the cells theirs."),
         ..Same("Tag"),
         Drop("DividerWidth", "Columns have no divider of their own; the grid lines separate them."),
-        Unsupported("CellTemplate", WinFormsFallback.ConditionalCode, "The grid keeps no cell objects; the column's Kind and selectors stand for the template."),
-        Unsupported("HeaderCell", WinFormsFallback.ConditionalCode, "The header is painted from HeaderText; there is no header cell object."),
+        Drop("CellTemplate", "The grid keeps no cell objects: the column's Kind, which the column type gives, and its selectors stand for the template."),
+        SameWith("HeaderCell", "A view over the column: its Value is HeaderText, its ToolTipText the column's; one assigned whole hands its settings over."),
       ],
     },
     Map("DataGridViewTextBoxColumn", "DataGridViewColumn", "DataGridViewColumn") with {
@@ -951,6 +952,34 @@ public sealed partial class WinFormsMapping {
         SameWith("ErrorText", "Kept with the row item and the column; it comes before the column's ErrorTextSelector."),
         SameWith("ToolTipText", "Kept with the row item and the column; it comes before the column's TooltipSelector."),
         SameWith("ReadOnly", "Setting it sets the cell's own; reading it also reads true in a read-only grid, column or row, as in WinForms."),
+      ],
+    },
+    // Not components: the header cells DataGridViewColumn.HeaderCell and DataGridViewRow.HeaderCell hand out, views over
+    // the column and the row (#715). They are not grid cells in NativeForms, so they list what they keep themselves.
+    Base("DataGridViewHeaderCell", "DataGridViewCell", null) with {
+      Properties = [
+        ..Same("ColumnIndex", "DataGridView", "FormattedValue", "OwningColumn", "OwningRow", "RowIndex", "Tag", "ToolTipText"),
+        SameWith("ContextMenuStrip", "A right-click on the header starts CellContextMenuStripNeeded from it; the column's or row's menu, then the grid's, follow."),
+        SameWith("ReadOnly", "Always true; setting it throws InvalidOperationException."),
+        Drop("ValueType", "A header holds its caption as is; nothing converts to a value type."),
+      ],
+    },
+    Map("DataGridViewColumnHeaderCell", "DataGridViewHeaderCell", "DataGridViewColumnHeaderCell") with {
+      Properties = [
+        SameWith("Value", "The column's HeaderText."),
+        SameWith("Style", "The header's own, over the grid's ColumnHeaderDefaultCellStyle; a value, so assign a changed copy."),
+        SameWith("InheritedStyle", "The header's own style, then the grid's ColumnHeaderDefaultCellStyle and DefaultCellStyle."),
+        Enum("SortGlyphDirection") with { Note = "Follows the grid's sort unless code sets it; the next sort clears what code set." },
+        Drop("ErrorText", "A column header shows no error glyph."),
+      ],
+    },
+    Map("DataGridViewRowHeaderCell", "DataGridViewHeaderCell", "DataGridViewRowHeaderCell") with {
+      Properties = [
+        SameWith("ErrorText", "The row's ErrorText."),
+        SameWith("Value", "Kept with the row item and painted as text beside the current-row marker."),
+        SameWith("ToolTipText", "Shown while ShowCellToolTips is on; the row's error text comes first while ShowRowErrors is on."),
+        SameWith("Style", "The header's own, over the grid's RowHeaderDefaultCellStyle; a value, so assign a changed copy."),
+        SameWith("InheritedStyle", "The header's own style, then the grid's RowHeaderDefaultCellStyle and DefaultCellStyle."),
       ],
     },
     // Not a component: the value the style properties above take. A value type in NativeForms, so the importer

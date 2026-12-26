@@ -175,7 +175,7 @@ public partial class DataGridView {
   /// <summary>Raises <see cref="CellPainting"/> for a row header cell, then paints it unless the handler did.</summary>
   private void PaintRowHeaderThroughEvent(IGraphics g, object? item, int modelIndex, Rectangle bounds) {
     var e = this.Pipeline.CellPainting ??= new(this);
-    e.Reset(g, bounds, -1, modelIndex, this.RowStates(this.IsRowSelected(modelIndex), modelIndex), this.RowHeaderDefaultCellStyle);
+    e.Reset(g, bounds, -1, modelIndex, this.RowStates(this.IsRowSelected(modelIndex), modelIndex), this.RowHeaderStyleOf(item));
     (e.Column, e.Item, e.CellSelected) = (null, item, false);
     this.RaiseCellPainting(e);
   }
@@ -192,7 +192,7 @@ public partial class DataGridView {
   /// <summary>The value or the shown value of the cell a <see cref="CellPainting"/> handler asks about.</summary>
   internal object? PaintingValue(DataGridViewCellPaintingEventArgs e, bool formatted)
       => e.RowIndex < 0 ? e.Column?.HeaderText
-          : e.Column is not { } column ? null
+          : e.Column is not { } column ? this.RowHeaderText(e.Item)
           : formatted ? this.GetDisplayText(column, e.Item, e.RowIndex)
           : this.CellValue(column, e.Item);
 

@@ -90,6 +90,13 @@ public sealed class DataGridViewRow : IEquatable<DataGridViewRow> {
     set => this.DataGridView.SetRowViewMinimumHeight(this.Index, value);
   }
 
+  /// <summary>The row's header cell, a view over the row: its <see cref="DataGridViewRowHeaderCell.Value"/> paints in
+  /// the row header. Assigning a header cell made on its own takes its settings.</summary>
+  public DataGridViewRowHeaderCell HeaderCell {
+    get => this.DataGridView.GetRowViewHeaderCell(this.Index);
+    set => this.DataGridView.SetRowViewHeaderCell(this.Index, value);
+  }
+
   /// <summary>The menu a right-click on the row opens when its cell gives none: <see cref="DataGridView.RowContextMenuStripNeeded"/>
   /// starts from it, and without one the column's and the grid's menu follow. Kept with the row item.</summary>
   public ContextMenuStrip? ContextMenuStrip {

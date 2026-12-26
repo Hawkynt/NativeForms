@@ -184,7 +184,10 @@ public partial class DataGridView {
     if (!this.CellAt(location, out var columnIndex, out var rowIndex, out _))
       return this.ContextMenuStrip;
 
-    var menu = rowIndex >= 0 && columnIndex >= 0 ? this.GetCellViewContextMenuStrip(columnIndex, rowIndex) : null;
+    var menu = rowIndex >= 0 && columnIndex >= 0 ? this.GetCellViewContextMenuStrip(columnIndex, rowIndex)
+        : columnIndex >= 0 ? _columns[columnIndex].HeaderContextMenuStrip
+        : rowIndex >= 0 ? this.GetRowHeaderContextMenuStrip(rowIndex)
+        : null;
     if (this.GetHandler(_cellContextMenuStripNeededEvent) is EventHandler<DataGridViewCellContextMenuStripNeededEventArgs> cellHandler) {
       var e = new DataGridViewCellContextMenuStripNeededEventArgs(columnIndex, rowIndex) { ContextMenuStrip = menu };
       cellHandler(this, e);
