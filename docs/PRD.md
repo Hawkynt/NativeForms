@@ -3848,6 +3848,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         slots, reads it back and repaints when it changes; the importer maps it there (`this.` for an implicit
         receiver). No backend shapes the control by it yet (documented in `docs/controls/control.md`), and
         `RegionChanged` stays dropped (`ControlRegionCompatTests`, `WinFormsControlRegionTests`).
+  - [x] `ProcessCmdKey(ref Message, Keys)` and `ProcessDialogKey(Keys)` (named in #435): the form's key chain runs
+        `PreviewKeyDown`, then `ProcessCmdKey` up the parent chain (a `WM_KEYDOWN`/`WM_SYSKEYDOWN` of the key code),
+        `IsInputKey`, `ProcessDialogKey` up the chain, then menu shortcuts and its own navigation, as WinForms orders
+        them; where the chain runs (owner-drawn controls, `TextBox`, radio buttons) on every backend, documented for
+        native widgets that keep their keys (`ProcessCmdKeyTests`, `WinFormsKeyPreprocessingTests`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

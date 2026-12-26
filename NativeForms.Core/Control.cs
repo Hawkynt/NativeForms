@@ -588,17 +588,53 @@ public abstract partial class Control : IWin32Window {
   /// </summary>
   protected virtual bool IsInputKey(Keys keyData) => false;
 
-  /// <summary>Routes the form's dialog-key chain to <see cref="PreviewKeyDown"/>, then to the protected
-  /// <see cref="IsInputKey"/> hook.</summary>
-  internal bool WantsInputKey(Keys keyData) {
-    if (_pointer?.PreviewKeyDown is { } preview) {
-      var e = new PreviewKeyDownEventArgs(keyData);
-      preview(this, e);
-      if (e.IsInputKey)
-        return true;
+  /// <summary>Whether the control takes the key as input: a <see cref="PreviewKeyDown"/> handler claims it, or <see cref="IsInputKey"/> does.</summary>
+  internal bool WantsInputKey(Keys keyData) => this.PreviewClaimsKey(keyData) || this.IsInputKey(keyData);
+
+  /// <summary>Whether a <see cref="PreviewKeyDown"/> handler claims the key as input, ahead of every key preprocessing.</summary>
+  internal bool PreviewClaimsKey(Keys keyData) {
+    if (_pointer?.PreviewKeyDown is not { } preview)
+      return false;
+
+    var e = new PreviewKeyDownEventArgs(keyData);
+    preview(this, e);
+    return e.IsInputKey;
+  }
+
+  /// <summary>
+  /// Processes a command key before the control sees it, as <c>System.Windows.Forms.Control.ProcessCmdKey</c>:
+  /// the form's key chain calls it on the focused control for a key that went down, and <see langword="true"/>
+  /// consumes the key (no dialog key, menu shortcut, <see cref="KeyDown"/> or own handling follows). The base
+  /// asks the <see cref="Parent"/>, so an override on a container or the form sees its children's keys; return
+  /// <c>base.ProcessCmdKey(ref msg, keyData)</c> for a key it does not handle. The menu shortcuts run after the
+  /// chain declined the key. <paramref name="msg"/> is a <c>WM_KEYDOWN</c> (<c>WM_SYSKEYDOWN</c> with Alt) for the
+  /// key code.
+  /// </summary>
+  /// <remarks>
+  /// It runs where the form's key chain runs: for owner-drawn controls, a <see cref="TextBox"/> and a radio button
+  /// on every backend; a native widget that keeps its keys (a native button or list) does not ask.
+  /// </remarks>
+  protected virtual bool ProcessCmdKey(ref Message msg, Keys keyData) => this.Parent is { } parent && parent.ProcessCmdKey(ref msg, keyData);
+
+  /// <summary>
+  /// Processes a dialog key, as <c>System.Windows.Forms.Control.ProcessDialogKey</c>: after <see cref="ProcessCmdKey"/>
+  /// declined the key and <see cref="IsInputKey"/> did not claim it, before the form's own navigation (Tab, the
+  /// arrows of a radio group, Enter, Escape, F1, F10). <see langword="true"/> consumes the key. The base asks the
+  /// <see cref="Parent"/>.
+  /// </summary>
+  protected virtual bool ProcessDialogKey(Keys keyData) => this.Parent is { } parent && parent.ProcessDialogKey(keyData);
+
+  /// <summary>The <see cref="ProcessCmdKey"/> and <see cref="ProcessDialogKey(Keys)"/> chain of the form's key processing,
+  /// for a key that went down on this control; <see langword="true"/> when one consumed it.</summary>
+  internal bool PreprocessKey(Keys keyData, out bool claimedAsInput) {
+    var message = Message.Create(this.Handle, (keyData & Keys.Alt) != 0 ? 0x0104 : 0x0100, (nint)(int)(keyData & Keys.KeyCode), 0);
+    if (this.ProcessCmdKey(ref message, keyData)) {
+      claimedAsInput = false;
+      return true;
     }
 
-    return this.IsInputKey(keyData);
+    claimedAsInput = this.IsInputKey(keyData);
+    return !claimedAsInput && this.ProcessDialogKey(keyData);
   }
 
   /// <summary>Whether this control is an ancestor of <paramref name="descendant"/>.</summary>
