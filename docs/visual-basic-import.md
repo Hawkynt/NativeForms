@@ -110,7 +110,9 @@ not while a debugger is attached), `StartupNextInstance` in the running instance
 is started again (the second start hands over its command line through a named pipe; `e.BringToForeground`
 restores and activates the main form) and `NetworkAvailabilityChanged` on the UI thread, with
 `CommandLineArgs` and `MainForm`. Their event arguments, which only the Windows `Microsoft.VisualBasic.Forms`
-assembly has, are declared in `My` beside it. A project whose
+assembly has, are declared in `My` beside it. `ShutdownMode` `AfterAllFormsClose` becomes an `ApplicationContext`
+in `Program.cs` that, when the main form closes, makes another open form the main form, so the application ends
+with its last form as the framework's own context did. A project whose
 `StartupObject` names a form gets the `Main` Visual Basic generated for it. `My Project/AssemblyInfo.vb`
 converts like any other file.
 

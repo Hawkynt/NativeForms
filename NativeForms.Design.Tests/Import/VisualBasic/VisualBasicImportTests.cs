@@ -1,3 +1,7 @@
+using System.Reflection;
+using Hawkynt.NativeForms.Backends;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using System.Xml.Linq;
 
 namespace Hawkynt.NativeForms.Design.Tests;
@@ -186,6 +190,99 @@ internal sealed class VisualBasicImportTests : ImportFixture {
       Assert.That(result.Report.Items.Single(i => i.Item == "Application framework events").Detail,
         Does.Contain("Startup").And.Contain("Shutdown").And.Contain("UnhandledException").And.Contain("StartupNextInstance").And.Contain("NetworkAvailabilityChanged"));
     });
+  }
+
+  [TestCase(false)]
+  [TestCase(true)]
+  public async Task Given_ShutdownMode_AfterAllFormsClose_Then_the_program_runs_a_context_that_ends_with_the_last_form(bool singleInstance) {
+    this.WriteFrameworkProject(shutdownMode: 1, singleInstance: singleInstance);
+
+    var result = await this.Import("Names.vbproj");
+
+    var program = this.Read("Program.cs");
+    Assert.Multiple(() => {
+      Assert.That(program, Does.Contain("Application.Run(new AllFormsContext(" + (singleInstance ? "main" : "new global::Names.Form1()") + "));"), program);
+      Assert.That(program, Does.Contain("class AllFormsContext : ApplicationContext").And.Contain("protected override void OnMainFormClosed(object sender, EventArgs e)"));
+      Assert.That(result.Report.Items.Single(i => i.Item == "ShutdownMode").Outcome, Is.EqualTo(MigrationOutcome.Adjusted));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.File + ": " + i.Item + " " + i.Detail), Is.Empty);
+    });
+    this.CompileProgram();
+  }
+
+  [TestCase(false)]
+  [TestCase(true)]
+  public async Task Given_ShutdownMode_AfterAllFormsClose_When_the_main_form_closes_Then_the_loop_ends_with_the_last_open_form(bool anotherOpen) {
+    this.WriteFrameworkProject(shutdownMode: 1);
+    await this.Import("Names.vbproj");
+    var main = this.CompileProgram().GetType("Names.Program")!.GetMethod("Main", BindingFlags.Static | BindingFlags.NonPublic)!;
+
+    var events = new List<string>();
+    var backend = new LoopBackend();
+    backend.RunAction = () => {
+      var form = Application.OpenForms.Cast<Form>().Single(f => f.Name == "Form1");
+      var other = new Form { Name = "Other" };
+      if (anotherOpen)
+        other.Show();
+      form.Close();
+      events.Add(backend.DidQuit ? "ended with the main form" : "running after the main form");
+      if (!anotherOpen)
+        return;
+      other.Close();
+      events.Add(backend.DidQuit ? "ended with the last form" : "running after the last form");
+    };
+    BackendRegistry.Clear();
+    BackendRegistry.Register(backend);
+    try {
+      main.Invoke(null, main.GetParameters().Length == 0 ? null : [Array.Empty<string>()]);
+    } finally {
+      BackendRegistry.Clear();
+    }
+
+    Assert.That(events, Is.EqualTo(anotherOpen
+      ? (string[])["running after the main form", "ended with the last form"]
+      : (string[])["ended with the main form"]));
+  }
+
+  /// <summary>A WinForms Visual Basic project with the application framework, Form1 as its main form.</summary>
+  private void WriteFrameworkProject(int shutdownMode = 0, bool singleInstance = false) {
+    this.Write("Names.vbproj", """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <TargetFramework>net8.0-windows</TargetFramework>
+          <StartupObject>Sub Main</StartupObject>
+          <UseWindowsForms>true</UseWindowsForms>
+          <MyType>WindowsForms</MyType>
+        </PropertyGroup>
+        <ItemGroup>
+          <Import Include="System.Drawing" />
+          <Import Include="System.Windows.Forms" />
+        </ItemGroup>
+      </Project>
+      """);
+    this.Write("Form1.vb", FormCode);
+    this.Write("Form1.Designer.vb", FormDesigner);
+    this.Write("Form1.resx", "<root/>");
+    this.Write("My Project/Application.myapp", MyApp.Replace("<ShutdownMode>0</ShutdownMode>", $"<ShutdownMode>{shutdownMode}</ShutdownMode>")
+      .Replace("<SingleInstance>false</SingleInstance>", $"<SingleInstance>{(singleInstance ? "true" : "false")}</SingleInstance>"));
+    this.Write("My Project/Application.Designer.vb", "Namespace My\nPartial Friend Class MyApplication\nEnd Class\nEnd Namespace");
+  }
+
+  /// <summary>
+  /// Compiles the converted C# against the toolkit and loads it. The program's registrations of the platform
+  /// backends are left out: the test registers the backend the program runs on.
+  /// </summary>
+  private Assembly CompileProgram() {
+    var sources = Directory.GetFiles(this.Output, "*.cs", SearchOption.AllDirectories)
+      .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar))
+      .Select(f => CSharpSyntaxTree.ParseText(string.Join("\n", File.ReadAllLines(f).Where(l => !l.Contains("BackendRegistry.Register("))), path: f));
+    var compilation = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(sources)
+      .WithAssemblyName("Converted" + Guid.NewGuid().ToString("N"))
+      .WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+    using var image = new MemoryStream();
+    var emitted = compilation.Emit(image);
+    Assert.That(emitted.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error), Is.Empty, () => this.Read("Program.cs"));
+    return Assembly.Load(image.ToArray());
   }
 
   [Test]

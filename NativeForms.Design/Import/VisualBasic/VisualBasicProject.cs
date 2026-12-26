@@ -384,7 +384,7 @@ internal sealed class VisualBasicProject {
     }
     if (hosted) {
       w.Line("application.Watch(main);");
-      w.Line("Application.Run(main);");
+      w.Line("Application.Run(" + RunTarget(framework, "main") + ");");
       w.Line("application.OnShutdown();");
       w.Close();
       w.Open("catch (Exception exception)");
@@ -399,11 +399,13 @@ internal sealed class VisualBasicProject {
         w.Line("return;");
         w.Close();
       }
-      w.Line("Application.Run(" + main + ");");
+      w.Line("Application.Run(" + RunTarget(framework, main) + ");");
     }
     if (framework?.SaveSettings == true && File.Exists(Path.Combine(_folder, "My Project", "Settings.settings")))
       w.Line(model.SettingsClass + ".Default.Save();");
     w.Close();
+    if (framework?.ShutdownMode == AfterAllFormsClose)
+      AllFormsContext(w);
     w.Close();
     if (hosted) {
       w.BlankLine();
@@ -414,8 +416,11 @@ internal sealed class VisualBasicProject {
 
     if (framework is not null) {
       this.Report(_path, 0, "Application framework", MigrationOutcome.Adjusted, "Program.cs starts " + form.Name + " as the Visual Basic application framework did.");
-      if (framework.ShutdownMode != 0)
-        this.Report(_path, 0, "ShutdownMode", MigrationOutcome.NeedsAttention, "The application now ends when the main form closes, not when the last form closes.");
+      if (framework.ShutdownMode == AfterAllFormsClose)
+        this.Report(_path, 0, "ShutdownMode", MigrationOutcome.Adjusted,
+          "Program.cs runs an ApplicationContext that, when the main form closes, makes another open form the main form, so the application ends when its last form closes, as ShutdownMode AfterAllFormsClose did.");
+      else if (framework.ShutdownMode != 0)
+        this.Report(_path, 0, "ShutdownMode", MigrationOutcome.NeedsAttention, "The application now ends when the main form closes.");
       if (framework.SingleInstance)
         this.Report(_path, 0, "SingleInstance", MigrationOutcome.Adjusted,
           "A second start hands its command line to the running instance through a named pipe and ends; the running instance raises StartupNextInstance and comes to the front.");
@@ -425,6 +430,37 @@ internal sealed class VisualBasicProject {
     } else
       this.Report(_path, 0, "StartupObject", MigrationOutcome.Adjusted, "Program.cs starts " + form.Name + "; Visual Basic generated this entry point.");
     return w.ToString();
+  }
+
+  /// <summary><c>ShutdownMode.AfterAllFormsClose</c> in <c>Application.myapp</c>.</summary>
+  private const int AfterAllFormsClose = 1;
+
+  /// <summary>What <c>Application.Run</c> gets: the main form, or under AfterAllFormsClose the context around it.</summary>
+  private static string RunTarget(Framework? framework, string main)
+    => framework?.ShutdownMode == AfterAllFormsClose ? "new AllFormsContext(" + main + ")" : main;
+
+  /// <summary>
+  /// The context the application framework ran under AfterAllFormsClose, ported from
+  /// <c>WindowsFormsApplicationBase.WinFormsAppContext.OnMainFormClosed</c> (dotnet/winforms, MIT): when the main form
+  /// closes, another open form becomes the main form, and the application ends with the last one. The closing form is
+  /// skipped, as it may still be listed while it closes.
+  /// </summary>
+  private static void AllFormsContext(CSharpWriter w) {
+    w.BlankLine();
+    w.Line("/// <summary>Keeps the application running until its last form closes, as ShutdownMode AfterAllFormsClose did.</summary>");
+    w.Open("private sealed class AllFormsContext : ApplicationContext");
+    w.Line("internal AllFormsContext(Form main) : base(main) { }");
+    w.BlankLine();
+    w.Open("protected override void OnMainFormClosed(object sender, EventArgs e)");
+    w.Open("foreach (Form form in Application.OpenForms)");
+    w.Open("if (!ReferenceEquals(form, sender))");
+    w.Line("this.MainForm = form;");
+    w.Line("return;");
+    w.Close();
+    w.Close();
+    w.Line("base.OnMainFormClosed(sender, e);");
+    w.Close();
+    w.Close();
   }
 
   /// <summary>The events of the application framework, in the order the framework documents them.</summary>
