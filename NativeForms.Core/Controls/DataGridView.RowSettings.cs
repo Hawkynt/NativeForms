@@ -187,6 +187,16 @@ public partial class DataGridView {
     this.RowExtrasAt(rowIndex).Tag = tag;
   }
 
+  /// <summary>A row's style through the chain WinForms' <c>InheritedStyle</c> walks: the row levels, then the grid's style.</summary>
+  internal DataGridViewCellStyle GetRowViewInheritedStyle(int rowIndex) => this.InheritedRowLevel(rowIndex).InheritFrom(this.DefaultCellStyle);
+
+  /// <summary>The row level of a row by index, the new row's own style included.</summary>
+  private DataGridViewCellStyle InheritedRowLevel(int rowIndex) {
+    var item = this.RowItemOrNull(rowIndex);
+    var row = this.RowLevelStyle(item, this.IsAlternateModelRow(rowIndex));
+    return item is null && this.RowExtrasOrNull(rowIndex) is { Style.IsEmpty: false } own ? own.Style.InheritFrom(row) : row;
+  }
+
   internal DataGridViewCellStyle GetRowViewStyle(int rowIndex) => this.RowExtrasOrNull(rowIndex)?.Style ?? default;
 
   internal void SetRowViewStyle(int rowIndex, DataGridViewCellStyle style) {
