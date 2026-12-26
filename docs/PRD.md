@@ -3642,6 +3642,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       never left changing a copy (`WinFormsCellStyleMutationTests`).
 - [x] Grid cell style `DataSourceNullValue` (#715) carries over, in the designer's style initializers and on the canvas
       (`WinFormsCellStyleImportTests`).
+- [x] Grid editing controls (#715): `DataGridViewTextBoxEditingControl` and its editing members carry over, and so does an
+      `EditingControlShowing` handler; one that looks for a `DataGridViewComboBoxEditingControl` is kept under
+      `#if WINFORMS_ORIGINAL`, as a combo cell picks in a popup (`WinFormsCellStyleImportTests`,
+      `WinFormsMappingTests.Given_TheGridsTextBoxEditingControl…`).
 - [x] Grid row heights and dirty state (#715): a row's `MinimumHeight`, `RowMinimumHeightChanged`, the virtual and bound
       grids' `RowHeightInfoNeeded`/`RowHeightInfoPushed` and `RowDirtyStateNeeded` carry over
       (`WinFormsMappingTests.Given_AGridsColumnAndRowChangedEvents…`, `…Given_ACellsAndARowsOwnSettings…`).

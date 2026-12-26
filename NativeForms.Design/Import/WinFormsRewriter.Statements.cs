@@ -22,8 +22,10 @@ internal sealed partial class WinFormsRewriter {
         && node.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(a => a.Name.Identifier.ValueText == "Graphics"
           && a.Expression is IdentifierNameSyntax { Identifier.ValueText: var paintOwner } && paintOwner == paintName))
       return this.KeepOriginal(node, node.Identifier.ValueText, "Port the GDI+ drawing on the grid paint event's Graphics to the NativeForms graphics interface.");
-    if (node.ParameterList.Parameters.Any(p => p.Type is { } type && this.SourceType(type) is Forms + ".DataGridViewEditingControlShowingEventArgs"))
-      return this.KeepOriginal(node, node.Identifier.ValueText, "This grid event uses WinForms-specific cell or editor objects.");
+    // A text cell's editor carries over (#715); a combo box cell picks in a popup and hosts no editing control.
+    if (node.ParameterList.Parameters.Any(p => p.Type is { } type && this.SourceType(type) is Forms + ".DataGridViewEditingControlShowingEventArgs")
+        && node.DescendantNodes().OfType<TypeSyntax>().Any(t => this.SourceType(t) is Forms + ".DataGridViewComboBoxEditingControl"))
+      return this.KeepOriginal(node, node.Identifier.ValueText, "A combo box cell picks in a popup list and hosts no DataGridViewComboBoxEditingControl; react to CellValueChanged instead.");
     if (designer && DisposeOverride(node)) {
       this.Record(node, "Dispose", "Run the component cleanup when the form closes or the user control loses its handle.");
       var body = node.Body ?? Block();
