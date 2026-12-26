@@ -424,17 +424,20 @@ public partial class ListView : OwnerDrawnControl {
     }
   }
 
-  /// <summary>The selected row indices, sorted ascending. Empty for none.</summary>
-  public IReadOnlyList<int> SelectedIndices => _selectedIndices;
+  /// <summary>
+  /// The selected row indices, sorted ascending, as WinForms' <c>SelectedIndices</c>: <c>Add</c> and <c>Remove</c>
+  /// select and deselect a row, <c>Clear</c> deselects every one. Empty for none.
+  /// </summary>
+  public SelectedIndexCollection SelectedIndices => this.SelectedItems.Indices;
 
-  /// <summary>The selected items, in index order. A live view over <see cref="SelectedIndices"/>.</summary>
-  public IReadOnlyList<ListViewItem> SelectedItems => field ??= new SelectedItemList(this);
+  /// <summary>The selected items, in index order, as WinForms' <c>SelectedItems</c>. A live view over <see cref="SelectedIndices"/>.</summary>
+  public SelectedListViewItemCollection SelectedItems => field ??= new(this);
 
   /// <summary>The checked item indices, sorted ascending. A live view over the items' check states.</summary>
-  public IReadOnlyList<int> CheckedIndices => field ??= new CheckedIndexList(this);
+  public CheckedIndexCollection CheckedIndices => field ??= new(this);
 
   /// <summary>The checked items, in index order. A live view over the items' check states.</summary>
-  public IReadOnlyList<ListViewItem> CheckedItems => field ??= new CheckedItemList(this);
+  public CheckedListViewItemCollection CheckedItems => field ??= new(this);
 
   /// <summary>The first selected item, or <see langword="null"/>.</summary>
   public ListViewItem? SelectedItem {
@@ -1148,15 +1151,7 @@ public partial class ListView : OwnerDrawnControl {
       return;
     }
 
-    if (value) {
-      _focusedIndex = index;
-      _anchorIndex = index;
-      if (!this.MultiSelect)
-        this.FinishSelectionGesture(this.SelectOnlyCore(index));
-      else if (!this.IsSelected(index))
-        this.FinishSelectionGesture(this.ToggleCore(index));
-    } else if (this.IsSelected(index))
-      this.FinishSelectionGesture(this.ToggleCore(index));
+    this.SetIndexSelected(index, value);
   }
 
   // --- Checkboxes ------------------------------------------------------------------------------
@@ -2134,68 +2129,5 @@ public partial class ListView : OwnerDrawnControl {
       var slot = this.StateSlotSize;
       this.PaintStateGlyph(g, theme, item, new(cellX + _CellPad, y + _CellPad, slot.Width, slot.Height));
     }
-  }
-
-  /// <summary>A live, sorted view of the indices whose item is checked.</summary>
-  private sealed class CheckedIndexList(ListView owner) : IReadOnlyList<int> {
-    public int Count {
-      get {
-        var count = 0;
-        var items = owner.Items;
-        for (var i = 0; i < items.Count; ++i)
-          if (items[i].Checked)
-            ++count;
-
-        return count;
-      }
-    }
-
-    public int this[int index] {
-      get {
-        var items = owner.Items;
-        for (var i = 0; i < items.Count; ++i)
-          if (items[i].Checked && index-- == 0)
-            return i;
-
-        throw new ArgumentOutOfRangeException(nameof(index));
-      }
-    }
-
-    public IEnumerator<int> GetEnumerator() {
-      for (var i = 0; i < owner.Items.Count; ++i)
-        if (owner.Items[i].Checked)
-          yield return i;
-    }
-
-    IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
-  }
-
-  /// <summary>A live view of the checked items, in index order.</summary>
-  private sealed class CheckedItemList(ListView owner) : IReadOnlyList<ListViewItem> {
-    public int Count => owner.CheckedIndices.Count;
-
-    public ListViewItem this[int index] => owner.Items[owner.CheckedIndices[index]];
-
-    public IEnumerator<ListViewItem> GetEnumerator() {
-      for (var i = 0; i < owner.Items.Count; ++i)
-        if (owner.Items[i].Checked)
-          yield return owner.Items[i];
-    }
-
-    IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
-  }
-
-  /// <summary>A live, allocation-free mapping of the selected indices onto their items.</summary>
-  private sealed class SelectedItemList(ListView owner) : IReadOnlyList<ListViewItem> {
-    public int Count => owner._selectedIndices.Count;
-
-    public ListViewItem this[int index] => owner.Items[owner._selectedIndices[index]];
-
-    public IEnumerator<ListViewItem> GetEnumerator() {
-      for (var i = 0; i < owner._selectedIndices.Count; ++i)
-        yield return owner.Items[owner._selectedIndices[i]];
-    }
-
-    IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
   }
 }

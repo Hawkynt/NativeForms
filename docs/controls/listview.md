@@ -55,8 +55,8 @@ Inherits the common members of [`Control`](control.md).
 | `BackgroundImageTiled` | `bool` | `false` | WinForms' switch over the layout: `true` is `BackgroundImageLayout = Tile`, `false` is `None`; it reads `true` while the layout is `Tile`. |
 | `BorderStyle` | `BorderStyle` | `Fixed3D` | The frame: `None`, or the themed border (`FixedSingle` and `Fixed3D` draw the same one). |
 | `CheckBoxes` | `bool` | `false` | Whether every item shows a themed check box; see `ListViewItem.Checked`. |
-| `CheckedIndices` | `IReadOnlyList<int>` | (live) | The indices of the currently checked items — a live view backed by the item states. |
-| `CheckedItems` | `IReadOnlyList<ListViewItem>` | (live) | The currently checked items — a live view over [`CheckedIndices`](listview.md). |
+| `CheckedIndices` | `CheckedIndexCollection` | (live) | The indices of the currently checked items — a live view backed by the item states, with WinForms' `Contains`, `IndexOf` and `CopyTo`; read-only. |
+| `CheckedItems` | `CheckedListViewItemCollection` | (live) | The currently checked items — a live view over [`CheckedIndices`](listview.md), with `Contains`, `IndexOf`, `CopyTo` and the keyed `this[string]`/`IndexOfKey`/`ContainsKey` (item `Name`, ignoring case); read-only. |
 | `Columns` | `ObservableList<ColumnHeader>` | empty | The columns for Details view. Mutating the collection repaints the control. |
 | `FocusedIndex` | `int` (get) | `-1` | The caret item keyboard navigation operates on, `-1` before any interaction. |
 | `FocusedItem` | `ListViewItem?` | `null` | The item at `FocusedIndex`; setting an item of this list moves the caret there without changing the selection. |
@@ -80,9 +80,9 @@ Inherits the common members of [`Control`](control.md).
 | `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, columns, icons, the label editor and the scroll bar run from the right. See [right-to-left layout](control.md#right-to-left). |
 | `Scrollable` | `bool` | `true` | Whether the list scrolls; off, no scroll bar shows and the wheel does nothing. |
 | `SelectedIndex` | `int` | `-1` | The first selected index, `-1` for none. Setting it replaces the whole selection and scrolls the item into view; out-of-range values coerce to `-1`. |
-| `SelectedIndices` | `IReadOnlyList<int>` (get) | empty | The selected indices, always sorted ascending. |
+| `SelectedIndices` | `SelectedIndexCollection` (get) | empty | The selected indices, always sorted ascending. As in WinForms, `Add(index)` selects a row (alone without `MultiSelect`), `Remove(index)` deselects it and `Clear()` deselects all, each raising `SelectedIndexChanged`; `Contains`, `IndexOf` and `CopyTo` answer as WinForms'. |
 | `SelectedItem` | `ListViewItem?` | `null` | The first selected item; setting selects it alone (by `IndexOf`). |
-| `SelectedItems` | `IReadOnlyList<ListViewItem>` (get) | empty | The selected items in index order — a live, allocation-free view over `SelectedIndices`. |
+| `SelectedItems` | `SelectedListViewItemCollection` (get) | empty | The selected items in index order — a live, allocation-free view over `SelectedIndices`, with `Contains`, `IndexOf`, `CopyTo`, the keyed `this[string]`/`IndexOfKey`/`ContainsKey` and `Clear()` (deselects all); otherwise read-only. |
 | `ShowColumnHeaders` | `bool` | `true` | Whether the header row is shown (Details view only); the same switch as `HeaderStyle != None`. |
 | `ShowGroups` | `bool` | `true` | Whether items render under their group's header section — in every view except `List`, like the classic control. No effect while `Groups` is empty. |
 | `ShowItemToolTips` | `bool` | `false` | Whether resting on an item shows its `ListViewItem.ToolTipText`. |
