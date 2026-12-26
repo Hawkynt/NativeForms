@@ -37,7 +37,7 @@ internal sealed class ApplicationExitTests {
     Assert.That(events, Is.EqualTo((string[])[
       "main closing ApplicationExitCall", "tool closing ApplicationExitCall",
       "main closed ApplicationExitCall", "tool closed ApplicationExitCall"]));
-    Assert.That(Application.OpenForms, Is.Empty);
+    Assert.That(Application.OpenForms, Has.No.Member(main).And.No.Member(tool));
     Assert.That(main.IsHandleCreated, Is.False, "a closed form releases its native peers, as after the user closed it");
     Assert.That(backend.DidQuit, Is.True);
   }
@@ -100,6 +100,30 @@ internal sealed class ApplicationExitTests {
     Application.Run(main, backend);
 
     Assert.That(events, Is.EqualTo((string[])["main closing ApplicationExitCall", "main closed ApplicationExitCall"]));
+  }
+
+  [Test]
+  public void Given_a_form_left_open_on_another_backend_that_cancels_When_Exit_is_called_Then_only_the_running_loop_ends() {
+    // A form a finished loop left open belongs to no running loop; its veto must not keep this one going for ever.
+    var events = new List<string>();
+    var finished = new HeadlessBackend();
+    var stale = Recording("stale", events, cancel: true);
+    finished.RunAction = () => { };
+    Application.Run(stale, finished);
+    var backend = new HeadlessBackend();
+    var main = Recording("main", events);
+    backend.RunAction = Application.Exit;
+
+    Application.Run(main, backend);
+
+    Assert.Multiple(() => {
+      Assert.That(events, Is.EqualTo((string[])["main closing ApplicationExitCall", "main closed ApplicationExitCall"]));
+      Assert.That(backend.DidQuit, Is.True);
+      Assert.That(((HeadlessWindowPeer)stale.WindowPeer!).Shown, Is.True, "the other loop's form stays as it was");
+    });
+
+    stale.FormClosing += (_, closing) => closing.Cancel = false;
+    stale.Close();
   }
 
   [Test]

@@ -236,7 +236,8 @@ public static partial class Application {
   private static void OnSystemThemeChanged(object? sender, EventArgs e) => SystemThemeChanged?.Invoke(null, EventArgs.Empty);
 
   /// <summary>
-  /// Closes the open forms and ends the running message loop, as Windows Forms does: every open form first hears
+  /// Closes the open forms and ends the running message loop, as Windows Forms does: every form open on the running
+  /// loop's backend first hears
   /// <see cref="Form.FormClosing"/> with <see cref="CloseReason.ApplicationExitCall"/>; one cancel keeps them all
   /// open and the loop running. Otherwise every form closes (<see cref="Form.FormClosed"/>) and the loop ends.
   /// </summary>
@@ -254,7 +255,14 @@ public static partial class Application {
 
     _exiting = true;
     try {
-      Form[] forms = [.. Form.OpenWindows()];
+      // Only the forms of the running loop: one a finished loop (or another backend) left open is not part of
+      // this application run, and its veto would keep this loop going for ever.
+      var open = Form.OpenWindows();
+      var forms = new List<Form>(open.Count);
+      foreach (var form in open)
+        if (ReferenceEquals(form.Backend, backend))
+          forms.Add(form);
+
       foreach (var form in forms)
         if (form.VetoesExit()) {
           if (e is not null)

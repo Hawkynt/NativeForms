@@ -426,6 +426,7 @@ strategy (may differ per platform; note exceptions inline).
       `FormClosing` with `CloseReason.ApplicationExitCall` (an MDI container's children first, with
       `MdiFormClosing`); one cancel keeps them all open and the loop running, and `Exit(CancelEventArgs)`
       tells the caller. Otherwise every form closes (`FormClosed` with the same reason) and the loop ends.
+      Only the forms of the running loop's backend take part: one a finished loop left open cannot veto.
 - [x] Unhandled UI-thread exceptions (#609): an exception escaping an event handler the loop dispatched
       (a form's `Load` or `Shown`, a window or timer procedure on Win32, a signal or source handler on GTK,
       a callback or posted action on Cocoa) goes to `Application.ThreadException`, or without a subscriber
