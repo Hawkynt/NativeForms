@@ -91,6 +91,23 @@ internal sealed class WinFormsFallbacksTests {
   }
 
   [Test]
+  public void Given_a_code_behind_whose_class_of_that_name_is_in_another_namespace_Then_the_moved_settings_go_to_the_designer_class() {
+    // TesterVB of FastColoredTextBox: MainForm.Designer.vb declares App.MainForm, MainForm.vb an unrelated App.App.MainForm.
+    const string designer = "namespace App { partial class MainForm { private System.Windows.Forms.ImageList images1; private void InitializeComponent() { this.images1.ImageStream = null; } } }";
+    const string code = "namespace App { namespace App { public class MainForm : Form { } } }";
+    var result = WinFormsFallbacks.Apply("MainForm.Designer.cs", designer, "MainForm.cs", code, Mapping);
+    var root = CSharpSyntaxTree.ParseText(result.CodeBehind).GetCompilationUnitRoot();
+    var holder = root.DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == "OnUnsupportedWinFormsMembers")
+      .Parent as Microsoft.CodeAnalysis.CSharp.Syntax.ClassDeclarationSyntax;
+    Assert.Multiple(() => {
+      Assert.That(CSharpSyntaxTree.ParseText(result.CodeBehind).GetDiagnostics(), Is.Empty);
+      Assert.That(holder!.Modifiers.Any(m => m.ValueText == "partial"), Is.True, result.CodeBehind);
+      Assert.That(((Microsoft.CodeAnalysis.CSharp.Syntax.BaseNamespaceDeclarationSyntax)holder.Parent!).Name.ToString(), Is.EqualTo("App"), result.CodeBehind);
+      Assert.That(holder.Parent!.Parent, Is.TypeOf<Microsoft.CodeAnalysis.CSharp.Syntax.CompilationUnitSyntax>(), result.CodeBehind);
+    });
+  }
+
+  [Test]
   public void Given_AToolStripContainer_Then_APlaceholderPanelNamedContainer1WithTheSameBoundsExists_AndTheReportListsItWithItsLocation() {
     var result = Run();
     var entry = result.Report.Items.Single(i => i.Item == "container1 (ToolStripContainer)");

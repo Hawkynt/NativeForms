@@ -3858,7 +3858,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Fallback policy (#236, `WinFormsFallbacks`): placeholder `Panel` with name, bounds, docking and children
       and `[MigratedFrom]` for a control without a counterpart; components without one kept under
       `#if WINFORMS_ORIGINAL`; unsupported and dropped `InitializeComponent` statements moved to
-      `partial void OnUnsupportedWinFormsMembers()` in the code-behind under `#if WINFORMS_ORIGINAL`; code-behind
+      `partial void OnUnsupportedWinFormsMembers()` in the code-behind under `#if WINFORMS_ORIGINAL` (in the
+      designer's own class: a class of that name in another namespace is left alone, #620); code-behind
       uses of missing members guarded in place; the form still compiles (tested with Roslyn). A statement that
       names a missing component, and an `if`, loop, `switch`, `using` or `lock` whose condition or expression
       uses one, is guarded whole (#600, `WinFormsFallbacksTests`).
