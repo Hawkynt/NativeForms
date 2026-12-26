@@ -1151,6 +1151,9 @@ strategy (may differ per platform; note exceptions inline).
       alignment, bullets, auto-links + `LinkClicked` (`EN_LINK` via `WM_NOTIFY` routing),
       `Rtf` get/set, zoom, paragraph indents and tab stops, `SelectionFont`/back color/offset done; `LoadFile`/`SaveFile`,
       `PlaceholderText` pending (GTK: literal-text bullets and code-point offsets documented)
+      `Rtf` get/set, zoom, paragraph indents done; `LoadFile`/`SaveFile`, `PlaceholderText`
+      `Rtf` get/set, zoom, `LoadFile`/`SaveFile` done; `PlaceholderText`, paragraph indent
+      pending (GTK: literal-text bullets and code-point offsets documented)
   - [x] WinForms view members (#444): `ScrollBars` (`RichTextBoxScrollBars`, forced kinds via
         `ES_DISABLENOSCROLL` / `GTK_POLICY_ALWAYS` / non-autohiding scrollers), `RightMargin` (Win32
         `EM_SETTARGETDEVICE`, GTK right padding from the box width, Cocoa container width),
@@ -1204,6 +1207,10 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `CanPaste(format)` (#766): whether `Paste()` puts something in for a format name — the text formats
         (`Text`, `UnicodeText`, `Rtf`) while the clipboard holds text, never in a read-only box; the WinForms
         `DataFormats.Format` argument (`DataFormats.GetFormat`) waits for the data-object members of #764
+  - [x] `LoadFile`/`SaveFile` with `RichTextBoxStreamType` (#766): path and stream overloads over `Rtf`/`Text`, so each
+        backend's own RTF engine reads and writes; RTF checked by its `{\rtf` opening, plain text UTF-8 (BOM, UTF-8,
+        Latin-1 when reading), Unicode plain text UTF-16 LE; WinForms' enum values and exceptions
+        (`RichTextBoxFileTests`)
 
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,

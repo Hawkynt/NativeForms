@@ -296,6 +296,7 @@ public partial class RichTextBox : TextBox {
         // The widget parses it and reports the resulting plain text back like a user edit; a new document is
         // nothing to undo, as an assigned Text is not.
         _peer.SetRtf(value);
+        this.TakePeerText(0); // a peer whose widget does not report a programmatic document (Cocoa) is read back
         this.ForgetUndo();
         return;
       }
