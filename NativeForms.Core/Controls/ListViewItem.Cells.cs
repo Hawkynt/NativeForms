@@ -1,4 +1,6 @@
 using System.Collections;
+using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
 
@@ -106,6 +108,12 @@ public sealed partial class ListViewItem {
       _text = text ?? string.Empty;
     }
 
+    /// <summary>Creates a cell with the given text, colours and font, as WinForms; empty colours and a <see langword="null"/> font keep the list's.</summary>
+    public ListViewSubItem(ListViewItem? owner, string? text, Color foreColor, Color backColor, Font? font) : this(owner, text) {
+      if (!foreColor.IsEmpty || !backColor.IsEmpty || font is not null)
+        this.Style = new() { ForeColor = foreColor, BackColor = backColor, Font = font };
+    }
+
     /// <summary>The item whose cell this is, or <see langword="null"/> before it is added.</summary>
     internal ListViewItem? Item { get; set; }
 
@@ -138,6 +146,46 @@ public sealed partial class ListViewItem {
 
     /// <summary>Arbitrary caller data associated with the cell.</summary>
     public object? Tag { get; set; }
+
+    /// <summary>The colours and font set on the cell, or <see langword="null"/> while it has none of its own.</summary>
+    internal CellStyle? Style { get; private set; }
+
+    /// <summary>The cell's text colour: its own, else the list's, as WinForms.</summary>
+    public Color ForeColor {
+      get => this.Style?.ForeColor is { IsEmpty: false } color ? color : this.Item?.Owner?.ForeColor ?? AmbientTheme.ControlText;
+      set => this.Restyle(static (style, value) => style.ForeColor = value, value);
+    }
+
+    /// <summary>The cell's background: its own, else the list's, as WinForms.</summary>
+    public Color BackColor {
+      get => this.Style?.BackColor is { IsEmpty: false } color ? color : this.Item?.Owner?.BackColor ?? AmbientTheme.FieldBackground;
+      set => this.Restyle(static (style, value) => style.BackColor = value, value);
+    }
+
+    /// <summary>The cell's font: its own, else the list's, as WinForms.</summary>
+    public Font Font {
+      get => this.Style?.Font ?? this.Item?.Owner?.Font ?? Control.DefaultFont;
+      set => this.Restyle(static (style, value) => style.Font = value, value);
+    }
+
+    /// <summary>Drops the cell's own colours and font, so it shows the list's again.</summary>
+    public void ResetStyle() {
+      if (this.Style is null)
+        return;
+
+      this.Style = null;
+      this.Item?.Owner?.Invalidate();
+    }
+
+    /// <summary>Gives the cell another's colours and font (a copy), as a cell made from it.</summary>
+    internal void CopyStyle(ListViewSubItem from) => this.Style = from.Style?.Clone();
+
+    private void Restyle<T>(Action<CellStyle, T> set, T value) {
+      set(this.Style ??= new(), value);
+      this.Item?.Owner?.Invalidate();
+    }
+
+    private static ITheme AmbientTheme => Application.Theme ?? Application.SystemTheme;
 
     /// <summary>
     /// The cell in client coordinates while its item is in a list in the Details view: the whole row for the first
@@ -220,6 +268,10 @@ public sealed partial class ListViewItem {
 
     /// <summary>Adds a cell with the given text and returns it.</summary>
     public ListViewSubItem Add(string? text) => this.Add(new ListViewSubItem(_owner, text));
+
+    /// <summary>Adds a cell with the given text, colours and font and returns it.</summary>
+    public ListViewSubItem Add(string? text, Color foreColor, Color backColor, Font? font)
+      => this.Add(new ListViewSubItem(_owner, text, foreColor, backColor, font));
 
     /// <summary>Adds the given cell, which takes its text along, and returns it.</summary>
     public ListViewSubItem Add(ListViewSubItem item) {
@@ -362,17 +414,26 @@ public sealed partial class ListViewItem {
         _views[index] = null;
     }
 
-    /// <summary>Keeps one slot per cell after <see cref="SubItems"/> was changed straight, starting the cells afresh when a text came or went.</summary>
+    /// <summary>
+    /// Keeps one slot per cell after <see cref="SubItems"/> was changed straight, starting the cells after the label
+    /// afresh when a text came or went. The label's cell stays, and with it the item's own style.
+    /// </summary>
     private void Sync() {
       if (_views.Count == this.Count)
         return;
 
-      for (var i = 0; i < _views.Count; ++i)
+      var label = _views[0];
+      for (var i = 1; i < _views.Count; ++i)
         _views[i]?.DetachAt(i);
       _views.Clear();
-      for (var i = 0; i < this.Count; ++i)
+      _views.Add(label);
+      for (var i = 1; i < this.Count; ++i)
         _views.Add(null);
     }
+
+    /// <summary>The style of cell <paramref name="index"/> if its cell object was made, without making any; for painting.</summary>
+    internal CellStyle? StyleAt(int index)
+      => index == 0 ? _views[0]?.Style : _views.Count == this.Count && index < _views.Count ? _views[index]?.Style : null;
 
     void ICollection<ListViewSubItem>.Add(ListViewSubItem item) => this.Add(item);
     IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
