@@ -168,6 +168,21 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void List_item_sub_items_and_the_image_key_constructor_keep_their_WinForms_meaning() {
+    var code = Converts("""
+          var item = new ListViewItem("Notes", "file");
+          var grouped = new ListViewItem("Logo", "image", new ListViewGroup("Pictures")) { Tag = 1 };
+          item.SubItems.Add("2 KB");
+          label.Text = item.SubItems[1].Text + grouped.SubItems.Count;
+      """);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("ListViewItem(\"Notes\") { ImageKey = \"file\" }"), code);
+      Assert.That(code, Does.Contain("{ ImageKey = \"image\", Group = new ").And.Contain("Tag = 1 }"), code);
+      Assert.That(code, Does.Contain("item.Cells.Add(\"2 KB\")").And.Contain("item.Cells[1].Text").And.Contain("grouped.Cells.Count"), code);
+    });
+  }
+
+  [Test]
   public void Program_startup_converts_unguarded() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Program.cs"] = """
