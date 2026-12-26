@@ -413,10 +413,10 @@ public abstract partial class Control : IWin32Window {
   /// backed by a native widget repaint themselves through the platform and treat this as a no-op —
   /// <see cref="IControlPeer"/> exposes no invalidation seam.
   /// </summary>
-  public virtual void Invalidate() { }
+  public virtual void Invalidate() => this.NotifyInvalidated(this.ClientRectangle);
 
   /// <summary>Requests a repaint of a client-space sub-region (see <see cref="Invalidate()"/>).</summary>
-  public virtual void Invalidate(Rectangle region) { }
+  public virtual void Invalidate(Rectangle region) => this.NotifyInvalidated(region);
 
   /// <summary>
   /// Invalidates the whole control. Unlike Windows Forms the repaint is not forced synchronously —

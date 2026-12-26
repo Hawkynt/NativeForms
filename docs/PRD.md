@@ -3963,6 +3963,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `RemoveByKey` and `Owner`, in Core for every backend. A control's own collection class (the collection
         constructors, `Form.ControlCollection` and the other nested ones, `CreateControlsInstance`) is out of scope
         with a reason (`ControlCollectionMembersTests`, `WinFormsControlCollectionMembersTests`).
+  - [x] `Control.Invalidated` / `OnInvalidated` and `InvalidateEventArgs`: raised after every `Invalidate`, with the
+        part in client coordinates, on owner-drawn, native and MDI-child controls; the arguments are reused, so an
+        invalidation allocates nothing (`ControlInvalidatedTests`, `WinFormsInvalidatedTests`).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

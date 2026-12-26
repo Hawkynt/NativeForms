@@ -265,6 +265,7 @@ mirrors the coordinate system and lives on the controls WinForms offers it on �
 | `ParentChanged` | Raised after the control joined or left a `ControlCollection`, before the ambient changes the move causes |
 | `ControlAdded` / `ControlRemoved` | Raised on the container with a `ControlEventArgs`, after the child is parented (or cleared), realized or torn down, laid out and has heard its own `ParentChanged` and ambient changes. The arguments are reused for the next child: read `e.Control` inside the handler |
 | `Layout` | Raised for every layout pass, **before** the layout engine runs, with a `LayoutEventArgs` naming the control and property that asked (`"Bounds"`, `"Dock"`, `"Padding"`, `"Parent"`, `"Visible"` …); `PerformLayout(Control?, string?)` names a cause of your own. A suspended pass raises it once on `ResumeLayout`, without a cause |
+| `Invalidated` | Raised after every `Invalidate()` / `Invalidate(Rectangle)` / `Refresh()`, with an `InvalidateEventArgs` whose `InvalidRect` is the part to repaint in client coordinates (the client rectangle for the whole control); native widgets raise it too, though their repaint is the platform's. `OnInvalidated` runs even without a subscriber; the arguments are reused, keep the rectangle |
 | `Paint` | Raised after an owner-drawn control's `OnPaint`, on the same `PaintEventArgs`, so a handler draws on top — also from `DrawTo`. **Not raised for native widgets** (`Button`, `Label`, `TextBox`, `RichTextBox`, `Form`, promoted controls) on any backend: see [../backends.md](../backends.md#events-the-platform-keeps) |
 | `MouseClick` | Raised for a button pressed and released over an owner-drawn control — any button — in the WinForms order `Click` → `MouseClick` → `MouseUp`; a release off the control or the one completing a double-click raises none |
 | `MouseHover` | Raised once per entry after the pointer rests for 400 ms; every control, over the same pointer channel as `MouseMove` |
@@ -377,6 +378,7 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 | `MouseEventArgs` | `Button`, `X`/`Y`/`Location` (client space), wheel `Delta`, plus `Modifiers` with `Shift`/`Control`/`Alt` helpers for selection gestures |
 | `KeyEventArgs` | `KeyCode`, `Modifiers` (+ `Shift`/`Control`/`Alt` helpers), combined `KeyData`, settable `Handled` |
 | `KeyPressEventArgs` | Typed `KeyChar`, settable `Handled` |
+| `InvalidateEventArgs` | `InvalidRect`: the part an `Invalidate` asked to repaint |
 | `MouseButtons` / `KeyModifiers` | Flags enums: `Left`/`Right`/`Middle`; `Shift`/`Control`/`Alt` |
 | `Keys` | Virtual keys the toolkit reacts to (Win32 virtual-key numbers): navigation, `Space`, `Enter`, `Escape`, `Back`, `Tab`, `Insert`, `Delete`, digits, letters, function keys and numpad `Multiply`/`Add`/`Subtract` |
 

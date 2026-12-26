@@ -42,7 +42,7 @@ public enum ClockFacePrecision {
 /// Like <c>CalendarCore</c> behind <see cref="MonthCalendar"/>, this surface is deliberately dual: the
 /// familiar <see cref="OwnerDrawnControl"/> overrides let it stand alone in a form, while the public
 /// <see cref="Paint(IGraphics, ITheme, Size)"/>/<c>Handle…</c> engine methods and the
-/// <see cref="Invalidated"/>/<see cref="Committed"/>/<see cref="Cancelled"/> callback slots let a host
+/// <see cref="RepaintRequested"/>/<see cref="Committed"/>/<see cref="Cancelled"/> callback slots let a host
 /// paint it into a light-dismiss popup — which is exactly how <see cref="TimePicker"/> opens it on a
 /// double-click. Every string it paints and the hand endpoint are cached and rebuilt only on a
 /// stage/value change, never per frame, so a steady repaint allocates nothing.
@@ -172,7 +172,7 @@ public class ClockFace : OwnerDrawnControl {
 
   /// <summary>Invoked whenever a host surface needs repainting — the popup-hosting hook, left
   /// <see langword="null"/> for a stand-alone control that repaints through its own canvas.</summary>
-  public Action? Invalidated { get; set; }
+  public Action? RepaintRequested { get; set; }
 
   /// <summary>Invoked when the user commits: the OK affordance, or Enter on the final stage.</summary>
   public Action? Committed { get; set; }
@@ -643,10 +643,10 @@ public class ClockFace : OwnerDrawnControl {
   }
 
   /// <summary>Requests a repaint on whichever surface hosts the dial — its own canvas when realized,
-  /// the host popup through <see cref="Invalidated"/> when not.</summary>
+  /// the host popup through <see cref="RepaintRequested"/> when not.</summary>
   private void Repaint() {
     this.Invalidate();
-    this.Invalidated?.Invoke();
+    this.RepaintRequested?.Invoke();
   }
 
   private static int Wrap(int value, int period) => ((value % period) + period) % period;

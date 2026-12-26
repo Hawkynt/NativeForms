@@ -20,6 +20,17 @@ public sealed class PaintEventArgs(IGraphics graphics, Rectangle clipRectangle) 
   }
 }
 
+/// <summary>Names the part of a control an <see cref="Control.Invalidate()"/> asked to repaint, matching
+/// <c>System.Windows.Forms.InvalidateEventArgs</c>. Like <see cref="PaintEventArgs"/>, the instance the toolkit
+/// raises is reused for the next invalidation: keep <see cref="InvalidRect"/>, not the arguments.</summary>
+public sealed class InvalidateEventArgs(Rectangle invalidRect) : EventArgs {
+  /// <summary>The part to repaint, in the control's client coordinates.</summary>
+  public Rectangle InvalidRect { get; private set; } = invalidRect;
+
+  /// <summary>Rebinds the instance to the next invalidation — the reuse hook.</summary>
+  internal void Reset(Rectangle invalidRect) => this.InvalidRect = invalidRect;
+}
+
 /// <summary>Describes a mouse event, matching <c>System.Windows.Forms.MouseEventArgs</c> plus the
 /// modifier keys held at the time — multi-selection gestures (Ctrl/Shift+click) and
 /// Shift+wheel scrolling need them.</summary>

@@ -266,7 +266,7 @@ public class TimePicker : OwnerDrawnControl {
 
   private IPopupPeer CreateClockPopup(IPlatformBackend backend) {
     var clock = new ClockFace();
-    clock.Invalidated = () => _popup?.InvalidateAll();
+    clock.RepaintRequested = () => _popup?.InvalidateAll();
     clock.ValueChanged += (_, _) => this.Value = _clock!.Value; // live preview into the field
     clock.Committed = this.CloseClock;
     clock.Cancelled = this.OnClockCancelled;

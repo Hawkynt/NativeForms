@@ -69,6 +69,7 @@ public abstract partial class OwnerDrawnControl : Control {
   public override void Invalidate() {
     ControlGraphics.Erase(this);
     _canvas?.InvalidateAll();
+    this.NotifyInvalidated(this.ClientRectangle);
   }
 
   /// <summary>Requests a repaint of a sub-region of the canvas surface, in client coordinates (mirrored
@@ -77,6 +78,7 @@ public abstract partial class OwnerDrawnControl : Control {
   public override void Invalidate(Rectangle region) {
     ControlGraphics.Erase(this);
     _canvas?.Invalidate(this.IsMirroredSurface ? RtlLayout.Mirror(region, this.Width) : region);
+    this.NotifyInvalidated(region);
   }
 
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) {
