@@ -224,8 +224,8 @@ DockSample/DummyDoc.Designer.cs | this.richTextBox1.Text | Mapped | 1
 DockSample/DummyDoc.Designer.cs | this.toolTip | Adjusted | 1
 DockSample/DummyDoc.cs | CS0103 | NeedsAttention | 3
 DockSample/DummyDoc.cs | CS0115 | NeedsAttention | 1
-DockSample/DummyDoc.cs | CS0118 | NeedsAttention | 1
 DockSample/DummyDoc.cs | CS1061 | NeedsAttention | 2
+DockSample/DummyDoc.cs | DockContent.AutoScaleMode | Adjusted | 1
 DockSample/DummyDoc.cs | OnPaint | Adjusted | 1
 DockSample/DummyDoc.cs | System.Windows.Forms | Adjusted | 1
 DockSample/DummyDoc.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
@@ -1463,7 +1463,7 @@ DockSample/ToolWindow.Designer.cs | this.option3ToolStripMenuItem | Mapped | 1
 DockSample/ToolWindow.Designer.cs | this.option3ToolStripMenuItem.Name | Mapped | 1
 DockSample/ToolWindow.Designer.cs | this.option3ToolStripMenuItem.Size | Mapped | 1
 DockSample/ToolWindow.Designer.cs | this.option3ToolStripMenuItem.Text | Mapped | 1
-DockSample/ToolWindow.cs | CS0118 | NeedsAttention | 1
+DockSample/ToolWindow.cs | DockContent.AutoScaleMode | Adjusted | 1
 DockSample/ToolWindow.cs | System.Windows.Forms | Adjusted | 1
 DockSample/ToolWindow.cs | WeifenLuo.WinFormsUI.Docking | Adjusted | 1
 DockSample/ToolWindow.cs | WeifenLuo.WinFormsUI.Docking.DockContent | Mapped | 1

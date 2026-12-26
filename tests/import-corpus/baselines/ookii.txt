@@ -82,7 +82,7 @@ src/Ookii.Dialogs.WinForms/Glass.cs | MeasureCompositedText | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/Glass.cs | System.Windows.Forms | Adjusted | 1
 src/Ookii.Dialogs.WinForms/InputDialog.cs | Browsable | Adjusted | 1
 src/Ookii.Dialogs.WinForms/InputDialog.cs | CS0234 | NeedsAttention | 2
-src/Ookii.Dialogs.WinForms/InputDialog.cs | CS0246 | NeedsAttention | 2
+src/Ookii.Dialogs.WinForms/InputDialog.cs | CS0535 | NeedsAttention | 2
 src/Ookii.Dialogs.WinForms/InputDialog.cs | CS1729 | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/InputDialog.cs | CS3002 | NeedsAttention | 2
 src/Ookii.Dialogs.WinForms/InputDialog.cs | CS3003 | NeedsAttention | 2
