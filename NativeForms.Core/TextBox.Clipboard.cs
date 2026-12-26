@@ -63,7 +63,7 @@ public partial class TextBox {
 
     this.Copy();
     if (!this.ReadOnly)
-      this.ReplaceSelection(string.Empty);
+      this.ReplaceSelection(string.Empty, UndoActions.Cut);
   }
 
   /// <summary>
@@ -117,6 +117,7 @@ public partial class TextBox {
     extras.UndoStart = start;
     extras.UndoLength = length;
     extras.UndoTypingEnd = -1;
+    extras.UndoRedoes = !extras.UndoRedoes;
     this.ApplyEdit(restored, restoredStart, restoredLength);
   }
 
@@ -142,6 +143,7 @@ public partial class TextBox {
 
     extras.UndoText = null;
     extras.UndoTypingEnd = -1;
+    extras.UndoRedoes = false;
   }
 
   /// <summary>The selection, clamped into the text.</summary>
@@ -157,7 +159,7 @@ public partial class TextBox {
   /// its undo buffer and a rich editor's formatting stay intact; otherwise the core replaces the text and keeps the
   /// undo snapshot.
   /// </summary>
-  private protected void ReplaceSelection(string text) {
+  private protected void ReplaceSelection(string text, byte action = UndoActions.Paste) {
     if (!this.Multiline && text.AsSpan().IndexOfAny('\r', '\n') is var lineBreak and >= 0)
       text = text[..lineBreak];
 
@@ -185,7 +187,7 @@ public partial class TextBox {
 
       if (replaced) {
         if (!peer.HasUndo && _text != current)
-          this.RememberUndo(current, start, length);
+          this.RememberUndo(current, start, length, action);
 
         return;
       }
@@ -196,14 +198,16 @@ public partial class TextBox {
       return;
 
     if (this.SupportsUndo)
-      this.RememberUndo(current, start, length);
+      this.RememberUndo(current, start, length, action);
 
     this.ApplyEdit(value, caret >= 0 ? caret : start + text.Length, 0);
   }
 
   /// <summary>Keeps <paramref name="text"/> and its selection as the state <see cref="Undo"/> goes back to.</summary>
-  private void RememberUndo(string text, int start, int length) {
+  private void RememberUndo(string text, int start, int length, byte action) {
     var extras = this.Extras;
+    extras.UndoAction = action;
+    extras.UndoRedoes = false;
     extras.UndoText = text;
     extras.UndoStart = start;
     extras.UndoLength = length;
@@ -227,7 +231,10 @@ public partial class TextBox {
       extras.UndoText = previous;
       extras.UndoStart = editStart;
       extras.UndoLength = 0;
+      extras.UndoAction = value.Length < previous.Length ? UndoActions.Delete : UndoActions.Typing;
     }
+
+    extras.UndoRedoes = false;
 
     extras.UndoTypingEnd = Math.Max(0, editStart + value.Length - previous.Length);
   }
@@ -246,6 +253,28 @@ public partial class TextBox {
 
     this.Modified = true;
     this.OnTextChanged(EventArgs.Empty);
+  }
+
+  /// <summary>The kinds of edit the core's undo buffer tells apart, numbered as Rich Edit's <c>UNDONAMEID</c>.</summary>
+  private protected static class UndoActions {
+    public const byte Unknown = 0;
+    public const byte Typing = 1;
+    public const byte Delete = 2;
+    public const byte Cut = 4;
+    public const byte Paste = 5;
+  }
+
+  /// <summary>
+  /// The core buffer's answer for a rich edit's history: whether it holds an edit to redo, what the edit
+  /// <see cref="Undo"/> takes back or <see cref="CoreRedo"/> repeats was, as an <see cref="UndoActions"/> id.
+  /// </summary>
+  private protected (bool CanRedo, byte Action) CoreHistory
+      => this.ExtrasOrNull is { UndoText: not null } extras ? (extras.UndoRedoes, extras.UndoAction) : (false, UndoActions.Unknown);
+
+  /// <summary>Redoes the edit the core's last <see cref="Undo"/> took back; nothing while there is none.</summary>
+  private protected void CoreRedo() {
+    if (this.CoreHistory.CanRedo)
+      this.Undo();
   }
 
   /// <summary>Whether <paramref name="keyData"/> is the undo shortcut the core answers itself, because the widget

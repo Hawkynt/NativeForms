@@ -97,6 +97,21 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
   public int? GetLanguageOptions() => Handle == 0 ? null : (int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_GETLANGOPTIONS, 0, 0);
 
   /// <inheritdoc/>
+  public bool CanRedo => Handle != 0 && NativeMethods.SendMessageW(Handle, NativeMethods.EM_CANREDO, 0, 0) != 0;
+
+  /// <inheritdoc/>
+  public void Redo() {
+    if (Handle != 0)
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_REDO, 0, 0);
+  }
+
+  /// <inheritdoc/>
+  public int UndoActionId => Handle == 0 ? 0 : (int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_GETUNDONAME, 0, 0);
+
+  /// <inheritdoc/>
+  public int RedoActionId => Handle == 0 ? 0 : (int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_GETREDONAME, 0, 0);
+
+  /// <inheritdoc/>
   public void SetRightMargin(int pixels) {
     _rightMargin = pixels;
     this.ApplyTargetDevice();

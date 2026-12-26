@@ -25,6 +25,18 @@ internal static partial class NativeMethods {
   /// <summary>The language options (<c>IMF_*</c> flags).</summary>
   internal const uint EM_GETLANGOPTIONS = 0x0479;
 
+  /// <summary>Redoes the last undone action; nonzero on success.</summary>
+  internal const uint EM_REDO = 0x0454;
+
+  /// <summary>Whether there is an undone action to redo.</summary>
+  internal const uint EM_CANREDO = 0x0455;
+
+  /// <summary>The <c>UNDONAMEID</c> of the action <c>EM_UNDO</c> would take back.</summary>
+  internal const uint EM_GETUNDONAME = 0x0456;
+
+  /// <summary>The <c>UNDONAMEID</c> of the action <see cref="EM_REDO"/> would repeat.</summary>
+  internal const uint EM_GETREDONAME = 0x0457;
+
   /// <summary>Sets which notifications the rich edit sends to its parent (an <c>ENM_*</c> mask).</summary>
   internal const uint EM_SETEVENTMASK = 0x0445;
 

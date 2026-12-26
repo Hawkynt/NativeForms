@@ -46,6 +46,13 @@ var rtf = editor.Rtf;                        // the whole document as RTF
 | `ShowSelectionMargin` | `bool` | `false` | Whether a gutter on the left lets a click select a whole line (a plain gutter on GTK and Cocoa). |
 | `ZoomFactor` | `float` | `1.0` | Display scale of the text — a pure view setting, not part of the document. Buffered before realization. |
 
+### Methods
+
+| Name | Description |
+|---|---|
+| `CanRedo` / `Redo()` | Whether there is an undone edit to repeat, and repeating it. Win32 uses the rich edit's history; GTK and Cocoa the core's one level: the edit `Undo` took back can be redone until the next edit. |
+| `UndoActionName` / `RedoActionName` | What `Undo` would take back / `Redo` would repeat: "Typing", "Delete", "Drag and Drop", "Cut", "Paste" or "Unknown"; empty while there is none. |
+
 ### Events
 
 | Name | Description |
