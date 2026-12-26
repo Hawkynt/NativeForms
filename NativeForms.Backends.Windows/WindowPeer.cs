@@ -316,14 +316,14 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
       NativeMethods.SetForegroundWindow(this.Handle);
   }
 
-  public void Show() => this.Show(activate: true);
+  public void Show() => this.ShowWindow(activate: true);
 
   /// <inheritdoc />
   /// <remarks><c>SW_SHOWNOACTIVATE</c>, or <c>SW_SHOWMINNOACTIVE</c> for a minimized window; a maximized one is
   /// activated, as Windows Forms' is.</remarks>
-  public void ShowWithoutActivation() => this.Show(activate: false);
+  public void ShowWithoutActivation() => this.ShowWindow(activate: false);
 
-  private void Show(bool activate) {
+  private void ShowWindow(bool activate) {
     _shown = true;
     NativeMethods.ShowWindow(Handle, _windowState switch {
       FormWindowState.Minimized => activate ? NativeMethods.SW_SHOWMINIMIZED : NativeMethods.SW_SHOWMINNOACTIVE,
