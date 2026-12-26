@@ -38,17 +38,17 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 98 |
-| partial | 13 |
+| mapped | 99 |
+| partial | 12 |
 | unsupported | 9 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1389 |
+| native | 1390 |
 | translate | 51 |
 | compat | 2 |
 | drop | 83 |
-| unsupported | 81 |
+| unsupported | 80 |
 | not mapped yet | 36 |
 
 | WinForms | NativeForms | Status | Properties | Events |
@@ -76,7 +76,7 @@ only where its behaviour is clear.
 | `DataGridViewButtonColumn` | `DataGridViewColumn` | mapped | 3/3 | – |
 | `DataGridViewCell` | `DataGridViewCell` | mapped | 14/14 | – |
 | `DataGridViewCellCollection` | `DataGridViewCellCollection` | mapped | 1/1 | 1/1 |
-| `DataGridViewCellStyle` | `DataGridViewCellStyle` | partial | 12/13 | – |
+| `DataGridViewCellStyle` | `DataGridViewCellStyle` | mapped | 13/13 | – |
 | `DataGridViewCheckBoxColumn` | `DataGridViewColumn` | mapped | 5/5 | – |
 | `DataGridViewColumn` | `DataGridViewColumn` | partial | 19/21 | – |
 | `DataGridViewColumnCollection` | `DataGridViewColumnCollection` | mapped | 1/1 | 1/1 |
@@ -627,14 +627,14 @@ Derives from `BaseCollection`.
   - dropped:
     - `CollectionChanged`: A row's cells follow the grid's columns; Columns raises no change events.
 
-### `DataGridViewCellStyle` → `DataGridViewCellStyle` (partial)
+### `DataGridViewCellStyle` → `DataGridViewCellStyle` (mapped)
 
 Derives from `Object`.
 
 - Properties:
   - mapped: `Alignment` (enum), `BackColor`, `Font` (font), `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode` (enum)
-  - unsupported:
-    - `DataSourceNullValue` (`#if WINFORMS_ORIGINAL`): Edits write back through the column's setters, which receive the edited value; map an empty entry to the data source's null there.
+  - mapped with a difference:
+    - `DataSourceNullValue`: Stored by an edit parsed to the column's ValueType that leaves the cell showing NullValue; unset, a reference-type member gets null and any other DBNull.
 
 - Methods:
   - translated:
@@ -2097,7 +2097,7 @@ same way, and the project references the package only when converted drawing is 
 | --- | ---: | ---: | ---: | --- |
 | shapes | 13 | 34 | 19 | – |
 | text | 11 | 15 | 5 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection` |
-| images | 3 | 5 | 3 | `ImageAttributes`, `ColorMatrix` |
+| images | 4 | 15 | 4 | `ImageAttributes`, `ColorMatrix` |
 | transforms | 3 | 36 | 17 | `CoordinateSpace` |
 | clipping | 2 | 22 | 9 | – |
 | paths | 2 | 30 | 11 | – |
@@ -2241,6 +2241,11 @@ same way, and the project references the package only when converted drawing is 
   - mapped: every member
 
 ### Images
+
+- `System.Drawing.SystemIcons` → `Hawkynt.NativeForms.Drawing.SystemIcons`: The platform's own icons as shared IImages at 32 pixels: Win32 LoadIcon, the GTK icon theme, the Cocoa alert and application icons.
+  - mapped: `Application`, `Asterisk`, `Error`, `Exclamation`, `Hand`, `Information`, `Question`, `Shield`, `Warning`, `WinLogo`
+  - unsupported:
+    - `GetStockIcon`: The stock icon catalogue of Windows; the ten SystemIcons properties cover the standard ones.
 
 - `System.Drawing.Imaging.ImageAttributes` → unsupported: Colour matrices and remapping have no counterpart.
 

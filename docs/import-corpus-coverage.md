@@ -39,7 +39,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataGridViewButtonColumn` | `DataGridViewColumn` | 1 | 0 of 2 |
 | `System.Windows.Forms.DataGridViewCell` | `DataGridViewCell` | 0 | 0 of 14 |
 | `System.Windows.Forms.DataGridViewCellCollection` | `DataGridViewCellCollection` | 0 | 0 of 1 |
-| `System.Windows.Forms.DataGridViewCellStyle` | `DataGridViewCellStyle` | 0 | 0 of 12 |
+| `System.Windows.Forms.DataGridViewCellStyle` | `DataGridViewCellStyle` | 0 | 0 of 13 |
 | `System.Windows.Forms.DataGridViewCheckBoxColumn` | `DataGridViewColumn` | 2 | 0 of 4 |
 | `System.Windows.Forms.DataGridViewColumn` | `DataGridViewColumn` | 0 | 9 of 18 |
 | `System.Windows.Forms.DataGridViewColumnCollection` | `DataGridViewColumnCollection` | 0 | 0 of 1 |
@@ -217,7 +217,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DataGridViewButtonColumn`: `Text`, `UseColumnTextForButtonValue`
 - `DataGridViewCell`: `ColumnIndex`, `ContextMenuStrip`, `DataGridView`, `ErrorText`, `FormattedValue`, `InheritedStyle`, `OwningColumn`, `OwningRow`, `ReadOnly`, `RowIndex`, `Style`, `Tag`, `ToolTipText`, `Value`
 - `DataGridViewCellCollection`: `Count`
-- `DataGridViewCellStyle`: `Alignment`, `BackColor`, `Font`, `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode`
+- `DataGridViewCellStyle`: `Alignment`, `BackColor`, `DataSourceNullValue`, `Font`, `ForeColor`, `Format`, `FormatProvider`, `NullValue`, `Padding`, `SelectionBackColor`, `SelectionForeColor`, `Tag`, `WrapMode`
 - `DataGridViewCheckBoxColumn`: `FalseValue`, `IndeterminateValue`, `ThreeState`, `TrueValue`
 - `DataGridViewColumn`: `ContextMenuStrip`, `DefaultCellStyle`, `DisplayIndex`, `FillWeight`, `Frozen`, `SortMode`, `Tag`, `ToolTipText`, `ValueType`
 - `DataGridViewColumnCollection`: `Count`
