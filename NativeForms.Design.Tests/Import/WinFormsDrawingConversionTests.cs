@@ -411,6 +411,40 @@ internal sealed class WinFormsDrawingConversionTests {
     });
   }
 
+  private const string Families = """
+    using System.Drawing;
+    using System.Drawing.Text;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Sketch : Form {
+      public string Faces() {
+        var mono = new Font(FontFamily.GenericMonospace, 10f);
+        var family = new FontFamily("Sans");
+        var heading = new Font(family, 12f, FontStyle.Bold, GraphicsUnit.Point);
+        var serif = new FontFamily(GenericFontFamilies.Serif);
+        return Font.FontFamily.Name + "|" + heading.FontFamily.Name + "|" + mono.Size + "|" + family.IsStyleAvailable(FontStyle.Italic) + "|" + (serif.Name.Length > 0);
+      }
+    }
+    """;
+
+  [Test]
+  public void Given_GdiPlusFontFamilies_Then_TheyConvertBuildAndNameTheFonts() {
+    var result = Convert(Families, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.WinForms.Drawing.FontFamily(\"Sans\")"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.GenericFontFamilies.Serif"), code);
+      Assert.That(code, Does.Not.Contain("System.Drawing.Text"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(form.GetType().GetMethod("Faces")!.Invoke(form, []), Does.EndWith("|Sans|10|True|True"));
+    });
+  }
+
+
   [Test]
   public void Given_AFontMadeFromAWin32Handle_Then_TheMethodIsKeptAndTheHandleNamed() {
     const string handles = """

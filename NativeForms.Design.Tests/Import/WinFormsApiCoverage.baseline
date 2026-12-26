@@ -1,12 +1,12 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 6699
-members missing: 5377
+members mapped: 6765
+members missing: 5306
 members out of scope: 317
-members rewritten: 481
-types mapped: 665
-types missing: 580
+members rewritten: 484
+types mapped: 670
+types missing: 575
 types out of scope: 38
 types rewritten: 4
 
@@ -219,10 +219,6 @@ member System.Drawing.Drawing2D.QualityMode.Low: missing
 member System.Drawing.Drawing2D.RegionData.Data: missing
 member System.Drawing.Drawing2D.WarpMode.Bilinear: missing
 member System.Drawing.Drawing2D.WarpMode.Perspective: missing
-member System.Drawing.Font..ctor(FontFamily, float, FontStyle, GraphicsUnit): missing
-member System.Drawing.Font..ctor(FontFamily, float, FontStyle, GraphicsUnit, byte): missing
-member System.Drawing.Font..ctor(FontFamily, float, FontStyle, GraphicsUnit, byte, bool): missing
-member System.Drawing.Font.FontFamily: missing
 member System.Drawing.Font.FromHdc(nint): out of scope
 member System.Drawing.Font.FromHfont(nint): out of scope
 member System.Drawing.Font.FromLogFont(in LOGFONT): out of scope
@@ -237,22 +233,11 @@ member System.Drawing.Font.ToLogFont(out LOGFONT, Graphics): out of scope
 member System.Drawing.FontConverter..ctor(): missing
 member System.Drawing.FontConverter.FontNameConverter..ctor(): missing
 member System.Drawing.FontConverter.FontUnitConverter..ctor(): missing
-member System.Drawing.FontFamily..ctor(GenericFontFamilies): missing
-member System.Drawing.FontFamily..ctor(string): missing
 member System.Drawing.FontFamily..ctor(string, FontCollection): missing
-member System.Drawing.FontFamily.Dispose(): missing
 member System.Drawing.FontFamily.Families: missing
-member System.Drawing.FontFamily.GenericMonospace: missing
-member System.Drawing.FontFamily.GenericSansSerif: missing
-member System.Drawing.FontFamily.GenericSerif: missing
 member System.Drawing.FontFamily.GetCellAscent(FontStyle): missing
 member System.Drawing.FontFamily.GetCellDescent(FontStyle): missing
-member System.Drawing.FontFamily.GetEmHeight(FontStyle): missing
 member System.Drawing.FontFamily.GetFamilies(Graphics): missing
-member System.Drawing.FontFamily.GetLineSpacing(FontStyle): missing
-member System.Drawing.FontFamily.GetName(int): missing
-member System.Drawing.FontFamily.IsStyleAvailable(FontStyle): missing
-member System.Drawing.FontFamily.Name: missing
 member System.Drawing.Graphics.AddMetafileComment(byte[]): missing
 member System.Drawing.Graphics.CopyFromScreen(Point, Point, Size): missing
 member System.Drawing.Graphics.CopyFromScreen(Point, Point, Size, CopyPixelOperation): missing
@@ -1387,9 +1372,6 @@ member System.Drawing.SystemIcons.GetStockIcon(StockIconId, int): missing
 member System.Drawing.Text.FontCollection.Dispose(): missing
 member System.Drawing.Text.FontCollection.Dispose(bool): missing
 member System.Drawing.Text.FontCollection.Families: missing
-member System.Drawing.Text.GenericFontFamilies.Monospace: missing
-member System.Drawing.Text.GenericFontFamilies.SansSerif: missing
-member System.Drawing.Text.GenericFontFamilies.Serif: missing
 member System.Drawing.Text.InstalledFontCollection..ctor(): missing
 member System.Drawing.Text.PrivateFontCollection..ctor(): missing
 member System.Drawing.Text.PrivateFontCollection.AddFontFile(string): missing
@@ -1855,15 +1837,6 @@ member System.Windows.Forms.CheckBoxRenderer.DrawParentBackground(Graphics, Rect
 member System.Windows.Forms.CheckBoxRenderer.GetGlyphSize(Graphics, CheckBoxState): missing
 member System.Windows.Forms.CheckBoxRenderer.IsBackgroundPartiallyTransparent(CheckBoxState): missing
 member System.Windows.Forms.CheckBoxRenderer.RenderMatchingApplicationState: missing
-member System.Windows.Forms.CheckedListBox.CheckedIndexCollection.Contains(int): missing
-member System.Windows.Forms.CheckedListBox.CheckedIndexCollection.CopyTo(Array, int): missing
-member System.Windows.Forms.CheckedListBox.CheckedIndexCollection.IndexOf(int): missing
-member System.Windows.Forms.CheckedListBox.CheckedIndexCollection.IsReadOnly: missing
-member System.Windows.Forms.CheckedListBox.CheckedItemCollection.Contains(object): missing
-member System.Windows.Forms.CheckedListBox.CheckedItemCollection.CopyTo(Array, int): missing
-member System.Windows.Forms.CheckedListBox.CheckedItemCollection.IndexOf(object): missing
-member System.Windows.Forms.CheckedListBox.CheckedItemCollection.IsReadOnly: missing
-member System.Windows.Forms.CheckedListBox.CheckedItemCollection.this[int] (set): missing
 member System.Windows.Forms.Clipboard.ContainsAudio(): missing
 member System.Windows.Forms.Clipboard.ContainsData(string): missing
 member System.Windows.Forms.Clipboard.ContainsFileDropList(): missing
@@ -1888,12 +1861,6 @@ member System.Windows.Forms.CloseReason.WindowsShutDown: missing
 member System.Windows.Forms.ColorDialog.CustomColors: missing
 member System.Windows.Forms.ColorDialog.Instance: missing
 member System.Windows.Forms.ColorDialog.Options: missing
-member System.Windows.Forms.ColumnHeader.AutoResize(ColumnHeaderAutoResizeStyle): missing
-member System.Windows.Forms.ColumnHeader.Clone(): missing
-member System.Windows.Forms.ColumnHeader.ImageList: missing
-member System.Windows.Forms.ColumnHeaderAutoResizeStyle.ColumnContent: missing
-member System.Windows.Forms.ColumnHeaderAutoResizeStyle.HeaderSize: missing
-member System.Windows.Forms.ColumnHeaderAutoResizeStyle.None: missing
 member System.Windows.Forms.ColumnHeaderConverter..ctor(): missing
 member System.Windows.Forms.ColumnWidthChangingEventArgs..ctor(int, int, bool): missing
 member System.Windows.Forms.ComboBox.AddItemsCore(object[]): missing
@@ -1929,7 +1896,6 @@ member System.Windows.Forms.ContainerControl.AutoValidate: missing
 member System.Windows.Forms.ContainerControl.AutoValidateChanged: missing
 member System.Windows.Forms.ContainerControl.CurrentAutoScaleDimensions: missing
 member System.Windows.Forms.ContainerControl.OnAutoValidateChanged(EventArgs): missing
-member System.Windows.Forms.ContainerControl.ParentForm: missing
 member System.Windows.Forms.ContainerControl.PerformAutoScale(): missing
 member System.Windows.Forms.ContainerControl.ProcessTabKey(bool): missing
 member System.Windows.Forms.ContainerControl.ScaleMinMaxSize(float, float, bool): missing
@@ -1958,8 +1924,6 @@ member System.Windows.Forms.Control.CanSelect: missing
 member System.Windows.Forms.Control.Capture: missing
 member System.Windows.Forms.Control.CheckForIllegalCrossThreadCalls: missing
 member System.Windows.Forms.Control.CompanyName: missing
-member System.Windows.Forms.Control.Contains(Control): missing
-member System.Windows.Forms.Control.ContainsFocus: missing
 member System.Windows.Forms.Control.ContextMenuChanged: missing
 member System.Windows.Forms.Control.ControlAccessibleObject..ctor(Control): missing
 member System.Windows.Forms.Control.ControlAccessibleObject.Handle: missing
@@ -2748,16 +2712,9 @@ member System.Windows.Forms.DataGridViewComboBoxCell.Items: missing
 member System.Windows.Forms.DataGridViewComboBoxCell.MaxDropDownItems: missing
 member System.Windows.Forms.DataGridViewComboBoxCell.Sorted: missing
 member System.Windows.Forms.DataGridViewComboBoxCell.ValueMember: missing
-member System.Windows.Forms.DataGridViewComboBoxEditingControl..ctor(): missing
 member System.Windows.Forms.DataGridViewComboBoxEditingControl.ApplyCellStyleToEditingControl(DataGridViewCellStyle): missing
-member System.Windows.Forms.DataGridViewComboBoxEditingControl.EditingControlDataGridView: missing
-member System.Windows.Forms.DataGridViewComboBoxEditingControl.EditingControlFormattedValue: missing
-member System.Windows.Forms.DataGridViewComboBoxEditingControl.EditingControlRowIndex: missing
-member System.Windows.Forms.DataGridViewComboBoxEditingControl.EditingControlValueChanged: missing
 member System.Windows.Forms.DataGridViewComboBoxEditingControl.EditingControlWantsInputKey(Keys, bool): missing
 member System.Windows.Forms.DataGridViewComboBoxEditingControl.EditingPanelCursor: missing
-member System.Windows.Forms.DataGridViewComboBoxEditingControl.GetEditingControlFormattedValue(DataGridViewDataErrorContexts): missing
-member System.Windows.Forms.DataGridViewComboBoxEditingControl.PrepareEditingControlForEdit(bool): missing
 member System.Windows.Forms.DataGridViewComboBoxEditingControl.RepositionEditingControlOnValueChange: missing
 member System.Windows.Forms.DataGridViewContentAlignment.NotSet: missing
 member System.Windows.Forms.DataGridViewEditingControlShowingEventArgs.CellStyle (set): missing
@@ -3487,22 +3444,7 @@ member System.Windows.Forms.ListBox.ObjectCollection..ctor(ListBox, ListBox.Obje
 member System.Windows.Forms.ListBox.ObjectCollection..ctor(ListBox, object[]): missing
 member System.Windows.Forms.ListBox.PreferredHeight: missing
 member System.Windows.Forms.ListBox.SelectedIndexCollection..ctor(ListBox): missing
-member System.Windows.Forms.ListBox.SelectedIndexCollection.Add(int): missing
-member System.Windows.Forms.ListBox.SelectedIndexCollection.Clear(): missing
-member System.Windows.Forms.ListBox.SelectedIndexCollection.Contains(int): missing
-member System.Windows.Forms.ListBox.SelectedIndexCollection.CopyTo(Array, int): missing
-member System.Windows.Forms.ListBox.SelectedIndexCollection.IndexOf(int): missing
-member System.Windows.Forms.ListBox.SelectedIndexCollection.IsReadOnly: missing
-member System.Windows.Forms.ListBox.SelectedIndexCollection.Remove(int): missing
 member System.Windows.Forms.ListBox.SelectedObjectCollection..ctor(ListBox): missing
-member System.Windows.Forms.ListBox.SelectedObjectCollection.Add(object): missing
-member System.Windows.Forms.ListBox.SelectedObjectCollection.Clear(): missing
-member System.Windows.Forms.ListBox.SelectedObjectCollection.Contains(object): missing
-member System.Windows.Forms.ListBox.SelectedObjectCollection.CopyTo(Array, int): missing
-member System.Windows.Forms.ListBox.SelectedObjectCollection.IndexOf(object): missing
-member System.Windows.Forms.ListBox.SelectedObjectCollection.IsReadOnly: missing
-member System.Windows.Forms.ListBox.SelectedObjectCollection.Remove(object): missing
-member System.Windows.Forms.ListBox.SelectedObjectCollection.this[int] (set): missing
 member System.Windows.Forms.ListBox.Sort(): missing
 member System.Windows.Forms.ListBox.UseCustomTabOffsets: missing
 member System.Windows.Forms.ListBox.WmReflectCommand(ref Message): missing
@@ -3511,14 +3453,11 @@ member System.Windows.Forms.ListControl.AllowSelection: missing
 member System.Windows.Forms.ListControl.DataManager: missing
 member System.Windows.Forms.ListControl.FilterItemOnProperty(object): missing
 member System.Windows.Forms.ListControl.FilterItemOnProperty(object, string): missing
-member System.Windows.Forms.ListControl.OnSelectedIndexChanged(EventArgs): missing
 member System.Windows.Forms.ListControl.RefreshItem(int): missing
 member System.Windows.Forms.ListControl.RefreshItems(): missing
 member System.Windows.Forms.ListControl.SetItemCore(int, object): missing
 member System.Windows.Forms.ListControl.SetItemsCore(IList): missing
 member System.Windows.Forms.ListView.ArrangeIcons(ListViewAlignment): missing
-member System.Windows.Forms.ListView.AutoResizeColumn(int, ColumnHeaderAutoResizeStyle): missing
-member System.Windows.Forms.ListView.AutoResizeColumns(ColumnHeaderAutoResizeStyle): missing
 member System.Windows.Forms.ListView.CheckedIndexCollection..ctor(ListView): missing
 member System.Windows.Forms.ListView.CheckedIndexCollection.Contains(int): missing
 member System.Windows.Forms.ListView.CheckedIndexCollection.IndexOf(int): missing
@@ -3738,7 +3677,6 @@ member System.Windows.Forms.NativeWindow.WmDpiChangedBeforeParent(ref Message): 
 member System.Windows.Forms.NativeWindow.WndProc(ref Message): out of scope
 member System.Windows.Forms.NavigateEventArgs..ctor(bool): missing
 member System.Windows.Forms.NavigateEventArgs.Forward: missing
-member System.Windows.Forms.NodeLabelEditEventArgs..ctor(TreeNode): missing
 member System.Windows.Forms.NumericUpDown.BeginInit(): missing
 member System.Windows.Forms.NumericUpDown.EndInit(): missing
 member System.Windows.Forms.NumericUpDown.ParseEditText(): missing
@@ -4792,15 +4730,6 @@ member System.Windows.Forms.TreeView.Sorted: missing
 member System.Windows.Forms.TreeView.TopNode: missing
 member System.Windows.Forms.TreeView.TreeViewNodeSorter: missing
 member System.Windows.Forms.TreeView.VisibleCount: missing
-member System.Windows.Forms.TreeViewAction.ByKeyboard: missing
-member System.Windows.Forms.TreeViewAction.ByMouse: missing
-member System.Windows.Forms.TreeViewAction.Collapse: missing
-member System.Windows.Forms.TreeViewAction.Expand: missing
-member System.Windows.Forms.TreeViewAction.Unknown: missing
-member System.Windows.Forms.TreeViewCancelEventArgs..ctor(TreeNode, bool, TreeViewAction): missing
-member System.Windows.Forms.TreeViewCancelEventArgs.Action: missing
-member System.Windows.Forms.TreeViewEventArgs..ctor(TreeNode, TreeViewAction): missing
-member System.Windows.Forms.TreeViewEventArgs.Action: missing
 member System.Windows.Forms.TreeViewHitTestInfo..ctor(TreeNode, TreeViewHitTestLocations): missing
 member System.Windows.Forms.TreeViewHitTestInfo.Location: missing
 member System.Windows.Forms.TreeViewHitTestInfo.Node: missing
@@ -5733,7 +5662,6 @@ type System.Drawing.Drawing2D.WarpMode: missing
 type System.Drawing.FontConverter: missing
 type System.Drawing.FontConverter.FontNameConverter: missing
 type System.Drawing.FontConverter.FontUnitConverter: missing
-type System.Drawing.FontFamily: missing
 type System.Drawing.Graphics.DrawImageAbort: missing
 type System.Drawing.Graphics.EnumerateMetafileProc: missing
 type System.Drawing.IDeviceContext: missing
@@ -5818,7 +5746,6 @@ type System.Drawing.StringDigitSubstitute: missing
 type System.Drawing.StringUnit: missing
 type System.Drawing.SystemFonts: missing
 type System.Drawing.Text.FontCollection: missing
-type System.Drawing.Text.GenericFontFamilies: missing
 type System.Drawing.Text.InstalledFontCollection: missing
 type System.Drawing.Text.PrivateFontCollection: missing
 type System.Drawing.ToolboxBitmapAttribute: missing
@@ -5859,7 +5786,6 @@ type System.Windows.Forms.ButtonRenderer: missing
 type System.Windows.Forms.CaptionButton: missing
 type System.Windows.Forms.CheckBox.CheckBoxAccessibleObject: missing
 type System.Windows.Forms.CheckBoxRenderer: missing
-type System.Windows.Forms.ColumnHeaderAutoResizeStyle: missing
 type System.Windows.Forms.ColumnHeaderConverter: missing
 type System.Windows.Forms.ComboBox.ChildAccessibleObject: missing
 type System.Windows.Forms.ComboBoxRenderer: missing
@@ -5900,7 +5826,6 @@ type System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute: missing
 type System.Windows.Forms.DataGridViewColumnHeaderCell.DataGridViewColumnHeaderCellAccessibleObject: missing
 type System.Windows.Forms.DataGridViewComboBoxCell: missing
 type System.Windows.Forms.DataGridViewComboBoxCell.DataGridViewComboBoxCellAccessibleObject: missing
-type System.Windows.Forms.DataGridViewComboBoxEditingControl: missing
 type System.Windows.Forms.DataGridViewElement: missing
 type System.Windows.Forms.DataGridViewHeaderCell: missing
 type System.Windows.Forms.DataGridViewHitTestType: missing
@@ -6086,7 +6011,6 @@ type System.Windows.Forms.ToolStripPanelRow: missing
 type System.Windows.Forms.ToolStripSplitButton.ToolStripSplitButtonAccessibleObject: missing
 type System.Windows.Forms.TrackBarRenderer: missing
 type System.Windows.Forms.TreeNodeConverter: missing
-type System.Windows.Forms.TreeViewAction: missing
 type System.Windows.Forms.TreeViewHitTestInfo: missing
 type System.Windows.Forms.TreeViewHitTestLocations: missing
 type System.Windows.Forms.TreeViewImageIndexConverter: missing

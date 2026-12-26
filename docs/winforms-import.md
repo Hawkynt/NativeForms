@@ -38,18 +38,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 104 |
+| mapped | 105 |
 | partial | 10 |
-| unsupported | 8 |
+| unsupported | 7 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1417 |
+| native | 1421 |
 | translate | 51 |
 | compat | 3 |
 | drop | 87 |
 | unsupported | 76 |
-| not mapped yet | 32 |
+| not mapped yet | 28 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -82,7 +82,7 @@ only where its behaviour is clear.
 | `DataGridViewColumnCollection` | `DataGridViewColumnCollection` | mapped | 1/1 | 1/1 |
 | `DataGridViewColumnHeaderCell` | `DataGridViewColumnHeaderCell` | mapped | 5/5 | – |
 | `DataGridViewComboBoxColumn` | `DataGridViewColumn` | mapped | 11/11 | – |
-| `DataGridViewComboBoxEditingControl` | – | unsupported | 0/4 | – |
+| `DataGridViewComboBoxEditingControl` | `DataGridViewComboBoxEditingControl` | mapped | 4/4 | – |
 | `DataGridViewImageColumn` | `DataGridViewColumn` | mapped | 5/5 | – |
 | `DataGridViewLinkColumn` | `DataGridViewColumn` | mapped | 7/7 | – |
 | `DataGridViewRow` | `DataGridViewRow` | mapped | 13/13 | – |
@@ -181,7 +181,6 @@ only where its behaviour is clear.
 | WinForms | Fallback | Why |
 | --- | --- | --- |
 | `DataGridTextBox` | placeholder | Removed from .NET along with DataGrid. |
-| `DataGridViewComboBoxEditingControl` | `#if WINFORMS_ORIGINAL` | A combo box cell picks in a popup list rather than a hosted ComboBox; CellValueChanged reports the pick. |
 | `ToolStripContainer` | placeholder | No tool strip container (docking tool strips at the form's edges) yet. |
 | `ToolStripContentPanel` | placeholder | Part of ToolStripContainer. |
 | `ToolStripOverflow` | `#if WINFORMS_ORIGINAL` | Created by the tool strip itself, never designed. |
@@ -718,6 +717,16 @@ Derives from `DataGridViewColumn`. Kind ComboBox: the cell offers the choices of
     - `ValueMember`: Where the importer knows the choices' item type it writes the column's compiled ItemDisplaySelector and ItemValueSelector instead, either member standing in for the other as in WinForms; otherwise the name resolves through the choices' [Bindable] lookup.
   - dropped:
     - `FlatStyle`: The cell is painted in the platform's own theme.
+
+### `DataGridViewComboBoxEditingControl` → `DataGridViewComboBoxEditingControl` (mapped)
+
+Derives from `ComboBox`. The grid's popup list picks; the control is not shown, its Items are the cell's choices and SelectedIndex follows the pick (SelectedIndexChanged comes before the value is stored). DropDownStyle set on it changes nothing.
+
+- Properties:
+  - mapped: `EditingControlDataGridView`, `EditingControlFormattedValue`, `EditingControlRowIndex`, `EditingControlValueChanged`
+
+- Methods:
+  - mapped: `GetEditingControlFormattedValue`, `PrepareEditingControlForEdit`
 
 ### `DataGridViewImageColumn` → `DataGridViewColumn` (mapped)
 
@@ -2146,7 +2155,7 @@ same way, and the project references the package only when converted drawing is 
 | Area | Types | Mapped members | Unsupported members | Unsupported types |
 | --- | ---: | ---: | ---: | --- |
 | shapes | 13 | 34 | 19 | – |
-| text | 11 | 31 | 10 | `FontFamily`, `PrivateFontCollection`, `InstalledFontCollection` |
+| text | 13 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection` |
 | images | 11 | 38 | 9 | – |
 | transforms | 3 | 36 | 17 | `CoordinateSpace` |
 | clipping | 2 | 22 | 9 | – |
@@ -2266,7 +2275,16 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Text.HotkeyPrefix` → `Hawkynt.NativeForms.WinForms.Drawing.HotkeyPrefix`: Show and Hide both leave the ampersand out; no underline is drawn.
   - mapped: every member
 
-- `System.Drawing.FontFamily` → unsupported: Fonts are a family name, a size and a style; use the family's name.
+- `System.Drawing.FontFamily` → `Hawkynt.NativeForms.WinForms.Drawing.FontFamily`: A family name, which converts to the name where the toolkit's font takes one (`new Font(family, 9f)`); the generic families are the platform's faces; every style is available, as the backend synthesises it; metrics are in design units of an em of 2048, the line spacing measured by the backend.
+  - mapped: `Name`, `GetName`, `GenericSansSerif`, `GenericSerif`, `GenericMonospace`, `IsStyleAvailable`, `GetEmHeight`, `GetLineSpacing`, `Dispose`
+  - unsupported:
+    - `GetCellAscent`: The backends measure a line, not the ascent and descent of a face.
+    - `GetCellDescent`: The backends measure a line, not the ascent and descent of a face.
+    - `Families`: The backends do not list the installed families.
+    - `GetFamilies`: The backends do not list the installed families.
+
+- `System.Drawing.Text.GenericFontFamilies` → `Hawkynt.NativeForms.WinForms.Drawing.GenericFontFamilies`
+  - mapped: every member
 
 - `System.Drawing.Text.PrivateFontCollection` → unsupported: Fonts come from the platform.
 

@@ -78,4 +78,42 @@ internal sealed class WinFormsFontCompatTests {
       Assert.That(font.Name, Is.EqualTo("Sans"), "a disposed font still reads, as nothing native was released");
     });
   }
+
+  [Test]
+  public void Given_AFamily_Then_ItNamesTheFontsFamilyAndBuildsFonts() {
+    var family = new G.FontFamily("Segoe UI");
+
+    var font = new Font(family, 9f, FontStyle.Bold);
+
+    Assert.Multiple(() => {
+      Assert.That(font.Family, Is.EqualTo("Segoe UI"), "a family converts to its name");
+      Assert.That(font.FontFamily, Is.EqualTo(family));
+      Assert.That(font.FontFamily.Name, Is.EqualTo("Segoe UI"));
+      Assert.That(family.GetName(0), Is.EqualTo("Segoe UI"));
+      Assert.That(family.IsStyleAvailable(FontStyle.Italic), Is.True);
+      Assert.That(family.ToString(), Is.EqualTo("[FontFamily: Name=Segoe UI]"));
+      Assert.That(new G.FontFamily("segoe ui").GetHashCode(), Is.EqualTo(family.GetHashCode()), "names compare without case");
+      Assert.Throws<ArgumentException>(() => _ = new G.FontFamily(""));
+    });
+  }
+
+  [Test]
+  public void Given_TheGenericFamilies_Then_TheyAreThePlatformsFaces() {
+    Assert.Multiple(() => {
+      Assert.That(G.FontFamily.GenericSansSerif.Name, Is.EqualTo(OperatingSystem.IsWindows() ? "Microsoft Sans Serif" : OperatingSystem.IsMacOS() ? "Helvetica" : "Sans"));
+      Assert.That(G.FontFamily.GenericSerif, Is.EqualTo(new G.FontFamily(G.GenericFontFamilies.Serif)));
+      Assert.That(G.FontFamily.GenericMonospace.Name, Is.EqualTo(OperatingSystem.IsWindows() ? "Courier New" : OperatingSystem.IsMacOS() ? "Courier" : "Monospace"));
+    });
+  }
+
+  [Test]
+  public void Given_AFamily_Then_ItsMetricsAreInDesignUnitsOfAnEmOf2048() {
+    BackendRegistry.Register(new HeadlessBackend { TextMeasure = (_, f) => new(10, (int)Math.Round(f.SizeInPoints * 96 / 72 * 1.25)) });
+    var family = new G.FontFamily("Sans");
+
+    Assert.Multiple(() => {
+      Assert.That(family.GetEmHeight(FontStyle.Regular), Is.EqualTo(2048));
+      Assert.That(family.GetLineSpacing(FontStyle.Regular), Is.EqualTo(2560), "a line of 1.25 em");
+    });
+  }
 }

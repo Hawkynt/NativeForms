@@ -2,12 +2,12 @@
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
 members dropped: 87
-members mapped: 1471
-members not mapped: 32
+members mapped: 1475
+members not mapped: 28
 members unsupported: 76
-types mapped: 104
+types mapped: 105
 types partial: 10
-types unsupported: 8
+types unsupported: 7
 
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
@@ -72,10 +72,6 @@ member DataGridTableStyle.SelectionBackColorChanged: unsupported
 member DataGridTableStyle.SelectionForeColor: unsupported
 member DataGridTableStyle.SelectionForeColorChanged: unsupported
 member DataGridTextBox.IsInEditOrNavigateMode: not mapped
-member DataGridViewComboBoxEditingControl.EditingControlDataGridView: not mapped
-member DataGridViewComboBoxEditingControl.EditingControlFormattedValue: not mapped
-member DataGridViewComboBoxEditingControl.EditingControlRowIndex: not mapped
-member DataGridViewComboBoxEditingControl.EditingControlValueChanged: not mapped
 member ErrorProvider.DataMember: unsupported
 member ErrorProvider.DataSource: unsupported
 member MenuItem.DefaultItem: unsupported
@@ -122,7 +118,6 @@ type DataGrid: partial
 type DataGridBoolColumn: partial
 type DataGridTableStyle: partial
 type DataGridTextBox: unsupported
-type DataGridViewComboBoxEditingControl: unsupported
 type ErrorProvider: partial
 type MenuItem: partial
 type StatusBar: partial

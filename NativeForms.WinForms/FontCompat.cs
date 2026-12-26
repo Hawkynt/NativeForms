@@ -22,6 +22,9 @@ public static class FontCompat {
     /// <summary>The family name the font was asked for, as GDI+'s <c>Font.OriginalFontName</c>; NativeForms keeps no other.</summary>
     public string OriginalFontName => font.Family;
 
+    /// <summary>The family, as GDI+'s <c>Font.FontFamily</c>: a <see cref="FontFamily"/> of <see cref="Font.Family"/>.</summary>
+    public FontFamily FontFamily => new(font.Family);
+
     /// <summary>The size in <c>Unit</c>, as GDI+'s <c>Font.Size</c>; <see cref="Font.SizeInPoints"/>.</summary>
     public float Size => font.SizeInPoints;
 
