@@ -1171,7 +1171,6 @@ Launcher.Designer.cs | this.wbSlideshow.TabStop | Mapped | 1
 Launcher.Designer.cs | this.wbSlideshow.Url | Mapped | 1
 Launcher.Designer.cs | this.wbSlideshow.WebBrowserShortcutsEnabled | Mapped | 1
 Launcher.cs | CS0103 | NeedsAttention | 41
-Launcher.cs | CS0138 | NeedsAttention | 1
 Launcher.cs | CS0234 | NeedsAttention | 1
 Launcher.cs | CS1061 | NeedsAttention | 1
 Launcher.cs | CS1503 | NeedsAttention | 1
