@@ -136,6 +136,7 @@ internal sealed partial class VbConverter {
       : new(this.Expr(ternary.Condition).At(CsExpr.Coalesce) + " ? " + this.Expr(ternary.WhenTrue).At(CsExpr.Conditional) + " : " + this.Expr(ternary.WhenFalse).At(CsExpr.Conditional), CsExpr.Conditional),
     VbLambda lambda => this.Lambda(lambda),
     VbInterpolatedString interpolated => this.Interpolated(interpolated),
+    VbXmlLiteral xml => this.XmlLiteral(xml),
     VbUnsupportedExpression unsupported => throw NotConverted(unsupported.What, $"{unsupported.What}s have no C# counterpart."),
     _ => throw NotConverted(expression.GetType().Name[2..], "This expression is not converted."),
   };
@@ -1124,6 +1125,14 @@ internal sealed partial class VbConverter {
         };
       case VbInterpolatedString:
         return "string";
+      case VbXmlLiteral xml:
+        return xml.Root switch {
+          VbXmlDocument => "XDocument",
+          VbXmlComment => "XComment",
+          VbXmlCData => "XCData",
+          VbXmlProcessingInstruction => "XProcessingInstruction",
+          _ => "XElement",
+        };
       case VbParenthesized parenthesized:
         return this.InferType(parenthesized.Inner);
       case VbName name: {

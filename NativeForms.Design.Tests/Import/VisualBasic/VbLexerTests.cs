@@ -26,6 +26,23 @@ internal sealed class VbLexerTests {
     Assert.That((token.Kind, token.Identifier, token.Escaped), Is.EqualTo((VbTokenKind.Identifier, "Class", true)));
   }
 
+  [Test]
+  public void Xml_literal_where_an_expression_starts_is_one_token_comment_marks_and_quotes_included() {
+    const string text = "x = <a b='it\"s'>it's \"q\"\n<%= y %></a>.Value";
+    var tokens = Tokens(text);
+    Assert.Multiple(() => {
+      Assert.That(tokens.Select(t => t.Kind), Is.EqualTo(new[] { VbTokenKind.Identifier, VbTokenKind.Punctuation, VbTokenKind.XmlLiteral, VbTokenKind.Punctuation, VbTokenKind.Identifier }));
+      Assert.That(tokens[2].Text, Is.EqualTo("<a b='it\"s'>it's \"q\"\n<%= y %></a>"));
+      Assert.That(VbLexer.FullText(text, VbLexer.Tokenize(text)), Is.EqualTo(text));
+    });
+  }
+
+  [TestCase("Sub F(<Out> ByRef x As Integer, <MarshalAs(UnmanagedType.LPStr)> s As String)")]
+  [TestCase("If a <b Then")]
+  [TestCase("<Serializable>\nClass C")]
+  public void Attributes_and_comparisons_are_no_xml_literals(string text) =>
+    Assert.That(Tokens(text).Select(t => t.Kind), Has.No.Member(VbTokenKind.XmlLiteral));
+
   [TestCase("count%", "count", "%")]
   [TestCase("total&", "total", "&")]
   [TestCase("price@", "price", "@")]

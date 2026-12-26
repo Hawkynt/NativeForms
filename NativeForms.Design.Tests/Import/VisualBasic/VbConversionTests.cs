@@ -456,11 +456,74 @@ internal sealed class VbConversionTests {
 
   [Test]
   public void Unconvertible_statement_is_kept_and_reported_with_its_line() {
-    var (cs, report) = VbTestConverter.Convert("Module M\nSub Run()\nDim x = 1\nDim doc = <root/>\nEnd Sub\nEnd Module");
+    var (cs, report) = VbTestConverter.Convert("Module M\nSub Run()\nDim x = 1\nDim q = From c In \"ab\" Select c\nEnd Sub\nEnd Module");
     Assert.That(cs, Does.Contain("#if " + VbConverter.OriginalSymbol));
-    Assert.That(cs, Does.Contain("Dim doc = <root/>"));
+    Assert.That(cs, Does.Contain("Dim q = From c In \"ab\" Select c"));
     var item = report.Items.Single(i => i.Outcome == MigrationOutcome.NeedsAttention);
-    Assert.That((item.File, item.Line, item.Item), Is.EqualTo(("Test.vb", 4, "XML literal")));
+    Assert.That((item.File, item.Line, item.Item), Is.EqualTo(("Test.vb", 4, "Query expression")));
+  }
+
+  [Test]
+  public void Xml_literals_build_the_same_LINQ_to_XML_tree_as_Visual_Basic() {
+    // Expected output from vbc: whitespace-only text is dropped, other text kept as written, a Nothing attribute
+    // value leaves the attribute out, and an element with an end tag but no content stays non-empty.
+    var (cs, _) = VbTestConverter.Convert("""
+      Option Infer On
+      Imports System.Xml.Linq
+      Public Module M
+        Public Function Run() As String
+          Dim n As String = Nothing
+          Dim v = 5
+          Dim nm = "dyn"
+          Dim e = <root a="1 &amp; 2" b=<%= n %> c=<%= v %>>
+                    <child>  text <%= v %> more  </child>
+                    <!-- note -->
+                    <empty/>
+                    <![CDATA[ raw ' "q" ]]>
+                    <%= New XElement("x", "y") %>
+                  </root>
+          Dim s As String = <a><![CDATA[ -i "%F%" ]]></a>.Value
+          Dim d = <?xml version="1.0" encoding="utf-8"?>
+                  <!-- top -->
+                  <r/>
+          Dim t = <p>a&lt;b &#65;</p>
+          Dim w = <p>   </p>
+          Dim y = <<%= nm %> <%= New XAttribute("k", "v") %>>  <%= 1 %>  <%= 2 %>  </>
+          Dim c2 = <c x='single "q"' y="it's"/>
+          Return e.ToString(SaveOptions.DisableFormatting) & "|" & s & "|" & d.Declaration.ToString() & d.ToString(SaveOptions.DisableFormatting) &
+            "|" & t.Value & "|" & w.ToString(SaveOptions.DisableFormatting) & w.IsEmpty & "|" & y.ToString(SaveOptions.DisableFormatting) &
+            "|" & c2.ToString(SaveOptions.DisableFormatting)
+        End Function
+      End Module
+      """);
+    Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo(
+      "<root a=\"1 &amp; 2\" c=\"5\"><child>  text 5 more  </child><!-- note --><empty /><![CDATA[ raw ' \"q\" ]]><x>y</x></root>"
+      + "| -i \"%F%\" |<?xml version=\"1.0\" encoding=\"utf-8\"?><!-- top --><r />|a<b A|<p></p>False|<dyn k=\"v\">12</dyn>"
+      + "|<c x=\"single &quot;q&quot;\" y=\"it's\" />"));
+  }
+
+  [Test]
+  public void Xml_literal_names_resolve_imported_and_declared_namespaces_as_Visual_Basic_does() {
+    // Expected output from vbc: an imported prefix the literal uses is declared on its root element.
+    var (cs, _) = VbTestConverter.Convert("""
+      Option Infer On
+      Imports System.Linq
+      Imports System.Xml.Linq
+      Imports <xmlns:p="urn:p">
+      Public Module M
+        Public Function Run() As String
+          Dim a = <p:a x="1"><p:b/></p:a>
+          Dim b = <r xmlns="urn:d" xmlns:q="urn:q" q:k="v"><c/><q:e xml:lang="de"/></r>
+          Dim c As XNode = <!-- just a comment -->
+          Dim d As XNode = <?pi some data?>
+          Return a.ToString(SaveOptions.DisableFormatting) & "|" & b.ToString(SaveOptions.DisableFormatting) & "|" &
+            c.ToString() & "|" & d.ToString() & "|" & b.Elements().First().Name.ToString()
+        End Function
+      End Module
+      """);
+    Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo(
+      "<p:a x=\"1\" xmlns:p=\"urn:p\"><p:b /></p:a>|<r xmlns=\"urn:d\" xmlns:q=\"urn:q\" q:k=\"v\"><c /><q:e xml:lang=\"de\" /></r>"
+      + "|<!-- just a comment -->|<?pi some data?>|{urn:d}c"));
   }
 
   // ---- Expressions ------------------------------------------------------------------------------------

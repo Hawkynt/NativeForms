@@ -356,7 +356,9 @@ internal sealed partial class VbConverter {
   private void Imports(VbImports imports) {
     foreach (var clause in imports.Clauses) {
       if (clause.Xml is not null) {
-        this.Report(imports, "Imports " + clause.Xml, MigrationOutcome.NeedsAttention, "XML namespace imports have no C# counterpart.");
+        // The XML literals of the file resolve the prefix; XML axis properties do not convert.
+        if (!this.XmlImport(clause.Xml))
+          this.Report(imports, "Imports " + clause.Xml, MigrationOutcome.NeedsAttention, "This XML namespace import is malformed.");
         continue;
       }
       var target = this.TypeName(clause.Target!);
