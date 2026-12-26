@@ -87,11 +87,11 @@ public static class ColumnHeaderCollectionExtensions {
 
   // A column without a width keeps the toolkit's default. WinForms sizes a column of width -1 to its widest cell
   // and of -2 to its header; here a negative width is the default too.
-  private static ColumnHeader Make(string? key, string? text, int width = -1, ContentAlignment textAlign = ContentAlignment.MiddleLeft,
+  private static ColumnHeader Make(string? key, string? text, int? width = null, ContentAlignment textAlign = ContentAlignment.MiddleLeft,
       int imageIndex = -1, string? imageKey = null) {
     var column = new ColumnHeader { Name = key!, Text = text ?? string.Empty, TextAlign = textAlign, ImageIndex = imageIndex, ImageKey = imageKey };
-    if (width >= 0)
-      column.Width = width;
+    if (width is { } pixels && pixels >= ColumnHeader.AutoHeaderWidth)
+      column.Width = pixels;
 
     return column;
   }

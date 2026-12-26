@@ -36,10 +36,16 @@ public class ColumnHeader {
     }
   } = string.Empty;
 
-  /// <summary>The column width in pixels. Defaults to 120.</summary>
+  /// <summary>
+  /// The column width in pixels. Defaults to 120. WinForms' -1 fits the column to its content and -2 to its caption
+  /// (the last column then reaching the list's right edge): at once on a shown list, else when the list is shown.
+  /// </summary>
   public int Width {
     get => field;
     set {
+      if (value is AutoContentWidth or AutoHeaderWidth && this.Owner?.FittedWidth(this, value == AutoContentWidth ? ColumnHeaderAutoResizeStyle.ColumnContent : ColumnHeaderAutoResizeStyle.HeaderSize) is { } fitted)
+        value = fitted;
+
       if (field == value)
         return;
 
@@ -50,6 +56,26 @@ public class ColumnHeader {
         this.Owner?.OnColumnWidthChanged(this);
     }
   } = 120;
+
+  /// <summary>WinForms' width that fits a column to its content (<c>LVSCW_AUTOSIZE</c>).</summary>
+  internal const int AutoContentWidth = -1;
+
+  /// <summary>WinForms' width that fits a column to its caption (<c>LVSCW_AUTOSIZE_USEHEADER</c>).</summary>
+  internal const int AutoHeaderWidth = -2;
+
+  /// <summary>Sizes the column as <paramref name="headerAutoResize"/> says, as <see cref="ListView.AutoResizeColumn"/>;
+  /// a column in no list keeps its width.</summary>
+  public void AutoResize(ColumnHeaderAutoResizeStyle headerAutoResize) {
+    if (this.Owner is { } owner && owner.Columns.IndexOf(this) is >= 0 and var index)
+      owner.AutoResizeColumn(index, headerAutoResize);
+  }
+
+  /// <summary>The images of the column's list, its <see cref="ListView.SmallImageList"/>, that
+  /// <see cref="ImageIndex"/> and <see cref="ImageKey"/> pick from; <see langword="null"/> for a column in no list.</summary>
+  public ImageList? ImageList => this.Owner?.SmallImageList;
+
+  /// <summary>A copy of the column's caption, width and alignment, as WinForms' <c>Clone</c>; in no list.</summary>
+  public ColumnHeader Clone() => new() { Text = this.Text, Width = this.Width, TextAlign = this.TextAlign };
 
   /// <summary>How the header and cell text are aligned. Defaults to <see cref="ContentAlignment.MiddleLeft"/>.</summary>
   public ContentAlignment TextAlign {
