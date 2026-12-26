@@ -202,4 +202,63 @@ internal sealed class DataGridViewCellSettingsTests {
 
     Assert.That(bytes, Is.Zero);
   }
+
+  [Test]
+  public void InheritedStyle_resolves_the_chain_as_WinForms_does() {
+    var grid = MakeGrid();
+    var (gridColor, columnColor, rowsColor, alternateColor) = (Color.FromArgb(255, 1, 1, 1), Color.FromArgb(255, 2, 2, 2), Color.FromArgb(255, 3, 3, 3), Color.FromArgb(255, 4, 4, 4));
+    grid.DefaultCellStyle = new() { Format = "grid", NullValue = "grid", BackColor = gridColor, ForeColor = gridColor, SelectionBackColor = gridColor, SelectionForeColor = gridColor };
+    grid.Columns[0].DefaultCellStyle = new() { Format = "column", NullValue = "column", BackColor = columnColor, ForeColor = columnColor, SelectionBackColor = columnColor };
+    grid.RowsDefaultCellStyle = new() { Format = "rows", NullValue = "rows", BackColor = rowsColor, ForeColor = rowsColor };
+    grid.AlternatingRowsDefaultCellStyle = new() { Format = "alternate", NullValue = "alternate", BackColor = alternateColor };
+    grid.Rows[1].DefaultCellStyle = new() { Format = "row", NullValue = "row" };
+    grid.Rows[1].Cells[0].Style = new() { Format = "cell" };
+
+    var cell = grid.Rows[1].Cells[0].InheritedStyle;
+    var row = grid.Rows[1].InheritedStyle;
+    var plain = grid.Rows[0].Cells[0].InheritedStyle;
+
+    Assert.Multiple(() => {
+      Assert.That(cell.Format, Is.EqualTo("cell"), "the cell's own");
+      Assert.That(cell.NullValue, Is.EqualTo("row"), "then the row's own");
+      Assert.That(cell.BackColor, Is.EqualTo(alternateColor), "then AlternatingRowsDefaultCellStyle on an odd row");
+      Assert.That(cell.ForeColor, Is.EqualTo(rowsColor), "then RowsDefaultCellStyle");
+      Assert.That(cell.SelectionBackColor, Is.EqualTo(columnColor), "then the column's");
+      Assert.That(cell.SelectionForeColor, Is.EqualTo(gridColor), "then the grid's");
+      Assert.That(row.Format, Is.EqualTo("row"), "a row starts at its own");
+      Assert.That(row.BackColor, Is.EqualTo(alternateColor));
+      Assert.That(row.ForeColor, Is.EqualTo(rowsColor));
+      Assert.That(row.SelectionBackColor, Is.EqualTo(gridColor), "a row skips the column level");
+      Assert.That(plain.Format, Is.EqualTo("rows"), "an even row has no alternating level");
+      Assert.That(plain.BackColor, Is.EqualTo(rowsColor));
+      Assert.That(grid.Rows[0].Cells[1].InheritedStyle.SelectionBackColor, Is.EqualTo(gridColor), "another column, another column level");
+    });
+  }
+
+  [Test]
+  public void InheritedStyle_of_a_cell_without_any_level_is_empty_the_theme_supplies_it() {
+    var grid = MakeGrid();
+
+    Assert.Multiple(() => {
+      Assert.That(grid.Rows[0].Cells[0].InheritedStyle.IsEmpty, Is.True);
+      Assert.That(grid.Rows[0].InheritedStyle.IsEmpty, Is.True);
+    });
+  }
+
+  [Test]
+  public void The_new_row_keeps_a_cell_style_and_inherits_through_its_own_row_style() {
+    var grid = MakeGrid();
+    grid.AllowUserToAddRows = true;
+    var newRow = grid.Rows[grid.NewRowIndex];
+
+    newRow.DefaultCellStyle = new() { Format = "new row" };
+    newRow.Cells[1].Style = new() { BackColor = _Red };
+
+    Assert.Multiple(() => {
+      Assert.That(newRow.Cells[1].Style.BackColor, Is.EqualTo(_Red), "the cell keeps its style");
+      Assert.That(newRow.Cells[1].InheritedStyle.BackColor, Is.EqualTo(_Red));
+      Assert.That(newRow.Cells[1].InheritedStyle.Format, Is.EqualTo("new row"));
+      Assert.That(newRow.InheritedStyle.Format, Is.EqualTo("new row"));
+    });
+  }
 }

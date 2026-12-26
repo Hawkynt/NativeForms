@@ -103,6 +103,12 @@ public sealed class DataGridViewRow : IEquatable<DataGridViewRow> {
     set => this.DataGridView.SetRowViewStyle(this.Index, value);
   }
 
+  /// <summary>The style the row's cells start from: its <see cref="DefaultCellStyle"/> over the grid's
+  /// <see cref="DataGridView.RowStyleSelector"/>, on an alternating row <see cref="DataGridView.AlternatingRowsDefaultCellStyle"/>,
+  /// <see cref="DataGridView.RowsDefaultCellStyle"/> and the grid's <see cref="DataGridView.DefaultCellStyle"/>, as WinForms
+  /// resolves it. A member no level sets stays empty: the theme supplies it.</summary>
+  public DataGridViewCellStyle InheritedStyle => this.DataGridView.GetRowViewInheritedStyle(this.Index);
+
   /// <inheritdoc/>
   public bool Equals(DataGridViewRow? other) => other is not null && ReferenceEquals(other.DataGridView, this.DataGridView) && other.Index == this.Index;
 

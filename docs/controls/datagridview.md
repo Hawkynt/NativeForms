@@ -720,7 +720,8 @@ each member separately, WinForms order: the cell's own style (`CellStyleSelector
 (`RowStyleSelector`, a `RowBackColorSelector` colour, `RowTemplate.DefaultCellStyle`),
 `AlternatingRowsDefaultCellStyle` on odd display rows, `RowsDefaultCellStyle`, the column's
 `DefaultCellStyle`, the grid's `DefaultCellStyle`, and finally the theme. Resolving copies structs
-only, so a styled grid repaints without allocating.
+only, so a styled grid repaints without allocating. A cell's `InheritedStyle` reads that chain without the theme, and a row's
+the same without the cell and column levels, so a member none of them sets reads empty.
 
 | Member | Inherits when | Effect |
 |---|---|---|
