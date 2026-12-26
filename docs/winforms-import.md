@@ -47,7 +47,7 @@ only where its behaviour is clear.
 | native | 1421 |
 | translate | 51 |
 | compat | 3 |
-| drop | 87 |
+| drop | 90 |
 | unsupported | 76 |
 | not mapped yet | 28 |
 
@@ -100,7 +100,7 @@ only where its behaviour is clear.
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
-| `Form` | `Form` | mapped | 37/37 | 25/25 |
+| `Form` | `Form` | mapped | 38/38 | 27/27 |
 | `Grid` | `Hawkynt.NativeForms.Charting.ChartGrid` | mapped | 5/5 | – |
 | `GroupBox` | `GroupBox` | mapped | 4/4 | 1/1 |
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
@@ -521,11 +521,12 @@ Derives from `DataGridColumnStyle`. A text column.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AllowUserToDeleteRows`, `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AllowUserToResizeRows`, `AlternatingRowsDefaultCellStyle`, `AutoSize`, `AutoSizeRowsMode` (enum), `BackgroundColor`, `BorderStyle` (enum), `CellBorderStyle` (enum), `ColumnHeadersBorderStyle` (→ `ColumnHeaderBorderStyle`), `ColumnHeadersDefaultCellStyle` (→ `ColumnHeaderDefaultCellStyle`), `ColumnHeadersHeight` (→ `ColumnHeaderHeight`), `ColumnHeadersHeightSizeMode` (→ `ColumnHeaderHeightSizeMode`), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `CurrentRow`, `DataSource`, `DefaultCellStyle`, `EditMode` (enum), `EnableHeadersVisualStyles`, `GridColor`, `MultiSelect` (WinForms default `true` written out), `ReadOnly`, `RowCount`, `RowHeadersBorderStyle` (→ `RowHeaderBorderStyle`), `RowHeadersDefaultCellStyle` (→ `RowHeaderDefaultCellStyle`), `RowHeadersVisible` (→ `ShowRowHeaders`), `RowHeadersWidth` (→ `RowHeaderWidth`), `RowHeadersWidthSizeMode` (→ `RowHeaderWidthSizeMode`), `RowTemplate`, `RowsDefaultCellStyle`, `SelectionMode` (enum), `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`, `VirtualMode`
+  - mapped: `AllowUserToDeleteRows`, `AllowUserToOrderColumns`, `AllowUserToResizeColumns`, `AllowUserToResizeRows`, `AlternatingRowsDefaultCellStyle`, `AutoSize`, `BackgroundColor`, `BorderStyle` (enum), `CellBorderStyle` (enum), `ColumnHeadersBorderStyle` (→ `ColumnHeaderBorderStyle`), `ColumnHeadersDefaultCellStyle` (→ `ColumnHeaderDefaultCellStyle`), `ColumnHeadersHeight` (→ `ColumnHeaderHeight`), `ColumnHeadersHeightSizeMode` (→ `ColumnHeaderHeightSizeMode`), `ColumnHeadersVisible` (→ `ShowColumnHeaders`), `CurrentRow`, `DataSource`, `DefaultCellStyle`, `EditMode` (enum), `EnableHeadersVisualStyles`, `GridColor`, `MultiSelect` (WinForms default `true` written out), `ReadOnly`, `RowCount`, `RowHeadersBorderStyle` (→ `RowHeaderBorderStyle`), `RowHeadersDefaultCellStyle` (→ `RowHeaderDefaultCellStyle`), `RowHeadersVisible` (→ `ShowRowHeaders`), `RowHeadersWidth` (→ `RowHeaderWidth`), `RowHeadersWidthSizeMode` (→ `RowHeaderWidthSizeMode`), `RowTemplate`, `RowsDefaultCellStyle`, `SelectionMode` (enum), `ShowCellErrors`, `ShowCellToolTips`, `ShowEditingIcon`, `ShowRowErrors`, `StandardTab`, `VirtualMode`
   - mapped with a difference:
     - `AllowUserToAddRows`: Typing into the new row adds the item NewItemFactory makes, or an object?[] row in an unbound grid; a bound grid shows the new row for a binding list that allows new items or with a NewItemFactory.
     - `AutoGenerateColumns`: Columns come from the items' [Bindable] member list (no reflection) or a DataTable's columns, with WinForms' rules; the importer marks a known item class [Bindable] and writes GenerateColumnsFor<T>, and reports an item type it cannot follow.
-    - `AutoSizeColumnsMode` (enum): Applies to the columns whose own AutoSizeMode is None; the displayed-cells modes measure the visible rows, as AllCells does.
+    - `AutoSizeColumnsMode` (enum): Applies to the columns whose own AutoSizeMode is None; the header and displayed-cells modes measure the header and the rows, as AllCells does.
+    - `AutoSizeRowsMode` (enum): A row header shows one line, so the header and displayed modes size the rows as AllCells does.
     - `ClipboardCopyMode` (enum): Rows carry no header value, so a copied row header cell is empty.
     - `Columns.AddRange` (→ `Columns.Add`): The columns are added one by one.
     - `CurrentCell`: Setting a cell makes its row the selected row and its column the current column.
@@ -924,12 +925,17 @@ Derives from `ContainerControl`.
     - `AutoScale` (set: `{target}.AutoScaleMode = ({value}) ? AutoScaleMode.Font : AutoScaleMode.None;`; read: `{target}.AutoScaleMode != AutoScaleMode.None`): The .NET 1.x scaling switch: false turns scaling off (AutoScaleMode.None).
     - `AutoScaleBaseSize` (set: `{target}.AutoScaleMode = AutoScaleMode.Font; {target}.AutoScaleDimensions = new global::System.Drawing.SizeF({value.0} * 6F / 5F, {value.1});`; read: `new global::System.Drawing.Size((int)global::System.Math.Round({target}.AutoScaleDimensions.Width * 5F / 6F), (int){target}.AutoScaleDimensions.Height)`): The .NET 1.x font measure becomes AutoScaleDimensions with AutoScaleMode.Font, the width scaled by 6/5 from the pangram measure to the average character width (5 × 13, MS Sans Serif 8.25, becomes 6 × 13); in InitializeComponent the import writes the literal values.
     - `Menu` (set: `{value}.Dock = DockStyle.Top; {target}.Controls.Add({value});`; read: `global::System.Linq.Enumerable.FirstOrDefault(global::System.Linq.Enumerable.OfType<MenuStrip>({target}.Controls))`): The MainMenu becomes a MenuStrip docked at the top of the client area. In InitializeComponent the form grows by the strip's height and its other controls move down, so the layout keeps its place (#468).
+  - dropped:
+    - `AllowTransparency`: Each backend makes the window translucent when Opacity or TransparencyKey asks for it; there is nothing to allow first.
 
 - Events:
   - mapped: `Activated`, `AutoSizeChanged`, `AutoValidateChanged`, `Deactivate`, `DpiChanged`, `FormBorderColorChanged`, `FormCaptionBackColorChanged`, `FormCaptionTextColorChanged`, `FormClosed`, `FormClosing`, `FormCornerPreferenceChanged`, `HelpButtonClicked`, `InputLanguageChanged`, `InputLanguageChanging`, `Load`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `RightToLeftLayoutChanged`, `Shown`
   - mapped with a difference:
     - `Closed` (→ `FormClosed`): The obsolete Closed event is FormClosed, raised at the same point; its handler binds unchanged.
     - `Closing` (→ `FormClosing`): The obsolete Closing event is FormClosing, raised at the same point; its handler binds unchanged.
+  - dropped:
+    - `MenuComplete`: Raised for the native menu loop of the removed MainMenu; a MenuStrip raises MenuDeactivate on itself instead, so the handler never runs.
+    - `MenuStart`: Raised for the native menu loop of the removed MainMenu; a MenuStrip raises MenuActivate on itself instead, so the handler never runs.
 
 - Methods:
   - mapped: `Validate`, `ValidateChildren`, `Show`, `ShowDialog`
@@ -1766,6 +1772,8 @@ Members declared here apply to every type that derives from them.
   - mapped: `SuspendLayout`, `ResumeLayout`, `PerformLayout`, `Controls.Add`, `Controls.AddRange`, `DataBindings.Clear`, `DataBindings.Remove`
   - mapped with a difference:
     - `DataBindings.Add`: Binding objects as in Windows Forms. Where Roslyn knows the data source's item type the importer gives each binding its compiled members (MemberPath), so nothing is looked up at run time; otherwise the names resolve through the items' [Bindable] lookup, and the importer marks the project's classes it binds [Bindable] (and partial).
+  - compat:
+    - `LogicalToDeviceUnits` (from `Hawkynt.NativeForms.WinForms`): Control.LogicalToDevice, under the WinForms name.
 
 ### `ScrollableControl`
 
@@ -2044,8 +2052,8 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.ComboBoxStyle` | `Hawkynt.NativeForms.ComboBoxStyle` | – | – |
 | `System.Windows.Forms.ControlUpdateMode` | `Hawkynt.NativeForms.ControlUpdateMode` | – | – |
 | `System.Windows.Forms.DataGridViewAutoSizeColumnMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeColumnMode` | `NotSet` → `None`, `ColumnHeader` → `AllCells`, `AllCellsExceptHeader` → `AllCells`, `DisplayedCellsExceptHeader` → `AllCells`, `DisplayedCells` → `AllCells` | – |
-| `System.Windows.Forms.DataGridViewAutoSizeColumnsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeColumnMode` | `AllCellsExceptHeader` → `AllCells`, `DisplayedCellsExceptHeader` → `AllCells`, `DisplayedCells` → `AllCells` | `ColumnHeader` |
-| `System.Windows.Forms.DataGridViewAutoSizeRowsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeRowsMode` | `AllCellsExceptHeaders` → `AllCells`, `DisplayedCellsExceptHeaders` → `AllCells`, `DisplayedCells` → `AllCells` | `AllHeaders`, `DisplayedHeaders` |
+| `System.Windows.Forms.DataGridViewAutoSizeColumnsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeColumnMode` | `ColumnHeader` → `AllCells`, `AllCellsExceptHeader` → `AllCells`, `DisplayedCellsExceptHeader` → `AllCells`, `DisplayedCells` → `AllCells` | – |
+| `System.Windows.Forms.DataGridViewAutoSizeRowsMode` | `Hawkynt.NativeForms.DataGridViewAutoSizeRowsMode` | `AllHeaders` → `AllCells`, `AllCellsExceptHeaders` → `AllCells`, `DisplayedHeaders` → `AllCells`, `DisplayedCellsExceptHeaders` → `AllCells`, `DisplayedCells` → `AllCells` | – |
 | `System.Windows.Forms.DataGridViewCellBorderStyle` | `Hawkynt.NativeForms.DataGridViewCellBorderStyle` | – | – |
 | `System.Windows.Forms.DataGridViewClipboardCopyMode` | `Hawkynt.NativeForms.DataGridViewClipboardCopyMode` | – | – |
 | `System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode` | `Hawkynt.NativeForms.DataGridViewColumnHeadersHeightSizeMode` | – | – |
@@ -2157,7 +2165,7 @@ same way, and the project references the package only when converted drawing is 
 | --- | ---: | ---: | ---: | --- |
 | shapes | 13 | 34 | 19 | – |
 | text | 13 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection` |
-| images | 11 | 38 | 16 | – |
+| images | 12 | 38 | 16 | – |
 | transforms | 3 | 36 | 17 | `CoordinateSpace` |
 | clipping | 2 | 22 | 9 | – |
 | paths | 2 | 30 | 11 | – |
@@ -2316,6 +2324,9 @@ same way, and the project references the package only when converted drawing is 
   - mapped: every member
 
 ### Images
+
+- `System.Drawing.ImageAnimator` → `Hawkynt.NativeForms.WinForms.Drawing.ImageAnimator`: One UI-thread timer raises the handlers when an animated image's time-derived frame changes; an image draws the frame its time selects, so UpdateFrames has nothing to do.
+  - mapped: every member
 
 - `System.Drawing.SystemIcons` → `Hawkynt.NativeForms.Drawing.SystemIcons`: The platform's own icons as shared IImages at 32 pixels: Win32 LoadIcon, the GTK icon theme, the Cocoa alert and application icons.
   - mapped: `Application`, `Asterisk`, `Error`, `Exclamation`, `Hand`, `Information`, `Question`, `Shield`, `Warning`, `WinLogo`

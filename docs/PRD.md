@@ -3880,6 +3880,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `Region.FromHrgn`/`GetHrgn`/`ReleaseHrgn`, `Image.FromHbitmap`, `Bitmap.GetHbitmap`/`GetHicon`/`FromHicon`/
       `FromResource`, `Icon.Handle`/`FromHandle` and the font handles: each backend owns its native objects. A drawing
       method using one stays under `#if WINFORMS_ORIGINAL` with the member named (`WinFormsMappingTests`).
+- [x] GDI+'s image animator in the compatibility package (#768, `ImageAnimator`): `CanAnimate` is true for an
+      `AnimatedImage` of more than one frame; `Animate` raises the handler, with the image as the sender, each time
+      the frame its elapsed time selects (`AnimatedImage.FrameIndex`, the one a paint draws) changes, checked by one
+      UI-thread timer at GDI+'s 50 ms that runs only while an image is animated; `StopAnimate` removes the handler;
+      `UpdateFrames` has nothing to do, as an image draws the frame its time selects; a still image never ticks
+      (`WinFormsImageAnimatorTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),

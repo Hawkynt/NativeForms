@@ -168,6 +168,10 @@ public sealed partial class GdiPlusMapping {
       Note = "In the colour the NativeForms theme gives the system colour now.",
       AllMembers = true,
     },
+    new("System.Drawing.ImageAnimator", "Hawkynt.NativeForms.WinForms.Drawing.ImageAnimator", "images") {
+      Note = "One UI-thread timer raises the handlers when an animated image's time-derived frame changes; an image draws the frame its time selects, so UpdateFrames has nothing to do.",
+      AllMembers = true,
+    },
     new("System.Drawing.SystemIcons", "Hawkynt.NativeForms.Drawing.SystemIcons", "images") {
       Note = "The platform's own icons as shared IImages at 32 pixels: Win32 LoadIcon, the GTK icon theme, the Cocoa alert and application icons.",
       Members = [

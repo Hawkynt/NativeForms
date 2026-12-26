@@ -444,6 +444,42 @@ internal sealed class WinFormsDrawingConversionTests {
     });
   }
 
+  [Test]
+  public void Given_AnImageAnimatorThatRepaintsOnEachFrame_Then_ItConvertsAndBuilds() {
+    const string animated = """
+      using System;
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        private Image picture;
+        public bool Start(Image image) {
+          picture = image;
+          if (!ImageAnimator.CanAnimate(picture))
+            return false;
+          ImageAnimator.Animate(picture, OnFrameChanged);
+          return true;
+        }
+        public void Stop() => ImageAnimator.StopAnimate(picture, OnFrameChanged);
+        private void OnFrameChanged(object sender, EventArgs e) => Invalidate();
+        private void Draw(object sender, PaintEventArgs e) {
+          ImageAnimator.UpdateFrames(picture);
+          e.Graphics.DrawImage(picture, 0, 0);
+        }
+      }
+      """;
+    var result = Convert(animated, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.ImageAnimator.Animate(picture, OnFrameChanged)"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(form.GetType().GetMethod("Start")!.Invoke(form, [new LoopImage(2, 2, new int[4])]), Is.False, "a still image cannot animate");
+    });
+  }
 
   [Test]
   public void Given_AFontMadeFromAWin32Handle_Then_TheMethodIsKeptAndTheHandleNamed() {
