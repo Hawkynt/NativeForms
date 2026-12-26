@@ -639,6 +639,13 @@ public sealed partial class DataGridViewColumn {
     set => field = value ?? string.Empty;
   } = string.Empty;
 
+  /// <summary>The most characters a <see cref="DataGridViewColumnKind.Text"/> cell's editor takes; <c>32767</c> by
+  /// default, as in WinForms; <c>0</c> for no limit. Values a selector or code stores are not cut.</summary>
+  public int MaxInputLength {
+    get => field;
+    set => field = Math.Max(0, value);
+  } = 32767;
+
   /// <summary>Maps a row item to the swatch color of a <see cref="DataGridViewColumnKind.Color"/>
   /// cell; required (with <see cref="ColorSetter"/>) for the cell to edit.</summary>
   public Func<object?, Color>? ColorSelector { get; set; }

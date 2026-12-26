@@ -39,6 +39,9 @@ public partial class DataGridView {
     public DataGridViewRowPrePaintEventArgs? RowPrePaint;
     public DataGridViewRowPostPaintEventArgs? RowPostPaint;
 
+    // What has been typed into the open combo popup, for AutoComplete.
+    public string? ComboTyped;
+
     // What each row of the paint under way paints, in the order the paint visits them, while RowPrePaint is handled.
     public List<DataGridViewPaintParts>? RowParts;
   }

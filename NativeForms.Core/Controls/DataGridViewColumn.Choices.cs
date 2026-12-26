@@ -44,6 +44,17 @@ public sealed partial class DataGridViewColumn {
     }
   }
 
+  /// <summary>Whether typing while the choice popup is open moves to the first choice whose display text starts with
+  /// the typed text, ignoring case; a keystroke that matches nothing any more starts a new search. <see langword="true"/>
+  /// by default, as in WinForms.</summary>
+  public bool AutoComplete {
+    get => !(_choiceSource?.NoAutoComplete ?? false);
+    set {
+      if (value != this.AutoComplete)
+        this.Source.NoAutoComplete = !value;
+    }
+  }
+
   /// <summary>The most choices the popup shows before it scrolls; <c>8</c> by default, as in WinForms; at least 1.</summary>
   public int MaxDropDownItems {
     get => _choiceSource?.MaxDropDownItems ?? 8;
@@ -212,6 +223,7 @@ public sealed partial class DataGridViewColumn {
     public int DropDownWidth = 1;
     public DataGridViewComboBoxDisplayStyle DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton;
     public bool ForCurrentCellOnly;
+    public bool NoAutoComplete;
   }
 
   /// <summary>A non-generic list read as it is now.</summary>

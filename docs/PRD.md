@@ -1193,7 +1193,9 @@ strategy (may differ per platform; note exceptions inline).
         (#449, `DataGridViewComboBoxColumnChoicesTests`); [x] a `BindingSource` data source is followed:
         its list changes add, remove and repaint rows (#449, `DataGridViewBindingSourceFollowTests`); [x] `AutoGenerateColumns`
         with WinForms' rules from the `[Bindable]` member list or a `DataTable`'s columns, `GenerateColumnsFor<T>`
-        (#449, `DataGridViewAutoGenerateColumnsTests`)
+        (#449, `DataGridViewAutoGenerateColumnsTests`); [x] the combo column's `AutoComplete` (typing in the open popup
+        moves to the first choice starting with the typed text) and the text column's `MaxInputLength` capping its editor
+        (#715, `DataGridViewInputLimitsTests`)
   - [~] [x] full-row selection, [x] keyboard nav (Up/Down/PageUp/PageDown/Home/End), [x] header rendering
         in native theme, [x] sorting, [x] `MultiSelect` (Ctrl/Shift, display-order ranges),
         [x] clipboard copy and [x] Excel-style TSV paste (`GetClipboardText`, per-cell setter
