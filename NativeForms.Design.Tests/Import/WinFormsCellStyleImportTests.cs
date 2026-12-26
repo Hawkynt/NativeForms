@@ -88,6 +88,15 @@ internal sealed class WinFormsCellStyleImportTests {
         grid.Rows[0].Cells[0].ReadOnly = true;
         grid.Rows[0].ContextMenuStrip = new ContextMenuStrip();
         grid.CellStyleChanged += OnCellStyleChanged;
+        grid.EditingControlShowing += OnEditingControlShowing;
+      }
+      private void OnEditingControlShowing(object sender, DataGridViewEditingControlShowingEventArgs e) {
+        if (e.Control is DataGridViewTextBoxEditingControl box)
+          box.CharacterCasing = CharacterCasing.Upper;
+      }
+      private void OnComboEditing(object sender, DataGridViewEditingControlShowingEventArgs e) {
+        if (e.Control is DataGridViewComboBoxEditingControl combo)
+          combo.DropDownStyle = ComboBoxStyle.DropDown;
       }
       private void OnHeaderModeChanged(object sender, DataGridViewAutoSizeModeEventArgs e) { }
       private void OnCellStyleChanged(object sender, DataGridViewCellEventArgs e) { }
@@ -134,7 +143,10 @@ internal sealed class WinFormsCellStyleImportTests {
       Assert.That(code, Does.Contain("grid.Rows[0].Cells[0].Style = grid.Rows[0].Cells[0].Style with { BackColor = System.Drawing.Color.Red };"), "a cell's own style (#715)");
       Assert.That(code, Does.Contain("grid.Rows[0].Cells[0].ToolTipText = \"Overdue\";").And.Contain("grid.Rows[0].Cells[0].ReadOnly = true;"));
       Assert.That(code, Does.Contain("grid.Rows[0].ContextMenuStrip = new ContextMenuStrip();").And.Contain("grid.CellStyleChanged += OnCellStyleChanged;"));
-      Assert.That(code[..code.IndexOf("OnUnsupportedWinFormsMembers", StringComparison.Ordinal)], Does.Not.Contain("#if WINFORMS_ORIGINAL"),
+      Assert.That(code, Does.Contain("if (e.Control is DataGridViewTextBoxEditingControl box)"), "the text editing control carries over (#715)");
+      Assert.That(code, Does.Contain("private void OnEditingControlShowing(object sender, DataGridViewEditingControlShowingEventArgs e)"), "the handler itself carries over");
+      Assert.That(code, Does.Contain("#if WINFORMS_ORIGINAL\nprivate void OnComboEditing("), "a combo cell hosts no editing control");
+      Assert.That(code[..code.IndexOf("OnEditingControlShowing(object", StringComparison.Ordinal)], Does.Not.Contain("#if WINFORMS_ORIGINAL"),
         "every cell and row setting carries over");
     });
   }

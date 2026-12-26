@@ -3511,7 +3511,9 @@ public partial class DataGridView : OwnerDrawnControl {
 
     switch (column.Kind) {
       case DataGridViewColumnKind.Text: {
-          var editor = new TextBox { Text = this.GetEditText(column, item), Bounds = cellBounds, TabStop = false, MaxLength = column.MaxInputLength };
+          var editor = new DataGridViewTextBoxEditingControl { Text = this.GetEditText(column, item), Bounds = cellBounds, TabStop = false, MaxLength = column.MaxInputLength };
+          editor.EditingControlDataGridView = this;
+          editor.EditingControlRowIndex = rowIndex;
           _textEditor = editor;
           this.Controls.Add(editor);
           this.HookEditorDirty(editor);

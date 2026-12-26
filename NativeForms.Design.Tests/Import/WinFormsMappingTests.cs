@@ -168,6 +168,18 @@ internal sealed class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_TheGridsTextBoxEditingControl_Then_ItAndItsEditingMembersCarryOver() {
+    Assert.Multiple(() => {
+      Assert.That(Mapping.FindType("DataGridViewTextBoxEditingControl")?.Target, Is.EqualTo("DataGridViewTextBoxEditingControl"));
+      foreach (var member in new[] { "EditingControlDataGridView", "EditingControlFormattedValue", "EditingControlRowIndex", "EditingControlValueChanged" })
+        Assert.That(Mapping.FindProperty("DataGridViewTextBoxEditingControl", member)?.Kind, Is.EqualTo(WinFormsMemberKind.Same), member);
+      Assert.That(Mapping.FindProperty("DataGridViewTextBoxEditingControl", "Text")?.Kind, Is.EqualTo(WinFormsMemberKind.Same), "a text box underneath");
+      Assert.That(Mapping.FindMethod("DataGridViewTextBoxEditingControl", "PrepareEditingControlForEdit")?.Kind, Is.EqualTo(WinFormsMemberKind.Same));
+      Assert.That(Mapping.FindType("DataGridViewComboBoxEditingControl")?.Note, Does.Contain("popup"), "a combo cell hosts no control");
+    });
+  }
+
+  [Test]
   public void Given_AVirtualGridsCellValueEvents_Then_TheyCarryOver() {
     foreach (var member in new[] { "CellValueNeeded", "CellValuePushed", "NewRowNeeded" })
       Assert.That(Mapping.FindEvent("DataGridView", member)!.Note, Does.Contain("VirtualMode").Or.Contain("virtual"), member);

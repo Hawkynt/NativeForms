@@ -1577,8 +1577,12 @@ public sealed partial class WinFormsMapping {
     Missing("ToolStripContentPanel", "Panel", WinFormsFallback.Placeholder, "Part of ToolStripContainer."),
     Missing("ToolStripPanel", "ContainerControl", WinFormsFallback.Placeholder, "Part of ToolStripContainer."),
     Missing("ToolStripPanelRow", Component, WinFormsFallback.ConditionalCode, "Part of ToolStripContainer."),
-    Missing("DataGridViewComboBoxEditingControl", "ComboBox", WinFormsFallback.ConditionalCode, "Created by DataGridView while a cell is edited, never designed."),
-    Missing("DataGridViewTextBoxEditingControl", "TextBox", WinFormsFallback.ConditionalCode, "Created by DataGridView while a cell is edited, never designed."),
+    Missing("DataGridViewComboBoxEditingControl", "ComboBox", WinFormsFallback.ConditionalCode, "A combo box cell picks in a popup list rather than a hosted ComboBox; CellValueChanged reports the pick."),
+    // Made by the grid while a text cell edits, never designed; EditingControl and EditingControlShowing hand it out.
+    Map("DataGridViewTextBoxEditingControl", "TextBox", "DataGridViewTextBoxEditingControl") with {
+      Properties = [..Same("EditingControlDataGridView", "EditingControlFormattedValue", "EditingControlRowIndex", "EditingControlValueChanged")],
+      Methods = [..Same("GetEditingControlFormattedValue", "PrepareEditingControlForEdit")],
+    },
     Missing("DataGridTextBox", "TextBox", WinFormsFallback.Placeholder, "Removed from .NET along with DataGrid."),
 
     // System.Windows.Forms.DataVisualization.Charting, a package of its own on both sides: Hawkynt.NativeForms.Charting.
