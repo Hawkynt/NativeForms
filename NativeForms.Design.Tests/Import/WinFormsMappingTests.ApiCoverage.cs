@@ -149,6 +149,20 @@ internal sealed partial class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_AStripMemberWinFormsHidesFromCode_Then_ItIsOutOfScope() {
+    var gripStyle = RowOf(Api, Forms + "ToolStripDropDown", "GripStyle");
+    var tabIndex = RowOf(Api, Forms + "ToolStripDropDown", "TabIndex");
+    var reorder = RowOf(Api, Forms + "ToolStrip", "AllowItemReorder");
+
+    Assert.Multiple(() => {
+      Assert.That(gripStyle.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(gripStyle.Detail, Does.Contain("EditorBrowsable(Never)"));
+      Assert.That(tabIndex.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(reorder.Status, Is.EqualTo(Status.Mapped), "a member WinForms shows stays a member to map");
+    });
+  }
+
+  [Test]
   public void Given_TheCoverage_Then_EveryMissingRowBelongsToAGroupWithAnIssue() {
     var missing = Api.SelectMany(t => t.Members.Prepend(t.Self)).Where(r => r.Status == Status.Missing).ToList();
 
