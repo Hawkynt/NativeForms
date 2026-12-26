@@ -9,6 +9,7 @@ namespace Hawkynt.NativeForms;
 internal static class TreeNavigation {
   /// <summary>Applies one key to the host's selection/expansion state; returns whether it was handled.</summary>
   public static bool HandleKey(ITreeNodeHost host, TreeRowList rows, int visibleRows, bool checkBoxes, KeyEventArgs e) {
+    using var gesture = TreeGesture.Begin(TreeViewAction.ByKeyboard);
     var count = rows.Count;
     var node = host.SelectedNode;
     var index = node is null ? -1 : rows.IndexOf(node);

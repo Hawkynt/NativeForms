@@ -1149,7 +1149,9 @@ strategy (may differ per platform; note exceptions inline).
       `TreeNodeNavigationTests`); `TreeNode.NodeFont` (painted, and carried over from designer-written
       nodes), `TreeNode.ContextMenuStrip` (opened by a right-click on the node's row) and `Clone()`; the
       node's Win32 `Handle`/`FromHandle` and binary `Serialize`/`Deserialize` are out of scope with their
-      reason (#765, `TreeNodeFontMenuCloneTests`)
+      reason (#765, `TreeNodeFontMenuCloneTests`); `TreeViewAction` on `TreeViewEventArgs`/`TreeViewCancelEventArgs` (`ByMouse`,
+      `ByKeyboard`, `Unknown`, `Expand`, `Collapse`) with the WinForms constructors, also on `TreeListView` (#765,
+      `TreeViewActionTests`)
 - [~] `TreeListView` (owner) — TreeView × ListView-Details hybrid done: hierarchy in the first
       column + selector-driven sub-item columns (`TreeListViewColumn`), shared engine pieces
       factored (`ITreeNodeHost`, `TreeRowList`, `TreeNavigation`, `HeaderRowPainter`,

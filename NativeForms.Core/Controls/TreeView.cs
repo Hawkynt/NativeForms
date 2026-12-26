@@ -101,7 +101,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
         throw new ArgumentException("The node is not attached to this tree.", nameof(value));
 
       if (value is not null) {
-        var pending = new TreeViewCancelEventArgs(value);
+        var pending = new TreeViewCancelEventArgs(value, false, TreeGesture.Current);
         this.OnBeforeSelect(pending);
         if (pending.Cancel)
           return;
@@ -117,7 +117,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
         if (this.Focused)
           this.NotifyAccessibleNode(value, AccessibleEvent.Focus);
 
-        this.OnAfterSelect(new TreeViewEventArgs(value));
+        this.OnAfterSelect(new TreeViewEventArgs(value, TreeGesture.Current));
       }
     }
   }
@@ -398,7 +398,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
   internal void OnNodeChecked(TreeNode node) {
     this.Invalidate();
     this.NotifyAccessibleNode(node, AccessibleEvent.StateChange);
-    this.OnAfterCheck(new TreeViewEventArgs(node));
+    this.OnAfterCheck(new TreeViewEventArgs(node, TreeGesture.Current));
   }
 
   /// <summary>Scrolls so the given (visible) node's row is inside the client area.</summary>
@@ -462,6 +462,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
+    using var gesture = TreeGesture.Begin(TreeViewAction.ByMouse);
     _tip?.Hide();
     this.EndEdit(cancel: false); // a click elsewhere commits a pending rename
     this.Focus();
@@ -555,6 +556,7 @@ public partial class TreeView : OwnerDrawnControl, ITreeNodeHost {
 
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
+    using var gesture = TreeGesture.Begin(TreeViewAction.ByMouse); // a drop selects the moved node
     _pressedNode = null;
     var clicked = _clickNode;
     _clickNode = null;

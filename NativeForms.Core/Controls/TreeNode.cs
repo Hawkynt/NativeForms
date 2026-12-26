@@ -287,7 +287,7 @@ public sealed class TreeNode {
 
       var host = _host;
       if (host is not null) {
-        var e = new TreeViewCancelEventArgs(this);
+        var e = new TreeViewCancelEventArgs(this, false, TreeGesture.Current);
         host.OnBeforeCheck(e);
         if (e.Cancel)
           return;
@@ -501,7 +501,7 @@ public sealed class TreeNode {
       return;
     }
 
-    var e = new TreeViewCancelEventArgs(this);
+    var e = new TreeViewCancelEventArgs(this, false, TreeViewAction.Expand);
     host.OnBeforeExpand(e);
     if (e.Cancel)
       return;
@@ -509,7 +509,7 @@ public sealed class TreeNode {
     this.EnsureChildrenLoaded();
     this.IsExpanded = true;
     host.OnStructureChanged();
-    host.OnAfterExpand(new TreeViewEventArgs(this));
+    host.OnAfterExpand(new TreeViewEventArgs(this, TreeViewAction.Expand));
   }
 
   /// <summary>Shows the node and its entire subtree, expanding every descendant.</summary>
@@ -537,7 +537,7 @@ public sealed class TreeNode {
       return;
     }
 
-    var e = new TreeViewCancelEventArgs(this);
+    var e = new TreeViewCancelEventArgs(this, false, TreeViewAction.Collapse);
     host.OnBeforeCollapse(e);
     if (e.Cancel)
       return;
@@ -547,7 +547,7 @@ public sealed class TreeNode {
     if (this.IsAncestorOf(host.SelectedNode))
       host.SelectedNode = this;
 
-    host.OnAfterCollapse(new TreeViewEventArgs(this));
+    host.OnAfterCollapse(new TreeViewEventArgs(this, TreeViewAction.Collapse));
   }
 
   /// <summary>
