@@ -89,7 +89,8 @@ Inherits the common members of [`Control`](control.md).
 | `NodeDrop` | Raised when a dragged node is released over a valid target; set `Cancel` to abort the move. |
 | `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 
-The Before/After/expand/collapse/check args carry the affected node in `Node`. The drag args
+The Before/After/expand/collapse/check args carry the affected node in `Node` and its cause in `Action`
+(`TreeViewAction`: `ByMouse`, `ByKeyboard`, `Unknown` for code, `Expand`/`Collapse` for the expand events). The drag args
 (`TreeNodeDragEventArgs`) carry `DraggedNode`, `TargetNode`, a `Location` of `Above` / `Onto` /
 `Below`, and a `Cancel` flag.
 
@@ -225,7 +226,7 @@ milliseconds auto-expands it. A completed drop selects the moved node and scroll
 
 ## Differences from System.Windows.Forms.TreeView
 
-- **The event args carry no `TreeViewAction`**: `TreeViewEventArgs` has only `Node`, `TreeViewCancelEventArgs` only `Node` and `Cancel` — a handler cannot tell mouse from keyboard from programmatic origin.
+- **`TreeViewAction` follows the gesture being handled**: an event raised while the tree handles a click (or a drop) says `ByMouse`, a key `ByKeyboard`, otherwise `Unknown`, and the expand and collapse events always `Expand` and `Collapse` — so a handler that selects another node from inside a mouse event sees `ByMouse` there too, where Win32 would report `Unknown`.
 - **`SelectedNode = null` raises no event**: clearing the selection fires neither `BeforeSelect` nor `AfterSelect` (WinForms raises `AfterSelect` with a null node); the veto pipeline runs only when selecting an actual node.
 - `BeforeSelect`/`BeforeCheck` and `ExpandAll`/`CollapseAll` exist as in WinForms (node-level folding is `Expand`/`ExpandAll`/`Collapse`/`Toggle` on `TreeNode`; there is no `TreeNode.CollapseAll`).
 - **`FullRowSelect` defaults to `true`** and only decides how far the highlight reaches: a click right of a label selects the node either way, and `ShowLines` does not switch it off as it does on Win32. The WinForms importer writes WinForms' default out where a form leaves it unset (#546).

@@ -91,7 +91,7 @@ public class TreeListView : OwnerDrawnControl, ITreeNodeHost {
         throw new ArgumentException("The node is not attached to this control.", nameof(value));
 
       if (value is not null) {
-        var pending = new TreeViewCancelEventArgs(value);
+        var pending = new TreeViewCancelEventArgs(value, false, TreeGesture.Current);
         this.OnBeforeSelect(pending);
         if (pending.Cancel)
           return;
@@ -103,7 +103,7 @@ public class TreeListView : OwnerDrawnControl, ITreeNodeHost {
 
       this.Invalidate();
       if (value is not null)
-        this.OnAfterSelect(new TreeViewEventArgs(value));
+        this.OnAfterSelect(new TreeViewEventArgs(value, TreeGesture.Current));
     }
   }
 
@@ -482,7 +482,7 @@ public class TreeListView : OwnerDrawnControl, ITreeNodeHost {
   /// <summary>Called by a node after its check state changed.</summary>
   internal void OnNodeChecked(TreeNode node) {
     this.Invalidate();
-    this.OnAfterCheck(new TreeViewEventArgs(node));
+    this.OnAfterCheck(new TreeViewEventArgs(node, TreeGesture.Current));
   }
 
   /// <summary>Scrolls so the given (visible) node's row is inside the client area.</summary>
@@ -510,6 +510,7 @@ public class TreeListView : OwnerDrawnControl, ITreeNodeHost {
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
+    using var gesture = TreeGesture.Begin(TreeViewAction.ByMouse);
     this.Focus();
     if (e.Button != MouseButtons.Left)
       return;
