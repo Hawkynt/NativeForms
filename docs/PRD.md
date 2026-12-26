@@ -1127,7 +1127,9 @@ strategy (may differ per platform; note exceptions inline).
       `Clear()` and `BeginUpdate`/`EndUpdate` as in WinForms (#765, `ListViewItemMembersTests`); WinForms'
       `SelectedIndexCollection` (`Add`/`Remove`/`Clear` select and deselect), `SelectedListViewItemCollection`,
       `CheckedIndexCollection` and `CheckedListViewItemCollection` with their lookups (#765,
-      `ListViewSelectionCollectionTests`); `AutoResizeColumn`/`AutoResizeColumns` with
+      `ListViewSelectionCollectionTests`); `ListViewGroup.Name`/`ListView`/`Items`,
+      `HeaderAlignment`/`FooterAlignment` (painted), the key and alignment constructors and `Groups.Add(key, headerText)`
+      (#765, `ListViewGroupMembersTests`); `AutoResizeColumn`/`AutoResizeColumns` with
       `ColumnHeaderAutoResizeStyle`, `ColumnHeader.AutoResize`/`ImageList`/`Clone` and the widths -1 and -2 fitted
       when the list can measure (#765, `ListViewAutoResizeTests`); the item's `Cells`
       (WinForms' `SubItems`, the importer renames them) of `ListViewSubItem`s with `Text`/`Name`/`Tag`/`Bounds` and

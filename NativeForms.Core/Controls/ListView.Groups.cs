@@ -147,6 +147,16 @@ public partial class ListView {
 
     var captionWidth = Math.Max(0, right - left);
     var caption = TextTrim.ToWidth(g, group.Header, this.Font, captionWidth);
+    if (group.HeaderAlignment != ContentAlignment.MiddleLeft) {
+      // Centred or right: the caption and its subtitle move together, as one line of text.
+      var used = g.MeasureText(caption, this.Font).Width;
+      if (group.Subtitle.Length > 0)
+        used += (2 * _IconGap) + g.MeasureText(group.Subtitle, this.Font).Width;
+      var slack = Math.Max(0, captionWidth - used);
+      left += group.HeaderAlignment == ContentAlignment.MiddleCenter ? slack / 2 : slack;
+      captionWidth = Math.Max(0, right - left);
+    }
+
     g.DrawText(caption, this.Font, theme.Accent, new Rectangle(left, y, captionWidth, rowHeight), ContentAlignment.MiddleLeft);
     if (group.Subtitle.Length > 0) {
       var after = left + g.MeasureText(caption, this.Font).Width + (2 * _IconGap);
@@ -167,9 +177,9 @@ public partial class ListView {
     if (groupIndex < 0)
       return;
 
-    var footer = this.Groups[groupIndex].Footer;
+    var group = this.Groups[groupIndex];
     var width = Math.Max(0, this.Width - (2 * (_CellPad + 2)));
-    g.DrawText(TextTrim.ToWidth(g, footer, this.Font, width), this.Font, theme.DisabledText, new Rectangle(_CellPad + 2, y, width, rowHeight), ContentAlignment.MiddleLeft);
+    g.DrawText(TextTrim.ToWidth(g, group.Footer, this.Font, width), this.Font, theme.DisabledText, new Rectangle(_CellPad + 2, y, width, rowHeight), group.FooterAlignment);
   }
 
   /// <summary>Adds one group's rows to the flattened presentation: its header, its item rows unless it is
