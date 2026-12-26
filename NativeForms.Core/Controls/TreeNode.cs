@@ -34,6 +34,21 @@ public sealed class TreeNode {
   /// <summary>Creates a node with the given label.</summary>
   public TreeNode(string text) => this.Text = text;
 
+  /// <summary>Creates a node with the given label and children, as WinForms' designer writes nested nodes.</summary>
+  /// <exception cref="ArgumentException">A child already lives in a collection.</exception>
+  public TreeNode(string text, TreeNode[] children) : this(text) => this.Nodes.AddRange(children);
+
+  /// <summary>Creates a node with the given label, image index and selected image index.</summary>
+  public TreeNode(string text, int imageIndex, int selectedImageIndex) : this(text) {
+    this.ImageIndex = imageIndex;
+    this.SelectedImageIndex = selectedImageIndex;
+  }
+
+  /// <summary>Creates a node with the given label, image index, selected image index and children.</summary>
+  /// <exception cref="ArgumentException">A child already lives in a collection.</exception>
+  public TreeNode(string text, int imageIndex, int selectedImageIndex, TreeNode[] children) : this(text, imageIndex, selectedImageIndex)
+    => this.Nodes.AddRange(children);
+
   /// <summary>
   /// The node's key, as WinForms' <c>Name</c>: what <see cref="TreeNodeCollection.this[string]"/>,
   /// <see cref="TreeNodeCollection.Find"/> and the other keyed collection members look nodes up by, ignoring case.

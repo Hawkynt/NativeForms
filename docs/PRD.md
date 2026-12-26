@@ -1128,7 +1128,10 @@ strategy (may differ per platform; note exceptions inline).
       the import; `RightToLeftLayout` mirrors the tree (#456); `TreeNode.Name` with the keyed
       `TreeNodeCollection` (`this[string]`, `IndexOfKey`, `ContainsKey`, `RemoveByKey`, `Find`, the keyed
       `Add`/`Insert` overloads) and `Contains`/`CopyTo`/`IsReadOnly`/settable `this[int]`, so runtime code
-      and designer-written node names convert unguarded (#765, `TreeNodeKeyTests`)
+      and designer-written node names convert unguarded (#765, `TreeNodeKeyTests`); the WinForms
+      constructors with image indices and children (`TreeNode(string, int, int)`, `(string, TreeNode[])`,
+      `(string, int, int, TreeNode[])`), so designer-written nested nodes compile (#765,
+      `TreeNodeConstructorTests`)
 - [~] `TreeListView` (owner) — TreeView × ListView-Details hybrid done: hierarchy in the first
       column + selector-driven sub-item columns (`TreeListViewColumn`), shared engine pieces
       factored (`ITreeNodeHost`, `TreeRowList`, `TreeNavigation`, `HeaderRowPainter`,

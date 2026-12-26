@@ -2401,6 +2401,44 @@ internal sealed class WinFormsConversionTests {
     });
   }
 
+  [Test]
+  public void Given_nested_tree_nodes_with_images_the_designer_writes_Then_they_compile_with_nothing_to_check() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Explorer.Designer.cs"] = """
+        namespace Store;
+        partial class Explorer {
+          private void InitializeComponent() {
+            System.Windows.Forms.TreeNode treeNode1 = new System.Windows.Forms.TreeNode("Leaf", 1, 2);
+            System.Windows.Forms.TreeNode treeNode2 = new System.Windows.Forms.TreeNode("Folder", new System.Windows.Forms.TreeNode[] {
+            treeNode1});
+            System.Windows.Forms.TreeNode treeNode3 = new System.Windows.Forms.TreeNode("Root", 0, 0, new System.Windows.Forms.TreeNode[] {
+            treeNode2});
+            this.tree = new System.Windows.Forms.TreeView();
+            this.SuspendLayout();
+            this.tree.Nodes.AddRange(new System.Windows.Forms.TreeNode[] { treeNode3 });
+            this.Controls.Add(this.tree);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.TreeView tree;
+        }
+        """,
+      ["Explorer.cs"] = """
+        using System.Windows.Forms;
+        namespace Store;
+        public partial class Explorer : Form {
+          public Explorer() { InitializeComponent(); }
+          private void More() { tree.Nodes.Add(new TreeNode("Extra", 3, 4, new[] { new TreeNode("Child", new TreeNode[0]) })); }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(result.Files.Values, Has.None.Contains("WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Where(static i => i.Item.StartsWith("CS", StringComparison.Ordinal)).Select(static i => i.Detail), Is.Empty);
+    });
+  }
+
   internal static void Compile(IReadOnlyDictionary<string, string> files) {
     var trees = files.Select(p => CSharpSyntaxTree.ParseText(p.Value, path: p.Key));
     var compilation = WinFormsReference.Instance.Toolkit.AddSyntaxTrees(trees).WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));

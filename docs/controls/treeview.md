@@ -102,7 +102,10 @@ The Before/After/expand/collapse/check args carry the affected node in `Node`. T
 
 ### TreeNode
 
-Constructors: `TreeNode()`, `TreeNode(string text)`.
+Constructors: `TreeNode()`, `TreeNode(string text)`, `TreeNode(string text, TreeNode[] children)`,
+`TreeNode(string text, int imageIndex, int selectedImageIndex)` and
+`TreeNode(string text, int imageIndex, int selectedImageIndex, TreeNode[] children)`, as the WinForms designer
+writes nested nodes; a child that already has a parent throws.
 
 | Member | Type | Default | Description |
 |---|---|---|---|
