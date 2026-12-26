@@ -271,6 +271,19 @@ internal sealed class WinFormsDrawingCompatTests {
   }
 
   [Test]
+  public void Given_SystemFonts_Then_EachRoleIsTheThemesFontAndOnlyTheirNamesAreFound() {
+    var font = (Application.Theme ?? Application.SystemTheme).DefaultFont;
+
+    Assert.Multiple(() => {
+      Assert.That(new[] { G.SystemFonts.CaptionFont, G.SystemFonts.SmallCaptionFont, G.SystemFonts.MenuFont, G.SystemFonts.StatusFont,
+        G.SystemFonts.MessageBoxFont, G.SystemFonts.IconTitleFont, G.SystemFonts.DefaultFont, G.SystemFonts.DialogFont }, Is.All.EqualTo(font));
+      Assert.That(G.SystemFonts.GetFontByName("MenuFont"), Is.EqualTo(font));
+      Assert.That(G.SystemFonts.GetFontByName("menuFont"), Is.Null, "the name is matched as GDI+ matches it, case and all");
+      Assert.That(G.SystemFonts.GetFontByName("Nonsense"), Is.Null);
+    });
+  }
+
+  [Test]
   public void Given_ControlPaintBordersAndFocus_Then_TheyAreLinesInsideTheRectangle() {
     var (recorder, g) = Surface();
 
