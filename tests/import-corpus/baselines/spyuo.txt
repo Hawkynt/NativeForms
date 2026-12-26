@@ -109,7 +109,7 @@ Exe/About.Designer.cs | this.llUodreams.Text | Mapped | 1
 Exe/About.cs | About | Adjusted | 1
 Exe/About.cs | System.Windows.Forms | Adjusted | 1
 Exe/Display.Designer.cs | AutoScaleBaseSize | Adjusted | 1
-Exe/Display.Designer.cs | CS1061 | NeedsAttention | 3
+Exe/Display.Designer.cs | CS1061 | NeedsAttention | 2
 Exe/Display.Designer.cs | ColumnHeader.Text | Same | 8
 Exe/Display.Designer.cs | ColumnHeader.Width | Same | 6
 Exe/Display.Designer.cs | ContextMenuStrip.Opening | Same | 1
@@ -163,6 +163,7 @@ Exe/Display.Designer.cs | component | SaveFileDialog | 7
 Exe/Display.Designer.cs | component | ToolStripMenuItem | 33
 Exe/Display.Designer.cs | component | ToolStripSeparator | 1
 Exe/Display.Designer.cs | components (SpyUO.Packets.IContainer) | NeedsAttention | 1
+Exe/Display.Designer.cs | lvPackets.UseCompatibleStateImageBehavior | Adjusted | 1
 Exe/Display.Designer.cs | miAbout.Index | Adjusted | 1
 Exe/Display.Designer.cs | miAttach.Index | Adjusted | 1
 Exe/Display.Designer.cs | miAutoScrolling.Index | Adjusted | 1
@@ -207,6 +208,7 @@ Exe/Display.Designer.cs | this.Font | Mapped | 1
 Exe/Display.Designer.cs | this.FormClosing | Mapped | 1
 Exe/Display.Designer.cs | this.MinimumSize | Mapped | 1
 Exe/Display.Designer.cs | this.Name | Mapped | 1
+Exe/Display.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Exe/Display.Designer.cs | this.ResumeLayout | Mapped | 1
 Exe/Display.Designer.cs | this.SetIcon | Mapped | 1
 Exe/Display.Designer.cs | this.SuspendLayout | Mapped | 1
@@ -249,7 +251,6 @@ Exe/Display.Designer.cs | this.lvPackets.Name | Mapped | 1
 Exe/Display.Designer.cs | this.lvPackets.SelectedIndexChanged | Mapped | 1
 Exe/Display.Designer.cs | this.lvPackets.Size | Mapped | 1
 Exe/Display.Designer.cs | this.lvPackets.TabIndex | Mapped | 1
-Exe/Display.Designer.cs | this.lvPackets.UseCompatibleStateImageBehavior | Mapped | 1
 Exe/Display.Designer.cs | this.lvPackets.View | Mapped | 1
 Exe/Display.Designer.cs | this.mainContextMenu | Adjusted | 1
 Exe/Display.Designer.cs | this.mainContextMenu.Name | Mapped | 1

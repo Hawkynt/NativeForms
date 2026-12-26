@@ -10,7 +10,7 @@ FlashTrackBar.Designer.cs | this.ForeColor | Mapped | 1
 FlashTrackBar.Designer.cs | this.Size | Mapped | 1
 FlashTrackBar.Designer.cs | this.Text | Mapped | 1
 FlashTrackBar.Designer.cs | this.components | Mapped | 1
-FlashTrackBar.cs | CS0103 | NeedsAttention | 4
+FlashTrackBar.cs | CS0103 | NeedsAttention | 3
 FlashTrackBar.cs | Category | Adjusted | 10
 FlashTrackBar.cs | Control | Adjusted | 1
 FlashTrackBar.cs | DefaultValue | Adjusted | 8

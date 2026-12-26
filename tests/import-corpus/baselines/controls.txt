@@ -698,7 +698,6 @@ ChartControl.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartControl.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
 CloneTestListView.cs | DesignerCategory | Adjusted | 1
 CollectionEditors.Designer.cs | CS0123 | NeedsAttention | 5
-CollectionEditors.Designer.cs | CS1061 | NeedsAttention | 1
 CollectionEditors.Designer.cs | ComboBox.DropDownStyle | Convert | 1
 CollectionEditors.Designer.cs | ComboBox.Enter | Same | 1
 CollectionEditors.Designer.cs | ComboBox.FormattingEnabled | Same | 1
@@ -753,6 +752,7 @@ CollectionEditors.Designer.cs | component | ListView | 1
 CollectionEditors.Designer.cs | component | MaskedTextBox | 1
 CollectionEditors.Designer.cs | component | PropertyGrid | 1
 CollectionEditors.Designer.cs | component | TextBox | 1
+CollectionEditors.Designer.cs | listView1.UseCompatibleStateImageBehavior | Adjusted | 1
 CollectionEditors.Designer.cs | source | ComboBox | 1
 CollectionEditors.Designer.cs | source | DomainUpDown | 1
 CollectionEditors.Designer.cs | source | Form | 1
@@ -764,6 +764,7 @@ CollectionEditors.Designer.cs | source | TextBox | 1
 CollectionEditors.Designer.cs | this.ClientSize | Mapped | 1
 CollectionEditors.Designer.cs | this.Controls.Add | Mapped | 7
 CollectionEditors.Designer.cs | this.Name | Mapped | 1
+CollectionEditors.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 CollectionEditors.Designer.cs | this.PerformLayout | Mapped | 1
 CollectionEditors.Designer.cs | this.ResumeLayout | Mapped | 1
 CollectionEditors.Designer.cs | this.SuspendLayout | Mapped | 1
@@ -797,7 +798,6 @@ CollectionEditors.Designer.cs | this.listView1.Location | Mapped | 1
 CollectionEditors.Designer.cs | this.listView1.Name | Mapped | 1
 CollectionEditors.Designer.cs | this.listView1.Size | Mapped | 1
 CollectionEditors.Designer.cs | this.listView1.TabIndex | Mapped | 1
-CollectionEditors.Designer.cs | this.listView1.UseCompatibleStateImageBehavior | Mapped | 1
 CollectionEditors.Designer.cs | this.listView1.View | Mapped | 1
 CollectionEditors.Designer.cs | this.maskedTextBox1 | Mapped | 1
 CollectionEditors.Designer.cs | this.maskedTextBox1.Enter | Mapped | 1
@@ -818,8 +818,8 @@ CollectionEditors.Designer.cs | this.textBox1.MaxLength | Mapped | 1
 CollectionEditors.Designer.cs | this.textBox1.Name | Mapped | 1
 CollectionEditors.Designer.cs | this.textBox1.Size | Mapped | 1
 CollectionEditors.Designer.cs | this.textBox1.TabIndex | Mapped | 1
+CollectionEditors.cs | CS0117 | NeedsAttention | 4
 CollectionEditors.cs | CS0246 | NeedsAttention | 4
-CollectionEditors.cs | CS1061 | NeedsAttention | 4
 CollectionEditors.cs | DesignerCategory | Adjusted | 1
 CollectionEditors.cs | SelectedObject | NeedsAttention | 1
 ComboBoxes.Designer.cs | CS0123 | NeedsAttention | 1
@@ -1554,7 +1554,6 @@ DataGridViewTest.Designer.cs | this.resetFontButton.Text | Mapped | 1
 DataGridViewTest.cs | CS0103 | NeedsAttention | 2
 DataGridViewTest.cs | CS0117 | NeedsAttention | 1
 DataGridViewTest.cs | CS0246 | NeedsAttention | 8
-DataGridViewTest.cs | CS1061 | NeedsAttention | 1
 DataGridViewTest.cs | CS1729 | NeedsAttention | 1
 DataGridViewTest.cs | ColumnHeadersDefaultCellStyle | Adjusted | 3
 DataGridViewTest.cs | DesignerCategory | Adjusted | 1
@@ -2474,7 +2473,6 @@ ListViewTest.Designer.cs | Button.TabIndex | Same | 3
 ListViewTest.Designer.cs | Button.Text | Same | 3
 ListViewTest.Designer.cs | CS0123 | NeedsAttention | 4
 ListViewTest.Designer.cs | CS0234 | NeedsAttention | 2
-ListViewTest.Designer.cs | CS1061 | NeedsAttention | 2
 ListViewTest.Designer.cs | Dispose | Adjusted | 1
 ListViewTest.Designer.cs | Form.AutoScaleMode | Convert | 1
 ListViewTest.Designer.cs | Form.Name | Same | 1
@@ -2494,6 +2492,7 @@ ListViewTest.Designer.cs | ListView.Name | Same | 1
 ListViewTest.Designer.cs | ListView.Size | Same | 1
 ListViewTest.Designer.cs | ListView.SmallImageList | Same | 1
 ListViewTest.Designer.cs | ListView.TabIndex | Same | 1
+ListViewTest.Designer.cs | ListView.UseCompatibleStateImageBehavior | Adjusted | 1
 ListViewTest.Designer.cs | ListView.View | Convert | 1
 ListViewTest.Designer.cs | OpenFileDialog.FileName | Same | 1
 ListViewTest.Designer.cs | OpenFileDialog.Multiselect | Same | 1
@@ -2509,6 +2508,7 @@ ListViewTest.Designer.cs | component | ListView | 1
 ListViewTest.Designer.cs | component | OpenFileDialog | 1
 ListViewTest.Designer.cs | field columnHeader1 | Adjusted | 1
 ListViewTest.Designer.cs | field columnHeader2 | Adjusted | 1
+ListViewTest.Designer.cs | listView1.UseCompatibleStateImageBehavior | Adjusted | 1
 ListViewTest.Designer.cs | placeholder | CloneTestListView | 1
 ListViewTest.Designer.cs | resources.ApplyResources | Mapped | 2
 ListViewTest.Designer.cs | resources.ApplyResources(this, "$this"); | NeedsAttention | 1
@@ -2572,7 +2572,6 @@ ListViewTest.Designer.cs | this.listView1.Name | Mapped | 1
 ListViewTest.Designer.cs | this.listView1.Size | Mapped | 2
 ListViewTest.Designer.cs | this.listView1.SmallImageList | Mapped | 1
 ListViewTest.Designer.cs | this.listView1.TabIndex | Mapped | 1
-ListViewTest.Designer.cs | this.listView1.UseCompatibleStateImageBehavior | Mapped | 1
 ListViewTest.Designer.cs | this.listView1.View | Mapped | 1
 ListViewTest.Designer.cs | this.listView3 | Mapped | 1
 ListViewTest.Designer.cs | this.listView3.CheckBoxes | Mapped | 1
@@ -2581,7 +2580,6 @@ ListViewTest.Designer.cs | this.listView3.Dock | Mapped | 1
 ListViewTest.Designer.cs | this.listView3.HideSelection | Mapped | 1
 ListViewTest.Designer.cs | this.listView3.Name | Mapped | 1
 ListViewTest.Designer.cs | this.listView3.TabIndex | Mapped | 1
-ListViewTest.Designer.cs | this.listView3.UseCompatibleStateImageBehavior | Mapped | 1
 ListViewTest.Designer.cs | this.listView3.VirtualListSize | Mapped | 1
 ListViewTest.Designer.cs | this.listView3.VirtualMode | Mapped | 1
 ListViewTest.Designer.cs | this.openFileDialog1 | Mapped | 1
@@ -2589,11 +2587,10 @@ ListViewTest.Designer.cs | this.openFileDialog1.FileName | Mapped | 1
 ListViewTest.Designer.cs | this.openFileDialog1.Multiselect | Mapped | 1
 ListViewTest.Designer.cs | this.openFileDialog1.SupportMultiDottedExtensions | Mapped | 1
 ListViewTest.cs | CS0103 | NeedsAttention | 1
-ListViewTest.cs | CS0117 | NeedsAttention | 3
+ListViewTest.cs | CS0117 | NeedsAttention | 7
 ListViewTest.cs | CS0123 | NeedsAttention | 2
 ListViewTest.cs | CS0246 | NeedsAttention | 16
-ListViewTest.cs | CS1061 | NeedsAttention | 11
-ListViewTest.cs | CS1501 | NeedsAttention | 4
+ListViewTest.cs | CS1061 | NeedsAttention | 4
 ListViewTest.cs | CS1503 | NeedsAttention | 2
 ListViewTest.cs | DesignerCategory | Adjusted | 1
 ListViewTest.cs | HorizontalAlignment.Center | Adjusted | 1
@@ -3413,9 +3410,10 @@ MultipleControls.Designer.cs | this.textBox1.Size | Mapped | 1
 MultipleControls.Designer.cs | this.textBox1.TabIndex | Mapped | 1
 MultipleControls.Designer.cs | this.textBox1.Text | Mapped | 1
 MultipleControls.cs | CS0103 | NeedsAttention | 1
+MultipleControls.cs | CS0117 | NeedsAttention | 4
 MultipleControls.cs | CS0246 | NeedsAttention | 7
-MultipleControls.cs | CS1061 | NeedsAttention | 5
-MultipleControls.cs | CS1501 | NeedsAttention | 5
+MultipleControls.cs | CS1061 | NeedsAttention | 1
+MultipleControls.cs | CS1501 | NeedsAttention | 1
 MultipleControls.cs | CS1503 | NeedsAttention | 3
 MultipleControls.cs | DesignerCategory | Adjusted | 1
 MultipleControls.cs | HorizontalAlignment.Center | Adjusted | 1
@@ -4005,8 +4003,6 @@ ScrollableControls.Designer.cs | Button.Name | Same | 17
 ScrollableControls.Designer.cs | Button.Size | Same | 17
 ScrollableControls.Designer.cs | Button.TabIndex | Same | 17
 ScrollableControls.Designer.cs | Button.Text | Same | 17
-ScrollableControls.Designer.cs | CS1061 | NeedsAttention | 9
-ScrollableControls.Designer.cs | CS1729 | NeedsAttention | 8
 ScrollableControls.Designer.cs | ClientSize | Mapped | 1
 ScrollableControls.Designer.cs | Controls.Add | Mapped | 14
 ScrollableControls.Designer.cs | Dispose | Adjusted | 1
