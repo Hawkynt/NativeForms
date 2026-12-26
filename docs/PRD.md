@@ -3828,6 +3828,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       types. The rest stays as VB under `#if VISUALBASIC_ORIGINAL`, reported with file and line, as are
       late-bound calls. Supported subset in `docs/visual-basic-import.md` (`VbLexerTests`, `VbParserTests`,
       `VbConversionTests`, `VisualBasicImportTests`; corpus `names-vb`, `sudoku-vb`, fctb `TesterVB`).
+- [x] Visual Basic extension methods convert (#620): an `<Extension>` method becomes a C# `this` parameter
+      (`this ref` for `ByRef`), without the attribute C# rejects, and runs as before (`VbConversionTests`).
 - [x] Visual Basic `Exit Try`, the `Mid` statement and the `Error` statement convert (#620): a `goto` past the
       `try` (through `finally`), `StringType.MidStmtStr` and `ProjectData.CreateProjectError`, run to the same
       results (`VbConversionTests`; corpus `rct2launcher-vb`).

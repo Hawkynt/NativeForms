@@ -4,6 +4,8 @@ internal sealed partial class VbConverter {
   private static readonly HashSet<string> DroppedAttributes = new(StringComparer.OrdinalIgnoreCase) {
     "DesignerGenerated", "DesignerGeneratedAttribute", "StandardModule", "StandardModuleAttribute", "HideModuleName", "HideModuleNameAttribute",
     "OptionText", "OptionTextAttribute",
+    // An extension method is a C# "this" parameter; C# rejects the attribute itself (CS1112).
+    "Extension", "ExtensionAttribute",
   };
 
   private void Declaration(VbDeclaration declaration) {
@@ -462,7 +464,8 @@ internal sealed partial class VbConverter {
   /// <param name="parameters">The parameters of the method.</param>
   /// <param name="invoke">The P/Invoke the method is, whose parameters get the marshalling the runtime gave them; <see langword="null"/> for other methods.</param>
   /// <param name="library">Whether the P/Invoke became a LibraryImport, which needs the Win32 <c>BOOL</c> of a <c>Boolean</c> spelled out.</param>
-  private string ParameterList(IReadOnlyList<VbParameter> parameters, PlatformInvoke? invoke = null, bool library = false) {
+  /// <param name="extension">Whether the method is an <c>&lt;Extension&gt;</c> method, whose first parameter becomes a <c>this</c> parameter.</param>
+  private string ParameterList(IReadOnlyList<VbParameter> parameters, PlatformInvoke? invoke = null, bool library = false, bool extension = false) {
     var items = new List<string>();
     foreach (var parameter in parameters) {
       var attributes = string.Concat(parameter.Attributes.Select(a => this.AttributeList(a, null) + " "));
@@ -480,6 +483,8 @@ internal sealed partial class VbConverter {
       }
       if (parameter.Has("ParamArray"))
         prefix = "params ";
+      if (extension && items.Count == 0)
+        prefix = "this " + prefix;
       var value = parameter.Default is null ? "" : " = " + this.DefaultValue(parameter, type);
       items.Add(attributes + prefix + type + " " + CSharpWriter.Name(parameter.Name.Identifier) + value);
     }
@@ -568,7 +573,7 @@ internal sealed partial class VbConverter {
     if (partial) {
       modifiers = modifiers.Replace("private ", "", StringComparison.Ordinal).Replace("public ", "", StringComparison.Ordinal) + "partial ";
     }
-    var signature = returnType + " " + name + this.TypeParameterList(method.TypeParameters) + "(" + this.ParameterList(method.Parameters) + ")" + this.Constraints(method.TypeParameters);
+    var signature = returnType + " " + name + this.TypeParameterList(method.TypeParameters) + "(" + this.ParameterList(method.Parameters, extension: IsExtension(method)) + ")" + this.Constraints(method.TypeParameters);
 
     // Interface members implemented under another name, or privately, become explicit implementations that forward.
     var explicitImplementations = method.Implements.Where(i => !method.Has("Public") || !VbProjectModel.Identifier(i.Parts[^1].Name).Equals(method.Identifier, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -587,6 +592,10 @@ internal sealed partial class VbConverter {
       this.ForwardImplementation(method, implemented, returnType);
     this.After(method);
   }
+
+  private static bool IsExtension(VbMethod method)
+    => method.Parameters.Count > 0
+       && method.Attributes.SelectMany(l => l.Attributes).Any(a => VbProjectModel.LastName(a.Name) is "Extension" or "ExtensionAttribute");
 
   private void ForwardImplementation(VbMethod method, VbNamedType implemented, string returnType) {
     var interfaceName = this.TypeName(new VbNamedType(implemented.Parts.Take(implemented.Parts.Count - 1).ToList(), implemented.Global));
