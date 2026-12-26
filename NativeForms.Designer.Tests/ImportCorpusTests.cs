@@ -190,6 +190,7 @@ internal sealed class ImportCorpusTests {
     yield return Wide("giftomp4-vb", "GifToMP4/GIFtoMP4/GIFtoMP4.vbproj"); // VB.NET, an XML literal with CDATA
     yield return Wide("viewport-vb", "Viewport/Viewport (1.0.0) Revival.vbproj"); // VB.NET, End with several forms open
     yield return Wide("gridpainter-vb", "Irregular-Grid-Painter/src/Patterns.vbproj"); // VB.NET, the obsolete Form.Closing event
+    yield return Wide("jellyfin-tray", "jellyfin-server-windows/Jellyfin.Windows.Tray/Jellyfin.Windows.Tray.csproj"); // a tray ApplicationContext under AnalysisMode=AllEnabledByDefault and TreatWarningsAsErrors
 
     static TestCaseData Core(string sample, string source, bool winForms = false)
       => new TestCaseData(sample, source, winForms, false).SetName($"Pinned_project_builds_opens_and_renders({sample})");
@@ -222,7 +223,7 @@ internal sealed class ImportCorpusTests {
     var input = Path.Combine(corpus, "sources", source);
     MigrationResult result;
     try {
-      result = await ProjectMigration.RunAsync(new(input, converted, PackageVersion: version));
+      result = await ProjectMigration.RunAsync(new(input, converted, PackageVersion: version) { BuildTimeout = BuildTimeout() });
     } catch (Exception e) when (e is not AssertionException) {
       // A project the importer cannot read at all (a VB.NET project, say) is a baseline row too.
       File.WriteAllText(Path.Combine(output, "exception.txt"), e.ToString());
@@ -407,6 +408,12 @@ internal sealed class ImportCorpusTests {
 
   // Compare source operations. A mapped statement can have an extra shim note at the same
   // location. Keep every fallback and manual action. Platform analyzer output stays in report.json.
+  // A build that does not finish is recorded as such and the run goes on (#736); NATIVEFORMS_CORPUS_BUILD_TIMEOUT
+  // sets the limit in seconds.
+  private static TimeSpan BuildTimeout()
+    => int.TryParse(Environment.GetEnvironmentVariable("NATIVEFORMS_CORPUS_BUILD_TIMEOUT"), out var seconds) && seconds > 0
+      ? TimeSpan.FromSeconds(seconds) : TimeSpan.FromMinutes(10);
+
   private static List<string> ReportRows(IEnumerable<MigrationItem> items) {
     var rows = new List<string>();
     foreach (var group in items.Where(i => i.Item != "CA1416").GroupBy(i => (i.File, i.Line, i.Item))) {

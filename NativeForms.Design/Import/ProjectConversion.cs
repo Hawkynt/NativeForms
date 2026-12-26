@@ -103,6 +103,9 @@ internal sealed partial class ProjectConversion {
           case "LangVersion" when legacy:
             this.Remove(p, "Replaced by the SDK project defaults or target framework.");
             break;
+          case var name when IsAnalysisSetting(name):
+            this.Change(p, name, AnalysisCarriedOver, MigrationOutcome.Mapped);
+            break;
         }
       }
     }
@@ -122,6 +125,10 @@ internal sealed partial class ProjectConversion {
 
     foreach (var target in _xml.Descendants("Target"))
       this.Review(target, (string?)target.Attribute("Name") ?? "Target", "Custom build target kept. Review its tasks before building.");
+
+    foreach (var analyzer in _xml.Descendants().Where(e => e.Name.LocalName == "Analyzer"
+        || e.Name.LocalName == "PackageReference" && Include(e).Contains("Analyzer", StringComparison.OrdinalIgnoreCase)).ToList())
+      this.Change(analyzer, Include(analyzer), AnalysisCarriedOver, MigrationOutcome.Mapped);
 
     this.ConvertPackages();
     this.ConvertUnrestorablePackages(files);
@@ -408,6 +415,14 @@ internal sealed partial class ProjectConversion {
     this.Change(element, path, "Matched to the file on disk: " + matched + ".");
     return value.Replace(path, matched, StringComparison.Ordinal);
   }
+
+  private const string AnalysisCarriedOver = "Analysis setting carried over as it was. The import's check build runs with the default analysis and without warnings as errors, so it neither fails nor stalls on it; your own build applies it.";
+
+  // The settings that make a build analyze more or fail on warnings (#736); AnalysisMode<Category> and AnalysisLevel<Category> included.
+  private static bool IsAnalysisSetting(string name)
+    => name.StartsWith("AnalysisMode", StringComparison.Ordinal) || name.StartsWith("AnalysisLevel", StringComparison.Ordinal)
+      || name is "TreatWarningsAsErrors" or "CodeAnalysisTreatWarningsAsErrors" or "WarningsAsErrors" or "CodeAnalysisRuleSet"
+        or "EnforceCodeStyleInBuild" or "RunAnalyzersDuringBuild";
 
   private static bool IsTrue(XElement element) => string.Equals(element.Value.Trim(), "true", StringComparison.OrdinalIgnoreCase);
 
