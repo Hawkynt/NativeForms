@@ -913,6 +913,60 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void A_tray_application_context_converts_onto_the_toolkit_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["TrayContext.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        class TrayContext : ApplicationContext {
+          private readonly NotifyIcon _icon = new NotifyIcon { Text = "tray", Visible = true };
+
+          public TrayContext() {
+            var menu = new ContextMenuStrip();
+            var exit = new ToolStripMenuItem("Exit");
+            exit.Click += (s, e) => this.ExitThread();
+            menu.Items.Add(exit);
+            _icon.ContextMenuStrip = menu;
+            this.ThreadExit += (s, e) => _icon.Visible = false;
+            Application.ThreadExit += (s, e) => _icon.Dispose();
+            this.Tag = 1;
+          }
+
+          protected override void ExitThreadCore() {
+            _icon.Visible = false;
+            base.ExitThreadCore();
+          }
+
+          protected override void OnMainFormClosed(object sender, EventArgs e) {
+            if (Application.OpenForms.Count > 0)
+              this.MainForm = Application.OpenForms[0];
+            else
+              base.OnMainFormClosed(sender, e);
+          }
+
+          internal static void Quit() => Application.ExitThread();
+        }
+        """,
+      ["Program.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        class Program {
+          [STAThread]
+          static void Main() => Application.Run(new TrayContext());
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var context = result.Files["TrayContext.cs"];
+    Assert.Multiple(() => {
+      Assert.That(context + result.Files["Program.cs"], Does.Not.Contain("System.Windows.Forms"), context);
+      Assert.That(result.Files["Program.cs"], Does.Contain("Application.Run(new TrayContext())"));
+      Assert.That(result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        () => string.Join("\n", result.Report.Items.Where(static i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.Item + ": " + i.Detail)));
+    });
+    Compile(new Dictionary<string, string> { ["TrayContext.cs"] = context });
+  }
+
+  [Test]
   public async Task Project_conversion_preserves_BOM_line_endings_user_controls_and_source_files() {
     var temp = Directory.CreateTempSubdirectory("nf-control-import-");
     try {

@@ -49,10 +49,6 @@ internal sealed class DockFloatWindow : Form {
   /// <summary>The pane this window hosts.</summary>
   internal DockContent Content { get; }
 
-  /// <summary>A floating pane is a secondary window: closing it hides the pane, it never ends the
-  /// application's message loop.</summary>
-  private protected override bool QuitsOnLoopClose => false;
-
   /// <summary>Shows the window on the running loop; a no-op when there is no loop yet (tests).</summary>
   internal void ShowFloating() {
     try {

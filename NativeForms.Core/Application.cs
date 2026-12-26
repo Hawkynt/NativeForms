@@ -164,11 +164,11 @@ public static partial class Application {
   /// </summary>
   internal static IPlatformBackend? Current { get; private set; }
 
-  /// <summary>The form <see cref="Run(Form)"/> shows, whose closing ends the loop; null outside it.</summary>
-  private static Form? _mainForm;
+  /// <summary>The context the running loop runs for, whose <see cref="ApplicationContext.ThreadExit"/> ends it; null outside it.</summary>
+  private static ApplicationContext? _context;
 
-  /// <summary>Whether <paramref name="form"/> is the main form of the running loop: the only one whose closing ends it.</summary>
-  internal static bool IsMainForm(Form form) => ReferenceEquals(form, _mainForm);
+  /// <summary>Whether the running loop's context raised <see cref="ApplicationContext.ThreadExit"/> already.</summary>
+  private static bool _threadExited;
 
   /// <summary>
   /// Whether a message loop is running and the caller is not on its thread — the condition under
@@ -182,54 +182,102 @@ public static partial class Application {
   }
 
   /// <summary>
+  /// Runs the message loop without a form until <see cref="ExitThread"/> or <see cref="Exit()"/> (a tray or
+  /// background application), choosing the backend registered for the current platform.
+  /// </summary>
+  public static void Run() => Run(new ApplicationContext(), BackendRegistry.Resolve());
+
+  /// <summary>Runs the message loop without a form on an explicit backend; see <see cref="Run()"/>.</summary>
+  public static void Run(IPlatformBackend backend) => Run(new ApplicationContext(), backend);
+
+  /// <summary>
   /// Shows <paramref name="mainForm"/> and runs the message loop until it closes, choosing the
-  /// backend registered for the current platform.
+  /// backend registered for the current platform. Forms shown beside it close without ending the loop.
   /// </summary>
   public static void Run(Form mainForm) => Run(mainForm, BackendRegistry.Resolve());
 
-  /// <summary>
-  /// Shows <paramref name="mainForm"/> and runs the message loop on an explicit backend. The
-  /// calling thread becomes the UI thread: its id anchors <see cref="Control.InvokeRequired"/>, and
-  /// a <see cref="NativeFormsSynchronizationContext"/> is installed on it for the duration of the
-  /// loop so <c>await</c> continuations resume on the loop.
-  /// </summary>
+  /// <summary>Shows <paramref name="mainForm"/> and runs the message loop on an explicit backend until it closes.</summary>
   public static void Run(Form mainForm, IPlatformBackend backend) {
     ArgumentNullException.ThrowIfNull(mainForm);
+    Run(new ApplicationContext(mainForm), backend);
+  }
+
+  /// <summary>
+  /// Runs the message loop for <paramref name="context"/>, choosing the backend registered for the current
+  /// platform: its <see cref="ApplicationContext.MainForm"/> is shown, and the loop ends when the context raises
+  /// <see cref="ApplicationContext.ThreadExit"/>.
+  /// </summary>
+  public static void Run(ApplicationContext context) => Run(context, BackendRegistry.Resolve());
+
+  /// <summary>
+  /// Runs the message loop for <paramref name="context"/> on an explicit backend. The calling thread becomes
+  /// the UI thread: its id anchors <see cref="Control.InvokeRequired"/>, and a
+  /// <see cref="NativeFormsSynchronizationContext"/> is installed on it for the duration of the loop so
+  /// <c>await</c> continuations resume on the loop. When the loop ended, <see cref="ThreadExit"/> is raised.
+  /// </summary>
+  public static void Run(ApplicationContext context, IPlatformBackend backend) {
+    ArgumentNullException.ThrowIfNull(context);
     ArgumentNullException.ThrowIfNull(backend);
 
     Current = backend;
-    var previousMainForm = _mainForm;
-    _mainForm = mainForm;
+    var previousContext = _context;
+    var previousThreadExited = _threadExited;
+    _context = context;
+    _threadExited = false;
+    context.ThreadExit += OnContextThreadExit;
     backend.ThemeChanged += OnSystemThemeChanged;
     if (IsFollowingSystemTheme)
       AttachFollow(backend);
 
     _loopThreadId = Environment.CurrentManagedThreadId;
-    var previousContext = SynchronizationContext.Current;
+    var previousSynchronizationContext = SynchronizationContext.Current;
     SynchronizationContext.SetSynchronizationContext(new NativeFormsSynchronizationContext(backend));
     try {
       AttachRenderingMode(backend);
       if (!IsFollowingSystemTheme && _theme is { } theme)
         backend.SetApplicationAppearance(IsDark(theme.WindowBackground));
-      var window = mainForm.RealizeWindow(backend);
+      var window = context.MainForm?.RealizeWindow(backend);
       Timer.ArmPendingTimers();
       AttachRuntime(backend);
       backend.Run(window);
     } finally {
       DetachRuntime(backend);
       DetachRenderingMode(backend);
-      SynchronizationContext.SetSynchronizationContext(previousContext);
+      SynchronizationContext.SetSynchronizationContext(previousSynchronizationContext);
       _loopThreadId = -1;
       backend.ThemeChanged -= OnSystemThemeChanged;
-      _mainForm = previousMainForm;
+      context.ThreadExit -= OnContextThreadExit;
+      _context = previousContext;
+      _threadExited = previousThreadExited;
       Current = null;
       if (!IsFollowingSystemTheme && _theme is not null)
         backend.SetApplicationAppearance(null);
+      ThreadExit?.Invoke(null, EventArgs.Empty);
     }
 
     // A native callback that threw under ThrowException ended the loop: the exception leaves Run.
     ThrowPendingNativeException();
   }
+
+  // The running context ended: the loop it runs for ends with it.
+  private static void OnContextThreadExit(object? sender, EventArgs e) {
+    if (!ReferenceEquals(sender, _context) || _threadExited)
+      return;
+    _threadExited = true;
+    Current?.Quit();
+  }
+
+  /// <summary>
+  /// Ends the running message loop: through its <see cref="ApplicationContext.ExitThread"/>, so the context's
+  /// <see cref="ApplicationContext.ThreadExit"/> is raised. Its forms stay as they are; <see cref="Exit()"/> closes them.
+  /// </summary>
+  public static void ExitThread() {
+    if (_context is { } context)
+      context.ExitThread();
+  }
+
+  /// <summary>Raised on the loop's thread after its message loop ended.</summary>
+  public static event EventHandler? ThreadExit;
 
   /// <summary>
   /// The desktop's own theme: the running backend's (light, dark or high contrast, with its fonts and
@@ -281,7 +329,12 @@ public static partial class Application {
 
       foreach (var form in forms)
         form.CloseForExit();
-      backend.Quit();
+
+      // As Windows Forms does, the loop ends through its context; closing the main form may have ended it already.
+      if (_context is { } context && !_threadExited)
+        context.ExitThread();
+      if (!_threadExited)
+        backend.Quit();
     } finally {
       _exiting = false;
     }

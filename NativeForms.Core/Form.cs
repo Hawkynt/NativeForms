@@ -96,21 +96,17 @@ public partial class Form : Control {
   }
 
   /// <summary>
-  /// Whether closing this form, when it is the main form <see cref="Application.Run(Form)"/> shows, quits the
-  /// application's message loop. As in Windows Forms, a form shown beside the main form closes alone, so on
-  /// such a form this has no effect. An application that should outlive its main form clears it there and
-  /// calls <see cref="Application.Exit()"/> when its last window closes.
+  /// Whether closing this form, when it is the <see cref="ApplicationContext.MainForm"/> of the running loop (the
+  /// form <see cref="Application.Run(Form)"/> shows), calls <see cref="ApplicationContext"/>'s
+  /// <c>OnMainFormClosed</c>, which ends the loop. Kept from before <see cref="ApplicationContext"/>: false on the
+  /// main form keeps the loop running after it closed, until <see cref="Application.ExitThread"/> or
+  /// <see cref="Application.Exit()"/>. A form shown beside the main form closes alone whatever this says.
   /// </summary>
   /// <remarks>
   /// Assign before the form is shown; it is read once, when the window peer is created.
   /// </remarks>
   public bool QuitsOnClose { get; set; } = true;
 
-  /// <summary>
-  /// The effective value handed to the peer. A secondary window such as a floating docking pane
-  /// overrides this to <see langword="false"/> regardless of what the caller asked for.
-  /// </summary>
-  private protected virtual bool QuitsOnLoopClose => this.QuitsOnClose && Application.IsMainForm(this);
 
   /// <summary>
   /// Raised after the form is realized and before it is first shown — the moment initialization
@@ -913,7 +909,8 @@ public partial class Form : Control {
     }
 
     ExternalDropBridge.Attach(window, this);
-    window.SetQuitsOnClose(this.QuitsOnLoopClose);
+    // The running ApplicationContext ends the loop, not the window: a context may outlive its main form.
+    window.SetQuitsOnClose(false);
     window.CloseRequested += this.OnPeerCloseRequested;
     window.Closed += this.OnPeerClosed;
     window.BoundsChangedByUser += this.OnPeerBoundsChanged;

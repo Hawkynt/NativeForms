@@ -536,7 +536,7 @@ public sealed partial class GtkBackend : IPlatformBackend {
   }
 
   /// <inheritdoc />
-  public void Run(IWindowPeer mainWindow) {
+  public void Run(IWindowPeer? mainWindow) {
     EnsureInitialized();
     NativeMethods.gtk_main();
   }

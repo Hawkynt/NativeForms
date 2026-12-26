@@ -337,10 +337,11 @@ public interface IPlatformBackend {
   void Post(Action action);
 
   /// <summary>
-  /// Enters the platform message loop and blocks until the main window closes or <see cref="Quit"/>
-  /// is called. Must be invoked on the thread that created the widgets.
+  /// Enters the platform message loop and blocks until <see cref="Quit"/> is called; the core calls it when the
+  /// running <see cref="ApplicationContext"/> ends. <paramref name="mainWindow"/> is the main form's window, already
+  /// shown, or null for a loop without a form. Must be invoked on the thread that created the widgets.
   /// </summary>
-  void Run(IWindowPeer mainWindow);
+  void Run(IWindowPeer? mainWindow);
 
   /// <summary>Requests that the running message loop exit.</summary>
   void Quit();

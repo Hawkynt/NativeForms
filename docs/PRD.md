@@ -431,6 +431,14 @@ strategy (may differ per platform; note exceptions inline).
       closes without ending the loop, on every backend (the core hands each window peer its `SetQuitsOnClose`).
       `Form.QuitsOnClose` now matters on the main form only: `false` keeps the loop running after it closes,
       until `Application.Exit` (`ApplicationExitTests`).
+- [x] `ApplicationContext`, `Application.Run()`, `Run(ApplicationContext)`, `ExitThread` and `ThreadExit` as in
+      Windows Forms (#733): the loop runs until the context's `ThreadExit`; closing `MainForm` calls
+      `OnMainFormClosed`, which ends it unless a derived context moves `MainForm` on; `Run()` without a form runs
+      until `ExitThread` or `Exit`, which end the loop through the context; `Application.ThreadExit` follows the
+      loop; disposing the context disposes its main form. The core ends the loop on every backend, so no window
+      peer quits by itself (`ApplicationContextTests`, `ApplicationExitTests`; on a real Win32 or GTK loop
+      `NativeApplicationContextTests`). The importer keeps a WinForms `ApplicationContext` as it is
+      (`WinFormsConversionTests`; corpus `potplayer-tray`).
 - [x] Unhandled UI-thread exceptions (#609): an exception escaping an event handler the loop dispatched
       (a form's `Load` or `Shown`, a window or timer procedure on Win32, a signal or source handler on GTK,
       a callback or posted action on Cocoa) goes to `Application.ThreadException`, or without a subscriber
