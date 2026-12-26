@@ -63,7 +63,9 @@ Inherits the common members of [`Control`](control.md).
 | `ShowNodeToolTips` | `bool` | `false` | Whether a node's `ToolTipText` pops up while the pointer rests on it — 500 ms to show, 5 s to auto-pop, hidden on leave, press, wheel or a move to another node (the `ToolTip` component's delays and look). |
 | `ShowLines` | `bool` | `true` | Whether connector lines are drawn between nodes. |
 | `ShowPlusMinus` | `bool` | `true` | Whether expand/collapse glyphs are drawn for parent nodes. |
+| `Sorted` | `bool` | `false` | Keeps the nodes sorted, as in WinForms: turning it on sorts every level (by label in the current culture, or by `TreeViewNodeSorter`); while it is on, an added or inserted node goes to its sorted place, after the siblings it ties with, its own children sorted with it. A changed label stays put until `Sort()`. |
 | `ShowRootLines` | `bool` | `true` | Whether root nodes get their own glyph/line cell. When `false`, everything shifts one indent level left and roots lose their glyphs. |
+| `TreeViewNodeSorter` | `IComparer?` | `null` | The order of a sorted tree, given two `TreeNode`s. Setting one sorts the tree and turns `Sorted` on; setting `null` turns `Sorted` off and leaves the order as it is. |
 | `StateImageList` | `ImageList?` | `null` | The images for `TreeNode.StateImageIndex`, drawn left of the icon; with `CheckBoxes` on, image 0 shows unchecked and image 1 checked instead of the check box. |
 | `TopIndex` | `int` (get) | `0` | Index of the first visible row in the flattened tree (scroll position). |
 | `TopNode` | `TreeNode?` | `null` | The node on the first shown row; setting a node of this tree expands its ancestors and scrolls it to the top, as far as the rows reach. |
@@ -105,6 +107,7 @@ The Before/After/expand/collapse/check args carry the affected node in `Node` an
 | `ExpandAll()` | Expands every node in the tree. |
 | `GetNodeCount(bool includeSubTrees)` | The number of root nodes, or of all nodes with `includeSubTrees`. |
 | `HitTest(int x, int y)` / `HitTest(Point)` | A `TreeViewHitTestInfo` with the `Node` of the row at the point and the `Location` (`TreeViewHitTestLocations`, Win32's `TVHT_*` values): `PlusMinus`, `Indent`, `StateImage` (also the check box), `Image`, `Label`, `RightOfLabel`; `None` below the last row, `Above`/`Below`/`Left`/`RightOfClientArea` outside. |
+| `Sort()` | Sorts every level and turns `Sorted` on. Nodes that compare equal end up in reverse order, as WinForms' sort leaves them. |
 
 ### TreeNode
 
@@ -238,4 +241,3 @@ milliseconds auto-expands it. A completed drop selects the moved node and scroll
 - **`DrawTreeNodeEventArgs.Graphics` is the toolkit's `IGraphics`**, not a GDI+ `Graphics`; `Node`, `Bounds`, `State` and `DrawDefault` are the same.
 - **`TreeNodeMouseClickEventArgs` is not a `MouseEventArgs`**: it carries the same `Node`, `Button`, `Clicks`, `X`, `Y`, `Delta` and `Location`.
 - **`TreeNode.FullPath` on a detached node** returns the path with a backslash instead of throwing.
-- No `Sorted`/`TreeViewNodeSorter`.
