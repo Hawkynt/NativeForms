@@ -148,6 +148,28 @@ internal sealed partial class WinFormsMappingTests {
     });
   }
 
+  [TestCase("Graphics", "FromHdc(nint)")]
+  [TestCase("Graphics", "GetHdc()")]
+  [TestCase("Graphics", "ReleaseHdc(nint)")]
+  [TestCase("Graphics", "FromHdcInternal(nint)")]
+  [TestCase("IDeviceContext", "GetHdc()")]
+  [TestCase("Brush", "SetNativeBrush(nint)")]
+  [TestCase("Region", "GetHrgn(Graphics)")]
+  [TestCase("Image", "FromHbitmap(nint)")]
+  [TestCase("Bitmap", "GetHbitmap()")]
+  [TestCase("Bitmap", "GetHicon()")]
+  [TestCase("Bitmap", "FromHicon(nint)")]
+  [TestCase("Icon", "Handle")]
+  [TestCase("Icon", "FromHandle(nint)")]
+  public void Given_AGdiPlusMemberThatTakesOrMakesAWin32Handle_Then_ItIsOutOfScopeWithItsReason(string type, string member) {
+    var row = RowOf(Api, "System.Drawing." + type, member);
+
+    Assert.Multiple(() => {
+      Assert.That(row.Status, Is.EqualTo(Status.OutOfScope), row.Detail);
+      Assert.That(row.Detail, Does.Contain("Win32 GDI handles"));
+    });
+  }
+
   [Test]
   public void Given_TheCoverage_Then_EveryMissingRowBelongsToAGroupWithAnIssue() {
     var missing = Api.SelectMany(t => t.Members.Prepend(t.Self)).Where(r => r.Status == Status.Missing).ToList();

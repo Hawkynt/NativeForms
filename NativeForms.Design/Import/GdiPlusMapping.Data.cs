@@ -16,7 +16,7 @@ public sealed partial class GdiPlusMapping {
   internal const string NoPalettes = "Indexed colour palettes have no counterpart: every image is 32-bit ARGB.";
 
   /// <summary>Why a member that takes or makes a Win32 GDI handle has no counterpart.</summary>
-  internal const string Win32Handles = "A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.";
+  internal const string Win32Handles = "A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.";
 
   private static GdiPlusMemberMap No(string member, string area, string note) => new(member, WinFormsTier.Unsupported, area, note);
 
@@ -97,11 +97,11 @@ public sealed partial class GdiPlusMapping {
         Ok("DpiX", "state"),
         Ok("DpiY", "state"),
         Ok("GetNearestColor", "state"),
-        No("FromHdc", "state", "A device context has no counterpart; paint in a Paint handler."),
+        No("FromHdc", "state", Win32Handles),
         No("FromHwnd", "state", "A window handle has no counterpart; paint in a Paint handler."),
         Ok("FromImage", "state"),
-        No("GetHdc", "state", "No device context."),
-        No("ReleaseHdc", "state", "No device context."),
+        No("GetHdc", "state", Win32Handles),
+        No("ReleaseHdc", "state", Win32Handles),
         No("GetHalftonePalette", "state", "No palettes."),
         No("CopyFromScreen", "state", "No screen capture."),
         No("EnumerateMetafile", "state", "No metafiles."),
@@ -451,9 +451,9 @@ public sealed partial class GdiPlusMapping {
         No("Exclude", "clipping", "The region is a rectangle."),
         No("Xor", "clipping", "The region is a rectangle."),
         No("Transform", "clipping", "Use Translate."),
-        No("FromHrgn", "clipping", "No native regions."),
-        No("GetHrgn", "clipping", "No native regions."),
-        No("ReleaseHrgn", "clipping", "No native regions."),
+        No("FromHrgn", "clipping", Win32Handles),
+        No("GetHrgn", "clipping", Win32Handles),
+        No("ReleaseHrgn", "clipping", Win32Handles),
         No("GetRegionData", "clipping", "No native regions."),
         No("GetRegionScans", "clipping", "No native regions."),
       ],
@@ -638,6 +638,7 @@ public sealed partial class GdiPlusMapping {
         Ok("FromFile", "images"),
         Ok("FromStream", "images"),
         Ok("Clone", "images"),
+        No("FromHbitmap", "images", Win32Handles),
       ],
     },
     new("System.Drawing.Bitmap", "Hawkynt.NativeForms.Drawing.IImage", "images") {
@@ -646,11 +647,26 @@ public sealed partial class GdiPlusMapping {
       Members = [
         Ok("GetPixel", "images"),
         Ok("SetPixel", "images"),
+        No("GetHbitmap", "images", Win32Handles),
+        No("GetHicon", "images", Win32Handles),
+        No("FromHicon", "images", Win32Handles),
+        No("FromResource", "images", Win32Handles),
       ],
     },
     new("System.Drawing.Icon", "Hawkynt.NativeForms.Drawing.IImage", "images") {
       Note = "The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
+      Members = [
+        No("FromHandle", "images", Win32Handles),
+        No("Handle", "images", Win32Handles),
+      ],
+    },
+    new("System.Drawing.IDeviceContext", null, "state") {
+      Note = Win32Handles,
+      Members = [
+        No("GetHdc", "state", Win32Handles),
+        No("ReleaseHdc", "state", Win32Handles),
+      ],
     },
     new("System.Windows.Forms.TextRenderer", "Hawkynt.NativeForms.WinForms.Drawing.TextRenderer", "text") {
       Note = "TextFormatFlags become the toolkit's alignment, word break and ellipsis; a rectangle without flags centres the text, as in WinForms; hotkey ampersands are not drawn.",

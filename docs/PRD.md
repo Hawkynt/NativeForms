@@ -3827,6 +3827,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       Every stroke of a custom pen (lines, polylines, rectangles, ellipses, arcs, pies, curves, Beziers, paths) is cut
       into solid lines in multiples of the width, from the offset, the phase running on across corners; a surface
       handed `Custom` draws solid (`WinFormsDashPatternTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+ members that take or make a Win32 GDI handle are out of scope with their reason (#768, `GdiPlusMapping`):
+      `Graphics.FromHdc`, `GetHdc`, `ReleaseHdc` and their `Internal` forms, `IDeviceContext`, `Brush.SetNativeBrush`,
+      `Region.FromHrgn`/`GetHrgn`/`ReleaseHrgn`, `Image.FromHbitmap`, `Bitmap.GetHbitmap`/`GetHicon`/`FromHicon`/
+      `FromResource`, `Icon.Handle`/`FromHandle` and the font handles: each backend owns its native objects. A drawing
+      method using one stays under `#if WINFORMS_ORIGINAL` with the member named (`WinFormsMappingTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),
