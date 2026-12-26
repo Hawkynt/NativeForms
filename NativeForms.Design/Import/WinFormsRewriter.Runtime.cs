@@ -38,6 +38,12 @@ internal sealed partial class WinFormsRewriter {
       }
     }
 
+    // WinForms' SubItems start with the item's own text, as the toolkit's Cells do; its SubItems are the texts after it (#765).
+    if (model.GetSymbolInfo(node).Symbol is IPropertySymbol { Name: "SubItems", ContainingType: { } item } && item.ToDisplayString() == Forms + ".ListViewItem") {
+      this.Record(node, "ListViewItem.SubItems", "Use Cells: the item's cells, its own text first, as WinForms' SubItems.");
+      return ((MemberAccessExpressionSyntax)base.VisitMemberAccessExpression(node)!).WithName(IdentifierName("Cells").WithTriviaFrom(node.Name));
+    }
+
     // The WebBrowser navigation arguments carry a Uri; the toolkit's WebView ones the address as a string (#578).
     if (model.GetSymbolInfo(node).Symbol is IPropertySymbol { Name: "Url", ContainingType: { } navigation }
         && navigation.ToDisplayString() is Forms + ".WebBrowserNavigatedEventArgs" or Forms + ".WebBrowserNavigatingEventArgs" or Forms + ".WebBrowserDocumentCompletedEventArgs"
@@ -47,6 +53,25 @@ internal sealed partial class WinFormsRewriter {
     }
 
     return null;
+  }
+
+  /// <summary>
+  /// <c>new ListViewItem(text, imageKey)</c> (and with a group) as the label with <c>ImageKey</c> (and <c>Group</c>) set:
+  /// the toolkit's two-string constructor takes a sub-item text instead (#765). <see langword="null"/> for the others,
+  /// which the toolkit has with WinForms' meaning.
+  /// </summary>
+  private ObjectCreationExpressionSyntax? ListViewItemCreation(ObjectCreationExpressionSyntax node, ObjectCreationExpressionSyntax result) {
+    if (model.GetSymbolInfo(node).Symbol is not IMethodSymbol { Parameters: [{ Name: "text" }, { Name: "imageKey" }, ..] parameters }
+        || result.ArgumentList?.Arguments is not { } arguments || arguments.Count != parameters.Length)
+      return null;
+
+    this.Record(node, "ListViewItem", "Set ImageKey: the toolkit's ListViewItem(string, string) takes the second column's text.");
+    var set = new List<string> { $"ImageKey = {arguments[1].Expression}" };
+    if (arguments.Count == 3)
+      set.Add($"Group = {arguments[2].Expression}");
+    if (result.Initializer is { } initializer)
+      set.AddRange(initializer.Expressions.Select(static e => e.ToString()));
+    return ((ObjectCreationExpressionSyntax)ParseExpression($"new {result.Type}({arguments[0]}) {{ {string.Join(", ", set)} }}")).WithTriviaFrom(node);
   }
 
   // ControlStyles the toolkit's canvas always has: it paints through OnPaint, double-buffered, and repaints when resized.

@@ -120,6 +120,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     var relative = type[(Forms.Length + 1)..];
     if (relative.IndexOf('.') is var dot and > 0 && mapping.FindType(Forms + "." + relative[..dot]) is { Target: [var first, ..] } outer && char.IsLetter(first))
       return Toolkit + "." + outer.Target + relative[dot..];
+    // The toolkit keeps a list item's cell types nested as WinForms does (ListViewItem.ListViewSubItem, #765).
+    if (relative.StartsWith("ListViewItem.", StringComparison.Ordinal))
+      return Toolkit + "." + relative;
 
     var name = Simple(type);
     if (ColumnKind(name) is not null)
@@ -282,6 +285,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return copied;
     if (this.BindingCreation(node, result) is { } binding)
       return binding;
+    if (source == Forms + ".ListViewItem" && this.ListViewItemCreation(node, result) is { } listViewItem)
+      return listViewItem;
     if (this.GridKind(node.Type) is { } kind && node.ArgumentList?.Arguments.Count is null or 0) {
       this.Record(node, node.Type.ToString(), $"Use a {kind} column. It shows its cell of an unbound row; set its selector to read a bound model.");
       var init = result.Initializer ?? InitializerExpression(SyntaxKind.ObjectInitializerExpression);

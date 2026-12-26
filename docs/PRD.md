@@ -1126,7 +1126,10 @@ strategy (may differ per platform; note exceptions inline).
       `Focused`/`EnsureVisible()`/`Remove()`/`Clone()` and the list's `FocusedItem`, `TopItem`, `GetItemRect`,
       `Clear()` and `BeginUpdate`/`EndUpdate` as in WinForms (#765, `ListViewItemMembersTests`); `AutoResizeColumn`/`AutoResizeColumns` with
       `ColumnHeaderAutoResizeStyle`, `ColumnHeader.AutoResize`/`ImageList`/`Clone` and the widths -1 and -2 fitted
-      when the list can measure (#765, `ListViewAutoResizeTests`)
+      when the list can measure (#765, `ListViewAutoResizeTests`); the item's `Cells`
+      (WinForms' `SubItems`, the importer renames them) of `ListViewSubItem`s with `Text`/`Name`/`Tag`/`Bounds` and
+      the keyed `ListViewSubItemCollection`, and WinForms' constructors from text arrays, cells, icons and groups
+      (`ListViewItem(string, string)` rewritten to the label with `ImageKey`) (#765, `ListViewItemCellsTests`)
 - [~] `TreeView` (owner) — nodes with expand/collapse (themed +/− glyphs, cancelable
       Before/After pipeline), per-node icons (`ImageIndex`/`SelectedImageIndex` via `ImageList`,
       lazily materialized), checkboxes (`AfterCheck`, shared `CheckGlyph`), full keyboard nav

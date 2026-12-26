@@ -233,6 +233,24 @@ public partial class ListView {
     this.OnColumnWidthChanged(new ColumnWidthChangedEventArgs(index));
   }
 
+  /// <summary>
+  /// The cell of item <paramref name="itemIndex"/> under column <paramref name="subItemIndex"/> in the Details view, as
+  /// WinForms' sub-item rectangle: the whole row for cell 0, the column's span of the row for the others. Empty in
+  /// the other views and for a cell without a column.
+  /// </summary>
+  internal Rectangle GetSubItemBounds(int itemIndex, int subItemIndex) {
+    if (this.View != ListViewView.Details || itemIndex >= this.RowSourceCount)
+      return Rectangle.Empty;
+
+    var row = this.GetItemBounds(itemIndex);
+    if (subItemIndex == 0 || row.IsEmpty)
+      return row;
+
+    return subItemIndex < this.Columns.Count
+        ? new(row.X + this.ColumnLeft(subItemIndex), row.Y, this.Columns[subItemIndex].Width, row.Height)
+        : Rectangle.Empty;
+  }
+
   /// <summary>The left edge of a column (by model index) in the current display order.</summary>
   private int ColumnLeft(int model) {
     var left = 0;

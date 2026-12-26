@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// While the item is attached to a control, <see cref="Selected"/> and <see cref="Checked"/> writes
 /// route through the owner so its selection set, events and paint stay consistent.
 /// </summary>
-public sealed class ListViewItem {
+public sealed partial class ListViewItem {
   private bool _selected;
   private bool _checked;
 

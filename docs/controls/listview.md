@@ -145,10 +145,16 @@ Inherits the common members of [`Control`](control.md).
 ### ListViewItem
 
 Constructors: `ListViewItem()`, `ListViewItem(string text)`,
-`ListViewItem(string text, params string[] subItems)`.
+`ListViewItem(string text, params string[] subItems)`, and WinForms': `ListViewItem(string text, int imageIndex)`,
+`ListViewItem(string[] items)` (the first text is the label), with an `int imageIndex` or `string imageKey`,
+`ListViewItem(ListViewSubItem[] subItems, int imageIndex)` (or `string imageKey`; the cell objects become the item's
+`Cells`), and each of these with a trailing `ListViewGroup group`, plus `ListViewItem(ListViewGroup group)` and
+`ListViewItem(string text, ListViewGroup group)`. WinForms' `ListViewItem(string text, string imageKey)` is not here:
+the two-string constructor takes a column text, so the importer writes `new ListViewItem(text) { ImageKey = key }`.
 
 | Member | Type | Default | Description |
 |---|---|---|---|
+| `Cells` | `ListViewSubItemCollection` (get) | the label's cell | Every cell of the row as a `ListViewSubItem`, the item's own `Text` first, as WinForms' `SubItems`: `Cells[1].Text` is the second column. See below. |
 | `Checked` | `bool` | `false` | The check state. Writes on an attached item run through the vetoable `ItemCheck` pipeline; detached items flip silently. |
 | `Bounds` | `Rectangle` (get) | empty | The item's cell, as `GetItemBounds(Index)`; empty for an item in no list or in a collapsed group. |
 | `Focused` | `bool` | `false` | Whether the item is its list's `FocusedItem`; setting it moves the caret without changing the selection. |
@@ -171,6 +177,26 @@ Constructors: `ListViewItem()`, `ListViewItem(string text)`,
 | `Clone()` | A copy with the text, column texts, icon, images, tip, the same `Tag`, the group and the check state; in no list, not selected, and like WinForms without a `Name`. |
 | `EnsureVisible()` | Scrolls the item's list until the item is on screen. |
 | `Remove()` | Removes the item from its list; a no-op for an item in no list. |
+
+#### Cells (ListViewSubItem, ListViewSubItemCollection)
+
+`Cells` is WinForms' `SubItems` (the importer renames it): cell 0 is the label, cell *n* the `SubItems[n - 1]` text,
+so `Count` is one more than `SubItems.Count` and never less than one. A cell object reads and writes the text it
+stands for, so `Text`, `SubItems` and `Cells` always agree; cells are made the first time they are asked for and
+kept, so the same cell answers every time. A change made straight to `SubItems` that adds or removes a text starts
+the cells afresh (the old cell objects keep their last text, alone).
+
+| Member | Description |
+|---|---|
+| `this[int]` | The cell; setting it puts another cell object, and its text, in that place. |
+| `this[string]`, `IndexOfKey`, `ContainsKey`, `RemoveByKey` | Find a cell by `Name`, ignoring case; cell 0's `Name` is the item's. An empty key finds none. |
+| `Add(string)`, `Add(ListViewSubItem)`, `AddRange(…)`, `Insert(int, ListViewSubItem)` | Add cells (a cell object takes its text along); `null` entries of `AddRange` are skipped. |
+| `Remove`, `RemoveAt`, `Clear()` | Remove cells; removing cell 0 makes the next text the label; `Clear` leaves one blank label cell. A removed cell keeps its text. |
+| `IndexOf`, `Contains`, `CopyTo`, `Count`, `IsReadOnly` | As in WinForms. |
+
+`ListViewSubItem` has `Text`, `Name`, `Tag` and `Bounds` — in the Details view the whole row for cell 0 and its
+column's span of the row for the others, empty in the other views, for a cell without a column and off a list — and
+the constructors `ListViewSubItem()` and `ListViewSubItem(ListViewItem owner, string text)`.
 
 ### ListViewGroup
 
@@ -323,4 +349,5 @@ pointer rests on an item and stops when it leaves; nothing runs while none of th
 - **`BorderStyle.FixedSingle` and `Fixed3D`** draw the same themed frame.
 - **`Alignment = Left`** applies to ungrouped, non-virtual icon views; grouped and virtual lists keep the row flow.
 - `ItemActivate`, `BeforeLabelEdit` and `AfterLabelEdit` exist as in WinForms. `ItemCheck` carries `CheckState`s in the shared `ItemCheckEventArgs` (see [checkedlistbox.md](checkedlistbox.md)); an item is checked only for `Checked`, a redirect to `Indeterminate` leaves it unchecked.
-- No `HitTest`/`InsertionMark`, no per-subitem objects (`SubItems` is a `List<string>`), and no `RightToLeftLayout` yet.
+- **`SubItems` are the texts after the label** (a `List<string>`); WinForms' `SubItems`, the label's cell first, are `Cells`, and the importer renames them. Cells have no colours or fonts of their own yet.
+- No `HitTest`/`InsertionMark` and no `RightToLeftLayout` yet.
