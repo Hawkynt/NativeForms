@@ -173,6 +173,13 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       this.Record(node, ChartingSource, "Import the NativeForms charting namespace.");
       return node.WithName(ParseName(ChartingTarget).WithTriviaFrom(node.Name));
     }
+    // The layout engine and its settings live in the toolkit's own namespace.
+    if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == Forms + ".Layout" && node.Alias is null) {
+      this.Record(node, Forms + ".Layout", "The layout types are in the NativeForms namespace.");
+      if (node.Parent?.ChildNodes().OfType<UsingDirectiveSyntax>().Any(u => u.Alias is null && u.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) is Forms or Toolkit) == true)
+        return null;
+      return node.WithName(ParseName(Toolkit).WithTriviaFrom(node.Name));
+    }
     if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == Forms) {
       this.Record(node, Forms, "Import the NativeForms namespace.");
       return node.WithName(ParseName(Toolkit).WithTriviaFrom(node.Name));

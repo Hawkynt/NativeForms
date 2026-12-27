@@ -93,6 +93,39 @@ public class TableLayoutPanel : Panel {
   /// <summary>The sizing rules per row, in track order.</summary>
   public TableLayoutStyleCollection<RowStyle> RowStyles { get; }
 
+  /// <summary>
+  /// The grid settings as Windows Forms hands them out: a view of this table's counts, styles and cell positions,
+  /// created on each read (the settings keep nothing of their own). Assigning another table's settings copies its
+  /// grid here: the counts, <see cref="GrowStyle"/>, <see cref="CellBorderStyle"/> and copies of its styles (the
+  /// controls stay where they are).
+  /// </summary>
+  /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
+  [DesignerBrowsable(false)]
+  public TableLayoutSettings LayoutSettings {
+    get => new(this);
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      if (ReferenceEquals(value.Owner, this))
+        return;
+
+      this.SuspendLayout();
+      try {
+        this.CellBorderStyle = value.CellBorderStyle;
+        this.GrowStyle = value.GrowStyle;
+        this.ColumnCount = value.ColumnCount;
+        this.RowCount = value.RowCount;
+        this.ColumnStyles.Clear();
+        foreach (var style in value.ColumnStyles)
+          this.ColumnStyles.Add(new ColumnStyle(style.SizeType, style.Width));
+        this.RowStyles.Clear();
+        foreach (var style in value.RowStyles)
+          this.RowStyles.Add(new RowStyle(style.SizeType, style.Height));
+      } finally {
+        this.ResumeLayout();
+      }
+    }
+  }
+
   /// <summary>The grid lines painted between cells; <see cref="TableLayoutPanelCellBorderStyle.Single"/> insets every cell by one pixel per line.</summary>
   public TableLayoutPanelCellBorderStyle CellBorderStyle {
     get => field;

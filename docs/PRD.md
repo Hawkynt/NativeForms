@@ -868,6 +868,12 @@ strategy (may differ per platform; note exceptions inline).
       (`AddRows`/`AddColumns` with WinForms' placement, `FixedSize` refusing a control for a full table with
       `ArgumentException`), `CellPaint` per cell with reused `IGraphics`-based args (#454)) done;
       invisible-child skip pending
+  - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
+        subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;
+        `TableLayoutPanel.LayoutSettings`/`FlowLayoutPanel.LayoutSettings` as views of the panel
+        (`TableLayoutSettings`, `FlowLayoutSettings`); style collections `Insert`/`Remove`/`IndexOf`/`Contains`/set
+        indexer; `ControlCollection.IsReadOnly`/`CopyTo(Array, int)`; the import maps `System.Windows.Forms.Layout`
+        to the NativeForms namespace (`LayoutEngineTests`, `WinFormsLayoutEngineTests`)
 - [x] `Panel.AutoScroll` — themed scrollbars (shared `ScrollBarRenderer`), wheel + thumb drag,
       children scrolled via the logical→peer bounds mapping seam (`AutoScrollPosition`). Hiding
       overflow releases the scrollbars and clamps the offset and child peer bounds (#356)

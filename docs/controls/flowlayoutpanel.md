@@ -38,6 +38,7 @@ wrapping into columns to the right), `RightToLeft` (leftward from the right edge
 | Method | Description |
 |---|---|
 | `SetFlowBreak(control, value)` / `GetFlowBreak(control)` | Makes a child end its row (column of a top-down or bottom-up flow), so the next one starts a new one — with `WrapContents` off too; kept in sparse slots, off by default. |
+| `LayoutSettings` | Read-only `FlowLayoutSettings`: a view of `FlowDirection`, `WrapContents` and the flow breaks, as Windows Forms' tool strips hand it out. |
 | `PerformLayout()` | Repositions every child along the flow in a single pass. Runs automatically whenever the panel resizes, a child joins, leaves or resizes, or a flow property changes — an explicit call is rarely needed. |
 
 Inherits [`Panel`](panel.md) (`BorderStyle` and the scroll members: `AutoScroll`, `AutoScrollMargin`, `AutoScrollMinSize`, `AutoScrollPosition`, `HorizontalScroll`/`VerticalScroll`, `Scroll`, `ScrollControlIntoView`) and through it the

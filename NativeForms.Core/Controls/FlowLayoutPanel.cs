@@ -12,6 +12,13 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 [DesignerCategory("Containers and layout")]
 public class FlowLayoutPanel : Panel {
+  /// <summary>
+  /// The flow settings as Windows Forms' tool strips hand them out: a view of this panel's direction, wrapping and
+  /// flow breaks, created on each read.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public FlowLayoutSettings LayoutSettings => new(this);
+
   /// <summary>The edge children flow from and the axis they advance along.</summary>
   public FlowDirection FlowDirection {
     get => field;

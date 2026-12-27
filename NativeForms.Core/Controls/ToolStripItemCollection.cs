@@ -224,6 +224,9 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   /// <summary>Copies the items into <paramref name="array"/> starting at <paramref name="index"/>.</summary>
   public void CopyTo(ToolStripItem[] array, int index) => _items.CopyTo(array, index);
 
+  /// <summary>Whether the collection refuses changes: never for a strip's items, as in Windows Forms' own collections.</summary>
+  public bool IsReadOnly => false;
+
   /// <inheritdoc/>
   public IEnumerator<ToolStripItem> GetEnumerator() => _items.GetEnumerator();
 
