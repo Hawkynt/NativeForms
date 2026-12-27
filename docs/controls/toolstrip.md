@@ -100,6 +100,7 @@ described on the [`MenuStrip`](menustrip.md) page.
 | `MergeAction`, `MergeIndex` | `MergeAction`, `int` | `Append`, `-1` | How `ToolStripManager.Merge` treats the item. |
 | `CommandParameter` | `object?` | `null` | Passed to the `Command`'s `CanExecute`/`Execute`. `CommandChanged`, `CommandParameterChanged`, `CommandCanExecuteChanged` follow. |
 | `AccessibleName`, `AccessibleDescription`, `AccessibleRole` | | | The accessibility overrides; `QueryAccessibilityHelp` lets a handler supply help. |
+| `OnParentEnabledChanged`, `OnParentBackColorChanged`, `OnParentForeColorChanged`, `OnParentRightToLeftChanged`, `OnOwnerFontChanged` | protected virtual | | Called on each item when its strip's setting changes; the item raises its own `…Changed` event where it inherits that setting (and `EnabledChanged` always). `OnFontChanged` follows a change of the item's font. |
 | `MouseDown`, `MouseUp`, `MouseMove` | `MouseEventArgs` | | Pointer events in item coordinates, raised only while a handler listens. |
 | `MouseEnter`, `MouseLeave`, `MouseHover` | event | | Hover tracking; `MouseHover` after the system hover time. |
 | `Paint` | `PaintEventArgs` | | Raised after the item is painted. The graphics draw in strip coordinates; `ClipRectangle` is the item's `Bounds`. |

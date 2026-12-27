@@ -1577,6 +1577,10 @@ strategy (may differ per platform; note exceptions inline).
         `BackColorChanged`/`ForeColorChanged`, `DisplayStyleChanged`, `RightToLeftChanged`,
         `Command…Changed` and `QueryAccessibilityHelp` events. All settings sit in one lazy part per item;
         an item added to another strip moves there
+    - [x] What an item hears from its strip (#761): a change of the strip's `Enabled`, `BackColor`, `ForeColor`,
+          `RightToLeft` or `Font` reaches each item (`OnParentEnabledChanged`, `OnParentBackColorChanged`,
+          `OnParentForeColorChanged`, `OnParentRightToLeftChanged`, `OnOwnerFontChanged`), which raises its own
+          event where it inherits the setting; `OnFontChanged`; the item's `Renderer`
     - [x] The importer maps every member above (`WinFormsMapping`; `AllowClickThrough` dropped because every
           backend's canvas takes the first click) and the designer replays the item settings inside a strip
     - [x] Item geometry for converted code (#761): `Width`/`Height` (the slot once laid out, else `Size`; setting
