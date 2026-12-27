@@ -3946,6 +3946,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [ ] Runtime API left for later (#471, #578): the Cocoa runtime services on a real Mac.
 - [ ] Control, form and layout members (#770): the `Control`, `ScrollableControl` and container members converted
       code lost, each with a counterpart or a reason (`docs/winforms-api-coverage.md`).
+  - [x] `SetBounds(int, int, int, int[, BoundsSpecified])`, the `SetBoundsCore` hook and `BoundsSpecified`: every
+        bounds write (the properties, the edges, a layout engine) reaches the hook with the parts given, so an override
+        constrains them; Core only, so every backend sees the result (`ControlSetBoundsTests`, `WinFormsSetBoundsTests`).
   - [x] `Control.ClientSize` on every control: `ClientRectangle`'s size, settable (the size that gives the client
         area that size, the location stays); `Form` (an MDI child's frame left out) and `UserControl` override it.
         Computed in Core, so every backend honours it; the designer keeps showing it only on forms and user

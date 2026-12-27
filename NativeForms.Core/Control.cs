@@ -245,7 +245,54 @@ public abstract partial class Control : IWin32Window {
   [DesignerBrowsable(false)]
   public Rectangle Bounds {
     get => _bounds;
-    set => this.SetBounds(value, sizeGiven: true);
+    set {
+      if (value == _bounds)
+        this.SetBounds(value, sizeGiven: true);
+      else
+        this.SetBoundsCore(value.X, value.Y, value.Width, value.Height, BoundsSpecified.All);
+    }
+  }
+
+  /// <summary>Sets location and size at once, as Windows Forms' <c>SetBounds</c>.</summary>
+  public void SetBounds(int x, int y, int width, int height) => this.SetBounds(x, y, width, height, BoundsSpecified.All);
+
+  /// <summary>
+  /// Sets the parts of the bounds <paramref name="specified"/> names; the others keep their values. Calls
+  /// <see cref="SetBoundsCore"/> when anything changes.
+  /// </summary>
+  public void SetBounds(int x, int y, int width, int height, BoundsSpecified specified) {
+    var bounds = _bounds;
+    if ((specified & BoundsSpecified.X) == 0)
+      x = bounds.X;
+    if ((specified & BoundsSpecified.Y) == 0)
+      y = bounds.Y;
+    if ((specified & BoundsSpecified.Width) == 0)
+      width = bounds.Width;
+    if ((specified & BoundsSpecified.Height) == 0)
+      height = bounds.Height;
+
+    if (x != bounds.X || y != bounds.Y || width != bounds.Width || height != bounds.Height)
+      this.SetBoundsCore(x, y, width, height, specified);
+  }
+
+  /// <summary>
+  /// Applies new bounds, as Windows Forms' <c>SetBoundsCore</c>: every write of <see cref="Bounds"/>,
+  /// <see cref="Location"/>, <see cref="Size"/>, the edges, <see cref="SetBounds(int, int, int, int, BoundsSpecified)"/>
+  /// and a layout engine placing the control ends here, so an override can constrain them (keep the control
+  /// square, snap it to a grid) and call the base with the values it wants. <see cref="MinimumSize"/> and
+  /// <see cref="MaximumSize"/> still apply after it. A native window reporting a user's move or resize does not
+  /// pass through it.
+  /// </summary>
+  protected virtual void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
+      => this.SetBounds(new(x, y, width, height), sizeGiven: (specified & BoundsSpecified.Size) != 0);
+
+  /// <summary>A size write: unchanged, it still runs the given-size bookkeeping; changed, it goes through <see cref="SetBoundsCore"/>.</summary>
+  private void SetSizePart(int width, int height, BoundsSpecified specified) {
+    var bounds = _bounds;
+    if (width == bounds.Width && height == bounds.Height)
+      this.SetBounds(bounds, sizeGiven: true);
+    else
+      this.SetBoundsCore(bounds.X, bounds.Y, width, height, specified);
   }
 
   /// <summary>
@@ -285,41 +332,41 @@ public abstract partial class Control : IWin32Window {
   /// <summary>The top-left corner of <see cref="Bounds"/>.</summary>
   public Point Location {
     get => this.Bounds.Location;
-    set => this.SetBounds(new(value, this.Bounds.Size), sizeGiven: false);
+    set => this.SetBounds(value.X, value.Y, 0, 0, BoundsSpecified.Location);
   }
 
   /// <summary>The size of <see cref="Bounds"/>.</summary>
   public Size Size {
     get => this.Bounds.Size;
-    set => this.Bounds = new(this.Bounds.Location, value);
+    set => this.SetSizePart(value.Width, value.Height, BoundsSpecified.Size);
   }
 
   /// <summary>The x-coordinate of the left edge.</summary>
   [DesignerBrowsable(false)]
   public int Left {
     get => this.Bounds.X;
-    set => this.Location = new(value, this.Bounds.Y);
+    set => this.SetBounds(value, 0, 0, 0, BoundsSpecified.X);
   }
 
   /// <summary>The y-coordinate of the top edge.</summary>
   [DesignerBrowsable(false)]
   public int Top {
     get => this.Bounds.Y;
-    set => this.Location = new(this.Bounds.X, value);
+    set => this.SetBounds(0, value, 0, 0, BoundsSpecified.Y);
   }
 
   /// <summary>The width in pixels.</summary>
   [DesignerBrowsable(false)]
   public int Width {
     get => this.Bounds.Width;
-    set => this.Size = new(value, this.Bounds.Height);
+    set => this.SetSizePart(value, this.Bounds.Height, BoundsSpecified.Width);
   }
 
   /// <summary>The height in pixels.</summary>
   [DesignerBrowsable(false)]
   public int Height {
     get => this.Bounds.Height;
-    set => this.Size = new(this.Bounds.Width, value);
+    set => this.SetSizePart(this.Bounds.Width, value, BoundsSpecified.Height);
   }
 
   /// <summary>
