@@ -162,6 +162,10 @@ internal static partial class WinFormsApiCoverage {
       return "the Win32 tree item handle (HTREEITEM); a NativeForms tree paints its nodes itself and has none";
     if (name == Forms + "Form" && FormOutOfScope(member.Name) is { } formReason)
       return formReason;
+    if (name == Forms + "ContainerControl" && member.Name == "ScaleMinMaxSize")
+      return "the hook WinForms' container scaling calls for the minimum and maximum size; NativeForms scales a whole form at once, its MinimumSize and MaximumSize with it";
+    if (name == Forms + "ContainerControl" && member is IMethodSymbol { MethodKind: MethodKind.Constructor })
+      return "a bare ContainerControl holds controls as a Panel does; a project's class deriving from it derives from UserControl and calls that constructor";
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name is Forms + "Control.ControlCollection" or Forms + "TableLayoutControlCollection")
       return ChildCollection;
     if (member.Name == "CreateControlsInstance" && name.StartsWith(Forms, StringComparison.Ordinal))

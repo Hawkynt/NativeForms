@@ -107,4 +107,51 @@ public class UserControl : Panel {
 
   /// <summary>As <see cref="Validate()"/>; see <see cref="Form.Validate(bool)"/>.</summary>
   public bool Validate(bool checkAutoValidate) => this.FindForm() is not { } form || form.ValidateWithin(this, checkAutoValidate, out _);
+
+  /// <summary>
+  /// The control inside this user control that has the focus, or had it last, as Windows Forms'
+  /// <c>ContainerControl.ActiveControl</c>; <see langword="null"/> before the focus ever entered it. Assigning
+  /// moves the focus there while the focus is inside this user control (to the user control itself for
+  /// <see langword="null"/>, when it can take the focus); otherwise it is remembered, and focusing the user control
+  /// (<see cref="Control.Focus"/>) focuses it.
+  /// </summary>
+  /// <exception cref="ArgumentException">The control is not inside this user control.</exception>
+  [DesignerBrowsable(false)]
+  public Control? ActiveControl {
+    get => ContainerActivation.Get(this);
+    set => ContainerActivation.Set(this, value);
+  }
+
+  /// <summary>Focusing the user control focuses its remembered <see cref="ActiveControl"/>, as Windows Forms' container does.</summary>
+  private protected override Control FocusTarget => ContainerActivation.Get(this) is { CanFocus: true } active ? active : this;
+
+  /// <summary>
+  /// Moves the focus to the next (or previous) control inside this user control in tab order, from its
+  /// <see cref="ActiveControl"/>, as Windows Forms' <c>ContainerControl.ProcessTabKey</c>; <see langword="false"/> at the
+  /// last (first) one, so the form's Tab walk goes on past it. Tab and Shift+Tab inside the user control ask it first;
+  /// an override that returns <see langword="true"/> keeps the key.
+  /// </summary>
+  protected virtual bool ProcessTabKey(bool forward) => this.SelectNextControl(this.ActiveControl, forward, tabStopOnly: true, nested: true, wrap: false);
+
+  /// <summary>
+  /// Called whenever the focus moved to a control inside this user control, as Windows Forms'
+  /// <c>ContainerControl.UpdateDefaultButton</c>; the base does nothing. The <see cref="Form"/> shows its default
+  /// button from its own override.
+  /// </summary>
+  protected virtual void UpdateDefaultButton() { }
+
+  /// <summary>
+  /// The factor its controls were scaled by for the display, as Windows Forms' <c>ContainerControl.AutoScaleFactor</c>:
+  /// NativeForms scales a whole form at once, so this is the <see cref="Form.AutoScaleFactor"/> of the form it is on
+  /// (1×1 off a form, and once the form has scaled).
+  /// </summary>
+  protected SizeF AutoScaleFactor => this.FindForm()?.AutoScaleFactor ?? new(1f, 1f);
+
+  /// <summary>The <see cref="Form.CurrentAutoScaleDimensions"/> of the form it is on, which scales it; empty off a form.</summary>
+  [DesignerBrowsable(false)]
+  public SizeF CurrentAutoScaleDimensions => this.FindForm()?.CurrentAutoScaleDimensions ?? SizeF.Empty;
+
+  internal bool TabKey(bool forward) => this.ProcessTabKey(forward);
+
+  internal void ActiveControlChanged() => this.UpdateDefaultButton();
 }

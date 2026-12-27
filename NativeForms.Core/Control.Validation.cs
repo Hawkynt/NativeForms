@@ -149,7 +149,7 @@ public abstract partial class Control {
 
   /// <summary>
   /// The <see cref="AutoValidate"/> in effect for <paramref name="control"/>: that of its nearest enclosing
-  /// <see cref="UserControl"/> or <see cref="Form"/>, and <see cref="AutoValidate.EnablePreventFocusChange"/>
+  /// <see cref="UserControl"/>, <see cref="SplitContainer"/> or <see cref="Form"/>, and <see cref="AutoValidate.EnablePreventFocusChange"/>
   /// when there is none — the Windows Forms rule.
   /// </summary>
   internal static AutoValidate AutoValidateFor(Control control) {
@@ -157,6 +157,8 @@ public abstract partial class Control {
       switch (parent) {
         case UserControl user:
           return user.AutoValidate;
+        case SplitContainer split:
+          return split.AutoValidate;
         case Form form:
           return form.AutoValidate;
       }

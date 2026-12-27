@@ -223,6 +223,92 @@ public class SplitContainer : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>
+  /// The control inside the panels that has the focus, or had it last, as Windows Forms'
+  /// <c>ContainerControl.ActiveControl</c>; <see langword="null"/> before the focus ever entered them. Assigning
+  /// moves the focus there while the focus is inside the split container (to the splitter for
+  /// <see langword="null"/>); otherwise it is remembered. Focusing the split container focuses its splitter.
+  /// </summary>
+  /// <exception cref="ArgumentException">The control is not inside this split container.</exception>
+  [DesignerBrowsable(false)]
+  public Control? ActiveControl {
+    get => ContainerActivation.Get(this);
+    set => ContainerActivation.Set(this, value);
+  }
+
+  /// <summary>
+  /// Moves the focus to the next (or previous) control inside the panels in tab order, from its
+  /// <see cref="ActiveControl"/>, as Windows Forms' <c>ContainerControl.ProcessTabKey</c>; <see langword="false"/> at the
+  /// last (first) one, so the form's Tab walk goes on past it. Tab and Shift+Tab inside the split container ask it
+  /// first; an override that returns <see langword="true"/> keeps the key.
+  /// </summary>
+  protected virtual bool ProcessTabKey(bool forward) => this.SelectNextControl(this.ActiveControl, forward, tabStopOnly: true, nested: true, wrap: false);
+
+  /// <summary>Called whenever the focus moved to a control inside the panels, as Windows Forms' <c>ContainerControl.UpdateDefaultButton</c>; the base does nothing.</summary>
+  protected virtual void UpdateDefaultButton() { }
+
+  /// <summary>The factor its controls were scaled by for the display: the <see cref="Form.AutoScaleFactor"/> of the form it is on (1×1 off a form); see <see cref="UserControl"/>.</summary>
+  protected SizeF AutoScaleFactor => this.FindForm()?.AutoScaleFactor ?? new(1f, 1f);
+
+  /// <summary>The <see cref="Form.CurrentAutoScaleDimensions"/> of the form it is on, which scales it; empty off a form.</summary>
+  [DesignerBrowsable(false)]
+  public SizeF CurrentAutoScaleDimensions => this.FindForm()?.CurrentAutoScaleDimensions ?? SizeF.Empty;
+
+  private static readonly object _autoValidateChangedEvent = new();
+
+  /// <summary>
+  /// Whether moving the focus between the controls in the panels validates them, and whether a cancelled
+  /// <see cref="Control.Validating"/> keeps the focus, as <see cref="UserControl.AutoValidate"/>;
+  /// <see cref="NativeForms.AutoValidate.Inherit"/>, the initial setting, reads back as the setting of the form or
+  /// container around it.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not an <see cref="NativeForms.AutoValidate"/>.</exception>
+  [DesignerBrowsable(false)]
+  public AutoValidate AutoValidate {
+    get => field != AutoValidate.Inherit ? field : AutoValidateFor(this);
+    set {
+      if (value is < AutoValidate.Inherit or > AutoValidate.EnableAllowFocusChange)
+        throw new ArgumentOutOfRangeException(nameof(value), value, null);
+
+      if (field == value)
+        return;
+
+      field = value;
+      this.OnAutoValidateChanged(EventArgs.Empty);
+    }
+  } = AutoValidate.Inherit;
+
+  /// <summary>Raised after <see cref="AutoValidate"/> was assigned a different value.</summary>
+  public event EventHandler? AutoValidateChanged {
+    add => this.AddHandler(_autoValidateChangedEvent, value);
+    remove => this.RemoveHandler(_autoValidateChangedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="AutoValidateChanged"/>.</summary>
+  protected virtual void OnAutoValidateChanged(EventArgs e) => this.RaiseEvent(_autoValidateChangedEvent, e);
+
+  /// <summary>Validates the controls in the panels that can take the focus, in tab order; see <see cref="Form.ValidateChildren()"/>.</summary>
+  public bool ValidateChildren() => this.ValidateChildren(ValidationConstraints.Selectable);
+
+  /// <summary>Validates the controls in the panels in tab order; see <see cref="Form.ValidateChildren(ValidationConstraints)"/>.</summary>
+  /// <exception cref="ArgumentOutOfRangeException">The flags are not <see cref="ValidationConstraints"/>.</exception>
+  public bool ValidateChildren(ValidationConstraints validationConstraints) {
+    if ((int)validationConstraints is < 0 or > 0x1F)
+      throw new ArgumentOutOfRangeException(nameof(validationConstraints), validationConstraints, null);
+
+    return !this.PerformContainerValidation(validationConstraints);
+  }
+
+  /// <summary>Validates the focused control in the panels and its containers up to this one; see <see cref="Form.Validate()"/>.</summary>
+  public bool Validate() => this.Validate(checkAutoValidate: false);
+
+  /// <summary>As <see cref="Validate()"/>; see <see cref="Form.Validate(bool)"/>.</summary>
+  public bool Validate(bool checkAutoValidate) => this.FindForm() is not { } form || form.ValidateWithin(this, checkAutoValidate, out _);
+
+  internal bool TabKey(bool forward) => this.ProcessTabKey(forward);
+
+  internal void ActiveControlChanged() => this.UpdateDefaultButton();
+
   /// <summary>Raises <see cref="SplitterMoving"/>.</summary>
   protected virtual void OnSplitterMoving(SplitterCancelEventArgs e) => this.SplitterMoving?.Invoke(this, e);
 

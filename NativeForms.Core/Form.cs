@@ -168,9 +168,8 @@ public partial class Form : Control {
       if (ReferenceEquals(field, value))
         return;
 
-      field?.SetDefault(false);
       field = value;
-      value?.SetDefault(true);
+      this.UpdateDefaultButton();
     }
   }
 
@@ -550,6 +549,7 @@ public partial class Form : Control {
       return false;
 
     _activeControl = gained;
+    ContainerActivation.FocusChanged(this, gained);
     this.ScrollIntoViewOnFocus(gained);
 
     // The keyboard arriving in an MDI child activates it, wherever the click or Tab came from.
@@ -637,9 +637,21 @@ public partial class Form : Control {
 
     switch (keyData) {
       case Keys.Tab:
-      case Keys.Tab | Keys.Shift:
-        this.MoveFocus(source, forward: (keyData & Keys.Shift) == 0, byTabKey: true);
+      case Keys.Tab | Keys.Shift: {
+        // Windows Forms asks each container around the control, innermost first, then the form (ProcessTabKey).
+        var forward = (keyData & Keys.Shift) == 0;
+        _tabSource = source;
+        try {
+          for (var around = source.Parent; around is not null && !ReferenceEquals(around, this); around = around.Parent)
+            if (around is UserControl user ? user.TabKey(forward) : around is SplitContainer split && split.TabKey(forward))
+              return true;
+
+          this.ProcessTabKey(forward);
+        } finally {
+          _tabSource = null;
+        }
         return true;
+      }
 
       // Windows Forms walks the arrows through the focused control's parent; here only a radio
       // button does, within its group — elsewhere the arrows stay the controls' own.
@@ -711,23 +723,42 @@ public partial class Form : Control {
     return false;
   }
 
+  /// <summary>The <see cref="Control.SelectNextControl"/> walk inside <paramref name="container"/>, which is this form or a control on it.</summary>
+  internal bool SelectWithin(Control container, Control? control, bool forward, bool tabStopOnly, bool nested, bool wrap)
+      => this.MoveFocus(control, forward, tabStopOnly, wrap, byTabKey: _tabSource is not null,
+        within: nested && ReferenceEquals(container, this) ? null : container, nested: nested);
+
+  /// <summary>The control a Tab or Shift+Tab went down on while the containers' and the form's <see cref="ProcessTabKey"/> run.</summary>
+  private Control? _tabSource;
+
   /// <summary>
-  /// Moves focus to the next or previous control in the tab order, the Windows Forms way.
+  /// Moves the focus to the next (or previous) control in tab order, wrapping around the form, as Windows Forms'
+  /// <c>Form.ProcessTabKey</c>; Tab and Shift+Tab call it once no <see cref="UserControl"/> or
+  /// <see cref="SplitContainer"/> around the focused control took the key. <see langword="true"/> when the focus
+  /// moved; the key is consumed either way. Override to walk the form another way.
   /// </summary>
-  /// <param name="control">Where to start, or <see langword="null"/> to start at the beginning.</param>
-  /// <param name="forward">Whether to move forward.</param>
-  /// <param name="tabStopOnly">Whether to consider only controls whose <see cref="Control.TabStop"/> is set.</param>
-  /// <param name="nested">Whether to descend into child containers.</param>
-  /// <param name="wrap">Whether to continue from the other end when the search runs off this one.</param>
-  /// <returns>Whether focus moved.</returns>
-  /// <remarks>
-  /// The traversal is the same one Tab uses, so a program driving focus itself and a user pressing the
-  /// key cannot disagree. <paramref name="nested"/> is accepted for source compatibility and is always
-  /// treated as <see langword="true"/>: this toolkit has no notion of a container that hides its
-  /// children from the tab order, so honouring <see langword="false"/> would mean inventing one.
-  /// </remarks>
-  public bool SelectNextControl(Control? control, bool forward, bool tabStopOnly, bool nested, bool wrap)
-      => this.MoveFocus(control, forward, tabStopOnly, wrap);
+  protected virtual bool ProcessTabKey(bool forward) => this.MoveFocus(_tabSource ?? _activeControl, forward, byTabKey: _tabSource is not null);
+
+  /// <summary>
+  /// Shows the default button for the control that has the focus, as Windows Forms' <c>Form.UpdateDefaultButton</c>:
+  /// a focused <see cref="Button"/> is the default while it has the focus, the <see cref="AcceptButton"/> otherwise.
+  /// Called whenever the focus moves to another control and when <see cref="AcceptButton"/> changes.
+  /// </summary>
+  protected virtual void UpdateDefaultButton() => this.ShowDefaultButton(_activeControl is Button focused && ReferenceEquals(focused.FindForm(), this) ? focused : this.AcceptButton);
+
+  /// <summary>The button the form shows as its default: the focused button or the <see cref="AcceptButton"/>.</summary>
+  private Button? _defaultButton;
+
+  private void ShowDefaultButton(Button? button) {
+    if (ReferenceEquals(_defaultButton, button))
+      return;
+
+    _defaultButton?.SetDefault(false);
+    _defaultButton = button;
+    button?.SetDefault(true);
+  }
+
+  internal void ActiveControlChanged() => this.UpdateDefaultButton();
 
   /// <summary>Clicks a dialog button when it is present, visible and enabled.</summary>
   private static bool PerformDialogClick(Button? button) {
@@ -852,14 +883,18 @@ public partial class Form : Control {
   /// Moves focus to the next (or previous) tab stop relative to <paramref name="from"/>, wrapping
   /// around the form. <see langword="null"/> starts from the top — the initial-focus walk.
   /// </summary>
-  internal bool MoveFocus(Control? from, bool forward, bool tabStopOnly = true, bool wrap = true, bool byTabKey = false) {
+  /// <remarks>
+  /// With a <paramref name="within"/> container, only the controls inside it count (only its own children unless
+  /// <paramref name="nested"/>), and a <paramref name="from"/> outside it starts from its top.
+  /// </remarks>
+  internal bool MoveFocus(Control? from, bool forward, bool tabStopOnly = true, bool wrap = true, bool byTabKey = false, Control? within = null, bool nested = true) {
     _tabArrival = null;
     var order = this.BuildTabOrder();
     var count = order.Count;
     if (count == 0)
       return false;
 
-    var start = from is null ? forward ? -1 : count : order.IndexOf(from);
+    var start = from is null || within is not null && !within.IsAncestorOf(from) ? forward ? -1 : count : order.IndexOf(from);
     var step = forward ? 1 : -1;
     for (var i = 1; i <= count; ++i) {
       var index = start + (step * i);
@@ -868,6 +903,8 @@ public partial class Form : Control {
 
       var candidate = order[((index % count) + count) % count];
       if ((tabStopOnly && !candidate.StopsTab) || !candidate.CanFocus)
+        continue;
+      if (within is not null && (nested ? !within.IsAncestorOf(candidate) : !ReferenceEquals(candidate.Parent, within)))
         continue;
 
       if (byTabKey)

@@ -18,7 +18,8 @@ internal sealed class ButtonFlatStyleTests {
     return backend.Created.OfType<HeadlessCanvasPeer>().Single();
   }
 
-  private static Button New(FlatStyle style) => new() { Bounds = new(0, 0, 100, 28), Text = "Go", FlatStyle = style };
+  /// <summary>A button that does not take the initial focus, which would make it the form's default button and frame it (UpdateDefaultButton).</summary>
+  private static Button New(FlatStyle style) => new() { Bounds = new(0, 0, 100, 28), Text = "Go", FlatStyle = style, TabStop = false };
 
   /// <summary>
   /// Whether the painted face drew the button frame — the outline around the whole face, told apart

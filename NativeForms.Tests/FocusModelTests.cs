@@ -398,11 +398,14 @@ internal sealed class FocusModelTests {
   [Test]
   public void The_AcceptButton_is_marked_default_on_its_peer_and_the_previous_one_is_cleared() {
     var form = new Form();
+    var box = new CheckBox();
     var ok = new Button { Text = "OK" };
     var apply = new Button { Text = "Apply" };
+    form.Controls.Add(box);
     form.Controls.Add(ok);
     form.Controls.Add(apply);
     Realize(form);
+    Assert.That(box.Focused, Is.True, "a focused button would be the default itself (UpdateDefaultButton)");
 
     form.AcceptButton = ok;
     Assert.That(((HeadlessButtonPeer)ok.Peer!).IsDefault, Is.True);

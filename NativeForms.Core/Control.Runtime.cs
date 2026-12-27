@@ -145,6 +145,20 @@ public abstract partial class Control {
   }
 
   /// <summary>
+  /// Moves the focus to the next or previous control inside this one in tab order, the Windows Forms way: the walk
+  /// Tab uses, kept inside this control's subtree. On a <see cref="Form"/> it walks the whole form.
+  /// </summary>
+  /// <param name="control">Where to start, or <see langword="null"/> (or a control outside this one) to start at the beginning.</param>
+  /// <param name="forward">Whether to move forward.</param>
+  /// <param name="tabStopOnly">Whether to consider only controls whose <see cref="TabStop"/> is set.</param>
+  /// <param name="nested">Whether to descend into child containers; <see langword="false"/> considers this control's own children only.</param>
+  /// <param name="wrap">Whether to continue from the other end when the search runs off this one.</param>
+  /// <returns>Whether the focus moved; <see langword="false"/> as well off a form.</returns>
+  /// <remarks>Hidden, disabled and unrealized controls are skipped, as are the MDI children of an MDI container.</remarks>
+  public bool SelectNextControl(Control? control, bool forward, bool tabStopOnly, bool nested, bool wrap)
+    => this.FindForm() is { } form && form.SelectWithin(this, control, forward, tabStopOnly, nested, wrap);
+
+  /// <summary>
   /// The control after (or before) <paramref name="control"/> in this control's subtree, in tab order: siblings by
   /// <see cref="TabIndex"/> (ties keep the <see cref="Controls"/> order), each child followed by its own children.
   /// </summary>
@@ -152,8 +166,7 @@ public abstract partial class Control {
   /// <param name="forward">Whether to walk forward.</param>
   /// <returns>The next control, or <see langword="null"/> past either end: the walk does not wrap.</returns>
   /// <remarks>Hidden, disabled and non-tab-stop controls are visited too, as in Windows Forms; the Tab key's
-  /// own walk (<see cref="Form.SelectNextControl"/>) skips them. A nested <see cref="UserControl"/> is walked
-  /// into: this toolkit has no container that keeps its own focus.</remarks>
+  /// own walk (<see cref="SelectNextControl"/>) skips them. A nested <see cref="UserControl"/> is walked into.</remarks>
   public Control? GetNextControl(Control? control, bool forward) {
     if (control is null || !this.IsAncestorOf(control))
       control = this;

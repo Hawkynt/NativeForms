@@ -156,8 +156,10 @@ public class Button : ButtonBase {
 
     // The default button carries the accent border the platform would give it; that emphasis is
     // what tells the user which button Enter works, so the painted half cannot drop it.
-    if (_isDefault)
+    if (_isDefault && theme.ButtonCornerRadius > 0)
       g.DrawRoundedRectangle(theme.Accent, new Rectangle(0, 0, this.Width - 1, this.Height - 1), theme.ButtonCornerRadius);
+    else if (_isDefault)
+      g.DrawRectangle(theme.Accent, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
 
     this.PaintContent(g, this.DisplayRectangle, textColor);
 
@@ -183,6 +185,9 @@ public class Button : ButtonBase {
   }
 
   private bool _isDefault;
+
+  /// <summary>Whether the button shows as the form's default button now (<see cref="SetDefault"/>).</summary>
+  internal bool IsDefault => _isDefault;
 
   /// <summary>
   /// Whether this is the form's default (accept) button, which the platform paints with its default

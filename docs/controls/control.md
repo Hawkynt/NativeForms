@@ -130,7 +130,9 @@ The cases are one window per control (`AccessibilityCases` in the demo) and the 
 
 Tab and Shift+Tab walk the tab order described above. `Ctrl+Tab`/`Ctrl+Shift+Tab` switch the pages of the innermost [`TabControl`](tabcontrol.md) containing the focused control — from anywhere inside a page, not only when the header has focus — and are left alone when there is no tab control above, so they stay available to an application that wants them.
 
-`SelectNextControl(Control?, bool forward, bool tabStopOnly, bool nested, bool wrap)` on [`Form`](form.md) drives the same traversal from code, so a program moving focus itself and a user pressing the key cannot disagree. `nested` is accepted for source compatibility and always behaves as `true`: this toolkit has no container that hides its children from the tab order.
+`SelectNextControl(Control?, bool forward, bool tabStopOnly, bool nested, bool wrap)` drives the same traversal from code, so a program moving focus itself and a user pressing the key cannot disagree. Called on a container it stays inside that container (from its first control when the start is outside it); `nested: false` considers the container's own children only; on a [`Form`](form.md) it walks the whole form. Off a form it moves nothing and returns `false`.
+
+Tab and Shift+Tab ask each [`UserControl`](usercontrol.md) and [`SplitContainer`](splitcontainer.md) around the focused control, innermost first, through its overridable `ProcessTabKey(bool forward)`, then the form's: as in WinForms, a container moves the focus to its next control and declines past its last one (no wrap), and the form's walk wraps. An override returning `true` keeps the key.
 
 ### Native-widget promotion
 
