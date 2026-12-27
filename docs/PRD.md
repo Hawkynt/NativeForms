@@ -4265,6 +4265,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       and event declarations; `+= new D(m)` and `-= new D(m)` become the method group; `Invoke`/`BeginInvoke(new D(m))`
       with a parameterless project delegate passes `m` to the `Action` overload. Each converted form compiles
       (`WinFormsCodeTests`).
+- [x] `InputLanguage.InstalledInputLanguages` is an `InputLanguageCollection` (#769), read-only, with WinForms'
+      indexer, `Contains`, `IndexOf` and `CopyTo`. `InputLanguageCollectionTests`, `WinFormsInputLanguageCollectionTests`
 - [x] Runtime API follow-ups (#578): `Control.ClientRectangle` (a form's from `ClientSize`); `InputLanguage`
       `CurrentInputLanguage` (settable), `DefaultInputLanguage`, `InstalledInputLanguages` and `FromCulture` through
       an optional backend seam (Win32 keyboard layouts, the current culture elsewhere); in code-behind the
