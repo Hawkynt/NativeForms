@@ -4483,7 +4483,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       (`Idle`, `Activated`, `DoEvents`, `Invoke` from a thread, the end of `Run`), the screens, the input state, the
       clipboard's formats, `SendKeys`, message filters and `WndProc`, `ThreadException` from a callback,
       `CreateGraphics`, `Cursor.Current` and `Dispose` from a running window. `CocoaRuntimeServicesTests` starts it in
-      the macOS test leg, one test per check; it runs on GTK and Win32 as well.
+      the macOS test leg, one test per check; it runs on GTK 3 as well.
+- [x] Command+A, C, V, X, Z and Shift+Command+Z work in macOS text boxes (#578): AppKit runs them as key equivalents
+      of the main menu's Edit items, which a toolkit application does not have, so the event loop sends the item's
+      action to the text view after the control and its form had the key. A password is neither copied nor cut.
+      `CocoaEditingKeysTests`, `CocoaRuntimeServicesTests`
 - [ ] Runtime API left for later (#471, #578): the parts of the Cocoa runtime services that need a person at a Mac,
       which the hosted macOS runner cannot check: typing and pointing with real hardware, horizontal scrolling's
       sign, several screens.

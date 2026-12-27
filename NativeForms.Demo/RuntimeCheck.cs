@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms.Demo;
 /// </summary>
 /// <remarks>
 /// <c>CocoaRuntimeServicesTests</c> starts this on macOS (#578), where AppKit works only on the process's main thread,
-/// which a test runner's thread is not. It runs on every backend.
+/// which a test runner's thread is not. It runs on GTK 3 as well.
 /// </remarks>
 internal static class RuntimeCheck {
   private const int WM_KEYDOWN = 0x0100;
@@ -81,6 +81,30 @@ internal static class RuntimeCheck {
       s.Type("ab");
       SendKeys.SendWait("^a{DEL}");
       Expect(s.Box.Text.Length == 0, $"\"{s.Box.Text}\"");
+    }),
+    ("SendKeys: Control+C, X and V copy, cut and paste", static s => {
+      Clipboard.Clear();
+      s.Type("ab^a^c");
+      Expect(Clipboard.GetText() == "ab", $"copied \"{Clipboard.GetText()}\"");
+      SendKeys.SendWait("{RIGHT}^v"); // End scrolls on a Mac; Right leaves the selection at its end everywhere
+      Expect(s.Box.Text == "abab", $"pasted to \"{s.Box.Text}\"");
+      SendKeys.SendWait("^a^x");
+      Expect(s.Box.Text.Length == 0 && Clipboard.GetText() == "abab", $"cut \"{Clipboard.GetText()}\" and left \"{s.Box.Text}\"");
+    }),
+    ("SendKeys: Control+Z undoes typing", static s => {
+      s.Type("ab");
+      SendKeys.SendWait("^z");
+      Expect(s.Box.Text != "ab", "nothing was undone");
+    }),
+    ("SendKeys: a password is not copied", static s => {
+      using var secret = new TextBox { Bounds = new(10, 100, 200, 24), UseSystemPasswordChar = true };
+      s.Form.Controls.Add(secret);
+      secret.Text = "secret";
+      secret.Focus();
+      Application.DoEvents();
+      Clipboard.SetText("before");
+      SendKeys.SendWait("^a^c^x");
+      Expect(Clipboard.GetText() == "before" && secret.Text == "secret", $"\"{Clipboard.GetText()}\" on the clipboard, \"{secret.Text}\" left");
     }),
     ("messages: a filter sees and swallows a key", static s => {
       var filter = new Swallow();
