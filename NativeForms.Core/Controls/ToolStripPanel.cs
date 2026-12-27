@@ -172,12 +172,12 @@ public partial class ToolStripPanel : Panel {
     ArgumentOutOfRangeException.ThrowIfNegative(row);
     this.EnsureArranged();
     var rows = this.RowsInternal;
-    if (row >= rows.Count) {
+    if (row >= rows.Count)
       this.JoinRow(toolStripToDrag, null, rows.Count, int.MaxValue);
-      return;
-    }
+    else
+      this.JoinRow(toolStripToDrag, rows[row], row, int.MaxValue);
 
-    this.JoinRow(toolStripToDrag, rows[row], row, int.MaxValue);
+    this.PerformLayout();
   }
 
   /// <summary>Joins <paramref name="toolStripToDrag"/> at (<paramref name="x"/>, <paramref name="y"/>); see <see cref="Join(ToolStripBase, Point)"/>.</summary>
@@ -198,6 +198,22 @@ public partial class ToolStripPanel : Panel {
 
     this.EnsureArranged();
     this.JoinAt(toolStripToDrag, location);
+    this.PerformLayout();
+  }
+
+  /// <summary>How far around a panel a dragged strip still drops into it (Windows Forms' drag margin), so an empty,
+  /// zero-thick panel can take one.</summary>
+  internal const int DragMargin = 10;
+
+  /// <summary>
+  /// Moves <paramref name="strip"/>, dragged by its grip, to the pointer at client point <paramref name="pointer"/>:
+  /// into the row under it (a new row before or after the others when none is), held
+  /// <paramref name="grabAlong"/> behind the pointer along the row. A strip of another panel moves here.
+  /// </summary>
+  internal void RaftTo(ToolStripBase strip, Point pointer, int grabAlong) {
+    var location = _orientation == Orientation.Horizontal ? new Point(pointer.X - grabAlong, pointer.Y) : new Point(pointer.X, pointer.Y - grabAlong);
+    this.EnsureArranged();
+    this.JoinAt(strip, location);
     this.PerformLayout();
   }
 

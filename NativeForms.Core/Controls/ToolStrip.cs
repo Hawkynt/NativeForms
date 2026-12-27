@@ -22,7 +22,7 @@ namespace Hawkynt.NativeForms;
 /// geometry is computed once per layout pass and reused by painting and hit-testing.</para>
 /// </remarks>
 [DesignerCategory("Menus and navigation")]
-public class ToolStrip : ToolStripBase {
+public partial class ToolStrip : ToolStripBase {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ToolBar;
 
@@ -190,6 +190,11 @@ public class ToolStrip : ToolStripBase {
 
   /// <summary>Joining or leaving a panel turns the strip and shows or hides its default grip.</summary>
   protected override void OnParentChanged(EventArgs e) {
+    if (_raft?.Strip == this && this.Parent is not ToolStripPanel)
+      _raft = null; // taken out of its panel mid-drag: nothing left to move
+    if (_gripCursor == this)
+      _gripCursor = null;
+
     this.OnPanelOrientationChanged();
     base.OnParentChanged(e);
   }
@@ -1258,6 +1263,9 @@ public class ToolStrip : ToolStripBase {
     // A press means the user knows what the button is; the tip has served its purpose and would
     // otherwise hang over whatever the click opens.
     this.HideToolTip();
+    if (this.BeginRaft(e))
+      return;
+
     var index = this.ItemAt(e.X, e.Y);
     if (index >= 0)
       this.RaiseItemMouse(index, e, static (item, args) => item.RaiseMouseDown(args));
@@ -1299,6 +1307,9 @@ public class ToolStrip : ToolStripBase {
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
     base.OnMouseUp(e);
+    if (this.EndRaft(e))
+      return;
+
     var under = this.ItemAt(e.X, e.Y);
     var pressed = _pressedIndex;
     if (pressed >= 0)
@@ -1368,6 +1379,9 @@ public class ToolStrip : ToolStripBase {
   /// <inheritdoc/>
   protected override void OnMouseMove(MouseEventArgs e) {
     base.OnMouseMove(e);
+    if (this.MoveRaft(e))
+      return;
+
 
     if (_dragIndex >= 0 && this.DragItem(e.Location))
       return;
@@ -1468,6 +1482,9 @@ public class ToolStrip : ToolStripBase {
   protected override void OnMouseLeave(EventArgs e) {
     base.OnMouseLeave(e);
     this.HideToolTip();
+    if (_raft?.Strip != this)
+      this.ShowGripCursor(false);
+
     if (_overflowHot) {
       _overflowHot = false;
       this.Invalidate();
