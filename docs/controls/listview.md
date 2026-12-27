@@ -69,10 +69,12 @@ Inherits the common members of [`Control`](control.md).
 | `HotTracking` | `bool` | `false` | Turns on hover tracking the classic way: also sets `HoverSelection` and `Activation = OneClick`. |
 | `HoverSelection` | `bool` | `false` | Whether resting the pointer on an item selects it. |
 | `IsEditing` | `bool` (get) | `false` | Whether a label edit is currently in progress. |
+| `InsertionMark` | `ListViewInsertionMark` (get) | no bar | WinForms' insertion mark for drag-and-drop in the LargeIcon, SmallIcon and Tile views: `Index` (-1, no bar), `AppearsAfterItem`, `Color` (the list's `ForeColor` until set), `Bounds` (a 2-pixel bar at the item's leading or trailing edge, empty elsewhere) and `NearestIndex(Point)`, the item whose cell centre is nearest. |
 | `ItemHeight` | `int` | theme row height | Pixel height of a row and of the header. |
 | `Items` | `ObservableList<ListViewItem>` | empty | The items shown. Mutating the collection repaints; selection, caret and a pending label edit shift and prune with it. |
 | `ItemSorter` | `Comparison<ListViewItem>?` | `null` | A custom item ordering — the delegate-shaped stand-in for the classic `ListViewItemSorter`. Wins over `Sorting`; assigning a non-null comparison sorts immediately. |
 | `LabelEdit` | `bool` | `false` | Whether the user can edit item labels; see `BeginEdit`. |
+| `ListViewItemSorter` | `IComparer?` | `null` | WinForms' sorter object: sets `ItemSorter` to its `Compare` and sorts at once; reads back `null` once `ItemSorter` is set to something else. |
 | `LabelWrap` | `bool` | `true` | Whether LargeIcon labels wrap onto two lines (an ellipsis ends a longer one); off, a label stays on one line. |
 | `LargeImageList` | `ImageList?` | `null` | The icon store for `LargeIcon` and `Tile` (via `ListViewItem.ImageIndex`); its image size drives those views' cell size. |
 | `MultiSelect` | `bool` | `true` | Whether Ctrl/Shift gestures can select more than one item. Turning it off collapses the selection to its first index. |
@@ -129,6 +131,7 @@ Inherits the common members of [`Control`](control.md).
 | Method | Description |
 |---|---|
 | `ArrangeIcons()` | Re-flows the icon views now; with `AutoArrange` off this takes the current width as the new cells-per-row count. |
+| `ArrangeIcons(ListViewAlignment value)` | The same; the cells keep flowing as `Alignment` says. An undefined value throws. |
 | `AutoResizeColumn(int columnIndex, ColumnHeaderAutoResizeStyle style)` | Sizes the column: `ColumnContent` to the longest text of its cells (in the first column with room for the check box and icon; a virtual list measures its shown rows), `HeaderSize` to its caption, the last shown column also reaching the right edge; `None` keeps the width. Before the list is shown the column keeps WinForms' -1 or -2 and fits once it is. |
 | `AutoResizeColumns(ColumnHeaderAutoResizeStyle style)` | The same for every column. |
 | `BeginUpdate()` / `EndUpdate()` | Bracket a batch of `Items` changes, as in WinForms; the rows re-flatten and repaint once at the next frame anyway, so the pair holds nothing back. |
@@ -143,6 +146,7 @@ Inherits the common members of [`Control`](control.md).
 | `GetItemRect(int index)` | The same rectangle, under its WinForms name. |
 | `GetItemRect(int index, ItemBoundsPortion portion)` | A part of the cell: `Entire` (the cell), `Icon` (zero wide in the Details, List and SmallIcon views when the item shows none), `Label`, or `ItemOnly` (icon and label). Throws for an out-of-range index and `InvalidEnumArgumentException` for an undefined portion. |
 | `HitTest(int x, int y)` (or a `Point`) | A `ListViewHitTestInfo`: the `Item` under the point (the whole cell counts), in the Details view the `SubItem` (cell) of the column there, and the `Location` — `StateImage` (check box or state image), `Image`, `Label` (a later Details column is its cell's label) or `None` off every item. |
+| `RedrawItems(int startIndex, int endIndex, bool invalidateOnly)` | Repaints those items' cells (at once unless `invalidateOnly`); out-of-range indices throw `ArgumentOutOfRangeException`, a start after the end `ArgumentException`. |
 | `Sort()` | Sorts `Items` in place — stably — by `ItemSorter` when set, else by the active column's text in the `Sorting` direction; a no-op while neither is active. Selected items stay selected and the caret follows its item. |
 
 ### ListViewItem

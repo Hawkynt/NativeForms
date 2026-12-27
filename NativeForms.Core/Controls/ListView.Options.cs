@@ -64,6 +64,13 @@ public partial class ListView {
     public HoverTip? Tip;
     public int TipIndex = -1;
 
+    /// <summary>The <see cref="ListView.ListViewItemSorter"/> and the comparison made of it for <see cref="ListView.ItemSorter"/>.</summary>
+    public System.Collections.IComparer? ItemComparer;
+    public Comparison<ListViewItem>? ItemComparison;
+
+    /// <summary>The <see cref="ListView.InsertionMark"/>, made when first asked for.</summary>
+    public ListViewInsertionMark? InsertionMark;
+
     /// <summary>The cells per row <see cref="ListView.AutoArrange"/> off fixed, or 0 while none is fixed.</summary>
     public int FrozenPerRow;
 

@@ -1161,7 +1161,9 @@ strategy (may differ per platform; note exceptions inline).
       `GetItemRect(int, ItemBoundsPortion)`, `HitTest` with `ListViewHitTestInfo`/`ListViewHitTestLocations`,
       `FindNearestItem` and the item's `GetBounds`/`GetSubItemAt`/`FindNearestItem` (#765, `ListViewHitTestTests`);
       the owner-draw `DrawText(ContentAlignment)`, WinForms' `DrawText(TextFormatFlags)` from the compatibility package and
-      `DrawListViewSubItemEventArgs.SubItem` (#765, `ListViewDrawTextTests`)
+      `DrawListViewSubItemEventArgs.SubItem` (#765, `ListViewDrawTextTests`);
+      `ListViewItemSorter`, `RedrawItems`, `ArrangeIcons(ListViewAlignment)` and the painted `InsertionMark`
+      (#765, `ListViewSorterInsertionMarkTests`)
 - [~] `TreeView` (owner) — nodes with expand/collapse (themed +/− glyphs, cancelable
       Before/After pipeline), per-node icons (`ImageIndex`/`SelectedImageIndex` via `ImageList`,
       lazily materialized), checkboxes (`AfterCheck`, shared `CheckGlyph`), full keyboard nav

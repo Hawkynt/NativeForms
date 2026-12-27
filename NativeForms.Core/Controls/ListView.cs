@@ -214,7 +214,7 @@ public partial class ListView : OwnerDrawnControl {
   /// <summary>The number of rows the presentation draws from: the model count normally, the fixed
   /// <see cref="VirtualListSize"/> in known virtual mode, or a probe window past the confirmed rows in the
   /// unknown-size mode (so the user can scroll a little further to discover more, until the end is found).</summary>
-  private int RowSourceCount {
+  internal int RowSourceCount {
     get {
       if (!this.VirtualMode)
         return this.Items.Count;
@@ -1913,6 +1913,7 @@ public partial class ListView : OwnerDrawnControl {
     if (gridLines)
       this.PaintGridLines(g, theme, headerHeight, y, width, height);
 
+    this.PaintInsertionMark(g);
     if (_marquee is { Active: true } marquee)
       GlyphRenderer.DrawSelectionBand(g, theme, marquee.Band, theme.FieldBackground);
 
