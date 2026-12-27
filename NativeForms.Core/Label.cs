@@ -22,7 +22,7 @@ namespace Hawkynt.NativeForms;
 /// next, and the same control has to look the same everywhere.
 /// </remarks>
 [DesignerCategory("Common controls")]
-public class Label : OwnerDrawnControl {
+public class Label : OwnerDrawnControl, IAutomationLiveRegion {
   private ILabelPeer? _labelPeer;
   private WrapCache? _wrap;
   private bool _pressed;

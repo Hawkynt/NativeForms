@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="ToolStripLabel"/>, so it can be a link as well, and <see cref="BorderSides"/> frames it
 /// in a <see cref="BorderStyle"/>.
 /// </summary>
-public class ToolStripStatusLabel : ToolStripLabel {
+public class ToolStripStatusLabel : ToolStripLabel, IAutomationLiveRegion {
   /// <summary>Creates an empty status label.</summary>
   public ToolStripStatusLabel() { }
 

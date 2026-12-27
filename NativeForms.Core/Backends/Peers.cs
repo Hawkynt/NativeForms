@@ -152,6 +152,20 @@ public interface IControlPeer : IDisposable {
   /// <param name="text">What the region says now.</param>
   /// <param name="setting">How urgently; never <see cref="AutomationLiveSetting.Off"/>.</param>
   void NotifyLiveRegion(string text, AutomationLiveSetting setting) { }
+
+  /// <summary>
+  /// Has a screen reader announce <paramref name="text"/> for <paramref name="element"/>
+  /// (<see cref="AccessibleObject.RaiseAutomationNotification"/>): a UI Automation notification on Windows.
+  /// By default it is a live-region announcement, assertive for the <c>Important…</c> processings and polite
+  /// otherwise, which is what ATK and NSAccessibility can say.
+  /// </summary>
+  /// <returns>Whether the platform was told.</returns>
+  bool NotifyAutomation(AccessibleObject element, AutomationNotificationKind kind, AutomationNotificationProcessing processing, string text) {
+    this.NotifyLiveRegion(text, processing is AutomationNotificationProcessing.ImportantAll or AutomationNotificationProcessing.ImportantMostRecent
+        ? AutomationLiveSetting.Assertive
+        : AutomationLiveSetting.Polite);
+    return true;
+  }
 }
 
 /// <summary>

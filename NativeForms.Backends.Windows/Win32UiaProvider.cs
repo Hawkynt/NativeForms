@@ -289,59 +289,44 @@ internal sealed unsafe class Win32UiaProvider {
           return default;
 
         var bounds = this.Accessible.Bounds;
-        var origin = new NativeMethods.POINT { x = bounds.X, y = bounds.Y };
-        NativeMethods.ClientToScreen(_provider._hwnd, ref origin);
-        return new() { left = origin.x, top = origin.y, width = bounds.Width, height = bounds.Height };
+        return new() { left = bounds.X, top = bounds.Y, width = bounds.Width, height = bounds.Height };
       }
     }
 
-    /// <summary>The element <paramref name="direction"/> leads to (UIA's <c>NavigateDirection</c>), or null.</summary>
+    /// <summary>
+    /// The element <paramref name="direction"/> leads to (UIA's <c>NavigateDirection</c>), or null: the parent,
+    /// and the siblings and children as the element's <see cref="AccessibleObject.Navigate"/> answers.
+    /// </summary>
     internal Element? Navigate(int direction) {
       var accessible = this.Accessible;
-      switch (direction) {
-        case 0: // parent
-          return this.IsRoot || accessible.Parent is not { } parent ? null : _provider.ElementOf(parent);
+      if (direction == 0) // parent
+        return this.IsRoot || accessible.Parent is not { } parent ? null : _provider.ElementOf(parent);
 
-        case 1: // next sibling
-        case 2: // previous sibling
-          if (this.IsRoot || accessible.Parent is not { } container)
-            return null;
+      // A sibling of the root is another window, which the host provider knows.
+      if (this.IsRoot && direction is 1 or 2)
+        return null;
 
-          var index = accessible.IndexInParent + (direction == 1 ? 1 : -1);
-          return index >= 0 && index < container.GetChildCount() && container.GetChild(index) is { } sibling
-              ? _provider.ElementOf(sibling)
-              : null;
+      var navigation = direction switch {
+        1 => AccessibleNavigation.Next,
+        2 => AccessibleNavigation.Previous,
+        3 => AccessibleNavigation.FirstChild,
+        4 => AccessibleNavigation.LastChild,
+        _ => (AccessibleNavigation)0,
+      };
+      if (navigation == 0 || accessible.Navigate(navigation) is not { } target || target.IsControlRoot)
+        return null;
 
-        case 3: // first child
-        case 4: // last child
-          var count = accessible.GetChildCount();
-          if (count == 0)
-            return null;
-
-          return accessible.GetChild(direction == 3 ? 0 : count - 1) is { } child ? _provider.ElementOf(child) : null;
-
-        default:
-          return null;
-      }
+      return _provider.ElementOf(target);
     }
 
-    /// <summary>The deepest shown part under the screen point, or the root itself.</summary>
+    /// <summary>
+    /// The deepest part under the screen point, or the root itself: the element's
+    /// <see cref="AccessibleObject.HitTest"/>, asked again of each part it answers with.
+    /// </summary>
     internal Element FromPoint(double x, double y) {
-      var point = new NativeMethods.POINT { x = (int)x, y = (int)y };
-      NativeMethods.ScreenToClient(_provider._hwnd, ref point);
       var current = this.Accessible;
       for (var depth = 0; depth < 64; ++depth) {
-        AccessibleObject? hit = null;
-        var count = current.GetChildCount();
-        for (var i = 0; i < count; ++i)
-          if (current.GetChild(i) is { } child
-              && (child.State & (AccessibleStates.Offscreen | AccessibleStates.Invisible)) == 0
-              && child.Bounds.Contains(point.x, point.y)) {
-            hit = child;
-            break;
-          }
-
-        if (hit is null)
+        if (current.HitTest((int)x, (int)y) is not { } hit || ReferenceEquals(hit, current) || hit.IsControlRoot)
           break;
 
         current = hit;

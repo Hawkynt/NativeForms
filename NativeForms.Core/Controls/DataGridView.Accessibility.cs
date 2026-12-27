@@ -172,7 +172,7 @@ public partial class DataGridView {
         for (var column = 0; column < grid._columns.Count && first.IsEmpty; ++column)
           first = grid.GetCellBounds(modelIndex, column);
 
-        return first.IsEmpty ? Rectangle.Empty : new(0, first.Y, grid.Width, first.Height);
+        return first.IsEmpty ? Rectangle.Empty : grid.AccessibleScreenBounds(new(0, first.Y, grid.Width, first.Height));
       }
     }
 
@@ -248,7 +248,7 @@ public partial class DataGridView {
       }
     }
 
-    public override Rectangle Bounds => row.Grid.GetCellBounds(row.ModelIndex, column);
+    public override Rectangle Bounds => row.Grid.AccessibleScreenBounds(row.Grid.GetCellBounds(row.ModelIndex, column));
 
     public override void Focus() {
       var grid = row.Grid;
@@ -274,7 +274,7 @@ public partial class DataGridView {
           return Rectangle.Empty;
 
         var cell = grid.GetCellBounds(grid.ToModelIndex(Math.Max(0, grid._topRow)), column);
-        return cell.IsEmpty ? Rectangle.Empty : new(cell.X, 0, cell.Width, grid.HeaderHeight);
+        return cell.IsEmpty ? Rectangle.Empty : grid.AccessibleScreenBounds(new(cell.X, 0, cell.Width, grid.HeaderHeight));
       }
     }
   }

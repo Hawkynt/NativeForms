@@ -71,12 +71,17 @@ public abstract partial class ToolStripItem {
         if (item is ToolStripMenuItem { Checked: true } or ToolStripButton { Checked: true })
           state |= AccessibleStates.Checked;
 
-        return state;
+        return state | _addedStates;
       }
     }
 
+    private AccessibleStates _addedStates;
+
+    /// <summary>Adds <paramref name="state"/> to what <see cref="State"/> reports from now on, for a state the item cannot tell itself.</summary>
+    public void AddState(AccessibleStates state) => _addedStates |= state;
+
     /// <inheritdoc/>
-    public override Rectangle Bounds => this.OwnerItem.Bounds;
+    public override Rectangle Bounds => this.OwnerItem.Owner is Control strip ? strip.AccessibleScreenBounds(this.OwnerItem.Bounds) : Rectangle.Empty;
 
     /// <inheritdoc/>
     public override string? DefaultAction => this.OwnerItem.AccessibleDefaultActionDescription
