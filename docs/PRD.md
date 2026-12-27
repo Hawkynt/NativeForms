@@ -1485,6 +1485,12 @@ strategy (may differ per platform; note exceptions inline).
       — hosts are placed by the layout pass (realize, resize, item/font/theme change), before the form
       loads and never while painting, so a host that resizes itself when placed settles in one pass
       instead of repainting the bar forever on Win32 (#459)
+    - [x] Item layout members (#761): the tool strip places every item on it through the overridable
+          `SetBounds(Rectangle)` (code calling it moves the slot until the next pass); a changed slot raises
+          `OnBoundsChanged`, then `OnLayout` (`"Bounds"`) and `LocationChanged`, from two slot arrays that take turns
+          (no copy, no allocation per pass); `DefaultSize` (empty: measured) is the `Size` until one is set;
+          `SetVisibleCore` is what `Visible`/`Available` set; `Anchor`/`Dock` are kept with their WinForms defaults
+          (`ToolStripItemBoundsTests`)
   - [x] Split and drop-down buttons (#461): `ToolStripSplitButton.ButtonClick` on the main zone only (the
         arrow only opens the drop-down), `ButtonDoubleClick` (a quick second click, once a handler listens),
         `DefaultItem`/`DefaultItemChanged`, `DropDownButtonWidth`; `ToolStripDropDownButton.ShowDropDownArrow`

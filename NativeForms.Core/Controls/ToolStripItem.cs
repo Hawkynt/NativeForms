@@ -247,7 +247,7 @@ public abstract partial class ToolStripItem {
   /// otherwise; the height follows the strip's row either way.
   /// </summary>
   public Size Size {
-    get => _settings?.Size ?? default;
+    get => _settings?.Size is { IsEmpty: false } size ? size : this.DefaultSize;
     set {
       if (value == this.Size)
         return;
@@ -263,17 +263,27 @@ public abstract partial class ToolStripItem {
   /// the item's own flag, which <see cref="Visible"/> combines with the visibility of the strip.
   /// </summary>
   public bool Available {
-    get => field;
-    set {
-      if (field == value)
-        return;
+    get => _available;
+    set => this.SetVisibleCore(value);
+  }
 
-      field = value;
-      this.NotifyOwner();
-      this.OnAvailableChanged(EventArgs.Empty);
-      this.OnVisibleChanged(EventArgs.Empty);
-    }
-  } = true;
+  private bool _available = true;
+
+  /// <summary>
+  /// Sets whether the item takes part in its strip, as Windows Forms' <c>ToolStripItem.SetVisibleCore</c>: what
+  /// <see cref="Available"/> and <see cref="Visible"/> set. A change lays the strip out anew and raises
+  /// <see cref="AvailableChanged"/> and <see cref="VisibleChanged"/>.
+  /// </summary>
+  /// <param name="visible">Whether the item takes part.</param>
+  protected internal virtual void SetVisibleCore(bool visible) {
+    if (this.Available == visible)
+      return;
+
+    _available = visible;
+    this.NotifyOwner();
+    this.OnAvailableChanged(EventArgs.Empty);
+    this.OnVisibleChanged(EventArgs.Empty);
+  }
 
   /// <summary>
   /// Whether the item is shown: it is <see cref="Available"/> and the strip control hosting it is visible.
