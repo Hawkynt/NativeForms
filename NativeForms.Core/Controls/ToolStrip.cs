@@ -735,7 +735,13 @@ public class ToolStrip : ToolStripBase {
 
   /// <summary>The render arguments one paint pass hands from part to part, made on the first paint and
   /// refilled for every part after, so painting allocates nothing.</summary>
-  private sealed class RenderArguments {
+  internal sealed class RenderArguments {
+    /// <summary>The set the menu and status bars share on the painting thread; a pass reads it only while it paints.</summary>
+    [ThreadStatic]
+    private static RenderArguments? t_shared;
+
+    public static RenderArguments Shared => t_shared ??= new();
+
     public readonly ToolStripRenderEventArgs Strip = new();
     public readonly ToolStripGripRenderEventArgs Grip = new();
     public readonly ToolStripItemRenderEventArgs Item = new();
@@ -843,6 +849,7 @@ public class ToolStrip : ToolStripBase {
       }
 
       case ToolStripLabel label:
+        renderer.DrawLabelBackground(background);
         this.PaintLabel(g, renderer, args, label, slot, background.Selected, pressed);
         return;
 

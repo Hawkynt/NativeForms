@@ -1,3 +1,4 @@
+using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 using System.Drawing;
 using Hawkynt.NativeForms.ComponentModel;
@@ -363,10 +364,30 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
   /// <summary>Raises <see cref="LayoutStyleChanged"/>.</summary>
   protected virtual void OnLayoutStyleChanged(EventArgs e) => this.RaiseEvent(_layoutStyleChangedEvent, e);
 
-  /// <summary>Raises <see cref="RendererChanged"/>; the strip repaints in the new renderer.</summary>
+  /// <summary>Raises <see cref="RendererChanged"/>; the strip repaints in the new renderer, which first gets the strip
+  /// through <see cref="ToolStripRenderer.Initialize"/> and <see cref="ToolStripRenderer.InitializeItem"/>.</summary>
   protected virtual void OnRendererChanged(EventArgs e) {
+    if (this.IsHandleCreated)
+      this.InitializeRenderer();
+
     this.Invalidate();
     this.RaiseEvent(_rendererChangedEvent, e);
+  }
+
+  /// <inheritdoc/>
+  private protected override void OnRealized(IControlPeer peer) {
+    base.OnRealized(peer);
+    this.InitializeRenderer();
+  }
+
+  /// <summary>Hands the strip (a <see cref="ToolStrip"/> only) and each of its items to the renderer's Initialize hooks.</summary>
+  private void InitializeRenderer() {
+    var renderer = this.Renderer;
+    if (this is ToolStrip strip)
+      renderer.Initialize(strip);
+
+    for (var i = 0; i < this.Items.Count; ++i)
+      renderer.InitializeItem(this.Items[i]);
   }
 
   /// <summary>Raises <see cref="PaintGrip"/>.</summary>
@@ -383,6 +404,9 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
 
   /// <inheritdoc/>
   void IToolStrip.OnItemAdded(ToolStripItem item) {
+    if (this.IsHandleCreated)
+      this.Renderer.InitializeItem(item);
+
     if (this.GetHandler(_itemAddedEvent) is not null)
       this.OnItemAdded(new(item));
   }

@@ -273,8 +273,16 @@ public partial class MenuStrip : ToolStripBase {
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;
+    var renderer = this.Renderer;
+    var args = ToolStrip.RenderArguments.Shared;
     var full = new Rectangle(0, 0, this.Width, this.Height);
-    g.FillRectangle(theme.ControlBackground, full);
+    var strip = args.Strip;
+    strip.Graphics = g;
+    strip.Theme = theme;
+    strip.ToolStrip = this;
+    strip.AffectedBounds = full;
+    strip.BackColor = theme.ControlBackground;
+    renderer.DrawToolStripBackground(strip);
     this.PaintBackgroundImage(g, full, e.ClipRectangle);
     this.PaintMdiGlyphs(g, theme);
 
@@ -286,16 +294,29 @@ public partial class MenuStrip : ToolStripBase {
 
       var width = this.ItemWidth(i, item);
       var rect = new Rectangle(x, 0, width, this.Height);
-      var active = i == _openIndex || (i == _hoverIndex && item.Enabled);
+      var open = i == _openIndex;
+      var active = open || (i == _hoverIndex && item.Enabled);
       item.PaintBackgroundImage(g, rect, this.Backend);
-      if (active)
-        GlyphRenderer.FillSelection(g, theme, rect);
+      var background = args.Item;
+      StatusStrip.FillItemArgs(background, g, theme, this, item, rect);
+      background.Selected = active;
+      background.Pressed = open;
+      renderer.DrawMenuItemBackground(background);
 
-      var textColor = !item.Enabled ? theme.DisabledText : active ? theme.SelectionText : theme.ControlText;
-      var textRect = new Rectangle(x + ItemPadding, 0, width - (2 * ItemPadding), this.Height);
-      ToolStripRenderer.PaintMnemonicText(g, theme.DefaultFont, textColor, item, textRect);
+      var text = args.Text;
+      StatusStrip.FillItemArgs(text, g, theme, this, item, rect);
+      text.Selected = active;
+      text.Pressed = open;
+      text.Text = item.DisplayText;
+      text.TextFont = theme.DefaultFont;
+      text.TextColor = !item.Enabled ? theme.DisabledText : active ? theme.SelectionText : theme.ControlText;
+      text.TextDirection = ToolStripTextDirection.Horizontal;
+      text.TextRectangle = new(x + ItemPadding, 0, width - (2 * ItemPadding), this.Height);
+      renderer.DrawItemText(text);
       x += width;
     }
+
+    renderer.DrawToolStripBorder(strip);
   }
 
   /// <inheritdoc/>
