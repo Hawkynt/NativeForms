@@ -54,6 +54,17 @@ public partial class RichTextBox : TextBox {
 
   private RichTextBoxLanguageOptions _languageOption = RichTextBoxLanguageOptions.AutoFont | RichTextBoxLanguageOptions.DualFont;
 
+  /// <summary>
+  /// Whether the editor's own formatting shortcuts work: Ctrl+L, Ctrl+E, Ctrl+R and Ctrl+J align the paragraph in the
+  /// Win32 rich edit. Turned off, as in WinForms, those keys are swallowed before the editor or a
+  /// <see cref="Control.KeyDown"/> handler sees them. GTK and Cocoa have no such shortcuts of their own.
+  /// </summary>
+  public bool RichTextShortcutsEnabled { get; set; } = true;
+
+  /// <inheritdoc />
+  private protected override bool IsDisabledFormattingShortcut(Keys keyData)
+      => !this.RichTextShortcutsEnabled && keyData is (Keys.Control | Keys.L) or (Keys.Control | Keys.R) or (Keys.Control | Keys.E) or (Keys.Control | Keys.J);
+
   /// <summary>Raised when the user clicks an auto-detected link (see <see cref="DetectUrls"/>).</summary>
   public event EventHandler<LinkClickedEventArgs>? LinkClicked;
 

@@ -50,6 +50,7 @@ var rtf = editor.Rtf;                        // the whole document as RTF
 | `SelectionType` | `RichTextBoxSelectionTypes` | `Empty` | Read-only: `Empty` while nothing is selected, `Text` for one character, `Text \| MultiChar` for more. The object kinds never appear: the text embeds no objects. |
 | `SelectionTabs` | `int[]` | `[]` | Tab stops in pixels of the paragraphs the selection touches, kept sorted; more than 32 throws, `null` clears. |
 | `SelectionProtected` | `bool` | `false` | Whether the selected text is protected: the user cannot change it, and trying raises `Protected`. Write-through like the other `Selection…` properties. |
+| `RichTextShortcutsEnabled` | `bool` | `true` | Whether Ctrl+L/E/R/J reach the editor (the Win32 rich edit aligns the paragraph with them). Off, they are swallowed before the editor and `KeyDown`. |
 | `ScrollBars` | `RichTextBoxScrollBars` | `Both` | The bars shown when the content needs them; the `Forced…` kinds show them always. |
 | `ShowSelectionMargin` | `bool` | `false` | Whether a gutter on the left lets a click select a whole line (a plain gutter on GTK and Cocoa). |
 | `ZoomFactor` | `float` | `1.0` | Display scale of the text — a pure view setting, not part of the document. Buffered before realization. |

@@ -1211,6 +1211,9 @@ strategy (may differ per platform; note exceptions inline).
         backend's own RTF engine reads and writes; RTF checked by its `{\rtf` opening, plain text UTF-8 (BOM, UTF-8,
         Latin-1 when reading), Unicode plain text UTF-16 LE; WinForms' enum values and exceptions
         (`RichTextBoxFileTests`)
+  - [x] `RichTextShortcutsEnabled` (#766): turned off, Ctrl+L/E/R/J are swallowed before the editor and the
+        `KeyDown` handlers, as WinForms' `ProcessCmdKey` does; they align paragraphs in the Win32 rich edit, and
+        GTK and Cocoa have no such shortcuts of their own
 
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,
