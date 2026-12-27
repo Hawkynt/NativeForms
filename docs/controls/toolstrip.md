@@ -75,6 +75,8 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 | `GetNextItem(start, direction)` | `ToolStripItem?` | | The item the keyboard moves to: next for `Right`/`Down`, previous for `Left`/`Up`, wrapping and skipping separators and unavailable items. |
 | `ItemAdded`, `ItemRemoved` | `ToolStripItemEventArgs` | | Raised as the collection changes. |
 | `ItemClicked` | `ToolStripItemClickedEventArgs` | | Raised before the item's own `Click`. |
+| `BorderStyle` | `BorderStyle` | `None` | The bar's border: `FixedSingle` a line, `Fixed3D` a sunken two-pixel edge. The items keep inside it and an auto-sized bar grows by it. |
+| `ItemDropDownOpening` | `ToolStripItemClickedEventArgs` | | Raised before a drop-down or split button opens its drop-down, ahead of the item's `DropDownOpening`; override `OnItemDropDownOpening` in a derived bar. |
 | `LayoutCompleted` | event | | Raised after every layout pass. |
 | `PaintGrip` | `PaintEventArgs` | | Raised after the grip is painted, with the grip rectangle as clip. |
 

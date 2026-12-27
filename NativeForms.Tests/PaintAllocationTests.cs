@@ -1009,6 +1009,14 @@ internal sealed class PaintAllocationTests {
     Assert.That(MeasureSteadyStatePaint(strip), Is.Zero);
   }
 
+  [Test]
+  public void ToolStrip_with_a_border_repaint_allocates_nothing() {
+    var strip = new ToolStrip { Bounds = new(0, 0, 320, 30), BorderStyle = BorderStyle.Fixed3D };
+    strip.Items.Add(new ToolStripButton("Open"));
+
+    Assert.That(MeasureSteadyStatePaint(strip), Is.Zero);
+  }
+
   // ---- Containers ----
 
   [Test]

@@ -39,6 +39,7 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
   private sealed class StripSettings {
     public bool AllowMerge = true;
     public bool AllowItemReorder;
+    public byte Border;
     public bool? CanOverflow;
     public ToolStripGripStyle? GripStyle;
     public Padding? GripMargin;
@@ -48,7 +49,7 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
     public ToolStripRenderer? Renderer;
     public bool? ShowItemToolTips;
     public bool? Stretch;
-    public ToolStripTextDirection TextDirection = ToolStripTextDirection.Horizontal;
+    public byte TextDirection = (byte)ToolStripTextDirection.Horizontal;
     public List<ToolStripManager.MergeRecord>? MergeHistory;
     public ToolStripDropDownDirection DropDownDirection = ToolStripDropDownDirection.Default;
   }
@@ -56,6 +57,12 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
   private StripSettings? _settings;
 
   private StripSettings Settings => _settings ??= new();
+
+  /// <summary>The border of a <see cref="ToolStrip"/>, kept with the settings nobody pays for before the first change.</summary>
+  private protected BorderStyle StripBorder {
+    get => (BorderStyle)(_settings?.Border ?? 0);
+    set => this.Settings.Border = (byte)value;
+  }
 
   /// <summary>Creates an empty strip.</summary>
   private protected ToolStripBase() {
@@ -328,7 +335,7 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
   /// <summary>Which way the item captions run unless an item says otherwise. Defaults to <see cref="ToolStripTextDirection.Horizontal"/>.</summary>
   /// <exception cref="ArgumentOutOfRangeException">The value is not a <see cref="ToolStripTextDirection"/> member.</exception>
   public ToolStripTextDirection TextDirection {
-    get => _settings?.TextDirection ?? ToolStripTextDirection.Horizontal;
+    get => (ToolStripTextDirection)(_settings?.TextDirection ?? (byte)ToolStripTextDirection.Horizontal);
     set {
       if (value is < ToolStripTextDirection.Inherit or > ToolStripTextDirection.Vertical270)
         throw new ArgumentOutOfRangeException(nameof(value), value, "Not a ToolStripTextDirection value.");
@@ -336,7 +343,7 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
       if (value == this.TextDirection)
         return;
 
-      this.Settings.TextDirection = value;
+      this.Settings.TextDirection = (byte)value;
       this.OnStripLayoutChanged();
     }
   }

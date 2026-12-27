@@ -116,10 +116,12 @@ public abstract class ToolStripDropDownItem : ToolStripItem {
   protected virtual void OnDropDownItemClicked(ToolStripItemClickedEventArgs e) => this.DropDownItemClicked?.Invoke(this, e);
 
   /// <summary>
-  /// The opening sequence the engine runs before it shows the drop-down: <see cref="DropDownOpening"/>,
+  /// The opening sequence the engine runs before it shows the drop-down: the strip's
+  /// <see cref="ToolStrip.ItemDropDownOpening"/>, <see cref="DropDownOpening"/>,
   /// then the drop-down's cancelable <see cref="ToolStripDropDown.Opening"/>. Returns whether it may open.
   /// </summary>
   internal bool BeginDropDown(CancelEventArgs e) {
+    (this.Owner as ToolStrip)?.RaiseItemDropDownOpening(this);
     this.OnDropDownOpening(EventArgs.Empty);
     this.DropDown.RaiseOpening(e);
     return !e.Cancel;
