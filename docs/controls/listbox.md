@@ -50,6 +50,12 @@ swatches.DrawItem += (_, e) => {
 clipped to the row. One instance is rewritten for every row, so owner drawing allocates nothing per
 frame; do not keep it past the call.
 
+A subclass can paint or measure a row with arguments of its own, as in WinForms:
+`new DrawItemEventArgs(e.Graphics, e.Font, bounds, e.Index, e.State[, foreColor, backColor])` (a selected row
+takes the theme's selection colours; no colours means the theme's text on the list background) and
+`new MeasureItemEventArgs(e.Graphics, e.Index[, itemHeight])`. Converted GDI+ drawing code passes its
+`Graphics`' `Surface`.
+
 ## API
 
 Inherits the common members of [`Control`](control.md).
