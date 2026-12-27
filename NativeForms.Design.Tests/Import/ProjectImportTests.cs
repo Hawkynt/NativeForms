@@ -221,6 +221,20 @@ internal sealed class ProjectImportTests {
   }
 
   [Test]
+  public async Task A_generated_accessor_named_like_a_toolkit_type_is_qualified_where_a_using_imports_it() {
+    this.WriteSharedFolder();
+
+    var result = await ProjectImporter.ImportAsync(Path.Combine(this.Input, "Dock.slnx"), new() { OutputDirectory = this.Output });
+    string Read(string file) => File.ReadAllText(Path.Combine(this.Output, "UI", file));
+
+    Assert.Multiple(() => {
+      Assert.That(Read("New/NewPane.cs"), Does.Contain("New => global::Dock.Old.Strings.Close"));
+      Assert.That(Read("Old/OldPane.cs"), Does.Contain("Old => Strings.Close"), "its own namespace wins over the import");
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => $"{i.File}:{i.Line} {i.Item} {i.Detail}"), Is.Empty);
+    });
+  }
+
+  [Test]
   public async Task Files_a_project_removes_from_its_build_stay_out_of_the_conversion() {
     const string designer = """
       namespace Shop {

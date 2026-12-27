@@ -47,11 +47,13 @@ public static class WinFormsConverter {
   /// Converts the C# sources of one project. <paramref name="referenced"/> holds the original sources of the
   /// projects it references, so a type they declare binds as it did before the import;
   /// <paramref name="referencedConverted"/> the converted sources of those already converted, for the check.
+  /// <paramref name="accessors"/> names the resource classes the build generates, <c>global::Namespace.Name</c>: no
+  /// source declares them, and a name bound to one still has to be told from a toolkit type (<c>Strings</c>).
   /// </summary>
   internal static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources, IReadOnlyCollection<string> referenced,
       IReadOnlyCollection<string> referencedConverted,
       string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null,
-      bool keepFrameworkFont = false, bool implicitUsings = false, GeneratorInputs? generated = null) {
+      bool keepFrameworkFont = false, bool implicitUsings = false, GeneratorInputs? generated = null, IEnumerable<string>? accessors = null) {
     ArgumentNullException.ThrowIfNull(sources);
     report ??= new();
     mapping ??= WinFormsMapping.Default;
@@ -125,7 +127,7 @@ public static class WinFormsConverter {
       references.Add(CSharpCompilation.Create(ReferencedProjects,
         [.. referenced.Select(code => CSharpSyntaxTree.ParseText(code, cancellationToken: cancellationToken)), assumed],
         references, new(OutputKind.DynamicallyLinkedLibrary)).ToMetadataReference());
-    var original = CSharpCompilation.Create("BeforeImport", [.. trees, assumed], references, new(OutputKind.DynamicallyLinkedLibrary));
+    var original = CSharpCompilation.Create("BeforeImport", [.. trees, assumed, .. (accessors ?? []).Select(Declaration)], references, new(OutputKind.DynamicallyLinkedLibrary));
     var clashes = new HashSet<string>(StringComparer.Ordinal);
     var formSet = new HashSet<string>(forms, ProjectImporter.Paths);
     var usesCompat = false;
@@ -169,6 +171,12 @@ public static class WinFormsConverter {
     // Converted drawing needs the package only where it is compiled, not where it ended up kept under #if.
     usesCompat |= files.Values.Any(UsesDrawingShim);
     return new(files, forms, report) { UsesCompat = usesCompat, UsesSuites = suites, UsesCharting = charting };
+
+    static SyntaxTree Declaration(string type) {
+      var name = type.Replace("global::", "", StringComparison.Ordinal);
+      var dot = name.LastIndexOf('.');
+      return CSharpSyntaxTree.ParseText($"namespace {name[..dot]} {{ internal static partial class {name[(dot + 1)..]} {{ }} }}");
+    }
   }
 
   private static bool UsesDrawingShim(string text) {
@@ -337,7 +345,7 @@ internal sealed partial class ProjectConversion {
     var implicitUsings = _xml.Descendants("ImplicitUsings").Any(e => e.Value.Trim().ToLowerInvariant() is "enable" or "true");
     var result = WinFormsConverter.Convert(prepared, _solution?.Referenced(_project, own) ?? [], _solution?.ReferencedConverted(_project, own) ?? [],
       report: _report, cancellationToken: token, mapping: mapping, keepFrameworkFont: _netFramework, implicitUsings: implicitUsings,
-      generated: GeneratorInputs.FromFiles(this.AdditionalFiles(), this.RootNamespace, _folder));
+      generated: GeneratorInputs.FromFiles(this.AdditionalFiles(), this.RootNamespace, _folder), accessors: _resourceManagers.Values);
     this.SwapSuitePackages(mapping, result);
     if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
         && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))
