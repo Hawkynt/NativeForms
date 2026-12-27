@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
 
 namespace Hawkynt.NativeForms.Tests;
@@ -109,9 +110,32 @@ internal sealed class ToolStripItemDragDropTests {
   }
 
   [Test]
+  public void An_item_drags_with_an_image_its_feedback_carries() {
+    var (source, strip, open, _) = CreateScene();
+    source.AllowDrop = true;
+    var image = new HeadlessBackend().CreateImage(8, 6, new int[48]);
+    var seen = new List<(IImage? Image, Point Offset, bool UseDefault)>();
+    open.GiveFeedback += (_, e) => seen.Add((e.DragImage, e.CursorOffset, e.UseDefaultDragImage));
+    object? dropped = null;
+    source.DragEnter += (_, e) => e.Effect = DragDropEffects.Copy;
+    source.DragDrop += (_, e) => dropped = e.Data;
+
+    open.DoDragDrop("item", DragDropEffects.Copy, image, new Point(3, 2), true);
+    CanvasOf(strip).RaiseMouseMove(10, -90);
+    CanvasOf(strip).RaiseMouseUp(10, -90);
+
+    Assert.Multiple(() => {
+      Assert.That(seen, Is.Not.Empty);
+      Assert.That(seen, Has.All.EqualTo(((IImage?)image, new Point(3, 2), true)));
+      Assert.That(dropped, Is.EqualTo("item"));
+    });
+  }
+
+  [Test]
   public void A_detached_item_starts_nothing() {
     var item = new ToolStripButton("Loose");
 
     Assert.DoesNotThrow(() => item.DoDragDrop("x", DragDropEffects.Copy));
+    Assert.DoesNotThrow(() => item.DoDragDrop("x", DragDropEffects.Copy, null, Point.Empty, false));
   }
 }

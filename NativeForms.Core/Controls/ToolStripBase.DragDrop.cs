@@ -110,12 +110,12 @@ public abstract partial class ToolStripBase {
   }
 
   /// <summary>Starts a drag for <paramref name="item"/> with the strip as the carrying source.</summary>
-  internal void BeginItemDrag(ToolStripItem item, object data, DragDropEffects allowedEffects, Action<DragDropEffects>? completed) {
+  internal void BeginItemDrag(ToolStripItem item, object data, DragDropEffects allowedEffects, Action<DragDropEffects>? completed, DragImage image) {
     (_drag ??= new()).Source = item;
-    this.DoDragDrop(data, allowedEffects, effect => {
+    DragDropSession.Begin(this, data, allowedEffects, effect => {
       if (_drag is { } drag && ReferenceEquals(drag.Source, item))
         drag.Source = null;
       completed?.Invoke(effect);
-    });
+    }, image);
   }
 }

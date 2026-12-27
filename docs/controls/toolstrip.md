@@ -112,6 +112,7 @@ described on the [`MenuStrip`](menustrip.md) page.
 | `IsOnDropDown`, `IsOnOverflow` | `bool` (get) | | Whether the item lists in a drop-down (a menu's, a context menu or the overflow), and whether it is in the overflow. |
 | `AllowDrop` | `bool` | `false` | Whether drags over the item go to the item (`DragEnter`, `DragOver`, `DragLeave`, `DragDrop`) instead of its strip; the strip takes drags for it without its own `AllowDrop`. Not for items in an open drop-down. |
 | `DoDragDrop(data, effects[, completed])` | method | | Starts a drag carried by the item's strip; the item hears `GiveFeedback` and `QueryContinueDrag`, and `completed` gets the final effect. |
+| `DoDragDrop(data, effects, dragImage, cursorOffset, useDefaultDragImage)` | method | | The same drag with an image next to the pointer, as `Control.DoDragDrop` gives one: the item's `GiveFeedback` carries it and a handler may change it. |
 | `SetBounds(bounds)` | method (protected internal, virtual) | | How a `ToolStrip`'s layout pass places the item; an override can adjust the slot. Called from code it moves the slot until the next pass. A changed slot raises `OnBoundsChanged`, `OnLayout` and `LocationChanged`. Menu and status bars place their items themselves. |
 | `DefaultSize` | `Size` (protected, virtual) | empty | The `Size` until one is set; empty lets the strip measure the item. |
 | `Anchor`, `Dock` | `AnchorStyles`, `DockStyle` | `Top, Left`, `None` | Kept for converted code; the strip's row, column and flow layouts place the item whatever they say. |
