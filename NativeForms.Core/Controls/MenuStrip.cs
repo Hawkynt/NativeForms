@@ -192,7 +192,8 @@ public partial class MenuStrip : ToolStripBase {
     _switching = wasActive;
     bool opened;
     try {
-      opened = this.Engine.Open(item.DropDown, this.PointToScreen(new(this.ItemLeft(index), this.Height)));
+      var direction = item.DropDownDirection;
+      opened = this.Engine.Open(item.DropDown, this.PointToScreen(DropDownAnchor(this.ItemSlot(index, item), direction)), direction: direction);
     } finally {
       _switching = false;
     }
@@ -500,6 +501,21 @@ public partial class MenuStrip : ToolStripBase {
       width += 20;
 
     return width;
+  }
+
+  /// <summary>The top-level item's box on the bar: its offset and width, the bar's height.</summary>
+  private Rectangle ItemSlot(int index, ToolStripItem item) => new(this.ItemLeft(index), 0, this.ItemWidth(index, item), this.Height);
+
+  /// <inheritdoc/>
+  internal override void ShowItemDropDown(ToolStripDropDownItem item) => this.OpenDropDown(this.Items.IndexOf(item));
+
+  /// <inheritdoc/>
+  internal override Point DropDownLocationOf(ToolStripDropDownItem item) {
+    var index = this.Items.IndexOf(item);
+    if (index < 0 || this.Backend is null)
+      return Point.Empty;
+
+    return this.PointToScreen(DropDownOrigin(this.ItemSlot(index, item), item.DropDownDirection, this.Engine.ComputeSize(item.DropDownItems)));
   }
 
   /// <summary>The x-offset of the visible item at <paramref name="index"/>.</summary>

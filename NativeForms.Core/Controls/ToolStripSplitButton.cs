@@ -1,3 +1,4 @@
+using System.Drawing;
 namespace Hawkynt.NativeForms;
 
 /// <summary>
@@ -36,6 +37,47 @@ public class ToolStripSplitButton : ToolStripDropDownItem {
       this.NotifyOwner();
     }
   } = DefaultDropDownButtonWidth;
+
+  /// <summary>Puts <see cref="DropDownButtonWidth"/> back to its default, 12.</summary>
+  public virtual void ResetDropDownButtonWidth() => this.DropDownButtonWidth = DefaultDropDownButtonWidth;
+
+  /// <summary>The item's size: its slot on the strip, or the designed <see cref="ToolStripItem.Size"/> off it.</summary>
+  private Size PartsSize => this.Bounds is { IsEmpty: false } slot ? slot.Size : this.Size;
+
+  /// <summary>The main (button) zone, in item coordinates: everything left of the splitter.</summary>
+  public Rectangle ButtonBounds {
+    get {
+      var size = this.PartsSize;
+      return new(0, 0, Math.Max(0, size.Width - Math.Min(size.Width, this.DropDownButtonWidth) - SplitterWidth), size.Height);
+    }
+  }
+
+  /// <summary>The one-pixel splitter between the two zones, in item coordinates.</summary>
+  public Rectangle SplitterBounds => this.ButtonBounds is var button ? new(button.Right, 0, SplitterWidth, button.Height) : default;
+
+  /// <summary>The arrow zone at the trailing edge, in item coordinates; the zone a press opens the drop-down from.</summary>
+  public Rectangle DropDownButtonBounds {
+    get {
+      var size = this.PartsSize;
+      var width = Math.Min(size.Width, this.DropDownButtonWidth);
+      return new(size.Width - width, 0, width, size.Height);
+    }
+  }
+
+  /// <summary>Whether the main zone is held down.</summary>
+  public bool ButtonPressed => this.Pressed;
+
+  /// <summary>Whether the main zone shows hot: the item is highlighted or its drop-down is open.</summary>
+  public bool ButtonSelected => this.Selected || this.DropDownButtonPressed;
+
+  /// <summary>Whether the arrow zone shows pressed: the drop-down is open.</summary>
+  public bool DropDownButtonPressed => this.IsDropDownOpen;
+
+  /// <summary>Whether the arrow zone shows hot: the item is highlighted.</summary>
+  public bool DropDownButtonSelected => this.Selected;
+
+  /// <summary>The splitter's width between the zones.</summary>
+  private const int SplitterWidth = 1;
 
   /// <summary>
   /// The drop-down item the main zone runs, or <see langword="null"/> for none: a click on the main

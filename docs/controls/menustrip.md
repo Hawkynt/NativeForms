@@ -112,7 +112,10 @@ mirroring the Windows Forms hierarchy:
 | `DropDownClosed` | event | Raised after the drop-down closed. |
 | `DropDownItemClicked` | event (`ToolStripItemClickedEventArgs`) | Raised when one of its items is clicked, before that item's `Click`. |
 | `DropDownItems` | `ToolStripItemCollection` | Child items shown when the drop-down opens: `DropDown.Items`. Changes bubble through the item so the strip repaints however deep they happen. |
+| `DropDownDirection` | `ToolStripDropDownDirection` | Which way the drop-down extends. `Default` reads as below the item on a bar, beside it in a menu or a vertical strip. |
+| `DropDownLocation` | `Point` (get) | The screen point the drop-down opens at from its strip; empty off a strip. |
 | `DropDownOpened` | event | Raised after the drop-down opened. |
+| `ShowDropDown()`, `HideDropDown()` | method | Open the drop-down as a click would (on a `ToolStrip` or `MenuStrip`), and close it. `OnDropDownShow`/`OnDropDownHide` run first, then `DropDownOpened`/`DropDownClosed`. |
 | `DropDownOpening` | event | Raised before the drop-down's own `Opening`, before it is measured: items added here show in the same opening. An item with a handler offers its drop-down (submenu arrow, no command on the bar) even before it has children. |
 | `HasDropDownItems` | `bool` (get) | Whether a drop-down would show anything, without materializing an empty one. |
 

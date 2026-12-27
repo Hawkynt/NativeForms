@@ -404,6 +404,35 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
   /// <summary>The slot of <paramref name="item"/> after the last layout pass; empty when it has none.</summary>
   internal virtual Rectangle ItemBounds(ToolStripItem item) => Rectangle.Empty;
 
+  /// <summary>Opens <paramref name="item"/>'s drop-down from the strip (<see cref="ToolStripDropDownItem.ShowDropDown"/>);
+  /// a strip that opens no drop-downs ignores it.</summary>
+  internal virtual void ShowItemDropDown(ToolStripDropDownItem item) { }
+
+  /// <summary>The screen point <paramref name="item"/>'s drop-down opens at (<see cref="ToolStripDropDownItem.DropDownLocation"/>).</summary>
+  internal virtual Point DropDownLocationOf(ToolStripDropDownItem item) => Point.Empty;
+
+  /// <summary>The point a drop-down extending in <paramref name="direction"/> hangs from on
+  /// <paramref name="slot"/>: the corner the menu engine places it against.</summary>
+  internal static Point DropDownAnchor(Rectangle slot, ToolStripDropDownDirection direction) => direction switch {
+    ToolStripDropDownDirection.AboveLeft => new(slot.Right, slot.Y),
+    ToolStripDropDownDirection.AboveRight or ToolStripDropDownDirection.Left => new(slot.X, slot.Y),
+    ToolStripDropDownDirection.BelowLeft => new(slot.Right, slot.Bottom),
+    ToolStripDropDownDirection.Right => new(slot.Right, slot.Y),
+    _ => new(slot.X, slot.Bottom),
+  };
+
+  /// <summary>The top-left corner of a drop-down of <paramref name="size"/> extending in
+  /// <paramref name="direction"/> from <paramref name="slot"/>.</summary>
+  internal static Point DropDownOrigin(Rectangle slot, ToolStripDropDownDirection direction, Size size) {
+    var anchor = DropDownAnchor(slot, direction);
+    return direction switch {
+      ToolStripDropDownDirection.AboveLeft => new(anchor.X - size.Width, anchor.Y - size.Height),
+      ToolStripDropDownDirection.AboveRight => new(anchor.X, anchor.Y - size.Height),
+      ToolStripDropDownDirection.BelowLeft or ToolStripDropDownDirection.Left => new(anchor.X - size.Width, anchor.Y),
+      _ => anchor,
+    };
+  }
+
   /// <summary>Where the last layout pass put <paramref name="item"/>.</summary>
   internal virtual ToolStripItemPlacement ItemPlacement(ToolStripItem item)
       => item.Available ? ToolStripItemPlacement.Main : ToolStripItemPlacement.None;
