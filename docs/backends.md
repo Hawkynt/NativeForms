@@ -1513,6 +1513,18 @@ previous one — and `KeyState` reports the buttons and keys held. Only the shel
 Win32 was tested through the drop target's vtable with a data object that stores what `SetData` is given; the
 shell's drawing of the description over a real Explorer drag was not watched yet.
 
+## Drag images
+
+A drag source gives an image to follow the pointer through `DoDragDrop(data, effects, image, cursorOffset,
+useDefaultDragImage)`, and every `GiveFeedback` carries it in `DragImage`, `CursorOffset` and `UseDefaultDragImage`
+for a handler to change. It shows once the drag leaves the window and is handed to the operating system:
+
+| | **GTK 3** | **Win32** | **Cocoa** |
+| --- | --- | --- | --- |
+| Handed-over drag | `gtk_drag_set_icon_pixbuf` with the pointer at the cursor offset; a change made in `GiveFeedback` (GDK's `action-changed`) replaces it | `IDragSourceHelper2::InitializeFromBitmap` on the shell data object before `SHDoDragDrop`, with `DSH_ALLOWDROPDESCRIPTIONTEXT` so a target's drop description still shows, and `UsingDefaultDragImage` as given; a change during the shell's drag is not followed | the first dragging item shows the image, the pointer at the cursor offset; not run on a Mac yet |
+| `UseDefaultDragImage` | ignored | the shell's default 96 × 96 frame | ignored |
+| In-process drag | no drag image, the drag cursors only | the same | the same |
+
 ## How the screenshots are produced
 
 `--shoot` walks the tab strip through the tab control's own `SelectedIndex` rather than by

@@ -56,6 +56,16 @@ internal static unsafe class Win32DropDescription {
     SetGlobal(dataObject, IsShowingTextFormat, BitConverter.GetBytes(1));
   }
 
+  /// <summary>Writes the shell's <c>BOOL</c> flag <paramref name="format"/> (such as <c>InShellDragLoop</c>) onto <paramref name="dataObject"/>.</summary>
+  internal static void SetFlag(nint dataObject, string format, bool value) => SetGlobal(dataObject, format, BitConverter.GetBytes(value ? 1 : 0));
+
+  /// <summary>A new instance of the shell's drag-and-drop helper behind <paramref name="iid"/>, or 0 where the shell offers none.</summary>
+  internal static nint CreateHelper(in Guid iid)
+      => OperatingSystem.IsWindows()
+         && NativeMethods.CoCreateInstance(CLSID_DragDropHelper, 0, NativeMethods.CLSCTX_INPROC_SERVER, iid, out var helper) >= 0
+          ? helper
+          : 0;
+
   /// <summary>Takes the description off <paramref name="dataObject"/> again (<c>DROPIMAGE_INVALID</c>).</summary>
   internal static void Clear(nint dataObject) => SetGlobal(dataObject, DropDescriptionFormat, Encode(DropImageType.Invalid, string.Empty, string.Empty));
 
@@ -108,11 +118,7 @@ internal static unsafe class Win32DropDescription {
   }
 
   /// <summary>A new <c>IDropTargetHelper</c>, or 0 where the shell offers none.</summary>
-  private static nint Helper()
-      => OperatingSystem.IsWindows()
-         && NativeMethods.CoCreateInstance(CLSID_DragDropHelper, 0, NativeMethods.CLSCTX_INPROC_SERVER, IID_IDropTargetHelper, out var helper) >= 0
-          ? helper
-          : 0;
+  private static nint Helper() => CreateHelper(IID_IDropTargetHelper);
 
   /// <summary>Stores <paramref name="bytes"/> under <paramref name="format"/> through <c>IDataObject::SetData</c>, which takes the memory.</summary>
   private static void SetGlobal(nint dataObject, string format, byte[] bytes) {
@@ -142,5 +148,5 @@ internal static unsafe class Win32DropDescription {
       NativeMethods.GlobalFree(global);
   }
 
-  private static void* Slot(nint instance, int slot) => ((void**)*(void**)instance)[slot];
+  internal static void* Slot(nint instance, int slot) => ((void**)*(void**)instance)[slot];
 }

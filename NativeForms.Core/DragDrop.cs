@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
 
@@ -190,14 +191,52 @@ public enum DragAction {
 
 /// <summary>
 /// Describes the feedback a drag source may give, matching <c>System.Windows.Forms.GiveFeedbackEventArgs</c>:
-/// the effect the target under the pointer would have, and whether the platform's own drag cursors show it.
+/// the effect the target under the pointer would have, whether the platform's own drag cursors show it, and the image
+/// that follows the pointer once the drag leaves the application (#764).
 /// </summary>
-public sealed class GiveFeedbackEventArgs(DragDropEffects effect, bool useDefaultCursors) : EventArgs {
+public sealed class GiveFeedbackEventArgs : EventArgs {
+  /// <summary>Feedback for <paramref name="effect"/> without a drag image.</summary>
+  public GiveFeedbackEventArgs(DragDropEffects effect, bool useDefaultCursors) : this(effect, useDefaultCursors, null, Point.Empty, false) { }
+
+  /// <summary>Feedback for <paramref name="effect"/> with the drag image <paramref name="dragImage"/>, as Windows Forms' five-argument constructor.</summary>
+  public GiveFeedbackEventArgs(DragDropEffects effect, bool useDefaultCursors, IImage? dragImage, Point cursorOffset, bool useDefaultDragImage) {
+    this.Effect = effect;
+    this.UseDefaultCursors = useDefaultCursors;
+    this.DragImage = dragImage;
+    this.CursorOffset = cursorOffset;
+    this.UseDefaultDragImage = useDefaultDragImage;
+  }
+
   /// <summary>The effect a drop here would have; <see cref="DragDropEffects.None"/> where nothing accepts the data.</summary>
-  public DragDropEffects Effect { get; } = effect;
+  public DragDropEffects Effect { get; }
 
   /// <summary>Whether the platform's drag cursors show <see cref="Effect"/>; a source drawing its own feedback clears it.</summary>
-  public bool UseDefaultCursors { get; set; } = useDefaultCursors;
+  public bool UseDefaultCursors { get; set; }
+
+  /// <summary>
+  /// The image that follows the pointer, or <see langword="null"/> for the platform's own. A handler may change it; the
+  /// drag carries the change on. The platform shows it once the drag is handed to the operating system (see
+  /// <see cref="Control.DoDragDrop(object, DragDropEffects, IImage, Point, bool)"/>).
+  /// </summary>
+  public IImage? DragImage { get; set; }
+
+  /// <summary>Where the pointer sits in <see cref="DragImage"/>, from its top-left corner.</summary>
+  public Point CursorOffset { get; set; }
+
+  /// <summary>Whether Windows draws the image in its default drag-image frame (a layered 96 × 96 window); other platforms ignore it.</summary>
+  public bool UseDefaultDragImage { get; set; }
+
+  /// <summary>The drag image this feedback leaves for the rest of the drag.</summary>
+  internal DragImage Image => new(this.DragImage, this.CursorOffset, this.UseDefaultDragImage);
+}
+
+/// <summary>
+/// The image a drag shows next to the pointer (<see cref="GiveFeedbackEventArgs.DragImage"/>), where the pointer sits in
+/// it, and whether Windows frames it as its default drag image. Backends read it when they start an operating-system drag.
+/// </summary>
+internal readonly record struct DragImage(IImage? Image, Point CursorOffset, bool UseDefault) {
+  /// <summary>No image of the source's own: the platform's.</summary>
+  internal static DragImage None => default;
 }
 
 /// <summary>
@@ -239,6 +278,9 @@ internal static class DragDropSession {
   /// <summary>The drop description the current target left, carried into its next event.</summary>
   private static DropDescription _description = DropDescription.None;
 
+  /// <summary>The drag image the source gave, carried through every <see cref="Control.GiveFeedback"/> of the drag.</summary>
+  private static DragImage _image;
+
   /// <summary>The buttons the last pointer event of the drag reported held, for the key state of a key.</summary>
   private static MouseButtons _buttons;
 
@@ -260,9 +302,14 @@ internal static class DragDropSession {
   /// on a peer that can drag files natively is armed for the handover in <see cref="RouteMouseMove"/>,
   /// and so are virtual files on a peer that can drag either them or paths.
   /// </summary>
-  internal static void Begin(Control source, object data, DragDropEffects allowedEffects, Action<DragDropEffects>? completed) {
+  internal static void Begin(Control source, object data, DragDropEffects allowedEffects, Action<DragDropEffects>? completed)
+      => Begin(source, data, allowedEffects, completed, DragImage.None);
+
+  /// <summary>Starts a drag as <see cref="Begin(Control, object, DragDropEffects, Action{DragDropEffects}?)"/> does, with <paramref name="image"/> as its drag image.</summary>
+  internal static void Begin(Control source, object data, DragDropEffects allowedEffects, Action<DragDropEffects>? completed, DragImage image) {
     Abandon();
     Source = source;
+    _image = image;
     _data = data;
     _allowed = allowedEffects;
     _target = null;
@@ -335,8 +382,12 @@ internal static class DragDropSession {
     }
 
     // Abandoned by a handler above (a target that started a drag of its own) leaves nothing to report.
-    if (ReferenceEquals(Source, source))
-      source.RaiseGiveFeedback(new GiveFeedbackEventArgs(_effect, true));
+    if (ReferenceEquals(Source, source)) {
+      var feedback = Feedback(_effect, _image);
+      source.RaiseGiveFeedback(feedback);
+      if (ReferenceEquals(Source, source))
+        _image = feedback.Image;
+    }
 
     return true;
   }
@@ -468,10 +519,26 @@ internal static class DragDropSession {
     if (NativeSource is not { } source)
       return true;
 
-    var e = new GiveFeedbackEventArgs(effect & DragDropEffects.All, true);
+    var e = Feedback(effect & DragDropEffects.All, NativeImage);
     source.RaiseGiveFeedback(e);
+    if (ReferenceEquals(NativeSource, source))
+      NativeImage = e.Image;
     return e.UseDefaultCursors;
   }
+
+  /// <summary>
+  /// The drag image of the drag the operating system runs after a handover (<see cref="NativeSource"/>'s): what the
+  /// source gave, as its last <see cref="Control.GiveFeedback"/> left it. A backend shows it when the drag starts and
+  /// may follow a change after each <see cref="GiveNativeFeedback"/>.
+  /// </summary>
+  internal static DragImage NativeImage { get; private set; }
+
+  /// <summary>
+  /// The feedback arguments of a drag with <paramref name="image"/>: Windows Forms turns the platform's cursors off
+  /// while the source gives a drag image of its own, and a handler may turn them back on.
+  /// </summary>
+  private static GiveFeedbackEventArgs Feedback(DragDropEffects effect, DragImage image)
+      => new(effect, image.Image is null, image.Image, image.CursorOffset, image.UseDefault);
 
   /// <summary>
   /// Hands the drag of a file list or of virtual files to the operating system as the pointer leaves
@@ -496,9 +563,12 @@ internal static class DragDropSession {
     var paths = _paths;
     var files = _files;
     var native = allowed & DragDropEffects.All;
+    var image = _image;
     void Complete(DragDropEffects effect) {
-      if (ReferenceEquals(NativeSource, source))
+      if (ReferenceEquals(NativeSource, source)) {
         NativeSource = null;
+        NativeImage = DragImage.None;
+      }
 
       completed?.Invoke(effect & native);
     }
@@ -507,7 +577,9 @@ internal static class DragDropSession {
     // completion handler may start the next drag.
     Reset();
     var outerNative = NativeSource;
+    var outerImage = NativeImage;
     NativeSource = source;
+    NativeImage = image;
     var started = virtualHandover is not null
         ? virtualHandover.TryBeginVirtualFileDrag(files!, native, Complete)
         : (paths ?? TryMaterialize(files!)) is { } list && handover!.TryBeginFileDrag(list, native, Complete);
@@ -518,7 +590,9 @@ internal static class DragDropSession {
     }
 
     NativeSource = outerNative;
+    NativeImage = outerImage;
     Source = source;
+    _image = image;
     _data = data;
     _allowed = allowed;
     _completed = completed;
@@ -725,6 +799,7 @@ internal static class DragDropSession {
     _paths = null;
     _virtualHandover = null;
     _files = null;
+    _image = DragImage.None;
   }
 
   /// <summary>Where <paramref name="control"/> sits on screen — for the root, the window a handover leaves.</summary>

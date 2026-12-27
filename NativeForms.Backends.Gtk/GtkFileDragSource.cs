@@ -158,6 +158,8 @@ internal static unsafe class GtkFileDragSource {
       if (directSave is not null)
         OfferDirectSave(context, directSave);
 
+      _shown = default;
+      ShowImage(context, DragDropSession.NativeImage);
       if (DragDropSession.NativeSourceListens)
         WatchAction(context);
 
@@ -190,9 +192,31 @@ internal static unsafe class GtkFileDragSource {
   private static void OnActionChanged(nint context, int action, nint userData) {
     try {
       DragDropSession.GiveNativeFeedback(ToEffects(action) & _allowed);
+      ShowImage(context, DragDropSession.NativeImage);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
+  }
+
+  /// <summary>The drag image the drag shows, so a feedback that leaves it alone sets nothing.</summary>
+  private static DragImage _shown;
+
+  /// <summary>
+  /// The source's drag image as the drag's icon (<c>gtk_drag_set_icon_pixbuf</c>, the pointer at its cursor offset);
+  /// without one GTK keeps its default icon. A drag image the source changes in <see cref="Control.GiveFeedback"/>
+  /// replaces it.
+  /// </summary>
+  private static void ShowImage(nint context, DragImage image) {
+    if (image == _shown || image.Image is not GtkImage { Surface: not 0 } source)
+      return;
+
+    var pixbuf = GtkRuntimeNative.gdk_pixbuf_get_from_surface(source.Surface, 0, 0, source.Width, source.Height);
+    if (pixbuf == 0)
+      return;
+
+    NativeMethods.gtk_drag_set_icon_pixbuf(context, pixbuf, image.CursorOffset.X, image.CursorOffset.Y);
+    NativeMethods.g_object_unref(pixbuf); // the drag holds its own reference
+    _shown = image;
   }
 
   /// <summary>
@@ -287,6 +311,7 @@ internal static unsafe class GtkFileDragSource {
       NativeMethods.gdk_property_delete(_directSaveWindow, NativeMethods.gdk_atom_intern(DirectSave, 0));
 
     _active = false;
+    _shown = default;
     _uris = null;
     _files = null;
     _directSaveWindow = 0;

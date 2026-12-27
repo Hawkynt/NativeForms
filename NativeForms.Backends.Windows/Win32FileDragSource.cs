@@ -125,6 +125,7 @@ internal static unsafe class Win32FileDragSource {
     // A source listening to QueryContinueDrag or GiveFeedback answers OLE's questions itself; any other
     // keeps the shell's default drop source, which also keeps the drag image's own cursor handling.
     var dropSource = DragDropSession.NativeSourceListens ? Win32DropSource.Create() : 0;
+    Win32DragImage.Apply(dataObject, DragDropSession.NativeImage);
     try {
       result = NativeMethods.SHDoDragDrop(hwnd, dataObject, dropSource, ToDropEffect(allowedEffects), out performed);
     } finally {
