@@ -297,7 +297,7 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(Mapping.FindProperty("ComboBox", "DisplayMember")!.Kind, Is.EqualTo(WinFormsMemberKind.Same), "#445, from ListControl");
       Assert.That(Mapping.FindMethod("ErrorProvider", "SetError")!.Kind, Is.EqualTo(WinFormsMemberKind.Same), "#347");
       Assert.That(Mapping.FindEnum("FormBorderStyle")!.Map("Fixed3D"), Is.EqualTo("FixedSingle"));
-      Assert.That(Mapping.FindEnum("FormStartPosition")!.Map("WindowsDefaultLocation"), Is.Null);
+      Assert.That(Mapping.FindEnum("DialogResult")!.Map("Continue"), Is.Null);
     });
   }
 

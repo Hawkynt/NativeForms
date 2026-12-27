@@ -270,4 +270,67 @@ internal sealed class WinFormsDefaultsTests {
       Assert.That(problems, Has.Some.StartsWith("ListView.LabelEdit: the condition NoSuchMember"));
     });
   }
+
+  private const string ShopFormDesigner = """
+    namespace Store;
+    partial class Shop {
+      private void InitializeComponent() {
+        this.ok = new System.Windows.Forms.Button();
+        this.SuspendLayout();
+        this.ok.Name = "ok";
+        //
+        // Shop
+        //
+        this.ClientSize = new System.Drawing.Size(300, 200);
+        this.Controls.Add(this.ok);
+        this.Name = "Shop";
+        this.Text = "Shop";
+        this.ResumeLayout(false);
+      }
+      private System.Windows.Forms.Button ok;
+    }
+    """;
+
+  private static Dictionary<string, string> ShopFiles(string designer, string baseType = "Form") => new() {
+    ["Shop.Designer.cs"] = designer,
+    ["Shop.cs"] = $$"""
+      using System.Windows.Forms;
+      namespace Store;
+      public class Station : Form { }
+      public partial class Shop : {{baseType}} {
+        public Shop() { InitializeComponent(); }
+      }
+      """,
+  };
+
+  [Test]
+  public void Given_AFormThatLeavesItsStartPositionUnset_Then_WinFormsDefaultLocationOpensItsBlock() {
+    var result = WinFormsConverter.Convert(ShopFiles(ShopFormDesigner), referenceDirectory: WinFormsReference.Instance.Folder);
+    var lines = result.Files["Shop.Designer.cs"].Split('\n').Select(static l => l.Trim()).ToList();
+    var start = lines.IndexOf("this.StartPosition = global::Hawkynt.NativeForms.FormStartPosition.WindowsDefaultLocation;");
+
+    Assert.Multiple(() => {
+      Assert.That(start, Is.GreaterThan(0), string.Join('\n', lines));
+      Assert.That(lines[start + 1], Does.StartWith("this.ClientSize ="));
+      Assert.That(result.Report.Items.Where(static i => i.Item == "this.StartPosition").Select(static i => i.Outcome),
+        Has.Some.EqualTo(MigrationOutcome.Adjusted), result.Report.ToMarkdown());
+      Assert.That(WinFormsTierTests.Run(result.Files).StartPosition, Is.EqualTo(FormStartPosition.WindowsDefaultLocation));
+    });
+  }
+
+  [Test]
+  public void Given_AFormThatSetsItsStartPosition_Then_ItsOwnValueStaysAlone() {
+    var designer = ShopFormDesigner.Replace("this.Text = \"Shop\";", "this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;\n    this.Text = \"Shop\";", StringComparison.Ordinal);
+
+    var converted = WinFormsConverter.Convert(ShopFiles(designer), referenceDirectory: WinFormsReference.Instance.Folder).Files["Shop.Designer.cs"];
+
+    Assert.That(converted, Does.Not.Contain("WindowsDefaultLocation"), converted);
+  }
+
+  [Test]
+  public void Given_AFormOfAnotherBaseClass_Then_ItsStartPositionIsTheBaseClasssToSet() {
+    var converted = WinFormsConverter.Convert(ShopFiles(ShopFormDesigner, "Station"), referenceDirectory: WinFormsReference.Instance.Folder).Files["Shop.Designer.cs"];
+
+    Assert.That(converted, Does.Not.Contain("WindowsDefaultLocation"), converted);
+  }
 }

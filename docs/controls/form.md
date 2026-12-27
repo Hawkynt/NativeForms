@@ -86,7 +86,7 @@ BreakpointChanged += (_, e) => status.Text = e.Current?.Name ?? "";
 
 All window-management state is buffered in managed fields until the form is realized, flushed into the peer when the native window is created, and forwarded live afterwards.
 
-- **StartPosition** — applied once, just before realization, by rewriting `Bounds` in the core: `CenterScreen` centers against `IPlatformBackend.GetScreenSize()`, `CenterParent` against the owner's bounds (falling back to the screen without an owner), `Manual` (the default) leaves `Bounds` alone. The peers never see the placement policy, only the resulting rectangle. Note the default differs from WinForms, whose default is `WindowsDefaultLocation` — a policy that has no cross-platform meaning; here an unset `StartPosition` shows the form exactly at its `Bounds`.
+- **StartPosition** — applied once, just before realization, by rewriting `Bounds` in the core: `CenterScreen` centers against `IPlatformBackend.GetScreenSize()`, `CenterParent` against the owner's bounds (falling back to the screen without an owner), `Manual` (the default) leaves `Bounds` alone. The peers never see the placement policy, only the resulting rectangle. `WindowsDefaultLocation` takes the next spot of a cascade down the primary working area (one caption and frame apart, starting over at the corner when the form would leave it) and keeps the size; `WindowsDefaultBounds` also sizes the form to three quarters of the working area. Note the default differs from WinForms, whose default is `WindowsDefaultLocation`: here an unset `StartPosition` shows the form exactly at its `Bounds`, and the import writes `WindowsDefaultLocation` out for a form that leaves it unset.
 - **FormBorderStyle** — `None`, `FixedSingle`, `FixedDialog`, `FixedToolWindow`, `Sizable` (default). Win32 toggles the style bits live on the HWND; GTK maps to resizable/decorated/type hints, where the window manager has the final say over the exact frame.
 - **WindowState** — `Normal`/`Minimized`/`Maximized`, two-way: assigning drives the native window, and native changes (the caption buttons) flow back into the property without echoing, raising `Resize`/`SizeChanged`.
 - **MinimizeBox / MaximizeBox** — Win32 toggles the caption-button style bits. GTK cannot toggle individual caption buttons, so the values are **advisory** there: both off reads as a dialog type hint and the window manager decides.
@@ -247,7 +247,7 @@ Properties:
 | `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the client area runs from the right: children (and the containers inside, which follow) are placed mirrored, so a control docked or anchored left sits at the right; logical `Bounds` stay as set. Without it only the text direction changes. See [right-to-left layout](control.md#right-to-left) |
 | `DesktopLocation` / `DesktopBounds` | `Point` / `Rectangle` | — | The location and bounds relative to the working area of the form's screen (without task bars and docks); assigning places the form there |
 | `RestoreBounds` | `Rectangle` | — | Read-only: `Bounds` while `WindowState` is `Normal`, else the bounds the form returns to (bounds set while minimized or maximized become them) — what to save to reopen the window where the user left it |
-| `StartPosition` | `FormStartPosition` | `Manual` | Placement policy applied once, at show time, by rewriting `Bounds` in the core |
+| `StartPosition` | `FormStartPosition` | `Manual` | Placement policy applied once, at show time, by rewriting `Bounds` in the core: `Manual`, `CenterScreen`, `CenterParent`, or `WindowsDefaultLocation`/`WindowsDefaultBounds`, which cascade successive forms down the primary working area (the latter also sizes them to three quarters of it) |
 | `TopMost` | `bool` | `false` | Keeps the window above all normal windows |
 | `WindowState` | `FormWindowState` | `Normal` | Normal/minimized/maximized, synced two-way with the native window |
 
@@ -302,7 +302,7 @@ Methods:
 
 ## Differences from System.Windows.Forms.Form
 
-- **`StartPosition` defaults to `Manual`**, not `WindowsDefaultLocation` (see window management above).
+- **`StartPosition` defaults to `Manual`**, not `WindowsDefaultLocation` (see window management above); the import writes `WindowsDefaultLocation` out for a form that leaves it unset.
 - **No `AllowTransparency`, `MenuStart` or `MenuComplete`.** A backend makes the window translucent whenever `Opacity` or `TransparencyKey` asks for it, and the `MainMenu` whose native menu loop raised the menu events becomes a `MenuStrip` on import (`MenuActivate`/`MenuDeactivate`); the import drops the three.
 - **`Size` is the client size, and equals `ClientSize`.** WinForms counts the frame in `Size`; here the frame is the platform's (a GTK window manager's decorations are not measurable before the window maps), so the form is sized by what it holds. A port that set `Size` to fit its content gets that content back unclipped; one that compensated for the frame by hand gets a window a frame larger.
 - **An owned form never has a taskbar button**, whatever `ShowInTaskbar` says. WinForms gives it one; here that would also give every floating pane and dialog a button.

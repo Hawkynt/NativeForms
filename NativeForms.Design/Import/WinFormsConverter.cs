@@ -105,7 +105,9 @@ public static class WinFormsConverter {
       if (rootType == "UserControl" || inherited?.RootType == Forms + "UserControl")
         controls.Add(file);
       forms.Add(file);
-      var withDefaults = WinFormsDefaults.Apply(file, designer, mapping, report);
+      // The form's own defaults only where it derives from Form itself: a base class of the project's or a library's sets its own.
+      var directBase = inherited is null && CodeBehind.BaseTypeName(code, model.Header) is "Form" or "UserControl" ? rootType : null;
+      var withDefaults = WinFormsDefaults.Apply(file, designer, mapping, report, directBase);
       var fallback = WinFormsFallbacks.Apply(file, withDefaults, codeFile, code, mapping, report, inherited);
       files[file] = fallback.Designer;
       if (fallback.CodeBehind.Length > 0)

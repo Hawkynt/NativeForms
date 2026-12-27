@@ -2589,12 +2589,14 @@ has no `Dock` line. Where NativeForms deliberately starts with another value (st
 block, for every control of the type (derived ones included) that the method does not assign it. It runs before
 the fallbacks and the rewrite, so the statement converts like one the designer wrote, and the designer shows it
 as a set value. A condition limits a row to controls that set one of the named members
-(a button's or check box's `TextImageRelation` only with an image). Each written-out default is a report entry.
+(a button's or check box's `TextImageRelation` only with an image). The designed class itself counts as one
+control when it derives from `Form` or `UserControl` directly: its defaults (`Form.StartPosition` as
+`WindowsDefaultLocation`) open the block of its own `this.Member` assignments; a class deriving from another base
+leaves them to that base. Each written-out default is a report entry.
 `WinFormsMappingTests` checks that every such row is mapped, compiles as WinForms code and agrees with the
 member's `[DefaultValue]`; [winforms-import.md](winforms-import.md#defaults-written-out) lists the rows.
 
-Left as documented differences, not written out: `Form.StartPosition` (`WindowsDefaultLocation` has no
-cross-platform meaning), `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
+Left as documented differences, not written out: `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
 and `InitialImage` (WinForms' built-in bitmaps have no toolkit counterpart), theme colours where WinForms reports
 system colours (`TreeView.LineColor`, the calendar and tool tip colours), `RichTextBox.MaxLength` (both
 effectively unlimited), `MaskedTextBox.MaxLength` (the mask sets the length), `RadioButton.TabStop` (WinForms reaches a group through arrow keys, which the toolkit's group does
