@@ -232,7 +232,10 @@ public abstract partial class Control : IWin32Window {
   } = string.Empty;
 
   /// <summary>Starts the control at its <see cref="DefaultSize"/>, as Windows Forms does.</summary>
-  protected Control() => _bounds.Size = this.DefaultSize;
+  protected Control() {
+    _bounds.Size = this.DefaultSize;
+    this.ApplyDefaultSpacing();
+  }
 
   /// <summary>
   /// The size a control has before anything sets one, as in Windows Forms (a <see cref="Label"/> is
@@ -1728,7 +1731,7 @@ public abstract partial class Control : IWin32Window {
     this.SuspendLayout();
     try {
       this.ScaleControl(factor);
-      if (_controls is { } children)
+      if (_controls is { } children && this.ScaleChildren)
         for (var i = 0; i < children.Count; ++i)
           children[i].ScaleTree(factor);
     } finally {
@@ -2431,9 +2434,12 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>The nearest explicitly set cursor up the parent chain, or <see langword="null"/>.</summary>
   private Cursor? GetAmbientCursor() {
-    for (var control = this; control is not null; control = control.Parent)
+    for (var control = this; control is not null; control = control.Parent) {
       if (control._appearance?.Cursor is { } cursor)
         return cursor;
+      if (control.DefaultCursor is var kind && !ReferenceEquals(kind, Cursors.Default))
+        return kind;
+    }
 
     return null;
   }

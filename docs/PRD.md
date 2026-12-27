@@ -4221,6 +4221,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `nested: false` honoured). A class deriving from `ContainerControl` derives from `UserControl`; an up-down control
         and a property grid report the members with a reason. Core only, so every backend honours it
         (`ContainerControlMembersTests`, `WinFormsContainerControlTests`).
+  - [x] The smaller `Control` members: `DefaultBackColor`/`DefaultForeColor` (the theme's), `IsMnemonic`,
+        `CompanyName`/`ProductName`/`ProductVersion` (the application's), `CanSelect` (no peer needed), a public
+        `IsMirrored`, `ResetBindings`, `ResetRightToLeft`, `Invalidate(Rectangle, bool)`, `Scale(float, float)`; the
+        protected `FontHeight` (measured, or assigned until the font changes, in the sparse slots),
+        `ResetMouseEventArgs` (hover fires again), `NotifyInvalidate`, the `Invoke*` helpers, the `RtlTranslate*`
+        mirrors, `ScaleChildren`, and `DefaultCursor`/`DefaultMargin`/`DefaultPadding`/`DefaultMinimumSize`/
+        `DefaultMaximumSize` read once from the constructor (the kind's cursor before the parent's). The importer
+        renames `ContextMenuChanged`/`OnContextMenuChanged` (an override too) to the strip's and drops
+        `CheckForIllegalCrossThreadCalls` and `ResetImeMode` with a reason. Core only, so every backend answers alike
+        (`ControlCompatibilityTests`, `WinFormsControlCompatibilityImportTests`).
   - [x] `Control.Capture`: an owner-drawn control holds the mouse from a press until the release; `false` ends the
         press (`MouseCaptureChanged`, no click on the release) through `ICanvasPeer.ReleaseCapture` (Win32
         `ReleaseCapture`; GTK and Cocoa keep the implicit grab, documented); `true` without a press takes nothing
