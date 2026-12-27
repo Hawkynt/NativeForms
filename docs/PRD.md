@@ -1061,6 +1061,10 @@ strategy (may differ per platform; note exceptions inline).
         `MaskChanged`, and `ValidatingType` + `TypeValidationCompleted` on leaving the box: the type
         is parsed without reflection — the common `IParsable<T>` types by a switch, any other through
         `SetValidatingType<T>()`; `Cancel` keeps the focus
+  - [x] `FormatProvider` and `MaskedTextProvider` (#766): validation parses with the provider when one is
+        set, else with `Culture`; `MaskedTextProvider` is a copy of the box's state as the .NET
+        `System.ComponentModel.MaskedTextProvider` (mask, culture, prompt and password characters, options,
+        what was entered), `null` without a mask
 - [~] `RichTextBox` (native: Win32 RICHEDIT50W via CHARFORMAT2/PARAFORMAT2/EM_STREAM, GTK
       GtkTextView named tags; core `RichDocument` + `RtfSerializer` RTF subset as the
       platform-neutral round-trip) — character styles, `SelectionColor`/size, paragraph
