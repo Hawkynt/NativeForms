@@ -1471,6 +1471,7 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("SizingGrip"),
         Restructure("ShowPanels", "Without panels the bar's Text goes to a spring ToolStripStatusLabel of its own, named after the bar with Text appended, and the panels are hidden."),
+        Rename("Panels", "Items", "The panels are the strip's status labels."),
       ],
       Events = [
         Restructure("PanelClick", "Each panel's Click calls the handler with the panel as e.ClickedItem; the button, the click count and the position are not passed."),
@@ -1486,16 +1487,25 @@ public sealed partial class WinFormsMapping {
         ..Same("Tag", "Text", "ToolTipText"),
         new("Icon", WinFormsMemberKind.Convert, "Image", WinFormsConversion.Image),
         Drop("Name", "NativeForms tool strip items have no Name; the field identifies the item."),
-        Restructure("AutoSize", "Spring springs; Contents and None size the label to its text."),
-        Restructure("BorderStyle", "Sunken, the default, and Raised become a sunken or raised border on all sides; None has none."),
-        Unsupported("Alignment", WinFormsFallback.ConditionalCode, "Status labels place their text themselves (ToolStripItem.TextAlign, #552)."),
-        Unsupported("MinWidth", WinFormsFallback.ConditionalCode, "Status labels have no minimum width."),
-        Unsupported("Width", WinFormsFallback.ConditionalCode, "Status labels size themselves to their text unless they spring (ToolStripItem.Width, #552)."),
+        Translate("AutoSize", new() {
+          Set = $"{{target}}.Spring = {{value}} == {StatusSize}.Spring; {{target}}.AutoSize = {{value}} != {StatusSize}.None;",
+          Get = $"({{target}}.Spring ? {StatusSize}.Spring : {{target}}.AutoSize ? {StatusSize}.Contents : {StatusSize}.None)",
+        }, "Spring springs, Contents sizes the label to its text and None, the default, keeps its Width (AutoSize off); in InitializeComponent each panel gets these directly."),
+        Translate("BorderStyle", new() {
+          Set = $"{{target}}.BorderSides = {{value}} == {StatusBorder}.None ? global::Hawkynt.NativeForms.ToolStripStatusLabelBorderSides.None : global::Hawkynt.NativeForms.ToolStripStatusLabelBorderSides.All; {{target}}.BorderStyle = {{value}} == {StatusBorder}.Raised ? global::Hawkynt.NativeForms.Border3DStyle.RaisedInner : global::Hawkynt.NativeForms.Border3DStyle.SunkenOuter;",
+          Get = $"({{target}}.BorderSides == global::Hawkynt.NativeForms.ToolStripStatusLabelBorderSides.None ? {StatusBorder}.None : {{target}}.BorderStyle == global::Hawkynt.NativeForms.Border3DStyle.RaisedInner ? {StatusBorder}.Raised : {StatusBorder}.Sunken)",
+        }, "Sunken, the default, and Raised become a sunken or raised border on all sides; None has none."),
+        RenameEnum("Alignment", "TextAlign"),
+        Compat("MinWidth", "The narrowest a panel of a fixed width gets; in InitializeComponent the panel's Width is raised to it. A spring or Contents panel may still get narrower."),
+        ..Same("Width"),
+        Translate("Parent", new() { Get = "({target}.Owner as global::Hawkynt.NativeForms.StatusStrip)" }, "The status strip the label is on."),
         Unsupported("Style", WinFormsFallback.ConditionalCode, "Owner-drawn panels have no counterpart; the label shows its text."),
       ],
       Methods = [
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+        Drop("BeginInit", NoIsupportInitialize),
+        Drop("EndInit", NoIsupportInitialize),
       ],
     },
     Map("DataGrid", "Control", "DataGridView") with {
@@ -1809,6 +1819,8 @@ public sealed partial class WinFormsMapping {
   private static IEnumerable<WinFormsEnumMap> CreateEnums() => [
     EnumMap("AccessibleRole", "AccessibleRole", "Default", "None", "TitleBar", "MenuBar", "ScrollBar", "Grip", "Sound", "Cursor", "Caret", "Alert", "Window", "Client", "MenuPopup", "MenuItem", "ToolTip", "Application", "Document", "Pane", "Chart", "Dialog", "Border", "Grouping", "Separator", "ToolBar", "StatusBar", "Table", "ColumnHeader", "RowHeader", "Column", "Row", "Cell", "Link", "HelpBalloon", "Character", "List", "ListItem", "Outline=Tree", "OutlineItem=TreeItem", "PageTab", "PropertyPage", "Indicator", "Graphic", "StaticText", "Text", "PushButton", "CheckButton", "RadioButton", "ComboBox", "DropList=ComboBox", "ProgressBar", "Dial", "HotkeyField", "Slider", "SpinButton", "Diagram", "Animation", "Equation", "ButtonDropDown=PushButton", "ButtonMenu=PushButton", "ButtonDropDownGrid=PushButton", "WhiteSpace", "PageTabList", "Clock", "SplitButton=PushButton", "IpAddress", "OutlineButton"),
     EnumMap("AccessibleEvents", "AccessibleEvent", "SystemSound", "SystemAlert", "SystemForeground", "SystemMenuStart", "SystemMenuEnd", "SystemMenuPopupStart", "SystemMenuPopupEnd", "SystemCaptureStart", "SystemCaptureEnd", "SystemMoveSizeStart", "SystemMoveSizeEnd", "SystemContextHelpStart", "SystemContextHelpEnd", "SystemDragDropStart", "SystemDragDropEnd", "SystemDialogStart", "SystemDialogEnd", "SystemScrollingStart", "SystemScrollingEnd", "SystemSwitchStart", "SystemSwitchEnd", "SystemMinimizeStart", "SystemMinimizeEnd", "Create", "Destroy", "Show", "Hide", "Reorder", "Focus", "Selection", "SelectionAdd", "SelectionRemove", "SelectionWithin", "StateChange", "LocationChange", "NameChange", "DescriptionChange", "ValueChange", "ParentChange", "HelpChange", "DefaultActionChange", "AcceleratorChange"),
+    EnumMap("StatusBarPanelAutoSize", "WinForms.StatusBarPanelAutoSize", "None", "Spring", "Contents"),
+    EnumMap("StatusBarPanelBorderStyle", "WinForms.StatusBarPanelBorderStyle", "None", "Raised", "Sunken"),
     EnumMap("MenuMerge", "MergeAction", "Add=Append", "MergeItems=MatchOnly", "Replace", "Remove"),
     EnumMap("AnchorStyles", "AnchorStyles", "None", "Top", "Bottom", "Left", "Right"),
     EnumMap("WebBrowserEncryptionLevel", "WinForms.WebBrowserEncryptionLevel", "Insecure", "Mixed", "Unknown", "Bit40", "Bit56", "Fortezza", "Bit128"),
@@ -2029,6 +2041,10 @@ public sealed partial class WinFormsMapping {
     => new(name, WinFormsMemberKind.Unsupported, Note: reason, Fallback: fallback);
 
   /// <summary>An enum map; a member is <c>Name</c> (same name), <c>Name=Other</c>, or <c>Name=</c> (no equivalent).</summary>
+  /// <summary>The compatibility package's StatusBarPanel enums, the translated AutoSize and BorderStyle are read as (#762).</summary>
+  private const string StatusSize = "global::Hawkynt.NativeForms.WinForms.StatusBarPanelAutoSize";
+  private const string StatusBorder = "global::Hawkynt.NativeForms.WinForms.StatusBarPanelBorderStyle";
+
   private static WinFormsEnumMap EnumMap(string source, string target, params string[] members)
     => new(source.Contains('.', StringComparison.Ordinal) ? source : Forms + source,
       target.StartsWith("System.", StringComparison.Ordinal) ? target : "Hawkynt.NativeForms." + target,

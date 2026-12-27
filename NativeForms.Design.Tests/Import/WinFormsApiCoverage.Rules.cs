@@ -77,6 +77,9 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "ContextMenu", "OnCollapse", null, "an override becomes one of `OnClosed`, its `base` call too; the argument is a `ToolStripDropDownClosedEventArgs` (#762)"),
     (Forms + "MenuItem", "OnPopup", null, "an override becomes one of `OnDropDownOpening`, its `base` call too (#762)"),
     (Forms + "MenuItem", "OnInitMenuPopup", null, "an override becomes one of `OnDropDownOpening`, which runs where Windows' WM_INITMENUPOPUP did (#762)"),
+    (Forms + "StatusBar", "OnPanelClick", null, "an override becomes one of `OnItemClicked`, its `base` call too; the strip calls it for every click on a label (#762)"),
+    (Forms + "StatusBarPanelClickEventArgs", ".ctor", null, "`new ToolStripItemClickedEventArgs(panel)`: the button, the click count and the position are not passed (#762)"),
+    (Forms + "StatusBarPanelClickEventArgs", "StatusBarPanel", null, "read as `ClickedItem`, the clicked label (#762)"),
     ("System.Drawing.Font", ".ctor", ".ctor(Font, FontStyle)", "`WithStyle`: a NativeForms font is immutable and derives a styled copy"),
     ("System.Drawing.Font", ".ctor", ".ctor(string, float, FontStyle, GraphicsUnit)", "family, point size and style kept; the unit is dropped"),
     ("System.Drawing.Font", ".ctor", ".ctor(string, float, FontStyle, GraphicsUnit, byte)", "family, point size and style kept; the unit and character set are dropped"),
@@ -386,7 +389,7 @@ internal static partial class WinFormsApiCoverage {
     _ => null,
   } : null;
 
-  /// <summary>Why a member of the removed menus is out of scope (#762), or <see langword="null"/>.</summary>
+  /// <summary>Why a member of the removed menus or status bar is out of scope (#762), or <see langword="null"/>.</summary>
   private static string? MenuOutOfScope(string name, ISymbol member) => (name, member.Name) switch {
     (Forms + "Menu", "Handle" or "CreateMenuHandle") or (Forms + "MenuItem", "MenuID")
       => "the Win32 menu handle (HMENU) and item id; the menu strip, the context menu strip and the menu item have none, each backend builds its own menus",
@@ -396,6 +399,7 @@ internal static partial class WinFormsApiCoverage {
       => "Win32 shortcut preprocessing of a menu's items; each item's `ShortcutKeys` runs it, and a form or control overrides `ProcessCmdKey` for keys of its own",
     (Forms + "Menu", ".ctor") => "the constructor of the abstract base; a project's menu derives from `MainMenu`, `ContextMenu` or `MenuItem`, which convert",
     (Forms + "Menu.MenuItemCollection", ".ctor") => "a menu creates its item collection itself; add, insert and remove items through `Items` or `DropDownItems`",
+    (Forms + "StatusBar.StatusBarPanelCollection", ".ctor") => "a status strip creates its item collection itself; add, insert and remove labels through `Items`",
     _ => null,
   };
 

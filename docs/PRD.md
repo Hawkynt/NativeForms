@@ -4750,6 +4750,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       references. The code compiles with nothing under `#if WINFORMS_ORIGINAL` and behaves
       (`WinFormsLegacyTests.Menus`); owner draw, `Select`, `BarBreak`/`Break` and a context menu's `RightToLeft`
       need toolkit capabilities and stay reported.
+- [x] The removed status bar's remaining members convert (#762): a panel that neither springs nor fits its
+      contents is a fixed-width label (its `Width`, 100 unless set, raised to `MinWidth`), `Alignment` becomes
+      `TextAlign` (which `StatusStrip` honours once set), `Panels` the strip's `Items`, `Parent` the strip,
+      `AutoSize` and `BorderStyle` in code the label's spring, size and border (read back as the compatibility
+      package's `StatusBarPanelAutoSize`/`StatusBarPanelBorderStyle`), `new StatusBarPanel()` a 100-pixel sunken
+      label, `BeginInit`/`EndInit` dropped, `StatusBarPanelClickEventArgs` the item-clicked arguments and an
+      `OnPanelClick` override one of `OnItemClicked`, which a strip now calls for every click; `MinWidth` in
+      code comes from the compatibility package (`StatusBarCompat`). The code compiles with nothing under
+      `#if WINFORMS_ORIGINAL` and behaves (`WinFormsLegacyTests.StatusBar`, `StatusStripTests`); owner-drawn
+      panels stay reported.
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus

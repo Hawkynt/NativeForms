@@ -364,6 +364,14 @@ public class StatusStrip : ToolStripBase {
 
     if (item.DisplayText.Length > 0) {
       var textRect = new Rectangle(x, bounds.Y, bounds.Right - x, bounds.Height);
+      if (item.HasTextAlign && Horizontal(item.TextAlign) is var horizontal and not 0) {
+        var free = bounds.Right - PanelPadding - x - g.MeasureText(item.DisplayText, theme.DefaultFont).Width;
+        if (free > 0) {
+          var shift = horizontal == 1 ? free / 2 : free;
+          textRect = new(x + shift, bounds.Y, textRect.Width - shift, bounds.Height);
+        }
+      }
+
       if (item is ToolStripLabel label)
         label.PaintCaption(g, theme, textRect, index == _hoverIndex, index == _pressedIndex && label.ActsAsLink);
       else
@@ -373,6 +381,13 @@ public class StatusStrip : ToolStripBase {
     if (item is ToolStripStatusLabel { BorderSides: not ToolStripStatusLabelBorderSides.None } framed)
       ToolStripRenderer.PaintBorder(g, theme, bounds, framed.BorderSides, framed.BorderStyle);
   }
+
+  /// <summary>Where an alignment puts text across: 0 at the left, 1 centred, 2 at the right.</summary>
+  private static int Horizontal(ContentAlignment alignment) => alignment switch {
+    ContentAlignment.TopCenter or ContentAlignment.MiddleCenter or ContentAlignment.BottomCenter => 1,
+    ContentAlignment.TopRight or ContentAlignment.MiddleRight or ContentAlignment.BottomRight => 2,
+    _ => 0,
+  };
 
   private int _hoverIndex = -1;
   private int _pressedIndex = -1;

@@ -2247,7 +2247,14 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   `ToolStripStatusLabel`s. `AutoSize = Spring` sets `Spring`. The default sunken border and `Raised` become a
   border on all sides. With `ShowPanels = false` (the default) the bar's `Text`, in the designer and in code,
   goes to a spring label of its own (`statusBar1Text`). `PanelClick` reaches the handler with the panel as
-  `e.ClickedItem`.
+  `e.ClickedItem`. A panel that neither springs nor fits its contents keeps a fixed width: its `Width` (100
+  unless set) raised to its `MinWidth`. `Alignment` becomes `TextAlign`, `Panels` the strip's `Items`, and
+  `Parent` the strip. In code, `AutoSize` and `BorderStyle` translate to `Spring`, `AutoSize`, `BorderSides`
+  and `BorderStyle`, reading back as the compatibility package's `StatusBarPanelAutoSize` and
+  `StatusBarPanelBorderStyle`; `new StatusBarPanel()` is a 100-pixel label with a sunken border, `BeginInit`
+  and `EndInit` go, and `new StatusBarPanelClickEventArgs(panel, …)` keeps the panel. An `OnPanelClick`
+  override becomes one of `OnItemClicked`, and `MinWidth` in code comes from the compatibility package (#762).
+  Owner-drawn panels (`Style = OwnerDraw`, `DrawItem`) stay under `#if WINFORMS_ORIGINAL` with a report entry.
 - **`DataGrid`** becomes a `DataGridView`. The table style named by `DataMember` (or the first one) is
   folded into the grid, and its column styles become text and check columns. Each column reads its
   `MappingName` from each `DataRow` or `DataRowView`, with `NullText`, `Format` and `TrueValue`/`FalseValue`.
