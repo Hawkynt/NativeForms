@@ -11,6 +11,8 @@ public sealed class PageSettings {
   private PrinterSettings? _printer;
   private PaperSize? _paper;
   private Margins _margins = new();
+  private PaperSource? _source;
+  private PrinterResolution? _resolution;
 
   /// <summary>Settings for the default printer.</summary>
   public PageSettings() { }
@@ -44,6 +46,36 @@ public sealed class PageSettings {
       _paper = value;
     }
   }
+
+  /// <summary>
+  /// The tray the paper comes from; until set, the printer's own choice (<see cref="Backends.PrinterCapabilities.DefaultPaperSource"/>,
+  /// else the first of <see cref="PrinterSettings.PaperSources"/>), read afresh each time.
+  /// </summary>
+  public PaperSource PaperSource {
+    get => _source ?? this.PrinterSettings.Capabilities?.DefaultPaperSource?.Clone() ?? this.PrinterSettings.PaperSources[0];
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      _source = value;
+    }
+  }
+
+  /// <summary>
+  /// The resolution the page prints at; until set, the printer's own (<see cref="Backends.PrinterCapabilities.DefaultResolution"/>,
+  /// else <see cref="PrinterResolutionKind.High"/>), read afresh each time. The page's lengths stay hundredths of an inch.
+  /// </summary>
+  public PrinterResolution PrinterResolution {
+    get => _resolution ?? this.PrinterSettings.Capabilities?.DefaultResolution?.Clone() ?? new(PrinterResolutionKind.High, -4, -1);
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      _resolution = value;
+    }
+  }
+
+  /// <summary>The tray the application chose, or <see langword="null"/> for the printer's.</summary>
+  internal PaperSource? ChosenPaperSource => _source;
+
+  /// <summary>The resolution the application chose, or <see langword="null"/> for the printer's.</summary>
+  internal PrinterResolution? ChosenResolution => _resolution;
 
   /// <summary>The margins around the area <see cref="PrintPageEventArgs.MarginBounds"/> describes. One inch on every side by default.</summary>
   public Margins Margins {
@@ -90,6 +122,8 @@ public sealed class PageSettings {
     _printer = _printer,
     _paper = _paper?.Clone(),
     _margins = _margins.Clone(),
+    _source = _source?.Clone(),
+    _resolution = _resolution?.Clone(),
     Landscape = this.Landscape,
     Color = this.Color,
     HardMarginX = this.HardMarginX,

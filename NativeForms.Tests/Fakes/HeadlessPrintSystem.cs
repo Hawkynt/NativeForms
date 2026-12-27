@@ -16,6 +16,11 @@ internal sealed class HeadlessPrintSystem : IPrintSystem {
 
   public PaperSize? DefaultPaperSize { get; set; } = PaperSize.FromKind(PaperKind.Letter);
 
+  /// <summary>What each printer can do, by name; a printer not in it reports nothing.</summary>
+  public Dictionary<string, PrinterCapabilities> Capabilities { get; } = [];
+
+  public PrinterCapabilities? GetCapabilities(string printerName) => this.Capabilities.GetValueOrDefault(printerName);
+
   /// <summary>The options of every print dialog shown.</summary>
   public List<PrintDialogOptions> PrintDialogs { get; } = [];
 

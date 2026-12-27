@@ -2078,6 +2078,15 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `PrintPreviewControl` (owner) and `PrintPreviewDialog` (#353) — `Zoom`/`AutoZoom`, `Columns`/`Rows`,
       `StartPage` + `StartPageChanged`; cached page recordings repainted without allocation; a two-page
       document shows two pages; `PrintPreviewTests`
+- [x] Printer capabilities (#767) — `PrinterSettings.CanDuplex`/`IsPlotter`/`LandscapeAngle`/`MaximumCopies`/
+      `SupportsColor`, `PaperSizes`/`PaperSources`/`PrinterResolutions` (quality levels first) and
+      `InstalledPrinters` as WinForms' nested collections, `CreateMeasurementGraphics`; `PageSettings.PaperSource`/
+      `PrinterResolution` travel with the job; `PaperSource`/`PaperSourceKind`, `PrinterResolution`/
+      `PrinterResolutionKind`, every `PaperKind`, `PrinterUnit`/`PrinterUnitConvert` (converted from dotnet/winforms).
+      `IPrintSystem.GetCapabilities`: `DeviceCapabilitiesW` and the `DEVMODEW` on Win32, the toolkit's defaults
+      elsewhere; `IsDirectPrintingSupported` in the compatibility package; the `DEVMODE`/`DEVNAMES` handles and
+      `MarginsConverter` are out of scope with their reason (`PrinterCapabilitiesTests`, `Win32PrintingTests`,
+      `WinFormsConversionTests`, `WinFormsMappingTests.ApiCoverage`)
 - [x] The WinForms import maps the printing components (#353) — `PrintDocument`, `PrintDialog`,
       `PageSetupDialog`, `PrintPreviewDialog`, `PrintPreviewControl` with their designer members;
       `System.Drawing.Printing` becomes `Hawkynt.NativeForms.Printing`; a `PrintPage` handler drawing with

@@ -38,13 +38,21 @@ new PrintPreviewDialog { Document = document }.ShowDialog(this);
 | `DocumentName` | `string` | `"document"` | The job's name in the printer queue. |
 | `OriginAtMargins` | `bool` | `false` | Whether a page's 0, 0 is the corner of the margins rather than of the paper; drawing is then clipped to the margins. |
 | `PrinterSettings` | `PrinterSettings` | default printer | The printer and the job: `PrinterName`, `Copies`, `Collate`, `Duplex`, `PrintRange`, `FromPage`/`ToPage`, `MinimumPage`/`MaximumPage`, `PrintToFile`/`PrintFileName`, `IsDefaultPrinter`, `IsValid`, static `InstalledPrinters`. |
-| `DefaultPageSettings` | `PageSettings` | region's paper | The layout every page starts with: `PaperSize`, `Landscape`, `Margins` (100 each), `Color`, and the read-only `Bounds`, `PrintableArea`, `HardMarginX`/`Y`. |
+| `DefaultPageSettings` | `PageSettings` | region's paper | The layout every page starts with: `PaperSize`, `Landscape`, `Margins` (100 each), `Color`, `PaperSource`, `PrinterResolution`, and the read-only `Bounds`, `PrintableArea`, `HardMarginX`/`Y`. |
 | `Print()` | method | | Prints to `PrinterSettings`' printer. Throws `InvalidPrinterException` for a printer that is not installed. |
 | `BeginPrint` / `EndPrint` | `EventHandler<PrintEventArgs>` | | Before the first page and after the last. Cancelling `BeginPrint` starts no job. `EndPrint` always comes, with `Cancel` set when the job was cancelled. |
 | `QueryPageSettings` | `EventHandler<QueryPageSettingsEventArgs>` | | Before each page, with a copy of `DefaultPageSettings` to change for that page only (a landscape page in a portrait document). |
 | `PrintPage` | `EventHandler<PrintPageEventArgs>` | | Draws a page on `Graphics` within `PageBounds`/`MarginBounds`; `HasMorePages` asks for another, `Cancel` stops the job. |
 
 Page units are hundredths of an inch, as in `System.Drawing.Printing`: `MarginBounds`, `PageBounds`, `PaperSize` and `Margins` all use them, and so does the `Graphics` a page draws on, whatever the printer's resolution. Text is measured the same way, so `Graphics.MeasureText` answers in page units.
+
+## Printer capabilities
+
+`PrinterSettings` answers what its printer can do, asking the platform each time: `CanDuplex`, `IsPlotter`, `LandscapeAngle`, `MaximumCopies`, `SupportsColor`, and the lists `PaperSizes`, `PaperSources` (trays, `PaperSourceKind`) and `PrinterResolutions` (the four quality levels `High`, `Medium`, `Low`, `Draft` first, then the printer's dots per inch, as in Windows Forms). A tray or resolution set on `PageSettings` goes with the job; until set, `PaperSource` and `PrinterResolution` read the printer's own. `PrinterSettings.InstalledPrinters` is a `PrinterSettings.StringCollection`.
+
+Win32 asks the driver (`DeviceCapabilitiesW`, the printer's `DEVMODEW` for its default tray and resolution) and writes the chosen tray and resolution into the job's `DEVMODEW`. Where a backend does not tell (GTK, macOS, no printer), the answers are the toolkit's: no duplex, colour, a 90° landscape, 999 copies, the standard paper sizes, one tray that picks itself by the paper (`FormSource`) and the quality levels alone.
+
+`CreateMeasurementGraphics` gives the `IGraphics` a `PrintPage` handler measures text with, in page units, for laying a document out before it prints. `PrinterUnitConvert` converts between hundredths of an inch (`PrinterUnit.Display`), thousandths of an inch and hundredths or tenths of a millimetre, rounding as Windows Forms does. `PaperKind` has every Win32 paper number; `PaperSize.FromKind` knows the dimensions of the sixteen common ones.
 
 `PrintAction` says where the run goes: `PrintToPrinter`, `PrintToFile` or `PrintToPreview`. As in Windows Forms the document decides which pages it prints: `PrintRange` and `FromPage`/`ToPage` come back from the dialog, and a `PrintPage` handler that honours them skips the other pages.
 
@@ -89,7 +97,8 @@ A window around a `PrintPreviewControl`, with a bar to print, zoom (Auto and 500
 
 - **`Graphics` is `IGraphics`**, not GDI+'s `Graphics`: `DrawText`, `FillRectangle(Color, …)`, `DrawLine(Color, …)` instead of brushes, pens and `DrawString`.
 - **Events are `EventHandler<T>`**: there are no `PrintPageEventHandler`-style delegate types.
-- **No `PrintController`**: the document prints through the backend, and the preview is the control's own run. `PrinterSettings` has no `PaperSizes`, `PrinterResolutions` or `CreateMeasurementGraphics`.
+- **No `PrintController`**: the document prints through the backend, and the preview is the control's own run.
+- **`CreateMeasurementGraphics` returns an `IGraphics`**, and `IsDirectPrintingSupported` (in the compatibility package) is always `false`: every page is drawn by the document. The `DEVMODE` and `DEVNAMES` handles (`GetHdevmode`, `SetHdevmode`, `GetHdevnames`, `SetHdevnames`, `PageSettings.CopyToHdevmode`) do not exist.
 - **`UseAntiAlias`** does not exist: the preview always draws anti-aliased.
 - **Help**: `ShowHelp` shows the Help button on Win32, but `HelpRequest` is not raised there yet; GTK and Cocoa have no Help button.
 - **Margins on GTK and macOS**: their page-setup dialogs have no margin fields, so margins come back as they went in, and `MinMargins` has nothing to clamp.

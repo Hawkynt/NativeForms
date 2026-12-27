@@ -22,6 +22,9 @@ public interface IPrintSystem {
   /// <summary>The default printer's paper, or <see langword="null"/> to use the region's (Letter or A4).</summary>
   PaperSize? DefaultPaperSize => null;
 
+  /// <summary>What the named printer can do, or <see langword="null"/> where the platform does not tell.</summary>
+  PrinterCapabilities? GetCapabilities(string printerName) => null;
+
   /// <summary>
   /// Shows the platform's print dialog, application-modal. Returns what the user chose, or
   /// <see langword="null"/> when they cancelled.
@@ -37,6 +40,39 @@ public interface IPrintSystem {
   /// <summary>Starts a print job on the chosen printer; the pages follow through <see cref="IPrintJob.PrintPage"/>.</summary>
   /// <exception cref="InvalidPrinterException">The printer cannot be opened.</exception>
   IPrintJob StartJob(in PrintJobOptions options);
+}
+
+/// <summary>What a printer can do, as its driver reports it: what <see cref="PrinterSettings"/> answers for it.</summary>
+public sealed class PrinterCapabilities {
+  /// <summary>Whether it prints on both sides.</summary>
+  public bool CanDuplex { get; init; }
+
+  /// <summary>Whether it is a plotter, which draws vectors and no raster images.</summary>
+  public bool IsPlotter { get; init; }
+
+  /// <summary>How many degrees landscape turns the page: 90, 270, or 0 where it has no landscape.</summary>
+  public int LandscapeAngle { get; init; } = 90;
+
+  /// <summary>The most copies it prints of one job.</summary>
+  public int MaximumCopies { get; init; } = 1;
+
+  /// <summary>Whether it prints in colour.</summary>
+  public bool SupportsColor { get; init; } = true;
+
+  /// <summary>The papers it takes.</summary>
+  public IReadOnlyList<PaperSize> PaperSizes { get; init; } = [];
+
+  /// <summary>Its trays and feeds.</summary>
+  public IReadOnlyList<PaperSource> PaperSources { get; init; } = [];
+
+  /// <summary>Its resolutions in dots per inch (<see cref="PrinterResolutionKind.Custom"/>); the quality levels come first by themselves.</summary>
+  public IReadOnlyList<PrinterResolution> Resolutions { get; init; } = [];
+
+  /// <summary>The tray it takes paper from unless told otherwise, or <see langword="null"/> for the first of <see cref="PaperSources"/>.</summary>
+  public PaperSource? DefaultPaperSource { get; init; }
+
+  /// <summary>The resolution it prints at unless told otherwise, or <see langword="null"/> for its high quality.</summary>
+  public PrinterResolution? DefaultResolution { get; init; }
 }
 
 /// <summary>One document on its way to a printer: pages in order, then <see cref="End"/>.</summary>
@@ -140,6 +176,18 @@ public readonly struct PageSetupChoice {
   /// <summary>The printer, by name, where the dialog lets the user pick one; otherwise empty.</summary>
   public string PrinterName { get; init; }
 
+  /// <summary>The tray (<see cref="PaperSource.RawKind"/>) the application chose; 0 leaves the printer's.</summary>
+  public int PaperSourceRawKind { get; init; }
+
+  /// <summary>
+  /// The resolution the application chose: dots per inch across, or a negative <see cref="PrinterResolutionKind"/>
+  /// quality level; 0 leaves the printer's.
+  /// </summary>
+  public int ResolutionX { get; init; }
+
+  /// <summary>The vertical dots per inch of a resolution <see cref="ResolutionX"/> gives in dots per inch; otherwise 0.</summary>
+  public int ResolutionY { get; init; }
+
   /// <summary>The settings' current values.</summary>
   public static PageSetupChoice From(PageSettings settings) {
     ArgumentNullException.ThrowIfNull(settings);
@@ -156,6 +204,9 @@ public readonly struct PageSetupChoice {
       MarginTop = margins.Top,
       MarginBottom = margins.Bottom,
       PrinterName = settings.PrinterSettings.PrinterName,
+      PaperSourceRawKind = settings.ChosenPaperSource?.RawKind ?? 0,
+      ResolutionX = settings.ChosenResolution is { } resolution ? resolution.Kind == PrinterResolutionKind.Custom ? resolution.X : (int)resolution.Kind : 0,
+      ResolutionY = settings.ChosenResolution is { Kind: PrinterResolutionKind.Custom } custom ? custom.Y : 0,
     };
   }
 

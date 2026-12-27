@@ -44,4 +44,30 @@ internal sealed unsafe class Win32PrintingTests {
       Assert.That(fields, Is.EqualTo(NativeMethods.DM_ORIENTATION | NativeMethods.DM_PAPERWIDTH | NativeMethods.DM_PAPERLENGTH));
     });
   }
+
+  [Test]
+  public void Given_ABinAndDotsPerInch_When_Written_Then_TheyGoIntoTheirDevmodeFields() {
+    var devMode = new byte[220];
+
+    var fields = Win32PrintSystem.WriteSourceAndResolution(devMode, NativeMethods.DM_ORIENTATION, sourceRawKind: 260, resolutionX: 600, resolutionY: 300);
+
+    Assert.Multiple(() => {
+      Assert.That(BinaryPrimitives.ReadInt16LittleEndian(devMode.AsSpan(NativeMethods.DM_OFFSET_DEFAULTSOURCE)), Is.EqualTo(260));
+      Assert.That(BinaryPrimitives.ReadInt16LittleEndian(devMode.AsSpan(NativeMethods.DM_OFFSET_PRINTQUALITY)), Is.EqualTo(600));
+      Assert.That(BinaryPrimitives.ReadInt16LittleEndian(devMode.AsSpan(NativeMethods.DM_OFFSET_YRESOLUTION)), Is.EqualTo(300));
+      Assert.That(fields, Is.EqualTo(NativeMethods.DM_ORIENTATION | NativeMethods.DM_DEFAULTSOURCE | NativeMethods.DM_PRINTQUALITY | NativeMethods.DM_YRESOLUTION));
+    });
+  }
+
+  [Test]
+  public void Given_AQualityLevelAndNoBin_When_Written_Then_OnlyThePrintQualityIsSet() {
+    var devMode = new byte[220];
+
+    var fields = Win32PrintSystem.WriteSourceAndResolution(devMode, NativeMethods.DM_YRESOLUTION, sourceRawKind: 0, resolutionX: -1, resolutionY: 0);
+
+    Assert.Multiple(() => {
+      Assert.That(BinaryPrimitives.ReadInt16LittleEndian(devMode.AsSpan(NativeMethods.DM_OFFSET_PRINTQUALITY)), Is.EqualTo(-1), "DMRES_DRAFT");
+      Assert.That(fields, Is.EqualTo(NativeMethods.DM_PRINTQUALITY), "the driver's bin stays, and a quality level has no vertical resolution");
+    });
+  }
 }

@@ -5,14 +5,14 @@ namespace Hawkynt.NativeForms.Printing;
 /// <c>System.Drawing.Printing.PrinterSettings</c>. A <see cref="PrintDialog"/> fills it in; a
 /// <see cref="PrintDocument"/> prints with it.
 /// </summary>
-public sealed class PrinterSettings {
+public sealed partial class PrinterSettings {
   private string? _name;
   private short _copies = 1;
   private int _fromPage, _toPage, _minimumPage, _maximumPage = 9999;
   private PageSettings? _defaultPageSettings;
 
   /// <summary>The printers the platform knows, by name; empty where it has no printing system.</summary>
-  public static IReadOnlyList<string> InstalledPrinters => Application.Current?.Printing?.InstalledPrinters ?? [];
+  public static StringCollection InstalledPrinters => new([.. Application.Current?.Printing?.InstalledPrinters ?? []]);
 
   /// <summary>The printer, by name; the platform's default printer until set (empty when there is none).</summary>
   public string PrinterName {
@@ -30,7 +30,7 @@ public sealed class PrinterSettings {
   public bool IsValid {
     get {
       var name = this.PrinterName;
-      foreach (var printer in InstalledPrinters)
+      foreach (var printer in Application.Current?.Printing?.InstalledPrinters ?? [])
         if (printer == name)
           return true;
 
