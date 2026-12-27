@@ -655,7 +655,7 @@ public class TabControl : OwnerDrawnControl {
     this.PlaceAdoptedPage(page);
   }
 
-  /// <summary>Called by <see cref="TabPageCollection.Add"/> after the page joined the list.</summary>
+  /// <summary>Called by <see cref="TabPageCollection.Add(TabPage)"/> after the page joined the list.</summary>
   internal void OnPageAdded(TabPage page) {
     this.OnPageAdopted(page, place: false);
     this.Controls.Add(page);
@@ -665,7 +665,7 @@ public class TabControl : OwnerDrawnControl {
   }
 
   /// <summary>Selection and geometry bookkeeping for a page that just joined <see cref="TabPages"/> —
-  /// shared by <see cref="TabPageCollection.Add"/> and the designer-style
+  /// shared by <see cref="TabPageCollection.Add(TabPage)"/> and the designer-style
   /// <c>Controls.Add(tabPage)</c> route.</summary>
   private void OnPageAdopted(TabPage page, bool place = true) {
     if (_selectedIndex < 0)
