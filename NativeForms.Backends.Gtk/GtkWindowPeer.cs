@@ -252,6 +252,15 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   }
 
   /// <inheritdoc />
+  /// <remarks>Mapped with <c>gtk_window_set_focus_on_map(FALSE)</c>, which the window manager honours; later
+  /// showings take the focus again.</remarks>
+  public void ShowWithoutActivation() {
+    NativeMethods.gtk_window_set_focus_on_map(_widget, 0);
+    this.Show();
+    NativeMethods.gtk_window_set_focus_on_map(_widget, 1);
+  }
+
+  /// <inheritdoc />
   public void SetBorderStyle(FormBorderStyle borderStyle) {
     _borderStyle = borderStyle;
     NativeMethods.gtk_window_set_resizable(_widget, Bool(borderStyle == FormBorderStyle.Sizable));

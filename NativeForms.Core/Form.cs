@@ -325,7 +325,17 @@ public partial class Form : Control {
         if (ReferenceEquals(owner, this))
           throw new ArgumentException("A form cannot own itself, directly or through its owners.", nameof(value));
 
+      var previous = field;
       field = value;
+      if (previous is not null && _ownedForms.Get(previous) is { } left)
+        left.Remove(this);
+      if (value is not null) {
+        var owned = _ownedForms.Get(value);
+        if (owned is null)
+          _ownedForms.Set(value, owned = []);
+        owned.Add(this);
+      }
+
       _window?.SetOwner(value?.WindowPeer);
     }
   }
@@ -376,6 +386,44 @@ public partial class Form : Control {
   private void CenterIn(Rectangle area) {
     var size = this.Size;
     this.Location = new(area.X + (area.Width - size.Width) / 2, area.Y + (area.Height - size.Height) / 2);
+  }
+
+  /// <summary>The forms owned by this one, in sparse slots: most forms own none.</summary>
+  private static readonly AttachedProperty<List<Form>?> _ownedForms = new();
+
+  /// <summary>The forms whose <see cref="Owner"/> is this one, in the order they got it.</summary>
+  [DesignerBrowsable(false)]
+  public Form[] OwnedForms => _ownedForms.Get(this) is { Count: > 0 } owned ? [.. owned] : [];
+
+  /// <summary>Makes this form the owner of <paramref name="ownedForm"/>, as assigning its <see cref="Owner"/> does.</summary>
+  /// <exception cref="ArgumentException">The ownership would form a cycle.</exception>
+  public void AddOwnedForm(Form? ownedForm) {
+    if (ownedForm is not null)
+      ownedForm.Owner = this;
+  }
+
+  /// <summary>Releases <paramref name="ownedForm"/> when this form owns it; any other form is left as it is.</summary>
+  public void RemoveOwnedForm(Form? ownedForm) {
+    if (ownedForm is not null && ReferenceEquals(ownedForm.Owner, this))
+      ownedForm.Owner = null;
+  }
+
+  /// <summary>Whether the form runs as a dialog now, inside <see cref="ShowDialog(IWin32Window?)"/>.</summary>
+  [DesignerBrowsable(false)]
+  public bool Modal => _modal;
+
+  /// <summary>
+  /// Whether showing the form leaves the keyboard with the window that has it, as a notification or a tool
+  /// window does: override to return <see langword="true"/>. Win32 shows the window with <c>SW_SHOWNOACTIVATE</c>,
+  /// GTK maps it without the focus, Cocoa orders it front without making it key.
+  /// </summary>
+  protected virtual bool ShowWithoutActivation => false;
+
+  private void ShowWindow(IWindowPeer window) {
+    if (this.ShowWithoutActivation)
+      window.ShowWithoutActivation();
+    else
+      window.Show();
   }
 
   /// <summary>Keeps the window above all normal windows.</summary>
@@ -1222,7 +1270,7 @@ public partial class Form : Control {
     }
 
     if (_window is { } window) {
-      window.Show();
+      this.ShowWindow(window);
       return;
     }
 
@@ -1310,7 +1358,7 @@ public partial class Form : Control {
     this.ApplyStartPosition(backend, owner: null);
     var window = this.RealizeAsWindow(backend);
     this.RaiseLoad(backend);
-    window.Show();
+    this.ShowWindow(window);
     this.ApplyInitialFocus();
     this.ScheduleShown(window, backend);
     return window;

@@ -191,6 +191,10 @@ public interface IWindowPeer : IContainerPeer {
   /// </summary>
   void RunModal(IWindowPeer? owner);
 
+  /// <summary>Shows the window as <see cref="Show"/> does, but leaves the keyboard focus with the window that has
+  /// it (<see cref="Form"/>'s <c>ShowWithoutActivation</c>).</summary>
+  void ShowWithoutActivation() => this.Show();
+
   /// <summary>
   /// Closes the window as the native close button would: <see cref="Closed"/> is raised, and a
   /// modal loop started by <see cref="RunModal"/> ends.

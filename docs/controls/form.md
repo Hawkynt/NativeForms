@@ -239,7 +239,9 @@ Properties:
 | `MdiParent` | `Form?` | `null` | The MDI container this form is a child of; the form waits hidden for `Show()`. Throws `ArgumentException` for a form that is no container |
 | `MinimizeBox` / `MaximizeBox` | `bool` | `true` | Caption buttons; advisory on GTK (the window manager owns the caption) |
 | `MinimumSize` / `MaximumSize` | `Size` | `Size.Empty` | Resize limits; a zero component leaves that axis unconstrained; assigning clamps the current size |
+| `Modal` | `bool` (get) | `false` | Whether the form runs as a dialog now, inside `ShowDialog` |
 | `Owner` | `Form?` | `null` | The form this one stays above; can change while shown. Throws `ArgumentException` on self-ownership or a cycle |
+| `OwnedForms` | `Form[]` (get) | empty | The forms whose `Owner` is this one, in the order they got it |
 | `WindowPeer` | `IWindowPeer?` | `null` | The native window peer once the form is shown (read-only) |
 | `Opacity` | `double` | `1.0` | Overall opacity, clamped to 0…1; compositor-dependent on Linux |
 | `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the client area runs from the right: children (and the containers inside, which follow) are placed mirrored, so a control docked or anchored left sits at the right; logical `Bounds` stay as set. Without it only the text direction changes. See [right-to-left layout](control.md#right-to-left) |
@@ -284,6 +286,8 @@ Methods:
 | `PerformAutoScale()` | Scales the form and its controls by `AutoScaleFactor` now and adopts the current dimensions. Runs by itself before the form is first realized; call it after adding a designed control tree at run time |
 | `SetDesktopLocation(x, y)` / `SetDesktopBounds(x, y, width, height)` | Places the form in its screen's working area |
 | `CenterToScreen()` / `CenterToParent()` | `protected`: centers the form in its screen's working area / over its `Owner` (without one, the working area) |
+| `AddOwnedForm(Form?)` / `RemoveOwnedForm(Form?)` | Sets this form as the other's `Owner` / clears it when this form is the owner |
+| `ShowWithoutActivation` | `protected virtual bool`, `false`: override to `true` and the window shows without taking the focus (Win32 `SW_SHOWNOACTIVATE`, GTK `gtk_window_set_focus_on_map`, Cocoa `orderFront:`) |
 | `OnLoad` / `OnShown` / `OnActivated` / `OnDeactivate` / `OnFormClosing` / `OnFormClosed` / `OnResize` / `OnSizeChanged` | `protected virtual` raisers for subclasses, one per event above |
 | `SetIcon(int, int, ReadOnlySpan<int>)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels |
 | `Show()` | Shows the form modelessly and returns immediately. Throws without a running message loop |

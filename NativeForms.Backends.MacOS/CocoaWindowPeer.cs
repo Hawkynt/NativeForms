@@ -320,12 +320,18 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
     CocoaNative.CFRelease(title);
   }
 
-  public void SetVisible(bool visible) {
+  public void SetVisible(bool visible) => this.SetVisible(visible, activate: true);
+
+  /// <inheritdoc/>
+  /// <remarks><c>orderFront:</c> instead of <c>makeKeyAndOrderFront:</c>: the window comes up without becoming key.</remarks>
+  public void ShowWithoutActivation() => this.SetVisible(true, activate: false);
+
+  private void SetVisible(bool visible, bool activate) {
     if (_window == 0)
       return;
 
     if (visible) {
-      CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("makeKeyAndOrderFront:"), 0);
+      CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName(activate ? "makeKeyAndOrderFront:" : "orderFront:"), 0);
       if (_whenShown is { } action) {
         _whenShown = null;
         action();

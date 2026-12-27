@@ -188,6 +188,12 @@ internal static partial class NativeMethods {
   /// <summary>Activates and shows the window at its current size and position.</summary>
   internal const int SW_SHOW = 5;
 
+  /// <summary>Shows the window in its most recent size and position without activating it.</summary>
+  internal const int SW_SHOWNOACTIVATE = 4;
+
+  /// <summary>Shows the window minimized without activating it.</summary>
+  internal const int SW_SHOWMINNOACTIVE = 7;
+
   /// <summary>Minimizes the window.</summary>
   internal const int SW_MINIMIZE = 6;
 

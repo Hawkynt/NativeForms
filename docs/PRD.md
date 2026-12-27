@@ -3961,6 +3961,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `IsInputKey`, `ProcessDialogKey` up the chain, then menu shortcuts and its own navigation, as WinForms orders
         them; where the chain runs (owner-drawn controls, `TextBox`, radio buttons) on every backend, documented for
         native widgets that keep their keys (`ProcessCmdKeyTests`, `WinFormsKeyPreprocessingTests`).
+  - [x] `Form` ownership and activation: `OwnedForms` (sparse slots, kept by the `Owner` setter), `AddOwnedForm`,
+        `RemoveOwnedForm`, `Modal`, and the overridable `ShowWithoutActivation` through
+        `IWindowPeer.ShowWithoutActivation` (Win32 `SW_SHOWNOACTIVATE`, GTK `gtk_window_set_focus_on_map`, Cocoa
+        `orderFront:`; `Show` by default) (`FormOwnedFormsTests`, `WinFormsFormOwnershipTests`).
   - [x] `OnPaintBackground(PaintEventArgs)` on `OwnerDrawnControl`: the base fills `BackColor` and the background
         image; `Panel`, `Label`, `LinkLabel`, `CheckBox`, `RadioButton`, `GroupBox` and `ListView` paint theirs
         through it. The importer keeps a converted override and, as WinForms paints the background first, has the

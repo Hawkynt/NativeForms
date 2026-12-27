@@ -933,6 +933,14 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
 
   public void Show() => this.Shown = true;
 
+  /// <summary>Whether the window was shown without taking the focus.</summary>
+  public bool ShownWithoutActivation { get; private set; }
+
+  public void ShowWithoutActivation() {
+    this.Shown = true;
+    this.ShownWithoutActivation = true;
+  }
+
   /// <summary>How many times the core asked the window to come to the front.</summary>
   public int ActivateCount { get; private set; }
 
