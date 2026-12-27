@@ -1927,6 +1927,11 @@ strategy (may differ per platform; note exceptions inline).
       presentation options), native per backend where the platform has the option and run by the core
       inside the dialog where it has not; dialogs are components in the designer's tray. Per-backend
       matrix in [backends.md](backends.md#common-dialog-options); `DialogOptionsTests`
+  - [x] The members WinForms code calls on the dialogs (#769): `Reset()` on every dialog, a project's own
+        `CommonDialog` through `RunDialog(nint)` with the owner's native handle, `FileDialog.FileNames` on the base,
+        `SafeFileName(s)`, `OpenFile()` (open and save), `ClientGuid` and `CustomPlaces` (Win32 shell dialog, GTK
+        shortcut folders), `ColorDialog.CustomColors` (Win32); the Win32 hook procedures, `Instance`, `Options` and
+        the `Events` keys out of scope with their reason (`CommonDialogMembersTests`, `WinFormsCommonDialogTests`)
 - [x] `TaskDialog` (#589): the Windows Forms API — `ShowDialog(page)` / `ShowDialog(owner, page)`,
       `TaskDialogPage` with caption, heading, text, icon (standard, shield bars, image), standard and
       custom buttons or command links, default button, radio buttons, verification box, expander,

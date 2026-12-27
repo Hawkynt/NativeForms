@@ -78,7 +78,7 @@ internal sealed class DialogTests {
     Assert.Multiple(() => {
       Assert.That(result, Is.EqualTo(DialogResult.Cancel));
       Assert.That(dialog.FileName, Is.EqualTo("before.txt"));
-      Assert.That(dialog.FileNames, Is.Empty);
+      Assert.That(dialog.FileNames, Is.EqualTo(new[] { "before.txt" }), "FileNames follows FileName, as in WinForms");
     });
   }
 

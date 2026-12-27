@@ -356,6 +356,12 @@ internal static partial class WinFormsApiCoverage {
       return "a NativeForms image list has no stream object: the designer's `ImageStream` resource becomes the list's images";
     if (name == Forms + "PaintEventArgs" && member is IMethodSymbol { Name: "Dispose", Parameters.Length: 1 })
       return "the disposer a derived arguments class overrides; NativeForms' PaintEventArgs is sealed and borrows its graphics, so `Dispose()` is all there is";
+    if (name is Forms + "CommonDialog" or Forms + "FileDialog" or Forms + "ColorDialog" or Forms + "FontDialog" && member.Name is "HookProc" or "OwnerWndProc")
+      return "the Win32 hook procedure of a common dialog's window; a NativeForms dialog raises HelpRequest, FileOk and Apply itself";
+    if (name is Forms + "FileDialog" or Forms + "ColorDialog" or Forms + "FontDialog" && member.Name is "Instance" or "Options")
+      return "the module handle and the OFN_/CC_/CF_ flags of a Win32 common dialog structure; each backend builds its own dialog from the dialog's properties";
+    if (name is Forms + "FileDialog" or Forms + "FontDialog" && member.Name is "EventFileOk" or "EventApply")
+      return "the key of an event in Component.Events; a NativeForms dialog keeps FileOk and Apply as events of their own: subscribe to them, or override OnFileOk";
     if (name == Forms + "Application" && member.Name is "OleRequired")
       return "COM OLE initialization of the UI thread; no backend needs it";
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes)

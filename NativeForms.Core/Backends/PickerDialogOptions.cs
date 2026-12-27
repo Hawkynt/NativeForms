@@ -40,6 +40,12 @@ public readonly struct ColorDialogOptions {
   /// <summary>Called when the user presses the Help button <see cref="ColorDialogFlags.ShowHelp"/> asked for.</summary>
   public Action? HelpRequested { get; init; }
 
+  /// <summary>
+  /// The 16 custom colour slots as <c>0x00BBGGRR</c> values (<see cref="ColorDialog.CustomColors"/>): the dialog opens
+  /// with them, and a backend that offers them writes the user's back into the array. Null where none are kept.
+  /// </summary>
+  public int[]? CustomColors { get; init; }
+
   /// <summary>Whether <paramref name="flag"/> is set in <see cref="Flags"/>.</summary>
   public bool Has(ColorDialogFlags flag) => (this.Flags & flag) == flag;
 }

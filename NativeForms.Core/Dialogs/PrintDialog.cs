@@ -88,12 +88,15 @@ public sealed class PrintDialog : CommonDialog {
   }
 
   /// <summary>Restores every option to its default and forgets the document and settings.</summary>
-  public void Reset() {
+  public override void Reset() {
     _flags = PrintDialogFlags.AllowPrintToFile | PrintDialogFlags.ShowNetwork;
     _document = null;
     _printerSettings = null;
     this.PrintToFile = false;
   }
+
+  /// <inheritdoc/>
+  protected override bool RunDialog(nint hwndOwner) => this.RunOnBackend();
 
   /// <inheritdoc/>
   private protected override DialogResult RunDialog(IPlatformBackend backend) {

@@ -87,6 +87,12 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// <summary>Whether the user presses the Help button (when there is one) each time a dialog opens.</summary>
   public bool PressesHelp { get; set; }
 
+  /// <summary>The custom colours the most recent colour dialog opened with.</summary>
+  public int[]? SeededCustomColors { get; private set; }
+
+  /// <summary>The custom colours the user leaves in the colour dialog, written into its slots; null leaves them.</summary>
+  public int[]? CustomColorsAnswer { get; set; }
+
   /// <summary>The options of the most recent <see cref="ShowColorDialog(in ColorDialogOptions)"/> call.</summary>
   public ColorDialogOptions? LastColorDialog { get; private set; }
 
@@ -223,6 +229,9 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public Color? ShowColorDialog(in ColorDialogOptions options) {
     this.LastColorDialog = options;
+    this.SeededCustomColors = options.CustomColors is { } seed ? (int[])seed.Clone() : null;
+    if (options.CustomColors is { } custom && this.CustomColorsAnswer is { } answer)
+      answer.AsSpan(0, Math.Min(answer.Length, custom.Length)).CopyTo(custom);
     if (this.PressesHelp)
       options.HelpRequested?.Invoke();
 

@@ -111,13 +111,16 @@ public sealed class PageSetupDialog : CommonDialog {
   }
 
   /// <summary>Restores every option to its default and forgets the document and settings.</summary>
-  public void Reset() {
+  public override void Reset() {
     _flags = _Defaults;
     _document = null;
     _pageSettings = null;
     _printerSettings = null;
     _minMargins = null;
   }
+
+  /// <inheritdoc/>
+  protected override bool RunDialog(nint hwndOwner) => this.RunOnBackend();
 
   /// <inheritdoc/>
   /// <exception cref="ArgumentException">Neither <see cref="Document"/> nor <see cref="PageSettings"/> is set.</exception>

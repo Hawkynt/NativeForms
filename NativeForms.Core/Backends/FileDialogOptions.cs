@@ -136,6 +136,12 @@ public readonly struct FileDialogOptions {
   /// <summary>The extension, without a dot, a backend that adds extensions itself appends; may be null or empty.</summary>
   public string? DefaultExtension { get; init; }
 
+  /// <summary>The identity the platform keeps the dialog's state under (<see cref="FileDialog.ClientGuid"/>), or null to share the application's.</summary>
+  public Guid? ClientGuid { get; init; }
+
+  /// <summary>The places to add to the dialog's navigation pane (<see cref="FileDialog.CustomPlaces"/>), or null for none.</summary>
+  public FileDialogCustomPlace[]? CustomPlaces { get; init; }
+
   /// <summary>The folder a folder dialog's tree is rooted at (the legacy Win32 browser), or null for the desktop.</summary>
   public string? RootFolder { get; init; }
 
