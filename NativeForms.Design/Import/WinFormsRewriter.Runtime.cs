@@ -116,19 +116,22 @@ internal sealed partial class WinFormsRewriter {
       if (model.GetTypeInfo(graphics).Type?.ToDisplayString() != DrawingGraphics)
         continue;
 
-      // A handler's own e.Graphics already is the toolkit's surface: hand it on as it is.
-      var surface = graphics is MemberAccessExpressionSyntax access && IsSurface(model, access)
-        ? ((ExpressionSyntax)base.VisitMemberAccessExpression(access)!).WithTriviaFrom(arguments[i].Expression)
-        : Surface(arguments[i].Expression);
-      arguments = arguments.Replace(arguments[i], arguments[i].WithExpression(surface));
+      arguments = arguments.Replace(arguments[i], arguments[i].WithExpression(this.SurfaceOf(graphics, arguments[i].Expression)));
     }
     return result.WithArgumentList(visited.WithArguments(arguments));
+  }
 
-    static ExpressionSyntax Surface(ExpressionSyntax graphics) {
-      var receiver = graphics.WithoutTrivia();
-      var text = receiver is IdentifierNameSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax ? $"{receiver}" : $"({receiver})";
-      return ParseExpression(text + ".Surface").WithTriviaFrom(graphics);
-    }
+  /// <summary>
+  /// The toolkit surface of a GDI+ <c>Graphics</c> argument in converted drawing code: a handler's own
+  /// <c>e.Graphics</c> as it is, any other Graphics (<paramref name="converted"/>, the package's) by its <c>Surface</c>.
+  /// </summary>
+  private ExpressionSyntax SurfaceOf(ExpressionSyntax original, ExpressionSyntax converted) {
+    if (original is MemberAccessExpressionSyntax access && IsSurface(model, access))
+      return ((ExpressionSyntax)base.VisitMemberAccessExpression(access)!).WithTriviaFrom(converted);
+
+    var receiver = converted.WithoutTrivia();
+    var text = receiver is IdentifierNameSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax ? $"{receiver}" : $"({receiver})";
+    return ParseExpression(text + ".Surface").WithTriviaFrom(converted);
   }
 
   // ControlStyles the toolkit's canvas always has: it paints through OnPaint, double-buffered, and repaints when resized.
@@ -184,6 +187,22 @@ internal sealed partial class WinFormsRewriter {
     this.Record(node, name, "Pass the arguments to the NativeForms generic overload; each is evaluated at the call.");
     var receiver = node.Expression is MemberAccessExpressionSyntax access ? this.Visit(access.Expression) + "." : "";
     return ParseExpression($"{receiver}{name}({string.Join(", ", arguments)})").WithTriviaFrom(node);
+  }
+
+  /// <summary>
+  /// <c>ImageList.Draw(g, …)</c> in converted drawing code with the package's Graphics handed in as its surface, and a
+  /// handler's <c>e.Graphics</c> as it is: the toolkit's list paints on an <c>IGraphics</c> (#765). <see langword="null"/>
+  /// for any other call, and outside drawing code, where <c>e.Graphics</c> already is the surface.
+  /// </summary>
+  private InvocationExpressionSyntax? ImageListDraw(InvocationExpressionSyntax node, InvocationExpressionSyntax visited) {
+    if (!_drawing || model.GetSymbolInfo(node).Symbol is not IMethodSymbol { Name: "Draw", ContainingType: var owner, Parameters: [{ Type: var first }, ..] }
+        || owner.ToDisplayString() != Forms + ".ImageList" || first.ToDisplayString() != DrawingGraphics
+        || node.ArgumentList.Arguments is not [var graphics, ..] || visited.ArgumentList.Arguments is not [var converted, ..])
+      return null;
+
+    var arguments = visited.ArgumentList.Arguments;
+    return visited.WithArgumentList(visited.ArgumentList.WithArguments(
+      arguments.Replace(converted, converted.WithExpression(this.SurfaceOf(graphics.Expression, converted.Expression)))));
   }
 
   /// <summary>A type as the converted code names it.</summary>

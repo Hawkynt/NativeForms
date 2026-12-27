@@ -1640,6 +1640,9 @@ strategy (may differ per platform; note exceptions inline).
         replacing repaints the controls drawing from the list; `Contains`/`IndexOf`/`Remove` of an image throw
         as in WinForms. Code-behind using them converts unguarded (`ImageListImagesTests`, runtime sample
         `ImageLists.cs`)
+  - [x] `ImageList.Draw(g, Point, index)`, `Draw(g, x, y, index)` and `Draw(g, x, y, width, height, index)` paint an
+        entry as WinForms code does; converted GDI+ drawing code hands in its `Graphics`' surface (#765,
+        `ImageListDrawTests`, runtime sample `ImageListDraw.cs`)
   - [x] `TransparentColor` and `ColorDepth` (#463): an opaque pixel of the transparent colour realizes
         transparent, and depths below 32 bits reduce an entry when it is realized (alpha as a mask, 5 bits
         per channel, the six-level cube, the 16 standard colours); the stored pixels stay as added, so

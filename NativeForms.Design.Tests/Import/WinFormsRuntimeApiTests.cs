@@ -221,6 +221,27 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void Image_list_drawing_in_drawing_code_takes_the_surface() {
+    var code = Converts("""
+          label.Text = "";
+      """, """
+          ImageList icons = new ImageList();
+          void Framed(object sender, PaintEventArgs e) {
+            e.Graphics.DrawRectangle(Pens.Gray, 0, 0, 20, 20);
+            icons.Draw(e.Graphics, 2, 2, 16, 16, 0);
+            var g = e.Graphics;
+            icons.Draw(g, new Point(1, 1), 0);
+          }
+          void Plain(object sender, PaintEventArgs e) => icons.Draw(e.Graphics, 0, 0, 0);
+      """);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("icons.Draw(e.Graphics, 2, 2, 16, 16, 0)"), code);
+      Assert.That(code, Does.Contain("icons.Draw(g.Surface, new Point(1, 1), 0)"), code);
+      Assert.That(code, Does.Contain("=> icons.Draw(e.Graphics, 0, 0, 0)"), code);
+    });
+  }
+
+  [Test]
   public void Program_startup_converts_unguarded() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Program.cs"] = """

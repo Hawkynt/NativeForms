@@ -579,6 +579,33 @@ public sealed partial class ImageList : Component {
     }
   }
 
+  /// <summary>Draws image <paramref name="index"/> at <paramref name="pt"/> in <see cref="ImageSize"/>, as WinForms.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not an image's.</exception>
+  /// <exception cref="InvalidOperationException">No platform backend is running or registered to make the image.</exception>
+  public void Draw(IGraphics g, Point pt, int index) => this.Draw(g, pt.X, pt.Y, index);
+
+  /// <summary>Draws image <paramref name="index"/> at (<paramref name="x"/>, <paramref name="y"/>) in <see cref="ImageSize"/>, as WinForms.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not an image's.</exception>
+  /// <exception cref="InvalidOperationException">No platform backend is running or registered to make the image.</exception>
+  public void Draw(IGraphics g, int x, int y, int index) => this.Draw(g, x, y, this.ImageSize.Width, this.ImageSize.Height, index);
+
+  /// <summary>
+  /// Draws image <paramref name="index"/> into the rectangle at (<paramref name="x"/>, <paramref name="y"/>) of
+  /// <paramref name="width"/> by <paramref name="height"/>, as WinForms: the variant that suits the size best,
+  /// a template image in the theme's text colour.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="g"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not an image's.</exception>
+  /// <exception cref="InvalidOperationException">No platform backend is running or registered to make the image.</exception>
+  public void Draw(IGraphics g, int x, int y, int width, int height, int index) {
+    ArgumentNullException.ThrowIfNull(g);
+    ArgumentOutOfRangeException.ThrowIfNegative(index);
+    ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, this.Count);
+    var backend = Application.Current ?? _backend ?? BackendRegistry.TryResolve()
+        ?? throw new InvalidOperationException("Drawing an image needs a platform backend; none is running or registered.");
+    this.Draw(g, backend, Application.ThemeFor(backend), index, new Rectangle(x, y, width, height));
+  }
+
   /// <summary>
   /// Draws entry <paramref name="index"/> into <paramref name="bounds"/>: the variant whose size is
   /// closest to the bounds (unscaled when one matches), tinted for <paramref name="state"/> when it is a
@@ -587,7 +614,7 @@ public sealed partial class ImageList : Component {
   internal void Draw(IGraphics g, IPlatformBackend backend, ITheme theme, int index, Rectangle bounds, ImageDrawState state = ImageDrawState.Normal)
       => IconPlacement.Draw(g, this.GetImage(index, backend, IconPlacement.DeviceSize(g, bounds.Size), theme, state), bounds, this.Scaling);
 
-  /// <summary>The image <see cref="Draw"/> would paint.</summary>
+  /// <summary>The image <see cref="Draw(IGraphics, IPlatformBackend, ITheme, int, Rectangle, ImageDrawState)"/> would paint.</summary>
   internal IImage GetImage(int index, IPlatformBackend backend, Size target, ITheme theme, ImageDrawState state) {
     var image = this.GetImage(index, backend, target);
     if (!_templates[index] || _animated[index] is not null)
