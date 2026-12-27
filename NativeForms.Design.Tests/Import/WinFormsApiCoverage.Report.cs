@@ -235,7 +235,7 @@ internal static partial class WinFormsApiCoverage {
     if (derivedUses > 0)
       text.Append(CultureInfo.InvariantCulture, $"\nThe mapped uses include {Count(derivedUses)} of members missing on their declaring type's counterpart, used through a derived type whose counterpart has them (`Control.ClientSize` on a `UserControl`).\n");
     if (callUses > 0)
-      text.Append(CultureInfo.InvariantCulture, $"\nThe rewritten uses include {Count(callUses)} of properties that are not mapped, read to call a method a mapping row rewrites (`ToolBar.Buttons.Add`).\n");
+      text.Append(CultureInfo.InvariantCulture, $"\nThe rewritten uses include {Count(callUses)} of properties that are not mapped, read to call a method a mapping row rewrites (`DataGrid.TableStyles.Add`).\n");
     if (weights.TryGetValue(string.Empty, out var unlisted))
       text.Append(CultureInfo.InvariantCulture, $"\n{Count(unlisted.Count)} uses bind to members this report does not list.\n");
 

@@ -82,6 +82,9 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "StatusBarPanelClickEventArgs", ".ctor", null, "`new ToolStripItemClickedEventArgs(panel)`: the button, the click count and the position are not passed (#762)"),
     (Forms + "StatusBarPanelClickEventArgs", "StatusBarPanel", null, "read as `ClickedItem`, the clicked label (#762)"),
     (Forms + "MenuItem", "OnSelect", null, "an override becomes one of `OnHighlighted`, its `base` call too (#762)"),
+    (Forms + "ToolBar", "OnButtonClick", null, "an override becomes one of `OnItemClicked`, its `base` call too; the strip calls it for every click on an item (#762)"),
+    (Forms + "ToolBarButtonClickEventArgs", ".ctor", null, "`new ToolStripItemClickedEventArgs(button)` (#762)"),
+    (Forms + "ToolBarButtonClickEventArgs", "Button", null, "read as `ClickedItem`, the clicked item (#762)"),
     ("System.Drawing.Font", ".ctor", ".ctor(Font, FontStyle)", "`WithStyle`: a NativeForms font is immutable and derives a styled copy"),
     ("System.Drawing.Font", ".ctor", ".ctor(string, float, FontStyle, GraphicsUnit)", "family, point size and style kept; the unit is dropped"),
     ("System.Drawing.Font", ".ctor", ".ctor(string, float, FontStyle, GraphicsUnit, byte)", "family, point size and style kept; the unit and character set are dropped"),
@@ -395,7 +398,7 @@ internal static partial class WinFormsApiCoverage {
     _ => null,
   } : null;
 
-  /// <summary>Why a member of the removed menus or status bar is out of scope (#762), or <see langword="null"/>.</summary>
+  /// <summary>Why a member of the removed menus, status bar or tool bar is out of scope (#762), or <see langword="null"/>.</summary>
   private static string? MenuOutOfScope(string name, ISymbol member) => (name, member.Name) switch {
     (Forms + "Menu", "Handle" or "CreateMenuHandle") or (Forms + "MenuItem", "MenuID")
       => "the Win32 menu handle (HMENU) and item id; the menu strip, the context menu strip and the menu item have none, each backend builds its own menus",
@@ -406,6 +409,7 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "Menu", ".ctor") => "the constructor of the abstract base; a project's menu derives from `MainMenu`, `ContextMenu` or `MenuItem`, which convert",
     (Forms + "Menu.MenuItemCollection", ".ctor") => "a menu creates its item collection itself; add, insert and remove items through `Items` or `DropDownItems`",
     (Forms + "StatusBar.StatusBarPanelCollection", ".ctor") => "a status strip creates its item collection itself; add, insert and remove labels through `Items`",
+    (Forms + "ToolBar.ToolBarButtonCollection", ".ctor") => "a tool strip creates its item collection itself; add, insert and remove items through `Items`",
     _ => null,
   };
 

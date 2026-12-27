@@ -155,6 +155,7 @@ internal static partial class WinFormsMappingValidator {
     ("ObjectCollection", "ObservableList"), // A grid combo column's Items: Add, AddRange, Insert, Remove, Clear and the indexer carry over.
     ("ContainerControl", "Control"), // ErrorProvider.ContainerControl: the form or user control the designer assigns is a Control (#769).
     ("StatusBarPanelCollection", "ToolStripItemCollection"), // StatusBar.Panels: the panels are the status strip's labels (#762).
+    ("ToolBarButtonCollection", "ToolStripItemCollection"), // ToolBar.Buttons: the buttons are the tool strip's items (#762).
   ];
 
   public static IReadOnlyList<string> Validate(WinFormsMapping mapping, DesignerCatalog catalog, WinFormsReference reference) {

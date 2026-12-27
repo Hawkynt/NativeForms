@@ -4856,6 +4856,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       convert (#762) onto the menu capabilities of §7.6: `Select` is `Highlighted`, `PerformSelect` `PerformHighlight`,
       an `OnSelect` override `OnHighlighted`, the rest keeps its name (`WinFormsLegacyTests.MenuDrawing`, which opens the
       converted menu on the headless backend).
+- [x] The removed tool bar's remaining members convert (#762): without `TextAlign = Right` a button with an image
+      and text stacks them (`ImageAboveText`), `ButtonSize` sizes every button but the separators, `Buttons`
+      becomes `Items`, `ImageSize` the `ImageScalingSize`, a button's `Rectangle` its `Bounds` and `Parent` the
+      strip, `Style` in code reads the item's kind and toggles `CheckOnClick`, `ToolBarButtonClickEventArgs` the
+      item-clicked arguments and an `OnButtonClick` override one of `OnItemClicked`; `AutoSizeChanged` maps, and
+      `Appearance`, `TextAlign`, `ButtonSize` and the `ToolBarAppearance`/`ToolBarTextAlign`/`ToolBarButtonStyle`
+      enums come from the compatibility package (`ToolBarCompat`). The code compiles with nothing under
+      `#if WINFORMS_ORIGINAL` and behaves (`WinFormsLegacyTests.ToolBar`); the bar's `BorderStyle` and an
+      `OnButtonDropDown` override need toolkit capabilities and stay reported.
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus

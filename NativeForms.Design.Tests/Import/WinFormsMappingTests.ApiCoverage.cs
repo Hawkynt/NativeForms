@@ -443,31 +443,31 @@ internal sealed partial class WinFormsMappingTests {
 
   [Test]
   public void Given_APropertyReadToCallAMethodAMappingRowRewrites_Then_ThatUseIsRewritten() {
-    // ToolBar.Buttons is missing on the tool strip that stands for a tool bar; Buttons.Add has a mapping row (#468).
+    // DataGrid.TableStyles is not mapped onto the grid that stands for a data grid; TableStyles.Add has a mapping row (#468).
     const string source = """
       using System.Windows.Forms;
 
-      class Bar {
-        readonly ToolBar bar = new();
+      class Grid {
+        readonly DataGrid grid = new();
 
-        int Fill(ToolBarButton button) {
-          bar.Buttons.Add(button);
-          return bar.Buttons.Count;
+        int Fill(DataGridTableStyle style) {
+          grid.TableStyles.Add(style);
+          return grid.TableStyles.Count;
         }
       }
       """;
-    var uses = WinFormsApiUses.Count(WinFormsApiUses.Compile([("Bar.cs", source)], WinFormsReference.Instance.WinForms.References));
+    var uses = WinFormsApiUses.Count(WinFormsApiUses.Compile([("Grid.cs", source)], WinFormsReference.Instance.WinForms.References));
     var all = Api.SelectMany(t => t.Members.Prepend(t.Self)).ToList();
 
     var weights = Weigh(all, Uses(new Dictionary<string, string[]> { ["sample"] = [.. WinFormsApiUses.Rows("App.csproj", uses)] }));
 
-    var buttons = RowOf(Api, Forms + "ToolBar", "Buttons");
+    var styles = RowOf(Api, Forms + "DataGrid", "TableStyles");
     Assert.Multiple(() => {
-      Assert.That(uses, Does.ContainKey($"{Forms}ToolBar.Buttons").WithValue(2));
-      Assert.That(uses, Does.ContainKey($"{Forms}ToolBar.Buttons then Add").WithValue(1));
-      Assert.That(buttons.Status, Is.EqualTo(Status.Missing));
-      Assert.That(buttons.Then, Does.Contain("Add"));
-      Assert.That(weights[buttons.Key].Count, Is.EqualTo(1), "only the Count is missing");
+      Assert.That(uses, Does.ContainKey($"{Forms}DataGrid.TableStyles").WithValue(2));
+      Assert.That(uses, Does.ContainKey($"{Forms}DataGrid.TableStyles then Add").WithValue(1));
+      Assert.That(styles.Status, Is.Not.EqualTo(Status.Mapped));
+      Assert.That(styles.Then, Does.Contain("Add"));
+      Assert.That(weights[styles.Key].Count, Is.EqualTo(1), "only the Count is left");
       Assert.That(weights[ThroughCall].Count, Is.EqualTo(1));
     });
   }
