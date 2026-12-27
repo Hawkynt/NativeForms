@@ -378,6 +378,41 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
   }
 
   /// <inheritdoc/>
+  /// <remarks><c>EM_GETPARAFORMAT</c> of the selection: <c>rgxTabs</c> in twips, the kind and leader bits above the
+  /// position masked off.</remarks>
+  public int[] GetSelectionTabs() {
+    if (Handle == 0)
+      return RtfSerializer.TabsAt(this.GetRtf(), this.GetSelection().Start);
+
+    var format = new NativeMethods.PARAFORMAT2 { cbSize = (uint)sizeof(NativeMethods.PARAFORMAT2) };
+    NativeMethods.SendMessageW(Handle, NativeMethods.EM_GETPARAFORMAT, 0, (nint)(&format));
+    if ((format.dwMask & NativeMethods.PFM_TABSTOPS) == 0 || format.cTabCount <= 0)
+      return [];
+
+    var tabs = new int[Math.Min((int)format.cTabCount, 32)];
+    for (var t = 0; t < tabs.Length; ++t)
+      tabs[t] = this.Pixels(format.rgxTabs[t] & 0x00FFFFFF);
+
+    return tabs;
+  }
+
+  /// <inheritdoc/>
+  public void SetSelectionTabs(int[] tabs) {
+    if (Handle == 0)
+      return;
+
+    var format = new NativeMethods.PARAFORMAT2 {
+      cbSize = (uint)sizeof(NativeMethods.PARAFORMAT2),
+      dwMask = NativeMethods.PFM_TABSTOPS,
+      cTabCount = (short)Math.Min(tabs.Length, 32),
+    };
+    for (var t = 0; t < format.cTabCount; ++t)
+      format.rgxTabs[t] = this.Twips(tabs[t]);
+
+    NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETPARAFORMAT, 0, (nint)(&format));
+  }
+
+  /// <inheritdoc/>
   public void SetSelectionBullet(bool bullet) {
     if (Handle == 0)
       return;

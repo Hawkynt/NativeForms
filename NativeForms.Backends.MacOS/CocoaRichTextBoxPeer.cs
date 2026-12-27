@@ -623,10 +623,83 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
       CocoaRuntime.SendVoid(style, CocoaRuntime.sel_registerName("release"));
       location = paragraph.Location + paragraph.Length;
     }
+  }
 
-    static nint NewParagraphStyle() {
-      var allocated = CocoaRuntime.Allocate("NSMutableParagraphStyle");
-      return allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
+  /// <summary>A fresh <c>NSMutableParagraphStyle</c> the caller owns, or 0 without AppKit.</summary>
+  private static nint NewParagraphStyle() {
+    var allocated = CocoaRuntime.Allocate("NSMutableParagraphStyle");
+    return allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The <c>tabStops</c> of the paragraph style at the selection's start, their <c>location</c> in points,
+  /// which AppKit lays out as pixels.</remarks>
+  public int[] GetSelectionTabs() {
+    var storage = this.Storage;
+    if (storage == 0 || _Paragraph == 0)
+      return RtfSerializer.TabsAt(this.GetRtf(), this.GetSelection().Start);
+
+    var length = CocoaRuntime.SendInteger(storage, CocoaRuntime.sel_registerName("length"));
+    if (length <= 0)
+      return [];
+
+    var selected = CocoaRuntime.SendRange(this.TextView, CocoaRuntime.sel_registerName("selectedRange"));
+    var style = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, Math.Clamp(selected.Location, 0, length - 1), 0);
+    var stops = style == 0 ? 0 : CocoaRuntime.SendPointer(style, CocoaRuntime.sel_registerName("tabStops"));
+    var count = stops == 0 ? 0 : (int)CocoaRuntime.SendInteger(stops, CocoaRuntime.sel_registerName("count"));
+    var tabs = new int[count];
+    for (var t = 0; t < count; ++t) {
+      var stop = CocoaRuntime.SendIndex(stops, CocoaRuntime.sel_registerName("objectAtIndex:"), t);
+      tabs[t] = (int)Math.Round(CocoaRuntime.SendDouble(stop, CocoaRuntime.sel_registerName("location")));
+    }
+
+    return tabs;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Paragraph by paragraph, a mutable copy of the paragraph's own style whose <c>tabStops</c> become left
+  /// <c>NSTextTab</c>s at the positions, as with the indents.
+  /// </remarks>
+  public unsafe void SetSelectionTabs(int[] tabs) {
+    var storage = this.Storage;
+    var text = storage == 0 ? 0 : CocoaRuntime.SendPointer(storage, CocoaRuntime.sel_registerName("string"));
+    if (text == 0 || _Paragraph == 0)
+      return;
+
+    var stops = stackalloc nint[Math.Max(1, tabs.Length)];
+    var made = 0;
+    foreach (var position in tabs) {
+      var allocated = CocoaRuntime.Allocate("NSTextTab");
+      var stop = allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("initWithType:location:"), 0, (double)position); // NSLeftTabStopType
+      if (stop != 0)
+        stops[made++] = stop;
+    }
+
+    var array = CocoaRuntime.SendPointer(CocoaRuntime.objc_getClass("NSArray"), CocoaRuntime.sel_registerName("arrayWithObjects:count:"), (nint)stops, made);
+    for (var t = 0; t < made; ++t)
+      CocoaRuntime.SendVoid(stops[t], CocoaRuntime.sel_registerName("release"));
+    if (array == 0)
+      return;
+
+    var paragraphRange = CocoaRuntime.sel_registerName("paragraphRangeForRange:");
+    var selected = CocoaRuntime.SendRange(this.TextView, CocoaRuntime.sel_registerName("selectedRange"));
+    var range = CocoaRuntime.SendRange(text, paragraphRange, selected);
+    var end = range.Location + range.Length;
+    for (var location = range.Location; location < end;) {
+      var paragraph = CocoaRuntime.SendRange(text, paragraphRange, new CocoaRuntime.NSRange { Location = location, Length = 0 });
+      if (paragraph.Length <= 0)
+        break;
+
+      var existing = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, paragraph.Location, 0);
+      var style = existing != 0 ? CocoaRuntime.SendPointer(existing, CocoaRuntime.sel_registerName("mutableCopy")) : NewParagraphStyle();
+      if (style == 0)
+        break;
+
+      CocoaRuntime.SendVoid(style, CocoaRuntime.sel_registerName("setTabStops:"), array);
+      CocoaRuntime.SendAttribute(storage, CocoaRuntime.sel_registerName("addAttribute:value:range:"), _Paragraph, style, paragraph);
+      CocoaRuntime.SendVoid(style, CocoaRuntime.sel_registerName("release"));
+      location = paragraph.Location + paragraph.Length;
     }
   }
 

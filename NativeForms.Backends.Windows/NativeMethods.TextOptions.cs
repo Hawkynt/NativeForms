@@ -58,6 +58,9 @@ internal static partial class NativeMethods {
   /// <summary>The paragraph's indent of the lines after the first (<see cref="PARAFORMAT2.dxOffset"/>) participates.</summary>
   internal const uint PFM_OFFSET = 0x00000004;
 
+  /// <summary>The tab stops (<see cref="PARAFORMAT2.cTabCount"/>, <see cref="PARAFORMAT2.rgxTabs"/>) participate.</summary>
+  internal const uint PFM_TABSTOPS = 0x00000010;
+
   /// <summary>Reads the <see cref="PARAFORMAT2"/> of the paragraphs the selection touches.</summary>
   internal const uint EM_GETPARAFORMAT = 0x043D;
 

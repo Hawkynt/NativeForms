@@ -76,9 +76,20 @@ public sealed class RichParagraph {
   /// <summary>How far, in pixels, the lines end from the right edge (WinForms' <c>SelectionRightIndent</c>; RTF <c>\ri</c>).</summary>
   public int RightIndent { get; set; }
 
-  /// <summary>An empty paragraph with this one's alignment, bullet and indents.</summary>
+  /// <summary>The tab stops, in pixels from the left edge, in ascending order (WinForms' <c>SelectionTabs</c>; RTF
+  /// <c>\tx</c>). Treated as immutable: change the paragraph's tab stops by assigning another array.</summary>
+  public int[] Tabs { get; set; } = [];
+
+  /// <summary>An empty paragraph with this one's alignment, bullet, indents and tab stops.</summary>
   public RichParagraph CopyFormat()
-      => new() { Alignment = this.Alignment, Bullet = this.Bullet, Indent = this.Indent, HangingIndent = this.HangingIndent, RightIndent = this.RightIndent };
+      => new() {
+        Alignment = this.Alignment,
+        Bullet = this.Bullet,
+        Indent = this.Indent,
+        HangingIndent = this.HangingIndent,
+        RightIndent = this.RightIndent,
+        Tabs = this.Tabs,
+      };
 
   /// <summary>The paragraph's characters without formatting.</summary>
   public string ToPlainText() {

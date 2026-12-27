@@ -150,6 +150,8 @@ public static class RtfSerializer {
       result.Append(@"\fi").Append(-paragraph.HangingIndent * TwipsPerPixel);
     if (paragraph.RightIndent != 0)
       result.Append(@"\ri").Append(paragraph.RightIndent * TwipsPerPixel);
+    foreach (var tab in paragraph.Tabs)
+      result.Append(@"\tx").Append(tab * TwipsPerPixel);
   }
 
   /// <summary>Parses <paramref name="rtf"/> into a document, ignoring everything outside the subset.</summary>
@@ -276,6 +278,25 @@ public static class RtfSerializer {
   public static string WithCharFormat(string rtf, int start, int length, Func<RichTextRun, RichTextRun> format) {
     var document = Parse(rtf);
     document.Format(start, length, format);
+    return Write(document);
+  }
+
+  /// <summary>The tab stops, in pixels, of the paragraph holding character <paramref name="offset"/> of <paramref name="rtf"/>.</summary>
+  public static int[] TabsAt(string rtf, int offset) {
+    var document = Parse(rtf);
+    return document.Paragraphs.Count == 0 ? [] : document.Paragraphs[document.ParagraphsOf(offset, 0).First].Tabs;
+  }
+
+  /// <summary><paramref name="rtf"/> with the tab stops <paramref name="tabs"/>, in pixels, on every paragraph the range touches.</summary>
+  public static string WithTabs(string rtf, int start, int length, int[] tabs) {
+    var document = Parse(rtf);
+    if (document.Paragraphs.Count == 0)
+      document.Paragraphs.Add(new());
+
+    var (first, last) = document.ParagraphsOf(start, length);
+    for (var p = first; p <= last; ++p)
+      document.Paragraphs[p].Tabs = tabs;
+
     return Write(document);
   }
 
@@ -519,6 +540,13 @@ public static class RtfSerializer {
         paragraph.Alignment = ContentAlignment.TopLeft;
         paragraph.Bullet = false;
         paragraph.Indent = paragraph.HangingIndent = paragraph.RightIndent = 0;
+        paragraph.Tabs = [];
+        break;
+
+      case "tx" or "tb":
+        // A tab stop, after the kind (\tqr, \tqc, \tqdec) and leader (\tldot, …) words that describe it; a bar tab
+        // (\tb) is a stop too. The subset keeps the position.
+        paragraph.Tabs = [.. paragraph.Tabs, Pixels(hasParameter ? parameter : 0)];
         break;
 
       case "li": {

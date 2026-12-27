@@ -71,6 +71,29 @@ internal static partial class NativeMethods {
   [LibraryImport(GObject)]
   internal static partial void g_value_set_boolean(ref GValue value, int v);
 
+  /// <summary>Stores a copy of a boxed value (a <c>PangoTabArray</c>) in the value.</summary>
+  [LibraryImport(GObject)]
+  internal static partial void g_value_set_boxed(ref GValue value, nint boxed);
+
+  /// <summary>The GType of <c>PangoTabArray</c>, for a <c>GValue</c> holding one.</summary>
+  [LibraryImport(Pango)]
+  internal static partial nuint pango_tab_array_get_type();
+
+  /// <summary>A tab array of <paramref name="size"/> stops; non-zero <paramref name="positionsInPixels"/> takes positions in pixels.</summary>
+  [LibraryImport(Pango)]
+  internal static partial nint pango_tab_array_new(int size, int positionsInPixels);
+
+  /// <summary>Sets stop <paramref name="index"/> to <paramref name="location"/> with <paramref name="alignment"/> (<see cref="PANGO_TAB_LEFT"/>).</summary>
+  [LibraryImport(Pango)]
+  internal static partial void pango_tab_array_set_tab(nint tabs, int index, int alignment, int location);
+
+  /// <summary>Frees a tab array.</summary>
+  [LibraryImport(Pango)]
+  internal static partial void pango_tab_array_free(nint tabs);
+
+  /// <summary>A tab stop that starts the text after it (<c>PANGO_TAB_LEFT</c>).</summary>
+  internal const int PANGO_TAB_LEFT = 0;
+
   /// <summary>Stores a copied string in the value (UTF-8).</summary>
   [LibraryImport(GObject, StringMarshalling = StringMarshalling.Utf8)]
   internal static partial void g_value_set_string(ref GValue value, string v);
