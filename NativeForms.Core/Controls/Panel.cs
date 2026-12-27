@@ -297,11 +297,67 @@ public class Panel : OwnerDrawnControl, IScrollHost {
 
   Point IScrollHost.ScrollToControl(Control activeControl) => this.ScrollToControl(activeControl);
 
-  /// <summary>The layout changed what the children cover: the bars and the viewport follow.</summary>
-  internal void RefreshAutoScroll() {
+  /// <summary>The <see cref="GetScrollState"/> bit of <see cref="AutoScroll"/>, as in Windows Forms.</summary>
+  protected const int ScrollStateAutoScrolling = ScrollStateBits.AutoScrolling;
+
+  /// <summary>The <see cref="GetScrollState"/> bit of a showing horizontal bar.</summary>
+  protected const int ScrollStateHScrollVisible = ScrollStateBits.HScrollVisible;
+
+  /// <summary>The <see cref="GetScrollState"/> bit of a showing vertical bar.</summary>
+  protected const int ScrollStateVScrollVisible = ScrollStateBits.VScrollVisible;
+
+  /// <summary>The <see cref="GetScrollState"/> bit set once the user scrolled (a bar or the wheel).</summary>
+  protected const int ScrollStateUserHasScrolled = ScrollStateBits.UserHasScrolled;
+
+  /// <summary>The <see cref="GetScrollState"/> bit of scrolling while the thumb is dragged; always on in effect.</summary>
+  protected const int ScrollStateFullDrag = ScrollStateBits.FullDrag;
+
+  /// <summary>
+  /// Whether a scroll state bit is set, as Windows Forms' <c>ScrollableControl.GetScrollState</c>:
+  /// <see cref="ScrollStateAutoScrolling"/> is <see cref="AutoScroll"/>, <see cref="ScrollStateHScrollVisible"/> and
+  /// <see cref="ScrollStateVScrollVisible"/> whether a bar shows, <see cref="ScrollStateUserHasScrolled"/> whether the
+  /// user scrolled, and <see cref="ScrollStateFullDrag"/> whether the content follows a dragged thumb (it does).
+  /// </summary>
+  protected bool GetScrollState(int bit) => ScrollState.Get(_scroller, bit);
+
+  /// <summary>
+  /// Sets a scroll state bit, as Windows Forms' <c>ScrollableControl.SetScrollState</c>: the auto-scroll bit turns
+  /// <see cref="AutoScroll"/> on or off, a bar bit shows or hides that bar (while <see cref="AutoScroll"/> is off), and
+  /// the user and drag bits are kept for <see cref="GetScrollState"/>. Other bits are ignored.
+  /// </summary>
+  protected void SetScrollState(int bit, bool value) {
+    switch (bit) {
+      case ScrollStateBits.AutoScrolling:
+        this.AutoScroll = value;
+        break;
+      case ScrollStateBits.HScrollVisible:
+        this.HScroll = value;
+        break;
+      case ScrollStateBits.VScrollVisible:
+        this.VScroll = value;
+        break;
+      case ScrollStateBits.UserHasScrolled:
+        this.EnsureScroller().UserHasScrolled = value;
+        break;
+      case ScrollStateBits.FullDrag:
+        this.EnsureScroller().FullDrag = value;
+        break;
+    }
+  }
+
+  /// <summary>
+  /// Brings the scroll bars in line with the children after a layout pass, as Windows Forms'
+  /// <c>ScrollableControl.AdjustFormScrollbars</c>; each layout calls it with <see cref="AutoScroll"/>. The base keeps the
+  /// scroll offset inside the content and places the children for the bars and the viewport whenever a bar can show
+  /// (auto-scroll, or one the application showed); an override that does not call it leaves them where they were.
+  /// </summary>
+  protected virtual void AdjustFormScrollbars(bool displayScrollbars) {
     if (this.IsScrolling)
       _scroller!.Refresh();
   }
+
+  /// <summary>The layout changed what the children cover: the bars and the viewport follow.</summary>
+  internal void RefreshAutoScroll() => this.AdjustFormScrollbars(this.AutoScroll);
 
   /// <inheritdoc/>
   private protected override void OnLayout() {

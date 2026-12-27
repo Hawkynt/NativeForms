@@ -291,11 +291,39 @@ internal sealed class ScrollState(Control host, IScrollHost callbacks) {
     return true;
   }
 
-  /// <summary>Scrolls as a user gesture does, raising Scroll once per axis that moved.</summary>
-  public void ScrollBy(int x, int y, ScrollEventType type) {
+  /// <summary>
+  /// Whether the user scrolled the container (a bar or the wheel) since it was created, as Windows Forms'
+  /// <c>ScrollStateUserHasScrolled</c>; the container's <c>SetScrollState</c> may clear it.
+  /// </summary>
+  public bool UserHasScrolled;
+
+  /// <summary>
+  /// Windows Forms' <c>ScrollStateFullDrag</c>: whether the content follows the thumb while it is dragged. The
+  /// content always does here; the bit is kept for code that reads or sets it.
+  /// </summary>
+  public bool FullDrag = true;
+
+  /// <summary>
+  /// Windows Forms' <c>GetScrollState</c> for a container whose engine is <paramref name="state"/> (<see langword="null"/>
+  /// before it scrolled): the auto-scroll and bar bits read the live state, the user and drag bits the stored ones.
+  /// </summary>
+  internal static bool Get(ScrollState? state, int bit) => bit switch {
+    ScrollStateBits.AutoScrolling => state is { AutoScroll: true },
+    ScrollStateBits.HScrollVisible => state is { HorizontalVisible: true },
+    ScrollStateBits.VScrollVisible => state is { VerticalVisible: true },
+    ScrollStateBits.UserHasScrolled => state is { UserHasScrolled: true },
+    ScrollStateBits.FullDrag => state?.FullDrag ?? true,
+    _ => false,
+  };
+
+  /// <summary>Scrolls as a user gesture does, raising Scroll once per axis that moved; <paramref name="byUser"/> marks <see cref="UserHasScrolled"/>.</summary>
+  public void ScrollBy(int x, int y, ScrollEventType type, bool byUser = true) {
     var before = this.Offset;
     if (!this.ScrollTo(x, y))
       return;
+
+    if (byUser)
+      this.UserHasScrolled = true;
 
     var after = this.Offset;
     if (after.X != before.X)
@@ -362,7 +390,7 @@ internal sealed class ScrollState(Control host, IScrollHost callbacks) {
       return;
 
     var location = _callbacks.ScrollToControl(activeControl);
-    this.ScrollBy(-location.X, -location.Y, ScrollEventType.ThumbPosition);
+    this.ScrollBy(-location.X, -location.Y, ScrollEventType.ThumbPosition, byUser: false);
   }
 
   /// <summary>

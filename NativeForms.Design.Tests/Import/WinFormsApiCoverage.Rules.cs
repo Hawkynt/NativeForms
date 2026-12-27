@@ -157,6 +157,8 @@ internal static partial class WinFormsApiCoverage {
       return "a TypeConverter for the Visual Studio property grid and the localizable designer's resources; the NativeForms designer edits a padding itself, and the import writes a table's serialized settings out as its counts and styles";
     if (name == Forms + "TableLayoutStyleCollection")
       return "the untyped base of the column and row style collections, which NativeForms types per axis: reach the styles through `ColumnStyles` (`TableLayoutStyleCollection<ColumnStyle>`) or `RowStyles`";
+    if (name is Forms + "ScrollableControl.DockPaddingEdgesConverter")
+      return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer writes Padding itself, without TypeDescriptor";
     if (name == Forms + "NativeWindow")
       return "Win32 window subclassing; a NativeForms control has no window procedure of its own to replace";
     if (GridTypeScope(name) is { } grid)
@@ -346,6 +348,10 @@ internal static partial class WinFormsApiCoverage {
       return Serialization;
     if (name == Forms + "TreeNode" && member.Name is "Handle" or "FromHandle")
       return "the Win32 tree item handle (HTREEITEM); a NativeForms tree paints its nodes itself and has none";
+    if (name == Forms + "ScrollProperties" && member is IMethodSymbol { MethodKind: MethodKind.Constructor })
+      return "the constructor of the abstract base of HScrollProperties and VScrollProperties, the only bars there are; construct one of those";
+    if (name == Forms + "ScrollableControl" && member is IMethodSymbol { MethodKind: MethodKind.Constructor })
+      return "a bare ScrollableControl is a Panel, which scrolls; a project's class deriving from it derives from Panel and calls that constructor";
     if (name == Forms + "Form" && FormOutOfScope(member.Name) is { } formReason)
       return formReason;
     if (name == Forms + "ContainerControl" && member.Name == "ScaleMinMaxSize")
