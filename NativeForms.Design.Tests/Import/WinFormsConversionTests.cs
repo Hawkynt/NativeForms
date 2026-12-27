@@ -841,8 +841,7 @@ internal sealed class WinFormsConversionTests {
       Assert.That(code, Does.Contain("errors.SetError(name,").And.Contain("ErrorIconAlignment.BottomRight").And.Contain("errors.Clear()"));
       Assert.That(code, Does.Not.Contain("if WINFORMS_ORIGINAL\n            errors.SetError"), "the validation code stays live");
       Assert.That(designer + code, Does.Not.Contain("#if WINFORMS_ORIGINAL\n    this.errors.SetError"));
-      Assert.That(result.Report.Items.Any(i => i.Item.Contains("ContainerControl", StringComparison.Ordinal) && i.Outcome == MigrationOutcome.Adjusted), Is.True,
-        "ContainerControl is dropped with a reason");
+      Assert.That(designer, Does.Contain("this.errors.ContainerControl = this;"), "ContainerControl finds the currency of a DataSource (#769)");
     });
 
     var doc = DesignDocument.Parse(designer);

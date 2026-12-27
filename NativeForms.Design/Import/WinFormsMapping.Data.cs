@@ -1265,10 +1265,10 @@ public sealed partial class WinFormsMapping {
         ..Same("BlinkRate", "RightToLeft", "Tag"),
         Enum("BlinkStyle"),
         Convert("Icon", WinFormsConversion.Image),
-        Drop("ContainerControl", "Each icon goes into the parent of the control it marks; there is no container to name."),
+        SameWith("ContainerControl", "The control whose BindingContext finds the currency of DataSource; each icon still goes into the parent of the control it marks."),
         Drop("Site", "The design-time site the WinForms designer hosts the component in; NativeForms components are not sited, and InitializeComponent never sets it."),
-        Unsupported("DataSource", WinFormsFallback.ConditionalCode, "No currency manager; set the messages from the view model's validation with SetError."),
-        Unsupported("DataMember", WinFormsFallback.ConditionalCode, "No currency manager; set the messages from the view model's validation with SetError."),
+        SameWith("DataSource", "The current item's IDataErrorInfo errors show beside the controls bound to it, through ContainerControl's BindingContext."),
+        SameWith("DataMember", "The list in DataSource whose current item's errors show."),
       ],
       Events = [
         ..Same("RightToLeftChanged"),

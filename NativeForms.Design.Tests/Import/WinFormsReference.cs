@@ -153,6 +153,7 @@ internal static partial class WinFormsMappingValidator {
     ("DataGridViewRow", "DataGridViewRowTemplate"), // RowTemplate: NativeForms rows are items, so the template is no row.
     ("ContextMenu", "ContextMenuStrip"), // Control.ContextMenu: the .NET Framework menu becomes the strip (#468).
     ("ObjectCollection", "ObservableList"), // A grid combo column's Items: Add, AddRange, Insert, Remove, Clear and the indexer carry over.
+    ("ContainerControl", "Control"), // ErrorProvider.ContainerControl: the form or user control the designer assigns is a Control (#769).
   ];
 
   public static IReadOnlyList<string> Validate(WinFormsMapping mapping, DesignerCatalog catalog, WinFormsReference reference) {

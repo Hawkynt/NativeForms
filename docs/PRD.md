@@ -1846,6 +1846,10 @@ strategy (may differ per platform; note exceptions inline).
       resize, hide and reparent, is skipped by flow/table/anchor layout and Tab, shows the message as a
       tip, and publishes it with the control's accessible description; `RightToLeft` mirrors the alignment
       (#463) (`ErrorProviderTests`)
+  - [x] Bound to data as in WinForms (#769): `ErrorProvider(Control)`, `ContainerControl`, `DataSource`,
+        `DataMember`, `BindToDataAndErrors`, `UpdateBinding` show the current item's `IDataErrorInfo` (or
+        `ObservableObject`) errors beside the bound controls, following position, item and binding changes;
+        `HasErrors`, `CanExtend`. `ErrorProviderDataBindingTests`, `WinFormsErrorProviderMembersTests`
 
 ### 7.7 Media & misc
 - [x] `PictureBox` (owner) — `Image`, `SizeMode` (Normal/Stretch/Center/Zoom letterbox), `BorderStyle`
