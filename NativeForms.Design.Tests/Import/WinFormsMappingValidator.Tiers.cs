@@ -162,7 +162,9 @@ internal static partial class WinFormsMappingValidator {
       "System.Windows.Forms.ImageListStreamer" => $"global::{Toolkit}.ImageList",
       // A GDI+ region is the compatibility package's shim (GdiPlusMapping).
       "System.Drawing.Region" => $"global::{GdiPlusMapping.ShimNamespace}.Region",
-      _ when plain.ContainingNamespace?.ToDisplayString() == "System.Windows.Forms" => reference.Target(mapping.FindType(name)?.Target ?? plain.Name) is { } t ? "global::" + t.ToDisplayString() : null,
+      // A type the conversion names otherwise (DataGridCell, the compatibility package's, #762) as FormsTarget does.
+      _ when plain.ContainingNamespace?.ToDisplayString() == "System.Windows.Forms" => (reference.Target(mapping.FindType(name)?.Target ?? plain.Name)
+          ?? (WinFormsRewriter.FormsTarget(mapping, name) is { } named ? reference.Target(named) : null)) is { } t ? "global::" + t.ToDisplayString() : null,
       _ => plain.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat),
     };
   }

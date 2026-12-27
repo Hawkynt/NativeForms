@@ -2283,8 +2283,18 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   `AllowSorting` sets the columns' `SortMode`. Without its own `Width`, a column gets the 75-pixel
   `PreferredColumnWidth`. `DataSource` with `DataMember` binds the table of that name, and so does
   `SetDataBinding`. `CurrentCell` becomes the selected row and the current column. The caption is a `Label`
-  above the grid (`dataGrid1Caption`), and `CaptionText` reaches it from code too. Navigation to related
-  rows, parent rows and grid colours (#448) are reported.
+  above the grid (`dataGrid1Caption`), and `CaptionText` and `CaptionVisibleChanged` reach it from code too.
+  The grid's and the table style's colours go to `BackgroundColor`, `GridColor` and the default, column
+  header and row header cell styles. Code that reaches the folded table style, also through
+  `TableStyles[i]`, reaches the grid, and its `GridColumnStyles` are the grid's `Columns`. `grid[row, column]`
+  is the cell's `Value` at `[column, row]`; `VisibleRowCount`, `VisibleColumnCount`, `FirstVisibleColumn`
+  and `Scroll` carry over. A class deriving from `DataGrid` calls `CancelEdit` and `ClearSelection` for
+  `CancelEditing` and `ResetSelection`, and subscribes `RowHeaderClick` as `RowHeaderMouseClick`. The
+  compatibility package (`DataGridCompat`) serves `DataGridCell`, `GridLineStyle`, `HitTest(Point)`,
+  `GetCellBounds(cell)`, `GetCurrentCellBounds`, `BeginEdit`/`EndEdit` with a column style,
+  `IsSelected`/`UnSelect` and `IsExpanded`. A column's `WidthChanged` and `ReadOnlyChanged` run from the
+  grid's `ColumnWidthChanged` and `ColumnStateChanged` for that column. Navigation to related rows and parent
+  rows are dropped: `DataGridView` shows one table, so nothing would raise their events.
 Code-behind that calls the WinForms runtime API converts unguarded: `Application` (`DoEvents`,
 `StartupPath`, `ProductName`, `OpenForms`, `ThreadException`, `Idle`, `ApplicationExit`), `MessageBox.Show`
 with every overload including default button and options, `Invoke`/`BeginInvoke`/`EndInvoke`, the

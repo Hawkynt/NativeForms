@@ -33,7 +33,7 @@ internal static partial class WinFormsLegacy {
   /// <summary>What an expression is, as far as the conversion cares.</summary>
   internal enum Kind {
     None, Form, MainMenu, ContextMenu, MenuItem, ToolBar, ToolBarButton, StatusBar, StatusBarPanel,
-    DataGrid, TableStyle, ColumnStyle, TextColumn, BoolColumn, ToolBarArgs, PanelArgs, PanelDrawArgs,
+    DataGrid, TableStyle, ColumnStyle, TextColumn, BoolColumn, ToolBarArgs, PanelArgs, PanelDrawArgs, HitTestInfo,
   }
 
   private static readonly Dictionary<string, Kind> Kinds = new(StringComparer.Ordinal) {
@@ -44,6 +44,7 @@ internal static partial class WinFormsLegacy {
     ["DataGridTextBoxColumn"] = Kind.TextColumn, ["DataGridBoolColumn"] = Kind.BoolColumn,
     ["ToolBarButtonClickEventArgs"] = Kind.ToolBarArgs, ["StatusBarPanelClickEventArgs"] = Kind.PanelArgs,
     ["StatusBarDrawItemEventArgs"] = Kind.PanelDrawArgs,
+    ["DataGrid.HitTestInfo"] = Kind.HitTestInfo,
   };
 
   /// <summary>
@@ -52,7 +53,7 @@ internal static partial class WinFormsLegacy {
   /// </summary>
   internal static bool Restructures(string type)
     => type.StartsWith(Forms, StringComparison.Ordinal)
-      && Kinds.TryGetValue(type[Forms.Length..], out var kind) && kind is not (Kind.ToolBarArgs or Kind.PanelArgs or Kind.PanelDrawArgs);
+      && Kinds.TryGetValue(type[Forms.Length..], out var kind) && kind is not (Kind.ToolBarArgs or Kind.PanelArgs or Kind.PanelDrawArgs or Kind.HitTestInfo);
 
   /// <summary>The modern WinForms type each removed type becomes where it is written as a type.</summary>
   private static readonly Dictionary<string, string> Successors = new(StringComparer.Ordinal) {
@@ -60,6 +61,9 @@ internal static partial class WinFormsLegacy {
     ["ToolBar"] = "ToolStrip", ["ToolBarButton"] = "ToolStripButton",
     ["StatusBar"] = "StatusStrip", ["StatusBarPanel"] = "ToolStripStatusLabel",
     ["DataGrid"] = "DataGridView", ["DataGridColumnStyle"] = "DataGridViewColumn",
+    // A DataGrid cell is the compatibility package's (#762).
+    ["DataGridCell"] = "Hawkynt.NativeForms.WinForms.DataGridCell",
+    ["DataGrid.HitTestInfo"] = "Hawkynt.NativeForms.DataGridView.HitTestInfo", ["DataGrid.HitTestType"] = "Hawkynt.NativeForms.DataGridViewHitTestType",
     ["DataGridTextBoxColumn"] = "DataGridViewTextBoxColumn", ["DataGridBoolColumn"] = "DataGridViewCheckBoxColumn",
     ["ToolBarButtonClickEventArgs"] = "ToolStripItemClickedEventArgs", ["ToolBarButtonClickEventHandler"] = "ToolStripItemClickedEventHandler",
     ["StatusBarPanelClickEventArgs"] = "ToolStripItemClickedEventArgs", ["StatusBarPanelClickEventHandler"] = "ToolStripItemClickedEventHandler",

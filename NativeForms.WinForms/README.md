@@ -45,6 +45,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - The .NET Framework status bar's `StatusBarPanelAutoSize`, `StatusBarPanelBorderStyle` and `StatusBarPanelStyle` enums, which translated panel code reads back, and `MinWidth` on `ToolStripStatusLabel`: the narrowest a fixed-width label gets.
 - The .NET Framework tool bar's `Appearance`, `TextAlign` (each item's `TextImageRelation`) and `ButtonSize` (every button's size) on `ToolStrip`, with the `ToolBarAppearance`, `ToolBarTextAlign` and `ToolBarButtonStyle` enums.
 - `SystemIcons.GetStockIcon`: the platform's own icon where `SystemIcons` has one for the stock icon, the application icon otherwise, at 16 pixels with `SmallIcon` or the size asked for.
+- The .NET Framework `DataGrid`'s members on its successor, `DataGridView`: `DataGridCell`, `GridLineStyle` with `DataGridLineStyle`, `HitTest(Point)`, `GetCellBounds(DataGridCell)`, `GetCurrentCellBounds`, `BeginEdit`/`EndEdit` with a column, `IsSelected`, `UnSelect` and `IsExpanded`.
 - No reflection: trim- and NativeAOT-safe.
 
 ## 🚀 Quick start

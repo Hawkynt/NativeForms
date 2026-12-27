@@ -4945,6 +4945,23 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       strip settings) and `ToolStrip.ItemDropDownOpening`/`OnItemDropDownOpening` before a button's drop-down opens.
       The removed `ToolBar.BorderStyle` and an `OnButtonDropDown` override convert onto them
       (`ToolStripBorderTests`, `WinFormsLegacyTests.ToolBarBorder`).
+- [x] The removed `DataGrid`'s remaining members convert (#762): `BackgroundColor`, `BorderStyle`,
+      `GridLineColor` and the header, selection, back and fore colours (of the grid and its table style) to
+      `BackgroundColor`, `GridColor` and the default, column header and row header cell styles, with their
+      `Reset…` methods and change events; `grid[row, column]` and `grid[cell]` to the cell's `Value`;
+      `CurrentCell` to and from a `DataGridCell`; `VisibleRowCount`, `VisibleColumnCount`,
+      `FirstVisibleColumn`, `Scroll`, `CaptionVisibleChanged` (the caption label's `VisibleChanged`),
+      `HitTestInfo.Row`/`Column` and `HitTestType`; the folded table style, also as `TableStyles[i]`, to the grid
+      and its `GridColumnStyles` to `Columns`; a subclass's `CancelEditing`, `ResetSelection` and
+      `RowHeaderClick`. `DataGridCell`, `DataGridLineStyle`, `DataGridParentRowsLabelStyle`, `GridLineStyle`,
+      `HitTest(Point)`, `GetCellBounds(cell)`, `GetCurrentCellBounds`, `BeginEdit`/`EndEdit` with a column
+      style, `IsSelected`, `UnSelect` and `IsExpanded` come from the compatibility package (`DataGridCompat`).
+      A column's `WidthChanged` and `ReadOnlyChanged` run from the grid's `ColumnWidthChanged` and
+      `ColumnStateChanged` for that column. Navigation, parent rows and links are dropped, as `DataGridView`
+      shows one table. The code compiles and behaves (`WinFormsLegacyTests.DataGrid`). A column's
+      `AlignmentChanged` and `HeaderTextChanged` and the column styles' `CollectionChanged` wait on toolkit
+      notifications; custom column styles' painting and editing contract and `PropertyDescriptor` members are
+      out of scope (`docs/winforms-api-coverage.md`).
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus
