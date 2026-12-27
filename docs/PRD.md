@@ -4377,6 +4377,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `Control.DeviceDpi` (96 × the backend's DPI scale, 96 before realization) in Core, and
         `LogicalToDeviceUnits(int | Size)` as a compat member over `LogicalToDevice` (`DpiScaleTests`,
         `WinFormsDeviceDpiTests`).
+  - [x] `Control.DrawToBitmap(bitmap, targetBounds)` as a compat member: the owner-drawn controls of the tree paint
+        through `DrawTo` into an off-screen bitmap, children over their parent in z-order and clipped to the target;
+        a native widget is left out on every backend (documented), a loaded image or an empty target throws
+        (`ControlDrawToBitmapCompatTests`, `WinFormsDrawToBitmapTests`).
   - [x] `Form` placement: `CenterToScreen` and `CenterToParent` (the owner, else the working area),
         `DesktopLocation`/`DesktopBounds` with `SetDesktopLocation`/`SetDesktopBounds`, relative to the working area
         of the form's screen (`Screen`), computed in Core for every backend (`FormPlacementTests`,
