@@ -577,6 +577,16 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void A_typed_drag_converts_unguarded() {
+    var code = Converts("""
+          Bitmap image = null;
+          DoDragDropAsJson(new Point(1, 2), DragDropEffects.Copy);
+          DoDragDropAsJson("cat", DragDropEffects.Move, image, new Point(4, 4), true);
+      """);
+    Assert.That(code, Does.Contain("DoDragDropAsJson(new Point(1, 2), DragDropEffects.Copy);"), code);
+  }
+
+  [Test]
   public void A_strip_item_drag_with_an_image_converts_unguarded() {
     var code = Converts("""
           var strip = new ToolStrip();
