@@ -44,7 +44,7 @@ strip.Items.Add(zoom);
 | `GetItemHeight(index)` | method | | The row height: measured in an `OwnerDrawVariable` combo, `ItemHeight` otherwise. |
 | `Select(start, length)`, `SelectAll()` | methods | | Select in the editable field. |
 | `BeginUpdate()`, `EndUpdate()` | methods | | Bracket a batch of item changes; the combo repaints once per frame anyway. |
-| `SelectedIndexChanged`, `DropDown`, `DropDownClosed`, `DropDownStyleChanged`, `TextUpdate` | events | | Forwarded from the combo; the sender is the combo. `TextUpdate` is raised for user edits only. |
+| `SelectedIndexChanged`, `SelectionChangeCommitted`, `DropDown`, `DropDownClosed`, `DropDownStyleChanged`, `TextUpdate` | events | | Forwarded from the combo; the sender is the combo. `TextUpdate` and `SelectionChangeCommitted` are raised for user actions only. |
 
 The `ToolStripControlHost` members apply too: `Control`, `Focus()`, and the forwarded `TextChanged`,
 `KeyDown`, `KeyUp`, `KeyPress`, `Enter`, `Leave`, `GotFocus` and `LostFocus` events, plus the item

@@ -199,6 +199,12 @@ public class ToolStripComboBox : ToolStripControlHost {
     remove => this.ComboBox.DropDownClosed -= value;
   }
 
+  /// <summary>Raised when the user commits a pick from the list — not for a selection set in code.</summary>
+  public event EventHandler? SelectionChangeCommitted {
+    add => this.ComboBox.SelectionChangeCommitted += value;
+    remove => this.ComboBox.SelectionChangeCommitted -= value;
+  }
+
   /// <inheritdoc/>
   private protected override bool DefaultUseMnemonic => false;
 

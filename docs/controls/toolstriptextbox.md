@@ -44,6 +44,7 @@ strip.Items.Add(search);
 | `TextBoxTextAlign` | `ContentAlignment` | `MiddleLeft` | Left, centred or right text ([`TextBox.TextAlign`](textbox.md)). |
 | `WordWrap` | `bool` | `true` | Whether a multiline box wraps long lines. |
 | `Select(start, length)`, `SelectAll()`, `Clear()`, `AppendText(text)` | methods | | As on `TextBox`. |
+| `CanUndo`, `Undo()`, `ClearUndo()`, `Copy()`, `Cut()`, `Paste()`, `DeselectAll()`, `ScrollToCaret()` | | | As on `TextBox`. |
 | `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `ModifiedChanged`, `MultilineChanged`, `ReadOnlyChanged`, `TextBoxTextAlignChanged` | events | | The hosted box's notifications (`TextBoxTextAlignChanged` is its `TextAlignChanged`); the sender is the box. |
 
 The `ToolStripControlHost` members apply too: `Control`, `Focus()`, and the forwarded `TextChanged`
@@ -73,7 +74,5 @@ events, plus the item model (`Enabled`, `Visible`, `ToolTipText`, `Tag`).
   `Text`: an assignment joins the lines with `Environment.NewLine`, a read splits `Text` at its line
   breaks.
 - The `…Changed` events pass the hosted box as the sender, not the item.
-- No `Copy`, `Cut`, `Paste`, `Undo`, `ClearUndo`, `CanUndo` or `ScrollToCaret`: the toolkit's
-  `TextBox` does not offer them yet; the platform's own shortcuts and context menu do the same.
 - `Text` hides the item caption (`ToolStripItem.Text`), as in WinForms; read through a
   `ToolStripItem` reference it returns the mirrored caption.
