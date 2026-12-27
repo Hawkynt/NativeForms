@@ -37,6 +37,7 @@ wrapping into columns to the right), `RightToLeft` (leftward from the right edge
 
 | Method | Description |
 |---|---|
+| `SetFlowBreak(control, value)` / `GetFlowBreak(control)` | Makes a child end its row (column of a top-down or bottom-up flow), so the next one starts a new one — with `WrapContents` off too; kept in sparse slots, off by default. |
 | `PerformLayout()` | Repositions every child along the flow in a single pass. Runs automatically whenever the panel resizes, a child joins, leaves or resizes, or a flow property changes — an explicit call is rarely needed. |
 
 Inherits [`Panel`](panel.md) (`BorderStyle` and the scroll members: `AutoScroll`, `AutoScrollMargin`, `AutoScrollMinSize`, `AutoScrollPosition`, `HorizontalScroll`/`VerticalScroll`, `Scroll`, `ScrollControlIntoView`) and through it the
@@ -52,13 +53,12 @@ common members of [`Control`](control.md).
   `AutoScroll` on, an overflowing flow paints themed scrollbars and scrolls by moving the child
   peers — the logical bounds stay put.
 - Re-flow triggers: panel resize (which re-wraps), `Controls.Add`/`Remove`, a child's `Bounds` or
-  `Margin` change, and any change to `FlowDirection` or `WrapContents`.
+  `Margin` change, and any change to `FlowDirection`, `WrapContents` or a child's flow break.
 - Not yet implemented (see [docs/PRD.md](../PRD.md) §7.2): `Anchor`/`Dock` interplay and skipping
   invisible children.
 
 ## Differences from System.Windows.Forms.FlowLayoutPanel
 
-- **No `SetFlowBreak`** — a wrap happens only at the client edge; force one by sizing or ordering.
 - **A child's `Anchor` is ignored inside the flow** (WinForms uses it for cross-axis alignment and
   stretching within a row/column); every child keeps its own `Size` at the flow position.
 - The container's `Padding` insets the flow area exactly like WinForms; `FlowDirection`/`WrapContents`

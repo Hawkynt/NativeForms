@@ -36,6 +36,29 @@ public class FlowLayoutPanel : Panel {
     }
   } = true;
 
+  /// <summary>The children that end their row or column, in sparse slots: most flows have none.</summary>
+  private static readonly AttachedProperty<bool> _flowBreak = new();
+
+  /// <summary>Whether <paramref name="control"/> ends its row (column of a top-down or bottom-up flow): the next
+  /// child starts a new one, with <see cref="WrapContents"/> off too.</summary>
+  public bool GetFlowBreak(Control control) {
+    ArgumentNullException.ThrowIfNull(control);
+    return _flowBreak.Get(control);
+  }
+
+  /// <summary>Makes <paramref name="control"/> end its row or column, or flow on again; see <see cref="GetFlowBreak"/>.</summary>
+  public void SetFlowBreak(Control control, bool value) {
+    ArgumentNullException.ThrowIfNull(control);
+    if (_flowBreak.Get(control) == value)
+      return;
+
+    if (value)
+      _flowBreak.Set(control, true);
+    else
+      _flowBreak.Clear(control);
+    this.PerformLayout();
+  }
+
   /// <summary>
   /// Repositions every child along the flow in a single pass. Runs automatically whenever the
   /// panel resizes, a child joins, leaves or resizes, or a flow property changes. The flow runs
@@ -84,6 +107,7 @@ public class FlowLayoutPanel : Panel {
     var cross = 0;
     var lineSize = 0;
     var mainExtent = 0;
+    var broken = false;
     for (var i = 0; i < this.Controls.Count; ++i) {
       var child = this.Controls[i];
       if (child.IsLayoutExempt)
@@ -93,7 +117,7 @@ public class FlowLayoutPanel : Panel {
       var size = IsAutoSizedByParent(child) ? AutoSizedSizeOf(child, child.Size) : child.Size;
       var mainConsumed = horizontal ? margin.Horizontal + size.Width : margin.Vertical + size.Height;
       var crossConsumed = horizontal ? margin.Vertical + size.Height : margin.Horizontal + size.Width;
-      if (this.WrapContents && main > 0 && main + mainConsumed > lineExtent) {
+      if (main > 0 && (broken || this.WrapContents && main + mainConsumed > lineExtent)) {
         main = 0;
         cross += lineSize;
         lineSize = 0;
@@ -112,6 +136,7 @@ public class FlowLayoutPanel : Panel {
       main += mainConsumed;
       mainExtent = Math.Max(mainExtent, main);
       lineSize = Math.Max(lineSize, crossConsumed);
+      broken = _flowBreak.Get(child);
     }
 
     var crossExtent = cross + lineSize;
