@@ -123,6 +123,10 @@ public class StatusStrip : ToolStripBase {
     this.MeasureSprings(out var springWidth, out var springRemainder, out _);
     var springsSeen = 0;
     var height = this.Height;
+    _springLaidOut = false;
+    if (this.LayoutStyle == ToolStripLayoutStyle.Table)
+      this.OnSpringTableLayoutCore();
+    var springs = _springLaidOut || this.LayoutStyle != ToolStripLayoutStyle.Table;
     var x = 0;
     for (var i = 0; i < count; ++i) {
       var item = this.Items[i];
@@ -130,7 +134,7 @@ public class StatusStrip : ToolStripBase {
       if (!item.Available || item.Alignment == ToolStripItemAlignment.Right)
         continue;
 
-      var width = this.PanelWidth(item, springWidth, springRemainder, ref springsSeen);
+      var width = springs ? this.PanelWidth(item, springWidth, springRemainder, ref springsSeen) : this.FixedWidth(item);
       slots[i] = new(x, 0, width, height);
       x += width;
     }
@@ -141,13 +145,24 @@ public class StatusStrip : ToolStripBase {
       if (!item.Available || item.Alignment != ToolStripItemAlignment.Right)
         continue;
 
-      var width = this.PanelWidth(item, springWidth, springRemainder, ref springsSeen);
+      var width = springs ? this.PanelWidth(item, springWidth, springRemainder, ref springsSeen) : this.FixedWidth(item);
       right -= width;
       slots[i] = new(right, 0, width, height);
     }
 
     return slots;
   }
+
+  /// <summary>Set by the base <see cref="OnSpringTableLayoutCore"/> in the pass that called it.</summary>
+  private bool _springLaidOut;
+
+  /// <summary>
+  /// The spring step of the table layout (the default <see cref="ToolStripLayoutStyle.Table"/>), run each time the bar
+  /// lays its panels out (its paint and its bounds queries included): the base shares the width the fixed panels
+  /// leave among the <see cref="ToolStripStatusLabel.Spring"/> labels. An override that does not call it keeps every
+  /// panel at its measured width.
+  /// </summary>
+  protected virtual void OnSpringTableLayoutCore() => _springLaidOut = true;
 
   /// <summary>A panel's width: a spring's share of the leftover (the first ones a pixel more), else its measured width.</summary>
   private int PanelWidth(ToolStripItem item, int springWidth, int springRemainder, ref int springsSeen) {

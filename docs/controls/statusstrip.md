@@ -40,6 +40,8 @@ the [`MenuStrip`](menustrip.md) and [`ToolStrip`](toolstrip.md#toolstripitem) pa
 `Alignment = Right` sits at the right end, right of every spring and left of the grip; the first
 right-aligned panel is the outermost. `LayoutStyle` defaults to `Table`; the bar keeps its own panel row and
 theme painting whatever `LayoutStyle` or `Renderer` say.
+In the `Table` layout the springs are shared out by the overridable `OnSpringTableLayoutCore()`, run each time the
+bar lays its panels out; a derived bar that does not call the base keeps every panel at its measured width.
 
 ### ToolStripStatusLabel
 

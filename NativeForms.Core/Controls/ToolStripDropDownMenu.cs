@@ -23,6 +23,21 @@ public class ToolStripDropDownMenu : ToolStripDropDown {
   /// Defaults to <see langword="true"/>.</summary>
   public bool ShowImageMargin { get; set; } = true;
 
+  /// <summary>
+  /// The layout style converted code gives the drop-down, <see cref="ToolStripLayoutStyle.Flow"/> by default as in
+  /// Windows Forms. It is kept: the menu engine lays a drop-down's rows out in one column whatever the style.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a <see cref="ToolStripLayoutStyle"/> member.</exception>
+  public ToolStripLayoutStyle LayoutStyle {
+    get => field;
+    set {
+      if (!Enum.IsDefined(value))
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not a ToolStripLayoutStyle value.");
+
+      field = value;
+    }
+  } = ToolStripLayoutStyle.Flow;
+
   /// <summary>A menu drop-down creates a <see cref="ToolStripMenuItem"/>, or a <see cref="ToolStripSeparator"/> for the text <c>"-"</c>, as in Windows Forms.</summary>
   /// <inheritdoc/>
   protected internal override ToolStripItem CreateDefaultItem(string? text, IImage? image, EventHandler? onClick)
