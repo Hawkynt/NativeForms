@@ -91,6 +91,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 | Name | Type | Default | Description |
 |---|---|---|---|
 | `AccessibleDescription` | `string?` | `null` | A longer description announced after the name |
+| `AccessibleDefaultActionDescription` | `string?` | `null` | What the default action does, the `DefaultAction` of the control's `AccessibilityObject`; kept in the sparse slots. GTK exposes it as the ATK action of an owner-drawn control; Win32 UI Automation and Cocoa have no default-action text |
 | `AccessibleName` | `string?` | `null` | What assistive technology calls the control; unset, the control's `Text` is used |
 | `AccessibleRole` | `AccessibleRole` | `Default` | What the control is; unset, each control reports its own kind |
 | `AccessibilityObject` | `AccessibleObject` | created on first read | The element assistive technology talks to: name, role, state, bounds, default action and, for composite controls, the inner parts as child elements |
@@ -245,6 +246,7 @@ mirrors the coordinate system and lives on the controls WinForms offers it on â€
 | `GetChildAtPoint(Point[, GetChildAtPointSkip])` | The topmost direct child whose bounds hold the client point, optionally skipping invisible, disabled or transparent ones, or `null` |
 | `BringToFront()` / `SendToBack()` | Moves the control to the top or the bottom of its parent's z-order (the end or the start of `Controls`) and lays the parent out again |
 | `Show()` / `Hide()` / `Select()` | `Visible = true`, `Visible = false`, and `Focus()` |
+| `SetVisibleCore(bool)` (protected virtual) | What assigning `Visible`, `Show()` and `Hide()` run: the own flag, the native widget and `VisibleChanged`. Override to veto or delay a change. A form's window is shown by `Form.Show`, `ShowDialog` and `Application.Run`, which do not run it (the import keeps a form's override and notes that) |
 | `Update()` | Paints pending invalidations now by handling waiting events |
 | `Controls.Find(key, searchAllChildren)` | The controls named `key`, ignoring case, depth first |
 | `Controls.IndexOf(child)` / `GetChildIndex(child[, throwException])` / `SetChildIndex(child, index)` | A child's position, and moving it there (-1 or past the end: last); the position is the docking order, and the native children restack in it |

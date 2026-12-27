@@ -396,22 +396,32 @@ public abstract partial class Control : IWin32Window {
 
       return true;
     }
-    set {
-      if (_visible == value)
-        return;
+    set => this.SetVisibleCore(value);
+  }
 
-      var was = this.Visible;
-      _visible = value;
-      this.Parent?.OnChildVisibilityChanged(this);
+  /// <summary>
+  /// Sets the control's own visibility flag, as WinForms' <c>SetVisibleCore</c>: what assigning
+  /// <see cref="Visible"/>, <see cref="Show"/> and <see cref="Hide"/> run. Override to veto or delay a
+  /// change (call the base with the value to apply). A <see cref="Form"/>'s window is shown by
+  /// <c>Form.Show</c>, <c>Form.ShowDialog</c> and <c>Application.Run</c>,
+  /// which do not run it.
+  /// </summary>
+  /// <param name="value">The visibility to apply.</param>
+  protected virtual void SetVisibleCore(bool value) {
+    if (_visible == value)
+      return;
 
-      // The whole subtree, not just this peer: a container between here and a descendant may
-      // veto that descendant's visibility (a collapsed Expander), and showing an ancestor has
-      // to give every such container its say again.
-      this.PushPeerVisibleTree();
-      _pointer?.VisibleChanged?.Invoke(this, EventArgs.Empty);
-      if (this.Visible != was)
-        this.RaiseVisibleChanged();
-    }
+    var was = this.Visible;
+    _visible = value;
+    this.Parent?.OnChildVisibilityChanged(this);
+
+    // The whole subtree, not just this peer: a container between here and a descendant may
+    // veto that descendant's visibility (a collapsed Expander), and showing an ancestor has
+    // to give every such container its say again.
+    this.PushPeerVisibleTree();
+    _pointer?.VisibleChanged?.Invoke(this, EventArgs.Empty);
+    if (this.Visible != was)
+      this.RaiseVisibleChanged();
   }
 
   /// <summary>
@@ -1147,6 +1157,26 @@ public abstract partial class Control : IWin32Window {
     set {
       (_appearance ??= new()).AccessibleName = value;
       this.PushAccessibility();
+    }
+  }
+
+  private static readonly object _accessibleDefaultActionKey = new();
+
+  /// <summary>
+  /// What the control's default action does, in a word, as assistive technology reads it (WinForms'
+  /// <c>AccessibleDefaultActionDescription</c>): the <see cref="ControlAccessibleObject.DefaultAction"/> of
+  /// its <see cref="AccessibilityObject"/>. Kept in the sparse slots, so a control without one pays nothing.
+  /// GTK exposes it as the ATK action of an owner-drawn control; Win32 UI Automation and Cocoa have no
+  /// default-action text and do not read it.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public string? AccessibleDefaultActionDescription {
+    get => this.TryGetAttached(_accessibleDefaultActionKey, out var value) ? (string?)value : null;
+    set {
+      if (value is null)
+        this.ClearAttached(_accessibleDefaultActionKey);
+      else
+        this.SetAttached(_accessibleDefaultActionKey, value);
     }
   }
 

@@ -4417,6 +4417,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `LayoutEventArgs.AffectedComponent` (the affected control) and `PaintEventArgs.Dispose()` (a no-op: the
         arguments borrow their graphics); the protected `Dispose(bool)` is out of scope, the class being sealed
         (`EventArgsMembersTests`, `WinFormsEventArgsMembersTests`).
+  - [x] `Control.SetVisibleCore(bool)` behind `Visible`, `Show` and `Hide` (an override vetoes or delays a change; a
+        form's window is shown by `Show`/`ShowDialog`/`Application.Run`, which do not run it, so the import keeps a
+        form's override with a note), and `AccessibleDefaultActionDescription` as the accessibility object's
+        `DefaultAction` (sparse slots; read by GTK's ATK action, not by UI Automation or Cocoa)
+        (`ControlSetVisibleCoreTests`, `WinFormsSetVisibleCoreImportTests`).
   - [x] `Controls` index and key members: `IndexOf`, `GetChildIndex` (throwing or -1), `SetChildIndex` (the docking
         order; the native children restack from the lower position on), `RemoveAt`, `this[key]`, `IndexOfKey`, `ContainsKey`,
         `RemoveByKey` and `Owner`, in Core for every backend. A control's own collection class (the collection
