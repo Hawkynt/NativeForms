@@ -79,6 +79,18 @@ public class ToolStripProfessionalRenderer : ToolStripRenderer {
   }
 
   /// <inheritdoc/>
+  /// <remarks>With a colour table of its own, the content panel gradient (<see cref="ProfessionalColorTable.ToolStripContentPanelGradientBegin"/>
+  /// to <see cref="ProfessionalColorTable.ToolStripContentPanelGradientEnd"/>); with the theme's, the panel's own background.</remarks>
+  protected override void OnRenderToolStripContentPanelBackground(ToolStripContentPanelRenderEventArgs e) {
+    if (_table is not { } table)
+      return;
+
+    var panel = e.ToolStripContentPanel;
+    Fill(e.Graphics, table.ToolStripContentPanelGradientBegin, table.ToolStripContentPanelGradientEnd, table.ToolStripContentPanelGradientEnd, new(0, 0, panel.Width, panel.Height), GradientDirection.Vertical);
+    e.Handled = true;
+  }
+
+  /// <inheritdoc/>
   protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e) {
     if (_table is not { } table) {
       base.OnRenderToolStripBackground(e);
