@@ -51,4 +51,17 @@ internal sealed class DisabledImageTests {
 
     Assert.That(greyed.Operations.Exists(o => o.StartsWith("image 2x2")), Is.True, "with no DisabledImage the control draws the image unchanged");
   }
+
+  [Test]
+  public void ToolStripRenderer_CreateDisabledImage_hands_out_the_greyed_variant_or_the_image_itself() {
+    var disabled = new FakeImage(3, 3);
+    var withVariant = new FakeImage(2, 2, disabled);
+    var without = new FakeImage(2, 2);
+
+    Assert.Multiple(() => {
+      Assert.That(ToolStripRenderer.CreateDisabledImage(withVariant), Is.SameAs(disabled));
+      Assert.That(ToolStripRenderer.CreateDisabledImage(without), Is.SameAs(without));
+      Assert.That(() => ToolStripRenderer.CreateDisabledImage(null!), Throws.ArgumentNullException);
+    });
+  }
 }

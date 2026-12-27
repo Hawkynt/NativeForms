@@ -19,6 +19,17 @@ public abstract partial class ToolStripRenderer {
   /// <summary>Creates a renderer.</summary>
   protected ToolStripRenderer() { }
 
+  /// <summary>
+  /// The greyed copy of <paramref name="normalImage"/> a disabled item shows: the image's own
+  /// <see cref="IImage.DisabledImage"/>, which the backend realises from its pixels, or <paramref name="normalImage"/>
+  /// itself when the image has none (an image without pixels to grey).
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="normalImage"/> is <see langword="null"/>.</exception>
+  public static IImage CreateDisabledImage(IImage normalImage) {
+    ArgumentNullException.ThrowIfNull(normalImage);
+    return normalImage.DisabledImage ?? normalImage;
+  }
+
   /// <summary>Paints the strip's background.</summary>
   public void DrawToolStripBackground(ToolStripRenderEventArgs e) {
     this.OnRenderToolStripBackground(e);
