@@ -68,6 +68,7 @@ public sealed partial class WinFormsMapping {
       Methods = [
         ..Same("SuspendLayout", "ResumeLayout", "PerformLayout", "Controls.Add", "Controls.AddRange"),
         Compat("LogicalToDeviceUnits", "Control.LogicalToDevice, under the WinForms name."),
+        Compat("DrawToBitmap", "Paints the owner-drawn controls of the tree into an off-screen bitmap; a native widget has no off-screen rendering and is left out."),
         SameWith("DataBindings.Add", DataBindingsNote),
         ..Same("DataBindings.Clear", "DataBindings.Remove"),
         Drop("ResetImeMode", "The platform's input method handles text entry; NativeForms has no per-control IME mode to reset."),
