@@ -76,6 +76,7 @@ internal sealed partial class WinFormsRewriter {
   private static string? KeyedLookup(string collection) => collection switch {
     Forms + ".ListView.ListViewItemCollection" => "ItemByKey",
     Forms + ".ListView.ColumnHeaderCollection" => "ColumnByKey",
+    Forms + ".ListViewGroupCollection" => "GroupByKey",
     _ => null,
   };
 

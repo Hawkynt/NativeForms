@@ -1150,7 +1150,7 @@ strategy (may differ per platform; note exceptions inline).
       the keyed `ListViewSubItemCollection`, and WinForms' constructors from text arrays, cells, icons and groups
       (`ListViewItem(string, string)` rewritten to the label with `ImageKey`) (#765, `ListViewItemCellsTests`); WinForms'
       `ListViewItemCollection` shapes on `Items` (`Add`/`Insert` with key and icon, `IndexOfKey`/`ContainsKey`/`RemoveByKey`,
-      `Find`) and `Items[key]`/`Columns[key]` rewritten to `ItemByKey`/`ColumnByKey` (#765, `ListViewItemCollectionTests`);
+      `Find`) and `Items[key]`/`Columns[key]`/`Groups[key]` rewritten to `ItemByKey`/`ColumnByKey`/`GroupByKey` (#765, `ListViewItemCollectionTests`, `ListViewGroupMembersTests`);
       the item's and cells' `ForeColor`/`BackColor`/`Font` (painted), `UseItemStyleForSubItems`, `IndentCount`, `ImageList`,
       `ListViewSubItem.ResetStyle` and the colour constructors (#765, `ListViewItemStylesTests`);
       `GetItemRect(int, ItemBoundsPortion)`, `HitTest` with `ListViewHitTestInfo`/`ListViewHitTestLocations`,

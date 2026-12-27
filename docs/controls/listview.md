@@ -218,7 +218,7 @@ the constructors `ListViewSubItem()`, `ListViewSubItem(ListViewItem owner, strin
 
 Constructors: `ListViewGroup()`, `ListViewGroup(string header)`, and WinForms' `ListViewGroup(string key, string headerText)`
 and `ListViewGroup(string header, ContentAlignment headerAlignment)` (WinForms' `HorizontalAlignment`, which the importer
-maps). `Groups.Add(string key, string headerText)` appends a new keyed group, as in WinForms.
+maps). `Groups.Add(string key, string headerText)` appends a new keyed group, as in WinForms, and `Groups.GroupByKey(key)` finds the first group with that `Name`, case-sensitively (WinForms' `Groups[key]`, which the importer rewrites to it).
 
 | Member | Type | Default | Description |
 |---|---|---|---|
