@@ -149,6 +149,16 @@ internal sealed partial class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_TheScrollableBase_Then_NamingItIsRewrittenToAPanelBase() {
+    var self = Api.Single(t => t.Type == Forms + "ScrollableControl").Self;
+
+    Assert.Multiple(() => {
+      Assert.That(self.Status, Is.EqualTo(Status.Rewritten));
+      Assert.That(self.Detail, Does.Contain("`Panel`"));
+    });
+  }
+
+  [Test]
   public void Given_TheTypedDragAndTheKeyedDragRaiser_Then_TheDragIsMappedAndTheRaiserOutOfScopeAsItsSiblings() {
     var raiser = RowOf(Api, Forms + "Control", "RaiseDragEvent(object, DragEventArgs)");
 

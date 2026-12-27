@@ -35,6 +35,7 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "Cursors", "WaitCursor", null, "`Cursors.Wait`"),
     (Forms + "Cursors", "Default", null, "`Cursors.Arrow`"),
     (Forms + "ImageList", "ImageStream", null, "in `InitializeComponent`: the resource rewriter makes the stream the list's images"),
+    (Forms + "ScrollableControl", "*", TypeId, "as a base class: a project's class deriving from it derives from `Panel`, which scrolls and contains controls; the shared scrolling base of `Panel`, `Form` and `ToolStrip` has no NativeForms type of its own, so a variable is declared as one of those"),
     (Forms + "ImageListStreamer", "*", TypeId, "the cast of the `ImageStream` resource in `InitializeComponent`, which goes with the stream the resource rewriter makes the list's images"),
     (Forms + "ListViewItem", "SubItems", null, "`Cells`: the item's cells, its own text first, as WinForms' `SubItems` (NativeForms' `SubItems` are the texts after the first)"),
     (Forms + "ListViewItem", ".ctor", ".ctor(string, string)", "the label, with `ImageKey` set: NativeForms' two-string constructor takes the second column's text"),
