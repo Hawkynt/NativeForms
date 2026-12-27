@@ -148,6 +148,19 @@ internal abstract class Win32ControlPeer : IControlPeer {
   public virtual void NotifyLiveRegion(string text, AutomationLiveSetting setting) => Win32LiveRegion.Raise(this.Handle, setting);
 
   /// <inheritdoc/>
+  /// <remarks>A UIA notification raised on the window's host provider, which speaks for the stock control.</remarks>
+  public virtual unsafe bool NotifyAutomation(AccessibleObject element, AutomationNotificationKind kind, AutomationNotificationProcessing processing, string text) {
+    if (this.Handle == 0 || !NativeMethods.UiaClientsAreListening() || NativeMethods.UiaHostProviderFromHwnd(this.Handle, out var provider) < 0 || provider == 0)
+      return false;
+
+    try {
+      return Win32UiaProvider.RaiseNotification(provider, text, (int)kind, (int)processing);
+    } finally {
+      NativeMethods.Release(provider);
+    }
+  }
+
+  /// <inheritdoc/>
   public unsafe void ShowToolTip(string? text) {
     if (Handle == 0)
       return;

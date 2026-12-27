@@ -187,7 +187,21 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   }
 
   /// <inheritdoc/>
-  public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) => _uia?.Notify(kind, element);
+  /// <remarks>
+  /// What UI Automation has an event for is raised from the provider while a client listens; the rest
+  /// (<see cref="AccessibleEvent.Show"/>, <see cref="AccessibleEvent.SystemAlert"/>, …) of the control's own element
+  /// go out as the WinEvent its number is, as Windows Forms raises them, which MSAA clients and UIA's proxy hear.
+  /// </remarks>
+  public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) {
+    _uia?.Notify(kind, element);
+    if (!Win32UiaProvider.RaisesAsUia(kind) && element.IsControlRoot && this.Handle != 0)
+      NativeMethods.NotifyWinEvent((uint)kind, this.Handle, NativeMethods.OBJID_CLIENT, 0);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>A UIA notification from the canvas's own provider, for the element itself; without a provider nobody asked, and nobody would hear it.</remarks>
+  public override bool NotifyAutomation(AccessibleObject element, AutomationNotificationKind kind, AutomationNotificationProcessing processing, string text)
+      => _uia is { } uia && uia.Announce(element, text, kind, processing);
 
   /// <inheritdoc/>
   /// <remarks>

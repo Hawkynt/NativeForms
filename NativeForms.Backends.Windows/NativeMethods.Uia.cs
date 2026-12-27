@@ -27,9 +27,11 @@ internal static unsafe partial class NativeMethods {
   internal static readonly Guid IID_IToggleProvider = new("56d00bd0-c4f4-433c-a836-1a52a57e0892");
   internal static readonly Guid IID_IExpandCollapseProvider = new("d847d3a5-cab0-4a98-8c32-ecb45c59ad24");
   internal static readonly Guid IID_ISelectionItemProvider = new("2acad808-b2d4-452d-a407-91ff1ad167b2");
+  internal static readonly Guid IID_IValueProvider = new("c7935180-6fb3-4201-b174-7df73adbf64a");
 
   // --- pattern ids ---
   internal const int UIA_InvokePatternId = 10000;
+  internal const int UIA_ValuePatternId = 10002;
   internal const int UIA_ExpandCollapsePatternId = 10005;
   internal const int UIA_SelectionItemPatternId = 10010;
   internal const int UIA_TogglePatternId = 10015;
@@ -37,18 +39,24 @@ internal static unsafe partial class NativeMethods {
   // --- property ids ---
   internal const int UIA_ControlTypePropertyId = 30003;
   internal const int UIA_NamePropertyId = 30005;
+  internal const int UIA_AccessKeyPropertyId = 30007;
   internal const int UIA_HasKeyboardFocusPropertyId = 30008;
   internal const int UIA_IsKeyboardFocusablePropertyId = 30009;
   internal const int UIA_IsEnabledPropertyId = 30010;
   internal const int UIA_HelpTextPropertyId = 30013;
   internal const int UIA_IsOffscreenPropertyId = 30022;
+  internal const int UIA_ValueValuePropertyId = 30045;
+  internal const int UIA_ValueIsReadOnlyPropertyId = 30046;
   internal const int UIA_ExpandCollapseExpandCollapseStatePropertyId = 30070;
   internal const int UIA_SelectionItemIsSelectedPropertyId = 30079;
   internal const int UIA_ToggleToggleStatePropertyId = 30086;
 
   // --- event ids ---
   internal const int UIA_AutomationFocusChangedEventId = 20005;
+  internal const int UIA_SelectionItem_ElementAddedToSelectionEventId = 20010;
+  internal const int UIA_SelectionItem_ElementRemovedFromSelectionEventId = 20011;
   internal const int UIA_SelectionItem_ElementSelectedEventId = 20012;
+  internal const int UIA_Selection_InvalidatedEventId = 20013;
 
   /// <summary><c>StructureChangeType_ChildrenInvalidated</c>.</summary>
   internal const int StructureChangeType_ChildrenInvalidated = 2;
@@ -94,6 +102,10 @@ internal static unsafe partial class NativeMethods {
 
   [LibraryImport("uiautomationcore.dll")]
   internal static partial int UiaRaiseStructureChangedEvent(nint provider, int structureChangeType, int* runtimeId, int runtimeIdLength);
+
+  /// <summary>Raises a WinEvent (<c>EVENT_SYSTEM_*</c>, <c>EVENT_OBJECT_*</c>) for an object of a window, which MSAA clients and UIA's MSAA proxy hear.</summary>
+  [LibraryImport("user32.dll")]
+  internal static partial void NotifyWinEvent(uint winEvent, nint hwnd, int idObject, int idChild);
 
   /// <summary>Tells UIA a provider is gone, so clients holding it get <see cref="UIA_E_ELEMENTNOTAVAILABLE"/>.</summary>
   [LibraryImport("uiautomationcore.dll")]

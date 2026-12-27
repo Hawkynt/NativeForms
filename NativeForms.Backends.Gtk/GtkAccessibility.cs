@@ -56,6 +56,13 @@ internal static unsafe class GtkAccessibility {
   private const int StateIndeterminate = 30;
   private const int StateReadOnly = 42;
   private const int StateCollapsed = 43;
+  private const int StateBusy = 3;
+  private const int StatePressed = 18;
+  private const int StateResizable = 19;
+  private const int StateDefault = 36;
+  private const int StateAnimated = 37;
+  private const int StateVisited = 38;
+  private const int StateHasPopup = 40;
 
   private static nuint _canvasType;
   private static nuint _canvasAccessibleType;
@@ -132,8 +139,21 @@ internal static unsafe class GtkAccessibility {
 
         NativeMethods.atk_object_notify_state_change(target, StateFocused, 1);
         break;
-      case AccessibleEvent.Selection:
+      case AccessibleEvent.Selection or AccessibleEvent.SelectionAdd or AccessibleEvent.SelectionRemove:
         NativeMethods.atk_object_notify_state_change(target, StateSelected, (state & AccessibleStates.Selected) != 0 ? 1 : 0);
+        break;
+      case AccessibleEvent.SelectionWithin:
+        EmitSignal(target, "selection-changed");
+        break;
+      case AccessibleEvent.Show or AccessibleEvent.Hide:
+        NativeMethods.atk_object_notify_state_change(target, StateVisible, kind == AccessibleEvent.Show ? 1 : 0);
+        NativeMethods.atk_object_notify_state_change(target, StateShowing, kind == AccessibleEvent.Show && (state & AccessibleStates.Offscreen) == 0 ? 1 : 0);
+        break;
+      case AccessibleEvent.DescriptionChange when !isRoot:
+        NativeMethods.g_object_notify(target, "accessible-description");
+        break;
+      case AccessibleEvent.ParentChange when !isRoot:
+        NativeMethods.g_object_notify(target, "accessible-parent");
         break;
       case AccessibleEvent.StateChange:
         NativeMethods.atk_object_notify_state_change(target, StateChecked, (state & AccessibleStates.Checked) != 0 ? 1 : 0);
@@ -626,7 +646,7 @@ internal static unsafe class GtkAccessibility {
   }
 
   /// <summary>Adds the ATK states matching <paramref name="state"/>; an element also gets the baseline a widget has.</summary>
-  private static void AddStates(nint set, AccessibleStates state, bool element) {
+  internal static void AddStates(nint set, AccessibleStates state, bool element) {
     if (element) {
       if ((state & AccessibleStates.Unavailable) == 0) {
         NativeMethods.atk_state_set_add_state(set, StateEnabled);
@@ -664,6 +684,14 @@ internal static unsafe class GtkAccessibility {
     if ((state & AccessibleStates.MultiSelectable) != 0)
       NativeMethods.atk_state_set_add_state(set, StateMultiSelectable);
 
+    AddState(set, state, AccessibleStates.Pressed, StatePressed);
+    AddState(set, state, AccessibleStates.Busy, StateBusy);
+    AddState(set, state, AccessibleStates.Default, StateDefault);
+    AddState(set, state, AccessibleStates.Animated, StateAnimated);
+    AddState(set, state, AccessibleStates.Sizeable, StateResizable);
+    AddState(set, state, AccessibleStates.Traversed, StateVisited);
+    AddState(set, state, AccessibleStates.HasPopup, StateHasPopup);
+
     if ((state & AccessibleStates.Expanded) != 0) {
       NativeMethods.atk_state_set_add_state(set, StateExpandable);
       NativeMethods.atk_state_set_add_state(set, StateExpanded);
@@ -671,6 +699,12 @@ internal static unsafe class GtkAccessibility {
       NativeMethods.atk_state_set_add_state(set, StateExpandable);
       NativeMethods.atk_state_set_add_state(set, StateCollapsed);
     }
+  }
+
+  /// <summary>Adds the ATK state <paramref name="atk"/> when <paramref name="state"/> has <paramref name="flag"/>.</summary>
+  private static void AddState(nint set, AccessibleStates state, AccessibleStates flag, int atk) {
+    if ((state & flag) != 0)
+      NativeMethods.atk_state_set_add_state(set, atk);
   }
 
   /// <summary>
@@ -713,6 +747,21 @@ internal static unsafe class GtkAccessibility {
     NativeMethods.g_value_unset(ref values[1]);
     if (withPoliteness)
       NativeMethods.g_value_unset(ref values[2]);
+  }
+
+  /// <summary>Emits an ATK signal without arguments, when the object's type has it (<c>selection-changed</c> needs <c>AtkSelection</c>).</summary>
+  private static void EmitSignal(nint instance, string signal) {
+    var type = **(nuint**)instance; // G_OBJECT_TYPE
+    var id = NativeMethods.g_signal_lookup(signal, type);
+    if (id == 0)
+      return;
+
+    var values = stackalloc NativeMethods.GValue[1];
+    values[0] = default;
+    NativeMethods.g_value_init(ref values[0], 20 << 2); // G_TYPE_OBJECT
+    NativeMethods.g_value_set_object(ref values[0], instance);
+    NativeMethods.g_signal_emitv(values, id, 0, null);
+    NativeMethods.g_value_unset(ref values[0]);
   }
 
   /// <summary>Emits an ATK signal taking one pointer, through <c>g_signal_emitv</c> (no C varargs).</summary>

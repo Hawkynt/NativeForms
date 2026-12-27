@@ -2569,6 +2569,16 @@ strategy (may differ per platform; note exceptions inline).
           item's for a tool strip item's, and the toolkit namespace for `System.Windows.Forms.Automation`; the ones
           built on a Win32 child handle or a type NativeForms has no control for are out of scope with their reason
           (`AccessibleObjectMembersTests`, `WinFormsAccessibilityImportTests`, `WinFormsMappingTests.ApiCoverage`).
+    - [x] The richer WinForms vocabulary reaches the platform (#269): every role with a counterpart becomes its ATK
+          role and UIA control type (alert, dialog, document, spin button, status bar, title bar, tool tip, …) and
+          ATK hears busy, pressed, default, animated, resizable, visited and has-popup; UIA gains the Value pattern
+          (read from `Value`, written through its setter, read-only when the element reports `ReadOnly`), the access key (`KeyboardShortcut`),
+          add/remove-to-selection through `Select`, and selection-add/remove/within, help-text, value and
+          access-key change events; an event UIA has no word for (`Show`, `SystemAlert`, …) goes out as the
+          WinEvent of the same number, as WinForms raises it; `RaiseAutomationNotification` becomes a UIA
+          notification from the canvas's provider or the stock control's host provider. ATK also hears
+          selection-add/remove, selection-within, show/hide, description and parent changes
+          (`PlatformAccessibilityMappingTests`).
   - [ ] macOS/NSAccessibility (`CocoaAccessibility.Describe` ships: it sets `setAccessibilityLabel:`,
         `setAccessibilityHelp:` and a real AppKit role constant — resolved out of the framework's
         exported symbols rather than hardcoded — behind a `respondsToSelector:` guard, and both
