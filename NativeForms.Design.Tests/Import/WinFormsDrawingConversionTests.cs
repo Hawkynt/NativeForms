@@ -630,6 +630,50 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_ImageSave_Then_ItConvertsBuildsAndWritesTheFile() {
+    const string saving = """
+      using System.Drawing;
+      using System.Drawing.Imaging;
+      using System.IO;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public void Export(Image image, string path) {
+          image.Save(path);
+          image.Save(Path.ChangeExtension(path, ".bmp"), ImageFormat.Bmp);
+        }
+        public string Kind(Image image) => image.RawFormat.Equals(ImageFormat.MemoryBmp) ? "memory" : ImageFormat.Png.ToString();
+        public void Keep(Icon icon, Stream stream) => icon.Save(stream);
+      }
+      """;
+    var result = Convert(saving, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    var path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "nativeforms-save-" + Guid.NewGuid().ToString("N") + ".png");
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    try {
+      form.GetType().GetMethod("Export")!.Invoke(form, [new LoopImage(1, 1, [System.Drawing.Color.Red.ToArgb()]), path]);
+    } finally {
+      BackendRegistry.Clear();
+    }
+
+    try {
+      Assert.Multiple(() => {
+        Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.ImageFormat.Bmp"), code);
+        Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+        Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+          string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+        Assert.That(ImageDecoder.Decode(File.ReadAllBytes(path)).Frames[0].Argb, Is.EqualTo(new[] { System.Drawing.Color.Red.ToArgb() }));
+        Assert.That(File.Exists(Path.ChangeExtension(path, ".bmp")), Is.True);
+      });
+    } finally {
+      File.Delete(path);
+      File.Delete(Path.ChangeExtension(path, ".bmp"));
+    }
+  }
+
+  [Test]
   public void Given_TheGdiPlusTable_Then_EveryShimEnumHasGdiPlusValues() {
     var package = typeof(Hawkynt.NativeForms.WinForms.Drawing.Bitmaps).Assembly;
     var compared = 0;

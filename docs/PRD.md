@@ -4294,6 +4294,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       shim enums carry GDI+'s values, checked against the reference pack. The importer turns
       `new Bitmap(width, height, format)` into `Bitmaps.Create(width, height, format)` (`WinFormsLockBitsTests`,
       `WinFormsDrawingConversionTests`).
+- [x] GDI+'s `Image.Save` and `ImageFormat` in the compatibility package (#768, `ImageEncoder`): Core's encoder, the
+      counterpart of `ImageDecoder`, writes PNG (RGB or RGBA), a 32-bit BMP whose `BITMAPV4HEADER` bit fields keep the
+      alpha, and an icon of one PNG entry, each read back by the decoder; the Designer's `PngWriter` uses it.
+      `Save(file)` writes PNG, as GDI+ writes a bitmap made in memory; `Save(file or stream, format)` PNG, BMP or an
+      icon (`MemoryBmp` as PNG) and refuses a format without an encoder by name; `Icon.Save(stream)` an icon file;
+      `RawFormat` is `MemoryBmp`. `ImageFormat` carries GDI+'s GUIDs and names (`WinFormsImageSaveTests`,
+      `WinFormsDrawingConversionTests`).
 - [x] GDI+ members that take or make a Win32 GDI handle are out of scope with their reason (#768, `GdiPlusMapping`):
       `Graphics.FromHdc`, `GetHdc`, `ReleaseHdc` and their `Internal` forms, `IDeviceContext`, `Brush.SetNativeBrush`,
       `Region.FromHrgn`/`GetHrgn`/`ReleaseHrgn`, `Image.FromHbitmap`, `Bitmap.GetHbitmap`/`GetHicon`/`FromHicon`/
