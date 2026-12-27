@@ -231,7 +231,7 @@ public static partial class Application {
 
     _loopThreadId = Environment.CurrentManagedThreadId;
     var previousSynchronizationContext = SynchronizationContext.Current;
-    SynchronizationContext.SetSynchronizationContext(new NativeFormsSynchronizationContext(backend));
+    NativeFormsSynchronizationContext.InstallIfNeeded(backend);
     try {
       AttachRenderingMode(backend);
       if (!IsFollowingSystemTheme && _theme is { } theme)
@@ -244,6 +244,7 @@ public static partial class Application {
       DetachRuntime(backend);
       DetachRenderingMode(backend);
       SynchronizationContext.SetSynchronizationContext(previousSynchronizationContext);
+      NativeFormsSynchronizationContext.ForgetInstallation();
       _loopThreadId = -1;
       backend.ThemeChanged -= OnSystemThemeChanged;
       context.ThreadExit -= OnContextThreadExit;
