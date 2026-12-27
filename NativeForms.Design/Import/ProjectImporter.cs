@@ -288,8 +288,7 @@ public static class ProjectImporter {
           $"Not readable as an MSBuild project: {e.Message} It was left unchanged."));
         continue;
       }
-      if (VisualStudioProject.Is(xml))
-        xml = VisualStudioProject.ToMsBuild(xml, root, Path.GetDirectoryName(project)!, Path.GetRelativePath(root, project), null);
+      xml = VisualStudioProject.AsMsBuild(xml, root, project);
       foreach (var reference in xml.Descendants().Where(e => e.Name.LocalName == "ProjectReference"))
         if ((string?)reference.Attribute("Include") is { } path && !path.Contains("$(", StringComparison.Ordinal))
           Add(Resolve(Path.GetDirectoryName(project)!, path), project);
@@ -356,7 +355,7 @@ public static class ProjectImporter {
 
     void PullInFiles(string project) {
       var folder = Path.GetDirectoryName(project)!;
-      foreach (var element in SourceEncoding.LoadXml(project, codePage).Descendants()) {
+      foreach (var element in VisualStudioProject.AsMsBuild(SourceEncoding.LoadXml(project, codePage), root, project).Descendants()) {
         var attribute = element.Name.LocalName switch {
           "Compile" or "EmbeddedResource" or "None" or "Content" or "Page" or "Resource" or "ApplicationDefinition" => "Include",
           "Import" => "Project",

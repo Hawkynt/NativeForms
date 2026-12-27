@@ -1,6 +1,7 @@
 # Importing Visual Basic projects
 
-The importer accepts a `.vbproj`, or a solution that contains one, next to C# projects (#474). It converts
+The importer accepts a `.vbproj`, or a solution that contains one, next to C# projects (#474),
+including the `<VisualStudioProject>` format of Visual Studio .NET 2002 and 2003 (#590). It converts
 each Visual Basic project to a C# project first and then runs the WinForms import on the result, exactly as
 for a project written in C#. The conversion needs no Visual Basic compiler and no third-party converter:
 `NativeForms.Design/Import/VisualBasic` holds a lexer and parser for Visual Basic 16.9 (following the

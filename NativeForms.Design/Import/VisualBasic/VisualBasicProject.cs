@@ -49,6 +49,8 @@ internal sealed class VisualBasicProject {
     _folder = Path.GetDirectoryName(_path)!;
     _report = report;
     _xml = XElement.Load(_path, LoadOptions.PreserveWhitespace);
+    if (VisualStudioProject.Is(_xml))
+      _xml = VisualStudioProject.ToMsBuild(_xml, root, _folder, project, report);
     _ns = _xml.Name.Namespace;
     _sdk = _xml.Attribute("Sdk") is not null;
   }
@@ -257,7 +259,7 @@ internal sealed class VisualBasicProject {
       if (!otherProjects.Contains(relative, ProjectImporter.Paths) || !File.Exists(path))
         continue;
       try {
-        var xml = XElement.Load(path);
+        var xml = VisualStudioProject.AsMsBuild(XElement.Load(path), _root, path);
         var folder = Path.GetDirectoryName(path)!;
         var compile = xml.Descendants().Where(e => e.Name.LocalName == "Compile").Select(Include).Where(p => p.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).ToList();
         var files = xml.Attribute("Sdk") is null && compile.Count > 0 ? compile.Select(p => ProjectImporter.Resolve(folder, p)) : Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
@@ -326,7 +328,8 @@ internal sealed class VisualBasicProject {
     else if (this.Value("StartupObject") is { } startup && !startup.Equals("Sub Main", StringComparison.OrdinalIgnoreCase)) {
       var relative = rootNamespace.Length > 0 && startup.StartsWith(rootNamespace + ".", StringComparison.OrdinalIgnoreCase) ? startup[(rootNamespace.Length + 1)..] : startup;
       var type = model.ResolveDotted(relative.Split('.'), null, null, rootNamespace);
-      if (type is null || !type.IsForm)
+      // A form with its own Shared Sub Main starts there, in C# as well.
+      if (type is null || !type.IsForm || type.Members.TryGetValue("Main", out var ownMain) && ownMain is { Kind: VbMemberKind.Method, IsShared: true })
         return null;
       formName = relative;
     } else
@@ -717,7 +720,8 @@ internal sealed class VisualBasicProject {
         continue;
       }
       if (local == "StartupObject" && element.Parent?.Name.LocalName == "PropertyGroup") {
-        if (program is not null || framework)
+        // C# names a type here; "Sub Main" is the one Main the compiler finds itself.
+        if (program is not null || framework || element.Value.Trim().Equals("Sub Main", StringComparison.OrdinalIgnoreCase))
           element.Remove();
         continue;
       }
