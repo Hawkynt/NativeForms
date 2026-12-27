@@ -4417,6 +4417,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         press (`MouseCaptureChanged`, no click on the release) through `ICanvasPeer.ReleaseCapture` (Win32
         `ReleaseCapture`; GTK and Cocoa keep the implicit grab, documented); `true` without a press takes nothing
         (`ControlCaptureTests`, `WinFormsControlCaptureTests`).
+  - [x] `Control.IsKeyLocked(Keys)` through `IPlatformBackend.IsKeyLocked`: Win32 the `GetKeyState` toggle bit of
+        Caps Lock, Num Lock, Scroll Lock and Insert; GTK `gdk_keymap_get_caps_lock_state`/`…num_lock…`/`…scroll_lock…`
+        (Insert off); Cocoa the Caps Lock flag of `+[NSEvent modifierFlags]` (the others off, a Mac has none); another
+        key throws `NotSupportedException`, as WinForms (`ControlIsKeyLockedTests`, `WinFormsIsKeyLockedImportTests`).
   - [x] `ScrollEventArgs.NewValue` settable: a `ScrollBar.Scroll` handler redirects the gesture (clamped), on the
         owner-drawn and the native bar, `ValueChanged` once with the final value; the scrolling containers ignore
         it, as WinForms (`ScrollEventNewValueTests`, `WinFormsScrollNewValueTests`).

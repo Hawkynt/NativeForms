@@ -450,6 +450,14 @@ public interface IPlatformBackend {
   Keys GetModifierKeys() => Keys.None;
 
   /// <summary>
+  /// Whether the toggle key <paramref name="key"/> (<see cref="Keys.CapsLock"/>, <see cref="Keys.NumLock"/>,
+  /// <see cref="Keys.Scroll"/> or <see cref="Keys.Insert"/>) is switched on right now — the seam behind
+  /// <see cref="Control.IsKeyLocked"/>. The default reports none on.
+  /// </summary>
+  /// <param name="key">One of the four toggle keys; the caller checks it.</param>
+  bool IsKeyLocked(Keys key) => false;
+
+  /// <summary>
   /// The mouse buttons held down right now, outside any mouse event — the seam behind <see cref="Control.MouseButtons"/>.
   /// The default reports none.
   /// </summary>
