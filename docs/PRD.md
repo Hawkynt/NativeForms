@@ -1093,6 +1093,9 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `LanguageOption` with `RichTextBoxLanguageOptions` (#766): default `AutoFont | DualFont` as in WinForms;
         Win32 `EM_SETLANGOPTIONS` / `EM_GETLANGOPTIONS`, buffered until realized; GTK and Cocoa keep the value,
         since Pango and Core Text choose fallback fonts themselves
+  - [x] `LinkClickedEventArgs.LinkStart`/`LinkLength` (#766): the clicked link's place in `Text`,
+        from the `ENLINK` character range (Win32), the link tag's extent (GTK) and the link
+        attribute's effective range (Cocoa); the `(string)` constructor keeps an empty range
 
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,

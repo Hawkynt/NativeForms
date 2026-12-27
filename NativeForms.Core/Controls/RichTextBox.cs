@@ -429,5 +429,5 @@ public class RichTextBox : TextBox {
   private void OnPeerContentsResized(object? sender, Rectangle bounds) => this.OnContentsResized(new(bounds));
 
   /// <summary>Translates the peer's link notification into the WinForms-shaped event.</summary>
-  private void OnPeerLinkClicked(object? sender, string linkText) => this.OnLinkClicked(new(linkText));
+  private void OnPeerLinkClicked(object? sender, LinkClickedEventArgs e) => this.OnLinkClicked(e);
 }

@@ -65,7 +65,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   public event EventHandler<KeyEventArgs>? KeyDown;
 
   /// <inheritdoc />
-  public event EventHandler<string>? LinkClicked;
+  public event EventHandler<LinkClickedEventArgs>? LinkClicked;
 
   /// <inheritdoc />
   public event EventHandler? Protected;
@@ -1043,7 +1043,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
 
     var length = UrlLengthAt(text, start);
     if (length != 0)
-      LinkClicked?.Invoke(this, text.Substring(start, length));
+      LinkClicked?.Invoke(this, new(text.Substring(start, length), start, length));
   }
 
   /// <summary>

@@ -29,6 +29,7 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
   private static readonly nint _Underline = CocoaRuntime.Constant("NSUnderlineStyleAttributeName");
   private static readonly nint _Strikethrough = CocoaRuntime.Constant("NSStrikethroughStyleAttributeName");
   private static readonly nint _Paragraph = CocoaRuntime.Constant("NSParagraphStyleAttributeName");
+  private static readonly nint _Link = CocoaRuntime.Constant("NSLinkAttributeName");
 
   /// <summary>NSFontTraitMask: italic is bit 0, bold bit 1.</summary>
   private const nint _Italic = 1;
@@ -47,7 +48,7 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
   private const double _SelectionMarginWidth = 8;
 
   /// <inheritdoc/>
-  public event EventHandler<string>? LinkClicked;
+  public event EventHandler<LinkClickedEventArgs>? LinkClicked;
 
   /// <inheritdoc/>
   public event EventHandler? Protected;
@@ -179,8 +180,20 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
       CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("setTextContainerInset:"), new CocoaRuntime.CGSize(_showSelectionMargin ? _SelectionMarginWidth : 0, 0));
   }
 
-  /// <summary>AppKit reporting that the user clicked a link, with the link it was.</summary>
-  private void OnLinkClicked(string url) => LinkClicked?.Invoke(this, url);
+  /// <summary>
+  /// AppKit reporting that the user clicked a link, with the link it was and the character clicked; the link's place
+  /// is the run of text carrying the same link attribute around that character.
+  /// </summary>
+  private void OnLinkClicked(string url, int index) {
+    var (start, length) = (index, 0);
+    if (this.Storage is var storage and not 0 && _Link != 0) {
+      CocoaRuntime.NSRange range;
+      if (CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Link, index, (nint)(&range)) != 0)
+        (start, length) = ((int)range.Location, (int)range.Length);
+    }
+
+    LinkClicked?.Invoke(this, new(url, start, length));
+  }
 
   /// <summary>The document being edited, or zero before the text view exists.</summary>
   private nint Storage
