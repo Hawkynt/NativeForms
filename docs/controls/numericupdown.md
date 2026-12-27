@@ -56,6 +56,10 @@ spinner.UpButton();   // 0.00 -> 0.25
 | Method | Description |
 |---|---|
 | `UpButton()` / `DownButton()` | Steps the value one `Increment` up/down, committing a pending typed edit first. |
+| `BeginInit()` / `EndInit()` | Brackets a setup in which `Value`, `Minimum` and `Maximum` take any order without clamping each other; `EndInit` clamps the value into the range. |
+| `Select(start, length)` | Selects part of the editor's text. |
+
+**For a derived spinner** (shared with `DomainUpDown` through `UpDownBase`), as in Windows Forms: `OnTextBoxKeyDown`, `OnTextBoxKeyPress` (handle a character to keep it out), `OnTextBoxLostFocus` (commits a pending edit), `OnTextBoxTextChanged`, `OnTextBoxResize` and `OnChanged` are overridable hooks on the hosted editor; `UserEdit` (settable) marks a pending edit, `ChangingText` a write by code; `ParseEditText()` reads the text into `Value` and ends the edit.
 
 The inherited `Text` property is the hosted editor's content; assigning it counts as a pending user edit. Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
 

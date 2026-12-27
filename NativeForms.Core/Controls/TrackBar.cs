@@ -120,6 +120,7 @@ public class TrackBar : OwnerDrawnControl {
   private int _maximum = 10;
   private int _value;
   private bool _dragging;
+  private bool _initializing;
   private int _dragOffset;
 
   /// <summary>The value at the start of the track.</summary>
@@ -130,7 +131,7 @@ public class TrackBar : OwnerDrawnControl {
         return;
 
       _minimum = value;
-      if (_maximum < _minimum)
+      if (_maximum < _minimum && !_initializing)
         _maximum = _minimum;
 
       this.PushNativeRangeAndTicks();
@@ -147,7 +148,7 @@ public class TrackBar : OwnerDrawnControl {
         return;
 
       _maximum = value;
-      if (_minimum > _maximum)
+      if (_minimum > _maximum && !_initializing)
         _minimum = _maximum;
 
       this.PushNativeRangeAndTicks();
@@ -160,7 +161,7 @@ public class TrackBar : OwnerDrawnControl {
   public int Value {
     get => _value;
     set {
-      var clamped = Math.Clamp(value, _minimum, _maximum);
+      var clamped = _initializing ? value : Math.Clamp(value, _minimum, _maximum);
       if (_value == clamped)
         return;
 
@@ -169,6 +170,40 @@ public class TrackBar : OwnerDrawnControl {
       this.Invalidate();
       this.OnValueChanged(EventArgs.Empty);
     }
+  }
+
+  /// <summary>
+  /// Sets <see cref="Minimum"/> and <see cref="Maximum"/> at once, as Windows Forms' <c>TrackBar.SetRange</c>; a maximum
+  /// below the minimum becomes the minimum. The value is clamped into the new range.
+  /// </summary>
+  /// <param name="minValue">The value at the start of the track.</param>
+  /// <param name="maxValue">The value at the end of the track.</param>
+  public void SetRange(int minValue, int maxValue) {
+    if (maxValue < minValue)
+      maxValue = minValue;
+
+    var initializing = _initializing;
+    _initializing = true; // no clamping in between: the new pair may not overlap the old one
+    this.Minimum = minValue;
+    this.Maximum = maxValue;
+    _initializing = initializing;
+    if (!initializing)
+      this.Value = _value;
+  }
+
+  /// <summary>
+  /// Starts setting the track bar up, as Windows Forms' <c>TrackBar.BeginInit</c>: until <see cref="EndInit"/>,
+  /// <see cref="Value"/>, <see cref="Minimum"/> and <see cref="Maximum"/> take any order without clamping each other.
+  /// </summary>
+  public void BeginInit() => _initializing = true;
+
+  /// <summary>Ends <see cref="BeginInit"/>: a maximum below the minimum becomes the minimum, and the value is clamped into the range.</summary>
+  public void EndInit() {
+    _initializing = false;
+    if (_maximum < _minimum)
+      this.Maximum = _minimum;
+
+    this.Value = _value;
   }
 
   /// <summary>The step an arrow key changes the value by. At least 1.</summary>

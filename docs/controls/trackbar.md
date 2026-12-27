@@ -47,6 +47,13 @@ form.Controls.Add(bar);
 | `Scroll` | Raised for **user gestures only** — thumb drag, track page, arrow key — after the value moved; programmatic `Value` writes raise no `Scroll`. |
 | `ValueChanged` | Raised when `Value` changes (after clamping) — by gesture or assignment; live, once per position change, while the thumb is dragged. |
 
+### Methods
+
+| Name | Description |
+|---|---|
+| `SetRange(minValue, maxValue)` | Sets both ends at once (a maximum below the minimum becomes the minimum) and clamps `Value` into the new range. |
+| `BeginInit()` / `EndInit()` | Brackets a setup in which `Value`, `Minimum` and `Maximum` take any order without clamping each other; `EndInit` clamps the value. |
+
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
 
 ## Native widget promotion

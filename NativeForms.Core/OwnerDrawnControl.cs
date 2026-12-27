@@ -304,7 +304,7 @@ public abstract partial class OwnerDrawnControl : Control {
     };
     canvas.MouseWheel += (_, e) => {
       if (this.Enabled)
-        this.Route(InputKind.MouseWheel, this.MirrorInput(e), e);
+        this.Route(InputKind.MouseWheel, this.WheelInput(e), e);
     };
     canvas.MouseLeave += (_, _) => {
       // Deliberately not gated: a control disabled mid-hover must still clear its hot state.
@@ -391,6 +391,13 @@ public abstract partial class OwnerDrawnControl : Control {
   /// </summary>
   private MouseEventArgs MirrorInput(MouseEventArgs e)
       => this.IsMirroredSurface ? new(e.Button, this.Width - 1 - e.X, e.Y, e.Delta, e.Modifiers, e.Clicks) : e;
+
+  /// <summary>
+  /// A wheel event as the handlers see it: <see cref="HandledMouseEventArgs"/>, as WinForms raises <c>MouseWheel</c>, so a
+  /// handler can cast to it and set <c>Handled</c>; mirrored like <see cref="MirrorInput"/>.
+  /// </summary>
+  private HandledMouseEventArgs WheelInput(MouseEventArgs e)
+      => e is HandledMouseEventArgs handled && !this.IsMirroredSurface ? handled : new(e, this.IsMirroredSurface ? this.Width - 1 - e.X : e.X);
 
   /// <inheritdoc/>
   /// <remarks>A promoted native widget is told to mirror itself (<see cref="IRightToLeftLayoutPeer"/>);
