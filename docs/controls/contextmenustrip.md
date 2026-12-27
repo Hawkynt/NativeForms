@@ -46,6 +46,7 @@ menu item's drop-down as well.
 | `OwnerItem` | `ToolStripItem?` | The item whose drop-down this is, `null` for a free-standing menu. Setting it only changes what the menu opens next to. |
 | `ShowCheckMargin` | `bool` (default `false`) | A column of its own for the check and radio marks, so a checked item can show its icon too. |
 | `ShowImageMargin` | `bool` (default `true`) | The column for item icons (and the marks, without a check margin). With neither margin the captions start 6 px from the edge and no icons or marks are drawn. |
+| `LayoutStyle` (on `ToolStripDropDownMenu`) | `ToolStripLayoutStyle` (default `Flow`) | Kept for converted code; the menu engine stacks the rows in one column whatever the style. |
 | `Show(Control control, Point clientLocation)` | method | Opens the menu at a position given in `control`'s client space. The control must be realized — only a live widget knows its screen position; before that the call is a no-op. |
 | `Show(Control, Point, ToolStripDropDownDirection)` | method | As above, extending in the given direction from the point (`AboveLeft` puts the menu's bottom-right corner on it). |
 | `Show(Control, int x, int y)` | method | `Show(control, new Point(x, y))`. |

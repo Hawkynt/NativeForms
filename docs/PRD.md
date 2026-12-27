@@ -1560,6 +1560,10 @@ strategy (may differ per platform; note exceptions inline).
       the form loads and never while painting, so a composite host that keeps its own size (a zoom
       control with a text box) settles in one pass instead of repainting forever on Win32; `HostWidth = 0`
       takes the control's own width (#426)
+  - [x] Layout-style hooks (#761): `StatusStrip.OnSpringTableLayoutCore()`, the overridable spring step of the
+        `Table` layout (an override that skips the base keeps every panel at its measured width), and
+        `ToolStripDropDownMenu.LayoutStyle` (default `Flow`, kept; the menu engine always stacks the rows)
+        (`StripLayoutStyleHookTests`)
   - [x] `ToolStripProgressBarItem` `Style` (`Marquee` sweeps on one clock per strip, at the shortest
         `MarqueeAnimationSpeed`, only while one sweeps on a realized strip), `Step`/`PerformStep`/`Increment`;
         hosted by `ToolStrip` too (#461)
