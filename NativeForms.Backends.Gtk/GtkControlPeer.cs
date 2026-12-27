@@ -862,6 +862,28 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
         AccessibleRole.ColumnHeader => 56,  // ATK_ROLE_TABLE_COLUMN_HEADER
         AccessibleRole.RowHeader => 57,     // ATK_ROLE_TABLE_ROW_HEADER
         AccessibleRole.TreeItem => 89,      // ATK_ROLE_TREE_ITEM
+        AccessibleRole.Alert => 2,          // ATK_ROLE_ALERT
+        AccessibleRole.Animation => 3,      // ATK_ROLE_ANIMATION
+        AccessibleRole.Application => 73,   // ATK_ROLE_APPLICATION
+        AccessibleRole.Chart => 78,         // ATK_ROLE_CHART
+        AccessibleRole.Client => 38,        // ATK_ROLE_PANEL
+        AccessibleRole.Diagram or AccessibleRole.Indicator or AccessibleRole.Character => 26, // ATK_ROLE_IMAGE
+        AccessibleRole.Dial => 15,          // ATK_ROLE_DIAL
+        AccessibleRole.Dialog => 16,        // ATK_ROLE_DIALOG
+        AccessibleRole.Document => 80,      // ATK_ROLE_DOCUMENT_FRAME
+        AccessibleRole.Equation => 111,     // ATK_ROLE_MATH
+        AccessibleRole.HelpBalloon or AccessibleRole.ToolTip => 63, // ATK_ROLE_TOOL_TIP
+        AccessibleRole.HotkeyField or AccessibleRole.IpAddress => 60, // ATK_ROLE_TEXT
+        AccessibleRole.MenuPopup => 32,     // ATK_ROLE_MENU
+        AccessibleRole.None => 84,          // ATK_ROLE_REDUNDANT_OBJECT
+        AccessibleRole.OutlineButton => 42, // ATK_ROLE_PUSH_BUTTON
+        AccessibleRole.PropertyPage => 82,  // ATK_ROLE_PAGE
+        AccessibleRole.Separator => 49,     // ATK_ROLE_SEPARATOR
+        AccessibleRole.SpinButton => 52,    // ATK_ROLE_SPIN_BUTTON
+        AccessibleRole.StatusBar => 53,     // ATK_ROLE_STATUSBAR
+        AccessibleRole.TitleBar => 102,     // ATK_ROLE_TITLE_BAR
+        AccessibleRole.WhiteSpace => 20,    // ATK_ROLE_FILLER
+        AccessibleRole.Clock => 28,         // ATK_ROLE_LABEL
         _ => 0,                             // ATK_ROLE_INVALID / unknown
       };
 
