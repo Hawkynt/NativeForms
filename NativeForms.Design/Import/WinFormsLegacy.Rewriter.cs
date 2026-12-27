@@ -306,9 +306,11 @@ internal static partial class WinFormsLegacy {
           this.Record(statement, $"{Source(kind)}.{map.Source}", "Translated the call: " + map.Note);
           return Statements(filled);
         }
-        // panel.BeginInit(): a member with nothing to do on the successor goes.
+        // panel.BeginInit(): a call with nothing to do on the successor goes. A dropped call whose behaviour is lost
+        // (DataGrid.Expand, NavigateTo, …) stays under #if WINFORMS_ORIGINAL instead.
         case ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee } }
-            when this.KindOf(callee.Expression) is not (Kind.None or Kind.Form) and var kind
+            when callee.Name.Identifier.ValueText is "BeginInit" or "EndInit"
+              && this.KindOf(callee.Expression) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Kind: WinFormsMemberKind.Drop } map:
           this.Record(statement, $"{Source(kind)}.{map.Source}", "Left out: " + map.Note);
           return [];
