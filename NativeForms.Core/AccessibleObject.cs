@@ -124,6 +124,10 @@ public class ControlAccessibleObject : AccessibleObject {
   public override AccessibleRole Role => this.Owner.EffectiveAccessibleRole;
 
   /// <inheritdoc/>
+  /// <remarks>The owner's <see cref="Control.AccessibleDefaultActionDescription"/>.</remarks>
+  public override string? DefaultAction => this.Owner.AccessibleDefaultActionDescription;
+
+  /// <inheritdoc/>
   /// <remarks>
   /// Asks the owner's <see cref="Control.QueryAccessibilityHelp"/> on every request, as Windows Forms
   /// does, so a <see cref="HelpProvider"/> or a handler answers with what is current; without a handler

@@ -59,7 +59,9 @@ internal sealed partial class WinFormsRewriter {
       if (OverridableHere(t, name, parameters))
         return name == "WndProc" && member is IMethodSymbol wndProc && this.UncoveredMessage(wndProc, IsOwnerDrawn(toolkit)) is { } why
           ? (IsOwnerDrawn(toolkit) ? OverrideKind.Report : OverrideKind.KeepNoted, why)
-          : (OverrideKind.Keep, $"Overrides {t.Name}.{name}.");
+          : name == "SetVisibleCore" && Derives(toolkit, "Form")
+            ? (OverrideKind.KeepNoted, "Show, ShowDialog and Application.Run show a NativeForms form's window without asking SetVisibleCore; only an assignment to Visible runs it.")
+            : (OverrideKind.Keep, $"Overrides {t.Name}.{name}.");
 
     if (NativeOnly.TryGetValue(name, out var reason))
       return (OverrideKind.Report, reason);
@@ -73,6 +75,14 @@ internal sealed partial class WinFormsRewriter {
   private static bool Overridable(INamedTypeSymbol toolkit, string name, int parameters) {
     for (var t = toolkit; t is not null; t = t.BaseType)
       if (OverridableHere(t, name, parameters))
+        return true;
+    return false;
+  }
+
+  /// <summary>Whether <paramref name="toolkit"/> is or derives from the toolkit type named <paramref name="name"/>.</summary>
+  private static bool Derives(INamedTypeSymbol toolkit, string name) {
+    for (var t = toolkit; t is not null; t = t.BaseType)
+      if (t.Name == name)
         return true;
     return false;
   }
