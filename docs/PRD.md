@@ -4067,6 +4067,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       (`AllocationBudgetTests`). Disposing releases the device context. The importer turns `CreateGraphics()` in
       drawing code into the compatibility package's `Graphics` around it, which disposes it with itself
       (`WinFormsDrawingConversionTests`); behaviour headless (`CreateGraphicsTests`).
+- [x] GDI+'s `Graphics.FromHwnd` in the compatibility package (#768): the handle of a realized control gives that
+      control's `CreateGraphics` surface; any other handle (the desktop's `IntPtr.Zero` code passes to measure text)
+      an off-screen 1x1 surface of the running backend that measures as a control does and shows nothing. Disposing
+      the `Graphics` releases either. The importer maps it (`WinFormsGraphicsFromHwndTests`,
+      `WinFormsDrawingConversionTests`).
 - [ ] Runtime API left for later (#471, #578): the Cocoa runtime services on a real Mac.
 - [ ] Control, form and layout members (#770): the `Control`, `ScrollableControl` and container members converted
       code lost, each with a counterpart or a reason (`docs/winforms-api-coverage.md`).
