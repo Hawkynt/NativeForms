@@ -159,6 +159,36 @@ public abstract partial class Control {
     => this.FindForm() is { } form && form.SelectWithin(this, control, forward, tabStopOnly, nested, wrap);
 
   /// <summary>
+  /// The top-level form this control sits in — itself for one — or <see langword="null"/> while it sits in none.
+  /// A form that is not <see cref="Form.TopLevel"/> is passed over for the one that hosts it.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public Control? TopLevelControl {
+    get {
+      for (var control = this; control is not null; control = control.Parent)
+        if (control is Form { TopLevel: true })
+          return control;
+
+      return null;
+    }
+  }
+
+  /// <summary>Whether this control is a top-level window: a <see cref="Form"/> whose <see cref="Form.TopLevel"/> is on.</summary>
+  protected bool GetTopLevel() => this is Form { TopLevel: true };
+
+  /// <summary>
+  /// Makes this control a top-level window or not, as <see cref="Form.TopLevel"/> does. Only a form can be one: for
+  /// any other control turning it off changes nothing.
+  /// </summary>
+  /// <exception cref="NotSupportedException">Turned on for a control that is no <see cref="Form"/>.</exception>
+  protected void SetTopLevel(bool value) {
+    if (this is Form form)
+      form.TopLevel = value;
+    else if (value)
+      throw new NotSupportedException("Only a Form can be a top-level window.");
+  }
+
+  /// <summary>
   /// The control after (or before) <paramref name="control"/> in this control's subtree, in tab order: siblings by
   /// <see cref="TabIndex"/> (ties keep the <see cref="Controls"/> order), each child followed by its own children.
   /// </summary>

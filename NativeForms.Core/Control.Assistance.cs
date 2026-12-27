@@ -43,7 +43,7 @@ public abstract partial class Control {
   /// <summary>Whether the control should underline its mnemonics: what its window shows now, as <see cref="ShowFocusCues"/>.</summary>
   protected internal virtual bool ShowKeyboardCues => (this.WindowCues & UICues.ShowKeyboard) != 0;
 
-  private UICues WindowCues => this.FindForm()?.WindowPeer is { } window ? window.UICues : UICues.Shown;
+  private UICues WindowCues => this.OwnerWindowPeer is { } window ? window.UICues : UICues.Shown;
 
   /// <summary>
   /// Raised when the control loses the mouse it captured: a press on it captures the mouse until the
