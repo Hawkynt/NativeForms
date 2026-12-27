@@ -53,6 +53,8 @@ Implements `IPlatformBackend`.
 | `CreateWebView` | `IWebViewPeer CreateWebView()` |  |
 | `CreateWindow` | `IWindowPeer CreateWindow()` |  |
 | `DoEvents` | `void DoEvents()` |  |
+| `GetClipboardFiles` | `string[] GetClipboardFiles()` |  |
+| `GetClipboardFormat` | `byte[] GetClipboardFormat(string format)` |  |
 | `GetClipboardImage` | `IImage GetClipboardImage()` |  |
 | `GetClipboardText` | `string GetClipboardText()` |  |
 | `GetCursorPosition` | `Point? GetCursorPosition()` |  |
@@ -65,6 +67,7 @@ Implements `IPlatformBackend`.
 | `GetSystemIcon` | `IImage GetSystemIcon(SystemIcon icon, int size)` |  |
 | `GetSystemMetric` | `int? GetSystemMetric(SystemMetric metric)` |  |
 | `HandledFileDialogFlags` | `FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options)` |  |
+| `IsKeyLocked` | `bool IsKeyLocked(Keys key)` |  |
 | `MeasureText` | `Size MeasureText(string text, Font font)` |  |
 | `OpenUri` | `bool OpenUri(string uri)` |  |
 | `Post` | `void Post(Action action)` |  |
@@ -73,10 +76,13 @@ Implements `IPlatformBackend`.
 | `Run` | `void Run(IWindowPeer mainWindow)` |  |
 | `SendKeys` | `bool SendKeys(ReadOnlySpan<KeyStroke> strokes)` |  |
 | `SetApplicationAppearance` | `void SetApplicationAppearance(bool? dark)` |  |
+| `SetClipboardContent` | `bool? SetClipboardContent(ClipboardContent content)` |  |
 | `SetClipboardImage` | `bool SetClipboardImage(IImage image)` |  |
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |
+| `SetCursorPosition` | `bool SetCursorPosition(Point screen)` |  |
 | `SetIdleHandler` | `bool SetIdleHandler(Action handler)` |  |
 | `SetLiteRendering` | `void SetLiteRendering(bool lite)` |  |
+| `SetSuspendState` | `bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(in ColorDialogOptions options)` |  |
 | `ShowFileDialog` | `string[] ShowFileDialog(in FileDialogOptions options)` |  |

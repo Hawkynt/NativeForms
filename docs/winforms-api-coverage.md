@@ -27,13 +27,11 @@ in its baseline (48 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 697 | 7,461 | 114,419 |
-| rewritten | 4 | 497 | 2,425 |
-| out of scope | 48 | 424 | 112 |
-| missing | 538 | 4,495 | 605 |
-| **all** | 1,287 | 12,877 | 117,561 |
-
-The mapped uses include 153 of members missing on their declaring type's counterpart, used through a derived type whose counterpart has them (`Control.ClientSize` on a `UserControl`).
+| mapped | 973 | 9,125 | 114,831 |
+| rewritten | 4 | 531 | 2,434 |
+| out of scope | 83 | 802 | 120 |
+| missing | 227 | 2,408 | 169 |
+| **all** | 1,287 | 12,866 | 117,554 |
 
 The rewritten uses include 18 of properties that are not mapped, read to call a method a mapping row rewrites (`ToolBar.Buttons.Add`).
 
@@ -43,112 +41,180 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 
 | Member | Uses | Samples | Group | Why |
 | --- | ---: | ---: | --- | --- |
-| `DragEventArgs.DropImageType` | 18 | 1 | Drag and drop and the clipboard (#764) |  |
-| `DropImageType` | 16 | 1 | Drag and drop and the clipboard (#764) | no `DropImageType` in NativeForms |
-| `RichTextBoxStreamType` | 16 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) | no `RichTextBoxStreamType` in NativeForms |
-| `VisualStyles.VisualStyleElement` | 16 | 1 | Visual styles and control renderers (#763) | no `VisualStyleElement` in NativeForms |
-| `DragEventArgs.Message` | 15 | 1 | Drag and drop and the clipboard (#764) |  |
-| `DragEventArgs.MessageReplacementToken` | 12 | 1 | Drag and drop and the clipboard (#764) |  |
-| `MessageBoxIcon.Exclamation` | 12 | 2 | Application, input and system services (#769) |  |
-| `Graphics.FromHwnd(nint)` | 11 | 2 | GDI+ drawing, imaging and fonts (#768) | A window handle has no counterpart; paint in a Paint handler. |
-| `RichTextBoxStreamType.RichText` | 10 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
-| `Icon.ToBitmap()` | 9 | 2 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
-| `CommonDialog.Reset()` | 9 | 1 | Application, input and system services (#769) | NativeForms has it only on `PageSetupDialog`, `PrintDialog` |
-| `KeyEventArgs.SuppressKeyPress` | 9 | 2 | Application, input and system services (#769) |  |
-| `VisualStyles.VisualStyleRenderer` | 9 | 1 | Visual styles and control renderers (#763) | no `VisualStyleRenderer` in NativeForms |
 | `BufferedGraphics.Render()` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
 | `IDeviceContext` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects. |
-| `Imaging.PixelFormat` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
-| `Imaging.PixelFormat.Format32bppArgb` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
-| `ImeMode` | 8 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) | no `ImeMode` in NativeForms |
-| `KeysConverter` | 8 | 1 | Application, input and system services (#769) | no `KeysConverter` in NativeForms |
 | `Imaging.ImageFormat` | 7 | 2 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `SystemFonts` | 7 | 3 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
-| `DropImageType.None` | 7 | 1 | Drag and drop and the clipboard (#764) |  |
-| `Bitmap.LockBits(Rectangle, ImageLockMode, PixelFormat)` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
-| `Bitmap.UnlockBits(BitmapData)` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
-| `Image.Size` | 6 | 2 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
-| `Imaging.BitmapData` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
-| `Imaging.BitmapData.Scan0` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
-| `Imaging.BitmapData.Stride` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
-| `Imaging.ImageLockMode` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `FontFamily.Families` | 5 | 2 | GDI+ drawing, imaging and fonts (#768) | The backends do not list the installed families. |
-| `Cursor..ctor(Stream)` | 5 | 1 | Application, input and system services (#769) |  |
 | `FlatButtonAppearance.BorderColor` | 5 | 2 | Remaining controls and types (#771) |  |
 | `FlatButtonAppearance.MouseOverBackColor` | 5 | 2 | Remaining controls and types (#771) |  |
-| `KeyPressEventArgs.KeyChar (set)` | 5 | 1 | Application, input and system services (#769) | an assignment: NativeForms has no setter |
 | `Image.RotateFlip(RotateFlipType)` | 4 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `Imaging.ImageFormat.Bmp` | 4 | 2 | GDI+ drawing, imaging and fonts (#768) |  |
-| `Imaging.ImageLockMode.ReadOnly` | 4 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
 | `RotateFlipType` | 4 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `Button.NotifyDefault(bool)` | 4 | 2 | Remaining controls and types (#771) |  |
-| `Control.ScaleControl(SizeF, BoundsSpecified)` | 4 | 1 | Control, form and layout members (#770) | NativeForms has it with other parameters or not overridable |
-| `DropImageType.Copy` | 4 | 1 | Drag and drop and the clipboard (#764) |  |
-| `DropImageType.Link` | 4 | 1 | Drag and drop and the clipboard (#764) |  |
-| `KeysConverter..ctor()` | 4 | 1 | Application, input and system services (#769) |  |
-| `LinkClickedEventArgs.LinkStart` | 4 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
-| `RichTextBox.SaveFile(string, RichTextBoxStreamType)` | 4 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
-| `VisualStyles.VisualStyleElement.CreateElement(string, int, int)` | 4 | 1 | Visual styles and control renderers (#763) |  |
-| `VisualStyles.VisualStyleRenderer..ctor(VisualStyleElement)` | 4 | 1 | Visual styles and control renderers (#763) |  |
-| `Drawing2D.LinearGradientBrush.Blend` | 3 | 2 | GDI+ drawing, imaging and fonts (#768) | Only two-colour linear blends. |
 | `Drawing2D.Matrix..ctor(Rectangle, params Point[])` | 3 | 1 | GDI+ drawing, imaging and fonts (#768) | `WinForms.Drawing.Matrix` has no such member |
 | `Image.Save(string, ImageFormat)` | 3 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
+| `StockIconId` | 3 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
+| `SystemIcons.GetStockIcon(StockIconId, StockIconOptions)` | 3 | 1 | GDI+ drawing, imaging and fonts (#768) | The stock icon catalogue of Windows; the ten SystemIcons properties cover the standard ones. |
+| `ToolboxBitmapAttribute..ctor(Type, string)` | 3 | 2 | GDI+ drawing, imaging and fonts (#768) |  |
+| `FlatButtonAppearance.MouseDownBackColor` | 3 | 1 | Remaining controls and types (#771) |  |
+| `Menu.MenuItemCollection.this[int]` | 3 | 2 | Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar) (#762) |  |
+| `WebBrowser.StatusText` | 3 | 3 | WebBrowser and the HTML document (#544) |  |
+| `BufferedGraphics.Dispose()` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
+| `BufferedGraphicsManager` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
+| `BufferedGraphicsManager.Current` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
+| `Printing.PrinterResolution` | 2 | 1 | Printing (#767) | no NativeForms counterpart |
+| `Printing.PrinterResolution.Kind` | 2 | 1 | Printing (#767) |  |
+| `RotateFlipType.RotateNoneFlipY` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
+| `StockIconId.DesktopPC` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
+| `SystemFonts.IconTitleFont` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
+| `SystemFonts.MenuFont` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
+| `Text.PrivateFontCollection` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) | Fonts come from the platform. |
+| `ToolboxBitmapAttribute..ctor(Type)` | 2 | 2 | GDI+ drawing, imaging and fonts (#768) |  |
+| `AccessibleObject.HitTest(int, int)` | 2 | 1 | Accessibility objects (#269) |  |
+| `Control.ControlAccessibleObject` | 2 | 1 | Accessibility objects (#269) | no `Control.ControlAccessibleObject` in NativeForms |
+| `Control.ControlAccessibleObject..ctor(Control)` | 2 | 1 | Accessibility objects (#269) |  |
+| `HandledMouseEventArgs` | 2 | 1 | Remaining controls and types (#771) | no `HandledMouseEventArgs` in NativeForms |
+| `IButtonControl` | 2 | 1 | Remaining controls and types (#771) | no `IButtonControl` in NativeForms |
+| `UpDownBase.OnTextBoxLostFocus(object, EventArgs)` | 2 | 1 | Remaining controls and types (#771) |  |
+| `WebBrowser.GoHome()` | 2 | 1 | WebBrowser and the HTML document (#544) |  |
+| `WebBrowser.ShowPageSetupDialog()` | 2 | 2 | WebBrowser and the HTML document (#544) |  |
+| `WebBrowser.ShowPrintDialog()` | 2 | 2 | WebBrowser and the HTML document (#544) |  |
+| `WebBrowser.ShowPrintPreviewDialog()` | 2 | 2 | WebBrowser and the HTML document (#544) |  |
+| `WebBrowser.StatusTextChanged` | 2 | 2 | WebBrowser and the HTML document (#544) |  |
+| `Bitmap..ctor(int, int, Graphics)` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
+| `BufferedGraphics` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
+| `BufferedGraphics.Graphics` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
+| `BufferedGraphicsContext` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
+| `BufferedGraphicsContext.Allocate(Graphics, Rectangle)` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
+| `BufferedGraphicsContext.MaximumBuffer` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
+| `Graphics.CopyFromScreen(int, int, int, int, Size)` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | No screen capture. |
+| `Icon.ExtractIcon(string, int, int)` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
+| `Image.Save(string)` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 
 ## Missing groups
 
 | Group | Issue | Types | Members | Uses |
 | --- | --- | ---: | ---: | ---: |
-| GDI+ drawing, imaging and fonts | #768 | 103 | 1,076 | 195 |
-| Drag and drop and the clipboard | #764 | 13 | 96 | 94 |
-| Application, input and system services | #769 | 36 | 245 | 88 |
-| Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) | #766 | 13 | 82 | 67 |
-| Visual styles and control renderers | #763 | 239 | 902 | 45 |
-| Control, form and layout members | #770 | 27 | 235 | 32 |
-| Remaining controls and types | #771 | 83 | 333 | 26 |
-| WebBrowser and the HTML document | #544 | 17 | 234 | 20 |
-| ToolStrip, menus and their renderers | #761 | 22 | 103 | 11 |
-| Accessibility objects | #269 | 21 | 146 | 7 |
-| Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar) | #762 | 42 | 418 | 7 |
-| Printing | #767 | 21 | 202 | 6 |
-| DataGridView | #715 | 56 | 271 | 4 |
+| GDI+ drawing, imaging and fonts | #768 | 98 | 977 | 100 |
+| Remaining controls and types | #771 | 71 | 286 | 26 |
+| WebBrowser and the HTML document | #544 | 17 | 232 | 20 |
+| Accessibility objects | #269 | 21 | 145 | 7 |
+| Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar) | #762 | 41 | 410 | 7 |
+| Printing | #767 | 20 | 201 | 6 |
 | Data binding | #716 | 11 | 67 | 3 |
+| Application, input and system services | #769 | 1 | 1 | 0 |
+| Control, form and layout members | #770 | 2 | 3 | 0 |
+| Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) | #766 | 1 | 1 | 0 |
 | ToolStripContainer and its panels | #349 | 11 | 85 | 0 |
 
 ## Out of scope
 
 | Reason | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| design-time support of the Visual Studio designer; the NativeForms designer brings its own (docs/designer.md) | 23 | 134 | 58 |
+| design-time support of the Visual Studio designer; the NativeForms designer brings its own (docs/designer.md) | 25 | 141 | 58 |
 | ActiveX hosting through COM, Windows only; NativeForms hosts no ActiveX controls | 11 | 110 | 2 |
-| Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects | 0 | 34 | 20 |
-| hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply | 0 | 25 | 0 |
+| a protected member of a cell or row: these are views of sealed kinds, so nothing derives from them; custom drawing goes through `CellPainting`/`RowPrePaint`, custom editors through `IDataGridViewEditingControl` | 0 | 48 | 0 |
+| Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects | 0 | 38 | 22 |
+| NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet | 13 | 24 | 0 |
+| rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value` | 0 | 37 | 2 |
+| an internal of a derived grid: the NativeForms grid handles its keys in `OnKeyDown`, paints in `OnPaint`, and keeps selection and the current cell behind `CurrentCell`, `Selected` and `ClearSelection` | 0 | 25 | 0 |
+| per-side 3-D border styles; the grid draws the theme's lines, chosen with `CellBorderStyle`, `ColumnHeadersBorderStyle` and `RowHeadersBorderStyle` | 2 | 23 | 0 |
+| the drop-down's own popup window as a Control; a NativeForms `ToolStripDropDown` is a component whose popup the menu engine opens on each backend, so window shape, layering, focus and keyboard events belong to that popup, and keys reach the items through `ProcessCmdKey`, `ProcessDialogKey` and `ProcessMnemonic` | 0 | 21 | 0 |
 | a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them | 0 | 19 | 0 |
+| hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply | 0 | 19 | 0 |
 | Win32 interop structures for P/Invoke | 2 | 15 | 0 |
+| a base class of WinForms' grid elements; NativeForms rows, columns and header cells are separate views (`DataGridViewRow`, `DataGridViewColumn`, the header cells), each with the members of its own | 3 | 13 | 0 |
 | Win32 window class and style bits; each backend creates its own native widgets | 1 | 14 | 16 |
+| cell styles are values: assigning one raises its owner's `…CellStyleChanged` event, so there is no in-place content change to report | 3 | 12 | 0 |
 | Win32 window subclassing; a NativeForms control has no window procedure of its own to replace | 1 | 13 | 16 |
 | a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor | 6 | 6 | 0 |
 | a control's own child collection class; a NativeForms control creates its `Controls` itself, so add, move and remove children through it | 4 | 7 | 0 |
+| NeedsAttention: the raiser of an event NativeForms renames or drops (see its mapping row); the importer relays an override only from a same-named event, so code subscribes to the event instead | 0 | 10 | 0 |
+| Win32 IMM32 calls on a window handle (ImmGetContext, conversion-mode tables); the platform's input method serves every NativeForms text widget | 2 | 8 | 0 |
+| a cell's look the platform theme decides: buttons, check boxes and links paint in its style, with no flat styles, link colours, visited-link tracking or icon values | 0 | 10 | 0 |
+| the extension API of a custom cell class: NativeForms cells take their kind from the column, and the grid itself edits, formats, parses and copies them (`CellFormatting`, `CellParsing`, `EditingControlShowing`) | 0 | 10 | 2 |
 | CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB | 0 | 9 | 0 |
+| no public WinForms member takes or returns it: a leftover of the Rich Edit wrapper's private helpers | 2 | 7 | 0 |
+| the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments) | 0 | 9 | 0 |
+| the grid's WinForms child controls; NativeForms paints its scroll bars and hosts the editor itself: scroll with `FirstDisplayedScrollingRowIndex` and `HorizontalScrollingOffset`, style the editor in `EditingControlShowing` | 1 | 7 | 0 |
 | binary serialization, obsolete in .NET (SYSLIB0051) | 0 | 7 | 0 |
+| Win32 message preprocessing; a NativeForms control gets its input as events from the backend (WndProc sees only the synthesized input messages): handle KeyDown, KeyPress and the mouse events, or override ProcessCmdKey, IsInputKey and ProcessDialogKey | 0 | 6 | 2 |
+| read-only in WinForms too, where both throw `NotSupportedException`; `ClearSelection` and the `Selected` setters change the selection | 0 | 6 | 0 |
+| the untyped base of the column and row style collections, which NativeForms types per axis: reach the styles through `ColumnStyles` (`TableLayoutStyleCollection<ColumnStyle>`) or `RowStyles` | 1 | 5 | 0 |
+| a bare Control has no native widget and no drawing of its own in NativeForms: derive from OwnerDrawnControl to paint one, or use a Panel to hold children | 0 | 5 | 0 |
+| the measuring helpers of a custom-painted cell; code measures with `TextRenderer.MeasureText` | 0 | 5 | 0 |
+| the module handle and the OFN_/CC_/CF_ flags of a Win32 common dialog structure; each backend builds its own dialog from the dialog's properties | 0 | 5 | 0 |
+| a TypeConverter for the Visual Studio property grid and the localizable designer's resources; the NativeForms designer edits a padding itself, and the import writes a table's serialized settings out as its counts and styles | 2 | 2 | 0 |
+| the per-control Win32 IME mode; the platform's input method handles text entry, and the import drops ImeMode | 0 | 4 | 0 |
+| the toolkit creates, re-creates and destroys the native peer itself when a property needs it; react in OnHandleCreated and OnHandleDestroyed | 0 | 4 | 0 |
+| Microsoft Active Accessibility by child id (WinEvents, IAccessible); NativeForms raises the platform's accessibility events itself when a name, value, state, the selection, the focus or the children change, through each control's AccessibleObject | 0 | 3 | 0 |
 | a subclass's own item collection; a NativeForms list box owns one observable `Items` list, which a subclass follows through its `ListChanged` | 0 | 3 | 0 |
+| raises a handler kept under a key of the component's EventHandlerList; WinForms' own keys are private, so only a derived control's events go through it, and NativeForms events have no such keys: raise yours from OnKeyDown, OnMouseDown or OnPaint | 0 | 3 | 0 |
+| reversible drawing straight onto the screen outside any window; Wayland and macOS give no client the screen, so draw the rubber band on the control's own canvas | 0 | 3 | 0 |
+| the Win32 cursor handle (HCURSOR); each backend makes its own native cursor from a `Cursor`'s shape or pixels | 0 | 3 | 0 |
 | the Win32 image list handle (HIMAGELIST); a NativeForms image list keeps its images and draws them through the backend | 0 | 3 | 0 |
+| the experimental asynchronous show (WFO5002); NativeForms shows a task dialog through ShowDialog | 0 | 3 | 0 |
 | the experimental asynchronous show (WFO5002); NativeForms shows through Show and ShowDialog | 0 | 3 | 0 |
 | the native menu of the removed MainMenu; the import turns it into a MenuStrip, which merges through ToolStripManager and raises MenuActivate and MenuDeactivate | 0 | 3 | 0 |
+| the top-left corner header holds no value or style in NativeForms: it paints from the theme | 1 | 2 | 0 |
+| a NativeForms column is no component: it has no site and is never disposed; the designer tracks columns itself | 0 | 2 | 0 |
+| a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes a control's cursor as the `Cursors` member it names | 1 | 1 | 0 |
+| a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer writes Padding itself, without TypeDescriptor | 1 | 1 | 0 |
+| a collection factory of a derived grid; the grid's `Columns` and `Rows` are its own and are not replaced | 0 | 2 | 0 |
+| character preprocessing before KeyPress; NativeForms preprocesses keys (ProcessCmdKey, IsInputKey, ProcessDialogKey) and hands every character to the focused control's KeyPress, mnemonics coming from Alt with the key | 0 | 2 | 0 |
 | copies the list's settings into its Win32 list-view window; a NativeForms list paints itself from its properties | 0 | 2 | 0 |
 | obsolete in WinForms since .NET Framework 2.0, with no replacement; `Items.AddRange` adds items | 0 | 2 | 0 |
 | the .NET 1.x font scaling; the import translates AutoScaleBaseSize to AutoScaleDimensions | 0 | 2 | 0 |
+| the Win32 hook procedure of a common dialog's window; a NativeForms dialog raises HelpRequest, FileOk and Apply itself | 0 | 2 | 0 |
 | the Win32 tree item handle (HTREEITEM); a NativeForms tree paints its nodes itself and has none | 0 | 2 | 0 |
+| the constructor of an abstract base: ColumnStyle and RowStyle are the styles to create, a subclass of LayoutEngine the engine, and a container hands out its settings | 0 | 2 | 0 |
+| the control's Win32 window procedure chain; a NativeForms control has no window of its own to subclass, and WndProc sees only the synthesized input messages | 0 | 2 | 0 |
+| the importer types these handlers' arguments as `EventArgs`: NativeForms raises a mode change without the previous mode, which a handler keeps itself | 0 | 2 | 0 |
+| the key of an event in Component.Events; a NativeForms dialog keeps FileOk and Apply as events of their own: subscribe to them, or override OnFileOk | 0 | 2 | 0 |
+| the paint clip is the grid's: a handler narrows its drawing through `e.Graphics` | 0 | 2 | 0 |
 | COM OLE initialization of the UI thread; no backend needs it | 0 | 1 | 0 |
+| NeedsAttention: a two-argument raiser; the importer relays only a one-argument `OnX(e)` override from its event, so code subscribes to `DataError` instead | 0 | 1 | 0 |
+| NeedsAttention: a two-argument raiser; the importer relays only a one-argument `OnX(e)` override from its event, so code subscribes to `RowStateChanged` instead | 0 | 1 | 0 |
+| WM_PRINT, a native window painting itself into a device context; an owner-drawn NativeForms control paints into any graphics through DrawTo | 0 | 1 | 0 |
 | a NativeForms image list has no stream object: the designer's `ImageStream` resource becomes the list's images | 0 | 1 | 0 |
 | a NativeForms list control is a ListBox or a ComboBox, whose selection and painting it shares; derive a custom list from one of them | 0 | 1 | 0 |
+| a bare ContainerControl holds controls as a Panel does; a project's class deriving from it derives from UserControl and calls that constructor | 0 | 1 | 0 |
+| a bare ScrollableControl is a Panel, which scrolls; a project's class deriving from it derives from Panel and calls that constructor | 0 | 1 | 0 |
+| a manifest resource found through a type's assembly, which is reflection; read the resource as a stream and pass it to `new Cursor(stream)` | 0 | 1 | 0 |
+| a split container makes its two panels itself; reach them through `Panel1` and `Panel2` | 0 | 1 | 0 |
 | an array of an element type known only at run time, which NativeAOT cannot create; override `GetItems()` | 0 | 1 | 0 |
+| an empty collection of no use: Application.OpenForms is the collection of open forms | 0 | 1 | 0 |
+| an item's parent is the strip whose `Items` hold it; NativeForms moves an item by adding it to the other strip's `Items`, which takes it out of the old one | 0 | 1 | 0 |
+| an unset alignment is `null` in NativeForms: a style's `Alignment` is a `ContentAlignment?` that inherits while it holds no value | 0 | 1 | 0 |
+| marshals the lParam into an object of a type named at run time (`Marshal.PtrToStructure(nint, Type)`), which trimming and NativeAOT cannot keep; read `LParam` as a pointer to the unmanaged structure instead (`*(T*)m.LParam`) | 0 | 1 | 0 |
+| obsolete in WinForms and always false; right-to-left painting follows RightToLeft and RightToLeftLayout | 0 | 1 | 0 |
 | partial-trust (Code Access Security) windows; .NET runs no partially trusted code | 0 | 1 | 0 |
+| raises ImeChange, which only Rich Edit 1.0 sent; the import drops the event | 0 | 1 | 0 |
+| raises ImeModeChanged, which NativeForms has no per-control IME mode to raise | 0 | 1 | 0 |
+| raises RegionChanged, which the import drops: the compatibility package's Region raises no change event | 0 | 1 | 0 |
+| raises StyleChanged, which the import drops: NativeForms has no ControlStyles to change | 0 | 1 | 0 |
+| re-reads the stacking from the native windows; in NativeForms the order of Controls is the stacking and the toolkit restacks the widgets from it (BringToFront, SendToBack, SetChildIndex), so there is nothing to re-read | 0 | 1 | 0 |
+| rescales a GDI+ bitmap in place for the monitor's DPI; NativeForms keeps images at their size and each backend scales them when it draws | 0 | 1 | 0 |
+| rows are never shared in NativeForms, so none is unshared: a row is a view of its item | 0 | 1 | 0 |
+| the .NET Framework 1 scaling hook, obsolete in WinForms; override ScaleControl | 0 | 1 | 0 |
+| the .NET Framework 1 switch hiding a control from accessibility clients; every NativeForms control exposes its AccessibleObject | 0 | 1 | 0 |
+| the COM IRichEditOleCallback for OLE objects embedded in the text; NativeForms embeds no OLE objects | 0 | 1 | 0 |
+| the Visual Studio designer's ISite of a parent; NativeForms controls have no designer site, and the NativeForms designer hosts real controls | 0 | 1 | 0 |
 | the Win32 WM_COMMAND notification reflected to the list box; a NativeForms list box raises its events itself | 0 | 1 | 0 |
 | the Win32 WM_GETDPISCALEDSIZE hook; each backend sizes the window for a new display scale itself | 0 | 1 | 0 |
 | the Win32 custom-draw hook (NM_CUSTOMDRAW) for a node's colours and font; set the node's ForeColor, BackColor and NodeFont, or draw it in DrawNode | 0 | 1 | 0 |
-| the designer's serialized grid of a localizable form; NativeForms keeps the grid in `ColumnCount`, `RowCount` and the styles, which the import writes out | 0 | 1 | 0 |
+| the Win32 icon handle (HICON) of a custom icon; a NativeForms TaskDialogIcon carries an image that each backend turns into its own icon | 0 | 1 | 0 |
+| the Win32 window handle of the dialog while it shows; the dialog the toolkit composes where the platform has none owns no such handle, and NativeForms changes a shown dialog through its page | 0 | 1 | 0 |
+| the constructor of the abstract base of HScrollProperties and VScrollProperties, the only bars there are; construct one of those | 0 | 1 | 0 |
+| the constructor of the abstract base; HScrollBar and VScrollBar are the bars to create | 0 | 1 | 0 |
 | the disposer a derived arguments class overrides; NativeForms' PaintEventArgs is sealed and borrows its graphics, so `Dispose()` is all there is | 0 | 1 | 0 |
+| the hook WinForms' container scaling calls for the minimum and maximum size; NativeForms scales a whole form at once, its MinimumSize and MaximumSize with it | 0 | 1 | 0 |
+| the hosted ProgressBar control; NativeForms' strip progress item paints its gauge itself and hosts none, so set `Value`, `Minimum`, `Maximum`, `Step` and `Style` on the item | 0 | 1 | 0 |
+| the row list behind WinForms' collection; NativeForms keeps the rows' items in `Items` | 0 | 1 | 0 |
+| the shared base of `Control.ControlCollection` and `ToolStripItemCollection`, which NativeForms keeps as two separate collections: declare the variable as either, whose members are all mapped | 1 | 0 | 0 |
 | the tab control creates its `TabPages` itself, so add, insert and remove pages through it | 0 | 1 | 0 |
+| the table raises CellPaint with arguments of its own, which code reads but does not create | 0 | 1 | 0 |
 
 ## By type
 
@@ -162,17 +228,18 @@ used ones are named.
 
 mapped: → `Drawing.IImage`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (15):
+Missing (11):
 
-- `.ctor(Type, string)`, `.ctor(int, int, Graphics)` (1), `.ctor(int, int, PixelFormat)` (2), `.ctor(int, int, int, PixelFormat, nint)`, `ApplyEffect(Effect, Rectangle)`, `Clone(Rectangle, PixelFormat)`, `Clone(RectangleF, PixelFormat)`, `ConvertFormat(PixelFormat)`, `ConvertFormat(PixelFormat, DitherType, PaletteType, ColorPalette, float)`, `LockBits(Rectangle, ImageLockMode, PixelFormat)` (6), `LockBits(Rectangle, ImageLockMode, PixelFormat, BitmapData)`, `MakeTransparent()`, `MakeTransparent(Color)`, `SetResolution(float, float)`, `UnlockBits(BitmapData)` (6): `Drawing.IImage` has no such member
+- `.ctor(Type, string)`, `.ctor(int, int, Graphics)` (1), `.ctor(int, int, int, PixelFormat, nint)`, `ApplyEffect(Effect, Rectangle)`, `Clone(Rectangle, PixelFormat)`, `Clone(RectangleF, PixelFormat)`, `ConvertFormat(PixelFormat)`, `ConvertFormat(PixelFormat, DitherType, PaletteType, ColorPalette, float)`, `MakeTransparent()`, `MakeTransparent(Color)`, `SetResolution(float, float)`: `Drawing.IImage` has no such member
 
 Out of scope (5):
 
 - `FromHicon(nint)`, `FromResource(nint, string)`, `GetHbitmap()`, `GetHbitmap(Color)`, `GetHicon()` (1): Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
-Rewritten (8):
+Rewritten (9):
 
 - `.ctor(int, int)` (23): in drawing code: the compatibility package's off-screen `Bitmaps.Create(width, height)`
+- `.ctor(int, int, PixelFormat)` (2): in drawing code: the compatibility package's off-screen `Bitmaps.Create(width, height, format)`, 32-bit whatever the format
 - `.ctor(string)` (12): the compatibility package's `Bitmaps.FromFile`: the loaded image
 - `.ctor(string, bool)`: the compatibility package's `Bitmaps.FromFile`; colour management is not applied
 - `.ctor(Stream)` (2): the compatibility package's `Bitmaps.FromStream`: the loaded image
@@ -181,7 +248,7 @@ Rewritten (8):
 - `.ctor(Image, Size)` (1): the compatibility package's off-screen `Bitmaps.Create(image, size)`, the image scaled
 - `.ctor(Image, int, int)`: the compatibility package's off-screen `Bitmaps.Create(image, width, height)`, the image scaled
 
-Mapped (2): `GetPixel(int, int)` (23), `SetPixel(int, int, Color)` (4)
+Mapped (5): `GetPixel(int, int)` (23), `LockBits(Rectangle, ImageLockMode, PixelFormat)` (6), `LockBits(Rectangle, ImageLockMode, PixelFormat, BitmapData)`, `SetPixel(int, int, Color)` (4), `UnlockBits(BitmapData)` (6)
 
 #### `BitmapSuffixInSameAssemblyAttribute`
 
@@ -321,24 +388,20 @@ Mapped (5): every member; used: `Bold` (603), `Italic` (18), `Regular` (519), `S
 
 mapped: → `WinForms.Drawing.Graphics`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (54):
+Missing (47):
 
-- `FromHwnd(nint)` (11): A window handle has no counterpart; paint in a Paint handler.
-- `TransformPoints(CoordinateSpace, CoordinateSpace, params PointF[])`, `TransformPoints(CoordinateSpace, CoordinateSpace, params Point[])`, `TransformPoints(CoordinateSpace, CoordinateSpace, params ReadOnlySpan<Point>)`, `TransformPoints(CoordinateSpace, CoordinateSpace, params ReadOnlySpan<PointF>)`: Coordinate spaces have no counterpart.
-- `PageScale`: Drawing is in pixels; a page scale has no counterpart.
 - `DrawCachedBitmap(CachedBitmap, int, int)`: No cached device bitmaps.
 - `GetContextInfo()`, `GetContextInfo(out PointF)`, `GetContextInfo(out PointF, out Region)`: No device context.
 - `AddMetafileComment(byte[])`, `EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`: No metafiles.
 - `GetHalftonePalette()`: No palettes.
 - `CopyFromScreen(Point, Point, Size)`, `CopyFromScreen(Point, Point, Size, CopyPixelOperation)`, `CopyFromScreen(int, int, int, int, Size)` (1), `CopyFromScreen(int, int, int, int, Size, CopyPixelOperation)`: No screen capture.
-- `TransformElements`: Use Transform.
 - `MeasureStringInternal(ReadOnlySpan<char>, Font, RectangleF, StringFormat, out int, out int)`: not in the GDI+ table
 
 Out of scope (8):
 
 - `FromHdc(nint)`, `FromHdc(nint, nint)`, `FromHdcInternal(nint)`, `FromHwndInternal(nint)`, `GetHdc()` (3), `ReleaseHdc()`, `ReleaseHdc(nint)` (3), `ReleaseHdcInternal(nint)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
-Mapped (235): `BeginContainer()`, `BeginContainer(Rectangle, Rectangle, GraphicsUnit)`, `BeginContainer(RectangleF, RectangleF, GraphicsUnit)`, `Clear(Color)` (22), `Clip` (1), `ClipBounds` (2), `CompositingMode`, `CompositingQuality`, `Dispose()` (8), `DpiX` (13), `DpiY` (6), `DrawArc(Pen, Rectangle, float, float)` (2), `DrawArc(Pen, RectangleF, float, float)` (1), `DrawArc(Pen, float, float, float, float, float, float)`, `DrawArc(Pen, int, int, int, int, int, int)`, `DrawBezier(Pen, Point, Point, Point, Point)`, `DrawBezier(Pen, PointF, PointF, PointF, PointF)`, `DrawBezier(Pen, float, float, float, float, float, float, float, float)`, `DrawBeziers(Pen, params PointF[])`, `DrawBeziers(Pen, params Point[])`, `DrawBeziers(Pen, params ReadOnlySpan<Point>)`, `DrawBeziers(Pen, params ReadOnlySpan<PointF>)`, `DrawClosedCurve(Pen, PointF[], float, FillMode)`, `DrawClosedCurve(Pen, Point[], float, FillMode)`, `DrawClosedCurve(Pen, ReadOnlySpan<Point>, float, FillMode)`, `DrawClosedCurve(Pen, ReadOnlySpan<PointF>, float, FillMode)`, `DrawClosedCurve(Pen, params PointF[])`, `DrawClosedCurve(Pen, params Point[])`, `DrawClosedCurve(Pen, params ReadOnlySpan<Point>)`, `DrawClosedCurve(Pen, params ReadOnlySpan<PointF>)`, `DrawCurve(Pen, PointF[], float)`, `DrawCurve(Pen, PointF[], int, int)`, `DrawCurve(Pen, PointF[], int, int, float)`, `DrawCurve(Pen, Point[], float)`, `DrawCurve(Pen, Point[], int, int, float)`, `DrawCurve(Pen, ReadOnlySpan<Point>, float)`, `DrawCurve(Pen, ReadOnlySpan<Point>, int, int, float)`, `DrawCurve(Pen, ReadOnlySpan<PointF>, float)`, `DrawCurve(Pen, ReadOnlySpan<PointF>, int, int)`, `DrawCurve(Pen, ReadOnlySpan<PointF>, int, int, float)`, `DrawCurve(Pen, params PointF[])`, `DrawCurve(Pen, params Point[])` (2), `DrawCurve(Pen, params ReadOnlySpan<Point>)`, `DrawCurve(Pen, params ReadOnlySpan<PointF>)`, `DrawEllipse(Pen, Rectangle)` (2), `DrawEllipse(Pen, RectangleF)`, `DrawEllipse(Pen, float, float, float, float)`, `DrawEllipse(Pen, int, int, int, int)` (1), `DrawIcon(Icon, Rectangle)` (14), `DrawIcon(Icon, int, int)`, `DrawIconUnstretched(Icon, Rectangle)`, `DrawImage(Image, Effect)`, `DrawImage(Image, Effect, RectangleF, Matrix, GraphicsUnit, ImageAttributes)`, `DrawImage(Image, Point)` (1), `DrawImage(Image, PointF)`, `DrawImage(Image, PointF[])`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit)`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit, ImageAttributes)`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, int)`, `DrawImage(Image, Point[])` (2), `DrawImage(Image, Point[], Rectangle, GraphicsUnit)` (1), `DrawImage(Image, Point[], Rectangle, GraphicsUnit, ImageAttributes)` (2), `DrawImage(Image, Point[], Rectangle, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, Point[], Rectangle, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, int)`, `DrawImage(Image, Rectangle)` (6), `DrawImage(Image, Rectangle, Rectangle, GraphicsUnit)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit, ImageAttributes)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, nint)`, `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit)`, `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes)` (18), `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, nint)`, `DrawImage(Image, RectangleF)` (1), `DrawImage(Image, RectangleF, RectangleF, GraphicsUnit)`, `DrawImage(Image, float, float)`, `DrawImage(Image, float, float, RectangleF, GraphicsUnit)`, `DrawImage(Image, float, float, float, float)`, `DrawImage(Image, int, int)` (6), `DrawImage(Image, int, int, Rectangle, GraphicsUnit)`, `DrawImage(Image, int, int, int, int)`, `DrawImageUnscaled(Image, Point)` (9), `DrawImageUnscaled(Image, Rectangle)`, `DrawImageUnscaled(Image, int, int)` (21), `DrawImageUnscaled(Image, int, int, int, int)`, `DrawImageUnscaledAndClipped(Image, Rectangle)` (1), `DrawLine(Pen, Point, Point)` (23), `DrawLine(Pen, PointF, PointF)` (16), `DrawLine(Pen, float, float, float, float)` (2), `DrawLine(Pen, int, int, int, int)` (100), `DrawLines(Pen, params PointF[])` (14), `DrawLines(Pen, params Point[])` (9), `DrawLines(Pen, params ReadOnlySpan<Point>)`, `DrawLines(Pen, params ReadOnlySpan<PointF>)`, `DrawPath(Pen, GraphicsPath)` (16), `DrawPie(Pen, Rectangle, float, float)`, `DrawPie(Pen, RectangleF, float, float)`, `DrawPie(Pen, float, float, float, float, float, float)`, `DrawPie(Pen, int, int, int, int, int, int)`, `DrawPolygon(Pen, params PointF[])` (2), `DrawPolygon(Pen, params Point[])`, `DrawPolygon(Pen, params ReadOnlySpan<Point>)`, `DrawPolygon(Pen, params ReadOnlySpan<PointF>)`, `DrawRectangle(Pen, Rectangle)` (38), `DrawRectangle(Pen, RectangleF)`, `DrawRectangle(Pen, float, float, float, float)` (1), `DrawRectangle(Pen, int, int, int, int)` (9), `DrawRectangles(Pen, params ReadOnlySpan<Rectangle>)`, `DrawRectangles(Pen, params ReadOnlySpan<RectangleF>)`, `DrawRectangles(Pen, params RectangleF[])`, `DrawRectangles(Pen, params Rectangle[])`, `DrawRoundedRectangle(Pen, Rectangle, Size)`, `DrawRoundedRectangle(Pen, RectangleF, SizeF)`, `DrawString(ReadOnlySpan<char>, Font, Brush, PointF)`, `DrawString(ReadOnlySpan<char>, Font, Brush, PointF, StringFormat)`, `DrawString(ReadOnlySpan<char>, Font, Brush, RectangleF)`, `DrawString(ReadOnlySpan<char>, Font, Brush, RectangleF, StringFormat)`, `DrawString(ReadOnlySpan<char>, Font, Brush, float, float)`, `DrawString(ReadOnlySpan<char>, Font, Brush, float, float, StringFormat)`, `DrawString(string, Font, Brush, PointF)` (24), `DrawString(string, Font, Brush, PointF, StringFormat)`, `DrawString(string, Font, Brush, RectangleF)` (3), `DrawString(string, Font, Brush, RectangleF, StringFormat)` (42), `DrawString(string, Font, Brush, float, float)` (8), `DrawString(string, Font, Brush, float, float, StringFormat)` (4), `EndContainer(GraphicsContainer)`, `ExcludeClip(Rectangle)`, `ExcludeClip(Region)`, `FillClosedCurve(Brush, PointF[], FillMode)`, `FillClosedCurve(Brush, PointF[], FillMode, float)`, `FillClosedCurve(Brush, Point[], FillMode)`, `FillClosedCurve(Brush, Point[], FillMode, float)`, `FillClosedCurve(Brush, ReadOnlySpan<Point>, FillMode)`, `FillClosedCurve(Brush, ReadOnlySpan<Point>, FillMode, float)`, `FillClosedCurve(Brush, ReadOnlySpan<PointF>, FillMode)`, `FillClosedCurve(Brush, ReadOnlySpan<PointF>, FillMode, float)`, `FillClosedCurve(Brush, params PointF[])`, `FillClosedCurve(Brush, params Point[])`, `FillClosedCurve(Brush, params ReadOnlySpan<Point>)`, `FillClosedCurve(Brush, params ReadOnlySpan<PointF>)`, `FillEllipse(Brush, Rectangle)` (7), `FillEllipse(Brush, RectangleF)` (1), `FillEllipse(Brush, float, float, float, float)`, `FillEllipse(Brush, int, int, int, int)` (4), `FillPath(Brush, GraphicsPath)` (28), `FillPie(Brush, Rectangle, float, float)`, `FillPie(Brush, RectangleF, float, float)`, `FillPie(Brush, float, float, float, float, float, float)`, `FillPie(Brush, int, int, int, int, int, int)`, `FillPolygon(Brush, PointF[], FillMode)` (1), `FillPolygon(Brush, Point[])` (1), `FillPolygon(Brush, Point[], FillMode)`, `FillPolygon(Brush, ReadOnlySpan<Point>, FillMode)`, `FillPolygon(Brush, ReadOnlySpan<PointF>, FillMode)`, `FillPolygon(Brush, params PointF[])` (5), `FillPolygon(Brush, params ReadOnlySpan<Point>)`, `FillPolygon(Brush, params ReadOnlySpan<PointF>)`, `FillRectangle(Brush, Rectangle)` (127), `FillRectangle(Brush, RectangleF)` (7), `FillRectangle(Brush, float, float, float, float)`, `FillRectangle(Brush, int, int, int, int)` (33), `FillRectangles(Brush, params ReadOnlySpan<Rectangle>)`, `FillRectangles(Brush, params ReadOnlySpan<RectangleF>)`, `FillRectangles(Brush, params RectangleF[])`, `FillRectangles(Brush, params Rectangle[])` (4), `FillRegion(Brush, Region)`, `FillRoundedRectangle(Brush, Rectangle, Size)`, `FillRoundedRectangle(Brush, RectangleF, SizeF)`, `Flush()` (1), `Flush(FlushIntention)`, `FromImage(Image)` (25), `GetNearestColor(Color)`, `InterpolationMode`, `IntersectClip(Rectangle)`, `IntersectClip(RectangleF)`, `IntersectClip(Region)`, `IsClipEmpty`, `IsVisible(Point)`, `IsVisible(PointF)`, `IsVisible(Rectangle)`, `IsVisible(RectangleF)`, `IsVisible(float, float)`, `IsVisible(float, float, float, float)`, `IsVisible(int, int)`, `IsVisible(int, int, int, int)`, `IsVisibleClipEmpty`, `MeasureCharacterRanges(ReadOnlySpan<char>, Font, RectangleF, StringFormat)`, `MeasureCharacterRanges(string, Font, RectangleF, StringFormat)`, `MeasureString(ReadOnlySpan<char>, Font)`, `MeasureString(ReadOnlySpan<char>, Font, PointF, StringFormat)`, `MeasureString(ReadOnlySpan<char>, Font, SizeF)`, `MeasureString(ReadOnlySpan<char>, Font, SizeF, StringFormat)`, `MeasureString(ReadOnlySpan<char>, Font, SizeF, StringFormat, out int, out int)`, `MeasureString(ReadOnlySpan<char>, Font, int)`, `MeasureString(ReadOnlySpan<char>, Font, int, StringFormat)`, `MeasureString(string, Font)` (32), `MeasureString(string, Font, PointF, StringFormat)`, `MeasureString(string, Font, SizeF)` (1), `MeasureString(string, Font, SizeF, StringFormat)`, `MeasureString(string, Font, SizeF, StringFormat, out int, out int)` (2), `MeasureString(string, Font, int)`, `MeasureString(string, Font, int, StringFormat)`, `MultiplyTransform(Matrix)` (6), `MultiplyTransform(Matrix, MatrixOrder)`, `PageUnit` (6), `PixelOffsetMode`, `RenderingOrigin`, `ResetClip()` (1), `ResetTransform()` (9), `Restore(GraphicsState)` (3), `RotateTransform(float)` (5), `RotateTransform(float, MatrixOrder)`, `Save()` (3), `ScaleTransform(float, float)` (5), `ScaleTransform(float, float, MatrixOrder)`, `SetClip(Graphics)`, `SetClip(Graphics, CombineMode)`, `SetClip(GraphicsPath)`, `SetClip(GraphicsPath, CombineMode)`, `SetClip(Rectangle)` (14), `SetClip(Rectangle, CombineMode)`, `SetClip(RectangleF)`, `SetClip(RectangleF, CombineMode)`, `SetClip(Region, CombineMode)`, `SmoothingMode` (42), `TextContrast`, `TextRenderingHint` (15), `Transform` (25), `TranslateClip(float, float)`, `TranslateClip(int, int)`, `TranslateTransform(float, float)` (5), `TranslateTransform(float, float, MatrixOrder)`, `VisibleClipBounds` (2)
+Mapped (242): `BeginContainer()`, `BeginContainer(Rectangle, Rectangle, GraphicsUnit)`, `BeginContainer(RectangleF, RectangleF, GraphicsUnit)`, `Clear(Color)` (22), `Clip` (1), `ClipBounds` (2), `CompositingMode`, `CompositingQuality`, `Dispose()` (8), `DpiX` (13), `DpiY` (6), `DrawArc(Pen, Rectangle, float, float)` (2), `DrawArc(Pen, RectangleF, float, float)` (1), `DrawArc(Pen, float, float, float, float, float, float)`, `DrawArc(Pen, int, int, int, int, int, int)`, `DrawBezier(Pen, Point, Point, Point, Point)`, `DrawBezier(Pen, PointF, PointF, PointF, PointF)`, `DrawBezier(Pen, float, float, float, float, float, float, float, float)`, `DrawBeziers(Pen, params PointF[])`, `DrawBeziers(Pen, params Point[])`, `DrawBeziers(Pen, params ReadOnlySpan<Point>)`, `DrawBeziers(Pen, params ReadOnlySpan<PointF>)`, `DrawClosedCurve(Pen, PointF[], float, FillMode)`, `DrawClosedCurve(Pen, Point[], float, FillMode)`, `DrawClosedCurve(Pen, ReadOnlySpan<Point>, float, FillMode)`, `DrawClosedCurve(Pen, ReadOnlySpan<PointF>, float, FillMode)`, `DrawClosedCurve(Pen, params PointF[])`, `DrawClosedCurve(Pen, params Point[])`, `DrawClosedCurve(Pen, params ReadOnlySpan<Point>)`, `DrawClosedCurve(Pen, params ReadOnlySpan<PointF>)`, `DrawCurve(Pen, PointF[], float)`, `DrawCurve(Pen, PointF[], int, int)`, `DrawCurve(Pen, PointF[], int, int, float)`, `DrawCurve(Pen, Point[], float)`, `DrawCurve(Pen, Point[], int, int, float)`, `DrawCurve(Pen, ReadOnlySpan<Point>, float)`, `DrawCurve(Pen, ReadOnlySpan<Point>, int, int, float)`, `DrawCurve(Pen, ReadOnlySpan<PointF>, float)`, `DrawCurve(Pen, ReadOnlySpan<PointF>, int, int)`, `DrawCurve(Pen, ReadOnlySpan<PointF>, int, int, float)`, `DrawCurve(Pen, params PointF[])`, `DrawCurve(Pen, params Point[])` (2), `DrawCurve(Pen, params ReadOnlySpan<Point>)`, `DrawCurve(Pen, params ReadOnlySpan<PointF>)`, `DrawEllipse(Pen, Rectangle)` (2), `DrawEllipse(Pen, RectangleF)`, `DrawEllipse(Pen, float, float, float, float)`, `DrawEllipse(Pen, int, int, int, int)` (1), `DrawIcon(Icon, Rectangle)` (14), `DrawIcon(Icon, int, int)`, `DrawIconUnstretched(Icon, Rectangle)`, `DrawImage(Image, Effect)`, `DrawImage(Image, Effect, RectangleF, Matrix, GraphicsUnit, ImageAttributes)`, `DrawImage(Image, Point)` (1), `DrawImage(Image, PointF)`, `DrawImage(Image, PointF[])`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit)`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit, ImageAttributes)`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, int)`, `DrawImage(Image, Point[])` (2), `DrawImage(Image, Point[], Rectangle, GraphicsUnit)` (1), `DrawImage(Image, Point[], Rectangle, GraphicsUnit, ImageAttributes)` (2), `DrawImage(Image, Point[], Rectangle, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, Point[], Rectangle, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, int)`, `DrawImage(Image, Rectangle)` (6), `DrawImage(Image, Rectangle, Rectangle, GraphicsUnit)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit, ImageAttributes)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, nint)`, `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit)`, `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes)` (18), `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, nint)`, `DrawImage(Image, RectangleF)` (1), `DrawImage(Image, RectangleF, RectangleF, GraphicsUnit)`, `DrawImage(Image, float, float)`, `DrawImage(Image, float, float, RectangleF, GraphicsUnit)`, `DrawImage(Image, float, float, float, float)`, `DrawImage(Image, int, int)` (6), `DrawImage(Image, int, int, Rectangle, GraphicsUnit)`, `DrawImage(Image, int, int, int, int)`, `DrawImageUnscaled(Image, Point)` (9), `DrawImageUnscaled(Image, Rectangle)`, `DrawImageUnscaled(Image, int, int)` (21), `DrawImageUnscaled(Image, int, int, int, int)`, `DrawImageUnscaledAndClipped(Image, Rectangle)` (1), `DrawLine(Pen, Point, Point)` (23), `DrawLine(Pen, PointF, PointF)` (16), `DrawLine(Pen, float, float, float, float)` (2), `DrawLine(Pen, int, int, int, int)` (100), `DrawLines(Pen, params PointF[])` (14), `DrawLines(Pen, params Point[])` (9), `DrawLines(Pen, params ReadOnlySpan<Point>)`, `DrawLines(Pen, params ReadOnlySpan<PointF>)`, `DrawPath(Pen, GraphicsPath)` (16), `DrawPie(Pen, Rectangle, float, float)`, `DrawPie(Pen, RectangleF, float, float)`, `DrawPie(Pen, float, float, float, float, float, float)`, `DrawPie(Pen, int, int, int, int, int, int)`, `DrawPolygon(Pen, params PointF[])` (2), `DrawPolygon(Pen, params Point[])`, `DrawPolygon(Pen, params ReadOnlySpan<Point>)`, `DrawPolygon(Pen, params ReadOnlySpan<PointF>)`, `DrawRectangle(Pen, Rectangle)` (38), `DrawRectangle(Pen, RectangleF)`, `DrawRectangle(Pen, float, float, float, float)` (1), `DrawRectangle(Pen, int, int, int, int)` (9), `DrawRectangles(Pen, params ReadOnlySpan<Rectangle>)`, `DrawRectangles(Pen, params ReadOnlySpan<RectangleF>)`, `DrawRectangles(Pen, params RectangleF[])`, `DrawRectangles(Pen, params Rectangle[])`, `DrawRoundedRectangle(Pen, Rectangle, Size)`, `DrawRoundedRectangle(Pen, RectangleF, SizeF)`, `DrawString(ReadOnlySpan<char>, Font, Brush, PointF)`, `DrawString(ReadOnlySpan<char>, Font, Brush, PointF, StringFormat)`, `DrawString(ReadOnlySpan<char>, Font, Brush, RectangleF)`, `DrawString(ReadOnlySpan<char>, Font, Brush, RectangleF, StringFormat)`, `DrawString(ReadOnlySpan<char>, Font, Brush, float, float)`, `DrawString(ReadOnlySpan<char>, Font, Brush, float, float, StringFormat)`, `DrawString(string, Font, Brush, PointF)` (24), `DrawString(string, Font, Brush, PointF, StringFormat)`, `DrawString(string, Font, Brush, RectangleF)` (3), `DrawString(string, Font, Brush, RectangleF, StringFormat)` (42), `DrawString(string, Font, Brush, float, float)` (8), `DrawString(string, Font, Brush, float, float, StringFormat)` (4), `EndContainer(GraphicsContainer)`, `ExcludeClip(Rectangle)`, `ExcludeClip(Region)`, `FillClosedCurve(Brush, PointF[], FillMode)`, `FillClosedCurve(Brush, PointF[], FillMode, float)`, `FillClosedCurve(Brush, Point[], FillMode)`, `FillClosedCurve(Brush, Point[], FillMode, float)`, `FillClosedCurve(Brush, ReadOnlySpan<Point>, FillMode)`, `FillClosedCurve(Brush, ReadOnlySpan<Point>, FillMode, float)`, `FillClosedCurve(Brush, ReadOnlySpan<PointF>, FillMode)`, `FillClosedCurve(Brush, ReadOnlySpan<PointF>, FillMode, float)`, `FillClosedCurve(Brush, params PointF[])`, `FillClosedCurve(Brush, params Point[])`, `FillClosedCurve(Brush, params ReadOnlySpan<Point>)`, `FillClosedCurve(Brush, params ReadOnlySpan<PointF>)`, `FillEllipse(Brush, Rectangle)` (7), `FillEllipse(Brush, RectangleF)` (1), `FillEllipse(Brush, float, float, float, float)`, `FillEllipse(Brush, int, int, int, int)` (4), `FillPath(Brush, GraphicsPath)` (28), `FillPie(Brush, Rectangle, float, float)`, `FillPie(Brush, RectangleF, float, float)`, `FillPie(Brush, float, float, float, float, float, float)`, `FillPie(Brush, int, int, int, int, int, int)`, `FillPolygon(Brush, PointF[], FillMode)` (1), `FillPolygon(Brush, Point[])` (1), `FillPolygon(Brush, Point[], FillMode)`, `FillPolygon(Brush, ReadOnlySpan<Point>, FillMode)`, `FillPolygon(Brush, ReadOnlySpan<PointF>, FillMode)`, `FillPolygon(Brush, params PointF[])` (5), `FillPolygon(Brush, params ReadOnlySpan<Point>)`, `FillPolygon(Brush, params ReadOnlySpan<PointF>)`, `FillRectangle(Brush, Rectangle)` (127), `FillRectangle(Brush, RectangleF)` (7), `FillRectangle(Brush, float, float, float, float)`, `FillRectangle(Brush, int, int, int, int)` (33), `FillRectangles(Brush, params ReadOnlySpan<Rectangle>)`, `FillRectangles(Brush, params ReadOnlySpan<RectangleF>)`, `FillRectangles(Brush, params RectangleF[])`, `FillRectangles(Brush, params Rectangle[])` (4), `FillRegion(Brush, Region)`, `FillRoundedRectangle(Brush, Rectangle, Size)`, `FillRoundedRectangle(Brush, RectangleF, SizeF)`, `Flush()` (1), `Flush(FlushIntention)`, `FromHwnd(nint)` (11), `FromImage(Image)` (25), `GetNearestColor(Color)`, `InterpolationMode`, `IntersectClip(Rectangle)`, `IntersectClip(RectangleF)`, `IntersectClip(Region)`, `IsClipEmpty`, `IsVisible(Point)`, `IsVisible(PointF)`, `IsVisible(Rectangle)`, `IsVisible(RectangleF)`, `IsVisible(float, float)`, `IsVisible(float, float, float, float)`, `IsVisible(int, int)`, `IsVisible(int, int, int, int)`, `IsVisibleClipEmpty`, `MeasureCharacterRanges(ReadOnlySpan<char>, Font, RectangleF, StringFormat)`, `MeasureCharacterRanges(string, Font, RectangleF, StringFormat)`, `MeasureString(ReadOnlySpan<char>, Font)`, `MeasureString(ReadOnlySpan<char>, Font, PointF, StringFormat)`, `MeasureString(ReadOnlySpan<char>, Font, SizeF)`, `MeasureString(ReadOnlySpan<char>, Font, SizeF, StringFormat)`, `MeasureString(ReadOnlySpan<char>, Font, SizeF, StringFormat, out int, out int)`, `MeasureString(ReadOnlySpan<char>, Font, int)`, `MeasureString(ReadOnlySpan<char>, Font, int, StringFormat)`, `MeasureString(string, Font)` (32), `MeasureString(string, Font, PointF, StringFormat)`, `MeasureString(string, Font, SizeF)` (1), `MeasureString(string, Font, SizeF, StringFormat)`, `MeasureString(string, Font, SizeF, StringFormat, out int, out int)` (2), `MeasureString(string, Font, int)`, `MeasureString(string, Font, int, StringFormat)`, `MultiplyTransform(Matrix)` (6), `MultiplyTransform(Matrix, MatrixOrder)`, `PageScale`, `PageUnit` (6), `PixelOffsetMode`, `RenderingOrigin`, `ResetClip()` (1), `ResetTransform()` (9), `Restore(GraphicsState)` (3), `RotateTransform(float)` (5), `RotateTransform(float, MatrixOrder)`, `Save()` (3), `ScaleTransform(float, float)` (5), `ScaleTransform(float, float, MatrixOrder)`, `SetClip(Graphics)`, `SetClip(Graphics, CombineMode)`, `SetClip(GraphicsPath)`, `SetClip(GraphicsPath, CombineMode)`, `SetClip(Rectangle)` (14), `SetClip(Rectangle, CombineMode)`, `SetClip(RectangleF)`, `SetClip(RectangleF, CombineMode)`, `SetClip(Region, CombineMode)`, `SmoothingMode` (42), `TextContrast`, `TextRenderingHint` (15), `Transform` (25), `TransformElements`, `TransformPoints(CoordinateSpace, CoordinateSpace, params PointF[])`, `TransformPoints(CoordinateSpace, CoordinateSpace, params Point[])`, `TransformPoints(CoordinateSpace, CoordinateSpace, params ReadOnlySpan<Point>)`, `TransformPoints(CoordinateSpace, CoordinateSpace, params ReadOnlySpan<PointF>)`, `TranslateClip(float, float)`, `TranslateClip(int, int)`, `TranslateTransform(float, float)` (5), `TranslateTransform(float, float, MatrixOrder)`, `VisibleClipBounds` (2)
 
 #### `Graphics.DrawImageAbort`
 
@@ -366,15 +429,26 @@ Out of scope (2):
 
 mapped: → `Drawing.IImage`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (14):
+Missing (4):
 
-- `.ctor(Icon, Size)`, `.ctor(Icon, int, int)` (2), `.ctor(Stream)` (1), `.ctor(Stream, Size)`, `.ctor(Stream, int, int)`, `.ctor(Type, string)`, `.ctor(string)` (2), `.ctor(string, Size)`, `.ctor(string, int, int)`, `ExtractIcon(string, int, bool)`, `ExtractIcon(string, int, int)` (1), `Save(Stream)`, `Size`, `ToBitmap()` (9): `Drawing.IImage` has no such member
+- `.ctor(Type, string)`, `ExtractIcon(string, int, bool)`, `ExtractIcon(string, int, int)` (1), `Save(Stream)`: `Drawing.IImage` has no such member
 
 Out of scope (2):
 
 - `FromHandle(nint)` (2), `Handle` (3): Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
-Mapped (5): `Clone()` (1), `Dispose()`, `ExtractAssociatedIcon(string)` (2), `Height`, `Width`
+Rewritten (8):
+
+- `.ctor(Icon, Size)`: the compatibility package's `Icons.Create(original, size)`: the icon scaled
+- `.ctor(Icon, int, int)` (2): the compatibility package's `Icons.Create(original, width, height)`: the icon scaled
+- `.ctor(string)` (2): the compatibility package's `Icons.FromFile(filename)`: the largest entry
+- `.ctor(string, Size)`: the compatibility package's `Icons.FromFile(filename, size)`: the entry closest to the size
+- `.ctor(string, int, int)`: the compatibility package's `Icons.FromFile(filename, width, height)`: the entry closest to the width
+- `.ctor(Stream)` (1): the compatibility package's `Icons.FromStream(stream)`: the largest entry
+- `.ctor(Stream, Size)`: the compatibility package's `Icons.FromStream(stream, size)`: the entry closest to the size
+- `.ctor(Stream, int, int)`: the compatibility package's `Icons.FromStream(stream, width, height)`: the entry closest to the width
+
+Mapped (7): `Clone()` (1), `Dispose()`, `ExtractAssociatedIcon(string)` (2), `Height`, `Size`, `ToBitmap()` (9), `Width`
 
 #### `IconConverter`
 
@@ -386,15 +460,15 @@ Missing (1): every member
 
 mapped: → `Drawing.IImage`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (33):
+Missing (23):
 
-- `Dispose(bool)`, `Flags`, `FrameDimensionsList`, `GetBounds(ref GraphicsUnit)`, `GetEncoderParameterList(Guid)`, `GetFrameCount(FrameDimension)`, `GetPixelFormatSize(PixelFormat)`, `GetPropertyItem(int)`, `GetThumbnailImage(int, int, Image.GetThumbnailImageAbort, nint)`, `HorizontalResolution`, `IsAlphaPixelFormat(PixelFormat)`, `IsCanonicalPixelFormat(PixelFormat)`, `IsExtendedPixelFormat(PixelFormat)`, `Palette`, `PhysicalDimension`, `PixelFormat`, `PropertyIdList`, `PropertyItems`, `RawFormat`, `RemovePropertyItem(int)`, `RotateFlip(RotateFlipType)` (4), `Save(Stream, ImageCodecInfo, EncoderParameters)`, `Save(Stream, ImageFormat)`, `Save(string)` (1), `Save(string, ImageCodecInfo, EncoderParameters)`, `Save(string, ImageFormat)` (3), `SaveAdd(EncoderParameters)`, `SaveAdd(Image, EncoderParameters)`, `SelectActiveFrame(FrameDimension, int)`, `SetPropertyItem(PropertyItem)`, `Size` (6), `Tag`, `VerticalResolution`: `Drawing.IImage` has no such member
+- `Dispose(bool)`, `Flags`, `FrameDimensionsList`, `GetBounds(ref GraphicsUnit)`, `GetEncoderParameterList(Guid)`, `GetFrameCount(FrameDimension)`, `GetPropertyItem(int)`, `GetThumbnailImage(int, int, Image.GetThumbnailImageAbort, nint)`, `Palette`, `PropertyIdList`, `PropertyItems`, `RawFormat`, `RemovePropertyItem(int)`, `RotateFlip(RotateFlipType)` (4), `Save(Stream, ImageCodecInfo, EncoderParameters)`, `Save(Stream, ImageFormat)`, `Save(string)` (1), `Save(string, ImageCodecInfo, EncoderParameters)`, `Save(string, ImageFormat)` (3), `SaveAdd(EncoderParameters)`, `SaveAdd(Image, EncoderParameters)`, `SelectActiveFrame(FrameDimension, int)`, `SetPropertyItem(PropertyItem)`: `Drawing.IImage` has no such member
 
 Out of scope (2):
 
 - `FromHbitmap(nint)`, `FromHbitmap(nint, nint)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
-Mapped (9): `Clone()` (30), `Dispose()` (21), `FromFile(string)` (22), `FromFile(string, bool)`, `FromStream(Stream)`, `FromStream(Stream, bool)`, `FromStream(Stream, bool, bool)`, `Height` (88), `Width` (119)
+Mapped (19): `Clone()` (30), `Dispose()` (21), `FromFile(string)` (22), `FromFile(string, bool)`, `FromStream(Stream)`, `FromStream(Stream, bool)`, `FromStream(Stream, bool, bool)`, `GetPixelFormatSize(PixelFormat)`, `Height` (88), `HorizontalResolution`, `IsAlphaPixelFormat(PixelFormat)`, `IsCanonicalPixelFormat(PixelFormat)`, `IsExtendedPixelFormat(PixelFormat)`, `PhysicalDimension`, `PixelFormat`, `Size` (6), `Tag`, `VerticalResolution`, `Width` (119)
 
 #### `Image.GetThumbnailImageAbort`
 
@@ -473,18 +547,16 @@ Mapped (35): every member; used: `.ctor(PointF, SizeF)` (8), `.ctor(float, float
 
 mapped: → `WinForms.Drawing.Region`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (16):
+Missing (2):
 
-- `GetRegionData()`, `GetRegionScans(Matrix)`: No native regions.
-- `Complement(GraphicsPath)`, `Complement(Rectangle)`, `Complement(RectangleF)`, `Complement(Region)`, `Exclude(GraphicsPath)`, `Exclude(Rectangle)` (1), `Exclude(RectangleF)`, `Exclude(Region)`, `Xor(GraphicsPath)`, `Xor(Rectangle)`, `Xor(RectangleF)`, `Xor(Region)`: The region is a rectangle.
-- `Transform(Matrix)`: Use Translate.
+- `GetRegionData()`: No native regions.
 - `Equals(Region, Graphics)`: not in the GDI+ table
 
 Out of scope (3):
 
 - `FromHrgn(nint)`, `GetHrgn(Graphics)`, `ReleaseHrgn(nint)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
-Mapped (37): `.ctor()`, `.ctor(GraphicsPath)` (6), `.ctor(Rectangle)` (8), `.ctor(RectangleF)`, `.ctor(RegionData)`, `Clone()`, `Dispose()` (7), `GetBounds(Graphics)`, `Intersect(GraphicsPath)`, `Intersect(Rectangle)`, `Intersect(RectangleF)`, `Intersect(Region)`, `IsEmpty(Graphics)`, `IsInfinite(Graphics)`, `IsVisible(Point)`, `IsVisible(Point, Graphics)`, `IsVisible(PointF)`, `IsVisible(PointF, Graphics)`, `IsVisible(Rectangle)`, `IsVisible(Rectangle, Graphics)`, `IsVisible(RectangleF)`, `IsVisible(RectangleF, Graphics)`, `IsVisible(float, float)`, `IsVisible(float, float, Graphics)`, `IsVisible(float, float, float, float)`, `IsVisible(float, float, float, float, Graphics)`, `IsVisible(int, int, Graphics)`, `IsVisible(int, int, int, int)`, `IsVisible(int, int, int, int, Graphics)`, `MakeEmpty()`, `MakeInfinite()`, `Translate(float, float)`, `Translate(int, int)`, `Union(GraphicsPath)` (1), `Union(Rectangle)` (5), `Union(RectangleF)`, `Union(Region)`
+Mapped (51): `.ctor()`, `.ctor(GraphicsPath)` (6), `.ctor(Rectangle)` (8), `.ctor(RectangleF)`, `.ctor(RegionData)`, `Clone()`, `Complement(GraphicsPath)`, `Complement(Rectangle)`, `Complement(RectangleF)`, `Complement(Region)`, `Dispose()` (7), `Exclude(GraphicsPath)`, `Exclude(Rectangle)` (1), `Exclude(RectangleF)`, `Exclude(Region)`, `GetBounds(Graphics)`, `GetRegionScans(Matrix)`, `Intersect(GraphicsPath)`, `Intersect(Rectangle)`, `Intersect(RectangleF)`, `Intersect(Region)`, `IsEmpty(Graphics)`, `IsInfinite(Graphics)`, `IsVisible(Point)`, `IsVisible(Point, Graphics)`, `IsVisible(PointF)`, `IsVisible(PointF, Graphics)`, `IsVisible(Rectangle)`, `IsVisible(Rectangle, Graphics)`, `IsVisible(RectangleF)`, `IsVisible(RectangleF, Graphics)`, `IsVisible(float, float)`, `IsVisible(float, float, Graphics)`, `IsVisible(float, float, float, float)`, `IsVisible(float, float, float, float, Graphics)`, `IsVisible(int, int, Graphics)`, `IsVisible(int, int, int, int)`, `IsVisible(int, int, int, int, Graphics)`, `MakeEmpty()`, `MakeInfinite()`, `Transform(Matrix)`, `Translate(float, float)`, `Translate(int, int)`, `Union(GraphicsPath)` (1), `Union(Rectangle)` (5), `Union(RectangleF)`, `Union(Region)`, `Xor(GraphicsPath)`, `Xor(Rectangle)`, `Xor(RectangleF)`, `Xor(Region)`
 
 #### `RotateFlipType` (4)
 
@@ -713,11 +785,9 @@ Mapped (6): every member
 
 #### `CoordinateSpace`
 
-missing: Coordinate spaces have no counterpart.; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.CoordinateSpace`
 
-Missing (3):
-
-- `Device`, `Page`, `World`: Coordinate spaces have no counterpart.
+Mapped (3): every member
 
 #### `CustomLineCap`
 
@@ -815,17 +885,9 @@ Mapped (4): every member
 
 #### `LinearGradientBrush` (42)
 
-mapped: → `WinForms.Drawing.LinearGradientBrush`; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.LinearGradientBrush`
 
-Missing (17):
-
-- `MultiplyTransform(Matrix)`, `MultiplyTransform(Matrix, MatrixOrder)`, `ResetTransform()`, `RotateTransform(float)`, `RotateTransform(float, MatrixOrder)`, `ScaleTransform(float, float)`, `ScaleTransform(float, float, MatrixOrder)`, `Transform`, `TranslateTransform(float, float)`, `TranslateTransform(float, float, MatrixOrder)`: No brush transforms.
-- `SetBlendTriangularShape(float)`, `SetBlendTriangularShape(float, float)`, `SetSigmaBellShape(float)`, `SetSigmaBellShape(float, float)`: Only linear blends.
-- `InterpolationColors`: Only two colours.
-- `Blend` (3): Only two-colour linear blends.
-- `WrapMode`: The gradient is clamped at the brush's rectangle.
-
-Mapped (11): `.ctor(Point, Point, Color, Color)` (2), `.ctor(PointF, PointF, Color, Color)`, `.ctor(Rectangle, Color, Color, LinearGradientMode)` (14), `.ctor(Rectangle, Color, Color, float)` (6), `.ctor(Rectangle, Color, Color, float, bool)`, `.ctor(RectangleF, Color, Color, LinearGradientMode)` (1), `.ctor(RectangleF, Color, Color, float)`, `.ctor(RectangleF, Color, Color, float, bool)`, `GammaCorrection`, `LinearColors`, `Rectangle`
+Mapped (28): every member; used: `.ctor(Point, Point, Color, Color)` (2), `.ctor(Rectangle, Color, Color, LinearGradientMode)` (14), `.ctor(Rectangle, Color, Color, float)` (6), `.ctor(RectangleF, Color, Color, LinearGradientMode)` (1), `Blend` (3)
 
 #### `LinearGradientMode` (36)
 
@@ -923,9 +985,9 @@ Mapped (5): every member
 
 #### `BitmapData` (6)
 
-missing: not in the GDI+ table; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.BitmapData`
 
-Missing (7): every member; used: `Scan0` (6), `Stride` (6)
+Mapped (7): every member; used: `Scan0` (6), `Stride` (6)
 
 #### `CachedBitmap`
 
@@ -1071,9 +1133,9 @@ Missing (14): every member; used: `Bmp` (4), `Png` (1), `Tiff` (1)
 
 #### `ImageLockMode` (6)
 
-missing: not in the GDI+ table; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.ImageLockMode`
 
-Missing (4): every member; used: `ReadOnly` (4), `WriteOnly` (2)
+Mapped (4): every member; used: `ReadOnly` (4), `WriteOnly` (2)
 
 #### `MetaHeader`
 
@@ -1119,9 +1181,9 @@ Missing (9): every member
 
 #### `PixelFormat` (8)
 
-missing: not in the GDI+ table; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.PixelFormat`
 
-Missing (23): every member; used: `Format32bppArgb` (8)
+Mapped (23): every member; used: `Format32bppArgb` (8)
 
 #### `PlayRecordCallback`
 
@@ -1648,9 +1710,9 @@ Mapped (2): every member; used: `Button` (11)
 
 mapped: → `Application`; missing ones: Application, input and system services (#769)
 
-Missing (25):
+Missing (1):
 
-- `AllowQuit`, `ColorMode`, `CommonAppDataPath`, `CommonAppDataRegistry`, `CurrentCulture`, `CurrentInputLanguage`, `EnterThreadModal`, `FilterMessage(ref Message)`, `HighDpiMode`, `IsDarkModeEnabled`, `LeaveThreadModal`, `LocalUserAppDataPath`, `RaiseIdle(EventArgs)`, `RegisterMessageLoop(Application.MessageLoopCallback)`, `Restart()`, `SafeTopLevelCaptionFormat`, `SetColorMode(SystemColorMode)` (1), `SetDefaultFont(Font)`, `SetSuspendState(PowerState, bool, bool)`, `SystemColorMode`, `UnregisterMessageLoop()`, `UseVisualStyles`, `UserAppDataPath`, `UserAppDataRegistry`, `VisualStyleState`
+- `VisualStyleState`
 
 Out of scope (1):
 
@@ -1663,11 +1725,11 @@ Rewritten (6):
 - `EnableVisualStyles()` (30): dropped: the backend supplies the theme
 - `Run()`, `Run(ApplicationContext)` (3), `Run(Form)` (38): the Win32, GTK and Cocoa backends are registered before the form runs
 
-Mapped (22): `AddMessageFilter(IMessageFilter)` (5), `ApplicationExit` (1), `CompanyName`, `DoEvents()` (5), `ExecutablePath` (9), `Exit()` (12), `Exit(CancelEventArgs)`, `ExitThread()`, `Idle` (2), `MessageLoop` (1), `OnThreadException(Exception)`, `OpenForms` (1), `ProductName` (4), `ProductVersion` (1), `RemoveMessageFilter(IMessageFilter)` (1), `RenderWithVisualStyles` (3), `SetUnhandledExceptionMode(UnhandledExceptionMode)` (1), `SetUnhandledExceptionMode(UnhandledExceptionMode, bool)`, `StartupPath` (11), `ThreadException` (2), `ThreadExit`, `UseWaitCursor`
+Mapped (46): `AddMessageFilter(IMessageFilter)` (5), `AllowQuit`, `ApplicationExit` (1), `ColorMode`, `CommonAppDataPath`, `CommonAppDataRegistry`, `CompanyName`, `CurrentCulture`, `CurrentInputLanguage`, `DoEvents()` (5), `EnterThreadModal`, `ExecutablePath` (9), `Exit()` (12), `Exit(CancelEventArgs)`, `ExitThread()`, `FilterMessage(ref Message)`, `HighDpiMode`, `Idle` (2), `IsDarkModeEnabled`, `LeaveThreadModal`, `LocalUserAppDataPath`, `MessageLoop` (1), `OnThreadException(Exception)`, `OpenForms` (1), `ProductName` (4), `ProductVersion` (1), `RaiseIdle(EventArgs)`, `RegisterMessageLoop(Application.MessageLoopCallback)`, `RemoveMessageFilter(IMessageFilter)` (1), `RenderWithVisualStyles` (3), `Restart()`, `SafeTopLevelCaptionFormat`, `SetColorMode(SystemColorMode)` (1), `SetDefaultFont(Font)`, `SetSuspendState(PowerState, bool, bool)`, `SetUnhandledExceptionMode(UnhandledExceptionMode)` (1), `SetUnhandledExceptionMode(UnhandledExceptionMode, bool)`, `StartupPath` (11), `SystemColorMode`, `ThreadException` (2), `ThreadExit`, `UnregisterMessageLoop()`, `UseVisualStyles`, `UseWaitCursor`, `UserAppDataPath`, `UserAppDataRegistry`
 
 #### `Application.MessageLoopCallback`
 
-missing: no `MessageLoopCallback` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `MessageLoopCallback`
 
 #### `ApplicationContext` (3)
 
@@ -1677,15 +1739,15 @@ Mapped (10): every member; used: `.ctor(Form)` (1), `ExitThread()` (1), `ExitThr
 
 #### `ArrangeDirection`
 
-missing: no `ArrangeDirection` in NativeForms; missing ones: Remaining controls and types (#771)
+mapped: → `ArrangeDirection`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `ArrangeStartingPosition`
 
-missing: no `ArrangeStartingPosition` in NativeForms; missing ones: Remaining controls and types (#771)
+mapped: → `ArrangeStartingPosition`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `ArrowDirection`
 
@@ -1707,13 +1769,9 @@ Mapped (9): every member
 
 #### `AutoCompleteStringCollection`
 
-mapped: → `AutoCompleteStringCollection`; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+mapped: → `AutoCompleteStringCollection`
 
-Missing (2):
-
-- `CollectionChanged`, `OnCollectionChanged(CollectionChangeEventArgs)`
-
-Mapped (16): `.ctor()`, `Add(string)`, `AddRange(params string[])`, `Clear()`, `Contains(string)`, `CopyTo(string[], int)`, `Count`, `GetEnumerator()`, `IndexOf(string)`, `Insert(int, string)`, `IsReadOnly`, `IsSynchronized`, `Remove(string)`, `RemoveAt(int)`, `SyncRoot`, `this[int]`
+Mapped (18): every member
 
 #### `AutoScaleMode` (173)
 
@@ -1817,16 +1875,16 @@ missing: no `BaseCollection` in NativeForms; missing ones: Remaining controls an
 Missing (6):
 
 - `.ctor()`, `IsSynchronized`, `List`, `SyncRoot`
+- `CopyTo(Array, int)`: NativeForms has it only on `DataGridViewCellCollection`, `DataGridViewColumnCollection`, `DataGridViewSelectedCellCollection`, `DataGridViewSelectedColumnCollection` and 1 more
 - `IsReadOnly`: NativeForms has it only on `DataGridViewColumnCollection`
-- `CopyTo(Array, int)`: NativeForms has it only on `DataGridViewColumnCollection`, `DataGridViewSelectedCellCollection`, `DataGridViewSelectedColumnCollection`, `DataGridViewSelectedRowCollection`
 
 Mapped (2): `Count` (5), `GetEnumerator()`
 
 #### `BatteryChargeStatus`
 
-missing: no `BatteryChargeStatus` in NativeForms; missing ones: Remaining controls and types (#771)
+mapped: → `BatteryChargeStatus`
 
-Missing (6): every member
+Mapped (6): every member
 
 #### `BindableComponent`
 
@@ -1950,9 +2008,9 @@ Mapped (1): `this[int]`
 
 #### `BootMode`
 
-missing: no `BootMode` in NativeForms; missing ones: Remaining controls and types (#771)
+mapped: → `BootMode`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `Border3DSide`
 
@@ -1992,13 +2050,14 @@ Mapped (6): `.ctor()` (299), `AutoSizeMode` (12), `DialogResult` (41), `DoubleCl
 
 mapped: → `ButtonBase`; missing ones: Remaining controls and types (#771)
 
-Missing (4):
+Missing (3):
 
-- `ImeModeChanged`, `IsDefault`, `OnRequestCommandExecute(EventArgs)`, `ResetFlagsandPaint()`
+- `IsDefault`, `OnRequestCommandExecute(EventArgs)`, `ResetFlagsandPaint()`
 
-Rewritten (3):
+Rewritten (4):
 
 - `UseVisualStyleBackColor` (359): dropped: NativeForms always draws in the current theme; there is no classic look to opt out of.
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `UseCompatibleTextRendering` (1): dropped: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 
@@ -2018,9 +2077,9 @@ Mapped (6): every member; used: `Inset` (1), `Outset` (3), `Solid` (3)
 
 #### `ButtonRenderer`
 
-missing: no `ButtonRenderer` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.ButtonRenderer`
 
-Missing (10): every member
+Mapped (10): every member
 
 #### `ButtonState` (6)
 
@@ -2040,9 +2099,9 @@ mapped: → `System.EventHandler<CacheVirtualItemsEventArgs>`
 
 #### `CaptionButton`
 
-missing: no `CaptionButton` in NativeForms; missing ones: Remaining controls and types (#771)
+mapped: → `WinForms.Drawing.CaptionButton`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `CharacterCasing` (2)
 
@@ -2064,9 +2123,9 @@ Missing (1): every member
 
 #### `CheckBoxRenderer`
 
-missing: no `CheckBoxRenderer` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.CheckBoxRenderer`
 
-Missing (9): every member
+Mapped (9): every member
 
 #### `CheckState` (120)
 
@@ -2104,14 +2163,9 @@ Mapped (3): every member; used: `Add(object, CheckState)` (3), `Add(object, bool
 
 #### `Clipboard` (24)
 
-mapped: → `Clipboard`; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `Clipboard`
 
-Missing (18):
-
-- `ContainsAudio()`, `ContainsData(string)`, `ContainsFileDropList()`, `GetAudioStream()`, `GetData(string)`, `GetFileDropList()`, `SetAudio(Stream)`, `SetAudio(byte[])`, `SetData(string, object)`, `SetDataAsJson<T>(string, T)`, `SetFileDropList(StringCollection)`, `TryGetData<T>(out T)`, `TryGetData<T>(string, Func<TypeName, Type>, out T)`, `TryGetData<T>(string, out T)`
-- `ContainsText(TextDataFormat)`, `GetText(TextDataFormat)` (1), `SetDataObject(object, bool, int, int)` (1), `SetText(string, TextDataFormat)` (1): NativeForms has it with other parameters
-
-Mapped (10): `Clear()` (2), `ContainsImage()`, `ContainsText()` (4), `GetDataObject()` (3), `GetImage()`, `GetText()` (4), `SetDataObject(object)` (6), `SetDataObject(object, bool)`, `SetImage(Image)`, `SetText(string)` (2)
+Mapped (28): every member; used: `Clear()` (2), `ContainsText()` (4), `GetDataObject()` (3), `GetText()` (4), `GetText(TextDataFormat)` (1), `SetDataObject(object)` (6), `SetDataObject(object, bool, int, int)` (1), `SetText(string)` (2), `SetText(string, TextDataFormat)` (1)
 
 #### `CloseReason` (2)
 
@@ -2131,13 +2185,13 @@ Mapped (5): every member; used: `Depth24Bit` (1), `Depth8Bit` (1)
 
 #### `ColorDialog` (10)
 
-mapped: → `ColorDialog`; missing ones: Application, input and system services (#769)
+mapped: → `ColorDialog`
 
-Missing (3):
+Out of scope (2):
 
-- `CustomColors` (1), `Instance`, `Options`
+- `Instance`, `Options`: the module handle and the OFN_/CC_/CF_ flags of a Win32 common dialog structure; each backend builds its own dialog from the dialog's properties
 
-Mapped (7): `.ctor()` (4), `AllowFullOpen` (1), `AnyColor`, `Color` (18), `FullOpen`, `ShowHelp`, `SolidColorOnly` (1)
+Mapped (8): `.ctor()` (4), `AllowFullOpen` (1), `AnyColor`, `Color` (18), `CustomColors` (1), `FullOpen`, `ShowHelp`, `SolidColorOnly` (1)
 
 #### `ColumnClickEventArgs`
 
@@ -2235,9 +2289,9 @@ Mapped (14): every member; used: `Add(object)` (126), `AddRange(params object[])
 
 #### `ComboBoxRenderer`
 
-missing: no `ComboBoxRenderer` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.ComboBoxRenderer`
 
-Missing (7): every member
+Mapped (7): every member
 
 #### `ComboBoxStyle` (337)
 
@@ -2247,33 +2301,29 @@ Mapped (3): every member; used: `DropDown` (1), `DropDownList` (326), `Simple` (
 
 #### `CommonDialog` (3)
 
-mapped: → `CommonDialog`; missing ones: Application, input and system services (#769)
+mapped: → `CommonDialog`
 
-Missing (5):
+Out of scope (2):
 
-- `HookProc(nint, int, nint, nint)`, `OwnerWndProc(nint, int, nint, nint)`
-- `RunDialog(nint)` (3): NativeForms has a method of that name
-- `Reset()` (9): NativeForms has it only on `PageSetupDialog`, `PrintDialog`
-- `.ctor()`: NativeForms' constructors are protected
+- `HookProc(nint, int, nint, nint)`, `OwnerWndProc(nint, int, nint, nint)`: the Win32 hook procedure of a common dialog's window; a NativeForms dialog raises HelpRequest, FileOk and Apply itself
 
-Mapped (5): `HelpRequest` (3), `OnHelpRequest(EventArgs)` (2), `ShowDialog()` (54), `ShowDialog(IWin32Window)` (10), `Tag`
+Mapped (8): `.ctor()`, `HelpRequest` (3), `OnHelpRequest(EventArgs)` (2), `Reset()` (9), `RunDialog(nint)` (3), `ShowDialog()` (54), `ShowDialog(IWin32Window)` (10), `Tag`
 
 #### `ContainerControl`
 
-missing: no `ContainerControl` in NativeForms; missing ones: Control, form and layout members (#770)
+mapped: → `Control?` (through `ErrorProvider.ContainerControl`)
 
-Missing (15):
+Out of scope (2):
 
-- `AutoScaleFactor`, `OnAutoValidateChanged(EventArgs)`, `ProcessTabKey(bool)`, `ScaleMinMaxSize(float, float, bool)`, `UpdateDefaultButton()`
-- `.ctor()`: NativeForms has it only on `DomainUpDown`, `Form`, `NumericUpDown`, `PrintPreviewDialog` and 3 more
-- `ActiveControl` (3), `CurrentAutoScaleDimensions`, `PerformAutoScale()`: NativeForms has it only on `Form`, `PrintPreviewDialog`, `ThreadExceptionDialog`
-- `AutoValidate`, `AutoValidateChanged`, `Validate()`, `Validate(bool)`, `ValidateChildren()`, `ValidateChildren(ValidationConstraints)`: NativeForms has it only on `Form`, `PrintPreviewDialog`, `ThreadExceptionDialog`, `UserControl`
+- `.ctor()`: a bare ContainerControl holds controls as a Panel does; a project's class deriving from it derives from UserControl and calls that constructor
+- `ScaleMinMaxSize(float, float, bool)`: the hook WinForms' container scaling calls for the minimum and maximum size; NativeForms scales a whole form at once, its MinimumSize and MaximumSize with it
 
-Rewritten (2):
+Rewritten (3):
 
+- `PerformAutoScale()`: dropped: NativeForms scales a whole form at once, so the controls in a user control or split container scale with its form; only Form.PerformAutoScale scales.
 - `AutoScaleDimensions` (151), `AutoScaleMode` (171): dropped: NativeForms scales at the form: only Form has AutoScaleMode and AutoScaleDimensions.
 
-Mapped (1): `ParentForm` (14)
+Mapped (13): `ActiveControl` (4), `AutoScaleFactor`, `AutoValidate`, `AutoValidateChanged`, `CurrentAutoScaleDimensions`, `OnAutoValidateChanged(EventArgs)`, `ParentForm` (14), `ProcessTabKey(bool)`, `UpdateDefaultButton()`, `Validate()`, `Validate(bool)`, `ValidateChildren()`, `ValidateChildren(ValidationConstraints)`
 
 #### `ContentsResizedEventArgs`
 
@@ -2289,58 +2339,69 @@ mapped: → `System.EventHandler<ContentsResizedEventArgs>`
 
 mapped: → `ContextMenuStrip`; missing ones: Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar) (#762)
 
-Missing (6):
+Missing (5):
 
-- `OnCollapse(EventArgs)`, `OnPopup(EventArgs)`, `ProcessCmdKey(ref Message, Keys, Control)`, `SourceControl`
+- `OnCollapse(EventArgs)`, `OnPopup(EventArgs)`, `ProcessCmdKey(ref Message, Keys, Control)`
 - `.ctor(MenuItem[])`: NativeForms' constructors take other arguments
 - `RightToLeft`: unsupported in the mapping: NativeForms drop-downs lay their items out left to right.
 
-Mapped (5): `.ctor()` (2), `Collapse`, `Popup` (2), `Show(Control, Point)`, `Show(Control, Point, LeftRightAlignment)`
+Mapped (6): `.ctor()` (2), `Collapse`, `Popup` (2), `Show(Control, Point)`, `Show(Control, Point, LeftRightAlignment)`, `SourceControl`
 
 #### `ContextMenuStrip` (49)
 
-mapped: → `ContextMenuStrip`; missing ones: ToolStrip, menus and their renderers (#761)
-
-Missing (1):
-
-- `SourceControl`
+mapped: → `ContextMenuStrip`
 
 Rewritten (1):
 
 - `.ctor(IContainer)` (11): in `InitializeComponent`: created, then added to the form's component container
 
-Mapped (1): `.ctor()` (7)
+Mapped (2): `.ctor()` (7), `SourceControl`
 
 #### `Control` (226)
 
 mapped: → `Control`; missing ones: Control, form and layout members (#770)
 
-Missing (113):
+Missing (3):
 
-- `AccessibilityNotifyClients(AccessibleEvents, int)`, `AccessibilityNotifyClients(AccessibleEvents, int, int)`, `AccessibleDefaultActionDescription`, `CanEnableIme`, `CanSelect`, `CheckForIllegalCrossThreadCalls` (2), `CompanyName`, `ContextMenuChanged` (2), `CreateControl()`, `DefaultBackColor`, `DefaultCursor`, `DefaultForeColor`, `DefaultImeMode`, `DefaultMargin`, `DefaultMaximumSize`, `DefaultMinimumSize`, `DefaultPadding`, `DoDragDropAsJson<T>(T, DragDropEffects)`, `DoDragDropAsJson<T>(T, DragDropEffects, Bitmap, Point, bool)`, `DrawToBitmap(Bitmap, Rectangle)`, `FontHeight` (1), `GetAccessibilityObjectById(int)`, `GetContainerControl()`, `GetScaledBounds(Rectangle, SizeF, BoundsSpecified)`, `GetTopLevel()`, `ImeModeBase`, `ImeModeChanged` (2), `InitLayout()`, `InvokeGotFocus(Control, EventArgs)`, `InvokeLostFocus(Control, EventArgs)`, `InvokeOnClick(Control, EventArgs)`, `InvokePaint(Control, PaintEventArgs)`, `InvokePaintBackground(Control, PaintEventArgs)`, `IsAccessible`, `IsAncestorSiteInDesignMode`, `IsInputChar(char)`, `IsKeyLocked(Keys)`, `IsMirrored`, `IsMnemonic(char, string)`, `LayoutEngine`, `NotifyInvalidate(Rectangle)`, `OnContextMenuChanged(EventArgs)`, `OnImeModeChanged(EventArgs)`, `OnParentBackColorChanged(EventArgs)`, `OnParentBackgroundImageChanged(EventArgs)`, `OnParentBindingContextChanged(EventArgs)`, `OnParentCursorChanged(EventArgs)`, `OnParentDataContextChanged(EventArgs)`, `OnParentEnabledChanged(EventArgs)`, `OnParentFontChanged(EventArgs)`, `OnParentForeColorChanged(EventArgs)`, `OnParentRightToLeftChanged(EventArgs)`, `OnParentVisibleChanged(EventArgs)`, `OnPrint(PaintEventArgs)`, `OnRegionChanged(EventArgs)`, `OnStyleChanged(EventArgs)`, `PreProcessControlMessage(ref Message)`, `PreProcessMessage(ref Message)`, `ProcessDialogChar(char)`, `ProcessKeyEventArgs(ref Message)`, `ProcessKeyMessage(ref Message)` (2), `ProcessMnemonic(char)` (3), `ProductName`, `ProductVersion`, `PropagatingImeMode`, `RaiseDragEvent(object, DragEventArgs)`, `RaiseKeyEvent(object, KeyEventArgs)`, `RaiseMouseEvent(object, MouseEventArgs)`, `RaisePaintEvent(object, PaintEventArgs)`, `RecreateHandle()`, `RecreatingHandle`, `ReflectMessage(nint, ref Message)`, `RenderRightToLeft`, `RescaleConstantsForDpi(int, int)`, `ResetBindings()`, `ResetImeMode()`, `ResetMouseEventArgs()` (3), `ResetRightToLeft()`, `RtlTranslateAlignment(ContentAlignment)`, `RtlTranslateAlignment(HorizontalAlignment)`, `RtlTranslateAlignment(LeftRightAlignment)`, `RtlTranslateContent(ContentAlignment)`, `RtlTranslateHorizontal(HorizontalAlignment)`, `RtlTranslateLeftRight(LeftRightAlignment)`, `ScaleBitmapLogicalToDevice(ref Bitmap)`, `ScaleChildren`, `ScaleCore(float, float)`, `SetClientSizeCore(int, int)`, `SetTopLevel(bool)`, `SetVisibleCore(bool)`, `SizeFromClientSize(Size)`, `TopLevelControl`, `UpdateBounds()`, `UpdateBounds(int, int, int, int)`, `UpdateBounds(int, int, int, int, int, int)`, `UpdateZOrder()`, `WindowTarget`
-- `OnNotifyMessage(Message)`: NativeForms controls have no window messages.
-- `SelectNextControl(Control, bool, bool, bool, bool)`: NativeForms has it only on `Form`, `PrintPreviewDialog`, `ThreadExceptionDialog`
-- `DoDragDrop(object, DragDropEffects, Bitmap, Point, bool)` (1), `Invalidate(Rectangle, bool)` (1), `Invalidate(Region, bool)`, `Scale(float, float)` (1): NativeForms has it with other parameters
-- `ScaleControl(SizeF, BoundsSpecified)` (4), `Select(bool, bool)`: NativeForms has it with other parameters or not overridable
-- `ProcessKeyPreview(ref Message)`: NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).
-- `.ctor()`, `.ctor(Control, string)`, `.ctor(Control, string, int, int, int, int)`, `.ctor(string)`, `.ctor(string, int, int, int, int)`: NativeForms' constructors are protected
-- `CreateHandle()`, `DestroyHandle()`: The toolkit creates and destroys the native peer; use OnHandleCreated and OnHandleDestroyed.
+- `DoDragDropAsJson<T>(T, DragDropEffects)`, `DoDragDropAsJson<T>(T, DragDropEffects, Bitmap, Point, bool)`, `RaiseDragEvent(object, DragEventArgs)`
 
-Out of scope (2):
+Out of scope (41):
 
+- `AccessibilityNotifyClients(AccessibleEvents, int)`, `AccessibilityNotifyClients(AccessibleEvents, int, int)`, `GetAccessibilityObjectById(int)`: Microsoft Active Accessibility by child id (WinEvents, IAccessible); NativeForms raises the platform's accessibility events itself when a name, value, state, the selection, the focus or the children change, through each control's AccessibleObject
+- `OnPrint(PaintEventArgs)`: WM_PRINT, a native window painting itself into a device context; an owner-drawn NativeForms control paints into any graphics through DrawTo
+- `PreProcessControlMessage(ref Message)`, `PreProcessMessage(ref Message)`, `ProcessKeyEventArgs(ref Message)`, `ProcessKeyMessage(ref Message)` (2), `ProcessKeyPreview(ref Message)`, `ReflectMessage(nint, ref Message)`: Win32 message preprocessing; a NativeForms control gets its input as events from the backend (WndProc sees only the synthesized input messages): handle KeyDown, KeyPress and the mouse events, or override ProcessCmdKey, IsInputKey and ProcessDialogKey
 - `CreateParams` (6): Win32 window class and style bits; each backend creates its own native widgets
+- `.ctor()`, `.ctor(Control, string)`, `.ctor(Control, string, int, int, int, int)`, `.ctor(string)`, `.ctor(string, int, int, int, int)`: a bare Control has no native widget and no drawing of its own in NativeForms: derive from OwnerDrawnControl to paint one, or use a Panel to hold children
 - `CreateControlsInstance()`: a control's own child collection class; a NativeForms control creates its `Controls` itself, so add, move and remove children through it
+- `IsInputChar(char)`, `ProcessDialogChar(char)`: character preprocessing before KeyPress; NativeForms preprocesses keys (ProcessCmdKey, IsInputKey, ProcessDialogKey) and hands every character to the focused control's KeyPress, mnemonics coming from Alt with the key
+- `RenderRightToLeft`: obsolete in WinForms and always false; right-to-left painting follows RightToLeft and RightToLeftLayout
+- `OnImeModeChanged(EventArgs)`: raises ImeModeChanged, which NativeForms has no per-control IME mode to raise
+- `OnRegionChanged(EventArgs)`: raises RegionChanged, which the import drops: the compatibility package's Region raises no change event
+- `OnStyleChanged(EventArgs)`: raises StyleChanged, which the import drops: NativeForms has no ControlStyles to change
+- `RaiseKeyEvent(object, KeyEventArgs)`, `RaiseMouseEvent(object, MouseEventArgs)`, `RaisePaintEvent(object, PaintEventArgs)`: raises a handler kept under a key of the component's EventHandlerList; WinForms' own keys are private, so only a derived control's events go through it, and NativeForms events have no such keys: raise yours from OnKeyDown, OnMouseDown or OnPaint
+- `UpdateZOrder()`: re-reads the stacking from the native windows; in NativeForms the order of Controls is the stacking and the toolkit restacks the widgets from it (BringToFront, SendToBack, SetChildIndex), so there is nothing to re-read
+- `ScaleBitmapLogicalToDevice(ref Bitmap)`: rescales a GDI+ bitmap in place for the monitor's DPI; NativeForms keeps images at their size and each backend scales them when it draws
+- `ScaleCore(float, float)`: the .NET Framework 1 scaling hook, obsolete in WinForms; override ScaleControl
+- `IsAccessible`: the .NET Framework 1 switch hiding a control from accessibility clients; every NativeForms control exposes its AccessibleObject
+- `IsAncestorSiteInDesignMode`: the Visual Studio designer's ISite of a parent; NativeForms controls have no designer site, and the NativeForms designer hosts real controls
+- `OnNotifyMessage(Message)`, `WindowTarget`: the control's Win32 window procedure chain; a NativeForms control has no window of its own to subclass, and WndProc sees only the synthesized input messages
+- `CanEnableIme`, `DefaultImeMode`, `ImeModeBase`, `PropagatingImeMode`: the per-control Win32 IME mode; the platform's input method handles text entry, and the import drops ImeMode
+- `CreateHandle()`, `DestroyHandle()`, `RecreateHandle()`, `RecreatingHandle`: the toolkit creates, re-creates and destroys the native peer itself when a property needs it; react in OnHandleCreated and OnHandleDestroyed
 
-Rewritten (16):
+Rewritten (20):
 
 - `GetStyle(ControlStyles)` (1): `true` for the styles the canvas always has; any other is reported
+- `OnContextMenuChanged(EventArgs)`: an override becomes one of `OnContextMenuStripChanged`, its `base` call too: the .NET Framework ContextMenu is a ContextMenuStrip (#468)
 - `OnDoubleClick(EventArgs)` (1): an override runs from the `DoubleClick` event
 - `OnLayout(LayoutEventArgs)` (46): an override runs from the `Layout` event
 - `OnMouseDoubleClick(MouseEventArgs)` (7): an override runs from the `MouseDoubleClick` event
 - `OnMouseEnter(EventArgs)` (8): an override runs from the `MouseEnter` event
 - `OnPreviewKeyDown(PreviewKeyDownEventArgs)` (2): an override runs from the `PreviewKeyDown` event
+- `CheckForIllegalCrossThreadCalls` (2): dropped: NativeForms does not check the calling thread of a control call; marshal to the UI thread with Invoke or BeginInvoke, as WinForms requires anyway.
 - `StyleChanged` (2): dropped: NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event.
+- `ImeModeChanged` (2): dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `RegionChanged` (2): dropped: The compatibility package's Region raises no change event, so a handler never runs.
+- `ResetImeMode()`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode to reset.
 - `ImeMode` (8): dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 - `UpdateStyles()`: dropped: the canvas has no styles to apply
 - `DoubleBuffered` (5): dropped: the canvas is always double-buffered
@@ -2349,7 +2410,7 @@ Rewritten (16):
 - `CreateGraphics()` (32): the compatibility package's `Graphics` around the control's `ControlGraphics`
 - `BeginInvoke(Delegate, params object[])` (2), `Invoke(Delegate, params object[])`: the generic overload, each argument cast to its parameter's type
 
-Mapped (259): `AccessibilityObject`, `AccessibleDescription` (6), `AccessibleName` (6), `AccessibleRole` (2), `AllowDrop` (25), `Anchor` (212), `AutoScrollOffset`, `AutoSize` (412), `AutoSizeChanged`, `BackColor` (486), `BackColorChanged` (4), `BackgroundImage` (33), `BackgroundImageChanged`, `BackgroundImageLayout` (5), `BackgroundImageLayoutChanged`, `BeginInvoke(Action)` (4), `BeginInvoke(Delegate)` (6), `BindingContext`, `BindingContextChanged` (2), `Bottom` (13), `Bounds` (68), `BringToFront()` (13), `CanFocus`, `Capture` (14), `CausesValidation` (1), `CausesValidationChanged` (2), `ChangeUICues` (2), `Click` (327), `ClientRectangle` (357), `ClientSize` (86), `ClientSizeChanged` (3), `Contains(Control)` (9), `ContainsFocus` (11), `ContextMenu` (2), `ContextMenuStrip` (19), `ContextMenuStripChanged` (2), `ControlAdded` (3), `ControlRemoved` (3), `Controls` (3,017), `CreateAccessibilityInstance()` (2), `Created` (1), `Cursor` (311), `CursorChanged` (2), `DataBindings` (7), `DataContext`, `DataContextChanged`, `DefWndProc(ref Message)` (1), `DefaultFont` (3), `DefaultSize` (3), `DeviceDpi` (6), `DisplayRectangle` (1), `Disposing` (2), `DoDragDrop(object, DragDropEffects)` (2), `Dock` (338), `DockChanged` (2), `DoubleClick` (5), `DpiChangedAfterParent` (1), `DpiChangedBeforeParent`, `DragDrop` (10), `DragEnter` (11), `DragLeave` (2), `DragOver` (5), `Enabled` (414), `EnabledChanged` (2), `EndInvoke(IAsyncResult)`, `Enter` (7), `FindForm()` (7), `Focus()` (38), `Focused` (16), `Font` (720), `FontChanged` (2), `ForeColor` (247), `ForeColorChanged` (2), `FromChildHandle(nint)` (3), `FromHandle(nint)` (1), `GetAutoSizeMode()`, `GetChildAtPoint(Point)` (1), `GetChildAtPoint(Point, GetChildAtPointSkip)`, `GetNextControl(Control, bool)`, `GetPreferredSize(Size)` (7), `GiveFeedback` (7), `GotFocus` (5), `Handle` (76), `HandleCreated` (6), `HandleDestroyed` (5), `HasChildren`, `Height` (200), `HelpRequested` (2), `Hide()` (11), `Invalidate()` (229), `Invalidate(Rectangle)` (9), `Invalidate(Region)`, `Invalidate(bool)` (1), `Invalidated` (2), `Invoke(Action)` (2), `Invoke(Delegate)`, `Invoke<T>(Func<T>)`, `InvokeAsync(Action, CancellationToken)` (2), `InvokeAsync(Func<CancellationToken, ValueTask>, CancellationToken)` (2), `InvokeAsync<T>(Func<CancellationToken, ValueTask<T>>, CancellationToken)`, `InvokeAsync<T>(Func<T>, CancellationToken)`, `InvokeRequired` (4), `IsDisposed` (37), `IsHandleCreated` (5), `IsInputKey(Keys)` (2), `KeyDown` (17), `KeyPress` (80), `KeyUp` (5), `Layout` (4), `Leave` (4), `Left` (71), `Location` (2,863), `LocationChanged` (3), `LogicalToDeviceUnits(Size)`, `LogicalToDeviceUnits(int)`, `LostFocus` (7), `Margin` (231), `MarginChanged` (2), `MaximumSize` (11), `MinimumSize` (30), `ModifierKeys` (29), `MouseButtons` (3), `MouseCaptureChanged` (2), `MouseClick`, `MouseDoubleClick` (4), `MouseDown` (27), `MouseEnter` (8), `MouseHover` (2), `MouseLeave` (7), `MouseMove` (12), `MousePosition` (40), `MouseUp` (13), `MouseWheel` (4), `Move` (2), `Name` (3,191), `OnAutoSizeChanged(EventArgs)`, `OnBackColorChanged(EventArgs)` (2), `OnBackgroundImageChanged(EventArgs)` (1), `OnBackgroundImageLayoutChanged(EventArgs)`, `OnBindingContextChanged(EventArgs)`, `OnCausesValidationChanged(EventArgs)`, `OnChangeUICues(UICuesEventArgs)`, `OnClick(EventArgs)` (8), `OnClientSizeChanged(EventArgs)` (2), `OnContextMenuStripChanged(EventArgs)`, `OnControlAdded(ControlEventArgs)`, `OnControlRemoved(ControlEventArgs)`, `OnCreateControl()` (20), `OnCursorChanged(EventArgs)`, `OnDataContextChanged(EventArgs)`, `OnDockChanged(EventArgs)`, `OnDpiChangedAfterParent(EventArgs)`, `OnDpiChangedBeforeParent(EventArgs)`, `OnDragDrop(DragEventArgs)` (2), `OnDragEnter(DragEventArgs)` (2), `OnDragLeave(EventArgs)` (2), `OnDragOver(DragEventArgs)` (4), `OnEnabledChanged(EventArgs)` (2), `OnEnter(EventArgs)` (6), `OnFontChanged(EventArgs)` (2), `OnForeColorChanged(EventArgs)`, `OnGiveFeedback(GiveFeedbackEventArgs)`, `OnGotFocus(EventArgs)` (16), `OnHandleCreated(EventArgs)` (9), `OnHandleDestroyed(EventArgs)`, `OnHelpRequested(HelpEventArgs)`, `OnInvalidated(InvalidateEventArgs)` (2), `OnKeyDown(KeyEventArgs)` (14), `OnKeyPress(KeyPressEventArgs)` (4), `OnKeyUp(KeyEventArgs)` (6), `OnLeave(EventArgs)` (2), `OnLocationChanged(EventArgs)`, `OnLostFocus(EventArgs)` (16), `OnMarginChanged(EventArgs)`, `OnMouseCaptureChanged(EventArgs)` (8), `OnMouseClick(MouseEventArgs)` (6), `OnMouseDown(MouseEventArgs)` (56), `OnMouseHover(EventArgs)` (6), `OnMouseLeave(EventArgs)` (34), `OnMouseMove(MouseEventArgs)` (52), `OnMouseUp(MouseEventArgs)` (45), `OnMouseWheel(MouseEventArgs)` (5), `OnMove(EventArgs)`, `OnPaddingChanged(EventArgs)`, `OnPaint(PaintEventArgs)` (107), `OnPaintBackground(PaintEventArgs)` (23), `OnParentChanged(EventArgs)` (4), `OnQueryContinueDrag(QueryContinueDragEventArgs)`, `OnResize(EventArgs)` (32), `OnRightToLeftChanged(EventArgs)` (18), `OnSizeChanged(EventArgs)` (11), `OnSystemColorsChanged(EventArgs)`, `OnTabIndexChanged(EventArgs)` (2), `OnTabStopChanged(EventArgs)` (2), `OnTextChanged(EventArgs)` (19), `OnValidated(EventArgs)`, `OnValidating(CancelEventArgs)`, `OnVisibleChanged(EventArgs)` (2), `Padding` (101), `PaddingChanged`, `Paint` (23), `Parent` (69), `ParentChanged` (3), `PerformLayout()` (214), `PerformLayout(Control, string)`, `PointToClient(Point)` (62), `PointToScreen(Point)` (65), `PreferredSize`, `PreviewKeyDown` (2), `ProcessCmdKey(ref Message, Keys)` (6), `ProcessDialogKey(Keys)` (6), `QueryAccessibilityHelp` (2), `QueryContinueDrag` (2), `RectangleToClient(Rectangle)` (7), `RectangleToScreen(Rectangle)` (40), `Refresh()` (19), `Region` (31), `ResetBackColor()` (3), `ResetCursor()`, `ResetFont()`, `ResetForeColor()`, `ResetText()`, `Resize` (13), `ResumeLayout()` (30), `ResumeLayout(bool)` (644), `Right` (25), `RightToLeft` (230), `RightToLeftChanged` (2), `Scale(SizeF)` (2), `Scale(float)`, `Select()` (10), `SendToBack()` (11), `SetAutoSizeMode(AutoSizeMode)`, `SetBounds(int, int, int, int)`, `SetBounds(int, int, int, int, BoundsSpecified)`, `SetBoundsCore(int, int, int, int, BoundsSpecified)` (4), `Show()` (55), `ShowFocusCues`, `ShowKeyboardCues`, `Size` (3,014), `SizeChanged` (9), `SuspendLayout()` (670), `SystemColorsChanged` (2), `TabIndex` (2,758), `TabIndexChanged` (2), `TabStop` (11), `TabStopChanged` (2), `Tag` (113), `Text` (3,127), `TextChanged` (110), `Top` (49), `Update()` (10), `UseWaitCursor`, `Validated` (2), `Validating` (2), `Visible` (181), `VisibleChanged` (4), `Width` (244), `WndProc(ref Message)` (37)
+Mapped (326): `AccessibilityObject`, `AccessibleDefaultActionDescription`, `AccessibleDescription` (6), `AccessibleName` (6), `AccessibleRole` (2), `AllowDrop` (25), `Anchor` (212), `AutoScrollOffset`, `AutoSize` (412), `AutoSizeChanged`, `BackColor` (486), `BackColorChanged` (4), `BackgroundImage` (33), `BackgroundImageChanged`, `BackgroundImageLayout` (5), `BackgroundImageLayoutChanged`, `BeginInvoke(Action)` (4), `BeginInvoke(Delegate)` (6), `BindingContext`, `BindingContextChanged` (2), `Bottom` (13), `Bounds` (68), `BringToFront()` (13), `CanFocus`, `CanSelect`, `Capture` (14), `CausesValidation` (1), `CausesValidationChanged` (2), `ChangeUICues` (2), `Click` (327), `ClientRectangle` (357), `ClientSize` (86), `ClientSizeChanged` (3), `CompanyName`, `Contains(Control)` (9), `ContainsFocus` (11), `ContextMenu` (2), `ContextMenuChanged` (2), `ContextMenuStrip` (19), `ContextMenuStripChanged` (2), `ControlAdded` (3), `ControlRemoved` (3), `Controls` (3,017), `CreateAccessibilityInstance()` (2), `CreateControl()`, `Created` (1), `Cursor` (311), `CursorChanged` (2), `DataBindings` (7), `DataContext`, `DataContextChanged`, `DefWndProc(ref Message)` (1), `DefaultBackColor`, `DefaultCursor`, `DefaultFont` (3), `DefaultForeColor`, `DefaultMargin`, `DefaultMaximumSize`, `DefaultMinimumSize`, `DefaultPadding`, `DefaultSize` (3), `DeviceDpi` (6), `DisplayRectangle` (1), `Disposing` (2), `DoDragDrop(object, DragDropEffects)` (2), `DoDragDrop(object, DragDropEffects, Bitmap, Point, bool)` (1), `Dock` (338), `DockChanged` (2), `DoubleClick` (5), `DpiChangedAfterParent` (1), `DpiChangedBeforeParent`, `DragDrop` (10), `DragEnter` (11), `DragLeave` (2), `DragOver` (5), `DrawToBitmap(Bitmap, Rectangle)`, `Enabled` (414), `EnabledChanged` (2), `EndInvoke(IAsyncResult)`, `Enter` (7), `FindForm()` (7), `Focus()` (38), `Focused` (16), `Font` (720), `FontChanged` (2), `FontHeight` (1), `ForeColor` (247), `ForeColorChanged` (2), `FromChildHandle(nint)` (3), `FromHandle(nint)` (1), `GetAutoSizeMode()`, `GetChildAtPoint(Point)` (1), `GetChildAtPoint(Point, GetChildAtPointSkip)`, `GetContainerControl()`, `GetNextControl(Control, bool)`, `GetPreferredSize(Size)` (7), `GetScaledBounds(Rectangle, SizeF, BoundsSpecified)`, `GetTopLevel()`, `GiveFeedback` (7), `GotFocus` (5), `Handle` (76), `HandleCreated` (6), `HandleDestroyed` (5), `HasChildren`, `Height` (200), `HelpRequested` (2), `Hide()` (11), `InitLayout()`, `Invalidate()` (229), `Invalidate(Rectangle)` (9), `Invalidate(Rectangle, bool)` (1), `Invalidate(Region)`, `Invalidate(Region, bool)`, `Invalidate(bool)` (1), `Invalidated` (2), `Invoke(Action)` (2), `Invoke(Delegate)`, `Invoke<T>(Func<T>)`, `InvokeAsync(Action, CancellationToken)` (2), `InvokeAsync(Func<CancellationToken, ValueTask>, CancellationToken)` (2), `InvokeAsync<T>(Func<CancellationToken, ValueTask<T>>, CancellationToken)`, `InvokeAsync<T>(Func<T>, CancellationToken)`, `InvokeGotFocus(Control, EventArgs)`, `InvokeLostFocus(Control, EventArgs)`, `InvokeOnClick(Control, EventArgs)`, `InvokePaint(Control, PaintEventArgs)`, `InvokePaintBackground(Control, PaintEventArgs)`, `InvokeRequired` (4), `IsDisposed` (37), `IsHandleCreated` (5), `IsInputKey(Keys)` (2), `IsKeyLocked(Keys)`, `IsMirrored`, `IsMnemonic(char, string)`, `KeyDown` (17), `KeyPress` (80), `KeyUp` (5), `Layout` (4), `LayoutEngine`, `Leave` (4), `Left` (71), `Location` (2,863), `LocationChanged` (3), `LogicalToDeviceUnits(Size)`, `LogicalToDeviceUnits(int)`, `LostFocus` (7), `Margin` (231), `MarginChanged` (2), `MaximumSize` (11), `MinimumSize` (30), `ModifierKeys` (29), `MouseButtons` (3), `MouseCaptureChanged` (2), `MouseClick`, `MouseDoubleClick` (4), `MouseDown` (27), `MouseEnter` (8), `MouseHover` (2), `MouseLeave` (7), `MouseMove` (12), `MousePosition` (40), `MouseUp` (13), `MouseWheel` (4), `Move` (2), `Name` (3,191), `NotifyInvalidate(Rectangle)`, `OnAutoSizeChanged(EventArgs)`, `OnBackColorChanged(EventArgs)` (2), `OnBackgroundImageChanged(EventArgs)` (1), `OnBackgroundImageLayoutChanged(EventArgs)`, `OnBindingContextChanged(EventArgs)`, `OnCausesValidationChanged(EventArgs)`, `OnChangeUICues(UICuesEventArgs)`, `OnClick(EventArgs)` (8), `OnClientSizeChanged(EventArgs)` (2), `OnContextMenuStripChanged(EventArgs)`, `OnControlAdded(ControlEventArgs)`, `OnControlRemoved(ControlEventArgs)`, `OnCreateControl()` (20), `OnCursorChanged(EventArgs)`, `OnDataContextChanged(EventArgs)`, `OnDockChanged(EventArgs)`, `OnDpiChangedAfterParent(EventArgs)`, `OnDpiChangedBeforeParent(EventArgs)`, `OnDragDrop(DragEventArgs)` (2), `OnDragEnter(DragEventArgs)` (2), `OnDragLeave(EventArgs)` (2), `OnDragOver(DragEventArgs)` (4), `OnEnabledChanged(EventArgs)` (2), `OnEnter(EventArgs)` (6), `OnFontChanged(EventArgs)` (2), `OnForeColorChanged(EventArgs)`, `OnGiveFeedback(GiveFeedbackEventArgs)`, `OnGotFocus(EventArgs)` (16), `OnHandleCreated(EventArgs)` (9), `OnHandleDestroyed(EventArgs)`, `OnHelpRequested(HelpEventArgs)`, `OnInvalidated(InvalidateEventArgs)` (2), `OnKeyDown(KeyEventArgs)` (14), `OnKeyPress(KeyPressEventArgs)` (4), `OnKeyUp(KeyEventArgs)` (6), `OnLeave(EventArgs)` (2), `OnLocationChanged(EventArgs)`, `OnLostFocus(EventArgs)` (16), `OnMarginChanged(EventArgs)`, `OnMouseCaptureChanged(EventArgs)` (8), `OnMouseClick(MouseEventArgs)` (6), `OnMouseDown(MouseEventArgs)` (56), `OnMouseHover(EventArgs)` (6), `OnMouseLeave(EventArgs)` (34), `OnMouseMove(MouseEventArgs)` (52), `OnMouseUp(MouseEventArgs)` (45), `OnMouseWheel(MouseEventArgs)` (5), `OnMove(EventArgs)`, `OnPaddingChanged(EventArgs)`, `OnPaint(PaintEventArgs)` (107), `OnPaintBackground(PaintEventArgs)` (23), `OnParentBackColorChanged(EventArgs)`, `OnParentBackgroundImageChanged(EventArgs)`, `OnParentBindingContextChanged(EventArgs)`, `OnParentChanged(EventArgs)` (4), `OnParentCursorChanged(EventArgs)`, `OnParentDataContextChanged(EventArgs)`, `OnParentEnabledChanged(EventArgs)`, `OnParentFontChanged(EventArgs)`, `OnParentForeColorChanged(EventArgs)`, `OnParentRightToLeftChanged(EventArgs)`, `OnParentVisibleChanged(EventArgs)`, `OnQueryContinueDrag(QueryContinueDragEventArgs)`, `OnResize(EventArgs)` (32), `OnRightToLeftChanged(EventArgs)` (18), `OnSizeChanged(EventArgs)` (11), `OnSystemColorsChanged(EventArgs)`, `OnTabIndexChanged(EventArgs)` (2), `OnTabStopChanged(EventArgs)` (2), `OnTextChanged(EventArgs)` (19), `OnValidated(EventArgs)`, `OnValidating(CancelEventArgs)`, `OnVisibleChanged(EventArgs)` (2), `Padding` (101), `PaddingChanged`, `Paint` (23), `Parent` (69), `ParentChanged` (3), `PerformLayout()` (214), `PerformLayout(Control, string)`, `PointToClient(Point)` (62), `PointToScreen(Point)` (65), `PreferredSize`, `PreviewKeyDown` (2), `ProcessCmdKey(ref Message, Keys)` (6), `ProcessDialogKey(Keys)` (6), `ProcessMnemonic(char)` (3), `ProductName`, `ProductVersion`, `QueryAccessibilityHelp` (2), `QueryContinueDrag` (2), `RectangleToClient(Rectangle)` (7), `RectangleToScreen(Rectangle)` (40), `Refresh()` (19), `Region` (31), `RescaleConstantsForDpi(int, int)`, `ResetBackColor()` (3), `ResetBindings()`, `ResetCursor()`, `ResetFont()`, `ResetForeColor()`, `ResetMouseEventArgs()` (3), `ResetRightToLeft()`, `ResetText()`, `Resize` (13), `ResumeLayout()` (30), `ResumeLayout(bool)` (644), `Right` (25), `RightToLeft` (230), `RightToLeftChanged` (2), `RtlTranslateAlignment(ContentAlignment)`, `RtlTranslateAlignment(HorizontalAlignment)`, `RtlTranslateAlignment(LeftRightAlignment)`, `RtlTranslateContent(ContentAlignment)`, `RtlTranslateHorizontal(HorizontalAlignment)`, `RtlTranslateLeftRight(LeftRightAlignment)`, `Scale(SizeF)` (2), `Scale(float)`, `Scale(float, float)` (1), `ScaleChildren`, `ScaleControl(SizeF, BoundsSpecified)` (4), `Select()` (10), `Select(bool, bool)`, `SelectNextControl(Control, bool, bool, bool, bool)` (1), `SendToBack()` (11), `SetAutoSizeMode(AutoSizeMode)`, `SetBounds(int, int, int, int)`, `SetBounds(int, int, int, int, BoundsSpecified)`, `SetBoundsCore(int, int, int, int, BoundsSpecified)` (4), `SetClientSizeCore(int, int)`, `SetTopLevel(bool)`, `SetVisibleCore(bool)`, `Show()` (55), `ShowFocusCues`, `ShowKeyboardCues`, `Size` (3,014), `SizeChanged` (9), `SizeFromClientSize(Size)`, `SuspendLayout()` (670), `SystemColorsChanged` (2), `TabIndex` (2,758), `TabIndexChanged` (2), `TabStop` (11), `TabStopChanged` (2), `Tag` (113), `Text` (3,127), `TextChanged` (110), `Top` (49), `TopLevelControl`, `Update()` (10), `UpdateBounds()`, `UpdateBounds(int, int, int, int)`, `UpdateBounds(int, int, int, int, int, int)`, `UseWaitCursor`, `Validated` (2), `Validating` (2), `Visible` (181), `VisibleChanged` (4), `Width` (244), `WndProc(ref Message)` (37)
 
 #### `Control.ControlAccessibleObject` (2)
 
@@ -2389,19 +2450,14 @@ mapped: → `System.EventHandler<ControlEventArgs>`
 
 #### `ControlPaint` (5)
 
-mapped: → `WinForms.Drawing.ControlPaint`; missing ones: Control, form and layout members (#770)
+mapped: → `WinForms.Drawing.ControlPaint`
 
-Missing (26):
+Out of scope (6):
 
-- `DrawCaptionButton(Graphics, Rectangle, CaptionButton, ButtonState)`, `DrawCaptionButton(Graphics, int, int, int, int, CaptionButton, ButtonState)`: Caption buttons belong to the window frame.
-- `DrawContainerGrabHandle(Graphics, Rectangle)`, `DrawGrabHandle(Graphics, Rectangle, bool, bool)`, `DrawGrid(Graphics, Rectangle, Size, Color)`, `DrawLockedFrame(Graphics, Rectangle, bool)`, `DrawSelectionFrame(Graphics, bool, Rectangle, Rectangle, Color)`: Designer adornments have no counterpart.
-- `DrawImageDisabled(Graphics, Image, int, int, Color)` (2): Images have no disabled rendering here yet.
-- `DrawReversibleFrame(Rectangle, Color, FrameStyle)`, `DrawReversibleLine(Point, Point, Color)`, `FillReversibleRectangle(Rectangle, Color)`: No drawing on the screen.
-- `ContrastControlDark`: No high-contrast special case.
-- `CreateHBitmap16Bit(Bitmap, Color)`, `CreateHBitmapColorMask(Bitmap, nint)`, `CreateHBitmapTransparencyMask(Bitmap)`: No native bitmaps.
-- `DrawComboButton(Graphics, Rectangle, ButtonState)`, `DrawComboButton(Graphics, int, int, int, int, ButtonState)`, `DrawMenuGlyph(Graphics, Rectangle, MenuGlyph)`, `DrawMenuGlyph(Graphics, Rectangle, MenuGlyph, Color, Color)`, `DrawMenuGlyph(Graphics, int, int, int, int, MenuGlyph)`, `DrawMenuGlyph(Graphics, int, int, int, int, MenuGlyph, Color, Color)`, `DrawMixedCheckBox(Graphics, Rectangle, ButtonState)`, `DrawMixedCheckBox(Graphics, int, int, int, int, ButtonState)`, `DrawScrollButton(Graphics, Rectangle, ScrollButton, ButtonState)`, `DrawScrollButton(Graphics, int, int, int, int, ScrollButton, ButtonState)`, `DrawVisualStyleBorder(Graphics, Rectangle)`: Not drawn yet.
+- `CreateHBitmap16Bit(Bitmap, Color)`, `CreateHBitmapColorMask(Bitmap, nint)`, `CreateHBitmapTransparencyMask(Bitmap)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
+- `DrawReversibleFrame(Rectangle, Color, FrameStyle)`, `DrawReversibleLine(Point, Point, Color)`, `FillReversibleRectangle(Rectangle, Color)`: reversible drawing straight onto the screen outside any window; Wayland and macOS give no client the screen, so draw the rubber band on the control's own canvas
 
-Mapped (26): `Dark(Color)`, `Dark(Color, float)`, `DarkDark(Color)`, `DrawBorder(Graphics, Rectangle, Color, ButtonBorderStyle)`, `DrawBorder(Graphics, Rectangle, Color, int, ButtonBorderStyle, Color, int, ButtonBorderStyle, Color, int, ButtonBorderStyle, Color, int, ButtonBorderStyle)` (1), `DrawBorder3D(Graphics, Rectangle)`, `DrawBorder3D(Graphics, Rectangle, Border3DStyle)`, `DrawBorder3D(Graphics, Rectangle, Border3DStyle, Border3DSide)`, `DrawBorder3D(Graphics, int, int, int, int)`, `DrawBorder3D(Graphics, int, int, int, int, Border3DStyle)`, `DrawBorder3D(Graphics, int, int, int, int, Border3DStyle, Border3DSide)`, `DrawButton(Graphics, Rectangle, ButtonState)` (2), `DrawButton(Graphics, int, int, int, int, ButtonState)`, `DrawCheckBox(Graphics, Rectangle, ButtonState)`, `DrawCheckBox(Graphics, int, int, int, int, ButtonState)`, `DrawFocusRectangle(Graphics, Rectangle)`, `DrawFocusRectangle(Graphics, Rectangle, Color, Color)`, `DrawRadioButton(Graphics, Rectangle, ButtonState)`, `DrawRadioButton(Graphics, int, int, int, int, ButtonState)`, `DrawSizeGrip(Graphics, Color, Rectangle)`, `DrawSizeGrip(Graphics, Color, int, int, int, int)`, `DrawStringDisabled(Graphics, string, Font, Color, RectangleF, StringFormat)`, `DrawStringDisabled(IDeviceContext, string, Font, Color, Rectangle, TextFormatFlags)`, `Light(Color)`, `Light(Color, float)`, `LightLight(Color)`
+Mapped (46): `ContrastControlDark`, `Dark(Color)`, `Dark(Color, float)`, `DarkDark(Color)`, `DrawBorder(Graphics, Rectangle, Color, ButtonBorderStyle)`, `DrawBorder(Graphics, Rectangle, Color, int, ButtonBorderStyle, Color, int, ButtonBorderStyle, Color, int, ButtonBorderStyle, Color, int, ButtonBorderStyle)` (1), `DrawBorder3D(Graphics, Rectangle)`, `DrawBorder3D(Graphics, Rectangle, Border3DStyle)`, `DrawBorder3D(Graphics, Rectangle, Border3DStyle, Border3DSide)`, `DrawBorder3D(Graphics, int, int, int, int)`, `DrawBorder3D(Graphics, int, int, int, int, Border3DStyle)`, `DrawBorder3D(Graphics, int, int, int, int, Border3DStyle, Border3DSide)`, `DrawButton(Graphics, Rectangle, ButtonState)` (2), `DrawButton(Graphics, int, int, int, int, ButtonState)`, `DrawCaptionButton(Graphics, Rectangle, CaptionButton, ButtonState)`, `DrawCaptionButton(Graphics, int, int, int, int, CaptionButton, ButtonState)`, `DrawCheckBox(Graphics, Rectangle, ButtonState)`, `DrawCheckBox(Graphics, int, int, int, int, ButtonState)`, `DrawComboButton(Graphics, Rectangle, ButtonState)`, `DrawComboButton(Graphics, int, int, int, int, ButtonState)`, `DrawContainerGrabHandle(Graphics, Rectangle)`, `DrawFocusRectangle(Graphics, Rectangle)`, `DrawFocusRectangle(Graphics, Rectangle, Color, Color)`, `DrawGrabHandle(Graphics, Rectangle, bool, bool)`, `DrawGrid(Graphics, Rectangle, Size, Color)`, `DrawImageDisabled(Graphics, Image, int, int, Color)` (2), `DrawLockedFrame(Graphics, Rectangle, bool)`, `DrawMenuGlyph(Graphics, Rectangle, MenuGlyph)`, `DrawMenuGlyph(Graphics, Rectangle, MenuGlyph, Color, Color)`, `DrawMenuGlyph(Graphics, int, int, int, int, MenuGlyph)`, `DrawMenuGlyph(Graphics, int, int, int, int, MenuGlyph, Color, Color)`, `DrawMixedCheckBox(Graphics, Rectangle, ButtonState)`, `DrawMixedCheckBox(Graphics, int, int, int, int, ButtonState)`, `DrawRadioButton(Graphics, Rectangle, ButtonState)`, `DrawRadioButton(Graphics, int, int, int, int, ButtonState)`, `DrawScrollButton(Graphics, Rectangle, ScrollButton, ButtonState)`, `DrawScrollButton(Graphics, int, int, int, int, ScrollButton, ButtonState)`, `DrawSelectionFrame(Graphics, bool, Rectangle, Rectangle, Color)`, `DrawSizeGrip(Graphics, Color, Rectangle)`, `DrawSizeGrip(Graphics, Color, int, int, int, int)`, `DrawStringDisabled(Graphics, string, Font, Color, RectangleF, StringFormat)`, `DrawStringDisabled(IDeviceContext, string, Font, Color, Rectangle, TextFormatFlags)`, `DrawVisualStyleBorder(Graphics, Rectangle)`, `Light(Color)`, `Light(Color, float)`, `LightLight(Color)`
 
 #### `ControlStyles` (159)
 
@@ -2447,51 +2503,45 @@ Mapped (3): `List`, `OnPositionChanged(EventArgs)`, `Refresh()`
 
 #### `Cursor` (79)
 
-mapped: → `Cursor`; missing ones: Application, input and system services (#769)
+mapped: → `Cursor`
 
-Missing (18):
+Out of scope (4):
 
-- `.ctor(Stream)` (5), `.ctor(Type, string)`, `.ctor(nint)`, `.ctor(string)`, `Clip`, `CopyHandle()`, `Dispose()`, `Draw(Graphics, Rectangle)`, `DrawStretched(Graphics, Rectangle)`, `Handle`, `Hide()` (1), `HotSpot`, `Show()` (1), `Size`, `Tag`, `op_Equality(Cursor, Cursor)` (1), `op_Inequality(Cursor, Cursor)` (3)
-- `Position (set)` (2): an assignment: NativeForms has no setter
+- `.ctor(Type, string)`: a manifest resource found through a type's assembly, which is reflection; read the resource as a stream and pass it to `new Cursor(stream)`
+- `.ctor(nint)`, `CopyHandle()`, `Handle`: the Win32 cursor handle (HCURSOR); each backend makes its own native cursor from a `Cursor`'s shape or pixels
 
-Mapped (2): `Current` (9), `Position` (50)
+Mapped (15): `.ctor(Stream)` (5), `.ctor(string)`, `Clip`, `Current` (9), `Dispose()`, `Draw(Graphics, Rectangle)`, `DrawStretched(Graphics, Rectangle)`, `Hide()` (1), `HotSpot`, `Position` (50), `Show()` (1), `Size`, `Tag`, `op_Equality(Cursor, Cursor)` (1), `op_Inequality(Cursor, Cursor)` (3)
 
 #### `CursorConverter`
 
-missing: no `CursorConverter` in NativeForms; missing ones: Application, input and system services (#769)
+out of scope: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes a control's cursor as the `Cursors` member it names
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes a control's cursor as the `Cursors` member it names
 
 #### `Cursors` (312)
 
-mapped: → `Cursors`; missing ones: Application, input and system services (#769)
-
-Missing (12):
-
-- `NoMove2D` (1), `NoMoveHoriz`, `NoMoveVert`, `PanEast` (1), `PanNE` (1), `PanNW` (1), `PanNorth` (1), `PanSE` (1), `PanSW` (1), `PanSouth` (1), `PanWest` (1), `UpArrow`
+mapped: → `Cursors`
 
 Rewritten (2):
 
 - `Default` (140): `Cursors.Arrow`
 - `WaitCursor` (7): `Cursors.Wait`
 
-Mapped (14): `AppStarting`, `Arrow` (3), `Cross` (1), `HSplit` (2), `Hand` (16), `Help`, `IBeam` (104), `No` (6), `SizeAll` (5), `SizeNESW` (5), `SizeNS` (5), `SizeNWSE` (2), `SizeWE` (5), `VSplit` (2)
+Mapped (26): `AppStarting`, `Arrow` (3), `Cross` (1), `HSplit` (2), `Hand` (16), `Help`, `IBeam` (104), `No` (6), `NoMove2D` (1), `NoMoveHoriz`, `NoMoveVert`, `PanEast` (1), `PanNE` (1), `PanNW` (1), `PanNorth` (1), `PanSE` (1), `PanSW` (1), `PanSouth` (1), `PanWest` (1), `SizeAll` (5), `SizeNESW` (5), `SizeNS` (5), `SizeNWSE` (2), `SizeWE` (5), `UpArrow`, `VSplit` (2)
 
 #### `DataFormats` (27)
 
-mapped: → `DataFormats`; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `DataFormats`
 
-Missing (15):
-
-- `Dib`, `Dif`, `EnhancedMetafile`, `GetFormat(int)`, `GetFormat(string)`, `Locale`, `MetafilePict`, `OemText` (1), `Palette`, `PenData`, `Riff`, `StringFormat`, `SymbolicLink`, `Tiff`, `WaveAudio`
-
-Mapped (8): `Bitmap`, `CommaSeparatedValue`, `FileDrop` (15), `Html` (1), `Rtf` (3), `Serializable`, `Text` (5), `UnicodeText` (2)
+Mapped (23): every member; used: `FileDrop` (15), `Html` (1), `OemText` (1), `Rtf` (3), `Text` (5), `UnicodeText` (2)
 
 #### `DataFormats.Format`
 
-missing: no `Format` in NativeForms; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `DataFormats.Format`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `DataGrid`
 
@@ -2654,13 +2704,22 @@ Mapped (3): `.ctor(PropertyDescriptor)`, `.ctor(PropertyDescriptor, bool)`, `.ct
 
 #### `DataGridView` (38)
 
-mapped: → `DataGridView`; missing ones: DataGridView (#715)
+mapped: → `DataGridView`
 
-Missing (54):
+Out of scope (54):
 
-- `AccessibilityNotifyCurrentCellChanged(Point)`, `AdjustColumnHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool)`, `AdjustedTopLeftHeaderBorderStyle`, `AdvancedCellBorderStyle`, `AdvancedColumnHeadersBorderStyle`, `AdvancedRowHeadersBorderStyle`, `CreateColumnsInstance()`, `CreateRowsInstance()`, `EditingPanel`, `HorizontalScrollBar`, `OnCellStyleContentChanged(DataGridViewCellStyleContentChangedEventArgs)`, `OnColumnDividerWidthChanged(DataGridViewColumnEventArgs)`, `OnColumnHeadersBorderStyleChanged(EventArgs)`, `OnColumnHeadersDefaultCellStyleChanged(EventArgs)`, `OnColumnHeadersHeightChanged(EventArgs)`, `OnColumnHeadersHeightSizeModeChanged(DataGridViewAutoSizeModeEventArgs)`, `OnRowDividerHeightChanged(DataGridViewRowEventArgs)`, `OnRowHeadersBorderStyleChanged(EventArgs)`, `OnRowHeadersDefaultCellStyleChanged(EventArgs)`, `OnRowHeadersWidthChanged(EventArgs)`, `OnRowHeadersWidthSizeModeChanged(DataGridViewAutoSizeModeEventArgs)`, `OnRowStateChanged(int, DataGridViewRowStateChangedEventArgs)`, `OnRowUnshared(DataGridViewRowEventArgs)`, `ProcessAKey(Keys)`, `ProcessControlShiftF10Keys(Keys)`, `ProcessDataGridViewKey(KeyEventArgs)`, `ProcessDeleteKey(Keys)`, `ProcessDownKey(Keys)`, `ProcessEndKey(Keys)`, `ProcessEnterKey(Keys)`, `ProcessEscapeKey(Keys)`, `ProcessF2Key(Keys)`, `ProcessF3Key(Keys)`, `ProcessHomeKey(Keys)`, `ProcessInsertKey(Keys)`, `ProcessLeftKey(Keys)`, `ProcessNextKey(Keys)`, `ProcessPriorKey(Keys)`, `ProcessRightKey(Keys)`, `ProcessSpaceKey(Keys)`, `ProcessTabKey(Keys)`, `ProcessUpKey(Keys)`, `ProcessZeroKey(Keys)`, `SetCurrentCellAddressCore(int, int, bool, bool, bool)`, `SetSelectedCellCore(int, int, bool)`, `SetSelectedColumnCore(int, bool)`, `SetSelectedRowCore(int, bool)`, `TopLeftHeaderCell`, `UserSetCursor`, `VerticalScrollBar`
-- `OnDataError(bool, DataGridViewDataErrorEventArgs)`, `PaintBackground(Graphics, Rectangle, Rectangle)`: NativeForms has it with other parameters or not overridable
-- `this[int, int] (set)`, `this[string, int] (set)`: an assignment: NativeForms has no setter
+- `AccessibilityNotifyCurrentCellChanged(Point)`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
+- `OnDataError(bool, DataGridViewDataErrorEventArgs)`: NeedsAttention: a two-argument raiser; the importer relays only a one-argument `OnX(e)` override from its event, so code subscribes to `DataError` instead
+- `OnRowStateChanged(int, DataGridViewRowStateChangedEventArgs)`: NeedsAttention: a two-argument raiser; the importer relays only a one-argument `OnX(e)` override from its event, so code subscribes to `RowStateChanged` instead
+- `OnColumnDividerWidthChanged(DataGridViewColumnEventArgs)`, `OnColumnHeadersBorderStyleChanged(EventArgs)`, `OnColumnHeadersDefaultCellStyleChanged(EventArgs)`, `OnColumnHeadersHeightChanged(EventArgs)`, `OnColumnHeadersHeightSizeModeChanged(DataGridViewAutoSizeModeEventArgs)`, `OnRowDividerHeightChanged(DataGridViewRowEventArgs)`, `OnRowHeadersBorderStyleChanged(EventArgs)`, `OnRowHeadersDefaultCellStyleChanged(EventArgs)`, `OnRowHeadersWidthChanged(EventArgs)`, `OnRowHeadersWidthSizeModeChanged(DataGridViewAutoSizeModeEventArgs)`: NeedsAttention: the raiser of an event NativeForms renames or drops (see its mapping row); the importer relays an override only from a same-named event, so code subscribes to the event instead
+- `CreateColumnsInstance()`, `CreateRowsInstance()`: a collection factory of a derived grid; the grid's `Columns` and `Rows` are its own and are not replaced
+- `PaintBackground(Graphics, Rectangle, Rectangle)`, `ProcessAKey(Keys)`, `ProcessControlShiftF10Keys(Keys)`, `ProcessDataGridViewKey(KeyEventArgs)`, `ProcessDeleteKey(Keys)`, `ProcessDownKey(Keys)`, `ProcessEndKey(Keys)`, `ProcessEnterKey(Keys)`, `ProcessEscapeKey(Keys)`, `ProcessF2Key(Keys)`, `ProcessF3Key(Keys)`, `ProcessHomeKey(Keys)`, `ProcessInsertKey(Keys)`, `ProcessLeftKey(Keys)`, `ProcessNextKey(Keys)`, `ProcessPriorKey(Keys)`, `ProcessRightKey(Keys)`, `ProcessSpaceKey(Keys)`, `ProcessTabKey(Keys)`, `ProcessUpKey(Keys)`, `ProcessZeroKey(Keys)`, `SetCurrentCellAddressCore(int, int, bool, bool, bool)`, `SetSelectedCellCore(int, int, bool)`, `SetSelectedColumnCore(int, bool)`, `SetSelectedRowCore(int, bool)`: an internal of a derived grid: the NativeForms grid handles its keys in `OnKeyDown`, paints in `OnPaint`, and keeps selection and the current cell behind `CurrentCell`, `Selected` and `ClearSelection`
+- `OnCellStyleContentChanged(DataGridViewCellStyleContentChangedEventArgs)`: cell styles are values: assigning one raises its owner's `…CellStyleChanged` event, so there is no in-place content change to report
+- `AdjustColumnHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool)`, `AdjustedTopLeftHeaderBorderStyle`, `AdvancedCellBorderStyle`, `AdvancedColumnHeadersBorderStyle`, `AdvancedRowHeadersBorderStyle`: per-side 3-D border styles; the grid draws the theme's lines, chosen with `CellBorderStyle`, `ColumnHeadersBorderStyle` and `RowHeadersBorderStyle`
+- `OnRowUnshared(DataGridViewRowEventArgs)`: rows are never shared in NativeForms, so none is unshared: a row is a view of its item
+- `this[int, int] (set)`, `this[string, int] (set)`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
+- `EditingPanel`, `HorizontalScrollBar`, `UserSetCursor`, `VerticalScrollBar`: the grid's WinForms child controls; NativeForms paints its scroll bars and hosts the editor itself: scroll with `FirstDisplayedScrollingRowIndex` and `HorizontalScrollingOffset`, style the editor in `EditingControlShowing`
+- `TopLeftHeaderCell`: the top-left corner header holds no value or style in NativeForms: it paints from the theme
 
 Rewritten (61):
 
@@ -2730,21 +2789,27 @@ Mapped (288): `.ctor()` (18), `AllowUserToAddRows` (4), `AllowUserToAddRowsChang
 
 #### `DataGridView.DataGridViewAccessibleObject`
 
-missing: no `DataGridView.DataGridViewAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor(DataGridView)`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridView.DataGridViewControlCollection`
 
-missing: no `DataGridView.DataGridViewControlCollection` in NativeForms; missing ones: DataGridView (#715)
+out of scope: the grid's WinForms child controls; NativeForms paints its scroll bars and hosts the editor itself: scroll with `FirstDisplayedScrollingRowIndex` and `HorizontalScrollingOffset`, style the editor in `EditingControlShowing`
 
-Missing (3): every member
+Out of scope (3):
+
+- `.ctor(DataGridView)`, `CopyTo(Control[], int)`, `Insert(int, Control)`: the grid's WinForms child controls; NativeForms paints its scroll bars and hosts the editor itself: scroll with `FirstDisplayedScrollingRowIndex` and `HorizontalScrollingOffset`, style the editor in `EditingControlShowing`
 
 #### `DataGridView.DataGridViewTopRowAccessibleObject`
 
-missing: no `DataGridView.DataGridViewTopRowAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (3): every member
+Out of scope (3):
+
+- `.ctor()`, `.ctor(DataGridView)`, `Owner`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridView.HitTestInfo`
 
@@ -2754,15 +2819,19 @@ Mapped (6): every member
 
 #### `DataGridViewAdvancedBorderStyle`
 
-missing: no `DataGridViewAdvancedBorderStyle` in NativeForms; missing ones: DataGridView (#715)
+out of scope: per-side 3-D border styles; the grid draws the theme's lines, chosen with `CellBorderStyle`, `ColumnHeadersBorderStyle` and `RowHeadersBorderStyle`
 
-Missing (6): every member
+Out of scope (6):
+
+- `.ctor()`, `All`, `Bottom`, `Left`, `Right`, `Top`: per-side 3-D border styles; the grid draws the theme's lines, chosen with `CellBorderStyle`, `ColumnHeadersBorderStyle` and `RowHeadersBorderStyle`
 
 #### `DataGridViewAdvancedCellBorderStyle`
 
-missing: no `DataGridViewAdvancedCellBorderStyle` in NativeForms; missing ones: DataGridView (#715)
+out of scope: per-side 3-D border styles; the grid draws the theme's lines, chosen with `CellBorderStyle`, `ColumnHeadersBorderStyle` and `RowHeadersBorderStyle`
 
-Missing (8): every member
+Out of scope (8):
+
+- `Inset`, `InsetDouble`, `None`, `NotSet`, `Outset`, `OutsetDouble`, `OutsetPartial`, `Single`: per-side 3-D border styles; the grid draws the theme's lines, chosen with `CellBorderStyle`, `ColumnHeadersBorderStyle` and `RowHeadersBorderStyle`
 
 #### `DataGridViewAutoSizeColumnMode` (2)
 
@@ -2788,12 +2857,12 @@ Mapped (7): every member
 
 #### `DataGridViewAutoSizeColumnsModeEventArgs`
 
-mapped: → `System.EventArgs`; missing ones: DataGridView (#715)
+mapped: → `System.EventArgs`
 
-Missing (2):
+Out of scope (2):
 
-- `PreviousModes`
-- `.ctor(DataGridViewAutoSizeColumnMode[])`: NativeForms' constructors take other arguments
+- `.ctor(DataGridViewAutoSizeColumnMode[])`: the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments)
+- `PreviousModes`: the importer types these handlers' arguments as `EventArgs`: NativeForms raises a mode change without the previous mode, which a handler keeps itself
 
 #### `DataGridViewAutoSizeColumnsModeEventHandler`
 
@@ -2801,12 +2870,12 @@ mapped: → `System.EventHandler<System.EventArgs>`
 
 #### `DataGridViewAutoSizeModeEventArgs`
 
-mapped: → `System.EventArgs`; missing ones: DataGridView (#715)
+mapped: → `System.EventArgs`
 
-Missing (2):
+Out of scope (2):
 
-- `PreviousModeAutoSized`
-- `.ctor(bool)`: NativeForms' constructors take other arguments
+- `.ctor(bool)`: the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments)
+- `PreviousModeAutoSized`: the importer types these handlers' arguments as `EventArgs`: NativeForms raises a mode change without the previous mode, which a handler keeps itself
 
 #### `DataGridViewAutoSizeModeEventHandler`
 
@@ -2826,11 +2895,12 @@ Mapped (7): every member; used: `AllCells` (1)
 
 #### `DataGridViewBand`
 
-missing: no `DataGridViewBand` in NativeForms; missing ones: DataGridView (#715)
+out of scope: a base class of WinForms' grid elements; NativeForms rows, columns and header cells are separate views (`DataGridViewRow`, `DataGridViewColumn`, the header cells), each with the members of its own
 
-Missing (6):
+Out of scope (6):
 
-- `Clone()`, `DefaultHeaderCellType`, `Dispose()`, `Dispose(bool)`, `HeaderCellCore`, `IsRow`
+- `DefaultHeaderCellType`, `HeaderCellCore`, `IsRow`: a base class of WinForms' grid elements; NativeForms rows, columns and header cells are separate views (`DataGridViewRow`, `DataGridViewColumn`, the header cells), each with the members of its own
+- `Clone()`, `Dispose()`, `Dispose(bool)`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
 
 Mapped (12): `ContextMenuStrip`, `DefaultCellStyle` (3), `Displayed`, `Frozen`, `HasDefaultCellStyle`, `Index` (7), `InheritedStyle`, `ReadOnly` (2), `Resizable` (1), `Selected` (1), `Tag`, `Visible` (3)
 
@@ -2846,23 +2916,23 @@ mapped: → `System.EventHandler<DataGridViewBindingCompleteEventArgs>`
 
 #### `DataGridViewButtonCell`
 
-mapped: → `DataGridViewButtonCell`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewButtonCell`
 
-Missing (2):
+Out of scope (3):
 
-- `.ctor()`, `FlatStyle`
-
-Out of scope (1):
-
+- `FlatStyle`: a cell's look the platform theme decides: buttons, check boxes and links paint in its style, with no flat styles, link colours, visited-link tracking or icon values
 - `UseColumnTextForButtonValue (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+- `.ctor()`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
 
 Mapped (1): `UseColumnTextForButtonValue`
 
 #### `DataGridViewButtonCell.DataGridViewButtonCellAccessibleObject`
 
-missing: no `DataGridViewButtonCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor(DataGridViewCell)`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridViewButtonColumn` (2)
 
@@ -2877,24 +2947,27 @@ Mapped (2): `Text` (1), `UseColumnTextForButtonValue` (1)
 
 #### `DataGridViewCell` (6)
 
-mapped: → `DataGridViewCell`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewCell`
 
-Missing (63):
+Out of scope (64):
 
-- `.ctor()`, `AccessibilityObject`, `AdjustCellBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool)`, `BorderWidths(DataGridViewAdvancedBorderStyle)`, `ClickUnsharesRow(DataGridViewCellEventArgs)`, `Clone()`, `ContentClickUnsharesRow(DataGridViewCellEventArgs)`, `ContentDoubleClickUnsharesRow(DataGridViewCellEventArgs)`, `CreateAccessibilityInstance()`, `DetachEditingControl()`, `Dispose()`, `Dispose(bool)`, `DoubleClickUnsharesRow(DataGridViewCellEventArgs)`, `EnterUnsharesRow(int, bool)`, `GetClipboardContent(int, bool, bool, bool, bool, string)`, `GetErrorIconBounds(Graphics, DataGridViewCellStyle, int)`, `GetErrorText(int)`, `GetFormattedValue(object, int, ref DataGridViewCellStyle, TypeConverter, TypeConverter, DataGridViewDataErrorContexts)`, `GetPreferredSize(Graphics, DataGridViewCellStyle, int, Size)`, `GetSize(int)`, `GetValue(int)`, `InitializeEditingControl(int, object, DataGridViewCellStyle)` (2), `KeyDownUnsharesRow(KeyEventArgs, int)`, `KeyEntersEditMode(KeyEventArgs)`, `KeyPressUnsharesRow(KeyPressEventArgs, int)`, `KeyUpUnsharesRow(KeyEventArgs, int)`, `LeaveUnsharesRow(int, bool)`, `MeasureTextHeight(Graphics, string, Font, int, TextFormatFlags)`, `MeasureTextHeight(Graphics, string, Font, int, TextFormatFlags, out bool)`, `MeasureTextPreferredSize(Graphics, string, Font, float, TextFormatFlags)`, `MeasureTextSize(Graphics, string, Font, TextFormatFlags)`, `MeasureTextWidth(Graphics, string, Font, int, TextFormatFlags)`, `MouseClickUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseDoubleClickUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseDownUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseEnterUnsharesRow(int)`, `MouseLeaveUnsharesRow(int)`, `MouseMoveUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseUpUnsharesRow(DataGridViewCellMouseEventArgs)`, `OnClick(DataGridViewCellEventArgs)`, `OnContentClick(DataGridViewCellEventArgs)`, `OnContentDoubleClick(DataGridViewCellEventArgs)`, `OnDoubleClick(DataGridViewCellEventArgs)`, `OnEnter(int, bool)`, `OnKeyDown(KeyEventArgs, int)`, `OnKeyPress(KeyPressEventArgs, int)`, `OnKeyUp(KeyEventArgs, int)`, `OnLeave(int, bool)`, `OnMouseClick(DataGridViewCellMouseEventArgs)`, `OnMouseDoubleClick(DataGridViewCellMouseEventArgs)`, `OnMouseDown(DataGridViewCellMouseEventArgs)`, `OnMouseEnter(int)`, `OnMouseLeave(int)`, `OnMouseMove(DataGridViewCellMouseEventArgs)`, `OnMouseUp(DataGridViewCellMouseEventArgs)`, `Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, object, object, string, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle, DataGridViewPaintParts)`, `PaintBorder(Graphics, Rectangle, Rectangle, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle)`, `PaintErrorIcon(Graphics, Rectangle, Rectangle, string)`, `ParseFormattedValue(object, DataGridViewCellStyle, TypeConverter, TypeConverter)`, `PositionEditingControl(bool, bool, Rectangle, Rectangle, DataGridViewCellStyle, bool, bool, bool, bool)`, `PositionEditingPanel(Rectangle, Rectangle, DataGridViewCellStyle, bool, bool, bool, bool)`, `SetValue(int, object)`
-- `GetContentBounds(Graphics, DataGridViewCellStyle, int)`: NativeForms has it with other parameters or not overridable
-
-Out of scope (1):
-
+- `AccessibilityObject`, `CreateAccessibilityInstance()`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 - `ValueType (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+- `ClickUnsharesRow(DataGridViewCellEventArgs)`, `ContentClickUnsharesRow(DataGridViewCellEventArgs)`, `ContentDoubleClickUnsharesRow(DataGridViewCellEventArgs)`, `DoubleClickUnsharesRow(DataGridViewCellEventArgs)`, `EnterUnsharesRow(int, bool)`, `GetClipboardContent(int, bool, bool, bool, bool, string)`, `GetContentBounds(Graphics, DataGridViewCellStyle, int)`, `GetErrorIconBounds(Graphics, DataGridViewCellStyle, int)`, `GetErrorText(int)`, `GetFormattedValue(object, int, ref DataGridViewCellStyle, TypeConverter, TypeConverter, DataGridViewDataErrorContexts)`, `GetPreferredSize(Graphics, DataGridViewCellStyle, int, Size)`, `GetSize(int)`, `GetValue(int)`, `KeyDownUnsharesRow(KeyEventArgs, int)`, `KeyPressUnsharesRow(KeyPressEventArgs, int)`, `KeyUpUnsharesRow(KeyEventArgs, int)`, `LeaveUnsharesRow(int, bool)`, `MouseClickUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseDoubleClickUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseDownUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseEnterUnsharesRow(int)`, `MouseLeaveUnsharesRow(int)`, `MouseMoveUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseUpUnsharesRow(DataGridViewCellMouseEventArgs)`, `OnClick(DataGridViewCellEventArgs)`, `OnContentClick(DataGridViewCellEventArgs)`, `OnContentDoubleClick(DataGridViewCellEventArgs)`, `OnDoubleClick(DataGridViewCellEventArgs)`, `OnEnter(int, bool)`, `OnKeyDown(KeyEventArgs, int)`, `OnKeyPress(KeyPressEventArgs, int)`, `OnKeyUp(KeyEventArgs, int)`, `OnLeave(int, bool)`, `OnMouseClick(DataGridViewCellMouseEventArgs)`, `OnMouseDoubleClick(DataGridViewCellMouseEventArgs)`, `OnMouseDown(DataGridViewCellMouseEventArgs)`, `OnMouseEnter(int)`, `OnMouseLeave(int)`, `OnMouseMove(DataGridViewCellMouseEventArgs)`, `OnMouseUp(DataGridViewCellMouseEventArgs)`, `Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, object, object, string, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle, DataGridViewPaintParts)`, `PaintBorder(Graphics, Rectangle, Rectangle, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle)`, `PaintErrorIcon(Graphics, Rectangle, Rectangle, string)`, `SetValue(int, object)`: a protected member of a cell or row: these are views of sealed kinds, so nothing derives from them; custom drawing goes through `CellPainting`/`RowPrePaint`, custom editors through `IDataGridViewEditingControl`
+- `AdjustCellBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool)`, `BorderWidths(DataGridViewAdvancedBorderStyle)`: per-side 3-D border styles; the grid draws the theme's lines, chosen with `CellBorderStyle`, `ColumnHeadersBorderStyle` and `RowHeadersBorderStyle`
+- `.ctor()`, `Clone()`, `Dispose()`, `Dispose(bool)`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
+- `DetachEditingControl()`, `InitializeEditingControl(int, object, DataGridViewCellStyle)` (2), `KeyEntersEditMode(KeyEventArgs)`, `ParseFormattedValue(object, DataGridViewCellStyle, TypeConverter, TypeConverter)`, `PositionEditingControl(bool, bool, Rectangle, Rectangle, DataGridViewCellStyle, bool, bool, bool, bool)`, `PositionEditingPanel(Rectangle, Rectangle, DataGridViewCellStyle, bool, bool, bool, bool)`: the extension API of a custom cell class: NativeForms cells take their kind from the column, and the grid itself edits, formats, parses and copies them (`CellFormatting`, `CellParsing`, `EditingControlShowing`)
+- `MeasureTextHeight(Graphics, string, Font, int, TextFormatFlags)`, `MeasureTextHeight(Graphics, string, Font, int, TextFormatFlags, out bool)`, `MeasureTextPreferredSize(Graphics, string, Font, float, TextFormatFlags)`, `MeasureTextSize(Graphics, string, Font, TextFormatFlags)`, `MeasureTextWidth(Graphics, string, Font, int, TextFormatFlags)`: the measuring helpers of a custom-painted cell; code measures with `TextRenderer.MeasureText`
 
 Mapped (35): `ColumnIndex` (4), `ContentBounds`, `ContextMenuStrip`, `DefaultNewRowValue`, `Displayed`, `EditType` (1), `EditedFormattedValue`, `ErrorIconBounds`, `ErrorText`, `FormattedValue`, `FormattedValueType`, `Frozen`, `GetContentBounds(int)`, `GetEditedFormattedValue(int, DataGridViewDataErrorContexts)`, `GetInheritedContextMenuStrip(int)`, `GetInheritedState(int)`, `GetInheritedStyle(DataGridViewCellStyle, int, bool)`, `HasStyle`, `InheritedState`, `InheritedStyle`, `IsInEditMode`, `OwningColumn` (1), `OwningRow`, `PreferredSize`, `ReadOnly` (2), `Resizable`, `RowIndex` (2), `Selected`, `Size`, `Style` (5), `Tag`, `ToolTipText`, `Value` (31), `ValueType`, `Visible`
 
 #### `DataGridViewCell.DataGridViewCellAccessibleObject`
 
-missing: no `DataGridViewCell.DataGridViewCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (3): every member
+Out of scope (3):
+
+- `.ctor()`, `.ctor(DataGridViewCell)`, `Owner`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridViewCellBorderStyle`
 
@@ -2914,18 +2987,17 @@ mapped: → `System.EventHandler<DataGridViewCellCancelEventArgs>`
 
 #### `DataGridViewCellCollection`
 
-mapped: → `DataGridViewCellCollection`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewCellCollection`
 
-Missing (13):
+Out of scope (10):
 
-- `.ctor(DataGridViewRow)`, `Add(DataGridViewCell)`, `AddRange(params DataGridViewCell[])`, `Clear()`, `Contains(DataGridViewCell)`, `CopyTo(DataGridViewCell[], int)`, `IndexOf(DataGridViewCell)`, `Insert(int, DataGridViewCell)`, `OnCollectionChanged(CollectionChangeEventArgs)`, `Remove(DataGridViewCell)`, `RemoveAt(int)`
-- `this[int] (set)`, `this[string] (set)`: an assignment: NativeForms has no setter
+- `.ctor(DataGridViewRow)`, `Add(DataGridViewCell)`, `AddRange(params DataGridViewCell[])`, `Clear()`, `Insert(int, DataGridViewCell)`, `OnCollectionChanged(CollectionChangeEventArgs)`, `Remove(DataGridViewCell)`, `RemoveAt(int)`, `this[int] (set)`, `this[string] (set)`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
 
 Rewritten (1):
 
 - `CollectionChanged`: dropped: A row's cells follow the grid's columns; Columns raises no change events.
 
-Mapped (2): `this[int]` (24), `this[string]`
+Mapped (5): `Contains(DataGridViewCell)`, `CopyTo(DataGridViewCell[], int)`, `IndexOf(DataGridViewCell)`, `this[int]` (24), `this[string]`
 
 #### `DataGridViewCellContextMenuStripNeededEventArgs`
 
@@ -2959,12 +3031,11 @@ mapped: → `System.EventHandler<DataGridViewCellEventArgs>`
 
 #### `DataGridViewCellFormattingEventArgs`
 
-mapped: → `DataGridViewCellFormattingEventArgs`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewCellFormattingEventArgs`
 
-Missing (2):
+Out of scope (1):
 
-- `.ctor(int, int, object, Type, DataGridViewCellStyle)`: NativeForms' constructors take other arguments
-- `CellStyle (set)`: an assignment: NativeForms has no setter
+- `.ctor(int, int, object, Type, DataGridViewCellStyle)`: the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments)
 
 Mapped (4): `CellStyle`, `ColumnIndex`, `FormattingApplied`, `RowIndex`
 
@@ -2974,11 +3045,11 @@ mapped: → `System.EventHandler<DataGridViewCellFormattingEventArgs>`
 
 #### `DataGridViewCellMouseEventArgs` (1)
 
-mapped: → `DataGridViewCellMouseEventArgs`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewCellMouseEventArgs`
 
-Missing (1):
+Out of scope (1):
 
-- `.ctor(int, int, int, int, MouseEventArgs)`: NativeForms' constructors take other arguments
+- `.ctor(int, int, int, int, MouseEventArgs)`: the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments)
 
 Mapped (2): `ColumnIndex`, `RowIndex` (1)
 
@@ -2988,11 +3059,12 @@ mapped: → `System.EventHandler<DataGridViewCellMouseEventArgs>`
 
 #### `DataGridViewCellPaintingEventArgs` (1)
 
-mapped: → `DataGridViewCellPaintingEventArgs`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewCellPaintingEventArgs`
 
-Missing (2):
+Out of scope (2):
 
-- `.ctor(DataGridView, Graphics, Rectangle, Rectangle, int, int, DataGridViewElementStates, object, object, string, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle, DataGridViewPaintParts)`, `AdvancedBorderStyle`
+- `AdvancedBorderStyle`: per-side 3-D border styles; the grid draws the theme's lines, chosen with `CellBorderStyle`, `ColumnHeadersBorderStyle` and `RowHeadersBorderStyle`
+- `.ctor(DataGridView, Graphics, Rectangle, Rectangle, int, int, DataGridViewElementStates, object, object, string, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle, DataGridViewPaintParts)`: the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments)
 
 Mapped (14): `CellBounds` (4), `CellStyle`, `ClipBounds`, `ColumnIndex` (1), `ErrorText`, `FormattedValue`, `Graphics`, `Paint(Rectangle, DataGridViewPaintParts)`, `PaintBackground(Rectangle, bool)` (1), `PaintContent(Rectangle)` (1), `PaintParts`, `RowIndex` (1), `State`, `Value`
 
@@ -3002,13 +3074,9 @@ mapped: → `System.EventHandler<DataGridViewCellPaintingEventArgs>`
 
 #### `DataGridViewCellParsingEventArgs`
 
-mapped: → `DataGridViewCellParsingEventArgs`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewCellParsingEventArgs`
 
-Missing (1):
-
-- `InheritedCellStyle (set)`: an assignment: NativeForms has no setter
-
-Mapped (5): `.ctor(int, int, object, Type, DataGridViewCellStyle)`, `ColumnIndex`, `InheritedCellStyle`, `ParsingApplied`, `RowIndex`
+Mapped (5): every member
 
 #### `DataGridViewCellParsingEventHandler`
 
@@ -3026,40 +3094,42 @@ mapped: → `System.EventHandler<DataGridViewCellStateChangedEventArgs>`
 
 #### `DataGridViewCellStyle` (6)
 
-mapped: → `DataGridViewCellStyle`; missing ones: DataGridView (#715)
-
-Missing (1):
-
-- `IsFormatProviderDefault`
+mapped: → `DataGridViewCellStyle`
 
 Rewritten (2):
 
 - `Clone()`: translated: Reading a value copies it; new DataGridViewCellStyle(other) becomes (other), or (other) with { … } with an initializer.
 - `ApplyStyle(DataGridViewCellStyle)`: translated: The style takes every member the other one sets; the changed value is written back to the property, or to every property a local was read from or given to, as WinForms' shared style would change there. A field or parameter it cannot write back is reported.
 
-Mapped (17): `.ctor()` (3), `.ctor(DataGridViewCellStyle)`, `Alignment` (5), `BackColor` (5), `DataSourceNullValue`, `Font` (14), `ForeColor` (11), `Format`, `FormatProvider`, `IsDataSourceNullValueDefault`, `IsNullValueDefault`, `NullValue`, `Padding`, `SelectionBackColor` (4), `SelectionForeColor` (4), `Tag`, `WrapMode` (3)
+Mapped (18): `.ctor()` (3), `.ctor(DataGridViewCellStyle)`, `Alignment` (5), `BackColor` (5), `DataSourceNullValue`, `Font` (14), `ForeColor` (11), `Format`, `FormatProvider`, `IsDataSourceNullValueDefault`, `IsFormatProviderDefault`, `IsNullValueDefault`, `NullValue`, `Padding`, `SelectionBackColor` (4), `SelectionForeColor` (4), `Tag`, `WrapMode` (3)
 
 #### `DataGridViewCellStyleContentChangedEventArgs`
 
-missing: no `DataGridViewCellStyleContentChangedEventArgs` in NativeForms; missing ones: DataGridView (#715)
+out of scope: cell styles are values: assigning one raises its owner's `…CellStyleChanged` event, so there is no in-place content change to report
 
-Missing (2): every member
+Out of scope (2):
+
+- `CellStyle`, `CellStyleScope`: cell styles are values: assigning one raises its owner's `…CellStyleChanged` event, so there is no in-place content change to report
 
 #### `DataGridViewCellStyleContentChangedEventHandler`
 
-missing: no `System.EventHandler<DataGridViewCellStyleContentChangedEventArgs>` in NativeForms; missing ones: DataGridView (#715)
+out of scope: cell styles are values: assigning one raises its owner's `…CellStyleChanged` event, so there is no in-place content change to report
 
 #### `DataGridViewCellStyleConverter`
 
-missing: no `DataGridViewCellStyleConverter` in NativeForms; missing ones: DataGridView (#715)
+out of scope: design-time support of the Visual Studio designer; the NativeForms designer brings its own (docs/designer.md)
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: design-time support of the Visual Studio designer; the NativeForms designer brings its own (docs/designer.md)
 
 #### `DataGridViewCellStyleScopes`
 
-missing: no `DataGridViewCellStyleScopes` in NativeForms; missing ones: DataGridView (#715)
+out of scope: cell styles are values: assigning one raises its owner's `…CellStyleChanged` event, so there is no in-place content change to report
 
-Missing (9): every member
+Out of scope (9):
+
+- `AlternatingRows`, `Cell`, `Column`, `ColumnHeaders`, `DataGridView`, `None`, `Row`, `RowHeaders`, `Rows`: cell styles are values: assigning one raises its owner's `…CellStyleChanged` event, so there is no in-place content change to report
 
 #### `DataGridViewCellToolTipTextNeededEventArgs`
 
@@ -3073,13 +3143,9 @@ mapped: → `System.EventHandler<DataGridViewCellToolTipTextNeededEventArgs>`
 
 #### `DataGridViewCellValidatingEventArgs`
 
-mapped: → `DataGridViewCellValidatingEventArgs`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewCellValidatingEventArgs`
 
-Missing (1):
-
-- `FormattedValue`
-
-Mapped (2): `ColumnIndex`, `RowIndex`
+Mapped (3): every member
 
 #### `DataGridViewCellValidatingEventHandler`
 
@@ -3097,23 +3163,24 @@ mapped: → `System.EventHandler<DataGridViewCellValueEventArgs>`
 
 #### `DataGridViewCheckBoxCell`
 
-mapped: → `DataGridViewCheckBoxCell`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewCheckBoxCell`
 
-Missing (7):
+Out of scope (11):
 
-- `.ctor()`, `.ctor(bool)`, `EditingCellFormattedValue`, `EditingCellValueChanged`, `FlatStyle`, `GetEditingCellFormattedValue(DataGridViewDataErrorContexts)`, `PrepareEditingCellForEdit(bool)`
-
-Out of scope (4):
-
+- `FlatStyle`: a cell's look the platform theme decides: buttons, check boxes and links paint in its style, with no flat styles, link colours, visited-link tracking or icon values
 - `FalseValue (set)`, `IndeterminateValue (set)`, `ThreeState (set)`, `TrueValue (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+- `.ctor()`, `.ctor(bool)`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
+- `EditingCellFormattedValue`, `EditingCellValueChanged`, `GetEditingCellFormattedValue(DataGridViewDataErrorContexts)`, `PrepareEditingCellForEdit(bool)`: the extension API of a custom cell class: NativeForms cells take their kind from the column, and the grid itself edits, formats, parses and copies them (`CellFormatting`, `CellParsing`, `EditingControlShowing`)
 
 Mapped (4): `FalseValue`, `IndeterminateValue`, `ThreeState`, `TrueValue`
 
 #### `DataGridViewCheckBoxCell.DataGridViewCheckBoxCellAccessibleObject`
 
-missing: no `DataGridViewCheckBoxCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor(DataGridViewCell)`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridViewCheckBoxColumn` (6)
 
@@ -3134,11 +3201,11 @@ Mapped (4): every member
 
 #### `DataGridViewColumn` (7)
 
-mapped: → `DataGridViewColumn`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewColumn`
 
-Missing (2):
+Out of scope (2):
 
-- `Disposed`, `Site`
+- `Disposed`, `Site`: a NativeForms column is no component: it has no site and is never disposed; the designer tracks columns itself
 
 Rewritten (3):
 
@@ -3150,11 +3217,11 @@ Mapped (17): `.ctor(DataGridViewCell)` (1), `AutoSizeMode` (2), `CellType`, `Dat
 
 #### `DataGridViewColumnCollection`
 
-mapped: → `DataGridViewColumnCollection`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewColumnCollection`
 
-Missing (2):
+Out of scope (2):
 
-- `.ctor(DataGridView)`, `OnCollectionChanged(CollectionChangeEventArgs)`
+- `.ctor(DataGridView)`, `OnCollectionChanged(CollectionChangeEventArgs)`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
 
 Rewritten (1):
 
@@ -3164,17 +3231,19 @@ Mapped (22): `Add(DataGridViewColumn)` (9), `Add(string, string)` (7), `AddRange
 
 #### `DataGridViewColumnDesignTimeVisibleAttribute`
 
-missing: no `DataGridViewColumnDesignTimeVisibleAttribute` in NativeForms; missing ones: DataGridView (#715)
+out of scope: design-time support of the Visual Studio designer; the NativeForms designer brings its own (docs/designer.md)
 
-Missing (6): every member
+Out of scope (6):
+
+- `.ctor()`, `.ctor(bool)`, `Default`, `No`, `Visible`, `Yes`: design-time support of the Visual Studio designer; the NativeForms designer brings its own (docs/designer.md)
 
 #### `DataGridViewColumnDividerDoubleClickEventArgs`
 
-mapped: → `DataGridViewColumnDividerDoubleClickEventArgs`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewColumnDividerDoubleClickEventArgs`
 
-Missing (1):
+Out of scope (1):
 
-- `.ctor(int, HandledMouseEventArgs)`: NativeForms' constructors take other arguments
+- `.ctor(int, HandledMouseEventArgs)`: the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments)
 
 Mapped (1): `ColumnIndex`
 
@@ -3200,9 +3269,11 @@ Mapped (2): every member
 
 #### `DataGridViewColumnHeaderCell.DataGridViewColumnHeaderCellAccessibleObject`
 
-missing: no `DataGridViewColumnHeaderCell.DataGridViewColumnHeaderCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor(DataGridViewColumnHeaderCell)`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridViewColumnHeadersHeightSizeMode` (14)
 
@@ -3228,23 +3299,23 @@ mapped: → `System.EventHandler<DataGridViewColumnStateChangedEventArgs>`
 
 #### `DataGridViewComboBoxCell` (4)
 
-mapped: → `DataGridViewComboBoxCell`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewComboBoxCell`
 
-Missing (2):
+Out of scope (11):
 
-- `.ctor()`, `FlatStyle`
-
-Out of scope (9):
-
+- `FlatStyle`: a cell's look the platform theme decides: buttons, check boxes and links paint in its style, with no flat styles, link colours, visited-link tracking or icon values
 - `AutoComplete (set)`, `DataSource (set)`, `DisplayMember (set)`, `DisplayStyle (set)`, `DisplayStyleForCurrentCellOnly (set)`, `DropDownWidth (set)`, `MaxDropDownItems (set)`, `Sorted (set)`, `ValueMember (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+- `.ctor()`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
 
 Mapped (10): `AutoComplete`, `DataSource`, `DisplayMember`, `DisplayStyle`, `DisplayStyleForCurrentCellOnly`, `DropDownWidth`, `Items` (6), `MaxDropDownItems`, `Sorted`, `ValueMember`
 
 #### `DataGridViewComboBoxCell.DataGridViewComboBoxCellAccessibleObject`
 
-missing: no `DataGridViewComboBoxCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor(DataGridViewCell)`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridViewComboBoxCell.ObjectCollection`
 
@@ -3277,11 +3348,11 @@ Mapped (11): every member
 
 #### `DataGridViewContentAlignment` (14)
 
-mapped: → `Drawing.ContentAlignment`; missing ones: DataGridView (#715)
+mapped: → `Drawing.ContentAlignment`
 
-Missing (1):
+Out of scope (1):
 
-- `NotSet`: no NativeForms value
+- `NotSet`: an unset alignment is `null` in NativeForms: a style's `Alignment` is a `ContentAlignment?` that inherits while it holds no value
 
 Mapped (9): `BottomCenter` (2), `BottomLeft` (1), `BottomRight` (1), `MiddleCenter` (1), `MiddleLeft` (4), `MiddleRight` (1), `TopCenter` (1), `TopLeft` (1), `TopRight` (1)
 
@@ -3309,13 +3380,9 @@ Mapped (5): every member
 
 #### `DataGridViewEditingControlShowingEventArgs` (1)
 
-mapped: → `DataGridViewEditingControlShowingEventArgs`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewEditingControlShowingEventArgs`
 
-Missing (1):
-
-- `CellStyle (set)`: an assignment: NativeForms has no setter
-
-Mapped (3): `.ctor(Control, DataGridViewCellStyle)`, `CellStyle`, `Control` (1)
+Mapped (3): every member; used: `Control` (1)
 
 #### `DataGridViewEditingControlShowingEventHandler` (1)
 
@@ -3323,13 +3390,11 @@ mapped: → `System.EventHandler<DataGridViewEditingControlShowingEventArgs>`
 
 #### `DataGridViewElement`
 
-missing: no `DataGridViewElement` in NativeForms; missing ones: DataGridView (#715)
+out of scope: a base class of WinForms' grid elements; NativeForms rows, columns and header cells are separate views (`DataGridViewRow`, `DataGridViewColumn`, the header cells), each with the members of its own
 
-Missing (9):
+Out of scope (9):
 
-- `OnDataGridViewChanged()`, `RaiseCellClick(DataGridViewCellEventArgs)`, `RaiseCellContentClick(DataGridViewCellEventArgs)`, `RaiseCellContentDoubleClick(DataGridViewCellEventArgs)`, `RaiseCellValueChanged(DataGridViewCellEventArgs)`, `RaiseDataError(DataGridViewDataErrorEventArgs)`, `RaiseMouseWheel(MouseEventArgs)`
-- `State`: NativeForms has it only on `DataGridViewButtonCell`, `DataGridViewCell`, `DataGridViewCheckBoxCell`, `DataGridViewColumn` and 5 more
-- `.ctor()`: NativeForms has it only on `DataGridViewColumnHeaderCell`, `DataGridViewRowHeaderCell`
+- `.ctor()`, `OnDataGridViewChanged()`, `RaiseCellClick(DataGridViewCellEventArgs)`, `RaiseCellContentClick(DataGridViewCellEventArgs)`, `RaiseCellContentDoubleClick(DataGridViewCellEventArgs)`, `RaiseCellValueChanged(DataGridViewCellEventArgs)`, `RaiseDataError(DataGridViewDataErrorEventArgs)`, `RaiseMouseWheel(MouseEventArgs)`, `State`: a base class of WinForms' grid elements; NativeForms rows, columns and header cells are separate views (`DataGridViewRow`, `DataGridViewColumn`, the header cells), each with the members of its own
 
 Mapped (1): `DataGridView` (21)
 
@@ -3347,11 +3412,11 @@ Mapped (5): every member; used: `None` (1)
 
 #### `DataGridViewHeaderCell`
 
-missing: no `DataGridViewHeaderCell` in NativeForms; missing ones: DataGridView (#715)
+out of scope: a base class of WinForms' grid elements; NativeForms rows, columns and header cells are separate views (`DataGridViewRow`, `DataGridViewColumn`, the header cells), each with the members of its own
 
-Missing (1):
+Out of scope (1):
 
-- `ButtonState`
+- `ButtonState`: a base class of WinForms' grid elements; NativeForms rows, columns and header cells are separate views (`DataGridViewRow`, `DataGridViewColumn`, the header cells), each with the members of its own
 
 Mapped (1): `.ctor()`
 
@@ -3363,23 +3428,23 @@ Mapped (7): every member
 
 #### `DataGridViewImageCell`
 
-mapped: → `DataGridViewImageCell`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewImageCell`
 
-Missing (3):
+Out of scope (5):
 
-- `.ctor()`, `.ctor(bool)`, `ValueIsIcon`
-
-Out of scope (2):
-
+- `ValueIsIcon`: a cell's look the platform theme decides: buttons, check boxes and links paint in its style, with no flat styles, link colours, visited-link tracking or icon values
 - `Description (set)`, `ImageLayout (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+- `.ctor()`, `.ctor(bool)`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
 
 Mapped (2): `Description`, `ImageLayout`
 
 #### `DataGridViewImageCell.DataGridViewImageCellAccessibleObject`
 
-missing: no `DataGridViewImageCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor(DataGridViewCell)`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridViewImageCellLayout`
 
@@ -3400,23 +3465,23 @@ Mapped (5): `.ctor(bool)`, `Description`, `Icon`, `Image` (1), `ImageLayout`
 
 #### `DataGridViewLinkCell`
 
-mapped: → `DataGridViewLinkCell`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewLinkCell`
 
-Missing (7):
+Out of scope (8):
 
-- `.ctor()`, `ActiveLinkColor`, `LinkBehavior`, `LinkColor`, `LinkVisited`, `TrackVisitedState`, `VisitedLinkColor`
-
-Out of scope (1):
-
+- `ActiveLinkColor`, `LinkBehavior`, `LinkColor`, `LinkVisited`, `TrackVisitedState`, `VisitedLinkColor`: a cell's look the platform theme decides: buttons, check boxes and links paint in its style, with no flat styles, link colours, visited-link tracking or icon values
 - `UseColumnTextForLinkValue (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+- `.ctor()`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
 
 Mapped (1): `UseColumnTextForLinkValue`
 
 #### `DataGridViewLinkCell.DataGridViewLinkCellAccessibleObject`
 
-missing: no `DataGridViewLinkCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor(DataGridViewCell)`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridViewLinkColumn`
 
@@ -3439,11 +3504,14 @@ Mapped (9): every member
 
 #### `DataGridViewRow` (2)
 
-mapped: → `DataGridViewRow`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewRow`
 
-Missing (11):
+Out of scope (11):
 
-- `.ctor()` (1), `AccessibilityObject`, `AdjustRowHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool)`, `CreateAccessibilityInstance()`, `CreateCells(DataGridView)`, `CreateCells(DataGridView, params object[])`, `CreateCellsInstance()`, `DrawFocus(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, DataGridViewCellStyle, bool)`, `Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool)`, `PaintCells(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`, `PaintHeader(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`
+- `AccessibilityObject`, `CreateAccessibilityInstance()`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
+- `DrawFocus(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, DataGridViewCellStyle, bool)`, `Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool)`, `PaintCells(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`, `PaintHeader(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`: a protected member of a cell or row: these are views of sealed kinds, so nothing derives from them; custom drawing goes through `CellPainting`/`RowPrePaint`, custom editors through `IDataGridViewEditingControl`
+- `AdjustRowHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool)`: per-side 3-D border styles; the grid draws the theme's lines, chosen with `CellBorderStyle`, `ColumnHeadersBorderStyle` and `RowHeadersBorderStyle`
+- `.ctor()` (1), `CreateCells(DataGridView)`, `CreateCells(DataGridView, params object[])`, `CreateCellsInstance()`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
 
 Rewritten (1):
 
@@ -3453,9 +3521,11 @@ Mapped (12): `Cells` (24), `DataBoundItem`, `ErrorText`, `GetContextMenuStrip(in
 
 #### `DataGridViewRow.DataGridViewRowAccessibleObject`
 
-missing: no `DataGridViewRow.DataGridViewRowAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (3): every member
+Out of scope (3):
+
+- `.ctor()`, `.ctor(DataGridViewRow)`, `Owner`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridViewRowCancelEventArgs` (1)
 
@@ -3469,11 +3539,12 @@ mapped: → `System.EventHandler<DataGridViewRowCancelEventArgs>`
 
 #### `DataGridViewRowCollection`
 
-mapped: → `DataGridViewRowCollection`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewRowCollection`
 
-Missing (5):
+Out of scope (5):
 
-- `.ctor(DataGridView)`, `AddRange(params DataGridViewRow[])`, `InsertRange(int, params DataGridViewRow[])`, `List`, `OnCollectionChanged(CollectionChangeEventArgs)`
+- `.ctor(DataGridView)`, `AddRange(params DataGridViewRow[])`, `InsertRange(int, params DataGridViewRow[])`, `OnCollectionChanged(CollectionChangeEventArgs)`: rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
+- `List`: the row list behind WinForms' collection; NativeForms keeps the rows' items in `Items`
 
 Rewritten (1):
 
@@ -3493,11 +3564,11 @@ mapped: → `System.EventHandler<DataGridViewRowContextMenuStripNeededEventArgs>
 
 #### `DataGridViewRowDividerDoubleClickEventArgs`
 
-mapped: → `DataGridViewRowDividerDoubleClickEventArgs`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewRowDividerDoubleClickEventArgs`
 
-Missing (1):
+Out of scope (1):
 
-- `.ctor(int, HandledMouseEventArgs)`: NativeForms' constructors take other arguments
+- `.ctor(int, HandledMouseEventArgs)`: the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments)
 
 Mapped (1): `RowIndex`
 
@@ -3517,12 +3588,9 @@ mapped: → `System.EventHandler<DataGridViewRowErrorTextNeededEventArgs>`
 
 #### `DataGridViewRowEventArgs` (1)
 
-mapped: → `DataGridViewRowEventArgs`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewRowEventArgs`
 
-Missing (2):
-
-- `Row`
-- `.ctor(DataGridViewRow)`: NativeForms' constructors take other arguments
+Mapped (2): every member
 
 #### `DataGridViewRowEventHandler`
 
@@ -3536,9 +3604,11 @@ Mapped (1): every member
 
 #### `DataGridViewRowHeaderCell.DataGridViewRowHeaderCellAccessibleObject`
 
-missing: no `DataGridViewRowHeaderCell.DataGridViewRowHeaderCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor(DataGridViewRowHeaderCell)`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridViewRowHeadersWidthSizeMode` (3)
 
@@ -3568,12 +3638,12 @@ mapped: → `System.EventHandler<DataGridViewRowHeightInfoPushedEventArgs>`
 
 #### `DataGridViewRowPostPaintEventArgs`
 
-mapped: → `DataGridViewRowPostPaintEventArgs`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewRowPostPaintEventArgs`
 
-Missing (2):
+Out of scope (2):
 
-- `.ctor(DataGridView, Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, string, DataGridViewCellStyle, bool, bool)`
-- `ClipBounds (set)`: an assignment: NativeForms has no setter
+- `.ctor(DataGridView, Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, string, DataGridViewCellStyle, bool, bool)`: the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments)
+- `ClipBounds (set)`: the paint clip is the grid's: a handler narrows its drawing through `e.Graphics`
 
 Mapped (15): `ClipBounds`, `DrawFocus(Rectangle, bool)`, `ErrorText`, `Graphics`, `InheritedRowStyle`, `IsFirstDisplayedRow`, `IsLastVisibleRow`, `PaintCells(Rectangle, DataGridViewPaintParts)`, `PaintCellsBackground(Rectangle, bool)`, `PaintCellsContent(Rectangle)`, `PaintHeader(DataGridViewPaintParts)`, `PaintHeader(bool)`, `RowBounds`, `RowIndex`, `State`
 
@@ -3583,12 +3653,12 @@ mapped: → `System.EventHandler<DataGridViewRowPostPaintEventArgs>`
 
 #### `DataGridViewRowPrePaintEventArgs`
 
-mapped: → `DataGridViewRowPrePaintEventArgs`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewRowPrePaintEventArgs`
 
-Missing (2):
+Out of scope (2):
 
-- `.ctor(DataGridView, Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, string, DataGridViewCellStyle, bool, bool)`
-- `ClipBounds (set)`: an assignment: NativeForms has no setter
+- `.ctor(DataGridView, Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, string, DataGridViewCellStyle, bool, bool)`: the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments)
+- `ClipBounds (set)`: the paint clip is the grid's: a handler narrows its drawing through `e.Graphics`
 
 Mapped (16): `ClipBounds`, `DrawFocus(Rectangle, bool)`, `ErrorText`, `Graphics`, `InheritedRowStyle`, `IsFirstDisplayedRow`, `IsLastVisibleRow`, `PaintCells(Rectangle, DataGridViewPaintParts)`, `PaintCellsBackground(Rectangle, bool)`, `PaintCellsContent(Rectangle)`, `PaintHeader(DataGridViewPaintParts)`, `PaintHeader(bool)`, `PaintParts`, `RowBounds`, `RowIndex`, `State`
 
@@ -3628,31 +3698,31 @@ mapped: → `System.EventHandler<DataGridViewRowsRemovedEventArgs>`
 
 #### `DataGridViewSelectedCellCollection`
 
-mapped: → `DataGridViewSelectedCellCollection`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewSelectedCellCollection`
 
-Missing (2):
+Out of scope (2):
 
-- `Clear()`, `Insert(int, DataGridViewCell)`
+- `Clear()`, `Insert(int, DataGridViewCell)`: read-only in WinForms too, where both throw `NotSupportedException`; `ClearSelection` and the `Selected` setters change the selection
 
 Mapped (3): `Contains(DataGridViewCell)`, `CopyTo(DataGridViewCell[], int)`, `this[int]` (4)
 
 #### `DataGridViewSelectedColumnCollection`
 
-mapped: → `DataGridViewSelectedColumnCollection`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewSelectedColumnCollection`
 
-Missing (2):
+Out of scope (2):
 
-- `Clear()`, `Insert(int, DataGridViewColumn)`
+- `Clear()`, `Insert(int, DataGridViewColumn)`: read-only in WinForms too, where both throw `NotSupportedException`; `ClearSelection` and the `Selected` setters change the selection
 
 Mapped (3): `Contains(DataGridViewColumn)`, `CopyTo(DataGridViewColumn[], int)`, `this[int]`
 
 #### `DataGridViewSelectedRowCollection`
 
-mapped: → `DataGridViewSelectedRowCollection`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewSelectedRowCollection`
 
-Missing (2):
+Out of scope (2):
 
-- `Clear()`, `Insert(int, DataGridViewRow)`
+- `Clear()`, `Insert(int, DataGridViewRow)`: read-only in WinForms too, where both throw `NotSupportedException`; `ClearSelection` and the `Selected` setters change the selection
 
 Mapped (3): `Contains(DataGridViewRow)`, `CopyTo(DataGridViewRow[], int)`, `this[int]`
 
@@ -3674,23 +3744,22 @@ mapped: → `System.EventHandler<DataGridViewSortCompareEventArgs>`
 
 #### `DataGridViewTextBoxCell` (1)
 
-mapped: → `DataGridViewTextBoxCell`; missing ones: DataGridView (#715)
+mapped: → `DataGridViewTextBoxCell`
 
-Missing (1):
-
-- `.ctor()` (1)
-
-Out of scope (1):
+Out of scope (2):
 
 - `MaxInputLength (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+- `.ctor()` (1): rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`
 
 Mapped (1): `MaxInputLength`
 
 #### `DataGridViewTextBoxCell.DataGridViewTextBoxCellAccessibleObject`
 
-missing: no `DataGridViewTextBoxCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor(DataGridViewCell)`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridViewTextBoxColumn` (35)
 
@@ -3710,15 +3779,19 @@ Mapped (11): every member
 
 #### `DataGridViewTopLeftHeaderCell`
 
-missing: no `DataGridViewTopLeftHeaderCell` in NativeForms; missing ones: DataGridView (#715)
+out of scope: the top-left corner header holds no value or style in NativeForms: it paints from the theme
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: the top-left corner header holds no value or style in NativeForms: it paints from the theme
 
 #### `DataGridViewTopLeftHeaderCell.DataGridViewTopLeftHeaderCellAccessibleObject`
 
-missing: no `DataGridViewTopLeftHeaderCellAccessibleObject` in NativeForms; missing ones: DataGridView (#715)
+out of scope: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor(DataGridViewTopLeftHeaderCell)`: NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet
 
 #### `DataGridViewTriState` (17)
 
@@ -3728,20 +3801,15 @@ Mapped (3): every member; used: `False` (3), `NotSet` (4), `True` (4)
 
 #### `DataObject` (12)
 
-mapped: → `DataObject`; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `DataObject`
 
-Missing (22):
-
-- `ContainsAudio()`, `ContainsFileDropList()`, `GetAudioStream()`, `GetFileDropList()`, `SetAudio(Stream)`, `SetAudio(byte[])`, `SetDataAsJson<T>(T)`, `SetDataAsJson<T>(string, T)`, `SetFileDropList(StringCollection)`, `TryGetData<T>(out T)`, `TryGetData<T>(string, Func<TypeName, Type>, bool, out T)`, `TryGetData<T>(string, bool, out T)`, `TryGetData<T>(string, out T)`, `TryGetDataCore<T>(string, Func<TypeName, Type>, bool, out T)`
-- `ContainsText(TextDataFormat)`, `GetData(string, bool)`, `GetDataPresent(string, bool)`, `GetFormats(bool)`, `GetText(TextDataFormat)`, `SetData(object)`, `SetData(string, bool, object)` (1), `SetText(string, TextDataFormat)`: NativeForms has it with other parameters or not overridable
-
-Mapped (16): `.ctor()` (2), `.ctor(object)`, `.ctor(string, object)` (5), `ContainsImage()`, `ContainsText()`, `GetData(Type)`, `GetData(string)`, `GetDataPresent(Type)`, `GetDataPresent(string)`, `GetFormats()`, `GetImage()`, `GetText()`, `SetData(Type, object)`, `SetData(string, object)` (2), `SetImage(Image)`, `SetText(string)`
+Mapped (38): every member; used: `.ctor()` (2), `.ctor(string, object)` (5), `SetData(string, bool, object)` (1), `SetData(string, object)` (2)
 
 #### `DataObjectExtensions`
 
-missing: no `DataObjectExtensions` in NativeForms; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `DataObjectExtensions`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `DataSourceUpdateMode` (6)
 
@@ -3803,13 +3871,9 @@ Mapped (7): `Friday`, `Monday`, `Saturday`, `Sunday`, `Thursday`, `Tuesday`, `We
 
 #### `DialogResult` (192)
 
-mapped: → `DialogResult`; missing ones: Remaining controls and types (#771)
+mapped: → `DialogResult`
 
-Missing (1):
-
-- `Continue`: no NativeForms value
-
-Mapped (9): `Abort` (5), `Cancel` (37), `Ignore` (1), `No` (4), `None` (1), `OK` (95), `Retry` (3), `TryAgain`, `Yes` (17)
+Mapped (10): every member; used: `Abort` (5), `Cancel` (37), `Ignore` (1), `No` (4), `None` (1), `OK` (95), `Retry` (3), `Yes` (17)
 
 #### `DockStyle` (580)
 
@@ -3869,24 +3933,15 @@ Mapped (3): every member
 
 #### `DragDropEffects` (37)
 
-mapped: → `DragDropEffects`; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `DragDropEffects`
 
-Missing (1):
-
-- `Scroll`
-
-Mapped (5): `All` (4), `Copy` (12), `Link` (4), `Move` (2), `None` (14)
+Mapped (6): every member; used: `All` (4), `Copy` (12), `Link` (4), `Move` (2), `None` (14)
 
 #### `DragEventArgs` (24)
 
-mapped: → `DragEventArgs`; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `DragEventArgs`
 
-Missing (6):
-
-- `DropImageType` (18), `KeyState`, `Message` (15), `MessageReplacementToken` (12)
-- `.ctor(IDataObject, int, int, int, DragDropEffects, DragDropEffects)`, `.ctor(IDataObject, int, int, int, DragDropEffects, DragDropEffects, DropImageType, string, string)`: NativeForms' constructors take other arguments
-
-Mapped (5): `AllowedEffect` (3), `Data` (41), `Effect` (29), `X` (3), `Y` (3)
+Mapped (11): every member; used: `AllowedEffect` (3), `Data` (41), `DropImageType` (18), `Effect` (29), `Message` (15), `MessageReplacementToken` (12), `X` (3), `Y` (3)
 
 #### `DragEventHandler` (5)
 
@@ -3971,9 +4026,9 @@ mapped: → `System.EventHandler<DrawTreeNodeEventArgs>`
 
 #### `DropImageType` (16)
 
-missing: no `DropImageType` in NativeForms; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `DropImageType`
 
-Missing (8): every member; used: `Copy` (4), `Link` (4), `None` (7), `Warning` (1)
+Mapped (8): every member; used: `Copy` (4), `Link` (4), `None` (7), `Warning` (1)
 
 #### `ErrorBlinkStyle`
 
@@ -3989,50 +4044,43 @@ Mapped (6): every member
 
 #### `ErrorProvider` (4)
 
-mapped: → `ErrorProvider`; missing ones: Application, input and system services (#769)
+mapped: → `ErrorProvider`
 
-Missing (7):
-
-- `BindToDataAndErrors(object, string)`, `CanExtend(object)`, `HasErrors`, `UpdateBinding()`
-- `.ctor(ContainerControl)`: NativeForms' constructors take other arguments
-- `DataMember`, `DataSource`: unsupported in the mapping: No currency manager; set the messages from the view model's validation with SetError.
-
-Rewritten (3):
+Rewritten (2):
 
 - `OnRightToLeftChanged(EventArgs)`: an override runs from the `RightToLeftChanged` event
-- `ContainerControl` (2): dropped: Each icon goes into the parent of the control it marks; there is no container to name.
 - `.ctor(IContainer)` (2): in `InitializeComponent`: created, then added to the form's component container
 
-Mapped (14): `.ctor()`, `BlinkRate`, `BlinkStyle`, `Clear()` (2), `GetError(Control)`, `GetIconAlignment(Control)`, `GetIconPadding(Control)`, `Icon` (1), `RightToLeft`, `RightToLeftChanged`, `SetError(Control, string)` (2), `SetIconAlignment(Control, ErrorIconAlignment)`, `SetIconPadding(Control, int)`, `Tag`
+Mapped (22): `.ctor()`, `.ctor(ContainerControl)`, `BindToDataAndErrors(object, string)`, `BlinkRate`, `BlinkStyle`, `CanExtend(object)`, `Clear()` (2), `ContainerControl` (2), `DataMember`, `DataSource`, `GetError(Control)`, `GetIconAlignment(Control)`, `GetIconPadding(Control)`, `HasErrors`, `Icon` (1), `RightToLeft`, `RightToLeftChanged`, `SetError(Control, string)` (2), `SetIconAlignment(Control, ErrorIconAlignment)`, `SetIconPadding(Control, int)`, `Tag`, `UpdateBinding()`
 
 #### `FeatureSupport`
 
-missing: no `FeatureSupport` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `FeatureSupport`
 
-Missing (7): every member
+Mapped (7): every member
 
 #### `FileDialog` (2)
 
-mapped: → `FileDialog`; missing ones: Application, input and system services (#769)
+mapped: → `FileDialog`
 
-Missing (6):
+Out of scope (3):
 
-- `ClientGuid`, `CustomPlaces`, `EventFileOk`, `Instance`, `Options`
-- `FileNames` (1): NativeForms has it only on `OpenFileDialog`
+- `EventFileOk`: the key of an event in Component.Events; a NativeForms dialog keeps FileOk and Apply as events of their own: subscribe to them, or override OnFileOk
+- `Instance`, `Options`: the module handle and the OFN_/CC_/CF_ flags of a Win32 common dialog structure; each backend builds its own dialog from the dialog's properties
 
-Mapped (21): `AddExtension` (2), `AddToRecent`, `AutoUpgradeEnabled`, `CheckFileExists` (4), `CheckPathExists` (3), `DefaultExt` (7), `DereferenceLinks` (2), `FileName` (96), `FileOk` (5), `Filter` (40), `FilterIndex` (12), `InitialDirectory` (9), `OkRequiresInteraction`, `OnFileOk(CancelEventArgs)`, `RestoreDirectory` (5), `ShowHelp` (2), `ShowHiddenFiles`, `ShowPinnedPlaces`, `SupportMultiDottedExtensions` (3), `Title` (13), `ValidateNames` (2)
+Mapped (24): `AddExtension` (2), `AddToRecent`, `AutoUpgradeEnabled`, `CheckFileExists` (4), `CheckPathExists` (3), `ClientGuid`, `CustomPlaces`, `DefaultExt` (7), `DereferenceLinks` (2), `FileName` (96), `FileNames` (4), `FileOk` (5), `Filter` (40), `FilterIndex` (12), `InitialDirectory` (9), `OkRequiresInteraction`, `OnFileOk(CancelEventArgs)`, `RestoreDirectory` (5), `ShowHelp` (2), `ShowHiddenFiles`, `ShowPinnedPlaces`, `SupportMultiDottedExtensions` (3), `Title` (13), `ValidateNames` (2)
 
 #### `FileDialogCustomPlace`
 
-missing: no `FileDialogCustomPlace` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `FileDialogCustomPlace`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `FileDialogCustomPlacesCollection`
 
-missing: no `FileDialogCustomPlacesCollection` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `FileDialogCustomPlacesCollection`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `FixedPanel`
 
@@ -4066,27 +4114,24 @@ Mapped (5): every member; used: `.ctor()` (13), `FlowDirection` (8), `WrapConten
 
 #### `FlowLayoutSettings`
 
-missing: no `FlowLayoutSettings` in NativeForms; missing ones: Control, form and layout members (#770)
+mapped: → `FlowLayoutSettings`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `FolderBrowserDialog` (8)
 
-mapped: → `FolderBrowserDialog`; missing ones: Application, input and system services (#769)
+mapped: → `FolderBrowserDialog`
 
-Missing (1):
-
-- `ClientGuid`
-
-Mapped (15): `.ctor()` (4), `AddToRecent`, `AutoUpgradeEnabled`, `Description` (4), `HelpRequest`, `InitialDirectory` (1), `Multiselect`, `OkRequiresInteraction`, `RootFolder` (2), `SelectedPath` (6), `SelectedPaths`, `ShowHiddenFiles`, `ShowNewFolderButton` (3), `ShowPinnedPlaces`, `UseDescriptionForTitle` (1)
+Mapped (16): every member; used: `.ctor()` (4), `Description` (4), `InitialDirectory` (1), `RootFolder` (2), `SelectedPath` (6), `ShowNewFolderButton` (3), `UseDescriptionForTitle` (1)
 
 #### `FontDialog`
 
-mapped: → `FontDialog`; missing ones: Application, input and system services (#769)
+mapped: → `FontDialog`
 
-Missing (2):
+Out of scope (2):
 
-- `EventApply`, `Options`
+- `EventApply`: the key of an event in Component.Events; a NativeForms dialog keeps FileOk and Apply as events of their own: subscribe to them, or override OnFileOk
+- `Options`: the module handle and the OFN_/CC_/CF_ flags of a Win32 common dialog structure; each backend builds its own dialog from the dialog's properties
 
 Rewritten (1):
 
@@ -4096,11 +4141,7 @@ Mapped (17): `.ctor()`, `AllowScriptChange`, `AllowSimulations`, `AllowVectorFon
 
 #### `Form` (225)
 
-mapped: → `Form`; missing ones: Control, form and layout members (#770)
-
-Missing (2):
-
-- `RestoreBounds` (1), `TopLevel` (3)
+mapped: → `Form`
 
 Out of scope (10):
 
@@ -4119,7 +4160,7 @@ Rewritten (6):
 - `AutoScale`: translated: The .NET 1.x scaling switch: false turns scaling off (AutoScaleMode.None).
 - `Menu` (2): translated: The MainMenu becomes a MenuStrip docked at the top of the client area. In InitializeComponent the form grows by the strip's height and its other controls move down, so the layout keeps its place (#468).
 
-Mapped (111): `.ctor()` (13), `AcceptButton` (26), `Activate()` (9), `ActivateMdiChild(Form)`, `Activated`, `ActiveForm`, `ActiveMdiChild` (4), `AddOwnedForm(Form)`, `AutoSizeChanged`, `AutoSizeMode` (1), `AutoValidateChanged`, `CancelButton` (20), `CenterToParent()`, `CenterToScreen()` (1), `ClientSize` (193), `Close()` (52), `Closed`, `Closing` (4), `ControlBox` (23), `Deactivate`, `DesktopBounds`, `DesktopLocation`, `DialogResult` (21), `DpiChanged` (1), `FormBorderColor`, `FormBorderColorChanged`, `FormBorderStyle` (51), `FormCaptionBackColor`, `FormCaptionBackColorChanged`, `FormCaptionTextColor`, `FormCaptionTextColorChanged`, `FormClosed` (3), `FormClosing` (17), `FormCornerPreference`, `FormCornerPreferenceChanged`, `FormScreenCaptureMode`, `HelpButton` (1), `HelpButtonClicked`, `Icon` (48), `InputLanguageChanged`, `InputLanguageChanging`, `IsMdiChild`, `IsMdiContainer` (2), `KeyPreview` (3), `LayoutMdi(MdiLayout)`, `Load` (49), `Location` (26), `MainMenuStrip` (17), `Margin` (18), `MarginChanged`, `MaximizeBox` (35), `MaximizedBounds`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate` (2), `MdiChildren` (3), `MdiChildrenMinimizedAnchorBottom` (1), `MdiParent` (12), `MinimizeBox` (27), `MinimumSizeChanged`, `Modal`, `OnActivated(EventArgs)` (5), `OnClosed(EventArgs)`, `OnClosing(CancelEventArgs)` (2), `OnDeactivate(EventArgs)` (3), `OnDpiChanged(DpiChangedEventArgs)`, `OnFormBorderColorChanged(EventArgs)`, `OnFormCaptionBackColorChanged(EventArgs)`, `OnFormCaptionTextColorChanged(EventArgs)`, `OnFormClosed(FormClosedEventArgs)` (2), `OnFormClosing(FormClosingEventArgs)`, `OnFormCornerPreferenceChanged(EventArgs)`, `OnHelpButtonClicked(CancelEventArgs)`, `OnInputLanguageChanged(InputLanguageChangedEventArgs)`, `OnInputLanguageChanging(InputLanguageChangingEventArgs)`, `OnLoad(EventArgs)` (15), `OnMaximizedBoundsChanged(EventArgs)`, `OnMaximumSizeChanged(EventArgs)`, `OnMdiChildActivate(EventArgs)`, `OnMinimumSizeChanged(EventArgs)`, `OnResizeBegin(EventArgs)`, `OnResizeEnd(EventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)` (1), `OnShown(EventArgs)` (5), `Opacity` (7), `OwnedForms`, `Owner` (2), `RemoveOwnedForm(Form)`, `ResizeBegin` (1), `ResizeEnd` (1), `RightToLeftLayout` (12), `RightToLeftLayoutChanged`, `SetDesktopBounds(int, int, int, int)`, `SetDesktopLocation(int, int)`, `Show(IWin32Window)` (44), `ShowDialog()` (27), `ShowDialog(IWin32Window)` (11), `ShowIcon` (10), `ShowInTaskbar` (27), `ShowWithoutActivation` (2), `Shown` (4), `Size` (27), `SizeGripStyle` (7), `StartPosition` (42), `TabIndex`, `TabIndexChanged`, `TabStop`, `TabStopChanged`, `TopMost` (23), `TransparencyKey`, `WindowState` (32)
+Mapped (113): `.ctor()` (13), `AcceptButton` (26), `Activate()` (9), `ActivateMdiChild(Form)`, `Activated`, `ActiveForm`, `ActiveMdiChild` (4), `AddOwnedForm(Form)`, `AutoSizeChanged`, `AutoSizeMode` (1), `AutoValidateChanged`, `CancelButton` (20), `CenterToParent()`, `CenterToScreen()` (1), `ClientSize` (193), `Close()` (52), `Closed`, `Closing` (4), `ControlBox` (23), `Deactivate`, `DesktopBounds`, `DesktopLocation`, `DialogResult` (21), `DpiChanged` (1), `FormBorderColor`, `FormBorderColorChanged`, `FormBorderStyle` (51), `FormCaptionBackColor`, `FormCaptionBackColorChanged`, `FormCaptionTextColor`, `FormCaptionTextColorChanged`, `FormClosed` (3), `FormClosing` (17), `FormCornerPreference`, `FormCornerPreferenceChanged`, `FormScreenCaptureMode`, `HelpButton` (1), `HelpButtonClicked`, `Icon` (48), `InputLanguageChanged`, `InputLanguageChanging`, `IsMdiChild`, `IsMdiContainer` (2), `KeyPreview` (3), `LayoutMdi(MdiLayout)`, `Load` (49), `Location` (26), `MainMenuStrip` (17), `Margin` (18), `MarginChanged`, `MaximizeBox` (35), `MaximizedBounds`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate` (2), `MdiChildren` (3), `MdiChildrenMinimizedAnchorBottom` (1), `MdiParent` (12), `MinimizeBox` (27), `MinimumSizeChanged`, `Modal`, `OnActivated(EventArgs)` (5), `OnClosed(EventArgs)`, `OnClosing(CancelEventArgs)` (2), `OnDeactivate(EventArgs)` (3), `OnDpiChanged(DpiChangedEventArgs)`, `OnFormBorderColorChanged(EventArgs)`, `OnFormCaptionBackColorChanged(EventArgs)`, `OnFormCaptionTextColorChanged(EventArgs)`, `OnFormClosed(FormClosedEventArgs)` (2), `OnFormClosing(FormClosingEventArgs)`, `OnFormCornerPreferenceChanged(EventArgs)`, `OnHelpButtonClicked(CancelEventArgs)`, `OnInputLanguageChanged(InputLanguageChangedEventArgs)`, `OnInputLanguageChanging(InputLanguageChangingEventArgs)`, `OnLoad(EventArgs)` (15), `OnMaximizedBoundsChanged(EventArgs)`, `OnMaximumSizeChanged(EventArgs)`, `OnMdiChildActivate(EventArgs)`, `OnMinimumSizeChanged(EventArgs)`, `OnResizeBegin(EventArgs)`, `OnResizeEnd(EventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)` (1), `OnShown(EventArgs)` (5), `Opacity` (7), `OwnedForms`, `Owner` (2), `RemoveOwnedForm(Form)`, `ResizeBegin` (1), `ResizeEnd` (1), `RestoreBounds` (1), `RightToLeftLayout` (12), `RightToLeftLayoutChanged`, `SetDesktopBounds(int, int, int, int)`, `SetDesktopLocation(int, int)`, `Show(IWin32Window)` (44), `ShowDialog()` (27), `ShowDialog(IWin32Window)` (11), `ShowIcon` (10), `ShowInTaskbar` (27), `ShowWithoutActivation` (2), `Shown` (4), `Size` (27), `SizeGripStyle` (7), `StartPosition` (42), `TabIndex`, `TabIndexChanged`, `TabStop`, `TabStopChanged`, `TopLevel` (3), `TopMost` (23), `TransparencyKey`, `WindowState` (32)
 
 #### `Form.ControlCollection`
 
@@ -4157,11 +4198,11 @@ mapped: → `System.EventHandler<FormClosingEventArgs>`
 
 #### `FormCollection`
 
-mapped: → `FormCollection`; missing ones: Control, form and layout members (#770)
+mapped: → `FormCollection`
 
-Missing (1):
+Out of scope (1):
 
-- `.ctor()`
+- `.ctor()`: an empty collection of no use: Application.OpenForms is the collection of open forms
 
 Mapped (2): `this[int]`, `this[string]`
 
@@ -4173,13 +4214,9 @@ Mapped (4): every member
 
 #### `FormStartPosition` (43)
 
-mapped: → `FormStartPosition`; missing ones: Control, form and layout members (#770)
+mapped: → `FormStartPosition`
 
-Missing (2):
-
-- `WindowsDefaultBounds`, `WindowsDefaultLocation` (1): no NativeForms value
-
-Mapped (3): `CenterParent` (15), `CenterScreen` (20), `Manual` (7)
+Mapped (5): every member; used: `CenterParent` (15), `CenterScreen` (20), `Manual` (7), `WindowsDefaultLocation` (1)
 
 #### `FormWindowState` (28)
 
@@ -4201,14 +4238,9 @@ Mapped (4): every member
 
 #### `GiveFeedbackEventArgs` (1)
 
-mapped: → `GiveFeedbackEventArgs`; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `GiveFeedbackEventArgs`
 
-Missing (4):
-
-- `CursorOffset` (2), `DragImage` (2), `UseDefaultDragImage` (2)
-- `.ctor(DragDropEffects, bool, Bitmap, Point, bool)`: NativeForms' constructors take other arguments
-
-Mapped (3): `.ctor(DragDropEffects, bool)`, `Effect` (1), `UseDefaultCursors`
+Mapped (7): every member; used: `CursorOffset` (2), `DragImage` (2), `Effect` (1), `UseDefaultDragImage` (2)
 
 #### `GiveFeedbackEventHandler` (1)
 
@@ -4265,9 +4297,9 @@ Mapped (18): `.ctor()` (32), `AutoSizeChanged`, `AutoSizeMode`, `Click`, `Double
 
 #### `GroupBoxRenderer`
 
-missing: no `GroupBoxRenderer` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.GroupBoxRenderer`
 
-Missing (8): every member
+Mapped (8): every member
 
 #### `HScrollBar` (6)
 
@@ -4277,11 +4309,9 @@ Mapped (1): every member; used: `.ctor()` (4)
 
 #### `HScrollProperties`
 
-mapped: → `HScrollProperties`; missing ones: Control, form and layout members (#770)
+mapped: → `HScrollProperties`
 
-Missing (1):
-
-- `.ctor(ScrollableControl)`
+Mapped (1): every member
 
 #### `HandledMouseEventArgs` (2)
 
@@ -4429,9 +4459,9 @@ Missing (2): every member
 
 #### `IContainerControl`
 
-missing: no `IContainerControl` in NativeForms; missing ones: Remaining controls and types (#771)
+mapped: → `IContainerControl`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `ICurrencyManagerProvider`
 
@@ -4465,25 +4495,21 @@ Mapped (10): every member; used: `ApplyCellStyleToEditingControl(DataGridViewCel
 
 #### `IDataObject`
 
-mapped: → `IDataObject`; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `IDataObject`
 
-Missing (5):
-
-- `GetData(string, bool)`, `GetDataPresent(string, bool)` (2), `GetFormats(bool)`, `SetData(object)`, `SetData(string, bool, object)`: NativeForms has it with other parameters or not overridable
-
-Mapped (7): `GetData(Type)`, `GetData(string)` (11), `GetDataPresent(Type)`, `GetDataPresent(string)` (21), `GetFormats()`, `SetData(Type, object)`, `SetData(string, object)`
+Mapped (12): every member; used: `GetData(string)` (11), `GetDataPresent(string)` (21), `GetDataPresent(string, bool)` (2)
 
 #### `IDropTarget`
 
-missing: no `IDropTarget` in NativeForms; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `IDropTarget`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `IFeatureSupport`
 
-missing: no `IFeatureSupport` in NativeForms; missing ones: Remaining controls and types (#771)
+mapped: → `IFeatureSupport`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `IFileReaderService`
 
@@ -4564,21 +4590,25 @@ Out of scope (2):
 
 #### `ImeContext`
 
-missing: no `ImeContext` in NativeForms; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+out of scope: Win32 IMM32 calls on a window handle (ImmGetContext, conversion-mode tables); the platform's input method serves every NativeForms text widget
 
-Missing (6): every member
+Out of scope (6):
+
+- `Disable(nint)`, `Enable(nint)`, `GetImeMode(nint)`, `IsOpen(nint)`, `SetImeStatus(ImeMode, nint)`, `SetOpenStatus(bool, nint)`: Win32 IMM32 calls on a window handle (ImmGetContext, conversion-mode tables); the platform's input method serves every NativeForms text widget
 
 #### `ImeMode` (8)
 
-missing: no `ImeMode` in NativeForms; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+mapped: → `ImeMode`
 
-Missing (14): every member; used: `Disable` (3), `Hiragana` (1), `NoControl` (1), `Off` (2), `On` (1)
+Mapped (14): every member; used: `Disable` (3), `Hiragana` (1), `NoControl` (1), `Off` (2), `On` (1)
 
 #### `ImeModeConversion`
 
-missing: no `ImeModeConversion` in NativeForms; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+out of scope: Win32 IMM32 calls on a window handle (ImmGetContext, conversion-mode tables); the platform's input method serves every NativeForms text widget
 
-Missing (2): every member
+Out of scope (2):
+
+- `ImeModeConversionBits`, `IsCurrentConversionTableSupported`: Win32 IMM32 calls on a window handle (ImmGetContext, conversion-mode tables); the platform's input method serves every NativeForms text widget
 
 #### `InputLanguage`
 
@@ -4608,9 +4638,9 @@ mapped: → `System.EventHandler<InputLanguageChangingEventArgs>`
 
 #### `InputLanguageCollection`
 
-missing: no `InputLanguageCollection` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `InputLanguageCollection`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `InsertKeyMode`
 
@@ -4672,13 +4702,9 @@ mapped: → `System.EventHandler<ItemCheckedEventArgs>`
 
 #### `ItemDragEventArgs`
 
-mapped: → `ItemDragEventArgs`; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `ItemDragEventArgs`
 
-Missing (1):
-
-- `.ctor(MouseButtons)`: NativeForms' constructors take other arguments
-
-Mapped (3): `.ctor(MouseButtons, object)`, `Button`, `Item`
+Mapped (4): every member
 
 #### `ItemDragEventHandler`
 
@@ -4686,19 +4712,14 @@ mapped: → `System.EventHandler<ItemDragEventArgs>`
 
 #### `KeyEventArgs` (35)
 
-mapped: → `KeyEventArgs`; missing ones: Application, input and system services (#769)
-
-Missing (2):
-
-- `SuppressKeyPress` (9)
-- `.ctor(Keys)` (2): NativeForms' constructors take other arguments
+mapped: → `KeyEventArgs`
 
 Rewritten (2):
 
 - `KeyValue` (1): `(int)KeyCode`
 - `Modifiers` (7): the modifier bits of `KeyData`
 
-Mapped (6): `Alt` (2), `Control` (5), `Handled` (8), `KeyCode` (64), `KeyData` (5), `Shift` (3)
+Mapped (8): `.ctor(Keys)` (2), `Alt` (2), `Control` (5), `Handled` (8), `KeyCode` (64), `KeyData` (5), `Shift` (3), `SuppressKeyPress` (9)
 
 #### `KeyEventHandler` (9)
 
@@ -4706,13 +4727,9 @@ mapped: → `System.EventHandler<KeyEventArgs>`
 
 #### `KeyPressEventArgs` (26)
 
-mapped: → `KeyPressEventArgs`; missing ones: Application, input and system services (#769)
+mapped: → `KeyPressEventArgs`
 
-Missing (1):
-
-- `KeyChar (set)` (5): an assignment: NativeForms has no setter
-
-Mapped (3): `.ctor(char)` (2), `Handled` (39), `KeyChar` (43)
+Mapped (3): every member; used: `.ctor(char)` (2), `Handled` (39), `KeyChar` (43)
 
 #### `KeyPressEventHandler` (13)
 
@@ -4726,20 +4743,21 @@ Mapped (194): every member; used: `A` (2), `Add` (1), `Alt` (28), `B` (3), `Back
 
 #### `KeysConverter` (8)
 
-missing: no `KeysConverter` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `KeysConverter`
 
-Missing (2): every member; used: `.ctor()` (4)
+Mapped (2): every member; used: `.ctor()` (4)
 
 #### `Label` (2,271)
 
 mapped: → `Label`; missing ones: Remaining controls and types (#771)
 
-Missing (5):
+Missing (4):
 
-- `CalcImageRenderBounds(Image, Rectangle, ContentAlignment)`, `DrawImage(Graphics, Image, Rectangle, ContentAlignment)`, `ImeModeChanged`, `PreferredWidth`, `RenderTransparent`
+- `CalcImageRenderBounds(Image, Rectangle, ContentAlignment)`, `DrawImage(Graphics, Image, Rectangle, ContentAlignment)`, `PreferredWidth`, `RenderTransparent`
 
-Rewritten (2):
+Rewritten (3):
 
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `UseCompatibleTextRendering`: dropped: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 
@@ -4767,9 +4785,13 @@ mapped: → `System.EventHandler<LayoutEventArgs>`
 
 #### `LayoutSettings`
 
-missing: no `LayoutSettings` in NativeForms; missing ones: Control, form and layout members (#770)
+mapped: → `LayoutSettings`
 
-Missing (2): every member
+Out of scope (1):
+
+- `.ctor()`: the constructor of an abstract base: ColumnStyle and RowStyle are the styles to create, a subclass of LayoutEngine the engine, and a container hands out its settings
+
+Mapped (1): `LayoutEngine`
 
 #### `LeftRightAlignment`
 
@@ -4797,14 +4819,9 @@ Mapped (4): every member; used: `AlwaysUnderline` (1), `HoverUnderline` (1)
 
 #### `LinkClickedEventArgs` (2)
 
-mapped: → `LinkClickedEventArgs`; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+mapped: → `LinkClickedEventArgs`
 
-Missing (3):
-
-- `LinkLength` (3), `LinkStart` (4)
-- `.ctor(string, int, int)`: NativeForms' constructors take other arguments
-
-Mapped (2): `.ctor(string)`, `LinkText` (1)
+Mapped (5): every member; used: `LinkLength` (3), `LinkStart` (4), `LinkText` (1)
 
 #### `LinkClickedEventHandler`
 
@@ -5165,11 +5182,7 @@ mapped: → `System.EventHandler<MaskInputRejectedEventArgs>`
 
 #### `MaskedTextBox` (14)
 
-mapped: → `MaskedTextBox`; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
-
-Missing (2):
-
-- `FormatProvider`, `MaskedTextProvider`
+mapped: → `MaskedTextBox`
 
 Rewritten (3):
 
@@ -5177,7 +5190,7 @@ Rewritten (3):
 - `OnMaskChanged(EventArgs)`: an override runs from the `MaskChanged` event
 - `OnTextAlignChanged(EventArgs)`: an override runs from the `TextAlignChanged` event
 
-Mapped (42): `.ctor()` (7), `.ctor(MaskedTextProvider)`, `.ctor(string)`, `AcceptsTab`, `AcceptsTabChanged`, `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `CanUndo`, `ClearUndo()`, `Culture`, `CutCopyMaskFormat`, `GetFirstCharIndexFromLine(int)`, `GetFirstCharIndexOfCurrentLine()`, `HidePromptOnLeave`, `InsertKeyMode`, `IsOverwriteMode`, `IsOverwriteModeChanged`, `Lines`, `Mask` (5), `MaskChanged`, `MaskCompleted`, `MaskFull`, `MaskInputRejected`, `MultilineChanged`, `PasswordChar` (2), `PromptChar` (1), `ReadOnly`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `ScrollToCaret()`, `SkipLiterals`, `TextAlign` (1), `TextAlignChanged`, `TextMaskFormat`, `TypeValidationCompleted`, `Undo()`, `UseSystemPasswordChar` (1), `ValidateText()`, `ValidatingType` (3), `WordWrap`
+Mapped (44): `.ctor()` (7), `.ctor(MaskedTextProvider)`, `.ctor(string)`, `AcceptsTab`, `AcceptsTabChanged`, `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `CanUndo`, `ClearUndo()`, `Culture`, `CutCopyMaskFormat`, `FormatProvider`, `GetFirstCharIndexFromLine(int)`, `GetFirstCharIndexOfCurrentLine()`, `HidePromptOnLeave`, `InsertKeyMode`, `IsOverwriteMode`, `IsOverwriteModeChanged`, `Lines`, `Mask` (5), `MaskChanged`, `MaskCompleted`, `MaskFull`, `MaskInputRejected`, `MaskedTextProvider`, `MultilineChanged`, `PasswordChar` (2), `PromptChar` (1), `ReadOnly`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `ScrollToCaret()`, `SkipLiterals`, `TextAlign` (1), `TextAlignChanged`, `TextMaskFormat`, `TypeValidationCompleted`, `Undo()`, `UseSystemPasswordChar` (1), `ValidateText()`, `ValidatingType` (3), `WordWrap`
 
 #### `MdiClient` (3)
 
@@ -5243,9 +5256,9 @@ Rewritten (5):
 
 #### `MenuGlyph`
 
-missing: no `MenuGlyph` in NativeForms; missing ones: Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar) (#762)
+mapped: → `WinForms.Drawing.MenuGlyph`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `MenuItem` (168)
 
@@ -5290,33 +5303,25 @@ Mapped (5): every member; used: `Insert` (1)
 
 #### `Message` (32)
 
-mapped: → `Message`; missing ones: Application, input and system services (#769)
+mapped: → `Message`
 
-Missing (1):
+Out of scope (1):
 
-- `GetLParam(Type)`
+- `GetLParam(Type)`: marshals the lParam into an object of a type named at run time (`Marshal.PtrToStructure(nint, Type)`), which trimming and NativeAOT cannot keep; read `LParam` as a pointer to the unmanaged structure instead (`*(T*)m.LParam`)
 
 Mapped (9): `Create(nint, int, nint, nint)` (1), `Equals(Message)`, `HWnd` (3), `LParam` (11), `Msg` (58), `Result` (11), `WParam` (13), `op_Equality(Message, Message)`, `op_Inequality(Message, Message)`
 
 #### `MessageBox` (163)
 
-mapped: → `MessageBox`; missing ones: Application, input and system services (#769)
+mapped: → `MessageBox`
 
-Missing (7):
-
-- `Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions, string)`, `Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions, string, HelpNavigator)`, `Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions, string, HelpNavigator, object)` (1), `Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions, string, string)`, `Show(string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions, string, HelpNavigator)`, `Show(string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions, string, HelpNavigator, object)`, `Show(string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions, string, string)`: NativeForms has it with other parameters
-
-Mapped (14): `Show(IWin32Window, string)` (1), `Show(IWin32Window, string, string)` (18), `Show(IWin32Window, string, string, MessageBoxButtons)`, `Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon)` (18), `Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton)` (2), `Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions)` (1), `Show(string)` (35), `Show(string, string)` (3), `Show(string, string, MessageBoxButtons)` (5), `Show(string, string, MessageBoxButtons, MessageBoxIcon)` (47), `Show(string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton)`, `Show(string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions)` (1), `Show(string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions, bool)`, `Show(string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions, string)`
+Mapped (21): every member; used: `Show(IWin32Window, string)` (1), `Show(IWin32Window, string, string)` (18), `Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon)` (18), `Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton)` (2), `Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions)` (1), `Show(IWin32Window, string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions, string, HelpNavigator, object)` (1), `Show(string)` (35), `Show(string, string)` (3), `Show(string, string, MessageBoxButtons)` (5), `Show(string, string, MessageBoxButtons, MessageBoxIcon)` (47), `Show(string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, MessageBoxOptions)` (1)
 
 #### `MessageBoxButtons` (93)
 
-mapped: → `MessageBoxButtons`; missing ones: Application, input and system services (#769)
+mapped: → `MessageBoxButtons`
 
-Missing (1):
-
-- `CancelTryContinue`
-
-Mapped (6): `AbortRetryIgnore`, `OK` (69), `OKCancel` (1), `RetryCancel` (2), `YesNo` (12), `YesNoCancel` (6)
+Mapped (7): every member; used: `OK` (69), `OKCancel` (1), `RetryCancel` (2), `YesNo` (12), `YesNoCancel` (6)
 
 #### `MessageBoxDefaultButton` (4)
 
@@ -5326,13 +5331,9 @@ Mapped (4): every member; used: `Button1` (1), `Button2` (2)
 
 #### `MessageBoxIcon` (84)
 
-mapped: → `MessageBoxIcon`; missing ones: Application, input and system services (#769)
+mapped: → `MessageBoxIcon`
 
-Missing (4):
-
-- `Asterisk`, `Exclamation` (12), `Hand`, `Stop`
-
-Mapped (5): `Error` (38), `Information` (17), `None`, `Question`, `Warning` (15)
+Mapped (9): every member; used: `Error` (38), `Exclamation` (12), `Information` (17), `Warning` (15)
 
 #### `MessageBoxOptions` (6)
 
@@ -5348,12 +5349,13 @@ mapped: → `System.Action`
 
 mapped: → `MonthCalendar`; missing ones: Remaining controls and types (#771)
 
-Missing (7):
+Missing (6):
 
-- `GetDisplayRange(bool)`, `HitTest(Point)`, `HitTest(int, int)`, `ImeModeChanged`, `SetCalendarDimensions(int, int)`, `SingleMonthSize`, `TodayDateSet`
+- `GetDisplayRange(bool)`, `HitTest(Point)`, `HitTest(int, int)`, `SetCalendarDimensions(int, int)`, `SingleMonthSize`, `TodayDateSet`
 
-Rewritten (2):
+Rewritten (3):
 
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 - `SetDate(DateTime)`: translated
 
@@ -5450,9 +5452,9 @@ Mapped (10): every member
 
 #### `OSFeature`
 
-missing: no `OSFeature` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `OSFeature`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `OpacityConverter`
 
@@ -5462,13 +5464,9 @@ Missing (1): every member
 
 #### `OpenFileDialog` (50)
 
-mapped: → `OpenFileDialog`; missing ones: Application, input and system services (#769)
+mapped: → `OpenFileDialog`
 
-Missing (3):
-
-- `OpenFile()` (1), `SafeFileName`, `SafeFileNames`
-
-Mapped (6): `.ctor()` (21), `Multiselect` (6), `ReadOnlyChecked` (2), `SelectReadOnly`, `ShowPreview`, `ShowReadOnly` (2)
+Mapped (9): every member; used: `.ctor()` (21), `Multiselect` (6), `OpenFile()` (1), `ReadOnlyChecked` (2), `ShowReadOnly` (2)
 
 #### `Orientation` (6)
 
@@ -5496,9 +5494,11 @@ Mapped (18): every member; used: `.ctor(int)` (141), `.ctor(int, int, int, int)`
 
 #### `PaddingConverter`
 
-missing: no `PaddingConverter` in NativeForms; missing ones: Control, form and layout members (#770)
+out of scope: a TypeConverter for the Visual Studio property grid and the localizable designer's resources; the NativeForms designer edits a padding itself, and the import writes a table's serialized settings out as its counts and styles
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: a TypeConverter for the Visual Studio property grid and the localizable designer's resources; the NativeForms designer edits a padding itself, and the import writes a table's serialized settings out as its counts and styles
 
 #### `PageSetupDialog`
 
@@ -5528,14 +5528,11 @@ Mapped (9): every member; used: `.ctor()` (177), `AutoSizeMode` (2), `BorderStyl
 
 #### `PictureBox` (66)
 
-mapped: → `PictureBox`; missing ones: Remaining controls and types (#771)
+mapped: → `PictureBox`
 
-Missing (1):
+Rewritten (2):
 
-- `ImeModeChanged`
-
-Rewritten (1):
-
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 
 Mapped (34): `.ctor()` (24), `BorderStyle` (7), `CancelAsync()` (1), `CausesValidation`, `CausesValidationChanged`, `Enter`, `ErrorImage` (1), `FontChanged`, `ForeColorChanged`, `Image` (75), `ImageLocation`, `InitialImage` (5), `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `Load()`, `Load(string)`, `LoadAsync()`, `LoadAsync(string)` (1), `LoadCompleted` (1), `LoadProgressChanged` (1), `OnLoadCompleted(AsyncCompletedEventArgs)`, `OnLoadProgressChanged(ProgressChangedEventArgs)`, `OnSizeModeChanged(EventArgs)`, `RightToLeftChanged`, `SizeMode` (10), `SizeModeChanged`, `TabIndex` (23), `TabIndexChanged`, `TabStop` (26), `TabStopChanged`, `TextChanged`, `WaitOnLoad` (1)
@@ -5562,21 +5559,21 @@ mapped: → `System.EventHandler<PopupEventArgs>`
 
 #### `PowerLineStatus`
 
-missing: no `PowerLineStatus` in NativeForms; missing ones: Remaining controls and types (#771)
+mapped: → `PowerLineStatus`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `PowerState`
 
-missing: no `PowerState` in NativeForms; missing ones: Remaining controls and types (#771)
+mapped: → `PowerState`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `PowerStatus`
 
-missing: no `PowerStatus` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `PowerStatus`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `PreProcessControlState`
 
@@ -5586,13 +5583,9 @@ Missing (3): every member
 
 #### `PreviewKeyDownEventArgs` (1)
 
-mapped: → `PreviewKeyDownEventArgs`; missing ones: Application, input and system services (#769)
+mapped: → `PreviewKeyDownEventArgs`
 
-Missing (1):
-
-- `KeyValue`
-
-Mapped (8): `.ctor(Keys)`, `Alt`, `Control`, `IsInputKey` (1), `KeyCode` (1), `KeyData`, `Modifiers`, `Shift`
+Mapped (9): every member; used: `IsInputKey` (1), `KeyCode` (1)
 
 #### `PreviewKeyDownEventHandler` (1)
 
@@ -5622,14 +5615,11 @@ Mapped (12): `.ctor()`, `AutoZoom`, `Columns`, `Document`, `InvalidatePreview()`
 
 #### `PrintPreviewDialog` (2)
 
-mapped: → `PrintPreviewDialog`; missing ones: Printing (#767)
+mapped: → `PrintPreviewDialog`
 
-Missing (1):
+Rewritten (4):
 
-- `ImeModeChanged`
-
-Rewritten (3):
-
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 - `UseAntiAlias`: dropped: The preview always draws pages anti-aliased, as every backend draws text and curves; there is no aliased mode to choose.
 - `AutoScale`: translated: The .NET 1.x scaling switch: false turns scaling off (AutoScaleMode.None).
@@ -5652,21 +5642,22 @@ Mapped (57): every member
 
 mapped: → `ProgressBar`; missing ones: Remaining controls and types (#771)
 
-Missing (2):
+Missing (1):
 
-- `ImeModeChanged`, `Increment(int)`
+- `Increment(int)`
 
-Rewritten (1):
+Rewritten (2):
 
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 
 Mapped (29): `.ctor()` (5), `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `CausesValidation`, `CausesValidationChanged`, `DoubleClick`, `Enter`, `FontChanged`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `MarqueeAnimationSpeed`, `Maximum` (3), `Minimum`, `MouseDoubleClick`, `OnRightToLeftLayoutChanged(EventArgs)`, `Padding`, `PaddingChanged`, `Paint`, `PerformStep()`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Step`, `Style` (1), `TabStop`, `TabStopChanged`, `TextChanged`, `Value` (22)
 
 #### `ProgressBarRenderer`
 
-missing: no `ProgressBarRenderer` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.ProgressBarRenderer`
 
-Missing (7): every member
+Mapped (7): every member
 
 #### `ProgressBarStyle` (1)
 
@@ -5781,9 +5772,9 @@ Missing (1): every member
 
 #### `RadioButtonRenderer`
 
-missing: no `RadioButtonRenderer` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.RadioButtonRenderer`
 
-Missing (9): every member
+Mapped (9): every member
 
 #### `RelatedImageListAttribute`
 
@@ -5805,21 +5796,26 @@ mapped: → `System.EventHandler<RetrieveVirtualItemEventArgs>`
 
 mapped: → `RichTextBox`; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
 
-Missing (30):
+Missing (1):
 
-- `CanPaste(DataFormats.Format)`, `CanRedo`, `CreateRichEditOleCallback()`, `DrawToBitmap(Bitmap, Rectangle)`, `Find(char[])`, `Find(char[], int)`, `Find(char[], int, int)`, `Find(string)` (1), `Find(string, RichTextBoxFinds)`, `Find(string, int, RichTextBoxFinds)`, `Find(string, int, int, RichTextBoxFinds)`, `LoadFile(Stream, RichTextBoxStreamType)` (2), `LoadFile(string)`, `LoadFile(string, RichTextBoxStreamType)` (2), `OnImeChange(EventArgs)`, `Redo()`, `RedoActionName`, `RichTextShortcutsEnabled`, `SaveFile(Stream, RichTextBoxStreamType)`, `SaveFile(string)`, `SaveFile(string, RichTextBoxStreamType)` (4), `SelectionBackColor`, `SelectionCharOffset`, `SelectionFont` (2), `SelectionHangingIndent`, `SelectionIndent` (3), `SelectionRightIndent`, `SelectionTabs`, `SelectionType`, `UndoActionName`
+- `RichTextShortcutsEnabled`
+
+Out of scope (2):
+
+- `OnImeChange(EventArgs)`: raises ImeChange, which only Rich Edit 1.0 sent; the import drops the event
+- `CreateRichEditOleCallback()`: the COM IRichEditOleCallback for OLE objects embedded in the text; NativeForms embeds no OLE objects
 
 Rewritten (1):
 
 - `ImeChange`: dropped: Raised only by Rich Edit 1.0 for an IME change; the Rich Edit control NativeForms hosts never sends it, so a handler would never run.
 
-Mapped (37): `.ctor()` (12), `AutoWordSelection`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BulletIndent`, `ContentsResized`, `DetectUrls` (2), `DragDrop` (2), `DragEnter` (2), `DragLeave`, `DragOver` (1), `EnableAutoDragDrop` (1), `GiveFeedback`, `HScroll`, `LanguageOption`, `LinkClicked` (2), `OnContentsResized(ContentsResizedEventArgs)`, `OnHScroll(EventArgs)`, `OnLinkClicked(LinkClickedEventArgs)`, `OnProtected(EventArgs)`, `OnSelectionChanged(EventArgs)` (2), `OnVScroll(EventArgs)` (2), `Paste(DataFormats.Format)`, `Protected`, `QueryContinueDrag`, `RightMargin`, `Rtf` (7), `ScrollBars` (1), `SelectedRtf` (19), `SelectionAlignment`, `SelectionBullet`, `SelectionChanged` (1), `SelectionColor`, `SelectionProtected`, `ShowSelectionMargin`, `VScroll` (1), `ZoomFactor` (12)
+Mapped (64): `.ctor()` (12), `AutoWordSelection`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BulletIndent`, `CanPaste(DataFormats.Format)`, `CanRedo`, `ContentsResized`, `DetectUrls` (2), `DragDrop` (2), `DragEnter` (2), `DragLeave`, `DragOver` (1), `DrawToBitmap(Bitmap, Rectangle)`, `EnableAutoDragDrop` (1), `Find(char[])`, `Find(char[], int)`, `Find(char[], int, int)`, `Find(string)` (1), `Find(string, RichTextBoxFinds)`, `Find(string, int, RichTextBoxFinds)`, `Find(string, int, int, RichTextBoxFinds)`, `GiveFeedback`, `HScroll`, `LanguageOption`, `LinkClicked` (2), `LoadFile(Stream, RichTextBoxStreamType)` (2), `LoadFile(string)`, `LoadFile(string, RichTextBoxStreamType)` (2), `OnContentsResized(ContentsResizedEventArgs)`, `OnHScroll(EventArgs)`, `OnLinkClicked(LinkClickedEventArgs)`, `OnProtected(EventArgs)`, `OnSelectionChanged(EventArgs)` (2), `OnVScroll(EventArgs)` (2), `Paste(DataFormats.Format)`, `Protected`, `QueryContinueDrag`, `Redo()`, `RedoActionName`, `RightMargin`, `Rtf` (7), `SaveFile(Stream, RichTextBoxStreamType)`, `SaveFile(string)`, `SaveFile(string, RichTextBoxStreamType)` (4), `ScrollBars` (1), `SelectedRtf` (19), `SelectionAlignment`, `SelectionBackColor`, `SelectionBullet`, `SelectionChanged` (1), `SelectionCharOffset`, `SelectionColor`, `SelectionFont` (2), `SelectionHangingIndent`, `SelectionIndent` (3), `SelectionProtected`, `SelectionRightIndent`, `SelectionTabs`, `SelectionType`, `ShowSelectionMargin`, `UndoActionName`, `VScroll` (1), `ZoomFactor` (12)
 
 #### `RichTextBoxFinds`
 
-missing: no `RichTextBoxFinds` in NativeForms; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+mapped: → `RichTextBoxFinds`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `RichTextBoxLanguageOptions`
 
@@ -5835,27 +5831,31 @@ Mapped (7): every member; used: `Vertical` (1)
 
 #### `RichTextBoxSelectionAttribute`
 
-missing: no `RichTextBoxSelectionAttribute` in NativeForms; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+out of scope: no public WinForms member takes or returns it: a leftover of the Rich Edit wrapper's private helpers
 
-Missing (3): every member
+Out of scope (3):
+
+- `All`, `Mixed`, `None`: no public WinForms member takes or returns it: a leftover of the Rich Edit wrapper's private helpers
 
 #### `RichTextBoxSelectionTypes`
 
-missing: no `RichTextBoxSelectionTypes` in NativeForms; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+mapped: → `RichTextBoxSelectionTypes`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `RichTextBoxStreamType` (16)
 
-missing: no `RichTextBoxStreamType` in NativeForms; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+mapped: → `RichTextBoxStreamType`
 
-Missing (5): every member; used: `PlainText` (3), `RichNoOleObjs` (1), `RichText` (10)
+Mapped (5): every member; used: `PlainText` (3), `RichNoOleObjs` (1), `RichText` (10)
 
 #### `RichTextBoxWordPunctuations`
 
-missing: no `RichTextBoxWordPunctuations` in NativeForms; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+out of scope: no public WinForms member takes or returns it: a leftover of the Rich Edit wrapper's private helpers
 
-Missing (4): every member
+Out of scope (4):
+
+- `All`, `Custom`, `Level1`, `Level2`: no public WinForms member takes or returns it: a leftover of the Rich Edit wrapper's private helpers
 
 #### `RightToLeft` (227)
 
@@ -5871,13 +5871,9 @@ Mapped (4): every member; used: `.ctor(SizeType)` (4), `.ctor(SizeType, float)` 
 
 #### `SaveFileDialog` (55)
 
-mapped: → `SaveFileDialog`; missing ones: Application, input and system services (#769)
+mapped: → `SaveFileDialog`
 
-Missing (1):
-
-- `OpenFile()` (1)
-
-Mapped (5): `.ctor()` (25), `CheckWriteAccess`, `CreatePrompt` (2), `ExpandedMode`, `OverwritePrompt` (2)
+Mapped (6): every member; used: `.ctor()` (25), `CreatePrompt` (2), `OpenFile()` (1), `OverwritePrompt` (2)
 
 #### `Screen` (16)
 
@@ -5893,30 +5889,31 @@ Mapped (3): every member
 
 #### `ScreenOrientation`
 
-missing: no `ScreenOrientation` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `ScreenOrientation`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `ScrollBar` (1)
 
-mapped: → `ScrollBar`; missing ones: Control, form and layout members (#770)
+mapped: → `ScrollBar`
 
-Missing (4):
+Out of scope (1):
 
-- `ImeModeChanged`, `ScaleScrollBarForDpiChange`, `UpdateScrollInfo()`
-- `.ctor()`: NativeForms' constructors are protected
+- `.ctor()`: the constructor of the abstract base; HScrollBar and VScrollBar are the bars to create
 
-Rewritten (1):
+Rewritten (3):
 
+- `ScaleScrollBarForDpiChange`: dropped: A NativeForms scroll bar always takes the platform's thickness for the display scale.
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 
-Mapped (25): `AutoSizeChanged`, `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `Click`, `DoubleClick`, `FontChanged`, `ForeColorChanged`, `LargeChange` (3), `Maximum` (5), `Minimum` (2), `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseMove`, `MouseUp`, `OnScroll(ScrollEventArgs)`, `OnValueChanged(EventArgs)`, `Paint`, `Scroll` (4), `SmallChange` (1), `TabStop` (1), `TextChanged`, `Value` (8), `ValueChanged` (1)
+Mapped (26): `AutoSizeChanged`, `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `Click`, `DoubleClick`, `FontChanged`, `ForeColorChanged`, `LargeChange` (3), `Maximum` (5), `Minimum` (2), `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseMove`, `MouseUp`, `OnScroll(ScrollEventArgs)`, `OnValueChanged(EventArgs)`, `Paint`, `Scroll` (4), `SmallChange` (1), `TabStop` (1), `TextChanged`, `UpdateScrollInfo()`, `Value` (8), `ValueChanged` (1)
 
 #### `ScrollBarRenderer`
 
-missing: no `ScrollBarRenderer` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.ScrollBarRenderer`
 
-Missing (13): every member
+Mapped (13): every member
 
 #### `ScrollBars` (11)
 
@@ -5926,9 +5923,9 @@ Mapped (4): every member; used: `Both` (3), `None` (1), `Vertical` (7)
 
 #### `ScrollButton`
 
-missing: no `ScrollButton` in NativeForms; missing ones: Remaining controls and types (#771)
+mapped: → `WinForms.Drawing.ScrollButton`
 
-Missing (6): every member
+Mapped (6): every member
 
 #### `ScrollEventArgs` (20)
 
@@ -5954,11 +5951,11 @@ Mapped (2): every member; used: `HorizontalScroll` (6), `VerticalScroll` (7)
 
 #### `ScrollProperties`
 
-mapped: → `ScrollProperties`; missing ones: Control, form and layout members (#770)
+mapped: → `ScrollProperties`
 
-Missing (1):
+Out of scope (1):
 
-- `.ctor(ScrollableControl)`: NativeForms' constructors are protected
+- `.ctor(ScrollableControl)`: the constructor of the abstract base of HScrollProperties and VScrollProperties, the only bars there are; construct one of those
 
 Mapped (8): `Enabled`, `LargeChange` (1), `Maximum` (13), `Minimum` (4), `ParentControl`, `SmallChange` (3), `Value` (81), `Visible` (13)
 
@@ -5966,13 +5963,11 @@ Mapped (8): `Enabled`, `LargeChange` (1), `Maximum` (13), `Minimum` (4), `Parent
 
 missing: no `ScrollableControl` in NativeForms; missing ones: Control, form and layout members (#770)
 
-Missing (15):
+Out of scope (1):
 
-- `AdjustFormScrollbars(bool)`, `GetScrollState(int)`, `ScrollStateAutoScrolling`, `ScrollStateFullDrag`, `ScrollStateHScrollVisible`, `ScrollStateUserHasScrolled`, `ScrollStateVScrollVisible`, `SetScrollState(int, bool)`
-- `.ctor()`: NativeForms has it only on `BindingNavigator`, `ContextMenuStrip`, `DomainUpDown`, `FlowLayoutPanel` and 14 more
-- `AutoScrollPosition`, `DockPadding`, `HorizontalScroll`, `ScrollControlIntoView(Control)`, `SetAutoScrollMargin(int, int)`, `VerticalScroll`: NativeForms has it only on `FlowLayoutPanel`, `Form`, `Panel`, `PrintPreviewDialog` and 4 more
+- `.ctor()`: a bare ScrollableControl is a Panel, which scrolls; a project's class deriving from it derives from Panel and calls that constructor
 
-Mapped (9): `AutoScroll` (20), `AutoScrollMargin`, `AutoScrollMinSize` (10), `HScroll`, `OnScroll(ScrollEventArgs)` (8), `Scroll` (5), `ScrollToControl(Control)`, `SetDisplayRectLocation(int, int)`, `VScroll`
+Mapped (23): `AdjustFormScrollbars(bool)`, `AutoScroll` (20), `AutoScrollMargin`, `AutoScrollMinSize` (10), `AutoScrollPosition`, `DockPadding` (33), `GetScrollState(int)`, `HScroll`, `HorizontalScroll` (40), `OnScroll(ScrollEventArgs)` (8), `Scroll` (5), `ScrollControlIntoView(Control)`, `ScrollStateAutoScrolling`, `ScrollStateFullDrag`, `ScrollStateHScrollVisible`, `ScrollStateUserHasScrolled`, `ScrollStateVScrollVisible`, `ScrollToControl(Control)`, `SetAutoScrollMargin(int, int)`, `SetDisplayRectLocation(int, int)`, `SetScrollState(int, bool)`, `VScroll`, `VerticalScroll` (75)
 
 #### `ScrollableControl.DockPaddingEdges`
 
@@ -5982,9 +5977,11 @@ Mapped (5): every member; used: `All` (3), `Bottom` (6), `Left` (9), `Right` (6)
 
 #### `ScrollableControl.DockPaddingEdgesConverter`
 
-missing: no `DockPaddingEdgesConverter` in NativeForms; missing ones: Control, form and layout members (#770)
+out of scope: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer writes Padding itself, without TypeDescriptor
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer writes Padding itself, without TypeDescriptor
 
 #### `SearchDirectionHint`
 
@@ -6004,9 +6001,9 @@ mapped: → `System.EventHandler<SearchForVirtualItemEventArgs>`
 
 #### `SecurityIDType`
 
-missing: no `SecurityIDType` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `SecurityIDType`
 
-Missing (9): every member
+Mapped (9): every member
 
 #### `SelectedGridItemChangedEventArgs`
 
@@ -6070,29 +6067,23 @@ Mapped (3): every member; used: `Ascending` (2)
 
 #### `SplitContainer` (8)
 
-mapped: → `SplitContainer`; missing ones: Control, form and layout members (#770)
+mapped: → `SplitContainer`
 
-Missing (6):
+Rewritten (5):
 
-- `AutoScrollPosition`, `BeginInit()`, `EndInit()`, `SplitterRectangle`
-- `OnSplitterMoved(SplitterEventArgs)`, `OnSplitterMoving(SplitterCancelEventArgs)`: NativeForms has a method of that name
-
-Rewritten (2):
-
+- `AutoScrollPosition`: dropped: A split container does not scroll its own content, so it stays at the origin; assigning it moves nothing.
+- `BeginInit()`, `EndInit()`: dropped: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
 - `AutoScrollMargin`, `AutoScrollMinSize`: dropped: Only counts while AutoScroll is on, which WinForms hides on a split container: it does not scroll its own content.
 
-Mapped (27): `.ctor()` (4), `AutoSizeChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BorderStyle` (1), `ControlAdded`, `ControlRemoved`, `Controls`, `Dock` (2), `FixedPanel`, `IsSplitterFixed`, `Orientation`, `Padding`, `PaddingChanged`, `Panel1` (17), `Panel1Collapsed` (3), `Panel1MinSize`, `Panel2` (15), `Panel2Collapsed`, `Panel2MinSize`, `SplitterDistance` (7), `SplitterIncrement`, `SplitterMoved`, `SplitterMoving`, `SplitterWidth` (2), `TabStop`, `TextChanged`
+Mapped (30): `.ctor()` (4), `AutoSizeChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BorderStyle` (1), `ControlAdded`, `ControlRemoved`, `Controls`, `Dock` (2), `FixedPanel`, `IsSplitterFixed`, `OnSplitterMoved(SplitterEventArgs)`, `OnSplitterMoving(SplitterCancelEventArgs)`, `Orientation`, `Padding`, `PaddingChanged`, `Panel1` (17), `Panel1Collapsed` (3), `Panel1MinSize`, `Panel2` (15), `Panel2Collapsed`, `Panel2MinSize`, `SplitterDistance` (7), `SplitterIncrement`, `SplitterMoved`, `SplitterMoving`, `SplitterRectangle`, `SplitterWidth` (2), `TabStop`, `TextChanged`
 
 #### `Splitter` (12)
 
-mapped: → `Splitter`; missing ones: Control, form and layout members (#770)
+mapped: → `Splitter`
 
-Missing (1):
+Rewritten (2):
 
-- `ImeModeChanged`
-
-Rewritten (1):
-
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 
 Mapped (21): `.ctor()` (6), `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BorderStyle` (1), `Enter`, `FontChanged`, `ForeColorChanged`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `MinExtra`, `MinSize` (3), `OnSplitterMoved(SplitterEventArgs)`, `OnSplitterMoving(SplitterEventArgs)`, `SplitPosition`, `SplitterMoved` (2), `SplitterMoving` (2), `TabStop` (6), `TabStopChanged`, `TextChanged`
@@ -6119,11 +6110,11 @@ mapped: → `System.EventHandler<SplitterEventArgs>`
 
 #### `SplitterPanel`
 
-mapped: → `Panel`; missing ones: Control, form and layout members (#770)
+mapped: → `Panel`
 
-Missing (1):
+Out of scope (1):
 
-- `.ctor(SplitContainer)`: NativeForms' constructors take other arguments
+- `.ctor(SplitContainer)`: a split container makes its two panels itself; reach them through `Panel1` and `Panel2`
 
 Mapped (22): `Anchor`, `AutoSize`, `AutoSizeChanged`, `BorderStyle`, `Dock`, `DockChanged`, `DockPadding`, `Height`, `Location`, `LocationChanged`, `MaximumSize`, `MinimumSize`, `Name`, `Parent`, `Size`, `TabIndex`, `TabIndexChanged`, `TabStop`, `TabStopChanged`, `Visible`, `VisibleChanged`, `Width` (1)
 
@@ -6131,13 +6122,14 @@ Mapped (22): `Anchor`, `AutoSize`, `AutoSizeChanged`, `BorderStyle`, `Dock`, `Do
 
 mapped: → `StatusStrip`; missing ones: Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar) (#762)
 
-Missing (5):
+Missing (4):
 
-- `ImeModeChanged`, `OnDrawItem(StatusBarDrawItemEventArgs)`, `OnPanelClick(StatusBarPanelClickEventArgs)`, `Panels`
+- `OnDrawItem(StatusBarDrawItemEventArgs)`, `OnPanelClick(StatusBarPanelClickEventArgs)`, `Panels`
 - `DrawItem`: unsupported in the mapping: Owner-drawn panels have no counterpart; the label shows its text.
 
-Rewritten (3):
+Rewritten (4):
 
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 - `PanelClick`, `ShowPanels`: translated
 
@@ -6209,13 +6201,9 @@ Missing (2): every member
 
 #### `StatusStrip` (28)
 
-mapped: → `StatusStrip`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `StatusStrip`
 
-Missing (1):
-
-- `OnSpringTableLayoutCore()`
-
-Mapped (10): `.ctor()` (10), `CanOverflow`, `GripStyle`, `LayoutStyle`, `Padding` (4), `PaddingChanged`, `ShowItemToolTips`, `SizeGripBounds` (1), `SizingGrip` (3), `Stretch`
+Mapped (11): every member; used: `.ctor()` (10), `Padding` (4), `SizeGripBounds` (1), `SizingGrip` (3)
 
 #### `StructFormat`
 
@@ -6225,25 +6213,21 @@ Missing (3): every member
 
 #### `SystemColorMode` (1)
 
-missing: no `SystemColorMode` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `SystemColorMode`
 
-Missing (3): every member; used: `Classic` (1)
+Mapped (3): every member; used: `Classic` (1)
 
 #### `SystemInformation` (13)
 
-mapped: → `SystemInformation`; missing ones: Application, input and system services (#769)
+mapped: → `SystemInformation`
 
-Missing (68):
-
-- `ActiveWindowTrackingDelay`, `ArrangeDirection`, `ArrangeStartingPosition`, `BootMode`, `BorderMultiplierFactor`, `CaptionButtonSize`, `CaretWidth`, `DbcsEnabled`, `DebugOS`, `FontSmoothingContrast`, `FontSmoothingType`, `GetBorderSizeForDpi(int)`, `GetHorizontalScrollBarArrowWidthForDpi(int)`, `GetHorizontalScrollBarHeightForDpi(int)`, `GetMenuFontForDpi(int)`, `GetVerticalScrollBarWidthForDpi(int)`, `HorizontalFocusThickness`, `HorizontalResizeBorderThickness`, `HorizontalScrollBarThumbWidth`, `IconHorizontalSpacing`, `IconSpacingSize`, `IconVerticalSpacing`, `IsActiveWindowTrackingEnabled`, `IsComboBoxAnimationEnabled`, `IsDropShadowEnabled`, `IsFlatMenuEnabled`, `IsFontSmoothingEnabled`, `IsHotTrackingEnabled`, `IsIconTitleWrappingEnabled`, `IsKeyboardPreferred`, `IsListBoxSmoothScrollingEnabled`, `IsMenuAnimationEnabled`, `IsMenuFadeEnabled`, `IsMinimizeRestoreAnimationEnabled`, `IsSelectionFadeEnabled`, `IsSnapToDefaultEnabled`, `IsTitleBarGradientEnabled`, `IsToolTipAnimationEnabled`, `KanjiWindowHeight`, `MaxWindowTrackSize`, `MenuAccessKeysUnderlined`, `MenuBarButtonSize`, `MenuButtonSize`, `MenuCheckSize`, `MidEastEnabled`, `MinWindowTrackSize`, `MinimizedWindowSize`, `MinimizedWindowSpacingSize`, `MinimumWindowSize`, `MouseSpeed`, `MouseWheelScrollDelta`, `NativeMouseWheelSupport`, `Network`, `PenWindows`, `PopupMenuAlignment`, `PowerStatus`, `ScreenOrientation`, `Secure`, `ShowSounds`, `SizingBorderWidth`, `SmallCaptionButtonSize`, `ToolWindowCaptionButtonSize`, `UIEffectsEnabled`, `UserInteractive`, `VerticalFocusThickness`, `VerticalResizeBorderThickness`, `VerticalScrollBarArrowHeightForDpi(int)`, `VerticalScrollBarThumbHeight`
-
-Mapped (42): `Border3DSize`, `BorderSize`, `CaptionHeight`, `CaretBlinkTime`, `ComputerName`, `CursorSize`, `DoubleClickSize` (3), `DoubleClickTime` (3), `DragFullWindows`, `DragSize` (1), `FixedFrameBorderSize`, `FrameBorderSize`, `HighContrast` (1), `HorizontalScrollBarArrowWidth`, `HorizontalScrollBarHeight`, `IconSize`, `KeyboardDelay`, `KeyboardSpeed`, `MenuFont` (2), `MenuHeight`, `MenuShowDelay`, `MonitorCount`, `MonitorsSameDisplayFormat`, `MouseButtons`, `MouseButtonsSwapped`, `MouseHoverSize`, `MouseHoverTime` (1), `MousePresent`, `MouseWheelPresent`, `MouseWheelScrollLines`, `PrimaryMonitorMaximizedWindowSize`, `PrimaryMonitorSize`, `RightAlignedMenus`, `SmallIconSize`, `TerminalServerSession`, `ToolWindowCaptionHeight`, `UserDomainName`, `UserName`, `VerticalScrollBarArrowHeight`, `VerticalScrollBarWidth`, `VirtualScreen` (2), `WorkingArea`
+Mapped (110): every member; used: `DoubleClickSize` (3), `DoubleClickTime` (3), `DragSize` (1), `HighContrast` (1), `MenuFont` (2), `MouseHoverTime` (1), `VirtualScreen` (2)
 
 #### `SystemParameter`
 
-missing: no `SystemParameter` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `SystemParameter`
 
-Missing (11): every member
+Mapped (11): every member
 
 #### `TabAlignment` (1)
 
@@ -6337,9 +6321,9 @@ Out of scope (1):
 
 #### `TabRenderer`
 
-missing: no `TabRenderer` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.TabRenderer`
 
-Missing (10): every member
+Mapped (10): every member
 
 #### `TabSizeMode` (1)
 
@@ -6349,11 +6333,11 @@ Mapped (3): every member; used: `Fixed` (1)
 
 #### `TableLayoutCellPaintEventArgs`
 
-mapped: → `TableLayoutCellPaintEventArgs`; missing ones: Control, form and layout members (#770)
+mapped: → `TableLayoutCellPaintEventArgs`
 
-Missing (1):
+Out of scope (1):
 
-- `.ctor(Graphics, Rectangle, Rectangle, int, int)`: NativeForms' constructors take other arguments
+- `.ctor(Graphics, Rectangle, Rectangle, int, int)`: the table raises CellPaint with arguments of its own, which code reads but does not create
 
 Mapped (3): `CellBounds`, `Column`, `Row`
 
@@ -6363,14 +6347,9 @@ mapped: → `System.EventHandler<TableLayoutCellPaintEventArgs>`
 
 #### `TableLayoutColumnStyleCollection`
 
-mapped: → `TableLayoutStyleCollection<ColumnStyle>` (through `TableLayoutPanel.ColumnStyles`); missing ones: Control, form and layout members (#770)
+mapped: → `TableLayoutStyleCollection<ColumnStyle>` (through `TableLayoutPanel.ColumnStyles`)
 
-Missing (5):
-
-- `Contains(ColumnStyle)`, `IndexOf(ColumnStyle)`, `Insert(int, ColumnStyle)`, `Remove(ColumnStyle)`
-- `this[int] (set)`: an assignment: NativeForms has no setter
-
-Mapped (2): `Add(ColumnStyle)` (28), `this[int]` (3)
+Mapped (6): every member; used: `Add(ColumnStyle)` (28), `this[int]` (3)
 
 #### `TableLayoutControlCollection`
 
@@ -6386,11 +6365,7 @@ Mapped (2): `Add(Control, int, int)` (82), `Container`
 
 mapped: → `TableLayoutPanel`
 
-Out of scope (1):
-
-- `LayoutSettings`: the designer's serialized grid of a localizable form; NativeForms keeps the grid in `ColumnCount`, `RowCount` and the styles, which the import writes out
-
-Mapped (25): `.ctor()` (17), `BorderStyle`, `CellBorderStyle` (2), `CellPaint`, `ColumnCount` (13), `ColumnStyles` (31), `Controls` (84), `GetCellPosition(Control)`, `GetColumn(Control)` (2), `GetColumnSpan(Control)`, `GetColumnWidths()`, `GetControlFromPosition(int, int)` (1), `GetPositionFromControl(Control)`, `GetRow(Control)` (2), `GetRowHeights()`, `GetRowSpan(Control)`, `GrowStyle` (1), `OnCellPaint(TableLayoutCellPaintEventArgs)`, `RowCount` (12), `RowStyles` (26), `SetCellPosition(Control, TableLayoutPanelCellPosition)`, `SetColumn(Control, int)`, `SetColumnSpan(Control, int)` (7), `SetRow(Control, int)`, `SetRowSpan(Control, int)` (3)
+Mapped (26): every member; used: `.ctor()` (17), `CellBorderStyle` (2), `ColumnCount` (13), `ColumnStyles` (31), `Controls` (84), `GetColumn(Control)` (2), `GetControlFromPosition(int, int)` (1), `GetRow(Control)` (2), `GrowStyle` (1), `RowCount` (12), `RowStyles` (26), `SetColumnSpan(Control, int)` (7), `SetRowSpan(Control, int)` (3)
 
 #### `TableLayoutPanelCellBorderStyle` (2)
 
@@ -6412,44 +6387,42 @@ Mapped (3): every member; used: `FixedSize` (1)
 
 #### `TableLayoutRowStyleCollection`
 
-mapped: → `TableLayoutStyleCollection<RowStyle>` (through `TableLayoutPanel.RowStyles`); missing ones: Control, form and layout members (#770)
+mapped: → `TableLayoutStyleCollection<RowStyle>` (through `TableLayoutPanel.RowStyles`)
 
-Missing (5):
-
-- `Contains(RowStyle)`, `IndexOf(RowStyle)`, `Insert(int, RowStyle)`, `Remove(RowStyle)`
-- `this[int] (set)`: an assignment: NativeForms has no setter
-
-Mapped (2): `Add(RowStyle)` (23), `this[int]` (3)
+Mapped (6): every member; used: `Add(RowStyle)` (23), `this[int]` (3)
 
 #### `TableLayoutSettings`
 
-missing: no `TableLayoutSettings` in NativeForms; missing ones: Control, form and layout members (#770)
+mapped: → `TableLayoutSettings`
 
-Missing (15): every member
+Mapped (15): every member
 
 #### `TableLayoutStyle`
 
-mapped: → `TableLayoutStyle`; missing ones: Control, form and layout members (#770)
+mapped: → `TableLayoutStyle`
 
-Missing (1):
+Out of scope (1):
 
-- `.ctor()`: NativeForms' constructors are protected
+- `.ctor()`: the constructor of an abstract base: ColumnStyle and RowStyle are the styles to create, a subclass of LayoutEngine the engine, and a container hands out its settings
 
 Mapped (1): `SizeType`
 
 #### `TableLayoutStyleCollection`
 
-missing: no `TableLayoutStyleCollection` in NativeForms; missing ones: Control, form and layout members (#770)
+out of scope: the untyped base of the column and row style collections, which NativeForms types per axis: reach the styles through `ColumnStyles` (`TableLayoutStyleCollection<ColumnStyle>`) or `RowStyles`
 
-Missing (5): every member
+Out of scope (5):
+
+- `Add(TableLayoutStyle)`, `Clear()`, `Count`, `RemoveAt(int)`, `this[int]`: the untyped base of the column and row style collections, which NativeForms types per axis: reach the styles through `ColumnStyles` (`TableLayoutStyleCollection<ColumnStyle>`) or `RowStyles`
 
 #### `TaskDialog` (19)
 
-mapped: → `TaskDialog`; missing ones: Application, input and system services (#769)
+mapped: → `TaskDialog`
 
-Missing (4):
+Out of scope (4):
 
-- `Handle`, `ShowDialogAsync(IWin32Window, TaskDialogPage, TaskDialogStartupLocation)`, `ShowDialogAsync(TaskDialogPage, TaskDialogStartupLocation)`, `ShowDialogAsync(nint, TaskDialogPage, TaskDialogStartupLocation)`
+- `Handle`: the Win32 window handle of the dialog while it shows; the dialog the toolkit composes where the platform has none owns no such handle, and NativeForms changes a shown dialog through its page
+- `ShowDialogAsync(IWin32Window, TaskDialogPage, TaskDialogStartupLocation)`, `ShowDialogAsync(TaskDialogPage, TaskDialogStartupLocation)`, `ShowDialogAsync(nint, TaskDialogPage, TaskDialogStartupLocation)`: the experimental asynchronous show (WFO5002); NativeForms shows a task dialog through ShowDialog
 
 Mapped (4): `Close()`, `ShowDialog(IWin32Window, TaskDialogPage, TaskDialogStartupLocation)` (12), `ShowDialog(TaskDialogPage, TaskDialogStartupLocation)` (7), `ShowDialog(nint, TaskDialogPage, TaskDialogStartupLocation)`
 
@@ -6497,11 +6470,11 @@ Mapped (5): every member; used: `.ctor()` (3), `Text` (3)
 
 #### `TaskDialogIcon` (14)
 
-mapped: → `TaskDialogIcon`; missing ones: Application, input and system services (#769)
+mapped: → `TaskDialogIcon`
 
-Missing (1):
+Out of scope (1):
 
-- `IconHandle`
+- `IconHandle`: the Win32 icon handle (HICON) of a custom icon; a NativeForms TaskDialogIcon carries an image that each backend turns into its own icon
 
 Mapped (14): `.ctor(Bitmap)`, `.ctor(Icon)` (2), `.ctor(nint)`, `Dispose()`, `Error`, `Information` (2), `None`, `Shield`, `ShieldBlueBar`, `ShieldErrorRedBar`, `ShieldGrayBar`, `ShieldSuccessGreenBar` (4), `ShieldWarningYellowBar` (2), `Warning` (4)
 
@@ -6555,11 +6528,7 @@ Mapped (6): every member; used: `.ctor()` (4), `.ctor(string, bool)` (2), `Check
 
 #### `TextBox` (453)
 
-mapped: → `TextBox`; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
-
-Missing (1):
-
-- `AutoCompleteCustomSource (set)`: an assignment: NativeForms has no setter
+mapped: → `TextBox`
 
 Rewritten (1):
 
@@ -6580,19 +6549,19 @@ Mapped (52): `AcceptsTab` (2), `AcceptsTabChanged` (2), `AppendText(string)`, `A
 
 #### `TextBoxRenderer`
 
-missing: no `TextBoxRenderer` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.TextBoxRenderer`
 
-Missing (6): every member
+Mapped (6): every member
 
 #### `TextDataFormat` (2)
 
-missing: no `TextDataFormat` in NativeForms; missing ones: Drag and drop and the clipboard (#764)
+mapped: → `TextDataFormat`
 
-Missing (5): every member; used: `Text` (2)
+Mapped (5): every member; used: `Text` (2)
 
 #### `TextFormatFlags` (113)
 
-mapped: → `WinForms.Drawing.TextFormatFlags`
+mapped: → `Drawing.TextFormatFlags`
 
 Mapped (28): every member; used: `EndEllipsis` (14), `HorizontalCenter` (9), `NoPadding` (1), `PathEllipsis` (1), `Right` (8), `RightToLeft` (12), `SingleLine` (15), `VerticalCenter` (16), `WordBreak` (3)
 
@@ -6635,18 +6604,19 @@ Mapped (7): `.ctor()` (18), `Enabled` (54), `Interval` (41), `Start()` (10), `St
 
 mapped: → `ToolStrip`; missing ones: Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar) (#762)
 
-Missing (8):
+Missing (7):
 
-- `Buttons`, `ImageSize`, `ImeModeChanged`, `OnButtonClick(ToolBarButtonClickEventArgs)`, `OnButtonDropDown(ToolBarButtonClickEventArgs)`
+- `Buttons`, `ImageSize`, `OnButtonClick(ToolBarButtonClickEventArgs)`, `OnButtonDropDown(ToolBarButtonClickEventArgs)`
 - `AutoSizeChanged`: unsupported in the mapping: A tool strip sizes itself; it raises no AutoSizeChanged.
 - `BorderStyle`: unsupported in the mapping: NativeForms tool strips have no border.
 - `ButtonSize`: unsupported in the mapping: Tool strip items size themselves to their image and text.
 
-Rewritten (10):
+Rewritten (11):
 
 - `Appearance`: dropped: Every NativeForms tool strip draws its buttons flat, in the theme, which is what Flat asks for; the designer does not write the raised default.
 - `Wrappable`: dropped: Items that do not fit go to the overflow button; with Wrappable = false WinForms cuts them off.
 - `Divider`: dropped: NativeForms draws no line above a tool strip, which is what Divider = false asks for; the designer does not write the default.
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 - `TextAlign`: dropped: Tool strip items put their text beside the image, which is what Right asks for; the designer does not write Underneath, the default (ToolStripItem.TextImageRelation, #552).
 - `ButtonClick`, `ButtonDropDown`, `DropDownArrows`, `ImageList`, `ShowToolTips`: translated
@@ -6706,25 +6676,20 @@ Missing (2): every member
 
 #### `ToolStrip` (59)
 
-mapped: → `ToolStrip`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStrip`
 
-Missing (13):
+Out of scope (1):
 
-- `CreateLayoutSettings(ToolStripLayoutStyle)`, `DefaultDock`, `LayoutSettings`, `MaxItemSize`, `OverflowButton`, `ResetMinimumSize()`, `RestoreFocus()`, `SetDisplayedItems()`, `SetItemLocation(ToolStripItem, Point)`, `SetItemParent(ToolStripItem, ToolStrip)`
-- `DefaultShowItemToolTips`: NativeForms has a property of that name
-- `DefaultDropDownDirection`: NativeForms has it only on `ContextMenuStrip`, `ToolStripDropDownMenu`, `ToolStripDropDown`
-- `.ctor(params ToolStripItem[])`: NativeForms' constructors take other arguments
+- `SetItemParent(ToolStripItem, ToolStrip)`: an item's parent is the strip whose `Items` hold it; NativeForms moves an item by adding it to the other strip's `Items`, which takes it out of the old one
 
-Out of scope (4):
+Rewritten (7):
 
-- `AutoScrollPosition`, `HorizontalScroll`, `SetAutoScrollMargin(int, int)`, `VerticalScroll`: hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply
-
-Rewritten (3):
-
+- `HorizontalScroll`, `VerticalScroll`: dropped: A tool strip does not scroll its own content, so it has no scroll bars of its own.
+- `AutoScrollPosition`: dropped: A tool strip does not scroll its own content, so it stays at the origin; assigning it moves nothing.
 - `AllowClickThrough`: dropped: NativeForms strips always act on the click that activates their window, which is what AllowClickThrough = true asks for; the designer writes it only then.
-- `AutoScrollMargin`, `AutoScrollMinSize`: dropped: Only counts while AutoScroll is on, which WinForms hides on a tool strip: it does not scroll its own content.
+- `AutoScrollMargin`, `AutoScrollMinSize`, `SetAutoScrollMargin(int, int)`: dropped: Only counts while AutoScroll is on, which WinForms hides on a tool strip: it does not scroll its own content.
 
-Mapped (58): `.ctor()` (15), `AllowItemReorder` (2), `AllowMerge`, `AutoSizeChanged`, `BackColor` (14), `BeginDrag`, `CanOverflow` (2), `CausesValidation`, `CausesValidationChanged`, `ControlAdded`, `ControlRemoved`, `Controls`, `CreateDefaultItem(string, Image, EventHandler)`, `CursorChanged`, `DefaultGripMargin`, `DisplayedItems`, `EndDrag`, `ForeColor` (6), `ForeColorChanged`, `GetChildAtPoint(Point)`, `GetChildAtPoint(Point, GetChildAtPointSkip)`, `GetItemAt(Point)`, `GetItemAt(int, int)`, `GetNextItem(ToolStripItem, ArrowDirection)`, `GripDisplayStyle`, `GripMargin` (3), `GripRectangle`, `GripStyle` (6), `HasChildren`, `ImageList` (1), `ImageScalingSize` (10), `IsCurrentlyDragging`, `IsDropDown`, `ItemAdded`, `ItemClicked` (1), `ItemRemoved`, `Items` (108), `LayoutCompleted`, `LayoutStyle` (5), `LayoutStyleChanged`, `OnBeginDrag(EventArgs)`, `OnEndDrag(EventArgs)`, `OnItemAdded(ToolStripItemEventArgs)`, `OnItemClicked(ToolStripItemClickedEventArgs)` (3), `OnItemRemoved(ToolStripItemEventArgs)`, `OnLayoutCompleted(EventArgs)`, `OnLayoutStyleChanged(EventArgs)`, `OnPaintGrip(PaintEventArgs)`, `OnRendererChanged(EventArgs)`, `Orientation` (3), `PaintGrip`, `RenderMode` (18), `Renderer` (12), `RendererChanged`, `ShowItemToolTips` (1), `Stretch` (1), `TabStop` (7), `TextDirection`
+Mapped (70): `.ctor()` (15), `.ctor(params ToolStripItem[])`, `AllowItemReorder` (2), `AllowMerge`, `AutoSizeChanged`, `BackColor` (14), `BeginDrag`, `CanOverflow` (2), `CausesValidation`, `CausesValidationChanged`, `ControlAdded`, `ControlRemoved`, `Controls`, `CreateDefaultItem(string, Image, EventHandler)`, `CreateLayoutSettings(ToolStripLayoutStyle)`, `CursorChanged`, `DefaultDock`, `DefaultDropDownDirection`, `DefaultGripMargin`, `DefaultShowItemToolTips`, `DisplayedItems`, `EndDrag`, `ForeColor` (6), `ForeColorChanged`, `GetChildAtPoint(Point)`, `GetChildAtPoint(Point, GetChildAtPointSkip)`, `GetItemAt(Point)`, `GetItemAt(int, int)`, `GetNextItem(ToolStripItem, ArrowDirection)`, `GripDisplayStyle`, `GripMargin` (3), `GripRectangle`, `GripStyle` (6), `HasChildren`, `ImageList` (1), `ImageScalingSize` (10), `IsCurrentlyDragging`, `IsDropDown`, `ItemAdded`, `ItemClicked` (1), `ItemRemoved`, `Items` (108), `LayoutCompleted`, `LayoutSettings`, `LayoutStyle` (5), `LayoutStyleChanged`, `MaxItemSize`, `OnBeginDrag(EventArgs)`, `OnEndDrag(EventArgs)`, `OnItemAdded(ToolStripItemEventArgs)`, `OnItemClicked(ToolStripItemClickedEventArgs)` (3), `OnItemRemoved(ToolStripItemEventArgs)`, `OnLayoutCompleted(EventArgs)`, `OnLayoutStyleChanged(EventArgs)`, `OnPaintGrip(PaintEventArgs)`, `OnRendererChanged(EventArgs)`, `Orientation` (3), `OverflowButton`, `PaintGrip`, `RenderMode` (18), `Renderer` (12), `RendererChanged`, `ResetMinimumSize()`, `RestoreFocus()`, `SetDisplayedItems()`, `SetItemLocation(ToolStripItem, Point)`, `ShowItemToolTips` (1), `Stretch` (1), `TabStop` (7), `TextDirection`
 
 #### `ToolStrip.ToolStripAccessibleObject`
 
@@ -6744,31 +6709,18 @@ mapped: → `System.EventHandler<ToolStripArrowRenderEventArgs>`
 
 #### `ToolStripButton` (179)
 
-mapped: → `ToolStripButton`; missing ones: ToolStrip, menus and their renderers (#761)
-
-Missing (2):
-
-- `.ctor(string, Image)`, `.ctor(string, Image, EventHandler, string)`: NativeForms' constructors take other arguments
+mapped: → `ToolStripButton`
 
 Rewritten (2):
 
 - `OnCheckStateChanged(EventArgs)`: an override runs from the `CheckStateChanged` event
 - `OnCheckedChanged(EventArgs)`: an override runs from the `CheckedChanged` event
 
-Mapped (10): `.ctor()` (82), `.ctor(Image)`, `.ctor(string)` (3), `.ctor(string, Image, EventHandler)`, `AutoToolTip`, `CheckOnClick` (16), `CheckState` (8), `CheckStateChanged`, `Checked` (86), `CheckedChanged` (3)
+Mapped (12): `.ctor()` (82), `.ctor(Image)`, `.ctor(string)` (3), `.ctor(string, Image)`, `.ctor(string, Image, EventHandler)`, `.ctor(string, Image, EventHandler, string)`, `AutoToolTip`, `CheckOnClick` (16), `CheckState` (8), `CheckStateChanged`, `Checked` (86), `CheckedChanged` (3)
 
 #### `ToolStripComboBox` (14)
 
-mapped: → `ToolStripComboBox`; missing ones: ToolStrip, menus and their renderers (#761)
-
-Missing (2):
-
-- `.ctor(string)`: NativeForms' constructors take other arguments
-- `AutoCompleteCustomSource (set)`: an assignment: NativeForms has no setter
-
-Out of scope (1):
-
-- `.ctor(Control)`: hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply
+mapped: → `ToolStripComboBox`
 
 Rewritten (6):
 
@@ -6779,7 +6731,7 @@ Rewritten (6):
 - `OnSelectionChangeCommitted(EventArgs)`: an override runs from the `SelectionChangeCommitted` event
 - `OnTextUpdate(EventArgs)`: an override runs from the `TextUpdate` event
 
-Mapped (35): `.ctor()` (6), `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `BeginUpdate()` (1), `ComboBox`, `DoubleClick`, `DropDown`, `DropDownClosed`, `DropDownHeight`, `DropDownStyle` (3), `DropDownStyleChanged`, `DropDownWidth`, `DroppedDown`, `EndUpdate()` (1), `FindString(string)` (1), `FindString(string, int)`, `FindStringExact(string)` (3), `FindStringExact(string, int)`, `FlatStyle`, `GetItemHeight(int)`, `IntegralHeight`, `Items` (15), `MaxDropDownItems` (1), `MaxLength`, `Select(int, int)`, `SelectAll()` (1), `SelectedIndex` (5), `SelectedIndexChanged` (3), `SelectedItem` (5), `SelectedText`, `SelectionLength`, `SelectionStart`, `Sorted`, `TextUpdate`
+Mapped (37): `.ctor()` (6), `.ctor(Control)`, `.ctor(string)`, `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `BeginUpdate()` (1), `ComboBox`, `DoubleClick`, `DropDown`, `DropDownClosed`, `DropDownHeight`, `DropDownStyle` (3), `DropDownStyleChanged`, `DropDownWidth`, `DroppedDown`, `EndUpdate()` (1), `FindString(string)` (1), `FindString(string, int)`, `FindStringExact(string)` (3), `FindStringExact(string, int)`, `FlatStyle`, `GetItemHeight(int)`, `IntegralHeight`, `Items` (15), `MaxDropDownItems` (1), `MaxLength`, `Select(int, int)`, `SelectAll()` (1), `SelectedIndex` (5), `SelectedIndexChanged` (3), `SelectedItem` (5), `SelectedText`, `SelectionLength`, `SelectionStart`, `Sorted`, `TextUpdate`
 
 #### `ToolStripContainer`
 
@@ -6813,12 +6765,7 @@ missing: no `System.EventHandler<ToolStripContentPanelRenderEventArgs>` in Nativ
 
 #### `ToolStripControlHost` (8)
 
-mapped: → `ToolStripControlHost`; missing ones: ToolStrip, menus and their renderers (#761)
-
-Missing (3):
-
-- `ControlAlign`, `OnHostedControlResize(EventArgs)`
-- `.ctor(Control, string)`: NativeForms' constructors take other arguments
+mapped: → `ToolStripControlHost`
 
 Rewritten (9):
 
@@ -6832,7 +6779,7 @@ Rewritten (9):
 - `OnValidated(EventArgs)`: an override runs from the `Validated` event
 - `OnValidating(CancelEventArgs)`: an override runs from the `Validating` event
 
-Mapped (25): `.ctor(Control)` (6), `CausesValidation`, `Control` (1), `DisplayStyle`, `DisplayStyleChanged`, `DoubleClickEnabled`, `Enter`, `Focus()` (2), `Focused` (2), `GotFocus` (1), `ImageAlign`, `ImageScaling`, `ImageTransparentColor`, `KeyDown` (1), `KeyPress` (1), `KeyUp`, `Leave`, `LostFocus`, `OnSubscribeControlEvents(Control)` (2), `OnUnsubscribeControlEvents(Control)` (2), `RightToLeftAutoMirrorImage`, `TextAlign`, `TextImageRelation`, `Validated`, `Validating`
+Mapped (28): `.ctor(Control)` (6), `.ctor(Control, string)`, `CausesValidation`, `Control` (1), `ControlAlign`, `DisplayStyle`, `DisplayStyleChanged`, `DoubleClickEnabled`, `Enter`, `Focus()` (2), `Focused` (2), `GotFocus` (1), `ImageAlign`, `ImageScaling`, `ImageTransparentColor`, `KeyDown` (1), `KeyPress` (1), `KeyUp`, `Leave`, `LostFocus`, `OnHostedControlResize(EventArgs)`, `OnSubscribeControlEvents(Control)` (2), `OnUnsubscribeControlEvents(Control)` (2), `RightToLeftAutoMirrorImage`, `TextAlign`, `TextImageRelation`, `Validated`, `Validating`
 
 #### `ToolStripControlHost.ToolStripHostedControlAccessibleObject`
 
@@ -6842,17 +6789,14 @@ Missing (1): every member
 
 #### `ToolStripDropDown` (8)
 
-mapped: → `ToolStripDropDown`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripDropDown`
 
-Missing (22):
-
-- `AllowTransparency`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `ChangeUICues`, `ContextMenuStripChanged`, `DockChanged`, `Enter`, `FontChanged`, `HelpRequested`, `ImeModeChanged`, `IsAutoGenerated`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `Opacity`, `Region`, `RegionChanged`, `StyleChanged`, `TopLevel`, `TopMost`
-
-Out of scope (19):
+Out of scope (40):
 
 - `AllowItemReorder`, `CanOverflow`, `ContextMenuStrip`, `ForeColorChanged`, `GiveFeedback`, `GripDisplayStyle`, `GripMargin`, `GripRectangle`, `GripStyle`, `Location`, `OverflowButton`, `Scroll`, `Stretch`, `TabIndex`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `Validated`, `Validating`: hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply
+- `AllowTransparency`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `ChangeUICues`, `ContextMenuStripChanged`, `DockChanged`, `Enter`, `FontChanged`, `HelpRequested`, `ImeModeChanged`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `Opacity`, `Region`, `RegionChanged`, `StyleChanged`, `TopLevel`, `TopMost`: the drop-down's own popup window as a Control; a NativeForms `ToolStripDropDown` is a component whose popup the menu engine opens on each backend, so window shape, layering, focus and keyboard events belong to that popup, and keys reach the items through `ProcessCmdKey`, `ProcessDialogKey` and `ProcessMnemonic`
 
-Mapped (22): `.ctor()`, `AutoClose` (1), `Close()` (1), `Close(ToolStripDropDownCloseReason)`, `Closed` (2), `Closing`, `DropShadowEnabled`, `OnClosed(ToolStripDropDownClosedEventArgs)`, `OnClosing(ToolStripDropDownClosingEventArgs)`, `OnOpened(EventArgs)`, `OnOpening(CancelEventArgs)`, `Opened`, `Opening` (5), `OwnerItem` (3), `Show()`, `Show(Control, Point)` (3), `Show(Control, Point, ToolStripDropDownDirection)` (1), `Show(Control, int, int)`, `Show(Point)` (9), `Show(Point, ToolStripDropDownDirection)` (4), `Show(int, int)`, `Visible` (7)
+Mapped (23): `.ctor()`, `AutoClose` (1), `Close()` (1), `Close(ToolStripDropDownCloseReason)`, `Closed` (2), `Closing`, `DropShadowEnabled`, `IsAutoGenerated`, `OnClosed(ToolStripDropDownClosedEventArgs)`, `OnClosing(ToolStripDropDownClosingEventArgs)`, `OnOpened(EventArgs)`, `OnOpening(CancelEventArgs)`, `Opened`, `Opening` (5), `OwnerItem` (3), `Show()`, `Show(Control, Point)` (3), `Show(Control, Point, ToolStripDropDownDirection)` (1), `Show(Control, int, int)`, `Show(Point)` (9), `Show(Point, ToolStripDropDownDirection)` (4), `Show(int, int)`, `Visible` (7)
 
 #### `ToolStripDropDown.ToolStripDropDownAccessibleObject`
 
@@ -6862,13 +6806,9 @@ Missing (1): every member
 
 #### `ToolStripDropDownButton` (21)
 
-mapped: → `ToolStripDropDownButton`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripDropDownButton`
 
-Missing (4):
-
-- `.ctor(string, Image)`, `.ctor(string, Image, EventHandler)`, `.ctor(string, Image, EventHandler, string)`, `.ctor(string, Image, params ToolStripItem[])`: NativeForms' constructors take other arguments
-
-Mapped (5): `.ctor()` (9), `.ctor(Image)`, `.ctor(string)`, `AutoToolTip`, `ShowDropDownArrow`
+Mapped (9): every member; used: `.ctor()` (9)
 
 #### `ToolStripDropDownCloseReason`
 
@@ -6904,13 +6844,9 @@ Mapped (7): every member; used: `AboveLeft` (1), `AboveRight` (6), `Default` (2)
 
 #### `ToolStripDropDownItem` (5)
 
-mapped: → `ToolStripDropDownItem`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripDropDownItem`
 
-Missing (3):
-
-- `.ctor(string, Image, EventHandler)`, `.ctor(string, Image, EventHandler, string)`, `.ctor(string, Image, params ToolStripItem[])`: NativeForms' constructors are protected
-
-Mapped (19): `.ctor()`, `CreateDefaultDropDown()` (2), `DropDown` (6), `DropDownClosed`, `DropDownDirection`, `DropDownItemClicked` (3), `DropDownItems` (58), `DropDownLocation`, `DropDownOpened`, `DropDownOpening` (5), `HasDropDown` (1), `HasDropDownItems`, `HideDropDown()`, `OnDropDownClosed(EventArgs)`, `OnDropDownHide(EventArgs)`, `OnDropDownItemClicked(ToolStripItemClickedEventArgs)`, `OnDropDownOpened(EventArgs)`, `OnDropDownShow(EventArgs)`, `ShowDropDown()`
+Mapped (22): every member; used: `CreateDefaultDropDown()` (2), `DropDown` (6), `DropDownItemClicked` (3), `DropDownItems` (58), `DropDownOpening` (5), `HasDropDown` (1)
 
 #### `ToolStripDropDownItemAccessibleObject`
 
@@ -6920,13 +6856,9 @@ Missing (1): every member
 
 #### `ToolStripDropDownMenu` (2)
 
-mapped: → `ToolStripDropDownMenu`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripDropDownMenu`
 
-Missing (1):
-
-- `LayoutStyle`
-
-Mapped (3): `.ctor()`, `ShowCheckMargin` (1), `ShowImageMargin` (1)
+Mapped (4): every member; used: `ShowCheckMargin` (1), `ShowImageMargin` (1)
 
 #### `ToolStripGripDisplayStyle`
 
@@ -6952,22 +6884,19 @@ Mapped (2): every member; used: `Hidden` (7), `Visible` (1)
 
 #### `ToolStripItem` (119)
 
-mapped: → `ToolStripItem`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripItem`
 
-Missing (25):
-
-- `AccessibilityObject`, `AccessibleDefaultActionDescription`, `AllowDrop` (3), `CreateAccessibilityInstance()`, `DoDragDrop(object, DragDropEffects)`, `DoDragDrop(object, DragDropEffects, Bitmap, Point, bool)` (3), `DragDrop`, `DragEnter` (3), `DragLeave`, `DragOver`, `GiveFeedback`, `IsDisposed`, `OnDragDrop(DragEventArgs)`, `OnDragEnter(DragEventArgs)`, `OnDragLeave(EventArgs)`, `OnDragOver(DragEventArgs)`, `OnGiveFeedback(GiveFeedbackEventArgs)`, `OnQueryContinueDrag(QueryContinueDragEventArgs)`, `OnRequestCommandExecute(EventArgs)`, `QueryContinueDrag`
-- `DefaultAutoToolTip`, `DefaultDisplayStyle`: NativeForms has a property of that name
-- `.ctor(string, Image, EventHandler)`, `.ctor(string, Image, EventHandler, string)`: NativeForms' constructors are protected
-- `Owner (set)`: an assignment: NativeForms has no setter
-
-Mapped (139): `.ctor()`, `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (1), `Alignment` (19), `Anchor`, `AutoSize` (17), `AutoToolTip` (9), `Available`, `AvailableChanged`, `BackColor` (5), `BackColorChanged`, `BackgroundImage`, `BackgroundImageLayout`, `Bounds` (16), `CanSelect`, `Click` (241), `Command`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameter`, `CommandParameterChanged`, `ContentRectangle` (8), `DefaultMargin`, `DefaultPadding`, `DefaultSize` (1), `DismissWhenClicked`, `DisplayStyle` (75), `DisplayStyleChanged`, `Dock`, `DoubleClick`, `DoubleClickEnabled`, `Enabled` (123), `EnabledChanged`, `Font` (7), `ForeColor` (24), `ForeColorChanged`, `GetCurrentParent()`, `GetPreferredSize(Size)` (1), `Height` (7), `Image` (164), `ImageAlign`, `ImageIndex` (10), `ImageKey` (1), `ImageScaling` (20), `ImageTransparentColor` (89), `Invalidate()` (1), `Invalidate(Rectangle)`, `IsInputChar(char)`, `IsInputKey(Keys)`, `IsOnDropDown` (5), `IsOnOverflow`, `LocationChanged`, `Margin` (12), `MergeAction` (1), `MergeIndex` (5), `MouseDown` (3), `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp` (3), `Name` (445), `OnAvailableChanged(EventArgs)`, `OnBackColorChanged(EventArgs)`, `OnBoundsChanged()`, `OnClick(EventArgs)`, `OnCommandCanExecuteChanged(EventArgs)`, `OnCommandChanged(EventArgs)`, `OnCommandParameterChanged(EventArgs)`, `OnDisplayStyleChanged(EventArgs)`, `OnDoubleClick(EventArgs)`, `OnEnabledChanged(EventArgs)`, `OnFontChanged(EventArgs)`, `OnForeColorChanged(EventArgs)`, `OnLayout(LayoutEventArgs)`, `OnLocationChanged(EventArgs)`, `OnMouseDown(MouseEventArgs)`, `OnMouseEnter(EventArgs)`, `OnMouseHover(EventArgs)`, `OnMouseLeave(EventArgs)`, `OnMouseMove(MouseEventArgs)`, `OnMouseUp(MouseEventArgs)`, `OnOwnerChanged(EventArgs)`, `OnOwnerFontChanged(EventArgs)`, `OnPaint(PaintEventArgs)`, `OnParentBackColorChanged(EventArgs)`, `OnParentChanged(ToolStrip, ToolStrip)`, `OnParentEnabledChanged(EventArgs)`, `OnParentForeColorChanged(EventArgs)`, `OnParentRightToLeftChanged(EventArgs)`, `OnRightToLeftChanged(EventArgs)`, `OnSelectedChanged(EventArgs)`, `OnTextChanged(EventArgs)`, `OnVisibleChanged(EventArgs)`, `Overflow`, `Owner` (1), `OwnerChanged`, `OwnerItem`, `Padding` (1), `Paint`, `Parent`, `PerformClick()` (6), `Placement`, `Pressed` (8), `ProcessCmdKey(ref Message, Keys)`, `ProcessDialogKey(Keys)`, `ProcessMnemonic(char)`, `QueryAccessibilityHelp`, `Renderer`, `ResetBackColor()`, `ResetDisplayStyle()`, `ResetFont()`, `ResetForeColor()`, `ResetImage()`, `ResetMargin()`, `ResetPadding()`, `ResetRightToLeft()`, `ResetTextDirection()`, `RightToLeft`, `RightToLeftAutoMirrorImage`, `RightToLeftChanged`, `Select()` (1), `Selected` (18), `SelectedChanged`, `SetBounds(Rectangle)`, `SetVisibleCore(bool)`, `ShowKeyboardCues`, `Size` (448), `Tag` (114), `Text` (432), `TextAlign` (6), `TextChanged` (1), `TextDirection`, `TextImageRelation`, `ToolTipText` (30), `Visible` (7), `VisibleChanged`, `Width` (6)
+Mapped (163): every member; used: `AccessibleRole` (1), `Alignment` (19), `AllowDrop` (3), `AutoSize` (17), `AutoToolTip` (9), `BackColor` (5), `Bounds` (16), `Click` (241), `ContentRectangle` (8), `DefaultSize` (1), `DisplayStyle` (75), `DoDragDrop(object, DragDropEffects, Bitmap, Point, bool)` (3), `DragEnter` (3), `Enabled` (123), `Font` (7), `ForeColor` (24), `GetPreferredSize(Size)` (1), `Height` (7), `Image` (164), `ImageIndex` (10), `ImageKey` (1), `ImageScaling` (20), `ImageTransparentColor` (89), `Invalidate()` (1), `IsOnDropDown` (5), `Margin` (12), `MergeAction` (1), `MergeIndex` (5), `MouseDown` (3), `MouseUp` (3), `Name` (445), `Owner` (1), `Padding` (1), `PerformClick()` (6), `Pressed` (8), `Select()` (1), `Selected` (18), `Size` (448), `Tag` (114), `Text` (432), `TextAlign` (6), `TextChanged` (1), `ToolTipText` (30), `Visible` (7), `Width` (6)
 
 #### `ToolStripItem.ToolStripItemAccessibleObject`
 
-missing: no `ToolStripItem.ToolStripItemAccessibleObject` in NativeForms; missing ones: Accessibility objects (#269)
+mapped: → `ToolStripItem.ToolStripItemAccessibleObject`; missing ones: Accessibility objects (#269)
 
-Missing (2): every member
+Missing (1):
+
+- `AddState(AccessibleStates)`
+
+Mapped (1): `.ctor(ToolStripItem)`
 
 #### `ToolStripItemAlignment` (20)
 
@@ -6987,13 +6916,9 @@ mapped: → `System.EventHandler<ToolStripItemClickedEventArgs>`
 
 #### `ToolStripItemCollection` (2)
 
-mapped: → `ToolStripItemCollection`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripItemCollection`
 
-Missing (1):
-
-- `.ctor(ToolStrip, ToolStripItem[])`: NativeForms' constructors take other arguments
-
-Mapped (20): `Add(Image)`, `Add(ToolStripItem)` (34), `Add(string)` (2), `Add(string, Image)` (4), `Add(string, Image, EventHandler)` (5), `AddRange(ToolStripItemCollection)` (1), `AddRange(params ToolStripItem[])` (87), `Clear()` (12), `Contains(ToolStripItem)`, `ContainsKey(string)`, `CopyTo(ToolStripItem[], int)`, `Find(string, bool)`, `IndexOf(ToolStripItem)`, `IndexOfKey(string)`, `Insert(int, ToolStripItem)`, `Remove(ToolStripItem)` (1), `RemoveAt(int)`, `RemoveByKey(string)` (1), `this[int]` (1), `this[string]`
+Mapped (21): every member; used: `Add(ToolStripItem)` (34), `Add(string)` (2), `Add(string, Image)` (4), `Add(string, Image, EventHandler)` (5), `AddRange(ToolStripItemCollection)` (1), `AddRange(params ToolStripItem[])` (87), `Clear()` (12), `Remove(ToolStripItem)` (1), `RemoveByKey(string)` (1), `this[int]` (1)
 
 #### `ToolStripItemDisplayStyle` (75)
 
@@ -7051,13 +6976,9 @@ mapped: → `System.EventHandler<ToolStripItemRenderEventArgs>`
 
 #### `ToolStripItemTextRenderEventArgs` (3)
 
-mapped: → `ToolStripItemTextRenderEventArgs`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripItemTextRenderEventArgs`
 
-Missing (1):
-
-- `TextFormat` (1)
-
-Mapped (7): `.ctor(Graphics, ToolStripItem, string, Rectangle, Color, Font, ContentAlignment)`, `.ctor(Graphics, ToolStripItem, string, Rectangle, Color, Font, TextFormatFlags)`, `Text` (4), `TextColor`, `TextDirection`, `TextFont` (1), `TextRectangle` (2)
+Mapped (8): every member; used: `Text` (4), `TextFont` (1), `TextFormat` (1), `TextRectangle` (2)
 
 #### `ToolStripItemTextRenderEventHandler`
 
@@ -7065,13 +6986,9 @@ mapped: → `System.EventHandler<ToolStripItemTextRenderEventArgs>`
 
 #### `ToolStripLabel` (10)
 
-mapped: → `ToolStripLabel`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripLabel`
 
-Missing (4):
-
-- `.ctor(string, Image)`, `.ctor(string, Image, bool)`, `.ctor(string, Image, bool, EventHandler)`, `.ctor(string, Image, bool, EventHandler, string)`: NativeForms' constructors take other arguments
-
-Mapped (9): `.ctor()` (5), `.ctor(Image)`, `.ctor(string)`, `ActiveLinkColor`, `IsLink` (1), `LinkBehavior`, `LinkColor`, `LinkVisited`, `VisitedLinkColor`
+Mapped (13): every member; used: `.ctor()` (5), `IsLink` (1)
 
 #### `ToolStripLayoutStyle` (5)
 
@@ -7097,28 +7014,24 @@ Mapped (3): every member; used: `Custom` (1)
 
 #### `ToolStripMenuItem` (583)
 
-mapped: → `ToolStripMenuItem`; missing ones: ToolStrip, menus and their renderers (#761)
-
-Missing (1):
-
-- `IsMdiWindowListEntry`
+mapped: → `ToolStripMenuItem`
 
 Rewritten (2):
 
 - `OnCheckStateChanged(EventArgs)`: an override runs from the `CheckStateChanged` event
 - `OnCheckedChanged(EventArgs)`: an override runs from the `CheckedChanged` event
 
-Mapped (17): `.ctor()` (264), `.ctor(Image)`, `.ctor(string)` (3), `.ctor(string, Image)`, `.ctor(string, Image, EventHandler)` (6), `.ctor(string, Image, EventHandler, Keys)`, `.ctor(string, Image, EventHandler, string)`, `.ctor(string, Image, params ToolStripItem[])`, `CheckOnClick` (18), `CheckState` (23), `CheckStateChanged`, `Checked` (73), `CheckedChanged` (6), `Overflow`, `ShortcutKeyDisplayString`, `ShortcutKeys` (35), `ShowShortcutKeys`
+Mapped (18): `.ctor()` (264), `.ctor(Image)`, `.ctor(string)` (3), `.ctor(string, Image)`, `.ctor(string, Image, EventHandler)` (6), `.ctor(string, Image, EventHandler, Keys)`, `.ctor(string, Image, EventHandler, string)`, `.ctor(string, Image, params ToolStripItem[])`, `CheckOnClick` (18), `CheckState` (23), `CheckStateChanged`, `Checked` (73), `CheckedChanged` (6), `IsMdiWindowListEntry`, `Overflow`, `ShortcutKeyDisplayString`, `ShortcutKeys` (35), `ShowShortcutKeys`
 
 #### `ToolStripOverflow` (1)
 
-missing: no `ToolStripOverflow` in NativeForms; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripOverflow`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `ToolStripOverflowButton`
 
-missing: no `ToolStripOverflowButton` in NativeForms; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripOverflowButton`
 
 Mapped (1): every member
 
@@ -7162,18 +7075,17 @@ Mapped (4): every member; used: `.ctor()` (1), `.ctor(ProfessionalColorTable)` (
 
 #### `ToolStripProgressBar` (8)
 
-mapped: → `ToolStripProgressBarItem`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripProgressBarItem`
 
-Missing (2):
+Out of scope (1):
 
-- `ProgressBar`
-- `.ctor(string)`: NativeForms' constructors take other arguments
+- `ProgressBar`: the hosted ProgressBar control; NativeForms' strip progress item paints its gauge itself and hosts none, so set `Value`, `Minimum`, `Maximum`, `Step` and `Style` on the item
 
 Rewritten (5):
 
 - `KeyDown`, `KeyPress`, `KeyUp`, `Validated`, `Validating`: dropped: A progress bar takes no focus or keys; WinForms hides the event too.
 
-Mapped (15): `.ctor()` (4), `Increment(int)`, `LocationChanged`, `MarqueeAnimationSpeed`, `Maximum` (1), `Minimum`, `OnRightToLeftLayoutChanged(EventArgs)`, `OwnerChanged`, `PerformStep()`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Step`, `Style`, `TextChanged`, `Value` (6)
+Mapped (16): `.ctor()` (4), `.ctor(string)`, `Increment(int)`, `LocationChanged`, `MarqueeAnimationSpeed`, `Maximum` (1), `Minimum`, `OnRightToLeftLayoutChanged(EventArgs)`, `OwnerChanged`, `PerformStep()`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Step`, `Style`, `TextChanged`, `Value` (6)
 
 #### `ToolStripRenderEventArgs` (11)
 
@@ -7193,13 +7105,13 @@ Mapped (4): every member; used: `Custom` (7), `ManagerRenderMode` (3), `Professi
 
 #### `ToolStripRenderer` (9)
 
-mapped: → `ToolStripRenderer`; missing ones: ToolStrip, menus and their renderers (#761); ToolStripContainer and its panels (#349)
+mapped: → `ToolStripRenderer`; missing ones: ToolStripContainer and its panels (#349)
 
-Missing (9):
+Missing (8):
 
-- `CreateDisabledImage(Image)`, `DrawToolStripContentPanelBackground(ToolStripContentPanelRenderEventArgs)`, `DrawToolStripPanelBackground(ToolStripPanelRenderEventArgs)`, `InitializeContentPanel(ToolStripContentPanel)`, `InitializePanel(ToolStripPanel)`, `OnRenderToolStripContentPanelBackground(ToolStripContentPanelRenderEventArgs)`, `OnRenderToolStripPanelBackground(ToolStripPanelRenderEventArgs)`, `RenderToolStripContentPanelBackground`, `RenderToolStripPanelBackground`
+- `DrawToolStripContentPanelBackground(ToolStripContentPanelRenderEventArgs)`, `DrawToolStripPanelBackground(ToolStripPanelRenderEventArgs)`, `InitializeContentPanel(ToolStripContentPanel)`, `InitializePanel(ToolStripPanel)`, `OnRenderToolStripContentPanelBackground(ToolStripContentPanelRenderEventArgs)`, `OnRenderToolStripPanelBackground(ToolStripPanelRenderEventArgs)`, `RenderToolStripContentPanelBackground`, `RenderToolStripPanelBackground`
 
-Mapped (61): `.ctor()`, `DrawArrow(ToolStripArrowRenderEventArgs)`, `DrawButtonBackground(ToolStripItemRenderEventArgs)`, `DrawDropDownButtonBackground(ToolStripItemRenderEventArgs)`, `DrawGrip(ToolStripGripRenderEventArgs)`, `DrawImageMargin(ToolStripRenderEventArgs)`, `DrawItemBackground(ToolStripItemRenderEventArgs)`, `DrawItemCheck(ToolStripItemImageRenderEventArgs)`, `DrawItemImage(ToolStripItemImageRenderEventArgs)`, `DrawItemText(ToolStripItemTextRenderEventArgs)`, `DrawLabelBackground(ToolStripItemRenderEventArgs)`, `DrawMenuItemBackground(ToolStripItemRenderEventArgs)`, `DrawOverflowButtonBackground(ToolStripItemRenderEventArgs)`, `DrawSeparator(ToolStripSeparatorRenderEventArgs)`, `DrawSplitButton(ToolStripItemRenderEventArgs)`, `DrawStatusStripSizingGrip(ToolStripRenderEventArgs)`, `DrawToolStripBackground(ToolStripRenderEventArgs)`, `DrawToolStripBorder(ToolStripRenderEventArgs)`, `DrawToolStripStatusLabelBackground(ToolStripItemRenderEventArgs)`, `Initialize(ToolStrip)` (4), `InitializeItem(ToolStripItem)` (4), `Offset2X`, `Offset2Y`, `OnRenderArrow(ToolStripArrowRenderEventArgs)` (6), `OnRenderButtonBackground(ToolStripItemRenderEventArgs)` (3), `OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs)` (1), `OnRenderGrip(ToolStripGripRenderEventArgs)` (2), `OnRenderImageMargin(ToolStripRenderEventArgs)` (3), `OnRenderItemBackground(ToolStripItemRenderEventArgs)`, `OnRenderItemCheck(ToolStripItemImageRenderEventArgs)` (2), `OnRenderItemImage(ToolStripItemImageRenderEventArgs)` (1), `OnRenderItemText(ToolStripItemTextRenderEventArgs)` (3), `OnRenderLabelBackground(ToolStripItemRenderEventArgs)`, `OnRenderMenuItemBackground(ToolStripItemRenderEventArgs)` (5), `OnRenderOverflowButtonBackground(ToolStripItemRenderEventArgs)` (3), `OnRenderSeparator(ToolStripSeparatorRenderEventArgs)` (6), `OnRenderSplitButtonBackground(ToolStripItemRenderEventArgs)`, `OnRenderStatusStripSizingGrip(ToolStripRenderEventArgs)` (1), `OnRenderToolStripBackground(ToolStripRenderEventArgs)` (7), `OnRenderToolStripBorder(ToolStripRenderEventArgs)` (7), `OnRenderToolStripStatusLabelBackground(ToolStripItemRenderEventArgs)`, `RenderArrow`, `RenderButtonBackground`, `RenderDropDownButtonBackground`, `RenderGrip`, `RenderImageMargin`, `RenderItemBackground`, `RenderItemCheck`, `RenderItemImage`, `RenderItemText`, `RenderLabelBackground`, `RenderMenuItemBackground`, `RenderOverflowButtonBackground`, `RenderSeparator`, `RenderSplitButtonBackground`, `RenderStatusStripSizingGrip`, `RenderToolStripBackground`, `RenderToolStripBorder`, `RenderToolStripStatusLabelBackground`, `ScaleArrowOffsetsIfNeeded()`, `ScaleArrowOffsetsIfNeeded(int)`
+Mapped (62): `.ctor()`, `CreateDisabledImage(Image)`, `DrawArrow(ToolStripArrowRenderEventArgs)`, `DrawButtonBackground(ToolStripItemRenderEventArgs)`, `DrawDropDownButtonBackground(ToolStripItemRenderEventArgs)`, `DrawGrip(ToolStripGripRenderEventArgs)`, `DrawImageMargin(ToolStripRenderEventArgs)`, `DrawItemBackground(ToolStripItemRenderEventArgs)`, `DrawItemCheck(ToolStripItemImageRenderEventArgs)`, `DrawItemImage(ToolStripItemImageRenderEventArgs)`, `DrawItemText(ToolStripItemTextRenderEventArgs)`, `DrawLabelBackground(ToolStripItemRenderEventArgs)`, `DrawMenuItemBackground(ToolStripItemRenderEventArgs)`, `DrawOverflowButtonBackground(ToolStripItemRenderEventArgs)`, `DrawSeparator(ToolStripSeparatorRenderEventArgs)`, `DrawSplitButton(ToolStripItemRenderEventArgs)`, `DrawStatusStripSizingGrip(ToolStripRenderEventArgs)`, `DrawToolStripBackground(ToolStripRenderEventArgs)`, `DrawToolStripBorder(ToolStripRenderEventArgs)`, `DrawToolStripStatusLabelBackground(ToolStripItemRenderEventArgs)`, `Initialize(ToolStrip)` (4), `InitializeItem(ToolStripItem)` (4), `Offset2X`, `Offset2Y`, `OnRenderArrow(ToolStripArrowRenderEventArgs)` (6), `OnRenderButtonBackground(ToolStripItemRenderEventArgs)` (3), `OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs)` (1), `OnRenderGrip(ToolStripGripRenderEventArgs)` (2), `OnRenderImageMargin(ToolStripRenderEventArgs)` (3), `OnRenderItemBackground(ToolStripItemRenderEventArgs)`, `OnRenderItemCheck(ToolStripItemImageRenderEventArgs)` (2), `OnRenderItemImage(ToolStripItemImageRenderEventArgs)` (1), `OnRenderItemText(ToolStripItemTextRenderEventArgs)` (3), `OnRenderLabelBackground(ToolStripItemRenderEventArgs)`, `OnRenderMenuItemBackground(ToolStripItemRenderEventArgs)` (5), `OnRenderOverflowButtonBackground(ToolStripItemRenderEventArgs)` (3), `OnRenderSeparator(ToolStripSeparatorRenderEventArgs)` (6), `OnRenderSplitButtonBackground(ToolStripItemRenderEventArgs)`, `OnRenderStatusStripSizingGrip(ToolStripRenderEventArgs)` (1), `OnRenderToolStripBackground(ToolStripRenderEventArgs)` (7), `OnRenderToolStripBorder(ToolStripRenderEventArgs)` (7), `OnRenderToolStripStatusLabelBackground(ToolStripItemRenderEventArgs)`, `RenderArrow`, `RenderButtonBackground`, `RenderDropDownButtonBackground`, `RenderGrip`, `RenderImageMargin`, `RenderItemBackground`, `RenderItemCheck`, `RenderItemImage`, `RenderItemText`, `RenderLabelBackground`, `RenderMenuItemBackground`, `RenderOverflowButtonBackground`, `RenderSeparator`, `RenderSplitButtonBackground`, `RenderStatusStripSizingGrip`, `RenderToolStripBackground`, `RenderToolStripBorder`, `RenderToolStripStatusLabelBackground`, `ScaleArrowOffsetsIfNeeded()`, `ScaleArrowOffsetsIfNeeded(int)`
 
 #### `ToolStripSeparator` (121)
 
@@ -7219,18 +7131,13 @@ mapped: → `System.EventHandler<ToolStripSeparatorRenderEventArgs>`
 
 #### `ToolStripSplitButton` (10)
 
-mapped: → `ToolStripSplitButton`; missing ones: ToolStrip, menus and their renderers (#761)
-
-Missing (5):
-
-- `OnButtonDoubleClick(EventArgs)`: NativeForms has a method of that name
-- `.ctor(string, Image)`, `.ctor(string, Image, EventHandler)`, `.ctor(string, Image, EventHandler, string)`, `.ctor(string, Image, params ToolStripItem[])`: NativeForms' constructors take other arguments
+mapped: → `ToolStripSplitButton`
 
 Rewritten (1):
 
 - `OnDefaultItemChanged(EventArgs)`: an override runs from the `DefaultItemChanged` event
 
-Mapped (19): `.ctor()` (5), `.ctor(Image)`, `.ctor(string)`, `AutoToolTip`, `ButtonBounds`, `ButtonClick` (2), `ButtonDoubleClick`, `ButtonPressed`, `ButtonSelected`, `DefaultItem`, `DefaultItemChanged`, `DropDownButtonBounds`, `DropDownButtonPressed`, `DropDownButtonSelected`, `DropDownButtonWidth`, `OnButtonClick(EventArgs)`, `PerformButtonClick()`, `ResetDropDownButtonWidth()`, `SplitterBounds`
+Mapped (24): `.ctor()` (5), `.ctor(Image)`, `.ctor(string)`, `.ctor(string, Image)`, `.ctor(string, Image, EventHandler)`, `.ctor(string, Image, EventHandler, string)`, `.ctor(string, Image, params ToolStripItem[])`, `AutoToolTip`, `ButtonBounds`, `ButtonClick` (2), `ButtonDoubleClick`, `ButtonPressed`, `ButtonSelected`, `DefaultItem`, `DefaultItemChanged`, `DropDownButtonBounds`, `DropDownButtonPressed`, `DropDownButtonSelected`, `DropDownButtonWidth`, `OnButtonClick(EventArgs)`, `OnButtonDoubleClick(EventArgs)`, `PerformButtonClick()`, `ResetDropDownButtonWidth()`, `SplitterBounds`
 
 #### `ToolStripSplitButton.ToolStripSplitButtonAccessibleObject`
 
@@ -7240,13 +7147,9 @@ Missing (1): every member
 
 #### `ToolStripStatusLabel` (28)
 
-mapped: → `ToolStripStatusLabel`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripStatusLabel`
 
-Missing (2):
-
-- `.ctor(string, Image)`, `.ctor(string, Image, EventHandler, string)`: NativeForms' constructors take other arguments
-
-Mapped (9): `.ctor()` (14), `.ctor(Image)`, `.ctor(string)`, `.ctor(string, Image, EventHandler)`, `Alignment`, `BorderSides`, `BorderStyle`, `LiveSetting`, `Spring` (3)
+Mapped (11): every member; used: `.ctor()` (14), `Spring` (3)
 
 #### `ToolStripStatusLabelBorderSides`
 
@@ -7262,17 +7165,7 @@ Mapped (1): every member
 
 #### `ToolStripTextBox` (6)
 
-mapped: → `ToolStripTextBox`; missing ones: ToolStrip, menus and their renderers (#761)
-
-Missing (8):
-
-- `GetCharFromPosition(Point)`, `GetCharIndexFromPosition(Point)`, `GetFirstCharIndexFromLine(int)`, `GetFirstCharIndexOfCurrentLine()`, `GetLineFromCharIndex(int)`, `GetPositionFromCharIndex(int)`
-- `.ctor(string)`: NativeForms' constructors take other arguments
-- `AutoCompleteCustomSource (set)`: an assignment: NativeForms has no setter
-
-Out of scope (1):
-
-- `.ctor(Control)`: hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply
+mapped: → `ToolStripTextBox`
 
 Rewritten (7):
 
@@ -7284,7 +7177,7 @@ Rewritten (7):
 - `OnReadOnlyChanged(EventArgs)`: an override runs from the `ReadOnlyChanged` event
 - `Lines`: translated: The lines are the text split at its line breaks, and joined with Environment.NewLine, as in WinForms.
 
-Mapped (40): `.ctor()` (3), `AcceptsReturn` (1), `AcceptsTab`, `AcceptsTabChanged`, `AppendText(string)`, `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `BorderStyle`, `BorderStyleChanged`, `CanUndo`, `CharacterCasing`, `Clear()`, `ClearUndo()`, `Copy()`, `Cut()`, `DeselectAll()`, `HideSelection`, `HideSelectionChanged`, `MaxLength`, `Modified`, `ModifiedChanged`, `Multiline`, `MultilineChanged`, `Paste()`, `ReadOnly`, `ReadOnlyChanged`, `ScrollToCaret()`, `Select(int, int)`, `SelectAll()`, `SelectedText`, `SelectionLength`, `SelectionStart`, `ShortcutsEnabled`, `TextBox`, `TextBoxTextAlign`, `TextBoxTextAlignChanged`, `TextLength`, `Undo()`, `WordWrap`
+Mapped (48): `.ctor()` (3), `.ctor(Control)`, `.ctor(string)`, `AcceptsReturn` (1), `AcceptsTab`, `AcceptsTabChanged`, `AppendText(string)`, `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `BorderStyle`, `BorderStyleChanged`, `CanUndo`, `CharacterCasing`, `Clear()`, `ClearUndo()`, `Copy()`, `Cut()`, `DeselectAll()`, `GetCharFromPosition(Point)`, `GetCharIndexFromPosition(Point)`, `GetFirstCharIndexFromLine(int)`, `GetFirstCharIndexOfCurrentLine()`, `GetLineFromCharIndex(int)`, `GetPositionFromCharIndex(int)`, `HideSelection`, `HideSelectionChanged`, `MaxLength`, `Modified`, `ModifiedChanged`, `Multiline`, `MultilineChanged`, `Paste()`, `ReadOnly`, `ReadOnlyChanged`, `ScrollToCaret()`, `Select(int, int)`, `SelectAll()`, `SelectedText`, `SelectionLength`, `SelectionStart`, `ShortcutsEnabled`, `TextBox`, `TextBoxTextAlign`, `TextBoxTextAlignChanged`, `TextLength`, `Undo()`, `WordWrap`
 
 #### `ToolStripTextDirection`
 
@@ -7294,12 +7187,7 @@ Mapped (4): every member
 
 #### `ToolTip` (51)
 
-mapped: → `ToolTip`; missing ones: Application, input and system services (#769)
-
-Missing (10):
-
-- `CanExtend(object)`, `RemoveAll()`, `Show(string, IWin32Window)`, `Show(string, IWin32Window, Point)` (2), `Show(string, IWin32Window, Point, int)`, `Show(string, IWin32Window, int)`, `Show(string, IWin32Window, int, int)`, `Show(string, IWin32Window, int, int, int)` (2), `StopTimer()`
-- `Hide(IWin32Window)` (2): NativeForms has it with other parameters
+mapped: → `ToolTip`
 
 Out of scope (1):
 
@@ -7310,7 +7198,7 @@ Rewritten (2):
 - `ShowAlways` (4): dropped: Tips always show, over an inactive form too, which is what ShowAlways = true asks for; the designer writes nothing for the default.
 - `.ctor(IContainer)` (23): in `InitializeComponent`: created, then added to the form's component container
 
-Mapped (20): `.ctor()` (2), `Active` (10), `AutoPopDelay` (4), `AutomaticDelay` (2), `BackColor`, `Draw`, `ForeColor`, `GetToolTip(Control)` (6), `InitialDelay` (3), `IsBalloon` (2), `OwnerDraw`, `Popup` (2), `ReshowDelay` (3), `SetToolTip(Control, string)` (48), `StripAmpersands`, `Tag`, `ToolTipIcon` (1), `ToolTipTitle` (4), `UseAnimation` (1), `UseFading` (1)
+Mapped (30): `.ctor()` (2), `Active` (10), `AutoPopDelay` (4), `AutomaticDelay` (2), `BackColor`, `CanExtend(object)`, `Draw`, `ForeColor`, `GetToolTip(Control)` (6), `Hide(IWin32Window)` (2), `InitialDelay` (3), `IsBalloon` (2), `OwnerDraw`, `Popup` (2), `RemoveAll()`, `ReshowDelay` (3), `SetToolTip(Control, string)` (48), `Show(string, IWin32Window)`, `Show(string, IWin32Window, Point)` (2), `Show(string, IWin32Window, Point, int)`, `Show(string, IWin32Window, int)`, `Show(string, IWin32Window, int, int)`, `Show(string, IWin32Window, int, int, int)` (2), `StopTimer()`, `StripAmpersands`, `Tag`, `ToolTipIcon` (1), `ToolTipTitle` (4), `UseAnimation` (1), `UseFading` (1)
 
 #### `ToolTipIcon` (9)
 
@@ -7322,21 +7210,22 @@ Mapped (4): every member; used: `Error` (1), `Info` (4), `Warning` (1)
 
 mapped: → `TrackBar`; missing ones: Remaining controls and types (#771)
 
-Missing (4):
+Missing (3):
 
-- `BeginInit()`, `EndInit()`, `ImeModeChanged`, `SetRange(int, int)`
+- `BeginInit()`, `EndInit()`, `SetRange(int, int)`
 
-Rewritten (1):
+Rewritten (2):
 
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 
 Mapped (29): `.ctor()` (3), `AutoSizeChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `Click`, `DoubleClick`, `FontChanged`, `ForeColorChanged`, `LargeChange`, `Maximum` (9), `Minimum` (8), `MouseClick`, `MouseDoubleClick`, `OnRightToLeftLayoutChanged(EventArgs)`, `OnScroll(EventArgs)`, `OnValueChanged(EventArgs)`, `Orientation` (3), `Padding`, `PaddingChanged`, `Paint`, `RightToLeftLayout` (1), `RightToLeftLayoutChanged`, `Scroll` (1), `SmallChange`, `TextChanged`, `TickFrequency` (2), `TickStyle` (6), `Value` (13), `ValueChanged` (4)
 
 #### `TrackBarRenderer`
 
-missing: no `TrackBarRenderer` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.TrackBarRenderer`
 
-Missing (15): every member
+Mapped (15): every member
 
 #### `TreeNode` (204)
 
@@ -7495,16 +7384,17 @@ Mapped (3): every member; used: `ThrowException` (1)
 
 mapped: → `UpDownBase`; missing ones: Remaining controls and types (#771)
 
-Missing (11):
+Missing (10):
 
-- `ChangingText`, `DockPadding`, `OnChanged(object, EventArgs)`, `OnTextBoxKeyDown(object, KeyEventArgs)`, `OnTextBoxKeyPress(object, KeyPressEventArgs)`, `OnTextBoxLostFocus(object, EventArgs)` (2), `OnTextBoxResize(object, EventArgs)`, `OnTextBoxTextChanged(object, EventArgs)`
+- `ChangingText`, `OnChanged(object, EventArgs)`, `OnTextBoxKeyDown(object, KeyEventArgs)`, `OnTextBoxKeyPress(object, KeyPressEventArgs)`, `OnTextBoxLostFocus(object, EventArgs)` (2), `OnTextBoxResize(object, EventArgs)`, `OnTextBoxTextChanged(object, EventArgs)`
 - `Select(int, int)`: NativeForms has it with other parameters
 - `.ctor()`: NativeForms' constructors are protected
 - `UserEdit (set)`: an assignment: NativeForms has no setter
 
-Rewritten (2):
+Rewritten (3):
 
 - `AutoScrollMargin`, `AutoScrollMinSize`: dropped: Only counts while AutoScroll is on, which WinForms hides on an up-down control: it does not scroll its own content.
+- `DockPadding`: dropped: WinForms hides DockPadding on an up-down control, which docks no children of its own; set Padding instead.
 
 Mapped (18): `AutoSizeChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BorderStyle`, `DownButton()`, `InterceptArrowKeys`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `PreferredHeight`, `ReadOnly`, `TextAlign` (1), `UpButton()`, `UpDownAlign`, `UpdateEditText()`, `UserEdit`, `ValidateEditText()`
 
@@ -7532,11 +7422,9 @@ Mapped (2): every member; used: `.ctor()` (3)
 
 #### `VScrollProperties`
 
-mapped: → `VScrollProperties`; missing ones: Control, form and layout members (#770)
+mapped: → `VScrollProperties`
 
-Missing (1):
-
-- `.ctor(ScrollableControl)`
+Mapped (1): every member
 
 #### `ValidationConstraints`
 
@@ -7577,20 +7465,17 @@ Missing (1): every member
 
 missing: no `WebBrowserBase` in NativeForms; missing ones: WebBrowser and the HTML document (#544)
 
-Missing (2):
-
-- `DrawToBitmap(Bitmap, Rectangle)`, `ImeModeChanged`
-
 Out of scope (6):
 
 - `ActiveXInstance`, `AttachInterfaces(object)`, `CreateSink()`, `CreateWebBrowserSiteBase()`, `DetachInterfaces()`, `DetachSink()`: ActiveX hosting through COM, Windows only; NativeForms hosts no ActiveX controls
 
-Rewritten (2):
+Rewritten (3):
 
 - `StyleChanged`: dropped: NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event.
+- `ImeModeChanged`: dropped: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
 - `ImeMode`: dropped: The platform's input method handles text entry; NativeForms has no per-control IME mode.
 
-Mapped (40): `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `ChangeUICues`, `Click`, `CursorChanged`, `DoubleClick`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `Enabled`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `MouseCaptureChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `MouseWheel`, `Paint`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `RightToLeftChanged`, `TextChanged`, `UseWaitCursor`
+Mapped (41): `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `ChangeUICues`, `Click`, `CursorChanged`, `DoubleClick`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `DrawToBitmap(Bitmap, Rectangle)`, `Enabled`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `MouseCaptureChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `MouseWheel`, `Paint`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `RightToLeftChanged`, `TextChanged`, `UseWaitCursor`
 
 #### `WebBrowserDocumentCompletedEventArgs`
 
@@ -7678,9 +7563,9 @@ Missing (2): every member
 
 #### `WindowsFormsSynchronizationContext`
 
-missing: no `WindowsFormsSynchronizationContext` in NativeForms; missing ones: Application, input and system services (#769)
+mapped: → `NativeFormsSynchronizationContext`
 
-Missing (4): every member
+Mapped (4): every member
 
 ### System.Windows.Forms.Automation
 
@@ -7812,26 +7697,23 @@ Out of scope (5):
 
 #### `ArrangedElementCollection`
 
-missing: no `ArrangedElementCollection` in NativeForms; missing ones: Control, form and layout members (#770)
+out of scope: the shared base of `Control.ControlCollection` and `ToolStripItemCollection`, which NativeForms keeps as two separate collections: declare the variable as either, whose members are all mapped
 
-Missing (2):
-
-- `IsReadOnly`
-- `CopyTo(Array, int)`: NativeForms has it only on `ToolStripItemCollection`
-
-Mapped (2): `Count` (16), `GetEnumerator()`
+Mapped (4): every member; used: `Count` (16)
 
 #### `LayoutEngine`
 
-missing: no `LayoutEngine` in NativeForms; missing ones: Control, form and layout members (#770)
+mapped: → `LayoutEngine`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `TableLayoutSettingsTypeConverter`
 
-missing: no `TableLayoutSettingsTypeConverter` in NativeForms; missing ones: Control, form and layout members (#770)
+out of scope: a TypeConverter for the Visual Studio property grid and the localizable designer's resources; the NativeForms designer edits a padding itself, and the import writes a table's serialized settings out as its counts and styles
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: a TypeConverter for the Visual Studio property grid and the localizable designer's resources; the NativeForms designer edits a padding itself, and the import writes a table's serialized settings out as its counts and styles
 
 ### System.Windows.Forms.PropertyGridInternal
 
@@ -7863,1394 +7745,1382 @@ Out of scope (7):
 
 #### `BackgroundType`
 
-missing: no `BackgroundType` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.BackgroundType`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `BooleanProperty`
 
-missing: no `BooleanProperty` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.BooleanProperty`
 
-Missing (13): every member
+Mapped (13): every member
 
 #### `BorderType`
 
-missing: no `BorderType` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.BorderType`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `CheckBoxState`
 
-missing: no `CheckBoxState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.CheckBoxState`
 
-Missing (12): every member
+Mapped (12): every member
 
 #### `ColorProperty`
 
-missing: no `ColorProperty` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.ColorProperty`
 
-Missing (23): every member
+Mapped (23): every member
 
 #### `ComboBoxState`
 
-missing: no `ComboBoxState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.ComboBoxState`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `ContentAlignment`
 
-missing: no `ContentAlignment` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.ContentAlignment`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `EdgeEffects`
 
-missing: no `EdgeEffects` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.EdgeEffects`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `EdgeStyle`
 
-missing: no `EdgeStyle` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.EdgeStyle`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `Edges`
 
-missing: no `Edges` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.Edges`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `EnumProperty`
 
-missing: no `EnumProperty` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.EnumProperty`
 
-Missing (15): every member
+Mapped (15): every member
 
 #### `FilenameProperty`
 
-missing: no `FilenameProperty` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.FilenameProperty`
 
-Missing (8): every member
+Mapped (8): every member
 
 #### `FillType`
 
-missing: no `FillType` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.FillType`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `FontProperty`
 
-missing: no `FontProperty` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.FontProperty`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `GlyphFontSizingType`
 
-missing: no `GlyphFontSizingType` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.GlyphFontSizingType`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `GlyphType`
 
-missing: no `GlyphType` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.GlyphType`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `GroupBoxState`
 
-missing: no `GroupBoxState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.GroupBoxState`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `HitTestCode`
 
-missing: no `HitTestCode` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.HitTestCode`
 
-Missing (10): every member
+Mapped (10): every member
 
 #### `HitTestOptions`
 
-missing: no `HitTestOptions` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.HitTestOptions`
 
-Missing (10): every member
+Mapped (10): every member
 
 #### `HorizontalAlign`
 
-missing: no `HorizontalAlign` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.HorizontalAlign`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `IconEffect`
 
-missing: no `IconEffect` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.IconEffect`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `ImageOrientation`
 
-missing: no `ImageOrientation` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.ImageOrientation`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `ImageSelectType`
 
-missing: no `ImageSelectType` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.ImageSelectType`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `IntegerProperty`
 
-missing: no `IntegerProperty` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.IntegerProperty`
 
-Missing (24): every member
+Mapped (24): every member
 
 #### `MarginProperty`
 
-missing: no `MarginProperty` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.MarginProperty`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `OffsetType`
 
-missing: no `OffsetType` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.OffsetType`
 
-Missing (14): every member
+Mapped (14): every member
 
 #### `PointProperty`
 
-missing: no `PointProperty` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.PointProperty`
 
-Missing (8): every member
+Mapped (8): every member
 
 #### `PushButtonState`
 
-missing: no `PushButtonState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.PushButtonState`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `RadioButtonState`
 
-missing: no `RadioButtonState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.RadioButtonState`
 
-Missing (8): every member
+Mapped (8): every member
 
 #### `ScrollBarArrowButtonState`
 
-missing: no `ScrollBarArrowButtonState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.ScrollBarArrowButtonState`
 
-Missing (16): every member
+Mapped (16): every member
 
 #### `ScrollBarSizeBoxState`
 
-missing: no `ScrollBarSizeBoxState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.ScrollBarSizeBoxState`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `ScrollBarState`
 
-missing: no `ScrollBarState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.ScrollBarState`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `SizingType`
 
-missing: no `SizingType` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.SizingType`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `StringProperty`
 
-missing: no `StringProperty` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.StringProperty`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `TabItemState`
 
-missing: no `TabItemState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.TabItemState`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `TextBoxState`
 
-missing: no `TextBoxState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.TextBoxState`
 
-Missing (6): every member
+Mapped (6): every member
 
 #### `TextMetrics`
 
-missing: no `TextMetrics` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.TextMetrics`
 
-Missing (20): every member
+Mapped (20): every member
 
 #### `TextMetricsCharacterSet`
 
-missing: no `TextMetricsCharacterSet` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.TextMetricsCharacterSet`
 
-Missing (19): every member
+Mapped (19): every member
 
 #### `TextMetricsPitchAndFamilyValues`
 
-missing: no `TextMetricsPitchAndFamilyValues` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.TextMetricsPitchAndFamilyValues`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `TextShadowType`
 
-missing: no `TextShadowType` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.TextShadowType`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `ThemeSizeType`
 
-missing: no `ThemeSizeType` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.ThemeSizeType`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `ToolBarState`
 
-missing: no `ToolBarState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.ToolBarState`
 
-Missing (6): every member
+Mapped (6): every member
 
 #### `TrackBarThumbState`
 
-missing: no `TrackBarThumbState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.TrackBarThumbState`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `TrueSizeScalingType`
 
-missing: no `TrueSizeScalingType` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.TrueSizeScalingType`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VerticalAlignment`
 
-missing: no `VerticalAlignment` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VerticalAlignment`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement` (16)
 
-missing: no `VisualStyleElement` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement`
 
-Missing (4): every member; used: `CreateElement(string, int, int)` (4)
+Mapped (4): every member; used: `CreateElement(string, int, int)` (4)
 
 #### `VisualStyleElement.Button`
 
-mapped: → `Button`
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Button`
 
 #### `VisualStyleElement.Button.CheckBox`
 
-mapped: → `CheckBox`; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Button.CheckBox`
 
-Missing (12):
-
-- `CheckedDisabled`, `CheckedHot`, `CheckedNormal`, `CheckedPressed`, `MixedDisabled`, `MixedHot`, `MixedNormal`, `MixedPressed`, `UncheckedDisabled`, `UncheckedHot`, `UncheckedNormal`, `UncheckedPressed`
+Mapped (12): every member
 
 #### `VisualStyleElement.Button.GroupBox`
 
-mapped: → `GroupBox`; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Button.GroupBox`
 
-Missing (2):
-
-- `Disabled`, `Normal`
+Mapped (2): every member
 
 #### `VisualStyleElement.Button.PushButton`
 
-missing: no `PushButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Button.PushButton`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `VisualStyleElement.Button.RadioButton`
 
-mapped: → `RadioButton`; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Button.RadioButton`
 
-Missing (8):
-
-- `CheckedDisabled`, `CheckedHot`, `CheckedNormal`, `CheckedPressed`, `UncheckedDisabled`, `UncheckedHot`, `UncheckedNormal`, `UncheckedPressed`
+Mapped (8): every member
 
 #### `VisualStyleElement.Button.UserButton`
 
-missing: no `UserButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Button.UserButton`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ComboBox`
 
-mapped: → `ComboBox`
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ComboBox`
 
 #### `VisualStyleElement.ComboBox.DropDownButton`
 
-mapped: → `DropDownButton`; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ComboBox.DropDownButton`
 
-Missing (4):
-
-- `Disabled`, `Hot`, `Normal`, `Pressed`
+Mapped (4): every member
 
 #### `VisualStyleElement.ExplorerBar`
 
-missing: no `ExplorerBar` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar`
 
 #### `VisualStyleElement.ExplorerBar.HeaderBackground`
 
-missing: no `HeaderBackground` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.HeaderBackground`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ExplorerBar.HeaderClose`
 
-missing: no `HeaderClose` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.HeaderClose`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.ExplorerBar.HeaderPin`
 
-missing: no `HeaderPin` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.HeaderPin`
 
-Missing (6): every member
+Mapped (6): every member
 
 #### `VisualStyleElement.ExplorerBar.IEBarMenu`
 
-missing: no `IEBarMenu` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.IEBarMenu`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.ExplorerBar.NormalGroupBackground`
 
-missing: no `NormalGroupBackground` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.NormalGroupBackground`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ExplorerBar.NormalGroupCollapse`
 
-missing: no `NormalGroupCollapse` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.NormalGroupCollapse`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.ExplorerBar.NormalGroupExpand`
 
-missing: no `NormalGroupExpand` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.NormalGroupExpand`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.ExplorerBar.NormalGroupHead`
 
-missing: no `NormalGroupHead` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.NormalGroupHead`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ExplorerBar.SpecialGroupBackground`
 
-missing: no `SpecialGroupBackground` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.SpecialGroupBackground`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ExplorerBar.SpecialGroupCollapse`
 
-missing: no `SpecialGroupCollapse` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.SpecialGroupCollapse`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.ExplorerBar.SpecialGroupExpand`
 
-missing: no `SpecialGroupExpand` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.SpecialGroupExpand`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.ExplorerBar.SpecialGroupHead`
 
-missing: no `SpecialGroupHead` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ExplorerBar.SpecialGroupHead`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Header`
 
-missing: no `Header` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Header`
 
 #### `VisualStyleElement.Header.Item`
 
-missing: no `Item` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Header.Item`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.Header.ItemLeft`
 
-missing: no `ItemLeft` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Header.ItemLeft`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.Header.ItemRight`
 
-missing: no `ItemRight` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Header.ItemRight`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.Header.SortArrow`
 
-missing: no `SortArrow` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Header.SortArrow`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `VisualStyleElement.ListView`
 
-mapped: → `ListView`
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ListView`
 
 #### `VisualStyleElement.ListView.Detail`
 
-missing: no `Detail` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ListView.Detail`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ListView.EmptyText`
 
-missing: no `EmptyText` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ListView.EmptyText`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ListView.Group`
 
-missing: no `Group` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ListView.Group`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ListView.Item`
 
-missing: no `Item` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ListView.Item`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `VisualStyleElement.ListView.SortedDetail`
 
-missing: no `SortedDetail` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ListView.SortedDetail`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Menu`
 
-missing: no `Menu` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Menu`
 
 #### `VisualStyleElement.Menu.BarDropDown`
 
-missing: no `BarDropDown` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Menu.BarDropDown`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Menu.BarItem`
 
-missing: no `BarItem` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Menu.BarItem`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Menu.Chevron`
 
-missing: no `Chevron` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Menu.Chevron`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Menu.DropDown`
 
-missing: no `DropDown` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Menu.DropDown`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Menu.Item`
 
-missing: no `Item` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Menu.Item`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.Menu.Separator`
 
-missing: no `Separator` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Menu.Separator`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.MenuBand`
 
-missing: no `MenuBand` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.MenuBand`
 
 #### `VisualStyleElement.MenuBand.NewApplicationButton`
 
-missing: no `NewApplicationButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.MenuBand.NewApplicationButton`
 
-Missing (6): every member
+Mapped (6): every member
 
 #### `VisualStyleElement.MenuBand.Separator`
 
-missing: no `Separator` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.MenuBand.Separator`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Page`
 
-missing: no `Page` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Page`
 
 #### `VisualStyleElement.Page.Down`
 
-missing: no `Down` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Page.Down`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Page.DownHorizontal`
 
-missing: no `DownHorizontal` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Page.DownHorizontal`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Page.Up`
 
-missing: no `Up` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Page.Up`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Page.UpHorizontal`
 
-missing: no `UpHorizontal` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Page.UpHorizontal`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.ProgressBar`
 
-mapped: → `ProgressBar`
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ProgressBar`
 
 #### `VisualStyleElement.ProgressBar.Bar`
 
-missing: no `Bar` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ProgressBar.Bar`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ProgressBar.BarVertical`
 
-missing: no `BarVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ProgressBar.BarVertical`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ProgressBar.Chunk`
 
-missing: no `Chunk` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ProgressBar.Chunk`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ProgressBar.ChunkVertical`
 
-missing: no `ChunkVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ProgressBar.ChunkVertical`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Rebar`
 
-missing: no `Rebar` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Rebar`
 
 #### `VisualStyleElement.Rebar.Band`
 
-missing: no `Band` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Rebar.Band`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Rebar.Chevron`
 
-missing: no `Chevron` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Rebar.Chevron`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.Rebar.ChevronVertical`
 
-missing: no `ChevronVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Rebar.ChevronVertical`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.Rebar.Gripper`
 
-missing: no `Gripper` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Rebar.Gripper`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Rebar.GripperVertical`
 
-missing: no `GripperVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Rebar.GripperVertical`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ScrollBar`
 
-mapped: → `ScrollBar`
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ScrollBar`
 
 #### `VisualStyleElement.ScrollBar.ArrowButton`
 
-missing: no `ArrowButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ScrollBar.ArrowButton`
 
-Missing (16): every member
+Mapped (16): every member
 
 #### `VisualStyleElement.ScrollBar.GripperHorizontal`
 
-missing: no `GripperHorizontal` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ScrollBar.GripperHorizontal`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ScrollBar.GripperVertical`
 
-missing: no `GripperVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ScrollBar.GripperVertical`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ScrollBar.LeftTrackHorizontal`
 
-missing: no `LeftTrackHorizontal` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ScrollBar.LeftTrackHorizontal`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.ScrollBar.LowerTrackVertical`
 
-missing: no `LowerTrackVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ScrollBar.LowerTrackVertical`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.ScrollBar.RightTrackHorizontal`
 
-missing: no `RightTrackHorizontal` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ScrollBar.RightTrackHorizontal`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.ScrollBar.SizeBox`
 
-missing: no `SizeBox` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ScrollBar.SizeBox`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `VisualStyleElement.ScrollBar.ThumbButtonHorizontal`
 
-missing: no `ThumbButtonHorizontal` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ScrollBar.ThumbButtonHorizontal`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.ScrollBar.ThumbButtonVertical`
 
-missing: no `ThumbButtonVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ScrollBar.ThumbButtonVertical`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.ScrollBar.UpperTrackVertical`
 
-missing: no `UpperTrackVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ScrollBar.UpperTrackVertical`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Spin`
 
-missing: no `Spin` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Spin`
 
 #### `VisualStyleElement.Spin.Down`
 
-missing: no `Down` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Spin.Down`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Spin.DownHorizontal`
 
-missing: no `DownHorizontal` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Spin.DownHorizontal`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Spin.Up`
 
-missing: no `Up` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Spin.Up`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Spin.UpHorizontal`
 
-missing: no `UpHorizontal` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Spin.UpHorizontal`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.StartPanel`
 
-missing: no `StartPanel` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel`
 
 #### `VisualStyleElement.StartPanel.LogOff`
 
-missing: no `LogOff` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel.LogOff`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.StartPanel.LogOffButtons`
 
-missing: no `LogOffButtons` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel.LogOffButtons`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.StartPanel.MorePrograms`
 
-missing: no `MorePrograms` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel.MorePrograms`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.StartPanel.MoreProgramsArrow`
 
-missing: no `MoreProgramsArrow` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel.MoreProgramsArrow`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.StartPanel.PlaceList`
 
-missing: no `PlaceList` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel.PlaceList`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.StartPanel.PlaceListSeparator`
 
-missing: no `PlaceListSeparator` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel.PlaceListSeparator`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.StartPanel.Preview`
 
-missing: no `Preview` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel.Preview`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.StartPanel.ProgList`
 
-missing: no `ProgList` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel.ProgList`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.StartPanel.ProgListSeparator`
 
-missing: no `ProgListSeparator` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel.ProgListSeparator`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.StartPanel.UserPane`
 
-missing: no `UserPane` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel.UserPane`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.StartPanel.UserPicture`
 
-missing: no `UserPicture` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.StartPanel.UserPicture`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Status`
 
-missing: no `Status` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Status`
 
 #### `VisualStyleElement.Status.Bar`
 
-missing: no `Bar` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Status.Bar`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Status.Gripper`
 
-missing: no `Gripper` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Status.Gripper`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Status.GripperPane`
 
-missing: no `GripperPane` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Status.GripperPane`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Status.Pane`
 
-missing: no `Pane` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Status.Pane`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Tab`
 
-missing: no `Tab` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Tab`
 
 #### `VisualStyleElement.Tab.Body`
 
-missing: no `Body` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Tab.Body`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Tab.Pane`
 
-missing: no `Pane` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Tab.Pane`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Tab.TabItem`
 
-missing: no `TabItem` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Tab.TabItem`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Tab.TabItemBothEdges`
 
-missing: no `TabItemBothEdges` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Tab.TabItemBothEdges`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Tab.TabItemLeftEdge`
 
-missing: no `TabItemLeftEdge` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Tab.TabItemLeftEdge`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Tab.TabItemRightEdge`
 
-missing: no `TabItemRightEdge` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Tab.TabItemRightEdge`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Tab.TopTabItem`
 
-missing: no `TopTabItem` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Tab.TopTabItem`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Tab.TopTabItemBothEdges`
 
-missing: no `TopTabItemBothEdges` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Tab.TopTabItemBothEdges`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Tab.TopTabItemLeftEdge`
 
-missing: no `TopTabItemLeftEdge` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Tab.TopTabItemLeftEdge`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Tab.TopTabItemRightEdge`
 
-missing: no `TopTabItemRightEdge` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Tab.TopTabItemRightEdge`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.TaskBand`
 
-missing: no `TaskBand` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TaskBand`
 
 #### `VisualStyleElement.TaskBand.FlashButton`
 
-missing: no `FlashButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TaskBand.FlashButton`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TaskBand.FlashButtonGroupMenu`
 
-missing: no `FlashButtonGroupMenu` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TaskBand.FlashButtonGroupMenu`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TaskBand.GroupCount`
 
-missing: no `GroupCount` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TaskBand.GroupCount`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Taskbar`
 
-missing: no `Taskbar` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Taskbar`
 
 #### `VisualStyleElement.Taskbar.BackgroundBottom`
 
-missing: no `BackgroundBottom` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Taskbar.BackgroundBottom`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Taskbar.BackgroundLeft`
 
-missing: no `BackgroundLeft` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Taskbar.BackgroundLeft`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Taskbar.BackgroundRight`
 
-missing: no `BackgroundRight` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Taskbar.BackgroundRight`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Taskbar.BackgroundTop`
 
-missing: no `BackgroundTop` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Taskbar.BackgroundTop`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Taskbar.SizingBarBottom`
 
-missing: no `SizingBarBottom` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Taskbar.SizingBarBottom`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Taskbar.SizingBarLeft`
 
-missing: no `SizingBarLeft` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Taskbar.SizingBarLeft`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Taskbar.SizingBarRight`
 
-missing: no `SizingBarRight` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Taskbar.SizingBarRight`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Taskbar.SizingBarTop`
 
-missing: no `SizingBarTop` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Taskbar.SizingBarTop`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TaskbarClock`
 
-missing: no `TaskbarClock` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TaskbarClock`
 
 #### `VisualStyleElement.TaskbarClock.Time`
 
-missing: no `Time` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TaskbarClock.Time`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TextBox`
 
-mapped: → `TextBox`
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TextBox`
 
 #### `VisualStyleElement.TextBox.Caret`
 
-missing: no `Caret` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TextBox.Caret`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TextBox.TextEdit`
 
-mapped: → `TextEdit`; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TextBox.TextEdit`
 
-Missing (7):
-
-- `Assist`, `Disabled`, `Focused`, `Hot`, `Normal`, `ReadOnly`, `Selected`
+Mapped (7): every member
 
 #### `VisualStyleElement.ToolBar`
 
-missing: no `ToolBar` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolBar`
 
 #### `VisualStyleElement.ToolBar.Button`
 
-mapped: → `Button`; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolBar.Button`
 
-Missing (6):
-
-- `Checked`, `Disabled`, `Hot`, `HotChecked`, `Normal`, `Pressed`
+Mapped (6): every member
 
 #### `VisualStyleElement.ToolBar.DropDownButton`
 
-mapped: → `DropDownButton`; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolBar.DropDownButton`
 
-Missing (6):
-
-- `Checked`, `Disabled`, `Hot`, `HotChecked`, `Normal`, `Pressed`
+Mapped (6): every member
 
 #### `VisualStyleElement.ToolBar.SeparatorHorizontal`
 
-missing: no `SeparatorHorizontal` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolBar.SeparatorHorizontal`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ToolBar.SeparatorVertical`
 
-missing: no `SeparatorVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolBar.SeparatorVertical`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ToolBar.SplitButton`
 
-mapped: → `SplitButton`; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolBar.SplitButton`
 
-Missing (6):
-
-- `Checked`, `Disabled`, `Hot`, `HotChecked`, `Normal`, `Pressed`
+Mapped (6): every member
 
 #### `VisualStyleElement.ToolBar.SplitButtonDropDown`
 
-missing: no `SplitButtonDropDown` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolBar.SplitButtonDropDown`
 
-Missing (6): every member
+Mapped (6): every member
 
 #### `VisualStyleElement.ToolTip`
 
-mapped: → `ToolTip`
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolTip`
 
 #### `VisualStyleElement.ToolTip.Balloon`
 
-missing: no `Balloon` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolTip.Balloon`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `VisualStyleElement.ToolTip.BalloonTitle`
 
-missing: no `BalloonTitle` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolTip.BalloonTitle`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.ToolTip.Close`
 
-missing: no `Close` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolTip.Close`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.ToolTip.Standard`
 
-missing: no `Standard` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolTip.Standard`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `VisualStyleElement.ToolTip.StandardTitle`
 
-missing: no `StandardTitle` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.ToolTip.StandardTitle`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TrackBar`
 
-mapped: → `TrackBar`
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrackBar`
 
 #### `VisualStyleElement.TrackBar.Thumb`
 
-missing: no `Thumb` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrackBar.Thumb`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `VisualStyleElement.TrackBar.ThumbBottom`
 
-missing: no `ThumbBottom` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrackBar.ThumbBottom`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `VisualStyleElement.TrackBar.ThumbLeft`
 
-missing: no `ThumbLeft` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrackBar.ThumbLeft`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `VisualStyleElement.TrackBar.ThumbRight`
 
-missing: no `ThumbRight` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrackBar.ThumbRight`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `VisualStyleElement.TrackBar.ThumbTop`
 
-missing: no `ThumbTop` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrackBar.ThumbTop`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `VisualStyleElement.TrackBar.ThumbVertical`
 
-missing: no `ThumbVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrackBar.ThumbVertical`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `VisualStyleElement.TrackBar.Ticks`
 
-missing: no `Ticks` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrackBar.Ticks`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TrackBar.TicksVertical`
 
-missing: no `TicksVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrackBar.TicksVertical`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TrackBar.Track`
 
-missing: no `Track` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrackBar.Track`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TrackBar.TrackVertical`
 
-missing: no `TrackVertical` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrackBar.TrackVertical`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TrayNotify`
 
-missing: no `TrayNotify` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrayNotify`
 
 #### `VisualStyleElement.TrayNotify.AnimateBackground`
 
-missing: no `AnimateBackground` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrayNotify.AnimateBackground`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TrayNotify.Background`
 
-missing: no `Background` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TrayNotify.Background`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TreeView`
 
-mapped: → `TreeView`
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TreeView`
 
 #### `VisualStyleElement.TreeView.Branch`
 
-missing: no `Branch` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TreeView.Branch`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.TreeView.Glyph`
 
-missing: no `Glyph` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TreeView.Glyph`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `VisualStyleElement.TreeView.Item`
 
-missing: no `Item` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.TreeView.Item`
 
-Missing (5): every member
+Mapped (5): every member
 
 #### `VisualStyleElement.Window` (2)
 
-missing: no `Window` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window`
 
 #### `VisualStyleElement.Window.Caption` (2)
 
-missing: no `Caption` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.Caption`
 
-Missing (3): every member; used: `Active` (2)
+Mapped (3): every member; used: `Active` (2)
 
 #### `VisualStyleElement.Window.CaptionSizingTemplate`
 
-missing: no `CaptionSizingTemplate` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.CaptionSizingTemplate`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Window.CloseButton`
 
-missing: no `CloseButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.CloseButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.Dialog`
 
-missing: no `Dialog` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.Dialog`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Window.FrameBottom`
 
-missing: no `FrameBottom` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.FrameBottom`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `VisualStyleElement.Window.FrameBottomSizingTemplate`
 
-missing: no `FrameBottomSizingTemplate` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.FrameBottomSizingTemplate`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Window.FrameLeft`
 
-missing: no `FrameLeft` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.FrameLeft`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `VisualStyleElement.Window.FrameLeftSizingTemplate`
 
-missing: no `FrameLeftSizingTemplate` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.FrameLeftSizingTemplate`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Window.FrameRight`
 
-missing: no `FrameRight` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.FrameRight`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `VisualStyleElement.Window.FrameRightSizingTemplate`
 
-missing: no `FrameRightSizingTemplate` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.FrameRightSizingTemplate`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Window.HelpButton`
 
-missing: no `HelpButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.HelpButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.HorizontalScroll`
 
-missing: no `HorizontalScroll` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.HorizontalScroll`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.HorizontalThumb`
 
-missing: no `HorizontalThumb` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.HorizontalThumb`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.MaxButton`
 
-missing: no `MaxButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.MaxButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.MaxCaption`
 
-missing: no `MaxCaption` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.MaxCaption`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.Window.MdiCloseButton`
 
-missing: no `MdiCloseButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.MdiCloseButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.MdiHelpButton`
 
-missing: no `MdiHelpButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.MdiHelpButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.MdiMinButton`
 
-missing: no `MdiMinButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.MdiMinButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.MdiRestoreButton`
 
-missing: no `MdiRestoreButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.MdiRestoreButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.MdiSysButton`
 
-missing: no `MdiSysButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.MdiSysButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.MinButton`
 
-missing: no `MinButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.MinButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.MinCaption`
 
-missing: no `MinCaption` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.MinCaption`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.Window.RestoreButton`
 
-missing: no `RestoreButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.RestoreButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.SmallCaption`
 
-missing: no `SmallCaption` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SmallCaption`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.Window.SmallCaptionSizingTemplate`
 
-missing: no `SmallCaptionSizingTemplate` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SmallCaptionSizingTemplate`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Window.SmallCloseButton`
 
-missing: no `SmallCloseButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SmallCloseButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.SmallFrameBottom`
 
-missing: no `SmallFrameBottom` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SmallFrameBottom`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `VisualStyleElement.Window.SmallFrameBottomSizingTemplate`
 
-missing: no `SmallFrameBottomSizingTemplate` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SmallFrameBottomSizingTemplate`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Window.SmallFrameLeft`
 
-missing: no `SmallFrameLeft` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SmallFrameLeft`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `VisualStyleElement.Window.SmallFrameLeftSizingTemplate`
 
-missing: no `SmallFrameLeftSizingTemplate` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SmallFrameLeftSizingTemplate`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Window.SmallFrameRight`
 
-missing: no `SmallFrameRight` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SmallFrameRight`
 
-Missing (2): every member
+Mapped (2): every member
 
 #### `VisualStyleElement.Window.SmallFrameRightSizingTemplate`
 
-missing: no `SmallFrameRightSizingTemplate` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SmallFrameRightSizingTemplate`
 
-Missing (1): every member
+Mapped (1): every member
 
 #### `VisualStyleElement.Window.SmallMaxCaption`
 
-missing: no `SmallMaxCaption` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SmallMaxCaption`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.Window.SmallMinCaption`
 
-missing: no `SmallMinCaption` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SmallMinCaption`
 
-Missing (3): every member
+Mapped (3): every member
 
 #### `VisualStyleElement.Window.SysButton`
 
-missing: no `SysButton` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.SysButton`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.VerticalScroll`
 
-missing: no `VerticalScroll` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.VerticalScroll`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleElement.Window.VerticalThumb`
 
-missing: no `VerticalThumb` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleElement.Window.VerticalThumb`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `VisualStyleInformation`
 
-missing: no `VisualStyleInformation` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleInformation`
 
-Missing (15): every member
+Mapped (15): every member
 
 #### `VisualStyleRenderer` (9)
 
-missing: no `VisualStyleRenderer` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleRenderer`
 
-Missing (41): every member; used: `.ctor(VisualStyleElement)` (4), `DrawBackground(IDeviceContext, Rectangle, Rectangle)` (1), `DrawText(IDeviceContext, Rectangle, string, bool, TextFormatFlags)` (1), `GetTextExtent(IDeviceContext, Rectangle, string, TextFormatFlags)` (1), `Handle` (2), `IsSupported` (1)
+Out of scope (1):
+
+- `Handle` (2): Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
+
+Mapped (40): `.ctor(VisualStyleElement)` (4), `.ctor(string, int, int)`, `Class`, `DrawBackground(IDeviceContext, Rectangle)`, `DrawBackground(IDeviceContext, Rectangle, Rectangle)` (1), `DrawEdge(IDeviceContext, Rectangle, Edges, EdgeStyle, EdgeEffects)`, `DrawImage(Graphics, Rectangle, Image)`, `DrawImage(Graphics, Rectangle, ImageList, int)`, `DrawParentBackground(IDeviceContext, Rectangle, Control)`, `DrawText(IDeviceContext, Rectangle, string)`, `DrawText(IDeviceContext, Rectangle, string, bool)`, `DrawText(IDeviceContext, Rectangle, string, bool, TextFormatFlags)` (1), `GetBackgroundContentRectangle(IDeviceContext, Rectangle)`, `GetBackgroundExtent(IDeviceContext, Rectangle)`, `GetBackgroundRegion(IDeviceContext, Rectangle)`, `GetBoolean(BooleanProperty)`, `GetColor(ColorProperty)`, `GetEnumValue(EnumProperty)`, `GetFilename(FilenameProperty)`, `GetFont(IDeviceContext, FontProperty)`, `GetInteger(IntegerProperty)`, `GetMargins(IDeviceContext, MarginProperty)`, `GetPartSize(IDeviceContext, Rectangle, ThemeSizeType)`, `GetPartSize(IDeviceContext, ThemeSizeType)`, `GetPoint(PointProperty)`, `GetString(StringProperty)`, `GetTextExtent(IDeviceContext, Rectangle, string, TextFormatFlags)` (1), `GetTextExtent(IDeviceContext, string, TextFormatFlags)`, `GetTextMetrics(IDeviceContext)`, `HitTestBackground(Graphics, Rectangle, Region, Point, HitTestOptions)`, `HitTestBackground(IDeviceContext, Rectangle, Point, HitTestOptions)`, `HitTestBackground(IDeviceContext, Rectangle, nint, Point, HitTestOptions)`, `IsBackgroundPartiallyTransparent()`, `IsElementDefined(VisualStyleElement)`, `IsSupported` (1), `LastHResult`, `Part`, `SetParameters(VisualStyleElement)`, `SetParameters(string, int, int)`, `State`
 
 #### `VisualStyleState`
 
-missing: no `VisualStyleState` in NativeForms; missing ones: Visual styles and control renderers (#763)
+mapped: → `WinForms.Drawing.VisualStyles.VisualStyleState`
 
-Missing (4): every member
+Mapped (4): every member

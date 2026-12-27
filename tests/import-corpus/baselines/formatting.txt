@@ -18,6 +18,7 @@ Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
 Form1.Designer.cs | Form.ClientSize | Same | 1
 Form1.Designer.cs | Form.Load | Same | 1
 Form1.Designer.cs | Form.Name | Same | 1
+Form1.Designer.cs | Form.StartPosition | Convert | 1
 Form1.Designer.cs | Form.Text | Same | 1
 Form1.Designer.cs | Label.AutoSize | Same | 4
 Form1.Designer.cs | Label.Location | Same | 4
@@ -139,6 +140,7 @@ Form1.Designer.cs | this.ResultLabel.Size | Mapped | 1
 Form1.Designer.cs | this.ResultLabel.TabIndex | Mapped | 1
 Form1.Designer.cs | this.ResultLabel.Text | Mapped | 1
 Form1.Designer.cs | this.ResumeLayout | Mapped | 1
+Form1.Designer.cs | this.StartPosition | Mapped | 1
 Form1.Designer.cs | this.StatusBar | Mapped | 1
 Form1.Designer.cs | this.StatusBar.Dock | Mapped | 1
 Form1.Designer.cs | this.StatusBar.Location | Mapped | 1

@@ -10,6 +10,7 @@ AnchorLayoutTests.Designer.cs | Form.AutoScaleDimensions | Same | 1
 AnchorLayoutTests.Designer.cs | Form.AutoScaleMode | Convert | 1
 AnchorLayoutTests.Designer.cs | Form.ClientSize | Same | 1
 AnchorLayoutTests.Designer.cs | Form.Name | Same | 1
+AnchorLayoutTests.Designer.cs | Form.StartPosition | Convert | 1
 AnchorLayoutTests.Designer.cs | Form.Text | Same | 1
 AnchorLayoutTests.Designer.cs | button1.UseVisualStyleBackColor | Adjusted | 1
 AnchorLayoutTests.Designer.cs | button2.UseVisualStyleBackColor | Adjusted | 1
@@ -30,6 +31,7 @@ AnchorLayoutTests.Designer.cs | this.Controls.Add | Mapped | 9
 AnchorLayoutTests.Designer.cs | this.Name | Mapped | 1
 AnchorLayoutTests.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 AnchorLayoutTests.Designer.cs | this.ResumeLayout | Mapped | 1
+AnchorLayoutTests.Designer.cs | this.StartPosition | Mapped | 1
 AnchorLayoutTests.Designer.cs | this.SuspendLayout | Mapped | 1
 AnchorLayoutTests.Designer.cs | this.Text | Mapped | 1
 AnchorLayoutTests.Designer.cs | this.button1 | Mapped | 1
@@ -100,6 +102,7 @@ Buttons.Designer.cs | Form.AutoScaleDimensions | Same | 1
 Buttons.Designer.cs | Form.AutoScaleMode | Convert | 1
 Buttons.Designer.cs | Form.ClientSize | Same | 1
 Buttons.Designer.cs | Form.Name | Same | 1
+Buttons.Designer.cs | Form.StartPosition | Convert | 1
 Buttons.Designer.cs | Form.Text | Same | 1
 Buttons.Designer.cs | ToolTip.IsBalloon | Same | 1
 Buttons.Designer.cs | component | ToolTip | 1
@@ -110,6 +113,7 @@ Buttons.Designer.cs | this.AutoScaleMode | Mapped | 1
 Buttons.Designer.cs | this.ClientSize | Mapped | 1
 Buttons.Designer.cs | this.Name | Mapped | 1
 Buttons.Designer.cs | this.ResumeLayout | Mapped | 1
+Buttons.Designer.cs | this.StartPosition | Mapped | 1
 Buttons.Designer.cs | this.SuspendLayout | Mapped | 1
 Buttons.Designer.cs | this.Text | Mapped | 1
 Buttons.Designer.cs | this.components | Mapped | 1
@@ -153,6 +157,7 @@ Calendar.Designer.cs | Form.AutoScaleMode | Convert | 1
 Calendar.Designer.cs | Form.ClientSize | Same | 1
 Calendar.Designer.cs | Form.MinimumSize | Same | 1
 Calendar.Designer.cs | Form.Name | Same | 1
+Calendar.Designer.cs | Form.StartPosition | Convert | 1
 Calendar.Designer.cs | Form.Text | Same | 1
 Calendar.Designer.cs | Label.Anchor | Convert | 4
 Calendar.Designer.cs | Label.AutoSize | Same | 5
@@ -196,6 +201,7 @@ Calendar.Designer.cs | this.Name | Mapped | 1
 Calendar.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Calendar.Designer.cs | this.PerformLayout | Mapped | 1
 Calendar.Designer.cs | this.ResumeLayout | Mapped | 1
+Calendar.Designer.cs | this.StartPosition | Mapped | 1
 Calendar.Designer.cs | this.SuspendLayout | Mapped | 1
 Calendar.Designer.cs | this.Text | Mapped | 1
 Calendar.Designer.cs | this.currentDPILabel1 | Mapped | 1
@@ -352,6 +358,7 @@ ChartControl.Designer.cs | Form.AutoScaleMode | Convert | 1
 ChartControl.Designer.cs | Form.ClientSize | Same | 1
 ChartControl.Designer.cs | Form.Load | Same | 1
 ChartControl.Designer.cs | Form.Name | Same | 1
+ChartControl.Designer.cs | Form.StartPosition | Convert | 1
 ChartControl.Designer.cs | Form.Text | Same | 1
 ChartControl.Designer.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartControl.Designer.cs | System.Windows.Forms.DataVisualization.Charting.ChartArea... | NeedsAttention | 4
@@ -600,6 +607,7 @@ ChartControl.Designer.cs | this.Load | Mapped | 1
 ChartControl.Designer.cs | this.Name | Mapped | 1
 ChartControl.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 ChartControl.Designer.cs | this.ResumeLayout | Mapped | 1
+ChartControl.Designer.cs | this.StartPosition | Mapped | 1
 ChartControl.Designer.cs | this.SuspendLayout | Mapped | 1
 ChartControl.Designer.cs | this.Text | Mapped | 1
 ChartControl.Designer.cs | this.chart1 | Mapped | 1
@@ -714,6 +722,7 @@ CollectionEditors.Designer.cs | DomainUpDown.TabIndex | Same | 1
 CollectionEditors.Designer.cs | DomainUpDown.Text | Same | 1
 CollectionEditors.Designer.cs | Form.ClientSize | Same | 1
 CollectionEditors.Designer.cs | Form.Name | Same | 1
+CollectionEditors.Designer.cs | Form.StartPosition | Convert | 1
 CollectionEditors.Designer.cs | Label.AutoSize | Same | 1
 CollectionEditors.Designer.cs | Label.Location | Same | 1
 CollectionEditors.Designer.cs | Label.Name | Same | 1
@@ -767,6 +776,7 @@ CollectionEditors.Designer.cs | this.Name | Mapped | 1
 CollectionEditors.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 CollectionEditors.Designer.cs | this.PerformLayout | Mapped | 1
 CollectionEditors.Designer.cs | this.ResumeLayout | Mapped | 1
+CollectionEditors.Designer.cs | this.StartPosition | Mapped | 1
 CollectionEditors.Designer.cs | this.SuspendLayout | Mapped | 1
 CollectionEditors.Designer.cs | this.comboBox1 | Mapped | 1
 CollectionEditors.Designer.cs | this.comboBox1.DropDownStyle | Mapped | 1
@@ -836,6 +846,7 @@ ComboBoxes.Designer.cs | Form.AutoScaleDimensions | Same | 1
 ComboBoxes.Designer.cs | Form.AutoScaleMode | Convert | 1
 ComboBoxes.Designer.cs | Form.ClientSize | Same | 1
 ComboBoxes.Designer.cs | Form.Name | Same | 1
+ComboBoxes.Designer.cs | Form.StartPosition | Convert | 1
 ComboBoxes.Designer.cs | Form.Text | Same | 1
 ComboBoxes.Designer.cs | Label.AutoSize | Same | 2
 ComboBoxes.Designer.cs | Label.Location | Same | 2
@@ -858,6 +869,7 @@ ComboBoxes.Designer.cs | this.Controls.Add | Mapped | 16
 ComboBoxes.Designer.cs | this.Name | Mapped | 1
 ComboBoxes.Designer.cs | this.PerformLayout | Mapped | 1
 ComboBoxes.Designer.cs | this.ResumeLayout | Mapped | 1
+ComboBoxes.Designer.cs | this.StartPosition | Mapped | 1
 ComboBoxes.Designer.cs | this.SuspendLayout | Mapped | 1
 ComboBoxes.Designer.cs | this.Text | Mapped | 1
 ComboBoxes.Designer.cs | this.comboBox1 | Mapped | 1
@@ -1024,6 +1036,7 @@ ComboBoxesWithScrollBars.Designer.cs | Form.AutoScaleMode | Convert | 1
 ComboBoxesWithScrollBars.Designer.cs | Form.ClientSize | Same | 1
 ComboBoxesWithScrollBars.Designer.cs | Form.Margin | Same | 1
 ComboBoxesWithScrollBars.Designer.cs | Form.Name | Same | 1
+ComboBoxesWithScrollBars.Designer.cs | Form.StartPosition | Convert | 1
 ComboBoxesWithScrollBars.Designer.cs | Form.Text | Same | 1
 ComboBoxesWithScrollBars.Designer.cs | GroupBox.Location | Same | 4
 ComboBoxesWithScrollBars.Designer.cs | GroupBox.Margin | Same | 4
@@ -1082,6 +1095,7 @@ ComboBoxesWithScrollBars.Designer.cs | this.Margin | Mapped | 1
 ComboBoxesWithScrollBars.Designer.cs | this.Name | Mapped | 1
 ComboBoxesWithScrollBars.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 ComboBoxesWithScrollBars.Designer.cs | this.ResumeLayout | Mapped | 1
+ComboBoxesWithScrollBars.Designer.cs | this.StartPosition | Mapped | 1
 ComboBoxesWithScrollBars.Designer.cs | this.SuspendLayout | Mapped | 1
 ComboBoxesWithScrollBars.Designer.cs | this.Text | Mapped | 1
 ComboBoxesWithScrollBars.Designer.cs | this.changeCBHeight_UpDown2 | Mapped | 1
@@ -1318,6 +1332,7 @@ DataGridViewInVirtualModeTest.Designer.cs | Form.AutoScaleMode | Convert | 1
 DataGridViewInVirtualModeTest.Designer.cs | Form.ClientSize | Same | 1
 DataGridViewInVirtualModeTest.Designer.cs | Form.Font | Convert | 1
 DataGridViewInVirtualModeTest.Designer.cs | Form.Name | Same | 1
+DataGridViewInVirtualModeTest.Designer.cs | Form.StartPosition | Convert | 1
 DataGridViewInVirtualModeTest.Designer.cs | Form.Text | Same | 1
 DataGridViewInVirtualModeTest.Designer.cs | component | DataGridView | 1
 DataGridViewInVirtualModeTest.Designer.cs | component | DataGridViewColumn | 4
@@ -1337,6 +1352,7 @@ DataGridViewInVirtualModeTest.Designer.cs | this.Name | Mapped | 1
 DataGridViewInVirtualModeTest.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 DataGridViewInVirtualModeTest.Designer.cs | this.PerformLayout | Mapped | 1
 DataGridViewInVirtualModeTest.Designer.cs | this.ResumeLayout | Mapped | 1
+DataGridViewInVirtualModeTest.Designer.cs | this.StartPosition | Mapped | 1
 DataGridViewInVirtualModeTest.Designer.cs | this.SuspendLayout | Mapped | 1
 DataGridViewInVirtualModeTest.Designer.cs | this.Text | Mapped | 1
 DataGridViewInVirtualModeTest.Designer.cs | this.ageColumn | Adjusted | 1
@@ -1392,6 +1408,7 @@ DataGridViewTest.Designer.cs | Form.AutoScaleMode | Convert | 1
 DataGridViewTest.Designer.cs | Form.ClientSize | Same | 1
 DataGridViewTest.Designer.cs | Form.Font | Convert | 1
 DataGridViewTest.Designer.cs | Form.Name | Same | 1
+DataGridViewTest.Designer.cs | Form.StartPosition | Convert | 1
 DataGridViewTest.Designer.cs | Form.Text | Same | 1
 DataGridViewTest.Designer.cs | Label.Anchor | Convert | 1
 DataGridViewTest.Designer.cs | Label.AutoSize | Same | 1
@@ -1461,6 +1478,7 @@ DataGridViewTest.Designer.cs | this.Name | Mapped | 1
 DataGridViewTest.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 DataGridViewTest.Designer.cs | this.PerformLayout | Mapped | 1
 DataGridViewTest.Designer.cs | this.ResumeLayout | Mapped | 1
+DataGridViewTest.Designer.cs | this.StartPosition | Mapped | 1
 DataGridViewTest.Designer.cs | this.SuspendLayout | Mapped | 1
 DataGridViewTest.Designer.cs | this.Text | Mapped | 1
 DataGridViewTest.Designer.cs | this.changeFontButton | Mapped | 1
@@ -1571,6 +1589,7 @@ DateTimePicker.Designer.cs | Form.AutoScaleMode | Convert | 1
 DateTimePicker.Designer.cs | Form.ClientSize | Same | 1
 DateTimePicker.Designer.cs | Form.Margin | Same | 1
 DateTimePicker.Designer.cs | Form.Name | Same | 1
+DateTimePicker.Designer.cs | Form.StartPosition | Convert | 1
 DateTimePicker.Designer.cs | Form.Text | Same | 1
 DateTimePicker.Designer.cs | component | DateTimePicker | 5
 DateTimePicker.Designer.cs | source | DateTimePicker | 5
@@ -1582,6 +1601,7 @@ DateTimePicker.Designer.cs | this.Controls.Add | Mapped | 5
 DateTimePicker.Designer.cs | this.Margin | Mapped | 1
 DateTimePicker.Designer.cs | this.Name | Mapped | 1
 DateTimePicker.Designer.cs | this.ResumeLayout | Mapped | 1
+DateTimePicker.Designer.cs | this.StartPosition | Mapped | 1
 DateTimePicker.Designer.cs | this.SuspendLayout | Mapped | 1
 DateTimePicker.Designer.cs | this.Text | Mapped | 1
 DateTimePicker.Designer.cs | this.dateTimePicker1 | Mapped | 1
@@ -1638,6 +1658,7 @@ DesignTimeAligned.Designer.cs | Form.AutoScaleMode | Convert | 1
 DesignTimeAligned.Designer.cs | Form.ClientSize | Same | 1
 DesignTimeAligned.Designer.cs | Form.Margin | Same | 1
 DesignTimeAligned.Designer.cs | Form.Name | Same | 1
+DesignTimeAligned.Designer.cs | Form.StartPosition | Convert | 1
 DesignTimeAligned.Designer.cs | Form.Text | Same | 1
 DesignTimeAligned.Designer.cs | Label.AutoSize | Same | 2
 DesignTimeAligned.Designer.cs | Label.Location | Same | 2
@@ -1674,6 +1695,7 @@ DesignTimeAligned.Designer.cs | this.Name | Mapped | 1
 DesignTimeAligned.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 DesignTimeAligned.Designer.cs | this.PerformLayout | Mapped | 1
 DesignTimeAligned.Designer.cs | this.ResumeLayout | Mapped | 1
+DesignTimeAligned.Designer.cs | this.StartPosition | Mapped | 1
 DesignTimeAligned.Designer.cs | this.SuspendLayout | Mapped | 1
 DesignTimeAligned.Designer.cs | this.Text | Mapped | 1
 DesignTimeAligned.Designer.cs | this.button1 | Mapped | 1
@@ -1740,6 +1762,7 @@ Dialogs.Designer.cs | Form.AutoScaleDimensions | Same | 1
 Dialogs.Designer.cs | Form.AutoScaleMode | Convert | 1
 Dialogs.Designer.cs | Form.ClientSize | Same | 1
 Dialogs.Designer.cs | Form.Name | Same | 1
+Dialogs.Designer.cs | Form.StartPosition | Convert | 1
 Dialogs.Designer.cs | Form.Text | Same | 1
 Dialogs.Designer.cs | OpenFileDialog.FileName | Same | 1
 Dialogs.Designer.cs | PropertyGrid.CommandsBorderColor | Same | 1
@@ -1780,6 +1803,7 @@ Dialogs.Designer.cs | this.Controls.Add | Mapped | 2
 Dialogs.Designer.cs | this.Name | Mapped | 1
 Dialogs.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Dialogs.Designer.cs | this.ResumeLayout | Mapped | 1
+Dialogs.Designer.cs | this.StartPosition | Mapped | 1
 Dialogs.Designer.cs | this.SuspendLayout | Mapped | 1
 Dialogs.Designer.cs | this.Text | Mapped | 1
 Dialogs.Designer.cs | this.btnColorDialog | Mapped | 1
@@ -1871,6 +1895,7 @@ DockLayoutTests.Designer.cs | Form.AutoScaleDimensions | Same | 1
 DockLayoutTests.Designer.cs | Form.AutoScaleMode | Convert | 1
 DockLayoutTests.Designer.cs | Form.ClientSize | Same | 1
 DockLayoutTests.Designer.cs | Form.Name | Same | 1
+DockLayoutTests.Designer.cs | Form.StartPosition | Convert | 1
 DockLayoutTests.Designer.cs | Form.Text | Same | 1
 DockLayoutTests.Designer.cs | System.Windows.Forms | Adjusted | 1
 DockLayoutTests.Designer.cs | button1.UseVisualStyleBackColor | Adjusted | 1
@@ -1888,6 +1913,7 @@ DockLayoutTests.Designer.cs | this.Controls.Add | Mapped | 5
 DockLayoutTests.Designer.cs | this.Name | Mapped | 1
 DockLayoutTests.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 DockLayoutTests.Designer.cs | this.ResumeLayout | Mapped | 1
+DockLayoutTests.Designer.cs | this.StartPosition | Mapped | 1
 DockLayoutTests.Designer.cs | this.SuspendLayout | Mapped | 1
 DockLayoutTests.Designer.cs | this.Text | Mapped | 1
 DockLayoutTests.Designer.cs | this.button1 | Mapped | 1
@@ -2103,14 +2129,13 @@ DragDrop.Designer.cs | textBox.Size | Mapped | 1
 DragDrop.Designer.cs | textBox.TabIndex | Mapped | 1
 DragDrop.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 DragDrop.cs | Bitmap | Adjusted | 2
-DragDrop.cs | CS0103 | NeedsAttention | 10
-DragDrop.cs | CS0117 | NeedsAttention | 6
+DragDrop.cs | CS0103 | NeedsAttention | 16
+DragDrop.cs | CS0117 | NeedsAttention | 3
 DragDrop.cs | CS0123 | NeedsAttention | 2
 DragDrop.cs | CS0144 | NeedsAttention | 6
 DragDrop.cs | CS0165 | NeedsAttention | 8
 DragDrop.cs | CS0246 | NeedsAttention | 6
-DragDrop.cs | CS1061 | NeedsAttention | 84
-DragDrop.cs | CS1501 | NeedsAttention | 1
+DragDrop.cs | CS1061 | NeedsAttention | 28
 DragDrop.cs | DesignerCategory | Adjusted | 1
 ErrorProviderTest.Designer.cs | Button.Click | Same | 1
 ErrorProviderTest.Designer.cs | Button.Location | Same | 1
@@ -2125,6 +2150,7 @@ ErrorProviderTest.Designer.cs | Form.AutoScaleDimensions | Same | 1
 ErrorProviderTest.Designer.cs | Form.AutoScaleMode | Convert | 1
 ErrorProviderTest.Designer.cs | Form.ClientSize | Same | 1
 ErrorProviderTest.Designer.cs | Form.Name | Same | 1
+ErrorProviderTest.Designer.cs | Form.StartPosition | Convert | 1
 ErrorProviderTest.Designer.cs | Form.Text | Same | 1
 ErrorProviderTest.Designer.cs | Label.AutoSize | Same | 4
 ErrorProviderTest.Designer.cs | Label.Font | Convert | 2
@@ -2143,10 +2169,8 @@ ErrorProviderTest.Designer.cs | component | ErrorProvider | 2
 ErrorProviderTest.Designer.cs | component | Label | 4
 ErrorProviderTest.Designer.cs | component | TextBox | 2
 ErrorProviderTest.Designer.cs | errorProvider1.BeginInit | Adjusted | 1
-ErrorProviderTest.Designer.cs | errorProvider1.ContainerControl | Adjusted | 1
 ErrorProviderTest.Designer.cs | errorProvider1.EndInit | Adjusted | 1
 ErrorProviderTest.Designer.cs | errorProvider2.BeginInit | Adjusted | 1
-ErrorProviderTest.Designer.cs | errorProvider2.ContainerControl | Adjusted | 1
 ErrorProviderTest.Designer.cs | errorProvider2.EndInit | Adjusted | 1
 ErrorProviderTest.Designer.cs | source | Button | 1
 ErrorProviderTest.Designer.cs | source | ErrorProvider | 2
@@ -2162,11 +2186,14 @@ ErrorProviderTest.Designer.cs | this.Name | Mapped | 1
 ErrorProviderTest.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 ErrorProviderTest.Designer.cs | this.PerformLayout | Mapped | 1
 ErrorProviderTest.Designer.cs | this.ResumeLayout | Mapped | 1
+ErrorProviderTest.Designer.cs | this.StartPosition | Mapped | 1
 ErrorProviderTest.Designer.cs | this.SuspendLayout | Mapped | 1
 ErrorProviderTest.Designer.cs | this.Text | Mapped | 1
 ErrorProviderTest.Designer.cs | this.components | Mapped | 1
 ErrorProviderTest.Designer.cs | this.errorProvider1 | Adjusted | 1
+ErrorProviderTest.Designer.cs | this.errorProvider1.ContainerControl | Mapped | 1
 ErrorProviderTest.Designer.cs | this.errorProvider2 | Adjusted | 1
+ErrorProviderTest.Designer.cs | this.errorProvider2.ContainerControl | Mapped | 1
 ErrorProviderTest.Designer.cs | this.errorProvider2.Icon | Mapped | 1
 ErrorProviderTest.Designer.cs | this.label1 | Mapped | 1
 ErrorProviderTest.Designer.cs | this.label1.AutoSize | Mapped | 1
@@ -2233,6 +2260,7 @@ FormBorderStyles.Designer.cs | Form.AutoScaleMode | Convert | 1
 FormBorderStyles.Designer.cs | Form.ClientSize | Same | 1
 FormBorderStyles.Designer.cs | Form.Name | Same | 1
 FormBorderStyles.Designer.cs | Form.SizeGripStyle | Convert | 1
+FormBorderStyles.Designer.cs | Form.StartPosition | Convert | 1
 FormBorderStyles.Designer.cs | Form.Text | Same | 1
 FormBorderStyles.Designer.cs | Label.AutoSize | Same | 1
 FormBorderStyles.Designer.cs | Label.Location | Same | 1
@@ -2254,6 +2282,7 @@ FormBorderStyles.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 FormBorderStyles.Designer.cs | this.PerformLayout | Mapped | 1
 FormBorderStyles.Designer.cs | this.ResumeLayout | Mapped | 1
 FormBorderStyles.Designer.cs | this.SizeGripStyle | Mapped | 1
+FormBorderStyles.Designer.cs | this.StartPosition | Mapped | 1
 FormBorderStyles.Designer.cs | this.SuspendLayout | Mapped | 1
 FormBorderStyles.Designer.cs | this.Text | Mapped | 1
 FormBorderStyles.Designer.cs | this.btnChangeFormBorderStyle | Mapped | 1
@@ -2295,6 +2324,7 @@ ListBoxes.Designer.cs | Form.AutoScaleDimensions | Same | 1
 ListBoxes.Designer.cs | Form.AutoScaleMode | Convert | 1
 ListBoxes.Designer.cs | Form.ClientSize | Same | 1
 ListBoxes.Designer.cs | Form.Name | Same | 1
+ListBoxes.Designer.cs | Form.StartPosition | Convert | 1
 ListBoxes.Designer.cs | Form.Text | Same | 1
 ListBoxes.Designer.cs | Label.Click | Same | 3
 ListBoxes.Designer.cs | Label.Location | Same | 4
@@ -2335,6 +2365,7 @@ ListBoxes.Designer.cs | this.Controls.Add | Mapped | 21
 ListBoxes.Designer.cs | this.Name | Mapped | 1
 ListBoxes.Designer.cs | this.PerformLayout | Mapped | 1
 ListBoxes.Designer.cs | this.ResumeLayout | Mapped | 1
+ListBoxes.Designer.cs | this.StartPosition | Mapped | 1
 ListBoxes.Designer.cs | this.SuspendLayout | Mapped | 1
 ListBoxes.Designer.cs | this.Text | Mapped | 1
 ListBoxes.Designer.cs | this.addButton1 | Mapped | 1
@@ -2472,6 +2503,7 @@ ListViewTest.Designer.cs | CS0234 | NeedsAttention | 2
 ListViewTest.Designer.cs | Dispose | Adjusted | 1
 ListViewTest.Designer.cs | Form.AutoScaleMode | Convert | 1
 ListViewTest.Designer.cs | Form.Name | Same | 1
+ListViewTest.Designer.cs | Form.StartPosition | Convert | 1
 ListViewTest.Designer.cs | Form.Text | Same | 1
 ListViewTest.Designer.cs | ImageList.ColorDepth | Convert | 1
 ListViewTest.Designer.cs | ImageList.ImageSize | Same | 1
@@ -2524,6 +2556,7 @@ ListViewTest.Designer.cs | this.Name | Mapped | 1
 ListViewTest.Designer.cs | this.OnComponentsInitialized | Mapped | 1
 ListViewTest.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 ListViewTest.Designer.cs | this.ResumeLayout | Mapped | 1
+ListViewTest.Designer.cs | this.StartPosition | Mapped | 1
 ListViewTest.Designer.cs | this.SuspendLayout | Mapped | 1
 ListViewTest.Designer.cs | this.Text | Mapped | 1
 ListViewTest.Designer.cs | this.btnClearListView1 | Mapped | 1
@@ -2605,6 +2638,7 @@ MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
 MainForm.Designer.cs | Form.ClientSize | Same | 1
 MainForm.Designer.cs | Form.Name | Same | 1
 MainForm.Designer.cs | Form.Padding | Same | 1
+MainForm.Designer.cs | Form.StartPosition | Convert | 1
 MainForm.Designer.cs | Form.Text | Same | 1
 MainForm.Designer.cs | component | FlowLayoutPanel | 1
 MainForm.Designer.cs | source | FlowLayoutPanel | 1
@@ -2616,6 +2650,7 @@ MainForm.Designer.cs | this.Controls.Add | Mapped | 1
 MainForm.Designer.cs | this.Name | Mapped | 1
 MainForm.Designer.cs | this.Padding | Mapped | 1
 MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
+MainForm.Designer.cs | this.StartPosition | Mapped | 1
 MainForm.Designer.cs | this.SuspendLayout | Mapped | 1
 MainForm.Designer.cs | this.Text | Mapped | 1
 MainForm.Designer.cs | this.overarchingFlowLayoutPanel | Mapped | 1
@@ -2652,6 +2687,7 @@ MdiChild.Designer.cs | Form.AutoScaleDimensions | Same | 1
 MdiChild.Designer.cs | Form.AutoScaleMode | Convert | 1
 MdiChild.Designer.cs | Form.ClientSize | Same | 1
 MdiChild.Designer.cs | Form.Name | Same | 1
+MdiChild.Designer.cs | Form.StartPosition | Convert | 1
 MdiChild.Designer.cs | Form.Text | Same | 1
 MdiChild.Designer.cs | Panel.Dock | Convert | 1
 MdiChild.Designer.cs | Panel.DoubleClick | Same | 1
@@ -2680,6 +2716,7 @@ MdiChild.Designer.cs | this.Controls.Add | Mapped | 1
 MdiChild.Designer.cs | this.Name | Mapped | 1
 MdiChild.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 MdiChild.Designer.cs | this.ResumeLayout | Mapped | 1
+MdiChild.Designer.cs | this.StartPosition | Mapped | 1
 MdiChild.Designer.cs | this.SuspendLayout | Mapped | 1
 MdiChild.Designer.cs | this.Text | Mapped | 1
 MdiChild.Designer.cs | this.btnOpenChild | Mapped | 1
@@ -2757,6 +2794,7 @@ MdiParent.Designer.cs | Form.AutoScaleMode | Convert | 1
 MdiParent.Designer.cs | Form.ClientSize | Same | 1
 MdiParent.Designer.cs | Form.IsMdiContainer | Same | 1
 MdiParent.Designer.cs | Form.Name | Same | 1
+MdiParent.Designer.cs | Form.StartPosition | Convert | 1
 MdiParent.Designer.cs | Form.Text | Same | 1
 MdiParent.Designer.cs | source | Form | 1
 MdiParent.Designer.cs | this.AutoScaleDimensions | Mapped | 1
@@ -2765,6 +2803,7 @@ MdiParent.Designer.cs | this.ClientSize | Mapped | 1
 MdiParent.Designer.cs | this.IsMdiContainer | Mapped | 1
 MdiParent.Designer.cs | this.Name | Mapped | 1
 MdiParent.Designer.cs | this.ResumeLayout | Mapped | 1
+MdiParent.Designer.cs | this.StartPosition | Mapped | 1
 MdiParent.Designer.cs | this.SuspendLayout | Mapped | 1
 MdiParent.Designer.cs | this.Text | Mapped | 1
 MdiParent.cs | CS0246 | NeedsAttention | 2
@@ -2778,6 +2817,7 @@ MediaPlayer.Designer.cs | Form.AutoScaleDimensions | Same | 1
 MediaPlayer.Designer.cs | Form.AutoScaleMode | Convert | 1
 MediaPlayer.Designer.cs | Form.ClientSize | Same | 1
 MediaPlayer.Designer.cs | Form.Name | Same | 1
+MediaPlayer.Designer.cs | Form.StartPosition | Convert | 1
 MediaPlayer.Designer.cs | Form.Text | Same | 1
 MediaPlayer.Designer.cs | axWindowsMediaPlayer1 (AxWMPLib.AxWindowsMediaPlayer) | NeedsAttention | 1
 MediaPlayer.Designer.cs | component | AxWindowsMediaPlayer | 1
@@ -2790,6 +2830,7 @@ MediaPlayer.Designer.cs | this.ClientSize | Mapped | 1
 MediaPlayer.Designer.cs | this.Controls.Add | Mapped | 1
 MediaPlayer.Designer.cs | this.Name | Mapped | 1
 MediaPlayer.Designer.cs | this.ResumeLayout | Mapped | 1
+MediaPlayer.Designer.cs | this.StartPosition | Mapped | 1
 MediaPlayer.Designer.cs | this.SuspendLayout | Mapped | 1
 MediaPlayer.Designer.cs | this.Text | Mapped | 1
 MediaPlayer.Designer.cs | this.axWindowsMediaPlayer1 | Mapped | 1
@@ -2812,6 +2853,7 @@ MenuStripAndCheckedListBox.Designer.cs | Form.Load | Same | 1
 MenuStripAndCheckedListBox.Designer.cs | Form.MainMenuStrip | Same | 1
 MenuStripAndCheckedListBox.Designer.cs | Form.Margin | Same | 1
 MenuStripAndCheckedListBox.Designer.cs | Form.Name | Same | 1
+MenuStripAndCheckedListBox.Designer.cs | Form.StartPosition | Convert | 1
 MenuStripAndCheckedListBox.Designer.cs | Form.Text | Same | 1
 MenuStripAndCheckedListBox.Designer.cs | Label.AutoSize | Same | 1
 MenuStripAndCheckedListBox.Designer.cs | Label.Location | Same | 1
@@ -2862,6 +2904,7 @@ MenuStripAndCheckedListBox.Designer.cs | this.Margin | Mapped | 1
 MenuStripAndCheckedListBox.Designer.cs | this.Name | Mapped | 1
 MenuStripAndCheckedListBox.Designer.cs | this.PerformLayout | Mapped | 1
 MenuStripAndCheckedListBox.Designer.cs | this.ResumeLayout | Mapped | 1
+MenuStripAndCheckedListBox.Designer.cs | this.StartPosition | Mapped | 1
 MenuStripAndCheckedListBox.Designer.cs | this.SuspendLayout | Mapped | 1
 MenuStripAndCheckedListBox.Designer.cs | this.Text | Mapped | 1
 MenuStripAndCheckedListBox.Designer.cs | this.checkStateSamplesToolStripMenuItem | Mapped | 1
@@ -3019,6 +3062,7 @@ MessageBoxes.Designer.cs | Form.AutoScaleDimensions | Same | 1
 MessageBoxes.Designer.cs | Form.AutoScaleMode | Convert | 1
 MessageBoxes.Designer.cs | Form.ClientSize | Same | 1
 MessageBoxes.Designer.cs | Form.Name | Same | 1
+MessageBoxes.Designer.cs | Form.StartPosition | Convert | 1
 MessageBoxes.Designer.cs | Form.Text | Same | 1
 MessageBoxes.Designer.cs | PropertyGrid.CommandsBorderColor | Same | 1
 MessageBoxes.Designer.cs | PropertyGrid.Dock | Convert | 1
@@ -3039,6 +3083,7 @@ MessageBoxes.Designer.cs | this.ClientSize | Mapped | 1
 MessageBoxes.Designer.cs | this.Controls.Add | Mapped | 1
 MessageBoxes.Designer.cs | this.Name | Mapped | 1
 MessageBoxes.Designer.cs | this.ResumeLayout | Mapped | 1
+MessageBoxes.Designer.cs | this.StartPosition | Mapped | 1
 MessageBoxes.Designer.cs | this.SuspendLayout | Mapped | 1
 MessageBoxes.Designer.cs | this.Text | Mapped | 1
 MessageBoxes.Designer.cs | this.propertyGrid1 | Mapped | 1
@@ -3052,7 +3097,6 @@ MessageBoxes.Designer.cs | this.propertyGrid1.Size | Mapped | 1
 MessageBoxes.Designer.cs | this.propertyGrid1.TabIndex | Mapped | 1
 MessageBoxes.Designer.cs | this.resources | Mapped | 1
 MessageBoxes.cs | CS0246 | NeedsAttention | 3
-MessageBoxes.cs | CS1501 | NeedsAttention | 1
 MessageBoxes.cs | DesignerCategory | Adjusted | 1
 MessageBoxes.cs | SelectedObject | NeedsAttention | 1
 MessageBoxes.resx | OpenDialog | Adjusted | 1
@@ -3095,6 +3139,7 @@ MultipleControls.Designer.cs | Form.AutoScaleMode | Convert | 1
 MultipleControls.Designer.cs | Form.ClientSize | Same | 1
 MultipleControls.Designer.cs | Form.Load | Same | 1
 MultipleControls.Designer.cs | Form.Name | Same | 1
+MultipleControls.Designer.cs | Form.StartPosition | Convert | 1
 MultipleControls.Designer.cs | Form.Text | Same | 1
 MultipleControls.Designer.cs | GroupBox.AccessibleDescription | Same | 1
 MultipleControls.Designer.cs | GroupBox.AccessibleName | Same | 1
@@ -3220,6 +3265,7 @@ MultipleControls.Designer.cs | this.Name | Mapped | 1
 MultipleControls.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 MultipleControls.Designer.cs | this.PerformLayout | Mapped | 1
 MultipleControls.Designer.cs | this.ResumeLayout | Mapped | 1
+MultipleControls.Designer.cs | this.StartPosition | Mapped | 1
 MultipleControls.Designer.cs | this.SuspendLayout | Mapped | 1
 MultipleControls.Designer.cs | this.Text | Mapped | 1
 MultipleControls.Designer.cs | this.backgroundWorker1 | Mapped | 1
@@ -3411,6 +3457,7 @@ MultipleControls.cs | View.Details | Adjusted | 1
 Panels.Designer.cs | Dispose | Adjusted | 1
 Panels.Designer.cs | Form.AutoScaleMode | Convert | 1
 Panels.Designer.cs | Form.Name | Same | 1
+Panels.Designer.cs | Form.StartPosition | Convert | 1
 Panels.Designer.cs | NumericUpDown.Name | Same | 2
 Panels.Designer.cs | TableLayoutPanel.BackColor | Same | 3
 Panels.Designer.cs | TableLayoutPanel.Name | Same | 3
@@ -3433,6 +3480,7 @@ Panels.Designer.cs | this.Controls.Add | Mapped | 1
 Panels.Designer.cs | this.Name | Mapped | 1
 Panels.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Panels.Designer.cs | this.ResumeLayout | Mapped | 1
+Panels.Designer.cs | this.StartPosition | Mapped | 1
 Panels.Designer.cs | this.SuspendLayout | Mapped | 1
 Panels.Designer.cs | this.currentDPILabel1 | Mapped | 1
 Panels.Designer.cs | this.currentDPILabel1.BackColor | Mapped | 1
@@ -3667,6 +3715,7 @@ PictureBoxes.Designer.cs | Form.AutoScaleMode | Convert | 1
 PictureBoxes.Designer.cs | Form.ClientSize | Same | 1
 PictureBoxes.Designer.cs | Form.Margin | Same | 1
 PictureBoxes.Designer.cs | Form.Name | Same | 1
+PictureBoxes.Designer.cs | Form.StartPosition | Convert | 1
 PictureBoxes.Designer.cs | Form.Text | Same | 1
 PictureBoxes.Designer.cs | PictureBox.Anchor | Convert | 1
 PictureBoxes.Designer.cs | PictureBox.LoadCompleted | Same | 1
@@ -3703,6 +3752,7 @@ PictureBoxes.Designer.cs | this.Name | Mapped | 1
 PictureBoxes.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 PictureBoxes.Designer.cs | this.PerformLayout | Mapped | 1
 PictureBoxes.Designer.cs | this.ResumeLayout | Mapped | 1
+PictureBoxes.Designer.cs | this.StartPosition | Mapped | 1
 PictureBoxes.Designer.cs | this.SuspendLayout | Mapped | 1
 PictureBoxes.Designer.cs | this.Text | Mapped | 1
 PictureBoxes.Designer.cs | this.btnloadImage | Mapped | 1
@@ -3736,8 +3786,8 @@ PictureBoxes.Designer.cs | this.pictureBox1.TabStop | Mapped | 1
 PictureBoxes.cs | CS0246 | NeedsAttention | 3
 PictureBoxes.cs | DesignerCategory | Adjusted | 1
 Program.cs | Application.Run | Adjusted | 1
-Program.cs | CS0103 | NeedsAttention | 11
-Program.cs | CS0117 | NeedsAttention | 2
+Program.cs | CS0103 | NeedsAttention | 10
+Program.cs | CS0117 | NeedsAttention | 1
 Program.cs | CS0246 | NeedsAttention | 1
 Program.cs | CS8805 | NeedsAttention | 1
 Program.cs | Initialize | Adjusted | 1
@@ -3747,6 +3797,7 @@ PropertyGrid.Designer.cs | Form.AutoScaleMode | Convert | 1
 PropertyGrid.Designer.cs | Form.ClientSize | Same | 1
 PropertyGrid.Designer.cs | Form.Margin | Same | 1
 PropertyGrid.Designer.cs | Form.Name | Same | 1
+PropertyGrid.Designer.cs | Form.StartPosition | Convert | 1
 PropertyGrid.Designer.cs | Form.Text | Same | 1
 PropertyGrid.Designer.cs | PropertyGrid.CommandsBorderColor | Same | 1
 PropertyGrid.Designer.cs | PropertyGrid.Dock | Convert | 1
@@ -3765,6 +3816,7 @@ PropertyGrid.Designer.cs | this.Controls.Add | Mapped | 1
 PropertyGrid.Designer.cs | this.Margin | Mapped | 1
 PropertyGrid.Designer.cs | this.Name | Mapped | 1
 PropertyGrid.Designer.cs | this.ResumeLayout | Mapped | 1
+PropertyGrid.Designer.cs | this.StartPosition | Mapped | 1
 PropertyGrid.Designer.cs | this.SuspendLayout | Mapped | 1
 PropertyGrid.Designer.cs | this.Text | Mapped | 1
 PropertyGrid.Designer.cs | this.propertyGrid1 | Mapped | 1
@@ -3782,6 +3834,7 @@ RichTextBoxes.Designer.cs | Form.AutoScaleDimensions | Same | 1
 RichTextBoxes.Designer.cs | Form.AutoScaleMode | Convert | 1
 RichTextBoxes.Designer.cs | Form.ClientSize | Same | 1
 RichTextBoxes.Designer.cs | Form.Name | Same | 1
+RichTextBoxes.Designer.cs | Form.StartPosition | Convert | 1
 RichTextBoxes.Designer.cs | Form.Text | Same | 1
 RichTextBoxes.Designer.cs | RichTextBox.Dock | Convert | 2
 RichTextBoxes.Designer.cs | RichTextBox.KeyDown | Same | 2
@@ -3800,6 +3853,7 @@ RichTextBoxes.Designer.cs | this.ClientSize | Mapped | 1
 RichTextBoxes.Designer.cs | this.Controls.Add | Mapped | 2
 RichTextBoxes.Designer.cs | this.Name | Mapped | 1
 RichTextBoxes.Designer.cs | this.ResumeLayout | Mapped | 1
+RichTextBoxes.Designer.cs | this.StartPosition | Mapped | 1
 RichTextBoxes.Designer.cs | this.SuspendLayout | Mapped | 1
 RichTextBoxes.Designer.cs | this.Text | Mapped | 1
 RichTextBoxes.Designer.cs | this.richTextBox1 | Mapped | 1
@@ -3820,13 +3874,11 @@ RichTextBoxes.Designer.cs | this.richTextBox2.Name | Mapped | 1
 RichTextBoxes.Designer.cs | this.richTextBox2.Size | Mapped | 1
 RichTextBoxes.Designer.cs | this.richTextBox2.TabIndex | Mapped | 1
 RichTextBoxes.Designer.cs | this.richTextBox2.Text | Mapped | 1
-RichTextBoxes.cs | CS0103 | NeedsAttention | 6
+RichTextBoxes.cs | CS0103 | NeedsAttention | 7
 RichTextBoxes.cs | CS0122 | NeedsAttention | 2
 RichTextBoxes.cs | CS0123 | NeedsAttention | 1
 RichTextBoxes.cs | CS0227 | NeedsAttention | 1
 RichTextBoxes.cs | CS0246 | NeedsAttention | 10
-RichTextBoxes.cs | CS1061 | NeedsAttention | 8
-RichTextBoxes.cs | CS7036 | NeedsAttention | 1
 RichTextBoxes.cs | DesignerCategory | Adjusted | 1
 ScalingBeforeChanges.Designer.cs | CheckBox.UseVisualStyleBackColor | Adjusted | 1
 ScalingBeforeChanges.Designer.cs | Dispose | Adjusted | 1
@@ -3834,6 +3886,7 @@ ScalingBeforeChanges.Designer.cs | Form.AutoScaleDimensions | Same | 1
 ScalingBeforeChanges.Designer.cs | Form.AutoScaleMode | Convert | 1
 ScalingBeforeChanges.Designer.cs | Form.ClientSize | Same | 1
 ScalingBeforeChanges.Designer.cs | Form.Name | Same | 1
+ScalingBeforeChanges.Designer.cs | Form.StartPosition | Convert | 1
 ScalingBeforeChanges.Designer.cs | Form.Text | Same | 1
 ScalingBeforeChanges.Designer.cs | component | MyCheckBox | 1
 ScalingBeforeChanges.Designer.cs | placeholder | MyCheckBox | 1
@@ -3846,6 +3899,7 @@ ScalingBeforeChanges.Designer.cs | this.Controls.Add | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.Name | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.PerformLayout | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.ResumeLayout | Mapped | 1
+ScalingBeforeChanges.Designer.cs | this.StartPosition | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.SuspendLayout | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.Text | Mapped | 1
 ScalingBeforeChanges.Designer.cs | this.checkBox1 | Mapped | 1
@@ -3873,6 +3927,7 @@ ScrollBars.Designer.cs | Form.AutoScaleDimensions | Same | 1
 ScrollBars.Designer.cs | Form.AutoScaleMode | Convert | 1
 ScrollBars.Designer.cs | Form.ClientSize | Same | 1
 ScrollBars.Designer.cs | Form.Name | Same | 1
+ScrollBars.Designer.cs | Form.StartPosition | Convert | 1
 ScrollBars.Designer.cs | Form.Text | Same | 1
 ScrollBars.Designer.cs | HScrollBar.Location | Same | 1
 ScrollBars.Designer.cs | HScrollBar.Name | Same | 1
@@ -3921,6 +3976,7 @@ ScrollBars.Designer.cs | this.Name | Mapped | 1
 ScrollBars.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 ScrollBars.Designer.cs | this.PerformLayout | Mapped | 1
 ScrollBars.Designer.cs | this.ResumeLayout | Mapped | 1
+ScrollBars.Designer.cs | this.StartPosition | Mapped | 1
 ScrollBars.Designer.cs | this.SuspendLayout | Mapped | 1
 ScrollBars.Designer.cs | this.Text | Mapped | 1
 ScrollBars.Designer.cs | this.chbRightToLeft | Mapped | 1
@@ -4376,6 +4432,7 @@ Splitter.Designer.cs | Form.AutoScaleMode | Convert | 1
 Splitter.Designer.cs | Form.ClientSize | Same | 1
 Splitter.Designer.cs | Form.Margin | Same | 1
 Splitter.Designer.cs | Form.Name | Same | 1
+Splitter.Designer.cs | Form.StartPosition | Convert | 1
 Splitter.Designer.cs | Form.Text | Same | 1
 Splitter.Designer.cs | SplitContainer.Dock | Convert | 1
 Splitter.Designer.cs | SplitContainer.Location | Same | 1
@@ -4398,6 +4455,7 @@ Splitter.Designer.cs | this.Margin | Mapped | 1
 Splitter.Designer.cs | this.Name | Mapped | 1
 Splitter.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Splitter.Designer.cs | this.ResumeLayout | Mapped | 1
+Splitter.Designer.cs | this.StartPosition | Mapped | 1
 Splitter.Designer.cs | this.SuspendLayout | Mapped | 1
 Splitter.Designer.cs | this.Text | Mapped | 1
 Splitter.Designer.cs | this.splitContainer1 | Mapped | 1
@@ -4423,6 +4481,7 @@ TextBoxes.Designer.cs | Form.AutoScaleDimensions | Same | 1
 TextBoxes.Designer.cs | Form.AutoScaleMode | Convert | 1
 TextBoxes.Designer.cs | Form.ClientSize | Same | 1
 TextBoxes.Designer.cs | Form.Name | Same | 1
+TextBoxes.Designer.cs | Form.StartPosition | Convert | 1
 TextBoxes.Designer.cs | Form.Text | Same | 1
 TextBoxes.Designer.cs | RichTextBox.Location | Same | 2
 TextBoxes.Designer.cs | RichTextBox.Name | Same | 2
@@ -4476,6 +4535,7 @@ TextBoxes.Designer.cs | this.RTLTextBox.Size | Mapped | 1
 TextBoxes.Designer.cs | this.RTLTextBox.TabIndex | Mapped | 1
 TextBoxes.Designer.cs | this.RTLTextBox.Text | Mapped | 1
 TextBoxes.Designer.cs | this.ResumeLayout | Mapped | 1
+TextBoxes.Designer.cs | this.StartPosition | Mapped | 1
 TextBoxes.Designer.cs | this.SuspendLayout | Mapped | 1
 TextBoxes.Designer.cs | this.Text | Mapped | 1
 TextBoxes.Designer.cs | this.multilineTextBox | Mapped | 1
@@ -4581,6 +4641,7 @@ ToolStripTests.Designer.cs | Form.AutoScaleDimensions | Same | 1
 ToolStripTests.Designer.cs | Form.AutoScaleMode | Convert | 1
 ToolStripTests.Designer.cs | Form.ClientSize | Same | 1
 ToolStripTests.Designer.cs | Form.Name | Same | 1
+ToolStripTests.Designer.cs | Form.StartPosition | Convert | 1
 ToolStripTests.Designer.cs | Form.Text | Same | 1
 ToolStripTests.Designer.cs | Label.AutoSize | Same | 1
 ToolStripTests.Designer.cs | Label.Location | Same | 1
@@ -4672,6 +4733,7 @@ ToolStripTests.Designer.cs | this.Controls.Add | Mapped | 6
 ToolStripTests.Designer.cs | this.Name | Mapped | 1
 ToolStripTests.Designer.cs | this.PerformLayout | Mapped | 1
 ToolStripTests.Designer.cs | this.ResumeLayout | Mapped | 1
+ToolStripTests.Designer.cs | this.StartPosition | Mapped | 1
 ToolStripTests.Designer.cs | this.SuspendLayout | Mapped | 1
 ToolStripTests.Designer.cs | this.Text | Mapped | 1
 ToolStripTests.Designer.cs | this.checkCheckOnClickToolStripMenuItem | Mapped | 1
@@ -4952,6 +5014,7 @@ ToolTipTests.Designer.cs | Form.AutoScaleDimensions | Same | 1
 ToolTipTests.Designer.cs | Form.AutoScaleMode | Convert | 1
 ToolTipTests.Designer.cs | Form.ClientSize | Same | 1
 ToolTipTests.Designer.cs | Form.Name | Same | 1
+ToolTipTests.Designer.cs | Form.StartPosition | Convert | 1
 ToolTipTests.Designer.cs | Form.Text | Same | 1
 ToolTipTests.Designer.cs | ToolTip.AutoPopDelay | Same | 2
 ToolTipTests.Designer.cs | ToolTip.AutomaticDelay | Same | 1
@@ -4978,6 +5041,7 @@ ToolTipTests.Designer.cs | this.Controls.Add | Mapped | 1
 ToolTipTests.Designer.cs | this.Name | Mapped | 1
 ToolTipTests.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 ToolTipTests.Designer.cs | this.ResumeLayout | Mapped | 1
+ToolTipTests.Designer.cs | this.StartPosition | Mapped | 1
 ToolTipTests.Designer.cs | this.SuspendLayout | Mapped | 1
 ToolTipTests.Designer.cs | this.Text | Mapped | 1
 ToolTipTests.Designer.cs | this.autoEllipsisButton | Mapped | 1
@@ -5076,6 +5140,7 @@ TrackBars.Designer.cs | Form.AutoScaleMode | Convert | 1
 TrackBars.Designer.cs | Form.ClientSize | Same | 1
 TrackBars.Designer.cs | Form.Margin | Same | 1
 TrackBars.Designer.cs | Form.Name | Same | 1
+TrackBars.Designer.cs | Form.StartPosition | Convert | 1
 TrackBars.Designer.cs | Form.Text | Same | 1
 TrackBars.Designer.cs | GroupBox.Location | Same | 1
 TrackBars.Designer.cs | GroupBox.Margin | Same | 1
@@ -5150,6 +5215,7 @@ TrackBars.Designer.cs | this.Name | Mapped | 1
 TrackBars.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 TrackBars.Designer.cs | this.PerformLayout | Mapped | 1
 TrackBars.Designer.cs | this.ResumeLayout | Mapped | 1
+TrackBars.Designer.cs | this.StartPosition | Mapped | 1
 TrackBars.Designer.cs | this.SuspendLayout | Mapped | 1
 TrackBars.Designer.cs | this.Text | Mapped | 1
 TrackBars.Designer.cs | this.chbRightToLeft | Mapped | 1
@@ -5294,6 +5360,7 @@ TreeViewTest.Designer.cs | Dispose | Adjusted | 1
 TreeViewTest.Designer.cs | Form.AutoScaleMode | Convert | 1
 TreeViewTest.Designer.cs | Form.BackColor | Same | 1
 TreeViewTest.Designer.cs | Form.Name | Same | 1
+TreeViewTest.Designer.cs | Form.StartPosition | Convert | 1
 TreeViewTest.Designer.cs | ImageList.ColorDepth | Convert | 1
 TreeViewTest.Designer.cs | ImageList.TransparentColor | Same | 1
 TreeViewTest.Designer.cs | ImageStream | Adjusted | 1
@@ -5314,6 +5381,7 @@ TreeViewTest.Designer.cs | this.BackColor | Mapped | 1
 TreeViewTest.Designer.cs | this.Controls.Add | Mapped | 1
 TreeViewTest.Designer.cs | this.Name | Mapped | 1
 TreeViewTest.Designer.cs | this.ResumeLayout | Mapped | 1
+TreeViewTest.Designer.cs | this.StartPosition | Mapped | 1
 TreeViewTest.Designer.cs | this.SuspendLayout | Mapped | 1
 TreeViewTest.Designer.cs | this.components | Mapped | 1
 TreeViewTest.Designer.cs | this.imageList1 | Mapped | 1

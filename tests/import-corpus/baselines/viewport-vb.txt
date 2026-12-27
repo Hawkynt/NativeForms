@@ -902,11 +902,10 @@ Viewport.Designer.cs | this.picViewport.TabIndex | Mapped | 1
 Viewport.Designer.cs | this.picViewport.TabStop | Mapped | 1
 Viewport.cs | CS0019 | NeedsAttention | 1
 Viewport.cs | CS0103 | NeedsAttention | 24
-Viewport.cs | CS0200 | NeedsAttention | 2
 Viewport.cs | CS0246 | NeedsAttention | 4
 Viewport.cs | CS0266 | NeedsAttention | 2
 Viewport.cs | CS0572 | NeedsAttention | 6
-Viewport.cs | CS1061 | NeedsAttention | 4
+Viewport.cs | CS1061 | NeedsAttention | 2
 Viewport.cs | CS1503 | NeedsAttention | 1
 Viewport.cs | CS1510 | NeedsAttention | 1
 Viewport.cs | System.Windows.Forms | Adjusted | 1

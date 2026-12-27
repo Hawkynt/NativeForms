@@ -4,6 +4,7 @@ Jellyfin.Windows.Tray.csproj | Hawkynt.NativeForms | Adjusted | 1
 Jellyfin.Windows.Tray.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 Jellyfin.Windows.Tray.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
 Jellyfin.Windows.Tray.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+Jellyfin.Windows.Tray.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 Jellyfin.Windows.Tray.csproj | Project | Adjusted | 1
 Jellyfin.Windows.Tray.csproj | Properties/Resources.Designer.cs | Adjusted | 1
 Jellyfin.Windows.Tray.csproj | SerilogAnalyzer | Mapped | 1
@@ -61,14 +62,12 @@ Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripMenuItem.Chec
 Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripMenuItem.Checked | 1
 Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripSeparator | 4
 Jellyfin.Windows.Tray.csproj | api | System.Windows.Forms.ToolStripSeparator..ctor() | 4
-Jellyfin.Windows.Tray.csproj | build | Failed | 1
+Jellyfin.Windows.Tray.csproj | build | Succeeded | 1
 Jellyfin.Windows.Tray.csproj | forms | 0 | 1
 Program.cs | Application.Run | Adjusted | 1
 Program.cs | EnableVisualStyles | Adjusted | 1
 Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
 Program.cs | System.Windows.Forms | Adjusted | 1
 Properties/Resources.resx | JellyfinIcon | Adjusted | 1
-TrayApplicationContext.cs | CS0103 | NeedsAttention | 4
-TrayApplicationContext.cs | CS0144 | NeedsAttention | 2
-TrayApplicationContext.cs | CS1069 | NeedsAttention | 1
+TrayApplicationContext.cs | Icon | Adjusted | 1
 TrayApplicationContext.cs | System.Windows.Forms | Adjusted | 1

@@ -38,18 +38,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 105 |
-| partial | 10 |
+| mapped | 106 |
+| partial | 9 |
 | unsupported | 7 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1421 |
+| native | 1433 |
 | translate | 51 |
 | compat | 3 |
-| drop | 90 |
-| unsupported | 76 |
-| not mapped yet | 28 |
+| drop | 116 |
+| unsupported | 74 |
+| not mapped yet | 26 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -96,7 +96,7 @@ only where its behaviour is clear.
 | `DataPoint` | `Hawkynt.NativeForms.Charting.ChartPoint` | mapped | 11/11 | – |
 | `DateTimePicker` | `DateTimePicker` | mapped | 16/16 | 5/5 |
 | `DomainUpDown` | `DomainUpDown` | mapped | 3/3 | 1/1 |
-| `ErrorProvider` | `ErrorProvider` | partial | 7/9 | 1/1 |
+| `ErrorProvider` | `ErrorProvider` | mapped | 9/9 | 1/1 |
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
@@ -131,12 +131,12 @@ only where its behaviour is clear.
 | `PrintPreviewControl` | `PrintPreviewControl` | mapped | 7/7 | 1/1 |
 | `PrintPreviewDialog` | `PrintPreviewDialog` | mapped | 2/2 | – |
 | `ProgressBar` | `ProgressBar` | mapped | 7/7 | 1/1 |
-| `PropertyGrid` | `PropertyGrid` | mapped | 29/29 | 6/6 |
+| `PropertyGrid` | `PropertyGrid` | mapped | 36/36 | 7/7 |
 | `RadioButton` | `RadioButton` | mapped | 4/4 | 2/2 |
 | `RichTextBox` | `RichTextBox` | mapped | 8/8 | 7/7 |
 | `SaveFileDialog` | `SaveFileDialog` | mapped | 4/4 | – |
 | `Series` | `Hawkynt.NativeForms.Charting.ChartSeries` | mapped | 20/20 | – |
-| `SplitContainer` | `SplitContainer` | mapped | 16/16 | 3/3 |
+| `SplitContainer` | `SplitContainer` | mapped | 20/20 | 3/3 |
 | `Splitter` | `Splitter` | mapped | 3/3 | 2/2 |
 | `SplitterPanel` | `Panel` | mapped | – | – |
 | `StatusBar` | `StatusStrip` | partial | 3/3 | 1/2 |
@@ -151,7 +151,7 @@ only where its behaviour is clear.
 | `Title` | `Hawkynt.NativeForms.Charting.ChartTitle` | mapped | 7/7 | – |
 | `ToolBar` | `ToolStrip` | partial | 9/11 | 2/3 |
 | `ToolBarButton` | `ToolStripButton` | mapped | 12/12 | – |
-| `ToolStrip` | `ToolStrip` | partial | 19/20 | 11/11 |
+| `ToolStrip` | `ToolStrip` | partial | 23/24 | 11/11 |
 | `ToolStripButton` | `ToolStripButton` | mapped | 3/3 | 2/2 |
 | `ToolStripComboBox` | `ToolStripComboBox` | mapped | 12/12 | 6/6 |
 | `ToolStripContainer` | – | unsupported | 0/9 | – |
@@ -198,6 +198,7 @@ A row with a condition applies only to a control that sets one of those members.
 | WinForms | Member | WinForms default, written out | NativeForms default | Only when set |
 | --- | --- | --- | --- | --- |
 | `ButtonBase` | `TextImageRelation` | `TextImageRelation.Overlay` | – | `Image`, `ImageIndex`, `ImageKey` |
+| `Form` | `StartPosition` | `FormStartPosition.WindowsDefaultLocation` | `FormStartPosition.Manual` | – |
 | `TabControl` | `Padding` → `ItemPadding` | `new System.Drawing.Point(6, 3)` | `(10, 3)` | – |
 | `TextBox` | `MaxLength` | `32767` | `0` | – |
 | `ComboBox` | `AutoCompleteSource` | `AutoCompleteSource.None` | `AutoCompleteSource.ListItems` | `AutoCompleteMode` |
@@ -867,16 +868,16 @@ Derives from `UpDownBase`.
 - Methods:
   - mapped: `Items.Add`
 
-### `ErrorProvider` → `ErrorProvider` (partial)
+### `ErrorProvider` → `ErrorProvider` (mapped)
 
 - Properties:
   - mapped: `BlinkRate`, `BlinkStyle` (enum), `Icon` (image), `RightToLeft`, `Tag`
+  - mapped with a difference:
+    - `ContainerControl`: The control whose BindingContext finds the currency of DataSource; each icon still goes into the parent of the control it marks.
+    - `DataMember`: The list in DataSource whose current item's errors show.
+    - `DataSource`: The current item's IDataErrorInfo errors show beside the controls bound to it, through ContainerControl's BindingContext.
   - dropped:
-    - `ContainerControl`: Each icon goes into the parent of the control it marks; there is no container to name.
     - `Site`: The design-time site the WinForms designer hosts the component in; NativeForms components are not sited, and InitializeComponent never sets it.
-  - unsupported:
-    - `DataMember` (`#if WINFORMS_ORIGINAL`): No currency manager; set the messages from the view model's validation with SetError.
-    - `DataSource` (`#if WINFORMS_ORIGINAL`): No currency manager; set the messages from the view model's validation with SetError.
 
 - Events:
   - mapped: `RightToLeftChanged`
@@ -916,7 +917,7 @@ Derives from `CommonDialog`.
 Derives from `ContainerControl`.
 
 - Properties:
-  - mapped: `AcceptButton`, `AutoScaleDimensions`, `AutoScaleMode` (enum), `AutoSize`, `AutoSizeMode` (enum), `AutoValidate` (enum), `CancelButton`, `ClientSize`, `ControlBox`, `FormBorderColor`, `FormBorderStyle` (enum), `FormCaptionBackColor`, `FormCaptionTextColor`, `FormCornerPreference` (enum), `FormScreenCaptureMode` (enum), `HelpButton`, `IsMdiContainer`, `KeyPreview`, `MainMenuStrip`, `MaximizeBox`, `MaximumSize`, `MdiChildrenMinimizedAnchorBottom`, `MinimizeBox`, `MinimumSize`, `Opacity`, `RightToLeftLayout`, `SizeGripStyle` (enum), `StartPosition` (enum), `TopMost`, `TransparencyKey`, `WindowState` (enum)
+  - mapped: `AcceptButton`, `AutoScaleDimensions`, `AutoScaleMode` (enum), `AutoSize`, `AutoSizeMode` (enum), `AutoValidate` (enum), `CancelButton`, `ClientSize`, `ControlBox`, `FormBorderColor`, `FormBorderStyle` (enum), `FormCaptionBackColor`, `FormCaptionTextColor`, `FormCornerPreference` (enum), `FormScreenCaptureMode` (enum), `HelpButton`, `IsMdiContainer`, `KeyPreview`, `MainMenuStrip`, `MaximizeBox`, `MaximumSize`, `MdiChildrenMinimizedAnchorBottom`, `MinimizeBox`, `MinimumSize`, `Opacity`, `RightToLeftLayout`, `SizeGripStyle` (enum), `StartPosition` (enum; WinForms default `System.Windows.Forms.FormStartPosition.WindowsDefaultLocation` written out), `TopMost`, `TransparencyKey`, `WindowState` (enum)
   - mapped with a difference:
     - `Icon` (image): A resource icon becomes SetIcon with its decoded pixels.
     - `ShowIcon`: Off, only Win32 has a caption icon to hide; other window managers draw none.
@@ -938,7 +939,7 @@ Derives from `ContainerControl`.
     - `MenuStart`: Raised for the native menu loop of the removed MainMenu; a MenuStrip raises MenuActivate on itself instead, so the handler never runs.
 
 - Methods:
-  - mapped: `Validate`, `ValidateChildren`, `Show`, `ShowDialog`
+  - mapped: `PerformAutoScale`, `Validate`, `ValidateChildren`, `Show`, `ShowDialog`
 
 ### `Grid` → `Hawkynt.NativeForms.Charting.ChartGrid` (mapped)
 
@@ -1265,18 +1266,33 @@ Derives from `ContainerControl`.
     - `SelectedObject`: The object describes itself through IGridEditable instead of reflection: the importer marks each class of the project assigned to it [GridEditable] (and partial), so the source generator writes its rows, and reports any other object.
     - `ToolbarVisible`: NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it.
   - dropped:
+    - `ActiveControl`: WinForms makes a property grid a ContainerControl only for its own parts; NativeForms draws them itself, so it has no active control, Tab walk or scaling of its own.
     - `AutoScroll`: WinForms hides it on a property grid, which does not scroll its own content.
     - `AutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on a property grid: it does not scroll its own content.
     - `AutoScrollMinSize`: Only counts while AutoScroll is on, which WinForms hides on a property grid: it does not scroll its own content.
+    - `AutoScrollPosition`: A property grid does not scroll its own content, so it stays at the origin; assigning it moves nothing.
+    - `AutoValidate`: Validation of the controls in a property grid belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+    - `CurrentAutoScaleDimensions`: WinForms makes a property grid a ContainerControl only for its own parts; NativeForms draws them itself, so it has no active control, Tab walk or scaling of its own.
+    - `DockPadding`: WinForms hides DockPadding on a property grid, which docks no children of its own; set Padding instead.
+    - `HorizontalScroll`: A property grid does not scroll its own content, so it has no scroll bars of its own.
     - `UseCompatibleTextRendering`: NativeForms has one text renderer; there is no GDI+ compatibility mode to choose.
+    - `VerticalScroll`: A property grid does not scroll its own content, so it has no scroll bars of its own.
 
 - Events:
   - mapped: `PropertySortChanged`, `PropertyValueChanged`, `SelectedObjectsChanged`
   - mapped with a difference:
     - `SelectedGridItemChanged` (→ `SelectedRowChanged`): The handler takes SelectedRowChangedEventArgs: OldSelection and NewSelection are rows, whose Label is Name and whose value is Get().
   - dropped:
+    - `AutoValidateChanged`: Validation of the controls in a property grid belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
     - `PropertyTabChanged`: A NativeForms grid has the one Properties tab, so no tab change can happen; WinForms adds other tabs only through PropertyTabs, which does not carry over.
     - `Scroll`: A property grid never scrolls its own content, so the event never fires.
+
+- Methods:
+  - dropped:
+    - `Validate`: Validation of the controls in a property grid belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+    - `ValidateChildren`: Validation of the controls in a property grid belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+    - `ScrollControlIntoView`: A property grid does not scroll its own content, so every control in it is in view as far as it goes.
+    - `SetAutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on a property grid: it does not scroll its own content.
 
 ### `RadioButton` → `RadioButton` (mapped)
 
@@ -1327,6 +1343,10 @@ Derives from `ContainerControl`.
     - `AutoScroll`: WinForms hides it on a split container, which does not scroll its own content.
     - `AutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on a split container: it does not scroll its own content.
     - `AutoScrollMinSize`: Only counts while AutoScroll is on, which WinForms hides on a split container: it does not scroll its own content.
+    - `AutoScrollPosition`: A split container does not scroll its own content, so it stays at the origin; assigning it moves nothing.
+    - `DockPadding`: WinForms hides DockPadding on a split container, which docks no children of its own; set Padding instead.
+    - `HorizontalScroll`: A split container does not scroll its own content, so it has no scroll bars of its own.
+    - `VerticalScroll`: A split container does not scroll its own content, so it has no scroll bars of its own.
 
 - Events:
   - mapped: `SplitterMoved`, `SplitterMoving`
@@ -1336,8 +1356,12 @@ Derives from `ContainerControl`.
 - Methods:
   - mapped: `Panel1.Controls.Add`, `Panel2.Controls.Add`
   - dropped:
+    - `ScrollControlIntoView`: A split container does not scroll its own content, so every control in it is in view as far as it goes.
+    - `SetAutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on a split container: it does not scroll its own content.
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+    - `BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+    - `EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
 
 ### `Splitter` → `Splitter` (mapped)
 
@@ -1523,6 +1547,10 @@ Derives from `ScrollableControl`. MenuStrip and StatusStrip derive from ToolStri
     - `AutoScroll`: WinForms hides it on a tool strip, which does not scroll its own content.
     - `AutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on a tool strip: it does not scroll its own content.
     - `AutoScrollMinSize`: Only counts while AutoScroll is on, which WinForms hides on a tool strip: it does not scroll its own content.
+    - `AutoScrollPosition`: A tool strip does not scroll its own content, so it stays at the origin; assigning it moves nothing.
+    - `DockPadding`: WinForms hides DockPadding on a tool strip, which docks no children of its own; set Padding instead.
+    - `HorizontalScroll`: A tool strip does not scroll its own content, so it has no scroll bars of its own.
+    - `VerticalScroll`: A tool strip does not scroll its own content, so it has no scroll bars of its own.
   - not mapped yet: `BindingContext`
 
 - Events:
@@ -1532,6 +1560,9 @@ Derives from `ScrollableControl`. MenuStrip and StatusStrip derive from ToolStri
 
 - Methods:
   - mapped: `Items.Add`, `Items.AddRange`
+  - dropped:
+    - `ScrollControlIntoView`: A tool strip does not scroll its own content, so every control in it is in view as far as it goes.
+    - `SetAutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on a tool strip: it does not scroll its own content.
 
 ### `ToolStripButton` → `ToolStripButton` (mapped)
 
@@ -1758,15 +1789,18 @@ Members declared here apply to every type that derives from them.
     - `Region` (from `Hawkynt.NativeForms.WinForms`): Kept on the control; no backend applies it as a shape yet, so the control stays rectangular.
     - `UseWaitCursor` (from `Hawkynt.NativeForms.WinForms`)
   - dropped:
+    - `CheckForIllegalCrossThreadCalls`: NativeForms does not check the calling thread of a control call; marshal to the UI thread with Invoke or BeginInvoke, as WinForms requires anyway.
     - `ImeMode`: The platform's input method handles text entry; NativeForms has no per-control IME mode.
   - not mapped yet: `Site`
 
 - Events:
   - mapped: `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidationChanged`, `ChangeUICues`, `Click`, `ClientSizeChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DoubleClick`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragDrop`, `DragEnter`, `DragLeave`, `DragOver`, `EnabledChanged`, `Enter`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `KeyDown`, `KeyPress`, `KeyUp`, `Layout`, `Leave`, `LocationChanged`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp`, `Move`, `PaddingChanged`, `Paint`, `ParentChanged`, `PreviewKeyDown`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Resize`, `RightToLeftChanged`, `SizeChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `TextChanged`, `Validated`, `Validating`, `VisibleChanged`
+  - mapped with a difference:
+    - `ContextMenuChanged` (→ `ContextMenuStripChanged`): The .NET Framework ContextMenu becomes a ContextMenuStrip (#468).
   - dropped:
+    - `ImeModeChanged`: NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event.
     - `RegionChanged`: The compatibility package's Region raises no change event, so a handler never runs.
     - `StyleChanged`: NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event.
-  - not mapped yet: `ImeModeChanged`
 
 - Methods:
   - mapped: `SuspendLayout`, `ResumeLayout`, `PerformLayout`, `Controls.Add`, `Controls.AddRange`, `DataBindings.Clear`, `DataBindings.Remove`
@@ -1774,25 +1808,40 @@ Members declared here apply to every type that derives from them.
     - `DataBindings.Add`: Binding objects as in Windows Forms. Where Roslyn knows the data source's item type the importer gives each binding its compiled members (MemberPath), so nothing is looked up at run time; otherwise the names resolve through the items' [Bindable] lookup, and the importer marks the project's classes it binds [Bindable] (and partial).
   - compat:
     - `LogicalToDeviceUnits` (from `Hawkynt.NativeForms.WinForms`): Control.LogicalToDevice, under the WinForms name.
+    - `DrawToBitmap` (from `Hawkynt.NativeForms.WinForms`): Paints the owner-drawn controls of the tree into an off-screen bitmap; a native widget has no off-screen rendering and is left out.
+  - dropped:
+    - `ResetImeMode`: The platform's input method handles text entry; NativeForms has no per-control IME mode to reset.
 
 ### `ScrollableControl`
 
 Derives from `Control`. Scrolling belongs to Panel (and every panel-based container) and Form in NativeForms; controls that do not scroll drop these members.
 
 - Properties:
-  - mapped: `AutoScroll`, `AutoScrollMargin`, `AutoScrollMinSize`
+  - mapped: `AutoScroll`, `AutoScrollMargin`, `AutoScrollMinSize`, `AutoScrollPosition`, `DockPadding`, `HorizontalScroll`, `VerticalScroll`
 
 - Events:
   - mapped: `Scroll`
 
+- Methods:
+  - mapped: `ScrollControlIntoView`, `SetAutoScrollMargin`
+
 ### `ContainerControl`
 
-Derives from `ScrollableControl`.
+Derives from `ScrollableControl`. Form, UserControl and SplitContainer keep an active control and validate their controls, as a ContainerControl does; a project's class deriving from ContainerControl derives from UserControl.
 
 - Properties:
+  - mapped: `ActiveControl`, `AutoValidate` (enum), `CurrentAutoScaleDimensions`
   - dropped:
     - `AutoScaleDimensions`: NativeForms scales at the form: only Form has AutoScaleMode and AutoScaleDimensions.
     - `AutoScaleMode`: NativeForms scales at the form: only Form has AutoScaleMode and AutoScaleDimensions.
+
+- Events:
+  - mapped: `AutoValidateChanged`
+
+- Methods:
+  - mapped: `Validate`, `ValidateChildren`
+  - dropped:
+    - `PerformAutoScale`: NativeForms scales a whole form at once, so the controls in a user control or split container scale with its form; only Form.PerformAutoScale scales.
 
 ### `ButtonBase` → `ButtonBase`
 
@@ -1839,14 +1888,29 @@ Derives from `ContainerControl`.
 - Properties:
   - mapped: `AutoSize`, `BorderStyle` (enum), `InterceptArrowKeys`, `ReadOnly`, `TextAlign` (enum), `UpDownAlign` (enum)
   - dropped:
+    - `ActiveControl`: WinForms makes an up-down control a ContainerControl only for its own parts; NativeForms draws them itself, so it has no active control, Tab walk or scaling of its own.
     - `AutoScroll`: WinForms hides it on an up-down control, which does not scroll its own content.
     - `AutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on an up-down control: it does not scroll its own content.
     - `AutoScrollMinSize`: Only counts while AutoScroll is on, which WinForms hides on an up-down control: it does not scroll its own content.
+    - `AutoScrollPosition`: An up-down control does not scroll its own content, so it stays at the origin; assigning it moves nothing.
+    - `AutoValidate`: Validation of the controls in an up-down control belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+    - `CurrentAutoScaleDimensions`: WinForms makes an up-down control a ContainerControl only for its own parts; NativeForms draws them itself, so it has no active control, Tab walk or scaling of its own.
+    - `DockPadding`: WinForms hides DockPadding on an up-down control, which docks no children of its own; set Padding instead.
+    - `HorizontalScroll`: An up-down control does not scroll its own content, so it has no scroll bars of its own.
+    - `VerticalScroll`: An up-down control does not scroll its own content, so it has no scroll bars of its own.
 
 - Events:
   - mapped: `AutoSizeChanged`
   - dropped:
+    - `AutoValidateChanged`: Validation of the controls in an up-down control belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
     - `Scroll`: An up-down control never scrolls its own content, so the event never fires.
+
+- Methods:
+  - dropped:
+    - `Validate`: Validation of the controls in an up-down control belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+    - `ValidateChildren`: Validation of the controls in an up-down control belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+    - `ScrollControlIntoView`: An up-down control does not scroll its own content, so every control in it is in view as far as it goes.
+    - `SetAutoScrollMargin`: Only counts while AutoScroll is on, which WinForms hides on an up-down control: it does not scroll its own content.
 
 ### `ScrollBar` → `ScrollBar`
 
@@ -1854,7 +1918,8 @@ Derives from `Control`.
 
 - Properties:
   - mapped: `LargeChange`, `Maximum`, `Minimum`, `SmallChange`, `Value`
-  - not mapped yet: `ScaleScrollBarForDpiChange`
+  - dropped:
+    - `ScaleScrollBarForDpiChange`: A NativeForms scroll bar always takes the platform's thickness for the display scale.
 
 - Events:
   - mapped: `Scroll`, `ValueChanged`
@@ -2076,7 +2141,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.DataVisualization.Charting.SeriesChartType` | `Hawkynt.NativeForms.Charting.ChartType` | `Point` → `Scatter`, `FastPoint` → `Scatter`, `StepLine` → `Step`, `FastLine` → `Line`, `SplineArea` → `Area`, `Doughnut` → `Donut`, `Stock` → `OHLC` | `Range`, `SplineRange`, `RangeBar`, `RangeColumn`, `Radar`, `Polar`, `ErrorBar`, `BoxPlot`, `Renko`, `ThreeLineBreak`, `Kagi`, `PointAndFigure`, `Funnel`, `Pyramid` |
 | `System.Windows.Forms.DateTimePickerFormat` | `Hawkynt.NativeForms.DateTimePickerFormat` | – | – |
 | `System.Windows.Forms.Day` | `System.DayOfWeek` | – | `Default` |
-| `System.Windows.Forms.DialogResult` | `Hawkynt.NativeForms.DialogResult` | `TryAgain` → `Retry` | `Continue` |
+| `System.Windows.Forms.DialogResult` | `Hawkynt.NativeForms.DialogResult` | – | – |
 | `System.Windows.Forms.DockStyle` | `Hawkynt.NativeForms.DockStyle` | – | – |
 | `System.Windows.Forms.DrawItemState` | `Hawkynt.NativeForms.DrawItemState` | – | – |
 | `System.Windows.Forms.DrawMode` | `Hawkynt.NativeForms.DrawMode` | – | – |
@@ -2087,7 +2152,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.FlowDirection` | `Hawkynt.NativeForms.FlowDirection` | – | – |
 | `System.Windows.Forms.FormBorderStyle` | `Hawkynt.NativeForms.FormBorderStyle` | `Fixed3D` → `FixedSingle`, `SizableToolWindow` → `Sizable` | – |
 | `System.Windows.Forms.FormCornerPreference` | `Hawkynt.NativeForms.FormCornerPreference` | – | – |
-| `System.Windows.Forms.FormStartPosition` | `Hawkynt.NativeForms.FormStartPosition` | – | `WindowsDefaultLocation`, `WindowsDefaultBounds` |
+| `System.Windows.Forms.FormStartPosition` | `Hawkynt.NativeForms.FormStartPosition` | – | – |
 | `System.Windows.Forms.FormWindowState` | `Hawkynt.NativeForms.FormWindowState` | – | – |
 | `System.Windows.Forms.HelpNavigator` | `Hawkynt.NativeForms.HelpNavigator` | – | – |
 | `System.Windows.Forms.HorizontalAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | `Left` → `MiddleLeft`, `Right` → `MiddleRight`, `Center` → `MiddleCenter` | – |
@@ -2142,7 +2207,8 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 ## GDI+ drawing
 
 Painting code in code-behind (#470): a method, constructor, property or field that names a GDI+ type
-(`System.Drawing`, `System.Drawing.Drawing2D`, `System.Drawing.Text`, `TextRenderer`, `ControlPaint`) or
+(`System.Drawing`, `System.Drawing.Drawing2D`, `System.Drawing.Text`, `TextRenderer`, `ControlPaint`,
+`System.Windows.Forms.VisualStyles`) or
 reads a `System.Drawing.Graphics` has every such name written as the shim type in
 `Hawkynt.NativeForms.WinForms.Drawing` (package `Hawkynt.NativeForms.WinForms`), which draws through the
 toolkit's `IGraphics`. A handler's `e.Graphics` becomes one `Graphics` around the toolkit's surface for the
@@ -2163,17 +2229,18 @@ same way, and the project references the package only when converted drawing is 
 
 | Area | Types | Mapped members | Unsupported members | Unsupported types |
 | --- | ---: | ---: | ---: | --- |
-| shapes | 13 | 34 | 19 | – |
+| shapes | 16 | 47 | 6 | – |
 | text | 13 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection` |
-| images | 12 | 38 | 16 | – |
-| transforms | 3 | 36 | 17 | `CoordinateSpace` |
-| clipping | 2 | 22 | 9 | – |
+| images | 15 | 52 | 16 | – |
+| transforms | 4 | 45 | 8 | – |
+| clipping | 2 | 27 | 4 | – |
 | paths | 2 | 30 | 11 | – |
-| gradients | 6 | 15 | 5 | – |
+| gradients | 6 | 20 | 0 | – |
 | hatches | 3 | 7 | 0 | – |
 | compositing | 6 | 8 | 0 | – |
 | pens and brushes | 12 | 17 | 7 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
-| state | 2 | 10 | 11 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager`, `IDeviceContext` |
+| state | 2 | 11 | 10 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager`, `IDeviceContext` |
+| visual styles | 59 | 29 | 1 | – |
 
 ### Shapes
 
@@ -2182,21 +2249,16 @@ same way, and the project references the package only when converted drawing is 
   - mapped (text): `DrawString`, `MeasureString`, `MeasureCharacterRanges`
   - mapped (images): `DrawIcon`, `DrawIconUnstretched`, `DrawImage`, `DrawImageUnscaled`, `DrawImageUnscaledAndClipped`
   - mapped (paths): `DrawPath`, `FillPath`
-  - mapped (transforms): `Transform`, `TranslateTransform`, `ScaleTransform`, `RotateTransform`, `MultiplyTransform`, `ResetTransform`, `PageUnit`
+  - mapped (transforms): `Transform`, `TranslateTransform`, `ScaleTransform`, `RotateTransform`, `MultiplyTransform`, `ResetTransform`, `PageUnit`, `PageScale`, `TransformElements`, `TransformPoints`
   - mapped (clipping): `Clip`, `ClipBounds`, `VisibleClipBounds`, `IsClipEmpty`, `IsVisibleClipEmpty`, `SetClip`, `ResetClip`, `IntersectClip`, `TranslateClip`, `IsVisible`, `ExcludeClip`
   - mapped (compositing): `SmoothingMode`, `TextRenderingHint`, `InterpolationMode`, `CompositingQuality`, `CompositingMode`, `PixelOffsetMode`, `TextContrast`, `RenderingOrigin`
-  - mapped (state): `Save`, `Restore`, `BeginContainer`, `EndContainer`, `Flush`, `Dispose`, `DpiX`, `DpiY`, `GetNearestColor`, `FromImage`
+  - mapped (state): `Save`, `Restore`, `BeginContainer`, `EndContainer`, `Flush`, `Dispose`, `DpiX`, `DpiY`, `GetNearestColor`, `FromHwnd`, `FromImage`
   - unsupported (images):
     - `DrawImageAbort`: No callback stops an image while it is drawn.
     - `EnumerateMetafileProc`: No metafiles.
     - `DrawCachedBitmap`: No cached device bitmaps.
-  - unsupported (transforms):
-    - `PageScale`: Drawing is in pixels; a page scale has no counterpart.
-    - `TransformElements`: Use Transform.
-    - `TransformPoints`: Coordinate spaces have no counterpart.
   - unsupported (state):
     - `FromHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `FromHwnd`: A window handle has no counterpart; paint in a Paint handler.
     - `GetHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `ReleaseHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `GetHalftonePalette`: No palettes.
@@ -2232,33 +2294,29 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.ColorTranslator` → `System.Drawing.ColorTranslator`: The same System.Drawing.Primitives type.
   - mapped: every member
 
-- `System.Windows.Forms.ControlPaint` → `Hawkynt.NativeForms.WinForms.Drawing.ControlPaint`: Shades follow WinForms' HLS rules; button, check box and radio button faces come from the platform's theme parts where the surface has them.
-  - mapped: `Light`, `LightLight`, `Dark`, `DarkDark`, `DrawBorder`, `DrawBorder3D`, `DrawButton`, `DrawCheckBox`, `DrawRadioButton`, `DrawFocusRectangle`, `DrawStringDisabled`, `DrawSizeGrip`
+- `System.Windows.Forms.ControlPaint` → `Hawkynt.NativeForms.WinForms.Drawing.ControlPaint`: Shades follow WinForms' HLS rules; button, check box, radio button, combo and scroll arrow faces come from the platform's theme parts where the surface has them; caption and menu glyphs and the designer adornments are drawn in lines as WinForms draws them.
+  - mapped: `Light`, `LightLight`, `Dark`, `DarkDark`, `DrawBorder`, `DrawBorder3D`, `DrawButton`, `DrawCheckBox`, `DrawRadioButton`, `DrawFocusRectangle`, `DrawStringDisabled`, `DrawSizeGrip`, `ContrastControlDark`, `DrawCaptionButton`, `DrawComboButton`, `DrawContainerGrabHandle`, `DrawGrabHandle`, `DrawGrid`, `DrawImageDisabled`, `DrawLockedFrame`, `DrawMenuGlyph`, `DrawMixedCheckBox`, `DrawScrollButton`, `DrawSelectionFrame`, `DrawVisualStyleBorder`
   - unsupported:
-    - `ContrastControlDark`: No high-contrast special case.
-    - `CreateHBitmap16Bit`: No native bitmaps.
-    - `CreateHBitmapColorMask`: No native bitmaps.
-    - `CreateHBitmapTransparencyMask`: No native bitmaps.
-    - `DrawCaptionButton`: Caption buttons belong to the window frame.
-    - `DrawComboButton`: Not drawn yet.
-    - `DrawContainerGrabHandle`: Designer adornments have no counterpart.
-    - `DrawGrabHandle`: Designer adornments have no counterpart.
-    - `DrawGrid`: Designer adornments have no counterpart.
-    - `DrawImageDisabled`: Images have no disabled rendering here yet.
-    - `DrawLockedFrame`: Designer adornments have no counterpart.
-    - `DrawMenuGlyph`: Not drawn yet.
-    - `DrawMixedCheckBox`: Not drawn yet.
-    - `DrawReversibleFrame`: No drawing on the screen.
-    - `DrawReversibleLine`: No drawing on the screen.
-    - `DrawScrollButton`: Not drawn yet.
-    - `DrawSelectionFrame`: Designer adornments have no counterpart.
-    - `DrawVisualStyleBorder`: Not drawn yet.
-    - `FillReversibleRectangle`: No drawing on the screen.
+    - `CreateHBitmap16Bit`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `CreateHBitmapColorMask`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `CreateHBitmapTransparencyMask`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `DrawReversibleFrame`: Reversible (XOR) drawing straight onto the screen, outside any window: Wayland and macOS give no client the screen to draw on, so a rubber band is drawn on the control's own canvas and repainted away.
+    - `DrawReversibleLine`: Reversible (XOR) drawing straight onto the screen, outside any window: Wayland and macOS give no client the screen to draw on, so a rubber band is drawn on the control's own canvas and repainted away.
+    - `FillReversibleRectangle`: Reversible (XOR) drawing straight onto the screen, outside any window: Wayland and macOS give no client the screen to draw on, so a rubber band is drawn on the control's own canvas and repainted away.
 
 - `System.Windows.Forms.ButtonState` → `Hawkynt.NativeForms.WinForms.Drawing.ButtonState`
   - mapped: every member
 
 - `System.Windows.Forms.ButtonBorderStyle` → `Hawkynt.NativeForms.WinForms.Drawing.ButtonBorderStyle`
+  - mapped: every member
+
+- `System.Windows.Forms.CaptionButton` → `Hawkynt.NativeForms.WinForms.Drawing.CaptionButton`
+  - mapped: every member
+
+- `System.Windows.Forms.MenuGlyph` → `Hawkynt.NativeForms.WinForms.Drawing.MenuGlyph`
+  - mapped: every member
+
+- `System.Windows.Forms.ScrollButton` → `Hawkynt.NativeForms.WinForms.Drawing.ScrollButton`
   - mapped: every member
 
 ### Text
@@ -2320,7 +2378,7 @@ same way, and the project references the package only when converted drawing is 
 - `System.Windows.Forms.TextRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.TextRenderer`: TextFormatFlags become the toolkit's alignment, word break and ellipsis; a rectangle without flags centres the text, as in WinForms; hotkey ampersands are not drawn.
   - mapped: `DrawText`, `MeasureText`
 
-- `System.Windows.Forms.TextFormatFlags` → `Hawkynt.NativeForms.WinForms.Drawing.TextFormatFlags`: Alignment, WordBreak, SingleLine, the ellipses and the prefix flags are honoured; the others are kept.
+- `System.Windows.Forms.TextFormatFlags` → `Hawkynt.NativeForms.Drawing.TextFormatFlags`: Alignment, WordBreak, SingleLine, the ellipses and the prefix flags are honoured; the others are kept.
   - mapped: every member
 
 ### Images
@@ -2354,13 +2412,22 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Imaging.ColorMatrixFlag` → `Hawkynt.NativeForms.WinForms.Drawing.ColorMatrixFlag`
   - mapped: every member
 
+- `System.Drawing.Imaging.PixelFormat` → `Hawkynt.NativeForms.WinForms.Drawing.PixelFormat`: GDI+'s values; every NativeForms image is 32-bit ARGB, and LockBits converts to and from 24-bit and 32-bit RGB.
+  - mapped: every member
+
+- `System.Drawing.Imaging.ImageLockMode` → `Hawkynt.NativeForms.WinForms.Drawing.ImageLockMode`
+  - mapped: every member
+
+- `System.Drawing.Imaging.BitmapData` → `Hawkynt.NativeForms.WinForms.Drawing.BitmapData`: A copy of the locked pixels in GDI+'s byte order; written pixels go into an off-screen bitmap on UnlockBits, and a loaded image locks for reading only.
+  - mapped: every member
+
 - `System.Drawing.Imaging.ColorAdjustType` → `Hawkynt.NativeForms.WinForms.Drawing.ColorAdjustType`
   - mapped: every member
 
 - `System.Drawing.Imaging.ColorChannelFlag` → `Hawkynt.NativeForms.WinForms.Drawing.ColorChannelFlag`: Named only; SetOutputChannel has no counterpart.
   - mapped: every member
 
-- `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone); a member IImage lacks (Save) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone), and reads its Size, Tag and resolution (96 DPI); a member IImage lacks (Save) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member but those below
   - unsupported:
     - `FromHbitmap`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
@@ -2373,7 +2440,7 @@ same way, and the project references the package only when converted drawing is 
     - `FromHicon`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `FromResource`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
 
-- `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon; `new Icon(file, stream or icon[, size])` becomes the package's `Icons`, ToBitmap a copy that keeps the transparency. A member IImage lacks (Save) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member but those below
   - unsupported:
     - `FromHandle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
@@ -2393,25 +2460,21 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Drawing2D.MatrixOrder` → `Hawkynt.NativeForms.WinForms.Drawing.MatrixOrder`
   - mapped: every member
 
-- `System.Drawing.Drawing2D.CoordinateSpace` → unsupported: Coordinate spaces have no counterpart.
+- `System.Drawing.Drawing2D.CoordinateSpace` → `Hawkynt.NativeForms.WinForms.Drawing.CoordinateSpace`: World before the world transform, page and device after it: drawing is in pixels, so page and device are the same.
+  - mapped: every member
 
 ### Clipping
 
 - `System.Drawing.Drawing2D.CombineMode` → `Hawkynt.NativeForms.WinForms.Drawing.CombineMode`: Union and Xor clip to the box around both; Exclude keeps the current clip.
   - mapped: every member
 
-- `System.Drawing.Region` → `Hawkynt.NativeForms.WinForms.Drawing.Region`: Kept as a rectangle: a region from a path, or the union of two that do not make a rectangle, is the box around it.
-  - mapped: `Intersect`, `Union`, `Translate`, `MakeEmpty`, `MakeInfinite`, `GetBounds`, `IsEmpty`, `IsInfinite`, `IsVisible`, `Clone`, `Dispose`
+- `System.Drawing.Region` → `Hawkynt.NativeForms.WinForms.Drawing.Region`: A set of disjoint rectangles, combined exactly; a region from a path is the box around it. Clipping to one clips to its bounds less the gaps between its rectangles; filling it fills each.
+  - mapped: `Intersect`, `Union`, `Translate`, `MakeEmpty`, `MakeInfinite`, `GetBounds`, `IsEmpty`, `IsInfinite`, `IsVisible`, `Clone`, `Dispose`, `Complement`, `Exclude`, `Xor`, `Transform`, `GetRegionScans`
   - unsupported:
-    - `Complement`: The region is a rectangle.
-    - `Exclude`: The region is a rectangle.
-    - `Xor`: The region is a rectangle.
-    - `Transform`: Use Translate.
     - `FromHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `GetHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `ReleaseHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `GetRegionData`: No native regions.
-    - `GetRegionScans`: No native regions.
 
 ### Paths
 
@@ -2435,21 +2498,9 @@ same way, and the project references the package only when converted drawing is 
 
 ### Gradients
 
-- `System.Drawing.Drawing2D.LinearGradientBrush` → `Hawkynt.NativeForms.WinForms.Drawing.LinearGradientBrush`: A rectangle is filled with IGraphics.FillGradient along the axis nearer the brush's angle; other shapes in the middle colour.
-  - mapped: `LinearColors`, `Rectangle`, `GammaCorrection`, `Clone`
-  - unsupported:
-    - `Blend`: Only two-colour linear blends.
-    - `InterpolationColors`: Only two colours.
-    - `SetBlendTriangularShape`: Only linear blends.
-    - `SetSigmaBellShape`: Only linear blends.
-    - `WrapMode`: The gradient is clamped at the brush's rectangle.
-  - unsupported (transforms):
-    - `Transform`: No brush transforms.
-    - `MultiplyTransform`: No brush transforms.
-    - `ResetTransform`: No brush transforms.
-    - `RotateTransform`: No brush transforms.
-    - `ScaleTransform`: No brush transforms.
-    - `TranslateTransform`: No brush transforms.
+- `System.Drawing.Drawing2D.LinearGradientBrush` → `Hawkynt.NativeForms.WinForms.Drawing.LinearGradientBrush`: A rectangle is filled with IGraphics.FillGradient along the axis nearer the brush's angle; other shapes in the middle colour. Shaped by a blend, made of several colours, transformed or mirrored, the gradient is computed into device pixels at the brush's angle, through its transform, tiled beyond its rectangle, and fills every shape through a PixelPattern.
+  - mapped: `LinearColors`, `Rectangle`, `GammaCorrection`, `Clone`, `Blend`, `InterpolationColors`, `SetBlendTriangularShape`, `SetSigmaBellShape`, `WrapMode`
+  - mapped (transforms): `Transform`, `MultiplyTransform`, `ResetTransform`, `RotateTransform`, `ScaleTransform`, `TranslateTransform`
 
 - `System.Drawing.Drawing2D.LinearGradientMode` → `Hawkynt.NativeForms.WinForms.Drawing.LinearGradientMode`: The diagonal modes are drawn along the nearer axis.
   - mapped: every member
@@ -2574,3 +2625,184 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.BufferedGraphicsManager` → unsupported: Every NativeForms surface is double-buffered already.
 
 - `System.Drawing.IDeviceContext` → unsupported: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+
+### Visual styles
+
+- `System.Windows.Forms.VisualStyles.VisualStyleElement` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleElement`: WinForms' element catalogue with its uxtheme class names and part and state numbers, every nested class included; CreateElement makes any other.
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.VisualStyleRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleRenderer`: The common control classes (button, edit, combo box, scroll bar, spin, header, tree, progress, track bar, tab) draw as the toolkit's theme parts, which the platform's visual style paints where the surface has one; window captions and frames, task-dialog panels, bars and menus are painted from the theme's colours, as are text, fonts, sizes and margins.
+  - mapped: `Class`, `DrawBackground`, `DrawEdge`, `DrawImage`, `DrawParentBackground`, `DrawText`, `GetBackgroundContentRectangle`, `GetBackgroundExtent`, `GetBackgroundRegion`, `GetBoolean`, `GetColor`, `GetEnumValue`, `GetFilename`, `GetFont`, `GetInteger`, `GetMargins`, `GetPartSize`, `GetPoint`, `GetString`, `GetTextExtent`, `GetTextMetrics`, `HitTestBackground`, `IsBackgroundPartiallyTransparent`, `IsElementDefined`, `IsSupported`, `LastHResult`, `Part`, `SetParameters`, `State`
+  - unsupported:
+    - `Handle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+
+- `System.Windows.Forms.VisualStyles.VisualStyleInformation` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleInformation`: Styles are always supported and on; the colours come from the theme, the descriptive texts of a Windows .msstyles file are empty.
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TextMetrics` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextMetrics`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.BooleanProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.BooleanProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ColorProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ColorProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.EnumProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.EnumProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.FilenameProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.FilenameProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.FontProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.FontProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.IntegerProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.IntegerProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.MarginProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.MarginProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.PointProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.PointProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.StringProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.StringProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.BackgroundType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.BackgroundType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.BorderType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.BorderType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ContentAlignment` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ContentAlignment`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.EdgeEffects` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.EdgeEffects`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.Edges` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.Edges`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.EdgeStyle` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.EdgeStyle`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.FillType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.FillType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.GlyphFontSizingType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.GlyphFontSizingType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.GlyphType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.GlyphType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.HitTestCode` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.HitTestCode`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.HitTestOptions` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.HitTestOptions`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.HorizontalAlign` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.HorizontalAlign`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.IconEffect` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.IconEffect`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ImageOrientation` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ImageOrientation`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ImageSelectType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ImageSelectType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.OffsetType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.OffsetType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.SizingType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.SizingType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TextShadowType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextShadowType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ThemeSizeType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ThemeSizeType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TrueSizeScalingType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TrueSizeScalingType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.VerticalAlignment` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VerticalAlignment`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TextMetricsCharacterSet` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextMetricsCharacterSet`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TextMetricsPitchAndFamilyValues` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextMetricsPitchAndFamilyValues`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ToolBarState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ToolBarState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.VisualStyleState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleState`
+  - mapped: every member
+
+- `System.Windows.Forms.ButtonRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.ButtonRenderer`
+  - mapped: every member
+
+- `System.Windows.Forms.CheckBoxRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.CheckBoxRenderer`
+  - mapped: every member
+
+- `System.Windows.Forms.RadioButtonRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.RadioButtonRenderer`
+  - mapped: every member
+
+- `System.Windows.Forms.GroupBoxRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.GroupBoxRenderer`
+  - mapped: every member
+
+- `System.Windows.Forms.TextBoxRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.TextBoxRenderer`
+  - mapped: every member
+
+- `System.Windows.Forms.ComboBoxRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.ComboBoxRenderer`
+  - mapped: every member
+
+- `System.Windows.Forms.ProgressBarRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.ProgressBarRenderer`
+  - mapped: every member
+
+- `System.Windows.Forms.ScrollBarRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.ScrollBarRenderer`
+  - mapped: every member
+
+- `System.Windows.Forms.TabRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.TabRenderer`
+  - mapped: every member
+
+- `System.Windows.Forms.TrackBarRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.TrackBarRenderer`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.PushButtonState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.PushButtonState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.CheckBoxState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.CheckBoxState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.RadioButtonState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.RadioButtonState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.GroupBoxState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.GroupBoxState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TextBoxState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextBoxState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ComboBoxState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ComboBoxState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ScrollBarArrowButtonState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ScrollBarArrowButtonState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ScrollBarState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ScrollBarState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ScrollBarSizeBoxState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ScrollBarSizeBoxState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TabItemState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TabItemState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TrackBarThumbState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TrackBarThumbState`
+  - mapped: every member

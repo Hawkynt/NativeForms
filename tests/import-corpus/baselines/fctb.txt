@@ -1428,8 +1428,7 @@ FastColoredTextBox/AutocompleteMenu.cs | CS0029 | NeedsAttention | 1
 FastColoredTextBox/AutocompleteMenu.cs | CS0039 | NeedsAttention | 1
 FastColoredTextBox/AutocompleteMenu.cs | CS0103 | NeedsAttention | 3
 FastColoredTextBox/AutocompleteMenu.cs | CS0118 | NeedsAttention | 2
-FastColoredTextBox/AutocompleteMenu.cs | CS1061 | NeedsAttention | 24
-FastColoredTextBox/AutocompleteMenu.cs | CS1501 | NeedsAttention | 1
+FastColoredTextBox/AutocompleteMenu.cs | CS1061 | NeedsAttention | 22
 FastColoredTextBox/AutocompleteMenu.cs | DefaultValue | Adjusted | 2
 FastColoredTextBox/AutocompleteMenu.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 5
 FastColoredTextBox/AutocompleteMenu.cs | InsertText | Adjusted | 1
@@ -1472,18 +1471,15 @@ FastColoredTextBox/FastColoredTextBox.cs | Bindable | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | Browsable | Adjusted | 87
 FastColoredTextBox/FastColoredTextBox.cs | CS0019 | NeedsAttention | 2
 FastColoredTextBox/FastColoredTextBox.cs | CS0029 | NeedsAttention | 1
-FastColoredTextBox/FastColoredTextBox.cs | CS0103 | NeedsAttention | 10
-FastColoredTextBox/FastColoredTextBox.cs | CS0117 | NeedsAttention | 8
+FastColoredTextBox/FastColoredTextBox.cs | CS0119 | NeedsAttention | 3
 FastColoredTextBox/FastColoredTextBox.cs | CS0234 | NeedsAttention | 2
 FastColoredTextBox/FastColoredTextBox.cs | CS0246 | NeedsAttention | 2
 FastColoredTextBox/FastColoredTextBox.cs | CS0509 | NeedsAttention | 2
-FastColoredTextBox/FastColoredTextBox.cs | CS1061 | NeedsAttention | 33
-FastColoredTextBox/FastColoredTextBox.cs | CS1501 | NeedsAttention | 16
+FastColoredTextBox/FastColoredTextBox.cs | CS1061 | NeedsAttention | 32
+FastColoredTextBox/FastColoredTextBox.cs | CS1501 | NeedsAttention | 13
 FastColoredTextBox/FastColoredTextBox.cs | CS1503 | NeedsAttention | 54
 FastColoredTextBox/FastColoredTextBox.cs | CS1674 | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | CS1729 | NeedsAttention | 5
-FastColoredTextBox/FastColoredTextBox.cs | CS7036 | NeedsAttention | 1
-FastColoredTextBox/FastColoredTextBox.cs | ChangeFontSize | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | CurrentLineColor | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | CurrentLineColor | NeedsAttention | 4
 FastColoredTextBox/FastColoredTextBox.cs | Cursor | NeedsAttention | 1
@@ -1509,7 +1505,6 @@ FastColoredTextBox/FastColoredTextBox.cs | OnMouseDoubleClick | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | PreferredLineWidth | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | PreferredLineWidth | NeedsAttention | 8
 FastColoredTextBox/FastColoredTextBox.cs | ProcessKeyMessage | NeedsAttention | 1
-FastColoredTextBox/FastColoredTextBox.cs | ProcessMnemonic | NeedsAttention | 1
 FastColoredTextBox/FastColoredTextBox.cs | SetStyle | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | System.Windows.Forms | Adjusted | 1
 FastColoredTextBox/FastColoredTextBox.cs | TabLength | Adjusted | 6
@@ -1763,7 +1758,7 @@ FastColoredTextBox/Hints.cs | KeyEventArgs.Modifiers | Adjusted | 1
 FastColoredTextBox/Hints.cs | System.Windows.Forms | Adjusted | 1
 FastColoredTextBox/Hotkeys.cs | CS0103 | NeedsAttention | 1
 FastColoredTextBox/Hotkeys.cs | CS0234 | NeedsAttention | 2
-FastColoredTextBox/Hotkeys.cs | CS0246 | NeedsAttention | 8
+FastColoredTextBox/Hotkeys.cs | CS0246 | NeedsAttention | 6
 FastColoredTextBox/Hotkeys.cs | System.Windows.Forms | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.Anchor | Convert | 5
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Button.Click | Same | 3
@@ -1814,6 +1809,7 @@ FastColoredTextBox/HotkeysEditorForm.Designer.cs | Form.MaximumSize | Same | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Form.MinimumSize | Same | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Form.Name | Same | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Form.ShowIcon | Same | 1
+FastColoredTextBox/HotkeysEditorForm.Designer.cs | Form.StartPosition | Convert | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Form.Text | Same | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Label.AutoSize | Same | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | Label.Font | Convert | 1
@@ -1861,6 +1857,7 @@ FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.OnUnsupportedWinFormsMem
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.PerformLayout | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.ResumeLayout | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.ShowIcon | Mapped | 1
+FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.StartPosition | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.SuspendLayout | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.Text | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.btAdd | Mapped | 1
@@ -1947,10 +1944,8 @@ FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.label1.Size | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.label1.TabIndex | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.Designer.cs | this.label1.Text | Mapped | 1
 FastColoredTextBox/HotkeysEditorForm.cs | AutoGenerateColumns | Adjusted | 1
-FastColoredTextBox/HotkeysEditorForm.cs | CS7036 | NeedsAttention | 1
 FastColoredTextBox/HotkeysEditorForm.cs | HotkeyWrapper | Adjusted | 1
 FastColoredTextBox/HotkeysEditorForm.cs | System.Windows.Forms | Adjusted | 1
-FastColoredTextBox/MacrosManager.cs | CS0246 | NeedsAttention | 2
 FastColoredTextBox/MacrosManager.cs | CS1061 | NeedsAttention | 8
 FastColoredTextBox/MacrosManager.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 FastColoredTextBox/MacrosManager.cs | System.Windows.Forms | Adjusted | 1
@@ -2155,6 +2150,7 @@ Tester/AutoIndentCharsSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/AutoIndentCharsSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/AutoIndentCharsSample.Designer.cs | Form.Font | Convert | 1
 Tester/AutoIndentCharsSample.Designer.cs | Form.Name | Same | 1
+Tester/AutoIndentCharsSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/AutoIndentCharsSample.Designer.cs | Form.Text | Same | 1
 Tester/AutoIndentCharsSample.Designer.cs | Label.Dock | Convert | 1
 Tester/AutoIndentCharsSample.Designer.cs | Label.Font | Convert | 1
@@ -2192,6 +2188,7 @@ Tester/AutoIndentCharsSample.Designer.cs | this.Font | Mapped | 1
 Tester/AutoIndentCharsSample.Designer.cs | this.Name | Mapped | 1
 Tester/AutoIndentCharsSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/AutoIndentCharsSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/AutoIndentCharsSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/AutoIndentCharsSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/AutoIndentCharsSample.Designer.cs | this.Text | Mapped | 1
 Tester/AutoIndentCharsSample.Designer.cs | this.components | Mapped | 1
@@ -2236,6 +2233,7 @@ Tester/AutoIndentSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/AutoIndentSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/AutoIndentSample.Designer.cs | Form.Font | Convert | 1
 Tester/AutoIndentSample.Designer.cs | Form.Name | Same | 1
+Tester/AutoIndentSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/AutoIndentSample.Designer.cs | Form.Text | Same | 1
 Tester/AutoIndentSample.Designer.cs | ImageList.TransparentColor | Same | 1
 Tester/AutoIndentSample.Designer.cs | Label.AutoSize | Same | 1
@@ -2279,6 +2277,7 @@ Tester/AutoIndentSample.Designer.cs | this.Font | Mapped | 1
 Tester/AutoIndentSample.Designer.cs | this.Name | Mapped | 1
 Tester/AutoIndentSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/AutoIndentSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/AutoIndentSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/AutoIndentSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/AutoIndentSample.Designer.cs | this.Text | Mapped | 1
 Tester/AutoIndentSample.Designer.cs | this.cbAutoIndentType | Mapped | 1
@@ -2345,6 +2344,7 @@ Tester/AutocompleteSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/AutocompleteSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/AutocompleteSample.Designer.cs | Form.Font | Convert | 1
 Tester/AutocompleteSample.Designer.cs | Form.Name | Same | 1
+Tester/AutocompleteSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/AutocompleteSample.Designer.cs | Form.Text | Same | 1
 Tester/AutocompleteSample.Designer.cs | Label.Dock | Convert | 1
 Tester/AutocompleteSample.Designer.cs | Label.Font | Convert | 1
@@ -2384,6 +2384,7 @@ Tester/AutocompleteSample.Designer.cs | this.Font | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.Name | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/AutocompleteSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.Text | Mapped | 1
 Tester/AutocompleteSample.Designer.cs | this.components | Mapped | 1
@@ -2423,6 +2424,7 @@ Tester/AutocompleteSample2.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/AutocompleteSample2.Designer.cs | Form.ClientSize | Same | 1
 Tester/AutocompleteSample2.Designer.cs | Form.Font | Convert | 1
 Tester/AutocompleteSample2.Designer.cs | Form.Name | Same | 1
+Tester/AutocompleteSample2.Designer.cs | Form.StartPosition | Convert | 1
 Tester/AutocompleteSample2.Designer.cs | Form.Text | Same | 1
 Tester/AutocompleteSample2.Designer.cs | ImageList.TransparentColor | Same | 1
 Tester/AutocompleteSample2.Designer.cs | Label.Dock | Convert | 1
@@ -2461,6 +2463,7 @@ Tester/AutocompleteSample2.Designer.cs | this.Font | Mapped | 1
 Tester/AutocompleteSample2.Designer.cs | this.Name | Mapped | 1
 Tester/AutocompleteSample2.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/AutocompleteSample2.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/AutocompleteSample2.Designer.cs | this.StartPosition | Mapped | 1
 Tester/AutocompleteSample2.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/AutocompleteSample2.Designer.cs | this.Text | Mapped | 1
 Tester/AutocompleteSample2.Designer.cs | this.components | Mapped | 1
@@ -2506,6 +2509,7 @@ Tester/AutocompleteSample3.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/AutocompleteSample3.Designer.cs | Form.ClientSize | Same | 1
 Tester/AutocompleteSample3.Designer.cs | Form.Font | Convert | 1
 Tester/AutocompleteSample3.Designer.cs | Form.Name | Same | 1
+Tester/AutocompleteSample3.Designer.cs | Form.StartPosition | Convert | 1
 Tester/AutocompleteSample3.Designer.cs | Form.Text | Same | 1
 Tester/AutocompleteSample3.Designer.cs | Label.Dock | Convert | 1
 Tester/AutocompleteSample3.Designer.cs | Label.Font | Convert | 1
@@ -2541,6 +2545,7 @@ Tester/AutocompleteSample3.Designer.cs | this.Font | Mapped | 1
 Tester/AutocompleteSample3.Designer.cs | this.Name | Mapped | 1
 Tester/AutocompleteSample3.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/AutocompleteSample3.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/AutocompleteSample3.Designer.cs | this.StartPosition | Mapped | 1
 Tester/AutocompleteSample3.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/AutocompleteSample3.Designer.cs | this.Text | Mapped | 1
 Tester/AutocompleteSample3.Designer.cs | this.components | Mapped | 1
@@ -2578,6 +2583,7 @@ Tester/AutocompleteSample4.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/AutocompleteSample4.Designer.cs | Form.ClientSize | Same | 1
 Tester/AutocompleteSample4.Designer.cs | Form.Font | Convert | 1
 Tester/AutocompleteSample4.Designer.cs | Form.Name | Same | 1
+Tester/AutocompleteSample4.Designer.cs | Form.StartPosition | Convert | 1
 Tester/AutocompleteSample4.Designer.cs | Form.Text | Same | 1
 Tester/AutocompleteSample4.Designer.cs | Label.Dock | Convert | 1
 Tester/AutocompleteSample4.Designer.cs | Label.Font | Convert | 1
@@ -2613,6 +2619,7 @@ Tester/AutocompleteSample4.Designer.cs | this.Font | Mapped | 1
 Tester/AutocompleteSample4.Designer.cs | this.Name | Mapped | 1
 Tester/AutocompleteSample4.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/AutocompleteSample4.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/AutocompleteSample4.Designer.cs | this.StartPosition | Mapped | 1
 Tester/AutocompleteSample4.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/AutocompleteSample4.Designer.cs | this.Text | Mapped | 1
 Tester/AutocompleteSample4.Designer.cs | this.components | Mapped | 1
@@ -2652,6 +2659,7 @@ Tester/BilingualHighlighterSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/BilingualHighlighterSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/BilingualHighlighterSample.Designer.cs | Form.Font | Convert | 1
 Tester/BilingualHighlighterSample.Designer.cs | Form.Name | Same | 1
+Tester/BilingualHighlighterSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/BilingualHighlighterSample.Designer.cs | Form.Text | Same | 1
 Tester/BilingualHighlighterSample.Designer.cs | TextChangedDelayed | Adjusted | 1
 Tester/BilingualHighlighterSample.Designer.cs | component | CodeTextBox | 1
@@ -2673,6 +2681,7 @@ Tester/BilingualHighlighterSample.Designer.cs | this.Font | Mapped | 1
 Tester/BilingualHighlighterSample.Designer.cs | this.Name | Mapped | 1
 Tester/BilingualHighlighterSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/BilingualHighlighterSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/BilingualHighlighterSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/BilingualHighlighterSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/BilingualHighlighterSample.Designer.cs | this.Text | Mapped | 1
 Tester/BilingualHighlighterSample.Designer.cs | this.components | Mapped | 1
@@ -2701,6 +2710,7 @@ Tester/BookmarksSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/BookmarksSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/BookmarksSample.Designer.cs | Form.Font | Convert | 1
 Tester/BookmarksSample.Designer.cs | Form.Name | Same | 1
+Tester/BookmarksSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/BookmarksSample.Designer.cs | Form.Text | Same | 1
 Tester/BookmarksSample.Designer.cs | Label.Dock | Convert | 1
 Tester/BookmarksSample.Designer.cs | Label.Font | Convert | 1
@@ -2763,6 +2773,7 @@ Tester/BookmarksSample.Designer.cs | this.Name | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.PerformLayout | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/BookmarksSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.Text | Mapped | 1
 Tester/BookmarksSample.Designer.cs | this.btAddBookmark | Mapped | 1
@@ -2839,6 +2850,7 @@ Tester/ConsoleSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/ConsoleSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/ConsoleSample.Designer.cs | Form.Font | Convert | 1
 Tester/ConsoleSample.Designer.cs | Form.Name | Same | 1
+Tester/ConsoleSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/ConsoleSample.Designer.cs | Form.Text | Same | 1
 Tester/ConsoleSample.Designer.cs | Label.Dock | Convert | 1
 Tester/ConsoleSample.Designer.cs | Label.Font | Convert | 1
@@ -2865,6 +2877,7 @@ Tester/ConsoleSample.Designer.cs | this.Controls.Add | Mapped | 2
 Tester/ConsoleSample.Designer.cs | this.Font | Mapped | 1
 Tester/ConsoleSample.Designer.cs | this.Name | Mapped | 1
 Tester/ConsoleSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/ConsoleSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/ConsoleSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/ConsoleSample.Designer.cs | this.Text | Mapped | 1
 Tester/ConsoleSample.Designer.cs | this.components | Mapped | 1
@@ -2925,6 +2938,7 @@ Tester/CustomFoldingSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/CustomFoldingSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/CustomFoldingSample.Designer.cs | Form.Font | Convert | 1
 Tester/CustomFoldingSample.Designer.cs | Form.Name | Same | 1
+Tester/CustomFoldingSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/CustomFoldingSample.Designer.cs | Form.Text | Same | 1
 Tester/CustomFoldingSample.Designer.cs | Label.Dock | Convert | 1
 Tester/CustomFoldingSample.Designer.cs | Label.Font | Convert | 1
@@ -2962,6 +2976,7 @@ Tester/CustomFoldingSample.Designer.cs | this.Font | Mapped | 1
 Tester/CustomFoldingSample.Designer.cs | this.Name | Mapped | 1
 Tester/CustomFoldingSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/CustomFoldingSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/CustomFoldingSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/CustomFoldingSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/CustomFoldingSample.Designer.cs | this.Text | Mapped | 1
 Tester/CustomFoldingSample.Designer.cs | this.components | Mapped | 1
@@ -3063,6 +3078,7 @@ Tester/CustomScrollBarsSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/CustomScrollBarsSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/CustomScrollBarsSample.Designer.cs | Form.Font | Convert | 1
 Tester/CustomScrollBarsSample.Designer.cs | Form.Name | Same | 1
+Tester/CustomScrollBarsSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/CustomScrollBarsSample.Designer.cs | Form.Text | Same | 1
 Tester/CustomScrollBarsSample.Designer.cs | HScrollBar.Anchor | Convert | 1
 Tester/CustomScrollBarsSample.Designer.cs | HScrollBar.Location | Same | 1
@@ -3126,6 +3142,7 @@ Tester/CustomScrollBarsSample.Designer.cs | this.Font | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.Name | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/CustomScrollBarsSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.Text | Mapped | 1
 Tester/CustomScrollBarsSample.Designer.cs | this.components | Mapped | 1
@@ -3212,6 +3229,7 @@ Tester/CustomStyleSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/CustomStyleSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/CustomStyleSample.Designer.cs | Form.Font | Convert | 1
 Tester/CustomStyleSample.Designer.cs | Form.Name | Same | 1
+Tester/CustomStyleSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/CustomStyleSample.Designer.cs | Form.Text | Same | 1
 Tester/CustomStyleSample.Designer.cs | Label.BackColor | Same | 1
 Tester/CustomStyleSample.Designer.cs | Label.Dock | Convert | 1
@@ -3248,6 +3266,7 @@ Tester/CustomStyleSample.Designer.cs | this.Font | Mapped | 1
 Tester/CustomStyleSample.Designer.cs | this.Name | Mapped | 1
 Tester/CustomStyleSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/CustomStyleSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/CustomStyleSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/CustomStyleSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/CustomStyleSample.Designer.cs | this.Text | Mapped | 1
 Tester/CustomStyleSample.Designer.cs | this.components | Mapped | 1
@@ -3292,6 +3311,7 @@ Tester/CustomTextSourceSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/CustomTextSourceSample.Designer.cs | Form.Font | Convert | 1
 Tester/CustomTextSourceSample.Designer.cs | Form.Name | Same | 1
 Tester/CustomTextSourceSample.Designer.cs | Form.Shown | Same | 1
+Tester/CustomTextSourceSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/CustomTextSourceSample.Designer.cs | Form.Text | Same | 1
 Tester/CustomTextSourceSample.Designer.cs | Label.Dock | Convert | 1
 Tester/CustomTextSourceSample.Designer.cs | Label.Font | Convert | 1
@@ -3328,6 +3348,7 @@ Tester/CustomTextSourceSample.Designer.cs | this.Name | Mapped | 1
 Tester/CustomTextSourceSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/CustomTextSourceSample.Designer.cs | this.ResumeLayout | Mapped | 1
 Tester/CustomTextSourceSample.Designer.cs | this.Shown | Mapped | 1
+Tester/CustomTextSourceSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/CustomTextSourceSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/CustomTextSourceSample.Designer.cs | this.Text | Mapped | 1
 Tester/CustomTextSourceSample.Designer.cs | this.components | Mapped | 1
@@ -3371,6 +3392,7 @@ Tester/CustomTextSourceSample2.Designer.cs | Form.Font | Convert | 1
 Tester/CustomTextSourceSample2.Designer.cs | Form.Margin | Same | 1
 Tester/CustomTextSourceSample2.Designer.cs | Form.Name | Same | 1
 Tester/CustomTextSourceSample2.Designer.cs | Form.Shown | Same | 1
+Tester/CustomTextSourceSample2.Designer.cs | Form.StartPosition | Convert | 1
 Tester/CustomTextSourceSample2.Designer.cs | Form.Text | Same | 1
 Tester/CustomTextSourceSample2.Designer.cs | Label.AutoSize | Same | 1
 Tester/CustomTextSourceSample2.Designer.cs | Label.Dock | Convert | 1
@@ -3420,6 +3442,7 @@ Tester/CustomTextSourceSample2.Designer.cs | this.OnUnsupportedWinFormsMembers |
 Tester/CustomTextSourceSample2.Designer.cs | this.PerformLayout | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.ResumeLayout | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.Shown | Mapped | 1
+Tester/CustomTextSourceSample2.Designer.cs | this.StartPosition | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.Text | Mapped | 1
 Tester/CustomTextSourceSample2.Designer.cs | this.components | Mapped | 1
@@ -3475,6 +3498,7 @@ Tester/CustomWordWrapSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/CustomWordWrapSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/CustomWordWrapSample.Designer.cs | Form.Font | Convert | 1
 Tester/CustomWordWrapSample.Designer.cs | Form.Name | Same | 1
+Tester/CustomWordWrapSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/CustomWordWrapSample.Designer.cs | Form.Text | Same | 1
 Tester/CustomWordWrapSample.Designer.cs | Label.Dock | Convert | 1
 Tester/CustomWordWrapSample.Designer.cs | Label.Font | Convert | 1
@@ -3515,6 +3539,7 @@ Tester/CustomWordWrapSample.Designer.cs | this.Font | Mapped | 1
 Tester/CustomWordWrapSample.Designer.cs | this.Name | Mapped | 1
 Tester/CustomWordWrapSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/CustomWordWrapSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/CustomWordWrapSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/CustomWordWrapSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/CustomWordWrapSample.Designer.cs | this.Text | Mapped | 1
 Tester/CustomWordWrapSample.Designer.cs | this.components | Mapped | 1
@@ -3560,6 +3585,7 @@ Tester/DiffMergeSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/DiffMergeSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/DiffMergeSample.Designer.cs | Form.Font | Convert | 1
 Tester/DiffMergeSample.Designer.cs | Form.Name | Same | 1
+Tester/DiffMergeSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/DiffMergeSample.Designer.cs | Form.Text | Same | 1
 Tester/DiffMergeSample.Designer.cs | Label.Anchor | Convert | 4
 Tester/DiffMergeSample.Designer.cs | Label.AutoSize | Same | 4
@@ -3632,6 +3658,7 @@ Tester/DiffMergeSample.Designer.cs | this.Name | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.PerformLayout | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/DiffMergeSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.Text | Mapped | 1
 Tester/DiffMergeSample.Designer.cs | this.btCompare | Mapped | 1
@@ -3775,6 +3802,7 @@ Tester/DocumentMapSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/DocumentMapSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/DocumentMapSample.Designer.cs | Form.Font | Convert | 1
 Tester/DocumentMapSample.Designer.cs | Form.Name | Same | 1
+Tester/DocumentMapSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/DocumentMapSample.Designer.cs | Form.Text | Same | 1
 Tester/DocumentMapSample.Designer.cs | Panel.Dock | Convert | 1
 Tester/DocumentMapSample.Designer.cs | Panel.ForeColor | Same | 1
@@ -3821,6 +3849,7 @@ Tester/DocumentMapSample.Designer.cs | this.Font | Mapped | 1
 Tester/DocumentMapSample.Designer.cs | this.Name | Mapped | 1
 Tester/DocumentMapSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/DocumentMapSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/DocumentMapSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/DocumentMapSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/DocumentMapSample.Designer.cs | this.Text | Mapped | 1
 Tester/DocumentMapSample.Designer.cs | this.documentMap1 | Mapped | 1
@@ -3860,6 +3889,7 @@ Tester/DynamicSyntaxHighlighting.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | Form.ClientSize | Same | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | Form.Font | Convert | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | Form.Name | Same | 1
+Tester/DynamicSyntaxHighlighting.Designer.cs | Form.StartPosition | Convert | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | Form.Text | Same | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | Label.Dock | Convert | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | Label.Font | Convert | 1
@@ -3889,6 +3919,7 @@ Tester/DynamicSyntaxHighlighting.Designer.cs | this.Font | Mapped | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | this.Name | Mapped | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/DynamicSyntaxHighlighting.Designer.cs | this.StartPosition | Mapped | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | this.Text | Mapped | 1
 Tester/DynamicSyntaxHighlighting.Designer.cs | this.fctb | Mapped | 1
@@ -3927,6 +3958,7 @@ Tester/GifImageDrawingSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/GifImageDrawingSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/GifImageDrawingSample.Designer.cs | Form.Font | Convert | 1
 Tester/GifImageDrawingSample.Designer.cs | Form.Name | Same | 1
+Tester/GifImageDrawingSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/GifImageDrawingSample.Designer.cs | Form.Text | Same | 1
 Tester/GifImageDrawingSample.Designer.cs | Zoom | Adjusted | 1
 Tester/GifImageDrawingSample.Designer.cs | component | CodeTextBox | 1
@@ -3950,6 +3982,7 @@ Tester/GifImageDrawingSample.Designer.cs | this.Font | Mapped | 1
 Tester/GifImageDrawingSample.Designer.cs | this.Name | Mapped | 1
 Tester/GifImageDrawingSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/GifImageDrawingSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/GifImageDrawingSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/GifImageDrawingSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/GifImageDrawingSample.Designer.cs | this.Text | Mapped | 1
 Tester/GifImageDrawingSample.Designer.cs | this.components | Mapped | 1
@@ -4001,6 +4034,7 @@ Tester/HintSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/HintSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/HintSample.Designer.cs | Form.Font | Convert | 1
 Tester/HintSample.Designer.cs | Form.Name | Same | 1
+Tester/HintSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/HintSample.Designer.cs | Form.Text | Same | 1
 Tester/HintSample.Designer.cs | Label.Dock | Convert | 1
 Tester/HintSample.Designer.cs | Label.Font | Convert | 1
@@ -4064,6 +4098,7 @@ Tester/HintSample.Designer.cs | this.Font | Mapped | 1
 Tester/HintSample.Designer.cs | this.Name | Mapped | 1
 Tester/HintSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/HintSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/HintSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/HintSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/HintSample.Designer.cs | this.Text | Mapped | 1
 Tester/HintSample.Designer.cs | this.btFind | Mapped | 1
@@ -4156,6 +4191,7 @@ Tester/HyperlinkSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/HyperlinkSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/HyperlinkSample.Designer.cs | Form.Font | Convert | 1
 Tester/HyperlinkSample.Designer.cs | Form.Name | Same | 1
+Tester/HyperlinkSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/HyperlinkSample.Designer.cs | Form.Text | Same | 1
 Tester/HyperlinkSample.Designer.cs | TextChangedDelayed | Adjusted | 1
 Tester/HyperlinkSample.Designer.cs | component | CodeTextBox | 1
@@ -4177,6 +4213,7 @@ Tester/HyperlinkSample.Designer.cs | this.Font | Mapped | 1
 Tester/HyperlinkSample.Designer.cs | this.Name | Mapped | 1
 Tester/HyperlinkSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/HyperlinkSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/HyperlinkSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/HyperlinkSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/HyperlinkSample.Designer.cs | this.Text | Mapped | 1
 Tester/HyperlinkSample.Designer.cs | this.components | Mapped | 1
@@ -4205,6 +4242,7 @@ Tester/IMEsample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/IMEsample.Designer.cs | Form.ClientSize | Same | 1
 Tester/IMEsample.Designer.cs | Form.Font | Convert | 1
 Tester/IMEsample.Designer.cs | Form.Name | Same | 1
+Tester/IMEsample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/IMEsample.Designer.cs | Form.Text | Same | 1
 Tester/IMEsample.Designer.cs | Label.Dock | Convert | 1
 Tester/IMEsample.Designer.cs | Label.Font | Convert | 1
@@ -4242,6 +4280,7 @@ Tester/IMEsample.Designer.cs | this.Font | Mapped | 1
 Tester/IMEsample.Designer.cs | this.Name | Mapped | 1
 Tester/IMEsample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/IMEsample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/IMEsample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/IMEsample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/IMEsample.Designer.cs | this.Text | Mapped | 1
 Tester/IMEsample.Designer.cs | this.components | Mapped | 1
@@ -4275,6 +4314,7 @@ Tester/JokeSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/JokeSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/JokeSample.Designer.cs | Form.Font | Convert | 1
 Tester/JokeSample.Designer.cs | Form.Name | Same | 1
+Tester/JokeSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/JokeSample.Designer.cs | Form.Text | Same | 1
 Tester/JokeSample.Designer.cs | Timer.Enabled | Same | 1
 Tester/JokeSample.Designer.cs | Timer.Interval | Same | 1
@@ -4300,6 +4340,7 @@ Tester/JokeSample.Designer.cs | this.Font | Mapped | 1
 Tester/JokeSample.Designer.cs | this.Name | Mapped | 1
 Tester/JokeSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/JokeSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/JokeSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/JokeSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/JokeSample.Designer.cs | this.Text | Mapped | 1
 Tester/JokeSample.Designer.cs | this.components | Mapped | 1
@@ -4338,6 +4379,7 @@ Tester/LazyLoadingSample.Designer.cs | Form.Font | Convert | 1
 Tester/LazyLoadingSample.Designer.cs | Form.FormClosing | Same | 1
 Tester/LazyLoadingSample.Designer.cs | Form.MainMenuStrip | Same | 1
 Tester/LazyLoadingSample.Designer.cs | Form.Name | Same | 1
+Tester/LazyLoadingSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/LazyLoadingSample.Designer.cs | Form.Text | Same | 1
 Tester/LazyLoadingSample.Designer.cs | Label.Dock | Convert | 1
 Tester/LazyLoadingSample.Designer.cs | Label.Font | Convert | 1
@@ -4399,6 +4441,7 @@ Tester/LazyLoadingSample.Designer.cs | this.Name | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.PerformLayout | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/LazyLoadingSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.Text | Mapped | 1
 Tester/LazyLoadingSample.Designer.cs | this.closeFileToolStripMenuItem | Mapped | 1
@@ -4509,6 +4552,7 @@ Tester/LoggerSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/LoggerSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/LoggerSample.Designer.cs | Form.Font | Convert | 1
 Tester/LoggerSample.Designer.cs | Form.Name | Same | 1
+Tester/LoggerSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/LoggerSample.Designer.cs | Form.Text | Same | 1
 Tester/LoggerSample.Designer.cs | Label.Dock | Convert | 1
 Tester/LoggerSample.Designer.cs | Label.Font | Convert | 1
@@ -4547,6 +4591,7 @@ Tester/LoggerSample.Designer.cs | this.Font | Mapped | 1
 Tester/LoggerSample.Designer.cs | this.Name | Mapped | 1
 Tester/LoggerSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/LoggerSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/LoggerSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/LoggerSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/LoggerSample.Designer.cs | this.Text | Mapped | 1
 Tester/LoggerSample.Designer.cs | this.btGotToEnd | Mapped | 1
@@ -4594,6 +4639,7 @@ Tester/MacrosSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/MacrosSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/MacrosSample.Designer.cs | Form.Font | Convert | 1
 Tester/MacrosSample.Designer.cs | Form.Name | Same | 1
+Tester/MacrosSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/MacrosSample.Designer.cs | Form.Text | Same | 1
 Tester/MacrosSample.Designer.cs | Label.BackColor | Same | 1
 Tester/MacrosSample.Designer.cs | Label.Dock | Convert | 1
@@ -4630,6 +4676,7 @@ Tester/MacrosSample.Designer.cs | this.Font | Mapped | 1
 Tester/MacrosSample.Designer.cs | this.Name | Mapped | 1
 Tester/MacrosSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/MacrosSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/MacrosSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/MacrosSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/MacrosSample.Designer.cs | this.Text | Mapped | 1
 Tester/MacrosSample.Designer.cs | this.components | Mapped | 1
@@ -4673,6 +4720,7 @@ Tester/MainForm.Designer.cs | Form.Font | Convert | 1
 Tester/MainForm.Designer.cs | Form.FormBorderStyle | Convert | 1
 Tester/MainForm.Designer.cs | Form.Margin | Same | 1
 Tester/MainForm.Designer.cs | Form.Name | Same | 1
+Tester/MainForm.Designer.cs | Form.StartPosition | Convert | 1
 Tester/MainForm.Designer.cs | Form.Text | Same | 1
 Tester/MainForm.Designer.cs | Label.Location | Same | 39
 Tester/MainForm.Designer.cs | Label.Margin | Same | 39
@@ -4736,6 +4784,7 @@ Tester/MainForm.Designer.cs | this.Margin | Mapped | 1
 Tester/MainForm.Designer.cs | this.Name | Mapped | 1
 Tester/MainForm.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/MainForm.Designer.cs | this.StartPosition | Mapped | 1
 Tester/MainForm.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/MainForm.Designer.cs | this.Text | Mapped | 1
 Tester/MainForm.Designer.cs | this.button1 | Mapped | 1
@@ -5373,6 +5422,7 @@ Tester/MarkerToolSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/MarkerToolSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/MarkerToolSample.Designer.cs | Form.Font | Convert | 1
 Tester/MarkerToolSample.Designer.cs | Form.Name | Same | 1
+Tester/MarkerToolSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/MarkerToolSample.Designer.cs | Form.Text | Same | 1
 Tester/MarkerToolSample.Designer.cs | ToolStripMenuItem.Click | Same | 1
 Tester/MarkerToolSample.Designer.cs | ToolStripMenuItem.Name | Same | 5
@@ -5419,6 +5469,7 @@ Tester/MarkerToolSample.Designer.cs | this.Font | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.Name | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/MarkerToolSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.Text | Mapped | 1
 Tester/MarkerToolSample.Designer.cs | this.clearMarkedToolStripMenuItem | Mapped | 1
@@ -5502,6 +5553,7 @@ Tester/OpenTypeFontSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/OpenTypeFontSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/OpenTypeFontSample.Designer.cs | Form.Font | Convert | 1
 Tester/OpenTypeFontSample.Designer.cs | Form.Name | Same | 1
+Tester/OpenTypeFontSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/OpenTypeFontSample.Designer.cs | Form.Text | Same | 1
 Tester/OpenTypeFontSample.Designer.cs | Label.AutoSize | Same | 2
 Tester/OpenTypeFontSample.Designer.cs | Label.Dock | Convert | 1
@@ -5548,6 +5600,7 @@ Tester/OpenTypeFontSample.Designer.cs | this.Font | Mapped | 1
 Tester/OpenTypeFontSample.Designer.cs | this.Name | Mapped | 1
 Tester/OpenTypeFontSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/OpenTypeFontSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/OpenTypeFontSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/OpenTypeFontSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/OpenTypeFontSample.Designer.cs | this.Text | Mapped | 1
 Tester/OpenTypeFontSample.Designer.cs | this.cbFont | Mapped | 1
@@ -5670,6 +5723,7 @@ Tester/PowerfulCSharpEditor.Designer.cs | Form.Font | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Form.FormClosing | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Form.MainMenuStrip | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Form.Name | Same | 1
+Tester/PowerfulCSharpEditor.Designer.cs | Form.StartPosition | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Form.Text | Same | 1
 Tester/PowerfulCSharpEditor.Designer.cs | Form.WindowState | Convert | 1
 Tester/PowerfulCSharpEditor.Designer.cs | ImageList.TransparentColor | Same | 1
@@ -5803,6 +5857,7 @@ Tester/PowerfulCSharpEditor.Designer.cs | this.Name | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.PerformLayout | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/PowerfulCSharpEditor.Designer.cs | this.StartPosition | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.Text | Mapped | 1
 Tester/PowerfulCSharpEditor.Designer.cs | this.WindowState | Mapped | 1
@@ -6302,6 +6357,7 @@ Tester/PowerfulSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/PowerfulSample.Designer.cs | Form.Font | Convert | 1
 Tester/PowerfulSample.Designer.cs | Form.MainMenuStrip | Same | 1
 Tester/PowerfulSample.Designer.cs | Form.Name | Same | 1
+Tester/PowerfulSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/PowerfulSample.Designer.cs | Form.Text | Same | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.Dock | Convert | 1
 Tester/PowerfulSample.Designer.cs | MenuStrip.ImageScalingSize | Same | 1
@@ -6343,6 +6399,7 @@ Tester/PowerfulSample.Designer.cs | this.Name | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.PerformLayout | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/PowerfulSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.Text | Mapped | 1
 Tester/PowerfulSample.Designer.cs | this.assemblyToolStripMenuItem | Mapped | 1
@@ -6628,6 +6685,7 @@ Tester/PredefinedStylesSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/PredefinedStylesSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/PredefinedStylesSample.Designer.cs | Form.Font | Convert | 1
 Tester/PredefinedStylesSample.Designer.cs | Form.Name | Same | 1
+Tester/PredefinedStylesSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/PredefinedStylesSample.Designer.cs | Form.Text | Same | 1
 Tester/PredefinedStylesSample.Designer.cs | Label.Dock | Convert | 1
 Tester/PredefinedStylesSample.Designer.cs | Label.Font | Convert | 1
@@ -6648,6 +6706,7 @@ Tester/PredefinedStylesSample.Designer.cs | this.Controls.Add | Mapped | 2
 Tester/PredefinedStylesSample.Designer.cs | this.Font | Mapped | 1
 Tester/PredefinedStylesSample.Designer.cs | this.Name | Mapped | 1
 Tester/PredefinedStylesSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/PredefinedStylesSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/PredefinedStylesSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/PredefinedStylesSample.Designer.cs | this.Text | Mapped | 1
 Tester/PredefinedStylesSample.Designer.cs | this.components | Mapped | 1
@@ -6718,6 +6777,7 @@ Tester/ReadOnlyBlocksSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | Form.Font | Convert | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | Form.Name | Same | 1
+Tester/ReadOnlyBlocksSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | Form.Text | Same | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | Label.Dock | Convert | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | Label.Font | Convert | 1
@@ -6752,6 +6812,7 @@ Tester/ReadOnlyBlocksSample.Designer.cs | this.Font | Mapped | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | this.Name | Mapped | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/ReadOnlyBlocksSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | this.Text | Mapped | 1
 Tester/ReadOnlyBlocksSample.Designer.cs | this.components | Mapped | 1
@@ -6785,6 +6846,7 @@ Tester/RulerSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/RulerSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/RulerSample.Designer.cs | Form.Font | Convert | 1
 Tester/RulerSample.Designer.cs | Form.Name | Same | 1
+Tester/RulerSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/RulerSample.Designer.cs | Form.Text | Same | 1
 Tester/RulerSample.Designer.cs | Panel.Dock | Convert | 1
 Tester/RulerSample.Designer.cs | Panel.Location | Same | 1
@@ -6825,6 +6887,7 @@ Tester/RulerSample.Designer.cs | this.Font | Mapped | 1
 Tester/RulerSample.Designer.cs | this.Name | Mapped | 1
 Tester/RulerSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/RulerSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/RulerSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/RulerSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/RulerSample.Designer.cs | this.Text | Mapped | 1
 Tester/RulerSample.Designer.cs | this.components | Mapped | 1
@@ -6866,6 +6929,7 @@ Tester/Sandbox.Designer.cs | Form.ClientSize | Same | 1
 Tester/Sandbox.Designer.cs | Form.Font | Convert | 1
 Tester/Sandbox.Designer.cs | Form.Margin | Same | 1
 Tester/Sandbox.Designer.cs | Form.Name | Same | 1
+Tester/Sandbox.Designer.cs | Form.StartPosition | Convert | 1
 Tester/Sandbox.Designer.cs | Form.Text | Same | 1
 Tester/Sandbox.Designer.cs | Zoom | Adjusted | 1
 Tester/Sandbox.Designer.cs | button1.UseVisualStyleBackColor | Adjusted | 1
@@ -6896,6 +6960,7 @@ Tester/Sandbox.Designer.cs | this.Margin | Mapped | 1
 Tester/Sandbox.Designer.cs | this.Name | Mapped | 1
 Tester/Sandbox.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/Sandbox.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/Sandbox.Designer.cs | this.StartPosition | Mapped | 1
 Tester/Sandbox.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/Sandbox.Designer.cs | this.Text | Mapped | 1
 Tester/Sandbox.Designer.cs | this.button1 | Mapped | 1
@@ -6938,6 +7003,7 @@ Tester/SimplestCodeFoldingSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | Form.Font | Convert | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | Form.Name | Same | 1
+Tester/SimplestCodeFoldingSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | Form.Text | Same | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | Label.Dock | Convert | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | Label.Font | Convert | 1
@@ -6971,6 +7037,7 @@ Tester/SimplestCodeFoldingSample.Designer.cs | this.Font | Mapped | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | this.Name | Mapped | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/SimplestCodeFoldingSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | this.Text | Mapped | 1
 Tester/SimplestCodeFoldingSample.Designer.cs | this.components | Mapped | 1
@@ -7008,6 +7075,7 @@ Tester/SimplestSyntaxHighlightingSample.Designer.cs | Form.AutoScaleMode | Conve
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | Form.Font | Convert | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | Form.Name | Same | 1
+Tester/SimplestSyntaxHighlightingSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | Form.Text | Same | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | Label.Dock | Convert | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | Label.Font | Convert | 1
@@ -7043,6 +7111,7 @@ Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.Font | Mapped | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.Name | Mapped | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.Text | Mapped | 1
 Tester/SimplestSyntaxHighlightingSample.Designer.cs | this.components | Mapped | 1
@@ -7080,6 +7149,7 @@ Tester/SplitSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/SplitSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/SplitSample.Designer.cs | Form.Font | Convert | 1
 Tester/SplitSample.Designer.cs | Form.Name | Same | 1
+Tester/SplitSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/SplitSample.Designer.cs | Form.Text | Same | 1
 Tester/SplitSample.Designer.cs | Label.AutoSize | Same | 1
 Tester/SplitSample.Designer.cs | Label.Dock | Convert | 1
@@ -7152,6 +7222,7 @@ Tester/SplitSample.Designer.cs | this.Name | Mapped | 1
 Tester/SplitSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/SplitSample.Designer.cs | this.PerformLayout | Mapped | 1
 Tester/SplitSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/SplitSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/SplitSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/SplitSample.Designer.cs | this.Text | Mapped | 1
 Tester/SplitSample.Designer.cs | this.components | Mapped | 1
@@ -7217,6 +7288,7 @@ Tester/SyntaxHighlightingByXmlDescription.Designer.cs | Form.AutoScaleMode | Con
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | Form.ClientSize | Same | 1
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | Form.Font | Convert | 1
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | Form.Name | Same | 1
+Tester/SyntaxHighlightingByXmlDescription.Designer.cs | Form.StartPosition | Convert | 1
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | Form.Text | Same | 1
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | Label.Dock | Convert | 1
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | Label.Font | Convert | 1
@@ -7242,6 +7314,7 @@ Tester/SyntaxHighlightingByXmlDescription.Designer.cs | this.Font | Mapped | 1
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | this.Name | Mapped | 1
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/SyntaxHighlightingByXmlDescription.Designer.cs | this.StartPosition | Mapped | 1
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | this.Text | Mapped | 1
 Tester/SyntaxHighlightingByXmlDescription.Designer.cs | this.fctb | Mapped | 1
@@ -7292,6 +7365,7 @@ Tester/TooltipSample.Designer.cs | Form.AutoScaleMode | Convert | 1
 Tester/TooltipSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/TooltipSample.Designer.cs | Form.Font | Convert | 1
 Tester/TooltipSample.Designer.cs | Form.Name | Same | 1
+Tester/TooltipSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/TooltipSample.Designer.cs | Form.Text | Same | 1
 Tester/TooltipSample.Designer.cs | Label.Dock | Convert | 1
 Tester/TooltipSample.Designer.cs | Label.Font | Convert | 1
@@ -7326,6 +7400,7 @@ Tester/TooltipSample.Designer.cs | this.Font | Mapped | 1
 Tester/TooltipSample.Designer.cs | this.Name | Mapped | 1
 Tester/TooltipSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/TooltipSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/TooltipSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/TooltipSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/TooltipSample.Designer.cs | this.Text | Mapped | 1
 Tester/TooltipSample.Designer.cs | this.components | Mapped | 1
@@ -7359,6 +7434,7 @@ Tester/VisibleRangeChangedDelayedSample.Designer.cs | Form.AutoScaleMode | Conve
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | Form.ClientSize | Same | 1
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | Form.Font | Convert | 1
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | Form.Name | Same | 1
+Tester/VisibleRangeChangedDelayedSample.Designer.cs | Form.StartPosition | Convert | 1
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | Form.Text | Same | 1
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | Label.Dock | Convert | 1
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | Label.Font | Convert | 1
@@ -7386,6 +7462,7 @@ Tester/VisibleRangeChangedDelayedSample.Designer.cs | this.Font | Mapped | 1
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | this.Name | Mapped | 1
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | this.ResumeLayout | Mapped | 1
+Tester/VisibleRangeChangedDelayedSample.Designer.cs | this.StartPosition | Mapped | 1
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | this.SuspendLayout | Mapped | 1
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | this.Text | Mapped | 1
 Tester/VisibleRangeChangedDelayedSample.Designer.cs | this.fctb | Mapped | 1
@@ -7729,6 +7806,7 @@ TesterVB/ConsoleSample.Designer.cs | Font | Adjusted | 3
 TesterVB/ConsoleSample.Designer.cs | Form.ClientSize | Same | 1
 TesterVB/ConsoleSample.Designer.cs | Form.Font | Convert | 1
 TesterVB/ConsoleSample.Designer.cs | Form.Name | Same | 1
+TesterVB/ConsoleSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/ConsoleSample.Designer.cs | Form.Text | Same | 1
 TesterVB/ConsoleSample.Designer.cs | Label.Dock | Convert | 1
 TesterVB/ConsoleSample.Designer.cs | Label.Font | Convert | 1
@@ -7749,6 +7827,7 @@ TesterVB/ConsoleSample.Designer.cs | this.Controls.Add | Mapped | 2
 TesterVB/ConsoleSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/ConsoleSample.Designer.cs | this.Name | Mapped | 1
 TesterVB/ConsoleSample.Designer.cs | this.ResumeLayout | Mapped | 1
+TesterVB/ConsoleSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/ConsoleSample.Designer.cs | this.SuspendLayout | Mapped | 1
 TesterVB/ConsoleSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/ConsoleSample.Designer.cs | this.consoleTextBox1 | Mapped | 1
@@ -7801,6 +7880,7 @@ TesterVB/CustomFoldingSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextB
 TesterVB/CustomFoldingSample.Designer.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 TesterVB/CustomFoldingSample.Designer.cs | Font | Adjusted | 3
 TesterVB/CustomFoldingSample.Designer.cs | Form.Font | Convert | 1
+TesterVB/CustomFoldingSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/CustomFoldingSample.Designer.cs | Form.Text | Same | 1
 TesterVB/CustomFoldingSample.Designer.cs | InitializeComponent | Adjusted | 6
 TesterVB/CustomFoldingSample.Designer.cs | Label.Dock | Convert | 1
@@ -7818,6 +7898,7 @@ TesterVB/CustomFoldingSample.Designer.cs | component | Label | 1
 TesterVB/CustomFoldingSample.Designer.cs | source | Form | 1
 TesterVB/CustomFoldingSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/CustomFoldingSample.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/CustomFoldingSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/CustomFoldingSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/CustomFoldingSample.Designer.cs | this.fctb | Mapped | 1
 TesterVB/CustomFoldingSample.Designer.cs | this.fctb.AutoIndentNeeded | Mapped | 1
@@ -7863,6 +7944,7 @@ TesterVB/CustomStyleSample.Designer.cs | Font | Adjusted | 3
 TesterVB/CustomStyleSample.Designer.cs | Form.ClientSize | Same | 1
 TesterVB/CustomStyleSample.Designer.cs | Form.Font | Convert | 1
 TesterVB/CustomStyleSample.Designer.cs | Form.Name | Same | 1
+TesterVB/CustomStyleSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/CustomStyleSample.Designer.cs | Form.Text | Same | 1
 TesterVB/CustomStyleSample.Designer.cs | Label.Dock | Convert | 1
 TesterVB/CustomStyleSample.Designer.cs | Label.Font | Convert | 1
@@ -7882,6 +7964,7 @@ TesterVB/CustomStyleSample.Designer.cs | this.Controls.Add | Mapped | 2
 TesterVB/CustomStyleSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | this.Name | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | this.ResumeLayout | Mapped | 1
+TesterVB/CustomStyleSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | this.SuspendLayout | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/CustomStyleSample.Designer.cs | this.components | Mapped | 1
@@ -7932,6 +8015,7 @@ TesterVB/DynamicSyntaxHighlighting.Designer.cs | FastColoredTextBoxNS.FastColore
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | Font | Adjusted | 3
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | Form.Font | Convert | 1
+TesterVB/DynamicSyntaxHighlighting.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | Form.Text | Same | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | InitializeComponent | Adjusted | 6
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | Label.Dock | Convert | 1
@@ -7948,6 +8032,7 @@ TesterVB/DynamicSyntaxHighlighting.Designer.cs | component | Label | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | source | Form | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.Font | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.Text | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.fctb | Mapped | 1
 TesterVB/DynamicSyntaxHighlighting.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
@@ -7993,6 +8078,7 @@ TesterVB/GifImageDrawingSample.Designer.cs | FastColoredTextBoxNS.FastColoredTex
 TesterVB/GifImageDrawingSample.Designer.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 TesterVB/GifImageDrawingSample.Designer.cs | Font | Adjusted | 3
 TesterVB/GifImageDrawingSample.Designer.cs | Form.Font | Convert | 1
+TesterVB/GifImageDrawingSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/GifImageDrawingSample.Designer.cs | Form.Text | Same | 1
 TesterVB/GifImageDrawingSample.Designer.cs | InitializeComponent | Adjusted | 6
 TesterVB/GifImageDrawingSample.Designer.cs | System.Windows.Forms | Adjusted | 1
@@ -8001,6 +8087,7 @@ TesterVB/GifImageDrawingSample.Designer.cs | component | CodeTextBox | 1
 TesterVB/GifImageDrawingSample.Designer.cs | source | Form | 1
 TesterVB/GifImageDrawingSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/GifImageDrawingSample.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/GifImageDrawingSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/GifImageDrawingSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/GifImageDrawingSample.Designer.cs | this.fctb | Mapped | 1
 TesterVB/GifImageDrawingSample.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
@@ -8035,6 +8122,7 @@ TesterVB/IMEsample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/IMEsample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/IMEsample.Designer.cs | Font | Adjusted | 4
 TesterVB/IMEsample.Designer.cs | Form.Font | Convert | 1
+TesterVB/IMEsample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/IMEsample.Designer.cs | Form.Text | Same | 1
 TesterVB/IMEsample.Designer.cs | InitializeComponent | Adjusted | 7
 TesterVB/IMEsample.Designer.cs | Label.Dock | Convert | 1
@@ -8050,6 +8138,7 @@ TesterVB/IMEsample.Designer.cs | component | Label | 1
 TesterVB/IMEsample.Designer.cs | source | Form | 1
 TesterVB/IMEsample.Designer.cs | this.Font | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/IMEsample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.Text | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.fctb | Mapped | 1
 TesterVB/IMEsample.Designer.cs | this.fctb.AutoIndent | Mapped | 1
@@ -8087,6 +8176,7 @@ TesterVB/JokeSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/JokeSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/JokeSample.Designer.cs | Font | Adjusted | 3
 TesterVB/JokeSample.Designer.cs | Form.Font | Convert | 1
+TesterVB/JokeSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/JokeSample.Designer.cs | Form.Text | Same | 1
 TesterVB/JokeSample.Designer.cs | InitializeComponent | Adjusted | 6
 TesterVB/JokeSample.Designer.cs | System.Windows.Forms | Adjusted | 1
@@ -8100,6 +8190,7 @@ TesterVB/JokeSample.Designer.cs | fctb.Text | Adjusted | 1
 TesterVB/JokeSample.Designer.cs | source | Form | 1
 TesterVB/JokeSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/JokeSample.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/JokeSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/JokeSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/JokeSample.Designer.cs | this.components | Mapped | 1
 TesterVB/JokeSample.Designer.cs | this.fctb | Mapped | 1
@@ -8136,6 +8227,7 @@ TesterVB/LazyLoadingSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox
 TesterVB/LazyLoadingSample.Designer.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 TesterVB/LazyLoadingSample.Designer.cs | Font | Adjusted | 3
 TesterVB/LazyLoadingSample.Designer.cs | Form.Font | Convert | 1
+TesterVB/LazyLoadingSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/LazyLoadingSample.Designer.cs | Form.Text | Same | 1
 TesterVB/LazyLoadingSample.Designer.cs | InitializeComponent | Adjusted | 8
 TesterVB/LazyLoadingSample.Designer.cs | Label.Dock | Convert | 1
@@ -8173,6 +8265,7 @@ TesterVB/LazyLoadingSample.Designer.cs | label2.Text | Adjusted | 1
 TesterVB/LazyLoadingSample.Designer.cs | source | Form | 1
 TesterVB/LazyLoadingSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/LazyLoadingSample.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/LazyLoadingSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/LazyLoadingSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/LazyLoadingSample.Designer.cs | this.closeFileToolStripMenuItem | Mapped | 1
 TesterVB/LazyLoadingSample.Designer.cs | this.closeFileToolStripMenuItem.Click | Mapped | 1
@@ -8282,6 +8375,7 @@ TesterVB/LoggerSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/LoggerSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/LoggerSample.Designer.cs | Font | Adjusted | 3
 TesterVB/LoggerSample.Designer.cs | Form.Font | Convert | 1
+TesterVB/LoggerSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/LoggerSample.Designer.cs | Form.Text | Same | 1
 TesterVB/LoggerSample.Designer.cs | InitializeComponent | Adjusted | 6
 TesterVB/LoggerSample.Designer.cs | Label.Dock | Convert | 1
@@ -8303,6 +8397,7 @@ TesterVB/LoggerSample.Designer.cs | source | Form | 1
 TesterVB/LoggerSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/LoggerSample.Designer.cs | this.OnComponentsInitialized | Mapped | 1
 TesterVB/LoggerSample.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
+TesterVB/LoggerSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/LoggerSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/LoggerSample.Designer.cs | this.btGotToEnd | Mapped | 1
 TesterVB/LoggerSample.Designer.cs | this.btGotToEnd.Click | Mapped | 1
@@ -8480,6 +8575,7 @@ TesterVB/MarkerToolSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/MarkerToolSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/MarkerToolSample.Designer.cs | Font | Adjusted | 2
 TesterVB/MarkerToolSample.Designer.cs | Form.Font | Convert | 1
+TesterVB/MarkerToolSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/MarkerToolSample.Designer.cs | Form.Text | Same | 1
 TesterVB/MarkerToolSample.Designer.cs | InitializeComponent | Adjusted | 6
 TesterVB/MarkerToolSample.Designer.cs | System.Windows.Forms | Adjusted | 1
@@ -8498,6 +8594,7 @@ TesterVB/MarkerToolSample.Designer.cs | component | ToolStripSeparator | 2
 TesterVB/MarkerToolSample.Designer.cs | source | Form | 1
 TesterVB/MarkerToolSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/MarkerToolSample.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/MarkerToolSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/MarkerToolSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/MarkerToolSample.Designer.cs | this.clearMarkedToolStripMenuItem | Mapped | 1
 TesterVB/MarkerToolSample.Designer.cs | this.clearMarkedToolStripMenuItem.Click | Mapped | 1
@@ -8633,6 +8730,7 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | Form.Font | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Form.FormClosing | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Form.MainMenuStrip | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Form.Name | Same | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Form.Text | Same | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | Form.WindowState | Convert | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | ImageList.TransparentColor | Same | 1
@@ -8737,6 +8835,7 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | this.Name | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.PerformLayout | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.ResumeLayout | Mapped | 1
+TesterVB/PowerfulCSharpEditor.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.SuspendLayout | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.Text | Mapped | 1
 TesterVB/PowerfulCSharpEditor.Designer.cs | this.WindowState | Mapped | 1
@@ -9132,7 +9231,7 @@ TesterVB/PowerfulCSharpEditor.Designer.cs | this.undoToolStripMenuItem.Text | Ma
 TesterVB/PowerfulCSharpEditor.cs | AutoIndent | Adjusted | 1
 TesterVB/PowerfulCSharpEditor.cs | CS0021 | NeedsAttention | 8
 TesterVB/PowerfulCSharpEditor.cs | CS0103 | NeedsAttention | 7
-TesterVB/PowerfulCSharpEditor.cs | CS0117 | NeedsAttention | 3
+TesterVB/PowerfulCSharpEditor.cs | CS0117 | NeedsAttention | 1
 TesterVB/PowerfulCSharpEditor.cs | CS0246 | NeedsAttention | 42
 TesterVB/PowerfulCSharpEditor.cs | CS1061 | NeedsAttention | 43
 TesterVB/PowerfulCSharpEditor.cs | CS1503 | NeedsAttention | 4
@@ -9382,6 +9481,7 @@ TesterVB/SimplestCodeFoldingSample.Designer.cs | FastColoredTextBoxNS.FastColore
 TesterVB/SimplestCodeFoldingSample.Designer.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | Font | Adjusted | 3
 TesterVB/SimplestCodeFoldingSample.Designer.cs | Form.Font | Convert | 1
+TesterVB/SimplestCodeFoldingSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | Form.Text | Same | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | InitializeComponent | Adjusted | 6
 TesterVB/SimplestCodeFoldingSample.Designer.cs | Label.Dock | Convert | 1
@@ -9398,6 +9498,7 @@ TesterVB/SimplestCodeFoldingSample.Designer.cs | component | Label | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | source | Form | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/SimplestCodeFoldingSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | this.fctb | Mapped | 1
 TesterVB/SimplestCodeFoldingSample.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
@@ -9436,6 +9537,7 @@ TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | FastColoredTextBoxNS.Fas
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | FastColoredTextBoxNS.TextChangedEventArgs | Mapped | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | Font | Adjusted | 3
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | Form.Font | Convert | 1
+TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | Form.Text | Same | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | InitializeComponent | Adjusted | 6
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | Label.Dock | Convert | 1
@@ -9452,6 +9554,7 @@ TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | component | Label | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | source | Form | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.fctb | Mapped | 1
 TesterVB/SimplestSyntaxHighlightingSample.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
@@ -9488,6 +9591,7 @@ TesterVB/SplitSample.Designer.cs | FastColoredTextBoxNS | Adjusted | 1
 TesterVB/SplitSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 4
 TesterVB/SplitSample.Designer.cs | Font | Adjusted | 3
 TesterVB/SplitSample.Designer.cs | Form.Font | Convert | 1
+TesterVB/SplitSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/SplitSample.Designer.cs | Form.Text | Same | 1
 TesterVB/SplitSample.Designer.cs | InitializeComponent | Adjusted | 7
 TesterVB/SplitSample.Designer.cs | Label.AutoSize | Same | 1
@@ -9514,6 +9618,7 @@ TesterVB/SplitSample.Designer.cs | component | Splitter | 1
 TesterVB/SplitSample.Designer.cs | source | Form | 1
 TesterVB/SplitSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/SplitSample.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/SplitSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/SplitSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/SplitSample.Designer.cs | this.fctbMaster | Mapped | 1
 TesterVB/SplitSample.Designer.cs | this.fctbMaster.AutoScrollMinSize | Mapped | 1
@@ -9587,6 +9692,7 @@ TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | FastColoredTextBoxNS |
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | Font | Adjusted | 3
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | Form.Font | Convert | 1
+TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | Form.Text | Same | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | InitializeComponent | Adjusted | 7
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | Label.Dock | Convert | 1
@@ -9603,6 +9709,7 @@ TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | component | Label | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | source | Form | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | this.Font | Mapped | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | this.Text | Mapped | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | this.fctb | Mapped | 1
 TesterVB/SyntaxHighlightingByXmlDescription.Designer.cs | this.fctb.AutoScroll | Mapped | 1
@@ -9662,6 +9769,7 @@ TesterVB/TooltipSample.Designer.cs | Font | Adjusted | 3
 TesterVB/TooltipSample.Designer.cs | Form.ClientSize | Same | 1
 TesterVB/TooltipSample.Designer.cs | Form.Font | Convert | 1
 TesterVB/TooltipSample.Designer.cs | Form.Name | Same | 1
+TesterVB/TooltipSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/TooltipSample.Designer.cs | Form.Text | Same | 1
 TesterVB/TooltipSample.Designer.cs | Label.Dock | Convert | 1
 TesterVB/TooltipSample.Designer.cs | Label.Font | Convert | 1
@@ -9680,6 +9788,7 @@ TesterVB/TooltipSample.Designer.cs | this.Controls.Add | Mapped | 2
 TesterVB/TooltipSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/TooltipSample.Designer.cs | this.Name | Mapped | 1
 TesterVB/TooltipSample.Designer.cs | this.ResumeLayout | Mapped | 1
+TesterVB/TooltipSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/TooltipSample.Designer.cs | this.SuspendLayout | Mapped | 1
 TesterVB/TooltipSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/TooltipSample.Designer.cs | this.components | Mapped | 1
@@ -9724,6 +9833,7 @@ TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | FastColoredTextBoxNS | A
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | FastColoredTextBoxNS.FastColoredTextBox | Mapped | 2
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | Font | Adjusted | 3
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | Form.Font | Convert | 1
+TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | Form.StartPosition | Convert | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | Form.Text | Same | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | InitializeComponent | Adjusted | 6
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | Label.Dock | Convert | 1
@@ -9740,6 +9850,7 @@ TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | component | Label | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | source | Form | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.Font | Mapped | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.OnComponentsInitialized | Mapped | 1
+TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.StartPosition | Mapped | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.Text | Mapped | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.fctb | Mapped | 1
 TesterVB/VisibleRangeChangedDelayedSample.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1

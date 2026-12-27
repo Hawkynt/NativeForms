@@ -13,6 +13,7 @@ Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
 Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
 Form1.Designer.cs | Form.ClientSize | Same | 1
 Form1.Designer.cs | Form.Name | Same | 1
+Form1.Designer.cs | Form.StartPosition | Convert | 1
 Form1.Designer.cs | Form.Text | Same | 1
 Form1.Designer.cs | RowHeadersWidth | Adjusted | 1
 Form1.Designer.cs | TextBox.Location | Same | 2
@@ -39,6 +40,7 @@ Form1.Designer.cs | this.Name | Mapped | 1
 Form1.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Form1.Designer.cs | this.PerformLayout | Mapped | 1
 Form1.Designer.cs | this.ResumeLayout | Mapped | 1
+Form1.Designer.cs | this.StartPosition | Mapped | 1
 Form1.Designer.cs | this.Text | Mapped | 1
 Form1.Designer.cs | this.bindingSource1 | Mapped | 1
 Form1.Designer.cs | this.bindingSource1.BindingComplete | Mapped | 1

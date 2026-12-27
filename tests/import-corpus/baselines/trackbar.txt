@@ -27,6 +27,7 @@ FlashTrackBarValueEditor.cs | CS0246 | NeedsAttention | 6
 FlashTrackBarValueEditor.cs | System.Windows.Forms | Adjusted | 1
 HostApp.Designer.cs | Dispose | Adjusted | 1
 HostApp.Designer.cs | Form.ClientSize | Same | 1
+HostApp.Designer.cs | Form.StartPosition | Convert | 1
 HostApp.Designer.cs | Form.Text | Same | 1
 HostApp.Designer.cs | component | FlashTrackBar | 1
 HostApp.Designer.cs | flashTrackBar1.BackColor | Mapped | 1
@@ -40,6 +41,7 @@ HostApp.Designer.cs | placeholder | FlashTrackBar | 1
 HostApp.Designer.cs | source | Form | 1
 HostApp.Designer.cs | this.ClientSize | Mapped | 1
 HostApp.Designer.cs | this.Controls.Add | Mapped | 1
+HostApp.Designer.cs | this.StartPosition | Mapped | 1
 HostApp.Designer.cs | this.Text | Mapped | 1
 HostApp.Designer.cs | this.components | Mapped | 1
 HostApp.Designer.cs | this.flashTrackBar1 | Mapped | 1

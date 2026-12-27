@@ -923,10 +923,11 @@ MaterialSkin/Controls/MaterialRaisedButton.cs | Browsable | Adjusted | 3
 MaterialSkin/Controls/MaterialRaisedButton.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | Browsable | Adjusted | 3
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | CS0103 | NeedsAttention | 1
-MaterialSkin/Controls/MaterialSingleLineTextField.cs | CS1061 | NeedsAttention | 4
+MaterialSkin/Controls/MaterialSingleLineTextField.cs | ContextMenuChanged | Adjusted | 2
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | Control | Adjusted | 1
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | SetStyle | Adjusted | 1
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/Controls/MaterialSingleLineTextField.cs | TextBox.ImeModeChanged | Adjusted | 2
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | TextBox.RegionChanged | Adjusted | 2
 MaterialSkin/Controls/MaterialSingleLineTextField.cs | TextBox.StyleChanged | Adjusted | 2
 MaterialSkin/Controls/MaterialTabControl.cs | Browsable | Adjusted | 3

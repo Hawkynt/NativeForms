@@ -123,6 +123,7 @@ Exe/Display.Designer.cs | Form.FormClosing | Same | 1
 Exe/Display.Designer.cs | Form.Menu | Adjusted | 1
 Exe/Display.Designer.cs | Form.MinimumSize | Same | 1
 Exe/Display.Designer.cs | Form.Name | Same | 1
+Exe/Display.Designer.cs | Form.StartPosition | Convert | 1
 Exe/Display.Designer.cs | ListView.ContextMenuStrip | Same | 1
 Exe/Display.Designer.cs | ListView.Dock | Convert | 1
 Exe/Display.Designer.cs | ListView.Font | Convert | 1
@@ -211,6 +212,7 @@ Exe/Display.Designer.cs | this.Name | Mapped | 1
 Exe/Display.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Exe/Display.Designer.cs | this.ResumeLayout | Mapped | 1
 Exe/Display.Designer.cs | this.SetIcon | Mapped | 1
+Exe/Display.Designer.cs | this.StartPosition | Mapped | 1
 Exe/Display.Designer.cs | this.SuspendLayout | Mapped | 1
 Exe/Display.Designer.cs | this.chASCII | Mapped | 1
 Exe/Display.Designer.cs | this.chASCII.Text | Mapped | 1
