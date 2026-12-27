@@ -144,6 +144,89 @@ public abstract partial class Control {
     return null;
   }
 
+  /// <summary>
+  /// The control after (or before) <paramref name="control"/> in this control's subtree, in tab order: siblings by
+  /// <see cref="TabIndex"/> (ties keep the <see cref="Controls"/> order), each child followed by its own children.
+  /// </summary>
+  /// <param name="control">Where to start; <see langword="null"/>, or a control outside the subtree, starts at this control.</param>
+  /// <param name="forward">Whether to walk forward.</param>
+  /// <returns>The next control, or <see langword="null"/> past either end: the walk does not wrap.</returns>
+  /// <remarks>Hidden, disabled and non-tab-stop controls are visited too, as in Windows Forms; the Tab key's
+  /// own walk (<see cref="Form.SelectNextControl"/>) skips them. A nested <see cref="UserControl"/> is walked
+  /// into: this toolkit has no container that keeps its own focus.</remarks>
+  public Control? GetNextControl(Control? control, bool forward) {
+    if (control is null || !this.IsAncestorOf(control))
+      control = this;
+
+    if (forward) {
+      if (FirstInTabOrder(control, forward: true) is { } child)
+        return child;
+
+      for (; !ReferenceEquals(control, this); control = control.Parent!)
+        if (SiblingInTabOrder(control, forward: true) is { } sibling)
+          return sibling;
+
+      return null;
+    }
+
+    if (!ReferenceEquals(control, this)) {
+      if (SiblingInTabOrder(control, forward: false) is not { } sibling)
+        return ReferenceEquals(control.Parent, this) ? null : control.Parent;
+
+      control = sibling;
+    }
+
+    while (FirstInTabOrder(control, forward: false) is { } last)
+      control = last;
+
+    return ReferenceEquals(control, this) ? null : control;
+  }
+
+  /// <summary>The first (or last) child of <paramref name="parent"/> in tab order.</summary>
+  private static Control? FirstInTabOrder(Control parent, bool forward) {
+    if (parent.ChildrenOrNull is not { Count: > 0 } children)
+      return null;
+
+    var best = 0;
+    for (var i = 1; i < children.Count; ++i)
+      if (forward ? children[i].TabIndex < children[best].TabIndex : children[i].TabIndex >= children[best].TabIndex)
+        best = i;
+
+    return children[best];
+  }
+
+  /// <summary>The sibling after (or before) <paramref name="control"/> in its parent's tab order.</summary>
+  private static Control? SiblingInTabOrder(Control control, bool forward) {
+    var children = control.Parent!.ChildrenOrNull!;
+    var at = 0;
+    while (!ReferenceEquals(children[at], control))
+      ++at;
+
+    var tab = control.TabIndex;
+    Control? best = null;
+    var bestTab = 0;
+    for (var i = 0; i < children.Count; ++i) {
+      if (i == at)
+        continue;
+
+      // A sibling's place is (TabIndex, index); keep the nearest one on the requested side.
+      var candidate = children[i].TabIndex;
+      var after = candidate > tab || (candidate == tab && i > at);
+      if (after != forward)
+        continue;
+
+      if (best is null || (forward ? candidate < bestTab : candidate >= bestTab)) {
+        best = children[i];
+        bestTab = candidate;
+      }
+    }
+
+    return best;
+  }
+
+  /// <summary>Empties <see cref="Text"/>.</summary>
+  public virtual void ResetText() => this.Text = string.Empty;
+
   /// <summary>Moves this control to the top of its parent's z-order, over its siblings.</summary>
   public void BringToFront() {
     if (this.Parent is not { } parent || !parent.Controls.MoveToEnd(this))

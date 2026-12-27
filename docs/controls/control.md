@@ -227,6 +227,8 @@ mirrors the coordinate system and lives on the controls WinForms offers it on â€
 | `PointToScreen(Point)` | Maps a client-space point to screen coordinates; throws `InvalidOperationException` before realization |
 | `PointToClient(Point)` | Maps a screen point (e.g. `DragEventArgs.X/Y`) into client space; the inverse of `PointToScreen` |
 | `RectangleToScreen(Rectangle)` / `RectangleToClient(Rectangle)` | Translate a rectangle's location between client and screen space; the size is kept |
+| `GetNextControl(Control?, bool forward)` | The control after (or before) one in this control's subtree, in tab order: siblings by `TabIndex`, each child followed by its own children; hidden, disabled and non-tab-stop controls count, the walk does not wrap (`null` past either end); `null` or a control outside the subtree starts at this control. A nested `UserControl` is walked into |
+| `ResetText()` | Empties `Text` |
 | `GetChildAtPoint(Point[, GetChildAtPointSkip])` | The topmost direct child whose bounds hold the client point, optionally skipping invisible, disabled or transparent ones, or `null` |
 | `BringToFront()` / `SendToBack()` | Moves the control to the top or the bottom of its parent's z-order (the end or the start of `Controls`) and lays the parent out again |
 | `Show()` / `Hide()` / `Select()` | `Visible = true`, `Visible = false`, and `Focus()` |

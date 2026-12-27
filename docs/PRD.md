@@ -3993,6 +3993,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `DesktopLocation`/`DesktopBounds` with `SetDesktopLocation`/`SetDesktopBounds`, relative to the working area
         of the form's screen (`Screen`), computed in Core for every backend (`FormPlacementTests`,
         `WinFormsFormPlacementTests`).
+  - [x] `GetNextControl(Control, bool)` and `ResetText()` on every control: the tab-order walk of the subtree
+        (hidden and disabled controls included, no wrap), the text emptied; Core only, so every backend answers
+        alike (`ControlGetNextControlTests`, `WinFormsGetNextControlTests`).
   - [x] `Control.Capture`: an owner-drawn control holds the mouse from a press until the release; `false` ends the
         press (`MouseCaptureChanged`, no click on the release) through `ICanvasPeer.ReleaseCapture` (Win32
         `ReleaseCapture`; GTK and Cocoa keep the implicit grab, documented); `true` without a press takes nothing
