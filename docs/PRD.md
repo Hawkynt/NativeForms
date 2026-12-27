@@ -3938,6 +3938,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
     - [x] A strip, drop-down or item member WinForms re-declares only to hide it from code
           (`[EditorBrowsable(Never)]` over an inherited one: `ToolStripDropDown.GripStyle`, `TabIndex`, `Location`,
           `ToolStrip.AutoScrollPosition`, …) is out of scope with that reason, not a member to build (#761)
+    - [x] Strip members of parts NativeForms does not have are out of scope with their reason (#761): the
+          drop-down's popup-window members (`Opacity`, `Region`, `TopMost`, `TopLevel`, `AllowTransparency`, its
+          `KeyDown`/`KeyPress`/`KeyUp`, `Enter`/`Leave` and other `Control` events; the menu engine owns the popup),
+          `ToolStrip.SetItemParent` (an item's parent is the strip whose `Items` hold it) and
+          `ToolStripProgressBar.ProgressBar` (the item paints its own gauge); `ToolStrip.LayoutSettings`,
+          `CreateLayoutSettings` and `ToolStripItemTextRenderEventArgs.TextFormat` wait with `LayoutSettings` and
+          `TextFormatFlags` for #770, `ToolStripTextBox`'s character-position queries go with text editing (#766)
 - [x] Compatibility package `Hawkynt.NativeForms.WinForms` (`NativeForms.WinForms`, #512): WinForms members the
       toolkit does not carry, as C# 14 extension members on toolkit types (first: `Control.UseWaitCursor`, with
       its state in `AttachedProperty<T>`); packed with the other packages, `IsAotCompatible` with warnings as
