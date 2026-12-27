@@ -326,6 +326,10 @@ internal sealed class MenuDropDown {
       return false;
 
     var level = _levels[^1];
+    // The item the keyboard is on sees the key first and may keep it, or claim it as its own input.
+    if (Hovered(level) is { } hovered && (hovered.ProcessDialogKey(e.KeyData) || hovered.IsInputKey(e.KeyData)))
+      return true;
+
     switch (e.KeyCode) {
       case Keys.Down:
         this.MoveHover(level, +1);
@@ -377,6 +381,10 @@ internal sealed class MenuDropDown {
     }
   }
 
+  /// <summary>The item the keyboard is on in <paramref name="level"/>, or <see langword="null"/>.</summary>
+  private static ToolStripItem? Hovered(Level level)
+      => level.HoverIndex >= 0 && level.HoverIndex < level.Items.Count ? level.Items[level.HoverIndex] : null;
+
   /// <summary>Activates the first item in the deepest level whose mnemonic matches
   /// <paramref name="c"/>; returns whether one did.</summary>
   public bool HandleKeyPress(char c) {
@@ -384,6 +392,8 @@ internal sealed class MenuDropDown {
       return false;
 
     var level = _levels[^1];
+    if (Hovered(level) is { } hovered && hovered.IsInputChar(c))
+      return true;
 
     // A searchable level spends its keystrokes on the filter. Mnemonics and type-to-filter are the
     // same keys, so one level cannot offer both — and a menu that was opened to be searched has
@@ -403,7 +413,8 @@ internal sealed class MenuDropDown {
         continue;
 
       level.HoverIndex = i;
-      this.ActivateHover(level);
+      if (!item.ProcessMnemonic(c))
+        this.ActivateHover(level);
       return true;
     }
 

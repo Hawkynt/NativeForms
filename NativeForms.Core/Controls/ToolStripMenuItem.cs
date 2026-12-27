@@ -104,6 +104,16 @@ public class ToolStripMenuItem : ToolStripDropDownItem {
     }
   }
 
+  /// <summary>Clicks the item when <paramref name="keyData"/> is its <see cref="ShortcutKeys"/> and it is enabled.</summary>
+  /// <inheritdoc/>
+  protected internal override bool ProcessCmdKey(ref Message m, Keys keyData) {
+    if (keyData == Keys.None || keyData != this.ShortcutKeys || !this.Enabled)
+      return base.ProcessCmdKey(ref m, keyData);
+
+    this.PerformClick();
+    return true;
+  }
+
   /// <summary>Overrides the shortcut text shown right-aligned in the drop-down;
   /// <see langword="null"/> renders the formatted <see cref="ShortcutKeys"/>.</summary>
   public string? ShortcutKeyDisplayString {

@@ -1460,6 +1460,12 @@ strategy (may differ per platform; note exceptions inline).
   - [~] Keyboard: mnemonics rendered + activated while the bar/menu has focus; shortcut keys
         (`Keys` chords) displayed and dispatched via `ProcessShortcut`; form-wide routing and
         Alt bar activation blocked on the §7.1 focus model
+    - [x] The item's key hooks (#761): `ProcessCmdKey(ref Message, Keys)` sees every chord the menu bar dispatches,
+          drop-downs included (a menu item clicks on its own `ShortcutKeys`, so an override can take any chord);
+          `ProcessDialogKey` sees a key on the item the keyboard is on, in an open menu or on the bar, before the
+          menu moves or clicks; `ProcessMnemonic` its mnemonic (bar letters, Alt+letter, typed in the open menu);
+          `IsInputKey`/`IsInputChar` keep a key or character from the menu. The bases take nothing and the menu
+          does the WinForms default (`ToolStripItemKeyTests`)
   - [x] `ICommand` wiring (auto enable/disable via `CanExecute`)
   - [x] The Windows Forms constructors: caption, icon and `Click` handler, with a `ShortcutKeys` overload, and
         caption, icon and drop-down items (#468, `MenuStripTests`)

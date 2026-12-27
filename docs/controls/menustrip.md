@@ -148,11 +148,16 @@ allow. It runs (`Click`, plus its `Command`) when a press on it is released over
 cancels. Its mnemonic (Alt+letter, or the bare letter while the bar has focus) and Enter on the
 hovered item run it at once. Any open menu closes first; a disabled command does nothing.
 
+An item hears the keys first, as in Windows Forms: `ProcessDialogKey(keyData)` gets each key that goes down while
+the keyboard is on it (in its open menu or on the bar) and `ProcessMnemonic(char)` its mnemonic; returning `true`
+keeps the key from the menu. `IsInputKey`/`IsInputChar` claim a key or character outright, so the menu neither
+moves nor treats it as a mnemonic. The bases take nothing and the menu does what it always does.
+
 ## Shortcuts
 
-`ProcessShortcut(Keys)` (internal) dispatches a chord depth-first to the first enabled, visible
-`ToolStripMenuItem` registered for it anywhere in the item tree and returns whether one fired;
-disabled items are skipped, not swallowed. It runs from the bar's own key pipeline, so chords fire
+`ProcessShortcut(Keys)` (internal) hands a chord depth-first to the `ProcessCmdKey(ref Message, Keys)` of every
+available item in the tree and stops at the first that takes it; a `ToolStripMenuItem` takes its own enabled
+`ShortcutKeys`, so disabled items are skipped, not swallowed, and an override can take any chord. It runs from the bar's own key pipeline, so chords fire
 while the bar has focus and no drop-down is open (an open cascade routes keys to the menu
 navigation instead). Form-wide dispatch and Alt bar activation need the toolkit's focus/key-preview
 model — tracked in [docs/PRD.md](../PRD.md) §7.1/§7.6.

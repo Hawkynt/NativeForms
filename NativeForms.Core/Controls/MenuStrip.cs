@@ -107,14 +107,17 @@ public partial class MenuStrip : ToolStripBase {
   protected override bool IsInputKey(Keys keyData)
       => _dropDown is { IsOpen: true }
           ? keyData is Keys.Enter or Keys.Escape or Keys.Tab
-          : keyData == Keys.Enter && _hoverIndex >= 0;
+          : _hoverIndex >= 0 && (keyData == Keys.Enter || this.HoveredItem?.IsInputKey(keyData) == true);
+
+  /// <summary>The top-level item the keyboard is on, or <see langword="null"/>.</summary>
+  private ToolStripItem? HoveredItem => _hoverIndex >= 0 && _hoverIndex < this.Items.Count ? this.Items[_hoverIndex] : null;
 
   /// <summary>
   /// Dispatches a shortcut chord (for example <c>Keys.Control | Keys.S</c>) to the first enabled,
   /// visible menu item registered for it, searching the whole item tree. Returns whether one fired.
   /// </summary>
   internal bool ProcessShortcut(Keys keyData)
-      => keyData != Keys.None && (keyData & Keys.KeyCode) != Keys.None && DispatchShortcut(this.Items, keyData);
+      => keyData != Keys.None && (keyData & Keys.KeyCode) != Keys.None && this.DispatchShortcut(this.Items, keyData);
 
   /// <summary>
   /// Activates the top-level item whose mnemonic matches <paramref name="mnemonic"/> (uppercased) —
@@ -127,7 +130,8 @@ public partial class MenuStrip : ToolStripBase {
       return false;
 
     this.Focus();
-    this.Activate(index);
+    if (!this.Items[index].ProcessMnemonic(mnemonic))
+      this.Activate(index);
     return true;
   }
 
@@ -392,6 +396,12 @@ public partial class MenuStrip : ToolStripBase {
       return;
     }
 
+    // The item the keyboard is on sees the key first and may keep it, or claim it as its own input.
+    if (this.HoveredItem is { } hovered && (hovered.ProcessDialogKey(e.KeyData) || hovered.IsInputKey(e.KeyData))) {
+      e.Handled = true;
+      return;
+    }
+
     switch (e.KeyCode) {
       case Keys.Right:
         this.MoveHover(+1);
@@ -444,7 +454,8 @@ public partial class MenuStrip : ToolStripBase {
     if (index < 0)
       return;
 
-    this.Activate(index);
+    if (!this.Items[index].ProcessMnemonic(e.KeyChar))
+      this.Activate(index);
     e.Handled = true;
   }
 
@@ -552,21 +563,9 @@ public partial class MenuStrip : ToolStripBase {
   private int MeasureItemText(ToolStripItem item)
       => this.Backend?.MeasureText(item.DisplayText, this.Theme.DefaultFont).Width ?? 0;
 
-  /// <summary>Depth-first shortcut dispatch over an item tree.</summary>
-  private static bool DispatchShortcut(ToolStripItemCollection items, Keys keyData) {
-    for (var i = 0; i < items.Count; ++i) {
-      if (items[i] is not ToolStripMenuItem item || !item.Available)
-        continue;
-
-      if (item.ShortcutKeys == keyData && item.Enabled) {
-        item.PerformClick();
-        return true;
-      }
-
-      if (item.HasDropDownItems && DispatchShortcut(item.DropDownItems, keyData))
-        return true;
-    }
-
-    return false;
+  /// <summary>Depth-first shortcut dispatch over an item tree, through each item's <see cref="ToolStripItem.ProcessCmdKey"/>.</summary>
+  private bool DispatchShortcut(ToolStripItemCollection items, Keys keyData) {
+    var m = Message.Create(this.Handle, (keyData & Keys.Alt) != 0 ? 0x0104 : 0x0100, (nint)(int)(keyData & Keys.KeyCode), 0);
+    return ToolStripItem.DispatchCmdKey(items, ref m, keyData);
   }
 }
