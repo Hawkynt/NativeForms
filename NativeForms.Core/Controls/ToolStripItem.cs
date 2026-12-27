@@ -382,6 +382,16 @@ public abstract partial class ToolStripItem {
       return;
 
     this.OnClick(EventArgs.Empty);
+    this.OnRequestCommandExecute(EventArgs.Empty);
+  }
+
+  /// <summary>
+  /// Runs the <see cref="Command"/> after a click, as Windows Forms' <c>ToolStripItem.OnRequestCommandExecute</c>: the
+  /// base executes it with <see cref="CommandParameter"/> when it can execute. An override decides whether, or when,
+  /// the command runs.
+  /// </summary>
+  /// <param name="e">Empty.</param>
+  protected virtual void OnRequestCommandExecute(EventArgs e) {
     var command = this.Command;
     var parameter = this.CommandParameter;
     if (command is not null && command.CanExecute(parameter))

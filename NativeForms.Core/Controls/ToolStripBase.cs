@@ -20,7 +20,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="LayoutCompleted"/> and the change events, and carry the other settings so converted designer
 /// code keeps them.</para>
 /// </remarks>
-public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
+public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
   private static readonly object _itemAddedEvent = new();
   private static readonly object _itemRemovedEvent = new();
   private static readonly object _itemClickedEvent = new();
