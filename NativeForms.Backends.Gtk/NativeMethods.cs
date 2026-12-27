@@ -790,6 +790,14 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial int gtk_editable_get_selection_bounds(nint editable, out int startPos, out int endPos);
 
+  /// <summary>Inserts UTF-8 text at <paramref name="position"/>, which is moved past it (<c>GtkEditable</c>).</summary>
+  [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial void gtk_editable_insert_text(nint editable, string text, int length, ref int position);
+
+  /// <summary>The characters between two offsets (-1 is the end) as a newly allocated UTF-8 string — free with <see cref="g_free"/>.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_editable_get_chars(nint editable, int startPos, int endPos);
+
   // --- Text view (multiline) ------------------------------------------------------------------
 
   /// <summary>Creates a scrolled window; 0/0 lets it create its own adjustments.</summary>
@@ -1085,6 +1093,10 @@ internal static partial class NativeMethods {
 
   /// <summary>The <c>GConnectFlags</c> bit that runs a handler after the signal's class closure.</summary>
   internal const int G_CONNECT_AFTER = 1;
+
+  /// <summary>Stops the signal of that name being emitted on <paramref name="instance"/>: no later handler and no default runs.</summary>
+  [LibraryImport(GObject, StringMarshalling = StringMarshalling.Utf8)]
+  internal static partial void g_signal_stop_emission_by_name(nint instance, string detailedSignal);
 
   /// <summary>
   /// Connects <paramref name="cHandler"/> (a C function pointer) to the named signal on

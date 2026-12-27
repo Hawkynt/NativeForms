@@ -27,7 +27,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// masking and max length remain single-line-entry features and are no-ops here, exactly like the
 /// multiline half of <see cref="GtkTextBoxPeer"/>.
 /// </remarks>
-internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
+internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGtkTypingPeer {
   private const string _BulletPrefix = "• ";
 
   private bool _readOnly;
@@ -63,6 +63,24 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
 
   /// <inheritdoc />
   public event EventHandler<KeyEventArgs>? KeyDown;
+
+  /// <inheritdoc />
+  /// <remarks>Filtered by <see cref="GtkTyping"/>, out of the buffer's "insert-text".</remarks>
+  public event EventHandler<KeyPressEventArgs>? KeyPress {
+    add => this.Typing.KeyPress += value;
+    remove => this.Typing.KeyPress -= value;
+  }
+
+  /// <inheritdoc />
+  public event EventHandler<KeyEventArgs>? KeyUp {
+    add => this.Typing.KeyUp += value;
+    remove => this.Typing.KeyUp -= value;
+  }
+
+  private GtkTyping? _typing;
+
+  /// <inheritdoc />
+  public GtkTyping Typing => _typing ??= new(this);
 
   /// <inheritdoc />
   public event EventHandler<LinkClickedEventArgs>? LinkClicked;
@@ -106,8 +124,10 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   }
 
   /// <inheritdoc />
-  protected override void ApplyText(string text)
-      => NativeMethods.gtk_text_buffer_set_text(this.Buffer, text, -1);
+  protected override void ApplyText(string text) {
+    using var write = this.Typing.BeginWrite();
+    NativeMethods.gtk_text_buffer_set_text(this.Buffer, text, -1);
+  }
 
   /// <inheritdoc />
   protected override void OnWidgetRealized() {
@@ -135,6 +155,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
 
       var keyPressed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress;
       NativeMethods.g_signal_connect_data(_textView, "key-press-event", keyPressed, GCHandle.ToIntPtr(_selfHandle), 0, 0);
+      GtkTyping.Connect(_textView, this.Buffer, GCHandle.ToIntPtr(_selfHandle));
 
       var data = GCHandle.ToIntPtr(_selfHandle);
       var markSet = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, nint, void>)&OnMarkSet;
@@ -366,6 +387,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
       return false;
 
     var buffer = this.Buffer;
+    using var write = this.Typing.BeginWrite();
     _replacing = true;
     try {
       NativeMethods.gtk_text_buffer_delete_selection(buffer, 1, 1);
@@ -576,6 +598,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
     var text = this.GetText();
     var (start, length) = this.ParagraphRange();
     var buffer = this.Buffer;
+    using var write = this.Typing.BeginWrite();
 
     // Walk the paragraphs back to front so earlier offsets stay valid across edits.
     var lineStarts = new List<int>();
@@ -838,6 +861,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   /// <summary>Replaces the buffer from RTF, rebuilding the tag soup run by run.</summary>
   private void ApplyRtf(string rtf) {
     var document = RtfSerializer.Parse(rtf);
+    using var write = this.Typing.BeginWrite();
     NativeMethods.gtk_text_buffer_set_text(this.Buffer, PlainOf(document, atLineStart: true), -1);
     this.TagDocument(0, document, atLineStart: true);
     this.ApplyZoom();
@@ -851,6 +875,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   private int InsertDocument(int offset, RichDocument document, bool atLineStart) {
     var buffer = this.Buffer;
     var plain = PlainOf(document, atLineStart);
+    using var write = this.Typing.BeginWrite();
     NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var iter, offset);
     NativeMethods.gtk_text_buffer_insert(buffer, ref iter, plain, -1);
     NativeMethods.gtk_text_buffer_get_iter_at_offset(buffer, out var from, offset);
@@ -1182,12 +1207,17 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
 
       unsafe {
         ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        var key = GtkCanvasPeer.ToKey(in e);
+        var modifiers = GtkCanvasPeer.ToModifiers(e.State);
         if (peer.KeyDown is { } handler) {
-          var args = new KeyEventArgs(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State));
+          var args = new KeyEventArgs(key, modifiers);
           handler(peer, args);
           if (args.Handled)
             return 1;
         }
+
+        if (peer.Typing.OfferControlKey(key, modifiers))
+          return 1;
 
         peer.CheckProtectedEdit(in e);
         return 0;
