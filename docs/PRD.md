@@ -1031,6 +1031,15 @@ strategy (may differ per platform; note exceptions inline).
         suggestion into the box, Enter takes it, Escape restores what was typed, a click commits;
         Append fills in the rest of the first match selected, and never after a deletion.
         Single-line only, like WinForms
+  - [x] WinForms `TextBoxBase` line and position members (#766): `TextLength`, `GetLineFromCharIndex`,
+        `GetFirstCharIndexFromLine` (-1 past the last line, negative throws), `GetFirstCharIndexOfCurrentLine`,
+        `GetPositionFromCharIndex`, `GetCharIndexFromPosition`, `GetCharFromPosition`, `PreferredHeight`,
+        `ContainsNavigationKeyCode`, with WinForms' bounds (a `RichTextBox` also places the end of the text, a
+        `MaskedTextBox` is one line). Lines as displayed where the platform wraps: Win32 `EM_LINEFROMCHAR` /
+        `EM_EXLINEFROMCHAR` / `EM_LINEINDEX`, GTK display lines of the text view; positions from `EM_POSFROMCHAR` /
+        `EM_CHARFROMPOS`, the GTK view's cells and the entry's Pango layout. Cocoa and the headless peer count the
+        line breaks and the core measures positions with the backend's text measure, without wrapping. The
+        importer maps `TextBoxBase` to `TextBox` (`TextBoxLinePositionTests`, `GtkTextBoxPositionTests`)
 - [x] `MaskedTextBox` (core mask engine over the native TextBox: 0/9/L/?/A/a/&/C + literals +
       escapes, `PromptChar`, transactional whole-text validation with revert, `MaskCompleted`,
       `MaskedTextChanged`, raw-text extraction; whole-text transitions documented — no per-key

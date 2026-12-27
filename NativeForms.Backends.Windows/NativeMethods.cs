@@ -129,6 +129,20 @@ internal static partial class NativeMethods {
   /// <summary>Selects the character range wParam (start) … lParam (end).</summary>
   internal const uint EM_SETSEL = 0x00B1;
 
+  /// <summary>The character index the line wParam starts at, or -1 past the last line.</summary>
+  internal const uint EM_LINEINDEX = 0x00BB;
+
+  /// <summary>The line, as displayed, the character index wParam is on.</summary>
+  internal const uint EM_LINEFROMCHAR = 0x00C9;
+
+  /// <summary>An EDIT: the client position of the character index wParam, as a packed LOWORD x / HIWORD y. A rich edit:
+  /// the position of the character index lParam, written to the <see cref="POINT"/> wParam points at.</summary>
+  internal const uint EM_POSFROMCHAR = 0x00D6;
+
+  /// <summary>An EDIT: the character nearest the client point packed in lParam, as LOWORD index / HIWORD line. A rich
+  /// edit: the index of the character nearest the <see cref="POINT"/> lParam points at.</summary>
+  internal const uint EM_CHARFROMPOS = 0x00D7;
+
   /// <summary>Copies the formatting rectangle — the box the control lays text out in — into the
   /// <see cref="RECT"/> lParam points at.</summary>
   internal const uint EM_GETRECT = 0x00B2;

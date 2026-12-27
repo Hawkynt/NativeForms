@@ -1,12 +1,12 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 7273
-members missing: 4694
+members mapped: 7295
+members missing: 4669
 members out of scope: 423
-members rewritten: 494
-types mapped: 695
-types missing: 540
+members rewritten: 497
+types mapped: 696
+types missing: 539
 types out of scope: 48
 types rewritten: 4
 
@@ -2828,10 +2828,6 @@ member System.Windows.Forms.DragEventArgs.DropImageType: missing
 member System.Windows.Forms.DragEventArgs.KeyState: missing
 member System.Windows.Forms.DragEventArgs.Message: missing
 member System.Windows.Forms.DragEventArgs.MessageReplacementToken: missing
-member System.Windows.Forms.DrawListViewColumnHeaderEventArgs.DrawText(TextFormatFlags): missing
-member System.Windows.Forms.DrawListViewItemEventArgs.DrawText(TextFormatFlags): missing
-member System.Windows.Forms.DrawListViewSubItemEventArgs.DrawText(TextFormatFlags): missing
-member System.Windows.Forms.DrawListViewSubItemEventArgs.SubItem: missing
 member System.Windows.Forms.DrawToolTipEventArgs..ctor(Graphics, IWin32Window, Control, Rectangle, string, Color, Color, Font): missing
 member System.Windows.Forms.DrawToolTipEventArgs.AssociatedWindow: missing
 member System.Windows.Forms.DrawToolTipEventArgs.DrawText(TextFormatFlags): missing
@@ -3187,9 +3183,6 @@ member System.Windows.Forms.ImageIndexConverter..ctor(): missing
 member System.Windows.Forms.ImageIndexConverter.IncludeNoneAsStandardValue: missing
 member System.Windows.Forms.ImageKeyConverter..ctor(): missing
 member System.Windows.Forms.ImageKeyConverter.IncludeNoneAsStandardValue: missing
-member System.Windows.Forms.ImageList.Draw(Graphics, Point, int): missing
-member System.Windows.Forms.ImageList.Draw(Graphics, int, int, int): missing
-member System.Windows.Forms.ImageList.Draw(Graphics, int, int, int, int, int): missing
 member System.Windows.Forms.ImageList.Handle: out of scope
 member System.Windows.Forms.ImageList.HandleCreated: out of scope
 member System.Windows.Forms.ImageList.RecreateHandle: out of scope
@@ -3280,7 +3273,6 @@ member System.Windows.Forms.ListViewInsertionMark.Color: missing
 member System.Windows.Forms.ListViewInsertionMark.Index: missing
 member System.Windows.Forms.ListViewInsertionMark.NearestIndex(Point): missing
 member System.Windows.Forms.ListViewItem.Deserialize(SerializationInfo, StreamingContext): out of scope
-member System.Windows.Forms.ListViewItem.Position: missing
 member System.Windows.Forms.ListViewItem.Serialize(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.ListViewItemConverter..ctor(): out of scope
 member System.Windows.Forms.ListViewItemStateImageIndexConverter..ctor(): out of scope
@@ -3290,8 +3282,6 @@ member System.Windows.Forms.MainMenu.CloneMenu(): missing
 member System.Windows.Forms.MainMenu.GetForm(): missing
 member System.Windows.Forms.MainMenu.OnCollapse(EventArgs): missing
 member System.Windows.Forms.MaskedTextBox.FormatProvider: missing
-member System.Windows.Forms.MaskedTextBox.GetFirstCharIndexFromLine(int): missing
-member System.Windows.Forms.MaskedTextBox.GetFirstCharIndexOfCurrentLine(): missing
 member System.Windows.Forms.MaskedTextBox.MaskedTextProvider: missing
 member System.Windows.Forms.MdiClient.ControlCollection..ctor(MdiClient): out of scope
 member System.Windows.Forms.Menu..ctor(MenuItem[]): missing
@@ -3814,21 +3804,6 @@ member System.Windows.Forms.TaskDialog.ShowDialogAsync(TaskDialogPage, TaskDialo
 member System.Windows.Forms.TaskDialog.ShowDialogAsync(nint, TaskDialogPage, TaskDialogStartupLocation): missing
 member System.Windows.Forms.TaskDialogIcon.IconHandle: missing
 member System.Windows.Forms.TextBox.AutoCompleteCustomSource (set): missing
-member System.Windows.Forms.TextBoxBase.ContainsNavigationKeyCode(Keys): missing
-member System.Windows.Forms.TextBoxBase.GetCharFromPosition(Point): missing
-member System.Windows.Forms.TextBoxBase.GetCharIndexFromPosition(Point): missing
-member System.Windows.Forms.TextBoxBase.GetFirstCharIndexFromLine(int): missing
-member System.Windows.Forms.TextBoxBase.GetFirstCharIndexOfCurrentLine(): missing
-member System.Windows.Forms.TextBoxBase.GetLineFromCharIndex(int): missing
-member System.Windows.Forms.TextBoxBase.GetPositionFromCharIndex(int): missing
-member System.Windows.Forms.TextBoxBase.OnAcceptsTabChanged(EventArgs): missing
-member System.Windows.Forms.TextBoxBase.OnBorderStyleChanged(EventArgs): missing
-member System.Windows.Forms.TextBoxBase.OnHideSelectionChanged(EventArgs): missing
-member System.Windows.Forms.TextBoxBase.OnModifiedChanged(EventArgs): missing
-member System.Windows.Forms.TextBoxBase.OnMultilineChanged(EventArgs): missing
-member System.Windows.Forms.TextBoxBase.OnReadOnlyChanged(EventArgs): missing
-member System.Windows.Forms.TextBoxBase.PreferredHeight: missing
-member System.Windows.Forms.TextBoxBase.TextLength: missing
 member System.Windows.Forms.TextBoxRenderer.DrawTextBox(Graphics, Rectangle, TextBoxState): missing
 member System.Windows.Forms.TextBoxRenderer.DrawTextBox(Graphics, Rectangle, string, Font, Rectangle, TextBoxState): missing
 member System.Windows.Forms.TextBoxRenderer.DrawTextBox(Graphics, Rectangle, string, Font, Rectangle, TextFormatFlags, TextBoxState): missing
@@ -5455,7 +5430,6 @@ type System.Windows.Forms.TabPage.TabPageControlCollection: out of scope
 type System.Windows.Forms.TabRenderer: missing
 type System.Windows.Forms.TableLayoutSettings: missing
 type System.Windows.Forms.TableLayoutStyleCollection: missing
-type System.Windows.Forms.TextBoxBase: missing
 type System.Windows.Forms.TextBoxRenderer: missing
 type System.Windows.Forms.TextDataFormat: missing
 type System.Windows.Forms.ToolBar.ToolBarButtonCollection: missing

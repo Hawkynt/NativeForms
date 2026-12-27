@@ -38,6 +38,9 @@ internal static partial class NativeMethods {
   /// </summary>
   internal const uint EM_SETTEXTEX = 0x0461;
 
+  /// <summary>The line, as displayed, the character index lParam is on (the rich edit's 32-bit <c>EM_LINEFROMCHAR</c>).</summary>
+  internal const uint EM_EXLINEFROMCHAR = 0x0436;
+
   /// <summary>Replace everything, discarding the undo stack.</summary>
   internal const uint ST_DEFAULT = 0;
 

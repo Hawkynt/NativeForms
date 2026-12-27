@@ -118,6 +118,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.TabPage` | `TabPage` | 4 | 1 of 3 |
 | `System.Windows.Forms.TableLayoutPanel` | `TableLayoutPanel` | 5 | 4 of 5 |
 | `System.Windows.Forms.TextBox` | `TextBox` | 26 | 7 of 11 |
+| `System.Windows.Forms.TextBoxBase` (base) | `TextBox` | 0 | 5 of 15 |
 | `System.Windows.Forms.ThreadExceptionDialog` | `ThreadExceptionDialog` | 0 | – |
 | `System.Windows.Forms.Timer` | `Timer` | 4 | 3 of 4 |
 | `System.Windows.Forms.ToolBar` | `ToolStrip` | 0 | 0 of 5 |
@@ -299,6 +300,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `TabPage`: `ImageIndex`, `ImageKey`
 - `TableLayoutPanel`: `CellPaint`
 - `TextBox`: `AutoCompleteMode`, `AutoCompleteSource`, `CharacterCasing`, `TextAlignChanged`
+- `TextBoxBase`: `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelection`, `HideSelectionChanged`, `Lines`, `MaxLength`, `ModifiedChanged`, `MultilineChanged`, `ReadOnlyChanged`, `ShortcutsEnabled`
 - `Timer`: `Tag`
 - `ToolBar`: `ButtonClick`, `ButtonDropDown`, `DropDownArrows`, `ImageList`, `ShowToolTips`
 - `ToolBarButton`: `DropDownMenu`, `Enabled`, `ImageIndex`, `ImageKey`, `PartialPush`, `Pushed`, `Style`, `Tag`, `Text`, `ToolTipText`, `Visible`

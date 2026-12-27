@@ -361,6 +361,32 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
     }
   }
 
+  /// <inheritdoc/>
+  /// <remarks><c>EM_EXLINEFROMCHAR</c>: the rich edit's 32-bit line lookup, lines as displayed.</remarks>
+  public override int GetLineFromCharIndex(int index)
+    => Handle == 0 ? base.GetLineFromCharIndex(index) : (int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_EXLINEFROMCHAR, 0, this.ToNativeIndex(index));
+
+  /// <inheritdoc/>
+  /// <remarks>The rich edit's <c>EM_POSFROMCHAR</c>, which writes the position of any index up to the end of the text.</remarks>
+  public override System.Drawing.Point? GetPositionFromCharIndex(int index) {
+    if (Handle == 0)
+      return null;
+
+    var point = default(NativeMethods.POINT);
+    NativeMethods.SendMessageW(Handle, NativeMethods.EM_POSFROMCHAR, (nint)(&point), this.ToNativeIndex(index));
+    return new System.Drawing.Point(point.x, point.y);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>The rich edit's <c>EM_CHARFROMPOS</c>, which reads a whole <see cref="NativeMethods.POINT"/> and answers in 32 bits.</remarks>
+  public override int GetCharIndexFromPosition(System.Drawing.Point point) {
+    if (Handle == 0)
+      return -1;
+
+    var native = new NativeMethods.POINT { x = point.X, y = point.Y };
+    return this.ToCoreIndex((int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_CHARFROMPOS, 0, (nint)(&native)));
+  }
+
   /// <summary>Hands an RTF document to the live window.</summary>
   private void WriteRtf(string rtf) {
     // EM_SETTEXTEX rather than EM_STREAMIN. The stream faults on both wine and real Windows while

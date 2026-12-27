@@ -568,6 +568,32 @@ public interface ITextBoxPeer : IControlPeer {
   void ScrollToCaret() { }
 
   /// <summary>
+  /// The line the character at <paramref name="index"/> (clamped to the text) is on, counting from 0. A platform that
+  /// wraps lines counts the lines as displayed (Win32 <c>EM_LINEFROMCHAR</c>); the default counts the line breaks
+  /// of <see cref="GetText"/>.
+  /// </summary>
+  int GetLineFromCharIndex(int index) => Text.TextLines.LineOf(this.GetText(), index);
+
+  /// <summary>
+  /// The index of the first character of line <paramref name="line"/> (not negative), counted as
+  /// <see cref="GetLineFromCharIndex"/> counts, or -1 past the last line (Win32 <c>EM_LINEINDEX</c>).
+  /// </summary>
+  int GetFirstCharIndexFromLine(int line) => Text.TextLines.FirstCharOf(this.GetText(), line);
+
+  /// <summary>
+  /// Where the character at <paramref name="index"/> is drawn: the top-left of its cell in pixels from the widget's
+  /// top-left, or <see langword="null"/> when the peer cannot say and the core measures the text itself.
+  /// </summary>
+  System.Drawing.Point? GetPositionFromCharIndex(int index) => null;
+
+  /// <summary>
+  /// The index of the character nearest <paramref name="point"/> (pixels from the widget's top-left), counting a point
+  /// past a character's middle as the next index, as a caret would land; from 0 to the text length, or -1 when the
+  /// peer cannot say and the core measures the text itself.
+  /// </summary>
+  int GetCharIndexFromPosition(System.Drawing.Point point) => -1;
+
+  /// <summary>
   /// Returns the current selection as a start/length pair (length 0 = a bare caret).
   /// </summary>
   /// <remarks>

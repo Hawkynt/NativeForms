@@ -201,6 +201,15 @@ public class MaskedTextBox : TextBox {
   /// <summary>How <see cref="ValidatingType"/> parses the text, or <see langword="null"/> for no validation.</summary>
   private Func<string, IFormatProvider, (bool Valid, object? Value)>? _parse;
 
+  /// <summary>Always 0: a masked box holds one line.</summary>
+  public override int GetLineFromCharIndex(int index) => 0;
+
+  /// <summary>Always 0: a masked box holds one line, which starts at 0, whatever line is asked for.</summary>
+  public new int GetFirstCharIndexFromLine(int lineNumber) => 0;
+
+  /// <summary>Always 0: a masked box holds one line, which starts at 0.</summary>
+  public new int GetFirstCharIndexOfCurrentLine() => 0;
+
   /// <summary>Creates a box without a mask; it behaves like a plain <see cref="TextBox"/> until <see cref="Mask"/> is set.</summary>
   public MaskedTextBox() { }
 

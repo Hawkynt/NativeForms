@@ -45,11 +45,13 @@ box.SelectedText = "Jane";    // replace them, caret lands after the insertion
 | `PlaceholderText` | `string` | `""` | Greyed hint shown while the box is empty. Single-line only on most platforms. |
 | `ReadOnly` | `bool` | `false` | Text can be selected and copied but not edited. |
 | `ScrollBars` | `ScrollBars` | `None` | The bars a multiline box shows: `None`, `Horizontal`, `Vertical` or `Both`. A horizontal bar only shows while `WordWrap` is off. |
+| `PreferredHeight` | `int` | — | The height one line of the font and the frame need: the line height plus 7 pixels unless `BorderStyle` is `None`, as in WinForms. Before realization the line height is estimated from the font size. |
 | `SelectedText` | `string` | `""` | The selected run of `Text`; assigning replaces the selection and places the caret after the inserted text. |
 | `SelectionLength` | `int` | `0` | Number of selected characters. Buffered/live like `SelectionStart`. |
 | `SelectionStart` | `int` | `0` | Index of the first selected character (the caret position when nothing is selected). Buffered before realization, read live from the widget afterwards. |
 | `ShortcutsEnabled` | `bool` | `true` | Whether the editing shortcuts (Ctrl+Z/Y/C/X/V/A, Ctrl+Back/Delete, Shift+Delete/Insert, Ctrl+Insert) and the native context menu work. |
 | `TextAlign` | `ContentAlignment` | `MiddleLeft` | Left, centred or right text. Only the column counts: any `Top…`/`Bottom…` value reads back as its `Middle…` sibling. Win32 rebuilds the `EDIT` with `ES_CENTER`/`ES_RIGHT` (creation-time styles); GTK uses `gtk_entry_set_alignment` or the text view's justification; Cocoa sends `setAlignment:` to the field or text view. |
+| `TextLength` | `int` | `0` | The number of characters in `Text`. |
 | `UseSystemPasswordChar` | `bool` | `false` | Masks with the platform's standard glyph (`●`), overriding `PasswordChar`. |
 | `WordWrap` | `bool` | `true` | Whether a multiline box wraps long lines at the box's width. |
 
@@ -71,6 +73,12 @@ box.SelectedText = "Jane";    // replace them, caret lands after the insertion
 | `Copy()` | Puts the selection on the clipboard; nothing in a password box or without a selection. |
 | `Cut()` | Copies the selection and removes it as an undoable edit; a `ReadOnly` box only copies. |
 | `DeselectAll()` | Collapses the selection to a caret at its start. |
+| `GetCharFromPosition(Point pt)` | The character nearest a point, or `'\0'` where there is none. |
+| `GetCharIndexFromPosition(Point pt)` | The index of the character nearest a point (pixels from the box's top-left; a point past a character's middle counts as the next one), at most the last character; 0 before realization. |
+| `GetFirstCharIndexFromLine(int lineNumber)` | The index the line starts at, or -1 past the last line; a negative line throws `ArgumentOutOfRangeException`. |
+| `GetFirstCharIndexOfCurrentLine()` | The index the caret's line starts at. |
+| `GetLineFromCharIndex(int index)` | The line, from 0, a character is on. |
+| `GetPositionFromCharIndex(int index)` | The top-left of a character's cell in pixels; `Point.Empty` outside the text and before realization. |
 | `Paste()` | Replaces the selection with the clipboard text, cased by `CharacterCasing`, cut to the room `MaxLength` leaves and, single-line, to the first line. Nothing in a `ReadOnly` box. |
 | `Paste(string text)` | The same edit with the given text; the program's own write, so it works in a `ReadOnly` box too. |
 | `ScrollToCaret()` | Scrolls a multiline box so the caret is in view. |
@@ -100,6 +108,8 @@ Inherits the common members of [`Control`](control.md).
 - **Auto-complete is the toolkit's own**, the same on every backend: an owner-drawn list in a popup under the box, painted in the platform's theme. Down/Up move through it and put the suggestion into the box, Enter takes it, Escape closes it and restores what was typed, a click commits. Append never completes after a deletion, so Backspace can always take a character away.
 - **Per-backend notes.** `WordWrap` and `ScrollBars` are creation styles on Win32 (`ES_AUTOHSCROLL`, `WS_HSCROLL`/`WS_VSCROLL`) and rebuild the `EDIT`; GTK sets the text view's wrap mode and the scrolled window's policy (a hidden bar is `GTK_POLICY_EXTERNAL`, so the caret still scrolls into view); Cocoa switches the text container between tracking the view's width and growing sideways. `HideSelection` is `ES_NOHIDESEL` on Win32; GTK parks the selection while unfocused and puts it back on focus-in; Cocoa keeps drawing an unfocused selection in its inactive colour and has no switch to hide it. `ShortcutsEnabled` is enforced by the core on every backend, and Win32 and GTK also keep the native context menu shut.
 - **Clipboard and undo.** `Copy`/`Cut`/`Paste` go through the backend clipboard, and a paste or cut is a user edit: it sets `Modified` and raises `TextChanged` once. The widget makes the edit itself where it can — Win32 `EM_REPLACESEL`, so the `EDIT`'s own undo buffer (`EM_UNDO`, `EM_CANUNDO`, `EM_EMPTYUNDOBUFFER`) records it and answers `Undo`/`CanUndo`/`ClearUndo` and Ctrl+Z. GTK 3 and Cocoa keep no usable undo buffer, so the core keeps one level itself, in the box's lazy extras: a run of typing is one step, a second `Undo` redoes, assigning `Text` forgets it, and Ctrl+Z reaches it. `ScrollToCaret` is `EM_SCROLLCARET`, `gtk_text_view_scroll_mark_onscreen` and `scrollRangeToVisible:`.
+
+- **Lines and positions per backend.** Where the platform wraps lines, they are counted as displayed: Win32 asks the `EDIT` (`EM_LINEFROMCHAR`, `EM_LINEINDEX`, `EM_POSFROMCHAR`, `EM_CHARFROMPOS`, the rich edit's 32-bit forms), and its positions are client coordinates inside the frame, as in WinForms; GTK counts the display lines of the multiline `GtkTextView` and locates characters by its cells, and in a single-line `GtkEntry` by its Pango layout, from the widget's top-left. Cocoa and the headless backend count the line breaks of `Text`, and the core measures positions with the backend's text measure (one pixel in from the top-left, line by line, not wrapped). Before realization lines are counted from `Text` and positions are empty, where WinForms would create the window.
 
 ## Differences from System.Windows.Forms.TextBox
 

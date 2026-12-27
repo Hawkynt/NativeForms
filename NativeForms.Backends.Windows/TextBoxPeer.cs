@@ -440,6 +440,47 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
     return true;
   }
 
+  /// <summary>The widget's index for the core index <paramref name="index"/>, as <see cref="SetSelection"/> converts it.</summary>
+  private protected int ToNativeIndex(int index) => _multiline ? NativeIndexOf(this.GetText(), index) : index;
+
+  /// <summary>The core index for the widget index <paramref name="index"/>, as <see cref="GetSelection"/> converts it.</summary>
+  private protected int ToCoreIndex(int index) => _multiline ? CoreIndexOf(this.GetText(), index) : index;
+
+  /// <inheritdoc/>
+  /// <remarks><c>EM_LINEFROMCHAR</c>: the line as displayed, so a wrapped line counts as the lines it wraps into.</remarks>
+  public virtual int GetLineFromCharIndex(int index)
+    => Handle == 0 ? Hawkynt.NativeForms.Text.TextLines.LineOf(this.GetText(), index) : (int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_LINEFROMCHAR, this.ToNativeIndex(index), 0);
+
+  /// <inheritdoc/>
+  /// <remarks><c>EM_LINEINDEX</c>, counted as <see cref="GetLineFromCharIndex"/> counts.</remarks>
+  public int GetFirstCharIndexFromLine(int line) {
+    if (Handle == 0)
+      return Hawkynt.NativeForms.Text.TextLines.FirstCharOf(this.GetText(), line);
+
+    var index = (int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_LINEINDEX, line, 0);
+    return index < 0 ? -1 : this.ToCoreIndex(index);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>EM_POSFROMCHAR</c>, in the editor's client coordinates (inside its frame), as Windows Forms answers.</remarks>
+  public virtual System.Drawing.Point? GetPositionFromCharIndex(int index) {
+    if (Handle == 0)
+      return null;
+
+    var packed = (long)NativeMethods.SendMessageW(Handle, NativeMethods.EM_POSFROMCHAR, this.ToNativeIndex(index), 0);
+    return packed == -1 ? System.Drawing.Point.Empty : new System.Drawing.Point((short)(packed & 0xFFFF), (short)(packed >> 16 & 0xFFFF));
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>EM_CHARFROMPOS</c> on the client point; an EDIT answers the index in 16 bits, as in Windows Forms.</remarks>
+  public virtual int GetCharIndexFromPosition(System.Drawing.Point point) {
+    if (Handle == 0)
+      return -1;
+
+    var packed = (long)NativeMethods.SendMessageW(Handle, NativeMethods.EM_CHARFROMPOS, 0, (nint)((point.Y & 0xFFFF) << 16 | point.X & 0xFFFF));
+    return this.ToCoreIndex((int)(packed & 0xFFFF));
+  }
+
   /// <inheritdoc/>
   public bool HasUndo => Handle != 0;
 
