@@ -584,7 +584,7 @@ internal sealed class ToolkitCatalogTests {
   [TestCase("DayOfWeek", true, TestName = "a BCL enum a property uses")]
   [TestCase("Strings", false, TestName = "a class is not an enum")]
   [TestCase("Button", false, TestName = "a control is not an enum")]
-  [TestCase("ImeMode", false, TestName = "a Windows Forms enum the toolkit does not have")]
+  [TestCase("RichTextBoxWordPunctuations", false, TestName = "a Windows Forms enum the toolkit does not have")]
   [TestCase("dockstyle", false, TestName = "the match is case sensitive")]
   [TestCase("", false)]
   public void Given_AName_When_AskedIfItIsAnEnum_Then_TheCatalogAnswers(string name, bool expected)
