@@ -26,17 +26,11 @@ internal sealed class PaintAllocationTests {
     var canvases = backend.Created.OfType<HeadlessCanvasPeer>().ToArray();
     var graphics = new NullGraphics();
 
-    // Warm up: JIT the paint paths and let each peer build its reusable event args.
-    for (var pass = 0; pass < 2; ++pass)
+    // The two warm-up frames JIT the paint paths and let each peer build its reusable event args.
+    return AllocationMeter.Measure(() => {
       foreach (var canvas in canvases)
         canvas.RaisePaint(graphics);
-
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      foreach (var canvas in canvases)
-        canvas.RaisePaint(graphics);
-
-    return GC.GetAllocatedBytesForCurrentThread() - before;
+    }, _Frames);
   }
 
   // ---- Docking ----
