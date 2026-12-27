@@ -548,6 +548,11 @@ strategy (may differ per platform; note exceptions inline).
       shortcuts), with `AcceptsReturn`/`AcceptsTab` keeping the key for a multiline editor. Native
       button-mnemonic clicks (an owner-drawn concern already, via the mnemonic chain) are the remaining
       native-preview gap.
+  - [x] Key members of WinForms (#769): `KeyEventArgs(Keys keyData)`, `SuppressKeyPress` (sets `Handled`; the
+        character is dropped on owner-drawn controls everywhere and on a Win32 `TextBox` through its `WM_CHAR`),
+        a settable `KeyPressEventArgs.KeyChar` the later handlers and `OnKeyPress` see,
+        `PreviewKeyDownEventArgs.KeyValue`, and `KeysConverter` (WinForms' shortcut text and terms, converted from
+        dotnet/winforms) (`KeyEventMembersTests`, converted unguarded in `WinFormsKeyMembersTests`).
   - [x] `Keys` carries every Windows Forms OEM key with its VK value and alias (`OemQuestion`/`Oem2`,
         `OemSemicolon`/`Oem1`, … `OemBackslash`/`Oem102`); GTK and macOS map the US punctuation
         symbols (shifted ones through the other level) onto them, and menu shortcuts show the key cap

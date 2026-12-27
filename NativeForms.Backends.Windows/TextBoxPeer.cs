@@ -241,8 +241,18 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
 
     var args = new KeyEventArgs((Keys)(int)virtualKey, Win32CanvasPeer.CurrentModifiers());
     handler(this, args);
+
+    // TranslateMessage has already queued the key's character; SuppressKeyPress takes it back out, as WinForms does.
+    if (args.SuppressKeyPress) {
+      RuntimeNative.PeekMessageW(out _, Handle, NativeMethods.WM_CHAR, NativeMethods.WM_CHAR, RuntimeNative.PM_REMOVE);
+      RuntimeNative.PeekMessageW(out _, Handle, WM_SYSCHAR, WM_SYSCHAR, RuntimeNative.PM_REMOVE);
+    }
+
     return args.Handled;
   }
+
+  /// <summary>The character of an Alt chord, which <c>TranslateMessage</c> queues after its <c>WM_SYSKEYDOWN</c>.</summary>
+  private const uint WM_SYSCHAR = 0x0106;
 
   /// <inheritdoc/>
   public void SetMultiline(bool multiline) {
