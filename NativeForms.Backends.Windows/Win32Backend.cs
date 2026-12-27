@@ -304,6 +304,25 @@ public sealed partial class Win32Backend : IPlatformBackend {
       => NativeMethods.GetCursorPos(out var point) ? new Point(point.x, point.y) : null;
 
   /// <inheritdoc/>
+  /// <remarks><c>SetCursorPos</c>.</remarks>
+  public bool SetCursorPosition(Point screen) => NativeMethods.SetCursorPos(screen.X, screen.Y);
+
+  /// <inheritdoc/>
+  /// <remarks><c>ClipCursor</c>; Windows frees the pointer again when another application clips it.</remarks>
+  public unsafe bool SetCursorClip(Rectangle? screen) {
+    if (screen is not { } r)
+      return NativeMethods.ClipCursor(null);
+
+    var rect = new NativeMethods.RECT { left = r.Left, top = r.Top, right = r.Right, bottom = r.Bottom };
+    return NativeMethods.ClipCursor(&rect);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>GetClipCursor</c>, which reports the virtual screen while the pointer is free.</remarks>
+  public Rectangle? GetCursorClip()
+      => NativeMethods.GetClipCursor(out var r) ? Rectangle.FromLTRB(r.left, r.top, r.right, r.bottom) : null;
+
+  /// <inheritdoc/>
   public bool? ClientAreaAnimation
       => NativeMethods.SystemParametersInfoBool(NativeMethods.SPI_GETCLIENTAREAANIMATION, 0, out var enabled, 0) ? enabled != 0 : null;
 

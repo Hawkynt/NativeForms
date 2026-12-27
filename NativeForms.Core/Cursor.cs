@@ -64,7 +64,7 @@ public enum CursorKind {
 /// hotspot — which the backend turns into a native cursor (<c>gdk_cursor_new_from_pixbuf</c> on GTK,
 /// <c>CreateIconIndirect</c> on Win32).
 /// </summary>
-public sealed class Cursor {
+public sealed class Cursor : System.IDisposable {
   /// <summary>
   /// The pointer's position in screen coordinates, readable outside any mouse event — pair it with
   /// <see cref="Control.PointToClient"/> to find where the pointer is over a control. Asks the running
@@ -72,9 +72,67 @@ public sealed class Cursor {
   /// </summary>
   /// <exception cref="PlatformNotSupportedException">No backend is registered for this platform.</exception>
   /// <exception cref="NotSupportedException">The backend cannot report the pointer position.</exception>
-  public static Point Position
-      => (Application.Current ?? BackendRegistry.Resolve()).GetCursorPosition()
-         ?? throw new NotSupportedException("This backend cannot report the pointer position.");
+  /// <remarks>
+  /// Setting it moves the pointer: <c>SetCursorPos</c> on Win32, <c>gdk_device_warp</c> on GTK (which Wayland
+  /// compositors ignore) and <c>CGWarpMouseCursorPosition</c> on macOS; a backend that cannot leaves it where it is.
+  /// </remarks>
+  public static Point Position {
+    get => Backend.GetCursorPosition() ?? throw new NotSupportedException("This backend cannot report the pointer position.");
+    set => Backend.SetCursorPosition(value);
+  }
+
+  /// <summary>The running backend, or the registered one before <see cref="Application.Run(Form)"/>.</summary>
+  private static IPlatformBackend Backend => Application.Current ?? BackendRegistry.Resolve();
+
+  private static Rectangle _clip;
+
+  /// <summary>
+  /// The screen rectangle the pointer is confined to, as WinForms' <c>Cursor.Clip</c>: the virtual screen while it is
+  /// free; <see cref="Rectangle.Empty"/> frees it. Win32 confines it (<c>ClipCursor</c>); GTK and Cocoa have no
+  /// confinement outside a grab and only keep the rectangle, which reads back.
+  /// </summary>
+  public static Rectangle Clip {
+    get => (Application.Current ?? BackendRegistry.TryResolve())?.GetCursorClip() is { } confined ? confined
+      : _clip.IsEmpty ? Screen.VirtualScreen : _clip;
+    set {
+      _clip = value;
+      (Application.Current ?? BackendRegistry.TryResolve())?.SetCursorClip(value.IsEmpty ? null : value);
+    }
+  }
+
+  private static int _showCount;
+  private static Cursor? _blank;
+
+  /// <summary>Whether <see cref="Hide"/> was called more often than <see cref="Show"/>.</summary>
+  internal static bool IsHidden => _showCount < 0;
+
+  /// <summary>
+  /// Hides the pointer over every open form, as WinForms' <c>Cursor.Hide()</c>: until as many <see cref="Show"/> calls
+  /// follow, each control shows a transparent cursor. Done in the core, so every backend hides it the same way, over
+  /// the application's own windows.
+  /// </summary>
+  public static void Hide() {
+    if (--_showCount == -1)
+      ApplyEverywhere();
+  }
+
+  /// <summary>Undoes one <see cref="Hide"/>; the last one gives every control its cursor back.</summary>
+  public static void Show() {
+    if (++_showCount == 0)
+      ApplyEverywhere();
+  }
+
+  /// <summary>The fully transparent pointer a hidden cursor shows.</summary>
+  private static Cursor Blank => _blank ??= new(new int[1], 1, 1, 0, 0);
+
+  /// <summary>What every control of every open form shows over its own cursor: the hidden or application-wide one, or none.</summary>
+  private static Cursor? Override => IsHidden ? Blank : _current;
+
+  private static void ApplyEverywhere() {
+    var cursor = Override;
+    foreach (var form in Form.OpenWindows())
+      Apply(form, cursor);
+  }
 
   private static Cursor? _current;
 
@@ -88,8 +146,7 @@ public sealed class Cursor {
     get => _current ?? Cursors.Default;
     set {
       _current = value is null || ReferenceEquals(value, Cursors.Default) ? null : value;
-      foreach (var form in Form.OpenWindows())
-        Apply(form, _current);
+      ApplyEverywhere();
     }
   }
 
@@ -104,6 +161,30 @@ public sealed class Cursor {
   /// <summary>Creates the cursor for a stock shape. Use the shared <see cref="Cursors"/> instances.</summary>
   internal Cursor(CursorKind kind) => this.Kind = kind;
 
+  /// <summary>
+  /// Loads a cursor from a stream, as WinForms' <c>new Cursor(stream)</c>: a <c>.cur</c> (its hotspot kept), the first
+  /// frame of an <c>.ani</c>, an icon or any still image (see <see cref="FromBytes"/>).
+  /// </summary>
+  /// <exception cref="System.ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
+  /// <exception cref="System.FormatException">The stream holds no image NativeForms reads.</exception>
+  public Cursor(Stream stream) : this(ImageDecoder.DecodeCursor(ReadAll(stream))) { }
+
+  /// <summary>Loads a cursor from a file, as WinForms' <c>new Cursor(fileName)</c>; see <see cref="Cursor(Stream)"/>.</summary>
+  /// <exception cref="System.ArgumentNullException"><paramref name="fileName"/> is <see langword="null"/>.</exception>
+  /// <exception cref="FileNotFoundException">There is no such file.</exception>
+  /// <exception cref="System.FormatException">The file holds no image NativeForms reads.</exception>
+  public Cursor(string fileName) : this(ImageDecoder.DecodeCursor(File.ReadAllBytes(fileName ?? throw new System.ArgumentNullException(nameof(fileName))))) { }
+
+  private Cursor((int Width, int Height, int[] Argb, int HotspotX, int HotspotY) decoded)
+      : this(decoded.Argb, decoded.Width, decoded.Height, decoded.HotspotX, decoded.HotspotY) { }
+
+  private static byte[] ReadAll(Stream stream) {
+    System.ArgumentNullException.ThrowIfNull(stream);
+    using var copy = new MemoryStream();
+    stream.CopyTo(copy);
+    return copy.ToArray();
+  }
+
   /// <summary>Creates a custom bitmap cursor from ARGB pixels and a hotspot.</summary>
   internal Cursor(int[] pixels, int width, int height, int hotspotX, int hotspotY) {
     this.Kind = CursorKind.Custom;
@@ -113,6 +194,38 @@ public sealed class Cursor {
     this.HotspotX = hotspotX;
     this.HotspotY = hotspotY;
   }
+
+  /// <summary>The pixel size: a bitmap cursor's own, a stock one's <see cref="SystemInformation.CursorSize"/>.</summary>
+  public Size Size => this.Kind == CursorKind.Custom ? new(this.Width, this.Height) : SystemInformation.CursorSize;
+
+  /// <summary>The pixel the pointer's position is, from the top-left: a bitmap cursor's hotspot; the platform keeps a stock one's.</summary>
+  public Point HotSpot => new(this.HotspotX, this.HotspotY);
+
+  /// <summary>Data the application keeps with the cursor.</summary>
+  public object? Tag { get; set; }
+
+  /// <summary>Kept for WinForms code: a cursor holds managed pixels only, and each backend owns the native cursor it makes of them.</summary>
+  public void Dispose() { }
+
+  /// <summary>
+  /// A bitmap cursor's image through the running backend, for drawing it (the compatibility package's
+  /// <c>Draw</c>), or <see langword="null"/> for a stock cursor, whose image is the platform's.
+  /// </summary>
+  /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
+  public IImage? ToImage() => this.Pixels is { } pixels ? Backend.CreateImage(this.Width, this.Height, pixels) : null;
+
+  /// <summary>Whether two cursors show the same: stock cursors by shape, bitmap cursors by instance.</summary>
+  public static bool operator ==(Cursor? left, Cursor? right)
+      => ReferenceEquals(left, right) || (left is not null && right is not null && left.Kind != CursorKind.Custom && left.Kind == right.Kind);
+
+  /// <summary>Whether two cursors show differently; the opposite of <c>==</c>.</summary>
+  public static bool operator !=(Cursor? left, Cursor? right) => !(left == right);
+
+  /// <inheritdoc/>
+  public override bool Equals(object? obj) => obj is Cursor other && this == other;
+
+  /// <inheritdoc/>
+  public override int GetHashCode() => this.Kind == CursorKind.Custom ? System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this) : (int)this.Kind;
 
   /// <summary>The stock shape this cursor renders as, or <see cref="CursorKind.Custom"/> for a bitmap.</summary>
   public CursorKind Kind { get; }
@@ -206,4 +319,102 @@ public static class Cursors {
 
   /// <summary>The horizontal-splitter cursor.</summary>
   public static Cursor HSplit { get; } = new(CursorKind.HSplit);
+
+  private static Cursor? _noMove2D, _noMoveHoriz, _noMoveVert, _panEast, _panNE, _panNorth, _panNW, _panSE, _panSouth, _panSW, _panWest, _upArrow;
+
+  // The shapes no platform ships under one name (WinForms carries them as its own resources): bitmap cursors drawn
+  // once, on first use, so every backend shows them the same.
+
+  /// <summary>The mouse-wheel scroll origin when the view scrolls both ways: a dot with four arrows.</summary>
+  public static Cursor NoMove2D => _noMove2D ??= CursorShapes.Pan(CursorShapes.North | CursorShapes.South | CursorShapes.East | CursorShapes.West);
+
+  /// <summary>The mouse-wheel scroll origin when the view scrolls only sideways: a dot with an arrow left and right.</summary>
+  public static Cursor NoMoveHoriz => _noMoveHoriz ??= CursorShapes.Pan(CursorShapes.East | CursorShapes.West);
+
+  /// <summary>The mouse-wheel scroll origin when the view scrolls only up and down: a dot with an arrow up and down.</summary>
+  public static Cursor NoMoveVert => _noMoveVert ??= CursorShapes.Pan(CursorShapes.North | CursorShapes.South);
+
+  /// <summary>Mouse-wheel scrolling to the right.</summary>
+  public static Cursor PanEast => _panEast ??= CursorShapes.Pan(CursorShapes.East);
+
+  /// <summary>Mouse-wheel scrolling up and to the right.</summary>
+  public static Cursor PanNE => _panNE ??= CursorShapes.Pan(CursorShapes.NorthEast);
+
+  /// <summary>Mouse-wheel scrolling up.</summary>
+  public static Cursor PanNorth => _panNorth ??= CursorShapes.Pan(CursorShapes.North);
+
+  /// <summary>Mouse-wheel scrolling up and to the left.</summary>
+  public static Cursor PanNW => _panNW ??= CursorShapes.Pan(CursorShapes.NorthWest);
+
+  /// <summary>Mouse-wheel scrolling down and to the right.</summary>
+  public static Cursor PanSE => _panSE ??= CursorShapes.Pan(CursorShapes.SouthEast);
+
+  /// <summary>Mouse-wheel scrolling down.</summary>
+  public static Cursor PanSouth => _panSouth ??= CursorShapes.Pan(CursorShapes.South);
+
+  /// <summary>Mouse-wheel scrolling down and to the left.</summary>
+  public static Cursor PanSW => _panSW ??= CursorShapes.Pan(CursorShapes.SouthWest);
+
+  /// <summary>Mouse-wheel scrolling to the left.</summary>
+  public static Cursor PanWest => _panWest ??= CursorShapes.Pan(CursorShapes.West);
+
+  /// <summary>An arrow pointing up, its hotspot at the tip, marking an insertion point.</summary>
+  public static Cursor UpArrow => _upArrow ??= CursorShapes.UpArrow();
+}
+
+/// <summary>Draws the bitmap stock cursors: white shapes with a black outline on 32 × 32 transparent pixels.</summary>
+internal static class CursorShapes {
+  internal const int North = 1, NorthEast = 2, East = 4, SouthEast = 8, South = 16, SouthWest = 32, West = 64, NorthWest = 128;
+
+  private const int Side = 32;
+  private const int Centre = 16;
+
+  /// <summary>A dot in the middle with an arrowhead toward each direction flagged, the hotspot on the dot.</summary>
+  internal static Cursor Pan(int directions) => Draw((x, y) => {
+    var (dx, dy) = (x + 0.5 - Centre, y + 0.5 - Centre);
+    if ((dx * dx) + (dy * dy) <= 9)
+      return true;
+
+    for (var i = 0; i < 8; ++i) {
+      if ((directions & (1 << i)) == 0)
+        continue;
+
+      // Direction i is i·45° clockwise from north; the head's tip sits 13 px out, its base 7 px out and 10 px wide.
+      var angle = i * Math.PI / 4;
+      var (ux, uy) = (Math.Sin(angle), -Math.Cos(angle));
+      var along = (dx * ux) + (dy * uy);
+      var across = Math.Abs((dx * -uy) + (dy * ux));
+      if (along is >= 7 and <= 13 && across <= (13 - along) * 5 / 6)
+        return true;
+    }
+
+    return false;
+  }, Centre, Centre);
+
+  /// <summary>An upward arrow: a head and a shaft, the hotspot at its tip.</summary>
+  internal static Cursor UpArrow() => Draw((x, y) => {
+    var dx = Math.Abs(x + 0.5 - Centre);
+    return (y is >= 1 and < 12 && dx <= (y - 0.5) * 0.6) || (y is >= 12 and < 30 && dx <= 2);
+  }, Centre, 1);
+
+  private static Cursor Draw(Func<int, int, bool> inside, int hotspotX, int hotspotY) {
+    const int White = unchecked((int)0xFFFFFFFF), Black = unchecked((int)0xFF000000);
+    var pixels = new int[Side * Side];
+    for (var y = 0; y < Side; ++y)
+      for (var x = 0; x < Side; ++x) {
+        if (inside(x, y)) {
+          pixels[(y * Side) + x] = White;
+          continue;
+        }
+
+        for (var ny = Math.Max(0, y - 1); ny <= Math.Min(Side - 1, y + 1) && pixels[(y * Side) + x] == 0; ++ny)
+          for (var nx = Math.Max(0, x - 1); nx <= Math.Min(Side - 1, x + 1); ++nx)
+            if (inside(nx, ny)) {
+              pixels[(y * Side) + x] = Black;
+              break;
+            }
+      }
+
+    return new(pixels, Side, Side, hotspotX, hotspotY);
+  }
 }

@@ -410,6 +410,22 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public Point? GetCursorPosition() => this.CursorPosition;
 
+  /// <summary>Moves the fake pointer: what <see cref="GetCursorPosition"/> reports next.</summary>
+  public bool SetCursorPosition(Point screen) {
+    this.CursorPosition = screen;
+    return true;
+  }
+
+  /// <summary>The rectangle <see cref="SetCursorClip"/> confines the fake pointer to, or <see langword="null"/>.</summary>
+  public Rectangle? CursorClip { get; set; }
+
+  public bool SetCursorClip(Rectangle? screen) {
+    this.CursorClip = screen;
+    return true;
+  }
+
+  public Rectangle? GetCursorClip() => this.CursorClip;
+
   /// <summary>What <see cref="ClientAreaAnimation"/> reports; <see langword="null"/> plays a backend that cannot tell.
   /// Off by default, so no test starts the shared frame clock (and leaves its timer to the next test)
   /// unless it asks for animation.</summary>

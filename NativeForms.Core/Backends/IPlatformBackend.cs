@@ -189,6 +189,21 @@ public interface IPlatformBackend {
   Point? GetCursorPosition() => null;
 
   /// <summary>
+  /// Moves the pointer to <paramref name="screen"/> (screen coordinates, as <see cref="GetCursorPosition"/>). Returns
+  /// whether the platform moved it; the default cannot, so a backend that predates the member keeps compiling.
+  /// </summary>
+  bool SetCursorPosition(Point screen) => false;
+
+  /// <summary>
+  /// Confines the pointer to <paramref name="screen"/> (screen coordinates), or frees it for <see langword="null"/>.
+  /// Returns whether the platform confines it; the default cannot.
+  /// </summary>
+  bool SetCursorClip(Rectangle? screen) => false;
+
+  /// <summary>The rectangle the platform confines the pointer to, or <see langword="null"/> when it cannot tell (the default).</summary>
+  Rectangle? GetCursorClip() => null;
+
+  /// <summary>
   /// Whether the user lets applications animate their client area — <see langword="false"/> when a
   /// reduced-motion preference is set — or <see langword="null"/> when the platform cannot tell (the
   /// default, so a backend that predates the member keeps compiling). Read it through

@@ -189,6 +189,10 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// </remarks>
   public Point? GetCursorPosition() => CursorPosition();
 
+  /// <inheritdoc/>
+  /// <remarks><c>CGWarpMouseCursorPosition</c>, whose global display space has the same top-left origin as the toolkit's screen space.</remarks>
+  public bool SetCursorPosition(Point screen) => CocoaNative.CGWarpMouseCursorPosition(new() { X = screen.X, Y = screen.Y }) == 0;
+
   /// <summary>The pointer in top-left screen space, as <see cref="GetCursorPosition"/>.</summary>
   internal static Point? CursorPosition() {
     var nsEvent = CocoaRuntime.objc_getClass("NSEvent");

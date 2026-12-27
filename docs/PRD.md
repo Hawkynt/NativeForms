@@ -530,6 +530,13 @@ strategy (may differ per platform; note exceptions inline).
       (first frame) or any still image, realized natively (`gdk_cursor_new_from_pixbuf` / `CreateIconIndirect`);
       `Cursor.Position` reads the pointer in screen coordinates (`GetCursorPos` / GDK seat pointer /
       `NSEvent.mouseLocation`) via `IPlatformBackend.GetCursorPosition`
+  - [x] WinForms' remaining cursor members (#769): `new Cursor(Stream)`/`(string)`, `HotSpot`, `Size`, `Tag`,
+        `Dispose()`, `==`/`!=`; `Position` settable (`SetCursorPos` / `gdk_device_warp` / `CGWarpMouseCursorPosition`
+        through `IPlatformBackend.SetCursorPosition`), `Clip` (`ClipCursor` on Win32, kept elsewhere), `Hide()`/`Show()`
+        (a transparent cursor over every open form, counted); `Cursors.NoMove2D`/`NoMoveHoriz`/`NoMoveVert`, the
+        `Pan…` shapes and `UpArrow` as core-drawn bitmap cursors; `Draw`/`DrawStretched` in the compatibility package;
+        the HCURSOR members, `new Cursor(Type, string)` and `CursorConverter` out of scope with their reasons
+        (`CursorMembersTests`, converted unguarded in `WinFormsCursorMembersTests`).
 - [x] Focus model — `Focus()`/`Focused`/`CanFocus`, `TabIndex`/`TabStop` (defaults follow the
       control kind), WinForms event order (Enter→GotFocus / LostFocus→Leave with container-chain
       crossing), `Form.ActiveControl` + initial focus, Tab/Shift+Tab navigation through nested

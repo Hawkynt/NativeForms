@@ -180,6 +180,8 @@ What the WinForms-shaped runtime API (`Application.DoEvents`/`Idle`, `Screen`, `
 | Keys and buttons held | `GetKeyState` | the keymap's modifier state, the pointer's mask | `NSEvent` `modifierFlags`, `pressedMouseButtons` |
 | Clipboard images | `CF_DIB` | `GdkPixbuf` | TIFF out, TIFF or PNG in |
 | Clipboard formats | `CF_UNICODETEXT`, `CF_HDROP`, registered formats, one `OpenClipboard` (busy: retried) | `gtk_clipboard_set_with_data` with MIME targets, `x-special/gnome-copied-files`, stored by a clipboard manager | `NSPasteboard` types (UTIs), file URLs |
+| Moving the pointer (`Cursor.Position`) | `SetCursorPos` | `gdk_device_warp` (Wayland compositors ignore it) | `CGWarpMouseCursorPosition` |
+| Confining the pointer (`Cursor.Clip`) | `ClipCursor`, read back with `GetClipCursor` | not confined; the rectangle is kept and reads back | as GTK |
 | `SendKeys` | `SendInput` | key events on the GDK queue of the active form's window | `CGEvent`s posted to the application's queue |
 | Input languages | `GetKeyboardLayout`, `GetKeyboardLayoutList`, `SPI_GETDEFAULTINPUTLANG`; set with `ActivateKeyboardLayout` | the current culture; setting does nothing | as GTK |
 | `ThreadException` | every window message | every signal, source, class and drag callback | every delegate, action, block and data-source callback |
