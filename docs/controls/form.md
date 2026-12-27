@@ -246,6 +246,7 @@ Properties:
 | `Opacity` | `double` | `1.0` | Overall opacity, clamped to 0…1; compositor-dependent on Linux |
 | `RightToLeftLayout` | `bool` | `false` | With `RightToLeft` resolving to `Yes`, the client area runs from the right: children (and the containers inside, which follow) are placed mirrored, so a control docked or anchored left sits at the right; logical `Bounds` stay as set. Without it only the text direction changes. See [right-to-left layout](control.md#right-to-left) |
 | `DesktopLocation` / `DesktopBounds` | `Point` / `Rectangle` | — | The location and bounds relative to the working area of the form's screen (without task bars and docks); assigning places the form there |
+| `RestoreBounds` | `Rectangle` | — | Read-only: `Bounds` while `WindowState` is `Normal`, else the bounds the form returns to (bounds set while minimized or maximized become them) — what to save to reopen the window where the user left it |
 | `StartPosition` | `FormStartPosition` | `Manual` | Placement policy applied once, at show time, by rewriting `Bounds` in the core |
 | `TopMost` | `bool` | `false` | Keeps the window above all normal windows |
 | `WindowState` | `FormWindowState` | `Normal` | Normal/minimized/maximized, synced two-way with the native window |

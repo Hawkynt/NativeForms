@@ -67,6 +67,9 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
   /// <summary>Set while <see cref="SetBounds"/> moves the window, so its own move is not reported back as the user's.</summary>
   private bool _settingBounds;
 
+  /// <summary>The window state the form last heard, read back from <c>isMiniaturized</c>/<c>isZoomed</c>.</summary>
+  private FormWindowState _windowState;
+
   /// <summary>The windows with a gesture in flight, which the event loop polls for its end.</summary>
   private static readonly List<CocoaWindowPeer> _gestures = [];
 
@@ -240,7 +243,25 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
       return;
 
     _bounds = actual;
+    this.SyncWindowState();
     BoundsChangedByUser?.Invoke(this, actual);
+  }
+
+  /// <summary>
+  /// Reports a minimize, zoom or un-zoom before the frame it moved the window to, so the form keeps the frame it
+  /// had as its restore bounds. AppKit counts a window the user sized to fill the screen as zoomed, too.
+  /// </summary>
+  private void SyncWindowState() {
+    var state = CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isMiniaturized"))
+        ? FormWindowState.Minimized
+        : CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isZoomed"))
+            ? FormWindowState.Maximized
+            : FormWindowState.Normal;
+    if (state == _windowState)
+      return;
+
+    _windowState = state;
+    WindowStateChanged?.Invoke(this, state);
   }
 
   private void StartGesture() {
@@ -452,6 +473,7 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
   }
 
   public void SetWindowState(FormWindowState state) {
+    _windowState = state;
     if (_window == 0)
       return;
 
@@ -460,10 +482,14 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
         CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("miniaturize:"), 0);
         break;
       case FormWindowState.Maximized:
-        CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("zoom:"), 0);
+        if (!CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isZoomed")))
+          CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("zoom:"), 0);
         break;
       default:
         CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("deminiaturize:"), 0);
+        // zoom: toggles, so a zoomed window goes back to the frame it had.
+        if (CocoaRuntime.SendBool(_window, CocoaRuntime.sel_registerName("isZoomed")))
+          CocoaRuntime.SendVoid(_window, CocoaRuntime.sel_registerName("zoom:"), 0);
         break;
     }
   }
@@ -720,6 +746,5 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
     PointerMove?.Invoke(this, new(MouseButtons.None, 0, 0, 0));
     ContextMenuRequested?.Invoke(this, new(Point.Empty));
     CloseRequested?.Invoke(this, new());
-    WindowStateChanged?.Invoke(this, FormWindowState.Normal);
   }
 }

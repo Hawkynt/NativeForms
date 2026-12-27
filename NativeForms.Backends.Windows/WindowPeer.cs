@@ -708,15 +708,35 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
       _ => FormWindowState.Normal,
     };
 
-    if (state != _windowState) {
-      _windowState = state;
-      WindowStateChanged?.Invoke(this, state);
-    }
-
+    this.ReportWindowState(state);
     if (state != FormWindowState.Minimized)
       this.RaiseNativeBounds();
 
     this.PlaceSizeGrip();
+  }
+
+  /// <summary>Raises <see cref="WindowStateChanged"/> when <paramref name="state"/> is a real transition.</summary>
+  private void ReportWindowState(FormWindowState state) {
+    if (state == _windowState)
+      return;
+
+    _windowState = state;
+    WindowStateChanged?.Invoke(this, state);
+  }
+
+  /// <summary>
+  /// <c>WM_MOVE</c>: reports the state the window's style already carries before the bounds, so a maximize
+  /// whose move arrives before its <c>WM_SIZE</c> still reaches the form as the state change first — the
+  /// form keeps the bounds it had as its restore bounds. A minimized window reports no bounds.
+  /// </summary>
+  private void OnNativeMoved() {
+    if (_shown)
+      this.ReportWindowState(NativeMethods.IsIconic(Handle)
+          ? FormWindowState.Minimized
+          : NativeMethods.IsZoomed(Handle) ? FormWindowState.Maximized : FormWindowState.Normal);
+
+    if (_windowState != FormWindowState.Minimized || !_shown)
+      this.RaiseNativeBounds();
   }
 
   /// <summary>
@@ -1099,7 +1119,7 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
 
       case NativeMethods.WM_MOVE:
         if (_windows.TryGetValue(hwnd, out var movedWindow))
-          movedWindow.RaiseNativeBounds();
+          movedWindow.OnNativeMoved();
 
         return 0;
 

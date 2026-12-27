@@ -224,9 +224,53 @@ public partial class Form : Control {
         return;
       }
 
+      this.KeepRestoreBounds(value);
       _windowState = value;
       _window?.SetWindowState(value);
     }
+  }
+
+  /// <summary>The bounds the form returns to from minimized or maximized; read only while it is not <see cref="FormWindowState.Normal"/>.</summary>
+  private Rectangle _restoreBounds;
+
+  /// <summary>
+  /// The bounds the form has while <see cref="WindowState"/> is <see cref="FormWindowState.Normal"/>, and the
+  /// ones it returns to while it is minimized or maximized — what an application saves to reopen its window
+  /// where the user left it. Bounds set while the form is minimized or maximized become them. The core takes
+  /// them as the window leaves the normal state, so every backend reports the new state before the new
+  /// bounds: Win32 from the window's style before <c>WM_MOVE</c>, GTK from the window's state flags before
+  /// <c>configure-event</c>, macOS from <c>isMiniaturized</c>/<c>isZoomed</c> before a moved or resized frame.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public Rectangle RestoreBounds {
+    get {
+      if (_windowState == FormWindowState.Normal)
+        return this.Bounds;
+
+      if (_mdiFrame is { RestoreBounds: { IsEmpty: false } mdi })
+        return mdi;
+
+      return _restoreBounds;
+    }
+  }
+
+  /// <summary>Takes the bounds the form leaves the normal state with as its <see cref="RestoreBounds"/>.</summary>
+  private void KeepRestoreBounds(FormWindowState next) {
+    if (_windowState == FormWindowState.Normal && next != FormWindowState.Normal)
+      _restoreBounds = this.Bounds;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>A minimized or maximized form keeps the bounds as its <see cref="RestoreBounds"/>.</remarks>
+  protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified) {
+    if (_windowState != FormWindowState.Normal && _mdiFrame is null)
+      _restoreBounds = new(
+          (specified & BoundsSpecified.X) != 0 ? x : _restoreBounds.X,
+          (specified & BoundsSpecified.Y) != 0 ? y : _restoreBounds.Y,
+          (specified & BoundsSpecified.Width) != 0 ? width : _restoreBounds.Width,
+          (specified & BoundsSpecified.Height) != 0 ? height : _restoreBounds.Height);
+
+    base.SetBoundsCore(x, y, width, height, specified);
   }
 
   /// <summary>
@@ -1542,6 +1586,7 @@ public partial class Form : Control {
     if (_windowState == state)
       return;
 
+    this.KeepRestoreBounds(state);
     _windowState = state;
     this.RaiseSizeEvents();
   }

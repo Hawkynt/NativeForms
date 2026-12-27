@@ -25,6 +25,10 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
   private FormBorderStyle _borderStyle = FormBorderStyle.Sizable;
   private FormWindowState _windowState;
+
+  /// <summary>Whether a state asked for through <see cref="SetWindowState"/> waits for the window manager's
+  /// <c>window-state-event</c>; until then the flags the window still carries are the old state's.</summary>
+  private bool _statePending;
   private bool _minimizeBox = true;
   private bool _maximizeBox = true;
 
@@ -271,6 +275,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
   /// <inheritdoc />
   public void SetWindowState(FormWindowState state) {
     _windowState = state;
+    var window = NativeMethods.gtk_widget_get_window(_widget);
+    _statePending = window != 0 && StateOf(NativeMethods.gdk_window_get_state(window)) != state;
     switch (state) {
       case FormWindowState.Minimized:
         NativeMethods.gtk_window_iconify(_widget);
@@ -674,6 +680,7 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
         peer.MoveSizeStarted?.Invoke(peer, EventArgs.Empty);
       }
 
+      peer.ReportStateBeforeBounds(widget);
       peer.BoundsChangedByUser?.Invoke(peer, bounds);
       return 0;
     } catch (Exception exception) {
@@ -751,6 +758,33 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     return default;
   }
 
+  /// <summary>
+  /// Reports a minimize or maximize the window manager has announced by the time it reports the new size, so the
+  /// form hears the state change before the bounds and keeps the bounds it had as its restore bounds. Only the
+  /// way out of the normal state is reported early, and nothing while a state asked for in code still waits for
+  /// <c>window-state-event</c>: until then the flags are the old state's.
+  /// </summary>
+  private void ReportStateBeforeBounds(nint widget) {
+    var window = NativeMethods.gtk_widget_get_window(widget);
+    if (window == 0 || _statePending)
+      return;
+
+    var flags = NativeMethods.gdk_window_get_state(window);
+    var state = StateOf(flags);
+    if (state == FormWindowState.Normal || state == _windowState)
+      return;
+
+    _windowState = state;
+    WindowStateChanged?.Invoke(this, state);
+  }
+
+  private static FormWindowState StateOf(int flags)
+      => (flags & NativeMethods.GDK_WINDOW_STATE_ICONIFIED) != 0
+          ? FormWindowState.Minimized
+          : (flags & NativeMethods.GDK_WINDOW_STATE_MAXIMIZED) != 0
+              ? FormWindowState.Maximized
+              : FormWindowState.Normal;
+
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnWindowStateEvent(nint widget, nint evt, nint userData) {
     try {
@@ -762,11 +796,8 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
         newState = ((GdkEventWindowState*)evt)->NewWindowState;
       }
 
-      var state = (newState & NativeMethods.GDK_WINDOW_STATE_ICONIFIED) != 0
-          ? FormWindowState.Minimized
-          : (newState & NativeMethods.GDK_WINDOW_STATE_MAXIMIZED) != 0
-              ? FormWindowState.Maximized
-              : FormWindowState.Normal;
+      var state = StateOf(newState);
+      peer._statePending = false;
 
       if (state == peer._windowState)
         return 0;
