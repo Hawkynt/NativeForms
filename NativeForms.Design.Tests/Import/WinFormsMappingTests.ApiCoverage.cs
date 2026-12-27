@@ -189,7 +189,10 @@ internal sealed partial class WinFormsMappingTests {
     var missing = Api.SelectMany(t => t.Members.Prepend(t.Self)).Where(r => r.Status == Status.Missing).ToList();
 
     Assert.Multiple(() => {
-      Assert.That(missing.Select(r => GroupOf(r.Type)).Where(g => g.Issue <= 0).Select(g => g.Name).Distinct(), Is.Empty);
+      Assert.That(missing.Select(GroupOf).Where(g => g.Issue <= 0).Select(g => g.Name).Distinct(), Is.Empty);
+      Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripRenderer", "DrawToolStripPanelBackground(ToolStripPanelRenderEventArgs)")).Issue, Is.EqualTo(349), "a panel member waits for the panels");
+      Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripManager", "SaveSettings(Form)")).Issue, Is.EqualTo(349));
+      Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripRenderer", "CreateDisabledImage(Image)")).Issue, Is.EqualTo(761), "the rest of the type stays");
       Assert.That(Groups.Select(g => g.Issue), Is.Unique, "one group per issue");
       Assert.That(Api.SelectMany(t => t.Members.Prepend(t.Self)).Select(r => r.Key), Is.Unique, "every row has a key of its own");
       Assert.That(GroupOf(Forms + "TreeNode").Name, Does.StartWith("Lists"));

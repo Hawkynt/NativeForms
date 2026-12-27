@@ -251,7 +251,7 @@ internal static partial class WinFormsApiCoverage {
 
       """);
     foreach (var row in missing.Where(r => Of(r).Count > 0).OrderByDescending(r => Of(r).Count).ThenBy(static r => r.Key, StringComparer.Ordinal).Take(BuildFirst)) {
-      var group = GroupOf(row.Type);
+      var group = GroupOf(row);
       text.Append(CultureInfo.InvariantCulture, $"| `{Display(row)}` | {Count(Of(row).Count)} | {Of(row).Samples.Count} | {group.Name} (#{group.Issue}) | {Cell(row.Detail)} |\n");
     }
 
@@ -263,7 +263,7 @@ internal static partial class WinFormsApiCoverage {
       | --- | --- | ---: | ---: | ---: |
 
       """);
-    foreach (var group in missing.GroupBy(static r => GroupOf(r.Type)).OrderByDescending(g => Sum(g)).ThenBy(static g => g.Key.Name, StringComparer.Ordinal))
+    foreach (var group in missing.GroupBy(static r => GroupOf(r)).OrderByDescending(g => Sum(g)).ThenBy(static g => g.Key.Name, StringComparer.Ordinal))
       text.Append(CultureInfo.InvariantCulture, $"| {group.Key.Name} | #{group.Key.Issue} | {Count(group.Select(static r => r.Type).Distinct(StringComparer.Ordinal).Count())} | {Count(group.Count(static r => r.Id != TypeId))} | {Count(Sum(group))} |\n");
 
     text.Append("""
@@ -294,8 +294,8 @@ internal static partial class WinFormsApiCoverage {
         if (self.Detail is not null)
           text.Append(CultureInfo.InvariantCulture, $": {self.Detail}");
         if (self.Status == Status.Missing || type.Members.Any(static m => m.Status == Status.Missing)) {
-          var group = GroupOf(type.Type);
-          text.Append(CultureInfo.InvariantCulture, $"; missing ones: {group.Name} (#{group.Issue})");
+          var groups = type.Members.Prepend(self).Where(static r => r.Status == Status.Missing).Select(GroupOf).Distinct().Select(static g => $"{g.Name} (#{g.Issue})");
+          text.Append(CultureInfo.InvariantCulture, $"; missing ones: {string.Join("; ", groups)}");
         }
         text.Append('\n');
         // A type NativeForms lacks lacks its members too: they are counted, and only those the corpus uses are named.
