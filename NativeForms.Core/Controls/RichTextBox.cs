@@ -339,6 +339,57 @@ public class RichTextBox : TextBox {
     }
   }
 
+  /// <summary>
+  /// How far, in pixels, the first line of the paragraphs the selection touches starts from the left edge. Reading
+  /// answers for the paragraph the selection starts in; the other lines follow at <see cref="SelectionHangingIndent"/>
+  /// from it.
+  /// </summary>
+  /// <example>
+  /// <code>
+  /// editor.SelectionIndent += 20;   // the "increase indent" button
+  /// </code>
+  /// </example>
+  public int SelectionIndent {
+    get => this.SelectionIndents().Indent;
+    set => this.SetSelectionIndents(value, null, null);
+  }
+
+  /// <summary>
+  /// How much further to the right, in pixels, the lines after the first start in the paragraphs the selection
+  /// touches; negative values start them to the left of the first line. Reading answers for the paragraph the
+  /// selection starts in.
+  /// </summary>
+  public int SelectionHangingIndent {
+    get => this.SelectionIndents().Hanging;
+    set => this.SetSelectionIndents(null, value, null);
+  }
+
+  /// <summary>How far, in pixels, the lines of the paragraphs the selection touches end from the right edge.</summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
+  public int SelectionRightIndent {
+    get => this.SelectionIndents().Right;
+    set {
+      ArgumentOutOfRangeException.ThrowIfNegative(value);
+      this.SetSelectionIndents(null, null, value);
+    }
+  }
+
+  /// <summary>The indents of the paragraph the selection starts in, from the widget or from the buffered document.</summary>
+  private (int Indent, int Hanging, int Right) SelectionIndents()
+      => _peer?.GetSelectionIndents() ?? RtfSerializer.IndentsAt(this.Rtf, this.BufferedSelection().Start);
+
+  /// <summary>Sets indents on the paragraphs the selection touches, in the widget or in the buffered document.</summary>
+  private void SetSelectionIndents(int? indent, int? hanging, int? right) {
+    if (_peer is { } peer) {
+      peer.SetSelectionIndents(indent, hanging, right);
+      return;
+    }
+
+    var (start, length) = this.BufferedSelection();
+    this.Rtf = RtfSerializer.WithIndents(this.Rtf, start, length, indent, hanging, right);
+    this.Select(start, length);
+  }
+
   /// <summary>The buffered selection, clamped to the buffered text.</summary>
   private (int Start, int Length) BufferedSelection() {
     var text = this.Text.Length;

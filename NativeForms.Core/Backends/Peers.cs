@@ -695,6 +695,24 @@ public interface IRichTextBoxPeer : ITextBoxPeer {
     this.SetSelection(start + inserted, 0);
   }
 
+  /// <summary>
+  /// The indents, in pixels, of the paragraph the selection starts in: the first line's distance from the left edge,
+  /// how much further the other lines start, and the distance from the right edge. The default reads them from
+  /// <see cref="GetRtf"/>; a platform with paragraph formats of its own answers from those.
+  /// </summary>
+  (int Indent, int Hanging, int Right) GetSelectionIndents() => Text.RtfSerializer.IndentsAt(this.GetRtf(), this.GetSelection().Start);
+
+  /// <summary>
+  /// Sets the indents, in pixels, of every paragraph the selection touches; a <see langword="null"/> one stays as each
+  /// paragraph has it. The default rewrites the document through <see cref="GetRtf"/> and <see cref="SetRtf"/> and keeps
+  /// the selection.
+  /// </summary>
+  void SetSelectionIndents(int? indent, int? hanging, int? right) {
+    var (start, length) = this.GetSelection();
+    this.SetRtf(Text.RtfSerializer.WithIndents(this.GetRtf(), start, length, indent, hanging, right));
+    this.SetSelection(start, length);
+  }
+
   /// <summary>Selects whole words while the user drags a selection, as the Win32 rich edit's
   /// <c>ECO_AUTOWORDSELECTION</c> does. The core only sends <see langword="true"/> to a fresh widget.</summary>
   void SetAutoWordSelection(bool enabled) { }

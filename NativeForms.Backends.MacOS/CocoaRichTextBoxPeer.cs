@@ -487,6 +487,78 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
   }
 
   /// <inheritdoc/>
+  /// <remarks>The paragraph style at the selection's start: <c>firstLineHeadIndent</c> is the indent,
+  /// <c>headIndent</c> minus it the hanging indent, and a negative <c>tailIndent</c> the right indent.</remarks>
+  public (int Indent, int Hanging, int Right) GetSelectionIndents() {
+    var storage = this.Storage;
+    if (storage == 0 || _Paragraph == 0)
+      return RtfSerializer.IndentsAt(this.GetRtf(), this.GetSelection().Start);
+
+    var length = CocoaRuntime.SendInteger(storage, CocoaRuntime.sel_registerName("length"));
+    if (length <= 0)
+      return default;
+
+    var selected = CocoaRuntime.SendRange(this.TextView, CocoaRuntime.sel_registerName("selectedRange"));
+    var at = Math.Clamp(selected.Location, 0, length - 1);
+    var style = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, at, 0);
+    if (style == 0)
+      return default;
+
+    var first = CocoaRuntime.SendDouble(style, CocoaRuntime.sel_registerName("firstLineHeadIndent"));
+    var head = CocoaRuntime.SendDouble(style, CocoaRuntime.sel_registerName("headIndent"));
+    var tail = CocoaRuntime.SendDouble(style, CocoaRuntime.sel_registerName("tailIndent"));
+    return ((int)Math.Round(first), (int)Math.Round(head - first), tail < 0 ? (int)Math.Round(-tail) : 0);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Paragraph by paragraph, a mutable copy of the paragraph's own style with the new indents, so its alignment and
+  /// list survive: <c>firstLineHeadIndent</c> = indent, <c>headIndent</c> = indent + hanging, <c>tailIndent</c> = −right.
+  /// </remarks>
+  public void SetSelectionIndents(int? indent, int? hanging, int? right) {
+    var storage = this.Storage;
+    if (storage == 0 || _Paragraph == 0)
+      return;
+
+    var text = CocoaRuntime.SendPointer(storage, CocoaRuntime.sel_registerName("string"));
+    if (text == 0)
+      return;
+
+    var paragraphRange = CocoaRuntime.sel_registerName("paragraphRangeForRange:");
+    var selected = CocoaRuntime.SendRange(this.TextView, CocoaRuntime.sel_registerName("selectedRange"));
+    var range = CocoaRuntime.SendRange(text, paragraphRange, selected);
+    var end = range.Location + range.Length;
+    for (var location = range.Location; location < end;) {
+      var paragraph = CocoaRuntime.SendRange(text, paragraphRange, new CocoaRuntime.NSRange { Location = location, Length = 0 });
+      if (paragraph.Length <= 0)
+        break;
+
+      var existing = CocoaRuntime.SendAttributeAt(storage, CocoaRuntime.sel_registerName("attribute:atIndex:effectiveRange:"), _Paragraph, paragraph.Location, 0);
+      var style = existing != 0 ? CocoaRuntime.SendPointer(existing, CocoaRuntime.sel_registerName("mutableCopy")) : NewParagraphStyle();
+      if (style == 0)
+        break;
+
+      var oldFirst = CocoaRuntime.SendDouble(style, CocoaRuntime.sel_registerName("firstLineHeadIndent"));
+      var oldHanging = CocoaRuntime.SendDouble(style, CocoaRuntime.sel_registerName("headIndent")) - oldFirst;
+      var first = indent is { } i ? i : oldFirst;
+      var hang = hanging is { } h ? h : oldHanging;
+      CocoaRuntime.SendVoid(style, CocoaRuntime.sel_registerName("setFirstLineHeadIndent:"), first);
+      CocoaRuntime.SendVoid(style, CocoaRuntime.sel_registerName("setHeadIndent:"), Math.Max(0, first + hang));
+      if (right is { } r)
+        CocoaRuntime.SendVoid(style, CocoaRuntime.sel_registerName("setTailIndent:"), (double)-r);
+
+      CocoaRuntime.SendAttribute(storage, CocoaRuntime.sel_registerName("addAttribute:value:range:"), _Paragraph, style, paragraph);
+      CocoaRuntime.SendVoid(style, CocoaRuntime.sel_registerName("release"));
+      location = paragraph.Location + paragraph.Length;
+    }
+
+    static nint NewParagraphStyle() {
+      var allocated = CocoaRuntime.Allocate("NSMutableParagraphStyle");
+      return allocated == 0 ? 0 : CocoaRuntime.SendPointer(allocated, CocoaRuntime.sel_registerName("init"));
+    }
+  }
+
+  /// <inheritdoc/>
   /// <remarks>
   /// Widened to whole paragraphs first, because a paragraph style is one per paragraph however few of
   /// its characters are selected — applying it to the selection alone would leave AppKit deciding

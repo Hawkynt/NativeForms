@@ -49,8 +49,17 @@ internal static partial class NativeMethods {
   /// <summary>Protected text: the control asks its parent before changing it (<see cref="EN_PROTECTED"/>).</summary>
   internal const uint CFE_PROTECTED = 0x00000010;
 
+  /// <summary>The paragraph's first-line indent (<see cref="PARAFORMAT2.dxStartIndent"/>) participates, as an absolute value.</summary>
+  internal const uint PFM_STARTINDENT = 0x00000001;
+
+  /// <summary>The paragraph's right indent (<see cref="PARAFORMAT2.dxRightIndent"/>) participates.</summary>
+  internal const uint PFM_RIGHTINDENT = 0x00000002;
+
   /// <summary>The paragraph's indent of the lines after the first (<see cref="PARAFORMAT2.dxOffset"/>) participates.</summary>
   internal const uint PFM_OFFSET = 0x00000004;
+
+  /// <summary>Reads the <see cref="PARAFORMAT2"/> of the paragraphs the selection touches.</summary>
+  internal const uint EM_GETPARAFORMAT = 0x043D;
 
   /// <summary>Send <see cref="EN_HSCROLL"/>/<see cref="EN_VSCROLL"/>.</summary>
   internal const uint ENM_SCROLL = 0x00000004;

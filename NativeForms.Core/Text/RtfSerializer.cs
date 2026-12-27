@@ -60,6 +60,7 @@ public static class RtfSerializer {
 
       var paragraph = document.Paragraphs[p];
       result.Append(@"\pard");
+      WriteIndents(result, paragraph);
       result.Append(HorizontalComponent(paragraph.Alignment) switch {
         ContentAlignment.TopCenter => @"\qc ",
         ContentAlignment.TopRight => @"\qr ",
@@ -75,6 +76,23 @@ public static class RtfSerializer {
 
     result.Append('}');
     return result.ToString();
+  }
+
+  /// <summary>Twips per pixel at the 96 dpi the model's pixel indents are measured in.</summary>
+  private const int TwipsPerPixel = 15;
+
+  /// <summary>Twips as model pixels, rounded to the nearest.</summary>
+  private static int Pixels(int twips) => (int)Math.Round(twips / (double)TwipsPerPixel, MidpointRounding.AwayFromZero);
+
+  /// <summary>Writes a paragraph's indents as <c>\li</c>, <c>\fi</c> and <c>\ri</c>, each only when it is not zero.</summary>
+  private static void WriteIndents(StringBuilder result, RichParagraph paragraph) {
+    var left = paragraph.Indent + paragraph.HangingIndent;
+    if (left != 0)
+      result.Append(@"\li").Append(left * TwipsPerPixel);
+    if (paragraph.HangingIndent != 0)
+      result.Append(@"\fi").Append(-paragraph.HangingIndent * TwipsPerPixel);
+    if (paragraph.RightIndent != 0)
+      result.Append(@"\ri").Append(paragraph.RightIndent * TwipsPerPixel);
   }
 
   /// <summary>Parses <paramref name="rtf"/> into a document, ignoring everything outside the subset.</summary>
@@ -154,6 +172,39 @@ public static class RtfSerializer {
   /// </summary>
   public static RichDocument ParseFragment(string? text)
     => string.IsNullOrEmpty(text) ? new() : IsRtf(text) ? Parse(text) : RichDocument.FromPlainText(text);
+
+  /// <summary>The indents, in pixels, of the paragraph holding character <paramref name="offset"/> of <paramref name="rtf"/>.</summary>
+  public static (int Indent, int Hanging, int Right) IndentsAt(string rtf, int offset) {
+    var document = Parse(rtf);
+    if (document.Paragraphs.Count == 0)
+      return default;
+
+    var paragraph = document.Paragraphs[document.ParagraphsOf(offset, 0).First];
+    return (paragraph.Indent, paragraph.HangingIndent, paragraph.RightIndent);
+  }
+
+  /// <summary>
+  /// <paramref name="rtf"/> with the given indents, in pixels, on every paragraph the range touches; a
+  /// <see langword="null"/> indent stays as each paragraph has it.
+  /// </summary>
+  public static string WithIndents(string rtf, int start, int length, int? indent, int? hanging, int? right) {
+    var document = Parse(rtf);
+    if (document.Paragraphs.Count == 0)
+      document.Paragraphs.Add(new());
+
+    var (first, last) = document.ParagraphsOf(start, length);
+    for (var p = first; p <= last; ++p) {
+      var paragraph = document.Paragraphs[p];
+      if (indent is { } i)
+        paragraph.Indent = i;
+      if (hanging is { } h)
+        paragraph.HangingIndent = h;
+      if (right is { } r)
+        paragraph.RightIndent = r;
+    }
+
+    return Write(document);
+  }
 
   /// <summary>The characters <paramref name="start"/> to <paramref name="start"/> + <paramref name="length"/> of the
   /// document <paramref name="rtf"/> as an RTF document of their own (<see cref="RichDocument.Slice"/>).</summary>
@@ -351,13 +402,30 @@ public static class RtfSerializer {
       case "par" or "line":
         flush();
         document.Paragraphs.Add(paragraph);
-        var next = new RichParagraph { Alignment = paragraph.Alignment, Bullet = paragraph.Bullet };
-        paragraph = next;
+        paragraph = paragraph.CopyFormat();
         break;
 
       case "pard":
         paragraph.Alignment = ContentAlignment.TopLeft;
         paragraph.Bullet = false;
+        paragraph.Indent = paragraph.HangingIndent = paragraph.RightIndent = 0;
+        break;
+
+      case "li": {
+        // The left edge of the lines after the first; the first line's own offset (\fi) may come before or after.
+        paragraph.Indent = Pixels(hasParameter ? parameter : 0) - paragraph.HangingIndent;
+        break;
+      }
+
+      case "fi": {
+        var left = paragraph.Indent + paragraph.HangingIndent;
+        paragraph.HangingIndent = -Pixels(hasParameter ? parameter : 0);
+        paragraph.Indent = left - paragraph.HangingIndent;
+        break;
+      }
+
+      case "ri":
+        paragraph.RightIndent = Pixels(hasParameter ? parameter : 0);
         break;
 
       case "tab":

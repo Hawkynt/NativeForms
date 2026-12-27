@@ -1086,7 +1086,7 @@ strategy (may differ per platform; note exceptions inline).
       GtkTextView named tags; core `RichDocument` + `RtfSerializer` RTF subset as the
       platform-neutral round-trip) — character styles, `SelectionColor`/size, paragraph
       alignment, bullets, auto-links + `LinkClicked` (`EN_LINK` via `WM_NOTIFY` routing),
-      `Rtf` get/set, zoom done; `LoadFile`/`SaveFile`, `PlaceholderText`, paragraph indent
+      `Rtf` get/set, zoom, paragraph indents done; `LoadFile`/`SaveFile`, `PlaceholderText`
       pending (GTK: literal-text bullets and code-point offsets documented)
   - [x] WinForms view members (#444): `ScrollBars` (`RichTextBoxScrollBars`, forced kinds via
         `ES_DISABLENOSCROLL` / `GTK_POLICY_ALWAYS` / non-autohiding scrollers), `RightMargin` (Win32
@@ -1099,6 +1099,11 @@ strategy (may differ per platform; note exceptions inline).
         a non-editable GTK tag, a guarded attribute on Cocoa), `SelectionChanged` (all three),
         `HScroll`/`VScroll` and `ContentsResized` (Win32 and GTK; not raised on Cocoa yet).
         `ImeChange` is dropped from the import: only Rich Edit 1.0 ever sent it
+  - [x] Paragraph indents (#766): `SelectionIndent`, `SelectionHangingIndent`, `SelectionRightIndent` in
+        pixels, read from the paragraph the selection starts in and written to every paragraph it touches;
+        Win32 `PARAFORMAT2` (`dxStartIndent`, `dxOffset`, `dxRightIndent`), GTK `left-margin`/`indent`/
+        `right-margin` tags, Cocoa `NSParagraphStyle` head, first-line and tail indents; the RTF subset carries
+        them as `\li`, `\fi`, `\ri`
   - [x] `SelectedRtf` (#766): the selection as RTF and RTF pasted over it (`SFF_SELECTION` / `ST_SELECTION` on
         Win32, AppKit's range reader and writer on Cocoa, the tagged stretch on GTK, `RichDocument.Slice`/`Replace`
         for the headless peer and before realization); plain text and `null` as in WinForms

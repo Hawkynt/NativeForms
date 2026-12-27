@@ -160,13 +160,19 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
   }
 
   /// <summary>Pixels as twips of the window's resolution.</summary>
-  private int Twips(int pixels) {
+  private int Twips(int pixels) => pixels * 1440 / this.Dpi();
+
+  /// <summary>Twips as pixels of the window's resolution, rounded to the nearest.</summary>
+  private int Pixels(int twips) => (int)Math.Round(twips * this.Dpi() / 1440.0, MidpointRounding.AwayFromZero);
+
+  /// <summary>The window's horizontal resolution, in dots per inch.</summary>
+  private int Dpi() {
     var dc = NativeMethods.GetDC(Handle);
     var dpi = dc == 0 ? 96 : Math.Max(1, NativeMethods.GetDeviceCaps(dc, NativeMethods.LOGPIXELSX));
     if (dc != 0)
       NativeMethods.ReleaseDC(Handle, dc);
 
-    return pixels * 1440 / dpi;
+    return dpi;
   }
 
   /// <inheritdoc/>
@@ -243,6 +249,33 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
         ContentAlignment.TopRight or ContentAlignment.MiddleRight or ContentAlignment.BottomRight => NativeMethods.PFA_RIGHT,
         _ => NativeMethods.PFA_LEFT,
       },
+    };
+    NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETPARAFORMAT, 0, (nint)(&format));
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>EM_GETPARAFORMAT</c> of the selection: <c>dxStartIndent</c>, <c>dxOffset</c> and <c>dxRightIndent</c>
+  /// are exactly WinForms' three indents, in twips.</remarks>
+  public (int Indent, int Hanging, int Right) GetSelectionIndents() {
+    if (Handle == 0)
+      return RtfSerializer.IndentsAt(this.GetRtf(), this.GetSelection().Start);
+
+    var format = new NativeMethods.PARAFORMAT2 { cbSize = (uint)sizeof(NativeMethods.PARAFORMAT2) };
+    NativeMethods.SendMessageW(Handle, NativeMethods.EM_GETPARAFORMAT, 0, (nint)(&format));
+    return (this.Pixels(format.dxStartIndent), this.Pixels(format.dxOffset), this.Pixels(format.dxRightIndent));
+  }
+
+  /// <inheritdoc/>
+  public void SetSelectionIndents(int? indent, int? hanging, int? right) {
+    if (Handle == 0)
+      return;
+
+    var format = new NativeMethods.PARAFORMAT2 {
+      cbSize = (uint)sizeof(NativeMethods.PARAFORMAT2),
+      dwMask = (indent is null ? 0 : NativeMethods.PFM_STARTINDENT) | (hanging is null ? 0 : NativeMethods.PFM_OFFSET) | (right is null ? 0 : NativeMethods.PFM_RIGHTINDENT),
+      dxStartIndent = indent is { } i ? this.Twips(i) : 0,
+      dxOffset = hanging is { } h ? this.Twips(h) : 0,
+      dxRightIndent = right is { } r ? this.Twips(r) : 0,
     };
     NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETPARAFORMAT, 0, (nint)(&format));
   }
