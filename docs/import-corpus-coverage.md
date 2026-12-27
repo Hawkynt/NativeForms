@@ -10,7 +10,7 @@ corpus form sets or subscribes it. Each member is counted for the type that decl
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
 53 samples, 383 converted forms and user controls; 67 of
-115 mapped designable types are used, 48 are untested.
+116 mapped designable types are used, 49 are untested.
 
 ## Types
 
@@ -73,6 +73,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DomainUpDown` | `DomainUpDown` | 2 | 0 of 3 |
 | `System.Windows.Forms.ErrorProvider` | `ErrorProvider` | 1 | 0 of 9 |
 | `System.Windows.Forms.FileDialog` (base) | `FileDialog` | 0 | 6 of 20 |
+| `System.Windows.Forms.FlatButtonAppearance` | `Hawkynt.NativeForms.WinForms.FlatButtonAppearance` | 0 | 0 of 5 |
 | `System.Windows.Forms.FlowLayoutPanel` | `FlowLayoutPanel` | 5 | 1 of 2 |
 | `System.Windows.Forms.FolderBrowserDialog` | `FolderBrowserDialog` | 1 | 4 of 12 |
 | `System.Windows.Forms.FontDialog` | `FontDialog` | 0 | 1 of 16 |
@@ -90,7 +91,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.MainMenu` | `MenuStrip` | 0 | 0 of 2 |
 | `System.Windows.Forms.MaskedTextBox` | `MaskedTextBox` | 3 | 3 of 23 |
 | `System.Windows.Forms.MdiClient` | `MdiClient` | 0 | – |
-| `System.Windows.Forms.MenuItem` | `ToolStripMenuItem` | 0 | 0 of 10 |
+| `System.Windows.Forms.MenuItem` | `ToolStripMenuItem` | 0 | 0 of 16 |
 | `System.Windows.Forms.MenuStrip` | `MenuStrip` | 7 | 1 of 3 |
 | `System.Windows.Forms.MonthCalendar` | `MonthCalendar` | 1 | 0 of 21 |
 | `System.Windows.Forms.NotifyIcon` | `NotifyIcon` | 0 | 0 of 18 |
@@ -184,6 +185,7 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.DataVisualization.Charting.Legend`
 - `System.Windows.Forms.DataVisualization.Charting.Series`
 - `System.Windows.Forms.DataVisualization.Charting.Title`
+- `System.Windows.Forms.FlatButtonAppearance`
 - `System.Windows.Forms.FontDialog`
 - `System.Windows.Forms.HelpProvider`
 - `System.Windows.Forms.IWin32Window`
@@ -260,6 +262,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `DomainUpDown`: `SelectedItemChanged`, `Sorted`, `Wrap`
 - `ErrorProvider`: `BlinkRate`, `BlinkStyle`, `ContainerControl`, `DataMember`, `DataSource`, `Icon`, `RightToLeft`, `RightToLeftChanged`, `Tag`
 - `FileDialog`: `AddExtension`, `AddToRecent`, `AutoUpgradeEnabled`, `CheckFileExists`, `CheckPathExists`, `DereferenceLinks`, `FilterIndex`, `InitialDirectory`, `OkRequiresInteraction`, `RestoreDirectory`, `ShowHelp`, `ShowHiddenFiles`, `ShowPinnedPlaces`, `ValidateNames`
+- `FlatButtonAppearance`: `BorderColor`, `BorderSize`, `CheckedBackColor`, `MouseDownBackColor`, `MouseOverBackColor`
 - `FlowLayoutPanel`: `WrapContents`
 - `FolderBrowserDialog`: `AddToRecent`, `AutoUpgradeEnabled`, `Multiselect`, `OkRequiresInteraction`, `RootFolder`, `SelectedPath`, `ShowHiddenFiles`, `ShowPinnedPlaces`
 - `FontDialog`: `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `Apply`, `FixedPitchOnly`, `Font`, `FontMustExist`, `MaxSize`, `MinSize`, `ScriptsOnly`, `ShowApply`, `ShowColor`, `ShowEffects`, `ShowHelp`
@@ -275,7 +278,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `ListView`: `Activation`, `AfterLabelEdit`, `Alignment`, `BackgroundImageTiled`, `BeforeLabelEdit`, `BorderStyle`, `CacheVirtualItems`, `CheckBoxes`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `GroupCollapsedStateChanged`, `GroupImageList`, `GroupTaskLinkClick`, `HotTracking`, `HoverSelection`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `LabelEdit`, `LabelWrap`, `OwnerDraw`, `RetrieveVirtualItem`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SearchForVirtualItem`, `ShowGroups`, `ShowItemToolTips`, `Sorting`, `StateImageList`, `TileSize`, `VirtualItemsSelectionRangeChanged`, `VirtualListSize`, `VirtualMode`
 - `MainMenu`: `Collapse`, `RightToLeft`
 - `MaskedTextBox`: `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `Culture`, `CutCopyMaskFormat`, `HidePromptOnLeave`, `InsertKeyMode`, `IsOverwriteModeChanged`, `MaskChanged`, `MaskInputRejected`, `PromptChar`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `SelectedText`, `SkipLiterals`, `TextAlign`, `TextAlignChanged`, `TextMaskFormat`, `TypeValidationCompleted`
-- `MenuItem`: `Checked`, `Click`, `Enabled`, `Index`, `Popup`, `RadioCheck`, `Shortcut`, `ShowShortcut`, `Text`, `Visible`
+- `MenuItem`: `Checked`, `Click`, `DefaultItem`, `Enabled`, `Index`, `MdiList`, `MergeOrder`, `MergeType`, `Mnemonic`, `Parent`, `Popup`, `RadioCheck`, `Shortcut`, `ShowShortcut`, `Text`, `Visible`
 - `MenuStrip`: `MenuActivate`, `MenuDeactivate`
 - `MonthCalendar`: `AnnuallyBoldedDates`, `BoldedDates`, `CalendarDimensions`, `DateChanged`, `DateSelected`, `FirstDayOfWeek`, `MaxDate`, `MaxSelectionCount`, `MinDate`, `MonthlyBoldedDates`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `ScrollChange`, `SelectionRange`, `ShowToday`, `ShowTodayCircle`, `ShowWeekNumbers`, `TitleBackColor`, `TitleForeColor`, `TodayDate`, `TrailingForeColor`
 - `NotifyIcon`: `BalloonTipClicked`, `BalloonTipClosed`, `BalloonTipIcon`, `BalloonTipShown`, `BalloonTipText`, `BalloonTipTitle`, `Click`, `ContextMenuStrip`, `DoubleClick`, `Icon`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseMove`, `MouseUp`, `Tag`, `Text`, `Visible`

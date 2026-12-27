@@ -38,17 +38,17 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 106 |
+| mapped | 107 |
 | partial | 9 |
 | unsupported | 7 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1433 |
-| translate | 51 |
-| compat | 3 |
+| native | 1435 |
+| translate | 52 |
+| compat | 14 |
 | drop | 116 |
-| unsupported | 74 |
+| unsupported | 70 |
 | not mapped yet | 26 |
 
 | WinForms | NativeForms | Status | Properties | Events |
@@ -97,6 +97,7 @@ only where its behaviour is clear.
 | `DateTimePicker` | `DateTimePicker` | mapped | 16/16 | 5/5 |
 | `DomainUpDown` | `DomainUpDown` | mapped | 3/3 | 1/1 |
 | `ErrorProvider` | `ErrorProvider` | mapped | 9/9 | 1/1 |
+| `FlatButtonAppearance` | `Hawkynt.NativeForms.WinForms.FlatButtonAppearance` | mapped | 5/5 | – |
 | `FlowLayoutPanel` | `FlowLayoutPanel` | mapped | 2/2 | – |
 | `FolderBrowserDialog` | `FolderBrowserDialog` | mapped | 12/12 | – |
 | `FontDialog` | `FontDialog` | mapped | 15/15 | 1/1 |
@@ -117,7 +118,7 @@ only where its behaviour is clear.
 | `MainMenu` | `MenuStrip` | mapped | 1/1 | 1/1 |
 | `MaskedTextBox` | `MaskedTextBox` | mapped | 18/18 | 5/5 |
 | `MdiClient` | `MdiClient` | mapped | – | – |
-| `MenuItem` | `ToolStripMenuItem` | partial | 8/13 | 2/5 |
+| `MenuItem` | `ToolStripMenuItem` | partial | 14/15 | 2/5 |
 | `MenuStrip` | `MenuStrip` | mapped | 1/1 | 2/2 |
 | `MonthCalendar` | `MonthCalendar` | mapped | 18/18 | 3/3 |
 | `NotifyIcon` | `NotifyIcon` | mapped | 8/8 | 10/10 |
@@ -888,6 +889,18 @@ Derives from `UpDownBase`.
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
 
+### `FlatButtonAppearance` → `Hawkynt.NativeForms.WinForms.FlatButtonAppearance` (mapped)
+
+Derives from `Object`.
+
+- Properties:
+  - compat:
+    - `BorderColor` (from `Hawkynt.NativeForms.WinForms`): Reads and writes the button's FlatBorderColor.
+    - `BorderSize` (from `Hawkynt.NativeForms.WinForms`): Reads and writes the button's FlatBorderSize.
+    - `CheckedBackColor` (from `Hawkynt.NativeForms.WinForms`): Reads and writes the button's FlatCheckedBackColor.
+    - `MouseDownBackColor` (from `Hawkynt.NativeForms.WinForms`): Reads and writes the button's FlatMouseDownBackColor.
+    - `MouseOverBackColor` (from `Hawkynt.NativeForms.WinForms`): Reads and writes the button's FlatMouseOverBackColor.
+
 ### `FlowLayoutPanel` → `FlowLayoutPanel` (mapped)
 
 Derives from `Panel`.
@@ -1071,6 +1084,10 @@ Derives from `Menu`. Form.Menu docks it at the top of the form (see Form.Menu).
 
 - Methods:
   - mapped: `MenuItems.Add` (→ `Items.Add`), `MenuItems.AddRange` (→ `Items.AddRange`)
+  - mapped with a difference:
+    - `GetForm` (→ `FindForm`): The form the strip is on, which is the form whose Menu it was.
+  - compat:
+    - `CloneMenu` (from `Hawkynt.NativeForms.WinForms`): A copy with copies of the items; clicking a copied item clicks the original, so its Click handlers run with the original as sender.
 
 ### `MaskedTextBox` → `MaskedTextBox` (mapped)
 
@@ -1091,15 +1108,18 @@ Derives from `Control`. The client area of an MDI container; IsMdiContainer crea
 Derives from `Menu`. An item whose Text is "-" becomes a ToolStripSeparator; new MenuItem(text, onClick[, shortcut]) and new MenuItem(text, items) become the ToolStripMenuItem constructors.
 
 - Properties:
-  - mapped: `Checked`, `Enabled`, `Shortcut` (shortcut), `ShowShortcut` (→ `ShowShortcutKeys`), `Text`, `Visible`
+  - mapped: `Checked`, `Enabled`, `MergeType` (→ `MergeAction`), `Shortcut` (shortcut), `ShowShortcut` (→ `ShowShortcutKeys`), `Text`, `Visible`
+  - mapped with a difference:
+    - `MergeOrder` (→ `MergeIndex`): The order is the index the item is merged at, which keeps the order of items whose orders count up from 0.
   - translated:
     - `Index` (Left out: the order of MenuItems.AddRange gives the position.)
+    - `Parent` (read: `((object){target}.OwnerItem ?? {target}.Owner)`): The item's owner item, or the strip it is on; read as object, as the successors share no base.
     - `RadioCheck` (set: `{target}.CheckedGroup = {value} ? "RadioCheck" : null;`; read: `({target}.CheckedGroup != null)`): The item shows a bullet in a CheckedGroup. In InitializeComponent each run of radio items between separators is a group of its own; checking one unchecks the others, which WinForms left to the handler.
+  - compat:
+    - `DefaultItem` (from `Hawkynt.NativeForms.WinForms`): Shown in the bold menu font (ToolStripItem.Font); Windows also runs the default item on a double click of its parent, which the toolkit does not.
+    - `MdiList` (from `Hawkynt.NativeForms.WinForms`): The item is its menu strip's MdiWindowListItem; in InitializeComponent the menu strip's MdiWindowListItem is set to it.
+    - `Mnemonic` (from `Hawkynt.NativeForms.WinForms`): The uppercase letter after the & in Text, or '\0'.
   - unsupported:
-    - `DefaultItem` (`#if WINFORMS_ORIGINAL`): Menu items have no font of their own yet (ToolStripItem.Font, #552), so the default item is not shown in bold.
-    - `MdiList` (`#if WINFORMS_ORIGINAL`): Waits on MDI and MenuStrip.MdiWindowListItem (#550).
-    - `MergeOrder` (`#if WINFORMS_ORIGINAL`): Menu merging waits on ToolStripItem.MergeIndex (#552).
-    - `MergeType` (`#if WINFORMS_ORIGINAL`): Menu merging waits on ToolStripItem.MergeAction (#552).
     - `OwnerDraw` (`#if WINFORMS_ORIGINAL`): The menu draws its items in the theme; there is no owner draw.
 
 - Events:
@@ -1107,10 +1127,14 @@ Derives from `Menu`. An item whose Text is "-" becomes a ToolStripSeparator; new
   - unsupported:
     - `DrawItem` (`#if WINFORMS_ORIGINAL`): The menu draws its items in the theme; there is no owner draw.
     - `MeasureItem` (`#if WINFORMS_ORIGINAL`): The menu measures its items itself; there is no owner draw.
-    - `Select` (`#if WINFORMS_ORIGINAL`): Menu items raise no event when the pointer or the keyboard highlights them.
+    - `Select` (`#if WINFORMS_ORIGINAL`): Drop-down menus raise no event when the pointer or the keyboard highlights an item.
 
 - Methods:
   - mapped: `MenuItems.Add` (→ `DropDownItems.Add`), `MenuItems.AddRange` (→ `DropDownItems.AddRange`), `PerformClick`
+  - compat:
+    - `CloneMenu` (from `Hawkynt.NativeForms.WinForms`): A copy with copies of the items; clicking a copied item clicks the original, so its Click handlers run with the original as sender.
+  - unsupported:
+    - `PerformSelect` (`#if WINFORMS_ORIGINAL`): Drop-down menus raise no event when the pointer or the keyboard highlights an item.
 
 ### `MenuStrip` → `MenuStrip` (mapped)
 
@@ -2010,10 +2034,20 @@ Derives from `ToolStripDropDown`.
 
 ### `Menu`
 
-MainMenu, ContextMenu and MenuItem become MenuStrip, ContextMenuStrip and ToolStripMenuItem (#468).
+MainMenu, ContextMenu and MenuItem become MenuStrip, ContextMenuStrip and ToolStripMenuItem (#468); a variable typed Menu becomes object, as the three share no base.
 
 - Properties:
   - mapped: `Tag`
+  - compat:
+    - `IsParent` (from `Hawkynt.NativeForms.WinForms`): Whether the menu holds items: Items of a strip, DropDownItems of an item.
+    - `MdiListItem` (from `Hawkynt.NativeForms.WinForms`): The menu strip's MdiWindowListItem, where it is this item or one of its drop-down items.
+    - `Name` (from `Hawkynt.NativeForms.WinForms`): A context menu strip keeps the name for code that reads it; the menu strip and the item have their own Name.
+
+- Methods:
+  - compat:
+    - `MergeMenu` (from `Hawkynt.NativeForms.WinForms`): Copies of the other menu's items join these by their MergeAction and MergeIndex (the MergeType and MergeOrder they came from), matching items by Text.
+    - `GetContextMenu` (from `Hawkynt.NativeForms.WinForms`): The context menu strip the item is on, through its owner items.
+    - `GetMainMenu` (from `Hawkynt.NativeForms.WinForms`): The menu strip the item is on, through its owner items.
 
 ### `DataGridColumnStyle` → `DataGridViewColumn`
 
@@ -2164,6 +2198,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.LinkBehavior` | `Hawkynt.NativeForms.LinkBehavior` | – | – |
 | `System.Windows.Forms.ListViewAlignment` | `Hawkynt.NativeForms.ListViewAlignment` | – | – |
 | `System.Windows.Forms.MaskFormat` | `Hawkynt.NativeForms.MaskFormat` | – | – |
+| `System.Windows.Forms.MenuMerge` | `Hawkynt.NativeForms.MergeAction` | `Add` → `Append`, `MergeItems` → `MatchOnly` | – |
 | `System.Windows.Forms.MergeAction` | `Hawkynt.NativeForms.MergeAction` | – | – |
 | `System.Windows.Forms.Orientation` | `Hawkynt.NativeForms.Orientation` | – | – |
 | `System.Windows.Forms.PictureBoxSizeMode` | `Hawkynt.NativeForms.PictureBoxSizeMode` | – | – |
@@ -2231,7 +2266,7 @@ same way, and the project references the package only when converted drawing is 
 | --- | ---: | ---: | ---: | --- |
 | shapes | 16 | 47 | 6 | – |
 | text | 14 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection` |
-| images | 16 | 55 | 16 | – |
+| images | 17 | 59 | 16 | – |
 | transforms | 4 | 45 | 8 | – |
 | clipping | 2 | 27 | 4 | – |
 | paths | 2 | 30 | 11 | – |
@@ -2413,6 +2448,9 @@ same way, and the project references the package only when converted drawing is 
   - mapped: every member
 
 - `System.Drawing.Imaging.ColorMatrixFlag` → `Hawkynt.NativeForms.WinForms.Drawing.ColorMatrixFlag`
+  - mapped: every member
+
+- `System.Drawing.RotateFlipType` → `Hawkynt.NativeForms.WinForms.Drawing.RotateFlipType`: GDI+'s values; image.RotateFlip(type) becomes image = image.RotateFlipped(type), as a NativeForms image never changes.
   - mapped: every member
 
 - `System.Drawing.Imaging.PixelFormat` → `Hawkynt.NativeForms.WinForms.Drawing.PixelFormat`: GDI+'s values; every NativeForms image is 32-bit ARGB, and LockBits converts to and from 24-bit and 32-bit RGB.

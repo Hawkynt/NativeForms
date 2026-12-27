@@ -4,10 +4,12 @@ DoNotCaptureMe.vb | Declare SetWindowDisplayAffinity | Mapped | 1
 ExtraBlackUI.Helper.cs | System.Windows.Forms | Adjusted | 1
 ExtraBlackUI.Helper.vb | Declare DwmSetWindowAttribute | Mapped | 1
 ExtraBlackUI.Helper.vb | DllImport SendMessage | Adjusted | 1
+ExtraBlackUI.cs | BorderColor | Adjusted | 1
 ExtraBlackUI.cs | CS0234 | NeedsAttention | 2
 ExtraBlackUI.cs | CS0266 | NeedsAttention | 1
 ExtraBlackUI.cs | FlatAppearance | Adjusted | 2
 ExtraBlackUI.cs | Font | Adjusted | 3
+ExtraBlackUI.cs | MouseOverBackColor | Adjusted | 1
 ExtraBlackUI.cs | System.Windows.Forms | Adjusted | 1
 ExtraBlackUI.vb | Me.CheckedChanged | Adjusted | 1
 ExtraBlackUI.vb | Me.GotFocus | Adjusted | 1
@@ -20,6 +22,7 @@ Icons.resx | Copy.16.16 | Adjusted | 1
 Icons.resx | Editor.16.16 | Adjusted | 1
 Icons.resx | QuestionMark.16.16 | Adjusted | 1
 Main.Designer.cs | AnySecret (ExtraBlack.ExtraBlackTextbox) | NeedsAttention | 1
+Main.Designer.cs | BorderColor | Adjusted | 3
 Main.Designer.cs | Button.UseVisualStyleBackColor | Adjusted | 3
 Main.Designer.cs | CS0234 | NeedsAttention | 3
 Main.Designer.cs | CheckBox.UseVisualStyleBackColor | Adjusted | 1
@@ -68,6 +71,7 @@ Main.Designer.cs | LinkLabel.TabIndex | Same | 1
 Main.Designer.cs | LinkLabel.TabStop | Same | 1
 Main.Designer.cs | LinkLabel.Text | Same | 1
 Main.Designer.cs | Login (ExtraBlack.ExtraBlackTextbox) | NeedsAttention | 1
+Main.Designer.cs | MouseOverBackColor | Adjusted | 3
 Main.Designer.cs | NickName (ExtraBlack.ExtraBlackTextbox) | NeedsAttention | 1
 Main.Designer.cs | ServiceName (ExtraBlack.ExtraBlackTextbox) | NeedsAttention | 1
 Main.Designer.cs | ShowMessage (ExtraBlack.ExtraBlackButton) | NeedsAttention | 1
