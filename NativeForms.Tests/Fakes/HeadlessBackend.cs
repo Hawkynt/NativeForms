@@ -111,6 +111,18 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// <summary>The scripted text <see cref="GetClipboardText"/> returns (null = no text on the clipboard).</summary>
   public string? ClipboardText { get; set; }
 
+  /// <summary>Every <see cref="SetSuspendState"/> request: hibernate, force, disable wake events.</summary>
+  public List<(bool Hibernate, bool Force, bool DisableWakeEvent)> SuspendRequests { get; } = [];
+
+  /// <summary>What <see cref="SetSuspendState"/> answers.</summary>
+  public bool SuspendResult { get; set; }
+
+  /// <inheritdoc/>
+  public bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent) {
+    this.SuspendRequests.Add((hibernate, force, disableWakeEvent));
+    return this.SuspendResult;
+  }
+
   /// <summary>Every <see cref="OpenUri"/> call, in the order it arrived.</summary>
   public List<string> OpenedUris { get; } = [];
 

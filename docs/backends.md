@@ -186,6 +186,7 @@ What the WinForms-shaped runtime API (`Application.DoEvents`/`Idle`, `Screen`, `
 | Confining the pointer (`Cursor.Clip`) | `ClipCursor`, read back with `GetClipCursor` | not confined; the rectangle is kept and reads back | as GTK |
 | `SendKeys` | `SendInput` | key events on the GDK queue of the active form's window | `CGEvent`s posted to the application's queue |
 | Input languages | `GetKeyboardLayout`, `GetKeyboardLayoutList`, `SPI_GETDEFAULTINPUTLANG`; set with `ActivateKeyboardLayout` | the current culture; setting does nothing | as GTK |
+| `Application.SetSuspendState` | `SetSuspendState` (`powrprof`) | logind's `Suspend`/`Hibernate` over the system bus, interactive (polkit may ask); `force` and `disableWakeEvent` are ignored | not supported: always `false` (sleep needs an Apple event to `loginwindow` and the Automation entitlement) |
 | `ThreadException` | every window message | every signal, source, class and drag callback | every delegate, action, block and data-source callback |
 | Message filters | every message the loops take from the queue | synthesized from GDK events | synthesized from `NSEvent`s |
 | `WndProc` on forms and native controls | every window message | the synthesized input messages | the synthesized input messages |

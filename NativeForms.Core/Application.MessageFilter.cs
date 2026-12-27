@@ -31,12 +31,12 @@ public static partial class Application {
   internal static bool HasMessageFilters => _messageFilters.Length != 0;
 
   /// <summary>
-  /// Offers <paramref name="m"/> to the filters in the order they were added, and answers whether one swallowed
-  /// it; the first that does ends the chain, as in Windows Forms.
+  /// Offers <paramref name="message"/> to the filters in the order they were added, and answers whether one swallowed
+  /// it; the first that does ends the chain, as in Windows Forms. The backends run it on what their loops take.
   /// </summary>
-  internal static bool FilterMessage(ref Message m) {
+  public static bool FilterMessage(ref Message message) {
     foreach (var filter in _messageFilters)
-      if (filter.PreFilterMessage(ref m))
+      if (filter.PreFilterMessage(ref message))
         return true;
     return false;
   }

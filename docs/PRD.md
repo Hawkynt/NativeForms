@@ -485,6 +485,13 @@ strategy (may differ per platform; note exceptions inline).
       `ShowDialog`, `DoEvents` or `Application.Run` rethrows it with its original stack, so it reaches the code that
       started the loop, as in Windows Forms. `NativeCallbackBoundaryTests` checks every callback of the GTK and Cocoa
       backends; behaviour headless (`ApplicationThreadExceptionTests`) and on the GTK loop (`NativeThreadExceptionTests`).
+- [x] The remaining WinForms `Application` members (#769): `CommonAppDataPath`, `LocalUserAppDataPath`,
+      `UserAppDataPath` (created when missing), `CommonAppDataRegistry`/`UserAppDataRegistry` (WinForms package,
+      Windows only), `CurrentCulture`, `CurrentInputLanguage`, `Restart` (cancelled by a form that refuses to close),
+      `EnterThreadModal`/`LeaveThreadModal` around the outermost `ShowDialog`, message box or common dialog,
+      `RegisterMessageLoop`/`UnregisterMessageLoop`, `RaiseIdle`, a public `FilterMessage`, `AllowQuit`,
+      `UseVisualStyles`, `HighDpiMode`, `SafeTopLevelCaptionFormat` and `SetSuspendState` (Win32 `powrprof`, GTK
+      logind, not on macOS). `ApplicationWinFormsMembersTests`, `WinFormsApplicationMembersTests`.
 - [x] Message filters (#578): `Application.AddMessageFilter`/`RemoveMessageFilter` with
       `IMessageFilter.PreFilterMessage(ref Message)`; the first filter that answers true swallows the message.
       `Message` carries `HWnd`, `Msg`, `WParam`, `LParam` and `Result` (`Message.Create`). Win32 offers every

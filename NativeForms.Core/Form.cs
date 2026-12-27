@@ -1447,9 +1447,11 @@ public partial class Form : Control {
     this.ScheduleShown(window, backend);
     var outer = _innermostModal;
     _innermostModal = this;
+    Application.BeginModal();
     try {
       window.RunModal(owner?.WindowPeer);
     } finally {
+      Application.EndModal();
       _innermostModal = outer;
       _modal = false;
       this.DisposePeerTree();

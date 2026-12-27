@@ -359,6 +359,14 @@ public interface IPlatformBackend {
   bool OpenUri(string uri) => false;
 
   /// <summary>
+  /// Puts the machine to sleep (<paramref name="hibernate"/> off) or into hibernation, the seam behind
+  /// <see cref="Application.SetSuspendState"/>; <paramref name="force"/> and <paramref name="disableWakeEvent"/> are
+  /// WinForms' (Win32 <c>SetSuspendState</c>), honoured where the platform has them. Answers whether the platform took
+  /// the request; the default, <see langword="false"/>, is a platform that cannot.
+  /// </summary>
+  bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent) => false;
+
+  /// <summary>
   /// Queues <paramref name="action"/> for execution on the UI thread the message loop runs on and
   /// returns immediately. Safe to call from any thread; the loop executes queued work in posting
   /// order. The seam behind <see cref="Control.BeginInvoke"/> and the toolkit's

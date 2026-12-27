@@ -267,9 +267,20 @@ public static class MessageBox {
       MessageBoxDefaultButton defaultButton, MessageBoxOptions options)
       => PrefersOwnerDrawn(backend.Theme)
           ? ShowOwnerDrawn(backend, owner, text, caption, buttons, icon, null, defaultButton)
-          : defaultButton == MessageBoxDefaultButton.Button1 && options == MessageBoxOptions.None
-            ? backend.ShowMessageBox(text ?? string.Empty, caption ?? string.Empty, buttons, icon, owner?.WindowPeer)
-            : backend.ShowMessageBox(text ?? string.Empty, caption ?? string.Empty, buttons, icon, defaultButton, options, owner?.WindowPeer);
+          : ShowNative(backend, owner, text, caption, buttons, icon, defaultButton, options);
+
+  /// <summary>The platform's box, counted as a modal loop of the thread (<see cref="Application.EnterThreadModal"/>).</summary>
+  private static DialogResult ShowNative(IPlatformBackend backend, Form? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon,
+      MessageBoxDefaultButton defaultButton, MessageBoxOptions options) {
+    Application.BeginModal();
+    try {
+      return defaultButton == MessageBoxDefaultButton.Button1 && options == MessageBoxOptions.None
+          ? backend.ShowMessageBox(text ?? string.Empty, caption ?? string.Empty, buttons, icon, owner?.WindowPeer)
+          : backend.ShowMessageBox(text ?? string.Empty, caption ?? string.Empty, buttons, icon, defaultButton, options, owner?.WindowPeer);
+    } finally {
+      Application.EndModal();
+    }
+  }
 
   /// <summary>Whether the standard overloads draw the box themselves under <paramref name="theme"/>.</summary>
   internal static bool PrefersOwnerDrawn(ITheme theme)
