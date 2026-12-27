@@ -50,6 +50,7 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
     public bool? Stretch;
     public ToolStripTextDirection TextDirection = ToolStripTextDirection.Horizontal;
     public List<ToolStripManager.MergeRecord>? MergeHistory;
+    public ToolStripDropDownDirection DropDownDirection = ToolStripDropDownDirection.Default;
   }
 
   private StripSettings? _settings;
@@ -303,6 +304,38 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
 
       this.Settings.TextDirection = value;
       this.OnStripLayoutChanged();
+    }
+  }
+
+  /// <summary>
+  /// The side the strip's drop-down items open on unless an item names its own
+  /// <see cref="ToolStripDropDownItem.DropDownDirection"/>. Left at <see cref="ToolStripDropDownDirection.Default"/> it
+  /// resolves as in Windows Forms: below a horizontal strip (above one docked at the bottom), to the right of a
+  /// vertical one (to the left of one docked right), mirrored right to left.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a <see cref="ToolStripDropDownDirection"/> member.</exception>
+  public virtual ToolStripDropDownDirection DefaultDropDownDirection {
+    get {
+      var direction = _settings?.DropDownDirection ?? ToolStripDropDownDirection.Default;
+      if (direction != ToolStripDropDownDirection.Default)
+        return direction;
+
+      var rightToLeft = this.IsRightToLeft;
+      if (this.Orientation == Orientation.Vertical)
+        return this.Dock == DockStyle.Right && !rightToLeft ? ToolStripDropDownDirection.Left : ToolStripDropDownDirection.Right;
+
+      return this.Dock == DockStyle.Bottom
+          ? rightToLeft ? ToolStripDropDownDirection.AboveLeft : ToolStripDropDownDirection.AboveRight
+          : rightToLeft ? ToolStripDropDownDirection.BelowLeft : ToolStripDropDownDirection.BelowRight;
+    }
+    set {
+      if (value is < ToolStripDropDownDirection.AboveLeft or > ToolStripDropDownDirection.Default)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not a ToolStripDropDownDirection value.");
+
+      if (_settings is null && value == ToolStripDropDownDirection.Default)
+        return;
+
+      this.Settings.DropDownDirection = value;
     }
   }
 
