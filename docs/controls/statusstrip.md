@@ -54,7 +54,9 @@ bar lays its panels out; a derived bar that does not call the base keeps every p
 
 Constructors: `ToolStripStatusLabel()`, `ToolStripStatusLabel(string text)`. A panel paints its
 optional icon (`Image` or `ImageList` + `ImageIndex`, 16 px, vertically centered) followed by its
-left-aligned caption. It is a [`ToolStripLabel`](toolstrip.md#toolstriplabel), so `IsLink` and the
+caption, at the left unless `TextAlign` was set: then its horizontal part puts the caption at the left, in
+the middle or at the right of the panel. A press and release on a panel also calls the strip's
+`OnItemClicked`, which a derived strip may override. It is a [`ToolStripLabel`](toolstrip.md#toolstriplabel), so `IsLink` and the
 link colours work here too: a press and release on a panel raises its `Click`, and a link panel shows
 the hand cursor.
 
