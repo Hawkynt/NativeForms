@@ -199,6 +199,10 @@ public sealed partial class Win32WebViewTests {
   public void Given_a_request_with_a_body_and_headers_then_the_server_receives_them()
       => WebViewRequestScenario.Verify(WebViewRequestScenario.Run(new Win32Backend()));
 
+  [Test]
+  public void Given_the_script_bridge_then_messages_status_and_window_external_reach_the_host()
+      => WebViewBridgeScenario.Verify(WebViewBridgeScenario.Run(new Win32Backend()));
+
   [TestCase(13, WebViewError.HostNotFound)]
   [TestCase(7, WebViewError.Timeout)]
   [TestCase(1, WebViewError.Certificate)]

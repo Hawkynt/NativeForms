@@ -85,10 +85,38 @@ internal static unsafe class Win32WebView2 {
   private static bool HasBrowserVersion(nint export) {
     char* version = null;
     var hr = ((delegate* unmanaged<char*, char**, int>)export)(null, &version);
-    if (version != null)
+    if (version != null) {
+      _version = new string(version);
       NativeMethods.CoTaskMemFree((nint)version);
+    }
 
     return hr >= 0 && version != null;
+  }
+
+  private static string? _version;
+
+  /// <summary>
+  /// The runtime's version, <c>major.minor.build.patch</c>: what the loader reported, else what EdgeUpdate records
+  /// for the Evergreen runtime (its <c>pv</c>, or the name of the versioned folder it is installed in); <see langword="null"/>
+  /// without a runtime.
+  /// </summary>
+  internal static string? Version {
+    get {
+      if (!IsAvailable)
+        return null;
+      if (_version is not null)
+        return _version;
+
+      foreach (var root in (ReadOnlySpan<nint>)[NativeMethods.HKEY_LOCAL_MACHINE, NativeMethods.HKEY_CURRENT_USER]) {
+        if (ReadRegistryString(root, NativeMethods.WebView2ClientsKey, "pv") is { Length: > 0 } pv && pv != "0.0.0.0")
+          return _version = pv;
+        if (ReadRegistryString(root, NativeMethods.WebView2ClientStateKey, "EBWebView") is { Length: > 0 } folder
+            && Path.GetFileName(folder.TrimEnd('\\', '/')) is { Length: > 0 } name && char.IsAsciiDigit(name[0]))
+          return _version = name;
+      }
+
+      return null;
+    }
   }
 
   /// <summary>The installed Evergreen runtime's <c>EmbeddedBrowserWebView.dll</c>, or <see langword="null"/>.</summary>

@@ -761,6 +761,10 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   public bool IsWebViewAvailable => CocoaWebViewPeer.IsAvailable;
 
   /// <inheritdoc/>
+  /// <remarks>WebKit.framework's <c>CFBundleShortVersionString</c>.</remarks>
+  public string? WebViewVersion => CocoaWebViewPeer.Version;
+
+  /// <inheritdoc/>
   /// <remarks>A <c>WKWebView</c> (#134), or <see langword="null"/> — the placeholder — when it cannot be built.</remarks>
   public IWebViewPeer? CreateWebView() {
     if (!CocoaWebViewPeer.IsAvailable)

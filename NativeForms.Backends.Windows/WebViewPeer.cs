@@ -42,6 +42,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   private const int _Title = 2;
   private const int _NewWindow = 3;
   private const int _Download = 4;
+  private const int _Message = 5;
 
   private static void** _eventVtable;
   private static void** _controllerVtable;
@@ -52,11 +53,13 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   private nint _controller;
   private nint _core;
   private nint _core4;
-  private readonly long[] _tokens = new long[5];
+  private readonly long[] _tokens = new long[6];
   private Sink? _sink;
   private bool _requested;
   private bool _dead;
   private bool _disposed;
+  private bool _messages;
+  private bool _messagesAdded;
   private string? _pendingUrl;
   private string? _pendingHtml;
   private (byte[]? PostData, string? Headers)? _pendingRequest;
@@ -82,6 +85,33 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   public event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
   public event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
   public event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
+  public event EventHandler<WebViewMessageReceivedEventArgs>? MessageReceived;
+
+  /// <inheritdoc/>
+  /// <remarks><c>add_WebMessageReceived</c>, which pages reach through <c>window.chrome.webview.postMessage</c>.</remarks>
+  public void EnableMessages() {
+    _messages = true;
+    if (_core != 0)
+      this.AddMessageHandler();
+  }
+
+  private void AddMessageHandler() {
+    if (_messagesAdded)
+      return;
+
+    _messagesAdded = true;
+    _tokens[_Message] = this.AddHandler(NativeMethods.WV2_add_WebMessageReceived, _Message, NativeMethods.IID_ICoreWebView2WebMessageReceivedEventHandler);
+  }
+
+  /// <summary>A page's message: its text when it posted a string, else the JSON of what it posted.</summary>
+  private void OnWebMessageReceived(nint args) {
+    if (MessageReceived is not { } handler)
+      return;
+
+    var message = NativeMethods.ComTryGetString(args, NativeMethods.WV2_Message_TryGetWebMessageAsString)
+      ?? NativeMethods.ComGetString(args, NativeMethods.WV2_Message_get_WebMessageAsJson);
+    handler(this, new(message));
+  }
 
   /// <summary>Whether the controller is attached — for tests that wait for the engine.</summary>
   internal bool IsEngineReady => _core != 0;
@@ -457,6 +487,9 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
       NativeMethods.Release(handler);
     }
 
+    if (_messages)
+      this.AddMessageHandler();
+
     if (_documentScript is not null)
       this.InstallDocumentScript();
 
@@ -518,6 +551,9 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
           break;
         case _Download:
           peer.OnDownloadStarting(args);
+          break;
+        case _Message:
+          peer.OnWebMessageReceived(args);
           break;
       }
 
@@ -609,6 +645,8 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
         NativeMethods.ComRemoveHandler(_core, NativeMethods.WV2_remove_NavigationCompleted, _tokens[_Completed]);
         NativeMethods.ComRemoveHandler(_core, NativeMethods.WV2_remove_DocumentTitleChanged, _tokens[_Title]);
         NativeMethods.ComRemoveHandler(_core, NativeMethods.WV2_remove_NewWindowRequested, _tokens[_NewWindow]);
+        if (_messagesAdded)
+          NativeMethods.ComRemoveHandler(_core, NativeMethods.WV2_remove_WebMessageReceived, _tokens[_Message]);
         if (_core4 != 0) {
           NativeMethods.ComRemoveHandler(_core4, NativeMethods.WV2_4_remove_DownloadStarting, _tokens[_Download]);
           NativeMethods.Release(_core4);

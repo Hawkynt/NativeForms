@@ -243,6 +243,10 @@ public sealed partial class GtkBackend : IPlatformBackend {
   public bool IsWebViewAvailable => GtkWebKit.IsAvailable;
 
   /// <inheritdoc />
+  /// <remarks>WebKitGTK's own <c>webkit_get_major/minor/micro_version</c>.</remarks>
+  public string? WebViewVersion => GtkWebKit.Version;
+
+  /// <inheritdoc />
   public IWebViewPeer? CreateWebView() {
     if (!GtkWebKit.IsAvailable)
       return null;

@@ -1224,6 +1224,22 @@ public interface IWebViewPeer : IControlPeer {
   /// <summary>Raised before the engine starts a download; the peer refuses it when the handler sets Cancel.</summary>
   event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
 
+  /// <summary>
+  /// Raised, on the UI thread, with every string a page posted to the host's message channel once
+  /// <see cref="EnableMessages"/> opened it. The default never raises it, for an engine without a channel.
+  /// </summary>
+  event EventHandler<WebViewMessageReceivedEventArgs>? MessageReceived {
+    add { }
+    remove { }
+  }
+
+  /// <summary>
+  /// Opens the host's message channel to every later document and the current one: WebView2's
+  /// <c>window.chrome.webview.postMessage</c>, WebKit's <c>window.webkit.messageHandlers.nativeForms.postMessage</c>.
+  /// Called at most once per peer. The default does nothing, for an engine without a channel.
+  /// </summary>
+  void EnableMessages() { }
+
   /// <summary>The current document's title, or an empty string.</summary>
   string DocumentTitle { get; }
 

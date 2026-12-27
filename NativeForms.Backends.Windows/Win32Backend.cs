@@ -231,6 +231,10 @@ public sealed partial class Win32Backend : IPlatformBackend {
   public bool IsWebViewAvailable => Win32WebView2.IsAvailable;
 
   /// <inheritdoc/>
+  /// <remarks>The WebView2 runtime's version, as its loader or EdgeUpdate reports it.</remarks>
+  public string? WebViewVersion => Win32WebView2.Version;
+
+  /// <inheritdoc/>
   public IWebViewPeer? CreateWebView() => Win32WebView2.IsAvailable ? new WebViewPeer() : null;
 
   /// <summary>

@@ -58,6 +58,9 @@ reporting `EngineUnavailable` with `NativeStatus` `0x80010106` (`RPC_E_CHANGED_M
 | `ScriptDialogsEnabled` | `bool` | `true` | Whether `alert`, `confirm` and `prompt` show dialogs. When `false` they return at once (`confirm` → `false`, `prompt` → `null`). |
 | `ScrollBarsEnabled` | `bool` | `true` | Whether the page shows scroll bars and scrolls. |
 | `ShortcutsEnabled` | `bool` | `true` | Whether the browser shortcuts work: reload (F5, Ctrl+R), print (Ctrl+P), find (Ctrl+F, F3), zoom (Ctrl+plus/minus/0), history (Alt+Left/Right), developer tools. Editing keys always work, and the page still receives every key. |
+| `StatusText` | `string` | `""` | What the page shows as its status: the address of the link under the pointer, or what a script wrote to `window.status`. Cleared as a navigation starts. |
+| `ObjectForScripting` | `object?` | `null` | The host object a page calls through `window.external`: an `IScriptObject`, which a `[ScriptObject]` partial class gets from the source generator. Each call returns a promise the method's result (or its exception's message) settles. |
+| `EngineVersion` (static) | `string?` | — | The engine's version — WebView2's browser version, WebKitGTK's, WebKit.framework's — or `null` without one. |
 | `IsNativeWidget` | `bool` | — | `true` only while a real engine is attached; `false` on the placeholder. |
 | `IsDisposed` | `bool` | `false` | Whether `Dispose` was called. |
 
@@ -87,6 +90,8 @@ reporting `EngineUnavailable` with `NativeStatus` `0x80010106` (`RPC_E_CHANGED_M
 | `DocumentCompleted` | Once per top-level document that finished loading, right after `Navigated`, with its `Url`. Not raised for a failed or cancelled navigation. |
 | `NewWindow` | The page asks for a new window (`target="_blank"`, `window.open`): `Url` and `Cancel`. No window ever opens; unless cancelled, an `http`, `https` or `file` address loads in this view. |
 | `ProgressChanged` | A top-level load's progress: `CurrentProgress` out of `MaximumProgress` (100), 0 as it starts and 100 as it ends. |
+| `WebMessageReceived` | A page posted text through `window.nativeForms.postMessage(text)`. |
+| `StatusTextChanged` | `StatusText` changed. |
 | `DownloadStarting` | The engine is about to download a response it cannot show: `Url`, `SuggestedFileName` and `Cancel`. |
 
 `Navigating` also carries `TargetFrameName`: empty for the main frame, the only one WebView2 and WKWebView report.
@@ -95,6 +100,15 @@ The page options other than `AllowNavigation` are one small script the engine ru
 document (and once in the current document when an option changes): it listens for `contextmenu`, file
 `dragover`/`drop` and the shortcut keys, replaces `alert`/`confirm`/`prompt`, and adds a style that hides the
 scroll bars. A page with none of these options turned off gets no script at all.
+
+The script bridge — `WebMessageReceived`, `StatusText` and `ObjectForScripting` — adds its part to that script
+when first used (subscribing, reading `StatusText`, setting an object) and opens the engine's message channel:
+WebView2's `WebMessageReceived` (`window.chrome.webview.postMessage`), a WebKitGTK script message handler and a
+`WKScriptMessageHandler` (`window.webkit.messageHandlers.nativeForms`), both named `nativeForms`. `window.external`
+is a proxy whose every member sends the call to the host; arguments and results are JSON. A `[ScriptObject]`
+class's public instance methods taking and returning strings, Booleans, characters, numbers, enums, their nullable
+forms or `object` are callable; overloads are told apart by their argument count. `ScriptValue` converts between
+JSON and those types for a hand-written `IScriptObject`.
 
 `Scale` (and so the form's `AutoScaleMode` scaling) multiplies `ZoomFactor` by the vertical factor, so the page
 grows with the layout around it. `AutoScaleMode.Dpi` is the exception: the engine already draws at the display's
@@ -112,7 +126,9 @@ Windows Forms' `WebBrowser` members the toolkit carries in another shape come fr
 `IsOffline` (always `false`), `GoHome`/`GoSearch` (`WebBrowserCompat.HomePage`/`SearchPage`, Internet Explorer's
 pages on Windows unless set), `Navigate` into a new window (a form of its own) or a named frame (a new window when the
 page has none), `ShowPrintDialog`, `ShowPrintPreviewDialog` and `ShowPageSetupDialog` (the engine's print UI),
-`ShowPropertiesDialog` (a message box) and `ShowSaveAsDialog` (the markup, or the text, saved as UTF-8).
+`ShowPropertiesDialog` (a message box), `ShowSaveAsDialog` (the markup, or the text, saved as UTF-8) and `Version`
+(the engine's, as a `System.Version`). The importer marks every `[ComVisible(true)]` class `[ScriptObject]` and
+partial, so an `ObjectForScripting` keeps working.
 
 Inherits the common members of [`Control`](control.md).
 
