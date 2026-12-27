@@ -2609,10 +2609,16 @@ public abstract partial class Control : IWin32Window {
     try {
       // Windows Forms raises Layout ahead of its layout engine, so a handler can still move children
       // the pass then arranges.
+      LayoutEventArgs? args = null;
       if (this.GetHandler(_layoutEvent) is EventHandler<LayoutEventArgs> handler)
-        handler(this, new LayoutEventArgs(affectedControl, affectedProperty));
+        handler(this, args = new LayoutEventArgs(affectedControl, affectedProperty));
 
-      this.OnLayout();
+      // The built-in engine runs the container's own pass directly; a subclass's engine gets the arguments.
+      var engine = this.LayoutEngine;
+      if (ReferenceEquals(engine, BuiltInLayoutEngine.Instance))
+        this.OnLayout();
+      else if (engine.Layout(this, args ?? new LayoutEventArgs(affectedControl, affectedProperty)) && this.Parent is { } parent)
+        parent.PerformLayout(this, nameof(this.PreferredSize));
     } finally {
       _state &= ~State.LayoutInProgress;
     }
@@ -2858,6 +2864,27 @@ public abstract partial class Control : IWin32Window {
       => IsAutoSizedByParent(child) ? child.GetPreferredSize(new(0, Math.Max(1, height))).Width : width;
 
   /// <summary>
+  /// The engine that arranges this control's children, as in Windows Forms. Every NativeForms container reports its
+  /// built-in engine (dock and anchor, or the flow, the grid … of the container); override it to arrange the children
+  /// yourself — <see cref="PerformLayout()"/> then calls <see cref="NativeForms.LayoutEngine.Layout"/> on it, and a
+  /// <see langword="true"/> result lays the parent out again.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public virtual LayoutEngine LayoutEngine => BuiltInLayoutEngine.Instance;
+
+  /// <summary>
+  /// Called as the control joins a container, before the container lays out: hands the control to the container's
+  /// <see cref="LayoutEngine"/> (<see cref="NativeForms.LayoutEngine.InitLayout"/>) with all of its bounds given.
+  /// </summary>
+  protected virtual void InitLayout() {
+    if (this.Parent is { } parent && parent.LayoutEngine is var engine && !ReferenceEquals(engine, BuiltInLayoutEngine.Instance))
+      engine.InitLayout(this, BoundsSpecified.All);
+  }
+
+  /// <summary>The container's own pass, as the built-in engine runs it.</summary>
+  internal void RunBuiltInLayout() => this.OnLayout();
+
+  /// <summary>
   /// The layout pass. The base is the Windows Forms default engine: docked children claim edges
   /// of the <see cref="DisplayRectangle"/> in <em>reverse</em> <see cref="Controls"/> order — the
   /// last-added child docks first, so designer-style <c>Add(fill); Add(toolbar); Add(menu)</c>
@@ -3039,7 +3066,10 @@ public abstract partial class Control : IWin32Window {
   }
 
   /// <summary>Routes <see cref="ControlCollection.Add"/> to the <see cref="OnChildAdded"/> hook.</summary>
-  internal void NotifyChildAdded(Control child) => this.OnChildAdded(child);
+  internal void NotifyChildAdded(Control child) {
+    child.InitLayout();
+    this.OnChildAdded(child);
+  }
 
   /// <summary>Routes <see cref="ControlCollection.Remove"/> to the <see cref="OnChildRemoved"/> hook.</summary>
   internal void NotifyChildRemoved(Control child) => this.OnChildRemoved(child);

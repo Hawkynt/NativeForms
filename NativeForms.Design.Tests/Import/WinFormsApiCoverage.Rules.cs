@@ -103,6 +103,14 @@ internal static partial class WinFormsApiCoverage {
     _ => null,
   };
 
+  /// <summary>
+  /// Why naming a type is out of scope although its members are mapped through the types derived from it, or
+  /// <see langword="null"/>; unlike <see cref="OutOfScopeType"/> it leaves the members' rows alone.
+  /// </summary>
+  private static string? OutOfScopeTypeName(string name) => name == Forms + "Layout.ArrangedElementCollection"
+    ? "the shared base of `Control.ControlCollection` and `ToolStripItemCollection`, which NativeForms keeps as two separate collections: declare the variable as either, whose members are all mapped"
+    : null;
+
   /// <summary>Why a whole type is out of scope, or <see langword="null"/>.</summary>
   private static string? OutOfScopeType(INamedTypeSymbol type) {
     var name = WinFormsApiUses.Key(type);
@@ -120,6 +128,10 @@ internal static partial class WinFormsApiCoverage {
     if (name is Forms + "ColumnHeaderConverter" or Forms + "ListViewItemConverter" or Forms + "ListViewItemStateImageIndexConverter"
         or Forms + "TreeNodeConverter" or Forms + "TreeViewImageIndexConverter" or Forms + "TreeViewImageKeyConverter")
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor";
+    if (name is Forms + "PaddingConverter" or Forms + "Layout.TableLayoutSettingsTypeConverter")
+      return "a TypeConverter for the Visual Studio property grid and the localizable designer's resources; the NativeForms designer edits a padding itself, and the import writes a table's serialized settings out as its counts and styles";
+    if (name == Forms + "TableLayoutStyleCollection")
+      return "the untyped base of the column and row style collections, which NativeForms types per axis: reach the styles through `ColumnStyles` (`TableLayoutStyleCollection<ColumnStyle>`) or `RowStyles`";
     if (name == Forms + "NativeWindow")
       return "Win32 window subclassing; a NativeForms control has no window procedure of its own to replace";
     if (GridTypeScope(name) is { } grid)
@@ -302,8 +314,12 @@ internal static partial class WinFormsApiCoverage {
       return ActiveX;
     if (name == Forms + "WebBrowser" && member.Name is "ActiveXInstance")
       return ActiveX;
-    if (name == Forms + "TableLayoutPanel" && member.Name == "LayoutSettings")
-      return "the designer's serialized grid of a localizable form; NativeForms keeps the grid in `ColumnCount`, `RowCount` and the styles, which the import writes out";
+    if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name is Forms + "TableLayoutStyle" or Forms + "Layout.LayoutEngine" or Forms + "LayoutSettings")
+      return "the constructor of an abstract base: ColumnStyle and RowStyle are the styles to create, a subclass of LayoutEngine the engine, and a container hands out its settings";
+    if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name == Forms + "TableLayoutCellPaintEventArgs")
+      return "the table raises CellPaint with arguments of its own, which code reads but does not create";
+    if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name == Forms + "FormCollection")
+      return "an empty collection of no use: Application.OpenForms is the collection of open forms";
     if (name == Forms + "ImageList" && member.Name is "Handle" or "HandleCreated" or "RecreateHandle")
       return "the Win32 image list handle (HIMAGELIST); a NativeForms image list keeps its images and draws them through the backend";
     if (name == Forms + "ListView" && member.Name is "RealizeProperties" or "UpdateExtendedStyles")

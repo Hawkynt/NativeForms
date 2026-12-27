@@ -234,4 +234,10 @@ public class ControlCollection : IReadOnlyList<Control> {
   public IEnumerator<Control> GetEnumerator() => _items.GetEnumerator();
 
   IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
+
+  /// <summary>Whether the collection refuses changes: never for a control's children, as in Windows Forms.</summary>
+  public virtual bool IsReadOnly => false;
+
+  /// <summary>Copies the children, in order, into <paramref name="array"/> from <paramref name="index"/> on.</summary>
+  public void CopyTo(Array array, int index) => ((ICollection)_items).CopyTo(array, index);
 }

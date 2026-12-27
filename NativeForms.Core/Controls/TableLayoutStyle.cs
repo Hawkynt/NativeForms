@@ -92,8 +92,37 @@ public sealed class TableLayoutStyleCollection<TStyle> : IReadOnlyList<TStyle>
   /// <summary>The number of styles.</summary>
   public int Count => _items.Count;
 
-  /// <summary>The style at the given track index.</summary>
-  public TStyle this[int index] => _items[index];
+  /// <summary>The style at the given track index; assigning replaces it and lays the grid out again.</summary>
+  public TStyle this[int index] {
+    get => _items[index];
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      _items[index].Owner = null;
+      value.Owner = _owner;
+      _items[index] = value;
+      _owner.PerformLayout();
+    }
+  }
+
+  /// <summary>Whether <paramref name="style"/> sizes one of the tracks.</summary>
+  public bool Contains(TStyle style) => _items.Contains(style);
+
+  /// <summary>The track <paramref name="style"/> sizes, or -1.</summary>
+  public int IndexOf(TStyle style) => _items.IndexOf(style);
+
+  /// <summary>Inserts a style for the track at <paramref name="index"/>; the styles after it move one track on.</summary>
+  public void Insert(int index, TStyle style) {
+    ArgumentNullException.ThrowIfNull(style);
+    style.Owner = _owner;
+    _items.Insert(index, style);
+    _owner.PerformLayout();
+  }
+
+  /// <summary>Removes <paramref name="style"/>; a style that sizes no track changes nothing.</summary>
+  public void Remove(TStyle style) {
+    if (_items.IndexOf(style) is var index and >= 0)
+      this.RemoveAt(index);
+  }
 
   /// <summary>Appends a style for the next track.</summary>
   public void Add(TStyle style) {
