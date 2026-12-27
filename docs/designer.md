@@ -2266,7 +2266,8 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   `StatusBarPanelBorderStyle`; `new StatusBarPanel()` is a 100-pixel label with a sunken border, `BeginInit`
   and `EndInit` go, and `new StatusBarPanelClickEventArgs(panel, …)` keeps the panel. An `OnPanelClick`
   override becomes one of `OnItemClicked`, and `MinWidth` in code comes from the compatibility package (#762).
-  Owner-drawn panels (`Style = OwnerDraw`, `DrawItem`) stay under `#if WINFORMS_ORIGINAL` with a report entry.
+  A panel's `Style` translates to `OwnerDraw`, reading back as the package's `StatusBarPanelStyle`, and the bar's
+  `DrawItem` and an `OnDrawItem` override stay, with `StatusBarDrawItemEventArgs` as `StatusStripDrawItemEventArgs`.
 - **`DataGrid`** becomes a `DataGridView`. The table style named by `DataMember` (or the first one) is
   folded into the grid, and its column styles become text and check columns. Each column reads its
   `MappingName` from each `DataRow` or `DataRowView`, with `NullText`, `Format` and `TrueValue`/`FalseValue`.

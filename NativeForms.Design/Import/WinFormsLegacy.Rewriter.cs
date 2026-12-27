@@ -34,8 +34,8 @@ internal static partial class WinFormsLegacy {
     [(Kind.StatusBar, "OnPanelClick")] = ("OnItemClicked", null, null),
   };
 
-  /// <summary>The StatusBarPanel enums the compatibility package keeps, which the translated AutoSize and BorderStyle read as.</summary>
-  private static readonly HashSet<string> CompatEnums = new(StringComparer.Ordinal) { "StatusBarPanelAutoSize", "StatusBarPanelBorderStyle" };
+  /// <summary>The StatusBarPanel enums the compatibility package keeps, which the translated AutoSize, BorderStyle and Style read as.</summary>
+  private static readonly HashSet<string> CompatEnums = new(StringComparer.Ordinal) { "StatusBarPanelAutoSize", "StatusBarPanelBorderStyle", "StatusBarPanelStyle" };
 
   /// <summary>Rewrites one file: types, members, values and, in <c>InitializeComponent</c>, whole statements.</summary>
   private sealed partial class Rewriter(Project project, SyntaxTree tree) : CSharpSyntaxRewriter {
@@ -271,6 +271,8 @@ internal static partial class WinFormsLegacy {
               && Mapping.FindProperty(Source(kind), left.Name.Identifier.ValueText) is { Translation.Set: { } set } map: {
           var target = this.Visit(left.Expression)!.ToString();
           var value = this.Visit(right)!.ToString();
+          if (right is ConditionalExpressionSyntax or BinaryExpressionSyntax && set.Contains("{value} ==", StringComparison.Ordinal))
+            value = $"({value})"; // compared as a whole
           this.Record(statement, $"{Source(kind)}.{map.Source}", "Translated to " + set.Split(';')[0].Replace("{target}", "", StringComparison.Ordinal).Trim(' ', '.') + ".");
           return Statements(set.Replace("{target}", target, StringComparison.Ordinal).Replace("{value}", value, StringComparison.Ordinal));
         }
@@ -487,6 +489,7 @@ internal static partial class WinFormsLegacy {
           return (member, this.KindOf(access.Expression)) switch {
             ("Button", Kind.ToolBarArgs) => Kind.ToolBarButton,
             ("StatusBarPanel", Kind.PanelArgs) => Kind.StatusBarPanel,
+            ("Panel", Kind.PanelDrawArgs) => Kind.StatusBarPanel,
             ("Menu", Kind.Form) => Kind.MainMenu,
             ("ContextMenu", _) => Kind.ContextMenu,
             ("DropDownMenu", Kind.ToolBarButton) => Kind.ContextMenu,

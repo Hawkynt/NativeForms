@@ -33,7 +33,7 @@ internal static partial class WinFormsLegacy {
   /// <summary>What an expression is, as far as the conversion cares.</summary>
   internal enum Kind {
     None, Form, MainMenu, ContextMenu, MenuItem, ToolBar, ToolBarButton, StatusBar, StatusBarPanel,
-    DataGrid, TableStyle, ColumnStyle, TextColumn, BoolColumn, ToolBarArgs, PanelArgs,
+    DataGrid, TableStyle, ColumnStyle, TextColumn, BoolColumn, ToolBarArgs, PanelArgs, PanelDrawArgs,
   }
 
   private static readonly Dictionary<string, Kind> Kinds = new(StringComparer.Ordinal) {
@@ -43,6 +43,7 @@ internal static partial class WinFormsLegacy {
     ["DataGrid"] = Kind.DataGrid, ["DataGridTableStyle"] = Kind.TableStyle, ["DataGridColumnStyle"] = Kind.ColumnStyle,
     ["DataGridTextBoxColumn"] = Kind.TextColumn, ["DataGridBoolColumn"] = Kind.BoolColumn,
     ["ToolBarButtonClickEventArgs"] = Kind.ToolBarArgs, ["StatusBarPanelClickEventArgs"] = Kind.PanelArgs,
+    ["StatusBarDrawItemEventArgs"] = Kind.PanelDrawArgs,
   };
 
   /// <summary>
@@ -51,7 +52,7 @@ internal static partial class WinFormsLegacy {
   /// </summary>
   internal static bool Restructures(string type)
     => type.StartsWith(Forms, StringComparison.Ordinal)
-      && Kinds.TryGetValue(type[Forms.Length..], out var kind) && kind is not (Kind.ToolBarArgs or Kind.PanelArgs);
+      && Kinds.TryGetValue(type[Forms.Length..], out var kind) && kind is not (Kind.ToolBarArgs or Kind.PanelArgs or Kind.PanelDrawArgs);
 
   /// <summary>The modern WinForms type each removed type becomes where it is written as a type.</summary>
   private static readonly Dictionary<string, string> Successors = new(StringComparer.Ordinal) {
