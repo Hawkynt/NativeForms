@@ -113,6 +113,9 @@ A `ToolStripRenderer` paints a strip part by part through the WinForms pairs: th
 `OnRender…` methods a subclass overrides. The arguments (`ToolStripRenderEventArgs`,
 `ToolStripItemRenderEventArgs`, `ToolStripItemTextRenderEventArgs`, …) carry the graphics, the
 `ITheme`, the item and its state; a strip reuses one set for every part, so painting allocates nothing.
+Code that drives a renderer itself builds them with the public constructors —
+`new ToolStripRenderEventArgs(g, strip)`, `new ToolStripItemRenderEventArgs(g, item)`, the text, image,
+separator, arrow and grip ones — which fill the theme, slot and state from the strip or item.
 `ToolStripProfessionalRenderer` is the toolkit look and `ToolStripSystemRenderer` a bevelled one; both
 take their colours from the theme.
 

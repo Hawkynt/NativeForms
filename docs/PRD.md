@@ -1549,6 +1549,12 @@ strategy (may differ per platform; note exceptions inline).
           args; `ToolStripProfessionalRenderer` (the toolkit look, `ToolStripManager.Renderer`'s default) and
           `ToolStripSystemRenderer` (bevelled) paint from `ITheme`. A strip refills one set of render args per
           part, so painting allocates nothing; `RenderMode = Custom` throws, a custom renderer sets it
+      - [x] Public render-argument constructors (#761): `ToolStripRenderEventArgs(g, strip)` /
+            `(g, strip, bounds, backColor)`, the item, text, image (own or given), separator, arrow and grip
+            arguments, filled from the strip or item as a paint pass would, so converted code can call a
+            renderer itself; `ConnectedArea` (always empty: drop-downs are painted by the menu engine); the
+            text arguments' `Text`, `TextFont`, `TextRectangle` and `TextDirection` are settable, so a renderer
+            can adjust the caption before painting it
       - [x] `ProfessionalColorTable` (#761): the 57 WinForms colours as overridable properties, each derived
             from the theme (`Application.Theme`, or the desktop's with `UseSystemColors`); `ProfessionalColors`
             reads the same values statically. `ToolStripProfessionalRenderer(ProfessionalColorTable)` paints
