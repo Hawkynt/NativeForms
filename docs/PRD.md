@@ -1574,6 +1574,11 @@ strategy (may differ per platform; note exceptions inline).
           strips; a menu bar's items now report their `Bounds`), `GetNextItem(start, direction)` (wrapping,
           skipping separators and unavailable items), `IsDropDown`, an overridable `DefaultGripMargin`;
           on `ToolStrip` `DisplayedItems`, `GripDisplayStyle` and `IsCurrentlyDragging`
+    - [x] Strip members a custom strip or layout uses (#761): an overridable `DefaultDock` (`None`: a strip stays
+          where its bounds put it; a derived strip returning another dock is docked from its construction),
+          `MaxItemSize` (the item area less the grip), `ResetMinimumSize()`, `SetItemLocation(item, location)`
+          (through the item's `SetBounds`; another strip's item throws) and `SetDisplayedItems()`, called after
+          each `ToolStrip` layout pass
     - [x] `ToolStripRenderer` is an abstract base with the WinForms `Draw…`/`OnRender…` pairs and their event
           args; `ToolStripProfessionalRenderer` (the toolkit look, `ToolStripManager.Renderer`'s default) and
           `ToolStripSystemRenderer` (bevelled) paint from `ITheme`. A strip refills one set of render args per

@@ -144,8 +144,6 @@ public class ToolStrip : ToolStripBase {
     }
   }
 
-  /// <summary>Whether the items run down a column rather than along a row, by <see cref="ToolStripBase.LayoutStyle"/>
-  /// (and, for <see cref="ToolStripLayoutStyle.StackWithOverflow"/>, by docking left or right).</summary>
   /// <summary>Which way the grip runs: across a horizontal strip (vertical dots), along a vertical one.</summary>
   public ToolStripGripDisplayStyle GripDisplayStyle => this.IsVertical ? ToolStripGripDisplayStyle.Horizontal : ToolStripGripDisplayStyle.Vertical;
 
@@ -166,6 +164,8 @@ public class ToolStrip : ToolStripBase {
     }
   }
 
+  /// <summary>Whether the items run down a column rather than along a row, by <see cref="ToolStripBase.LayoutStyle"/>
+  /// (and, for <see cref="ToolStripLayoutStyle.StackWithOverflow"/>, by docking left or right).</summary>
   public bool IsVertical => this.LayoutStyle switch {
     ToolStripLayoutStyle.VerticalStackWithOverflow or ToolStripLayoutStyle.Table => true,
     ToolStripLayoutStyle.StackWithOverflow => this.Dock is DockStyle.Left or DockStyle.Right,
@@ -440,7 +440,20 @@ public class ToolStrip : ToolStripBase {
       _placingIndex = -1;
       _previousSlots = previous ?? _previousSlots;
     }
+
+    if (ReferenceEquals(_slots, slots))
+      this.SetDisplayedItems();
   }
+
+  /// <summary>
+  /// Called after each layout pass, once the pass decided which items show on the strip and which overflow:
+  /// <see cref="DisplayedItems"/> and <see cref="ToolStripItem.Placement"/> read that outcome. Override to follow it;
+  /// the base does nothing.
+  /// </summary>
+  protected virtual void SetDisplayedItems() { }
+
+  /// <summary>The area the items share: the strip's client area less the grip and its margin.</summary>
+  protected internal override Size MaxItemSize => this.DisplayArea(this.IsVertical, out _).Size;
 
   /// <inheritdoc/>
   internal override bool PlaceItem(ToolStripItem item, Rectangle bounds, out Rectangle previous) {

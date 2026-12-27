@@ -57,7 +57,11 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
   private StripSettings Settings => _settings ??= new();
 
   /// <summary>Creates an empty strip.</summary>
-  private protected ToolStripBase() => this.Items = new(this);
+  private protected ToolStripBase() {
+    this.Items = new(this);
+    if (this.DefaultDock is var dock and not DockStyle.None)
+      this.Dock = dock;
+  }
 
   /// <inheritdoc/>
   /// <remarks>The items without a context of their own use the strip's, so their bindings follow it (#626).</remarks>
@@ -214,6 +218,33 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
   /// a column (<see cref="ToolStrip.IsVertical"/>), else <see cref="NativeForms.Orientation.Horizontal"/>; the menu and status
   /// bars are always horizontal.</summary>
   public Orientation Orientation => this is ToolStrip { IsVertical: true } ? Orientation.Vertical : Orientation.Horizontal;
+
+  /// <summary>
+  /// The <see cref="Control.Dock"/> a new strip takes. <see cref="DockStyle.None"/> here: a NativeForms strip stays where
+  /// its bounds put it until code docks it, and the import writes Windows Forms' <c>Top</c> (<c>Bottom</c> for a status
+  /// strip) out. A derived strip that returns another value is docked that way from its construction.
+  /// </summary>
+  protected virtual DockStyle DefaultDock => DockStyle.None;
+
+  /// <summary>The largest size an item can take: the strip's <see cref="Control.DisplayRectangle"/>.</summary>
+  protected internal virtual Size MaxItemSize => this.DisplayRectangle.Size;
+
+  /// <summary>Clears <see cref="Control.MinimumSize"/>, as in Windows Forms.</summary>
+  public void ResetMinimumSize() => this.MinimumSize = Size.Empty;
+
+  /// <summary>
+  /// Moves <paramref name="item"/> to <paramref name="location"/> at its current size, through its
+  /// <see cref="ToolStripItem.SetBounds"/>: the call a custom layout makes to place an item.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="item"/> is <see langword="null"/>.</exception>
+  /// <exception cref="NotSupportedException"><paramref name="item"/> is not one of this strip's items.</exception>
+  protected internal void SetItemLocation(ToolStripItem item, Point location) {
+    ArgumentNullException.ThrowIfNull(item);
+    if (!ReferenceEquals(item.Owner, this))
+      throw new NotSupportedException("A strip can only position its own items.");
+
+    item.SetBounds(new(location, item.Size));
+  }
 
   /// <summary>The <see cref="LayoutStyle"/> of a strip nobody set it on.</summary>
   private protected virtual ToolStripLayoutStyle DefaultLayoutStyle => ToolStripLayoutStyle.HorizontalStackWithOverflow;
