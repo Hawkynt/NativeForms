@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -12,11 +13,33 @@ internal static partial class WinFormsLegacy {
     "Bounds", "Width", "Height", "Name",
   };
 
+  /// <summary>
+  /// The condition under which an event's translated handler runs, where the toolkit event is raised more often
+  /// than the original (written with <c>{sender}</c>); none so far.
+  /// </summary>
+  private static readonly Dictionary<(Kind Kind, string Event), string> EventConditions = [];
+
+  /// <summary>
+  /// An override of a removed control's protected member in a project's class deriving from it, and the toolkit
+  /// member it overrides instead: its name, the parameter type when that changes, and a guard put before its body
+  /// that leaves the call to the base when the original would not have run.
+  /// </summary>
+  private static readonly Dictionary<(Kind Kind, string Member), (string Name, string? Parameter, string? Guard)> Overrides = new() {
+    [(Kind.MenuItem, "OnPopup")] = ("OnDropDownOpening", null, null),
+    [(Kind.MenuItem, "OnInitMenuPopup")] = ("OnDropDownOpening", null, null),
+    [(Kind.ContextMenu, "OnPopup")] = ("OnOpening", "System.ComponentModel.CancelEventArgs", null),
+    [(Kind.ContextMenu, "OnCollapse")] = ("OnClosed", Forms + "ToolStripDropDownClosedEventArgs", null),
+    [(Kind.MainMenu, "OnCollapse")] = ("OnMenuDeactivate", null, null),
+  };
+
   /// <summary>Rewrites one file: types, members, values and, in <c>InitializeComponent</c>, whole statements.</summary>
   private sealed partial class Rewriter(Project project, SyntaxTree tree) : CSharpSyntaxRewriter {
     private readonly bool _usesForms = UsesForms(tree.GetCompilationUnitRoot());
     private ClassModel? _class;
     private int _line;
+
+    /// <summary>Whether the file keeps a member the compatibility package serves.</summary>
+    public bool UsesCompat { get; private set; }
 
     private void Record(SyntaxNode node, string item, string reason, MigrationOutcome outcome = MigrationOutcome.Adjusted)
       => project.Report.Add(new(tree.FilePath, node.SyntaxTree == tree ? node.GetLocation().GetLineSpan().StartLinePosition.Line + 1 : _line, item, outcome, reason) {
@@ -24,6 +47,9 @@ internal static partial class WinFormsLegacy {
       });
 
     public override SyntaxNode? VisitClassDeclaration(ClassDeclarationSyntax node) {
+      // A class deriving from a removed menu calls the members the compatibility package serves on itself (CloneMenu, FindMergePosition).
+      if (node.BaseList?.Types is [var first, ..] && project.TypeKind(first.Type, _usesForms) is Kind.MainMenu or Kind.ContextMenu or Kind.MenuItem)
+        this.UsesCompat = true;
       var outer = _class;
       _class = project.Classes.GetValueOrDefault(Key(node));
       var visited = (ClassDeclarationSyntax)base.VisitClassDeclaration(node)!;
@@ -55,7 +81,31 @@ internal static partial class WinFormsLegacy {
         this.Record(node, node.Identifier.ValueText, "The handler is split into one Click handler per button.");
         return null;
       }
+      if (node.Modifiers.Any(SyntaxKind.OverrideKeyword) && node.ParameterList.Parameters is [var parameter]
+          && this.BaseKind(node) is not Kind.None and var kind && Overrides.TryGetValue((kind, node.Identifier.ValueText), out var target))
+        return this.Override(node, parameter, target);
       return base.VisitMethodDeclaration(node);
+    }
+
+    /// <summary>The removed control the class around a member derives from, or <see cref="Kind.None"/>.</summary>
+    private Kind BaseKind(SyntaxNode member)
+      => member.Parent is ClassDeclarationSyntax { BaseList.Types: [var first, ..] } ? project.TypeKind(first.Type, _usesForms) : Kind.None;
+
+    /// <summary>An override renamed to the toolkit member it becomes, its <c>base</c> calls with it.</summary>
+    private SyntaxNode Override(MethodDeclarationSyntax node, ParameterSyntax parameter, (string Name, string? Parameter, string? Guard) target) {
+      var original = node.Identifier.ValueText;
+      var visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
+      visited = visited.ReplaceNodes(visited.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+          .Where(a => a.Expression is BaseExpressionSyntax && a.Name.Identifier.ValueText == original),
+        (_, access) => access.WithName(IdentifierName(target.Name).WithTriviaFrom(access.Name)));
+      if (target.Parameter is { } type)
+        visited = visited.WithParameterList(visited.ParameterList.WithParameters(SingletonSeparatedList(
+          visited.ParameterList.Parameters[0].WithType(ParseTypeName(type).WithTriviaFrom(visited.ParameterList.Parameters[0].Type!)))));
+      if (target.Guard is { } guard && visited.Body is { } body)
+        visited = visited.WithBody(body.WithStatements(body.Statements.Insert(0,
+          ParseStatement(guard.Replace("{e}", parameter.Identifier.ValueText, StringComparison.Ordinal)).WithLeadingTrivia(body.Statements.FirstOrDefault()?.GetLeadingTrivia() ?? default).WithTrailingTrivia(LineFeed))));
+      this.Record(node, original, $"Overrides {target.Name}, the successor's counterpart of {original}.");
+      return visited.WithIdentifier(Identifier(target.Name).WithTriviaFrom(node.Identifier));
     }
 
     public override SyntaxNode? VisitFieldDeclaration(FieldDeclarationSyntax node) {
@@ -80,10 +130,26 @@ internal static partial class WinFormsLegacy {
       if (node.Parent is QualifiedNameSyntax or AliasQualifiedNameSyntax or NameEqualsSyntax or NameColonSyntax
           || node.Parent is MemberAccessExpressionSyntax access && access.Name == node)
         return node;
-      if (project.LegacyName(node, _usesForms) is { } legacy && Successors.TryGetValue(legacy, out var successor) && IsTypePosition(node))
+      if (project.LegacyName(node, _usesForms) is { } legacy && Successors.TryGetValue(legacy, out var successor) && (legacy == "Menu" ? IsDeclaredType(node) : IsTypePosition(node)))
         return this.Modern(node, successor);
       return node;
     }
+
+    /// <summary>
+    /// Whether a simple name is the type of a declaration, a cast or a type test: <c>Menu</c> is also the form's
+    /// property, which a form's code reads without <c>this</c>.
+    /// </summary>
+    private static bool IsDeclaredType(IdentifierNameSyntax node) => node.Parent switch {
+      VariableDeclarationSyntax declaration => declaration.Type == node,
+      ParameterSyntax parameter => parameter.Type == node,
+      CastExpressionSyntax cast => cast.Type == node,
+      BinaryExpressionSyntax { RawKind: (int)SyntaxKind.IsExpression or (int)SyntaxKind.AsExpression } test => test.Right == node,
+      MethodDeclarationSyntax method => method.ReturnType == node,
+      PropertyDeclarationSyntax property => property.Type == node,
+      ForEachStatementSyntax loop => loop.Type == node,
+      TypeArgumentListSyntax or ArrayTypeSyntax or NullableTypeSyntax or DeclarationPatternSyntax or TypePatternSyntax => true,
+      _ => false,
+    };
 
     public override SyntaxNode? VisitQualifiedName(QualifiedNameSyntax node)
       => project.LegacyName(node, _usesForms) is { } legacy && Successors.TryGetValue(legacy, out var successor) ? this.Modern(node, successor) : base.VisitQualifiedName(node);
@@ -103,6 +169,39 @@ internal static partial class WinFormsLegacy {
       return member is not null && (member.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(v => v.Identifier.ValueText == name)
         || member.DescendantNodes().OfType<ParameterSyntax>().Any(p => p.Identifier.ValueText == name));
     }
+
+    public override SyntaxNode? VisitElementAccessExpression(ElementAccessExpressionSyntax node) {
+      var visited = base.VisitElementAccessExpression(node)!;
+      // menu.MenuItems[i] is a ToolStripItem; where a menu item is wanted it is the ToolStripMenuItem it holds.
+      if (node.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: var collection } access && ItemOf(collection, this.KindOf(access.Expression)) is { } item
+          && node.Parent switch {
+            EqualsValueClauseSyntax or ReturnStatementSyntax or ArrowExpressionClauseSyntax or ConditionalExpressionSyntax => true,
+            AssignmentExpressionSyntax assignment => assignment.Right == node,
+            _ => false,
+          }) {
+        this.Record(node, collection + "[index]", $"The item read from the collection is the {item} it holds.");
+        return ParseExpression($"(({Forms}{item}){visited})").WithTriviaFrom(node);
+      }
+      return visited;
+    }
+
+    public override SyntaxNode? VisitForEachStatement(ForEachStatementSyntax node) {
+      // foreach (MenuItem item in menu.MenuItems): the items of that type, which a menu item's separators are not.
+      if (node.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: var collection } access && ItemOf(collection, this.KindOf(access.Expression)) is { } item
+          && project.TypeKind(node.Type, _usesForms) is Kind.MenuItem or Kind.StatusBarPanel) {
+        var visited = (ForEachStatementSyntax)base.VisitForEachStatement(node)!;
+        this.Record(node, collection, $"Loops over the {item}s of the collection; its separators are skipped.");
+        return visited.WithExpression(ParseExpression($"global::System.Linq.Enumerable.OfType<{Forms}{item}>({visited.Expression})").WithTriviaFrom(node.Expression));
+      }
+      return base.VisitForEachStatement(node);
+    }
+
+    /// <summary>The item type a removed control's collection holds (<c>MenuItems</c> of a menu, <c>Buttons</c>, <c>Panels</c>), or <see langword="null"/>.</summary>
+    private static string? ItemOf(string collection, Kind owner) => (collection, owner) switch {
+      ("MenuItems", Kind.MainMenu or Kind.ContextMenu or Kind.MenuItem) => "ToolStripMenuItem",
+      ("Panels", Kind.StatusBar) => "ToolStripStatusLabel",
+      _ => null,
+    };
 
     public override SyntaxNode? VisitArrayCreationExpression(ArrayCreationExpressionSyntax node) {
       var element = node.Type.ElementType;
@@ -143,18 +242,64 @@ internal static partial class WinFormsLegacy {
     private static SyntaxTriviaList Indent(StatementSyntax statement)
       => TriviaList(statement.GetLeadingTrivia().Reverse().TakeWhile(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).Reverse());
 
-    /// <summary>A Translate rule's Set template for <c>r.P = v;</c> on a removed control, as statements.</summary>
+    /// <summary>
+    /// A Translate rule for a statement on a removed control, as statements: the Set template for <c>r.P = v;</c>,
+    /// the Call template for <c>r.M(a, b);</c>, and the Event the handler of <c>r.E += h;</c> goes to, through an
+    /// adapter when the rule builds other arguments.
+    /// </summary>
     private List<StatementSyntax>? Translate(StatementSyntax statement) {
-      if (statement is not ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax left, Right: var right } }
-          || this.KindOf(left.Expression) is not (not Kind.None and not Kind.Form and var kind)
-          || Mapping.FindProperty(Source(kind), left.Name.Identifier.ValueText) is not { Translation.Set: { } set } map)
-        return null;
+      switch (statement) {
+        case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax left, Right: var right } }
+            when this.KindOf(left.Expression) is not (Kind.None or Kind.Form) and var kind
+              && Mapping.FindProperty(Source(kind), left.Name.Identifier.ValueText) is { Translation.Set: { } set } map: {
+          var target = this.Visit(left.Expression)!.ToString();
+          var value = this.Visit(right)!.ToString();
+          this.Record(statement, $"{Source(kind)}.{map.Source}", "Translated to " + set.Split(';')[0].Replace("{target}", "", StringComparison.Ordinal).Trim(' ', '.') + ".");
+          return Statements(set.Replace("{target}", target, StringComparison.Ordinal).Replace("{value}", value, StringComparison.Ordinal));
+        }
+        // bar.Panels[i] = panel: the collection it becomes has no setter, so the item at the index is replaced.
+        case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: ElementAccessExpressionSyntax { Expression: MemberAccessExpressionSyntax collection, ArgumentList.Arguments: [var index] }, Right: var item } }
+            when collection.Name.Identifier.ValueText is "MenuItems" or "Buttons" or "Panels" && this.KindOf(collection.Expression) is Kind.MainMenu or Kind.ContextMenu or Kind.MenuItem or Kind.ToolBar or Kind.StatusBar: {
+          var items = this.Visit(collection)!.ToString();
+          var at = this.Visit(index.Expression)!.ToString();
+          this.Record(statement, collection.Name.Identifier.ValueText + "[index]", "The item at the index is replaced: removed, and the new one inserted there.");
+          return [ParseStatement($"{{ var __index = {at}; {items}.RemoveAt(__index); {items}.Insert(__index, {this.Visit(item)}); }}").WithLeadingTrivia(statement.GetLeadingTrivia())];
+        }
+        case ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee, ArgumentList.Arguments: var arguments } }
+            when this.KindOf(callee.Expression) is not (Kind.None or Kind.Form) and var kind
+              && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Translation.Call: { } call } map: {
+          var filled = call.Replace("{target}", this.Visit(callee.Expression)!.ToString(), StringComparison.Ordinal);
+          for (var i = 0; i < arguments.Count; ++i)
+            filled = filled.Replace("{" + i.ToString(CultureInfo.InvariantCulture) + "}", this.Visit(arguments[i].Expression)!.ToString(), StringComparison.Ordinal);
+          this.Record(statement, $"{Source(kind)}.{map.Source}", "Translated the call: " + map.Note);
+          return Statements(filled);
+        }
+        case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression, Left: MemberAccessExpressionSyntax left, Right: var right } subscription }
+            when this.KindOf(left.Expression) is not (Kind.None or Kind.Form) and var kind
+              && Mapping.FindEvent(Source(kind), left.Name.Identifier.ValueText) is { Translation.Event: { } target } map: {
+          var receiver = this.Visit(left.Expression)!.ToString();
+          var handler = (ExpressionSyntax)this.Visit(right is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var method] } ? method.Expression : right)!;
+          var adding = subscription.IsKind(SyntaxKind.AddAssignmentExpression);
+          var condition = EventConditions.GetValueOrDefault((kind, map.Source));
+          if (map.Translation.Args is null && condition is null) {
+            this.Record(statement, $"{Source(kind)}.{map.Source}", $"The handler is subscribed to {target}. {map.Note}".TrimEnd());
+            return Statements($"{receiver}.{target} {(adding ? "+=" : "-=")} {handler};");
+          }
+          if (!adding || handler is AnonymousFunctionExpressionSyntax) {
+            this.Record(statement, $"{Source(kind)}.{map.Source}", $"Not translated: the handler goes to {target} through an adapter, which {(adding ? "needs a named method" : "cannot be unsubscribed")}. {map.Note}".TrimEnd(), MigrationOutcome.NeedsAttention);
+            return null;
+          }
+          var args = (map.Translation.Args ?? "{e}").Replace("{target}", receiver, StringComparison.Ordinal).Replace("{sender}", "__sender", StringComparison.Ordinal).Replace("{e}", "__e", StringComparison.Ordinal);
+          var call = $"{handler}(__sender, {args});";
+          this.Record(statement, $"{Source(kind)}.{map.Source}", $"The handler runs from {target}. {map.Note}".TrimEnd());
+          return [ParseStatement($"{receiver}.{target} += (__sender, __e) => {{ {(condition is null ? call : $"if ({condition.Replace("{sender}", "__sender", StringComparison.Ordinal)}) {call}")} }};")
+            .WithLeadingTrivia(statement.GetLeadingTrivia())];
+        }
+        default:
+          return null;
+      }
 
-      var target = this.Visit(left.Expression)!.ToString();
-      var value = this.Visit(right)!.ToString();
-      this.Record(statement, $"{Source(kind)}.{map.Source}", "Translated to " + set.Split(';')[0].Replace("{target}", "", StringComparison.Ordinal).Trim(' ', '.') + ".");
-      return set.Replace("{target}", target, StringComparison.Ordinal).Replace("{value}", value, StringComparison.Ordinal)
-        .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+      List<StatementSyntax> Statements(string code) => code.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
         .Select(s => ParseStatement(s + ";")).Select(s => s.WithLeadingTrivia(statement.GetLeadingTrivia())).ToList();
     }
 
@@ -213,9 +358,15 @@ internal static partial class WinFormsLegacy {
       var source = Source(kind);
       var map = node.Parent is AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression } assignment && assignment.Left == node
         ? Mapping.FindEvent(source, name)
-        : Mapping.FindProperty(source, name) ?? Mapping.FindEvent(source, name);
+        : node.Parent is InvocationExpressionSyntax invocation && invocation.Expression == node
+          ? Mapping.FindMethod(source, name)
+          : Mapping.FindProperty(source, name) ?? Mapping.FindEvent(source, name);
       if (map is null && node.Parent is MemberAccessExpressionSyntax { Parent: InvocationExpressionSyntax } call && call.Expression == node)
         map = Mapping.FindMethod(source, name + "." + call.Name.Identifier.ValueText);
+      if (map is { Kind: WinFormsMemberKind.Compat }) {
+        this.UsesCompat = true;
+        this.Record(node, $"{source}.{name}", $"Served by {WinFormsMapping.CompatPackage}. {map.Note}".TrimEnd());
+      }
       if (map?.Target is not { } target)
         return name switch {
           "MenuItems" => kind == Kind.MenuItem ? "DropDownItems" : "Items",

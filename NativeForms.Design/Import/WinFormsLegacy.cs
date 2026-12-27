@@ -64,6 +64,11 @@ internal static partial class WinFormsLegacy {
     ["StatusBarPanelClickEventArgs"] = "ToolStripItemClickedEventArgs", ["StatusBarPanelClickEventHandler"] = "ToolStripItemClickedEventHandler",
     ["Shortcut"] = "Keys",
     ["NavigateEventArgs"] = "System.EventArgs",
+    // MenuStrip, ContextMenuStrip and ToolStripMenuItem share no base: a variable typed Menu holds any of them.
+    ["Menu"] = "System.Object",
+    ["Menu.MenuItemCollection"] = "ToolStripItemCollection",
+    ["ToolBar.ToolBarButtonCollection"] = "ToolStripItemCollection",
+    ["StatusBar.StatusBarPanelCollection"] = "ToolStripItemCollection",
   };
 
   private static readonly Regex Legacy = new(
@@ -79,10 +84,14 @@ internal static partial class WinFormsLegacy {
     _ => kind.ToString(),
   };
 
-  /// <summary>Converts every file that uses a removed control, in place.</summary>
-  internal static void Apply(Dictionary<string, string> files, MigrationReport report, CancellationToken token) {
+  /// <summary>
+  /// Converts every file that uses a removed control, in place; returns the files that keep a member the
+  /// compatibility package serves (<see cref="WinFormsMemberKind.Compat"/>), which need its namespace.
+  /// </summary>
+  internal static IReadOnlySet<string> Apply(Dictionary<string, string> files, MigrationReport report, CancellationToken token) {
+    var compat = new HashSet<string>(ProjectImporter.Paths);
     if (!files.Values.Any(Legacy.IsMatch))
-      return;
+      return compat;
 
     var trees = files.Where(f => f.Key.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
       .Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: token)).ToList();
@@ -93,10 +102,14 @@ internal static partial class WinFormsLegacy {
       if (!Legacy.IsMatch(before) && !project.Holds(tree))
         continue;
 
-      var text = new Rewriter(project, tree).Visit(tree.GetRoot(token))!.ToFullString();
+      var rewriter = new Rewriter(project, tree);
+      var text = rewriter.Visit(tree.GetRoot(token))!.ToFullString();
       if (text != before)
         files[tree.FilePath] = text.ReplaceLineEndings(before.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n");
+      if (rewriter.UsesCompat)
+        compat.Add(tree.FilePath);
     }
+    return compat;
   }
 
   #region The project model
@@ -172,8 +185,11 @@ internal static partial class WinFormsLegacy {
       switch (type) {
         case QualifiedNameSyntax or AliasQualifiedNameSyntax or MemberAccessExpressionSyntax:
           var written = type.ToString().Replace("global::", "", StringComparison.Ordinal);
+          // A nested collection (Menu.MenuItemCollection), qualified or under the namespace's using.
+          if (Successors.ContainsKey(written) && written.Contains('.', StringComparison.Ordinal) && usesForms && !this.Declared.Contains(written[..written.IndexOf('.')]))
+            return written;
           return written.StartsWith(Forms, StringComparison.Ordinal) && written[Forms.Length..] is var rest
-            && !rest.Contains('.', StringComparison.Ordinal) && (Successors.ContainsKey(rest) || Kinds.ContainsKey(rest)) ? rest : null;
+            && (!rest.Contains('.', StringComparison.Ordinal) || type is not MemberAccessExpressionSyntax) && (Successors.ContainsKey(rest) || Kinds.ContainsKey(rest)) ? rest : null;
         case IdentifierNameSyntax identifier:
           var name = identifier.Identifier.ValueText;
           return usesForms && (Successors.ContainsKey(name) || Kinds.ContainsKey(name)) && !this.Declared.Contains(name) ? name : null;

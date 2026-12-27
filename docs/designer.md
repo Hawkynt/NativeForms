@@ -2222,9 +2222,18 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   separators share a `CheckedGroup`, so checking one unchecks the others. `Popup` becomes `DropDownOpening` or
   `Opening`, and `Control.ContextMenu` becomes `ContextMenuStrip`. The constructors (`new MenuItem(text, onClick,
   shortcut)`, `new MenuItem(text, items)`, `new ContextMenu(items)`) and `MenuItems.Add(text)` convert too.
-  The following stay under `#if WINFORMS_ORIGINAL` with a report entry: `DefaultItem` in bold (waits on
-  `ToolStripItem.Font`, #552), `MdiList` (waits on MDI, #550), `MergeType`/`MergeOrder` (wait on the merge
-  engine, #552), owner draw, and `Select`.
+  `MdiList` makes the item the strip's `MdiWindowListItem`, `MergeType` and `MergeOrder` become `MergeAction`
+  and `MergeIndex` (`MenuMerge` values to `MergeAction` ones), `GetForm` becomes `FindForm`, and `Parent` reads
+  the owner item or strip. `MenuItems[i]` reads the `ToolStripMenuItem` it holds, a `foreach` over `MenuItems`
+  skips the separators, and a variable typed `Menu` becomes `object`, as the three successors share no base.
+  Overrides in a class deriving from a removed menu move to the successor's hooks: `OnPopup` to
+  `OnDropDownOpening` or `OnOpening`, `OnCollapse` to `OnClosed` or `OnMenuDeactivate` (#762). The
+  compatibility package (`Hawkynt.NativeForms.WinForms`) serves the rest under their own names: `IsParent`,
+  `Mnemonic`, `DefaultItem` (the bold menu font), `MdiList` and `MdiListItem`, `GetMainMenu`, `GetContextMenu`,
+  `CloneMenu`, `MergeMenu` and `FindMergePosition` with the .NET Framework's merge rules, and a context menu's
+  `Name`. The following stay under `#if WINFORMS_ORIGINAL` with a report entry: owner draw, `Select` and
+  `PerformSelect` (drop-down menus report no highlight), `BarBreak`/`Break` (drop-downs have one column), and a
+  context menu's `RightToLeft`.
 - **`ToolBar` and `ToolBarButton`** become a `ToolStrip` docked at the top. Each button style gets its own
   item: `PushButton` a `ToolStripButton`, `ToggleButton` one with `CheckOnClick`, and `Separator` a
   `ToolStripSeparator`. `DropDownButton` becomes a `ToolStripSplitButton` with `DropDownArrows`, or a

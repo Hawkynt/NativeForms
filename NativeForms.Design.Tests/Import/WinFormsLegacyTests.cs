@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Design.Tests;
 
 /// <summary>#468: the controls .NET removed (MainMenu, ContextMenu, ToolBar, StatusBar, DataGrid), converted onto their successors.</summary>
 [TestFixture]
-internal sealed class WinFormsLegacyTests : ImportFixture {
+internal sealed partial class WinFormsLegacyTests : ImportFixture {
   private const string MenuDesigner = """
     namespace Store;
     partial class Shop {

@@ -32,6 +32,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       _dispose = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(DisposeOverride);
       _imports.Add(Toolkit);
     }
+    if (this.LegacyCompat) {
+      _imports.Add(WinFormsMapping.CompatNamespace);
+      this.UsesCompat = true;
+    }
     var rewritten = (CompilationUnitSyntax)this.Visit(root)!;
     foreach (var name in _imports.Order(StringComparer.Ordinal))
       if (!rewritten.Usings.Any(u => u.Alias is null && u.Name?.ToString() == name)) {
@@ -118,6 +122,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   internal static string? FormsTarget(WinFormsMapping mapping, string type) {
     // A nested type (LinkLabel.Link) keeps its path under the mapped outer type.
     var relative = type[(Forms.Length + 1)..];
+    // The item collections of the removed menus, tool bar and status bar are the tool strip items they become (#762).
+    if (relative is "Menu.MenuItemCollection" or "ToolBar.ToolBarButtonCollection" or "StatusBar.StatusBarPanelCollection")
+      return Toolkit + ".ToolStripItemCollection";
     if (relative.IndexOf('.') is var dot and > 0 && mapping.FindType(Forms + "." + relative[..dot]) is { Target: [var first, ..] } outer && char.IsLetter(first))
       return Toolkit + "." + outer.Target + relative[dot..];
     // The toolkit keeps a list item's cell types nested as WinForms does (ListViewItem.ListViewSubItem, #765).

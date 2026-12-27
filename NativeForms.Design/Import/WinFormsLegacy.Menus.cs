@@ -102,6 +102,16 @@ internal static partial class WinFormsLegacy {
           this.Record(statement, field, "A MenuItem with the Text \"-\" is a ToolStripSeparator.");
         return [];
       }
+      if (member == "MdiList") {
+        var root = field;
+        while (model.OwnerOf(root) is { } owner)
+          root = owner;
+        if (Flag(value) == true && model.KindOfField(root) == Kind.MainMenu) {
+          this.Record(statement, $"{field}.MdiList", $"The item lists the MDI children: it is the MdiWindowListItem of {root}.");
+          return [$"this.{root}.MdiWindowListItem = this.{field};"];
+        }
+        return Flag(value) == false ? [] : null;
+      }
       if (member == "RadioCheck") {
         if (Flag(value) == true && model.Groups.TryGetValue(field, out var group)) {
           this.Record(statement, $"{field}.RadioCheck", $"Shown with a bullet in the CheckedGroup \"{group}\" of the items between the same separators; checking one unchecks the others.");
@@ -171,7 +181,8 @@ internal static partial class WinFormsLegacy {
         var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
         var arguments = visited.ArgumentList.Arguments;
         var item = this.Modern(ParseTypeName("MenuItem"), "ToolStripMenuItem");
-        if (add.Name.Identifier.ValueText == "Add" && node.ArgumentList.Arguments is [{ } first, ..] && Text(first.Expression) is not null || node.ArgumentList.Arguments is [{ Expression: InterpolatedStringExpressionSyntax }, ..]) {
+        if (add.Name.Identifier.ValueText == "Add" && node.ArgumentList.Arguments is [{ } first, ..] && Text(first.Expression) is not null || node.ArgumentList.Arguments is [{ Expression: InterpolatedStringExpressionSyntax }, ..]
+            || add.Name.Identifier.ValueText == "Add" && node.ArgumentList.Arguments is [_, { Expression: var items }] && Elements(items) is not null) {
           this.Record(node, "MenuItems.Add(text)", "Adds a ToolStripMenuItem.");
           var created = arguments.Count == 1 && Text(node.ArgumentList.Arguments[0].Expression) == "-"
             ? $"new {this.Modern(ParseTypeName("MenuItem"), "ToolStripSeparator")}()"
