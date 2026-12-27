@@ -1197,6 +1197,9 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Out of scope for the import, with the reason in `docs/winforms-api-coverage.md` (#766):
         `CreateRichEditOleCallback`, `OnImeChange`, `DrawToBitmap`, `RichTextBoxSelectionAttribute`,
         `RichTextBoxWordPunctuations`, `ImeContext`, `ImeModeConversion`
+  - [x] `CanPaste(format)` (#766): whether `Paste()` puts something in for a format name — the text formats
+        (`Text`, `UnicodeText`, `Rtf`) while the clipboard holds text, never in a read-only box; the WinForms
+        `DataFormats.Format` argument (`DataFormats.GetFormat`) waits for the data-object members of #764
 
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,
