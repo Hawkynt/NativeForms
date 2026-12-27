@@ -140,6 +140,26 @@ public class ToolStrip : ToolStripBase {
 
   /// <summary>Whether the items run down a column rather than along a row, by <see cref="ToolStripBase.LayoutStyle"/>
   /// (and, for <see cref="ToolStripLayoutStyle.StackWithOverflow"/>, by docking left or right).</summary>
+  /// <summary>Which way the grip runs: across a horizontal strip (vertical dots), along a vertical one.</summary>
+  public ToolStripGripDisplayStyle GripDisplayStyle => this.IsVertical ? ToolStripGripDisplayStyle.Horizontal : ToolStripGripDisplayStyle.Vertical;
+
+  /// <summary>Whether the user is dragging an item to reorder it right now.</summary>
+  public bool IsCurrentlyDragging => _dragging;
+
+  /// <summary>The items the last layout put on the strip itself, in order; the overflowed and hidden ones are not among them.</summary>
+  public IReadOnlyList<ToolStripItem> DisplayedItems {
+    get {
+      this.EnsureLayout();
+      var shown = new List<ToolStripItem>();
+      var placements = _placements!;
+      for (var i = 0; i < placements.Length; ++i)
+        if (placements[i] == ToolStripItemPlacement.Main)
+          shown.Add(this.Items[i]);
+
+      return shown;
+    }
+  }
+
   public bool IsVertical => this.LayoutStyle switch {
     ToolStripLayoutStyle.VerticalStackWithOverflow or ToolStripLayoutStyle.Table => true,
     ToolStripLayoutStyle.StackWithOverflow => this.Dock is DockStyle.Left or DockStyle.Right,

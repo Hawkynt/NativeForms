@@ -33,8 +33,6 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
   /// <summary>The default <see cref="ImageScalingSize"/>, as in Windows Forms.</summary>
   internal static readonly Size DefaultImageScalingSize = new(16, 16);
 
-  /// <summary>The default <see cref="GripMargin"/>, as in Windows Forms.</summary>
-  internal static readonly Padding DefaultGripMargin = new(2);
 
   /// <summary>The strip-wide settings nobody changed yet, made on the first change.</summary>
   private sealed class StripSettings {
@@ -42,7 +40,7 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
     public bool AllowItemReorder;
     public bool? CanOverflow;
     public ToolStripGripStyle? GripStyle;
-    public Padding GripMargin = DefaultGripMargin;
+    public Padding? GripMargin;
     public Size ImageScalingSize = DefaultImageScalingSize;
     public ToolStripLayoutStyle? LayoutStyle;
     public ToolStripRenderMode RenderMode = ToolStripRenderMode.ManagerRenderMode;
@@ -128,9 +126,12 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
     }
   }
 
-  /// <summary>The space around the grip. Defaults to 2 pixels on every side.</summary>
+  /// <summary>The <see cref="GripMargin"/> a strip has until one is set: 2 pixels on every side, as in Windows Forms.</summary>
+  protected virtual Padding DefaultGripMargin => new(2);
+
+  /// <summary>The space around the grip. Defaults to <see cref="DefaultGripMargin"/>.</summary>
   public Padding GripMargin {
-    get => _settings?.GripMargin ?? DefaultGripMargin;
+    get => _settings?.GripMargin ?? this.DefaultGripMargin;
     set {
       if (value == this.GripMargin)
         return;
@@ -284,6 +285,55 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
   List<ToolStripManager.MergeRecord>? IToolStrip.MergeHistory {
     get => _settings?.MergeHistory;
     set => this.Settings.MergeHistory = value;
+  }
+
+  /// <summary>Whether this is a drop-down; a strip is not (a <see cref="ToolStripDropDown"/> is no strip here).</summary>
+  public bool IsDropDown => false;
+
+  /// <summary>The item whose slot on the strip holds (<paramref name="x"/>, <paramref name="y"/>), in the
+  /// strip's coordinates, or <see langword="null"/> for none.</summary>
+  public ToolStripItem? GetItemAt(int x, int y) {
+    var items = this.Items;
+    for (var i = 0; i < items.Count; ++i)
+      if (items[i] is { Available: true } item && this.ItemBounds(item).Contains(x, y))
+        return item;
+
+    return null;
+  }
+
+  /// <summary>The item whose slot holds <paramref name="point"/> (strip coordinates), or <see langword="null"/>.</summary>
+  public ToolStripItem? GetItemAt(Point point) => this.GetItemAt(point.X, point.Y);
+
+  /// <summary>
+  /// The item the keyboard moves to from <paramref name="start"/>: the next one for
+  /// <see cref="ArrowDirection.Right"/> and <see cref="ArrowDirection.Down"/>, the previous one for
+  /// <see cref="ArrowDirection.Left"/> and <see cref="ArrowDirection.Up"/>, wrapping around and skipping
+  /// separators and items that are not available. A <see langword="null"/> start begins at the near end;
+  /// <see langword="null"/> when no item qualifies.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="direction"/> is not an <see cref="ArrowDirection"/> member.</exception>
+  public virtual ToolStripItem? GetNextItem(ToolStripItem? start, ArrowDirection direction) {
+    var step = direction switch {
+      ArrowDirection.Right or ArrowDirection.Down => 1,
+      ArrowDirection.Left or ArrowDirection.Up => -1,
+      _ => throw new ArgumentOutOfRangeException(nameof(direction), direction, "Not an ArrowDirection value."),
+    };
+    var items = this.Items;
+    var count = items.Count;
+    if (count == 0)
+      return null;
+
+    var from = start is null ? -1 : items.IndexOf(start);
+    if (from < 0)
+      from = step > 0 ? -1 : count;
+
+    for (var n = 1; n <= count; ++n) {
+      var item = items[(((from + (n * step)) % count) + count) % count];
+      if (item.Available && item is not ToolStripSeparator)
+        return item;
+    }
+
+    return null;
   }
 
   // --- Events ----------------------------------------------------------------------------------
