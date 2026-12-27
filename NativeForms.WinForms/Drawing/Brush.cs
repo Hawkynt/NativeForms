@@ -63,6 +63,8 @@ public sealed class SolidBrush(Color color) : Brush {
 /// </remarks>
 public sealed class LinearGradientBrush : Brush {
   private Blend? _blend;
+  private Affine _transform = Affine.Identity;
+  private WrapMode _wrapMode;
   /// <summary>A gradient across <paramref name="rect"/> in the direction <paramref name="mode"/> names.</summary>
   public LinearGradientBrush(RectangleF rect, Color color1, Color color2, LinearGradientMode mode)
     : this(rect, color1, color2, mode switch {
@@ -140,10 +142,45 @@ public sealed class LinearGradientBrush : Brush {
 
   internal override Color Solid => Mix(this.LinearColors[0], this.LinearColors[^1], 0.5f);
 
-  internal override bool IsPattern => _blend is not null || this.InterpolationColors is { Colors.Length: >= 2 };
+  /// <summary>How the gradient repeats beyond its rectangle: tiled by default, mirrored every other time for <c>TileFlipX</c> and <c>TileFlipXY</c>.</summary>
+  /// <exception cref="ArgumentException"><see cref="WrapMode.Clamp"/>, which a GDI+ linear gradient refuses.</exception>
+  public WrapMode WrapMode {
+    get => _wrapMode;
+    set {
+      if (value is < WrapMode.Tile or >= WrapMode.Clamp)
+        throw new ArgumentException("A linear gradient tiles; it cannot be clamped.", nameof(value));
+      _wrapMode = value;
+    }
+  }
+
+  /// <summary>A copy of the transform from the brush's coordinates to the world; setting it copies the matrix in.</summary>
+  public Matrix Transform {
+    get => new(_transform);
+    set => _transform = (value ?? throw new ArgumentNullException(nameof(value))).Value;
+  }
+
+  /// <summary>Combines the transform with <paramref name="matrix"/>.</summary>
+  public void MultiplyTransform(Matrix matrix, MatrixOrder order = MatrixOrder.Prepend) {
+    ArgumentNullException.ThrowIfNull(matrix);
+    _transform = _transform.Combine(matrix.Value, order);
+  }
+
+  /// <summary>Resets the transform.</summary>
+  public void ResetTransform() => _transform = Affine.Identity;
+
+  /// <summary>Adds a clockwise rotation.</summary>
+  public void RotateTransform(float angle, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Rotation(angle), order);
+
+  /// <summary>Adds a scale.</summary>
+  public void ScaleTransform(float sx, float sy, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Scaling(sx, sy), order);
+
+  /// <summary>Adds a translation.</summary>
+  public void TranslateTransform(float dx, float dy, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Translation(dx, dy), order);
+
+  internal override bool IsPattern => _blend is not null || this.InterpolationColors is { Colors.Length: >= 2 } || !_transform.IsIdentity || _wrapMode != WrapMode.Tile;
 
   internal override void FillPattern(Graphics graphics, ReadOnlySpan<Point> device, ReadOnlySpan<int> lengths, Hawkynt.NativeForms.Drawing.FillMode mode) {
-    if (device.IsEmpty || graphics.WorldTransform.Inverse() is not { } toBrush)
+    if (device.IsEmpty || _transform.Then(graphics.WorldTransform).Inverse() is not { } toBrush)
       return;
 
     var box = PathGradientBrush.Bounds(device);
@@ -160,13 +197,14 @@ public sealed class LinearGradientBrush : Brush {
     var span = MathF.Max(MathF.Max(a, b), MathF.Max(c, d)) - from;
     var (start, end) = (this.LinearColors[0].ToArgb(), this.LinearColors[^1].ToArgb());
     var (blend, colors) = (_blend, this.InterpolationColors);
+    var mirrored = _wrapMode is WrapMode.TileFlipX or WrapMode.TileFlipXY;
 
     var pixels = System.Buffers.ArrayPool<int>.Shared.Rent(box.Width * box.Height);
     try {
       for (var y = 0; y < box.Height; ++y)
         for (var x = 0; x < box.Width; ++x) {
           var p = toBrush.Apply(box.X + x + 0.5f, box.Y + y + 0.5f);
-          var t = span > 0 ? Math.Clamp(((p.X * dx) + (p.Y * dy) - from) / span, 0, 1) : 0;
+          var t = span > 0 ? Wrap(((p.X * dx) + (p.Y * dy) - from) / span, mirrored) : 0;
           pixels[(y * box.Width) + x] = GradientRamp.ColorAt(blend, colors, t, start, end);
         }
 
@@ -175,6 +213,13 @@ public sealed class LinearGradientBrush : Brush {
     } finally {
       System.Buffers.ArrayPool<int>.Shared.Return(pixels);
     }
+  }
+
+  /// <summary>The position <paramref name="t"/> brought into one repeat of the gradient, every other repeat mirrored when <paramref name="mirrored"/>.</summary>
+  private static float Wrap(float t, bool mirrored) {
+    var repeat = MathF.Floor(t);
+    var within = t - repeat;
+    return mirrored && ((long)repeat & 1) != 0 ? 1 - within : within;
   }
 
   /// <summary>
@@ -204,6 +249,8 @@ public sealed class LinearGradientBrush : Brush {
   /// <inheritdoc/>
   public override object Clone() => new LinearGradientBrush(this.Rectangle, this.LinearColors[0], this.LinearColors[^1], this.Angle) {
     GammaCorrection = this.GammaCorrection,
+    _transform = _transform,
+    _wrapMode = _wrapMode,
     _blend = _blend is null ? null : new() { Factors = [.. _blend.Factors], Positions = [.. _blend.Positions] },
     InterpolationColors = this.InterpolationColors is { } colors ? new() { Colors = [.. colors.Colors], Positions = [.. colors.Positions] } : null,
   };
