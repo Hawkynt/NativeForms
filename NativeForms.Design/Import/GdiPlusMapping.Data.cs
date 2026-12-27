@@ -886,5 +886,68 @@ public sealed partial class GdiPlusMapping {
     new("System.Windows.Forms.ScrollButton", "Hawkynt.NativeForms.WinForms.Drawing.ScrollButton", "shapes") {
       AllMembers = true,
     },
+    new("System.Windows.Forms.ButtonRenderer", "Hawkynt.NativeForms.WinForms.Drawing.ButtonRenderer", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.CheckBoxRenderer", "Hawkynt.NativeForms.WinForms.Drawing.CheckBoxRenderer", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.RadioButtonRenderer", "Hawkynt.NativeForms.WinForms.Drawing.RadioButtonRenderer", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.GroupBoxRenderer", "Hawkynt.NativeForms.WinForms.Drawing.GroupBoxRenderer", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.TextBoxRenderer", "Hawkynt.NativeForms.WinForms.Drawing.TextBoxRenderer", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.ComboBoxRenderer", "Hawkynt.NativeForms.WinForms.Drawing.ComboBoxRenderer", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.ProgressBarRenderer", "Hawkynt.NativeForms.WinForms.Drawing.ProgressBarRenderer", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.ScrollBarRenderer", "Hawkynt.NativeForms.WinForms.Drawing.ScrollBarRenderer", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.TabRenderer", "Hawkynt.NativeForms.WinForms.Drawing.TabRenderer", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.TrackBarRenderer", "Hawkynt.NativeForms.WinForms.Drawing.TrackBarRenderer", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.PushButtonState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.PushButtonState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.CheckBoxState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.CheckBoxState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.RadioButtonState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.RadioButtonState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.GroupBoxState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.GroupBoxState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.TextBoxState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextBoxState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.ComboBoxState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ComboBoxState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.ScrollBarArrowButtonState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ScrollBarArrowButtonState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.ScrollBarState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ScrollBarState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.ScrollBarSizeBoxState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ScrollBarSizeBoxState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.TabItemState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TabItemState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.TrackBarThumbState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TrackBarThumbState", "visual styles") {
+      AllMembers = true,
+    },
   ];
 }

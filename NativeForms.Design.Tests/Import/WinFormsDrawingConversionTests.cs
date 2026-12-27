@@ -673,6 +673,52 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_TheControlRenderers_Then_TheyConvertToTheDrawingShimAndBuild() {
+    const string owner = """
+      using System.Drawing;
+      using System.Windows.Forms;
+      using System.Windows.Forms.VisualStyles;
+      namespace Store;
+      public partial class Sketch : Form {
+        public string Probe() {
+          return ButtonRenderer.RenderMatchingApplicationState + "|" + TextBoxRenderer.IsSupported + "|" + ProgressBarRenderer.ChunkThickness + "|" + ScrollBarRenderer.IsSupported;
+        }
+        private void Draw(object sender, PaintEventArgs e) {
+          var g = e.Graphics;
+          ButtonRenderer.DrawButton(g, new Rectangle(0, 0, 80, 24), "OK", Font, true, PushButtonState.Default);
+          CheckBoxRenderer.DrawCheckBox(g, new Point(2, 30), new Rectangle(20, 30, 60, 16), "Check", Font, false, CheckBoxState.MixedHot);
+          RadioButtonRenderer.DrawRadioButton(g, new Point(2, 50), RadioButtonState.CheckedNormal);
+          GroupBoxRenderer.DrawGroupBox(g, new Rectangle(0, 70, 100, 40), "Group", Font, GroupBoxState.Normal);
+          TextBoxRenderer.DrawTextBox(g, new Rectangle(0, 120, 100, 20), "Text", Font, TextBoxState.Readonly);
+          ComboBoxRenderer.DrawTextBox(g, new Rectangle(0, 150, 100, 20), ComboBoxState.Focused);
+          ComboBoxRenderer.DrawDropDownButton(g, new Rectangle(80, 150, 20, 20), ComboBoxState.Hot);
+          ProgressBarRenderer.DrawHorizontalBar(g, new Rectangle(0, 180, 100, 12));
+          ProgressBarRenderer.DrawHorizontalChunks(g, new Rectangle(1, 181, 40, 10));
+          ScrollBarRenderer.DrawArrowButton(g, new Rectangle(0, 200, 16, 16), ScrollBarArrowButtonState.LeftPressed);
+          ScrollBarRenderer.DrawSizeBox(g, new Rectangle(0, 220, 16, 16), ScrollBarSizeBoxState.RightAlign);
+          TabRenderer.DrawTabItem(g, new Rectangle(0, 240, 60, 20), "Tab", Font, TabItemState.Selected);
+          TabRenderer.DrawTabPage(g, new Rectangle(0, 260, 100, 40));
+          TrackBarRenderer.DrawHorizontalTrack(g, new Rectangle(0, 310, 100, 4));
+          TrackBarRenderer.DrawBottomPointingThumb(g, new Rectangle(10, 300, 11, 21), TrackBarThumbState.Hot);
+          TrackBarRenderer.DrawHorizontalTicks(g, new Rectangle(0, 325, 100, 4), 5, EdgeStyle.Etched);
+        }
+      }
+      """;
+    var result = Convert(owner, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.ButtonRenderer.DrawButton("), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.PushButtonState.Default"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(form.GetType().GetMethod("Probe")!.Invoke(form, []), Is.EqualTo("True|True|8|True"));
+    });
+  }
+
+  [Test]
   public void Given_TheUxThemeHandleOfARenderer_Then_TheMethodIsKeptAndTheHandleNamed() {
     const string handle = """
       using System;

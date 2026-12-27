@@ -106,6 +106,10 @@ public sealed partial class GdiPlusMapping {
       || fullName is "System.Windows.Forms.TextRenderer" or "System.Windows.Forms.TextFormatFlags" or "System.Windows.Forms.ControlPaint"
         or "System.Windows.Forms.ButtonState" or "System.Windows.Forms.ButtonBorderStyle"
         or "System.Windows.Forms.CaptionButton" or "System.Windows.Forms.MenuGlyph" or "System.Windows.Forms.ScrollButton"
+        or "System.Windows.Forms.ButtonRenderer" or "System.Windows.Forms.CheckBoxRenderer" or "System.Windows.Forms.RadioButtonRenderer"
+        or "System.Windows.Forms.GroupBoxRenderer" or "System.Windows.Forms.TextBoxRenderer" or "System.Windows.Forms.ComboBoxRenderer"
+        or "System.Windows.Forms.ProgressBarRenderer" or "System.Windows.Forms.ScrollBarRenderer" or "System.Windows.Forms.TabRenderer"
+        or "System.Windows.Forms.TrackBarRenderer"
       || fullName.StartsWith("System.Windows.Forms.VisualStyles.", StringComparison.Ordinal);
   }
 }

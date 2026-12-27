@@ -74,6 +74,32 @@ internal static class VisualStyleParts {
     _ => ThemePartState.Normal,
   };
 
+  /// <summary>The theme converted code draws in: the application's, else the platform's.</summary>
+  public static ITheme Theme => Application.Theme ?? Application.SystemTheme;
+
+  /// <summary>Draws the element of this class, part and state into <paramref name="bounds"/> when it is a <see cref="ThemePart"/>.</summary>
+  public static void Draw(Graphics g, string className, int part, int state, System.Drawing.Rectangle bounds) {
+    ArgumentNullException.ThrowIfNull(g);
+    if (Resolve(className, part, state, out var themePart, out var partState) == ElementKind.Part)
+      g.Surface.Draw(Theme, themePart, partState, g.DeviceRect(bounds));
+  }
+
+  /// <summary>A part's own size: a glyph's, an arrow's or a thumb's, or nothing for a part that takes the size it is given.</summary>
+  public static System.Drawing.Size? TrueSize(ThemePart part) {
+    var theme = Theme;
+    return part switch {
+      ThemePart.CheckBox or ThemePart.RadioButton => new(theme.CheckBoxSize, theme.CheckBoxSize),
+      ThemePart.TreeGlyphCollapsed or ThemePart.TreeGlyphExpanded => new(9, 9),
+      ThemePart.ScrollBarArrowUp or ThemePart.ScrollBarArrowDown or ThemePart.ScrollBarArrowLeft or ThemePart.ScrollBarArrowRight
+          or ThemePart.ScrollBarSizeBox or ThemePart.ComboDropDownButton => new(theme.ScrollBarSize, theme.ScrollBarSize),
+      ThemePart.SpinUp or ThemePart.SpinDown => new(theme.ScrollBarSize, theme.ScrollBarSize / 2),
+      ThemePart.ScrollBarGripperHorizontal or ThemePart.ScrollBarGripperVertical => new(8, 8),
+      ThemePart.TrackBarThumbHorizontal or ThemePart.TrackBarThumbUp or ThemePart.TrackBarThumbDown => new(11, 21),
+      ThemePart.TrackBarThumbVertical or ThemePart.TrackBarThumbLeft or ThemePart.TrackBarThumbRight => new(21, 11),
+      _ => null,
+    };
+  }
+
   /// <summary>What the element draws as, and the theme part and state where that is a part.</summary>
   public static ElementKind Resolve(string className, int part, int state, out ThemePart themePart, out ThemePartState partState) {
     themePart = default;
