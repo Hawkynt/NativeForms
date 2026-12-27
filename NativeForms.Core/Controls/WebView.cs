@@ -73,6 +73,7 @@ public class WebView : OwnerDrawnControl {
   private Restrictions _restrictions;
   private double _zoom = 1.0;
   private List<ScriptRequest>? _scripts;
+  private (byte[]? PostData, string? Headers)? _request;
 
   /// <summary>
   /// Whether a browser engine can be hosted: the running (or else the registered) backend has an engine and
@@ -272,6 +273,7 @@ public class WebView : OwnerDrawnControl {
     this.ThrowIfDisposed();
     Validate(url);
     _html = null;
+    _request = null;
     if (_web is { } web) {
       _hostNavigation = _busy = true;
       web.Navigate(url);
@@ -287,6 +289,44 @@ public class WebView : OwnerDrawnControl {
     this.OnNavigationFailed(new(url, WebViewError.EngineUnavailable));
   }
 
+  /// <summary>
+  /// Loads <paramref name="url"/>, an absolute http, https or file address, with a request of the caller's: a POST of
+  /// <paramref name="postData"/> when it is not <see langword="null"/>, else a GET, carrying
+  /// <paramref name="additionalHeaders"/> — <c>Name: value</c> lines separated by CR LF, as in an HTTP request — when
+  /// it is not <see langword="null"/>. Without either it is <see cref="Navigate(string)"/>.
+  /// </summary>
+  /// <remarks>
+  /// WebView2 and WKWebView send the request as it is. WebKitGTK has no way to give a navigation a body: there the
+  /// body is posted as the fields of a form (<c>application/x-www-form-urlencoded</c>, the form encoding Windows Forms
+  /// applications post), and the headers go along with a GET only.
+  /// </remarks>
+  /// <exception cref="ArgumentException">The address is empty, relative, or of another scheme.</exception>
+  /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
+  public void Navigate(string url, byte[]? postData, string? additionalHeaders) {
+    if (postData is null && string.IsNullOrEmpty(additionalHeaders)) {
+      this.Navigate(url);
+      return;
+    }
+
+    this.ThrowIfDisposed();
+    Validate(url);
+    _html = null;
+    if (_web is { } web) {
+      _request = null;
+      _hostNavigation = _busy = true;
+      web.Navigate(url, postData, additionalHeaders);
+      return;
+    }
+
+    _url = url;
+    _request = new(postData, additionalHeaders);
+    if (!this.IsRealized)
+      return;
+
+    this.Invalidate();
+    this.OnNavigationFailed(new(url, WebViewError.EngineUnavailable));
+  }
+
   /// <summary>Shows a document built from <paramref name="html"/>.</summary>
   /// <exception cref="ArgumentNullException"><paramref name="html"/> is <see langword="null"/>.</exception>
   /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
@@ -294,6 +334,7 @@ public class WebView : OwnerDrawnControl {
     this.ThrowIfDisposed();
     ArgumentNullException.ThrowIfNull(html);
     _html = html;
+    _request = null;
     if (_web is { } web) {
       _hostNavigation = _busy = true;
       web.NavigateToString(html);
@@ -625,8 +666,11 @@ public class WebView : OwnerDrawnControl {
       _hostNavigation = _html is not null || _url is not null;
       if (_html is { } html)
         web.NavigateToString(html);
-      else if (_url is { } url)
-        web.Navigate(url);
+      else if (_url is { } url && _request is { } request)
+        web.Navigate(url, request.PostData, request.Headers);
+      else if (_url is { } plain)
+        web.Navigate(plain);
+      _request = null;
 
       if (_scripts is { } scripts)
         foreach (var request in scripts.ToArray())

@@ -28,6 +28,8 @@ internal static unsafe partial class NativeMethods {
   internal static readonly Guid IID_ICoreWebView2_4 = new("20d02d59-6df2-42dc-bd06-f98a694b1302");
   internal static readonly Guid IID_ICoreWebView2_16 = new("0eb34dc9-9f91-41e1-8639-95cd5943906b");
   internal static readonly Guid IID_ICoreWebView2_21 = new("c4980dea-587b-43b9-8143-3ef3bf552d95");
+  internal static readonly Guid IID_ICoreWebView2_2 = new("9e8f0cf8-e670-4b5e-b2bc-73e061e3184c");
+  internal static readonly Guid IID_ICoreWebView2Environment2 = new("41f3632b-5ef4-404f-ad82-2d606c5a9a21");
 
   // --- ICoreWebView2Environment ---
   internal const int WV2_Environment_CreateCoreWebView2Controller = 3;
@@ -62,6 +64,12 @@ internal static unsafe partial class NativeMethods {
   internal const int WV2_add_DocumentTitleChanged = 46;
   internal const int WV2_remove_DocumentTitleChanged = 47;
   internal const int WV2_get_DocumentTitle = 48;
+
+  // --- ICoreWebView2_2 (the same vtable, extended) ---
+  internal const int WV2_2_NavigateWithWebResourceRequest = 63;
+
+  // --- ICoreWebView2Environment2 (the environment's vtable, extended) ---
+  internal const int WV2_Environment2_CreateWebResourceRequest = 8;
 
   // --- ICoreWebView2_4 (the same vtable, extended) ---
   internal const int WV2_4_add_DownloadStarting = 75;
@@ -117,6 +125,22 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary>Reads the 32-bit registry view, where EdgeUpdate keeps its state on 64-bit Windows.</summary>
   internal const uint RRF_SUBKEY_WOW6432KEY = 0x00020000;
+
+  /// <summary>An <c>IStream</c> over a copy of <paramref name="size"/> bytes; released by the caller.</summary>
+  [LibraryImport("shlwapi.dll")]
+  internal static partial nint SHCreateMemStream(byte* data, uint size);
+
+  /// <summary>
+  /// <c>ICoreWebView2Environment2::CreateWebResourceRequest(uri, method, postData, headers, out request)</c>: the
+  /// request, owned by the caller, or zero.
+  /// </summary>
+  internal static nint ComCreateWebResourceRequest(nint environment2, string uri, string method, nint postData, string headers) {
+    nint request = 0;
+    fixed (char* u = uri, m = method, h = headers) {
+      var hr = ((delegate* unmanaged<nint, char*, char*, nint, char*, nint*, int>)Slot(environment2, WV2_Environment2_CreateWebResourceRequest))(environment2, u, m, postData, h, &request);
+      return hr >= 0 ? request : 0;
+    }
+  }
 
   /// <summary>Reads one registry value; <paramref name="size"/> is in bytes, in and out.</summary>
   [LibraryImport("advapi32.dll", StringMarshalling = StringMarshalling.Utf16)]

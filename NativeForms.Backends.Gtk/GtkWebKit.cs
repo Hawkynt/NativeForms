@@ -89,6 +89,14 @@ internal static unsafe class GtkWebKit {
   internal static delegate* unmanaged[Cdecl]<nint, nint, void> user_content_manager_add_script;
   internal static delegate* unmanaged[Cdecl]<byte*, int, int, nint, nint, nint> user_script_new;
   internal static delegate* unmanaged[Cdecl]<nint, void> user_script_unref;
+  internal static delegate* unmanaged[Cdecl]<byte*, nint> uri_request_new;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> uri_request_get_http_headers;
+  internal static delegate* unmanaged[Cdecl]<nint, nint, void> load_request;
+  internal static delegate* unmanaged[Cdecl]<nint, byte*, byte*, void> soup_message_headers_append;
+
+  /// <summary>Whether a navigation can carry headers of the caller's: a request object, its headers and libsoup's append.</summary>
+  internal static bool CanLoadRequests
+      => uri_request_new != null && uri_request_get_http_headers != null && load_request != null && soup_message_headers_append != null;
 
   /// <summary>Whether document scripts can be installed: the user content manager and user scripts.</summary>
   internal static bool CanSetDocumentScripts
@@ -178,6 +186,17 @@ internal static unsafe class GtkWebKit {
     user_content_manager_add_script = (delegate* unmanaged[Cdecl]<nint, nint, void>)Export("webkit_user_content_manager_add_script");
     user_script_new = (delegate* unmanaged[Cdecl]<byte*, int, int, nint, nint, nint>)Export("webkit_user_script_new");
     user_script_unref = (delegate* unmanaged[Cdecl]<nint, void>)Export("webkit_user_script_unref");
+
+    uri_request_new = (delegate* unmanaged[Cdecl]<byte*, nint>)Export("webkit_uri_request_new");
+    uri_request_get_http_headers = (delegate* unmanaged[Cdecl]<nint, nint>)Export("webkit_uri_request_get_http_headers");
+    load_request = (delegate* unmanaged[Cdecl]<nint, nint, void>)Export("webkit_web_view_load_request");
+
+    // libsoup is WebKit's own dependency too (libsoup 3 behind 4.1, libsoup 2.4 behind 4.0), searched the same way.
+    var append = Export("soup_message_headers_append");
+    if (append == 0
+        && (NativeLibrary.TryLoad("libsoup-3.0.so.0", out var soup) || NativeLibrary.TryLoad("libsoup-2.4.so.1", out soup)))
+      NativeLibrary.TryGetExport(soup, "soup_message_headers_append", out append);
+    soup_message_headers_append = (delegate* unmanaged[Cdecl]<nint, byte*, byte*, void>)append;
 
     // JavaScriptCore is the engine's own dependency; dlsym on WebKit's handle searches it too, but ask it by
     // name when that does not answer.

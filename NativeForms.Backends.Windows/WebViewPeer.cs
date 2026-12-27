@@ -59,6 +59,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   private bool _disposed;
   private string? _pendingUrl;
   private string? _pendingHtml;
+  private (byte[]? PostData, string? Headers)? _pendingRequest;
   private double _zoom = 1.0;
   private List<(string Script, Action<string?, Exception?> Completed)>? _pendingScripts;
   private string _title = string.Empty;
@@ -128,7 +129,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   /// <inheritdoc/>
   public void Navigate(string url) {
     if (_core == 0) {
-      (_pendingUrl, _pendingHtml) = (url, null);
+      (_pendingUrl, _pendingHtml, _pendingRequest) = (url, null, null);
       return;
     }
 
@@ -136,9 +137,46 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   }
 
   /// <inheritdoc/>
+  /// <remarks>
+  /// <c>ICoreWebView2Environment2::CreateWebResourceRequest</c> with the body as an <c>IStream</c>, loaded by
+  /// <c>ICoreWebView2_2::NavigateWithWebResourceRequest</c>; a runtime without either loads the address alone.
+  /// </remarks>
+  public void Navigate(string url, byte[]? postData, string? headers) {
+    if (_core == 0) {
+      (_pendingUrl, _pendingHtml, _pendingRequest) = (url, null, (postData, headers));
+      return;
+    }
+
+    LoadRequest(_core, url, postData, headers);
+  }
+
+  private static void LoadRequest(nint core, string url, byte[]? postData, string? headers) {
+    var environment = Win32WebView2.Environment;
+    nint environment2 = 0, core2 = 0, stream = 0, request = 0;
+    try {
+      if (environment != 0 && NativeMethods.QueryInterface(environment, NativeMethods.IID_ICoreWebView2Environment2, out environment2) >= 0 && environment2 != 0
+          && NativeMethods.QueryInterface(core, NativeMethods.IID_ICoreWebView2_2, out core2) >= 0 && core2 != 0) {
+        if (postData is { Length: > 0 })
+          fixed (byte* body = postData)
+            stream = NativeMethods.SHCreateMemStream(body, (uint)postData.Length);
+
+        request = NativeMethods.ComCreateWebResourceRequest(environment2, url, postData is null ? "GET" : "POST", stream, headers ?? string.Empty);
+        if (request != 0 && NativeMethods.ComCall(core2, NativeMethods.WV2_2_NavigateWithWebResourceRequest, request) >= 0)
+          return;
+      }
+
+      NativeMethods.ComCallString(core, NativeMethods.WV2_Navigate, url);
+    } finally {
+      foreach (var owned in (ReadOnlySpan<nint>)[request, stream, core2, environment2])
+        if (owned != 0)
+          NativeMethods.Release(owned);
+    }
+  }
+
+  /// <inheritdoc/>
   public void NavigateToString(string html) {
     if (_core == 0) {
-      (_pendingUrl, _pendingHtml) = (null, html);
+      (_pendingUrl, _pendingHtml, _pendingRequest) = (null, html, null);
       return;
     }
 
@@ -429,10 +467,12 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
     if (_pendingHtml is { } html)
       NativeMethods.ComCallString(core, NativeMethods.WV2_NavigateToString, html);
-    else if (_pendingUrl is { } url)
-      NativeMethods.ComCallString(core, NativeMethods.WV2_Navigate, url);
+    else if (_pendingUrl is { } url && _pendingRequest is { } pending)
+      LoadRequest(core, url, pending.PostData, pending.Headers);
+    else if (_pendingUrl is { } plain)
+      NativeMethods.ComCallString(core, NativeMethods.WV2_Navigate, plain);
 
-    (_pendingUrl, _pendingHtml) = (null, null);
+    (_pendingUrl, _pendingHtml, _pendingRequest) = (null, null, null);
 
     // Scripts asked for while the controller was starting run on the document just requested.
     var scripts = _pendingScripts;
