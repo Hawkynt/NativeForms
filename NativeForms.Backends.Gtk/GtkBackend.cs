@@ -343,6 +343,24 @@ public sealed partial class GtkBackend : IPlatformBackend {
     return new Point(x, y);
   }
 
+  /// <inheritdoc />
+  /// <remarks><c>gdk_device_warp</c> on the pointer's screen; a Wayland compositor does not let a client move the pointer.</remarks>
+  public bool SetCursorPosition(Point screen) {
+    EnsureInitialized();
+    var display = NativeMethods.gdk_display_get_default();
+    var seat = display == 0 ? 0 : NativeMethods.gdk_display_get_default_seat(display);
+    var pointer = seat == 0 ? 0 : NativeMethods.gdk_seat_get_pointer(seat);
+    if (pointer == 0)
+      return false;
+
+    NativeMethods.gdk_device_get_position(pointer, out var on, out _, out _);
+    if (on == 0)
+      return false;
+
+    NativeMethods.gdk_device_warp(pointer, on, screen.X, screen.Y);
+    return true;
+  }
+
   /// <inheritdoc/>
   public Color SampleScreenPixel(Point screen) {
     EnsureInitialized();

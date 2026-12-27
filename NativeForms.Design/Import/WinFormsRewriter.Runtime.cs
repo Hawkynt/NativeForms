@@ -24,6 +24,13 @@ internal sealed partial class WinFormsRewriter {
         return null;
       }
 
+    // Drawing a cursor on a GDI+ Graphics is the package's extension member (#769).
+    if (name is "Draw" or "DrawStretched" && model.GetSymbolInfo(node).Symbol is IMethodSymbol { ContainingType: { } cursor } && cursor.ToDisplayString() == Forms + ".Cursor") {
+      _imports.Add(WinFormsMapping.CompatNamespace);
+      this.UsesCompat = true;
+      return null;
+    }
+
     // The owner-draw arguments' DrawText(TextFormatFlags) is the package's extension member (#765).
     if (name == "DrawText" && model.GetSymbolInfo(node).Symbol is IMethodSymbol { Parameters: [{ Type.Name: "TextFormatFlags" }], ContainingType: { } drawn }
         && drawn.ToDisplayString() is Forms + ".DrawListViewItemEventArgs" or Forms + ".DrawListViewSubItemEventArgs" or Forms + ".DrawListViewColumnHeaderEventArgs") {

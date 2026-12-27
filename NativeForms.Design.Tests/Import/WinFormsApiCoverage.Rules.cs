@@ -136,6 +136,8 @@ internal static partial class WinFormsApiCoverage {
       return "Win32 window subclassing; a NativeForms control has no window procedure of its own to replace";
     if (GridTypeScope(name) is { } grid)
       return grid;
+    if (name == Forms + "CursorConverter")
+      return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes a control's cursor as the `Cursors` member it names";
 
     return null;
   }
@@ -295,9 +297,21 @@ internal static partial class WinFormsApiCoverage {
   private static bool IsKindCell(string name) => name is Forms + "DataGridViewTextBoxCell" or Forms + "DataGridViewCheckBoxCell"
       or Forms + "DataGridViewComboBoxCell" or Forms + "DataGridViewButtonCell" or Forms + "DataGridViewLinkCell" or Forms + "DataGridViewImageCell";
 
+  /// <summary>
+  /// Why one member is out of scope even though the counterpart has a member of its name and arity, or <see langword="null"/>:
+  /// <c>new Cursor(nint)</c> would otherwise count as <c>new Cursor(Stream)</c>.
+  /// </summary>
+  private static string? OutOfScopeAhead(string name, string id) => name == Forms + "Cursor" ? id switch {
+    ".ctor(nint)" or "Handle" or "CopyHandle()" => "the Win32 cursor handle (HCURSOR); each backend makes its own native cursor from a `Cursor`'s shape or pixels",
+    ".ctor(Type, string)" => "a manifest resource found through a type's assembly, which is reflection; read the resource as a stream and pass it to `new Cursor(stream)`",
+    _ => null,
+  } : null;
+
   /// <summary>Why one member is out of scope, or <see langword="null"/>.</summary>
   private static string? OutOfScope(INamedTypeSymbol type, ISymbol member, string id) {
     var name = WinFormsApiUses.Key(type);
+    if (OutOfScopeAhead(name, id) is { } ahead)
+      return ahead;
     if ((IsKindCell(name) || (name == Forms + "DataGridViewCell" && member.Name == "ValueType")) && member is IPropertySymbol && id.EndsWith("(set)", StringComparison.Ordinal))
       return CellKindSettings;
     if (GridMemberScope(name, member, id) is { } grid)

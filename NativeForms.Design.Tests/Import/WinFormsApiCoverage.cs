@@ -253,6 +253,9 @@ internal static partial class WinFormsApiCoverage {
         return OutOfScope(type, member, id) is { } enumScope ? Make(Status.OutOfScope, enumScope) : Make(Status.Missing, "no NativeForms value");
     }
 
+    if (OutOfScopeAhead(name, id) is { } ahead)
+      return Make(Status.OutOfScope, ahead);
+
     if (target is not null && toolkit.Find(target, member) is { } found)
       return Make(found.Status, found.Detail);
 

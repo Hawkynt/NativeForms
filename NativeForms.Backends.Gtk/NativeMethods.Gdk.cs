@@ -174,6 +174,10 @@ internal static partial class NativeMethods {
   [LibraryImport(Gdk)]
   internal static partial void gdk_device_get_position(nint device, out nint screen, out int x, out int y);
 
+  /// <summary>Moves a device's pointer to a position on <paramref name="screen"/>; Wayland compositors ignore it.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial void gdk_device_warp(nint device, nint screen, int x, int y);
+
   /// <summary>Reads a device's position relative to <paramref name="window"/> and the modifier/button
   /// mask it holds (<c>GDK_BUTTON1_MASK</c> …). Returns the child window under the device, or 0.</summary>
   [LibraryImport(Gdk)]

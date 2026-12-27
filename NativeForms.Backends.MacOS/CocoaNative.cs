@@ -115,6 +115,10 @@ internal static partial class CocoaNative {
   [LibraryImport(_CoreGraphics)]
   internal static partial uint CGMainDisplayID();
 
+  /// <summary>Moves the pointer to a point in global display space (top-left origin of the main display); 0 is success.</summary>
+  [LibraryImport(_CoreGraphics)]
+  internal static partial int CGWarpMouseCursorPosition(CocoaRuntime.CGPoint point);
+
   [LibraryImport(_CoreGraphics)]
   internal static partial nint CGDisplayPixelsWide(uint display);
 
