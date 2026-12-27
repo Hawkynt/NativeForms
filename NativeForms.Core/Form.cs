@@ -900,6 +900,8 @@ public partial class Form : Control {
       var control = order[i];
       if (!control.Visible || !control.Enabled)
         continue;
+      if (control.ProcessMnemonic(mnemonic))
+        return true;
       if (control is Button { UseMnemonic: true } or CheckBox { UseMnemonic: true } or RadioButton { UseMnemonic: true }
           && Drawing.Mnemonics.CharOf(control.Text) == mnemonic) {
         control.PerformClick();
@@ -954,7 +956,7 @@ public partial class Form : Control {
       if (byTabKey)
         _tabArrival = candidate;
 
-      candidate.Focus();
+      candidate.SelectDirected(forward);
       return true;
     }
 
@@ -1196,9 +1198,12 @@ public partial class Form : Control {
       return;
     }
 
+    var oldDpi = (int)Math.Round(96 * _dpiScale);
+    var newDpi = (int)Math.Round(96 * scale);
     _dpiScale = scale;
-    this.RaiseDpiChangedOnDescendants(after: false);
-    this.RaiseDpiChangedOnDescendants(after: true);
+    this.RescaleConstantsForDpi(oldDpi, newDpi);
+    this.RaiseDpiChangedOnDescendants(after: false, oldDpi, newDpi);
+    this.RaiseDpiChangedOnDescendants(after: true, oldDpi, newDpi);
   }
 
   /// <summary>
@@ -1357,15 +1362,16 @@ public partial class Form : Control {
       var insets = frame.Insets(this);
       return new(Math.Max(0, this.Width - insets.Horizontal), Math.Max(0, this.Height - insets.Vertical));
     }
-    set {
-      if (_mdiFrame is not { } frame) {
-        this.Size = value;
-        return;
-      }
+    set => base.ClientSize = value;
+  }
 
-      var insets = frame.Insets(this);
-      this.Size = new(value.Width + insets.Horizontal, value.Height + insets.Vertical);
-    }
+  /// <summary>The form's size for a client area of <paramref name="clientSize"/>: the same, but for an MDI child, whose caption and frame count in its size.</summary>
+  protected override Size SizeFromClientSize(Size clientSize) {
+    if (_mdiFrame is not { } frame)
+      return clientSize;
+
+    var insets = frame.Insets(this);
+    return new(clientSize.Width + insets.Horizontal, clientSize.Height + insets.Vertical);
   }
 
   /// <summary>

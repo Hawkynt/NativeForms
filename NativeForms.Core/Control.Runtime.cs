@@ -320,7 +320,59 @@ public abstract partial class Control {
   public void Hide() => this.Visible = false;
 
   /// <summary>Activates this control: gives it the keyboard focus, as WinForms' parameterless <c>Control.Select</c>.</summary>
-  public void Select() => this.Focus();
+  public void Select() => this.Select(false, false);
+
+  /// <summary>
+  /// Activates this control. <paramref name="directed"/> is <see langword="true"/> when the Tab key
+  /// or a form's focus walk moves here, then <paramref name="forward"/> tells the direction; a
+  /// container overrides this to pass the focus on to its first or last child. Gives this control
+  /// the keyboard focus by default.
+  /// </summary>
+  /// <param name="directed">Whether the focus is moving in a direction rather than set directly.</param>
+  /// <param name="forward">Whether a directed move goes forward in the tab order.</param>
+  protected virtual void Select(bool directed, bool forward) => this.Focus();
+
+  /// <summary>The form's focus walk lands here: <see cref="Select(bool, bool)"/> with a direction.</summary>
+  internal void SelectDirected(bool forward) => this.Select(true, forward);
+
+  /// <summary>
+  /// Handles the mnemonic <paramref name="charCode"/> (the upper-case letter or digit pressed with
+  /// Alt) and returns whether it did. The form offers it to every visible, enabled control in tab
+  /// order before its own handling (a button's click, a label's next tab stop). Returns
+  /// <see langword="false"/> by default.
+  /// </summary>
+  /// <param name="charCode">The mnemonic character.</param>
+  protected internal virtual bool ProcessMnemonic(char charCode) => false;
+
+  /// <summary>
+  /// Realizes this control (and its children) now when its parent already is, as WinForms'
+  /// <c>CreateControl</c> forces the handle. A no-op when it is realized already or its parent is
+  /// not: it is then realized with the parent's window.
+  /// </summary>
+  public void CreateControl() {
+    if (this.Peer is null && this.Parent is { } parent)
+      parent.RealizeAddedChild(this);
+  }
+
+  /// <summary>
+  /// Adopts <paramref name="x"/>, <paramref name="y"/>, <paramref name="width"/> and
+  /// <paramref name="height"/> as this control's bounds without writing them to the native widget,
+  /// raising the move and resize events — what WinForms does when the window reports new bounds.
+  /// </summary>
+  protected void UpdateBounds(int x, int y, int width, int height) => this.SetBoundsFromPeer(new(x, y, width, height));
+
+  /// <summary>
+  /// As <see cref="UpdateBounds(int, int, int, int)"/>; the client size follows from the bounds and
+  /// the border, so <paramref name="clientWidth"/> and <paramref name="clientHeight"/> are not used.
+  /// </summary>
+  protected void UpdateBounds(int x, int y, int width, int height, int clientWidth, int clientHeight)
+      => this.UpdateBounds(x, y, width, height);
+
+  /// <summary>
+  /// Re-reads the bounds from the native widget in WinForms. The bounds kept here are always the
+  /// widget's (a native move or resize is adopted as it happens), so there is nothing to re-read.
+  /// </summary>
+  protected void UpdateBounds() { }
 
   /// <summary>
   /// Executes <paramref name="method"/> on the UI thread, blocks until it completed and returns its result. Inline

@@ -4371,6 +4371,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `FlowLayoutPanel.SetFlowBreak`/`GetFlowBreak`: a child that ends its row or column (with `WrapContents`
         off too), kept in sparse slots; the measure counts the extra line (`FlowLayoutFlowBreakTests`,
         `WinFormsFlowBreakTests`).
+  - [x] The overridable `Control` hooks: `OnParentBackColorChanged`, `…ForeColor…`, `…Font…`, `…Cursor…`,
+        `…Enabled…`, `…Visible…`, `…RightToLeft…`, `…BackgroundImage…`, `…BindingContext…` and `…DataContext…`
+        (the parent's change reaches each child through them; an override that skips the base stops it there),
+        `SetClientSizeCore`/`SizeFromClientSize` behind `ClientSize`, `Select(bool directed, bool forward)` (the
+        form's focus walk selects directed), `ProcessMnemonic(char)` (offered before a button or label takes the
+        mnemonic), `ScaleControl(SizeF, BoundsSpecified)` and `GetScaledBounds`, `RescaleConstantsForDpi` (old and
+        new DPI, before `DpiChangedBeforeParent`), `UpdateBounds` (adopts bounds without writing the widget) and
+        `CreateControl()`. Core only, so every backend runs them (`ControlHooksTests`, `WinFormsControlHooksImportTests`).
   - [x] `ParentForm`, `Contains(Control)` and `ContainsFocus` on every control (`ContainerControl.ParentForm` maps
         through every derived type): the parent's form, a descendant test, the focus from the form's active control;
         Core only, so every backend answers alike (`ControlParentChainTests`, `WinFormsParentChainTests`).

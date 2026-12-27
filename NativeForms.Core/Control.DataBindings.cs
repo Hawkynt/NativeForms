@@ -114,7 +114,12 @@ public abstract partial class Control : IBindableComponent {
       return;
 
     for (var i = 0; i < children.Count; ++i)
-      if (!children[i].TryGetAttached(_bindingContextKey, out _))
-        children[i].NotifyBindingContextChanged(includeSelf: true);
+      children[i].OnParentBindingContextChanged(EventArgs.Empty);
+  }
+
+  /// <summary>The parent's binding context changed: a control without one of its own raises <see cref="BindingContextChanged"/> and rebinds, and tells its own children.</summary>
+  protected virtual void OnParentBindingContextChanged(EventArgs e) {
+    if (!this.TryGetAttached(_bindingContextKey, out _))
+      this.NotifyBindingContextChanged(includeSelf: true);
   }
 }

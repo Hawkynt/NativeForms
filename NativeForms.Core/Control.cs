@@ -748,9 +748,14 @@ public abstract partial class Control : IWin32Window {
       // Re-place every child under this container's (now flipped) mirroring — the child's own
       // direction only governs its descendants, not where this container puts it.
       children[i].PushPeerBounds();
-      if (children[i].RightToLeft == RightToLeft.Inherit)
-        children[i].NotifyRightToLeftChanged();
+      children[i].OnParentRightToLeftChanged(EventArgs.Empty);
     }
+  }
+
+  /// <summary>The parent's effective <see cref="RightToLeft"/> changed: a control that inherits it raises <see cref="RightToLeftChanged"/>, and tells its own children.</summary>
+  protected virtual void OnParentRightToLeftChanged(EventArgs e) {
+    if (this.RightToLeft == RightToLeft.Inherit)
+      this.NotifyRightToLeftChanged();
   }
 
   /// <summary>The resolved text direction: walks the <see cref="Parent"/> chain past
@@ -882,7 +887,7 @@ public abstract partial class Control : IWin32Window {
 
       (_appearance ??= new()).BackgroundImage = value;
       this.OnBackgroundImageSettingsChanged();
-      this.OnBackgroundImageChanged(EventArgs.Empty);
+      this.RaiseBackgroundImageChanged();
     }
   }
 
@@ -1057,10 +1062,16 @@ public abstract partial class Control : IWin32Window {
   [DesignerBrowsable(false)]
   public virtual Size ClientSize {
     get => this.ClientRectangle.Size;
-    set {
-      var client = this.ClientRectangle.Size;
-      this.Size = new(value.Width + this.Width - client.Width, value.Height + this.Height - client.Height);
-    }
+    set => this.SetClientSizeCore(value.Width, value.Height);
+  }
+
+  /// <summary>Sets the size that gives the client area <paramref name="x"/> × <paramref name="y"/>, as WinForms' <c>SetClientSizeCore</c>: what <see cref="ClientSize"/> assigns.</summary>
+  protected virtual void SetClientSizeCore(int x, int y) => this.Size = this.SizeFromClientSize(new(x, y));
+
+  /// <summary>The control size whose client area is <paramref name="clientSize"/>, as WinForms' <c>SizeFromClientSize</c>: the client size plus what the control keeps around it.</summary>
+  protected virtual Size SizeFromClientSize(Size clientSize) {
+    var client = this.ClientRectangle.Size;
+    return new(clientSize.Width + this.Width - client.Width, clientSize.Height + this.Height - client.Height);
   }
 
   /// <summary>
@@ -1718,7 +1729,7 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>
   /// Scales this control and every descendant by <paramref name="factor"/>: locations, sizes,
-  /// margins and paddings, each through <see cref="ScaleControl"/>. Layout is suspended meanwhile and
+  /// margins and paddings, each through <see cref="ScaleControl(SizeF, BoundsSpecified)"/>. Layout is suspended meanwhile and
   /// the anchor engine's reference rectangle scales along, so anchored and docked children end up
   /// where the scaled design puts them rather than being moved a second time.
   /// </summary>
@@ -1734,7 +1745,7 @@ public abstract partial class Control : IWin32Window {
   private void ScaleTree(SizeF factor) {
     this.SuspendLayout();
     try {
-      this.ScaleControl(factor);
+      this.ScaleControl(factor, BoundsSpecified.All);
       if (_controls is { } children && this.ScaleChildren)
         for (var i = 0; i < children.Count; ++i)
           children[i].ScaleTree(factor);
@@ -1760,7 +1771,7 @@ public abstract partial class Control : IWin32Window {
   protected virtual void ScaleControl(SizeF factor) {
     // The bounds are scaled from their old value but written after the limits, so neither the old
     // floor nor the old cap clips the scaled size.
-    var bounds = ScaleRectangle(this.Bounds, factor);
+    var bounds = this.GetScaledBounds(this.Bounds, factor, BoundsSpecified.All);
     if (this.MinimumSize is { IsEmpty: false } minimum)
       this.MinimumSize = new(ScaleLength(minimum.Width, factor.Width), ScaleLength(minimum.Height, factor.Height));
     if (this.MaximumSize is { IsEmpty: false } maximum)
@@ -1770,6 +1781,32 @@ public abstract partial class Control : IWin32Window {
     this.Margin = ScalePadding(this.Margin, factor);
     this.Padding = ScalePadding(this.Padding, factor);
   }
+
+  /// <summary>
+  /// Scales this control's own pixel state for <see cref="Scale(SizeF)"/>, as Windows Forms'
+  /// two-argument <c>ScaleControl</c>; <paramref name="specified"/> is always
+  /// <see cref="BoundsSpecified.All"/> here. Calls <see cref="ScaleControl(SizeF)"/> by default, so
+  /// an override of either overload takes part.
+  /// </summary>
+  /// <param name="factor">The horizontal and vertical scale factors.</param>
+  /// <param name="specified">The parts of the bounds to scale.</param>
+  protected virtual void ScaleControl(SizeF factor, BoundsSpecified specified) => this.ScaleControl(factor);
+
+  /// <summary>
+  /// The bounds <paramref name="bounds"/> become when scaled by <paramref name="factor"/>: each part
+  /// named in <paramref name="specified"/> is multiplied and rounded half to even, the others are
+  /// kept. <see cref="ScaleControl(SizeF)"/> asks this for the new bounds, so an override can keep a
+  /// size the control computes itself.
+  /// </summary>
+  /// <param name="bounds">The bounds to scale.</param>
+  /// <param name="factor">The horizontal and vertical scale factors.</param>
+  /// <param name="specified">The parts of the bounds to scale.</param>
+  protected virtual Rectangle GetScaledBounds(Rectangle bounds, SizeF factor, BoundsSpecified specified)
+      => new(
+          (specified & BoundsSpecified.X) != 0 ? ScaleLength(bounds.X, factor.Width) : bounds.X,
+          (specified & BoundsSpecified.Y) != 0 ? ScaleLength(bounds.Y, factor.Height) : bounds.Y,
+          (specified & BoundsSpecified.Width) != 0 ? ScaleLength(bounds.Width, factor.Width) : bounds.Width,
+          (specified & BoundsSpecified.Height) != 0 ? ScaleLength(bounds.Height, factor.Height) : bounds.Height);
 
   /// <summary>
   /// Scales a length as Windows Forms does (<c>Control.GetScaledBounds</c>, <c>ScaleControl</c>):
