@@ -1,8 +1,16 @@
 using System.Collections;
+using CollectionChangeAction = System.ComponentModel.CollectionChangeAction;
+using CollectionChangeEventArgs = System.ComponentModel.CollectionChangeEventArgs;
+using CollectionChangeEventHandler = System.ComponentModel.CollectionChangeEventHandler;
 
 namespace Hawkynt.NativeForms;
 
 /// <summary>A list of <see cref="Binding"/>s: those of one control, or those following one currency.</summary>
+/// <remarks>
+/// As in Windows Forms, adding, removing and clearing go through the protected <see cref="AddCore"/>,
+/// <see cref="RemoveCore"/> and <see cref="ClearCore"/> a derived collection overrides, between
+/// <see cref="CollectionChanging"/> and <see cref="CollectionChanged"/>.
+/// </remarks>
 public class BindingsCollection : IReadOnlyList<Binding> {
   private List<Binding>? _list;
 
@@ -22,17 +30,65 @@ public class BindingsCollection : IReadOnlyList<Binding> {
 
   IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
 
+  /// <summary>Raised before a binding joins or leaves the list, or the list is cleared.</summary>
+  public event CollectionChangeEventHandler? CollectionChanging;
+
+  /// <summary>Raised after a binding joined or left the list, or the list was cleared.</summary>
+  public event CollectionChangeEventHandler? CollectionChanged;
+
+  /// <summary>Adds <paramref name="binding"/> through <see cref="AddCore"/>.</summary>
+  protected internal void Add(Binding binding) {
+    var e = new CollectionChangeEventArgs(CollectionChangeAction.Add, binding);
+    this.OnCollectionChanging(e);
+    this.AddCore(binding);
+    this.OnCollectionChanged(e);
+  }
+
+  /// <summary>Removes <paramref name="binding"/> through <see cref="RemoveCore"/>.</summary>
+  protected internal void Remove(Binding binding) {
+    var e = new CollectionChangeEventArgs(CollectionChangeAction.Remove, binding);
+    this.OnCollectionChanging(e);
+    this.RemoveCore(binding);
+    this.OnCollectionChanged(e);
+  }
+
+  /// <summary>Removes the binding at <paramref name="index"/>.</summary>
+  protected internal void RemoveAt(int index) => this.Remove(this[index]);
+
+  /// <summary>Removes every binding through <see cref="ClearCore"/>.</summary>
+  protected internal void Clear() {
+    var e = new CollectionChangeEventArgs(CollectionChangeAction.Refresh, null);
+    this.OnCollectionChanging(e);
+    this.ClearCore();
+    this.OnCollectionChanged(e);
+  }
+
+  /// <summary>Whether the designer writes the bindings: whether there are any.</summary>
+  protected internal bool ShouldSerializeMyAll() => this.Count > 0;
+
+  /// <summary>Puts <paramref name="dataBinding"/> into the list.</summary>
+  protected virtual void AddCore(Binding dataBinding) {
+    ArgumentNullException.ThrowIfNull(dataBinding);
+    (_list ??= []).Add(dataBinding);
+  }
+
+  /// <summary>Takes <paramref name="dataBinding"/> out of the list.</summary>
+  protected virtual void RemoveCore(Binding dataBinding) => _list?.Remove(dataBinding);
+
+  /// <summary>Empties the list.</summary>
+  protected virtual void ClearCore() => _list?.Clear();
+
+  /// <summary>Raises <see cref="CollectionChanging"/>.</summary>
+  protected virtual void OnCollectionChanging(CollectionChangeEventArgs e) => this.CollectionChanging?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="CollectionChanged"/>.</summary>
+  protected virtual void OnCollectionChanged(CollectionChangeEventArgs ccevent) => this.CollectionChanged?.Invoke(this, ccevent);
+
   /// <summary>Raised after a binding finished joining or leaving a currency's list (an <see cref="ErrorProvider"/> rereads its errors).</summary>
   internal event Action? Changed;
 
   /// <summary>Raises <see cref="Changed"/>, once the binding that joined is bound to its member.</summary>
   internal void NotifyChanged() => this.Changed?.Invoke();
-
-  internal virtual void AddCore(Binding binding) => (_list ??= []).Add(binding);
-
-  internal virtual void RemoveCore(Binding binding) => _list?.Remove(binding);
-
-  internal void ClearCore() => _list?.Clear();
 }
 
 /// <summary>
@@ -41,7 +97,12 @@ public class BindingsCollection : IReadOnlyList<Binding> {
 /// data source go.
 /// </summary>
 public class ControlBindingsCollection : BindingsCollection {
-  internal ControlBindingsCollection(IBindableComponent component) => this.BindableComponent = component;
+  /// <summary>Creates the bindings of <paramref name="component"/>; a control or strip item makes its own (<see cref="Control.DataBindings"/>).</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="component"/> is <see langword="null"/>.</exception>
+  public ControlBindingsCollection(IBindableComponent component) {
+    ArgumentNullException.ThrowIfNull(component);
+    this.BindableComponent = component;
+  }
 
   /// <summary>The control or strip item the bindings belong to.</summary>
   public IBindableComponent BindableComponent { get; }
@@ -65,7 +126,7 @@ public class ControlBindingsCollection : BindingsCollection {
 
   /// <summary>Adds and binds <paramref name="binding"/>.</summary>
   /// <exception cref="ArgumentException">The control property is bound already, the binding belongs to another control, or a name does not resolve.</exception>
-  public void Add(Binding binding) {
+  public new void Add(Binding binding) {
     ArgumentNullException.ThrowIfNull(binding);
     if (binding.BindableComponent is not null)
       throw new ArgumentException("This binding belongs to a control already; remove it there first.", nameof(binding));
@@ -73,7 +134,7 @@ public class ControlBindingsCollection : BindingsCollection {
       throw new ArgumentException($"The property '{binding.PropertyName}' is bound already; remove that binding first.", nameof(binding));
 
     binding.Attach(this.BindableComponent);
-    this.AddCore(binding);
+    base.Add(binding);
   }
 
   /// <summary>
@@ -113,35 +174,49 @@ public class ControlBindingsCollection : BindingsCollection {
   }
 
   /// <summary>Unbinds and removes <paramref name="binding"/>; a binding of another control is ignored.</summary>
-  public void Remove(Binding binding) {
+  public new void Remove(Binding binding) {
     ArgumentNullException.ThrowIfNull(binding);
     if (!this.Contains(binding))
       return;
 
-    this.RemoveCore(binding);
+    base.Remove(binding);
     binding.Detach();
   }
 
   /// <summary>Unbinds and removes the binding at <paramref name="index"/>.</summary>
-  public void RemoveAt(int index) => this.Remove(this[index]);
+  public new void RemoveAt(int index) => this.Remove(this[index]);
 
   /// <summary>Unbinds and removes every binding.</summary>
-  public void Clear() {
-    while (this.Count > 0)
-      this.RemoveAt(this.Count - 1);
-  }
+  public new void Clear() => base.Clear();
 
-  internal override void AddCore(Binding binding) {
+  /// <inheritdoc/>
+  protected override void AddCore(Binding dataBinding) {
     if (this.Count == 0)
       Control.RetainBindingContextListener();
 
-    base.AddCore(binding);
+    base.AddCore(dataBinding);
   }
 
-  internal override void RemoveCore(Binding binding) {
-    base.RemoveCore(binding);
-    if (this.Count == 0)
+  /// <inheritdoc/>
+  protected override void RemoveCore(Binding dataBinding) {
+    var count = this.Count;
+    base.RemoveCore(dataBinding);
+    if (count > 0 && this.Count == 0)
       Control.ReleaseBindingContextListener();
+  }
+
+  /// <summary>Unbinds every binding and empties the list.</summary>
+  protected override void ClearCore() {
+    if (this.Count == 0)
+      return;
+
+    var bindings = new Binding[this.Count];
+    for (var i = 0; i < bindings.Length; ++i)
+      bindings[i] = this[i];
+    base.ClearCore();
+    Control.ReleaseBindingContextListener();
+    foreach (var binding in bindings)
+      binding.Detach();
   }
 
   /// <summary>Binds again whatever bound through another <see cref="Control.BindingContext"/>.</summary>

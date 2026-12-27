@@ -122,6 +122,14 @@ Hawkynt.NativeForms.Designer           (the designer app, dotnet tool nativeform
       (`ICurrencyManagerProvider`); the descriptors wrap a self-describing list's own or the items' `BindableMember`s,
       never `TypeDescriptor`; the importer carries them over unguarded (`ListBindingHelperTests`,
       `WinFormsConversionTests`)
+- [x] The binding plumbing a project extends or watches (#716): `BindingContext` `Add`/`AddCore`, `Remove`/`RemoveCore`,
+      `Clear`/`ClearCore`, `CollectionChanged`/`OnCollectionChanged` and `UpdateBinding`; `BindingsCollection`
+      `Add`/`AddCore`, `Remove`/`RemoveAt`/`RemoveCore`, `Clear`/`ClearCore`, `CollectionChanging`/`CollectionChanged`
+      and `ShouldSerializeMyAll`; public `ControlBindingsCollection`, `PropertyManager` and `BindingManagerBase`
+      constructors with `UpdateIsBinding` and the `onCurrentChangedHandler`/`onPositionChangedHandler` fields;
+      `CurrencyManager` `ItemChanged`, `ListChanged`, `MetaDataChanged`, `CheckEmpty`, `listposition`, `finalType`;
+      `BindingNavigator` `BeginInit`/`EndInit` and `OnRefreshItems()`; every data binding member WinForms code uses
+      maps or is out of scope with its reason (`BindingCollectionsTests`, `WinFormsMappingTests`, `WinFormsConversionTests`)
 - [x] `ToolStripItem.DataBindings`, `BindingContext` and `BindingContextChanged` (#626): a strip item is an
       `IBindableComponent`; its common properties bind by name, it follows its strip's context (a drop-down's items
       the owning item's) and rebinds when it moves or the strip's context changes; the state lives in the item's

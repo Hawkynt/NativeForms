@@ -16,8 +16,9 @@ namespace Hawkynt.NativeForms;
 /// only where they can act. Typing a position and pressing Enter (or leaving the box) moves there.
 /// </remarks>
 [DesignerCategory("Menus and navigation")]
-public class BindingNavigator : ToolStrip {
+public class BindingNavigator : ToolStrip, System.ComponentModel.ISupportInitialize {
   private BindingSource? _source;
+  private bool _initializing;
   private ToolStripItem? _moveFirst;
   private ToolStripItem? _movePrevious;
   private ToolStripItem? _moveNext;
@@ -67,7 +68,7 @@ public class BindingNavigator : ToolStrip {
         value.DataMemberChanged += this.OnSourceChanged;
       }
 
-      this.RefreshItemsCore();
+      this.RefreshItemsInternal();
     }
   }
 
@@ -125,7 +126,7 @@ public class BindingNavigator : ToolStrip {
         box.Leave += this.OnPositionLeave;
       }
 
-      this.RefreshItemsCore();
+      this.RefreshItemsInternal();
     }
   }
 
@@ -137,7 +138,7 @@ public class BindingNavigator : ToolStrip {
         return;
 
       _count = value;
-      this.RefreshItemsCore();
+      this.RefreshItemsInternal();
     }
   }
 
@@ -146,7 +147,7 @@ public class BindingNavigator : ToolStrip {
     get => field;
     set {
       field = value ?? string.Empty;
-      this.RefreshItemsCore();
+      this.RefreshItemsInternal();
     }
   } = "of {0}";
 
@@ -185,7 +186,21 @@ public class BindingNavigator : ToolStrip {
     return true;
   }
 
-  /// <summary>Brings the items up to date with the source, then raises <see cref="RefreshItems"/>.</summary>
+  /// <summary>Holds the items' refresh back while designer-written code sets the navigator up.</summary>
+  public void BeginInit() => _initializing = true;
+
+  /// <summary>Ends <see cref="BeginInit"/> and brings the items up to date once.</summary>
+  public void EndInit() {
+    _initializing = false;
+    this.RefreshItemsInternal();
+  }
+
+  private void RefreshItemsInternal() {
+    if (!_initializing)
+      this.OnRefreshItems();
+  }
+
+  /// <summary>Brings the items up to date with the source.</summary>
   protected virtual void RefreshItemsCore() {
     var source = _source;
     var count = source?.Count ?? 0;
@@ -205,12 +220,13 @@ public class BindingNavigator : ToolStrip {
       SetText(countItem, string.Format(CultureInfo.CurrentCulture, this.CountItemFormat, count));
       countItem.Enabled = source is not null;
     }
-
-    this.OnRefreshItems(EventArgs.Empty);
   }
 
-  /// <summary>Raises <see cref="RefreshItems"/>.</summary>
-  protected virtual void OnRefreshItems(EventArgs e) => this.RefreshItems?.Invoke(this, e);
+  /// <summary>Brings the items up to date (<see cref="RefreshItemsCore"/>), then raises <see cref="RefreshItems"/>.</summary>
+  protected virtual void OnRefreshItems() {
+    this.RefreshItemsCore();
+    this.RefreshItems?.Invoke(this, EventArgs.Empty);
+  }
 
   private void Wire(ref ToolStripItem? slot, ToolStripItem? value, EventHandler handler) {
     if (ReferenceEquals(slot, value))
@@ -219,7 +235,7 @@ public class BindingNavigator : ToolStrip {
     slot?.Click -= handler;
     slot = value;
     value?.Click += handler;
-    this.RefreshItemsCore();
+    this.RefreshItemsInternal();
   }
 
   private static void SetEnabled(ToolStripItem? item, bool enabled) {
@@ -234,7 +250,7 @@ public class BindingNavigator : ToolStrip {
       item.Text = text;
   }
 
-  private void OnSourceChanged(object? sender, EventArgs e) => this.RefreshItemsCore();
+  private void OnSourceChanged(object? sender, EventArgs e) => this.RefreshItemsInternal();
 
   private void OnMoveFirst(object? sender, EventArgs e) {
     if (this.Validate())
@@ -260,14 +276,14 @@ public class BindingNavigator : ToolStrip {
     if (this.Validate() && _source is { AllowNew: true } source)
       source.AddNew();
 
-    this.RefreshItemsCore();
+    this.RefreshItemsInternal();
   }
 
   private void OnDelete(object? sender, EventArgs e) {
     if (this.Validate() && _source is { AllowRemove: true, Count: > 0 } source)
       source.RemoveCurrent();
 
-    this.RefreshItemsCore();
+    this.RefreshItemsInternal();
   }
 
   private void OnPositionKeyDown(object? sender, KeyEventArgs e) {
@@ -286,6 +302,6 @@ public class BindingNavigator : ToolStrip {
         && int.TryParse(box.Text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var typed))
       source.Position = typed - 1;
 
-    this.RefreshItemsCore();
+    this.RefreshItemsInternal();
   }
 }

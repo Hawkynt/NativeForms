@@ -2,6 +2,10 @@ using System.Collections;
 using PropertyDescriptor = System.ComponentModel.PropertyDescriptor;
 using PropertyDescriptorCollection = System.ComponentModel.PropertyDescriptorCollection;
 using IEditableObject = System.ComponentModel.IEditableObject;
+using ListChangedEventArgs = System.ComponentModel.ListChangedEventArgs;
+using ListChangedEventHandler = System.ComponentModel.ListChangedEventHandler;
+using ListChangedType = System.ComponentModel.ListChangedType;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -12,6 +16,15 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 public abstract class BindingManagerBase {
   private BindingsCollection? _bindings;
+
+  /// <summary>The handlers of <see cref="CurrentChanged"/>, as Windows Forms exposes them to a derived currency.</summary>
+  protected EventHandler? onCurrentChangedHandler;
+
+  /// <summary>The handlers of <see cref="PositionChanged"/>, as Windows Forms exposes them to a derived currency.</summary>
+  protected EventHandler? onPositionChangedHandler;
+
+  /// <summary>Creates a currency; a project's own derives from this, as in Windows Forms.</summary>
+  public BindingManagerBase() { }
 
   /// <summary>The bindings that follow this currency.</summary>
   public BindingsCollection Bindings => _bindings ??= new();
@@ -76,13 +89,19 @@ public abstract class BindingManagerBase {
   }
 
   /// <summary>Raised when another item became current.</summary>
-  public event EventHandler? CurrentChanged;
+  public event EventHandler? CurrentChanged {
+    add => this.onCurrentChangedHandler += value;
+    remove => this.onCurrentChangedHandler -= value;
+  }
 
   /// <summary>Raised when another item became current, or the current item changed.</summary>
   public event EventHandler? CurrentItemChanged;
 
   /// <summary>Raised when <see cref="Position"/> changed.</summary>
-  public event EventHandler? PositionChanged;
+  public event EventHandler? PositionChanged {
+    add => this.onPositionChangedHandler += value;
+    remove => this.onPositionChangedHandler -= value;
+  }
 
   /// <summary>Raised after a binding of this currency moved a value, with <see cref="Binding.FormattingEnabled"/> set.</summary>
   public event EventHandler<BindingCompleteEventArgs>? BindingComplete;
@@ -109,13 +128,16 @@ public abstract class BindingManagerBase {
   }
 
   /// <summary>Raises <see cref="CurrentChanged"/>.</summary>
-  protected virtual void OnCurrentChanged(EventArgs e) => this.CurrentChanged?.Invoke(this, e);
+  protected virtual void OnCurrentChanged(EventArgs e) => this.onCurrentChangedHandler?.Invoke(this, e);
 
   /// <summary>Raises <see cref="CurrentItemChanged"/>.</summary>
   protected virtual void OnCurrentItemChanged(EventArgs e) => this.CurrentItemChanged?.Invoke(this, e);
 
   /// <summary>Raises <see cref="PositionChanged"/>.</summary>
-  protected virtual void OnPositionChanged(EventArgs e) => this.PositionChanged?.Invoke(this, e);
+  protected virtual void OnPositionChanged(EventArgs e) => this.onPositionChangedHandler?.Invoke(this, e);
+
+  /// <summary>Brings the bindings up to date with whether the currency binds: shows the current values unless binding is suspended.</summary>
+  protected abstract void UpdateIsBinding();
 
   /// <summary>Raises <see cref="BindingComplete"/>.</summary>
   protected internal virtual void OnBindingComplete(BindingCompleteEventArgs e) => this.BindingComplete?.Invoke(this, e);
@@ -138,11 +160,66 @@ public abstract class BindingManagerBase {
 /// <see cref="BindingSource.CurrencyManager"/>.
 /// </summary>
 public class CurrencyManager : BindingManagerBase {
+  /// <summary>The position of the current item, kept for a derived currency as Windows Forms keeps it.</summary>
+  protected int listposition;
+
+  /// <summary>The type of the list's items, kept for a derived currency as Windows Forms keeps it.</summary>
+  protected Type? finalType;
+
   internal CurrencyManager(BindingSource source) {
     this.Source = source;
-    source.PositionChanged += (_, _) => this.RaisePositionChanged();
+    this.listposition = source.Position;
+    this.finalType = ListBindingHelper.GetListItemType(source.List);
+    source.PositionChanged += (_, _) => {
+      this.listposition = this.Source.Position;
+      this.RaisePositionChanged();
+    };
     source.CurrentChanged += (_, _) => this.RaiseCurrentChanged();
     source.CurrentItemChanged += (_, _) => this.RaiseCurrentItemChanged();
+    source.ListChanged += this.OnSourceListChanged;
+  }
+
+  /// <summary>Raised when an item changed (its index), or the list did (-1).</summary>
+  public event EventHandler<ItemChangedEventArgs>? ItemChanged;
+
+  /// <summary>Raised when the list changed, in Windows Forms' terms.</summary>
+  public event ListChangedEventHandler? ListChanged;
+
+  /// <summary>Raised when the items' shape changed: <see cref="BindingSource.ResetBindings"/> with metadata.</summary>
+  public event EventHandler? MetaDataChanged;
+
+  /// <summary>Throws unless the list has items.</summary>
+  /// <exception cref="InvalidOperationException">The list is empty.</exception>
+  protected void CheckEmpty() {
+    if (this.Source.Count == 0)
+      throw new InvalidOperationException("The list has no items: there is no current item to work on.");
+  }
+
+  /// <summary>Raises <see cref="ItemChanged"/>.</summary>
+  protected virtual void OnItemChanged(ItemChangedEventArgs e) => this.ItemChanged?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="MetaDataChanged"/>.</summary>
+  protected internal void OnMetaDataChanged(EventArgs e) => this.MetaDataChanged?.Invoke(this, e);
+
+  /// <inheritdoc/>
+  protected override void UpdateIsBinding() {
+    if (!this.IsBindingSuspended)
+      this.PushData();
+  }
+
+  private void OnSourceListChanged(object? sender, NativeForms.ComponentModel.ListChangedEventArgs e) {
+    if (e.ChangeType == ListChangeType.Reset)
+      this.finalType = ListBindingHelper.GetListItemType(this.Source.List);
+    this.listposition = this.Source.Position;
+    if (this.ListChanged is { } listChanged)
+      listChanged(this, e.ChangeType switch {
+        ListChangeType.Added => new ListChangedEventArgs(ListChangedType.ItemAdded, e.Index),
+        ListChangeType.Removed => new ListChangedEventArgs(ListChangedType.ItemDeleted, e.Index),
+        ListChangeType.Replaced => new ListChangedEventArgs(ListChangedType.ItemChanged, e.Index),
+        ListChangeType.Moved => new ListChangedEventArgs(ListChangedType.ItemMoved, e.Index, e.OldIndex),
+        _ => new ListChangedEventArgs(ListChangedType.Reset, -1),
+      });
+    this.OnItemChanged(new(e.ChangeType == ListChangeType.Replaced ? e.Index : -1));
   }
 
   /// <summary>The binding source the currency is a view of.</summary>
@@ -210,8 +287,11 @@ public class CurrencyManager : BindingManagerBase {
 
 /// <summary>The currency of a single object: it is always the current item.</summary>
 public class PropertyManager : BindingManagerBase {
-  private readonly object _dataSource;
+  private readonly object? _dataSource;
   private bool _suspended;
+
+  /// <summary>Creates the currency of no object: its current item is <see langword="null"/>.</summary>
+  public PropertyManager() { }
 
   internal PropertyManager(object dataSource) => _dataSource = dataSource;
 
@@ -243,6 +323,12 @@ public class PropertyManager : BindingManagerBase {
 
   /// <inheritdoc/>
   public override void SuspendBinding() => _suspended = true;
+
+  /// <inheritdoc/>
+  protected override void UpdateIsBinding() {
+    if (!_suspended)
+      this.PushData();
+  }
 
   /// <inheritdoc/>
   public override void ResumeBinding() {
