@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// hosting strip (or the drop-down engine) lays it out and paints it. State changes bubble to the
 /// owning collection so the strip repaints without the item ever knowing who displays it.
 /// </summary>
-public abstract partial class ToolStripItem {
+public abstract partial class ToolStripItem : IDisposable {
   /// <summary>The collection currently holding this item, or <see langword="null"/> while detached.</summary>
   internal ToolStripItemCollection? Collection {
     get;
@@ -268,6 +268,38 @@ public abstract partial class ToolStripItem {
   }
 
   private bool _available = true;
+  private bool _disposed;
+
+  private static readonly object _disposedEvent = new();
+
+  /// <summary>Whether <see cref="Dispose()"/> ran.</summary>
+  public bool IsDisposed => _disposed;
+
+  /// <summary>Raised once, after the item was disposed.</summary>
+  public event EventHandler? Disposed {
+    add => (_events ??= new()).Add(_disposedEvent, value);
+    remove => _events?.Remove(_disposedEvent, value);
+  }
+
+  /// <summary>Disposes the item: <see cref="Dispose(bool)"/> takes it off its strip and releases what it owns, then
+  /// <see cref="Disposed"/> is raised. Safe to call more than once.</summary>
+  public void Dispose() {
+    if (_disposed)
+      return;
+
+    _disposed = true;
+    this.Dispose(true);
+    (_events?[_disposedEvent] as EventHandler)?.Invoke(this, EventArgs.Empty);
+    GC.SuppressFinalize(this);
+  }
+
+  /// <summary>Releases the item: takes it out of its strip's or drop-down's <c>Items</c>. A derived item overrides to
+  /// release its own parts and calls the base.</summary>
+  /// <param name="disposing">Always <see langword="true"/>; items have no finalizer.</param>
+  protected virtual void Dispose(bool disposing) {
+    if (disposing)
+      this.Collection?.Remove(this);
+  }
 
   /// <summary>
   /// Sets whether the item takes part in its strip, as Windows Forms' <c>ToolStripItem.SetVisibleCore</c>: what

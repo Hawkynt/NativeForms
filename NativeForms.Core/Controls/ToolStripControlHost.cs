@@ -119,13 +119,14 @@ public class ToolStripControlHost : ToolStripItem {
   protected virtual void OnUnsubscribeControlEvents(Control? control) { }
 
   /// <summary>Releases the item: unsubscribes from the hosted control, then disposes it.</summary>
-  public void Dispose() {
-    if (this.Control.IsDisposed)
-      return;
+  protected override void Dispose(bool disposing) {
+    if (disposing && !this.Control.IsDisposed) {
+      this.Control.Resize -= this.OnControlResize;
+      this.OnUnsubscribeControlEvents(this.Control);
+      this.Control.Dispose();
+    }
 
-    this.Control.Resize -= this.OnControlResize;
-    this.OnUnsubscribeControlEvents(this.Control);
-    this.Control.Dispose();
+    base.Dispose(disposing);
   }
 
   /// <summary>Raised when the hosted control's text changes — every keystroke in a text box, every
