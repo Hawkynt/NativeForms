@@ -238,7 +238,7 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
     item.Collection = this;
     this.Host?.OnItemAdded(item);
     if (!ReferenceEquals(before, item.Owner))
-      item.RaiseOwnerChanged();
+      item.RaiseOwnerChanged(before);
   }
 
   /// <summary>Lets <paramref name="item"/> go after it left the list.</summary>
@@ -250,6 +250,6 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
     item.Collection = null;
     this.Host?.OnItemRemoved(item);
     if (before is not null)
-      item.RaiseOwnerChanged();
+      item.RaiseOwnerChanged(before);
   }
 }

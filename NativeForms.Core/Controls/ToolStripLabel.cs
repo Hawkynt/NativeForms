@@ -16,6 +16,9 @@ public class ToolStripLabel : ToolStripItem {
   /// <summary>Creates a label with the given caption.</summary>
   public ToolStripLabel(string text) => this.Text = text;
 
+  /// <summary>Only a link label takes the highlight.</summary>
+  public override bool CanSelect => this.IsLink;
+
   /// <summary>Whether the label is a hyperlink: link colours, underline and the hand cursor.</summary>
   public bool IsLink {
     get => field;
