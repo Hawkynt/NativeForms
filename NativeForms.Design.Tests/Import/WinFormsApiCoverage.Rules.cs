@@ -165,6 +165,10 @@ internal static partial class WinFormsApiCoverage {
       return grid;
     if (name == Forms + "CursorConverter")
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes a control's cursor as the `Cursors` member it names";
+    if (name is Forms + "ImeContext" or Forms + "ImeModeConversion")
+      return "Win32 IMM32 calls on a window handle (ImmGetContext, conversion-mode tables); the platform's input method serves every NativeForms text widget";
+    if (name is Forms + "RichTextBoxSelectionAttribute" or Forms + "RichTextBoxWordPunctuations")
+      return "no public WinForms member takes or returns it: a leftover of the Rich Edit wrapper's private helpers";
 
     return null;
   }
@@ -411,6 +415,12 @@ internal static partial class WinFormsApiCoverage {
       return "the module handle and the OFN_/CC_/CF_ flags of a Win32 common dialog structure; each backend builds its own dialog from the dialog's properties";
     if (name is Forms + "FileDialog" or Forms + "FontDialog" && member.Name is "EventFileOk" or "EventApply")
       return "the key of an event in Component.Events; a NativeForms dialog keeps FileOk and Apply as events of their own: subscribe to them, or override OnFileOk";
+    if (name == Forms + "RichTextBox" && member.Name is "CreateRichEditOleCallback")
+      return "the COM IRichEditOleCallback for OLE objects embedded in the text; NativeForms embeds no OLE objects";
+    if (name == Forms + "RichTextBox" && member.Name is "OnImeChange")
+      return "raises ImeChange, which only Rich Edit 1.0 sent; the import drops the event";
+    if (name == Forms + "RichTextBox" && member.Name is "DrawToBitmap")
+      return "hidden in WinForms because Rich Edit does not paint into a bitmap, so the call never drew the text";
     if (name == Forms + "Application" && member.Name is "OleRequired")
       return "COM OLE initialization of the UI thread; no backend needs it";
     if (name == Forms + "Message" && member is IMethodSymbol { Name: "GetLParam", Parameters: [{ Type.Name: "Type" }] })

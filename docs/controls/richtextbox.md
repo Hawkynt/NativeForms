@@ -98,3 +98,6 @@ Inherits the members of [`TextBox`](textbox.md) and the common members of [`Cont
 - `LinkClicked` matches WinForms; there is no `SelectionIndent`/`SelectionHangingIndent`, no `LoadFile`/`SaveFile` yet.
 - **`Find` with `WholeWord`** counts letters, digits and `_` as word characters; Rich Edit's own word-break table is not documented in that detail.
 - **No `ImeChange`**: only Rich Edit 1.0 ever raised it, and the importer drops it.
+- `LinkClicked` matches WinForms; there is no `SelectionIndent`/`SelectionHangingIndent`, no `Find`, no `LoadFile`/`SaveFile` yet.
+- **No `ImeChange`** and no `OnImeChange`: only Rich Edit 1.0 ever raised it, and the importer drops it.
+- **Out of scope for the import**, with the reason in the coverage report: `CreateRichEditOleCallback` (OLE objects in the text), `DrawToBitmap` (hidden in WinForms; Rich Edit never painted into a bitmap), the `RichTextBoxSelectionAttribute` and `RichTextBoxWordPunctuations` enums (no public member uses them) and the IMM32 helpers `ImeContext` and `ImeModeConversion`.

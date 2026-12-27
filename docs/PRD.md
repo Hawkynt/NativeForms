@@ -1194,6 +1194,9 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `SelectionType` with `RichTextBoxSelectionTypes` (#766): `Empty`, `Text`, `Text | MultiChar` by the
         selected length, as `EM_SELECTIONTYPE` answers; the text holds no embedded objects, so the object kinds
         never appear. The core's answer on every backend
+  - [x] Out of scope for the import, with the reason in `docs/winforms-api-coverage.md` (#766):
+        `CreateRichEditOleCallback`, `OnImeChange`, `DrawToBitmap`, `RichTextBoxSelectionAttribute`,
+        `RichTextBoxWordPunctuations`, `ImeContext`, `ImeModeConversion`
 
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,
