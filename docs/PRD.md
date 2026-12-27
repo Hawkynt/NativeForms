@@ -1063,6 +1063,9 @@ strategy (may differ per platform; note exceptions inline).
         collection; `null` leaves an empty one), and `AutoCompleteStringCollection` raises
         `CollectionChanged` / `OnCollectionChanged` as WinForms does: the string added or removed, a
         replacement as remove + add, `AddRange` and `Clear` as one `Refresh`
+  - [x] `ImeMode` enum (#766): the WinForms names and values, so imported code that carries a mode compiles;
+        the input method stays the platform's on every backend, and the import still drops `Control.ImeMode`
+        assignments
 - [x] `MaskedTextBox` (core mask engine over the native TextBox: 0/9/L/?/A/a/&/C + literals +
       escapes, `PromptChar`, transactional whole-text validation with revert, `MaskCompleted`,
       `MaskedTextChanged`, raw-text extraction; whole-text transitions documented — no per-key

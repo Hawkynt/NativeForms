@@ -118,5 +118,6 @@ Inherits the common members of [`Control`](control.md).
 - **`MaxLength` defaults to `0` = unlimited** — WinForms defaults to 32767. Same property name, different default and sentinel. The WinForms importer writes WinForms' default out where a form leaves it unset (#546).
 - **Undo is one level on every backend**, as the Win32 `EDIT` keeps it; on GTK 3 and Cocoa the core's buffer stands in for the missing native one.
 - **`AutoCompleteSource` has no shell sources**: `HistoryList`, `RecentlyUsedList` and `AllUrl` are Windows shell lists with no cross-platform counterpart; the importer maps them to `None`, and `AllSystemSources` to `FileSystem`.
+- **No `ImeMode` on the box**: the platform's input method serves every text widget as the user switched it. The `ImeMode` enum exists with the WinForms values, so imported code that carries a mode compiles; the importer drops `ImeMode` assignments.
 - **A multiline box shows no scroll bar by default**, as in WinForms; set `ScrollBars` for one.
 - `Select`/`SelectAll`/`Clear`/`AppendText` and the `Selection*` trio match WinForms; `AcceptsReturn`/`AcceptsTab` steer Enter/Tab through the peer key seam (see above).
