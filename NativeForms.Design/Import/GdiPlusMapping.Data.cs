@@ -522,6 +522,17 @@ public sealed partial class GdiPlusMapping {
     new("System.Drawing.Imaging.ColorMatrixFlag", "Hawkynt.NativeForms.WinForms.Drawing.ColorMatrixFlag", "images") {
       AllMembers = true,
     },
+    new("System.Drawing.Imaging.PixelFormat", "Hawkynt.NativeForms.WinForms.Drawing.PixelFormat", "images") {
+      Note = "GDI+'s values; every NativeForms image is 32-bit ARGB, and LockBits converts to and from 24-bit and 32-bit RGB.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.ImageLockMode", "Hawkynt.NativeForms.WinForms.Drawing.ImageLockMode", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.BitmapData", "Hawkynt.NativeForms.WinForms.Drawing.BitmapData", "images") {
+      Note = "A copy of the locked pixels in GDI+'s byte order; written pixels go into an off-screen bitmap on UnlockBits, and a loaded image locks for reading only.",
+      AllMembers = true,
+    },
     new("System.Drawing.Imaging.ColorAdjustType", "Hawkynt.NativeForms.WinForms.Drawing.ColorAdjustType", "images") {
       AllMembers = true,
     },
@@ -650,6 +661,11 @@ public sealed partial class GdiPlusMapping {
         Ok("HorizontalResolution", "images"),
         Ok("VerticalResolution", "images"),
         Ok("Tag", "images"),
+        Ok("PixelFormat", "images"),
+        Ok("GetPixelFormatSize", "images"),
+        Ok("IsAlphaPixelFormat", "images"),
+        Ok("IsCanonicalPixelFormat", "images"),
+        Ok("IsExtendedPixelFormat", "images"),
         No("FromHbitmap", "images", Win32Handles),
       ],
     },
@@ -659,6 +675,8 @@ public sealed partial class GdiPlusMapping {
       Members = [
         Ok("GetPixel", "images"),
         Ok("SetPixel", "images"),
+        Ok("LockBits", "images"),
+        Ok("UnlockBits", "images"),
         No("GetHbitmap", "images", Win32Handles),
         No("GetHicon", "images", Win32Handles),
         No("FromHicon", "images", Win32Handles),

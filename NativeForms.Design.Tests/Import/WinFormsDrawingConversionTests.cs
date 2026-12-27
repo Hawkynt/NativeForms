@@ -597,6 +597,57 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_LockBitsOnABitmap_Then_ItConvertsBuildsAndWritesThePixels() {
+    const string locking = """
+      using System.Drawing;
+      using System.Drawing.Imaging;
+      using System.Runtime.InteropServices;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public Bitmap Fill(int argb) {
+          var bitmap = new Bitmap(2, 1, PixelFormat.Format32bppArgb);
+          var data = bitmap.LockBits(new Rectangle(0, 0, bitmap.Width, bitmap.Height), ImageLockMode.WriteOnly, PixelFormat.Format32bppArgb);
+          Marshal.Copy(new[] { argb, argb }, 0, data.Scan0, data.Stride / 4 * data.Height);
+          bitmap.UnlockBits(data);
+          return bitmap;
+        }
+        public int Depth(Image image) => Image.GetPixelFormatSize(image.PixelFormat);
+      }
+      """;
+    var result = Convert(locking, designer: null);
+    var code = result.Files["Sketch.cs"];
+    Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Bitmaps.Create(2, 1, global::Hawkynt.NativeForms.WinForms.Drawing.PixelFormat.Format32bppArgb)"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.ImageLockMode.WriteOnly"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.UsesCompat, Is.True);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+    });
+  }
+
+  [Test]
+  public void Given_TheGdiPlusTable_Then_EveryShimEnumHasGdiPlusValues() {
+    var package = typeof(Hawkynt.NativeForms.WinForms.Drawing.Bitmaps).Assembly;
+    var compared = 0;
+    Assert.Multiple(() => {
+      foreach (var row in GdiPlusMapping.Default.Types) {
+        if (row.Target is not { } target || package.GetType(target) is not { IsEnum: true } shim
+            || WinFormsReference.Instance.WinForms.GetTypeByMetadataName(row.Source) is not { TypeKind: Microsoft.CodeAnalysis.TypeKind.Enum } original)
+          continue;
+        ++compared;
+        foreach (var field in original.GetMembers().OfType<Microsoft.CodeAnalysis.IFieldSymbol>().Where(f => f.HasConstantValue))
+          Assert.That(Enum.IsDefined(shim, field.Name) ? System.Convert.ToInt64(Enum.Parse(shim, field.Name)) : (long?)null,
+            Is.EqualTo(System.Convert.ToInt64(field.ConstantValue)), $"{row.Source}.{field.Name}");
+      }
+    });
+    Assert.That(compared, Is.GreaterThan(10));
+  }
+
+  [Test]
   public void Given_GdiPlusIconMembers_Then_TheyLoadScaleAndReadThroughThePackageAndBuild() {
     const string icons = """
       using System.Drawing;
