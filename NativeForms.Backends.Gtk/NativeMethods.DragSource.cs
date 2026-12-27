@@ -88,6 +88,10 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport(GObject)]
   internal static partial nint g_type_name(nuint type);
 
+  /// <summary>Shows <paramref name="pixbuf"/> as the icon of a drag, the pointer at (<paramref name="hotX"/>, <paramref name="hotY"/>) in it.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_drag_set_icon_pixbuf(nint context, nint pixbuf, int hotX, int hotY);
+
   /// <summary>Adds one target to a target list.</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_target_list_add(nint list, nint target, uint flags, uint info);

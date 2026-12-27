@@ -538,6 +538,29 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void Drop_descriptions_and_drag_images_convert_unguarded() {
+    Converts("""
+          AllowDrop = true;
+          DragOver += Over;
+          GiveFeedback += Feedback;
+          Bitmap image = null;
+          DoDragDrop("cat", DragDropEffects.Copy, image, new Point(8, 8), false);
+      """, """
+          void Over(object sender, DragEventArgs e) {
+            e.Effect = (e.KeyState & 8) == 8 ? DragDropEffects.Copy : DragDropEffects.Move;
+            e.DropImageType = e.Effect == DragDropEffects.Copy ? DropImageType.Copy : DropImageType.Move;
+            e.Message = "Drop into %1";
+            e.MessageReplacementToken = "Cats";
+          }
+          void Feedback(object sender, GiveFeedbackEventArgs e) {
+            if (e.DragImage != null && !e.UseDefaultDragImage) e.CursorOffset = new Point(e.CursorOffset.X + 1, e.CursorOffset.Y);
+            var copy = new GiveFeedbackEventArgs(e.Effect, false, e.DragImage, e.CursorOffset, true);
+            e.UseDefaultCursors = copy.UseDefaultCursors;
+          }
+      """);
+  }
+
+  [Test]
   public void Client_rectangle_control_styles_and_input_language_convert_unguarded() {
     var code = Converts("""
           SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);

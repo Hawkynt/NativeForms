@@ -6,6 +6,12 @@ description — from System.Windows.Forms, https://github.com/dotnet/winforms
 src/System.Private.Windows.Core/src/System/Private/Windows/Ole/DragDropHelper.cs), under the following
 licence. Cutting an over-long message instead of throwing is an addition of this repository.
 
+Win32DragImage.cs converts how Windows Forms sets the drag image of a drag it starts — the
+IDragSourceHelper2 SetFlags(DSH_ALLOWDROPDESCRIPTIONTEXT) and InitializeFromBitmap calls, the SHDRAGIMAGE
+it passes, and the InShellDragLoop, IsShowingText and UsingDefaultDragImage flags — from the same
+DragDropHelper.cs and from src/System.Windows.Forms/System/Windows/Forms/OLE/DropSource.cs, under the same
+licence.
+
 ### The MIT License (MIT)
 
 Copyright (c) .NET Foundation and Contributors

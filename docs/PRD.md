@@ -2480,6 +2480,13 @@ strategy (may differ per platform; note exceptions inline).
         (`CFSTR_DROPDESCRIPTION`) and shows the shell's drag image through `IDropTargetHelper` (converted from
         Windows Forms' `DropTarget`/`DragDropHelper`, MIT); GTK and Cocoa have no drop description and keep it for
         the handlers (docs/backends.md) (`DropDescriptionTests`, `Win32DropDescriptionTests`)
+  - [x] Drag images (#764): `Control.DoDragDrop(data, effects, IImage, Point, bool)` and
+        `GiveFeedbackEventArgs.DragImage`/`CursorOffset`/`UseDefaultDragImage` with Windows Forms' five-argument
+        constructor; every `GiveFeedback` carries the image and a handler's change stays (cursors off while the source
+        gives an image, as in Windows Forms). A drag handed to the operating system shows it: Win32
+        `IDragSourceHelper2::InitializeFromBitmap` (converted from Windows Forms' `DragDropHelper`, MIT), GTK
+        `gtk_drag_set_icon_pixbuf` (following a change), Cocoa the first dragging item's contents (builds; not run
+        on a Mac); an in-process drag shows cursors only (`DragImageTests`)
   - [x] Win32 drag-out: `SHDoDragDrop` over a hand-built `IDataObject` (file descriptors with size,
         time and folder attributes; `FileContents` as an `IStream` over the app's stream) — verified
         through the vtable in tests, and by Explorer's own folder `IDropTarget` consuming it: every
