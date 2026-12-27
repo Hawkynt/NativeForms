@@ -306,7 +306,7 @@ frmMain.cs | CS0019 | NeedsAttention | 2
 frmMain.cs | CS0206 | NeedsAttention | 2
 frmMain.cs | CS0246 | NeedsAttention | 5
 frmMain.cs | CS0839 | NeedsAttention | 2
-frmMain.cs | CS1061 | NeedsAttention | 4
+frmMain.cs | CS1061 | NeedsAttention | 2
 frmMain.cs | ColumnCount | Adjusted | 12
 frmMain.cs | System.Windows.Forms | Adjusted | 1
 frmMain.resx | $this.Icon | Adjusted | 1

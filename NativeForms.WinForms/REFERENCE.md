@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`ImageCompat`](#imagecompat)
+[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`ImageCompat`](#imagecompat) · [`ListViewDrawCompat`](#listviewdrawcompat)
 
 #### `ApplicationCompat`
 
@@ -34,6 +34,8 @@ WinForms members of `System.Windows.Forms.Control` that NativeForms controls do 
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `LogicalToDeviceUnits` | `static Size LogicalToDeviceUnits(this Control control, Size value)` | A logical (96-DPI) size in device pixels, as WinForms' `LogicalToDeviceUnits`: `LogicalToDevice`. |
+| `LogicalToDeviceUnits` | `static int LogicalToDeviceUnits(this Control control, int value)` | A logical (96-DPI) length in device pixels, as WinForms' `LogicalToDeviceUnits`: `LogicalToDevice`. |
 | `get_Region` | `static Region get_Region(Control control)` | The control's window shape, as WinForms' `Control.Region`, or `null` for its rectangle. The control keeps it and reads it back, and repaints when it changes. |
 | `get_UseWaitCursor` | `static bool get_UseWaitCursor(Control control)` | Whether the control and its children show the wait cursor, as WinForms' `Control.UseWaitCursor`: setting it sets it on every child too, and `Cursor` reads `Wait` while it is on. Turning it off gives each control its cursor back; one that inherited its cursor inherits again. |
 | `set_Region` | `static void set_Region(Control control, Region value)` | The control's window shape, as WinForms' `Control.Region`, or `null` for its rectangle. The control keeps it and reads it back, and repaints when it changes. |
@@ -64,6 +66,7 @@ The members of GDI+'s `System.Drawing.Font` that the toolkit's `Font` descriptor
 | `GetHeight` | `static float GetHeight(this Font font, Graphics graphics)` | The line spacing in pixels at the resolution of `graphics`, as GDI+'s `Font.GetHeight(Graphics)`. |
 | `GetHeight` | `static float GetHeight(this Font font, float dpi)` | The line spacing in pixels at `dpi` dots per inch, as GDI+'s `Font.GetHeight(float)`. |
 | `get_Bold` | `static bool get_Bold(Font font)` | Whether the style is bold. |
+| `get_FontFamily` | `static FontFamily get_FontFamily(Font font)` | The family, as GDI+'s `Font.FontFamily`: a `FontFamily` of `Family`. |
 | `get_GdiCharSet` | `static byte get_GdiCharSet(Font font)` | The GDI character set, as GDI+ answers for a font made without one: 1, `DEFAULT_CHARSET`. |
 | `get_GdiVerticalFont` | `static bool get_GdiVerticalFont(Font font)` | Whether the font is a vertical GDI font: always `false`. |
 | `get_Height` | `static int get_Height(Font font)` | The line spacing in whole 96-DPI pixels, rounded up, as GDI+'s `Font.Height`: the height of a line of text the running backend measures, in the logical pixels NativeForms lays controls out in. |
@@ -92,9 +95,19 @@ The members of GDI+'s `System.Drawing.Image` and `Bitmap` that the toolkit's `II
 | `GetPixel` | `static Color GetPixel(this IImage image, int x, int y)` | The colour of the pixel, as GDI+'s `Bitmap.GetPixel`. |
 | `SetPixel` | `static void SetPixel(this IImage image, int x, int y, Color color)` | Sets the pixel's colour, as GDI+'s `Bitmap.SetPixel`, on an off-screen surface (`Bitmaps.Create`, an imported `new Bitmap(width, height)`). A surface is opaque: a translucent colour is blended over the pixel there. |
 
+#### `ListViewDrawCompat`
+
+WinForms' `DrawText(TextFormatFlags)` of the list view's owner-draw arguments (#765): the flags' horizontal and vertical alignment place the text, which is shortened to fit and drawn in the list's font and the state's colour as the arguments' own `DrawText` does.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DrawText` | `static void DrawText(this DrawListViewColumnHeaderEventArgs e, TextFormatFlags flags)` | Draws the header's caption placed as `flags` say. |
+| `DrawText` | `static void DrawText(this DrawListViewItemEventArgs e, TextFormatFlags flags)` | Draws the item's label placed as `flags` say. |
+| `DrawText` | `static void DrawText(this DrawListViewSubItemEventArgs e, TextFormatFlags flags)` | Draws the cell's text placed as `flags` say. |
+
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
-[`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonState`](#buttonstate) · [`CharacterRange`](#characterrange) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`DashCap`](#dashcap) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelOffsetMode`](#pixeloffsetmode) · [`Region`](#region) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemPens`](#systempens) · [`TextFormatFlags`](#textformatflags) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`WrapMode`](#wrapmode)
+[`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonState`](#buttonstate) · [`CharacterRange`](#characterrange) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`ImageAnimator`](#imageanimator) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelOffsetMode`](#pixeloffsetmode) · [`Region`](#region) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemPens`](#systempens) · [`TextFormatFlags`](#textformatflags) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`WrapMode`](#wrapmode)
 
 #### `Bitmaps`
 
@@ -468,6 +481,41 @@ GDI+'s `System.Drawing.Drawing2D.DashCap`. Accepted by `SetLineCap` for imported
 | `Round` | `2` | Round. |
 | `Triangle` | `3` | Triangle. |
 
+#### `FontFamily`
+
+GDI+'s `System.Drawing.FontFamily`: a family name, which is all a NativeForms font holds of it. It converts to its name where the toolkit takes one, so `new Font(family, 9f)` builds the toolkit's font of that family.
+
+Implements `IDisposable`, `IEquatable<FontFamily>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `FontFamily` | `FontFamily(GenericFontFamilies genericFamily)` | The platform's face of the generic family. |
+| `FontFamily` | `FontFamily(string name)` | The family of that name. |
+| `GenericMonospace` | `static FontFamily GenericMonospace { get; }` | The platform's fixed-pitch face: Courier New on Windows, Courier on macOS, fontconfig's Monospace elsewhere. |
+| `GenericSansSerif` | `static FontFamily GenericSansSerif { get; }` | The platform's sans-serif face: Microsoft Sans Serif on Windows, Helvetica on macOS, fontconfig's Sans elsewhere. |
+| `GenericSerif` | `static FontFamily GenericSerif { get; }` | The platform's serif face: Times New Roman on Windows, Times on macOS, fontconfig's Serif elsewhere. |
+| `Name` | `string Name { get; }` | The family name. |
+| `Dispose` | `void Dispose()` | Does nothing: a family holds no native resource. |
+| `Equals` | `bool Equals(FontFamily other)` |  |
+| `Equals` | `override bool Equals(object obj)` |  |
+| `GetEmHeight` | `int GetEmHeight(FontStyle style)` | The em height in design units: 2048. |
+| `GetHashCode` | `override int GetHashCode()` |  |
+| `GetLineSpacing` | `int GetLineSpacing(FontStyle style)` | The line spacing in design units: the line the running backend measures for the style, over its em. |
+| `GetName` | `string GetName(int language)` | The family name in a language: the one name NativeForms knows. |
+| `IsStyleAvailable` | `bool IsStyleAvailable(FontStyle style)` | Whether the style can be drawn: always, as the backend synthesises bold and italic where the face has none. |
+| `ToString` | `override string ToString()` | As GDI+ writes it: `[FontFamily: Name=…]`. |
+| `implicit operator string` | `static implicit operator string(FontFamily family)` | The name, so the toolkit's `Font(string, …)` constructors take a family. |
+
+#### `GenericFontFamilies`
+
+GDI+'s `System.Drawing.Text.GenericFontFamilies`: the three generic families.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Serif` | `0` | A serif face. |
+| `SansSerif` | `1` | A sans-serif face. |
+| `Monospace` | `2` | A fixed-pitch face. |
+
 #### `Graphics`
 
 GDI+'s `System.Drawing.Graphics` on top of the toolkit's `IGraphics`, so the painting code of an imported WinForms project (`Paint`, `DrawItem`, `OnPaint`) keeps its shape. The importer wraps the handler's surface once per call (`using var g = new Graphics(e.Graphics);`).
@@ -805,6 +853,18 @@ GDI+'s `System.Drawing.Text.HotkeyPrefix`: what an ampersand in drawn text does.
 | `Show` | `1` | Marks the next character as the hotkey; the ampersand is not drawn. |
 | `Hide` | `2` | Not drawn. |
 
+#### `ImageAnimator`
+
+GDI+'s `System.Drawing.ImageAnimator`: tells code when an animated image's frame changes, so it repaints.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Animate` | `static void Animate(IImage image, EventHandler onFrameChangedHandler)` | Raises `onFrameChangedHandler` each time the frame of `image` changes; a still image never does. |
+| `CanAnimate` | `static bool CanAnimate(IImage image)` | Whether `image` has more than one frame. |
+| `StopAnimate` | `static void StopAnimate(IImage image, EventHandler onFrameChangedHandler)` | Stops raising `onFrameChangedHandler` for `image`. |
+| `UpdateFrames` | `static void UpdateFrames()` | Nothing to do: an animated image draws the frame its time selects. |
+| `UpdateFrames` | `static void UpdateFrames(IImage image)` | Nothing to do: an animated image draws the frame its time selects. |
+
 #### `InterpolationMode`
 
 GDI+'s `System.Drawing.Drawing2D.InterpolationMode`. Kept for imported code; `NearestNeighbor` draws images crisp, every other value smooth.
@@ -965,14 +1025,17 @@ Implements `ICloneable`, `IDisposable`.
 | `Pen` | `Pen(Color color, float width)` | A pen `width` pixels wide. |
 | `Brush` | `Brush Brush { get; set; }` | The brush the pen was made from; a stroke uses its single colour. |
 | `Color` | `Color Color { get; set; }` | The colour. |
-| `DashStyle` | `DashStyle DashStyle { get; set; }` | The dash pattern; `Custom` has no counterpart and is not offered. |
+| `DashCap` | `DashCap DashCap { get; set; }` | Kept for imported code; dashes end flat, as the backend ends a line. |
+| `DashOffset` | `float DashOffset { get; set; }` | How far into the pattern a line starts, in multiples of the width, as GDI+'s `Pen.DashOffset`. |
+| `DashPattern` | `float[] DashPattern { get; set; }` | The lengths of dashes and gaps, alternately, in multiples of the width, as GDI+'s `Pen.DashPattern`. Setting it makes the style `Custom`; reading it gives a copy, or the pattern of a predefined style (Dash is 3, 1), and nothing for a solid pen. |
+| `DashStyle` | `DashStyle DashStyle { get; set; }` | The dash pattern: one of the toolkit's styles, or `Custom` for `DashPattern` (solid until a pattern is set). |
 | `EndCap` | `LineCap EndCap { get; set; }` | Kept for imported code; lines end as the backend ends them. |
 | `LineJoin` | `LineJoin LineJoin { get; set; }` | Kept for imported code; corners join as the backend joins them. |
 | `StartCap` | `LineCap StartCap { get; set; }` | Kept for imported code; lines end as the backend ends them. |
 | `Width` | `float Width { get; set; }` | The width in pixels, before the graphics' transform scales it. |
 | `Clone` | `object Clone()` |  |
 | `Dispose` | `void Dispose()` | Does nothing: the pen holds no native resource. |
-| `SetLineCap` | `void SetLineCap(LineCap startCap, LineCap endCap, DashCap dashCap)` | Sets both caps at once; the dash cap is not kept. |
+| `SetLineCap` | `void SetLineCap(LineCap startCap, LineCap endCap, DashCap dashCap)` | Sets the three caps at once. |
 
 #### `Pens`
 

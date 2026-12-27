@@ -1,8 +1,9 @@
 AssemblyInfo.cs | CS0119 | NeedsAttention | 3
 AssemblyInfo.cs | System.Windows.Forms | Adjusted | 1
 AssemblyInfo.vb | Encoding | Adjusted | 1
+Dir2Mnu.cs | CS0122 | NeedsAttention | 1
 Dir2Mnu.cs | CS0165 | NeedsAttention | 1
-Dir2Mnu.cs | CS1061 | NeedsAttention | 3
+Dir2Mnu.cs | CS1061 | NeedsAttention | 2
 Dir2Mnu.cs | MenuItem.MenuItems | Adjusted | 1
 Dir2Mnu.cs | Strings | Adjusted | 1
 Dir2Mnu.cs | System.Windows.Forms | Adjusted | 1
@@ -777,8 +778,6 @@ frmFileNew.vb | btnOK.Click | Adjusted | 1
 frmMain.cs | AutoScaleBaseSize | Adjusted | 1
 frmMain.cs | Bitmap | Adjusted | 3
 frmMain.cs | CS0119 | NeedsAttention | 2
-frmMain.cs | CS0123 | NeedsAttention | 2
-frmMain.cs | CS0234 | NeedsAttention | 1
 frmMain.cs | CS1061 | NeedsAttention | 3
 frmMain.cs | CS1069 | NeedsAttention | 4
 frmMain.cs | CS1729 | NeedsAttention | 1
@@ -870,7 +869,6 @@ frmMain.vb | pnlDisplay.Paint | Adjusted | 1
 frmMain.vb | pnlOuter.Paint | Adjusted | 1
 frmMain.vb | sfd.FileOk | Adjusted | 1
 igpPattern.cs | Bitmap | Adjusted | 6
-igpPattern.cs | CS0246 | NeedsAttention | 2
 igpPattern.cs | CS1061 | NeedsAttention | 1
 igpPattern.cs | System.Windows.Forms | Adjusted | 1
 igpPattern.vb | bmpTemp | Adjusted | 1
