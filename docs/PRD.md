@@ -4097,8 +4097,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       (unset, GDI+'s one factor of 1 at the end; positions must run from 0 to 1), `InterpolationColors`,
       `SetBlendTriangularShape` and `SetSigmaBellShape` (shared with `PathGradientBrush`, a shape dropping the colours);
       such a brush is computed into device pixels at its own angle, from the rectangle's corner furthest back along
-      it to the one furthest on, clamped beyond, and fills every shape through a `PixelPattern` from a pooled buffer,
-      so a warm repaint allocates nothing; `Clone` copies the blend (`WinFormsLinearGradientBlendTests`,
+      it to the one furthest on, and fills every shape through a `PixelPattern` from a pooled buffer, so a warm
+      repaint allocates nothing; `Clone` copies the blend. `WrapMode` (GDI+'s default `Tile`; `TileFlipX` and
+      `TileFlipXY` mirror every other repeat; `Clamp` refused as GDI+ refuses it) and the brush transform (`Transform`,
+      `Multiply`/`Reset`/`Rotate`/`Scale`/`TranslateTransform`) take the same path (`WinFormsLinearGradientBlendTests`,
       `WinFormsDrawingConversionTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind

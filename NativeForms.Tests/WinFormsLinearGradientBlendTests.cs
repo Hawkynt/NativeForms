@@ -145,4 +145,57 @@ internal sealed class WinFormsLinearGradientBlendTests {
 
     Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
   }
+
+  [Test]
+  public void Given_AWrapMode_Then_ItTilesBeyondTheRectangleAndClampIsRefused() {
+    var (recorder, g) = Surface();
+    using var brush = new G.LinearGradientBrush(new RectangleF(0, 0, 10, 10), Color.Black, Color.White, 0f) { WrapMode = G.WrapMode.TileFlipX };
+
+    g.FillRectangle(brush, 0, 0, 20, 10);
+
+    var pattern = recorder.FilledPatterns.Single();
+    Assert.Multiple(() => {
+      Assert.That(brush.WrapMode, Is.EqualTo(G.WrapMode.TileFlipX));
+      Assert.That(Pixel(pattern, 9, 5).R, Is.GreaterThan(220), "the end colour at the end of the rectangle");
+      Assert.That(Pixel(pattern, 10, 5).R, Is.GreaterThan(220), "mirrored: the end colour again just past it");
+      Assert.That(Pixel(pattern, 19, 5).R, Is.LessThan(30), "back to the start colour a rectangle on");
+      Assert.That(new G.LinearGradientBrush(new RectangleF(0, 0, 10, 10), Color.Black, Color.White, 0f).WrapMode, Is.EqualTo(G.WrapMode.Tile), "GDI+'s default");
+      Assert.Throws<ArgumentException>(() => brush.WrapMode = G.WrapMode.Clamp);
+    });
+  }
+
+  [Test]
+  public void Given_ATiledGradient_Then_ItStartsAgainPastTheRectangle() {
+    var (recorder, g) = Surface();
+    using var brush = new G.LinearGradientBrush(new RectangleF(0, 0, 10, 10), Color.Black, Color.White, 0f);
+    brush.SetBlendTriangularShape(1f);
+
+    g.FillRectangle(brush, 0, 0, 20, 10);
+
+    var pattern = recorder.FilledPatterns.Single();
+    Assert.Multiple(() => {
+      Assert.That(Pixel(pattern, 9, 5).R, Is.GreaterThan(220));
+      Assert.That(Pixel(pattern, 10, 5).R, Is.LessThan(30), "tiled: the start colour again");
+    });
+  }
+
+  [Test]
+  public void Given_ABrushTransform_Then_TheGradientIsMappedThroughItAndCanBeReset() {
+    var (recorder, g) = Surface();
+    using var brush = Across();
+    brush.ScaleTransform(0.5f, 1);
+    brush.TranslateTransform(10, 0, G.MatrixOrder.Append);
+
+    g.FillRectangle(brush, 0, 0, 20, 20);
+
+    var pattern = recorder.FilledPatterns.Single();
+    var transform = brush.Transform;
+    brush.ResetTransform();
+    Assert.Multiple(() => {
+      Assert.That(Pixel(pattern, 10, 5).R, Is.LessThan(30), "the start colour where the brush now starts");
+      Assert.That(Pixel(pattern, 19, 5).R, Is.GreaterThan(220), "the end colour ten pixels on, the gradient halved");
+      Assert.That((transform.OffsetX, transform.Elements[0]), Is.EqualTo((10f, 0.5f)));
+      Assert.That(brush.Transform.IsIdentity, Is.True);
+    });
+  }
 }

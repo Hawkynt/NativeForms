@@ -254,6 +254,9 @@ internal sealed class WinFormsDrawingConversionTests {
           colors.Positions = new[] { 0f, 0.5f, 1f };
           glass.InterpolationColors = colors;
           glass.SetSigmaBellShape(0.5f);
+          glass.WrapMode = WrapMode.TileFlipXY;
+          glass.RotateTransform(30);
+          glass.ResetTransform();
           e.Graphics.FillEllipse(glass, bounds);
         }
       }
