@@ -1118,6 +1118,10 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `LinkClickedEventArgs.LinkStart`/`LinkLength` (#766): the clicked link's place in `Text`,
         from the `ENLINK` character range (Win32), the link tag's extent (GTK) and the link
         attribute's effective range (Cocoa); the `(string)` constructor keeps an empty range
+  - [x] Edit history (#766): `CanRedo`, `Redo`, `UndoActionName`, `RedoActionName` ("Typing", "Delete",
+        "Drag and Drop", "Cut", "Paste", "Unknown" as WinForms names the Rich Edit `UNDONAMEID`s). Win32 asks the
+        rich edit (`EM_CANREDO`, `EM_REDO`, `EM_GETUNDONAME`, `EM_GETREDONAME`); GTK and Cocoa answer from the
+        core's one-level buffer, which can redo the edit an `Undo` took back until the next edit
 
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,

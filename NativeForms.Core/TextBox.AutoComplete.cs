@@ -108,6 +108,13 @@ public partial class TextBox {
     /// typing (a paste, a cut, an undo), so the next one starts a snapshot of its own.</summary>
     public int UndoTypingEnd = -1;
 
+    /// <summary>What the edit the snapshot takes back was, as a Rich Edit <c>UNDONAMEID</c> (see
+    /// <see cref="UndoActions"/>).</summary>
+    public byte UndoAction;
+
+    /// <summary>Whether the snapshot holds an edit <see cref="Undo"/> took back, so applying it redoes that edit.</summary>
+    public bool UndoRedoes;
+
     /// <summary>Whether the core is replacing the selection through the widget, whose change report is then no
     /// typing: it starts no run of the undo buffer and no completion.</summary>
     public bool Replacing;

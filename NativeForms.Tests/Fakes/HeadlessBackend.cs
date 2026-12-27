@@ -1440,6 +1440,23 @@ internal sealed class HeadlessRichTextBoxPeer : HeadlessTextBoxPeer, IRichTextBo
 
   public int? GetLanguageOptions() => this.KeepsLanguageOptions ? this.LanguageOptions : null;
 
+  /// <summary>What <see cref="IRichTextBoxPeer.CanRedo"/> answers, standing in for a widget's own history.</summary>
+  public bool NativeRedo { get; set; }
+
+  /// <summary>What <see cref="IRichTextBoxPeer.UndoActionId"/> answers.</summary>
+  public int NativeUndoAction { get; set; }
+
+  /// <summary>What <see cref="IRichTextBoxPeer.RedoActionId"/> answers.</summary>
+  public int NativeRedoAction { get; set; }
+
+  public bool CanRedo => this.NativeRedo;
+
+  public void Redo() => this.Calls.Add("redo");
+
+  public int UndoActionId => this.NativeUndoAction;
+
+  public int RedoActionId => this.NativeRedoAction;
+
   /// <summary>Every rich-specific call, in order, formatted as <c>name=value@selectionStart,selectionLength</c>.</summary>
   public List<string> RichCalls { get; } = [];
 

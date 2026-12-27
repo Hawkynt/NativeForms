@@ -23,7 +23,7 @@ namespace Hawkynt.NativeForms;
 /// so the richer of the two wins).
 /// </remarks>
 [DesignerCategory("Text input")]
-public class RichTextBox : TextBox {
+public partial class RichTextBox : TextBox {
   /// <summary>The Windows Forms default of 100×96.</summary>
   protected override Size DefaultSize => new(100, 96);
 

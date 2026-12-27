@@ -727,6 +727,19 @@ public interface IRichTextBoxPeer : ITextBoxPeer {
   /// <summary>The language options the widget holds, or <see langword="null"/> when it has none and the core's value stands.</summary>
   int? GetLanguageOptions() => null;
 
+  /// <summary>Whether the widget's own history (see <see cref="ITextBoxPeer.HasUndo"/>) holds an undone edit to redo.</summary>
+  bool CanRedo => false;
+
+  /// <summary>Redoes the last undone edit in the widget's own history.</summary>
+  void Redo() { }
+
+  /// <summary>What the edit the widget's undo would take back was, as a Rich Edit <c>UNDONAMEID</c> (0 unknown,
+  /// 1 typing, 2 delete, 3 drag and drop, 4 cut, 5 paste).</summary>
+  int UndoActionId => 0;
+
+  /// <summary>What the edit the widget's redo would repeat was, as a Rich Edit <c>UNDONAMEID</c>.</summary>
+  int RedoActionId => 0;
+
   /// <summary>Whether text (and, where the platform has them, objects) can be dragged within, into and out of
   /// the editor. The core always sends it on realization.</summary>
   void SetEnableAutoDragDrop(bool enabled) { }
