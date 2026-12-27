@@ -2142,7 +2142,8 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 ## GDI+ drawing
 
 Painting code in code-behind (#470): a method, constructor, property or field that names a GDI+ type
-(`System.Drawing`, `System.Drawing.Drawing2D`, `System.Drawing.Text`, `TextRenderer`, `ControlPaint`) or
+(`System.Drawing`, `System.Drawing.Drawing2D`, `System.Drawing.Text`, `TextRenderer`, `ControlPaint`,
+`System.Windows.Forms.VisualStyles`) or
 reads a `System.Drawing.Graphics` has every such name written as the shim type in
 `Hawkynt.NativeForms.WinForms.Drawing` (package `Hawkynt.NativeForms.WinForms`), which draws through the
 toolkit's `IGraphics`. A handler's `e.Graphics` becomes one `Graphics` around the toolkit's surface for the
@@ -2174,6 +2175,7 @@ same way, and the project references the package only when converted drawing is 
 | compositing | 6 | 8 | 0 | – |
 | pens and brushes | 12 | 17 | 7 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
 | state | 2 | 10 | 11 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager`, `IDeviceContext` |
+| visual styles | 38 | 29 | 1 | – |
 
 ### Shapes
 
@@ -2574,3 +2576,121 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.BufferedGraphicsManager` → unsupported: Every NativeForms surface is double-buffered already.
 
 - `System.Drawing.IDeviceContext` → unsupported: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+
+### Visual styles
+
+- `System.Windows.Forms.VisualStyles.VisualStyleElement` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleElement`: WinForms' element catalogue with its uxtheme class names and part and state numbers, every nested class included; CreateElement makes any other.
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.VisualStyleRenderer` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleRenderer`: The common control classes (button, edit, combo box, scroll bar, spin, header, tree, progress, track bar, tab) draw as the toolkit's theme parts, which the platform's visual style paints where the surface has one; window captions and frames, task-dialog panels, bars and menus are painted from the theme's colours, as are text, fonts, sizes and margins.
+  - mapped: `Class`, `DrawBackground`, `DrawEdge`, `DrawImage`, `DrawParentBackground`, `DrawText`, `GetBackgroundContentRectangle`, `GetBackgroundExtent`, `GetBackgroundRegion`, `GetBoolean`, `GetColor`, `GetEnumValue`, `GetFilename`, `GetFont`, `GetInteger`, `GetMargins`, `GetPartSize`, `GetPoint`, `GetString`, `GetTextExtent`, `GetTextMetrics`, `HitTestBackground`, `IsBackgroundPartiallyTransparent`, `IsElementDefined`, `IsSupported`, `LastHResult`, `Part`, `SetParameters`, `State`
+  - unsupported:
+    - `Handle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+
+- `System.Windows.Forms.VisualStyles.VisualStyleInformation` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleInformation`: Styles are always supported and on; the colours come from the theme, the descriptive texts of a Windows .msstyles file are empty.
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TextMetrics` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextMetrics`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.BooleanProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.BooleanProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ColorProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ColorProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.EnumProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.EnumProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.FilenameProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.FilenameProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.FontProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.FontProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.IntegerProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.IntegerProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.MarginProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.MarginProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.PointProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.PointProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.StringProperty` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.StringProperty`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.BackgroundType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.BackgroundType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.BorderType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.BorderType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ContentAlignment` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ContentAlignment`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.EdgeEffects` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.EdgeEffects`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.Edges` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.Edges`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.EdgeStyle` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.EdgeStyle`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.FillType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.FillType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.GlyphFontSizingType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.GlyphFontSizingType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.GlyphType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.GlyphType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.HitTestCode` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.HitTestCode`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.HitTestOptions` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.HitTestOptions`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.HorizontalAlign` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.HorizontalAlign`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.IconEffect` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.IconEffect`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ImageOrientation` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ImageOrientation`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ImageSelectType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ImageSelectType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.OffsetType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.OffsetType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.SizingType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.SizingType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TextShadowType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextShadowType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ThemeSizeType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ThemeSizeType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TrueSizeScalingType` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TrueSizeScalingType`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.VerticalAlignment` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VerticalAlignment`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TextMetricsCharacterSet` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextMetricsCharacterSet`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.TextMetricsPitchAndFamilyValues` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextMetricsPitchAndFamilyValues`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.ToolBarState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ToolBarState`
+  - mapped: every member
+
+- `System.Windows.Forms.VisualStyles.VisualStyleState` → `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleState`
+  - mapped: every member

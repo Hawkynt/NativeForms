@@ -566,6 +566,68 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_VisualStyleElementsAndARenderer_Then_TheyConvertToTheVisualStylesShimAndBuild() {
+    const string styled = """
+      using System.Drawing;
+      using System.Windows.Forms;
+      using System.Windows.Forms.VisualStyles;
+      namespace Store;
+      public static class Elements {
+        private static VisualStyleElement _main;
+        public static VisualStyleElement Main => _main ?? (_main = VisualStyleElement.CreateElement("TEXTSTYLE", 1, 0));
+      }
+      public partial class Sketch : Form {
+        public string Probe() {
+          var caption = System.Windows.Forms.VisualStyles.VisualStyleElement.Window.Caption.Active;
+          var button = VisualStyleElement.Button.PushButton.Default;
+          return caption.ClassName + "|" + button.Part + "|" + button.State + "|" + VisualStyleRenderer.IsSupported + "|" + VisualStyleRenderer.IsElementDefined(Elements.Main);
+        }
+        private void Draw(object sender, PaintEventArgs e) {
+          if (!VisualStyleRenderer.IsSupported)
+            return;
+          var renderer = new VisualStyleRenderer(VisualStyleElement.Button.PushButton.Normal);
+          renderer.DrawBackground(e.Graphics, ClientRectangle, e.ClipRectangle);
+          var text = new VisualStyleRenderer(Elements.Main);
+          Rectangle extent = text.GetTextExtent(e.Graphics, ClientRectangle, "Hello", TextFormatFlags.WordBreak);
+          text.DrawText(e.Graphics, extent, "Hello", false, TextFormatFlags.WordBreak);
+        }
+      }
+      """;
+    var result = Convert(styled, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleElement.Window.Caption.Active"), code);
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleRenderer("), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(code, Does.Not.Contain("using System.Windows.Forms.VisualStyles"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(form.GetType().GetMethod("Probe")!.Invoke(form, []), Is.EqualTo("WINDOW|1|5|True|True"));
+    });
+  }
+
+  [Test]
+  public void Given_TheUxThemeHandleOfARenderer_Then_TheMethodIsKeptAndTheHandleNamed() {
+    const string handle = """
+      using System;
+      using System.Windows.Forms;
+      using System.Windows.Forms.VisualStyles;
+      namespace Store;
+      public partial class Sketch : Form {
+        public IntPtr Theme() => new VisualStyleRenderer(VisualStyleElement.Window.Caption.Active).Handle;
+      }
+      """;
+    var result = Convert(handle, designer: null);
+
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Sketch.cs"], Does.Contain("#if WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Single(i => i.Item == "Theme").Detail, Does.Contain("VisualStyleRenderer.Handle"));
+    });
+  }
+
+  [Test]
   public void Given_AFontMadeFromAWin32Handle_Then_TheMethodIsKeptAndTheHandleNamed() {
     const string handles = """
       using System;

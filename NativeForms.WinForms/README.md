@@ -30,6 +30,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - Custom dash patterns: `Pen.DashPattern` and `DashOffset` cut every stroke into dashes in multiples of the width.
 - `ImageAnimator`: handlers hear each frame change of an animated image, so a paint handler that draws it repaints in step.
 - `Graphics.FromHwnd`: a control's surface by its handle, or an off-screen one that measures text for any other handle.
+- Visual styles (`Hawkynt.NativeForms.WinForms.Drawing.VisualStyles`): WinForms' `VisualStyleElement` catalogue and a `VisualStyleRenderer` that draws each element through the toolkit's theme parts and colours, with text, fonts, sizes and margins from the theme, so owner-drawn buttons, fields, tabs and task-dialog panels look native on every backend.
 - No reflection: trim- and NativeAOT-safe.
 
 ## 🚀 Quick start

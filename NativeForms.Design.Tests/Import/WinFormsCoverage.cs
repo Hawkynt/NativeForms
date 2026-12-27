@@ -186,7 +186,7 @@ internal static partial class WinFormsCoverage {
     return text.ToString();
   }
 
-  private static readonly string[] _DrawingAreas = ["shapes", "text", "images", "transforms", "clipping", "paths", "gradients", "hatches", "compositing", "pens and brushes", "state"];
+  private static readonly string[] _DrawingAreas = ["shapes", "text", "images", "transforms", "clipping", "paths", "gradients", "hatches", "compositing", "pens and brushes", "state", "visual styles"];
 
   /// <summary>The GDI+ table (#470): what painting code becomes, by area, then type by type.</summary>
   private static void AppendDrawing(StringBuilder text, GdiPlusMapping drawing) {
@@ -195,7 +195,8 @@ internal static partial class WinFormsCoverage {
       ## GDI+ drawing
 
       Painting code in code-behind (#470): a method, constructor, property or field that names a GDI+ type
-      (`System.Drawing`, `System.Drawing.Drawing2D`, `System.Drawing.Text`, `TextRenderer`, `ControlPaint`) or
+      (`System.Drawing`, `System.Drawing.Drawing2D`, `System.Drawing.Text`, `TextRenderer`, `ControlPaint`,
+      `System.Windows.Forms.VisualStyles`) or
       reads a `System.Drawing.Graphics` has every such name written as the shim type in
       `{GdiPlusMapping.ShimNamespace}` (package `{WinFormsMapping.CompatPackage}`), which draws through the
       toolkit's `IGraphics`. A handler's `e.Graphics` becomes one `Graphics` around the toolkit's surface for the
