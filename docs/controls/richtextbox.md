@@ -44,6 +44,7 @@ var rtf = editor.Rtf;                        // the whole document as RTF
 | `SelectionIndent` | `int` | `0` | Pixels from the left edge to the first line of the paragraphs the selection touches; reading answers for the paragraph the selection starts in. |
 | `SelectionHangingIndent` | `int` | `0` | Pixels the lines after the first start to the right of it (negative: to the left). |
 | `SelectionRightIndent` | `int` | `0` | Pixels from the right edge to where the lines end; negative throws. |
+| `SelectionType` | `RichTextBoxSelectionTypes` | `Empty` | Read-only: `Empty` while nothing is selected, `Text` for one character, `Text \| MultiChar` for more. The object kinds never appear: the text embeds no objects. |
 | `SelectionProtected` | `bool` | `false` | Whether the selected text is protected: the user cannot change it, and trying raises `Protected`. Write-through like the other `Selection…` properties. |
 | `ScrollBars` | `RichTextBoxScrollBars` | `Both` | The bars shown when the content needs them; the `Forced…` kinds show them always. |
 | `ShowSelectionMargin` | `bool` | `false` | Whether a gutter on the left lets a click select a whole line (a plain gutter on GTK and Cocoa). |

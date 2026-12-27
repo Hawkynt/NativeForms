@@ -1171,6 +1171,9 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `Find` (#766): all seven WinForms overloads with `RichTextBoxFinds` (`MatchCase`, `WholeWord`,
         `Reverse`, `NoHighlight`), the `EM_FINDTEXT` range rules (an empty range searches everything) and the
         character-set scan; searched in the core over `Text`, so every backend answers alike
+  - [x] `SelectionType` with `RichTextBoxSelectionTypes` (#766): `Empty`, `Text`, `Text | MultiChar` by the
+        selected length, as `EM_SELECTIONTYPE` answers; the text holds no embedded objects, so the object kinds
+        never appear. The core's answer on every backend
 
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,
