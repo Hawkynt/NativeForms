@@ -69,4 +69,33 @@ internal static partial class WinFormsApiCoverage {
 
   /// <summary>The group that takes a missing row, by its type.</summary>
   internal static Group GroupOf(string type) => Groups.First(g => g.Takes(type));
+
+  /// <summary>
+  /// Members of a type in one group that another issue closes, because they take or persist that issue's types:
+  /// the renderer's and the manager's <c>ToolStripPanel</c> / <c>ToolStripContentPanel</c> members wait for #349, which
+  /// builds the panels. Keyed by type and member name (every overload).
+  /// </summary>
+  private static readonly (string Type, string Member, int Issue)[] MemberGroups = [
+    (Forms + "ToolStripRenderer", "DrawToolStripPanelBackground", 349),
+    (Forms + "ToolStripRenderer", "DrawToolStripContentPanelBackground", 349),
+    (Forms + "ToolStripRenderer", "OnRenderToolStripPanelBackground", 349),
+    (Forms + "ToolStripRenderer", "OnRenderToolStripContentPanelBackground", 349),
+    (Forms + "ToolStripRenderer", "RenderToolStripPanelBackground", 349),
+    (Forms + "ToolStripRenderer", "RenderToolStripContentPanelBackground", 349),
+    (Forms + "ToolStripRenderer", "InitializePanel", 349),
+    (Forms + "ToolStripRenderer", "InitializeContentPanel", 349),
+    (Forms + "ToolStripManager", "LoadSettings", 349),
+    (Forms + "ToolStripManager", "SaveSettings", 349),
+  ];
+
+  /// <summary>The group that takes a missing row: its member's own group where <see cref="MemberGroups"/> names one, else its type's.</summary>
+  internal static Group GroupOf(Row row) {
+    var paren = row.Id.IndexOf('(', StringComparison.Ordinal);
+    var member = paren < 0 ? row.Id : row.Id[..paren];
+    foreach (var (type, name, issue) in MemberGroups)
+      if (type == row.Type && name == member)
+        return Groups.First(g => g.Issue == issue);
+
+    return GroupOf(row.Type);
+  }
 }
