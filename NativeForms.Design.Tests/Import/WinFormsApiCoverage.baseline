@@ -1,12 +1,12 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 9125
-members missing: 2408
-members out of scope: 802
+members mapped: 9166
+members missing: 2365
+members out of scope: 804
 members rewritten: 531
-types mapped: 973
-types missing: 227
+types mapped: 978
+types missing: 222
 types out of scope: 83
 types rewritten: 4
 
@@ -29,18 +29,8 @@ member System.Drawing.Bitmap.SetResolution(float, float): missing
 member System.Drawing.BitmapSuffixInSameAssemblyAttribute..ctor(): missing
 member System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute..ctor(): missing
 member System.Drawing.Brush.SetNativeBrush(nint): out of scope
-member System.Drawing.BufferedGraphics.Dispose(): missing
-member System.Drawing.BufferedGraphics.Graphics: missing
-member System.Drawing.BufferedGraphics.Render(): missing
-member System.Drawing.BufferedGraphics.Render(Graphics): missing
-member System.Drawing.BufferedGraphics.Render(nint): missing
-member System.Drawing.BufferedGraphicsContext..ctor(): missing
-member System.Drawing.BufferedGraphicsContext.Allocate(Graphics, Rectangle): missing
-member System.Drawing.BufferedGraphicsContext.Allocate(nint, Rectangle): missing
-member System.Drawing.BufferedGraphicsContext.Dispose(): missing
-member System.Drawing.BufferedGraphicsContext.Invalidate(): missing
-member System.Drawing.BufferedGraphicsContext.MaximumBuffer: missing
-member System.Drawing.BufferedGraphicsManager.Current: missing
+member System.Drawing.BufferedGraphics.Render(nint): out of scope
+member System.Drawing.BufferedGraphicsContext.Allocate(nint, Rectangle): out of scope
 member System.Drawing.CopyPixelOperation.Blackness: missing
 member System.Drawing.CopyPixelOperation.CaptureBlt: missing
 member System.Drawing.CopyPixelOperation.DestinationInvert: missing
@@ -275,7 +265,6 @@ member System.Drawing.Icon.ExtractIcon(string, int, bool): missing
 member System.Drawing.Icon.ExtractIcon(string, int, int): missing
 member System.Drawing.Icon.FromHandle(nint): out of scope
 member System.Drawing.Icon.Handle: out of scope
-member System.Drawing.Icon.Save(Stream): missing
 member System.Drawing.IconConverter..ctor(): missing
 member System.Drawing.Image.Dispose(bool): missing
 member System.Drawing.Image.Flags: missing
@@ -290,14 +279,8 @@ member System.Drawing.Image.GetThumbnailImage(int, int, Image.GetThumbnailImageA
 member System.Drawing.Image.Palette: missing
 member System.Drawing.Image.PropertyIdList: missing
 member System.Drawing.Image.PropertyItems: missing
-member System.Drawing.Image.RawFormat: missing
 member System.Drawing.Image.RemovePropertyItem(int): missing
 member System.Drawing.Image.RotateFlip(RotateFlipType): missing
-member System.Drawing.Image.Save(Stream, ImageCodecInfo, EncoderParameters): missing
-member System.Drawing.Image.Save(Stream, ImageFormat): missing
-member System.Drawing.Image.Save(string): missing
-member System.Drawing.Image.Save(string, ImageCodecInfo, EncoderParameters): missing
-member System.Drawing.Image.Save(string, ImageFormat): missing
 member System.Drawing.Image.SaveAdd(EncoderParameters): missing
 member System.Drawing.Image.SaveAdd(Image, EncoderParameters): missing
 member System.Drawing.Image.SelectActiveFrame(FrameDimension, int): missing
@@ -759,20 +742,6 @@ member System.Drawing.Imaging.ImageFlags.None: missing
 member System.Drawing.Imaging.ImageFlags.PartiallyScalable: missing
 member System.Drawing.Imaging.ImageFlags.ReadOnly: missing
 member System.Drawing.Imaging.ImageFlags.Scalable: missing
-member System.Drawing.Imaging.ImageFormat..ctor(Guid): missing
-member System.Drawing.Imaging.ImageFormat.Bmp: missing
-member System.Drawing.Imaging.ImageFormat.Emf: missing
-member System.Drawing.Imaging.ImageFormat.Exif: missing
-member System.Drawing.Imaging.ImageFormat.Gif: missing
-member System.Drawing.Imaging.ImageFormat.Guid: missing
-member System.Drawing.Imaging.ImageFormat.Heif: missing
-member System.Drawing.Imaging.ImageFormat.Icon: missing
-member System.Drawing.Imaging.ImageFormat.Jpeg: missing
-member System.Drawing.Imaging.ImageFormat.MemoryBmp: missing
-member System.Drawing.Imaging.ImageFormat.Png: missing
-member System.Drawing.Imaging.ImageFormat.Tiff: missing
-member System.Drawing.Imaging.ImageFormat.Webp: missing
-member System.Drawing.Imaging.ImageFormat.Wmf: missing
 member System.Drawing.Imaging.MetaHeader..ctor(): missing
 member System.Drawing.Imaging.MetaHeader.HeaderSize: missing
 member System.Drawing.Imaging.MetaHeader.MaxRecord: missing
@@ -1250,15 +1219,6 @@ member System.Drawing.StringUnit.Pixel: missing
 member System.Drawing.StringUnit.Point: missing
 member System.Drawing.StringUnit.World: missing
 member System.Drawing.SystemColors.UseAlternativeColorSet: missing
-member System.Drawing.SystemFonts.CaptionFont: missing
-member System.Drawing.SystemFonts.DefaultFont: missing
-member System.Drawing.SystemFonts.DialogFont: missing
-member System.Drawing.SystemFonts.GetFontByName(string): missing
-member System.Drawing.SystemFonts.IconTitleFont: missing
-member System.Drawing.SystemFonts.MenuFont: missing
-member System.Drawing.SystemFonts.MessageBoxFont: missing
-member System.Drawing.SystemFonts.SmallCaptionFont: missing
-member System.Drawing.SystemFonts.StatusFont: missing
 member System.Drawing.SystemIcons.GetStockIcon(StockIconId, StockIconOptions): missing
 member System.Drawing.SystemIcons.GetStockIcon(StockIconId, int): missing
 member System.Drawing.Text.FontCollection.Dispose(): missing
@@ -2890,7 +2850,6 @@ member System.Windows.Forms.RelatedImageListAttribute..ctor(string): missing
 member System.Windows.Forms.RelatedImageListAttribute.RelatedImageList: missing
 member System.Windows.Forms.RichTextBox.CreateRichEditOleCallback(): out of scope
 member System.Windows.Forms.RichTextBox.OnImeChange(EventArgs): out of scope
-member System.Windows.Forms.RichTextBox.RichTextShortcutsEnabled: missing
 member System.Windows.Forms.RichTextBoxSelectionAttribute.All: out of scope
 member System.Windows.Forms.RichTextBoxSelectionAttribute.Mixed: out of scope
 member System.Windows.Forms.RichTextBoxSelectionAttribute.None: out of scope
@@ -3222,9 +3181,6 @@ member System.Windows.Forms.WindowsFormsSection..ctor(): missing
 member System.Windows.Forms.WindowsFormsSection.JitDebugging: missing
 type System.Drawing.BitmapSuffixInSameAssemblyAttribute: missing
 type System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute: missing
-type System.Drawing.BufferedGraphics: missing
-type System.Drawing.BufferedGraphicsContext: missing
-type System.Drawing.BufferedGraphicsManager: missing
 type System.Drawing.CopyPixelOperation: missing
 type System.Drawing.Design.CategoryNameCollection: out of scope
 type System.Drawing.Design.IPropertyValueUIService: out of scope
@@ -3293,7 +3249,6 @@ type System.Drawing.Imaging.FrameDimension: missing
 type System.Drawing.Imaging.ImageCodecFlags: missing
 type System.Drawing.Imaging.ImageCodecInfo: missing
 type System.Drawing.Imaging.ImageFlags: missing
-type System.Drawing.Imaging.ImageFormat: missing
 type System.Drawing.Imaging.MetaHeader: missing
 type System.Drawing.Imaging.Metafile: missing
 type System.Drawing.Imaging.MetafileFrameUnit: missing
@@ -3326,7 +3281,6 @@ type System.Drawing.StockIconId: missing
 type System.Drawing.StockIconOptions: missing
 type System.Drawing.StringDigitSubstitute: missing
 type System.Drawing.StringUnit: missing
-type System.Drawing.SystemFonts: missing
 type System.Drawing.Text.FontCollection: missing
 type System.Drawing.Text.InstalledFontCollection: missing
 type System.Drawing.Text.PrivateFontCollection: missing

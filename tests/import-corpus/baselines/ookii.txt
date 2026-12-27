@@ -425,12 +425,13 @@ src/Ookii.Dialogs.WinForms/DialogHelper.cs | DrawText | NeedsAttention | 2
 src/Ookii.Dialogs.WinForms/DialogHelper.cs | GetTextHeight | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/DialogHelper.cs | SizeDialog | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/DialogHelper.cs | System.Windows.Forms | Adjusted | 1
-src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS0103 | NeedsAttention | 2
-src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS1069 | NeedsAttention | 5
+src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS0103 | NeedsAttention | 1
+src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS1069 | NeedsAttention | 4
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS8852 | NeedsAttention | 4
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | Category | Adjusted | 3
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | DefaultValue | Adjusted | 2
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | Description | Adjusted | 3
+src/Ookii.Dialogs.WinForms/ExtendedForm.cs | OnLoad | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | OnPaintBackground | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | System.Windows.Forms | Adjusted | 1
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | WndProc | NeedsAttention | 1

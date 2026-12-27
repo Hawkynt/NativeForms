@@ -785,8 +785,6 @@ frmFileNew.vb | btnOK.Click | Adjusted | 1
 frmMain.cs | AutoScaleBaseSize | Adjusted | 1
 frmMain.cs | Bitmap | Adjusted | 3
 frmMain.cs | CS0119 | NeedsAttention | 2
-frmMain.cs | CS1061 | NeedsAttention | 3
-frmMain.cs | CS1069 | NeedsAttention | 4
 frmMain.cs | CS1729 | NeedsAttention | 1
 frmMain.cs | Closing | Adjusted | 1
 frmMain.cs | Form.Menu | Adjusted | 1
@@ -875,7 +873,6 @@ frmMain.vb | pnlDisplay.Paint | Adjusted | 1
 frmMain.vb | pnlOuter.Paint | Adjusted | 1
 frmMain.vb | sfd.FileOk | Adjusted | 1
 igpPattern.cs | Bitmap | Adjusted | 6
-igpPattern.cs | CS1061 | NeedsAttention | 1
 igpPattern.cs | System.Windows.Forms | Adjusted | 1
 igpPattern.vb | bmpTemp | Adjusted | 1
 igpPattern.vb | cMap | Adjusted | 1

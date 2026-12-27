@@ -2661,12 +2661,13 @@ MainForm.Designer.cs | this.overarchingFlowLayoutPanel.Name | Mapped | 1
 MainForm.Designer.cs | this.overarchingFlowLayoutPanel.ResumeLayout | Mapped | 1
 MainForm.Designer.cs | this.overarchingFlowLayoutPanel.SuspendLayout | Mapped | 1
 MainForm.Designer.cs | this.overarchingFlowLayoutPanel.TabIndex | Mapped | 1
-MainForm.cs | CS0103 | NeedsAttention | 48
+MainForm.cs | CS0103 | NeedsAttention | 47
 MainForm.cs | CS0117 | NeedsAttention | 1
 MainForm.cs | CS0234 | NeedsAttention | 2
-MainForm.cs | CS0246 | NeedsAttention | 18
+MainForm.cs | CS0246 | NeedsAttention | 17
 MainForm.cs | CS1061 | NeedsAttention | 1
 MainForm.cs | DesignerCategory | Adjusted | 1
+MainForm.cs | UpdateLayout | NeedsAttention | 1
 MdiChild.Designer.cs | Button.AutoSize | Same | 1
 MdiChild.Designer.cs | Button.Click | Same | 1
 MdiChild.Designer.cs | Button.Location | Same | 1
