@@ -1560,6 +1560,11 @@ strategy (may differ per platform; note exceptions inline).
         or a menu item's drop-down, a `ToolStripStatusLabel` on a `StatusStrip`, a `ToolStripSeparator` for `"-"`);
         `Add(item)` returns its index; `AddRange(ToolStripItemCollection)` moves another strip's items; mapped for
         the import (`ToolStripItemCollectionAddTests`, `WinFormsConversionTests`)
+    - [x] The Windows Forms constructors (#761): items with a caption and an icon, a click handler, a `Name`, a
+          drop-down's items (`ToolStripDropDownButton`, `ToolStripSplitButton`, the protected `ToolStripDropDownItem`
+          and `ToolStripItem` ones) and a label's link flag; the hosts' and the gauge's name constructors,
+          `ToolStripControlHost(control, name)`, `ToolStrip(params items)`, and `ToolStripItemCollection(owner, items)`,
+          which lists items without taking them off their strip (`ToolStripItemConstructorTests`)
   - [x] Strip layout and rendering (#458): `ToolStripBase` is the shared base of `ToolStrip`, `MenuStrip` and
         `StatusStrip` (`Items`, `AllowMerge`, `AllowItemReorder`, `CanOverflow`, `GripStyle`/`GripMargin`,
         `ImageScalingSize`, `LayoutStyle`, `RenderMode`/`Renderer`, `ShowItemToolTips`, `Stretch`,

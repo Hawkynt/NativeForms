@@ -17,15 +17,23 @@ public class ToolStripButton : ToolStripItem {
   /// <summary>Creates a toolbar button with the given caption.</summary>
   public ToolStripButton(string text) => this.Text = text;
 
+  /// <summary>Creates a toolbar button with a caption and an icon, as Windows Forms does.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  public ToolStripButton(string? text, IImage? image) : base(text, image, (EventHandler?)null) { }
+
   /// <summary>Creates a toolbar button with a caption, an icon and a <see cref="ToolStripItem.Click"/> handler, as Windows Forms does.</summary>
   /// <param name="text">The caption; <see langword="null"/> for none.</param>
   /// <param name="image">The icon; <see langword="null"/> for none.</param>
   /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
-  public ToolStripButton(string? text, IImage? image, EventHandler? onClick) {
-    this.Text = text ?? "";
-    this.Image = image;
-    this.Click += onClick;
-  }
+  public ToolStripButton(string? text, IImage? image, EventHandler? onClick) : base(text ?? "", image, onClick) { }
+
+  /// <summary>Creates a toolbar button with a caption, an icon, a <see cref="ToolStripItem.Click"/> handler and a <see cref="ToolStripItem.Name"/>.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  /// <param name="name">The item's <see cref="ToolStripItem.Name"/>; <see langword="null"/> for none.</param>
+  public ToolStripButton(string? text, IImage? image, EventHandler? onClick, string? name) : base(text, image, onClick, name) { }
 
   /// <summary>Whether the button is latched down (toggle state): <see cref="CheckState"/> is
   /// anything but <see cref="NativeForms.CheckState.Unchecked"/>. Setting it picks

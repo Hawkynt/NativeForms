@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
 using CancelEventArgs = System.ComponentModel.CancelEventArgs;
 
 namespace Hawkynt.NativeForms;
@@ -18,6 +19,31 @@ namespace Hawkynt.NativeForms;
 public abstract class ToolStripDropDownItem : ToolStripItem {
   private ToolStripDropDown? _dropDown;
   private ToolStripDropDownDirection _dropDownDirection = ToolStripDropDownDirection.Default;
+
+  /// <summary>Creates an empty item.</summary>
+  protected ToolStripDropDownItem() { }
+
+  /// <summary>Creates an item with a caption, an icon and a <see cref="ToolStripItem.Click"/> handler, as Windows Forms does.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  protected ToolStripDropDownItem(string? text, IImage? image, EventHandler? onClick) : base(text, image, onClick) { }
+
+  /// <summary>Creates an item with a caption, an icon, a <see cref="ToolStripItem.Click"/> handler and a <see cref="ToolStripItem.Name"/>.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  /// <param name="name">The item's <see cref="ToolStripItem.Name"/>; <see langword="null"/> for none.</param>
+  protected ToolStripDropDownItem(string? text, IImage? image, EventHandler? onClick, string? name) : base(text, image, onClick, name) { }
+
+  /// <summary>Creates an item with a caption, an icon and the items of its drop-down.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="dropDownItems">The drop-down's items, in order; <see langword="null"/> or empty for none.</param>
+  protected ToolStripDropDownItem(string? text, IImage? image, params ToolStripItem[]? dropDownItems) : base(text, image, (EventHandler?)null) {
+    if (dropDownItems is { Length: > 0 })
+      this.DropDownItems.AddRange(dropDownItems);
+  }
 
   /// <summary>
   /// The drop-down this item opens. Created on first use as a <see cref="ToolStripDropDownMenu"/>, so

@@ -16,8 +16,26 @@ namespace Hawkynt.NativeForms;
 public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   private readonly List<ToolStripItem> _items = [];
 
+  /// <summary>Whether the collection only lists its items, leaving them where they are (<see cref="ToolStripItemCollection(IToolStrip, ToolStripItem[])"/>).</summary>
+  private readonly bool _listsOnly;
+
   /// <summary>Creates a collection that belongs to nothing — a strip or drop-down passes itself instead.</summary>
   public ToolStripItemCollection() { }
+
+  /// <summary>
+  /// Creates a list of <paramref name="value"/> for <paramref name="owner"/>, as Windows Forms'
+  /// <c>ToolStripItemCollection(ToolStrip, ToolStripItem[])</c> does: the items stay on the strip they are on, and
+  /// adding or removing items here does not move them; it is a strip's own <c>Items</c> that holds them.
+  /// </summary>
+  /// <param name="owner">The strip the list is about.</param>
+  /// <param name="value">The items, in order.</param>
+  /// <exception cref="ArgumentNullException"><paramref name="owner"/> or <paramref name="value"/> is null.</exception>
+  public ToolStripItemCollection(IToolStrip owner, ToolStripItem[] value) {
+    ArgumentNullException.ThrowIfNull(owner);
+    ArgumentNullException.ThrowIfNull(value);
+    _listsOnly = true;
+    this.AddRange(value);
+  }
 
   /// <summary>Creates the collection of <paramref name="host"/>.</summary>
   internal ToolStripItemCollection(IToolStrip host) => this.Host = host;
@@ -54,7 +72,8 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   /// <summary>Appends an item and returns its index.</summary>
   public int Add(ToolStripItem item) {
     ArgumentNullException.ThrowIfNull(item);
-    item.Collection?.Remove(item);
+    if (!_listsOnly)
+      item.Collection?.Remove(item);
     _items.Add(item);
     this.Adopt(item);
     this.NotifyItemChanged();
@@ -100,7 +119,8 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   public void AddRange(params ToolStripItem[] items) {
     ArgumentNullException.ThrowIfNull(items);
     foreach (var item in items) {
-      item.Collection?.Remove(item);
+      if (!_listsOnly)
+        item.Collection?.Remove(item);
       _items.Add(item);
       this.Adopt(item);
     }
@@ -111,7 +131,7 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
   /// <summary>Inserts an item at <paramref name="index"/>.</summary>
   public void Insert(int index, ToolStripItem item) {
     ArgumentNullException.ThrowIfNull(item);
-    if (item.Collection is { } previous) {
+    if (!_listsOnly && item.Collection is { } previous) {
       if (ReferenceEquals(previous, this) && _items.IndexOf(item) is var at and >= 0 && at < index)
         --index;
 
@@ -234,6 +254,9 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
 
   /// <summary>Takes <paramref name="item"/> in: it now belongs here, and its strip hears of it.</summary>
   private void Adopt(ToolStripItem item) {
+    if (_listsOnly)
+      return;
+
     var before = item.Owner;
     item.Collection = this;
     this.Host?.OnItemAdded(item);
@@ -243,7 +266,7 @@ public sealed class ToolStripItemCollection : IReadOnlyList<ToolStripItem> {
 
   /// <summary>Lets <paramref name="item"/> go after it left the list.</summary>
   private void Release(ToolStripItem item) {
-    if (!ReferenceEquals(item.Collection, this))
+    if (_listsOnly || !ReferenceEquals(item.Collection, this))
       return;
 
     var before = item.Owner;

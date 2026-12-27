@@ -16,6 +16,13 @@ public class ToolStripProgressBarItem : ToolStripItem {
   private int _marqueeSteps;
   private int _marqueeElapsed;
 
+  /// <summary>Creates an empty gauge.</summary>
+  public ToolStripProgressBarItem() { }
+
+  /// <summary>Creates the gauge with a <see cref="ToolStripItem.Name"/>, as Windows Forms' <c>ToolStripProgressBar(string)</c> does.</summary>
+  /// <param name="name">The item's name; <see langword="null"/> for none.</param>
+  public ToolStripProgressBarItem(string? name) => this.Name = name!;
+
   /// <summary>The fixed pixel width the gauge occupies in the strip. Defaults to 100.</summary>
   public new int Width {
     get => field;

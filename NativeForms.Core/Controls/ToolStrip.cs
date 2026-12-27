@@ -93,6 +93,13 @@ public class ToolStrip : ToolStripBase {
   /// <summary>The render arguments every part of a paint pass reuses, made on the first paint.</summary>
   private RenderArguments? _render;
 
+  /// <summary>Creates a toolbar holding <paramref name="items"/>, in order.</summary>
+  /// <param name="items">The items; <see langword="null"/> or empty for none.</param>
+  public ToolStrip(params ToolStripItem[]? items) : this() {
+    if (items is { Length: > 0 })
+      this.Items.AddRange(items);
+  }
+
   /// <summary>Creates an empty toolbar, auto-sized as in Windows Forms.</summary>
   public ToolStrip() {
     this.AutoSize = true;

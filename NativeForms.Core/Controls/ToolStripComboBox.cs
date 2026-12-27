@@ -18,6 +18,10 @@ public class ToolStripComboBox : ToolStripControlHost {
     this.ComboBox.SelectedIndexChanged += this.OnComboBoxChanged;
   }
 
+  /// <summary>Creates the item with a <see cref="ToolStripItem.Name"/>, as Windows Forms' <c>ToolStripComboBox(string)</c> does.</summary>
+  /// <param name="name">The item's name; <see langword="null"/> for none.</param>
+  public ToolStripComboBox(string? name) : this() => this.Name = name!;
+
   /// <summary>The hosted combo box.</summary>
   public ComboBox ComboBox => (ComboBox)this.Control;
 

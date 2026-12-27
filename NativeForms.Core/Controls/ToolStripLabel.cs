@@ -16,6 +16,35 @@ public class ToolStripLabel : ToolStripItem {
   /// <summary>Creates a label with the given caption.</summary>
   public ToolStripLabel(string text) => this.Text = text;
 
+  /// <summary>Creates a label with a caption and an icon, as Windows Forms does.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  public ToolStripLabel(string? text, IImage? image) => this.InitializeFrom(text, image, null, null);
+
+  /// <summary>Creates a label with a caption and an icon that is a hyperlink when <paramref name="isLink"/> says so.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="isLink">The label's <see cref="IsLink"/>.</param>
+  public ToolStripLabel(string? text, IImage? image, bool isLink) : this(text, image, isLink, null, null) { }
+
+  /// <summary>Creates a label with a caption, an icon, the link flag and a <see cref="ToolStripItem.Click"/> handler.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="isLink">The label's <see cref="IsLink"/>.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  public ToolStripLabel(string? text, IImage? image, bool isLink, EventHandler? onClick) : this(text, image, isLink, onClick, null) { }
+
+  /// <summary>Creates a label with a caption, an icon, the link flag, a <see cref="ToolStripItem.Click"/> handler and a <see cref="ToolStripItem.Name"/>.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="isLink">The label's <see cref="IsLink"/>.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  /// <param name="name">The item's <see cref="ToolStripItem.Name"/>; <see langword="null"/> for none.</param>
+  public ToolStripLabel(string? text, IImage? image, bool isLink, EventHandler? onClick, string? name) {
+    this.InitializeFrom(text, image, onClick, name);
+    this.IsLink = isLink;
+  }
+
   /// <summary>Only a link label takes the highlight.</summary>
   public override bool CanSelect => this.IsLink;
 
