@@ -25,6 +25,12 @@ strip.Items.AddRange(run, new ToolStripSeparator(), wrap, open);
 form.Controls.Add(strip);
 ```
 
+The items take the Windows Forms constructors: a caption and an icon (`new ToolStripButton("Open", openIcon)`), a
+click handler, a `Name` as the last argument, a drop-down's items (`new ToolStripDropDownButton("Open", icon, a, b)`)
+and, on a `ToolStripLabel`, the link flag; `ToolStripComboBox`, `ToolStripTextBox`, `ToolStripProgressBarItem` and
+`ToolStripControlHost(control, name)` take the name. `new ToolStrip(items)` makes a bar holding them, and
+`new ToolStripItemCollection(strip, items)` a list of items that stay on their own strip.
+
 ## API
 
 ### ToolStrip

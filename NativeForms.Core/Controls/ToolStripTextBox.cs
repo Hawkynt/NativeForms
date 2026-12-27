@@ -18,6 +18,10 @@ public class ToolStripTextBox : ToolStripControlHost {
     this.TextBox.TextChanged += this.OnTextBoxTextChanged;
   }
 
+  /// <summary>Creates the item with a <see cref="ToolStripItem.Name"/>, as Windows Forms' <c>ToolStripTextBox(string)</c> does.</summary>
+  /// <param name="name">The item's name; <see langword="null"/> for none.</param>
+  public ToolStripTextBox(string? name) : this() => this.Name = name!;
+
   /// <summary>The hosted text box.</summary>
   public TextBox TextBox => (TextBox)this.Control;
 

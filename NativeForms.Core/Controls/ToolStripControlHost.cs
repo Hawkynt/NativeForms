@@ -22,6 +22,12 @@ public class ToolStripControlHost : ToolStripItem {
     this.OnSubscribeControlEvents(control);
   }
 
+  /// <summary>Creates a host item for the given control with a <see cref="ToolStripItem.Name"/>.</summary>
+  /// <param name="control">The hosted control.</param>
+  /// <param name="name">The item's name; <see langword="null"/> for none.</param>
+  /// <exception cref="ArgumentNullException"><paramref name="control"/> is null.</exception>
+  public ToolStripControlHost(Control control, string? name) : this(control) => this.Name = name!;
+
   /// <summary>The hosted control.</summary>
   public Control Control { get; }
 

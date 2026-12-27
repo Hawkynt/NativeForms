@@ -16,6 +16,11 @@ public class ToolStripStatusLabel : ToolStripLabel {
   /// <summary>Creates a status label with the given caption.</summary>
   public ToolStripStatusLabel(string text) => this.Text = text;
 
+  /// <summary>Creates a status label with a caption and an icon, as Windows Forms does.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  public ToolStripStatusLabel(string? text, IImage? image) => this.InitializeFrom(text, image, null, null);
+
   /// <summary>Creates a status label with a caption, an icon and a <see cref="ToolStripItem.Click"/> handler, as Windows Forms does.</summary>
   /// <param name="text">The caption; <see langword="null"/> for none.</param>
   /// <param name="image">The icon; <see langword="null"/> for none.</param>
@@ -25,6 +30,13 @@ public class ToolStripStatusLabel : ToolStripLabel {
     this.Image = image;
     this.Click += onClick;
   }
+
+  /// <summary>Creates a status label with a caption, an icon, a <see cref="ToolStripItem.Click"/> handler and a <see cref="ToolStripItem.Name"/>.</summary>
+  /// <param name="text">The caption; <see langword="null"/> for none.</param>
+  /// <param name="image">The icon; <see langword="null"/> for none.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  /// <param name="name">The item's <see cref="ToolStripItem.Name"/>; <see langword="null"/> for none.</param>
+  public ToolStripStatusLabel(string? text, IImage? image, EventHandler? onClick, string? name) => this.InitializeFrom(text, image, onClick, name);
 
   /// <summary>A status panel shows data (paths, names) and is never keyboard-navigated, so
   /// <c>&amp;</c> is shown as typed unless <see cref="ToolStripItem.UseMnemonic"/> is turned on.</summary>
