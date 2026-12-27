@@ -161,6 +161,8 @@ internal sealed partial class WinFormsMappingTests {
   [TestCase("Bitmap", "FromHicon(nint)")]
   [TestCase("Icon", "Handle")]
   [TestCase("Icon", "FromHandle(nint)")]
+  [TestCase("BufferedGraphics", "Render(nint)")]
+  [TestCase("BufferedGraphicsContext", "Allocate(nint, Rectangle)")]
   public void Given_AGdiPlusMemberThatTakesOrMakesAWin32Handle_Then_ItIsOutOfScopeWithItsReason(string type, string member) {
     var row = RowOf(Api, "System.Drawing." + type, member);
 

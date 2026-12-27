@@ -236,6 +236,8 @@ internal static partial class WinFormsApiCoverage {
         why = row.Note is { } no ? Plain(no) : "unsupported in the GDI+ table";
       else if (gdi.Target is null)
         why = gdi.Note is { } typeNote ? Plain(typeNote) : "no GDI+ shim for the type";
+      else if (member is IMethodSymbol { Parameters: [{ Type.SpecialType: SpecialType.System_IntPtr }, ..] } && OutOfScope(type, member, id) is { } handle)
+        return Make(Status.OutOfScope, handle);
       else if (target is not null && toolkit.Find(target, member) is { } shim)
         return Make(shim.Status, shim.Detail ?? (row?.Note is { } gdiNote ? Plain(gdiNote) : null));
       else if (row is { IsMapped: true })
