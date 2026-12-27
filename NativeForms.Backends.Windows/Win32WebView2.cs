@@ -47,6 +47,9 @@ internal static unsafe class Win32WebView2 {
   private static void** _completedVtable;
 
   [ThreadStatic] private static nint _environment;
+
+  /// <summary>This thread's environment once it has started, else zero; owned here, not by the caller.</summary>
+  internal static nint Environment => _environment;
   [ThreadStatic] private static bool _creating;
   [ThreadStatic] private static bool _failed;
   [ThreadStatic] private static List<WebViewPeer>? _waiting;

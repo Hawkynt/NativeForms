@@ -65,9 +65,14 @@ internal sealed partial class WinFormsRewriter {
 
     if (NativeOnly.TryGetValue(name, out var reason))
       return (OverrideKind.Report, reason);
-    if (member is IMethodSymbol { ReturnsVoid: true, Parameters: [_] } && name.StartsWith("On", StringComparison.Ordinal)
-        && ToolkitEvent(toolkit, name[2..]) is not null)
-      return (OverrideKind.Relay, name[2..]);
+    if (member is IMethodSymbol { ReturnsVoid: true, Parameters: [_] } && name.StartsWith("On", StringComparison.Ordinal)) {
+      if (ToolkitEvent(toolkit, name[2..]) is not null)
+        return (OverrideKind.Relay, name[2..]);
+      // An event the toolkit raises under another name (WebBrowser.FileDownload is DownloadStarting): relayed from that one.
+      if (Mapping.FindEvent(overridden.ContainingType.ToDisplayString(), name[2..]) is { Kind: WinFormsMemberKind.Rename, Target: { } renamedEvent }
+          && ToolkitEvent(toolkit, renamedEvent) is not null)
+        return (OverrideKind.Relay, renamedEvent);
+    }
     return (OverrideKind.Report, $"The toolkit's {toolkit.Name} has no overridable {name} and no {(name.StartsWith("On", StringComparison.Ordinal) ? name[2..] : name)} event.");
   }
 

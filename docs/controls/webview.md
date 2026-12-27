@@ -49,6 +49,8 @@ reporting `EngineUnavailable` with `NativeStatus` `0x80010106` (`RPC_E_CHANGED_M
 | `Url` | `string?` | `null` | Before realization, and on the placeholder: the requested address. With an engine: the address last reported by `Navigated`. Setting it is `Navigate`. |
 | `DocumentTitle` | `string` | `""` | The loaded document's title. |
 | `CanGoBack` / `CanGoForward` | `bool` | `false` | Whether the engine's history has an entry behind / ahead. Always `false` without an engine. |
+| `IsBusy` | `bool` | `false` | Whether a document is loading: from a requested or page-started navigation until it loaded, failed or was stopped. Always `false` without an engine. |
+| `IsDocumentLoaded` | `bool` | `false` | Whether a document has loaded in the attached engine (from the first `Navigated` on), so scripts and `Print` see it. |
 | `ZoomFactor` | `double` | `1.0` | How much larger than the engine's own size the content is drawn. 1 already follows the display's DPI (every engine does that by itself). Positive and finite, or `ArgumentOutOfRangeException`; engines clamp to their own range (WebView2: 0.25–5). Applied when the engine attaches. |
 | `AllowNavigation` | `bool` | `true` | Whether the page may navigate on its own (links, forms, scripts, later redirects) and ask for new windows. When `false` only the control's own navigations (`Navigate`, `NavigateToString`, the history, `Reload`) go ahead; the page's are cancelled without raising `Navigating`, and `NewWindow` is not raised. |
 | `AllowExternalDrop` | `bool` | `true` | Whether a file dragged in from outside may be dropped. When `false` a dropped file neither opens nor reaches the page; drags inside the page still work. |
@@ -64,6 +66,7 @@ reporting `EngineUnavailable` with `NativeStatus` `0x80010106` (`RPC_E_CHANGED_M
 | Name | Description |
 |---|---|
 | `Navigate(string url)` | Loads an absolute `http`, `https` or `file` address. Anything else — empty, relative, an implicit path such as `C:\page.htm`, `javascript:`, `data:`, `about:` — throws `ArgumentException`. |
+| `Navigate(string url, byte[]? postData, string? additionalHeaders)` | Loads `url` with a request of the caller's: a POST of `postData` when given, else a GET, carrying `additionalHeaders` (`Name: value` lines separated by CR LF). Without either it is `Navigate(url)`. WebKitGTK cannot give a navigation a body: it posts the body's url-encoded fields as a form (headers go along with a GET only). |
 | `NavigateToString(string html)` | Shows a document built from `html`. |
 | `GoBack()` / `GoForward()` | Moves through the history; a no-op when `CanGoBack` / `CanGoForward` is `false`. |
 | `Reload()` | Reloads the current document; a no-op without an engine. |
@@ -80,6 +83,7 @@ reporting `EngineUnavailable` with `NativeStatus` `0x80010106` (`RPC_E_CHANGED_M
 | `Navigated` | A navigation finished loading; `Url` already holds its address. |
 | `NavigationFailed` | A navigation failed: `Url`, `Error` (`WebViewError`) and the engine's `NativeStatus`. Also raised with `EngineUnavailable` once when the placeholder is realized, and for every later navigation request on it. |
 | `DocumentTitleChanged` | `DocumentTitle` changed. |
+| `CanGoBackChanged` / `CanGoForwardChanged` | `CanGoBack` / `CanGoForward` changed, raised after the navigation that changed it. |
 | `DocumentCompleted` | Once per top-level document that finished loading, right after `Navigated`, with its `Url`. Not raised for a failed or cancelled navigation. |
 | `NewWindow` | The page asks for a new window (`target="_blank"`, `window.open`): `Url` and `Cancel`. No window ever opens; unless cancelled, an `http`, `https` or `file` address loads in this view. |
 | `ProgressChanged` | A top-level load's progress: `CurrentProgress` out of `MaximumProgress` (100), 0 as it starts and 100 as it ends. |
@@ -102,6 +106,13 @@ DPI, and zooming as well would scale the content twice.
 `WebViewEnvironment.UserDataFolder` sets where the engine keeps its profile (WebView2); it defaults to
 `%LOCALAPPDATA%\<process name>\WebView2` and is read when the first view starts the engine.
 `Strings.WebViewUnavailable` localizes the placeholder's notice.
+
+Windows Forms' `WebBrowser` members the toolkit carries in another shape come from the compatibility package
+`Hawkynt.NativeForms.WinForms` (`WebBrowserCompat`): `ReadyState`, `EncryptionLevel` (`Bit128` for https),
+`IsOffline` (always `false`), `GoHome`/`GoSearch` (`WebBrowserCompat.HomePage`/`SearchPage`, Internet Explorer's
+pages on Windows unless set), `Navigate` into a new window (a form of its own) or a named frame (a new window when the
+page has none), `ShowPrintDialog`, `ShowPrintPreviewDialog` and `ShowPageSetupDialog` (the engine's print UI),
+`ShowPropertiesDialog` (a message box) and `ShowSaveAsDialog` (the markup, or the text, saved as UTF-8).
 
 Inherits the common members of [`Control`](control.md).
 

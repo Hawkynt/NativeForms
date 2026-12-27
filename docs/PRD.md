@@ -2039,6 +2039,16 @@ strategy (may differ per platform; note exceptions inline).
       `NewWindow` (no window ever opens; uncancelled loads here), `ProgressChanged`, `DownloadStarting`,
       `Navigating.TargetFrameName`, `Stop`; the WinForms importer maps every `WebBrowser` member (`ScriptErrorsSuppressed`,
       `DocumentText` and `Refresh` through translate rules)
+- [x] `WebView` navigation state and requests (#544) — `IsBusy`, `IsDocumentLoaded`, `CanGoBackChanged` /
+      `CanGoForwardChanged` (raised when the value changed), `Navigate(url, postData, additionalHeaders)` (WebView2
+      `NavigateWithWebResourceRequest`, WKWebView `NSMutableURLRequest`, WebKitGTK headers on a `WebKitURIRequest`
+      and the body as a self-submitting form of its url-encoded fields); `WebBrowser`'s `ReadyState`,
+      `EncryptionLevel`, `IsOffline`, `GoHome`/`GoSearch`, `Navigate` into a new window or a named frame and with a
+      request, `ShowPrintDialog`/`ShowPrintPreviewDialog`/`ShowPageSetupDialog` (the engine's print UI),
+      `ShowPropertiesDialog`, `ShowSaveAsDialog` and the three enums from the compatibility package; overrides of
+      `OnEncryptionLevelChanged` and `OnFileDownload` run from `Navigated` and `DownloadStarting`
+      (`WebViewNavigationStateTests`, `WebViewRequestTests`, `WinFormsWebBrowserTests`, the request scenario on
+      WebKitGTK and WebView2)
 - [x] `PropertyGrid` (owner) — category grouping, per-type editors reusing the real pickers, and the
       source-generated `PopulateGrid` of §16; see [controls/propertygrid.md](controls/propertygrid.md)
 

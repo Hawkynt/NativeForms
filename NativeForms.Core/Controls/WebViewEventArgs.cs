@@ -98,3 +98,50 @@ public sealed class WebViewDownloadStartingEventArgs(string url, string suggeste
   /// <summary>The file name the server or engine suggests, or empty when there is none.</summary>
   public string SuggestedFileName { get; } = suggestedFileName;
 }
+
+/// <summary>The pieces of a request <see cref="WebView.Navigate(string, byte[], string)"/> hands the engines.</summary>
+internal static class WebViewRequest {
+  /// <summary>
+  /// The headers of an HTTP-style block — <c>Name: value</c> lines separated by CR LF, LF or CR — in order; lines
+  /// without a name or colon are skipped.
+  /// </summary>
+  internal static List<(string Name, string Value)> Headers(string? headers) {
+    List<(string, string)> result = [];
+    if (string.IsNullOrEmpty(headers))
+      return result;
+
+    foreach (var line in headers.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)) {
+      var colon = line.IndexOf(':');
+      if (colon <= 0)
+        continue;
+      var name = line[..colon].Trim();
+      if (name.Length > 0)
+        result.Add((name, line[(colon + 1)..].Trim()));
+    }
+
+    return result;
+  }
+
+  /// <summary>
+  /// The fields of an <c>application/x-www-form-urlencoded</c> body, decoded (<c>+</c> as a space, percent escapes as
+  /// UTF-8), in order; a body that is no such list comes back as one field named by the whole body.
+  /// </summary>
+  internal static List<(string Name, string Value)> FormFields(byte[] body) {
+    List<(string, string)> result = [];
+    var text = System.Text.Encoding.UTF8.GetString(body);
+    foreach (var pair in text.Split('&', StringSplitOptions.RemoveEmptyEntries)) {
+      var equals = pair.IndexOf('=');
+      result.Add(equals < 0 ? (Decode(pair), string.Empty) : (Decode(pair[..equals]), Decode(pair[(equals + 1)..])));
+    }
+
+    return result;
+
+    static string Decode(string part) {
+      try {
+        return Uri.UnescapeDataString(part.Replace('+', ' '));
+      } catch (UriFormatException) {
+        return part;
+      }
+    }
+  }
+}

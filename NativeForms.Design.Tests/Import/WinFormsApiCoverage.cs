@@ -268,8 +268,12 @@ internal static partial class WinFormsApiCoverage {
 
     // An override of OnX(e) the toolkit does not let override runs from its X event (WinFormsRewriter.Custom).
     if (protectedUse && member is IMethodSymbol { ReturnsVoid: true, Parameters: [_], IsVirtual: true } relay && relay.Name.StartsWith("On", StringComparison.Ordinal)
-        && (derived ?? target) is { } host && toolkit.HasPublicEvent(host, relay.Name[2..]))
-      return Make(Status.Rewritten, $"an override runs from the `{relay.Name[2..]}` event");
+        && (derived ?? target) is { } host) {
+      if (toolkit.HasPublicEvent(host, relay.Name[2..]))
+        return Make(Status.Rewritten, $"an override runs from the `{relay.Name[2..]}` event");
+      if (mapping.FindEvent(name, relay.Name[2..]) is { Kind: WinFormsMemberKind.Rename, Target: { } renamed } && toolkit.HasPublicEvent(host, renamed))
+        return Make(Status.Rewritten, $"an override runs from the `{renamed}` event");
+    }
 
     if ((OutOfScope(type, member, id) ?? typeScope) is { } reason)
       return Make(Status.OutOfScope, reason);

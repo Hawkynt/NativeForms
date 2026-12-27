@@ -135,9 +135,11 @@ internal static partial class WinFormsApiCoverage {
   /// Why naming a type is out of scope although its members are mapped through the types derived from it, or
   /// <see langword="null"/>; unlike <see cref="OutOfScopeType"/> it leaves the members' rows alone.
   /// </summary>
-  private static string? OutOfScopeTypeName(string name) => name == Forms + "Layout.ArrangedElementCollection"
-    ? "the shared base of `Control.ControlCollection` and `ToolStripItemCollection`, which NativeForms keeps as two separate collections: declare the variable as either, whose members are all mapped"
-    : null;
+  private static string? OutOfScopeTypeName(string name) => name switch {
+    Forms + "Layout.ArrangedElementCollection" => "the shared base of `Control.ControlCollection` and `ToolStripItemCollection`, which NativeForms keeps as two separate collections: declare the variable as either, whose members are all mapped",
+    Forms + "WebBrowserBase" => "the ActiveX hosting base of `WebBrowser`, " + ActiveX + ": `WebBrowser` maps to `WebView`, which has the control members listed here",
+    _ => null,
+  };
   private const string WindowMessages = "Win32 message preprocessing; a NativeForms control gets its input as events from the backend (WndProc sees only the synthesized input messages): handle KeyDown, KeyPress and the mouse events, or override ProcessCmdKey, IsInputKey and ProcessDialogKey";
   private const string ImeModes = "the per-control Win32 IME mode; the platform's input method handles text entry, and the import drops ImeMode";
 
@@ -170,7 +172,7 @@ internal static partial class WinFormsApiCoverage {
       return DesignTime;
     if (ns == "System.Drawing.Interop")
       return "Win32 interop structures for P/Invoke";
-    if (name == Forms + "AxHost" || name.StartsWith(Forms + "AxHost.", StringComparison.Ordinal) || name is Forms + "WebBrowserSiteBase")
+    if (name == Forms + "AxHost" || name.StartsWith(Forms + "AxHost.", StringComparison.Ordinal) || name is Forms + "WebBrowserSiteBase" or Forms + "WebBrowser.WebBrowserSite")
       return ActiveX;
     if (name == Forms + "CreateParams")
       return WindowClass;

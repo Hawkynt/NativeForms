@@ -1076,7 +1076,10 @@ public sealed partial class WinFormsMapping {
     Map("WebBrowser", "WebBrowserBase", "WebView") with {
       Note = "WebView hosts the platform's browser engine instead of Internet Explorer.",
       Properties = [
-        ..Same("AllowNavigation", "ScrollBarsEnabled"),
+        ..Same("AllowNavigation", "IsBusy", "ScrollBarsEnabled"),
+        Compat("EncryptionLevel", "Bit128 for an https document, Insecure for any other, Unknown without one."),
+        Compat("IsOffline", "Always false: the engines have no offline mode."),
+        Compat("ReadyState", "Uninitialized, Loading or Complete; the engines do not report Loaded and Interactive."),
         Rename("AllowWebBrowserDrop", "AllowExternalDrop"),
         Translate("DocumentText", new() { Set = "{target}.NavigateToString({value});" },
           "Setting it shows the HTML; the engines hand a document's text out only asynchronously (ExecuteScriptAsync)."),
@@ -1087,7 +1090,10 @@ public sealed partial class WinFormsMapping {
         Rename("WebBrowserShortcutsEnabled", "ShortcutsEnabled"),
       ],
       Events = [
+        ..Same("CanGoBackChanged", "CanGoForwardChanged"),
         Handler("DocumentCompleted", "WebViewNavigatedEventArgs", "The address is a string; raised for the top-level document only, not for each frame."),
+        new("EncryptionLevelChanged", WinFormsMemberKind.Rename, "Navigated", WinFormsConversion.EventArgs,
+          "Raised after every top-level navigation, which is when the level can change; read EncryptionLevel.", Args: "WebViewNavigatedEventArgs"),
         new("FileDownload", WinFormsMemberKind.Rename, "DownloadStarting", WinFormsConversion.EventArgs,
           "The arguments carry the address and file name, and Cancel refuses the download.", Args: "WebViewDownloadStartingEventArgs"),
         Handler("Navigated", "WebViewNavigatedEventArgs", "The address is a string."),
@@ -1096,7 +1102,15 @@ public sealed partial class WinFormsMapping {
         Handler("ProgressChanged", "WebViewProgressChangedEventArgs", "Out of 100; WebView2 reports only the start and the end of a load."),
       ],
       Methods = [
+        Compat("GoHome", "Loads WebBrowserCompat.HomePage: Internet Explorer's start page on Windows unless set, else a blank page."),
+        Compat("GoSearch", "Loads WebBrowserCompat.SearchPage: Internet Explorer's search page on Windows unless set, else a blank page."),
+        Compat("Navigate", "A new window is a form of its own with a WebView; a frame name the page has no frame of opens one too."),
         Translate("Refresh", new() { Call = "{target}.Reload();" }, "Reloads the page; the refresh options are not passed."),
+        Compat("ShowPageSetupDialog", "Opens the engine's print UI, which holds the page settings."),
+        Compat("ShowPrintDialog", "Opens the engine's print UI."),
+        Compat("ShowPrintPreviewDialog", "Opens the engine's print UI, which previews the pages."),
+        Compat("ShowPropertiesDialog", "A message box with the title, address, protocol and connection."),
+        Compat("ShowSaveAsDialog", "Saves the markup (or, as a text file, the text) where the user chooses."),
       ],
     },
 
@@ -1797,6 +1811,9 @@ public sealed partial class WinFormsMapping {
     EnumMap("AccessibleEvents", "AccessibleEvent", "SystemSound", "SystemAlert", "SystemForeground", "SystemMenuStart", "SystemMenuEnd", "SystemMenuPopupStart", "SystemMenuPopupEnd", "SystemCaptureStart", "SystemCaptureEnd", "SystemMoveSizeStart", "SystemMoveSizeEnd", "SystemContextHelpStart", "SystemContextHelpEnd", "SystemDragDropStart", "SystemDragDropEnd", "SystemDialogStart", "SystemDialogEnd", "SystemScrollingStart", "SystemScrollingEnd", "SystemSwitchStart", "SystemSwitchEnd", "SystemMinimizeStart", "SystemMinimizeEnd", "Create", "Destroy", "Show", "Hide", "Reorder", "Focus", "Selection", "SelectionAdd", "SelectionRemove", "SelectionWithin", "StateChange", "LocationChange", "NameChange", "DescriptionChange", "ValueChange", "ParentChange", "HelpChange", "DefaultActionChange", "AcceleratorChange"),
     EnumMap("MenuMerge", "MergeAction", "Add=Append", "MergeItems=MatchOnly", "Replace", "Remove"),
     EnumMap("AnchorStyles", "AnchorStyles", "None", "Top", "Bottom", "Left", "Right"),
+    EnumMap("WebBrowserEncryptionLevel", "WinForms.WebBrowserEncryptionLevel", "Insecure", "Mixed", "Unknown", "Bit40", "Bit56", "Fortezza", "Bit128"),
+    EnumMap("WebBrowserReadyState", "WinForms.WebBrowserReadyState", "Uninitialized", "Loading", "Loaded", "Interactive", "Complete"),
+    EnumMap("WebBrowserRefreshOption", "WinForms.WebBrowserRefreshOption", "Normal", "IfExpired", "Continue", "Completely"),
     EnumMap("Appearance", "Appearance", "Normal", "Button"),
     EnumMap("AutoCompleteMode", "AutoCompleteMode", "None", "Suggest", "Append", "SuggestAppend"),
     // Browser history, the shell's recently-used list and URLs are Windows shell sources with no
