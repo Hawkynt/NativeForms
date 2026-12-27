@@ -35,8 +35,11 @@ public sealed class VisualStyleRenderer {
     this.SetParameters(className, part, state);
   }
 
-  /// <summary>Always <see langword="true"/>: every backend draws in its platform's own style.</summary>
-  public static bool IsSupported => true;
+  /// <summary>
+  /// Whether visual styles apply to the client area (<c>Application.VisualStyleState</c>, client and non-client
+  /// areas until set), as in WinForms; every backend draws in its platform's own style.
+  /// </summary>
+  public static bool IsSupported => (Application.VisualStyleState & VisualStyleState.ClientAreaEnabled) != 0;
 
   /// <summary>Whether the renderer draws <paramref name="element"/>: its class is one of the uxtheme classes WinForms lists, or a task-dialog or text style.</summary>
   public static bool IsElementDefined(VisualStyleElement element) {

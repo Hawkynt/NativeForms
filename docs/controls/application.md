@@ -203,6 +203,7 @@ The static services WinForms code-behind reaches for, served by the running back
 | `ThreadException` (event) | Receives every exception that escaped a UI-thread handler; the loop goes on. One handler: subscribing replaces the previous one, as in Windows Forms |
 | `CommonAppDataPath` / `LocalUserAppDataPath` / `UserAppDataPath` | `CompanyName/ProductName/ProductVersion` under the shared, the local and the roaming application-data folder, created when missing |
 | `CommonAppDataRegistry` / `UserAppDataRegistry` | In the `Hawkynt.NativeForms.WinForms` package: `Software\CompanyName\ProductName\ProductVersion` under `HKEY_LOCAL_MACHINE` or `HKEY_CURRENT_USER`, created when missing. Windows only; elsewhere they throw `PlatformNotSupportedException` |
+| `VisualStyleState` | In the `Hawkynt.NativeForms.WinForms` package: where visual styles apply, `ClientAndNonClientAreasEnabled` until set. `VisualStyleRenderer.IsSupported` is `true` while the client area is enabled, as in WinForms; the backends draw their widgets and frames in the platform style either way |
 | `CurrentCulture` / `CurrentInputLanguage` | The thread's culture and `InputLanguage.CurrentInputLanguage`, both settable |
 | `Restart()` | `Exit` as usual; unless a form refuses to close, starts the executable again with the same arguments |
 | `EnterThreadModal` / `LeaveThreadModal` | Raised when the outermost modal loop begins and ends (`ShowDialog`, a message box, a common dialog), with the thread as sender |
