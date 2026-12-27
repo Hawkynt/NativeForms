@@ -1,12 +1,12 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 7067
-members missing: 4955
-members out of scope: 359
-members rewritten: 489
-types mapped: 680
-types missing: 561
+members mapped: 7182
+members missing: 4796
+members out of scope: 397
+members rewritten: 493
+types mapped: 685
+types missing: 556
 types out of scope: 42
 types rewritten: 4
 
@@ -353,11 +353,6 @@ member System.Drawing.Image.SetPropertyItem(PropertyItem): missing
 member System.Drawing.Image.Size: missing
 member System.Drawing.Image.Tag: missing
 member System.Drawing.Image.VerticalResolution: missing
-member System.Drawing.ImageAnimator.Animate(Image, EventHandler): missing
-member System.Drawing.ImageAnimator.CanAnimate(Image): missing
-member System.Drawing.ImageAnimator.StopAnimate(Image, EventHandler): missing
-member System.Drawing.ImageAnimator.UpdateFrames(): missing
-member System.Drawing.ImageAnimator.UpdateFrames(Image): missing
 member System.Drawing.ImageConverter..ctor(): missing
 member System.Drawing.ImageFormatConverter..ctor(): missing
 member System.Drawing.Imaging.BitmapData..ctor(): missing
@@ -1794,14 +1789,6 @@ member System.Windows.Forms.Border3DSide.Left: missing
 member System.Windows.Forms.Border3DSide.Middle: missing
 member System.Windows.Forms.Border3DSide.Right: missing
 member System.Windows.Forms.Border3DSide.Top: missing
-member System.Windows.Forms.BoundsSpecified.All: missing
-member System.Windows.Forms.BoundsSpecified.Height: missing
-member System.Windows.Forms.BoundsSpecified.Location: missing
-member System.Windows.Forms.BoundsSpecified.None: missing
-member System.Windows.Forms.BoundsSpecified.Size: missing
-member System.Windows.Forms.BoundsSpecified.Width: missing
-member System.Windows.Forms.BoundsSpecified.X: missing
-member System.Windows.Forms.BoundsSpecified.Y: missing
 member System.Windows.Forms.Button.NotifyDefault(bool): missing
 member System.Windows.Forms.ButtonBase.ButtonBaseAccessibleObject..ctor(Control): missing
 member System.Windows.Forms.ButtonBase.ImeModeChanged: missing
@@ -1861,8 +1848,6 @@ member System.Windows.Forms.ColumnHeaderConverter..ctor(): missing
 member System.Windows.Forms.ComboBox.AddItemsCore(object[]): out of scope
 member System.Windows.Forms.ComboBox.AutoCompleteCustomSource (set): missing
 member System.Windows.Forms.ComboBox.ChildAccessibleObject..ctor(ComboBox, nint): missing
-member System.Windows.Forms.ComboBox.OnSelectedItemChanged(EventArgs): missing
-member System.Windows.Forms.ComboBox.PreferredHeight: missing
 member System.Windows.Forms.ComboBoxRenderer.DrawDropDownButton(Graphics, Rectangle, ComboBoxState): missing
 member System.Windows.Forms.ComboBoxRenderer.DrawTextBox(Graphics, Rectangle, ComboBoxState): missing
 member System.Windows.Forms.ComboBoxRenderer.DrawTextBox(Graphics, Rectangle, string, Font, ComboBoxState): missing
@@ -1939,7 +1924,6 @@ member System.Windows.Forms.Control.DefaultMaximumSize: missing
 member System.Windows.Forms.Control.DefaultMinimumSize: missing
 member System.Windows.Forms.Control.DefaultPadding: missing
 member System.Windows.Forms.Control.DestroyHandle(): missing
-member System.Windows.Forms.Control.DeviceDpi: missing
 member System.Windows.Forms.Control.DoDragDrop(object, DragDropEffects, Bitmap, Point, bool): missing
 member System.Windows.Forms.Control.DoDragDropAsJson<T>(T, DragDropEffects): missing
 member System.Windows.Forms.Control.DoDragDropAsJson<T>(T, DragDropEffects, Bitmap, Point, bool): missing
@@ -1947,7 +1931,6 @@ member System.Windows.Forms.Control.DrawToBitmap(Bitmap, Rectangle): missing
 member System.Windows.Forms.Control.FontHeight: missing
 member System.Windows.Forms.Control.GetAccessibilityObjectById(int): missing
 member System.Windows.Forms.Control.GetContainerControl(): missing
-member System.Windows.Forms.Control.GetNextControl(Control, bool): missing
 member System.Windows.Forms.Control.GetScaledBounds(Rectangle, SizeF, BoundsSpecified): missing
 member System.Windows.Forms.Control.GetTopLevel(): missing
 member System.Windows.Forms.Control.ImeModeBase: missing
@@ -1955,7 +1938,6 @@ member System.Windows.Forms.Control.ImeModeChanged: missing
 member System.Windows.Forms.Control.InitLayout(): missing
 member System.Windows.Forms.Control.Invalidate(Rectangle, bool): missing
 member System.Windows.Forms.Control.Invalidate(Region, bool): missing
-member System.Windows.Forms.Control.Invalidated: missing
 member System.Windows.Forms.Control.InvokeGotFocus(Control, EventArgs): missing
 member System.Windows.Forms.Control.InvokeLostFocus(Control, EventArgs): missing
 member System.Windows.Forms.Control.InvokeOnClick(Control, EventArgs): missing
@@ -1968,12 +1950,9 @@ member System.Windows.Forms.Control.IsKeyLocked(Keys): missing
 member System.Windows.Forms.Control.IsMirrored: missing
 member System.Windows.Forms.Control.IsMnemonic(char, string): missing
 member System.Windows.Forms.Control.LayoutEngine: missing
-member System.Windows.Forms.Control.LogicalToDeviceUnits(Size): missing
-member System.Windows.Forms.Control.LogicalToDeviceUnits(int): missing
 member System.Windows.Forms.Control.NotifyInvalidate(Rectangle): missing
 member System.Windows.Forms.Control.OnContextMenuChanged(EventArgs): missing
 member System.Windows.Forms.Control.OnImeModeChanged(EventArgs): missing
-member System.Windows.Forms.Control.OnInvalidated(InvalidateEventArgs): missing
 member System.Windows.Forms.Control.OnNotifyMessage(Message): missing
 member System.Windows.Forms.Control.OnParentBackColorChanged(EventArgs): missing
 member System.Windows.Forms.Control.OnParentBackgroundImageChanged(EventArgs): missing
@@ -2011,7 +1990,6 @@ member System.Windows.Forms.Control.ResetBindings(): missing
 member System.Windows.Forms.Control.ResetImeMode(): missing
 member System.Windows.Forms.Control.ResetMouseEventArgs(): missing
 member System.Windows.Forms.Control.ResetRightToLeft(): missing
-member System.Windows.Forms.Control.ResetText(): missing
 member System.Windows.Forms.Control.RtlTranslateAlignment(ContentAlignment): missing
 member System.Windows.Forms.Control.RtlTranslateAlignment(HorizontalAlignment): missing
 member System.Windows.Forms.Control.RtlTranslateAlignment(LeftRightAlignment): missing
@@ -2025,9 +2003,6 @@ member System.Windows.Forms.Control.ScaleControl(SizeF, BoundsSpecified): missin
 member System.Windows.Forms.Control.ScaleCore(float, float): missing
 member System.Windows.Forms.Control.Select(bool, bool): missing
 member System.Windows.Forms.Control.SelectNextControl(Control, bool, bool, bool, bool): missing
-member System.Windows.Forms.Control.SetBounds(int, int, int, int): missing
-member System.Windows.Forms.Control.SetBounds(int, int, int, int, BoundsSpecified): missing
-member System.Windows.Forms.Control.SetBoundsCore(int, int, int, int, BoundsSpecified): missing
 member System.Windows.Forms.Control.SetClientSizeCore(int, int): missing
 member System.Windows.Forms.Control.SetTopLevel(bool): missing
 member System.Windows.Forms.Control.SetVisibleCore(bool): missing
@@ -2376,21 +2351,6 @@ member System.Windows.Forms.DataGridView.AdjustedTopLeftHeaderBorderStyle: missi
 member System.Windows.Forms.DataGridView.AdvancedCellBorderStyle: missing
 member System.Windows.Forms.DataGridView.AdvancedColumnHeadersBorderStyle: missing
 member System.Windows.Forms.DataGridView.AdvancedRowHeadersBorderStyle: missing
-member System.Windows.Forms.DataGridView.AreAllCellsSelected(bool): missing
-member System.Windows.Forms.DataGridView.AutoGenerateColumnsChanged: missing
-member System.Windows.Forms.DataGridView.AutoResizeColumnHeadersHeight(): missing
-member System.Windows.Forms.DataGridView.AutoResizeColumnHeadersHeight(bool, bool): missing
-member System.Windows.Forms.DataGridView.AutoResizeColumnHeadersHeight(int): missing
-member System.Windows.Forms.DataGridView.AutoResizeColumnHeadersHeight(int, bool, bool): missing
-member System.Windows.Forms.DataGridView.AutoResizeColumns(): missing
-member System.Windows.Forms.DataGridView.AutoResizeColumns(DataGridViewAutoSizeColumnsMode): missing
-member System.Windows.Forms.DataGridView.AutoResizeColumns(DataGridViewAutoSizeColumnsMode, bool): missing
-member System.Windows.Forms.DataGridView.AutoResizeRows(): missing
-member System.Windows.Forms.DataGridView.AutoResizeRows(DataGridViewAutoSizeRowsMode): missing
-member System.Windows.Forms.DataGridView.AutoResizeRows(DataGridViewAutoSizeRowsMode, bool): missing
-member System.Windows.Forms.DataGridView.AutoResizeRows(int, int, DataGridViewAutoSizeRowMode, bool): missing
-member System.Windows.Forms.DataGridView.BeginEdit(bool): missing
-member System.Windows.Forms.DataGridView.CommitEdit(DataGridViewDataErrorContexts): missing
 member System.Windows.Forms.DataGridView.CreateColumnsInstance(): missing
 member System.Windows.Forms.DataGridView.CreateRowsInstance(): missing
 member System.Windows.Forms.DataGridView.DataGridViewAccessibleObject..ctor(DataGridView): missing
@@ -2401,11 +2361,7 @@ member System.Windows.Forms.DataGridView.DataGridViewTopRowAccessibleObject..cto
 member System.Windows.Forms.DataGridView.DataGridViewTopRowAccessibleObject..ctor(DataGridView): missing
 member System.Windows.Forms.DataGridView.DataGridViewTopRowAccessibleObject.Owner: missing
 member System.Windows.Forms.DataGridView.EditingPanel: missing
-member System.Windows.Forms.DataGridView.EndEdit(): missing
-member System.Windows.Forms.DataGridView.EndEdit(DataGridViewDataErrorContexts): missing
-member System.Windows.Forms.DataGridView.GetCellCount(DataGridViewElementStates): missing
 member System.Windows.Forms.DataGridView.HorizontalScrollBar: missing
-member System.Windows.Forms.DataGridView.OnAutoGenerateColumnsChanged(EventArgs): missing
 member System.Windows.Forms.DataGridView.OnCellStyleContentChanged(DataGridViewCellStyleContentChangedEventArgs): missing
 member System.Windows.Forms.DataGridView.OnColumnDividerWidthChanged(DataGridViewColumnEventArgs): missing
 member System.Windows.Forms.DataGridView.OnColumnHeadersBorderStyleChanged(EventArgs): missing
@@ -2441,12 +2397,10 @@ member System.Windows.Forms.DataGridView.ProcessSpaceKey(Keys): missing
 member System.Windows.Forms.DataGridView.ProcessTabKey(Keys): missing
 member System.Windows.Forms.DataGridView.ProcessUpKey(Keys): missing
 member System.Windows.Forms.DataGridView.ProcessZeroKey(Keys): missing
-member System.Windows.Forms.DataGridView.RefreshEdit(): missing
 member System.Windows.Forms.DataGridView.SetCurrentCellAddressCore(int, int, bool, bool, bool): missing
 member System.Windows.Forms.DataGridView.SetSelectedCellCore(int, int, bool): missing
 member System.Windows.Forms.DataGridView.SetSelectedColumnCore(int, bool): missing
 member System.Windows.Forms.DataGridView.SetSelectedRowCore(int, bool): missing
-member System.Windows.Forms.DataGridView.Sort(IComparer): missing
 member System.Windows.Forms.DataGridView.TopLeftHeaderCell: missing
 member System.Windows.Forms.DataGridView.UserSetCursor: missing
 member System.Windows.Forms.DataGridView.VerticalScrollBar: missing
@@ -2466,16 +2420,10 @@ member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.Outset: missing
 member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.OutsetDouble: missing
 member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.OutsetPartial: missing
 member System.Windows.Forms.DataGridViewAdvancedCellBorderStyle.Single: missing
-member System.Windows.Forms.DataGridViewAutoSizeColumnsMode.ColumnHeader: missing
 member System.Windows.Forms.DataGridViewAutoSizeColumnsModeEventArgs..ctor(DataGridViewAutoSizeColumnMode[]): missing
 member System.Windows.Forms.DataGridViewAutoSizeColumnsModeEventArgs.PreviousModes: missing
 member System.Windows.Forms.DataGridViewAutoSizeModeEventArgs..ctor(bool): missing
 member System.Windows.Forms.DataGridViewAutoSizeModeEventArgs.PreviousModeAutoSized: missing
-member System.Windows.Forms.DataGridViewAutoSizeRowMode.AllCells: missing
-member System.Windows.Forms.DataGridViewAutoSizeRowMode.AllCellsExceptHeader: missing
-member System.Windows.Forms.DataGridViewAutoSizeRowMode.RowHeader: missing
-member System.Windows.Forms.DataGridViewAutoSizeRowsMode.AllHeaders: missing
-member System.Windows.Forms.DataGridViewAutoSizeRowsMode.DisplayedHeaders: missing
 member System.Windows.Forms.DataGridViewBand.Clone(): missing
 member System.Windows.Forms.DataGridViewBand.DefaultHeaderCellType: missing
 member System.Windows.Forms.DataGridViewBand.Displayed: missing
@@ -2874,7 +2822,6 @@ member System.Windows.Forms.DockingBehavior.AutoDock: missing
 member System.Windows.Forms.DockingBehavior.Never: missing
 member System.Windows.Forms.DomainUpDown.DomainItemAccessibleObject..ctor(string, AccessibleObject): missing
 member System.Windows.Forms.DomainUpDown.DomainUpDownAccessibleObject..ctor(DomainUpDown): missing
-member System.Windows.Forms.DomainUpDown.OnSelectedItemChanged(object, EventArgs): missing
 member System.Windows.Forms.DragDropEffects.Scroll: missing
 member System.Windows.Forms.DragEventArgs..ctor(IDataObject, int, int, int, DragDropEffects, DragDropEffects): missing
 member System.Windows.Forms.DragEventArgs..ctor(IDataObject, int, int, int, DragDropEffects, DragDropEffects, DropImageType, string, string): missing
@@ -2934,8 +2881,6 @@ member System.Windows.Forms.FlatButtonAppearance.BorderSize: missing
 member System.Windows.Forms.FlatButtonAppearance.CheckedBackColor: missing
 member System.Windows.Forms.FlatButtonAppearance.MouseDownBackColor: missing
 member System.Windows.Forms.FlatButtonAppearance.MouseOverBackColor: missing
-member System.Windows.Forms.FlowLayoutPanel.GetFlowBreak(Control): missing
-member System.Windows.Forms.FlowLayoutPanel.SetFlowBreak(Control, bool): missing
 member System.Windows.Forms.FlowLayoutSettings.FlowDirection: missing
 member System.Windows.Forms.FlowLayoutSettings.GetFlowBreak(object): missing
 member System.Windows.Forms.FlowLayoutSettings.SetFlowBreak(object, bool): missing
@@ -2943,30 +2888,19 @@ member System.Windows.Forms.FlowLayoutSettings.WrapContents: missing
 member System.Windows.Forms.FolderBrowserDialog.ClientGuid: missing
 member System.Windows.Forms.FontDialog.EventApply: missing
 member System.Windows.Forms.FontDialog.Options: missing
-member System.Windows.Forms.Form.AddOwnedForm(Form): missing
-member System.Windows.Forms.Form.AllowTransparency: missing
-member System.Windows.Forms.Form.ApplyAutoScaling(): missing
+member System.Windows.Forms.Form.ApplyAutoScaling(): out of scope
 member System.Windows.Forms.Form.ControlCollection..ctor(Form): out of scope
-member System.Windows.Forms.Form.GetAutoScaleSize(Font): missing
-member System.Windows.Forms.Form.IsRestrictedWindow: missing
-member System.Windows.Forms.Form.MenuComplete: missing
-member System.Windows.Forms.Form.MenuStart: missing
-member System.Windows.Forms.Form.MergedMenu: missing
-member System.Windows.Forms.Form.Modal: missing
-member System.Windows.Forms.Form.OnClosed(EventArgs): missing
-member System.Windows.Forms.Form.OnClosing(CancelEventArgs): missing
-member System.Windows.Forms.Form.OnGetDpiScaledSize(int, int, ref Size): missing
-member System.Windows.Forms.Form.OnMenuComplete(EventArgs): missing
-member System.Windows.Forms.Form.OnMenuStart(EventArgs): missing
-member System.Windows.Forms.Form.OwnedForms: missing
-member System.Windows.Forms.Form.RemoveOwnedForm(Form): missing
+member System.Windows.Forms.Form.GetAutoScaleSize(Font): out of scope
+member System.Windows.Forms.Form.IsRestrictedWindow: out of scope
+member System.Windows.Forms.Form.MergedMenu: out of scope
+member System.Windows.Forms.Form.OnGetDpiScaledSize(int, int, ref Size): out of scope
+member System.Windows.Forms.Form.OnMenuComplete(EventArgs): out of scope
+member System.Windows.Forms.Form.OnMenuStart(EventArgs): out of scope
 member System.Windows.Forms.Form.RestoreBounds: missing
-member System.Windows.Forms.Form.ShowAsync(IWin32Window): missing
-member System.Windows.Forms.Form.ShowDialogAsync(): missing
-member System.Windows.Forms.Form.ShowDialogAsync(IWin32Window): missing
-member System.Windows.Forms.Form.ShowWithoutActivation: missing
+member System.Windows.Forms.Form.ShowAsync(IWin32Window): out of scope
+member System.Windows.Forms.Form.ShowDialogAsync(): out of scope
+member System.Windows.Forms.Form.ShowDialogAsync(IWin32Window): out of scope
 member System.Windows.Forms.Form.TopLevel: missing
-member System.Windows.Forms.FormClosingEventArgs..ctor(CloseReason, bool): missing
 member System.Windows.Forms.FormCollection..ctor(): missing
 member System.Windows.Forms.FormStartPosition.WindowsDefaultBounds: missing
 member System.Windows.Forms.FormStartPosition.WindowsDefaultLocation: missing
@@ -3292,8 +3226,6 @@ member System.Windows.Forms.InputLanguageCollection.Contains(InputLanguage): mis
 member System.Windows.Forms.InputLanguageCollection.CopyTo(InputLanguage[], int): missing
 member System.Windows.Forms.InputLanguageCollection.IndexOf(InputLanguage): missing
 member System.Windows.Forms.InputLanguageCollection.this[int]: missing
-member System.Windows.Forms.InvalidateEventArgs..ctor(Rectangle): missing
-member System.Windows.Forms.InvalidateEventArgs.InvalidRect: missing
 member System.Windows.Forms.ItemBoundsPortion.Entire: missing
 member System.Windows.Forms.ItemBoundsPortion.Icon: missing
 member System.Windows.Forms.ItemBoundsPortion.ItemOnly: missing
@@ -3316,7 +3248,6 @@ member System.Windows.Forms.Layout.LayoutEngine..ctor(): missing
 member System.Windows.Forms.Layout.LayoutEngine.InitLayout(object, BoundsSpecified): missing
 member System.Windows.Forms.Layout.LayoutEngine.Layout(object, LayoutEventArgs): missing
 member System.Windows.Forms.Layout.TableLayoutSettingsTypeConverter..ctor(): missing
-member System.Windows.Forms.LayoutEventArgs.AffectedComponent: missing
 member System.Windows.Forms.LayoutSettings..ctor(): missing
 member System.Windows.Forms.LayoutSettings.LayoutEngine: missing
 member System.Windows.Forms.LinkArea.LinkAreaConverter..ctor(): missing
@@ -3345,15 +3276,7 @@ member System.Windows.Forms.ListBox.CreateItemCollection(): out of scope
 member System.Windows.Forms.ListBox.ObjectCollection..ctor(ListBox, ListBox.ObjectCollection): out of scope
 member System.Windows.Forms.ListBox.ObjectCollection..ctor(ListBox, object[]): out of scope
 member System.Windows.Forms.ListBox.WmReflectCommand(ref Message): out of scope
-member System.Windows.Forms.ListControl..ctor(): missing
-member System.Windows.Forms.ListControl.AllowSelection: missing
-member System.Windows.Forms.ListControl.DataManager: missing
-member System.Windows.Forms.ListControl.FilterItemOnProperty(object): missing
-member System.Windows.Forms.ListControl.FilterItemOnProperty(object, string): missing
-member System.Windows.Forms.ListControl.RefreshItem(int): missing
-member System.Windows.Forms.ListControl.RefreshItems(): missing
-member System.Windows.Forms.ListControl.SetItemCore(int, object): missing
-member System.Windows.Forms.ListControl.SetItemsCore(IList): missing
+member System.Windows.Forms.ListControl..ctor(): out of scope
 member System.Windows.Forms.ListView.ArrangeIcons(ListViewAlignment): missing
 member System.Windows.Forms.ListView.FindNearestItem(SearchDirectionHint, Point): missing
 member System.Windows.Forms.ListView.FindNearestItem(SearchDirectionHint, int, int): missing
@@ -3382,24 +3305,12 @@ member System.Windows.Forms.ListViewInsertionMark.Bounds: missing
 member System.Windows.Forms.ListViewInsertionMark.Color: missing
 member System.Windows.Forms.ListViewInsertionMark.Index: missing
 member System.Windows.Forms.ListViewInsertionMark.NearestIndex(Point): missing
-member System.Windows.Forms.ListViewItem.BackColor: missing
 member System.Windows.Forms.ListViewItem.Deserialize(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.ListViewItem.FindNearestItem(SearchDirectionHint): missing
-member System.Windows.Forms.ListViewItem.Font: missing
-member System.Windows.Forms.ListViewItem.ForeColor: missing
 member System.Windows.Forms.ListViewItem.GetBounds(ItemBoundsPortion): missing
 member System.Windows.Forms.ListViewItem.GetSubItemAt(int, int): missing
-member System.Windows.Forms.ListViewItem.ImageList: missing
-member System.Windows.Forms.ListViewItem.IndentCount: missing
-member System.Windows.Forms.ListViewItem.ListViewSubItem..ctor(ListViewItem, string, Color, Color, Font): missing
-member System.Windows.Forms.ListViewItem.ListViewSubItem.BackColor: missing
-member System.Windows.Forms.ListViewItem.ListViewSubItem.Font: missing
-member System.Windows.Forms.ListViewItem.ListViewSubItem.ForeColor: missing
-member System.Windows.Forms.ListViewItem.ListViewSubItem.ResetStyle(): missing
-member System.Windows.Forms.ListViewItem.ListViewSubItemCollection.Add(string, Color, Color, Font): missing
 member System.Windows.Forms.ListViewItem.Position: missing
 member System.Windows.Forms.ListViewItem.Serialize(SerializationInfo, StreamingContext): out of scope
-member System.Windows.Forms.ListViewItem.UseItemStyleForSubItems: missing
 member System.Windows.Forms.ListViewItemConverter..ctor(): missing
 member System.Windows.Forms.ListViewItemStateImageIndexConverter..ctor(): missing
 member System.Windows.Forms.MainMenu..ctor(IContainer): missing
@@ -3547,16 +3458,8 @@ member System.Windows.Forms.OwnerDrawPropertyBag.Copy(OwnerDrawPropertyBag): mis
 member System.Windows.Forms.OwnerDrawPropertyBag.Font: missing
 member System.Windows.Forms.OwnerDrawPropertyBag.ForeColor: missing
 member System.Windows.Forms.OwnerDrawPropertyBag.IsEmpty(): missing
-member System.Windows.Forms.Padding.Add(Padding, Padding): missing
-member System.Windows.Forms.Padding.All (set): missing
-member System.Windows.Forms.Padding.Empty: missing
-member System.Windows.Forms.Padding.Size: missing
-member System.Windows.Forms.Padding.Subtract(Padding, Padding): missing
-member System.Windows.Forms.Padding.op_Addition(Padding, Padding): missing
-member System.Windows.Forms.Padding.op_Subtraction(Padding, Padding): missing
 member System.Windows.Forms.PaddingConverter..ctor(): missing
-member System.Windows.Forms.PaintEventArgs.Dispose(): missing
-member System.Windows.Forms.PaintEventArgs.Dispose(bool): missing
+member System.Windows.Forms.PaintEventArgs.Dispose(bool): out of scope
 member System.Windows.Forms.PictureBox.ImeModeChanged: missing
 member System.Windows.Forms.PopupEventArgs..ctor(IWin32Window, Control, bool, Size): missing
 member System.Windows.Forms.PopupEventArgs.AssociatedWindow: missing
@@ -3731,7 +3634,6 @@ member System.Windows.Forms.ScrollButton.Max: missing
 member System.Windows.Forms.ScrollButton.Min: missing
 member System.Windows.Forms.ScrollButton.Right: missing
 member System.Windows.Forms.ScrollButton.Up: missing
-member System.Windows.Forms.ScrollEventArgs.NewValue (set): missing
 member System.Windows.Forms.ScrollProperties..ctor(ScrollableControl): missing
 member System.Windows.Forms.ScrollableControl..ctor(): missing
 member System.Windows.Forms.ScrollableControl.AdjustFormScrollbars(bool): missing
@@ -3945,16 +3847,7 @@ member System.Windows.Forms.TableLayoutColumnStyleCollection.Insert(int, ColumnS
 member System.Windows.Forms.TableLayoutColumnStyleCollection.Remove(ColumnStyle): missing
 member System.Windows.Forms.TableLayoutColumnStyleCollection.this[int] (set): missing
 member System.Windows.Forms.TableLayoutControlCollection..ctor(TableLayoutPanel): out of scope
-member System.Windows.Forms.TableLayoutPanel.GetColumn(Control): missing
-member System.Windows.Forms.TableLayoutPanel.GetColumnWidths(): missing
-member System.Windows.Forms.TableLayoutPanel.GetControlFromPosition(int, int): missing
-member System.Windows.Forms.TableLayoutPanel.GetPositionFromControl(Control): missing
-member System.Windows.Forms.TableLayoutPanel.GetRow(Control): missing
-member System.Windows.Forms.TableLayoutPanel.GetRowHeights(): missing
-member System.Windows.Forms.TableLayoutPanel.LayoutSettings: missing
-member System.Windows.Forms.TableLayoutPanel.SetCellPosition(Control, TableLayoutPanelCellPosition): missing
-member System.Windows.Forms.TableLayoutPanel.SetColumn(Control, int): missing
-member System.Windows.Forms.TableLayoutPanel.SetRow(Control, int): missing
+member System.Windows.Forms.TableLayoutPanel.LayoutSettings: out of scope
 member System.Windows.Forms.TableLayoutRowStyleCollection.Contains(RowStyle): missing
 member System.Windows.Forms.TableLayoutRowStyleCollection.IndexOf(RowStyle): missing
 member System.Windows.Forms.TableLayoutRowStyleCollection.Insert(int, RowStyle): missing
@@ -4052,7 +3945,7 @@ member System.Windows.Forms.ToolBarButtonStyle.ToggleButton: missing
 member System.Windows.Forms.ToolBarTextAlign.Right: missing
 member System.Windows.Forms.ToolBarTextAlign.Underneath: missing
 member System.Windows.Forms.ToolStrip..ctor(params ToolStripItem[]): missing
-member System.Windows.Forms.ToolStrip.AutoScrollPosition: missing
+member System.Windows.Forms.ToolStrip.AutoScrollPosition: out of scope
 member System.Windows.Forms.ToolStrip.CreateLayoutSettings(ToolStripLayoutStyle): missing
 member System.Windows.Forms.ToolStrip.DefaultDock: missing
 member System.Windows.Forms.ToolStrip.DefaultDropDownDirection: missing
@@ -4063,7 +3956,7 @@ member System.Windows.Forms.ToolStrip.GetItemAt(Point): missing
 member System.Windows.Forms.ToolStrip.GetItemAt(int, int): missing
 member System.Windows.Forms.ToolStrip.GetNextItem(ToolStripItem, ArrowDirection): missing
 member System.Windows.Forms.ToolStrip.GripDisplayStyle: missing
-member System.Windows.Forms.ToolStrip.HorizontalScroll: missing
+member System.Windows.Forms.ToolStrip.HorizontalScroll: out of scope
 member System.Windows.Forms.ToolStrip.IsCurrentlyDragging: missing
 member System.Windows.Forms.ToolStrip.IsDropDown: missing
 member System.Windows.Forms.ToolStrip.LayoutSettings: missing
@@ -4071,18 +3964,18 @@ member System.Windows.Forms.ToolStrip.MaxItemSize: missing
 member System.Windows.Forms.ToolStrip.OverflowButton: missing
 member System.Windows.Forms.ToolStrip.ResetMinimumSize(): missing
 member System.Windows.Forms.ToolStrip.RestoreFocus(): missing
-member System.Windows.Forms.ToolStrip.SetAutoScrollMargin(int, int): missing
+member System.Windows.Forms.ToolStrip.SetAutoScrollMargin(int, int): out of scope
 member System.Windows.Forms.ToolStrip.SetDisplayedItems(): missing
 member System.Windows.Forms.ToolStrip.SetItemLocation(ToolStripItem, Point): missing
 member System.Windows.Forms.ToolStrip.SetItemParent(ToolStripItem, ToolStrip): missing
 member System.Windows.Forms.ToolStrip.ToolStripAccessibleObject..ctor(ToolStrip): missing
-member System.Windows.Forms.ToolStrip.VerticalScroll: missing
+member System.Windows.Forms.ToolStrip.VerticalScroll: out of scope
 member System.Windows.Forms.ToolStripArrowRenderEventArgs..ctor(Graphics, ToolStripItem, Rectangle, Color, ArrowDirection): missing
 member System.Windows.Forms.ToolStripArrowRenderEventArgs.ArrowRectangle (set): missing
 member System.Windows.Forms.ToolStripArrowRenderEventArgs.Direction (set): missing
 member System.Windows.Forms.ToolStripButton..ctor(string, Image): missing
 member System.Windows.Forms.ToolStripButton..ctor(string, Image, EventHandler, string): missing
-member System.Windows.Forms.ToolStripComboBox..ctor(Control): missing
+member System.Windows.Forms.ToolStripComboBox..ctor(Control): out of scope
 member System.Windows.Forms.ToolStripComboBox..ctor(string): missing
 member System.Windows.Forms.ToolStripComboBox.AutoCompleteCustomSource (set): missing
 member System.Windows.Forms.ToolStripComboBox.OnSelectionChangeCommitted(EventArgs): missing
@@ -4115,24 +4008,24 @@ member System.Windows.Forms.ToolStripControlHost.OnHostedControlResize(EventArgs
 member System.Windows.Forms.ToolStripControlHost.OnSubscribeControlEvents(Control): missing
 member System.Windows.Forms.ToolStripControlHost.OnUnsubscribeControlEvents(Control): missing
 member System.Windows.Forms.ToolStripControlHost.ToolStripHostedControlAccessibleObject..ctor(Control, ToolStripControlHost): missing
-member System.Windows.Forms.ToolStripDropDown.AllowItemReorder: missing
+member System.Windows.Forms.ToolStripDropDown.AllowItemReorder: out of scope
 member System.Windows.Forms.ToolStripDropDown.AllowTransparency: missing
 member System.Windows.Forms.ToolStripDropDown.BackgroundImageChanged: missing
 member System.Windows.Forms.ToolStripDropDown.BackgroundImageLayoutChanged: missing
 member System.Windows.Forms.ToolStripDropDown.BindingContextChanged: missing
-member System.Windows.Forms.ToolStripDropDown.CanOverflow: missing
+member System.Windows.Forms.ToolStripDropDown.CanOverflow: out of scope
 member System.Windows.Forms.ToolStripDropDown.ChangeUICues: missing
-member System.Windows.Forms.ToolStripDropDown.ContextMenuStrip: missing
+member System.Windows.Forms.ToolStripDropDown.ContextMenuStrip: out of scope
 member System.Windows.Forms.ToolStripDropDown.ContextMenuStripChanged: missing
 member System.Windows.Forms.ToolStripDropDown.DockChanged: missing
 member System.Windows.Forms.ToolStripDropDown.Enter: missing
 member System.Windows.Forms.ToolStripDropDown.FontChanged: missing
-member System.Windows.Forms.ToolStripDropDown.ForeColorChanged: missing
-member System.Windows.Forms.ToolStripDropDown.GiveFeedback: missing
-member System.Windows.Forms.ToolStripDropDown.GripDisplayStyle: missing
-member System.Windows.Forms.ToolStripDropDown.GripMargin: missing
-member System.Windows.Forms.ToolStripDropDown.GripRectangle: missing
-member System.Windows.Forms.ToolStripDropDown.GripStyle: missing
+member System.Windows.Forms.ToolStripDropDown.ForeColorChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.GiveFeedback: out of scope
+member System.Windows.Forms.ToolStripDropDown.GripDisplayStyle: out of scope
+member System.Windows.Forms.ToolStripDropDown.GripMargin: out of scope
+member System.Windows.Forms.ToolStripDropDown.GripRectangle: out of scope
+member System.Windows.Forms.ToolStripDropDown.GripStyle: out of scope
 member System.Windows.Forms.ToolStripDropDown.HelpRequested: missing
 member System.Windows.Forms.ToolStripDropDown.ImeModeChanged: missing
 member System.Windows.Forms.ToolStripDropDown.IsAutoGenerated: missing
@@ -4140,24 +4033,24 @@ member System.Windows.Forms.ToolStripDropDown.KeyDown: missing
 member System.Windows.Forms.ToolStripDropDown.KeyPress: missing
 member System.Windows.Forms.ToolStripDropDown.KeyUp: missing
 member System.Windows.Forms.ToolStripDropDown.Leave: missing
-member System.Windows.Forms.ToolStripDropDown.Location: missing
+member System.Windows.Forms.ToolStripDropDown.Location: out of scope
 member System.Windows.Forms.ToolStripDropDown.Opacity: missing
-member System.Windows.Forms.ToolStripDropDown.OverflowButton: missing
+member System.Windows.Forms.ToolStripDropDown.OverflowButton: out of scope
 member System.Windows.Forms.ToolStripDropDown.OwnerItem (set): missing
 member System.Windows.Forms.ToolStripDropDown.Region: missing
 member System.Windows.Forms.ToolStripDropDown.RegionChanged: missing
-member System.Windows.Forms.ToolStripDropDown.Scroll: missing
-member System.Windows.Forms.ToolStripDropDown.Stretch: missing
+member System.Windows.Forms.ToolStripDropDown.Scroll: out of scope
+member System.Windows.Forms.ToolStripDropDown.Stretch: out of scope
 member System.Windows.Forms.ToolStripDropDown.StyleChanged: missing
-member System.Windows.Forms.ToolStripDropDown.TabIndex: missing
-member System.Windows.Forms.ToolStripDropDown.TabIndexChanged: missing
-member System.Windows.Forms.ToolStripDropDown.TabStopChanged: missing
-member System.Windows.Forms.ToolStripDropDown.TextChanged: missing
+member System.Windows.Forms.ToolStripDropDown.TabIndex: out of scope
+member System.Windows.Forms.ToolStripDropDown.TabIndexChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.TabStopChanged: out of scope
+member System.Windows.Forms.ToolStripDropDown.TextChanged: out of scope
 member System.Windows.Forms.ToolStripDropDown.ToolStripDropDownAccessibleObject..ctor(ToolStripDropDown): missing
 member System.Windows.Forms.ToolStripDropDown.TopLevel: missing
 member System.Windows.Forms.ToolStripDropDown.TopMost: missing
-member System.Windows.Forms.ToolStripDropDown.Validated: missing
-member System.Windows.Forms.ToolStripDropDown.Validating: missing
+member System.Windows.Forms.ToolStripDropDown.Validated: out of scope
+member System.Windows.Forms.ToolStripDropDown.Validating: out of scope
 member System.Windows.Forms.ToolStripDropDownButton..ctor(string, Image): missing
 member System.Windows.Forms.ToolStripDropDownButton..ctor(string, Image, EventHandler): missing
 member System.Windows.Forms.ToolStripDropDownButton..ctor(string, Image, EventHandler, string): missing
@@ -4166,13 +4059,7 @@ member System.Windows.Forms.ToolStripDropDownItem..ctor(string, Image, EventHand
 member System.Windows.Forms.ToolStripDropDownItem..ctor(string, Image, EventHandler, string): missing
 member System.Windows.Forms.ToolStripDropDownItem..ctor(string, Image, params ToolStripItem[]): missing
 member System.Windows.Forms.ToolStripDropDownItem.CreateDefaultDropDown(): missing
-member System.Windows.Forms.ToolStripDropDownItem.DropDownDirection: missing
-member System.Windows.Forms.ToolStripDropDownItem.DropDownLocation: missing
 member System.Windows.Forms.ToolStripDropDownItem.HasDropDown: missing
-member System.Windows.Forms.ToolStripDropDownItem.HideDropDown(): missing
-member System.Windows.Forms.ToolStripDropDownItem.OnDropDownHide(EventArgs): missing
-member System.Windows.Forms.ToolStripDropDownItem.OnDropDownShow(EventArgs): missing
-member System.Windows.Forms.ToolStripDropDownItem.ShowDropDown(): missing
 member System.Windows.Forms.ToolStripDropDownItemAccessibleObject..ctor(ToolStripDropDownItem): missing
 member System.Windows.Forms.ToolStripDropDownMenu.LayoutStyle: missing
 member System.Windows.Forms.ToolStripGripRenderEventArgs..ctor(Graphics, ToolStrip): missing
@@ -4370,19 +4257,11 @@ member System.Windows.Forms.ToolStripSplitButton..ctor(string, Image): missing
 member System.Windows.Forms.ToolStripSplitButton..ctor(string, Image, EventHandler): missing
 member System.Windows.Forms.ToolStripSplitButton..ctor(string, Image, EventHandler, string): missing
 member System.Windows.Forms.ToolStripSplitButton..ctor(string, Image, params ToolStripItem[]): missing
-member System.Windows.Forms.ToolStripSplitButton.ButtonBounds: missing
-member System.Windows.Forms.ToolStripSplitButton.ButtonPressed: missing
-member System.Windows.Forms.ToolStripSplitButton.ButtonSelected: missing
-member System.Windows.Forms.ToolStripSplitButton.DropDownButtonBounds: missing
-member System.Windows.Forms.ToolStripSplitButton.DropDownButtonPressed: missing
-member System.Windows.Forms.ToolStripSplitButton.DropDownButtonSelected: missing
 member System.Windows.Forms.ToolStripSplitButton.OnButtonDoubleClick(EventArgs): missing
-member System.Windows.Forms.ToolStripSplitButton.ResetDropDownButtonWidth(): missing
-member System.Windows.Forms.ToolStripSplitButton.SplitterBounds: missing
 member System.Windows.Forms.ToolStripSplitButton.ToolStripSplitButtonAccessibleObject..ctor(ToolStripSplitButton): missing
 member System.Windows.Forms.ToolStripStatusLabel..ctor(string, Image): missing
 member System.Windows.Forms.ToolStripStatusLabel..ctor(string, Image, EventHandler, string): missing
-member System.Windows.Forms.ToolStripTextBox..ctor(Control): missing
+member System.Windows.Forms.ToolStripTextBox..ctor(Control): out of scope
 member System.Windows.Forms.ToolStripTextBox..ctor(string): missing
 member System.Windows.Forms.ToolStripTextBox.AutoCompleteCustomSource (set): missing
 member System.Windows.Forms.ToolStripTextBox.CanUndo: missing
@@ -5358,7 +5237,6 @@ type System.Drawing.Graphics.EnumerateMetafileProc: missing
 type System.Drawing.IDeviceContext: missing
 type System.Drawing.IconConverter: missing
 type System.Drawing.Image.GetThumbnailImageAbort: missing
-type System.Drawing.ImageAnimator: missing
 type System.Drawing.ImageConverter: missing
 type System.Drawing.ImageFormatConverter: missing
 type System.Drawing.Imaging.BitmapData: missing
@@ -5471,7 +5349,6 @@ type System.Windows.Forms.BatteryChargeStatus: missing
 type System.Windows.Forms.BindableComponent: missing
 type System.Windows.Forms.BootMode: missing
 type System.Windows.Forms.Border3DSide: missing
-type System.Windows.Forms.BoundsSpecified: missing
 type System.Windows.Forms.ButtonBase.ButtonBaseAccessibleObject: missing
 type System.Windows.Forms.ButtonRenderer: missing
 type System.Windows.Forms.CaptionButton: missing
@@ -5500,7 +5377,6 @@ type System.Windows.Forms.DataGridView.DataGridViewControlCollection: missing
 type System.Windows.Forms.DataGridView.DataGridViewTopRowAccessibleObject: missing
 type System.Windows.Forms.DataGridViewAdvancedBorderStyle: missing
 type System.Windows.Forms.DataGridViewAdvancedCellBorderStyle: missing
-type System.Windows.Forms.DataGridViewAutoSizeRowMode: missing
 type System.Windows.Forms.DataGridViewBand: missing
 type System.Windows.Forms.DataGridViewButtonCell: missing
 type System.Windows.Forms.DataGridViewButtonCell.DataGridViewButtonCellAccessibleObject: missing
@@ -5590,8 +5466,6 @@ type System.Windows.Forms.ImeContext: missing
 type System.Windows.Forms.ImeMode: missing
 type System.Windows.Forms.ImeModeConversion: missing
 type System.Windows.Forms.InputLanguageCollection: missing
-type System.Windows.Forms.InvalidateEventArgs: missing
-type System.Windows.Forms.InvalidateEventHandler: missing
 type System.Windows.Forms.ItemBoundsPortion: missing
 type System.Windows.Forms.ItemChangedEventArgs: missing
 type System.Windows.Forms.ItemChangedEventHandler: missing

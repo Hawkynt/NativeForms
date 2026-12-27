@@ -122,6 +122,9 @@ public sealed class AnimatedImage : IImage {
     return this.FrameIndexAt(reference - this.StartTick - _pausedTotalMs);
   }
 
+  /// <summary>The frame showing now: the one a paint draws, so code that repaints on a change of it stays in step.</summary>
+  public int FrameIndex => this.CurrentFrameIndex(Environment.TickCount64);
+
   /// <summary>Realizes (and caches) the given frame's <see cref="IImage"/> for a backend.</summary>
   internal IImage FrameImage(IPlatformBackend backend, int index) {
     this.EnsureBackend(backend);

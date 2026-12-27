@@ -27,6 +27,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - GDI+'s `Font` members on the toolkit's immutable font: `Name`, `Size`, `Bold`, `Italic`, `Height` and `GetHeight` (the line the backend measures), `Clone`, `Dispose` and `FontFamily`; a `FontFamily` shim with the platform's generic faces that builds toolkit fonts.
 - GDI+'s image members on the toolkit's `IImage`: `IImage.FromFile`/`FromStream` (decoded in-house), `Clone`, `GetPixel` and, on a `Bitmaps.Create` bitmap, `SetPixel`.
 - Custom dash patterns: `Pen.DashPattern` and `DashOffset` cut every stroke into dashes in multiples of the width.
+- `ImageAnimator`: handlers hear each frame change of an animated image, so a paint handler that draws it repaints in step.
 - No reflection: trim- and NativeAOT-safe.
 
 ## 🚀 Quick start
