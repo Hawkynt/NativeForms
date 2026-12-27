@@ -13,6 +13,7 @@ BaseForm.Designer.cs | Form.AutoScaleMode | Convert | 1
 BaseForm.Designer.cs | Form.CancelButton | Same | 1
 BaseForm.Designer.cs | Form.ClientSize | Same | 1
 BaseForm.Designer.cs | Form.Name | Same | 1
+BaseForm.Designer.cs | Form.StartPosition | Convert | 1
 BaseForm.Designer.cs | Form.Text | Same | 1
 BaseForm.Designer.cs | Panel.Dock | Convert | 1
 BaseForm.Designer.cs | Panel.Location | Same | 1
@@ -35,6 +36,7 @@ BaseForm.Designer.cs | this.Controls.Add | Mapped | 1
 BaseForm.Designer.cs | this.Name | Mapped | 1
 BaseForm.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 BaseForm.Designer.cs | this.ResumeLayout | Mapped | 1
+BaseForm.Designer.cs | this.StartPosition | Mapped | 1
 BaseForm.Designer.cs | this.SuspendLayout | Mapped | 1
 BaseForm.Designer.cs | this.Text | Mapped | 1
 BaseForm.Designer.cs | this.buttonPanel | Mapped | 1

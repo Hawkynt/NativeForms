@@ -394,6 +394,7 @@ CustomDataGridViewColumn/MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | Form.ClientSize | Same | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | Form.Load | Same | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | Form.Name | Same | 1
+CustomDataGridViewColumn/MainForm.Designer.cs | Form.StartPosition | Convert | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | Form.Text | Same | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | Label.AutoSize | Same | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | Label.Font | Convert | 2
@@ -419,6 +420,7 @@ CustomDataGridViewColumn/MainForm.Designer.cs | this.Name | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.PerformLayout | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
+CustomDataGridViewColumn/MainForm.Designer.cs | this.StartPosition | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.SuspendLayout | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.Text | Mapped | 1
 CustomDataGridViewColumn/MainForm.Designer.cs | this.employeesDataGridView | Mapped | 1
@@ -465,6 +467,7 @@ DataGridViewPaging/MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
 DataGridViewPaging/MainForm.Designer.cs | Form.ClientSize | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | Form.Load | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | Form.Name | Same | 1
+DataGridViewPaging/MainForm.Designer.cs | Form.StartPosition | Convert | 1
 DataGridViewPaging/MainForm.Designer.cs | Form.Text | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | GroupBox.Location | Same | 1
 DataGridViewPaging/MainForm.Designer.cs | GroupBox.Name | Same | 1
@@ -503,6 +506,7 @@ DataGridViewPaging/MainForm.Designer.cs | this.Load | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.Name | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
+DataGridViewPaging/MainForm.Designer.cs | this.StartPosition | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.SuspendLayout | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.Text | Mapped | 1
 DataGridViewPaging/MainForm.Designer.cs | this.dataGridView1 | Mapped | 1
@@ -586,6 +590,7 @@ EditingControlHosting/MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
 EditingControlHosting/MainForm.Designer.cs | Form.ClientSize | Same | 1
 EditingControlHosting/MainForm.Designer.cs | Form.Load | Same | 1
 EditingControlHosting/MainForm.Designer.cs | Form.Name | Same | 1
+EditingControlHosting/MainForm.Designer.cs | Form.StartPosition | Convert | 1
 EditingControlHosting/MainForm.Designer.cs | Form.Text | Same | 1
 EditingControlHosting/MainForm.Designer.cs | Label.AutoSize | Same | 1
 EditingControlHosting/MainForm.Designer.cs | Label.Font | Convert | 1
@@ -609,6 +614,7 @@ EditingControlHosting/MainForm.Designer.cs | this.Name | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.PerformLayout | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
+EditingControlHosting/MainForm.Designer.cs | this.StartPosition | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.SuspendLayout | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.Text | Mapped | 1
 EditingControlHosting/MainForm.Designer.cs | this.dataGridView1 | Mapped | 1
@@ -641,6 +647,7 @@ JustInTimeDataLoading/MainForm.Designer.cs | Form.AutoScaleMode | Convert | 1
 JustInTimeDataLoading/MainForm.Designer.cs | Form.ClientSize | Same | 1
 JustInTimeDataLoading/MainForm.Designer.cs | Form.Load | Same | 1
 JustInTimeDataLoading/MainForm.Designer.cs | Form.Name | Same | 1
+JustInTimeDataLoading/MainForm.Designer.cs | Form.StartPosition | Convert | 1
 JustInTimeDataLoading/MainForm.Designer.cs | Form.Text | Same | 1
 JustInTimeDataLoading/MainForm.Designer.cs | Label.AutoSize | Same | 1
 JustInTimeDataLoading/MainForm.Designer.cs | Label.Font | Convert | 1
@@ -666,6 +673,7 @@ JustInTimeDataLoading/MainForm.Designer.cs | this.Name | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.PerformLayout | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
+JustInTimeDataLoading/MainForm.Designer.cs | this.StartPosition | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.SuspendLayout | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.Text | Mapped | 1
 JustInTimeDataLoading/MainForm.Designer.cs | this.dataGridView1 | Mapped | 1
@@ -698,6 +706,7 @@ MultipleLayeredColumnHeader/MainForm.Designer.cs | Form.AutoScaleMode | Convert 
 MultipleLayeredColumnHeader/MainForm.Designer.cs | Form.ClientSize | Same | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | Form.Load | Same | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | Form.Name | Same | 1
+MultipleLayeredColumnHeader/MainForm.Designer.cs | Form.StartPosition | Convert | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | Form.Text | Same | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | Label.AutoSize | Same | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | Label.Font | Convert | 1
@@ -721,6 +730,7 @@ MultipleLayeredColumnHeader/MainForm.Designer.cs | this.Name | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.PerformLayout | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.ResumeLayout | Mapped | 1
+MultipleLayeredColumnHeader/MainForm.Designer.cs | this.StartPosition | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.SuspendLayout | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.Text | Mapped | 1
 MultipleLayeredColumnHeader/MainForm.Designer.cs | this.dataGridView1 | Mapped | 1
