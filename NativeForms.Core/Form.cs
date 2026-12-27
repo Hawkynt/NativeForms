@@ -21,7 +21,7 @@ namespace Hawkynt.NativeForms;
 /// each with an owner-drawn caption and frame — the same on every backend; see <see cref="NativeForms.MdiClient"/>.
 /// </remarks>
 [DesignerBrowsable(false)]
-public partial class Form : Control {
+public partial class Form : Control, IContainerControl {
   private IWindowPeer? _window;
 
   /// <summary>The backend whose theme notifications the shown form follows, kept for the unsubscribe
@@ -569,6 +569,12 @@ public partial class Form : Control {
 
       _activeControl = value;
     }
+  }
+
+  /// <inheritdoc/>
+  bool IContainerControl.ActivateControl(Control active) {
+    this.ActiveControl = active;
+    return ReferenceEquals(this.ActiveControl, active);
   }
 
   /// <summary>

@@ -358,6 +358,8 @@ internal static partial class WinFormsApiCoverage {
       return ChildCollection;
     if (member.Name == "CreateControlsInstance" && name.StartsWith(Forms, StringComparison.Ordinal))
       return ChildCollection;
+    if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name == Forms + "SplitterPanel")
+      return "a split container makes its two panels itself; reach them through `Panel1` and `Panel2`";
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name == Forms + "TabControl.TabPageCollection")
       return "the tab control creates its `TabPages` itself, so add, insert and remove pages through it";
     if (name == Forms + "TabControl" && member is IMethodSymbol { Name: "GetItems", Parameters: [_] })

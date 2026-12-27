@@ -333,6 +333,18 @@ public abstract partial class Control {
   /// <summary>Hides the control: clears <see cref="Visible"/>. A form's window hides with it.</summary>
   public void Hide() => this.Visible = false;
 
+  /// <summary>
+  /// The nearest container that tracks an active control — this control's parent chain up to a
+  /// <see cref="Form"/>, <see cref="UserControl"/> or <see cref="SplitContainer"/> — as Windows Forms'
+  /// <c>GetContainerControl</c>; a container itself answers with the one around it. <see langword="null"/> outside any.
+  /// </summary>
+  public IContainerControl? GetContainerControl() {
+    var control = this is IContainerControl ? this.Parent : this;
+    while (control is not null and not IContainerControl)
+      control = control.Parent;
+    return (IContainerControl?)control;
+  }
+
   /// <summary>Activates this control: gives it the keyboard focus, as WinForms' parameterless <c>Control.Select</c>.</summary>
   public void Select() => this.Select(false, false);
 

@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// Arrow keys nudge the splitter when it has focus.
 /// </summary>
 [DesignerCategory("Containers and layout")]
-public class SplitContainer : OwnerDrawnControl {
+public class SplitContainer : OwnerDrawnControl, IContainerControl {
   /// <summary>The Windows Forms default of 150×100.</summary>
   protected override Size DefaultSize => new(150, 100);
 
@@ -234,6 +234,12 @@ public class SplitContainer : OwnerDrawnControl {
   public Control? ActiveControl {
     get => ContainerActivation.Get(this);
     set => ContainerActivation.Set(this, value);
+  }
+
+  /// <inheritdoc/>
+  bool IContainerControl.ActivateControl(Control active) {
+    this.ActiveControl = active;
+    return ReferenceEquals(this.ActiveControl, active);
   }
 
   /// <summary>
