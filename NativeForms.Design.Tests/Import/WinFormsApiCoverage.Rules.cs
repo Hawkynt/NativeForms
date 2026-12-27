@@ -110,6 +110,30 @@ internal static partial class WinFormsApiCoverage {
   private static string? OutOfScopeTypeName(string name) => name == Forms + "Layout.ArrangedElementCollection"
     ? "the shared base of `Control.ControlCollection` and `ToolStripItemCollection`, which NativeForms keeps as two separate collections: declare the variable as either, whose members are all mapped"
     : null;
+  private const string WindowMessages = "Win32 message preprocessing; a NativeForms control gets its input as events from the backend (WndProc sees only the synthesized input messages): handle KeyDown, KeyPress and the mouse events, or override ProcessCmdKey, IsInputKey and ProcessDialogKey";
+  private const string ImeModes = "the per-control Win32 IME mode; the platform's input method handles text entry, and the import drops ImeMode";
+
+  /// <summary>Why a <c>Control</c> member is out of scope, or <see langword="null"/>.</summary>
+  private static string? ControlOutOfScope(ISymbol member) => member.Name switch {
+    "PreProcessMessage" or "PreProcessControlMessage" or "ProcessKeyMessage" or "ProcessKeyEventArgs" or "ReflectMessage" or "ProcessKeyPreview" => WindowMessages,
+    "WindowTarget" or "OnNotifyMessage" => "the control's Win32 window procedure chain; a NativeForms control has no window of its own to subclass, and WndProc sees only the synthesized input messages",
+    "IsInputChar" or "ProcessDialogChar" => "character preprocessing before KeyPress; NativeForms preprocesses keys (ProcessCmdKey, IsInputKey, ProcessDialogKey) and hands every character to the focused control's KeyPress, mnemonics coming from Alt with the key",
+    "CanEnableIme" or "DefaultImeMode" or "ImeModeBase" or "PropagatingImeMode" => ImeModes,
+    "CreateHandle" or "DestroyHandle" or "RecreateHandle" or "RecreatingHandle" => "the toolkit creates, re-creates and destroys the native peer itself when a property needs it; react in OnHandleCreated and OnHandleDestroyed",
+    "RaiseKeyEvent" or "RaiseMouseEvent" or "RaisePaintEvent" => "raises a handler kept under a key of the component's EventHandlerList; WinForms' own keys are private, so only a derived control's events go through it, and NativeForms events have no such keys: raise yours from OnKeyDown, OnMouseDown or OnPaint",
+    "AccessibilityNotifyClients" or "GetAccessibilityObjectById" => "Microsoft Active Accessibility by child id (WinEvents, IAccessible); NativeForms raises the platform's accessibility events itself when a name, value, state, the selection, the focus or the children change, through each control's AccessibleObject",
+    "IsAccessible" => "the .NET Framework 1 switch hiding a control from accessibility clients; every NativeForms control exposes its AccessibleObject",
+    "RenderRightToLeft" => "obsolete in WinForms and always false; right-to-left painting follows RightToLeft and RightToLeftLayout",
+    "ScaleCore" => "the .NET Framework 1 scaling hook, obsolete in WinForms; override ScaleControl",
+    "ScaleBitmapLogicalToDevice" => "rescales a GDI+ bitmap in place for the monitor's DPI; NativeForms keeps images at their size and each backend scales them when it draws",
+    "OnPrint" => "WM_PRINT, a native window painting itself into a device context; an owner-drawn NativeForms control paints into any graphics through DrawTo",
+    "OnRegionChanged" => "raises RegionChanged, which the import drops: the compatibility package's Region raises no change event",
+    "OnStyleChanged" => "raises StyleChanged, which the import drops: NativeForms has no ControlStyles to change",
+    "IsAncestorSiteInDesignMode" => "the Visual Studio designer's ISite of a parent; NativeForms controls have no designer site, and the NativeForms designer hosts real controls",
+    "UpdateZOrder" => "re-reads the stacking from the native windows; in NativeForms the order of Controls is the stacking and the toolkit restacks the widgets from it (BringToFront, SendToBack, SetChildIndex), so there is nothing to re-read",
+    ".ctor" => "a bare Control has no native widget and no drawing of its own in NativeForms: derive from OwnerDrawnControl to paint one, or use a Panel to hold children",
+    _ => null,
+  };
 
   /// <summary>Why a whole type is out of scope, or <see langword="null"/>.</summary>
   private static string? OutOfScopeType(INamedTypeSymbol type) {
@@ -313,6 +337,8 @@ internal static partial class WinFormsApiCoverage {
       return "the hook WinForms' container scaling calls for the minimum and maximum size; NativeForms scales a whole form at once, its MinimumSize and MaximumSize with it";
     if (name == Forms + "ContainerControl" && member is IMethodSymbol { MethodKind: MethodKind.Constructor })
       return "a bare ContainerControl holds controls as a Panel does; a project's class deriving from it derives from UserControl and calls that constructor";
+    if (name == Forms + "Control" && ControlOutOfScope(member) is { } controlReason)
+      return controlReason;
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name is Forms + "Control.ControlCollection" or Forms + "TableLayoutControlCollection")
       return ChildCollection;
     if (member.Name == "CreateControlsInstance" && name.StartsWith(Forms, StringComparison.Ordinal))

@@ -4255,6 +4255,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         slots, reads it back and repaints when it changes; the importer maps it there (`this.` for an implicit
         receiver). No backend shapes the control by it yet (documented in `docs/controls/control.md`), and
         `RegionChanged` stays dropped (`ControlRegionCompatTests`, `WinFormsControlRegionTests`).
+  - [x] The `Control` members with no NativeForms counterpart are out of scope with a reason each, in
+        `docs/winforms-api-coverage.md`: the Win32 message preprocessing and window-procedure chain, character
+        preprocessing (`IsInputChar`, `ProcessDialogChar`), the IME modes, handle creation and re-creation, raising
+        by `EventHandlerList` key, accessibility by child id and `IsAccessible`, the obsolete `RenderRightToLeft` and
+        `ScaleCore`, `ScaleBitmapLogicalToDevice`, `OnPrint`, `UpdateZOrder`, `OnRegionChanged`/`OnStyleChanged` (their events are
+        dropped), the designer site, and the bare constructors (`WinFormsMappingTests.ApiCoverage`).
   - [x] `TableLayoutPanel` cell members: `SetColumn`/`SetRow` (one axis pinned: the first free cell of that column
         or row), `GetColumn`/`GetRow`, `SetCellPosition(control, position)`, `GetPositionFromControl`,
         `GetControlFromPosition` (spans included), `GetColumnWidths`/`GetRowHeights`; `LayoutSettings` is out of
