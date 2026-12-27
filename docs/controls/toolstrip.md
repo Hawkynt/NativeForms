@@ -63,6 +63,11 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 | `GripDisplayStyle` | `ToolStripGripDisplayStyle` (get) | | Which way the grip's dots run: `Vertical` on a horizontal strip. |
 | `DisplayedItems` | `IReadOnlyList<ToolStripItem>` (get) | | The items the last layout put on the strip itself, without the overflowed and hidden ones. |
 | `IsCurrentlyDragging` | `bool` (get) | | Whether an item is being dragged to reorder it. |
+| `DefaultDock` | `DockStyle` (protected, virtual) | `None` | The dock a new strip takes; a derived strip that returns another one is docked from its construction. The import writes WinForms' `Top`/`Bottom` out. |
+| `MaxItemSize` | `Size` (protected internal, virtual) | | The largest an item can be: the item area, less the grip on a `ToolStrip`. |
+| `ResetMinimumSize()` | method | | Clears `MinimumSize`. |
+| `SetItemLocation(item, location)` | method (protected internal) | | Moves one of the strip's own items through its `SetBounds`, at its size; another strip's item throws `NotSupportedException`. |
+| `SetDisplayedItems()` | method (protected, virtual) | | Called after each `ToolStrip` layout pass, once `DisplayedItems` and the items' `Placement` are known. |
 | `GetItemAt(x, y)`, `GetItemAt(point)` | `ToolStripItem?` | | The item under a point in strip coordinates (also on `MenuStrip` and `StatusStrip`). |
 | `GetNextItem(start, direction)` | `ToolStripItem?` | | The item the keyboard moves to: next for `Right`/`Down`, previous for `Left`/`Up`, wrapping and skipping separators and unavailable items. |
 | `ItemAdded`, `ItemRemoved` | `ToolStripItemEventArgs` | | Raised as the collection changes. |
