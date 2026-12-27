@@ -33,6 +33,7 @@ var rtf = editor.Rtf;                        // the whole document as RTF
 | `DetectUrls` | `bool` | `true` | Whether URLs in the text are detected, rendered as links and raise `LinkClicked`. |
 | `EnableAutoDragDrop` | `bool` | `false` | Whether text can be dragged within, into and out of the box. Off by default, as in WinForms. |
 | `RightMargin` | `int` | `0` | The width lines wrap at, in pixels from the left edge; 0 wraps at the box's width. |
+| `LanguageOption` | `RichTextBoxLanguageOptions` | `AutoFont \| DualFont` | How the editor switches fonts and keyboards for the script being typed. Win32 hands it to the rich edit (`EM_SETLANGOPTIONS`) and reads it back; GTK and Cocoa keep the value, as Pango and Core Text pick fallback fonts on their own. |
 | `Rtf` | `string` | — | The whole document as RTF (the NativeForms subset). Buffered before realization; afterwards both directions go straight through the native widget. |
 | `SelectedRtf` | `string` | — | The selection as RTF; an empty document when nothing is selected. Assigning replaces the selection with the document, or with the value as plain text where it does not open with `{\rtf`, and parks the caret after it; `null` or `""` deletes the selection. Before realization it reads and edits the buffered `Rtf`. |
 | `SelectionAlignment` | `ContentAlignment` | `TopLeft` | Alignment of the paragraphs the selection touches. Only the horizontal component (left/center/right) is meaningful. |

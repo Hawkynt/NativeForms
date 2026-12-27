@@ -19,6 +19,12 @@ internal static partial class NativeMethods {
   /// <summary>Applies a <see cref="CHARFORMAT2W"/> to a scope; wParam <see cref="SCF_SELECTION"/> targets the selection.</summary>
   internal const uint EM_SETCHARFORMAT = 0x0444;
 
+  /// <summary>Sets the language options (<c>IMF_*</c> flags in lParam).</summary>
+  internal const uint EM_SETLANGOPTIONS = 0x0478;
+
+  /// <summary>The language options (<c>IMF_*</c> flags).</summary>
+  internal const uint EM_GETLANGOPTIONS = 0x0479;
+
   /// <summary>Sets which notifications the rich edit sends to its parent (an <c>ENM_*</c> mask).</summary>
   internal const uint EM_SETEVENTMASK = 0x0445;
 

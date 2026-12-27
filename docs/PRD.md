@@ -1067,6 +1067,9 @@ strategy (may differ per platform; note exceptions inline).
         Win32, AppKit's range reader and writer on Cocoa, the tagged stretch on GTK, `RichDocument.Slice`/`Replace`
         for the headless peer and before realization); plain text and `null` as in WinForms
         (`RichTextBoxSelectedRtfTests`, `RichDocumentRangeTests`)
+  - [x] `LanguageOption` with `RichTextBoxLanguageOptions` (#766): default `AutoFont | DualFont` as in WinForms;
+        Win32 `EM_SETLANGOPTIONS` / `EM_GETLANGOPTIONS`, buffered until realized; GTK and Cocoa keep the value,
+        since Pango and Core Text choose fallback fonts themselves
 
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,

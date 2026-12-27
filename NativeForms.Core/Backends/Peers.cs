@@ -676,6 +676,13 @@ public interface IRichTextBoxPeer : ITextBoxPeer {
   /// <summary>The gap, in pixels, between a bullet and the text of its paragraph; 0 is the platform's default.</summary>
   void SetBulletIndent(int pixels) { }
 
+  /// <summary>Sets the Rich Edit language options (<c>IMF_*</c> flags); a widget without them ignores the call. The core
+  /// sends them on realization.</summary>
+  void SetLanguageOptions(int options) { }
+
+  /// <summary>The language options the widget holds, or <see langword="null"/> when it has none and the core's value stands.</summary>
+  int? GetLanguageOptions() => null;
+
   /// <summary>Whether text (and, where the platform has them, objects) can be dragged within, into and out of
   /// the editor. The core always sends it on realization.</summary>
   void SetEnableAutoDragDrop(bool enabled) { }
