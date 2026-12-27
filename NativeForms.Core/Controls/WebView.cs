@@ -21,7 +21,7 @@ namespace Hawkynt.NativeForms;
 /// <para>
 /// Navigation is asynchronous. Before the control is realized, <see cref="Url"/> simply holds the address
 /// that will be loaded; afterwards it is the address the engine last finished loading, so a
-/// <see cref="Navigate"/> shows up in <see cref="Url"/> only when <see cref="Navigated"/> is raised.
+/// <see cref="Navigate(string)"/> shows up in <see cref="Url"/> only when <see cref="Navigated"/> is raised.
 /// </para>
 /// <para>
 /// Only absolute <c>http</c>, <c>https</c> and <c>file</c> addresses are accepted; anything else
@@ -40,6 +40,8 @@ public class WebView : OwnerDrawnControl {
   private static readonly object _newWindowEvent = new();
   private static readonly object _progressChangedEvent = new();
   private static readonly object _downloadStartingEvent = new();
+  private static readonly object _canGoBackChangedEvent = new();
+  private static readonly object _canGoForwardChangedEvent = new();
 
   /// <summary>What the page may not do; none by default, as in the Windows Forms <c>WebBrowser</c>.</summary>
   [Flags]
@@ -65,6 +67,9 @@ public class WebView : OwnerDrawnControl {
   private bool _documentLoaded;
   private bool _printPending;
   private bool _hostNavigation;
+  private bool _busy;
+  private bool _canGoBack;
+  private bool _canGoForward;
   private Restrictions _restrictions;
   private double _zoom = 1.0;
   private List<ScriptRequest>? _scripts;
@@ -88,7 +93,7 @@ public class WebView : OwnerDrawnControl {
   /// <summary>
   /// The address shown, or <see langword="null"/> for none. Before realization (and on the placeholder) it is
   /// the requested address; with an engine attached it is the address last reported by
-  /// <see cref="Navigated"/>. Setting it is <see cref="Navigate"/>.
+  /// <see cref="Navigated"/>. Setting it is <see cref="Navigate(string)"/>.
   /// </summary>
   /// <exception cref="ArgumentException">The address is not an absolute http, https or file address.</exception>
   /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
@@ -124,7 +129,7 @@ public class WebView : OwnerDrawnControl {
   /// <summary>
   /// Whether the page may navigate on its own — a clicked link, a form, a script, a redirect it starts later —
   /// and open new windows. When <see langword="false"/>, only the navigations this control starts
-  /// (<see cref="Navigate"/>, <see cref="NavigateToString"/>, the history and <see cref="Reload"/>) go ahead;
+  /// (<see cref="Navigate(string)"/>, <see cref="NavigateToString"/>, the history and <see cref="Reload"/>) go ahead;
   /// the page's own are cancelled without raising <see cref="Navigating"/>, and <see cref="NewWindow"/> is not raised.
   /// </summary>
   public bool AllowNavigation {
@@ -177,6 +182,30 @@ public class WebView : OwnerDrawnControl {
 
   /// <summary>Whether there is a history entry ahead of the current one; <see langword="false"/> without an engine.</summary>
   public bool CanGoForward => _web?.CanGoForward == true;
+
+  /// <summary>
+  /// Whether a document has loaded in the attached engine, so scripts and <see cref="Print"/> see it: from the
+  /// first <see cref="Navigated"/> on. Always <see langword="false"/> without an engine.
+  /// </summary>
+  public bool IsDocumentLoaded => _documentLoaded && _web is not null;
+
+  /// <summary>
+  /// Whether a document is loading: from the moment a navigation is requested or the page starts one until it
+  /// loaded, failed or was stopped. Always <see langword="false"/> without an engine.
+  /// </summary>
+  public bool IsBusy => _busy && _web is not null;
+
+  /// <summary>Raised when <see cref="CanGoBack"/> changed, after the navigation that changed it.</summary>
+  public event EventHandler? CanGoBackChanged {
+    add => this.AddHandler(_canGoBackChangedEvent, value);
+    remove => this.RemoveHandler(_canGoBackChangedEvent, value);
+  }
+
+  /// <summary>Raised when <see cref="CanGoForward"/> changed, after the navigation that changed it.</summary>
+  public event EventHandler? CanGoForwardChanged {
+    add => this.AddHandler(_canGoForwardChangedEvent, value);
+    remove => this.RemoveHandler(_canGoForwardChangedEvent, value);
+  }
 
   /// <summary>
   /// Raised before every top-level navigation — one this control started and one the page started (a clicked
@@ -244,7 +273,7 @@ public class WebView : OwnerDrawnControl {
     Validate(url);
     _html = null;
     if (_web is { } web) {
-      _hostNavigation = true;
+      _hostNavigation = _busy = true;
       web.Navigate(url);
       return;
     }
@@ -266,7 +295,7 @@ public class WebView : OwnerDrawnControl {
     ArgumentNullException.ThrowIfNull(html);
     _html = html;
     if (_web is { } web) {
-      _hostNavigation = true;
+      _hostNavigation = _busy = true;
       web.NavigateToString(html);
     } else if (this.IsRealized)
       this.OnNavigationFailed(new(string.Empty, WebViewError.EngineUnavailable));
@@ -277,7 +306,7 @@ public class WebView : OwnerDrawnControl {
   public void GoBack() {
     this.ThrowIfDisposed();
     if (_web is { CanGoBack: true } web) {
-      _hostNavigation = true;
+      _hostNavigation = _busy = true;
       web.GoBack();
     }
   }
@@ -287,7 +316,7 @@ public class WebView : OwnerDrawnControl {
   public void GoForward() {
     this.ThrowIfDisposed();
     if (_web is { CanGoForward: true } web) {
-      _hostNavigation = true;
+      _hostNavigation = _busy = true;
       web.GoForward();
     }
   }
@@ -299,7 +328,7 @@ public class WebView : OwnerDrawnControl {
     if (_web is not { } web)
       return;
 
-    _hostNavigation = true;
+    _hostNavigation = _busy = true;
     web.Reload();
   }
 
@@ -307,6 +336,7 @@ public class WebView : OwnerDrawnControl {
   /// <exception cref="ObjectDisposedException">The control was disposed.</exception>
   public void Stop() {
     this.ThrowIfDisposed();
+    _busy = false;
     _web?.Stop();
   }
 
@@ -458,6 +488,25 @@ public class WebView : OwnerDrawnControl {
   protected virtual void OnDownloadStarting(WebViewDownloadStartingEventArgs e)
       => (this.GetHandler(_downloadStartingEvent) as EventHandler<WebViewDownloadStartingEventArgs>)?.Invoke(this, e);
 
+  /// <summary>Raises <see cref="CanGoBackChanged"/>.</summary>
+  protected virtual void OnCanGoBackChanged(EventArgs e) => (this.GetHandler(_canGoBackChangedEvent) as EventHandler)?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="CanGoForwardChanged"/>.</summary>
+  protected virtual void OnCanGoForwardChanged(EventArgs e) => (this.GetHandler(_canGoForwardChangedEvent) as EventHandler)?.Invoke(this, e);
+
+  /// <summary>Raises the history events for whichever of <see cref="CanGoBack"/> and <see cref="CanGoForward"/> changed since last time.</summary>
+  private void ReportHistory() {
+    var back = this.CanGoBack;
+    var forward = this.CanGoForward;
+    var backChanged = back != _canGoBack;
+    var forwardChanged = forward != _canGoForward;
+    (_canGoBack, _canGoForward) = (back, forward);
+    if (backChanged)
+      this.OnCanGoBackChanged(EventArgs.Empty);
+    if (forwardChanged && !this.IsDisposed)
+      this.OnCanGoForwardChanged(EventArgs.Empty);
+  }
+
   /// <summary>Turns one restriction on or off, and brings an attached engine's documents in line.</summary>
   private void Restrict(Restrictions restriction, bool on) {
     var restrictions = on ? _restrictions | restriction : _restrictions & ~restriction;
@@ -508,7 +557,7 @@ public class WebView : OwnerDrawnControl {
       + "});";
   }
 
-  /// <summary>Whether <paramref name="url"/> is an address <see cref="Navigate"/> accepts.</summary>
+  /// <summary>Whether <paramref name="url"/> is an address <see cref="Navigate(string)"/> accepts.</summary>
   private static bool IsNavigable(string url) {
     try {
       Validate(url);
@@ -613,7 +662,8 @@ public class WebView : OwnerDrawnControl {
 
     // The engine's answers die with it; a script still queued runs on the next engine.
     _documentLoaded = false;
-    _hostNavigation = false;
+    _hostNavigation = _busy = false;
+    (_canGoBack, _canGoForward) = (false, false);
     this.CancelScripts(sentOnly: true);
 
     base.OnUnrealized();
@@ -629,14 +679,20 @@ public class WebView : OwnerDrawnControl {
     this.OnNavigating(e);
     if (e.Cancel)
       _hostNavigation = false;
+    else
+      _busy = true;
   }
 
   private void OnPeerNavigated(object? sender, WebViewNavigatedEventArgs e) {
     _url = e.Url;
     _html = null;
     _documentLoaded = true;
-    _hostNavigation = false;
+    _hostNavigation = _busy = false;
     this.OnNavigated(e);
+    if (this.IsDisposed)
+      return;
+
+    this.ReportHistory();
     if (this.IsDisposed)
       return;
 
@@ -675,9 +731,11 @@ public class WebView : OwnerDrawnControl {
   private void OnPeerDownloadStarting(object? sender, WebViewDownloadStartingEventArgs e) => this.OnDownloadStarting(e);
 
   private void OnPeerNavigationFailed(object? sender, WebViewNavigationFailedEventArgs e) {
-    _hostNavigation = false;
+    _hostNavigation = _busy = false;
     if (e.Error != WebViewError.EngineUnavailable) {
       this.OnNavigationFailed(e);
+      if (!this.IsDisposed)
+        this.ReportHistory();
       return;
     }
 
