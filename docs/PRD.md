@@ -1734,6 +1734,16 @@ strategy (may differ per platform; note exceptions inline).
         not fit, `CanOverflow = false` drops it instead; `Flow` wraps, `Table` is one column), draws a dotted
         grip (default `Hidden`, unlike WinForms' `Visible`) and drags items with Alt held when
         `AllowItemReorder` is set
+    - [x] `LayoutSettings` and `CreateLayoutSettings(ToolStripLayoutStyle)` on every strip (#770): a `Flow` strip
+          hands out `FlowLayoutSettings`, a `Table` strip (and the status strip) `TableLayoutSettings`, the stacks
+          `null`; the same object until the style changes, made by the overridable `CreateLayoutSettings`.
+          `ToolStrip` flows in all four `FlowDirection`s, with `WrapContents` and per-item flow breaks, and lays a
+          table out by `ColumnCount`/`RowCount` (WinForms' 0/0 default: one column), column and row styles
+          (absolute, auto-size, percent of what is left), pinned cells and spans; `CellBorderStyle` and `GrowStyle`
+          are kept; menu and status strips keep their own arrangement. Assigning another strip's or panel's settings
+          copies them. The state sits in an attached slot
+          and an item's cell in its rarely-made settings, so a strip that never asks pays nothing
+          (`ToolStripLayoutSettingsTests`, runtime sample `StripGrid.cs`)
     - [x] `DefaultDropDownDirection` on every strip (#761): set, or resolved as in WinForms (below a horizontal
           strip, above one docked at the bottom, right of a vertical one, left of one docked right, mirrored
           right to left); an item without a `DropDownDirection` of its own opens that way
@@ -4116,10 +4126,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
           drop-down's popup-window members (`Opacity`, `Region`, `TopMost`, `TopLevel`, `AllowTransparency`, its
           `KeyDown`/`KeyPress`/`KeyUp`, `Enter`/`Leave` and other `Control` events; the menu engine owns the popup),
           `ToolStrip.SetItemParent` (an item's parent is the strip whose `Items` hold it) and
-          `ToolStripProgressBar.ProgressBar` (the item paints its own gauge); `ToolStrip.LayoutSettings` and
-          `CreateLayoutSettings` wait with `LayoutSettings` for #770 (`ToolStripItemTextRenderEventArgs.TextFormat`
-          came with `TextFormatFlags` in the core), `ToolStripTextBox`'s character-position queries and its
-          `AutoCompleteCustomSource` setter go with text editing (#766)
+          `ToolStripProgressBar.ProgressBar` (the item paints its own gauge); `ToolStrip.LayoutSettings`,
+          `CreateLayoutSettings` and `ToolStripItemTextRenderEventArgs.TextFormat` came with `LayoutSettings` and
+          `TextFormatFlags` (#770), `ToolStripTextBox`'s character-position queries and its
+          `AutoCompleteCustomSource` setter with text editing (#766)
 - [x] Compatibility package `Hawkynt.NativeForms.WinForms` (`NativeForms.WinForms`, #512): WinForms members the
       toolkit does not carry, as C# 14 extension members on toolkit types (first: `Control.UseWaitCursor`, with
       its state in `AttachedProperty<T>`); packed with the other packages, `IsAotCompatible` with warnings as

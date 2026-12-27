@@ -656,11 +656,22 @@ public class ToolStrip : ToolStripBase {
           placements[i] = ToolStripItemPlacement.None;
   }
 
-  /// <summary>Rows that wrap at the strip's width, each as tall as its tallest item; nothing overflows.</summary>
+  /// <summary>
+  /// The flow: items in order along the settings' <see cref="FlowDirection"/> (left to right by default), each at
+  /// its own size and offset by its margin, a new row (column, flowing top down or bottom up) when the next one
+  /// would cross the edge while <see cref="FlowLayoutSettings.WrapContents"/> is on, and after an item with a flow break.
+  /// </summary>
   private void LayoutFlow(Rectangle display, Rectangle[] slots, ToolStripItemPlacement[] placements) {
-    var x = display.Left;
-    var y = display.Top;
-    var row = 0;
+    var state = this.LayoutState;
+    var direction = state?.FlowDirection ?? FlowDirection.LeftToRight;
+    var wrap = state?.WrapContents ?? true;
+    var vertical = direction is FlowDirection.TopDown or FlowDirection.BottomUp;
+    var reversed = direction is FlowDirection.RightToLeft or FlowDirection.BottomUp;
+    var length = vertical ? display.Height : display.Width;
+    var along = 0;
+    var across = 0;
+    var line = 0;
+    var broken = false;
     for (var i = 0; i < this.Items.Count; ++i) {
       var item = this.Items[i];
       if (!item.Available)
@@ -668,38 +679,172 @@ public class ToolStrip : ToolStripBase {
 
       var margin = item.Margin;
       var size = this.ItemPreferredSize(i, item);
-      var width = size.Width + margin.Horizontal;
-      if (x > display.Left && x + width > display.Right) {
-        x = display.Left;
-        y += row;
-        row = 0;
+      var outer = new Size(size.Width + margin.Horizontal, size.Height + margin.Vertical);
+      var extent = vertical ? outer.Height : outer.Width;
+      if (along > 0 && (broken || (wrap && along + extent > length))) {
+        across += line;
+        along = 0;
+        line = 0;
       }
 
+      // The outer box along the flow, measured from the leading edge; mirrored for the reversed directions.
+      var lead = reversed ? length - along - extent : along;
+      var x = vertical ? display.Left + across : display.Left + lead;
+      var y = vertical ? display.Top + lead : display.Top + across;
       slots[i] = new(x + margin.Left, y + margin.Top, size.Width, size.Height);
       placements[i] = ToolStripItemPlacement.Main;
-      x += width;
-      row = Math.Max(row, size.Height + margin.Vertical);
+      along += extent;
+      line = Math.Max(line, vertical ? outer.Width : outer.Height);
+      broken = item.StripCell?.FlowBreak ?? false;
     }
   }
 
   /// <summary>
-  /// A table without table settings, which Windows Forms lays out as one column: each item in a row of its
-  /// own, the column as wide as the widest item, the items at their own size.
+  /// The table: the settings' grid, the items pinned to a cell first, then the others in order into the free cells,
+  /// row by row (column by column when only <see cref="TableLayoutSettings.RowCount"/> is set and the grid grows by
+  /// columns), spans included. Without counts it is one column, an item a row, as in Windows Forms. A column (row) is
+  /// as wide (tall) as its absolute style, or as its widest single-span item for an auto-size or missing style; the
+  /// percent styles share what is left. Each item sits in its cell's top left corner at its own size, offset by its
+  /// margin.
   /// </summary>
   private void LayoutTable(Rectangle display, Rectangle[] slots, ToolStripItemPlacement[] placements) {
-    var y = display.Top;
-    for (var i = 0; i < this.Items.Count; ++i) {
-      var item = this.Items[i];
-      if (!item.Available)
+    var state = this.LayoutState;
+    var count = this.Items.Count;
+    var columnCount = state?.ColumnCount ?? 0;
+    var rowCount = state?.RowCount ?? 0;
+    var byColumns = columnCount == 0 && rowCount > 0 && state!.GrowStyle == TableLayoutPanelGrowStyle.AddColumns;
+    var columns = Math.Max(1, columnCount);
+    var rows = Math.Max(1, rowCount);
+
+    // Place: pinned items first, then the rest into the first free cells.
+    var cells = new (int Column, int Row, int ColumnSpan, int RowSpan)[count];
+    var taken = new HashSet<(int, int)>();
+    for (var pass = 0; pass < 2; ++pass)
+      for (var i = 0; i < count; ++i) {
+        var item = this.Items[i];
+        if (!item.Available)
+          continue;
+
+        var cell = item.StripCell;
+        var pinned = cell is { Column: >= 0, Row: >= 0 };
+        if (pinned != (pass == 0))
+          continue;
+
+        var columnSpan = cell?.ColumnSpan ?? 1;
+        var rowSpan = cell?.RowSpan ?? 1;
+        int column, row;
+        if (pinned) {
+          (column, row) = (cell!.Column, cell.Row);
+        } else
+          (column, row) = FreeCell(taken, columns, rows, columnSpan, rowSpan, byColumns, cell?.Column ?? -1, cell?.Row ?? -1, columnCount > 0);
+
+        for (var c = column; c < column + columnSpan; ++c)
+          for (var r = row; r < row + rowSpan; ++r)
+            taken.Add((c, r));
+
+        cells[i] = (column, row, columnSpan, rowSpan);
+        columns = Math.Max(columns, column + columnSpan);
+        rows = Math.Max(rows, row + rowSpan);
+        placements[i] = ToolStripItemPlacement.Main;
+      }
+
+    // Size the tracks.
+    var widths = new int[columns];
+    var heights = new int[rows];
+    for (var i = 0; i < count; ++i) {
+      if (placements[i] != ToolStripItemPlacement.Main)
         continue;
 
-      var margin = item.Margin;
+      var item = this.Items[i];
       var size = this.ItemPreferredSize(i, item);
-      slots[i] = new(display.Left + margin.Left, y + margin.Top, size.Width, size.Height);
-      placements[i] = ToolStripItemPlacement.Main;
-      y += size.Height + margin.Vertical;
+      var margin = item.Margin;
+      var (column, row, columnSpan, rowSpan) = cells[i];
+      if (columnSpan == 1 && column < columns)
+        widths[column] = Math.Max(widths[column], size.Width + margin.Horizontal);
+      if (rowSpan == 1)
+        heights[row] = Math.Max(heights[row], size.Height + margin.Vertical);
+    }
+
+    SizeTracks(widths, state?.ColumnStyles, display.Width);
+    SizeTracks(heights, state?.RowStyles, display.Height);
+
+    for (var i = 0; i < count; ++i) {
+      if (placements[i] != ToolStripItemPlacement.Main)
+        continue;
+
+      var item = this.Items[i];
+      var size = this.ItemPreferredSize(i, item);
+      var margin = item.Margin;
+      var (column, row, _, _) = cells[i];
+      var x = display.Left;
+      for (var c = 0; c < column && c < widths.Length; ++c)
+        x += widths[c];
+      var y = display.Top;
+      for (var r = 0; r < row; ++r)
+        y += heights[r];
+      slots[i] = new(x + margin.Left, y + margin.Top, size.Width, size.Height);
     }
   }
+
+  /// <summary>The first free cell an item of the given spans fits, row by row (or column by column), keeping to the
+  /// column or row it was pinned to on one axis.</summary>
+  private static (int Column, int Row) FreeCell(HashSet<(int, int)> taken, int columns, int rows, int columnSpan, int rowSpan, bool byColumns, int column, int row, bool fixedColumns) {
+    bool Fits(int c, int r) {
+      if (fixedColumns && column < 0 && c + columnSpan > columns && c > 0)
+        return false;
+
+      for (var dc = 0; dc < columnSpan; ++dc)
+        for (var dr = 0; dr < rowSpan; ++dr)
+          if (taken.Contains((c + dc, r + dr)))
+            return false;
+
+      return true;
+    }
+
+    if (byColumns) {
+      for (var c = 0; ; ++c)
+        for (var r = 0; r < Math.Max(rows, row + 1); ++r)
+          if ((column < 0 || c == column) && (row < 0 || r == row) && Fits(c, r))
+            return (c, r);
+    }
+
+    for (var r = 0; ; ++r)
+      for (var c = 0; c < Math.Max(columns, column + 1); ++c)
+        if ((column < 0 || c == column) && (row < 0 || r == row) && Fits(c, r))
+          return (c, r);
+  }
+
+  /// <summary>Sizes the tracks by their styles: absolute ones as given, auto-size (and unstyled) ones as measured, and
+  /// the percent ones sharing what is left of <paramref name="available"/>.</summary>
+  private static void SizeTracks<TStyle>(int[] tracks, TableLayoutStyleCollection<TStyle>? styles, int available) where TStyle : TableLayoutStyle {
+    if (styles is null || styles.Count == 0)
+      return;
+
+    var used = 0;
+    var percent = 0f;
+    for (var t = 0; t < tracks.Length; ++t) {
+      if (t < styles.Count && styles[t].SizeType == SizeType.Absolute)
+        tracks[t] = (int)Math.Round(Track(styles[t]));
+      if (t < styles.Count && styles[t].SizeType == SizeType.Percent)
+        percent += Track(styles[t]);
+      else
+        used += tracks[t];
+    }
+
+    if (percent <= 0)
+      return;
+
+    var left = Math.Max(0, available - used);
+    for (var t = 0; t < tracks.Length && t < styles.Count; ++t)
+      if (styles[t].SizeType == SizeType.Percent)
+        tracks[t] = (int)(left * Track(styles[t]) / percent);
+  }
+
+  private static float Track(TableLayoutStyle style) => style switch {
+    ColumnStyle column => column.Width,
+    RowStyle row => row.Height,
+    _ => 0,
+  };
 
   /// <summary>How much room the item takes along the stack, its margins included.</summary>
   private int Extent(int index, ToolStripItem item, bool vertical) {

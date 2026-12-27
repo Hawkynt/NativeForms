@@ -13,34 +13,48 @@ public abstract class LayoutSettings {
   public virtual LayoutEngine? LayoutEngine => null;
 }
 
-/// <summary>The flow settings of a <see cref="FlowLayoutPanel"/> (<see cref="FlowLayoutPanel.LayoutSettings"/>).</summary>
-public sealed class FlowLayoutSettings : LayoutSettings {
-  private readonly FlowLayoutPanel _owner;
+/// <summary>What <see cref="FlowLayoutSettings"/> is a view of: a <see cref="FlowLayoutPanel"/> or a flow tool strip.</summary>
+internal interface IFlowLayoutHost {
+  LayoutEngine LayoutEngine { get; }
+  FlowDirection FlowDirection { get; set; }
+  bool WrapContents { get; set; }
+  bool GetFlowBreak(object child);
+  void SetFlowBreak(object child, bool value);
+}
 
-  internal FlowLayoutSettings(FlowLayoutPanel owner) => _owner = owner;
+/// <summary>The flow settings of a <see cref="FlowLayoutPanel"/> (<see cref="FlowLayoutPanel.LayoutSettings"/>), or of
+/// a tool strip laid out as <see cref="ToolStripLayoutStyle.Flow"/> (<see cref="ToolStripBase.LayoutSettings"/>), whose
+/// children are its items.</summary>
+public sealed class FlowLayoutSettings : LayoutSettings {
+  private readonly IFlowLayoutHost _owner;
+
+  internal FlowLayoutSettings(IFlowLayoutHost owner) => _owner = owner;
+
+  /// <summary>The panel or strip the settings are a view of.</summary>
+  internal object Owner => _owner;
 
   /// <inheritdoc/>
   public override LayoutEngine LayoutEngine => _owner.LayoutEngine;
 
-  /// <summary>The panel's <see cref="FlowLayoutPanel.FlowDirection"/>.</summary>
+  /// <summary>The direction the children flow in (<see cref="FlowLayoutPanel.FlowDirection"/>).</summary>
   public FlowDirection FlowDirection {
     get => _owner.FlowDirection;
     set => _owner.FlowDirection = value;
   }
 
-  /// <summary>The panel's <see cref="FlowLayoutPanel.WrapContents"/>.</summary>
+  /// <summary>Whether the flow wraps at the edge (<see cref="FlowLayoutPanel.WrapContents"/>).</summary>
   public bool WrapContents {
     get => _owner.WrapContents;
     set => _owner.WrapContents = value;
   }
 
-  /// <summary>The panel's <see cref="FlowLayoutPanel.GetFlowBreak"/>.</summary>
-  /// <exception cref="ArgumentException"><paramref name="child"/> is no <see cref="Control"/>.</exception>
-  public bool GetFlowBreak(object child) => _owner.GetFlowBreak(ControlOf(child));
+  /// <summary>Whether <paramref name="child"/> ends its row or column (<see cref="FlowLayoutPanel.GetFlowBreak"/>).</summary>
+  /// <exception cref="ArgumentException"><paramref name="child"/> is no control of the panel's kind (an item of a strip's).</exception>
+  public bool GetFlowBreak(object child) => _owner.GetFlowBreak(child);
 
-  /// <summary>The panel's <see cref="FlowLayoutPanel.SetFlowBreak"/>.</summary>
-  /// <exception cref="ArgumentException"><paramref name="child"/> is no <see cref="Control"/>.</exception>
-  public void SetFlowBreak(object child, bool value) => _owner.SetFlowBreak(ControlOf(child), value);
+  /// <summary>Makes <paramref name="child"/> end its row or column (<see cref="FlowLayoutPanel.SetFlowBreak"/>).</summary>
+  /// <exception cref="ArgumentException"><paramref name="child"/> is no control of the panel's kind (an item of a strip's).</exception>
+  public void SetFlowBreak(object child, bool value) => _owner.SetFlowBreak(child, value);
 
   internal static Control ControlOf(object child) {
     ArgumentNullException.ThrowIfNull(child);
@@ -48,78 +62,100 @@ public sealed class FlowLayoutSettings : LayoutSettings {
   }
 }
 
-/// <summary>The grid settings of a <see cref="TableLayoutPanel"/> (<see cref="TableLayoutPanel.LayoutSettings"/>).</summary>
+/// <summary>What <see cref="TableLayoutSettings"/> is a view of: a <see cref="TableLayoutPanel"/> or a table tool strip.</summary>
+internal interface ITableLayoutHost {
+  LayoutEngine LayoutEngine { get; }
+  TableLayoutPanelCellBorderStyle CellBorderStyle { get; set; }
+  int ColumnCount { get; set; }
+  int RowCount { get; set; }
+  TableLayoutPanelGrowStyle GrowStyle { get; set; }
+  TableLayoutStyleCollection<ColumnStyle> ColumnStyles { get; }
+  TableLayoutStyleCollection<RowStyle> RowStyles { get; }
+  TableLayoutPanelCellPosition GetCellPosition(object child);
+  void SetCellPosition(object child, TableLayoutPanelCellPosition cellPosition);
+  int GetColumn(object child);
+  void SetColumn(object child, int column);
+  int GetRow(object child);
+  void SetRow(object child, int row);
+  int GetColumnSpan(object child);
+  void SetColumnSpan(object child, int value);
+  int GetRowSpan(object child);
+  void SetRowSpan(object child, int value);
+}
+
+/// <summary>The grid settings of a <see cref="TableLayoutPanel"/> (<see cref="TableLayoutPanel.LayoutSettings"/>), or
+/// of a tool strip laid out as <see cref="ToolStripLayoutStyle.Table"/> (<see cref="ToolStripBase.LayoutSettings"/>),
+/// whose children are its items.</summary>
 public sealed class TableLayoutSettings : LayoutSettings {
-  private readonly TableLayoutPanel _owner;
+  private readonly ITableLayoutHost _owner;
 
-  internal TableLayoutSettings(TableLayoutPanel owner) => _owner = owner;
+  internal TableLayoutSettings(ITableLayoutHost owner) => _owner = owner;
 
-  /// <summary>The table the settings are a view of.</summary>
-  internal TableLayoutPanel Owner => _owner;
+  /// <summary>The panel or strip the settings are a view of.</summary>
+  internal object Owner => _owner;
 
   /// <inheritdoc/>
   public override LayoutEngine LayoutEngine => _owner.LayoutEngine;
 
-  /// <summary>The table's <see cref="TableLayoutPanel.CellBorderStyle"/>.</summary>
+  /// <summary>The grid lines between cells (<see cref="TableLayoutPanel.CellBorderStyle"/>).</summary>
   public TableLayoutPanelCellBorderStyle CellBorderStyle {
     get => _owner.CellBorderStyle;
     set => _owner.CellBorderStyle = value;
   }
 
-  /// <summary>The table's <see cref="TableLayoutPanel.ColumnCount"/>.</summary>
+  /// <summary>The number of columns (<see cref="TableLayoutPanel.ColumnCount"/>).</summary>
   public int ColumnCount {
     get => _owner.ColumnCount;
     set => _owner.ColumnCount = value;
   }
 
-  /// <summary>The table's <see cref="TableLayoutPanel.RowCount"/>.</summary>
+  /// <summary>The number of rows (<see cref="TableLayoutPanel.RowCount"/>).</summary>
   public int RowCount {
     get => _owner.RowCount;
     set => _owner.RowCount = value;
   }
 
-  /// <summary>The table's <see cref="TableLayoutPanel.GrowStyle"/>.</summary>
+  /// <summary>How the grid grows for a child no free cell holds (<see cref="TableLayoutPanel.GrowStyle"/>).</summary>
   public TableLayoutPanelGrowStyle GrowStyle {
     get => _owner.GrowStyle;
     set => _owner.GrowStyle = value;
   }
 
-  /// <summary>The table's <see cref="TableLayoutPanel.ColumnStyles"/>.</summary>
+  /// <summary>The sizing rules per column (<see cref="TableLayoutPanel.ColumnStyles"/>).</summary>
   [DesignerBrowsable(false)]
   public TableLayoutStyleCollection<ColumnStyle> ColumnStyles => _owner.ColumnStyles;
 
-  /// <summary>The table's <see cref="TableLayoutPanel.RowStyles"/>.</summary>
+  /// <summary>The sizing rules per row (<see cref="TableLayoutPanel.RowStyles"/>).</summary>
   [DesignerBrowsable(false)]
   public TableLayoutStyleCollection<RowStyle> RowStyles => _owner.RowStyles;
 
-  /// <summary>The table's <see cref="TableLayoutPanel.GetCellPosition"/>.</summary>
-  public TableLayoutPanelCellPosition GetCellPosition(object control) => _owner.GetCellPosition(FlowLayoutSettings.ControlOf(control));
+  /// <summary>The cell <paramref name="control"/> was pinned to, or (-1, -1) (<see cref="TableLayoutPanel.GetCellPosition"/>).</summary>
+  public TableLayoutPanelCellPosition GetCellPosition(object control) => _owner.GetCellPosition(control);
 
-  /// <summary>The table's <see cref="TableLayoutPanel.SetCellPosition(Control, TableLayoutPanelCellPosition)"/>.</summary>
-  public void SetCellPosition(object control, TableLayoutPanelCellPosition cellPosition)
-      => _owner.SetCellPosition(FlowLayoutSettings.ControlOf(control), cellPosition);
+  /// <summary>Pins <paramref name="control"/> to a cell (<see cref="TableLayoutPanel.SetCellPosition(Control, TableLayoutPanelCellPosition)"/>).</summary>
+  public void SetCellPosition(object control, TableLayoutPanelCellPosition cellPosition) => _owner.SetCellPosition(control, cellPosition);
 
-  /// <summary>The table's <see cref="TableLayoutPanel.GetColumn"/>.</summary>
-  public int GetColumn(object control) => _owner.GetColumn(FlowLayoutSettings.ControlOf(control));
+  /// <summary>The column <paramref name="control"/> was pinned to, or -1 (<see cref="TableLayoutPanel.GetColumn"/>).</summary>
+  public int GetColumn(object control) => _owner.GetColumn(control);
 
-  /// <summary>The table's <see cref="TableLayoutPanel.SetColumn"/>.</summary>
-  public void SetColumn(object control, int column) => _owner.SetColumn(FlowLayoutSettings.ControlOf(control), column);
+  /// <summary>Pins <paramref name="control"/> to a column (<see cref="TableLayoutPanel.SetColumn"/>).</summary>
+  public void SetColumn(object control, int column) => _owner.SetColumn(control, column);
 
-  /// <summary>The table's <see cref="TableLayoutPanel.GetRow"/>.</summary>
-  public int GetRow(object control) => _owner.GetRow(FlowLayoutSettings.ControlOf(control));
+  /// <summary>The row <paramref name="control"/> was pinned to, or -1 (<see cref="TableLayoutPanel.GetRow"/>).</summary>
+  public int GetRow(object control) => _owner.GetRow(control);
 
-  /// <summary>The table's <see cref="TableLayoutPanel.SetRow"/>.</summary>
-  public void SetRow(object control, int row) => _owner.SetRow(FlowLayoutSettings.ControlOf(control), row);
+  /// <summary>Pins <paramref name="control"/> to a row (<see cref="TableLayoutPanel.SetRow"/>).</summary>
+  public void SetRow(object control, int row) => _owner.SetRow(control, row);
 
-  /// <summary>The table's <see cref="TableLayoutPanel.GetColumnSpan"/>.</summary>
-  public int GetColumnSpan(object control) => _owner.GetColumnSpan(FlowLayoutSettings.ControlOf(control));
+  /// <summary>The number of columns <paramref name="control"/> spans (<see cref="TableLayoutPanel.GetColumnSpan"/>).</summary>
+  public int GetColumnSpan(object control) => _owner.GetColumnSpan(control);
 
-  /// <summary>The table's <see cref="TableLayoutPanel.SetColumnSpan"/>.</summary>
-  public void SetColumnSpan(object control, int value) => _owner.SetColumnSpan(FlowLayoutSettings.ControlOf(control), value);
+  /// <summary>Stretches <paramref name="control"/> across columns, at least one (<see cref="TableLayoutPanel.SetColumnSpan"/>).</summary>
+  public void SetColumnSpan(object control, int value) => _owner.SetColumnSpan(control, value);
 
-  /// <summary>The table's <see cref="TableLayoutPanel.GetRowSpan"/>.</summary>
-  public int GetRowSpan(object control) => _owner.GetRowSpan(FlowLayoutSettings.ControlOf(control));
+  /// <summary>The number of rows <paramref name="control"/> spans (<see cref="TableLayoutPanel.GetRowSpan"/>).</summary>
+  public int GetRowSpan(object control) => _owner.GetRowSpan(control);
 
-  /// <summary>The table's <see cref="TableLayoutPanel.SetRowSpan"/>.</summary>
-  public void SetRowSpan(object control, int value) => _owner.SetRowSpan(FlowLayoutSettings.ControlOf(control), value);
+  /// <summary>Stretches <paramref name="control"/> across rows, at least one (<see cref="TableLayoutPanel.SetRowSpan"/>).</summary>
+  public void SetRowSpan(object control, int value) => _owner.SetRowSpan(control, value);
 }
