@@ -217,6 +217,7 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(Api.Single(t => t.Type == Forms + "ToolStripTextBox").Members.Where(m => m.Id == "AutoCompleteCustomSource (set)"), Is.Empty, "the setter forwards to the text box's");
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripRenderer", "CreateDisabledImage(Image)")).Issue, Is.EqualTo(761), "the rest of the type stays");
       Assert.That(Groups.Select(g => g.Issue), Is.Unique, "one group per issue");
+      Assert.That(RowOf(Api, Forms + "ToolStripItem", "DoDragDrop(object, DragDropEffects, Bitmap, Point, bool)").Status, Is.EqualTo(Status.Mapped), "an item drags with an image as a control does");
       Assert.That(Api.SelectMany(t => t.Members.Prepend(t.Self)).Select(r => r.Key), Is.Unique, "every row has a key of its own");
       Assert.That(GroupOf(Forms + "TreeNode").Name, Does.StartWith("Lists"));
       Assert.That(GroupOf(Forms + "DataGridViewColumn").Issue, Is.EqualTo(715), "the grid before the removed DataGrid");

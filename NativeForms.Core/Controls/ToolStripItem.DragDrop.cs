@@ -1,3 +1,6 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
+
 namespace Hawkynt.NativeForms;
 
 // Drag and drop on strip items (#761): an item is a drop target of its own when AllowDrop is set, and a drag source
@@ -108,6 +111,22 @@ public abstract partial class ToolStripItem {
   public void DoDragDrop(object data, DragDropEffects allowedEffects, Action<DragDropEffects>? completed) {
     ArgumentNullException.ThrowIfNull(data);
     if (this.Owner is ToolStripBase { Peer: not null } strip)
-      strip.BeginItemDrag(this, data, allowedEffects, completed);
+      strip.BeginItemDrag(this, data, allowedEffects, completed, DragImage.None);
+  }
+
+  /// <summary>
+  /// Starts a drag with this item as the source, as <see cref="DoDragDrop(object, DragDropEffects)"/> does, with
+  /// <paramref name="dragImage"/> following the pointer: the item's <see cref="GiveFeedback"/> carries the image and a
+  /// handler may change it, as for <see cref="Control.DoDragDrop(object, DragDropEffects, IImage, Point, bool)"/>.
+  /// </summary>
+  /// <param name="data">The payload.</param>
+  /// <param name="allowedEffects">The effects the source permits.</param>
+  /// <param name="dragImage">The image next to the pointer, or <see langword="null"/> for the platform's own.</param>
+  /// <param name="cursorOffset">Where the pointer sits in <paramref name="dragImage"/>, from its top-left corner.</param>
+  /// <param name="useDefaultDragImage">Whether Windows frames the image as its default drag image; other platforms ignore it.</param>
+  public void DoDragDrop(object data, DragDropEffects allowedEffects, IImage? dragImage, Point cursorOffset, bool useDefaultDragImage) {
+    ArgumentNullException.ThrowIfNull(data);
+    if (this.Owner is ToolStripBase { Peer: not null } strip)
+      strip.BeginItemDrag(this, data, allowedEffects, null, new(dragImage, cursorOffset, useDefaultDragImage));
   }
 }

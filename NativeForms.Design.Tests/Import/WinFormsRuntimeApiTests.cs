@@ -577,6 +577,18 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void A_strip_item_drag_with_an_image_converts_unguarded() {
+    var code = Converts("""
+          var strip = new ToolStrip();
+          var item = new ToolStripButton("Drag me");
+          strip.Items.Add(item);
+          Bitmap image = null;
+          item.DoDragDrop("cat", DragDropEffects.Copy, image, new Point(4, 4), true);
+      """);
+    Assert.That(code, Does.Contain("item.DoDragDrop(\"cat\", DragDropEffects.Copy, image, new Point(4, 4), true);"), code);
+  }
+
+  [Test]
   public void Client_rectangle_control_styles_and_input_language_convert_unguarded() {
     var code = Converts("""
           SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);

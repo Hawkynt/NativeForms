@@ -1815,8 +1815,9 @@ strategy (may differ per platform; note exceptions inline).
           strips (`DragEnter`/`DragOver`/`DragLeave`/`DragDrop` and their `On…` overrides instead of the strip's;
           the strip turns into a target without its own `AllowDrop`); `DoDragDrop(data, effects[, completed])` starts
           a drag the strip carries, with the item hearing `GiveFeedback`/`QueryContinueDrag`. Items of an open
-          drop-down take no drops: the menu engine's popup is no control the drag engine hits; the drag-image
-          overload waits with `Control`'s (#770) (`ToolStripItemDragDropTests`)
+          drop-down take no drops: the menu engine's popup is no control the drag engine hits (`ToolStripItemDragDropTests`)
+      - [x] The drag-image overload (#770): `ToolStripItem.DoDragDrop(data, effects, IImage, Point, bool)` gives the
+            strip-carried drag the image as `Control`'s does (#764); the item's `GiveFeedback` carries it
     - [x] Item members around the settings (#761): `ResetBackColor`/`ForeColor`/`Font`/`Image`/`DisplayStyle`/
           `Margin`/`Padding`/`RightToLeft`/`TextDirection`, overridable `DefaultMargin`/`DefaultPadding`,
           `CanSelect` (not a separator, not a plain label), `GetCurrentParent()`/`Parent`, `OnParentChanged`,
