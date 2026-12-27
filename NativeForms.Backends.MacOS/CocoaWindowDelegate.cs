@@ -85,6 +85,7 @@ internal static unsafe class CocoaWindowDelegate {
       CocoaRuntime.SendVoid(window, CocoaRuntime.sel_registerName("setDelegate:"), 0);
 
     _targets.TryRemove(created, out _);
+    CocoaTyping.Forget(created);
     CocoaRuntime.SendVoid(created, CocoaRuntime.sel_registerName("release"));
   }
 
@@ -109,6 +110,13 @@ internal static unsafe class CocoaWindowDelegate {
     Add(created, "windowDidBecomeKey:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidBecomeKey);
     Add(created, "windowDidResignKey:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidResignKey);
     Add(created, "windowDidChangeBackingProperties:", (nint)(delegate* unmanaged<nint, nint, nint, void>)&DidChangeBackingProperties);
+
+    // "@@:@@": answers an object, takes self, _cmd, the window and the object about to be edited.
+    CocoaRuntime.class_addMethod(
+        created,
+        CocoaRuntime.sel_registerName("windowWillReturnFieldEditor:toObject:"),
+        (nint)(delegate* unmanaged<nint, nint, nint, nint, nint>)&FieldEditor,
+        "@@:@@");
     CocoaRuntime.objc_registerClassPair(created);
     _class = created;
 
@@ -123,6 +131,18 @@ internal static unsafe class CocoaWindowDelegate {
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
+  }
+
+  /// <summary>The field editor a box's field types through (<see cref="CocoaTyping"/>), or nil for AppKit's own.</summary>
+  [UnmanagedCallersOnly]
+  private static nint FieldEditor(nint self, nint selector, nint window, nint client) {
+    try {
+      return CocoaTyping.FieldEditorFor(self, client);
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
   }
 
   [UnmanagedCallersOnly]
