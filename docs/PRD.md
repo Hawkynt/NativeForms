@@ -1584,6 +1584,10 @@ strategy (may differ per platform; note exceptions inline).
           (no copy, no allocation per pass); `DefaultSize` (empty: measured) is the `Size` until one is set;
           `SetVisibleCore` is what `Visible`/`Available` set; `Anchor`/`Dock` are kept with their WinForms defaults
           (`ToolStripItemBoundsTests`)
+    - [x] `ToolStrip.OverflowButton` (#761): a `ToolStripOverflowButton` (a drop-down button the strip owns, not
+          one of its `Items`) whose `Bounds`/`Placement` follow the chevron, whose `ShowDropDown()` opens the
+          overflow, which the renderer's overflow background is painted for, and whose drop-down is a
+          `ToolStripOverflow` (`ToolStripOverflowButtonTests`)
   - [x] Split and drop-down buttons (#461): `ToolStripSplitButton.ButtonClick` on the main zone only (the
         arrow only opens the drop-down), `ButtonDoubleClick` (a quick second click, once a handler listens),
         `DefaultItem`/`DefaultItemChanged`, `DropDownButtonWidth`; `ToolStripDropDownButton.ShowDropDownArrow`

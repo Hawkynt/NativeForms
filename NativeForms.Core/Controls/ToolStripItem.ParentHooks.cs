@@ -35,7 +35,7 @@ public abstract partial class ToolStripItem {
   }
 
   /// <summary>The renderer that paints the item: its strip's, or <see cref="ToolStripManager.Renderer"/> off a strip.</summary>
-  protected internal ToolStripRenderer Renderer => (this.Owner as ToolStripBase)?.Renderer ?? ToolStripManager.Renderer;
+  protected internal ToolStripRenderer Renderer => this.LayoutStrip?.Renderer ?? ToolStripManager.Renderer;
 
   internal void RaiseParentEnabledChanged() => this.OnParentEnabledChanged(EventArgs.Empty);
   internal void RaiseParentBackColorChanged() => this.OnParentBackColorChanged(EventArgs.Empty);

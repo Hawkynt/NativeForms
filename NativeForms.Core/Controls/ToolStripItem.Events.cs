@@ -57,10 +57,13 @@ public abstract partial class ToolStripItem {
 
   /// <summary>The item's slot on its strip after the last layout pass, in the strip's coordinates; empty
   /// while it is not on a strip, in the overflow or not placed.</summary>
-  public Rectangle Bounds => this.Owner is ToolStripBase strip ? strip.ItemBounds(this) : Rectangle.Empty;
+  public Rectangle Bounds => this.LayoutStrip is { } strip ? strip.ItemBounds(this) : Rectangle.Empty;
 
   /// <summary>Where the strip's last layout pass put the item: on the strip, in its overflow, or nowhere.</summary>
-  public ToolStripItemPlacement Placement => this.Owner is ToolStripBase strip ? strip.ItemPlacement(this) : ToolStripItemPlacement.None;
+  public ToolStripItemPlacement Placement => this.LayoutStrip is { } strip ? strip.ItemPlacement(this) : ToolStripItemPlacement.None;
+
+  /// <summary>The strip that lays the item out: its owner when that is a strip; a strip's overflow button names its strip.</summary>
+  internal virtual ToolStripBase? LayoutStrip => this.Owner as ToolStripBase;
 
   /// <summary>The item's width: its slot's after the last layout pass, else the width of its <see cref="Size"/>.
   /// Setting it sets the width of <see cref="Size"/>, which the strip lays the item out at while
