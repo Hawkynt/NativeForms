@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 public class ToolStripSplitButton : ToolStripDropDownItem {
   /// <summary>A button's caption doubles as its tooltip by default, as in Windows Forms.</summary>
-  private protected override bool DefaultAutoToolTip => true;
+  protected override bool DefaultAutoToolTip => true;
 
   /// <summary>The arrow zone's width a new split button starts with.</summary>
   internal const int DefaultDropDownButtonWidth = 12;
@@ -162,5 +162,5 @@ public class ToolStripSplitButton : ToolStripDropDownItem {
   }
 
   /// <summary>Raises <see cref="ButtonDoubleClick"/>.</summary>
-  protected virtual void OnButtonDoubleClick(EventArgs e) => this.ButtonDoubleClick?.Invoke(this, e);
+  public virtual void OnButtonDoubleClick(EventArgs e) => this.ButtonDoubleClick?.Invoke(this, e);
 }

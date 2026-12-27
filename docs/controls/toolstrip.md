@@ -53,7 +53,7 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 | `ImageScalingSize` | `Size` | `16×16` | The icon box of items with `ImageScaling = SizeToFit`. Icons scale by whole factors only, so they stay crisp. |
 | `RenderMode` | `ToolStripRenderMode` | `ManagerRenderMode` | `Professional` or `System` picks a stock renderer, `ManagerRenderMode` follows `ToolStripManager.Renderer`. Setting `Custom` throws; assigning a renderer sets it. |
 | `Renderer` | `ToolStripRenderer` | | The renderer that paints the bar. Assigning `null` returns to `ManagerRenderMode`. `RendererChanged` follows. |
-| `ShowItemToolTips` | `bool` | `true` (`false`) | Whether hovering an item shows its `ToolTipText`. |
+| `ShowItemToolTips` | `bool` | `true` (`false`) | Whether hovering an item shows its `ToolTipText`. A derived strip changes the default with `DefaultShowItemToolTips`. |
 | `Stretch` | `bool` | `false` (`true`) | Whether the strip fills its row in a container (stored for the importer and layout hosts). |
 | `TextDirection` | `ToolStripTextDirection` | `Horizontal` | The text direction items inherit: `Vertical90` and `Vertical270` turn captions a quarter. |
 | `AllowItemReorder` | `bool` | `false` | Whether dragging an item with Alt held moves it along the bar, between `BeginDrag` and `EndDrag`. |
@@ -106,11 +106,11 @@ described on the [`MenuStrip`](menustrip.md) page.
 | `DefaultSize` | `Size` (protected, virtual) | empty | The `Size` until one is set; empty lets the strip measure the item. |
 | `Anchor`, `Dock` | `AnchorStyles`, `DockStyle` | `Top, Left`, `None` | Kept for converted code; the strip's row, column and flow layouts place the item whatever they say. |
 | `SetVisibleCore(visible)` | method (protected internal, virtual) | | What `Visible` and `Available` set. |
-| `AutoToolTip` | `bool` | `true` for buttons, `false` otherwise | Whether an empty `ToolTipText` reads as the caption. |
+| `AutoToolTip` | `bool` | `true` for buttons, `false` otherwise | Whether an empty `ToolTipText` reads as the caption. A derived item changes the default with `DefaultAutoToolTip`, and `DisplayStyle`'s with `DefaultDisplayStyle`. |
 | `DoubleClickEnabled` | `bool` | `false` | Whether two quick clicks raise `DoubleClick` (the first still clicks). |
 | `Available` | `bool` | `true` | Whether the item takes part in the layout; `AvailableChanged` and `VisibleChanged` follow. |
 | `Visible` | `bool` | | `Available` while the strip is visible; `false` while the strip is hidden. Setting it sets `Available`. |
-| `Owner`, `OwnerItem` | `IToolStrip?`, `ToolStripItem?` (get) | | The strip or drop-down holding the item, and the item whose drop-down that is. `OwnerChanged` follows. |
+| `Owner`, `OwnerItem` | `IToolStrip?`, `ToolStripItem?` (get; `Owner` settable) | | The strip or drop-down holding the item, and the item whose drop-down that is. `OwnerChanged` follows. Setting `Owner` moves the item to the end of that strip's `Items`; `null` takes it off. |
 | `Selected`, `Pressed` | `bool` (get) | | Whether the pointer is over the item, and whether it is held down. `SelectedChanged` follows. |
 | `CanSelect` | `bool` (get, virtual) | `true` | Whether the item can take the highlight: `false` for a separator and a label that is not a link. |
 | `GetCurrentParent()` | `ToolStripBase?` | | The strip the item is on; `null` in a drop-down or detached. A derived item hears of a move in `OnParentChanged(old, new)`. |
@@ -228,7 +228,7 @@ drop-down is open) and `DropDownButtonSelected` their state, as a ported rendere
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `ButtonClick` | event | | Raised when the main zone is clicked, before `Click` (and the `Command`). A press on the arrow zone raises neither; it only opens the drop-down. |
-| `ButtonDoubleClick` | event | | Raised when the main zone is double-clicked. Only with a handler attached does the second quick click count as a double click rather than another `ButtonClick`. |
+| `ButtonDoubleClick` | event | | Raised when the main zone is double-clicked. Only with a handler attached does the second quick click count as a double click rather than another `ButtonClick`. `OnButtonDoubleClick(e)` is public, as in Windows Forms, and raises it. |
 | `DefaultItem` | `ToolStripItem?` | `null` | The item a main-zone click runs first — the "repeat the last choice" button. |
 | `DefaultItemChanged` | event | | Raised after `DefaultItem` changes. |
 | `DropDownButtonWidth` | `int` | `12` | The arrow zone's width (WinForms draws 11). |

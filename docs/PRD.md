@@ -1534,6 +1534,10 @@ strategy (may differ per platform; note exceptions inline).
           `DropDownLocation`; the split button's `ButtonBounds`/`SplitterBounds`/`DropDownButtonBounds`,
           `ButtonPressed`/`ButtonSelected`/`DropDownButtonPressed`/`DropDownButtonSelected`,
           `ResetDropDownButtonWidth()`
+    - [x] What a derived strip or item overrides or sets (#761): `DefaultAutoToolTip`, `DefaultDisplayStyle` and
+          `DefaultShowItemToolTips` are protected virtual as in WinForms; the split button's `OnButtonDoubleClick` is
+          public; `ToolStripItem.Owner` is settable (moves the item to the end of that strip, `null` takes it off);
+          `ToolStripComboBox.AutoCompleteCustomSource` is assignable (`ToolStripOverridableDefaultsTests`)
   - [x] `ToolStripLabel` (#461), its own item instead of a status label: no hover or pressed look, and a link
         mode (`IsLink`, `LinkBehavior`, `LinkColor`/`ActiveLinkColor`/`VisitedLinkColor`, `LinkVisited`, hand
         cursor) on tool and status strips; `ToolStripStatusLabel` derives from it and adds `BorderSides` in a

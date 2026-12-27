@@ -27,8 +27,23 @@ public abstract partial class ToolStripItem {
   private static readonly object _paintEvent = new();
   private static readonly object _queryAccessibilityHelpEvent = new();
 
-  /// <summary>The strip or drop-down hosting the item, or <see langword="null"/> while it is detached.</summary>
-  public IToolStrip? Owner => this.Collection?.Host;
+  /// <summary>
+  /// The strip or drop-down hosting the item, or <see langword="null"/> while it is detached. Setting it moves the
+  /// item to the end of that strip's <see cref="IToolStrip.Items"/>, as Windows Forms does; <see langword="null"/>
+  /// takes it off its strip.
+  /// </summary>
+  public IToolStrip? Owner {
+    get => this.Collection?.Host;
+    set {
+      if (ReferenceEquals(value, this.Owner))
+        return;
+
+      if (value is null)
+        this.Collection?.Remove(this);
+      else
+        value.Items.Add(this);
+    }
+  }
 
   /// <summary>The drop-down item whose list this item is in, or <see langword="null"/> for an item on a
   /// strip, in a free-standing drop-down such as a context menu, or detached.</summary>

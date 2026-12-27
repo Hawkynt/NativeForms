@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms;
 /// </summary>
 public class ToolStripDropDownButton : ToolStripDropDownItem {
   /// <summary>A button's caption doubles as its tooltip by default, as in Windows Forms.</summary>
-  private protected override bool DefaultAutoToolTip => true;
+  protected override bool DefaultAutoToolTip => true;
 
   /// <summary>Creates an empty drop-down button.</summary>
   public ToolStripDropDownButton() { }
