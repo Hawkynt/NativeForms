@@ -245,6 +245,123 @@ public sealed class ToolTip : Component {
     _popup?.Hide();
   }
 
+  /// <summary>
+  /// Shows <paramref name="text"/> for <paramref name="window"/> until <see cref="Hide(IWin32Window)"/>: under the
+  /// pointer while it is over the window, else at the window's centre. Nothing shows while the window's form is not
+  /// the active one, as in WinForms.
+  /// </summary>
+  public void Show(string? text, IWin32Window window) => this.ShowNear(text, window, 0);
+
+  /// <summary>Shows <paramref name="text"/> for <paramref name="window"/> as <see cref="Show(string?, IWin32Window)"/> does, for <paramref name="duration"/> milliseconds.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
+  public void Show(string? text, IWin32Window window, int duration) {
+    ArgumentOutOfRangeException.ThrowIfNegative(duration);
+    this.ShowNear(text, window, duration);
+  }
+
+  /// <summary>Shows <paramref name="text"/> at <paramref name="point"/>, relative to <paramref name="window"/>'s top-left corner, until <see cref="Hide(IWin32Window)"/>.</summary>
+  public void Show(string? text, IWin32Window window, Point point) => this.ShowAt(text, window, point, 0);
+
+  /// <summary>Shows <paramref name="text"/> at <paramref name="point"/>, relative to <paramref name="window"/>, for <paramref name="duration"/> milliseconds.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
+  public void Show(string? text, IWin32Window window, Point point, int duration) {
+    ArgumentOutOfRangeException.ThrowIfNegative(duration);
+    this.ShowAt(text, window, point, duration);
+  }
+
+  /// <summary>Shows <paramref name="text"/> at (<paramref name="x"/>, <paramref name="y"/>), relative to <paramref name="window"/>, until <see cref="Hide(IWin32Window)"/>.</summary>
+  public void Show(string? text, IWin32Window window, int x, int y) => this.ShowAt(text, window, new(x, y), 0);
+
+  /// <summary>Shows <paramref name="text"/> at (<paramref name="x"/>, <paramref name="y"/>), relative to <paramref name="window"/>, for <paramref name="duration"/> milliseconds.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="duration"/> is negative.</exception>
+  public void Show(string? text, IWin32Window window, int x, int y, int duration) {
+    ArgumentOutOfRangeException.ThrowIfNegative(duration);
+    this.ShowAt(text, window, new(x, y), duration);
+  }
+
+  /// <summary>Takes down the tip shown for <paramref name="window"/>; a tip of another window stays.</summary>
+  public void Hide(IWin32Window window) {
+    ArgumentNullException.ThrowIfNull(window);
+    if (_shown && ReferenceEquals(_shownControl, TargetOf(window)))
+      this.Hide();
+  }
+
+  /// <summary>Forgets every control's tip, as if each were set to an empty text, and takes down the one showing.</summary>
+  public void RemoveAll() {
+    foreach (var control in _texts.Keys)
+      this.Unhook(control);
+
+    _texts.Clear();
+    this.Hide();
+  }
+
+  /// <summary>Stops the timer that takes a tip shown for a duration down, so it stays up.</summary>
+  public void StopTimer() => _timer?.Stop();
+
+  /// <summary>Whether the component gives <paramref name="target"/> a tip: every <see cref="Control"/>.</summary>
+  public bool CanExtend(object target) => target is Control;
+
+  /// <summary>The control a window argument names: the control itself, or the open form with its handle.</summary>
+  private static Control? TargetOf(IWin32Window window) => window as Control ?? window.OwnerForm();
+
+  /// <summary>The tip of <see cref="Show(string?, IWin32Window)"/>: under the pointer when it is over the window, else at the window's centre.</summary>
+  private void ShowNear(string? text, IWin32Window window, int duration) {
+    ArgumentNullException.ThrowIfNull(window);
+    if (TargetOf(window) is not { Backend: { } backend } control || !IsActive(control))
+      return;
+
+    var origin = Origin(control);
+    var bounds = new Rectangle(origin, control.Size);
+    var location = backend.GetCursorPosition() is { } pointer && bounds.Contains(pointer)
+        ? new Point(pointer.X, pointer.Y + control.LogicalToDevice(CursorOffset))
+        : new Point(bounds.Left + (bounds.Width / 2), bounds.Top + (bounds.Height / 2));
+    this.ShowFor(backend, control, text, location, duration);
+  }
+
+  /// <summary>The tip of the overloads with a position, relative to the window's top-left corner.</summary>
+  private void ShowAt(string? text, IWin32Window window, Point point, int duration) {
+    ArgumentNullException.ThrowIfNull(window);
+    if (TargetOf(window) is not { Backend: { } backend } control || !IsActive(control))
+      return;
+
+    var origin = Origin(control);
+    this.ShowFor(backend, control, text, new(origin.X + point.X, origin.Y + point.Y), duration);
+  }
+
+  /// <summary>Whether the window's form is the active one, which WinForms asks before it shows a tip from code.</summary>
+  private static bool IsActive(Control control) => control.FindForm() is { } form && ReferenceEquals(Form.ActiveForm, form);
+
+  /// <summary>The window's top-left corner on the screen: a form's frame, any other control's client origin.</summary>
+  private static Point Origin(Control control) => control is Form form ? form.Location : control.PointToScreen(Point.Empty);
+
+  /// <summary>Puts a tip shown from code up through the toolkit surface and, for a duration, arms the timer that takes it down.</summary>
+  private void ShowFor(IPlatformBackend backend, Control control, string? text, Point location, int duration) {
+    this.Hide();
+    text ??= string.Empty;
+    if (this.StripAmpersands)
+      text = StripMnemonics(text);
+
+    var size = this.IsStyled ? this.MeasureStyled(backend, text) : MeasureTip(backend, text);
+    if (this.Popup is { } popupHandler) {
+      var args = new PopupEventArgs(control, size);
+      popupHandler(this, args);
+      if (args.Cancel)
+        return;
+
+      size = new(Math.Max(1, args.ToolTipSize.Width), Math.Max(1, args.ToolTipSize.Height));
+    }
+
+    this.ShowPopup(backend, control, location, text, size);
+    if (duration <= 0)
+      return;
+
+    _autoPopPhase = true;
+    var timer = this.TimerFor(backend);
+    timer.Stop();
+    timer.Interval = duration;
+    timer.Start();
+  }
+
   /// <summary>Hides the tip, detaches every observed control and releases the native popup and timer.</summary>
   protected override void Dispose(bool disposing) {
     this.Hide();

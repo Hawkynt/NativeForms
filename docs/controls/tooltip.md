@@ -34,6 +34,12 @@ toolTip.Dispose();               // detach everything, release popup and timer
 | `Dispose()` | method | | Hides the tip, detaches every observed control and releases the native popup and timer. |
 | `GetToolTip(Control control)` | method | | The registered hover text, or an empty string. |
 | `Hide()` | method | | Hides the tip and stops any pending delay. |
+| `Show(string? text, IWin32Window window[, int duration])` | method | | Shows a tip from code for the window: under the pointer while it is over the window, else at the window's centre; for `duration` milliseconds, or until `Hide(window)`. Nothing shows while the window's form is not the active one, as in WinForms. |
+| `Show(string? text, IWin32Window window, Point point[, int duration])` / `Show(text, window, int x, int y[, int duration])` | method | | The same at a position relative to the window's top-left corner (a form's frame, another control's client origin). |
+| `Hide(IWin32Window window)` | method | | Takes down the tip shown for that window; another window's stays. |
+| `RemoveAll()` | method | | Forgets every control's tip and takes down the one showing. |
+| `StopTimer()` | method | | Stops the timer of a tip shown for a duration, so it stays up. |
+| `CanExtend(object target)` | method | | `true` for every `Control`. |
 | `UseFading` | `bool` | `true` | A tip on the toolkit's own surface fades in over `ToolTip.FadeMilliseconds` (150 ms) on `FrameClock`. With animations turned off in the OS (`SystemInformation.ClientAreaAnimation` false) it appears at once. A platform tip over a native widget animates the way the platform does. |
 | `OwnerDraw` | `bool` | `false` | `Draw` paints the tip instead of the standard background, border and text. An owner-drawn tip uses the toolkit's tip surface on native widgets too (a platform tip cannot be custom-painted). Without a `Draw` handler the standard tip is painted. |
 | `Popup` | event | | Raised just before a tip shows: `PopupEventArgs.ToolTipSize` (the default size; set it for an owner-drawn tip, clamped to at least 1×1) and `Cancel` (keep it from showing). |
@@ -99,8 +105,10 @@ tip.Draw += (_, e) => {
 ## Differences from System.Windows.Forms.ToolTip
 
 - **`Active` is read-only and says whether a tip is up**; WinForms' settable `Active` is `Enabled` here, and
-  the importer renames it. There is no `ShowAlways` (tips always show) and no manual
-  `Show(text, control, …)` overloads; tips appear only through the hover lifecycle.
+  the importer renames it. There is no `ShowAlways` (tips always show).
+- **A tip shown from code is the toolkit's surface on every backend**, a native widget's too (the platform tip
+  cannot be placed); it raises `Popup` and honours `OwnerDraw`, the styles and `StripAmpersands` like a hover tip.
+  `StopTimer` is public, since the component is sealed.
 - **Styled tips are drawn by the toolkit**, not by the Win32 tooltip control's balloon and title styles;
   the icon is the theme's status disc, not the system icon.
 - **`SetToolTip` holds a strong reference to the control** in its text map. A `ToolTip` outliving
