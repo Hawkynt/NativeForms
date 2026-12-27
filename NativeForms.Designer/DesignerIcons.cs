@@ -48,7 +48,7 @@ internal static class DesignerIcons {
     ["NumericUpDown"] = "UpDown", ["DomainUpDown"] = "UpDown",
     ["TrackBar"] = "Slider", ["RangeSlider"] = "Slider", ["HScrollBar"] = "Slider", ["VScrollBar"] = "Slider",
     ["ProgressBar"] = "Progress", ["ProgressTile"] = "Progress",
-    ["WebView"] = "Web", ["Ribbon"] = "Ribbon", ["StatusStrip"] = "StatusBar", ["ToolStrip"] = "ToolBar",
+    ["WebView"] = "Web", ["Ribbon"] = "Ribbon", ["StatusStrip"] = "StatusBar", ["ToolStrip"] = "ToolBar", ["ToolStripPanel"] = "ToolBar", ["ToolStripContainer"] = "ToolBar",
     ["MenuStrip"] = "Menu", ["ContextMenuStrip"] = "Menu", ["ToolTip"] = "Tooltip", ["HelpProvider"] = "Help", ["NotifyIcon"] = "Info", ["ErrorProvider"] = "Error",
     ["GraphView"] = "Graph", ["Ruler"] = "Rulers", ["Chart"] = "Chart",
     ["PrintDocument"] = "Document", ["PrintDialog"] = "Settings", ["PageSetupDialog"] = "Rulers", ["PrintPreviewControl"] = "Preview", ["PrintPreviewDialog"] = "Preview",

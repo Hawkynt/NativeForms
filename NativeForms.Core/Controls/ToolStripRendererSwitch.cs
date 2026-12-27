@@ -9,7 +9,13 @@ internal struct ToolStripRendererSwitch {
   private ToolStripRenderer? _custom;
   private ToolStripRenderMode? _mode;
 
-  /// <summary>The mode; <see cref="ToolStripRenderMode.ManagerRenderMode"/> until set.</summary>
+  /// <summary>A switch on <see cref="ToolStripRenderMode.ManagerRenderMode"/>.</summary>
+  public ToolStripRendererSwitch() { }
+
+  /// <summary>A switch that starts on <paramref name="mode"/>.</summary>
+  public ToolStripRendererSwitch(ToolStripRenderMode mode) => _mode = mode;
+
+  /// <summary>The mode; <see cref="ToolStripRenderMode.ManagerRenderMode"/> unless set or given.</summary>
   public readonly ToolStripRenderMode RenderMode => _mode ?? ToolStripRenderMode.ManagerRenderMode;
 
   /// <summary>The assigned renderer, else the one the mode selects.</summary>
