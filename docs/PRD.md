@@ -365,6 +365,14 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       The check glyph's size follows the style (`ITheme.CheckBoxSize`), so painted and stock check
       boxes line up at any DPI. Pinned pixel for pixel against `DrawThemeBackground`/`DrawFrameControl`
       by `Win32VisualStylesTests`, and by `ThemePartTests` headlessly.
+  - [x] **Every part drawn by hand** (#763): the parts also cover push button (with the default
+        button), group box, text field (focused, read-only), vertical progress track and fill, track-bar
+        tracks and thumbs (plain and pointing up, down, left, right), tab item and pane, scroll-bar size
+        box and grippers; Win32 maps each to its uxtheme class, part and state, and to `DrawFrameControl`
+        or `DrawEdge` under the classic theme where one exists. `ThemeParts.Draw(theme, part, state,
+        bounds)` draws the platform part, else the toolkit's rendering from `ITheme`, allocation-free, so
+        code that paints a part by hand (the WinForms control renderers) matches the controls beside it
+        on every backend (`ThemePartDrawTests`, `Win32VisualStylesTests`).
   - [x] **Win32 binds the themed ComCtl32 version 6 without an application manifest** (#602): the
         backend activates a Common-Controls 6.0 activation context (shell32's manifest resource) on each
         UI thread before it creates a window, as Windows Forms' `EnableVisualStyles` does, so a converted
