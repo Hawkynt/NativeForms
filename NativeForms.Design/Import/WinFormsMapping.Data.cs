@@ -61,6 +61,7 @@ public sealed partial class WinFormsMapping {
         ..Same("BackgroundImageChanged", "BackgroundImageLayoutChanged", "ChangeUICues", "GiveFeedback", "MouseCaptureChanged", "QueryAccessibilityHelp", "QueryContinueDrag"),
         Drop("RegionChanged", "The compatibility package's Region raises no change event, so a handler never runs."),
         Drop("StyleChanged", "NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event."),
+        Drop("ImeModeChanged", "NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event."),
       ],
       Methods = [
         ..Same("SuspendLayout", "ResumeLayout", "PerformLayout", "Controls.Add", "Controls.AddRange"),
@@ -158,6 +159,7 @@ public sealed partial class WinFormsMapping {
       IsBase = true,
       Properties = [
         ..Same("LargeChange", "Maximum", "Minimum", "SmallChange", "Value"),
+        Drop("ScaleScrollBarForDpiChange", "A NativeForms scroll bar always takes the platform's thickness for the display scale."),
       ],
       Events = [
         ..Same("Scroll", "ValueChanged"),
@@ -401,6 +403,8 @@ public sealed partial class WinFormsMapping {
         ..Same("Panel1.Controls.Add", "Panel2.Controls.Add"),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+        Drop("BeginInit", NoIsupportInitialize),
+        Drop("EndInit", NoIsupportInitialize),
       ],
     },
     Map("Splitter", "Control", "Splitter") with {

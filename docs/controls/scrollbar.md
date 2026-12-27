@@ -37,6 +37,8 @@ form.Controls.Add(bar);
 | `Scroll` | Raised for **user gestures only**, carrying a `ScrollEventArgs` with the gesture `Type` (`SmallDecrement`/`SmallIncrement` for arrows, `LargeDecrement`/`LargeIncrement` for channel pages, `ThumbTrack` per drag step, `EndScroll` on release), the `OldValue` and `NewValue` and the `ScrollOrientation` (`HorizontalScroll` for an `HScrollBar`, `VerticalScroll` for a `VScrollBar`). |
 | `ValueChanged` | Raised for **every** value change, by user gesture or assignment. |
 
+A subclass calls the protected `UpdateScrollInfo()` to hand the range and position to the bar again and repaint it.
+
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
 
 ## Native widget promotion

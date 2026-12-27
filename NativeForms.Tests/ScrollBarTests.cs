@@ -214,4 +214,19 @@ internal sealed class ScrollBarTests {
       Assert.That(scrolls, Is.Zero);
     });
   }
+
+  [Test]
+  public void UpdateScrollInfo_repaints_the_bar() {
+    var bar = new ProbeBar { Bounds = new(0, 0, 16, 132) };
+    var canvas = CanvasOf(Realize(bar));
+    var before = canvas.InvalidateCount;
+
+    bar.Update();
+
+    Assert.That(canvas.InvalidateCount, Is.GreaterThan(before));
+  }
+
+  private sealed class ProbeBar : VScrollBar {
+    public new void Update() => this.UpdateScrollInfo();
+  }
 }
