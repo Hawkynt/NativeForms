@@ -21,6 +21,47 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
   /// <summary>An empty path filled by <paramref name="fillMode"/>.</summary>
   public GraphicsPath(FillMode fillMode) => this.FillMode = fillMode;
 
+  /// <summary>
+  /// The figures that <paramref name="pts"/> and their <see cref="PathPointType"/>s describe, as GDI+ builds them: a
+  /// <see cref="PathPointType.Start"/> begins a figure, a <see cref="PathPointType.Line"/> continues it, three
+  /// <see cref="PathPointType.Bezier"/> points make a cubic curve from the point before, flattened, and
+  /// <see cref="PathPointType.CloseSubpath"/> closes the figure.
+  /// </summary>
+  /// <exception cref="ArgumentException">The arrays differ in length.</exception>
+  public GraphicsPath(PointF[] pts, byte[] types, FillMode fillMode = FillMode.Alternate) : this(fillMode) {
+    ArgumentNullException.ThrowIfNull(pts);
+    ArgumentNullException.ThrowIfNull(types);
+    this.Build(pts, types);
+  }
+
+  /// <inheritdoc cref="GraphicsPath(PointF[], byte[], FillMode)"/>
+  public GraphicsPath(Point[] pts, byte[] types, FillMode fillMode = FillMode.Alternate) : this(Floats(pts), types, fillMode) { }
+
+  /// <inheritdoc cref="GraphicsPath(PointF[], byte[], FillMode)"/>
+  public GraphicsPath(ReadOnlySpan<PointF> pts, ReadOnlySpan<byte> types, FillMode fillMode = FillMode.Alternate) : this(fillMode) => this.Build(pts, types);
+
+  /// <inheritdoc cref="GraphicsPath(PointF[], byte[], FillMode)"/>
+  public GraphicsPath(ReadOnlySpan<Point> pts, ReadOnlySpan<byte> types, FillMode fillMode = FillMode.Alternate) : this(Floats(pts.ToArray()), types.ToArray(), fillMode) { }
+
+  private void Build(ReadOnlySpan<PointF> pts, ReadOnlySpan<byte> types) {
+    if (pts.Length != types.Length)
+      throw new ArgumentException("A path needs one type for each point.", nameof(types));
+
+    for (var i = 0; i < pts.Length; ++i) {
+      var kind = (PathPointType)(types[i] & (byte)PathPointType.PathTypeMask);
+      if (kind == PathPointType.Start || _points.Count == 0)
+        this.StartFigure();
+      if (kind == PathPointType.Bezier && i + 2 < pts.Length && _open) {
+        this.AddBezier(_points[^1], pts[i], pts[i + 1], pts[i + 2]);
+        i += 2;
+      } else
+        this.Continue(pts[i]);
+
+      if ((types[i] & (byte)PathPointType.CloseSubpath) != 0)
+        this.CloseFigure();
+    }
+  }
+
   /// <summary>Which points a fill counts as inside.</summary>
   public FillMode FillMode { get; set; }
 
@@ -29,6 +70,44 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
 
   /// <summary>The flattened points, every figure after the other.</summary>
   public PointF[] PathPoints => [.. _points];
+
+  /// <summary>
+  /// The type of each point, as GDI+'s <c>PathTypes</c> gives it for a flattened path: a figure's first point
+  /// <see cref="PathPointType.Start"/>, the others <see cref="PathPointType.Line"/>, a closed figure's last point
+  /// marked <see cref="PathPointType.CloseSubpath"/>.
+  /// </summary>
+  public byte[] PathTypes {
+    get {
+      var types = new byte[_points.Count];
+      this.GetPathTypes(types);
+      return types;
+    }
+  }
+
+  /// <summary>The points and their types together, as GDI+'s <c>PathData</c>.</summary>
+  public PathData PathData => new() { Points = this.PathPoints, Types = this.PathTypes };
+
+  /// <summary>Copies as many points as <paramref name="destination"/> holds; returns how many it copied.</summary>
+  public int GetPathPoints(Span<PointF> destination) {
+    var count = Math.Min(destination.Length, _points.Count);
+    for (var i = 0; i < count; ++i)
+      destination[i] = _points[i];
+    return count;
+  }
+
+  /// <summary>Copies as many point types as <paramref name="destination"/> holds; returns how many it copied.</summary>
+  public int GetPathTypes(Span<byte> destination) {
+    var count = Math.Min(destination.Length, _points.Count);
+    for (var f = 0; f < this.FigureCount; ++f) {
+      var (start, length, closed) = this.Figure(f);
+      for (var i = start; i < start + length && i < count; ++i)
+        destination[i] = (byte)(i == start ? PathPointType.Start
+          : i == start + length - 1 && closed ? PathPointType.Line | PathPointType.CloseSubpath
+          : PathPointType.Line);
+    }
+
+    return count;
+  }
 
   internal int FigureCount => _starts.Count;
 
@@ -283,6 +362,76 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
   /// <summary>Does nothing: curves are flattened as they are added.</summary>
   public void Flatten() { }
 
+  /// <summary>Reverses the points: the figures run in reverse order, each backwards, each still closed or open.</summary>
+  public void Reverse() {
+    var count = this.FigureCount;
+    var figures = new (int Count, bool Closed)[count];
+    for (var f = 0; f < count; ++f) {
+      var (_, length, closed) = this.Figure(count - 1 - f);
+      figures[f] = (length, closed);
+    }
+
+    _points.Reverse();
+    var start = 0;
+    for (var f = 0; f < count; ++f) {
+      _starts[f] = start;
+      _closed[f] = figures[f].Closed;
+      start += figures[f].Count;
+    }
+  }
+
+  /// <summary>
+  /// Whether <paramref name="point"/> lies on the outline <paramref name="pen"/> would stroke: within half its width
+  /// of a segment, a closed figure's closing segment included. The ends are round, whatever the pen's caps.
+  /// </summary>
+  public bool IsOutlineVisible(PointF point, Pen pen) {
+    ArgumentNullException.ThrowIfNull(pen);
+    var reach = pen.StrokeWidth / 2;
+    var reach2 = reach * reach;
+    for (var f = 0; f < this.FigureCount; ++f) {
+      var (start, count, closed) = this.Figure(f);
+      if (count == 1 && Distance2(point, _points[start], _points[start]) <= reach2)
+        return true;
+      var segments = closed ? count : count - 1;
+      for (var i = 0; i < segments; ++i)
+        if (Distance2(point, _points[start + i], _points[start + ((i + 1) % count)]) <= reach2)
+          return true;
+    }
+
+    return false;
+  }
+
+  /// <inheritdoc cref="IsOutlineVisible(PointF, Pen)"/>
+  /// <remarks>The graphics' transform is left out: the pen's width counts in the path's units.</remarks>
+  public bool IsOutlineVisible(PointF pt, Pen pen, Graphics? graphics) => this.IsOutlineVisible(pt, pen);
+
+  /// <inheritdoc cref="IsOutlineVisible(PointF, Pen)"/>
+  public bool IsOutlineVisible(Point point, Pen pen) => this.IsOutlineVisible((PointF)point, pen);
+
+  /// <inheritdoc cref="IsOutlineVisible(PointF, Pen, Graphics)"/>
+  public bool IsOutlineVisible(Point pt, Pen pen, Graphics? graphics) => this.IsOutlineVisible((PointF)pt, pen);
+
+  /// <inheritdoc cref="IsOutlineVisible(PointF, Pen)"/>
+  public bool IsOutlineVisible(float x, float y, Pen pen) => this.IsOutlineVisible(new PointF(x, y), pen);
+
+  /// <inheritdoc cref="IsOutlineVisible(PointF, Pen, Graphics)"/>
+  public bool IsOutlineVisible(float x, float y, Pen pen, Graphics? graphics) => this.IsOutlineVisible(new PointF(x, y), pen);
+
+  /// <inheritdoc cref="IsOutlineVisible(PointF, Pen)"/>
+  public bool IsOutlineVisible(int x, int y, Pen pen) => this.IsOutlineVisible(new PointF(x, y), pen);
+
+  /// <inheritdoc cref="IsOutlineVisible(PointF, Pen, Graphics)"/>
+  public bool IsOutlineVisible(int x, int y, Pen pen, Graphics? graphics) => this.IsOutlineVisible(new PointF(x, y), pen);
+
+  /// <summary>The squared distance from <paramref name="p"/> to the segment from <paramref name="a"/> to <paramref name="b"/>.</summary>
+  private static float Distance2(PointF p, PointF a, PointF b) {
+    var (dx, dy) = (b.X - a.X, b.Y - a.Y);
+    var length2 = (dx * dx) + (dy * dy);
+    var t = length2 == 0 ? 0 : Math.Clamp((((p.X - a.X) * dx) + ((p.Y - a.Y) * dy)) / length2, 0, 1);
+    var (ex, ey) = (a.X + (t * dx) - p.X, a.Y + (t * dy) - p.Y);
+    return (ex * ex) + (ey * ey);
+  }
+
   /// <summary>Transforms every point.</summary>
   public void Transform(Matrix matrix) {
     ArgumentNullException.ThrowIfNull(matrix);
@@ -375,4 +524,34 @@ public sealed class GraphicsPath : IDisposable, ICloneable {
       floats[i] = points[i];
     return floats;
   }
+}
+
+/// <summary>GDI+'s <c>System.Drawing.Drawing2D.PathPointType</c>: what a point of a <see cref="GraphicsPath"/> is, with GDI+'s values.</summary>
+[Flags]
+public enum PathPointType {
+  /// <summary>The first point of a figure.</summary>
+  Start = 0,
+  /// <summary>The end of a line from the point before.</summary>
+  Line = 1,
+  /// <summary>A cubic Bezier point: two control points, then the end.</summary>
+  Bezier = 3,
+  /// <summary>The bits that hold the kind of point.</summary>
+  PathTypeMask = 0x7,
+  /// <summary>Unused by GDI+.</summary>
+  DashMode = 0x10,
+  /// <summary>A marker; kept out, as the path holds none.</summary>
+  PathMarker = 0x20,
+  /// <summary>The last point of a closed figure.</summary>
+  CloseSubpath = 0x80,
+  /// <summary>A cubic Bezier point.</summary>
+  Bezier3 = 3,
+}
+
+/// <summary>GDI+'s <c>System.Drawing.Drawing2D.PathData</c>: a path's points and their <see cref="PathPointType"/>s.</summary>
+public sealed class PathData {
+  /// <summary>The points.</summary>
+  public PointF[]? Points { get; set; }
+
+  /// <summary>The type of each point.</summary>
+  public byte[]? Types { get; set; }
 }

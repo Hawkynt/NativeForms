@@ -400,6 +400,13 @@ public sealed partial class GdiPlusMapping {
       Note = "The toolkit's own fill rules (IGraphics.FillPath).",
       AllMembers = true,
     },
+    new("System.Drawing.Drawing2D.PathPointType", "Hawkynt.NativeForms.WinForms.Drawing.PathPointType", "paths") {
+      Note = "GDI+'s values; a flattened path has starts, lines and closes, and a path built from points flattens its Beziers.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Drawing2D.PathData", "Hawkynt.NativeForms.WinForms.Drawing.PathData", "paths") {
+      AllMembers = true,
+    },
     new("System.Drawing.Drawing2D.GraphicsPath", "Hawkynt.NativeForms.WinForms.Drawing.GraphicsPath", "paths") {
       Note = "Curves are flattened into points as they are added; a fill covers every figure as one shape by FillMode, so an inner figure is a hole by default.",
       Members = [
@@ -434,12 +441,12 @@ public sealed partial class GdiPlusMapping {
         No("AddString", "paths", "Text outlines have no counterpart."),
         No("ClearMarkers", "paths", "No markers."),
         No("SetMarkers", "paths", "No markers."),
-        No("GetPathPoints", "paths", "Use PathPoints."),
-        No("GetPathTypes", "paths", "Points carry no types once flattened."),
-        No("PathTypes", "paths", "Points carry no types once flattened."),
-        No("PathData", "paths", "Points carry no types once flattened."),
-        No("IsOutlineVisible", "paths", "No hit test against a widened outline."),
-        No("Reverse", "paths", "No reversal."),
+        Ok("GetPathPoints", "paths"),
+        Ok("GetPathTypes", "paths"),
+        Ok("PathTypes", "paths"),
+        Ok("PathData", "paths"),
+        Ok("IsOutlineVisible", "paths"),
+        Ok("Reverse", "paths"),
         No("Warp", "paths", "No warping."),
         No("Widen", "paths", "No widening."),
       ],

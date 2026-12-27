@@ -29,6 +29,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - GDI+'s image members on the toolkit's `IImage`: `IImage.FromFile`/`FromStream` (decoded in-house), `Clone`, `GetPixel` and, on a `Bitmaps.Create` bitmap, `SetPixel`.
 - Custom dash patterns: `Pen.DashPattern` and `DashOffset` cut every stroke into dashes in multiples of the width.
 - `ImageAnimator`: handlers hear each frame change of an animated image, so a paint handler that draws it repaints in step.
+- Path points and types: `PathTypes`, `PathData`, a `GraphicsPath` built from points and types (Beziers flattened), `Reverse` and the `IsOutlineVisible` hit test.
 - GDI+'s icons: `new Icon(file, stream or icon[, size])` as `Icons`, `ToBitmap`, and every image's `Size`, `Tag` and resolution.
 - `LockBits`/`UnlockBits` with `BitmapData` in GDI+'s byte layout (24-bit and 32-bit RGB, ARGB, premultiplied), and `PixelFormat`.
 - `Image.Save` as PNG, BMP (alpha kept) or an icon, encoded in-house, with GDI+'s `ImageFormat`.
