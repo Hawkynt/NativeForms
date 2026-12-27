@@ -1347,6 +1347,9 @@ classic dialog has (as Windows Forms decides), or on a thread without an apartme
 | `AddToRecent` | `FOS_`/`OFN_DONTADDTORECENT` when off | `GtkRecentManager` | `noteNewRecentDocumentURL:` |
 | `ShowPinnedPlaces` | `FOS_HIDEPINNEDPLACES` / `OFN_EX_NOPLACESBAR` when off | no-op | no-op |
 | `OkRequiresInteraction` | `FOS_OKBUTTONNEEDSINTERACTION` | no-op | no-op |
+| `ClientGuid` (file and folder dialogs) | `IFileDialog::SetClientGuid`; classic dialog: no-op | no-op | no-op |
+| `CustomPlaces` | `IFileDialog::AddPlace` (path or known folder); classic dialog: no-op | shortcut folders (paths, and the user folders of the common known folders) | no-op: the panels' sidebar has no API |
+| `ColorDialog.CustomColors` | `ChooseColorW`'s custom colour slots, written back | no-op: the chooser keeps its own custom colours | no-op: `NSColorPanel` keeps its own |
 | `AutoUpgradeEnabled` | shell vs. classic dialog | no-op | no-op |
 | `ExpandedMode` | `FOS_DEFAULTNOMINIMODE` | no-op (always expanded) | no-op |
 | Folder `Multiselect` → `SelectedPaths` | `FOS_ALLOWMULTISELECT` (classic browser picks one) | `set_select_multiple` | `setAllowsMultipleSelection:` |

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -23,9 +24,13 @@ namespace Hawkynt.NativeForms;
 /// </para>
 /// </remarks>
 public abstract class FileDialog : CommonDialog {
-  private FileDialogFlags _flags = FileDialogFlags.AddExtension | FileDialogFlags.CheckPathExists
+  private const FileDialogFlags _Defaults = FileDialogFlags.AddExtension | FileDialogFlags.CheckPathExists
       | FileDialogFlags.ValidateNames | FileDialogFlags.DereferenceLinks | FileDialogFlags.AddToRecent
       | FileDialogFlags.ShowPinnedPlaces | FileDialogFlags.AutoUpgrade;
+
+  private FileDialogFlags _flags = _Defaults;
+  private string[]? _fileNames;
+  private FileDialogCustomPlacesCollection? _customPlaces;
 
   /// <inheritdoc cref="CommonDialog()"/>
   private protected FileDialog() { }
@@ -36,8 +41,32 @@ public abstract class FileDialog : CommonDialog {
   /// <summary>The selected file's absolute path after OK; pre-fills the dialog's name box before.</summary>
   public string FileName {
     get => field;
-    set => field = value ?? string.Empty;
+    set {
+      field = value ?? string.Empty;
+      _fileNames = null;
+    }
   } = string.Empty;
+
+  /// <summary>
+  /// Every selected absolute path after OK — one element unless <see cref="OpenFileDialog.Multiselect"/>; before, the
+  /// <see cref="FileName"/> set, or none. A copy: changing it changes nothing.
+  /// </summary>
+  public string[] FileNames => _fileNames is { } names ? (string[])names.Clone() : this.FileName.Length > 0 ? [this.FileName] : [];
+
+  /// <summary>
+  /// The identity the platform keeps the dialog's state under (its last folder, size and view), so dialogs with
+  /// different GUIDs remember their own: <c>IFileDialog::SetClientGuid</c> on Win32's current dialog. GTK, Cocoa and
+  /// Win32's legacy dialog keep no such state and ignore it. <see langword="null"/> (the default) shares the
+  /// application's.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public Guid? ClientGuid { get; set; }
+
+  /// <summary>
+  /// The places the dialog adds to its navigation pane: folder paths or Windows known folders (see
+  /// <see cref="FileDialogCustomPlace"/>, which lists what each platform shows).
+  /// </summary>
+  public FileDialogCustomPlacesCollection CustomPlaces => _customPlaces ??= [];
 
   /// <summary>
   /// The type filter in WinForms syntax — display texts and glob patterns alternating around
@@ -172,7 +201,31 @@ public abstract class FileDialog : CommonDialog {
   private protected FileDialogFlags Flags => _flags;
 
   /// <summary>Stores the user's choice once every check passed.</summary>
-  private protected virtual void Accept(string[] paths) => this.FileName = paths[0];
+  private protected virtual void Accept(string[] paths) {
+    this.FileName = paths[0];
+    _fileNames = paths;
+  }
+
+  /// <summary>
+  /// Puts every option back to its default, as a new dialog has it, and forgets the selected files, the client GUID
+  /// and the custom places.
+  /// </summary>
+  public override void Reset() {
+    _flags = _Defaults;
+    this.FileName = string.Empty;
+    this.Filter = string.Empty;
+    this.FilterIndex = 1;
+    this.InitialDirectory = string.Empty;
+    this.Title = string.Empty;
+    this.DefaultExt = string.Empty;
+    this.RestoreDirectory = false;
+    this.SupportMultiDottedExtensions = false;
+    this.ClientGuid = null;
+    _customPlaces?.Clear();
+  }
+
+  /// <inheritdoc/>
+  protected override bool RunDialog(nint hwndOwner) => this.RunOnBackend();
 
   /// <summary>Stores what the dialog reported about its read-only check box.</summary>
   private protected virtual void AcceptReadOnly(bool isChecked) { }
@@ -209,6 +262,8 @@ public abstract class FileDialog : CommonDialog {
       Validate = paths => validated = this.Process(paths, handled, backend),
       HelpRequested = this.ShowHelp ? this.RaiseHelpRequest : null,
       ReadOnlyCheckedChanged = value => readOnly = value,
+      ClientGuid = this.ClientGuid,
+      CustomPlaces = _customPlaces is { Count: > 0 } places ? [.. places] : null,
     };
     handled = backend.HandledFileDialogFlags(in options);
 
@@ -296,10 +351,10 @@ public abstract class FileDialog : CommonDialog {
   }
 
   /// <summary>The selection state <see cref="Accept"/> overwrites, for a <see cref="FileOk"/> veto to restore.</summary>
-  private protected virtual string[]? SnapshotNames() => null;
+  private string[]? SnapshotNames() => _fileNames;
 
   /// <summary>Restores what <see cref="SnapshotNames"/> took.</summary>
-  private protected virtual void RestoreNames(string[]? names) { }
+  private void RestoreNames(string[]? names) => _fileNames = names;
 
   /// <summary>
   /// The name with the extension Windows Forms would give it: <see cref="DefaultExt"/> first, then the
@@ -392,7 +447,7 @@ public abstract class FileDialog : CommonDialog {
 /// <summary>
 /// The platform's native "Open file" dialog. Set the options, call
 /// <see cref="CommonDialog.ShowDialog()"/>, and read <see cref="FileDialog.FileName"/> (or
-/// <see cref="FileNames"/> with <see cref="Multiselect"/>) after <see cref="DialogResult.OK"/>.
+/// <see cref="FileDialog.FileNames"/> with <see cref="Multiselect"/>) after <see cref="DialogResult.OK"/>.
 /// </summary>
 public sealed class OpenFileDialog : FileDialog {
   /// <inheritdoc cref="CommonDialog()"/>
@@ -406,11 +461,37 @@ public sealed class OpenFileDialog : FileDialog {
     this.SelectReadOnly = true;
   }
 
-  /// <summary>Whether the user may pick several files at once; they arrive in <see cref="FileNames"/>.</summary>
+  /// <summary>Whether the user may pick several files at once; they arrive in <see cref="FileDialog.FileNames"/>.</summary>
   public bool Multiselect { get; set; }
 
-  /// <summary>All selected absolute paths after OK — one element unless <see cref="Multiselect"/>.</summary>
-  public string[] FileNames { get; private set; } = [];
+  /// <summary>The selected file's name without its folder, or empty.</summary>
+  public string SafeFileName => Path.GetFileName(this.FileName);
+
+  /// <summary>The selected files' names without their folders.</summary>
+  public string[] SafeFileNames {
+    get {
+      var names = this.FileNames;
+      for (var i = 0; i < names.Length; ++i)
+        names[i] = Path.GetFileName(names[i]);
+      return names;
+    }
+  }
+
+  /// <summary>Opens the selected file (<see cref="FileDialog.FileName"/>) read-only.</summary>
+  /// <exception cref="ArgumentNullException">No file is selected.</exception>
+  public Stream OpenFile() {
+    if (this.FileName.Length == 0)
+      throw new ArgumentNullException(nameof(this.FileName));
+
+    return new FileStream(this.FileName, FileMode.Open, FileAccess.Read, FileShare.Read);
+  }
+
+  /// <inheritdoc cref="FileDialog.Reset"/>
+  public override void Reset() {
+    base.Reset();
+    this.Multiselect = false;
+    this.Init();
+  }
 
   /// <summary>Whether a name that does not exist is refused with a warning. Default <see langword="true"/>.</summary>
   public override bool CheckFileExists {
@@ -450,19 +531,7 @@ public sealed class OpenFileDialog : FileDialog {
   private protected override bool SelectsMultiple => this.Multiselect;
 
   /// <inheritdoc/>
-  private protected override void Accept(string[] paths) {
-    base.Accept(paths);
-    this.FileNames = paths;
-  }
-
-  /// <inheritdoc/>
   private protected override void AcceptReadOnly(bool isChecked) => this.ReadOnlyChecked = this.ShowReadOnly && isChecked;
-
-  /// <inheritdoc/>
-  private protected override string[]? SnapshotNames() => this.FileNames;
-
-  /// <inheritdoc/>
-  private protected override void RestoreNames(string[]? names) => this.FileNames = names ?? [];
 
   /// <inheritdoc/>
   private protected override bool CheckName(string name, bool changed, FileDialogFlags handled, IPlatformBackend backend) {
@@ -508,6 +577,21 @@ public sealed class SaveFileDialog : FileDialog {
     this.OverwritePrompt = true;
     this.CheckWriteAccess = true;
     this.ExpandedMode = true;
+  }
+
+  /// <summary>Creates (or truncates) the selected file (<see cref="FileDialog.FileName"/>) and opens it to read and write.</summary>
+  /// <exception cref="ArgumentNullException">No file is selected.</exception>
+  public Stream OpenFile() {
+    if (this.FileName.Length == 0)
+      throw new ArgumentNullException(nameof(this.FileName));
+
+    return new FileStream(this.FileName, FileMode.Create, FileAccess.ReadWrite);
+  }
+
+  /// <inheritdoc cref="FileDialog.Reset"/>
+  public override void Reset() {
+    base.Reset();
+    this.Init();
   }
 
   /// <summary>Whether the user is asked before an existing file is overwritten. Default <see langword="true"/>.</summary>

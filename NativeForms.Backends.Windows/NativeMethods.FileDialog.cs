@@ -116,6 +116,13 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("shell32.dll", StringMarshalling = StringMarshalling.Utf16)]
   internal static partial int SHCreateItemFromParsingName(string pszPath, nint pbc, in Guid riid, out nint ppv);
 
+  /// <summary>A shell item for a known folder (<c>FOLDERID_*</c>).</summary>
+  [LibraryImport("shell32.dll")]
+  internal static partial int SHGetKnownFolderItem(in Guid rfid, uint flags, nint token, in Guid riid, out nint ppv);
+
+  /// <summary><c>FDAP_TOP</c>: a custom place goes above the pane's own.</summary>
+  internal const int FDAP_TOP = 1;
+
   /// <summary><c>IModalWindow::Show</c> — slot 3.</summary>
   internal static int FileDialogShow(nint dialog, nint owner)
       => ((delegate* unmanaged<nint, nint, int>)Slot(dialog, 3))(dialog, owner);
@@ -162,6 +169,16 @@ internal static unsafe partial class NativeMethods {
   internal static int FileDialogGetResult(nint dialog, out nint item) {
     fixed (nint* i = &item)
       return ((delegate* unmanaged<nint, nint*, int>)Slot(dialog, 20))(dialog, i);
+  }
+
+  /// <summary><c>IFileDialog::AddPlace</c> — slot 21.</summary>
+  internal static int FileDialogAddPlace(nint dialog, nint item, int place)
+      => ((delegate* unmanaged<nint, nint, int, int>)Slot(dialog, 21))(dialog, item, place);
+
+  /// <summary><c>IFileDialog::SetClientGuid</c> — slot 24.</summary>
+  internal static int FileDialogSetClientGuid(nint dialog, in Guid guid) {
+    fixed (Guid* g = &guid)
+      return ((delegate* unmanaged<nint, Guid*, int>)Slot(dialog, 24))(dialog, g);
   }
 
   /// <summary><c>IFileDialog::SetDefaultExtension</c> — slot 22 (no dot).</summary>

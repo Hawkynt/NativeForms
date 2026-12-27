@@ -94,6 +94,30 @@ public sealed partial class Win32Backend {
     return folders ? ShowFolderBrowser(in options) : ShowClassicFileDialog(in options);
   }
 
+  /// <summary>
+  /// Adds the custom places to the shell dialog's navigation pane, in order, above its own: a path through
+  /// <c>SHCreateItemFromParsingName</c>, a known folder through <c>SHGetKnownFolderItem</c>. One that does not
+  /// resolve is left out, as Windows Forms does.
+  /// </summary>
+  private static void AddPlaces(nint dialog, FileDialogCustomPlace[]? places) {
+    if (places is null)
+      return;
+
+    // FDAP_TOP puts each above the one before, so the last goes first to keep the collection's order.
+    for (var i = places.Length - 1; i >= 0; --i) {
+      var place = places[i];
+      nint item = 0;
+      var found = place.KnownFolderGuid != Guid.Empty
+          ? NativeMethods.SHGetKnownFolderItem(place.KnownFolderGuid, 0, 0, NativeMethods.IID_IShellItem, out item)
+          : place.Path.Length > 0 ? NativeMethods.SHCreateItemFromParsingName(place.Path, 0, NativeMethods.IID_IShellItem, out item) : -1;
+      if (found < 0 || item == 0)
+        continue;
+
+      NativeMethods.FileDialogAddPlace(dialog, item, NativeMethods.FDAP_TOP);
+      NativeMethods.Release(item);
+    }
+  }
+
   /// <summary>The window a file or folder dialog opens over and blocks: the given owner's, or none.</summary>
   private static nint OwnerHandle(in FileDialogOptions options) => (options.Owner as Win32ControlPeer)?.Handle ?? 0;
 
@@ -123,6 +147,11 @@ public sealed partial class Win32Backend {
 
       if (!string.IsNullOrEmpty(options.Title))
         NativeMethods.FileDialogSetTitle(dialog, options.Title);
+
+      if (options.ClientGuid is { } client)
+        NativeMethods.FileDialogSetClientGuid(dialog, client);
+
+      AddPlaces(dialog, options.CustomPlaces);
 
       if (!string.IsNullOrEmpty(options.FileName))
         NativeMethods.FileDialogSetFileName(dialog, options.FileName);
@@ -583,10 +612,14 @@ public sealed partial class Win32Backend {
       flags |= NativeMethods.CC_SHOWHELP | NativeMethods.CC_ENABLEHOOK;
 
     var color = options.Color;
+    var slots = options.CustomColors;
     var hook = help is null ? null : new DialogHook { Help = help };
     return WithHook<Color?>(hook, () => {
       // The dialog insists on writable custom-color slots even when the caller ignores them.
       var custom = stackalloc uint[16];
+      for (var i = 0; slots is not null && i < 16 && i < slots.Length; ++i)
+        custom[i] = (uint)slots[i];
+
       var cc = new NativeMethods.CHOOSECOLORW {
         lStructSize = (uint)sizeof(NativeMethods.CHOOSECOLORW),
         rgbResult = ToColorRef(color),
@@ -595,7 +628,12 @@ public sealed partial class Win32Backend {
         lpfnHook = hook is null ? 0 : (nint)(delegate* unmanaged<nint, uint, nint, nint, nint>)&PickerHook,
       };
 
-      return NativeMethods.ChooseColorW(ref cc) ? FromColorRef(cc.rgbResult) : null;
+      if (!NativeMethods.ChooseColorW(ref cc))
+        return null;
+
+      for (var i = 0; slots is not null && i < 16 && i < slots.Length; ++i)
+        slots[i] = (int)custom[i];
+      return FromColorRef(cc.rgbResult);
     });
   }
 

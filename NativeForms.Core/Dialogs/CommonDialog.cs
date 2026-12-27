@@ -17,7 +17,7 @@ public abstract class CommonDialog : Component {
   private readonly IPlatformBackend? _backend;
 
   /// <summary>Creates a dialog bound to whatever backend the application runs on.</summary>
-  protected CommonDialog() { }
+  public CommonDialog() { }
 
   /// <summary>Creates a dialog against an explicit backend. Intended for tests.</summary>
   private protected CommonDialog(IPlatformBackend backend) {
@@ -59,6 +59,19 @@ public abstract class CommonDialog : Component {
   /// <summary>The window of the owner <see cref="ShowDialog(IWin32Window?)"/> was given, while it runs.</summary>
   private protected IWindowPeer? OwnerWindow { get; private set; }
 
+  /// <summary>Puts every option back to its default, as a new dialog has it.</summary>
+  public abstract void Reset();
+
+  /// <summary>
+  /// Shows the dialog over the window <paramref name="hwndOwner"/> and answers whether the user confirmed it: the hook
+  /// a dialog of a project's own overrides to show itself, as in Windows Forms. <see cref="ShowDialog()"/> calls it
+  /// with the native handle of the owner's window (<see cref="Control.Handle"/>: an <c>HWND</c> on Win32, a
+  /// <c>GtkWidget*</c> on GTK, an <c>NSWindow</c> on macOS), or 0 without one. The toolkit's dialogs show themselves
+  /// on the running backend here.
+  /// </summary>
+  /// <exception cref="InvalidOperationException">A toolkit dialog is shown while no application message loop is running.</exception>
+  protected abstract bool RunDialog(nint hwndOwner);
+
   /// <summary>Raises <see cref="HelpRequest"/>.</summary>
   protected virtual void OnHelpRequest(EventArgs e) => this.HelpRequest?.Invoke(this, e);
 
@@ -70,6 +83,13 @@ public abstract class CommonDialog : Component {
   /// <summary>The callback a backend calls when its Help button is pressed.</summary>
   private protected Action RaiseHelpRequest => () => this.OnHelpRequest(EventArgs.Empty);
 
-  /// <summary>Presents the dialog on the given backend and translates its outcome.</summary>
-  private protected abstract DialogResult RunDialog(IPlatformBackend backend);
+  /// <summary>
+  /// Presents the dialog on the given backend and translates its outcome. A dialog of a project's own runs its
+  /// <see cref="RunDialog(nint)"/>; the toolkit's dialogs override this.
+  /// </summary>
+  private protected virtual DialogResult RunDialog(IPlatformBackend backend)
+      => this.RunDialog(this.OwnerWindow?.NativeHandle ?? 0) ? DialogResult.OK : DialogResult.Cancel;
+
+  /// <summary>The toolkit dialogs' <see cref="RunDialog(nint)"/>: shown on the running backend.</summary>
+  private protected bool RunOnBackend() => this.RunDialog(this.Backend) == DialogResult.OK;
 }

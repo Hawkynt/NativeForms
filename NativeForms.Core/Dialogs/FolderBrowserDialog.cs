@@ -1,4 +1,5 @@
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -12,8 +13,10 @@ namespace Hawkynt.NativeForms;
 /// platform honours which is listed in <c>docs/backends.md</c>.
 /// </remarks>
 public sealed class FolderBrowserDialog : CommonDialog {
-  private FileDialogFlags _flags = FileDialogFlags.AddToRecent | FileDialogFlags.AutoUpgrade
+  private const FileDialogFlags _Defaults = FileDialogFlags.AddToRecent | FileDialogFlags.AutoUpgrade
       | FileDialogFlags.ShowNewFolderButton | FileDialogFlags.ShowPinnedPlaces;
+
+  private FileDialogFlags _flags = _Defaults;
 
   /// <inheritdoc cref="CommonDialog()"/>
   public FolderBrowserDialog() { }
@@ -94,6 +97,27 @@ public sealed class FolderBrowserDialog : CommonDialog {
     set => this.Set(FileDialogFlags.ShowPinnedPlaces, value);
   }
 
+  /// <summary>The identity the platform keeps the dialog's state under (see <see cref="FileDialog.ClientGuid"/>).</summary>
+  [DesignerBrowsable(false)]
+  public Guid? ClientGuid { get; set; }
+
+  /// <summary>Puts every option back to its default and forgets the selection.</summary>
+  public override void Reset() {
+    _flags = _Defaults;
+    this.SelectedPath = string.Empty;
+    this.SelectedPaths = [];
+    this.Title = string.Empty;
+    this.Description = string.Empty;
+    this.UseDescriptionForTitle = false;
+    this.InitialDirectory = string.Empty;
+    this.RootFolder = Environment.SpecialFolder.Desktop;
+    this.Multiselect = false;
+    this.ClientGuid = null;
+  }
+
+  /// <inheritdoc/>
+  protected override bool RunDialog(nint hwndOwner) => this.RunOnBackend();
+
   /// <inheritdoc/>
   private protected override DialogResult RunDialog(IPlatformBackend backend) {
     // The desktop is every platform's default anyway; leaving it unset keeps the platform's own choice.
@@ -113,6 +137,7 @@ public sealed class FolderBrowserDialog : CommonDialog {
       Multiselect = this.Multiselect,
       Flags = _flags,
       RootFolder = root.Length > 0 ? root : null,
+      ClientGuid = this.ClientGuid,
     };
 
     var paths = backend.ShowFileDialog(in options);

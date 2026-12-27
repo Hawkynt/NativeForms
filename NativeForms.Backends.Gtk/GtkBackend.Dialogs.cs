@@ -164,6 +164,11 @@ public sealed partial class GtkBackend {
       if (!string.IsNullOrEmpty(options.RootFolder))
         NativeMethods.gtk_file_chooser_add_shortcut_folder(dialog, options.RootFolder, 0);
 
+      // The custom places become the chooser's shortcut folders; a known folder counts where it maps to a user folder.
+      foreach (var place in options.CustomPlaces ?? [])
+        if (place.ResolvePath() is { } shortcut && Directory.Exists(shortcut))
+          NativeMethods.gtk_file_chooser_add_shortcut_folder(dialog, shortcut, 0);
+
       NativeMethods.gtk_file_chooser_set_show_hidden(dialog, options.Has(FileDialogFlags.ShowHiddenFiles) ? 1 : 0);
 
       nint readOnly = 0;
