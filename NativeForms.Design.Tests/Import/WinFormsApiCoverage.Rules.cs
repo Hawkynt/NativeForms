@@ -199,6 +199,14 @@ internal static partial class WinFormsApiCoverage {
       return "the disposer a derived arguments class overrides; NativeForms' PaintEventArgs is sealed and borrows its graphics, so `Dispose()` is all there is";
     if (name == Forms + "Application" && member.Name is "OleRequired")
       return "COM OLE initialization of the UI thread; no backend needs it";
+    if (name == Forms + "Message" && member is IMethodSymbol { Name: "GetLParam", Parameters: [{ Type.Name: "Type" }] })
+      return "marshals the lParam into an object of a type named at run time (`Marshal.PtrToStructure(nint, Type)`), which trimming and NativeAOT cannot keep; read `LParam` as a pointer to the unmanaged structure instead (`*(T*)m.LParam`)";
+    if (name == Forms + "TaskDialog" && member.Name is "ShowDialogAsync")
+      return "the experimental asynchronous show (WFO5002); NativeForms shows a task dialog through ShowDialog";
+    if (name == Forms + "TaskDialog" && member.Name is "Handle")
+      return "the Win32 window handle of the dialog while it shows; the dialog the toolkit composes where the platform has none owns no such handle, and NativeForms changes a shown dialog through its page";
+    if (name == Forms + "TaskDialogIcon" && member.Name is "IconHandle")
+      return "the Win32 icon handle (HICON) of a custom icon; a NativeForms TaskDialogIcon carries an image that each backend turns into its own icon";
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes)
       return "CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB";
     // The Internal handle members and SetNativeBrush are hidden from the reference pack, so the GDI+ table cannot list them.
