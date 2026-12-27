@@ -394,8 +394,10 @@ public abstract partial class ToolStripItem {
     _ => AccessibleRole.PushButton,
   };
 
-  /// <summary>The name reported to accessibility clients: <see cref="AccessibleName"/>, or the caption.</summary>
-  internal string EffectiveAccessibleName => this.AccessibleName ?? this.DisplayText;
+  /// <summary>The name reported to accessibility clients: <see cref="AccessibleName"/>, else the caption, else (an
+  /// icon-only item) its <see cref="ToolTipText"/>.</summary>
+  internal string EffectiveAccessibleName
+    => this.AccessibleName ?? (this.DisplayText.Length > 0 ? this.DisplayText : this.ToolTipText ?? string.Empty);
 
   /// <summary>The value the <see cref="Command"/> receives in <see cref="System.Windows.Input.ICommand.CanExecute"/>
   /// and <see cref="System.Windows.Input.ICommand.Execute"/>; <see langword="null"/> by default.</summary>

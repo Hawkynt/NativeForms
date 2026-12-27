@@ -14,7 +14,7 @@ internal sealed partial class MainForm {
     var page = new TabPage("Tools") { ImageIndex = _IconGear };
 
     var strip = new ToolStrip { Bounds = new(16, 36, 948, 30) };
-    var newButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconNew };
+    var newButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconNew, ToolTipText = "New" };
     newButton.Click += (_, _) => this.SetStatus("Toolbar: New.");
     var saveButton = new ToolStripButton("Save") { ImageList = _icons, ImageIndex = _IconSave };
     var bold = new ToolStripButton("Bold") { CheckOnClick = true };

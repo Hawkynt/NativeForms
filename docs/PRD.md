@@ -1535,7 +1535,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Item accessibility (#761): `AccessibilityObject`, made on the first request by the overridable
         `CreateAccessibilityInstance` as a `ToolStripItem.ToolStripItemAccessibleObject` (name, description, role, state,
         slot, "Press"/"Open" or `AccessibleDefaultActionDescription`; the default action clicks or opens it), a child of
-        its strip's element; the accessibility settings share one lazy part, so the item's settings shrank;
+        its strip's element (separators and hosted controls left out), named by `AccessibleName`, the caption or, icon-only, the
+        `ToolTipText`; the accessibility settings share one lazy part, so the item's settings shrank;
         `OnRequestCommandExecute` runs the `Command` after a click and can hold it back (`ToolStripItemAccessibilityTests`)
   - [x] `ToolStripComboBox` and `ToolStripTextBox` — `ToolStripControlHost`s around the toolkit's
         `ComboBox` and native `TextBox` with the WinForms surface (`Items`, `SelectedIndex`,

@@ -49,6 +49,31 @@ internal sealed class ToolStripItemAccessibilityTests {
   }
 
   [Test]
+  public void Given_separators_and_hosted_controls_Then_the_strip_element_leaves_them_out() {
+    var (save, open) = (new ToolStripButton("Save"), new ToolStripButton("Open"));
+    var strip = new ToolStrip();
+    strip.Items.AddRange(save, new ToolStripSeparator(), new ToolStripControlHost(new TextBox()), open);
+    var root = strip.AccessibilityObject;
+
+    Assert.Multiple(() => {
+      Assert.That(root.GetChildCount(), Is.EqualTo(2), "a separator acts on nothing; a hosted control is its own element");
+      Assert.That(root.GetChild(1), Is.SameAs(open.AccessibilityObject));
+      Assert.That(open.AccessibilityObject.IndexInParent, Is.EqualTo(1));
+    });
+  }
+
+  [Test]
+  public void Given_an_icon_only_item_Then_its_element_is_named_by_its_tooltip() {
+    var icon = new ToolStripButton { ToolTipText = "New" };
+    var named = new ToolStripButton { ToolTipText = "New", AccessibleName = "Create" };
+    var captioned = new ToolStripButton("&Save") { ToolTipText = "Save the file" };
+
+    Assert.That(
+        (icon.AccessibilityObject.Name, named.AccessibilityObject.Name, captioned.AccessibilityObject.Name),
+        Is.EqualTo(("New", "Create", "Save")));
+  }
+
+  [Test]
   public void Given_an_item_Then_its_element_reports_its_state_and_its_default_action() {
     var item = new ToolStripButton("Bold") { CheckOnClick = true, Checked = true, Enabled = false, AccessibleDescription = "Bold text" };
     var menu = new ToolStripMenuItem("File");

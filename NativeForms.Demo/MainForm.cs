@@ -296,11 +296,11 @@ internal sealed partial class MainForm : Form {
   private ToolStrip BuildToolStrip() {
     var strip = new ToolStrip();
 
-    var newButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconNew };
+    var newButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconNew, ToolTipText = "New" };
     newButton.Click += (_, _) => this.SetStatus("Toolbar: New clicked.");
-    var openButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconOpen };
+    var openButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconOpen, ToolTipText = "Open" };
     openButton.Click += (_, _) => this.SetStatus("Toolbar: Open clicked.");
-    var saveButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconSave };
+    var saveButton = new ToolStripButton { ImageList = _icons, ImageIndex = _IconSave, ToolTipText = "Save" };
     saveButton.Click += (_, _) => this.SetStatus("Toolbar: Save clicked.");
 
     var pin = new ToolStripButton("Pin") {
