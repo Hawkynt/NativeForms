@@ -89,7 +89,7 @@ public static class WinFormsConverter {
       if (!files.ContainsKey(codeFile) && sources.Keys.FirstOrDefault(k => k.Equals(codeFile, StringComparison.OrdinalIgnoreCase)) is { } partner)
         codeFile = partner;
       var code = files.GetValueOrDefault(codeFile, "");
-      (designer, code) = LegacyDesignerCode.Normalize(file, designer, codeFile, code, report);
+      (designer, code) = LegacyDesignerCode.Normalize(file, LegacyDesignerCode.BreakLines(designer), codeFile, code, report);
       files[file] = designer;
       if (code.Length > 0)
         files[codeFile] = code;

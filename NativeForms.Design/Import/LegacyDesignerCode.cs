@@ -26,9 +26,72 @@ internal static class LegacyDesignerCode {
   internal static bool DeclaresInitializeComponent(string text)
     => text.Contains(Initialize, StringComparison.Ordinal) && FormClass(CSharpSyntaxTree.ParseText(text).GetCompilationUnitRoot()) is not null;
 
+  /// <summary>
+  /// Puts the designed class, its members and the statements of <c>InitializeComponent</c> on lines of their own (#1017).
+  /// The import takes a member or a statement out, or puts it under <c>#if</c>, by its lines, as designers write one per
+  /// line; code on one line would lose its neighbours with it. Text that has those line breaks comes back unchanged.
+  /// </summary>
+  internal static string BreakLines(string text) {
+    if (!text.Contains(Initialize, StringComparison.Ordinal) || FormClass(Parse(text)) is not { } type)
+      return text;
+
+    const string defaultUnit = "    ";
+    var lines = new TextBlocks(text, null);
+    var nl = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+    var edits = new List<(int Start, int End, string Text)>();
+    var closers = new List<(SyntaxToken Brace, string Indent)>();
+
+    var outer = "";
+    foreach (var ns in type.Ancestors().OfType<NamespaceDeclarationSyntax>().Reverse()) {
+      outer = lines.OwnsLine(ns) ? lines.IndentOfLine(ns.SpanStart) : outer;
+      closers.Add((ns.CloseBraceToken, outer));
+      outer += defaultUnit;
+    }
+    var classIndent = Own(type, outer);
+    var firstMember = type.Members.FirstOrDefault(m => lines.OwnsLine(m));
+    var memberIndent = firstMember is null ? classIndent + defaultUnit : lines.IndentOfLine(firstMember.SpanStart);
+    foreach (var member in type.Members)
+      Own(member, memberIndent);
+    closers.Add((type.CloseBraceToken, classIndent));
+
+    if (type.Members.OfType<MethodDeclarationSyntax>().First(IsInitialize).Body is { Statements: { Count: > 0 } statements } body) {
+      var unit = memberIndent.Length > classIndent.Length && memberIndent.StartsWith(classIndent, StringComparison.Ordinal) ? memberIndent[classIndent.Length..] : defaultUnit;
+      var firstStatement = statements.FirstOrDefault(s => lines.OwnsLine(s));
+      var statementIndent = firstStatement is null ? memberIndent + unit : lines.IndentOfLine(firstStatement.SpanStart);
+      foreach (var statement in statements)
+        Own(statement, statementIndent);
+      closers.Add((body.CloseBraceToken, memberIndent));
+    }
+
+    foreach (var (brace, indent) in closers)
+      if (!lines.OwnsLine(brace))
+        Break(brace.FullSpan.Start, indent);
+    return edits.Count == 0 ? text : Apply(text, edits);
+
+    string Own(SyntaxNode node, string indent) {
+      if (lines.OwnsLine(node))
+        return lines.IndentOfLine(node.SpanStart);
+      Break(node.FullSpan.Start, indent);
+      return indent;
+    }
+
+    // The blanks before the break are the end of the line now.
+    void Break(int position, string indent) {
+      var start = position;
+      while (start > 0 && text[start - 1] is ' ' or '\t')
+        --start;
+      edits.Add((start, position, nl + indent));
+    }
+  }
+
+  private static CompilationUnitSyntax Parse(string text)
+    => CSharpSyntaxTree.ParseText(text, new CSharpParseOptions(LanguageVersion.Preview)).GetCompilationUnitRoot();
+
+  private static bool IsInitialize(MethodDeclarationSyntax method)
+    => method.Identifier.ValueText == Initialize && method.ParameterList.Parameters.Count == 0 && method.Body is not null;
+
   private static ClassDeclarationSyntax? FormClass(CompilationUnitSyntax root)
-    => root.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(c => c.Members.OfType<MethodDeclarationSyntax>()
-      .Any(m => m.Identifier.ValueText == Initialize && m.ParameterList.Parameters.Count == 0 && m.Body is not null));
+    => root.DescendantNodes().OfType<ClassDeclarationSyntax>().FirstOrDefault(c => c.Members.OfType<MethodDeclarationSyntax>().Any(IsInitialize));
 
   /// <summary>
   /// Splits a single-file form into its code-behind and a new partial <c>.Designer.cs</c>: the component fields,
@@ -52,6 +115,11 @@ internal static class LegacyDesignerCode {
       return null;
     }
 
+    if (BreakLines(text) is var broken && !ReferenceEquals(broken, text)) {
+      text = broken;
+      root = Parse(text);
+      type = FormClass(root)!;
+    }
     var document = DesignDocument.Parse(text);
     if (document.HasErrors)
       return null;
@@ -371,6 +439,9 @@ internal static class LegacyDesignerCode {
       }
       return (start, end, "");
     }
+
+    /// <summary>Whether nothing before the node or token shares its line.</summary>
+    public bool OwnsLine(SyntaxNodeOrToken item) => item.FullSpan.Start == 0 || text[item.FullSpan.Start - 1] is '\n' or '\r';
 
     public bool SameLine(int a, int b) => text.AsSpan(a, b - a).IndexOf('\n') < 0;
 

@@ -4971,6 +4971,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       in (#590): no shape has an opaque statement or an entry that needs attention, and what stays guarded is only
       `BeginInit`/`EndInit`, `UseVisualStyleBackColor` and `UseCompatibleTextRendering`, dropped with their reason
       (`DesignerShapeTests`).
+- [x] Designer code without line breaks (#1017): `InitializeComponent`, its class or the whole file on one line
+      converts to code that parses, compiles and reopens. The import puts the class, its members and the
+      statements of `InitializeComponent` on lines of their own first, only where they share one; the shapes of
+      #476 convert the same without their line breaks, and Visual Basic's `:` lines do too (`OneLineDesignerTests`).
 - [ ] Check the import wizard, report navigation and first form interactively on each backend
       (GTK 3 checked, Windows and macOS pending).
 - [x] Pin licensed source files, compare migration outcomes and mapping counts, build and open every
