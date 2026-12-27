@@ -44,6 +44,8 @@ calendar.SetSelectionRange(new(2026, 7, 10), new(2026, 7, 12));
 | `TitleBackColor` | `Color` | `Empty` | The background of the title rows; `Empty` keeps the page background. |
 | `TitleForeColor` | `Color` | `Empty` | The title text and paging arrows; `Empty` keeps the theme's text colour. |
 | `TodayDate` | `DateTime` | today | The day wearing the accent circle. Settable, like its WinForms namesake, so long-running views and tests stay deterministic. |
+| `TodayDateSet` | `bool` (get) | `false` | Whether code set `TodayDate`. |
+| `SingleMonthSize` | `Size` (get) | — | One month page at the automatic size: seven day columns (eight with week numbers), title, weekday captions, six weeks and the today row while it shows. |
 | `TrailingForeColor` | `Color` | `Empty` | The leading and trailing days of the neighbouring months; `Empty` keeps the theme's disabled text. |
 
 ### Methods
@@ -56,6 +58,9 @@ calendar.SetSelectionRange(new(2026, 7, 10), new(2026, 7, 12));
 | `UpdateBoldedDates()` | Repaints, so the additions and removals since show. |
 | `IsBoldedDate(DateTime)` | Whether a day paints bold through any of the three lists. |
 | `SetSelectionRange(DateTime start, DateTime end)` | Selects the range in one call, swapping reversed ends and capping the span at `MaxSelectionCount` days. |
+| `SetCalendarDimensions(int x, int y)` | Sets `CalendarDimensions` to `x` columns by `y` rows. |
+| `GetDisplayRange(bool visible)` | The days shown: the first to the last day of the month pages, or with `visible` off also the neighbouring months' days the first and last pages show. |
+| `HitTest(Point)`, `HitTest(int x, int y)` | A `MonthCalendar.HitTestInfo` with the `Point`, its `HitArea` (`Nowhere`, `TitleBackground`, the paging buttons, `Date`, `PrevMonthDate`/`NextMonthDate`, `DayOfWeek`, `WeekNumbers`, `TodayLink`, `CalendarBackground`) and the day there (`Time`). The title is one drill-out button, so it reports `TitleBackground`, never `TitleMonth` or `TitleYear`. |
 
 ### Events
 

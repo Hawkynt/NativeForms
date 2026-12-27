@@ -27,6 +27,12 @@ internal sealed partial class WinFormsRewriter {
         return null;
       }
 
+    // Day.Default, the calendar's first day of the week by the culture, is the culture's own (#771).
+    if (type == Forms + ".Day" && name == "Default") {
+      this.Record(node, "Day.Default", "The culture's first day of the week.");
+      return ParseExpression("global::System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek").WithTriviaFrom(node);
+    }
+
     // Drawing a cursor on a GDI+ Graphics is the package's extension member (#769).
     if (name is "Draw" or "DrawStretched" && model.GetSymbolInfo(node).Symbol is IMethodSymbol { ContainingType: { } cursor } && cursor.ToDisplayString() == Forms + ".Cursor") {
       _imports.Add(WinFormsMapping.CompatNamespace);

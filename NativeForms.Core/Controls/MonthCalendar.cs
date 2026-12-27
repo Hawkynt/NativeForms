@@ -359,8 +359,135 @@ public class MonthCalendar : OwnerDrawnControl {
     get => _core.TodayDate;
     set {
       _core.TodayDate = value.Date;
+      _core.TodayDateSet = true;
       this.Invalidate();
     }
+  }
+
+  /// <summary>Whether code set <see cref="TodayDate"/>; until then it is the date the calendar was made on.</summary>
+  public bool TodayDateSet => _core.TodayDateSet;
+
+  /// <summary>
+  /// The size one month page takes at the automatic size: seven day columns (eight with
+  /// <see cref="ShowWeekNumbers"/>), the title, the weekday captions and six weeks, and the today row while
+  /// <see cref="ShowToday"/> is on, as Windows Forms' <c>SingleMonthSize</c>.
+  /// </summary>
+  public Size SingleMonthSize => new(_DayWidth * (_core.ShowWeekNumbers ? 8 : 7), _PageHeight + (_core.ShowToday ? _TodayHeight : 0));
+
+  /// <summary>Sets <see cref="CalendarDimensions"/> to <paramref name="x"/> columns by <paramref name="y"/> rows of months.</summary>
+  /// <param name="x">The columns.</param>
+  /// <param name="y">The rows.</param>
+  /// <exception cref="ArgumentOutOfRangeException">A dimension is less than 1.</exception>
+  public void SetCalendarDimensions(int x, int y) => this.CalendarDimensions = new(x, y);
+
+  /// <summary>
+  /// The days the calendar shows: with <paramref name="visible"/> the first day of the first month page to the last day of
+  /// the last one; otherwise also the days of the neighbouring months the first and last pages show in their grids.
+  /// </summary>
+  /// <param name="visible">Whether to leave out the neighbouring months' days.</param>
+  public SelectionRange GetDisplayRange(bool visible) {
+    var first = _core.DisplayMonth;
+    var last = first.AddMonths(_core.MonthCount - 1);
+    return visible
+      ? new(first, last.AddMonths(1).AddDays(-1))
+      : new(CalendarCore.FirstGridDate(first, _core.FirstDayOfWeek), CalendarCore.FirstGridDate(last, _core.FirstDayOfWeek).AddDays(41));
+  }
+
+  /// <summary>What lies at a point of the calendar, as Windows Forms' <c>MonthCalendar.HitTest</c>.</summary>
+  /// <param name="point">The point, in client coordinates.</param>
+  public HitTestInfo HitTest(Point point) => this.HitTest(point.X, point.Y);
+
+  /// <inheritdoc cref="HitTest(Point)"/>
+  /// <param name="x">The x-coordinate, in client coordinates.</param>
+  /// <param name="y">The y-coordinate, in client coordinates.</param>
+  public HitTestInfo HitTest(int x, int y) {
+    var point = new Point(x, y);
+    if (x < 0 || y < 0 || x >= this.Width || y >= this.Height)
+      return new(point, HitArea.Nowhere, DateTime.MinValue);
+
+    var hit = _core.HitTest(this.Theme, this.Size, x, y, out var day, out _);
+    var first = _core.DisplayMonth;
+    var area = hit switch {
+      CalendarHit.PreviousMonth => HitArea.PrevMonthButton,
+      CalendarHit.NextMonth => HitArea.NextMonthButton,
+      CalendarHit.Title => HitArea.TitleBackground,
+      CalendarHit.Today => HitArea.TodayLink,
+      CalendarHit.DayOfWeek => HitArea.DayOfWeek,
+      CalendarHit.WeekNumber => HitArea.WeekNumbers,
+      CalendarHit.Day when day < first => HitArea.PrevMonthDate,
+      CalendarHit.Day when day >= first.AddMonths(_core.MonthCount) => HitArea.NextMonthDate,
+      CalendarHit.Day => HitArea.Date,
+      _ => HitArea.CalendarBackground,
+    };
+    var time = area switch {
+      HitArea.Date or HitArea.PrevMonthDate or HitArea.NextMonthDate or HitArea.WeekNumbers => day,
+      HitArea.TodayLink => _core.TodayDate,
+      _ => DateTime.MinValue,
+    };
+    return new(point, area, time);
+  }
+
+  /// <summary>What a point of a <see cref="MonthCalendar"/> lies on, as Windows Forms' <c>MonthCalendar.HitArea</c>.</summary>
+  public enum HitArea {
+    /// <summary>Outside the calendar.</summary>
+    Nowhere,
+
+    /// <summary>The title of a month page, around its caption.</summary>
+    TitleBackground,
+
+    /// <summary>The month name in a title; NativeForms' title is one drill-out button and reports <see cref="TitleBackground"/>.</summary>
+    TitleMonth,
+
+    /// <summary>The year in a title; NativeForms' title is one drill-out button and reports <see cref="TitleBackground"/>.</summary>
+    TitleYear,
+
+    /// <summary>The arrow that pages forward.</summary>
+    NextMonthButton,
+
+    /// <summary>The arrow that pages back.</summary>
+    PrevMonthButton,
+
+    /// <summary>The calendar, but no part of it: between the cells, or a drilled-out page.</summary>
+    CalendarBackground,
+
+    /// <summary>A day of a shown month.</summary>
+    Date,
+
+    /// <summary>A day of the month after the last page, shown in its grid.</summary>
+    NextMonthDate,
+
+    /// <summary>A day of the month before the first page, shown in its grid.</summary>
+    PrevMonthDate,
+
+    /// <summary>The weekday captions.</summary>
+    DayOfWeek,
+
+    /// <summary>The week-number column.</summary>
+    WeekNumbers,
+
+    /// <summary>The today row.</summary>
+    TodayLink,
+  }
+
+  /// <summary>What <see cref="HitTest(int, int)"/> found, as Windows Forms' <c>MonthCalendar.HitTestInfo</c>.</summary>
+  public sealed class HitTestInfo {
+    internal HitTestInfo(Point point, HitArea hitArea, DateTime time) {
+      this.Point = point;
+      this.HitArea = hitArea;
+      this.Time = time;
+    }
+
+    /// <summary>The point that was tested.</summary>
+    public Point Point { get; }
+
+    /// <summary>What the point lies on.</summary>
+    public HitArea HitArea { get; }
+
+    /// <summary>
+    /// The day at the point: the date of a day cell, the first day of a week-number row, today for the today row;
+    /// <see cref="DateTime.MinValue"/> elsewhere.
+    /// </summary>
+    public DateTime Time { get; }
   }
 
   /// <summary>Raised whenever the selected range changes, by gesture or assignment.</summary>

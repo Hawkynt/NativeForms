@@ -51,6 +51,39 @@ public class DateTimePicker : OwnerDrawnControl {
   /// <summary>The gap around the check box and before the text.</summary>
   private const int _Padding = 4;
 
+  /// <summary>The earliest date a picker takes, 1 January 1753, as Windows Forms' <c>DateTimePicker.MinimumDateTime</c>.</summary>
+  public static DateTime MinimumDateTime => CalendarCore.MinimumDate;
+
+  /// <summary>The latest date a picker takes, 31 December 9998, as Windows Forms' <c>DateTimePicker.MaximumDateTime</c>.</summary>
+  public static DateTime MaximumDateTime => CalendarCore.MaximumDate;
+
+  /// <summary>The earliest date a picker takes; the field Windows Forms keeps beside <see cref="MinimumDateTime"/>.</summary>
+  public static readonly DateTime MinDateTime = CalendarCore.MinimumDate;
+
+  /// <summary>The latest date a picker takes; the field Windows Forms keeps beside <see cref="MaximumDateTime"/>.</summary>
+  public static readonly DateTime MaxDateTime = CalendarCore.MaximumDate;
+
+  /// <summary>The system colour Windows Forms names as the drop-down calendar's default month background, the window colour.
+  /// NativeForms draws the calendar in the theme's colours until <see cref="CalendarMonthBackground"/> is set.</summary>
+  protected static readonly Color DefaultMonthBackColor = Color.FromKnownColor(KnownColor.Window);
+
+  /// <summary>The system colour Windows Forms names as the calendar title's default background, the active caption colour.</summary>
+  protected static readonly Color DefaultTitleBackColor = Color.FromKnownColor(KnownColor.ActiveCaption);
+
+  /// <summary>The system colour Windows Forms names as the calendar title's default text colour.</summary>
+  protected static readonly Color DefaultTitleForeColor = Color.FromKnownColor(KnownColor.ActiveCaptionText);
+
+  /// <summary>The system colour Windows Forms names as the default colour of the neighbouring months' days, the grey text colour.</summary>
+  protected static readonly Color DefaultTrailingForeColor = Color.FromKnownColor(KnownColor.GrayText);
+
+  /// <summary>The field frame around the text line: the same allowance as an up-down's field.</summary>
+  private const int _FieldChrome = 8;
+
+  /// <summary>The height of one line of the field's text plus its frame, measured through the backend; the current
+  /// height before realization.</summary>
+  public int PreferredHeight
+      => this.Backend is { } backend ? backend.MeasureText("Ag", this.Font).Height + _FieldChrome : this.Height;
+
   private DateTime _value = DateTime.Now;
   private DateTime _minDate = CalendarCore.MinimumDate;
   private DateTime _maxDate = CalendarCore.MaximumDate;

@@ -26,6 +26,7 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "Control", "Invoke", "Invoke(Delegate, params object[])", "the generic overload, each argument cast to its parameter's type"),
     (Forms + "Control", "BeginInvoke", "BeginInvoke(Delegate, params object[])", "the generic overload, each argument cast to its parameter's type"),
     (Forms + "Control", "CreateGraphics", null, "the compatibility package's `Graphics` around the control's `ControlGraphics`"),
+    (Forms + "Day", "Default", null, "the culture's first day of the week, `CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek`"),
     (Forms + "KeyEventArgs", "Modifiers", null, "the modifier bits of `KeyData`"),
     (Forms + "KeyEventArgs", "KeyValue", null, "`(int)KeyCode`"),
     (Forms + "WebBrowserNavigatedEventArgs", "Url", null, "a `Uri` of the address `WebView` passes"),
@@ -213,6 +214,8 @@ internal static partial class WinFormsApiCoverage {
       return accessible;
     if (name is Forms + "UpDownEventArgs" or Forms + "UpDownEventHandler")
       return "no public WinForms member raises or takes it: the arguments of the up-down's internal button event; a derived spinner overrides UpButton and DownButton";
+    if (name is Forms + "DateBoldEventArgs" or Forms + "DateBoldEventHandler")
+      return "no public WinForms member raises or takes it: the arguments of the month calendar's internal bolding request; set BoldedDates, AnnuallyBoldedDates and MonthlyBoldedDates";
 
     return null;
   }
