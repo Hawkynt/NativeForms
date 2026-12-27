@@ -281,6 +281,39 @@ internal sealed class WinFormsDrawingConversionTests {
     });
   }
 
+  private const string Framed = """
+    using System.Drawing;
+    using System.Windows.Forms;
+    namespace Store;
+    public partial class Sketch : Form {
+      public void Framed(object sender, PaintEventArgs e) {
+        using (var frame = new Region(new Rectangle(0, 0, 30, 30))) {
+          frame.Exclude(new Rectangle(5, 5, 20, 20));
+          e.Graphics.FillRegion(Brushes.Red, frame);
+          e.Graphics.Clip = frame;
+        }
+      }
+    }
+    """;
+
+  [Test]
+  public void Given_ARegionWithARectangleExcluded_Then_ItConvertsFillsTheFrameAndClipsWithTheHole() {
+    var result = Convert(Framed, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    var surface = new Recording();
+
+    form.GetType().GetMethod("Framed")!.Invoke(form, [form, new PaintEventArgs(surface, new(0, 0, 200, 100))]);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.WinForms.Drawing.Region("), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(surface.Calls.Count(c => c.StartsWith("fill ", StringComparison.Ordinal)), Is.EqualTo(4), string.Join("\n", surface.Calls));
+    });
+  }
+
   private const string Created = """
     using System.Drawing;
     using System.Windows.Forms;

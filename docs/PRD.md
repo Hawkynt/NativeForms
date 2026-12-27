@@ -4031,6 +4031,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       constructors of `Font` with a unit keep family, size and style. `GetCellAscent`, `GetCellDescent`, `Families`
       and `GetFamilies` stay unsupported until the backends report face metrics and installed families
       (`WinFormsFontCompatTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+ regions combined exactly in the compatibility package (#768, `Region`): a set of disjoint rectangles
+      (a path's region is its box, an infinite one GDI+'s huge square) that `Intersect`, `Union`, `Exclude`, `Xor`
+      and `Complement` combine exactly, by rectangle, path or region; `Translate`, `Transform` (each rectangle's box
+      under a rotation), `GetRegionScans`, `GetBounds` and `IsVisible` read the set. `SetClip` with a region clips to
+      its bounds less the gaps between its rectangles (cut out as holes), cuts each rectangle out for `Exclude`;
+      `Graphics.Clip` reads back with the holes; `FillRegion` fills each rectangle (`WinFormsRegionTests`,
+      `WinFormsDrawingConversionTests`).
 - [x] Custom dash patterns in the compatibility package (#768): `Pen.DashPattern` (setting it makes the style
       `DashStyle.Custom`, the toolkit's value for a pattern the caller cuts itself; reading it gives a copy, a
       predefined style's lengths, or nothing for a solid pen), `DashOffset` and `DashCap` (kept; dashes end flat).
