@@ -214,7 +214,7 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStrip", "LayoutSettings")).Issue, Is.EqualTo(770), "a strip's layout settings wait for LayoutSettings");
       Assert.That(RowOf(Api, Forms + "ToolStripItemTextRenderEventArgs", "TextFormat").Status, Is.EqualTo(Status.Mapped), "TextFormatFlags is in the core");
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripTextBox", "GetLineFromCharIndex(int)")).Issue, Is.EqualTo(766), "the text box's character queries go with text editing");
-      Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripTextBox", "AutoCompleteCustomSource (set)")).Issue, Is.EqualTo(766), "the setter forwards to the text box's");
+      Assert.That(Api.Single(t => t.Type == Forms + "ToolStripTextBox").Members.Where(m => m.Id == "AutoCompleteCustomSource (set)"), Is.Empty, "the setter forwards to the text box's");
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripRenderer", "CreateDisabledImage(Image)")).Issue, Is.EqualTo(761), "the rest of the type stays");
       Assert.That(Groups.Select(g => g.Issue), Is.Unique, "one group per issue");
       Assert.That(Api.SelectMany(t => t.Members.Prepend(t.Self)).Select(r => r.Key), Is.Unique, "every row has a key of its own");

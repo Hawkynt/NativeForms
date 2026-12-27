@@ -261,6 +261,22 @@ internal sealed class ToolStripHostedItemTests {
   }
 
   [Test]
+  public void A_text_box_items_completion_source_can_be_assigned_and_is_shared_with_its_box() {
+    var item = new ToolStripTextBox { AutoCompleteMode = AutoCompleteMode.Suggest, AutoCompleteSource = AutoCompleteSource.CustomSource };
+    var source = new AutoCompleteStringCollection { "alpha", "beta" };
+
+    item.AutoCompleteCustomSource = source;
+    var assigned = item.AutoCompleteCustomSource;
+    item.AutoCompleteCustomSource = null;
+
+    Assert.Multiple(() => {
+      Assert.That(assigned, Is.SameAs(source));
+      Assert.That(item.TextBox.AutoCompleteCustomSource, Is.Not.SameAs(source).And.Empty, "null leaves an empty collection, as on the box");
+      Assert.That(item.AutoCompleteCustomSource, Is.SameAs(item.TextBox.AutoCompleteCustomSource));
+    });
+  }
+
+  [Test]
   public void Text_box_item_change_events_are_the_hosted_box_events() {
     var item = new ToolStripTextBox();
     var raised = new List<string>();

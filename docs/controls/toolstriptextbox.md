@@ -25,7 +25,7 @@ strip.Items.Add(search);
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `AcceptsReturn` / `AcceptsTab` | `bool` | `false` | Whether the box keeps Enter (multiline) or Tab. |
-| `AutoCompleteMode`, `AutoCompleteSource`, `AutoCompleteCustomSource` | | `None`, `None`, empty | Completion while typing, as on [`TextBox`](textbox.md). |
+| `AutoCompleteMode`, `AutoCompleteSource`, `AutoCompleteCustomSource` | | `None`, `None`, empty | Completion while typing, as on [`TextBox`](textbox.md); assigning a custom source shares it with the box. |
 | `BorderStyle` | `BorderStyle` | `Fixed3D` | `None` drops the editor's frame. |
 | `CharacterCasing` | `CharacterCasing` | `Normal` | Forces upper or lower case. |
 | `HideSelection` | `bool` | `true` | Whether an unfocused box hides its selection. |
