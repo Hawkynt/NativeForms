@@ -188,10 +188,12 @@ internal sealed class WinFormsRuntimeApiTests {
           var list = new ListView();
           list.Items.Add("docs", "Documents", 0);
           list.Columns.Add("size", "Size");
-          label.Text = list.Items["docs"].Text + list.Columns["size"].Width + list.Items[0].Text;
+          list.Groups.Add("work", "Work");
+          label.Text = list.Items["docs"].Text + list.Columns["size"].Width + list.Items[0].Text + list.Groups["work"].Header;
       """);
     Assert.Multiple(() => {
       Assert.That(code, Does.Contain("list.Items.ItemByKey(\"docs\").Text").And.Contain("list.Columns.ColumnByKey(\"size\").Width"), code);
+      Assert.That(code, Does.Contain("list.Groups.GroupByKey(\"work\").Header"), code);
       Assert.That(code, Does.Contain("list.Items[0].Text"), code);
     });
   }

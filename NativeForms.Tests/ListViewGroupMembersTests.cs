@@ -37,6 +37,19 @@ internal sealed class ListViewGroupMembersTests {
   }
 
   [Test]
+  public void Given_keyed_groups_Then_GroupByKey_finds_the_first_with_the_name_case_sensitively() {
+    var list = new ListView();
+    var work = list.Groups.Add("work", "Work");
+    list.Groups.Add("work", "Second");
+    Assert.Multiple(() => {
+      Assert.That(list.Groups.GroupByKey("work"), Is.SameAs(work));
+      Assert.That(list.Groups.GroupByKey("Work"), Is.Null, "WinForms compares the key with its case");
+      Assert.That(list.Groups.GroupByKey(null), Is.Null);
+      Assert.That(list.Groups.GroupByKey("home"), Is.Null);
+    });
+  }
+
+  [Test]
   public void Given_an_alignment_with_a_row_Then_only_its_column_is_kept() {
     var group = new ListViewGroup { HeaderAlignment = ContentAlignment.BottomCenter, FooterAlignment = ContentAlignment.TopRight };
     Assert.Multiple(() => {
