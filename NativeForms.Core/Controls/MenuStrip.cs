@@ -345,6 +345,7 @@ public partial class MenuStrip : ToolStripBase {
       text.TextFont = theme.DefaultFont;
       text.TextColor = !item.Enabled ? theme.DisabledText : active ? theme.SelectionText : theme.ControlText;
       text.TextDirection = ToolStripTextDirection.Horizontal;
+      text.TextFormat = TextFormatFlags.VerticalCenter | TextFormatFlags.Left;
       text.TextRectangle = new(x + ItemPadding, 0, width - (2 * ItemPadding), this.Height);
       renderer.DrawItemText(text);
       x += width;

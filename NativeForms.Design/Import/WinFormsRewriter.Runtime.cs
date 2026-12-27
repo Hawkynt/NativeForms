@@ -117,14 +117,15 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
-  /// A GDI+ <c>Graphics</c> handed to a list's or tree's draw or measure arguments in converted drawing code, as the
-  /// surface of the package's Graphics, and a handler's <c>e.Graphics</c> as it is: the toolkit's arguments paint on
-  /// an <c>IGraphics</c> (#765). <see langword="null"/>
+  /// A GDI+ <c>Graphics</c> handed to a list's or tree's draw or measure arguments, or to a strip renderer's arguments,
+  /// in converted drawing code, as the surface of the package's Graphics, and a handler's <c>e.Graphics</c> as it is:
+  /// the toolkit's arguments paint on an <c>IGraphics</c> (#765, #770). <see langword="null"/>
   /// for any other creation, and outside drawing code, where <c>e.Graphics</c> already is the surface.
   /// </summary>
   private ObjectCreationExpressionSyntax? SurfaceArguments(ObjectCreationExpressionSyntax node, ObjectCreationExpressionSyntax result, string? source) {
-    if (!_drawing || source is not (Forms + ".DrawItemEventArgs" or Forms + ".MeasureItemEventArgs" or Forms + ".DrawListViewItemEventArgs"
-          or Forms + ".DrawListViewSubItemEventArgs" or Forms + ".DrawListViewColumnHeaderEventArgs" or Forms + ".DrawTreeNodeEventArgs")
+    if (!_drawing || source is null || !(source is Forms + ".DrawItemEventArgs" or Forms + ".MeasureItemEventArgs" or Forms + ".DrawListViewItemEventArgs"
+          or Forms + ".DrawListViewSubItemEventArgs" or Forms + ".DrawListViewColumnHeaderEventArgs" or Forms + ".DrawTreeNodeEventArgs"
+          || IsStripRenderArguments(source))
         || node.ArgumentList is not { } original || result.ArgumentList is not { } visited || original.Arguments.Count != visited.Arguments.Count)
       return null;
 
@@ -138,6 +139,10 @@ internal sealed partial class WinFormsRewriter {
     }
     return result.WithArgumentList(visited.WithArguments(arguments));
   }
+
+  /// <summary>Whether <paramref name="type"/> is one of the arguments a strip renderer paints from (<c>ToolStripItemTextRenderEventArgs</c>, …).</summary>
+  private static bool IsStripRenderArguments(string type)
+    => type.StartsWith(Forms + ".ToolStrip", StringComparison.Ordinal) && type.EndsWith("RenderEventArgs", StringComparison.Ordinal);
 
   /// <summary>
   /// The toolkit surface of a GDI+ <c>Graphics</c> argument in converted drawing code: a handler's own

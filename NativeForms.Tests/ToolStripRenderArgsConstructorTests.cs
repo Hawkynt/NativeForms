@@ -79,6 +79,70 @@ internal sealed class ToolStripRenderArgsConstructorTests {
     });
   }
 
+  [TestCase(ContentAlignment.TopLeft, TextFormatFlags.Top | TextFormatFlags.Left)]
+  [TestCase(ContentAlignment.MiddleLeft, TextFormatFlags.VerticalCenter | TextFormatFlags.Left)]
+  [TestCase(ContentAlignment.MiddleCenter, TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter)]
+  [TestCase(ContentAlignment.BottomRight, TextFormatFlags.Bottom | TextFormatFlags.Right)]
+  [TestCase(ContentAlignment.TopCenter, TextFormatFlags.Top | TextFormatFlags.HorizontalCenter)]
+  public void Text_arguments_built_from_an_alignment_carry_it_as_their_text_format(ContentAlignment alignment, TextFormatFlags expected) {
+    var button = new ToolStripButton("Go");
+    var (_, g) = Realized(button);
+
+    var text = new ToolStripItemTextRenderEventArgs(g, button, "Go", new(1, 1, 30, 20), Color.Blue, null, alignment);
+
+    Assert.That(text.TextFormat, Is.EqualTo(expected));
+  }
+
+  [Test]
+  public void Text_arguments_built_from_text_format_flags_carry_them() {
+    var button = new ToolStripButton("Go");
+    var (_, g) = Realized(button);
+    var font = new Font("Serif", 11);
+
+    var text = new ToolStripItemTextRenderEventArgs(g, button, "Go", new(1, 1, 30, 20), Color.Blue, font, TextFormatFlags.Right | TextFormatFlags.Bottom | TextFormatFlags.EndEllipsis);
+
+    Assert.Multiple(() => {
+      Assert.That(text.TextFormat, Is.EqualTo(TextFormatFlags.Right | TextFormatFlags.Bottom | TextFormatFlags.EndEllipsis));
+      Assert.That((text.Text, text.TextRectangle, text.TextColor, text.TextFont), Is.EqualTo(("Go", new Rectangle(1, 1, 30, 20), Color.Blue, font)));
+      Assert.That(text.TextDirection, Is.EqualTo(ToolStripTextDirection.Horizontal));
+    });
+  }
+
+  [Test]
+  public void A_renderer_places_a_caption_it_was_handed_as_its_text_format_says() {
+    var button = new ToolStripButton("Go");
+    var (_, g) = Realized(button);
+    g.Operations.Clear();
+
+    new PlainRenderer().DrawItemText(new ToolStripItemTextRenderEventArgs(g, button, "Other", new(1, 1, 80, 20), Color.Blue, null, TextFormatFlags.Right | TextFormatFlags.Bottom));
+
+    Assert.That(g.Operations, Has.Some.Contains("text \"Other\"").And.Contains(nameof(ContentAlignment.BottomRight)));
+  }
+
+  [Test]
+  public void The_strip_hands_its_renderer_the_item_alignment_as_the_text_format() {
+    var renderer = new FormatRecordingRenderer();
+    var button = new ToolStripButton("go") { DisplayStyle = ToolStripItemDisplayStyle.Text, TextAlign = ContentAlignment.BottomRight };
+    var strip = new ToolStrip { Bounds = new(0, 0, 300, 25), Renderer = renderer };
+    strip.Items.Add(button);
+    var form = new Form { Bounds = new(0, 0, 400, 300) };
+    form.Controls.Add(strip);
+    form.RealizeWindow(new HeadlessBackend());
+
+    ((HeadlessCanvasPeer)strip.Peer!).RaisePaint();
+
+    Assert.That(renderer.Seen, Is.EqualTo(TextFormatFlags.Bottom | TextFormatFlags.Right));
+  }
+
+  private sealed class FormatRecordingRenderer : ToolStripRenderer {
+    public TextFormatFlags? Seen;
+
+    protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
+      this.Seen = e.TextFormat;
+      base.OnRenderItemText(e);
+    }
+  }
+
   private sealed class PlainRenderer : ToolStripRenderer;
 
   private sealed class ShoutingRenderer : ToolStripRenderer {

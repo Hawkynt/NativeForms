@@ -212,7 +212,7 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripRenderer", "DrawToolStripPanelBackground(ToolStripPanelRenderEventArgs)")).Issue, Is.EqualTo(349), "a panel member waits for the panels");
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripManager", "SaveSettings(Form)")).Issue, Is.EqualTo(349));
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStrip", "LayoutSettings")).Issue, Is.EqualTo(770), "a strip's layout settings wait for LayoutSettings");
-      Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripItemTextRenderEventArgs", "TextFormat")).Issue, Is.EqualTo(770), "TextFormat waits for TextFormatFlags in the core");
+      Assert.That(RowOf(Api, Forms + "ToolStripItemTextRenderEventArgs", "TextFormat").Status, Is.EqualTo(Status.Mapped), "TextFormatFlags is in the core");
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripTextBox", "GetLineFromCharIndex(int)")).Issue, Is.EqualTo(766), "the text box's character queries go with text editing");
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripTextBox", "AutoCompleteCustomSource (set)")).Issue, Is.EqualTo(766), "the setter forwards to the text box's");
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripRenderer", "CreateDisabledImage(Image)")).Issue, Is.EqualTo(761), "the rest of the type stays");

@@ -147,6 +147,9 @@ A `ToolStripRenderer` paints a strip part by part through the WinForms pairs: th
 Code that drives a renderer itself builds them with the public constructors —
 `new ToolStripRenderEventArgs(g, strip)`, `new ToolStripItemRenderEventArgs(g, item)`, the text, image,
 separator, arrow and grip ones — which fill the theme, slot and state from the strip or item.
+The text arguments carry WinForms' `TextFormatFlags` as `TextFormat`: the strip fills it from the item's `TextAlign`,
+the constructor takes either an alignment or the flags, and the stock renderers place a caption other than the item's
+own by it (`EndEllipsis` and the other ellipsis flags trim it).
 `ToolStripProfessionalRenderer` is the toolkit look and `ToolStripSystemRenderer` a bevelled one; both
 take their colours from the theme.
 `ToolStripRenderer.CreateDisabledImage(image)` hands out the greyed copy a disabled item shows: the image's own

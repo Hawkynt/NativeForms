@@ -181,7 +181,8 @@ public abstract partial class ToolStripRenderer {
     if (e.Item is { } item && ReferenceEquals(item.DisplayText, e.Text))
       PaintMnemonicText(e.Graphics, e.TextFont, e.TextColor, item, e.TextRectangle);
     else
-      e.Graphics.DrawText(e.Text, e.TextFont, e.TextColor, e.TextRectangle, ContentAlignment.MiddleLeft);
+      e.Graphics.DrawText(e.Text, e.TextFont, e.TextColor, e.TextRectangle, ToolStripItemTextRenderEventArgs.ToAlignment(e.TextFormat),
+          (e.TextFormat & (TextFormatFlags.EndEllipsis | TextFormatFlags.WordEllipsis | TextFormatFlags.PathEllipsis)) != 0 ? TextTrimming.Ellipsis : TextTrimming.None);
   }
 
   /// <summary>Draws a separator as a line in the border colour across the middle of its slot.</summary>

@@ -223,6 +223,22 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void Strip_caption_arguments_keep_their_text_format_flags_and_take_the_surface() {
+    var code = Converts("""
+          label.Text = "";
+      """, """
+          ToolStripItemTextRenderEventArgs Caption(ToolStripItemTextRenderEventArgs e) {
+            e.TextFormat |= TextFormatFlags.EndEllipsis;
+            return new ToolStripItemTextRenderEventArgs(e.Graphics, e.Item, e.Text, e.TextRectangle, e.TextColor, e.TextFont, TextFormatFlags.Right);
+          }
+      """);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("e.TextFormat |= global::Hawkynt.NativeForms.Drawing.TextFormatFlags.EndEllipsis;"), code);
+      Assert.That(code, Does.Contain("new ToolStripItemTextRenderEventArgs(e.Graphics, e.Item, e.Text, e.TextRectangle, e.TextColor, e.TextFont, global::Hawkynt.NativeForms.Drawing.TextFormatFlags.Right)"), code);
+    });
+  }
+
+  [Test]
   public void Image_list_drawing_in_drawing_code_takes_the_surface() {
     var code = Converts("""
           label.Text = "";
