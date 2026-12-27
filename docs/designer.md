@@ -2261,8 +2261,7 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   override becomes one of `OnItemClicked`. In code `Style` reads the item's kind back and switches a button
   between `PushButton` and `ToggleButton`; `Appearance`, `TextAlign` and `ButtonSize` come from the
   compatibility package, with the `ToolBarAppearance`, `ToolBarTextAlign` and `ToolBarButtonStyle` enums (#762).
-  The bar's `BorderStyle` and an `OnButtonDropDown` override stay under `#if WINFORMS_ORIGINAL` with a report
-  entry.
+  The bar's `BorderStyle` stays, and an `OnButtonDropDown` override becomes one of `OnItemDropDownOpening`.
 - **`StatusBar` and `StatusBarPanel`** become a `StatusStrip` docked at the bottom with
   `ToolStripStatusLabel`s. `AutoSize = Spring` sets `Spring`. The default sunken border and `Raised` become a
   border on all sides. With `ShowPanels = false` (the default) the bar's `Text`, in the designer and in code,

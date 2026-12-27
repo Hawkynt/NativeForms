@@ -4913,8 +4913,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       item-clicked arguments and an `OnButtonClick` override one of `OnItemClicked`; `AutoSizeChanged` maps, and
       `Appearance`, `TextAlign`, `ButtonSize` and the `ToolBarAppearance`/`ToolBarTextAlign`/`ToolBarButtonStyle`
       enums come from the compatibility package (`ToolBarCompat`). The code compiles with nothing under
-      `#if WINFORMS_ORIGINAL` and behaves (`WinFormsLegacyTests.ToolBar`); the bar's `BorderStyle` and an
-      `OnButtonDropDown` override need toolkit capabilities and stay reported.
+      `#if WINFORMS_ORIGINAL` and behaves (`WinFormsLegacyTests.ToolBar`).
+- [x] Tool strip border and drop-down hook (#762): `ToolStrip.BorderStyle` (`FixedSingle` a line, `Fixed3D` a sunken
+      two-pixel edge; items, grip and overflow button keep inside, an auto-sized bar grows by it; kept with the
+      strip settings) and `ToolStrip.ItemDropDownOpening`/`OnItemDropDownOpening` before a button's drop-down opens.
+      The removed `ToolBar.BorderStyle` and an `OnButtonDropDown` override convert onto them
+      (`ToolStripBorderTests`, `WinFormsLegacyTests.ToolBarBorder`).
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus
