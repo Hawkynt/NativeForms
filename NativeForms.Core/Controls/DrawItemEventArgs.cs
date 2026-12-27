@@ -12,10 +12,30 @@ namespace Hawkynt.NativeForms;
 /// drawing allocates nothing per frame; a handler must not keep it beyond the call. The drawing
 /// surface is clipped to <see cref="Bounds"/> while the handler runs.
 /// </remarks>
-public sealed class DrawItemEventArgs : EventArgs {
+public class DrawItemEventArgs : EventArgs, IDisposable {
   private ITheme _theme = null!;
 
   internal DrawItemEventArgs() { }
+
+  /// <summary>
+  /// The arguments of a row painted by hand, as WinForms: in the theme's text colour on the list background, or in
+  /// the selection colours while <paramref name="state"/> has <see cref="DrawItemState.Selected"/>.
+  /// </summary>
+  public DrawItemEventArgs(IGraphics graphics, Font? font, Rectangle rect, int index, DrawItemState state)
+    : this(graphics, font, rect, index, state, CurrentTheme.ControlText, CurrentTheme.FieldBackground) { }
+
+  /// <summary>
+  /// The arguments of a row painted by hand in <paramref name="foreColor"/> on <paramref name="backColor"/>, as
+  /// WinForms: a selected row (<see cref="DrawItemState.Selected"/>) is in the theme's selection colours instead.
+  /// <paramref name="font"/> <see langword="null"/> is <see cref="Control.DefaultFont"/>.
+  /// </summary>
+  public DrawItemEventArgs(IGraphics graphics, Font? font, Rectangle rect, int index, DrawItemState state, Color foreColor, Color backColor) {
+    var theme = CurrentTheme;
+    var selected = (state & DrawItemState.Selected) != 0;
+    this.Reset(graphics, theme, index, rect, state, font ?? Control.DefaultFont, selected ? theme.SelectionText : foreColor, selected ? theme.SelectionBackground : backColor);
+  }
+
+  private static ITheme CurrentTheme => Application.Theme ?? Application.SystemTheme;
 
   /// <summary>The surface to paint on.</summary>
   public IGraphics Graphics { get; private set; } = null!;
@@ -39,11 +59,11 @@ public sealed class DrawItemEventArgs : EventArgs {
   public Color BackColor { get; private set; }
 
   /// <summary>Fills <see cref="Bounds"/> with <see cref="BackColor"/>.</summary>
-  public void DrawBackground() => this.Graphics.FillRectangle(this.BackColor, this.Bounds);
+  public virtual void DrawBackground() => this.Graphics.FillRectangle(this.BackColor, this.Bounds);
 
   /// <summary>Draws the theme's focus ring inside <see cref="Bounds"/> when the row has the focus
   /// (<see cref="DrawItemState.Focus"/> without <see cref="DrawItemState.NoFocusRect"/>).</summary>
-  public void DrawFocusRectangle() {
+  public virtual void DrawFocusRectangle() {
     if ((this.State & (DrawItemState.Focus | DrawItemState.NoFocusRect)) != DrawItemState.Focus)
       return;
 
@@ -67,6 +87,15 @@ public sealed class DrawItemEventArgs : EventArgs {
 
   /// <summary>Lets go of the surface once the paint is over.</summary>
   internal void Release() => this.Graphics = null!;
+
+  /// <summary>Ends the arguments' use, as WinForms; the surface is the caller's and stays open.</summary>
+  public void Dispose() {
+    this.Dispose(true);
+    GC.SuppressFinalize(this);
+  }
+
+  /// <summary>Releases what a derived class holds; the arguments themselves own nothing, not even <see cref="Graphics"/>.</summary>
+  protected virtual void Dispose(bool disposing) { }
 }
 
 /// <summary>
@@ -80,6 +109,12 @@ public sealed class DrawItemEventArgs : EventArgs {
 /// </remarks>
 public sealed class MeasureItemEventArgs : EventArgs {
   internal MeasureItemEventArgs() { }
+
+  /// <summary>The arguments of measuring the item at <paramref name="index"/> by hand, as WinForms: no height or width yet.</summary>
+  public MeasureItemEventArgs(IGraphics graphics, int index) : this(graphics, index, 0) { }
+
+  /// <summary>The arguments of measuring the item at <paramref name="index"/> by hand, starting at <paramref name="itemHeight"/>, as WinForms.</summary>
+  public MeasureItemEventArgs(IGraphics graphics, int index, int itemHeight) => this.Reset(graphics, index, itemHeight, 0);
 
   /// <summary>The surface the item will be painted on, for measuring text.</summary>
   public IGraphics Graphics { get; private set; } = null!;

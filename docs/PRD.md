@@ -1079,7 +1079,8 @@ strategy (may differ per platform; note exceptions inline).
 - [x] List-control appearance and owner drawing (#446) — `DrawMode` (`OwnerDrawFixed`/`OwnerDrawVariable`)
       with `DrawItem`/`MeasureItem` over `IGraphics`-based `DrawItemEventArgs`/`MeasureItemEventArgs`
       (bounds, index, `DrawItemState`, font, colours, `DrawBackground`, `DrawFocusRectangle`; args reused,
-      no per-paint allocation), `ItemHeight`; `ListBox` `MultiColumn`/`ColumnWidth` (columns flow and scroll
+      no per-paint allocation; public WinForms constructors for a subclass's own args, `Dispose`, drawing code's GDI+
+      `Graphics` handed in as its surface — #765, `DrawMeasureItemEventArgsTests`), `ItemHeight`; `ListBox` `MultiColumn`/`ColumnWidth` (columns flow and scroll
       sideways), `HorizontalExtent`/`HorizontalScrollbar`, `IntegralHeight`, `ScrollAlwaysVisible`,
       `UseTabStops`, `BorderStyle`, `Sorted` (culture order, selection follows); `CheckedListBox.ThreeDCheckBoxes`;
       `ComboBox` `DropDownHeight`/`DropDownWidth`, `IntegralHeight`, `MaxLength`, `FlatStyle`, `Sorted`,

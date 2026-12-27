@@ -197,6 +197,30 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void Draw_and_measure_arguments_made_in_drawing_code_take_the_surface() {
+    var code = Converts("""
+          label.Text = "";
+      """, """
+          void Row(object sender, DrawItemEventArgs e) {
+            e.Graphics.FillRectangle(Brushes.Beige, e.Bounds);
+            using (var framed = new DrawItemEventArgs(e.Graphics, e.Font, e.Bounds, e.Index, e.State, Color.Navy, Color.Beige))
+              framed.DrawFocusRectangle();
+          }
+          void Height(object sender, MeasureItemEventArgs e) {
+            var g = e.Graphics;
+            g.DrawLine(Pens.Gray, 0, 0, 1, 1);
+            e.ItemHeight = new MeasureItemEventArgs(g, e.Index, 24).ItemHeight;
+          }
+          DrawItemEventArgs Plain(DrawItemEventArgs e) => new DrawItemEventArgs(e.Graphics, e.Font, e.Bounds, e.Index, DrawItemState.None);
+      """);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("new DrawItemEventArgs(e.Graphics, e.Font, e.Bounds, e.Index, e.State, Color.Navy, Color.Beige)"), code);
+      Assert.That(code, Does.Contain("new MeasureItemEventArgs(g.Surface, e.Index, 24)"), code);
+      Assert.That(code, Does.Contain("=> new DrawItemEventArgs(e.Graphics, e.Font, e.Bounds, e.Index,"), "a handler's e.Graphics is the surface");
+    });
+  }
+
+  [Test]
   public void Program_startup_converts_unguarded() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Program.cs"] = """

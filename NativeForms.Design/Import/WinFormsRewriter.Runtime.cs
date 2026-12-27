@@ -98,6 +98,39 @@ internal sealed partial class WinFormsRewriter {
     return ((ObjectCreationExpressionSyntax)ParseExpression($"new {result.Type}({arguments[0]}) {{ {string.Join(", ", set)} }}")).WithTriviaFrom(node);
   }
 
+  /// <summary>
+  /// A GDI+ <c>Graphics</c> handed to a list's or tree's draw or measure arguments in converted drawing code, as the
+  /// surface of the package's Graphics, and a handler's <c>e.Graphics</c> as it is: the toolkit's arguments paint on
+  /// an <c>IGraphics</c> (#765). <see langword="null"/>
+  /// for any other creation, and outside drawing code, where <c>e.Graphics</c> already is the surface.
+  /// </summary>
+  private ObjectCreationExpressionSyntax? SurfaceArguments(ObjectCreationExpressionSyntax node, ObjectCreationExpressionSyntax result, string? source) {
+    if (!_drawing || source is not (Forms + ".DrawItemEventArgs" or Forms + ".MeasureItemEventArgs" or Forms + ".DrawListViewItemEventArgs"
+          or Forms + ".DrawListViewSubItemEventArgs" or Forms + ".DrawListViewColumnHeaderEventArgs" or Forms + ".DrawTreeNodeEventArgs")
+        || node.ArgumentList is not { } original || result.ArgumentList is not { } visited || original.Arguments.Count != visited.Arguments.Count)
+      return null;
+
+    var arguments = visited.Arguments;
+    for (var i = 0; i < arguments.Count; ++i) {
+      var graphics = original.Arguments[i].Expression;
+      if (model.GetTypeInfo(graphics).Type?.ToDisplayString() != DrawingGraphics)
+        continue;
+
+      // A handler's own e.Graphics already is the toolkit's surface: hand it on as it is.
+      var surface = graphics is MemberAccessExpressionSyntax access && IsSurface(model, access)
+        ? ((ExpressionSyntax)base.VisitMemberAccessExpression(access)!).WithTriviaFrom(arguments[i].Expression)
+        : Surface(arguments[i].Expression);
+      arguments = arguments.Replace(arguments[i], arguments[i].WithExpression(surface));
+    }
+    return result.WithArgumentList(visited.WithArguments(arguments));
+
+    static ExpressionSyntax Surface(ExpressionSyntax graphics) {
+      var receiver = graphics.WithoutTrivia();
+      var text = receiver is IdentifierNameSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax ? $"{receiver}" : $"({receiver})";
+      return ParseExpression(text + ".Surface").WithTriviaFrom(graphics);
+    }
+  }
+
   // ControlStyles the toolkit's canvas always has: it paints through OnPaint, double-buffered, and repaints when resized.
   private const int CanvasStyles = 0x2 /* UserPaint */ | 0x10 /* ResizeRedraw */ | 0x2000 /* AllPaintingInWmPaint */
     | 0x10000 /* DoubleBuffer */ | 0x20000 /* OptimizedDoubleBuffer */;

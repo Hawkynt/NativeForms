@@ -287,6 +287,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return binding;
     if (source == Forms + ".ListViewItem" && this.ListViewItemCreation(node, result) is { } listViewItem)
       return listViewItem;
+    if (this.SurfaceArguments(node, result, source) is { } surfaced)
+      return surfaced;
     if (this.GridKind(node.Type) is { } kind && node.ArgumentList?.Arguments.Count is null or 0) {
       this.Record(node, node.Type.ToString(), $"Use a {kind} column. It shows its cell of an unbound row; set its selector to read a bound model.");
       var init = result.Initializer ?? InitializerExpression(SyntaxKind.ObjectInitializerExpression);
