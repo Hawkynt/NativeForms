@@ -41,8 +41,14 @@ public sealed partial class GdiPlusMapping {
   /// <summary>Why digit substitution has no counterpart.</summary>
   internal const string NoDigitSubstitution = "Digits are shaped by the platform's text engine for the user's locale; there is no per-string substitution to set.";
 
+  /// <summary>Why the GDI+ type converters have no counterpart.</summary>
+  internal const string NoTypeConverters = "A TypeDescriptor converter serves reflection-based property grids and designer serialization; NativeForms uses no reflection, and its designer and importer convert fonts, icons and images themselves.";
+
+  /// <summary>Why <c>StringUnit</c> has no counterpart.</summary>
+  internal const string NoStringUnit = "No public member takes a StringUnit: text is measured and drawn in pixels.";
+
   /// <summary>The notes of members and types that are out of scope for good, not merely unsupported yet.</summary>
-  internal static readonly HashSet<string> OutOfScopeNotes = [Win32Handles, NoCmyk, NoPalettes, NoMetafiles, NoScreen, NoFontCollections, NoDeviceContext, NoDesignerChrome, NoExecutableIcons, NoDigitSubstitution];
+  internal static readonly HashSet<string> OutOfScopeNotes = [Win32Handles, NoCmyk, NoPalettes, NoMetafiles, NoScreen, NoFontCollections, NoDeviceContext, NoDesignerChrome, NoExecutableIcons, NoDigitSubstitution, NoTypeConverters, NoStringUnit];
 
   private static GdiPlusMemberMap No(string member, string area, string note) => new(member, WinFormsTier.Unsupported, area, note);
 
@@ -662,6 +668,48 @@ public sealed partial class GdiPlusMapping {
     },
     new("System.Drawing.Imaging.CachedBitmap", null, "images") {
       Note = NoDeviceContext,
+    },
+    new("System.Drawing.FontConverter", null, "text") {
+      Note = NoTypeConverters,
+    },
+    new("System.Drawing.FontConverter.FontNameConverter", null, "text") {
+      Note = NoTypeConverters,
+    },
+    new("System.Drawing.FontConverter.FontUnitConverter", null, "text") {
+      Note = NoTypeConverters,
+    },
+    new("System.Drawing.IconConverter", null, "images") {
+      Note = NoTypeConverters,
+    },
+    new("System.Drawing.ImageConverter", null, "images") {
+      Note = NoTypeConverters,
+    },
+    new("System.Drawing.ImageFormatConverter", null, "images") {
+      Note = NoTypeConverters,
+    },
+    new("System.Drawing.Graphics.EnumerateMetafileProc", null, "images") {
+      Note = NoMetafiles,
+    },
+    new("System.Drawing.Imaging.MetafileType", null, "images") {
+      Note = NoMetafiles,
+    },
+    new("System.Drawing.StringDigitSubstitute", null, "text") {
+      Note = NoDigitSubstitution,
+    },
+    new("System.Drawing.StringUnit", null, "text") {
+      Note = NoStringUnit,
+    },
+    new("System.Drawing.Imaging.ColorPalette", null, "images") {
+      Note = NoPalettes,
+    },
+    new("System.Drawing.Imaging.PaletteFlags", null, "images") {
+      Note = NoPalettes,
+    },
+    new("System.Drawing.Imaging.PaletteType", null, "images") {
+      Note = NoPalettes,
+    },
+    new("System.Drawing.Imaging.DitherType", null, "images") {
+      Note = NoPalettes,
     },
     new("System.Drawing.CopyPixelOperation", null, "state") {
       Note = NoScreen,

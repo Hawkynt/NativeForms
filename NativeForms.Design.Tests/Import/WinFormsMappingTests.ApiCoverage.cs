@@ -324,6 +324,25 @@ internal sealed partial class WinFormsMappingTests {
     });
   }
 
+  [TestCase("System.Drawing.FontConverter", "reflection")]
+  [TestCase("System.Drawing.FontConverter.FontNameConverter", "reflection")]
+  [TestCase("System.Drawing.ImageConverter", "reflection")]
+  [TestCase("System.Drawing.Graphics.EnumerateMetafileProc", "Metafiles")]
+  [TestCase("System.Drawing.Imaging.MetafileType", "Metafiles")]
+  [TestCase("System.Drawing.StringDigitSubstitute", "Digits")]
+  [TestCase("System.Drawing.StringUnit", "StringUnit")]
+  [TestCase("System.Drawing.Imaging.ColorPalette", "palettes")]
+  [TestCase("System.Drawing.Imaging.DitherType", "palettes")]
+  public void Given_AGdiPlusTypeWithNoCounterpartForGood_Then_ItAndItsMembersAreOutOfScopeWithItsReason(string type, string reason) {
+    var rows = Api.Single(t => t.Type == type);
+
+    Assert.Multiple(() => {
+      Assert.That(rows.Self.Status, Is.EqualTo(Status.OutOfScope), rows.Self.Detail);
+      Assert.That(rows.Self.Detail, Does.Contain(reason));
+      Assert.That(rows.Members.Where(static m => m.Status != Status.OutOfScope).Select(static m => m.Id), Is.Empty);
+    });
+  }
+
   [Test]
   public void Given_AStripMemberWinFormsHidesFromCode_Then_ItIsOutOfScope() {
     var gripStyle = RowOf(Api, Forms + "ToolStripDropDown", "GripStyle");
