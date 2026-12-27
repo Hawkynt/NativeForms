@@ -593,7 +593,7 @@ public partial class TextBox : Control {
   /// <see cref="AcceptsReturn"/>, a tab while <see cref="AcceptsTab"/>) are left to the editor.
   /// </summary>
   private void OnPeerKeyDown(object? sender, KeyEventArgs e) {
-    if (!this.ShortcutsEnabled && IsEditingShortcut(e.KeyData)
+    if (!this.ShortcutsEnabled && IsEditingShortcut(e.KeyData) || this.IsDisabledFormattingShortcut(e.KeyData)
         || this.ExtrasOrNull?.Completion is { } completion && completion.HandleKey(e)
         || this.FindForm() is { } form && form.ProcessDialogKey(this, e)) {
       this.ConsumeKey(e);
@@ -635,6 +635,10 @@ public partial class TextBox : Control {
     else
       this.DispatchKeyUp(e);
   }
+
+  /// <summary>Whether <paramref name="keyData"/> is a formatting shortcut the box has turned off, which the editor
+  /// then never sees; a <see cref="RichTextBox"/> answers for <see cref="RichTextBox.RichTextShortcutsEnabled"/>.</summary>
+  private protected virtual bool IsDisabledFormattingShortcut(Keys keyData) => false;
 
   /// <summary>
   /// Whether <paramref name="keyData"/> is one of the editing shortcuts <see cref="ShortcutsEnabled"/> turns
