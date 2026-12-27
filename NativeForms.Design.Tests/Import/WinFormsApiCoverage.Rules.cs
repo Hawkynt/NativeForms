@@ -37,6 +37,7 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "ImageList", "ImageStream", null, "in `InitializeComponent`: the resource rewriter makes the stream the list's images"),
     (Forms + "ScrollableControl", "*", TypeId, "as a base class: a project's class deriving from it derives from `Panel`, which scrolls and contains controls; the shared scrolling base of `Panel`, `Form` and `ToolStrip` has no NativeForms type of its own, so a variable is declared as one of those"),
     (Forms + "ImageListStreamer", "*", TypeId, "the cast of the `ImageStream` resource in `InitializeComponent`, which goes with the stream the resource rewriter makes the list's images"),
+    (Forms + "BindingManagerBase", "GetItemProperties", "GetItemProperties(Type, int, ArrayList, ArrayList)", "describes a list type through reflection (TypeDescriptor); NativeForms describes the items themselves through their [Bindable] lookup, `GetItemProperties()` and `GetItemProperties(dataSources, listAccessors)` (#716)"),
     (Forms + "ListViewItem", "SubItems", null, "`Cells`: the item's cells, its own text first, as WinForms' `SubItems` (NativeForms' `SubItems` are the texts after the first)"),
     (Forms + "ListViewItem", ".ctor", ".ctor(string, string)", "the label, with `ImageKey` set: NativeForms' two-string constructor takes the second column's text"),
     (Forms + "ListViewItem", ".ctor", ".ctor(string, string, ListViewGroup)", "the label, with `ImageKey` and `Group` set"),
@@ -198,6 +199,8 @@ internal static partial class WinFormsApiCoverage {
       return grid;
     if (name == "System.Drawing.Printing.MarginsConverter")
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes margins as `new Margins(left, right, top, bottom)`, without TypeDescriptor";
+    if (name == Forms + "ListBindingConverter")
+      return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer writes a binding as the `DataBindings.Add` call it is (#716)";
     if (name == Forms + "CursorConverter")
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes a control's cursor as the `Cursors` member it names";
     if (name is Forms + "ImeContext" or Forms + "ImeModeConversion")

@@ -410,6 +410,44 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_CodeDescribingAndSortingABoundList_When_Converted_Then_ItCompilesUnguardedAgainstTheToolkit() {
+    // #716: item properties, list names, descriptor sorts and related currencies carry over.
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Orders.cs"] = """
+        using System;
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        namespace Store;
+        public class Orders : Form {
+          private readonly BindingSource _source = new BindingSource();
+          public string Describe() {
+            PropertyDescriptorCollection properties = _source.GetItemProperties(null);
+            if (_source.SupportsSorting && properties.Count > 0)
+              _source.ApplySort(properties[0], ListSortDirection.Descending);
+            var sorted = _source.SortProperty?.Name + " " + _source.SortDirection + " " + _source.SortDescriptions.Count;
+            ICurrencyManagerProvider provider = _source;
+            CurrencyManager lines = provider.GetRelatedCurrencyManager("Lines");
+            _source.ResetAllowNew();
+            object list = ListBindingHelper.GetList(_source.DataSource, _source.DataMember);
+            Type item = ListBindingHelper.GetListItemType(list);
+            return sorted + ListBindingHelper.GetListName(list, null) + item?.Name + lines.GetItemProperties().Count
+              + ListBindingHelper.GetListItemProperties(list).Count + _source.GetListName(null);
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["Orders.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("_source.ApplySort(properties[0], ListSortDirection.Descending)"));
+      Assert.That(code, Does.Contain("ListBindingHelper.GetListItemType(list)"));
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
+  [Test]
   public void Given_MembersTheToolkitAlreadyHad_When_AFormUsesThem_Then_TheyCarryOverInsteadOfMovingOut() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Entry.Designer.cs"] = """
