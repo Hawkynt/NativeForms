@@ -100,8 +100,13 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return Mapping.FindType(type) is { IsThirdParty: true } thirdParty ? thirdParty.FullTarget
         : Mapping.FindEnum(type) is { } thirdPartyEnum ? thirdPartyEnum.Target : null;
 
-    if (type.StartsWith(Forms + ".", StringComparison.Ordinal))
-      return FormsTarget(Mapping, type);
+    if (type.StartsWith(Forms + ".", StringComparison.Ordinal)) {
+      var forms = FormsTarget(Mapping, type);
+      // A type the compatibility package serves (WebBrowser's HtmlDocument, its enums): the project references it.
+      if (forms?.StartsWith(WinFormsMapping.CompatNamespace + ".", StringComparison.Ordinal) == true)
+        this.UsesCompat = true;
+      return forms;
+    }
 
     if (type.StartsWith(SourcePrinting + ".", StringComparison.Ordinal))
       return PrintingType(Simple(type));
@@ -276,6 +281,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     var name = node.Name.Identifier.ValueText;
     var type = this.SourceType(node.Expression);
     if (type is not null && Mapping.FindEnum(type) is { } mapped && mapped.Map(name) is { } member) {
+      if (mapped.Target.StartsWith(WinFormsMapping.CompatNamespace + ".", StringComparison.Ordinal))
+        this.UsesCompat = true;
       if (member != name || Simple(mapped.Target) != Simple(type))
         this.Record(node, node.ToString(), $"Use {mapped.Target}.{member}.");
       return ParseExpression("global::" + mapped.Target + "." + member).WithTriviaFrom(node);

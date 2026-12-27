@@ -554,6 +554,52 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void WebBrowser_navigation_state_dialogs_and_windows_convert_unguarded() {
+    var code = Converts("""
+          var browser = new WebBrowser();
+          browser.CanGoBackChanged += Go;
+          browser.CanGoForwardChanged += Go;
+          browser.EncryptionLevelChanged += Go;
+          if (browser.IsBusy || browser.IsOffline || browser.ReadyState != WebBrowserReadyState.Complete) return;
+          if (browser.EncryptionLevel == WebBrowserEncryptionLevel.Insecure) label.Text = "plain";
+          browser.GoHome();
+          browser.GoSearch();
+          browser.Navigate("https://example.org/", true);
+          browser.Navigate(new Uri("https://example.org/"), "content");
+          browser.Navigate(new Uri("https://example.org/"));
+          browser.ShowPrintDialog();
+          browser.ShowPrintPreviewDialog();
+          browser.ShowPageSetupDialog();
+          browser.ShowPropertiesDialog();
+          browser.ShowSaveAsDialog();
+      """);
+    Assert.That(code, Does.Contain("using Hawkynt.NativeForms.WinForms;").And.Contain("Navigated += Go"), code);
+  }
+
+  [Test]
+  public void WebBrowser_overrides_of_renamed_events_run_from_the_toolkit_events() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Browser.cs"] = """
+        using System;
+        using System.Windows.Forms;
+        class Browser : WebBrowser {
+          public int Raised;
+          protected override void OnEncryptionLevelChanged(EventArgs e) { ++Raised; base.OnEncryptionLevelChanged(e); }
+          protected override void OnFileDownload(EventArgs e) { ++Raised; base.OnFileDownload(e); }
+          protected override void OnCanGoBackChanged(EventArgs e) { ++Raised; base.OnCanGoBackChanged(e); }
+        }
+        """,
+    }, WinFormsReference.Instance.Folder);
+    WinFormsConversionTests.Compile(result.Files);
+    var code = result.Files["Browser.cs"];
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("#if WINFORMS_ORIGINAL"), code);
+      Assert.That(code, Does.Contain("this.Navigated += (_, e) => this.OnEncryptionLevelChanged(e);"), code);
+      Assert.That(code, Does.Contain("this.DownloadStarting += (_, e) => this.OnFileDownload(e);"), code);
+    });
+  }
+
+  [Test]
   public void Drop_descriptions_and_drag_images_convert_unguarded() {
     Converts("""
           AllowDrop = true;
