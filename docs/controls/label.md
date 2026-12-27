@@ -24,6 +24,7 @@ label.Text = "Updated"; // forwarded to the native widget, raises TextChanged, r
 | `AutoSize` | `bool` | `false` | Measures the displayed caption with the current font on realization and on text changes. Without a width constraint the caption stays on one line and the width grows; docked Top/Bottom/Fill, anchored Left+Right, or with a `MaximumSize.Width`, it word-wraps at that width and the height is the line count times the line height. `MaximumSize` caps the result. |
 | `GetPreferredSize(Size)` | `Size` | — | The measured content size. The proposed width wraps the caption while the label is docked Top/Bottom/Fill or anchored Left+Right; `MaximumSize` always applies. Returns the current size before realization. |
 | `PreferredHeight` | `int` | Read-only | Measures wrapped text at the current width. Returns the current height before realization and for image or auto-sized labels. |
+| `PreferredWidth` | `int` | Read-only | The width of the content on one line, image and margins included. Returns the current width before realization. |
 | `AutoEllipsis` | `bool` | `false` | Ends a caption that does not fit in "…" and shows the whole text in a tip while it is cut. The static ellipsizes natively (Win32 `SS_ENDELLIPSIS`, GTK `PANGO_ELLIPSIZE_END`, Cocoa tail truncation); the painted label cuts the last line that fits. |
 | `FlatStyle` | `FlatStyle` | `Standard` | Kept for Windows Forms parity and round-tripped by the designer; a label has no face to flatten, so every style looks the same. |
 | `ImageList` | `ImageList?` | `null` | The list `ImageIndex` and `ImageKey` pick the image from. An own `Image` wins over it; a list image moves the label to the painter, like an `Image`. |
@@ -45,6 +46,14 @@ label.Text = "Updated"; // forwarded to the native widget, raises TextChanged, r
 | `TextAlignChanged` | Raised after `TextAlign` changed. |
 
 A new label is 100×23 (`DefaultSize`), so a docked label is visible without a size. The displayed text is the inherited `Text` property; changes raise `TextChanged`. Inherits the common members of [`Control`](control.md).
+
+### For derived labels
+
+`RenderTransparent` (protected) tells whether the container shows through: the `BackColor` is not opaque; as in
+WinForms its setter changes nothing. `CalcImageRenderBounds(image, r, align)` places an image at its own size in a
+box as WinForms does (two pixels in from a left or top edge, four from a right or bottom one, centred otherwise), and
+the label paints its `Image` through the overridable `DrawImage(g, image, r, align)` (`g` is the toolkit's `IGraphics`), so a derived label can draw
+the picture its own way.
 
 ## Notes
 

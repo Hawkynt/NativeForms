@@ -54,20 +54,24 @@ internal sealed partial class WinFormsMappingTests {
 
   [Test]
   public void Given_AMissingMemberThatGetsAMappingRow_Then_ItsStatusFlipsAndTheTotalsMove() {
-    var link = Mapping.FindType("LinkLabel")!;
+    // Any property still missing on a mapped top-level type will do: the first one the report lists.
+    var (type, member) = Api
+      .Where(t => t.Type.StartsWith(Forms, StringComparison.Ordinal) && !t.Type[Forms.Length..].Contains('.') && Mapping.FindType(t.Type[Forms.Length..]) is not null)
+      .SelectMany(t => t.Members.Where(m => m.Status == Status.Missing && m.Id.All(char.IsLetterOrDigit)).Select(m => (t.Type, m.Id)))
+      .First(c => WinFormsReference.Instance.WinForms.GetTypeByMetadataName(c.Type)?.GetMembers(c.Id).OfType<Microsoft.CodeAnalysis.IPropertySymbol>().Any() == true);
+    var mapped = Mapping.FindType(type[Forms.Length..])!;
     var withTarget = new WinFormsMapping(1, [
-      .. Mapping.Types.Where(t => t != link),
-      link with { Properties = [.. link.Properties, new("OverrideCursor", WinFormsMemberKind.Compat, "OverrideCursor")] },
+      .. Mapping.Types.Where(t => t != mapped),
+      mapped with { Properties = [.. mapped.Properties, new(member, WinFormsMemberKind.Compat, member)] },
     ], Mapping.Enums);
     var after = Classify(withTarget, GdiPlusMapping.Default, WinFormsReference.Instance);
     var (was, now) = (Measure(Api), Measure(after));
 
     var improvement = Compare(was, now);
     Assert.Multiple(() => {
-      Assert.That(RowOf(Api, Forms + "LinkLabel", "OverrideCursor").Status, Is.EqualTo(Status.Missing));
-      Assert.That(RowOf(after, Forms + "LinkLabel", "OverrideCursor"), Is.EqualTo(new Row(Forms + "LinkLabel", "OverrideCursor", Status.Mapped, "from `Hawkynt.NativeForms.WinForms`")));
+      Assert.That(RowOf(after, type, member), Is.EqualTo(new Row(type, member, Status.Mapped, "from `Hawkynt.NativeForms.WinForms`")));
       Assert.That(improvement.Worse, Is.Empty);
-      Assert.That(improvement.Better, Is.EqualTo(new[] { $"member {Forms}LinkLabel.OverrideCursor: missing → mapped or rewritten" }));
+      Assert.That(improvement.Better, Is.EqualTo(new[] { $"member {type}.{member}: missing → mapped or rewritten" }));
       Assert.That(improvement.Counts, Is.EquivalentTo(new[] {
         $"members mapped: {was.Counts["members mapped"]} → {was.Counts["members mapped"] + 1}",
         $"members missing: {was.Counts["members missing"]} → {was.Counts["members missing"] - 1}",
@@ -566,4 +570,26 @@ internal sealed partial class WinFormsMappingTests {
   [TestCase("GetListName(ArrayList)")]
   public void Given_ACurrencysItemDescription_Then_ItIsNotMissing(string member)
     => Assert.That(RowOf(Api, Forms + "BindingManagerBase", member).Status, Is.Not.EqualTo(Status.Missing));
+  [TestCase("Label", "CalcImageRenderBounds(Image, Rectangle, ContentAlignment)")]
+  [TestCase("Label", "DrawImage(Graphics, Image, Rectangle, ContentAlignment)")]
+  [TestCase("Label", "PreferredWidth")]
+  [TestCase("Label", "RenderTransparent")]
+  [TestCase("LinkLabel", "OverrideCursor")]
+  [TestCase("LinkLabel", "PointInLink(int, int)")]
+  [TestCase("LinkLabel.LinkCollection", ".ctor(LinkLabel)")]
+  [TestCase("CloseReason", "FormOwnerClosing")]
+  [TestCase("CloseReason", "TaskManagerClosing")]
+  [TestCase("CloseReason", "WindowsShutDown")]
+  [TestCase("DrawToolTipEventArgs", ".ctor(Graphics, IWin32Window, Control, Rectangle, string, Color, Color, Font)")]
+  [TestCase("DrawToolTipEventArgs", "AssociatedWindow")]
+  [TestCase("DrawToolTipEventArgs", "Font")]
+  [TestCase("DrawToolTipEventArgs", "DrawText(TextFormatFlags)")]
+  [TestCase("PopupEventArgs", ".ctor(IWin32Window, Control, bool, Size)")]
+  [TestCase("PopupEventArgs", "AssociatedWindow")]
+  [TestCase("PopupEventArgs", "IsBalloon")]
+  public void Given_ALabelOrTipMemberOfTheRemainingGroup_Then_ItIsMapped(string type, string id) {
+    var row = RowOf(Api, Forms + type, id);
+
+    Assert.That(row.Status, Is.EqualTo(Status.Mapped), row.Detail);
+  }
 }

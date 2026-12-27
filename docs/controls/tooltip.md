@@ -30,7 +30,7 @@ toolTip.Dispose();               // detach everything, release popup and timer
 | `Enabled` | `bool` | `true` | Whether tips show at all; off hides a shown tip and keeps the registrations. WinForms calls this `Active`. |
 | `IsBalloon` | `bool` | `false` | A rounded frame with a stem pointing up at the pointer, placed 2 px under it. |
 | `AutoPopDelay` | `int` | `5000` | Milliseconds a visible tip stays up before hiding on its own; clamped to at least 1. |
-| `Draw` | event | | Raised to paint the tip when `OwnerDraw` is set; `DrawToolTipEventArgs` carries `Graphics`, `Bounds` (the whole tip at the origin), `ToolTipText`, `AssociatedControl`, `Theme` and the `DrawBackground`/`DrawBorder`/`DrawText` helpers that paint the standard parts. |
+| `Draw` | event | | Raised to paint the tip when `OwnerDraw` is set; `DrawToolTipEventArgs` carries `Graphics`, `Bounds` (the whole tip at the origin), `ToolTipText`, `AssociatedControl` and `AssociatedWindow`, `Theme`, `Font` and the `DrawBackground`/`DrawBorder`/`DrawText` helpers that paint the standard parts (`DrawText(TextFormatFlags)` aligns, wraps and trims as the flags ask). Code can build the arguments itself with WinForms' public constructor. |
 | `Dispose()` | method | | Hides the tip, detaches every observed control and releases the native popup and timer. |
 | `GetToolTip(Control control)` | method | | The registered hover text, or an empty string. |
 | `Hide()` | method | | Hides the tip and stops any pending delay. |
@@ -42,7 +42,7 @@ toolTip.Dispose();               // detach everything, release popup and timer
 | `CanExtend(object target)` | method | | `true` for every `Control`. |
 | `UseFading` | `bool` | `true` | A tip on the toolkit's own surface fades in over `ToolTip.FadeMilliseconds` (150 ms) on `FrameClock`. With animations turned off in the OS (`SystemInformation.ClientAreaAnimation` false) it appears at once. A platform tip over a native widget animates the way the platform does. |
 | `OwnerDraw` | `bool` | `false` | `Draw` paints the tip instead of the standard background, border and text. An owner-drawn tip uses the toolkit's tip surface on native widgets too (a platform tip cannot be custom-painted). Without a `Draw` handler the standard tip is painted. |
-| `Popup` | event | | Raised just before a tip shows: `PopupEventArgs.ToolTipSize` (the default size; set it for an owner-drawn tip, clamped to at least 1×1) and `Cancel` (keep it from showing). |
+| `Popup` | event | | Raised just before a tip shows: `PopupEventArgs.ToolTipSize` (the default size; set it for an owner-drawn tip, clamped to at least 1×1), `Cancel` (keep it from showing), `AssociatedWindow`/`AssociatedControl` and `IsBalloon`. |
 | `ReshowDelay` | `int` | `100` | The delay before the next control's tip when the pointer moves to it from a control whose tip just went away (within `InitialDelay`). |
 | `StripAmpersands` | `bool` | `false` | Reads `&` as a mnemonic prefix: a single one is left out, `&&` shows as one. |
 | `InitialDelay` | `int` | `500` | Milliseconds the pointer must rest on a control before its tip appears; clamped to at least 1. |

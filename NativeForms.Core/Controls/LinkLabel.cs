@@ -42,6 +42,7 @@ public partial class LinkLabel : Label {
     public Link? HoverLink;
     public Link? ActiveLink;
     public bool Focused;
+    public Cursor? OverrideCursor;
     public int Version;
     public LinkLayout? Layout;
 
@@ -578,6 +579,32 @@ public partial class LinkLabel : Label {
     }
   }
 
+  /// <summary>The link at <paramref name="x"/>, <paramref name="y"/> in client coordinates, or <see langword="null"/> where the text holds none.</summary>
+  protected Link? PointInLink(int x, int y) => this.LinkAt(new(x, y));
+
+  /// <summary>
+  /// The cursor shown over the label in place of <see cref="Control.Cursor"/>'s own: the hand while the pointer
+  /// rests on an enabled link, <see langword="null"/> elsewhere. Setting it shows that cursor; <see langword="null"/>
+  /// gives the label its ambient one back.
+  /// </summary>
+  protected Cursor? OverrideCursor {
+    get => _parts?.OverrideCursor;
+    set {
+      if (_parts is null && value is null)
+        return;
+
+      var parts = this.Parts;
+      if (ReferenceEquals(parts.OverrideCursor, value))
+        return;
+
+      parts.OverrideCursor = value;
+      if (value is not null)
+        this.Cursor = value;
+      else
+        this.ResetCursor();
+    }
+  }
+
   /// <summary>The link under <paramref name="point"/>, or <see langword="null"/>.</summary>
   private Link? LinkAt(Point point) {
     if (_parts is null || this.CurrentLayout() is not { } layout)
@@ -696,10 +723,7 @@ public partial class LinkLabel : Label {
       return;
 
     parts.HoverLink = link;
-    if (link is { Enabled: true } && this.Enabled)
-      this.Cursor = Cursors.Hand;
-    else
-      this.ResetCursor();
+    this.OverrideCursor = link is { Enabled: true } && this.Enabled ? Cursors.Hand : null;
 
     this.Invalidate();
   }

@@ -114,7 +114,9 @@ public partial class LinkLabel {
   public sealed class LinkCollection : ICollection<Link> {
     private readonly LinkLabel _owner;
 
-    internal LinkCollection(LinkLabel owner) => _owner = owner;
+    /// <summary>A view onto the links of <paramref name="owner"/>: it reads and changes the same links as <see cref="LinkLabel.Links"/>.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
+    public LinkCollection(LinkLabel owner) => _owner = owner ?? throw new ArgumentNullException(nameof(owner));
 
     private List<Link> Items => _owner.Parts.Links;
 
