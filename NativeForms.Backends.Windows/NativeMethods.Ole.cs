@@ -170,6 +170,10 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
   internal static partial uint RegisterClipboardFormatW(string format);
 
+  /// <summary>The name of a registered clipboard format; 0 for a standard or unknown one.</summary>
+  [LibraryImport("user32.dll")]
+  internal static partial int GetClipboardFormatNameW(uint format, char* name, int capacity);
+
   /// <summary>The standard <c>IEnumFORMATETC</c> over a copy of <paramref name="formats"/>.</summary>
   [LibraryImport("shell32.dll")]
   internal static partial int SHCreateStdEnumFmtEtc(uint count, FORMATETC* formats, out nint enumerator);

@@ -439,6 +439,16 @@ public interface IPlatformBackend {
   IImage? GetClipboardImage() => null;
 
   /// <summary>
+  /// The platform's number for the clipboard format named <paramref name="format"/>, registering it (Win32's
+  /// <c>RegisterClipboardFormat</c>), behind <see cref="DataFormats.GetFormat(string)"/>; 0 (the default) where the
+  /// platform does not number formats, and the toolkit numbers it itself.
+  /// </summary>
+  int RegisterClipboardFormat(string format) => 0;
+
+  /// <summary>The platform's name of the clipboard format numbered <paramref name="id"/>, or <see langword="null"/> (the default).</summary>
+  string? GetClipboardFormatName(int id) => null;
+
+  /// <summary>
   /// Synthesizes key strokes as if the user typed them, into whichever window has the keyboard focus — the seam
   /// behind <see cref="SendKeys"/>. Returns whether the platform did; the default declines, and the core delivers
   /// the keys to the focused control of the active form itself.

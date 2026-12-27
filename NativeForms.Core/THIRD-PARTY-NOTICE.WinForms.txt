@@ -13,6 +13,13 @@ SetNextAcceleration step rule) and the Hexadecimal formatting and parsing of Num
 same source (src/System.Windows.Forms/System/Windows/Forms/Controls/UpDown), under the same licence.
 Ending a keyboard spin on a pause between repeated arrow keys is an addition of this repository.
 
+DataObject.cs converts how Windows Forms keeps the data of a data object — the lookup by the exact
+format name and then by the format's other names (DataStore and DataFormatNames.AddMappedFormats), the
+autoConvert flag of an entry, SetData of an object under its type's full name, and the numbering of the
+standard formats (DataFormatsCore) — from the same source
+(src/System.Private.Windows.Core/src/System/Private/Windows/Ole), under the same licence. Keeping
+objects instead of serializing them is an addition of this repository.
+
 ### The MIT License (MIT)
 
 Copyright (c) .NET Foundation and Contributors

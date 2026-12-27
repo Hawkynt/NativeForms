@@ -19,6 +19,32 @@ public enum DragDropEffects {
 
   /// <summary>Every effect: <see cref="Copy"/>, <see cref="Move"/> and <see cref="Link"/>.</summary>
   All = Copy | Move | Link,
+
+  /// <summary>
+  /// The target is scrolling, or about to, to bring the drop point into view (OLE's <c>DROPEFFECT_SCROLL</c>); it
+  /// combines with the effect of the drop. Passed to and from OLE on Win32; GTK and Cocoa have no scroll effect and
+  /// leave it out.
+  /// </summary>
+  Scroll = unchecked((int)0x80000000),
+}
+
+/// <summary>
+/// What a drop target implements, matching <c>System.Windows.Forms.IDropTarget</c>: every <see cref="Control"/> is one,
+/// its methods raising <see cref="Control.DragEnter"/>, <see cref="Control.DragOver"/>, <see cref="Control.DragLeave"/>
+/// and <see cref="Control.DragDrop"/>, so code that forwards a drag to another target calls them.
+/// </summary>
+public interface IDropTarget {
+  /// <summary>The drag entered the target.</summary>
+  void OnDragEnter(DragEventArgs e);
+
+  /// <summary>The drag moved over the target.</summary>
+  void OnDragOver(DragEventArgs e);
+
+  /// <summary>The drag left the target.</summary>
+  void OnDragLeave(EventArgs e);
+
+  /// <summary>The data was dropped on the target.</summary>
+  void OnDragDrop(DragEventArgs e);
 }
 
 /// <summary>

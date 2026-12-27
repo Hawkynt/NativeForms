@@ -54,6 +54,9 @@ public sealed class LabelEditEventArgs(int item, string? label) : EventArgs {
 /// <see cref="Item"/>; see <see cref="ListView.ItemDrag"/>.
 /// </summary>
 public sealed class ItemDragEventArgs(MouseButtons button, object? item) : EventArgs {
+  /// <summary>Describes a drag of no particular item with <paramref name="button"/> held, as WinForms' one-argument constructor.</summary>
+  public ItemDragEventArgs(MouseButtons button) : this(button, null) { }
+
   /// <summary>The mouse button held down during the drag.</summary>
   public MouseButtons Button { get; } = button;
 
