@@ -287,7 +287,10 @@ internal sealed partial class VbConverter {
       }
     }
 
+    // The project's imports apply to assembly attributes too, in a file without any type as well.
     var assembly = root.Members.OfType<VbAttributesStatement>().ToList();
+    if (assembly.Count > 0)
+      this.ProjectUsings();
     foreach (var statement in assembly) {
       this.Before(statement);
       foreach (var list in statement.Attributes)

@@ -875,6 +875,23 @@ internal sealed class VbConversionTests {
   }
 
   [Test]
+  public void Project_imports_reach_a_file_that_holds_only_assembly_attributes() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Imports System.Reflection
+
+      <Assembly: AssemblyTitle("App")>
+      <Assembly: CLSCompliant(True)>
+      """);
+
+    VbTestConverter.AssertCompiles(cs);
+    Assert.Multiple(() => {
+      Assert.That(cs, Does.Contain("[assembly: CLSCompliant(true)]"));
+      Assert.That(cs.Split('\n').Where(l => l.StartsWith("using ", StringComparison.Ordinal)).Select(l => l.Trim()), Is.EqualTo(new[] { "using System;", "using System.Reflection;" }));
+      Assert.That(report.Items, Is.Empty);
+    });
+  }
+
+  [Test]
   public void Mid_statement_replaces_characters_in_place() {
     var (cs, report) = VbTestConverter.Convert("""
       Public Class Box
