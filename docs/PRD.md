@@ -3993,6 +3993,17 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       hotkey prefix) and `ControlPaint` (WinForms' HLS shades, borders, 3-D borders, focus rectangle, button,
       check box and radio button faces through the platform's theme parts). A warm repaint allocates nothing
       (`WinFormsDrawingCompatTests`).
+  - [x] **Visual styles** (#763, `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles`): WinForms' whole
+        `VisualStyleElement` catalogue (its uxtheme class names and part and state numbers, every nested class,
+        converted from dotnet/winforms) and `CreateElement`; `VisualStyleRenderer` draws an element of the common
+        control classes (button, edit, combo box, scroll bar, spin, header, tree, progress, track bar, tab) as its
+        `ThemePart` through `ThemeParts.Draw`, and window captions and frames, task-dialog panels, bars and menus
+        from the theme's colours; text (a task dialog's main instruction larger, in the accent), text extents and
+        metrics, fonts, colours, part sizes, content margins, edges and hit tests come from the theme;
+        `VisualStyleInformation` and every `VisualStyles` enum. The importer maps the namespace and the nested
+        element classes onto the package (`GdiPlusTypeMap.Nested`); `Handle`, the uxtheme handle, keeps its method
+        under `#if WINFORMS_ORIGINAL`. Drawing an element again allocates nothing
+        (`WinFormsVisualStyleRendererTests`, `WinFormsDrawingConversionTests`).
 - [x] Text and images drawn through a transform (#572): `IGraphics.DrawText(…, TextTrimming, Matrix3x2)` and
       `IGraphics.DrawImage(IImage, Rectangle, ImageScaling, Matrix3x2)` lay the text or image out in its box and map
       it to the surface through the matrix, so rotated or sheared text and pictures turn with it. GDI draws text in

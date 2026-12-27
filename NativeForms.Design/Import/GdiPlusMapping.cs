@@ -30,6 +30,12 @@ public sealed record GdiPlusTypeMap(string Source, string? Target, string Area) 
   /// </summary>
   public bool AllMembers { get; init; }
 
+  /// <summary>
+  /// Its nested types carry over with it, each under the same path below <see cref="Target"/> with every member:
+  /// <c>VisualStyleElement.Button.PushButton</c> and the hundreds of others of WinForms' element catalogue.
+  /// </summary>
+  public bool Nested { get; init; }
+
   /// <summary>The simple name.</summary>
   public string Name => this.Source[(this.Source.LastIndexOf('.') + 1)..];
 
@@ -81,15 +87,24 @@ public sealed partial class GdiPlusMapping {
   /// <summary>A type by full name, or by simple name when <paramref name="bySimpleName"/> is set; <see langword="null"/> when the table does not list it.</summary>
   public GdiPlusTypeMap? FindType(string name, bool bySimpleName = false) {
     ArgumentNullException.ThrowIfNull(name);
-    return _types.GetValueOrDefault(name) ?? (bySimpleName ? _bySimpleName.GetValueOrDefault(name) : null);
+    return _types.GetValueOrDefault(name) ?? this.FindNested(name) ?? (bySimpleName ? _bySimpleName.GetValueOrDefault(name) : null);
   }
 
-  /// <summary>Whether a full type name belongs to the drawing API this table covers: GDI+ but its printing and design-time namespaces, and the WinForms drawing helpers.</summary>
+  /// <summary>A type nested in one whose nested types carry over (<see cref="GdiPlusTypeMap.Nested"/>), under the same path below its target.</summary>
+  private GdiPlusTypeMap? FindNested(string name) {
+    for (var dot = name.LastIndexOf('.'); dot > 0; dot = name.LastIndexOf('.', dot - 1))
+      if (_types.GetValueOrDefault(name[..dot]) is { Nested: true, Target: { } target } outer)
+        return new(name, target + name[dot..], outer.Area) { Note = outer.Note, AllMembers = true };
+    return null;
+  }
+
+  /// <summary>Whether a full type name belongs to the drawing API this table covers: GDI+ but its printing and design-time namespaces, the WinForms drawing helpers and visual styles.</summary>
   public static bool IsDrawingType(string fullName) {
     ArgumentNullException.ThrowIfNull(fullName);
     return fullName.StartsWith("System.Drawing.", StringComparison.Ordinal) && fullName.Count(c => c == '.') <= 3
         && !fullName.StartsWith("System.Drawing.Printing.", StringComparison.Ordinal) && !fullName.StartsWith("System.Drawing.Design.", StringComparison.Ordinal)
       || fullName is "System.Windows.Forms.TextRenderer" or "System.Windows.Forms.TextFormatFlags" or "System.Windows.Forms.ControlPaint"
-        or "System.Windows.Forms.ButtonState" or "System.Windows.Forms.ButtonBorderStyle";
+        or "System.Windows.Forms.ButtonState" or "System.Windows.Forms.ButtonBorderStyle"
+      || fullName.StartsWith("System.Windows.Forms.VisualStyles.", StringComparison.Ordinal);
   }
 }

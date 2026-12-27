@@ -221,5 +221,5 @@ internal sealed partial class WinFormsRewriter {
   /// <summary>Whether a using directive only brings in GDI+ names the conversion writes in full.</summary>
   private bool DrawingNamespace(UsingDirectiveSyntax node)
     => !designer && node.Alias is null && node.StaticKeyword.IsKind(SyntaxKind.None)
-       && node.Name?.ToString() is "System.Drawing.Drawing2D" or "System.Drawing.Text" or "System.Drawing.Imaging";
+       && node.Name?.ToString() is "System.Drawing.Drawing2D" or "System.Drawing.Text" or "System.Drawing.Imaging" or "System.Windows.Forms.VisualStyles";
 }

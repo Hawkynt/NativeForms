@@ -725,5 +725,154 @@ public sealed partial class GdiPlusMapping {
     new("System.Windows.Forms.ButtonBorderStyle", "Hawkynt.NativeForms.WinForms.Drawing.ButtonBorderStyle", "shapes") {
       AllMembers = true,
     },
+    new("System.Windows.Forms.VisualStyles.VisualStyleElement", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleElement", "visual styles") {
+      Note = "WinForms' element catalogue with its uxtheme class names and part and state numbers, every nested class included; CreateElement makes any other.",
+      AllMembers = true,
+      Nested = true,
+    },
+    new("System.Windows.Forms.VisualStyles.VisualStyleRenderer", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleRenderer", "visual styles") {
+      Note = "The common control classes (button, edit, combo box, scroll bar, spin, header, tree, progress, track bar, tab) draw as the toolkit's theme parts, which the platform's visual style paints where the surface has one; window captions and frames, task-dialog panels, bars and menus are painted from the theme's colours, as are text, fonts, sizes and margins.",
+      Members = [
+        Ok("Class", "visual styles"),
+        Ok("DrawBackground", "visual styles"),
+        Ok("DrawEdge", "visual styles"),
+        Ok("DrawImage", "visual styles"),
+        Ok("DrawParentBackground", "visual styles"),
+        Ok("DrawText", "visual styles"),
+        Ok("GetBackgroundContentRectangle", "visual styles"),
+        Ok("GetBackgroundExtent", "visual styles"),
+        Ok("GetBackgroundRegion", "visual styles"),
+        Ok("GetBoolean", "visual styles"),
+        Ok("GetColor", "visual styles"),
+        Ok("GetEnumValue", "visual styles"),
+        Ok("GetFilename", "visual styles"),
+        Ok("GetFont", "visual styles"),
+        Ok("GetInteger", "visual styles"),
+        Ok("GetMargins", "visual styles"),
+        Ok("GetPartSize", "visual styles"),
+        Ok("GetPoint", "visual styles"),
+        Ok("GetString", "visual styles"),
+        Ok("GetTextExtent", "visual styles"),
+        Ok("GetTextMetrics", "visual styles"),
+        Ok("HitTestBackground", "visual styles"),
+        Ok("IsBackgroundPartiallyTransparent", "visual styles"),
+        Ok("IsElementDefined", "visual styles"),
+        Ok("IsSupported", "visual styles"),
+        Ok("LastHResult", "visual styles"),
+        Ok("Part", "visual styles"),
+        Ok("SetParameters", "visual styles"),
+        Ok("State", "visual styles"),
+        No("Handle", "visual styles", Win32Handles),
+      ],
+    },
+    new("System.Windows.Forms.VisualStyles.VisualStyleInformation", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleInformation", "visual styles") {
+      Note = "Styles are always supported and on; the colours come from the theme, the descriptive texts of a Windows .msstyles file are empty.",
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.TextMetrics", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextMetrics", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.BooleanProperty", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.BooleanProperty", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.ColorProperty", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ColorProperty", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.EnumProperty", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.EnumProperty", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.FilenameProperty", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.FilenameProperty", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.FontProperty", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.FontProperty", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.IntegerProperty", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.IntegerProperty", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.MarginProperty", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.MarginProperty", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.PointProperty", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.PointProperty", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.StringProperty", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.StringProperty", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.BackgroundType", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.BackgroundType", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.BorderType", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.BorderType", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.ContentAlignment", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ContentAlignment", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.EdgeEffects", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.EdgeEffects", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.Edges", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.Edges", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.EdgeStyle", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.EdgeStyle", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.FillType", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.FillType", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.GlyphFontSizingType", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.GlyphFontSizingType", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.GlyphType", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.GlyphType", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.HitTestCode", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.HitTestCode", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.HitTestOptions", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.HitTestOptions", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.HorizontalAlign", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.HorizontalAlign", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.IconEffect", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.IconEffect", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.ImageOrientation", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ImageOrientation", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.ImageSelectType", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ImageSelectType", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.OffsetType", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.OffsetType", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.SizingType", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.SizingType", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.TextShadowType", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextShadowType", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.ThemeSizeType", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ThemeSizeType", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.TrueSizeScalingType", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TrueSizeScalingType", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.VerticalAlignment", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VerticalAlignment", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.TextMetricsCharacterSet", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextMetricsCharacterSet", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.TextMetricsPitchAndFamilyValues", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.TextMetricsPitchAndFamilyValues", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.ToolBarState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.ToolBarState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.VisualStyles.VisualStyleState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleState", "visual styles") {
+      AllMembers = true,
+    },
   ];
 }
