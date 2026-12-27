@@ -1,18 +1,17 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 90
-members mapped: 1475
-members not mapped: 28
-members unsupported: 76
-types mapped: 105
-types partial: 10
+members dropped: 116
+members mapped: 1487
+members not mapped: 26
+members unsupported: 74
+types mapped: 106
+types partial: 9
 types unsupported: 7
 
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
 member ContextMenu.RightToLeft: unsupported
-member Control.ImeModeChanged: not mapped
 member Control.Site: not mapped
 member DataGrid.AllowNavigationChanged: unsupported
 member DataGrid.BackButtonClick: unsupported
@@ -72,8 +71,6 @@ member DataGridTableStyle.SelectionBackColorChanged: unsupported
 member DataGridTableStyle.SelectionForeColor: unsupported
 member DataGridTableStyle.SelectionForeColorChanged: unsupported
 member DataGridTextBox.IsInEditOrNavigateMode: not mapped
-member ErrorProvider.DataMember: unsupported
-member ErrorProvider.DataSource: unsupported
 member MenuItem.DefaultItem: unsupported
 member MenuItem.DrawItem: unsupported
 member MenuItem.MdiList: unsupported
@@ -82,7 +79,6 @@ member MenuItem.MergeOrder: unsupported
 member MenuItem.MergeType: unsupported
 member MenuItem.OwnerDraw: unsupported
 member MenuItem.Select: unsupported
-member ScrollBar.ScaleScrollBarForDpiChange: not mapped
 member StatusBar.DrawItem: unsupported
 member StatusBarPanel.Alignment: unsupported
 member StatusBarPanel.MinWidth: unsupported
@@ -118,7 +114,6 @@ type DataGrid: partial
 type DataGridBoolColumn: partial
 type DataGridTableStyle: partial
 type DataGridTextBox: unsupported
-type ErrorProvider: partial
 type MenuItem: partial
 type StatusBar: partial
 type StatusBarPanel: partial

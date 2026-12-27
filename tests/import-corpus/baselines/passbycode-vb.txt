@@ -6,7 +6,6 @@ ExtraBlackUI.Helper.vb | Declare DwmSetWindowAttribute | Mapped | 1
 ExtraBlackUI.Helper.vb | DllImport SendMessage | Adjusted | 1
 ExtraBlackUI.cs | CS0234 | NeedsAttention | 2
 ExtraBlackUI.cs | CS0266 | NeedsAttention | 1
-ExtraBlackUI.cs | CS1061 | NeedsAttention | 1
 ExtraBlackUI.cs | FlatAppearance | Adjusted | 2
 ExtraBlackUI.cs | Font | Adjusted | 3
 ExtraBlackUI.cs | System.Windows.Forms | Adjusted | 1

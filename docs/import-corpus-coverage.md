@@ -29,7 +29,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.CommonDialog` (base) | `CommonDialog` | 0 | 0 of 2 |
 | `System.Windows.Forms.ContextMenu` | `ContextMenuStrip` | 0 | 0 of 2 |
 | `System.Windows.Forms.ContextMenuStrip` | `ContextMenuStrip` | 4 | – |
-| `System.Windows.Forms.Control` (base) | `Control` | 0 | 48 of 91 |
+| `System.Windows.Forms.Control` (base) | `Control` | 0 | 48 of 92 |
 | `System.Windows.Forms.DataGrid` | `DataGridView` | 0 | 0 of 21 |
 | `System.Windows.Forms.DataGridBoolColumn` | `DataGridViewColumn` | 0 | 0 of 3 |
 | `System.Windows.Forms.DataGridColumnStyle` (base) | `DataGridViewColumn` | 0 | 0 of 6 |
@@ -71,7 +71,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.DataVisualization.Charting.Title` | `Hawkynt.NativeForms.Charting.ChartTitle` | 0 | 0 of 7 |
 | `System.Windows.Forms.DateTimePicker` | `DateTimePicker` | 2 | 3 of 21 |
 | `System.Windows.Forms.DomainUpDown` | `DomainUpDown` | 2 | 0 of 3 |
-| `System.Windows.Forms.ErrorProvider` | `ErrorProvider` | 1 | 0 of 6 |
+| `System.Windows.Forms.ErrorProvider` | `ErrorProvider` | 1 | 0 of 9 |
 | `System.Windows.Forms.FileDialog` (base) | `FileDialog` | 0 | 6 of 20 |
 | `System.Windows.Forms.FlowLayoutPanel` | `FlowLayoutPanel` | 5 | 1 of 2 |
 | `System.Windows.Forms.FolderBrowserDialog` | `FolderBrowserDialog` | 1 | 4 of 12 |
@@ -216,7 +216,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `ComboBox`: `AutoCompleteMode`, `AutoCompleteSource`, `DrawMode`, `DropDown`, `DropDownClosed`, `DropDownStyleChanged`, `DropDownWidth`, `MaxDropDownItems`, `MaxLength`, `MeasureItem`, `Sorted`, `TextUpdate`
 - `CommonDialog`: `HelpRequest`, `Tag`
 - `ContextMenu`: `Collapse`, `Popup`
-- `Control`: `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidationChanged`, `ChangeUICues`, `ContextMenu`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `Cursor`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragLeave`, `EnabledChanged`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `Layout`, `LocationChanged`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseEnter`, `MouseHover`, `MouseLeave`, `Move`, `PaddingChanged`, `ParentChanged`, `PreviewKeyDown`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Region`, `RightToLeftChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `UseWaitCursor`, `Validated`, `Validating`
+- `Control`: `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidationChanged`, `ChangeUICues`, `ContextMenu`, `ContextMenuChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `Cursor`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragLeave`, `EnabledChanged`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `Layout`, `LocationChanged`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseEnter`, `MouseHover`, `MouseLeave`, `Move`, `PaddingChanged`, `ParentChanged`, `PreviewKeyDown`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Region`, `RightToLeftChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `UseWaitCursor`, `Validated`, `Validating`
 - `DataGrid`: `AllowSorting`, `AlternatingBackColor`, `CaptionBackColor`, `CaptionFont`, `CaptionForeColor`, `CaptionText`, `CaptionVisible`, `ColumnHeadersVisible`, `CurrentCellChanged`, `CurrentRowIndex`, `DataMember`, `DataSource`, `DataSourceChanged`, `GridLineStyle`, `PreferredColumnWidth`, `PreferredRowHeight`, `ReadOnly`, `ReadOnlyChanged`, `RowHeaderWidth`, `RowHeadersVisible`, `TableStyles`
 - `DataGridBoolColumn`: `FalseValue`, `NullValue`, `TrueValue`
 - `DataGridColumnStyle`: `Alignment`, `HeaderText`, `MappingName`, `NullText`, `ReadOnly`, `Width`
@@ -258,7 +258,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `Title`: `Alignment`, `BackColor`, `Docking`, `Font`, `ForeColor`, `Text`, `Visible`
 - `DateTimePicker`: `CalendarFont`, `CalendarForeColor`, `CalendarMonthBackground`, `CalendarTitleBackColor`, `CalendarTitleForeColor`, `CalendarTrailingForeColor`, `Checked`, `CloseUp`, `CustomFormat`, `DropDown`, `DropDownAlign`, `FormatChanged`, `MaxDate`, `MinDate`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Value`, `ValueChanged`
 - `DomainUpDown`: `SelectedItemChanged`, `Sorted`, `Wrap`
-- `ErrorProvider`: `BlinkRate`, `BlinkStyle`, `Icon`, `RightToLeft`, `RightToLeftChanged`, `Tag`
+- `ErrorProvider`: `BlinkRate`, `BlinkStyle`, `ContainerControl`, `DataMember`, `DataSource`, `Icon`, `RightToLeft`, `RightToLeftChanged`, `Tag`
 - `FileDialog`: `AddExtension`, `AddToRecent`, `AutoUpgradeEnabled`, `CheckFileExists`, `CheckPathExists`, `DereferenceLinks`, `FilterIndex`, `InitialDirectory`, `OkRequiresInteraction`, `RestoreDirectory`, `ShowHelp`, `ShowHiddenFiles`, `ShowPinnedPlaces`, `ValidateNames`
 - `FlowLayoutPanel`: `WrapContents`
 - `FolderBrowserDialog`: `AddToRecent`, `AutoUpgradeEnabled`, `Multiselect`, `OkRequiresInteraction`, `RootFolder`, `SelectedPath`, `ShowHiddenFiles`, `ShowPinnedPlaces`

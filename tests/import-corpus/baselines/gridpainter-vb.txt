@@ -23,7 +23,10 @@ INIReader.vb | DllImport WritePrivateProfileStruct | NeedsAttention | 1
 INIReader.vb | Encoding | Adjusted | 1
 Microsoft.Common.CurrentVersion.targets | MSB3822 | NeedsAttention | 1
 PCStitch.cs | CS0119 | NeedsAttention | 1
-PCStitch.cs | CS0144 | NeedsAttention | 3
+PCStitch.cs | CS1061 | NeedsAttention | 3
+PCStitch.cs | FromFile5 | NeedsAttention | 1
+PCStitch.cs | FromFile6 | NeedsAttention | 1
+PCStitch.cs | FromFile7 | NeedsAttention | 1
 PCStitch.cs | System.Windows.Forms | Adjusted | 1
 PCStitch.vb | x | Adjusted | 1
 PCStitch.vb | y | Adjusted | 1
@@ -479,6 +482,7 @@ VersionInfo.Designer.cs | Form.AutoScaleMode | Convert | 1
 VersionInfo.Designer.cs | Form.ClientSize | Same | 1
 VersionInfo.Designer.cs | Form.Font | Convert | 1
 VersionInfo.Designer.cs | Form.Name | Same | 1
+VersionInfo.Designer.cs | Form.StartPosition | Convert | 1
 VersionInfo.Designer.cs | Form.Text | Same | 1
 VersionInfo.Designer.cs | ListBox.Dock | Convert | 1
 VersionInfo.Designer.cs | ListBox.MultiColumn | Same | 1
@@ -502,6 +506,7 @@ VersionInfo.Designer.cs | this.ListBox1.Size | Mapped | 1
 VersionInfo.Designer.cs | this.ListBox1.TabIndex | Mapped | 1
 VersionInfo.Designer.cs | this.Name | Mapped | 1
 VersionInfo.Designer.cs | this.ResumeLayout | Mapped | 1
+VersionInfo.Designer.cs | this.StartPosition | Mapped | 1
 VersionInfo.Designer.cs | this.SuspendLayout | Mapped | 1
 VersionInfo.Designer.cs | this.Text | Mapped | 1
 VersionInfo.Designer.cs | this.odbConVersions | Mapped | 1
@@ -649,6 +654,7 @@ frmFileNew.Designer.cs | Form.ClientSize | Same | 1
 frmFileNew.Designer.cs | Form.Font | Convert | 1
 frmFileNew.Designer.cs | Form.FormBorderStyle | Convert | 1
 frmFileNew.Designer.cs | Form.Name | Same | 1
+frmFileNew.Designer.cs | Form.StartPosition | Convert | 1
 frmFileNew.Designer.cs | Form.Text | Same | 1
 frmFileNew.Designer.cs | GroupBox.Location | Same | 1
 frmFileNew.Designer.cs | GroupBox.Name | Same | 1
@@ -687,6 +693,7 @@ frmFileNew.Designer.cs | this.Font | Mapped | 1
 frmFileNew.Designer.cs | this.FormBorderStyle | Mapped | 1
 frmFileNew.Designer.cs | this.Name | Mapped | 1
 frmFileNew.Designer.cs | this.ResumeLayout | Mapped | 1
+frmFileNew.Designer.cs | this.StartPosition | Mapped | 1
 frmFileNew.Designer.cs | this.SuspendLayout | Mapped | 1
 frmFileNew.Designer.cs | this.Text | Mapped | 1
 frmFileNew.Designer.cs | this.btnCancel | Mapped | 1
@@ -781,7 +788,6 @@ frmMain.cs | CS0119 | NeedsAttention | 2
 frmMain.cs | CS1061 | NeedsAttention | 3
 frmMain.cs | CS1069 | NeedsAttention | 4
 frmMain.cs | CS1729 | NeedsAttention | 1
-frmMain.cs | CS1929 | NeedsAttention | 1
 frmMain.cs | Closing | Adjusted | 1
 frmMain.cs | Form.Menu | Adjusted | 1
 frmMain.cs | MainMenu.MenuItems | Adjusted | 1

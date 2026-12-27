@@ -12,6 +12,7 @@ Form1.Designer.cs | Form.AutoScaleDimensions | Same | 1
 Form1.Designer.cs | Form.AutoScaleMode | Convert | 1
 Form1.Designer.cs | Form.ClientSize | Same | 1
 Form1.Designer.cs | Form.Name | Same | 1
+Form1.Designer.cs | Form.StartPosition | Convert | 1
 Form1.Designer.cs | Form.Text | Same | 1
 Form1.Designer.cs | Label.AutoSize | Same | 1
 Form1.Designer.cs | Label.Font | Convert | 1
@@ -26,6 +27,7 @@ Form1.Designer.cs | PrintPreviewDialog.ClientSize | Same | 1
 Form1.Designer.cs | PrintPreviewDialog.Document | Same | 1
 Form1.Designer.cs | PrintPreviewDialog.Enabled | Same | 1
 Form1.Designer.cs | PrintPreviewDialog.Name | Same | 1
+Form1.Designer.cs | PrintPreviewDialog.StartPosition | Convert | 1
 Form1.Designer.cs | PrintPreviewDialog.Visible | Same | 1
 Form1.Designer.cs | button1.UseVisualStyleBackColor | Adjusted | 1
 Form1.Designer.cs | component | Button | 1
@@ -45,6 +47,7 @@ Form1.Designer.cs | this.Name | Mapped | 1
 Form1.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Form1.Designer.cs | this.PerformLayout | Mapped | 1
 Form1.Designer.cs | this.ResumeLayout | Mapped | 1
+Form1.Designer.cs | this.StartPosition | Mapped | 1
 Form1.Designer.cs | this.SuspendLayout | Mapped | 1
 Form1.Designer.cs | this.Text | Mapped | 1
 Form1.Designer.cs | this.button1 | Mapped | 1
@@ -73,6 +76,7 @@ Form1.Designer.cs | this.printPreviewDialog1.Document | Mapped | 1
 Form1.Designer.cs | this.printPreviewDialog1.Enabled | Mapped | 1
 Form1.Designer.cs | this.printPreviewDialog1.Icon | Mapped | 1
 Form1.Designer.cs | this.printPreviewDialog1.Name | Mapped | 1
+Form1.Designer.cs | this.printPreviewDialog1.StartPosition | Mapped | 1
 Form1.Designer.cs | this.printPreviewDialog1.Visible | Mapped | 1
 Form1.cs | PrintDocument1_PrintPage | NeedsAttention | 1
 Form1.cs | System.Drawing.Printing | Adjusted | 1

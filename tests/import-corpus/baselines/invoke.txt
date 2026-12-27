@@ -9,6 +9,7 @@ FormBackgroundWorker.Designer.cs | Form.AutoScaleDimensions | Same | 1
 FormBackgroundWorker.Designer.cs | Form.AutoScaleMode | Convert | 1
 FormBackgroundWorker.Designer.cs | Form.ClientSize | Same | 1
 FormBackgroundWorker.Designer.cs | Form.Name | Same | 1
+FormBackgroundWorker.Designer.cs | Form.StartPosition | Convert | 1
 FormBackgroundWorker.Designer.cs | Form.Text | Same | 1
 FormBackgroundWorker.Designer.cs | TextBox.Location | Same | 1
 FormBackgroundWorker.Designer.cs | TextBox.MaxLength | Same | 1
@@ -31,6 +32,7 @@ FormBackgroundWorker.Designer.cs | this.Name | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.PerformLayout | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.ResumeLayout | Mapped | 1
+FormBackgroundWorker.Designer.cs | this.StartPosition | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.SuspendLayout | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.Text | Mapped | 1
 FormBackgroundWorker.Designer.cs | this.backgroundWorker1 | Mapped | 1

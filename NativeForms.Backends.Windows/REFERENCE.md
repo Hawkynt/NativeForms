@@ -53,8 +53,12 @@ Implements `IPlatformBackend`.
 | `CreateWindowGraphics` | `IGraphics CreateWindowGraphics(IControlPeer peer)` |  |
 | `CreateWindow` | `IWindowPeer CreateWindow()` |  |
 | `DoEvents` | `void DoEvents()` |  |
+| `GetClipboardFiles` | `string[] GetClipboardFiles()` |  |
+| `GetClipboardFormatName` | `string GetClipboardFormatName(int id)` |  |
+| `GetClipboardFormat` | `byte[] GetClipboardFormat(string format)` |  |
 | `GetClipboardImage` | `IImage GetClipboardImage()` |  |
 | `GetClipboardText` | `string GetClipboardText()` |  |
+| `GetCursorClip` | `Rectangle? GetCursorClip()` |  |
 | `GetCursorPosition` | `Point? GetCursorPosition()` |  |
 | `GetDpiScale` | `double GetDpiScale()` |  |
 | `GetFileIcon` | `IImage GetFileIcon(string path, int size)` |  |
@@ -65,21 +69,28 @@ Implements `IPlatformBackend`.
 | `GetScreenSize` | `Size GetScreenSize()` |  |
 | `GetScreens` | `IReadOnlyList<ScreenInfo> GetScreens()` |  |
 | `GetSystemIcon` | `IImage GetSystemIcon(SystemIcon icon, int size)` |  |
+| `GetSystemMetricForDpi` | `int? GetSystemMetricForDpi(SystemMetric metric, int dpi)` |  |
 | `GetSystemMetric` | `int? GetSystemMetric(SystemMetric metric)` |  |
 | `HandledFileDialogFlags` | `FileDialogFlags HandledFileDialogFlags(in FileDialogOptions options)` |  |
+| `IsKeyLocked` | `bool IsKeyLocked(Keys key)` |  |
 | `MeasureLabelText` | `Size MeasureLabelText(string text, Font font)` |  |
 | `MeasureText` | `Size MeasureText(string text, Font font)` |  |
 | `OpenUri` | `bool OpenUri(string uri)` |  |
 | `Post` | `void Post(Action action)` |  |
 | `Quit` | `void Quit()` |  |
+| `RegisterClipboardFormat` | `int RegisterClipboardFormat(string format)` |  |
 | `Run` | `void Run(IWindowPeer mainWindow)` |  |
 | `SampleScreenPixel` | `Color SampleScreenPixel(Point screen)` |  |
 | `SendKeys` | `bool SendKeys(ReadOnlySpan<KeyStroke> strokes)` |  |
+| `SetClipboardContent` | `bool? SetClipboardContent(ClipboardContent content)` |  |
 | `SetClipboardImage` | `bool SetClipboardImage(IImage image)` |  |
 | `SetClipboardText` | `void SetClipboardText(string text)` |  |
+| `SetCursorClip` | `bool SetCursorClip(Rectangle? screen)` |  |
+| `SetCursorPosition` | `bool SetCursorPosition(Point screen)` |  |
 | `SetIdleHandler` | `bool SetIdleHandler(Action handler)` |  |
 | `SetInputLanguage` | `void SetInputLanguage(InputLanguage language)` |  |
 | `SetLiteRendering` | `void SetLiteRendering(bool lite)` |  |
+| `SetSuspendState` | `bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(Color color)` |  |
 | `ShowColorDialog` | `Color? ShowColorDialog(in ColorDialogOptions options)` |  |
 | `ShowFileDialog` | `string[] ShowFileDialog(in FileDialogOptions options)` |  |

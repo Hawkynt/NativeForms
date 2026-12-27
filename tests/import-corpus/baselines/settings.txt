@@ -119,6 +119,7 @@ Form1.Designer.cs | Form.ClientSize | Same | 1
 Form1.Designer.cs | Form.Font | Convert | 1
 Form1.Designer.cs | Form.Load | Same | 1
 Form1.Designer.cs | Form.Name | Same | 1
+Form1.Designer.cs | Form.StartPosition | Convert | 1
 Form1.Designer.cs | Form.Text | Same | 1
 Form1.Designer.cs | StatusStrip.Dock | Convert | 1
 Form1.Designer.cs | StatusStrip.Location | Same | 1
@@ -147,6 +148,7 @@ Form1.Designer.cs | this.Name | Mapped | 1
 Form1.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 Form1.Designer.cs | this.PerformLayout | Mapped | 1
 Form1.Designer.cs | this.ResumeLayout | Mapped | 1
+Form1.Designer.cs | this.StartPosition | Mapped | 1
 Form1.Designer.cs | this.SuspendLayout | Mapped | 1
 Form1.Designer.cs | this.Text | Mapped | 1
 Form1.Designer.cs | this.button1 | Mapped | 1

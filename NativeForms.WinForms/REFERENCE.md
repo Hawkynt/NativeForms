@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`ImageCompat`](#imagecompat) · [`ListViewDrawCompat`](#listviewdrawcompat)
+[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`ImageCompat`](#imagecompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat)
 
 #### `ApplicationCompat`
 
@@ -17,7 +17,9 @@ WinForms members of `System.Windows.Forms.Application` that the toolkit's `Appli
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `get_CommonAppDataRegistry` | `static RegistryKey get_CommonAppDataRegistry()` | The registry key for data every user shares, as WinForms' `Application.CommonAppDataRegistry`: `HKEY_LOCAL_MACHINE\Software\CompanyName\ProductName\ProductVersion`, created when missing. Windows only; elsewhere use `CommonAppDataPath`. |
 | `get_UseWaitCursor` | `static bool get_UseWaitCursor()` | Whether every open form shows the wait cursor, as WinForms' `Application.UseWaitCursor`: setting it sets `UseWaitCursor` on each form in `OpenForms`, and so on all their controls. A form opened while it is on does not pick it up. |
+| `get_UserAppDataRegistry` | `static RegistryKey get_UserAppDataRegistry()` | The user's registry key for application data, as WinForms' `Application.UserAppDataRegistry`: `HKEY_CURRENT_USER\Software\CompanyName\ProductName\ProductVersion`, created when missing. Windows only; elsewhere use `UserAppDataPath`. |
 | `set_UseWaitCursor` | `static void set_UseWaitCursor(bool value)` | Whether every open form shows the wait cursor, as WinForms' `Application.UseWaitCursor`: setting it sets `UseWaitCursor` on each form in `OpenForms`, and so on all their controls. A form opened while it is on does not pick it up. |
 
 #### `ButtonBaseCompat`
@@ -34,12 +36,22 @@ WinForms members of `System.Windows.Forms.Control` that NativeForms controls do 
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `DrawToBitmap` | `static void DrawToBitmap(this Control control, IImage bitmap, Rectangle targetBounds)` | Paints the control and its visible children into `bitmap` at `targetBounds`, as WinForms' `Control.DrawToBitmap`: each owner-drawn control as it paints on screen (`DrawTo`), children over their parent in z-order, everything clipped to the target. |
 | `LogicalToDeviceUnits` | `static Size LogicalToDeviceUnits(this Control control, Size value)` | A logical (96-DPI) size in device pixels, as WinForms' `LogicalToDeviceUnits`: `LogicalToDevice`. |
 | `LogicalToDeviceUnits` | `static int LogicalToDeviceUnits(this Control control, int value)` | A logical (96-DPI) length in device pixels, as WinForms' `LogicalToDeviceUnits`: `LogicalToDevice`. |
 | `get_Region` | `static Region get_Region(Control control)` | The control's window shape, as WinForms' `Control.Region`, or `null` for its rectangle. The control keeps it and reads it back, and repaints when it changes. |
 | `get_UseWaitCursor` | `static bool get_UseWaitCursor(Control control)` | Whether the control and its children show the wait cursor, as WinForms' `Control.UseWaitCursor`: setting it sets it on every child too, and `Cursor` reads `Wait` while it is on. Turning it off gives each control its cursor back; one that inherited its cursor inherits again. |
 | `set_Region` | `static void set_Region(Control control, Region value)` | The control's window shape, as WinForms' `Control.Region`, or `null` for its rectangle. The control keeps it and reads it back, and repaints when it changes. |
 | `set_UseWaitCursor` | `static void set_UseWaitCursor(Control control, bool value)` | Whether the control and its children show the wait cursor, as WinForms' `Control.UseWaitCursor`: setting it sets it on every child too, and `Cursor` reads `Wait` while it is on. Turning it off gives each control its cursor back; one that inherited its cursor inherits again. |
+
+#### `CursorCompat`
+
+The members of WinForms' `System.Windows.Forms.Cursor` that draw it with GDI+ (#769).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DrawStretched` | `static void DrawStretched(this Cursor cursor, Graphics g, Rectangle targetRect)` | Draws the cursor stretched to fill `targetRect`, as WinForms' `Cursor.DrawStretched`; a stock cursor draws nothing (see `Draw`). |
+| `Draw` | `static void Draw(this Cursor cursor, Graphics g, Rectangle targetRect)` | Draws the cursor at its own size at `targetRect`'s top-left corner, clipped to the rectangle, as WinForms' `Cursor.Draw`. A bitmap cursor draws its pixels; a stock cursor is the platform's own, which offers no image to draw, and draws nothing. |
 
 #### `FlatButtonAppearance`
 
@@ -94,6 +106,13 @@ The members of GDI+'s `System.Drawing.Image` and `Bitmap` that the toolkit's `II
 | `FromStream` | `static IImage FromStream(Stream stream, bool useEmbeddedColorManagement, bool validateImageData)` | Loads the image the stream holds; colour profiles are not applied, and the data is always checked. |
 | `GetPixel` | `static Color GetPixel(this IImage image, int x, int y)` | The colour of the pixel, as GDI+'s `Bitmap.GetPixel`. |
 | `SetPixel` | `static void SetPixel(this IImage image, int x, int y, Color color)` | Sets the pixel's colour, as GDI+'s `Bitmap.SetPixel`, on an off-screen surface (`Bitmaps.Create`, an imported `new Bitmap(width, height)`). A surface is opaque: a translucent colour is blended over the pixel there. |
+| `ToBitmap` | `static IImage ToBitmap(this IImage image)` | The icon as a bitmap, as GDI+'s `Icon.ToBitmap()`: a copy of its pixels that keeps the transparency (see `Clone`). Draw on a `Bitmaps.Create(icon)` copy instead where the bitmap is drawn on. |
+| `get_HorizontalResolution` | `static float get_HorizontalResolution(IImage image)` | 96 dots per inch, as GDI+ gives a bitmap made in memory: NativeForms draws images pixel for pixel. |
+| `get_PhysicalDimension` | `static SizeF get_PhysicalDimension(IImage image)` | The size as GDI+'s `Image.PhysicalDimension` gives it for a bitmap: in pixels. |
+| `get_Size` | `static Size get_Size(IImage image)` | The width and height in pixels, as GDI+'s `Image.Size`. |
+| `get_Tag` | `static object get_Tag(IImage image)` | Any object the code keeps with the image, as GDI+'s `Image.Tag`; it lives as long as the image. |
+| `get_VerticalResolution` | `static float get_VerticalResolution(IImage image)` | 96 dots per inch, as GDI+ gives a bitmap made in memory: NativeForms draws images pixel for pixel. |
+| `set_Tag` | `static void set_Tag(IImage image, object value)` | Any object the code keeps with the image, as GDI+'s `Image.Tag`; it lives as long as the image. |
 
 #### `ListViewDrawCompat`
 
@@ -105,9 +124,38 @@ WinForms' `DrawText(TextFormatFlags)` of the list view's owner-draw arguments (#
 | `DrawText` | `static void DrawText(this DrawListViewItemEventArgs e, TextFormatFlags flags)` | Draws the item's label placed as `flags` say. |
 | `DrawText` | `static void DrawText(this DrawListViewSubItemEventArgs e, TextFormatFlags flags)` | Draws the cell's text placed as `flags` say. |
 
+#### `LockBitsCompat`
+
+GDI+'s direct pixel access on the toolkit's `IImage` (#768): `LockBits`/`UnlockBits` over a buffer in GDI+'s layout, the image's `PixelFormat` and the pixel format helpers of `Image`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GetPixelFormatSize` | `static int GetPixelFormatSize(PixelFormat pixfmt)` | The bits per pixel of `pixfmt`, as GDI+'s `Image.GetPixelFormatSize`. |
+| `IsAlphaPixelFormat` | `static bool IsAlphaPixelFormat(PixelFormat pixfmt)` | Whether `pixfmt` has an alpha channel, as GDI+'s `Image.IsAlphaPixelFormat`. |
+| `IsCanonicalPixelFormat` | `static bool IsCanonicalPixelFormat(PixelFormat pixfmt)` | Whether `pixfmt` is one GDI+ works in, as GDI+'s `Image.IsCanonicalPixelFormat`. |
+| `IsExtendedPixelFormat` | `static bool IsExtendedPixelFormat(PixelFormat pixfmt)` | Whether `pixfmt` has 16 bits per channel, as GDI+'s `Image.IsExtendedPixelFormat`. |
+| `LockBits` | `static BitmapData LockBits(this IImage image, Rectangle rect, ImageLockMode flags, PixelFormat format)` | The pixels of `rect` in `format`, as GDI+'s `Bitmap.LockBits`: a buffer to read and, on an off-screen bitmap, to write. Hand it back to `UnlockBits`. |
+| `LockBits` | `static BitmapData LockBits(this IImage image, Rectangle rect, ImageLockMode flags, PixelFormat format, BitmapData bitmapData)` | The pixels of `rect` into `bitmapData`, as GDI+'s `Bitmap.LockBits` with a caller's buffer: with `UserInputBuffer` its `Scan0` and `Stride` are used as they are. |
+| `UnlockBits` | `static void UnlockBits(this IImage image, BitmapData bitmapdata)` | Ends a `LockBits`, as GDI+'s `Bitmap.UnlockBits`: what was written into a buffer locked for writing goes into the off-screen bitmap, and a buffer `LockBits` allocated is freed. |
+| `get_PixelFormat` | `static PixelFormat get_PixelFormat(IImage image)` | `Format32bppArgb`: every NativeForms image is 32-bit ARGB, as GDI+ makes a bitmap in memory. |
+
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
-[`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonState`](#buttonstate) · [`CharacterRange`](#characterrange) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`ImageAnimator`](#imageanimator) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelOffsetMode`](#pixeloffsetmode) · [`Region`](#region) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemPens`](#systempens) · [`TextFormatFlags`](#textformatflags) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`WrapMode`](#wrapmode)
+[`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageLockMode`](#imagelockmode) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`ProgressBarRenderer`](#progressbarrenderer) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TrackBarRenderer`](#trackbarrenderer) · [`WrapMode`](#wrapmode)
+
+#### `BitmapData`
+
+The pixels `LockBits` hands out (`System.Drawing.Imaging.BitmapData`): `Height` rows of `Stride` bytes from `Scan0`, top row first, in GDI+'s byte order (blue, green, red, alpha).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BitmapData` | `BitmapData()` |  |
+| `Height` | `int Height { get; set; }` | The height of the locked rectangle, in pixels. |
+| `PixelFormat` | `PixelFormat PixelFormat { get; set; }` | The format of the pixels in the buffer. |
+| `Reserved` | `int Reserved { get; set; }` | Kept for imported code. |
+| `Scan0` | `nint Scan0 { get; set; }` | The address of the first row. |
+| `Stride` | `int Stride { get; set; }` | The bytes from one row to the next, a multiple of four. |
+| `Width` | `int Width { get; set; }` | The width of the locked rectangle, in pixels. |
 
 #### `Bitmaps`
 
@@ -120,6 +168,7 @@ GDI+'s `new Bitmap(width, height)`: an off-screen bitmap of the running backend 
 | `Create` | `static IBitmapSurface Create(IImage original, int width, int height)` | A bitmap of `width` × `height` pixels with `original` drawn scaled onto it, as GDI+'s `new Bitmap(image, width, height)`. |
 | `Create` | `static IBitmapSurface Create(int width, int height)` | A white bitmap of `width` × `height` pixels. |
 | `Create` | `static IBitmapSurface Create(int width, int height, Color background)` | A bitmap of `width` × `height` pixels filled with the opaque `background`. |
+| `Create` | `static IBitmapSurface Create(int width, int height, PixelFormat format)` | A white bitmap of `width` × `height` pixels, as GDI+'s `new Bitmap(width, height, format)`: it holds 32-bit pixels whatever the format, which `LockBits` converts to the format asked. |
 | `FromFile` | `static IImage FromFile(string filename)` | The image in the file, as GDI+'s `new Bitmap(filename)`; see `IImage.FromFile` of `ImageCompat`. |
 | `FromStream` | `static IImage FromStream(Stream stream)` | The image the stream holds, as GDI+'s `new Bitmap(stream)`; see `IImage.FromStream` of `ImageCompat`. |
 
@@ -308,6 +357,23 @@ WinForms' `System.Windows.Forms.ButtonBorderStyle`: the line `ControlPaint.DrawB
 | `Inset` | `4` | Sunken: dark top and left, light bottom and right. |
 | `Outset` | `5` | Raised: light top and left, dark bottom and right. |
 
+#### `ButtonRenderer`
+
+WinForms' `System.Windows.Forms.ButtonRenderer`: a push button face as the toolkit's `PushButton`, which the platform's visual style paints where the surface has one and the theme elsewhere, with the caption, image and focus cue on it.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `RenderMatchingApplicationState` | `static bool RenderMatchingApplicationState { get; set; }` | Kept for WinForms' sake: every backend draws in the application's style either way. |
+| `DrawButton` | `static void DrawButton(Graphics g, Rectangle bounds, IImage image, Rectangle imageBounds, bool focused, PushButtonState state)` | Draws the face with an image. |
+| `DrawButton` | `static void DrawButton(Graphics g, Rectangle bounds, PushButtonState state)` | Draws the face. |
+| `DrawButton` | `static void DrawButton(Graphics g, Rectangle bounds, bool focused, PushButtonState state)` | Draws the face, with the focus cue when `focused`. |
+| `DrawButton` | `static void DrawButton(Graphics g, Rectangle bounds, string buttonText, Font font, IImage image, Rectangle imageBounds, bool focused, PushButtonState state)` | Draws the face with its caption centred and an image. |
+| `DrawButton` | `static void DrawButton(Graphics g, Rectangle bounds, string buttonText, Font font, TextFormatFlags flags, IImage image, Rectangle imageBounds, bool focused, PushButtonState state)` | Draws the face with its caption laid out as `flags` say and an image. |
+| `DrawButton` | `static void DrawButton(Graphics g, Rectangle bounds, string buttonText, Font font, TextFormatFlags flags, bool focused, PushButtonState state)` | Draws the face with its caption laid out as `flags` say. |
+| `DrawButton` | `static void DrawButton(Graphics g, Rectangle bounds, string buttonText, Font font, bool focused, PushButtonState state)` | Draws the face with its caption centred. |
+| `DrawParentBackground` | `static void DrawParentBackground(Graphics g, Rectangle bounds, Control childControl)` | Fills `bounds` with the background of `childControl`'s parent. |
+| `IsBackgroundPartiallyTransparent` | `static bool IsBackgroundPartiallyTransparent(PushButtonState state)` | Whether the face leaves its corners to the parent: on a theme that rounds its buttons. |
+
 #### `ButtonState`
 
 WinForms' `System.Windows.Forms.ButtonState`: how `ControlPaint` draws a button, check box or radio button.
@@ -320,6 +386,18 @@ WinForms' `System.Windows.Forms.ButtonState`: how `ControlPaint` draws a button,
 | `Checked` | `1024` | Checked. |
 | `Flat` | `16384` | Flat. |
 | `All` | `18176` | Every flag. |
+
+#### `CaptionButton`
+
+WinForms' `System.Windows.Forms.CaptionButton`: the window caption button `ControlPaint.DrawCaptionButton` draws.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Close` | `0` | Close. |
+| `Minimize` | `1` | Minimize. |
+| `Maximize` | `2` | Maximize. |
+| `Restore` | `3` | Restore. |
+| `Help` | `4` | Help. |
 
 #### `CharacterRange`
 
@@ -337,6 +415,22 @@ Implements `IEquatable<CharacterRange>`.
 | `GetHashCode` | `override int GetHashCode()` |  |
 | `operator !=` | `static bool operator !=(CharacterRange cr1, CharacterRange cr2)` | Whether they differ. |
 | `operator ==` | `static bool operator ==(CharacterRange cr1, CharacterRange cr2)` | Whether both are the same run. |
+
+#### `CheckBoxRenderer`
+
+WinForms' `System.Windows.Forms.CheckBoxRenderer`: a check box glyph as the toolkit's `CheckBox` in the platform's or the theme's style, with its caption, image and focus cue.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `RenderMatchingApplicationState` | `static bool RenderMatchingApplicationState { get; set; }` | Kept for WinForms' sake: every backend draws in the application's style either way. |
+| `DrawCheckBox` | `static void DrawCheckBox(Graphics g, Point glyphLocation, CheckBoxState state)` | Draws the glyph with its top left at `glyphLocation`. |
+| `DrawCheckBox` | `static void DrawCheckBox(Graphics g, Point glyphLocation, Rectangle textBounds, string checkBoxText, Font font, IImage image, Rectangle imageBounds, bool focused, CheckBoxState state)` | Draws the glyph, its caption centred and an image. |
+| `DrawCheckBox` | `static void DrawCheckBox(Graphics g, Point glyphLocation, Rectangle textBounds, string checkBoxText, Font font, TextFormatFlags flags, IImage image, Rectangle imageBounds, bool focused, CheckBoxState state)` | Draws the glyph, its caption laid out as `flags` say and an image; the focus cue goes round the caption. |
+| `DrawCheckBox` | `static void DrawCheckBox(Graphics g, Point glyphLocation, Rectangle textBounds, string checkBoxText, Font font, TextFormatFlags flags, bool focused, CheckBoxState state)` | Draws the glyph and its caption laid out as `flags` say. |
+| `DrawCheckBox` | `static void DrawCheckBox(Graphics g, Point glyphLocation, Rectangle textBounds, string checkBoxText, Font font, bool focused, CheckBoxState state)` | Draws the glyph and its caption centred in `textBounds`. |
+| `DrawParentBackground` | `static void DrawParentBackground(Graphics g, Rectangle bounds, Control childControl)` | Fills `bounds` with the background of `childControl`'s parent. |
+| `GetGlyphSize` | `static Size GetGlyphSize(Graphics g, CheckBoxState state)` | The glyph's size: the platform's check box at the current DPI (`CheckBoxSize`). |
+| `IsBackgroundPartiallyTransparent` | `static bool IsBackgroundPartiallyTransparent(CheckBoxState state)` | Always `true`: the glyph leaves the space around it to the parent. |
 
 #### `ColorAdjustType`
 
@@ -418,6 +512,20 @@ GDI+'s `System.Drawing.Drawing2D.CombineMode`: how a new clip joins the current 
 | `Exclude` | `4` | The old minus the new (the new one's box, under a rotation). |
 | `Complement` | `5` | The new minus the old (the new clip here). |
 
+#### `ComboBoxRenderer`
+
+WinForms' `System.Windows.Forms.ComboBoxRenderer`: the drop-down arrow as the toolkit's `ComboDropDownButton` and the edit portion as its `TextField`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `IsSupported` | `static bool IsSupported { get; }` | Always `true`: every backend draws the parts, natively or from the theme. |
+| `DrawDropDownButton` | `static void DrawDropDownButton(Graphics g, Rectangle bounds, ComboBoxState state)` | Draws the drop-down arrow button. |
+| `DrawTextBox` | `static void DrawTextBox(Graphics g, Rectangle bounds, ComboBoxState state)` | Draws the edit portion. |
+| `DrawTextBox` | `static void DrawTextBox(Graphics g, Rectangle bounds, string comboBoxText, Font font, ComboBoxState state)` | Draws the edit portion and its text as an edit control lays it out. |
+| `DrawTextBox` | `static void DrawTextBox(Graphics g, Rectangle bounds, string comboBoxText, Font font, Rectangle textBounds, ComboBoxState state)` | Draws the edit portion and its text in `textBounds`. |
+| `DrawTextBox` | `static void DrawTextBox(Graphics g, Rectangle bounds, string comboBoxText, Font font, Rectangle textBounds, TextFormatFlags flags, ComboBoxState state)` | Draws the edit portion and its text in `textBounds`, laid out as `flags` say. |
+| `DrawTextBox` | `static void DrawTextBox(Graphics g, Rectangle bounds, string comboBoxText, Font font, TextFormatFlags flags, ComboBoxState state)` | Draws the edit portion and its text laid out as `flags` say. |
+
 #### `CompositingMode`
 
 GDI+'s `System.Drawing.Drawing2D.CompositingMode`. Kept for imported code; drawing always blends over what is there.
@@ -446,6 +554,7 @@ WinForms' `System.Windows.Forms.ControlPaint` on a `Graphics`: the shaded colour
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `ContrastControlDark` | `static Color ContrastControlDark { get; }` | The colour for edges that are `ControlDark` normally and `WindowFrame` under a high-contrast scheme, where the control dark shade does not stand out. |
 | `DarkDark` | `static Color DarkDark(Color baseColor)` | The darkest shade. |
 | `Dark` | `static Color Dark(Color baseColor)` | A darker shade: halfway towards `DarkDark`. |
 | `Dark` | `static Color Dark(Color baseColor, float percOfDarkDark)` | A darker shade: `percOfDarkDark` of the way towards `DarkDark`. |
@@ -457,19 +566,48 @@ WinForms' `System.Windows.Forms.ControlPaint` on a `Graphics`: the shaded colour
 | `DrawBorder` | `static void DrawBorder(Graphics graphics, Rectangle bounds, Color leftColor, int leftWidth, ButtonBorderStyle leftStyle, Color topColor, int topWidth, ButtonBorderStyle topStyle, Color rightColor, int rightWidth, ButtonBorderStyle rightStyle, Color bottomColor, int bottomWidth, ButtonBorderStyle bottomStyle)` | Draws a border inside `bounds` with a colour, width and style per side. |
 | `DrawButton` | `static void DrawButton(Graphics graphics, Rectangle rectangle, ButtonState state)` | Draws a push button face in the theme's colours: raised, or sunken while pushed or checked; one frame when flat. |
 | `DrawButton` | `static void DrawButton(Graphics graphics, int x, int y, int width, int height, ButtonState state)` | Draws a push button face. |
+| `DrawCaptionButton` | `static void DrawCaptionButton(Graphics graphics, Rectangle rectangle, CaptionButton button, ButtonState state)` | Draws a window caption button: a button face with the close, minimize, maximize, restore or help glyph, in the theme's colours. |
+| `DrawCaptionButton` | `static void DrawCaptionButton(Graphics graphics, int x, int y, int width, int height, CaptionButton button, ButtonState state)` | Draws a window caption button. |
 | `DrawCheckBox` | `static void DrawCheckBox(Graphics graphics, Rectangle rectangle, ButtonState state)` | Draws a check box: the platform's own where the surface offers it, else a framed box with a tick. |
 | `DrawCheckBox` | `static void DrawCheckBox(Graphics graphics, int x, int y, int width, int height, ButtonState state)` | Draws a check box. |
+| `DrawComboButton` | `static void DrawComboButton(Graphics graphics, Rectangle rectangle, ButtonState state)` | Draws a combo box's drop-down button: the platform's own where the surface offers it, else a button face with a down arrow. |
+| `DrawComboButton` | `static void DrawComboButton(Graphics graphics, int x, int y, int width, int height, ButtonState state)` | Draws a combo box's drop-down button. |
+| `DrawContainerGrabHandle` | `static void DrawContainerGrabHandle(Graphics graphics, Rectangle bounds)` | Draws the move glyph of a designer container: a white box with clipped corners and a four-way arrow cross in black. |
 | `DrawFocusRectangle` | `static void DrawFocusRectangle(Graphics graphics, Rectangle rectangle)` | Draws a dotted focus rectangle inside the rectangle in the theme's text colour. |
 | `DrawFocusRectangle` | `static void DrawFocusRectangle(Graphics graphics, Rectangle rectangle, Color foreColor, Color backColor)` | Draws a dotted focus rectangle inside the rectangle in `foreColor`. |
+| `DrawGrabHandle` | `static void DrawGrabHandle(Graphics graphics, Rectangle rectangle, bool primary, bool enabled)` | Draws a designer grab handle: black frame on white when `primary`, white on black otherwise; control-coloured when not `enabled`. |
+| `DrawGrid` | `static void DrawGrid(Graphics graphics, Rectangle area, Size pixelsBetweenDots, Color backColor)` | Draws a designer grid of one-pixel dots every `pixelsBetweenDots` across `area`: black on a light `backColor`, white on a dark one. |
+| `DrawImageDisabled` | `static void DrawImageDisabled(Graphics graphics, IImage image, int x, int y, Color background)` | Draws `image` at its own size at (`x`, `y`), greyed and lightened as WinForms draws disabled images; `background` is unused, as in WinForms. |
+| `DrawLockedFrame` | `static void DrawLockedFrame(Graphics graphics, Rectangle rectangle, bool primary)` | Draws the frame of a locked designer selection: two outer rings and an inner one, white-white-black when `primary`, else black-black-white. |
+| `DrawMenuGlyph` | `static void DrawMenuGlyph(Graphics graphics, Rectangle rectangle, MenuGlyph glyph)` | Draws a menu glyph in black on white, as WinForms does. |
+| `DrawMenuGlyph` | `static void DrawMenuGlyph(Graphics graphics, Rectangle rectangle, MenuGlyph glyph, Color foreColor, Color backColor)` | Draws a menu glyph (submenu arrow, check mark or bullet) in `foreColor` on `backColor`. |
+| `DrawMenuGlyph` | `static void DrawMenuGlyph(Graphics graphics, int x, int y, int width, int height, MenuGlyph glyph)` | Draws a menu glyph. |
+| `DrawMenuGlyph` | `static void DrawMenuGlyph(Graphics graphics, int x, int y, int width, int height, MenuGlyph glyph, Color foreColor, Color backColor)` | Draws a menu glyph. |
+| `DrawMixedCheckBox` | `static void DrawMixedCheckBox(Graphics graphics, Rectangle rectangle, ButtonState state)` | Draws a 3-state check box in its indeterminate look: the platform's own where the surface offers it, else a greyed tick. |
+| `DrawMixedCheckBox` | `static void DrawMixedCheckBox(Graphics graphics, int x, int y, int width, int height, ButtonState state)` | Draws a 3-state check box in its indeterminate look. |
 | `DrawRadioButton` | `static void DrawRadioButton(Graphics graphics, Rectangle rectangle, ButtonState state)` | Draws a radio button: the platform's own where the surface offers it, else a ring with a dot. |
 | `DrawRadioButton` | `static void DrawRadioButton(Graphics graphics, int x, int y, int width, int height, ButtonState state)` | Draws a radio button. |
+| `DrawScrollButton` | `static void DrawScrollButton(Graphics graphics, Rectangle rectangle, ScrollButton button, ButtonState state)` | Draws a scroll bar's arrow button: the platform's own where the surface offers it, else a button face with an arrow. |
+| `DrawScrollButton` | `static void DrawScrollButton(Graphics graphics, int x, int y, int width, int height, ScrollButton button, ButtonState state)` | Draws a scroll bar's arrow button. |
+| `DrawSelectionFrame` | `static void DrawSelectionFrame(Graphics graphics, bool active, Rectangle outsideRect, Rectangle insideRect, Color backColor)` | Draws a designer selection frame: the ring between `outsideRect` and `insideRect` hatched in the control light shade on a dark `backColor`, the control dark one on a light; diagonal stripes when `active`, a checkerboard otherwise. |
 | `DrawSizeGrip` | `static void DrawSizeGrip(Graphics graphics, Color backColor, Rectangle bounds)` | Draws the diagonal grip of a sizing corner, shaded from `backColor`. |
 | `DrawSizeGrip` | `static void DrawSizeGrip(Graphics graphics, Color backColor, int x, int y, int width, int height)` | Draws the diagonal grip of a sizing corner. |
 | `DrawStringDisabled` | `static void DrawStringDisabled(Graphics dc, string s, Font font, Color color, Rectangle layoutRectangle, TextFormatFlags format)` | Draws text as disabled, as WinForms does: a light copy one pixel down and right under a dark one. |
 | `DrawStringDisabled` | `static void DrawStringDisabled(Graphics graphics, string s, Font font, Color color, RectangleF layoutRectangle, StringFormat format)` | Draws text as disabled, as WinForms does: a light copy one pixel down and right under a dark one. |
+| `DrawVisualStyleBorder` | `static void DrawVisualStyleBorder(Graphics graphics, Rectangle bounds)` | Draws the one-pixel border of a visual-style text field just outside `bounds`' right and bottom edges, as WinForms' `DrawRectangle` does. |
 | `LightLight` | `static Color LightLight(Color baseColor)` | The lightest shade. |
 | `Light` | `static Color Light(Color baseColor)` | A lighter shade: halfway towards `LightLight`. |
 | `Light` | `static Color Light(Color baseColor, float percOfLightLight)` | A lighter shade: `percOfLightLight` of the way towards `LightLight`. |
+
+#### `CoordinateSpace`
+
+GDI+'s `System.Drawing.Drawing2D.CoordinateSpace`: the spaces `Graphics.TransformPoints` converts between.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `World` | `0` | Before the world transform. |
+| `Page` | `1` | After the world transform; drawing is in pixels, so the same as the device. |
+| `Device` | `2` | The surface's pixels. |
 
 #### `DashCap`
 
@@ -534,6 +672,7 @@ Implements `IDisposable`.
 | `InterpolationMode` | `InterpolationMode InterpolationMode { get; set; }` | `NearestNeighbor` draws enlarged images crisp (`Crisp`); every other mode smooth. |
 | `IsClipEmpty` | `bool IsClipEmpty { get; }` | Whether the clip is empty: no area, or all of it cut out. |
 | `IsVisibleClipEmpty` | `bool IsVisibleClipEmpty { get; }` | Whether the clip is empty. |
+| `PageScale` | `float PageScale { get; set; }` | Kept for imported code; drawing is in pixels, so a page point is a device point. |
 | `PageUnit` | `GraphicsUnit PageUnit { get; set; }` | Kept for imported code; drawing is in pixels. |
 | `PixelOffsetMode` | `PixelOffsetMode PixelOffsetMode { get; set; }` | Kept for imported code. |
 | `RenderingOrigin` | `Point RenderingOrigin { get; set; }` | Where, in device pixels, the 8 × 8 tile of a `HatchBrush` starts. |
@@ -541,11 +680,12 @@ Implements `IDisposable`.
 | `Surface` | `IGraphics Surface { get; }` | The toolkit surface drawn on. |
 | `TextContrast` | `int TextContrast { get; set; }` | Kept for imported code. |
 | `TextRenderingHint` | `TextRenderingHint TextRenderingHint { get; set; }` | Kept for imported code; text is drawn by the platform's own renderer. |
+| `TransformElements` | `Matrix3x2 TransformElements { get; set; }` | The world transform's elements; setting them sets the transform. |
 | `Transform` | `Matrix Transform { get; set; }` | A copy of the world transform; setting it copies the matrix in. |
 | `VisibleClipBounds` | `RectangleF VisibleClipBounds { get; }` | The clip's bounds in world coordinates. |
 | `BeginContainer` | `GraphicsContainer BeginContainer()` | Saves the state, as `Save`. |
 | `Clear` | `void Clear(Color color)` | Fills the clip — or, without one, the whole surface — with `color`. |
-| `Dispose` | `void Dispose()` | Pops the clip this pushed onto the surface, and disposes a control's `ControlGraphics` it wraps (an imported `CreateGraphics()`). |
+| `Dispose` | `void Dispose()` | Pops the clip this pushed onto the surface, and disposes a control's `ControlGraphics` it wraps (an imported `CreateGraphics()`) or the off-screen surface `FromHwnd` made. |
 | `DrawArc` | `void DrawArc(Pen pen, Rectangle rect, float startAngle, float sweepAngle)` | Strokes an arc. |
 | `DrawArc` | `void DrawArc(Pen pen, RectangleF rect, float startAngle, float sweepAngle)` | Strokes an arc of the ellipse inscribed in the rectangle, from `startAngle` through `sweepAngle` degrees clockwise. |
 | `DrawArc` | `void DrawArc(Pen pen, float x, float y, float width, float height, float startAngle, float sweepAngle)` | Strokes an arc. |
@@ -632,10 +772,11 @@ Implements `IDisposable`.
 | `FillRectangle` | `void FillRectangle(Brush brush, int x, int y, int width, int height)` | Fills a rectangle. |
 | `FillRectangles` | `void FillRectangles(Brush brush, params RectangleF[] rects)` | Fills each rectangle. |
 | `FillRectangles` | `void FillRectangles(Brush brush, params Rectangle[] rects)` | Fills each rectangle. |
-| `FillRegion` | `void FillRegion(Brush brush, Region region)` | Fills the region's bounds. |
+| `FillRegion` | `void FillRegion(Brush brush, Region region)` | Fills each rectangle of the region. |
 | `FillRoundedRectangle` | `void FillRoundedRectangle(Brush brush, Rectangle rect, Size radius)` | Fills a rectangle with rounded corners. |
 | `FillRoundedRectangle` | `void FillRoundedRectangle(Brush brush, RectangleF rect, SizeF radius)` | Fills a rectangle with rounded corners. |
 | `Flush` | `void Flush()` | Does nothing: every call draws at once. |
+| `FromHwnd` | `static Graphics FromHwnd(nint hwnd)` | GDI+'s `Graphics.FromHwnd`: the surface of the realized control whose native handle is `hwnd` (its `CreateGraphics`). Any other handle, as the desktop's `IntPtr.Zero` that code passes to measure text, gets an off-screen surface of the running backend: it measures as a control would, and what is drawn on it is shown nowhere. Dispose it when done; that releases the control's surface or the off-screen one. |
 | `FromImage` | `static Graphics FromImage(IImage image)` | Draws onto an off-screen bitmap: one made by `Create` or `IPlatformBackend.CreateBitmapSurface` (an imported `new Bitmap(width, height)` becomes the former). Disposing the graphics leaves the bitmap alone, as in GDI+. |
 | `GetNearestColor` | `Color GetNearestColor(Color color)` | The colour itself: every surface draws in true colour. |
 | `IntersectClip` | `void IntersectClip(Rectangle rect)` | Narrows the clip to `rect`. |
@@ -665,7 +806,9 @@ Implements `IDisposable`.
 | `SetClip` | `void SetClip(GraphicsPath path, CombineMode combineMode = 0)` | Clips to the box around `path`. |
 | `SetClip` | `void SetClip(Rectangle rect, CombineMode combineMode = 0)` | Clips to `rect`, combined with the current clip by `combineMode`. |
 | `SetClip` | `void SetClip(RectangleF rect, CombineMode combineMode = 0)` | Clips to `rect`, combined with the current clip by `combineMode`. |
-| `SetClip` | `void SetClip(Region region, CombineMode combineMode)` | Clips to the bounds of `region`. |
+| `SetClip` | `void SetClip(Region region, CombineMode combineMode)` | Clips to `region`: its bounds less the gaps between its rectangles where it replaces or narrows the clip, each of its rectangles where it is cut out, its bounds where it widens the clip. |
+| `TransformPoints` | `void TransformPoints(CoordinateSpace destSpace, CoordinateSpace srcSpace, params PointF[] pts)` | Converts `pts` in place from `srcSpace` to `destSpace`; page and device are the same, as drawing is in pixels. |
+| `TransformPoints` | `void TransformPoints(CoordinateSpace destSpace, CoordinateSpace srcSpace, params Point[] pts)` | Converts `pts` in place from `srcSpace` to `destSpace`, rounded to whole pixels. |
 | `TranslateClip` | `void TranslateClip(float dx, float dy)` | Moves the clip. |
 | `TranslateClip` | `void TranslateClip(int dx, int dy)` | Moves the clip. |
 | `TranslateTransform` | `void TranslateTransform(float dx, float dy, MatrixOrder order = 0)` | Adds a translation to the world transform. |
@@ -765,6 +908,21 @@ GDI+'s `System.Drawing.GraphicsUnit`. Kept for imported code; NativeForms draws 
 | `Document` | `5` | Document units (1/300 inch). |
 | `Millimeter` | `6` | Millimetres. |
 
+#### `GroupBoxRenderer`
+
+WinForms' `System.Windows.Forms.GroupBoxRenderer`: a group box frame as the toolkit's `GroupBox`, its top edge broken by the caption, which starts 8 pixels in as in WinForms.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `RenderMatchingApplicationState` | `static bool RenderMatchingApplicationState { get; set; }` | Kept for WinForms' sake: every backend draws in the application's style either way. |
+| `DrawGroupBox` | `static void DrawGroupBox(Graphics g, Rectangle bounds, GroupBoxState state)` | Draws the frame. |
+| `DrawGroupBox` | `static void DrawGroupBox(Graphics g, Rectangle bounds, string groupBoxText, Font font, Color textColor, GroupBoxState state)` | Draws the frame and its caption in `textColor`. |
+| `DrawGroupBox` | `static void DrawGroupBox(Graphics g, Rectangle bounds, string groupBoxText, Font font, Color textColor, TextFormatFlags flags, GroupBoxState state)` | Draws the frame and its caption in `textColor` (the theme's text colour when empty), laid out as `flags` say; `Right` puts the caption at the right. |
+| `DrawGroupBox` | `static void DrawGroupBox(Graphics g, Rectangle bounds, string groupBoxText, Font font, GroupBoxState state)` | Draws the frame and its caption. |
+| `DrawGroupBox` | `static void DrawGroupBox(Graphics g, Rectangle bounds, string groupBoxText, Font font, TextFormatFlags flags, GroupBoxState state)` | Draws the frame and its caption laid out as `flags` say. |
+| `DrawParentBackground` | `static void DrawParentBackground(Graphics g, Rectangle bounds, Control childControl)` | Fills `bounds` with the background of `childControl`'s parent. |
+| `IsBackgroundPartiallyTransparent` | `static bool IsBackgroundPartiallyTransparent(GroupBoxState state)` | Always `true`: the frame leaves its inside to the parent. |
+
 #### `HatchBrush`
 
 GDI+'s `System.Drawing.Drawing2D.HatchBrush`: an 8 × 8 pattern of a foreground and a background colour, repeated from the graphics' `RenderingOrigin` in device pixels whatever the world transform, as GDI+ draws it. Filled through `FillPath`.
@@ -853,6 +1011,21 @@ GDI+'s `System.Drawing.Text.HotkeyPrefix`: what an ampersand in drawn text does.
 | `Show` | `1` | Marks the next character as the hotkey; the ampersand is not drawn. |
 | `Hide` | `2` | Not drawn. |
 
+#### `Icons`
+
+GDI+'s `new Icon(…)`: an icon file or stream loaded as the running backend's image, the entry closest to the asked size picked as GDI+ picks it, or an icon made in another size.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Create` | `static IImage Create(IImage original, Size size)` | `original` in `size`, as GDI+'s `new Icon(original, size)`. GDI+ picks the closest entry of the original's file; a NativeForms icon holds one picture, so it is scaled, each pixel the average of those it covers, transparency included. The same size gives a copy. |
+| `Create` | `static IImage Create(IImage original, int width, int height)` | `original` in `width` × `height` pixels, as GDI+'s `new Icon(original, width, height)`; see `Create`. |
+| `FromFile` | `static IImage FromFile(string filename)` | The icon in the file, as GDI+'s `new Icon(filename)`: its largest entry. |
+| `FromFile` | `static IImage FromFile(string filename, Size size)` | The entry of the icon in the file closest to `size`, as GDI+'s `new Icon(filename, size)`. |
+| `FromFile` | `static IImage FromFile(string filename, int width, int height)` | The entry of the icon in the file whose width is closest to `width`, as GDI+'s `new Icon(filename, width, height)`. |
+| `FromStream` | `static IImage FromStream(Stream stream)` | The icon the stream holds from its current position, as GDI+'s `new Icon(stream)`: its largest entry. |
+| `FromStream` | `static IImage FromStream(Stream stream, Size size)` | The entry of the icon the stream holds closest to `size`, as GDI+'s `new Icon(stream, size)`. |
+| `FromStream` | `static IImage FromStream(Stream stream, int width, int height)` | The entry of the icon the stream holds whose width is closest to `width`, as GDI+'s `new Icon(stream, width, height)`. |
+
 #### `ImageAnimator`
 
 GDI+'s `System.Drawing.ImageAnimator`: tells code when an animated image's frame changes, so it repaints.
@@ -864,6 +1037,17 @@ GDI+'s `System.Drawing.ImageAnimator`: tells code when an animated image's frame
 | `StopAnimate` | `static void StopAnimate(IImage image, EventHandler onFrameChangedHandler)` | Stops raising `onFrameChangedHandler` for `image`. |
 | `UpdateFrames` | `static void UpdateFrames()` | Nothing to do: an animated image draws the frame its time selects. |
 | `UpdateFrames` | `static void UpdateFrames(IImage image)` | Nothing to do: an animated image draws the frame its time selects. |
+
+#### `ImageLockMode`
+
+How `LockBits` locks an image (`System.Drawing.Imaging.ImageLockMode`), with GDI+'s values.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `ReadOnly` | `1` | The buffer holds the image's pixels to read. |
+| `WriteOnly` | `2` | What is written into the buffer goes into the image on `UnlockBits`. |
+| `ReadWrite` | `3` | Both. |
+| `UserInputBuffer` | `4` | The caller's `Scan0` is the buffer. |
 
 #### `InterpolationMode`
 
@@ -926,10 +1110,21 @@ Inherits `Brush`. Implements `ICloneable`, `IDisposable`.
 | `LinearGradientBrush` | `LinearGradientBrush(RectangleF rect, Color color1, Color color2, LinearGradientMode mode)` | A gradient across `rect` in the direction `mode` names. |
 | `LinearGradientBrush` | `LinearGradientBrush(RectangleF rect, Color color1, Color color2, float angle)` | A gradient across `rect` at `angle` degrees clockwise from the x axis. |
 | `LinearGradientBrush` | `LinearGradientBrush(RectangleF rect, Color color1, Color color2, float angle, bool isAngleScaleable)` | A gradient across `rect` at `angle` degrees; the scaling flag is kept for imported code. |
+| `Blend` | `Blend Blend { get; set; }` | How much of the end colour the gradient has at each position, from the start (0) to the end (1); unset, GDI+'s one factor of 1 at the end, a straight ramp. Setting it drops the `InterpolationColors`. |
 | `GammaCorrection` | `bool GammaCorrection { get; set; }` | Kept for imported code; blending is always linear. |
+| `InterpolationColors` | `ColorBlend InterpolationColors { get; set; }` | Several colours at positions from the start (0) to the end (1), in place of the two `LinearColors`. |
 | `LinearColors` | `Color[] LinearColors { get; set; }` | The start and end colours. |
 | `Rectangle` | `RectangleF Rectangle { get; }` | The rectangle the gradient spans. |
+| `Transform` | `Matrix Transform { get; set; }` | A copy of the transform from the brush's coordinates to the world; setting it copies the matrix in. |
+| `WrapMode` | `WrapMode WrapMode { get; set; }` | How the gradient repeats beyond its rectangle: tiled by default, mirrored every other time for `TileFlipX` and `TileFlipXY`. |
 | `Clone` | `override object Clone()` | A copy of the brush. |
+| `MultiplyTransform` | `void MultiplyTransform(Matrix matrix, MatrixOrder order = 0)` | Combines the transform with `matrix`. |
+| `ResetTransform` | `void ResetTransform()` | Resets the transform. |
+| `RotateTransform` | `void RotateTransform(float angle, MatrixOrder order = 0)` | Adds a clockwise rotation. |
+| `ScaleTransform` | `void ScaleTransform(float sx, float sy, MatrixOrder order = 0)` | Adds a scale. |
+| `SetBlendTriangularShape` | `void SetBlendTriangularShape(float focus, float scale = 1)` | A triangle: all of `scale` of the end colour at `focus`, none at either end. |
+| `SetSigmaBellShape` | `void SetSigmaBellShape(float focus, float scale = 1)` | A bell (two standard deviations of a normal distribution each side) peaking at `focus` with `scale`. |
+| `TranslateTransform` | `void TranslateTransform(float dx, float dy, MatrixOrder order = 0)` | Adds a translation. |
 
 #### `LinearGradientMode`
 
@@ -979,6 +1174,18 @@ GDI+'s `System.Drawing.Drawing2D.MatrixOrder`: whether an operation applies befo
 | --- | --- | --- |
 | `Prepend` | `0` | The new operation applies first. |
 | `Append` | `1` | The new operation applies last. |
+
+#### `MenuGlyph`
+
+WinForms' `System.Windows.Forms.MenuGlyph`: the menu glyph `ControlPaint.DrawMenuGlyph` draws.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Arrow` | `0` | The submenu arrow. |
+| `Checkmark` | `1` | The check mark. |
+| `Bullet` | `2` | The bullet. |
+| `Min` | `0` | The smallest value. |
+| `Max` | `2` | The largest value. |
 
 #### `PathGradientBrush`
 
@@ -1186,6 +1393,36 @@ GDI+'s `System.Drawing.Pens`: one shared, unchangeable one-pixel `Pen` per named
 | `YellowGreen` | `static Pen YellowGreen { get; }` | A one-pixel pen of yellow green. |
 | `Yellow` | `static Pen Yellow { get; }` | A one-pixel pen of yellow. |
 
+#### `PixelFormat`
+
+GDI+'s pixel formats (`System.Drawing.Imaging.PixelFormat`), with GDI+'s values: bits 8 to 15 hold the bits per pixel, the high bits the flags. NativeForms images are 32-bit ARGB; `LockBits` converts to and from `Format24bppRgb`, `Format32bppRgb`, `Format32bppArgb` and `Format32bppPArgb`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `DontCare` | `0` | No format. |
+| `Undefined` | `0` | No format. |
+| `Max` | `15` | The maximum value of the enumeration. |
+| `Indexed` | `65536` | Flag: the pixels index a palette. |
+| `Gdi` | `131072` | Flag: a format GDI handles. |
+| `Alpha` | `262144` | Flag: the pixels have an alpha channel. |
+| `PAlpha` | `524288` | Flag: the colour channels are premultiplied by alpha. |
+| `Extended` | `1048576` | Flag: 16 bits per channel. |
+| `Canonical` | `2097152` | Flag: a format GDI+ works in. |
+| `Format1bppIndexed` | `196865` | One bit per pixel, indexed. |
+| `Format4bppIndexed` | `197634` | Four bits per pixel, indexed. |
+| `Format8bppIndexed` | `198659` | Eight bits per pixel, indexed. |
+| `Format16bppGrayScale` | `1052676` | 16 bits of grey per pixel. |
+| `Format16bppRgb555` | `135173` | Five bits each of red, green and blue. |
+| `Format16bppRgb565` | `135174` | Five bits of red, six of green, five of blue. |
+| `Format16bppArgb1555` | `397319` | One bit of alpha, five bits each of red, green and blue. |
+| `Format24bppRgb` | `137224` | Eight bits each of blue, green and red. |
+| `Format32bppRgb` | `139273` | Eight bits each of blue, green and red, and an unused byte. |
+| `Format32bppArgb` | `2498570` | Eight bits each of blue, green, red and alpha. |
+| `Format32bppPArgb` | `925707` | Eight bits each of blue, green, red and alpha, the colours premultiplied by alpha. |
+| `Format48bppRgb` | `1060876` | 16 bits each of blue, green and red. |
+| `Format64bppArgb` | `3424269` | 16 bits each of blue, green, red and alpha. |
+| `Format64bppPArgb` | `1851406` | 16 bits each of blue, green, red and alpha, the colours premultiplied by alpha. |
+
 #### `PixelOffsetMode`
 
 GDI+'s `System.Drawing.Drawing2D.PixelOffsetMode`. Kept for imported code; it changes nothing.
@@ -1199,9 +1436,39 @@ GDI+'s `System.Drawing.Drawing2D.PixelOffsetMode`. Kept for imported code; it ch
 | `None` | `3` | No offset. |
 | `Half` | `4` | Half a pixel. |
 
+#### `ProgressBarRenderer`
+
+WinForms' `System.Windows.Forms.ProgressBarRenderer`: the bar as the toolkit's `ProgressTrack` and the filled part as its `ProgressFill`, each horizontal or vertical.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ChunkSpaceThickness` | `static int ChunkSpaceThickness { get; }` | The gap between two chunks of the fill. |
+| `ChunkThickness` | `static int ChunkThickness { get; }` | The width of one chunk of the fill, as uxtheme's classic progress bar. |
+| `IsSupported` | `static bool IsSupported { get; }` | Always `true`: every backend draws the parts, natively or from the theme. |
+| `DrawHorizontalBar` | `static void DrawHorizontalBar(Graphics g, Rectangle bounds)` | Draws the empty horizontal bar. |
+| `DrawHorizontalChunks` | `static void DrawHorizontalChunks(Graphics g, Rectangle bounds)` | Draws the fill of a horizontal bar into `bounds`. |
+| `DrawVerticalBar` | `static void DrawVerticalBar(Graphics g, Rectangle bounds)` | Draws the empty vertical bar. |
+| `DrawVerticalChunks` | `static void DrawVerticalChunks(Graphics g, Rectangle bounds)` | Draws the fill of a vertical bar into `bounds`. |
+
+#### `RadioButtonRenderer`
+
+WinForms' `System.Windows.Forms.RadioButtonRenderer`: a radio button glyph as the toolkit's `RadioButton` in the platform's or the theme's style, with its caption, image and focus cue.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `RenderMatchingApplicationState` | `static bool RenderMatchingApplicationState { get; set; }` | Kept for WinForms' sake: every backend draws in the application's style either way. |
+| `DrawParentBackground` | `static void DrawParentBackground(Graphics g, Rectangle bounds, Control childControl)` | Fills `bounds` with the background of `childControl`'s parent. |
+| `DrawRadioButton` | `static void DrawRadioButton(Graphics g, Point glyphLocation, RadioButtonState state)` | Draws the glyph with its top left at `glyphLocation`. |
+| `DrawRadioButton` | `static void DrawRadioButton(Graphics g, Point glyphLocation, Rectangle textBounds, string radioButtonText, Font font, IImage image, Rectangle imageBounds, bool focused, RadioButtonState state)` | Draws the glyph, its caption centred and an image. |
+| `DrawRadioButton` | `static void DrawRadioButton(Graphics g, Point glyphLocation, Rectangle textBounds, string radioButtonText, Font font, TextFormatFlags flags, IImage image, Rectangle imageBounds, bool focused, RadioButtonState state)` | Draws the glyph, its caption laid out as `flags` say and an image; the focus cue goes round the caption. |
+| `DrawRadioButton` | `static void DrawRadioButton(Graphics g, Point glyphLocation, Rectangle textBounds, string radioButtonText, Font font, TextFormatFlags flags, bool focused, RadioButtonState state)` | Draws the glyph and its caption laid out as `flags` say. |
+| `DrawRadioButton` | `static void DrawRadioButton(Graphics g, Point glyphLocation, Rectangle textBounds, string radioButtonText, Font font, bool focused, RadioButtonState state)` | Draws the glyph and its caption centred in `textBounds`. |
+| `GetGlyphSize` | `static Size GetGlyphSize(Graphics g, RadioButtonState state)` | The glyph's size: the platform's radio circle, as large as its check box, at the current DPI (`CheckBoxSize`). |
+| `IsBackgroundPartiallyTransparent` | `static bool IsBackgroundPartiallyTransparent(RadioButtonState state)` | Always `true`: the glyph leaves the space around it to the parent. |
+
 #### `Region`
 
-GDI+'s `System.Drawing.Region`, kept as a rectangle: clipping to it clips to its bounds. A region made from a path, or the union of two that do not make a rectangle, is clipped to the box around it.
+GDI+'s `System.Drawing.Region`: a set of disjoint rectangles, combined exactly by `Intersect`, `Union`, `Exclude`, `Xor` and `Complement`. A region made from a path is the box around it.
 
 Implements `ICloneable`, `IDisposable`.
 
@@ -1212,8 +1479,17 @@ Implements `ICloneable`, `IDisposable`.
 | `Region` | `Region(Rectangle rect)` | The rectangle. |
 | `Region` | `Region(RectangleF rect)` | The rectangle. |
 | `Clone` | `object Clone()` |  |
+| `Complement` | `void Complement(GraphicsPath path)` | Becomes the part of the box around `path` outside it. |
+| `Complement` | `void Complement(Rectangle rect)` | Becomes the part of `rect` outside it. |
+| `Complement` | `void Complement(RectangleF rect)` | Becomes the part of `rect` outside it. |
+| `Complement` | `void Complement(Region region)` | Becomes the part of `region` outside it. |
 | `Dispose` | `void Dispose()` | Does nothing: the region holds no native resource. |
+| `Exclude` | `void Exclude(GraphicsPath path)` | Takes the box around `path` out. |
+| `Exclude` | `void Exclude(Rectangle rect)` | Takes `rect` out. |
+| `Exclude` | `void Exclude(RectangleF rect)` | Takes `rect` out. |
+| `Exclude` | `void Exclude(Region region)` | Takes `region` out. |
 | `GetBounds` | `RectangleF GetBounds(Graphics g)` | Its bounds; an infinite region reports GDI+'s huge square. |
+| `GetRegionScans` | `RectangleF[] GetRegionScans(Matrix matrix)` | Its rectangles, mapped through `matrix`. |
 | `Intersect` | `void Intersect(GraphicsPath path)` | Keeps only the part inside the box around `path`. |
 | `Intersect` | `void Intersect(Rectangle rect)` | Keeps only the part inside `rect`. |
 | `Intersect` | `void Intersect(RectangleF rect)` | Keeps only the part inside `rect`. |
@@ -1227,11 +1503,50 @@ Implements `ICloneable`, `IDisposable`.
 | `IsVisible` | `bool IsVisible(float x, float y)` | Whether the point is inside. |
 | `MakeEmpty` | `void MakeEmpty()` | Makes it empty. |
 | `MakeInfinite` | `void MakeInfinite()` | Makes it infinite. |
+| `Transform` | `void Transform(Matrix matrix)` | Maps every rectangle through `matrix`; under a rotation or shear each becomes the box around it. |
 | `Translate` | `void Translate(float dx, float dy)` | Moves it. |
 | `Translate` | `void Translate(int dx, int dy)` | Moves it. |
-| `Union` | `void Union(Rectangle rect)` | Adds `rect`; the result is the box around both. |
-| `Union` | `void Union(RectangleF rect)` | Adds `rect`; the result is the box around both. |
-| `Union` | `void Union(Region region)` | Adds `region`; the result is the box around both. |
+| `Union` | `void Union(GraphicsPath path)` | Adds the box around `path`. |
+| `Union` | `void Union(Rectangle rect)` | Adds `rect`. |
+| `Union` | `void Union(RectangleF rect)` | Adds `rect`. |
+| `Union` | `void Union(Region region)` | Adds `region`. |
+| `Xor` | `void Xor(GraphicsPath path)` | Keeps what exactly one of it and the box around `path` covers. |
+| `Xor` | `void Xor(Rectangle rect)` | Keeps what exactly one of it and `rect` covers. |
+| `Xor` | `void Xor(RectangleF rect)` | Keeps what exactly one of it and `rect` covers. |
+| `Xor` | `void Xor(Region region)` | Keeps what exactly one of it and `region` covers. |
+
+#### `ScrollBarRenderer`
+
+WinForms' `System.Windows.Forms.ScrollBarRenderer`: arrows, thumbs, grippers, tracks and the size box as the toolkit's scroll bar `ThemePart`s.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `IsSupported` | `static bool IsSupported { get; }` | Always `true`: every backend draws the parts, natively or from the theme. |
+| `DrawArrowButton` | `static void DrawArrowButton(Graphics g, Rectangle bounds, ScrollBarArrowButtonState state)` | Draws an arrow button; the state names its direction too. |
+| `DrawHorizontalThumbGrip` | `static void DrawHorizontalThumbGrip(Graphics g, Rectangle bounds, ScrollBarState state)` | Draws the grip on the thumb of a horizontal bar. |
+| `DrawHorizontalThumb` | `static void DrawHorizontalThumb(Graphics g, Rectangle bounds, ScrollBarState state)` | Draws the thumb of a horizontal bar. |
+| `DrawLeftHorizontalTrack` | `static void DrawLeftHorizontalTrack(Graphics g, Rectangle bounds, ScrollBarState state)` | Draws the track of a horizontal bar left of the thumb. |
+| `DrawLowerVerticalTrack` | `static void DrawLowerVerticalTrack(Graphics g, Rectangle bounds, ScrollBarState state)` | Draws the track of a vertical bar below the thumb. |
+| `DrawRightHorizontalTrack` | `static void DrawRightHorizontalTrack(Graphics g, Rectangle bounds, ScrollBarState state)` | Draws the track of a horizontal bar right of the thumb. |
+| `DrawSizeBox` | `static void DrawSizeBox(Graphics g, Rectangle bounds, ScrollBarSizeBoxState state)` | Draws the size box where a horizontal and a vertical bar meet. |
+| `DrawUpperVerticalTrack` | `static void DrawUpperVerticalTrack(Graphics g, Rectangle bounds, ScrollBarState state)` | Draws the track of a vertical bar above the thumb. |
+| `DrawVerticalThumbGrip` | `static void DrawVerticalThumbGrip(Graphics g, Rectangle bounds, ScrollBarState state)` | Draws the grip on the thumb of a vertical bar. |
+| `DrawVerticalThumb` | `static void DrawVerticalThumb(Graphics g, Rectangle bounds, ScrollBarState state)` | Draws the thumb of a vertical bar. |
+| `GetSizeBoxSize` | `static Size GetSizeBoxSize(Graphics g, ScrollBarState state)` | The size box's size: a scroll bar's width square. |
+| `GetThumbGripSize` | `static Size GetThumbGripSize(Graphics g, ScrollBarState state)` | The grip's size. |
+
+#### `ScrollButton`
+
+WinForms' `System.Windows.Forms.ScrollButton`: the scroll arrow button `ControlPaint.DrawScrollButton` draws.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Up` | `0` | Points up. |
+| `Down` | `1` | Points down. |
+| `Left` | `2` | Points left. |
+| `Right` | `3` | Points right. |
+| `Min` | `0` | The smallest value. |
+| `Max` | `3` | The largest value. |
 
 #### `SmoothingMode`
 
@@ -1442,40 +1757,35 @@ GDI+'s `System.Drawing.SystemPens`: one shared, unchangeable one-pixel pen per s
 | `Window` | `static Pen Window { get; }` | A one-pixel pen of `Window`. |
 | `FromSystemColor` | `static Pen FromSystemColor(Color c)` | A new one-pixel pen of `c`. |
 
-#### `TextFormatFlags`
+#### `TabRenderer`
 
-WinForms' `System.Windows.Forms.TextFormatFlags`: alignment, wrapping and trimming for `TextRenderer`.
+WinForms' `System.Windows.Forms.TabRenderer`: a tab as the toolkit's `TabItem` and the page under the tabs as its `TabPane`, with the caption, image and focus cue 3 pixels in.
 
-| Value | Numeric | Summary |
+| Member | Signature | Summary |
 | --- | --- | --- |
-| `Default` | `0` | Top left, one line per hard break, prefixes processed. |
-| `GlyphOverhangPadding` | `0` | Glyph overhang padding (the default). |
-| `Left` | `0` | Left aligned. |
-| `Top` | `0` | Top aligned. |
-| `HorizontalCenter` | `1` | Centred horizontally. |
-| `Right` | `2` | Right aligned. |
-| `VerticalCenter` | `4` | Centred vertically. |
-| `Bottom` | `8` | Bottom aligned. |
-| `WordBreak` | `16` | Breaks lines between words at the box's width. |
-| `SingleLine` | `32` | One line only. |
-| `ExpandTabs` | `64` | Expands tabs. |
-| `NoClipping` | `256` | Not clipped. |
-| `ExternalLeading` | `512` | Includes external leading. |
-| `NoPrefix` | `2048` | Ampersands are drawn as they are. |
-| `Internal` | `4096` | Uses the system font for measuring. |
-| `TextBoxControl` | `8192` | Like an edit control. |
-| `PathEllipsis` | `16384` | An ellipsis in the middle (at the end here). |
-| `EndEllipsis` | `32768` | An ellipsis at the end. |
-| `ModifyString` | `65536` | Changes the string to match the drawn text (ignored). |
-| `RightToLeft` | `131072` | Right to left. |
-| `WordEllipsis` | `262144` | An ellipsis after a word (at the end here). |
-| `NoFullWidthCharacterBreak` | `524288` | No break inside a run of full-width characters. |
-| `HidePrefix` | `1048576` | Ampersands are not drawn. |
-| `PrefixOnly` | `2097152` | Only the underline of a prefix. |
-| `PreserveGraphicsClipping` | `16777216` | Keeps the graphics' clip. |
-| `PreserveGraphicsTranslateTransform` | `33554432` | Keeps the graphics' translation. |
-| `NoPadding` | `268435456` | No padding. |
-| `LeftAndRightPadding` | `536870912` | Padding left and right. |
+| `IsSupported` | `static bool IsSupported { get; }` | Always `true`: every backend draws the parts, natively or from the theme. |
+| `DrawTabItem` | `static void DrawTabItem(Graphics g, Rectangle bounds, IImage image, Rectangle imageRectangle, bool focused, TabItemState state)` | Draws a tab with an image. |
+| `DrawTabItem` | `static void DrawTabItem(Graphics g, Rectangle bounds, TabItemState state)` | Draws a tab. |
+| `DrawTabItem` | `static void DrawTabItem(Graphics g, Rectangle bounds, bool focused, TabItemState state)` | Draws a tab, with the focus cue when `focused`. |
+| `DrawTabItem` | `static void DrawTabItem(Graphics g, Rectangle bounds, string tabItemText, Font font, IImage image, Rectangle imageRectangle, bool focused, TabItemState state)` | Draws a tab with its caption centred and an image. |
+| `DrawTabItem` | `static void DrawTabItem(Graphics g, Rectangle bounds, string tabItemText, Font font, TabItemState state)` | Draws a tab with its caption centred. |
+| `DrawTabItem` | `static void DrawTabItem(Graphics g, Rectangle bounds, string tabItemText, Font font, TextFormatFlags flags, IImage image, Rectangle imageRectangle, bool focused, TabItemState state)` | Draws a tab with its caption laid out as `flags` say and an image. |
+| `DrawTabItem` | `static void DrawTabItem(Graphics g, Rectangle bounds, string tabItemText, Font font, TextFormatFlags flags, bool focused, TabItemState state)` | Draws a tab with its caption laid out as `flags` say. |
+| `DrawTabItem` | `static void DrawTabItem(Graphics g, Rectangle bounds, string tabItemText, Font font, bool focused, TabItemState state)` | Draws a tab with its caption centred, and the focus cue when `focused`. |
+| `DrawTabPage` | `static void DrawTabPage(Graphics g, Rectangle bounds)` | Draws the page under the tabs. |
+
+#### `TextBoxRenderer`
+
+WinForms' `System.Windows.Forms.TextBoxRenderer`: an edit field as the toolkit's `TextField`, with its text 3 pixels inside the frame.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `IsSupported` | `static bool IsSupported { get; }` | Always `true`: every backend draws the field, natively or from the theme. |
+| `DrawTextBox` | `static void DrawTextBox(Graphics g, Rectangle bounds, TextBoxState state)` | Draws the field. |
+| `DrawTextBox` | `static void DrawTextBox(Graphics g, Rectangle bounds, string textBoxText, Font font, Rectangle textBounds, TextBoxState state)` | Draws the field and its text in `textBounds`. |
+| `DrawTextBox` | `static void DrawTextBox(Graphics g, Rectangle bounds, string textBoxText, Font font, Rectangle textBounds, TextFormatFlags flags, TextBoxState state)` | Draws the field and its text in `textBounds`, laid out as `flags` say. |
+| `DrawTextBox` | `static void DrawTextBox(Graphics g, Rectangle bounds, string textBoxText, Font font, TextBoxState state)` | Draws the field and its text as an edit control lays it out. |
+| `DrawTextBox` | `static void DrawTextBox(Graphics g, Rectangle bounds, string textBoxText, Font font, TextFormatFlags flags, TextBoxState state)` | Draws the field and its text laid out as `flags` say. |
 
 #### `TextRenderer`
 
@@ -1535,6 +1845,28 @@ Inherits `Brush`. Implements `ICloneable`, `IDisposable`.
 | `ScaleTransform` | `void ScaleTransform(float sx, float sy, MatrixOrder order = 0)` | Adds a scale. |
 | `TranslateTransform` | `void TranslateTransform(float dx, float dy, MatrixOrder order = 0)` | Adds a translation. |
 
+#### `TrackBarRenderer`
+
+WinForms' `System.Windows.Forms.TrackBarRenderer`: tracks and thumbs as the toolkit's track bar `ThemePart`s; the ticks are 2-pixel edges spread evenly over their bounds, as in WinForms.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `IsSupported` | `static bool IsSupported { get; }` | Always `true`: every backend draws the parts, natively or from the theme. |
+| `DrawBottomPointingThumb` | `static void DrawBottomPointingThumb(Graphics g, Rectangle bounds, TrackBarThumbState state)` | Draws a thumb pointing down. |
+| `DrawHorizontalThumb` | `static void DrawHorizontalThumb(Graphics g, Rectangle bounds, TrackBarThumbState state)` | Draws the rectangular thumb of a horizontal bar. |
+| `DrawHorizontalTicks` | `static void DrawHorizontalTicks(Graphics g, Rectangle bounds, int numTicks, EdgeStyle edgeStyle)` | Draws `numTicks` vertical tick marks across `bounds`, the first at its left, the last at its right. |
+| `DrawHorizontalTrack` | `static void DrawHorizontalTrack(Graphics g, Rectangle bounds)` | Draws the track of a horizontal bar. |
+| `DrawLeftPointingThumb` | `static void DrawLeftPointingThumb(Graphics g, Rectangle bounds, TrackBarThumbState state)` | Draws a thumb pointing left. |
+| `DrawRightPointingThumb` | `static void DrawRightPointingThumb(Graphics g, Rectangle bounds, TrackBarThumbState state)` | Draws a thumb pointing right. |
+| `DrawTopPointingThumb` | `static void DrawTopPointingThumb(Graphics g, Rectangle bounds, TrackBarThumbState state)` | Draws a thumb pointing up. |
+| `DrawVerticalThumb` | `static void DrawVerticalThumb(Graphics g, Rectangle bounds, TrackBarThumbState state)` | Draws the rectangular thumb of a vertical bar. |
+| `DrawVerticalTicks` | `static void DrawVerticalTicks(Graphics g, Rectangle bounds, int numTicks, EdgeStyle edgeStyle)` | Draws `numTicks` horizontal tick marks down `bounds`, the first at its top, the last at its bottom. |
+| `DrawVerticalTrack` | `static void DrawVerticalTrack(Graphics g, Rectangle bounds)` | Draws the track of a vertical bar. |
+| `GetBottomPointingThumbSize` | `static Size GetBottomPointingThumbSize(Graphics g, TrackBarThumbState state)` | The size of a thumb pointing down. |
+| `GetLeftPointingThumbSize` | `static Size GetLeftPointingThumbSize(Graphics g, TrackBarThumbState state)` | The size of a thumb pointing left. |
+| `GetRightPointingThumbSize` | `static Size GetRightPointingThumbSize(Graphics g, TrackBarThumbState state)` | The size of a thumb pointing right. |
+| `GetTopPointingThumbSize` | `static Size GetTopPointingThumbSize(Graphics g, TrackBarThumbState state)` | The size of a thumb pointing up. |
+
 #### `WrapMode`
 
 GDI+'s `System.Drawing.Drawing2D.WrapMode`: how a texture or gradient repeats beyond its own area.
@@ -1546,3 +1878,2454 @@ GDI+'s `System.Drawing.Drawing2D.WrapMode`: how a texture or gradient repeats be
 | `TileFlipY` | `2` | Repeated, every other row mirrored. |
 | `TileFlipXY` | `3` | Repeated, mirrored both ways every other tile. |
 | `Clamp` | `4` | Not repeated. |
+
+### Namespace `Hawkynt.NativeForms.WinForms.Drawing.VisualStyles`
+
+[`BackgroundType`](#backgroundtype) · [`BooleanProperty`](#booleanproperty) · [`BorderType`](#bordertype) · [`CheckBoxState`](#checkboxstate) · [`ColorProperty`](#colorproperty) · [`ComboBoxState`](#comboboxstate) · [`ContentAlignment`](#contentalignment) · [`EdgeEffects`](#edgeeffects) · [`EdgeStyle`](#edgestyle) · [`Edges`](#edges) · [`EnumProperty`](#enumproperty) · [`FilenameProperty`](#filenameproperty) · [`FillType`](#filltype) · [`FontProperty`](#fontproperty) · [`GlyphFontSizingType`](#glyphfontsizingtype) · [`GlyphType`](#glyphtype) · [`GroupBoxState`](#groupboxstate) · [`HitTestCode`](#hittestcode) · [`HitTestOptions`](#hittestoptions) · [`HorizontalAlign`](#horizontalalign) · [`IconEffect`](#iconeffect) · [`ImageOrientation`](#imageorientation) · [`ImageSelectType`](#imageselecttype) · [`IntegerProperty`](#integerproperty) · [`MarginProperty`](#marginproperty) · [`OffsetType`](#offsettype) · [`PointProperty`](#pointproperty) · [`PushButtonState`](#pushbuttonstate) · [`RadioButtonState`](#radiobuttonstate) · [`ScrollBarArrowButtonState`](#scrollbararrowbuttonstate) · [`ScrollBarSizeBoxState`](#scrollbarsizeboxstate) · [`ScrollBarState`](#scrollbarstate) · [`SizingType`](#sizingtype) · [`StringProperty`](#stringproperty) · [`TabItemState`](#tabitemstate) · [`TextBoxState`](#textboxstate) · [`TextMetrics`](#textmetrics) · [`TextMetricsCharacterSet`](#textmetricscharacterset) · [`TextMetricsPitchAndFamilyValues`](#textmetricspitchandfamilyvalues) · [`TextShadowType`](#textshadowtype) · [`ThemeSizeType`](#themesizetype) · [`ToolBarState`](#toolbarstate) · [`TrackBarThumbState`](#trackbarthumbstate) · [`TrueSizeScalingType`](#truesizescalingtype) · [`VerticalAlignment`](#verticalalignment) · [`VisualStyleElement`](#visualstyleelement) · [`VisualStyleElement.Button`](#visualstyleelementbutton) · [`VisualStyleElement.Button.CheckBox`](#visualstyleelementbuttoncheckbox) · [`VisualStyleElement.Button.GroupBox`](#visualstyleelementbuttongroupbox) · [`VisualStyleElement.Button.PushButton`](#visualstyleelementbuttonpushbutton) · [`VisualStyleElement.Button.RadioButton`](#visualstyleelementbuttonradiobutton) · [`VisualStyleElement.Button.UserButton`](#visualstyleelementbuttonuserbutton) · [`VisualStyleElement.ComboBox`](#visualstyleelementcombobox) · [`VisualStyleElement.ComboBox.DropDownButton`](#visualstyleelementcomboboxdropdownbutton) · [`VisualStyleElement.ExplorerBar`](#visualstyleelementexplorerbar) · [`VisualStyleElement.ExplorerBar.HeaderBackground`](#visualstyleelementexplorerbarheaderbackground) · [`VisualStyleElement.ExplorerBar.HeaderClose`](#visualstyleelementexplorerbarheaderclose) · [`VisualStyleElement.ExplorerBar.HeaderPin`](#visualstyleelementexplorerbarheaderpin) · [`VisualStyleElement.ExplorerBar.IEBarMenu`](#visualstyleelementexplorerbariebarmenu) · [`VisualStyleElement.ExplorerBar.NormalGroupBackground`](#visualstyleelementexplorerbarnormalgroupbackground) · [`VisualStyleElement.ExplorerBar.NormalGroupCollapse`](#visualstyleelementexplorerbarnormalgroupcollapse) · [`VisualStyleElement.ExplorerBar.NormalGroupExpand`](#visualstyleelementexplorerbarnormalgroupexpand) · [`VisualStyleElement.ExplorerBar.NormalGroupHead`](#visualstyleelementexplorerbarnormalgrouphead) · [`VisualStyleElement.ExplorerBar.SpecialGroupBackground`](#visualstyleelementexplorerbarspecialgroupbackground) · [`VisualStyleElement.ExplorerBar.SpecialGroupCollapse`](#visualstyleelementexplorerbarspecialgroupcollapse) · [`VisualStyleElement.ExplorerBar.SpecialGroupExpand`](#visualstyleelementexplorerbarspecialgroupexpand) · [`VisualStyleElement.ExplorerBar.SpecialGroupHead`](#visualstyleelementexplorerbarspecialgrouphead) · [`VisualStyleElement.Header`](#visualstyleelementheader) · [`VisualStyleElement.Header.Item`](#visualstyleelementheaderitem) · [`VisualStyleElement.Header.ItemLeft`](#visualstyleelementheaderitemleft) · [`VisualStyleElement.Header.ItemRight`](#visualstyleelementheaderitemright) · [`VisualStyleElement.Header.SortArrow`](#visualstyleelementheadersortarrow) · [`VisualStyleElement.ListView`](#visualstyleelementlistview) · [`VisualStyleElement.ListView.Detail`](#visualstyleelementlistviewdetail) · [`VisualStyleElement.ListView.EmptyText`](#visualstyleelementlistviewemptytext) · [`VisualStyleElement.ListView.Group`](#visualstyleelementlistviewgroup) · [`VisualStyleElement.ListView.Item`](#visualstyleelementlistviewitem) · [`VisualStyleElement.ListView.SortedDetail`](#visualstyleelementlistviewsorteddetail) · [`VisualStyleElement.Menu`](#visualstyleelementmenu) · [`VisualStyleElement.Menu.BarDropDown`](#visualstyleelementmenubardropdown) · [`VisualStyleElement.Menu.BarItem`](#visualstyleelementmenubaritem) · [`VisualStyleElement.Menu.Chevron`](#visualstyleelementmenuchevron) · [`VisualStyleElement.Menu.DropDown`](#visualstyleelementmenudropdown) · [`VisualStyleElement.Menu.Item`](#visualstyleelementmenuitem) · [`VisualStyleElement.Menu.Separator`](#visualstyleelementmenuseparator) · [`VisualStyleElement.MenuBand`](#visualstyleelementmenuband) · [`VisualStyleElement.MenuBand.NewApplicationButton`](#visualstyleelementmenubandnewapplicationbutton) · [`VisualStyleElement.MenuBand.Separator`](#visualstyleelementmenubandseparator) · [`VisualStyleElement.Page`](#visualstyleelementpage) · [`VisualStyleElement.Page.Down`](#visualstyleelementpagedown) · [`VisualStyleElement.Page.DownHorizontal`](#visualstyleelementpagedownhorizontal) · [`VisualStyleElement.Page.Up`](#visualstyleelementpageup) · [`VisualStyleElement.Page.UpHorizontal`](#visualstyleelementpageuphorizontal) · [`VisualStyleElement.ProgressBar`](#visualstyleelementprogressbar) · [`VisualStyleElement.ProgressBar.Bar`](#visualstyleelementprogressbarbar) · [`VisualStyleElement.ProgressBar.BarVertical`](#visualstyleelementprogressbarbarvertical) · [`VisualStyleElement.ProgressBar.Chunk`](#visualstyleelementprogressbarchunk) · [`VisualStyleElement.ProgressBar.ChunkVertical`](#visualstyleelementprogressbarchunkvertical) · [`VisualStyleElement.Rebar`](#visualstyleelementrebar) · [`VisualStyleElement.Rebar.Band`](#visualstyleelementrebarband) · [`VisualStyleElement.Rebar.Chevron`](#visualstyleelementrebarchevron) · [`VisualStyleElement.Rebar.ChevronVertical`](#visualstyleelementrebarchevronvertical) · [`VisualStyleElement.Rebar.Gripper`](#visualstyleelementrebargripper) · [`VisualStyleElement.Rebar.GripperVertical`](#visualstyleelementrebargrippervertical) · [`VisualStyleElement.ScrollBar`](#visualstyleelementscrollbar) · [`VisualStyleElement.ScrollBar.ArrowButton`](#visualstyleelementscrollbararrowbutton) · [`VisualStyleElement.ScrollBar.GripperHorizontal`](#visualstyleelementscrollbargripperhorizontal) · [`VisualStyleElement.ScrollBar.GripperVertical`](#visualstyleelementscrollbargrippervertical) · [`VisualStyleElement.ScrollBar.LeftTrackHorizontal`](#visualstyleelementscrollbarlefttrackhorizontal) · [`VisualStyleElement.ScrollBar.LowerTrackVertical`](#visualstyleelementscrollbarlowertrackvertical) · [`VisualStyleElement.ScrollBar.RightTrackHorizontal`](#visualstyleelementscrollbarrighttrackhorizontal) · [`VisualStyleElement.ScrollBar.SizeBox`](#visualstyleelementscrollbarsizebox) · [`VisualStyleElement.ScrollBar.ThumbButtonHorizontal`](#visualstyleelementscrollbarthumbbuttonhorizontal) · [`VisualStyleElement.ScrollBar.ThumbButtonVertical`](#visualstyleelementscrollbarthumbbuttonvertical) · [`VisualStyleElement.ScrollBar.UpperTrackVertical`](#visualstyleelementscrollbaruppertrackvertical) · [`VisualStyleElement.Spin`](#visualstyleelementspin) · [`VisualStyleElement.Spin.Down`](#visualstyleelementspindown) · [`VisualStyleElement.Spin.DownHorizontal`](#visualstyleelementspindownhorizontal) · [`VisualStyleElement.Spin.Up`](#visualstyleelementspinup) · [`VisualStyleElement.Spin.UpHorizontal`](#visualstyleelementspinuphorizontal) · [`VisualStyleElement.StartPanel`](#visualstyleelementstartpanel) · [`VisualStyleElement.StartPanel.LogOff`](#visualstyleelementstartpanellogoff) · [`VisualStyleElement.StartPanel.LogOffButtons`](#visualstyleelementstartpanellogoffbuttons) · [`VisualStyleElement.StartPanel.MorePrograms`](#visualstyleelementstartpanelmoreprograms) · [`VisualStyleElement.StartPanel.MoreProgramsArrow`](#visualstyleelementstartpanelmoreprogramsarrow) · [`VisualStyleElement.StartPanel.PlaceList`](#visualstyleelementstartpanelplacelist) · [`VisualStyleElement.StartPanel.PlaceListSeparator`](#visualstyleelementstartpanelplacelistseparator) · [`VisualStyleElement.StartPanel.Preview`](#visualstyleelementstartpanelpreview) · [`VisualStyleElement.StartPanel.ProgList`](#visualstyleelementstartpanelproglist) · [`VisualStyleElement.StartPanel.ProgListSeparator`](#visualstyleelementstartpanelproglistseparator) · [`VisualStyleElement.StartPanel.UserPane`](#visualstyleelementstartpaneluserpane) · [`VisualStyleElement.StartPanel.UserPicture`](#visualstyleelementstartpaneluserpicture) · [`VisualStyleElement.Status`](#visualstyleelementstatus) · [`VisualStyleElement.Status.Bar`](#visualstyleelementstatusbar) · [`VisualStyleElement.Status.Gripper`](#visualstyleelementstatusgripper) · [`VisualStyleElement.Status.GripperPane`](#visualstyleelementstatusgripperpane) · [`VisualStyleElement.Status.Pane`](#visualstyleelementstatuspane) · [`VisualStyleElement.Tab`](#visualstyleelementtab) · [`VisualStyleElement.Tab.Body`](#visualstyleelementtabbody) · [`VisualStyleElement.Tab.Pane`](#visualstyleelementtabpane) · [`VisualStyleElement.Tab.TabItem`](#visualstyleelementtabtabitem) · [`VisualStyleElement.Tab.TabItemBothEdges`](#visualstyleelementtabtabitembothedges) · [`VisualStyleElement.Tab.TabItemLeftEdge`](#visualstyleelementtabtabitemleftedge) · [`VisualStyleElement.Tab.TabItemRightEdge`](#visualstyleelementtabtabitemrightedge) · [`VisualStyleElement.Tab.TopTabItem`](#visualstyleelementtabtoptabitem) · [`VisualStyleElement.Tab.TopTabItemBothEdges`](#visualstyleelementtabtoptabitembothedges) · [`VisualStyleElement.Tab.TopTabItemLeftEdge`](#visualstyleelementtabtoptabitemleftedge) · [`VisualStyleElement.Tab.TopTabItemRightEdge`](#visualstyleelementtabtoptabitemrightedge) · [`VisualStyleElement.TaskBand`](#visualstyleelementtaskband) · [`VisualStyleElement.TaskBand.FlashButton`](#visualstyleelementtaskbandflashbutton) · [`VisualStyleElement.TaskBand.FlashButtonGroupMenu`](#visualstyleelementtaskbandflashbuttongroupmenu) · [`VisualStyleElement.TaskBand.GroupCount`](#visualstyleelementtaskbandgroupcount) · [`VisualStyleElement.Taskbar`](#visualstyleelementtaskbar) · [`VisualStyleElement.Taskbar.BackgroundBottom`](#visualstyleelementtaskbarbackgroundbottom) · [`VisualStyleElement.Taskbar.BackgroundLeft`](#visualstyleelementtaskbarbackgroundleft) · [`VisualStyleElement.Taskbar.BackgroundRight`](#visualstyleelementtaskbarbackgroundright) · [`VisualStyleElement.Taskbar.BackgroundTop`](#visualstyleelementtaskbarbackgroundtop) · [`VisualStyleElement.Taskbar.SizingBarBottom`](#visualstyleelementtaskbarsizingbarbottom) · [`VisualStyleElement.Taskbar.SizingBarLeft`](#visualstyleelementtaskbarsizingbarleft) · [`VisualStyleElement.Taskbar.SizingBarRight`](#visualstyleelementtaskbarsizingbarright) · [`VisualStyleElement.Taskbar.SizingBarTop`](#visualstyleelementtaskbarsizingbartop) · [`VisualStyleElement.TaskbarClock`](#visualstyleelementtaskbarclock) · [`VisualStyleElement.TaskbarClock.Time`](#visualstyleelementtaskbarclocktime) · [`VisualStyleElement.TextBox`](#visualstyleelementtextbox) · [`VisualStyleElement.TextBox.Caret`](#visualstyleelementtextboxcaret) · [`VisualStyleElement.TextBox.TextEdit`](#visualstyleelementtextboxtextedit) · [`VisualStyleElement.ToolBar`](#visualstyleelementtoolbar) · [`VisualStyleElement.ToolBar.Button`](#visualstyleelementtoolbarbutton) · [`VisualStyleElement.ToolBar.DropDownButton`](#visualstyleelementtoolbardropdownbutton) · [`VisualStyleElement.ToolBar.SeparatorHorizontal`](#visualstyleelementtoolbarseparatorhorizontal) · [`VisualStyleElement.ToolBar.SeparatorVertical`](#visualstyleelementtoolbarseparatorvertical) · [`VisualStyleElement.ToolBar.SplitButton`](#visualstyleelementtoolbarsplitbutton) · [`VisualStyleElement.ToolBar.SplitButtonDropDown`](#visualstyleelementtoolbarsplitbuttondropdown) · [`VisualStyleElement.ToolTip`](#visualstyleelementtooltip) · [`VisualStyleElement.ToolTip.Balloon`](#visualstyleelementtooltipballoon) · [`VisualStyleElement.ToolTip.BalloonTitle`](#visualstyleelementtooltipballoontitle) · [`VisualStyleElement.ToolTip.Close`](#visualstyleelementtooltipclose) · [`VisualStyleElement.ToolTip.Standard`](#visualstyleelementtooltipstandard) · [`VisualStyleElement.ToolTip.StandardTitle`](#visualstyleelementtooltipstandardtitle) · [`VisualStyleElement.TrackBar`](#visualstyleelementtrackbar) · [`VisualStyleElement.TrackBar.Thumb`](#visualstyleelementtrackbarthumb) · [`VisualStyleElement.TrackBar.ThumbBottom`](#visualstyleelementtrackbarthumbbottom) · [`VisualStyleElement.TrackBar.ThumbLeft`](#visualstyleelementtrackbarthumbleft) · [`VisualStyleElement.TrackBar.ThumbRight`](#visualstyleelementtrackbarthumbright) · [`VisualStyleElement.TrackBar.ThumbTop`](#visualstyleelementtrackbarthumbtop) · [`VisualStyleElement.TrackBar.ThumbVertical`](#visualstyleelementtrackbarthumbvertical) · [`VisualStyleElement.TrackBar.Ticks`](#visualstyleelementtrackbarticks) · [`VisualStyleElement.TrackBar.TicksVertical`](#visualstyleelementtrackbarticksvertical) · [`VisualStyleElement.TrackBar.Track`](#visualstyleelementtrackbartrack) · [`VisualStyleElement.TrackBar.TrackVertical`](#visualstyleelementtrackbartrackvertical) · [`VisualStyleElement.TrayNotify`](#visualstyleelementtraynotify) · [`VisualStyleElement.TrayNotify.AnimateBackground`](#visualstyleelementtraynotifyanimatebackground) · [`VisualStyleElement.TrayNotify.Background`](#visualstyleelementtraynotifybackground) · [`VisualStyleElement.TreeView`](#visualstyleelementtreeview) · [`VisualStyleElement.TreeView.Branch`](#visualstyleelementtreeviewbranch) · [`VisualStyleElement.TreeView.Glyph`](#visualstyleelementtreeviewglyph) · [`VisualStyleElement.TreeView.Item`](#visualstyleelementtreeviewitem) · [`VisualStyleElement.Window`](#visualstyleelementwindow) · [`VisualStyleElement.Window.Caption`](#visualstyleelementwindowcaption) · [`VisualStyleElement.Window.CaptionSizingTemplate`](#visualstyleelementwindowcaptionsizingtemplate) · [`VisualStyleElement.Window.CloseButton`](#visualstyleelementwindowclosebutton) · [`VisualStyleElement.Window.Dialog`](#visualstyleelementwindowdialog) · [`VisualStyleElement.Window.FrameBottom`](#visualstyleelementwindowframebottom) · [`VisualStyleElement.Window.FrameBottomSizingTemplate`](#visualstyleelementwindowframebottomsizingtemplate) · [`VisualStyleElement.Window.FrameLeft`](#visualstyleelementwindowframeleft) · [`VisualStyleElement.Window.FrameLeftSizingTemplate`](#visualstyleelementwindowframeleftsizingtemplate) · [`VisualStyleElement.Window.FrameRight`](#visualstyleelementwindowframeright) · [`VisualStyleElement.Window.FrameRightSizingTemplate`](#visualstyleelementwindowframerightsizingtemplate) · [`VisualStyleElement.Window.HelpButton`](#visualstyleelementwindowhelpbutton) · [`VisualStyleElement.Window.HorizontalScroll`](#visualstyleelementwindowhorizontalscroll) · [`VisualStyleElement.Window.HorizontalThumb`](#visualstyleelementwindowhorizontalthumb) · [`VisualStyleElement.Window.MaxButton`](#visualstyleelementwindowmaxbutton) · [`VisualStyleElement.Window.MaxCaption`](#visualstyleelementwindowmaxcaption) · [`VisualStyleElement.Window.MdiCloseButton`](#visualstyleelementwindowmdiclosebutton) · [`VisualStyleElement.Window.MdiHelpButton`](#visualstyleelementwindowmdihelpbutton) · [`VisualStyleElement.Window.MdiMinButton`](#visualstyleelementwindowmdiminbutton) · [`VisualStyleElement.Window.MdiRestoreButton`](#visualstyleelementwindowmdirestorebutton) · [`VisualStyleElement.Window.MdiSysButton`](#visualstyleelementwindowmdisysbutton) · [`VisualStyleElement.Window.MinButton`](#visualstyleelementwindowminbutton) · [`VisualStyleElement.Window.MinCaption`](#visualstyleelementwindowmincaption) · [`VisualStyleElement.Window.RestoreButton`](#visualstyleelementwindowrestorebutton) · [`VisualStyleElement.Window.SmallCaption`](#visualstyleelementwindowsmallcaption) · [`VisualStyleElement.Window.SmallCaptionSizingTemplate`](#visualstyleelementwindowsmallcaptionsizingtemplate) · [`VisualStyleElement.Window.SmallCloseButton`](#visualstyleelementwindowsmallclosebutton) · [`VisualStyleElement.Window.SmallFrameBottom`](#visualstyleelementwindowsmallframebottom) · [`VisualStyleElement.Window.SmallFrameBottomSizingTemplate`](#visualstyleelementwindowsmallframebottomsizingtemplate) · [`VisualStyleElement.Window.SmallFrameLeft`](#visualstyleelementwindowsmallframeleft) · [`VisualStyleElement.Window.SmallFrameLeftSizingTemplate`](#visualstyleelementwindowsmallframeleftsizingtemplate) · [`VisualStyleElement.Window.SmallFrameRight`](#visualstyleelementwindowsmallframeright) · [`VisualStyleElement.Window.SmallFrameRightSizingTemplate`](#visualstyleelementwindowsmallframerightsizingtemplate) · [`VisualStyleElement.Window.SmallMaxCaption`](#visualstyleelementwindowsmallmaxcaption) · [`VisualStyleElement.Window.SmallMinCaption`](#visualstyleelementwindowsmallmincaption) · [`VisualStyleElement.Window.SysButton`](#visualstyleelementwindowsysbutton) · [`VisualStyleElement.Window.VerticalScroll`](#visualstyleelementwindowverticalscroll) · [`VisualStyleElement.Window.VerticalThumb`](#visualstyleelementwindowverticalthumb) · [`VisualStyleInformation`](#visualstyleinformation) · [`VisualStyleRenderer`](#visualstylerenderer) · [`VisualStyleState`](#visualstylestate)
+
+#### `BackgroundType`
+
+WinForms' `System.Windows.Forms.VisualStyles.BackgroundType`: how an element's background is drawn.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `ImageFile` | `0` |  |
+| `BorderFill` | `1` |  |
+| `None` | `2` |  |
+
+#### `BooleanProperty`
+
+WinForms' `System.Windows.Forms.VisualStyles.BooleanProperty`: a yes-or-no property of a visual-style element (`GetBoolean`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Transparent` | `2201` |  |
+| `AutoSize` | `2202` |  |
+| `BorderOnly` | `2203` |  |
+| `Composited` | `2204` |  |
+| `BackgroundFill` | `2205` |  |
+| `GlyphTransparent` | `2206` |  |
+| `GlyphOnly` | `2207` |  |
+| `AlwaysShowSizingBar` | `2208` |  |
+| `MirrorImage` | `2209` |  |
+| `UniformSizing` | `2210` |  |
+| `IntegralSizing` | `2211` |  |
+| `SourceGrow` | `2212` |  |
+| `SourceShrink` | `2213` |  |
+
+#### `BorderType`
+
+WinForms' `System.Windows.Forms.VisualStyles.BorderType`: the shape of an element's border.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Rectangle` | `0` |  |
+| `RoundedRectangle` | `1` |  |
+| `Ellipse` | `2` |  |
+
+#### `CheckBoxState`
+
+WinForms' `System.Windows.Forms.VisualStyles.CheckBoxState`: the state `CheckBoxRenderer` draws a check box in.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `UncheckedNormal` | `1` |  |
+| `UncheckedHot` | `2` |  |
+| `UncheckedPressed` | `3` |  |
+| `UncheckedDisabled` | `4` |  |
+| `CheckedNormal` | `5` |  |
+| `CheckedHot` | `6` |  |
+| `CheckedPressed` | `7` |  |
+| `CheckedDisabled` | `8` |  |
+| `MixedNormal` | `9` |  |
+| `MixedHot` | `10` |  |
+| `MixedPressed` | `11` |  |
+| `MixedDisabled` | `12` |  |
+
+#### `ColorProperty`
+
+WinForms' `System.Windows.Forms.VisualStyles.ColorProperty`: a colour of a visual-style element (`GetColor`), answered from the theme.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `BorderColor` | `3801` |  |
+| `FillColor` | `3802` |  |
+| `TextColor` | `3803` |  |
+| `EdgeLightColor` | `3804` |  |
+| `EdgeHighlightColor` | `3805` |  |
+| `EdgeShadowColor` | `3806` |  |
+| `EdgeDarkShadowColor` | `3807` |  |
+| `EdgeFillColor` | `3808` |  |
+| `TransparentColor` | `3809` |  |
+| `GradientColor1` | `3810` |  |
+| `GradientColor2` | `3811` |  |
+| `GradientColor3` | `3812` |  |
+| `GradientColor4` | `3813` |  |
+| `GradientColor5` | `3814` |  |
+| `ShadowColor` | `3815` |  |
+| `GlowColor` | `3816` |  |
+| `TextBorderColor` | `3817` |  |
+| `TextShadowColor` | `3818` |  |
+| `GlyphTextColor` | `3819` |  |
+| `GlyphTransparentColor` | `3820` |  |
+| `FillColorHint` | `3821` |  |
+| `BorderColorHint` | `3822` |  |
+| `AccentColorHint` | `3823` |  |
+
+#### `ComboBoxState`
+
+WinForms' `System.Windows.Forms.VisualStyles.ComboBoxState`: the state `ComboBoxRenderer` draws a combo box in.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Normal` | `1` |  |
+| `Hot` | `2` |  |
+| `Pressed` | `3` |  |
+| `Disabled` | `4` |  |
+| `Focused` | `5` |  |
+
+#### `ContentAlignment`
+
+WinForms' `System.Windows.Forms.VisualStyles.ContentAlignment`: where an element puts its content.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Left` | `0` |  |
+| `Center` | `1` |  |
+| `Right` | `2` |  |
+
+#### `EdgeEffects`
+
+WinForms' `System.Windows.Forms.VisualStyles.EdgeEffects`: extra effects of `DrawEdge`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` |  |
+| `FillInterior` | `2048` |  |
+| `Flat` | `16384` |  |
+| `Soft` | `4096` |  |
+| `Mono` | `32768` |  |
+
+#### `EdgeStyle`
+
+WinForms' `System.Windows.Forms.VisualStyles.EdgeStyle`: the look of an edge `DrawEdge` draws.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Raised` | `5` |  |
+| `Sunken` | `10` |  |
+| `Etched` | `6` |  |
+| `Bump` | `9` |  |
+
+#### `Edges`
+
+WinForms' `System.Windows.Forms.VisualStyles.Edges`: the sides `DrawEdge` draws.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Left` | `1` |  |
+| `Top` | `2` |  |
+| `Right` | `4` |  |
+| `Bottom` | `8` |  |
+| `Diagonal` | `16` |  |
+
+#### `EnumProperty`
+
+WinForms' `System.Windows.Forms.VisualStyles.EnumProperty`: an enumerated property of a visual-style element (`GetEnumValue`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `BackgroundType` | `4001` |  |
+| `BorderType` | `4002` |  |
+| `FillType` | `4003` |  |
+| `SizingType` | `4004` |  |
+| `HorizontalAlignment` | `4005` |  |
+| `ContentAlignment` | `4006` |  |
+| `VerticalAlignment` | `4007` |  |
+| `OffsetType` | `4008` |  |
+| `IconEffect` | `4009` |  |
+| `TextShadowType` | `4010` |  |
+| `ImageLayout` | `4011` |  |
+| `GlyphType` | `4012` |  |
+| `ImageSelectType` | `4013` |  |
+| `GlyphFontSizingType` | `4014` |  |
+| `TrueSizeScalingType` | `4015` |  |
+
+#### `FilenameProperty`
+
+WinForms' `System.Windows.Forms.VisualStyles.FilenameProperty`: an image file of a visual-style element (`GetFilename`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `ImageFile` | `3001` |  |
+| `ImageFile1` | `3002` |  |
+| `ImageFile2` | `3003` |  |
+| `ImageFile3` | `3004` |  |
+| `ImageFile4` | `3005` |  |
+| `ImageFile5` | `3006` |  |
+| `StockImageFile` | `3007` |  |
+| `GlyphImageFile` | `3008` |  |
+
+#### `FillType`
+
+WinForms' `System.Windows.Forms.VisualStyles.FillType`: how an element is filled.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Solid` | `0` |  |
+| `VerticalGradient` | `1` |  |
+| `HorizontalGradient` | `2` |  |
+| `RadialGradient` | `3` |  |
+| `TileImage` | `4` |  |
+
+#### `FontProperty`
+
+WinForms' `System.Windows.Forms.VisualStyles.FontProperty`: a font of a visual-style element (`GetFont`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `TextFont` | `210` |  |
+| `GlyphFont` | `2601` |  |
+
+#### `GlyphFontSizingType`
+
+WinForms' `System.Windows.Forms.VisualStyles.GlyphFontSizingType`: how a glyph font is sized.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` |  |
+| `Size` | `1` |  |
+| `Dpi` | `2` |  |
+
+#### `GlyphType`
+
+WinForms' `System.Windows.Forms.VisualStyles.GlyphType`: what an element's glyph is.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` |  |
+| `ImageGlyph` | `1` |  |
+| `FontGlyph` | `2` |  |
+
+#### `GroupBoxState`
+
+WinForms' `System.Windows.Forms.VisualStyles.GroupBoxState`: the state `GroupBoxRenderer` draws a group box in.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Normal` | `1` |  |
+| `Disabled` | `2` |  |
+
+#### `HitTestCode`
+
+WinForms' `System.Windows.Forms.VisualStyles.HitTestCode`: where a point lies on an element (`HitTestBackground`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Nowhere` | `0` |  |
+| `Client` | `1` |  |
+| `Left` | `10` |  |
+| `Right` | `11` |  |
+| `Top` | `12` |  |
+| `Bottom` | `15` |  |
+| `TopLeft` | `13` |  |
+| `TopRight` | `14` |  |
+| `BottomLeft` | `16` |  |
+| `BottomRight` | `17` |  |
+
+#### `HitTestOptions`
+
+WinForms' `System.Windows.Forms.VisualStyles.HitTestOptions`: what a hit test tells apart.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `BackgroundSegment` | `0` |  |
+| `FixedBorder` | `2` |  |
+| `Caption` | `4` |  |
+| `ResizingBorderLeft` | `16` |  |
+| `ResizingBorderTop` | `32` |  |
+| `ResizingBorderRight` | `64` |  |
+| `ResizingBorderBottom` | `128` |  |
+| `ResizingBorder` | `240` |  |
+| `SizingTemplate` | `256` |  |
+| `SystemSizingMargins` | `512` |  |
+
+#### `HorizontalAlign`
+
+WinForms' `System.Windows.Forms.VisualStyles.HorizontalAlign`: an element's horizontal alignment.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Left` | `0` |  |
+| `Center` | `1` |  |
+| `Right` | `2` |  |
+
+#### `IconEffect`
+
+WinForms' `System.Windows.Forms.VisualStyles.IconEffect`: the effect drawn on an element's icon.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` |  |
+| `Glow` | `1` |  |
+| `Shadow` | `2` |  |
+| `Pulse` | `3` |  |
+| `Alpha` | `4` |  |
+
+#### `ImageOrientation`
+
+WinForms' `System.Windows.Forms.VisualStyles.ImageOrientation`: how the images of an element are laid out.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Vertical` | `0` |  |
+| `Horizontal` | `1` |  |
+
+#### `ImageSelectType`
+
+WinForms' `System.Windows.Forms.VisualStyles.ImageSelectType`: how an element picks its image.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` |  |
+| `Size` | `1` |  |
+| `Dpi` | `2` |  |
+
+#### `IntegerProperty`
+
+WinForms' `System.Windows.Forms.VisualStyles.IntegerProperty`: a number of a visual-style element (`GetInteger`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `ImageCount` | `2401` |  |
+| `AlphaLevel` | `2402` |  |
+| `BorderSize` | `2403` |  |
+| `RoundCornerWidth` | `2404` |  |
+| `RoundCornerHeight` | `2405` |  |
+| `GradientRatio1` | `2406` |  |
+| `GradientRatio2` | `2407` |  |
+| `GradientRatio3` | `2408` |  |
+| `GradientRatio4` | `2409` |  |
+| `GradientRatio5` | `2410` |  |
+| `ProgressChunkSize` | `2411` |  |
+| `ProgressSpaceSize` | `2412` |  |
+| `Saturation` | `2413` |  |
+| `TextBorderSize` | `2414` |  |
+| `AlphaThreshold` | `2415` |  |
+| `Width` | `2416` |  |
+| `Height` | `2417` |  |
+| `GlyphIndex` | `2418` |  |
+| `TrueSizeStretchMark` | `2419` |  |
+| `MinDpi1` | `2420` |  |
+| `MinDpi2` | `2421` |  |
+| `MinDpi3` | `2422` |  |
+| `MinDpi4` | `2423` |  |
+| `MinDpi5` | `2424` |  |
+
+#### `MarginProperty`
+
+WinForms' `System.Windows.Forms.VisualStyles.MarginProperty`: the margins of a visual-style element (`GetMargins`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `SizingMargins` | `3601` |  |
+| `ContentMargins` | `3602` |  |
+| `CaptionMargins` | `3603` |  |
+
+#### `OffsetType`
+
+WinForms' `System.Windows.Forms.VisualStyles.OffsetType`: what an element's offset is measured from.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `TopLeft` | `0` |  |
+| `TopRight` | `1` |  |
+| `TopMiddle` | `2` |  |
+| `BottomLeft` | `3` |  |
+| `BottomRight` | `4` |  |
+| `BottomMiddle` | `5` |  |
+| `MiddleLeft` | `6` |  |
+| `MiddleRight` | `7` |  |
+| `LeftOfCaption` | `8` |  |
+| `RightOfCaption` | `9` |  |
+| `LeftOfLastButton` | `10` |  |
+| `RightOfLastButton` | `11` |  |
+| `AboveLastButton` | `12` |  |
+| `BelowLastButton` | `13` |  |
+
+#### `PointProperty`
+
+WinForms' `System.Windows.Forms.VisualStyles.PointProperty`: a point of a visual-style element (`GetPoint`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Offset` | `3401` |  |
+| `TextShadowOffset` | `3402` |  |
+| `MinSize` | `3403` |  |
+| `MinSize1` | `3404` |  |
+| `MinSize2` | `3405` |  |
+| `MinSize3` | `3406` |  |
+| `MinSize4` | `3407` |  |
+| `MinSize5` | `3408` |  |
+
+#### `PushButtonState`
+
+WinForms' `System.Windows.Forms.VisualStyles.PushButtonState`: the state `ButtonRenderer` draws a push button in.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Normal` | `1` |  |
+| `Hot` | `2` |  |
+| `Pressed` | `3` |  |
+| `Disabled` | `4` |  |
+| `Default` | `5` |  |
+
+#### `RadioButtonState`
+
+WinForms' `System.Windows.Forms.VisualStyles.RadioButtonState`: the state `RadioButtonRenderer` draws a radio button in.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `UncheckedNormal` | `1` |  |
+| `UncheckedHot` | `2` |  |
+| `UncheckedPressed` | `3` |  |
+| `UncheckedDisabled` | `4` |  |
+| `CheckedNormal` | `5` |  |
+| `CheckedHot` | `6` |  |
+| `CheckedPressed` | `7` |  |
+| `CheckedDisabled` | `8` |  |
+
+#### `ScrollBarArrowButtonState`
+
+WinForms' `System.Windows.Forms.VisualStyles.ScrollBarArrowButtonState`: the direction and state of a scroll bar arrow `ScrollBarRenderer` draws.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `UpNormal` | `1` |  |
+| `UpHot` | `2` |  |
+| `UpPressed` | `3` |  |
+| `UpDisabled` | `4` |  |
+| `DownNormal` | `5` |  |
+| `DownHot` | `6` |  |
+| `DownPressed` | `7` |  |
+| `DownDisabled` | `8` |  |
+| `LeftNormal` | `9` |  |
+| `LeftHot` | `10` |  |
+| `LeftPressed` | `11` |  |
+| `LeftDisabled` | `12` |  |
+| `RightNormal` | `13` |  |
+| `RightHot` | `14` |  |
+| `RightPressed` | `15` |  |
+| `RightDisabled` | `16` |  |
+
+#### `ScrollBarSizeBoxState`
+
+WinForms' `System.Windows.Forms.VisualStyles.ScrollBarSizeBoxState`: the side of the size box `ScrollBarRenderer` draws.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `RightAlign` | `1` |  |
+| `LeftAlign` | `2` |  |
+
+#### `ScrollBarState`
+
+WinForms' `System.Windows.Forms.VisualStyles.ScrollBarState`: the state `ScrollBarRenderer` draws a thumb or track in.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Normal` | `1` |  |
+| `Hot` | `2` |  |
+| `Pressed` | `3` |  |
+| `Disabled` | `4` |  |
+
+#### `SizingType`
+
+WinForms' `System.Windows.Forms.VisualStyles.SizingType`: how an element's image is sized to its bounds.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `FixedSize` | `0` |  |
+| `Stretch` | `1` |  |
+| `Tile` | `2` |  |
+
+#### `StringProperty`
+
+WinForms' `System.Windows.Forms.VisualStyles.StringProperty`: a text of a visual-style element (`GetString`).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Text` | `3201` |  |
+
+#### `TabItemState`
+
+WinForms' `System.Windows.Forms.VisualStyles.TabItemState`: the state `TabRenderer` draws a tab in.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Normal` | `1` |  |
+| `Hot` | `2` |  |
+| `Selected` | `3` |  |
+| `Disabled` | `4` |  |
+
+#### `TextBoxState`
+
+WinForms' `System.Windows.Forms.VisualStyles.TextBoxState`: the state `TextBoxRenderer` draws a text box in.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Normal` | `1` |  |
+| `Hot` | `2` |  |
+| `Selected` | `3` |  |
+| `Disabled` | `4` |  |
+| `Readonly` | `6` |  |
+| `Assist` | `7` |  |
+
+#### `TextMetrics`
+
+WinForms' `System.Windows.Forms.VisualStyles.TextMetrics`: the measurements of a font, as `GetTextMetrics` answers them from the font the backend measures.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Ascent` | `int Ascent { get; set; }` | The height above the baseline. |
+| `AverageCharWidth` | `int AverageCharWidth { get; set; }` | The width of an average character. |
+| `BreakChar` | `char BreakChar { get; set; }` | The character that breaks words. |
+| `CharSet` | `TextMetricsCharacterSet CharSet { get; set; }` | The character set. |
+| `DefaultChar` | `char DefaultChar { get; set; }` | The character drawn for one the font lacks. |
+| `Descent` | `int Descent { get; set; }` | The depth below the baseline. |
+| `DigitizedAspectX` | `int DigitizedAspectX { get; set; }` | The horizontal resolution the font was designed for. |
+| `DigitizedAspectY` | `int DigitizedAspectY { get; set; }` | The vertical resolution the font was designed for. |
+| `ExternalLeading` | `int ExternalLeading { get; set; }` | The leading the font suggests between lines. |
+| `FirstChar` | `char FirstChar { get; set; }` | The first character the font defines. |
+| `Height` | `int Height { get; set; }` | The height of a line. |
+| `InternalLeading` | `int InternalLeading { get; set; }` | The leading inside `Height`. |
+| `Italic` | `bool Italic { get; set; }` | Whether the font is italic. |
+| `LastChar` | `char LastChar { get; set; }` | The last character the font defines. |
+| `MaxCharWidth` | `int MaxCharWidth { get; set; }` | The width of the widest character. |
+| `Overhang` | `int Overhang { get; set; }` | The extra width of a synthesized style. |
+| `PitchAndFamily` | `TextMetricsPitchAndFamilyValues PitchAndFamily { get; set; }` | The pitch and family bits. |
+| `StruckOut` | `bool StruckOut { get; set; }` | Whether the font is struck out. |
+| `Underlined` | `bool Underlined { get; set; }` | Whether the font is underlined. |
+| `Weight` | `int Weight { get; set; }` | The weight: 400 regular, 700 bold. |
+
+#### `TextMetricsCharacterSet`
+
+WinForms' `System.Windows.Forms.VisualStyles.TextMetricsCharacterSet`: the character set of `TextMetrics`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Ansi` | `0` |  |
+| `Baltic` | `186` |  |
+| `ChineseBig5` | `136` |  |
+| `Default` | `1` |  |
+| `EastEurope` | `238` |  |
+| `Gb2312` | `134` |  |
+| `Greek` | `161` |  |
+| `Hangul` | `129` |  |
+| `Mac` | `77` |  |
+| `Oem` | `255` |  |
+| `Russian` | `204` |  |
+| `ShiftJis` | `128` |  |
+| `Symbol` | `2` |  |
+| `Turkish` | `162` |  |
+| `Vietnamese` | `163` |  |
+| `Johab` | `130` |  |
+| `Arabic` | `178` |  |
+| `Hebrew` | `177` |  |
+| `Thai` | `222` |  |
+
+#### `TextMetricsPitchAndFamilyValues`
+
+WinForms' `System.Windows.Forms.VisualStyles.TextMetricsPitchAndFamilyValues`: the pitch and family bits of `TextMetrics`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `FixedPitch` | `1` |  |
+| `Vector` | `2` |  |
+| `TrueType` | `4` |  |
+| `Device` | `8` |  |
+
+#### `TextShadowType`
+
+WinForms' `System.Windows.Forms.VisualStyles.TextShadowType`: the shadow under an element's text.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` |  |
+| `Single` | `1` |  |
+| `Continuous` | `2` |  |
+
+#### `ThemeSizeType`
+
+WinForms' `System.Windows.Forms.VisualStyles.ThemeSizeType`: which size `GetPartSize` answers.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Minimum` | `0` |  |
+| `True` | `1` |  |
+| `Draw` | `2` |  |
+
+#### `ToolBarState`
+
+WinForms' `System.Windows.Forms.VisualStyles.ToolBarState`: the state of a tool bar button element.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Normal` | `1` |  |
+| `Hot` | `2` |  |
+| `Pressed` | `3` |  |
+| `Disabled` | `4` |  |
+| `Checked` | `5` |  |
+| `HotChecked` | `6` |  |
+
+#### `TrackBarThumbState`
+
+WinForms' `System.Windows.Forms.VisualStyles.TrackBarThumbState`: the state `TrackBarRenderer` draws a thumb in.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Normal` | `1` |  |
+| `Hot` | `2` |  |
+| `Pressed` | `3` |  |
+| `Disabled` | `5` |  |
+
+#### `TrueSizeScalingType`
+
+WinForms' `System.Windows.Forms.VisualStyles.TrueSizeScalingType`: how an element at its true size scales.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` |  |
+| `Size` | `1` |  |
+| `Dpi` | `2` |  |
+
+#### `VerticalAlignment`
+
+WinForms' `System.Windows.Forms.VisualStyles.VerticalAlignment`: an element's vertical alignment.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Top` | `0` |  |
+| `Center` | `1` |  |
+| `Bottom` | `2` |  |
+
+#### `VisualStyleElement`
+
+WinForms' `System.Windows.Forms.VisualStyles.VisualStyleElement`: the class, part and state of a piece of chrome a `VisualStyleRenderer` draws (`new VisualStyleRenderer(VisualStyleElement.Button.PushButton.Normal)`). The catalogue keeps the uxtheme class names and part and state numbers of WinForms; the renderer draws each through the toolkit's theme parts and colours, so it looks native on every backend.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ClassName` | `string ClassName { get; }` | The uxtheme class name (`BUTTON`, `EDIT`, …). |
+| `Part` | `int Part { get; }` | The part number within the class. |
+| `State` | `int State { get; }` | The state number within the part. |
+| `CreateElement` | `static VisualStyleElement CreateElement(string className, int part, int state)` | An element of any class, part and state, such as one WinForms does not list. |
+
+#### `VisualStyleElement.Button`
+
+The `BUTTON` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.Button.CheckBox`
+
+The `BUTTON` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CheckedDisabled` | `static VisualStyleElement CheckedDisabled { get; }` |  |
+| `CheckedHot` | `static VisualStyleElement CheckedHot { get; }` |  |
+| `CheckedNormal` | `static VisualStyleElement CheckedNormal { get; }` |  |
+| `CheckedPressed` | `static VisualStyleElement CheckedPressed { get; }` |  |
+| `MixedDisabled` | `static VisualStyleElement MixedDisabled { get; }` |  |
+| `MixedHot` | `static VisualStyleElement MixedHot { get; }` |  |
+| `MixedNormal` | `static VisualStyleElement MixedNormal { get; }` |  |
+| `MixedPressed` | `static VisualStyleElement MixedPressed { get; }` |  |
+| `UncheckedDisabled` | `static VisualStyleElement UncheckedDisabled { get; }` |  |
+| `UncheckedHot` | `static VisualStyleElement UncheckedHot { get; }` |  |
+| `UncheckedNormal` | `static VisualStyleElement UncheckedNormal { get; }` |  |
+| `UncheckedPressed` | `static VisualStyleElement UncheckedPressed { get; }` |  |
+
+#### `VisualStyleElement.Button.GroupBox`
+
+The `BUTTON` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Button.PushButton`
+
+The `BUTTON` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Default` | `static VisualStyleElement Default { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Button.RadioButton`
+
+The `BUTTON` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CheckedDisabled` | `static VisualStyleElement CheckedDisabled { get; }` |  |
+| `CheckedHot` | `static VisualStyleElement CheckedHot { get; }` |  |
+| `CheckedNormal` | `static VisualStyleElement CheckedNormal { get; }` |  |
+| `CheckedPressed` | `static VisualStyleElement CheckedPressed { get; }` |  |
+| `UncheckedDisabled` | `static VisualStyleElement UncheckedDisabled { get; }` |  |
+| `UncheckedHot` | `static VisualStyleElement UncheckedHot { get; }` |  |
+| `UncheckedNormal` | `static VisualStyleElement UncheckedNormal { get; }` |  |
+| `UncheckedPressed` | `static VisualStyleElement UncheckedPressed { get; }` |  |
+
+#### `VisualStyleElement.Button.UserButton`
+
+The `BUTTON` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ComboBox`
+
+The `COMBOBOX` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.ComboBox.DropDownButton`
+
+The `COMBOBOX` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar`
+
+The `EXPLORERBAR` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.ExplorerBar.HeaderBackground`
+
+The `EXPLORERBAR` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar.HeaderClose`
+
+The `EXPLORERBAR` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar.HeaderPin`
+
+The `EXPLORERBAR` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+| `SelectedHot` | `static VisualStyleElement SelectedHot { get; }` |  |
+| `SelectedNormal` | `static VisualStyleElement SelectedNormal { get; }` |  |
+| `SelectedPressed` | `static VisualStyleElement SelectedPressed { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar.IEBarMenu`
+
+The `EXPLORERBAR` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar.NormalGroupBackground`
+
+The `EXPLORERBAR` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar.NormalGroupCollapse`
+
+The `EXPLORERBAR` class's part 6.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar.NormalGroupExpand`
+
+The `EXPLORERBAR` class's part 7.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar.NormalGroupHead`
+
+The `EXPLORERBAR` class's part 8.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar.SpecialGroupBackground`
+
+The `EXPLORERBAR` class's part 9.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar.SpecialGroupCollapse`
+
+The `EXPLORERBAR` class's part 10.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar.SpecialGroupExpand`
+
+The `EXPLORERBAR` class's part 11.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ExplorerBar.SpecialGroupHead`
+
+The `EXPLORERBAR` class's part 12.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Header`
+
+The `HEADER` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.Header.Item`
+
+The `HEADER` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Header.ItemLeft`
+
+The `HEADER` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Header.ItemRight`
+
+The `HEADER` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Header.SortArrow`
+
+The `HEADER` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SortedDown` | `static VisualStyleElement SortedDown { get; }` |  |
+| `SortedUp` | `static VisualStyleElement SortedUp { get; }` |  |
+
+#### `VisualStyleElement.ListView`
+
+The `LISTVIEW` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.ListView.Detail`
+
+The `LISTVIEW` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ListView.EmptyText`
+
+The `LISTVIEW` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ListView.Group`
+
+The `LISTVIEW` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ListView.Item`
+
+The `LISTVIEW` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `SelectedNotFocus` | `static VisualStyleElement SelectedNotFocus { get; }` |  |
+| `Selected` | `static VisualStyleElement Selected { get; }` |  |
+
+#### `VisualStyleElement.ListView.SortedDetail`
+
+The `LISTVIEW` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Menu`
+
+The `MENU` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.Menu.BarDropDown`
+
+The `MENU` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Menu.BarItem`
+
+The `MENU` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Menu.Chevron`
+
+The `MENU` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Menu.DropDown`
+
+The `MENU` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Menu.Item`
+
+The `MENU` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Demoted` | `static VisualStyleElement Demoted { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Selected` | `static VisualStyleElement Selected { get; }` |  |
+
+#### `VisualStyleElement.Menu.Separator`
+
+The `MENU` class's part 6.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.MenuBand`
+
+The `MENUBAND` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.MenuBand.NewApplicationButton`
+
+The `MENUBAND` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Checked` | `static VisualStyleElement Checked { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `HotChecked` | `static VisualStyleElement HotChecked { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.MenuBand.Separator`
+
+The `MENUBAND` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Page`
+
+The `PAGE` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.Page.Down`
+
+The `PAGE` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Page.DownHorizontal`
+
+The `PAGE` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Page.Up`
+
+The `PAGE` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Page.UpHorizontal`
+
+The `PAGE` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ProgressBar`
+
+The `PROGRESS` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.ProgressBar.Bar`
+
+The `PROGRESS` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ProgressBar.BarVertical`
+
+The `PROGRESS` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ProgressBar.Chunk`
+
+The `PROGRESS` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ProgressBar.ChunkVertical`
+
+The `PROGRESS` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Rebar`
+
+The `REBAR` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.Rebar.Band`
+
+The `REBAR` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Rebar.Chevron`
+
+The `REBAR` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Rebar.ChevronVertical`
+
+The `REBAR` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Rebar.Gripper`
+
+The `REBAR` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Rebar.GripperVertical`
+
+The `REBAR` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ScrollBar`
+
+The `SCROLLBAR` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.ScrollBar.ArrowButton`
+
+The `SCROLLBAR` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DownDisabled` | `static VisualStyleElement DownDisabled { get; }` |  |
+| `DownHot` | `static VisualStyleElement DownHot { get; }` |  |
+| `DownNormal` | `static VisualStyleElement DownNormal { get; }` |  |
+| `DownPressed` | `static VisualStyleElement DownPressed { get; }` |  |
+| `LeftDisabled` | `static VisualStyleElement LeftDisabled { get; }` |  |
+| `LeftHot` | `static VisualStyleElement LeftHot { get; }` |  |
+| `LeftNormal` | `static VisualStyleElement LeftNormal { get; }` |  |
+| `LeftPressed` | `static VisualStyleElement LeftPressed { get; }` |  |
+| `RightDisabled` | `static VisualStyleElement RightDisabled { get; }` |  |
+| `RightHot` | `static VisualStyleElement RightHot { get; }` |  |
+| `RightNormal` | `static VisualStyleElement RightNormal { get; }` |  |
+| `RightPressed` | `static VisualStyleElement RightPressed { get; }` |  |
+| `UpDisabled` | `static VisualStyleElement UpDisabled { get; }` |  |
+| `UpHot` | `static VisualStyleElement UpHot { get; }` |  |
+| `UpNormal` | `static VisualStyleElement UpNormal { get; }` |  |
+| `UpPressed` | `static VisualStyleElement UpPressed { get; }` |  |
+
+#### `VisualStyleElement.ScrollBar.GripperHorizontal`
+
+The `SCROLLBAR` class's part 8.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ScrollBar.GripperVertical`
+
+The `SCROLLBAR` class's part 9.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ScrollBar.LeftTrackHorizontal`
+
+The `SCROLLBAR` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ScrollBar.LowerTrackVertical`
+
+The `SCROLLBAR` class's part 6.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ScrollBar.RightTrackHorizontal`
+
+The `SCROLLBAR` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ScrollBar.SizeBox`
+
+The `SCROLLBAR` class's part 10.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `LeftAlign` | `static VisualStyleElement LeftAlign { get; }` |  |
+| `RightAlign` | `static VisualStyleElement RightAlign { get; }` |  |
+
+#### `VisualStyleElement.ScrollBar.ThumbButtonHorizontal`
+
+The `SCROLLBAR` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ScrollBar.ThumbButtonVertical`
+
+The `SCROLLBAR` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ScrollBar.UpperTrackVertical`
+
+The `SCROLLBAR` class's part 7.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Spin`
+
+The `SPIN` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.Spin.Down`
+
+The `SPIN` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Spin.DownHorizontal`
+
+The `SPIN` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Spin.Up`
+
+The `SPIN` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Spin.UpHorizontal`
+
+The `SPIN` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.StartPanel`
+
+The `STARTPANEL` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.StartPanel.LogOff`
+
+The `STARTPANEL` class's part 8.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.StartPanel.LogOffButtons`
+
+The `STARTPANEL` class's part 9.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.StartPanel.MorePrograms`
+
+The `STARTPANEL` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.StartPanel.MoreProgramsArrow`
+
+The `STARTPANEL` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.StartPanel.PlaceList`
+
+The `STARTPANEL` class's part 6.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.StartPanel.PlaceListSeparator`
+
+The `STARTPANEL` class's part 7.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.StartPanel.Preview`
+
+The `STARTPANEL` class's part 11.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.StartPanel.ProgList`
+
+The `STARTPANEL` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.StartPanel.ProgListSeparator`
+
+The `STARTPANEL` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.StartPanel.UserPane`
+
+The `STARTPANEL` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.StartPanel.UserPicture`
+
+The `STARTPANEL` class's part 10.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Status`
+
+The `STATUS` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.Status.Bar`
+
+The `STATUS` class's part 0.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Status.Gripper`
+
+The `STATUS` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Status.GripperPane`
+
+The `STATUS` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Status.Pane`
+
+The `STATUS` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Tab`
+
+The `TAB` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.Tab.Body`
+
+The `TAB` class's part 10.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Tab.Pane`
+
+The `TAB` class's part 9.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Tab.TabItem`
+
+The `TAB` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Tab.TabItemBothEdges`
+
+The `TAB` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Tab.TabItemLeftEdge`
+
+The `TAB` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Tab.TabItemRightEdge`
+
+The `TAB` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Tab.TopTabItem`
+
+The `TAB` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Tab.TopTabItemBothEdges`
+
+The `TAB` class's part 8.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Tab.TopTabItemLeftEdge`
+
+The `TAB` class's part 6.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Tab.TopTabItemRightEdge`
+
+The `TAB` class's part 7.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.TaskBand`
+
+The `TASKBAND` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.TaskBand.FlashButton`
+
+The `TASKBAND` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TaskBand.FlashButtonGroupMenu`
+
+The `TASKBAND` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TaskBand.GroupCount`
+
+The `TASKBAND` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Taskbar`
+
+The `TASKBAR` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.Taskbar.BackgroundBottom`
+
+The `TASKBAR` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Taskbar.BackgroundLeft`
+
+The `TASKBAR` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Taskbar.BackgroundRight`
+
+The `TASKBAR` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Taskbar.BackgroundTop`
+
+The `TASKBAR` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Taskbar.SizingBarBottom`
+
+The `TASKBAR` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Taskbar.SizingBarLeft`
+
+The `TASKBAR` class's part 8.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Taskbar.SizingBarRight`
+
+The `TASKBAR` class's part 6.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Taskbar.SizingBarTop`
+
+The `TASKBAR` class's part 7.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TaskbarClock`
+
+The `CLOCK` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.TaskbarClock.Time`
+
+The `CLOCK` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TextBox`
+
+The `EDIT` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.TextBox.Caret`
+
+The `EDIT` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TextBox.TextEdit`
+
+The `EDIT` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Assist` | `static VisualStyleElement Assist { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Focused` | `static VisualStyleElement Focused { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `ReadOnly` | `static VisualStyleElement ReadOnly { get; }` |  |
+| `Selected` | `static VisualStyleElement Selected { get; }` |  |
+
+#### `VisualStyleElement.ToolBar`
+
+The `TOOLBAR` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.ToolBar.Button`
+
+The `TOOLBAR` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Checked` | `static VisualStyleElement Checked { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `HotChecked` | `static VisualStyleElement HotChecked { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ToolBar.DropDownButton`
+
+The `TOOLBAR` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Checked` | `static VisualStyleElement Checked { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `HotChecked` | `static VisualStyleElement HotChecked { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ToolBar.SeparatorHorizontal`
+
+The `TOOLBAR` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ToolBar.SeparatorVertical`
+
+The `TOOLBAR` class's part 6.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ToolBar.SplitButton`
+
+The `TOOLBAR` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Checked` | `static VisualStyleElement Checked { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `HotChecked` | `static VisualStyleElement HotChecked { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ToolBar.SplitButtonDropDown`
+
+The `TOOLBAR` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Checked` | `static VisualStyleElement Checked { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `HotChecked` | `static VisualStyleElement HotChecked { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ToolTip`
+
+The `TOOLTIP` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.ToolTip.Balloon`
+
+The `TOOLTIP` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Link` | `static VisualStyleElement Link { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ToolTip.BalloonTitle`
+
+The `TOOLTIP` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ToolTip.Close`
+
+The `TOOLTIP` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.ToolTip.Standard`
+
+The `TOOLTIP` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Link` | `static VisualStyleElement Link { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.ToolTip.StandardTitle`
+
+The `TOOLTIP` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TrackBar`
+
+The `TRACKBAR` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.TrackBar.Thumb`
+
+The `TRACKBAR` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Focused` | `static VisualStyleElement Focused { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.TrackBar.ThumbBottom`
+
+The `TRACKBAR` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Focused` | `static VisualStyleElement Focused { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.TrackBar.ThumbLeft`
+
+The `TRACKBAR` class's part 7.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Focused` | `static VisualStyleElement Focused { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.TrackBar.ThumbRight`
+
+The `TRACKBAR` class's part 8.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Focused` | `static VisualStyleElement Focused { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.TrackBar.ThumbTop`
+
+The `TRACKBAR` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Focused` | `static VisualStyleElement Focused { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.TrackBar.ThumbVertical`
+
+The `TRACKBAR` class's part 6.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Focused` | `static VisualStyleElement Focused { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.TrackBar.Ticks`
+
+The `TRACKBAR` class's part 9.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TrackBar.TicksVertical`
+
+The `TRACKBAR` class's part 10.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TrackBar.Track`
+
+The `TRACKBAR` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TrackBar.TrackVertical`
+
+The `TRACKBAR` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TrayNotify`
+
+The `TRAYNOTIFY` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.TrayNotify.AnimateBackground`
+
+The `TRAYNOTIFY` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TrayNotify.Background`
+
+The `TRAYNOTIFY` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TreeView`
+
+The `TREEVIEW` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.TreeView.Branch`
+
+The `TREEVIEW` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.TreeView.Glyph`
+
+The `TREEVIEW` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Closed` | `static VisualStyleElement Closed { get; }` |  |
+| `Opened` | `static VisualStyleElement Opened { get; }` |  |
+
+#### `VisualStyleElement.TreeView.Item`
+
+The `TREEVIEW` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `SelectedNotFocus` | `static VisualStyleElement SelectedNotFocus { get; }` |  |
+| `Selected` | `static VisualStyleElement Selected { get; }` |  |
+
+#### `VisualStyleElement.Window`
+
+The `WINDOW` class.
+
+_No public or protected members._
+
+#### `VisualStyleElement.Window.Caption`
+
+The `WINDOW` class's part 1.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.CaptionSizingTemplate`
+
+The `WINDOW` class's part 30.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Window.CloseButton`
+
+The `WINDOW` class's part 18.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.Dialog`
+
+The `WINDOW` class's part 29.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Window.FrameBottom`
+
+The `WINDOW` class's part 9.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.FrameBottomSizingTemplate`
+
+The `WINDOW` class's part 36.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Window.FrameLeft`
+
+The `WINDOW` class's part 7.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.FrameLeftSizingTemplate`
+
+The `WINDOW` class's part 32.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Window.FrameRight`
+
+The `WINDOW` class's part 8.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.FrameRightSizingTemplate`
+
+The `WINDOW` class's part 34.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Window.HelpButton`
+
+The `WINDOW` class's part 23.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.HorizontalScroll`
+
+The `WINDOW` class's part 25.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.HorizontalThumb`
+
+The `WINDOW` class's part 26.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.MaxButton`
+
+The `WINDOW` class's part 17.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.MaxCaption`
+
+The `WINDOW` class's part 5.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.MdiCloseButton`
+
+The `WINDOW` class's part 20.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.MdiHelpButton`
+
+The `WINDOW` class's part 24.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.MdiMinButton`
+
+The `WINDOW` class's part 16.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.MdiRestoreButton`
+
+The `WINDOW` class's part 22.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.MdiSysButton`
+
+The `WINDOW` class's part 14.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.MinButton`
+
+The `WINDOW` class's part 15.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.MinCaption`
+
+The `WINDOW` class's part 3.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.RestoreButton`
+
+The `WINDOW` class's part 21.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.SmallCaption`
+
+The `WINDOW` class's part 2.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.SmallCaptionSizingTemplate`
+
+The `WINDOW` class's part 31.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Window.SmallCloseButton`
+
+The `WINDOW` class's part 19.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.SmallFrameBottom`
+
+The `WINDOW` class's part 12.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.SmallFrameBottomSizingTemplate`
+
+The `WINDOW` class's part 37.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Window.SmallFrameLeft`
+
+The `WINDOW` class's part 10.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.SmallFrameLeftSizingTemplate`
+
+The `WINDOW` class's part 33.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Window.SmallFrameRight`
+
+The `WINDOW` class's part 11.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.SmallFrameRightSizingTemplate`
+
+The `WINDOW` class's part 35.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+
+#### `VisualStyleElement.Window.SmallMaxCaption`
+
+The `WINDOW` class's part 6.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.SmallMinCaption`
+
+The `WINDOW` class's part 4.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Active` | `static VisualStyleElement Active { get; }` |  |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Inactive` | `static VisualStyleElement Inactive { get; }` |  |
+
+#### `VisualStyleElement.Window.SysButton`
+
+The `WINDOW` class's part 13.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.VerticalScroll`
+
+The `WINDOW` class's part 27.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleElement.Window.VerticalThumb`
+
+The `WINDOW` class's part 28.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Disabled` | `static VisualStyleElement Disabled { get; }` |  |
+| `Hot` | `static VisualStyleElement Hot { get; }` |  |
+| `Normal` | `static VisualStyleElement Normal { get; }` |  |
+| `Pressed` | `static VisualStyleElement Pressed { get; }` |  |
+
+#### `VisualStyleInformation`
+
+WinForms' `System.Windows.Forms.VisualStyles.VisualStyleInformation`: what the running style is. Every backend draws in its platform's own style, so styles are always supported and on; the colours come from the theme, and the descriptive texts of a Windows `.msstyles` file have no counterpart and are empty.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Author` | `static string Author { get; }` | Empty: the platform's style has no author entry. |
+| `ColorScheme` | `static string ColorScheme { get; }` | WinForms' default scheme name, `NormalColor`. |
+| `Company` | `static string Company { get; }` | Empty: the platform's style has no company entry. |
+| `ControlHighlightHot` | `static Color ControlHighlightHot { get; }` | The colour of a hot control's highlight: the theme's selection colour. |
+| `Copyright` | `static string Copyright { get; }` | Empty: the platform's style has no copyright entry. |
+| `Description` | `static string Description { get; }` | Empty: the platform's style has no description entry. |
+| `DisplayName` | `static string DisplayName { get; }` | The name of the platform's style: the name of the first registered backend that runs here, else empty. |
+| `IsEnabledByUser` | `static bool IsEnabledByUser { get; }` | Always `true`: the toolkit never draws the unstyled classic look of its own accord. |
+| `IsSupportedByOS` | `static bool IsSupportedByOS { get; }` | Always `true`: every backend draws in a visual style. |
+| `MinimumColorDepth` | `static int MinimumColorDepth { get; }` | Every backend draws in 32-bit colour. |
+| `Size` | `static string Size { get; }` | WinForms' default size name, `NormalSize`. |
+| `SupportsFlatMenus` | `static bool SupportsFlatMenus { get; }` | Always `true`: menus are drawn flat, in the control colour. |
+| `TextControlBorder` | `static Color TextControlBorder { get; }` | The colour of a text field's border: the theme's border colour. |
+| `Url` | `static string Url { get; }` | Empty: the platform's style has no web address entry. |
+| `Version` | `static string Version { get; }` | Empty: the platform's style has no version entry. |
+
+#### `VisualStyleRenderer`
+
+WinForms' `System.Windows.Forms.VisualStyles.VisualStyleRenderer` over the toolkit's theme: an element of the common control classes (button, edit, combo box, scroll bar, spin, header, tree, progress, track bar, tab) is drawn as its `ThemePart`, which the platform's visual style paints where the surface has one and the toolkit paints from `ITheme` elsewhere; the other classes (window captions and frames, task-dialog panels, bars, menus) are painted from the theme's colours. Text, fonts, colours, sizes and margins come from the theme too, so owner-draw code ported from WinForms looks native on every backend.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `VisualStyleRenderer` | `VisualStyleRenderer(VisualStyleElement element)` | A renderer for `element`. |
+| `VisualStyleRenderer` | `VisualStyleRenderer(string className, int part, int state)` | A renderer for the element of this class, part and state. |
+| `Class` | `string Class { get; }` | The element's class name. |
+| `IsSupported` | `static bool IsSupported { get; }` | Always `true`: every backend draws in its platform's own style. |
+| `LastHResult` | `int LastHResult { get; }` | Always 0: drawing through the theme does not fail. |
+| `Part` | `int Part { get; }` | The element's part. |
+| `State` | `int State { get; }` | The element's state. |
+| `DrawBackground` | `void DrawBackground(Graphics dc, Rectangle bounds)` | Draws the element's background into `bounds`. |
+| `DrawBackground` | `void DrawBackground(Graphics dc, Rectangle bounds, Rectangle clipRectangle)` | Draws the element's background into `bounds`, only where it meets `clipRectangle`. |
+| `DrawEdge` | `Rectangle DrawEdge(Graphics dc, Rectangle bounds, Edges edges, EdgeStyle style, EdgeEffects effects)` | Draws an edge on the sides `edges` names, in `style`'s light and dark shades of the theme's control colour, and returns what is left inside it. |
+| `DrawImage` | `void DrawImage(Graphics g, Rectangle imageRectangle, IImage image)` | Draws `image` into `imageRectangle`. |
+| `DrawImage` | `void DrawImage(Graphics g, Rectangle imageRectangle, ImageList imageList, int imageIndex)` | Draws the image at `imageIndex` of `imageList` into `imageRectangle`. |
+| `DrawParentBackground` | `void DrawParentBackground(Graphics dc, Rectangle bounds, Control childControl)` | Fills `bounds` with the background of `childControl`'s parent, which a part with see-through corners shows. |
+| `DrawText` | `void DrawText(Graphics dc, Rectangle bounds, string textToDraw)` | Draws `textToDraw` in the element's font and colour. |
+| `DrawText` | `void DrawText(Graphics dc, Rectangle bounds, string textToDraw, bool drawDisabled)` | Draws `textToDraw` in the element's font and colour, or in the disabled colour. |
+| `DrawText` | `void DrawText(Graphics dc, Rectangle bounds, string textToDraw, bool drawDisabled, TextFormatFlags flags)` | Draws `textToDraw` in the element's font and colour, or in the disabled colour, as `flags` say. |
+| `GetBackgroundContentRectangle` | `Rectangle GetBackgroundContentRectangle(Graphics dc, Rectangle bounds)` | The part of `bounds` inside the element's border, where its content goes. |
+| `GetBackgroundExtent` | `Rectangle GetBackgroundExtent(Graphics dc, Rectangle contentBounds)` | The whole element around content of `contentBounds`: the inverse of `GetBackgroundContentRectangle`. |
+| `GetBackgroundRegion` | `Region GetBackgroundRegion(Graphics dc, Rectangle bounds)` | The region the element covers: its bounds. |
+| `GetBoolean` | `bool GetBoolean(BooleanProperty prop)` | A yes-or-no property: whether the element is see-through, fills its background or is a border only. |
+| `GetColor` | `Color GetColor(ColorProperty prop)` | A colour of the element, from the theme. |
+| `GetEnumValue` | `int GetEnumValue(EnumProperty prop)` | An enumerated property, as the theme draws the element: its background type, border, fill, sizing and alignment. |
+| `GetFilename` | `string GetFilename(FilenameProperty prop)` | Always empty: the theme draws from no image files. |
+| `GetFont` | `Font GetFont(Graphics dc, FontProperty prop)` | The element's font. |
+| `GetInteger` | `int GetInteger(IntegerProperty prop)` | A number of the element: its border size, corner radius, progress chunk and gap, size. |
+| `GetMargins` | `Padding GetMargins(Graphics dc, MarginProperty prop)` | The element's margins: the content margins keep its content off the border; the others are none. |
+| `GetPartSize` | `Size GetPartSize(Graphics dc, Rectangle bounds, ThemeSizeType type)` | The element's size: a glyph's or a button's own, or `bounds`' for `Draw`. |
+| `GetPartSize` | `Size GetPartSize(Graphics dc, ThemeSizeType type)` | The element's own size: a glyph's or a button's, or nothing for a part that takes the size it is given. |
+| `GetPoint` | `Point GetPoint(PointProperty prop)` | A point of the element: its minimum size for the minimum-size properties, else none. |
+| `GetString` | `string GetString(StringProperty prop)` | Always empty: the theme carries no text properties. |
+| `GetTextExtent` | `Rectangle GetTextExtent(Graphics dc, Rectangle bounds, string textToDraw, TextFormatFlags flags)` | The space the text takes inside `bounds`, wrapped at its width with `WordBreak`, at its top left. |
+| `GetTextExtent` | `Rectangle GetTextExtent(Graphics dc, string textToDraw, TextFormatFlags flags)` | The space the text takes on one line per hard break, in the element's font. |
+| `GetTextMetrics` | `TextMetrics GetTextMetrics(Graphics dc)` | The metrics of the element's font. |
+| `HitTestBackground` | `HitTestCode HitTestBackground(Graphics dc, Rectangle backgroundRectangle, Point pt, HitTestOptions options)` | Where `pt` lies on the element drawn into `backgroundRectangle`. |
+| `HitTestBackground` | `HitTestCode HitTestBackground(Graphics g, Rectangle backgroundRectangle, Region region, Point pt, HitTestOptions options)` | Where `pt` lies on the element drawn into `region`. |
+| `IsBackgroundPartiallyTransparent` | `bool IsBackgroundPartiallyTransparent()` | Whether the element leaves parts of its bounds unpainted, so the parent shows through (glyphs, pointed thumbs, text). |
+| `IsElementDefined` | `static bool IsElementDefined(VisualStyleElement element)` | Whether the renderer draws `element`: its class is one of the uxtheme classes WinForms lists, or a task-dialog or text style. |
+| `SetParameters` | `void SetParameters(VisualStyleElement element)` | Draws another element from now on. |
+| `SetParameters` | `void SetParameters(string className, int part, int state)` | Draws the element of this class, part and state from now on. |
+
+#### `VisualStyleState`
+
+WinForms' `System.Windows.Forms.VisualStyles.VisualStyleState`: where visual styles apply.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `NoneEnabled` | `0` |  |
+| `ClientAreaEnabled` | `2` |  |
+| `NonClientAreaEnabled` | `1` |  |
+| `ClientAndNonClientAreasEnabled` | `3` |  |

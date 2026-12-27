@@ -184,7 +184,7 @@ BasicNCViewer/MG_BasicViewer.cs | Browsable | Adjusted | 13
 BasicNCViewer/MG_BasicViewer.cs | CS0019 | NeedsAttention | 6
 BasicNCViewer/MG_BasicViewer.cs | CS0023 | NeedsAttention | 3
 BasicNCViewer/MG_BasicViewer.cs | CS0037 | NeedsAttention | 1
-BasicNCViewer/MG_BasicViewer.cs | CS0103 | NeedsAttention | 83
+BasicNCViewer/MG_BasicViewer.cs | CS0103 | NeedsAttention | 85
 BasicNCViewer/MG_BasicViewer.cs | CS0119 | NeedsAttention | 6
 BasicNCViewer/MG_BasicViewer.cs | CS0234 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0246 | NeedsAttention | 41
@@ -192,7 +192,6 @@ BasicNCViewer/MG_BasicViewer.cs | CS0535 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0664 | NeedsAttention | 2
 BasicNCViewer/MG_BasicViewer.cs | CS1061 | NeedsAttention | 5
 BasicNCViewer/MG_BasicViewer.cs | CS1503 | NeedsAttention | 5
-BasicNCViewer/MG_BasicViewer.cs | CS1729 | NeedsAttention | 5
 BasicNCViewer/MG_BasicViewer.cs | CS8119 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | Category | Adjusted | 44
 BasicNCViewer/MG_BasicViewer.cs | Cursor | NeedsAttention | 1
@@ -201,14 +200,10 @@ BasicNCViewer/MG_BasicViewer.cs | Description | Adjusted | 44
 BasicNCViewer/MG_BasicViewer.cs | Dispose | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | DrawDisplayLists | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | DrawGraphicsOverlay | NeedsAttention | 1
-BasicNCViewer/MG_BasicViewer.cs | DrawGridToGraphics | NeedsAttention | 1
-BasicNCViewer/MG_BasicViewer.cs | DrawInfoOverlay | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | DrawKeyPointsOverlay | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | DrawListsToGraphics | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | DrawSelectionRectangle | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | DrawSpeedsFeedsToGraphics | NeedsAttention | 1
-BasicNCViewer/MG_BasicViewer.cs | DrawTextOverlay | NeedsAttention | 1
-BasicNCViewer/MG_BasicViewer.cs | DrawWatermark | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | DrawWcsOnlyToBuffer | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | DrawWinMouseLine | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | DrawWinMouseRect | NeedsAttention | 1
@@ -280,9 +275,7 @@ BasicNCViewer/MG_BasicViewer.vb | rmbView.Opening | Adjusted | 1
 BasicNCViewer/MG_BasicViewer.vb | secondaryDownPt | Adjusted | 1
 BasicNCViewer/MG_BasicViewer.vb | secondaryPt | Adjusted | 1
 BasicNCViewer/MG_BasicViewer.vb | timerQuickPick.Tick | Adjusted | 1
-BasicNCViewer/MG_Graph.cs | CS1061 | NeedsAttention | 1
 BasicNCViewer/MG_Graph.cs | Control | Adjusted | 1
-BasicNCViewer/MG_Graph.cs | MG_Graph_Resize | NeedsAttention | 1
 BasicNCViewer/MG_Graph.cs | System.Windows.Forms | Adjusted | 1
 BasicNCViewer/MG_Graph.vb | Me.Paint | Adjusted | 1
 BasicNCViewer/MG_Graph.vb | Me.Resize | Adjusted | 1
@@ -798,25 +791,20 @@ RichTextBox/MG_RichTextBox.Designer.cs | this.VScroll | Mapped | 1
 RichTextBox/MG_RichTextBox.Designer.cs | this.components | Mapped | 1
 RichTextBox/MG_RichTextBox.cs | Browsable | Adjusted | 15
 RichTextBox/MG_RichTextBox.cs | CS0029 | NeedsAttention | 1
-RichTextBox/MG_RichTextBox.cs | CS0103 | NeedsAttention | 7
-RichTextBox/MG_RichTextBox.cs | CS0117 | NeedsAttention | 3
+RichTextBox/MG_RichTextBox.cs | CS0117 | NeedsAttention | 1
+RichTextBox/MG_RichTextBox.cs | CS0119 | NeedsAttention | 3
 RichTextBox/MG_RichTextBox.cs | CS0149 | NeedsAttention | 5
 RichTextBox/MG_RichTextBox.cs | CS0152 | NeedsAttention | 1
-RichTextBox/MG_RichTextBox.cs | CS0200 | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | CS0206 | NeedsAttention | 2
-RichTextBox/MG_RichTextBox.cs | CS0234 | NeedsAttention | 3
+RichTextBox/MG_RichTextBox.cs | CS0234 | NeedsAttention | 2
 RichTextBox/MG_RichTextBox.cs | CS0236 | NeedsAttention | 3
-RichTextBox/MG_RichTextBox.cs | CS0246 | NeedsAttention | 1
-RichTextBox/MG_RichTextBox.cs | CS1061 | NeedsAttention | 12
-RichTextBox/MG_RichTextBox.cs | CS1501 | NeedsAttention | 1
+RichTextBox/MG_RichTextBox.cs | CS1061 | NeedsAttention | 2
 RichTextBox/MG_RichTextBox.cs | CS1503 | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | CS1510 | NeedsAttention | 19
 RichTextBox/MG_RichTextBox.cs | CS1612 | NeedsAttention | 3
 RichTextBox/MG_RichTextBox.cs | DefaultValue | Adjusted | 1
-RichTextBox/MG_RichTextBox.cs | DrawWatermark | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | KeyEventArgs.KeyValue | Adjusted | 1
 RichTextBox/MG_RichTextBox.cs | OnMouseDoubleClick | Adjusted | 1
-RichTextBox/MG_RichTextBox.cs | ShowTipAlert | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | System.Windows.Forms | Adjusted | 1
 RichTextBox/MG_RichTextBox.vb | Declare SendMessage | Mapped | 1
 RichTextBox/MG_RichTextBox.vb | Declare SendScrollPosMessage | NeedsAttention | 1
@@ -3591,14 +3579,13 @@ frmBasicViewer.Designer.cs | this.tsmTop.Size | Mapped | 1
 frmBasicViewer.Designer.cs | this.tsmTop.Tag | Mapped | 1
 frmBasicViewer.Designer.cs | this.tsmTop.Text | Mapped | 1
 frmBasicViewer.cs | CS0029 | NeedsAttention | 6
-frmBasicViewer.cs | CS0103 | NeedsAttention | 2
+frmBasicViewer.cs | CS0103 | NeedsAttention | 1
 frmBasicViewer.cs | CS0119 | NeedsAttention | 3
 frmBasicViewer.cs | CS0206 | NeedsAttention | 8
 frmBasicViewer.cs | CS0246 | NeedsAttention | 2
 frmBasicViewer.cs | CS0266 | NeedsAttention | 1
 frmBasicViewer.cs | CS0428 | NeedsAttention | 2
 frmBasicViewer.cs | CS1001 | NeedsAttention | 4
-frmBasicViewer.cs | CS1061 | NeedsAttention | 4
 frmBasicViewer.cs | CS1503 | NeedsAttention | 2
 frmBasicViewer.cs | CS1929 | NeedsAttention | 1
 frmBasicViewer.cs | CS1955 | NeedsAttention | 2
@@ -3821,7 +3808,6 @@ frmNewSetup.Designer.cs | this.txtName.Name | Mapped | 1
 frmNewSetup.Designer.cs | this.txtName.RightToLeft | Mapped | 1
 frmNewSetup.Designer.cs | this.txtName.Size | Mapped | 1
 frmNewSetup.Designer.cs | this.txtName.TabIndex | Mapped | 1
-frmNewSetup.cs | CS0200 | NeedsAttention | 1
 frmNewSetup.cs | Strings | Adjusted | 1
 frmNewSetup.vb | cmdCancel.Click | Adjusted | 1
 frmNewSetup.vb | cmdOK.Click | Adjusted | 1
@@ -3992,6 +3978,7 @@ frmViewerSetup.Designer.cs | Form.MaximizeBox | Same | 1
 frmViewerSetup.Designer.cs | Form.MinimizeBox | Same | 1
 frmViewerSetup.Designer.cs | Form.Name | Same | 1
 frmViewerSetup.Designer.cs | Form.RightToLeft | Convert | 1
+frmViewerSetup.Designer.cs | Form.StartPosition | Convert | 1
 frmViewerSetup.Designer.cs | Form.Tag | Same | 1
 frmViewerSetup.Designer.cs | Form.Text | Same | 1
 frmViewerSetup.Designer.cs | GroupBox.Location | Same | 13
@@ -5273,6 +5260,7 @@ frmViewerSetup.Designer.cs | this.Picture1.TabIndex | Mapped | 1
 frmViewerSetup.Designer.cs | this.Picture1.TabStop | Mapped | 1
 frmViewerSetup.Designer.cs | this.ResumeLayout | Mapped | 1
 frmViewerSetup.Designer.cs | this.RightToLeft | Mapped | 1
+frmViewerSetup.Designer.cs | this.StartPosition | Mapped | 1
 frmViewerSetup.Designer.cs | this.Status | Mapped | 1
 frmViewerSetup.Designer.cs | this.Status.Name | Mapped | 1
 frmViewerSetup.Designer.cs | this.Status.Size | Mapped | 1
@@ -7145,9 +7133,7 @@ frmViewerSetup.cs | CS0075 | NeedsAttention | 1
 frmViewerSetup.cs | CS0103 | NeedsAttention | 1
 frmViewerSetup.cs | CS0119 | NeedsAttention | 2
 frmViewerSetup.cs | CS0165 | NeedsAttention | 1
-frmViewerSetup.cs | CS0200 | NeedsAttention | 3
 frmViewerSetup.cs | CS0428 | NeedsAttention | 1
-frmViewerSetup.cs | CS1061 | NeedsAttention | 2
 frmViewerSetup.cs | CS1503 | NeedsAttention | 1
 frmViewerSetup.cs | CS1674 | NeedsAttention | 1
 frmViewerSetup.cs | CS1929 | NeedsAttention | 2
