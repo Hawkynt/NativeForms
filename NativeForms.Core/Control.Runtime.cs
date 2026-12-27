@@ -33,8 +33,8 @@ public abstract partial class Control {
   /// <summary>The pointer's position in screen coordinates: <see cref="Cursor.Position"/>, or the origin where the platform cannot tell.</summary>
   public static Point MousePosition => (Application.Current ?? BackendRegistry.TryResolve())?.GetCursorPosition() ?? Point.Empty;
 
-  /// <summary>The font controls use when nothing sets one: the application's theme font, else the desktop's.</summary>
-  public static Drawing.Font DefaultFont => (Application.Theme ?? Application.SystemTheme).DefaultFont;
+  /// <summary>The font controls use when nothing sets one: <see cref="Application.SetDefaultFont"/>'s, else the application's theme font, else the desktop's.</summary>
+  public static Drawing.Font DefaultFont => Application.DefaultFontOverride ?? (Application.Theme ?? Application.SystemTheme).DefaultFont;
 
   /// <summary>The x-coordinate of the right edge: <see cref="Left"/> plus <see cref="Width"/>.</summary>
   [DesignerBrowsable(false)]

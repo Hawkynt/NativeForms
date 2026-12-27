@@ -761,7 +761,7 @@ public abstract partial class Control : IWin32Window {
   /// <see cref="ResetFont"/> returns an explicitly set control to the ambient value.
   /// </summary>
   public Font Font {
-    get => this.GetAmbientFont() ?? this.AmbientTheme.DefaultFont;
+    get => this.GetAmbientFont() ?? Application.DefaultFontOverride ?? this.AmbientTheme.DefaultFont;
     set {
       if (_appearance?.Font == value)
         return;
@@ -3191,7 +3191,7 @@ public abstract partial class Control : IWin32Window {
 
     // Appearance is only flushed when set somewhere up the chain, so the overwhelmingly common
     // all-default control leaves the native widget's own font, colors and cursor untouched.
-    if (this.GetAmbientFont() is { } font)
+    if ((this.GetAmbientFont() ?? Application.DefaultFontOverride) is { } font)
       peer.SetFont(font);
 
     var (foreColor, backColor) = this.GetPeerColors();
