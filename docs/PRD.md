@@ -5059,6 +5059,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       included or imported file is copied alone; a missing referenced project or import is removed with
       its line, a project of WinForms itself because NativeForms replaces it; in place, nothing outside
       the folder changes and the reference is reported (`ProjectImportTests`).
+- [x] Files a project does not build (#666): the importer reads the item lists (SDK default patterns,
+      `Include`/`Exclude`/`Remove` in order, `DefaultItemExcludes`, imported files) and converts, counts and checks
+      only the sources and `.resx` files the project takes; projects sharing a folder no longer register each
+      other's resources, removed folders stay as they were, and the resources of a form that is not compiled
+      leave the build with it. What only a build can decide keeps a file in (`ProjectItems`, `ProjectImportTests`).
+- [x] A resource class the build generates (`Strings` from `Strings.resx`) keeps its binding where a using
+      imports it next to the toolkit's type of that name: it is written fully qualified, as a declared type is
+      (#666, `ProjectImportTests`).
 - [x] File names in another case than on disk (#585): `Compile`, `EmbeddedResource`, `None`, `Content` and
       XAML items, `DependentUpon`, and the designer, resource and settings partner lookups match the file
       case-insensitively when exactly one entry matches; the converted project names the on-disk casing,

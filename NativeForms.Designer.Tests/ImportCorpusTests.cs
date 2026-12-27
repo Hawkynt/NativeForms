@@ -45,6 +45,25 @@ internal sealed class ImportCorpusTests {
   }
 
   [Test]
+  public void Regressions_only_names_the_form_that_no_longer_converts() {
+    var (regressions, _) = Regressions(
+      ["App.sln | build | Failed | 1", "App.sln | forms | 3 | 1", "Main.cs | source | Form | 1", "Old/Main.cs | source | Form | 1", "Other.cs | open | Failed | 1"],
+      ["App.sln | build | Failed | 1", "App.sln | forms | 1 | 1", "Main.cs | source | Form | 1"], ["Old/Main.cs"]);
+    Assert.That(regressions, Is.EqualTo(new[] { "Other.cs: no longer converts" }), "the project does not compile Old/Main.cs");
+  }
+
+  [Test]
+  public void Regressions_only_counts_a_form_once_however_many_projects_converted_it() {
+    var (regressions, drift) = Regressions(
+      ["App.sln | build | Failed | 1", "App.sln | forms | 7 | 1", "Main.cs | source | Form | 7"],
+      ["App.sln | build | Failed | 1", "App.sln | forms | 1 | 1", "Main.cs | source | Form | 1"]);
+    Assert.Multiple(() => {
+      Assert.That(regressions, Is.Empty);
+      Assert.That(drift, Has.Length.EqualTo(4));
+    });
+  }
+
+  [Test]
   public void Regressions_only_fails_when_a_form_no_longer_opens_or_throws() {
     var (regressions, _) = Regressions(
       ["App.sln | build | Failed | 1", "App.sln | forms | 3 | 1", "Main.cs | source | Form | 1", "Other.cs | source | Form | 1"],
@@ -90,12 +109,16 @@ internal sealed class ImportCorpusTests {
   /// <summary>
   /// The comparison the wide set uses in CI and the merge train (<c>run.py --regressions-only</c>). Only coarse
   /// outcomes fail: a build that succeeded no longer does, a sample that converted no longer converts at all
-  /// (its <c>build</c> row is gone), fewer forms convert, or a form the baseline knows now fails to open or
+  /// (its <c>build</c> row is gone), a form no longer converts (by its file, so one that several projects
+  /// converted counts once; a sample without rows per form by the number of forms), or a form the baseline knows now fails to open or
   /// throws. Every other difference, the attention and diagnostic rows above all, is drift: reported, never
   /// failing, because those rows move both ways when one error unmasks another and two changes that each
   /// match their own baseline produce a third outcome together.
   /// </summary>
-  private static (string[] Regressions, string[] Drift) Regressions(string[] baseline, string[] actual) {
+  /// <param name="baseline">The committed rows.</param>
+  /// <param name="actual">The rows of this run.</param>
+  /// <param name="notCompiled">Forms the source project removes from its build, so they may leave the baseline.</param>
+  private static (string[] Regressions, string[] Drift) Regressions(string[] baseline, string[] actual, string[]? notCompiled = null) {
     var before = baseline.Select(Parse).ToArray();
     var after = actual.Select(Parse).ToArray();
     var regressions = new List<string>();
@@ -107,8 +130,10 @@ internal sealed class ImportCorpusTests {
       else if (build.Value == "Succeeded" && now != "Succeeded")
         regressions.Add($"{build.File} build: {build.Value} → {now}");
     }
-    var forms = Forms(before);
-    if (Forms(after) < forms)
+    var (forms, files) = (Forms(before), FormFiles(before));
+    if (files.Count > 0 && Forms(after) > 0)
+      regressions.AddRange(files.Except(FormFiles(after)).Except(notCompiled ?? []).Order(StringComparer.Ordinal).Select(file => $"{file}: no longer converts"));
+    else if (Forms(after) < forms)
       regressions.Add($"forms: {forms} → {Forms(after)}");
     var known = before.Select(row => row.File).ToHashSet(StringComparer.Ordinal);
     var failures = before.Where(IsFormFailure).Select(row => (row.File, row.Kind, row.Value)).ToHashSet();
@@ -124,6 +149,8 @@ internal sealed class ImportCorpusTests {
     }
     static int Forms((string File, string Kind, string Value)[] rows)
       => rows.Where(row => row.Kind == "forms").Sum(row => int.TryParse(row.Value, out var count) ? count : 0);
+    static HashSet<string> FormFiles((string File, string Kind, string Value)[] rows)
+      => rows.Where(row => row.Kind is "source" or "open" or "exception").Select(row => row.File).ToHashSet(StringComparer.Ordinal);
     static bool IsFormFailure((string File, string Kind, string Value) row)
       => row.Kind is "open" or "exception";
   }
@@ -196,6 +223,12 @@ internal sealed class ImportCorpusTests {
     static TestCaseData Core(string sample, string source, bool winForms = false)
       => new TestCaseData(sample, source, winForms, false).SetName($"Pinned_project_builds_opens_and_renders({sample})");
   }
+
+  /// <summary>Forms in a sample's folder that its project removes from the build: the importer leaves them alone (#666).</summary>
+  private static string[] NotCompiled(string sample) => sample switch {
+    "charts" => ["Utilities/SampleMain/MainForm.Designer.cs"], // ChartSamples.csproj: <Compile Remove="Utilities\SampleMain\**" />
+    _ => [],
+  };
 
   private static TestCaseData Wide(string sample, string source)
     => new TestCaseData(sample, source, true, true).SetCategory("Wide").SetName($"Pinned_project_builds_opens_and_renders({sample})");
@@ -304,7 +337,7 @@ internal sealed class ImportCorpusTests {
     string[] baseline = File.Exists(path) ? File.ReadAllLines(path) : [];
     // The core set stays exact everywhere: it is small, and each pull request owns its baselines.
     if (wide && Environment.GetEnvironmentVariable("NATIVEFORMS_CORPUS_REGRESSIONS_ONLY") == "1") {
-      var (regressions, drift) = Regressions(baseline, actual);
+      var (regressions, drift) = Regressions(baseline, actual, NotCompiled(sample));
       if (drift.Length > 0) {
         File.WriteAllLines(Path.Combine(output, "drift.txt"), drift);
         TestContext.Out.WriteLine($"{sample}: {drift.Length} row(s) differ from the baseline (not gating); see artifacts/{sample}/drift.txt.");

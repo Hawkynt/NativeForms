@@ -12,9 +12,11 @@ internal sealed partial class ProjectConversion {
 
   private string[] ConvertResources(string[] files, CancellationToken token) {
     var result = files.ToList();
+    var own = files.ToHashSet(ProjectImporter.Paths);
     foreach (var file in files.Where(f => f.EndsWith(".resx", StringComparison.OrdinalIgnoreCase))) {
       token.ThrowIfCancellationRequested();
       var set = ResxCultureSet.Of(file);
+      set = set with { Cultures = set.Cultures.Where(c => own.Contains(c.Value)).ToDictionary() };
       if (set.NeutralPath is null || !ProjectImporter.Paths.Equals(set.NeutralPath, file))
         continue;
 
