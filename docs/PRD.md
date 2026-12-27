@@ -4220,9 +4220,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       an off-screen bitmap onto a new one; `GetPixel` reads a loaded image once and a bitmap on every call;
       `SetPixel` sets a pixel of an off-screen bitmap and refuses a loaded image, which never changes. The importer
       turns `new Bitmap(file or stream)` into `Bitmaps.FromFile`/`FromStream` and `new Bitmap(image[, size])` into an
-      off-screen `Bitmaps.Create(image[, size])`, and `new Bitmap(width, height)` into `Bitmaps.Create(width, height)`,
-      in drawing code or not: a toolkit image is an interface, so a member with any other `Bitmap`, `Icon` or `Image`
-      constructor is kept under `#if WINFORMS_ORIGINAL` with the constructor named (`WinFormsImageCompatTests`,
+      off-screen `Bitmaps.Create(image[, size])`, `new Bitmap(width, height)` into `Bitmaps.Create(width, height)` and
+      `new Icon(file, stream or icon[, size])` into `Icons`, in drawing code or not: a toolkit image is an interface,
+      so a member with any other `Bitmap`, `Icon` or `Image` constructor is kept under `#if WINFORMS_ORIGINAL` with the constructor named (`WinFormsImageCompatTests`,
       `WinFormsDrawingConversionTests`).
 - [x] GDI+ font families in the compatibility package (#768, `FontFamily`, `GenericFontFamilies`): a family name that
       converts to the name the toolkit's `Font` takes (`new Font(family, 9f)`), `Font.FontFamily`, the generic
@@ -4250,6 +4250,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       Every stroke of a custom pen (lines, polylines, rectangles, ellipses, arcs, pies, curves, Beziers, paths) is cut
       into solid lines in multiples of the width, from the offset, the phase running on across corners; a surface
       handed `Custom` draws solid (`WinFormsDashPatternTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+ icon and image properties in the compatibility package (#768, `Icons`, `ImageCompat`): `Icons.FromFile`
+      and `FromStream` load an icon file's largest entry, or with a size the entry whose width is closest, and fail as
+      GDI+ does (a missing file, unreadable data as `ArgumentException`); `Icons.Create(icon, size)` scales an icon,
+      each pixel the premultiplied average of those it covers; `ToBitmap` copies the pixels with their transparency;
+      every image reads `Size`, `PhysicalDimension` (pixels), `HorizontalResolution`/`VerticalResolution` (96) and a
+      `Tag` kept as long as the image lives. The importer turns `new Icon(file, stream or icon[, size])` into the
+      package's `Icons` (`WinFormsIconCompatTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ members that take or make a Win32 GDI handle are out of scope with their reason (#768, `GdiPlusMapping`):
       `Graphics.FromHdc`, `GetHdc`, `ReleaseHdc` and their `Internal` forms, `IDeviceContext`, `Brush.SetNativeBrush`,
       `Region.FromHrgn`/`GetHrgn`/`ReleaseHrgn`, `Image.FromHbitmap`, `Bitmap.GetHbitmap`/`GetHicon`/`FromHicon`/

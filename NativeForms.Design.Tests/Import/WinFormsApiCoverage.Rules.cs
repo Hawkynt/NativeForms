@@ -77,6 +77,14 @@ internal static partial class WinFormsApiCoverage {
     ("System.Drawing.Bitmap", ".ctor", ".ctor(Image)", "the compatibility package's off-screen `Bitmaps.Create(image)`"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(Image, Size)", "the compatibility package's off-screen `Bitmaps.Create(image, size)`, the image scaled"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(Image, int, int)", "the compatibility package's off-screen `Bitmaps.Create(image, width, height)`, the image scaled"),
+    ("System.Drawing.Icon", ".ctor", ".ctor(string)", "the compatibility package's `Icons.FromFile(filename)`: the largest entry"),
+    ("System.Drawing.Icon", ".ctor", ".ctor(string, Size)", "the compatibility package's `Icons.FromFile(filename, size)`: the entry closest to the size"),
+    ("System.Drawing.Icon", ".ctor", ".ctor(string, int, int)", "the compatibility package's `Icons.FromFile(filename, width, height)`: the entry closest to the width"),
+    ("System.Drawing.Icon", ".ctor", ".ctor(Stream)", "the compatibility package's `Icons.FromStream(stream)`: the largest entry"),
+    ("System.Drawing.Icon", ".ctor", ".ctor(Stream, Size)", "the compatibility package's `Icons.FromStream(stream, size)`: the entry closest to the size"),
+    ("System.Drawing.Icon", ".ctor", ".ctor(Stream, int, int)", "the compatibility package's `Icons.FromStream(stream, width, height)`: the entry closest to the width"),
+    ("System.Drawing.Icon", ".ctor", ".ctor(Icon, Size)", "the compatibility package's `Icons.Create(original, size)`: the icon scaled"),
+    ("System.Drawing.Icon", ".ctor", ".ctor(Icon, int, int)", "the compatibility package's `Icons.Create(original, width, height)`: the icon scaled"),
   ];
 
   /// <summary>How the rewriter replaces a member (or, with <paramref name="member"/> <see langword="null"/>, a type), or <see langword="null"/>.</summary>

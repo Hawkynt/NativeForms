@@ -597,6 +597,43 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_GdiPlusIconMembers_Then_TheyLoadScaleAndReadThroughThePackageAndBuild() {
+    const string icons = """
+      using System.Drawing;
+      using System.IO;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public Icon Open(string path) => new Icon(path);
+        public Icon Small(string path) => new Icon(path, 16, 16);
+        public Icon Read(Stream stream) => new Icon(stream, new Size(32, 32));
+        public Icon Scaled(Icon icon) => new Icon(icon, 48, 48);
+        public Image Picture(Icon icon) {
+          var bitmap = icon.ToBitmap();
+          bitmap.Tag = icon.Size;
+          return bitmap;
+        }
+        public string Describe(Image image) => image.Size + " " + image.HorizontalResolution + " " + image.Tag;
+      }
+      """;
+    var result = Convert(icons, designer: null);
+    var code = result.Files["Sketch.cs"];
+    Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Icons.FromFile(path)"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Icons.FromFile(path, 16, 16)"), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Icons.FromStream(stream, new "), code);
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.Icons.Create(icon, 48, 48)"), code);
+      Assert.That(code, Does.Contain("using Hawkynt.NativeForms.WinForms;"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.UsesCompat, Is.True);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+    });
+  }
+
+  [Test]
   public void Given_GraphicsFromHwnd_Then_ItConvertsToThePackagesGraphicsAndMeasures() {
     const string measuring = """
       using System;
@@ -875,6 +912,29 @@ internal sealed class WinFormsDrawingConversionTests {
       Assert.That(code, Does.Contain("Bitmaps.Create(16, 16)").And.Contain("Bitmaps.Create(32, 2)"), code);
       Assert.That(code, Does.Match(@"#if WINFORMS_ORIGINAL\s+public Bitmap Resource\("), code);
       Assert.That(result.Report.Items.Single(i => i.Item == "Resource").Detail, Does.Contain("Bitmap..ctor(Type, String)"));
+      Assert.That(() => Run(result.Files), Throws.Nothing);
+    });
+  }
+
+  [Test]
+  public void Given_AnIconLoadedOutsideDrawingCode_Then_ItBecomesThePackagesIconAndCompiles() {
+    const string icons = """
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public Icon Load(string path) {
+          var icon = new Icon(path);
+          return new Icon(icon, 16, 16);
+        }
+      }
+      """;
+    var result = Convert(icons, designer: null);
+    var code = result.Files["Sketch.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("Icons.FromFile(path)").And.Contain("Icons.Create(icon, 16, 16)"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
       Assert.That(() => Run(result.Files), Throws.Nothing);
     });
   }
