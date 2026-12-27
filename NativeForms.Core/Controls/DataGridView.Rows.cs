@@ -374,7 +374,7 @@ public partial class DataGridView {
 
     var index = this.Items.Count;
     if (this.GetHandler(_defaultValuesNeededEvent) is not null)
-      this.OnDefaultValuesNeeded(new(index, item));
+      this.OnDefaultValuesNeeded(new(this, index, item));
 
     this.RowSettings.PendingNewItem = item;
     this.HandNewRowSettingsTo(item!);
@@ -412,7 +412,7 @@ public partial class DataGridView {
     }
 
     if (this.GetHandler(_userAddedRowEvent) is not null)
-      this.OnUserAddedRow(new(rowIndex, this.GetRowItem(rowIndex)));
+      this.OnUserAddedRow(new(this, rowIndex, this.GetRowItem(rowIndex)));
 
     return true;
   }

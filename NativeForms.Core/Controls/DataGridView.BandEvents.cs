@@ -123,7 +123,7 @@ public partial class DataGridView {
 
   private void RaiseRowEvent(object key, int rowIndex) {
     if (rowIndex >= 0 && this.GetHandler(key) is EventHandler<DataGridViewRowEventArgs> handler)
-      handler(this, new(rowIndex, this.RowItemOrNull(rowIndex)));
+      handler(this, new(this, rowIndex, this.RowItemOrNull(rowIndex)));
   }
 
   private void ReportRowStateChanged(int rowIndex, DataGridViewElementStates stateChanged) {

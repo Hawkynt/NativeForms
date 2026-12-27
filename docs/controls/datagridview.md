@@ -870,6 +870,13 @@ data model is deliberately different, in service of trim-safety and constant mem
   collections' `GetRowCount`, `GetFirstRow`, `GetNextColumn`, … come from the grid's settings and the visible window;
   nothing is stored per element. Rows are walked in index order, columns in display order. `AddCopy` and `InsertCopy`
   add empty unbound rows with the source row's own style and height.
+- **Rows, cells and their collections are views**: nothing constructs, clones, replaces or disposes one, and they
+  cannot be derived from. Rows come from `Rows.Add`, `AddCopies` or `Items`; custom drawing goes through
+  `CellPainting`/`RowPrePaint`/`RowPostPaint`, custom editors through `IDataGridViewEditingControl`. A row event's
+  `Row` is the row view (`null` once the row is deleted, in `UserDeletedRow`; `Item` remains). WinForms' accessible
+  objects, advanced border styles, element base classes (`DataGridViewElement`, `DataGridViewBand`,
+  `DataGridViewHeaderCell`), flat styles and link colours have no counterpart; the API coverage report gives each
+  member's reason.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
 - **`FilterButtonClick` has no WinForms counterpart** (WinForms headers carry no filter); it fires on the

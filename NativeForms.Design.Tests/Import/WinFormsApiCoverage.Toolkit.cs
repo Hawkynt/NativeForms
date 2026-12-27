@@ -83,7 +83,7 @@ internal static partial class WinFormsApiCoverage {
       var extension = fitting.All(c => c.ContainingType is { IsExtension: true } || c is IMethodSymbol { IsExtensionMethod: true });
       var detail = extension ? $"from `{WinFormsMapping.CompatPackage}`" : null;
       if (member is IPropertySymbol { SetMethod.DeclaredAccessibility: Accessibility.Public or Accessibility.Protected, IsReadOnly: false }
-          && fitting.All(static c => c is IPropertySymbol { SetMethod: null or { DeclaredAccessibility: not (Accessibility.Public or Accessibility.Protected) } } or IFieldSymbol { IsReadOnly: true } or IFieldSymbol { IsConst: true }))
+          && fitting.All(static c => c is IPropertySymbol { ReturnsByRef: false, SetMethod: null or { DeclaredAccessibility: not (Accessibility.Public or Accessibility.Protected) } } or IFieldSymbol { IsReadOnly: true } or IFieldSymbol { IsConst: true }))
         return (Status.Missing, ReadOnly);
 
       return (Status.Mapped, detail);

@@ -20,6 +20,10 @@ public sealed class DataGridViewCellValidatingEventArgs(int rowIndex, int column
   /// <summary>The value the edit wants to commit, typed by the column's kind.</summary>
   public object? ProposedValue { get; } = proposedValue;
 
+  /// <summary>The value as the editor holds it, as WinForms' <c>FormattedValue</c>: the <see cref="ProposedValue"/>,
+  /// which is the edited text for a text cell.</summary>
+  public object? FormattedValue => this.ProposedValue;
+
   /// <summary>Set by a handler to veto the commit; the cell stays in edit mode.</summary>
   public bool Cancel { get; set; }
 }
