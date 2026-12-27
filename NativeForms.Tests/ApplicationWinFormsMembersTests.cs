@@ -53,7 +53,8 @@ internal sealed class ApplicationWinFormsMembersTests {
     var existed = Directory.Exists(commonHome);
     try {
       Assert.That(Application.CommonAppDataPath, Is.EqualTo(Path.Join(commonHome, "Rocket", "1.2.3")));
-    } catch (UnauthorizedAccessException) {
+    } catch (Exception e) when (e is UnauthorizedAccessException or IOException) {
+      // Linux denies the user; macOS answers with a read-only file system (System Integrity Protection).
       Assert.Pass("the shared application-data folder is not writable for this user");
     } finally {
       if (!existed && Directory.Exists(commonHome))
