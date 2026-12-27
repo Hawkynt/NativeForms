@@ -188,6 +188,34 @@ public enum LineJoin {
   MiterClipped = 3,
 }
 
+/// <summary>GDI+'s <c>System.Drawing.Drawing2D.PenType</c>: the kind of brush a <see cref="Pen"/> was made from.</summary>
+public enum PenType {
+  /// <summary>A solid colour.</summary>
+  SolidColor = 0,
+  /// <summary>A hatch.</summary>
+  HatchFill = 1,
+  /// <summary>A texture.</summary>
+  TextureFill = 2,
+  /// <summary>A path gradient.</summary>
+  PathGradient = 3,
+  /// <summary>A linear gradient.</summary>
+  LinearGradient = 4,
+}
+
+/// <summary>GDI+'s <c>System.Drawing.Drawing2D.PenAlignment</c>. Kept on a <see cref="Pen"/> for imported code; strokes are centred on the line.</summary>
+public enum PenAlignment {
+  /// <summary>Centred on the line.</summary>
+  Center = 0,
+  /// <summary>Inside the shape.</summary>
+  Inset = 1,
+  /// <summary>Outside the shape.</summary>
+  Outset = 2,
+  /// <summary>Left of the line.</summary>
+  Left = 3,
+  /// <summary>Right of the line.</summary>
+  Right = 4,
+}
+
 /// <summary>GDI+'s <c>System.Drawing.StringAlignment</c>: where text sits along one axis of its layout rectangle.</summary>
 public enum StringAlignment {
   /// <summary>At the start: left or top.</summary>

@@ -358,6 +358,53 @@ public sealed class Pen : IDisposable, ICloneable {
   /// <summary>Kept for imported code; corners join as the backend joins them.</summary>
   public LineJoin LineJoin { get; set; }
 
+  /// <summary>Kept for imported code; strokes are centred on the line.</summary>
+  public PenAlignment Alignment { get; set; }
+
+  /// <summary>Kept for imported code, 10 by default as in GDI+; corners join as the backend joins them.</summary>
+  public float MiterLimit { get; set; } = 10;
+
+  /// <summary>The kind of brush the pen was made from: <see cref="PenType.SolidColor"/> without one.</summary>
+  public PenType PenType => this.Brush switch {
+    HatchBrush => PenType.HatchFill,
+    TextureBrush => PenType.TextureFill,
+    PathGradientBrush => PenType.PathGradient,
+    LinearGradientBrush => PenType.LinearGradient,
+    _ => PenType.SolidColor,
+  };
+
+  private Affine _transform = Affine.Identity;
+
+  /// <summary>
+  /// A copy of the pen's own transform; setting it copies the matrix in. A stroke's width grows by its area scale, as
+  /// by the graphics' transform; its shear and direction are left out.
+  /// </summary>
+  public Matrix Transform {
+    get => new(_transform);
+    set => _transform = (value ?? throw new ArgumentNullException(nameof(value))).Value;
+  }
+
+  /// <summary>Combines the transform with <paramref name="matrix"/>.</summary>
+  public void MultiplyTransform(Matrix matrix, MatrixOrder order = MatrixOrder.Prepend) {
+    ArgumentNullException.ThrowIfNull(matrix);
+    _transform = _transform.Combine(matrix.Value, order);
+  }
+
+  /// <summary>Resets the transform.</summary>
+  public void ResetTransform() => _transform = Affine.Identity;
+
+  /// <summary>Adds a clockwise rotation.</summary>
+  public void RotateTransform(float angle, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Rotation(angle), order);
+
+  /// <summary>Adds a scale.</summary>
+  public void ScaleTransform(float sx, float sy, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Scaling(sx, sy), order);
+
+  /// <summary>Adds a translation.</summary>
+  public void TranslateTransform(float dx, float dy, MatrixOrder order = MatrixOrder.Prepend) => _transform = _transform.Combine(Affine.Translation(dx, dy), order);
+
+  /// <summary>The width a stroke has before the graphics' transform: <see cref="Width"/> scaled by the pen's transform.</summary>
+  internal float StrokeWidth => _transform.IsIdentity ? _width : _width * _transform.LineScale;
+
   /// <summary>Gives a shared system pen its colour after a theme change.</summary>
   internal void Refresh(Color color) => _color = color;
 
@@ -372,7 +419,8 @@ public sealed class Pen : IDisposable, ICloneable {
   /// <inheritdoc/>
   public object Clone() => new Pen(_color, _width) {
     Brush = this.Brush, DashStyle = this.DashStyle, _pattern = _pattern is null ? null : [.. _pattern], DashOffset = this.DashOffset, DashCap = this.DashCap,
-    StartCap = this.StartCap, EndCap = this.EndCap, LineJoin = this.LineJoin,
+    StartCap = this.StartCap, EndCap = this.EndCap, LineJoin = this.LineJoin, Alignment = this.Alignment, MiterLimit = this.MiterLimit,
+    _transform = _transform,
   };
 
   /// <summary>Does nothing: the pen holds no native resource.</summary>
