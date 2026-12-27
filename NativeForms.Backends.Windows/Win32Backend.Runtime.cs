@@ -175,6 +175,17 @@ public sealed partial class Win32Backend {
          | (NativeMethods.GetKeyState(0x06) < 0 ? MouseButtons.XButton2 : MouseButtons.None);
 
   /// <inheritdoc/>
+  public int RegisterClipboardFormat(string format) => (int)NativeMethods.RegisterClipboardFormatW(format);
+
+  /// <inheritdoc/>
+  public unsafe string? GetClipboardFormatName(int id) {
+    // An atom name, so at most 255 characters and the terminator.
+    var buffer = stackalloc char[256];
+    var length = NativeMethods.GetClipboardFormatNameW((uint)id, buffer, 256);
+    return length > 0 ? new string(buffer, 0, length) : null;
+  }
+
+  /// <inheritdoc/>
   public void ClearClipboard() {
     if (NativeMethods.OpenClipboard(0) == 0)
       return;

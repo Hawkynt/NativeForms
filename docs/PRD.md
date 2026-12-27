@@ -2330,6 +2330,14 @@ strategy (may differ per platform; note exceptions inline).
       `ExternalDropBridge` — with the whole hover (`DragEnter`/`DragOver`/`DragLeave`/`Drop`) on Win32,
       as a final drop on GTK and macOS, whose continuous hover is pending.
       Clipboard: text set/get seams done (DGV copy/paste)
+  - [x] Data objects (#764): `DataObject` follows Windows Forms' `DataStore` (MIT) — `autoConvert` lookups under a
+        format's other names, `GetData`/`GetDataPresent`/`GetFormats`/`SetData` with `autoConvert`, by `Type` and of an
+        object, `TryGetData<T>` and `DataObjectExtensions`, `TextDataFormat` text, file lists, audio, `SetDataAsJson<T>`
+        (kept as the object: JSON of an arbitrary type needs reflection); `IDataObject`'s overloads as default members;
+        every `DataFormats` name, `DataFormats.Format` and `GetFormat` (Win32 numbers; `RegisterClipboardFormat` on
+        Win32, the toolkit's own from `0xC000` elsewhere); `IDropTarget` on every control; `DragDropEffects.Scroll`
+        (OLE's `DROPEFFECT_SCROLL` on Win32, left out by GTK and Cocoa); `ItemDragEventArgs(MouseButtons)`
+        (`DataObjectTests`)
   - [x] Files dragged out to the operating system: a `string[]` of existing, fully qualified paths
         passed to `DoDragDrop` stays in process while the pointer is over the window and is handed to
         the optional `IFileDragSourcePeer` of the source's peer when it leaves; any other payload, and

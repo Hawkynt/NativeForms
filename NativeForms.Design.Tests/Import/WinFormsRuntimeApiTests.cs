@@ -577,6 +577,25 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void Data_object_members_convert_unguarded() {
+    Converts("""
+          var data = new DataObject();
+          data.SetData(DataFormats.UnicodeText, false, "cat");
+          data.SetText("{\\rtf1 cat}", TextDataFormat.Rtf);
+          var files = new System.Collections.Specialized.StringCollection();
+          files.Add("a.txt");
+          data.SetFileDropList(files);
+          data.SetAudio(new byte[] { 1 });
+          if (data.GetDataPresent(DataFormats.FileDrop, true) && data.ContainsText(TextDataFormat.Rtf)) label.Text = data.GetText(TextDataFormat.Rtf);
+          if (data.TryGetData(DataFormats.UnicodeText, out string text)) label.Text = text;
+          System.Windows.Forms.DataFormats.Format format = DataFormats.GetFormat(DataFormats.Html);
+          label.Text = format.Name + format.Id + DataFormats.GetFormat(13).Name + DataFormats.OemText + DataFormats.WaveAudio;
+          IDropTarget target = this;
+          var effect = DragDropEffects.Copy | DragDropEffects.Scroll;
+      """);
+  }
+
+  [Test]
   public void Cursor_screen_and_system_information_convert_unguarded() {
     Converts("""
           Cursor.Current = Cursors.WaitCursor;

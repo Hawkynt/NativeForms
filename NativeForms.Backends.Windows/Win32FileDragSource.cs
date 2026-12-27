@@ -140,11 +140,11 @@ internal static unsafe class Win32FileDragSource {
     return true;
   }
 
-  /// <summary>The <c>DROPEFFECT</c> mask for toolkit effects; Copy, Move and Link share their values.</summary>
-  internal static uint ToDropEffect(DragDropEffects effects) => (uint)(effects & DragDropEffects.All);
+  /// <summary>The <c>DROPEFFECT</c> mask for toolkit effects; Copy, Move, Link and Scroll share their values.</summary>
+  internal static uint ToDropEffect(DragDropEffects effects) => (uint)(effects & (DragDropEffects.All | DragDropEffects.Scroll));
 
-  /// <summary>The toolkit effects in a <c>DROPEFFECT</c>; <c>DROPEFFECT_SCROLL</c> and unknown bits are dropped.</summary>
-  internal static DragDropEffects ToEffects(uint dropEffect) => (DragDropEffects)dropEffect & DragDropEffects.All;
+  /// <summary>The toolkit effects in a <c>DROPEFFECT</c>, <c>DROPEFFECT_SCROLL</c> included; unknown bits are dropped.</summary>
+  internal static DragDropEffects ToEffects(uint dropEffect) => (DragDropEffects)dropEffect & (DragDropEffects.All | DragDropEffects.Scroll);
 
   /// <summary>Whether a mouse button is down according to the message being processed.</summary>
   private static bool IsMouseButtonHeld()

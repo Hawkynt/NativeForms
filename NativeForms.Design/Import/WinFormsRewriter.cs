@@ -123,6 +123,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     // The toolkit keeps a list item's cell types nested as WinForms does (ListViewItem.ListViewSubItem, #765).
     if (relative.StartsWith("ListViewItem.", StringComparison.Ordinal))
       return Toolkit + "." + relative;
+    // And a clipboard format nested in DataFormats (DataFormats.Format, #764).
+    if (relative.StartsWith("DataFormats.", StringComparison.Ordinal))
+      return Toolkit + "." + relative;
 
     var name = Simple(type);
     if (ColumnKind(name) is not null)
