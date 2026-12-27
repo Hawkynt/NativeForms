@@ -36,7 +36,7 @@ public sealed class InputLanguage(CultureInfo culture, string layoutName, nint h
   public static InputLanguage DefaultInputLanguage => Backend?.GetInputLanguage(systemDefault: true) ?? CurrentInputLanguage;
 
   /// <summary>The installed keyboard input languages; just <see cref="CurrentInputLanguage"/> where the platform cannot list them.</summary>
-  public static IReadOnlyList<InputLanguage> InstalledInputLanguages => Backend?.GetInputLanguages() is { Count: > 0 } all ? all : [CurrentInputLanguage];
+  public static InputLanguageCollection InstalledInputLanguages => new(Backend?.GetInputLanguages() is { Count: > 0 } all ? [.. all] : [CurrentInputLanguage]);
 
   /// <summary>The installed input language of <paramref name="culture"/>, or <see langword="null"/> when none types in it.</summary>
   public static InputLanguage? FromCulture(CultureInfo culture) {
