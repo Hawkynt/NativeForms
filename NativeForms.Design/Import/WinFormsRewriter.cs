@@ -308,10 +308,9 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return result.WithArgumentList(ParseArgumentList("(\"\")"))
         .WithInitializer(init.WithExpressions(init.Expressions.Insert(0, member))).WithTriviaFrom(node);
     }
-    // An empty bitmap to draw on in converted drawing code becomes the package's off-screen bitmap (#572).
-    if (_drawing && source == "System.Drawing.Bitmap" && node.ArgumentList?.Arguments is [var width, var height]
-        && model.GetTypeInfo(width.Expression).Type?.SpecialType == SpecialType.System_Int32
-        && model.GetTypeInfo(height.Expression).Type?.SpecialType == SpecialType.System_Int32)
+    // An empty bitmap becomes the package's off-screen bitmap (#572), in drawing code or not: a toolkit image is an
+    // interface, so a plain `new` of it would not compile.
+    if (!designer && source == "System.Drawing.Bitmap" && node.ArgumentList?.Arguments is { } sides && this.IsEmptyBitmap(sides))
       return ParseExpression($"global::{Shim}.Bitmaps.Create({result.ArgumentList!.Arguments[0]}, {result.ArgumentList.Arguments[1]})").WithTriviaFrom(node);
     if (source == "System.Drawing.Bitmap" && this.BitmapCreation(node, result) is { } bitmap)
       return bitmap;

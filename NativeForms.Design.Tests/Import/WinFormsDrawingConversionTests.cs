@@ -847,6 +847,36 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_AnEmptyBitmapMadeOutsideDrawingCode_Then_ItBecomesThePackagesOffScreenBitmapAndCompiles() {
+    const string bitmaps = """
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public int Size() {
+          var image = new Bitmap(16, 16);
+          Bitmap other = new Bitmap(32, 2);
+          return image.Width + other.Width;
+        }
+        public Bitmap Resource() {
+          var image = new Bitmap(typeof(Sketch), "logo.png");
+          return image;
+        }
+      }
+      """;
+    var result = Convert(bitmaps, designer: null);
+    var code = result.Files["Sketch.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("new global::Hawkynt.NativeForms.Drawing.IImage"), code);
+      Assert.That(code, Does.Contain("Bitmaps.Create(16, 16)").And.Contain("Bitmaps.Create(32, 2)"), code);
+      Assert.That(code, Does.Match(@"#if WINFORMS_ORIGINAL\s+public Bitmap Resource\("), code);
+      Assert.That(result.Report.Items.Single(i => i.Item == "Resource").Detail, Does.Contain("Bitmap..ctor(Type, String)"));
+      Assert.That(() => Run(result.Files), Throws.Nothing);
+    });
+  }
+
+  [Test]
   public void Given_TheGdiPlusTable_Then_EverySourceExistsInTheReferencePackAndEveryTargetInThePackage() {
     var problems = new List<string>();
     foreach (var type in GdiPlusMapping.Default.Types) {
