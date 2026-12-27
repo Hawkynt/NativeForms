@@ -1774,7 +1774,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("DataGridViewEditMode", "DataGridViewEditMode", "EditOnEnter", "EditOnKeystroke=EditOnKeystrokeOrF2", "EditOnKeystrokeOrF2", "EditOnF2=EditOnKeystrokeOrF2", "EditProgrammatically"),
     EnumMap("DateTimePickerFormat", "DateTimePickerFormat", "Long", "Short", "Time", "Custom"),
     EnumMap("Day", "System.DayOfWeek", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Default="),
-    EnumMap("DialogResult", "DialogResult", "None", "OK", "Cancel", "Abort", "Retry", "Ignore", "Yes", "No", "TryAgain=Retry", "Continue="),
+    EnumMap("DialogResult", "DialogResult", "None", "OK", "Cancel", "Abort", "Retry", "Ignore", "Yes", "No", "TryAgain", "Continue"),
     EnumMap("DockStyle", "DockStyle", "None", "Top", "Bottom", "Left", "Right", "Fill"),
     EnumMap("DrawItemState", "DrawItemState", "None", "Selected", "Grayed", "Disabled", "Checked", "Focus", "Default", "HotLight", "Inactive", "NoAccelerator", "NoFocusRect", "ComboBoxEdit"),
     EnumMap("DrawMode", "DrawMode", "Normal", "OwnerDrawFixed", "OwnerDrawVariable"),

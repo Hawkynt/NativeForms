@@ -31,6 +31,7 @@ public sealed partial class GtkBackend {
       MessageBoxButtons.YesNoCancel => [DialogResult.Yes, DialogResult.No, DialogResult.Cancel],
       MessageBoxButtons.YesNo => [DialogResult.Yes, DialogResult.No],
       MessageBoxButtons.RetryCancel => [DialogResult.Retry, DialogResult.Cancel],
+      MessageBoxButtons.CancelTryContinue => [DialogResult.Cancel, DialogResult.TryAgain, DialogResult.Continue],
       _ => [DialogResult.OK],
     };
     var index = (int)defaultButton >> 8;
@@ -87,6 +88,11 @@ public sealed partial class GtkBackend {
         case MessageBoxButtons.RetryCancel:
           AddButton(dialog, "_Cancel", DialogResult.Cancel);
           AddButton(dialog, "_Retry", DialogResult.Retry);
+          break;
+        case MessageBoxButtons.CancelTryContinue:
+          AddButton(dialog, "_Cancel", DialogResult.Cancel);
+          AddButton(dialog, "_Try Again", DialogResult.TryAgain);
+          AddButton(dialog, "C_ontinue", DialogResult.Continue);
           break;
         default:
           AddButton(dialog, "_OK", DialogResult.OK);

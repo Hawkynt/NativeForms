@@ -23,6 +23,9 @@ internal sealed class MessageBoxForm : Form {
 
   private readonly Button[] _buttons;
 
+  /// <summary>The caption of the Help button of the help overloads.</summary>
+  private static string HelpCaption => MessageBox.ButtonCaptions?.Invoke(DialogResult.None) is { Length: > 0 } localised ? localised : "Help";
+
   /// <summary>The buttons in order, so a test can drive a click without the modal loop.</summary>
   internal IReadOnlyList<Button> Buttons => _buttons;
 
@@ -37,7 +40,8 @@ internal sealed class MessageBoxForm : Form {
       MessageBoxIcon standardIcon,
       IReadOnlyList<string> labels,
       int defaultIndex,
-      int cancelIndex) {
+      int cancelIndex,
+      Action? help = null) {
     this.Text = caption;
     this.FormBorderStyle = FormBorderStyle.FixedDialog;
     this.MinimizeBox = false;
@@ -67,11 +71,15 @@ internal sealed class MessageBoxForm : Form {
     var textHeight = Math.Max(wrapped.Count * lineHeight, hasIcon ? iconSize : lineHeight);
 
     // Button strip: one uniform width, wide enough for the longest caption, WinForms-style.
-    _buttons = new Button[labels.Count];
+    // A Help button, where asked for, comes last and leaves the box open.
+    var count = labels.Count + (help is null ? 0 : 1);
+    _buttons = new Button[count];
     var buttonWidth = Scale(_MinButtonWidth, scale);
     foreach (var label in labels)
       buttonWidth = Math.Max(buttonWidth, backend.MeasureText(label, font).Width + Scale(_ButtonTextPad, scale));
-    var buttonsWidth = (labels.Count * buttonWidth) + ((labels.Count - 1) * buttonGap);
+    if (help is not null)
+      buttonWidth = Math.Max(buttonWidth, backend.MeasureText(HelpCaption, font).Width + Scale(_ButtonTextPad, scale));
+    var buttonsWidth = (count * buttonWidth) + ((count - 1) * buttonGap);
 
     var contentWidth = iconColumn + textWidth;
     var clientWidth = (2 * pad) + Math.Max(contentWidth, buttonsWidth);
@@ -109,6 +117,13 @@ internal sealed class MessageBoxForm : Form {
       _buttons[i] = button;
       this.Controls.Add(button);
       x += buttonWidth + buttonGap;
+    }
+
+    if (help is not null) {
+      var button = new Button { Bounds = new(x, y, buttonWidth, buttonHeight), Text = HelpCaption };
+      button.Click += (_, _) => help();
+      _buttons[^1] = button;
+      this.Controls.Add(button);
     }
 
     if (defaultIndex >= 0 && defaultIndex < _buttons.Length)

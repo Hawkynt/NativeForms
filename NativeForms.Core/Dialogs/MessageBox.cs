@@ -22,6 +22,9 @@ public enum MessageBoxButtons {
 
   /// <summary>Retry and Cancel.</summary>
   RetryCancel = 5,
+
+  /// <summary>Cancel, Try Again and Continue.</summary>
+  CancelTryContinue = 6,
 }
 
 /// <summary>The severity glyph a message box shows. The numeric values match <c>System.Windows.Forms.MessageBoxIcon</c> and the Win32 <c>MB_ICON*</c> flags.</summary>
@@ -40,6 +43,18 @@ public enum MessageBoxIcon {
 
   /// <summary>A blue information symbol.</summary>
   Information = 0x40,
+
+  /// <summary>The error symbol under its Win32 name (<c>MB_ICONHAND</c>).</summary>
+  Hand = Error,
+
+  /// <summary>The error symbol under its Win32 name (<c>MB_ICONSTOP</c>).</summary>
+  Stop = Error,
+
+  /// <summary>The warning symbol under its Win32 name (<c>MB_ICONEXCLAMATION</c>).</summary>
+  Exclamation = Warning,
+
+  /// <summary>The information symbol under its Win32 name (<c>MB_ICONASTERISK</c>).</summary>
+  Asterisk = Information,
 }
 
 /// <summary>Which button of a message box starts with the focus, so Enter presses it. The numeric values match <c>System.Windows.Forms.MessageBoxDefaultButton</c> and the Win32 <c>MB_DEFBUTTON*</c> flags.</summary>
@@ -93,7 +108,8 @@ public static class MessageBox {
 
   /// <summary>
   /// Supplies the caption of each standard button (<see cref="DialogResult.OK"/>, <c>Cancel</c>,
-  /// <c>Yes</c>, <c>No</c>, <c>Abort</c>, <c>Retry</c>, <c>Ignore</c>) in the owner-drawn box, for
+  /// <c>Yes</c>, <c>No</c>, <c>Abort</c>, <c>Retry</c>, <c>Ignore</c>, <c>TryAgain</c>, <c>Continue</c>, and
+  /// <see cref="DialogResult.None"/> for the Help button) in the owner-drawn box, for
   /// localisation; an <c>&amp;</c> marks its mnemonic. <see langword="null"/>, or a null or empty answer,
   /// keeps the English caption. The platform box always uses the platform's own captions.
   /// </summary>
@@ -158,6 +174,86 @@ public static class MessageBox {
   public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options)
       => Show(owner.OwnerForm()?.Backend ?? RequireBackend(), owner.OwnerForm(), text, caption, buttons, icon, defaultButton, options);
 
+  /// <summary>
+  /// Shows <paramref name="text"/> with the given buttons, icon, focused button and <paramref name="options"/>, and a
+  /// Help button when <paramref name="displayHelpButton"/> is set: pressing it raises <see cref="Control.HelpRequested"/>
+  /// on the active form, as WinForms does, and leaves the box open.
+  /// </summary>
+  /// <remarks>A box with a Help button is the toolkit's owner-drawn one on every platform; without, it is the platform's.</remarks>
+  /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
+  public static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options,
+      bool displayHelpButton)
+      => displayHelpButton
+          ? ShowOwnerDrawn(RequireBackend(), null, text, caption, buttons, icon, null, defaultButton, RequestHelp)
+          : Show(text, caption, buttons, icon, defaultButton, options);
+
+  /// <summary>
+  /// Shows <paramref name="text"/> with a Help button that opens <paramref name="helpFilePath"/> (see
+  /// <see cref="Help.ShowHelp(Control?, string)"/>) and leaves the box open.
+  /// </summary>
+  /// <remarks>A box with a Help button is the toolkit's owner-drawn one on every platform.</remarks>
+  /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
+  public static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options,
+      string helpFilePath)
+      => ShowWithHelp(null, text, caption, buttons, icon, defaultButton, helpFilePath, HelpNavigator.TableOfContents, null);
+
+  /// <summary>Shows <paramref name="text"/> with a Help button that opens the topic <paramref name="keyword"/> of <paramref name="helpFilePath"/>.</summary>
+  /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
+  public static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options,
+      string helpFilePath, string keyword)
+      => ShowWithHelp(null, text, caption, buttons, icon, defaultButton, helpFilePath, string.IsNullOrEmpty(keyword) ? HelpNavigator.TableOfContents : HelpNavigator.Topic, keyword);
+
+  /// <summary>Shows <paramref name="text"/> with a Help button that opens the part <paramref name="navigator"/> names of <paramref name="helpFilePath"/>.</summary>
+  /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
+  public static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options,
+      string helpFilePath, HelpNavigator navigator)
+      => ShowWithHelp(null, text, caption, buttons, icon, defaultButton, helpFilePath, navigator, null);
+
+  /// <summary>Shows <paramref name="text"/> with a Help button that opens <paramref name="helpFilePath"/> at <paramref name="navigator"/> and <paramref name="param"/>.</summary>
+  /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
+  public static DialogResult Show(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton, MessageBoxOptions options,
+      string helpFilePath, HelpNavigator navigator, object? param)
+      => ShowWithHelp(null, text, caption, buttons, icon, defaultButton, helpFilePath, navigator, param);
+
+  /// <summary>Shows <paramref name="text"/> owned by <paramref name="owner"/> with a Help button that opens <paramref name="helpFilePath"/>.</summary>
+  /// <exception cref="InvalidOperationException">The owner is unrealized and no application message loop is running.</exception>
+  public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton,
+      MessageBoxOptions options, string helpFilePath)
+      => ShowWithHelp(owner, text, caption, buttons, icon, defaultButton, helpFilePath, HelpNavigator.TableOfContents, null);
+
+  /// <summary>Shows <paramref name="text"/> owned by <paramref name="owner"/> with a Help button that opens the topic <paramref name="keyword"/>.</summary>
+  /// <exception cref="InvalidOperationException">The owner is unrealized and no application message loop is running.</exception>
+  public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton,
+      MessageBoxOptions options, string helpFilePath, string keyword)
+      => ShowWithHelp(owner, text, caption, buttons, icon, defaultButton, helpFilePath, string.IsNullOrEmpty(keyword) ? HelpNavigator.TableOfContents : HelpNavigator.Topic, keyword);
+
+  /// <summary>Shows <paramref name="text"/> owned by <paramref name="owner"/> with a Help button that opens the part <paramref name="navigator"/> names.</summary>
+  /// <exception cref="InvalidOperationException">The owner is unrealized and no application message loop is running.</exception>
+  public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton,
+      MessageBoxOptions options, string helpFilePath, HelpNavigator navigator)
+      => ShowWithHelp(owner, text, caption, buttons, icon, defaultButton, helpFilePath, navigator, null);
+
+  /// <summary>Shows <paramref name="text"/> owned by <paramref name="owner"/> with a Help button that opens <paramref name="helpFilePath"/> at <paramref name="navigator"/> and <paramref name="param"/>.</summary>
+  /// <exception cref="InvalidOperationException">The owner is unrealized and no application message loop is running.</exception>
+  public static DialogResult Show(IWin32Window owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton,
+      MessageBoxOptions options, string helpFilePath, HelpNavigator navigator, object? param)
+      => ShowWithHelp(owner, text, caption, buttons, icon, defaultButton, helpFilePath, navigator, param);
+
+  /// <summary>The help overloads' funnel: the owner-drawn box with a Help button that opens the help target, the box staying open.</summary>
+  private static DialogResult ShowWithHelp(IWin32Window? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, MessageBoxDefaultButton defaultButton,
+      string helpFilePath, HelpNavigator navigator, object? param) {
+    var form = owner?.OwnerForm();
+    var backend = form?.Backend ?? RequireBackend();
+    return ShowOwnerDrawn(backend, form, text, caption, buttons, icon, null, defaultButton,
+      () => Help.ShowHelp(form, helpFilePath ?? string.Empty, navigator, param));
+  }
+
+  /// <summary>The Help button of <c>displayHelpButton</c>: asks the active form for help, as a WM_HELP from the box does in WinForms.</summary>
+  private static void RequestHelp() {
+    if (Form.ActiveForm is { } active)
+      active.RaiseHelpRequested(new(System.Drawing.Point.Empty));
+  }
+
   /// <summary>Shows the message box on an explicit backend. Intended for tests.</summary>
   internal static DialogResult Show(IPlatformBackend backend, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon)
       => Show(backend, null, text, caption, buttons, icon);
@@ -221,10 +317,10 @@ public static class MessageBox {
   /// <summary>Runs the owner-drawn dialog for a standard button set with a custom icon and maps the
   /// clicked index back to a <see cref="DialogResult"/>.</summary>
   private static DialogResult ShowOwnerDrawn(IPlatformBackend backend, Form? owner, string text, string caption, MessageBoxButtons buttons, MessageBoxIcon standardIcon, IImage? icon,
-      MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1) {
+      MessageBoxDefaultButton defaultButton = MessageBoxDefaultButton.Button1, Action? help = null) {
     var set = StandardButtons(buttons);
     var focused = defaultButton == MessageBoxDefaultButton.Button1 ? set.Default : Math.Min((int)defaultButton >> 8, set.Labels.Length - 1);
-    var form = new MessageBoxForm(backend, text ?? string.Empty, caption ?? string.Empty, icon, standardIcon, set.Labels, focused, set.Cancel);
+    var form = new MessageBoxForm(backend, text ?? string.Empty, caption ?? string.Empty, icon, standardIcon, set.Labels, focused, set.Cancel, help);
     ConfiguredForTest?.Invoke(form);
     form.ShowDialog(owner, backend);
     return form.ClickedIndex >= 0 ? set.Results[form.ClickedIndex] : DialogResult.Cancel;
@@ -250,6 +346,7 @@ public static class MessageBox {
       MessageBoxButtons.YesNoCancel => ([DialogResult.Yes, DialogResult.No, DialogResult.Cancel], 0, 2),
       MessageBoxButtons.YesNo => ([DialogResult.Yes, DialogResult.No], 0, -1),
       MessageBoxButtons.RetryCancel => ([DialogResult.Retry, DialogResult.Cancel], 0, 1),
+      MessageBoxButtons.CancelTryContinue => ([DialogResult.Cancel, DialogResult.TryAgain, DialogResult.Continue], 1, 0),
       _ => ([DialogResult.OK], 0, 0),
     };
 
@@ -269,6 +366,8 @@ public static class MessageBox {
     DialogResult.Ignore => "Ignore",
     DialogResult.Yes => "Yes",
     DialogResult.No => "No",
+    DialogResult.TryAgain => "Try Again",
+    DialogResult.Continue => "Continue",
     _ => string.Empty,
   };
 
