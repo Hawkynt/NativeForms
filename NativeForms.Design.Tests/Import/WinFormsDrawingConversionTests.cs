@@ -1053,6 +1053,42 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_StockIcons_Then_TheyConvertToThePackagesStockIconsAtTheirSizes() {
+    const string icons = """
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public int[] Sizes() {
+          using var shield = SystemIcons.GetStockIcon(StockIconId.Shield, StockIconOptions.SmallIcon);
+          using var computer = SystemIcons.GetStockIcon(StockIconId.DesktopPC);
+          using var folder = SystemIcons.GetStockIcon(StockIconId.Folder, 48);
+          return [shield.Width, computer.Width, folder.Height];
+        }
+      }
+      """;
+    var result = Convert(icons, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    object? sizes;
+    try {
+      sizes = form.GetType().GetMethod("Sizes")!.Invoke(form, null);
+    } finally {
+      BackendRegistry.Clear();
+    }
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.StockIconId.Shield"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(sizes, Is.EqualTo(new[] { 16, 32, 48 }));
+    });
+  }
+
+  [Test]
   public void Given_AFontMadeFromAWin32Handle_Then_TheMethodIsKeptAndTheHandleNamed() {
     const string handles = """
       using System;

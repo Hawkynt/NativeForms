@@ -199,7 +199,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.SystemIcons", "Hawkynt.NativeForms.Drawing.SystemIcons", "images") {
-      Note = "The platform's own icons as shared IImages at 32 pixels: Win32 LoadIcon, the GTK icon theme, the Cocoa alert and application icons.",
+      Note = "The platform's own icons as shared IImages at 32 pixels: Win32 LoadIcon, the GTK icon theme, the Cocoa alert and application icons; GetStockIcon gives a new one of the nearest of them at the size asked for.",
       Members = [
         Native("Application", "images"),
         Native("Asterisk", "images"),
@@ -211,8 +211,16 @@ public sealed partial class GdiPlusMapping {
         Native("Shield", "images"),
         Native("Warning", "images"),
         Native("WinLogo", "images"),
-        No("GetStockIcon", "images", "The stock icon catalogue of Windows; the ten SystemIcons properties cover the standard ones."),
+        Ok("GetStockIcon", "images"),
       ],
+    },
+    new("System.Drawing.StockIconId", "Hawkynt.NativeForms.WinForms.Drawing.StockIconId", "images") {
+      Note = "GDI+'s values; the stock icons with a SystemIcons counterpart give the platform's own icon, the rest the application icon.",
+      AllMembers = true,
+    },
+    new("System.Drawing.StockIconOptions", "Hawkynt.NativeForms.WinForms.Drawing.StockIconOptions", "images") {
+      Note = "GDI+'s values; SmallIcon gives 16 pixels, LinkOverlay and Selected are dropped.",
+      AllMembers = true,
     },
     new("System.Drawing.SystemFonts", "Hawkynt.NativeForms.WinForms.Drawing.SystemFonts", "text") {
       Note = "Every role is the theme's user interface font, the one the controls draw with.",
