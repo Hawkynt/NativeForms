@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -20,13 +21,66 @@ public enum AutoCompleteSource {
   FileSystemDirectories,
 }
 
-/// <summary>The strings a <see cref="ComboBox"/> or <see cref="TextBox"/> with <see cref="AutoCompleteSource.CustomSource"/> completes against.</summary>
-public sealed class AutoCompleteStringCollection : Collection<string> {
-  /// <summary>Adds several strings at once.</summary>
+/// <summary>
+/// The strings a <see cref="ComboBox"/> or <see cref="TextBox"/> with <see cref="AutoCompleteSource.CustomSource"/> completes
+/// against. <see cref="CollectionChanged"/> reports each change as WinForms does: the string added or removed, a replaced
+/// one as a removal and an addition, and <see cref="AddRange"/> or <see cref="Collection{T}.Clear"/> as one refresh.
+/// </summary>
+public class AutoCompleteStringCollection : Collection<string> {
+  private CollectionChangeEventHandler? _collectionChanged;
+
+  /// <summary>Whether a bulk change is under way, which reports one refresh instead of each string.</summary>
+  private bool _bulk;
+
+  /// <summary>Raised after the strings changed.</summary>
+  public event CollectionChangeEventHandler? CollectionChanged {
+    add => _collectionChanged += value;
+    remove => _collectionChanged -= value;
+  }
+
+  /// <summary>Adds several strings at once, reported as one refresh.</summary>
   /// <exception cref="ArgumentNullException"><paramref name="items"/> is <see langword="null"/>.</exception>
   public void AddRange(params string[] items) {
     ArgumentNullException.ThrowIfNull(items);
-    foreach (var item in items)
-      this.Add(item);
+    _bulk = true;
+    try {
+      foreach (var item in items)
+        this.Add(item);
+    } finally {
+      _bulk = false;
+    }
+
+    this.OnCollectionChanged(new(CollectionChangeAction.Refresh, null));
+  }
+
+  /// <summary>Raises <see cref="CollectionChanged"/>.</summary>
+  protected void OnCollectionChanged(CollectionChangeEventArgs e) => _collectionChanged?.Invoke(this, e);
+
+  /// <inheritdoc />
+  protected override void InsertItem(int index, string item) {
+    base.InsertItem(index, item);
+    if (!_bulk)
+      this.OnCollectionChanged(new(CollectionChangeAction.Add, item));
+  }
+
+  /// <inheritdoc />
+  protected override void RemoveItem(int index) {
+    var item = this[index];
+    base.RemoveItem(index);
+    this.OnCollectionChanged(new(CollectionChangeAction.Remove, item));
+  }
+
+  /// <inheritdoc />
+  protected override void SetItem(int index, string item) {
+    var old = this[index];
+    base.SetItem(index, item);
+    this.OnCollectionChanged(new(CollectionChangeAction.Remove, old));
+    this.OnCollectionChanged(new(CollectionChangeAction.Add, item));
+  }
+
+  /// <inheritdoc />
+  protected override void ClearItems() {
+    base.ClearItems();
+    this.OnCollectionChanged(new(CollectionChangeAction.Refresh, null));
   }
 }

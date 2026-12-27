@@ -31,7 +31,7 @@ box.SelectedText = "Jane";    // replace them, caret lands after the insertion
 |---|---|---|---|
 | `AcceptsReturn` | `bool` | `false` | Whether a multiline box keeps Enter (a newline) instead of activating the form's `AcceptButton`. Wired through the peer key seam. |
 | `AcceptsTab` | `bool` | `false` | Whether the box keeps an unmodified Tab (a tab character) instead of moving focus. Wired through the peer key seam. |
-| `AutoCompleteCustomSource` | `AutoCompleteStringCollection` | empty | The strings `AutoCompleteSource.CustomSource` completes from. Created on first use. |
+| `AutoCompleteCustomSource` | `AutoCompleteStringCollection` | empty | The strings `AutoCompleteSource.CustomSource` completes from. Created on first use; assigning shares the given collection, whose `CollectionChanged` reports each change as in WinForms. |
 | `AutoCompleteMode` | `AutoCompleteMode` | `None` | `Suggest` opens a list of matches under the box, `Append` fills in the rest of the first match (selected, so typing on replaces it), `SuggestAppend` does both. Single-line boxes only. |
 | `AutoCompleteSource` | `AutoCompleteSource` | `None` | Where matches come from: `CustomSource`, `FileSystem` (files and folders of a typed rooted path) or `FileSystemDirectories`. `ListItems` belongs to the combo box and completes nothing here. |
 | `BorderStyle` | `BorderStyle` | `Fixed3D` | `None` drops the native editor's own frame — for a composite that draws its own field shell (the toolkit's `SearchBox`, `TokenBox`, up-downs and `PropertyGrid` do); `FixedSingle` and `Fixed3D` both show the platform's field frame. Live after realization. |
