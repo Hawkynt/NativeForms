@@ -55,7 +55,14 @@ public sealed class SolidBrush(Color color) : Brush {
 /// filled with it is drawn with <see cref="IGraphics.FillGradient"/>, horizontally or vertically, whichever
 /// is nearer to the brush's angle; other shapes are filled with the colour halfway between.
 /// </summary>
+/// <remarks>
+/// Shaped by a <see cref="Blend"/> (or a triangle or bell shape) or made of several <see cref="InterpolationColors"/>,
+/// the gradient is computed into device pixels at the brush's own angle, from its start colour at the rectangle's
+/// first corner along that direction to its end colour at the last, clamped beyond, and every shape is filled with
+/// them through a <see cref="PixelPattern"/>. The pixels come from a shared pool, so a warm repaint allocates nothing.
+/// </remarks>
 public sealed class LinearGradientBrush : Brush {
+  private Blend? _blend;
   /// <summary>A gradient across <paramref name="rect"/> in the direction <paramref name="mode"/> names.</summary>
   public LinearGradientBrush(RectangleF rect, Color color1, Color color2, LinearGradientMode mode)
     : this(rect, color1, color2, mode switch {
@@ -104,7 +111,71 @@ public sealed class LinearGradientBrush : Brush {
   /// <summary>Kept for imported code; blending is always linear.</summary>
   public bool GammaCorrection { get; set; }
 
-  internal override Color Solid => Blend(this.LinearColors[0], this.LinearColors[^1], 0.5f);
+  /// <summary>
+  /// How much of the end colour the gradient has at each position, from the start (0) to the end (1); unset, GDI+'s
+  /// one factor of 1 at the end, a straight ramp. Setting it drops the <see cref="InterpolationColors"/>.
+  /// </summary>
+  /// <exception cref="ArgumentException">The blend has two or more positions that do not run from 0 to 1.</exception>
+  public Blend Blend {
+    get => _blend ?? new(1) { Factors = [1], Positions = [1] };
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      var count = Math.Min(value.Factors.Length, value.Positions.Length);
+      if (count < 1 || (count >= 2 && (value.Positions[0] != 0 || value.Positions[count - 1] != 1)))
+        throw new ArgumentException("A blend's positions run from 0 to 1.", nameof(value));
+
+      _blend = value;
+      this.InterpolationColors = null;
+    }
+  }
+
+  /// <summary>Several colours at positions from the start (0) to the end (1), in place of the two <see cref="LinearColors"/>.</summary>
+  public ColorBlend? InterpolationColors { get; set; }
+
+  /// <summary>A triangle: all of <paramref name="scale"/> of the end colour at <paramref name="focus"/>, none at either end.</summary>
+  public void SetBlendTriangularShape(float focus, float scale = 1) => this.Blend = GradientRamp.Triangle(focus, scale);
+
+  /// <summary>A bell (two standard deviations of a normal distribution each side) peaking at <paramref name="focus"/> with <paramref name="scale"/>.</summary>
+  public void SetSigmaBellShape(float focus, float scale = 1) => this.Blend = GradientRamp.Bell(focus, scale);
+
+  internal override Color Solid => Mix(this.LinearColors[0], this.LinearColors[^1], 0.5f);
+
+  internal override bool IsPattern => _blend is not null || this.InterpolationColors is { Colors.Length: >= 2 };
+
+  internal override void FillPattern(Graphics graphics, ReadOnlySpan<Point> device, ReadOnlySpan<int> lengths, Hawkynt.NativeForms.Drawing.FillMode mode) {
+    if (device.IsEmpty || graphics.WorldTransform.Inverse() is not { } toBrush)
+      return;
+
+    var box = PathGradientBrush.Bounds(device);
+    if (box.Width <= 0 || box.Height <= 0)
+      return;
+
+    // The position along the brush's direction, from the rectangle's corner furthest back (0) to the one furthest on (1).
+    var radians = this.Angle * MathF.PI / 180;
+    var (dx, dy) = (MathF.Cos(radians), MathF.Sin(radians));
+    var r = this.Rectangle;
+    var (a, b) = ((r.Left * dx) + (r.Top * dy), (r.Right * dx) + (r.Top * dy));
+    var (c, d) = ((r.Left * dx) + (r.Bottom * dy), (r.Right * dx) + (r.Bottom * dy));
+    var from = MathF.Min(MathF.Min(a, b), MathF.Min(c, d));
+    var span = MathF.Max(MathF.Max(a, b), MathF.Max(c, d)) - from;
+    var (start, end) = (this.LinearColors[0].ToArgb(), this.LinearColors[^1].ToArgb());
+    var (blend, colors) = (_blend, this.InterpolationColors);
+
+    var pixels = System.Buffers.ArrayPool<int>.Shared.Rent(box.Width * box.Height);
+    try {
+      for (var y = 0; y < box.Height; ++y)
+        for (var x = 0; x < box.Width; ++x) {
+          var p = toBrush.Apply(box.X + x + 0.5f, box.Y + y + 0.5f);
+          var t = span > 0 ? Math.Clamp(((p.X * dx) + (p.Y * dy) - from) / span, 0, 1) : 0;
+          pixels[(y * box.Width) + x] = GradientRamp.ColorAt(blend, colors, t, start, end);
+        }
+
+      graphics.Surface.FillPath(new PixelPattern(pixels.AsSpan(0, box.Width * box.Height), box.Width, box.Height,
+          System.Numerics.Matrix3x2.CreateTranslation(box.X, box.Y), PatternWrap.Clamp), device, lengths, mode);
+    } finally {
+      System.Buffers.ArrayPool<int>.Shared.Return(pixels);
+    }
+  }
 
   /// <summary>
   /// The axis the gradient is drawn along and its colours at the edges of <paramref name="fill"/> (both in
@@ -123,15 +194,19 @@ public sealed class LinearGradientBrush : Brush {
     var (first, last) = (this.LinearColors[0], this.LinearColors[^1]);
     if (reversed)
       (first, last) = (last, first);
-    return (vertical ? GradientDirection.Vertical : GradientDirection.Horizontal, Blend(first, last, At(start)), Blend(first, last, At(end)));
+    return (vertical ? GradientDirection.Vertical : GradientDirection.Horizontal, Mix(first, last, At(start)), Mix(first, last, At(end)));
   }
 
-  private static Color Blend(Color a, Color b, float t) => Color.FromArgb(
+  private static Color Mix(Color a, Color b, float t) => Color.FromArgb(
     (int)MathF.Round(a.A + ((b.A - a.A) * t)), (int)MathF.Round(a.R + ((b.R - a.R) * t)),
     (int)MathF.Round(a.G + ((b.G - a.G) * t)), (int)MathF.Round(a.B + ((b.B - a.B) * t)));
 
   /// <inheritdoc/>
-  public override object Clone() => new LinearGradientBrush(this.Rectangle, this.LinearColors[0], this.LinearColors[^1], this.Angle) { GammaCorrection = this.GammaCorrection };
+  public override object Clone() => new LinearGradientBrush(this.Rectangle, this.LinearColors[0], this.LinearColors[^1], this.Angle) {
+    GammaCorrection = this.GammaCorrection,
+    _blend = _blend is null ? null : new() { Factors = [.. _blend.Factors], Positions = [.. _blend.Positions] },
+    InterpolationColors = this.InterpolationColors is { } colors ? new() { Colors = [.. colors.Colors], Positions = [.. colors.Positions] } : null,
+  };
 }
 
 /// <summary>GDI+'s <c>System.Drawing.Pen</c>: the colour, width and dash pattern a <see cref="Graphics"/> strokes with.</summary>

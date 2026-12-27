@@ -166,60 +166,14 @@ public sealed class PathGradientBrush : Brush {
 
   /// <summary>A linear fall-off: all of <paramref name="scale"/> of the centre colour at <paramref name="focus"/>, none at either end.</summary>
   public void SetBlendTriangularShape(float focus, float scale = 1) {
-    var (factors, positions) = (new List<float>(3), new List<float>(3));
-    if (focus != 0) {
-      factors.Add(0);
-      positions.Add(0);
-    }
-
-    factors.Add(scale);
-    positions.Add(focus);
-    if (focus != 1) {
-      factors.Add(0);
-      positions.Add(1);
-    }
-
-    this.Blend = new() { Factors = [.. factors], Positions = [.. positions] };
+    this.Blend = GradientRamp.Triangle(focus, scale);
     this.InterpolationColors = null;
   }
 
   /// <summary>A bell-shaped fall-off (two standard deviations of a normal distribution each side) peaking at <paramref name="focus"/> with <paramref name="scale"/>.</summary>
   public void SetSigmaBellShape(float focus, float scale = 1) {
-    const int precision = 16;
-    var range = 2.0 / Math.Sqrt(2);
-    var minimum = Erf(-range);
-    var normal = scale / (-2.0 * minimum);
-    var (factors, positions) = (new List<float>(33), new List<float>(33));
-    if (focus != 0) {
-      factors.Add(0);
-      positions.Add(0);
-      for (var i = 1; i < precision; ++i) {
-        positions.Add(focus * i / precision);
-        factors.Add((float)(normal * (Erf((2 * range * i / precision) - range) - minimum)));
-      }
-    }
-
-    positions.Add(focus);
-    factors.Add(scale);
-    if (focus != 1) {
-      for (var i = 1; i < precision; ++i) {
-        positions.Add(focus + ((1 - focus) * i / precision));
-        factors.Add((float)(normal * (Erf(range - (2 * range * i / precision)) - minimum)));
-      }
-
-      positions.Add(1);
-      factors.Add(0);
-    }
-
-    this.Blend = new() { Factors = [.. factors], Positions = [.. positions] };
+    this.Blend = GradientRamp.Bell(focus, scale);
     this.InterpolationColors = null;
-  }
-
-  /// <summary>The error function, to within 1.5e-7 (Abramowitz and Stegun, 7.1.26).</summary>
-  internal static double Erf(double x) {
-    var t = 1 / (1 + (0.3275911 * Math.Abs(x)));
-    var y = 1 - ((((((((1.061405429 * t) - 1.453152027) * t) + 1.421413741) * t) - 0.284496736) * t) + 0.254829592) * t * Math.Exp(-x * x);
-    return x < 0 ? -y : y;
   }
 
   internal override Color Solid => this.CenterColor;
@@ -291,40 +245,7 @@ public sealed class PathGradientBrush : Brush {
   private int Surround(int index) => _surround[Math.Min(index, _surround.Length - 1)].ToArgb();
 
   /// <summary>The colour <paramref name="t"/> of the way from the boundary (0) to the centre (1).</summary>
-  private int ColorAt(float t, int boundary, int center) {
-    if (this.InterpolationColors is { Colors.Length: >= 2 } blend) {
-      var positions = blend.Positions;
-      var last = Math.Min(positions.Length, blend.Colors.Length) - 1;
-      if (t <= positions[0])
-        return blend.Colors[0].ToArgb();
-      for (var k = 1; k <= last; ++k)
-        if (t <= positions[k]) {
-          var span = positions[k] - positions[k - 1];
-          return ColorBlending.Blend(blend.Colors[k - 1], blend.Colors[k], span > 0 ? (t - positions[k - 1]) / span : 1);
-        }
-
-      return blend.Colors[last].ToArgb();
-    }
-
-    return ColorBlending.Blend(boundary, center, this.Blend is { } shape ? Lookup(shape, t) : t);
-  }
-
-  /// <summary>The blend's factor at <paramref name="t"/>, linear between its positions.</summary>
-  private static float Lookup(Blend blend, float t) {
-    var (factors, positions) = (blend.Factors, blend.Positions);
-    var last = Math.Min(factors.Length, positions.Length) - 1;
-    if (last < 0)
-      return t;
-    if (t <= positions[0])
-      return factors[0];
-    for (var k = 1; k <= last; ++k)
-      if (t <= positions[k]) {
-        var span = positions[k] - positions[k - 1];
-        return span > 0 ? factors[k - 1] + ((factors[k] - factors[k - 1]) * (t - positions[k - 1]) / span) : factors[k];
-      }
-
-    return factors[last];
-  }
+  private int ColorAt(float t, int boundary, int center) => GradientRamp.ColorAt(this.Blend, this.InterpolationColors, t, boundary, center);
 
   /// <summary>Whether <paramref name="q"/> lies in the triangle (<paramref name="c"/>, <paramref name="a"/>, <paramref name="b"/>), and its weights towards <paramref name="a"/> and <paramref name="b"/>.</summary>
   private static bool Barycentric(PointF c, PointF a, PointF b, PointF q, out float u, out float v) {
@@ -341,7 +262,7 @@ public sealed class PathGradientBrush : Brush {
     return u >= -slack && v >= -slack && u + v <= 1 + slack;
   }
 
-  private static System.Drawing.Rectangle Bounds(ReadOnlySpan<Point> points) {
+  internal static System.Drawing.Rectangle Bounds(ReadOnlySpan<Point> points) {
     int left = int.MaxValue, top = int.MaxValue, right = int.MinValue, bottom = int.MinValue;
     foreach (var p in points)
       (left, top, right, bottom) = (Math.Min(left, p.X), Math.Min(top, p.Y), Math.Max(right, p.X), Math.Max(bottom, p.Y));
