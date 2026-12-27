@@ -1360,7 +1360,7 @@ public partial class ListView : OwnerDrawnControl {
 
   /// <summary>
   /// Paints an item's icon into <paramref name="box"/> through the shared icon path and says whether it
-  /// had one. An image-list entry is drawn by <see cref="ImageList.Draw"/>: the variant or rescaled copy
+  /// had one. An image-list entry is drawn by <see cref="ImageList.Draw(IGraphics, int, int, int, int, int)"/>: the variant or rescaled copy
   /// at the box's device size, under the list's <see cref="ImageList.Scaling"/>, tinted for
   /// <paramref name="state"/> when it is a template. An explicit <see cref="ListViewItem.Image"/> has no
   /// pixels to rescale and is placed like every other directly set icon (whole-factor enlargement,
