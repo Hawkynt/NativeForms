@@ -152,6 +152,9 @@ public sealed class ContentsResizedEventArgs(Rectangle newRectangle) : EventArgs
 /// and setting <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> vetoes the close.
 /// </summary>
 public sealed class FormClosingEventArgs(CloseReason closeReason) : System.ComponentModel.CancelEventArgs {
+  /// <summary>Creates the arguments with <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> already set to <paramref name="cancel"/>.</summary>
+  public FormClosingEventArgs(CloseReason closeReason, bool cancel) : this(closeReason) => this.Cancel = cancel;
+
   /// <summary>Why the form is closing.</summary>
   public CloseReason CloseReason { get; } = closeReason;
 }

@@ -3971,6 +3971,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         class's `OnPaint` call it at the start where the toolkit base does not (or the override skips the base), or
         adds an `OnPaint` that does; a form's override stays guarded with the reason (`OnPaintBackgroundTests`,
         `WinFormsPaintBackgroundTests`).
+  - [x] `Form.OnClosing`/`OnClosed`: overridable, called before `OnFormClosing` (shared `Cancel`) and `OnFormClosed`
+        on every close path (window, MDI child, MDI container); `FormClosingEventArgs(reason, cancel)`. `AllowTransparency`, `MenuStart` and `MenuComplete`
+        are dropped with a reason; `IsRestrictedWindow`, the .NET 1.x scaling methods, `OnGetDpiScaledSize`, the
+        asynchronous shows and the `MainMenu` merge members are out of scope with a reason
+        (`FormClosingOverridesTests`, `WinFormsFormClosingOverridesTests`).
   - [x] `Control.OnCreateControl()` and `Created`: run once in a control's life, after the first `OnHandleCreated`
         with the children's peers in place, flagged by a bit of the packed state (no field); `UserControl` raises
         `Load` from it after its base, as WinForms, and loses its own flag field. Core realization path, so every
