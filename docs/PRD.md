@@ -5064,6 +5064,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       only the sources and `.resx` files the project takes; projects sharing a folder no longer register each
       other's resources, removed folders stay as they were, and the resources of a form that is not compiled
       leave the build with it. What only a build can decide keeps a file in (`ProjectItems`, `ProjectImportTests`).
+- [x] A suite imported as source (#1018): a project that declares types a mapping file lists keeps them, and so do
+      the projects that reference it, directly or not; one report entry per suite and project says so. The
+      mapping applies only to what comes from the package, in the same solution too (`SuiteSourceImportTests`).
 - [x] A resource class the build generates (`Strings` from `Strings.resx`) keeps its binding where a using
       imports it next to the toolkit's type of that name: it is written fully qualified, as a declared type is
       (#666, `ProjectImportTests`).

@@ -39,6 +39,13 @@ lists every file that was not shipped, with its version and the number of types 
 nativeforms-designer import Shop.sln --mapping ../mappings/vendor.json --mapping ../more-mappings
 ```
 
+## A suite imported as source
+
+A mapping applies to types that come from the suite's package or assembly. Where the project itself, or a
+project it references, declares a type a file lists, that type is converted from its source like any other,
+its uses keep it, and the entry does not apply; this holds for the files of every place above. The report
+says so once per suite and project. Another project of the same solution that references the package is mapped.
+
 ## Errors
 
 A file that does not match the format stops the import before anything is written. Every problem is

@@ -16,15 +16,42 @@ internal static class WinFormsThirdParty {
     public readonly Dictionary<string, int> Members = new(StringComparer.Ordinal);
   }
 
-  internal static void Report(IReadOnlyDictionary<string, string> sources, WinFormsMapping mapping, MigrationReport report) {
+  /// <summary>The full names of the types these sources declare, and the namespaces they declare them in.</summary>
+  internal static HashSet<string> Declared(IEnumerable<string> sources, CancellationToken token) {
+    var names = new HashSet<string>(StringComparer.Ordinal);
+    foreach (var source in sources)
+      foreach (var type in CSharpSyntaxTree.ParseText(source, cancellationToken: token).GetCompilationUnitRoot(token).DescendantNodes().OfType<MemberDeclarationSyntax>()) {
+        if (type is not (BaseTypeDeclarationSyntax or DelegateDeclarationSyntax))
+          continue;
+        var name = FullName(type);
+        names.Add(name);
+        if (type.Parent is BaseNamespaceDeclarationSyntax && name.LastIndexOf('.') is var dot and > 0)
+          names.Add(name[..dot]);
+      }
+
+    return names;
+  }
+
+  /// <summary>
+  /// Says once per suite that the project keeps the suite's own types, because its sources or those of a project it
+  /// references declare them (#1018).
+  /// </summary>
+  internal static void ReportOwn(string project, WinFormsMapping mapping, IReadOnlySet<string> declared, MigrationReport report) {
+    foreach (var suite in mapping.Suites) {
+      var own = mapping.Types.Select(t => t.Source).Concat(mapping.Enums.Select(e => e.Source)).Count(s => declared.Contains(s) && mapping.FindSuite(s) == suite);
+      if (own > 0)
+        report.Add(new(project, 0, suite.Name, MigrationOutcome.Adjusted, string.Create(CultureInfo.InvariantCulture,
+          $"{Plural(own, "type")} the {suite.Name} mapping lists {(own == 1 ? "is" : "are")} declared in this project or one it references. They are converted from source; the mapping does not apply to them.")));
+    }
+  }
+
+  internal static void Report(IReadOnlyDictionary<string, string> sources, WinFormsMapping mapping, IReadOnlySet<string> declaredTypes, MigrationReport report) {
     var trees = sources.Where(s => s.Key.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
       .Select(s => CSharpSyntaxTree.ParseText(s.Value, path: s.Key)).ToList();
-    var declared = new HashSet<string>(StringComparer.Ordinal);
+    var declared = new HashSet<string>(declaredTypes, StringComparer.Ordinal);
     foreach (var tree in trees)
-      foreach (var type in tree.GetCompilationUnitRoot().DescendantNodes().OfType<BaseTypeDeclarationSyntax>()) {
+      foreach (var type in tree.GetCompilationUnitRoot().DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
         declared.Add(type.Identifier.ValueText);
-        declared.Add(FullName(type));
-      }
 
     var usages = new SortedDictionary<string, Usage>(StringComparer.Ordinal);
     var fields = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -105,8 +132,8 @@ internal static class WinFormsThirdParty {
     return written;
   }
 
-  private static string FullName(BaseTypeDeclarationSyntax type) {
-    var names = new List<string> { type.Identifier.ValueText };
+  private static string FullName(MemberDeclarationSyntax type) {
+    var names = new List<string> { type is DelegateDeclarationSyntax d ? d.Identifier.ValueText : ((BaseTypeDeclarationSyntax)type).Identifier.ValueText };
     for (var parent = type.Parent; parent is not null; parent = parent.Parent)
       switch (parent) {
         case BaseTypeDeclarationSyntax outer:

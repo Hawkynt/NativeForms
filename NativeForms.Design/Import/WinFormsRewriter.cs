@@ -241,6 +241,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node) {
     if (node.IsVar)
       return node;
+    if (node.Parent is QualifiedNameSyntax qualified && qualified.Left == node)
+      return this.KeepBinding(node) ?? node;
     if (node.Parent is QualifiedNameSyntax or AliasQualifiedNameSyntax or NameEqualsSyntax or NameColonSyntax
         || node.Parent is MemberAccessExpressionSyntax m && m.Name == node)
       return node;
