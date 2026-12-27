@@ -497,6 +497,8 @@ strategy (may differ per platform; note exceptions inline).
       `RegisterMessageLoop`/`UnregisterMessageLoop`, `RaiseIdle`, a public `FilterMessage`, `AllowQuit`,
       `UseVisualStyles`, `HighDpiMode`, `SafeTopLevelCaptionFormat` and `SetSuspendState` (Win32 `powrprof`, GTK
       logind, not on macOS). `ApplicationWinFormsMembersTests`, `WinFormsApplicationMembersTests`.
+      `VisualStyleState` (WinForms package): client and non-client areas until set; `VisualStyleRenderer.IsSupported`
+      follows the client area as in WinForms (`ApplicationVisualStyleStateTests`).
 - [x] Message filters (#578): `Application.AddMessageFilter`/`RemoveMessageFilter` with
       `IMessageFilter.PreFilterMessage(ref Message)`; the first filter that answers true swallows the message.
       `Message` carries `HWnd`, `Msg`, `WParam`, `LParam` and `Result` (`Message.Create`). Win32 offers every

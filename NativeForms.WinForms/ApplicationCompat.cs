@@ -1,3 +1,4 @@
+using Hawkynt.NativeForms.WinForms.Drawing.VisualStyles;
 using Microsoft.Win32;
 
 namespace Hawkynt.NativeForms.WinForms;
@@ -5,6 +6,7 @@ namespace Hawkynt.NativeForms.WinForms;
 /// <summary>WinForms members of <c>System.Windows.Forms.Application</c> that the toolkit's <see cref="Application"/> does not carry itself.</summary>
 public static class ApplicationCompat {
   private static bool _useWaitCursor;
+  private static VisualStyleState _visualStyleState = VisualStyleState.ClientAndNonClientAreasEnabled;
 
   extension(Application) {
     /// <summary>
@@ -36,6 +38,17 @@ public static class ApplicationCompat {
     /// </summary>
     /// <exception cref="PlatformNotSupportedException">Not on Windows: there is no registry.</exception>
     public static RegistryKey UserAppDataRegistry => AppDataKey(machine: false);
+
+    /// <summary>
+    /// Where visual styles apply, as WinForms' <c>Application.VisualStyleState</c>: client and non-client areas
+    /// until set. <see cref="VisualStyleRenderer.IsSupported"/> follows the client area, so ported owner-draw code
+    /// takes its classic path when the client area is turned off. The backends draw their own widgets and window
+    /// frames in the platform's style either way.
+    /// </summary>
+    public static VisualStyleState VisualStyleState {
+      get => _visualStyleState;
+      set => _visualStyleState = value;
+    }
   }
 
   /// <summary><c>Software\CompanyName\ProductName\ProductVersion</c> under the machine's or the user's hive, created when missing.</summary>
