@@ -346,12 +346,55 @@ public class StatusStrip : ToolStripBase {
   private protected override bool GetChildPeerVisible(Control child)
       => this.FindHost(child) is { } host ? host.Placed && child.IsVisibleLocal : child.IsVisibleLocal;
 
+  private static readonly object _drawItemEvent = new();
+
+  /// <summary>The arguments of owner-drawn panels, reused by every paint.</summary>
+  [ThreadStatic]
+  private static StatusStripDrawItemEventArgs? t_drawArgs;
+
+  /// <summary>Raised to paint the content of a panel whose <see cref="ToolStripStatusLabel.OwnerDraw"/> is on:
+  /// <see cref="DrawItemEventArgs.Bounds"/>, inside the panel's border, to which the surface is clipped.</summary>
+  public event EventHandler<StatusStripDrawItemEventArgs>? DrawItem {
+    add => this.AddHandler(_drawItemEvent, value);
+    remove => this.RemoveHandler(_drawItemEvent, value);
+  }
+
+  /// <summary>Raises <see cref="DrawItem"/>.</summary>
+  protected virtual void OnDrawItem(StatusStripDrawItemEventArgs e) => (this.GetHandler(_drawItemEvent) as EventHandler<StatusStripDrawItemEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Has the application paint a panel's content, inside its border and below the bar's top line.</summary>
+  private void PaintOwnerDrawn(IGraphics g, ITheme theme, ToolStripStatusLabel panel, int index, Rectangle slot) {
+    var sides = panel.BorderSides;
+    var left = (sides & ToolStripStatusLabelBorderSides.Left) != 0 ? 1 : 0;
+    var right = (sides & ToolStripStatusLabelBorderSides.Right) != 0 ? 1 : 0;
+    var bottom = (sides & ToolStripStatusLabelBorderSides.Bottom) != 0 ? 1 : 0;
+    var bounds = new Rectangle(slot.X + left, slot.Y + 1, Math.Max(0, slot.Width - left - right), Math.Max(0, slot.Height - 1 - bottom));
+    var enabled = panel.Enabled;
+    var args = t_drawArgs ??= new();
+    args.Panel = panel;
+    g.PushClip(bounds);
+    try {
+      this.OnDrawItem((StatusStripDrawItemEventArgs)args.Reset(g, theme, index, bounds, enabled ? DrawItemState.None : DrawItemState.Disabled | DrawItemState.Grayed,
+        panel.Font ?? theme.DefaultFont, enabled ? theme.ControlText : theme.DisabledText, theme.ControlBackground));
+    } finally {
+      g.PopClip();
+      args.Release();
+      args.Panel = null!;
+    }
+  }
+
   /// <summary>Paints one panel: icon, caption (in the link colours for a link), its border, or the
   /// embedded progress gauge.</summary>
   private void PaintPanel(IGraphics g, ToolStripItem item, int index, Rectangle bounds) {
     var theme = this.Theme;
     if (item is ToolStripProgressBarItem progress) {
       progress.PaintGauge(g, theme, new(bounds.X + 2, bounds.Y + 3, bounds.Width - 4, bounds.Height - 6), this.IsRightToLeft);
+      return;
+    }
+
+    if (item is ToolStripStatusLabel { OwnerDraw: true } drawn) {
+      this.PaintOwnerDrawn(g, theme, drawn, index, bounds);
+      PaintFrame();
       return;
     }
 
@@ -378,8 +421,12 @@ public class StatusStrip : ToolStripBase {
         g.DrawText(item.DisplayText, theme.DefaultFont, item.Enabled ? theme.ControlText : theme.DisabledText, textRect, ContentAlignment.MiddleLeft);
     }
 
-    if (item is ToolStripStatusLabel { BorderSides: not ToolStripStatusLabelBorderSides.None } framed)
-      ToolStripRenderer.PaintBorder(g, theme, bounds, framed.BorderSides, framed.BorderStyle);
+    PaintFrame();
+
+    void PaintFrame() {
+      if (item is ToolStripStatusLabel { BorderSides: not ToolStripStatusLabelBorderSides.None } framed)
+        ToolStripRenderer.PaintBorder(g, theme, bounds, framed.BorderSides, framed.BorderStyle);
+    }
   }
 
   /// <summary>Where an alignment puts text across: 0 at the left, 1 centred, 2 at the right.</summary>

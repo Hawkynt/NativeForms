@@ -27,6 +27,7 @@ progress.Value = 50; // repaints the embedded gauge
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `AutoSize` | `bool` | `true` | On, the bar grows to one row of panels, as in Windows Forms; off, it keeps the height it is given. A panel with `AutoSize` off takes the width of its `Size`. `AutoSizeChanged` reports a change |
+| `DrawItem` | event (`StatusStripDrawItemEventArgs`) | | Paints the content of each `OwnerDraw` panel: `Panel`, its `Index` and the `Bounds` inside its border, to which the surface is clipped. The bar draws the border. The arguments are reused, so a handler must not keep them. |
 | `GetItemWidth(int index)` | method | | The pixel width panel `index` currently occupies — fixed panels their measured width, springs their equal share of the leftover. |
 | `ImageList` | `ImageList?` | `null` | The icons panels without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms. |
 | `Items` | `ToolStripItemCollection` | empty | The panels. Mutating the collection (or any item in it) repaints the bar. |
@@ -50,6 +51,7 @@ bar lays its panels out; a derived bar that does not call the base keeps every p
 | `BorderSides` | `ToolStripStatusLabelBorderSides` | `None` | Which edges of the panel carry a border (`Left`, `Top`, `Right`, `Bottom`, `All`, combinable). |
 | `BorderStyle` | `Border3DStyle` | `Flat` | How those edges are drawn: `Flat` (and `Adjust`) one line in the theme border colour; the bevels use the border colour as shade and the field background as light, one line for `RaisedInner`/`RaisedOuter`/`SunkenInner`/`SunkenOuter`, two for `Raised`, `Sunken`, `Etched` and `Bump`. |
 | `LiveSetting` | `AutomationLiveSetting` | `Off` | Whether a screen reader announces the panel's new text when it changes — the status line as a live region. The strip announces it through its canvas, as [`Label.LiveSetting`](label.md) describes. |
+| `OwnerDraw` | `bool` | `false` | Whether the bar's `DrawItem` paints the panel instead of its icon and caption. The panel's width is still that of its caption, its `Width` or its spring share. Only a `StatusStrip` raises it. |
 | `Spring` | `bool` | `false` | Whether the panel stretches to absorb the width the fixed panels leave unused. Several springs share the leftover equally, the first springs taking any odd pixels, so the panels always tile the full width exactly. |
 
 Constructors: `ToolStripStatusLabel()`, `ToolStripStatusLabel(string text)`. A panel paints its

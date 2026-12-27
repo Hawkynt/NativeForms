@@ -156,4 +156,22 @@ internal sealed class StatusStripTests {
 
     Assert.That(g.Operations.Exists(static o => o.Contains("297,21")), Is.False);
   }
+
+  [Test]
+  public void Given_an_owner_drawn_panel_then_the_application_draws_inside_its_border() {
+    var strip = CreateStrip(out var canvas, out _);
+    var drawn = new List<(int, ToolStripStatusLabel, Rectangle, DrawItemState)>();
+    var panel = new ToolStripStatusLabel("Led") { OwnerDraw = true, AutoSize = false, Width = 60, BorderSides = ToolStripStatusLabelBorderSides.All, Enabled = false };
+    strip.Items.AddRange(new ToolStripStatusLabel("Ready"), panel);
+    strip.DrawItem += (_, e) => drawn.Add((e.Index, e.Panel, e.Bounds, e.State));
+    var left = strip.GetItemWidth(0);
+
+    var g = canvas.RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(drawn, Is.EqualTo(new[] { (1, panel, new Rectangle(left + 1, 1, 58, 22), DrawItemState.Disabled | DrawItemState.Grayed) }));
+      Assert.That(g.DrewText("Ready"), Is.True);
+      Assert.That(g.DrewText("Led"), Is.False);
+    });
+  }
 }
