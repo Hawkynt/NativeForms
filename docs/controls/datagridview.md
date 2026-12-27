@@ -169,6 +169,8 @@ handlers stay stable while the grid is sorted or the columns are reordered.
 | `AllowUserToAddRowsChanged`, `AllowUserToDeleteRowsChanged`, `AllowUserToOrderColumnsChanged`, `AllowUserToResizeColumnsChanged`, `AllowUserToResizeRowsChanged`, `AutoSizeColumnsModeChanged`, `AutoSizeRowsModeChanged`, `DataSourceChanged`, `EditModeChanged`, `MultiSelectChanged`, `ReadOnlyChanged` | Raised after the matching setting took a different value. |
 | `ColumnAdded` / `ColumnRemoved` | Raised after a column joined or left `Columns`; carry `Column`. |
 | `ColumnWidthChanged`, `ColumnNameChanged`, `ColumnDisplayIndexChanged` | Raised after a column's `Width` (set, dragged or auto-sized), `Name` or `DisplayIndex` changed. |
+| `ColumnHeaderTextChanged`, `ColumnAlignmentChanged` | Raised after a column's `HeaderText` or `Alignment` changed; carry `Column` (toolkit extensions). |
+| `Columns.CollectionChanged` | Raised by the column collection as in WinForms: `Add` or `Remove` with the column, one `Refresh` for `AddRange` and `Clear`. |
 | `ColumnContextMenuStripChanged`, `ColumnDataPropertyNameChanged`, `ColumnDefaultCellStyleChanged`, `ColumnMinimumWidthChanged`, `ColumnSortModeChanged`, `ColumnToolTipTextChanged` | Raised after the column's matching setting took a different value; carry `Column`. |
 | `AutoSizeColumnModeChanged` | Raised after a column's `AutoSizeMode` changed; carries `Column` and `PreviousMode`. |
 | `ColumnStateChanged` | Raised after a column's `Frozen`, `ReadOnly`, `Resizable` or `Visible` changed, and for each column a selection change selected or deselected (`Selected`); carries `Column` and `StateChanged`. |

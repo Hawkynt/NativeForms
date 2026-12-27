@@ -188,4 +188,40 @@ internal sealed class DataGridViewNotificationEventsTests {
 
     Assert.That(scrolls, Is.EqualTo(new[] { "VerticalScroll 0->3" }));
   }
+
+  [Test]
+  public void A_column_reports_a_changed_header_text_and_alignment_to_its_grid() {
+    var grid = MakeGrid();
+    var log = new List<string>();
+    grid.ColumnHeaderTextChanged += (_, e) => log.Add("text " + e.Column.HeaderText);
+    grid.ColumnAlignmentChanged += (_, e) => log.Add("align " + e.Column.Alignment);
+
+    grid.Columns[0].HeaderText = "Name";
+    grid.Columns[0].HeaderText = "Who";
+    grid.Columns[1].Alignment = Drawing.ContentAlignment.MiddleLeft;
+    grid.Columns[1].Alignment = Drawing.ContentAlignment.MiddleRight;
+
+    Assert.That(log, Is.EqualTo(new[] { "text Who", "align MiddleRight" }), "only a different value");
+  }
+
+  [Test]
+  public void The_columns_report_each_change_once() {
+    var grid = MakeGrid();
+    var log = new List<string>();
+    void Changed(object? sender, System.ComponentModel.CollectionChangeEventArgs e)
+      => log.Add($"{ReferenceEquals(sender, grid.Columns)} {e.Action} {(e.Element as DataGridViewColumn)?.HeaderText}".TrimEnd());
+    grid.Columns.CollectionChanged += Changed;
+
+    grid.Columns.Add(new DataGridViewColumn("City"));
+    grid.Columns.Insert(0, new DataGridViewColumn("Id"));
+    grid.Columns.RemoveAt(1);
+    grid.Columns.AddRange(new DataGridViewColumn("A"), new DataGridViewColumn("B"));
+    grid.Columns[0] = new DataGridViewColumn("Key");
+    grid.Columns.Clear();
+    grid.Columns.Clear();
+    grid.Columns.CollectionChanged -= Changed;
+    grid.Columns.Add(new DataGridViewColumn("C"));
+
+    Assert.That(log, Is.EqualTo(new[] { "True Add City", "True Add Id", "True Remove Name", "True Refresh", "True Refresh", "True Refresh" }));
+  }
 }
