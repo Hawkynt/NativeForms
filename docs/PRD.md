@@ -1129,7 +1129,8 @@ strategy (may differ per platform; note exceptions inline).
       `CheckedIndexCollection` and `CheckedListViewItemCollection` with their lookups (#765,
       `ListViewSelectionCollectionTests`); `ListViewGroup.Name`/`ListView`/`Items`,
       `HeaderAlignment`/`FooterAlignment` (painted), the key and alignment constructors and `Groups.Add(key, headerText)`
-      (#765, `ListViewGroupMembersTests`); `AutoResizeColumn`/`AutoResizeColumns` with
+      (#765, `ListViewGroupMembersTests`); `LabelEditEventArgs(int)` and `ColumnWidthChangingEventArgs(int, int, bool)`
+      (#765, `ListViewEventArgsConstructorTests`); `AutoResizeColumn`/`AutoResizeColumns` with
       `ColumnHeaderAutoResizeStyle`, `ColumnHeader.AutoResize`/`ImageList`/`Clone` and the widths -1 and -2 fitted
       when the list can measure (#765, `ListViewAutoResizeTests`); the item's `Cells`
       (WinForms' `SubItems`, the importer renames them) of `ListViewSubItem`s with `Text`/`Name`/`Tag`/`Bounds` and
