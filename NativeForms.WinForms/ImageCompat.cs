@@ -138,11 +138,11 @@ public static class ImageCompat {
 
     /// <summary>
     /// Writes the image to the stream in <paramref name="format"/>, as GDI+'s <c>Image.Save(stream, format)</c>, encoded
-    /// in-house (<see cref="ImageEncoder"/>): PNG (and <c>MemoryBmp</c> as PNG), a 32-bit BMP that keeps the alpha, or
-    /// an icon of one PNG entry.
+    /// in-house (<see cref="ImageEncoder"/>): PNG (and <c>MemoryBmp</c> as PNG), a baseline JPEG at GDI+'s default
+    /// quality (75), a 32-bit BMP that keeps the alpha, or an icon of one PNG entry.
     /// </summary>
     /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
-    /// <exception cref="NotSupportedException">NativeForms has no encoder for the format (JPEG, GIF, TIFF, the metafiles).</exception>
+    /// <exception cref="NotSupportedException">NativeForms has no encoder for the format (GIF, TIFF, the metafiles).</exception>
     /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
     public void Save(Stream stream, Drawing.ImageFormat format) {
       ArgumentNullException.ThrowIfNull(stream);
@@ -222,7 +222,9 @@ public static class ImageCompat {
       return ImageEncoder.EncodeBmp(image.Width, image.Height, pixels);
     if (format.Equals(Drawing.ImageFormat.Icon))
       return ImageEncoder.EncodeIco(image.Width, image.Height, pixels);
-    throw new NotSupportedException($"NativeForms has no {format} encoder; save as Png, Bmp or Icon.");
+    if (format.Equals(Drawing.ImageFormat.Jpeg))
+      return ImageEncoder.EncodeJpeg(image.Width, image.Height, pixels);
+    throw new NotSupportedException($"NativeForms has no {format} encoder; save as Png, Jpeg, Bmp or Icon.");
   }
 
   private static void Check(IImage image, int x, int y) {

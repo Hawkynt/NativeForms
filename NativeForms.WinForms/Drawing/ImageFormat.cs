@@ -2,7 +2,7 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 
 /// <summary>
 /// GDI+'s image file formats (<c>System.Drawing.Imaging.ImageFormat</c>), each named by GDI+'s GUID. <c>Save</c>
-/// encodes <see cref="Png"/>, <see cref="Bmp"/> and <see cref="Icon"/> in-house (<see cref="MemoryBmp"/> as PNG, as
+/// encodes <see cref="Png"/>, <see cref="Jpeg"/>, <see cref="Bmp"/> and <see cref="Icon"/> in-house (<see cref="MemoryBmp"/> as PNG, as
 /// GDI+ writes a bitmap made in memory); the others have no encoder.
 /// </summary>
 public sealed class ImageFormat(Guid guid) : IEquatable<ImageFormat> {

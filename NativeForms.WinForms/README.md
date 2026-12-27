@@ -32,7 +32,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - Path points and types: `PathTypes`, `PathData`, a `GraphicsPath` built from points and types (Beziers flattened), `Reverse` and the `IsOutlineVisible` hit test.
 - GDI+'s icons: `new Icon(file, stream or icon[, size])` as `Icons`, `ToBitmap`, and every image's `Size`, `Tag` and resolution.
 - `LockBits`/`UnlockBits` with `BitmapData` in GDI+'s byte layout (24-bit and 32-bit RGB, ARGB, premultiplied), and `PixelFormat`.
-- `Image.Save` as PNG, BMP (alpha kept) or an icon, encoded in-house, with GDI+'s `ImageFormat`.
+- `Image.Save` as PNG, JPEG, BMP (alpha kept) or an icon, encoded in-house, with GDI+'s `ImageFormat`.
 - `BufferedGraphics` for code that buffers a frame by hand: an off-screen bitmap rendered onto the surface.
 - `LateBound` for code converted from Visual Basic: `Object` values compare by the types they have at run time, as `Option Strict Off` did, without reflection.
 - `SystemFonts`: every role is the theme's user interface font.

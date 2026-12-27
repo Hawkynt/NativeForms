@@ -88,7 +88,21 @@ internal sealed class WinFormsImageSaveTests {
   public void Given_AFormatWithoutAnEncoder_When_ItIsSaved_Then_ItIsRefusedByName() {
     using var image = Image();
 
-    Assert.That(() => image.Save(new MemoryStream(), G.ImageFormat.Jpeg), Throws.InstanceOf<NotSupportedException>().With.Message.Contains("Jpeg"));
+    Assert.That(() => image.Save(new MemoryStream(), G.ImageFormat.Gif), Throws.InstanceOf<NotSupportedException>().With.Message.Contains("Gif"));
+  }
+
+  [Test]
+  public void Given_AnImage_When_SavedAsJpeg_Then_TheStreamHoldsAJpegOfItsSize() {
+    using var image = Image();
+    using var stream = new MemoryStream();
+
+    image.Save(stream, G.ImageFormat.Jpeg);
+    var decoded = ImageDecoder.Decode(stream.ToArray());
+
+    Assert.Multiple(() => {
+      Assert.That(stream.ToArray()[..2], Is.EqualTo(new byte[] { 0xFF, 0xD8 }));
+      Assert.That((decoded.Width, decoded.Height), Is.EqualTo((image.Width, image.Height)));
+    });
   }
 
   [Test]
