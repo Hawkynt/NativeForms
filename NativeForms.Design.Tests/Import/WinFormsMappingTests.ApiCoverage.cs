@@ -289,9 +289,9 @@ internal sealed partial class WinFormsMappingTests {
       using System.Windows.Forms;
 
       class Settings : Form {
-        void Pick(OpenFileDialog open, SaveFileDialog save) {
-          _ = open.FileNames;
-          _ = save?.FileNames;
+        void Pick(DataGridView grid) {
+          _ = grid.Columns.IsReadOnly;
+          _ = grid.Rows[0].Cells.IsReadOnly;
         }
       }
       """;
@@ -300,15 +300,15 @@ internal sealed partial class WinFormsMappingTests {
 
     var weights = Weigh(all, Uses(new Dictionary<string, string[]> { ["sample"] = [.. WinFormsApiUses.Rows("App.csproj", uses)] }));
 
-    const string member = "FileNames";
-    var names = RowOf(Api, Forms + "FileDialog", member);
+    const string member = "IsReadOnly";
+    var names = RowOf(Api, Forms + "BaseCollection", member);
     Assert.Multiple(() => {
-      Assert.That(uses, Does.ContainKey($"{Forms}FileDialog.{member}").WithValue(2));
-      Assert.That(uses, Does.ContainKey($"{Forms}FileDialog.{member} on {Forms}OpenFileDialog").WithValue(1));
-      Assert.That(uses, Does.ContainKey($"{Forms}FileDialog.{member} on {Forms}SaveFileDialog").WithValue(1));
+      Assert.That(uses, Does.ContainKey($"{Forms}BaseCollection.{member}").WithValue(2));
+      Assert.That(uses, Does.ContainKey($"{Forms}BaseCollection.{member} on {Forms}DataGridViewColumnCollection").WithValue(1));
+      Assert.That(uses, Does.ContainKey($"{Forms}BaseCollection.{member} on {Forms}DataGridViewCellCollection").WithValue(1));
       Assert.That(names.Status, Is.EqualTo(Status.Missing));
-      Assert.That(names.On, Does.Contain(Forms + "OpenFileDialog").And.Not.Contain(Forms + "SaveFileDialog"));
-      Assert.That(weights[names.Key].Count, Is.EqualTo(1), "only the use on the save dialog is missing");
+      Assert.That(names.On, Does.Contain(Forms + "DataGridViewColumnCollection").And.Not.Contain(Forms + "DataGridViewCellCollection"));
+      Assert.That(weights[names.Key].Count, Is.EqualTo(1), "only the use on the cell collection is missing");
       Assert.That(weights[ThroughDerived].Count, Is.EqualTo(1));
     });
   }
