@@ -3959,6 +3959,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         slots, reads it back and repaints when it changes; the importer maps it there (`this.` for an implicit
         receiver). No backend shapes the control by it yet (documented in `docs/controls/control.md`), and
         `RegionChanged` stays dropped (`ControlRegionCompatTests`, `WinFormsControlRegionTests`).
+  - [x] `TableLayoutPanel` cell members: `SetColumn`/`SetRow` (one axis pinned: the first free cell of that column
+        or row), `GetColumn`/`GetRow`, `SetCellPosition(control, position)`, `GetPositionFromControl`,
+        `GetControlFromPosition` (spans included), `GetColumnWidths`/`GetRowHeights`; `LayoutSettings` is out of
+        scope with a reason (`TableLayoutPanelMembersTests`, `WinFormsTableLayoutMembersTests`).
   - [x] `ProcessCmdKey(ref Message, Keys)` and `ProcessDialogKey(Keys)` (named in #435): the form's key chain runs
         `PreviewKeyDown`, then `ProcessCmdKey` up the parent chain (a `WM_KEYDOWN`/`WM_SYSKEYDOWN` of the key code),
         `IsInputKey`, `ProcessDialogKey` up the chain, then menu shortcuts and its own navigation, as WinForms orders

@@ -142,6 +142,8 @@ internal static partial class WinFormsApiCoverage {
       return ActiveX;
     if (name == Forms + "WebBrowser" && member.Name is "ActiveXInstance")
       return ActiveX;
+    if (name == Forms + "TableLayoutPanel" && member.Name == "LayoutSettings")
+      return "the designer's serialized grid of a localizable form; NativeForms keeps the grid in `ColumnCount`, `RowCount` and the styles, which the import writes out";
     if (name == Forms + "ImageList" && member.Name is "Handle" or "HandleCreated" or "RecreateHandle")
       return "the Win32 image list handle (HIMAGELIST); a NativeForms image list keeps its images and draws them through the backend";
     if (name == Forms + "ListView" && member.Name is "RealizeProperties" or "UpdateExtendedStyles")
