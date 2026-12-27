@@ -118,8 +118,8 @@ public sealed partial class Win32Backend {
     }
   }
 
-  /// <summary>The window a file or folder dialog opens over and blocks: the given owner's, or none.</summary>
-  private static nint OwnerHandle(in FileDialogOptions options) => (options.Owner as Win32ControlPeer)?.Handle ?? 0;
+  /// <summary>The window a dialog opens over and blocks: the given owner's, or none.</summary>
+  internal static nint OwnerHandle(IWindowPeer? owner) => (owner as Win32ControlPeer)?.Handle ?? 0;
 
   // --- The shell's IFileDialog ---------------------------------------------------------------------
 
@@ -187,7 +187,7 @@ public sealed partial class Win32Backend {
           cookie = 0;
       }
 
-      var shown = NativeMethods.FileDialogShow(dialog, OwnerHandle(in options));
+      var shown = NativeMethods.FileDialogShow(dialog, OwnerHandle(options.Owner));
       if (sink?.Error is { } error)
         error.Throw();
 
@@ -465,7 +465,7 @@ public sealed partial class Win32Backend {
         Title: NullIfEmpty(options.Title ?? string.Empty),
         FlagsEx: options.Has(FileDialogFlags.ShowPinnedPlaces) ? 0u : NativeMethods.OFN_EX_NOPLACESBAR);
 
-    var owner = OwnerHandle(in options);
+    var owner = OwnerHandle(options.Owner);
     return WithHook(hook, () => {
       fixed (char* filterPtr = filter)
       fixed (char* filePtr = file)
@@ -553,7 +553,7 @@ public sealed partial class Win32Backend {
       fixed (char* titlePtr = NullIfEmpty(options.Title ?? string.Empty))
       fixed (char* startPtr = NullIfEmpty(options.InitialDirectory ?? string.Empty)) {
         var bi = new NativeMethods.BROWSEINFOW {
-          hwndOwner = OwnerHandle(in options),
+          hwndOwner = OwnerHandle(options.Owner),
           pidlRoot = root,
           pszDisplayName = (nint)display,
           lpszTitle = (nint)titlePtr,
@@ -613,6 +613,7 @@ public sealed partial class Win32Backend {
 
     var color = options.Color;
     var slots = options.CustomColors;
+    var owner = OwnerHandle(options.Owner);
     var hook = help is null ? null : new DialogHook { Help = help };
     return WithHook<Color?>(hook, () => {
       // The dialog insists on writable custom-color slots even when the caller ignores them.
@@ -622,6 +623,7 @@ public sealed partial class Win32Backend {
 
       var cc = new NativeMethods.CHOOSECOLORW {
         lStructSize = (uint)sizeof(NativeMethods.CHOOSECOLORW),
+        hwndOwner = owner,
         rgbResult = ToColorRef(color),
         lpCustColors = (nint)custom,
         Flags = flags,
@@ -688,10 +690,12 @@ public sealed partial class Win32Backend {
       flags |= NativeMethods.CF_ENABLEHOOK;
 
     var (minSize, maxSize, color) = (options.MinSize, options.MaxSize > 0 ? options.MaxSize : 1638, options.Color);
+    var owner = OwnerHandle(options.Owner);
     return WithHook<FontDialogResult?>(hook, () => {
       var lf = ToLogFont(font, dpi);
       var cf = new NativeMethods.CHOOSEFONTW {
         lStructSize = (uint)sizeof(NativeMethods.CHOOSEFONTW),
+        hwndOwner = owner,
         lpLogFont = (nint)(&lf),
         Flags = flags,
         rgbColors = ToColorRef(color),

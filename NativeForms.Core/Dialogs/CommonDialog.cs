@@ -43,7 +43,7 @@ public abstract class CommonDialog : Component {
   /// <summary>
   /// Shows the native dialog owned by <paramref name="owner"/> and blocks until it closes, as Windows Forms does: a
   /// control stands for its top-level form, another <see cref="IWin32Window"/> for the open form with its handle. The
-  /// file and folder dialogs open over the owner's window (Win32, GTK); the other dialogs, and Cocoa, show as without one.
+  /// dialog opens over the owner's window: owned by it on Win32, transient for it on GTK, a sheet or a child window of it on macOS.
   /// </summary>
   /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
   public DialogResult ShowDialog(IWin32Window? owner) {

@@ -317,6 +317,7 @@ if (shooting) {
           Note("  " + modal);
 
         Note("  " + Shoot.RefusedSessionEnd(form, ref shootFailures));
+        Shoot.OwnedDialogs(form, Note, ref shootFailures);
       }
 
       // Say what was actually exercised, not just that nothing complained: a run that injected

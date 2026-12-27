@@ -19,8 +19,9 @@ namespace Hawkynt.NativeForms.Backends.MacOS;
 /// fields, so margins come back as they went in. Print to file writes the PDF to the file. The print
 /// panel has no Help button and no network switch, and duplex is the printer's own setting.
 /// </para>
+/// <para>Both panels are sheets on the owner's window, and application-modal without one.</para>
 /// </remarks>
-internal sealed partial class CocoaPrintSystem : IPrintSystem {
+internal sealed partial class CocoaPrintSystem(CocoaBackend backend) : IPrintSystem {
   private const double _PointsPerUnit = 0.72;
   private const nint _ModalOk = 1;
 
@@ -90,7 +91,7 @@ internal sealed partial class CocoaPrintSystem : IPrintSystem {
       if (options.Has(PrintDialogFlags.AllowSelection))
         panelOptions |= _ShowsPrintSelection;
       CocoaRuntime.SendVoid(panel, Sel("setOptions:"), panelOptions);
-      if (CocoaRuntime.SendPointer(panel, Sel("runModalWithPrintInfo:"), info) != _ModalOk)
+      if (this.Run(panel, info, options.Owner) != _ModalOk)
         return null;
 
       var chosen = CocoaRuntime.SendPointer(info, Sel("printer"));
@@ -123,7 +124,7 @@ internal sealed partial class CocoaPrintSystem : IPrintSystem {
 
     try {
       var layout = CocoaRuntime.SendToClass("NSPageLayout", "pageLayout");
-      if (layout == 0 || CocoaRuntime.SendPointer(layout, Sel("runModalWithPrintInfo:"), info) != _ModalOk)
+      if (layout == 0 || this.Run(layout, info, options.Owner) != _ModalOk)
         return null;
 
       var size = SendSize(info, Sel("paperSize"));
@@ -149,6 +150,9 @@ internal sealed partial class CocoaPrintSystem : IPrintSystem {
 
   /// <inheritdoc/>
   public IPrintJob StartJob(in PrintJobOptions options) => new CocoaPrintJob(options);
+
+  private nint Run(nint panel, nint info, IWindowPeer? owner)
+      => backend.RunPrintSheet(panel, info, CocoaBackend.SheetParent(owner)) ?? CocoaRuntime.SendPointer(panel, Sel("runModalWithPrintInfo:"), info);
 
   private static nint Sel(string name) => CocoaRuntime.sel_registerName(name);
 

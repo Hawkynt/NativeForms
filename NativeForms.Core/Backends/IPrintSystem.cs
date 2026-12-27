@@ -270,6 +270,9 @@ public readonly struct PrintDialogOptions {
   /// <summary>Called when the user presses the Help button <see cref="PrintDialogFlags.ShowHelp"/> asked for.</summary>
   public Action? HelpRequested { get; init; }
 
+  /// <summary>The window the dialog opens over and blocks, or <see langword="null"/> for none (<see cref="CommonDialog.ShowDialog(IWin32Window?)"/>).</summary>
+  public IWindowPeer? Owner { get; init; }
+
   /// <summary>Whether <paramref name="flag"/> is set in <see cref="Flags"/>.</summary>
   public bool Has(PrintDialogFlags flag) => (this.Flags & flag) == flag;
 }
@@ -324,6 +327,9 @@ public readonly struct PageSetupDialogOptions {
 
   /// <summary>Called when the user presses the Help button <see cref="PageSetupDialogFlags.ShowHelp"/> asked for.</summary>
   public Action? HelpRequested { get; init; }
+
+  /// <summary>The window the dialog opens over and blocks, or <see langword="null"/> for none (<see cref="CommonDialog.ShowDialog(IWin32Window?)"/>).</summary>
+  public IWindowPeer? Owner { get; init; }
 
   /// <summary>Whether <paramref name="flag"/> is set in <see cref="Flags"/>.</summary>
   public bool Has(PageSetupDialogFlags flag) => (this.Flags & flag) == flag;

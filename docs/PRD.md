@@ -808,6 +808,10 @@ strategy (may differ per platform; note exceptions inline).
         `TaskDialog.ShowDialog(owner, …)` take a control (its top-level form, an MDI child's frame) or any window by
         `Handle`; file and folder dialogs open over the owner's window on Win32 (`hwndOwner`, `IFileDialog::Show`) and
         GTK (transient parent); mapped for the import (`Win32WindowOwnerTests`, `WinFormsConversionTests`)
+  - [x] Owners of the colour, font and print dialogs, and on Cocoa of every dialog (#746): `hwndOwner` on Win32,
+        transient parent on GTK; on Cocoa the message box, file, folder and print panels are sheets waited for in a modal
+        session, the shared colour and font panels child windows. `DialogOwnerTests` (headless), `GtkDialogOwnerTests` and
+        `Win32DialogOwnerTests` (real dialogs), `CocoaSheetTests` and the macOS gallery probe
   - [x] MDI (#351): `IsMdiContainer` docks an `MdiClient` behind the form's other controls; `MdiParent`,
         `IsMdiChild`, `MdiChildren`, `ActiveMdiChild`, `ActivateMdiChild`, `MdiChildActivate`,
         `LayoutMdi(MdiLayout)` (Cascade, TileHorizontal, TileVertical, ArrangeIcons),

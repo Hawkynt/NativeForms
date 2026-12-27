@@ -111,6 +111,7 @@ public sealed class PrintDialog : CommonDialog {
       MaximumPage = settings.MaximumPage,
       Flags = _flags,
       HelpRequested = this.ShowHelp ? this.RaiseHelpRequest : null,
+      Owner = this.OwnerWindow,
     };
 
     if (system.ShowPrintDialog(in options) is not { } chosen)

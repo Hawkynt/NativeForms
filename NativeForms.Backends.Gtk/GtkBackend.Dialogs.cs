@@ -147,8 +147,7 @@ public sealed partial class GtkBackend {
       _ => (NativeMethods.GTK_FILE_CHOOSER_ACTION_OPEN, "_Open"),
     };
 
-    var parent = options.Owner is GtkControlPeer { WidgetHandle: not 0 } owner ? owner.WidgetHandle : 0;
-    var dialog = NativeMethods.gtk_file_chooser_dialog_new(options.Title ?? string.Empty, parent, action, 0);
+    var dialog = NativeMethods.gtk_file_chooser_dialog_new(options.Title ?? string.Empty, ParentOf(options.Owner), action, 0);
     var preview = default(GCHandle);
     try {
       if (options.Has(FileDialogFlags.ShowHelp) && options.HelpRequested is not null)
@@ -302,6 +301,9 @@ public sealed partial class GtkBackend {
     }
   }
 
+  /// <summary>The <c>GtkWindow</c> a dialog is transient for, so the window manager keeps it above: the owner's, or 0.</summary>
+  internal static nint ParentOf(IWindowPeer? owner) => owner is GtkControlPeer { WidgetHandle: not 0 } peer ? peer.WidgetHandle : 0;
+
   /// <inheritdoc/>
   public Color? ShowColorDialog(Color color) => this.ShowColorDialog(new ColorDialogOptions { Color = color, Flags = ColorDialogFlags.AllowFullOpen });
 
@@ -317,7 +319,7 @@ public sealed partial class GtkBackend {
     EnsureInitialized();
 
     var color = options.Color;
-    var dialog = NativeMethods.gtk_color_chooser_dialog_new("Select color", 0);
+    var dialog = NativeMethods.gtk_color_chooser_dialog_new("Select color", ParentOf(options.Owner));
     try {
       var initial = new GdkRGBA {
         Red = color.R / 255.0,
@@ -396,7 +398,7 @@ public sealed partial class GtkBackend {
     EnsureInitialized();
 
     var font = options.Font;
-    var dialog = NativeMethods.gtk_font_chooser_dialog_new("Select font", 0);
+    var dialog = NativeMethods.gtk_font_chooser_dialog_new("Select font", ParentOf(options.Owner));
     try {
       NativeMethods.gtk_font_chooser_set_font(dialog, BuildPangoDescription(font));
       if (options.Has(FontDialogFlags.FixedPitchOnly))

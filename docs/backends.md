@@ -1346,7 +1346,7 @@ classic dialog has (as Windows Forms decides), or on a thread without an apartme
 | `ShowPreview` | `FOS_FORCEPREVIEWPANEON` | preview pane for images (GdkPixbuf) | Quick Look column preview, always on |
 | `ShowHiddenFiles` | `FOS_`/`OFN_FORCESHOWHIDDEN` | `set_show_hidden` | `setShowsHiddenFiles:` |
 | `ShowHelp`, `HelpRequest` | classic dialog's Help button (`CDN_HELP`) | Help response button | no Help button: no-op |
-| `FileOk` | `IFileDialogEvents::OnFileOk` / `CDN_FILEOK` keep it open | `gtk_dialog_run` again | `runModal` again |
+| `FileOk` | `IFileDialogEvents::OnFileOk` / `CDN_FILEOK` keep it open | `gtk_dialog_run` again | the panel runs again |
 | `AddToRecent` | `FOS_`/`OFN_DONTADDTORECENT` when off | `GtkRecentManager` | `noteNewRecentDocumentURL:` |
 | `ShowPinnedPlaces` | `FOS_HIDEPINNEDPLACES` / `OFN_EX_NOPLACESBAR` when off | no-op | no-op |
 | `OkRequiresInteraction` | `FOS_OKBUTTONNEEDSINTERACTION` | no-op | no-op |
@@ -1371,6 +1371,21 @@ classic dialog has (as Windows Forms decides), or on a thread without an apartme
 | `FontDialog.FixedPitchOnly` | `CF_FIXEDPITCHONLY` | chooser filter: monospaced families | a proportional choice is refused and the panel reopens |
 | `FontDialog.FontMustExist` | `CF_FORCEFONTEXIST` | inherent (installed fonts only) | inherent |
 | `AllowScriptChange`, `AllowSimulations`, `AllowVectorFonts`, `AllowVerticalFonts`, `ScriptsOnly` | `CF_NOSCRIPTSEL`, `CF_NOSIMULATIONS`, `CF_NOVECTORFONTS`, `CF_NOVERTFONTS`, `CF_SCRIPTSONLY` | no-op (GDI font-list concepts) | no-op |
+
+### Dialog owners
+
+| Shown with an owner | Win32 | GTK 3 | Cocoa |
+| --- | --- | --- | --- |
+| Message box | `MessageBoxW`'s owner | transient parent | `NSAlert` sheet |
+| File and folder dialogs | `IFileDialog::Show`, `hwndOwner` | transient parent | `NSOpenPanel`/`NSSavePanel` sheet |
+| Colour and font dialogs | `CHOOSECOLORW`/`CHOOSEFONTW.hwndOwner` | transient parent | child window of the owner: the shared panels cannot be sheets |
+| Print and page setup dialogs | `PRINTDLG(EX)W`/`PAGESETUPDLGW.hwndOwner` | transient parent | `NSPrintPanel`/`NSPageLayout` sheet |
+| Without an owner | no owner; the print dialogs take the active window, as `PrintDlgEx` needs one | no parent | application-modal |
+
+A Cocoa sheet answers through a completion block or a delegate, so the call waits in a modal session on the owner's
+window. Timers and posted work run meanwhile, as they do while a form is shown modally. A dialog shown from
+inside a sheet attaches to that sheet, since AppKit would hold a second sheet of the same window back until the first is
+gone. An owner that is not on screen (hidden, minimized or closed) counts as none.
 
 ## Window chrome and window notices
 

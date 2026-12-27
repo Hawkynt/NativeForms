@@ -88,6 +88,7 @@ public sealed class ColorDialog : CommonDialog {
       Color = this.Color,
       Flags = _flags,
       HelpRequested = this.ShowHelp ? this.RaiseHelpRequest : null,
+      Owner = this.OwnerWindow,
       CustomColors = custom,
     };
 
