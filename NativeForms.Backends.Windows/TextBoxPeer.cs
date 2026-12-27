@@ -150,6 +150,61 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
     base.Dispose();
   }
 
+  /// <inheritdoc/>
+  public event EventHandler<KeyPressEventArgs>? KeyPress;
+
+  /// <inheritdoc/>
+  public event EventHandler<KeyEventArgs>? KeyUp;
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Every character the <c>EDIT</c> types arrives here as <c>WM_CHAR</c>: a keystroke's (posted by
+  /// <c>TranslateMessage</c>, control characters included) and an input method's committed text, which
+  /// <c>DefWindowProc</c> turns into one <c>WM_IME_CHAR</c> and then one <c>WM_CHAR</c> per character. A paste is
+  /// <c>WM_PASTE</c> and the core's writes are <c>WM_SETTEXT</c>/<c>EM_REPLACESEL</c>, so neither raises anything.
+  /// Offered from inside the control's <c>base.WndProc</c>, as WinForms raises it, so a <c>WndProc</c> override
+  /// that swallows the message also swallows the event.
+  /// </remarks>
+  private protected override bool OnCharMessage(ref nint character) {
+    if (KeyPress is not { } handler)
+      return true;
+
+    var args = new KeyPressEventArgs((char)character);
+    handler(this, args);
+    if (args.Handled)
+      return false;
+
+    character = args.KeyChar;
+    return true;
+  }
+
+  /// <inheritdoc/>
+  private protected override bool OnKeyUpMessage(nint virtualKey) {
+    if (KeyUp is not { } handler)
+      return false;
+
+    var args = new KeyEventArgs((Keys)(int)virtualKey, Win32CanvasPeer.CurrentModifiers());
+    handler(this, args);
+    return args.Handled;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <c>TranslateMessage</c> queued the key's <c>WM_CHAR</c> before the key reached the core, so a key the core took
+  /// would still type; it is taken back out of the queue, the way WinForms never dispatches a key its preprocessing
+  /// consumed.
+  /// </remarks>
+  public void DiscardTypedCharacter() {
+    if (Handle == 0)
+      return;
+
+    RuntimeNative.PeekMessageW(out _, Handle, NativeMethods.WM_CHAR, NativeMethods.WM_CHAR, RuntimeNative.PM_REMOVE);
+    RuntimeNative.PeekMessageW(out _, Handle, _WM_SYSCHAR, _WM_SYSCHAR, RuntimeNative.PM_REMOVE);
+  }
+
+  /// <summary>The character of an Alt chord, queued after its <c>WM_SYSKEYDOWN</c>.</summary>
+  private const uint _WM_SYSCHAR = 0x0106;
+
   /// <summary>
   /// The EDIT's subclass procedure: gives the owning control first refusal on every key down and
   /// swallows the ones it claims, then defers to the rest of the chain. The peer is found by HWND

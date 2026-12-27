@@ -923,6 +923,13 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   /// <inheritdoc/>
   public event EventHandler<KeyEventArgs>? KeyDown;
 
+  /// <inheritdoc/>
+  /// <remarks>Typed text is offered by <see cref="CocoaTyping"/>, the control characters by <see cref="InterceptKey"/>.</remarks>
+  public event EventHandler<KeyPressEventArgs>? KeyPress;
+
+  /// <inheritdoc/>
+  public event EventHandler<KeyEventArgs>? KeyUp;
+
   private static nint Create(bool secure) {
     var allocated = CocoaRuntime.Allocate(secure ? "NSSecureTextField" : "NSTextField");
     return allocated == 0
@@ -1265,9 +1272,9 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
   /// </para>
   /// </remarks>
   internal static bool InterceptKey(nint theEvent) {
-    // NSEventTypeKeyDown.
-    if (theEvent == 0 || _boxes.IsEmpty
-        || (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type")) != 10)
+    // NSEventTypeKeyDown, NSEventTypeKeyUp.
+    var type = theEvent == 0 || _boxes.IsEmpty ? 0 : (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type"));
+    if (type is not (10 or 11))
       return false;
 
     var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
@@ -1275,24 +1282,99 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
         ? 0
         : CocoaRuntime.SendPointer(window, CocoaRuntime.sel_registerName("firstResponder"));
 
-    if (responder == 0)
+    if (EditingBox(responder) is not { } box)
       return false;
 
-    if (!_boxes.TryGetValue(responder, out var box)) {
-      var lender = CocoaRuntime.Responds(responder, "delegate")
-          ? CocoaRuntime.SendPointer(responder, CocoaRuntime.sel_registerName("delegate"))
-          : 0;
-
-      if (lender == 0 || !_boxes.TryGetValue(lender, out box))
+    var key = CocoaCanvasPeer.KeyOf(theEvent);
+    var modifiers = CocoaCanvasPeer.ModifiersOf(theEvent);
+    if (type == 11) {
+      if (box.KeyUp is not { } released)
         return false;
+
+      var up = new KeyEventArgs(key, modifiers);
+      released(box, up);
+      return up.Handled;
     }
 
-    if (box.KeyDown is not { } handler)
+    if (box.KeyDown is { } handler) {
+      var args = new KeyEventArgs(key, modifiers);
+      handler(box, args);
+      if (args.Handled)
+        return true;
+    }
+
+    return box.OfferControlKey(responder, key, modifiers);
+  }
+
+  /// <summary>
+  /// The box <paramref name="responder"/> edits: the box itself for its own text view or field, the box the field
+  /// editor is lent to through the editor's delegate; or <see langword="null"/>.
+  /// </summary>
+  internal static CocoaTextBoxPeer? EditingBox(nint responder) {
+    if (responder == 0)
+      return null;
+
+    if (_boxes.TryGetValue(responder, out var box))
+      return box;
+
+    var lender = CocoaRuntime.Responds(responder, "delegate")
+        ? CocoaRuntime.SendPointer(responder, CocoaRuntime.sel_registerName("delegate"))
+        : 0;
+
+    return lender != 0 && _boxes.TryGetValue(lender, out box) ? box : null;
+  }
+
+  /// <summary>Whether <paramref name="client"/> is the field of a single-line box that types through <see cref="CocoaTyping"/>.</summary>
+  internal static bool IsTypingField(nint client)
+      => client != 0 && _boxes.TryGetValue(client, out var box) && box._textView == 0 && !box._secure && box.KeyPress is not null;
+
+  /// <summary>
+  /// Offers the control character the key types on Windows (Enter, Backspace, Escape, the Ctrl chords), unless an
+  /// input method is composing, where the key belongs to the composition; answers whether a handler kept it.
+  /// </summary>
+  private bool OfferControlKey(nint responder, Keys key, KeyModifiers modifiers) {
+    if (this.KeyPress is not { } handler)
       return false;
 
-    var args = new KeyEventArgs(CocoaCanvasPeer.KeyOf(theEvent), CocoaCanvasPeer.ModifiersOf(theEvent));
-    handler(box, args);
+    var typed = ControlCharacters.Of(key, modifiers);
+    if (typed == '\0'
+        || CocoaRuntime.Responds(responder, "hasMarkedText") && CocoaRuntime.SendBool(responder, CocoaRuntime.sel_registerName("hasMarkedText")))
+      return false;
+
+    var args = new KeyPressEventArgs(typed);
+    handler(this, args);
     return args.Handled;
+  }
+
+  /// <summary>
+  /// Offers each typed character: <see langword="null"/> when the text goes in as it is, else what goes in instead,
+  /// empty when every character was kept out. Control characters were offered with their key and pass.
+  /// </summary>
+  internal string? FilterTyped(string text) {
+    if (this.KeyPress is not { } handler)
+      return null;
+
+    Span<char> chars = text.Length <= 64 ? stackalloc char[64] : new char[text.Length];
+    var kept = 0;
+    var changed = false;
+    foreach (var offered in text) {
+      if (char.IsControl(offered)) {
+        chars[kept++] = offered;
+        continue;
+      }
+
+      var args = new KeyPressEventArgs(offered);
+      handler(this, args);
+      if (args.Handled) {
+        changed = true;
+        continue;
+      }
+
+      changed |= args.KeyChar != offered;
+      chars[kept++] = args.KeyChar;
+    }
+
+    return changed ? new string(chars[..kept]) : null;
   }
 
   /// <summary>
@@ -1312,7 +1394,7 @@ internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
     if (scroll != 0)
       scroll = CocoaRuntime.SendRectInit(scroll, CocoaRuntime.sel_registerName("initWithFrame:"), frame);
 
-    var view = CocoaRuntime.Allocate("NSTextView");
+    var view = CocoaTyping.AllocateTextView();
     if (view != 0)
       view = CocoaRuntime.SendRectInit(view, CocoaRuntime.sel_registerName("initWithFrame:"), frame);
 

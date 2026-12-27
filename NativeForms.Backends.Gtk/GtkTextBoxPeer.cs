@@ -18,7 +18,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// single-line-only until an owner-drawn hint / core-side limit is added. Character casing is
 /// normalized by the core.
 /// </remarks>
-internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
+internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer, IGtkTypingPeer {
   private bool _multiline;
   private string _placeholder = string.Empty;
   private char _passwordChar;
@@ -72,6 +72,24 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
   /// <inheritdoc />
   public event EventHandler<KeyEventArgs>? KeyDown;
 
+  /// <inheritdoc />
+  /// <remarks>Filtered by <see cref="GtkTyping"/>, out of the editor's "insert-text".</remarks>
+  public event EventHandler<KeyPressEventArgs>? KeyPress {
+    add => this.Typing.KeyPress += value;
+    remove => this.Typing.KeyPress -= value;
+  }
+
+  /// <inheritdoc />
+  public event EventHandler<KeyEventArgs>? KeyUp {
+    add => this.Typing.KeyUp += value;
+    remove => this.Typing.KeyUp -= value;
+  }
+
+  private GtkTyping? _typing;
+
+  /// <inheritdoc />
+  public GtkTyping Typing => _typing ??= new(this);
+
   /// <summary>The multiline view's <c>GtkTextBuffer</c> (owned by the view).</summary>
   private nint Buffer => NativeMethods.gtk_text_view_get_buffer(_textView);
 
@@ -95,6 +113,7 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
 
   /// <inheritdoc />
   protected override void ApplyText(string text) {
+    using var write = this.Typing.BeginWrite();
     if (_multiline)
       NativeMethods.gtk_text_buffer_set_text(this.Buffer, text, -1);
     else
@@ -123,6 +142,7 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
       var keyPressed = (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPress;
       NativeMethods.g_signal_connect_data(
           _multiline ? _textView : _widget, "key-press-event", keyPressed, GCHandle.ToIntPtr(_selfHandle), 0, 0);
+      GtkTyping.Connect(_multiline ? _textView : _widget, _multiline ? this.Buffer : 0, GCHandle.ToIntPtr(_selfHandle));
 
       // GtkTextView has no native placeholder, so paint one after its own draw when the buffer is
       // empty — the multiline counterpart of GtkEntry's gtk_entry_set_placeholder_text.
@@ -545,7 +565,9 @@ internal sealed class GtkTextBoxPeer : GtkControlPeer, ITextBoxPeer {
 
       unsafe {
         ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-        return peer.RaiseKeyDown(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State)) ? 1 : 0;
+        var key = GtkCanvasPeer.ToKey(in e);
+        var modifiers = GtkCanvasPeer.ToModifiers(e.State);
+        return peer.RaiseKeyDown(key, modifiers) || peer.Typing.OfferControlKey(key, modifiers) ? 1 : 0;
       }
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);

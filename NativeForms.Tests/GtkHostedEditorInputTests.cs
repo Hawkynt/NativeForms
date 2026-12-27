@@ -27,6 +27,8 @@ public sealed partial class GtkHostedEditorInputTests {
   private const uint _KeyReturn = 0xFF0D;
   private const uint _KeyHome = 0xFF50;
   private const uint _KeyEnd = 0xFF57;
+  private const uint _KeyBackSpace = 0xFF08;
+  private const uint _ControlMask = 1 << 2;
 
   private static Observations? _observed;
   private static string? _skipReason;
@@ -56,6 +58,33 @@ public sealed partial class GtkHostedEditorInputTests {
 
     /// <summary>Whether the mask reported itself complete at the end.</summary>
     public bool MaskCompleted;
+
+    /// <summary>The key events of one keystroke into the digits box, in order.</summary>
+    public readonly List<string> KeystrokeEvents = [];
+
+    /// <summary>The digits-only box after typing "1a2b3".</summary>
+    public string DigitsAfterTyping = "<not run>";
+
+    /// <summary>The digits-only box after selecting everything and typing a letter over it.</summary>
+    public string DigitsAfterLetterOverSelection = "<not run>";
+
+    /// <summary>The characters KeyPress saw for Enter and Backspace.</summary>
+    public readonly List<char> ControlCharacters = [];
+
+    /// <summary>The digits-only box after Backspace was kept out by its handler.</summary>
+    public string DigitsAfterHandledBackspace = "<not run>";
+
+    /// <summary>The characters KeyPress saw while the program wrote the box and the clipboard was pasted in.</summary>
+    public readonly List<char> PressesDuringWritesAndPaste = [];
+
+    /// <summary>The digits-only box after "xy" was pasted into it.</summary>
+    public string DigitsAfterPaste = "<not run>";
+
+    /// <summary>The multiline digits-only box after typing "4c5".</summary>
+    public string MultilineAfterTyping = "<not run>";
+
+    /// <summary>The digits-only rich box after typing "6d7".</summary>
+    public string RichAfterTyping = "<not run>";
   }
 
   [OneTimeSetUp]
@@ -89,11 +118,21 @@ public sealed partial class GtkHostedEditorInputTests {
     };
     form.Controls.Add(plain);
 
+    var digits = new TextBox { Bounds = new Rectangle(320, 10, 180, 26) };
+    form.Controls.Add(digits);
+    var multiline = new TextBox { Bounds = new Rectangle(320, 50, 180, 50), Multiline = true };
+    multiline.KeyPress += (_, e) => e.Handled = !char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar);
+    form.Controls.Add(multiline);
+    var rich = new RichTextBox { Bounds = new Rectangle(320, 110, 180, 50) };
+    rich.KeyPress += (_, e) => e.Handled = !char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar);
+    form.Controls.Add(rich);
+
     var timer = new Timer { Interval = 400 };
     timer.Tick += (_, _) => {
       timer.Stop();
       try {
         Exercise(observations, search, masked, plain);
+        ExerciseKeyPress(observations, digits, multiline, rich);
       } catch (Exception exception) {
         observations.Failure = exception.ToString();
       } finally {
@@ -164,6 +203,77 @@ public sealed partial class GtkHostedEditorInputTests {
     observations.MaskCompleted = masked.MaskCompleted;
   }
 
+  /// <summary>Runs on the GTK loop after <see cref="Exercise"/>: types into boxes whose KeyPress filters digits.</summary>
+  private static void ExerciseKeyPress(Observations observations, TextBox digits, TextBox multiline, RichTextBox rich) {
+    var window = gtk_widget_get_window(FindToplevel());
+    var recording = true;
+    var handleBackspace = false;
+    digits.KeyDown += (_, e) => { if (recording) observations.KeystrokeEvents.Add($"down:{e.KeyCode}"); };
+    digits.KeyUp += (_, e) => { if (recording) observations.KeystrokeEvents.Add($"up:{e.KeyCode}"); };
+    digits.KeyPress += (_, e) => {
+      if (recording)
+        observations.KeystrokeEvents.Add($"press:{e.KeyChar}");
+
+      if (e.KeyChar is '\r' or '\b')
+        observations.ControlCharacters.Add(e.KeyChar);
+
+      observations.PressesDuringWritesAndPaste.Add(e.KeyChar);
+      e.Handled = char.IsControl(e.KeyChar) ? handleBackspace && e.KeyChar == '\b' : !char.IsDigit(e.KeyChar);
+    };
+
+    digits.Focus();
+    Pump();
+    Type(window, "1");
+    recording = false;
+    Type(window, "a2b3");
+    Pump();
+    observations.DigitsAfterTyping = digits.Text;
+
+    digits.SelectAll();
+    Pump();
+    Type(window, "z");
+    Pump();
+    observations.DigitsAfterLetterOverSelection = digits.Text;
+
+    observations.ControlCharacters.Clear();
+    digits.Select(digits.TextLength, 0);
+    Pump();
+    Key(window, _KeyReturn);
+    Key(window, _KeyBackSpace);
+    Pump();
+
+    handleBackspace = true;
+    Key(window, _KeyBackSpace);
+    Pump();
+    observations.DigitsAfterHandledBackspace = digits.Text;
+
+    observations.PressesDuringWritesAndPaste.Clear();
+    digits.Text = "12";
+    digits.AppendText("3");
+    Clipboard.SetText("xy");
+    digits.Select(digits.TextLength, 0);
+    Pump();
+    Key(window, 'v', _ControlMask);
+    for (var i = 0; i < 20; ++i) {
+      Pump();
+      Thread.Sleep(10);
+    }
+
+    observations.DigitsAfterPaste = digits.Text;
+
+    multiline.Focus();
+    Pump();
+    Type(window, "4c5");
+    Pump();
+    observations.MultilineAfterTyping = multiline.Text;
+
+    rich.Focus();
+    Pump();
+    Type(window, "6d7");
+    Pump();
+    observations.RichAfterTyping = rich.Text;
+  }
+
   private static Observations Result() {
     if (_skipReason is { } reason)
       Assert.Ignore(reason);
@@ -220,6 +330,45 @@ public sealed partial class GtkHostedEditorInputTests {
     });
   }
 
+  // --- KeyPress on the native editors ---------------------------------------------------------
+
+  [Test]
+  public void A_keystroke_into_a_TextBox_raises_KeyDown_KeyPress_and_KeyUp_in_that_order()
+      => Assert.That(Result().KeystrokeEvents, Is.EqualTo(new[] { "down:D1", "press:1", "up:D1" }));
+
+  [Test]
+  public void A_handled_KeyPress_keeps_the_character_out_of_a_GtkEntry()
+      => Assert.That(Result().DigitsAfterTyping, Is.EqualTo("123"));
+
+  [Test]
+  public void A_handled_character_typed_over_the_selection_leaves_the_text_as_it_was()
+      => Assert.That(Result().DigitsAfterLetterOverSelection, Is.EqualTo("123"));
+
+  [Test]
+  public void Enter_and_Backspace_raise_KeyPress_with_their_control_characters()
+      => Assert.That(Result().ControlCharacters, Is.EqualTo(new[] { '\r', '\b', '\b' }));
+
+  [Test]
+  public void A_handled_Backspace_deletes_nothing()
+      => Assert.That(Result().DigitsAfterHandledBackspace, Is.EqualTo("12"));
+
+  [Test]
+  public void The_programs_writes_and_a_paste_raise_no_KeyPress_for_their_text() {
+    var observed = Result();
+    Assert.Multiple(() => {
+      Assert.That(observed.PressesDuringWritesAndPaste, Is.EqualTo(new[] { '\x16' }), "only Ctrl+V's own character");
+      Assert.That(observed.DigitsAfterPaste, Is.EqualTo("123xy"));
+    });
+  }
+
+  [Test]
+  public void A_handled_KeyPress_keeps_the_character_out_of_a_GtkTextView()
+      => Assert.That(Result().MultilineAfterTyping, Is.EqualTo("45"));
+
+  [Test]
+  public void A_handled_KeyPress_keeps_the_character_out_of_a_RichTextBox()
+      => Assert.That(Result().RichAfterTyping, Is.EqualTo("67"));
+
   // --- GTK plumbing ----------------------------------------------------------------------------
 
   /// <summary>Types each character as a key press/release pair aimed at the focused widget.</summary>
@@ -231,12 +380,12 @@ public sealed partial class GtkHostedEditorInputTests {
   }
 
   /// <summary>Sends one press and one release of a key symbol to the toplevel's GdkWindow.</summary>
-  private static void Key(nint window, uint keyval) {
-    KeyEvent(window, _GdkKeyPress, keyval);
-    KeyEvent(window, _GdkKeyRelease, keyval);
+  private static void Key(nint window, uint keyval, uint state = 0) {
+    KeyEvent(window, _GdkKeyPress, keyval, state);
+    KeyEvent(window, _GdkKeyRelease, keyval, state);
   }
 
-  private static void KeyEvent(nint window, int type, uint keyval) {
+  private static void KeyEvent(nint window, int type, uint keyval, uint state = 0) {
     var display = gdk_display_get_default();
     var keyboard = display == 0 ? 0 : gdk_seat_get_keyboard(gdk_display_get_default_seat(display));
 
@@ -247,6 +396,7 @@ public sealed partial class GtkHostedEditorInputTests {
       key.SendEvent = 1;
       key.Time = _clock += 16;
       key.KeyVal = keyval;
+      key.State = state;
       key.HardwareKeycode = KeycodeFor(keyval);
     }
 

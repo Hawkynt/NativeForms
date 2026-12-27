@@ -568,7 +568,8 @@ strategy (may differ per platform; note exceptions inline).
 - [~] Keyboard — public `KeyDown`/`KeyUp`/`KeyPress` on every `Control`, raised before the control's own
       `OnKey…` handling (a `Handled` handler keeps the key from the control): owner-drawn surfaces raise
       all three, hosted-editor composites (editable `ComboBox`, `SearchBox`, up-downs, path pickers) and a
-      native `TextBox` raise `KeyDown` (#71); mnemonics/accelerators via the
+      native `TextBox` raise `KeyDown` (#71), a native `TextBox` and the editable `ComboBox` and up-downs all
+      three (sub-box below); mnemonics/accelerators via the
       form dialog-key chain done; a native `TextBox` now previews its keys through that chain over the
       peer key seam (Enter → `AcceptButton`, Escape → `CancelButton`, Tab/Shift+Tab navigation, menu
       shortcuts), with `AcceptsReturn`/`AcceptsTab` keeping the key for a multiline editor. Native
@@ -579,6 +580,18 @@ strategy (may differ per platform; note exceptions inline).
         a settable `KeyPressEventArgs.KeyChar` the later handlers and `OnKeyPress` see,
         `PreviewKeyDownEventArgs.KeyValue`, and `KeysConverter` (WinForms' shortcut text and terms, converted from
         dotnet/winforms) (`KeyEventMembersTests`, converted unguarded in `WinFormsKeyMembersTests`).
+  - [~] Typed characters in native text controls (`TextBox`, `MaskedTextBox`, `RichTextBox` and the
+        hosted editor of the editable `ComboBox` and the up-downs): `KeyDown` → `KeyPress` → `KeyUp`, as
+        in WinForms. `KeyPress` fires once per typed character — an input method's committed text once
+        per character, and the control characters Windows types (Enter `\r`, Backspace `\b`, Escape,
+        Ctrl+letter); `Handled` keeps the character out of the box, an assigned `KeyChar` is inserted in
+        its place. Paste, drop and the program's own writes raise no `KeyPress`. A composite raises the
+        events as itself; a key the box took (dialog keys) types nothing. Win32 over `WM_CHAR` (an IME result
+        arrives as `WM_IME_CHAR` → `WM_CHAR`), GTK over the editor's
+        `insert-text`, Cocoa over `insertText:` of the box's text view and field editor. Tested headless, on
+        GTK (real `GtkEntry`/`GtkTextView`/rich view: filter, selection kept, Enter/Backspace, paste) and on
+        Win32 (`WM_CHAR`); Cocoa is built, not run. Open: a test for the assigned `KeyChar`, which needs the
+        settable `KeyPressEventArgs.KeyChar`.
   - [x] `Keys` carries every Windows Forms OEM key with its VK value and alias (`OemQuestion`/`Oem2`,
         `OemSemicolon`/`Oem1`, … `OemBackslash`/`Oem102`); GTK and macOS map the US punctuation
         symbols (shifted ones through the other level) onto them, and menu shortcuts show the key cap

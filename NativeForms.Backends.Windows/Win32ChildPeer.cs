@@ -170,6 +170,15 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
           if (peer.OnKeyDownMessage(wParam))
             return 0;
           break;
+        case NativeMethods.WM_CHAR:
+          // The stock control types what the peer leaves in wParam, or nothing.
+          if (!peer.OnCharMessage(ref wParam))
+            return 0;
+          break;
+        case NativeMethods.WM_KEYUP or NativeMethods.WM_SYSKEYUP:
+          if (peer.OnKeyUpMessage(wParam))
+            return 0;
+          break;
         default:
           break;
       }
@@ -188,6 +197,18 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
   /// <see langword="true"/> swallows it. The base offers nothing — a peer with a key seam overrides.
   /// </summary>
   private protected virtual bool OnKeyDownMessage(nint virtualKey) => false;
+
+  /// <summary>
+  /// Offers a <c>WM_CHAR</c> to the peer before the stock control types it: <see langword="false"/> swallows it, and
+  /// a character written back to <paramref name="character"/> is typed instead. The base lets every one through.
+  /// </summary>
+  private protected virtual bool OnCharMessage(ref nint character) => true;
+
+  /// <summary>
+  /// Offers a <c>WM_KEYUP</c> (<c>WM_SYSKEYUP</c> with Alt) to the peer before the stock control sees it; returning
+  /// <see langword="true"/> swallows it. The base offers nothing.
+  /// </summary>
+  private protected virtual bool OnKeyUpMessage(nint virtualKey) => false;
 
   /// <summary>
   /// Turns a <c>WM_CONTEXTMENU</c> into a client-space context-menu request: the cursor position for a
