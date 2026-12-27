@@ -4121,6 +4121,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `DrawContainerGrabHandle`, `DrawLockedFrame`, `DrawGrid`, `DrawSelectionFrame` converted from WinForms' MIT
         source; `DrawVisualStyleBorder`, `ContrastControlDark`. Out of scope: `CreateHBitmap*` (Win32 handles) and the
         reversible screen drawing, which Wayland and macOS do not allow (`ControlPaintWinFormsTests`).
+  - [x] **Control renderers** (#763, `Hawkynt.NativeForms.WinForms.Drawing`): `ButtonRenderer`,
+        `CheckBoxRenderer`, `RadioButtonRenderer`, `GroupBoxRenderer` (the frame broken by the caption),
+        `TextBoxRenderer`, `ComboBoxRenderer`, `ProgressBarRenderer`, `ScrollBarRenderer`, `TabRenderer` and
+        `TrackBarRenderer` (evenly spread tick edges) draw each WinForms part as its `ThemePart`, with caption,
+        image and focus cue in the theme's colours, glyph and thumb sizes from the theme, and their state enums
+        (`PushButtonState` … `TrackBarThumbState`). The importer maps every member; painting a part allocates
+        nothing (`WinFormsControlRendererTests`, `WinFormsDrawingConversionTests`).
 - [x] Text and images drawn through a transform (#572): `IGraphics.DrawText(…, TextTrimming, Matrix3x2)` and
       `IGraphics.DrawImage(IImage, Rectangle, ImageScaling, Matrix3x2)` lay the text or image out in its box and map
       it to the surface through the matrix, so rotated or sheared text and pictures turn with it. GDI draws text in

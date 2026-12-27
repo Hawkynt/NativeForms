@@ -145,7 +145,10 @@ public sealed class VisualStyleRenderer {
   /// Draws an edge on the sides <paramref name="edges"/> names, in <paramref name="style"/>'s light and dark shades
   /// of the theme's control colour, and returns what is left inside it.
   /// </summary>
-  public Rectangle DrawEdge(Graphics dc, Rectangle bounds, Edges edges, EdgeStyle style, EdgeEffects effects) {
+  public Rectangle DrawEdge(Graphics dc, Rectangle bounds, Edges edges, EdgeStyle style, EdgeEffects effects) => Edge(dc, bounds, edges, style, effects);
+
+  /// <summary><see cref="DrawEdge"/> without a renderer, for the control renderers.</summary>
+  internal static Rectangle Edge(Graphics dc, Rectangle bounds, Edges edges, EdgeStyle style, EdgeEffects effects) {
     ArgumentNullException.ThrowIfNull(dc);
     var theme = Theme;
     var face = theme.ControlBackground;
@@ -290,23 +293,7 @@ public sealed class VisualStyleRenderer {
     return this.TrueSize() ?? Size.Empty;
   }
 
-  private Size? TrueSize() {
-    if (_kind != ElementKind.Part)
-      return null;
-
-    var theme = Theme;
-    return _part switch {
-      ThemePart.CheckBox or ThemePart.RadioButton => new(theme.CheckBoxSize, theme.CheckBoxSize),
-      ThemePart.TreeGlyphCollapsed or ThemePart.TreeGlyphExpanded => new(9, 9),
-      ThemePart.ScrollBarArrowUp or ThemePart.ScrollBarArrowDown or ThemePart.ScrollBarArrowLeft or ThemePart.ScrollBarArrowRight
-          or ThemePart.ScrollBarSizeBox or ThemePart.ComboDropDownButton => new(theme.ScrollBarSize, theme.ScrollBarSize),
-      ThemePart.SpinUp or ThemePart.SpinDown => new(theme.ScrollBarSize, theme.ScrollBarSize / 2),
-      ThemePart.ScrollBarGripperHorizontal or ThemePart.ScrollBarGripperVertical => new(8, 8),
-      ThemePart.TrackBarThumbHorizontal or ThemePart.TrackBarThumbUp or ThemePart.TrackBarThumbDown => new(11, 21),
-      ThemePart.TrackBarThumbVertical or ThemePart.TrackBarThumbLeft or ThemePart.TrackBarThumbRight => new(21, 11),
-      _ => null,
-    };
-  }
+  private Size? TrueSize() => _kind == ElementKind.Part ? VisualStyleParts.TrueSize(_part) : null;
 
   /// <summary>How far the element's content keeps from its edges.</summary>
   private Padding ContentMargins() => _kind != ElementKind.Part ? new(0, 0, 0, 0) : _part switch {
