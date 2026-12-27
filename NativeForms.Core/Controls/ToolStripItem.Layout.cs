@@ -30,9 +30,6 @@ public abstract partial class ToolStripItem {
     public int MergeIndex = -1;
     public ToolStripTextDirection TextDirection;
     public RightToLeft RightToLeft = RightToLeft.Inherit;
-    public string? AccessibleName;
-    public string? AccessibleDescription;
-    public AccessibleRole AccessibleRole;
     public object? CommandParameter;
     public AnchorStyles Anchor = AnchorStyles.Top | AnchorStyles.Left;
     public DockStyle Dock;
@@ -49,6 +46,18 @@ public abstract partial class ToolStripItem {
 
     /// <summary>The item's data binding state, made on first use (#626).</summary>
     public ItemBindings? Bindings;
+
+    /// <summary>What assistive technology is told about the item, made on the first accessibility setting or request.</summary>
+    public ItemAccessibility? Accessibility;
+  }
+
+  /// <summary>The accessibility settings of an item and its accessible element; one part, since few items set any.</summary>
+  private sealed class ItemAccessibility {
+    public string? Name;
+    public string? Description;
+    public AccessibleRole Role;
+    public string? DefaultActionDescription;
+    public AccessibleObject? Element;
   }
 
   private ItemSettings? _settings;
@@ -346,31 +355,34 @@ public abstract partial class ToolStripItem {
   /// <summary>The name an accessibility client reads for the item; <see langword="null"/> (the default)
   /// reads its caption.</summary>
   public string? AccessibleName {
-    get => _settings?.AccessibleName;
+    get => _settings?.Accessibility?.Name;
     set {
       if (value != this.AccessibleName)
-        this.Settings.AccessibleName = value;
+        this.AccessibilityPart.Name = value;
     }
   }
 
   /// <summary>The description an accessibility client reads for the item.</summary>
   public string? AccessibleDescription {
-    get => _settings?.AccessibleDescription;
+    get => _settings?.Accessibility?.Description;
     set {
       if (value != this.AccessibleDescription)
-        this.Settings.AccessibleDescription = value;
+        this.AccessibilityPart.Description = value;
     }
   }
 
   /// <summary>The role reported to accessibility clients; <see cref="NativeForms.AccessibleRole.Default"/> lets the item
   /// report its kind (push button, menu item, separator, …).</summary>
   public AccessibleRole AccessibleRole {
-    get => _settings?.AccessibleRole ?? AccessibleRole.Default;
+    get => _settings?.Accessibility?.Role ?? AccessibleRole.Default;
     set {
       if (value != this.AccessibleRole)
-        this.Settings.AccessibleRole = value;
+        this.AccessibilityPart.Role = value;
     }
   }
+
+  /// <summary>The item's accessibility part, made on first use.</summary>
+  private ItemAccessibility AccessibilityPart => this.Settings.Accessibility ??= new();
 
   /// <summary>The role reported to accessibility clients when <see cref="AccessibleRole"/> is left at its default.</summary>
   internal AccessibleRole EffectiveAccessibleRole => this.AccessibleRole != AccessibleRole.Default ? this.AccessibleRole : this switch {
@@ -382,8 +394,10 @@ public abstract partial class ToolStripItem {
     _ => AccessibleRole.PushButton,
   };
 
-  /// <summary>The name reported to accessibility clients: <see cref="AccessibleName"/>, or the caption.</summary>
-  internal string EffectiveAccessibleName => this.AccessibleName ?? this.DisplayText;
+  /// <summary>The name reported to accessibility clients: <see cref="AccessibleName"/>, else the caption, else (an
+  /// icon-only item) its <see cref="ToolTipText"/>.</summary>
+  internal string EffectiveAccessibleName
+    => this.AccessibleName ?? (this.DisplayText.Length > 0 ? this.DisplayText : this.ToolTipText ?? string.Empty);
 
   /// <summary>The value the <see cref="Command"/> receives in <see cref="System.Windows.Input.ICommand.CanExecute"/>
   /// and <see cref="System.Windows.Input.ICommand.Execute"/>; <see langword="null"/> by default.</summary>
