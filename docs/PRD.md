@@ -2552,6 +2552,23 @@ strategy (may differ per platform; note exceptions inline).
           selection and state changes are raised as UIA events while a client listens. MSAA keeps the
           stock-control shadow. Read back through the UI Automation client on the Windows CI leg.
     - [ ] macOS: `NSAccessibilityElement` children for the parts.
+    - [x] The Windows Forms accessibility API a port's own code uses (#269): `AccessibleObject`'s `HitTest`,
+          `Navigate` (`AccessibleNavigation`), `Select` (`AccessibleSelection`), `GetSelected`, `KeyboardShortcut`,
+          settable `Name` and `Value`, `RaiseLiveRegionChanged` (`IAutomationLiveRegion`, which `Label` and
+          `ToolStripStatusLabel` implement) and `RaiseAutomationNotification` (`AutomationNotificationKind`,
+          `AutomationNotificationProcessing`); every WinForms role, state and event (`AccessibleRole`,
+          `AccessibleStates`, `AccessibleEvent` named and numbered as WinForms' `AccessibleEvents`);
+          `ControlAccessibleObject.Handle`, `NotifyClients` and a parent that is the parent control's element;
+          `Control.AccessibilityNotifyClients` and `GetAccessibilityObjectById`;
+          `ToolStripItemAccessibleObject.AddState`, `DomainUpDown.DomainItemAccessibleObject`,
+          `ToolStripControlHost.ToolStripHostedControlAccessibleObject`. `Bounds` and `HitTest` are in screen
+          coordinates, as in WinForms, so a ported element's rectangles mean the same; the UI Automation provider
+          asks `HitTest` and `Navigate`, so an application's overrides reach the platform, and the list and tree
+          answer `HitTest` from their own hit test. The importer writes `ControlAccessibleObject` for every
+          control's nested accessible object (`Control.ControlAccessibleObject`, `ButtonBase…`, `CheckBox…`, …), the
+          item's for a tool strip item's, and the toolkit namespace for `System.Windows.Forms.Automation`; the ones
+          built on a Win32 child handle or a type NativeForms has no control for are out of scope with their reason
+          (`AccessibleObjectMembersTests`, `WinFormsAccessibilityImportTests`, `WinFormsMappingTests.ApiCoverage`).
   - [ ] macOS/NSAccessibility (`CocoaAccessibility.Describe` ships: it sets `setAccessibilityLabel:`,
         `setAccessibilityHelp:` and a real AppKit role constant — resolved out of the framework's
         exported symbols rather than hardcoded — behind a `respondsToSelector:` guard, and both
@@ -4487,7 +4504,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] The `Control` members with no NativeForms counterpart are out of scope with a reason each, in
         `docs/winforms-api-coverage.md`: the Win32 message preprocessing and window-procedure chain, character
         preprocessing (`IsInputChar`, `ProcessDialogChar`), the IME modes, handle creation and re-creation, raising
-        by `EventHandlerList` key (`RaiseKeyEvent`, `RaiseMouseEvent`, `RaisePaintEvent`, `RaiseDragEvent`), accessibility by child id and `IsAccessible`, the obsolete `RenderRightToLeft` and
+        by `EventHandlerList` key (`RaiseKeyEvent`, `RaiseMouseEvent`, `RaisePaintEvent`, `RaiseDragEvent`), `IsAccessible`, the obsolete `RenderRightToLeft` and
         `ScaleCore`, `ScaleBitmapLogicalToDevice`, `OnPrint`, `UpdateZOrder`, `OnRegionChanged`/`OnStyleChanged` (their events are
         dropped), the designer site, and the bare constructors (`WinFormsMappingTests.ApiCoverage`).
   - [x] `TableLayoutPanel` cell members: `SetColumn`/`SetRow` (one axis pinned: the first free cell of that column

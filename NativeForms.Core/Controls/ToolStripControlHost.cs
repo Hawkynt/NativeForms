@@ -205,4 +205,17 @@ public class ToolStripControlHost : ToolStripItem {
   /// flag while its peer stays hidden.
   /// </summary>
   internal bool Placed { get; set; }
+
+  /// <summary>
+  /// The element of a control hosted on a strip: the control's own (<see cref="ControlAccessibleObject"/>), whose
+  /// parent is the element of the item hosting it rather than of the strip the control is parented to, as Windows
+  /// Forms' <c>ToolStripControlHost.ToolStripHostedControlAccessibleObject</c>.
+  /// </summary>
+  /// <param name="toolStripHostedControl">The hosted control.</param>
+  /// <param name="toolStripControlHost">The item hosting it.</param>
+  public class ToolStripHostedControlAccessibleObject(Control toolStripHostedControl, ToolStripControlHost toolStripControlHost)
+      : ControlAccessibleObject(toolStripHostedControl) {
+    /// <inheritdoc/>
+    public override AccessibleObject? Parent => toolStripControlHost.AccessibilityObject;
+  }
 }

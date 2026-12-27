@@ -160,7 +160,7 @@ internal static unsafe class GtkAccessibility {
     if (parent is null || element.Owner?.Peer is not GtkControlPeer peer || peer.WidgetHandle == 0)
       return 0;
 
-    var parentAtk = parent.Parent is null
+    var parentAtk = parent.IsControlRoot
         ? NativeMethods.gtk_widget_get_accessible(peer.WidgetHandle)
         : ElementOf(parent);
     if (parentAtk == 0)
@@ -445,7 +445,7 @@ internal static unsafe class GtkAccessibility {
         var index = element.IndexInParent;
 
         // Under the canvas, the element children follow the native child widgets.
-        if (index >= 0 && element.Parent?.Parent is null && element.Owner?.Peer is GtkControlPeer peer)
+        if (index >= 0 && element.Parent is { IsControlRoot: true } && element.Owner?.Peer is GtkControlPeer peer)
           index += _parentNChildren(NativeMethods.gtk_widget_get_accessible(peer.WidgetHandle));
 
         return index;
@@ -497,29 +497,31 @@ internal static unsafe class GtkAccessibility {
         return;
 
       try {
+        // The element's bounds are on screen already (as Windows Forms has them); ATK may want them relative.
         var bounds = element.Bounds;
         if (bounds.IsEmpty)
           return;
 
-        var window = NativeMethods.gtk_widget_get_window(peer.WidgetHandle);
         var (left, top) = (0, 0);
-        if (window != 0)
-          NativeMethods.gdk_window_get_origin(window, out left, out top);
-
         switch (coordinates) {
           case 1: { // ATK_XY_WINDOW: relative to the toplevel's window
               var toplevel = NativeMethods.gtk_widget_get_window(NativeMethods.gtk_widget_get_toplevel(peer.WidgetHandle));
               if (toplevel != 0) {
                 NativeMethods.gdk_window_get_origin(toplevel, out var windowLeft, out var windowTop);
-                left -= windowLeft;
-                top -= windowTop;
+                (left, top) = (-windowLeft, -windowTop);
               }
 
               break;
             }
-          case 2: { // ATK_XY_PARENT
-              var parent = element.Parent is { Parent: not null } inner ? inner.Bounds : default;
-              (left, top) = (-parent.X, -parent.Y);
+          case 2: { // ATK_XY_PARENT: relative to the parent element, or to the canvas under the control's own
+              if (element.Parent is { IsControlRoot: false } inner) {
+                var parent = inner.Bounds;
+                (left, top) = (-parent.X, -parent.Y);
+              } else {
+                var canvas = peer.PointToScreen(System.Drawing.Point.Empty);
+                (left, top) = (-canvas.X, -canvas.Y);
+              }
+
               break;
             }
         }

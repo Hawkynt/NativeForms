@@ -1280,10 +1280,54 @@ public abstract partial class Control : IWin32Window {
         return made;
 
       var created = this.CreateAccessibilityInstance();
+      created.RootOf = this;
       (_appearance ??= new()).Accessibility = created;
       return created;
     }
   }
+
+  /// <summary>
+  /// A rectangle in this control's client coordinates as an <see cref="AccessibleObject.Bounds"/>: on screen,
+  /// or empty while the control is not shown or the rectangle has no area.
+  /// </summary>
+  internal Rectangle AccessibleScreenBounds(Rectangle client)
+      => _peer is null || client.Width <= 0 || client.Height <= 0 ? Rectangle.Empty : this.RectangleToScreen(client);
+
+  /// <summary>The Win32 object id of a window's client area, <c>OBJID_CLIENT</c>, whose children the accessibility child ids count.</summary>
+  internal const int ClientObjectId = -4;
+
+  /// <summary>
+  /// Tells assistive technology that <paramref name="accEvent"/> happened to the part of this control at
+  /// <paramref name="childID"/> (a child of <see cref="AccessibilityObject"/>), or to the control itself for a
+  /// negative id. Nothing happens before a client has asked for the control's element: nobody is listening.
+  /// </summary>
+  protected void AccessibilityNotifyClients(AccessibleEvent accEvent, int childID)
+      => this.AccessibilityNotifyClients(accEvent, ClientObjectId, childID);
+
+  /// <summary>
+  /// <see cref="AccessibilityNotifyClients(AccessibleEvent, int)"/> for an object id: the client area's
+  /// (<c>OBJID_CLIENT</c>, -4) children by <paramref name="childID"/>; a positive id is an object of the
+  /// control's own, found through <see cref="GetAccessibilityObjectById"/>; any other, such as a scroll bar's,
+  /// is the control itself.
+  /// </summary>
+  protected void AccessibilityNotifyClients(AccessibleEvent accEvent, int objectID, int childID) {
+    if (_appearance?.Accessibility is not { } root)
+      return;
+
+    var element = objectID switch {
+      ClientObjectId => childID >= 0 ? root.GetChild(childID) : root,
+      > 0 => this.GetAccessibilityObjectById(objectID),
+      _ => root,
+    };
+    this.NotifyAccessible(accEvent, element ?? root);
+  }
+
+  /// <summary>
+  /// The element of this control's that a positive object id names, for a control that numbers parts of
+  /// its own outside <see cref="AccessibilityObject"/>'s children; <see langword="null"/> (the control's own
+  /// element) by default.
+  /// </summary>
+  protected virtual AccessibleObject? GetAccessibilityObjectById(int objectId) => null;
 
   /// <summary>Whether <see cref="AccessibilityObject"/> was ever asked for.</summary>
   internal bool HasAccessibilityObject => _appearance?.Accessibility is not null;
@@ -1295,10 +1339,18 @@ public abstract partial class Control : IWin32Window {
   protected virtual AccessibleObject CreateAccessibilityInstance() => new ControlAccessibleObject(this);
 
   /// <summary>Announces <paramref name="text"/> as the new content of a live region on this control (<see cref="Label.LiveSetting"/>).</summary>
-  internal void NotifyLiveRegion(string text, AutomationLiveSetting setting) {
-    if (setting != AutomationLiveSetting.Off)
-      _peer?.NotifyLiveRegion(text, setting);
+  /// <returns>Whether the platform was told: false for <see cref="AutomationLiveSetting.Off"/> or before the control is shown.</returns>
+  internal bool NotifyLiveRegion(string text, AutomationLiveSetting setting) {
+    if (setting == AutomationLiveSetting.Off || _peer is not { } peer)
+      return false;
+
+    peer.NotifyLiveRegion(text, setting);
+    return true;
   }
+
+  /// <summary>Has the platform announce <paramref name="text"/> for <paramref name="element"/> (<see cref="AccessibleObject.RaiseAutomationNotification"/>).</summary>
+  internal bool NotifyAutomation(AccessibleObject element, AutomationNotificationKind kind, AutomationNotificationProcessing processing, string text)
+      => _peer is { } peer && peer.NotifyAutomation(element, kind, processing, text);
 
   /// <summary>
   /// Tells the platform that <paramref name="element"/> (the control itself when null) changed. Nothing
