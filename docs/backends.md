@@ -1496,6 +1496,23 @@ files on disk (a `string[]`), and one for entries inside a ZIP file as Explorer'
 exposes them (file descriptors only — a `VirtualFile[]` whose content was read byte-identical in the
 handler). A drop from Outlook itself was not tried.
 
+## Drop descriptions
+
+A drop target describes the drop it would make through `DragEventArgs.DropImageType`, `Message` and
+`MessageReplacementToken` (`"Copy to %1"` with `"Documents"`), as Windows Forms does. The core keeps the
+description for the rest of the target's hover on every backend — the next `DragOver` and the
+`DragDrop` start with it, leaving the target clears it, and a handler setting `Invalid` keeps the
+previous one — and `KeyState` reports the buttons and keys held. Only the shell draws descriptions:
+
+| | **GTK 3** | **Win32** | **Cocoa** |
+| --- | --- | --- | --- |
+| Drag from another application | kept for the handlers only: GTK has no drop description, the source's drag icon stays as it is | written onto the OLE data object as `CFSTR_DROPDESCRIPTION` (with `InShellDragLoop` and `IsShowingText`) and the shell's drag image shown over the window through `IDropTargetHelper`, as Windows Forms does — only once a target set a description; leaving or dropping takes it off. Messages longer than 259 characters are cut | kept for the handlers only: AppKit has no drop description; the badge follows the effect |
+| `KeyState` | the modifier keys at the drop (`gdk_keymap_get_modifier_state`), GTK delivering the final drop only | OLE's `grfKeyState` on every enter, move and drop | the modifier keys at the drop, AppKit delivering the final drop only |
+| In-process drag | kept for the handlers only: an in-process drag shows no drag image (a `TreeView` paints its own) | the same | the same |
+
+Win32 was tested through the drop target's vtable with a data object that stores what `SetData` is given; the
+shell's drawing of the description over a real Explorer drag was not watched yet.
+
 ## How the screenshots are produced
 
 `--shoot` walks the tab strip through the tab control's own `SelectedIndex` rather than by

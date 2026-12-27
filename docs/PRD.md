@@ -2358,6 +2358,13 @@ strategy (may differ per platform; note exceptions inline).
         `CFSTR_FILECONTENTS` (`IStream`/`HGLOBAL`, `IStorage` refused) → `VirtualFile[]` — verified
         through the vtable in tests, and with real shell data objects (files on disk; ZIP entries from
         Explorer's compressed-folder view, which offers descriptors only) fed to the drop target
+  - [x] Drop descriptions (#764): `DragEventArgs.DropImageType` (`DropImageType`, the shell's `DROPIMAGETYPE`
+        values), `Message`, `MessageReplacementToken` and `KeyState`, and Windows Forms' six- and nine-argument
+        constructors; a description stays for the rest of its target's hover (next `DragOver`, `DragDrop`) and
+        leaving clears it, in process and for OS drags on every backend. Win32 writes it onto the OLE data object
+        (`CFSTR_DROPDESCRIPTION`) and shows the shell's drag image through `IDropTargetHelper` (converted from
+        Windows Forms' `DropTarget`/`DragDropHelper`, MIT); GTK and Cocoa have no drop description and keep it for
+        the handlers (docs/backends.md) (`DropDescriptionTests`, `Win32DropDescriptionTests`)
   - [x] Win32 drag-out: `SHDoDragDrop` over a hand-built `IDataObject` (file descriptors with size,
         time and folder attributes; `FileContents` as an `IStream` over the app's stream) — verified
         through the vtable in tests, and by Explorer's own folder `IDropTarget` consuming it: every
