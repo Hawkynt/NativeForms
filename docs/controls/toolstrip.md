@@ -164,6 +164,9 @@ buttons, the overflow button, the strip's background, bottom border and grip and
 from `…Begin` over `…Middle` to `…End`; `RoundedEdges` (default on) leaves the border's corners out and
 `UseSystemColors` fills buttons with the solid `…Highlight` colours of the desktop's theme. Without a table the
 renderer keeps the theme look, and `ColorTable` hands out the theme's table.
+A menu strip fills from `MenuStripGradientBegin` on its leading edge to `MenuStripGradientEnd` on its trailing one,
+without a border; a status strip does the same with the `StatusStripGradient…` pair and draws its top line in
+`StatusStripBorder`.
 
 ```csharp
 sealed class Ocean : ProfessionalColorTable {
