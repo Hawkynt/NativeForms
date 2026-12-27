@@ -18,7 +18,8 @@ namespace Hawkynt.NativeForms;
 /// </para>
 /// <para>
 /// No reflection: a member name resolves through the item's <see cref="IBindableItem.FindBindableMember"/>
-/// lookup, which the <c>[Bindable]</c> generator writes, and a control property through the control's own
+/// lookup, which the <c>[Bindable]</c> generator writes, else through the descriptors its list writes itself (a
+/// <c>DataSet</c>'s tables, a <c>DataTable</c>'s columns and relations), and a control property through the control's own
 /// lookup (the common properties of the toolkit's controls, plus a <c>[Bindable]</c> user control's).
 /// <see cref="MemberPath"/> and <see cref="PropertyMember"/> take compiled members instead, which is what the
 /// WinForms importer writes when it knows the types.
@@ -454,26 +455,50 @@ public class Binding {
   /// <see cref="INotifyPropertyChanged"/> and the member's own change event, and the currency of any list
   /// on the way. <paramref name="strict"/> throws for a member that does not exist, as adding the binding does.
   /// </summary>
+  /// <remarks>
+  /// A name the item does not resolve itself comes from the descriptors its list writes (a <c>DataSet</c>'s tables, a
+  /// table's columns and relations). A table or relation leads to the currency of its path in the context, which
+  /// <c>context[set, "Menu"]</c> returns too, rather than to a view of its own for every binding.
+  /// </remarks>
   private void Walk(bool strict) {
     this.Unwalk();
     var current = _manager?.Current;
+    var items = (_manager as CurrencyManager)?.List;
+    var described = false; // whether the step before was a list its owner's descriptors name
+    var fromSource = true; // whether every step before was one, so the context knows the path
     for (var i = 0; i < _segments.Length; ++i) {
-      if (i > 0 && ListOf(current) is { } list && _context is { } context) {
-        var manager = context[list];
-        _lists[i] = manager;
-        manager.CurrentItemChanged += this.OnPathCurrencyChanged;
-        current = manager.Current;
+      if (i > 0) {
+        items = null;
+        var manager = _context is not { } context ? null
+          : described ? context[this.DataSource!, this.PathTo(i)]
+          : ListOf(current) is not { } list ? null
+          : i == 1 && this.DataSource is IListSource { ContainsListCollection: true } ? context.TableOf(this.DataSource, _segments[0], list)
+          : context[list];
+        if (manager is not null) {
+          _lists[i] = manager;
+          manager.CurrentItemChanged += this.OnPathCurrencyChanged;
+          current = manager.Current;
+          items = (manager as CurrencyManager)?.List;
+        }
       }
 
+      var owner = current;
+      var member = this.MemberPath?[i] ?? (current is null ? null : BindableMembers.FindBindable(current, _segments[i]));
+      described = false;
+      if (member is null && BindableMembers.FindDescribed(items, ref current, _segments[i]) is { } descriptor) {
+        member = descriptor;
+        described = fromSource && descriptor.IsList && i < _segments.Length - 1;
+      }
+
+      fromSource = described;
       _owners[i] = current;
+      if (member is null && strict && (current is not null || items is ITypedList))
+        throw new ArgumentException($"Cannot bind to the property or column {_segments[i]} on the data source: {(owner ?? items!).GetType().Name} has no such member that can be found without reflection. Mark the class [Bindable] (and partial), or bind with compiled members (MemberPath).", "dataMember");
+
       if (current is null) {
-        _resolved[i] = this.MemberPath?[i];
+        _resolved[i] = member;
         continue;
       }
-
-      var member = this.MemberPath?[i] ?? BindableMembers.FindBindable(current, _segments[i]);
-      if (member is null && strict)
-        throw new ArgumentException($"Cannot bind to the property or column {_segments[i]} on the data source: {current.GetType().Name} has no such member that can be found without reflection. Mark the class [Bindable] (and partial), or bind with compiled members (MemberPath).", "dataMember");
 
       _resolved[i] = member;
       if (current is INotifyPropertyChanged notifying)
@@ -483,9 +508,12 @@ public class Binding {
       else
         member?.AddValueChanged(current, _fieldChanged ??= this.OnFieldValueChanged);
 
-      current = member is null ? null : member.GetValue(current);
+      current = member is null || described ? null : member.GetValue(current);
     }
   }
+
+  /// <summary>The first <paramref name="count"/> segments of the path.</summary>
+  private string PathTo(int count) => count == 1 ? _segments[0] : string.Join('.', _segments, 0, count);
 
   private void Unwalk() {
     for (var i = 0; i < _segments.Length; ++i) {
@@ -518,7 +546,7 @@ public class Binding {
 
   private void OnOwnerPropertyChanged(object? sender, PropertyChangedEventArgs e) {
     for (var i = 0; i < _segments.Length; ++i) {
-      if (!ReferenceEquals(_owners[i], sender) || !string.IsNullOrEmpty(e.PropertyName) && !string.Equals(e.PropertyName, _segments[i], StringComparison.Ordinal))
+      if (!ReferenceEquals(_owners[i], sender) || !string.IsNullOrEmpty(e.PropertyName) && !string.Equals(e.PropertyName, _segments[i], StringComparison.OrdinalIgnoreCase))
         continue;
 
       if (i < _segments.Length - 1)

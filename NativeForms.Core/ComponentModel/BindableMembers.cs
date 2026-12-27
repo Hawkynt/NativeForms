@@ -41,6 +41,26 @@ internal static class BindableMembers {
       => item is Control control ? ControlBindingMembers.Find(control, memberName) : (item as IBindableItem)?.FindBindableMember(memberName);
 
   /// <summary>
+  /// The member <paramref name="memberName"/> (matched ignoring case) of <paramref name="item"/> that the
+  /// <see cref="System.ComponentModel.ITypedList"/> descriptors of <paramref name="list"/>, the list it is an item of,
+  /// name; <see langword="null"/> when they do not. A source of lists (a <c>DataSet</c>) is its own list's one item,
+  /// which carries the tables: <paramref name="item"/> becomes it when the member is found there.
+  /// </summary>
+  public static DescribedMember? FindDescribed(object? list, ref object? item, string memberName) {
+    var owner = item;
+    if (item is System.ComponentModel.IListSource { ContainsListCollection: true } source) {
+      list = source.GetList();
+      owner = list is System.Collections.IList { Count: > 0 } items ? items[0] : null;
+    }
+
+    if ((list as System.ComponentModel.ITypedList)?.GetItemProperties(null).Find(memberName, ignoreCase: true) is not { } descriptor)
+      return null;
+
+    item = owner;
+    return new(descriptor);
+  }
+
+  /// <summary>
   /// Reads the member <paramref name="memberName"/> (matched ignoring case) of <paramref name="item"/>, an item of
   /// <paramref name="list"/>, through the list's <see cref="System.ComponentModel.ITypedList"/> descriptors: a
   /// <c>DataSet</c>'s tables, the relations of a <c>DataTable</c>'s rows. The list writes those descriptors itself,
@@ -56,4 +76,27 @@ internal static class BindableMembers {
     value = descriptor.GetValue(item);
     return true;
   }
+}
+
+/// <summary>A member a list describes itself (a <c>DataView</c>'s column), over the descriptor the list wrote.</summary>
+/// <remarks>Its change is heard through the item's <see cref="System.ComponentModel.INotifyPropertyChanged"/>, as a <c>DataRowView</c> raises it.</remarks>
+internal sealed class DescribedMember(System.ComponentModel.PropertyDescriptor descriptor) : BindableMember(descriptor.Name) {
+  /// <summary>Whether the member is a list: a data set's table, a relation's rows.</summary>
+  public bool IsList => typeof(System.Collections.IList).IsAssignableFrom(descriptor.PropertyType) && !descriptor.PropertyType.IsArray;
+
+  public override Type MemberType => descriptor.PropertyType;
+
+  public override bool IsReadOnly => descriptor.IsReadOnly;
+
+  public override bool SupportsChangeEvents => false;
+
+  public override object? GetValue(object component) => descriptor.GetValue(component);
+
+  public override void SetValue(object component, object? value) => descriptor.SetValue(component, value);
+
+  public override bool AddValueChanged(object component, EventHandler handler) => false;
+
+  public override void RemoveValueChanged(object component, EventHandler handler) { }
+
+  public override bool IsMemberOf(object? component) => component is not null;
 }
