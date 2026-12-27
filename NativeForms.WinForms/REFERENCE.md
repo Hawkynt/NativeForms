@@ -105,10 +105,15 @@ The members of GDI+'s `System.Drawing.Image` and `Bitmap` that the toolkit's `II
 | `FromStream` | `static IImage FromStream(Stream stream, bool useEmbeddedColorManagement)` | Loads the image the stream holds; colour profiles are not applied. |
 | `FromStream` | `static IImage FromStream(Stream stream, bool useEmbeddedColorManagement, bool validateImageData)` | Loads the image the stream holds; colour profiles are not applied, and the data is always checked. |
 | `GetPixel` | `static Color GetPixel(this IImage image, int x, int y)` | The colour of the pixel, as GDI+'s `Bitmap.GetPixel`. |
+| `Save` | `static void Save(this IImage image, Stream outputStream)` | Writes the icon to the stream as an icon file of one PNG entry, as GDI+'s `Icon.Save(stream)`. |
+| `Save` | `static void Save(this IImage image, Stream stream, ImageFormat format)` | Writes the image to the stream in `format`, as GDI+'s `Image.Save(stream, format)`, encoded in-house (`ImageEncoder`): PNG (and `MemoryBmp` as PNG), a 32-bit BMP that keeps the alpha, or an icon of one PNG entry. |
+| `Save` | `static void Save(this IImage image, string filename)` | Writes the image to the file as PNG, as GDI+'s `Image.Save(filename)` writes a bitmap made in memory. |
+| `Save` | `static void Save(this IImage image, string filename, ImageFormat format)` | Writes the image to the file in `format`, as GDI+'s `Image.Save(filename, format)`; see `Save(Stream, ImageFormat)`. |
 | `SetPixel` | `static void SetPixel(this IImage image, int x, int y, Color color)` | Sets the pixel's colour, as GDI+'s `Bitmap.SetPixel`, on an off-screen surface (`Bitmaps.Create`, an imported `new Bitmap(width, height)`). A surface is opaque: a translucent colour is blended over the pixel there. |
 | `ToBitmap` | `static IImage ToBitmap(this IImage image)` | The icon as a bitmap, as GDI+'s `Icon.ToBitmap()`: a copy of its pixels that keeps the transparency (see `Clone`). Draw on a `Bitmaps.Create(icon)` copy instead where the bitmap is drawn on. |
 | `get_HorizontalResolution` | `static float get_HorizontalResolution(IImage image)` | 96 dots per inch, as GDI+ gives a bitmap made in memory: NativeForms draws images pixel for pixel. |
 | `get_PhysicalDimension` | `static SizeF get_PhysicalDimension(IImage image)` | The size as GDI+'s `Image.PhysicalDimension` gives it for a bitmap: in pixels. |
+| `get_RawFormat` | `static ImageFormat get_RawFormat(IImage image)` | `MemoryBmp`: NativeForms keeps no file format with an image, as GDI+ answers for a bitmap made in memory. |
 | `get_Size` | `static Size get_Size(IImage image)` | The width and height in pixels, as GDI+'s `Image.Size`. |
 | `get_Tag` | `static object get_Tag(IImage image)` | Any object the code keeps with the image, as GDI+'s `Image.Tag`; it lives as long as the image. |
 | `get_VerticalResolution` | `static float get_VerticalResolution(IImage image)` | 96 dots per inch, as GDI+ gives a bitmap made in memory: NativeForms draws images pixel for pixel. |
@@ -141,7 +146,7 @@ GDI+'s direct pixel access on the toolkit's `IImage` (#768): `LockBits`/`UnlockB
 
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
-[`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageLockMode`](#imagelockmode) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`ProgressBarRenderer`](#progressbarrenderer) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TrackBarRenderer`](#trackbarrenderer) · [`WrapMode`](#wrapmode)
+[`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`BufferedGraphics`](#bufferedgraphics) · [`BufferedGraphicsContext`](#bufferedgraphicscontext) · [`BufferedGraphicsManager`](#bufferedgraphicsmanager) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageFormat`](#imageformat) · [`ImageLockMode`](#imagelockmode) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`ProgressBarRenderer`](#progressbarrenderer) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemFonts`](#systemfonts) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TrackBarRenderer`](#trackbarrenderer) · [`WrapMode`](#wrapmode)
 
 #### `BitmapData`
 
@@ -343,6 +348,41 @@ GDI+'s `System.Drawing.Brushes`: one shared, unchangeable `SolidBrush` per named
 | `White` | `static Brush White { get; }` | A brush of white. |
 | `YellowGreen` | `static Brush YellowGreen { get; }` | A brush of yellow green. |
 | `Yellow` | `static Brush Yellow { get; }` | A brush of yellow. |
+
+#### `BufferedGraphics`
+
+GDI+'s `BufferedGraphics`: an off-screen bitmap to draw a frame on, then `Render` onto the surface it was allocated for. Dispose it when done; that releases the bitmap.
+
+Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Graphics` | `Graphics Graphics { get; }` | The surface to draw the frame on, in the target's coordinates. |
+| `Dispose` | `void Dispose()` | Releases the bitmap. |
+| `Render` | `void Render()` | Draws the buffer onto the surface it was allocated for, at the allocated rectangle. |
+| `Render` | `void Render(Graphics target)` | Draws the buffer onto `target`, at the allocated rectangle. |
+
+#### `BufferedGraphicsContext`
+
+GDI+'s `BufferedGraphicsContext`: it allocates `BufferedGraphics` for a surface.
+
+Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `BufferedGraphicsContext` | `BufferedGraphicsContext()` |  |
+| `MaximumBuffer` | `Size MaximumBuffer { get; set; }` | Kept for imported code: every buffer is an off-screen bitmap of its own. |
+| `Allocate` | `BufferedGraphics Allocate(Graphics targetGraphics, Rectangle targetRectangle)` | A buffer for `targetRectangle` of `targetGraphics`, as GDI+'s `Allocate(Graphics, Rectangle)`: its `Graphics` draws in the target's coordinates onto an off-screen bitmap of the rectangle's size, which `Render` draws onto the target. |
+| `Dispose` | `void Dispose()` | Does nothing: each `BufferedGraphics` releases its own bitmap. |
+| `Invalidate` | `void Invalidate()` | Does nothing: no buffer is shared between allocations. |
+
+#### `BufferedGraphicsManager`
+
+GDI+'s `BufferedGraphicsManager`: the application's `BufferedGraphicsContext`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Current` | `static BufferedGraphicsContext Current { get; }` | The application's buffer context. |
 
 #### `ButtonBorderStyle`
 
@@ -1038,6 +1078,33 @@ GDI+'s `System.Drawing.ImageAnimator`: tells code when an animated image's frame
 | `UpdateFrames` | `static void UpdateFrames()` | Nothing to do: an animated image draws the frame its time selects. |
 | `UpdateFrames` | `static void UpdateFrames(IImage image)` | Nothing to do: an animated image draws the frame its time selects. |
 
+#### `ImageFormat`
+
+GDI+'s image file formats (`System.Drawing.Imaging.ImageFormat`), each named by GDI+'s GUID. `Save` encodes `Png`, `Bmp` and `Icon` in-house (`MemoryBmp` as PNG, as GDI+ writes a bitmap made in memory); the others have no encoder.
+
+Implements `IEquatable<ImageFormat>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ImageFormat` | `ImageFormat(Guid guid)` | GDI+'s image file formats (`System.Drawing.Imaging.ImageFormat`), each named by GDI+'s GUID. `Save` encodes `Png`, `Bmp` and `Icon` in-house (`MemoryBmp` as PNG, as GDI+ writes a bitmap made in memory); the others have no encoder. |
+| `Bmp` | `static ImageFormat Bmp { get; }` | Windows bitmap. |
+| `Emf` | `static ImageFormat Emf { get; }` | Enhanced metafile. |
+| `Exif` | `static ImageFormat Exif { get; }` | Exchangeable Image File format. |
+| `Gif` | `static ImageFormat Gif { get; }` | Graphics Interchange Format. |
+| `Guid` | `Guid Guid { get; }` | The GUID GDI+ names the format by. |
+| `Heif` | `static ImageFormat Heif { get; }` | High Efficiency Image Format. |
+| `Icon` | `static ImageFormat Icon { get; }` | Windows icon. |
+| `Jpeg` | `static ImageFormat Jpeg { get; }` | JPEG. |
+| `MemoryBmp` | `static ImageFormat MemoryBmp { get; }` | A bitmap made in memory. |
+| `Png` | `static ImageFormat Png { get; }` | Portable Network Graphics. |
+| `Tiff` | `static ImageFormat Tiff { get; }` | Tagged Image File Format. |
+| `Webp` | `static ImageFormat Webp { get; }` | WebP. |
+| `Wmf` | `static ImageFormat Wmf { get; }` | Windows metafile. |
+| `Equals` | `bool Equals(ImageFormat other)` | Whether `other` names the same format. |
+| `Equals` | `override bool Equals(object o)` | Whether `o` is an `ImageFormat` of the same GUID. |
+| `GetHashCode` | `override int GetHashCode()` | The GUID's hash. |
+| `ToString` | `override string ToString()` | The format's name as GDI+ gives it (`MemoryBMP`, `Png`, …), or `[ImageFormat: guid]`. |
+
 #### `ImageLockMode`
 
 How `LockBits` locks an image (`System.Drawing.Imaging.ImageLockMode`), with GDI+'s values.
@@ -1715,6 +1782,22 @@ WinForms' `System.Drawing.SystemColors` read from the NativeForms theme: the app
 | `WindowFrame` | `static Color WindowFrame { get; }` | Window frame: the theme's `Border`. |
 | `WindowText` | `static Color WindowText { get; }` | Window text: the theme's `ControlText`. |
 | `Window` | `static Color Window { get; }` | Window: the theme's `FieldBackground`. |
+
+#### `SystemFonts`
+
+GDI+'s `System.Drawing.SystemFonts` read from the NativeForms theme: the application's `Theme` when one is set, otherwise the desktop's. The theme carries one user interface font, the one every control draws with, so each role is that font, as the desktops NativeForms runs on use one font for captions, menus, message boxes and icon titles.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CaptionFont` | `static Font CaptionFont { get; }` | The font of window captions: the theme's font. |
+| `DefaultFont` | `static Font DefaultFont { get; }` | The font of dialogs and controls: the theme's font. |
+| `DialogFont` | `static Font DialogFont { get; }` | The font of dialogs: the theme's font. |
+| `IconTitleFont` | `static Font IconTitleFont { get; }` | The font of icon titles: the theme's font. |
+| `MenuFont` | `static Font MenuFont { get; }` | The font of menus: the theme's font. |
+| `MessageBoxFont` | `static Font MessageBoxFont { get; }` | The font of message boxes: the theme's font. |
+| `SmallCaptionFont` | `static Font SmallCaptionFont { get; }` | The font of small (tool window) captions: the theme's font. |
+| `StatusFont` | `static Font StatusFont { get; }` | The font of status bars: the theme's font. |
+| `GetFontByName` | `static Font? GetFontByName(string systemFontName)` | The font of the property named `systemFontName` (`"MenuFont"`, …), or `null` for any other name, as in GDI+. |
 
 #### `SystemPens`
 

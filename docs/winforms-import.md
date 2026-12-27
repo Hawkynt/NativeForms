@@ -2230,8 +2230,8 @@ same way, and the project references the package only when converted drawing is 
 | Area | Types | Mapped members | Unsupported members | Unsupported types |
 | --- | ---: | ---: | ---: | --- |
 | shapes | 16 | 47 | 6 | – |
-| text | 13 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection` |
-| images | 15 | 52 | 16 | – |
+| text | 14 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection` |
+| images | 16 | 55 | 16 | – |
 | transforms | 4 | 45 | 8 | – |
 | clipping | 2 | 27 | 4 | – |
 | paths | 2 | 30 | 11 | – |
@@ -2239,7 +2239,7 @@ same way, and the project references the package only when converted drawing is 
 | hatches | 3 | 7 | 0 | – |
 | compositing | 6 | 8 | 0 | – |
 | pens and brushes | 12 | 17 | 7 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
-| state | 2 | 11 | 10 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager`, `IDeviceContext` |
+| state | 5 | 19 | 10 | `IDeviceContext` |
 | visual styles | 59 | 29 | 1 | – |
 
 ### Shapes
@@ -2320,6 +2320,9 @@ same way, and the project references the package only when converted drawing is 
   - mapped: every member
 
 ### Text
+
+- `System.Drawing.SystemFonts` → `Hawkynt.NativeForms.WinForms.Drawing.SystemFonts`: Every role is the theme's user interface font, the one the controls draw with.
+  - mapped: every member
 
 - `System.Drawing.StringFormat` → `Hawkynt.NativeForms.WinForms.Drawing.StringFormat`: Alignment and LineAlignment become the toolkit's ContentAlignment; text wraps between words unless NoWrap is set; the ellipsis trimmings become TextTrimming.Ellipsis.
   - mapped: `Alignment`, `LineAlignment`, `FormatFlags`, `Trimming`, `HotkeyPrefix`, `GenericDefault`, `GenericTypographic`, `Clone`, `Dispose`, `SetMeasurableCharacterRanges`
@@ -2415,6 +2418,9 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Imaging.PixelFormat` → `Hawkynt.NativeForms.WinForms.Drawing.PixelFormat`: GDI+'s values; every NativeForms image is 32-bit ARGB, and LockBits converts to and from 24-bit and 32-bit RGB.
   - mapped: every member
 
+- `System.Drawing.Imaging.ImageFormat` → `Hawkynt.NativeForms.WinForms.Drawing.ImageFormat`: GDI+'s GUIDs and names; Save encodes PNG, BMP (32-bit, alpha kept) and icons in-house, and refuses the formats without an encoder (JPEG, GIF, TIFF, the metafiles).
+  - mapped: every member
+
 - `System.Drawing.Imaging.ImageLockMode` → `Hawkynt.NativeForms.WinForms.Drawing.ImageLockMode`
   - mapped: every member
 
@@ -2427,12 +2433,12 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Imaging.ColorChannelFlag` → `Hawkynt.NativeForms.WinForms.Drawing.ColorChannelFlag`: Named only; SetOutputChannel has no counterpart.
   - mapped: every member
 
-- `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone), and reads its Size, Tag and resolution (96 DPI); a member IImage lacks (Save) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone), and reads its Size, Tag and resolution (96 DPI); writes it (Save: PNG, BMP or an icon, encoded in-house); a member IImage lacks fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member but those below
   - unsupported:
     - `FromHbitmap`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
 
-- `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; `new Bitmap(width, height)` in drawing code and `new Bitmap(image[, size])` become the package's opaque off-screen `Bitmaps.Create`, `new Bitmap(file or stream)` the loaded image (`Bitmaps.FromFile`, `FromStream`). GetPixel reads any image; SetPixel sets one on an off-screen bitmap, as a loaded image never changes. A member IImage lacks (LockBits, Save) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; `new Bitmap(width, height)` in drawing code and `new Bitmap(image[, size])` become the package's opaque off-screen `Bitmaps.Create`, `new Bitmap(file or stream)` the loaded image (`Bitmaps.FromFile`, `FromStream`). GetPixel reads any image; SetPixel and LockBits for writing work on an off-screen bitmap, as a loaded image never changes. A member IImage lacks (MakeTransparent, SetResolution) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member but those below
   - unsupported:
     - `GetHbitmap`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
@@ -2440,7 +2446,7 @@ same way, and the project references the package only when converted drawing is 
     - `FromHicon`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `FromResource`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
 
-- `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon; `new Icon(file, stream or icon[, size])` becomes the package's `Icons`, ToBitmap a copy that keeps the transparency. A member IImage lacks (Save) fails the compiler check, and a drawing method using one is kept whole.
+- `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon; `new Icon(file, stream or icon[, size])` becomes the package's `Icons`, ToBitmap a copy that keeps the transparency, Save an icon file. A member IImage lacks (ExtractIcon) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member but those below
   - unsupported:
     - `FromHandle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
@@ -2618,11 +2624,14 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Drawing2D.GraphicsContainer` → `Hawkynt.NativeForms.WinForms.Drawing.GraphicsContainer`
   - mapped: every member
 
-- `System.Drawing.BufferedGraphics` → unsupported: Every NativeForms surface is double-buffered already.
+- `System.Drawing.BufferedGraphics` → `Hawkynt.NativeForms.WinForms.Drawing.BufferedGraphics`: An off-screen bitmap of the allocated rectangle, drawn in the target's coordinates and rendered onto the target; every NativeForms surface is double-buffered already.
+  - mapped: `Graphics`, `Render`, `Dispose`
 
-- `System.Drawing.BufferedGraphicsContext` → unsupported: Every NativeForms surface is double-buffered already.
+- `System.Drawing.BufferedGraphicsContext` → `Hawkynt.NativeForms.WinForms.Drawing.BufferedGraphicsContext`: Allocates a buffer per call; MaximumBuffer is kept and Invalidate does nothing, as no buffer is shared.
+  - mapped: `Allocate`, `MaximumBuffer`, `Invalidate`, `Dispose`
 
-- `System.Drawing.BufferedGraphicsManager` → unsupported: Every NativeForms surface is double-buffered already.
+- `System.Drawing.BufferedGraphicsManager` → `Hawkynt.NativeForms.WinForms.Drawing.BufferedGraphicsManager`
+  - mapped: `Current`
 
 - `System.Drawing.IDeviceContext` → unsupported: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
 

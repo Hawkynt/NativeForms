@@ -2995,7 +2995,6 @@ WinFormsUI/Docking/DockPanelExtender.cs | CS0426 | NeedsAttention | 8
 WinFormsUI/Docking/DockPanelExtender.cs | System.Windows.Forms | Adjusted | 1
 WinFormsUI/Docking/DockPanelExtender.cs | WeifenLuo.WinFormsUI.Docking.DockPanel | Mapped | 51
 WinFormsUI/Docking/DockPanelExtender.cs | WeifenLuo.WinFormsUI.Docking.DockState | Mapped | 21
-WinFormsUI/Docking/DockPanelSkin.cs | CS0103 | NeedsAttention | 14
 WinFormsUI/Docking/DockPanelSkin.cs | DefaultValue | Adjusted | 8
 WinFormsUI/Docking/DockPanelSkin.cs | TypeConverter | NeedsAttention | 56
 WinFormsUI/Docking/DockWindow.cs | CS0019 | NeedsAttention | 147

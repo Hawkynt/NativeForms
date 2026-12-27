@@ -27,10 +27,10 @@ in its baseline (48 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 973 | 9,125 | 114,831 |
+| mapped | 978 | 9,166 | 114,879 |
 | rewritten | 4 | 531 | 2,434 |
-| out of scope | 83 | 802 | 120 |
-| missing | 227 | 2,408 | 169 |
+| out of scope | 83 | 804 | 120 |
+| missing | 222 | 2,365 | 121 |
 | **all** | 1,287 | 12,866 | 117,554 |
 
 The rewritten uses include 18 of properties that are not mapped, read to call a method a mapping row rewrites (`ToolBar.Buttons.Add`).
@@ -41,34 +41,24 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 
 | Member | Uses | Samples | Group | Why |
 | --- | ---: | ---: | --- | --- |
-| `BufferedGraphics.Render()` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
 | `IDeviceContext` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects. |
-| `Imaging.ImageFormat` | 7 | 2 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
-| `SystemFonts` | 7 | 3 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `FontFamily.Families` | 5 | 2 | GDI+ drawing, imaging and fonts (#768) | The backends do not list the installed families. |
 | `FlatButtonAppearance.BorderColor` | 5 | 2 | Remaining controls and types (#771) |  |
 | `FlatButtonAppearance.MouseOverBackColor` | 5 | 2 | Remaining controls and types (#771) |  |
 | `Image.RotateFlip(RotateFlipType)` | 4 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
-| `Imaging.ImageFormat.Bmp` | 4 | 2 | GDI+ drawing, imaging and fonts (#768) |  |
 | `RotateFlipType` | 4 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `Button.NotifyDefault(bool)` | 4 | 2 | Remaining controls and types (#771) |  |
 | `Drawing2D.Matrix..ctor(Rectangle, params Point[])` | 3 | 1 | GDI+ drawing, imaging and fonts (#768) | `WinForms.Drawing.Matrix` has no such member |
-| `Image.Save(string, ImageFormat)` | 3 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `StockIconId` | 3 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `SystemIcons.GetStockIcon(StockIconId, StockIconOptions)` | 3 | 1 | GDI+ drawing, imaging and fonts (#768) | The stock icon catalogue of Windows; the ten SystemIcons properties cover the standard ones. |
 | `ToolboxBitmapAttribute..ctor(Type, string)` | 3 | 2 | GDI+ drawing, imaging and fonts (#768) |  |
 | `FlatButtonAppearance.MouseDownBackColor` | 3 | 1 | Remaining controls and types (#771) |  |
 | `Menu.MenuItemCollection.this[int]` | 3 | 2 | Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar) (#762) |  |
 | `WebBrowser.StatusText` | 3 | 3 | WebBrowser and the HTML document (#544) |  |
-| `BufferedGraphics.Dispose()` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
-| `BufferedGraphicsManager` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
-| `BufferedGraphicsManager.Current` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
 | `Printing.PrinterResolution` | 2 | 1 | Printing (#767) | no NativeForms counterpart |
 | `Printing.PrinterResolution.Kind` | 2 | 1 | Printing (#767) |  |
 | `RotateFlipType.RotateNoneFlipY` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
 | `StockIconId.DesktopPC` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
-| `SystemFonts.IconTitleFont` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
-| `SystemFonts.MenuFont` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
 | `Text.PrivateFontCollection` | 2 | 1 | GDI+ drawing, imaging and fonts (#768) | Fonts come from the platform. |
 | `ToolboxBitmapAttribute..ctor(Type)` | 2 | 2 | GDI+ drawing, imaging and fonts (#768) |  |
 | `AccessibleObject.HitTest(int, int)` | 2 | 1 | Accessibility objects (#269) |  |
@@ -83,20 +73,30 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `WebBrowser.ShowPrintPreviewDialog()` | 2 | 2 | WebBrowser and the HTML document (#544) |  |
 | `WebBrowser.StatusTextChanged` | 2 | 2 | WebBrowser and the HTML document (#544) |  |
 | `Bitmap..ctor(int, int, Graphics)` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
-| `BufferedGraphics` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
-| `BufferedGraphics.Graphics` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
-| `BufferedGraphicsContext` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
-| `BufferedGraphicsContext.Allocate(Graphics, Rectangle)` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
-| `BufferedGraphicsContext.MaximumBuffer` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
 | `Graphics.CopyFromScreen(int, int, int, int, Size)` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | No screen capture. |
 | `Icon.ExtractIcon(string, int, int)` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
-| `Image.Save(string)` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
+| `Printing.PrinterResolutionKind` | 1 | 1 | Printing (#767) | no NativeForms counterpart |
+| `Printing.PrinterResolutionKind.Low` | 1 | 1 | Printing (#767) |  |
+| `RotateFlipType.Rotate270FlipNone` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
+| `RotateFlipType.Rotate90FlipNone` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
+| `StockIconId.Shield` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
+| `StockIconOptions` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
+| `StockIconOptions.SmallIcon` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
+| `Text.FontCollection.Families` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
+| `Text.PrivateFontCollection..ctor()` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Fonts come from the platform. |
+| `Text.PrivateFontCollection.AddMemoryFont(nint, int)` | 1 | 1 | GDI+ drawing, imaging and fonts (#768) | Fonts come from the platform. |
+| `AccessibleRole.Indicator` | 1 | 1 | Accessibility objects (#269) | no NativeForms value |
+| `BindingSource.GetRelatedCurrencyManager(string)` | 1 | 1 | Data binding (#716) |  |
+| `ControlBindingsCollection..ctor(IBindableComponent)` | 1 | 1 | Data binding (#716) |  |
+| `CurrencyManager.ListChanged` | 1 | 1 | Data binding (#716) |  |
+| `DateTimePicker.MaximumDateTime` | 1 | 1 | Remaining controls and types (#771) |  |
+| `DateTimePicker.MinimumDateTime` | 1 | 1 | Remaining controls and types (#771) |  |
 
 ## Missing groups
 
 | Group | Issue | Types | Members | Uses |
 | --- | --- | ---: | ---: | ---: |
-| GDI+ drawing, imaging and fonts | #768 | 98 | 977 | 100 |
+| GDI+ drawing, imaging and fonts | #768 | 93 | 935 | 52 |
 | Remaining controls and types | #771 | 71 | 286 | 26 |
 | WebBrowser and the HTML document | #544 | 17 | 232 | 20 |
 | Accessibility objects | #269 | 21 | 145 | 7 |
@@ -105,7 +105,6 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | Data binding | #716 | 11 | 67 | 3 |
 | Application, input and system services | #769 | 1 | 1 | 0 |
 | Control, form and layout members | #770 | 2 | 3 | 0 |
-| Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) | #766 | 1 | 1 | 0 |
 | ToolStripContainer and its panels | #349 | 11 | 85 | 0 |
 
 ## Out of scope
@@ -115,7 +114,7 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | design-time support of the Visual Studio designer; the NativeForms designer brings its own (docs/designer.md) | 25 | 141 | 58 |
 | ActiveX hosting through COM, Windows only; NativeForms hosts no ActiveX controls | 11 | 110 | 2 |
 | a protected member of a cell or row: these are views of sealed kinds, so nothing derives from them; custom drawing goes through `CellPainting`/`RowPrePaint`, custom editors through `IDataGridViewEditingControl` | 0 | 48 | 0 |
-| Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects | 0 | 38 | 22 |
+| Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects | 0 | 40 | 22 |
 | NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet | 13 | 24 | 0 |
 | rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value` | 0 | 37 | 2 |
 | an internal of a derived grid: the NativeForms grid handles its keys in `OnKeyDown`, paints in `OnPaint`, and keeps selection and the current cell behind `CurrentCell`, `Selected` and `ClearSelection` | 0 | 25 | 0 |
@@ -280,27 +279,29 @@ Mapped (141): every member; used: `Black` (13), `Blue` (7), `Brown` (4), `BurlyW
 
 #### `BufferedGraphics` (1)
 
-missing: Every NativeForms surface is double-buffered already.; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.BufferedGraphics`
 
-Missing (5):
+Out of scope (1):
 
-- `Dispose()` (2), `Graphics` (1), `Render()` (8), `Render(Graphics)`, `Render(nint)`: Every NativeForms surface is double-buffered already.
+- `Render(nint)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
+
+Mapped (4): `Dispose()` (2), `Graphics` (1), `Render()` (8), `Render(Graphics)`
 
 #### `BufferedGraphicsContext` (1)
 
-missing: Every NativeForms surface is double-buffered already.; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.BufferedGraphicsContext`
 
-Missing (6):
+Out of scope (1):
 
-- `.ctor()`, `Allocate(Graphics, Rectangle)` (1), `Allocate(nint, Rectangle)`, `Dispose()`, `Invalidate()`, `MaximumBuffer` (1): Every NativeForms surface is double-buffered already.
+- `Allocate(nint, Rectangle)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
+
+Mapped (5): `.ctor()`, `Allocate(Graphics, Rectangle)` (1), `Dispose()`, `Invalidate()`, `MaximumBuffer` (1)
 
 #### `BufferedGraphicsManager` (2)
 
-missing: Every NativeForms surface is double-buffered already.; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.BufferedGraphicsManager`
 
-Missing (1):
-
-- `Current` (2): Every NativeForms surface is double-buffered already.
+Mapped (1): every member; used: `Current` (2)
 
 #### `CharacterRange`
 
@@ -429,9 +430,9 @@ Out of scope (2):
 
 mapped: → `Drawing.IImage`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (4):
+Missing (3):
 
-- `.ctor(Type, string)`, `ExtractIcon(string, int, bool)`, `ExtractIcon(string, int, int)` (1), `Save(Stream)`: `Drawing.IImage` has no such member
+- `.ctor(Type, string)`, `ExtractIcon(string, int, bool)`, `ExtractIcon(string, int, int)` (1): `Drawing.IImage` has no such member
 
 Out of scope (2):
 
@@ -448,7 +449,7 @@ Rewritten (8):
 - `.ctor(Stream, Size)`: the compatibility package's `Icons.FromStream(stream, size)`: the entry closest to the size
 - `.ctor(Stream, int, int)`: the compatibility package's `Icons.FromStream(stream, width, height)`: the entry closest to the width
 
-Mapped (7): `Clone()` (1), `Dispose()`, `ExtractAssociatedIcon(string)` (2), `Height`, `Size`, `ToBitmap()` (9), `Width`
+Mapped (8): `Clone()` (1), `Dispose()`, `ExtractAssociatedIcon(string)` (2), `Height`, `Save(Stream)`, `Size`, `ToBitmap()` (9), `Width`
 
 #### `IconConverter`
 
@@ -460,15 +461,15 @@ Missing (1): every member
 
 mapped: → `Drawing.IImage`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (23):
+Missing (17):
 
-- `Dispose(bool)`, `Flags`, `FrameDimensionsList`, `GetBounds(ref GraphicsUnit)`, `GetEncoderParameterList(Guid)`, `GetFrameCount(FrameDimension)`, `GetPropertyItem(int)`, `GetThumbnailImage(int, int, Image.GetThumbnailImageAbort, nint)`, `Palette`, `PropertyIdList`, `PropertyItems`, `RawFormat`, `RemovePropertyItem(int)`, `RotateFlip(RotateFlipType)` (4), `Save(Stream, ImageCodecInfo, EncoderParameters)`, `Save(Stream, ImageFormat)`, `Save(string)` (1), `Save(string, ImageCodecInfo, EncoderParameters)`, `Save(string, ImageFormat)` (3), `SaveAdd(EncoderParameters)`, `SaveAdd(Image, EncoderParameters)`, `SelectActiveFrame(FrameDimension, int)`, `SetPropertyItem(PropertyItem)`: `Drawing.IImage` has no such member
+- `Dispose(bool)`, `Flags`, `FrameDimensionsList`, `GetBounds(ref GraphicsUnit)`, `GetEncoderParameterList(Guid)`, `GetFrameCount(FrameDimension)`, `GetPropertyItem(int)`, `GetThumbnailImage(int, int, Image.GetThumbnailImageAbort, nint)`, `Palette`, `PropertyIdList`, `PropertyItems`, `RemovePropertyItem(int)`, `RotateFlip(RotateFlipType)` (4), `SaveAdd(EncoderParameters)`, `SaveAdd(Image, EncoderParameters)`, `SelectActiveFrame(FrameDimension, int)`, `SetPropertyItem(PropertyItem)`: `Drawing.IImage` has no such member
 
 Out of scope (2):
 
 - `FromHbitmap(nint)`, `FromHbitmap(nint, nint)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
-Mapped (19): `Clone()` (30), `Dispose()` (21), `FromFile(string)` (22), `FromFile(string, bool)`, `FromStream(Stream)`, `FromStream(Stream, bool)`, `FromStream(Stream, bool, bool)`, `GetPixelFormatSize(PixelFormat)`, `Height` (88), `HorizontalResolution`, `IsAlphaPixelFormat(PixelFormat)`, `IsCanonicalPixelFormat(PixelFormat)`, `IsExtendedPixelFormat(PixelFormat)`, `PhysicalDimension`, `PixelFormat`, `Size` (6), `Tag`, `VerticalResolution`, `Width` (119)
+Mapped (25): `Clone()` (30), `Dispose()` (21), `FromFile(string)` (22), `FromFile(string, bool)`, `FromStream(Stream)`, `FromStream(Stream, bool)`, `FromStream(Stream, bool, bool)`, `GetPixelFormatSize(PixelFormat)`, `Height` (88), `HorizontalResolution`, `IsAlphaPixelFormat(PixelFormat)`, `IsCanonicalPixelFormat(PixelFormat)`, `IsExtendedPixelFormat(PixelFormat)`, `PhysicalDimension`, `PixelFormat`, `RawFormat`, `Save(Stream, ImageCodecInfo, EncoderParameters)`, `Save(Stream, ImageFormat)`, `Save(string)` (1), `Save(string, ImageCodecInfo, EncoderParameters)`, `Save(string, ImageFormat)` (3), `Size` (6), `Tag`, `VerticalResolution`, `Width` (119)
 
 #### `Image.GetThumbnailImageAbort`
 
@@ -653,9 +654,9 @@ Mapped (33): `ActiveBorder`, `ActiveCaption` (5), `ActiveCaptionText` (4), `AppW
 
 #### `SystemFonts` (7)
 
-missing: not in the GDI+ table; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.SystemFonts`
 
-Missing (9): every member; used: `IconTitleFont` (2), `MenuFont` (2), `MessageBoxFont` (1)
+Mapped (9): every member; used: `IconTitleFont` (2), `MenuFont` (2), `MessageBoxFont` (1)
 
 #### `SystemIcons` (6)
 
@@ -1127,9 +1128,9 @@ Missing (14): every member
 
 #### `ImageFormat` (7)
 
-missing: not in the GDI+ table; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.ImageFormat`
 
-Missing (14): every member; used: `Bmp` (4), `Png` (1), `Tiff` (1)
+Mapped (14): every member; used: `Bmp` (4), `Png` (1), `Tiff` (1)
 
 #### `ImageLockMode` (6)
 
@@ -5794,11 +5795,7 @@ mapped: → `System.EventHandler<RetrieveVirtualItemEventArgs>`
 
 #### `RichTextBox` (36)
 
-mapped: → `RichTextBox`; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
-
-Missing (1):
-
-- `RichTextShortcutsEnabled`
+mapped: → `RichTextBox`
 
 Out of scope (2):
 
@@ -5809,7 +5806,7 @@ Rewritten (1):
 
 - `ImeChange`: dropped: Raised only by Rich Edit 1.0 for an IME change; the Rich Edit control NativeForms hosts never sends it, so a handler would never run.
 
-Mapped (64): `.ctor()` (12), `AutoWordSelection`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BulletIndent`, `CanPaste(DataFormats.Format)`, `CanRedo`, `ContentsResized`, `DetectUrls` (2), `DragDrop` (2), `DragEnter` (2), `DragLeave`, `DragOver` (1), `DrawToBitmap(Bitmap, Rectangle)`, `EnableAutoDragDrop` (1), `Find(char[])`, `Find(char[], int)`, `Find(char[], int, int)`, `Find(string)` (1), `Find(string, RichTextBoxFinds)`, `Find(string, int, RichTextBoxFinds)`, `Find(string, int, int, RichTextBoxFinds)`, `GiveFeedback`, `HScroll`, `LanguageOption`, `LinkClicked` (2), `LoadFile(Stream, RichTextBoxStreamType)` (2), `LoadFile(string)`, `LoadFile(string, RichTextBoxStreamType)` (2), `OnContentsResized(ContentsResizedEventArgs)`, `OnHScroll(EventArgs)`, `OnLinkClicked(LinkClickedEventArgs)`, `OnProtected(EventArgs)`, `OnSelectionChanged(EventArgs)` (2), `OnVScroll(EventArgs)` (2), `Paste(DataFormats.Format)`, `Protected`, `QueryContinueDrag`, `Redo()`, `RedoActionName`, `RightMargin`, `Rtf` (7), `SaveFile(Stream, RichTextBoxStreamType)`, `SaveFile(string)`, `SaveFile(string, RichTextBoxStreamType)` (4), `ScrollBars` (1), `SelectedRtf` (19), `SelectionAlignment`, `SelectionBackColor`, `SelectionBullet`, `SelectionChanged` (1), `SelectionCharOffset`, `SelectionColor`, `SelectionFont` (2), `SelectionHangingIndent`, `SelectionIndent` (3), `SelectionProtected`, `SelectionRightIndent`, `SelectionTabs`, `SelectionType`, `ShowSelectionMargin`, `UndoActionName`, `VScroll` (1), `ZoomFactor` (12)
+Mapped (65): `.ctor()` (12), `AutoWordSelection`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BulletIndent`, `CanPaste(DataFormats.Format)`, `CanRedo`, `ContentsResized`, `DetectUrls` (2), `DragDrop` (2), `DragEnter` (2), `DragLeave`, `DragOver` (1), `DrawToBitmap(Bitmap, Rectangle)`, `EnableAutoDragDrop` (1), `Find(char[])`, `Find(char[], int)`, `Find(char[], int, int)`, `Find(string)` (1), `Find(string, RichTextBoxFinds)`, `Find(string, int, RichTextBoxFinds)`, `Find(string, int, int, RichTextBoxFinds)`, `GiveFeedback`, `HScroll`, `LanguageOption`, `LinkClicked` (2), `LoadFile(Stream, RichTextBoxStreamType)` (2), `LoadFile(string)`, `LoadFile(string, RichTextBoxStreamType)` (2), `OnContentsResized(ContentsResizedEventArgs)`, `OnHScroll(EventArgs)`, `OnLinkClicked(LinkClickedEventArgs)`, `OnProtected(EventArgs)`, `OnSelectionChanged(EventArgs)` (2), `OnVScroll(EventArgs)` (2), `Paste(DataFormats.Format)`, `Protected`, `QueryContinueDrag`, `Redo()`, `RedoActionName`, `RichTextShortcutsEnabled`, `RightMargin`, `Rtf` (7), `SaveFile(Stream, RichTextBoxStreamType)`, `SaveFile(string)`, `SaveFile(string, RichTextBoxStreamType)` (4), `ScrollBars` (1), `SelectedRtf` (19), `SelectionAlignment`, `SelectionBackColor`, `SelectionBullet`, `SelectionChanged` (1), `SelectionCharOffset`, `SelectionColor`, `SelectionFont` (2), `SelectionHangingIndent`, `SelectionIndent` (3), `SelectionProtected`, `SelectionRightIndent`, `SelectionTabs`, `SelectionType`, `ShowSelectionMargin`, `UndoActionName`, `VScroll` (1), `ZoomFactor` (12)
 
 #### `RichTextBoxFinds`
 

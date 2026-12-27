@@ -9993,6 +9993,7 @@ Inherits `TextBox`. Implements `IBindableComponent`, `IDisposable`, `IDropTarget
 | `EnableAutoDragDrop` | `bool EnableAutoDragDrop { get; set; }` | Whether the selected text can be dragged to another place in the editor, or out of it, and text dropped into it. Off by default, as in WinForms; `AllowDrop` still raises the drag events. |
 | `LanguageOption` | `RichTextBoxLanguageOptions LanguageOption { get; set; }` | The Rich Edit language options: how the editor switches fonts and keyboards for the script being typed. The default is `AutoFont` \| `DualFont`, as in WinForms. Win32 hands them to the rich edit (`EM_SETLANGOPTIONS`) and reads them back from it; GTK and Cocoa keep the value, since Pango and Core Text choose fallback fonts themselves. |
 | `RedoActionName` | `string RedoActionName { get; }` | What `Redo` would repeat, named as `UndoActionName`, or empty while there is nothing to redo. |
+| `RichTextShortcutsEnabled` | `bool RichTextShortcutsEnabled { get; set; }` | Whether the editor's own formatting shortcuts work: Ctrl+L, Ctrl+E, Ctrl+R and Ctrl+J align the paragraph in the Win32 rich edit. Turned off, as in WinForms, those keys are swallowed before the editor or a `KeyDown` handler sees them. GTK and Cocoa have no such shortcuts of their own. |
 | `RightMargin` | `int RightMargin { get; set; }` | Where lines wrap, in pixels from the left edge; 0 (the default) wraps at the right edge of the box. |
 | `Rtf` | `string Rtf { get; set; }` | The whole document as RTF (the NativeForms subset — see `RtfSerializer`). Before realization the getter serializes the buffered state; afterwards both directions go straight through the native widget. |
 | `ScrollBars` | `RichTextBoxScrollBars ScrollBars { get; set; }` | Which scroll bars the editor shows; `Both` (the default) shows each one while the document overflows that way, the `Forced` values keep it on screen. |
@@ -15505,7 +15506,7 @@ Implements `ICommand`.
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
-[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`ControlGraphics`](#controlgraphics) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`FillMode`](#fillmode) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`PatternWrap`](#patternwrap) · [`PixelPattern`](#pixelpattern) · [`SystemIcons`](#systemicons) · [`TextFormatFlags`](#textformatflags) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeParts`](#themeparts) · [`ThemeResource`](#themeresource)
+[`AnimatedImage`](#animatedimage) · [`ContentAlignment`](#contentalignment) · [`ControlGraphics`](#controlgraphics) · [`DarkTheme`](#darktheme) · [`DashStyle`](#dashstyle) · [`DecodedImage`](#decodedimage) · [`DefaultTheme`](#defaulttheme) · [`FillMode`](#fillmode) · [`Font`](#font) · [`FontStyle`](#fontstyle) · [`FrameClock`](#frameclock) · [`FrameEventArgs`](#frameeventargs) · [`GradientDirection`](#gradientdirection) · [`HighContrastTheme`](#highcontrasttheme) · [`IBitmapSurface`](#ibitmapsurface) · [`IGraphics`](#igraphics) · [`IImage`](#iimage) · [`ITheme`](#itheme) · [`ImageDecoder`](#imagedecoder) · [`ImageEncoder`](#imageencoder) · [`ImageFrame`](#imageframe) · [`ImageScaling`](#imagescaling) · [`PatternWrap`](#patternwrap) · [`PixelPattern`](#pixelpattern) · [`SystemIcons`](#systemicons) · [`TextFormatFlags`](#textformatflags) · [`TextImageRelation`](#textimagerelation) · [`TextTrimming`](#texttrimming) · [`ThemeBase`](#themebase) · [`ThemePart`](#themepart) · [`ThemePartState`](#themepartstate) · [`ThemeParts`](#themeparts) · [`ThemeResource`](#themeresource)
 
 #### `AnimatedImage`
 
@@ -15898,6 +15899,16 @@ The device-independent bitmap (DIB) half of `ImageDecoder`, shared by BMP files 
 | `DecodePcx` | `static ValueTuple<int, int, int[]> DecodePcx(ReadOnlySpan<byte> data)` | Decodes an RLE PCX — 8-bit palette (one plane, VGA trailer palette) or 24-bit (three 8-bit planes) — into row-major 32-bit ARGB. |
 | `DecodePng` | `static ValueTuple<int, int, int[]> DecodePng(ReadOnlySpan<byte> data)` | Decodes a PNG (see the type summary for what is covered) into row-major 32-bit ARGB pixels. |
 | `Decode` | `static DecodedImage Decode(ReadOnlySpan<byte> data)` | Sniffs the format from the leading bytes and decodes into a `DecodedImage` — one frame for the still formats (PNG, BMP, JPEG, PCX, ICO, CUR), several for the animated ones (GIF, ANI). |
+
+#### `ImageEncoder`
+
+A small pure-managed image encoder, the counterpart of `ImageDecoder`: row-major 32-bit ARGB pixels as PNG, BMP or ICO bytes, each laid out as its specification says and read back by `ImageDecoder`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `EncodeBmp` | `static byte[] EncodeBmp(int width, int height, ReadOnlySpan<int> argb)` | BMP: a 32-bit bottom-up bitmap with a `BITMAPV4HEADER` whose `BI_BITFIELDS` masks name the alpha byte, so the transparency survives (a plain `BI_RGB` 32-bit BMP leaves its fourth byte unused). |
+| `EncodeIco` | `static byte[] EncodeIco(int width, int height, ReadOnlySpan<int> argb)` | ICO: one entry holding the pixels as PNG, as Windows Vista and later write icons of any size. |
+| `EncodePng` | `static byte[] EncodePng(int width, int height, ReadOnlySpan<int> argb, bool alpha = true)` | PNG (ISO/IEC 15948, W3C PNG 2nd edition): 8-bit RGB, or RGBA with `alpha`, no interlace, filter type None per row, zlib through `ZLibStream`; the CRC is the specification's CRC-32 (polynomial 0xEDB88320). |
 
 #### `ImageFrame`
 
