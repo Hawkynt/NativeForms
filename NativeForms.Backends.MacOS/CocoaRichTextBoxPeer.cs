@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.Text;
 
 namespace Hawkynt.NativeForms.Backends.MacOS;
 
@@ -223,6 +224,53 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
     }
 
     this.SetText(PlainTextOf(rtf));
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>AppKit's writer over the selected range, as <see cref="GetRtf"/> is over the whole storage.</remarks>
+  public string GetSelectedRtf() {
+    var (start, length) = this.GetSelection();
+    var storage = this.Storage;
+    if (storage == 0)
+      return RtfSerializer.Slice(this.GetRtf(), start, length);
+
+    var data = CocoaRuntime.SendRangeObject(
+        storage,
+        CocoaRuntime.sel_registerName("RTFFromRange:documentAttributes:"),
+        new() { Location = start, Length = length },
+        EmptyDictionary());
+
+    return Read(data) is { Length: > 0 } written ? written : RtfSerializer.Write(new());
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// AppKit's reader parses the document and <c>replaceCharactersInRange:withAttributedString:</c> puts it over the
+  /// selection, fonts and paragraph styles included; plain text, and a document AppKit declines, goes in as its
+  /// readable text through <c>replaceCharactersInRange:withString:</c>.
+  /// </remarks>
+  public void SetSelectedRtf(string rtf) {
+    var (start, length) = this.GetSelection();
+    var storage = this.Storage;
+    if (storage == 0) {
+      this.SetRtf(RtfSerializer.Splice(this.GetRtf(), start, length, rtf, out var buffered));
+      this.SetSelection(start + buffered, 0);
+      return;
+    }
+
+    var range = new CocoaRuntime.NSRange { Location = start, Length = length };
+    nint inserted;
+    if (RtfSerializer.IsRtf(rtf) && Attributed(rtf) is var attributed && attributed != 0) {
+      inserted = CocoaRuntime.SendInteger(attributed, CocoaRuntime.sel_registerName("length"));
+      CocoaRuntime.SendRangeObject(storage, CocoaRuntime.sel_registerName("replaceCharactersInRange:withAttributedString:"), range, attributed);
+      CocoaRuntime.SendVoid(attributed, CocoaRuntime.sel_registerName("release"));
+    } else {
+      var plain = RtfSerializer.IsRtf(rtf) ? PlainTextOf(rtf) : rtf ?? string.Empty;
+      inserted = plain.Length;
+      CocoaRuntime.SendRangeObject(storage, CocoaRuntime.sel_registerName("replaceCharactersInRange:withString:"), range, CocoaRuntime.NSString(plain));
+    }
+
+    this.SetSelection(start + (int)inserted, 0);
   }
 
   /// <summary>An <c>NSAttributedString</c> parsed from an RTF document, or zero.</summary>

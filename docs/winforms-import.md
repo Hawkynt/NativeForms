@@ -2122,6 +2122,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.ToolStripItemImageScaling` | `Hawkynt.NativeForms.ToolStripItemImageScaling` | – | – |
 | `System.Windows.Forms.ToolStripItemOverflow` | `Hawkynt.NativeForms.ToolStripItemOverflow` | – | – |
 | `System.Windows.Forms.ToolStripLayoutStyle` | `Hawkynt.NativeForms.ToolStripLayoutStyle` | – | – |
+| `System.Windows.Forms.ToolStripManagerRenderMode` | `Hawkynt.NativeForms.ToolStripRenderMode` | – | – |
 | `System.Windows.Forms.ToolStripRenderMode` | `Hawkynt.NativeForms.ToolStripRenderMode` | `Custom` → `ManagerRenderMode` | – |
 | `System.Windows.Forms.ToolStripStatusLabelBorderSides` | `Hawkynt.NativeForms.ToolStripStatusLabelBorderSides` | – | – |
 | `System.Windows.Forms.ToolStripTextDirection` | `Hawkynt.NativeForms.ToolStripTextDirection` | – | – |

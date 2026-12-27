@@ -35,6 +35,12 @@ internal static partial class NativeMethods {
   /// <summary>Replace everything, discarding the undo stack.</summary>
   internal const uint ST_DEFAULT = 0;
 
+  /// <summary>Keep the undo stack: the replacement can be undone.</summary>
+  internal const uint ST_KEEPUNDO = 1;
+
+  /// <summary>Replace the selection instead of the whole text.</summary>
+  internal const uint ST_SELECTION = 2;
+
   /// <summary>Interpret the bytes in the system ANSI code page, which is what an RTF payload is.</summary>
   internal const uint CP_ACP = 0;
 
@@ -124,6 +130,9 @@ internal static partial class NativeMethods {
 
   /// <summary>The stream carries RTF.</summary>
   internal const nint SF_RTF = 0x0002;
+
+  /// <summary>Stream the selection only, not the whole document.</summary>
+  internal const nint SFF_SELECTION = 0x8000;
 
   /// <summary>The common header every <see cref="WM_NOTIFY"/> notification starts with.</summary>
   [StructLayout(LayoutKind.Sequential)]

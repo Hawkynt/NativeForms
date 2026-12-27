@@ -1058,6 +1058,10 @@ strategy (may differ per platform; note exceptions inline).
         a non-editable GTK tag, a guarded attribute on Cocoa), `SelectionChanged` (all three),
         `HScroll`/`VScroll` and `ContentsResized` (Win32 and GTK; not raised on Cocoa yet).
         `ImeChange` is dropped from the import: only Rich Edit 1.0 ever sent it
+  - [x] `SelectedRtf` (#766): the selection as RTF and RTF pasted over it (`SFF_SELECTION` / `ST_SELECTION` on
+        Win32, AppKit's range reader and writer on Cocoa, the tagged stretch on GTK, `RichDocument.Slice`/`Replace`
+        for the headless peer and before realization); plain text and `null` as in WinForms
+        (`RichTextBoxSelectedRtfTests`, `RichDocumentRangeTests`)
 
 ### 7.4 Lists & selection
 - [x] `ListBox` (native, or owner-drawn — §12) — items, per-item icons, wheel/keyboard scroll, `DataSource` binding,

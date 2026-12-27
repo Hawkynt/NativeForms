@@ -145,6 +145,31 @@ public static class RtfSerializer {
     return document;
   }
 
+  /// <summary>Whether <paramref name="text"/> opens like an RTF document (<c>{\rtf</c>), as a rich editor tells RTF from plain text.</summary>
+  public static bool IsRtf(string? text) => text is not null && text.StartsWith(@"{\rtf", StringComparison.Ordinal);
+
+  /// <summary>
+  /// What a rich editor pastes for <paramref name="text"/>: the parsed document when it is RTF (<see cref="IsRtf"/>),
+  /// otherwise the text itself unformatted; <see langword="null"/> or empty is an empty document.
+  /// </summary>
+  public static RichDocument ParseFragment(string? text)
+    => string.IsNullOrEmpty(text) ? new() : IsRtf(text) ? Parse(text) : RichDocument.FromPlainText(text);
+
+  /// <summary>The characters <paramref name="start"/> to <paramref name="start"/> + <paramref name="length"/> of the
+  /// document <paramref name="rtf"/> as an RTF document of their own (<see cref="RichDocument.Slice"/>).</summary>
+  public static string Slice(string rtf, int start, int length) => Write(Parse(rtf).Slice(start, length));
+
+  /// <summary>
+  /// The document <paramref name="rtf"/> with the characters <paramref name="start"/> to <paramref name="start"/> +
+  /// <paramref name="length"/> replaced by <paramref name="fragment"/> (<see cref="ParseFragment"/>,
+  /// <see cref="RichDocument.Replace"/>); <paramref name="inserted"/> is the number of characters put in.
+  /// </summary>
+  public static string Splice(string rtf, int start, int length, string? fragment, out int inserted) {
+    var document = Parse(rtf);
+    inserted = document.Replace(start, length, ParseFragment(fragment));
+    return Write(document);
+  }
+
   /// <summary>Appends one run, wrapping it in a formatting group when it carries any formatting.</summary>
   private static void WriteRun(StringBuilder result, in RichTextRun run, List<Color> colors) {
     var formatted = run.Style != FontStyle.Regular || !run.Color.IsEmpty || run.FontSize != 0f;
