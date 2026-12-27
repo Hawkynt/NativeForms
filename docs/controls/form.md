@@ -248,6 +248,7 @@ Properties:
 | `DesktopLocation` / `DesktopBounds` | `Point` / `Rectangle` | — | The location and bounds relative to the working area of the form's screen (without task bars and docks); assigning places the form there |
 | `RestoreBounds` | `Rectangle` | — | Read-only: `Bounds` while `WindowState` is `Normal`, else the bounds the form returns to (bounds set while minimized or maximized become them) — what to save to reopen the window where the user left it |
 | `StartPosition` | `FormStartPosition` | `Manual` | Placement policy applied once, at show time, by rewriting `Bounds` in the core: `Manual`, `CenterScreen`, `CenterParent`, or `WindowsDefaultLocation`/`WindowsDefaultBounds`, which cascade successive forms down the primary working area (the latter also sizes them to three quarters of it) |
+| `TopLevel` | `bool` | `true` | Off, the form goes into another control's `Controls` like a panel: realized onto a canvas in the parent, painted in its `BackColor`, without caption or frame; `Show`, `Load`, `Close` work as on a window, the window members keep their values unapplied. Throws when turned on for a form inside another control |
 | `TopMost` | `bool` | `false` | Keeps the window above all normal windows |
 | `WindowState` | `FormWindowState` | `Normal` | Normal/minimized/maximized, synced two-way with the native window |
 
@@ -302,6 +303,7 @@ Methods:
 
 ## Differences from System.Windows.Forms.Form
 
+- **A form with `TopLevel` off has no caption or frame**, whatever its `FormBorderStyle`: Windows Forms draws a child window's caption for a bordered one. Its Tab key cycles within it, as in an MDI child, and adding a top-level form to a control is not refused.
 - **`StartPosition` defaults to `Manual`**, not `WindowsDefaultLocation` (see window management above); the import writes `WindowsDefaultLocation` out for a form that leaves it unset.
 - **No `AllowTransparency`, `MenuStart` or `MenuComplete`.** A backend makes the window translucent whenever `Opacity` or `TransparencyKey` asks for it, and the `MainMenu` whose native menu loop raised the menu events becomes a `MenuStrip` on import (`MenuActivate`/`MenuDeactivate`); the import drops the three.
 - **`Size` is the client size, and equals `ClientSize`.** WinForms counts the frame in `Size`; here the frame is the platform's (a GTK window manager's decorations are not measurable before the window maps), so the form is sized by what it holds. A port that set `Size` to fit its content gets that content back unclipped; one that compensated for the frame by hand gets a window a frame larger.

@@ -777,6 +777,12 @@ strategy (may differ per platform; note exceptions inline).
     - [ ] Merge through the general menu-merge engine (`MergeAction`/`MergeIndex`, #458/#460) once it lands;
           until then every child item is appended
     - [ ] Win32 and Cocoa: a manual pass on the real platforms (built and unit-tested only)
+  - [x] `Form.TopLevel` off (#770): the form goes into another control like a panel (a docking layout's pane, a
+        wizard page), realized onto a canvas in its parent and painted in its back colour, without caption or frame
+        on any backend; `Show` makes it visible, `Load` once per realization when shown, `Close` asks `FormClosing`,
+        leaves the parent and raises `FormClosed`; turning it on inside another control throws. With it
+        `Control.TopLevelControl`, `GetTopLevel`, `SetTopLevel` (a form only), and popups of a form without a window
+        of its own (hosted, MDI child) owned by the window it sits in (`FormTopLevelTests`)
   - [x] Icon (raw-ARGB `SetIcon`, decoder-free), `TopMost`, `Opacity` (compositor-dependent on Linux)
   - [x] `Owner` — an owned window stays above its owner (Win32 `GWLP_HWNDPARENT`, GTK transient-for);
         self-ownership and cycles throw (#138)

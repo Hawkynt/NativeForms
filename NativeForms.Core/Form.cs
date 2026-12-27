@@ -1020,9 +1020,10 @@ public partial class Form : Control {
   }
 
   /// <remarks>An MDI child is no native window: it realizes onto a canvas inside its container's client
-  /// area and draws its own caption and frame there.</remarks>
+  /// area and draws its own caption and frame there. A form that is not <see cref="TopLevel"/> realizes onto a
+  /// canvas in its parent as well.</remarks>
   private protected override IControlPeer CreatePeer(IPlatformBackend backend)
-      => _mdiFrame is not null && this.Parent is MdiClient ? backend.CreateCanvas() : backend.CreateWindow();
+      => this.IsHostedInParent ? backend.CreateCanvas() : backend.CreateWindow();
 
   /// <summary>Raises <see cref="Load"/>.</summary>
   protected virtual void OnLoad(EventArgs e) => this.Load?.Invoke(this, e);
@@ -1098,6 +1099,8 @@ public partial class Form : Control {
     if (peer is not IWindowPeer window) {
       if (peer is ICanvasPeer canvas && _mdiFrame is { } frame && this.Backend is { } host)
         frame.Attach(this, canvas, host);
+      else if (peer is ICanvasPeer hosted && _hosted)
+        this.AttachHosted(hosted);
 
       return;
     }
@@ -1143,6 +1146,9 @@ public partial class Form : Control {
   /// <inheritdoc/>
   private protected override void OnUnrealized() {
     _mdiFrame?.Release();
+    if (_hosted)
+      this.DetachHosted();
+
     if (_window is not { } window)
       return;
 
@@ -1203,6 +1209,11 @@ public partial class Form : Control {
   public void Close() {
     if (_mdiFrame is not null) {
       this.CloseMdiChild(CloseReason.ProgrammaticClosing);
+      return;
+    }
+
+    if (_hosted) {
+      this.CloseHosted(CloseReason.ProgrammaticClosing);
       return;
     }
 
@@ -1367,6 +1378,11 @@ public partial class Form : Control {
   public new void Show() {
     if (_mdiFrame is not null) {
       this.ShowMdiChild();
+      return;
+    }
+
+    if (_hosted) {
+      this.Visible = true;
       return;
     }
 

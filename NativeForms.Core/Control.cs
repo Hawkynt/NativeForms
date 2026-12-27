@@ -1801,9 +1801,18 @@ public abstract partial class Control : IWin32Window {
   /// <summary>
   /// The realized window peer of the form this control sits on, or <see langword="null"/> while it
   /// is unparented or its form is not realized yet. This is the owner every popup this control puts
-  /// up belongs to — see <see cref="Backends.IPlatformBackend.CreatePopup"/>.
+  /// up belongs to — see <see cref="Backends.IPlatformBackend.CreatePopup"/>. A form with no window of its own
+  /// (an MDI child, one that is not <see cref="Form.TopLevel"/>) hands it on to the window it sits in.
   /// </summary>
-  internal IWindowPeer? OwnerWindowPeer => this.FindForm()?.WindowPeer;
+  internal IWindowPeer? OwnerWindowPeer {
+    get {
+      for (var control = this; control is not null; control = control.Parent)
+        if (control is Form { WindowPeer: { } window })
+          return window;
+
+      return null;
+    }
+  }
 
   /// <summary>
   /// Creates a floating surface owned by this control's top-level window — the kind the toolkit's
@@ -1817,7 +1826,7 @@ public abstract partial class Control : IWin32Window {
   /// <exception cref="InvalidOperationException">The control is not on a form that has been shown.</exception>
   public IPopupPeer CreatePopup() {
     var form = this.FindForm();
-    if (form?.WindowPeer is not { } owner || (_backend ?? form.Backend) is not { } backend)
+    if (this.OwnerWindowPeer is not { } owner || (_backend ?? form?.Backend) is not { } backend)
       throw new InvalidOperationException("The control must be on a form that has been shown before it can own a popup.");
 
     return backend.CreatePopup(owner);
