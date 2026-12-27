@@ -30,13 +30,23 @@ internal static partial class WinFormsLegacy {
     [(Kind.ContextMenu, "OnPopup")] = ("OnOpening", "System.ComponentModel.CancelEventArgs", null),
     [(Kind.ContextMenu, "OnCollapse")] = ("OnClosed", Forms + "ToolStripDropDownClosedEventArgs", null),
     [(Kind.MainMenu, "OnCollapse")] = ("OnMenuDeactivate", null, null),
+    [(Kind.StatusBar, "OnPanelClick")] = ("OnItemClicked", null, null),
   };
+
+  /// <summary>The StatusBarPanel enums the compatibility package keeps, which the translated AutoSize and BorderStyle read as.</summary>
+  private static readonly HashSet<string> CompatEnums = new(StringComparer.Ordinal) { "StatusBarPanelAutoSize", "StatusBarPanelBorderStyle" };
 
   /// <summary>Rewrites one file: types, members, values and, in <c>InitializeComponent</c>, whole statements.</summary>
   private sealed partial class Rewriter(Project project, SyntaxTree tree) : CSharpSyntaxRewriter {
     private readonly bool _usesForms = UsesForms(tree.GetCompilationUnitRoot());
     private ClassModel? _class;
     private int _line;
+
+    /// <summary>Whether the statements visited are InitializeComponent's, whose own rules give a panel its defaults.</summary>
+    private bool _designer;
+
+    /// <summary>Statements written in the successors' terms (a label's AutoSize and BorderStyle), which no rule translates again.</summary>
+    private readonly HashSet<string> _successorStatements = new(StringComparer.Ordinal);
 
     /// <summary>Whether the file keeps a member the compatibility package serves.</summary>
     public bool UsesCompat { get; private set; }
@@ -127,6 +137,8 @@ internal static partial class WinFormsLegacy {
     #region Types
 
     public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node) {
+      if (_usesForms && CompatEnums.Contains(node.Identifier.ValueText) && !project.Declared.Contains(node.Identifier.ValueText))
+        this.UsesCompat = true;
       if (node.Parent is QualifiedNameSyntax or AliasQualifiedNameSyntax or NameEqualsSyntax or NameColonSyntax
           || node.Parent is MemberAccessExpressionSyntax access && access.Name == node)
         return node;
@@ -218,6 +230,8 @@ internal static partial class WinFormsLegacy {
 
     public override SyntaxNode? VisitBlock(BlockSyntax node) {
       var designer = _class?.Initialize is { } initialize && initialize.Body == node;
+      var outerDesigner = _designer;
+      _designer = designer;
       List<StatementSyntax> statements = [];
       foreach (var statement in node.Statements) {
         _line = statement.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
@@ -225,7 +239,8 @@ internal static partial class WinFormsLegacy {
         if (((designer ? this.Designer(statement) : null) ?? this.Code(statement)) is { } structural)
           expanded = structural.Select(s => ParseStatement(s)).ToList();
         foreach (var part in expanded) {
-          var parts = this.Translate(part) ?? [part];
+          // What the status bar's InitializeComponent rules wrote sets the label's own members.
+          var parts = (designer && _successorStatements.Contains(part.ToString()) ? null : this.Translate(part)) ?? [part];
           foreach (var piece in parts) {
             var visited = (StatementSyntax?)this.Visit(piece);
             if (visited is null)
@@ -236,6 +251,7 @@ internal static partial class WinFormsLegacy {
           }
         }
       }
+      _designer = outerDesigner;
       return node.WithStatements(List(statements)).WithOpenBraceToken(this.VisitToken(node.OpenBraceToken)).WithCloseBraceToken(this.VisitToken(node.CloseBraceToken));
     }
 
@@ -274,6 +290,12 @@ internal static partial class WinFormsLegacy {
           this.Record(statement, $"{Source(kind)}.{map.Source}", "Translated the call: " + map.Note);
           return Statements(filled);
         }
+        // panel.BeginInit(): a member with nothing to do on the successor goes.
+        case ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee } }
+            when this.KindOf(callee.Expression) is not (Kind.None or Kind.Form) and var kind
+              && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Kind: WinFormsMemberKind.Drop } map:
+          this.Record(statement, $"{Source(kind)}.{map.Source}", "Left out: " + map.Note);
+          return [];
         case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression, Left: MemberAccessExpressionSyntax left, Right: var right } subscription }
             when this.KindOf(left.Expression) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindEvent(Source(kind), left.Name.Identifier.ValueText) is { Translation.Event: { } target } map: {
@@ -300,7 +322,34 @@ internal static partial class WinFormsLegacy {
       }
 
       List<StatementSyntax> Statements(string code) => code.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-        .Select(s => ParseStatement(s + ";")).Select(s => s.WithLeadingTrivia(statement.GetLeadingTrivia())).ToList();
+        .Select(s => (StatementSyntax)new Folder().Visit(ParseStatement(s + ";"))).Select(s => s.WithLeadingTrivia(statement.GetLeadingTrivia())).ToList();
+    }
+
+    /// <summary>
+    /// Folds what a template compares of two values of the compatibility package's enums (<c>StatusBarPanelAutoSize.Contents
+    /// == StatusBarPanelAutoSize.Spring</c>) and the conditional it decides, so a constant assigned translates to constants.
+    /// </summary>
+    private sealed class Folder : CSharpSyntaxRewriter {
+      public override SyntaxNode? VisitBinaryExpression(BinaryExpressionSyntax node) {
+        var visited = (BinaryExpressionSyntax)base.VisitBinaryExpression(node)!;
+        if (visited.Kind() is SyntaxKind.EqualsExpression or SyntaxKind.NotEqualsExpression && EnumValue(visited.Left) is { } left && EnumValue(visited.Right) is { } right && left.Type == right.Type)
+          return LiteralExpression(left.Member == right.Member == visited.IsKind(SyntaxKind.EqualsExpression) ? SyntaxKind.TrueLiteralExpression : SyntaxKind.FalseLiteralExpression).WithTriviaFrom(node);
+        return visited;
+      }
+
+      public override SyntaxNode? VisitConditionalExpression(ConditionalExpressionSyntax node) {
+        var visited = (ConditionalExpressionSyntax)base.VisitConditionalExpression(node)!;
+        return visited.Condition.Kind() switch {
+          SyntaxKind.TrueLiteralExpression => visited.WhenTrue.WithTriviaFrom(node),
+          SyntaxKind.FalseLiteralExpression => visited.WhenFalse.WithTriviaFrom(node),
+          _ => visited,
+        };
+      }
+
+      private static (string Type, string Member)? EnumValue(ExpressionSyntax expression)
+        => expression is MemberAccessExpressionSyntax { Expression: var type, Name: IdentifierNameSyntax member }
+          && (type is MemberAccessExpressionSyntax qualified ? qualified.Name.Identifier.ValueText : type is IdentifierNameSyntax simple ? simple.Identifier.ValueText : (type as QualifiedNameSyntax)?.Right.Identifier.ValueText) is { } name
+          && CompatEnums.Contains(name) ? (name, member.Identifier.ValueText) : null;
     }
 
     #endregion
