@@ -35,6 +35,25 @@ public class RichTextBox : TextBox {
   /// <summary>Creates the editor; a rich text box is always multiline.</summary>
   public RichTextBox() => this.Multiline = true;
 
+  /// <summary>
+  /// The Rich Edit language options: how the editor switches fonts and keyboards for the script being typed. The
+  /// default is <see cref="RichTextBoxLanguageOptions.AutoFont"/> | <see cref="RichTextBoxLanguageOptions.DualFont"/>,
+  /// as in WinForms. Win32 hands them to the rich edit (<c>EM_SETLANGOPTIONS</c>) and reads them back from it; GTK and
+  /// Cocoa keep the value, since Pango and Core Text choose fallback fonts themselves.
+  /// </summary>
+  public RichTextBoxLanguageOptions LanguageOption {
+    get => _peer?.GetLanguageOptions() is { } native ? (RichTextBoxLanguageOptions)native : _languageOption;
+    set {
+      if (this.LanguageOption == value)
+        return;
+
+      _languageOption = value;
+      _peer?.SetLanguageOptions((int)value);
+    }
+  }
+
+  private RichTextBoxLanguageOptions _languageOption = RichTextBoxLanguageOptions.AutoFont | RichTextBoxLanguageOptions.DualFont;
+
   /// <summary>Raised when the user clicks an auto-detected link (see <see cref="DetectUrls"/>).</summary>
   public event EventHandler<LinkClickedEventArgs>? LinkClicked;
 
@@ -353,6 +372,7 @@ public class RichTextBox : TextBox {
       rich.SetShowSelectionMargin(true);
     if (this.ZoomFactor != 1f)
       rich.SetZoom(this.ZoomFactor);
+    rich.SetLanguageOptions((int)_languageOption);
 
     if (_rtf is not null)
       rich.SetRtf(_rtf);

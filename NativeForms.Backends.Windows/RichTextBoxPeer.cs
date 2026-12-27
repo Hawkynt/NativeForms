@@ -88,6 +88,15 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
   public void SetBulletIndent(int pixels) => _bulletIndent = pixels;
 
   /// <inheritdoc/>
+  public void SetLanguageOptions(int options) {
+    if (Handle != 0)
+      NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETLANGOPTIONS, 0, options);
+  }
+
+  /// <inheritdoc/>
+  public int? GetLanguageOptions() => Handle == 0 ? null : (int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_GETLANGOPTIONS, 0, 0);
+
+  /// <inheritdoc/>
   public void SetRightMargin(int pixels) {
     _rightMargin = pixels;
     this.ApplyTargetDevice();

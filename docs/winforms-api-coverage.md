@@ -27,11 +27,11 @@ in its baseline (48 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 685 | 7,182 | 114,323 |
-| rewritten | 4 | 493 | 2,425 |
-| out of scope | 42 | 397 | 112 |
-| missing | 556 | 4,796 | 704 |
-| **all** | 1,287 | 12,868 | 117,564 |
+| mapped | 695 | 7,273 | 114,340 |
+| rewritten | 4 | 494 | 2,425 |
+| out of scope | 48 | 423 | 112 |
+| missing | 540 | 4,694 | 687 |
+| **all** | 1,287 | 12,884 | 117,564 |
 
 The mapped uses include 154 of members missing on their declaring type's counterpart, used through a derived type whose counterpart has them (`Control.ClientSize` on a `UserControl`).
 
@@ -75,7 +75,6 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `Imaging.BitmapData.Scan0` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
 | `Imaging.BitmapData.Stride` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
 | `Imaging.ImageLockMode` | 6 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
-| `DataGridViewComboBoxCell.Items` | 6 | 1 | DataGridView (#715) |  |
 | `TextBoxBase.GetLineFromCharIndex(int)` | 6 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `FontFamily.Families` | 5 | 2 | GDI+ drawing, imaging and fonts (#768) | The backends do not list the installed families. |
 | `Cursor..ctor(Stream)` | 5 | 1 | Application, input and system services (#769) |  |
@@ -89,30 +88,31 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `RotateFlipType` | 4 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `Button.NotifyDefault(bool)` | 4 | 2 | Remaining controls and types (#771) |  |
 | `Control.ScaleControl(SizeF, BoundsSpecified)` | 4 | 1 | Control, form and layout members (#770) | NativeForms has it with other parameters or not overridable |
-| `DataGridViewComboBoxCell` | 4 | 1 | DataGridView (#715) | no `DataGridViewComboBoxCell` in NativeForms |
 | `DropImageType.Copy` | 4 | 1 | Drag and drop and the clipboard (#764) |  |
 | `DropImageType.Link` | 4 | 1 | Drag and drop and the clipboard (#764) |  |
 | `KeysConverter..ctor()` | 4 | 1 | Application, input and system services (#769) |  |
+| `LinkClickedEventArgs.LinkStart` | 4 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
+| `RichTextBox.SaveFile(string, RichTextBoxStreamType)` | 4 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 
 ## Missing groups
 
 | Group | Issue | Types | Members | Uses |
 | --- | --- | ---: | ---: | ---: |
 | GDI+ drawing, imaging and fonts | #768 | 103 | 1,076 | 195 |
-| Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) | #766 | 15 | 107 | 111 |
+| Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) | #766 | 14 | 99 | 111 |
 | Drag and drop and the clipboard | #764 | 13 | 96 | 94 |
 | Application, input and system services | #769 | 36 | 245 | 88 |
-| ToolStrip, menus and their renderers | #761 | 29 | 232 | 47 |
+| ToolStrip, menus and their renderers | #761 | 29 | 223 | 47 |
 | Visual styles and control renderers | #763 | 239 | 902 | 45 |
-| Control, form and layout members | #770 | 30 | 264 | 38 |
-| Remaining controls and types | #771 | 84 | 337 | 26 |
+| Control, form and layout members | #770 | 27 | 235 | 32 |
+| Remaining controls and types | #771 | 83 | 333 | 26 |
 | WebBrowser and the HTML document | #544 | 17 | 234 | 20 |
-| DataGridView | #715 | 56 | 347 | 15 |
 | Accessibility objects | #269 | 21 | 146 | 7 |
 | Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar) | #762 | 42 | 418 | 7 |
 | Printing | #767 | 21 | 202 | 6 |
+| DataGridView | #715 | 56 | 328 | 4 |
 | Data binding | #716 | 11 | 67 | 3 |
-| Lists, trees and image lists | #765 | 18 | 50 | 2 |
+| Lists, trees and image lists | #765 | 7 | 17 | 2 |
 | ToolStripContainer and its panels | #349 | 9 | 73 | 0 |
 
 ## Out of scope
@@ -123,9 +123,11 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | ActiveX hosting through COM, Windows only; NativeForms hosts no ActiveX controls | 11 | 110 | 2 |
 | Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects | 0 | 34 | 20 |
 | hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply | 0 | 25 | 0 |
+| a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them | 0 | 18 | 0 |
 | Win32 interop structures for P/Invoke | 2 | 15 | 0 |
 | Win32 window class and style bits; each backend creates its own native widgets | 1 | 14 | 16 |
 | Win32 window subclassing; a NativeForms control has no window procedure of its own to replace | 1 | 13 | 16 |
+| a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor | 6 | 6 | 0 |
 | a control's own child collection class; a NativeForms control creates its `Controls` itself, so add, move and remove children through it | 4 | 7 | 0 |
 | CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB | 0 | 9 | 0 |
 | binary serialization, obsolete in .NET (SYSLIB0051) | 0 | 7 | 0 |
@@ -140,12 +142,14 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | COM OLE initialization of the UI thread; no backend needs it | 0 | 1 | 0 |
 | a NativeForms image list has no stream object: the designer's `ImageStream` resource becomes the list's images | 0 | 1 | 0 |
 | a NativeForms list control is a ListBox or a ComboBox, whose selection and painting it shares; derive a custom list from one of them | 0 | 1 | 0 |
+| an array of an element type known only at run time, which NativeAOT cannot create; override `GetItems()` | 0 | 1 | 0 |
 | partial-trust (Code Access Security) windows; .NET runs no partially trusted code | 0 | 1 | 0 |
 | the Win32 WM_COMMAND notification reflected to the list box; a NativeForms list box raises its events itself | 0 | 1 | 0 |
 | the Win32 WM_GETDPISCALEDSIZE hook; each backend sizes the window for a new display scale itself | 0 | 1 | 0 |
 | the Win32 custom-draw hook (NM_CUSTOMDRAW) for a node's colours and font; set the node's ForeColor, BackColor and NodeFont, or draw it in DrawNode | 0 | 1 | 0 |
 | the designer's serialized grid of a localizable form; NativeForms keeps the grid in `ColumnCount`, `RowCount` and the styles, which the import writes out | 0 | 1 | 0 |
 | the disposer a derived arguments class overrides; NativeForms' PaintEventArgs is sealed and borrows its graphics, so `Dispose()` is all there is | 0 | 1 | 0 |
+| the tab control creates its `TabPages` itself, so add, insert and remove pages through it | 0 | 1 | 0 |
 
 ## By type
 
@@ -2160,9 +2164,11 @@ Mapped (3): every member; used: `HeaderSize` (2)
 
 #### `ColumnHeaderConverter`
 
-missing: no `ColumnHeaderConverter` in NativeForms; missing ones: Lists, trees and image lists (#765)
+out of scope: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
 #### `ColumnHeaderStyle` (3)
 
@@ -2208,11 +2214,7 @@ mapped: → `System.EventHandler<ColumnWidthChangingEventArgs>`
 
 #### `ComboBox` (672)
 
-mapped: → `ComboBox`; missing ones: Lists, trees and image lists (#765)
-
-Missing (1):
-
-- `AutoCompleteCustomSource (set)`: an assignment: NativeForms has no setter
+mapped: → `ComboBox`
 
 Out of scope (1):
 
@@ -2846,9 +2848,17 @@ mapped: → `System.EventHandler<DataGridViewBindingCompleteEventArgs>`
 
 #### `DataGridViewButtonCell`
 
-missing: no `DataGridViewButtonCell` in NativeForms; missing ones: DataGridView (#715)
+mapped: → `DataGridViewButtonCell`; missing ones: DataGridView (#715)
 
-Missing (3): every member
+Missing (2):
+
+- `.ctor()`, `FlatStyle`
+
+Out of scope (1):
+
+- `UseColumnTextForButtonValue (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+
+Mapped (1): `UseColumnTextForButtonValue`
 
 #### `DataGridViewButtonCell.DataGridViewButtonCellAccessibleObject`
 
@@ -3085,9 +3095,17 @@ mapped: → `System.EventHandler<DataGridViewCellValueEventArgs>`
 
 #### `DataGridViewCheckBoxCell`
 
-missing: no `DataGridViewCheckBoxCell` in NativeForms; missing ones: DataGridView (#715)
+mapped: → `DataGridViewCheckBoxCell`; missing ones: DataGridView (#715)
 
-Missing (11): every member
+Missing (7):
+
+- `.ctor()`, `.ctor(bool)`, `EditingCellFormattedValue`, `EditingCellValueChanged`, `FlatStyle`, `GetEditingCellFormattedValue(DataGridViewDataErrorContexts)`, `PrepareEditingCellForEdit(bool)`
+
+Out of scope (4):
+
+- `FalseValue (set)`, `IndeterminateValue (set)`, `ThreeState (set)`, `TrueValue (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+
+Mapped (4): `FalseValue`, `IndeterminateValue`, `ThreeState`, `TrueValue`
 
 #### `DataGridViewCheckBoxCell.DataGridViewCheckBoxCellAccessibleObject`
 
@@ -3208,9 +3226,17 @@ mapped: → `System.EventHandler<DataGridViewColumnStateChangedEventArgs>`
 
 #### `DataGridViewComboBoxCell` (4)
 
-missing: no `DataGridViewComboBoxCell` in NativeForms; missing ones: DataGridView (#715)
+mapped: → `DataGridViewComboBoxCell`; missing ones: DataGridView (#715)
 
-Missing (12): every member; used: `Items` (6)
+Missing (2):
+
+- `.ctor()`, `FlatStyle`
+
+Out of scope (9):
+
+- `AutoComplete (set)`, `DataSource (set)`, `DisplayMember (set)`, `DisplayStyle (set)`, `DisplayStyleForCurrentCellOnly (set)`, `DropDownWidth (set)`, `MaxDropDownItems (set)`, `Sorted (set)`, `ValueMember (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+
+Mapped (10): `AutoComplete`, `DataSource`, `DisplayMember`, `DisplayStyle`, `DisplayStyleForCurrentCellOnly`, `DropDownWidth`, `Items` (6), `MaxDropDownItems`, `Sorted`, `ValueMember`
 
 #### `DataGridViewComboBoxCell.DataGridViewComboBoxCellAccessibleObject`
 
@@ -3220,7 +3246,7 @@ Missing (1): every member
 
 #### `DataGridViewComboBoxCell.ObjectCollection`
 
-mapped: → `ComponentModel.ObservableList<object?>` (through `DataGridViewComboBoxColumn.Items`)
+mapped: → `ComponentModel.ObservableList<object?>` (through `DataGridViewComboBoxCell.Items`)
 
 Mapped (15): every member; used: `Add(object)` (5), `AddRange(params object[])` (1), `Count` (3)
 
@@ -3334,9 +3360,17 @@ Mapped (7): every member
 
 #### `DataGridViewImageCell`
 
-missing: no `DataGridViewImageCell` in NativeForms; missing ones: DataGridView (#715)
+mapped: → `DataGridViewImageCell`; missing ones: DataGridView (#715)
 
-Missing (5): every member
+Missing (3):
+
+- `.ctor()`, `.ctor(bool)`, `ValueIsIcon`
+
+Out of scope (2):
+
+- `Description (set)`, `ImageLayout (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+
+Mapped (2): `Description`, `ImageLayout`
 
 #### `DataGridViewImageCell.DataGridViewImageCellAccessibleObject`
 
@@ -3363,9 +3397,17 @@ Mapped (5): `.ctor(bool)`, `Description`, `Icon`, `Image` (1), `ImageLayout`
 
 #### `DataGridViewLinkCell`
 
-missing: no `DataGridViewLinkCell` in NativeForms; missing ones: DataGridView (#715)
+mapped: → `DataGridViewLinkCell`; missing ones: DataGridView (#715)
 
-Missing (8): every member
+Missing (7):
+
+- `.ctor()`, `ActiveLinkColor`, `LinkBehavior`, `LinkColor`, `LinkVisited`, `TrackVisitedState`, `VisitedLinkColor`
+
+Out of scope (1):
+
+- `UseColumnTextForLinkValue (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+
+Mapped (1): `UseColumnTextForLinkValue`
 
 #### `DataGridViewLinkCell.DataGridViewLinkCellAccessibleObject`
 
@@ -3629,9 +3671,17 @@ mapped: → `System.EventHandler<DataGridViewSortCompareEventArgs>`
 
 #### `DataGridViewTextBoxCell` (1)
 
-missing: no `DataGridViewTextBoxCell` in NativeForms; missing ones: DataGridView (#715)
+mapped: → `DataGridViewTextBoxCell`; missing ones: DataGridView (#715)
 
-Missing (2): every member; used: `.ctor()` (1)
+Missing (1):
+
+- `.ctor()` (1)
+
+Out of scope (1):
+
+- `MaxInputLength (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+
+Mapped (1): `MaxInputLength`
 
 #### `DataGridViewTextBoxCell.DataGridViewTextBoxCellAccessibleObject`
 
@@ -3841,13 +3891,9 @@ mapped: → `System.EventHandler<DragEventArgs>`
 
 #### `DrawItemEventArgs` (5)
 
-mapped: → `DrawItemEventArgs`; missing ones: Lists, trees and image lists (#765)
+mapped: → `DrawItemEventArgs`
 
-Missing (4):
-
-- `.ctor(Graphics, Font, Rectangle, int, DrawItemState)`, `.ctor(Graphics, Font, Rectangle, int, DrawItemState, Color, Color)`, `Dispose()`, `Dispose(bool)`
-
-Mapped (9): `BackColor`, `Bounds` (10), `DrawBackground()` (3), `DrawFocusRectangle()` (3), `Font` (3), `ForeColor` (3), `Graphics` (6), `Index` (12), `State` (4)
+Mapped (13): every member; used: `Bounds` (10), `DrawBackground()` (3), `DrawFocusRectangle()` (3), `Font` (3), `ForeColor` (3), `Graphics` (6), `Index` (12), `State` (4)
 
 #### `DrawItemEventHandler` (1)
 
@@ -4604,9 +4650,9 @@ Mapped (3): every member
 
 #### `ItemBoundsPortion`
 
-missing: no `ItemBoundsPortion` in NativeForms; missing ones: Remaining controls and types (#771)
+mapped: → `ItemBoundsPortion`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `ItemChangedEventArgs`
 
@@ -4917,10 +4963,10 @@ mapped: → `System.EventHandler<ListControlConvertEventArgs>`
 
 mapped: → `ListView`; missing ones: Lists, trees and image lists (#765)
 
-Missing (9):
+Missing (4):
 
-- `FindNearestItem(SearchDirectionHint, Point)`, `FindNearestItem(SearchDirectionHint, int, int)`, `HitTest(Point)`, `HitTest(int, int)`, `InsertionMark` (1), `ListViewItemSorter`, `RedrawItems(int, int, bool)`
-- `ArrangeIcons(ListViewAlignment)`, `GetItemRect(int, ItemBoundsPortion)`: NativeForms has it with other parameters
+- `InsertionMark` (1), `ListViewItemSorter`, `RedrawItems(int, int, bool)`
+- `ArrangeIcons(ListViewAlignment)`: NativeForms has it with other parameters
 
 Out of scope (2):
 
@@ -4931,7 +4977,7 @@ Rewritten (2):
 - `OnRetrieveVirtualItem(RetrieveVirtualItemEventArgs)`: an override runs from the `RetrieveVirtualItem` event
 - `UseCompatibleStateImageBehavior` (6): dropped: NativeForms has one state image behaviour, WinForms' with this off (what its designer writes): StateImageList images sit before the icon, and with CheckBoxes on images 0 and 1 stand for the check box.
 
-Mapped (103): `.ctor()` (6), `Activation`, `AfterLabelEdit`, `Alignment`, `AllowColumnReorder` (3), `ArrangeIcons()`, `AutoArrange` (1), `AutoResizeColumn(int, ColumnHeaderAutoResizeStyle)`, `AutoResizeColumns(ColumnHeaderAutoResizeStyle)` (2), `BackgroundImageLayoutChanged`, `BackgroundImageTiled`, `BeforeLabelEdit`, `BeginUpdate()` (1), `BorderStyle` (2), `CacheVirtualItems`, `CheckBoxes` (4), `CheckedIndices`, `CheckedItems`, `Clear()` (1), `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `Columns` (16), `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `EndUpdate()` (1), `EnsureVisible(int)` (1), `FindItemWithText(string)`, `FindItemWithText(string, bool, int)`, `FindItemWithText(string, bool, int, bool)`, `FocusedItem` (1), `FullRowSelect` (6), `GetItemAt(int, int)` (1), `GetItemRect(int)`, `GridLines` (4), `GroupCollapsedStateChanged` (1), `GroupImageList`, `GroupTaskLinkClick` (1), `Groups` (6), `HeaderStyle` (3), `HideSelection` (4), `HotTracking`, `HoverSelection`, `ItemActivate` (1), `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `Items` (20), `LabelEdit` (3), `LabelWrap`, `LargeImageList` (5), `MultiSelect` (2), `OnAfterLabelEdit(LabelEditEventArgs)`, `OnBeforeLabelEdit(LabelEditEventArgs)`, `OnCacheVirtualItems(CacheVirtualItemsEventArgs)`, `OnColumnClick(ColumnClickEventArgs)`, `OnColumnReordered(ColumnReorderedEventArgs)`, `OnColumnWidthChanged(ColumnWidthChangedEventArgs)`, `OnColumnWidthChanging(ColumnWidthChangingEventArgs)`, `OnDrawColumnHeader(DrawListViewColumnHeaderEventArgs)` (1), `OnDrawItem(DrawListViewItemEventArgs)` (1), `OnDrawSubItem(DrawListViewSubItemEventArgs)`, `OnGroupCollapsedStateChanged(ListViewGroupEventArgs)`, `OnGroupTaskLinkClick(ListViewGroupEventArgs)`, `OnItemActivate(EventArgs)`, `OnItemCheck(ItemCheckEventArgs)`, `OnItemChecked(ItemCheckedEventArgs)` (1), `OnItemDrag(ItemDragEventArgs)`, `OnItemMouseHover(ListViewItemMouseHoverEventArgs)`, `OnItemSelectionChanged(ListViewItemSelectionChangedEventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)`, `OnSearchForVirtualItem(SearchForVirtualItemEventArgs)`, `OnSelectedIndexChanged(EventArgs)`, `OnVirtualItemsSelectionRangeChanged(ListViewVirtualItemsSelectionRangeChangedEventArgs)`, `OwnerDraw` (2), `Padding`, `PaddingChanged`, `Paint`, `RetrieveVirtualItem` (3), `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SearchForVirtualItem`, `SelectedIndexChanged` (2), `SelectedIndices` (4), `SelectedItems` (7), `ShowGroups`, `ShowItemToolTips`, `SmallImageList` (3), `Sort()`, `Sorting` (2), `StateImageList`, `TextChanged`, `TileSize` (2), `TopItem`, `View` (8), `VirtualItemsSelectionRangeChanged`, `VirtualListSize` (3), `VirtualMode` (3)
+Mapped (108): `.ctor()` (6), `Activation`, `AfterLabelEdit`, `Alignment`, `AllowColumnReorder` (3), `ArrangeIcons()`, `AutoArrange` (1), `AutoResizeColumn(int, ColumnHeaderAutoResizeStyle)`, `AutoResizeColumns(ColumnHeaderAutoResizeStyle)` (2), `BackgroundImageLayoutChanged`, `BackgroundImageTiled`, `BeforeLabelEdit`, `BeginUpdate()` (1), `BorderStyle` (2), `CacheVirtualItems`, `CheckBoxes` (4), `CheckedIndices`, `CheckedItems`, `Clear()` (1), `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `Columns` (16), `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `EndUpdate()` (1), `EnsureVisible(int)` (1), `FindItemWithText(string)`, `FindItemWithText(string, bool, int)`, `FindItemWithText(string, bool, int, bool)`, `FindNearestItem(SearchDirectionHint, Point)`, `FindNearestItem(SearchDirectionHint, int, int)`, `FocusedItem` (1), `FullRowSelect` (6), `GetItemAt(int, int)` (1), `GetItemRect(int)`, `GetItemRect(int, ItemBoundsPortion)`, `GridLines` (4), `GroupCollapsedStateChanged` (1), `GroupImageList`, `GroupTaskLinkClick` (1), `Groups` (6), `HeaderStyle` (3), `HideSelection` (4), `HitTest(Point)`, `HitTest(int, int)`, `HotTracking`, `HoverSelection`, `ItemActivate` (1), `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `Items` (20), `LabelEdit` (3), `LabelWrap`, `LargeImageList` (5), `MultiSelect` (2), `OnAfterLabelEdit(LabelEditEventArgs)`, `OnBeforeLabelEdit(LabelEditEventArgs)`, `OnCacheVirtualItems(CacheVirtualItemsEventArgs)`, `OnColumnClick(ColumnClickEventArgs)`, `OnColumnReordered(ColumnReorderedEventArgs)`, `OnColumnWidthChanged(ColumnWidthChangedEventArgs)`, `OnColumnWidthChanging(ColumnWidthChangingEventArgs)`, `OnDrawColumnHeader(DrawListViewColumnHeaderEventArgs)` (1), `OnDrawItem(DrawListViewItemEventArgs)` (1), `OnDrawSubItem(DrawListViewSubItemEventArgs)`, `OnGroupCollapsedStateChanged(ListViewGroupEventArgs)`, `OnGroupTaskLinkClick(ListViewGroupEventArgs)`, `OnItemActivate(EventArgs)`, `OnItemCheck(ItemCheckEventArgs)`, `OnItemChecked(ItemCheckedEventArgs)` (1), `OnItemDrag(ItemDragEventArgs)`, `OnItemMouseHover(ListViewItemMouseHoverEventArgs)`, `OnItemSelectionChanged(ListViewItemSelectionChangedEventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)`, `OnSearchForVirtualItem(SearchForVirtualItemEventArgs)`, `OnSelectedIndexChanged(EventArgs)`, `OnVirtualItemsSelectionRangeChanged(ListViewVirtualItemsSelectionRangeChangedEventArgs)`, `OwnerDraw` (2), `Padding`, `PaddingChanged`, `Paint`, `RetrieveVirtualItem` (3), `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SearchForVirtualItem`, `SelectedIndexChanged` (2), `SelectedIndices` (4), `SelectedItems` (7), `ShowGroups`, `ShowItemToolTips`, `SmallImageList` (3), `Sort()`, `Sorting` (2), `StateImageList`, `TextChanged`, `TileSize` (2), `TopItem`, `View` (8), `VirtualItemsSelectionRangeChanged`, `VirtualListSize` (3), `VirtualMode` (3)
 
 #### `ListView.CheckedIndexCollection`
 
@@ -5009,15 +5055,15 @@ Mapped (2): every member; used: `GroupIndex` (2)
 
 #### `ListViewHitTestInfo`
 
-missing: no `ListViewHitTestInfo` in NativeForms; missing ones: Lists, trees and image lists (#765)
+mapped: → `ListViewHitTestInfo`
 
-Missing (4): every member
+Mapped (4): every member
 
 #### `ListViewHitTestLocations`
 
-missing: no `ListViewHitTestLocations` in NativeForms; missing ones: Lists, trees and image lists (#765)
+mapped: → `ListViewHitTestLocations`
 
-Missing (8): every member
+Mapped (8): every member
 
 #### `ListViewInsertionMark`
 
@@ -5029,9 +5075,9 @@ Missing (5): every member; used: `NearestIndex(Point)` (1)
 
 mapped: → `ListViewItem`; missing ones: Lists, trees and image lists (#765)
 
-Missing (4):
+Missing (1):
 
-- `FindNearestItem(SearchDirectionHint)`, `GetBounds(ItemBoundsPortion)`, `GetSubItemAt(int, int)`, `Position`
+- `Position`
 
 Out of scope (2):
 
@@ -5043,7 +5089,7 @@ Rewritten (3):
 - `.ctor(string, string, ListViewGroup)`: the label, with `ImageKey` and `Group` set
 - `.ctor(string, string)`: the label, with `ImageKey` set: NativeForms' two-string constructor takes the second column's text
 
-Mapped (45): `.ctor()` (4), `.ctor(ListViewGroup)`, `.ctor(ListViewItem.ListViewSubItem[], int)`, `.ctor(ListViewItem.ListViewSubItem[], int, ListViewGroup)`, `.ctor(ListViewItem.ListViewSubItem[], string)`, `.ctor(ListViewItem.ListViewSubItem[], string, ListViewGroup)`, `.ctor(SerializationInfo, StreamingContext)`, `.ctor(string)` (5), `.ctor(string, ListViewGroup)`, `.ctor(string, int)` (5), `.ctor(string, int, ListViewGroup)`, `.ctor(string[])` (1), `.ctor(string[], ListViewGroup)`, `.ctor(string[], int)`, `.ctor(string[], int, Color, Color, Font)`, `.ctor(string[], int, Color, Color, Font, ListViewGroup)`, `.ctor(string[], int, ListViewGroup)`, `.ctor(string[], string)`, `.ctor(string[], string, Color, Color, Font)`, `.ctor(string[], string, Color, Color, Font, ListViewGroup)`, `.ctor(string[], string, ListViewGroup)`, `BackColor`, `BeginEdit()`, `Bounds` (3), `Checked` (6), `Clone()` (1), `EnsureVisible()`, `Focused`, `Font`, `ForeColor`, `Group` (3), `ImageIndex` (3), `ImageKey` (1), `ImageList`, `IndentCount`, `Index`, `ListView`, `Name` (1), `Remove()`, `Selected`, `StateImageIndex`, `Tag`, `Text` (5), `ToolTipText`, `UseItemStyleForSubItems`
+Mapped (48): `.ctor()` (4), `.ctor(ListViewGroup)`, `.ctor(ListViewItem.ListViewSubItem[], int)`, `.ctor(ListViewItem.ListViewSubItem[], int, ListViewGroup)`, `.ctor(ListViewItem.ListViewSubItem[], string)`, `.ctor(ListViewItem.ListViewSubItem[], string, ListViewGroup)`, `.ctor(SerializationInfo, StreamingContext)`, `.ctor(string)` (5), `.ctor(string, ListViewGroup)`, `.ctor(string, int)` (5), `.ctor(string, int, ListViewGroup)`, `.ctor(string[])` (1), `.ctor(string[], ListViewGroup)`, `.ctor(string[], int)`, `.ctor(string[], int, Color, Color, Font)`, `.ctor(string[], int, Color, Color, Font, ListViewGroup)`, `.ctor(string[], int, ListViewGroup)`, `.ctor(string[], string)`, `.ctor(string[], string, Color, Color, Font)`, `.ctor(string[], string, Color, Color, Font, ListViewGroup)`, `.ctor(string[], string, ListViewGroup)`, `BackColor`, `BeginEdit()`, `Bounds` (3), `Checked` (6), `Clone()` (1), `EnsureVisible()`, `FindNearestItem(SearchDirectionHint)`, `Focused`, `Font`, `ForeColor`, `GetBounds(ItemBoundsPortion)`, `GetSubItemAt(int, int)`, `Group` (3), `ImageIndex` (3), `ImageKey` (1), `ImageList`, `IndentCount`, `Index`, `ListView`, `Name` (1), `Remove()`, `Selected`, `StateImageIndex`, `Tag`, `Text` (5), `ToolTipText`, `UseItemStyleForSubItems`
 
 #### `ListViewItem.ListViewSubItem` (1)
 
@@ -5059,9 +5105,11 @@ Mapped (21): every member; used: `Add(string)` (25), `this[int]` (3)
 
 #### `ListViewItemConverter`
 
-missing: no `ListViewItemConverter` in NativeForms; missing ones: Lists, trees and image lists (#765)
+out of scope: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
 #### `ListViewItemMouseHoverEventArgs`
 
@@ -5085,9 +5133,11 @@ mapped: → `System.EventHandler<ListViewItemSelectionChangedEventArgs>`
 
 #### `ListViewItemStateImageIndexConverter`
 
-missing: no `ListViewItemStateImageIndexConverter` in NativeForms; missing ones: Lists, trees and image lists (#765)
+out of scope: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
 #### `ListViewItemStates` (1)
 
@@ -5170,13 +5220,9 @@ Mapped (4): every member
 
 #### `MeasureItemEventArgs` (3)
 
-mapped: → `MeasureItemEventArgs`; missing ones: Lists, trees and image lists (#765)
+mapped: → `MeasureItemEventArgs`
 
-Missing (2):
-
-- `.ctor(Graphics, int)`, `.ctor(Graphics, int, int)`
-
-Mapped (4): `Graphics`, `Index` (2), `ItemHeight` (4), `ItemWidth`
+Mapped (6): every member; used: `Index` (2), `ItemHeight` (4)
 
 #### `MeasureItemEventHandler`
 
@@ -5777,15 +5823,15 @@ mapped: → `System.EventHandler<RetrieveVirtualItemEventArgs>`
 
 mapped: → `RichTextBox`; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
 
-Missing (31):
+Missing (30):
 
-- `CanPaste(DataFormats.Format)`, `CanRedo`, `CreateRichEditOleCallback()`, `DrawToBitmap(Bitmap, Rectangle)`, `Find(char[])`, `Find(char[], int)`, `Find(char[], int, int)`, `Find(string)` (1), `Find(string, RichTextBoxFinds)`, `Find(string, int, RichTextBoxFinds)`, `Find(string, int, int, RichTextBoxFinds)`, `LanguageOption`, `LoadFile(Stream, RichTextBoxStreamType)` (2), `LoadFile(string)`, `LoadFile(string, RichTextBoxStreamType)` (2), `OnImeChange(EventArgs)`, `Redo()`, `RedoActionName`, `RichTextShortcutsEnabled`, `SaveFile(Stream, RichTextBoxStreamType)`, `SaveFile(string)`, `SaveFile(string, RichTextBoxStreamType)` (4), `SelectionBackColor`, `SelectionCharOffset`, `SelectionFont` (2), `SelectionHangingIndent`, `SelectionIndent` (3), `SelectionRightIndent`, `SelectionTabs`, `SelectionType`, `UndoActionName`
+- `CanPaste(DataFormats.Format)`, `CanRedo`, `CreateRichEditOleCallback()`, `DrawToBitmap(Bitmap, Rectangle)`, `Find(char[])`, `Find(char[], int)`, `Find(char[], int, int)`, `Find(string)` (1), `Find(string, RichTextBoxFinds)`, `Find(string, int, RichTextBoxFinds)`, `Find(string, int, int, RichTextBoxFinds)`, `LoadFile(Stream, RichTextBoxStreamType)` (2), `LoadFile(string)`, `LoadFile(string, RichTextBoxStreamType)` (2), `OnImeChange(EventArgs)`, `Redo()`, `RedoActionName`, `RichTextShortcutsEnabled`, `SaveFile(Stream, RichTextBoxStreamType)`, `SaveFile(string)`, `SaveFile(string, RichTextBoxStreamType)` (4), `SelectionBackColor`, `SelectionCharOffset`, `SelectionFont` (2), `SelectionHangingIndent`, `SelectionIndent` (3), `SelectionRightIndent`, `SelectionTabs`, `SelectionType`, `UndoActionName`
 
 Rewritten (1):
 
 - `ImeChange`: dropped: Raised only by Rich Edit 1.0 for an IME change; the Rich Edit control NativeForms hosts never sends it, so a handler would never run.
 
-Mapped (36): `.ctor()` (12), `AutoWordSelection`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BulletIndent`, `ContentsResized`, `DetectUrls` (2), `DragDrop` (2), `DragEnter` (2), `DragLeave`, `DragOver` (1), `EnableAutoDragDrop` (1), `GiveFeedback`, `HScroll`, `LinkClicked` (2), `OnContentsResized(ContentsResizedEventArgs)`, `OnHScroll(EventArgs)`, `OnLinkClicked(LinkClickedEventArgs)`, `OnProtected(EventArgs)`, `OnSelectionChanged(EventArgs)` (2), `OnVScroll(EventArgs)` (2), `Paste(DataFormats.Format)`, `Protected`, `QueryContinueDrag`, `RightMargin`, `Rtf` (7), `ScrollBars` (1), `SelectedRtf` (19), `SelectionAlignment`, `SelectionBullet`, `SelectionChanged` (1), `SelectionColor`, `SelectionProtected`, `ShowSelectionMargin`, `VScroll` (1), `ZoomFactor` (12)
+Mapped (37): `.ctor()` (12), `AutoWordSelection`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BulletIndent`, `ContentsResized`, `DetectUrls` (2), `DragDrop` (2), `DragEnter` (2), `DragLeave`, `DragOver` (1), `EnableAutoDragDrop` (1), `GiveFeedback`, `HScroll`, `LanguageOption`, `LinkClicked` (2), `OnContentsResized(ContentsResizedEventArgs)`, `OnHScroll(EventArgs)`, `OnLinkClicked(LinkClickedEventArgs)`, `OnProtected(EventArgs)`, `OnSelectionChanged(EventArgs)` (2), `OnVScroll(EventArgs)` (2), `Paste(DataFormats.Format)`, `Protected`, `QueryContinueDrag`, `RightMargin`, `Rtf` (7), `ScrollBars` (1), `SelectedRtf` (19), `SelectionAlignment`, `SelectionBullet`, `SelectionChanged` (1), `SelectionColor`, `SelectionProtected`, `ShowSelectionMargin`, `VScroll` (1), `ZoomFactor` (12)
 
 #### `RichTextBoxFinds`
 
@@ -5795,9 +5841,9 @@ Missing (5): every member
 
 #### `RichTextBoxLanguageOptions`
 
-missing: no `RichTextBoxLanguageOptions` in NativeForms; missing ones: Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766)
+mapped: → `RichTextBoxLanguageOptions`
 
-Missing (7): every member
+Mapped (7): every member
 
 #### `RichTextBoxScrollBars` (1)
 
@@ -6230,13 +6276,13 @@ Mapped (3): every member
 
 #### `TabControl` (15)
 
-mapped: → `TabControl`; missing ones: Control, form and layout members (#770)
+mapped: → `TabControl`
 
-Missing (12):
+Out of scope (1):
 
-- `DeselectTab(TabPage)`, `DeselectTab(int)`, `DeselectTab(string)`, `GetControl(int)`, `GetItems()`, `GetItems(Type)`, `GetToolTipText(object)`, `RemoveAll()`, `SelectTab(TabPage)`, `SelectTab(int)` (4), `SelectTab(string)`, `UpdateTabSelection(bool)`
+- `GetItems(Type)`: an array of an element type known only at run time, which NativeAOT cannot create; override `GetItems()`
 
-Mapped (38): `.ctor()` (7), `Alignment` (1), `Appearance`, `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `Deselected` (1), `Deselecting`, `DrawItem` (1), `DrawMode` (1), `ForeColorChanged`, `GetTabRect(int)` (1), `HotTrack`, `ImageList`, `ItemSize` (3), `Multiline` (2), `OnDeselected(TabControlEventArgs)`, `OnDeselecting(TabControlCancelEventArgs)`, `OnDrawItem(DrawItemEventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)`, `OnSelected(TabControlEventArgs)`, `OnSelectedIndexChanged(EventArgs)`, `OnSelecting(TabControlCancelEventArgs)`, `Padding`, `Paint`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `RowCount`, `Selected`, `SelectedIndex` (23), `SelectedIndexChanged` (1), `SelectedTab` (33), `Selecting`, `ShowToolTips` (1), `SizeMode` (1), `TabCount` (13), `TabPages` (19), `TextChanged`
+Mapped (49): `.ctor()` (7), `Alignment` (1), `Appearance`, `BackColorChanged`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `DeselectTab(TabPage)`, `DeselectTab(int)`, `DeselectTab(string)`, `Deselected` (1), `Deselecting`, `DrawItem` (1), `DrawMode` (1), `ForeColorChanged`, `GetControl(int)`, `GetItems()`, `GetTabRect(int)` (1), `GetToolTipText(object)`, `HotTrack`, `ImageList`, `ItemSize` (3), `Multiline` (2), `OnDeselected(TabControlEventArgs)`, `OnDeselecting(TabControlCancelEventArgs)`, `OnDrawItem(DrawItemEventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)`, `OnSelected(TabControlEventArgs)`, `OnSelectedIndexChanged(EventArgs)`, `OnSelecting(TabControlCancelEventArgs)`, `Padding`, `Paint`, `RemoveAll()`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `RowCount`, `SelectTab(TabPage)`, `SelectTab(int)` (4), `SelectTab(string)`, `Selected`, `SelectedIndex` (23), `SelectedIndexChanged` (1), `SelectedTab` (33), `Selecting`, `ShowToolTips` (1), `SizeMode` (1), `TabCount` (13), `TabPages` (19), `TextChanged`, `UpdateTabSelection(bool)`
 
 #### `TabControl.ControlCollection`
 
@@ -6248,15 +6294,13 @@ Out of scope (1):
 
 #### `TabControl.TabPageCollection`
 
-mapped: → `TabPageCollection` (through `TabControl.TabPages`); missing ones: Control, form and layout members (#770)
+mapped: → `TabPageCollection` (through `TabControl.TabPages`)
 
-Missing (16):
+Out of scope (1):
 
-- `.ctor(TabControl)`, `Contains(TabPage)`, `ContainsKey(string)`, `IndexOfKey(string)`, `Insert(int, TabPage)`, `Insert(int, string)`, `Insert(int, string, string)`, `Insert(int, string, string, int)`, `Insert(int, string, string, string)`, `IsReadOnly`, `RemoveAt(int)` (2), `RemoveByKey(string)`
-- `Add(string, string)`, `Add(string, string, int)`, `Add(string, string, string)`: NativeForms has it with other parameters
-- `this[int] (set)`: an assignment: NativeForms has no setter
+- `.ctor(TabControl)`: the tab control creates its `TabPages` itself, so add, insert and remove pages through it
 
-Mapped (10): `Add(TabPage)` (1), `Add(string)`, `AddRange(params TabPage[])`, `Clear()`, `Count` (1), `GetEnumerator()`, `IndexOf(TabPage)` (1), `Remove(TabPage)`, `this[int]` (11), `this[string]`
+Mapped (24): `Add(TabPage)` (1), `Add(string)`, `Add(string, string)`, `Add(string, string, int)`, `Add(string, string, string)`, `AddRange(params TabPage[])`, `Clear()`, `Contains(TabPage)`, `ContainsKey(string)`, `Count` (1), `GetEnumerator()`, `IndexOf(TabPage)` (1), `IndexOfKey(string)`, `Insert(int, TabPage)`, `Insert(int, string)`, `Insert(int, string, string)`, `Insert(int, string, string, int)`, `Insert(int, string, string, string)`, `IsReadOnly`, `Remove(TabPage)`, `RemoveAt(int)` (2), `RemoveByKey(string)`, `this[int]` (11), `this[string]`
 
 #### `TabControlAction`
 
@@ -6292,17 +6336,13 @@ Mapped (2): every member; used: `OwnerDrawFixed` (1)
 
 #### `TabPage` (73)
 
-mapped: → `TabPage`; missing ones: Control, form and layout members (#770)
-
-Missing (1):
-
-- `GetTabPageOfComponent(object)`
+mapped: → `TabPage`
 
 Rewritten (1):
 
 - `UseVisualStyleBackColor` (30): dropped: NativeForms always draws in the current theme; there is no classic look to opt out of.
 
-Mapped (19): `.ctor()` (34), `.ctor(string)`, `AutoSizeChanged`, `DockChanged`, `Enabled`, `EnabledChanged`, `ImageIndex`, `ImageKey`, `Location` (33), `LocationChanged`, `PreferredSize`, `TabIndex` (33), `TabIndexChanged`, `TabStop`, `TabStopChanged`, `TextChanged`, `ToolTipText` (2), `Visible`, `VisibleChanged`
+Mapped (20): `.ctor()` (34), `.ctor(string)`, `AutoSizeChanged`, `DockChanged`, `Enabled`, `EnabledChanged`, `GetTabPageOfComponent(object)`, `ImageIndex`, `ImageKey`, `Location` (33), `LocationChanged`, `PreferredSize`, `TabIndex` (33), `TabIndexChanged`, `TabStop`, `TabStopChanged`, `TextChanged`, `ToolTipText` (2), `Visible`, `VisibleChanged`
 
 #### `TabPage.TabPageControlCollection`
 
@@ -6741,9 +6781,8 @@ Mapped (10): `.ctor()` (82), `.ctor(Image)`, `.ctor(string)` (3), `.ctor(string,
 
 mapped: → `ToolStripComboBox`; missing ones: ToolStrip, menus and their renderers (#761)
 
-Missing (3):
+Missing (2):
 
-- `OnSelectionChangeCommitted(EventArgs)`
 - `.ctor(string)`: NativeForms' constructors take other arguments
 - `AutoCompleteCustomSource (set)`: an assignment: NativeForms has no setter
 
@@ -6751,12 +6790,13 @@ Out of scope (1):
 
 - `.ctor(Control)`: hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply
 
-Rewritten (5):
+Rewritten (6):
 
 - `OnDropDownClosed(EventArgs)`: an override runs from the `DropDownClosed` event
 - `OnDropDownStyleChanged(EventArgs)`: an override runs from the `DropDownStyleChanged` event
 - `OnDropDown(EventArgs)`: an override runs from the `DropDown` event
 - `OnSelectedIndexChanged(EventArgs)`: an override runs from the `SelectedIndexChanged` event
+- `OnSelectionChangeCommitted(EventArgs)`: an override runs from the `SelectionChangeCommitted` event
 - `OnTextUpdate(EventArgs)`: an override runs from the `TextUpdate` event
 
 Mapped (35): `.ctor()` (6), `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `BeginUpdate()` (1), `ComboBox`, `DoubleClick`, `DropDown`, `DropDownClosed`, `DropDownHeight`, `DropDownStyle` (3), `DropDownStyleChanged`, `DropDownWidth`, `DroppedDown`, `EndUpdate()` (1), `FindString(string)` (1), `FindString(string, int)`, `FindStringExact(string)` (3), `FindStringExact(string, int)`, `FlatStyle`, `GetItemHeight(int)`, `IntegralHeight`, `Items` (15), `MaxDropDownItems` (1), `MaxLength`, `Select(int, int)`, `SelectAll()` (1), `SelectedIndex` (5), `SelectedIndexChanged` (3), `SelectedItem` (5), `SelectedText`, `SelectionLength`, `SelectionStart`, `Sorted`, `TextUpdate`
@@ -7267,9 +7307,9 @@ Mapped (1): every member
 
 mapped: → `ToolStripTextBox`; missing ones: ToolStrip, menus and their renderers (#761)
 
-Missing (16):
+Missing (8):
 
-- `CanUndo`, `ClearUndo()`, `Copy()`, `Cut()`, `DeselectAll()`, `GetCharFromPosition(Point)`, `GetCharIndexFromPosition(Point)`, `GetFirstCharIndexFromLine(int)`, `GetFirstCharIndexOfCurrentLine()`, `GetLineFromCharIndex(int)`, `GetPositionFromCharIndex(int)`, `Paste()`, `ScrollToCaret()`, `Undo()`
+- `GetCharFromPosition(Point)`, `GetCharIndexFromPosition(Point)`, `GetFirstCharIndexFromLine(int)`, `GetFirstCharIndexOfCurrentLine()`, `GetLineFromCharIndex(int)`, `GetPositionFromCharIndex(int)`
 - `.ctor(string)`: NativeForms' constructors take other arguments
 - `AutoCompleteCustomSource (set)`: an assignment: NativeForms has no setter
 
@@ -7287,7 +7327,7 @@ Rewritten (7):
 - `OnReadOnlyChanged(EventArgs)`: an override runs from the `ReadOnlyChanged` event
 - `Lines`: translated: The lines are the text split at its line breaks, and joined with Environment.NewLine, as in WinForms.
 
-Mapped (32): `.ctor()` (3), `AcceptsReturn` (1), `AcceptsTab`, `AcceptsTabChanged`, `AppendText(string)`, `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `BorderStyle`, `BorderStyleChanged`, `CharacterCasing`, `Clear()`, `HideSelection`, `HideSelectionChanged`, `MaxLength`, `Modified`, `ModifiedChanged`, `Multiline`, `MultilineChanged`, `ReadOnly`, `ReadOnlyChanged`, `Select(int, int)`, `SelectAll()`, `SelectedText`, `SelectionLength`, `SelectionStart`, `ShortcutsEnabled`, `TextBox`, `TextBoxTextAlign`, `TextBoxTextAlignChanged`, `TextLength`, `WordWrap`
+Mapped (40): `.ctor()` (3), `AcceptsReturn` (1), `AcceptsTab`, `AcceptsTabChanged`, `AppendText(string)`, `AutoCompleteCustomSource`, `AutoCompleteMode`, `AutoCompleteSource`, `BorderStyle`, `BorderStyleChanged`, `CanUndo`, `CharacterCasing`, `Clear()`, `ClearUndo()`, `Copy()`, `Cut()`, `DeselectAll()`, `HideSelection`, `HideSelectionChanged`, `MaxLength`, `Modified`, `ModifiedChanged`, `Multiline`, `MultilineChanged`, `Paste()`, `ReadOnly`, `ReadOnlyChanged`, `ScrollToCaret()`, `Select(int, int)`, `SelectAll()`, `SelectedText`, `SelectionLength`, `SelectionStart`, `ShortcutsEnabled`, `TextBox`, `TextBoxTextAlign`, `TextBoxTextAlignChanged`, `TextLength`, `Undo()`, `WordWrap`
 
 #### `ToolStripTextDirection`
 
@@ -7360,9 +7400,11 @@ Mapped (30): every member; used: `Add(TreeNode)` (4), `Add(string)` (1), `AddRan
 
 #### `TreeNodeConverter`
 
-missing: no `TreeNodeConverter` in NativeForms; missing ones: Lists, trees and image lists (#765)
+out of scope: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
 #### `TreeNodeMouseClickEventArgs`
 
@@ -7446,15 +7488,19 @@ Mapped (11): every member
 
 #### `TreeViewImageIndexConverter`
 
-missing: no `TreeViewImageIndexConverter` in NativeForms; missing ones: Lists, trees and image lists (#765)
+out of scope: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
 #### `TreeViewImageKeyConverter`
 
-missing: no `TreeViewImageKeyConverter` in NativeForms; missing ones: Lists, trees and image lists (#765)
+out of scope: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
-Missing (1): every member
+Out of scope (1):
+
+- `.ctor()`: a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor
 
 #### `TypeValidationEventArgs`
 

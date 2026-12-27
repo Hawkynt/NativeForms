@@ -1426,6 +1426,17 @@ internal class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
 internal sealed class HeadlessRichTextBoxPeer : HeadlessTextBoxPeer, IRichTextBoxPeer {
   private RichDocument? _document;
 
+  /// <summary>The language options the core sent, or <see langword="null"/> before any; while
+  /// <see cref="KeepsLanguageOptions"/> the peer also answers with them, as the Win32 rich edit does.</summary>
+  public int? LanguageOptions { get; private set; }
+
+  /// <summary>Whether the peer reports its language options back, standing in for a widget that holds them.</summary>
+  public bool KeepsLanguageOptions { get; set; }
+
+  public void SetLanguageOptions(int options) => this.LanguageOptions = options;
+
+  public int? GetLanguageOptions() => this.KeepsLanguageOptions ? this.LanguageOptions : null;
+
   /// <summary>Every rich-specific call, in order, formatted as <c>name=value@selectionStart,selectionLength</c>.</summary>
   public List<string> RichCalls { get; } = [];
 
