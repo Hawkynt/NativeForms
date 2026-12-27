@@ -2205,7 +2205,9 @@ toolkit's source generators the converted build runs, over the project's `Additi
 `…Assets` class and a `Strings.resx` accessor resolve there as in the build. It can still flag
 references supplied by sibling projects or restored packages. Build the converted solution to verify
 those references. Unsupported WinForms-only operations and
-extension classes stay under `#if WINFORMS_ORIGINAL` with their location in the report.
+extension classes stay under `#if WINFORMS_ORIGINAL` with their location in the report, whether the member is
+named through a receiver (`this.RecreateHandle()`) or bare (`RecreateHandle()`) in a class deriving from a toolkit
+type; a bare name that may be a type or a namespace (`NoteStore.Add(…)`) is left for the build to resolve.
 
 #### Controls .NET removed
 
@@ -2616,8 +2618,10 @@ every change:
   moves to `partial void OnUnsupportedWinFormsMembers()` in the code-behind, under `#if WINFORMS_ORIGINAL`.
   The form compiles, the code is kept, and the report says where it went (`MainForm.cs:31`).
   The same assignment of a dropped setting in the code-behind (`grid.ImeMode = ImeMode.Disable;` in a user
-  control's constructor) goes, and the report keeps it as adjusted; one whose receiver or value calls or
-  creates something stays for the compiler check to report.
+  control's constructor) goes, and the report keeps it as adjusted; so does a subscription to a dropped event,
+  with or without a receiver (`MenuStart += OnMenu;`, `this.MenuComplete -= OnMenu;`), whose handler is a method,
+  a lambda or a delegate creation. One whose receiver or value calls or creates something stays for the compiler
+  check to report.
 - **Code-behind** statements that use what a placeholder or a missing component lacks
   (`chart1.Series.Clear()`) stay where they are, under `#if WINFORMS_ORIGINAL`, and the report lists them as
   needing attention. That includes a statement that only names a missing component (`Show(printDialog1)`).

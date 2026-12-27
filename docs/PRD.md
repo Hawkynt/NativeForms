@@ -4037,7 +4037,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `WinFormsPaintBackgroundTests`).
   - [x] `Form.OnClosing`/`OnClosed`: overridable, called before `OnFormClosing` (shared `Cancel`) and `OnFormClosed`
         on every close path (window, MDI child, MDI container); `FormClosingEventArgs(reason, cancel)`. `AllowTransparency`, `MenuStart` and `MenuComplete`
-        are dropped with a reason; `IsRestrictedWindow`, the .NET 1.x scaling methods, `OnGetDpiScaledSize`, the
+        are dropped with a reason, a subscription with or without a receiver alike; `IsRestrictedWindow`, the .NET 1.x scaling methods, `OnGetDpiScaledSize`, the
         asynchronous shows and the `MainMenu` merge members are out of scope with a reason
         (`FormClosingOverridesTests`, `WinFormsFormClosingOverridesTests`).
   - [x] `Control.OnCreateControl()` and `Created`: run once in a control's life, after the first `OnHandleCreated`
