@@ -876,6 +876,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
     // NSApplicationActivationPolicyRegular
     CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("setActivationPolicy:"), 0);
+    CocoaApplicationDelegate.Install(app);
     CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("finishLaunching"));
     CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("activateIgnoringOtherApps:"), true);
     mainWindow?.Show();

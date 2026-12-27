@@ -19,4 +19,14 @@ public enum CloseReason {
   /// <summary><see cref="Application.Exit()"/> is closing every open form; any one of them can veto, which keeps
   /// them all open and the loop running.</summary>
   ApplicationExitCall,
+
+  /// <summary>The desktop session is ending — the user signs out, or the machine shuts down or restarts. Reported on
+  /// every platform despite the name, which is Windows Forms'. Cancelling asks the session to stay; a session that
+  /// ends regardless raises <see cref="Form.FormClosed"/> with this reason.</summary>
+  WindowsShutDown,
+
+  /// <summary>Something other than the user or the application asked the window to close: Task Manager's "End task", or
+  /// another program posting <c>WM_CLOSE</c>. Only Windows tells this apart from <see cref="UserClosing"/>; no other
+  /// platform reports it.</summary>
+  TaskManagerClosing,
 }

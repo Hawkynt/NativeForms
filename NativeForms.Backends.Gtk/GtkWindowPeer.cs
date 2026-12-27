@@ -510,8 +510,10 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     _modalClosed = false;
     try {
       this.Show();
-      if (!_modalClosed)
+      if (!_modalClosed) {
         NativeMethods.gtk_main();
+        GtkBackend.PassQuitOn();
+      }
     } finally {
       _modal = false;
     }

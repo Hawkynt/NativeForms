@@ -301,7 +301,8 @@ public interface IWindowPeer : IContainerPeer {
   /// <c>delete-event</c> signal on GTK, or a <see cref="Close"/> call. Setting
   /// <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> vetoes the close and the window
   /// stays open; otherwise the close proceeds and <see cref="Closed"/> follows. The seam behind
-  /// <see cref="Form.FormClosing"/>.
+  /// <see cref="Form.FormClosing"/>. A backend that knows who asked passes a
+  /// <see cref="WindowCloseRequestedEventArgs"/>; plain arguments mean the user.
   /// </summary>
   event EventHandler<System.ComponentModel.CancelEventArgs>? CloseRequested;
 

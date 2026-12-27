@@ -315,6 +315,8 @@ if (shooting) {
         Note("  modal dialog: showing one, which blocks until it closes itself");
         if (Shoot.Modal() is { } modal)
           Note("  " + modal);
+
+        Note("  " + Shoot.RefusedSessionEnd(form, ref shootFailures));
       }
 
       // Say what was actually exercised, not just that nothing complained: a run that injected
@@ -329,6 +331,13 @@ if (shooting) {
       Note(shootFailures == 0
           ? $"shoot: {page} page(s), every check passed{injected}"
           : $"shoot: {shootFailures} check(s) failed across {page} page(s){injected}");
+
+      // AppKit ends the process itself once every form agreed, with exit code 0: only for a run that passed.
+      if (OperatingSystem.IsMacOS() && shootFailures == 0) {
+        Shoot.EndSession(form, Note);
+        ++shootFailures;
+        Note("session end: FAILED, the application is still running after it agreed");
+      }
 
       form.Close();
     }

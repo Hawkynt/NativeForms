@@ -173,6 +173,12 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
   /// <summary>Set while the caption's help button runs the system's context-help mode, so only its click becomes help.</summary>
   private bool _inContextHelp;
 
+  /// <summary>Whether the user (<c>SC_CLOSE</c>) or the application (<see cref="Close"/>) is behind the <c>WM_CLOSE</c> being handled.</summary>
+  private bool _closeIsOurs;
+
+  /// <summary>Whether the forms agreed to the end of the session: Windows asks every window, the forms are asked once.</summary>
+  private static bool _sessionMayEnd;
+
   /// <summary>
   /// The hidden window an unowned form with <c>ShowInTaskbar</c> off is owned by: the taskbar lists unowned
   /// windows only, and the hidden owner has no button of its own. Made once, on first use.
@@ -844,8 +850,16 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
 
   /// <inheritdoc/>
   public void Close() {
-    if (Handle != 0)
+    if (Handle == 0)
+      return;
+
+    var ours = _closeIsOurs;
+    _closeIsOurs = true;
+    try {
       NativeMethods.SendMessageW(Handle, NativeMethods.WM_CLOSE, 0, 0);
+    } finally {
+      _closeIsOurs = ours;
+    }
   }
 
   /// <summary>Routes a <c>WM_COMMAND</c> notification to the child identified by its control id.</summary>
@@ -907,12 +921,15 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
   /// <summary>Raises <see cref="Closed"/>.</summary>
   private void RaiseClosed() => Closed?.Invoke(this, EventArgs.Empty);
 
-  /// <summary>Raises <see cref="CloseRequested"/> and reports whether a subscriber vetoed the close.</summary>
+  /// <summary>
+  /// Raises <see cref="CloseRequested"/> and reports whether a subscriber vetoed the close. A <c>WM_CLOSE</c> that
+  /// followed neither <c>SC_CLOSE</c> nor <see cref="Close"/> came from outside: Task Manager, Windows Forms' reading of it.
+  /// </summary>
   private bool IsCloseVetoed() {
     if (CloseRequested is not { } handler)
       return false;
 
-    var args = new System.ComponentModel.CancelEventArgs();
+    var args = new WindowCloseRequestedEventArgs(_closeIsOurs ? CloseReason.None : CloseReason.TaskManagerClosing);
     handler.Invoke(this, args);
     return args.Cancel;
   }
@@ -1025,7 +1042,28 @@ internal sealed unsafe class WindowPeer : Win32ControlPeer, IWindowPeer, IWindow
           }
         }
 
+        // DefWindowProc sends WM_CLOSE from within the command, so the flag says who that one is from.
+        if (((int)wParam & 0xFFF0) == NativeMethods.SC_CLOSE && _windows.TryGetValue(hwnd, out var userClosedWindow)) {
+          var ours = userClosedWindow._closeIsOurs;
+          userClosedWindow._closeIsOurs = true;
+          try {
+            return NativeMethods.DefWindowProcW(hwnd, msg, wParam, lParam);
+          } finally {
+            userClosedWindow._closeIsOurs = ours;
+          }
+        }
+
         break;
+
+      case NativeMethods.WM_QUERYENDSESSION:
+        return (_sessionMayEnd = _sessionMayEnd || Application.QuerySessionEnd()) ? 1 : 0;
+
+      case NativeMethods.WM_ENDSESSION:
+        // Every window that was asked hears the outcome; the first one closes them all.
+        _sessionMayEnd = false;
+        if (wParam != 0)
+          Application.EndSession();
+        return 0;
 
       case NativeMethods.WM_HELP:
         if (lParam != 0 && _windows.TryGetValue(hwnd, out var askedWindow) && askedWindow._inContextHelp) {

@@ -1576,22 +1576,29 @@ public partial class Form : Control, IContainerControl {
   }
 
   /// <summary>
-  /// Asks the form whether <see cref="Application.Exit()"/> may close it: an MDI container's children hear
-  /// <see cref="CloseReason.MdiFormClosing"/> first, then the form <see cref="CloseReason.ApplicationExitCall"/>.
+  /// Asks the form whether the application may close it for <paramref name="reason"/> (<see cref="Application.Exit()"/>
+  /// or the end of the session): an MDI container's children hear <see cref="CloseReason.MdiFormClosing"/> first, then
+  /// the form <paramref name="reason"/>.
   /// </summary>
   /// <returns><see langword="true"/> when a handler cancelled.</returns>
-  internal bool VetoesExit() {
-    var args = new FormClosingEventArgs(CloseReason.ApplicationExitCall) { Cancel = this.MdiChildrenVetoClose() };
+  internal bool VetoesExit(CloseReason reason) {
+    var args = new FormClosingEventArgs(reason) { Cancel = this.MdiChildrenVetoClose() };
+
+    // As a window's own close does, and Windows Forms' WM_QUERYENDSESSION: an invalid modeless form arrives cancelled.
+    if (reason == CloseReason.WindowsShutDown && !_modal && !this.Validate(checkAutoValidate: true))
+      args.Cancel = true;
+
     this.RaiseClosing(args);
     return args.Cancel;
   }
 
-  /// <summary>Closes the window for <see cref="Application.Exit()"/>, whose veto every form already passed.</summary>
-  internal void CloseForExit() {
+  /// <summary>Closes the window for <paramref name="reason"/> without asking: the veto (<see cref="VetoesExit"/>) is over.</summary>
+  internal void CloseForExit(CloseReason reason) {
     if (_window is not { } window)
       return;
 
-    _closeReason = CloseReason.ApplicationExitCall;
+    _closeReason = reason;
+    _closingReason = reason;
     try {
       window.Close();
     } finally {
@@ -1602,16 +1609,19 @@ public partial class Form : Control, IContainerControl {
   /// <summary>
   /// Runs the <see cref="FormClosing"/> veto for a close the peer announces before committing:
   /// the reason is <see cref="CloseReason.ProgrammaticClosing"/> while a <see cref="Close"/> call
-  /// is on the stack, <see cref="CloseReason.UserClosing"/> for a platform-initiated close (the
-  /// native close button, Alt+F4). Cancelling keeps the window open.
+  /// is on the stack, else the one the peer names (<see cref="WindowCloseRequestedEventArgs"/>), else
+  /// <see cref="CloseReason.UserClosing"/> (the native close button, Alt+F4). Cancelling keeps the window open.
   /// </summary>
   private void OnPeerCloseRequested(object? sender, System.ComponentModel.CancelEventArgs e) {
-    if (_closeReason == CloseReason.ApplicationExitCall) {
-      _closingReason = CloseReason.ApplicationExitCall;
+    if (_closeReason is CloseReason.ApplicationExitCall or CloseReason.WindowsShutDown) {
+      _closingReason = _closeReason;
       return;
     }
 
-    var args = new FormClosingEventArgs(_closeReason == CloseReason.None ? CloseReason.UserClosing : _closeReason) {
+    var reason = _closeReason != CloseReason.None ? _closeReason
+      : e is WindowCloseRequestedEventArgs { Reason: not CloseReason.None } request ? request.Reason
+      : CloseReason.UserClosing;
+    var args = new FormClosingEventArgs(reason) {
       // An MDI container asks its children first; any one of them can keep it open.
       Cancel = this.MdiChildrenVetoClose(),
     };

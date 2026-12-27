@@ -23,6 +23,15 @@ internal static partial class NativeMethods {
   /// <summary>The caption's help button: the cursor turns into the help pointer until the next click.</summary>
   internal const int SC_CONTEXTHELP = 0xF180;
 
+  /// <summary>The window menu's Close, the caption's close button, Alt+F4 or the taskbar: the user closes the window.</summary>
+  internal const int SC_CLOSE = 0xF060;
+
+  /// <summary>The session wants to end: 1 agrees, 0 refuses.</summary>
+  internal const uint WM_QUERYENDSESSION = 0x0011;
+
+  /// <summary>What became of <see cref="WM_QUERYENDSESSION"/>: a non-zero wParam ends the session, 0 calls it off.</summary>
+  internal const uint WM_ENDSESSION = 0x0016;
+
   /// <summary>Help was asked for a window; lParam points at a <see cref="HELPINFO"/>.</summary>
   internal const uint WM_HELP = 0x0053;
 
