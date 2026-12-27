@@ -307,11 +307,11 @@ public class ToolStrip : ToolStripBase {
       var placed = placements[i] == ToolStripItemPlacement.Main;
       if (placed) {
         var slot = slots[i];
-        host.Control.Bounds = new Rectangle(
+        host.PlaceControl(new Rectangle(
             slot.X + ButtonPadding,
             slot.Y + 2,
             Math.Max(0, slot.Width - (2 * ButtonPadding)),
-            Math.Max(0, slot.Height - 4));
+            Math.Max(0, slot.Height - 4)));
       }
 
       if (host.Placed != placed) {

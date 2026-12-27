@@ -1699,6 +1699,10 @@ strategy (may differ per platform; note exceptions inline).
           `OnUnsubscribeControlEvents` (constructor / `Dispose`); `ToolStripDropDownItem.HasDropDown` and
           an overridable `CreateDefaultDropDown`; a settable `ToolStripDropDown.OwnerItem`; settable
           `ArrowRectangle`/`Direction` on the arrow args; `StatusStrip.SizeGripBounds`
+    - [x] `ToolStripControlHost.ControlAlign` and `OnHostedControlResize` (#761): a hosted control that keeps a
+          smaller size than its slot (tool and status strips) sits at `ControlAlign` (default `MiddleCenter`); a
+          control resizing itself, not placed by the strip, calls the overridable `OnHostedControlResize`, whose
+          base lays the strip out again (`ToolStripControlHostAlignTests`)
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on
