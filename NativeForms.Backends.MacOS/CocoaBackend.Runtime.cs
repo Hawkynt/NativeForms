@@ -83,10 +83,22 @@ public sealed partial class CocoaBackend {
   }
 
   /// <inheritdoc/>
-  /// <remarks><c>+[NSEvent doubleClickInterval]</c>, in seconds.</remarks>
+  /// <remarks>
+  /// <c>+[NSEvent doubleClickInterval]</c>, in seconds; the animation switches off while "Reduce motion" is on; the power
+  /// line and the battery's remaining time from <c>IOPSGetTimeRemainingEstimate</c> (#769).
+  /// </remarks>
   public int? GetSystemMetric(SystemMetric metric) {
-    if (metric != SystemMetric.DoubleClickTime)
-      return null;
+    switch (metric) {
+      case SystemMetric.ComboBoxAnimation or SystemMetric.MenuAnimation or SystemMetric.ToolTipAnimation
+        or SystemMetric.MinimizeRestoreAnimation or SystemMetric.UIEffects:
+        return this.ClientAreaAnimation is { } animate ? (animate ? 1 : 0) : null;
+      case SystemMetric.PowerLineStatus or SystemMetric.BatteryLifeRemaining:
+        // kIOPSTimeRemainingUnlimited (-2): on mains power; kIOPSTimeRemainingUnknown (-1): on battery, still estimating.
+        var estimate = CocoaPowerNative.IOPSGetTimeRemainingEstimate();
+        return metric == SystemMetric.PowerLineStatus ? (estimate <= -2 ? 1 : 0) : estimate >= 0 ? (int)estimate : -1;
+      case not SystemMetric.DoubleClickTime:
+        return null;
+    }
     var nsEvent = CocoaRuntime.objc_getClass("NSEvent");
     return nsEvent == 0 ? null : (int)Math.Round(CocoaRuntime.SendDouble(nsEvent, CocoaRuntime.sel_registerName("doubleClickInterval")) * 1000);
   }
@@ -258,4 +270,10 @@ public sealed partial class CocoaBackend {
     var blue = Math.Min(255, (pixel & 0xFF) * 255 / alpha);
     return (alpha << 24) | (red << 16) | (green << 8) | blue;
   }
+}
+
+/// <summary>IOKit's power source estimate.</summary>
+internal static partial class CocoaPowerNative {
+  [System.Runtime.InteropServices.LibraryImport("/System/Library/Frameworks/IOKit.framework/IOKit")]
+  internal static partial double IOPSGetTimeRemainingEstimate();
 }

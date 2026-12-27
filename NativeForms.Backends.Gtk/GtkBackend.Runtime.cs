@@ -99,7 +99,11 @@ public sealed partial class GtkBackend {
   }
 
   /// <inheritdoc/>
-  /// <remarks>The GtkSettings that have a WinForms counterpart: double-click time and distance, the drag threshold and the caret blink.</remarks>
+  /// <remarks>
+  /// The GtkSettings that have a WinForms counterpart: double-click time and distance, the drag threshold, the caret
+  /// blink, <c>gtk-enable-animations</c> for the animation switches and <c>gtk-xft-antialias</c> for font smoothing; the
+  /// network through GIO's monitor and the power state through the kernel's power supplies (#769).
+  /// </remarks>
   public int? GetSystemMetric(SystemMetric metric) {
     var (setting, half) = metric switch {
       SystemMetric.DoubleClickTime => ("gtk-double-click-time", false),
@@ -107,17 +111,18 @@ public sealed partial class GtkBackend {
       SystemMetric.DragWidth or SystemMetric.DragHeight => ("gtk-dnd-drag-threshold", false),
       // GTK names the whole on-off cycle, WinForms the time between two toggles.
       SystemMetric.CaretBlinkTime => ("gtk-cursor-blink-time", true),
-      _ => (null, false),
+      _ => (Setting(metric), false),
     };
     if (setting is null)
-      return null;
+      return Reported(metric);
 
     EnsureInitialized();
     var settings = NativeMethods.gtk_settings_get_default();
     if (settings == 0)
       return null;
     NativeMethods.g_object_get_int(settings, setting, out var value, 0);
-    return half ? value / 2 : value;
+    // gtk-xft-antialias is -1 while the font configuration decides.
+    return value < 0 ? null : half ? value / 2 : value;
   }
 
   /// <inheritdoc/>

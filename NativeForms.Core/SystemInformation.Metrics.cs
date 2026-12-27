@@ -186,6 +186,6 @@ public static partial class SystemInformation {
     SystemMetric.SmallIconHeight => 16,
     SystemMetric.CursorWidth => 32,
     SystemMetric.CursorHeight => 32,
-    _ => 0,
+    _ => SettingDefault(metric),
   };
 }
