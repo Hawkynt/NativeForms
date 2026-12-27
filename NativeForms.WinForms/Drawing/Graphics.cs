@@ -88,6 +88,9 @@ public sealed class Graphics : IDisposable {
   /// <summary>Kept for imported code; drawing is in pixels.</summary>
   public GraphicsUnit PageUnit { get; set; } = GraphicsUnit.Display;
 
+  /// <summary>Kept for imported code; drawing is in pixels, so a page point is a device point.</summary>
+  public float PageScale { get; set; } = 1;
+
   /// <summary>Where, in device pixels, the 8 × 8 tile of a <see cref="HatchBrush"/> starts.</summary>
   public Point RenderingOrigin { get; set; }
 
@@ -106,6 +109,44 @@ public sealed class Graphics : IDisposable {
   public Matrix Transform {
     get => new(_transform);
     set => _transform = (value ?? throw new ArgumentNullException(nameof(value))).Value;
+  }
+
+  /// <summary>The world transform's elements; setting them sets the transform.</summary>
+  public System.Numerics.Matrix3x2 TransformElements {
+    get => _transform.ToMatrix();
+    set => _transform = new(value.M11, value.M12, value.M21, value.M22, value.M31, value.M32);
+  }
+
+  /// <summary>Converts <paramref name="pts"/> in place from <paramref name="srcSpace"/> to <paramref name="destSpace"/>; page and device are the same, as drawing is in pixels.</summary>
+  /// <exception cref="ArgumentException">The world transform cannot be inverted for a conversion into the world.</exception>
+  public void TransformPoints(CoordinateSpace destSpace, CoordinateSpace srcSpace, params PointF[] pts) {
+    ArgumentNullException.ThrowIfNull(pts);
+    if (this.SpaceTransform(destSpace, srcSpace) is not { } map)
+      return;
+    for (var i = 0; i < pts.Length; ++i)
+      pts[i] = map.Apply(pts[i].X, pts[i].Y);
+  }
+
+  /// <summary>Converts <paramref name="pts"/> in place from <paramref name="srcSpace"/> to <paramref name="destSpace"/>, rounded to whole pixels.</summary>
+  /// <exception cref="ArgumentException">The world transform cannot be inverted for a conversion into the world.</exception>
+  public void TransformPoints(CoordinateSpace destSpace, CoordinateSpace srcSpace, params Point[] pts) {
+    ArgumentNullException.ThrowIfNull(pts);
+    if (this.SpaceTransform(destSpace, srcSpace) is not { } map)
+      return;
+    for (var i = 0; i < pts.Length; ++i) {
+      var p = map.Apply(pts[i].X, pts[i].Y);
+      pts[i] = new((int)MathF.Round(p.X), (int)MathF.Round(p.Y));
+    }
+  }
+
+  /// <summary>The map from one space to another; <see langword="null"/> where they are the same.</summary>
+  private Affine? SpaceTransform(CoordinateSpace destSpace, CoordinateSpace srcSpace) {
+    var fromWorld = srcSpace == CoordinateSpace.World;
+    if (fromWorld == (destSpace == CoordinateSpace.World))
+      return null;
+    if (fromWorld)
+      return _transform;
+    return _transform.Inverse() ?? throw new ArgumentException("The world transform cannot be inverted.");
   }
 
   /// <summary>Adds a translation to the world transform.</summary>

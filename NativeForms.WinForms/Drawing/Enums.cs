@@ -106,6 +106,16 @@ public enum LinearGradientMode {
   BackwardDiagonal = 3,
 }
 
+/// <summary>GDI+'s <c>System.Drawing.Drawing2D.CoordinateSpace</c>: the spaces <c>Graphics.TransformPoints</c> converts between.</summary>
+public enum CoordinateSpace {
+  /// <summary>Before the world transform.</summary>
+  World = 0,
+  /// <summary>After the world transform; drawing is in pixels, so the same as the device.</summary>
+  Page = 1,
+  /// <summary>The surface's pixels.</summary>
+  Device = 2,
+}
+
 /// <summary>GDI+'s <c>System.Drawing.Drawing2D.CombineMode</c>: how a new clip joins the current one.</summary>
 public enum CombineMode {
   /// <summary>The new clip replaces the old.</summary>

@@ -4076,6 +4076,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       its bounds less the gaps between its rectangles (cut out as holes), cuts each rectangle out for `Exclude`;
       `Graphics.Clip` reads back with the holes; `FillRegion` fills each rectangle (`WinFormsRegionTests`,
       `WinFormsDrawingConversionTests`).
+- [x] GDI+ coordinate spaces in the compatibility package (#768, `CoordinateSpace`): `Graphics.TransformPoints`
+      converts points in place between the world (before the world transform) and the page or device (after it;
+      drawing is in pixels, so page and device are the same), whole points rounded; `TransformElements` reads and sets
+      the world transform as a `Matrix3x2`; `PageScale` is kept like `PageUnit` (`WinFormsCoordinateSpaceTests`,
+      `WinFormsDrawingConversionTests`).
 - [x] Custom dash patterns in the compatibility package (#768): `Pen.DashPattern` (setting it makes the style
       `DashStyle.Custom`, the toolkit's value for a pattern the caller cuts itself; reading it gives a copy, a
       predefined style's lengths, or nothing for a solid pen), `DashOffset` and `DashCap` (kept; dashes end flat).

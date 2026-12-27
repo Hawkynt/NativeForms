@@ -66,9 +66,9 @@ public sealed partial class GdiPlusMapping {
         Ok("MultiplyTransform", "transforms"),
         Ok("ResetTransform", "transforms"),
         Ok("PageUnit", "transforms"),
-        No("PageScale", "transforms", "Drawing is in pixels; a page scale has no counterpart."),
-        No("TransformElements", "transforms", "Use Transform."),
-        No("TransformPoints", "transforms", "Coordinate spaces have no counterpart."),
+        Ok("PageScale", "transforms"),
+        Ok("TransformElements", "transforms"),
+        Ok("TransformPoints", "transforms"),
         Ok("Clip", "clipping"),
         Ok("ClipBounds", "clipping"),
         Ok("VisibleClipBounds", "clipping"),
@@ -475,8 +475,9 @@ public sealed partial class GdiPlusMapping {
       Note = "Kept for Pen.SetLineCap; dashes end as the backend ends them.",
       AllMembers = true,
     },
-    new("System.Drawing.Drawing2D.CoordinateSpace", null, "transforms") {
-      Note = "Coordinate spaces have no counterpart.",
+    new("System.Drawing.Drawing2D.CoordinateSpace", "Hawkynt.NativeForms.WinForms.Drawing.CoordinateSpace", "transforms") {
+      Note = "World before the world transform, page and device after it: drawing is in pixels, so page and device are the same.",
+      AllMembers = true,
     },
     new("System.Drawing.Imaging.ImageAttributes", "Hawkynt.NativeForms.WinForms.Drawing.ImageAttributes", "images") {
       Note = "DrawImage with attributes recolours the image's pixels first, in GDI+'s order: colour key, remap table, colour matrices (SkipGrays, AltGrays), gamma, threshold; per ColorAdjustType, an image taking its Bitmap settings over the default ones. The recoloured copy is kept until the image or a setting changes. The wrap mode is kept; images are drawn clamped to their edges.",
