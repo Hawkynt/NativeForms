@@ -45,6 +45,7 @@ spinner.DownButton();   // walks forward to "Gamma"
 
 | Method | Description |
 |---|---|
+| `OnSelectedItemChanged(EventArgs e)` (protected virtual) / `OnSelectedItemChanged(object source, EventArgs e)` (protected) | The first raises `SelectedItemChanged` whenever the selection moves; the second is WinForms' non-virtual shape, which calls it. |
 | `DownButton()` | Steps to the *next* item. From no selection, either direction lands on the first item. Without `Wrap` the ends clamp. |
 | `UpButton()` | Steps to the *previous* item (classic WinForms semantics: up walks backward through the list), committing a pending typed edit first. |
 

@@ -1103,7 +1103,8 @@ strategy (may differ per platform; note exceptions inline).
       rather than re-showing, which would hand the pointer grab round). Candidates come from
       `AutoCompleteSource` (items by default; committing one sets `SelectedIndex`). A deletion never completes, told from
       an insertion by comparing against what was *typed* rather than what the field shows, because
-      typing over a selected completion shortens the field. Done; `Simple` style pending;
+      typing over a selected completion shortens the field. WinForms' `PreferredHeight` and the protected
+      `OnSelectedItemChanged` (#765, `ComboUpDownSelectedItemTests`). Done; `Simple` style pending;
       `OnSelectedIndexChanged` declared on `ListControl` as in WinForms, overridden by `ComboBox` and `ListBox`
       (#765, `ListControlSelectedIndexChangedTests`)
 - [~] `ListView` (owner, native metrics) — Details/List/LargeIcon/SmallIcon/Tile views, columns,
@@ -1359,6 +1360,8 @@ strategy (may differ per platform; note exceptions inline).
         button and keyboard spins, ended at either end of the range), a read-only `DomainUpDown` selecting by
         typed letter; packed into one flags byte, the table created on first use; allocation-free repaint
         (`UpDownWinFormsMembersTests`, `PaintAllocationTests`)
+  - [x] `DomainUpDown.OnSelectedItemChanged(object, EventArgs)`, WinForms' non-virtual shape, calling the toolkit's
+        `OnSelectedItemChanged(EventArgs)` (#765, `ComboUpDownSelectedItemTests`)
 - [x] `HScrollBar`/`VScrollBar` (native, or owner-drawn — §12) — proportional thumb, channel paging, arrow autorepeat,
       Win32 `Maximum − LargeChange + 1` semantics, `Scroll` vs `ValueChanged` split, `DefaultSize`
       17×80 / 80×17; assigning an unchanged `SmallChange`/`LargeChange`/`Maximum`/`Value` pushes nothing to

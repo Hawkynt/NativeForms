@@ -72,6 +72,11 @@ public class DomainUpDown : UpDownBase {
   /// <summary>Raises <see cref="SelectedItemChanged"/>.</summary>
   protected virtual void OnSelectedItemChanged(EventArgs e) => this.SelectedItemChanged?.Invoke(this, e);
 
+  /// <summary>WinForms' (non-virtual) shape: raises the change through <see cref="OnSelectedItemChanged(EventArgs)"/>, for subclasses that call it.</summary>
+  /// <param name="source">The control whose selection changed; unused, as in WinForms.</param>
+  /// <param name="e">The event arguments.</param>
+  protected void OnSelectedItemChanged(object? source, EventArgs e) => this.OnSelectedItemChanged(e);
+
   /// <inheritdoc/>
   public override void UpButton() {
     this.CommitEdit();
