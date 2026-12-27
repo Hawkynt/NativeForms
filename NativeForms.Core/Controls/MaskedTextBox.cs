@@ -195,6 +195,9 @@ public class MaskedTextBox : TextBox {
   /// <summary>The culture of the separators, or <see langword="null"/> for the current culture.</summary>
   private CultureInfo? _culture;
 
+  /// <summary>What <see cref="ValidatingType"/> parses with in place of <see cref="Culture"/>, or <see langword="null"/>.</summary>
+  private IFormatProvider? _formatProvider;
+
   /// <summary>The type <see cref="_parse"/> parses as.</summary>
   private Type? _validatingType;
 
@@ -381,6 +384,44 @@ public class MaskedTextBox : TextBox {
       _slots = this.ParseMask(this.Mask);
       _lastValid = this.Lay(entered);
       base.Text = _lastValid;
+    }
+  }
+
+  /// <summary>
+  /// The formats <see cref="ValidatingType"/> parses the text with, in place of <see cref="Culture"/>; <see langword="null"/>
+  /// (the default) parses with <see cref="Culture"/>. The mask's separators and currency symbol still follow
+  /// <see cref="Culture"/>, as in WinForms.
+  /// </summary>
+  public IFormatProvider? FormatProvider {
+    get => _formatProvider;
+    set => _formatProvider = value;
+  }
+
+  /// <summary>
+  /// A copy of the box's mask state as the .NET <see cref="System.ComponentModel.MaskedTextProvider"/>: the mask, the
+  /// culture, the prompt and password characters, <see cref="AsciiOnly"/>, <see cref="AllowPromptAsInput"/> and what
+  /// was entered so far. Changing the copy leaves the box alone. <see langword="null"/> while there is no mask.
+  /// </summary>
+  public System.ComponentModel.MaskedTextProvider? MaskedTextProvider {
+    get {
+      if (_slots.Length == 0)
+        return null;
+
+      var provider = new System.ComponentModel.MaskedTextProvider(this.Mask, this.Culture, this.AllowPromptAsInput, this.PromptChar, this.PasswordChar, this.AsciiOnly) {
+        ResetOnPrompt = this.ResetOnPrompt,
+        ResetOnSpace = this.ResetOnSpace,
+        SkipLiterals = this.SkipLiterals,
+      };
+      var rendering = base.Text;
+      if (provider.Length == rendering.Length) {
+        for (var i = 0; i < rendering.Length; ++i)
+          if (provider.IsEditPosition(i) && rendering[i] != this.PromptChar)
+            provider.Replace(rendering[i], i);
+      } else {
+        provider.Set(this.GetTextWithoutPromptOrLiterals());
+      }
+
+      return provider;
     }
   }
 
@@ -625,7 +666,7 @@ public class MaskedTextBox : TextBox {
       return null;
 
     var text = this.Text;
-    var (valid, value) = parse(text, this.Culture);
+    var (valid, value) = parse(text, this.FormatProvider ?? this.Culture);
     var args = new TypeValidationEventArgs(
         this.ValidatingType,
         valid,

@@ -54,6 +54,7 @@ Unfilled slots render as `PromptChar`.
 | `AllowPromptAsInput` | `bool` | `true` | Whether typing the prompt character is accepted (it leaves the slot empty). |
 | `AsciiOnly` | `bool` | `false` | Whether only ASCII letters and digits fill the letter and alphanumeric slots. |
 | `BeepOnError` | `bool` | `false` | Whether a rejected character rings the platform's error sound. |
+| `FormatProvider` | `IFormatProvider?` | `null` | What `ValidatingType` parses the content with; `null` parses with `Culture`. The placeholders keep following `Culture`. |
 | `Culture` | `CultureInfo` | current culture | Supplies the separators and currency symbol of the placeholders; changing it lays the content out again. |
 | `CutCopyMaskFormat` | `MaskFormat` | `IncludeLiterals` | What Ctrl+C / Ctrl+X and `Copy()` / `Cut()` put on the clipboard. |
 | `HidePromptOnLeave` | `bool` | `false` | Whether the prompts disappear while the box does not have focus. |
@@ -69,6 +70,7 @@ Unfilled slots render as `PromptChar`.
 | `SkipLiterals` | `bool` | `true` | Whether typing a literal's character just moves past it. |
 | `Text` | `string` | `""` | The content in `TextMaskFormat`; assigning maps the value into the slots. |
 | `TextMaskFormat` | `MaskFormat` | `IncludeLiterals` | Whether `Text` includes the prompts, the literals, both or neither. |
+| `MaskedTextProvider` | `MaskedTextProvider?` | `null` | Read-only: a copy of the box's mask, culture, prompt and password characters, options and input as the .NET `System.ComponentModel.MaskedTextProvider`; changing the copy leaves the box alone. `null` without a mask. |
 | `ValidatingType` | `Type?` | `null` | The type the content is parsed as when the box loses focus. The common types (`DateTime`, `DateOnly`, `TimeOnly`, `TimeSpan`, `DateTimeOffset`, `Guid`, `decimal`, the integers and floating-point types, `char`, `string`) are known by name; any other `IParsable<T>` is set with `SetValidatingType<T>()`, and an unknown one throws. |
 
 ### Events
