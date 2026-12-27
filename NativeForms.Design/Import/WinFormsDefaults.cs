@@ -23,7 +23,9 @@ internal static class WinFormsDefaults {
   /// <param name="designer">The designer file's WinForms text.</param>
   /// <param name="mapping">The table.</param>
   /// <param name="report">The report each written-out default is added to.</param>
-  public static string Apply(string designerFile, string designer, WinFormsMapping mapping, MigrationReport report) {
+  /// <param name="rootType">The WinForms type the designed class derives from directly (<c>Form</c>, <c>UserControl</c>), or
+  /// <see langword="null"/> for one that derives from another designed class: its own defaults are the base class's to write.</param>
+  public static string Apply(string designerFile, string designer, WinFormsMapping mapping, MigrationReport report, string? rootType = null) {
     var root = CSharpSyntaxTree.ParseText(designer).GetCompilationUnitRoot();
     if (root.DescendantNodes().OfType<MethodDeclarationSyntax>().FirstOrDefault(m => m.Identifier.ValueText == "InitializeComponent" && m.Body is not null)
         is not { Body: { } body, Parent: TypeDeclarationSyntax owner })
@@ -34,7 +36,19 @@ internal static class WinFormsDefaults {
     var created = new List<Created>();
     var assigned = new HashSet<(string Field, string Member)>();
     var anchors = new Dictionary<string, StatementSyntax>(StringComparer.Ordinal);
+    // The designed class itself, under the empty field name: its block is the one of this.Member assignments.
+    // Its defaults go before the first of them; a class that assigns none of its own has no block to write them to.
+    if (rootType is not null && mapping.FindType(Forms + rootType) is { IsSupported: true } designed && designed.Source == Forms + rootType
+        && body.Statements.Any(statement => IsRootAssignment(statement, fields)))
+      created.Add(new("", true, designed, body.Statements[0]));
     foreach (var statement in body.Statements) {
+      if (IsRootAssignment(statement, fields) && statement is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax own } rootAssignment }) {
+        if (rootAssignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
+          assigned.Add(("", own.Name.Identifier.ValueText));
+        anchors.TryAdd("", statement);
+        continue;
+      }
+
       switch ((statement as ExpressionStatementSyntax)?.Expression) {
         case AssignmentExpressionSyntax { Left: var left, Right: ObjectCreationExpressionSyntax creation } a
             when a.IsKind(SyntaxKind.SimpleAssignmentExpression) && Field(left, fields) is { } field:
@@ -71,7 +85,7 @@ internal static class WinFormsDefaults {
             || member.WinFormsDefaultWhen.Count > 0 && !member.WinFormsDefaultWhen.Any(w => assigned.Contains((control.Field, w))))
           continue;
 
-        var item = $"{(control.ViaThis ? "this." : "")}{control.Field}.{member.Source}";
+        var item = control.Field.Length == 0 ? $"this.{member.Source}" : $"{(control.ViaThis ? "this." : "")}{control.Field}.{member.Source}";
         inserts.Add((at, $"{indent}{item} = {member.WinFormsDefault};{newLine}", item, member.WinFormsDefault!));
       }
     }
@@ -87,6 +101,11 @@ internal static class WinFormsDefaults {
 
     return text.WithChanges(ordered.GroupBy(static i => i.At).Select(g => new TextChange(new(g.Key, 0), string.Concat(g.Select(static i => i.Statement))))).ToString();
   }
+
+  /// <summary>Whether <paramref name="statement"/> assigns a member of the designed class itself (<c>this.Text = …</c>), not one of a field.</summary>
+  private static bool IsRootAssignment(StatementSyntax statement, HashSet<string> fields)
+      => statement is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax, Name: IdentifierNameSyntax name } } }
+          && !fields.Contains(name.Identifier.ValueText);
 
   /// <summary>The designer field a receiver names (<c>this.menu</c> or <c>menu</c>), or <see langword="null"/>.</summary>
   private static string? Field(ExpressionSyntax expression, HashSet<string> fields) => expression switch {

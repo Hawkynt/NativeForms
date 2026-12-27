@@ -715,6 +715,10 @@ strategy (may differ per platform; note exceptions inline).
         `gdk_window_get_state` on `configure-event` (not while a state set in code is pending), macOS from
         `isMiniaturized`/`isZoomed` before a changed frame, which also reports a user's zoom and un-zooms
         on `WindowState = Normal` (#770, `FormRestoreBoundsTests`)
+  - [x] `FormStartPosition.WindowsDefaultLocation`/`WindowsDefaultBounds`: the core cascades successive forms
+        down the primary working area one caption and frame apart, starting over at the corner when the next
+        would leave it; the default size is three quarters of the working area (Wine's `CW_USEDEFAULT` rule)
+        (#770, `FormDefaultStartPositionTests`)
   - [x] `MinimumSize`/`MaximumSize` (WM_GETMINMAXINFO / geometry hints; both on `Control` since #438,
         with `MinimumSizeChanged`/`MaximumSizeChanged` on the form) + `Resize`/`SizeChanged`
         (on every `Control`, with `protected virtual OnResize`/`OnSizeChanged`)
@@ -4264,7 +4268,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry
       (`ToolStrip`/`MenuStrip`/`StatusStrip.Dock`, `ListView.View`/`FullRowSelect`/`HideSelection`, `TreeView.FullRowSelect`,
       `DataGridView.MultiSelect`, `ComboBox.DropDownStyle`, `ComboBox.AutoCompleteSource` with a mode,
-      `TextBox.MaxLength`, `TabControl.Padding`, `ButtonBase.TextImageRelation` with an image). The mapping test
+      `TextBox.MaxLength`, `TabControl.Padding`, `ButtonBase.TextImageRelation` with an image; the form's own
+      `StartPosition` when it derives from `Form` directly, #770). The mapping test
       checks each row is mapped, compiles as WinForms code and matches `[DefaultValue]`; the converted form
       compiles, runs with WinForms' values and reopens in the designer with them set (`WinFormsDefaultsTests`);
       `winforms-import.md` lists the rows.

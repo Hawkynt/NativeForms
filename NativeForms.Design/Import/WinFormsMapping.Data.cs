@@ -293,7 +293,7 @@ public sealed partial class WinFormsMapping {
         Enum("FormCornerPreference"),
         Enum("FormScreenCaptureMode"),
         Enum("SizeGripStyle"),
-        Enum("StartPosition"),
+        Enum("StartPosition").DefaultDiffers(Forms + "FormStartPosition.WindowsDefaultLocation"),
         Enum("WindowState"),
         Convert("Icon", WinFormsConversion.Image, "A resource icon becomes SetIcon with its decoded pixels."),
         Translate("AutoScaleBaseSize", new() {
@@ -1809,7 +1809,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("FlowDirection", "FlowDirection", "LeftToRight", "TopDown", "RightToLeft", "BottomUp"),
     EnumMap("FormCornerPreference", "FormCornerPreference", "Default", "DoNotRound", "Round", "RoundSmall"),
     EnumMap("FormBorderStyle", "FormBorderStyle", "None", "FixedSingle", "Fixed3D=FixedSingle", "FixedDialog", "Sizable", "FixedToolWindow", "SizableToolWindow=Sizable"),
-    EnumMap("FormStartPosition", "FormStartPosition", "Manual", "CenterScreen", "WindowsDefaultLocation=", "WindowsDefaultBounds=", "CenterParent"),
+    EnumMap("FormStartPosition", "FormStartPosition", "Manual", "CenterScreen", "WindowsDefaultLocation", "WindowsDefaultBounds", "CenterParent"),
     EnumMap("FormWindowState", "FormWindowState", "Normal", "Minimized", "Maximized"),
     EnumMap("HelpNavigator", "HelpNavigator", "Topic", "TableOfContents", "Index", "Find", "AssociateIndex", "KeywordIndex", "TopicId"),
     EnumMap("ItemActivation", "ItemActivation", "Standard", "OneClick", "TwoClick"),

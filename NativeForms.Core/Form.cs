@@ -1487,6 +1487,11 @@ public partial class Form : Control {
   /// size or the owner's bounds, so no peer ever sees the placement policy.
   /// </summary>
   private void ApplyStartPosition(IPlatformBackend backend, Form? owner) {
+    if (this.StartPosition is FormStartPosition.WindowsDefaultLocation or FormStartPosition.WindowsDefaultBounds) {
+      this.PlaceByDefault(backend);
+      return;
+    }
+
     var area = this.StartPosition switch {
       FormStartPosition.CenterScreen => new Rectangle(Point.Empty, backend.GetScreenSize()),
       FormStartPosition.CenterParent when owner is not null => owner.Bounds,
@@ -1501,6 +1506,41 @@ public partial class Form : Control {
     this.Location = new(
         area.X + (area.Width - size.Width) / 2,
         area.Y + (area.Height - size.Height) / 2);
+  }
+
+  /// <summary>How many forms the desktop placed since the cascade last started over at the working area's corner.</summary>
+  private static int _defaultLocations;
+
+  /// <summary>Starts the default-location cascade over at the working area's corner. Intended for tests.</summary>
+  internal static void ResetDefaultLocations() => _defaultLocations = 0;
+
+  /// <summary>
+  /// <see cref="FormStartPosition.WindowsDefaultLocation"/> and <see cref="FormStartPosition.WindowsDefaultBounds"/>:
+  /// the next spot of the cascade down the primary working area, one caption and frame apart, and for the
+  /// bounds three quarters of the working area as the size.
+  /// </summary>
+  private void PlaceByDefault(IPlatformBackend backend) {
+    var area = PrimaryWorkingArea(backend);
+    var size = this.StartPosition == FormStartPosition.WindowsDefaultBounds
+        ? new Size(area.Width * 3 / 4, area.Height * 3 / 4)
+        : this.Bounds.Size;
+    var step = Math.Max(1, SystemInformation.CaptionHeight + SystemInformation.FrameBorderSize.Height);
+    var offset = _defaultLocations * step;
+    if (offset > 0 && (offset + size.Width > area.Width || offset + size.Height > area.Height))
+      offset = _defaultLocations = 0;
+
+    ++_defaultLocations;
+    this.Bounds = new(area.X + offset, area.Y + offset, size.Width, size.Height);
+  }
+
+  /// <summary>The primary screen's working area as <paramref name="backend"/> reports it, or its whole screen.</summary>
+  private static Rectangle PrimaryWorkingArea(IPlatformBackend backend) {
+    if (backend.GetScreens() is { } screens)
+      foreach (var screen in screens)
+        if (screen.Primary)
+          return screen.WorkingArea;
+
+    return new(Point.Empty, backend.GetScreenSize());
   }
 
   /// <summary>
