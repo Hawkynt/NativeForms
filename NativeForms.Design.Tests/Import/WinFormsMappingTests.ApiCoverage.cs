@@ -251,6 +251,27 @@ internal sealed partial class WinFormsMappingTests {
     });
   }
 
+  [TestCase("System.Drawing.Graphics", "CopyFromScreen(int, int, int, int, Size)", "screen")]
+  [TestCase("System.Drawing.Graphics", "GetContextInfo()", "device-context")]
+  [TestCase("System.Drawing.Graphics", "AddMetafileComment(byte[])", "Metafiles")]
+  [TestCase("System.Drawing.Imaging.Metafile", ".ctor(string)", "Metafiles")]
+  [TestCase("System.Drawing.Text.InstalledFontCollection", ".ctor()", "font families")]
+  [TestCase("System.Drawing.Text.PrivateFontCollection", "AddMemoryFont(nint, int)", "font families")]
+  [TestCase("System.Drawing.FontFamily", "Families", "font families")]
+  [TestCase("System.Drawing.FontFamily", "GetFamilies(Graphics)", "font families")]
+  [TestCase("System.Drawing.ToolboxBitmapAttribute", ".ctor(Type, string)", "toolbox")]
+  [TestCase("System.Drawing.Icon", "ExtractIcon(string, int, int)", "executables")]
+  [TestCase("System.Drawing.StringFormat", "SetDigitSubstitution(int, StringDigitSubstitute)", "Digits")]
+  [TestCase("System.Windows.Forms.ControlPaint", "CreateHBitmapColorMask(Bitmap, nint)", "Win32 GDI handles")]
+  public void Given_AGdiPlusMemberWithNoCounterpartForGood_Then_ItIsOutOfScopeWithItsReason(string type, string member, string reason) {
+    var row = RowOf(Api, type, member);
+
+    Assert.Multiple(() => {
+      Assert.That(row.Status, Is.EqualTo(Status.OutOfScope), row.Detail);
+      Assert.That(row.Detail, Does.Contain(reason));
+    });
+  }
+
   [Test]
   public void Given_AStripMemberWinFormsHidesFromCode_Then_ItIsOutOfScope() {
     var gripStyle = RowOf(Api, Forms + "ToolStripDropDown", "GripStyle");

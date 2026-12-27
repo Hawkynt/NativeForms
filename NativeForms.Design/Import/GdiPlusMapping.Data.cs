@@ -20,6 +20,30 @@ public sealed partial class GdiPlusMapping {
 
   internal const string Win32Handles = "A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.";
 
+  /// <summary>Why metafile members and types have no counterpart.</summary>
+  internal const string NoMetafiles = "Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.";
+
+  /// <summary>Why drawing on or capturing the screen outside a window has no counterpart.</summary>
+  internal const string NoScreen = "Drawing on or capturing the screen outside the application's windows has no counterpart: Wayland and macOS let an application draw only in its own windows.";
+
+  /// <summary>Why font collections have no counterpart.</summary>
+  internal const string NoFontCollections = "The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.";
+
+  /// <summary>Why device-context state and cached device bitmaps have no counterpart.</summary>
+  internal const string NoDeviceContext = "GDI device-context state and device-dependent cached bitmaps have no counterpart: each backend owns its drawing state.";
+
+  /// <summary>Why designer adornments and toolbox pictures have no counterpart.</summary>
+  internal const string NoDesignerChrome = "A Visual Studio designer adornment or toolbox picture; the NativeForms designer draws its own.";
+
+  /// <summary>Why icons inside executables have no counterpart.</summary>
+  internal const string NoExecutableIcons = "Icons inside executables and DLLs are Win32 resources; IImage.ExtractAssociatedIcon gives a file's own icon on every platform.";
+
+  /// <summary>Why digit substitution has no counterpart.</summary>
+  internal const string NoDigitSubstitution = "Digits are shaped by the platform's text engine for the user's locale; there is no per-string substitution to set.";
+
+  /// <summary>The notes of members and types that are out of scope for good, not merely unsupported yet.</summary>
+  internal static readonly HashSet<string> OutOfScopeNotes = [Win32Handles, NoCmyk, NoPalettes, NoMetafiles, NoScreen, NoFontCollections, NoDeviceContext, NoDesignerChrome, NoExecutableIcons, NoDigitSubstitution];
+
   private static GdiPlusMemberMap No(string member, string area, string note) => new(member, WinFormsTier.Unsupported, area, note);
 
   private static IEnumerable<GdiPlusTypeMap> CreateTypes() => [
@@ -57,8 +81,8 @@ public sealed partial class GdiPlusMapping {
         Ok("DrawImageUnscaled", "images"),
         Ok("DrawImageUnscaledAndClipped", "images"),
         No("DrawImageAbort", "images", "No callback stops an image while it is drawn."),
-        No("EnumerateMetafileProc", "images", "No metafiles."),
-        No("DrawCachedBitmap", "images", "No cached device bitmaps."),
+        No("EnumerateMetafileProc", "images", NoMetafiles),
+        No("DrawCachedBitmap", "images", NoDeviceContext),
         Ok("DrawPath", "paths"),
         Ok("FillPath", "paths"),
         Ok("Transform", "transforms"),
@@ -104,11 +128,11 @@ public sealed partial class GdiPlusMapping {
         Ok("FromImage", "state"),
         No("GetHdc", "state", Win32Handles),
         No("ReleaseHdc", "state", Win32Handles),
-        No("GetHalftonePalette", "state", "No palettes."),
-        No("CopyFromScreen", "state", "No screen capture."),
-        No("EnumerateMetafile", "state", "No metafiles."),
-        No("AddMetafileComment", "state", "No metafiles."),
-        No("GetContextInfo", "state", "No device context."),
+        No("GetHalftonePalette", "state", NoPalettes),
+        No("CopyFromScreen", "state", NoScreen),
+        No("EnumerateMetafile", "state", NoMetafiles),
+        No("AddMetafileComment", "state", NoMetafiles),
+        No("GetContextInfo", "state", NoDeviceContext),
       ],
     },
     new("System.Drawing.Pen", "Hawkynt.NativeForms.WinForms.Drawing.Pen", "pens and brushes") {
@@ -301,9 +325,9 @@ public sealed partial class GdiPlusMapping {
         No("SetTabStops", "text", "Tabs are drawn as the platform draws them."),
         No("GetTabStops", "text", "Tabs are drawn as the platform draws them."),
         Ok("SetMeasurableCharacterRanges", "text"),
-        No("DigitSubstitutionLanguage", "text", "Digits are drawn as the platform draws them."),
-        No("DigitSubstitutionMethod", "text", "Digits are drawn as the platform draws them."),
-        No("SetDigitSubstitution", "text", "Digits are drawn as the platform draws them."),
+        No("DigitSubstitutionLanguage", "text", NoDigitSubstitution),
+        No("DigitSubstitutionMethod", "text", NoDigitSubstitution),
+        No("SetDigitSubstitution", "text", NoDigitSubstitution),
       ],
     },
     new("System.Drawing.StringAlignment", "Hawkynt.NativeForms.WinForms.Drawing.StringAlignment", "text") {
@@ -588,18 +612,60 @@ public sealed partial class GdiPlusMapping {
         Ok("Dispose", "text"),
         No("GetCellAscent", "text", "The backends measure a line, not the ascent and descent of a face."),
         No("GetCellDescent", "text", "The backends measure a line, not the ascent and descent of a face."),
-        No("Families", "text", "The backends do not list the installed families."),
-        No("GetFamilies", "text", "The backends do not list the installed families."),
+        No("Families", "text", NoFontCollections),
+        No("GetFamilies", "text", NoFontCollections),
       ],
     },
     new("System.Drawing.Text.GenericFontFamilies", "Hawkynt.NativeForms.WinForms.Drawing.GenericFontFamilies", "text") {
       AllMembers = true,
     },
     new("System.Drawing.Text.PrivateFontCollection", null, "text") {
-      Note = "Fonts come from the platform.",
+      Note = NoFontCollections,
     },
     new("System.Drawing.Text.InstalledFontCollection", null, "text") {
-      Note = "Fonts come from the platform.",
+      Note = NoFontCollections,
+    },
+    new("System.Drawing.Text.FontCollection", null, "text") {
+      Note = NoFontCollections,
+    },
+    new("System.Drawing.Imaging.Metafile", null, "images") {
+      Note = NoMetafiles,
+    },
+    new("System.Drawing.Imaging.MetafileHeader", null, "images") {
+      Note = NoMetafiles,
+    },
+    new("System.Drawing.Imaging.MetaHeader", null, "images") {
+      Note = NoMetafiles,
+    },
+    new("System.Drawing.Imaging.WmfPlaceableFileHeader", null, "images") {
+      Note = NoMetafiles,
+    },
+    new("System.Drawing.Imaging.EmfType", null, "images") {
+      Note = NoMetafiles,
+    },
+    new("System.Drawing.Imaging.EmfPlusRecordType", null, "images") {
+      Note = NoMetafiles,
+    },
+    new("System.Drawing.Imaging.MetafileFrameUnit", null, "images") {
+      Note = NoMetafiles,
+    },
+    new("System.Drawing.Imaging.PlayRecordCallback", null, "images") {
+      Note = NoMetafiles,
+    },
+    new("System.Drawing.Imaging.CachedBitmap", null, "images") {
+      Note = NoDeviceContext,
+    },
+    new("System.Drawing.CopyPixelOperation", null, "state") {
+      Note = NoScreen,
+    },
+    new("System.Drawing.ToolboxBitmapAttribute", null, "images") {
+      Note = NoDesignerChrome,
+    },
+    new("System.Drawing.BitmapSuffixInSameAssemblyAttribute", null, "images") {
+      Note = NoDesignerChrome,
+    },
+    new("System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute", null, "images") {
+      Note = NoDesignerChrome,
     },
     new("System.Drawing.CharacterRange", "Hawkynt.NativeForms.WinForms.Drawing.CharacterRange", "text") {
       AllMembers = true,
@@ -719,6 +785,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
       Members = [
         Ok("ToBitmap", "images"),
+        No("ExtractIcon", "images", NoExecutableIcons),
         Ok("Size", "images"),
         Ok("Save", "images"),
         No("FromHandle", "images", Win32Handles),
