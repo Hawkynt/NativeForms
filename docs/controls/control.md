@@ -348,8 +348,10 @@ see [MVVM — Windows Forms bindings](../mvvm.md#windows-forms-bindings--databin
 
 | Member | Description |
 |---|---|
-| `All` | The uniform value when all sides agree, otherwise `-1` |
-| `Horizontal` / `Vertical` | `Left + Right` / `Top + Bottom` |
+| `All` | The uniform value when all sides agree, otherwise `-1`; `new Padding { All = n }` sets every side |
+| `Horizontal` / `Vertical` / `Size` | `Left + Right` / `Top + Bottom` / both as a `Size` |
+| `Empty` | No spacing on any side |
+| `+` / `-` / `Add` / `Subtract` | Side-by-side sum and difference |
 | `Left` / `Top` / `Right` / `Bottom` | The four sides |
 | `Padding(int left, int top, int right, int bottom)` / `Padding(int all)` | Per-side or uniform spacing in pixels |
 
