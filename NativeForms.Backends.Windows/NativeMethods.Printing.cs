@@ -56,8 +56,11 @@ internal static partial class NativeMethods {
   internal const int DM_OFFSET_PAPERLENGTH = 80;
   internal const int DM_OFFSET_PAPERWIDTH = 82;
   internal const int DM_OFFSET_COPIES = 86;
+  internal const int DM_OFFSET_DEFAULTSOURCE = 88;
+  internal const int DM_OFFSET_PRINTQUALITY = 90;
   internal const int DM_OFFSET_COLOR = 92;
   internal const int DM_OFFSET_DUPLEX = 94;
+  internal const int DM_OFFSET_YRESOLUTION = 96;
   internal const int DM_OFFSET_COLLATE = 100;
   internal const int DM_OFFSET_FORMNAME = 102;
   internal const uint DM_ORIENTATION = 0x00000001;
@@ -65,11 +68,36 @@ internal static partial class NativeMethods {
   internal const uint DM_PAPERLENGTH = 0x00000004;
   internal const uint DM_PAPERWIDTH = 0x00000008;
   internal const uint DM_COPIES = 0x00000100;
+  internal const uint DM_DEFAULTSOURCE = 0x00000200;
+  internal const uint DM_PRINTQUALITY = 0x00000400;
   internal const uint DM_COLOR = 0x00000800;
   internal const uint DM_DUPLEX = 0x00001000;
+  internal const uint DM_YRESOLUTION = 0x00002000;
   internal const uint DM_COLLATE = 0x00008000;
   internal const short DMORIENT_PORTRAIT = 1;
   internal const short DMORIENT_LANDSCAPE = 2;
+
+  // --- DeviceCapabilitiesW capabilities ---
+  internal const ushort DC_PAPERS = 2;
+  internal const ushort DC_PAPERSIZE = 3;
+  internal const ushort DC_BINS = 6;
+  internal const ushort DC_DUPLEX = 7;
+  internal const ushort DC_BINNAMES = 12;
+  internal const ushort DC_ENUMRESOLUTIONS = 13;
+  internal const ushort DC_PAPERNAMES = 16;
+  internal const ushort DC_ORIENTATION = 17;
+  internal const ushort DC_COPIES = 18;
+  internal const ushort DC_COLORDEVICE = 32;
+
+  /// <summary>The characters of one <c>DC_PAPERNAMES</c> entry.</summary>
+  internal const int PaperNameLength = 64;
+
+  /// <summary>The characters of one <c>DC_BINNAMES</c> entry.</summary>
+  internal const int BinNameLength = 24;
+
+  /// <summary><c>GetDeviceCaps</c>: the device's technology; <see cref="DT_PLOTTER"/> for a plotter.</summary>
+  internal const int TECHNOLOGY = 2;
+  internal const int DT_PLOTTER = 0;
 
   /// <summary><c>DocumentPropertiesW</c>: write the result into the output buffer.</summary>
   internal const uint DM_OUT_BUFFER = 2;
@@ -236,6 +264,17 @@ internal static partial class NativeMethods {
   [LibraryImport("winspool.drv")]
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static unsafe partial bool EnumPrintersW(uint Flags, nint Name, uint Level, byte* pPrinterEnum, uint cbBuf, out uint pcbNeeded, out uint pcReturned);
+
+  /// <summary>
+  /// One capability of a printer's driver: with no output buffer, how many entries it has (or its value, -1 on failure);
+  /// with one, fills it.
+  /// </summary>
+  [LibraryImport("winspool.drv", StringMarshalling = StringMarshalling.Utf16)]
+  internal static unsafe partial int DeviceCapabilitiesW(string pDevice, nint pPort, ushort fwCapability, void* pOutput, nint pDevMode);
+
+  /// <summary>An information context for a printer: what a device context answers, without one to draw on.</summary>
+  [LibraryImport("gdi32.dll", StringMarshalling = StringMarshalling.Utf16)]
+  internal static partial nint CreateICW(string pszDriver, string pszDevice, nint pszPort, nint pdm);
 
   /// <summary>A device context for a printer, set up as <paramref name="pdm"/> says.</summary>
   [LibraryImport("gdi32.dll", StringMarshalling = StringMarshalling.Utf16)]

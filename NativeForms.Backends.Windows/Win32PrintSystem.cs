@@ -64,8 +64,144 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
         return null;
 
       var kind = BinaryPrimitives.ReadInt16LittleEndian(devMode.AsSpan(NativeMethods.DM_OFFSET_PAPERSIZE));
-      return System.Enum.IsDefined((PaperKind)kind) && kind != 0 ? PaperSize.FromKind((PaperKind)kind) : null;
+      return kind != 0 ? PaperSize.Known((PaperKind)kind) : null;
     }
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Asks the driver through <c>DeviceCapabilitiesW</c>, as Windows Forms does: papers in tenths of a millimetre
+  /// (converted to hundredths of an inch), bins, resolutions, duplex, copies, the landscape angle and colour; a
+  /// plotter by its information context's <c>TECHNOLOGY</c>; the default bin and resolution from its <c>DEVMODEW</c>.
+  /// </remarks>
+  public PrinterCapabilities? GetCapabilities(string printerName) {
+    if (string.IsNullOrEmpty(printerName) || DevMode(printerName) is not { } devMode)
+      return null;
+
+    var span = devMode.AsSpan();
+    var fields = BinaryPrimitives.ReadUInt32LittleEndian(span[NativeMethods.DM_OFFSET_FIELDS..]);
+    PaperSource? defaultSource = null;
+    if ((fields & NativeMethods.DM_DEFAULTSOURCE) != 0) {
+      var bin = BinaryPrimitives.ReadInt16LittleEndian(span[NativeMethods.DM_OFFSET_DEFAULTSOURCE..]);
+      defaultSource = new(bin, "");
+    }
+
+    PrinterResolution? defaultResolution = null;
+    if ((fields & NativeMethods.DM_PRINTQUALITY) != 0) {
+      var quality = BinaryPrimitives.ReadInt16LittleEndian(span[NativeMethods.DM_OFFSET_PRINTQUALITY..]);
+      var y = (fields & NativeMethods.DM_YRESOLUTION) != 0 ? BinaryPrimitives.ReadInt16LittleEndian(span[NativeMethods.DM_OFFSET_YRESOLUTION..]) : quality;
+      defaultResolution = quality < 0 ? new((PrinterResolutionKind)Math.Max(quality, (short)-4), quality, -1) : new(PrinterResolutionKind.Custom, quality, y);
+    }
+
+    var sources = PaperSources(printerName);
+    if (defaultSource is { } chosen)
+      foreach (var source in sources)
+        if (source.RawKind == chosen.RawKind)
+          chosen.SourceName = source.SourceName;
+
+    var angle = NativeMethods.DeviceCapabilitiesW(printerName, 0, NativeMethods.DC_ORIENTATION, null, 0);
+    return new() {
+      CanDuplex = NativeMethods.DeviceCapabilitiesW(printerName, 0, NativeMethods.DC_DUPLEX, null, 0) == 1,
+      MaximumCopies = Math.Max(1, NativeMethods.DeviceCapabilitiesW(printerName, 0, NativeMethods.DC_COPIES, null, 0)),
+      LandscapeAngle = angle < 0 ? 0 : angle,
+      SupportsColor = NativeMethods.DeviceCapabilitiesW(printerName, 0, NativeMethods.DC_COLORDEVICE, null, 0) == 1,
+      IsPlotter = IsPlotter(printerName),
+      PaperSizes = PaperSizes(printerName),
+      PaperSources = sources,
+      Resolutions = Resolutions(printerName),
+      DefaultPaperSource = defaultSource,
+      DefaultResolution = defaultResolution,
+    };
+  }
+
+  /// <summary>The printer's papers: <c>DC_PAPERS</c> numbers, <c>DC_PAPERNAMES</c> names and <c>DC_PAPERSIZE</c> dimensions.</summary>
+  private static PaperSize[] PaperSizes(string printer) {
+    var count = NativeMethods.DeviceCapabilitiesW(printer, 0, NativeMethods.DC_PAPERS, null, 0);
+    if (count <= 0)
+      return [];
+
+    var kinds = new short[count];
+    var names = new char[count * NativeMethods.PaperNameLength];
+    var dimensions = new int[count * 2];
+    fixed (short* k = kinds)
+    fixed (char* n = names)
+    fixed (int* d = dimensions) {
+      if (NativeMethods.DeviceCapabilitiesW(printer, 0, NativeMethods.DC_PAPERS, k, 0) != count
+          || NativeMethods.DeviceCapabilitiesW(printer, 0, NativeMethods.DC_PAPERNAMES, n, 0) != count
+          || NativeMethods.DeviceCapabilitiesW(printer, 0, NativeMethods.DC_PAPERSIZE, d, 0) != count)
+        return [];
+    }
+
+    var sizes = new List<PaperSize>(count);
+    for (var i = 0; i < count; ++i) {
+      var width = PrinterUnitConvert.Convert(dimensions[2 * i], PrinterUnit.TenthsOfAMillimeter, PrinterUnit.Display);
+      var height = PrinterUnitConvert.Convert(dimensions[(2 * i) + 1], PrinterUnit.TenthsOfAMillimeter, PrinterUnit.Display);
+      if (width > 0 && height > 0)
+        sizes.Add(new(Name(names, i, NativeMethods.PaperNameLength), width, height) { RawKind = (ushort)kinds[i] });
+    }
+
+    return [.. sizes];
+  }
+
+  /// <summary>The printer's bins: <c>DC_BINS</c> numbers and <c>DC_BINNAMES</c> names.</summary>
+  private static PaperSource[] PaperSources(string printer) {
+    var count = NativeMethods.DeviceCapabilitiesW(printer, 0, NativeMethods.DC_BINS, null, 0);
+    if (count <= 0)
+      return [];
+
+    var kinds = new short[count];
+    var names = new char[count * NativeMethods.BinNameLength];
+    fixed (short* k = kinds)
+    fixed (char* n = names) {
+      if (NativeMethods.DeviceCapabilitiesW(printer, 0, NativeMethods.DC_BINS, k, 0) != count
+          || NativeMethods.DeviceCapabilitiesW(printer, 0, NativeMethods.DC_BINNAMES, n, 0) != count)
+        return [];
+    }
+
+    var sources = new PaperSource[count];
+    for (var i = 0; i < count; ++i)
+      sources[i] = new((ushort)kinds[i], Name(names, i, NativeMethods.BinNameLength));
+
+    return sources;
+  }
+
+  /// <summary>The printer's resolutions in dots per inch (<c>DC_ENUMRESOLUTIONS</c>: pairs of LONGs, across then down).</summary>
+  private static PrinterResolution[] Resolutions(string printer) {
+    var count = NativeMethods.DeviceCapabilitiesW(printer, 0, NativeMethods.DC_ENUMRESOLUTIONS, null, 0);
+    if (count <= 0)
+      return [];
+
+    var pairs = new int[count * 2];
+    fixed (int* p = pairs) {
+      if (NativeMethods.DeviceCapabilitiesW(printer, 0, NativeMethods.DC_ENUMRESOLUTIONS, p, 0) != count)
+        return [];
+    }
+
+    var resolutions = new PrinterResolution[count];
+    for (var i = 0; i < count; ++i)
+      resolutions[i] = new(PrinterResolutionKind.Custom, pairs[2 * i], pairs[(2 * i) + 1]);
+
+    return resolutions;
+  }
+
+  /// <summary>Whether the printer's information context says it is a plotter.</summary>
+  private static bool IsPlotter(string printer) {
+    var ic = NativeMethods.CreateICW("WINSPOOL", printer, 0, 0);
+    if (ic == 0)
+      return false;
+
+    try {
+      return NativeMethods.GetDeviceCaps(ic, NativeMethods.TECHNOLOGY) == NativeMethods.DT_PLOTTER;
+    } finally {
+      NativeMethods.DeleteDC(ic);
+    }
+  }
+
+  /// <summary>Entry <paramref name="index"/> of fixed-length, NUL-padded names.</summary>
+  private static string Name(char[] names, int index, int length) {
+    var entry = names.AsSpan(index * length, length);
+    var end = entry.IndexOf('\0');
+    return new string(end < 0 ? entry : entry[..end]);
   }
 
   /// <inheritdoc/>
@@ -312,8 +448,10 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
       }
     }
 
-    if (page is { } p)
+    if (page is { } p) {
       fields = WritePage(span, fields, p.Landscape, p.PaperRawKind, p.PaperWidth, p.PaperHeight);
+      fields = WriteSourceAndResolution(span, fields, p.PaperSourceRawKind, p.ResolutionX, p.ResolutionY);
+    }
 
     BinaryPrimitives.WriteUInt32LittleEndian(span[NativeMethods.DM_OFFSET_FIELDS..], fields);
     if (!NativeMethods.OpenPrinterW(printer, out var handle, 0))
@@ -345,6 +483,30 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
     BinaryPrimitives.WriteInt16LittleEndian(devMode[NativeMethods.DM_OFFSET_PAPERWIDTH..], (short)Math.Min(short.MaxValue, width * 254 / 100));
     BinaryPrimitives.WriteInt16LittleEndian(devMode[NativeMethods.DM_OFFSET_PAPERLENGTH..], (short)Math.Min(short.MaxValue, height * 254 / 100));
     return (fields | NativeMethods.DM_PAPERWIDTH | NativeMethods.DM_PAPERLENGTH) & ~NativeMethods.DM_PAPERSIZE;
+  }
+
+  /// <summary>
+  /// Writes the bin and the resolution the application chose (#767): a bin by its number, a quality level as its
+  /// negative <c>dmPrintQuality</c>, dots per inch as <c>dmPrintQuality</c> across and <c>dmYResolution</c> down. 0 leaves the driver's.
+  /// </summary>
+  internal static uint WriteSourceAndResolution(Span<byte> devMode, uint fields, int sourceRawKind, int resolutionX, int resolutionY) {
+    if (sourceRawKind is > 0 and <= short.MaxValue) {
+      BinaryPrimitives.WriteInt16LittleEndian(devMode[NativeMethods.DM_OFFSET_DEFAULTSOURCE..], (short)sourceRawKind);
+      fields |= NativeMethods.DM_DEFAULTSOURCE;
+    }
+
+    if (resolutionX is >= -4 and < 0) {
+      BinaryPrimitives.WriteInt16LittleEndian(devMode[NativeMethods.DM_OFFSET_PRINTQUALITY..], (short)resolutionX);
+      return (fields | NativeMethods.DM_PRINTQUALITY) & ~NativeMethods.DM_YRESOLUTION;
+    }
+
+    if (resolutionX is > 0 and <= short.MaxValue && resolutionY is > 0 and <= short.MaxValue) {
+      BinaryPrimitives.WriteInt16LittleEndian(devMode[NativeMethods.DM_OFFSET_PRINTQUALITY..], (short)resolutionX);
+      BinaryPrimitives.WriteInt16LittleEndian(devMode[NativeMethods.DM_OFFSET_YRESOLUTION..], (short)resolutionY);
+      fields |= NativeMethods.DM_PRINTQUALITY | NativeMethods.DM_YRESOLUTION;
+    }
+
+    return fields;
   }
 
   /// <summary>Copies, collation and duplex out of a dialog's <c>DEVMODEW</c>, or <paramref name="fallback"/>'s.</summary>

@@ -15,6 +15,9 @@ use of the TDN_/TDM_ protocol. The composed dialog GTK and macOS show is an addi
 KeysConverter.cs converts System.Windows.Forms.KeysConverter (its name table and display order, the
 parsing and writing of a shortcut's terms), with the invariant names only and the enum parsing
 reflection-free.
+Printing/PrinterUnitConvert.cs converts System.Drawing.Printing.PrinterUnitConvert (its units per
+hundredth of an inch and its rounding), and the four quality levels Printing/PrinterSettings.cs puts
+before a printer's resolutions follow PrinterSettings.PrinterResolutions.
 https://github.com/dotnet/winforms
 
 The MIT License (MIT)

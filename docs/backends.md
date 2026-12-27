@@ -1419,6 +1419,7 @@ three.
 | `Duplex` | `DEVMODEW` | `GtkPrintSettings` (long edge is GTK's horizontal) | the printer's own setting |
 | `ShowNetwork` | `PD_NONETWORKBUTTON` when off | no-op | no-op |
 | `ShowHelp` | Help button; its press is not routed back | no-op | no-op |
+| Printer capabilities, trays, resolutions | `DeviceCapabilitiesW` (papers, bins, resolutions, duplex, copies, landscape angle, colour), `TECHNOLOGY` for a plotter; the chosen tray and resolution in the job's `DEVMODEW` | the toolkit's defaults | the toolkit's defaults |
 | Page setup dialog | `PageSetupDlgW` with margins and `MinMargins`, in millimetres with `EnableMetric` in a metric region | `GtkPageSetupUnixDialog`: paper, orientation, printer; no margins | `NSPageLayout`: paper, orientation, printer; no margins |
 
 ## Dragging files out to the operating system

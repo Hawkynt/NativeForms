@@ -79,12 +79,25 @@ public sealed class PaperSize {
   public int RawKind { get; set; }
 
   /// <summary>The standard size of a kind; <see cref="PaperKind.Custom"/> is Letter-sized.</summary>
-  public static PaperSize FromKind(PaperKind kind) {
+  /// <remarks>Of the 117 kinds the 16 common ones have their dimensions here; any other is Letter-sized (<see cref="Known"/> tells which).</remarks>
+  public static PaperSize FromKind(PaperKind kind) => Known(kind) ?? new();
+
+  /// <summary>The standard size of a kind whose dimensions the toolkit knows, or <see langword="null"/>.</summary>
+  internal static PaperSize? Known(PaperKind kind) {
     foreach (var (k, name, width, height) in _standard)
       if (k == kind)
         return new(name, width, height) { RawKind = (int)k };
 
-    return new();
+    return null;
+  }
+
+  /// <summary>Every standard size <see cref="FromKind"/> knows, in a new array.</summary>
+  internal static PaperSize[] Standard() {
+    var sizes = new PaperSize[_standard.Length];
+    for (var i = 0; i < sizes.Length; ++i)
+      sizes[i] = FromKind(_standard[i].Kind);
+
+    return sizes;
   }
 
   /// <summary>The paper of the current region: Letter where it measures in inches (the US and its neighbours), A4 elsewhere.</summary>

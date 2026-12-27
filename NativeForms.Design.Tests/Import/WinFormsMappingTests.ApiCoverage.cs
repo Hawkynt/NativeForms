@@ -194,6 +194,42 @@ internal sealed partial class WinFormsMappingTests {
     });
   }
 
+  [TestCase("PaperKind")]
+  [TestCase("PaperSource")]
+  [TestCase("PaperSourceKind")]
+  [TestCase("PrinterResolution")]
+  [TestCase("PrinterResolutionKind")]
+  [TestCase("PrinterUnit")]
+  [TestCase("PrinterUnitConvert")]
+  [TestCase("PageSettings")]
+  [TestCase("PrinterSettings")]
+  [TestCase("PrinterSettings.PaperSizeCollection")]
+  [TestCase("PrinterSettings.PaperSourceCollection")]
+  [TestCase("PrinterSettings.PrinterResolutionCollection")]
+  [TestCase("PrinterSettings.StringCollection")]
+  [TestCase("MarginsConverter")]
+  public void Given_APrinterSettingsType_Then_NoneOfItsMembersIsMissing(string type) {
+    // #767: the printer's capabilities, trays, resolutions and units have counterparts; the DEVMODE handles and the
+    // property grid's converter are out of scope with their reason.
+    var rows = Api.Single(t => t.Type == "System.Drawing.Printing." + type);
+
+    Assert.That(rows.Members.Prepend(rows.Self).Where(r => r.Status == Status.Missing).Select(r => r.Key), Is.Empty);
+  }
+
+  [TestCase("PageSettings", "SetHdevmode(nint)")]
+  [TestCase("PageSettings", "CopyToHdevmode(nint)")]
+  [TestCase("PrinterSettings", "GetHdevmode()")]
+  [TestCase("PrinterSettings", "GetHdevnames()")]
+  [TestCase("PrinterSettings", "SetHdevnames(nint)")]
+  public void Given_APrintingMemberThatTakesOrMakesADevmodeHandle_Then_ItIsOutOfScopeWithItsReason(string type, string member) {
+    var row = RowOf(Api, "System.Drawing.Printing." + type, member);
+
+    Assert.Multiple(() => {
+      Assert.That(row.Status, Is.EqualTo(Status.OutOfScope), row.Detail);
+      Assert.That(row.Detail, Does.Contain("DEVMODE"));
+    });
+  }
+
   [Test]
   public void Given_AStripMemberWinFormsHidesFromCode_Then_ItIsOutOfScope() {
     var gripStyle = RowOf(Api, Forms + "ToolStripDropDown", "GripStyle");

@@ -86,7 +86,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       "Bitmap" or "Image" or "Font" or "FontStyle" => "System.Drawing." + written,
       "Application" or "MessageBox" or "MessageBoxButtons" or "MessageBoxIcon" or "MethodInvoker" or "Cursors" or "RowStyle" or "ColumnStyle" => Forms + "." + written,
       _ when ColumnKind(written) is not null => Forms + "." + written,
-      _ when PrintingType(written) is not null && syntax.SyntaxTree.GetCompilationUnitRoot().Usings.Any(u => u.Name?.ToString() == SourcePrinting) => SourcePrinting + "." + written,
+      _ when PrintingType(written) is { } printing && !printing.Contains(".PrinterSettings.", StringComparison.Ordinal) && syntax.SyntaxTree.GetCompilationUnitRoot().Usings.Any(u => u.Name?.ToString() == SourcePrinting) => SourcePrinting + "." + written,
       _ => null,
     });
   }
@@ -165,7 +165,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   internal static string? PrintingType(string name) => name switch {
     "PrintPageEventHandler" or "PrintEventHandler" or "QueryPageSettingsEventHandler" => $"System.EventHandler<global::{Printing}.{name[..^"Handler".Length]}Args>",
     "PrintDocument" or "PrintPageEventArgs" or "PrintEventArgs" or "QueryPageSettingsEventArgs" or "PageSettings" or "PrinterSettings"
-      or "Margins" or "PaperSize" or "PaperKind" or "PrintRange" or "Duplex" or "PrintAction" or "InvalidPrinterException" => Printing + "." + name,
+      or "Margins" or "PaperSize" or "PaperKind" or "PrintRange" or "Duplex" or "PrintAction" or "InvalidPrinterException"
+      or "PaperSource" or "PaperSourceKind" or "PrinterResolution" or "PrinterResolutionKind" or "PrinterUnit" or "PrinterUnitConvert" => Printing + "." + name,
+    // PrinterSettings' lists stay nested in it (#767).
+    "PaperSizeCollection" or "PaperSourceCollection" or "PrinterResolutionCollection" or "StringCollection" => Printing + ".PrinterSettings." + name,
     _ => null,
   };
 

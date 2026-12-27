@@ -190,6 +190,8 @@ internal static partial class WinFormsApiCoverage {
       return "Win32 window subclassing; a NativeForms control has no window procedure of its own to replace";
     if (GridTypeScope(name) is { } grid)
       return grid;
+    if (name == "System.Drawing.Printing.MarginsConverter")
+      return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes margins as `new Margins(left, right, top, bottom)`, without TypeDescriptor";
     if (name == Forms + "CursorConverter")
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes a control's cursor as the `Cursors` member it names";
     if (name is Forms + "ImeContext" or Forms + "ImeModeConversion")
@@ -480,6 +482,9 @@ internal static partial class WinFormsApiCoverage {
         || member.Name is "FromHdcInternal" or "FromHwndInternal" or "ReleaseHdcInternal" or "SetNativeBrush"
         || name.StartsWith("System.Drawing.BufferedGraphics", StringComparison.Ordinal) && member is IMethodSymbol { Parameters: [{ Type.SpecialType: SpecialType.System_IntPtr }, ..] }))
       return "Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects";
+    if (name is "System.Drawing.Printing.PageSettings" or "System.Drawing.Printing.PrinterSettings"
+        && member.Name is "GetHdevmode" or "SetHdevmode" or "CopyToHdevmode" or "GetHdevnames" or "SetHdevnames")
+      return "the Win32 DEVMODE and DEVNAMES blocks in global memory that a printer driver and COMDLG32 exchange; each backend builds its printer's settings from PrinterSettings and PageSettings";
     if (member.Name is "GetLifetimeService" or "InitializeLifetimeService" or "CreateObjRef")
       return "remoting, removed from .NET";
     if (GroupOf(name).Issue == 761 && IsRetiredRedeclaration(type, member))
