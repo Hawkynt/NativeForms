@@ -159,7 +159,10 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
       `Breadcrumb` and `ColorPicker` — the §7.9/§7.10 additions — are not in it). Per-frame sort-map
       closure and per-cell display-text recomputation in the grid were found and removed (display
       text now cached per row, invalidated on data/selector changes; past 4096 rows a column keeps a window of
-      4096 texts rather than a slot for every row, #715).
+      4096 texts rather than a slot for every row, #715). The sweep counts through `AllocationMeter`, which
+      re-runs a frame a garbage collection paused: a background collection's pause retires the thread's
+      allocation context, and `GC.GetAllocatedBytesForCurrentThread` then reports its unused rest (up to
+      8 KB) as allocated although the frame allocated nothing (`AllocationMeterTests`).
 - [x] No boxing on the event hot path; `EventHandler` slots are null until subscribed.
 - [~] Startup (cold) to first window shown, measured on the Linux/GTK AOT self-contained build via
       the demo's `--measure-startup`: **~90 ms** floor, of which the toolkit itself is negligible —
