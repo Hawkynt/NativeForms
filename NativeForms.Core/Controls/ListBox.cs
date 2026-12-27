@@ -771,7 +771,7 @@ public partial class ListBox : ListControl {
         selected,
         this.Font,
         this.ForeColor,
-        tabs: this.UseTabStops && text.Contains('\t') ? this.Ensure().Tabs ??= new() : null);
+        tabs: this.UseTabStops && text.Contains('\t') ? this.TabsForRow() : null);
   }
 
   /// <summary>
@@ -818,7 +818,8 @@ public partial class ListBox : ListControl {
   public sealed class SelectedIndexCollection : IReadOnlyList<int>, ICollection {
     private readonly ListBox _owner;
 
-    internal SelectedIndexCollection(ListBox owner) => _owner = owner;
+    /// <summary>The collection of <paramref name="owner"/>, as WinForms' constructor.</summary>
+    public SelectedIndexCollection(ListBox owner) => _owner = owner ?? throw new ArgumentNullException(nameof(owner));
 
     /// <inheritdoc/>
     public int Count => _owner._selectedIndices.Count;
@@ -873,7 +874,8 @@ public partial class ListBox : ListControl {
   public sealed class SelectedObjectCollection : IReadOnlyList<object?>, ICollection {
     private readonly ListBox _owner;
 
-    internal SelectedObjectCollection(ListBox owner) => _owner = owner;
+    /// <summary>The collection of <paramref name="owner"/>, as WinForms' constructor.</summary>
+    public SelectedObjectCollection(ListBox owner) => _owner = owner ?? throw new ArgumentNullException(nameof(owner));
 
     /// <summary>The index view this item view maps, made on first use.</summary>
     internal SelectedIndexCollection Indices => field ??= new(_owner);

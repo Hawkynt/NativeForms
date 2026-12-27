@@ -25,6 +25,8 @@ public partial class ListBox {
     public bool ScrollAlwaysVisible;
     public bool Sorted;
     public bool NoTabStops;
+    public bool UseCustomTabOffsets;
+    public IntegerCollection? CustomTabOffsets;
     public BorderStyle BorderStyle = BorderStyle.Fixed3D;
 
     /// <summary>The pixel offset a wide single-column list is scrolled sideways by.</summary>
@@ -223,7 +225,7 @@ public partial class ListBox {
 
       this.Ensure().Sorted = value;
       if (value)
-        this.SortItems();
+        this.Sort();
     }
   }
 
@@ -239,6 +241,30 @@ public partial class ListBox {
       this.Invalidate();
     }
   }
+
+  /// <summary>
+  /// Whether tabs advance to <see cref="CustomTabOffsets"/> instead of every eight average characters, as WinForms'
+  /// <c>UseCustomTabOffsets</c>; tabs still need <see cref="UseTabStops"/>.
+  /// </summary>
+  public bool UseCustomTabOffsets {
+    get => _extras?.UseCustomTabOffsets ?? false;
+    set {
+      if (value == this.UseCustomTabOffsets)
+        return;
+
+      this.Ensure().UseCustomTabOffsets = value;
+      this.ReconsiderPromotion();
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>
+  /// The tab stops <see cref="UseCustomTabOffsets"/> uses, in dialog units (a quarter of the font's average character
+  /// width), as WinForms' <c>CustomTabOffsets</c> and Win32's <c>LB_SETTABSTOPS</c>: one value sets a stop every that
+  /// many units; several set the stops at those positions, kept ascending, and past the last one tabs fall back to
+  /// every eight average characters.
+  /// </summary>
+  public IntegerCollection CustomTabOffsets => this.Ensure().CustomTabOffsets ??= new(this);
 
   /// <summary>
   /// The frame around the list: none, or the theme's field frame (<see cref="NativeForms.BorderStyle.FixedSingle"/>
@@ -317,6 +343,7 @@ public partial class ListBox {
           && !extras.ScrollAlwaysVisible
           && !extras.NoIntegralHeight
           && !extras.NoTabStops
+          && !extras.UseCustomTabOffsets
           && extras.BorderStyle != BorderStyle.None);
 
   // --- Geometry ----------------------------------------------------------------------------------
@@ -722,6 +749,33 @@ public partial class ListBox {
       return _stop;
     }
 
+    /// <summary>The custom stops in dialog units, or <see langword="null"/> for the default ones.</summary>
+    public IntegerCollection? Custom { get; set; }
+
+    /// <summary>
+    /// Where a tab at <paramref name="offset"/> pixels into the text goes: one custom value is a stop every that many
+    /// dialog units; several are stops at those positions, and past the last the default stops follow, as Win32's
+    /// tabbed text output places them (dialog units are a quarter of the average character width, rounded).
+    /// </summary>
+    public int NextStop(IGraphics g, Font font, int offset) {
+      var stop = this.StopWidth(g, font);
+      if (this.Custom is { Count: > 0 } custom) {
+        var average = Math.Max(1, g.MeasureText(_AverageSample, font).Width / _AverageSample.Length);
+        if (custom.Count == 1) {
+          var every = Units(custom[0], average);
+          if (every > 0)
+            return ((offset / every) + 1) * every;
+        } else
+          for (var i = 0; i < custom.Count; ++i)
+            if (Units(custom[i], average) is var position && position > offset)
+              return position;
+      }
+
+      return ((offset / stop) + 1) * stop;
+
+      static int Units(int dialogUnits, int average) => (int)Math.Round(dialogUnits * average / 4.0, MidpointRounding.AwayFromZero);
+    }
+
     /// <summary>The text split at its tabs.</summary>
     public string[] Pieces(string text) {
       if (_pieces.TryGetValue(text, out var pieces))
@@ -734,14 +788,13 @@ public partial class ListBox {
     }
   }
 
-  /// <summary>Draws text whose tabs advance to the next multiple of the tab-stop width.</summary>
+  /// <summary>Draws text whose tabs advance to the next tab stop: the custom ones, else the next multiple of the tab-stop width.</summary>
   internal static void DrawTabbedText(IGraphics g, TabbedText tabs, string text, Font font, Color color, Rectangle bounds) {
-    var stop = tabs.StopWidth(g, font);
     var x = bounds.X;
     var pieces = tabs.Pieces(text);
     for (var i = 0; i < pieces.Length; ++i) {
       if (i > 0)
-        x = bounds.X + ((x - bounds.X) / stop + 1) * stop;
+        x = bounds.X + tabs.NextStop(g, font, x - bounds.X);
 
       var piece = pieces[i];
       if (piece.Length == 0)

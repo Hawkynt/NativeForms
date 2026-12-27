@@ -1067,7 +1067,9 @@ strategy (may differ per platform; note exceptions inline).
       WinForms (#765, `ListBoxFindUpdateTests`);
       WinForms' `SelectedIndexCollection`/`SelectedObjectCollection` (`Add`/`Remove`/`Clear` select, `Contains`,
       `IndexOf`, `CopyTo`, `IsReadOnly`) and `CheckedListBox`'s `CheckedIndexCollection`/`CheckedItemCollection`
-      (#765, `ListBoxSelectionCollectionTests`)
+      (#765, `ListBoxSelectionCollectionTests`); `PreferredHeight`, `IndexFromPoint(Point)`, an overridable `Sort()`,
+      `DefaultItemHeight` and custom tab stops (`UseCustomTabOffsets`/`CustomTabOffsets` in dialog units)
+      (#765, `ListBoxMiscMembersTests`)
 - [x] `CheckedListBox` (owner) — per-item check state over the ListBox engine (`ItemCheck`
       veto-able before the flip, `CheckOnClick`, Space toggles selection, shared `CheckGlyph`
       with CheckBox, check states survive item mutation); the three WinForms check states (#765):

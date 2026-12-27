@@ -64,6 +64,7 @@ Inherits the common members of [`Control`](control.md).
 | `FocusedIndex` | `int` (get) | `-1` | The caret row keyboard navigation operates on — independent of the selection in the multi modes. |
 | `ImageSelector` | `Func<object?, IImage?>?` | `null` | Optional selector producing a leading icon per item; `null` result means none. The icon's box is the row height minus 4; an icon is drawn pixel for pixel when it matches the box's device size, enlarged by whole factors (nearest-neighbour, centred) when smaller, reduced smoothly when larger. |
 | `BorderStyle` | `BorderStyle` | `Fixed3D` | `None` draws no frame; `FixedSingle` and `Fixed3D` both draw the theme's field frame. |
+| `CustomTabOffsets` | `ListBox.IntegerCollection` (get) | empty | The tab stops `UseCustomTabOffsets` applies, in dialog units (a quarter of the average character width), kept sorted without duplicates. One value repeats every that many units; several are positions, after the last one tabs fall back to every eight characters. |
 | `ColumnWidth` | `int` | `0` | The width of each column of a `MultiColumn` list; `0` uses 120 pixels. Negative values throw. |
 | `DrawMode` | `DrawMode` | `Normal` | `OwnerDrawFixed` paints every row through `DrawItem` at `ItemHeight`; `OwnerDrawVariable` asks `MeasureItem` for each item's height once and keeps it. Not combinable with `MultiColumn`. |
 | `HorizontalExtent` | `int` | `0` | How wide the rows scroll sideways while `HorizontalScrollbar` is on; `0` measures the widest row (a normal list only — an owner-drawn one must set it). |
@@ -71,8 +72,10 @@ Inherits the common members of [`Control`](control.md).
 | `IntegralHeight` | `bool` | `true` | Only whole rows show; `false` also paints the part of the next row that fits. |
 | `ItemHeight` | `int` | theme row height | Pixel height of a row; for `OwnerDrawVariable` the height `MeasureItem` starts from. |
 | `MultiColumn` | `bool` | `false` | Items flow top to bottom into columns of `ColumnWidth`, scrolled sideways by a bar, the wheel and Left/Right. |
+| `PreferredHeight` | `int` (get) | | The height that shows every item: the rows (each measured row for `OwnerDrawVariable`) plus the border, as in WinForms. |
 | `ScrollAlwaysVisible` | `bool` | `false` | The vertical bar (for `MultiColumn` the horizontal one) shows even while everything fits. |
 | `Sorted` | `bool` | `false` | Keeps the items in culture order by display text: turning it on sorts them, and every added or replaced item moves to its place; selection follows the items. |
+| `UseCustomTabOffsets` | `bool` | `false` | Tabs advance to the stops in `CustomTabOffsets` instead of every eight average characters. |
 | `UseTabStops` | `bool` | `true` | A tab in an item's text advances to the next stop, every eight average characters. |
 | `Items` | `ObservableList<object?>` | empty | The items shown. Mutating the collection repaints the control. |
 | `SelectedIndex` | `int` | `-1` | The first selected index, `-1` for none. Setting replaces the whole selection with the one item (in `None` mode it only moves the caret); out-of-range values coerce to `-1`. |
@@ -104,7 +107,8 @@ A subclass reacts to the change by overriding `OnSelectedIndexChanged`, which li
 | `GetItemHeight(int index)` | The row's height: measured for `OwnerDrawVariable`, otherwise `ItemHeight`. |
 | `GetItemRectangle(int index)` | The row's rectangle at the current scroll position, in client coordinates. |
 | `GetSelected(int index)` | Whether the row at the given index is selected. |
-| `IndexFromPoint(int x, int y)` | The row index at the given client coordinates, or `-1` for none. |
+| `IndexFromPoint(int x, int y)` / `IndexFromPoint(Point p)` | The row index at the given client coordinates, or `-1` for none. |
+| `Sort()` (protected virtual) | Sorts `Items` while `Sorted` is on; turning `Sorted` on calls it, so a derived list can order its own way. |
 | `SetSelected(int index, bool value)` | Adds the row to or removes it from the selection; throws `ArgumentException` while `SelectionMode` is `None`. |
 
 ## Native widget promotion
@@ -117,7 +121,7 @@ A subclass reacts to the change by overriding `OnSelectedIndexChanged`, which li
 A stock list shows rows of plain text at its own row height and carries one selection, so the control stays
 owner-drawn when `SelectionMode` is anything but `One`, when `ImageSelector` would put an icon beside a
 row, when `ItemHeight` has been set, while `DrawMode` is not `Normal`, and while `MultiColumn`,
-`HorizontalScrollbar` or `ScrollAlwaysVisible` is on, `IntegralHeight` or `UseTabStops` is off, or
+`HorizontalScrollbar`, `ScrollAlwaysVisible` or `UseCustomTabOffsets` is on, `IntegralHeight` or `UseTabStops` is off, or
 `BorderStyle` is `None`. `Sorted` keeps the widget: the core orders the items and hands it the sorted
 list (Win32 creates the `LISTBOX` with `LBS_USETABSTOPS`, GTK's tree view expands tabs itself). [`CheckedListBox`](checkedlistbox.md) is **never** promoted: the
 check box in each row is its own painting, and a platform list would drop it without a trace.
@@ -173,4 +177,5 @@ changing the selection. Keyboard moves call `EnsureVisible`.
 - **`Sorted` moves items** within `Items` (one `Moved` notification each), so a bound `ObservableList` sees the order too. `BeginUpdate`/`EndUpdate` exist but hold nothing back: painting is virtualized and mutations coalesce into one repaint.
 - **`IntegralHeight` keeps the bounds**: the strip too short for a row stays empty instead of the control shrinking to whole rows.
 - **`MeasureItem` runs lazily** — on the first paint or layout query after an item arrives — rather than inside `Items.Add`, and `DrawItemEventArgs.Graphics` is the toolkit's `IGraphics`, not `System.Drawing.Graphics`.
+- `ListBox.DefaultItemHeight` is WinForms' 13 pixels; the painted list uses the theme row height. `AddItemsCore` (obsolete), `CreateItemCollection` and the `ObjectCollection` constructors are out of scope: `Items` is an `ObservableList<object?>` owned by the list.
 - `SetSelected`/`ClearSelected`/`GetSelected` exist as in WinForms; `SelectedIndexChanged` fires once per gesture, not once per changed row.
