@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// the one face no platform button can express, an image beside a caption (PRD §12).
 /// </summary>
 [DesignerCategory("Common controls")]
-public class Button : ButtonBase {
+public class Button : ButtonBase, IButtonControl {
   /// <inheritdoc cref="Control.AutoSize"/>
   /// <remarks>The button fits its caption (and image) plus its padding and the face's own margins, scaled for the DPI; the container applies it in its layout pass.</remarks>
   [DesignerBrowsable(true)]
@@ -113,7 +113,7 @@ public class Button : ButtonBase {
       _buttonPeer = button;
       button.Clicked += (_, _) => this.OnUserClick();
       this.PushImage();
-      if (_isDefault)
+      if (this.IsDefault)
         button.SetDefault(true);
     }
 
@@ -156,9 +156,9 @@ public class Button : ButtonBase {
 
     // The default button carries the accent border the platform would give it; that emphasis is
     // what tells the user which button Enter works, so the painted half cannot drop it.
-    if (_isDefault && theme.ButtonCornerRadius > 0)
+    if (this.IsDefault && theme.ButtonCornerRadius > 0)
       g.DrawRoundedRectangle(theme.Accent, new Rectangle(0, 0, this.Width - 1, this.Height - 1), theme.ButtonCornerRadius);
-    else if (_isDefault)
+    else if (this.IsDefault)
       g.DrawRectangle(theme.Accent, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
 
     this.PaintContent(g, this.DisplayRectangle, textColor);
@@ -184,23 +184,21 @@ public class Button : ButtonBase {
     e.Handled = true;
   }
 
-  private bool _isDefault;
-
-  /// <summary>Whether the button shows as the form's default button now (<see cref="SetDefault"/>).</summary>
-  internal bool IsDefault => _isDefault;
-
   /// <summary>
-  /// Whether this is the form's default (accept) button, which the platform paints with its default
-  /// emphasis and which Enter activates. Set by <see cref="Form.AcceptButton"/>; buffered until the
-  /// peer exists, like every other button setting.
+  /// Tells the button whether it is its form's default button, the one Enter works, which the platform paints with
+  /// its default emphasis: the <see cref="Form"/> calls it for the <see cref="Form.AcceptButton"/> and for a focused
+  /// button, as Windows Forms' <c>Button.NotifyDefault</c>. Override it to show the default another way, or not at all.
   /// </summary>
-  internal void SetDefault(bool isDefault) {
-    if (_isDefault == isDefault)
-      return;
+  /// <param name="value"><see langword="true"/> while it is the default button.</param>
+  public virtual void NotifyDefault(bool value) {
+    if (this.IsDefault != value)
+      this.IsDefault = value;
+  }
 
-    _isDefault = isDefault;
-    _buttonPeer?.SetDefault(isDefault);
-    this.Invalidate(); // the painted half draws the emphasis itself
+  /// <inheritdoc/>
+  private protected override void OnIsDefaultChanged() {
+    _buttonPeer?.SetDefault(this.IsDefault);
+    base.OnIsDefaultChanged();
   }
 
   /// <summary>Raises <see cref="Control.Click"/>, executes <see cref="ButtonBase.Command"/> when its

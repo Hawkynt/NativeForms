@@ -4571,6 +4571,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `Control.Invalidated` / `OnInvalidated` and `InvalidateEventArgs`: raised after every `Invalidate`, with the
         part in client coordinates, on owner-drawn, native and MDI-child controls; the arguments are reused, so an
         invalidation allocates nothing (`ControlInvalidatedTests`, `WinFormsInvalidatedTests`).
+- [ ] Remaining controls and types (#771): the members no other group takes (button appearance, up-down, date and
+      calendar, property grid, ResX and other small types), each with a counterpart or a reason
+      (`docs/winforms-api-coverage.md`).
+  - [x] Buttons: `IButtonControl` in Core, which `Button` implements and `Form.AcceptButton`/`CancelButton` take, so a
+        project's own control can be a dialog button; the form tells the default button through the overridable
+        `Button.NotifyDefault`, which sets `ButtonBase.IsDefault` (a flag bit, no new field);
+        `OnRequestCommandExecute` runs the command after `Click`; `ResetFlagsandPaint`. `FlatButtonAppearance` maps
+        to the compatibility package's view onto the `Flat…` properties (`ButtonDefaultTests`,
+        `WinFormsMappingTests.ApiCoverage`, the `DefaultButtons` runtime sample).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry
