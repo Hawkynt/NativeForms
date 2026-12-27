@@ -86,19 +86,6 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "ToolStripRenderer", "InitializeContentPanel", 349),
     (Forms + "ToolStripManager", "LoadSettings", 349),
     (Forms + "ToolStripManager", "SaveSettings", 349),
-    (Forms + "ToolStrip", "LayoutSettings", 770),
-    (Forms + "ToolStrip", "CreateLayoutSettings", 770),
-    (Forms + "ToolStripItemTextRenderEventArgs", "TextFormat", 770),
-    (Forms + "ToolStripTextBox", "GetCharFromPosition", 766),
-    (Forms + "ToolStripTextBox", "GetCharIndexFromPosition", 766),
-    (Forms + "ToolStripTextBox", "GetFirstCharIndexFromLine", 766),
-    (Forms + "ToolStripTextBox", "GetFirstCharIndexOfCurrentLine", 766),
-    (Forms + "ToolStripTextBox", "GetLineFromCharIndex", 766),
-    (Forms + "ToolStripTextBox", "GetPositionFromCharIndex", 766),
-    // The setter forwards to TextBox's, which text editing adds.
-    (Forms + "ToolStripTextBox", "AutoCompleteCustomSource", 766),
-    // The drag-image overload (Bitmap, cursor offset, layered) waits with Control's own.
-    (Forms + "ToolStripItem", "DoDragDrop", 770),
   ];
 
   /// <summary>The group that takes a missing row: its member's own group where <see cref="MemberGroups"/> names one, else its type's.</summary>

@@ -4434,8 +4434,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         dropped), the designer site, and the bare constructors (`WinFormsMappingTests.ApiCoverage`).
   - [x] `TableLayoutPanel` cell members: `SetColumn`/`SetRow` (one axis pinned: the first free cell of that column
         or row), `GetColumn`/`GetRow`, `SetCellPosition(control, position)`, `GetPositionFromControl`,
-        `GetControlFromPosition` (spans included), `GetColumnWidths`/`GetRowHeights`; `LayoutSettings` is out of
-        scope with a reason (`TableLayoutPanelMembersTests`, `WinFormsTableLayoutMembersTests`).
+        `GetControlFromPosition` (spans included), `GetColumnWidths`/`GetRowHeights`; `LayoutSettings` came with
+        the layout engine and settings box (`TableLayoutPanelMembersTests`, `WinFormsTableLayoutMembersTests`).
   - [x] `ProcessCmdKey(ref Message, Keys)` and `ProcessDialogKey(Keys)` (named in #435): the form's key chain runs
         `PreviewKeyDown`, then `ProcessCmdKey` up the parent chain (a `WM_KEYDOWN`/`WM_SYSKEYDOWN` of the key code),
         `IsInputKey`, `ProcessDialogKey` up the chain, then menu shortcuts and its own navigation, as WinForms orders
