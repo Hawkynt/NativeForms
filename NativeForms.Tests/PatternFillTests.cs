@@ -223,15 +223,14 @@ internal sealed class PatternFillTests {
   [Test]
   public void The_default_pattern_fill_allocates_nothing_once_warm() {
     IGraphics g = new NullGraphics();
-    ReadOnlySpan<Point> star = [new(50, 0), new(79, 90), new(2, 35), new(98, 35), new(21, 90)];
+    Point[] star = [new(50, 0), new(79, 90), new(2, 35), new(98, 35), new(21, 90)];
 
     void Paint(ReadOnlySpan<Point> points) => g.FillPath(new PixelPattern(_Checker, 2, 2, Matrix3x2.CreateRotation(0.3f)), points, [5], FillMode.Winding);
 
     Paint(star);
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    Paint(star);
+    var allocated = AllocationMeter.Measure(() => Paint(star), 1, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   private static int[] Row(PixelGraphics recorder, int y, int width) {

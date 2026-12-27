@@ -258,11 +258,9 @@ internal sealed class LiteModeTests {
     for (var i = 0; i < 3; ++i)
       canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < 100; ++i)
-      canvas.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), 100, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   [TestCase("SSH_CONNECTION=10.0.0.2 51234 10.0.0.1 22", true)]

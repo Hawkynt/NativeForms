@@ -403,10 +403,5 @@ internal sealed class ButtonBaseTests {
     Assert.That(bytes, Is.Zero);
   }
 
-  private static long Measure(Action action) {
-    action();
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    action();
-    return GC.GetAllocatedBytesForCurrentThread() - before;
-  }
+  private static long Measure(Action action) => AllocationMeter.Measure(action, 1, warmups: 1);
 }

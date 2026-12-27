@@ -162,7 +162,9 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
       4096 texts rather than a slot for every row, #715). The sweep counts through `AllocationMeter`, which
       re-runs a frame a garbage collection paused: a background collection's pause retires the thread's
       allocation context, and `GC.GetAllocatedBytesForCurrentThread` then reports its unused rest (up to
-      8 KB) as allocated although the frame allocated nothing (`AllocationMeterTests`).
+      8 KB) as allocated although the frame allocated nothing (`AllocationMeterTests`). Every other
+      zero-allocation assertion in the suite counts through it too; only the non-zero byte budgets
+      (`AllocationBudgetTests` construction tiers, the million-row grid's two screens) read the counter directly.
 - [x] No boxing on the event hot path; `EventHandler` slots are null until subscribed.
 - [~] Startup (cold) to first window shown, measured on the Linux/GTK AOT self-contained build via
       the demo's `--measure-startup`: **~90 ms** floor, of which the toolkit itself is negligible —

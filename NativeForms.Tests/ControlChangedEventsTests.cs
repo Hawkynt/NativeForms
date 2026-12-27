@@ -491,9 +491,7 @@ internal sealed class ControlChangedEventsTests {
     }
 
     Flip();
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    Flip();
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var bytes = AllocationMeter.Measure(() => Flip(), 1, warmups: 0);
 
     Assert.That(bytes, Is.Zero);
   }

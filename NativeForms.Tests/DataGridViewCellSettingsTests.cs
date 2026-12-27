@@ -196,9 +196,7 @@ internal sealed class DataGridViewCellSettingsTests {
     canvas.RaisePaint(graphics); // warm-up: the first paints fill the display-text cache
     canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    canvas.RaisePaint(graphics);
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var bytes = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), 1, warmups: 0);
 
     Assert.That(bytes, Is.Zero);
   }

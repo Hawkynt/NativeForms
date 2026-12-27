@@ -79,10 +79,7 @@ internal sealed class ControlInvalidatedTests {
     // The recording canvas keeps every region; grow its list up front so only the control's own work is measured.
     backend.Created.OfType<HeadlessCanvasPeer>().Single().InvalidatedRegions.Capacity = 1024;
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < 100; ++i)
-      box.Invalidate(new Rectangle(0, 0, 2, 2));
-    var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+    var allocated = AllocationMeter.Measure(() => box.Invalidate(new Rectangle(0, 0, 2, 2)), 100, warmups: 0);
 
     Assert.That(allocated, Is.Zero, $"{allocated} bytes; total {total}");
   }

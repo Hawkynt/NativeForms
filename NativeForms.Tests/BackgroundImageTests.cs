@@ -314,10 +314,8 @@ internal sealed class BackgroundImageTests {
     var bounds = new Rectangle(0, 0, 640, 480);
     BackgroundImageRenderer.Paint(g, image, ImageLayout.Tile, bounds, bounds);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < 10; ++i)
-      BackgroundImageRenderer.Paint(g, image, ImageLayout.Tile, bounds, bounds);
+    var allocated = AllocationMeter.Measure(() => BackgroundImageRenderer.Paint(g, image, ImageLayout.Tile, bounds, bounds), 10, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 }

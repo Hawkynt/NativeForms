@@ -219,9 +219,7 @@ internal sealed class CreateGraphicsTests {
 
     var surface = new NullGraphics();
     canvas.RaisePaint(surface);
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    canvas.RaisePaint(surface);
-    var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+    var allocated = AllocationMeter.Measure(() => canvas.RaisePaint(surface), 1, warmups: 0);
 
     Assert.That(allocated, Is.Zero);
     Assert.That(surface.Calls, Is.GreaterThan(0));

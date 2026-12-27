@@ -366,10 +366,10 @@ internal sealed class InfoBarActionsTests {
     var graphics = new NullGraphics();
     canvas.RaisePaint(graphics); // warm up JIT and the ellipsis cache
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    canvas.RaisePaint(graphics);
-    canvas.RaisePaint(graphics);
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var bytes = AllocationMeter.Measure(() => {
+      canvas.RaisePaint(graphics);
+      canvas.RaisePaint(graphics);
+    }, 1, warmups: 0);
 
     Assert.That(bytes, Is.Zero);
   }

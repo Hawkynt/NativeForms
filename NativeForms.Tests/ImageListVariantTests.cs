@@ -211,11 +211,9 @@ internal sealed class ImageListVariantTests {
     canvas.RaisePaint(graphics);
     canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < 50; ++i)
-      canvas.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), 50, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   [Test]

@@ -191,9 +191,8 @@ internal sealed class TransformedDrawTests {
     void Paint() => g.DrawImage(image, new Rectangle(0, 0, 16, 16), ImageScaling.Smooth, _Quarter);
 
     Paint();
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    Paint();
+    var allocated = AllocationMeter.Measure(() => Paint(), 1, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 }

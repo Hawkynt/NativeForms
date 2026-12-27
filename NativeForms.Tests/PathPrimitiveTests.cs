@@ -418,7 +418,7 @@ internal sealed class PathPrimitiveTests {
   [Test]
   public void The_default_paths_allocate_nothing_once_warm() {
     IGraphics g = new NullGraphics();
-    ReadOnlySpan<Point> star = [new(50, 0), new(79, 90), new(2, 35), new(98, 35), new(21, 90)];
+    Point[] star = [new(50, 0), new(79, 90), new(2, 35), new(98, 35), new(21, 90)];
 
     void Paint(ReadOnlySpan<Point> points) {
       g.FillPolygon(_Ink, points);
@@ -429,9 +429,7 @@ internal sealed class PathPrimitiveTests {
     }
 
     Paint(star);
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    Paint(star);
-    var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+    var allocated = AllocationMeter.Measure(() => Paint(star), 1, warmups: 0);
 
     Assert.That(allocated, Is.Zero);
   }

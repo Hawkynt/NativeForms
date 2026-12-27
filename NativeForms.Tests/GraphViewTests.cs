@@ -548,9 +548,7 @@ internal sealed class GraphViewTests {
       moves[frame] = new(MouseButtons.None, 10 + (frame % 2), 5 + frame, 0);
     canvas.RaiseMouseDown(5, 5, MouseButtons.Middle);
     Pan(); // Warm the same positions and visible edges as the measured pass.
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    Pan();
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var bytes = AllocationMeter.Measure(() => Pan(), 1, warmups: 0);
     canvas.RaiseMouseUp(60, 55, MouseButtons.Middle);
     Assert.That(bytes, Is.Zero);
 
