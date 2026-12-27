@@ -22,6 +22,12 @@ public class BindingsCollection : IReadOnlyList<Binding> {
 
   IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
 
+  /// <summary>Raised after a binding finished joining or leaving a currency's list (an <see cref="ErrorProvider"/> rereads its errors).</summary>
+  internal event Action? Changed;
+
+  /// <summary>Raises <see cref="Changed"/>, once the binding that joined is bound to its member.</summary>
+  internal void NotifyChanged() => this.Changed?.Invoke();
+
   internal virtual void AddCore(Binding binding) => (_list ??= []).Add(binding);
 
   internal virtual void RemoveCore(Binding binding) => _list?.Remove(binding);

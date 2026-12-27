@@ -1,3 +1,4 @@
+using IDataErrorInfo = System.ComponentModel.IDataErrorInfo;
 using System.Drawing;
 using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
@@ -46,6 +47,167 @@ public sealed class ErrorProvider : Component {
   private IImage? _icon;
   private bool _rightToLeft;
   private bool _disposed;
+  private Control? _containerControl;
+  private object? _dataSource;
+  private string? _dataMember;
+  private BindingManagerBase? _errorManager;
+  private bool _inSetErrorManager;
+
+  /// <summary>Creates a provider; set <see cref="ContainerControl"/> and <see cref="DataSource"/> to show a data source's errors.</summary>
+  public ErrorProvider() { }
+
+  /// <summary>Creates a provider whose <see cref="ContainerControl"/> is <paramref name="parentControl"/>, as WinForms' <c>ErrorProvider(ContainerControl)</c>.</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="parentControl"/> is <see langword="null"/>.</exception>
+  public ErrorProvider(Control parentControl) {
+    ArgumentNullException.ThrowIfNull(parentControl);
+    _containerControl = parentControl;
+    parentControl.BindingContextChanged += this.OnContainerBindingContextChanged;
+  }
+
+  /// <summary>
+  /// The control (usually the form) whose <see cref="Control.BindingContext"/> finds the currency of
+  /// <see cref="DataSource"/> and <see cref="DataMember"/>. Icons go into the parent of each control they mark
+  /// whatever it is.
+  /// </summary>
+  public Control? ContainerControl {
+    get => _containerControl;
+    set {
+      if (ReferenceEquals(_containerControl, value))
+        return;
+
+      _containerControl?.BindingContextChanged -= this.OnContainerBindingContextChanged;
+      _containerControl = value;
+      _containerControl?.BindingContextChanged += this.OnContainerBindingContextChanged;
+      this.SetErrorManager(_dataSource, _dataMember, force: true);
+    }
+  }
+
+  /// <summary>
+  /// The data source whose current item's errors (<see cref="IDataErrorInfo"/>, or <see cref="ObservableObject"/>
+  /// validation) show beside the controls bound to it, as in WinForms. Needs <see cref="ContainerControl"/>.
+  /// </summary>
+  public object? DataSource {
+    get => _dataSource;
+    set => this.SetErrorManager(value, _dataMember, force: false);
+  }
+
+  /// <summary>The list in <see cref="DataSource"/> whose errors show; <see langword="null"/> for the source itself.</summary>
+  public string? DataMember {
+    get => _dataMember;
+    set => this.SetErrorManager(_dataSource, value ?? string.Empty, force: false);
+  }
+
+  /// <summary>Whether any control shows an error.</summary>
+  public bool HasErrors {
+    get {
+      foreach (var entry in _entries.Values)
+        if (entry.Error.Length > 0)
+          return true;
+
+      return false;
+    }
+  }
+
+  /// <summary>Sets <see cref="DataSource"/> and <see cref="DataMember"/> at once.</summary>
+  public void BindToDataAndErrors(object? newDataSource, string? newDataMember) => this.SetErrorManager(newDataSource, newDataMember, force: false);
+
+  /// <summary>Reads the errors of the current item again, for a data source that changed them without telling.</summary>
+  public void UpdateBinding() => this.ShowCurrentErrors();
+
+  /// <summary>Whether the provider can mark <paramref name="extendee"/>: any control but a form.</summary>
+  public bool CanExtend(object? extendee) => extendee is Control and not Form;
+
+  private void OnContainerBindingContextChanged(object? sender, EventArgs e) => this.SetErrorManager(_dataSource, _dataMember, force: true);
+
+  /// <summary>Follows the currency of the data source and member through the container's binding context (WinForms' <c>SetErrorManager</c>).</summary>
+  private void SetErrorManager(object? newDataSource, string? newDataMember, bool force) {
+    if (_inSetErrorManager)
+      return;
+
+    _inSetErrorManager = true;
+    try {
+      if (!force && ReferenceEquals(_dataSource, newDataSource) && _dataMember == newDataMember)
+        return;
+
+      _dataSource = newDataSource;
+      _dataMember = newDataMember;
+      this.Unwire(_errorManager);
+      _errorManager = _containerControl?.BindingContext is { } context && newDataSource is not null ? context[newDataSource, newDataMember] : null;
+      this.Wire(_errorManager);
+      if (_errorManager is not null)
+        this.ShowCurrentErrors();
+    } finally {
+      _inSetErrorManager = false;
+    }
+  }
+
+  private void Wire(BindingManagerBase? manager) {
+    if (manager is null)
+      return;
+
+    manager.CurrentChanged += this.OnErrorManagerChanged;
+    manager.CurrentItemChanged += this.OnErrorManagerChanged;
+    manager.BindingComplete += this.OnErrorManagerBindingComplete;
+    manager.Bindings.Changed += this.ShowCurrentErrors;
+  }
+
+  private void Unwire(BindingManagerBase? manager) {
+    if (manager is null)
+      return;
+
+    manager.CurrentChanged -= this.OnErrorManagerChanged;
+    manager.CurrentItemChanged -= this.OnErrorManagerChanged;
+    manager.BindingComplete -= this.OnErrorManagerBindingComplete;
+    manager.Bindings.Changed -= this.ShowCurrentErrors;
+  }
+
+  private void OnErrorManagerChanged(object? sender, EventArgs e) => this.ShowCurrentErrors();
+
+  private void OnErrorManagerBindingComplete(object? sender, BindingCompleteEventArgs e) {
+    if (e.Binding?.Control is { } control)
+      this.SetError(control, e.ErrorText ?? string.Empty);
+  }
+
+  /// <summary>
+  /// Shows the current item's errors beside the bound controls, one message per control (several bindings of one
+  /// control joined by line breaks), as WinForms' <c>ErrorManager_CurrentChanged</c>; an emptied list clears them.
+  /// </summary>
+  private void ShowCurrentErrors() {
+    if (_errorManager is not { } manager)
+      return;
+
+    var bindings = manager.Bindings;
+    if (manager.Count == 0) {
+      foreach (var binding in bindings)
+        if (binding.Control is { } bound)
+          this.SetError(bound, string.Empty);
+
+      return;
+    }
+
+    if (manager.Current is not (IDataErrorInfo or ObservableObject))
+      return;
+
+    // The same error shown again does not blink.
+    foreach (var entry in _entries.Values)
+      entry.BlinkPhase = 0;
+
+    Dictionary<Control, string>? errors = null;
+    foreach (var binding in bindings) {
+      if (binding.Control is not { } control)
+        continue;
+
+      var error = binding.DataErrorText() ?? string.Empty;
+      errors ??= [];
+      errors[control] = errors.TryGetValue(control, out var earlier) && earlier.Length > 0 ? earlier + "\r\n" + error : error;
+    }
+
+    if (errors is null)
+      return;
+
+    foreach (var (control, error) in errors)
+      this.SetError(control, error);
+  }
 
   /// <summary>
   /// How often a blinking icon toggles, in milliseconds. Defaults to 250. Zero turns blinking off
@@ -220,6 +382,9 @@ public sealed class ErrorProvider : Component {
 
   /// <summary>Clears every error and releases the tip and the blink timer.</summary>
   protected override void Dispose(bool disposing) {
+    this.Unwire(_errorManager);
+    _errorManager = null;
+    _containerControl?.BindingContextChanged -= this.OnContainerBindingContextChanged;
     this.Clear();
     _disposed = true;
     _toolTip?.Dispose();

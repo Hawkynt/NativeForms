@@ -45,6 +45,13 @@ errors.Clear();                     // every error and per-control setting gone
 | `RightToLeft` | `bool` | `false` | Mirrors every icon alignment (`MiddleRight` sits left of the control, a left one right of it); shown icons move at once. `GetIconAlignment` still returns what was set. Raises `RightToLeftChanged`. |
 | `Tag` | `object?` | `null` | Arbitrary caller data; the toolkit never reads it (every `Component` has it). |
 | `Clear()` | method | | Removes every error, icon and per-control setting, and stops following the controls. |
+| `ErrorProvider(Control parentControl)` | constructor | | Sets `ContainerControl`, as WinForms' `ErrorProvider(ContainerControl)`. |
+| `ContainerControl` | `Control?` | `null` | The control (usually the form) whose `BindingContext` finds the currency of `DataSource` and `DataMember`. |
+| `DataSource` / `DataMember` | `object?` / `string?` | `null` | The data whose current item's errors (`IDataErrorInfo`, or `ObservableObject` validation) show beside the controls bound to it: one message per control, several bindings joined by line breaks. They update when the position moves, the item changes, a binding joins the currency, or a binding completes with an error; an emptied list clears them. |
+| `BindToDataAndErrors(object? dataSource, string? dataMember)` | method | | Sets both at once. |
+| `UpdateBinding()` | method | | Reads the current item's errors again, for a source that changed them without telling. |
+| `HasErrors` | `bool` | `false` | Whether any control shows an error. |
+| `CanExtend(object? extendee)` | method | | Any control but a form. |
 | `Dispose()` | method | | `Clear()`, then releases the tip and the blink timer. |
 
 ## Notes
@@ -76,11 +83,11 @@ errors.Clear();                     // every error and per-control setting gone
 
 ## Differences from System.Windows.Forms.ErrorProvider
 
-- **No data binding**: there is no `DataSource`, `DataMember`, `BindToDataAndErrors` or
-  `UpdateBinding`; NativeForms binds to view models with `Bind`, so set the message from the view
-  model's validation instead.
-- **No `ContainerControl`**: the icon always goes into the marked control's own parent.
-- **No `CanExtend`**, and `RightToLeft` mirrors only the icon placement, not the tip's reading order.
+- **`ContainerControl` is a `Control`**, not a `ContainerControl`; it only finds the data source's currency, and the
+  icon always goes into the marked control's own parent.
+- **Data source errors** come from `IDataErrorInfo` or from the toolkit's `ObservableObject` validation. A binding
+  added to the currency later rereads them, as WinForms' `CollectionChanged` does.
+- `RightToLeft` mirrors only the icon placement, not the tip's reading order.
 - **`Icon` is an `IImage`**, not a `System.Drawing.Icon`.
 - **The provider holds a strong reference to every control it has an error or a setting for** until
   `Clear()` runs or the provider is disposed — dispose it with the form it serves.

@@ -368,7 +368,7 @@ public class Binding {
   }
 
   /// <summary>The error the data source reports for the bound member: <see cref="IDataErrorInfo"/>, or the toolkit's own <see cref="ObservableObject"/> validation.</summary>
-  private string? DataErrorText() {
+  internal string? DataErrorText() {
     var owner = this.FieldOwner;
     var field = this.BindingMemberInfo.BindingField;
     return owner switch {
@@ -647,6 +647,7 @@ public class Binding {
       this.PullData(reformat: false, force: true);
     else
       this.PushData();
+    _manager.Bindings.NotifyChanged();
   }
 
   private void Disconnect() {
@@ -654,6 +655,7 @@ public class Binding {
     if (_manager is { } manager) {
       manager.CurrentItemChanged -= this.OnCurrencyChanged;
       manager.Bindings.RemoveCore(this);
+      manager.Bindings.NotifyChanged();
     }
 
     if (this.BindableComponent is { } component) {
