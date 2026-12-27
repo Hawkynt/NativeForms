@@ -59,6 +59,7 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 | `AllowItemReorder` | `bool` | `false` | Whether dragging an item with Alt held moves it along the bar, between `BeginDrag` and `EndDrag`. |
 | `AllowUserToOrderItems` | `bool` | `false` | The same without Alt (toolkit extension, PRD §14); `ItemOrderChanged` reports the move. |
 | `AllowMerge` | `bool` | `true` | Whether `ToolStripManager.Merge` may merge into or out of the strip. |
+| `DefaultDropDownDirection` | `ToolStripDropDownDirection` | `Default` | Where the strip's drop-down items open unless an item sets `DropDownDirection`. `Default` resolves as in WinForms: below (above when docked at the bottom), right of a vertical strip (left when docked right), mirrored right to left. |
 | `IsVertical` | `bool` (get) | | Whether the items run down a column. |
 | `GripDisplayStyle` | `ToolStripGripDisplayStyle` (get) | | Which way the grip's dots run: `Vertical` on a horizontal strip. |
 | `DisplayedItems` | `IReadOnlyList<ToolStripItem>` (get) | | The items the last layout put on the strip itself, without the overflowed and hidden ones. |

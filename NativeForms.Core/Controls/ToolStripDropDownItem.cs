@@ -137,15 +137,16 @@ public abstract class ToolStripDropDownItem : ToolStripItem {
 
   /// <summary>
   /// Which way the drop-down extends from the item. <see cref="ToolStripDropDownDirection.Default"/>
-  /// (the initial value) reads as the natural side: beside the item in a drop-down (its
-  /// <see cref="ToolStripDropDown.DefaultDropDownDirection"/>) or a vertical strip, below it otherwise.
+  /// (the initial value) reads as the owner's default: its drop-down's or its strip's
+  /// <see cref="ToolStripDropDown.DefaultDropDownDirection"/> / <see cref="ToolStripBase.DefaultDropDownDirection"/>,
+  /// below the item when it has no owner.
   /// </summary>
   public ToolStripDropDownDirection DropDownDirection {
     get => _dropDownDirection != ToolStripDropDownDirection.Default
         ? _dropDownDirection
         : this.Owner switch {
             ToolStripDropDown dropDown => dropDown.DefaultDropDownDirection,
-            ToolStrip { IsVertical: true } => ToolStripDropDownDirection.Right,
+            ToolStripBase strip => strip.DefaultDropDownDirection,
             _ => ToolStripDropDownDirection.BelowRight,
           };
     set => _dropDownDirection = value;

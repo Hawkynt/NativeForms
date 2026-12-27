@@ -1641,6 +1641,9 @@ strategy (may differ per platform; note exceptions inline).
         not fit, `CanOverflow = false` drops it instead; `Flow` wraps, `Table` is one column), draws a dotted
         grip (default `Hidden`, unlike WinForms' `Visible`) and drags items with Alt held when
         `AllowItemReorder` is set
+    - [x] `DefaultDropDownDirection` on every strip (#761): set, or resolved as in WinForms (below a horizontal
+          strip, above one docked at the bottom, right of a vertical one, left of one docked right, mirrored
+          right to left); an item without a `DropDownDirection` of its own opens that way
     - [x] Strip queries converted code calls (#761): `GetItemAt(x, y)`/`GetItemAt(Point)` (tool, status and menu
           strips; a menu bar's items now report their `Bounds`), `GetNextItem(start, direction)` (wrapping,
           skipping separators and unavailable items), `IsDropDown`, an overridable `DefaultGripMargin`;
