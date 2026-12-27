@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="Control.Margin"/>. Tracks are sized by <see cref="ColumnStyles"/>/<see cref="RowStyles"/>
 /// (absolute pixels, auto-sized to the largest child, or a percent share of what is left); unstyled
 /// tracks share the remaining space equally. Children without an explicit
-/// <see cref="SetCellPosition"/> auto-place row-major into free cells, spans stretch across
+/// <see cref="SetCellPosition(Control, int, int)"/> auto-place row-major into free cells, spans stretch across
 /// neighboring tracks, and <see cref="CellBorderStyle"/> paints the themed grid. When more children
 /// come than the grid has cells, <see cref="GrowStyle"/> adds rows or columns, or refuses the child;
 /// <see cref="CellPaint"/> lets a caller paint each cell. Layout runs in logical space, so
