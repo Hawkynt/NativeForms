@@ -148,6 +148,7 @@ public sealed partial class ListViewItem {
       Checked = this.Checked,
     };
     copy.SubItems.AddRange(this.SubItems);
+    this.CopyStylesTo(copy);
     return copy;
   }
 

@@ -149,18 +149,24 @@ Constructors: `ListViewItem()`, `ListViewItem(string text)`,
 `ListViewItem(string[] items)` (the first text is the label), with an `int imageIndex` or `string imageKey`,
 `ListViewItem(ListViewSubItem[] subItems, int imageIndex)` (or `string imageKey`; the cell objects become the item's
 `Cells`), and each of these with a trailing `ListViewGroup group`, plus `ListViewItem(ListViewGroup group)` and
-`ListViewItem(string text, ListViewGroup group)`. WinForms' `ListViewItem(string text, string imageKey)` is not here:
+`ListViewItem(string text, ListViewGroup group)`, and `ListViewItem(string[] items, int imageIndex` (or `string imageKey`)`,
+Color foreColor, Color backColor, Font font[, ListViewGroup group])` (empty colours and a `null` font keep the list's). WinForms' `ListViewItem(string text, string imageKey)` is not here:
 the two-string constructor takes a column text, so the importer writes `new ListViewItem(text) { ImageKey = key }`.
 
 | Member | Type | Default | Description |
 |---|---|---|---|
 | `Cells` | `ListViewSubItemCollection` (get) | the label's cell | Every cell of the row as a `ListViewSubItem`, the item's own `Text` first, as WinForms' `SubItems`: `Cells[1].Text` is the second column. See below. |
+| `BackColor` | `Color` | the list's | The item's background, painted while it is not selected: the whole row in the Details view (each cell's own while `UseItemStyleForSubItems` is off), its cell in the others. It is cell 0's `BackColor`. |
 | `Checked` | `bool` | `false` | The check state. Writes on an attached item run through the vetoable `ItemCheck` pipeline; detached items flip silently. |
 | `Bounds` | `Rectangle` (get) | empty | The item's cell, as `GetItemBounds(Index)`; empty for an item in no list or in a collapsed group. |
-| `Focused` | `bool` | `false` | Whether the item is its list's `FocusedItem`; setting it moves the caret without changing the selection. |
+| `Font` | `Font` | the list's | The font of the item's texts (of the label alone while `UseItemStyleForSubItems` is off); cell 0's `Font`. Rows keep the list's height. |
+| `Focused` | `bool` | `false` |
+| `ForeColor` | `Color` | the list's | The colour of the item's texts while it is not selected (of the label alone while `UseItemStyleForSubItems` is off); cell 0's `ForeColor`. | Whether the item is its list's `FocusedItem`; setting it moves the caret without changing the selection. |
 | `Group` | `ListViewGroup?` | `null` | The group the item renders under, `null` for the default section. Changing it re-flattens the presentation. |
 | `Image` | `IImage?` | `null` | The explicit icon; `null` falls back to `ImageIndex`. |
 | `ImageIndex` | `int` | `-1` | Index into the owner's image list (large or small, per view), `-1` for none. |
+| `ImageList` | `ImageList?` (get) | `null` | The list's image list the icon comes from in the current view: `LargeImageList` for LargeIcon and Tile, else `SmallImageList`. |
+| `IndentCount` | `int` | `0` | How many small-icon widths the label is indented in the Details view; negative values throw. |
 | `Index` | `int` (get) | `-1` | The item's position in its list's `Items`; `-1` for an item in no list. |
 | `ListView` | `ListView?` (get) | `null` | The list the item is in. |
 | `Name` | `string` | `""` | The item's key, as WinForms' `Name`; never painted, `null` becomes `""`. |
@@ -170,11 +176,12 @@ the two-string constructor takes a column text, so the importer writes `new List
 | `Tag` | `object?` | `null` | Arbitrary caller data. |
 | `Text` | `string` | `""` | Primary label — first column in Details, the whole cell in every other view. Setting it repaints an attached control. |
 | `ToolTipText` | `string` | `""` | The tip shown while `ShowItemToolTips` is on. |
+| `UseItemStyleForSubItems` | `bool` | `true` | Every cell shows the item's colours and font; off, each Details cell shows its own `ListViewSubItem` style. |
 
 | Method | Description |
 |---|---|
 | `BeginEdit()` | Starts a label edit on the owning control; throws while detached or while the owner's `LabelEdit` is off. |
-| `Clone()` | A copy with the text, column texts, icon, images, tip, the same `Tag`, the group and the check state; in no list, not selected, and like WinForms without a `Name`. |
+| `Clone()` | A copy with the text, column texts, icon, images, tip, the same `Tag`, the group, the check state, the colours, fonts and indent; in no list, not selected, and like WinForms without a `Name`. |
 | `EnsureVisible()` | Scrolls the item's list until the item is on screen. |
 | `Remove()` | Removes the item from its list; a no-op for an item in no list. |
 
@@ -184,19 +191,22 @@ the two-string constructor takes a column text, so the importer writes `new List
 so `Count` is one more than `SubItems.Count` and never less than one. A cell object reads and writes the text it
 stands for, so `Text`, `SubItems` and `Cells` always agree; cells are made the first time they are asked for and
 kept, so the same cell answers every time. A change made straight to `SubItems` that adds or removes a text starts
-the cells afresh (the old cell objects keep their last text, alone).
+the cells after the label afresh (the old cell objects keep their last text and style, alone); the label's cell, and so
+the item's style, stays.
 
 | Member | Description |
 |---|---|
 | `this[int]` | The cell; setting it puts another cell object, and its text, in that place. |
 | `this[string]`, `IndexOfKey`, `ContainsKey`, `RemoveByKey` | Find a cell by `Name`, ignoring case; cell 0's `Name` is the item's. An empty key finds none. |
-| `Add(string)`, `Add(ListViewSubItem)`, `AddRange(…)`, `Insert(int, ListViewSubItem)` | Add cells (a cell object takes its text along); `null` entries of `AddRange` are skipped. |
+| `Add(string)`, `Add(string, Color, Color, Font)`, `Add(ListViewSubItem)`, `AddRange(…)`, `Insert(int, ListViewSubItem)` | Add cells (a cell object takes its text along); `null` entries of `AddRange` are skipped. |
 | `Remove`, `RemoveAt`, `Clear()` | Remove cells; removing cell 0 makes the next text the label; `Clear` leaves one blank label cell. A removed cell keeps its text. |
 | `IndexOf`, `Contains`, `CopyTo`, `Count`, `IsReadOnly` | As in WinForms. |
 
-`ListViewSubItem` has `Text`, `Name`, `Tag` and `Bounds` — in the Details view the whole row for cell 0 and its
+`ListViewSubItem` has `Text`, `Name`, `Tag`, `ForeColor`, `BackColor` and `Font` (its own, else the list's;
+`ResetStyle()` drops its own), and `Bounds` — in the Details view the whole row for cell 0 and its
 column's span of the row for the others, empty in the other views, for a cell without a column and off a list — and
-the constructors `ListViewSubItem()` and `ListViewSubItem(ListViewItem owner, string text)`.
+the constructors `ListViewSubItem()`, `ListViewSubItem(ListViewItem owner, string text)` and
+`ListViewSubItem(ListViewItem owner, string text, Color foreColor, Color backColor, Font font)`.
 
 ### ListViewGroup
 

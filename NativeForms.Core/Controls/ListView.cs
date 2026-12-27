@@ -1959,6 +1959,8 @@ public partial class ListView : OwnerDrawnControl {
     if (this.OwnerDraw && this.OwnerDrawItem(g, theme, index, item, selected, hot, cellX, y, cellWidth, rowHeight))
       return;
 
+    if (!selected)
+      this.PaintItemBackColor(g, item, cellX, y, cellWidth, rowHeight);
     if (hot && !selected)
       this.PaintHotBackground(g, theme, cellX, y, cellWidth, rowHeight);
 
@@ -1992,9 +1994,9 @@ public partial class ListView : OwnerDrawnControl {
       GlyphRenderer.FillSelection(g, theme, band);
     }
 
-    var textColor = selected ? theme.SelectionText : this.ForeColor;
     if (this.Columns.Count == 0) {
-      this.PaintPrimaryCell(g, theme, item, textColor, 0, y, this.Width, rowHeight, ContentAlignment.MiddleLeft);
+      var indent = this.IndentOf(item);
+      this.PaintPrimaryCell(g, theme, item, this.ItemTextColor(theme, item, 0, selected), indent, y, this.Width - indent, rowHeight, ContentAlignment.MiddleLeft);
       return;
     }
 
@@ -2002,20 +2004,53 @@ public partial class ListView : OwnerDrawnControl {
     for (var d = 0; d < this.Columns.Count; ++d) {
       var c = this.ColumnAtDisplay(d);
       var col = this.Columns[c];
-      this.PaintDetailsCell(g, theme, item, textColor, c, col, x, y, rowHeight);
+      this.PaintDetailsCell(g, theme, item, this.ItemTextColor(theme, item, c, selected), c, col, x, y, rowHeight);
       x += col.Width;
     }
   }
 
+  /// <summary>
+  /// Fills the background an unselected item has of its own (#765): in the Details view each column with its cell's
+  /// (the item's while <see cref="ListViewItem.UseItemStyleForSubItems"/> is on), elsewhere the item's cell.
+  /// </summary>
+  private void PaintItemBackColor(IGraphics g, ListViewItem item, int cellX, int y, int cellWidth, int rowHeight) {
+    if (this.View != ListViewView.Details || this.Columns.Count == 0) {
+      if (item.PaintStyle(0)?.BackColor is { IsEmpty: false } back)
+        g.FillRectangle(back, this.View == ListViewView.Details ? new Rectangle(0, y, this.Width, rowHeight) : new Rectangle(cellX, y, cellWidth, rowHeight));
+      return;
+    }
+
+    var x = 0;
+    for (var d = 0; d < this.Columns.Count; ++d) {
+      var c = this.ColumnAtDisplay(d);
+      var width = this.Columns[c].Width;
+      if (item.PaintStyle(c)?.BackColor is { IsEmpty: false } cell)
+        g.FillRectangle(cell, new Rectangle(x, y, width, rowHeight));
+      x += width;
+    }
+  }
+
+  /// <summary>The colour of an item's cell text: the selection's, else the cell's (or item's) own, else the list's.</summary>
+  private Color ItemTextColor(ITheme theme, ListViewItem item, int cell, bool selected)
+    => selected ? theme.SelectionText : item.PaintStyle(cell)?.ForeColor is { IsEmpty: false } own ? own : this.ForeColor;
+
+  /// <summary>The font of an item's cell text: the cell's (or item's) own, else the list's.</summary>
+  private Font ItemFont(ListViewItem item, int cell) => item.PaintStyle(cell)?.Font ?? this.Font;
+
+  /// <summary>How far the Details view indents the item's label: <see cref="ListViewItem.IndentCount"/> small icons.</summary>
+  private int IndentOf(ListViewItem item) => item.IndentCount * this.SmallIconSize.Width;
+
   /// <summary>Paints one Details cell's content: the primary cell for column 0, the sub-item text otherwise.</summary>
   private void PaintDetailsCell(IGraphics g, ITheme theme, ListViewItem item, Color textColor, int c, ColumnHeader col, int x, int y, int rowHeight) {
     g.PushClip(new Rectangle(x, y, col.Width, rowHeight));
-    if (c == 0)
-      this.PaintPrimaryCell(g, theme, item, textColor, x, y, col.Width, rowHeight, col.TextAlign);
-    else {
+    if (c == 0) {
+      var indent = Math.Min(this.IndentOf(item), col.Width);
+      this.PaintPrimaryCell(g, theme, item, textColor, x + indent, y, col.Width - indent, rowHeight, col.TextAlign);
+    } else {
       var text = GetColumnText(item, c);
       var textRect = new Rectangle(x + _CellPad, y, col.Width - (2 * _CellPad), rowHeight);
-      g.DrawText(TextTrim.ToWidth(g, text, this.Font, textRect.Width), this.Font, textColor, textRect, col.TextAlign);
+      var font = this.ItemFont(item, c);
+      g.DrawText(TextTrim.ToWidth(g, text, font, textRect.Width), font, textColor, textRect, col.TextAlign);
     }
 
     g.PopClip();
@@ -2045,7 +2080,8 @@ public partial class ListView : OwnerDrawnControl {
       left += primaryIcon + _IconGap;
 
     var textRect = new Rectangle(left, y, x + width - left - _CellPad, rowHeight);
-    g.DrawText(TextTrim.ToWidth(g, item.Text, this.Font, textRect.Width), this.Font, textColor, textRect, alignment);
+    var font = this.ItemFont(item, 0);
+    g.DrawText(TextTrim.ToWidth(g, item.Text, font, textRect.Width), font, textColor, textRect, alignment);
   }
 
   /// <summary>Paints a List or SmallIcon cell: selection fill, check glyph, icon and label.</summary>
@@ -2067,13 +2103,12 @@ public partial class ListView : OwnerDrawnControl {
       if (this.PaintIcon(g, item, new Rectangle(left, y + Math.Max(0, (rowHeight - iconSize.Height) / 2), iconSize.Width, iconSize.Height), selected ? ImageDrawState.Selected : ImageDrawState.Normal))
         left += iconSize.Width + _IconGap;
 
-      var textColor = selected ? theme.SelectionText : this.ForeColor;
-      g.DrawText(item.Text, this.Font, textColor, new Rectangle(left, y, cellX + cellWidth - left - _CellPad, rowHeight), ContentAlignment.MiddleLeft);
+      g.DrawText(item.Text, this.ItemFont(item, 0), this.ItemTextColor(theme, item, 0, selected), new Rectangle(left, y, cellX + cellWidth - left - _CellPad, rowHeight), ContentAlignment.MiddleLeft);
       g.PopClip();
       return;
     }
 
-    this.PaintPrimaryCell(g, theme, item, selected ? theme.SelectionText : this.ForeColor, cellX, y, this.Width, rowHeight, ContentAlignment.MiddleLeft);
+    this.PaintPrimaryCell(g, theme, item, this.ItemTextColor(theme, item, 0, selected), cellX, y, this.Width, rowHeight, ContentAlignment.MiddleLeft);
   }
 
   /// <summary>Paints a LargeIcon cell: icon centered above the (clipped) centered label, check overlay top-left.</summary>
@@ -2087,16 +2122,17 @@ public partial class ListView : OwnerDrawnControl {
     // Centred, so clipping alone would eat the start of the name as well as the end and say
     // nothing about either. Shortened to fit, the name keeps the part that identifies it.
     var labelRect = new Rectangle(cellX + _CellPad, y + iconSize.Height + _LargeIconLabelGap, cellWidth - (2 * _CellPad), this.LargeIconLabelHeight);
-    var color = selected ? theme.SelectionText : this.ForeColor;
+    var color = this.ItemTextColor(theme, item, 0, selected);
+    var font = this.ItemFont(item, 0);
     g.PushClip(labelRect);
     if (this.LabelWrap) {
-      var (first, second) = this.WrapLabel(g, item.Text, this.Font, labelRect.Width);
+      var (first, second) = this.WrapLabel(g, item.Text, font, labelRect.Width);
       var line = this.WrappedLineHeight;
-      g.DrawText(first, this.Font, color, labelRect with { Height = line }, ContentAlignment.MiddleCenter);
+      g.DrawText(first, font, color, labelRect with { Height = line }, ContentAlignment.MiddleCenter);
       if (second.Length > 0)
-        g.DrawText(second, this.Font, color, new Rectangle(labelRect.X, labelRect.Y + line, labelRect.Width, line), ContentAlignment.MiddleCenter);
+        g.DrawText(second, font, color, new Rectangle(labelRect.X, labelRect.Y + line, labelRect.Width, line), ContentAlignment.MiddleCenter);
     } else
-      g.DrawText(TextTrim.ToWidth(g, item.Text, this.Font, labelRect.Width), this.Font, color, labelRect, ContentAlignment.MiddleCenter);
+      g.DrawText(TextTrim.ToWidth(g, item.Text, font, labelRect.Width), font, color, labelRect, ContentAlignment.MiddleCenter);
 
     g.PopClip();
 
@@ -2118,8 +2154,9 @@ public partial class ListView : OwnerDrawnControl {
     var labelWidth = Math.Max(0, cellX + cellWidth - left - _CellPad);
     var lineHeight = rowHeight / 2;
     g.PushClip(new Rectangle(left, y, labelWidth, rowHeight));
-    var label = TextTrim.ToWidth(g, item.Text, this.Font, labelWidth);
-    g.DrawText(label, this.Font, selected ? theme.SelectionText : this.ForeColor, new Rectangle(left, y, labelWidth, lineHeight), ContentAlignment.MiddleLeft);
+    var font = this.ItemFont(item, 0);
+    var label = TextTrim.ToWidth(g, item.Text, font, labelWidth);
+    g.DrawText(label, font, this.ItemTextColor(theme, item, 0, selected), new Rectangle(left, y, labelWidth, lineHeight), ContentAlignment.MiddleLeft);
     if (item.SubItems.Count > 0)
       g.DrawText(TextTrim.ToWidth(g, item.SubItems[0], this.Font, labelWidth), this.Font, selected ? theme.SelectionText : theme.DisabledText, new Rectangle(left, y + lineHeight, labelWidth, rowHeight - lineHeight), ContentAlignment.MiddleLeft);
 
