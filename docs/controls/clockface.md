@@ -6,7 +6,7 @@
 
 `Hawkynt.NativeForms.ClockFace` · strategy: **owner-drawn** (surface-agnostic dial engine) · peer: `ICanvasPeer`
 
-`ClockFace` is the analog picker [`TimePicker`](timepicker.md) opens in a popup on a double-click, factored out as a public, reusable control. Like `CalendarCore` behind [`MonthCalendar`](monthcalendar.md)/[`DateTimePicker`](datetimepicker.md), it is deliberately dual: the familiar `OwnerDrawnControl` overrides let it stand alone in a form, while the public `Paint`/`Handle…` engine methods and the `Invalidated`/`Committed`/`Cancelled` callback slots let any host paint it into a light-dismiss popup and route input into it.
+`ClockFace` is the analog picker [`TimePicker`](timepicker.md) opens in a popup on a double-click, factored out as a public, reusable control. Like `CalendarCore` behind [`MonthCalendar`](monthcalendar.md)/[`DateTimePicker`](datetimepicker.md), it is deliberately dual: the familiar `OwnerDrawnControl` overrides let it stand alone in a form, while the public `Paint`/`Handle…` engine methods and the `RepaintRequested`/`Committed`/`Cancelled` callback slots let any host paint it into a light-dismiss popup and route input into it.
 
 ## Usage
 
@@ -54,7 +54,7 @@ Hosting the same engine in a popup is exactly what `TimePicker` does — wire `P
 |---|---|---|
 | `Cancelled` | `Action?` | The user pressed Escape. |
 | `Committed` | `Action?` | The user finalized — the OK affordance, or Enter on the final stage. |
-| `Invalidated` | `Action?` | Repaint request for a host surface; left `null` for a stand-alone control that repaints through its own canvas. |
+| `RepaintRequested` | `Action?` | Repaint request for a host surface; left `null` for a stand-alone control that repaints through its own canvas. |
 | `StageChanged` | `event` | Raised when `Stage` changes. |
 | `ValueChanged` | `event` | Raised when `Value` changes, by gesture or assignment. |
 

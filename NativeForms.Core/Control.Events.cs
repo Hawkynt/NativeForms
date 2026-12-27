@@ -36,6 +36,11 @@ public abstract partial class Control {
   private static readonly object _backgroundImageChangedEvent = new();
   private static readonly object _backgroundImageLayoutChangedEvent = new();
   private static readonly object _autoSizeChangedEvent = new();
+  private static readonly object _invalidatedEvent = new();
+
+  /// <summary>The arguments <see cref="NotifyInvalidated"/> reuses, so an invalidation allocates nothing; painting
+  /// runs on the UI thread, and a nested invalidation (a handler invalidating another control) gets its own.</summary>
+  private static InvalidateEventArgs? _invalidateArgs;
 
   /// <summary>How long the pointer rests before <see cref="MouseHover"/>: the Windows default
   /// (<c>SPI_GETMOUSEHOVERTIME</c>), used on every platform.</summary>
@@ -55,6 +60,31 @@ public abstract partial class Control {
 
   /// <summary>Raises the plain <see cref="EventHandler"/> event <paramref name="key"/> stands for.</summary>
   private protected void RaiseEvent(object key, EventArgs e) => (this.GetHandler(key) as EventHandler)?.Invoke(this, e);
+
+  /// <summary>
+  /// Raised after <see cref="Invalidate()"/> asked for a repaint of part of the control, as
+  /// <c>System.Windows.Forms.Control.Invalidated</c>; <see cref="InvalidateEventArgs.InvalidRect"/> is the part,
+  /// in client coordinates (the client rectangle for a whole-control invalidation). The arguments are valid
+  /// only while the handler runs.
+  /// </summary>
+  public event EventHandler<InvalidateEventArgs>? Invalidated {
+    add => this.AddHandler(_invalidatedEvent, value);
+    remove => this.RemoveHandler(_invalidatedEvent, value);
+  }
+
+  /// <summary>Raises <see cref="Invalidated"/>.</summary>
+  protected virtual void OnInvalidated(InvalidateEventArgs e) => (this.GetHandler(_invalidatedEvent) as EventHandler<InvalidateEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Runs <see cref="OnInvalidated"/> for <paramref name="region"/> on the shared arguments.</summary>
+  private protected void NotifyInvalidated(Rectangle region) {
+    var e = Interlocked.Exchange(ref _invalidateArgs, null) ?? new InvalidateEventArgs(region);
+    e.Reset(region);
+    try {
+      this.OnInvalidated(e);
+    } finally {
+      _invalidateArgs = e;
+    }
+  }
 
   /// <summary>
   /// Raised after the effective <see cref="BackColor"/> changed: set or reset here, or inherited from an

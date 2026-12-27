@@ -377,10 +377,16 @@ public partial class Form {
       => (_mdiFrame is null || _windowState != FormWindowState.Minimized) && base.GetChildPeerVisible(child);
 
   /// <inheritdoc/>
-  public override void Invalidate() => _mdiFrame?.Invalidate();
+  public override void Invalidate() {
+    _mdiFrame?.Invalidate();
+    this.NotifyInvalidated(this.ClientRectangle);
+  }
 
   /// <inheritdoc/>
-  public override void Invalidate(Rectangle region) => _mdiFrame?.Invalidate();
+  public override void Invalidate(Rectangle region) {
+    _mdiFrame?.Invalidate();
+    this.NotifyInvalidated(region);
+  }
 
   /// <inheritdoc/>
   protected override void OnTextChanged(EventArgs e) {
