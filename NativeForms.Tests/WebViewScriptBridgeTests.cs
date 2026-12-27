@@ -146,6 +146,28 @@ internal sealed partial class WebViewScriptBridgeTests {
   }
 
   [Test]
+  public void Channel_messages_reach_their_receiver_and_stay_out_of_WebMessageReceived() {
+    var view = new WebView();
+    var (_, peer) = Loaded(view);
+    var received = new List<string>();
+    var channel = new List<string>();
+    view.WebMessageReceived += (_, e) => received.Add(e.Message);
+    view.SetMessageChannel("other", channel.Add);
+
+    peer.SimulateMessage("\u0001nf:c:other\nx\ny");
+    peer.SimulateMessage("\u0001nf:c:unknown\nz");
+    view.SetMessageChannel("other", null);
+    peer.SimulateMessage("\u0001nf:c:other\nlate");
+    peer.SimulateMessage("page");
+
+    Assert.Multiple(() => {
+      Assert.That(channel, Is.EqualTo(new[] { "x\ny" }));
+      Assert.That(received, Is.EqualTo(new[] { "page" }));
+      Assert.That(peer.DocumentScripts.Last(), Does.Contain("postChannel:"));
+    });
+  }
+
+  [Test]
   public void EngineVersion_is_the_backends() {
     var backend = new HeadlessBackend { OfferWebView = true, EngineVersion = "2.44.1" };
     var form = new Form();
