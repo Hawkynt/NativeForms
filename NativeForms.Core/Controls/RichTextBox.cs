@@ -391,6 +391,34 @@ public partial class RichTextBox : TextBox {
   }
 
   /// <summary>
+  /// The tab stops, in pixels from the left edge, of the paragraphs the selection touches. Reading answers for the
+  /// paragraph the selection starts in, an empty array where it has none; writing <see langword="null"/> or an empty
+  /// array clears them. The stops are kept in ascending order.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value has more than 32 stops.</exception>
+  public int[] SelectionTabs {
+    get => _peer?.GetSelectionTabs() ?? RtfSerializer.TabsAt(this.Rtf, this.BufferedSelection().Start);
+    set {
+      if (value is { Length: > MaxTabStops })
+        throw new ArgumentOutOfRangeException(nameof(value), value.Length, "A paragraph holds at most 32 tab stops.");
+
+      int[] tabs = value is null or [] ? [] : [.. value];
+      Array.Sort(tabs);
+      if (_peer is { } peer) {
+        peer.SetSelectionTabs(tabs);
+        return;
+      }
+
+      var (start, length) = this.BufferedSelection();
+      this.Rtf = RtfSerializer.WithTabs(this.Rtf, start, length, tabs);
+      this.Select(start, length);
+    }
+  }
+
+  /// <summary>The most tab stops a paragraph holds, as the Win32 rich edit's <c>MAX_TAB_STOPS</c>.</summary>
+  private const int MaxTabStops = 32;
+
+  /// <summary>
   /// The font of the selection: its family and size, and the styles every selected character has. When the selection
   /// is set in several families or sizes it reports the first character's. An empty selection reads the character
   /// before the caret. Writing sets family, size and styles of the selection; an empty selection formats nothing.

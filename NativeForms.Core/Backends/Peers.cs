@@ -746,6 +746,22 @@ public interface IRichTextBoxPeer : ITextBoxPeer {
   }
 
   /// <summary>
+  /// The tab stops, in pixels, of the paragraph the selection starts in. The default reads them from
+  /// <see cref="GetRtf"/>; a platform with paragraph formats of its own answers from those.
+  /// </summary>
+  int[] GetSelectionTabs() => Text.RtfSerializer.TabsAt(this.GetRtf(), this.GetSelection().Start);
+
+  /// <summary>
+  /// Sets the tab stops, in pixels and ascending, of every paragraph the selection touches; an empty array clears them.
+  /// The default rewrites the document through <see cref="GetRtf"/> and <see cref="SetRtf"/> and keeps the selection.
+  /// </summary>
+  void SetSelectionTabs(int[] tabs) {
+    var (start, length) = this.GetSelection();
+    this.SetRtf(Text.RtfSerializer.WithTabs(this.GetRtf(), start, length, tabs));
+    this.SetSelection(start, length);
+  }
+
+  /// <summary>
   /// The character format the selection shares (<see cref="Text.RichCharFormat.Of"/>): an empty selection reads the
   /// character before the caret. The default reads it from <see cref="GetRtf"/>; a platform with character formats of
   /// its own answers from those.

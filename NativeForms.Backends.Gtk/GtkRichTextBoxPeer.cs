@@ -582,6 +582,94 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
     }
   }
 
+  /// <inheritdoc />
+  /// <remarks>Read from the <c>tabs:</c> tag at the start of the paragraph the selection starts in.</remarks>
+  public int[] GetSelectionTabs() {
+    if (_widget == 0)
+      return RtfSerializer.TabsAt(this.GetRtf(), this.GetSelection().Start);
+
+    var text = this.GetText();
+    var start = Math.Clamp(this.GetSelection().Start, 0, text.Length);
+    while (start > 0 && text[start - 1] != '\n')
+      --start;
+
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(this.Buffer, out var iter, start);
+    return TabsOf(ActiveTagNames(in iter));
+  }
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// A paragraph keeps its tab stops as one <c>tabs:</c> tag over its characters (<c>tabs</c>, a pixel
+  /// <c>PangoTabArray</c> of left stops); an empty paragraph has no characters to hold it, as with the indents.
+  /// </remarks>
+  public void SetSelectionTabs(int[] tabs) {
+    if (_widget == 0)
+      return;
+
+    var text = this.GetText();
+    var (start, length) = this.ParagraphRange();
+    var end = start + length;
+    for (var paragraphStart = start; paragraphStart <= end;) {
+      var paragraphEnd = text.IndexOf('\n', paragraphStart);
+      if (paragraphEnd < 0 || paragraphEnd > end)
+        paragraphEnd = end;
+
+      if (paragraphEnd > paragraphStart) {
+        this.RemoveTagsWithPrefix("tabs:", paragraphStart, paragraphEnd - paragraphStart);
+        if (tabs.Length != 0)
+          this.SetTagged(TabsTagName(tabs), paragraphStart, paragraphEnd - paragraphStart, true);
+      }
+
+      paragraphStart = paragraphEnd + 1;
+    }
+  }
+
+  /// <summary>The tag name of a paragraph's tab stops (<c>tabs:40,100</c>, invariant pixels).</summary>
+  private static string TabsTagName(int[] tabs) {
+    var name = new System.Text.StringBuilder("tabs:");
+    for (var t = 0; t < tabs.Length; ++t) {
+      if (t != 0)
+        name.Append(',');
+      name.Append(tabs[t].ToString(CultureInfo.InvariantCulture));
+    }
+
+    return name.ToString();
+  }
+
+  /// <summary>The tab stops the <c>tabs:</c> tag among <paramref name="names"/> stands for; none without one.</summary>
+  private static int[] TabsOf(List<string> names) {
+    foreach (var name in names)
+      if (name.StartsWith("tabs:", StringComparison.Ordinal))
+        return ParseTabs(name);
+
+    return [];
+  }
+
+  /// <summary>The pixel positions a <c>tabs:</c> tag name lists.</summary>
+  private static int[] ParseTabs(string name) {
+    var parts = name[5..].Split(',', StringSplitOptions.RemoveEmptyEntries);
+    var tabs = new int[parts.Length];
+    for (var t = 0; t < parts.Length; ++t)
+      tabs[t] = int.Parse(parts[t], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+
+    return tabs;
+  }
+
+  /// <summary>Sets a tag's <c>tabs</c> to left stops at the pixel positions of a <c>tabs:</c> tag name.</summary>
+  private static void SetTabsProperty(nint tag, string name) {
+    var tabs = ParseTabs(name);
+    var array = NativeMethods.pango_tab_array_new(tabs.Length, 1);
+    for (var t = 0; t < tabs.Length; ++t)
+      NativeMethods.pango_tab_array_set_tab(array, t, NativeMethods.PANGO_TAB_LEFT, tabs[t]);
+
+    var gValue = default(NativeMethods.GValue);
+    NativeMethods.g_value_init(ref gValue, NativeMethods.pango_tab_array_get_type());
+    NativeMethods.g_value_set_boxed(ref gValue, array);
+    NativeMethods.g_object_set_property(tag, "tabs", in gValue);
+    NativeMethods.g_value_unset(ref gValue);
+    NativeMethods.pango_tab_array_free(array);
+  }
+
   /// <summary>Tags a paragraph's characters with its indents, leaving out the ones that are zero.</summary>
   private void TagIndents(int start, int length, int indent, int hanging, int right) {
     var left = indent + hanging;
@@ -830,6 +918,8 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
           SetStringProperty(tag, "family", name[7..]);
         else if (name.StartsWith("bg:", StringComparison.Ordinal))
           SetStringProperty(tag, "background", name[3..]);
+        else if (name.StartsWith("tabs:", StringComparison.Ordinal))
+          SetTabsProperty(tag, name);
         else if (name.StartsWith("rise:", StringComparison.Ordinal))
           SetIntProperty(tag, "rise", int.Parse(name.AsSpan(5), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) * NativeMethods.PANGO_SCALE);
         else if (IndentTag(name) is var (property, pixels))
@@ -997,6 +1087,8 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
         this.SetTagged(alignTag, paragraphStart, offset - paragraphStart, true);
       if (offset > paragraphStart)
         this.TagIndents(paragraphStart, offset - paragraphStart, paragraph.Indent, paragraph.HangingIndent, paragraph.RightIndent);
+      if (offset > paragraphStart && paragraph.Tabs.Length != 0)
+        this.SetTagged(TabsTagName(paragraph.Tabs), paragraphStart, offset - paragraphStart, true);
 
       ++offset; // the '\n'
     }
@@ -1033,6 +1125,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
       var rise = 0;
       ContentAlignment? alignment = null;
       var indents = IndentsOf(ActiveTagNames(in iter));
+      var tabs = TabsOf(ActiveTagNames(in iter));
       foreach (var name in ActiveTagNames(in iter))
         switch (name) {
           case "bold": style |= FontStyle.Bold; break;
@@ -1064,6 +1157,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
           if (alignment is not null)
             paragraph.Alignment = alignment.Value;
           (paragraph.Indent, paragraph.HangingIndent, paragraph.RightIndent) = indents;
+          paragraph.Tabs = tabs;
         }
 
         if (newline < 0)

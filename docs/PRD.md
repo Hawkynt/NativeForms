@@ -1149,7 +1149,7 @@ strategy (may differ per platform; note exceptions inline).
       GtkTextView named tags; core `RichDocument` + `RtfSerializer` RTF subset as the
       platform-neutral round-trip) — character styles, `SelectionColor`/size, paragraph
       alignment, bullets, auto-links + `LinkClicked` (`EN_LINK` via `WM_NOTIFY` routing),
-      `Rtf` get/set, zoom, paragraph indents, `SelectionFont`/back color/offset done; `LoadFile`/`SaveFile`,
+      `Rtf` get/set, zoom, paragraph indents and tab stops, `SelectionFont`/back color/offset done; `LoadFile`/`SaveFile`,
       `PlaceholderText` pending (GTK: literal-text bullets and code-point offsets documented)
   - [x] WinForms view members (#444): `ScrollBars` (`RichTextBoxScrollBars`, forced kinds via
         `ES_DISABLENOSCROLL` / `GTK_POLICY_ALWAYS` / non-autohiding scrollers), `RightMargin` (Win32
@@ -1167,6 +1167,10 @@ strategy (may differ per platform; note exceptions inline).
         Win32 `PARAFORMAT2` (`dxStartIndent`, `dxOffset`, `dxRightIndent`), GTK `left-margin`/`indent`/
         `right-margin` tags, Cocoa `NSParagraphStyle` head, first-line and tail indents; the RTF subset carries
         them as `\li`, `\fi`, `\ri`
+  - [x] Tab stops (#766): `SelectionTabs` in pixels, sorted, at most 32 (more throws, `null` clears), read from the
+        paragraph the selection starts in and written to every paragraph it touches, also before realization; Win32
+        `PARAFORMAT2` `rgxTabs`, a GTK `tabs` tag (a pixel `PangoTabArray`), Cocoa `NSTextTab` left stops; the RTF
+        subset carries them as `\tx` (reading `\tb` and the kind and leader words around them)
   - [x] Character formats (#766): `SelectionFont` (family, size and the styles every selected character shares;
         the first character's family and size over several, as a `Font` value rather than `null`), `SelectionBackColor` (the box's back color where there is no highlight,
         `Color.Empty` when mixed) and `SelectionCharOffset` (pixels, ±2000), read from the selection and also
