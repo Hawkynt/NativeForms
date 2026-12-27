@@ -21,7 +21,7 @@ namespace Hawkynt.NativeForms;
 /// Children that no free cell can hold keep their bounds untouched.
 /// </remarks>
 [DesignerCategory("Containers and layout")]
-public class TableLayoutPanel : Panel {
+public class TableLayoutPanel : Panel, ITableLayoutHost {
   /// <summary>Weight marker for an auto-sized track while measuring.</summary>
   private const float _AutoSizeWeight = -1f;
 
@@ -278,6 +278,26 @@ public class TableLayoutPanel : Panel {
   /// <summary>The number of rows the control spans; 1 by default.</summary>
   public int GetRowSpan(Control control)
       => _slots.TryGetValue(control, out var slot) ? slot.RowSpan : 1;
+
+  TableLayoutPanelCellPosition ITableLayoutHost.GetCellPosition(object child) => this.GetCellPosition(FlowLayoutSettings.ControlOf(child));
+
+  void ITableLayoutHost.SetCellPosition(object child, TableLayoutPanelCellPosition cellPosition) => this.SetCellPosition(FlowLayoutSettings.ControlOf(child), cellPosition);
+
+  int ITableLayoutHost.GetColumn(object child) => this.GetColumn(FlowLayoutSettings.ControlOf(child));
+
+  void ITableLayoutHost.SetColumn(object child, int column) => this.SetColumn(FlowLayoutSettings.ControlOf(child), column);
+
+  int ITableLayoutHost.GetRow(object child) => this.GetRow(FlowLayoutSettings.ControlOf(child));
+
+  void ITableLayoutHost.SetRow(object child, int row) => this.SetRow(FlowLayoutSettings.ControlOf(child), row);
+
+  int ITableLayoutHost.GetColumnSpan(object child) => this.GetColumnSpan(FlowLayoutSettings.ControlOf(child));
+
+  void ITableLayoutHost.SetColumnSpan(object child, int value) => this.SetColumnSpan(FlowLayoutSettings.ControlOf(child), value);
+
+  int ITableLayoutHost.GetRowSpan(object child) => this.GetRowSpan(FlowLayoutSettings.ControlOf(child));
+
+  void ITableLayoutHost.SetRowSpan(object child, int value) => this.SetRowSpan(FlowLayoutSettings.ControlOf(child), value);
 
   /// <summary>
   /// A <see cref="TableLayoutPanelGrowStyle.FixedSize"/> table refuses a child once the cells its children

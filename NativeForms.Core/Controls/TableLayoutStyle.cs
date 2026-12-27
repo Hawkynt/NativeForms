@@ -14,7 +14,7 @@ public abstract class TableLayoutStyle {
   }
 
   /// <summary>The panel this style currently sizes a track of, or <see langword="null"/>.</summary>
-  internal TableLayoutPanel? Owner { get; set; }
+  internal Control? Owner { get; set; }
 
   /// <summary>How the track obtains its size.</summary>
   public SizeType SizeType {
@@ -84,10 +84,10 @@ public sealed class RowStyle : TableLayoutStyle {
 /// </summary>
 public sealed class TableLayoutStyleCollection<TStyle> : IReadOnlyList<TStyle>
     where TStyle : TableLayoutStyle {
-  private readonly TableLayoutPanel _owner;
+  private readonly Control _owner;
   private readonly List<TStyle> _items = [];
 
-  internal TableLayoutStyleCollection(TableLayoutPanel owner) => _owner = owner;
+  internal TableLayoutStyleCollection(Control owner) => _owner = owner;
 
   /// <summary>The number of styles.</summary>
   public int Count => _items.Count;

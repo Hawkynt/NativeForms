@@ -211,7 +211,8 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(missing.Select(GroupOf).Where(g => g.Issue <= 0).Select(g => g.Name).Distinct(), Is.Empty);
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripRenderer", "DrawToolStripPanelBackground(ToolStripPanelRenderEventArgs)")).Issue, Is.EqualTo(349), "a panel member waits for the panels");
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripManager", "SaveSettings(Form)")).Issue, Is.EqualTo(349));
-      Assert.That(GroupOf(RowOf(Api, Forms + "ToolStrip", "LayoutSettings")).Issue, Is.EqualTo(770), "a strip's layout settings wait for LayoutSettings");
+      Assert.That(RowOf(Api, Forms + "ToolStrip", "LayoutSettings").Status, Is.EqualTo(Status.Mapped), "a strip hands out its flow or grid settings");
+      Assert.That(RowOf(Api, Forms + "ToolStrip", "CreateLayoutSettings(ToolStripLayoutStyle)").Status, Is.EqualTo(Status.Mapped));
       Assert.That(RowOf(Api, Forms + "ToolStripItemTextRenderEventArgs", "TextFormat").Status, Is.EqualTo(Status.Mapped), "TextFormatFlags is in the core");
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripTextBox", "GetLineFromCharIndex(int)")).Issue, Is.EqualTo(766), "the text box's character queries go with text editing");
       Assert.That(Api.Single(t => t.Type == Forms + "ToolStripTextBox").Members.Where(m => m.Id == "AutoCompleteCustomSource (set)"), Is.Empty, "the setter forwards to the text box's");

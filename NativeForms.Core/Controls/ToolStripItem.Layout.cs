@@ -50,7 +50,25 @@ public abstract partial class ToolStripItem {
 
     /// <summary>What assistive technology is told about the item, made on the first accessibility setting or request.</summary>
     public ItemAccessibility? Accessibility;
+
+    /// <summary>Where a flow or table strip's layout settings put the item, made on the first such setting (#770).</summary>
+    public LayoutCell? Cell;
   }
+
+  /// <summary>An item's place in a flow or table strip: its flow break, the cell it was pinned to and its spans.</summary>
+  internal sealed class LayoutCell {
+    public bool FlowBreak;
+    public int Column = -1;
+    public int Row = -1;
+    public int ColumnSpan = 1;
+    public int RowSpan = 1;
+  }
+
+  /// <summary>The item's place set through its strip's layout settings, or <see langword="null"/> while it has none.</summary>
+  internal LayoutCell? StripCell => _settings?.Cell;
+
+  /// <summary>The item's place, made on the first setting.</summary>
+  internal LayoutCell OwnStripCell => this.Settings.Cell ??= new();
 
   /// <summary>The accessibility settings of an item and its accessible element; one part, since few items set any.</summary>
   private sealed class ItemAccessibility {

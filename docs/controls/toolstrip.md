@@ -42,7 +42,8 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 |---|---|---|---|
 | `AutoSize` | `bool` | `true` | On by default, as in Windows Forms: the bar grows to one row of items (the taller of an icon and a text line, plus the button padding) on realization and on theme and font changes; a taller height stays. Off, it keeps the height it is given. `AutoSizeChanged` reports a change. Items have an `AutoSize` of their own (see the item model) |
 | `Items` | `ToolStripItemCollection` | | The items. Mutating the collection (or any item in it) relays out and repaints the bar. `Items["name"]`, `ContainsKey`, `IndexOfKey`, `RemoveByKey` and `Find(key, searchAllChildren)` look items up by `Name`; adding an item that sits on another strip moves it. `Add(item)` returns the index; `Add(text)`, `Add(image)`, `Add(text, image)` and `Add(text, image, onClick)` append and return the strip's default item (`CreateDefaultItem`: a `ToolStripButton` here, a `ToolStripMenuItem` on a `MenuStrip` or a menu drop-down, a `ToolStripStatusLabel` on a `StatusStrip`, a `ToolStripSeparator` for `"-"`), as in Windows Forms; `AddRange` takes items or another strip's collection. |
-| `LayoutStyle` | `ToolStripLayoutStyle` | `StackWithOverflow` (`HorizontalStackWithOverflow`, `Table`) | `StackWithOverflow` runs horizontally, or vertically when docked left or right; `HorizontalStackWithOverflow` and `VerticalStackWithOverflow` fix the direction; `Flow` wraps rows; `Table` stacks one column. `LayoutStyleChanged` follows a change. |
+| `LayoutStyle` | `ToolStripLayoutStyle` | `StackWithOverflow` (`HorizontalStackWithOverflow`, `Table`) | `StackWithOverflow` runs horizontally, or vertically when docked left or right; `HorizontalStackWithOverflow` and `VerticalStackWithOverflow` fix the direction; `Flow` wraps rows; `Table` stacks one column until its `LayoutSettings` give it more. `LayoutStyleChanged` follows a change. |
+| `LayoutSettings` | `LayoutSettings` | `null` (`TableLayoutSettings`) | The settings of the style, as in Windows Forms: `FlowLayoutSettings` for `Flow` (`FlowDirection`, `WrapContents`, `Get`/`SetFlowBreak(item)`), `TableLayoutSettings` for `Table` (`ColumnCount`/`RowCount`, default 0/0 — one column —, `ColumnStyles`/`RowStyles` absolute, auto-size or percent, `SetCellPosition`/`SetColumn`/`SetRow`/`SetColumnSpan`/`SetRowSpan` of an item; `CellBorderStyle` and `GrowStyle` are kept, no grid lines are drawn), `null` for the stacks. The same object until the style changes; the protected virtual `CreateLayoutSettings(style)` makes it. Assigning another strip's or panel's settings copies them. Menu and status strips hand them out too but keep their own arrangement. |
 | `CanOverflow` | `bool` | `true` (`false`) | Whether items that do not fit move behind the overflow chevron; off, they are left off the bar (an item that starts inside the bar stays, clipped). |
 | `HasOverflow` | `bool` (get) | | Whether the bar currently shows the chevron. |
 | `OverflowButtonBounds` | `Rectangle` (get) | | Where the chevron is; empty without one. |
@@ -351,7 +352,8 @@ control's text.
   `ClipRectangle`; WinForms translates the graphics to the item.
 - **Icons scale by whole factors** to `ImageScalingSize`, so a 16 px icon in a 24 px box stays 16 px
   and sharp instead of being blurred to 24.
-- **`Table` is a single column**: the WinForms `LayoutSettings` (column and row counts) are not offered.
+- **A table strip draws no cell borders**: `TableLayoutSettings.CellBorderStyle` is kept, but the strip paints its
+  background and items only.
 - **Hosted controls are not hosted in the overflow drop-down**: an overflowed `ToolStripControlHost`
   is listed as a menu row (its caption; a combo or text box item shows the control's text), and its
   control is hidden until the bar has room again.

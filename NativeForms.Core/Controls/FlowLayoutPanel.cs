@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms;
 /// sees the flowed extent and scrolls the overflow by moving peers.
 /// </summary>
 [DesignerCategory("Containers and layout")]
-public class FlowLayoutPanel : Panel {
+public class FlowLayoutPanel : Panel, IFlowLayoutHost {
   /// <summary>
   /// The flow settings as Windows Forms' tool strips hand them out: a view of this panel's direction, wrapping and
   /// flow breaks, created on each read.
@@ -52,6 +52,10 @@ public class FlowLayoutPanel : Panel {
     ArgumentNullException.ThrowIfNull(control);
     return _flowBreak.Get(control);
   }
+
+  bool IFlowLayoutHost.GetFlowBreak(object child) => this.GetFlowBreak(FlowLayoutSettings.ControlOf(child));
+
+  void IFlowLayoutHost.SetFlowBreak(object child, bool value) => this.SetFlowBreak(FlowLayoutSettings.ControlOf(child), value);
 
   /// <summary>Makes <paramref name="control"/> end its row or column, or flow on again; see <see cref="GetFlowBreak"/>.</summary>
   public void SetFlowBreak(Control control, bool value) {
