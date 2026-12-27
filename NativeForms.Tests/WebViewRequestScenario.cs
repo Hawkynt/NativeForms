@@ -61,16 +61,19 @@ internal static class WebViewRequestScenario {
       }
     }
 
+    // The start page's DocumentCompleted follows its Navigated: starting on Navigated, the first Load would take it.
     var started = false;
     view.Navigated += (_, e) => {
-      if (started) {
+      if (started)
         outcome.Navigated.Add(e.Url);
-        return;
-      }
-
+    };
+    void Start(object? sender, WebViewNavigatedEventArgs e) {
+      view.DocumentCompleted -= Start;
       started = true;
       _ = Body();
-    };
+    }
+
+    view.DocumentCompleted += Start;
     view.NavigationFailed += (_, e) => {
       outcome.Unexpected = new InvalidOperationException($"{e.Url}: {e.Error} {e.NativeStatus}");
       Application.Exit();
