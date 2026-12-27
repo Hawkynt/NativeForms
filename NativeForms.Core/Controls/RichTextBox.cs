@@ -390,6 +390,82 @@ public class RichTextBox : TextBox {
     this.Select(start, length);
   }
 
+  /// <summary>
+  /// The font of the selection: its family and size, and the styles every selected character has. When the selection
+  /// is set in several families or sizes it reports the first character's. An empty selection reads the character
+  /// before the caret. Writing sets family, size and styles of the selection; an empty selection formats nothing.
+  /// </summary>
+  /// <example>
+  /// <code>
+  /// editor.SelectionFont = editor.SelectionFont.WithStyle(FontStyle.Bold);   // the "bold" button
+  /// </code>
+  /// </example>
+  public Font SelectionFont {
+    get {
+      var format = this.SelectionCharFormat();
+      var font = this.Font;
+      return new Font(format.FontFamily ?? font.Family, format.FontSize > 0f ? format.FontSize : font.SizeInPoints, format.Style);
+    }
+    set => this.FormatSelection(
+        peer => peer.SetSelectionFont(value.Family, value.SizeInPoints, value.Style),
+        run => new(run.Text, value.Style, run.Color, value.SizeInPoints, value.Family, run.BackColor, run.Offset));
+  }
+
+  /// <summary>
+  /// The highlight behind the selection: the box's <see cref="Control.BackColor"/> where it has none, and
+  /// <see cref="Color.Empty"/> when the selection has more than one. Writing highlights the selection;
+  /// <see cref="Color.Empty"/> removes the highlight.
+  /// </summary>
+  public Color SelectionBackColor {
+    get {
+      var format = this.SelectionCharFormat();
+      return format.MixedBackColor ? Color.Empty : format.BackColor.IsEmpty ? this.BackColor : format.BackColor;
+    }
+    set => this.FormatSelection(
+        peer => peer.SetSelectionBackColor(value),
+        run => new(run.Text, run.Style, run.Color, run.FontSize, run.FontFamily, value, run.Offset));
+  }
+
+  /// <summary>
+  /// How far, in pixels, the selection sits above the baseline; negative values lower it (superscript and subscript
+  /// without shrinking the text). Reads 0 when the selection has more than one offset.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is above 2000 or below -2000.</exception>
+  public int SelectionCharOffset {
+    get => this.SelectionCharFormat().Offset;
+    set {
+      ArgumentOutOfRangeException.ThrowIfGreaterThan(value, 2000);
+      ArgumentOutOfRangeException.ThrowIfLessThan(value, -2000);
+      this.FormatSelection(
+          peer => peer.SetSelectionCharOffset(value),
+          run => new(run.Text, run.Style, run.Color, run.FontSize, run.FontFamily, run.BackColor, value));
+    }
+  }
+
+  /// <summary>The character format the selection shares, from the widget or from the buffered document.</summary>
+  private RichCharFormat SelectionCharFormat() {
+    if (_peer is { } peer)
+      return peer.GetSelectionCharFormat();
+
+    var (start, length) = this.BufferedSelection();
+    return RtfSerializer.CharFormatOf(this.Rtf, start, length);
+  }
+
+  /// <summary>Formats the selection: through the widget once realized, otherwise in the buffered document.</summary>
+  private void FormatSelection(Action<IRichTextBoxPeer> native, Func<RichTextRun, RichTextRun> buffered) {
+    if (_peer is { } peer) {
+      native(peer);
+      return;
+    }
+
+    var (start, length) = this.BufferedSelection();
+    if (length == 0)
+      return;
+
+    this.Rtf = RtfSerializer.WithCharFormat(this.Rtf, start, length, buffered);
+    this.Select(start, length);
+  }
+
   /// <summary>The buffered selection, clamped to the buffered text.</summary>
   private (int Start, int Length) BufferedSelection() {
     var text = this.Text.Length;

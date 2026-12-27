@@ -61,6 +61,22 @@ internal static partial class NativeMethods {
   /// <summary>Reads the <see cref="PARAFORMAT2"/> of the paragraphs the selection touches.</summary>
   internal const uint EM_GETPARAFORMAT = 0x043D;
 
+  /// <summary>Reads the <see cref="CHARFORMAT2W"/> of a scope; wParam <see cref="SCF_SELECTION"/> reads the selection, whose
+  /// <c>dwMask</c> then holds the attributes every selected character shares.</summary>
+  internal const uint EM_GETCHARFORMAT = 0x043A;
+
+  /// <summary>The face name (<see cref="CHARFORMAT2W.szFaceName"/>) participates.</summary>
+  internal const uint CFM_FACE = 0x20000000;
+
+  /// <summary>The baseline offset (<see cref="CHARFORMAT2W.yOffset"/>) participates.</summary>
+  internal const uint CFM_OFFSET = 0x10000000;
+
+  /// <summary>The background color (<see cref="CHARFORMAT2W.crBackColor"/>) participates.</summary>
+  internal const uint CFM_BACKCOLOR = 0x04000000;
+
+  /// <summary>Use the window's background instead of <see cref="CHARFORMAT2W.crBackColor"/>.</summary>
+  internal const uint CFE_AUTOBACKCOLOR = 0x04000000;
+
   /// <summary>Send <see cref="EN_HSCROLL"/>/<see cref="EN_VSCROLL"/>.</summary>
   internal const uint ENM_SCROLL = 0x00000004;
 

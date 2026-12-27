@@ -1090,8 +1090,8 @@ strategy (may differ per platform; note exceptions inline).
       GtkTextView named tags; core `RichDocument` + `RtfSerializer` RTF subset as the
       platform-neutral round-trip) — character styles, `SelectionColor`/size, paragraph
       alignment, bullets, auto-links + `LinkClicked` (`EN_LINK` via `WM_NOTIFY` routing),
-      `Rtf` get/set, zoom, paragraph indents done; `LoadFile`/`SaveFile`, `PlaceholderText`
-      pending (GTK: literal-text bullets and code-point offsets documented)
+      `Rtf` get/set, zoom, paragraph indents, `SelectionFont`/back color/offset done; `LoadFile`/`SaveFile`,
+      `PlaceholderText` pending (GTK: literal-text bullets and code-point offsets documented)
   - [x] WinForms view members (#444): `ScrollBars` (`RichTextBoxScrollBars`, forced kinds via
         `ES_DISABLENOSCROLL` / `GTK_POLICY_ALWAYS` / non-autohiding scrollers), `RightMargin` (Win32
         `EM_SETTARGETDEVICE`, GTK right padding from the box width, Cocoa container width),
@@ -1108,6 +1108,13 @@ strategy (may differ per platform; note exceptions inline).
         Win32 `PARAFORMAT2` (`dxStartIndent`, `dxOffset`, `dxRightIndent`), GTK `left-margin`/`indent`/
         `right-margin` tags, Cocoa `NSParagraphStyle` head, first-line and tail indents; the RTF subset carries
         them as `\li`, `\fi`, `\ri`
+  - [x] Character formats (#766): `SelectionFont` (family, size and the styles every selected character shares;
+        the first character's family and size over several, as a `Font` value rather than `null`), `SelectionBackColor` (the box's back color where there is no highlight,
+        `Color.Empty` when mixed) and `SelectionCharOffset` (pixels, ±2000), read from the selection and also
+        before realization; Win32 `CHARFORMAT2` (`CFM_FACE`, `CFM_BACKCOLOR`, `CFM_OFFSET`) through
+        `EM_SETCHARFORMAT`/`EM_GETCHARFORMAT`, GTK `family`/`background`/`rise` tags, Cocoa `NSFontManager`
+        conversions, `NSBackgroundColorAttributeName` and `NSBaselineOffsetAttributeName`; the RTF subset carries
+        them as a font table with `\f`, `\highlight` (read also as `\cb`) and `\up`/`\dn`, and reads `\plain`
   - [x] `SelectedRtf` (#766): the selection as RTF and RTF pasted over it (`SFF_SELECTION` / `ST_SELECTION` on
         Win32, AppKit's range reader and writer on Cocoa, the tagged stretch on GTK, `RichDocument.Slice`/`Replace`
         for the headless peer and before realization); plain text and `null` as in WinForms
