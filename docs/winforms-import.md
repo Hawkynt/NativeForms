@@ -2156,7 +2156,7 @@ same way, and the project references the package only when converted drawing is 
 | --- | ---: | ---: | ---: | --- |
 | shapes | 13 | 34 | 19 | – |
 | text | 13 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection` |
-| images | 11 | 38 | 9 | – |
+| images | 11 | 38 | 16 | – |
 | transforms | 3 | 36 | 17 | `CoordinateSpace` |
 | clipping | 2 | 22 | 9 | – |
 | paths | 2 | 30 | 11 | – |
@@ -2164,7 +2164,7 @@ same way, and the project references the package only when converted drawing is 
 | hatches | 3 | 7 | 0 | – |
 | compositing | 6 | 8 | 0 | – |
 | pens and brushes | 12 | 17 | 7 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
-| state | 2 | 10 | 9 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager` |
+| state | 2 | 10 | 11 | `BufferedGraphics`, `BufferedGraphicsContext`, `BufferedGraphicsManager`, `IDeviceContext` |
 
 ### Shapes
 
@@ -2186,10 +2186,10 @@ same way, and the project references the package only when converted drawing is 
     - `TransformElements`: Use Transform.
     - `TransformPoints`: Coordinate spaces have no counterpart.
   - unsupported (state):
-    - `FromHdc`: A device context has no counterpart; paint in a Paint handler.
+    - `FromHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `FromHwnd`: A window handle has no counterpart; paint in a Paint handler.
-    - `GetHdc`: No device context.
-    - `ReleaseHdc`: No device context.
+    - `GetHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `ReleaseHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `GetHalftonePalette`: No palettes.
     - `CopyFromScreen`: No screen capture.
     - `EnumerateMetafile`: No metafiles.
@@ -2296,11 +2296,11 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Font` → `Hawkynt.NativeForms.Drawing.Font`: The toolkit's font through the WinForms mapping's font conversion; the package reads it in GDI+'s shape (Name, Size, Bold, Height as the line the backend measures in 96-DPI pixels). Clone is the font itself and Dispose does nothing: a NativeForms font is an immutable value.
   - mapped: every member but those below
   - unsupported:
-    - `FromHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.
-    - `FromHfont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.
-    - `FromLogFont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.
-    - `ToHfont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.
-    - `ToLogFont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON) has no counterpart: each backend owns its native objects.
+    - `FromHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `FromHfont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `FromLogFont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `ToHfont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `ToLogFont`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
 
 - `System.Drawing.FontStyle` → `Hawkynt.NativeForms.Drawing.FontStyle`
   - mapped: every member
@@ -2349,13 +2349,23 @@ same way, and the project references the package only when converted drawing is 
   - mapped: every member
 
 - `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone); a member IImage lacks (Save) fails the compiler check, and a drawing method using one is kept whole.
-  - mapped: every member
+  - mapped: every member but those below
+  - unsupported:
+    - `FromHbitmap`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
 
 - `System.Drawing.Bitmap` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; `new Bitmap(width, height)` in drawing code and `new Bitmap(image[, size])` become the package's opaque off-screen `Bitmaps.Create`, `new Bitmap(file or stream)` the loaded image (`Bitmaps.FromFile`, `FromStream`). GetPixel reads any image; SetPixel sets one on an off-screen bitmap, as a loaded image never changes. A member IImage lacks (LockBits, Save) fails the compiler check, and a drawing method using one is kept whole.
-  - mapped: every member
+  - mapped: every member but those below
+  - unsupported:
+    - `GetHbitmap`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `GetHicon`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `FromHicon`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `FromResource`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
 
 - `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon. A member IImage lacks (GetPixel, Save) fails the compiler check, and a drawing method using one is kept whole.
-  - mapped: every member
+  - mapped: every member but those below
+  - unsupported:
+    - `FromHandle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `Handle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
 
 ### Transforms
 
@@ -2385,9 +2395,9 @@ same way, and the project references the package only when converted drawing is 
     - `Exclude`: The region is a rectangle.
     - `Xor`: The region is a rectangle.
     - `Transform`: Use Translate.
-    - `FromHrgn`: No native regions.
-    - `GetHrgn`: No native regions.
-    - `ReleaseHrgn`: No native regions.
+    - `FromHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `GetHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
+    - `ReleaseHrgn`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `GetRegionData`: No native regions.
     - `GetRegionScans`: No native regions.
 
@@ -2550,3 +2560,5 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.BufferedGraphicsContext` → unsupported: Every NativeForms surface is double-buffered already.
 
 - `System.Drawing.BufferedGraphicsManager` → unsupported: Every NativeForms surface is double-buffered already.
+
+- `System.Drawing.IDeviceContext` → unsupported: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.

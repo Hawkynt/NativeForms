@@ -27,11 +27,11 @@ in its baseline (48 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 673 | 6,854 | 114,113 |
+| mapped | 673 | 6,864 | 114,113 |
 | rewritten | 4 | 487 | 2,424 |
-| out of scope | 38 | 317 | 96 |
-| missing | 572 | 5,214 | 945 |
-| **all** | 1,287 | 12,872 | 117,578 |
+| out of scope | 38 | 347 | 112 |
+| missing | 572 | 5,172 | 915 |
+| **all** | 1,287 | 12,870 | 117,564 |
 
 The mapped uses include 154 of members missing on their declaring type's counterpart, used through a derived type whose counterpart has them (`Control.ClientSize` on a `UserControl`).
 
@@ -50,7 +50,6 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `ToolStripProfessionalRenderer.ColorTable` | 16 | 1 | ToolStrip, menus and their renderers (#761) |  |
 | `VisualStyles.VisualStyleElement` | 16 | 1 | Visual styles and control renderers (#763) | no `VisualStyleElement` in NativeForms |
 | `DragEventArgs.Message` | 15 | 1 | Drag and drop and the clipboard (#764) |  |
-| `Control.Parent (set)` | 14 | 4 | Control, form and layout members (#770) | an assignment: NativeForms has no setter |
 | `TextBoxBase.GetFirstCharIndexFromLine(int)` | 13 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `DragEventArgs.MessageReplacementToken` | 12 | 1 | Drag and drop and the clipboard (#764) |  |
 | `MessageBoxIcon.Exclamation` | 12 | 2 | Application, input and system services (#769) |  |
@@ -64,7 +63,7 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `ToolStripDropDown.Show(Point)` | 9 | 2 | ToolStrip, menus and their renderers (#761) | NativeForms has it with other parameters |
 | `VisualStyles.VisualStyleRenderer` | 9 | 1 | Visual styles and control renderers (#763) | no `VisualStyleRenderer` in NativeForms |
 | `BufferedGraphics.Render()` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | Every NativeForms surface is double-buffered already. |
-| `IDeviceContext` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
+| `IDeviceContext` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects. |
 | `Imaging.PixelFormat` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) | not in the GDI+ table |
 | `Imaging.PixelFormat.Format32bppArgb` | 8 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
 | `ImeMode` | 8 | 3 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) | no `ImeMode` in NativeForms |
@@ -93,16 +92,17 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `FlatButtonAppearance.MouseOverBackColor` | 5 | 2 | Remaining controls and types (#771) |  |
 | `InvalidateEventArgs` | 5 | 2 | Control, form and layout members (#770) | no `InvalidateEventArgs` in NativeForms |
 | `KeyPressEventArgs.KeyChar (set)` | 5 | 1 | Application, input and system services (#769) | an assignment: NativeForms has no setter |
+| `ToolStripItem.IsOnDropDown` | 5 | 2 | ToolStrip, menus and their renderers (#761) |  |
 
 ## Missing groups
 
 | Group | Issue | Types | Members | Uses |
 | --- | --- | ---: | ---: | ---: |
-| GDI+ drawing, imaging and fonts | #768 | 105 | 1,104 | 217 |
+| GDI+ drawing, imaging and fonts | #768 | 104 | 1,081 | 201 |
 | ToolStrip, menus and their renderers | #761 | 42 | 479 | 175 |
 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) | #766 | 15 | 108 | 130 |
-| Control, form and layout members | #770 | 45 | 346 | 106 |
 | Drag and drop and the clipboard | #764 | 13 | 96 | 94 |
+| Control, form and layout members | #770 | 45 | 344 | 92 |
 | Application, input and system services | #769 | 36 | 245 | 88 |
 | Visual styles and control renderers | #763 | 239 | 902 | 45 |
 | Remaining controls and types | #771 | 85 | 337 | 27 |
@@ -112,7 +112,7 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar) | #762 | 42 | 421 | 7 |
 | Printing | #767 | 21 | 202 | 6 |
 | Data binding | #716 | 11 | 67 | 3 |
-| Lists, trees and image lists | #765 | 32 | 119 | 2 |
+| Lists, trees and image lists | #765 | 30 | 102 | 2 |
 
 ## Out of scope
 
@@ -120,15 +120,19 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | --- | ---: | ---: | ---: |
 | design-time support of the Visual Studio designer; the NativeForms designer brings its own (docs/designer.md) | 23 | 134 | 58 |
 | ActiveX hosting through COM, Windows only; NativeForms hosts no ActiveX controls | 11 | 110 | 2 |
+| Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects | 0 | 34 | 20 |
 | Win32 interop structures for P/Invoke | 2 | 15 | 0 |
 | Win32 window class and style bits; each backend creates its own native widgets | 1 | 14 | 16 |
 | Win32 window subclassing; a NativeForms control has no window procedure of its own to replace | 1 | 13 | 16 |
-| Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON); each backend owns its native objects | 0 | 11 | 4 |
 | CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB | 0 | 9 | 0 |
 | binary serialization, obsolete in .NET (SYSLIB0051) | 0 | 7 | 0 |
+| the Win32 image list handle (HIMAGELIST); a NativeForms image list keeps its images and draws them through the backend | 0 | 3 | 0 |
+| copies the list's settings into its Win32 list-view window; a NativeForms list paints itself from its properties | 0 | 2 | 0 |
 | the Win32 tree item handle (HTREEITEM); a NativeForms tree paints its nodes itself and has none | 0 | 2 | 0 |
 | COM OLE initialization of the UI thread; no backend needs it | 0 | 1 | 0 |
 | a NativeForms image list has no stream object: the designer's `ImageStream` resource becomes the list's images | 0 | 1 | 0 |
+| the Win32 WM_COMMAND notification reflected to the list box; a NativeForms list box raises its events itself | 0 | 1 | 0 |
+| the Win32 custom-draw hook (NM_CUSTOMDRAW) for a node's colours and font; set the node's ForeColor, BackColor and NodeFont, or draw it in DrawNode | 0 | 1 | 0 |
 
 ## By type
 
@@ -142,9 +146,13 @@ used ones are named.
 
 mapped: → `Drawing.IImage`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (20):
+Missing (15):
 
-- `.ctor(Type, string)`, `.ctor(int, int, Graphics)` (1), `.ctor(int, int, PixelFormat)` (2), `.ctor(int, int, int, PixelFormat, nint)`, `ApplyEffect(Effect, Rectangle)`, `Clone(Rectangle, PixelFormat)`, `Clone(RectangleF, PixelFormat)`, `ConvertFormat(PixelFormat)`, `ConvertFormat(PixelFormat, DitherType, PaletteType, ColorPalette, float)`, `FromHicon(nint)`, `FromResource(nint, string)`, `GetHbitmap()`, `GetHbitmap(Color)`, `GetHicon()` (1), `LockBits(Rectangle, ImageLockMode, PixelFormat)` (6), `LockBits(Rectangle, ImageLockMode, PixelFormat, BitmapData)`, `MakeTransparent()`, `MakeTransparent(Color)`, `SetResolution(float, float)`, `UnlockBits(BitmapData)` (6): `Drawing.IImage` has no such member
+- `.ctor(Type, string)`, `.ctor(int, int, Graphics)` (1), `.ctor(int, int, PixelFormat)` (2), `.ctor(int, int, int, PixelFormat, nint)`, `ApplyEffect(Effect, Rectangle)`, `Clone(Rectangle, PixelFormat)`, `Clone(RectangleF, PixelFormat)`, `ConvertFormat(PixelFormat)`, `ConvertFormat(PixelFormat, DitherType, PaletteType, ColorPalette, float)`, `LockBits(Rectangle, ImageLockMode, PixelFormat)` (6), `LockBits(Rectangle, ImageLockMode, PixelFormat, BitmapData)`, `MakeTransparent()`, `MakeTransparent(Color)`, `SetResolution(float, float)`, `UnlockBits(BitmapData)` (6): `Drawing.IImage` has no such member
+
+Out of scope (5):
+
+- `FromHicon(nint)`, `FromResource(nint, string)`, `GetHbitmap()`, `GetHbitmap(Color)`, `GetHicon()` (1): Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
 Rewritten (8):
 
@@ -173,11 +181,11 @@ Missing (1): every member
 
 #### `Brush` (90)
 
-mapped: → `WinForms.Drawing.Brush`; missing ones: GDI+ drawing, imaging and fonts (#768)
+mapped: → `WinForms.Drawing.Brush`
 
-Missing (1):
+Out of scope (1):
 
-- `SetNativeBrush(nint)`: not in the GDI+ table
+- `SetNativeBrush(nint)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
 Mapped (4): `.ctor()`, `Clone()`, `Dispose()` (24), `Dispose(bool)`
 
@@ -247,7 +255,7 @@ mapped: → `Drawing.Font`
 
 Out of scope (11):
 
-- `FromHdc(nint)`, `FromHfont(nint)`, `FromLogFont(in LOGFONT)`, `FromLogFont(in LOGFONT, nint)`, `FromLogFont(object)` (1), `FromLogFont(object, nint)`, `ToHfont()` (2), `ToLogFont(object)` (1), `ToLogFont(object, Graphics)`, `ToLogFont(out LOGFONT)`, `ToLogFont(out LOGFONT, Graphics)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON); each backend owns its native objects
+- `FromHdc(nint)`, `FromHfont(nint)`, `FromLogFont(in LOGFONT)`, `FromLogFont(in LOGFONT, nint)`, `FromLogFont(object)` (1), `FromLogFont(object, nint)`, `ToHfont()` (2), `ToLogFont(object)` (1), `ToLogFont(object, Graphics)`, `ToLogFont(out LOGFONT)`, `ToLogFont(out LOGFONT, Graphics)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
 Rewritten (7):
 
@@ -297,19 +305,22 @@ Mapped (5): every member; used: `Bold` (603), `Italic` (18), `Regular` (519), `S
 
 mapped: → `WinForms.Drawing.Graphics`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (62):
+Missing (54):
 
-- `FromHdc(nint)`, `FromHdc(nint, nint)`: A device context has no counterpart; paint in a Paint handler.
 - `FromHwnd(nint)` (11): A window handle has no counterpart; paint in a Paint handler.
 - `TransformPoints(CoordinateSpace, CoordinateSpace, params PointF[])`, `TransformPoints(CoordinateSpace, CoordinateSpace, params Point[])`, `TransformPoints(CoordinateSpace, CoordinateSpace, params ReadOnlySpan<Point>)`, `TransformPoints(CoordinateSpace, CoordinateSpace, params ReadOnlySpan<PointF>)`: Coordinate spaces have no counterpart.
 - `PageScale`: Drawing is in pixels; a page scale has no counterpart.
 - `DrawCachedBitmap(CachedBitmap, int, int)`: No cached device bitmaps.
-- `GetContextInfo()`, `GetContextInfo(out PointF)`, `GetContextInfo(out PointF, out Region)`, `GetHdc()` (3), `ReleaseHdc()`, `ReleaseHdc(nint)` (3): No device context.
+- `GetContextInfo()`, `GetContextInfo(out PointF)`, `GetContextInfo(out PointF, out Region)`: No device context.
 - `AddMetafileComment(byte[])`, `EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`, `EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc)`, `EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint)`, `EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes)`: No metafiles.
 - `GetHalftonePalette()`: No palettes.
 - `CopyFromScreen(Point, Point, Size)`, `CopyFromScreen(Point, Point, Size, CopyPixelOperation)`, `CopyFromScreen(int, int, int, int, Size)` (1), `CopyFromScreen(int, int, int, int, Size, CopyPixelOperation)`: No screen capture.
 - `TransformElements`: Use Transform.
-- `FromHdcInternal(nint)`, `FromHwndInternal(nint)`, `MeasureStringInternal(ReadOnlySpan<char>, Font, RectangleF, StringFormat, out int, out int)`, `ReleaseHdcInternal(nint)`: not in the GDI+ table
+- `MeasureStringInternal(ReadOnlySpan<char>, Font, RectangleF, StringFormat, out int, out int)`: not in the GDI+ table
+
+Out of scope (8):
+
+- `FromHdc(nint)`, `FromHdc(nint, nint)`, `FromHdcInternal(nint)`, `FromHwndInternal(nint)`, `GetHdc()` (3), `ReleaseHdc()`, `ReleaseHdc(nint)` (3), `ReleaseHdcInternal(nint)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
 Mapped (235): `BeginContainer()`, `BeginContainer(Rectangle, Rectangle, GraphicsUnit)`, `BeginContainer(RectangleF, RectangleF, GraphicsUnit)`, `Clear(Color)` (22), `Clip` (1), `ClipBounds` (2), `CompositingMode`, `CompositingQuality`, `Dispose()` (8), `DpiX` (13), `DpiY` (6), `DrawArc(Pen, Rectangle, float, float)` (2), `DrawArc(Pen, RectangleF, float, float)` (1), `DrawArc(Pen, float, float, float, float, float, float)`, `DrawArc(Pen, int, int, int, int, int, int)`, `DrawBezier(Pen, Point, Point, Point, Point)`, `DrawBezier(Pen, PointF, PointF, PointF, PointF)`, `DrawBezier(Pen, float, float, float, float, float, float, float, float)`, `DrawBeziers(Pen, params PointF[])`, `DrawBeziers(Pen, params Point[])`, `DrawBeziers(Pen, params ReadOnlySpan<Point>)`, `DrawBeziers(Pen, params ReadOnlySpan<PointF>)`, `DrawClosedCurve(Pen, PointF[], float, FillMode)`, `DrawClosedCurve(Pen, Point[], float, FillMode)`, `DrawClosedCurve(Pen, ReadOnlySpan<Point>, float, FillMode)`, `DrawClosedCurve(Pen, ReadOnlySpan<PointF>, float, FillMode)`, `DrawClosedCurve(Pen, params PointF[])`, `DrawClosedCurve(Pen, params Point[])`, `DrawClosedCurve(Pen, params ReadOnlySpan<Point>)`, `DrawClosedCurve(Pen, params ReadOnlySpan<PointF>)`, `DrawCurve(Pen, PointF[], float)`, `DrawCurve(Pen, PointF[], int, int)`, `DrawCurve(Pen, PointF[], int, int, float)`, `DrawCurve(Pen, Point[], float)`, `DrawCurve(Pen, Point[], int, int, float)`, `DrawCurve(Pen, ReadOnlySpan<Point>, float)`, `DrawCurve(Pen, ReadOnlySpan<Point>, int, int, float)`, `DrawCurve(Pen, ReadOnlySpan<PointF>, float)`, `DrawCurve(Pen, ReadOnlySpan<PointF>, int, int)`, `DrawCurve(Pen, ReadOnlySpan<PointF>, int, int, float)`, `DrawCurve(Pen, params PointF[])`, `DrawCurve(Pen, params Point[])` (2), `DrawCurve(Pen, params ReadOnlySpan<Point>)`, `DrawCurve(Pen, params ReadOnlySpan<PointF>)`, `DrawEllipse(Pen, Rectangle)` (2), `DrawEllipse(Pen, RectangleF)`, `DrawEllipse(Pen, float, float, float, float)`, `DrawEllipse(Pen, int, int, int, int)` (1), `DrawIcon(Icon, Rectangle)` (14), `DrawIcon(Icon, int, int)`, `DrawIconUnstretched(Icon, Rectangle)`, `DrawImage(Image, Effect)`, `DrawImage(Image, Effect, RectangleF, Matrix, GraphicsUnit, ImageAttributes)`, `DrawImage(Image, Point)` (1), `DrawImage(Image, PointF)`, `DrawImage(Image, PointF[])`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit)`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit, ImageAttributes)`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, PointF[], RectangleF, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, int)`, `DrawImage(Image, Point[])` (2), `DrawImage(Image, Point[], Rectangle, GraphicsUnit)` (1), `DrawImage(Image, Point[], Rectangle, GraphicsUnit, ImageAttributes)` (2), `DrawImage(Image, Point[], Rectangle, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, Point[], Rectangle, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, int)`, `DrawImage(Image, Rectangle)` (6), `DrawImage(Image, Rectangle, Rectangle, GraphicsUnit)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit, ImageAttributes)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, Rectangle, float, float, float, float, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, nint)`, `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit)`, `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes)` (18), `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort)`, `DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes, Graphics.DrawImageAbort, nint)`, `DrawImage(Image, RectangleF)` (1), `DrawImage(Image, RectangleF, RectangleF, GraphicsUnit)`, `DrawImage(Image, float, float)`, `DrawImage(Image, float, float, RectangleF, GraphicsUnit)`, `DrawImage(Image, float, float, float, float)`, `DrawImage(Image, int, int)` (6), `DrawImage(Image, int, int, Rectangle, GraphicsUnit)`, `DrawImage(Image, int, int, int, int)`, `DrawImageUnscaled(Image, Point)` (9), `DrawImageUnscaled(Image, Rectangle)`, `DrawImageUnscaled(Image, int, int)` (21), `DrawImageUnscaled(Image, int, int, int, int)`, `DrawImageUnscaledAndClipped(Image, Rectangle)` (1), `DrawLine(Pen, Point, Point)` (23), `DrawLine(Pen, PointF, PointF)` (16), `DrawLine(Pen, float, float, float, float)` (2), `DrawLine(Pen, int, int, int, int)` (100), `DrawLines(Pen, params PointF[])` (14), `DrawLines(Pen, params Point[])` (9), `DrawLines(Pen, params ReadOnlySpan<Point>)`, `DrawLines(Pen, params ReadOnlySpan<PointF>)`, `DrawPath(Pen, GraphicsPath)` (16), `DrawPie(Pen, Rectangle, float, float)`, `DrawPie(Pen, RectangleF, float, float)`, `DrawPie(Pen, float, float, float, float, float, float)`, `DrawPie(Pen, int, int, int, int, int, int)`, `DrawPolygon(Pen, params PointF[])` (2), `DrawPolygon(Pen, params Point[])`, `DrawPolygon(Pen, params ReadOnlySpan<Point>)`, `DrawPolygon(Pen, params ReadOnlySpan<PointF>)`, `DrawRectangle(Pen, Rectangle)` (38), `DrawRectangle(Pen, RectangleF)`, `DrawRectangle(Pen, float, float, float, float)` (1), `DrawRectangle(Pen, int, int, int, int)` (9), `DrawRectangles(Pen, params ReadOnlySpan<Rectangle>)`, `DrawRectangles(Pen, params ReadOnlySpan<RectangleF>)`, `DrawRectangles(Pen, params RectangleF[])`, `DrawRectangles(Pen, params Rectangle[])`, `DrawRoundedRectangle(Pen, Rectangle, Size)`, `DrawRoundedRectangle(Pen, RectangleF, SizeF)`, `DrawString(ReadOnlySpan<char>, Font, Brush, PointF)`, `DrawString(ReadOnlySpan<char>, Font, Brush, PointF, StringFormat)`, `DrawString(ReadOnlySpan<char>, Font, Brush, RectangleF)`, `DrawString(ReadOnlySpan<char>, Font, Brush, RectangleF, StringFormat)`, `DrawString(ReadOnlySpan<char>, Font, Brush, float, float)`, `DrawString(ReadOnlySpan<char>, Font, Brush, float, float, StringFormat)`, `DrawString(string, Font, Brush, PointF)` (24), `DrawString(string, Font, Brush, PointF, StringFormat)`, `DrawString(string, Font, Brush, RectangleF)` (3), `DrawString(string, Font, Brush, RectangleF, StringFormat)` (42), `DrawString(string, Font, Brush, float, float)` (8), `DrawString(string, Font, Brush, float, float, StringFormat)` (4), `EndContainer(GraphicsContainer)`, `ExcludeClip(Rectangle)`, `ExcludeClip(Region)`, `FillClosedCurve(Brush, PointF[], FillMode)`, `FillClosedCurve(Brush, PointF[], FillMode, float)`, `FillClosedCurve(Brush, Point[], FillMode)`, `FillClosedCurve(Brush, Point[], FillMode, float)`, `FillClosedCurve(Brush, ReadOnlySpan<Point>, FillMode)`, `FillClosedCurve(Brush, ReadOnlySpan<Point>, FillMode, float)`, `FillClosedCurve(Brush, ReadOnlySpan<PointF>, FillMode)`, `FillClosedCurve(Brush, ReadOnlySpan<PointF>, FillMode, float)`, `FillClosedCurve(Brush, params PointF[])`, `FillClosedCurve(Brush, params Point[])`, `FillClosedCurve(Brush, params ReadOnlySpan<Point>)`, `FillClosedCurve(Brush, params ReadOnlySpan<PointF>)`, `FillEllipse(Brush, Rectangle)` (7), `FillEllipse(Brush, RectangleF)` (1), `FillEllipse(Brush, float, float, float, float)`, `FillEllipse(Brush, int, int, int, int)` (4), `FillPath(Brush, GraphicsPath)` (28), `FillPie(Brush, Rectangle, float, float)`, `FillPie(Brush, RectangleF, float, float)`, `FillPie(Brush, float, float, float, float, float, float)`, `FillPie(Brush, int, int, int, int, int, int)`, `FillPolygon(Brush, PointF[], FillMode)` (1), `FillPolygon(Brush, Point[])` (1), `FillPolygon(Brush, Point[], FillMode)`, `FillPolygon(Brush, ReadOnlySpan<Point>, FillMode)`, `FillPolygon(Brush, ReadOnlySpan<PointF>, FillMode)`, `FillPolygon(Brush, params PointF[])` (5), `FillPolygon(Brush, params ReadOnlySpan<Point>)`, `FillPolygon(Brush, params ReadOnlySpan<PointF>)`, `FillRectangle(Brush, Rectangle)` (127), `FillRectangle(Brush, RectangleF)` (7), `FillRectangle(Brush, float, float, float, float)`, `FillRectangle(Brush, int, int, int, int)` (33), `FillRectangles(Brush, params ReadOnlySpan<Rectangle>)`, `FillRectangles(Brush, params ReadOnlySpan<RectangleF>)`, `FillRectangles(Brush, params RectangleF[])`, `FillRectangles(Brush, params Rectangle[])` (4), `FillRegion(Brush, Region)`, `FillRoundedRectangle(Brush, Rectangle, Size)`, `FillRoundedRectangle(Brush, RectangleF, SizeF)`, `Flush()` (1), `Flush(FlushIntention)`, `FromImage(Image)` (25), `GetNearestColor(Color)`, `InterpolationMode`, `IntersectClip(Rectangle)`, `IntersectClip(RectangleF)`, `IntersectClip(Region)`, `IsClipEmpty`, `IsVisible(Point)`, `IsVisible(PointF)`, `IsVisible(Rectangle)`, `IsVisible(RectangleF)`, `IsVisible(float, float)`, `IsVisible(float, float, float, float)`, `IsVisible(int, int)`, `IsVisible(int, int, int, int)`, `IsVisibleClipEmpty`, `MeasureCharacterRanges(ReadOnlySpan<char>, Font, RectangleF, StringFormat)`, `MeasureCharacterRanges(string, Font, RectangleF, StringFormat)`, `MeasureString(ReadOnlySpan<char>, Font)`, `MeasureString(ReadOnlySpan<char>, Font, PointF, StringFormat)`, `MeasureString(ReadOnlySpan<char>, Font, SizeF)`, `MeasureString(ReadOnlySpan<char>, Font, SizeF, StringFormat)`, `MeasureString(ReadOnlySpan<char>, Font, SizeF, StringFormat, out int, out int)`, `MeasureString(ReadOnlySpan<char>, Font, int)`, `MeasureString(ReadOnlySpan<char>, Font, int, StringFormat)`, `MeasureString(string, Font)` (32), `MeasureString(string, Font, PointF, StringFormat)`, `MeasureString(string, Font, SizeF)` (1), `MeasureString(string, Font, SizeF, StringFormat)`, `MeasureString(string, Font, SizeF, StringFormat, out int, out int)` (2), `MeasureString(string, Font, int)`, `MeasureString(string, Font, int, StringFormat)`, `MultiplyTransform(Matrix)` (6), `MultiplyTransform(Matrix, MatrixOrder)`, `PageUnit` (6), `PixelOffsetMode`, `RenderingOrigin`, `ResetClip()` (1), `ResetTransform()` (9), `Restore(GraphicsState)` (3), `RotateTransform(float)` (5), `RotateTransform(float, MatrixOrder)`, `Save()` (3), `ScaleTransform(float, float)` (5), `ScaleTransform(float, float, MatrixOrder)`, `SetClip(Graphics)`, `SetClip(Graphics, CombineMode)`, `SetClip(GraphicsPath)`, `SetClip(GraphicsPath, CombineMode)`, `SetClip(Rectangle)` (14), `SetClip(Rectangle, CombineMode)`, `SetClip(RectangleF)`, `SetClip(RectangleF, CombineMode)`, `SetClip(Region, CombineMode)`, `SmoothingMode` (42), `TextContrast`, `TextRenderingHint` (15), `Transform` (25), `TranslateClip(float, float)`, `TranslateClip(int, int)`, `TranslateTransform(float, float)` (5), `TranslateTransform(float, float, MatrixOrder)`, `VisibleClipBounds` (2)
 
@@ -329,17 +340,23 @@ Mapped (7): every member; used: `Inch` (6), `Millimeter` (1), `Pixel` (24), `Poi
 
 #### `IDeviceContext` (8)
 
-missing: not in the GDI+ table; missing ones: GDI+ drawing, imaging and fonts (#768)
+missing: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (2): every member; used: `GetHdc()` (2), `ReleaseHdc()` (2)
+Out of scope (2):
+
+- `GetHdc()` (2), `ReleaseHdc()` (2): Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
 #### `Icon` (55)
 
 mapped: → `Drawing.IImage`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (16):
+Missing (14):
 
-- `.ctor(Icon, Size)`, `.ctor(Icon, int, int)` (2), `.ctor(Stream)` (1), `.ctor(Stream, Size)`, `.ctor(Stream, int, int)`, `.ctor(Type, string)`, `.ctor(string)` (2), `.ctor(string, Size)`, `.ctor(string, int, int)`, `ExtractIcon(string, int, bool)`, `ExtractIcon(string, int, int)` (1), `FromHandle(nint)` (2), `Handle` (3), `Save(Stream)`, `Size`, `ToBitmap()` (9): `Drawing.IImage` has no such member
+- `.ctor(Icon, Size)`, `.ctor(Icon, int, int)` (2), `.ctor(Stream)` (1), `.ctor(Stream, Size)`, `.ctor(Stream, int, int)`, `.ctor(Type, string)`, `.ctor(string)` (2), `.ctor(string, Size)`, `.ctor(string, int, int)`, `ExtractIcon(string, int, bool)`, `ExtractIcon(string, int, int)` (1), `Save(Stream)`, `Size`, `ToBitmap()` (9): `Drawing.IImage` has no such member
+
+Out of scope (2):
+
+- `FromHandle(nint)` (2), `Handle` (3): Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
 Mapped (5): `Clone()` (1), `Dispose()`, `ExtractAssociatedIcon(string)` (2), `Height`, `Width`
 
@@ -353,9 +370,13 @@ Missing (1): every member
 
 mapped: → `Drawing.IImage`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (35):
+Missing (33):
 
-- `Dispose(bool)`, `Flags`, `FrameDimensionsList`, `FromHbitmap(nint)`, `FromHbitmap(nint, nint)`, `GetBounds(ref GraphicsUnit)`, `GetEncoderParameterList(Guid)`, `GetFrameCount(FrameDimension)`, `GetPixelFormatSize(PixelFormat)`, `GetPropertyItem(int)`, `GetThumbnailImage(int, int, Image.GetThumbnailImageAbort, nint)`, `HorizontalResolution`, `IsAlphaPixelFormat(PixelFormat)`, `IsCanonicalPixelFormat(PixelFormat)`, `IsExtendedPixelFormat(PixelFormat)`, `Palette`, `PhysicalDimension`, `PixelFormat`, `PropertyIdList`, `PropertyItems`, `RawFormat`, `RemovePropertyItem(int)`, `RotateFlip(RotateFlipType)` (4), `Save(Stream, ImageCodecInfo, EncoderParameters)`, `Save(Stream, ImageFormat)`, `Save(string)` (1), `Save(string, ImageCodecInfo, EncoderParameters)`, `Save(string, ImageFormat)` (3), `SaveAdd(EncoderParameters)`, `SaveAdd(Image, EncoderParameters)`, `SelectActiveFrame(FrameDimension, int)`, `SetPropertyItem(PropertyItem)`, `Size` (6), `Tag`, `VerticalResolution`: `Drawing.IImage` has no such member
+- `Dispose(bool)`, `Flags`, `FrameDimensionsList`, `GetBounds(ref GraphicsUnit)`, `GetEncoderParameterList(Guid)`, `GetFrameCount(FrameDimension)`, `GetPixelFormatSize(PixelFormat)`, `GetPropertyItem(int)`, `GetThumbnailImage(int, int, Image.GetThumbnailImageAbort, nint)`, `HorizontalResolution`, `IsAlphaPixelFormat(PixelFormat)`, `IsCanonicalPixelFormat(PixelFormat)`, `IsExtendedPixelFormat(PixelFormat)`, `Palette`, `PhysicalDimension`, `PixelFormat`, `PropertyIdList`, `PropertyItems`, `RawFormat`, `RemovePropertyItem(int)`, `RotateFlip(RotateFlipType)` (4), `Save(Stream, ImageCodecInfo, EncoderParameters)`, `Save(Stream, ImageFormat)`, `Save(string)` (1), `Save(string, ImageCodecInfo, EncoderParameters)`, `Save(string, ImageFormat)` (3), `SaveAdd(EncoderParameters)`, `SaveAdd(Image, EncoderParameters)`, `SelectActiveFrame(FrameDimension, int)`, `SetPropertyItem(PropertyItem)`, `Size` (6), `Tag`, `VerticalResolution`: `Drawing.IImage` has no such member
+
+Out of scope (2):
+
+- `FromHbitmap(nint)`, `FromHbitmap(nint, nint)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
 Mapped (9): `Clone()` (30), `Dispose()` (21), `FromFile(string)` (22), `FromFile(string, bool)`, `FromStream(Stream)`, `FromStream(Stream, bool)`, `FromStream(Stream, bool, bool)`, `Height` (88), `Width` (119)
 
@@ -436,12 +457,16 @@ Mapped (35): every member; used: `.ctor(PointF, SizeF)` (8), `.ctor(float, float
 
 mapped: → `WinForms.Drawing.Region`; missing ones: GDI+ drawing, imaging and fonts (#768)
 
-Missing (19):
+Missing (16):
 
-- `FromHrgn(nint)`, `GetHrgn(Graphics)`, `GetRegionData()`, `GetRegionScans(Matrix)`, `ReleaseHrgn(nint)`: No native regions.
+- `GetRegionData()`, `GetRegionScans(Matrix)`: No native regions.
 - `Complement(GraphicsPath)`, `Complement(Rectangle)`, `Complement(RectangleF)`, `Complement(Region)`, `Exclude(GraphicsPath)`, `Exclude(Rectangle)` (1), `Exclude(RectangleF)`, `Exclude(Region)`, `Xor(GraphicsPath)`, `Xor(Rectangle)`, `Xor(RectangleF)`, `Xor(Region)`: The region is a rectangle.
 - `Transform(Matrix)`: Use Translate.
 - `Equals(Region, Graphics)`: not in the GDI+ table
+
+Out of scope (3):
+
+- `FromHrgn(nint)`, `GetHrgn(Graphics)`, `ReleaseHrgn(nint)`: Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects
 
 Mapped (37): `.ctor()`, `.ctor(GraphicsPath)` (6), `.ctor(Rectangle)` (8), `.ctor(RectangleF)`, `.ctor(RegionData)`, `Clone()`, `Dispose()` (7), `GetBounds(Graphics)`, `Intersect(GraphicsPath)`, `Intersect(Rectangle)`, `Intersect(RectangleF)`, `Intersect(Region)`, `IsEmpty(Graphics)`, `IsInfinite(Graphics)`, `IsVisible(Point)`, `IsVisible(Point, Graphics)`, `IsVisible(PointF)`, `IsVisible(PointF, Graphics)`, `IsVisible(Rectangle)`, `IsVisible(Rectangle, Graphics)`, `IsVisible(RectangleF)`, `IsVisible(RectangleF, Graphics)`, `IsVisible(float, float)`, `IsVisible(float, float, Graphics)`, `IsVisible(float, float, float, float)`, `IsVisible(float, float, float, float, Graphics)`, `IsVisible(int, int, Graphics)`, `IsVisible(int, int, int, int)`, `IsVisible(int, int, int, int, Graphics)`, `MakeEmpty()`, `MakeInfinite()`, `Translate(float, float)`, `Translate(int, int)`, `Union(GraphicsPath)` (1), `Union(Rectangle)` (5), `Union(RectangleF)`, `Union(Region)`
 
@@ -2277,7 +2302,7 @@ Mapped (1): `.ctor()` (7)
 
 mapped: → `Control`; missing ones: Control, form and layout members (#770)
 
-Missing (125):
+Missing (124):
 
 - `AccessibilityNotifyClients(AccessibleEvents, int)`, `AccessibilityNotifyClients(AccessibleEvents, int, int)`, `AccessibleDefaultActionDescription`, `CanEnableIme`, `CanSelect`, `CheckForIllegalCrossThreadCalls` (2), `CompanyName`, `ContextMenuChanged` (2), `CreateControl()`, `DefaultBackColor`, `DefaultCursor`, `DefaultForeColor`, `DefaultImeMode`, `DefaultMargin`, `DefaultMaximumSize`, `DefaultMinimumSize`, `DefaultPadding`, `DeviceDpi` (6), `DoDragDropAsJson<T>(T, DragDropEffects)`, `DoDragDropAsJson<T>(T, DragDropEffects, Bitmap, Point, bool)`, `DrawToBitmap(Bitmap, Rectangle)`, `FontHeight` (1), `GetAccessibilityObjectById(int)`, `GetContainerControl()`, `GetNextControl(Control, bool)`, `GetScaledBounds(Rectangle, SizeF, BoundsSpecified)`, `GetTopLevel()`, `ImeModeBase`, `ImeModeChanged` (2), `InitLayout()`, `Invalidated` (2), `InvokeGotFocus(Control, EventArgs)`, `InvokeLostFocus(Control, EventArgs)`, `InvokeOnClick(Control, EventArgs)`, `InvokePaint(Control, PaintEventArgs)`, `InvokePaintBackground(Control, PaintEventArgs)`, `IsAccessible`, `IsAncestorSiteInDesignMode`, `IsInputChar(char)`, `IsKeyLocked(Keys)`, `IsMirrored`, `IsMnemonic(char, string)`, `LayoutEngine`, `LogicalToDeviceUnits(Size)`, `LogicalToDeviceUnits(int)`, `NotifyInvalidate(Rectangle)`, `OnContextMenuChanged(EventArgs)`, `OnImeModeChanged(EventArgs)`, `OnInvalidated(InvalidateEventArgs)` (2), `OnParentBackColorChanged(EventArgs)`, `OnParentBackgroundImageChanged(EventArgs)`, `OnParentBindingContextChanged(EventArgs)`, `OnParentCursorChanged(EventArgs)`, `OnParentDataContextChanged(EventArgs)`, `OnParentEnabledChanged(EventArgs)`, `OnParentFontChanged(EventArgs)`, `OnParentForeColorChanged(EventArgs)`, `OnParentRightToLeftChanged(EventArgs)`, `OnParentVisibleChanged(EventArgs)`, `OnPrint(PaintEventArgs)`, `OnRegionChanged(EventArgs)`, `OnStyleChanged(EventArgs)`, `PreProcessControlMessage(ref Message)`, `PreProcessMessage(ref Message)`, `ProcessDialogChar(char)`, `ProcessKeyEventArgs(ref Message)`, `ProcessKeyMessage(ref Message)` (2), `ProcessMnemonic(char)` (3), `ProductName`, `ProductVersion`, `PropagatingImeMode`, `RaiseDragEvent(object, DragEventArgs)`, `RaiseKeyEvent(object, KeyEventArgs)`, `RaiseMouseEvent(object, MouseEventArgs)`, `RaisePaintEvent(object, PaintEventArgs)`, `RecreateHandle()`, `RecreatingHandle`, `ReflectMessage(nint, ref Message)`, `RenderRightToLeft`, `RescaleConstantsForDpi(int, int)`, `ResetBindings()`, `ResetImeMode()`, `ResetMouseEventArgs()` (3), `ResetRightToLeft()`, `ResetText()`, `RtlTranslateAlignment(ContentAlignment)`, `RtlTranslateAlignment(HorizontalAlignment)`, `RtlTranslateAlignment(LeftRightAlignment)`, `RtlTranslateContent(ContentAlignment)`, `RtlTranslateHorizontal(HorizontalAlignment)`, `RtlTranslateLeftRight(LeftRightAlignment)`, `ScaleBitmapLogicalToDevice(ref Bitmap)`, `ScaleChildren`, `ScaleCore(float, float)`, `SetBounds(int, int, int, int)`, `SetBounds(int, int, int, int, BoundsSpecified)`, `SetBoundsCore(int, int, int, int, BoundsSpecified)` (4), `SetClientSizeCore(int, int)`, `SetTopLevel(bool)`, `SetVisibleCore(bool)`, `SizeFromClientSize(Size)`, `TopLevelControl`, `UpdateBounds()`, `UpdateBounds(int, int, int, int)`, `UpdateBounds(int, int, int, int, int, int)`, `UpdateZOrder()`, `WindowTarget`
 - `OnNotifyMessage(Message)`: NativeForms controls have no window messages.
@@ -2288,7 +2313,6 @@ Missing (125):
 - `ProcessKeyPreview(ref Message)`: NativeForms has no message-based key preprocessing; handle KeyDown (with KeyPreview on the form).
 - `.ctor()`, `.ctor(Control, string)`, `.ctor(Control, string, int, int, int, int)`, `.ctor(string)`, `.ctor(string, int, int, int, int)`: NativeForms' constructors are protected
 - `CreateHandle()`, `DestroyHandle()`: The toolkit creates and destroys the native peer; use OnHandleCreated and OnHandleDestroyed.
-- `Parent (set)` (14): an assignment: NativeForms has no setter
 
 Out of scope (1):
 
@@ -4467,9 +4491,13 @@ Mapped (5): every member; used: `Center` (2), `Zoom` (1)
 
 mapped: → `ImageList`; missing ones: Lists, trees and image lists (#765)
 
-Missing (6):
+Missing (3):
 
-- `Draw(Graphics, Point, int)`, `Draw(Graphics, int, int, int)`, `Draw(Graphics, int, int, int, int, int)`, `Handle`, `HandleCreated`, `RecreateHandle`
+- `Draw(Graphics, Point, int)`, `Draw(Graphics, int, int, int)`, `Draw(Graphics, int, int, int, int, int)`
+
+Out of scope (3):
+
+- `Handle`, `HandleCreated`, `RecreateHandle`: the Win32 image list handle (HIMAGELIST); a NativeForms image list keeps its images and draws them through the backend
 
 Rewritten (1):
 
@@ -4816,10 +4844,14 @@ Missing (8): every member
 
 mapped: → `ListBox`; missing ones: Lists, trees and image lists (#765)
 
-Missing (9):
+Missing (8):
 
-- `AddItemsCore(object[])`, `CreateItemCollection()`, `CustomTabOffsets`, `DefaultItemHeight`, `PreferredHeight`, `Sort()`, `UseCustomTabOffsets`, `WmReflectCommand(ref Message)`
+- `AddItemsCore(object[])`, `CreateItemCollection()`, `CustomTabOffsets`, `DefaultItemHeight`, `PreferredHeight`, `Sort()`, `UseCustomTabOffsets`
 - `IndexFromPoint(Point)`: NativeForms has it with other parameters
+
+Out of scope (1):
+
+- `WmReflectCommand(ref Message)`: the Win32 WM_COMMAND notification reflected to the list box; a NativeForms list box raises its events itself
 
 Mapped (44): `.ctor()` (12), `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BeginUpdate()` (3), `BorderStyle`, `ClearSelected()`, `Click` (3), `ColumnWidth`, `DrawItem` (2), `DrawMode` (3), `EndUpdate()` (3), `FindString(string)` (2), `FindString(string, int)`, `FindStringExact(string)`, `FindStringExact(string, int)`, `GetItemHeight(int)`, `GetItemRectangle(int)`, `GetSelected(int)`, `HorizontalExtent`, `HorizontalScrollbar` (1), `IndexFromPoint(int, int)`, `IntegralHeight` (2), `ItemHeight` (5), `Items` (21), `MeasureItem` (1), `MouseClick`, `MultiColumn` (2), `NoMatches` (2), `OnDrawItem(DrawItemEventArgs)`, `OnMeasureItem(MeasureItemEventArgs)`, `Padding`, `PaddingChanged`, `Paint`, `ScrollAlwaysVisible`, `SelectedIndexChanged` (7), `SelectedIndices`, `SelectedItem` (11), `SelectedItems`, `SelectionMode` (1), `SetSelected(int, bool)`, `Sorted`, `TextChanged`, `TopIndex` (2), `UseTabStops`
 
@@ -4895,10 +4927,14 @@ mapped: → `System.EventHandler<ListControlConvertEventArgs>`
 
 mapped: → `ListView`; missing ones: Lists, trees and image lists (#765)
 
-Missing (11):
+Missing (9):
 
-- `FindNearestItem(SearchDirectionHint, Point)`, `FindNearestItem(SearchDirectionHint, int, int)`, `HitTest(Point)`, `HitTest(int, int)`, `InsertionMark` (1), `ListViewItemSorter`, `RealizeProperties()`, `RedrawItems(int, int, bool)`, `UpdateExtendedStyles()`
+- `FindNearestItem(SearchDirectionHint, Point)`, `FindNearestItem(SearchDirectionHint, int, int)`, `HitTest(Point)`, `HitTest(int, int)`, `InsertionMark` (1), `ListViewItemSorter`, `RedrawItems(int, int, bool)`
 - `ArrangeIcons(ListViewAlignment)`, `GetItemRect(int, ItemBoundsPortion)`: NativeForms has it with other parameters
+
+Out of scope (2):
+
+- `RealizeProperties()`, `UpdateExtendedStyles()`: copies the list's settings into its Win32 list-view window; a NativeForms list paints itself from its properties
 
 Rewritten (2):
 
@@ -4955,14 +4991,9 @@ Mapped (4): every member
 
 #### `ListViewGroup` (5)
 
-mapped: → `ListViewGroup`; missing ones: Lists, trees and image lists (#765)
+mapped: → `ListViewGroup`
 
-Missing (7):
-
-- `FooterAlignment`, `HeaderAlignment`, `Items`, `ListView`, `Name`
-- `.ctor(string, HorizontalAlignment)`, `.ctor(string, string)`: NativeForms' constructors take other arguments
-
-Mapped (10): `.ctor()` (3), `.ctor(string)`, `CollapsedState` (2), `Footer`, `Header` (3), `Subtitle` (1), `Tag`, `TaskLink` (2), `TitleImageIndex`, `TitleImageKey`
+Mapped (17): every member; used: `.ctor()` (3), `CollapsedState` (2), `Header` (3), `Subtitle` (1), `TaskLink` (2)
 
 #### `ListViewGroupCollapsedState` (2)
 
@@ -6084,10 +6115,9 @@ mapped: → `System.EventHandler<SplitterEventArgs>`
 
 mapped: → `Panel`; missing ones: Control, form and layout members (#770)
 
-Missing (2):
+Missing (1):
 
 - `.ctor(SplitContainer)`: NativeForms' constructors take other arguments
-- `Parent (set)`: an assignment: NativeForms has no setter
 
 Mapped (22): `Anchor`, `AutoSize`, `AutoSizeChanged`, `BorderStyle`, `Dock`, `DockChanged`, `DockPadding`, `Height`, `Location`, `LocationChanged`, `MaximumSize`, `MinimumSize`, `Name`, `Parent`, `Size`, `TabIndex`, `TabIndexChanged`, `TabStop`, `TabStopChanged`, `Visible`, `VisibleChanged`, `Width` (1)
 
@@ -7373,13 +7403,13 @@ Mapped (9): every member
 
 #### `TreeView` (14)
 
-mapped: → `TreeView`; missing ones: Lists, trees and image lists (#765)
+mapped: → `TreeView`
 
-Missing (4):
+Out of scope (1):
 
-- `GetItemRenderStyles(TreeNode, int)`, `Sort()`, `Sorted`, `TreeViewNodeSorter`
+- `GetItemRenderStyles(TreeNode, int)`: the Win32 custom-draw hook (NM_CUSTOMDRAW) for a node's colours and font; set the node's ForeColor, BackColor and NodeFont, or draw it in DrawNode
 
-Mapped (75): `.ctor()` (6), `AfterCheck` (1), `AfterCollapse` (2), `AfterExpand` (2), `AfterLabelEdit`, `AfterSelect` (2), `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BeforeCheck`, `BeforeCollapse`, `BeforeExpand`, `BeforeLabelEdit`, `BeforeSelect`, `BeginUpdate()` (2), `BorderStyle` (2), `CheckBoxes` (2), `CollapseAll()`, `DrawMode`, `DrawNode`, `EndUpdate()` (2), `ExpandAll()` (1), `FullRowSelect`, `GetNodeAt(Point)`, `GetNodeAt(int, int)`, `GetNodeCount(bool)`, `HideSelection` (3), `HitTest(Point)`, `HitTest(int, int)`, `HotTracking` (2), `ImageIndex` (3), `ImageKey`, `ImageList` (4), `Indent` (3), `ItemDrag`, `ItemHeight`, `LabelEdit`, `LineColor`, `NodeMouseClick`, `NodeMouseDoubleClick`, `NodeMouseHover`, `Nodes` (23), `OnAfterCheck(TreeViewEventArgs)`, `OnAfterCollapse(TreeViewEventArgs)`, `OnAfterExpand(TreeViewEventArgs)`, `OnAfterLabelEdit(NodeLabelEditEventArgs)`, `OnAfterSelect(TreeViewEventArgs)`, `OnBeforeCheck(TreeViewCancelEventArgs)`, `OnBeforeCollapse(TreeViewCancelEventArgs)`, `OnBeforeExpand(TreeViewCancelEventArgs)`, `OnBeforeLabelEdit(NodeLabelEditEventArgs)`, `OnBeforeSelect(TreeViewCancelEventArgs)`, `OnDrawNode(DrawTreeNodeEventArgs)`, `OnItemDrag(ItemDragEventArgs)`, `OnNodeMouseClick(TreeNodeMouseClickEventArgs)`, `OnNodeMouseDoubleClick(TreeNodeMouseClickEventArgs)`, `OnNodeMouseHover(TreeNodeMouseHoverEventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)`, `Padding`, `PaddingChanged`, `Paint`, `PathSeparator`, `RightToLeftLayout` (1), `RightToLeftLayoutChanged`, `Scrollable`, `SelectedImageIndex` (3), `SelectedImageKey`, `SelectedNode` (18), `ShowLines` (3), `ShowNodeToolTips` (1), `ShowPlusMinus` (1), `ShowRootLines` (1), `StateImageList`, `TextChanged`, `TopNode`, `VisibleCount`
+Mapped (78): `.ctor()` (6), `AfterCheck` (1), `AfterCollapse` (2), `AfterExpand` (2), `AfterLabelEdit`, `AfterSelect` (2), `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BeforeCheck`, `BeforeCollapse`, `BeforeExpand`, `BeforeLabelEdit`, `BeforeSelect`, `BeginUpdate()` (2), `BorderStyle` (2), `CheckBoxes` (2), `CollapseAll()`, `DrawMode`, `DrawNode`, `EndUpdate()` (2), `ExpandAll()` (1), `FullRowSelect`, `GetNodeAt(Point)`, `GetNodeAt(int, int)`, `GetNodeCount(bool)`, `HideSelection` (3), `HitTest(Point)`, `HitTest(int, int)`, `HotTracking` (2), `ImageIndex` (3), `ImageKey`, `ImageList` (4), `Indent` (3), `ItemDrag`, `ItemHeight`, `LabelEdit`, `LineColor`, `NodeMouseClick`, `NodeMouseDoubleClick`, `NodeMouseHover`, `Nodes` (23), `OnAfterCheck(TreeViewEventArgs)`, `OnAfterCollapse(TreeViewEventArgs)`, `OnAfterExpand(TreeViewEventArgs)`, `OnAfterLabelEdit(NodeLabelEditEventArgs)`, `OnAfterSelect(TreeViewEventArgs)`, `OnBeforeCheck(TreeViewCancelEventArgs)`, `OnBeforeCollapse(TreeViewCancelEventArgs)`, `OnBeforeExpand(TreeViewCancelEventArgs)`, `OnBeforeLabelEdit(NodeLabelEditEventArgs)`, `OnBeforeSelect(TreeViewCancelEventArgs)`, `OnDrawNode(DrawTreeNodeEventArgs)`, `OnItemDrag(ItemDragEventArgs)`, `OnNodeMouseClick(TreeNodeMouseClickEventArgs)`, `OnNodeMouseDoubleClick(TreeNodeMouseClickEventArgs)`, `OnNodeMouseHover(TreeNodeMouseHoverEventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)`, `Padding`, `PaddingChanged`, `Paint`, `PathSeparator`, `RightToLeftLayout` (1), `RightToLeftLayoutChanged`, `Scrollable`, `SelectedImageIndex` (3), `SelectedImageKey`, `SelectedNode` (18), `ShowLines` (3), `ShowNodeToolTips` (1), `ShowPlusMinus` (1), `ShowRootLines` (1), `Sort()`, `Sorted`, `StateImageList`, `TextChanged`, `TopNode`, `TreeViewNodeSorter`, `VisibleCount`
 
 #### `TreeViewAction` (1)
 

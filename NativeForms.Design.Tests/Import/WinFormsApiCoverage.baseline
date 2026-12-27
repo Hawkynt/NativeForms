@@ -1,9 +1,9 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 6854
-members missing: 5214
-members out of scope: 317
+members mapped: 6864
+members missing: 5172
+members out of scope: 347
 members rewritten: 487
 types mapped: 673
 types missing: 572
@@ -19,11 +19,11 @@ member System.Drawing.Bitmap.Clone(Rectangle, PixelFormat): missing
 member System.Drawing.Bitmap.Clone(RectangleF, PixelFormat): missing
 member System.Drawing.Bitmap.ConvertFormat(PixelFormat): missing
 member System.Drawing.Bitmap.ConvertFormat(PixelFormat, DitherType, PaletteType, ColorPalette, float): missing
-member System.Drawing.Bitmap.FromHicon(nint): missing
-member System.Drawing.Bitmap.FromResource(nint, string): missing
-member System.Drawing.Bitmap.GetHbitmap(): missing
-member System.Drawing.Bitmap.GetHbitmap(Color): missing
-member System.Drawing.Bitmap.GetHicon(): missing
+member System.Drawing.Bitmap.FromHicon(nint): out of scope
+member System.Drawing.Bitmap.FromResource(nint, string): out of scope
+member System.Drawing.Bitmap.GetHbitmap(): out of scope
+member System.Drawing.Bitmap.GetHbitmap(Color): out of scope
+member System.Drawing.Bitmap.GetHicon(): out of scope
 member System.Drawing.Bitmap.LockBits(Rectangle, ImageLockMode, PixelFormat): missing
 member System.Drawing.Bitmap.LockBits(Rectangle, ImageLockMode, PixelFormat, BitmapData): missing
 member System.Drawing.Bitmap.MakeTransparent(): missing
@@ -32,7 +32,7 @@ member System.Drawing.Bitmap.SetResolution(float, float): missing
 member System.Drawing.Bitmap.UnlockBits(BitmapData): missing
 member System.Drawing.BitmapSuffixInSameAssemblyAttribute..ctor(): missing
 member System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute..ctor(): missing
-member System.Drawing.Brush.SetNativeBrush(nint): missing
+member System.Drawing.Brush.SetNativeBrush(nint): out of scope
 member System.Drawing.BufferedGraphics.Dispose(): missing
 member System.Drawing.BufferedGraphics.Graphics: missing
 member System.Drawing.BufferedGraphics.Render(): missing
@@ -279,28 +279,28 @@ member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, Graphics.
 member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc): missing
 member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): missing
 member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.FromHdc(nint): missing
-member System.Drawing.Graphics.FromHdc(nint, nint): missing
-member System.Drawing.Graphics.FromHdcInternal(nint): missing
+member System.Drawing.Graphics.FromHdc(nint): out of scope
+member System.Drawing.Graphics.FromHdc(nint, nint): out of scope
+member System.Drawing.Graphics.FromHdcInternal(nint): out of scope
 member System.Drawing.Graphics.FromHwnd(nint): missing
-member System.Drawing.Graphics.FromHwndInternal(nint): missing
+member System.Drawing.Graphics.FromHwndInternal(nint): out of scope
 member System.Drawing.Graphics.GetContextInfo(): missing
 member System.Drawing.Graphics.GetContextInfo(out PointF): missing
 member System.Drawing.Graphics.GetContextInfo(out PointF, out Region): missing
 member System.Drawing.Graphics.GetHalftonePalette(): missing
-member System.Drawing.Graphics.GetHdc(): missing
+member System.Drawing.Graphics.GetHdc(): out of scope
 member System.Drawing.Graphics.MeasureStringInternal(ReadOnlySpan<char>, Font, RectangleF, StringFormat, out int, out int): missing
 member System.Drawing.Graphics.PageScale: missing
-member System.Drawing.Graphics.ReleaseHdc(): missing
-member System.Drawing.Graphics.ReleaseHdc(nint): missing
-member System.Drawing.Graphics.ReleaseHdcInternal(nint): missing
+member System.Drawing.Graphics.ReleaseHdc(): out of scope
+member System.Drawing.Graphics.ReleaseHdc(nint): out of scope
+member System.Drawing.Graphics.ReleaseHdcInternal(nint): out of scope
 member System.Drawing.Graphics.TransformElements: missing
 member System.Drawing.Graphics.TransformPoints(CoordinateSpace, CoordinateSpace, params PointF[]): missing
 member System.Drawing.Graphics.TransformPoints(CoordinateSpace, CoordinateSpace, params Point[]): missing
 member System.Drawing.Graphics.TransformPoints(CoordinateSpace, CoordinateSpace, params ReadOnlySpan<Point>): missing
 member System.Drawing.Graphics.TransformPoints(CoordinateSpace, CoordinateSpace, params ReadOnlySpan<PointF>): missing
-member System.Drawing.IDeviceContext.GetHdc(): missing
-member System.Drawing.IDeviceContext.ReleaseHdc(): missing
+member System.Drawing.IDeviceContext.GetHdc(): out of scope
+member System.Drawing.IDeviceContext.ReleaseHdc(): out of scope
 member System.Drawing.Icon..ctor(Icon, Size): missing
 member System.Drawing.Icon..ctor(Icon, int, int): missing
 member System.Drawing.Icon..ctor(Stream): missing
@@ -312,8 +312,8 @@ member System.Drawing.Icon..ctor(string, Size): missing
 member System.Drawing.Icon..ctor(string, int, int): missing
 member System.Drawing.Icon.ExtractIcon(string, int, bool): missing
 member System.Drawing.Icon.ExtractIcon(string, int, int): missing
-member System.Drawing.Icon.FromHandle(nint): missing
-member System.Drawing.Icon.Handle: missing
+member System.Drawing.Icon.FromHandle(nint): out of scope
+member System.Drawing.Icon.Handle: out of scope
 member System.Drawing.Icon.Save(Stream): missing
 member System.Drawing.Icon.Size: missing
 member System.Drawing.Icon.ToBitmap(): missing
@@ -321,8 +321,8 @@ member System.Drawing.IconConverter..ctor(): missing
 member System.Drawing.Image.Dispose(bool): missing
 member System.Drawing.Image.Flags: missing
 member System.Drawing.Image.FrameDimensionsList: missing
-member System.Drawing.Image.FromHbitmap(nint): missing
-member System.Drawing.Image.FromHbitmap(nint, nint): missing
+member System.Drawing.Image.FromHbitmap(nint): out of scope
+member System.Drawing.Image.FromHbitmap(nint, nint): out of scope
 member System.Drawing.Image.GetBounds(ref GraphicsUnit): missing
 member System.Drawing.Image.GetEncoderParameterList(Guid): missing
 member System.Drawing.Image.GetFrameCount(FrameDimension): missing
@@ -1212,11 +1212,11 @@ member System.Drawing.Region.Exclude(GraphicsPath): missing
 member System.Drawing.Region.Exclude(Rectangle): missing
 member System.Drawing.Region.Exclude(RectangleF): missing
 member System.Drawing.Region.Exclude(Region): missing
-member System.Drawing.Region.FromHrgn(nint): missing
-member System.Drawing.Region.GetHrgn(Graphics): missing
+member System.Drawing.Region.FromHrgn(nint): out of scope
+member System.Drawing.Region.GetHrgn(Graphics): out of scope
 member System.Drawing.Region.GetRegionData(): missing
 member System.Drawing.Region.GetRegionScans(Matrix): missing
-member System.Drawing.Region.ReleaseHrgn(nint): missing
+member System.Drawing.Region.ReleaseHrgn(nint): out of scope
 member System.Drawing.Region.Transform(Matrix): missing
 member System.Drawing.Region.Xor(GraphicsPath): missing
 member System.Drawing.Region.Xor(Rectangle): missing
@@ -1998,7 +1998,6 @@ member System.Windows.Forms.Control.OnParentVisibleChanged(EventArgs): missing
 member System.Windows.Forms.Control.OnPrint(PaintEventArgs): missing
 member System.Windows.Forms.Control.OnRegionChanged(EventArgs): missing
 member System.Windows.Forms.Control.OnStyleChanged(EventArgs): missing
-member System.Windows.Forms.Control.Parent (set): missing
 member System.Windows.Forms.Control.PreProcessControlMessage(ref Message): missing
 member System.Windows.Forms.Control.PreProcessMessage(ref Message): missing
 member System.Windows.Forms.Control.ProcessDialogChar(char): missing
@@ -3309,9 +3308,9 @@ member System.Windows.Forms.ImageKeyConverter.IncludeNoneAsStandardValue: missin
 member System.Windows.Forms.ImageList.Draw(Graphics, Point, int): missing
 member System.Windows.Forms.ImageList.Draw(Graphics, int, int, int): missing
 member System.Windows.Forms.ImageList.Draw(Graphics, int, int, int, int, int): missing
-member System.Windows.Forms.ImageList.Handle: missing
-member System.Windows.Forms.ImageList.HandleCreated: missing
-member System.Windows.Forms.ImageList.RecreateHandle: missing
+member System.Windows.Forms.ImageList.Handle: out of scope
+member System.Windows.Forms.ImageList.HandleCreated: out of scope
+member System.Windows.Forms.ImageList.RecreateHandle: out of scope
 member System.Windows.Forms.ImageListStreamer.Dispose(): out of scope
 member System.Windows.Forms.ImageListStreamer.GetObjectData(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.ImeContext.Disable(nint): missing
@@ -3413,7 +3412,7 @@ member System.Windows.Forms.ListBox.SelectedIndexCollection..ctor(ListBox): miss
 member System.Windows.Forms.ListBox.SelectedObjectCollection..ctor(ListBox): missing
 member System.Windows.Forms.ListBox.Sort(): missing
 member System.Windows.Forms.ListBox.UseCustomTabOffsets: missing
-member System.Windows.Forms.ListBox.WmReflectCommand(ref Message): missing
+member System.Windows.Forms.ListBox.WmReflectCommand(ref Message): out of scope
 member System.Windows.Forms.ListControl..ctor(): missing
 member System.Windows.Forms.ListControl.AllowSelection: missing
 member System.Windows.Forms.ListControl.DataManager: missing
@@ -3432,16 +3431,9 @@ member System.Windows.Forms.ListView.HitTest(int, int): missing
 member System.Windows.Forms.ListView.InsertionMark: missing
 member System.Windows.Forms.ListView.ListViewItemCollection.Find(string, bool): missing
 member System.Windows.Forms.ListView.ListViewItemSorter: missing
-member System.Windows.Forms.ListView.RealizeProperties(): missing
+member System.Windows.Forms.ListView.RealizeProperties(): out of scope
 member System.Windows.Forms.ListView.RedrawItems(int, int, bool): missing
-member System.Windows.Forms.ListView.UpdateExtendedStyles(): missing
-member System.Windows.Forms.ListViewGroup..ctor(string, HorizontalAlignment): missing
-member System.Windows.Forms.ListViewGroup..ctor(string, string): missing
-member System.Windows.Forms.ListViewGroup.FooterAlignment: missing
-member System.Windows.Forms.ListViewGroup.HeaderAlignment: missing
-member System.Windows.Forms.ListViewGroup.Items: missing
-member System.Windows.Forms.ListViewGroup.ListView: missing
-member System.Windows.Forms.ListViewGroup.Name: missing
+member System.Windows.Forms.ListView.UpdateExtendedStyles(): out of scope
 member System.Windows.Forms.ListViewHitTestInfo..ctor(ListViewItem, ListViewItem.ListViewSubItem, ListViewHitTestLocations): missing
 member System.Windows.Forms.ListViewHitTestInfo.Item: missing
 member System.Windows.Forms.ListViewHitTestInfo.Location: missing
@@ -3961,7 +3953,6 @@ member System.Windows.Forms.SplitContainer.OnSplitterMoving(SplitterCancelEventA
 member System.Windows.Forms.SplitContainer.SplitterRectangle: missing
 member System.Windows.Forms.Splitter.ImeModeChanged: missing
 member System.Windows.Forms.SplitterPanel..ctor(SplitContainer): missing
-member System.Windows.Forms.SplitterPanel.Parent (set): missing
 member System.Windows.Forms.StatusBar.DrawItem: missing
 member System.Windows.Forms.StatusBar.ImeModeChanged: missing
 member System.Windows.Forms.StatusBar.OnDrawItem(StatusBarDrawItemEventArgs): missing
@@ -4648,10 +4639,7 @@ member System.Windows.Forms.TreeNode.FromHandle(TreeView, nint): out of scope
 member System.Windows.Forms.TreeNode.Handle: out of scope
 member System.Windows.Forms.TreeNode.Serialize(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.TreeNodeConverter..ctor(): missing
-member System.Windows.Forms.TreeView.GetItemRenderStyles(TreeNode, int): missing
-member System.Windows.Forms.TreeView.Sort(): missing
-member System.Windows.Forms.TreeView.Sorted: missing
-member System.Windows.Forms.TreeView.TreeViewNodeSorter: missing
+member System.Windows.Forms.TreeView.GetItemRenderStyles(TreeNode, int): out of scope
 member System.Windows.Forms.TreeViewImageIndexConverter..ctor(): missing
 member System.Windows.Forms.TreeViewImageKeyConverter..ctor(): missing
 member System.Windows.Forms.UpDownBase..ctor(): missing
