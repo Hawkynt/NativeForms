@@ -160,8 +160,9 @@ the two-string constructor takes a column text, so the importer writes `new List
 | `Checked` | `bool` | `false` | The check state. Writes on an attached item run through the vetoable `ItemCheck` pipeline; detached items flip silently. |
 | `Bounds` | `Rectangle` (get) | empty | The item's cell, as `GetItemBounds(Index)`; empty for an item in no list or in a collapsed group. |
 | `Font` | `Font` | the list's | The font of the item's texts (of the label alone while `UseItemStyleForSubItems` is off); cell 0's `Font`. Rows keep the list's height. |
-| `Focused` | `bool` | `false` |
-| `ForeColor` | `Color` | the list's | The colour of the item's texts while it is not selected (of the label alone while `UseItemStyleForSubItems` is off); cell 0's `ForeColor`. | Whether the item is its list's `FocusedItem`; setting it moves the caret without changing the selection. |
+| `Focused` | `bool` | `false` | Whether the item is its list's `FocusedItem`; setting it moves the caret without changing the selection. |
+| `ForeColor` | `Color` | the list's | The colour of the item's texts while it is not selected (of the label alone while `UseItemStyleForSubItems` is off); cell 0's `ForeColor`. |
+| `Position` | `Point` | (-1, -1) | The cell's top-left corner, (-1, -1) for an item in no list. Setting it in the LargeIcon, SmallIcon or Tile view moves the item to the cell nearest the point (to the end past the last cell); the other views place nothing, as in WinForms. |
 | `Group` | `ListViewGroup?` | `null` | The group the item renders under, `null` for the default section. Changing it re-flattens the presentation. |
 | `Image` | `IImage?` | `null` | The explicit icon; `null` falls back to `ImageIndex`. |
 | `ImageIndex` | `int` | `-1` | Index into the owner's image list (large or small, per view), `-1` for none. |
@@ -373,6 +374,7 @@ pointer rests on an item and stops when it leaves; nothing runs while none of th
 - **No `UseCompatibleStateImageBehavior`**: there is one state image behaviour, WinForms' with it off (what its designer writes); the importer drops the setting.
 - **`BorderStyle.FixedSingle` and `Fixed3D`** draw the same themed frame.
 - **`Alignment = Left`** applies to ungrouped, non-virtual icon views; grouped and virtual lists keep the row flow.
+- **Icons stay on a grid**: setting `ListViewItem.Position` moves the item to the cell nearest the point, so it takes that cell's place in `Items`, instead of placing it freely at the pixel.
 - `ItemActivate`, `BeforeLabelEdit` and `AfterLabelEdit` exist as in WinForms. `ItemCheck` carries `CheckState`s in the shared `ItemCheckEventArgs` (see [checkedlistbox.md](checkedlistbox.md)); an item is checked only for `Checked`, a redirect to `Indeterminate` leaves it unchecked.
 - **`SubItems` are the texts after the label** (a `List<string>`); WinForms' `SubItems`, the label's cell first, are `Cells`, and the importer renames them. Cells have no colours or fonts of their own yet.
 - No `HitTest`/`InsertionMark` and no `RightToLeftLayout` yet.

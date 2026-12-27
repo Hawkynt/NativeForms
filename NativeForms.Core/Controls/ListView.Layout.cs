@@ -85,6 +85,39 @@ public partial class ListView {
   /// is what makes a resize count.</summary>
   public void ArrangeIcons() => this.ResetArrangement();
 
+  /// <summary>
+  /// Moves the item at <paramref name="index"/> to the cell nearest <paramref name="point"/>, or to the end past the last
+  /// cell: WinForms' <c>ListViewItem.Position</c> in an icon view, where this list keeps its icons on a grid. The
+  /// Details and List views, and a virtual list, place nothing, as in WinForms.
+  /// </summary>
+  internal void MoveItemToward(int index, Point point) {
+    if (!this.IsGridView || this.VirtualMode || index < 0 || index >= this.Items.Count)
+      return;
+
+    var target = -1;
+    var best = long.MaxValue;
+    var last = Rectangle.Empty;
+    for (var i = 0; i < this.Items.Count; ++i) {
+      var cell = this.GetItemBounds(i);
+      if (cell.IsEmpty)
+        continue;
+
+      last = cell;
+      long dx = cell.X + (cell.Width / 2) - point.X;
+      long dy = cell.Y + (cell.Height / 2) - point.Y;
+      var distance = (dx * dx) + (dy * dy);
+      if (distance < best) {
+        best = distance;
+        target = i;
+      }
+    }
+
+    if (!last.IsEmpty && (point.Y >= last.Bottom || point.Y >= last.Y && point.X >= last.Right))
+      target = this.Items.Count - 1;
+    if (target >= 0 && target != index)
+      this.Items.Move(index, target);
+  }
+
   /// <summary>Forgets a fixed arrangement and re-flows.</summary>
   private void ResetArrangement() {
     if (_options is { } options)
