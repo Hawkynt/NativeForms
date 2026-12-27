@@ -185,6 +185,25 @@ internal sealed partial class WinFormsMappingTests {
   }
 
   [Test]
+  public void Given_AStripMemberOfAPartNativeFormsDoesNotHave_Then_ItIsOutOfScopeWithItsReason() {
+    var opacity = RowOf(Api, Forms + "ToolStripDropDown", "Opacity");
+    var keyDown = RowOf(Api, Forms + "ToolStripDropDown", "KeyDown");
+    var parent = RowOf(Api, Forms + "ToolStrip", "SetItemParent(ToolStripItem, ToolStrip)");
+    var bar = RowOf(Api, Forms + "ToolStripProgressBar", "ProgressBar");
+
+    Assert.Multiple(() => {
+      Assert.That(opacity.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(opacity.Detail, Does.Contain("menu engine"));
+      Assert.That(keyDown.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(keyDown.Detail, Does.Contain("ProcessDialogKey"));
+      Assert.That(parent.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(parent.Detail, Does.Contain("`Items`"));
+      Assert.That(bar.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(bar.Detail, Does.Contain("gauge"));
+    });
+  }
+
+  [Test]
   public void Given_TheCoverage_Then_EveryMissingRowBelongsToAGroupWithAnIssue() {
     var missing = Api.SelectMany(t => t.Members.Prepend(t.Self)).Where(r => r.Status == Status.Missing).ToList();
 
@@ -192,6 +211,10 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(missing.Select(GroupOf).Where(g => g.Issue <= 0).Select(g => g.Name).Distinct(), Is.Empty);
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripRenderer", "DrawToolStripPanelBackground(ToolStripPanelRenderEventArgs)")).Issue, Is.EqualTo(349), "a panel member waits for the panels");
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripManager", "SaveSettings(Form)")).Issue, Is.EqualTo(349));
+      Assert.That(GroupOf(RowOf(Api, Forms + "ToolStrip", "LayoutSettings")).Issue, Is.EqualTo(770), "a strip's layout settings wait for LayoutSettings");
+      Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripItemTextRenderEventArgs", "TextFormat")).Issue, Is.EqualTo(770), "TextFormat waits for TextFormatFlags in the core");
+      Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripTextBox", "GetLineFromCharIndex(int)")).Issue, Is.EqualTo(766), "the text box's character queries go with text editing");
+      Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripTextBox", "AutoCompleteCustomSource (set)")).Issue, Is.EqualTo(766), "the setter forwards to the text box's");
       Assert.That(GroupOf(RowOf(Api, Forms + "ToolStripRenderer", "CreateDisabledImage(Image)")).Issue, Is.EqualTo(761), "the rest of the type stays");
       Assert.That(Groups.Select(g => g.Issue), Is.Unique, "one group per issue");
       Assert.That(Api.SelectMany(t => t.Members.Prepend(t.Self)).Select(r => r.Key), Is.Unique, "every row has a key of its own");

@@ -264,6 +264,19 @@ internal static partial class WinFormsApiCoverage {
     return null;
   }
 
+  private const string DropDownPopup = "the drop-down's own popup window as a Control; a NativeForms `ToolStripDropDown` is a component whose popup the menu engine opens on each backend, so window shape, layering, focus and keyboard events belong to that popup, and keys reach the items through `ProcessCmdKey`, `ProcessDialogKey` and `ProcessMnemonic`";
+
+  /// <summary>Why a strip member (#761) is out of scope, or <see langword="null"/>.</summary>
+  private static string? StripOutOfScope(string type, string member) => (type, member) switch {
+    (Forms + "ToolStripDropDown", "AllowTransparency" or "Opacity" or "Region" or "RegionChanged" or "TopLevel" or "TopMost"
+        or "BackgroundImageChanged" or "BackgroundImageLayoutChanged" or "BindingContextChanged" or "ChangeUICues"
+        or "ContextMenuStripChanged" or "DockChanged" or "Enter" or "Leave" or "FontChanged" or "HelpRequested"
+        or "ImeModeChanged" or "KeyDown" or "KeyPress" or "KeyUp" or "StyleChanged") => DropDownPopup,
+    (Forms + "ToolStrip", "SetItemParent") => "an item's parent is the strip whose `Items` hold it; NativeForms moves an item by adding it to the other strip's `Items`, which takes it out of the old one",
+    (Forms + "ToolStripProgressBar", "ProgressBar") => "the hosted ProgressBar control; NativeForms' strip progress item paints its gauge itself and hosts none, so set `Value`, `Minimum`, `Maximum`, `Step` and `Style` on the item",
+    _ => null,
+  };
+
   private const string CellKindSettings = "a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them";
 
   /// <summary>The WinForms cell classes NativeForms hands out as views by the column's kind (#715).</summary>
@@ -339,6 +352,8 @@ internal static partial class WinFormsApiCoverage {
       return "remoting, removed from .NET";
     if (GroupOf(name).Issue == 761 && IsRetiredRedeclaration(type, member))
       return RetiredOnStrips;
+    if (StripOutOfScope(name, member.Name) is { } stripReason)
+      return stripReason;
 
     return null;
   }
