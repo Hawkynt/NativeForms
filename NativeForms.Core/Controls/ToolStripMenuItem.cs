@@ -114,6 +114,15 @@ public class ToolStripMenuItem : ToolStripDropDownItem {
     return true;
   }
 
+  /// <summary>
+  /// Whether the item is one of the entries <see cref="MenuStrip.MdiWindowListItem"/>'s drop-down lists for the MDI
+  /// container's children, which the menu bar adds and removes itself, rather than one of the menu's own items.
+  /// </summary>
+  public bool IsMdiWindowListEntry => this.IsWindowListEntry;
+
+  /// <summary>Whether the menu bar generated this item for its MDI window list.</summary>
+  internal virtual bool IsWindowListEntry => false;
+
   /// <summary>Overrides the shortcut text shown right-aligned in the drop-down;
   /// <see langword="null"/> renders the formatted <see cref="ShortcutKeys"/>.</summary>
   public string? ShortcutKeyDisplayString {

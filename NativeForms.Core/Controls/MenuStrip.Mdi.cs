@@ -209,6 +209,9 @@ public partial class MenuStrip {
   /// <summary>One entry of the window list: choosing it activates its child, restoring it when it is minimized.</summary>
   private sealed class WindowListEntry(Form child) : ToolStripMenuItem {
     /// <inheritdoc/>
+    internal override bool IsWindowListEntry => true;
+
+    /// <inheritdoc/>
     protected override void OnClick(EventArgs e) {
       base.OnClick(e);
       if (child.MdiParent is not { } container)
