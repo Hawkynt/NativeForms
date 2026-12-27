@@ -1054,6 +1054,10 @@ strategy (may differ per platform; note exceptions inline).
         `EM_CHARFROMPOS`, the GTK view's cells and the entry's Pango layout. Cocoa and the headless peer count the
         line breaks and the core measures positions with the backend's text measure, without wrapping. The
         importer maps `TextBoxBase` to `TextBox` (`TextBoxLinePositionTests`, `GtkTextBoxPositionTests`)
+  - [x] Source changes (#766): `AutoCompleteCustomSource` is settable (the box shares the assigned
+        collection; `null` leaves an empty one), and `AutoCompleteStringCollection` raises
+        `CollectionChanged` / `OnCollectionChanged` as WinForms does: the string added or removed, a
+        replacement as remove + add, `AddRange` and `Clear` as one `Refresh`
 - [x] `MaskedTextBox` (core mask engine over the native TextBox: 0/9/L/?/A/a/&/C + literals +
       escapes, `PromptChar`, transactional whole-text validation with revert, `MaskCompleted`,
       `MaskedTextChanged`, raw-text extraction; whole-text transitions documented — no per-key

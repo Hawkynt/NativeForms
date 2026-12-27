@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
@@ -53,8 +54,22 @@ public partial class TextBox {
     }
   }
 
-  /// <summary>The strings completion offers while <see cref="AutoCompleteSource"/> is <see cref="NativeForms.AutoCompleteSource.CustomSource"/>.</summary>
-  public AutoCompleteStringCollection AutoCompleteCustomSource => this.Extras.CustomSource ??= [];
+  /// <summary>
+  /// The strings completion offers while <see cref="AutoCompleteSource"/> is <see cref="NativeForms.AutoCompleteSource.CustomSource"/>.
+  /// Assigning shares the given collection with the box; assigning <see langword="null"/> leaves an empty one. The
+  /// designer fills the collection rather than assigning one, so the property grid does not list it.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public AutoCompleteStringCollection AutoCompleteCustomSource {
+    get => this.Extras.CustomSource ??= [];
+    set {
+      if (ReferenceEquals(this.ExtrasOrNull?.CustomSource, value))
+        return;
+
+      this.Extras.CustomSource = value;
+      this.UpdateCompletion();
+    }
+  }
 
   /// <summary>The candidates the drop-down lists right now; empty while it is closed.</summary>
   internal IReadOnlyList<string> SuggestionsForTest => this.ExtrasOrNull?.Completion is { IsOpen: true } completion ? completion.Matches : [];
