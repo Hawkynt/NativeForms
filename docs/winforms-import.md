@@ -2076,7 +2076,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.DataVisualization.Charting.SeriesChartType` | `Hawkynt.NativeForms.Charting.ChartType` | `Point` → `Scatter`, `FastPoint` → `Scatter`, `StepLine` → `Step`, `FastLine` → `Line`, `SplineArea` → `Area`, `Doughnut` → `Donut`, `Stock` → `OHLC` | `Range`, `SplineRange`, `RangeBar`, `RangeColumn`, `Radar`, `Polar`, `ErrorBar`, `BoxPlot`, `Renko`, `ThreeLineBreak`, `Kagi`, `PointAndFigure`, `Funnel`, `Pyramid` |
 | `System.Windows.Forms.DateTimePickerFormat` | `Hawkynt.NativeForms.DateTimePickerFormat` | – | – |
 | `System.Windows.Forms.Day` | `System.DayOfWeek` | – | `Default` |
-| `System.Windows.Forms.DialogResult` | `Hawkynt.NativeForms.DialogResult` | – | – |
+| `System.Windows.Forms.DialogResult` | `Hawkynt.NativeForms.DialogResult` | `TryAgain` → `Retry` | `Continue` |
 | `System.Windows.Forms.DockStyle` | `Hawkynt.NativeForms.DockStyle` | – | – |
 | `System.Windows.Forms.DrawItemState` | `Hawkynt.NativeForms.DrawItemState` | – | – |
 | `System.Windows.Forms.DrawMode` | `Hawkynt.NativeForms.DrawMode` | – | – |

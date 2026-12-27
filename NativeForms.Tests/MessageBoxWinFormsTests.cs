@@ -132,13 +132,15 @@ internal sealed class MessageBoxWinFormsTests {
       box.Buttons[0].PerformClick();
     };
 
+    HeadlessWindowPeer? window = null;
     backend.RunAction = () => {
-      backend.Created.OfType<HeadlessWindowPeer>().Single().FireActivated();
+      window = backend.Created.OfType<HeadlessWindowPeer>().Single();
+      window.FireActivated();
       MessageBox.Show("Bad input", "App", MessageBoxButtons.OK, MessageBoxIcon.None, MessageBoxDefaultButton.Button1, MessageBoxOptions.None, true);
     };
 
     Application.Run(form, backend);
-    backend.Created.OfType<HeadlessWindowPeer>().Single().FireDeactivated();
+    window!.FireDeactivated();
 
     Assert.That(asked, Is.EqualTo(1));
   }
