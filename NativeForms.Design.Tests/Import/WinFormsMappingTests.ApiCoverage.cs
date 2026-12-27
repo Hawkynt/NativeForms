@@ -527,6 +527,17 @@ internal sealed partial class WinFormsMappingTests {
     Assert.That(row.Status, Is.EqualTo(Status.Mapped), row.Detail);
   }
 
+  [TestCase("ITypedDataObject", TypeId)]
+  [TestCase("ITypedDataObject", "TryGetData<T>(out T)")]
+  [TestCase("ITypedDataObject", "TryGetData<T>(string, out T)")]
+  [TestCase("ITypedDataObject", "TryGetData<T>(string, bool, out T)")]
+  [TestCase("ITypedDataObject", "TryGetData<T>(string, Func<TypeName, Type>, bool, out T)")]
+  public void Given_TheTypedDataObject_Then_ItIsMapped(string type, string id) {
+    var row = id == TypeId ? Api.Single(t => t.Type == Forms + type).Self : RowOf(Api, Forms + type, id);
+
+    Assert.That(row.Status, Is.EqualTo(Status.Mapped), row.Detail);
+  }
+
   [Test]
   public void Given_TheUpDownButtonArguments_Then_TheyAreOutOfScopeAsNoPublicMemberUsesThem() {
     var self = Api.Single(t => t.Type == Forms + "UpDownEventArgs").Self;

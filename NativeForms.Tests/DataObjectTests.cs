@@ -262,4 +262,26 @@ internal sealed class DataObjectTests {
       Assert.That(Win32FileDragSource.ToEffects(0x40u), Is.EqualTo(DragDropEffects.None), "unknown bits are dropped");
     });
   }
+
+  [Test]
+  public void Given_a_data_object_seen_as_an_ITypedDataObject_when_read_then_every_overload_returns_the_typed_value() {
+    var data = new DataObject();
+    data.SetData(DataFormats.Text, "cat");
+    data.SetData(new Uri("https://example.org/"));
+    ITypedDataObject typed = data;
+
+    var byType = typed.TryGetData(out Uri? uri);
+    var byFormat = typed.TryGetData(DataFormats.Text, out string? text);
+    var converted = typed.TryGetData(DataFormats.UnicodeText, true, out string? unicode);
+    var resolved = typed.TryGetData(DataFormats.Text, static _ => null, false, out string? viaResolver);
+    var wrongType = typed.TryGetData(DataFormats.Text, out Uri? _);
+
+    Assert.Multiple(() => {
+      Assert.That(byType && uri == new Uri("https://example.org/"), Is.True);
+      Assert.That(byFormat && text == "cat", Is.True);
+      Assert.That(converted && unicode == "cat", Is.True, "autoConvert finds text under its other names");
+      Assert.That(resolved && viaResolver == "cat", Is.True);
+      Assert.That(wrongType, Is.False);
+    });
+  }
 }
