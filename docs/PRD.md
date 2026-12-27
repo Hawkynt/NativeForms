@@ -1066,7 +1066,7 @@ strategy (may differ per platform; note exceptions inline).
       `NoMatches`, `BeginUpdate`/`EndUpdate` and a settable `TopIndex` (painted and platform lists) as in
       WinForms (#765, `ListBoxFindUpdateTests`);
       WinForms' `SelectedIndexCollection`/`SelectedObjectCollection` (`Add`/`Remove`/`Clear` select, `Contains`,
-      `IndexOf`, `CopyTo`, `IsReadOnly`) and `CheckedListBox`'s `CheckedIndexCollection`/`CheckedItemCollection`
+      `IndexOf`, `CopyTo`, `IsReadOnly`, the public `(ListBox)` constructors) and `CheckedListBox`'s `CheckedIndexCollection`/`CheckedItemCollection`
       (#765, `ListBoxSelectionCollectionTests`)
 - [x] `CheckedListBox` (owner) — per-item check state over the ListBox engine (`ItemCheck`
       veto-able before the flip, `CheckOnClick`, Space toggles selection, shared `CheckGlyph`

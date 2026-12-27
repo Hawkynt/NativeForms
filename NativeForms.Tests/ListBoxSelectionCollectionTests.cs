@@ -99,4 +99,17 @@ internal sealed class ListBoxSelectionCollectionTests {
       Assert.That(indices, Is.EqualTo(new object[] { 0, 2 }));
     });
   }
+
+  [Test]
+  public void Given_the_WinForms_constructors_Then_each_collection_reads_the_given_list() {
+    var list = new ListBox { SelectionMode = SelectionMode.MultiSimple };
+    list.Items.AddRange(["a", "b", "c"]);
+    list.SetSelected(1, true);
+    Assert.Multiple(() => {
+      Assert.That(new ListBox.SelectedIndexCollection(list), Is.EqualTo(new[] { 1 }));
+      Assert.That(new ListBox.SelectedObjectCollection(list), Is.EqualTo(new object?[] { "b" }));
+      Assert.That(() => new ListBox.SelectedIndexCollection(null!), Throws.ArgumentNullException);
+      Assert.That(() => new ListBox.SelectedObjectCollection(null!), Throws.ArgumentNullException);
+    });
+  }
 }

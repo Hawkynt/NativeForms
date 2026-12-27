@@ -818,7 +818,9 @@ public partial class ListBox : ListControl {
   public sealed class SelectedIndexCollection : IReadOnlyList<int>, ICollection {
     private readonly ListBox _owner;
 
-    internal SelectedIndexCollection(ListBox owner) => _owner = owner;
+    /// <summary>A view of the selection of <paramref name="owner"/>, as WinForms; the list's own is <see cref="SelectedIndices"/>.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
+    public SelectedIndexCollection(ListBox owner) => _owner = owner ?? throw new ArgumentNullException(nameof(owner));
 
     /// <inheritdoc/>
     public int Count => _owner._selectedIndices.Count;
@@ -873,7 +875,9 @@ public partial class ListBox : ListControl {
   public sealed class SelectedObjectCollection : IReadOnlyList<object?>, ICollection {
     private readonly ListBox _owner;
 
-    internal SelectedObjectCollection(ListBox owner) => _owner = owner;
+    /// <summary>A view of the selection of <paramref name="owner"/>, as WinForms; the list's own is <see cref="SelectedItems"/>.</summary>
+    /// <exception cref="ArgumentNullException"><paramref name="owner"/> is <see langword="null"/>.</exception>
+    public SelectedObjectCollection(ListBox owner) => _owner = owner ?? throw new ArgumentNullException(nameof(owner));
 
     /// <summary>The index view this item view maps, made on first use.</summary>
     internal SelectedIndexCollection Indices => field ??= new(_owner);
