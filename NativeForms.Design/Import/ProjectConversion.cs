@@ -67,7 +67,12 @@ internal sealed partial class ProjectConversion {
       || _xml.Descendants("ProjectReference").Any(e => Path.GetFileNameWithoutExtension(Include(e).Replace('\\', '/')).Equals("System.Windows.Forms", StringComparison.OrdinalIgnoreCase));
     var executable = _xml.Descendants("OutputType").Any(e => e.Value.ToLowerInvariant() is "exe" or "winexe");
     var usesToolkit = winForms || executable || _xml.Descendants("Compile").Any(c => c.Element("SubType")?.Value is "Form" or "UserControl");
-    var files = Files(_folder, token).ToArray();
+    // Files of the folder the project does not build are another project's or left over: they stay as they are.
+    var present = Files(_folder, token).ToArray();
+    var own = new ProjectItems(_folder, _xml, present);
+    // Read before a single-file form is split: its new designer file is in no item list.
+    var orphaned = present.Where(f => own.Takes(f) && this.IsOfUncompiledForm(own, f)).ToArray();
+    var files = present.Where(own.Takes).Except(orphaned).ToArray();
     if (!winForms && files.Any(IsView) && this.ConvertViews(files, forms, token))
       return;
     _xml.SetAttributeValue("Sdk", "Microsoft.NET.Sdk");
@@ -136,6 +141,7 @@ internal sealed partial class ProjectConversion {
     if (winForms)
       files = this.SplitSingleFileForms(files, token);
     this.ConvertItems(legacy, files);
+    this.KeepOutOtherResources(own, present, orphaned);
     files = this.ConvertSettingsClasses(this.ConvertSettings(files));
     if (winForms) {
       files = this.ConvertResources(files, token);
@@ -352,6 +358,34 @@ internal sealed partial class ProjectConversion {
       item.Add(new XElement("DependentUpon", parent));
       this.Change(item, Path.GetFileName(file), "Nested under " + parent + ".");
     }
+  }
+
+  /// <summary>
+  /// The SDK embeds every <c>.resx</c> of the folder by default. One a project with its own item list does not
+  /// name is not embedded, and the resources of a form that is not compiled leave the build with the form: the
+  /// standard resource build cannot read what the .NET Framework designer serialized into them.
+  /// </summary>
+  private void KeepOutOtherResources(ProjectItems own, IReadOnlyList<string> present, IReadOnlyList<string> orphaned) {
+    if (own.HasExplicitSources && present.Any(f => f.EndsWith(".resx", StringComparison.OrdinalIgnoreCase) && !own.Takes(f))) {
+      const string property = "EnableDefaultEmbeddedResourceItems";
+      if (!_properties.Elements(property).Concat(_xml.Descendants(property)).Concat(_xml.Descendants("EnableDefaultItems")).Any())
+        _properties.Add(new XElement(property, "false"));
+    }
+
+    foreach (var file in orphaned) {
+      var relative = Path.GetRelativePath(_folder, file);
+      _items.Add(new XElement("EmbeddedResource", new XAttribute("Remove", relative)));
+      this.Change(_xml, relative, "The project does not compile the form of these resources. Kept outside the build.");
+    }
+  }
+
+  /// <summary>Whether the file is the <c>.resx</c> of a form whose designer file the project leaves out.</summary>
+  private bool IsOfUncompiledForm(ProjectItems own, string resx) {
+    if (!resx.EndsWith(".resx", StringComparison.OrdinalIgnoreCase))
+      return false;
+    var stem = Path.Combine(Path.GetDirectoryName(resx)!, ResxCultureSet.Split(Path.GetFileName(resx)).BaseName);
+    return this.OnDisk(stem + ".Designer.cs") is { } designer && !own.Takes(designer)
+      && File.ReadAllText(designer).Contains("InitializeComponent", StringComparison.Ordinal);
   }
 
   private readonly Dictionary<string, string[]> _listings = new(StringComparer.Ordinal);

@@ -171,6 +171,168 @@ internal sealed class ProjectImportTests {
       Is.Empty, "the check sees the converted referenced project, though the solution lists it later");
   }
 
+  // The shape of dockpanelsuite (#666): one folder, two projects, each with its own item list.
+  private void WriteSharedFolder() {
+    static string Project(string items) => Sdk.Replace("<OutputType>WinExe</OutputType>", "<RootNamespace>Dock</RootNamespace><EnableDefaultItems>false</EnableDefaultItems>")
+      .Replace("</Project>", $"<ItemGroup>{items}</ItemGroup></Project>");
+    static string Strings(string ns) => $$"""
+      namespace {{ns}} {
+        internal class Strings {
+          private static System.Resources.ResourceManager resourceMan;
+          internal static System.Resources.ResourceManager ResourceManager => resourceMan ??= new System.Resources.ResourceManager("{{ns}}.Strings", typeof(Strings).Assembly);
+          internal static string Close => ResourceManager.GetString("Close");
+        }
+      }
+      """;
+    const string resx = """<root><data name="Close" xml:space="preserve"><value>Close</value></data></root>""";
+    this.Write("Dock.slnx", """<Solution><Project Path="UI/Core.csproj" /><Project Path="UI/Theme.csproj" /></Solution>""");
+    this.Write("UI/Core.csproj", Project("""
+      <Compile Include="Core\Strings.Designer.cs" /><Compile Include="Core\Pane.cs" /><EmbeddedResource Include="Core\Strings.resx" />
+      """));
+    this.Write("UI/Theme.csproj", Project("""
+      <Compile Include="Old\Strings.Designer.cs" /><Compile Include="Old\OldPane.cs" /><Compile Include="New\NewPane.cs" />
+      <EmbeddedResource Include="Old\Strings.resx" /><ProjectReference Include="Core.csproj" />
+      """));
+    this.Write("UI/Core/Strings.Designer.cs", Strings("Dock.Core"));
+    this.Write("UI/Core/Strings.resx", resx);
+    this.Write("UI/Core/Pane.cs", "using System.Windows.Forms; namespace Dock.Core { public class Pane : Panel { public string Tip => Strings.Close; } }");
+    this.Write("UI/Old/Strings.Designer.cs", Strings("Dock.Old"));
+    this.Write("UI/Old/Strings.resx", resx);
+    this.Write("UI/Old/OldPane.cs", "using System.Windows.Forms; namespace Dock.Old { public class OldPane : Dock.Core.Pane { public string Old => Strings.Close; } }");
+    this.Write("UI/New/NewPane.cs", "using System.Windows.Forms; using Dock.Old; namespace Dock.New { public class NewPane : OldPane { public string New => Strings.Close; } }");
+    this.Write("UI/New/Unused.resx", resx);
+  }
+
+  [Test]
+  public async Task Projects_that_share_a_folder_register_only_the_resources_they_include() {
+    this.WriteSharedFolder();
+
+    var result = await ProjectImporter.ImportAsync(Path.Combine(this.Input, "Dock.slnx"), new() { OutputDirectory = this.Output });
+    string[] Items(string project, string item, string attribute) => [.. XElement.Load(Path.Combine(this.Output, "UI", project)).Descendants(item)
+      .Select(e => (string?)e.Attribute(attribute)).OfType<string>().Select(p => p.Replace('\\', '/')).Order(StringComparer.Ordinal)];
+
+    Assert.Multiple(() => {
+      Assert.That(Items("Core.csproj", "AdditionalFiles", "Include"), Is.EqualTo(new[] { "Core/Strings.resx" }));
+      Assert.That(Items("Core.csproj", "Compile", "Remove"), Is.EqualTo(new[] { "Core/Strings.Designer.cs" }));
+      Assert.That(Items("Theme.csproj", "AdditionalFiles", "Include"), Is.EqualTo(new[] { "Old/Strings.resx" }));
+      Assert.That(Items("Theme.csproj", "Compile", "Remove"), Is.EqualTo(new[] { "Old/Strings.Designer.cs" }));
+      Assert.That(Items("Theme.csproj", "EmbeddedResource", "Remove"), Is.EqualTo(new[] { "Old/Strings.resx" }));
+    });
+  }
+
+  [Test]
+  public async Task Files_a_project_removes_from_its_build_stay_out_of_the_conversion() {
+    const string designer = """
+      namespace Shop {
+        partial class Main {
+          private void InitializeComponent() {
+            this.Text = "Shop";
+          }
+        }
+      }
+      """;
+    const string code = "using System.Windows.Forms; namespace Shop { public partial class Main : Form { public Main() { InitializeComponent(); } } }";
+    this.Write("Shop.csproj", Sdk.Replace("</Project>", """<ItemGroup><Compile Remove="Utilities\Main\**" /><EmbeddedResource Remove="Utilities\Main\**" /></ItemGroup></Project>"""));
+    foreach (var folder in new[] { "Main", "Utilities/Main" }) {
+      this.Write(folder + "/Main.cs", code);
+      this.Write(folder + "/Main.Designer.cs", designer);
+      this.Write(folder + "/Main.resx", "<root/>");
+    }
+
+    var result = await ProjectImporter.ImportAsync(Path.Combine(this.Input, "Shop.csproj"), new() { OutputDirectory = this.Output });
+
+    Assert.Multiple(() => {
+      Assert.That(result.Forms, Is.EqualTo(new[] { Path.Combine(this.Output, "Main", "Main.Designer.cs") }));
+      Assert.That(File.ReadAllText(Path.Combine(this.Output, "Utilities", "Main", "Main.cs")), Is.EqualTo(code));
+      Assert.That(File.ReadAllText(Path.Combine(this.Output, "Utilities", "Main", "Main.Designer.cs")), Is.EqualTo(designer));
+      Assert.That(result.Report.Items.Where(i => i.File.Contains("Utilities", StringComparison.Ordinal)), Is.Empty);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => $"{i.File}:{i.Line} {i.Item} {i.Detail}"), Is.Empty);
+      Assert.That(XElement.Load(result.EntryPoint).ToString().Replace('\\', '/'), Does.Not.Contain("Utilities/Main/Main"));
+    });
+  }
+
+  [Test]
+  public async Task The_resources_of_a_form_that_is_not_compiled_leave_the_build_with_it() {
+    this.Write("Shop.csproj", Sdk.Replace("</Project>", """<ItemGroup><Compile Remove="Old\**" /></ItemGroup></Project>"""));
+    this.Write("Program.cs", "class Program { static void Main() { } }");
+    this.Write("Old/Main.cs", "using System.Windows.Forms; partial class Main : Form { }");
+    this.Write("Old/Main.Designer.cs", "partial class Main { private void InitializeComponent() { } }");
+    this.Write("Old/Main.resx", "<root/>");
+
+    var result = await ProjectImporter.ImportAsync(Path.Combine(this.Input, "Shop.csproj"), new() { OutputDirectory = this.Output });
+    var xml = XElement.Load(result.EntryPoint);
+
+    Assert.Multiple(() => {
+      Assert.That(xml.Descendants("EmbeddedResource").Select(e => ((string?)e.Attribute("Remove"))?.Replace('\\', '/')), Is.EqualTo(new[] { "Old/Main.resx" }));
+      Assert.That(xml.Descendants("AdditionalFiles"), Is.Empty);
+      Assert.That(result.Report.Items.Select(i => i.Item), Does.Contain("Old/Main.resx".Replace('/', Path.DirectorySeparatorChar)));
+    });
+  }
+
+  [Test]
+  public async Task The_resources_of_a_single_file_form_stay_with_it() {
+    this.Write("Shop.csproj", """
+      <Project><PropertyGroup><OutputType>WinExe</OutputType></PropertyGroup>
+        <ItemGroup><Reference Include="System.Windows.Forms" /><Compile Include="Main.cs" /><EmbeddedResource Include="Main.resx" /></ItemGroup></Project>
+      """);
+    this.Write("Main.cs", """
+      using System.Windows.Forms;
+      public class Main : Form {
+        private Button ok;
+        public Main() { InitializeComponent(); }
+        private void InitializeComponent() {
+          this.ok = new Button();
+          this.ok.Name = "ok";
+          this.Controls.Add(this.ok);
+        }
+      }
+      """);
+    this.Write("Main.resx", "<root/>");
+
+    var result = await ProjectImporter.ImportAsync(Path.Combine(this.Input, "Shop.csproj"), new() { OutputDirectory = this.Output });
+
+    Assert.Multiple(() => {
+      Assert.That(result.Forms, Has.Count.EqualTo(1));
+      Assert.That(result.Report.Items.Select(i => i.Detail), Has.None.Contains("Kept outside the build"));
+      Assert.That(XElement.Load(result.EntryPoint).Descendants("AdditionalFiles").Select(e => (string?)e.Attribute("Include")), Is.EqualTo(new[] { "Main.resx" }));
+    });
+  }
+
+  [TestCase("""<Project />""", "A.cs Sub/B.cs Sub/.git/C.cs", TestName = "No item list: every file")]
+  [TestCase("""<Project Sdk="x" />""", "A.cs Sub/B.cs", TestName = "SDK defaults without hidden folders")]
+  [TestCase("""<Project><ItemGroup><Compile Include="Sub\b.cs" /></ItemGroup></Project>""", "Sub/B.cs", TestName = "Explicit list, another case")]
+  [TestCase("""<Project><ItemGroup><Compile Include="**\*.cs" Exclude="Sub\**;x.cs" /></ItemGroup></Project>""", "A.cs", TestName = "Pattern with Exclude")]
+  [TestCase("""<Project><ItemGroup><Compile Include="?.cs" /></ItemGroup></Project>""", "A.cs", TestName = "A pattern stays in its folder")]
+  [TestCase("""<Project Sdk="x"><ItemGroup><Compile Remove="Sub\*.cs" /><Compile Include="Sub\B.cs" /></ItemGroup></Project>""", "A.cs Sub/B.cs", TestName = "Removed, then included again")]
+  [TestCase("""<Project Sdk="x"><ItemGroup Condition="'$(X)'=='1'"><Compile Remove="Sub\*.cs" /></ItemGroup></Project>""", "A.cs Sub/B.cs", TestName = "A conditional Remove does not count")]
+  [TestCase("""<Project Sdk="x"><Target Name="T"><ItemGroup><Compile Remove="**" /></ItemGroup></Target></Project>""", "A.cs Sub/B.cs", TestName = "A target's items do not count")]
+  [TestCase("""<Project><ItemGroup><Compile Include="A.cs" /><Compile Include="$(Extra)\*.cs" /></ItemGroup></Project>""", "A.cs Sub/B.cs Sub/.git/C.cs", TestName = "An unknown property may name any file")]
+  [TestCase("""<Project Sdk="x"><PropertyGroup><DefaultItemExcludes>$(DefaultItemExcludes);Sub/**</DefaultItemExcludes></PropertyGroup></Project>""", "A.cs", TestName = "DefaultItemExcludes")]
+  [TestCase("""<Project><ItemGroup><Compile Include="A.cs" /></ItemGroup><Import Project="more.props" /></Project>""", "A.cs Sub/B.cs", TestName = "Items of an imported file")]
+  public void A_project_takes_the_files_its_item_lists_name(string project, string expected) {
+    foreach (var file in new[] { "A.cs", "Sub/B.cs", "Sub/.git/C.cs" })
+      this.Write(file, "");
+    this.Write("more.props", """<Project><ItemGroup><Compile Include="$(MSBuildThisFileDirectory)Sub\B.cs" /></ItemGroup></Project>""");
+    var files = ProjectConversion.Files(this.Input, default).ToList();
+    var items = new ProjectItems(this.Input, XElement.Parse(project), files);
+
+    Assert.That(files.Where(f => f.EndsWith(".cs", StringComparison.Ordinal) && items.Takes(f)).Select(f => Path.GetRelativePath(this.Input, f).Replace('\\', '/')),
+      Is.EquivalentTo(expected.Split(' ')));
+  }
+
+  [Test]
+  public void Default_sources_do_not_embed_the_resources_a_project_lists_itself() {
+    foreach (var file in new[] { "A.cs", "A.resx", "B.resx" })
+      this.Write(file, "");
+    var files = ProjectConversion.Files(this.Input, default).ToList();
+    var items = new ProjectItems(this.Input, XElement.Parse("""
+      <Project Sdk="x"><PropertyGroup><EnableDefaultEmbeddedResourceItems>false</EnableDefaultEmbeddedResourceItems></PropertyGroup>
+        <ItemGroup><EmbeddedResource Include="A.resx" /></ItemGroup></Project>
+      """), files);
+
+    Assert.That(files.Where(items.Takes).Select(f => Path.GetFileName(f)), Is.EqualTo(new[] { "A.cs", "A.resx" }));
+  }
+
   [Test]
   public async Task In_place_makes_a_sibling_backup_and_preserves_a_second_run() {
     var original = this.Write("Ui.csproj", Sdk);

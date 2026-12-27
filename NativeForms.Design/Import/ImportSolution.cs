@@ -37,15 +37,12 @@ internal sealed class ImportSolution {
     => xml.Descendants().Where(e => e.Name.LocalName == item).Select(e => (string?)e.Attribute("Include")).OfType<string>()
       .Where(p => !p.Contains("$(", StringComparison.Ordinal));
 
-  // Several projects can share a folder (DockPanelSuite's themes): an explicit item list says which files are whose.
+  // Several projects can share a folder (DockPanelSuite's themes): the item lists say which files are whose.
   private static IEnumerable<string> Sources(string root, string folder, XElement xml, CancellationToken token) {
-    var explicitItems = xml.Attribute("Sdk") is null || xml.Descendants().Any(e => e.Name.LocalName is "EnableDefaultItems" or "EnableDefaultCompileItems"
-      && e.Value.Trim().Equals("false", StringComparison.OrdinalIgnoreCase));
-    var compile = Includes(xml, "Compile").ToArray();
-    if (explicitItems && compile.Length > 0 && !compile.Any(p => p.Contains('*', StringComparison.Ordinal)))
-      return compile.Select(p => ProjectImporter.Resolve(folder, p))
-        .Where(p => p.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && ProjectImporter.Within(root, p) && File.Exists(p));
-    return ProjectConversion.Files(folder, token).Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase));
+    var files = ProjectConversion.Files(folder, token).ToList();
+    var items = new ProjectItems(folder, xml, files);
+    return files.Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && items.Takes(f))
+      .Concat(items.Sources.Where(f => ProjectImporter.Within(root, f) && File.Exists(f))).Distinct(ProjectImporter.Paths);
   }
 
   /// <summary>
