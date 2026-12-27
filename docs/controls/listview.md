@@ -136,10 +136,13 @@ Inherits the common members of [`Control`](control.md).
 | `Clear()` | Removes every item and every column, as in WinForms. |
 | `EndEdit(bool cancel)` | Ends a pending label edit, committing the editor's text (or discarding it when `cancel` is set), then raises `AfterLabelEdit` — whose handler may still veto the commit. A no-op with no edit in progress. |
 | `EnsureVisible(int index)` | Scrolls so the given item is inside the visible row window. |
+| `FindNearestItem(SearchDirectionHint dir, int x, int y)` (or a `Point`) | In the LargeIcon and SmallIcon views (else `InvalidOperationException`), the item whose cell centre lies nearest the point strictly in the direction, not counting the item under the point; `null` for none. |
 | `FindItemWithText(string text, bool includeSubItemsInSearch = false, int startIndex = 0, bool isPrefixSearch = true)` | The first item from `startIndex` whose text (or, optionally, a sub-item's) starts with `text`, ignoring case; `null` for none. In `VirtualMode` it asks `SearchForVirtualItem`. |
 | `GetItemAt(int x, int y)` | The item under a client point, or `null`. |
 | `GetItemBounds(int index)` | The item's cell rectangle in client coordinates for the current scroll position (possibly outside the visible area). Details and List cells span the full control width. Throws for out-of-range indices. |
 | `GetItemRect(int index)` | The same rectangle, under its WinForms name. |
+| `GetItemRect(int index, ItemBoundsPortion portion)` | A part of the cell: `Entire` (the cell), `Icon` (zero wide in the Details, List and SmallIcon views when the item shows none), `Label`, or `ItemOnly` (icon and label). Throws for an out-of-range index and `InvalidEnumArgumentException` for an undefined portion. |
+| `HitTest(int x, int y)` (or a `Point`) | A `ListViewHitTestInfo`: the `Item` under the point (the whole cell counts), in the Details view the `SubItem` (cell) of the column there, and the `Location` — `StateImage` (check box or state image), `Image`, `Label` (a later Details column is its cell's label) or `None` off every item. |
 | `Sort()` | Sorts `Items` in place — stably — by `ItemSorter` when set, else by the active column's text in the `Sorting` direction; a no-op while neither is active. Selected items stay selected and the caret follows its item. |
 
 ### ListViewItem
@@ -183,6 +186,9 @@ the two-string constructor takes a column text, so the importer writes `new List
 | `BeginEdit()` | Starts a label edit on the owning control; throws while detached or while the owner's `LabelEdit` is off. |
 | `Clone()` | A copy with the text, column texts, icon, images, tip, the same `Tag`, the group, the check state, the colours, fonts and indent; in no list, not selected, and like WinForms without a `Name`. |
 | `EnsureVisible()` | Scrolls the item's list until the item is on screen. |
+| `FindNearestItem(SearchDirectionHint dir)` | The list's `FindNearestItem` from the centre of the item's cell. |
+| `GetBounds(ItemBoundsPortion portion)` | The list's `GetItemRect(Index, portion)`; empty in no list. |
+| `GetSubItemAt(int x, int y)` | The item's cell under the point in the Details view, `null` when the point is not on this item. |
 | `Remove()` | Removes the item from its list; a no-op for an item in no list. |
 
 #### Cells (ListViewSubItem, ListViewSubItemCollection)
@@ -363,6 +369,7 @@ pointer rests on an item and stops when it leaves; nothing runs while none of th
 
 ## Differences from System.Windows.Forms.ListView
 
+- **`HitTest` never reports the outside-the-client locations** (`AboveClientArea` and the like): a point outside the list is `None`.
 - **No `RealizeProperties` or `UpdateExtendedStyles`**: they copy settings into the Win32 list-view window; this list paints itself from its properties.
 - **No `ColumnHeaderConverter`, `ListViewItemConverter` or `ListViewItemStateImageIndexConverter`**: they serve the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns and items itself, without `TypeDescriptor`.
 - **`View` defaults to `Details`**, not WinForms' `LargeIcon` — the multi-column grid is the common case here. The WinForms importer writes WinForms' default out where a form leaves it unset (#546).
