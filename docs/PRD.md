@@ -1473,6 +1473,9 @@ strategy (may differ per platform; note exceptions inline).
   - [~] Keyboard: mnemonics rendered + activated while the bar/menu has focus; shortcut keys
         (`Keys` chords) displayed and dispatched via `ProcessShortcut`; form-wide routing and
         Alt bar activation blocked on the §7.1 focus model
+    - [x] `RestoreFocus` (#761): the bar takes the focus for a menu (Alt+letter, F10, a click) and, when the menu
+          closes or a command on the bar ran while it still has the focus, gives it back through the overridable
+          `RestoreFocus()` to the control that had it (`MenuStripRestoreFocusTests`)
     - [x] The item's key hooks (#761): `ProcessCmdKey(ref Message, Keys)` sees every chord the menu bar dispatches,
           drop-downs included (a menu item clicks on its own `ShortcutKeys`, so an override can take any chord);
           `ProcessDialogKey` sees a key on the item the keyboard is on, in an open menu or on the bar, before the

@@ -34,6 +34,9 @@ public partial class MenuStrip : ToolStripBase {
   private int _openIndex = -1;
   private int _pressedCommand = -1;
 
+  /// <summary>The control that had the focus before the bar took it for a menu, which gets it back after.</summary>
+  private Control? _focusReturn;
+
   /// <summary>Cached per-item pixel widths, index-aligned with <see cref="ToolStripBase.Items"/>; 0 marks an
   /// unmeasured slot. Invalidated by the Items.Changed hook, by (un)realization and by a theme
   /// font swap, so per-event hit-testing stops re-measuring text natively on every mouse move.</summary>
@@ -135,7 +138,7 @@ public partial class MenuStrip : ToolStripBase {
     if (index < 0)
       return false;
 
-    this.Focus();
+    this.TakeFocus();
     if (!this.Items[index].ProcessMnemonic(mnemonic))
       this.Activate(index);
     return true;
@@ -153,7 +156,7 @@ public partial class MenuStrip : ToolStripBase {
       if (this.Items[i] is not ToolStripDropDownItem { Visible: true, Enabled: true, HasDropDownItems: true })
         continue;
 
-      this.Focus();
+      this.TakeFocus();
       this.OpenDropDown(i);
       return true;
     }
@@ -186,6 +189,22 @@ public partial class MenuStrip : ToolStripBase {
     this.CloseDropDown();
     this.RaiseItemClicked(this.Items[index]);
     this.Items[index].PerformClick();
+    this.EndFocusedInteraction();
+  }
+
+  /// <summary>Focuses the bar for a menu interaction, remembering the control that had the focus to give it back after.</summary>
+  private void TakeFocus() {
+    if (!this.Focused && this.FindForm()?.ActiveControl is { } active && !ReferenceEquals(active, this))
+      _focusReturn = active;
+
+    this.Focus();
+  }
+
+  /// <inheritdoc/>
+  private protected override Control? ReleaseFocusReturn() {
+    var control = _focusReturn;
+    _focusReturn = null;
+    return control;
   }
 
   /// <summary>Opens the drop-down of the item at <paramref name="index"/> below the bar.</summary>
@@ -212,8 +231,10 @@ public partial class MenuStrip : ToolStripBase {
       _openIndex = index;
       if (!wasActive)
         this.OnMenuActivate(EventArgs.Empty);
-    } else if (wasActive)
+    } else if (wasActive) {
       this.OnMenuDeactivate(EventArgs.Empty); // the menu it replaced closed, and nothing took its place
+      this.EndFocusedInteraction();
+    }
 
     this.Invalidate();
   }
@@ -254,6 +275,7 @@ public partial class MenuStrip : ToolStripBase {
     _dropDown = null;
     _openIndex = -1;
     _itemWidths = null;
+    _focusReturn = null;
   }
 
   /// <summary>The lazily created drop-down engine, wired to reset the bar state on close.</summary>
@@ -266,8 +288,10 @@ public partial class MenuStrip : ToolStripBase {
           var wasActive = _openIndex >= 0;
           _openIndex = -1;
           this.Invalidate();
-          if (wasActive && !_switching)
+          if (wasActive && !_switching) {
             this.OnMenuDeactivate(EventArgs.Empty);
+            this.EndFocusedInteraction();
+          }
         };
         engine.BarMove = this.OnBarMove;
       }
@@ -332,7 +356,7 @@ public partial class MenuStrip : ToolStripBase {
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
     base.OnMouseDown(e);
-    this.Focus();
+    this.TakeFocus();
     if (this.HandleMdiMouseDown(e) || e.Button != MouseButtons.Left)
       return;
 
