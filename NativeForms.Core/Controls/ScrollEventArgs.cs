@@ -69,8 +69,11 @@ public sealed class ScrollEventArgs : EventArgs {
   /// <summary>The value before the gesture, or -1 when the sender did not say.</summary>
   public int OldValue { get; }
 
-  /// <summary>The value the gesture scrolled to.</summary>
-  public int NewValue { get; }
+  /// <summary>The value the gesture scrolled to. A <see cref="ScrollBar.Scroll"/> handler may set it to move the
+  /// bar elsewhere (snapping, vetoing with <see cref="OldValue"/>), as in Windows Forms; the scrolling containers
+  /// (<see cref="Panel"/>, <see cref="Form"/>, <see cref="DataGridView"/>) report a scroll that already happened and
+  /// ignore it, as there too.</summary>
+  public int NewValue { get; set; }
 
   /// <summary>The axis that scrolled.</summary>
   public ScrollOrientation ScrollOrientation { get; }

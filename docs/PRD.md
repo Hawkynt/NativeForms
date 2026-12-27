@@ -4000,6 +4000,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         press (`MouseCaptureChanged`, no click on the release) through `ICanvasPeer.ReleaseCapture` (Win32
         `ReleaseCapture`; GTK and Cocoa keep the implicit grab, documented); `true` without a press takes nothing
         (`ControlCaptureTests`, `WinFormsControlCaptureTests`).
+  - [x] `ScrollEventArgs.NewValue` settable: a `ScrollBar.Scroll` handler redirects the gesture (clamped), on the
+        owner-drawn and the native bar, `ValueChanged` once with the final value; the scrolling containers ignore
+        it, as WinForms (`ScrollEventNewValueTests`, `WinFormsScrollNewValueTests`).
   - [x] Assigning `Control.Parent`: moves the control through `Controls.Remove`/`Add` (events, realization), `null`
         removes it; `Controls.Add` of a control with another parent moves it and a second add of a child moves it
         last, as WinForms. The backing field replaces the auto-property's, so no new field (`ControlParentSetterTests`,
