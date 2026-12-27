@@ -12,6 +12,8 @@ internal sealed partial class WinFormsRewriter {
   /// <summary>Static members the compatibility package adds to a toolkit type, by WinForms type.</summary>
   private static readonly (string Type, string Member, string Note)[] CompatStatics = [
     (Forms + ".Application", "UseWaitCursor", "Sets UseWaitCursor on every open form."),
+    (Forms + ".Application", "CommonAppDataRegistry", "The machine's registry key for the application; Windows only, Application.CommonAppDataPath elsewhere."),
+    (Forms + ".Application", "UserAppDataRegistry", "The user's registry key for the application; Windows only, Application.UserAppDataPath elsewhere."),
   ];
 
   /// <summary>A runtime member whose shape differs, rewritten; or <see langword="null"/> to go on as usual.</summary>

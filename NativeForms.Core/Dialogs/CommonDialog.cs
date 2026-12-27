@@ -38,7 +38,7 @@ public abstract class CommonDialog : Component {
   /// </summary>
   /// <exception cref="InvalidOperationException">No application message loop is running.</exception>
   public DialogResult ShowDialog()
-      => this.RunDialog(this.Backend);
+      => this.RunModal();
 
   /// <summary>
   /// Shows the native dialog owned by <paramref name="owner"/> and blocks until it closes, as Windows Forms does: a
@@ -50,9 +50,20 @@ public abstract class CommonDialog : Component {
     var previous = this.OwnerWindow;
     this.OwnerWindow = owner.OwnerForm()?.WindowPeer;
     try {
-      return this.RunDialog(this.Backend);
+      return this.RunModal();
     } finally {
       this.OwnerWindow = previous;
+    }
+  }
+
+  /// <summary>Runs the dialog, counted as a modal loop of the thread (<see cref="Application.EnterThreadModal"/>).</summary>
+  private DialogResult RunModal() {
+    var backend = this.Backend;
+    Application.BeginModal();
+    try {
+      return this.RunDialog(backend);
+    } finally {
+      Application.EndModal();
     }
   }
 

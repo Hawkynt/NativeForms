@@ -197,6 +197,16 @@ The static services WinForms code-behind reaches for, served by the running back
 | `UseWaitCursor` | In the `Hawkynt.NativeForms.WinForms` package: sets `UseWaitCursor` on every open form |
 | `SetUnhandledExceptionMode(UnhandledExceptionMode[, bool threadScope])` | Whether UI-thread exceptions are caught: `Automatic` (unless a debugger is attached and nobody subscribed), `ThrowException`, `CatchException`; a thread mode other than `Automatic` overrides the application mode |
 | `ThreadException` (event) | Receives every exception that escaped a UI-thread handler; the loop goes on. One handler: subscribing replaces the previous one, as in Windows Forms |
+| `CommonAppDataPath` / `LocalUserAppDataPath` / `UserAppDataPath` | `CompanyName/ProductName/ProductVersion` under the shared, the local and the roaming application-data folder, created when missing |
+| `CommonAppDataRegistry` / `UserAppDataRegistry` | In the `Hawkynt.NativeForms.WinForms` package: `Software\CompanyName\ProductName\ProductVersion` under `HKEY_LOCAL_MACHINE` or `HKEY_CURRENT_USER`, created when missing. Windows only; elsewhere they throw `PlatformNotSupportedException` |
+| `CurrentCulture` / `CurrentInputLanguage` | The thread's culture and `InputLanguage.CurrentInputLanguage`, both settable |
+| `Restart()` | `Exit` as usual; unless a form refuses to close, starts the executable again with the same arguments |
+| `EnterThreadModal` / `LeaveThreadModal` | Raised when the outermost modal loop begins and ends (`ShowDialog`, a message box, a common dialog), with the thread as sender |
+| `RegisterMessageLoop(MessageLoopCallback)` / `UnregisterMessageLoop()` | A callback `MessageLoop` asks outside `Run`, for a host that pumps messages itself |
+| `RaiseIdle(EventArgs)` / `FilterMessage(ref Message)` | Raise `Idle`, or run a message through the message filters, from code |
+| `AllowQuit` / `UseVisualStyles` / `HighDpiMode` | Always `true`, `true` and `PerMonitorV2`: every backend scales each window for its display |
+| `SafeTopLevelCaptionFormat` | Kept as set (default `{1} - {0} - {2}`); .NET runs no partially trusted code, so no caption uses it |
+| `SetSuspendState(PowerState, bool force, bool disableWakeEvent)` | Asks the platform to sleep or hibernate; whether it took the request. Win32 and GTK (logind); not on macOS ([backends.md](../backends.md#the-runtime-services)) |
 
 `BackendRegistry` (`Hawkynt.NativeForms.Backends`):
 

@@ -483,6 +483,40 @@ public sealed partial class GtkBackend : IPlatformBackend {
   }
 
   /// <inheritdoc />
+  /// <remarks>
+  /// logind's <c>Suspend</c> or <c>Hibernate</c> on <c>org.freedesktop.login1</c> over the system bus, interactive so
+  /// polkit may ask the user. <paramref name="force"/> and <paramref name="disableWakeEvent"/> have no logind
+  /// counterpart and are ignored. False without a system bus or logind, or when the request is refused.
+  /// </remarks>
+  public unsafe bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent) {
+    var bus = NativeMethods.g_bus_get_sync(NativeMethods.G_BUS_TYPE_SYSTEM, 0, out var error);
+    if (bus == 0) {
+      if (error != 0)
+        NativeMethods.g_error_free(error);
+
+      return false;
+    }
+
+    try {
+      var interactive = NativeMethods.g_variant_new_boolean(true);
+      var parameters = NativeMethods.g_variant_new_tuple(&interactive, 1);
+      var reply = NativeMethods.g_dbus_connection_call_sync(bus, "org.freedesktop.login1", "/org/freedesktop/login1",
+          "org.freedesktop.login1.Manager", hibernate ? "Hibernate" : "Suspend", parameters, 0, 0, -1, 0, out error);
+      if (reply == 0) {
+        if (error != 0)
+          NativeMethods.g_error_free(error);
+
+        return false;
+      }
+
+      NativeMethods.g_variant_unref(reply);
+      return true;
+    } finally {
+      NativeMethods.g_object_unref(bus);
+    }
+  }
+
+  /// <inheritdoc />
   public string? GetClipboardText() {
     EnsureInitialized();
     var clipboard = NativeMethods.gtk_clipboard_get(NativeMethods.gdk_atom_intern("CLIPBOARD", 0));

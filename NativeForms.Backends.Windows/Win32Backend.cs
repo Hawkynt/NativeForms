@@ -405,6 +405,12 @@ public sealed partial class Win32Backend : IPlatformBackend {
   }
 
   /// <inheritdoc/>
+  /// <remarks><c>SetSuspendState</c> of <c>powrprof.dll</c>; the process needs the shutdown privilege, which
+  /// an interactive user holds.</remarks>
+  public bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent)
+    => NativeMethods.SetSuspendState(hibernate ? (byte)1 : (byte)0, force ? (byte)1 : (byte)0, disableWakeEvent ? (byte)1 : (byte)0) != 0;
+
+  /// <inheritdoc/>
   public string? GetClipboardText() {
     if (NativeMethods.OpenClipboard(0) == 0)
       return null;

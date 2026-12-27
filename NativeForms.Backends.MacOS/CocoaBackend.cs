@@ -790,6 +790,13 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   }
 
   /// <inheritdoc/>
+  /// <remarks>
+  /// Not supported: macOS lets an application ask for sleep only through an Apple event to the system
+  /// (<c>loginwindow</c>), which needs the Automation entitlement and the user's consent; always false.
+  /// </remarks>
+  public bool SetSuspendState(bool hibernate, bool force, bool disableWakeEvent) => false;
+
+  /// <inheritdoc/>
   /// <inheritdoc/>
   /// <remarks><c>-[NSWorkspace openURL:]</c>: the default browser for a web address, the app that owns
   /// the document type for a <c>file:</c> URI.</remarks>
