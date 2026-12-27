@@ -414,6 +414,30 @@ public abstract partial class ToolStripItem {
   /// <see cref="ImageIndex"/>/<see cref="ImageKey"/> in the owning <see cref="ImageList"/>.</summary>
   internal bool HasIcon => this.Image is not null || ImageList.ResolveIndex(this.ImageList, this.ImageIndex, this.ImageKey) >= 0;
 
+  /// <summary>Repaints the item: asks the hosting strip to repaint the item's slot.</summary>
+  public void Invalidate() => this.Invalidate(new(Point.Empty, this.Bounds.Size));
+
+  /// <summary>Repaints part of the item, <paramref name="r"/> in the item's own coordinates.</summary>
+  public void Invalidate(Rectangle r) {
+    if (this.Owner is not ToolStripBase strip)
+      return;
+
+    var slot = this.Bounds;
+    if (slot.IsEmpty)
+      strip.Invalidate();
+    else
+      strip.Invalidate(new(slot.X + r.X, slot.Y + r.Y, r.Width, r.Height));
+  }
+
+  /// <summary>Makes the item the strip's highlighted one, as if the keyboard had moved to it;
+  /// <see cref="Selected"/> turns true and <see cref="SelectedChanged"/> is raised.</summary>
+  public void Select() => (this.Owner as ToolStripBase)?.SelectItem(this);
+
+  /// <summary>The size the strip lays the item out at; <paramref name="constrainingSize"/> is ignored,
+  /// as items take their own measured size. Off a strip that measures, the designed <see cref="Size"/>.</summary>
+  public Size GetPreferredSize(Size constrainingSize)
+      => this.Owner is ToolStripBase strip ? strip.PreferredSizeOf(this) : this.Size;
+
   /// <summary>Tells the owning collection (and thus the hosting strip) that this item changed.</summary>
   private protected void NotifyOwner() => this.Collection?.NotifyItemChanged();
 

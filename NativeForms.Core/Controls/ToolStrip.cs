@@ -346,6 +346,25 @@ public class ToolStrip : ToolStripBase {
   }
 
   /// <inheritdoc/>
+  internal override void SelectItem(ToolStripItem item) {
+    var index = this.Items.IndexOf(item);
+    if (index < 0 || index == _hoverIndex || !item.Available)
+      return;
+
+    var old = this.SelectedItem;
+    _hoverIndex = index;
+    old?.RaiseSelectedChanged();
+    item.RaiseSelectedChanged();
+    this.Invalidate();
+  }
+
+  /// <inheritdoc/>
+  internal override Size PreferredSizeOf(ToolStripItem item) {
+    var index = this.Items.IndexOf(item);
+    return index < 0 ? item.Size : this.ItemPreferredSize(index, item);
+  }
+
+  /// <inheritdoc/>
   internal override ToolStripItemPlacement ItemPlacement(ToolStripItem item) {
     var index = this.Items.IndexOf(item);
     if (index < 0)

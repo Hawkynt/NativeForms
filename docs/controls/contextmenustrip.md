@@ -43,7 +43,7 @@ menu item's drop-down as well.
 | `Items` | `ToolStripItemCollection` | The menu items, sharing the [`MenuStrip`](menustrip.md) item model — icons, check/radio marks, shortcut text, nested submenus, `ICommand` wiring. `Items.Add("Exit", image, onClick)` (and `Add(text)`, `Add(text, image)`) appends and returns a `ToolStripMenuItem`, `"-"` a separator, as in Windows Forms. |
 | `Opened` | event | Raised after the menu is shown. |
 | `Opening` | event | Raised before the menu is measured and shown, with a settable `CancelEventArgs.Cancel` — veto to keep it closed, or populate `Items` for the context on the fly; a menu still empty afterwards does not open. |
-| `OwnerItem` | `ToolStripItem?` (get) | The item whose drop-down this is, `null` for a free-standing menu. |
+| `OwnerItem` | `ToolStripItem?` | The item whose drop-down this is, `null` for a free-standing menu. Setting it only changes what the menu opens next to. |
 | `ShowCheckMargin` | `bool` (default `false`) | A column of its own for the check and radio marks, so a checked item can show its icon too. |
 | `ShowImageMargin` | `bool` (default `true`) | The column for item icons (and the marks, without a check margin). With neither margin the captions start 6 px from the edge and no icons or marks are drawn. |
 | `Show(Control control, Point clientLocation)` | method | Opens the menu at a position given in `control`'s client space. The control must be realized — only a live widget knows its screen position; before that the call is a no-op. |
