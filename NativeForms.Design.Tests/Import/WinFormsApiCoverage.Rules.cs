@@ -170,6 +170,26 @@ internal static partial class WinFormsApiCoverage {
     _ => null,
   };
 
+  /// <summary>Why one of the small types no other group takes (#771) is out of scope, or <see langword="null"/>.</summary>
+  private static string? RemainingTypeScope(string name) => name switch {
+    Forms + "ImageIndexConverter" or Forms + "ImageKeyConverter" or Forms + "LinkConverter" or Forms + "LinkArea.LinkAreaConverter"
+      or Forms + "OpacityConverter" or Forms + "SelectionRangeConverter"
+      => "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes image indexes and keys, links, link areas, opacity and selection ranges itself, without TypeDescriptor",
+    Forms + "AmbientProperties" => ActiveX,
+    Forms + "IComponentEditorPageSite" or Forms + "IFileReaderService" or Forms + "RelatedImageListAttribute"
+      or Forms + "DockingAttribute" or Forms + "DockingBehavior" => DesignTime,
+    Forms + "IWindowTarget" => "the control's Win32 window procedure chain (`Control.WindowTarget`); a NativeForms control has no window of its own to subclass, and WndProc sees only the synthesized input messages",
+    Forms + "PreProcessControlState" => WindowMessages,
+    Forms + "StructFormat" => "documented by WinForms as not used: no public member takes or returns it",
+    Forms + "LinkState" or Forms + "ICommandExecutor" => "no public WinForms member takes or returns it: a leftover of WinForms' internals",
+    Forms + "WindowsFormsSection" => "the `<windows.forms>` section of a .NET Framework app.config, read through System.Configuration; NativeForms reads no configuration file, so set what it held (the JIT debugging switch) in code",
+    Forms + "FrameStyle" => "the line of `ControlPaint.DrawReversibleFrame`: reversible drawing straight onto the screen outside any window, which Wayland and macOS give no client; draw the rubber band on the control's own canvas",
+    Forms + "OwnerDrawPropertyBag" => "the result of `TreeView.GetItemRenderStyles`, the Win32 custom-draw hook, which is out of scope: set the node's ForeColor, BackColor and NodeFont, or draw it in DrawNode",
+    Forms + "IDataGridViewEditingCell" => GridCustomCell,
+    Forms + "IAsyncDropTarget" => "the Windows shell's asynchronous drop of virtual files (IDataObjectAsyncCapability), run off the UI thread; every NativeForms backend hands a drop over on the UI thread through DragDrop",
+    _ => null,
+  };
+
   /// <summary>Why a whole type is out of scope, or <see langword="null"/>.</summary>
   private static string? OutOfScopeType(INamedTypeSymbol type) {
     var name = WinFormsApiUses.Key(type);
@@ -189,6 +209,10 @@ internal static partial class WinFormsApiCoverage {
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor";
     if (name is Forms + "PaddingConverter" or Forms + "Layout.TableLayoutSettingsTypeConverter")
       return "a TypeConverter for the Visual Studio property grid and the localizable designer's resources; the NativeForms designer edits a padding itself, and the import writes a table's serialized settings out as its counts and styles";
+    if (RemainingTypeScope(name) is { } remaining)
+      return remaining;
+    if (name.StartsWith("System.Resources.ResX", StringComparison.Ordinal))
+      return "reads and writes .resx files at run time, whose nodes name their types for a TypeConverter or BinaryFormatter to create: reflection, which NativeAOT forbids; the importer turns the project's .resx files into NativeForms resources when it converts the project";
     if (name == Forms + "TableLayoutStyleCollection")
       return "the untyped base of the column and row style collections, which NativeForms types per axis: reach the styles through `ColumnStyles` (`TableLayoutStyleCollection<ColumnStyle>`) or `RowStyles`";
     if (name is Forms + "ScrollableControl.DockPaddingEdgesConverter")

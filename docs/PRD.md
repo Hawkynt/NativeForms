@@ -4751,6 +4751,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `SpinnerHooks` runtime sample).
   - [x] `ITypedDataObject`: the four `TryGetData<T>` overloads as an interface, which `DataObject` implements, so a
         clipboard or drag object tested for it reads typed values (`DataObjectTests`, `WinFormsMappingTests.ApiCoverage`).
+  - [x] Types without a counterpart, each out of scope with its reason: the designer's type converters (image
+        index and key, link, link area, opacity, selection range), `AmbientProperties` (ActiveX), the design-time
+        `IComponentEditorPageSite`, `IFileReaderService`, `RelatedImageListAttribute`, `DockingAttribute` and
+        `DockingBehavior`, the Win32 `IWindowTarget` and `PreProcessControlState`, the unused `StructFormat`,
+        `LinkState` and `ICommandExecutor`, the app.config `WindowsFormsSection`, `FrameStyle` and
+        `OwnerDrawPropertyBag` (their only users are out of scope), `IDataGridViewEditingCell` and the shell's
+        `IAsyncDropTarget`; the run-time ResX reader, writer, set, data node and file reference, which create types
+        by name (the importer converts a project's .resx files instead) (`WinFormsMappingTests.ApiCoverage`).
   - [x] Labels, tips and owned forms: `Label.PreferredWidth`, the protected `RenderTransparent` (the back colour is
         not opaque; the setter changes nothing, as in WinForms), `CalcImageRenderBounds` and the overridable
         `DrawImage` the label paints its image through; `LinkLabel.PointInLink`, `OverrideCursor` (the hand over a
