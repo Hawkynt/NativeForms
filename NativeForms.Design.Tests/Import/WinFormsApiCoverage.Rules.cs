@@ -77,6 +77,9 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "ContextMenu", "OnCollapse", null, "an override becomes one of `OnClosed`, its `base` call too; the argument is a `ToolStripDropDownClosedEventArgs` (#762)"),
     (Forms + "MenuItem", "OnPopup", null, "an override becomes one of `OnDropDownOpening`, its `base` call too (#762)"),
     (Forms + "MenuItem", "OnInitMenuPopup", null, "an override becomes one of `OnDropDownOpening`, which runs where Windows' WM_INITMENUPOPUP did (#762)"),
+    (Forms + "StatusBar", "OnPanelClick", null, "an override becomes one of `OnItemClicked`, its `base` call too; the strip calls it for every click on a label (#762)"),
+    (Forms + "StatusBarPanelClickEventArgs", ".ctor", null, "`new ToolStripItemClickedEventArgs(panel)`: the button, the click count and the position are not passed (#762)"),
+    (Forms + "StatusBarPanelClickEventArgs", "StatusBarPanel", null, "read as `ClickedItem`, the clicked label (#762)"),
     ("System.Drawing.Font", ".ctor", ".ctor(Font, FontStyle)", "`WithStyle`: a NativeForms font is immutable and derives a styled copy"),
     ("System.Drawing.Font", ".ctor", ".ctor(string, float, FontStyle, GraphicsUnit)", "family, point size and style kept; the unit is dropped"),
     ("System.Drawing.Font", ".ctor", ".ctor(string, float, FontStyle, GraphicsUnit, byte)", "family, point size and style kept; the unit and character set are dropped"),
@@ -135,9 +138,11 @@ internal static partial class WinFormsApiCoverage {
   /// Why naming a type is out of scope although its members are mapped through the types derived from it, or
   /// <see langword="null"/>; unlike <see cref="OutOfScopeType"/> it leaves the members' rows alone.
   /// </summary>
-  private static string? OutOfScopeTypeName(string name) => name == Forms + "Layout.ArrangedElementCollection"
-    ? "the shared base of `Control.ControlCollection` and `ToolStripItemCollection`, which NativeForms keeps as two separate collections: declare the variable as either, whose members are all mapped"
-    : null;
+  private static string? OutOfScopeTypeName(string name) => name switch {
+    Forms + "Layout.ArrangedElementCollection" => "the shared base of `Control.ControlCollection` and `ToolStripItemCollection`, which NativeForms keeps as two separate collections: declare the variable as either, whose members are all mapped",
+    Forms + "WebBrowserBase" => "the ActiveX hosting base of `WebBrowser`, " + ActiveX + ": `WebBrowser` maps to `WebView`, which has the control members listed here",
+    _ => null,
+  };
   private const string WindowMessages = "Win32 message preprocessing; a NativeForms control gets its input as events from the backend (WndProc sees only the synthesized input messages): handle KeyDown, KeyPress and the mouse events, or override ProcessCmdKey, IsInputKey and ProcessDialogKey";
   private const string ImeModes = "the per-control Win32 IME mode; the platform's input method handles text entry, and the import drops ImeMode";
 
@@ -149,7 +154,6 @@ internal static partial class WinFormsApiCoverage {
     "CanEnableIme" or "DefaultImeMode" or "ImeModeBase" or "PropagatingImeMode" => ImeModes,
     "CreateHandle" or "DestroyHandle" or "RecreateHandle" or "RecreatingHandle" => "the toolkit creates, re-creates and destroys the native peer itself when a property needs it; react in OnHandleCreated and OnHandleDestroyed",
     "RaiseKeyEvent" or "RaiseMouseEvent" or "RaisePaintEvent" or "RaiseDragEvent" => "raises a handler kept under a key of the component's EventHandlerList; WinForms' own keys are private, so only a derived control's events go through it, and NativeForms events have no such keys: raise yours from OnKeyDown, OnMouseDown, OnPaint or OnDragDrop",
-    "AccessibilityNotifyClients" or "GetAccessibilityObjectById" => "Microsoft Active Accessibility by child id (WinEvents, IAccessible); NativeForms raises the platform's accessibility events itself when a name, value, state, the selection, the focus or the children change, through each control's AccessibleObject",
     "IsAccessible" => "the .NET Framework 1 switch hiding a control from accessibility clients; every NativeForms control exposes its AccessibleObject",
     "RenderRightToLeft" => "obsolete in WinForms and always false; right-to-left painting follows RightToLeft and RightToLeftLayout",
     "ScaleCore" => "the .NET Framework 1 scaling hook, obsolete in WinForms; override ScaleControl",
@@ -171,7 +175,7 @@ internal static partial class WinFormsApiCoverage {
       return DesignTime;
     if (ns == "System.Drawing.Interop")
       return "Win32 interop structures for P/Invoke";
-    if (name == Forms + "AxHost" || name.StartsWith(Forms + "AxHost.", StringComparison.Ordinal) || name is Forms + "WebBrowserSiteBase")
+    if (name == Forms + "AxHost" || name.StartsWith(Forms + "AxHost.", StringComparison.Ordinal) || name is Forms + "WebBrowserSiteBase" or Forms + "WebBrowser.WebBrowserSite")
       return ActiveX;
     if (name == Forms + "CreateParams")
       return WindowClass;
@@ -186,6 +190,8 @@ internal static partial class WinFormsApiCoverage {
       return "the untyped base of the column and row style collections, which NativeForms types per axis: reach the styles through `ColumnStyles` (`TableLayoutStyleCollection<ColumnStyle>`) or `RowStyles`";
     if (name is Forms + "ScrollableControl.DockPaddingEdgesConverter")
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer writes Padding itself, without TypeDescriptor";
+    if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name) is { Target: null, Note: { } note } && GdiPlusMapping.OutOfScopeNotes.Contains(note))
+      return Plain(note);
     if (name == Forms + "NativeWindow")
       return "Win32 window subclassing; a NativeForms control has no window procedure of its own to replace";
     if (GridTypeScope(name) is { } grid)
@@ -198,9 +204,27 @@ internal static partial class WinFormsApiCoverage {
       return "Win32 IMM32 calls on a window handle (ImmGetContext, conversion-mode tables); the platform's input method serves every NativeForms text widget";
     if (name is Forms + "RichTextBoxSelectionAttribute" or Forms + "RichTextBoxWordPunctuations")
       return "no public WinForms member takes or returns it: a leftover of the Rich Edit wrapper's private helpers";
+    if (AccessibleTypeScope(name) is { } accessible)
+      return accessible;
+    if (name is Forms + "UpDownEventArgs" or Forms + "UpDownEventHandler")
+      return "no public WinForms member raises or takes it: the arguments of the up-down's internal button event; a derived spinner overrides UpButton and DownButton";
 
     return null;
   }
+
+  // #269: the accessible objects WinForms builds on a Win32 handle or on a type NativeForms has no control for.
+  private static string? AccessibleTypeScope(string name) => name switch {
+    Forms + "ComboBox.ChildAccessibleObject" => "the element of a native combo box's Win32 child window (its edit or list box), made from the child's handle; the platform's own combo box widget publishes its parts itself",
+    Forms + "ToolStripDropDown.ToolStripDropDownAccessibleObject" => "the element of a drop-down window; a NativeForms `ToolStripDropDown` is a component the menu engine shows, not a control, so there is no element of its own to derive from, and its items publish `ToolStripItem.ToolStripItemAccessibleObject`s",
+    Forms + "DataGridColumnStyle.DataGridColumnHeaderAccessibleObject" => "the column header element of the removed .NET Framework `DataGrid`; the grid converts to `DataGridView`, which publishes its column headers itself",
+    _ => null,
+  };
+
+  /// <summary>Why a member of an accessible object is out of scope, or <see langword="null"/> (#269).</summary>
+  private static string? AccessibleMemberScope(string name, ISymbol member) => (name, member.Name) switch {
+    (Forms + "AccessibleObject", "UseStdAccessibleObjects") => "wraps the system's standard MSAA object of a Win32 window handle; a NativeForms element answers every query itself, on each platform, and a native widget publishes its own",
+    _ => null,
+  };
 
   private const string RetiredOnStrips = "hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply";
 
@@ -367,7 +391,7 @@ internal static partial class WinFormsApiCoverage {
     _ => null,
   } : null;
 
-  /// <summary>Why a member of the removed menus is out of scope (#762), or <see langword="null"/>.</summary>
+  /// <summary>Why a member of the removed menus or status bar is out of scope (#762), or <see langword="null"/>.</summary>
   private static string? MenuOutOfScope(string name, ISymbol member) => (name, member.Name) switch {
     (Forms + "Menu", "Handle" or "CreateMenuHandle") or (Forms + "MenuItem", "MenuID")
       => "the Win32 menu handle (HMENU) and item id; the menu strip, the context menu strip and the menu item have none, each backend builds its own menus",
@@ -377,6 +401,7 @@ internal static partial class WinFormsApiCoverage {
       => "Win32 shortcut preprocessing of a menu's items; each item's `ShortcutKeys` runs it, and a form or control overrides `ProcessCmdKey` for keys of its own",
     (Forms + "Menu", ".ctor") => "the constructor of the abstract base; a project's menu derives from `MainMenu`, `ContextMenu` or `MenuItem`, which convert",
     (Forms + "Menu.MenuItemCollection", ".ctor") => "a menu creates its item collection itself; add, insert and remove items through `Items` or `DropDownItems`",
+    (Forms + "StatusBar.StatusBarPanelCollection", ".ctor") => "a status strip creates its item collection itself; add, insert and remove labels through `Items`",
     _ => null,
   };
 
@@ -389,6 +414,8 @@ internal static partial class WinFormsApiCoverage {
       return CellKindSettings;
     if (GridMemberScope(name, member, id) is { } grid)
       return grid;
+    if (AccessibleMemberScope(name, member) is { } accessible)
+      return accessible;
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor, Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] }
         || member is IMethodSymbol { Name: "GetObjectData" or "Serialize" or "Deserialize", Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] })
       return Serialization;
@@ -473,6 +500,9 @@ internal static partial class WinFormsApiCoverage {
       return "the Win32 window handle of the dialog while it shows; the dialog the toolkit composes where the platform has none owns no such handle, and NativeForms changes a shown dialog through its page";
     if (name == Forms + "TaskDialogIcon" && member.Name is "IconHandle")
       return "the Win32 icon handle (HICON) of a custom icon; a NativeForms TaskDialogIcon carries an image that each backend turns into its own icon";
+    if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is { } scoped
+        && scoped is not (GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes or GdiPlusMapping.Win32Handles) && GdiPlusMapping.OutOfScopeNotes.Contains(scoped))
+      return Plain(scoped);
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes)
       return "CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB";
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.ScreenDrawing)

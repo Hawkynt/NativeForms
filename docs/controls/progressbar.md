@@ -36,6 +36,7 @@ bar.Style = ProgressBarStyle.Marquee;   // indeterminate sweep, timer-driven
 | Name | Description |
 |---|---|
 | `PerformStep()` | Advances `Value` by `Step`, clamped at `Maximum`. |
+| `Increment(value)` | Moves `Value` by `value` (back for a negative one), clamped into the range. |
 
 ### Events
 

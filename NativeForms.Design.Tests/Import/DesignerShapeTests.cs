@@ -95,6 +95,26 @@ internal sealed class DesignerShapeTests : ImportFixture {
     }
   }
 
+  /// <summary>
+  /// The guarded members of the shapes: the WinForms look, text renderer and initialization brackets NativeForms has no
+  /// counterpart for on purpose. Everything else the shapes set converts (#590).
+  /// </summary>
+  private static readonly string[] WithoutCounterpart = ["BeginInit", "EndInit", "UseCompatibleTextRendering", "UseVisualStyleBackColor"];
+
+  [TestCaseSource(typeof(DesignerShapes), nameof(DesignerShapes.Names))]
+  public void Given_AShape_Then_OnlyMembersWithoutACounterpartAreGuarded(string name) {
+    var result = Convert(DesignerShapes.All[name]);
+    var guarded = result.Files.Values.SelectMany(f => CSharpSyntaxTree.ParseText(f).GetRoot().DescendantTrivia())
+      .Where(t => t.IsKind(SyntaxKind.DisabledTextTrivia))
+      .SelectMany(t => t.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)).ToList();
+    var dropped = result.Report.Items.Where(i => i.Detail.StartsWith("Dropped: ", StringComparison.Ordinal)).ToList();
+
+    Assert.Multiple(() => {
+      Assert.That(guarded, Is.All.Matches<string>(line => WithoutCounterpart.Any(m => line.Contains("." + m, StringComparison.Ordinal))));
+      Assert.That(dropped, Has.Count.EqualTo(guarded.Count), "each one is reported with its reason");
+    });
+  }
+
   private static string WriteBaseline(SortedDictionary<string, string> rows) {
     var text = new StringBuilder("""
       # The designer-code shapes ratchet (#476), checked by DesignerShapeTests against DesignerShapes.cs.

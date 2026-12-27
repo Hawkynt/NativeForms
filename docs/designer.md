@@ -1905,6 +1905,14 @@ What lies outside the selected folder is pulled in, and the report lists each pi
 - An in-place import changes nothing outside the selected folder: a project there keeps pointing at
   the original, unconverted, and is reported.
 
+Only the files a project builds are converted, counted and checked (#666): its explicit item list or the SDK's
+default patterns, then each `Include`, `Exclude` and `Remove` in order, `DefaultItemExcludes` and the items of
+imported files included. So projects that share a folder (dockpanelsuite's themes) each convert and register their
+own sources and `.resx` files, and a folder a project removes with `Compile Remove="Old\**"` stays as it was, with
+the resources of its forms outside the build. The build itself does not run, so what only it can decide keeps a
+file in: a conditional `Include` counts, a conditional `Remove` does not, and an `Include` through an unknown
+property may name any file of the folder. A project without an SDK or an item list takes the whole folder.
+
 The default destination is a sibling folder named `<project>.NativeForms`, next to the common
 folder when the import pulls in projects from outside the selected one. You can supply an empty
 folder with `ProjectImportOptions.OutputDirectory`. With `InPlace`, the importer takes a snapshot,
@@ -2082,7 +2090,8 @@ corpus too, and the baseline changes the day it improves.
 one or more per control family and import feature (#478). CI runs them on Linux with the managed
 renderer on every pull request and in the merge train, beside the test matrix (#623), with
 `--regressions-only`: a wide sample fails only when a build that succeeded fails, the sample no longer
-converts at all, fewer forms convert, or a form its baseline knows no longer opens or throws. Every other
+converts at all, a form no longer converts (compared by file; `NotCompiled` in `ImportCorpusTests` names forms the
+source project removes from its build), or a form its baseline knows no longer opens or throws. Every other
 difference is drift: the run lists it in the job summary and in `artifacts/import-corpus/<sample>/drift.txt`
 and passes. The attention and diagnostic rows move both ways when one error unmasks another, and two
 importer changes that each match the baseline produce a third outcome together, so an exact comparison
@@ -2104,7 +2113,7 @@ from, and `generate.yml` writes it on main after the landing.
 |---|---|---|---|
 | `controls` | [dotnet/winforms](https://github.com/dotnet/winforms/tree/c8840f65ffd8f5d07f72baad37d0b470cf9ef31f/src/test/integration/WinformsControlsTest) (MIT) | Every control family: menus, tool strips, MDI, dialogs, lists, trees, grids, charts, splitters, scrolling | import refused (InvalidDataException) |
 | `charts` | [dotnet/winforms-datavisualization](https://github.com/dotnet/winforms-datavisualization/tree/022f396f0561532c58d3af6f16cba8daa4386ce6/sample/ChartSamples) (MIT) | DataVisualization chart samples | import refused (DecoderFallbackException) |
-| `docking` | [dockpanelsuite/dockpanelsuite](https://github.com/dockpanelsuite/dockpanelsuite/tree/577d5b8b85b27c0bcb48c885fed56eba31ed3bcc) (MIT) | MDI docking on .NET Framework 4.6.2 with a custom control library | 17 forms, build fails |
+| `docking` | [dockpanelsuite/dockpanelsuite](https://github.com/dockpanelsuite/dockpanelsuite/tree/577d5b8b85b27c0bcb48c885fed56eba31ed3bcc) (MIT) | MDI docking on .NET Framework 4.6.2 with a custom control library | 11 forms, build fails |
 | `localized` | [ravibpatel/AutoUpdater.NET](https://github.com/ravibpatel/AutoUpdater.NET/tree/b3be7f28e6d4df0c4b383939b846f798eeb18187/AutoUpdater.NET) (MIT) | Forms in a multi-targeted library, localized into many cultures | 3 forms, build fails |
 | `darkui` | [RobinPerris/DarkUI](https://github.com/RobinPerris/DarkUI/tree/4f4a491dccaeba194f9c722a401ab60139d3554a) (MIT) | Owner-drawn control library and its example | 11 forms, build fails |
 | `material` | [IgnaceMaes/MaterialSkin](https://github.com/IgnaceMaes/MaterialSkin/tree/7c7634cf0873b829401f36fbe03c92f4a5da2dae) (MIT) | Owner-drawn themed controls and form inheritance | 1 form, build fails |
@@ -2247,7 +2256,14 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   `ToolStripStatusLabel`s. `AutoSize = Spring` sets `Spring`. The default sunken border and `Raised` become a
   border on all sides. With `ShowPanels = false` (the default) the bar's `Text`, in the designer and in code,
   goes to a spring label of its own (`statusBar1Text`). `PanelClick` reaches the handler with the panel as
-  `e.ClickedItem`.
+  `e.ClickedItem`. A panel that neither springs nor fits its contents keeps a fixed width: its `Width` (100
+  unless set) raised to its `MinWidth`. `Alignment` becomes `TextAlign`, `Panels` the strip's `Items`, and
+  `Parent` the strip. In code, `AutoSize` and `BorderStyle` translate to `Spring`, `AutoSize`, `BorderSides`
+  and `BorderStyle`, reading back as the compatibility package's `StatusBarPanelAutoSize` and
+  `StatusBarPanelBorderStyle`; `new StatusBarPanel()` is a 100-pixel label with a sunken border, `BeginInit`
+  and `EndInit` go, and `new StatusBarPanelClickEventArgs(panel, …)` keeps the panel. An `OnPanelClick`
+  override becomes one of `OnItemClicked`, and `MinWidth` in code comes from the compatibility package (#762).
+  Owner-drawn panels (`Style = OwnerDraw`, `DrawItem`) stay under `#if WINFORMS_ORIGINAL` with a report entry.
 - **`DataGrid`** becomes a `DataGridView`. The table style named by `DataMember` (or the first one) is
   folded into the grid, and its column styles become text and check columns. Each column reads its
   `MappingName` from each `DataRow` or `DataRowView`, with `NullText`, `Format` and `TrueValue`/`FalseValue`.
@@ -2608,8 +2624,7 @@ member's `[DefaultValue]`; [winforms-import.md](winforms-import.md#defaults-writ
 Left as documented differences, not written out: `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
 and `InitialImage` (WinForms' built-in bitmaps have no toolkit counterpart), theme colours where WinForms reports
 system colours (`TreeView.LineColor`, the calendar and tool tip colours), `RichTextBox.MaxLength` (both
-effectively unlimited), `MaskedTextBox.MaxLength` (the mask sets the length), `RadioButton.TabStop` (WinForms reaches a group through arrow keys, which the toolkit's group does
-not have yet, so every radio button stays a stop), `TableLayoutPanel.ColumnCount`/`RowCount` (the toolkit
+effectively unlimited), `MaskedTextBox.MaxLength` (the mask sets the length), `TableLayoutPanel.ColumnCount`/`RowCount` (the toolkit
 keeps at least one) and `ComboBox.DropDownHeight` (the toolkit sizes the list by `MaxDropDownItems`).
 
 ### Fallbacks and the migration report

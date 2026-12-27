@@ -14,7 +14,7 @@ public abstract partial class ToolStripItem {
     public ToolStripItemDisplayStyle? DisplayStyle;
     public ToolStripItemAlignment Alignment;
     public ContentAlignment ImageAlign = ContentAlignment.MiddleCenter;
-    public ContentAlignment TextAlign = ContentAlignment.MiddleCenter;
+    public ContentAlignment? TextAlign;
     public TextImageRelation TextImageRelation = TextImageRelation.ImageBeforeText;
     public ToolStripItemImageScaling ImageScaling = ToolStripItemImageScaling.SizeToFit;
     public ToolStripItemOverflow? Overflow;
@@ -145,13 +145,17 @@ public abstract partial class ToolStripItem {
   public ContentAlignment TextAlign {
     get => _settings?.TextAlign ?? ContentAlignment.MiddleCenter;
     set {
-      if (value == this.TextAlign)
+      if (_settings?.TextAlign == value)
         return;
 
       this.Settings.TextAlign = value;
       this.NotifyOwner();
     }
   }
+
+  /// <summary>Whether <see cref="TextAlign"/> was set, even to its default: a status bar panel keeps its caption at the
+  /// left edge unless it was told where.</summary>
+  internal bool HasTextAlign => _settings?.TextAlign is not null;
 
   /// <summary>Where the image goes relative to the text. Defaults to <see cref="TextImageRelation.ImageBeforeText"/>.</summary>
   public TextImageRelation TextImageRelation {

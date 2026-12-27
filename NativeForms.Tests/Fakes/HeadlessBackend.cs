@@ -2802,6 +2802,14 @@ internal sealed class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
 
   public void NavigateToString(string html) => this.RequestedHtml.Add(html);
 
+  /// <summary>Every request navigation the core asked for, in order: the address, the body and the headers.</summary>
+  public List<(string Url, byte[]? PostData, string? Headers)> RequestedWith { get; } = [];
+
+  public void Navigate(string url, byte[]? postData, string? headers) {
+    this.RequestedWith.Add((url, postData, headers));
+    this.Navigate(url);
+  }
+
   public void GoBack() {
     ++this.GoBackCalls;
     if (this.CanGoBack)

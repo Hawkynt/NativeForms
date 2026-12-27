@@ -195,6 +195,10 @@ public sealed partial class Win32WebViewTests {
   public void Given_the_Windows_Forms_options_then_the_document_script_navigation_control_and_load_events_work_on_the_engine()
       => WebViewOptionsScenario.Verify(WebViewOptionsScenario.Run(new Win32Backend()));
 
+  [Test]
+  public void Given_a_request_with_a_body_and_headers_then_the_server_receives_them()
+      => WebViewRequestScenario.Verify(WebViewRequestScenario.Run(new Win32Backend()));
+
   [TestCase(13, WebViewError.HostNotFound)]
   [TestCase(7, WebViewError.Timeout)]
   [TestCase(1, WebViewError.Certificate)]

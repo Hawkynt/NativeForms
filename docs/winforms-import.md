@@ -2131,7 +2131,8 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | WinForms | NativeForms | Mapped to another member | Without equivalent |
 | --- | --- | --- | --- |
 | `System.Drawing.ContentAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | – | – |
-| `System.Windows.Forms.AccessibleRole` | `Hawkynt.NativeForms.AccessibleRole` | `Outline` → `Tree`, `DropList` → `ComboBox`, `ButtonDropDown` → `PushButton`, `ButtonMenu` → `PushButton`, `ButtonDropDownGrid` → `PushButton`, `SplitButton` → `PushButton` | `None`, `TitleBar`, `Grip`, `Sound`, `Cursor`, `Caret`, `Alert`, `Client`, `MenuPopup`, `ToolTip`, `Application`, `Document`, `Chart`, `Dialog`, `Border`, `Separator`, `StatusBar`, `ColumnHeader`, `RowHeader`, `Column`, `Row`, `Cell`, `HelpBalloon`, `Character`, `OutlineItem`, `PropertyPage`, `Indicator`, `Dial`, `HotkeyField`, `SpinButton`, `Diagram`, `Animation`, `Equation`, `WhiteSpace`, `Clock`, `IpAddress`, `OutlineButton` |
+| `System.Windows.Forms.AccessibleEvents` | `Hawkynt.NativeForms.AccessibleEvent` | – | – |
+| `System.Windows.Forms.AccessibleRole` | `Hawkynt.NativeForms.AccessibleRole` | `Outline` → `Tree`, `OutlineItem` → `TreeItem`, `DropList` → `ComboBox`, `ButtonDropDown` → `PushButton`, `ButtonMenu` → `PushButton`, `ButtonDropDownGrid` → `PushButton`, `SplitButton` → `PushButton` | – |
 | `System.Windows.Forms.AnchorStyles` | `Hawkynt.NativeForms.AnchorStyles` | – | – |
 | `System.Windows.Forms.Appearance` | `Hawkynt.NativeForms.Appearance` | – | – |
 | `System.Windows.Forms.AutoCompleteMode` | `Hawkynt.NativeForms.AutoCompleteMode` | – | – |
@@ -2267,7 +2268,7 @@ same way, and the project references the package only when converted drawing is 
 | shapes | 16 | 47 | 6 | – |
 | text | 14 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection` |
 | images | 17 | 59 | 16 | – |
-| transforms | 4 | 45 | 8 | – |
+| transforms | 4 | 47 | 6 | – |
 | clipping | 2 | 27 | 4 | – |
 | paths | 2 | 30 | 11 | – |
 | gradients | 6 | 20 | 0 | – |
@@ -2496,10 +2497,7 @@ same way, and the project references the package only when converted drawing is 
   - mapped: every member
 
 - `System.Drawing.Drawing2D.Matrix` → `Hawkynt.NativeForms.WinForms.Drawing.Matrix`: Row-vector convention and MatrixOrder as in GDI+.
-  - mapped: `Elements`, `OffsetX`, `OffsetY`, `IsIdentity`, `IsInvertible`, `Reset`, `Translate`, `Scale`, `Rotate`, `RotateAt`, `Shear`, `Multiply`, `Invert`, `TransformPoints`, `TransformVectors`, `Clone`, `Dispose`
-  - unsupported:
-    - `MatrixElements`: Use Elements.
-    - `VectorTransformPoints`: Use TransformVectors.
+  - mapped: `Elements`, `OffsetX`, `OffsetY`, `IsIdentity`, `IsInvertible`, `Reset`, `Translate`, `Scale`, `Rotate`, `RotateAt`, `Shear`, `Multiply`, `Invert`, `TransformPoints`, `TransformVectors`, `Clone`, `Dispose`, `MatrixElements`, `VectorTransformPoints`
 
 - `System.Drawing.Drawing2D.MatrixOrder` → `Hawkynt.NativeForms.WinForms.Drawing.MatrixOrder`
   - mapped: every member

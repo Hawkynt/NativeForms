@@ -131,7 +131,9 @@ internal static partial class WinFormsApiCoverage {
     private static bool SameKind(ISymbol member, ISymbol candidate) {
       if (candidate.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal))
         return false;
-      if (member.DeclaredAccessibility == Accessibility.Public && candidate.DeclaredAccessibility != Accessibility.Public)
+      // An abstract class's constructor runs only from a derived class's, so a protected one serves a public one.
+      if (member.DeclaredAccessibility == Accessibility.Public && candidate.DeclaredAccessibility != Accessibility.Public
+          && candidate is not IMethodSymbol { MethodKind: MethodKind.Constructor, ContainingType.IsAbstract: true })
         return false;
 
       return (member, candidate) switch {

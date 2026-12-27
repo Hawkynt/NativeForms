@@ -2049,6 +2049,16 @@ strategy (may differ per platform; note exceptions inline).
       `NewWindow` (no window ever opens; uncancelled loads here), `ProgressChanged`, `DownloadStarting`,
       `Navigating.TargetFrameName`, `Stop`; the WinForms importer maps every `WebBrowser` member (`ScriptErrorsSuppressed`,
       `DocumentText` and `Refresh` through translate rules)
+- [x] `WebView` navigation state and requests (#544) — `IsBusy`, `IsDocumentLoaded`, `CanGoBackChanged` /
+      `CanGoForwardChanged` (raised when the value changed), `Navigate(url, postData, additionalHeaders)` (WebView2
+      `NavigateWithWebResourceRequest`, WKWebView `NSMutableURLRequest`, WebKitGTK headers on a `WebKitURIRequest`
+      and the body as a self-submitting form of its url-encoded fields); `WebBrowser`'s `ReadyState`,
+      `EncryptionLevel`, `IsOffline`, `GoHome`/`GoSearch`, `Navigate` into a new window or a named frame and with a
+      request, `ShowPrintDialog`/`ShowPrintPreviewDialog`/`ShowPageSetupDialog` (the engine's print UI),
+      `ShowPropertiesDialog`, `ShowSaveAsDialog` and the three enums from the compatibility package; overrides of
+      `OnEncryptionLevelChanged` and `OnFileDownload` run from `Navigated` and `DownloadStarting`
+      (`WebViewNavigationStateTests`, `WebViewRequestTests`, `WinFormsWebBrowserTests`, the request scenario on
+      WebKitGTK and WebView2)
 - [x] `PropertyGrid` (owner) — category grouping, per-type editors reusing the real pickers, and the
       source-generated `PopulateGrid` of §16; see [controls/propertygrid.md](controls/propertygrid.md)
 
@@ -2108,6 +2118,12 @@ strategy (may differ per platform; note exceptions inline).
       elsewhere; `IsDirectPrintingSupported` in the compatibility package; the `DEVMODE`/`DEVNAMES` handles and
       `MarginsConverter` are out of scope with their reason (`PrinterCapabilitiesTests`, `Win32PrintingTests`,
       `WinFormsConversionTests`, `WinFormsMappingTests.ApiCoverage`)
+- [x] Print controllers (#767) — `PrintDocument.PrintController` (a `StandardPrintController` until set) runs in
+      Windows Forms' order around the document's events; `PreviewPrintController` keeps the pages
+      (`GetPreviewPageInfo`, `PreviewPageInfo` with an image drawn at the screen's resolution, `UseAntiAlias`); a
+      controller of the application's own may hand the handlers its own surface; `PrintControllerWithStatusDialog`
+      shows the page under way and cancels the run; a failed run reaches the controller as cancelled
+      (`PrintControllerTests`, `PrintDocumentTests`, `WinFormsMappingTests.ApiCoverage`)
 - [x] The WinForms import maps the printing components (#353) — `PrintDocument`, `PrintDialog`,
       `PageSetupDialog`, `PrintPreviewDialog`, `PrintPreviewControl` with their designer members;
       `System.Drawing.Printing` becomes `Hawkynt.NativeForms.Printing`; a `PrintPage` handler drawing with
@@ -2562,6 +2578,33 @@ strategy (may differ per platform; note exceptions inline).
           selection and state changes are raised as UIA events while a client listens. MSAA keeps the
           stock-control shadow. Read back through the UI Automation client on the Windows CI leg.
     - [ ] macOS: `NSAccessibilityElement` children for the parts.
+    - [x] The Windows Forms accessibility API a port's own code uses (#269): `AccessibleObject`'s `HitTest`,
+          `Navigate` (`AccessibleNavigation`), `Select` (`AccessibleSelection`), `GetSelected`, `KeyboardShortcut`,
+          settable `Name` and `Value`, `RaiseLiveRegionChanged` (`IAutomationLiveRegion`, which `Label` and
+          `ToolStripStatusLabel` implement) and `RaiseAutomationNotification` (`AutomationNotificationKind`,
+          `AutomationNotificationProcessing`); every WinForms role, state and event (`AccessibleRole`,
+          `AccessibleStates`, `AccessibleEvent` named and numbered as WinForms' `AccessibleEvents`);
+          `ControlAccessibleObject.Handle`, `NotifyClients` and a parent that is the parent control's element;
+          `Control.AccessibilityNotifyClients` and `GetAccessibilityObjectById`;
+          `ToolStripItemAccessibleObject.AddState`, `DomainUpDown.DomainItemAccessibleObject`,
+          `ToolStripControlHost.ToolStripHostedControlAccessibleObject`. `Bounds` and `HitTest` are in screen
+          coordinates, as in WinForms, so a ported element's rectangles mean the same; the UI Automation provider
+          asks `HitTest` and `Navigate`, so an application's overrides reach the platform, and the list and tree
+          answer `HitTest` from their own hit test. The importer writes `ControlAccessibleObject` for every
+          control's nested accessible object (`Control.ControlAccessibleObject`, `ButtonBase…`, `CheckBox…`, …), the
+          item's for a tool strip item's, and the toolkit namespace for `System.Windows.Forms.Automation`; the ones
+          built on a Win32 child handle or a type NativeForms has no control for are out of scope with their reason
+          (`AccessibleObjectMembersTests`, `WinFormsAccessibilityImportTests`, `WinFormsMappingTests.ApiCoverage`).
+    - [x] The richer WinForms vocabulary reaches the platform (#269): every role with a counterpart becomes its ATK
+          role and UIA control type (alert, dialog, document, spin button, status bar, title bar, tool tip, …) and
+          ATK hears busy, pressed, default, animated, resizable, visited and has-popup; UIA gains the Value pattern
+          (read from `Value`, written through its setter, read-only when the element reports `ReadOnly`), the access key (`KeyboardShortcut`),
+          add/remove-to-selection through `Select`, and selection-add/remove/within, help-text, value and
+          access-key change events; an event UIA has no word for (`Show`, `SystemAlert`, …) goes out as the
+          WinEvent of the same number, as WinForms raises it; `RaiseAutomationNotification` becomes a UIA
+          notification from the canvas's provider or the stock control's host provider. ATK also hears
+          selection-add/remove, selection-within, show/hide, description and parent changes
+          (`PlatformAccessibilityMappingTests`).
   - [ ] macOS/NSAccessibility (`CocoaAccessibility.Describe` ships: it sets `setAccessibilityLabel:`,
         `setAccessibilityHelp:` and a real AppKit role constant — resolved out of the framework's
         exported symbols rather than hardcoded — behind a `respondsToSelector:` guard, and both
@@ -4295,9 +4338,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       sans-serif, serif and monospace faces of the platform (GDI+'s on Windows, Helvetica/Times/Courier on macOS,
       fontconfig's aliases elsewhere), `GetName`, `IsStyleAvailable` (always, the backend synthesises styles),
       `GetEmHeight` (2048) and `GetLineSpacing` from the backend's measured line, equality by name; the `FontFamily`
-      constructors of `Font` with a unit keep family, size and style. `GetCellAscent`, `GetCellDescent`, `Families`
-      and `GetFamilies` stay unsupported until the backends report face metrics and installed families
-      (`WinFormsFontCompatTests`, `WinFormsDrawingConversionTests`).
+      constructors of `Font` with a unit keep family, size and style. `GetCellAscent` and `GetCellDescent` stay
+      unsupported until the backends report face metrics; `Families` and `GetFamilies` are out of scope with the font
+      collections (`WinFormsFontCompatTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ regions combined exactly in the compatibility package (#768, `Region`): a set of disjoint rectangles
       (a path's region is its box, an infinite one GDI+'s huge square) that `Intersect`, `Union`, `Exclude`, `Xor`
       and `Complement` combine exactly, by rectangle, path or region; `Translate`, `Transform` (each rectangle's box
@@ -4380,6 +4423,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `TileFlipXY` mirror every other repeat; `Clamp` refused as GDI+ refuses it) and the brush transform (`Transform`,
       `Multiply`/`Reset`/`Rotate`/`Scale`/`TranslateTransform`) take the same path (`WinFormsLinearGradientBlendTests`,
       `WinFormsDrawingConversionTests`).
+- [x] GDI+ members with no counterpart for good are out of scope with their reason (#768, `GdiPlusMapping.OutOfScopeNotes`):
+      metafiles (`Metafile` and its headers, record types, `EnumerateMetafile`, `AddMetafileComment`), drawing on or
+      capturing the screen (`CopyFromScreen`, `CopyPixelOperation`, the reversible frames of `ControlPaint`), font
+      collections (`InstalledFontCollection`, `PrivateFontCollection`), device-context state and cached device
+      bitmaps (`GetContextInfo`, `CachedBitmap`), toolbox pictures (`ToolboxBitmapAttribute`; `ControlPaint`'s grab
+      handles and frames are drawn), icons inside executables (`Icon.ExtractIcon`), digit
+      substitution, and `ControlPaint`'s HBITMAP masks with the Win32 handles. Members that could be drawn later keep
+      their "not yet" note and stay missing (`WinFormsMappingTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),
@@ -4473,7 +4524,18 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       an off-screen 1x1 surface of the running backend that measures as a control does and shows nothing. Disposing
       the `Graphics` releases either. The importer maps it (`WinFormsGraphicsFromHwndTests`,
       `WinFormsDrawingConversionTests`).
-- [ ] Runtime API left for later (#471, #578): the Cocoa runtime services on a real Mac.
+- [x] The Cocoa runtime services checked on macOS (#578): the gallery's `--runtime-check FILE` uses the event loop
+      (`Idle`, `Activated`, `DoEvents`, `Invoke` from a thread, the end of `Run`), the screens, the input state, the
+      clipboard's formats, `SendKeys`, message filters and `WndProc`, `ThreadException` from a callback,
+      `CreateGraphics`, `Cursor.Current` and `Dispose` from a running window. `CocoaRuntimeServicesTests` starts it in
+      the macOS test leg, one test per check; it runs on GTK 3 as well.
+- [x] Command+A, C, V, X, Z and Shift+Command+Z work in macOS text boxes (#578): AppKit runs them as key equivalents
+      of the main menu's Edit items, which a toolkit application does not have, so the event loop sends the item's
+      action to the text view after the control and its form had the key. A password is neither copied nor cut.
+      `CocoaEditingKeysTests`, `CocoaRuntimeServicesTests`
+- [ ] Runtime API left for later (#471, #578): the parts of the Cocoa runtime services that need a person at a Mac,
+      which the hosted macOS runner cannot check: typing and pointing with real hardware, horizontal scrolling's
+      sign, several screens.
 - [ ] Control, form and layout members (#770): the `Control`, `ScrollableControl` and container members converted
       code lost, each with a counterpart or a reason (`docs/winforms-api-coverage.md`).
   - [x] `SetBounds(int, int, int, int[, BoundsSpecified])`, the `SetBoundsCore` hook and `BoundsSpecified`: every
@@ -4498,7 +4560,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] The `Control` members with no NativeForms counterpart are out of scope with a reason each, in
         `docs/winforms-api-coverage.md`: the Win32 message preprocessing and window-procedure chain, character
         preprocessing (`IsInputChar`, `ProcessDialogChar`), the IME modes, handle creation and re-creation, raising
-        by `EventHandlerList` key (`RaiseKeyEvent`, `RaiseMouseEvent`, `RaisePaintEvent`, `RaiseDragEvent`), accessibility by child id and `IsAccessible`, the obsolete `RenderRightToLeft` and
+        by `EventHandlerList` key (`RaiseKeyEvent`, `RaiseMouseEvent`, `RaisePaintEvent`, `RaiseDragEvent`), `IsAccessible`, the obsolete `RenderRightToLeft` and
         `ScaleCore`, `ScaleBitmapLogicalToDevice`, `OnPrint`, `UpdateZOrder`, `OnRegionChanged`/`OnStyleChanged` (their events are
         dropped), the designer site, and the bare constructors (`WinFormsMappingTests.ApiCoverage`).
   - [x] `TableLayoutPanel` cell members: `SetColumn`/`SetRow` (one axis pinned: the first free cell of that column
@@ -4627,12 +4689,22 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `OnRequestCommandExecute` runs the command after `Click`; `ResetFlagsandPaint`. `FlatButtonAppearance` maps
         to the compatibility package's view onto the `Flat…` properties (`ButtonDefaultTests`,
         `WinFormsMappingTests.ApiCoverage`, the `DefaultButtons` runtime sample).
+  - [x] Up-downs, track and progress bars, the wheel: `UpDownBase`'s overridable editor hooks (`OnTextBoxKeyDown`,
+        `OnTextBoxKeyPress`, `OnTextBoxLostFocus` through a new `ITextEditorHost` seam, `OnTextBoxTextChanged`,
+        `OnTextBoxResize`, `OnChanged`), `ChangingText` and a settable `UserEdit` (bits of the existing options byte),
+        `Select(start, length)`; `NumericUpDown.ParseEditText`, `BeginInit`/`EndInit` on `NumericUpDown` and
+        `TrackBar`, `TrackBar.SetRange`, `ProgressBar.Increment`. `HandledMouseEventArgs` derives from
+        `MouseEventArgs` (now unsealed), and an owner-drawn control's `MouseWheel` arrives as one; the toolkit routes
+        the wheel to the control under the pointer only, so `Handled` changes nothing there. `UpDownEventArgs` is out
+        of scope: no public WinForms member raises it (`UpDownHooksTests`, `WinFormsMappingTests.ApiCoverage`, the
+        `SpinnerHooks` runtime sample).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry
       (`ToolStrip`/`MenuStrip`/`StatusStrip.Dock`, `ListView.View`/`FullRowSelect`/`HideSelection`, `TreeView.FullRowSelect`,
       `DataGridView.MultiSelect`, `ComboBox.DropDownStyle`, `ComboBox.AutoCompleteSource` with a mode,
-      `TextBox.MaxLength`, `TabControl.Padding`, `ButtonBase.TextImageRelation` with an image; the form's own
+      `TextBox.MaxLength`, `TabControl.Padding`, `ButtonBase.TextImageRelation` with an image,
+      `PropertyGrid.ToolbarVisible`/`PropertySort` and `TrackBar.AutoSize` (#575); the form's own
       `StartPosition` when it derives from `Form` directly, #770). The mapping test
       checks each row is mapped, compiles as WinForms code and matches `[DefaultValue]`; the converted form
       compiles, runs with WinForms' values and reopens in the designer with them set (`WinFormsDefaultsTests`);
@@ -4702,6 +4774,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       references. The code compiles with nothing under `#if WINFORMS_ORIGINAL` and behaves
       (`WinFormsLegacyTests.Menus`); owner draw, `Select`, `BarBreak`/`Break` and a context menu's `RightToLeft`
       need toolkit capabilities and stay reported.
+- [x] The removed status bar's remaining members convert (#762): a panel that neither springs nor fits its
+      contents is a fixed-width label (its `Width`, 100 unless set, raised to `MinWidth`), `Alignment` becomes
+      `TextAlign` (which `StatusStrip` honours once set), `Panels` the strip's `Items`, `Parent` the strip,
+      `AutoSize` and `BorderStyle` in code the label's spring, size and border (read back as the compatibility
+      package's `StatusBarPanelAutoSize`/`StatusBarPanelBorderStyle`), `new StatusBarPanel()` a 100-pixel sunken
+      label, `BeginInit`/`EndInit` dropped, `StatusBarPanelClickEventArgs` the item-clicked arguments and an
+      `OnPanelClick` override one of `OnItemClicked`, which a strip now calls for every click; `MinWidth` in
+      code comes from the compatibility package (`StatusBarCompat`). The code compiles with nothing under
+      `#if WINFORMS_ORIGINAL` and behaves (`WinFormsLegacyTests.StatusBar`, `StatusStripTests`); owner-drawn
+      panels stay reported.
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus
@@ -4889,6 +4971,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       checked with the SDK's usings. Seven shapes (.NET 1.1 single file, 2.0, 4.x, .NET 8 without `this.`,
       SharpDevelop, MonoDevelop-style, hand-edited) compile and reopen without parse diagnostics or `Foreign`
       statements, and `DesignerShapes.baseline` ratchets what is left (`DesignerShapeTests`).
+- [x] The shapes checked again with `FormattingEnabled` (#445), `AutoSize` (#438) and the ToolStrip family (#552)
+      in (#590): no shape has an opaque statement or an entry that needs attention, and what stays guarded is only
+      `BeginInit`/`EndInit`, `UseVisualStyleBackColor` and `UseCompatibleTextRendering`, dropped with their reason
+      (`DesignerShapeTests`).
 - [ ] Check the import wizard, report navigation and first form interactively on each backend
       (GTK 3 checked, Windows and macOS pending).
 - [x] Pin licensed source files, compare migration outcomes and mapping counts, build and open every
@@ -4977,6 +5063,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       included or imported file is copied alone; a missing referenced project or import is removed with
       its line, a project of WinForms itself because NativeForms replaces it; in place, nothing outside
       the folder changes and the reference is reported (`ProjectImportTests`).
+- [x] Files a project does not build (#666): the importer reads the item lists (SDK default patterns,
+      `Include`/`Exclude`/`Remove` in order, `DefaultItemExcludes`, imported files) and converts, counts and checks
+      only the sources and `.resx` files the project takes; projects sharing a folder no longer register each
+      other's resources, removed folders stay as they were, and the resources of a form that is not compiled
+      leave the build with it. What only a build can decide keeps a file in (`ProjectItems`, `ProjectImportTests`).
+- [x] A resource class the build generates (`Strings` from `Strings.resx`) keeps its binding where a using
+      imports it next to the toolkit's type of that name: it is written fully qualified, as a declared type is
+      (#666, `ProjectImportTests`).
 - [x] File names in another case than on disk (#585): `Compile`, `EmbeddedResource`, `None`, `Content` and
       XAML items, `DependentUpon`, and the designer, resource and settings partner lookups match the file
       case-insensitively when exactly one entry matches; the converted project names the on-disk casing,

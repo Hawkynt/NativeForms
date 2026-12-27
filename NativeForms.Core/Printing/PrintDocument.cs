@@ -29,6 +29,7 @@ public class PrintDocument : Component {
   private PrinterSettings? _printerSettings;
   private PageSettings? _defaultPageSettings;
   private string _documentName = "document";
+  private PrintController? _printController;
 
   /// <summary>A document printed on whatever backend the application runs on.</summary>
   public PrintDocument() { }
@@ -83,36 +84,24 @@ public class PrintDocument : Component {
     }
   }
 
-  /// <summary>Prints the document on <see cref="PrinterSettings"/>' printer.</summary>
+  /// <summary>
+  /// Where the pages go: a <see cref="StandardPrintController"/>, which prints them, until set. A
+  /// <see cref="PreviewPrintController"/> keeps them instead; a <see cref="PrintControllerWithStatusDialog"/> shows
+  /// the progress of another.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public PrintController PrintController {
+    get => _printController ??= new StandardPrintController();
+    set => _printController = value;
+  }
+
+  /// <summary>Runs the document through <see cref="PrintController"/>: on <see cref="PrinterSettings"/>' printer, unless another controller is set.</summary>
   /// <exception cref="InvalidPrinterException">The platform has no printing, no printer is installed, or the named one does not exist.</exception>
   /// <exception cref="InvalidOperationException">No application backend is running.</exception>
   public void Print() {
-    var backend = this.Backend;
-    var system = backend.Printing ?? throw new InvalidPrinterException($"The {backend.Name} backend has no printing.");
-    var settings = this.PrinterSettings;
-    var printers = system.InstalledPrinters;
-    var name = settings.ChosenName ?? system.DefaultPrinterName ?? (printers.Count > 0 ? printers[0] : null);
-    if (name is null || !printers.Contains(name))
-      throw new InvalidPrinterException(name is null ? "No printer is installed." : $"The printer '{name}' is not available.");
-
-    var options = new PrintJobOptions {
-      DocumentName = _documentName,
-      Printer = PrinterChoice.From(settings) with { PrinterName = name },
-      Page = PageSetupChoice.From(this.DefaultPageSettings),
-    };
-    IPrintJob? job = null;
-    try {
-      var completed = this.Run(settings.PrintToFile ? PrintAction.PrintToFile : PrintAction.PrintToPrinter, PageUnits.Measurer(backend), page => {
-        job ??= system.StartJob(in options);
-        job.PrintPage(page);
-      });
-      job?.End(cancelled: !completed);
-    } catch {
-      job?.End(cancelled: true);
-      throw;
-    } finally {
-      job?.Dispose();
-    }
+    var controller = this.PrintController;
+    controller.Prepare(this, _backend);
+    this.Run(controller, PageUnits.Measurer(_backend ?? Application.Current));
   }
 
   /// <summary>Raises <see cref="BeginPrint"/>.</summary>
@@ -130,27 +119,34 @@ public class PrintDocument : Component {
   /// <inheritdoc/>
   public override string ToString() => $"[PrintDocument {_documentName}]";
 
-  /// <summary>The backend the document prints on.</summary>
-  private IPlatformBackend Backend
-      => _backend ?? Application.Current ?? throw new InvalidOperationException(
-          "PrintDocument.Print needs a running backend — call it from inside Application.Run.");
-
   /// <summary>The pages of a preview run, recorded with the given backend's text measurement.</summary>
   internal List<PageRecording> RenderPreview(IPlatformBackend? backend) {
-    var pages = new List<PageRecording>();
-    this.Run(PrintAction.PrintToPreview, PageUnits.Measurer(backend ?? _backend ?? Application.Current), pages.Add);
-    return pages;
+    var preview = new PreviewPrintController();
+    preview.Prepare(this, backend ?? _backend);
+    this.Run(preview, PageUnits.Measurer(backend ?? _backend ?? Application.Current));
+    return preview.Pages;
   }
 
   /// <summary>
-  /// Runs the events for one print run and hands each recorded page to <paramref name="sink"/>; returns
-  /// whether the run went through without a handler cancelling it.
+  /// Runs the events for one print run through <paramref name="controller"/>, in Windows Forms' order: <c>BeginPrint</c>,
+  /// the controller's start, for each page <c>QueryPageSettings</c>, the controller's page start, <c>PrintPage</c> and its
+  /// page end, then <c>EndPrint</c> and the controller's end. Returns whether the run went through without a
+  /// handler cancelling it.
   /// </summary>
-  internal bool Run(PrintAction action, Func<string, Font, Size> measure, Action<PageRecording> sink) {
+  internal bool Run(PrintController controller, Func<string, Font, Size> measure) {
+    var action = controller.Action(this);
     var begin = new PrintEventArgs(action);
     this.OnBeginPrint(begin);
     var cancelled = begin.Cancel;
+    var finished = false;
+    var started = false;
     try {
+      if (!cancelled) {
+        started = true;
+        controller.OnStartPrint(this, begin);
+        cancelled = begin.Cancel;
+      }
+
       for (var more = !cancelled; more;) {
         var query = new QueryPageSettingsEventArgs(this.DefaultPageSettings.Clone(), action);
         this.OnQueryPageSettings(query);
@@ -168,19 +164,32 @@ public class PrintDocument : Component {
           recorder.PushClip(new Rectangle(0, 0, margins.Width, margins.Height));
 
         var args = new PrintPageEventArgs(recorder, margins, page.Bounds, settings);
+        if (controller.OnStartPage(this, args) is { } surface)
+          args.Graphics = surface;
+
         this.OnPrintPage(args);
         recorder.Finish();
+        controller.OnEndPage(this, args);
         if (args.Cancel) {
           cancelled = true;
           break;
         }
 
-        sink(page);
+        controller.Printed(page);
         more = args.HasMorePages;
       }
+
+      finished = true;
     } finally {
       var end = new PrintEventArgs(action) { Cancel = cancelled };
-      this.OnEndPrint(end);
+      try {
+        this.OnEndPrint(end);
+      } finally {
+        // As in Windows Forms the controller hears a failed run as a cancelled one.
+        end.Cancel |= cancelled || !finished;
+        if (started)
+          controller.OnEndPrint(this, end);
+      }
     }
 
     return !cancelled;

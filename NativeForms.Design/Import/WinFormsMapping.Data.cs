@@ -658,7 +658,8 @@ public sealed partial class WinFormsMapping {
     },
     Map("TrackBar", "Control", "TrackBar") with {
       Properties = [
-        ..Same("AutoSize", "LargeChange", "Maximum", "Minimum", "SmallChange", "TickFrequency", "Value"),
+        Plain("AutoSize").DefaultDiffers("true"),
+        ..Same("LargeChange", "Maximum", "Minimum", "SmallChange", "TickFrequency", "Value"),
         Enum("Orientation"),
         Enum("TickStyle"),
         ..Same("RightToLeftLayout"),
@@ -1053,9 +1054,10 @@ public sealed partial class WinFormsMapping {
     Map("PropertyGrid", "ContainerControl", "PropertyGrid") with {
       Properties = [
         ..Same("CanShowVisualStyleGlyphs", "CategoryForeColor", "CategorySplitterColor", "CommandsActiveLinkColor", "CommandsBackColor", "CommandsBorderColor", "CommandsDisabledLinkColor", "CommandsForeColor", "CommandsLinkColor", "CommandsVisibleIfAvailable", "DisabledItemForeColor", "HelpBackColor", "HelpBorderColor", "HelpForeColor", "HelpVisible", "LargeButtons", "LineColor", "SelectedItemWithFocusBackColor", "SelectedItemWithFocusForeColor", "ViewBackColor", "ViewBorderColor", "ViewForeColor"),
-        Convert("PropertySort", WinFormsConversion.Enum, "NativeForms groups by category in the order the rows are added unless sorted; WinForms' default sorts by category and name, and its designer writes nothing for it."),
+        Convert("PropertySort", WinFormsConversion.Enum, "NativeForms groups by category in the order the rows are added unless sorted; WinForms' default sorts by category and name.")
+          .DefaultDiffers(Forms + "PropertySort.CategorizedAlphabetical"),
         SameWith("SelectedObject", "The object describes itself through IGridEditable instead of reflection: the importer marks each class of the project assigned to it [GridEditable] (and partial), so the source generator writes its rows, and reports any other object."),
-        SameWith("ToolbarVisible", "NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it."),
+        SameWith("ToolbarVisible", "NativeForms hides the toolbar unless asked; WinForms shows it by default.").DefaultDiffers("true"),
         Drop("UseCompatibleTextRendering", TextRendering),
         ..NoScrolling("a property grid").Where(static m => m.Source != "Scroll"),
         ..NoContainer("a property grid"),
@@ -1076,7 +1078,10 @@ public sealed partial class WinFormsMapping {
     Map("WebBrowser", "WebBrowserBase", "WebView") with {
       Note = "WebView hosts the platform's browser engine instead of Internet Explorer.",
       Properties = [
-        ..Same("AllowNavigation", "ScrollBarsEnabled"),
+        ..Same("AllowNavigation", "IsBusy", "ScrollBarsEnabled"),
+        Compat("EncryptionLevel", "Bit128 for an https document, Insecure for any other, Unknown without one."),
+        Compat("IsOffline", "Always false: the engines have no offline mode."),
+        Compat("ReadyState", "Uninitialized, Loading or Complete; the engines do not report Loaded and Interactive."),
         Rename("AllowWebBrowserDrop", "AllowExternalDrop"),
         Translate("DocumentText", new() { Set = "{target}.NavigateToString({value});" },
           "Setting it shows the HTML; the engines hand a document's text out only asynchronously (ExecuteScriptAsync)."),
@@ -1087,7 +1092,10 @@ public sealed partial class WinFormsMapping {
         Rename("WebBrowserShortcutsEnabled", "ShortcutsEnabled"),
       ],
       Events = [
+        ..Same("CanGoBackChanged", "CanGoForwardChanged"),
         Handler("DocumentCompleted", "WebViewNavigatedEventArgs", "The address is a string; raised for the top-level document only, not for each frame."),
+        new("EncryptionLevelChanged", WinFormsMemberKind.Rename, "Navigated", WinFormsConversion.EventArgs,
+          "Raised after every top-level navigation, which is when the level can change; read EncryptionLevel.", Args: "WebViewNavigatedEventArgs"),
         new("FileDownload", WinFormsMemberKind.Rename, "DownloadStarting", WinFormsConversion.EventArgs,
           "The arguments carry the address and file name, and Cancel refuses the download.", Args: "WebViewDownloadStartingEventArgs"),
         Handler("Navigated", "WebViewNavigatedEventArgs", "The address is a string."),
@@ -1096,7 +1104,15 @@ public sealed partial class WinFormsMapping {
         Handler("ProgressChanged", "WebViewProgressChangedEventArgs", "Out of 100; WebView2 reports only the start and the end of a load."),
       ],
       Methods = [
+        Compat("GoHome", "Loads WebBrowserCompat.HomePage: Internet Explorer's start page on Windows unless set, else a blank page."),
+        Compat("GoSearch", "Loads WebBrowserCompat.SearchPage: Internet Explorer's search page on Windows unless set, else a blank page."),
+        Compat("Navigate", "A new window is a form of its own with a WebView; a frame name the page has no frame of opens one too."),
         Translate("Refresh", new() { Call = "{target}.Reload();" }, "Reloads the page; the refresh options are not passed."),
+        Compat("ShowPageSetupDialog", "Opens the engine's print UI, which holds the page settings."),
+        Compat("ShowPrintDialog", "Opens the engine's print UI."),
+        Compat("ShowPrintPreviewDialog", "Opens the engine's print UI, which previews the pages."),
+        Compat("ShowPropertiesDialog", "A message box with the title, address, protocol and connection."),
+        Compat("ShowSaveAsDialog", "Saves the markup (or, as a text file, the text) where the user chooses."),
       ],
     },
 
@@ -1457,6 +1473,7 @@ public sealed partial class WinFormsMapping {
       Properties = [
         ..Same("SizingGrip"),
         Restructure("ShowPanels", "Without panels the bar's Text goes to a spring ToolStripStatusLabel of its own, named after the bar with Text appended, and the panels are hidden."),
+        Rename("Panels", "Items", "The panels are the strip's status labels."),
       ],
       Events = [
         Restructure("PanelClick", "Each panel's Click calls the handler with the panel as e.ClickedItem; the button, the click count and the position are not passed."),
@@ -1472,16 +1489,25 @@ public sealed partial class WinFormsMapping {
         ..Same("Tag", "Text", "ToolTipText"),
         new("Icon", WinFormsMemberKind.Convert, "Image", WinFormsConversion.Image),
         Drop("Name", "NativeForms tool strip items have no Name; the field identifies the item."),
-        Restructure("AutoSize", "Spring springs; Contents and None size the label to its text."),
-        Restructure("BorderStyle", "Sunken, the default, and Raised become a sunken or raised border on all sides; None has none."),
-        Unsupported("Alignment", WinFormsFallback.ConditionalCode, "Status labels place their text themselves (ToolStripItem.TextAlign, #552)."),
-        Unsupported("MinWidth", WinFormsFallback.ConditionalCode, "Status labels have no minimum width."),
-        Unsupported("Width", WinFormsFallback.ConditionalCode, "Status labels size themselves to their text unless they spring (ToolStripItem.Width, #552)."),
+        Translate("AutoSize", new() {
+          Set = $"{{target}}.Spring = {{value}} == {StatusSize}.Spring; {{target}}.AutoSize = {{value}} != {StatusSize}.None;",
+          Get = $"({{target}}.Spring ? {StatusSize}.Spring : {{target}}.AutoSize ? {StatusSize}.Contents : {StatusSize}.None)",
+        }, "Spring springs, Contents sizes the label to its text and None, the default, keeps its Width (AutoSize off); in InitializeComponent each panel gets these directly."),
+        Translate("BorderStyle", new() {
+          Set = $"{{target}}.BorderSides = {{value}} == {StatusBorder}.None ? global::Hawkynt.NativeForms.ToolStripStatusLabelBorderSides.None : global::Hawkynt.NativeForms.ToolStripStatusLabelBorderSides.All; {{target}}.BorderStyle = {{value}} == {StatusBorder}.Raised ? global::Hawkynt.NativeForms.Border3DStyle.RaisedInner : global::Hawkynt.NativeForms.Border3DStyle.SunkenOuter;",
+          Get = $"({{target}}.BorderSides == global::Hawkynt.NativeForms.ToolStripStatusLabelBorderSides.None ? {StatusBorder}.None : {{target}}.BorderStyle == global::Hawkynt.NativeForms.Border3DStyle.RaisedInner ? {StatusBorder}.Raised : {StatusBorder}.Sunken)",
+        }, "Sunken, the default, and Raised become a sunken or raised border on all sides; None has none."),
+        RenameEnum("Alignment", "TextAlign"),
+        Compat("MinWidth", "The narrowest a panel of a fixed width gets; in InitializeComponent the panel's Width is raised to it. A spring or Contents panel may still get narrower."),
+        ..Same("Width"),
+        Translate("Parent", new() { Get = "({target}.Owner as global::Hawkynt.NativeForms.StatusStrip)" }, "The status strip the label is on."),
         Unsupported("Style", WinFormsFallback.ConditionalCode, "Owner-drawn panels have no counterpart; the label shows its text."),
       ],
       Methods = [
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
+        Drop("BeginInit", NoIsupportInitialize),
+        Drop("EndInit", NoIsupportInitialize),
       ],
     },
     Map("DataGrid", "Control", "DataGridView") with {
@@ -1793,9 +1819,15 @@ public sealed partial class WinFormsMapping {
   ];
 
   private static IEnumerable<WinFormsEnumMap> CreateEnums() => [
-    EnumMap("AccessibleRole", "AccessibleRole", "Default", "None=", "TitleBar=", "MenuBar", "ScrollBar", "Grip=", "Sound=", "Cursor=", "Caret=", "Alert=", "Window", "Client=", "MenuPopup=", "MenuItem", "ToolTip=", "Application=", "Document=", "Pane", "Chart=", "Dialog=", "Border=", "Grouping", "Separator=", "ToolBar", "StatusBar=", "Table", "ColumnHeader=", "RowHeader=", "Column=", "Row=", "Cell=", "Link", "HelpBalloon=", "Character=", "List", "ListItem", "Outline=Tree", "OutlineItem=", "PageTab", "PropertyPage=", "Indicator=", "Graphic", "StaticText", "Text", "PushButton", "CheckButton", "RadioButton", "ComboBox", "DropList=ComboBox", "ProgressBar", "Dial=", "HotkeyField=", "Slider", "SpinButton=", "Diagram=", "Animation=", "Equation=", "ButtonDropDown=PushButton", "ButtonMenu=PushButton", "ButtonDropDownGrid=PushButton", "WhiteSpace=", "PageTabList", "Clock=", "SplitButton=PushButton", "IpAddress=", "OutlineButton="),
+    EnumMap("AccessibleRole", "AccessibleRole", "Default", "None", "TitleBar", "MenuBar", "ScrollBar", "Grip", "Sound", "Cursor", "Caret", "Alert", "Window", "Client", "MenuPopup", "MenuItem", "ToolTip", "Application", "Document", "Pane", "Chart", "Dialog", "Border", "Grouping", "Separator", "ToolBar", "StatusBar", "Table", "ColumnHeader", "RowHeader", "Column", "Row", "Cell", "Link", "HelpBalloon", "Character", "List", "ListItem", "Outline=Tree", "OutlineItem=TreeItem", "PageTab", "PropertyPage", "Indicator", "Graphic", "StaticText", "Text", "PushButton", "CheckButton", "RadioButton", "ComboBox", "DropList=ComboBox", "ProgressBar", "Dial", "HotkeyField", "Slider", "SpinButton", "Diagram", "Animation", "Equation", "ButtonDropDown=PushButton", "ButtonMenu=PushButton", "ButtonDropDownGrid=PushButton", "WhiteSpace", "PageTabList", "Clock", "SplitButton=PushButton", "IpAddress", "OutlineButton"),
+    EnumMap("AccessibleEvents", "AccessibleEvent", "SystemSound", "SystemAlert", "SystemForeground", "SystemMenuStart", "SystemMenuEnd", "SystemMenuPopupStart", "SystemMenuPopupEnd", "SystemCaptureStart", "SystemCaptureEnd", "SystemMoveSizeStart", "SystemMoveSizeEnd", "SystemContextHelpStart", "SystemContextHelpEnd", "SystemDragDropStart", "SystemDragDropEnd", "SystemDialogStart", "SystemDialogEnd", "SystemScrollingStart", "SystemScrollingEnd", "SystemSwitchStart", "SystemSwitchEnd", "SystemMinimizeStart", "SystemMinimizeEnd", "Create", "Destroy", "Show", "Hide", "Reorder", "Focus", "Selection", "SelectionAdd", "SelectionRemove", "SelectionWithin", "StateChange", "LocationChange", "NameChange", "DescriptionChange", "ValueChange", "ParentChange", "HelpChange", "DefaultActionChange", "AcceleratorChange"),
+    EnumMap("StatusBarPanelAutoSize", "WinForms.StatusBarPanelAutoSize", "None", "Spring", "Contents"),
+    EnumMap("StatusBarPanelBorderStyle", "WinForms.StatusBarPanelBorderStyle", "None", "Raised", "Sunken"),
     EnumMap("MenuMerge", "MergeAction", "Add=Append", "MergeItems=MatchOnly", "Replace", "Remove"),
     EnumMap("AnchorStyles", "AnchorStyles", "None", "Top", "Bottom", "Left", "Right"),
+    EnumMap("WebBrowserEncryptionLevel", "WinForms.WebBrowserEncryptionLevel", "Insecure", "Mixed", "Unknown", "Bit40", "Bit56", "Fortezza", "Bit128"),
+    EnumMap("WebBrowserReadyState", "WinForms.WebBrowserReadyState", "Uninitialized", "Loading", "Loaded", "Interactive", "Complete"),
+    EnumMap("WebBrowserRefreshOption", "WinForms.WebBrowserRefreshOption", "Normal", "IfExpired", "Continue", "Completely"),
     EnumMap("Appearance", "Appearance", "Normal", "Button"),
     EnumMap("AutoCompleteMode", "AutoCompleteMode", "None", "Suggest", "Append", "SuggestAppend"),
     // Browser history, the shell's recently-used list and URLs are Windows shell sources with no
@@ -2011,6 +2043,10 @@ public sealed partial class WinFormsMapping {
     => new(name, WinFormsMemberKind.Unsupported, Note: reason, Fallback: fallback);
 
   /// <summary>An enum map; a member is <c>Name</c> (same name), <c>Name=Other</c>, or <c>Name=</c> (no equivalent).</summary>
+  /// <summary>The compatibility package's StatusBarPanel enums, the translated AutoSize and BorderStyle are read as (#762).</summary>
+  private const string StatusSize = "global::Hawkynt.NativeForms.WinForms.StatusBarPanelAutoSize";
+  private const string StatusBorder = "global::Hawkynt.NativeForms.WinForms.StatusBarPanelBorderStyle";
+
   private static WinFormsEnumMap EnumMap(string source, string target, params string[] members)
     => new(source.Contains('.', StringComparison.Ordinal) ? source : Forms + source,
       target.StartsWith("System.", StringComparison.Ordinal) ? target : "Hawkynt.NativeForms." + target,

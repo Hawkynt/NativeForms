@@ -100,8 +100,13 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return Mapping.FindType(type) is { IsThirdParty: true } thirdParty ? thirdParty.FullTarget
         : Mapping.FindEnum(type) is { } thirdPartyEnum ? thirdPartyEnum.Target : null;
 
-    if (type.StartsWith(Forms + ".", StringComparison.Ordinal))
-      return FormsTarget(Mapping, type);
+    if (type.StartsWith(Forms + ".", StringComparison.Ordinal)) {
+      var forms = FormsTarget(Mapping, type);
+      // A type the compatibility package serves (WebBrowser's HtmlDocument, its enums): the project references it.
+      if (forms?.StartsWith(WinFormsMapping.CompatNamespace + ".", StringComparison.Ordinal) == true)
+        this.UsesCompat = true;
+      return forms;
+    }
 
     if (type.StartsWith(SourcePrinting + ".", StringComparison.Ordinal))
       return PrintingType(Simple(type));
@@ -122,9 +127,14 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   internal static string? FormsTarget(WinFormsMapping mapping, string type) {
     // A nested type (LinkLabel.Link) keeps its path under the mapped outer type.
     var relative = type[(Forms.Length + 1)..];
+    if (AccessibleObjectTarget(relative) is { } accessible)
+      return Toolkit + "." + accessible;
     // The item collections of the removed menus, tool bar and status bar are the tool strip items they become (#762).
     if (relative is "Menu.MenuItemCollection" or "ToolBar.ToolBarButtonCollection" or "StatusBar.StatusBarPanelCollection")
       return Toolkit + ".ToolStripItemCollection";
+    // And a status bar panel's click is a tool strip item's (#762).
+    if (relative == "StatusBarPanelClickEventArgs")
+      return Toolkit + ".ToolStripItemClickedEventArgs";
     if (relative.IndexOf('.') is var dot and > 0 && mapping.FindType(Forms + "." + relative[..dot]) is { Target: [var first, ..] } outer && char.IsLetter(first))
       return Toolkit + "." + outer.Target + relative[dot..];
     // The toolkit keeps a list item's cell types nested as WinForms does (ListViewItem.ListViewSubItem, #765).
@@ -161,12 +171,26 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     return mappedType.StartsWith(Toolkit + ".", StringComparison.Ordinal) ? mappedType : Toolkit + "." + mappedType;
   }
 
+  /// <summary>
+  /// The toolkit's accessible object for one WinForms nests in a control (#269): every control's own is the
+  /// toolkit's <c>ControlAccessibleObject</c>, every tool strip item's the item's <c>ToolStripItemAccessibleObject</c>;
+  /// <see langword="null"/> for the others, which keep their path.
+  /// </summary>
+  private static string? AccessibleObjectTarget(string relative) => relative switch {
+    "Control.ControlAccessibleObject" or "ButtonBase.ButtonBaseAccessibleObject" or "CheckBox.CheckBoxAccessibleObject"
+      or "RadioButton.RadioButtonAccessibleObject" or "DateTimePicker.DateTimePickerAccessibleObject"
+      or "DomainUpDown.DomainUpDownAccessibleObject" or "ToolStrip.ToolStripAccessibleObject" => "ControlAccessibleObject",
+    "ToolStripDropDownItemAccessibleObject" or "ToolStripSplitButton.ToolStripSplitButtonAccessibleObject" => "ToolStripItem.ToolStripItemAccessibleObject",
+    _ => null,
+  };
+
   // System.Drawing.Printing keeps its shape in Hawkynt.NativeForms.Printing; its handler delegates become EventHandler<T>.
   internal static string? PrintingType(string name) => name switch {
     "PrintPageEventHandler" or "PrintEventHandler" or "QueryPageSettingsEventHandler" => $"System.EventHandler<global::{Printing}.{name[..^"Handler".Length]}Args>",
     "PrintDocument" or "PrintPageEventArgs" or "PrintEventArgs" or "QueryPageSettingsEventArgs" or "PageSettings" or "PrinterSettings"
       or "Margins" or "PaperSize" or "PaperKind" or "PrintRange" or "Duplex" or "PrintAction" or "InvalidPrinterException"
-      or "PaperSource" or "PaperSourceKind" or "PrinterResolution" or "PrinterResolutionKind" or "PrinterUnit" or "PrinterUnitConvert" => Printing + "." + name,
+      or "PaperSource" or "PaperSourceKind" or "PrinterResolution" or "PrinterResolutionKind" or "PrinterUnit" or "PrinterUnitConvert"
+      or "PrintController" or "StandardPrintController" or "PreviewPrintController" or "PreviewPageInfo" => Printing + "." + name,
     // PrinterSettings' lists stay nested in it (#767).
     "PaperSizeCollection" or "PaperSourceCollection" or "PrinterResolutionCollection" or "StringCollection" => Printing + ".PrinterSettings." + name,
     _ => null,
@@ -185,9 +209,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       this.Record(node, ChartingSource, "Import the NativeForms charting namespace.");
       return node.WithName(ParseName(ChartingTarget).WithTriviaFrom(node.Name));
     }
-    // The layout engine and its settings live in the toolkit's own namespace.
-    if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == Forms + ".Layout" && node.Alias is null) {
-      this.Record(node, Forms + ".Layout", "The layout types are in the NativeForms namespace.");
+    // The layout engine and its settings, and the UI Automation enums (#269), live in the toolkit's own namespace.
+    if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) is Forms + ".Layout" or Forms + ".Automation" && node.Alias is null) {
+      var source = node.Name!.ToString().Replace("global::", "", StringComparison.Ordinal);
+      this.Record(node, source, source == Forms + ".Layout" ? "The layout types are in the NativeForms namespace." : "The UI Automation types are in the NativeForms namespace.");
       if (node.Parent?.ChildNodes().OfType<UsingDirectiveSyntax>().Any(u => u.Alias is null && u.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) is Forms or Toolkit) == true)
         return null;
       return node.WithName(ParseName(Toolkit).WithTriviaFrom(node.Name));
@@ -260,6 +285,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     var name = node.Name.Identifier.ValueText;
     var type = this.SourceType(node.Expression);
     if (type is not null && Mapping.FindEnum(type) is { } mapped && mapped.Map(name) is { } member) {
+      if (mapped.Target.StartsWith(WinFormsMapping.CompatNamespace + ".", StringComparison.Ordinal))
+        this.UsesCompat = true;
       if (member != name || Simple(mapped.Target) != Simple(type))
         this.Record(node, node.ToString(), $"Use {mapped.Target}.{member}.");
       return ParseExpression("global::" + mapped.Target + "." + member).WithTriviaFrom(node);

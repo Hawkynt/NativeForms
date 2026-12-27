@@ -115,6 +115,25 @@ The elements are created only when something asks for them: a control nobody rea
 
 The children reach assistive technology on GTK (the canvas widget's `AtkObject` answers with ATK objects for each element, with extents, focus and the default action) and on Win32, where the canvas answers UI Automation with a provider of its own: the control is a fragment root, each part a fragment with its bounds, focus and the toggle, expand/collapse, selection-item or invoke pattern its state calls for, and focus, selection and state changes are raised as UIA events. MSAA clients keep the stock-control shadow described above. On macOS the owner-drawn control is still announced as a whole; its parts are not published there yet.
 
+#### Accessible objects of your own
+
+A custom control publishes the parts it paints the Windows Forms way: override `CreateAccessibilityInstance` and return a `ControlAccessibleObject` subclass whose `GetChildCount`/`GetChild` hand out `AccessibleObject`s for the parts, each with its `Name`, `Role`, `State`, `Bounds` and `Parent`. The members carry Windows Forms' meaning, so a ported control's code works unchanged:
+
+| Member | What it does |
+| --- | --- |
+| `Bounds` | Where the element is, **in screen coordinates** (`RectangleToScreen` of a client rectangle); empty while not shown |
+| `HitTest(x, y)` | The child at a screen point, the element itself, or `null`; by default the first shown child whose bounds hold the point. The platform asks it to find the element under the pointer, so a list of a million rows answers from its own hit test |
+| `Navigate(AccessibleNavigation)` | First/last child, next/previous sibling in the parent's order, or the nearest sibling up/down/left/right; a control's own element walks the control tree |
+| `Select(AccessibleSelection)` | Take the focus or the selection, extend it, add or remove the element; `ListView` items and `TreeView` nodes do all of them |
+| `GetSelected()`, `GetFocused()` | The selected and the focused child |
+| `KeyboardShortcut` | "Alt+S" for a caption marked `&Save`; a text box takes the label's in front of it |
+| `Name`, `Value` (settable) | Setting a control element's name sets `AccessibleName` |
+| `RaiseLiveRegionChanged()` | Announces the element's name; the owner (or the element) must implement `IAutomationLiveRegion`, as `Label` does |
+| `RaiseAutomationNotification(kind, processing, text)` | Has a screen reader say the text: a UI Automation notification on Windows, a live-region announcement elsewhere |
+| `ControlAccessibleObject.NotifyClients(event[, childID])`, `Control.AccessibilityNotifyClients(event, childID)` | Raises an `AccessibleEvent` for the element or its child by index (a negative id is the control itself); nothing happens before a client has asked for the element |
+
+`AccessibleRole`, `AccessibleStates` and `AccessibleEvent` have every value Windows Forms has (the events numbered as its `AccessibleEvents`); each backend says what its platform has a word for. The importer writes `ControlAccessibleObject` for every control's nested accessible object (`Control.ControlAccessibleObject`, `CheckBox.CheckBoxAccessibleObject`, …) and `AccessibleEvent` for `AccessibleEvents`.
+
 #### Testing the tree a screen reader sees
 
 `AccessibilityTreeTests` reads whole windows back through each platform's assistive-technology API, never through the toolkit's own objects, and compares the result with committed snapshots under `NativeForms.Tests/Accessibility/Snapshots/` (`*.atspi.txt`, `*.uia.txt`, `*.ax.txt`). Each line is one element: the role in the platform's own words, the name in quotes and the stable states (`disabled`, `checked`, `mixed`, `expanded`, `collapsed`, `focusable`, `selected`, …), indented by depth.
@@ -281,7 +300,7 @@ mirrors the coordinate system and lives on the controls WinForms offers it on �
 | `Disposed` | Raised once, after `Dispose()` has run |
 | `HandleCreated` / `HandleDestroyed` | Raised when the native peer has been created and flushed (after the children's, so their handles exist too), and just before it is disposed (handle still valid). Register and unregister native interop here |
 | `MouseDoubleClick` / `DoubleClick` | Raised on a double-click over an owner-drawn control (detected from press timing and slop) |
-| `MouseDown` / `MouseUp` / `MouseWheel` | Raised on button presses, releases and wheel turns over an **owner-drawn** control; native widgets consume these themselves |
+| `MouseDown` / `MouseUp` / `MouseWheel` | Raised on button presses, releases and wheel turns over an **owner-drawn** control; native widgets consume these themselves. The wheel's arguments are a `HandledMouseEventArgs`, as in WinForms |
 | `MouseMove` / `MouseEnter` / `MouseLeave` | Raised as the pointer moves over, enters and leaves the control — for every control, native or owner-drawn |
 | `TextChanged` | Raised after `Text` changes to a different value (realized or not) |
 | `BackColorChanged` / `ForeColorChanged` / `FontChanged` / `CursorChanged` | Raised after the **effective** ambient value changed — set or reset here, inherited from an ancestor that changed, or picked up by being added to (or removed from) a container. A child with its own value hears nothing when its parent's changes. Realizing or unrealizing is never reported as a change |
@@ -432,7 +451,7 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 - **`Paint` is raised after `OnPaint`, not from it.** WinForms raises `Paint` from `Control.OnPaint`, so an override that skips `base` silences it; here the owner-drawn `OnPaint` is the control's drawing and the event follows it either way. Native widgets raise no `Paint` (see above). `OnLayout(LayoutEventArgs)` does not exist: the layout engine is the toolkit's own, and the `Layout` event is its hook.
 - **`BackgroundImage` is drawn by the toolkit.** A platform widget cannot paint one, so a button, label, check box, radio button or group box with a background image is owner-drawn while it has it; the controls whose content covers the whole client area (text boxes, list boxes, trees, grids, combo boxes) keep the property but do not show it, as in WinForms. A right-to-left form still shows its image (WinForms skips it on a mirrored form). `UseWaitCursor` is not on `Control` itself: the `Hawkynt.NativeForms.WinForms` compatibility package adds it (set on the control and every child, as WinForms does), and the importer maps it there.
 - **`Region` is kept, not applied.** The `Hawkynt.NativeForms.WinForms` compatibility package adds `Control.Region` (the importer maps it there): the control keeps the region, reads it back and repaints when it changes, but no backend (Win32, GTK, Cocoa, owner-drawn or native) shapes the control by it yet, so it stays rectangular and takes input over its whole bounds.
-- **No message preprocessing, IME modes or handle re-creation.** `PreProcessMessage`, `ProcessKeyMessage`, `ProcessKeyEventArgs`, `ReflectMessage`, `WindowTarget`, `IsInputChar`/`ProcessDialogChar`, the IME mode members, `CreateHandle`/`RecreateHandle`, `RaiseKeyEvent`-style raising by event key, accessibility by child id (`AccessibilityNotifyClients`), `OnPrint` and the bare `Control` constructors have no counterpart; `docs/winforms-api-coverage.md` gives each one's reason and what to use instead.
+- **No message preprocessing, IME modes or handle re-creation.** `PreProcessMessage`, `ProcessKeyMessage`, `ProcessKeyEventArgs`, `ReflectMessage`, `WindowTarget`, `IsInputChar`/`ProcessDialogChar`, the IME mode members, `CreateHandle`/`RecreateHandle`, `RaiseKeyEvent`-style raising by event key, `OnPrint` and the bare `Control` constructors have no counterpart; `docs/winforms-api-coverage.md` gives each one's reason and what to use instead.
 - **`DrawToBitmap` paints the owner-drawn controls only.** The compatibility package adds `Control.DrawToBitmap(bitmap, targetBounds)` (the importer maps it there): every owner-drawn control of the tree paints as on screen into an off-screen bitmap (`Bitmaps.Create`), children over their parent and clipped to the target, on every backend. A control drawn by a native widget has no off-screen rendering on Win32, GTK or Cocoa, so it is left out and what lies under it shows; a loaded image cannot be drawn on.
 - **No `RegionChanged` or `StyleChanged`** — the compatibility `Region` raises no change event, and there are no `ControlStyles`, so nothing raises them; the importer drops their handlers.
 - **`DpiChanged…Parent` follow the backend's notion of a scale change**: Win32 per-monitor `WM_DPICHANGED` and GTK's scale-factor or text-scale change raise them; Cocoa works in points and never does.

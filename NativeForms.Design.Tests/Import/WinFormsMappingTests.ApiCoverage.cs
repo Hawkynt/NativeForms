@@ -216,6 +216,27 @@ internal sealed partial class WinFormsMappingTests {
     Assert.That(rows.Members.Prepend(rows.Self).Where(r => r.Status == Status.Missing).Select(r => r.Key), Is.Empty);
   }
 
+  [TestCase("System.Drawing.Printing.PrintController")]
+  [TestCase("System.Drawing.Printing.StandardPrintController")]
+  [TestCase("System.Drawing.Printing.PreviewPrintController")]
+  [TestCase("System.Drawing.Printing.PreviewPageInfo")]
+  [TestCase("System.Drawing.Printing.PrintDocument")]
+  [TestCase(Forms + "PrintControllerWithStatusDialog")]
+  public void Given_APrintControllerType_Then_NoneOfItsMembersIsMissing(string type) {
+    // #767: a document prints through a controller: the standard one, a preview, one of the application's own or one with a status window.
+    var rows = Api.Single(t => t.Type == type);
+
+    Assert.That(rows.Members.Prepend(rows.Self).Where(r => r.Status == Status.Missing).Select(r => r.Key), Is.Empty);
+  }
+
+  [Test]
+  public void Given_ThePrintingGroup_Then_NoMemberIsMissing() {
+    // #767 closes: every printing member WinForms code uses has a counterpart or is out of scope with its reason.
+    var missing = Api.SelectMany(t => t.Members.Prepend(t.Self)).Where(r => r.Status == Status.Missing && GroupOf(r).Issue == 767).Select(r => r.Key);
+
+    Assert.That(missing, Is.Empty);
+  }
+
   [TestCase("PageSettings", "SetHdevmode(nint)")]
   [TestCase("PageSettings", "CopyToHdevmode(nint)")]
   [TestCase("PrinterSettings", "GetHdevmode()")]
@@ -227,6 +248,27 @@ internal sealed partial class WinFormsMappingTests {
     Assert.Multiple(() => {
       Assert.That(row.Status, Is.EqualTo(Status.OutOfScope), row.Detail);
       Assert.That(row.Detail, Does.Contain("DEVMODE"));
+    });
+  }
+
+  [TestCase("System.Drawing.Graphics", "CopyFromScreen(int, int, int, int, Size)", "screen")]
+  [TestCase("System.Drawing.Graphics", "GetContextInfo()", "device-context")]
+  [TestCase("System.Drawing.Graphics", "AddMetafileComment(byte[])", "Metafiles")]
+  [TestCase("System.Drawing.Imaging.Metafile", ".ctor(string)", "Metafiles")]
+  [TestCase("System.Drawing.Text.InstalledFontCollection", ".ctor()", "font families")]
+  [TestCase("System.Drawing.Text.PrivateFontCollection", "AddMemoryFont(nint, int)", "font families")]
+  [TestCase("System.Drawing.FontFamily", "Families", "font families")]
+  [TestCase("System.Drawing.FontFamily", "GetFamilies(Graphics)", "font families")]
+  [TestCase("System.Drawing.ToolboxBitmapAttribute", ".ctor(Type, string)", "toolbox")]
+  [TestCase("System.Drawing.Icon", "ExtractIcon(string, int, int)", "executables")]
+  [TestCase("System.Drawing.StringFormat", "SetDigitSubstitution(int, StringDigitSubstitute)", "Digits")]
+  [TestCase("System.Windows.Forms.ControlPaint", "CreateHBitmapColorMask(Bitmap, nint)", "Win32 GDI handles")]
+  public void Given_AGdiPlusMemberWithNoCounterpartForGood_Then_ItIsOutOfScopeWithItsReason(string type, string member, string reason) {
+    var row = RowOf(Api, type, member);
+
+    Assert.Multiple(() => {
+      Assert.That(row.Status, Is.EqualTo(Status.OutOfScope), row.Detail);
+      Assert.That(row.Detail, Does.Contain(reason));
     });
   }
 
@@ -455,6 +497,44 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(uses, Does.ContainKey("System.Drawing.Size.op_Inequality(Size, Size)").WithValue(1), "the operator");
       Assert.That(uses, Does.ContainKey("System.Drawing.Graphics.DrawLine(Pen, int, int, int, int)").WithValue(1));
       Assert.That(uses.Keys, Has.None.StartsWith("Canvas"), "only WinForms and System.Drawing members");
+    });
+  }
+
+  [TestCase("HandledMouseEventArgs", TypeId)]
+  [TestCase("HandledMouseEventArgs", ".ctor(MouseButtons, int, int, int, int)")]
+  [TestCase("HandledMouseEventArgs", ".ctor(MouseButtons, int, int, int, int, bool)")]
+  [TestCase("HandledMouseEventArgs", "Handled")]
+  [TestCase("UpDownBase", ".ctor()")]
+  [TestCase("UpDownBase", "ChangingText")]
+  [TestCase("UpDownBase", "OnChanged(object, EventArgs)")]
+  [TestCase("UpDownBase", "OnTextBoxKeyDown(object, KeyEventArgs)")]
+  [TestCase("UpDownBase", "OnTextBoxKeyPress(object, KeyPressEventArgs)")]
+  [TestCase("UpDownBase", "OnTextBoxLostFocus(object, EventArgs)")]
+  [TestCase("UpDownBase", "OnTextBoxResize(object, EventArgs)")]
+  [TestCase("UpDownBase", "OnTextBoxTextChanged(object, EventArgs)")]
+  [TestCase("UpDownBase", "Select(int, int)")]
+  [TestCase("UpDownBase", "UserEdit")]
+  [TestCase("NumericUpDown", "BeginInit()")]
+  [TestCase("NumericUpDown", "EndInit()")]
+  [TestCase("NumericUpDown", "ParseEditText()")]
+  [TestCase("TrackBar", "BeginInit()")]
+  [TestCase("TrackBar", "EndInit()")]
+  [TestCase("TrackBar", "SetRange(int, int)")]
+  [TestCase("ProgressBar", "Increment(int)")]
+  public void Given_AnUpDownOrBarMemberOfTheRemainingGroup_Then_ItIsMapped(string type, string id) {
+    var row = id == TypeId ? Api.Single(t => t.Type == Forms + type).Self : RowOf(Api, Forms + type, id);
+
+    Assert.That(row.Status, Is.EqualTo(Status.Mapped), row.Detail);
+  }
+
+  [Test]
+  public void Given_TheUpDownButtonArguments_Then_TheyAreOutOfScopeAsNoPublicMemberUsesThem() {
+    var self = Api.Single(t => t.Type == Forms + "UpDownEventArgs").Self;
+
+    Assert.Multiple(() => {
+      Assert.That(self.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(self.Detail, Does.Contain("internal button event"));
+      Assert.That(Api.Single(t => t.Type == Forms + "UpDownEventHandler").Self.Status, Is.EqualTo(Status.OutOfScope));
     });
   }
 }

@@ -179,6 +179,10 @@ public class ProgressBar : OwnerDrawnControl {
   /// <summary>Advances <see cref="Value"/> by <see cref="Step"/>, clamped at <see cref="Maximum"/>.</summary>
   public void PerformStep() => this.Value = _value + this.Step;
 
+  /// <summary>Advances <see cref="Value"/> by <paramref name="value"/> (back for a negative one), clamped into the range, as Windows Forms' <c>ProgressBar.Increment</c>.</summary>
+  /// <param name="value">How far to move.</param>
+  public void Increment(int value) => this.Value = (int)Math.Clamp((long)_value + value, int.MinValue, int.MaxValue);
+
   /// <summary>Raised when <see cref="Value"/> changes.</summary>
   public event EventHandler? ValueChanged;
 

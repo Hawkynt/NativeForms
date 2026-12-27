@@ -274,6 +274,52 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   }
 
   /// <inheritdoc/>
+  /// <remarks>An <c>NSMutableURLRequest</c> with the method, <c>HTTPBody</c> and header fields, loaded by <c>loadRequest:</c>; a file address loads as <see cref="Navigate(string)"/> does.</remarks>
+  public void Navigate(string url, byte[]? postData, string? headers) {
+    if (this.Handle == 0)
+      return;
+
+    if (url.StartsWith("file:", StringComparison.OrdinalIgnoreCase)) {
+      this.Navigate(url);
+      return;
+    }
+
+    var text = CocoaRuntime.NSString(url);
+    var address = text == 0 ? 0 : CocoaRuntime.SendPointer(CocoaRuntime.objc_getClass("NSURL"), CocoaRuntime.sel_registerName("URLWithString:"), text);
+    if (text != 0)
+      CocoaNative.CFRelease(text);
+
+    if (address == 0) {
+      NavigationFailed?.Invoke(this, new(url, WebViewError.Unknown));
+      return;
+    }
+
+    var request = CocoaRuntime.SendPointer(CocoaRuntime.objc_getClass("NSMutableURLRequest"), CocoaRuntime.sel_registerName("requestWithURL:"), address);
+    if (request == 0)
+      return;
+
+    if (postData is not null) {
+      var post = CocoaRuntime.NSString("POST");
+      CocoaRuntime.SendVoid(request, CocoaRuntime.sel_registerName("setHTTPMethod:"), post);
+      CocoaNative.CFRelease(post);
+      nint body;
+      fixed (byte* bytes = postData)
+        body = CocoaRuntime.SendPointer(CocoaRuntime.objc_getClass("NSData"), CocoaRuntime.sel_registerName("dataWithBytes:length:"), (nint)bytes, postData.Length);
+      CocoaRuntime.SendVoid(request, CocoaRuntime.sel_registerName("setHTTPBody:"), body);
+    }
+
+    foreach (var (name, value) in WebViewRequest.Headers(headers)) {
+      var field = CocoaRuntime.NSString(name);
+      var content = CocoaRuntime.NSString(value);
+      CocoaRuntime.SendVoid(request, CocoaRuntime.sel_registerName("setValue:forHTTPHeaderField:"), content, field);
+      CocoaNative.CFRelease(content);
+      CocoaNative.CFRelease(field);
+    }
+
+    CocoaRuntime.SendPointer(this.Handle, CocoaRuntime.sel_registerName("loadRequest:"), request);
+  }
+
+  /// <inheritdoc/>
   public void NavigateToString(string html) {
     if (this.Handle == 0)
       return;

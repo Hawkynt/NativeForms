@@ -34,6 +34,8 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   private string? _pendingUrl;
   private string? _pendingHtml;
+  private (byte[]? PostData, string? Headers)? _pendingRequest;
+  private bool _posting;
   private double _zoom = 1.0;
   private List<(string Script, Action<string?, Exception?> Completed)>? _pendingScripts;
   private string _title = string.Empty;
@@ -82,10 +84,12 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
 
     if (_pendingHtml is { } html)
       this.LoadHtml(html);
-    else if (_pendingUrl is { } url)
-      this.LoadUri(url);
+    else if (_pendingUrl is { } url && _pendingRequest is { } request)
+      this.LoadRequest(url, request.PostData, request.Headers);
+    else if (_pendingUrl is { } plain)
+      this.LoadUri(plain);
 
-    (_pendingUrl, _pendingHtml) = (null, null);
+    (_pendingUrl, _pendingHtml, _pendingRequest) = (null, null, null);
 
     var scripts = _pendingScripts;
     _pendingScripts = null;
@@ -240,7 +244,7 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   /// <inheritdoc/>
   public void Navigate(string url) {
     if (_widget == 0)
-      (_pendingUrl, _pendingHtml) = (url, null);
+      (_pendingUrl, _pendingHtml, _pendingRequest) = (url, null, null);
     else
       this.LoadUri(url);
   }
@@ -248,9 +252,64 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   /// <inheritdoc/>
   public void NavigateToString(string html) {
     if (_widget == 0)
-      (_pendingUrl, _pendingHtml) = (null, html);
+      (_pendingUrl, _pendingHtml, _pendingRequest) = (null, html, null);
     else
       this.LoadHtml(html);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// Headers go on a <c>WebKitURIRequest</c> through <c>webkit_uri_request_get_http_headers</c>. WebKitGTK gives a
+  /// navigation no body, so a body is posted by a form: a page of hidden fields, decoded from the body as
+  /// <c>application/x-www-form-urlencoded</c>, submits itself to the address. That page's own load is not reported,
+  /// and stepping back onto it steps back once more instead of posting again.
+  /// </remarks>
+  public void Navigate(string url, byte[]? postData, string? headers) {
+    if (_widget == 0)
+      (_pendingUrl, _pendingHtml, _pendingRequest) = (url, null, (postData, headers));
+    else
+      this.LoadRequest(url, postData, headers);
+  }
+
+  private void LoadRequest(string url, byte[]? postData, string? headers) {
+    if (postData is not null) {
+      _posting = true;
+      this.LoadHtml(PostPage(url, postData));
+      return;
+    }
+
+    if (!GtkWebKit.CanLoadRequests) {
+      this.LoadUri(url);
+      return;
+    }
+
+    nint request;
+    fixed (byte* text = GtkWebKit.Utf8(url))
+      request = GtkWebKit.uri_request_new(text);
+    if (request == 0) {
+      this.LoadUri(url);
+      return;
+    }
+
+    var fields = GtkWebKit.uri_request_get_http_headers(request);
+    if (fields != 0)
+      foreach (var (name, value) in WebViewRequest.Headers(headers))
+        fixed (byte* n = GtkWebKit.Utf8(name), v = GtkWebKit.Utf8(value))
+          GtkWebKit.soup_message_headers_append(fields, n, v);
+
+    GtkWebKit.load_request(_widget, request);
+    NativeMethods.g_object_unref(request);
+  }
+
+  /// <summary>The page that posts <paramref name="body"/>'s fields to <paramref name="url"/> as it loads, once.</summary>
+  internal static string PostPage(string url, byte[] body) {
+    var page = new System.Text.StringBuilder("<!DOCTYPE html><html><body><form method=\"post\" enctype=\"application/x-www-form-urlencoded\" accept-charset=\"utf-8\" action=\"")
+      .Append(System.Net.WebUtility.HtmlEncode(url)).Append("\">");
+    foreach (var (name, value) in WebViewRequest.FormFields(body))
+      page.Append("<input type=\"hidden\" name=\"").Append(System.Net.WebUtility.HtmlEncode(name))
+        .Append("\" value=\"").Append(System.Net.WebUtility.HtmlEncode(value)).Append("\">");
+    return page.Append("</form><script>if(history.state&&history.state.nativeFormsPost)history.back();")
+      .Append("else{history.replaceState({nativeFormsPost:1},'');document.forms[0].submit();}</script></body></html>").ToString();
   }
 
   /// <inheritdoc/>
@@ -303,6 +362,8 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
       var action = GtkWebKit.navigation_policy_decision_get_navigation_action(decision);
       var request = action == 0 ? 0 : GtkWebKit.navigation_action_get_request(action);
       var url = request == 0 ? string.Empty : GtkWebKit.Text(GtkWebKit.uri_request_get_uri(request));
+      if (peer._posting && url == "about:blank")
+        return 0; // the page that posts a request body: not a navigation of the caller's
       var frame = GtkWebKit.navigation_policy_decision_get_frame_name == null ? string.Empty : GtkWebKit.Text(GtkWebKit.navigation_policy_decision_get_frame_name(decision));
       var e = new WebViewNavigatingEventArgs(url, frame);
       handler(peer, e);
@@ -371,6 +432,17 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
       if (From(userData) is not { } peer)
         return;
 
+      // The page that posts a request body loads unreported; the post it submits is the navigation.
+      if (peer._posting) {
+        if (GtkWebKit.Text(GtkWebKit.get_uri(view)) == "about:blank") {
+          if (loadEvent == GtkWebKit.LoadFinished)
+            peer._posting = false;
+          return;
+        }
+
+        peer._posting = false;
+      }
+
       if (loadEvent == GtkWebKit.LoadStarted) {
         peer._loadFailed = false;
         peer._loadingUrl = GtkWebKit.Text(GtkWebKit.get_uri(view));
@@ -399,6 +471,9 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
     try {
       if (From(userData) is not { } peer)
         return 0;
+
+      if (peer._posting && (failingUri == 0 || GtkWebKit.Text(failingUri) == "about:blank"))
+        return 0; // the posting page, cut short by its own post
 
       peer._loadFailed = true;
 

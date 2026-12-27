@@ -152,6 +152,20 @@ public interface IControlPeer : IDisposable {
   /// <param name="text">What the region says now.</param>
   /// <param name="setting">How urgently; never <see cref="AutomationLiveSetting.Off"/>.</param>
   void NotifyLiveRegion(string text, AutomationLiveSetting setting) { }
+
+  /// <summary>
+  /// Has a screen reader announce <paramref name="text"/> for <paramref name="element"/>
+  /// (<see cref="AccessibleObject.RaiseAutomationNotification"/>): a UI Automation notification on Windows.
+  /// By default it is a live-region announcement, assertive for the <c>Important…</c> processings and polite
+  /// otherwise, which is what ATK and NSAccessibility can say.
+  /// </summary>
+  /// <returns>Whether the platform was told.</returns>
+  bool NotifyAutomation(AccessibleObject element, AutomationNotificationKind kind, AutomationNotificationProcessing processing, string text) {
+    this.NotifyLiveRegion(text, processing is AutomationNotificationProcessing.ImportantAll or AutomationNotificationProcessing.ImportantMostRecent
+        ? AutomationLiveSetting.Assertive
+        : AutomationLiveSetting.Polite);
+    return true;
+  }
 }
 
 /// <summary>
@@ -1224,6 +1238,15 @@ public interface IWebViewPeer : IControlPeer {
 
   /// <summary>Loads a document from an HTML string.</summary>
   void NavigateToString(string html);
+
+  /// <summary>
+  /// Loads an absolute http, https or file address (validated by the core) with a request of the caller's: a POST
+  /// of <paramref name="postData"/> when it is not <see langword="null"/>, else a GET, carrying
+  /// <paramref name="headers"/> — <c>Name: value</c> lines separated by CR LF — when it is not
+  /// <see langword="null"/>. The default loads the address as <see cref="Navigate(string)"/> does, for an engine that
+  /// cannot shape the request.
+  /// </summary>
+  void Navigate(string url, byte[]? postData, string? headers) => this.Navigate(url);
 
   /// <summary>Moves one entry back in the history.</summary>
   void GoBack();

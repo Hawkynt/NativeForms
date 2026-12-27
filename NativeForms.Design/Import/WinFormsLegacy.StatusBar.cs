@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -27,6 +28,19 @@ internal static partial class WinFormsLegacy {
   }
 
   private sealed partial class Rewriter {
+    /// <summary>The width of a fixed-width panel: its Width (100 unless set) raised to its MinWidth (10 unless set); <see langword="null"/> where either is not a number.</summary>
+    private static int? PanelWidth(ClassModel model, string panel) {
+      var width = model.Value(panel, "Width") is { } w ? Number(w) : 100;
+      var minimum = model.Value(panel, "MinWidth") is { } m ? Number(m) : 10;
+      return width is { } fixedWidth && minimum is { } min ? Math.Max(fixedWidth, min) : null;
+    }
+
+    /// <summary>A statement that sets the label's own member of a panel's name, which no rule translates again.</summary>
+    private string Successor(string statement) {
+      _successorStatements.Add(SyntaxFactory.ParseStatement(statement).ToString());
+      return statement;
+    }
+
     /// <summary>After a StatusBar is created: the label for its Text when it shows no panels.</summary>
     private IEnumerable<string> StatusBarCreated(ClassModel model, string bar) {
       if (!model.StatusText.TryGetValue(bar, out var label))
@@ -60,7 +74,7 @@ internal static partial class WinFormsLegacy {
                 var border = Member(model.Value(panel, "BorderStyle")) ?? "Sunken";
                 if (border != "None") {
                   lines.Add($"this.{panel}.BorderSides = {Forms}ToolStripStatusLabelBorderSides.All;");
-                  lines.Add($"this.{panel}.BorderStyle = {Forms}Border3DStyle.{(border == "Raised" ? "RaisedInner" : "SunkenOuter")};");
+                  lines.Add(this.Successor($"this.{panel}.BorderStyle = {Forms}Border3DStyle.{(border == "Raised" ? "RaisedInner" : "SunkenOuter")};"));
                 }
                 if (model.StatusText.ContainsKey(field))
                   lines.Add($"this.{panel}.Visible = false;");
@@ -70,6 +84,22 @@ internal static partial class WinFormsLegacy {
           return null;
         case Kind.StatusBarPanel:
           switch (member) {
+            case "" when value is ObjectCreationExpressionSyntax:
+              // A panel keeps its Width (100 unless set, never under MinWidth) unless it springs or fits its contents.
+              if (Member(model.Value(field, "AutoSize")) is not (null or "None"))
+                return null;
+              List<string> created = [statement.ToString(), this.Successor($"this.{field}.AutoSize = false;")];
+              if (PanelWidth(model, field) is { } width)
+                created.Add($"this.{field}.Width = {width.ToString(CultureInfo.InvariantCulture)};");
+              return created;
+            case "Width" or "MinWidth":
+              var fixedWidth = Member(model.Value(field, "AutoSize")) is null or "None";
+              if (fixedWidth && PanelWidth(model, field) is null)
+                return member == "Width" ? null : [];
+              this.Record(statement, $"{field}.{member}", fixedWidth
+                ? $"The label's Width is {PanelWidth(model, field)!.Value.ToString(CultureInfo.InvariantCulture)}, the panel's Width raised to its MinWidth."
+                : "The label sizes itself, so its width is left to the strip.");
+              return [];
             case "AutoSize":
               var size = Member(value);
               this.Record(statement, $"{field}.AutoSize", size == "Spring" ? "The label springs." : "The label is as wide as its text.");

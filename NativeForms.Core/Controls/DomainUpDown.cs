@@ -200,4 +200,32 @@ public class DomainUpDown : UpDownBase {
     if (this.Sorted && e.ChangeType is ListChangeType.Added or ListChangeType.Replaced)
       ItemSorting.Place(this.Items, e.Index, static item => item);
   }
+
+  /// <summary>
+  /// The element of one entry of <see cref="Items"/>: a list item named (and valued) by its text, a child of
+  /// <paramref name="parent"/>, as Windows Forms' <c>DomainUpDown.DomainItemAccessibleObject</c>.
+  /// </summary>
+  /// <param name="name">The entry's text.</param>
+  /// <param name="parent">The element it is a child of: the up-down control's.</param>
+  public class DomainItemAccessibleObject(string? name, AccessibleObject parent) : AccessibleObject {
+    private string? _name = name;
+
+    /// <inheritdoc/>
+    public override string? Name {
+      get => _name;
+      set => _name = value;
+    }
+
+    /// <inheritdoc/>
+    public override AccessibleObject Parent { get; } = parent;
+
+    /// <inheritdoc/>
+    public override AccessibleRole Role => AccessibleRole.ListItem;
+
+    /// <inheritdoc/>
+    public override AccessibleStates State => AccessibleStates.Selectable;
+
+    /// <inheritdoc/>
+    public override string? Value => _name;
+  }
 }

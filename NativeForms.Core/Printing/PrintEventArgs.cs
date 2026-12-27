@@ -56,7 +56,7 @@ public class PrintPageEventArgs : EventArgs {
   }
 
   /// <summary>The surface the page is drawn on — the same <see cref="IGraphics"/> a paint handler gets, in page units.</summary>
-  public IGraphics Graphics { get; }
+  public IGraphics Graphics { get; internal set; }
 
   /// <summary>The page less its margins: where the content goes.</summary>
   public Rectangle MarginBounds { get; }

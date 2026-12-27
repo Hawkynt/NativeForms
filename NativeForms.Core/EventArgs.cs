@@ -38,7 +38,7 @@ public sealed class InvalidateEventArgs(Rectangle invalidRect) : EventArgs {
 /// <summary>Describes a mouse event, matching <c>System.Windows.Forms.MouseEventArgs</c> plus the
 /// modifier keys held at the time — multi-selection gestures (Ctrl/Shift+click) and
 /// Shift+wheel scrolling need them.</summary>
-public sealed class MouseEventArgs(MouseButtons button, int x, int y, int delta, KeyModifiers modifiers, int clicks) : EventArgs {
+public class MouseEventArgs(MouseButtons button, int x, int y, int delta, KeyModifiers modifiers, int clicks) : EventArgs {
   /// <summary>An ordinary single press, click or move.</summary>
   /// <remarks>
   /// Spelled out rather than left to a default on <c>clicks</c>, because a default is a compile-time
@@ -91,6 +91,37 @@ public sealed class MouseEventArgs(MouseButtons button, int x, int y, int delta,
 
   /// <summary>The pointer location.</summary>
   public Point Location => new(this.X, this.Y);
+}
+
+/// <summary>
+/// A mouse event a handler can mark handled, as Windows Forms' <c>System.Windows.Forms.HandledMouseEventArgs</c>: an
+/// owner-drawn control's <see cref="Control.MouseWheel"/> arrives as one, so a handler that casts to it and sets
+/// <see cref="Handled"/>, as WinForms code does to keep a scrolling parent from scrolling too, works unchanged.
+/// </summary>
+public class HandledMouseEventArgs : MouseEventArgs {
+  /// <summary>Arguments that start unhandled, in WinForms' argument order.</summary>
+  /// <param name="button">The button that changed state.</param>
+  /// <param name="clicks">How many clicks the press completes.</param>
+  /// <param name="x">The x-coordinate in the control's client space.</param>
+  /// <param name="y">The y-coordinate in the control's client space.</param>
+  /// <param name="delta">The signed wheel delta.</param>
+  public HandledMouseEventArgs(MouseButtons button, int clicks, int x, int y, int delta) : this(button, clicks, x, y, delta, false) { }
+
+  /// <summary>Arguments that start as <paramref name="defaultHandledValue"/>, in WinForms' argument order.</summary>
+  /// <param name="button">The button that changed state.</param>
+  /// <param name="clicks">How many clicks the press completes.</param>
+  /// <param name="x">The x-coordinate in the control's client space.</param>
+  /// <param name="y">The y-coordinate in the control's client space.</param>
+  /// <param name="delta">The signed wheel delta.</param>
+  /// <param name="defaultHandledValue">What <see cref="Handled"/> starts as.</param>
+  public HandledMouseEventArgs(MouseButtons button, int clicks, int x, int y, int delta, bool defaultHandledValue)
+      : base(button, x, y, delta, KeyModifiers.None, clicks) => this.Handled = defaultHandledValue;
+
+  /// <summary>Copies <paramref name="e"/>, its modifier keys included, at <paramref name="x"/>.</summary>
+  internal HandledMouseEventArgs(MouseEventArgs e, int x) : base(e.Button, x, e.Y, e.Delta, e.Modifiers, e.Clicks) { }
+
+  /// <summary>Whether a handler took the event, so nothing else acts on it.</summary>
+  public bool Handled { get; set; }
 }
 
 /// <summary>Describes a key-down/up event.</summary>

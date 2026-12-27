@@ -628,6 +628,14 @@ public partial class TextBox : Control {
       this.DispatchKeyPress(e);
   }
 
+  /// <inheritdoc/>
+  /// <remarks>The hosting composite, where there is one, hears of it too.</remarks>
+  protected override void OnLostFocus(EventArgs e) {
+    base.OnLostFocus(e);
+    if (this.Parent is ITextEditorHost host)
+      host.OnEditorLostFocus(e);
+  }
+
   /// <summary>Delivers a key the widget saw released, to the hosting composite where there is one.</summary>
   private void OnPeerKeyUp(object? sender, KeyEventArgs e) {
     if (this.Parent is ITextEditorHost host)
@@ -786,4 +794,7 @@ internal interface ITextEditorHost {
 
   /// <summary>A key released while the caret is in the editor.</summary>
   void OnEditorKeyUp(KeyEventArgs e);
+
+  /// <summary>The editor lost the focus; a composite that does not care leaves this as it is.</summary>
+  void OnEditorLostFocus(EventArgs e) { }
 }

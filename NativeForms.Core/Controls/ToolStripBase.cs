@@ -550,11 +550,9 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
   /// <summary>Whether a <see cref="PaintGrip"/> handler listens; the arguments are made only then.</summary>
   private protected bool WantsPaintGrip => this.GetHandler(_paintGripEvent) is not null;
 
-  /// <summary>Raises <see cref="ItemClicked"/> for <paramref name="item"/>, making the arguments only when somebody listens.</summary>
-  private protected void RaiseItemClicked(ToolStripItem item) {
-    if (this.GetHandler(_itemClickedEvent) is not null)
-      this.OnItemClicked(new(item));
-  }
+  /// <summary>Raises <see cref="ItemClicked"/> for <paramref name="item"/> through <see cref="OnItemClicked"/>, which a
+  /// derived strip may override even when nobody listens.</summary>
+  private protected void RaiseItemClicked(ToolStripItem item) => this.OnItemClicked(new(item));
 
   /// <inheritdoc/>
   void IToolStrip.OnItemAdded(ToolStripItem item) {
