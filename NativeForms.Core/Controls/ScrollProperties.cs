@@ -15,7 +15,6 @@ namespace Hawkynt.NativeForms;
 /// scrolls it.
 /// </remarks>
 public abstract class ScrollProperties {
-  private readonly ScrollState? _state;
   private int _minimum;
   private int _maximum = 100;
   private int _smallChange = 1;
@@ -26,10 +25,10 @@ public abstract class ScrollProperties {
   private bool _smallChangeSet;
   private bool _largeChangeSet;
 
-  private protected ScrollProperties(Control? container) {
-    this.ParentControl = container;
-    _state = container?.Scroller;
-  }
+  private protected ScrollProperties(Control? container) => this.ParentControl = container;
+
+  /// <summary>The container's scrolling engine, read each time: one made after these settings still counts.</summary>
+  private ScrollState? State => this.ParentControl?.Scroller;
 
   /// <summary>The container the bar belongs to.</summary>
   protected Control? ParentControl { get; }
@@ -37,7 +36,7 @@ public abstract class ScrollProperties {
   /// <summary>Whether this is the horizontal bar.</summary>
   private protected abstract bool IsHorizontal { get; }
 
-  private bool IsAuto => _state is { AutoScroll: true };
+  private bool IsAuto => this.State is { AutoScroll: true };
 
   /// <summary>Whether the bar's offset and range come from the container (auto-scroll on, or a bar the application showed).</summary>
   private bool IsLive => this.IsAuto || _visible;
@@ -50,7 +49,7 @@ public abstract class ScrollProperties {
         return;
 
       _enabled = value;
-      _state?.Refresh(force: true);
+      this.State?.Refresh(force: true);
     }
   }
 
@@ -119,13 +118,13 @@ public abstract class ScrollProperties {
   /// <summary>The scroll position: how far the content has moved, in pixels. Assigning scrolls.</summary>
   /// <exception cref="ArgumentOutOfRangeException">The value lies outside <see cref="Minimum"/>..<see cref="Maximum"/>.</exception>
   public int Value {
-    get => this.IsLive && _state is { } state ? this.Axis(state.Offset) : _value;
+    get => this.IsLive && this.State is { } state ? this.Axis(state.Offset) : _value;
     set {
       if (value < this.Minimum || value > this.Maximum)
         throw new ArgumentOutOfRangeException(nameof(value), value, $"Value must lie between Minimum ({this.Minimum}) and Maximum ({this.Maximum}).");
 
       _value = value;
-      if (_state is not { } state || !this.IsLive)
+      if (this.State is not { } state || !this.IsLive)
         return;
 
       var offset = state.Offset;
@@ -138,7 +137,7 @@ public abstract class ScrollProperties {
 
   /// <summary>Whether the bar shows. Ignored while the container auto-scrolls, which shows it when the content overflows.</summary>
   public bool Visible {
-    get => this.IsAuto && _state is { } state
+    get => this.IsAuto && this.State is { } state
         ? (this.IsHorizontal ? state.HorizontalVisible : state.VerticalVisible)
         : _visible;
     set {
@@ -165,14 +164,14 @@ public abstract class ScrollProperties {
 
   private int ViewportLength {
     get {
-      var viewport = _state?.Viewport ?? Size.Empty;
+      var viewport = this.State?.Viewport ?? Size.Empty;
       return this.IsHorizontal ? viewport.Width : viewport.Height;
     }
   }
 
   private int ExtentLength {
     get {
-      if (_state is not { } state)
+      if (this.State is not { } state)
         return 0;
 
       state.Measure(out var extent, out _, out _, out _);
@@ -182,13 +181,13 @@ public abstract class ScrollProperties {
 
   /// <summary>Keeps the position the bar has scrolled to before its range or visibility changes.</summary>
   private void CaptureValue() {
-    if (this.IsLive && _state is { } state)
+    if (this.IsLive && this.State is { } state)
       _value = this.Axis(state.Offset);
   }
 
   /// <summary>A manual bar changed: the container shows or hides it and moves to the stored value.</summary>
   private void Rescroll() {
-    if (_state is not { } state || this.IsAuto)
+    if (this.State is not { } state || this.IsAuto)
       return;
 
     var offset = state.Offset;
@@ -200,7 +199,12 @@ public abstract class ScrollProperties {
 
 /// <summary>The horizontal bar of a scrolling container (<see cref="Panel.HorizontalScroll"/>, <see cref="Form.HorizontalScroll"/>).</summary>
 public class HScrollProperties : ScrollProperties {
-  internal HScrollProperties(Control? container) : base(container) { }
+  /// <summary>
+  /// Bar settings over the horizontal scrolling of <paramref name="container"/> (a <see cref="Panel"/> or a <see cref="Form"/>;
+  /// detached for any other control), as Windows Forms' constructor: while the container auto-scrolls it reads the live
+  /// bar, otherwise it keeps its own settings. The container's bar itself is its <c>HorizontalScroll</c>.
+  /// </summary>
+  public HScrollProperties(Control? container) : base(container) { }
 
   /// <inheritdoc/>
   private protected override bool IsHorizontal => true;
@@ -208,7 +212,12 @@ public class HScrollProperties : ScrollProperties {
 
 /// <summary>The vertical bar of a scrolling container (<see cref="Panel.VerticalScroll"/>, <see cref="Form.VerticalScroll"/>).</summary>
 public class VScrollProperties : ScrollProperties {
-  internal VScrollProperties(Control? container) : base(container) { }
+  /// <summary>
+  /// Bar settings over the vertical scrolling of <paramref name="container"/> (a <see cref="Panel"/> or a <see cref="Form"/>;
+  /// detached for any other control), as Windows Forms' constructor: while the container auto-scrolls it reads the live
+  /// bar, otherwise it keeps its own settings. The container's bar itself is its <c>VerticalScroll</c>.
+  /// </summary>
+  public VScrollProperties(Control? container) : base(container) { }
 
   /// <inheritdoc/>
   private protected override bool IsHorizontal => false;

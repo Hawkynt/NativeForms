@@ -295,6 +295,7 @@ Methods:
 | `SetIcon(int, int, ReadOnlySpan<int>)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels |
 | `Show()` | Shows the form modelessly and returns immediately. Throws without a running message loop |
 | `ScrollControlIntoView(Control?)` / `SetAutoScrollMargin(int, int)` | As on [`Panel`](panel.md); `protected virtual ScrollToControl(Control)` decides where a focused child is scrolled to |
+| `GetScrollState(int)` / `SetScrollState(int, bool)` / `AdjustFormScrollbars(bool)` | Protected, as on [`Panel`](panel.md) |
 | `static FromWindowPeer(IWindowPeer?)` | The open form whose window is the given peer, or `null`. For a backend that receives an owner peer (a message box) and needs the form, without reflection |
 | `ValidateChildren()` / `ValidateChildren(ValidationConstraints)` | Validates the form's controls in tab order, each container's controls before the container, whatever `AutoValidate` says; every control is validated even after one fails, and the focus stays. `Selectable` (the default) skips labels, panels and group boxes; `Enabled`, `Visible`, `TabStop` skip what they say; `ImmediateChildren` does not descend. Returns whether all are valid |
 | `Validate()` / `Validate(bool checkAutoValidate)` | Validates the focused control (or the one still waiting) and its containers; `true` skips it when its container is `Disable`. A failure under `EnablePreventFocusChange` keeps the focus on it. Returns whether it is valid |

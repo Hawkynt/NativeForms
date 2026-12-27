@@ -4425,6 +4425,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         Caps Lock, Num Lock, Scroll Lock and Insert; GTK `gdk_keymap_get_caps_lock_state`/`…num_lock…`/`…scroll_lock…`
         (Insert off); Cocoa the Caps Lock flag of `+[NSEvent modifierFlags]` (the others off, a Mac has none); another
         key throws `NotSupportedException`, as WinForms (`ControlIsKeyLockedTests`, `WinFormsIsKeyLockedImportTests`).
+  - [x] `ScrollableControl` members: `AutoScrollPosition`, `DockPadding`, `HorizontalScroll`, `VerticalScroll`,
+        `ScrollControlIntoView` and `SetAutoScrollMargin` mapped on the base (dropped or reported with a reason on a
+        control that does not scroll itself: an up-down control, a split container, a property grid, a tool strip);
+        `GetScrollState`/`SetScrollState` with the WinForms `ScrollState…` bits and `AdjustFormScrollbars`, the hook
+        every layout calls, on `Panel` and `Form`; public `HScrollProperties`/`VScrollProperties` constructors over a
+        container's live bar. Core only, so every backend honours it (`ScrollableControlMembersTests`,
+        `WinFormsScrollableControlTests`).
   - [x] `ScrollEventArgs.NewValue` settable: a `ScrollBar.Scroll` handler redirects the gesture (clamped), on the
         owner-drawn and the native bar, `ValueChanged` once with the final value; the scrolling containers ignore
         it, as WinForms (`ScrollEventNewValueTests`, `WinFormsScrollNewValueTests`).

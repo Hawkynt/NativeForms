@@ -49,6 +49,10 @@ form.Controls.Add(panel);
 | `protected virtual ScrollToControl(Control)` | Where the content has to sit for the control to be in view, as an `AutoScrollPosition`. Return `AutoScrollPosition` to keep the panel still when focus moves. |
 | `protected SetDisplayRectLocation(int, int)` | Scrolls so the content's top-left corner sits at the given (zero or negative) point. |
 | `protected HScroll` / `VScroll` | Whether each bar shows; assigning shows or hides a manual bar. |
+| `protected GetScrollState(int)` / `SetScrollState(int, bool)` | WinForms' scroll state bits, with their values (`ScrollStateAutoScrolling` 0x1, `ScrollStateHScrollVisible` 0x2, `ScrollStateVScrollVisible` 0x4, `ScrollStateUserHasScrolled` 0x8, `ScrollStateFullDrag` 0x10): the auto-scroll and bar bits read and set `AutoScroll` and the bars; the user bit is set by a bar or the wheel (not by scrolling a control into view); the drag bit reads `true` (the content always follows a dragged thumb) and is only kept. |
+| `protected virtual AdjustFormScrollbars(bool)` | Called with `AutoScroll` whenever the layout, a resize or a child's bounds change what the children cover; the base keeps the offset inside the content and places the children for the bars and the viewport. An override that does not call it leaves them where they were. |
+
+`new HScrollProperties(container)` and `new VScrollProperties(container)` make bar settings over a panel's or form's scrolling, as in WinForms: while it auto-scrolls they read the live bar, even when made before it scrolled.
 | `protected virtual OnScroll(ScrollEventArgs)` | Raises `Scroll`. |
 
 Inherits the common members of [`Control`](control.md) (including `AutoScrollOffset`, added to the position a container scrolls to when it brings the control into view), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).

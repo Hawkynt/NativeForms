@@ -77,10 +77,13 @@ public sealed partial class WinFormsMapping {
       IsBase = true,
       Note = "Scrolling belongs to Panel (and every panel-based container) and Form in NativeForms; controls that do not scroll drop these members.",
       Properties = [
-        ..Same("AutoScroll", "AutoScrollMargin", "AutoScrollMinSize"),
+        ..Same("AutoScroll", "AutoScrollMargin", "AutoScrollMinSize", "AutoScrollPosition", "DockPadding", "HorizontalScroll", "VerticalScroll"),
       ],
       Events = [
         ..Same("Scroll"),
+      ],
+      Methods = [
+        ..Same("ScrollControlIntoView", "SetAutoScrollMargin"),
       ],
     },
     Map("ContainerControl", "ScrollableControl", null) with {
@@ -156,6 +159,7 @@ public sealed partial class WinFormsMapping {
       ],
       Methods = [
         ..NoContainer("an up-down control", methods: true),
+        ..NoScrollingMethods("an up-down control"),
       ],
     },
     Map("ScrollBar", "Control", "ScrollBar") with {
@@ -404,6 +408,7 @@ public sealed partial class WinFormsMapping {
       ],
       Methods = [
         ..Same("Panel1.Controls.Add", "Panel2.Controls.Add"),
+        ..NoScrollingMethods("a split container"),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
         Drop("BeginInit", NoIsupportInitialize),
@@ -1046,6 +1051,7 @@ public sealed partial class WinFormsMapping {
       ],
       Methods = [
         ..NoContainer("a property grid", methods: true),
+        ..NoScrollingMethods("a property grid"),
       ],
     },
     Map("WebBrowser", "WebBrowserBase", "WebView") with {
@@ -1095,6 +1101,7 @@ public sealed partial class WinFormsMapping {
       ],
       Methods = [
         ..Same("Items.Add", "Items.AddRange"),
+        ..NoScrollingMethods("a tool strip"),
       ],
     },
     Base("System.Windows.Forms.Layout.ArrangedElementCollection", "System.Object", null),
@@ -1880,6 +1887,10 @@ public sealed partial class WinFormsMapping {
     Drop("AutoScroll", $"WinForms hides it on {control}, which does not scroll its own content."),
     Drop("AutoScrollMargin", $"Only counts while AutoScroll is on, which WinForms hides on {control}: it does not scroll its own content."),
     Drop("AutoScrollMinSize", $"Only counts while AutoScroll is on, which WinForms hides on {control}: it does not scroll its own content."),
+    Drop("AutoScrollPosition", $"{char.ToUpperInvariant(control[0])}{control[1..]} does not scroll its own content, so it stays at the origin; assigning it moves nothing."),
+    Drop("HorizontalScroll", $"{char.ToUpperInvariant(control[0])}{control[1..]} does not scroll its own content, so it has no scroll bars of its own."),
+    Drop("VerticalScroll", $"{char.ToUpperInvariant(control[0])}{control[1..]} does not scroll its own content, so it has no scroll bars of its own."),
+    Drop("DockPadding", $"WinForms hides DockPadding on {control}, which docks no children of its own; set Padding instead."),
     Drop("Scroll", $"{char.ToUpperInvariant(control[0])}{control[1..]} never scrolls its own content, so the event never fires."),
   ];
 
@@ -1899,6 +1910,12 @@ public sealed partial class WinFormsMapping {
     string[] names = methods ? ["Validate", "ValidateChildren"] : events ? ["AutoValidateChanged"] : ["AutoValidate"];
     return names.Select(n => Drop(n, reason));
   }
+
+  /// <summary>The ScrollableControl methods of a control that never scrolls itself: they have nothing to scroll.</summary>
+  private static IEnumerable<WinFormsMemberMap> NoScrollingMethods(string control) => [
+    Drop("ScrollControlIntoView", $"{char.ToUpperInvariant(control[0])}{control[1..]} does not scroll its own content, so every control in it is in view as far as it goes."),
+    Drop("SetAutoScrollMargin", $"Only counts while AutoScroll is on, which WinForms hides on {control}: it does not scroll its own content."),
+  ];
 
   /// <summary>The mouse arguments WinForms passes a tray icon's handlers: the button and clicks, at 0, 0.</summary>
   private static string TrayMouse(int clicks)
