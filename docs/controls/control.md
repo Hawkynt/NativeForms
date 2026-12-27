@@ -223,6 +223,7 @@ mirrors the coordinate system and lives on the controls WinForms offers it on �
 | `FindForm()` | The form this control sits on (itself for a form), or `null` while unparented |
 | `TopLevelControl` | The top-level form this control sits in (itself for one), passing over a form that is not `TopLevel`; `null` in none |
 | `GetTopLevel()` / `SetTopLevel(bool)` (protected) | Whether the control is a top-level window — a form with `TopLevel` on; only a form can turn it on |
+| `GetContainerControl()` | The nearest `IContainerControl` up the parent chain — a `Form`, `UserControl` or `SplitContainer`, which keep an `ActiveControl` and take `ActivateControl(control)` — a container answering with the one around it; `null` outside any |
 | `LogicalToDevice(int)` / `LogicalToDevice(Size)` | Scales logical (96-DPI) pixels by the backend's DPI scale; identity before realization. The compatibility package offers it as WinForms' `LogicalToDeviceUnits` |
 | `DeviceDpi` | The dots per inch the control is drawn at: 96 × the backend's DPI scale, 96 before realization |
 | `Scale(SizeF factor)` | Scales this control and its descendants (bounds, margins, paddings) under one layout suspension, each length rounded as Windows Forms rounds it (`(int)Math.Round(value * factor)`: location and size on their own, half to even); anchored children are not moved twice. Throws for a non-positive or non-finite factor. `Form.AutoScaleMode` calls it for you |

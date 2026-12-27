@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms;
 /// </code>
 /// </example>
 [DesignerBrowsable(false)]
-public class UserControl : Panel {
+public class UserControl : Panel, IContainerControl {
   /// <summary>The Windows Forms default of 150×150 — what a user control whose designer sets no size shows at.</summary>
   protected override Size DefaultSize => new(150, 150);
 
@@ -120,6 +120,12 @@ public class UserControl : Panel {
   public Control? ActiveControl {
     get => ContainerActivation.Get(this);
     set => ContainerActivation.Set(this, value);
+  }
+
+  /// <inheritdoc/>
+  bool IContainerControl.ActivateControl(Control active) {
+    this.ActiveControl = active;
+    return ReferenceEquals(this.ActiveControl, active);
   }
 
   /// <summary>Focusing the user control focuses its remembered <see cref="ActiveControl"/>, as Windows Forms' container does.</summary>
