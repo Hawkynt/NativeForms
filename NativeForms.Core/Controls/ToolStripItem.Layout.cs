@@ -34,6 +34,8 @@ public abstract partial class ToolStripItem {
     public string? AccessibleDescription;
     public AccessibleRole AccessibleRole;
     public object? CommandParameter;
+    public AnchorStyles Anchor = AnchorStyles.Top | AnchorStyles.Left;
+    public DockStyle Dock;
 
     /// <summary>The image <see cref="KeyedImage"/> was keyed from, and with which colour.</summary>
     public IImage? KeyedSource;

@@ -515,6 +515,13 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
   /// <summary>The slot of <paramref name="item"/> after the last layout pass; empty when it has none.</summary>
   internal virtual Rectangle ItemBounds(ToolStripItem item) => Rectangle.Empty;
 
+  /// <summary>Moves <paramref name="item"/>'s slot to <paramref name="bounds"/> (<see cref="ToolStripItem.SetBounds"/>);
+  /// <paramref name="previous"/> is where it was. A strip that places its items itself returns <see langword="false"/>.</summary>
+  internal virtual bool PlaceItem(ToolStripItem item, Rectangle bounds, out Rectangle previous) {
+    previous = Rectangle.Empty;
+    return false;
+  }
+
   /// <summary>Opens <paramref name="item"/>'s drop-down from the strip (<see cref="ToolStripDropDownItem.ShowDropDown"/>);
   /// a strip that opens no drop-downs ignores it.</summary>
   internal virtual void ShowItemDropDown(ToolStripDropDownItem item) { }

@@ -70,6 +70,12 @@ public class ToolStrip : ToolStripBase {
   /// the grip, for the size and orientation it was computed for.</summary>
   private Rectangle[]? _slots;
   private ToolStripItemPlacement[]? _placements;
+
+  /// <summary>The slots of the pass before, read while a pass places the items, then reused by the next pass.</summary>
+  private Rectangle[]? _previousSlots;
+
+  /// <summary>The index of the item a layout pass is placing through <see cref="ToolStripItem.SetBounds"/>; -1 outside a pass.</summary>
+  private int _placingIndex = -1;
   private Rectangle _overflowButton;
   private Rectangle _grip;
   private Size _laidOutSize;
@@ -407,13 +413,11 @@ public class ToolStrip : ToolStripBase {
     if (_vertical != vertical)
       _sizes = null; // separators measure across the strip's run
 
-    var previous = _slots;
-    var slots = previous is { } p && p.Length == count ? p : new Rectangle[count];
+    // Two slot arrays take turns: the last pass's slots stay readable while the new ones are placed, so a moved
+    // slot is told to its item without copying.
+    var previous = _slots is { } p && p.Length == count ? p : null;
+    var slots = _previousSlots is { } spare && spare.Length == count && !ReferenceEquals(spare, previous) ? spare : new Rectangle[count];
     var placements = _placements is { } q && q.Length == count ? q : new ToolStripItemPlacement[count];
-
-    // A moved slot raises LocationChanged on its item; the old locations are read before they are overwritten.
-    var watch = ReferenceEquals(slots, previous) && this.AnyItemWatchesLocation();
-    var before = watch ? CopyLocations(previous!) : null;
 
     _slots = slots;
     _placements = placements;
@@ -422,28 +426,42 @@ public class ToolStrip : ToolStripBase {
     _layoutDirty = false;
     this.ComputeLayout(slots, placements);
 
-    if (before is null)
-      return;
+    // Each item on the strip is placed through its SetBounds, which an override may adjust.
+    _previousSlots = previous;
+    try {
+      for (var i = 0; i < count && ReferenceEquals(_slots, slots); ++i) {
+        if (placements[i] != ToolStripItemPlacement.Main)
+          continue;
 
-    for (var i = 0; i < count; ++i)
-      if (before[i] != slots[i].Location)
-        this.Items[i].RaiseLocationChanged();
+        _placingIndex = i;
+        this.Items[i].SetBounds(slots[i]);
+      }
+    } finally {
+      _placingIndex = -1;
+      _previousSlots = previous ?? _previousSlots;
+    }
   }
 
-  private bool AnyItemWatchesLocation() {
-    for (var i = 0; i < this.Items.Count; ++i)
-      if (this.Items[i].WantsLocationChanged)
-        return true;
+  /// <inheritdoc/>
+  internal override bool PlaceItem(ToolStripItem item, Rectangle bounds, out Rectangle previous) {
+    previous = Rectangle.Empty;
+    var placing = _placingIndex >= 0;
+    var index = placing && _placingIndex < this.Items.Count && ReferenceEquals(this.Items[_placingIndex], item) ? _placingIndex : this.Items.IndexOf(item);
+    if (index < 0)
+      return false;
 
-    return false;
-  }
+    if (!placing)
+      this.EnsureLayout();
+    if (_placements![index] != ToolStripItemPlacement.Main)
+      return false;
 
-  private static Point[] CopyLocations(Rectangle[] slots) {
-    var locations = new Point[slots.Length];
-    for (var i = 0; i < slots.Length; ++i)
-      locations[i] = slots[i].Location;
+    // In a pass the slot it had is the last pass's (none for the first pass, which tells nobody); from code, the current one.
+    previous = placing ? _previousSlots is { } before ? before[index] : bounds : _slots![index];
+    _slots![index] = bounds;
+    if (!placing)
+      this.Invalidate();
 
-    return locations;
+    return true;
   }
 
   /// <summary>The area the items share: the client area less the grip and its margin.</summary>

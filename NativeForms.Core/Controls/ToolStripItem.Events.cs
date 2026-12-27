@@ -266,9 +266,6 @@ public abstract partial class ToolStripItem {
   internal bool WantsMouseEvents => _events is { } events
       && (events[_mouseDownEvent] is not null || events[_mouseUpEvent] is not null || events[_mouseMoveEvent] is not null);
 
-  /// <summary>Whether a <see cref="LocationChanged"/> handler listens; the strip compares slots only then.</summary>
-  internal bool WantsLocationChanged => _events?[_locationChangedEvent] is not null;
-
   /// <summary>Whether a <see cref="MouseHover"/> handler listens; the strip runs its hover clock only then.</summary>
   internal bool WantsMouseHover => _events?[_mouseHoverEvent] is not null;
 
