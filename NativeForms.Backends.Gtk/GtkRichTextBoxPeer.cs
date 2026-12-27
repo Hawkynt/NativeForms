@@ -469,6 +469,90 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
   }
 
   /// <inheritdoc />
+  /// <remarks>Read from the indent tags at the start of the paragraph the selection starts in.</remarks>
+  public (int Indent, int Hanging, int Right) GetSelectionIndents() {
+    if (_widget == 0)
+      return RtfSerializer.IndentsAt(this.GetRtf(), this.GetSelection().Start);
+
+    var text = this.GetText();
+    var start = Math.Clamp(this.GetSelection().Start, 0, text.Length);
+    while (start > 0 && text[start - 1] != '\n')
+      --start;
+
+    NativeMethods.gtk_text_buffer_get_iter_at_offset(this.Buffer, out var iter, start);
+    return IndentsOf(ActiveTagNames(in iter));
+  }
+
+  /// <inheritdoc />
+  /// <remarks>
+  /// Each paragraph keeps its indents as three tags over its characters: <c>li:</c> the left margin of every line
+  /// (<c>left-margin</c>, the indent plus the hanging indent), <c>fi:</c> the first line's offset from it
+  /// (<c>indent</c>, minus the hanging indent) and <c>ri:</c> the right margin (<c>right-margin</c>). An empty
+  /// paragraph has no characters to hold them, as with the alignment.
+  /// </remarks>
+  public void SetSelectionIndents(int? indent, int? hanging, int? right) {
+    if (_widget == 0)
+      return;
+
+    var text = this.GetText();
+    var (start, length) = this.ParagraphRange();
+    var end = start + length;
+    for (var paragraphStart = start; paragraphStart <= end;) {
+      var paragraphEnd = text.IndexOf('\n', paragraphStart);
+      if (paragraphEnd < 0 || paragraphEnd > end)
+        paragraphEnd = end;
+
+      if (paragraphEnd > paragraphStart) {
+        NativeMethods.gtk_text_buffer_get_iter_at_offset(this.Buffer, out var iter, paragraphStart);
+        var (oldIndent, oldHanging, oldRight) = IndentsOf(ActiveTagNames(in iter));
+        this.RemoveTagsWithPrefix("li:", paragraphStart, paragraphEnd - paragraphStart);
+        this.RemoveTagsWithPrefix("fi:", paragraphStart, paragraphEnd - paragraphStart);
+        this.RemoveTagsWithPrefix("ri:", paragraphStart, paragraphEnd - paragraphStart);
+        this.TagIndents(paragraphStart, paragraphEnd - paragraphStart, indent ?? oldIndent, hanging ?? oldHanging, right ?? oldRight);
+      }
+
+      paragraphStart = paragraphEnd + 1;
+    }
+  }
+
+  /// <summary>Tags a paragraph's characters with its indents, leaving out the ones that are zero.</summary>
+  private void TagIndents(int start, int length, int indent, int hanging, int right) {
+    var left = indent + hanging;
+    if (left != 0)
+      this.SetTagged("li:" + left.ToString(CultureInfo.InvariantCulture), start, length, true);
+    if (hanging != 0)
+      this.SetTagged("fi:" + (-hanging).ToString(CultureInfo.InvariantCulture), start, length, true);
+    if (right != 0)
+      this.SetTagged("ri:" + right.ToString(CultureInfo.InvariantCulture), start, length, true);
+  }
+
+  /// <summary>The indents the <c>li:</c>, <c>fi:</c> and <c>ri:</c> tags among <paramref name="names"/> stand for.</summary>
+  private static (int Indent, int Hanging, int Right) IndentsOf(List<string> names) {
+    var (left, first, right) = (0, 0, 0);
+    foreach (var name in names)
+      switch (IndentTag(name)) {
+        case ("left-margin", var pixels): left = pixels; break;
+        case ("indent", var pixels): first = pixels; break;
+        case ("right-margin", var pixels): right = pixels; break;
+      }
+
+    return (left + first, -first, right);
+  }
+
+  /// <summary>The GtkTextTag property and pixels an indent tag name stands for, or <see langword="null"/> for another tag.</summary>
+  private static (string Property, int Pixels)? IndentTag(string name) {
+    if (name.Length < 4 || name[2] != ':' || !int.TryParse(name.AsSpan(3), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var pixels))
+      return null;
+
+    return name[..2] switch {
+      "li" => ("left-margin", pixels),
+      "fi" => ("indent", pixels),
+      "ri" => ("right-margin", pixels),
+      _ => null,
+    };
+  }
+
+  /// <inheritdoc />
   public void SetSelectionAlignment(ContentAlignment alignment) {
     if (_widget == 0)
       return;
@@ -674,6 +758,8 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
           SetStringProperty(tag, "foreground", name[3..]);
         else if (name.StartsWith("size:", StringComparison.Ordinal))
           SetIntProperty(tag, "size", (int)(float.Parse(name[5..], CultureInfo.InvariantCulture) * NativeMethods.PANGO_SCALE));
+        else if (IndentTag(name) is var (property, pixels))
+          SetIntProperty(tag, property, property == "indent" ? pixels : Math.Max(0, pixels)); // GTK refuses negative margins
         break;
     }
 
@@ -827,6 +913,8 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
       };
       if (alignTag is not null && offset > paragraphStart)
         this.SetTagged(alignTag, paragraphStart, offset - paragraphStart, true);
+      if (offset > paragraphStart)
+        this.TagIndents(paragraphStart, offset - paragraphStart, paragraph.Indent, paragraph.HangingIndent, paragraph.RightIndent);
 
       ++offset; // the '\n'
     }
@@ -859,6 +947,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
       var color = Color.Empty;
       var size = 0f;
       ContentAlignment? alignment = null;
+      var indents = IndentsOf(ActiveTagNames(in iter));
       foreach (var name in ActiveTagNames(in iter))
         switch (name) {
           case "bold": style |= FontStyle.Bold; break;
@@ -883,6 +972,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer {
           paragraph.Runs.Add(new(piece, style, color, size));
           if (alignment is not null)
             paragraph.Alignment = alignment.Value;
+          (paragraph.Indent, paragraph.HangingIndent, paragraph.RightIndent) = indents;
         }
 
         if (newline < 0)

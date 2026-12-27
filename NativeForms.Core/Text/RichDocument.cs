@@ -40,6 +40,21 @@ public sealed class RichParagraph {
   /// <summary>Whether the paragraph is a bulleted list item.</summary>
   public bool Bullet { get; set; }
 
+  /// <summary>How far, in pixels, the paragraph's first line starts from the left edge (WinForms'
+  /// <c>SelectionIndent</c>; RTF <c>\li</c> plus <c>\fi</c>).</summary>
+  public int Indent { get; set; }
+
+  /// <summary>How far, in pixels, the lines after the first start to the right of the first one (WinForms'
+  /// <c>SelectionHangingIndent</c>; RTF <c>-\fi</c>).</summary>
+  public int HangingIndent { get; set; }
+
+  /// <summary>How far, in pixels, the lines end from the right edge (WinForms' <c>SelectionRightIndent</c>; RTF <c>\ri</c>).</summary>
+  public int RightIndent { get; set; }
+
+  /// <summary>An empty paragraph with this one's alignment, bullet and indents.</summary>
+  public RichParagraph CopyFormat()
+      => new() { Alignment = this.Alignment, Bullet = this.Bullet, Indent = this.Indent, HangingIndent = this.HangingIndent, RightIndent = this.RightIndent };
+
   /// <summary>The paragraph's characters without formatting.</summary>
   public string ToPlainText() {
     var length = 0;
@@ -106,7 +121,7 @@ public sealed class RichDocument {
     var (last, lastOffset) = this.Locate(to);
     for (var p = first; p <= last; ++p) {
       var source = this.Paragraphs[p];
-      var copy = new RichParagraph { Alignment = source.Alignment, Bullet = source.Bullet };
+      var copy = source.CopyFormat();
       CopyRuns(source, p == first ? firstOffset : 0, p == last ? lastOffset : int.MaxValue, copy);
       result.Paragraphs.Add(copy);
     }
@@ -141,8 +156,8 @@ public sealed class RichDocument {
     for (var i = 0; i < pieces.Count; ++i) {
       var piece = pieces[i];
       var paragraph = i == pieces.Count - 1
-          ? new RichParagraph { Alignment = tail.Alignment, Bullet = tail.Bullet }
-          : new RichParagraph { Alignment = piece.Alignment, Bullet = piece.Bullet };
+          ? tail.CopyFormat()
+          : piece.CopyFormat();
       if (i == 0)
         CopyRuns(head, 0, firstOffset, paragraph);
       CopyRuns(piece, 0, int.MaxValue, paragraph);
@@ -161,6 +176,17 @@ public sealed class RichDocument {
     var total = this.Length;
     var from = Math.Clamp(start, 0, total);
     return (from, from + Math.Clamp(length, 0, total - from));
+  }
+
+  /// <summary>
+  /// The first and last paragraph a range touches — at least the one holding <paramref name="start"/>, as a paragraph
+  /// format applies to the paragraph under the caret.
+  /// </summary>
+  public (int First, int Last) ParagraphsOf(int start, int length) {
+    var total = this.Length;
+    start = Math.Clamp(start, 0, total);
+    var end = Math.Clamp(start + Math.Max(0, length), start, total);
+    return (this.Locate(start).Paragraph, this.Locate(end).Paragraph);
   }
 
   /// <summary>The paragraph a document offset falls in and the offset within it; a break belongs to the paragraph it ends.</summary>
