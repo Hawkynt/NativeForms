@@ -211,6 +211,10 @@ internal static partial class NativeMethods {
   [LibraryImport(Gdk)]
   internal static partial int gdk_cairo_get_clip_rectangle(nint cr, out GdkRectangle rect);
 
+  /// <summary>Reads the state flags (<c>GDK_WINDOW_STATE_*</c>) the window manager has announced for a toplevel.</summary>
+  [LibraryImport(Gdk)]
+  internal static partial int gdk_window_get_state(nint window);
+
   // --- GdkWindowState bits --------------------------------------------------------------------
 
   /// <summary>The window is minimized (iconified).</summary>

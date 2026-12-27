@@ -701,6 +701,12 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `StartPosition` (core-side against `GetScreenSize`/owner), `FormBorderStyle` (live
         Win32 style toggling, GTK resizable/decorated/type hints), `WindowState` with peer
         write-back sync, `MinimizeBox`/`MaximizeBox` (GTK advisory)
+  - [x] `RestoreBounds`: the bounds while normal, the ones the form returns to while minimized or
+        maximized (bounds set meanwhile become them; an MDI child's from its frame). Every backend reports
+        the new state before the new bounds — Win32 from `IsIconic`/`IsZoomed` on `WM_MOVE`, GTK from
+        `gdk_window_get_state` on `configure-event` (not while a state set in code is pending), macOS from
+        `isMiniaturized`/`isZoomed` before a changed frame, which also reports a user's zoom and un-zooms
+        on `WindowState = Normal` (#770, `FormRestoreBoundsTests`)
   - [x] `MinimumSize`/`MaximumSize` (WM_GETMINMAXINFO / geometry hints; both on `Control` since #438,
         with `MinimumSizeChanged`/`MaximumSizeChanged` on the form) + `Resize`/`SizeChanged`
         (on every `Control`, with `protected virtual OnResize`/`OnSizeChanged`)

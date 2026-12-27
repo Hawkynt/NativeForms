@@ -558,6 +558,16 @@ internal static partial class NativeMethods {
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool ScreenToClient(nint hWnd, ref POINT lpPoint);
 
+  /// <summary>Whether a window is maximized (carries <c>WS_MAXIMIZE</c>).</summary>
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool IsZoomed(nint hWnd);
+
+  /// <summary>Whether a window is minimized (carries <c>WS_MINIMIZE</c>).</summary>
+  [LibraryImport("user32.dll")]
+  [return: MarshalAs(UnmanagedType.Bool)]
+  internal static partial bool IsIconic(nint hWnd);
+
   /// <summary>Retrieves a window's bounding rectangle in screen coordinates.</summary>
   [LibraryImport("user32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]
