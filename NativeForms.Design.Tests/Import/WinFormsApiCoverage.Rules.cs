@@ -199,6 +199,8 @@ internal static partial class WinFormsApiCoverage {
       return "no public WinForms member takes or returns it: a leftover of the Rich Edit wrapper's private helpers";
     if (AccessibleTypeScope(name) is { } accessible)
       return accessible;
+    if (name is Forms + "UpDownEventArgs" or Forms + "UpDownEventHandler")
+      return "no public WinForms member raises or takes it: the arguments of the up-down's internal button event; a derived spinner overrides UpButton and DownButton";
 
     return null;
   }

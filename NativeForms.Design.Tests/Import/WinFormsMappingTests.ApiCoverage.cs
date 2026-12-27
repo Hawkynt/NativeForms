@@ -457,4 +457,42 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(uses.Keys, Has.None.StartsWith("Canvas"), "only WinForms and System.Drawing members");
     });
   }
+
+  [TestCase("HandledMouseEventArgs", TypeId)]
+  [TestCase("HandledMouseEventArgs", ".ctor(MouseButtons, int, int, int, int)")]
+  [TestCase("HandledMouseEventArgs", ".ctor(MouseButtons, int, int, int, int, bool)")]
+  [TestCase("HandledMouseEventArgs", "Handled")]
+  [TestCase("UpDownBase", ".ctor()")]
+  [TestCase("UpDownBase", "ChangingText")]
+  [TestCase("UpDownBase", "OnChanged(object, EventArgs)")]
+  [TestCase("UpDownBase", "OnTextBoxKeyDown(object, KeyEventArgs)")]
+  [TestCase("UpDownBase", "OnTextBoxKeyPress(object, KeyPressEventArgs)")]
+  [TestCase("UpDownBase", "OnTextBoxLostFocus(object, EventArgs)")]
+  [TestCase("UpDownBase", "OnTextBoxResize(object, EventArgs)")]
+  [TestCase("UpDownBase", "OnTextBoxTextChanged(object, EventArgs)")]
+  [TestCase("UpDownBase", "Select(int, int)")]
+  [TestCase("UpDownBase", "UserEdit")]
+  [TestCase("NumericUpDown", "BeginInit()")]
+  [TestCase("NumericUpDown", "EndInit()")]
+  [TestCase("NumericUpDown", "ParseEditText()")]
+  [TestCase("TrackBar", "BeginInit()")]
+  [TestCase("TrackBar", "EndInit()")]
+  [TestCase("TrackBar", "SetRange(int, int)")]
+  [TestCase("ProgressBar", "Increment(int)")]
+  public void Given_AnUpDownOrBarMemberOfTheRemainingGroup_Then_ItIsMapped(string type, string id) {
+    var row = id == TypeId ? Api.Single(t => t.Type == Forms + type).Self : RowOf(Api, Forms + type, id);
+
+    Assert.That(row.Status, Is.EqualTo(Status.Mapped), row.Detail);
+  }
+
+  [Test]
+  public void Given_TheUpDownButtonArguments_Then_TheyAreOutOfScopeAsNoPublicMemberUsesThem() {
+    var self = Api.Single(t => t.Type == Forms + "UpDownEventArgs").Self;
+
+    Assert.Multiple(() => {
+      Assert.That(self.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(self.Detail, Does.Contain("internal button event"));
+      Assert.That(Api.Single(t => t.Type == Forms + "UpDownEventHandler").Self.Status, Is.EqualTo(Status.OutOfScope));
+    });
+  }
 }

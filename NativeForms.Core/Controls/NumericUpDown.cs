@@ -34,7 +34,7 @@ public class NumericUpDown : UpDownBase {
         return;
 
       _minimum = value;
-      if (_maximum < _minimum)
+      if (_maximum < _minimum && !this.Initializing)
         _maximum = _minimum;
 
       this.SetValue(_value);
@@ -50,7 +50,7 @@ public class NumericUpDown : UpDownBase {
         return;
 
       _maximum = value;
-      if (_minimum > _maximum)
+      if (_minimum > _maximum && !this.Initializing)
         _minimum = _maximum;
 
       this.SetValue(_value);
@@ -197,11 +197,37 @@ public class NumericUpDown : UpDownBase {
         : _value.ToString((this.ThousandsSeparator ? "N" : "F") + this.DecimalPlaces, CultureInfo.CurrentCulture));
 
   /// <inheritdoc/>
+  /// <remarks>Parses the text (<see cref="ParseEditText"/>), then shows the value in the current format, so unparsable
+  /// input reverts to the current value.</remarks>
   protected override void ValidateEditText() {
+    this.ParseEditText();
+    this.UpdateEditText();
+  }
+
+  /// <summary>
+  /// Reads the editor's text into <see cref="Value"/>, clamped into the range, and ends the pending edit, as Windows Forms'
+  /// <c>NumericUpDown.ParseEditText</c>; text that is no number leaves the value as it is.
+  /// </summary>
+  protected void ParseEditText() {
     if (this.TryParseEditText(out var parsed))
       this.SetValue(parsed);
-    else
-      this.UpdateEditText(); // unparsable input reverts to the current value
+
+    this.UserEdit = false;
+  }
+
+  /// <summary>
+  /// Starts setting the spinner up, as Windows Forms' <c>NumericUpDown.BeginInit</c>: until <see cref="EndInit"/>,
+  /// <see cref="Value"/>, <see cref="Minimum"/> and <see cref="Maximum"/> take any order without clamping each other.
+  /// </summary>
+  public void BeginInit() => this.Initializing = true;
+
+  /// <summary>Ends <see cref="BeginInit"/>: the value is clamped into the range and shown.</summary>
+  public void EndInit() {
+    this.Initializing = false;
+    if (_maximum < _minimum)
+      _maximum = _minimum;
+
+    this.SetValue(_value);
   }
 
   /// <summary>Reads the editor's text as a number: in base 16 as a 32-bit pattern (an optional
@@ -223,7 +249,7 @@ public class NumericUpDown : UpDownBase {
   /// <summary>Clamps and applies a new value, refreshing the editor and raising
   /// <see cref="ValueChanged"/> when it actually moved.</summary>
   private void SetValue(decimal value) {
-    var clamped = Math.Clamp(value, _minimum, _maximum);
+    var clamped = this.Initializing ? value : Math.Clamp(value, _minimum, _maximum);
     if (_value == clamped) {
       this.UpdateEditText(); // still normalize the editor ("042", clamped input, stale format)
       return;
