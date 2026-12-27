@@ -3107,7 +3107,6 @@ MultipleControls.Designer.cs | Button.Name | Same | 1
 MultipleControls.Designer.cs | Button.Size | Same | 1
 MultipleControls.Designer.cs | Button.TabIndex | Same | 1
 MultipleControls.Designer.cs | Button.Text | Same | 1
-MultipleControls.Designer.cs | CS0117 | NeedsAttention | 1
 MultipleControls.Designer.cs | CS0123 | NeedsAttention | 1
 MultipleControls.Designer.cs | CheckBox.AutoSize | Same | 2
 MultipleControls.Designer.cs | CheckBox.Location | Same | 2
@@ -3153,6 +3152,7 @@ MultipleControls.Designer.cs | GroupBox.TabStop | Same | 1
 MultipleControls.Designer.cs | GroupBox.Text | Same | 1
 MultipleControls.Designer.cs | Label.AccessibleDescription | Same | 1
 MultipleControls.Designer.cs | Label.AccessibleName | Same | 1
+MultipleControls.Designer.cs | Label.AccessibleRole | Convert | 1
 MultipleControls.Designer.cs | Label.AutoSize | Same | 1
 MultipleControls.Designer.cs | Label.FlatStyle | Convert | 1
 MultipleControls.Designer.cs | Label.Location | Same | 1

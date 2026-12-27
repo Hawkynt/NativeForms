@@ -1275,10 +1275,14 @@ Implements `ICloneable`, `IDisposable`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `Matrix` | `Matrix()` | The identity. |
+| `Matrix` | `Matrix(Matrix3x2 matrix)` | A matrix of the elements of `matrix`, as GDI+'s `Matrix(Matrix3x2)`. |
+| `Matrix` | `Matrix(Rectangle rect, params Point[] plgpts)` | The matrix that maps `rect` onto the parallelogram of `plgpts`, as GDI+'s `Matrix(Rectangle, Point[])`: its top-left corner to the first point, its top-right to the second and its bottom-left to the third. |
+| `Matrix` | `Matrix(RectangleF rect, params PointF[] plgpts)` | The matrix that maps `rect` onto the parallelogram of `plgpts`; see `#ctor`. |
 | `Matrix` | `Matrix(float m11, float m12, float m21, float m22, float dx, float dy)` | A matrix of the six elements. |
 | `Elements` | `float[] Elements { get; }` | The six elements: m11, m12, m21, m22, dx, dy. |
 | `IsIdentity` | `bool IsIdentity { get; }` | Whether it is the identity. |
 | `IsInvertible` | `bool IsInvertible { get; }` | Whether it has an inverse. |
+| `MatrixElements` | `Matrix3x2 MatrixElements { get; set; }` | The elements as a `Matrix3x2`, as GDI+'s `MatrixElements`. |
 | `OffsetX` | `float OffsetX { get; }` | The x translation. |
 | `OffsetY` | `float OffsetY { get; }` | The y translation. |
 | `Clone` | `object Clone()` |  |
@@ -1294,6 +1298,7 @@ Implements `ICloneable`, `IDisposable`.
 | `TransformPoints` | `void TransformPoints(Point[] pts)` | Transforms the points in place, rounded to whole pixels. |
 | `TransformVectors` | `void TransformVectors(PointF[] pts)` | Transforms the vectors in place, without the translation. |
 | `Translate` | `void Translate(float offsetX, float offsetY, MatrixOrder order = 0)` | Adds a translation. |
+| `VectorTransformPoints` | `void VectorTransformPoints(params Point[] pts)` | Transforms the vectors in place, without the translation, rounded to whole pixels, as GDI+'s `VectorTransformPoints`. |
 
 #### `MatrixOrder`
 
