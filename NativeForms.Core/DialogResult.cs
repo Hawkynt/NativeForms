@@ -29,4 +29,10 @@ public enum DialogResult {
 
   /// <summary>The No button.</summary>
   No = 7,
+
+  /// <summary>The Try Again button.</summary>
+  TryAgain = 10,
+
+  /// <summary>The Continue button.</summary>
+  Continue = 11,
 }

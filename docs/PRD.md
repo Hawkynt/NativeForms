@@ -1837,6 +1837,11 @@ strategy (may differ per platform; note exceptions inline).
 
 ### 7.8 Dialogs (native common dialogs)
 - [x] `MessageBox.Show` (buttons/icons mapped; `MessageBoxW` / `GtkMessageDialog`)
+  - [x] WinForms' remaining message box members (#769): the icon aliases `Hand`, `Stop`, `Exclamation`,
+        `Asterisk`; `CancelTryContinue` with `DialogResult.TryAgain`/`Continue` on every backend; the Help overloads
+        (`helpFilePath` with keyword, navigator or parameter, with or without an owner, and `displayHelpButton`)
+        through the owner-drawn box's Help button, which opens the help or raises `HelpRequested` and keeps the box
+        open (`MessageBoxWinFormsTests`, converted unguarded in `WinFormsMessageBoxTests`).
 - [x] `ThreadExceptionDialog` (owner layout over native buttons) — see §7.1, unhandled UI-thread exceptions (#609)
 - [~] `OpenFileDialog` / `SaveFileDialog` — WinForms filter syntax, `FilterIndex`, `Multiselect`
       (`IFileDialog` with the `GetOpenFileNameW` family as the classic fallback / `GtkFileChooserDialog`);

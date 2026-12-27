@@ -304,6 +304,8 @@ public sealed partial class CocoaBackend : IPlatformBackend {
         MessageBoxButtons.RetryCancel => [("Retry", DialogResult.Retry), ("Cancel", DialogResult.Cancel)],
         MessageBoxButtons.AbortRetryIgnore =>
             [("Abort", DialogResult.Abort), ("Retry", DialogResult.Retry), ("Ignore", DialogResult.Ignore)],
+        MessageBoxButtons.CancelTryContinue =>
+            [("Try Again", DialogResult.TryAgain), ("Continue", DialogResult.Continue), ("Cancel", DialogResult.Cancel)],
         _ => [("OK", DialogResult.OK)],
       };
 
