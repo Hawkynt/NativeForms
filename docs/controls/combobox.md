@@ -33,7 +33,7 @@ Plain values work without any selector: the default `DisplaySelector` calls `ToS
 
 | Name | Type | Default | Description |
 |---|---|---|---|
-| `AutoCompleteCustomSource` | `AutoCompleteStringCollection` (get) | empty | The strings a `CustomSource` completion offers (`Add`, `AddRange`). |
+| `AutoCompleteCustomSource` | `AutoCompleteStringCollection` | empty | The strings a `CustomSource` completion offers (`Add`, `AddRange`); assign a collection to complete from it, `null` for an empty one. |
 | `AutoCompleteMode` | `AutoCompleteMode` | `None` | How the editable style completes what is typed: `Suggest` narrows the drop-down to the matches, `Append` fills the rest of the first match into the field and leaves it selected, `SuggestAppend` does both. A `DropDownList` combo ignores this: with no editor there is nothing to complete. |
 | `AutoCompleteSource` | `AutoCompleteSource` | `ListItems` | Where the candidates come from: the items (committing one sets `SelectedIndex`), `CustomSource`, `FileSystem` (files and folders of the folder the typed absolute path names, at most 200), `FileSystemDirectories`, or `None`. A suggestion that is not an item sets the text and selects the item with exactly that text, if any. |
 | `DrawMode` | `DrawMode` | `Normal` | `OwnerDrawFixed` paints the drop-down's rows and, in the `DropDownList` style, the closed field (`DrawItemState.ComboBoxEdit`, index `-1` while nothing is selected) through `DrawItem` at `ItemHeight`; `OwnerDrawVariable` asks `MeasureItem` once per item. Suggestions from a non-item source are always painted plainly. |

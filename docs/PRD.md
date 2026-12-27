@@ -1082,7 +1082,7 @@ strategy (may differ per platform; note exceptions inline).
       `UseTabStops`, `BorderStyle`, `Sorted` (culture order, selection follows); `CheckedListBox.ThreeDCheckBoxes`;
       `ComboBox` `DropDownHeight`/`DropDownWidth`, `IntegralHeight`, `MaxLength`, `FlatStyle`, `Sorted`,
       `AutoCompleteSource` (`ListItems`/`CustomSource`/`FileSystem`/`FileSystemDirectories`) +
-      `AutoCompleteCustomSource`, `SelectionChangeCommitted` (user picks only), `TextUpdate`,
+      `AutoCompleteCustomSource` (assignable, #765), `SelectionChangeCommitted` (user picks only), `TextUpdate`,
       `DropDownStyleChanged`; `DomainUpDown.Sorted`. Native widgets step aside to the owner painter only for
       settings they cannot honour (§12); importer maps every member and the handler signatures
 - [~] `ComboBox` (native drop-down list, or owner field + popup in native theme — §12) — `DropDownList` and `DropDown`

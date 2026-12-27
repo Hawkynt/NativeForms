@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
@@ -257,8 +258,23 @@ public partial class ComboBox {
     }
   }
 
-  /// <summary>The strings an <see cref="AutoCompleteSource.CustomSource"/> completion offers.</summary>
-  public AutoCompleteStringCollection AutoCompleteCustomSource => this.Ensure().CustomSource ??= new();
+  /// <summary>
+  /// The strings an <see cref="AutoCompleteSource.CustomSource"/> completion offers. Assigning a collection makes the
+  /// combo complete from it; assigning <see langword="null"/> leaves an empty one.
+  /// </summary>
+  /// <remarks>The designer edits the strings in place, so the property is not one it assigns.</remarks>
+  [AllowNull]
+  [DesignerBrowsable(false)]
+  public AutoCompleteStringCollection AutoCompleteCustomSource {
+    get => this.Ensure().CustomSource ??= new();
+    set {
+      if (ReferenceEquals(value, _extras?.CustomSource))
+        return;
+
+      this.Ensure().CustomSource = value;
+      this.ClearSuggestions();
+    }
+  }
 
   /// <summary>Raises <see cref="DrawItem"/>.</summary>
   protected virtual void OnDrawItem(DrawItemEventArgs e) => _extras?.DrawItem?.Invoke(this, e);
