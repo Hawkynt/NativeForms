@@ -123,8 +123,11 @@ internal static unsafe class CocoaExternalDrop {
   private static byte Deliver(CocoaWindowPeer owner, object payload, Point screen)
       => ExternalDropBridge.Route(owner, payload, DragDropEffects.Copy, screen) == DragDropEffects.Copy ? (byte)1 : (byte)0;
 
-  private static string[] ReadFiles(nint draggingInfo) {
-    var pasteboard = CocoaRuntime.SendPointer(draggingInfo, CocoaRuntime.sel_registerName("draggingPasteboard"));
+  private static string[] ReadFiles(nint draggingInfo)
+      => ReadFileUrls(CocoaRuntime.SendPointer(draggingInfo, CocoaRuntime.sel_registerName("draggingPasteboard")));
+
+  /// <summary>The paths of the file URLs on <paramref name="pasteboard"/> — a drag's or the general one.</summary>
+  internal static string[] ReadFileUrls(nint pasteboard) {
     var urlClass = CocoaRuntime.objc_getClass("NSURL");
     var arrayClass = CocoaRuntime.objc_getClass("NSArray");
     if (pasteboard == 0 || urlClass == 0 || arrayClass == 0)

@@ -577,6 +577,8 @@ internal sealed class HeadlessBackend : IPlatformBackend {
     ++this.ClipboardClears;
     this.ClipboardText = null;
     this.ClipboardImage = null;
+    this.ClipboardFiles = null;
+    this.ClipboardFormats.Clear();
   }
 
   /// <summary>The image on the fake clipboard.</summary>
@@ -588,6 +590,46 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   }
 
   public IImage? GetClipboardImage() => this.ClipboardImage;
+
+  /// <summary>
+  /// Whether the fake places whole <see cref="ClipboardContent"/>s (a platform clipboard); off (the default) leaves the
+  /// core to place text and images only.
+  /// </summary>
+  public bool CarriesClipboardContent { get; set; }
+
+  /// <summary>How many more <see cref="SetClipboardContent"/> calls find the clipboard busy.</summary>
+  public int ClipboardBusyFor { get; set; }
+
+  /// <summary>Every <see cref="SetClipboardContent"/> call that placed its content, in order.</summary>
+  public List<ClipboardContent> ClipboardContents { get; } = [];
+
+  /// <summary>The formats on the fake clipboard by name, as another application would have placed them.</summary>
+  public Dictionary<string, byte[]> ClipboardFormats { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+  /// <summary>The files on the fake clipboard.</summary>
+  public string[]? ClipboardFiles { get; set; }
+
+  public bool? SetClipboardContent(ClipboardContent content) {
+    if (!this.CarriesClipboardContent)
+      return null;
+    if (this.ClipboardBusyFor > 0) {
+      --this.ClipboardBusyFor;
+      return false;
+    }
+
+    this.ClipboardContents.Add(content);
+    this.ClipboardText = content.Text;
+    this.ClipboardImage = content.Image;
+    this.ClipboardFiles = content.Files;
+    this.ClipboardFormats.Clear();
+    foreach (var (format, bytes) in content.Formats)
+      this.ClipboardFormats[format] = bytes;
+    return true;
+  }
+
+  public byte[]? GetClipboardFormat(string format) => this.ClipboardFormats.GetValueOrDefault(format);
+
+  public string[]? GetClipboardFiles() => this.ClipboardFiles;
 
   /// <summary>Whether the fake synthesizes keys itself; off (the default) leaves them to the core.</summary>
   public bool SynthesizesKeys { get; set; }

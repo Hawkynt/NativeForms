@@ -198,32 +198,12 @@ public sealed partial class Win32Backend {
 
   /// <inheritdoc/>
   /// <remarks>A 32-bit <c>CF_DIB</c> (bottom-up, straight alpha in the fourth byte), which every Windows application reads.</remarks>
-  public unsafe bool SetClipboardImage(IImage image) {
-    if (image is not Win32Image source || source.Width <= 0 || source.Height <= 0)
+  public bool SetClipboardImage(IImage image) {
+    if (image is not Win32Image source)
       return false;
-
-    var (width, height) = (source.Width, source.Height);
-    var argb = source.ToArgb();
-    var header = sizeof(NativeMethods.BITMAPINFOHEADER);
-    var size = header + (width * height * 4);
-    var handle = NativeMethods.GlobalAlloc(NativeMethods.GMEM_MOVEABLE, (nuint)size);
+    var handle = AllocateDib(source);
     if (handle == 0)
       return false;
-
-    var target = (byte*)NativeMethods.GlobalLock(handle);
-    if (target == null) {
-      NativeMethods.GlobalFree(handle);
-      return false;
-    }
-
-    *(NativeMethods.BITMAPINFOHEADER*)target = new() {
-      biSize = (uint)header, biWidth = width, biHeight = height, biPlanes = 1, biBitCount = 32,
-      biCompression = NativeMethods.BI_RGB, biSizeImage = (uint)(width * height * 4),
-    };
-    var pixels = new Span<int>(target + header, width * height);
-    for (var y = 0; y < height; ++y)
-      argb.AsSpan(y * width, width).CopyTo(pixels.Slice((height - 1 - y) * width, width));
-    NativeMethods.GlobalUnlock(handle);
 
     if (NativeMethods.OpenClipboard(0) == 0) {
       NativeMethods.GlobalFree(handle);
@@ -239,6 +219,49 @@ public sealed partial class Win32Backend {
       NativeMethods.CloseClipboard();
     }
   }
+
+  /// <summary>A movable global block holding <paramref name="source"/> as a 32-bit bottom-up <c>CF_DIB</c>, or 0.</summary>
+  internal static unsafe nint AllocateDib(Win32Image source) {
+    if (source.Width <= 0 || source.Height <= 0)
+      return 0;
+
+    var (width, height) = (source.Width, source.Height);
+    var argb = source.ToArgb();
+    var header = sizeof(NativeMethods.BITMAPINFOHEADER);
+    var size = header + (width * height * 4);
+    var handle = NativeMethods.GlobalAlloc(NativeMethods.GMEM_MOVEABLE, (nuint)size);
+    if (handle == 0)
+      return 0;
+
+    var target = (byte*)NativeMethods.GlobalLock(handle);
+    if (target == null) {
+      NativeMethods.GlobalFree(handle);
+      return 0;
+    }
+
+    *(NativeMethods.BITMAPINFOHEADER*)target = new() {
+      biSize = (uint)header, biWidth = width, biHeight = height, biPlanes = 1, biBitCount = 32,
+      biCompression = NativeMethods.BI_RGB, biSizeImage = (uint)(width * height * 4),
+    };
+    var pixels = new Span<int>(target + header, width * height);
+    for (var y = 0; y < height; ++y)
+      argb.AsSpan(y * width, width).CopyTo(pixels.Slice((height - 1 - y) * width, width));
+    NativeMethods.GlobalUnlock(handle);
+    return handle;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// One <c>OpenClipboard</c> for every part (see <see cref="Win32Clipboard"/>); <see langword="false"/> while another
+  /// application holds the clipboard, so the caller retries.
+  /// </remarks>
+  public bool? SetClipboardContent(ClipboardContent content) => Win32Clipboard.Set(content);
+
+  /// <inheritdoc/>
+  public byte[]? GetClipboardFormat(string format) => Win32Clipboard.Get(format);
+
+  /// <inheritdoc/>
+  public string[]? GetClipboardFiles() => Win32Clipboard.GetFiles();
 
   /// <inheritdoc/>
   /// <remarks>Reads <c>CF_DIB</c> (Windows synthesizes it from a <c>CF_BITMAP</c>): 24- and 32-bit, bottom-up or top-down, plain or bit-field masks.</remarks>

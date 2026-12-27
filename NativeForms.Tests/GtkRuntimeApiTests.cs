@@ -25,6 +25,11 @@ public sealed class GtkRuntimeApiTests {
     public int IdleCount;
     public Size? ClipboardImage;
     public bool HadImageAfterClear;
+    public string? RichText;
+    public string[]? Files;
+    public byte[]? Custom;
+    public object? Owned;
+    public string? PlainNextToRichText;
     public string? Typed;
     public List<int> FilteredWhileTyping = [];
     public string? Shifted;
@@ -74,6 +79,21 @@ public sealed class GtkRuntimeApiTests {
           observed.ClipboardImage = read is null ? null : new Size(read.Width, read.Height);
         Clipboard.Clear();
         observed.HadImageAfterClear = Clipboard.ContainsImage();
+
+        // Every part of one data object through gtk_clipboard_set_with_data, read back through the selection (#764).
+        var data = new DataObject();
+        data.SetText("plain");
+        data.SetText(@"{\rtf1 rich}", TextDataFormat.Rtf);
+        data.SetData("Custom", new byte[] { 1, 2, 3 });
+        data.SetData("Owned", observed);
+        Clipboard.SetDataObject(data);
+        observed.PlainNextToRichText = Clipboard.GetText();
+        observed.RichText = Clipboard.GetText(TextDataFormat.Rtf);
+        observed.Custom = Application.Current.GetClipboardFormat("Custom");
+        observed.Owned = Clipboard.GetData("Owned");
+        Clipboard.SetFileDropList(["/tmp/one file.txt", "/tmp/two.txt"]);
+        observed.Files = Application.Current.GetClipboardFiles();
+        Clipboard.Clear();
 
         form.Activate();
         box.Focus();
@@ -153,6 +173,19 @@ public sealed class GtkRuntimeApiTests {
 
     Assert.That(observed.ClipboardImage, Is.EqualTo(new Size(4, 3)));
     Assert.That(observed.HadImageAfterClear, Is.False);
+  }
+
+  [Test]
+  public void A_data_object_offers_every_part_on_the_GTK_clipboard() {
+    var observed = Result();
+
+    Assert.Multiple(() => {
+      Assert.That(observed.PlainNextToRichText, Is.EqualTo("plain"));
+      Assert.That(observed.RichText, Is.EqualTo(@"{\rtf1 rich}"));
+      Assert.That(observed.Custom, Is.EqualTo(new byte[] { 1, 2, 3 }));
+      Assert.That(observed.Owned, Is.SameAs(observed));
+      Assert.That(observed.Files, Is.EqualTo(new[] { "/tmp/one file.txt", "/tmp/two.txt" }));
+    });
   }
 
   [Test]

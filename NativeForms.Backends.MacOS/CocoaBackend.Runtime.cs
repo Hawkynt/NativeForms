@@ -132,7 +132,15 @@ public sealed partial class CocoaBackend {
       return false;
 
     var board = CocoaRuntime.SendToClass("NSPasteboard", "generalPasteboard");
-    var picture = board == 0 ? 0 : CocoaImage.CreateCGImage(source.Width, source.Height, source.Pixels);
+    if (board == 0)
+      return false;
+    CocoaRuntime.SendPointer(board, CocoaRuntime.sel_registerName("clearContents"));
+    return PutImage(board, source);
+  }
+
+  /// <summary>Writes <paramref name="source"/> to <paramref name="board"/> as TIFF next to what it holds; whether it did.</summary>
+  internal static bool PutImage(nint board, CocoaImage source) {
+    var picture = CocoaImage.CreateCGImage(source.Width, source.Height, source.Pixels);
     if (picture == 0)
       return false;
 
@@ -147,7 +155,6 @@ public sealed partial class CocoaBackend {
       var data = CocoaRuntime.SendPointer(representation, CocoaRuntime.sel_registerName("TIFFRepresentation"));
       if (data == 0 || type == 0)
         return false;
-      CocoaRuntime.SendPointer(board, CocoaRuntime.sel_registerName("clearContents"));
       // A BOOL comes back in the low byte only.
       return (CocoaRuntime.SendPointer(board, CocoaRuntime.sel_registerName("setData:forType:"), data, type) & 0xFF) != 0;
     } finally {
@@ -156,6 +163,16 @@ public sealed partial class CocoaBackend {
       CocoaRuntime.SendVoid(representation, CocoaRuntime.sel_registerName("release"));
     }
   }
+
+  /// <inheritdoc/>
+  /// <remarks>Every part on the general pasteboard after one <c>clearContents</c> (see <see cref="CocoaClipboard"/>).</remarks>
+  public bool? SetClipboardContent(ClipboardContent content) => CocoaClipboard.Set(content);
+
+  /// <inheritdoc/>
+  public byte[]? GetClipboardFormat(string format) => CocoaClipboard.Get(format);
+
+  /// <inheritdoc/>
+  public string[]? GetClipboardFiles() => CocoaClipboard.GetFiles();
 
   /// <inheritdoc/>
   /// <remarks>

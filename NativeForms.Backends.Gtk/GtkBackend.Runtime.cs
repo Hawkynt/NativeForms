@@ -179,6 +179,27 @@ public sealed partial class GtkBackend {
   }
 
   /// <inheritdoc/>
+  /// <remarks>Every part as one <c>gtk_clipboard_set_with_data</c> (see <see cref="GtkClipboard"/>).</remarks>
+  public bool? SetClipboardContent(ClipboardContent content) {
+    ArgumentNullException.ThrowIfNull(content);
+    EnsureInitialized();
+    return GtkClipboard.Set(Clipboard(), content);
+  }
+
+  /// <inheritdoc/>
+  public byte[]? GetClipboardFormat(string format) {
+    ArgumentNullException.ThrowIfNull(format);
+    EnsureInitialized();
+    return GtkClipboard.Get(Clipboard(), format);
+  }
+
+  /// <inheritdoc/>
+  public string[]? GetClipboardFiles() {
+    EnsureInitialized();
+    return GtkClipboard.GetFiles(Clipboard());
+  }
+
+  /// <inheritdoc/>
   /// <remarks><c>gtk_clipboard_wait_for_image</c>, its RGB or RGBA rows turned into ARGB pixels.</remarks>
   public unsafe IImage? GetClipboardImage() {
     EnsureInitialized();
