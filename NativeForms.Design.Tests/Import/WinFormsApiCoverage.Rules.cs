@@ -245,7 +245,7 @@ internal static partial class WinFormsApiCoverage {
   }
 
   // #715: what of the DataGridView group NativeForms leaves out, by kind. Each reason names what code uses instead.
-  private const string GridAccessibility = "NeedsAttention (#269): UI Automation objects of the grid's parts; the owner-drawn grid exposes no accessible object per row or cell yet";
+  private const string GridAccessibilityInstance = "rows and cells are views the grid makes, so no derived row or cell supplies its own element: the grid's `DataGridViewAccessibleObject` makes them, and `AccessibilityObject` hands out the one in its tree";
   private const string GridBorders = "per-side 3-D border styles; the grid draws the theme's lines, chosen with `CellBorderStyle`, `ColumnHeadersBorderStyle` and `RowHeadersBorderStyle`";
   private const string GridBases = "a base class of WinForms' grid elements; NativeForms rows, columns and header cells are separate views (`DataGridViewRow`, `DataGridViewColumn`, the header cells), each with the members of its own";
   private const string GridViews = "rows, cells and their collections are views the grid makes for an index: nothing constructs, clones, replaces or disposes one; rows come from `Rows.Add`, `AddCopies` or `Items`, values go into `Value`";
@@ -261,9 +261,8 @@ internal static partial class WinFormsApiCoverage {
   private static string? GridTypeScope(string name) {
     if (!name.StartsWith(Forms + "DataGridView", StringComparison.Ordinal))
       return null;
-    if (name.EndsWith("AccessibleObject", StringComparison.Ordinal))
-      return GridAccessibility;
     return name switch {
+      Forms + "DataGridViewTopLeftHeaderCell.DataGridViewTopLeftHeaderCellAccessibleObject" => "the top-left corner header holds no value or style in NativeForms and has no element: it paints from the theme",
       Forms + "DataGridViewAdvancedBorderStyle" or Forms + "DataGridViewAdvancedCellBorderStyle" => GridBorders,
       Forms + "DataGridViewTopLeftHeaderCell" => "the top-left corner header holds no value or style in NativeForms: it paints from the theme",
       Forms + "DataGridView.DataGridViewControlCollection" => GridChildren,
@@ -283,8 +282,8 @@ internal static partial class WinFormsApiCoverage {
       return null;
     var protectedUse = member.DeclaredAccessibility is Accessibility.Protected or Accessibility.ProtectedOrInternal;
     var setter = id.EndsWith("(set)", StringComparison.Ordinal);
-    if (member.Name is "AccessibilityObject" or "CreateAccessibilityInstance" or "AccessibilityNotifyCurrentCellChanged")
-      return GridAccessibility;
+    if (member.Name is "CreateAccessibilityInstance" && name is Forms + "DataGridViewCell" or Forms + "DataGridViewRow")
+      return GridAccessibilityInstance;
     if (member.Name.StartsWith("Advanced", StringComparison.Ordinal) || member.Name.StartsWith("Adjust", StringComparison.Ordinal) || member.Name is "BorderWidths")
       return GridBorders;
 

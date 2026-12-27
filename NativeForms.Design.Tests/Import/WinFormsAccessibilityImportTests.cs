@@ -80,4 +80,36 @@ internal sealed class WinFormsAccessibilityImportTests {
       Assert.That(code, Does.Not.Contain("#if WINFORMS_ORIGINAL"));
     });
   }
+
+  private const string Grid = """
+    using System.Drawing;
+    using System.Windows.Forms;
+    namespace Orders;
+    public class OrderGrid : DataGridView {
+      public string Describe(int row) {
+        var check = (DataGridViewCheckBoxCell.DataGridViewCheckBoxCellAccessibleObject)this[1, row].AccessibilityObject;
+        var element = (DataGridViewRow.DataGridViewRowAccessibleObject)Rows[row].AccessibilityObject;
+        var table = (DataGridView.DataGridViewAccessibleObject)AccessibilityObject;
+        return element.Name + ": " + check.State + " of " + table.GetChildCount();
+      }
+
+      public void Announce(int column, int row) {
+        AccessibilityNotifyCurrentCellChanged(new Point(column, row));
+        this[column, row].AccessibilityObject.Select(AccessibleSelection.TakeFocus | AccessibleSelection.TakeSelection);
+      }
+    }
+    """;
+
+  [Test]
+  public void Given_A_grid_reading_its_parts_accessible_objects_When_imported_Then_it_compiles_against_the_toolkit() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> { ["OrderGrid.cs"] = Grid },
+      referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["OrderGrid.cs"];
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("DataGridViewCheckBoxCell.DataGridViewCheckBoxCellAccessibleObject"));
+      Assert.That(code, Does.Contain("DataGridViewRow.DataGridViewRowAccessibleObject"));
+      Assert.That(code, Does.Not.Contain("#if WINFORMS_ORIGINAL"));
+    });
+  }
 }
