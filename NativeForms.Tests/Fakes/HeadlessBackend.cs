@@ -1155,9 +1155,12 @@ internal sealed class HeadlessWindowPeer(HeadlessBackend? backend = null) : Head
     this.RaiseClosed();
   }
 
+  /// <summary>Who the platform says asks for the next close; <see cref="CloseReason.None"/> for the user.</summary>
+  public CloseReason CloseReason { get; set; }
+
   /// <summary>Raises <see cref="CloseRequested"/> and reports whether a subscriber vetoed the close.</summary>
   public bool RaiseCloseRequested() {
-    var args = new System.ComponentModel.CancelEventArgs();
+    var args = new WindowCloseRequestedEventArgs(this.CloseReason);
     this.CloseRequested?.Invoke(this, args);
     return args.Cancel;
   }

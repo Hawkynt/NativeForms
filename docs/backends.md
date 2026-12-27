@@ -1402,6 +1402,28 @@ an owned form one when `ShowInTaskbar` is true, but forcing one on here would al
 and dialogs buttons. The Cocoa column compiles and is tested headlessly; it has not been run on a Mac
 yet (#162).
 
+## The end of the session
+
+`FormClosing`/`FormClosed` with `CloseReason.WindowsShutDown` (#1009), and who asks for an ordinary close:
+
+| | Win32 | GTK 3 | Cocoa |
+| --- | --- | --- | --- |
+| The forms are asked | `WM_QUERYENDSESSION`, once however many windows the application has | the session manager's `QueryEndSession` over D-Bus | `applicationShouldTerminate:` while the quit Apple event's `kAEQuitReason` is a log-out, restart or shut-down |
+| `Cancel` | answers `FALSE`: Windows shows the application as blocking the shut-down | `EndSessionResponse(FALSE)`: the desktop lists the application as blocking | `NSTerminateCancel`: macOS calls the log-out off |
+| The forms close | `WM_ENDSESSION` | `EndSession` or `Stop` | `applicationWillTerminate:` |
+| `Application.Run` | returns, unless Windows ends the process first | returns | does not return: AppKit ends the process after `ApplicationExit` |
+| `TaskManagerClosing` | a `WM_CLOSE` that follows neither `SC_CLOSE` nor `Close()`, as Windows Forms reads it | never: a `delete-event` does not say who asked | never |
+
+GTK registers with GNOME's session manager (`org.gnome.SessionManager`, which Cinnamon and MATE provide too) or
+Xfce's while the loop runs, the protocol `GtkApplication` speaks. KDE Plasma's session manager speaks only the older
+X session protocol (XSMP), and a sandboxed application sees only the desktop portal: neither is used, so there the
+session end is not announced. An application without a window hears nothing on Win32, because Windows asks windows. An
+ordinary Quit on macOS (⌘Q, the Dock) terminates at once, without `FormClosing`.
+
+`SessionEndTests` cover the core. `Win32SessionEndTests` send the messages to a real window on Windows,
+`GtkSessionEndTests` run a stand-in session manager on a private bus, and the macOS probe sends itself the log-out's
+Apple event. No test ends a real session.
+
 ## Printing
 
 A `PrintDocument` runs in the core, which records each page's drawing; the backend only plays the

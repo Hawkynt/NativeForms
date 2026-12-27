@@ -531,6 +531,16 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void A_FormClosing_handler_that_tells_the_end_of_the_session_apart_converts_unguarded() {
+    var code = Converts("FormClosing += Closing;", """
+          void Closing(object sender, FormClosingEventArgs e) {
+            if (e.CloseReason == CloseReason.WindowsShutDown || e.CloseReason == CloseReason.TaskManagerClosing) Text = "saved";
+          }
+      """);
+    Assert.That(code, Does.Contain("CloseReason.WindowsShutDown").And.Contain("CloseReason.TaskManagerClosing"));
+  }
+
+  [Test]
   public void Event_arguments_of_links_navigation_splitters_drop_downs_and_drags_convert_unguarded() {
     var code = Converts("""
           var link = new LinkLabel();

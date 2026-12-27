@@ -41,6 +41,7 @@ public sealed partial class GtkBackend : IPlatformBackend {
       if (_initialized)
         return;
 
+      GtkSessionManager.AutostartId = Environment.GetEnvironmentVariable("DESKTOP_AUTOSTART_ID");
       NativeMethods.gtk_init(0, 0);
       NormalizeFontDpi();
       HookThemeNotifications();
@@ -590,9 +591,28 @@ public sealed partial class GtkBackend : IPlatformBackend {
   /// <inheritdoc />
   public void Run(IWindowPeer? mainWindow) {
     EnsureInitialized();
-    NativeMethods.gtk_main();
+    _quitting = false;
+    GtkSessionManager.Start();
+    try {
+      NativeMethods.gtk_main();
+    } finally {
+      GtkSessionManager.Stop();
+    }
   }
 
+  /// <summary>Whether <see cref="Quit"/> ended the loop <see cref="Run"/> is in.</summary>
+  private static bool _quitting;
+
   /// <inheritdoc />
-  public void Quit() => NativeMethods.gtk_main_quit();
+  /// <remarks><c>gtk_main_quit</c> ends the innermost loop only; a modal dialog's passes it on (<see cref="PassQuitOn"/>).</remarks>
+  public void Quit() {
+    _quitting = true;
+    NativeMethods.gtk_main_quit();
+  }
+
+  /// <summary>Ends the loop around the modal one that just ended, when it was the application that quit: Win32 posts <c>WM_QUIT</c> again.</summary>
+  internal static void PassQuitOn() {
+    if (_quitting && NativeMethods.gtk_main_level() > 0)
+      NativeMethods.gtk_main_quit();
+  }
 }

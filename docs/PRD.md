@@ -466,6 +466,13 @@ strategy (may differ per platform; note exceptions inline).
       closes without ending the loop, on every backend (the core hands each window peer its `SetQuitsOnClose`).
       `Form.QuitsOnClose` now matters on the main form only: `false` keeps the loop running after it closes,
       until `Application.Exit` (`ApplicationExitTests`).
+- [x] The end of the desktop session reaches the forms (#1009): `FormClosing` with `CloseReason.WindowsShutDown` asks each
+      open form up to the first that cancels, `FormClosed` with the same reason follows when the session ends, and the
+      loop ends. Win32 `WM_QUERYENDSESSION`/`WM_ENDSESSION`, the GNOME and Xfce session managers over D-Bus on GTK,
+      `applicationShouldTerminate:` with the quit event's reason on Cocoa; Plasma (XSMP) and the desktop portal do not
+      announce it. `CloseReason.TaskManagerClosing` is a bare `WM_CLOSE` on Win32 and is never reported elsewhere
+      (`SessionEndTests`, `Win32SessionEndTests`, `GtkSessionEndTests`, `CocoaSessionEndTests`, the macOS probe;
+      `docs/backends.md`).
 - [x] `ApplicationContext`, `Application.Run()`, `Run(ApplicationContext)`, `ExitThread` and `ThreadExit` as in
       Windows Forms (#733): the loop runs until the context's `ThreadExit`; closing `MainForm` calls
       `OnMainFormClosed`, which ends it unless a derived context moves `MainForm` on; `Run()` without a form runs

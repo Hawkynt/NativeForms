@@ -312,25 +312,36 @@ public static partial class Application {
     if (Current is not { } backend || _exiting)
       return;
 
+    if (AnyFormVetoes(backend, CloseReason.ApplicationExitCall)) {
+      if (e is not null)
+        e.Cancel = true;
+      return;
+    }
+
+    CloseFormsAndQuit(backend, CloseReason.ApplicationExitCall);
+  }
+
+  /// <summary>Asks every form of the running loop whether it may close for <paramref name="reason"/>, stopping at the first that cancels.</summary>
+  private static bool AnyFormVetoes(IPlatformBackend backend, CloseReason reason) {
+    var exiting = _exiting;
     _exiting = true;
     try {
-      // Only the forms of the running loop: one a finished loop (or another backend) left open is not part of
-      // this application run, and its veto would keep this loop going for ever.
-      var open = Form.OpenWindows();
-      var forms = new List<Form>(open.Count);
-      foreach (var form in open)
-        if (ReferenceEquals(form.Backend, backend))
-          forms.Add(form);
+      foreach (var form in FormsOn(backend))
+        if (form.VetoesExit(reason))
+          return true;
+      return false;
+    } finally {
+      _exiting = exiting;
+    }
+  }
 
-      foreach (var form in forms)
-        if (form.VetoesExit()) {
-          if (e is not null)
-            e.Cancel = true;
-          return;
-        }
-
-      foreach (var form in forms)
-        form.CloseForExit();
+  /// <summary>Closes every form of the running loop without asking, then ends the loop.</summary>
+  private static void CloseFormsAndQuit(IPlatformBackend backend, CloseReason reason) {
+    var exiting = _exiting;
+    _exiting = true;
+    try {
+      foreach (var form in FormsOn(backend))
+        form.CloseForExit(reason);
 
       // As Windows Forms does, the loop ends through its context; closing the main form may have ended it already.
       if (_context is { } context && !_threadExited)
@@ -338,10 +349,23 @@ public static partial class Application {
       if (!_threadExited)
         backend.Quit();
     } finally {
-      _exiting = false;
+      _exiting = exiting;
     }
   }
 
-  /// <summary>Whether <see cref="Exit(System.ComponentModel.CancelEventArgs?)"/> is closing the forms.</summary>
+  /// <summary>A copy of the open forms on <paramref name="backend"/>, which closing them does not change.</summary>
+  private static List<Form> FormsOn(IPlatformBackend backend) {
+    // Only the forms of the running loop: one a finished loop (or another backend) left open is not part of
+    // this application run, and its veto would keep this loop going for ever.
+    var open = Form.OpenWindows();
+    var forms = new List<Form>(open.Count);
+    foreach (var form in open)
+      if (ReferenceEquals(form.Backend, backend))
+        forms.Add(form);
+
+    return forms;
+  }
+
+  /// <summary>Whether the forms are being asked or closed, by <see cref="Exit(System.ComponentModel.CancelEventArgs?)"/> or the end of the session.</summary>
   private static bool _exiting;
 }
