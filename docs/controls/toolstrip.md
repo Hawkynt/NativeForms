@@ -41,7 +41,7 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 | `HasOverflow` | `bool` (get) | | Whether the bar currently shows the chevron. |
 | `OverflowButtonBounds` | `Rectangle` (get) | | Where the chevron is; empty without one. |
 | `GripStyle` | `ToolStripGripStyle` | `Hidden` | `Visible` paints a dotted grip at the leading edge and moves the items past it. |
-| `GripMargin` | `Padding` | `2` | The space around the grip. |
+| `GripMargin` | `Padding` | `2` | The space around the grip; a derived strip changes the default with `DefaultGripMargin`. |
 | `GripRectangle` | `Rectangle` (get) | | Where the grip is; empty while hidden. |
 | `ImageList` | `ImageList?` | `null` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms (the only image list WinForms has); an item's own list wins. Kept on `Items`, so the strip has no extra field. |
 | `ImageScalingSize` | `Size` | `16×16` | The icon box of items with `ImageScaling = SizeToFit`. Icons scale by whole factors only, so they stay crisp. |
@@ -54,6 +54,11 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 | `AllowUserToOrderItems` | `bool` | `false` | The same without Alt (toolkit extension, PRD §14); `ItemOrderChanged` reports the move. |
 | `AllowMerge` | `bool` | `true` | Whether `ToolStripManager.Merge` may merge into or out of the strip. |
 | `IsVertical` | `bool` (get) | | Whether the items run down a column. |
+| `GripDisplayStyle` | `ToolStripGripDisplayStyle` (get) | | Which way the grip's dots run: `Vertical` on a horizontal strip. |
+| `DisplayedItems` | `IReadOnlyList<ToolStripItem>` (get) | | The items the last layout put on the strip itself, without the overflowed and hidden ones. |
+| `IsCurrentlyDragging` | `bool` (get) | | Whether an item is being dragged to reorder it. |
+| `GetItemAt(x, y)`, `GetItemAt(point)` | `ToolStripItem?` | | The item under a point in strip coordinates (also on `MenuStrip` and `StatusStrip`). |
+| `GetNextItem(start, direction)` | `ToolStripItem?` | | The item the keyboard moves to: next for `Right`/`Down`, previous for `Left`/`Up`, wrapping and skipping separators and unavailable items. |
 | `ItemAdded`, `ItemRemoved` | `ToolStripItemEventArgs` | | Raised as the collection changes. |
 | `ItemClicked` | `ToolStripItemClickedEventArgs` | | Raised before the item's own `Click`. |
 | `LayoutCompleted` | event | | Raised after every layout pass. |

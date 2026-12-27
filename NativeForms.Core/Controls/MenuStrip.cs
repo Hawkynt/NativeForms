@@ -63,6 +63,12 @@ public partial class MenuStrip : ToolStripBase {
   /// <inheritdoc/>
   private protected override void OnAutoSizeSwitched() => this.GrowToContentHeight();
 
+  /// <inheritdoc/>
+  internal override Rectangle ItemBounds(ToolStripItem item) {
+    var index = this.Items.IndexOf(item);
+    return index < 0 || !item.Available ? Rectangle.Empty : new(this.ItemLeft(index), 0, this.ItemWidth(index, item), this.Height);
+  }
+
   /// <summary>A menu bar creates a <see cref="ToolStripMenuItem"/>, or a <see cref="ToolStripSeparator"/> for the text <c>"-"</c>, as in Windows Forms.</summary>
   /// <inheritdoc/>
   protected internal override ToolStripItem CreateDefaultItem(string? text, IImage? image, EventHandler? onClick)

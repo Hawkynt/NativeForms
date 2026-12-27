@@ -1552,6 +1552,10 @@ strategy (may differ per platform; note exceptions inline).
         not fit, `CanOverflow = false` drops it instead; `Flow` wraps, `Table` is one column), draws a dotted
         grip (default `Hidden`, unlike WinForms' `Visible`) and drags items with Alt held when
         `AllowItemReorder` is set
+    - [x] Strip queries converted code calls (#761): `GetItemAt(x, y)`/`GetItemAt(Point)` (tool, status and menu
+          strips; a menu bar's items now report their `Bounds`), `GetNextItem(start, direction)` (wrapping,
+          skipping separators and unavailable items), `IsDropDown`, an overridable `DefaultGripMargin`;
+          on `ToolStrip` `DisplayedItems`, `GripDisplayStyle` and `IsCurrentlyDragging`
     - [x] `ToolStripRenderer` is an abstract base with the WinForms `Draw…`/`OnRender…` pairs and their event
           args; `ToolStripProfessionalRenderer` (the toolkit look, `ToolStripManager.Renderer`'s default) and
           `ToolStripSystemRenderer` (bevelled) paint from `ITheme`. A strip refills one set of render args per
