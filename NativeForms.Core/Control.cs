@@ -707,6 +707,10 @@ public abstract partial class Control : IWin32Window {
   /// </summary>
   public bool AllowDrop { get; set; }
 
+  /// <summary>Whether the drag engine offers drags to this control: <see cref="AllowDrop"/>, or more for a control whose
+  /// parts take drops of their own (a strip whose items allow them).</summary>
+  internal virtual bool AcceptsDrops => this.AllowDrop;
+
   /// <summary>
   /// The text direction, <see cref="NativeForms.RightToLeft.Inherit"/> by default: the effective
   /// value comes from the nearest ancestor with an explicit setting, falling back to

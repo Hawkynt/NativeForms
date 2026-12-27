@@ -97,6 +97,8 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "ToolStripTextBox", "GetPositionFromCharIndex", 766),
     // The setter forwards to TextBox's, which text editing adds.
     (Forms + "ToolStripTextBox", "AutoCompleteCustomSource", 766),
+    // The drag-image overload (Bitmap, cursor offset, layered) waits with Control's own.
+    (Forms + "ToolStripItem", "DoDragDrop", 770),
   ];
 
   /// <summary>The group that takes a missing row: its member's own group where <see cref="MemberGroups"/> names one, else its type's.</summary>

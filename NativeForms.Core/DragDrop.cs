@@ -825,7 +825,7 @@ internal static class DragDropSession {
         if (FindDropTarget(children[i], screen) is { } hit)
           return hit;
 
-    if (!node.AllowDrop || !node.Visible || !node.Enabled || node.Peer is null)
+    if (!node.AcceptsDrops || !node.Visible || !node.Enabled || node.Peer is null)
       return null;
 
     var origin = node.PointToScreen(Point.Empty);
