@@ -24,6 +24,9 @@ public partial class ToolStripPanel {
     /// <summary>How many rows there are.</summary>
     public int Count => _rows.Count;
 
+    /// <summary>Always <see langword="false"/>: rows can be added and removed.</summary>
+    public bool IsReadOnly => false;
+
     /// <summary>The row at <paramref name="index"/>.</summary>
     public virtual ToolStripPanelRow this[int index] => _rows[index];
 

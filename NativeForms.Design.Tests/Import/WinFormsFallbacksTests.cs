@@ -62,11 +62,13 @@ internal sealed class WinFormsFallbacksTests {
     }
     """;
 
-  // The fixture's examples of unsupported members, pinned here so the built-in table can map it later
-  // without the fixture losing its examples.
+  // The fixture's examples of unsupported types and members, pinned here so the built-in table can map them later
+  // without the fixture losing its examples (#349 maps ToolStripContainer and ToolStripPanelRow).
   private static readonly WinFormsMapping Mapping = WinFormsMappingFile.Merge(WinFormsMapping.Default, [WinFormsMappingFile.Parse("""
     { "format": 1, "name": "Fixture", "version": 1,
-      "types": [ { "source": "System.Windows.Forms.ImageList", "base": "System.ComponentModel.Component", "target": "ImageList",
+      "types": [ { "source": "System.Windows.Forms.ToolStripContainer", "base": "System.Windows.Forms.ContainerControl", "target": null, "fallback": "placeholder", "note": "The fixture's missing control." },
+                 { "source": "System.Windows.Forms.ToolStripPanelRow", "base": "System.ComponentModel.Component", "target": null, "fallback": "conditionalCode", "note": "The fixture's missing component." },
+                 { "source": "System.Windows.Forms.ImageList", "base": "System.ComponentModel.Component", "target": "ImageList",
                    "properties": [ { "source": "ImageStream", "kind": "unsupported", "fallback": "conditionalCode", "note": "The fixture's unsupported member." } ],
                    "methods": [ { "source": "Images.SetKeyName", "kind": "unsupported", "fallback": "conditionalCode", "note": "The fixture's unsupported member." } ] } ] }
     """, "fixture.json")]);

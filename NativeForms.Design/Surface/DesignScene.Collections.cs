@@ -40,6 +40,9 @@ public sealed partial class DesignScene {
             case SplitContainer split when statement.Member == "Panel2.Controls":
               split.Panel2.Controls.Add(view);
               break;
+            case ToolStripContainer strips when ContainerPanel(strips, statement.Member) is { } panel:
+              panel.Controls.Add(view);
+              break;
             default:
               control.Controls.Add(view);
               break;
@@ -67,6 +70,16 @@ public sealed partial class DesignScene {
       _building.Remove(component);
     }
   }
+
+  /// <summary>The panel of a tool strip container a designer's <c>ContentPanel.Controls</c> or <c>TopToolStripPanel.Controls</c> path names.</summary>
+  private static Control? ContainerPanel(ToolStripContainer container, string? path) => path switch {
+    "ContentPanel.Controls" => container.ContentPanel,
+    "TopToolStripPanel.Controls" => container.TopToolStripPanel,
+    "BottomToolStripPanel.Controls" => container.BottomToolStripPanel,
+    "LeftToolStripPanel.Controls" => container.LeftToolStripPanel,
+    "RightToolStripPanel.Controls" => container.RightToolStripPanel,
+    _ => null,
+  };
 
   private void AddItem(Control control, DesignDocument document, string path, string code) {
     if (path == "AutoCompleteCustomSource" && (control switch { ComboBox c => c.AutoCompleteCustomSource, TextBox t => t.AutoCompleteCustomSource, _ => null }) is { } suggesting

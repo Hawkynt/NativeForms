@@ -203,6 +203,10 @@ ToolStripManager.Merge(childMenu, parentMenu);   // child items move into the pa
 ToolStripManager.RevertMerge(parentMenu);        // every merge undone, items back home
 ```
 
+`SaveSettings(form[, key])` stores where the form's named strips are (their panel, location, visibility and item
+order) in a file under `Application.LocalUserAppDataPath`, keyed by the form's type name unless a key is given, and
+`LoadSettings(form[, key])` puts them back; item order is restored for strips with `AllowItemReorder`.
+
 `FindToolStrip(name)` finds a strip on an open form by its `Name`, and `Merge(source, targetName)` /
 `RevertMerge(targetName)` merge into it by name. `IsValidShortcut(keys)` applies WinForms' rule (Delete, Insert and the
 function keys alone, any other key with Control or Alt) and `IsShortcutDefined(keys)` tells whether a menu item of an
@@ -347,8 +351,8 @@ control's text.
 
 - **`Dock` defaults to `None`**, where WinForms docks the strip at the top. The WinForms importer writes
   WinForms' `Dock` out for a strip whose form does not set it (#546).
-- **`GripStyle` defaults to `Hidden`** (WinForms: `Visible`): a toolkit strip is a plain docked control
-  without rafting or `ToolStripContainer`, so a grip would promise a drag that does nothing.
+- **`GripStyle` defaults to `Hidden` outside a `ToolStripPanel`** (WinForms: `Visible`): only a strip in a panel
+  (a `ToolStripContainer`'s edges included) can be dragged by it, so only there does it show one unless set.
 - **An item's `Paint` handler draws in strip coordinates**, with the item's `Bounds` as
   `ClipRectangle`; WinForms translates the graphics to the item.
 - **Icons scale by whole factors** to `ImageScalingSize`, so a 16 px icon in a 24 px box stays 16 px
