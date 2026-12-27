@@ -785,6 +785,21 @@ display rows with a stripe derived from the theme, so it stays subtle in a dark 
 
 **Not yet implemented** (per `docs/PRD.md` §7.4): DPI + dark mode polish.
 
+### Accessibility
+
+The grid's element is a `DataGridView.DataGridViewAccessibleObject`: a table whose children are the column headers
+(`DataGridViewColumnHeaderCell.DataGridViewColumnHeaderCellAccessibleObject`), then one
+`DataGridViewRow.DataGridViewRowAccessibleObject` per shown row, each holding one element per cell in display order.
+A cell's element is its cell class's: `DataGridViewTextBoxCellAccessibleObject` and `DataGridViewComboBoxCellAccessibleObject`,
+`DataGridViewCheckBoxCellAccessibleObject` (a check button, checked or mixed as painted, toggled by `DoDefaultAction`),
+`DataGridViewButtonCellAccessibleObject` and `DataGridViewLinkCellAccessibleObject` (their action raises
+`CellContentClick`), `DataGridViewImageCellAccessibleObject` (a graphic named by the column's `Description`).
+`row.AccessibilityObject` and `cell.AccessibilityObject` hand out the elements in that tree; `Select` selects the
+cell or row, setting a cell element's `Value` stores it, `HitTest` finds the cell under a point, and a derived grid's
+`AccessibilityNotifyCurrentCellChanged(Point)` focuses a cell's element. `DataGridViewTopRowAccessibleObject` and
+`DataGridViewRowHeaderCellAccessibleObject` can be made for code that asks for them; the tree itself keeps the
+headers in the table and the cells alone in a row, as UI Automation and ATK read a table.
+
 ## Differences from System.Windows.Forms.DataGridView
 
 The grid keeps the WinForms *shape* — columns, cell events, in-place editing, header sort — but its
@@ -873,8 +888,7 @@ data model is deliberately different, in service of trim-safety and constant mem
 - **Rows, cells and their collections are views**: nothing constructs, clones, replaces or disposes one, and they
   cannot be derived from. Rows come from `Rows.Add`, `AddCopies` or `Items`; custom drawing goes through
   `CellPainting`/`RowPrePaint`/`RowPostPaint`, custom editors through `IDataGridViewEditingControl`. A row event's
-  `Row` is the row view (`null` once the row is deleted, in `UserDeletedRow`; `Item` remains). WinForms' accessible
-  objects, advanced border styles, element base classes (`DataGridViewElement`, `DataGridViewBand`,
+  `Row` is the row view (`null` once the row is deleted, in `UserDeletedRow`; `Item` remains). Advanced border styles, element base classes (`DataGridViewElement`, `DataGridViewBand`,
   `DataGridViewHeaderCell`), flat styles and link colours have no counterpart; the API coverage report gives each
   member's reason.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.

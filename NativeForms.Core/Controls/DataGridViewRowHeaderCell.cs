@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// paints in the row header beside the current-row marker; <see cref="ErrorText"/> is the row's. One made with
 /// <c>new</c> keeps its settings until a row's <see cref="DataGridViewRow.HeaderCell"/> takes them.
 /// </summary>
-public sealed class DataGridViewRowHeaderCell : IEquatable<DataGridViewRowHeaderCell> {
+public sealed partial class DataGridViewRowHeaderCell : IEquatable<DataGridViewRowHeaderCell> {
   private object? _value;
   private string _toolTipText = string.Empty;
   private string _errorText = string.Empty;

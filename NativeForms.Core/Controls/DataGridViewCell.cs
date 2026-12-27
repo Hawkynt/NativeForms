@@ -9,7 +9,7 @@ namespace Hawkynt.NativeForms;
 /// <see cref="DataGridViewButtonCell"/>, <see cref="DataGridViewLinkCell"/>, <see cref="DataGridViewImageCell"/>), so
 /// <c>grid[0, row] as DataGridViewComboBoxCell</c> works as it does there.
 /// </summary>
-public class DataGridViewCell : IEquatable<DataGridViewCell> {
+public partial class DataGridViewCell : IEquatable<DataGridViewCell> {
   internal DataGridViewCell(DataGridView grid, int columnIndex, int rowIndex) {
     this.DataGridView = grid;
     this.ColumnIndex = columnIndex;
