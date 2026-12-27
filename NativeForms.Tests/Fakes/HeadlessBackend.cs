@@ -1301,6 +1301,10 @@ internal class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
 
   public event EventHandler<KeyEventArgs>? KeyDown;
 
+  public event EventHandler<KeyPressEventArgs>? KeyPress;
+
+  public event EventHandler<KeyEventArgs>? KeyUp;
+
   public void SetMultiline(bool multiline) {
     this.Multiline = multiline;
     this.Calls.Add($"multiline={multiline}");
@@ -1445,7 +1449,10 @@ internal class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
   /// selection, and the caret moves past it unless the core placed it itself while handling the change.
   /// </summary>
   public void SimulateTyping(string characters) {
-    foreach (var c in characters) {
+    foreach (var offered in characters) {
+      if (this.OfferKeyPress(offered) is not { } c)
+        continue;
+
       var caret = Math.Clamp(this.SelectionStart, 0, this.Text.Length);
       var length = Math.Clamp(this.SelectionLength, 0, this.Text.Length - caret);
       var placed = this.Calls.Count;
@@ -1460,6 +1467,66 @@ internal class HeadlessTextBoxPeer : HeadlessPeer, ITextBoxPeer {
     var args = new KeyEventArgs(key, modifiers);
     this.KeyDown?.Invoke(this, args);
     return args.Handled;
+  }
+
+  public void DiscardTypedCharacter() => this.Calls.Add("discardTypedCharacter");
+
+  /// <summary>Simulates a key released inside the widget; returns whether a handler consumed it.</summary>
+  public bool SimulateKeyUp(Keys key, KeyModifiers modifiers = KeyModifiers.None) {
+    var args = new KeyEventArgs(key, modifiers);
+    this.KeyUp?.Invoke(this, args);
+    return args.Handled;
+  }
+
+  /// <summary>
+  /// Offers a typed character as <see cref="ITextBoxPeer.KeyPress"/> promises: the character to insert, which a
+  /// handler may have replaced, or <see langword="null"/> when a handler kept it out.
+  /// </summary>
+  public char? OfferKeyPress(char c) {
+    if (this.KeyPress is not { } handler)
+      return c;
+
+    var args = new KeyPressEventArgs(c);
+    handler(this, args);
+    return args.Handled ? null : args.KeyChar;
+  }
+
+  /// <summary>
+  /// Simulates one keystroke as a native editor delivers it: the key goes down, its character is offered and,
+  /// unless a handler took the key or the character, typed (a control character is offered and never inserted),
+  /// and the key comes up.
+  /// </summary>
+  public void SimulateKeystroke(Keys key, char typed, KeyModifiers modifiers = KeyModifiers.None) {
+    if (!this.SimulateKeyDown(key, modifiers)) {
+      if (char.IsControl(typed))
+        this.OfferKeyPress(typed);
+      else
+        this.SimulateTyping(typed.ToString());
+    }
+
+    this.SimulateKeyUp(key, modifiers);
+  }
+
+  /// <summary>
+  /// Simulates an input method committing <paramref name="text"/>: every character is offered, and what the
+  /// handlers let through goes in as the one edit the commit is.
+  /// </summary>
+  public void SimulateImeCommit(string text) {
+    var accepted = new System.Text.StringBuilder(text.Length);
+    foreach (var offered in text)
+      if (this.OfferKeyPress(offered) is { } c)
+        accepted.Append(c);
+
+    if (accepted.Length != 0)
+      this.SimulatePaste(accepted.ToString());
+  }
+
+  /// <summary>Simulates the user pasting (or dropping) <paramref name="text"/> over the selection: no character is offered.</summary>
+  public void SimulatePaste(string text) {
+    var caret = Math.Clamp(this.SelectionStart, 0, this.Text.Length);
+    var length = Math.Clamp(this.SelectionLength, 0, this.Text.Length - caret);
+    this.SimulateUserInput(string.Concat(this.Text.AsSpan(0, caret), text, this.Text.AsSpan(caret + length)), caret);
+    this.SelectionStart = caret + text.Length;
   }
 }
 

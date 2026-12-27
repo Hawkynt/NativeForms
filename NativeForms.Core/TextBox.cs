@@ -547,6 +547,8 @@ public partial class TextBox : Control {
     _peer = textBox;
     textBox.TextChangedByUser += this.OnPeerTextChanged;
     textBox.KeyDown += this.OnPeerKeyDown;
+    textBox.KeyPress += this.OnPeerKeyPress;
+    textBox.KeyUp += this.OnPeerKeyUp;
     textBox.SetMultiline(this.Multiline);
     textBox.SetPlaceholder(this.PlaceholderText);
     textBox.SetPasswordChar(this.EffectivePasswordChar);
@@ -576,6 +578,8 @@ public partial class TextBox : Control {
     this.ExtrasOrNull?.Completion?.Close();
     _peer.TextChangedByUser -= this.OnPeerTextChanged;
     _peer.KeyDown -= this.OnPeerKeyDown;
+    _peer.KeyPress -= this.OnPeerKeyPress;
+    _peer.KeyUp -= this.OnPeerKeyUp;
     _peer = null;
   }
 
@@ -589,29 +593,47 @@ public partial class TextBox : Control {
   /// <see cref="AcceptsReturn"/>, a tab while <see cref="AcceptsTab"/>) are left to the editor.
   /// </summary>
   private void OnPeerKeyDown(object? sender, KeyEventArgs e) {
-    if (!this.ShortcutsEnabled && IsEditingShortcut(e.KeyData)) {
-      e.Handled = true;
-      return;
-    }
-
-    if (this.ExtrasOrNull?.Completion is { } completion && completion.HandleKey(e)) {
-      e.Handled = true;
-      return;
-    }
-
-    if (this.FindForm() is { } form && form.ProcessDialogKey(this, e)) {
-      e.Handled = true;
+    if (!this.ShortcutsEnabled && IsEditingShortcut(e.KeyData)
+        || this.ExtrasOrNull?.Completion is { } completion && completion.HandleKey(e)
+        || this.FindForm() is { } form && form.ProcessDialogKey(this, e)) {
+      this.ConsumeKey(e);
       return;
     }
 
     this.DispatchKeyDown(e);
     if (!e.Handled && this.IsCoreUndoKey(e.KeyData)) {
       this.Undo();
-      e.Handled = true;
+      this.ConsumeKey(e);
     }
 
     if (!e.Handled)
       this.HostKeyDown?.Invoke(this, e);
+  }
+
+  /// <summary>Marks a key the box itself took as handled, and drops the character it would still type.</summary>
+  private void ConsumeKey(KeyEventArgs e) {
+    e.Handled = true;
+    _peer?.DiscardTypedCharacter();
+  }
+
+  /// <summary>
+  /// Delivers a character the widget is about to insert: the form's preview, <see cref="Control.KeyPress"/> and
+  /// <see cref="Control.OnKeyPress"/>, which may keep it out or replace it. An editor hosted by a composite raises
+  /// it on the composite instead, which is the control the program sees.
+  /// </summary>
+  private void OnPeerKeyPress(object? sender, KeyPressEventArgs e) {
+    if (this.Parent is ITextEditorHost host)
+      host.OnEditorKeyPress(e);
+    else
+      this.DispatchKeyPress(e);
+  }
+
+  /// <summary>Delivers a key the widget saw released, to the hosting composite where there is one.</summary>
+  private void OnPeerKeyUp(object? sender, KeyEventArgs e) {
+    if (this.Parent is ITextEditorHost host)
+      host.OnEditorKeyUp(e);
+    else
+      this.DispatchKeyUp(e);
   }
 
   /// <summary>
@@ -746,4 +768,18 @@ public partial class TextBox : Control {
     CharacterCasing.Lower => value.ToLowerInvariant(),
     _ => value,
   };
+}
+
+/// <summary>
+/// A composite that hosts a <see cref="TextBox"/> as its editor and is, to the program, the control the user types
+/// into — the editable <see cref="ComboBox"/>, the up-downs. The editor hands it the characters and key releases
+/// it reports, so the composite raises <see cref="Control.KeyPress"/> and <see cref="Control.KeyUp"/> as itself,
+/// as WinForms' do; found through the editor's <see cref="Control.Parent"/>, so it costs the editor no field.
+/// </summary>
+internal interface ITextEditorHost {
+  /// <summary>A character the editor is about to insert; handling or replacing it acts on the editor's insertion.</summary>
+  void OnEditorKeyPress(KeyPressEventArgs e);
+
+  /// <summary>A key released while the caret is in the editor.</summary>
+  void OnEditorKeyUp(KeyEventArgs e);
 }

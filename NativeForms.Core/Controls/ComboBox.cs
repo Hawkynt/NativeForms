@@ -16,13 +16,16 @@ namespace Hawkynt.NativeForms;
 /// reflection-free selector delegates, so binding stays trim/AOT-safe.
 /// </summary>
 [DesignerCategory("Common controls")]
-public partial class ComboBox : ListControl {
+public partial class ComboBox : ListControl, ITextEditorHost {
   /// <inheritdoc/>
   private protected override AccessibleRole DefaultAccessibleRole => AccessibleRole.ComboBox;
 
   private int _selectedIndex = -1;
   private bool _droppedDown;
   private bool _focused;
+
+  /// <summary>Whether the character being delivered was typed into the editor, which is text and no list search.</summary>
+  private bool _editorTyping;
 
   private IPopupPeer? _popup;
 
@@ -575,7 +578,7 @@ public partial class ComboBox : ListControl {
 
   /// <inheritdoc/>
   protected override void OnKeyPress(KeyPressEventArgs e) {
-    if (char.IsControl(e.KeyChar) || this.Items.Count == 0)
+    if (_editorTyping || char.IsControl(e.KeyChar) || this.Items.Count == 0)
       return;
 
     var match = this.FindPrefixMatch(e.KeyChar, _droppedDown ? this.ItemIndexAt(_hoverRow) : _selectedIndex);
@@ -1101,6 +1104,22 @@ public partial class ComboBox : ListControl {
   }
 
   private void OnEditorKeyDown(object? sender, KeyEventArgs e) => this.DispatchKeyDown(e);
+
+  /// <summary>
+  /// A character typed into the editor, raised as this control's <see cref="Control.KeyPress"/>; it is text, so
+  /// <see cref="OnKeyPress"/> runs no prefix search of the list for it.
+  /// </summary>
+  void ITextEditorHost.OnEditorKeyPress(KeyPressEventArgs e) {
+    _editorTyping = true;
+    try {
+      this.DispatchKeyPress(e);
+    } finally {
+      _editorTyping = false;
+    }
+  }
+
+  /// <summary>A key released in the editor, raised as this control's <see cref="Control.KeyUp"/>.</summary>
+  void ITextEditorHost.OnEditorKeyUp(KeyEventArgs e) => this.DispatchKeyUp(e);
 
   /// <summary>Lays the editor over the field area, leaving the arrow-button zone free.</summary>
   private void SyncEditorBounds(TextBox editor)

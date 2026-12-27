@@ -23,7 +23,7 @@ namespace Hawkynt.NativeForms;
 /// and when the surface loses focus. Subclasses may add further commit points, as
 /// <see cref="NumericUpDown"/> does on <c>Value</c> reads.
 /// </remarks>
-public abstract class UpDownBase : OwnerDrawnControl {
+public abstract class UpDownBase : OwnerDrawnControl, ITextEditorHost {
   /// <summary>The Windows Forms default of 120×23 — the height in Segoe UI 9 pt.</summary>
   protected override Size DefaultSize => new(120, 23);
 
@@ -301,6 +301,12 @@ public abstract class UpDownBase : OwnerDrawnControl {
   /// acts on it.
   /// </summary>
   private void OnEditorKeyDown(object? sender, KeyEventArgs e) => this.DispatchKeyDown(e);
+
+  /// <summary>A character typed into the hosted editor, raised as this control's <see cref="Control.KeyPress"/>.</summary>
+  void ITextEditorHost.OnEditorKeyPress(KeyPressEventArgs e) => this.DispatchKeyPress(e);
+
+  /// <summary>A key released in the hosted editor, raised as this control's <see cref="Control.KeyUp"/>.</summary>
+  void ITextEditorHost.OnEditorKeyUp(KeyEventArgs e) => this.DispatchKeyUp(e);
 
   /// <inheritdoc/>
   protected override void OnLostFocus(EventArgs e) {

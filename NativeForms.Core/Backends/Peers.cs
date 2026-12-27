@@ -624,6 +624,38 @@ public interface ITextBoxPeer : IControlPeer {
   /// lives in the editor and never reaches the composite's own surface.
   /// </remarks>
   event EventHandler<KeyEventArgs>? KeyDown;
+
+  /// <summary>
+  /// Raised for every character the user types into the widget, <em>before</em> the widget inserts
+  /// it: once per character of an input method's committed text, and for the control characters a
+  /// Windows edit receives as <c>WM_CHAR</c> (Enter <c>'\r'</c>, Backspace <c>'\b'</c>, Escape,
+  /// Ctrl+letter). A handler that sets <see cref="KeyPressEventArgs.Handled"/> keeps the character
+  /// out of the widget; one that assigns <see cref="KeyPressEventArgs.KeyChar"/> has the new character
+  /// inserted in its place. A paste, a drop and the core's own writes raise nothing, as in WinForms.
+  /// It follows <see cref="KeyDown"/> and precedes <see cref="KeyUp"/> of the key that typed it.
+  /// A backend that cannot observe typing leaves this empty.
+  /// </summary>
+  event EventHandler<KeyPressEventArgs>? KeyPress {
+    add { }
+    remove { }
+  }
+
+  /// <summary>
+  /// Drops the character of the key <see cref="KeyDown"/> just reported, which the core took for itself (the
+  /// form's dialog keys, a shortcut it turned off, the completion list's keys): as in WinForms, a key the
+  /// preprocessing consumed types nothing and raises no <see cref="KeyPress"/>. Only a platform that has queued
+  /// the character before the key reached the core (Win32's <c>WM_CHAR</c>) has anything to drop; a handled key
+  /// on the others never types.
+  /// </summary>
+  void DiscardTypedCharacter() { }
+
+  /// <summary>
+  /// Raised for a key released inside the widget. A backend that cannot observe it leaves this empty.
+  /// </summary>
+  event EventHandler<KeyEventArgs>? KeyUp {
+    add { }
+    remove { }
+  }
 }
 
 /// <summary>
