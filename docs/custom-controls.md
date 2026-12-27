@@ -139,13 +139,15 @@ has a complete hover-fade example.
 
 Paint with `ITheme`, never with hard-coded colors — that is the whole trick that makes an owner-drawn control look native.
 
-For the standard parts, go one step further: offer them to the platform first with `g.TryDrawThemePart(part, state, bounds)`, and draw your own only when it answers `false`. It answers `false` too while `Application.Theme` holds a theme other than the backend's own: the platform part would stay in the desktop's style while your caption takes the application's colours, so the part is painted from `ITheme` instead (#425). The parts are check box, radio, scroll-bar arrows/track/thumb, tree glyph, header item, combo button, spin buttons and progress track/fill. On Windows the visual style the desktop runs draws them: XP, 7 or 10/11, or the classic 2000 faces when styles are off. Your painted check box is then the stock one, pixel for pixel. The shared `GlyphRenderer` helpers already do this, and size the check glyph from `ITheme.CheckBoxSize`.
+For the standard parts, go one step further: offer them to the platform first with `g.TryDrawThemePart(part, state, bounds)`, and draw your own only when it answers `false`. It answers `false` too while `Application.Theme` holds a theme other than the backend's own: the platform part would stay in the desktop's style while your caption takes the application's colours, so the part is painted from `ITheme` instead (#425). The parts are push button, group box, text field, check box, radio, scroll-bar arrows/track/thumb/gripper/size box, tree glyph, header item, combo button, spin buttons, progress track/fill (horizontal and vertical), track-bar track and thumbs (plain and pointed), tab item and pane. On Windows the visual style the desktop runs draws them: XP, 7 or 10/11, or the classic 2000 faces when styles are off. Your painted check box is then the stock one, pixel for pixel. The shared `GlyphRenderer` helpers already do this, and size the check glyph from `ITheme.CheckBoxSize`.
 
 ```csharp
 var state = (Checked ? ThemePartState.Checked : 0) | (Enabled ? 0 : ThemePartState.Disabled);
 if (!g.TryDrawThemePart(ThemePart.CheckBox, state, box))
     DrawMyOwnCheckBox(g, box); // no renderer (GTK, Cocoa, headless) or an application theme
-``` The backend populates the theme from the OS (system colors and non-client metrics on Win32, `GtkStyleContext` and `gtk-font-name` on GTK); `DefaultTheme.Instance` is the neutral light fallback used headlessly and before realization. An application can replace the OS theme with its own by assigning `Application.Theme` (see [Application](controls/application.md#application-theme)); your control then paints with that one, unchanged. Use `Accent` for checkmarks/fills/focus, `ControlBackground`/`FieldBackground` for surfaces, `ControlText`/`DisabledText` for captions, `Border`/`GridLine` for outlines, `DefaultFont` for text, and `RowHeight`/`ScrollBarSize` for metrics.
+```
+
+When the toolkit's own rendering will do, `g.Draw(theme, part, state, bounds)` makes both steps one call: the platform part where there is one, else the part painted from `ITheme` (an accent ring on the default push button, the field colour in an editable text field, the page colour behind the selected tab). The backend populates the theme from the OS (system colors and non-client metrics on Win32, `GtkStyleContext` and `gtk-font-name` on GTK); `DefaultTheme.Instance` is the neutral light fallback used headlessly and before realization. An application can replace the OS theme with its own by assigning `Application.Theme` (see [Application](controls/application.md#application-theme)); your control then paints with that one, unchanged. Use `Accent` for checkmarks/fills/focus, `ControlBackground`/`FieldBackground` for surfaces, `ControlText`/`DisabledText` for captions, `Border`/`GridLine` for outlines, `DefaultFont` for text, and `RowHeight`/`ScrollBarSize` for metrics.
 
 ## Testing headlessly
 
@@ -227,6 +229,7 @@ Input goes in through `RaiseMouseDown/Up/Move/Wheel` (with optional button and m
 | `PushClip(ReadOnlySpan<Point>, ReadOnlySpan<int> figureLengths, FillMode = Alternate)` | Clips to a path of closed figures on the same stack; with `Alternate` an inner figure is a hole (the default clips to the path's box) |
 | `DrawThemePart(ThemePart, ThemePartState, Rectangle)` | Lets the platform's visual style draw a standard part; `false` when the backend has no renderer for it, so the caller draws its own |
 | `TryDrawThemePart(ThemePart, ThemePartState, Rectangle)` | Extension (`ThemeParts`): `DrawThemePart` unless an application theme other than the backend's own is set, in which case `false`; the call owner-drawn controls use |
+| `Draw(ITheme, ThemePart, ThemePartState, Rectangle)` | Extension (`ThemeParts`): `TryDrawThemePart`, else the toolkit's rendering of the part in the theme's colours; allocates nothing |
 
 `DrawText` and `MeasureText` handle colour emoji on both platforms without you doing anything: GTK's
 Pango draws colour glyphs natively, and on Win32 a string carrying one is diverted to Direct2D, because
