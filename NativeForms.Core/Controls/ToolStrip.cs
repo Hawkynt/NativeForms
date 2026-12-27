@@ -178,11 +178,69 @@ public class ToolStrip : ToolStripBase {
 
   /// <summary>Whether the items run down a column rather than along a row, by <see cref="ToolStripBase.LayoutStyle"/>
   /// (and, for <see cref="ToolStripLayoutStyle.StackWithOverflow"/>, by docking left or right).</summary>
+  /// <remarks>A stacking strip in a vertical <see cref="ToolStripPanel"/> runs down a column.</remarks>
   public bool IsVertical => this.LayoutStyle switch {
     ToolStripLayoutStyle.VerticalStackWithOverflow or ToolStripLayoutStyle.Table => true,
-    ToolStripLayoutStyle.StackWithOverflow => this.Dock is DockStyle.Left or DockStyle.Right,
+    ToolStripLayoutStyle.StackWithOverflow => this.Parent is ToolStripPanel panel ? panel.Orientation == Orientation.Vertical : this.Dock is DockStyle.Left or DockStyle.Right,
     _ => false,
   };
+
+  /// <summary>In a <see cref="ToolStripPanel"/> the grip moves the strip, so it shows there by default.</summary>
+  private protected override ToolStripGripStyle DefaultGripStyle => this.Parent is ToolStripPanel ? ToolStripGripStyle.Visible : ToolStripGripStyle.Hidden;
+
+  /// <summary>Joining or leaving a panel turns the strip and shows or hides its default grip.</summary>
+  protected override void OnParentChanged(EventArgs e) {
+    this.OnPanelOrientationChanged();
+    base.OnParentChanged(e);
+  }
+
+  /// <summary>The strip's panel turned, or the strip joined or left one: it measures and lays its items out anew.</summary>
+  internal void OnPanelOrientationChanged() {
+    _sizes = null;
+    _layoutDirty = true;
+    this.PerformLayout();
+    this.Invalidate();
+  }
+
+  /// <summary>
+  /// The size the strip takes in a <see cref="ToolStripPanel"/> row, as (length along the row, thickness across it):
+  /// its grip and every item that is not always in the overflow end to end (and the overflow button when one is), as
+  /// thick as one row of items (a column as wide as the widest item) while auto-sized, else as thick as it is.
+  /// </summary>
+  internal Size PanelSize() {
+    this.EnsureLayout();
+    var vertical = _vertical;
+    var length = 0;
+    var across = 0;
+    var always = false;
+    for (var i = 0; i < this.Items.Count; ++i) {
+      var item = this.Items[i];
+      if (!item.Available)
+        continue;
+
+      if (item.Overflow == ToolStripItemOverflow.Always) {
+        always = true;
+        continue;
+      }
+
+      var size = this.ItemPreferredSize(i, item);
+      var margin = item.Margin;
+      length += vertical ? size.Height + margin.Vertical : size.Width + margin.Horizontal;
+      across = Math.Max(across, vertical ? size.Width + margin.Horizontal : size.Height + margin.Vertical);
+    }
+
+    if (always && this.CanOverflow)
+      length += ChevronWidth;
+    if (this.GripStyle == ToolStripGripStyle.Visible)
+      length += GripThickness + (vertical ? this.GripMargin.Vertical : this.GripMargin.Horizontal);
+
+    length = Math.Max(length, ChevronWidth);
+    var row = Math.Max(this.ImageScalingSize.Height, this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + (2 * ButtonPadding) + 1;
+    var thickness = !this.AutoSize ? (vertical ? this.Width : this.Height)
+        : vertical ? Math.Max(across, this.ImageScalingSize.Width + (2 * ButtonPadding) + 1)
+        : Math.Max(row, across);
+    return new(length, thickness);
+  }
 
   /// <summary>The Windows Forms default of 100×25.</summary>
   protected override Size DefaultSize => new(100, 25);

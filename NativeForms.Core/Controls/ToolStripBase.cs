@@ -152,11 +152,11 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
 
   /// <summary>
   /// Whether the strip shows its dotted move grip at the leading edge. Hidden by default: the platforms'
-  /// own toolbars show none, and the grip moves nothing outside a tool strip panel. (Windows Forms shows it
-  /// on a <c>ToolStrip</c> by default.)
+  /// own toolbars show none, and the grip moves nothing outside a tool strip panel; a <see cref="ToolStrip"/> in a
+  /// <see cref="ToolStripPanel"/>, where the grip moves it, shows it by default as in Windows Forms.
   /// </summary>
   public ToolStripGripStyle GripStyle {
-    get => _settings?.GripStyle ?? ToolStripGripStyle.Hidden;
+    get => _settings?.GripStyle ?? this.DefaultGripStyle;
     set {
       if (value is < ToolStripGripStyle.Hidden or > ToolStripGripStyle.Visible)
         throw new ArgumentOutOfRangeException(nameof(value), value, "Not a ToolStripGripStyle value.");
@@ -168,6 +168,9 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
       this.OnStripLayoutChanged();
     }
   }
+
+  /// <summary>The <see cref="GripStyle"/> of a strip nobody set it on.</summary>
+  private protected virtual ToolStripGripStyle DefaultGripStyle => ToolStripGripStyle.Hidden;
 
   /// <summary>The <see cref="GripMargin"/> a strip has until one is set: 2 pixels on every side, as in Windows Forms.</summary>
   protected virtual Padding DefaultGripMargin => new(2);
