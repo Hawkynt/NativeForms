@@ -108,6 +108,8 @@ described on the [`MenuStrip`](menustrip.md) page.
 | `Width`, `Height` | `int` | | The slot's size once laid out, else `Size`'s; setting them sets `Size` (the width counts while `AutoSize` is off). |
 | `ContentRectangle` | `Rectangle` (get) | | Where image and caption go: inside a two-pixel edge, in the item's own coordinates (0, 0 is its corner), as in WinForms. |
 | `IsOnDropDown`, `IsOnOverflow` | `bool` (get) | | Whether the item lists in a drop-down (a menu's, a context menu or the overflow), and whether it is in the overflow. |
+| `AllowDrop` | `bool` | `false` | Whether drags over the item go to the item (`DragEnter`, `DragOver`, `DragLeave`, `DragDrop`) instead of its strip; the strip takes drags for it without its own `AllowDrop`. Not for items in an open drop-down. |
+| `DoDragDrop(data, effects[, completed])` | method | | Starts a drag carried by the item's strip; the item hears `GiveFeedback` and `QueryContinueDrag`, and `completed` gets the final effect. |
 | `SetBounds(bounds)` | method (protected internal, virtual) | | How a `ToolStrip`'s layout pass places the item; an override can adjust the slot. Called from code it moves the slot until the next pass. A changed slot raises `OnBoundsChanged`, `OnLayout` and `LocationChanged`. Menu and status bars place their items themselves. |
 | `DefaultSize` | `Size` (protected, virtual) | empty | The `Size` until one is set; empty lets the strip measure the item. |
 | `Anchor`, `Dock` | `AnchorStyles`, `DockStyle` | `Top, Left`, `None` | Kept for converted code; the strip's row, column and flow layouts place the item whatever they say. |
