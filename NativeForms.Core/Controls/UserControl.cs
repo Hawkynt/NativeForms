@@ -52,8 +52,11 @@ public class UserControl : Panel {
   [DesignerBrowsable(true)]
   public override Size ClientSize {
     get => this.Size;
-    set => this.Size = value;
+    set => base.ClientSize = value;
   }
+
+  /// <inheritdoc/>
+  protected override Size SizeFromClientSize(Size clientSize) => clientSize;
 
   private static readonly object _autoValidateChangedEvent = new();
 

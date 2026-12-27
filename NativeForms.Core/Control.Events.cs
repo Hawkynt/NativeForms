@@ -406,9 +406,27 @@ public abstract partial class Control {
       return;
 
     for (var i = 0; i < children.Count; ++i)
-      if (children[i]._appearance is not { } state || state.BackColor.IsEmpty)
-        children[i].RaiseBackColorChanged();
+      children[i].OnParentBackColorChanged(EventArgs.Empty);
   }
+
+  /// <summary>The parent's effective <see cref="BackColor"/> changed: a control that inherits it raises <see cref="BackColorChanged"/>, and tells its own children.</summary>
+  protected virtual void OnParentBackColorChanged(EventArgs e) {
+    if (_appearance is not { } state || state.BackColor.IsEmpty)
+      this.RaiseBackColorChanged();
+  }
+
+  /// <summary>The background image changed here: tell this control, then every child, which shows through to it, as Windows Forms does.</summary>
+  private void RaiseBackgroundImageChanged() {
+    this.OnBackgroundImageChanged(EventArgs.Empty);
+    if (_controls is not { } children)
+      return;
+
+    for (var i = 0; i < children.Count; ++i)
+      children[i].OnParentBackgroundImageChanged(EventArgs.Empty);
+  }
+
+  /// <summary>The parent's <see cref="BackgroundImage"/> changed: raises <see cref="BackgroundImageChanged"/> here and tells the children, as Windows Forms does.</summary>
+  protected virtual void OnParentBackgroundImageChanged(EventArgs e) => this.RaiseBackgroundImageChanged();
 
   /// <summary>The effective text colour changed here: tell this control, then every child that inherits it.</summary>
   private void RaiseForeColorChanged() {
@@ -417,8 +435,13 @@ public abstract partial class Control {
       return;
 
     for (var i = 0; i < children.Count; ++i)
-      if (children[i]._appearance is not { } state || state.ForeColor.IsEmpty)
-        children[i].RaiseForeColorChanged();
+      children[i].OnParentForeColorChanged(EventArgs.Empty);
+  }
+
+  /// <summary>The parent's effective <see cref="ForeColor"/> changed: a control that inherits it raises <see cref="ForeColorChanged"/>, and tells its own children.</summary>
+  protected virtual void OnParentForeColorChanged(EventArgs e) {
+    if (_appearance is not { } state || state.ForeColor.IsEmpty)
+      this.RaiseForeColorChanged();
   }
 
   /// <summary>The effective font changed here: tell this control, then every child that inherits it.</summary>
@@ -430,8 +453,13 @@ public abstract partial class Control {
       return;
 
     for (var i = 0; i < children.Count; ++i)
-      if (children[i]._appearance?.Font is null)
-        children[i].RaiseFontChanged();
+      children[i].OnParentFontChanged(EventArgs.Empty);
+  }
+
+  /// <summary>The parent's effective <see cref="Font"/> changed: a control that inherits it raises <see cref="FontChanged"/>, and tells its own children.</summary>
+  protected virtual void OnParentFontChanged(EventArgs e) {
+    if (_appearance?.Font is null)
+      this.RaiseFontChanged();
   }
 
   /// <summary>The effective cursor changed here: tell this control, then every child that inherits it.</summary>
@@ -441,8 +469,13 @@ public abstract partial class Control {
       return;
 
     for (var i = 0; i < children.Count; ++i)
-      if (children[i]._appearance?.Cursor is null)
-        children[i].RaiseCursorChanged();
+      children[i].OnParentCursorChanged(EventArgs.Empty);
+  }
+
+  /// <summary>The parent's effective <see cref="Cursor"/> changed: a control that inherits it raises <see cref="CursorChanged"/>, and tells its own children.</summary>
+  protected virtual void OnParentCursorChanged(EventArgs e) {
+    if (_appearance?.Cursor is null)
+      this.RaiseCursorChanged();
   }
 
   /// <summary>The effective enabled state changed here: tell this control, then every child enabled on its own.</summary>
@@ -452,8 +485,13 @@ public abstract partial class Control {
       return;
 
     for (var i = 0; i < children.Count; ++i)
-      if (children[i]._enabled)
-        children[i].RaiseEnabledChanged();
+      children[i].OnParentEnabledChanged(EventArgs.Empty);
+  }
+
+  /// <summary>The parent's effective <see cref="Enabled"/> changed: a control enabled on its own raises <see cref="EnabledChanged"/>, and tells its own children.</summary>
+  protected virtual void OnParentEnabledChanged(EventArgs e) {
+    if (_enabled)
+      this.RaiseEnabledChanged();
   }
 
   /// <summary>
@@ -466,8 +504,13 @@ public abstract partial class Control {
       return;
 
     for (var i = 0; i < children.Count; ++i)
-      if (children[i].IsVisibleInParent)
-        children[i].RaiseVisibleChanged();
+      children[i].OnParentVisibleChanged(EventArgs.Empty);
+  }
+
+  /// <summary>The parent came into view: a control shown in it raises <see cref="VisibleChanged"/>, and tells its own children.</summary>
+  protected virtual void OnParentVisibleChanged(EventArgs e) {
+    if (this.IsVisibleInParent)
+      this.RaiseVisibleChanged();
   }
 
   /// <summary>The effective data context changed here: tell this control, then every child that inherits it.</summary>
@@ -477,8 +520,13 @@ public abstract partial class Control {
       return;
 
     for (var i = 0; i < children.Count; ++i)
-      if (children[i]._appearance?.DataContext is null)
-        children[i].RaiseDataContextChanged();
+      children[i].OnParentDataContextChanged(EventArgs.Empty);
+  }
+
+  /// <summary>The parent's effective <see cref="DataContext"/> changed: a control that inherits it raises <see cref="DataContextChanged"/>, and tells its own children.</summary>
+  protected virtual void OnParentDataContextChanged(EventArgs e) {
+    if (_appearance?.DataContext is null)
+      this.RaiseDataContextChanged();
   }
 
   /// <summary>Raises <see cref="SystemColorsChanged"/> on this control and its whole subtree.</summary>
@@ -493,7 +541,9 @@ public abstract partial class Control {
 
   /// <summary>Raises <see cref="DpiChangedBeforeParent"/> (or, with <paramref name="after"/>,
   /// <see cref="DpiChangedAfterParent"/>) on every descendant, parents before their children.</summary>
-  internal void RaiseDpiChangedOnDescendants(bool after) {
+  /// <remarks>Before the <see cref="DpiChangedBeforeParent"/> pass each descendant also gets
+  /// <see cref="RescaleConstantsForDpi"/> with <paramref name="oldDpi"/> and <paramref name="newDpi"/>.</remarks>
+  internal void RaiseDpiChangedOnDescendants(bool after, int oldDpi = 96, int newDpi = 96) {
     if (_controls is not { } children)
       return;
 
@@ -501,12 +551,22 @@ public abstract partial class Control {
       var child = children[i];
       if (after)
         child.OnDpiChangedAfterParent(EventArgs.Empty);
-      else
+      else {
+        child.RescaleConstantsForDpi(oldDpi, newDpi);
         child.OnDpiChangedBeforeParent(EventArgs.Empty);
+      }
 
-      child.RaiseDpiChangedOnDescendants(after);
+      child.RaiseDpiChangedOnDescendants(after, oldDpi, newDpi);
     }
   }
+
+  /// <summary>
+  /// The display scale changed from <paramref name="deviceDpiOld"/> to <paramref name="deviceDpiNew"/>:
+  /// override to rescale DPI-dependent constants of your own (an icon size, a fixed gap). Called on the
+  /// form and then on every descendant, parents first, before <see cref="DpiChangedBeforeParent"/>.
+  /// Does nothing by default.
+  /// </summary>
+  protected virtual void RescaleConstantsForDpi(int deviceDpiOld, int deviceDpiNew) { }
 
   /// <summary>The arguments the next <see cref="ControlAdded"/>/<see cref="ControlRemoved"/> reuses; taken
   /// while in use, so an add inside a handler gets fresh ones instead of clobbering the outer handler's.</summary>
