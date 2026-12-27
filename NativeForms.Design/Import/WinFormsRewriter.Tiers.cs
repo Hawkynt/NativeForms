@@ -53,6 +53,20 @@ internal sealed partial class WinFormsRewriter {
     var type = receiver is null
       ? model.GetEnclosingSymbol(member.SpanStart)?.ContainingType
       : model.GetTypeInfo(receiver).Type as INamedTypeSymbol;
+    if (this.MappedOwner(type) is { } mapped)
+      return mapped;
+
+    if (symbol is not null)
+      return symbol.ContainingType is { } declaring && declaring.ContainingNamespace?.ToDisplayString() == Forms ? declaring.ToDisplayString() : null;
+
+    // No reference pack: the designer's own fields, and the form or user control itself.
+    if (receiver is null or ThisExpressionSyntax)
+      return designer ? (userControl ? "UserControl" : "Form") : null;
+    return this.ThirdPartyOwner(receiver) ?? this.Owner(receiver);
+  }
+
+  /// <summary>The nearest type of the chain the mapping knows.</summary>
+  private string? MappedOwner(INamedTypeSymbol? type) {
     for (var t = type; t is not null; t = t.BaseType) {
       // A third-party type is known by name only: its assembly is not referenced, so it does not resolve.
       if (this.ThirdParty(t) is { } thirdParty)
@@ -63,13 +77,7 @@ internal sealed partial class WinFormsRewriter {
         return found.Source;
     }
 
-    if (symbol is not null)
-      return symbol.ContainingType is { } declaring && declaring.ContainingNamespace?.ToDisplayString() == Forms ? declaring.ToDisplayString() : null;
-
-    // No reference pack: the designer's own fields, and the form or user control itself.
-    if (receiver is null or ThisExpressionSyntax)
-      return designer ? (userControl ? "UserControl" : "Form") : null;
-    return this.ThirdPartyOwner(receiver) ?? this.Owner(receiver);
+    return null;
   }
 
   /// <summary>
