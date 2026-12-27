@@ -27,6 +27,20 @@ public abstract partial class Control {
   /// <summary>The modifier keys (<see cref="Keys.Shift"/>, <see cref="Keys.Control"/>, <see cref="Keys.Alt"/>) held down right now.</summary>
   public static Keys ModifierKeys => (Application.Current ?? BackendRegistry.TryResolve())?.GetModifierKeys() ?? Keys.None;
 
+  /// <summary>
+  /// Whether Caps Lock, Num Lock, Scroll Lock or the Insert toggle is on right now, asked of the platform as
+  /// <see cref="ModifierKeys"/> is. <see langword="false"/> without a backend and where the platform has no such
+  /// toggle (see the backend notes in <c>docs/controls/control.md</c>).
+  /// </summary>
+  /// <param name="keyVal"><see cref="Keys.CapsLock"/>, <see cref="Keys.NumLock"/>, <see cref="Keys.Scroll"/> or <see cref="Keys.Insert"/>.</param>
+  /// <exception cref="NotSupportedException"><paramref name="keyVal"/> is another key, as in Windows Forms.</exception>
+  public static bool IsKeyLocked(Keys keyVal) {
+    if (keyVal is not (Keys.CapsLock or Keys.NumLock or Keys.Scroll or Keys.Insert))
+      throw new NotSupportedException("Only CapsLock, NumLock, Scroll and Insert have a locked state.");
+
+    return (Application.Current ?? BackendRegistry.TryResolve())?.IsKeyLocked(keyVal) ?? false;
+  }
+
   /// <summary>The mouse buttons held down right now.</summary>
   public static MouseButtons MouseButtons => (Application.Current ?? BackendRegistry.TryResolve())?.GetMouseButtons() ?? MouseButtons.None;
 

@@ -239,6 +239,7 @@ mirrors the coordinate system and lives on the controls WinForms offers it on â€
 | `static DefaultFont` | The font of a control that sets none: the application's theme font, else the desktop's |
 | `static FromHandle(nint)` / `FromChildHandle(nint)` | The realized control of an open form whose native widget is the handle, or `null` |
 | `static ModifierKeys` / `MouseButtons` / `MousePosition` | The modifier keys and mouse buttons held now, and the pointer's screen position, asked of the platform (`GetKeyState`, GDK's keymap and pointer, `NSEvent`) |
+| `static IsKeyLocked(Keys)` | Whether Caps Lock, Num Lock, Scroll Lock or the Insert toggle is on, asked of the platform: `GetKeyState` on Win32 (all four), GDK's keymap on GTK (no Insert toggle, always off), `NSEvent` on macOS (Caps Lock only; a Mac has no other toggle). Another key throws `NotSupportedException`, as WinForms |
 
 ### Events
 

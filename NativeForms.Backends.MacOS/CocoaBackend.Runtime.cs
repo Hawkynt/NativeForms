@@ -92,6 +92,17 @@ public sealed partial class CocoaBackend {
   }
 
   /// <inheritdoc/>
+  /// <remarks>Caps Lock is <c>NSEventModifierFlagCapsLock</c> of <c>+[NSEvent modifierFlags]</c>; a Mac keyboard has
+  /// no Num Lock, Scroll Lock or Insert toggle, so those are always off.</remarks>
+  public bool IsKeyLocked(Keys key) {
+    if (key != Keys.CapsLock)
+      return false;
+
+    var nsEvent = CocoaRuntime.objc_getClass("NSEvent");
+    return nsEvent != 0 && ((long)CocoaRuntime.SendInteger(nsEvent, CocoaRuntime.sel_registerName("modifierFlags")) & (1L << 16)) != 0;
+  }
+
+  /// <inheritdoc/>
   /// <remarks><c>+[NSEvent modifierFlags]</c>; Command counts as nothing, as WinForms has no key for it.</remarks>
   public Keys GetModifierKeys() {
     var nsEvent = CocoaRuntime.objc_getClass("NSEvent");

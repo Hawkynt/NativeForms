@@ -562,6 +562,11 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public Keys GetModifierKeys() => this.ModifierKeys;
 
+  /// <summary>The toggle keys <see cref="IsKeyLocked"/> reports on.</summary>
+  public HashSet<Keys> LockedKeys { get; } = [];
+
+  public bool IsKeyLocked(Keys key) => this.LockedKeys.Contains(key);
+
   /// <summary>What <see cref="GetMouseButtons"/> reports.</summary>
   public MouseButtons MouseButtons { get; set; }
 

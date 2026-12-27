@@ -133,6 +133,23 @@ public sealed partial class GtkBackend {
   }
 
   /// <inheritdoc/>
+  /// <remarks><c>gdk_keymap_get_caps_lock_state</c>, <c>…num_lock…</c> and <c>…scroll_lock…</c>; GDK keeps no Insert
+  /// toggle, so that one is always off.</remarks>
+  public bool IsKeyLocked(Keys key) {
+    EnsureInitialized();
+    var keymap = NativeMethods.gdk_keymap_get_for_display(NativeMethods.gdk_display_get_default());
+    if (keymap == 0)
+      return false;
+
+    return key switch {
+      Keys.CapsLock => GtkRuntimeNative.gdk_keymap_get_caps_lock_state(keymap) != 0,
+      Keys.NumLock => GtkRuntimeNative.gdk_keymap_get_num_lock_state(keymap) != 0,
+      Keys.Scroll => GtkRuntimeNative.gdk_keymap_get_scroll_lock_state(keymap) != 0,
+      _ => false,
+    };
+  }
+
+  /// <inheritdoc/>
   /// <remarks><c>gdk_device_get_state</c> of the pointer over the root window. The side buttons are not in GDK's mask.</remarks>
   public unsafe MouseButtons GetMouseButtons() {
     EnsureInitialized();
@@ -219,6 +236,15 @@ internal static unsafe partial class GtkRuntimeNative {
 
   [LibraryImport(Gdk)]
   internal static partial uint gdk_keymap_get_modifier_state(nint keymap);
+
+  [LibraryImport(Gdk)]
+  internal static partial int gdk_keymap_get_caps_lock_state(nint keymap);
+
+  [LibraryImport(Gdk)]
+  internal static partial int gdk_keymap_get_num_lock_state(nint keymap);
+
+  [LibraryImport(Gdk)]
+  internal static partial int gdk_keymap_get_scroll_lock_state(nint keymap);
 
   [LibraryImport(Gdk)]
   internal static partial void gdk_device_get_state(nint device, nint window, double* axes, out uint mask);

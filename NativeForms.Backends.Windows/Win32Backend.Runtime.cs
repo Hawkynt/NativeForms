@@ -160,6 +160,11 @@ public sealed partial class Win32Backend {
   }
 
   /// <inheritdoc/>
+  /// <inheritdoc/>
+  /// <remarks>The toggle bit (bit 0) of <c>GetKeyState</c>, as WinForms reads it.</remarks>
+  public bool IsKeyLocked(Keys key) => (NativeMethods.GetKeyState((int)key) & 1) != 0;
+
+  /// <inheritdoc/>
   public Keys GetModifierKeys()
       => (NativeMethods.GetKeyState(0x10) < 0 ? Keys.Shift : Keys.None)
          | (NativeMethods.GetKeyState(0x11) < 0 ? Keys.Control : Keys.None)
