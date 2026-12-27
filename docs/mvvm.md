@@ -403,6 +403,16 @@ binds a `DataTable` column, or any class, with no lookup at run time — and whe
 project's classes on the path `[Bindable]` (and partial). A name that resolves nowhere throws
 `ArgumentException` at the `Add` that named it.
 
+Code that asks what a list holds gets Windows Forms' answers in its terms, still without reflection:
+`ListBindingHelper` (`GetList`, `GetListName`, `GetListItemType`, `GetListItemProperties`), a currency's
+`GetItemProperties()`, and a binding source's `GetItemProperties`, `GetListName`, `ApplySort` by
+`PropertyDescriptor` (one or a `ListSortDescriptionCollection`), `SortProperty`, `SortDirection`,
+`SortDescriptions` and `GetRelatedCurrencyManager` (`ICurrencyManagerProvider`). The descriptors come from a list
+that describes itself (`ITypedList`, a `DataView`'s columns), else from the items' `[Bindable]` lookup, wrapping
+its `BindableMember`s. Windows Forms describes an item *type*; here the items describe themselves, so an empty
+list has no properties yet, and an item type is an array's element type, a generic list's type argument or the
+first item's type.
+
 A strip item is a bindable component too (`IBindableComponent`, as in Windows Forms):
 `saveButton.DataBindings.Add("Enabled", document, "IsDirty")`. It binds `Text`, `Enabled`, `Visible`, `Tag`,
 `BackColor`, `ForeColor`, `Image`, `ToolTipText`, `Checked`/`CheckState` (buttons and menu items),

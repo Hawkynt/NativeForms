@@ -165,13 +165,17 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
   public string? Sort {
     get => _sort;
     set {
-      if (value == _sort)
+      if (value == _sort && _sortDescriptions is null)
         return;
 
       if (!string.IsNullOrWhiteSpace(value))
         _ = ParseSort(value);
 
+      // A text sort replaces the one ApplySort set.
+      if (_sortDescriptions is not null)
+        _sortComparison = null;
       _sort = value;
+      _sortDescriptions = null;
       this.RebuildView();
     }
   }
@@ -181,6 +185,7 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
     get => _sortComparison;
     set {
       _sortComparison = value;
+      _sortDescriptions = null;
       this.RebuildView();
     }
   }
@@ -222,6 +227,7 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
   public void RemoveSort() {
     _sort = null;
     _sortComparison = null;
+    _sortDescriptions = null;
     this.RebuildView();
   }
 
