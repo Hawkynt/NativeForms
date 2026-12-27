@@ -233,6 +233,42 @@ internal sealed partial class WinFormsRewriter {
     return ParseExpression($"new global::{Shim}.Graphics({this.Visit(node.Expression)}.Graphics)").WithTriviaFrom(node);
   }
 
+  /// <summary>
+  /// GDI+'s in-place image edits, <c>image.RotateFlip(type)</c> and <c>bitmap.MakeTransparent([colour])</c>, as a
+  /// statement on an image the code can assign: <c>image = image.RotateFlipped(type)</c>, as a NativeForms image never
+  /// changes and the package makes the edited copy. Any other receiver is left to the compiler check.
+  /// </summary>
+  private ExpressionSyntax? InPlaceImageEdit(InvocationExpressionSyntax node) {
+    // GDI+'s edits return nothing, so the call is a statement or a void member's expression body.
+    if (node.Parent is not (ExpressionStatementSyntax or ArrowExpressionClauseSyntax) || node.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "RotateFlip" or "MakeTransparent" } access
+        || model.GetSymbolInfo(node).Symbol is not IMethodSymbol { ContainingType: var owner } method
+        || owner.ToDisplayString() is not ("System.Drawing.Image" or "System.Drawing.Bitmap") || !IsAssignable(access.Expression))
+      return null;
+
+    var receiver = ((ExpressionSyntax)this.Visit(access.Expression)!).WithoutTrivia();
+    var arguments = (ArgumentListSyntax)this.Visit(node.ArgumentList)!;
+    var edit = method.Name == "RotateFlip" ? "RotateFlipped" : "MadeTransparent";
+    this.Record(node, method.Name, $"An image never changes: {method.Name} assigns the edited copy {edit} makes; dispose the old one where the code owns it.");
+    _imports.Add(WinFormsMapping.CompatNamespace);
+    this.UsesCompat = true;
+    return ParseExpression($"{receiver} = {receiver}.{edit}{arguments.WithoutTrivia()}").WithTriviaFrom(node);
+
+    // Only a plain chain of names: the receiver is read and written once each, so it must have no side effects.
+    bool IsAssignable(ExpressionSyntax expression) => IsChain(expression) && model.GetSymbolInfo(expression).Symbol switch {
+      ILocalSymbol or IParameterSymbol { RefKind: RefKind.None } => true,
+      IFieldSymbol { IsReadOnly: false, IsConst: false } => true,
+      IPropertySymbol { SetMethod: not null } => true,
+      _ => false,
+    };
+
+    static bool IsChain(ExpressionSyntax expression) => expression switch {
+      IdentifierNameSyntax => true,
+      MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax } => true,
+      MemberAccessExpressionSyntax { Expression: var inner } => IsChain(inner),
+      _ => false,
+    };
+  }
+
   /// <summary>A control's <c>CreateGraphics()</c> as the package's Graphics around the toolkit's <c>ControlGraphics</c>, which it disposes with itself.</summary>
   private ExpressionSyntax? CreatedGraphics(InvocationExpressionSyntax node) {
     if (!_drawing || node.ArgumentList.Arguments.Count != 0 || !IsCreateGraphics(model.GetSymbolInfo(node).Symbol))

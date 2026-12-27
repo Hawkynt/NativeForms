@@ -34,6 +34,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - `Image.Save` as PNG, BMP (alpha kept) or an icon, encoded in-house, with GDI+'s `ImageFormat`.
 - `BufferedGraphics` for code that buffers a frame by hand: an off-screen bitmap rendered onto the surface.
 - `SystemFonts`: every role is the theme's user interface font.
+- GDI+'s image edits as copies: `RotateFlip` and `MakeTransparent` (assigned by the importer), `Clone(rectangle, format)` and `GetThumbnailImage`.
 - `Graphics.FromHwnd`: a control's surface by its handle, or an off-screen one that measures text for any other handle.
 - Visual styles (`Hawkynt.NativeForms.WinForms.Drawing.VisualStyles`): WinForms' `VisualStyleElement` catalogue and a `VisualStyleRenderer` that draws each element through the toolkit's theme parts and colours, with text, fonts, sizes and margins from the theme, so owner-drawn buttons, fields, tabs and task-dialog panels look native on every backend.
 - Control renderers (`ButtonRenderer`, `CheckBoxRenderer`, `RadioButtonRenderer`, `GroupBoxRenderer`, `TextBoxRenderer`, `ComboBoxRenderer`, `ProgressBarRenderer`, `ScrollBarRenderer`, `TabRenderer`, `TrackBarRenderer`) that draw each part through the toolkit's theme parts, with captions and focus cues in the theme's colours.

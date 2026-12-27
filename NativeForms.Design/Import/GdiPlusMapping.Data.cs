@@ -526,6 +526,10 @@ public sealed partial class GdiPlusMapping {
     new("System.Drawing.Imaging.ColorMatrixFlag", "Hawkynt.NativeForms.WinForms.Drawing.ColorMatrixFlag", "images") {
       AllMembers = true,
     },
+    new("System.Drawing.RotateFlipType", "Hawkynt.NativeForms.WinForms.Drawing.RotateFlipType", "images") {
+      Note = "GDI+'s values; image.RotateFlip(type) becomes image = image.RotateFlipped(type), as a NativeForms image never changes.",
+      AllMembers = true,
+    },
     new("System.Drawing.Imaging.PixelFormat", "Hawkynt.NativeForms.WinForms.Drawing.PixelFormat", "images") {
       Note = "GDI+'s values; every NativeForms image is 32-bit ARGB, and LockBits converts to and from 24-bit and 32-bit RGB.",
       AllMembers = true,
@@ -688,6 +692,8 @@ public sealed partial class GdiPlusMapping {
         Ok("IsCanonicalPixelFormat", "images"),
         Ok("IsExtendedPixelFormat", "images"),
         Ok("RawFormat", "images"),
+        Ok("GetThumbnailImage", "images"),
+        Ok("GetBounds", "images"),
         Ok("Save", "images"),
         No("FromHbitmap", "images", Win32Handles),
       ],
@@ -700,6 +706,8 @@ public sealed partial class GdiPlusMapping {
         Ok("SetPixel", "images"),
         Ok("LockBits", "images"),
         Ok("UnlockBits", "images"),
+        Ok("Clone", "images"),
+        Ok("SetResolution", "images"),
         No("GetHbitmap", "images", Win32Handles),
         No("GetHicon", "images", Win32Handles),
         No("FromHicon", "images", Win32Handles),

@@ -367,6 +367,75 @@ internal sealed class WinFormsDrawingConversionTests {
     """;
 
   [Test]
+  public void Given_InPlaceImageEdits_Then_TheyAssignTheEditedCopyAndBuild() {
+    const string edits = """
+      using System.Drawing;
+      using System.Drawing.Imaging;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        private Bitmap picture;
+        public Image Picture { get; set; }
+        public Image Turn(Image image) {
+          image.RotateFlip(RotateFlipType.Rotate90FlipNone);
+          Picture.RotateFlip(RotateFlipType.RotateNoneFlipY);
+          return image;
+        }
+        public void Mirror() => Picture.RotateFlip(RotateFlipType.RotateNoneFlipX);
+        public Bitmap Key(Bitmap bitmap) {
+          bitmap.MakeTransparent(Color.Magenta);
+          this.picture = bitmap;
+          this.picture.MakeTransparent();
+          var part = bitmap.Clone(new Rectangle(0, 0, 1, 1), PixelFormat.Format32bppArgb);
+          part.SetResolution(96, 96);
+          return (Bitmap)part.GetThumbnailImage(1, 1, null, System.IntPtr.Zero);
+        }
+      }
+      """;
+    var result = Convert(edits, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    object? turned;
+    try {
+      form.GetType().GetProperty("Picture")!.SetValue(form, new LoopImage(1, 2, [1, 2]));
+      turned = form.GetType().GetMethod("Turn")!.Invoke(form, [new LoopImage(1, 2, [1, 2])]);
+    } finally {
+      BackendRegistry.Clear();
+    }
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("image = image.RotateFlipped("), code);
+      Assert.That(code, Does.Contain("Picture = Picture.RotateFlipped(RotateFlipType.RotateNoneFlipY)").Or.Contain("Picture = Picture.RotateFlipped(global::Hawkynt.NativeForms.WinForms.Drawing.RotateFlipType.RotateNoneFlipY)"), code);
+      Assert.That(code, Does.Contain("=> Picture = Picture.RotateFlipped("), code);
+      Assert.That(code, Does.Contain("bitmap = bitmap.MadeTransparent("), code);
+      Assert.That(code, Does.Contain("this.picture = this.picture.MadeTransparent()"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(((LoopImage)turned!).Pixels, Is.EqualTo(new[] { 2, 1 }), "a quarter turn of a column is a row, read bottom-up");
+      Assert.That(((LoopImage)form.GetType().GetProperty("Picture")!.GetValue(form)!).Pixels, Is.EqualTo(new[] { 2, 1 }), "flipped vertically");
+    });
+  }
+
+  [Test]
+  public void Given_AnInPlaceEditOnAnImageTheCodeCannotAssign_Then_TheMethodIsKept() {
+    const string edits = """
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public Image Make() => null;
+        public void Turn() => Make().RotateFlip(RotateFlipType.Rotate90FlipNone);
+      }
+      """;
+    var result = Convert(edits, designer: null);
+
+    Assert.That(result.Files["Sketch.cs"], Does.Contain("#if WINFORMS_ORIGINAL"));
+  }
+
+  [Test]
   public void Given_SystemFonts_Then_TheyReadTheThemesFontInAndOutsideDrawingCode() {
     const string fonts = """
       using System.Drawing;
