@@ -171,6 +171,11 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
     }
   }
 
+  /// <summary>Which way the items run: <see cref="NativeForms.Orientation.Vertical"/> for a <see cref="ToolStrip"/> laid out in
+  /// a column (<see cref="ToolStrip.IsVertical"/>), else <see cref="NativeForms.Orientation.Horizontal"/>; the menu and status
+  /// bars are always horizontal.</summary>
+  public Orientation Orientation => this is ToolStrip { IsVertical: true } ? Orientation.Vertical : Orientation.Horizontal;
+
   /// <summary>The <see cref="LayoutStyle"/> of a strip nobody set it on.</summary>
   private protected virtual ToolStripLayoutStyle DefaultLayoutStyle => ToolStripLayoutStyle.HorizontalStackWithOverflow;
 

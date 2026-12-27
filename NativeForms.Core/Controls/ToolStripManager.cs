@@ -49,6 +49,106 @@ public static class ToolStripManager {
     };
   }
 
+  /// <summary>
+  /// Whether the strips paint in the platform's current look. Always on in NativeForms, where every renderer takes its
+  /// colours from the theme; turning it off is kept and raises <see cref="RendererChanged"/>, as in Windows Forms, but
+  /// changes no colour. Defaults to <see langword="true"/>.
+  /// </summary>
+  public static bool VisualStylesEnabled {
+    get;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      RendererChanged?.Invoke(null, EventArgs.Empty);
+    }
+  } = true;
+
+  /// <summary>The strip named <paramref name="toolStripName"/> on an open form (its <see cref="Control.Name"/>), or
+  /// <see langword="null"/>; the first one in the order the forms opened and their controls were added.</summary>
+  public static ToolStripBase? FindToolStrip(string toolStripName) {
+    ArgumentNullException.ThrowIfNull(toolStripName);
+    foreach (var form in Form.OpenWindows())
+      if (Find(form, toolStripName) is { } strip)
+        return strip;
+
+    return null;
+
+    static ToolStripBase? Find(Control parent, string name) {
+      foreach (var child in parent.Controls) {
+        if (child is ToolStripBase strip && strip.Name == name)
+          return strip;
+        if (child.HasChildren && Find(child, name) is { } inner)
+          return inner;
+      }
+
+      return null;
+    }
+  }
+
+  /// <summary>Merges <paramref name="sourceToolStrip"/> into the strip <see cref="FindToolStrip"/> finds under
+  /// <paramref name="targetName"/>; <see langword="false"/> when there is none or the merge is not allowed.</summary>
+  public static bool Merge(IToolStrip sourceToolStrip, string targetName) {
+    ArgumentNullException.ThrowIfNull(sourceToolStrip);
+    return FindToolStrip(targetName) is { } target && Merge(sourceToolStrip, target);
+  }
+
+  /// <summary>Undoes every merge into the strip <see cref="FindToolStrip"/> finds under <paramref name="targetName"/>;
+  /// <see langword="false"/> when there is none or nothing was merged.</summary>
+  public static bool RevertMerge(string targetName) => FindToolStrip(targetName) is { } target && RevertMerge(target);
+
+  /// <summary>
+  /// Whether <paramref name="shortcut"/> can be a menu shortcut, by Windows Forms' rule: Delete, Insert and the function
+  /// keys alone, or any other key with Control or Alt (Shift alone is not enough); a modifier key is never one.
+  /// </summary>
+  public static bool IsValidShortcut(Keys shortcut) {
+    var keyCode = shortcut & Keys.KeyCode;
+    var modifiers = shortcut & Keys.Modifiers;
+    if (shortcut == Keys.None)
+      return false;
+    if (keyCode is Keys.Delete or Keys.Insert || keyCode is >= Keys.F1 and <= Keys.F24)
+      return true;
+    if (keyCode == Keys.None || modifiers == Keys.None)
+      return false;
+
+    return keyCode is not (Keys.Menu or Keys.ControlKey or Keys.ShiftKey) && modifiers != Keys.Shift;
+  }
+
+  /// <summary>Whether a menu item on a strip of an open form, or in one of its drop-downs, has
+  /// <paramref name="shortcut"/> as its <see cref="ToolStripMenuItem.ShortcutKeys"/>.</summary>
+  public static bool IsShortcutDefined(Keys shortcut) {
+    if (shortcut == Keys.None)
+      return false;
+
+    foreach (var form in Form.OpenWindows())
+      if (Defines(form, shortcut))
+        return true;
+
+    return false;
+
+    static bool Defines(Control parent, Keys shortcut) {
+      foreach (var child in parent.Controls) {
+        if (child is ToolStripBase strip && InItems(strip.Items, shortcut))
+          return true;
+        if (child.HasChildren && Defines(child, shortcut))
+          return true;
+      }
+
+      return false;
+    }
+
+    static bool InItems(ToolStripItemCollection items, Keys shortcut) {
+      for (var i = 0; i < items.Count; ++i)
+        if (items[i] is ToolStripMenuItem { ShortcutKeys: var keys } menu && (keys == shortcut || (menu.HasDropDownItems && InItems(menu.DropDownItems, shortcut))))
+          return true;
+        else if (items[i] is ToolStripDropDownItem { HasDropDownItems: true } dropDown && InItems(dropDown.DropDownItems, shortcut))
+          return true;
+
+      return false;
+    }
+  }
+
   /// <summary>Raised after <see cref="Renderer"/> changed.</summary>
   public static event EventHandler? RendererChanged;
 
