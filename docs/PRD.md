@@ -1754,6 +1754,10 @@ strategy (may differ per platform; note exceptions inline).
       `AutomaticDelay`, `ReshowDelay`, `UseAnimation` and `Enabled` (WinForms' `Active`) done, styled tips on
       the toolkit surface over native widgets too, all mapped by the import (`ShowAlways` dropped: tips always
       show) (`ToolTipWinFormsTests`); native-widget controls and per-item tips in lists/trees/grids pending
+  - [x] Tips shown from code (#769): the six `Show(text, window, …)` overloads (under the pointer or at the
+        window's centre, or at a point relative to the window; for a duration or until hidden; only while the
+        window's form is active), `Hide(window)`, `RemoveAll`, `StopTimer`, `CanExtend`, on the toolkit surface on
+        every backend (`ToolTipShowTests`, converted unguarded in `WinFormsToolTipShowTests`)
 - [x] `HelpProvider` (#354) — `SetHelpString`/`SetHelpKeyword`/`SetHelpNavigator`/`SetShowHelp`
       (+ `ResetShowHelp`, `CanExtend`) and `HelpNamespace`; F1 raises `Control.HelpRequested` on the
       focused control, bubbling to the parent until a handler takes it, through the form's dialog-key
