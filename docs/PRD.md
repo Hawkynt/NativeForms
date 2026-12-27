@@ -254,6 +254,11 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
   - [x] Follow the OS (#274): `Application.FollowSystemTheme(light, dark)` picks the light or dark resource
         from the desktop theme's background and switches on `ThemeChanged` without a restart; a
         high-contrast desktop always wins; assigning `Theme` stops following
+  - [x] WinForms color mode and default font (#769): `Application.SetColorMode(SystemColorMode)` (`Classic`,
+        `System`, `Dark`) over the desktop following, the desktop's own theme on the mode's side and
+        `DefaultTheme`/`DarkTheme` on the other; `ColorMode`, `SystemColorMode`, `IsDarkModeEnabled`;
+        `SetDefaultFont` for every control without a font of its own, before the first form opens.
+        `ApplicationColorModeTests`, `WinFormsColorModeTests`
   - [x] Per-subtree theme (#201): `Control.ThemeOverride`, ambient like `Font` (nearest wins), for owner-drawn
         paint, native widget colours and unset colour fallbacks; setting it repaints the subtree, a realized
         control moved under one adopts it. `Application.SystemTheme` / `SystemThemeChanged` expose the

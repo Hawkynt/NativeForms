@@ -58,8 +58,9 @@ public static partial class Application {
 
   // ---- Following the desktop's light/dark setting -------------------------------------------------
 
-  private static Func<ITheme, ITheme>? _followLight;
-  private static Func<ITheme, ITheme>? _followDark;
+  // A follower may answer null: the desktop's own theme for that side (SetColorMode).
+  private static Func<ITheme, ITheme?>? _followLight;
+  private static Func<ITheme, ITheme?>? _followDark;
   private static IPlatformBackend? _followBackend;
 
   /// <summary>
@@ -91,7 +92,7 @@ public static partial class Application {
     FollowSystemTheme(_ => light, _ => dark);
   }
 
-  private static void FollowSystemTheme(Func<ITheme, ITheme> light, Func<ITheme, ITheme> dark) {
+  private static void FollowSystemTheme(Func<ITheme, ITheme?> light, Func<ITheme, ITheme?> dark) {
     StopFollowingSystemTheme();
     _followLight = light;
     _followDark = dark;
