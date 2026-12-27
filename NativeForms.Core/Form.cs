@@ -158,11 +158,12 @@ public partial class Form : Control, IContainerControl {
 
   /// <summary>
   /// The button Enter clicks through the form's dialog-key chain (honoring its
-  /// <see cref="Button.DialogResult"/>), unless the focused control claims Enter for itself — an
+  /// <see cref="IButtonControl.DialogResult"/>): a <see cref="Button"/> or a control of the application's own that
+  /// implements <see cref="IButtonControl"/>, as in Windows Forms. Unless the focused control claims Enter for itself — an
   /// open drop-down, a grid edit. The chain sees keys from owner-drawn surfaces; a focused native
   /// text widget consumes its keys inside the widget, where no preview exists yet.
   /// </summary>
-  public Button? AcceptButton {
+  public IButtonControl? AcceptButton {
     get => field;
     set {
       if (ReferenceEquals(field, value))
@@ -179,7 +180,7 @@ public partial class Form : Control, IContainerControl {
   /// sees keys from owner-drawn surfaces and from native text boxes (through the peer key seam), and
   /// a focused control may claim Escape (to close its own drop-down or cancel its edit) first.
   /// </summary>
-  public Button? CancelButton {
+  public IButtonControl? CancelButton {
     get => field;
     set {
       field = value;
@@ -794,25 +795,26 @@ public partial class Form : Control, IContainerControl {
   /// a focused <see cref="Button"/> is the default while it has the focus, the <see cref="AcceptButton"/> otherwise.
   /// Called whenever the focus moves to another control and when <see cref="AcceptButton"/> changes.
   /// </summary>
-  protected virtual void UpdateDefaultButton() => this.ShowDefaultButton(_activeControl is Button focused && ReferenceEquals(focused.FindForm(), this) ? focused : this.AcceptButton);
+  protected virtual void UpdateDefaultButton() => this.ShowDefaultButton(_activeControl is IButtonControl focused && ReferenceEquals(_activeControl.FindForm(), this) ? focused : this.AcceptButton);
 
   /// <summary>The button the form shows as its default: the focused button or the <see cref="AcceptButton"/>.</summary>
-  private Button? _defaultButton;
+  private IButtonControl? _defaultButton;
 
-  private void ShowDefaultButton(Button? button) {
+  /// <summary>Makes <paramref name="button"/> the default, telling it and the previous one through <see cref="IButtonControl.NotifyDefault"/>.</summary>
+  private void ShowDefaultButton(IButtonControl? button) {
     if (ReferenceEquals(_defaultButton, button))
       return;
 
-    _defaultButton?.SetDefault(false);
+    _defaultButton?.NotifyDefault(false);
     _defaultButton = button;
-    button?.SetDefault(true);
+    button?.NotifyDefault(true);
   }
 
   internal void ActiveControlChanged() => this.UpdateDefaultButton();
 
   /// <summary>Clicks a dialog button when it is present, visible and enabled.</summary>
-  private static bool PerformDialogClick(Button? button) {
-    if (button is not { Visible: true, Enabled: true })
+  private static bool PerformDialogClick(IButtonControl? button) {
+    if (button is null or Control { Visible: false } or Control { Enabled: false })
       return false;
 
     button.PerformClick();

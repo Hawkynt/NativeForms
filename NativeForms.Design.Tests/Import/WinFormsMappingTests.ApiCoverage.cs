@@ -232,6 +232,26 @@ internal sealed partial class WinFormsMappingTests {
     });
   }
 
+  [TestCase("FlatButtonAppearance", "BorderColor")]
+  [TestCase("FlatButtonAppearance", "BorderSize")]
+  [TestCase("FlatButtonAppearance", "CheckedBackColor")]
+  [TestCase("FlatButtonAppearance", "MouseDownBackColor")]
+  [TestCase("FlatButtonAppearance", "MouseOverBackColor")]
+  [TestCase("FlatButtonAppearance", TypeId)]
+  [TestCase("Button", "NotifyDefault(bool)")]
+  [TestCase("ButtonBase", "IsDefault")]
+  [TestCase("ButtonBase", "OnRequestCommandExecute(EventArgs)")]
+  [TestCase("ButtonBase", "ResetFlagsandPaint()")]
+  [TestCase("IButtonControl", TypeId)]
+  [TestCase("IButtonControl", "DialogResult")]
+  [TestCase("IButtonControl", "NotifyDefault(bool)")]
+  [TestCase("IButtonControl", "PerformClick()")]
+  public void Given_AButtonMemberOfTheRemainingGroup_Then_ItIsMapped(string type, string id) {
+    var row = id == TypeId ? Api.Single(t => t.Type == Forms + type).Self : RowOf(Api, Forms + type, id);
+
+    Assert.That(row.Status, Is.EqualTo(Status.Mapped), row.Detail);
+  }
+
   [Test]
   public void Given_TheMembersTheIssueNames_Then_EachHasARowAndNoneIsMissing() {
     // #435 names these: each has a row, and none is missing any more (ProcessCmdKey came with #770).

@@ -121,6 +121,16 @@ public sealed partial class WinFormsMapping {
         ..Same("AutoSizeChanged", "CommandCanExecuteChanged", "CommandChanged", "CommandParameterChanged"),
       ],
     },
+    // The object ButtonBase.FlatAppearance hands out: the compatibility package's view onto the button's Flat… properties.
+    Map("FlatButtonAppearance", "System.Object", CompatNamespace + ".FlatButtonAppearance") with {
+      Properties = [
+        Compat("BorderColor", "Reads and writes the button's FlatBorderColor."),
+        Compat("BorderSize", "Reads and writes the button's FlatBorderSize."),
+        Compat("CheckedBackColor", "Reads and writes the button's FlatCheckedBackColor."),
+        Compat("MouseDownBackColor", "Reads and writes the button's FlatMouseDownBackColor."),
+        Compat("MouseOverBackColor", "Reads and writes the button's FlatMouseOverBackColor."),
+      ],
+    },
     Map("TextBoxBase", "Control", "TextBox") with {
       IsBase = true,
       Properties = [

@@ -24,6 +24,7 @@ public abstract class ButtonBase : OwnerDrawnControl {
   private const byte _LiteralAmpersands = 1;
   private const byte _Pressed = 2;
   private const byte _Hovered = 4;
+  private const byte _Default = 8;
 
   private byte _flags;
   private ButtonState? _state;
@@ -400,10 +401,19 @@ public abstract class ButtonBase : OwnerDrawnControl {
     this.OnCommandCanExecuteChanged(EventArgs.Empty);
   }
 
-  /// <summary>Raises <see cref="Control.Click"/>, then executes <see cref="Command"/> when its guard agrees.</summary>
+  /// <summary>Raises <see cref="Control.Click"/>, then asks for <see cref="Command"/> through <see cref="OnRequestCommandExecute"/>.</summary>
   protected override void OnClick(EventArgs e) {
     base.OnClick(e);
+    this.OnRequestCommandExecute(e);
+  }
 
+  /// <summary>
+  /// Executes <see cref="Command"/> with <see cref="CommandParameter"/> when its guard agrees; a click calls it after
+  /// <see cref="Control.Click"/>, as Windows Forms' <c>ButtonBase.OnRequestCommandExecute</c>. Override it to run the
+  /// command another way, or not at all.
+  /// </summary>
+  /// <param name="e">The click's arguments.</param>
+  protected virtual void OnRequestCommandExecute(EventArgs e) {
     var command = this.Command;
     if (command is not null && command.CanExecute(this.CommandParameter))
       command.Execute(this.CommandParameter);
@@ -544,6 +554,33 @@ public abstract class ButtonBase : OwnerDrawnControl {
   private protected virtual bool ClickNeedsPress => true;
 
   private void SetFlag(byte flag, bool on) => _flags = on ? (byte)(_flags | flag) : (byte)(_flags & ~flag);
+
+  /// <summary>
+  /// Whether the button shows as its form's default button, the one Enter works, as Windows Forms'
+  /// <c>ButtonBase.IsDefault</c>. The form sets it through <see cref="Button.NotifyDefault"/>; setting it repaints the face.
+  /// </summary>
+  protected internal bool IsDefault {
+    get => (_flags & _Default) != 0;
+    set {
+      if (this.IsDefault == value)
+        return;
+
+      this.SetFlag(_Default, value);
+      this.OnIsDefaultChanged();
+    }
+  }
+
+  /// <summary><see cref="IsDefault"/> changed: the painted face draws the emphasis itself.</summary>
+  private protected virtual void OnIsDefaultChanged() => this.Invalidate();
+
+  /// <summary>
+  /// Forgets a press and the pointer over the face and repaints it at rest, as Windows Forms'
+  /// <c>ButtonBase.ResetFlagsandPaint</c>: for a derived button that takes the pointer away itself, as a drop-down does.
+  /// </summary>
+  protected internal void ResetFlagsandPaint() {
+    this.SetFlag(_Pressed | _Hovered, false);
+    this.Invalidate();
+  }
 
   /// <inheritdoc/>
   protected override void OnMouseDown(MouseEventArgs e) {
