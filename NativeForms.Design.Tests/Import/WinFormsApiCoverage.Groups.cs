@@ -95,12 +95,14 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "ToolStripTextBox", "GetFirstCharIndexOfCurrentLine", 766),
     (Forms + "ToolStripTextBox", "GetLineFromCharIndex", 766),
     (Forms + "ToolStripTextBox", "GetPositionFromCharIndex", 766),
+    // The setter forwards to TextBox's, which text editing adds.
+    (Forms + "ToolStripTextBox", "AutoCompleteCustomSource", 766),
   ];
 
   /// <summary>The group that takes a missing row: its member's own group where <see cref="MemberGroups"/> names one, else its type's.</summary>
   internal static Group GroupOf(Row row) {
     var paren = row.Id.IndexOf('(', StringComparison.Ordinal);
-    var member = paren < 0 ? row.Id : row.Id[..paren];
+    var member = paren < 0 ? row.Id : row.Id[..paren].TrimEnd();
     foreach (var (type, name, issue) in MemberGroups)
       if (type == row.Type && name == member)
         return Groups.First(g => g.Issue == issue);
