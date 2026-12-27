@@ -169,12 +169,12 @@ internal sealed class TextTrimTests {
     foreach (var name in names)
       TextTrim.ToWidth(g, name, TestFont, Width);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var frame = 0; frame < 10; ++frame)
+    var allocated = AllocationMeter.Measure(() => {
       foreach (var name in names)
         TextTrim.ToWidth(g, name, TestFont, Width);
+    }, 10, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   [Test]

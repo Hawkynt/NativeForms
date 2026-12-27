@@ -166,13 +166,15 @@ internal sealed class FrameClockTests {
     var timer = RunLoop().Timers.Single();
     timer.FireTick();
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    timer.FireTick();
-    timer.FireTick();
-    var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+    var ticks = 1;
+    var allocated = AllocationMeter.Measure(() => {
+      timer.FireTick();
+      timer.FireTick();
+      ticks += 2; // a step a collection paused runs again
+    }, 1, warmups: 0);
 
     Assert.Multiple(() => {
-      Assert.That(frames, Is.EqualTo(3));
+      Assert.That(frames, Is.EqualTo(ticks));
       Assert.That(allocated, Is.Zero);
     });
   }

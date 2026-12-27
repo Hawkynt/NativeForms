@@ -668,11 +668,11 @@ internal sealed class ControlValidationTests {
   [Test]
   public void A_control_that_never_touches_validation_costs_nothing_for_it() {
     var control = new TextBox();
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    _ = control.CausesValidation;
-    control.CausesValidation = true;
-    var after = GC.GetAllocatedBytesForCurrentThread();
+    var allocated = AllocationMeter.Measure(() => {
+      _ = control.CausesValidation;
+      control.CausesValidation = true;
+    }, 1, warmups: 0);
 
-    Assert.That(after - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 }

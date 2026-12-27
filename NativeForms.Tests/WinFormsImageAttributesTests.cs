@@ -173,9 +173,7 @@ internal sealed class WinFormsImageAttributesTests {
     Paint();
     Paint();
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    Paint();
-    var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+    var allocated = AllocationMeter.Measure(() => Paint(), 1, warmups: 0);
     attributes.SetRemapTable([new G.ColorMap(Color.Red, Color.Lime)]);
 
     Assert.Multiple(() => {

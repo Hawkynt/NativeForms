@@ -1286,10 +1286,8 @@ internal sealed class CodeTextBoxTests {
     for (var i = 0; i < 3; ++i)
       popup.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < 100; ++i)
-      popup.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => popup.RaisePaint(graphics), 100, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 }

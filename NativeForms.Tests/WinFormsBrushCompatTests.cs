@@ -333,9 +333,8 @@ internal sealed class WinFormsBrushCompatTests {
 
     Paint();
     Paint();
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    Paint();
+    var allocated = AllocationMeter.Measure(() => Paint(), 1, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 }

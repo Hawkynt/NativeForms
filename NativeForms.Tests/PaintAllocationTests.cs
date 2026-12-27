@@ -260,11 +260,9 @@ internal sealed class PaintAllocationTests {
     for (var pass = 0; pass < 2; ++pass)
       canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      canvas.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   [Test]
@@ -293,11 +291,9 @@ internal sealed class PaintAllocationTests {
     for (var pass = 0; pass < 2; ++pass)
       popup.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      popup.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => popup.RaisePaint(graphics), _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   [Test]
@@ -501,11 +497,9 @@ internal sealed class PaintAllocationTests {
     for (var pass = 0; pass < 2; ++pass)
       canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      canvas.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero, "the active drag preview paints allocation-free");
+    Assert.That(allocated, Is.Zero, "the active drag preview paints allocation-free");
   }
 
   [Test]
@@ -528,11 +522,9 @@ internal sealed class PaintAllocationTests {
     for (var pass = 0; pass < 2; ++pass)
       canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      canvas.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   // ---- Range controls ----
@@ -933,12 +925,12 @@ internal sealed class PaintAllocationTests {
       foreach (var canvas in canvases)
         canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
+    var allocated = AllocationMeter.Measure(() => {
       foreach (var canvas in canvases)
         canvas.RaisePaint(graphics);
+    }, _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   [Test]
@@ -1135,11 +1127,9 @@ internal sealed class PaintAllocationTests {
     for (var pass = 0; pass < 2; ++pass)
       popup.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < _Frames; ++i)
-      popup.RaisePaint(graphics);
+    var allocated = AllocationMeter.Measure(() => popup.RaisePaint(graphics), _Frames, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   [Test]

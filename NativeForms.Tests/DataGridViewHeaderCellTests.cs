@@ -275,9 +275,7 @@ internal sealed class DataGridViewHeaderCellTests {
     canvas.RaisePaint(graphics);
     canvas.RaisePaint(graphics);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    canvas.RaisePaint(graphics);
-    var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+    var allocated = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), 1, warmups: 0);
 
     Assert.That(allocated, Is.Zero);
   }

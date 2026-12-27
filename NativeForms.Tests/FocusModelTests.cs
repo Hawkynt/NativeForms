@@ -742,10 +742,10 @@ internal sealed class FocusModelTests {
     form.MoveFocus(null, forward: true);
     form.MoveFocus(first, forward: true);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    form.MoveFocus(second, forward: true);
-    form.MoveFocus(first, forward: true);
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var bytes = AllocationMeter.Measure(() => {
+      form.MoveFocus(second, forward: true);
+      form.MoveFocus(first, forward: true);
+    }, 1, warmups: 0);
 
     Assert.That(bytes, Is.Zero, $"{bytes} bytes for two keyboard focus moves");
   }

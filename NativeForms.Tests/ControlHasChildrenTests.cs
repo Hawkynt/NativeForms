@@ -1,3 +1,5 @@
+using Hawkynt.NativeForms.Tests.Fakes;
+
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary><see cref="Control.HasChildren"/> answers without creating the child collection.</summary>
@@ -7,9 +9,8 @@ internal sealed class ControlHasChildrenTests {
   public void Given_AControl_Then_HasChildrenFollowsItsChildrenWithoutAllocating() {
     var panel = new Panel();
     var button = new Button();
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    var empty = button.HasChildren;
-    var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+    var empty = true;
+    var allocated = AllocationMeter.Measure(() => empty = button.HasChildren, 1, warmups: 0);
     panel.Controls.Add(button);
 
     Assert.Multiple(() => {

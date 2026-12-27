@@ -1,5 +1,6 @@
 using Hawkynt.NativeForms;
 using Hawkynt.NativeForms.ComponentModel;
+using Hawkynt.NativeForms.Tests.Fakes;
 
 namespace Hawkynt.NativeForms.Tests;
 
@@ -247,10 +248,10 @@ internal sealed class AllocationBudgetTests {
     for (var i = 0; i < _Count; ++i)
       list.Add(i);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    list.Add(1);
-    list.Add(2);
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var bytes = AllocationMeter.Measure(() => {
+      list.Add(1);
+      list.Add(2);
+    }, 1, warmups: 0);
 
     // The null-conditional in OnListChanged must short-circuit before the event args are
     // constructed, so appends without a subscriber allocate nothing at all.

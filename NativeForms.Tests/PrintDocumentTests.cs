@@ -223,9 +223,7 @@ internal sealed class PrintDocumentTests {
     var target = new NullGraphics();
     page.Render(target, 0.5, 0.5);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    page.Render(target, 0.5, 0.5);
-    var allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+    var allocated = AllocationMeter.Measure(() => page.Render(target, 0.5, 0.5), 1, warmups: 0);
 
     Assert.That(allocated, Is.Zero);
   }

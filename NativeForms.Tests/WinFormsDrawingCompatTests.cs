@@ -315,9 +315,9 @@ internal sealed class WinFormsDrawingCompatTests {
     }
 
     Paint();
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    Paint();
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    var allocated = AllocationMeter.Measure(() => Paint(), 1, warmups: 0);
+
+    Assert.That(allocated, Is.Zero);
   }
 
   private sealed class TestImage(int width, int height) : IImage {

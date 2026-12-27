@@ -72,9 +72,7 @@ internal sealed class DataGridViewVirtualCellsTests {
     recording = false;
     var graphics = new NullGraphics();
     canvas.RaisePaint(graphics); // warm-up
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    canvas.RaisePaint(graphics);
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var bytes = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), 1, warmups: 0);
 
     Assert.Multiple(() => {
       Assert.That(asked, Is.All.GreaterThanOrEqualTo(999_990), "only the rows at the end are asked for");

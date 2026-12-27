@@ -326,21 +326,16 @@ internal sealed class RightToLeftLayoutTests {
     canvas.RaisePaint(surface);
     canvas.RaisePaint(surface);
 
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    for (var i = 0; i < 10; ++i)
-      canvas.RaisePaint(surface);
+    var allocated = AllocationMeter.Measure(() => canvas.RaisePaint(surface), 10, warmups: 0);
 
-    Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.Zero);
+    Assert.That(allocated, Is.Zero);
   }
 
   [Test]
   public void RightToLeftLayout_adds_nothing_to_a_control_that_never_sets_it() {
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    var tree = new TreeView { RightToLeftLayout = false };
-    var cost = GC.GetAllocatedBytesForCurrentThread() - before;
-    var baseline = GC.GetAllocatedBytesForCurrentThread();
-    _ = new TreeView();
-    var plain = GC.GetAllocatedBytesForCurrentThread() - baseline;
+    TreeView tree = null!;
+    var cost = AllocationMeter.Measure(() => tree = new TreeView { RightToLeftLayout = false }, 1, warmups: 0);
+    var plain = AllocationMeter.Measure(() => _ = new TreeView(), 1, warmups: 0);
 
     Assert.Multiple(() => {
       Assert.That(tree.RightToLeftLayout, Is.False);

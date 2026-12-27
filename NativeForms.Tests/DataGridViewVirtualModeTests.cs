@@ -134,9 +134,7 @@ internal sealed class DataGridViewVirtualModeTests {
     var graphics = new NullGraphics();
     canvas.RaisePaint(graphics);
     canvas.RaisePaint(graphics); // warm-up
-    var before = GC.GetAllocatedBytesForCurrentThread();
-    canvas.RaisePaint(graphics);
-    var bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    var bytes = AllocationMeter.Measure(() => canvas.RaisePaint(graphics), 1, warmups: 0);
 
     Assert.That(bytes, Is.Zero, $"{bytes} bytes to repaint the rows RetrieveVirtualRow serves");
   }
