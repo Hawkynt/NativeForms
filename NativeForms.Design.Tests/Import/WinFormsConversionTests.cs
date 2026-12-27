@@ -368,6 +368,48 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_PrintSetupCodeReadingTheirCapabilities_When_Converted_Then_ItCompilesUnguardedAgainstTheToolkit() {
+    // #767: trays, resolutions, units and a printer's capabilities carry over.
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Setup.cs"] = """
+        using System;
+        using System.Drawing;
+        using System.Drawing.Printing;
+        using System.Windows.Forms;
+        namespace Store;
+        public class Setup : Form {
+          private readonly PrintDocument _document = new PrintDocument();
+          public int Choose() {
+            var settings = _document.PrinterSettings;
+            foreach (PrinterResolution resolution in settings.PrinterResolutions)
+              if (resolution.Kind == PrinterResolutionKind.Low)
+                _document.DefaultPageSettings.PrinterResolution = resolution;
+            PrinterSettings.PaperSourceCollection sources = settings.PaperSources;
+            if (sources.Count > 1 && sources[1].Kind == PaperSourceKind.Manual)
+              _document.DefaultPageSettings.PaperSource = sources[1];
+            foreach (PaperSize size in settings.PaperSizes)
+              if (size.Kind == PaperKind.A2)
+                _document.DefaultPageSettings.PaperSize = size;
+            var copies = Math.Min(settings.MaximumCopies, 3);
+            var margin = PrinterUnitConvert.Convert(100, PrinterUnit.Display, PrinterUnit.TenthsOfAMillimeter);
+            return settings.CanDuplex && settings.SupportsColor ? copies + margin : margin;
+          }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["Setup.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("Hawkynt.NativeForms.Printing.PrinterSettings.PaperSourceCollection sources = settings.PaperSources;"));
+      Assert.That(code, Does.Contain("PrinterUnitConvert.Convert(100, PrinterUnit.Display, PrinterUnit.TenthsOfAMillimeter)"));
+      Assert.That(code, Does.Contain("resolution.Kind == PrinterResolutionKind.Low"));
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
+  [Test]
   public void Given_MembersTheToolkitAlreadyHad_When_AFormUsesThem_Then_TheyCarryOverInsteadOfMovingOut() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Entry.Designer.cs"] = """
