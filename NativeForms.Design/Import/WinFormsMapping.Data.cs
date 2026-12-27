@@ -658,7 +658,8 @@ public sealed partial class WinFormsMapping {
     },
     Map("TrackBar", "Control", "TrackBar") with {
       Properties = [
-        ..Same("AutoSize", "LargeChange", "Maximum", "Minimum", "SmallChange", "TickFrequency", "Value"),
+        Plain("AutoSize").DefaultDiffers("true"),
+        ..Same("LargeChange", "Maximum", "Minimum", "SmallChange", "TickFrequency", "Value"),
         Enum("Orientation"),
         Enum("TickStyle"),
         ..Same("RightToLeftLayout"),
@@ -1053,9 +1054,10 @@ public sealed partial class WinFormsMapping {
     Map("PropertyGrid", "ContainerControl", "PropertyGrid") with {
       Properties = [
         ..Same("CanShowVisualStyleGlyphs", "CategoryForeColor", "CategorySplitterColor", "CommandsActiveLinkColor", "CommandsBackColor", "CommandsBorderColor", "CommandsDisabledLinkColor", "CommandsForeColor", "CommandsLinkColor", "CommandsVisibleIfAvailable", "DisabledItemForeColor", "HelpBackColor", "HelpBorderColor", "HelpForeColor", "HelpVisible", "LargeButtons", "LineColor", "SelectedItemWithFocusBackColor", "SelectedItemWithFocusForeColor", "ViewBackColor", "ViewBorderColor", "ViewForeColor"),
-        Convert("PropertySort", WinFormsConversion.Enum, "NativeForms groups by category in the order the rows are added unless sorted; WinForms' default sorts by category and name, and its designer writes nothing for it."),
+        Convert("PropertySort", WinFormsConversion.Enum, "NativeForms groups by category in the order the rows are added unless sorted; WinForms' default sorts by category and name.")
+          .DefaultDiffers(Forms + "PropertySort.CategorizedAlphabetical"),
         SameWith("SelectedObject", "The object describes itself through IGridEditable instead of reflection: the importer marks each class of the project assigned to it [GridEditable] (and partial), so the source generator writes its rows, and reports any other object."),
-        SameWith("ToolbarVisible", "NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it."),
+        SameWith("ToolbarVisible", "NativeForms hides the toolbar unless asked; WinForms shows it by default.").DefaultDiffers("true"),
         Drop("UseCompatibleTextRendering", TextRendering),
         ..NoScrolling("a property grid").Where(static m => m.Source != "Scroll"),
         ..NoContainer("a property grid"),

@@ -2608,8 +2608,7 @@ member's `[DefaultValue]`; [winforms-import.md](winforms-import.md#defaults-writ
 Left as documented differences, not written out: `MonthCalendar.FirstDayOfWeek` (WinForms follows the locale), `PictureBox.ErrorImage`
 and `InitialImage` (WinForms' built-in bitmaps have no toolkit counterpart), theme colours where WinForms reports
 system colours (`TreeView.LineColor`, the calendar and tool tip colours), `RichTextBox.MaxLength` (both
-effectively unlimited), `MaskedTextBox.MaxLength` (the mask sets the length), `RadioButton.TabStop` (WinForms reaches a group through arrow keys, which the toolkit's group does
-not have yet, so every radio button stays a stop), `TableLayoutPanel.ColumnCount`/`RowCount` (the toolkit
+effectively unlimited), `MaskedTextBox.MaxLength` (the mask sets the length), `TableLayoutPanel.ColumnCount`/`RowCount` (the toolkit
 keeps at least one) and `ComboBox.DropDownHeight` (the toolkit sizes the list by `MaxDropDownItems`).
 
 ### Fallbacks and the migration report

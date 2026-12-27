@@ -22,6 +22,13 @@ internal sealed class WinFormsDefaultsTests {
         this.ok = new System.Windows.Forms.Button();
         this.cancel = new System.Windows.Forms.Button();
         this.check = new System.Windows.Forms.CheckBox();
+        this.properties = new System.Windows.Forms.PropertyGrid();
+        this.plainProperties = new System.Windows.Forms.PropertyGrid();
+        this.volume = new System.Windows.Forms.TrackBar();
+        this.fixedVolume = new System.Windows.Forms.TrackBar();
+        this.first = new System.Windows.Forms.RadioButton();
+        this.second = new System.Windows.Forms.RadioButton();
+        this.images = new System.Windows.Forms.ImageList();
         ((System.ComponentModel.ISupportInitialize)(this.grid)).BeginInit();
         this.SuspendLayout();
         //
@@ -57,6 +64,22 @@ internal sealed class WinFormsDefaultsTests {
         this.Controls.Add(this.text);
         this.Controls.Add(this.fixedCombo);
         this.Controls.Add(this.combo);
+        this.properties.Name = "properties";
+        this.plainProperties.Name = "plainProperties";
+        this.plainProperties.PropertySort = System.Windows.Forms.PropertySort.NoSort;
+        this.plainProperties.ToolbarVisible = false;
+        this.volume.Name = "volume";
+        this.fixedVolume.AutoSize = false;
+        this.fixedVolume.Name = "fixedVolume";
+        this.first.Name = "first";
+        this.second.Name = "second";
+        this.images.ImageSize = new System.Drawing.Size(16, 16);
+        this.Controls.Add(this.properties);
+        this.Controls.Add(this.plainProperties);
+        this.Controls.Add(this.volume);
+        this.Controls.Add(this.fixedVolume);
+        this.Controls.Add(this.first);
+        this.Controls.Add(this.second);
         this.Controls.Add(this.grid);
         this.Controls.Add(this.tree);
         this.Controls.Add(this.list);
@@ -79,6 +102,13 @@ internal sealed class WinFormsDefaultsTests {
       private System.Windows.Forms.Button ok;
       private System.Windows.Forms.Button cancel;
       private System.Windows.Forms.CheckBox check;
+      private System.Windows.Forms.PropertyGrid properties;
+      private System.Windows.Forms.PropertyGrid plainProperties;
+      private System.Windows.Forms.TrackBar volume;
+      private System.Windows.Forms.TrackBar fixedVolume;
+      private System.Windows.Forms.RadioButton first;
+      private System.Windows.Forms.RadioButton second;
+      private System.Windows.Forms.ImageList images;
     }
     """;
 
@@ -110,6 +140,14 @@ internal sealed class WinFormsDefaultsTests {
   [TestCase("ok", "TextImageRelation", "this.ok.TextImageRelation = global::Hawkynt.NativeForms.Drawing.TextImageRelation.Overlay;")]
   [TestCase("cancel", "TextImageRelation", null)]
   [TestCase("check", "TextImageRelation", "this.check.TextImageRelation = global::Hawkynt.NativeForms.Drawing.TextImageRelation.Overlay;")]
+  [TestCase("properties", "ToolbarVisible", "this.properties.ToolbarVisible = true;")]
+  [TestCase("properties", "PropertySort", "this.properties.PropertySort = global::Hawkynt.NativeForms.PropertySort.CategorizedAlphabetical;")]
+  [TestCase("plainProperties", "ToolbarVisible", "this.plainProperties.ToolbarVisible = false;")]
+  [TestCase("plainProperties", "PropertySort", "this.plainProperties.PropertySort = global::Hawkynt.NativeForms.PropertySort.NoSort;")]
+  [TestCase("volume", "AutoSize", "this.volume.AutoSize = true;")]
+  [TestCase("fixedVolume", "AutoSize", "this.fixedVolume.AutoSize = false;")]
+  [TestCase("first", "TabStop", null)]
+  [TestCase("images", "TransparentColor", null)]
   public void Given_AControl_Then_EachMemberItLeavesUnsetGetsWinFormsDefault(string field, string member, string? expected) {
     var designer = Convert().Files["Shop.Designer.cs"];
     var written = designer.Split('\n').Select(l => l.Trim()).Where(l => l.StartsWith($"this.{field}.{member} = ", StringComparison.Ordinal)).ToList();
@@ -182,7 +220,22 @@ internal sealed class WinFormsDefaultsTests {
       Assert.That(WinFormsTierTests.Field<TabControl>(shop, "tabs").ItemPadding, Is.EqualTo(new System.Drawing.Point(6, 3)));
       Assert.That(WinFormsTierTests.Field<Button>(shop, "ok").TextImageRelation, Is.EqualTo(TextImageRelation.Overlay));
       Assert.That(WinFormsTierTests.Field<Button>(shop, "cancel").TextImageRelation, Is.EqualTo(new Button().TextImageRelation));
+      Assert.That(WinFormsTierTests.Field<PropertyGrid>(shop, "properties").ToolbarVisible, Is.True);
+      Assert.That(WinFormsTierTests.Field<PropertyGrid>(shop, "properties").PropertySort, Is.EqualTo(PropertySort.CategorizedAlphabetical));
+      Assert.That(WinFormsTierTests.Field<TrackBar>(shop, "volume").AutoSize, Is.True);
+      Assert.That(WinFormsTierTests.Field<ImageList>(shop, "images").TransparentColor, Is.EqualTo(System.Drawing.Color.Transparent), "what a new WinForms image list has too; only its designer's reset is LightGray");
     });
+  }
+
+  [Test]
+  public void Given_AnImportedRadioButtonWithoutTabStop_Then_ItStaysOutOfTheTabOrderUntilChecked() {
+    var shop = WinFormsTierTests.Run(Convert().Files);
+    var first = WinFormsTierTests.Field<RadioButton>(shop, "first");
+    var second = WinFormsTierTests.Field<RadioButton>(shop, "second");
+
+    Assert.That((first.TabStop, second.TabStop), Is.EqualTo((false, false)));
+    second.Checked = true;
+    Assert.That((first.TabStop, second.TabStop), Is.EqualTo((false, true)));
   }
 
   [Test]

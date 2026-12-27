@@ -4638,7 +4638,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry
       (`ToolStrip`/`MenuStrip`/`StatusStrip.Dock`, `ListView.View`/`FullRowSelect`/`HideSelection`, `TreeView.FullRowSelect`,
       `DataGridView.MultiSelect`, `ComboBox.DropDownStyle`, `ComboBox.AutoCompleteSource` with a mode,
-      `TextBox.MaxLength`, `TabControl.Padding`, `ButtonBase.TextImageRelation` with an image; the form's own
+      `TextBox.MaxLength`, `TabControl.Padding`, `ButtonBase.TextImageRelation` with an image,
+      `PropertyGrid.ToolbarVisible`/`PropertySort` and `TrackBar.AutoSize` (#575); the form's own
       `StartPosition` when it derives from `Form` directly, #770). The mapping test
       checks each row is mapped, compiles as WinForms code and matches `[DefaultValue]`; the converted form
       compiles, runs with WinForms' values and reopens in the designer with them set (`WinFormsDefaultsTests`);
