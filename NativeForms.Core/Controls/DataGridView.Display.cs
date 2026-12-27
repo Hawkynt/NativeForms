@@ -244,10 +244,10 @@ public partial class DataGridView {
       this.EnsureDisplayMap();
       foreach (var index in _displayMap!)
         if (_columns[index].Frozen)
-          return new(this, index, row);
+          return DataGridViewCell.For(this, index, row);
 
       var column = this.FirstDisplayedScrollingColumnIndex;
-      return column < 0 ? null : new(this, column, row);
+      return column < 0 ? null : DataGridViewCell.For(this, column, row);
     }
     set {
       if (value is null)

@@ -1577,7 +1577,7 @@ public partial class DataGridView : OwnerDrawnControl {
     var value = this.CellValue(column, item);
     if (column.ItemValueSelector is not null && column.Kind is DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown or DataGridViewColumnKind.ListBox) {
       // The cell holds a member of a choice: it shows that choice's text, as WinForms' DisplayMember.
-      var choices = column.Choices(item);
+      var choices = this.ChoicesFor(column, item);
       for (var i = 0; i < choices.Count; ++i)
         if (Equals(column.ChoiceValue(choices[i]), value))
           return ChoiceDisplayText(column, choices[i]);
@@ -3578,6 +3578,9 @@ public partial class DataGridView : OwnerDrawnControl {
     var item = this.GetRowItem(rowIndex);
     if (this.IsCellReadOnly(item, column) || !IsCellEditable(column))
       return false;
+    // A column whose choices are its cells' own edits only the cells that have some.
+    if (column is { Kind: DataGridViewColumnKind.ComboBox, HasCellChoices: true, HasChoices: false } && this.ChoicesFor(column, item).Count == 0)
+      return false;
 
     if (this.MergedTextOf(item) is not null || this.IsRowHidden(item))
       return false;
@@ -3657,7 +3660,7 @@ public partial class DataGridView : OwnerDrawnControl {
         }
 
       case DataGridViewColumnKind.DomainUpDown: {
-          var choices = column.Choices(item);
+          var choices = this.ChoicesFor(column, item);
           _editChoices = choices;
           var editor = new DomainUpDown { Bounds = cellBounds, TabStop = false };
           var current = this.CellValue(column, item);
@@ -3841,7 +3844,7 @@ public partial class DataGridView : OwnerDrawnControl {
     DataGridViewColumnKind.Text or DataGridViewColumnKind.MaskedText
         => column.TextSetter is not null || column.IsUnbound || (column.ValueType is not null && column.ValueSetter is not null),
     // An unbound column stores the pick in its row's cells, or hands it to CellValuePushed in virtual mode.
-    DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown => column.HasChoices && (column.ValueSetter is not null || column.IsUnbound),
+    DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown => (column.HasChoices || column.HasCellChoices) && (column.ValueSetter is not null || column.IsUnbound),
     DataGridViewColumnKind.ListBox => column.HasChoices && column.SelectionMode switch {
       global::Hawkynt.NativeForms.SelectionMode.None => false,
       global::Hawkynt.NativeForms.SelectionMode.One => column.ValueSetter is not null,
@@ -4304,7 +4307,7 @@ public partial class DataGridView : OwnerDrawnControl {
   private void OpenComboPopup(IPlatformBackend backend, DataGridViewColumn column, object? item, Rectangle cellBounds) {
     if (_pipeline is { } pipeline)
       pipeline.ComboTyped = null;
-    var choices = column.Choices(item);
+    var choices = this.ChoicesFor(column, item);
     _editChoices = choices;
     _editPopupRows = Math.Max(1, Math.Min(choices.Count, column.MaxDropDownItems));
     _editPopupSize = new Size(Math.Max(cellBounds.Width, column.DropDownWidth), _editPopupRows * this.Theme.RowHeight);
@@ -4333,7 +4336,7 @@ public partial class DataGridView : OwnerDrawnControl {
   /// view.
   /// </summary>
   private void OpenListPopup(IPlatformBackend backend, DataGridViewColumn column, object? item, Rectangle cellBounds) {
-    var choices = column.Choices(item);
+    var choices = this.ChoicesFor(column, item);
     _editChoices = choices;
     _editPopupRows = Math.Max(1, Math.Min(choices.Count, _MaxListPopupRows));
     _editPopupSize = new Size(cellBounds.Width, _editPopupRows * this.Theme.RowHeight);
@@ -4894,7 +4897,7 @@ public partial class DataGridView : OwnerDrawnControl {
           if (!column.HasChoices || column.CheckedItemsSetter is not { } setter)
             return false;
 
-          var choices = column.Choices(item);
+          var choices = this.ChoicesFor(column, item);
           var pieces = text.Split(',');
           var states = new bool[choices.Count];
           for (var p = 0; p < pieces.Length; ++p) {
@@ -4937,10 +4940,10 @@ public partial class DataGridView : OwnerDrawnControl {
         }
 
       case DataGridViewColumnKind.ComboBox or DataGridViewColumnKind.DomainUpDown or DataGridViewColumnKind.ListBox: {
-          if (!column.HasChoices || (column.ValueSetter is null && !column.IsUnbound))
+          if (!(column.HasChoices || column.HasCellChoices) || (column.ValueSetter is null && !column.IsUnbound))
             return false;
 
-          var choices = column.Choices(item);
+          var choices = this.ChoicesFor(column, item);
           for (var i = 0; i < choices.Count; ++i) {
             if (!string.Equals(ChoiceDisplayText(column, choices[i]), text, StringComparison.Ordinal))
               continue;

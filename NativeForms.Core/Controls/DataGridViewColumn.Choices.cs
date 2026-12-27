@@ -189,6 +189,9 @@ public sealed partial class DataGridViewColumn {
   }
 
   /// <summary>Whether the column offers choices: an <see cref="ItemsSelector"/>, a <see cref="DataSource"/> or <see cref="Items"/>.</summary>
+  /// <summary>Whether a cell of the column was given choices of its own (<see cref="DataGridViewComboBoxCell.Items"/>).</summary>
+  internal bool HasCellChoices { get; set; }
+
   internal bool HasChoices => this.ItemsSelector is not null || _choiceSource is { } source && (source.Choices is not null || source.Items is { Count: > 0 });
 
   /// <summary>The choices a cell of <paramref name="item"/> offers.</summary>

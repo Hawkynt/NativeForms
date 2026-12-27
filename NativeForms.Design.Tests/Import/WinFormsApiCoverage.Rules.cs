@@ -143,9 +143,17 @@ internal static partial class WinFormsApiCoverage {
     return false;
   }
 
+  private const string CellKindSettings = "a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them";
+
+  /// <summary>The WinForms cell classes NativeForms hands out as views by the column's kind (#715).</summary>
+  private static bool IsKindCell(string name) => name is Forms + "DataGridViewTextBoxCell" or Forms + "DataGridViewCheckBoxCell"
+      or Forms + "DataGridViewComboBoxCell" or Forms + "DataGridViewButtonCell" or Forms + "DataGridViewLinkCell" or Forms + "DataGridViewImageCell";
+
   /// <summary>Why one member is out of scope, or <see langword="null"/>.</summary>
   private static string? OutOfScope(INamedTypeSymbol type, ISymbol member, string id) {
     var name = WinFormsApiUses.Key(type);
+    if (IsKindCell(name) && member is IPropertySymbol && id.EndsWith("(set)", StringComparison.Ordinal))
+      return CellKindSettings;
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor, Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] }
         || member is IMethodSymbol { Name: "GetObjectData" or "Serialize" or "Deserialize", Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] })
       return Serialization;

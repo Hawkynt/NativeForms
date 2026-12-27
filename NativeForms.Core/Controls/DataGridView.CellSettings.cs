@@ -1,3 +1,5 @@
+using Hawkynt.NativeForms.ComponentModel;
+
 namespace Hawkynt.NativeForms;
 
 // A cell's own settings (#715), as its DataGridViewCell view reads and writes them: kept with the row item and the column,
@@ -12,6 +14,7 @@ public partial class DataGridView {
     public string? ErrorText;
     public string? ToolTipText;
     public bool ReadOnly;
+    public ObservableList<object?>? Items;
   }
 
   private static readonly object _cellStyleChangedEvent = new();
@@ -120,6 +123,28 @@ public partial class DataGridView {
     this.RaiseCellSettingEvent(_cellStyleChangedEvent, columnIndex, rowIndex);
   }
 
+  /// <summary>A combo box cell's own choices, made (and watched) on first use.</summary>
+  internal ObservableList<object?> GetCellViewItems(int columnIndex, int rowIndex) {
+    var extras = this.CellExtrasAt(columnIndex, rowIndex);
+    if (extras.Items is { } items)
+      return items;
+
+    items = extras.Items = new();
+    items.ListChanged += this.OnCellItemsChanged;
+    _columns[columnIndex].HasCellChoices = true;
+    return items;
+  }
+
+  /// <summary>A cell's choices changed: what its value shows may have.</summary>
+  private void OnCellItemsChanged(object? sender, ListChangedEventArgs e) {
+    this.InvalidateDisplayText();
+    this.Invalidate();
+  }
+
+  /// <summary>The choices a cell offers: its own while it has any, else its column's.</summary>
+  private IReadOnlyList<object?> ChoicesFor(DataGridViewColumn column, object? item)
+      => column.HasCellChoices && this.CellExtrasOrNull(column, item)?.Items is { Count: > 0 } own ? own : column.Choices(item);
+
   internal object? GetCellViewTag(int columnIndex, int rowIndex) => this.CellExtrasOrNull(columnIndex, rowIndex)?.Tag;
 
   internal void SetCellViewTag(int columnIndex, int rowIndex, object? tag) {
@@ -172,7 +197,7 @@ public partial class DataGridView {
     this.CellExtrasAt(columnIndex, rowIndex).ReadOnly = readOnly;
     this.Invalidate();
     if (this.GetHandler(_cellStateChangedEvent) is EventHandler<DataGridViewCellStateChangedEventArgs> handler)
-      handler(this, new(new(this, columnIndex, rowIndex), DataGridViewElementStates.ReadOnly));
+      handler(this, new(DataGridViewCell.For(this, columnIndex, rowIndex), DataGridViewElementStates.ReadOnly));
   }
 
   internal ContextMenuStrip? GetRowViewContextMenuStrip(int rowIndex) => this.RowExtrasOrNull(rowIndex)?.ContextMenuStrip;

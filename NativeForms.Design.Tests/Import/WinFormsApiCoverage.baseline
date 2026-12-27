@@ -2437,6 +2437,7 @@ member System.Windows.Forms.DataGridViewBand.Selected: missing
 member System.Windows.Forms.DataGridViewButtonCell..ctor(): missing
 member System.Windows.Forms.DataGridViewButtonCell.DataGridViewButtonCellAccessibleObject..ctor(DataGridViewCell): missing
 member System.Windows.Forms.DataGridViewButtonCell.FlatStyle: missing
+member System.Windows.Forms.DataGridViewButtonCell.UseColumnTextForButtonValue (set): out of scope
 member System.Windows.Forms.DataGridViewButtonCell.UseColumnTextForButtonValue: missing
 member System.Windows.Forms.DataGridViewCell..ctor(): missing
 member System.Windows.Forms.DataGridViewCell.AccessibilityObject: missing
@@ -2562,12 +2563,16 @@ member System.Windows.Forms.DataGridViewCheckBoxCell..ctor(bool): missing
 member System.Windows.Forms.DataGridViewCheckBoxCell.DataGridViewCheckBoxCellAccessibleObject..ctor(DataGridViewCell): missing
 member System.Windows.Forms.DataGridViewCheckBoxCell.EditingCellFormattedValue: missing
 member System.Windows.Forms.DataGridViewCheckBoxCell.EditingCellValueChanged: missing
+member System.Windows.Forms.DataGridViewCheckBoxCell.FalseValue (set): out of scope
 member System.Windows.Forms.DataGridViewCheckBoxCell.FalseValue: missing
 member System.Windows.Forms.DataGridViewCheckBoxCell.FlatStyle: missing
 member System.Windows.Forms.DataGridViewCheckBoxCell.GetEditingCellFormattedValue(DataGridViewDataErrorContexts): missing
+member System.Windows.Forms.DataGridViewCheckBoxCell.IndeterminateValue (set): out of scope
 member System.Windows.Forms.DataGridViewCheckBoxCell.IndeterminateValue: missing
 member System.Windows.Forms.DataGridViewCheckBoxCell.PrepareEditingCellForEdit(bool): missing
+member System.Windows.Forms.DataGridViewCheckBoxCell.ThreeState (set): out of scope
 member System.Windows.Forms.DataGridViewCheckBoxCell.ThreeState: missing
+member System.Windows.Forms.DataGridViewCheckBoxCell.TrueValue (set): out of scope
 member System.Windows.Forms.DataGridViewCheckBoxCell.TrueValue: missing
 member System.Windows.Forms.DataGridViewColumn.CellType: missing
 member System.Windows.Forms.DataGridViewColumn.Disposed: missing
@@ -2594,17 +2599,26 @@ member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute.Yes: mi
 member System.Windows.Forms.DataGridViewColumnDividerDoubleClickEventArgs..ctor(int, HandledMouseEventArgs): missing
 member System.Windows.Forms.DataGridViewColumnHeaderCell.DataGridViewColumnHeaderCellAccessibleObject..ctor(DataGridViewColumnHeaderCell): missing
 member System.Windows.Forms.DataGridViewComboBoxCell..ctor(): missing
+member System.Windows.Forms.DataGridViewComboBoxCell.AutoComplete (set): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.AutoComplete: missing
 member System.Windows.Forms.DataGridViewComboBoxCell.DataGridViewComboBoxCellAccessibleObject..ctor(DataGridViewCell): missing
+member System.Windows.Forms.DataGridViewComboBoxCell.DataSource (set): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.DataSource: missing
+member System.Windows.Forms.DataGridViewComboBoxCell.DisplayMember (set): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.DisplayMember: missing
+member System.Windows.Forms.DataGridViewComboBoxCell.DisplayStyle (set): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.DisplayStyle: missing
+member System.Windows.Forms.DataGridViewComboBoxCell.DisplayStyleForCurrentCellOnly (set): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.DisplayStyleForCurrentCellOnly: missing
+member System.Windows.Forms.DataGridViewComboBoxCell.DropDownWidth (set): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.DropDownWidth: missing
 member System.Windows.Forms.DataGridViewComboBoxCell.FlatStyle: missing
 member System.Windows.Forms.DataGridViewComboBoxCell.Items: missing
+member System.Windows.Forms.DataGridViewComboBoxCell.MaxDropDownItems (set): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.MaxDropDownItems: missing
+member System.Windows.Forms.DataGridViewComboBoxCell.Sorted (set): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.Sorted: missing
+member System.Windows.Forms.DataGridViewComboBoxCell.ValueMember (set): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.ValueMember: missing
 member System.Windows.Forms.DataGridViewContentAlignment.NotSet: missing
 member System.Windows.Forms.DataGridViewEditingControlShowingEventArgs.CellStyle (set): missing
@@ -2621,7 +2635,9 @@ member System.Windows.Forms.DataGridViewHeaderCell.ButtonState: missing
 member System.Windows.Forms.DataGridViewImageCell..ctor(): missing
 member System.Windows.Forms.DataGridViewImageCell..ctor(bool): missing
 member System.Windows.Forms.DataGridViewImageCell.DataGridViewImageCellAccessibleObject..ctor(DataGridViewCell): missing
+member System.Windows.Forms.DataGridViewImageCell.Description (set): out of scope
 member System.Windows.Forms.DataGridViewImageCell.Description: missing
+member System.Windows.Forms.DataGridViewImageCell.ImageLayout (set): out of scope
 member System.Windows.Forms.DataGridViewImageCell.ImageLayout: missing
 member System.Windows.Forms.DataGridViewImageCell.ValueIsIcon: missing
 member System.Windows.Forms.DataGridViewLinkCell..ctor(): missing
@@ -2631,6 +2647,7 @@ member System.Windows.Forms.DataGridViewLinkCell.LinkBehavior: missing
 member System.Windows.Forms.DataGridViewLinkCell.LinkColor: missing
 member System.Windows.Forms.DataGridViewLinkCell.LinkVisited: missing
 member System.Windows.Forms.DataGridViewLinkCell.TrackVisitedState: missing
+member System.Windows.Forms.DataGridViewLinkCell.UseColumnTextForLinkValue (set): out of scope
 member System.Windows.Forms.DataGridViewLinkCell.UseColumnTextForLinkValue: missing
 member System.Windows.Forms.DataGridViewLinkCell.VisitedLinkColor: missing
 member System.Windows.Forms.DataGridViewRow..ctor(): missing
@@ -2689,6 +2706,7 @@ member System.Windows.Forms.DataGridViewSelectedRowCollection.Clear(): missing
 member System.Windows.Forms.DataGridViewSelectedRowCollection.Insert(int, DataGridViewRow): missing
 member System.Windows.Forms.DataGridViewTextBoxCell..ctor(): missing
 member System.Windows.Forms.DataGridViewTextBoxCell.DataGridViewTextBoxCellAccessibleObject..ctor(DataGridViewCell): missing
+member System.Windows.Forms.DataGridViewTextBoxCell.MaxInputLength (set): out of scope
 member System.Windows.Forms.DataGridViewTextBoxCell.MaxInputLength: missing
 member System.Windows.Forms.DataGridViewTopLeftHeaderCell..ctor(): missing
 member System.Windows.Forms.DataGridViewTopLeftHeaderCell.DataGridViewTopLeftHeaderCellAccessibleObject..ctor(DataGridViewTopLeftHeaderCell): missing

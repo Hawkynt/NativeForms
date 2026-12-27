@@ -23,7 +23,7 @@ public sealed class DataGridViewSelectedCellCollection : IReadOnlyList<DataGridV
   public DataGridViewCell this[int index] {
     get {
       var key = _keys[index];
-      return new(_grid, (int)(uint)key, (int)(key >> 32));
+      return DataGridViewCell.For(_grid, (int)(uint)key, (int)(key >> 32));
     }
   }
 

@@ -50,10 +50,10 @@ public partial class DataGridView {
     if (this.GetHandler(_cellStateChangedEvent) is EventHandler<DataGridViewCellStateChangedEventArgs> handler && state.ReportedCells is { } reportedCells) {
       foreach (var key in reportedCells)
         if (Array.IndexOf(cells, key) < 0 && CellOf(key) is var (column, row) && row < count && column < _columns.Count)
-          handler(this, new(new(this, column, row), DataGridViewElementStates.Selected));
+          handler(this, new(DataGridViewCell.For(this, column, row), DataGridViewElementStates.Selected));
       foreach (var key in cells)
         if (Array.IndexOf(reportedCells, key) < 0 && CellOf(key) is var (column, row))
-          handler(this, new(new(this, column, row), DataGridViewElementStates.Selected));
+          handler(this, new(DataGridViewCell.For(this, column, row), DataGridViewElementStates.Selected));
     }
 
     (state.ReportedRows, state.ReportedColumns, state.ReportedCells) = (rows, columns, cells);

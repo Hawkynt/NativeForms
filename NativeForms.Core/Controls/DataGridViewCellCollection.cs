@@ -17,7 +17,7 @@ public sealed class DataGridViewCellCollection : IReadOnlyList<DataGridViewCell>
     get {
       ArgumentOutOfRangeException.ThrowIfNegative(index);
       ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, this.Count);
-      return new(_row.DataGridView, index, _row.Index);
+      return DataGridViewCell.For(_row.DataGridView, index, _row.Index);
     }
   }
 
@@ -29,7 +29,7 @@ public sealed class DataGridViewCellCollection : IReadOnlyList<DataGridViewCell>
       var columns = _row.DataGridView.Columns;
       for (var i = 0; i < columns.Count; ++i)
         if (string.Equals(columns[i].Name, columnName, StringComparison.OrdinalIgnoreCase))
-          return new(_row.DataGridView, i, _row.Index);
+          return DataGridViewCell.For(_row.DataGridView, i, _row.Index);
 
       throw new ArgumentException($"Column named {columnName} cannot be found.", nameof(columnName));
     }
@@ -38,7 +38,7 @@ public sealed class DataGridViewCellCollection : IReadOnlyList<DataGridViewCell>
   /// <inheritdoc/>
   public IEnumerator<DataGridViewCell> GetEnumerator() {
     for (var i = 0; i < this.Count; ++i)
-      yield return new(_row.DataGridView, i, _row.Index);
+      yield return DataGridViewCell.For(_row.DataGridView, i, _row.Index);
   }
 
   IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
