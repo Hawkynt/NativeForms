@@ -2101,6 +2101,15 @@ strategy (may differ per platform; note exceptions inline).
       the importer marks `[ComVisible(true)]` classes `[ScriptObject]` partial; the bridge opens only when used
       (`WebViewScriptBridgeTests`, `WinFormsWebBrowserTests`, `WinFormsTierTests`, the bridge scenario on WebKitGTK
       and WebView2)
+- [x] `WebBrowser`'s HTML document (#544) — `HtmlDocument`, `HtmlElement`, `HtmlElementCollection`, `HtmlWindow`,
+      `HtmlWindowCollection`, `HtmlHistory`, `HtmlElementEventArgs`, `HtmlElementErrorEventArgs`,
+      `HtmlElementInsertionOrientation` and `WebBrowser.Document` / `DocumentText` / `DocumentStream` / `DocumentType`
+      from the compatibility package: a numbered object registry in the page, calls waiting for the page's answer,
+      DOM events over the `WebView.SetMessageChannel` channel (`window.nativeForms.postChannel`), objects of an
+      earlier document detached; `DomDocument`/`DomElement`/`DomWindow`/`DomHistory` out of scope (MSHTML COM
+      objects); `ReturnValue`, `BubbleEvent`, `Handled` and `HtmlDocument.Stop` have no effect, as the engines deliver
+      events after the page's handlers ran (`WinFormsHtmlDocumentTests`, `WebViewScriptBridgeTests`,
+      `WinFormsTierTests`, the DOM scenario on WebKitGTK and WebView2)
 - [x] `PropertyGrid` (owner) — category grouping, per-type editors reusing the real pickers, and the
       source-generated `PopulateGrid` of §16; see [controls/propertygrid.md](controls/propertygrid.md)
 

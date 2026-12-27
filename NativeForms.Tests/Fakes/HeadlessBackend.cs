@@ -2856,9 +2856,14 @@ internal sealed class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
   /// <summary>When set, a script is answered at once with this JSON, as a fast engine would.</summary>
   public string? ImmediateScriptResult { get; set; }
 
+  /// <summary>When set, answers a script at once with what it returns, unless that is <see langword="null"/>.</summary>
+  public Func<string, string?>? ScriptResponder { get; set; }
+
   public void ExecuteScript(string script, Action<string?, Exception?> completed) {
     this.Scripts.Add((script, completed));
-    if (this.ImmediateScriptResult is { } json)
+    if (this.ScriptResponder?.Invoke(script) is { } answer)
+      completed(answer, null);
+    else if (this.ImmediateScriptResult is { } json)
       completed(json, null);
   }
 

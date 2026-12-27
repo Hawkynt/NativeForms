@@ -203,6 +203,10 @@ public sealed partial class Win32WebViewTests {
   public void Given_the_script_bridge_then_messages_status_and_window_external_reach_the_host()
       => WebViewBridgeScenario.Verify(WebViewBridgeScenario.Run(new Win32Backend()));
 
+  [Test]
+  public void Given_the_HTML_document_objects_then_they_read_change_and_hear_the_page()
+      => WebViewDomScenario.Verify(WebViewDomScenario.Run(new Win32Backend()));
+
   [TestCase(13, WebViewError.HostNotFound)]
   [TestCase(7, WebViewError.Timeout)]
   [TestCase(1, WebViewError.Certificate)]

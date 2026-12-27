@@ -544,6 +544,56 @@ internal sealed class WinFormsTierTests : ImportFixture {
     Assert.That(form.GetType().GetField("Engine")!.GetValue(form), Is.InstanceOf<Version>());
   }
 
+  [Test]
+  public void Given_code_using_the_HTML_document_Then_it_converts_to_the_compatibility_package_and_compiles() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Shop.cs"] = """
+        using System;
+        using System.Drawing;
+        using System.IO;
+        using System.Windows.Forms;
+        namespace Store;
+        public class Shop : Form {
+          private readonly WebBrowser web = new WebBrowser();
+          public string Last = "";
+          public Shop() {
+            Controls.Add(web);
+            web.DocumentCompleted += Loaded;
+          }
+          private void Loaded(object sender, WebBrowserDocumentCompletedEventArgs e) {
+            HtmlDocument document = web.Document;
+            if (document == null) return;
+            HtmlElement name = document.GetElementById("name");
+            name.SetAttribute("value", "Ann");
+            name.Click += new HtmlElementEventHandler(Clicked);
+            document.Window.Error += new HtmlElementErrorEventHandler(Failed);
+            foreach (HtmlElement link in document.Links) Last += link.GetAttribute("href");
+            HtmlElementCollection items = document.GetElementsByTagName("li");
+            HtmlElement item = document.CreateElement("li");
+            items[0].InsertAdjacentElement(HtmlElementInsertionOrientation.AfterEnd, item);
+            HtmlWindowCollection frames = document.Window.Frames;
+            HtmlHistory history = document.Window.History;
+            history.Back(1);
+            object sum = document.InvokeScript("add", new object[] { 2, 3 });
+            document.BackColor = Color.Red;
+            Stream stream = web.DocumentStream;
+            Last += web.DocumentText + web.DocumentType + frames.Count + sum;
+          }
+          private void Clicked(object sender, HtmlElementEventArgs e) => Last = e.EventType + e.ClientMousePosition + e.MouseButtonsPressed;
+          private void Failed(object sender, HtmlElementErrorEventArgs e) { e.Handled = true; Last = e.Description + e.LineNumber; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var shop = result.Files["Shop.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty, shop);
+      Assert.That(shop, Does.Contain("HtmlElementEventArgs").And.Not.Contain("System.Windows.Forms"));
+    });
+
+    Assert.That(Run(result.Files), Is.Not.Null);
+  }
+
   /// <summary>Compiles the converted files against the toolkit and the compatibility package, and creates the form.</summary>
   internal static Form Run(IReadOnlyDictionary<string, string> files) {
     WinFormsConversionTests.Compile(files);
