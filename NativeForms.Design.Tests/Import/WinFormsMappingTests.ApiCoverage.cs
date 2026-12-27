@@ -54,20 +54,20 @@ internal sealed partial class WinFormsMappingTests {
 
   [Test]
   public void Given_AMissingMemberThatGetsAMappingRow_Then_ItsStatusFlipsAndTheTotalsMove() {
-    var control = Mapping.FindType("Control")!;
+    var link = Mapping.FindType("LinkLabel")!;
     var withTarget = new WinFormsMapping(1, [
-      .. Mapping.Types.Where(t => t != control),
-      control with { Properties = [.. control.Properties, new("WindowTarget", WinFormsMemberKind.Compat, "WindowTarget")] },
+      .. Mapping.Types.Where(t => t != link),
+      link with { Properties = [.. link.Properties, new("OverrideCursor", WinFormsMemberKind.Compat, "OverrideCursor")] },
     ], Mapping.Enums);
     var after = Classify(withTarget, GdiPlusMapping.Default, WinFormsReference.Instance);
     var (was, now) = (Measure(Api), Measure(after));
 
     var improvement = Compare(was, now);
     Assert.Multiple(() => {
-      Assert.That(RowOf(Api, Forms + "Control", "WindowTarget").Status, Is.EqualTo(Status.Missing));
-      Assert.That(RowOf(after, Forms + "Control", "WindowTarget"), Is.EqualTo(new Row(Forms + "Control", "WindowTarget", Status.Mapped, "from `Hawkynt.NativeForms.WinForms`")));
+      Assert.That(RowOf(Api, Forms + "LinkLabel", "OverrideCursor").Status, Is.EqualTo(Status.Missing));
+      Assert.That(RowOf(after, Forms + "LinkLabel", "OverrideCursor"), Is.EqualTo(new Row(Forms + "LinkLabel", "OverrideCursor", Status.Mapped, "from `Hawkynt.NativeForms.WinForms`")));
       Assert.That(improvement.Worse, Is.Empty);
-      Assert.That(improvement.Better, Is.EqualTo(new[] { $"member {Forms}Control.WindowTarget: missing → mapped or rewritten" }));
+      Assert.That(improvement.Better, Is.EqualTo(new[] { $"member {Forms}LinkLabel.OverrideCursor: missing → mapped or rewritten" }));
       Assert.That(improvement.Counts, Is.EquivalentTo(new[] {
         $"members mapped: {was.Counts["members mapped"]} → {was.Counts["members mapped"] + 1}",
         $"members missing: {was.Counts["members missing"]} → {was.Counts["members missing"] - 1}",
