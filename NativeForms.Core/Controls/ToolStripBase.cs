@@ -67,6 +67,43 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
       item.NotifyBindingContextChanged(force: false);
   }
 
+  /// <inheritdoc/>
+  protected override void OnEnabledChanged(EventArgs e) {
+    base.OnEnabledChanged(e);
+    this.ForEachItem(static item => item.RaiseParentEnabledChanged());
+  }
+
+  /// <inheritdoc/>
+  protected override void OnBackColorChanged(EventArgs e) {
+    base.OnBackColorChanged(e);
+    this.ForEachItem(static item => item.RaiseParentBackColorChanged());
+  }
+
+  /// <inheritdoc/>
+  protected override void OnForeColorChanged(EventArgs e) {
+    base.OnForeColorChanged(e);
+    this.ForEachItem(static item => item.RaiseParentForeColorChanged());
+  }
+
+  /// <inheritdoc/>
+  protected override void OnRightToLeftChanged(EventArgs e) {
+    base.OnRightToLeftChanged(e);
+    this.ForEachItem(static item => item.RaiseParentRightToLeftChanged());
+  }
+
+  /// <inheritdoc/>
+  protected override void OnFontChanged(EventArgs e) {
+    base.OnFontChanged(e);
+    this.ForEachItem(static item => item.RaiseOwnerFontChanged());
+  }
+
+  /// <summary>Runs <paramref name="action"/> on every item, by index so a handler that edits the list does not break the walk.</summary>
+  private void ForEachItem(Action<ToolStripItem> action) {
+    var items = this.Items;
+    for (var i = 0; i < items.Count; ++i)
+      action(items[i]);
+  }
+
   /// <summary>The strip's items. Mutating the collection (or any item in it) lays the strip out anew and repaints it.</summary>
   public ToolStripItemCollection Items { get; }
 

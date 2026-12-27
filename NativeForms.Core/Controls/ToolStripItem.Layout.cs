@@ -245,6 +245,7 @@ public abstract partial class ToolStripItem {
 
       this.Settings.Font = value;
       this.NotifyOwner();
+      this.OnFontChanged(EventArgs.Empty);
     }
   }
 
