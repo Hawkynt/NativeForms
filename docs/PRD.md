@@ -1719,6 +1719,13 @@ strategy (may differ per platform; note exceptions inline).
             renderer itself; `ConnectedArea` (always empty: drop-downs are painted by the menu engine); the
             text arguments' `Text`, `TextFont`, `TextRectangle` and `TextDirection` are settable, so a renderer
             can adjust the caption before painting it
+      - [x] `ToolStripItemTextRenderEventArgs.TextFormat` and the `TextFormatFlags` constructor (#770):
+            `TextFormatFlags` (WinForms' names and values) lives in the core (`Hawkynt.NativeForms.Drawing`), the
+            compatibility package's `TextRenderer`, `ControlPaint` and visual styles take that one; the
+            `ContentAlignment` constructor and a strip's paint pass fill `TextFormat` from the alignment (right to
+            left for an item set to it), and the stock renderers place a caption other than the item's own by
+            it, ending it in an ellipsis for an ellipsis flag. Converted strip-renderer code keeps its flags and
+            hands the arguments the surface, not the package's `Graphics`
       - [x] `ProfessionalColorTable` (#761): the 57 WinForms colours as overridable properties, each derived
             from the theme (`Application.Theme`, or the desktop's with `UseSystemColors`); `ProfessionalColors`
             reads the same values statically. `ToolStripProfessionalRenderer(ProfessionalColorTable)` paints
@@ -4059,9 +4066,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
           drop-down's popup-window members (`Opacity`, `Region`, `TopMost`, `TopLevel`, `AllowTransparency`, its
           `KeyDown`/`KeyPress`/`KeyUp`, `Enter`/`Leave` and other `Control` events; the menu engine owns the popup),
           `ToolStrip.SetItemParent` (an item's parent is the strip whose `Items` hold it) and
-          `ToolStripProgressBar.ProgressBar` (the item paints its own gauge); `ToolStrip.LayoutSettings`,
-          `CreateLayoutSettings` and `ToolStripItemTextRenderEventArgs.TextFormat` wait with `LayoutSettings` and
-          `TextFormatFlags` for #770, `ToolStripTextBox`'s character-position queries and its
+          `ToolStripProgressBar.ProgressBar` (the item paints its own gauge); `ToolStrip.LayoutSettings` and
+          `CreateLayoutSettings` wait with `LayoutSettings` for #770 (`ToolStripItemTextRenderEventArgs.TextFormat`
+          came with `TextFormatFlags` in the core), `ToolStripTextBox`'s character-position queries and its
           `AutoCompleteCustomSource` setter go with text editing (#766)
 - [x] Compatibility package `Hawkynt.NativeForms.WinForms` (`NativeForms.WinForms`, #512): WinForms members the
       toolkit does not carry, as C# 14 extension members on toolkit types (first: `Control.UseWaitCursor`, with

@@ -149,8 +149,8 @@ internal sealed class WinFormsVisualStyleRendererTests {
     var (recorder, g) = Surface();
     var font = Theme.DefaultFont;
 
-    new V.VisualStyleRenderer(V.VisualStyleElement.CreateElement("TEXTSTYLE", 1, 0)).DrawText(g, _Bounds, "Main", false, G.TextFormatFlags.Default);
-    new V.VisualStyleRenderer(V.VisualStyleElement.CreateElement("TEXTSTYLE", 4, 0)).DrawText(g, _Bounds, "Body", true, G.TextFormatFlags.Default);
+    new V.VisualStyleRenderer(V.VisualStyleElement.CreateElement("TEXTSTYLE", 1, 0)).DrawText(g, _Bounds, "Main", false, TextFormatFlags.Default);
+    new V.VisualStyleRenderer(V.VisualStyleElement.CreateElement("TEXTSTYLE", 4, 0)).DrawText(g, _Bounds, "Body", true, TextFormatFlags.Default);
 
     Assert.Multiple(() => {
       Assert.That(recorder.Operations, Is.EqualTo(new[] { $"text \"Main\" {Hex(Theme.Accent)} TopLeft @2,3", $"text \"Body\" {Hex(Theme.DisabledText)} TopLeft @2,3" }));
@@ -165,8 +165,8 @@ internal sealed class WinFormsVisualStyleRendererTests {
     var renderer = new V.VisualStyleRenderer(V.VisualStyleElement.CreateElement("TEXTSTYLE", 4, 0));
     var text = "one two three four five six seven eight nine ten";
 
-    var line = renderer.GetTextExtent(g, text, G.TextFormatFlags.Default);
-    var wrapped = renderer.GetTextExtent(g, new Rectangle(5, 7, line.Width / 3, int.MaxValue), text, G.TextFormatFlags.WordBreak);
+    var line = renderer.GetTextExtent(g, text, TextFormatFlags.Default);
+    var wrapped = renderer.GetTextExtent(g, new Rectangle(5, 7, line.Width / 3, int.MaxValue), text, TextFormatFlags.WordBreak);
 
     Assert.Multiple(() => {
       Assert.That(line.Location, Is.EqualTo(Point.Empty));

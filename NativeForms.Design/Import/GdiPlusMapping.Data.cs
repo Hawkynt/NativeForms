@@ -682,7 +682,7 @@ public sealed partial class GdiPlusMapping {
         Ok("MeasureText", "text"),
       ],
     },
-    new("System.Windows.Forms.TextFormatFlags", "Hawkynt.NativeForms.WinForms.Drawing.TextFormatFlags", "text") {
+    new("System.Windows.Forms.TextFormatFlags", "Hawkynt.NativeForms.Drawing.TextFormatFlags", "text") {
       Note = "Alignment, WordBreak, SingleLine, the ellipses and the prefix flags are honoured; the others are kept.",
       AllMembers = true,
     },

@@ -998,6 +998,7 @@ public class ToolStrip : ToolStripBase {
     text.TextColor = color;
     text.TextFont = font;
     text.TextDirection = item.EffectiveTextDirection;
+    text.TextFormat = ToolStripItemTextRenderEventArgs.ToTextFormat(item.TextAlign, item);
     // A caption beside (or without) the icon is centred over the whole slot height, so it lines up with
     // its neighbours; one stacked above or below the icon keeps the box the arrangement gave it.
     var stacked = item.ShowsImage && item.TextImageRelation is TextImageRelation.ImageAboveText or TextImageRelation.TextAboveImage;

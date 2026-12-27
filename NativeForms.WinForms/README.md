@@ -37,6 +37,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 
 ```csharp
 using Hawkynt.NativeForms;
+using Hawkynt.NativeForms.Drawing;           // TextFormatFlags, shared with the toolkit's strip renderers
 using Hawkynt.NativeForms.WinForms;
 using Hawkynt.NativeForms.WinForms.Drawing;
 

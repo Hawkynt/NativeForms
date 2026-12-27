@@ -38,11 +38,11 @@ internal sealed class WinFormsDrawingCompatTests {
     });
   }
 
-  [TestCase(G.TextFormatFlags.Default, ContentAlignment.TopLeft)]
-  [TestCase(G.TextFormatFlags.HorizontalCenter | G.TextFormatFlags.VerticalCenter, ContentAlignment.MiddleCenter)]
-  [TestCase(G.TextFormatFlags.Right | G.TextFormatFlags.Bottom, ContentAlignment.BottomRight)]
-  [TestCase(G.TextFormatFlags.Right | G.TextFormatFlags.VerticalCenter, ContentAlignment.MiddleRight)]
-  public void Given_TextRendererFlags_Then_TheTextIsAlignedAsTheyAsk(G.TextFormatFlags flags, ContentAlignment expected) {
+  [TestCase(TextFormatFlags.Default, ContentAlignment.TopLeft)]
+  [TestCase(TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter, ContentAlignment.MiddleCenter)]
+  [TestCase(TextFormatFlags.Right | TextFormatFlags.Bottom, ContentAlignment.BottomRight)]
+  [TestCase(TextFormatFlags.Right | TextFormatFlags.VerticalCenter, ContentAlignment.MiddleRight)]
+  public void Given_TextRendererFlags_Then_TheTextIsAlignedAsTheyAsk(TextFormatFlags flags, ContentAlignment expected) {
     var (recorder, g) = Surface();
 
     G.TextRenderer.DrawText(g, "&Save", _Font, new Rectangle(0, 0, 200, 40), Color.Black, flags);
@@ -55,7 +55,7 @@ internal sealed class WinFormsDrawingCompatTests {
     var (recorder, g) = Surface();
 
     G.TextRenderer.DrawText(g, "A&B", _Font, new Rectangle(0, 0, 200, 40), Color.Black);
-    G.TextRenderer.DrawText(g, "A&B", _Font, new Rectangle(0, 0, 200, 40), Color.Black, G.TextFormatFlags.NoPrefix | G.TextFormatFlags.EndEllipsis);
+    G.TextRenderer.DrawText(g, "A&B", _Font, new Rectangle(0, 0, 200, 40), Color.Black, TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis);
 
     Assert.That(recorder.Operations, Is.EqualTo(new[] { "text \"AB\" #FF000000 MiddleCenter @0,0", "text \"A&B\" #FF000000 TopLeft @0,0" }));
   }

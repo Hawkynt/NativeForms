@@ -150,15 +150,47 @@ public sealed class ToolStripItemTextRenderEventArgs : ToolStripItemRenderEventA
   internal ToolStripItemTextRenderEventArgs() { }
 
   /// <summary>Arguments for painting <paramref name="text"/> of <paramref name="item"/> in
-  /// <paramref name="textRectangle"/>. <paramref name="textAlign"/> is accepted for the WinForms shape; the
-  /// stock renderers centre the caption vertically and start it at the box's left edge.</summary>
+  /// <paramref name="textRectangle"/>, placed as <paramref name="textAlign"/> says (it becomes <see cref="TextFormat"/>).</summary>
   public ToolStripItemTextRenderEventArgs(IGraphics g, ToolStripItem item, string text, Rectangle textRectangle, Color textColor, Font? textFont, ContentAlignment textAlign)
+      : this(g, item, text, textRectangle, textColor, textFont, ToTextFormat(textAlign, item)) { }
+
+  /// <summary>Arguments for painting <paramref name="text"/> of <paramref name="item"/> in
+  /// <paramref name="textRectangle"/>, placed, wrapped and trimmed as <paramref name="format"/> says.</summary>
+  public ToolStripItemTextRenderEventArgs(IGraphics g, ToolStripItem item, string text, Rectangle textRectangle, Color textColor, Font? textFont, TextFormatFlags format)
       : base(g, item) {
     this.Text = text ?? string.Empty;
     this.TextRectangle = textRectangle;
     this.TextColor = textColor;
     this.TextFont = textFont ?? item.Font ?? this.Theme.DefaultFont;
     this.TextDirection = item.EffectiveTextDirection;
+    this.TextFormat = format;
+  }
+
+  /// <summary>WinForms' text flags for an alignment: the vertical and the horizontal part, and right to left
+  /// for an item set to it.</summary>
+  internal static TextFormatFlags ToTextFormat(ContentAlignment alignment, ToolStripItem? item) {
+    var vertical = alignment switch {
+      ContentAlignment.MiddleLeft or ContentAlignment.MiddleCenter or ContentAlignment.MiddleRight => TextFormatFlags.VerticalCenter,
+      ContentAlignment.BottomLeft or ContentAlignment.BottomCenter or ContentAlignment.BottomRight => TextFormatFlags.Bottom,
+      _ => TextFormatFlags.Top,
+    };
+    var horizontal = alignment switch {
+      ContentAlignment.TopCenter or ContentAlignment.MiddleCenter or ContentAlignment.BottomCenter => TextFormatFlags.HorizontalCenter,
+      ContentAlignment.TopRight or ContentAlignment.MiddleRight or ContentAlignment.BottomRight => TextFormatFlags.Right,
+      _ => TextFormatFlags.Left,
+    };
+    return vertical | horizontal | (item?.RightToLeft == RightToLeft.Yes ? TextFormatFlags.RightToLeft : TextFormatFlags.Default);
+  }
+
+  /// <summary>The alignment <paramref name="format"/> asks for.</summary>
+  internal static ContentAlignment ToAlignment(TextFormatFlags format) {
+    var bottom = (format & TextFormatFlags.Bottom) != 0;
+    var middle = !bottom && (format & TextFormatFlags.VerticalCenter) != 0;
+    if ((format & TextFormatFlags.Right) != 0)
+      return bottom ? ContentAlignment.BottomRight : middle ? ContentAlignment.MiddleRight : ContentAlignment.TopRight;
+    if ((format & TextFormatFlags.HorizontalCenter) != 0)
+      return bottom ? ContentAlignment.BottomCenter : middle ? ContentAlignment.MiddleCenter : ContentAlignment.TopCenter;
+    return bottom ? ContentAlignment.BottomLeft : middle ? ContentAlignment.MiddleLeft : ContentAlignment.TopLeft;
   }
 
   /// <summary>The caption, without its mnemonic marker.</summary>
@@ -175,6 +207,11 @@ public sealed class ToolStripItemTextRenderEventArgs : ToolStripItemRenderEventA
 
   /// <summary>Which way the caption runs.</summary>
   public ToolStripTextDirection TextDirection { get; set; } = ToolStripTextDirection.Horizontal;
+
+  /// <summary>How the caption sits in <see cref="TextRectangle"/>: the stock renderers place a caption other than
+  /// the item's own by its alignment and end it in an ellipsis for any of the ellipsis flags; the strip fills it from
+  /// the item's <see cref="ToolStripItem.TextAlign"/>.</summary>
+  public TextFormatFlags TextFormat { get; set; }
 }
 
 /// <summary>What a <see cref="ToolStripRenderer"/> paints an item's image with.</summary>

@@ -3,6 +3,7 @@ using Hawkynt.NativeForms.Tests.Fakes;
 using Hawkynt.NativeForms.WinForms;
 using Hawkynt.NativeForms.WinForms.Drawing;
 using ContentAlignment = Hawkynt.NativeForms.Drawing.ContentAlignment;
+using TextFormatFlags = Hawkynt.NativeForms.Drawing.TextFormatFlags;
 
 namespace Hawkynt.NativeForms.Tests;
 
