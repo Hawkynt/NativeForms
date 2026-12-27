@@ -116,7 +116,7 @@ public static class WinFormsConverter {
         files[file] = kept;
     }
 
-    WinFormsLegacy.Apply(files, report, cancellationToken);
+    var legacyCompat = WinFormsLegacy.Apply(files, report, cancellationToken);
     var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
     var trees = files.Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: cancellationToken)).ToArray();
     var assumed = CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using System.Windows.Forms;"
@@ -142,6 +142,7 @@ public static class WinFormsConverter {
         Clashes = clashes,
         Lists = lists,
         Charting = charting,
+        LegacyCompat = legacyCompat.Contains(tree.FilePath),
       };
       var rewritten = rewriter.Rewrite(tree.GetCompilationUnitRoot(cancellationToken));
       usesCompat |= rewriter.UsesCompat;

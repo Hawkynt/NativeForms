@@ -4656,6 +4656,16 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       table. `MdiList` waits on #550, `MergeType`/`MergeOrder` and `DefaultItem` on #552, and grid colours on
       #448. The converted forms compile with nothing under `#if WINFORMS_ORIGINAL` in the designer, reopen and
       behave (`WinFormsLegacyTests`).
+- [x] The removed menus' remaining members convert (#762): `MdiList` to the strip's `MdiWindowListItem`,
+      `MergeType`/`MergeOrder` (and `MenuMerge`) to `MergeAction`/`MergeIndex`, `GetForm` to `FindForm`, `Parent`
+      to the owner item or strip, `MenuItems[i]` read as the menu item, `foreach` over `MenuItems` without the
+      separators, `MenuItems.Add(text, items)`, `Menu` typed as `object`, and overrides of `OnPopup`,
+      `OnInitMenuPopup` and `OnCollapse` moved to the successors' hooks; `IsParent`, `Mnemonic`, `DefaultItem`,
+      `MdiListItem`, `GetMainMenu`, `GetContextMenu`, `CloneMenu`, `MergeMenu`, `FindMergePosition` and a context
+      menu's `Name` come from the compatibility package (`MenuCompat`), which the converted project then
+      references. The code compiles with nothing under `#if WINFORMS_ORIGINAL` and behaves
+      (`WinFormsLegacyTests.Menus`); owner draw, `Select`, `BarBreak`/`Break` and a context menu's `RightToLeft`
+      need toolkit capabilities and stay reported.
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus

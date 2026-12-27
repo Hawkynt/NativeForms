@@ -63,6 +63,20 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "Menu.MenuItemCollection", "Add", "Add(int, MenuItem)", "`Insert` on the tool strip successor's items (#468)"),
     (Forms + "Menu.MenuItemCollection", "AddRange", null, "`AddRange` on the tool strip successor's items (#468)"),
     (Forms + "Shortcut", "*", null, "converted to `Keys` where a menu item takes it (#468)"),
+    (Forms + "Menu", "*", TypeId, "written as `object` where it types a variable, a parameter or a cast: the menu strip, the context menu strip and the menu item it becomes share no base (#762)"),
+    (Forms + "Menu.MenuItemCollection", "Add", "Add(string, MenuItem[])", "`Add` of a new `ToolStripMenuItem` with the items as its drop-down items (#762)"),
+    (Forms + "Menu", "CloneMenu", null, "a subclass's call is the compatibility package's `CloneMenu(source)` on the strip or item it derives from now, which copies the source's items into it (#762)"),
+    (Forms + "Menu", "FindMergePosition", null, "a subclass's call is the compatibility package's `FindMergePosition(order)` on the strip or item it derives from now (#762)"),
+    (Forms + "StatusBar.StatusBarPanelCollection", "this[]", "this[int]", "`this[i]` reads the label; assigning one replaces the label at the index (`RemoveAt`, then `Insert`) (#762)"),
+    (Forms + "ToolBar.ToolBarButtonCollection", "this[]", "this[int]", "`this[i]` reads the item; assigning one replaces the item at the index (`RemoveAt`, then `Insert`) (#762)"),
+    (Forms + "MainMenu", ".ctor", ".ctor(IContainer)", "in `InitializeComponent`: a `MenuStrip`, which the form holds, without the container (#468)"),
+    (Forms + "MainMenu", ".ctor", ".ctor(MenuItem[])", "`new MenuStrip { Items = { … } }` (#468)"),
+    (Forms + "ContextMenu", ".ctor", ".ctor(MenuItem[])", "`new ContextMenuStrip { Items = { … } }` (#468)"),
+    (Forms + "MainMenu", "OnCollapse", null, "an override becomes one of `OnMenuDeactivate`, its `base` call too (#762)"),
+    (Forms + "ContextMenu", "OnPopup", null, "an override becomes one of `OnOpening`, its `base` call too; the argument is a `CancelEventArgs` (#762)"),
+    (Forms + "ContextMenu", "OnCollapse", null, "an override becomes one of `OnClosed`, its `base` call too; the argument is a `ToolStripDropDownClosedEventArgs` (#762)"),
+    (Forms + "MenuItem", "OnPopup", null, "an override becomes one of `OnDropDownOpening`, its `base` call too (#762)"),
+    (Forms + "MenuItem", "OnInitMenuPopup", null, "an override becomes one of `OnDropDownOpening`, which runs where Windows' WM_INITMENUPOPUP did (#762)"),
     ("System.Drawing.Font", ".ctor", ".ctor(Font, FontStyle)", "`WithStyle`: a NativeForms font is immutable and derives a styled copy"),
     ("System.Drawing.Font", ".ctor", ".ctor(string, float, FontStyle, GraphicsUnit)", "family, point size and style kept; the unit is dropped"),
     ("System.Drawing.Font", ".ctor", ".ctor(string, float, FontStyle, GraphicsUnit, byte)", "family, point size and style kept; the unit and character set are dropped"),
@@ -351,6 +365,19 @@ internal static partial class WinFormsApiCoverage {
     _ => null,
   } : null;
 
+  /// <summary>Why a member of the removed menus is out of scope (#762), or <see langword="null"/>.</summary>
+  private static string? MenuOutOfScope(string name, ISymbol member) => (name, member.Name) switch {
+    (Forms + "Menu", "Handle" or "CreateMenuHandle") or (Forms + "MenuItem", "MenuID")
+      => "the Win32 menu handle (HMENU) and item id; the menu strip, the context menu strip and the menu item have none, each backend builds its own menus",
+    (Forms + "Menu", "FindMenuItem" or "FindHandle" or "FindShortcut")
+      => "looks an item up by its Win32 menu handle, or by its shortcut passed as a handle value; look for the `ShortcutKeys` in `Items` or `DropDownItems`",
+    (Forms + "Menu" or Forms + "ContextMenu", "ProcessCmdKey")
+      => "Win32 shortcut preprocessing of a menu's items; each item's `ShortcutKeys` runs it, and a form or control overrides `ProcessCmdKey` for keys of its own",
+    (Forms + "Menu", ".ctor") => "the constructor of the abstract base; a project's menu derives from `MainMenu`, `ContextMenu` or `MenuItem`, which convert",
+    (Forms + "Menu.MenuItemCollection", ".ctor") => "a menu creates its item collection itself; add, insert and remove items through `Items` or `DropDownItems`",
+    _ => null,
+  };
+
   /// <summary>Why one member is out of scope, or <see langword="null"/>.</summary>
   private static string? OutOfScope(INamedTypeSymbol type, ISymbol member, string id) {
     var name = WinFormsApiUses.Key(type);
@@ -459,6 +486,8 @@ internal static partial class WinFormsApiCoverage {
       return RetiredOnStrips;
     if (StripOutOfScope(name, member.Name) is { } stripReason)
       return stripReason;
+    if (MenuOutOfScope(name, member) is { } menuReason)
+      return menuReason;
 
     return null;
   }

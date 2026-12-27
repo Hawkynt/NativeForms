@@ -16,6 +16,9 @@ internal sealed partial class WinFormsRewriter {
   /// <summary>Whether the file uses a member of the compatibility package, so the project needs its reference.</summary>
   internal bool UsesCompat { get; private set; }
 
+  /// <summary>Whether the conversion of the removed controls (<see cref="WinFormsLegacy"/>) kept a member the compatibility package serves in the file.</summary>
+  internal bool LegacyCompat { get; init; }
+
   private enum Use { Read, Assign, Subscribe, Unsubscribe, Call }
 
   /// <summary>

@@ -279,9 +279,17 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Base("Menu", Component, null) with {
-      Note = "MainMenu, ContextMenu and MenuItem become MenuStrip, ContextMenuStrip and ToolStripMenuItem (#468).",
+      Note = "MainMenu, ContextMenu and MenuItem become MenuStrip, ContextMenuStrip and ToolStripMenuItem (#468); a variable typed Menu becomes object, as the three share no base.",
       Properties = [
         ..Same("Tag"),
+        Compat("IsParent", "Whether the menu holds items: Items of a strip, DropDownItems of an item."),
+        Compat("MdiListItem", "The menu strip's MdiWindowListItem, where it is this item or one of its drop-down items."),
+        Compat("Name", "A context menu strip keeps the name for code that reads it; the menu strip and the item have their own Name."),
+      ],
+      Methods = [
+        Compat("MergeMenu", "Copies of the other menu's items join these by their MergeAction and MergeIndex (the MergeType and MergeOrder they came from), matching items by Text."),
+        Compat("GetContextMenu", "The context menu strip the item is on, through its owner items."),
+        Compat("GetMainMenu", "The menu strip the item is on, through its owner items."),
       ],
     },
     Base("DataGridColumnStyle", Component, "DataGridViewColumn") with {
@@ -1353,6 +1361,8 @@ public sealed partial class WinFormsMapping {
       Methods = [
         Rename("MenuItems.Add", "Items.Add"),
         Rename("MenuItems.AddRange", "Items.AddRange"),
+        Rename("GetForm", "FindForm", "The form the strip is on, which is the form whose Menu it was."),
+        Compat("CloneMenu", "A copy with copies of the items; clicking a copied item clicks the original, so its Click handlers run with the original as sender."),
       ],
     },
     Map("ContextMenu", "Menu", "ContextMenuStrip") with {
@@ -1381,16 +1391,18 @@ public sealed partial class WinFormsMapping {
           Get = "({target}.CheckedGroup != null)",
         }, "The item shows a bullet in a CheckedGroup. In InitializeComponent each run of radio items between separators is a group of its own; checking one unchecks the others, which WinForms left to the handler."),
         Restructure("Index", "Left out: the order of MenuItems.AddRange gives the position."),
-        Unsupported("DefaultItem", WinFormsFallback.ConditionalCode, "Menu items have no font of their own yet (ToolStripItem.Font, #552), so the default item is not shown in bold."),
-        Unsupported("MdiList", WinFormsFallback.ConditionalCode, "Waits on MDI and MenuStrip.MdiWindowListItem (#550)."),
-        Unsupported("MergeType", WinFormsFallback.ConditionalCode, "Menu merging waits on ToolStripItem.MergeAction (#552)."),
-        Unsupported("MergeOrder", WinFormsFallback.ConditionalCode, "Menu merging waits on ToolStripItem.MergeIndex (#552)."),
+        Compat("DefaultItem", "Shown in the bold menu font (ToolStripItem.Font); Windows also runs the default item on a double click of its parent, which the toolkit does not."),
+        Compat("MdiList", "The item is its menu strip's MdiWindowListItem; in InitializeComponent the menu strip's MdiWindowListItem is set to it."),
+        Compat("Mnemonic", "The uppercase letter after the & in Text, or '\\0'."),
+        RenameEnum("MergeType", "MergeAction"),
+        Rename("MergeOrder", "MergeIndex", "The order is the index the item is merged at, which keeps the order of items whose orders count up from 0."),
+        Translate("Parent", new() { Get = "((object){target}.OwnerItem ?? {target}.Owner)" }, "The item's owner item, or the strip it is on; read as object, as the successors share no base."),
         Unsupported("OwnerDraw", WinFormsFallback.ConditionalCode, "The menu draws its items in the theme; there is no owner draw."),
       ],
       Events = [
         ..Same("Click"),
         Rename("Popup", "DropDownOpening"),
-        Unsupported("Select", WinFormsFallback.ConditionalCode, "Menu items raise no event when the pointer or the keyboard highlights them."),
+        Unsupported("Select", WinFormsFallback.ConditionalCode, "Drop-down menus raise no event when the pointer or the keyboard highlights an item."),
         Unsupported("DrawItem", WinFormsFallback.ConditionalCode, "The menu draws its items in the theme; there is no owner draw."),
         Unsupported("MeasureItem", WinFormsFallback.ConditionalCode, "The menu measures its items itself; there is no owner draw."),
       ],
@@ -1398,6 +1410,8 @@ public sealed partial class WinFormsMapping {
         Rename("MenuItems.Add", "DropDownItems.Add"),
         Rename("MenuItems.AddRange", "DropDownItems.AddRange"),
         ..Same("PerformClick"),
+        Compat("CloneMenu", "A copy with copies of the items; clicking a copied item clicks the original, so its Click handlers run with the original as sender."),
+        Unsupported("PerformSelect", WinFormsFallback.ConditionalCode, "Drop-down menus raise no event when the pointer or the keyboard highlights an item."),
       ],
     },
     Map("ToolBar", "Control", "ToolStrip") with {
@@ -1780,6 +1794,7 @@ public sealed partial class WinFormsMapping {
 
   private static IEnumerable<WinFormsEnumMap> CreateEnums() => [
     EnumMap("AccessibleRole", "AccessibleRole", "Default", "None=", "TitleBar=", "MenuBar", "ScrollBar", "Grip=", "Sound=", "Cursor=", "Caret=", "Alert=", "Window", "Client=", "MenuPopup=", "MenuItem", "ToolTip=", "Application=", "Document=", "Pane", "Chart=", "Dialog=", "Border=", "Grouping", "Separator=", "ToolBar", "StatusBar=", "Table", "ColumnHeader=", "RowHeader=", "Column=", "Row=", "Cell=", "Link", "HelpBalloon=", "Character=", "List", "ListItem", "Outline=Tree", "OutlineItem=", "PageTab", "PropertyPage=", "Indicator=", "Graphic", "StaticText", "Text", "PushButton", "CheckButton", "RadioButton", "ComboBox", "DropList=ComboBox", "ProgressBar", "Dial=", "HotkeyField=", "Slider", "SpinButton=", "Diagram=", "Animation=", "Equation=", "ButtonDropDown=PushButton", "ButtonMenu=PushButton", "ButtonDropDownGrid=PushButton", "WhiteSpace=", "PageTabList", "Clock=", "SplitButton=PushButton", "IpAddress=", "OutlineButton="),
+    EnumMap("MenuMerge", "MergeAction", "Add=Append", "MergeItems=MatchOnly", "Replace", "Remove"),
     EnumMap("AnchorStyles", "AnchorStyles", "None", "Top", "Bottom", "Left", "Right"),
     EnumMap("Appearance", "Appearance", "Normal", "Button"),
     EnumMap("AutoCompleteMode", "AutoCompleteMode", "None", "Suggest", "Append", "SuggestAppend"),
