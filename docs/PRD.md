@@ -4895,6 +4895,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       checked with the SDK's usings. Seven shapes (.NET 1.1 single file, 2.0, 4.x, .NET 8 without `this.`,
       SharpDevelop, MonoDevelop-style, hand-edited) compile and reopen without parse diagnostics or `Foreign`
       statements, and `DesignerShapes.baseline` ratchets what is left (`DesignerShapeTests`).
+- [x] The shapes checked again with `FormattingEnabled` (#445), `AutoSize` (#438) and the ToolStrip family (#552)
+      in (#590): no shape has an opaque statement or an entry that needs attention, and what stays guarded is only
+      `BeginInit`/`EndInit`, `UseVisualStyleBackColor` and `UseCompatibleTextRendering`, dropped with their reason
+      (`DesignerShapeTests`).
 - [ ] Check the import wizard, report navigation and first form interactively on each backend
       (GTK 3 checked, Windows and macOS pending).
 - [x] Pin licensed source files, compare migration outcomes and mapping counts, build and open every
