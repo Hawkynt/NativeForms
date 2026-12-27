@@ -149,7 +149,6 @@ internal static partial class WinFormsApiCoverage {
     "CanEnableIme" or "DefaultImeMode" or "ImeModeBase" or "PropagatingImeMode" => ImeModes,
     "CreateHandle" or "DestroyHandle" or "RecreateHandle" or "RecreatingHandle" => "the toolkit creates, re-creates and destroys the native peer itself when a property needs it; react in OnHandleCreated and OnHandleDestroyed",
     "RaiseKeyEvent" or "RaiseMouseEvent" or "RaisePaintEvent" or "RaiseDragEvent" => "raises a handler kept under a key of the component's EventHandlerList; WinForms' own keys are private, so only a derived control's events go through it, and NativeForms events have no such keys: raise yours from OnKeyDown, OnMouseDown, OnPaint or OnDragDrop",
-    "AccessibilityNotifyClients" or "GetAccessibilityObjectById" => "Microsoft Active Accessibility by child id (WinEvents, IAccessible); NativeForms raises the platform's accessibility events itself when a name, value, state, the selection, the focus or the children change, through each control's AccessibleObject",
     "IsAccessible" => "the .NET Framework 1 switch hiding a control from accessibility clients; every NativeForms control exposes its AccessibleObject",
     "RenderRightToLeft" => "obsolete in WinForms and always false; right-to-left painting follows RightToLeft and RightToLeftLayout",
     "ScaleCore" => "the .NET Framework 1 scaling hook, obsolete in WinForms; override ScaleControl",
@@ -196,9 +195,25 @@ internal static partial class WinFormsApiCoverage {
       return "Win32 IMM32 calls on a window handle (ImmGetContext, conversion-mode tables); the platform's input method serves every NativeForms text widget";
     if (name is Forms + "RichTextBoxSelectionAttribute" or Forms + "RichTextBoxWordPunctuations")
       return "no public WinForms member takes or returns it: a leftover of the Rich Edit wrapper's private helpers";
+    if (AccessibleTypeScope(name) is { } accessible)
+      return accessible;
 
     return null;
   }
+
+  // #269: the accessible objects WinForms builds on a Win32 handle or on a type NativeForms has no control for.
+  private static string? AccessibleTypeScope(string name) => name switch {
+    Forms + "ComboBox.ChildAccessibleObject" => "the element of a native combo box's Win32 child window (its edit or list box), made from the child's handle; the platform's own combo box widget publishes its parts itself",
+    Forms + "ToolStripDropDown.ToolStripDropDownAccessibleObject" => "the element of a drop-down window; a NativeForms `ToolStripDropDown` is a component the menu engine shows, not a control, so there is no element of its own to derive from, and its items publish `ToolStripItem.ToolStripItemAccessibleObject`s",
+    Forms + "DataGridColumnStyle.DataGridColumnHeaderAccessibleObject" => "the column header element of the removed .NET Framework `DataGrid`; the grid converts to `DataGridView`, which publishes its column headers itself",
+    _ => null,
+  };
+
+  /// <summary>Why a member of an accessible object is out of scope, or <see langword="null"/> (#269).</summary>
+  private static string? AccessibleMemberScope(string name, ISymbol member) => (name, member.Name) switch {
+    (Forms + "AccessibleObject", "UseStdAccessibleObjects") => "wraps the system's standard MSAA object of a Win32 window handle; a NativeForms element answers every query itself, on each platform, and a native widget publishes its own",
+    _ => null,
+  };
 
   private const string RetiredOnStrips = "hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply";
 
@@ -387,6 +402,8 @@ internal static partial class WinFormsApiCoverage {
       return CellKindSettings;
     if (GridMemberScope(name, member, id) is { } grid)
       return grid;
+    if (AccessibleMemberScope(name, member) is { } accessible)
+      return accessible;
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor, Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] }
         || member is IMethodSymbol { Name: "GetObjectData" or "Serialize" or "Deserialize", Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] })
       return Serialization;

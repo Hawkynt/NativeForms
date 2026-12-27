@@ -122,6 +122,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   internal static string? FormsTarget(WinFormsMapping mapping, string type) {
     // A nested type (LinkLabel.Link) keeps its path under the mapped outer type.
     var relative = type[(Forms.Length + 1)..];
+    if (AccessibleObjectTarget(relative) is { } accessible)
+      return Toolkit + "." + accessible;
     // The item collections of the removed menus, tool bar and status bar are the tool strip items they become (#762).
     if (relative is "Menu.MenuItemCollection" or "ToolBar.ToolBarButtonCollection" or "StatusBar.StatusBarPanelCollection")
       return Toolkit + ".ToolStripItemCollection";
@@ -161,6 +163,19 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     return mappedType.StartsWith(Toolkit + ".", StringComparison.Ordinal) ? mappedType : Toolkit + "." + mappedType;
   }
 
+  /// <summary>
+  /// The toolkit's accessible object for one WinForms nests in a control (#269): every control's own is the
+  /// toolkit's <c>ControlAccessibleObject</c>, every tool strip item's the item's <c>ToolStripItemAccessibleObject</c>;
+  /// <see langword="null"/> for the others, which keep their path.
+  /// </summary>
+  private static string? AccessibleObjectTarget(string relative) => relative switch {
+    "Control.ControlAccessibleObject" or "ButtonBase.ButtonBaseAccessibleObject" or "CheckBox.CheckBoxAccessibleObject"
+      or "RadioButton.RadioButtonAccessibleObject" or "DateTimePicker.DateTimePickerAccessibleObject"
+      or "DomainUpDown.DomainUpDownAccessibleObject" or "ToolStrip.ToolStripAccessibleObject" => "ControlAccessibleObject",
+    "ToolStripDropDownItemAccessibleObject" or "ToolStripSplitButton.ToolStripSplitButtonAccessibleObject" => "ToolStripItem.ToolStripItemAccessibleObject",
+    _ => null,
+  };
+
   // System.Drawing.Printing keeps its shape in Hawkynt.NativeForms.Printing; its handler delegates become EventHandler<T>.
   internal static string? PrintingType(string name) => name switch {
     "PrintPageEventHandler" or "PrintEventHandler" or "QueryPageSettingsEventHandler" => $"System.EventHandler<global::{Printing}.{name[..^"Handler".Length]}Args>",
@@ -182,9 +197,10 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       this.Record(node, ChartingSource, "Import the NativeForms charting namespace.");
       return node.WithName(ParseName(ChartingTarget).WithTriviaFrom(node.Name));
     }
-    // The layout engine and its settings live in the toolkit's own namespace.
-    if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) == Forms + ".Layout" && node.Alias is null) {
-      this.Record(node, Forms + ".Layout", "The layout types are in the NativeForms namespace.");
+    // The layout engine and its settings, and the UI Automation enums (#269), live in the toolkit's own namespace.
+    if (node.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) is Forms + ".Layout" or Forms + ".Automation" && node.Alias is null) {
+      var source = node.Name!.ToString().Replace("global::", "", StringComparison.Ordinal);
+      this.Record(node, source, source == Forms + ".Layout" ? "The layout types are in the NativeForms namespace." : "The UI Automation types are in the NativeForms namespace.");
       if (node.Parent?.ChildNodes().OfType<UsingDirectiveSyntax>().Any(u => u.Alias is null && u.Name?.ToString().Replace("global::", "", StringComparison.Ordinal) is Forms or Toolkit) == true)
         return null;
       return node.WithName(ParseName(Toolkit).WithTriviaFrom(node.Name));
