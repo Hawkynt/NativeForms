@@ -146,6 +146,58 @@ public class ToolStripDropDown : Component, IToolStrip {
     this.ShowAt(backend, control.PointToScreen(clientLocation), control.OwnerWindowPeer, direction);
   }
 
+  /// <summary>Opens the drop-down at a point in <paramref name="control"/>'s client space.</summary>
+  public void Show(Control control, int x, int y) => this.Show(control, new Point(x, y));
+
+  /// <summary>
+  /// Opens the drop-down at a point on the screen, extending down and to the right of it. It belongs to the window
+  /// of the strip its <see cref="OwnerItem"/> is on, else to the active form; with neither (no form is up) it does not
+  /// open.
+  /// </summary>
+  public void Show(Point screenLocation) => this.Show(screenLocation, ToolStripDropDownDirection.Default);
+
+  /// <summary>Opens the drop-down at a point on the screen, extending in <paramref name="direction"/> from it.</summary>
+  /// <inheritdoc cref="Show(Point)" path="/summary"/>
+  public void Show(Point screenLocation, ToolStripDropDownDirection direction) {
+    var anchor = (this.OwnerItem?.Owner as Control)?.FindForm() ?? Form.ActiveForm;
+    var backend = anchor?.Backend ?? _backend;
+    if (backend is null)
+      return;
+
+    this.ShowAt(backend, screenLocation, anchor?.WindowPeer, direction);
+  }
+
+  /// <summary>Opens the drop-down at a point on the screen.</summary>
+  public void Show(int x, int y) => this.Show(new Point(x, y));
+
+  /// <summary>Opens the drop-down where it was last shown; one never shown opens at the pointer.</summary>
+  public void Show() {
+    if (_shownAt is { } last)
+      this.Show(last.Location, last.Direction);
+    else
+      this.Show(Cursor.Position);
+  }
+
+  /// <summary>
+  /// Whether the drop-down is open, as <see cref="IsOpen"/>. Setting it to <see langword="false"/> closes it as
+  /// <see cref="Close()"/> does; setting it to <see langword="true"/> opens a closed one as <see cref="Show()"/> does.
+  /// </summary>
+  public bool Visible {
+    get => this.IsOpen;
+    set {
+      if (value == this.IsOpen)
+        return;
+
+      if (value)
+        this.Show();
+      else
+        this.Close();
+    }
+  }
+
+  /// <summary>Where the drop-down was last opened, for <see cref="Show()"/>.</summary>
+  private (Point Location, ToolStripDropDownDirection Direction)? _shownAt;
+
   /// <summary>Opens the drop-down at an absolute screen position on the given backend, unless an
   /// <see cref="Opening"/> handler vetoes it or it has nothing to show.</summary>
   /// <param name="backend">The backend that owns the display connection the drop-down is put up on.</param>
@@ -163,6 +215,7 @@ public class ToolStripDropDown : Component, IToolStrip {
     }
 
     engine.Owner = owner;
+    _shownAt = (screenLocation, direction);
     engine.Open(this, screenLocation, this.Searchable, direction);
   }
 

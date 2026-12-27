@@ -47,6 +47,34 @@ public abstract partial class ToolStripItem {
   /// <summary>Where the strip's last layout pass put the item: on the strip, in its overflow, or nowhere.</summary>
   public ToolStripItemPlacement Placement => this.Owner is ToolStripBase strip ? strip.ItemPlacement(this) : ToolStripItemPlacement.None;
 
+  /// <summary>The item's width: its slot's after the last layout pass, else the width of its <see cref="Size"/>.
+  /// Setting it sets the width of <see cref="Size"/>, which the strip lays the item out at while
+  /// <see cref="AutoSize"/> is off.</summary>
+  public int Width {
+    get => this.Bounds is { IsEmpty: false } slot ? slot.Width : this.Size.Width;
+    set => this.Size = this.Size with { Width = value };
+  }
+
+  /// <summary>The item's height: its slot's after the last layout pass, else the height of its
+  /// <see cref="Size"/>. Setting it sets the height of <see cref="Size"/>; on a strip the item still takes the
+  /// row's height.</summary>
+  public int Height {
+    get => this.Bounds is { IsEmpty: false } slot ? slot.Height : this.Size.Height;
+    set => this.Size = this.Size with { Height = value };
+  }
+
+  /// <summary>
+  /// Where the item's image and caption go, inside the two-pixel edge its hot and pressed backgrounds frame, in
+  /// the item's own coordinates (its top-left corner is 0, 0), as in Windows Forms.
+  /// </summary>
+  public Rectangle ContentRectangle => new(2, 2, Math.Max(0, this.Width - 4), Math.Max(0, this.Height - 4));
+
+  /// <summary>Whether the item lists in a drop-down: a menu's, a context menu, or the overflow of its strip.</summary>
+  public bool IsOnDropDown => this.Owner is ToolStripDropDown || this.IsOnOverflow;
+
+  /// <summary>Whether the strip's last layout pass sent the item to its overflow.</summary>
+  public bool IsOnOverflow => this.Placement == ToolStripItemPlacement.Overflow;
+
   /// <summary>Raised after <see cref="Available"/> changed.</summary>
   public event EventHandler? AvailableChanged {
     add => (_events ??= new()).Add(_availableChangedEvent, value);

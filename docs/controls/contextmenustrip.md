@@ -48,6 +48,10 @@ menu item's drop-down as well.
 | `ShowImageMargin` | `bool` (default `true`) | The column for item icons (and the marks, without a check margin). With neither margin the captions start 6 px from the edge and no icons or marks are drawn. |
 | `Show(Control control, Point clientLocation)` | method | Opens the menu at a position given in `control`'s client space. The control must be realized — only a live widget knows its screen position; before that the call is a no-op. |
 | `Show(Control, Point, ToolStripDropDownDirection)` | method | As above, extending in the given direction from the point (`AboveLeft` puts the menu's bottom-right corner on it). |
+| `Show(Control, int x, int y)` | method | `Show(control, new Point(x, y))`. |
+| `Show(Point screenLocation)`, `Show(Point, ToolStripDropDownDirection)`, `Show(int x, int y)` | method | Opens the menu at a point on the screen, on the form of its owner item's strip, else on the active form; with no form up it does not open. |
+| `Show()` | method | Opens the menu again where it was last shown (at the pointer when it never was). |
+| `Visible` | `bool` | Whether the menu is open; `false` closes it, `true` opens it as `Show()` does. |
 | `ShowSearchBox` | `bool` (default `false`) | Whether the menu opens with a search field as its first row, narrowing the items below it as you type. |
 
 `ContextMenuStrip` is a component, not a control: it does not derive from `Control`, owns no peer
@@ -89,4 +93,4 @@ until it opens, and can serve any number of controls at once.
 - It is a component, not a control, so the control members WinForms' `ToolStripDropDown` inherits from
   `ToolStrip` (`ImageScalingSize`, `RenderMode`, `Size`, …) do not carry over; the drop-down members do.
 - `AutoClose` off also ignores Escape: only `Close()` closes the menu.
-- `Show` takes a control plus a client-space point only; there is no screen-point overload, and the control must be realized.
+- `Show(Control, …)` needs the control realized; a screen-point `Show` needs a form up, whose window the menu belongs to.
