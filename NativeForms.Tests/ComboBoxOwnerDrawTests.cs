@@ -368,6 +368,32 @@ internal sealed class ComboBoxOwnerDrawTests {
   }
 
   [Test]
+  public void An_assigned_custom_source_replaces_the_strings_completions_come_from() {
+    var combo = Editable(AutoCompleteMode.Append, AutoCompleteSource.CustomSource, out _, "apple");
+    combo.AutoCompleteCustomSource.Add("Bern");
+    var cities = new AutoCompleteStringCollection();
+    cities.AddRange("Berlin");
+
+    combo.AutoCompleteCustomSource = cities;
+    EditorOf(combo).Text = "Ber";
+
+    Assert.Multiple(() => {
+      Assert.That(combo.AutoCompleteCustomSource, Is.SameAs(cities));
+      Assert.That(combo.Text, Is.EqualTo("Berlin"));
+    });
+  }
+
+  [Test]
+  public void Assigning_no_custom_source_leaves_an_empty_one() {
+    var combo = new ComboBox();
+    combo.AutoCompleteCustomSource.Add("Bern");
+
+    combo.AutoCompleteCustomSource = null;
+
+    Assert.That(combo.AutoCompleteCustomSource, Is.Empty);
+  }
+
+  [Test]
   public void Committing_a_custom_suggestion_sets_the_text_and_selects_a_matching_item() {
     var combo = Editable(AutoCompleteMode.Suggest, AutoCompleteSource.CustomSource, out var backend, "Bern", "Rome");
     combo.AutoCompleteCustomSource.AddRange("Berlin", "Bern");
