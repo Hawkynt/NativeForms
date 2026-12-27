@@ -564,6 +564,18 @@ internal sealed partial class WinFormsMappingTests {
     Assert.That(rows.Members.Prepend(rows.Self).Where(r => r.Status == Status.Missing).Select(r => r.Key), Is.Empty);
   }
 
+  [Test]
+  public void Given_TheDataBindingGroup_Then_NoMemberIsMissing() {
+    // #716 closes: every data binding member WinForms code uses has a counterpart or is out of scope with its reason.
+    var missing = Api.SelectMany(t => t.Members.Prepend(t.Self)).Where(r => r.Status == Status.Missing && GroupOf(r).Issue == 716).Select(r => r.Key);
+
+    Assert.That(missing, Is.Empty);
+  }
+
+  [Test]
+  public void Given_TheItemChangedArguments_Then_TheyBelongToTheDataBindingGroup()
+    => Assert.That(GroupOf(Api.Single(t => t.Type == Forms + "ItemChangedEventArgs").Self).Issue, Is.EqualTo(716));
+
   [TestCase("GetItemProperties()")]
   [TestCase("GetItemProperties(ArrayList, ArrayList)")]
   [TestCase("GetItemProperties(Type, int, ArrayList, ArrayList)")]

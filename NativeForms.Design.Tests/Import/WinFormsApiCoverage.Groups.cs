@@ -24,7 +24,7 @@ internal static partial class WinFormsApiCoverage {
     new("DataGridView", 715, [Forms + "DataGridView", Forms + "IDataGridViewEditingControl"]),
     new("Data binding", 716, [Forms + "Binding", Forms + "ControlBindingsCollection", Forms + "CurrencyManager", Forms + "PropertyManager",
       Forms + "ConvertEventArgs", Forms + "ICurrencyManagerProvider", Forms + "IBindableComponent", Forms + "DataSourceUpdateMode",
-      Forms + "ListBindingConverter", Forms + "ListBindingHelper"]),
+      Forms + "ListBindingConverter", Forms + "ListBindingHelper", Forms + "ItemChanged"]),
     new("WebBrowser and the HTML document", 544, [Forms + "WebBrowser", Forms + "Html"]),
     new("Accessibility objects", 269, ["*AccessibleObject", Forms + "Accessible", Forms + "AccessibleEvents", Forms + "Automation."]),
     new("ToolStripContainer and its panels", 349, [Forms + "ToolStripContainer", Forms + "ToolStripContentPanel", Forms + "ToolStripPanel"]),

@@ -448,6 +448,64 @@ internal sealed class WinFormsConversionTests {
   }
 
   [Test]
+  public void Given_CodeExtendingAndWatchingTheBindingPlumbing_When_Converted_Then_ItCompilesUnguardedAgainstTheToolkit() {
+    // #716: the context's and the bindings' collection members, the currencies' events and hooks, the navigator's initialization.
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Plumbing.cs"] = """
+        using System;
+        using System.Collections;
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        namespace Store;
+        public class TrackingContext : BindingContext {
+          public int Changes;
+          protected override void AddCore(object dataSource, BindingManagerBase listManager) => base.AddCore(dataSource, listManager);
+          protected override void OnCollectionChanged(CollectionChangeEventArgs ccevent) { ++Changes; base.OnCollectionChanged(ccevent); }
+          public void Forget(object dataSource) { Remove(dataSource); Clear(); }
+        }
+        public class Customer {
+          public string Name { get; set; } = "";
+        }
+        public class Plumbing : Form {
+          private readonly BindingSource _source = new BindingSource();
+          private readonly Customer _customer = new Customer();
+          private readonly BindingNavigator _navigator = new BindingNavigator(true);
+          private readonly TextBox _name = new TextBox();
+          public void Wire() {
+            _navigator.BeginInit();
+            _navigator.BindingSource = _source;
+            _navigator.EndInit();
+            var currency = (CurrencyManager)BindingContext[_source];
+            currency.ItemChanged += new ItemChangedEventHandler(OnItemChanged);
+            currency.ListChanged += (s, e) => Text = e.ListChangedType.ToString();
+            currency.MetaDataChanged += (s, e) => Text = "shape";
+            currency.Bindings.CollectionChanged += (s, e) => Text = e.Action.ToString();
+            var binding = _name.DataBindings.Add("Text", _customer, "Name");
+            BindingContext.UpdateBinding(new TrackingContext(), binding);
+            var bindings = new ControlBindingsCollection(_name);
+            var manager = new PropertyManager();
+            Text = bindings.Count + manager.Count.ToString();
+          }
+          private void OnItemChanged(object sender, ItemChangedEventArgs e) => Text = e.Index.ToString();
+        }
+        public class CountingNavigator : BindingNavigator {
+          public int Refreshes;
+          protected override void OnRefreshItems() { ++Refreshes; base.OnRefreshItems(); }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["Plumbing.cs"];
+    Compile(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("BindingContext.UpdateBinding(new TrackingContext(), binding)"));
+      Assert.That(code, Does.Contain("protected override void OnRefreshItems()"));
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty);
+    });
+  }
+
+  [Test]
   public void Given_MembersTheToolkitAlreadyHad_When_AFormUsesThem_Then_TheyCarryOverInsteadOfMovingOut() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Entry.Designer.cs"] = """
