@@ -272,7 +272,7 @@ public abstract class ToolStripBase : OwnerDrawnControl, IToolStrip {
   }
 
   /// <summary>The <see cref="ShowItemToolTips"/> of a strip nobody set it on.</summary>
-  private protected virtual bool DefaultShowItemToolTips => false;
+  protected virtual bool DefaultShowItemToolTips => false;
 
   /// <summary>
   /// Whether the strip spans the whole row of the tool strip panel it sits in rather than its own

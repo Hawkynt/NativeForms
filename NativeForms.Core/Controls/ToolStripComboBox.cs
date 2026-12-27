@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
@@ -85,7 +86,11 @@ public class ToolStripComboBox : ToolStripControlHost {
   }
 
   /// <summary>The suggestions of <see cref="AutoCompleteSource.CustomSource"/>.</summary>
-  public AutoCompleteStringCollection AutoCompleteCustomSource => this.ComboBox.AutoCompleteCustomSource;
+  [AllowNull]
+  public AutoCompleteStringCollection AutoCompleteCustomSource {
+    get => this.ComboBox.AutoCompleteCustomSource;
+    set => this.ComboBox.AutoCompleteCustomSource = value;
+  }
 
   /// <summary>The open list's height in pixels; see <see cref="ComboBox.DropDownHeight"/>.</summary>
   public int DropDownHeight {

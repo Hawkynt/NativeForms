@@ -82,7 +82,7 @@ public abstract partial class ToolStripItem {
   }
 
   /// <summary>The <see cref="DisplayStyle"/> of an item nobody set it on.</summary>
-  private protected virtual ToolStripItemDisplayStyle DefaultDisplayStyle => ToolStripItemDisplayStyle.ImageAndText;
+  protected virtual ToolStripItemDisplayStyle DefaultDisplayStyle => ToolStripItemDisplayStyle.ImageAndText;
 
   /// <summary>
   /// Which end of a stacking strip the item sits at. <see cref="ToolStripItemAlignment.Right"/> items are
@@ -199,7 +199,7 @@ public abstract partial class ToolStripItem {
   }
 
   /// <summary>The <see cref="AutoToolTip"/> of an item nobody set it on.</summary>
-  private protected virtual bool DefaultAutoToolTip => false;
+  protected virtual bool DefaultAutoToolTip => false;
 
   /// <summary>Whether a second click soon after the first raises <see cref="DoubleClick"/> rather than a
   /// second <see cref="Click"/>. Off by default.</summary>

@@ -200,7 +200,7 @@ public class ToolStrip : ToolStripBase {
   private protected override bool DefaultCanOverflow => true;
 
   /// <inheritdoc/>
-  private protected override bool DefaultShowItemToolTips => true;
+  protected override bool DefaultShowItemToolTips => true;
 
   /// <inheritdoc/>
   private protected override bool DefaultStretch => false;
