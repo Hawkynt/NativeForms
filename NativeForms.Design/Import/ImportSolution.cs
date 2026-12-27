@@ -21,7 +21,7 @@ internal sealed class ImportSolution {
       var folder = Path.GetDirectoryName(path)!;
       XElement xml;
       try {
-        xml = XElement.Load(path);
+        xml = VisualStudioProject.AsMsBuild(XElement.Load(path), root, path);
       } catch (System.Xml.XmlException) {
         continue;
       }

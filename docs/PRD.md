@@ -4828,6 +4828,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `SubType`/`DependentUpon`/`Link`, references, project references by GUID within the tree; COM references,
       unknown GUIDs and build events are reported; a wildcard `AssemblyVersion` turns `Deterministic` off. Their
       `ToolTip.SetToolTip` calls are designer-editable extender properties (`VisualStudio2003ImportTests`).
+- [x] Visual Basic projects of Visual Studio .NET 2002/2003 (#590): `<VisualStudioProject><VisualBasic>` `.vbproj`
+      files go through the same reader and then the Visual Basic conversion, with their `Option` settings, project
+      `Imports`, constants and startup object (`OptionInfer` off, as before Visual Basic 9); references by GUID work
+      between C# and Visual Basic projects in both directions, and projects convert in reference order. A form's own
+      `Shared Sub Main` stays the entry point. A file linked from outside the selected folder comes along
+      (`VisualStudio2003ImportTests`).
 - [x] Visual Basic projects (#474): accept a `.vbproj` and solutions that contain one, and convert it to
       C# before the WinForms import with the importer's own lexer, parser and converter (no Visual Basic
       compiler, no third-party converter). Comments, regions and `#If` (evaluated with the project's

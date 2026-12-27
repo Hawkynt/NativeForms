@@ -5,12 +5,13 @@ namespace Hawkynt.NativeForms.Design;
 
 /// <summary>
 /// Reads a Visual Studio .NET 2002/2003 project file, the format before MSBuild
-/// (<c>&lt;VisualStudioProject&gt;&lt;CSHARP&gt;&lt;Build&gt;&lt;Settings/&gt;&lt;References/&gt;&lt;/Build&gt;&lt;Files&gt;…</c>), and
+/// (<c>&lt;VisualStudioProject&gt;&lt;CSHARP&gt;</c> or <c>&lt;VisualBasic&gt;</c>, then <c>&lt;Build&gt;&lt;Settings/&gt;&lt;References/&gt;&lt;/Build&gt;&lt;Files&gt;…</c>), and
 /// rewrites it as the legacy MSBuild project Visual Studio 2005 would have made of it, so the project
 /// conversion carries on as for any other legacy project (#590). Settings become properties, each
 /// <c>Config</c> a conditional property group, <c>File</c> entries items with their <c>SubType</c>,
 /// <c>DependentUpon</c> and <c>Link</c>, references by assembly name references, and references by project
-/// GUID project references to the project in the tree with that GUID.
+/// GUID project references to the project in the tree with that GUID. A Visual Basic project keeps its compiler
+/// options and its project-wide <c>Imports</c>, for the Visual Basic conversion that runs next.
 /// </summary>
 /// <remarks>
 /// The format is the one the Visual Studio 2005 conversion wizard reads; its element and attribute names are
@@ -20,12 +21,15 @@ internal static class VisualStudioProject {
   /// <summary>Settings attributes that carry over as properties of the same name.</summary>
   private static readonly string[] _Settings = ["AssemblyName", "OutputType", "RootNamespace", "ApplicationIcon", "StartupObject", "AssemblyOriginatorKeyFile", "RunPostBuildEvent"];
 
+  /// <summary>Settings attributes of a Visual Basic project that the Visual Basic conversion reads.</summary>
+  private static readonly string[] _VisualBasicSettings = ["OptionCompare", "OptionExplicit", "OptionStrict"];
+
   /// <summary>Settings attributes that carry over but need a look: build events run commands with the old IDE's macros.</summary>
   private static readonly string[] _Reviewed = ["PreBuildEvent", "PostBuildEvent"];
 
   /// <summary>Settings attributes the SDK replaces with its own defaults or that only the old IDE read.</summary>
   private static readonly HashSet<string> _Dropped = [
-    "AssemblyKeyContainerName", "AssemblyKeyProviderName", "DefaultClientScript", "DefaultHTMLPageLayout", "DefaultTargetSchema", "DelaySign",
+    "AssemblyKeyContainerName", "AssemblyKeyProviderName", "AssemblyOriginatorKeyMode", "DefaultClientScript", "DefaultHTMLPageLayout", "DefaultTargetSchema", "DelaySign",
   ];
 
   /// <summary>Config attributes that carry over as properties of the same name, per configuration.</summary>
@@ -33,12 +37,22 @@ internal static class VisualStudioProject {
     "DefineConstants", "AllowUnsafeBlocks", "CheckForOverflowUnderflow", "TreatWarningsAsErrors", "WarningLevel", "NoWarn", "DocumentationFile",
   ];
 
+  /// <summary>Config attributes of a Visual Basic project that the Visual Basic conversion reads.</summary>
+  private static readonly string[] _VisualBasicConfigSettings = ["DefineDebug", "DefineTrace"];
+
   /// <summary>Whether the file is a Visual Studio .NET 2002/2003 project.</summary>
   internal static bool Is(XElement xml) => xml.Name.LocalName == "VisualStudioProject";
 
   /// <summary>The project's GUID, or <see langword="null"/>: the language element's <c>ProjectGuid</c> attribute, or an MSBuild <c>ProjectGuid</c>.</summary>
   internal static string? GuidOf(XElement xml)
     => Normalize(Is(xml) ? (string?)xml.Elements().FirstOrDefault()?.Attribute("ProjectGuid") : xml.Descendants().FirstOrDefault(e => e.Name.LocalName == "ProjectGuid")?.Value);
+
+  /// <summary>The project as MSBuild XML, to read its items and references: a Visual Studio .NET project converted, any other as it is.</summary>
+  /// <param name="xml">The project's root element.</param>
+  /// <param name="root">The folder of the import, searched for projects referenced by GUID.</param>
+  /// <param name="path">The project's full path.</param>
+  internal static XElement AsMsBuild(XElement xml, string root, string path)
+    => Is(xml) ? ToMsBuild(xml, root, Path.GetDirectoryName(path)!, Path.GetRelativePath(root, path), null) : xml;
 
   /// <summary>
   /// The legacy MSBuild project for a Visual Studio .NET project file.
@@ -48,11 +62,12 @@ internal static class VisualStudioProject {
   /// <param name="folder">The project's folder.</param>
   /// <param name="project">The project's path relative to <paramref name="root"/>, for the report.</param>
   /// <param name="report">Receives what was converted, dropped or needs attention; <see langword="null"/> to only read references.</param>
-  /// <exception cref="InvalidDataException">The project is not a C# project.</exception>
+  /// <exception cref="InvalidDataException">The project is neither a C# nor a Visual Basic project.</exception>
   internal static XElement ToMsBuild(XElement xml, string root, string folder, string project, MigrationReport? report) {
     var language = xml.Elements().FirstOrDefault();
-    if (language?.Name.LocalName != "CSHARP")
-      throw new InvalidDataException($"'{project}' is a Visual Studio .NET {language?.Name.LocalName ?? "empty"} project; only C# projects can be converted.");
+    if (language?.Name.LocalName is not ("CSHARP" or "VisualBasic"))
+      throw new InvalidDataException($"'{project}' is a Visual Studio .NET {language?.Name.LocalName ?? "empty"} project; only C# and Visual Basic projects can be converted.");
+    var visualBasic = language.Name.LocalName == "VisualBasic";
 
     var version = (string?)language.Attribute("ProductVersion") ?? "";
     Add(report, project, language, "VisualStudioProject", MigrationOutcome.Adjusted,
@@ -71,11 +86,12 @@ internal static class VisualStudioProject {
         if (attribute.Value.Length == 0 || _Dropped.Contains(name))
           continue;
 
-        if (_Settings.Contains(name) || _Reviewed.Contains(name))
+        var kept = _Settings.Contains(name) || visualBasic && _VisualBasicSettings.Contains(name);
+        if (kept || _Reviewed.Contains(name))
           properties.Add(new XElement(name, attribute.Value));
         if (_Reviewed.Contains(name))
           Add(report, project, settings, name, MigrationOutcome.NeedsAttention, "Build event kept; check its commands and macros before building.");
-        else if (!_Settings.Contains(name))
+        else if (!kept)
           Add(report, project, settings, name, MigrationOutcome.Adjusted, $"Setting {name}=\"{attribute.Value}\" dropped; the SDK project uses its own default.");
       }
 
@@ -83,10 +99,14 @@ internal static class VisualStudioProject {
         properties.Add(new XElement("SignAssembly", "true"));
     }
 
+    // Local type inference came with Visual Basic 9; before, a Dim without a type was an Object.
+    if (visualBasic)
+      properties.Add(new XElement("OptionInfer", "Off"));
+
     result.Add(properties);
     foreach (var config in settings?.Elements("Config") ?? []) {
       var group = new XElement("PropertyGroup", new XAttribute("Condition", $" '$(Configuration)' == '{(string?)config.Attribute("Name") ?? "Debug"}' "));
-      foreach (var name in _ConfigSettings)
+      foreach (var name in visualBasic ? _ConfigSettings.Concat(_VisualBasicConfigSettings) : _ConfigSettings)
         if ((string?)config.Attribute(name) is { Length: > 0 } value)
           group.Add(new XElement(name, value));
       if (group.HasElements)
@@ -98,11 +118,16 @@ internal static class VisualStudioProject {
       if (Reference(reference, root, folder, project, report) is { } converted)
         items.Add(converted);
 
+    if (visualBasic)
+      foreach (var import in build?.Element("Imports")?.Elements("Import") ?? [])
+        if ((string?)import.Attribute("Namespace") is { Length: > 0 } imported)
+          items.Add(new XElement("Import", new XAttribute("Include", imported)));
+
     foreach (var file in language.Element("Files")?.Element("Include")?.Elements("File") ?? []) {
       if ((string?)file.Attribute("RelPath") is not { Length: > 0 } path)
         continue;
 
-      var action = (string?)file.Attribute("BuildAction") ?? (path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) ? "Compile" : "None");
+      var action = (string?)file.Attribute("BuildAction") ?? (path.EndsWith(visualBasic ? ".vb" : ".cs", StringComparison.OrdinalIgnoreCase) ? "Compile" : "None");
       var link = (string?)file.Attribute("Link");
       var item = new XElement(action is "Compile" or "EmbeddedResource" or "Content" ? action : "None", new XAttribute("Include", link ?? path));
       if (link is not null)
@@ -144,7 +169,9 @@ internal static class VisualStudioProject {
 
   /// <summary>The project in the tree with that GUID, Visual Studio .NET or MSBuild.</summary>
   private static string? FindProject(string root, string guid) {
-    foreach (var path in Directory.EnumerateFiles(root, "*.csproj", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint }).Order(StringComparer.Ordinal)) {
+    foreach (var path in Directory.EnumerateFiles(root, "*.*proj", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint }).Order(StringComparer.Ordinal)) {
+      if (Path.GetExtension(path).ToLowerInvariant() is not (".csproj" or ".vbproj"))
+        continue;
       try {
         if (GuidOf(XElement.Load(path)) == guid)
           return path;

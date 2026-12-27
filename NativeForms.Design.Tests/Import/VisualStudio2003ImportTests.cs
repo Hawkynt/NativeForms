@@ -469,4 +469,365 @@ internal sealed class VisualStudio2003ImportTests {
       Assert.That(document.Statements.Where(s => s.Kind == DesignStatementKind.Opaque).Select(s => s.Text), Has.None.Contains("SetToolTip"), "the tips are not read-only");
     });
   }
+
+  private const string LedgerGuid = "{0D4B2C1E-7A35-4C0B-9E55-6F1D2A3B4C01}";
+  private const string BooksGuid = "{0D4B2C1E-7A35-4C0B-9E55-6F1D2A3B4C02}";
+  private const string RatesGuid = "{0D4B2C1E-7A35-4C0B-9E55-6F1D2A3B4C03}";
+
+  private static string VisualBasicProject(string name, string guid, string outputType, string startup, string references, string files) => $$"""
+    <VisualStudioProject>
+        <VisualBasic
+            ProjectType = "Local"
+            ProductVersion = "7.10.3077"
+            SchemaVersion = "2.0"
+            ProjectGuid = "{{guid}}"
+        >
+            <Build>
+                <Settings
+                    ApplicationIcon = ""
+                    AssemblyKeyContainerName = ""
+                    AssemblyName = "{{name}}"
+                    AssemblyOriginatorKeyFile = ""
+                    AssemblyOriginatorKeyMode = "None"
+                    DefaultClientScript = "JScript"
+                    DefaultHTMLPageLayout = "Grid"
+                    DefaultTargetSchema = "IE50"
+                    DelaySign = "false"
+                    OutputType = "{{outputType}}"
+                    OptionCompare = "Binary"
+                    OptionExplicit = "On"
+                    OptionStrict = "On"
+                    RootNamespace = "{{name}}"
+                    StartupObject = "{{startup}}"
+                >
+                    <Config
+                        Name = "Debug"
+                        BaseAddress = "285212672"
+                        ConfigurationOverrideFile = ""
+                        DefineConstants = ""
+                        DefineDebug = "true"
+                        DefineTrace = "true"
+                        DebugSymbols = "true"
+                        IncrementalBuild = "true"
+                        Optimize = "false"
+                        OutputPath = "bin\"
+                        RegisterForComInterop = "false"
+                        RemoveIntegerChecks = "false"
+                        TreatWarningsAsErrors = "false"
+                        WarningLevel = "1"
+                    />
+                    <Config
+                        Name = "Release"
+                        DefineConstants = "ROUNDED=True"
+                        DefineDebug = "false"
+                        DefineTrace = "true"
+                        Optimize = "true"
+                        OutputPath = "bin\"
+                    />
+                </Settings>
+                <References>
+                    <Reference
+                        Name = "System"
+                        AssemblyName = "System"
+                    />
+                    {{references}}
+                </References>
+                <Imports>
+                    <Import Namespace = "Microsoft.VisualBasic" />
+                    <Import Namespace = "System" />
+                    <Import Namespace = "System.Drawing" />
+                    <Import Namespace = "System.Windows.Forms" />
+                </Imports>
+            </Build>
+            <Files>
+                <Include>
+                    {{files}}
+                </Include>
+            </Files>
+        </VisualBasic>
+    </VisualStudioProject>
+    """;
+
+  /// <summary>
+  /// A Visual Basic application that references a C# library by GUID, which references a Visual Basic library by GUID;
+  /// the solution lists them in that order.
+  /// </summary>
+  private string WriteVisualBasicSolution(string startup = "Ledger.MainForm", string code = "") {
+    var solution = this.Write("Ledger.sln", $$"""
+      Microsoft Visual Studio Solution File, Format Version 8.00
+      Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "Ledger", "Ledger\Ledger.vbproj", "{{LedgerGuid}}"
+      	ProjectSection(ProjectDependencies) = postProject
+      	EndProjectSection
+      EndProject
+      Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Books", "Books\Books.csproj", "{{BooksGuid}}"
+      	ProjectSection(ProjectDependencies) = postProject
+      	EndProjectSection
+      EndProject
+      Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "Rates", "Rates\Rates.vbproj", "{{RatesGuid}}"
+      	ProjectSection(ProjectDependencies) = postProject
+      	EndProjectSection
+      EndProject
+      Global
+      	GlobalSection(SolutionConfiguration) = preSolution
+      		Debug = Debug
+      		Release = Release
+      	EndGlobalSection
+      EndGlobal
+      """);
+    this.Write("Ledger/Ledger.vbproj", VisualBasicProject("Ledger", LedgerGuid, "WinExe", startup, $$"""
+      <Reference Name = "System.Drawing" AssemblyName = "System.Drawing" />
+      <Reference Name = "System.Windows.Forms" AssemblyName = "System.Windows.Forms" />
+      <Reference Name = "Books" Project = "{{BooksGuid}}" Package = "{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}" />
+      """, """
+      <File RelPath = "AssemblyInfo.vb" SubType = "Code" BuildAction = "Compile" />
+      <File RelPath = "MainForm.vb" SubType = "Form" BuildAction = "Compile" />
+      <File RelPath = "MainForm.resx" DependentUpon = "MainForm.vb" BuildAction = "EmbeddedResource" />
+      """));
+    this.Write("Ledger/AssemblyInfo.vb", """
+      Imports System
+      Imports System.Reflection
+
+      <Assembly: AssemblyTitle("Ledger")>
+      <Assembly: AssemblyVersion("1.0.*")>
+      """);
+    this.Write("Ledger/MainForm.resx", "<root/>");
+    this.Write("Ledger/Old.vb", "This is not part of the project");
+    this.Write("Ledger/MainForm.vb", """
+      Public Class MainForm
+          Inherits System.Windows.Forms.Form
+
+      #Region " Windows Form Designer generated code "
+
+          Public Sub New()
+              MyBase.New()
+
+              'This call is required by the Windows Form Designer.
+              InitializeComponent()
+
+              'Add any initialization after the InitializeComponent() call
+
+          End Sub
+
+          'Form overrides dispose to clean up the component list.
+          Protected Overloads Overrides Sub Dispose(ByVal disposing As Boolean)
+              If disposing Then
+                  If Not (components Is Nothing) Then
+                      components.Dispose()
+                  End If
+              End If
+              MyBase.Dispose(disposing)
+          End Sub
+
+          'Required by the Windows Form Designer
+          Private components As System.ComponentModel.IContainer
+
+          'NOTE: The following procedure is required by the Windows Form Designer
+          'It can be modified using the Windows Form Designer.
+          'Do not modify it using the code editor.
+          Friend WithEvents amountText As System.Windows.Forms.TextBox
+          Friend WithEvents addButton As System.Windows.Forms.Button
+          Friend WithEvents toolTip1 As System.Windows.Forms.ToolTip
+          <System.Diagnostics.DebuggerStepThrough()> Private Sub InitializeComponent()
+              Me.components = New System.ComponentModel.Container
+              Me.amountText = New System.Windows.Forms.TextBox
+              Me.addButton = New System.Windows.Forms.Button
+              Me.toolTip1 = New System.Windows.Forms.ToolTip(Me.components)
+              Me.SuspendLayout()
+              '
+              'amountText
+              '
+              Me.amountText.Location = New System.Drawing.Point(8, 8)
+              Me.amountText.Name = "amountText"
+              Me.amountText.Size = New System.Drawing.Size(272, 20)
+              Me.amountText.TabIndex = 0
+              Me.amountText.Text = ""
+              '
+              'addButton
+              '
+              Me.addButton.Location = New System.Drawing.Point(205, 40)
+              Me.addButton.Name = "addButton"
+              Me.addButton.TabIndex = 1
+              Me.addButton.Text = "&Add"
+              Me.toolTip1.SetToolTip(Me.addButton, "Books the amount")
+              '
+              'MainForm
+              '
+              Me.ClientSize = New System.Drawing.Size(288, 70)
+              Me.Controls.Add(Me.addButton)
+              Me.Controls.Add(Me.amountText)
+              Me.Name = "MainForm"
+              Me.Text = "Ledger"
+              Me.ResumeLayout(False)
+
+          End Sub
+
+      #End Region
+
+          Private Sub addButton_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles addButton.Click
+              Dim booking As New Books.Booking(amountText.Text)
+              Text = booking.Total.ToString()
+          End Sub
+      $CODE$
+      End Class
+      """.Replace("$CODE$", code));
+
+    this.Write("Books/Books.csproj", $$"""
+      <VisualStudioProject>
+          <CSHARP ProjectType = "Local" ProductVersion = "7.10.3077" SchemaVersion = "2.0" ProjectGuid = "{{BooksGuid}}">
+              <Build>
+                  <Settings AssemblyName = "Books" OutputType = "Library" RootNamespace = "Books">
+                      <Config Name = "Debug" DefineConstants = "DEBUG;TRACE" />
+                  </Settings>
+                  <References>
+                      <Reference Name = "System" AssemblyName = "System" />
+                      <Reference Name = "Rates" Project = "{{RatesGuid}}" Package = "{F184B08F-C81C-45F6-A57F-5ABD9991F28F}" />
+                  </References>
+              </Build>
+              <Files>
+                  <Include>
+                      <File RelPath = "Booking.cs" SubType = "Code" BuildAction = "Compile" />
+                  </Include>
+              </Files>
+          </CSHARP>
+      </VisualStudioProject>
+      """);
+    this.Write("Books/Booking.cs", """
+      namespace Books
+      {
+      	public class Booking
+      	{
+      		private readonly string amount;
+
+      		public Booking(string amount)
+      		{
+      			this.amount = amount;
+      		}
+
+      		public int Total
+      		{
+      			get { return Rates.Rate.Apply(amount.Length); }
+      		}
+      	}
+      }
+      """);
+    this.Write("Books/Unlisted.cs", "this does not compile");
+
+    this.Write("Rates/Rates.vbproj", VisualBasicProject("Rates", RatesGuid, "Library", "", "", """<File RelPath = "Rate.vb" SubType = "Code" BuildAction = "Compile" />"""));
+    this.Write("Rates/Rate.vb", """
+      Public Class Rate
+          Public Shared Function Apply(ByVal value As Integer) As Integer
+      #If ROUNDED Then
+              Return value * 2
+      #Else
+              Return value
+      #End If
+          End Function
+      End Class
+      """);
+    return solution;
+  }
+
+  /// <summary>The compiled sources of the converted projects, by project-relative path.</summary>
+  private Dictionary<string, string> Sources(params string[] projects) {
+    var sources = new Dictionary<string, string>();
+    foreach (var project in projects) {
+      var xml = XElement.Load(Path.Combine(this.Output, project, project + ".csproj"));
+      foreach (var compile in xml.Descendants("Compile").Select(c => (string?)c.Attribute("Include") ?? (string?)c.Attribute("Update")).OfType<string>().Distinct())
+        sources[project + "/" + compile.Replace('\\', '/')] = File.ReadAllText(Path.Combine(this.Output, project, compile.Replace('\\', Path.DirectorySeparatorChar)));
+    }
+
+    return sources;
+  }
+
+  [Test]
+  public async Task Given_AVisualBasic2003Solution_When_Imported_Then_ItsProjectsAreCSharpSdkProjectsThatReferenceEachOther() {
+    var result = await ProjectImporter.ImportAsync(this.WriteVisualBasicSolution(), new() { OutputDirectory = this.Output });
+    var app = XElement.Load(Path.Combine(this.Output, "Ledger", "Ledger.csproj"));
+    var books = XElement.Load(Path.Combine(this.Output, "Books", "Books.csproj"));
+    static string? Reference(XElement xml) => ((string?)xml.Descendants("ProjectReference").SingleOrDefault()?.Attribute("Include"))?.Replace('\\', '/');
+
+    Assert.Multiple(() => {
+      Assert.That(result.Projects.Select(p => Path.GetRelativePath(this.Output, p).Replace('\\', '/')),
+        Is.EquivalentTo(new[] { "Ledger/Ledger.csproj", "Books/Books.csproj", "Rates/Rates.csproj" }));
+      Assert.That((string?)app.Attribute("Sdk"), Is.EqualTo("Microsoft.NET.Sdk"));
+      Assert.That(app.Descendants("OutputType").Single().Value, Is.EqualTo("WinExe"));
+      Assert.That(app.Descendants("RootNamespace").Single().Value, Is.EqualTo("Ledger"));
+      Assert.That(app.Descendants().Select(e => e.Name.LocalName), Has.None.AnyOf("OptionStrict", "OptionExplicit", "OptionCompare", "OptionInfer", "StartupObject", "DefineDebug", "Import"));
+      Assert.That(app.Descendants("Deterministic").Single().Value, Is.EqualTo("false"), "AssemblyVersion(\"1.0.*\") needs a non-deterministic build");
+      Assert.That(app.Descendants("Compile").Select(c => (string?)c.Attribute("Include")), Is.SupersetOf(new[] { "AssemblyInfo.cs", "MainForm.cs", "Program.cs" }).And.Not.Contain("Old.cs"));
+      Assert.That(app.Descendants("EmbeddedResource").First(e => e.Attribute("Include") is not null).Element("DependentUpon")?.Value, Is.EqualTo("MainForm.cs"));
+      Assert.That(Reference(app), Is.EqualTo("../Books/Books.csproj"), "Visual Basic to C# by GUID");
+      Assert.That(Reference(books), Is.EqualTo("../Rates/Rates.csproj"), "C# to Visual Basic by GUID");
+      Assert.That(File.ReadAllText(Path.Combine(this.Output, "Ledger.sln")), Does.Not.Contain(".vbproj"));
+      Assert.That(result.Report.Items.Where(i => i.Item == "VisualStudioProject").Select(i => i.File.Replace('\\', '/')),
+        Is.EquivalentTo(new[] { "Ledger/Ledger.vbproj", "Books/Books.csproj", "Rates/Rates.vbproj" }));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention).Select(i => $"{i.File} {i.Item} {i.Detail}"), Is.Empty);
+    });
+  }
+
+  [Test]
+  public async Task Given_AVisualBasic2003Solution_When_Imported_Then_TheCodeCompilesAndTheFormOpensInTheDesigner() {
+    await ProjectImporter.ImportAsync(this.WriteVisualBasicSolution(), new() { OutputDirectory = this.Output });
+    var sources = this.Sources("Ledger", "Books", "Rates");
+    Compile(sources);
+
+    var document = DesignDocument.Parse(sources["Ledger/MainForm.Designer.cs"]);
+    Assert.Multiple(() => {
+      Assert.That(string.Concat(sources.Values), Does.Not.Contain("WINFORMS_ORIGINAL").And.Not.Contain("VISUALBASIC_ORIGINAL"));
+      Assert.That(document.HasErrors, Is.False, sources["Ledger/MainForm.Designer.cs"]);
+      Assert.That(document.FindComponent("addButton")!.ExtenderProperties.Single().Value, Is.EqualTo(DesignValue.String("Books the amount")));
+      Assert.That(sources["Ledger/Program.cs"], Does.Contain("Application.Run(new global::Ledger.MainForm());"));
+      Assert.That(sources["Rates/Rate.cs"], Does.Contain("value * 2"), "the Release constants of the project decide #If");
+    });
+  }
+
+  [TestCase("Sub Main", null)]
+  [TestCase("Ledger.MainForm", "Ledger.MainForm")]
+  public async Task Given_AVisualBasic2003FormWithItsOwnSubMain_When_Imported_Then_ThatStaysTheOnlyEntryPoint(string startup, string? expected) {
+    await ProjectImporter.ImportAsync(this.WriteVisualBasicSolution(startup, """
+
+          Public Shared Sub Main()
+              Application.Run(New MainForm)
+          End Sub
+      """), new() { OutputDirectory = this.Output });
+
+    var app = XElement.Load(Path.Combine(this.Output, "Ledger", "Ledger.csproj"));
+    var sources = this.Sources("Ledger", "Books", "Rates");
+    Compile(sources);
+    Assert.Multiple(() => {
+      Assert.That(app.Descendants("StartupObject").SingleOrDefault()?.Value, Is.EqualTo(expected), "C# names a type; it finds a single Main itself");
+      Assert.That(sources.Keys, Has.None.EqualTo("Ledger/Program.cs"));
+      Assert.That(sources["Ledger/MainForm.cs"], Does.Contain("static void Main()"));
+    });
+  }
+
+  [Test]
+  public async Task Given_AVisualStudio2003ProjectWithALinkedFileOutsideItsFolder_When_Imported_Then_TheFileComesAlong() {
+    this.Write("Common/Shared.cs", "namespace Common { public class Shared { } }");
+    var project = this.Write("App/App.csproj", """
+      <VisualStudioProject>
+          <CSHARP ProjectType = "Local" ProductVersion = "7.0.9466" SchemaVersion = "1.0" ProjectGuid = "{0D4B2C1E-7A35-4C0B-9E55-6F1D2A3B4C04}">
+              <Build>
+                  <Settings AssemblyName = "App" OutputType = "Library" RootNamespace = "App" />
+                  <References><Reference Name = "System" AssemblyName = "System" /></References>
+              </Build>
+              <Files>
+                  <Include>
+                      <File RelPath = "Own.cs" SubType = "Code" BuildAction = "Compile" />
+                      <File RelPath = "Shared.cs" Link = "..\Common\Shared.cs" SubType = "Code" BuildAction = "Compile" />
+                  </Include>
+              </Files>
+          </CSHARP>
+      </VisualStudioProject>
+      """);
+    this.Write("App/Own.cs", "namespace App { public class Own : Common.Shared { } }");
+
+    var result = await ProjectImporter.ImportAsync(project, new() { OutputDirectory = this.Output });
+    var xml = XElement.Load(Path.Combine(this.Output, "App", "App.csproj"));
+    Assert.Multiple(() => {
+      Assert.That(File.Exists(Path.Combine(this.Output, "Common", "Shared.cs")), Is.True, "copied next to the project's folder");
+      Assert.That(xml.Descendants("Compile").Select(c => ((string?)c.Attribute("Include"))?.Replace('\\', '/')), Does.Contain("../Common/Shared.cs"));
+      Assert.That(result.Report.Items.Single(i => i.Item == "VisualStudioProject").Detail, Does.Contain("2002"));
+    });
+  }
 }
