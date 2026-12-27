@@ -2607,6 +2607,10 @@ strategy (may differ per platform; note exceptions inline).
 - [x] Threading: loop-thread affinity, `Control.Invoke`/`BeginInvoke` (PostMessage dispatcher /
       `g_idle_add`), `NativeFormsSynchronizationContext` installed by `Run`; a loop on a new thread gets its
       own dispatcher window even when that thread reuses an ended loop thread's managed id (#566)
+- [x] WinForms' `WindowsFormsSynchronizationContext` imports as `NativeFormsSynchronizationContext` (#769): a public
+      constructor (the running loop, else the registered backend), per-thread `AutoInstall` that `Run` honours,
+      `Uninstall()` putting the thread's earlier context back and turning `AutoInstall` off, `Dispose`.
+      `SynchronizationContextMembersTests`, `WinFormsSynchronizationContextTests`
 
 ---
 
