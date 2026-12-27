@@ -596,6 +596,25 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void Clipboard_formats_files_audio_and_data_convert_unguarded() {
+    Converts("""
+          Clipboard.SetText("{\\rtf1 cat}", TextDataFormat.Rtf);
+          if (Clipboard.ContainsText(TextDataFormat.Rtf)) label.Text = Clipboard.GetText(TextDataFormat.Rtf);
+          var files = new System.Collections.Specialized.StringCollection();
+          files.Add(@"C:\a.txt");
+          Clipboard.SetFileDropList(files);
+          if (Clipboard.ContainsFileDropList()) label.Text = Clipboard.GetFileDropList()[0];
+          Clipboard.SetAudio(new byte[] { 1 });
+          if (Clipboard.ContainsAudio()) Clipboard.GetAudioStream().Dispose();
+          Clipboard.SetData("cats", 3);
+          if (Clipboard.ContainsData("cats")) label.Text = Clipboard.GetData("cats").ToString();
+          Clipboard.SetDataAsJson("json", label.Text);
+          if (Clipboard.TryGetData("json", out string json)) label.Text = json;
+          Clipboard.SetDataObject(new DataObject(DataFormats.Text, "dog"), true, 5, 50);
+      """);
+  }
+
+  [Test]
   public void Cursor_screen_and_system_information_convert_unguarded() {
     Converts("""
           Cursor.Current = Cursors.WaitCursor;

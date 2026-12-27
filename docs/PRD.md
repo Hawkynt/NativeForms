@@ -2355,6 +2355,14 @@ strategy (may differ per platform; note exceptions inline).
         Win32, the toolkit's own from `0xC000` elsewhere); `IDropTarget` on every control; `DragDropEffects.Scroll`
         (OLE's `DROPEFFECT_SCROLL` on Win32, left out by GTK and Cocoa); `ItemDragEventArgs(MouseButtons)`
         (`DataObjectTests`)
+  - [x] Clipboard formats (#764): `Clipboard` places every part of a data object at once
+        (`IPlatformBackend.SetClipboardContent`) — text, image, files, `TextDataFormat` text, audio and named formats
+        whose data is a string, bytes or a stream; other objects stay in process and read back as themselves while a
+        private owner format is still on the clipboard; `SetDataObject` retries while the clipboard is busy and throws
+        `ExternalException`; foreign formats read back as strings or streams (`GetClipboardFormat`,
+        `GetClipboardFiles`). Win32 `CF_HDROP`/registered formats, GTK MIME targets (verified under Xvfb), Cocoa
+        pasteboard types (builds; not run on a Mac) (`ClipboardFormatsTests`, `ClipboardBackendEncodingTests`,
+        `GtkRuntimeApiTests`)
   - [x] Files dragged out to the operating system: a `string[]` of existing, fully qualified paths
         passed to `DoDragDrop` stays in process while the pointer is over the window and is handed to
         the optional `IFileDragSourcePeer` of the source's peer when it leaves; any other payload, and

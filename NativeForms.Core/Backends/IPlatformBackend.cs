@@ -449,6 +449,19 @@ public interface IPlatformBackend {
   string? GetClipboardFormatName(int id) => null;
 
   /// <summary>
+  /// Replaces the clipboard's content with every part of <paramref name="content"/> at once (#764). Returns
+  /// <see langword="true"/> when placed, <see langword="false"/> when the clipboard was busy (another application holds
+  /// it; the caller retries), and <see langword="null"/> (the default) where the backend places only text and images.
+  /// </summary>
+  bool? SetClipboardContent(ClipboardContent content) => null;
+
+  /// <summary>The bytes the clipboard holds under the <see cref="DataFormats"/> name <paramref name="format"/>, or <see langword="null"/> (the default).</summary>
+  byte[]? GetClipboardFormat(string format) => null;
+
+  /// <summary>The file list on the clipboard, or <see langword="null"/> (the default).</summary>
+  string[]? GetClipboardFiles() => null;
+
+  /// <summary>
   /// Synthesizes key strokes as if the user typed them, into whichever window has the keyboard focus — the seam
   /// behind <see cref="SendKeys"/>. Returns whether the platform did; the default declines, and the core delivers
   /// the keys to the focused control of the active form itself.
