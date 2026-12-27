@@ -186,12 +186,17 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 | `ClearRows()` | Removes every row and collapses state. |
 | `CollapseAllGridItems()` | Collapses every category; a selected row inside one is deselected. |
 | `ExpandAllGridItems()` | Expands every category. |
+| `ResetSelectedProperty()` | Runs the selected row's `Reset`, putting its default back, and raises `PropertyValueChanged` when the value changed. Nothing happens without a selected row or without a `Reset` for it. |
 | `EnsureVisible(PropertyGridRow row)` | Scrolls the least needed for `row` to be fully visible: nothing when it already is, otherwise it lands at the nearer edge. Expands a collapsed category holding it. Throws `ArgumentNullException` for `null`, `ArgumentException` for a row of another grid, `InvalidOperationException` for a row `RowFilter` hides. |
 
 ### `PropertyGrid` properties & events
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| `CanShowCommands` | `bool` | `false` | Read-only: there is a command, so the commands pane can be shown, whatever `CommandsVisibleIfAvailable` says. |
+| `ContextMenuDefaultLocation` | `Point` | — | Read-only: where a context menu opened from the keyboard appears, in screen coordinates — below the selected row's name, or at the top left of the rows. |
+| `DrawFlatToolbar` | `bool` | `false` | The pressed sort button is a flat box framed in the accent colour instead of the platform's pushed button face. |
+| `SortByCategoryImage`, `SortByPropertyImage` | `IImage?` | `null` | Protected, overridable: the pictures of the two sort buttons; `null` draws the grid's own glyphs. |
 | `CanShowVisualStyleGlyphs` | `bool` | `true` | Category headers draw the platform's own expand glyph where it has one; off, the classic plus/minus box. |
 | `Commands` | `Collection<PropertyGridCommand>` | empty | The links of the commands pane, between the rows and the description strip. A command has `Text`, `Execute` and `Enabled`; a click on an enabled link runs it. |
 | `CommandsVisible` | `bool` | `false` | Read-only: the pane is shown (`CommandsVisibleIfAvailable` and at least one command). |
@@ -204,7 +209,7 @@ Nothing else to add, and no runtime cost — the emitted `PopulateGrid` is ordin
 | `SelectedObjects` | `object[]` | empty | Several objects: the rows they all have (same name and editor) are listed, showing the shared value (or nothing where they differ) and writing all of them; a row read-only on one is read-only. The selected row is kept by name. |
 | `SelectedObjectsChanged` | `event EventHandler` | — | Raised once when the selection changes; setting the same objects again only re-reads their rows. |
 | `ToolbarVisible` | `bool` | `false` | The toolbar along the top: *Categorized* (switches to `CategorizedAlphabetical`, as in WinForms) and *Alphabetical*. |
-| `PropertyValueChanged` | `event EventHandler<PropertyValueChangedEventArgs>` | — | Raised after an editor commits a value that actually changed; carries `Row`, `OldValue`, `NewValue`. |
+| `PropertyValueChanged` | `event EventHandler<PropertyValueChangedEventArgs>` | — | Raised after an editor commits a value that actually changed; carries `Row` (also as WinForms' `ChangedItem`), `OldValue`, `NewValue`. Code builds the arguments with `(row, oldValue, newValue)` or WinForms' `(changedItem, oldValue)`, which reads the new value from the row. |
 | `TopIndex` | `int` | `0` | The first visual line shown (category headers count as lines). Read-only; scrolled by the wheel, the arrow keys, `EnsureVisible` and `SelectedRow`. |
 | `RowFilter` | `Predicate<PropertyGridRow>?` | `null` | Shows only the rows it accepts, without rebuilding them; a category with no row left loses its header, hidden rows are skipped by the arrow keys, and a selected row it hides is deselected. Assign it again (the same delegate will do) to re-evaluate. |
 | `Rows` | `IReadOnlyList<PropertyGridRow>` | empty | The rows in insertion order; categories form from their `Category`. |
@@ -245,6 +250,14 @@ only allocated once one is set.
 | `Name` | `string` | (ctor) | The name shown in the left column. |
 | `Set` | `Action<string>?` | (ctor) | Commits an edited value; `null` makes the row read-only. An exception it throws refuses the value: the message becomes `ErrorText`. |
 | `Validate` | `Func<string, string?>?` | `null` | Called before `Set`: `null` accepts the value, anything else is the error. A rejected value never reaches `Set`. |
+| `Reset` | `Action?` | `null` | Puts the default value back for `PropertyGrid.ResetSelectedProperty`; `null` when the row has no default. |
+| `Tag` | `object?` | `null` | Data the application keeps with the row. |
+
+A row also reads as WinForms' `GridItem`: `Label` is the `Name`, `Value` what `Get()` reads, `GridItemType` is
+`Property`, `Expandable` and `Expanded` are `false` (expanding throws `NotSupportedException`), `GridItems` is
+`GridItemCollection.Empty`, `Parent` is `null` (categories are headers, not items), and `Select()` selects the row in
+its grid, returning `false` for a row in no grid or one the filter hides. `GridItemCollection` lists items by
+position and by label; `GridItemType` has WinForms' values.
 
 ## Notes
 
@@ -267,9 +280,10 @@ only allocated once one is set.
 The other differences:
 
 - **Defaults.** `ToolbarVisible` is `false` and `PropertySort` is `Categorized` in the order rows are added; WinForms shows the toolbar and sorts by category and name. WinForms' designer writes neither default, so an imported grid shows no toolbar and keeps the generated row order unless its code sets them.
-- **Tabs.** There is one view, so `PropertyTabs` and `PropertyTabChanged` have no counterpart; the toolbar has no *Property Pages* button.
+- **Tabs.** There is one view, so `PropertyTabs`, `SelectedTab`, `CreatePropertyTab`, `RefreshTabs`, `ShowEventsButton` and `PropertyTabChanged` have no counterpart; the toolbar has no *Property Pages* button and is no `ToolStrip`, so there is no `ToolStripRenderer` to set.
+- `BrowsableAttributes` filters reflected properties; filter rows with `RowFilter`.
 - **Commands.** WinForms fills the commands pane with the selected component's designer verbs; here the application adds `PropertyGridCommand`s.
-- `SelectedGridItemChanged` is `SelectedRowChanged`; its `OldSelection` and `NewSelection` are rows (`Name` for `Label`, `Get()` for the value).
+- `SelectedGridItemChanged` is `SelectedRowChanged`, and `SelectedGridItem` is the same as `SelectedRow`; the selections are rows, which read as grid items (`Label`, `Value`). The importer turns an `OnSelectedGridItemChanged` override into one of `OnSelectedRowChanged`.
 
 **Importing.** The WinForms importer maps every member natively. A class of the converted project that is assigned to `SelectedObject` or `SelectedObjects` is marked `[GridEditable]` (and `partial`), so the generator describes it; any other object (a control, a framework type, an `object`-typed value) is reported, as it shows no rows until it implements `IGridEditable`.
 

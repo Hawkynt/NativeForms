@@ -105,8 +105,11 @@ public partial class PropertyGrid {
         shared = parts[o] is not null;
       }
 
-      if (shared)
-        _rows.Add(Merge(parts));
+      if (shared) {
+        var merged = Merge(parts);
+        merged.Owner = this;
+        _rows.Add(merged);
+      }
     }
   }
 
@@ -135,6 +138,7 @@ public partial class PropertyGrid {
       Maximum = first.Maximum,
       AllowNull = first.AllowNull,
       EditValue = first.EditValue,
+      Reset = Array.TrueForAll(parts, static p => p.Reset is not null) ? () => { foreach (var part in parts) part.Reset!(); } : null,
       Validate = value => {
         foreach (var part in parts)
           if (part.Validate?.Invoke(value) is { } error)

@@ -29,6 +29,7 @@ internal sealed partial class WinFormsRewriter {
   /// <summary>Overridable WinForms methods the toolkit names otherwise: an override (and its <c>base</c> call) takes the toolkit's name.</summary>
   internal static readonly Dictionary<string, string> RenamedOverrides = new(StringComparer.Ordinal) {
     ["OnContextMenuChanged"] = "OnContextMenuStripChanged",
+    ["OnSelectedGridItemChanged"] = "OnSelectedRowChanged",
   };
 
   /// <summary>

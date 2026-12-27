@@ -23,6 +23,7 @@ public partial class PropertyGrid {
     LargeButtons = 4,
     HideCommands = 8,
     ClassicGlyphs = 16,
+    FlatToolbar = 32,
   }
 
   private Options _options;
@@ -68,6 +69,25 @@ public partial class PropertyGrid {
   /// <summary>Whether the commands pane is shown: <see cref="CommandsVisibleIfAvailable"/> is set and there is a command.</summary>
   [DesignerBrowsable(false)]
   public bool CommandsVisible => this.CommandsVisibleIfAvailable && _commands is { Count: > 0 };
+
+  /// <summary>Whether the commands pane can be shown: there is a command, whatever <see cref="CommandsVisibleIfAvailable"/> says.</summary>
+  [DesignerBrowsable(false)]
+  public bool CanShowCommands => _commands is { Count: > 0 };
+
+  /// <summary>
+  /// Whether the toolbar is drawn flat: the pressed sort button is a flat box framed in the accent colour instead of the platform's
+  /// pushed button face. Defaults to <see langword="false"/>.
+  /// </summary>
+  public bool DrawFlatToolbar {
+    get => (_options & Options.FlatToolbar) != 0;
+    set => this.SetOption(Options.FlatToolbar, value);
+  }
+
+  /// <summary>The picture of the Categorized toolbar button, or <see langword="null"/> for the grid's own glyph.</summary>
+  protected virtual IImage? SortByCategoryImage => null;
+
+  /// <summary>The picture of the Alphabetical toolbar button, or <see langword="null"/> for the grid's own glyph.</summary>
+  protected virtual IImage? SortByPropertyImage => null;
 
   /// <summary>
   /// Whether category headers draw the platform's own expand glyph where it has one. Off, they draw the
@@ -277,13 +297,33 @@ public partial class PropertyGrid {
     var categories = this.ToolbarButton(0);
     var names = this.ToolbarButton(1);
     if (categorized)
-      GlyphRenderer.DrawButtonFace(g, theme, categories, true);
+      this.PaintPressedButton(g, theme, categories);
     else if (_sort == PropertySort.Alphabetical)
-      GlyphRenderer.DrawButtonFace(g, theme, names, true);
+      this.PaintPressedButton(g, theme, names);
 
     var inset = this.LogicalToDevice(_ButtonPad);
-    PaintCategorizedGlyph(g, theme.ControlText, Rectangle.Inflate(categories, -inset, -inset));
-    PaintAlphabeticalGlyph(g, theme.ControlText, Rectangle.Inflate(names, -inset, -inset));
+    var categoriesGlyph = Rectangle.Inflate(categories, -inset, -inset);
+    var namesGlyph = Rectangle.Inflate(names, -inset, -inset);
+    if (this.SortByCategoryImage is { } categoryImage)
+      IconPlacement.Draw(g, categoryImage, categoriesGlyph);
+    else
+      PaintCategorizedGlyph(g, theme.ControlText, categoriesGlyph);
+
+    if (this.SortByPropertyImage is { } propertyImage)
+      IconPlacement.Draw(g, propertyImage, namesGlyph);
+    else
+      PaintAlphabeticalGlyph(g, theme.ControlText, namesGlyph);
+  }
+
+  /// <summary>The pressed sort button: the platform's pushed face, or a flat highlight under <see cref="DrawFlatToolbar"/>.</summary>
+  private void PaintPressedButton(IGraphics g, ITheme theme, Rectangle button) {
+    if (!this.DrawFlatToolbar) {
+      GlyphRenderer.DrawButtonFace(g, theme, button, true);
+      return;
+    }
+
+    g.FillRectangle(theme.FieldBackground, button);
+    g.DrawRectangle(theme.Accent, new Rectangle(button.X, button.Y, button.Width - 1, button.Height - 1));
   }
 
   /// <summary>Two groups, each a full-width header line over an indented row line.</summary>
