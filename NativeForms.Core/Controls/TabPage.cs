@@ -18,6 +18,15 @@ public class TabPage : Panel {
   /// <summary>Creates a page with the given tab caption.</summary>
   public TabPage(string text) => this.Text = text;
 
+  /// <summary>The page <paramref name="comp"/> sits on (itself for a page), or <see langword="null"/> for a
+  /// control on no page and for anything that is no control.</summary>
+  public static TabPage? GetTabPageOfComponent(object? comp) {
+    for (var control = comp as Control; control is not null; control = control.Parent)
+      if (control is TabPage page)
+        return page;
+    return null;
+  }
+
   /// <summary>
   /// The index of this page's icon in the owning <see cref="TabControl.ImageList"/>, or -1 for no
   /// icon. The icon is painted before the caption in the tab header.

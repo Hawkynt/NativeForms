@@ -154,6 +154,10 @@ internal static partial class WinFormsApiCoverage {
       return ChildCollection;
     if (member.Name == "CreateControlsInstance" && name.StartsWith(Forms, StringComparison.Ordinal))
       return ChildCollection;
+    if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name == Forms + "TabControl.TabPageCollection")
+      return "the tab control creates its `TabPages` itself, so add, insert and remove pages through it";
+    if (name == Forms + "TabControl" && member is IMethodSymbol { Name: "GetItems", Parameters: [_] })
+      return "an array of an element type known only at run time, which NativeAOT cannot create; override `GetItems()`";
     if (member.Name == "CreateParams" && name.StartsWith(Forms, StringComparison.Ordinal))
       return WindowClass;
     if (name == Forms + "WebBrowserBase" && member.Name is "AttachInterfaces" or "DetachInterfaces" or "CreateSink" or "DetachSink" or "CreateWebBrowserSiteBase" or "ActiveXInstance")

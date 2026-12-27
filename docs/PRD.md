@@ -3972,6 +3972,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `SetBounds(int, int, int, int[, BoundsSpecified])`, the `SetBoundsCore` hook and `BoundsSpecified`: every
         bounds write (the properties, the edges, a layout engine) reaches the hook with the parts given, so an override
         constrains them; Core only, so every backend sees the result (`ControlSetBoundsTests`, `WinFormsSetBoundsTests`).
+  - [x] `TabControl` and `TabPages` members: `SelectTab`/`DeselectTab` (index, page, name), `RemoveAll`,
+        `GetControl`, the overridable `GetToolTipText`, `GetItems()` and `UpdateTabSelection`; on `TabPages`
+        `Insert` (keeping the selected page), the key and caption `Add` overloads, `RemoveAt`, `RemoveByKey`,
+        `Contains`, `IndexOfKey`, `ContainsKey`, `this[key]`, `IsReadOnly` and an index setter;
+        `TabPage.GetTabPageOfComponent`. The collection's constructor and `GetItems(Type)` are out of scope with
+        a reason (`TabControlMembersTests`, `WinFormsTabControlMembersTests`).
   - [x] `Control.ClientSize` on every control: `ClientRectangle`'s size, settable (the size that gives the client
         area that size, the location stays); `Form` (an MDI child's frame left out) and `UserControl` override it.
         Computed in Core, so every backend honours it; the designer keeps showing it only on forms and user

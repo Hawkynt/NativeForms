@@ -297,7 +297,7 @@ public class TabControl : OwnerDrawnControl {
         previousPage.Visible = false;
 
       _selectedIndex = clamped;
-      this.ShowSelectedPage();
+      this.UpdateTabSelection(false);
       if (clamped >= 0 && clamped < _firstVisibleTab)
         _firstVisibleTab = clamped;
 
@@ -335,6 +335,70 @@ public class TabControl : OwnerDrawnControl {
 
   /// <summary>Raised when <see cref="SelectedIndex"/> changes.</summary>
   public event EventHandler? SelectedIndexChanged;
+
+  /// <summary>Selects the page at <paramref name="index"/>, as <see cref="SelectedIndex"/> does.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not a page's.</exception>
+  public void SelectTab(int index) => this.SelectedIndex = this.PageIndex(index);
+
+  /// <summary>Selects <paramref name="tabPage"/>.</summary>
+  /// <exception cref="ArgumentException"><paramref name="tabPage"/> is not one of the pages.</exception>
+  public void SelectTab(TabPage tabPage) => this.SelectedIndex = this.PageIndex(tabPage);
+
+  /// <summary>Selects the page named <paramref name="tabPageName"/> (ignoring case).</summary>
+  /// <exception cref="ArgumentException">No page has that name.</exception>
+  public void SelectTab(string tabPageName) => this.SelectedIndex = this.PageIndex(tabPageName);
+
+  /// <summary>Moves the selection off the page at <paramref name="index"/>, to the next page, or from the last
+  /// back to the first; a page that is not selected stays as it is.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not a page's.</exception>
+  public void DeselectTab(int index) => this.Deselect(this.PageIndex(index));
+
+  /// <summary>Moves the selection off <paramref name="tabPage"/>, as <see cref="DeselectTab(int)"/> does.</summary>
+  /// <exception cref="ArgumentException"><paramref name="tabPage"/> is not one of the pages.</exception>
+  public void DeselectTab(TabPage tabPage) => this.Deselect(this.PageIndex(tabPage));
+
+  /// <summary>Moves the selection off the page named <paramref name="tabPageName"/>, as <see cref="DeselectTab(int)"/> does.</summary>
+  /// <exception cref="ArgumentException">No page has that name.</exception>
+  public void DeselectTab(string tabPageName) => this.Deselect(this.PageIndex(tabPageName));
+
+  /// <summary>Removes every page: <see cref="TabPages"/>' <see cref="TabPageCollection.Clear"/>.</summary>
+  public void RemoveAll() => this.TabPages.Clear();
+
+  /// <summary>The page at <paramref name="index"/>, as a control.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not a page's.</exception>
+  public Control GetControl(int index) => this.TabPages[this.PageIndex(index)];
+
+  /// <summary>The pages, in order.</summary>
+  protected virtual object[] GetItems() {
+    var items = new object[this.TabPages.Count];
+    for (var i = 0; i < items.Length; ++i)
+      items[i] = this.TabPages[i];
+    return items;
+  }
+
+  /// <summary>Shows the selected page in the content area and hides the others; the selection calls it.
+  /// <paramref name="updateFocus"/> is not used: the keyboard focus stays where it is.</summary>
+  protected virtual void UpdateTabSelection(bool updateFocus) => this.ShowSelectedPage();
+
+  private void Deselect(int index) {
+    if (index == _selectedIndex)
+      this.SelectedIndex = index < this.TabPages.Count - 1 ? index + 1 : 0;
+  }
+
+  private int PageIndex(int index)
+      => index >= 0 && index < this.TabPages.Count ? index : throw new ArgumentOutOfRangeException(nameof(index), index, "There is no page at that index.");
+
+  private int PageIndex(TabPage tabPage) {
+    ArgumentNullException.ThrowIfNull(tabPage);
+    var index = this.TabPages.IndexOf(tabPage);
+    return index >= 0 ? index : throw new ArgumentException("The page is not one of this control's pages.", nameof(tabPage));
+  }
+
+  private int PageIndex(string tabPageName) {
+    ArgumentNullException.ThrowIfNull(tabPageName);
+    var index = this.TabPages.IndexOfKey(tabPageName);
+    return index >= 0 ? index : throw new ArgumentException($"No page is named '{tabPageName}'.", nameof(tabPageName));
+  }
 
   /// <summary>Raised before the selected page is left; set <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> to keep it selected.</summary>
   public event EventHandler<TabControlCancelEventArgs>? Deselecting {
@@ -578,7 +642,20 @@ public class TabControl : OwnerDrawnControl {
       this.Invalidate();
   }
 
-  /// <summary>Called by <see cref="TabPageCollection.Add"/> after the page joined the list.</summary>
+  /// <summary>Called by <see cref="TabPageCollection.Insert(int, TabPage)"/> after the page joined the list at
+  /// <paramref name="index"/>: the selected page stays selected (its index moves with it).</summary>
+  internal void OnPageInserted(TabPage page, int index) {
+    if (_selectedIndex < 0)
+      _selectedIndex = 0;
+    else if (index <= _selectedIndex)
+      ++_selectedIndex;
+
+    page.Visible = index == _selectedIndex;
+    this.Controls.Add(page);
+    this.PlaceAdoptedPage(page);
+  }
+
+  /// <summary>Called by <see cref="TabPageCollection.Add(TabPage)"/> after the page joined the list.</summary>
   internal void OnPageAdded(TabPage page) {
     this.OnPageAdopted(page, place: false);
     this.Controls.Add(page);
@@ -588,7 +665,7 @@ public class TabControl : OwnerDrawnControl {
   }
 
   /// <summary>Selection and geometry bookkeeping for a page that just joined <see cref="TabPages"/> —
-  /// shared by <see cref="TabPageCollection.Add"/> and the designer-style
+  /// shared by <see cref="TabPageCollection.Add(TabPage)"/> and the designer-style
   /// <c>Controls.Add(tabPage)</c> route.</summary>
   private void OnPageAdopted(TabPage page, bool place = true) {
     if (_selectedIndex < 0)
@@ -875,7 +952,10 @@ public class TabControl : OwnerDrawnControl {
   /// <summary>The hovered tab's tip text, or <see langword="null"/> when there is nothing to show.</summary>
   private string? HoveredTabTip()
       => _extras is { ShowToolTips: true, TipTab: var tab } && tab >= 0 && tab < this.TabPages.Count
-          && this.TabPages[tab].ToolTipText is { Length: > 0 } text ? text : null;
+          && this.GetToolTipText(this.TabPages[tab]) is { Length: > 0 } text ? text : null;
+
+  /// <summary>The tip of a page's tab: its <see cref="TabPage.ToolTipText"/>; override to give another.</summary>
+  protected virtual string GetToolTipText(object item) => item is TabPage page ? page.ToolTipText : "";
 
   private void HideTabTip() {
     if (_extras is not { } extras)
@@ -1162,11 +1242,87 @@ public sealed class TabPageCollection : IReadOnlyList<TabPage> {
   /// <summary>The number of pages.</summary>
   public int Count => _pages.Count;
 
-  /// <summary>The page at the given index.</summary>
-  public TabPage this[int index] => _pages[index];
+  /// <summary>The page at the given index; assigning puts another page in its place (selected if the old one was).</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not a page's.</exception>
+  public TabPage this[int index] {
+    get => _pages[index];
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      var old = _pages[index];
+      if (ReferenceEquals(old, value))
+        return;
+
+      var selected = _owner.SelectedIndex == index;
+      this.Remove(value);
+      index = Math.Min(index, _pages.Count);
+      this.Remove(old);
+      this.Insert(index, value);
+      if (selected)
+        _owner.SelectedIndex = index;
+    }
+  }
+
+  /// <summary>The first page named <paramref name="key"/> (ignoring case), or <see langword="null"/>.</summary>
+  public TabPage? this[string? key] => this.IndexOfKey(key) is var index and >= 0 ? _pages[index] : null;
+
+  /// <summary>Always <see langword="false"/>: pages can be added and removed.</summary>
+  public bool IsReadOnly => false;
 
   /// <summary>The index of the page, or -1 when it is not part of this control.</summary>
   public int IndexOf(TabPage page) => _pages.IndexOf(page);
+
+  /// <summary>Whether the page is one of this control's.</summary>
+  public bool Contains(TabPage page) => _pages.Contains(page);
+
+  /// <summary>The index of the first page named <paramref name="key"/> (ignoring case), or -1.</summary>
+  public int IndexOfKey(string? key) {
+    if (string.IsNullOrEmpty(key))
+      return -1;
+    for (var i = 0; i < _pages.Count; ++i)
+      if (string.Equals(_pages[i].Name, key, StringComparison.OrdinalIgnoreCase))
+        return i;
+    return -1;
+  }
+
+  /// <summary>Whether a page is named <paramref name="key"/> (ignoring case).</summary>
+  public bool ContainsKey(string? key) => this.IndexOfKey(key) >= 0;
+
+  /// <summary>Appends a new page with the caption <paramref name="text"/>.</summary>
+  public void Add(string text) => this.Add(new TabPage(text));
+
+  /// <summary>Appends a new page named <paramref name="key"/> with the caption <paramref name="text"/>.</summary>
+  public void Add(string key, string text) => this.Add(new TabPage(text) { Name = key });
+
+  /// <summary>Appends a new page named <paramref name="key"/> with a caption and the icon at <paramref name="imageIndex"/>.</summary>
+  public void Add(string key, string text, int imageIndex) => this.Add(new TabPage(text) { Name = key, ImageIndex = imageIndex });
+
+  /// <summary>Appends a new page named <paramref name="key"/> with a caption and the icon keyed <paramref name="imageKey"/>.</summary>
+  public void Add(string key, string text, string imageKey) => this.Add(new TabPage(text) { Name = key, ImageKey = imageKey });
+
+  /// <summary>Puts <paramref name="page"/> at <paramref name="index"/> (the count appends it); the selected page stays selected.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is negative or past the count.</exception>
+  public void Insert(int index, TabPage page) {
+    ArgumentNullException.ThrowIfNull(page);
+    ArgumentOutOfRangeException.ThrowIfNegative(index);
+    ArgumentOutOfRangeException.ThrowIfGreaterThan(index, _pages.Count);
+    if (_pages.Contains(page))
+      throw new ArgumentException("The page is already one of this control's pages.", nameof(page));
+
+    _pages.Insert(index, page);
+    _owner.OnPageInserted(page, index);
+  }
+
+  /// <summary>Inserts a new page with the caption <paramref name="text"/>.</summary>
+  public void Insert(int index, string text) => this.Insert(index, new TabPage(text));
+
+  /// <summary>Inserts a new page named <paramref name="key"/> with the caption <paramref name="text"/>.</summary>
+  public void Insert(int index, string key, string text) => this.Insert(index, new TabPage(text) { Name = key });
+
+  /// <summary>Inserts a new page named <paramref name="key"/> with a caption and the icon at <paramref name="imageIndex"/>.</summary>
+  public void Insert(int index, string key, string text, int imageIndex) => this.Insert(index, new TabPage(text) { Name = key, ImageIndex = imageIndex });
+
+  /// <summary>Inserts a new page named <paramref name="key"/> with a caption and the icon keyed <paramref name="imageKey"/>.</summary>
+  public void Insert(int index, string key, string text, string imageKey) => this.Insert(index, new TabPage(text) { Name = key, ImageKey = imageKey });
 
   /// <summary>Appends a page; the first page added becomes the selected one.</summary>
   public void Add(TabPage page) {
@@ -1195,6 +1351,17 @@ public sealed class TabPageCollection : IReadOnlyList<TabPage> {
     _pages.RemoveAt(index);
     _owner.OnPageRemoved(page, index);
     return true;
+  }
+
+  /// <summary>Removes the page at <paramref name="index"/>, as <see cref="Remove"/> does.</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is not a page's.</exception>
+  public void RemoveAt(int index) => this.Remove(_pages[index]);
+
+  /// <summary>Removes the first page named <paramref name="key"/> (ignoring case), if there is one.</summary>
+  public void RemoveByKey(string? key) {
+    var index = this.IndexOfKey(key);
+    if (index >= 0)
+      this.RemoveAt(index);
   }
 
   /// <summary>Removes every page.</summary>

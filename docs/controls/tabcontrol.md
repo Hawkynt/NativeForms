@@ -69,14 +69,22 @@ tabs.ImageList = icons;
 | `TabClosing` | Raised when a tab's close button is pressed, before the page is removed; a handler can veto by setting `Cancel`. |
 
 `GetTabRect(int index)` returns a tab's header rectangle from the latest arrangement (empty while it
-is scrolled away). `TabPageCollection` is an `IReadOnlyList<TabPage>` with `Add`, `AddRange`, `Remove`,
-`Clear` and `IndexOf`. Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
+is scrolled away). `SelectTab(index | page | name)` selects a page and
+`DeselectTab(index | page | name)` moves the selection off one, to the next page or from the last back to the first
+(both throw for something that is no page); `RemoveAll()` removes every page and `GetControl(index)` is the page at an
+index. Subclasses can override `GetToolTipText(object)` (the tip of a tab), `GetItems()` (the pages) and
+`UpdateTabSelection(bool)` (shows the selected page; the focus argument is not used).
+
+`TabPageCollection` is an `IReadOnlyList<TabPage>` with `Add(page | text | key, text[, imageIndex | imageKey])`,
+`AddRange`, `Insert(index, page | text | key, text[, imageIndex | imageKey])` (the selected page stays selected),
+`Remove`, `RemoveAt`, `RemoveByKey`, `Clear`, `IndexOf`, `Contains`, `IndexOfKey`, `ContainsKey`, `this[key]` (by
+`Name`, ignoring case; `null` when none) and an index setter that puts another page in a page's place. Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
 `OwnerDrawnControl` (`Invalidate`, `Focus`).
 
 ### TabPage
 
 One page: a [`Panel`](panel.md) whose inherited `Text` is the tab caption and whose children fill
-the tab control's content area. Constructors: `TabPage()` and `TabPage(string text)`. A long page scrolls with the
+the tab control's content area. Constructors: `TabPage()` and `TabPage(string text)`. `TabPage.GetTabPageOfComponent(object)` is the page a control sits on (`null` for none). A long page scrolls with the
 inherited `AutoScroll` (and `AutoScrollMargin`, `AutoScrollMinSize`, `Scroll`, …), as a WinForms tab page does.
 
 | Property | Type | Default | Description |
