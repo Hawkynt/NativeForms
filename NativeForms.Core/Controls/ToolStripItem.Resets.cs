@@ -22,7 +22,7 @@ public abstract partial class ToolStripItem {
   protected internal virtual bool ShowKeyboardCues => this.Owner is not Control strip || strip.ShowKeyboardCues;
 
   /// <summary>The strip the item is on, or <see langword="null"/> in a drop-down or detached.</summary>
-  protected internal ToolStripBase? Parent => this.Owner as ToolStripBase;
+  protected internal ToolStripBase? Parent => this.LayoutStrip;
 
   /// <summary>The strip the item is on (<see cref="Parent"/>), or <see langword="null"/>.</summary>
   public ToolStripBase? GetCurrentParent() => this.Parent;

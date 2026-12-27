@@ -77,6 +77,7 @@ public class ToolStrip : ToolStripBase {
   /// <summary>The index of the item a layout pass is placing through <see cref="ToolStripItem.SetBounds"/>; -1 outside a pass.</summary>
   private int _placingIndex = -1;
   private Rectangle _overflowButton;
+  private ToolStripOverflowButton? _overflowItem;
   private Rectangle _grip;
   private Size _laidOutSize;
   private bool _layoutDirty = true;
@@ -113,6 +114,10 @@ public class ToolStrip : ToolStripBase {
       return !_overflowButton.IsEmpty;
     }
   }
+
+  /// <summary>The button the strip shows at its end while items overflow, made on first use. It is the strip's own, not
+  /// one of its <see cref="ToolStripBase.Items"/>; its bounds and placement follow <see cref="HasOverflow"/>.</summary>
+  public ToolStripOverflowButton OverflowButton => _overflowItem ??= new(this);
 
   /// <summary>The bounds of the overflow button after the last layout pass; empty when it is not shown.</summary>
   public Rectangle OverflowButtonBounds {
@@ -363,6 +368,11 @@ public class ToolStrip : ToolStripBase {
 
   /// <inheritdoc/>
   internal override Rectangle ItemBounds(ToolStripItem item) {
+    if (ReferenceEquals(item, _overflowItem)) {
+      this.EnsureLayout();
+      return _overflowButton;
+    }
+
     var index = this.Items.IndexOf(item);
     if (index < 0)
       return Rectangle.Empty;
@@ -392,6 +402,9 @@ public class ToolStrip : ToolStripBase {
 
   /// <inheritdoc/>
   internal override ToolStripItemPlacement ItemPlacement(ToolStripItem item) {
+    if (ReferenceEquals(item, _overflowItem))
+      return this.HasOverflow ? ToolStripItemPlacement.Main : ToolStripItemPlacement.None;
+
     var index = this.Items.IndexOf(item);
     if (index < 0)
       return ToolStripItemPlacement.None;
@@ -856,7 +869,7 @@ public class ToolStrip : ToolStripBase {
     }
 
     if (!_overflowButton.IsEmpty) {
-      var button = this.FillItemArgs(args.Item, g, null, _overflowButton);
+      var button = this.FillItemArgs(args.Item, g, this.OverflowButton, _overflowButton);
       button.Selected = _overflowHot;
       button.Enabled = true;
       renderer.DrawOverflowButtonBackground(button);
@@ -1292,6 +1305,12 @@ public class ToolStrip : ToolStripBase {
 
   /// <inheritdoc/>
   internal override void ShowItemDropDown(ToolStripDropDownItem item) {
+    if (ReferenceEquals(item, _overflowItem)) {
+      if (this.HasOverflow)
+        this.OpenOverflow();
+      return;
+    }
+
     if (this.MainSlot(item) is { } slot && item.Enabled)
       this.OpenItemDropDown(item, slot);
   }

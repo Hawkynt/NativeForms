@@ -128,11 +128,11 @@ public abstract class ToolStripDropDownItem : ToolStripItem {
   /// <summary>The screen point the drop-down's top-left corner opens at from its strip, for the
   /// current <see cref="DropDownDirection"/>; <see cref="Point.Empty"/> while the item is not on a
   /// realized <see cref="ToolStrip"/> or <see cref="MenuStrip"/>.</summary>
-  public Point DropDownLocation => (this.Owner as ToolStripBase)?.DropDownLocationOf(this) ?? Point.Empty;
+  public Point DropDownLocation => this.LayoutStrip?.DropDownLocationOf(this) ?? Point.Empty;
 
   /// <summary>Opens the drop-down as a click on the item would. Only an item on a
   /// <see cref="ToolStrip"/> or <see cref="MenuStrip"/> opens; one inside a drop-down opens with its menu.</summary>
-  public void ShowDropDown() => (this.Owner as ToolStripBase)?.ShowItemDropDown(this);
+  public void ShowDropDown() => this.LayoutStrip?.ShowItemDropDown(this);
 
   /// <summary>Closes the drop-down if it is open.</summary>
   public void HideDropDown() {

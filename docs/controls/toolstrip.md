@@ -40,6 +40,7 @@ holds the members below; the defaults in brackets are the ones `MenuStrip`/`Stat
 | `CanOverflow` | `bool` | `true` (`false`) | Whether items that do not fit move behind the overflow chevron; off, they are left off the bar (an item that starts inside the bar stays, clipped). |
 | `HasOverflow` | `bool` (get) | | Whether the bar currently shows the chevron. |
 | `OverflowButtonBounds` | `Rectangle` (get) | | Where the chevron is; empty without one. |
+| `OverflowButton` | `ToolStripOverflowButton` (get) | | The chevron as an item: its `Bounds` and `Placement` follow the overflow, `ShowDropDown()` opens it, its `DropDown` is a `ToolStripOverflow`. The strip's own, not one of its `Items` (`Owner` is `null`). |
 | `GripStyle` | `ToolStripGripStyle` | `Hidden` | `Visible` paints a dotted grip at the leading edge and moves the items past it. |
 | `GripMargin` | `Padding` | `2` | The space around the grip; a derived strip changes the default with `DefaultGripMargin`. |
 | `GripRectangle` | `Rectangle` (get) | | Where the grip is; empty while hidden. |
