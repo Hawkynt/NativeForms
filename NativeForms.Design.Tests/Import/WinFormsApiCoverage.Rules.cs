@@ -122,6 +122,24 @@ internal static partial class WinFormsApiCoverage {
     return null;
   }
 
+  private const string RetiredOnStrips = "hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply";
+
+  /// <summary>
+  /// Whether <paramref name="member"/> is a re-declaration WinForms hides from code (<c>[EditorBrowsable(Never)]</c>) of a
+  /// member a base type already has: <c>ToolStripDropDown.GripStyle</c>, <c>ToolStripDropDown.TabIndex</c> and the like,
+  /// which exist only so the inherited one disappears from IntelliSense and the property grid.
+  /// </summary>
+  private static bool IsRetiredRedeclaration(INamedTypeSymbol type, ISymbol member) {
+    if (!member.GetAttributes().Any(static a => a.AttributeClass?.Name == "EditorBrowsableAttribute" && a.ConstructorArguments is [{ Value: 1 }]))
+      return false;
+
+    for (var b = type.BaseType; b is not null; b = b.BaseType)
+      if (!b.GetMembers(member.Name).IsEmpty)
+        return true;
+
+    return false;
+  }
+
   /// <summary>Why one member is out of scope, or <see langword="null"/>.</summary>
   private static string? OutOfScope(INamedTypeSymbol type, ISymbol member, string id) {
     var name = WinFormsApiUses.Key(type);
@@ -171,6 +189,8 @@ internal static partial class WinFormsApiCoverage {
       return "Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects";
     if (member.Name is "GetLifetimeService" or "InitializeLifetimeService" or "CreateObjRef")
       return "remoting, removed from .NET";
+    if (GroupOf(name).Issue == 761 && IsRetiredRedeclaration(type, member))
+      return RetiredOnStrips;
 
     return null;
   }

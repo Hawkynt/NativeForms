@@ -3777,6 +3777,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       member belongs to a group with the issue that closes it (#761 to #771, #715, #716, #544, #269; `ToolStripContainer` and its panels with #349, which builds them).
       `WinFormsApiCoverage.baseline` ratchets the statuses like `WinFormsCoverage.baseline`
       (`WinFormsMappingTests.ApiCoverage`).
+    - [x] A strip, drop-down or item member WinForms re-declares only to hide it from code
+          (`[EditorBrowsable(Never)]` over an inherited one: `ToolStripDropDown.GripStyle`, `TabIndex`, `Location`,
+          `ToolStrip.AutoScrollPosition`, …) is out of scope with that reason, not a member to build (#761)
 - [x] Compatibility package `Hawkynt.NativeForms.WinForms` (`NativeForms.WinForms`, #512): WinForms members the
       toolkit does not carry, as C# 14 extension members on toolkit types (first: `Control.UseWaitCursor`, with
       its state in `AttachedProperty<T>`); packed with the other packages, `IsAotCompatible` with warnings as
