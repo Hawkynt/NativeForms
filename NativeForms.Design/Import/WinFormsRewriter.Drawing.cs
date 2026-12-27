@@ -40,8 +40,10 @@ internal sealed partial class WinFormsRewriter {
       return null;
 
     var (draws, missing) = this.DrawingUse(node);
-    if (!draws)
+    var uncreatable = this.UnconvertedImageCreations(node).ToList();
+    if (!draws && uncreatable.Count == 0)
       return null;
+    missing.UnionWith(uncreatable);
     var reason = $"GDI+ members without a NativeForms counterpart: {string.Join(", ", missing)}.";
     // Without its constructor the form would not even build its controls: convert the rest and let the compiler check point at what is left.
     if (missing.Count > 0 && node is ConstructorDeclarationSyntax)
@@ -129,14 +131,7 @@ internal sealed partial class WinFormsRewriter {
   private ExpressionSyntax? BitmapCreation(ObjectCreationExpressionSyntax node, ObjectCreationExpressionSyntax result) {
     if (designer || node.ArgumentList?.Arguments is not { Count: > 0 } original || result.ArgumentList?.Arguments is not { Count: > 0 } visited)
       return null;
-    var type = model.GetTypeInfo(original[0].Expression).Type;
-    var method = type switch {
-      { SpecialType: SpecialType.System_String } when original.Count <= 2 => "FromFile",
-      _ when Derives(type, "System.IO.Stream") && original.Count <= 2 => "FromStream",
-      _ when Derives(type, "System.Drawing.Image") && original.Count <= 3 => "Create",
-      _ => null,
-    };
-    if (method is null)
+    if (this.BitmapLoad(original) is not { } method)
       return null;
 
     // The flag of (string, bool) and (Stream, bool) asks for colour management, which NativeForms does not apply.
@@ -145,13 +140,49 @@ internal sealed partial class WinFormsRewriter {
       ? "Use Bitmaps.Create: an off-screen bitmap with the image drawn on it; transparent parts come out white."
       : $"Use Bitmaps.{method}: the loaded image, which never changes; set pixels on a Bitmaps.Create copy.");
     return ParseExpression($"global::{Shim}.Bitmaps.{method}({arguments})").WithTriviaFrom(node);
+  }
 
-    static bool Derives(ITypeSymbol? type, string name) {
-      for (var t = type; t is not null; t = t.BaseType)
-        if (t.ToDisplayString() == name)
-          return true;
-      return false;
+  /// <summary>The <c>Bitmaps</c> method a <c>new Bitmap(…)</c> of a file, stream or image becomes, or <see langword="null"/>.</summary>
+  private string? BitmapLoad(SeparatedSyntaxList<ArgumentSyntax> original) {
+    var type = model.GetTypeInfo(original[0].Expression).Type;
+    return type switch {
+      { SpecialType: SpecialType.System_String } when original.Count <= 2 => "FromFile",
+      _ when Derives(type, "System.IO.Stream") && original.Count <= 2 => "FromStream",
+      _ when Derives(type, "System.Drawing.Image") && original.Count <= 3 => "Create",
+      _ => null,
+    };
+  }
+
+  /// <summary>Whether <c>new Bitmap(…)</c> is an empty off-screen bitmap: (width, height).</summary>
+  private bool IsEmptyBitmap(SeparatedSyntaxList<ArgumentSyntax> arguments)
+    => arguments.Count == 2
+      && model.GetTypeInfo(arguments[0].Expression).Type?.SpecialType == SpecialType.System_Int32
+      && model.GetTypeInfo(arguments[1].Expression).Type?.SpecialType == SpecialType.System_Int32;
+
+  /// <summary>
+  /// The image constructors in the member the importer cannot turn into the package's <c>Bitmaps</c>: a toolkit image
+  /// is an interface, so such a <c>new</c> would not compile anywhere, in drawing code or not.
+  /// </summary>
+  private IEnumerable<string> UnconvertedImageCreations(SyntaxNode member) {
+    foreach (var creation in member.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()) {
+      if (model.GetSymbolInfo(creation).Symbol is not IMethodSymbol { ContainingType: { } owner } constructor)
+        continue;
+      var arguments = creation.ArgumentList?.Arguments ?? default;
+      var converts = owner.ToDisplayString() switch {
+        "System.Drawing.Bitmap" => this.IsEmptyBitmap(arguments) || arguments.Count > 0 && this.BitmapLoad(arguments) is not null,
+        "System.Drawing.Icon" or "System.Drawing.Image" => false,
+        _ => true,
+      };
+      if (!converts)
+        yield return $"{owner.Name}..ctor({string.Join(", ", constructor.Parameters.Select(static p => p.Type.Name))})";
     }
+  }
+
+  private static bool Derives(ITypeSymbol? type, string name) {
+    for (var t = type; t is not null; t = t.BaseType)
+      if (t.ToDisplayString() == name)
+        return true;
+    return false;
   }
 
   /// <summary><c>e.Graphics</c> as the package's Graphics: the handler's local, or a new one around the surface where there is none.</summary>
