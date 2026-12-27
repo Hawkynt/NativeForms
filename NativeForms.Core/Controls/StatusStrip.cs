@@ -300,11 +300,11 @@ public class StatusStrip : ToolStripBase {
 
   /// <summary>Positions a hosted control inside its slot, vertically centred with a small inset.</summary>
   private static void PlaceHost(ToolStripControlHost host, Rectangle slot) {
-    host.Control.Bounds = new Rectangle(
+    host.PlaceControl(new Rectangle(
         slot.X + HostInset,
         slot.Y + HostInset,
         Math.Max(0, slot.Width - (2 * HostInset)),
-        Math.Max(0, slot.Height - (2 * HostInset)));
+        Math.Max(0, slot.Height - (2 * HostInset))));
     SetPlaced(host, true);
   }
 

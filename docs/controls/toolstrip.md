@@ -279,7 +279,8 @@ into the overflow. `HostWidth` (default 120) reserves the slot; constructor
 The hosts are placed by the bar's layout pass — when it is realized, resized, or an item, the font or
 the theme changes — so they are in their slots before `Form.Load`, and painting never moves them. A
 composite control that answers its slot by resizing itself (keeping the height its text box wants)
-keeps the size it chose.
+keeps the size it chose, and sits in the slot where `ControlAlign` says (default `MiddleCenter`). A control that
+resizes itself later calls `OnHostedControlResize`, whose base lays the bar out again.
 
 ```csharp
 var zoom = new ComboBox { /* … */ };

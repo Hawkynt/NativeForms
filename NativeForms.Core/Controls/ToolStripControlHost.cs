@@ -1,3 +1,6 @@
+using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
+
 namespace Hawkynt.NativeForms;
 
 /// <summary>
@@ -19,6 +22,7 @@ public class ToolStripControlHost : ToolStripItem {
     // (PRD §12). An application that wants the platform widget can opt back in per control.
     control.UseNativeWidget ??= false;
     this.Control = control;
+    control.Resize += this.OnControlResize;
     this.OnSubscribeControlEvents(control);
   }
 
@@ -27,6 +31,60 @@ public class ToolStripControlHost : ToolStripItem {
   /// <param name="name">The item's name; <see langword="null"/> for none.</param>
   /// <exception cref="ArgumentNullException"><paramref name="control"/> is null.</exception>
   public ToolStripControlHost(Control control, string? name) : this(control) => this.Name = name!;
+
+  /// <summary>Set while the strip places the control, so its own resize is no <see cref="OnHostedControlResize"/>.</summary>
+  private bool _placing;
+
+  /// <summary>
+  /// Where the hosted control sits in the item when it does not take the whole slot — a control whose
+  /// <see cref="Control.MaximumSize"/> keeps it smaller. Defaults to <see cref="ContentAlignment.MiddleCenter"/>.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a single <see cref="ContentAlignment"/>.</exception>
+  public ContentAlignment ControlAlign {
+    get => field;
+    set {
+      if (!Enum.IsDefined(value))
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not a ContentAlignment value.");
+
+      if (field == value)
+        return;
+
+      field = value;
+      if (this.Placed && this.Control.Parent is not null)
+        this.PlaceControl(_area);
+    }
+  } = ContentAlignment.MiddleCenter;
+
+  /// <summary>The area the strip last gave the control.</summary>
+  private Rectangle _area;
+
+  /// <summary>
+  /// Gives the hosted control <paramref name="area"/>; a control that keeps a smaller size is then aligned in it by
+  /// <see cref="ControlAlign"/>.
+  /// </summary>
+  internal void PlaceControl(Rectangle area) {
+    _area = area;
+    _placing = true;
+    try {
+      var control = this.Control;
+      control.Bounds = area;
+      if (control.Size != area.Size)
+        control.Bounds = ContentLayout.Anchor(area, control.Size, this.ControlAlign);
+    } finally {
+      _placing = false;
+    }
+  }
+
+  private void OnControlResize(object? sender, EventArgs e) {
+    if (!_placing)
+      this.OnHostedControlResize(e);
+  }
+
+  /// <summary>
+  /// Called when the hosted control's size changes other than by the strip placing it. The strip owns the
+  /// control's geometry, so the base asks it for a new layout pass, which places the control again.
+  /// </summary>
+  protected virtual void OnHostedControlResize(EventArgs e) => this.NotifyOwner();
 
   /// <summary>The hosted control.</summary>
   public Control Control { get; }
@@ -65,6 +123,7 @@ public class ToolStripControlHost : ToolStripItem {
     if (this.Control.IsDisposed)
       return;
 
+    this.Control.Resize -= this.OnControlResize;
     this.OnUnsubscribeControlEvents(this.Control);
     this.Control.Dispose();
   }
