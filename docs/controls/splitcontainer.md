@@ -39,6 +39,7 @@ form.Controls.Add(split);
 | `SplitterIncrement` | `int` | `1` | The step the bar moves by: a drag moves it in whole steps from where it started, an arrow key by the smallest whole number of steps that is at least 8 px. Less than 1 throws `ArgumentOutOfRangeException`. |
 | `SplitterWidth` | `int` | `4` | Thickness of the splitter bar; at least 1. |
 | `ActiveControl` | `Control?` | `null` | The control in the panels that has the focus, or had it last, as WinForms' `ContainerControl.ActiveControl`; assigning moves the focus there while it is inside (to the splitter for `null`), otherwise it is remembered. Focusing the split container focuses its splitter, as before. The protected `ProcessTabKey(bool)`, `UpdateDefaultButton()` and `AutoScaleFactor` and the public `CurrentAutoScaleDimensions` behave as on a [`UserControl`](usercontrol.md). Validation members stay with the form or user control around it. |
+| `SplitterRectangle` | `Rectangle` | — | Read-only: the bar between the panels in client coordinates, `SplitterWidth` thick; empty while a panel is collapsed. |
 
 ### Events
 
@@ -46,6 +47,8 @@ form.Controls.Add(split);
 |---|---|
 | `SplitterMoving` | `SplitterCancelEventArgs`: raised before each step of a drag or keyboard nudge with the pointer (`MouseCursorX`/`MouseCursorY`) and where the bar's upper-left corner is about to go (`SplitX`/`SplitY`, client coordinates). `Cancel` keeps the bar where it is for that step; a changed `SplitX`/`SplitY` moves it there instead (clamped like any other move). |
 | `SplitterMoved` | `SplitterEventArgs`: raised when a move is committed — on mouse release after a drag, or on each keyboard nudge that actually moved the bar — with the pointer (`X`/`Y`; the bar's centre for a key) and the bar's upper-left corner (`SplitX`/`SplitY`). Not raised during the live drag. |
+
+`OnSplitterMoving(SplitterCancelEventArgs)` and `OnSplitterMoved(SplitterEventArgs)` raise them and are public, as in Windows Forms.
 
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of
 `OwnerDrawnControl` (`Invalidate`, `Focus`).

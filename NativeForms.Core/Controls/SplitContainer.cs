@@ -309,11 +309,19 @@ public class SplitContainer : OwnerDrawnControl {
 
   internal void ActiveControlChanged() => this.UpdateDefaultButton();
 
-  /// <summary>Raises <see cref="SplitterMoving"/>.</summary>
-  protected virtual void OnSplitterMoving(SplitterCancelEventArgs e) => this.SplitterMoving?.Invoke(this, e);
+  /// <summary>Raises <see cref="SplitterMoving"/>; public, as in Windows Forms, so a caller can announce a move it makes itself.</summary>
+  public void OnSplitterMoving(SplitterCancelEventArgs e) => this.SplitterMoving?.Invoke(this, e);
 
-  /// <summary>Raises <see cref="SplitterMoved"/>.</summary>
-  protected virtual void OnSplitterMoved(SplitterEventArgs e) => this.SplitterMoved?.Invoke(this, e);
+  /// <summary>Raises <see cref="SplitterMoved"/>; public, as in Windows Forms.</summary>
+  public void OnSplitterMoved(SplitterEventArgs e) => this.SplitterMoved?.Invoke(this, e);
+
+  /// <summary>
+  /// The splitter bar, in the container's client coordinates: between the panels, <see cref="SplitterWidth"/> thick,
+  /// across the whole inner height (vertical orientation) or width (horizontal). Empty while a panel is collapsed —
+  /// there is no bar to grab then.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public Rectangle SplitterRectangle => this.GetSplitterBounds();
 
   /// <summary>The border's thickness on each side: 1 for <see cref="BorderStyle.FixedSingle"/>, 2 for <see cref="BorderStyle.Fixed3D"/>.</summary>
   private int BorderWidth => this.BorderStyle switch {

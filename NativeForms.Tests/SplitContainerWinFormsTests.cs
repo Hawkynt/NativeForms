@@ -216,4 +216,41 @@ internal sealed class SplitContainerWinFormsTests {
       Assert.That(moved!.SplitX, Is.EqualTo(131), "client coordinates of the bar, border included");
     });
   }
+
+  [Test]
+  public void SplitterRectangle_is_the_bar_between_the_panels() {
+    var split = new SplitContainer { Bounds = new(0, 0, 300, 100), SplitterWidth = 4 };
+    Realize(split);
+    split.SplitterDistance = 120;
+
+    Assert.That(split.SplitterRectangle, Is.EqualTo(new Rectangle(120, 0, 4, 100)));
+
+    split.Orientation = Orientation.Horizontal;
+    split.SplitterDistance = 40;
+
+    Assert.That(split.SplitterRectangle, Is.EqualTo(new Rectangle(0, 40, 300, 4)));
+  }
+
+  [Test]
+  public void SplitterRectangle_is_empty_while_a_panel_is_collapsed() {
+    var split = Make();
+    Realize(split);
+
+    split.Panel1Collapsed = true;
+
+    Assert.That(split.SplitterRectangle, Is.EqualTo(Rectangle.Empty));
+  }
+
+  [Test]
+  public void The_splitter_events_can_be_raised_from_outside_as_in_WinForms() {
+    var split = Make();
+    var raised = new List<string>();
+    split.SplitterMoving += (_, _) => raised.Add("moving");
+    split.SplitterMoved += (_, _) => raised.Add("moved");
+
+    split.OnSplitterMoving(new(1, 2, 3, 4));
+    split.OnSplitterMoved(new(1, 2, 3, 4));
+
+    Assert.That(raised, Is.EqualTo(new[] { "moving", "moved" }));
+  }
 }

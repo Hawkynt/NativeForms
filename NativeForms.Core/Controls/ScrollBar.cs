@@ -150,6 +150,16 @@ public abstract class ScrollBar : OwnerDrawnControl {
     return base.CreatePeer(backend);
   }
 
+  /// <summary>
+  /// Hands the range and the position to the bar again and repaints it — Windows Forms' push of the scroll info to
+  /// its native bar, which a subclass calls after changing what the bar shows behind the properties' back.
+  /// </summary>
+  protected void UpdateScrollInfo() {
+    this.PushNativeRange();
+    _native?.SetValue(_value);
+    this.Invalidate();
+  }
+
   /// <summary>Pushes the whole range quartet, which the platforms take as one unit.</summary>
   private void PushNativeRange() => _native?.SetRange(_minimum, _maximum, this.LargeChange, this.SmallChange);
 

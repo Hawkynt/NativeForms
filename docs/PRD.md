@@ -816,6 +816,11 @@ strategy (may differ per platform; note exceptions inline).
       before the form is shown survives), keyboard splitter movement; `BorderStyle`, `IsSplitterFixed`,
       `SplitterIncrement`, cancelable `SplitterMoving` (`SplitterCancelEventArgs`) and `SplitterMoved` with the
       position (`SplitterEventArgs`), all mapped from WinForms (#454)
+  - [x] Leftovers (#770): `SplitterRectangle` (the bar in client coordinates, empty while a panel is collapsed),
+        `OnSplitterMoving`/`OnSplitterMoved` public as in WinForms; `BeginInit`/`EndInit` dropped on import (no
+        `ISupportInitialize`); `ScrollBar.UpdateScrollInfo` (protected: pushes the range again and repaints),
+        `ScrollBar.ScaleScrollBarForDpiChange` and every control's `ImeModeChanged` dropped
+        (`SplitContainerWinFormsTests`, `ScrollBarTests`, `WinFormsSplitScrollBarLeftoversTests`)
 - [x] `Splitter` (owner) — the classic bar docked beside a sibling docked to the same edge: a live drag
       resizes that sibling within `MinSize`/`MinExtra`, `SplitPosition`, `SplitterMoving`/`SplitterMoved`
       (`SplitterEventArgs`, `SplitX`/`SplitY` changeable while moving), Escape cancels a drag, arrow keys after
