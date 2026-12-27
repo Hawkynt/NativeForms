@@ -2627,6 +2627,10 @@ strategy (may differ per platform; note exceptions inline).
         `IDragSourceHelper2::InitializeFromBitmap` (converted from Windows Forms' `DragDropHelper`, MIT), GTK
         `gtk_drag_set_icon_pixbuf` (following a change), Cocoa the first dragging item's contents (builds; not run
         on a Mac); an in-process drag shows cursors only (`DragImageTests`)
+  - [x] Typed drags (#770): `Control.DoDragDropAsJson<T>(data, effects)` and its drag-image overload hand the
+        payload over in a `DataObject` under the full name of `T` (`SetDataAsJson<T>`), where a target reads it with
+        `TryGetData<T>`; the object travels as it is, not as JSON, which would need reflection (`DragDropAsJsonTests`,
+        `WinFormsRuntimeApiTests`)
   - [x] Win32 drag-out: `SHDoDragDrop` over a hand-built `IDataObject` (file descriptors with size,
         time and folder attributes; `FileContents` as an `IStream` over the app's stream) — verified
         through the vtable in tests, and by Explorer's own folder `IDropTarget` consuming it: every
@@ -4445,7 +4449,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] The `Control` members with no NativeForms counterpart are out of scope with a reason each, in
         `docs/winforms-api-coverage.md`: the Win32 message preprocessing and window-procedure chain, character
         preprocessing (`IsInputChar`, `ProcessDialogChar`), the IME modes, handle creation and re-creation, raising
-        by `EventHandlerList` key, accessibility by child id and `IsAccessible`, the obsolete `RenderRightToLeft` and
+        by `EventHandlerList` key (`RaiseKeyEvent`, `RaiseMouseEvent`, `RaisePaintEvent`, `RaiseDragEvent`), accessibility by child id and `IsAccessible`, the obsolete `RenderRightToLeft` and
         `ScaleCore`, `ScaleBitmapLogicalToDevice`, `OnPrint`, `UpdateZOrder`, `OnRegionChanged`/`OnStyleChanged` (their events are
         dropped), the designer site, and the bare constructors (`WinFormsMappingTests.ApiCoverage`).
   - [x] `TableLayoutPanel` cell members: `SetColumn`/`SetRow` (one axis pinned: the first free cell of that column

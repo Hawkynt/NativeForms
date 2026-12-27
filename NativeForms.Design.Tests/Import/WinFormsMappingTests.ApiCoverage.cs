@@ -148,6 +148,18 @@ internal sealed partial class WinFormsMappingTests {
     });
   }
 
+  [Test]
+  public void Given_TheTypedDragAndTheKeyedDragRaiser_Then_TheDragIsMappedAndTheRaiserOutOfScopeAsItsSiblings() {
+    var raiser = RowOf(Api, Forms + "Control", "RaiseDragEvent(object, DragEventArgs)");
+
+    Assert.Multiple(() => {
+      Assert.That(RowOf(Api, Forms + "Control", "DoDragDropAsJson<T>(T, DragDropEffects)").Status, Is.EqualTo(Status.Mapped));
+      Assert.That(RowOf(Api, Forms + "Control", "DoDragDropAsJson<T>(T, DragDropEffects, Bitmap, Point, bool)").Status, Is.EqualTo(Status.Mapped));
+      Assert.That(raiser.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(raiser.Detail, Is.EqualTo(RowOf(Api, Forms + "Control", "RaiseKeyEvent(object, KeyEventArgs)").Detail));
+    });
+  }
+
   [TestCase("Graphics", "FromHdc(nint)")]
   [TestCase("Graphics", "GetHdc()")]
   [TestCase("Graphics", "ReleaseHdc(nint)")]
