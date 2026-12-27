@@ -9,6 +9,11 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 /// the platform's visual style where the surface has one (<see cref="ThemeParts.TryDrawThemePart"/>), else they
 /// are drawn in the theme's colours.
 /// </summary>
+/// <remarks>
+/// The disabled-image matrix, the designer adornments (grab handles, locked and selection frames, grid) and
+/// <see cref="ContrastControlDark"/> are converted from <c>ControlPaint</c> of dotnet/winforms (MIT); see
+/// THIRD-PARTY-NOTICE.winforms.txt. Glyphs WinForms takes from Win32's <c>DrawFrameControl</c> are drawn here as lines.
+/// </remarks>
 public static class ControlPaint {
   private static ITheme Theme => Application.Theme ?? Application.SystemTheme;
 
@@ -167,9 +172,7 @@ public static class ControlPaint {
     if ((state & ButtonState.Checked) == 0)
       return;
 
-    float x = rectangle.X, y = rectangle.Y, w = rectangle.Width, h = rectangle.Height;
-    graphics.Line(ink, x + (w * 0.25f), y + (h * 0.5f), x + (w * 0.45f), y + (h * 0.7f));
-    graphics.Line(ink, x + (w * 0.45f), y + (h * 0.7f), x + (w * 0.75f), y + (h * 0.3f));
+    Tick(graphics, rectangle, ink);
   }
 
   /// <summary>Draws a check box.</summary>
@@ -241,4 +244,288 @@ public static class ControlPaint {
 
   /// <summary>Draws the diagonal grip of a sizing corner.</summary>
   public static void DrawSizeGrip(Graphics graphics, Color backColor, int x, int y, int width, int height) => DrawSizeGrip(graphics, backColor, new Rectangle(x, y, width, height));
+
+  /// <summary>
+  /// The colour for edges that are <see cref="SystemColors.ControlDark"/> normally and <see cref="SystemColors.WindowFrame"/>
+  /// under a high-contrast scheme, where the control dark shade does not stand out.
+  /// </summary>
+  public static Color ContrastControlDark => SystemInformation.HighContrast ? SystemColors.WindowFrame : SystemColors.ControlDark;
+
+  /// <summary>WinForms' grey-and-lighten matrix for disabled images (Office command bar look), converted from dotnet/winforms.</summary>
+  private static readonly ColorMatrix _DisabledMatrix = new([
+    [0.2125f, 0.2125f, 0.2125f, 0, 0],
+    [0.2577f, 0.2577f, 0.2577f, 0, 0],
+    [0.0361f, 0.0361f, 0.0361f, 0, 0],
+    [0, 0, 0, 1, 0],
+    [0.38f, 0.38f, 0.38f, 0, 1],
+  ]);
+
+  /// <summary>Draws <paramref name="image"/> at its own size at (<paramref name="x"/>, <paramref name="y"/>), greyed and lightened as WinForms draws disabled images; <paramref name="background"/> is unused, as in WinForms.</summary>
+  public static void DrawImageDisabled(Graphics graphics, IImage image, int x, int y, Color background) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    ArgumentNullException.ThrowIfNull(image);
+    using var attributes = new ImageAttributes();
+    attributes.SetColorMatrix(_DisabledMatrix);
+    graphics.DrawImage(image, new Rectangle(x, y, image.Width, image.Height), 0, 0, image.Width, image.Height, GraphicsUnit.Pixel, attributes);
+  }
+
+  /// <summary>Draws a 3-state check box in its indeterminate look: the platform's own where the surface offers it, else a greyed tick.</summary>
+  public static void DrawMixedCheckBox(Graphics graphics, Rectangle rectangle, ButtonState state) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    if (graphics.Surface.TryDrawThemePart(ThemePart.CheckBox, Part(state) | ThemePartState.Mixed, graphics.DeviceRect(rectangle)))
+      return;
+
+    var theme = Theme;
+    graphics.Fill((state & ButtonState.Pushed) != 0 ? theme.ControlBackground : theme.FieldBackground, rectangle);
+    Frame(graphics, rectangle, theme.Border, theme.Border);
+    if ((state & ButtonState.Checked) != 0)
+      Tick(graphics, rectangle, theme.DisabledText);
+  }
+
+  /// <summary>Draws a 3-state check box in its indeterminate look.</summary>
+  public static void DrawMixedCheckBox(Graphics graphics, int x, int y, int width, int height, ButtonState state) => DrawMixedCheckBox(graphics, new Rectangle(x, y, width, height), state);
+
+  /// <summary>Draws a combo box's drop-down button: the platform's own where the surface offers it, else a button face with a down arrow.</summary>
+  public static void DrawComboButton(Graphics graphics, Rectangle rectangle, ButtonState state) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    if (!graphics.Surface.TryDrawThemePart(ThemePart.ComboDropDownButton, Part(state), graphics.DeviceRect(rectangle)))
+      ArrowButton(graphics, rectangle, ScrollButton.Down, state);
+  }
+
+  /// <summary>Draws a combo box's drop-down button.</summary>
+  public static void DrawComboButton(Graphics graphics, int x, int y, int width, int height, ButtonState state) => DrawComboButton(graphics, new Rectangle(x, y, width, height), state);
+
+  /// <summary>Draws a scroll bar's arrow button: the platform's own where the surface offers it, else a button face with an arrow.</summary>
+  public static void DrawScrollButton(Graphics graphics, Rectangle rectangle, ScrollButton button, ButtonState state) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    var part = button switch {
+      ScrollButton.Up => ThemePart.ScrollBarArrowUp,
+      ScrollButton.Down => ThemePart.ScrollBarArrowDown,
+      ScrollButton.Left => ThemePart.ScrollBarArrowLeft,
+      ScrollButton.Right => ThemePart.ScrollBarArrowRight,
+      _ => throw new ArgumentOutOfRangeException(nameof(button), button, null),
+    };
+    if (!graphics.Surface.TryDrawThemePart(part, Part(state), graphics.DeviceRect(rectangle)))
+      ArrowButton(graphics, rectangle, button, state);
+  }
+
+  /// <summary>Draws a scroll bar's arrow button.</summary>
+  public static void DrawScrollButton(Graphics graphics, int x, int y, int width, int height, ScrollButton button, ButtonState state)
+    => DrawScrollButton(graphics, new Rectangle(x, y, width, height), button, state);
+
+  /// <summary>Draws a window caption button: a button face with the close, minimize, maximize, restore or help glyph, in the theme's colours.</summary>
+  public static void DrawCaptionButton(Graphics graphics, Rectangle rectangle, CaptionButton button, ButtonState state) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    if (button is < CaptionButton.Close or > CaptionButton.Help)
+      throw new ArgumentOutOfRangeException(nameof(button), button, null);
+
+    DrawButton(graphics, rectangle, state & ~ButtonState.Checked);
+    var ink = Ink(state);
+    var glyph = Glyph(rectangle, state);
+    int x = glyph.X, y = glyph.Y, right = glyph.Right - 1, bottom = glyph.Bottom - 1;
+    switch (button) {
+      case CaptionButton.Close:
+        graphics.Line(ink, x, y, right, bottom);
+        graphics.Line(ink, x, bottom, right, y);
+        break;
+      case CaptionButton.Minimize:
+        graphics.Fill(ink, new Rectangle(x, bottom - 1, glyph.Width, 2));
+        break;
+      case CaptionButton.Maximize:
+        Frame(graphics, glyph, ink, ink);
+        graphics.Line(ink, x, y + 1, right, y + 1);
+        break;
+      case CaptionButton.Restore:
+        var shift = Math.Max(2, glyph.Width / 3);
+        Frame(graphics, new Rectangle(x + shift, y, glyph.Width - shift, glyph.Height - shift), ink, ink);
+        var front = new Rectangle(x, y + shift, glyph.Width - shift, glyph.Height - shift);
+        graphics.Fill(Theme.ControlBackground, front);
+        Frame(graphics, front, ink, ink);
+        break;
+      default:
+        TextRenderer.DrawText(graphics, "?", Theme.DefaultFont, glyph, ink, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+        break;
+    }
+  }
+
+  /// <summary>Draws a window caption button.</summary>
+  public static void DrawCaptionButton(Graphics graphics, int x, int y, int width, int height, CaptionButton button, ButtonState state)
+    => DrawCaptionButton(graphics, new Rectangle(x, y, width, height), button, state);
+
+  /// <summary>Draws a menu glyph in black on white, as WinForms does.</summary>
+  public static void DrawMenuGlyph(Graphics graphics, Rectangle rectangle, MenuGlyph glyph) => DrawMenuGlyph(graphics, rectangle, glyph, Color.Black, Color.White);
+
+  /// <summary>Draws a menu glyph.</summary>
+  public static void DrawMenuGlyph(Graphics graphics, int x, int y, int width, int height, MenuGlyph glyph) => DrawMenuGlyph(graphics, new Rectangle(x, y, width, height), glyph);
+
+  /// <summary>Draws a menu glyph.</summary>
+  public static void DrawMenuGlyph(Graphics graphics, int x, int y, int width, int height, MenuGlyph glyph, Color foreColor, Color backColor)
+    => DrawMenuGlyph(graphics, new Rectangle(x, y, width, height), glyph, foreColor, backColor);
+
+  /// <summary>Draws a menu glyph (submenu arrow, check mark or bullet) in <paramref name="foreColor"/> on <paramref name="backColor"/>.</summary>
+  public static void DrawMenuGlyph(Graphics graphics, Rectangle rectangle, MenuGlyph glyph, Color foreColor, Color backColor) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    if (glyph is < MenuGlyph.Min or > MenuGlyph.Max)
+      throw new ArgumentOutOfRangeException(nameof(glyph), glyph, null);
+
+    graphics.Fill(backColor, rectangle);
+    switch (glyph) {
+      case MenuGlyph.Arrow:
+        Arrow(graphics, rectangle, ScrollButton.Right, foreColor);
+        break;
+      case MenuGlyph.Checkmark:
+        Tick(graphics, rectangle, foreColor);
+        break;
+      default:
+        var dot = graphics.DeviceRect(rectangle);
+        var size = Math.Max(2, Math.Min(dot.Width, dot.Height) / 3);
+        graphics.Surface.FillEllipse(foreColor, new Rectangle(dot.X + ((dot.Width - size) / 2), dot.Y + ((dot.Height - size) / 2), size, size));
+        break;
+    }
+  }
+
+  /// <summary>Draws the one-pixel border of a visual-style text field just outside <paramref name="bounds"/>' right and bottom edges, as WinForms' <c>DrawRectangle</c> does.</summary>
+  public static void DrawVisualStyleBorder(Graphics graphics, Rectangle bounds) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    using var pen = new Pen(Theme.Border);
+    graphics.DrawRectangle(pen, bounds);
+  }
+
+  /// <summary>Draws a designer grab handle: black frame on white when <paramref name="primary"/>, white on black otherwise; control-coloured when not <paramref name="enabled"/>.</summary>
+  public static void DrawGrabHandle(Graphics graphics, Rectangle rectangle, bool primary, bool enabled) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    var fill = !enabled ? SystemColors.Control : primary ? Color.White : Color.Black;
+    graphics.Fill(fill, new Rectangle(rectangle.X + 1, rectangle.Y + 1, rectangle.Width - 1, rectangle.Height - 1));
+    Outline(graphics, new Rectangle(rectangle.X, rectangle.Y, rectangle.Width - 1, rectangle.Height - 1), primary ? Color.Black : Color.White);
+  }
+
+  /// <summary>Draws the move glyph of a designer container: a white box with clipped corners and a four-way arrow cross in black.</summary>
+  public static void DrawContainerGrabHandle(Graphics graphics, Rectangle bounds) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    var ink = Color.Black;
+    graphics.Fill(Color.White, new Rectangle(bounds.Left + 1, bounds.Top + 1, bounds.Width - 2, bounds.Height - 2));
+    graphics.Line(ink, bounds.X + 1, bounds.Y, bounds.Right - 2, bounds.Y);
+    graphics.Line(ink, bounds.X + 1, bounds.Bottom - 1, bounds.Right - 2, bounds.Bottom - 1);
+    graphics.Line(ink, bounds.X, bounds.Y + 1, bounds.X, bounds.Bottom - 2);
+    graphics.Line(ink, bounds.Right - 1, bounds.Y + 1, bounds.Right - 1, bounds.Bottom - 2);
+
+    int midX = bounds.X + (bounds.Width / 2), midY = bounds.Y + (bounds.Height / 2);
+    graphics.Line(ink, midX, bounds.Y, midX, bounds.Bottom - 2);
+    graphics.Line(ink, bounds.X, midY, bounds.Right - 2, midY);
+    graphics.Line(ink, midX - 1, bounds.Y + 2, midX + 1, bounds.Y + 2);
+    graphics.Line(ink, midX - 2, bounds.Y + 3, midX + 2, bounds.Y + 3);
+    graphics.Line(ink, bounds.X + 2, midY - 1, bounds.X + 2, midY + 1);
+    graphics.Line(ink, bounds.X + 3, midY - 2, bounds.X + 3, midY + 2);
+    graphics.Line(ink, bounds.Right - 3, midY - 1, bounds.Right - 3, midY + 1);
+    graphics.Line(ink, bounds.Right - 4, midY - 2, bounds.Right - 4, midY + 2);
+    graphics.Line(ink, midX - 1, bounds.Bottom - 3, midX + 1, bounds.Bottom - 3);
+    graphics.Line(ink, midX - 2, bounds.Bottom - 4, midX + 2, bounds.Bottom - 4);
+  }
+
+  /// <summary>Draws the frame of a locked designer selection: two outer rings and an inner one, white-white-black when <paramref name="primary"/>, else black-black-white.</summary>
+  public static void DrawLockedFrame(Graphics graphics, Rectangle rectangle, bool primary) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    Color outer = primary ? Color.White : Color.Black, inner = primary ? Color.Black : Color.White;
+    for (var ring = 0; ring < 3; ++ring) {
+      Outline(graphics, new Rectangle(rectangle.X, rectangle.Y, rectangle.Width - 1, rectangle.Height - 1), ring < 2 ? outer : inner);
+      rectangle.Inflate(-1, -1);
+    }
+  }
+
+  /// <summary>Draws a designer grid of one-pixel dots every <paramref name="pixelsBetweenDots"/> across <paramref name="area"/>: black on a light <paramref name="backColor"/>, white on a dark one.</summary>
+  /// <exception cref="ArgumentOutOfRangeException">A spacing is not positive.</exception>
+  public static void DrawGrid(Graphics graphics, Rectangle area, Size pixelsBetweenDots, Color backColor) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    if (pixelsBetweenDots.Width <= 0 || pixelsBetweenDots.Height <= 0)
+      throw new ArgumentOutOfRangeException(nameof(pixelsBetweenDots));
+
+    var dot = backColor.GetBrightness() < 0.5f ? Color.White : Color.Black;
+    for (var y = FirstOnGrid(area.Top, pixelsBetweenDots.Height); y < area.Bottom; y += pixelsBetweenDots.Height)
+    for (var x = FirstOnGrid(area.Left, pixelsBetweenDots.Width); x < area.Right; x += pixelsBetweenDots.Width)
+      graphics.Fill(dot, new Rectangle(x, y, 1, 1));
+  }
+
+  /// <summary>
+  /// Draws a designer selection frame: the ring between <paramref name="outsideRect"/> and <paramref name="insideRect"/> hatched in
+  /// the control light shade on a dark <paramref name="backColor"/>, the control dark one on a light; diagonal stripes when
+  /// <paramref name="active"/>, a checkerboard otherwise.
+  /// </summary>
+  public static void DrawSelectionFrame(Graphics graphics, bool active, Rectangle outsideRect, Rectangle insideRect, Color backColor) {
+    ArgumentNullException.ThrowIfNull(graphics);
+    var ink = backColor.GetBrightness() <= 0.5f ? SystemColors.ControlLight : SystemColors.ControlDark;
+    for (var y = outsideRect.Top; y < outsideRect.Bottom; ++y)
+    for (var x = outsideRect.Left; x < outsideRect.Right; ++x) {
+      if (insideRect.Contains(x, y))
+        continue;
+      int px = x & 7, py = y & 7;
+      var set = active ? (px + py) % 4 == 0 : (px & 1) == 0 && ((py + (px >> 1)) & 1) == 0;
+      if (set)
+        graphics.Fill(ink, new Rectangle(x, y, 1, 1));
+    }
+  }
+
+  /// <summary>The first multiple of <paramref name="step"/> at or after <paramref name="from"/>, so dots line up across areas as WinForms' tiled brush does.</summary>
+  private static int FirstOnGrid(int from, int step) {
+    var rest = ((from % step) + step) % step;
+    return rest == 0 ? from : from + step - rest;
+  }
+
+  /// <summary>The outline of <paramref name="r"/> including its right and bottom edges, as GDI+'s <c>DrawRectangle</c> draws.</summary>
+  private static void Outline(Graphics g, Rectangle r, Color color) {
+    if (r.Width < 0 || r.Height < 0)
+      return;
+    g.Line(color, r.Left, r.Top, r.Right, r.Top);
+    g.Line(color, r.Right, r.Top, r.Right, r.Bottom);
+    g.Line(color, r.Right, r.Bottom, r.Left, r.Bottom);
+    g.Line(color, r.Left, r.Bottom, r.Left, r.Top);
+  }
+
+  /// <summary>The glyph colour for <paramref name="state"/>: the disabled text colour while inactive.</summary>
+  private static Color Ink(ButtonState state) => (state & ButtonState.Inactive) != 0 ? Theme.DisabledText : Theme.ControlText;
+
+  /// <summary>The square a button's glyph goes in, centred, a quarter in from the edges; nudged down and right while pushed.</summary>
+  private static Rectangle Glyph(Rectangle face, ButtonState state) {
+    var size = Math.Max(3, Math.Min(face.Width, face.Height) / 2);
+    var glyph = new Rectangle(face.X + ((face.Width - size) / 2), face.Y + ((face.Height - size) / 2), size, size);
+    if ((state & ButtonState.Pushed) != 0)
+      glyph.Offset(1, 1);
+    return glyph;
+  }
+
+  /// <summary>A button face with a filled arrow pointing towards <paramref name="direction"/>.</summary>
+  private static void ArrowButton(Graphics g, Rectangle face, ScrollButton direction, ButtonState state) {
+    DrawButton(g, face, state & ~ButtonState.Checked);
+    Arrow(g, Glyph(face, state), direction, Ink(state));
+  }
+
+  /// <summary>A filled arrow head centred in <paramref name="box"/>, drawn as rows of shrinking lines.</summary>
+  private static void Arrow(Graphics g, Rectangle box, ScrollButton direction, Color ink) {
+    var vertical = direction is ScrollButton.Up or ScrollButton.Down;
+    var depth = Math.Max(1, ((vertical ? box.Width : box.Height) + 1) / 2);
+    int cx = box.X + (box.Width / 2), cy = box.Y + (box.Height / 2);
+    for (var i = 0; i < depth; ++i) {
+      var half = depth - 1 - i;
+      switch (direction) {
+        case ScrollButton.Down:
+          g.Line(ink, cx - half, cy - (depth / 2) + i, cx + half, cy - (depth / 2) + i);
+          break;
+        case ScrollButton.Up:
+          g.Line(ink, cx - half, cy + (depth / 2) - i, cx + half, cy + (depth / 2) - i);
+          break;
+        case ScrollButton.Right:
+          g.Line(ink, cx - (depth / 2) + i, cy - half, cx - (depth / 2) + i, cy + half);
+          break;
+        default:
+          g.Line(ink, cx + (depth / 2) - i, cy - half, cx + (depth / 2) - i, cy + half);
+          break;
+      }
+    }
+  }
+
+  /// <summary>A check mark across <paramref name="r"/>.</summary>
+  private static void Tick(Graphics g, Rectangle r, Color ink) {
+    float x = r.X, y = r.Y, w = r.Width, h = r.Height;
+    g.Line(ink, x + (w * 0.25f), y + (h * 0.5f), x + (w * 0.45f), y + (h * 0.7f));
+    g.Line(ink, x + (w * 0.45f), y + (h * 0.7f), x + (w * 0.75f), y + (h * 0.3f));
+  }
 }

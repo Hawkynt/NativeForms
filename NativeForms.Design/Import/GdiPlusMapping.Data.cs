@@ -16,6 +16,8 @@ public sealed partial class GdiPlusMapping {
   internal const string NoPalettes = "Indexed colour palettes have no counterpart: every image is 32-bit ARGB.";
 
   /// <summary>Why a member that takes or makes a Win32 GDI handle has no counterpart.</summary>
+  internal const string ScreenDrawing = "Reversible (XOR) drawing straight onto the screen, outside any window: Wayland and macOS give no client the screen to draw on, so a rubber band is drawn on the control's own canvas and repainted away.";
+
   internal const string Win32Handles = "A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.";
 
   private static GdiPlusMemberMap No(string member, string area, string note) => new(member, WinFormsTier.Unsupported, area, note);
@@ -685,7 +687,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Windows.Forms.ControlPaint", "Hawkynt.NativeForms.WinForms.Drawing.ControlPaint", "shapes") {
-      Note = "Shades follow WinForms' HLS rules; button, check box and radio button faces come from the platform's theme parts where the surface has them.",
+      Note = "Shades follow WinForms' HLS rules; button, check box, radio button, combo and scroll arrow faces come from the platform's theme parts where the surface has them; caption and menu glyphs and the designer adornments are drawn in lines as WinForms draws them.",
       Members = [
         Ok("Light", "shapes"),
         Ok("LightLight", "shapes"),
@@ -699,25 +701,25 @@ public sealed partial class GdiPlusMapping {
         Ok("DrawFocusRectangle", "shapes"),
         Ok("DrawStringDisabled", "shapes"),
         Ok("DrawSizeGrip", "shapes"),
-        No("ContrastControlDark", "shapes", "No high-contrast special case."),
-        No("CreateHBitmap16Bit", "shapes", "No native bitmaps."),
-        No("CreateHBitmapColorMask", "shapes", "No native bitmaps."),
-        No("CreateHBitmapTransparencyMask", "shapes", "No native bitmaps."),
-        No("DrawCaptionButton", "shapes", "Caption buttons belong to the window frame."),
-        No("DrawComboButton", "shapes", "Not drawn yet."),
-        No("DrawContainerGrabHandle", "shapes", "Designer adornments have no counterpart."),
-        No("DrawGrabHandle", "shapes", "Designer adornments have no counterpart."),
-        No("DrawGrid", "shapes", "Designer adornments have no counterpart."),
-        No("DrawImageDisabled", "shapes", "Images have no disabled rendering here yet."),
-        No("DrawLockedFrame", "shapes", "Designer adornments have no counterpart."),
-        No("DrawMenuGlyph", "shapes", "Not drawn yet."),
-        No("DrawMixedCheckBox", "shapes", "Not drawn yet."),
-        No("DrawReversibleFrame", "shapes", "No drawing on the screen."),
-        No("DrawReversibleLine", "shapes", "No drawing on the screen."),
-        No("DrawScrollButton", "shapes", "Not drawn yet."),
-        No("DrawSelectionFrame", "shapes", "Designer adornments have no counterpart."),
-        No("DrawVisualStyleBorder", "shapes", "Not drawn yet."),
-        No("FillReversibleRectangle", "shapes", "No drawing on the screen."),
+        Ok("ContrastControlDark", "shapes"),
+        No("CreateHBitmap16Bit", "shapes", Win32Handles),
+        No("CreateHBitmapColorMask", "shapes", Win32Handles),
+        No("CreateHBitmapTransparencyMask", "shapes", Win32Handles),
+        Ok("DrawCaptionButton", "shapes"),
+        Ok("DrawComboButton", "shapes"),
+        Ok("DrawContainerGrabHandle", "shapes"),
+        Ok("DrawGrabHandle", "shapes"),
+        Ok("DrawGrid", "shapes"),
+        Ok("DrawImageDisabled", "shapes"),
+        Ok("DrawLockedFrame", "shapes"),
+        Ok("DrawMenuGlyph", "shapes"),
+        Ok("DrawMixedCheckBox", "shapes"),
+        No("DrawReversibleFrame", "shapes", ScreenDrawing),
+        No("DrawReversibleLine", "shapes", ScreenDrawing),
+        Ok("DrawScrollButton", "shapes"),
+        Ok("DrawSelectionFrame", "shapes"),
+        Ok("DrawVisualStyleBorder", "shapes"),
+        No("FillReversibleRectangle", "shapes", ScreenDrawing),
       ],
     },
     new("System.Windows.Forms.ButtonState", "Hawkynt.NativeForms.WinForms.Drawing.ButtonState", "shapes") {
@@ -873,6 +875,15 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Windows.Forms.VisualStyles.VisualStyleState", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleState", "visual styles") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.CaptionButton", "Hawkynt.NativeForms.WinForms.Drawing.CaptionButton", "shapes") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.MenuGlyph", "Hawkynt.NativeForms.WinForms.Drawing.MenuGlyph", "shapes") {
+      AllMembers = true,
+    },
+    new("System.Windows.Forms.ScrollButton", "Hawkynt.NativeForms.WinForms.Drawing.ScrollButton", "shapes") {
       AllMembers = true,
     },
   ];

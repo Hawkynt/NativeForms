@@ -325,6 +325,50 @@ public enum ButtonState {
   All = Flat | Checked | Pushed | Inactive,
 }
 
+/// <summary>WinForms' <c>System.Windows.Forms.CaptionButton</c>: the window caption button <c>ControlPaint.DrawCaptionButton</c> draws.</summary>
+public enum CaptionButton {
+  /// <summary>Close.</summary>
+  Close = 0,
+  /// <summary>Minimize.</summary>
+  Minimize = 1,
+  /// <summary>Maximize.</summary>
+  Maximize = 2,
+  /// <summary>Restore.</summary>
+  Restore = 3,
+  /// <summary>Help.</summary>
+  Help = 4,
+}
+
+/// <summary>WinForms' <c>System.Windows.Forms.MenuGlyph</c>: the menu glyph <c>ControlPaint.DrawMenuGlyph</c> draws.</summary>
+public enum MenuGlyph {
+  /// <summary>The submenu arrow.</summary>
+  Arrow = 0,
+  /// <summary>The check mark.</summary>
+  Checkmark = 1,
+  /// <summary>The bullet.</summary>
+  Bullet = 2,
+  /// <summary>The smallest value.</summary>
+  Min = Arrow,
+  /// <summary>The largest value.</summary>
+  Max = Bullet,
+}
+
+/// <summary>WinForms' <c>System.Windows.Forms.ScrollButton</c>: the scroll arrow button <c>ControlPaint.DrawScrollButton</c> draws.</summary>
+public enum ScrollButton {
+  /// <summary>Points up.</summary>
+  Up = 0,
+  /// <summary>Points down.</summary>
+  Down = 1,
+  /// <summary>Points left.</summary>
+  Left = 2,
+  /// <summary>Points right.</summary>
+  Right = 3,
+  /// <summary>The smallest value.</summary>
+  Min = Up,
+  /// <summary>The largest value.</summary>
+  Max = Right,
+}
+
 /// <summary>WinForms' <c>System.Windows.Forms.ButtonBorderStyle</c>: the line <c>ControlPaint.DrawBorder</c> draws.</summary>
 public enum ButtonBorderStyle {
   /// <summary>No border.</summary>

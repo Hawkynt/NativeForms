@@ -105,6 +105,7 @@ public sealed partial class GdiPlusMapping {
         && !fullName.StartsWith("System.Drawing.Printing.", StringComparison.Ordinal) && !fullName.StartsWith("System.Drawing.Design.", StringComparison.Ordinal)
       || fullName is "System.Windows.Forms.TextRenderer" or "System.Windows.Forms.TextFormatFlags" or "System.Windows.Forms.ControlPaint"
         or "System.Windows.Forms.ButtonState" or "System.Windows.Forms.ButtonBorderStyle"
+        or "System.Windows.Forms.CaptionButton" or "System.Windows.Forms.MenuGlyph" or "System.Windows.Forms.ScrollButton"
       || fullName.StartsWith("System.Windows.Forms.VisualStyles.", StringComparison.Ordinal);
   }
 }

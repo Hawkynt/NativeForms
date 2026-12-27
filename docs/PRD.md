@@ -4080,6 +4080,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         element classes onto the package (`GdiPlusTypeMap.Nested`); `Handle`, the uxtheme handle, keeps its method
         under `#if WINFORMS_ORIGINAL`. Drawing an element again allocates nothing
         (`WinFormsVisualStyleRendererTests`, `WinFormsDrawingConversionTests`).
+  - [x] `ControlPaint`'s remaining painters (#770): `DrawImageDisabled` through WinForms' grey-and-lighten
+        `ColorMatrix`; `DrawComboButton`, `DrawScrollButton` and `DrawMixedCheckBox` from the platform's theme parts,
+        else a button face with an arrow or a greyed tick; `DrawCaptionButton` and `DrawMenuGlyph` (new
+        `CaptionButton`, `MenuGlyph`, `ScrollButton`) drawn in lines; the designer adornments `DrawGrabHandle`,
+        `DrawContainerGrabHandle`, `DrawLockedFrame`, `DrawGrid`, `DrawSelectionFrame` converted from WinForms' MIT
+        source; `DrawVisualStyleBorder`, `ContrastControlDark`. Out of scope: `CreateHBitmap*` (Win32 handles) and the
+        reversible screen drawing, which Wayland and macOS do not allow (`ControlPaintWinFormsTests`).
 - [x] Text and images drawn through a transform (#572): `IGraphics.DrawText(…, TextTrimming, Matrix3x2)` and
       `IGraphics.DrawImage(IImage, Rectangle, ImageScaling, Matrix3x2)` lay the text or image out in its box and map
       it to the surface through the matrix, so rotated or sheared text and pictures turn with it. GDI draws text in
