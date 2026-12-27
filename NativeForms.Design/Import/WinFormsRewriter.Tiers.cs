@@ -287,6 +287,23 @@ internal sealed partial class WinFormsRewriter {
     _ => false,
   };
 
+  /// <summary>
+  /// Whether the statement calls a method the mapping drops on its owner (#770: <c>PerformAutoScale()</c> on a user
+  /// control, whose form scales it), so it goes and the report keeps it. A receiver or argument that is not a plain
+  /// name or constant keeps the statement for the compiler check to report.
+  /// </summary>
+  private bool IsDroppedCall(ExpressionStatementSyntax statement) {
+    if (statement.Expression is not InvocationExpressionSyntax { Expression: var callee, ArgumentList.Arguments: var arguments }
+        || Member(callee) is not var (receiver, name, node) || !IsPlain(receiver) || arguments.Any(static a => !IsPlain(a.Expression))
+        || model.GetSymbolInfo(node).Symbol is not IMethodSymbol { IsStatic: false } method
+        || method.ContainingType?.ContainingNamespace?.ToDisplayString() != Forms
+        || this.TierOwner(receiver, node, method) is not { } owner || Mapping.FindMethod(owner, name) is not { Kind: WinFormsMemberKind.Drop } map)
+      return false;
+
+    this.Record(statement, $"{owner[(owner.LastIndexOf('.') + 1)..]}.{name}", "Dropped: " + (map.Note ?? "NativeForms has no such call."));
+    return true;
+  }
+
   private static readonly Regex Placeholder = new(@"\{(target|value(?:\.\d+)?|\d+|sender|e)\}", RegexOptions.CultureInvariant);
 
   private static int Count(string template, string name) => Placeholder.Matches(template).Count(m => m.Groups[1].Value == name);

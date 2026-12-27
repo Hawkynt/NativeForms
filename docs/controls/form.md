@@ -198,7 +198,7 @@ Properties:
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `AcceptButton` | `Button?` | `null` | The button Enter clicks through the dialog-key chain (see above) |
+| `AcceptButton` | `Button?` | `null` | The button Enter clicks through the dialog-key chain (see above). It shows as the default button unless a button has the focus: that one shows as the default while it has it, through the overridable `UpdateDefaultButton()` the form calls after every focus move, as in WinForms |
 | `ActiveControl` | `Control?` | `null` | The child holding keyboard focus, tracked from peer focus events. Assigning focuses the control as the user would, so the control the focus leaves is validated and may keep it; assigned before the form is shown, it becomes the initial focus instead of the first tab stop — the WinForms contract |
 | `AutoScaleMode` | `AutoScaleMode` | `None` | What the form scales its layout by before it is first shown: `Dpi` compares the display's DPI with `AutoScaleDimensions`, `Font` compares the form font's average character size. `None` and `Inherit` (a form has no parent) leave every size a device pixel |
 | `AutoScaleDimensions` | `SizeF` | `Empty` | What the form was designed against: `96×96` for `Dpi` at 100 %, or the design font's character size for `Font` (a Windows Forms designer writes e.g. `7×15`). Empty means no scaling. After scaling, it holds the current dimensions, so the form never scales twice |

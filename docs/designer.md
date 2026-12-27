@@ -2357,8 +2357,9 @@ the converted code with the SDK's implicit usings, as the real build does.
 A project's own controls keep their class and derive from the toolkit counterpart of their WinForms
 base (#472): `class RoundButton : Button` stays a toolkit `Button`, and a class deriving from
 `Control` itself becomes an `OwnerDrawnControl`, which paints through `OnPaint` and `IGraphics`.
-`ScrollableControl` and `ContainerControl` become `Panel`, and `UserControl` the toolkit's
-`UserControl`, whose `Load` runs once when it first gets its handle, as in WinForms.
+`ScrollableControl` becomes `Panel`, and `ContainerControl` and `UserControl` the toolkit's
+`UserControl`, whose `Load` runs once when it first gets its handle, as in WinForms, and which keeps an
+`ActiveControl` and asks `ProcessTabKey` for Tab, as a `ContainerControl` does.
 
 Each override of a WinForms member is translated in one of three ways:
 

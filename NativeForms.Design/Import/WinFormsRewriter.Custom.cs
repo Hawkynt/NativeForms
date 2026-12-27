@@ -182,8 +182,8 @@ internal sealed partial class WinFormsRewriter {
   /// <summary>The toolkit type a WinForms base becomes in a base list: a bare <c>Control</c> paints itself, so it is an owner-drawn control.</summary>
   private string? ToolkitBaseName(INamedTypeSymbol formsBase) => formsBase.Name switch {
     "Control" => "OwnerDrawnControl",
-    "ScrollableControl" or "ContainerControl" => "Panel",
-    "UserControl" => "UserControl",
+    "ScrollableControl" => "Panel",
+    "ContainerControl" or "UserControl" => "UserControl",
     var name => this.Mapping.FindType(formsBase.ToDisplayString())?.Target ?? name,
   };
 
@@ -196,9 +196,11 @@ internal sealed partial class WinFormsRewriter {
         || model.GetTypeInfo(node.Type).Type is not INamedTypeSymbol { Name: "Control" or "ScrollableControl" or "ContainerControl" } type
         || type.ContainingNamespace?.ToDisplayString() != Forms || this.ToolkitBaseName(type) is not { } target)
       return null;
-    this.Record(node, type.Name, target == "OwnerDrawnControl"
-      ? "Derive from OwnerDrawnControl: a control that paints itself is owner-drawn in NativeForms."
-      : $"Derive from {target}: NativeForms scrolls and contains controls in panels.");
+    this.Record(node, type.Name, target switch {
+      "OwnerDrawnControl" => "Derive from OwnerDrawnControl: a control that paints itself is owner-drawn in NativeForms.",
+      "UserControl" => "Derive from UserControl: the NativeForms container that keeps an active control, as ContainerControl does.",
+      _ => $"Derive from {target}: NativeForms scrolls and contains controls in panels.",
+    });
     _imports.Add(Toolkit);
     return node.WithType(IdentifierName(target).WithTriviaFrom(node.Type));
   }

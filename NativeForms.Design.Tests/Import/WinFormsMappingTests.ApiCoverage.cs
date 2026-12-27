@@ -266,9 +266,9 @@ internal sealed partial class WinFormsMappingTests {
       using System.Windows.Forms;
 
       class Settings : Form {
-        void Fit(Label label) {
-          SelectNextControl(label, true, true, true, true);
-          label?.SelectNextControl(null, true, true, true, true);
+        void Pick(OpenFileDialog open, SaveFileDialog save) {
+          _ = open.FileNames;
+          _ = save?.FileNames;
         }
       }
       """;
@@ -277,15 +277,15 @@ internal sealed partial class WinFormsMappingTests {
 
     var weights = Weigh(all, Uses(new Dictionary<string, string[]> { ["sample"] = [.. WinFormsApiUses.Rows("App.csproj", uses)] }));
 
-    const string member = "SelectNextControl(Control, bool, bool, bool, bool)";
-    var select = RowOf(Api, Forms + "Control", member);
+    const string member = "FileNames";
+    var names = RowOf(Api, Forms + "FileDialog", member);
     Assert.Multiple(() => {
-      Assert.That(uses, Does.ContainKey($"{Forms}Control.{member}").WithValue(2));
-      Assert.That(uses, Does.ContainKey($"{Forms}Control.{member} on {Forms}Form").WithValue(1));
-      Assert.That(uses, Does.ContainKey($"{Forms}Control.{member} on {Forms}Label").WithValue(1));
-      Assert.That(select.Status, Is.EqualTo(Status.Missing));
-      Assert.That(select.On, Does.Contain(Forms + "Form").And.Not.Contain(Forms + "Label"));
-      Assert.That(weights[select.Key].Count, Is.EqualTo(1), "only the use on the label is missing");
+      Assert.That(uses, Does.ContainKey($"{Forms}FileDialog.{member}").WithValue(2));
+      Assert.That(uses, Does.ContainKey($"{Forms}FileDialog.{member} on {Forms}OpenFileDialog").WithValue(1));
+      Assert.That(uses, Does.ContainKey($"{Forms}FileDialog.{member} on {Forms}SaveFileDialog").WithValue(1));
+      Assert.That(names.Status, Is.EqualTo(Status.Missing));
+      Assert.That(names.On, Does.Contain(Forms + "OpenFileDialog").And.Not.Contain(Forms + "SaveFileDialog"));
+      Assert.That(weights[names.Key].Count, Is.EqualTo(1), "only the use on the save dialog is missing");
       Assert.That(weights[ThroughDerived].Count, Is.EqualTo(1));
     });
   }

@@ -38,6 +38,10 @@ Everything of [`Panel`](panel.md) — including the scroll members (`AutoScroll`
 | `AutoValidateChanged` | event | Raised after `AutoValidate` was assigned a different value. |
 | `ValidateChildren()` / `ValidateChildren(ValidationConstraints)` | method | Validates its controls in tab order, as [`Form.ValidateChildren`](form.md). |
 | `Validate()` / `Validate(bool)` | method | Validates the focused control inside it and its containers up to this one, as [`Form.Validate`](form.md); `true` when the focus is elsewhere. |
+| `ActiveControl` | `Control?` | The control inside it that has the focus, or had it last (WinForms' `ContainerControl.ActiveControl`); `null` before the focus entered it, and once that control is removed. Assigning moves the focus there while the focus is inside the user control (to the user control itself for `null`, when it can take the focus); otherwise it is remembered, and `Focus()` on the user control focuses it. A control outside it throws `ArgumentException`. Kept in a side table, so a user control the focus never enters costs nothing. |
+| `ProcessTabKey(bool)` | protected virtual | Asked by Tab and Shift+Tab when the focus is inside: moves to the next (previous) control inside from `ActiveControl`, `false` past the last (first), so the form's walk goes on. |
+| `UpdateDefaultButton()` | protected virtual | Called after every focus move to a control inside; the base does nothing (the form shows its default button itself). |
+| `AutoScaleFactor` / `CurrentAutoScaleDimensions` | `SizeF` | Those of the form it is on, which scales the whole tree at once (`AutoScaleFactor` is protected, 1×1 off a form; `CurrentAutoScaleDimensions` empty off a form). |
 | `Load` | `EventHandler` | Raised once, when the user control first gets its handle (shown on a realized form), from `OnCreateControl` after its base, as in WinForms. Override `OnLoad` in a subclass. |
 
 `UserControl` itself is not in the designer's toolbox (`[DesignerBrowsable(false)]`); the types derived

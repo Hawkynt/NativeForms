@@ -256,7 +256,7 @@ internal static partial class WinFormsApiCoverage {
     if (target is not null && toolkit.Find(target, member) is { } found)
       return Make(found.Status, found.Detail);
 
-    // A class deriving from Control, ScrollableControl or ContainerControl derives from OwnerDrawnControl or Panel instead.
+    // A class deriving from Control, ScrollableControl or ContainerControl derives from OwnerDrawnControl, Panel or UserControl instead.
     var protectedUse = member.DeclaredAccessibility is Accessibility.Protected or Accessibility.ProtectedOrInternal;
     if (protectedUse && derived is not null && toolkit.Find(derived, member) is { } inherited)
       return Make(inherited.Status, inherited.Detail);
@@ -278,7 +278,8 @@ internal static partial class WinFormsApiCoverage {
   /// <summary>What a project's class derives from instead of a WinForms base the toolkit spells differently (WinFormsRewriter.Custom).</summary>
   private static string? DerivationTarget(string type) => type switch {
     "System.Windows.Forms.Control" => "Hawkynt.NativeForms.OwnerDrawnControl",
-    "System.Windows.Forms.ScrollableControl" or "System.Windows.Forms.ContainerControl" => "Hawkynt.NativeForms.Panel",
+    "System.Windows.Forms.ScrollableControl" => "Hawkynt.NativeForms.Panel",
+    "System.Windows.Forms.ContainerControl" => "Hawkynt.NativeForms.UserControl",
     _ => null,
   };
 

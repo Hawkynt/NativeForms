@@ -617,7 +617,10 @@ public abstract partial class Control : IWin32Window {
   /// On a composite the focus lands on its <see cref="FocusTarget"/>.
   /// </summary>
   public void Focus() {
+    // A user control hands the focus to its active control, which may be a composite handing it on again.
     var target = this.FocusTarget;
+    for (var next = target.FocusTarget; !ReferenceEquals(next, target); next = target.FocusTarget)
+      target = next;
     if (target.CanFocus)
       target._peer!.Focus();
   }

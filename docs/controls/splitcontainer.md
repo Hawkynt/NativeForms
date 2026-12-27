@@ -38,6 +38,7 @@ form.Controls.Add(split);
 | `SplitterDistance` | `int` | `50` | Pixel size of `Panel1` along the split axis. Assignments clamp to the minimum sizes against the current control size; one made before the container has a size (e.g. before the form is shown) is kept and clamped by the first sized layout. |
 | `SplitterIncrement` | `int` | `1` | The step the bar moves by: a drag moves it in whole steps from where it started, an arrow key by the smallest whole number of steps that is at least 8 px. Less than 1 throws `ArgumentOutOfRangeException`. |
 | `SplitterWidth` | `int` | `4` | Thickness of the splitter bar; at least 1. |
+| `ActiveControl` | `Control?` | `null` | The control in the panels that has the focus, or had it last, as WinForms' `ContainerControl.ActiveControl`; assigning moves the focus there while it is inside (to the splitter for `null`), otherwise it is remembered. Focusing the split container focuses its splitter, as before. The protected `ProcessTabKey(bool)`, `UpdateDefaultButton()` and `AutoScaleFactor` and the public `CurrentAutoScaleDimensions` behave as on a [`UserControl`](usercontrol.md). Validation members stay with the form or user control around it. |
 
 ### Events
 

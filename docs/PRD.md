@@ -529,7 +529,7 @@ strategy (may differ per platform; note exceptions inline).
       #51), form-wide menu shortcuts + Alt-mnemonic bar activation
 - [x] Tab order and page switching: Tab/Shift+Tab walk the flattened order; `Ctrl+Tab`/`Ctrl+Shift+Tab`
       cycle the innermost enclosing `TabControl`'s pages from anywhere inside them, and are not swallowed
-      when there is none; `Form.SelectNextControl(control, forward, tabStopOnly, nested, wrap)` drives the
+      when there is none; `SelectNextControl(control, forward, tabStopOnly, nested, wrap)` (on any container) drives the
       same traversal from code.
 - [~] Keyboard — public `KeyDown`/`KeyUp`/`KeyPress` on every `Control`, raised before the control's own
       `OnKey…` handling (a `Handled` handler keeps the key from the control): owner-drawn surfaces raise
@@ -4153,6 +4153,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `GetNextControl(Control, bool)` and `ResetText()` on every control: the tab-order walk of the subtree
         (hidden and disabled controls included, no wrap), the text emptied; Core only, so every backend answers
         alike (`ControlGetNextControlTests`, `WinFormsGetNextControlTests`).
+  - [x] `ContainerControl` members below the form: `ActiveControl` on `UserControl` and `SplitContainer` (the
+        control inside that has or last had the focus, in a side table; assigning moves the focus while it is inside,
+        otherwise it is remembered and `Focus()` on the user control goes there), `ProcessTabKey(bool)` on `Form`,
+        `UserControl` and `SplitContainer` (Tab asks the containers innermost first, then the form), `UpdateDefaultButton()`
+        (the form shows a focused button as its default, the `AcceptButton` otherwise), `AutoScaleFactor` and
+        `CurrentAutoScaleDimensions` (the form's), `SelectNextControl` on every control (kept inside the container,
+        `nested: false` honoured). A class deriving from `ContainerControl` derives from `UserControl`; an up-down control
+        and a property grid report the members with a reason. Core only, so every backend honours it
+        (`ContainerControlMembersTests`, `WinFormsContainerControlTests`).
   - [x] `Control.Capture`: an owner-drawn control holds the mouse from a press until the release; `false` ends the
         press (`MouseCaptureChanged`, no click on the release) through `ICanvasPeer.ReleaseCapture` (Win32
         `ReleaseCapture`; GTK and Cocoa keep the implicit grab, documented); `true` without a press takes nothing

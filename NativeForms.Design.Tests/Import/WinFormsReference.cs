@@ -251,7 +251,8 @@ internal static partial class WinFormsMappingValidator {
       else if (!IsSettable(targetProperty)) {
         if (sourceProperty is not null && IsSettable(sourceProperty))
           problems.Add($"{where}: WinForms sets it, the toolkit's has no setter.");
-      } else if (info is not null && !type.IsBase && (sourceProperty is null || IsOfferedByDesigner(sourceProperty)) && info.FindProperty(p.Target!) is null)
+      } else if (info is not null && !type.IsBase && (sourceProperty ?? InheritedProperty(mapping, type, p.Source, reference)) is var offered
+                 && (offered is null || IsOfferedByDesigner(offered)) && info.FindProperty(p.Target!) is null)
         problems.Add($"{where}: not in the toolkit catalog.");
 
       if (sourceProperty is null || targetProperty is null)
@@ -287,6 +288,22 @@ internal static partial class WinFormsMappingValidator {
 
   /// <summary>Whether the WinForms designer offers the property: settable and not hidden from it (<c>CurrentCell</c> is
   /// set by code only, so the toolkit's need not be in the catalog).</summary>
+  /// <summary>
+  /// The WinForms property a third-party type inherits a row for from a WinForms base (<c>KryptonForm</c> takes
+  /// <c>ContainerControl.ActiveControl</c>), so the designer check sees whether WinForms' designer offers it; <see langword="null"/>
+  /// for a type of the reference pack or a member no WinForms base declares.
+  /// </summary>
+  private static IPropertySymbol? InheritedProperty(WinFormsMapping mapping, WinFormsTypeMap type, string name, WinFormsReference reference) {
+    if (!IsOutsideReferencePack(type))
+      return null;
+
+    foreach (var t in mapping.Lineage(type.Source))
+      if (!IsOutsideReferencePack(t) && reference.Source(t.Source) is { } declared && WinFormsReference.Property(declared, name) is { } property)
+        return property;
+
+    return null;
+  }
+
   private static bool IsOfferedByDesigner(IPropertySymbol property) => IsSettable(property) && !WinFormsReference.IsHidden(property);
 
   /// <summary>Whether code outside the type can assign the property: a public setter that is not init-only.</summary>

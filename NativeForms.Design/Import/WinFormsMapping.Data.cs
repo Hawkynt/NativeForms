@@ -81,9 +81,19 @@ public sealed partial class WinFormsMapping {
     },
     Map("ContainerControl", "ScrollableControl", null) with {
       IsBase = true,
+      Note = "Form, UserControl and SplitContainer keep an active control and validate their controls, as a ContainerControl does; a project's class deriving from ContainerControl derives from UserControl.",
       Properties = [
         Drop("AutoScaleDimensions", AutoScaleOnForms),
         Drop("AutoScaleMode", AutoScaleOnForms),
+        ..Same("ActiveControl", "CurrentAutoScaleDimensions"),
+        Enum("AutoValidate"),
+      ],
+      Events = [
+        ..Same("AutoValidateChanged"),
+      ],
+      Methods = [
+        ..Same("Validate", "ValidateChildren"),
+        Drop("PerformAutoScale", "NativeForms scales a whole form at once, so the controls in a user control or split container scale with its form; only Form.PerformAutoScale scales."),
       ],
     },
     Map("ButtonBase", "Control", "ButtonBase") with {
@@ -128,6 +138,7 @@ public sealed partial class WinFormsMapping {
       IsBase = true,
       Properties = [
         ..NoScrolling("an up-down control").Where(static m => m.Source != "Scroll"),
+        ..NoContainer("an up-down control"),
         ..Same("InterceptArrowKeys", "ReadOnly"),
         Enum("BorderStyle"),
         Enum("TextAlign"),
@@ -137,6 +148,10 @@ public sealed partial class WinFormsMapping {
       Events = [
         ..NoScrolling("an up-down control").Where(static m => m.Source == "Scroll"),
         ..Same("AutoSizeChanged"),
+        ..NoContainer("an up-down control", events: true),
+      ],
+      Methods = [
+        ..NoContainer("an up-down control", methods: true),
       ],
     },
     Map("ScrollBar", "Control", "ScrollBar") with {
@@ -308,7 +323,7 @@ public sealed partial class WinFormsMapping {
         Drop("MenuComplete", "Raised for the native menu loop of the removed MainMenu; a MenuStrip raises MenuDeactivate on itself instead, so the handler never runs."),
       ],
       Methods = [
-        ..Same("Validate", "ValidateChildren"),
+        ..Same("PerformAutoScale", "Validate", "ValidateChildren"),
         ..Same("Show", "ShowDialog"),
       ],
     },
@@ -1012,6 +1027,7 @@ public sealed partial class WinFormsMapping {
         SameWith("ToolbarVisible", "NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it."),
         Drop("UseCompatibleTextRendering", TextRendering),
         ..NoScrolling("a property grid").Where(static m => m.Source != "Scroll"),
+        ..NoContainer("a property grid"),
       ],
       Events = [
         ..Same("PropertySortChanged", "PropertyValueChanged", "SelectedObjectsChanged"),
@@ -1019,6 +1035,10 @@ public sealed partial class WinFormsMapping {
           "The handler takes SelectedRowChangedEventArgs: OldSelection and NewSelection are rows, whose Label is Name and whose value is Get().", Args: "SelectedRowChangedEventArgs"),
         Drop("PropertyTabChanged", "A NativeForms grid has the one Properties tab, so no tab change can happen; WinForms adds other tabs only through PropertyTabs, which does not carry over."),
         ..NoScrolling("a property grid").Where(static m => m.Source == "Scroll"),
+        ..NoContainer("a property grid", events: true),
+      ],
+      Methods = [
+        ..NoContainer("a property grid", methods: true),
       ],
     },
     Map("WebBrowser", "WebBrowserBase", "WebView") with {
@@ -1855,6 +1875,23 @@ public sealed partial class WinFormsMapping {
     Drop("AutoScrollMinSize", $"Only counts while AutoScroll is on, which WinForms hides on {control}: it does not scroll its own content."),
     Drop("Scroll", $"{char.ToUpperInvariant(control[0])}{control[1..]} never scrolls its own content, so the event never fires."),
   ];
+
+  /// <summary>
+  /// The ContainerControl members of a control WinForms derives from it only for its own parts (an up-down control's
+  /// edit box, a property grid's views): it has no active control, Tab walk, scaling or validation of its own.
+  /// </summary>
+  private static IEnumerable<WinFormsMemberMap> NoContainer(string control, bool events = false, bool methods = false) {
+    var reason = $"WinForms makes {control} a ContainerControl only for its own parts; NativeForms draws them itself, so it has no active control, Tab walk or scaling of its own.";
+    string[] names = methods || events ? [] : ["ActiveControl", "CurrentAutoScaleDimensions"];
+    return [.. names.Select(n => Drop(n, reason)), .. NoValidation(control, events, methods)];
+  }
+
+  /// <summary>The validation members of a ContainerControl that leaves validating to the form or user control around it.</summary>
+  private static IEnumerable<WinFormsMemberMap> NoValidation(string control, bool events = false, bool methods = false) {
+    var reason = $"Validation of the controls in {control} belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).";
+    string[] names = methods ? ["Validate", "ValidateChildren"] : events ? ["AutoValidateChanged"] : ["AutoValidate"];
+    return names.Select(n => Drop(n, reason));
+  }
 
   /// <summary>The mouse arguments WinForms passes a tray icon's handlers: the button and clicks, at 0, 0.</summary>
   private static string TrayMouse(int clicks)
