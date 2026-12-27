@@ -1136,7 +1136,7 @@ strategy (may differ per platform; note exceptions inline).
       `ColumnHeaderCollection` shapes on `Columns` (the `Add`/`Insert` overloads with width, alignment,
       key and image; `IndexOfKey`/`ContainsKey`/`RemoveByKey`), so runtime column code converts
       unguarded (#765, `ColumnHeaderCollectionTests`); `ListViewItem.Name`/`Index`/`ListView`/`Bounds`/
-      `Focused`/`EnsureVisible()`/`Remove()`/`Clone()` and the list's `FocusedItem`, `TopItem`, `GetItemRect`,
+      `Position` (in the icon views a move to the cell nearest the point, `ListViewItemPositionTests`)/`Focused`/`EnsureVisible()`/`Remove()`/`Clone()` and the list's `FocusedItem`, `TopItem`, `GetItemRect`,
       `Clear()` and `BeginUpdate`/`EndUpdate` as in WinForms (#765, `ListViewItemMembersTests`); WinForms'
       `SelectedIndexCollection` (`Add`/`Remove`/`Clear` select and deselect), `SelectedListViewItemCollection`,
       `CheckedIndexCollection` and `CheckedListViewItemCollection` with their lookups (#765,

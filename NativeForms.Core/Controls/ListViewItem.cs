@@ -106,6 +106,20 @@ public sealed partial class ListViewItem {
       => this.Owner is { } owner && this.Index is >= 0 and var index ? owner.GetItemBounds(index) : System.Drawing.Rectangle.Empty;
 
   /// <summary>
+  /// Where the item's cell is, its top-left corner in client coordinates, as WinForms; (-1, -1) for an item in no list.
+  /// Setting it in the LargeIcon, SmallIcon or Tile view moves the item to the cell nearest the point (to the end past
+  /// the last cell): the list keeps its icons on a grid, so the item takes that cell's place in
+  /// <see cref="ListView.Items"/>. The other views, and an item in no list, place nothing, as in WinForms.
+  /// </summary>
+  public System.Drawing.Point Position {
+    get => this.Owner is { } owner && this.Index is >= 0 and var index ? owner.GetItemBounds(index).Location : new(-1, -1);
+    set {
+      if (this.Owner is { } owner)
+        owner.MoveItemToward(this.Index, value);
+    }
+  }
+
+  /// <summary>
   /// Whether the item is its list's <see cref="ListView.FocusedItem"/>, the caret keyboard navigation moves from.
   /// Setting it moves the caret without changing the selection; an item in no list is never focused.
   /// </summary>
