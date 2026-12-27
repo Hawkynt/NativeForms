@@ -7,7 +7,7 @@ namespace Hawkynt.NativeForms.Tests;
 /// PRD §12: a <see cref="ListBox"/> realizes onto a real platform list when nothing in its state needs
 /// the owner-drawn painter. Beyond the gate and the item mirror, the assertions worth pinning are the
 /// geometry readers — a promoted list is scrolled by the widget, so <see cref="ListBox.TopIndex"/> and
-/// <see cref="ListBox.IndexFromPoint"/> have to come from it rather than from arithmetic over a painter
+/// <see cref="ListBox.IndexFromPoint(int, int)"/> have to come from it rather than from arithmetic over a painter
 /// that is not running.
 /// </summary>
 [TestFixture]

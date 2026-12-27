@@ -19,7 +19,7 @@ internal sealed class ToolStripLayoutMembersTests {
 
     public Size Max => this.MaxItemSize;
 
-    public void Move(ToolStripItem item, Point location) => this.SetItemLocation(item, location);
+    public void MoveItem(ToolStripItem item, Point location) => this.SetItemLocation(item, location);
 
     protected override void SetDisplayedItems() {
       ++this.DisplayedPasses;
@@ -73,12 +73,12 @@ internal sealed class ToolStripLayoutMembersTests {
     strip.Items.Add(button);
     var size = button.Size;
 
-    strip.Move(button, new(100, 2));
+    strip.MoveItem(button, new(100, 2));
 
     Assert.Multiple(() => {
       Assert.That(button.Bounds, Is.EqualTo(new Rectangle(new(100, 2), size)));
-      Assert.That(() => strip.Move(new ToolStripButton("Elsewhere"), Point.Empty), Throws.TypeOf<NotSupportedException>());
-      Assert.That(() => strip.Move(null!, Point.Empty), Throws.ArgumentNullException);
+      Assert.That(() => strip.MoveItem(new ToolStripButton("Elsewhere"), Point.Empty), Throws.TypeOf<NotSupportedException>());
+      Assert.That(() => strip.MoveItem(null!, Point.Empty), Throws.ArgumentNullException);
     });
   }
 
