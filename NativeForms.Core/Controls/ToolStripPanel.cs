@@ -172,12 +172,12 @@ public partial class ToolStripPanel : Panel {
     ArgumentOutOfRangeException.ThrowIfNegative(row);
     this.EnsureArranged();
     var rows = this.RowsInternal;
-    if (row >= rows.Count) {
+    if (row >= rows.Count)
       this.JoinRow(toolStripToDrag, null, rows.Count, int.MaxValue);
-      return;
-    }
+    else
+      this.JoinRow(toolStripToDrag, rows[row], row, int.MaxValue);
 
-    this.JoinRow(toolStripToDrag, rows[row], row, int.MaxValue);
+    this.PerformLayout();
   }
 
   /// <summary>Joins <paramref name="toolStripToDrag"/> at (<paramref name="x"/>, <paramref name="y"/>); see <see cref="Join(ToolStripBase, Point)"/>.</summary>

@@ -124,10 +124,12 @@ internal sealed class ToolStripPanelTests {
     panel.Join(first);
 
     panel.Join(second, 0);
+    var secondLeft = second.Left;
     panel.Join(third, 5);
 
     var rows = panel.Rows;
     Assert.Multiple(() => {
+      Assert.That(secondLeft, Is.EqualTo(first.Right), "laid out as it joins");
       Assert.That(rows, Has.Length.EqualTo(2));
       Assert.That(rows[0].Controls, Is.EqualTo(new Control[] { first, second }));
       Assert.That(rows[1].Controls, Is.EqualTo(new Control[] { third }));
