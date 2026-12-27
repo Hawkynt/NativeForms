@@ -505,6 +505,22 @@ public partial class RichTextBox : TextBox {
   /// <remarks>A rich editor's caret can sit after the last character, so the end of the text has a position.</remarks>
   private protected override bool PlacesTextEnd => true;
 
+  /// <summary>
+  /// Whether <see cref="TextBox.Paste()"/> would put something in from the clipboard in <paramref name="format"/>: a text
+  /// format (<see cref="DataFormats.Text"/>, <see cref="DataFormats.UnicodeText"/>, <see cref="DataFormats.Rtf"/>) while
+  /// the clipboard holds text, and never while the box is <see cref="TextBox.ReadOnly"/>. The box pastes no pictures,
+  /// files or objects, so their formats answer <see langword="false"/>.
+  /// </summary>
+  /// <example>
+  /// <code>
+  /// pasteButton.Enabled = editor.CanPaste(DataFormats.Text);
+  /// </code>
+  /// </example>
+  public bool CanPaste(string format)
+      => !this.ReadOnly
+         && format is DataFormats.Text or DataFormats.UnicodeText or DataFormats.Rtf
+         && this.ClipboardBackend?.GetClipboardText() is { Length: > 0 };
+
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) => backend.CreateRichTextBox();
 
   private protected override void OnRealized(IControlPeer peer) {

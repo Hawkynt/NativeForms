@@ -73,6 +73,12 @@ var rtf = editor.Rtf;                        // the whole document as RTF
 | `Protected` | The user tried to change protected text. |
 | `SelectionChanged` | The selection or caret moved. |
 
+### Methods
+
+| Method | Description |
+|--------|-------------|
+| `CanPaste(string format)` | Whether `Paste()` would put something in for the format: `DataFormats.Text`, `UnicodeText` or `Rtf` while the clipboard holds text; `false` for pictures, files and objects and in a read-only box. |
+
 Inherits the members of [`TextBox`](textbox.md) and the common members of [`Control`](control.md). The constructor sets `Multiline = true`; assigning `Text` discards any RTF buffered for realization — last writer wins.
 
 ## Notes
@@ -94,6 +100,9 @@ Inherits the members of [`TextBox`](textbox.md) and the common members of [`Cont
 
 - **`SelectionFont` is the toolkit's `Font` value** (family, size in points, style), not a GDI+ `System.Drawing.Font`, and never `null`: where WinForms answers `null` for a selection in several families it reports one of them, so the usual `if (box.SelectionFont != null) box.SelectionFont = new Font(box.SelectionFont, style)` imports as is and formats the whole selection. Besides it the individual `SelectionBold`/`SelectionItalic`/`SelectionUnderline`/`SelectionStrikeout`/`SelectionFontSize` properties format piecewise.
 - **`SelectionBackColor = Color.Empty` removes the highlight**; WinForms sends it without a mask, which changes nothing.
+- **`CanPaste` takes the format's name**, a `DataFormats` string, where WinForms takes a `DataFormats.Format`; the box pastes the clipboard's text, so it answers for the text formats only.
+
+- **No `SelectionFont`.** WinForms formats the selection by assigning a whole `Font`; here the individual `SelectionBold`/`SelectionItalic`/`SelectionUnderline`/`SelectionStrikeout`/`SelectionFontSize` properties do it piecewise — a font *family* per selection is not part of the RTF subset yet.
 - **`SelectionAlignment` is a `ContentAlignment`**, not WinForms' `HorizontalAlignment`; only its horizontal component is meaningful.
 - **The style, color and size `Selection…` getters return the last value written**, not the state under the caret (`SelectionFont`, `SelectionBackColor`, `SelectionCharOffset` and the indents read the selection) — they are write-through commands, effective only while realized (see Notes).
 - `LinkClicked` matches WinForms; no `Find`, no `LoadFile`/`SaveFile` yet.
