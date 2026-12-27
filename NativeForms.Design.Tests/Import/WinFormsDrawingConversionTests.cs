@@ -314,6 +314,37 @@ internal sealed class WinFormsDrawingConversionTests {
     });
   }
 
+  [Test]
+  public void Given_PointsTransformedBetweenCoordinateSpaces_Then_TheyConvertAndMapThroughTheWorldTransform() {
+    const string mapped = """
+      using System.Drawing;
+      using System.Drawing.Drawing2D;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public PointF Mapped;
+        private void Mapping(object sender, PaintEventArgs e) {
+          e.Graphics.TranslateTransform(10, 20);
+          var points = new[] { new PointF(1, 2) };
+          e.Graphics.TransformPoints(CoordinateSpace.Device, CoordinateSpace.World, points);
+          Mapped = points[0];
+        }
+      }
+      """;
+    var result = Convert(mapped, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    form.GetType().GetMethod("Mapping", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(form, [form, new PaintEventArgs(new Recording(), new(0, 0, 50, 50))]);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.CoordinateSpace.Device"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(form.GetType().GetField("Mapped")!.GetValue(form), Is.EqualTo(new PointF(11, 22)));
+    });
+  }
+
   private const string Created = """
     using System.Drawing;
     using System.Windows.Forms;
