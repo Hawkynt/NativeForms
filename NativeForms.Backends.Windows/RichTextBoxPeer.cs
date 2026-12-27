@@ -252,6 +252,88 @@ internal sealed unsafe class RichTextBoxPeer : TextBoxPeer, IRichTextBoxPeer {
   }
 
   /// <inheritdoc/>
+  /// <remarks><c>EM_GETCHARFORMAT</c> of the selection: an attribute the selected characters do not share is missing
+  /// from <c>dwMask</c>. With several sizes the size reads 0, the box's own.</remarks>
+  public RichCharFormat GetSelectionCharFormat() {
+    if (Handle == 0)
+      return RtfSerializer.CharFormatOf(this.GetRtf(), this.GetSelection().Start, this.GetSelection().Length);
+
+    var format = new NativeMethods.CHARFORMAT2W { cbSize = (uint)sizeof(NativeMethods.CHARFORMAT2W) };
+    NativeMethods.SendMessageW(Handle, NativeMethods.EM_GETCHARFORMAT, NativeMethods.SCF_SELECTION, (nint)(&format));
+    var mask = format.dwMask;
+    var common = mask & format.dwEffects;
+    var style = FontStyle.Regular;
+    if ((common & NativeMethods.CFM_BOLD) != 0)
+      style |= FontStyle.Bold;
+    if ((common & NativeMethods.CFM_ITALIC) != 0)
+      style |= FontStyle.Italic;
+    if ((common & NativeMethods.CFM_UNDERLINE) != 0)
+      style |= FontStyle.Underline;
+    if ((common & NativeMethods.CFM_STRIKEOUT) != 0)
+      style |= FontStyle.Strikeout;
+
+    var hasFace = (mask & NativeMethods.CFM_FACE) != 0;
+    var hasBack = (mask & NativeMethods.CFM_BACKCOLOR) != 0;
+    var back = !hasBack || (format.dwEffects & NativeMethods.CFE_AUTOBACKCOLOR) != 0
+        ? Color.Empty
+        : Color.FromArgb((int)(format.crBackColor & 0xFF), (int)(format.crBackColor >> 8 & 0xFF), (int)(format.crBackColor >> 16 & 0xFF));
+    return new(
+        style,
+        (mask & NativeMethods.CFM_SIZE) != 0 ? format.yHeight / 20f : 0f,
+        hasFace ? new string(format.szFaceName) : null,
+        !hasFace,
+        back,
+        !hasBack,
+        (mask & NativeMethods.CFM_OFFSET) != 0 ? this.Pixels(format.yOffset) : 0);
+  }
+
+  /// <inheritdoc/>
+  public void SetSelectionFont(string family, float sizeInPoints, FontStyle style) {
+    if (Handle == 0)
+      return;
+
+    const uint styles = NativeMethods.CFM_BOLD | NativeMethods.CFM_ITALIC | NativeMethods.CFM_UNDERLINE | NativeMethods.CFM_STRIKEOUT;
+    var format = new NativeMethods.CHARFORMAT2W {
+      cbSize = (uint)sizeof(NativeMethods.CHARFORMAT2W),
+      dwMask = (string.IsNullOrEmpty(family) ? 0 : NativeMethods.CFM_FACE) | (sizeInPoints > 0f ? NativeMethods.CFM_SIZE : 0) | styles,
+      dwEffects = (uint)style & styles, // FontStyle's four flags are the CFE_* bits
+      yHeight = (int)MathF.Round(sizeInPoints * 20),
+    };
+    var name = (family ?? string.Empty).AsSpan(0, Math.Min(family?.Length ?? 0, 31)); // LF_FACESIZE, terminator included
+    for (var c = 0; c < name.Length; ++c)
+      format.szFaceName[c] = name[c];
+
+    NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETCHARFORMAT, NativeMethods.SCF_SELECTION, (nint)(&format));
+  }
+
+  /// <inheritdoc/>
+  public void SetSelectionBackColor(Color color) {
+    if (Handle == 0)
+      return;
+
+    var format = new NativeMethods.CHARFORMAT2W {
+      cbSize = (uint)sizeof(NativeMethods.CHARFORMAT2W),
+      dwMask = NativeMethods.CFM_BACKCOLOR,
+      dwEffects = color.IsEmpty ? NativeMethods.CFE_AUTOBACKCOLOR : 0,
+      crBackColor = (uint)(color.R | color.G << 8 | color.B << 16),
+    };
+    NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETCHARFORMAT, NativeMethods.SCF_SELECTION, (nint)(&format));
+  }
+
+  /// <inheritdoc/>
+  public void SetSelectionCharOffset(int pixels) {
+    if (Handle == 0)
+      return;
+
+    var format = new NativeMethods.CHARFORMAT2W {
+      cbSize = (uint)sizeof(NativeMethods.CHARFORMAT2W),
+      dwMask = NativeMethods.CFM_OFFSET,
+      yOffset = this.Twips(pixels),
+    };
+    NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETCHARFORMAT, NativeMethods.SCF_SELECTION, (nint)(&format));
+  }
+
+  /// <inheritdoc/>
   public void SetSelectionAlignment(ContentAlignment alignment) {
     if (Handle == 0)
       return;

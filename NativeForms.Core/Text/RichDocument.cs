@@ -5,10 +5,17 @@ namespace Hawkynt.NativeForms.Text;
 
 /// <summary>
 /// A run of characters sharing one character format — the atom of the rich-text model. A default
-/// <see cref="Color"/> (<see cref="Color.Empty"/>) and a <see cref="FontSize"/> of 0 mean "inherit
-/// the control's defaults", so plain text costs nothing to describe.
+/// <see cref="Color"/> (<see cref="Color.Empty"/>), a <see cref="FontSize"/> of 0 and a <see langword="null"/>
+/// <see cref="FontFamily"/> mean "inherit the control's defaults", so plain text costs nothing to describe.
 /// </summary>
-public readonly struct RichTextRun(string text, FontStyle style = FontStyle.Regular, Color color = default, float fontSize = 0f) {
+public readonly struct RichTextRun(
+    string text,
+    FontStyle style = FontStyle.Regular,
+    Color color = default,
+    float fontSize = 0f,
+    string? fontFamily = null,
+    Color backColor = default,
+    int offset = 0) {
   /// <summary>The run's characters (never a line break — paragraphs model those).</summary>
   public string Text { get; } = text ?? string.Empty;
 
@@ -21,9 +28,27 @@ public readonly struct RichTextRun(string text, FontStyle style = FontStyle.Regu
   /// <summary>The size in points, or 0 for the default.</summary>
   public float FontSize { get; } = fontSize;
 
+  /// <summary>The font family, or <see langword="null"/> for the control's own.</summary>
+  public string? FontFamily { get; } = string.IsNullOrEmpty(fontFamily) ? null : fontFamily;
+
+  /// <summary>The highlight behind the characters, or <see cref="Color.Empty"/> for none.</summary>
+  public Color BackColor { get; } = backColor;
+
+  /// <summary>How far, in pixels, the characters sit above the baseline; negative lowers them (WinForms'
+  /// <c>SelectionCharOffset</c>; RTF <c>\up</c> and <c>\dn</c>).</summary>
+  public int Offset { get; } = offset;
+
   /// <summary>Whether this run carries the same formatting as <paramref name="other"/>.</summary>
   public bool HasSameFormat(in RichTextRun other)
-      => this.Style == other.Style && this.Color == other.Color && this.FontSize.Equals(other.FontSize);
+      => this.Style == other.Style
+         && this.Color == other.Color
+         && this.FontSize.Equals(other.FontSize)
+         && string.Equals(this.FontFamily, other.FontFamily, StringComparison.Ordinal)
+         && this.BackColor == other.BackColor
+         && this.Offset == other.Offset;
+
+  /// <summary>Other characters in this run's format.</summary>
+  public RichTextRun WithText(string text) => new(text, this.Style, this.Color, this.FontSize, this.FontFamily, this.BackColor, this.Offset);
 }
 
 /// <summary>A paragraph: a sequence of formatted runs plus the per-paragraph properties.</summary>
@@ -171,6 +196,25 @@ public sealed class RichDocument {
     return fragment.Length;
   }
 
+  /// <summary>
+  /// Reformats the characters <paramref name="start"/> to <paramref name="start"/> + <paramref name="length"/> of
+  /// <see cref="ToPlainText"/>: every run of the range, split at its ends, becomes what <paramref name="format"/> makes of
+  /// it. The text and the paragraphs stay as they are.
+  /// </summary>
+  public void Format(int start, int length, Func<RichTextRun, RichTextRun> format) {
+    ArgumentNullException.ThrowIfNull(format);
+    var (from, to) = this.Clamp(start, length);
+    if (from == to)
+      return;
+
+    var range = this.Slice(from, to - from);
+    foreach (var paragraph in range.Paragraphs)
+      for (var r = 0; r < paragraph.Runs.Count; ++r)
+        paragraph.Runs[r] = format(paragraph.Runs[r]).WithText(paragraph.Runs[r].Text);
+
+    this.Replace(from, to - from, range);
+  }
+
   /// <summary>The range clamped to the document, as start and end offsets.</summary>
   private (int From, int To) Clamp(int start, int length) {
     var total = this.Length;
@@ -219,9 +263,9 @@ public sealed class RichDocument {
 
       var text = run.Text.Substring(a - runStart, b - a);
       if (target.Runs.Count != 0 && target.Runs[^1] is var previous && previous.HasSameFormat(in run))
-        target.Runs[^1] = new(previous.Text + text, run.Style, run.Color, run.FontSize);
+        target.Runs[^1] = previous.WithText(previous.Text + text);
       else
-        target.Runs.Add(new(text, run.Style, run.Color, run.FontSize));
+        target.Runs.Add(run.WithText(text));
     }
   }
 

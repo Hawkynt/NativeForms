@@ -30,6 +30,8 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
   private static readonly nint _Strikethrough = CocoaRuntime.Constant("NSStrikethroughStyleAttributeName");
   private static readonly nint _Paragraph = CocoaRuntime.Constant("NSParagraphStyleAttributeName");
   private static readonly nint _Link = CocoaRuntime.Constant("NSLinkAttributeName");
+  private static readonly nint _BackgroundColour = CocoaRuntime.Constant("NSBackgroundColorAttributeName");
+  private static readonly nint _BaselineOffset = CocoaRuntime.Constant("NSBaselineOffsetAttributeName");
 
   /// <summary>NSFontTraitMask: italic is bit 0, bold bit 1.</summary>
   private const nint _Italic = 1;
@@ -456,8 +458,14 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
       return;
     }
 
+    if (Colour(color) is var value && value != 0)
+      CocoaRuntime.SendAttribute(storage, CocoaRuntime.sel_registerName("addAttribute:value:range:"), _ForegroundColour, value, range);
+  }
+
+  /// <summary>An sRGB <c>NSColor</c> of <paramref name="color"/>, or 0 without AppKit.</summary>
+  private static nint Colour(Color color) {
     var colours = CocoaRuntime.objc_getClass("NSColor");
-    var value = colours == 0
+    return colours == 0
         ? 0
         : CocoaRuntime.SendColor(
             colours,
@@ -466,9 +474,73 @@ internal sealed unsafe class CocoaRichTextBoxPeer : CocoaTextBoxPeer, IRichTextB
             color.G / 255.0,
             color.B / 255.0,
             color.A / 255.0);
+  }
 
-    if (value != 0)
-      CocoaRuntime.SendAttribute(storage, CocoaRuntime.sel_registerName("addAttribute:value:range:"), _ForegroundColour, value, range);
+  /// <inheritdoc/>
+  /// <remarks>
+  /// <c>NSFontManager</c> converts the font at the selection's start to the family, the size and the bold and italic
+  /// traits, and the result covers the whole selection; underline and strikethrough are set as text attributes, as in
+  /// <see cref="SetSelectionStyle"/>.
+  /// </remarks>
+  public void SetSelectionFont(string family, float sizeInPoints, FontStyle style) {
+    if (_Font == 0 || this.Target() is not var (storage, range))
+      return;
+
+    var manager = CocoaRuntime.SendToClass("NSFontManager", "sharedFontManager");
+    var font = this.FontAt(storage, range.Location);
+    if (manager == 0 || font == 0)
+      return;
+
+    CocoaRuntime.SendVoid(storage, CocoaRuntime.sel_registerName("beginEditing"));
+    if (!string.IsNullOrEmpty(family))
+      font = Converted(font, CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertFont:toFamily:"), font, CocoaRuntime.NSString(family)));
+    if (sizeInPoints > 0f)
+      font = Converted(font, CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertFont:toSize:"), font, sizeInPoints));
+
+    var have = ((style & FontStyle.Bold) != 0 ? _Bold : 0) | ((style & FontStyle.Italic) != 0 ? _Italic : 0);
+    var lack = (_Bold | _Italic) & ~have;
+    if (have != 0)
+      font = Converted(font, CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertFont:toHaveTrait:"), font, have));
+    if (lack != 0)
+      font = Converted(font, CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertFont:toNotHaveTrait:"), font, lack));
+
+    CocoaRuntime.SendAttribute(storage, CocoaRuntime.sel_registerName("addAttribute:value:range:"), _Font, font, range);
+    Mark(storage, _Underline, (style & FontStyle.Underline) != 0, range);
+    Mark(storage, _Strikethrough, (style & FontStyle.Strikeout) != 0, range);
+    CocoaRuntime.SendVoid(storage, CocoaRuntime.sel_registerName("endEditing"));
+
+    static nint Converted(nint font, nint converted) => converted != 0 ? converted : font;
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>NSBackgroundColorAttributeName</c> over the selection.</remarks>
+  public void SetSelectionBackColor(Color color) {
+    if (_BackgroundColour == 0 || this.Target() is not var (storage, range))
+      return;
+
+    if (color.IsEmpty) {
+      CocoaRuntime.SendVoid(storage, CocoaRuntime.sel_registerName("removeAttribute:range:"), _BackgroundColour, range);
+      return;
+    }
+
+    if (Colour(color) is var value && value != 0)
+      CocoaRuntime.SendAttribute(storage, CocoaRuntime.sel_registerName("addAttribute:value:range:"), _BackgroundColour, value, range);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks><c>NSBaselineOffsetAttributeName</c> over the selection, in points, which AppKit lays out as pixels.</remarks>
+  public void SetSelectionCharOffset(int pixels) {
+    if (_BaselineOffset == 0 || this.Target() is not var (storage, range))
+      return;
+
+    if (pixels == 0) {
+      CocoaRuntime.SendVoid(storage, CocoaRuntime.sel_registerName("removeAttribute:range:"), _BaselineOffset, range);
+      return;
+    }
+
+    var number = CocoaRuntime.SendLength(CocoaRuntime.objc_getClass("NSNumber"), CocoaRuntime.sel_registerName("numberWithDouble:"), pixels);
+    if (number != 0)
+      CocoaRuntime.SendAttribute(storage, CocoaRuntime.sel_registerName("addAttribute:value:range:"), _BaselineOffset, number, range);
   }
 
   /// <inheritdoc/>

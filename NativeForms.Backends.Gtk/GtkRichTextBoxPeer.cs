@@ -491,6 +491,51 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
   }
 
   /// <inheritdoc />
+  /// <remarks>The family is a <c>family:</c> tag (<c>family</c>), the size a <c>size:</c> tag and the styles their own
+  /// tags; a family the system lacks renders in Pango's fallback.</remarks>
+  public void SetSelectionFont(string family, float sizeInPoints, FontStyle style) {
+    if (_widget == 0)
+      return;
+
+    var (start, length) = this.GetSelection();
+    this.RemoveTagsWithPrefix("family:", start, length);
+    this.RemoveTagsWithPrefix("size:", start, length);
+    if (!string.IsNullOrEmpty(family))
+      this.SetTagged(FamilyTagName(family), start, length, true);
+    if (sizeInPoints > 0f)
+      this.SetTagged(SizeTagName(sizeInPoints), start, length, true);
+
+    this.SetTagged("bold", start, length, (style & FontStyle.Bold) != 0);
+    this.SetTagged("italic", start, length, (style & FontStyle.Italic) != 0);
+    this.SetTagged("underline", start, length, (style & FontStyle.Underline) != 0);
+    this.SetTagged("strike", start, length, (style & FontStyle.Strikeout) != 0);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>A <c>bg:</c> tag (<c>background</c>), one per character like the text color.</remarks>
+  public void SetSelectionBackColor(Color color) {
+    if (_widget == 0)
+      return;
+
+    var (start, length) = this.GetSelection();
+    this.RemoveTagsWithPrefix("bg:", start, length);
+    if (!color.IsEmpty)
+      this.SetTagged(BackColorTagName(color), start, length, true);
+  }
+
+  /// <inheritdoc />
+  /// <remarks>A <c>rise:</c> tag (<c>rise</c>, in Pango units of the pixels).</remarks>
+  public void SetSelectionCharOffset(int pixels) {
+    if (_widget == 0)
+      return;
+
+    var (start, length) = this.GetSelection();
+    this.RemoveTagsWithPrefix("rise:", start, length);
+    if (pixels != 0)
+      this.SetTagged(RiseTagName(pixels), start, length, true);
+  }
+
+  /// <inheritdoc />
   /// <remarks>Read from the indent tags at the start of the paragraph the selection starts in.</remarks>
   public (int Indent, int Hanging, int Right) GetSelectionIndents() {
     if (_widget == 0)
@@ -781,6 +826,12 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
           SetStringProperty(tag, "foreground", name[3..]);
         else if (name.StartsWith("size:", StringComparison.Ordinal))
           SetIntProperty(tag, "size", (int)(float.Parse(name[5..], CultureInfo.InvariantCulture) * NativeMethods.PANGO_SCALE));
+        else if (name.StartsWith("family:", StringComparison.Ordinal))
+          SetStringProperty(tag, "family", name[7..]);
+        else if (name.StartsWith("bg:", StringComparison.Ordinal))
+          SetStringProperty(tag, "background", name[3..]);
+        else if (name.StartsWith("rise:", StringComparison.Ordinal))
+          SetIntProperty(tag, "rise", int.Parse(name.AsSpan(5), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) * NativeMethods.PANGO_SCALE);
         else if (IndentTag(name) is var (property, pixels))
           SetIntProperty(tag, property, property == "indent" ? pixels : Math.Max(0, pixels)); // GTK refuses negative margins
         break;
@@ -927,6 +978,12 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
           this.SetTagged(ColorTagName(run.Color), offset, length, true);
         if (run.FontSize > 0f)
           this.SetTagged(SizeTagName(run.FontSize), offset, length, true);
+        if (run.FontFamily is { } family)
+          this.SetTagged(FamilyTagName(family), offset, length, true);
+        if (!run.BackColor.IsEmpty)
+          this.SetTagged(BackColorTagName(run.BackColor), offset, length, true);
+        if (run.Offset != 0)
+          this.SetTagged(RiseTagName(run.Offset), offset, length, true);
 
         offset += length;
       }
@@ -971,6 +1028,9 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
       var style = FontStyle.Regular;
       var color = Color.Empty;
       var size = 0f;
+      string? family = null;
+      var back = Color.Empty;
+      var rise = 0;
       ContentAlignment? alignment = null;
       var indents = IndentsOf(ActiveTagNames(in iter));
       foreach (var name in ActiveTagNames(in iter))
@@ -986,6 +1046,12 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
               color = ParseColorTag(name);
             else if (name.StartsWith("size:", StringComparison.Ordinal))
               size = float.Parse(name[5..], CultureInfo.InvariantCulture);
+            else if (name.StartsWith("family:", StringComparison.Ordinal))
+              family = name[7..];
+            else if (name.StartsWith("bg:", StringComparison.Ordinal))
+              back = ParseColorTag(name);
+            else if (name.StartsWith("rise:", StringComparison.Ordinal))
+              rise = int.Parse(name.AsSpan(5), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
             break;
         }
 
@@ -994,7 +1060,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
         var newline = segment.IndexOf('\n', pieceStart);
         var piece = newline < 0 ? segment[pieceStart..] : segment[pieceStart..newline];
         if (piece.Length != 0) {
-          paragraph.Runs.Add(new(piece, style, color, size));
+          paragraph.Runs.Add(new(piece, style, color, size, family, back, rise));
           if (alignment is not null)
             paragraph.Alignment = alignment.Value;
           (paragraph.Indent, paragraph.HangingIndent, paragraph.RightIndent) = indents;
@@ -1026,7 +1092,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
       if (first.Text.Length == _BulletPrefix.Length)
         candidate.Runs.RemoveAt(0);
       else
-        candidate.Runs[0] = new(first.Text[_BulletPrefix.Length..], first.Style, first.Color, first.FontSize);
+        candidate.Runs[0] = first.WithText(first.Text[_BulletPrefix.Length..]);
     }
 
     return document;
@@ -1062,6 +1128,15 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
 
   /// <summary>The canonical tag name of a color (<c>fg:#RRGGBB</c>).</summary>
   private static string ColorTagName(Color color) => $"fg:#{color.R:X2}{color.G:X2}{color.B:X2}";
+
+  /// <summary>The tag name of a font family.</summary>
+  private static string FamilyTagName(string family) => "family:" + family;
+
+  /// <summary>The tag name of a highlight color.</summary>
+  private static string BackColorTagName(Color color) => $"bg:#{color.R:X2}{color.G:X2}{color.B:X2}";
+
+  /// <summary>The tag name of a baseline offset in pixels.</summary>
+  private static string RiseTagName(int pixels) => "rise:" + pixels.ToString(CultureInfo.InvariantCulture);
 
   /// <summary>The canonical tag name of a font size (<c>size:14</c>, invariant).</summary>
   private static string SizeTagName(float sizeInPoints) => $"size:{sizeInPoints.ToString("0.##", CultureInfo.InvariantCulture)}";

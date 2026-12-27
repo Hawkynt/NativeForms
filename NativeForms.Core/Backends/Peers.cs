@@ -745,6 +745,42 @@ public interface IRichTextBoxPeer : ITextBoxPeer {
     this.SetSelection(start, length);
   }
 
+  /// <summary>
+  /// The character format the selection shares (<see cref="Text.RichCharFormat.Of"/>): an empty selection reads the
+  /// character before the caret. The default reads it from <see cref="GetRtf"/>; a platform with character formats of
+  /// its own answers from those.
+  /// </summary>
+  Text.RichCharFormat GetSelectionCharFormat() {
+    var (start, length) = this.GetSelection();
+    return Text.RtfSerializer.CharFormatOf(this.GetRtf(), start, length);
+  }
+
+  /// <summary>Sets the font family, size in points and style flags of the selection. The default rewrites the document
+  /// through <see cref="GetRtf"/> and <see cref="SetRtf"/> and keeps the selection, so it formats nothing while the
+  /// selection is empty.</summary>
+  void SetSelectionFont(string family, float sizeInPoints, FontStyle style)
+    => this.FormatSelection(run => new(run.Text, style, run.Color, sizeInPoints, family, run.BackColor, run.Offset));
+
+  /// <summary>Highlights the selection in <paramref name="color"/>; <see cref="Color.Empty"/> removes the highlight. The
+  /// default rewrites the document like <see cref="SetSelectionFont"/>.</summary>
+  void SetSelectionBackColor(Color color)
+    => this.FormatSelection(run => new(run.Text, run.Style, run.Color, run.FontSize, run.FontFamily, color, run.Offset));
+
+  /// <summary>Raises the selection <paramref name="pixels"/> above the baseline, or lowers it when negative. The default
+  /// rewrites the document like <see cref="SetSelectionFont"/>.</summary>
+  void SetSelectionCharOffset(int pixels)
+    => this.FormatSelection(run => new(run.Text, run.Style, run.Color, run.FontSize, run.FontFamily, run.BackColor, pixels));
+
+  /// <summary>Reformats the runs of the selection through the core RTF subset, keeping the selection.</summary>
+  private void FormatSelection(Func<Text.RichTextRun, Text.RichTextRun> format) {
+    var (start, length) = this.GetSelection();
+    if (length == 0)
+      return;
+
+    this.SetRtf(Text.RtfSerializer.WithCharFormat(this.GetRtf(), start, length, format));
+    this.SetSelection(start, length);
+  }
+
   /// <summary>Selects whole words while the user drags a selection, as the Win32 rich edit's
   /// <c>ECO_AUTOWORDSELECTION</c> does. The core only sends <see langword="true"/> to a fresh widget.</summary>
   void SetAutoWordSelection(bool enabled) { }
