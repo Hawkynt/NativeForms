@@ -1874,6 +1874,17 @@ strategy (may differ per platform; note exceptions inline).
           smaller size than its slot (tool and status strips) sits at `ControlAlign` (default `MiddleCenter`); a
           control resizing itself, not placed by the strip, calls the overridable `OnHostedControlResize`, whose
           base lays the strip out again (`ToolStripControlHostAlignTests`)
+- [~] `ToolStripContainer` / `ToolStripPanel` (#349) — tool strips docked into edge panels, in rows, movable
+      between rows and panels
+  - [x] `ToolStripPanel` with `ToolStripPanelRow` rows: strips side by side at the offsets they ask for (pushed
+        along by the one before, springing back when it leaves; a too-short row closes its gaps from the end, then
+        shrinks its last strips into their overflow), rows stacked across, the panel as thick as its rows (nothing
+        while empty); `Orientation` (from the dock, flipping `RowMargin`) turns its tool strips; `Join` (first row,
+        by row, at a point), `PointToRow`, moving a strip in code rafts it, `BeginInit`/`EndInit` join designer-placed
+        strips at their locations; a tool strip shows its grip in a panel; `Locked`, `Rows` and
+        `ToolStripPanelRowCollection`; `Renderer`/`RenderMode`/`RendererChanged` with
+        `DrawToolStripPanelBackground`, `ToolStripPanelRenderEventArgs.Handled` and `InitializePanel`
+        (`ToolStripPanelTests`)
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on
@@ -3043,6 +3054,7 @@ same commit. `—` = not applicable.
 | `MenuStrip` + item model                                                         | ✔     | ✔    | [controls/menustrip.md](controls/menustrip.md)                                                       |
 | `ContextMenuStrip`                                                               | ✔     | ✔    | [controls/contextmenustrip.md](controls/contextmenustrip.md)                                         |
 | `ToolStrip`                                                                      | ✔     | ✔    | [controls/toolstrip.md](controls/toolstrip.md)                                                       |
+| `ToolStripPanel` / `ToolStripPanelRow`                                          | ✔     | —    | [controls/toolstrippanel.md](controls/toolstrippanel.md)                                             |
 | `ToolStripComboBox`                                                              | ✔     | ✔    | [controls/toolstripcombobox.md](controls/toolstripcombobox.md)                                       |
 | `ToolStripTextBox`                                                               | ✔     | ✔    | [controls/toolstriptextbox.md](controls/toolstriptextbox.md)                                         |
 | `StatusStrip`                                                                    | ✔     | ✔    | [controls/statusstrip.md](controls/statusstrip.md)                                                   |
