@@ -45,10 +45,10 @@ internal sealed unsafe class Win32DroppedData {
 
     // A drag out of this thread coming back delivers what it was started with.
     if (Win32FileDragSource.OutgoingPayload(dataObject) is { } own)
-      return new Win32DroppedData(own);
+      return Hold(new Win32DroppedData(own), dataObject);
 
     if (ReadPaths(dataObject) is { Length: > 0 } paths)
-      return new Win32DroppedData(paths);
+      return Hold(new Win32DroppedData(paths), dataObject);
 
     var descriptors = ReadDescriptors(dataObject);
     if (descriptors is null)
@@ -59,11 +59,19 @@ internal sealed unsafe class Win32DroppedData {
     if (files.Length == 0)
       return null;
 
+    dropped.Payload = files;
+    return Hold(dropped, dataObject);
+  }
+
+  /// <summary>Keeps <paramref name="dataObject"/> referenced for the hover of <paramref name="dropped"/>.</summary>
+  private static Win32DroppedData Hold(Win32DroppedData dropped, nint dataObject) {
     NativeMethods.AddRef(dataObject);
     dropped._dataObject = dataObject;
-    dropped.Payload = files;
     return dropped;
   }
+
+  /// <summary>The data object of the hover, referenced until <see cref="Release"/>; the drop description is set on it.</summary>
+  internal nint DataObject => _dataObject;
 
   /// <summary>
   /// The virtual files for parsed descriptors, each reading through <paramref name="open"/> with its
