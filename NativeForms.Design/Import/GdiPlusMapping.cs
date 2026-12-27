@@ -104,7 +104,7 @@ public sealed partial class GdiPlusMapping {
     return fullName.StartsWith("System.Drawing.", StringComparison.Ordinal) && fullName.Count(c => c == '.') <= 3
         && !fullName.StartsWith("System.Drawing.Printing.", StringComparison.Ordinal) && !fullName.StartsWith("System.Drawing.Design.", StringComparison.Ordinal)
       || fullName is "System.Windows.Forms.TextRenderer" or "System.Windows.Forms.TextFormatFlags" or "System.Windows.Forms.ControlPaint"
-        or "System.Windows.Forms.ButtonState" or "System.Windows.Forms.ButtonBorderStyle"
+        or "System.Windows.Forms.ButtonState" or "System.Windows.Forms.ButtonBorderStyle" or "System.Windows.Forms.Border3DSide"
         or "System.Windows.Forms.CaptionButton" or "System.Windows.Forms.MenuGlyph" or "System.Windows.Forms.ScrollButton"
         or "System.Windows.Forms.ButtonRenderer" or "System.Windows.Forms.CheckBoxRenderer" or "System.Windows.Forms.RadioButtonRenderer"
         or "System.Windows.Forms.GroupBoxRenderer" or "System.Windows.Forms.TextBoxRenderer" or "System.Windows.Forms.ComboBoxRenderer"

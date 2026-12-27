@@ -86,49 +86,84 @@ public static class ControlPaint {
   public static void DrawBorder3D(Graphics graphics, int x, int y, int width, int height, Border3DStyle style) => DrawBorder3D(graphics, new Rectangle(x, y, width, height), style);
 
   /// <summary>Draws a three-dimensional border of <paramref name="style"/> inside the rectangle, shaded from the theme's control colour.</summary>
-  public static void DrawBorder3D(Graphics graphics, Rectangle rectangle, Border3DStyle style) {
+  public static void DrawBorder3D(Graphics graphics, Rectangle rectangle, Border3DStyle style) => DrawBorder3D(graphics, rectangle, style, Border3DSide.All);
+
+  /// <summary>Draws the <paramref name="sides"/> of a three-dimensional border of <paramref name="style"/> inside the rectangle.</summary>
+  public static void DrawBorder3D(Graphics graphics, int x, int y, int width, int height, Border3DStyle style, Border3DSide sides)
+    => DrawBorder3D(graphics, new Rectangle(x, y, width, height), style, sides);
+
+  /// <summary>
+  /// Draws the <paramref name="sides"/> of a three-dimensional border of <paramref name="style"/> inside the rectangle,
+  /// shaded from the theme's control colour; <see cref="Border3DSide.Middle"/> fills the inside in that colour, as
+  /// Win32's <c>DrawEdge</c> does with <c>BF_MIDDLE</c>.
+  /// </summary>
+  public static void DrawBorder3D(Graphics graphics, Rectangle rectangle, Border3DStyle style, Border3DSide sides) {
     ArgumentNullException.ThrowIfNull(graphics);
     var face = Theme.ControlBackground;
     Color light = Light(face), lightLight = LightLight(face), dark = Dark(face), darkDark = DarkDark(face);
+    var width = 2;
     switch (style) {
       case Border3DStyle.Adjust:
         return;
       case Border3DStyle.Flat:
-        Frame(graphics, rectangle, dark, dark);
-        return;
+        Frame(graphics, rectangle, dark, dark, sides);
+        width = 1;
+        break;
       case Border3DStyle.RaisedOuter:
-        Frame(graphics, rectangle, light, darkDark);
-        return;
+        Frame(graphics, rectangle, light, darkDark, sides);
+        width = 1;
+        break;
       case Border3DStyle.RaisedInner:
-        Frame(graphics, rectangle, lightLight, dark);
-        return;
+        Frame(graphics, rectangle, lightLight, dark, sides);
+        width = 1;
+        break;
       case Border3DStyle.SunkenOuter:
-        Frame(graphics, rectangle, dark, lightLight);
-        return;
+        Frame(graphics, rectangle, dark, lightLight, sides);
+        width = 1;
+        break;
       case Border3DStyle.SunkenInner:
-        Frame(graphics, rectangle, darkDark, light);
-        return;
+        Frame(graphics, rectangle, darkDark, light, sides);
+        width = 1;
+        break;
+      default: {
+        var (outer, inner) = style switch {
+          Border3DStyle.Raised => ((light, darkDark), (lightLight, dark)),
+          Border3DStyle.Sunken => ((dark, lightLight), (darkDark, light)),
+          Border3DStyle.Bump => ((light, darkDark), (darkDark, light)),
+          _ => ((dark, lightLight), (lightLight, dark)),
+        };
+        Frame(graphics, rectangle, outer.Item1, outer.Item2, sides);
+        var inside = rectangle;
+        inside.Inflate(-1, -1);
+        Frame(graphics, inside, inner.Item1, inner.Item2, sides);
+        break;
+      }
     }
 
-    var (outer, inner) = style switch {
-      Border3DStyle.Raised => ((light, darkDark), (lightLight, dark)),
-      Border3DStyle.Sunken => ((dark, lightLight), (darkDark, light)),
-      Border3DStyle.Bump => ((light, darkDark), (darkDark, light)),
-      _ => ((dark, lightLight), (lightLight, dark)),
-    };
-    Frame(graphics, rectangle, outer.Item1, outer.Item2);
-    rectangle.Inflate(-1, -1);
-    Frame(graphics, rectangle, inner.Item1, inner.Item2);
+    if ((sides & Border3DSide.Middle) == 0)
+      return;
+
+    var middle = rectangle;
+    middle.Inflate(-width, -width);
+    if (middle.Width > 0 && middle.Height > 0)
+      graphics.Fill(face, middle);
   }
 
-  /// <summary>A one-pixel frame inside <paramref name="r"/>: top and left in <paramref name="topLeft"/>, bottom and right in <paramref name="bottomRight"/>.</summary>
-  private static void Frame(Graphics g, Rectangle r, Color topLeft, Color bottomRight) {
+  /// <summary>
+  /// A one-pixel frame inside <paramref name="r"/> along <paramref name="sides"/>: top and left in
+  /// <paramref name="topLeft"/>, bottom and right in <paramref name="bottomRight"/>.
+  /// </summary>
+  private static void Frame(Graphics g, Rectangle r, Color topLeft, Color bottomRight, Border3DSide sides = Border3DSide.All) {
     if (r.Width <= 0 || r.Height <= 0)
       return;
-    g.Line(topLeft, r.Left, r.Top, r.Right - 1, r.Top);
-    g.Line(topLeft, r.Left, r.Top, r.Left, r.Bottom - 1);
-    g.Line(bottomRight, r.Left, r.Bottom - 1, r.Right - 1, r.Bottom - 1);
-    g.Line(bottomRight, r.Right - 1, r.Top, r.Right - 1, r.Bottom - 1);
+    if ((sides & Border3DSide.Top) != 0)
+      g.Line(topLeft, r.Left, r.Top, r.Right - 1, r.Top);
+    if ((sides & Border3DSide.Left) != 0)
+      g.Line(topLeft, r.Left, r.Top, r.Left, r.Bottom - 1);
+    if ((sides & Border3DSide.Bottom) != 0)
+      g.Line(bottomRight, r.Left, r.Bottom - 1, r.Right - 1, r.Bottom - 1);
+    if ((sides & Border3DSide.Right) != 0)
+      g.Line(bottomRight, r.Right - 1, r.Top, r.Right - 1, r.Bottom - 1);
   }
 
   /// <summary>Draws a dotted focus rectangle inside the rectangle in the theme's text colour.</summary>

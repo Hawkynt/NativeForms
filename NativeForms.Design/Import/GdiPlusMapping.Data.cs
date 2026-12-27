@@ -852,6 +852,9 @@ public sealed partial class GdiPlusMapping {
     new("System.Windows.Forms.ButtonBorderStyle", "Hawkynt.NativeForms.WinForms.Drawing.ButtonBorderStyle", "shapes") {
       AllMembers = true,
     },
+    new("System.Windows.Forms.Border3DSide", "Hawkynt.NativeForms.WinForms.Drawing.Border3DSide", "shapes") {
+      AllMembers = true,
+    },
     new("System.Windows.Forms.VisualStyles.VisualStyleElement", "Hawkynt.NativeForms.WinForms.Drawing.VisualStyles.VisualStyleElement", "visual styles") {
       Note = "WinForms' element catalogue with its uxtheme class names and part and state numbers, every nested class included; CreateElement makes any other.",
       AllMembers = true,

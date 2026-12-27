@@ -356,6 +356,19 @@ internal sealed partial class WinFormsMappingTests {
     Assert.That(row.Status, Is.EqualTo(Status.Mapped), row.Detail);
   }
 
+  [TestCase(TypeId)]
+  [TestCase("Left")]
+  [TestCase("Top")]
+  [TestCase("Right")]
+  [TestCase("Bottom")]
+  [TestCase("Middle")]
+  [TestCase("All")]
+  public void Given_Border3DSide_Then_ItMapsToTheCompatibilityPackage(string id) {
+    var row = id == TypeId ? Api.Single(t => t.Type == Forms + "Border3DSide").Self : RowOf(Api, Forms + "Border3DSide", id);
+
+    Assert.That(row.Status, Is.EqualTo(Status.Mapped), row.Detail);
+  }
+
   [Test]
   public void Given_TheMembersTheIssueNames_Then_EachHasARowAndNoneIsMissing() {
     // #435 names these: each has a row, and none is missing any more (ProcessCmdKey came with #770).
