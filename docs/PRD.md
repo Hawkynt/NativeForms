@@ -3986,6 +3986,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `ParentForm`, `Contains(Control)` and `ContainsFocus` on every control (`ContainerControl.ParentForm` maps
         through every derived type): the parent's form, a descendant test, the focus from the form's active control;
         Core only, so every backend answers alike (`ControlParentChainTests`, `WinFormsParentChainTests`).
+  - [x] `Control.DeviceDpi` (96 × the backend's DPI scale, 96 before realization) in Core, and
+        `LogicalToDeviceUnits(int | Size)` as a compat member over `LogicalToDevice` (`DpiScaleTests`,
+        `WinFormsDeviceDpiTests`).
   - [x] `Form` placement: `CenterToScreen` and `CenterToParent` (the owner, else the working area),
         `DesktopLocation`/`DesktopBounds` with `SetDesktopLocation`/`SetDesktopBounds`, relative to the working area
         of the form's screen (`Screen`), computed in Core for every backend (`FormPlacementTests`,

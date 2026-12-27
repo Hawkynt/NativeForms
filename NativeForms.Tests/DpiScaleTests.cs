@@ -37,6 +37,26 @@ internal sealed class DpiScaleTests {
   }
 
   [Test]
+  public void DeviceDpi_is_96_times_the_backend_scale_and_96_before_realization() {
+    var panel = Realize(1.5, out _);
+
+    Assert.Multiple(() => {
+      Assert.That(panel.DeviceDpi, Is.EqualTo(144));
+      Assert.That(new Panel().DeviceDpi, Is.EqualTo(96));
+    });
+  }
+
+  [Test]
+  public void The_compatibility_package_converts_under_the_WinForms_name() {
+    var panel = Realize(2, out _);
+
+    Assert.Multiple(() => {
+      Assert.That(WinForms.ControlCompat.LogicalToDeviceUnits(panel, 10), Is.EqualTo(20));
+      Assert.That(WinForms.ControlCompat.LogicalToDeviceUnits(panel, new Size(3, 4)), Is.EqualTo(new Size(6, 8)));
+    });
+  }
+
+  [Test]
   public void LogicalToDevice_is_identity_before_realization() {
     var panel = new Panel();
 
