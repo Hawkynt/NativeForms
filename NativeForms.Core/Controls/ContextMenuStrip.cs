@@ -43,5 +43,8 @@ public class ContextMenuStrip : ToolStripDropDownMenu {
   private protected override bool Searchable => this.ShowSearchBox;
 
   /// <inheritdoc/>
+  private protected override bool InheritsRightToLeft => this.OwnerItem is null ? this.SourceControl?.IsRightToLeft ?? false : base.InheritsRightToLeft;
+
+  /// <inheritdoc/>
   private protected override void OnShowingFor(Control control) => this.SourceControl = control;
 }

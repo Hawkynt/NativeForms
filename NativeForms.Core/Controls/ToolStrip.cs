@@ -1042,6 +1042,9 @@ public class ToolStrip : ToolStripBase {
     public readonly ToolStripItemImageRenderEventArgs Image = new();
     public readonly ToolStripSeparatorRenderEventArgs Separator = new();
     public readonly ToolStripArrowRenderEventArgs Arrow = new();
+
+    /// <summary>The arguments of owner-drawn items, made for the first one painted.</summary>
+    public DrawItemEventArgs Draw => field ??= new();
   }
 
   /// <inheritdoc/>

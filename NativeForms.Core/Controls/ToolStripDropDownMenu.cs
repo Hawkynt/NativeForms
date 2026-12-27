@@ -29,14 +29,16 @@ public class ToolStripDropDownMenu : ToolStripDropDown {
   /// </summary>
   /// <exception cref="ArgumentOutOfRangeException">The value is not a <see cref="ToolStripLayoutStyle"/> member.</exception>
   public ToolStripLayoutStyle LayoutStyle {
-    get => field;
+    get => (ToolStripLayoutStyle)_layoutStyle;
     set {
       if (!Enum.IsDefined(value))
         throw new ArgumentOutOfRangeException(nameof(value), value, "Not a ToolStripLayoutStyle value.");
 
-      field = value;
+      _layoutStyle = (byte)value;
     }
-  } = ToolStripLayoutStyle.Flow;
+  }
+
+  private byte _layoutStyle = (byte)ToolStripLayoutStyle.Flow;
 
   /// <summary>A menu drop-down creates a <see cref="ToolStripMenuItem"/>, or a <see cref="ToolStripSeparator"/> for the text <c>"-"</c>, as in Windows Forms.</summary>
   /// <inheritdoc/>

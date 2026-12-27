@@ -24,6 +24,8 @@
        (paint-args reuse) for the same reason. -->
   <ItemGroup>
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+    <!-- Shares the headless backend above, on which it runs converted forms. -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Design.Tests" />
     <!-- Scene rendering uses the same visibility decision as a child peer. -->
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Design" />
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Backends.Windows" />

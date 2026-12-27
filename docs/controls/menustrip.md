@@ -70,6 +70,7 @@ listed on the [`ToolStrip`](toolstrip.md#toolstripitem) page.
 | `Command` | `ICommand?` | `null` | MVVM command: `PerformClick` executes it, `CanExecuteChanged` re-evaluates `Enabled` and repaints the hosting strip. |
 | `Enabled` | `bool` | `true` | Whether the item reacts to the user. With a `Command` attached, its `CanExecute` gates the effective value on top of the assigned one. |
 | `EnabledChanged` / `TextChanged` / `VisibleChanged` | event | | Raised after the property changed to a different value. `EnabledChanged` follows the assigned flag; a `Command` guard re-evaluating does not raise it. Their handlers live in one list allocated on the first subscription. |
+| `Highlighted` | event | | Raised when the pointer, the keyboard or `Select()` highlights the item, on its strip or in its open drop-down, disabled items too — the place to show a hint in the status bar. `PerformHighlight()` raises it without moving the highlight. |
 | `Image` | `IImage?` | `null` | Direct icon; wins over `ImageList` + `ImageIndex`. |
 | `ImageIndex` | `int` | `-1` | Index of the icon within `ImageList`; negative for none. |
 | `ImageList` | `ImageList?` | `null` | Icon store that `ImageIndex` indexes into: the item's own, else its strip's (`ToolStrip`, `MenuStrip`, `StatusStrip`). |
@@ -87,12 +88,17 @@ Adds the menu-specific surface on top of `ToolStripDropDownItem` (below):
 
 | Member | Type | Default | Description |
 |---|---|---|---|
+| `BarBreak` | `bool` | `false` | As `Break`, with a vertical line before the new column. |
+| `Break` | `bool` | `false` | Whether the item starts a new column of its drop-down. No effect on the menu bar, which has one row, or on the first item shown. |
 | `Checked` | `bool` | `false` | Whether the check (or radio) mark shows: `CheckState` is not `Unchecked`. Checking a `CheckedGroup` member unchecks its sibling group members. |
 | `CheckedChanged` | event | | Raised after `Checked` changes — including a group sibling being turned off. |
 | `CheckState` | `CheckState` | `Unchecked` | The three-valued state. `Indeterminate` paints the mixed mark (a short bar) in the check column and reads as `Checked`. |
 | `CheckStateChanged` | event | | Raised after `CheckState` changes, also between `Checked` and `Indeterminate`. |
 | `CheckedGroup` | `string?` | `null` | The radio group among siblings, or `null` for an ordinary check item. Group members are mutually exclusive and paint a bullet instead of a check mark. |
 | `CheckOnClick` | `bool` | `false` | Whether clicking toggles `Checked` automatically. In a `CheckedGroup`, clicking always checks (radio semantics — the checked member stays checked). |
+| `DrawItem` | event (`DrawItemEventArgs`) | | Paints the item while `OwnerDraw` is on: the whole `Bounds`, to which the surface is clipped. `State` says whether it is `Selected`, `Checked`, `Disabled`/`Grayed`. The menu adds only the submenu arrow. |
+| `MeasureItem` | event (`MeasureItemEventArgs`) | | Sizes the item while `OwnerDraw` is on, as the drop-down opens. `ItemWidth` is the width between the mark column and the arrow column, which the menu adds as Windows does; both sizes start at a themed row's. The menu bar takes only the width. |
+| `OwnerDraw` | `bool` | `false` | Whether `DrawItem` paints the item instead of the menu. |
 | `ShortcutKeyDisplayString` | `string?` | `null` | Overrides the shortcut text shown right-aligned in the drop-down; `null` renders the formatted chord (`"Ctrl+Shift+S"`, digits without the `D` prefix). |
 | `ShortcutKeys` | `Keys` | `None` | The chord that activates the item, e.g. `Keys.Control \| Keys.S`. Dispatched by the owning `MenuStrip`. |
 | `ShowShortcutKeys` | `bool` | `true` | Whether the row shows the shortcut text. Off hides the text only; the chord still fires. |
@@ -138,7 +144,8 @@ navigation skips it.
 While the bar has focus: Left/Right move the hover between top-level items (wrapping, skipping
 invisible ones), Enter or Down opens the hovered menu, and a bare mnemonic letter opens the matching
 top-level menu. While a drop-down is open: Up/Down move the hover row (skipping separators),
-Enter commits or descends, Right descends into a submenu, Left closes one level, Escape walks the
+Enter commits or descends, Right descends into a submenu or moves to the next column, Left moves to the previous
+column or closes one level (the other way round in a right-to-left menu), Escape walks the
 cascade closed one level at a time, a mnemonic letter activates the matching row — and Left/Right
 that fall through the cascade switch the open top-level menu live. Sliding the mouse along the bar
 while a menu is open switches menus live as well, the classic menu gesture.

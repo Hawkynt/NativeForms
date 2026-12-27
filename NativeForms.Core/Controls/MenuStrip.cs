@@ -121,6 +121,32 @@ public partial class MenuStrip : ToolStripBase {
   /// <summary>The top-level item the keyboard is on, or <see langword="null"/>.</summary>
   private ToolStripItem? HoveredItem => _hoverIndex >= 0 && _hoverIndex < this.Items.Count ? this.Items[_hoverIndex] : null;
 
+  /// <summary>The highlighted top-level item: the one whose menu is open, else the one the pointer or the keyboard is on.</summary>
+  internal override ToolStripItem? SelectedItem => _openIndex >= 0 && _openIndex < this.Items.Count ? this.Items[_openIndex] : this.HoveredItem;
+
+  /// <inheritdoc/>
+  internal override void SelectItem(ToolStripItem item) {
+    var index = this.Items.IndexOf(item);
+    if (index < 0 || !item.Available)
+      return;
+
+    this.MoveHighlight(index, _openIndex);
+    this.Invalidate();
+  }
+
+  /// <summary>Sets the hovered and the open item; when that changes the highlighted one, both items hear it.</summary>
+  private void MoveHighlight(int hover, int open) {
+    var old = this.SelectedItem;
+    _hoverIndex = hover;
+    _openIndex = open;
+    var now = this.SelectedItem;
+    if (ReferenceEquals(old, now))
+      return;
+
+    old?.RaiseSelectedChanged();
+    now?.RaiseSelectedChanged();
+  }
+
   /// <summary>
   /// Dispatches a shortcut chord (for example <c>Keys.Control | Keys.S</c>) to the first enabled,
   /// visible menu item registered for it, searching the whole item tree. Returns whether one fired.
@@ -228,7 +254,7 @@ public partial class MenuStrip : ToolStripBase {
     }
 
     if (opened) {
-      _openIndex = index;
+      this.MoveHighlight(_hoverIndex, index);
       if (!wasActive)
         this.OnMenuActivate(EventArgs.Empty);
     } else if (wasActive) {
@@ -286,7 +312,7 @@ public partial class MenuStrip : ToolStripBase {
         _dropDown = engine = new(this.Backend!, this.Theme);
         engine.Closed += (_, _) => {
           var wasActive = _openIndex >= 0;
-          _openIndex = -1;
+          this.MoveHighlight(_hoverIndex, -1);
           this.Invalidate();
           if (wasActive && !_switching) {
             this.OnMenuDeactivate(EventArgs.Empty);
@@ -330,7 +356,13 @@ public partial class MenuStrip : ToolStripBase {
       var rect = new Rectangle(x, 0, width, this.Height);
       var open = i == _openIndex;
       var active = open || (i == _hoverIndex && item.Enabled);
+      x += width;
       item.PaintBackgroundImage(g, rect, this.Backend);
+      if (item is ToolStripMenuItem { OwnerDraw: true } drawn) {
+        drawn.PaintOwnerDrawn(g, theme, i, rect, active);
+        continue;
+      }
+
       var background = args.Item;
       StatusStrip.FillItemArgs(background, g, theme, this, item, rect);
       background.Selected = active;
@@ -346,9 +378,8 @@ public partial class MenuStrip : ToolStripBase {
       text.TextColor = !item.Enabled ? theme.DisabledText : active ? theme.SelectionText : theme.ControlText;
       text.TextDirection = ToolStripTextDirection.Horizontal;
       text.TextFormat = TextFormatFlags.VerticalCenter | TextFormatFlags.Left;
-      text.TextRectangle = new(x + ItemPadding, 0, width - (2 * ItemPadding), this.Height);
+      text.TextRectangle = new(rect.X + ItemPadding, 0, width - (2 * ItemPadding), this.Height);
       renderer.DrawItemText(text);
-      x += width;
     }
 
     renderer.DrawToolStripBorder(strip);
@@ -411,7 +442,7 @@ public partial class MenuStrip : ToolStripBase {
     if (index == _hoverIndex)
       return;
 
-    _hoverIndex = index;
+    this.MoveHighlight(index, _openIndex);
     this.Invalidate();
 
     // The classic menu gesture: while a menu is open, sliding along the bar switches it live.
@@ -425,7 +456,7 @@ public partial class MenuStrip : ToolStripBase {
     if (_hoverIndex < 0)
       return;
 
-    _hoverIndex = -1;
+    this.MoveHighlight(-1, _openIndex);
     this.Invalidate();
   }
 
@@ -517,7 +548,7 @@ public partial class MenuStrip : ToolStripBase {
     if (next == _hoverIndex)
       return;
 
-    _hoverIndex = next;
+    this.MoveHighlight(next, _openIndex);
     this.Invalidate();
   }
 
@@ -549,13 +580,13 @@ public partial class MenuStrip : ToolStripBase {
 
     var width = cache[index];
     if (width == 0)
-      cache[index] = width = this.MeasureItemWidth(item);
+      cache[index] = width = this.MeasureItemWidth(index, item);
 
     return width;
   }
 
   /// <summary>Measures one top-level item: padded caption plus an optional icon.</summary>
-  private int MeasureItemWidth(ToolStripItem item) {
+  private int MeasureItemWidth(int index, ToolStripItem item) {
     if (!item.AutoSize && item.Size.Width > 0)
       return item.Size.Width;
 
@@ -563,7 +594,15 @@ public partial class MenuStrip : ToolStripBase {
     if (item.HasIcon)
       width += 20;
 
-    return width;
+    if (item is not ToolStripMenuItem { OwnerDraw: true } drawn || this.Backend is not { } backend)
+      return width;
+
+    IBitmapSurface? surface = null;
+    try {
+      return (2 * ItemPadding) + drawn.MeasureOwnerDrawn(backend, ref surface, this.Theme, index, new(width - (2 * ItemPadding), this.Height)).Width;
+    } finally {
+      surface?.Dispose();
+    }
   }
 
   /// <summary>The top-level item's box on the bar: its offset and width, the bar's height.</summary>

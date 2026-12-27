@@ -230,16 +230,24 @@ public abstract partial class ToolStripRenderer {
   /// Draws an item's caption middle-left in <paramref name="bounds"/> and underlines its mnemonic
   /// character. The item caches its parsed mnemonic strings, so this measures but never allocates.
   /// </summary>
-  internal static void PaintMnemonicText(IGraphics g, Font font, Color color, ToolStripItem item, Rectangle bounds) {
+  /// <param name="g">The surface.</param>
+  /// <param name="font">The caption's font.</param>
+  /// <param name="color">The caption's colour.</param>
+  /// <param name="item">The item whose caption is drawn.</param>
+  /// <param name="bounds">Where it goes.</param>
+  /// <param name="rightToLeft">Whether the caption is aligned to the right edge instead, as in a right-to-left menu.</param>
+  internal static void PaintMnemonicText(IGraphics g, Font font, Color color, ToolStripItem item, Rectangle bounds, bool rightToLeft = false) {
     var text = item.DisplayText;
-    g.DrawText(text, font, color, bounds, ContentAlignment.MiddleLeft);
+    g.DrawText(text, font, color, bounds, rightToLeft ? ContentAlignment.MiddleRight : ContentAlignment.MiddleLeft);
     if (item.MnemonicIndex < 0)
       return;
 
     var textSize = g.MeasureText(text, font);
     var prefixWidth = item.MnemonicPrefix.Length > 0 ? g.MeasureText(item.MnemonicPrefix, font).Width : 0;
     var charWidth = g.MeasureText(item.MnemonicCharText, font).Width;
-    var x = bounds.X + prefixWidth;
+    var x = !rightToLeft ? bounds.X + prefixWidth
+      : text[item.MnemonicIndex] is >= '\u0590' and <= '\u08FF' ? bounds.Right - prefixWidth - charWidth // Hebrew and Arabic run leftwards
+      : bounds.Right - textSize.Width + prefixWidth;
     var y = bounds.Y + ((bounds.Height + textSize.Height) / 2) - 1;
     g.DrawLine(color, x, y, x + charWidth - 1, y);
   }

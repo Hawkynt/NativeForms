@@ -1652,6 +1652,15 @@ strategy (may differ per platform; note exceptions inline).
         (off: no grab, only `Close()` closes), `DefaultDropDownDirection` (submenu side), `Show` with a
         direction, `DropShadowEnabled` (Win32 `CS_DROPSHADOW` class, Cocoa `hasShadow`; GTK as the compositor
         draws it), `ShowCheckMargin`/`ShowImageMargin`; `MenuStrip.MenuActivate`/`MenuDeactivate`
+  - [x] `ToolStripItem.Highlighted`/`PerformHighlight` (#762): raised as the pointer, the keyboard or `Select()` puts the
+        highlight on an item, on a strip, the menu bar or in an open drop-down, where `Selected`/`SelectedChanged` now
+        work too (`MenuItemCapabilityTests`)
+  - [x] Owner-drawn menu items (#762): `ToolStripMenuItem.OwnerDraw` with `MeasureItem` (as the drop-down opens) and
+        `DrawItem` (every paint, clipped, allocation-free) in drop-downs and on the menu bar
+  - [x] Multi-column drop-downs (#762): `Break` starts a column, `BarBreak` one behind a line; Left/Right move between
+        them. A drop-down using neither these nor owner draw keeps no layout
+  - [x] Right-to-left drop-downs (#762): `ToolStripDropDown.RightToLeft`, inherited from the owner item, its strip or
+        drop-down, or a context menu's `SourceControl`; rows, columns, arrow keys, submenu side and opening side mirror
 - [x] `ContextMenuStrip` — `Control.ContextMenuStrip` + right-click at the cursor on both
       owner-drawn and native-widget controls (peer `ContextMenuRequested` from WM_CONTEXTMENU /
       a GTK button-3 press, plus the Menu / Shift+F10 keyboard request)
@@ -4787,6 +4796,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       code comes from the compatibility package (`StatusBarCompat`). The code compiles with nothing under
       `#if WINFORMS_ORIGINAL` and behaves (`WinFormsLegacyTests.StatusBar`, `StatusStripTests`); owner-drawn
       panels stay reported.
+      (`WinFormsLegacyTests.Menus`).
+- [x] The removed menus' owner draw, `Select`/`PerformSelect`, `BarBreak`/`Break` and a context menu's `RightToLeft`
+      convert (#762) onto the menu capabilities of §7.6: `Select` is `Highlighted`, `PerformSelect` `PerformHighlight`,
+      an `OnSelect` override `OnHighlighted`, the rest keeps its name (`WinFormsLegacyTests.MenuDrawing`, which opens the
+      converted menu on the headless backend).
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus

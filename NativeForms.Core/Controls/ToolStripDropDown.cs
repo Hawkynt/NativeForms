@@ -75,9 +75,47 @@ public class ToolStripDropDown : Component, IToolStrip {
   public bool DropShadowEnabled { get; set; } = true;
 
   /// <summary>Where the drop-downs of this drop-down's items open: <see cref="ToolStripDropDownDirection.Right"/>
-  /// of their row by default, <see cref="ToolStripDropDownDirection.Left"/> for the left side, and the
-  /// <c>Above…</c> directions align a submenu's bottom with its row.</summary>
-  public ToolStripDropDownDirection DefaultDropDownDirection { get; set; } = ToolStripDropDownDirection.Right;
+  /// of their row by default (<see cref="ToolStripDropDownDirection.Left"/> of it while the drop-down is right to left),
+  /// <see cref="ToolStripDropDownDirection.Left"/> for the left side, and the <c>Above…</c> directions align a
+  /// submenu's bottom with its row.</summary>
+  public ToolStripDropDownDirection DefaultDropDownDirection {
+    get => (ToolStripDropDownDirection)_direction is not ToolStripDropDownDirection.Default and var direction ? direction
+      : this.IsRightToLeft ? ToolStripDropDownDirection.Left : ToolStripDropDownDirection.Right;
+    set => _direction = (byte)value;
+  }
+
+  // Bytes, so the two fit beside the flags and a drop-down is no larger for its text direction.
+  private byte _direction = (byte)ToolStripDropDownDirection.Default;
+  private byte _rightToLeft = (byte)RightToLeft.Inherit;
+
+  /// <summary>
+  /// Whether the drop-down lays its rows out right to left: marks and icons on the right, captions aligned to them,
+  /// shortcuts and submenu arrows on the left, columns and submenus towards the left, and a menu opened at a point to
+  /// the left of it. <see cref="NativeForms.RightToLeft.Inherit"/> (the default) follows the item the drop-down belongs
+  /// to, that item's strip or drop-down, and for a <see cref="ContextMenuStrip"/> the control it opened for.
+  /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is not a <see cref="NativeForms.RightToLeft"/> member.</exception>
+  public RightToLeft RightToLeft {
+    get => (RightToLeft)_rightToLeft;
+    set {
+      if (value is < RightToLeft.No or > RightToLeft.Inherit)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not a RightToLeft value.");
+
+      _rightToLeft = (byte)value;
+    }
+  }
+
+  /// <summary>Whether the drop-down lays out right to left, inheritance resolved.</summary>
+  internal bool IsRightToLeft => this.RightToLeft == RightToLeft.Inherit ? this.InheritsRightToLeft : this.RightToLeft == RightToLeft.Yes;
+
+  /// <summary>What <see cref="RightToLeft"/> resolves to while it is inherited.</summary>
+  private protected virtual bool InheritsRightToLeft => this.OwnerItem switch {
+    null => false,
+    { RightToLeft: not RightToLeft.Inherit } item => item.RightToLeft == RightToLeft.Yes,
+    { Owner: ToolStripDropDown dropDown } => dropDown.IsRightToLeft,
+    { Owner: Control strip } => strip.IsRightToLeft,
+    _ => false,
+  };
 
   /// <summary>The engine showing the drop-down right now, or <see langword="null"/> while it is closed.</summary>
   internal MenuDropDown? Host { get; set; }
