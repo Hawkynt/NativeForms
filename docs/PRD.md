@@ -4479,7 +4479,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       an off-screen 1x1 surface of the running backend that measures as a control does and shows nothing. Disposing
       the `Graphics` releases either. The importer maps it (`WinFormsGraphicsFromHwndTests`,
       `WinFormsDrawingConversionTests`).
-- [ ] Runtime API left for later (#471, #578): the Cocoa runtime services on a real Mac.
+- [x] The Cocoa runtime services checked on macOS (#578): the gallery's `--runtime-check FILE` uses the event loop
+      (`Idle`, `Activated`, `DoEvents`, `Invoke` from a thread, the end of `Run`), the screens, the input state, the
+      clipboard's formats, `SendKeys`, message filters and `WndProc`, `ThreadException` from a callback,
+      `CreateGraphics`, `Cursor.Current` and `Dispose` from a running window. `CocoaRuntimeServicesTests` starts it in
+      the macOS test leg, one test per check; it runs on GTK and Win32 as well.
+- [ ] Runtime API left for later (#471, #578): the parts of the Cocoa runtime services that need a person at a Mac,
+      which the hosted macOS runner cannot check: typing and pointing with real hardware, horizontal scrolling's
+      sign, several screens.
 - [ ] Control, form and layout members (#770): the `Control`, `ScrollableControl` and container members converted
       code lost, each with a counterpart or a reason (`docs/winforms-api-coverage.md`).
   - [x] `SetBounds(int, int, int, int[, BoundsSpecified])`, the `SetBoundsCore` hook and `BoundsSpecified`: every
