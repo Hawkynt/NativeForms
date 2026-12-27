@@ -1,5 +1,6 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
+using Hawkynt.NativeForms.Backends;
 
 namespace Hawkynt.NativeForms;
 
@@ -501,26 +502,35 @@ public partial class DataGridView {
     if (_styles is not { ColumnHeaderHeightSizeMode: DataGridViewColumnHeadersHeightSizeMode.AutoSize } styles)
       return;
 
-    var style = this.HeaderStyle();
-    var font = style.Font ?? this.Font;
-    var padding = style.Padding;
-    var wrap = style.WrapMode != DataGridViewTriState.False;
-    var lineHeight = Math.Max(1, g.MeasureText("Ag", font).Height);
-    var lines = 1;
-    if (wrap)
-      for (var i = 0; i < _columns.Count; ++i) {
-        var column = _columns[i];
-        var available = column.Width - (2 * _CellPadding) - padding.Horizontal;
-        if (column.HeaderText.Length > 0 && available > 0)
-          lines = Math.Max(lines, this.WrappedLines(column.HeaderText, available, font, null, g).Lines.Count);
-      }
-
-    var height = (lines * lineHeight) + (2 * _CellPadding) + padding.Vertical;
+    var height = this.MeasuredHeaderHeight(null, g, -1);
     if (height == styles.AutoHeaderHeight)
       return;
 
     styles.AutoHeaderHeight = height;
     this.ClampScroll();
+  }
+
+  /// <summary>The header row height the captions need — all columns', or one's — through a paint's graphics or the
+  /// backend's measuring.</summary>
+  private int MeasuredHeaderHeight(IPlatformBackend? backend, IGraphics? g, int onlyColumn) {
+    var style = this.HeaderStyle();
+    var font = style.Font ?? this.Font;
+    var padding = style.Padding;
+    var wrap = style.WrapMode != DataGridViewTriState.False;
+    var lineHeight = Math.Max(1, g is not null ? g.MeasureText("Ag", font).Height : backend!.MeasureText("Ag", font).Height);
+    var lines = 1;
+    if (wrap)
+      for (var i = 0; i < _columns.Count; ++i) {
+        if (onlyColumn >= 0 && i != onlyColumn)
+          continue;
+
+        var column = _columns[i];
+        var available = column.Width - (2 * _CellPadding) - padding.Horizontal;
+        if (column.HeaderText.Length > 0 && available > 0)
+          lines = Math.Max(lines, this.WrappedLines(column.HeaderText, available, font, backend, g).Lines.Count);
+      }
+
+    return (lines * lineHeight) + (2 * _CellPadding) + padding.Vertical;
   }
 
   /// <summary>The row-header width the automatic size modes give: the marker plus the style's padding.</summary>

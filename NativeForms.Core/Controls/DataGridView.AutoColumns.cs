@@ -28,6 +28,7 @@ public partial class DataGridView {
       this.RowSettings.NoAutoColumns = !value;
       if (value && this.DataSource is not null)
         this.GenerateColumns(ResolveRows(this.DataSource, this.DataMember), sourceChanged: false);
+      this.RaiseChanged(_autoGenerateColumnsChangedEvent);
     }
   }
 

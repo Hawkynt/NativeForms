@@ -856,6 +856,10 @@ data model is deliberately different, in service of trim-safety and constant mem
   `cutOverflow`), and `FirstDisplayedScrollingRowIndex`/`…ColumnIndex` and `HorizontalScrollingOffset` read and set
   the same scroll state as `TopRow` and `HorizontalOffset`. The grid keeps the text it formatted, so a value changed
   outside it shows after `UpdateCellValue`, `InvalidateCell`, `InvalidateRow` or `InvalidateColumn`.
+- **`CommitEdit()` ends the edit, as WinForms' `EndEdit` does** (`EndEdit` is there too); WinForms'
+  `CommitEdit(context)` stores the value and keeps the cell in edit mode, and `RefreshEdit` puts the stored value back
+  into the editor. `Sort(IComparer)` compares `DataGridViewRow`s and holds, rows added later sorted in, until a column
+  sorts; like every sort it leaves `Items` in its order.
 - **`SortMode` defaults to `NotSortable`** (WinForms text columns: `Automatic`) — opt each sortable column in.
   Sorting reorders a display map; `Items` is never mutated (unlike WinForms' bound-list sort).
 - **`FilterButtonClick` has no WinForms counterpart** (WinForms headers carry no filter); it fires on the

@@ -15,7 +15,7 @@ namespace Hawkynt.NativeForms;
 /// checked-list cells (<see cref="DataGridViewColumnKind"/>), headers sort through an index indirection that never
 /// mutates <see cref="Items"/>, and presentation (row colors/heights/visibility, cell styles,
 /// display formatting, cell tooltips) is driven by optional per-row/per-cell selectors. Cells edit
-/// in place through <see cref="BeginEdit"/> — a hosted editor, popup or dialog per
+/// in place through <see cref="BeginEdit(int, int)"/> — a hosted editor, popup or dialog per
 /// <see cref="DataGridViewColumnKind"/>, entered per <see cref="EditMode"/>, with Tab/Enter walking
 /// the editable cells — columns can be frozen, fill-sized by weight, drag-reordered through a
 /// display-order indirection and copied to (or pasted from, via <see cref="Paste"/>) the clipboard
@@ -34,7 +34,7 @@ namespace Hawkynt.NativeForms;
 /// no guaranteed Enter-key moment to commit at. Like <see cref="UpDownBase"/>, edits are committed at the honest points available:
 /// Enter/Escape when the key reaches the grid surface (backends that route popup/canvas keys), a
 /// press on the grid outside the editor, the edited row scrolling out of the visible window (commit,
-/// matching the classic grid), and the explicit <see cref="CommitEdit"/>/<see cref="CancelEdit"/>
+/// matching the classic grid), and the explicit <see cref="CommitEdit()"/>/<see cref="CancelEdit"/>
 /// calls. User keystrokes flow into the hosted editor's native widget and are read back on commit.
 /// </para>
 /// </remarks>
@@ -829,6 +829,8 @@ public partial class DataGridView : OwnerDrawnControl {
     for (var i = 0; i < _columns.Count; ++i)
       _columns[i].SortGlyph = null;
 
+    if (_pipeline is { } pipeline)
+      pipeline.RowComparer = null;
     if (column is null || order == SortOrder.None) {
       _sortedColumn = null;
       _sortOrder = SortOrder.None;
@@ -916,13 +918,20 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Rebuilds the display→model sort map when a sort is active and the items changed.
   /// Kept closure-free so the steady-state calls (every repaint passes through here) allocate
-  /// nothing — the rebuild itself lives in <see cref="RebuildSortMap"/>, entered only on a sort
+  /// nothing — the rebuild itself lives in <see cref="RebuildSortMap(DataGridViewColumn, int)"/>, entered only on a sort
   /// gesture or item mutation.</summary>
   private void EnsureSortMap() {
     var column = _sortedColumn;
 
     // Virtual mode sorts at the source: building a map here would have to fetch every row to compare
     // them, which is exactly what the mode exists to avoid.
+    if (column is null && _pipeline?.RowComparer is { } comparer && !this.VirtualMode) {
+      var rows = this.RowSourceCount;
+      if (_sortDirty || _sortMap is not { } sorted || sorted.Length != rows)
+        this.RebuildSortMap(comparer, rows);
+      return;
+    }
+
     if (column is null || _sortOrder == SortOrder.None || this.VirtualMode) {
       if (_sortMap is not null) {
         _sortMap = null;
@@ -3698,7 +3707,11 @@ public partial class DataGridView : OwnerDrawnControl {
   /// has ticked through <see cref="DataGridViewColumn.CheckedItemsSetter"/>. A no-op returning
   /// <see langword="true"/> while nothing edits.
   /// </summary>
-  public bool CommitEdit() {
+  public bool CommitEdit() => this.CommitEditCore(leave: true);
+
+  /// <summary>Stores the active edit as <see cref="CommitEdit()"/> does, then leaves the cell in edit mode (as WinForms'
+  /// <c>CommitEdit</c> does) or ends the edit.</summary>
+  private bool CommitEditCore(bool leave) {
     if (!this.IsEditing)
       return true;
 
@@ -3797,6 +3810,12 @@ public partial class DataGridView : OwnerDrawnControl {
     this.InvalidateDisplayText(rowIndex);
     if (stored)
       this.ReportStored(rowIndex, columnIndex, validated: true);
+
+    if (!leave) {
+      this.ResetEditDirty();
+      this.Invalidate();
+      return true;
+    }
 
     this.EndEdit(rowIndex, columnIndex);
     return true;

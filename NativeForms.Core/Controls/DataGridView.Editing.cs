@@ -20,6 +20,8 @@ public partial class DataGridView {
 
   /// <summary>The pipeline's settings and reusable paint-path arguments, made on first use.</summary>
   private sealed class PipelineState {
+    /// <summary>The comparer <see cref="Sort(System.Collections.IComparer)"/> orders the rows by, until a column sorts.</summary>
+    public System.Collections.IComparer? RowComparer;
     public DataGridViewRowHeightInfoNeededEventArgs? RowHeightInfo;
     public bool HideEditingIcon;
     public bool HideCellErrors;

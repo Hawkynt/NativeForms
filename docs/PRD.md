@@ -1304,6 +1304,9 @@ strategy (may differ per platform; note exceptions inline).
         `DisplayedRowCount`/`DisplayedColumnCount`, `FirstDisplayedScrollingRowIndex`/`…ColumnIndex`/`…ColumnHiddenWidth`,
         `FirstDisplayedCell`, `HorizontalScrollingOffset`/`VerticalScrollingOffset`, `InvalidateCell`/`Row`/`Column` and
         `UpdateCellValue`/`UpdateCellErrorText`/`UpdateRowErrorText`/`UpdateRowHeightInfo` (#715, `DataGridViewDisplayTests`);
+        [x] `BeginEdit(bool)`, `EndEdit`, `CommitEdit(context)` (stores and keeps editing), `RefreshEdit`,
+        `AreAllCellsSelected`, `GetCellCount`, the `AutoResizeColumns`/`AutoResizeRows`/`AutoResizeColumnHeadersHeight`
+        overloads, `Sort(IComparer)` and `AutoGenerateColumnsChanged` (#715, `DataGridViewCommandsTests`);
         [x] `DataGridViewColumn.HeaderCell` and `DataGridViewRow.HeaderCell`,
         views with the header's value, tip, style, menu and tag, the sort glyph, the row header's painted value, and
         `ColumnHeaderCellChanged`/`RowHeaderCellChanged` (#715, `DataGridViewHeaderCellTests`); [x] `RowStateChanged`,
