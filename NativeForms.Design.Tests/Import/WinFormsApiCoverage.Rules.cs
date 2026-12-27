@@ -104,6 +104,9 @@ internal static partial class WinFormsApiCoverage {
       return WindowClass;
     if (name is Forms + "Form.ControlCollection" or Forms + "MdiClient.ControlCollection" or Forms + "TabControl.ControlCollection" or Forms + "TabPage.TabPageControlCollection")
       return ChildCollection;
+    if (name is Forms + "ColumnHeaderConverter" or Forms + "ListViewItemConverter" or Forms + "ListViewItemStateImageIndexConverter"
+        or Forms + "TreeNodeConverter" or Forms + "TreeViewImageIndexConverter" or Forms + "TreeViewImageKeyConverter")
+      return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes columns, items, nodes and image indexes itself, without TypeDescriptor";
     if (name == Forms + "NativeWindow")
       return "Win32 window subclassing; a NativeForms control has no window procedure of its own to replace";
 

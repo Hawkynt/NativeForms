@@ -235,6 +235,7 @@ milliseconds auto-expands it. A completed drop selects the moved node and scroll
 ## Differences from System.Windows.Forms.TreeView
 
 - **No `GetItemRenderStyles`**: the Win32 custom-draw hook is not there; set a node's `ForeColor`, `BackColor` and `NodeFont`, or draw it in `DrawNode`.
+- **No `TreeNodeConverter`, `TreeViewImageIndexConverter` or `TreeViewImageKeyConverter`**: they serve the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes nodes and image indexes itself, without `TypeDescriptor`.
 - **`TreeViewAction` follows the gesture being handled**: an event raised while the tree handles a click (or a drop) says `ByMouse`, a key `ByKeyboard`, otherwise `Unknown`, and the expand and collapse events always `Expand` and `Collapse` — so a handler that selects another node from inside a mouse event sees `ByMouse` there too, where Win32 would report `Unknown`.
 - **`SelectedNode = null` raises no event**: clearing the selection fires neither `BeforeSelect` nor `AfterSelect` (WinForms raises `AfterSelect` with a null node); the veto pipeline runs only when selecting an actual node.
 - `BeforeSelect`/`BeforeCheck` and `ExpandAll`/`CollapseAll` exist as in WinForms (node-level folding is `Expand`/`ExpandAll`/`Collapse`/`Toggle` on `TreeNode`; there is no `TreeNode.CollapseAll`).
