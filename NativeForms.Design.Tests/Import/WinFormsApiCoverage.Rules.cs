@@ -168,6 +168,8 @@ internal static partial class WinFormsApiCoverage {
       return "copies the list's settings into its Win32 list-view window; a NativeForms list paints itself from its properties";
     if (name == Forms + "ListBox" && member.Name is "WmReflectCommand")
       return "the Win32 WM_COMMAND notification reflected to the list box; a NativeForms list box raises its events itself";
+    if (name == Forms + "ListControl" && member is IMethodSymbol { MethodKind: MethodKind.Constructor })
+      return "a NativeForms list control is a ListBox or a ComboBox, whose selection and painting it shares; derive a custom list from one of them";
     if (name == Forms + "TreeView" && member.Name is "GetItemRenderStyles")
       return "the Win32 custom-draw hook (NM_CUSTOMDRAW) for a node's colours and font; set the node's ForeColor, BackColor and NodeFont, or draw it in DrawNode";
     if (name is Forms + "ListBox" or Forms + "ComboBox" && member.Name is "AddItemsCore")

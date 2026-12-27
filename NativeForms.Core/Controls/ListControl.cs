@@ -20,7 +20,7 @@ namespace Hawkynt.NativeForms;
 /// never binds pays one reference for it.
 /// </para>
 /// </remarks>
-public abstract class ListControl : OwnerDrawnControl {
+public abstract partial class ListControl : OwnerDrawnControl {
   private ListControlBinding? _binding;
 
   /// <summary>Creates the list with an empty <see cref="Items"/> collection.</summary>

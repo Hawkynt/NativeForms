@@ -111,6 +111,16 @@ A subclass reacts to the change by overriding `OnSelectedIndexChanged`, which li
 | `Sort()` (protected virtual) | Sorts `Items` while `Sorted` is on; turning `Sorted` on calls it, so a derived list can order its own way. |
 | `SetSelected(int index, bool value)` | Adds the row to or removes it from the selection; throws `ArgumentException` while `SelectionMode` is `None`. |
 
+Protected members inherited from `ListControl` (also on `ComboBox`), for subclasses:
+
+| Member | Description |
+|---|---|
+| `AllowSelection` | Whether items can be selected; `false` on a `ListBox` whose `SelectionMode` is `None`. |
+| `DataManager` | The `CurrencyManager` of the bound `BindingSource`, `null` for any other `DataSource`. |
+| `FilterItemOnProperty(object? item[, string? field])` | The display member's (or the named member's) value of an item, read through its `[Bindable]` lookup; the item itself without one. |
+| `RefreshItem(int index)` / `RefreshItems()` | Reads an item's (every item's) text again after it changed. |
+| `SetItemCore(int index, object value)` / `SetItemsCore(IList items)` | Replaces one item, or all of them. |
+
 ## Native widget promotion
 
 | Name | Type | Default | Description |
@@ -179,3 +189,4 @@ changing the selection. Keyboard moves call `EnsureVisible`.
 - **`MeasureItem` runs lazily** — on the first paint or layout query after an item arrives — rather than inside `Items.Add`, and `DrawItemEventArgs.Graphics` is the toolkit's `IGraphics`, not `System.Drawing.Graphics`.
 - `ListBox.DefaultItemHeight` is WinForms' 13 pixels; the painted list uses the theme row height. `AddItemsCore` (obsolete), `CreateItemCollection` and the `ObjectCollection` constructors are out of scope: `Items` is an `ObservableList<object?>` owned by the list.
 - `SetSelected`/`ClearSelected`/`GetSelected` exist as in WinForms; `SelectedIndexChanged` fires once per gesture, not once per changed row.
+- **`ListControl` is not derived directly**: its constructor is not open to other assemblies, since a NativeForms list control is a `ListBox` or a `ComboBox`; a custom list derives from one of them.

@@ -296,6 +296,21 @@ internal sealed class ListControlBinding(ListControl owner) {
     };
   }
 
+  /// <summary>The currency manager of the binding source the list is bound to, or <see langword="null"/>.</summary>
+  public CurrencyManager? Manager => _source?.CurrencyManager;
+
+  /// <summary>The display member's value of <paramref name="item"/>, unformatted: the item itself without a display member.</summary>
+  public object? DisplayValue(object item) => Read(_displayAccessor, this.DisplayMember, ref _display, item);
+
+  /// <summary>The value of the named member of <paramref name="item"/> (the last part of a dotted path), or the item itself without such a member.</summary>
+  public static object? Member(object? item, string? field) {
+    if (item is null || string.IsNullOrEmpty(field))
+      return item;
+
+    var dot = field.LastIndexOf('.');
+    return BindableMembers.Find(item, dot < 0 ? field : field[(dot + 1)..]) is { } accessor ? accessor(item) : item;
+  }
+
   private object? ItemValue(object? item) => item is null ? null : Read(_valueAccessor, this.ValueMember, ref _value, item);
 
   /// <summary>The value a member reads off an item: the typed accessor, else the named member, else the item itself.</summary>
