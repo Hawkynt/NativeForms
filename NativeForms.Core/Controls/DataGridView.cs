@@ -1190,7 +1190,7 @@ public partial class DataGridView : OwnerDrawnControl {
 
   /// <summary>Orders two columns (by model index) for the display map: frozen before scrolling,
   /// then by effective display index, then by model position.</summary>
-  private int CompareColumnOrder(int leftModel, int rightModel) {
+  internal int CompareColumnOrder(int leftModel, int rightModel) {
     var left = _columns[leftModel];
     var right = _columns[rightModel];
     if (left.Frozen != right.Frozen)

@@ -153,7 +153,7 @@ internal static partial class WinFormsApiCoverage {
   /// <summary>Why one member is out of scope, or <see langword="null"/>.</summary>
   private static string? OutOfScope(INamedTypeSymbol type, ISymbol member, string id) {
     var name = WinFormsApiUses.Key(type);
-    if (IsKindCell(name) && member is IPropertySymbol && id.EndsWith("(set)", StringComparison.Ordinal))
+    if ((IsKindCell(name) || (name == Forms + "DataGridViewCell" && member.Name == "ValueType")) && member is IPropertySymbol && id.EndsWith("(set)", StringComparison.Ordinal))
       return CellKindSettings;
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor, Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] }
         || member is IMethodSymbol { Name: "GetObjectData" or "Serialize" or "Deserialize", Parameters: [{ Type.Name: "SerializationInfo" }, { Type.Name: "StreamingContext" }] })

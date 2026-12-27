@@ -2522,6 +2522,7 @@ member System.Windows.Forms.DataGridViewCell.Selected (set): missing
 member System.Windows.Forms.DataGridViewCell.SetValue(int, object): missing
 member System.Windows.Forms.DataGridViewCell.Size: missing
 member System.Windows.Forms.DataGridViewCell.ValueType: missing
+member System.Windows.Forms.DataGridViewCell.ValueType (set): out of scope
 member System.Windows.Forms.DataGridViewCell.Visible: missing
 member System.Windows.Forms.DataGridViewCellCollection..ctor(DataGridViewRow): missing
 member System.Windows.Forms.DataGridViewCellCollection.Add(DataGridViewCell): missing

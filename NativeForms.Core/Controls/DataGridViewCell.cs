@@ -59,8 +59,96 @@ public class DataGridViewCell : IEquatable<DataGridViewCell> {
   /// <see cref="DataGridView.CellFormatting"/>.</summary>
   public object? FormattedValue => this.DataGridView.GetCellFormattedValue(this.ColumnIndex, this.RowIndex);
 
-  /// <summary>Whether the cell is selected, through its row, its column or itself.</summary>
-  public bool Selected => this.DataGridView.IsCellSelected(this.ColumnIndex, this.RowIndex);
+  /// <summary>Whether the cell is selected, through its row, its column or itself. Setting it selects the cell (its row
+  /// in <see cref="DataGridViewSelectionMode.FullRowSelect"/>, its column in
+  /// <see cref="DataGridViewSelectionMode.FullColumnSelect"/>) or takes it out of the selection.</summary>
+  public bool Selected {
+    get => this.DataGridView.IsCellSelected(this.ColumnIndex, this.RowIndex);
+    set => this.DataGridView.SetCellSelected(this.ColumnIndex, this.RowIndex, value);
+  }
+
+  /// <summary>Whether the cell shows on screen.</summary>
+  public bool Displayed => (this.InheritedState & DataGridViewElementStates.Displayed) != 0;
+
+  /// <summary>Whether the cell's row or column is frozen.</summary>
+  public bool Frozen => this.OwningColumn.Frozen || this.OwningRow.Frozen;
+
+  /// <summary>Whether the cell's row and column both show rather than being hidden.</summary>
+  public bool Visible => this.OwningColumn.Visible && this.OwningRow.Visible;
+
+  /// <summary>Whether the user may resize the cell's row or column.</summary>
+  public bool Resizable => (this.InheritedState & DataGridViewElementStates.Resizable) != 0;
+
+  /// <summary>The cell's states, as its row, its column and itself give them.</summary>
+  public DataGridViewElementStates InheritedState => this.DataGridView.CellStatesOf(this.ColumnIndex, this.RowIndex);
+
+  /// <summary>The states the cell has of its own: selected, read only.</summary>
+  public DataGridViewElementStates State
+      => (this.DataGridView.IsCellSelected(this.ColumnIndex, this.RowIndex) ? DataGridViewElementStates.Selected : 0)
+         | (this.ReadOnly ? DataGridViewElementStates.ReadOnly : 0);
+
+  /// <summary>The states of the cell of this column in the row at <paramref name="rowIndex"/>.</summary>
+  public DataGridViewElementStates GetInheritedState(int rowIndex) => this.DataGridView.CellStatesOf(this.ColumnIndex, rowIndex);
+
+  /// <summary>The cell's size: its column's width and its row's height.</summary>
+  public System.Drawing.Size Size => new(this.OwningColumn.Width, this.OwningRow.Height);
+
+  /// <summary>The size the cell's contents want; -1 by -1 before the grid is realized.</summary>
+  public System.Drawing.Size PreferredSize => this.DataGridView.PreferredCellSize(this.ColumnIndex, this.RowIndex);
+
+  /// <summary>Where the cell's contents sit, relative to the cell: inside its padding.</summary>
+  public System.Drawing.Rectangle ContentBounds => this.GetContentBounds(this.RowIndex);
+
+  /// <summary>Where the contents of this column's cell in the row at <paramref name="rowIndex"/> sit, relative to the cell.</summary>
+  public System.Drawing.Rectangle GetContentBounds(int rowIndex) {
+    var size = new System.Drawing.Size(this.OwningColumn.Width, this.DataGridView.Rows[rowIndex].Height);
+    var padding = this.DataGridView.Rows[rowIndex].Cells[this.ColumnIndex].InheritedStyle.Padding;
+    return new(padding.Left, padding.Top, Math.Max(0, size.Width - padding.Horizontal), Math.Max(0, size.Height - padding.Vertical));
+  }
+
+  /// <summary>Where the error glyph sits, relative to the cell; empty while the cell shows none.</summary>
+  public System.Drawing.Rectangle ErrorIconBounds => this.DataGridView.CellErrorIconBounds(this.ColumnIndex, this.RowIndex);
+
+  /// <summary>The type of the cell's value: its column's <see cref="DataGridViewColumn.ValueType"/>.</summary>
+  public Type? ValueType => this.OwningColumn.ValueType;
+
+  /// <summary>The type of what the cell shows: a check state for a check box cell, an image for an image cell, else text.</summary>
+  public Type FormattedValueType => this.OwningColumn.Kind switch {
+    DataGridViewColumnKind.Check => this.OwningColumn.ThreeState ? typeof(CheckState) : typeof(bool),
+    DataGridViewColumnKind.Image => typeof(Drawing.IImage),
+    _ => typeof(string),
+  };
+
+  /// <summary>What the cell shows while it edits: the editor's text; otherwise its <see cref="FormattedValue"/>.</summary>
+  public object? EditedFormattedValue => this.GetEditedFormattedValue(this.RowIndex, DataGridViewDataErrorContexts.Formatting);
+
+  /// <summary>What this column's cell in the row at <paramref name="rowIndex"/> shows while it edits, else its formatted value.</summary>
+  public object? GetEditedFormattedValue(int rowIndex, DataGridViewDataErrorContexts context)
+      => this.DataGridView.IsEditingCell(this.ColumnIndex, rowIndex) && this.DataGridView.EditingControl is IDataGridViewEditingControl editing
+          ? editing.GetEditingControlFormattedValue(context)
+          : this.DataGridView.Rows[rowIndex].Cells[this.ColumnIndex].FormattedValue;
+
+  /// <summary>Whether the cell has a style of its own.</summary>
+  public bool HasStyle => !this.Style.IsEmpty;
+
+  /// <summary>The value a new row's cell starts with: none.</summary>
+  public object? DefaultNewRowValue => null;
+
+  /// <summary>The menu a right-click on this column's cell in the row at <paramref name="rowIndex"/> opens without a
+  /// <see cref="DataGridView.CellContextMenuStripNeeded"/> handler: the cell's own, else the row's, the column's or the grid's.</summary>
+  public ContextMenuStrip? GetInheritedContextMenuStrip(int rowIndex) {
+    var row = this.DataGridView.Rows[rowIndex];
+    return row.Cells[this.ColumnIndex].ContextMenuStrip ?? row.ContextMenuStrip ?? this.OwningColumn.ContextMenuStrip ?? this.DataGridView.ContextMenuStrip;
+  }
+
+  /// <summary>The style this column's cell in the row at <paramref name="rowIndex"/> shows, over <paramref name="inheritedCellStyle"/>
+  /// when given; WinForms' <paramref name="includeColors"/> leaves the colours out when <see langword="false"/>.</summary>
+  public DataGridViewCellStyle GetInheritedStyle(DataGridViewCellStyle? inheritedCellStyle, int rowIndex, bool includeColors) {
+    var style = this.DataGridView.Rows[rowIndex].Cells[this.ColumnIndex].InheritedStyle;
+    if (inheritedCellStyle is { } over)
+      style = over.InheritFrom(style);
+    return includeColors ? style : style with { BackColor = default, ForeColor = default, SelectionBackColor = default, SelectionForeColor = default };
+  }
 
   /// <summary>The cell level of the style chain, kept with the row item: it comes over the column's
   /// <see cref="DataGridViewColumn.CellStyleSelector"/>, the row levels, the column's and the grid's style. Assign a

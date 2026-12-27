@@ -19,6 +19,89 @@ public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IR
   /// <summary>The number of columns.</summary>
   public int Count { get; private set; }
 
+  /// <summary>The grid the columns belong to.</summary>
+  public DataGridView DataGridView => this.Grid;
+
+  /// <summary>How many columns have all of <paramref name="includeFilter"/>'s states.</summary>
+  public int GetColumnCount(DataGridViewElementStates includeFilter) {
+    var count = 0;
+    for (var i = 0; i < this.Count; ++i)
+      if (DataGridView.HasStates(this.Grid.ColumnStatesOf(i), includeFilter, DataGridViewElementStates.None))
+        ++count;
+    return count;
+  }
+
+  /// <summary>The combined width of the columns that have all of <paramref name="includeFilter"/>'s states.</summary>
+  public int GetColumnsWidth(DataGridViewElementStates includeFilter) {
+    var width = 0;
+    for (var i = 0; i < this.Count; ++i)
+      if (DataGridView.HasStates(this.Grid.ColumnStatesOf(i), includeFilter, DataGridViewElementStates.None))
+        width += _items[i].Width;
+    return width;
+  }
+
+  /// <summary>The first column, in display order, with all of <paramref name="includeFilter"/>'s states, or <see langword="null"/>.</summary>
+  public DataGridViewColumn? GetFirstColumn(DataGridViewElementStates includeFilter) => this.GetFirstColumn(includeFilter, DataGridViewElementStates.None);
+
+  /// <summary>The first column, in display order, with all of <paramref name="includeFilter"/>'s states and none of
+  /// <paramref name="excludeFilter"/>'s, or <see langword="null"/>.</summary>
+  public DataGridViewColumn? GetFirstColumn(DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter) {
+    foreach (var column in this.InDisplayOrder())
+      if (DataGridView.HasStates(this.Grid.ColumnStatesOf(column.Index), includeFilter, excludeFilter))
+        return column;
+    return null;
+  }
+
+  /// <summary>The last column, in display order, with all of <paramref name="includeFilter"/>'s states and none of
+  /// <paramref name="excludeFilter"/>'s, or <see langword="null"/>.</summary>
+  public DataGridViewColumn? GetLastColumn(DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter) {
+    var ordered = this.InDisplayOrder();
+    for (var i = ordered.Length - 1; i >= 0; --i)
+      if (DataGridView.HasStates(this.Grid.ColumnStatesOf(ordered[i].Index), includeFilter, excludeFilter))
+        return ordered[i];
+    return null;
+  }
+
+  /// <summary>The column after <paramref name="dataGridViewColumnStart"/>, in display order, with all of
+  /// <paramref name="includeFilter"/>'s states and none of <paramref name="excludeFilter"/>'s, or <see langword="null"/>.</summary>
+  public DataGridViewColumn? GetNextColumn(DataGridViewColumn dataGridViewColumnStart, DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter) {
+    var ordered = this.InDisplayOrder();
+    for (var i = this.DisplayPosition(ordered, dataGridViewColumnStart) + 1; i < ordered.Length; ++i)
+      if (DataGridView.HasStates(this.Grid.ColumnStatesOf(ordered[i].Index), includeFilter, excludeFilter))
+        return ordered[i];
+    return null;
+  }
+
+  /// <summary>The column before <paramref name="dataGridViewColumnStart"/>, in display order, with all of
+  /// <paramref name="includeFilter"/>'s states and none of <paramref name="excludeFilter"/>'s, or <see langword="null"/>.</summary>
+  public DataGridViewColumn? GetPreviousColumn(DataGridViewColumn dataGridViewColumnStart, DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter) {
+    var ordered = this.InDisplayOrder();
+    for (var i = this.DisplayPosition(ordered, dataGridViewColumnStart) - 1; i >= 0; --i)
+      if (DataGridView.HasStates(this.Grid.ColumnStatesOf(ordered[i].Index), includeFilter, excludeFilter))
+        return ordered[i];
+    return null;
+  }
+
+  /// <summary>Every column, hidden ones included, by <see cref="DataGridViewColumn.DisplayIndex"/>.</summary>
+  private DataGridViewColumn[] InDisplayOrder() {
+    var order = new int[this.Count];
+    for (var i = 0; i < order.Length; ++i)
+      order[i] = i;
+    Array.Sort(order, this.Grid.CompareColumnOrder);
+    var ordered = new DataGridViewColumn[order.Length];
+    for (var i = 0; i < order.Length; ++i)
+      ordered[i] = _items[order[i]];
+    return ordered;
+  }
+
+  private int DisplayPosition(DataGridViewColumn[] ordered, DataGridViewColumn column) {
+    ArgumentNullException.ThrowIfNull(column);
+    var position = Array.IndexOf(ordered, column);
+    if (position < 0)
+      throw new ArgumentException("The column is not one of the grid's.", nameof(column));
+    return position;
+  }
+
   bool ICollection<DataGridViewColumn>.IsReadOnly => false;
 
   /// <summary>The column at <paramref name="index"/>.</summary>
