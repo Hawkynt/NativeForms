@@ -182,15 +182,25 @@ internal static class ImportDiagnostics {
     if (id == "CS0103" && node.Parent is AssignmentExpressionSyntax add && add.IsKind(SyntaxKind.AddAssignmentExpression)
         && model.GetSymbolInfo(add.Left).Symbol is IEventSymbol { ContainingAssembly.Name: Package or CompatPackage or "Hawkynt.NativeForms.Charting" })
       return true;
+    // A bare name (`RecreateHandle()`, `TopLevel = false`) a WinForms base had and the toolkit base does not (#770). A
+    // name that may be a type or a namespace (`NoteStore.Add`) may come from a reference only the real build resolves.
+    if (id == "CS0103" && node is IdentifierNameSyntax name && !SyntaxFacts.IsInTypeOnlyContext(name)
+        && name.Parent is not QualifiedNameSyntax && !(name.Parent is MemberAccessExpressionSyntax qualifier && qualifier.Expression == name)
+        && InheritsFromPackage(model.GetEnclosingSymbol(node.SpanStart)?.ContainingType))
+      return true;
     if (id is not ("CS1061" or "CS0117" or "CS0200" or "CS0122" or "CS1501" or "CS1503" or "CS0029" or "CS0123" or "CS0079" or "CS1656" or "CS0021"))
       return false;
-    foreach (var access in node.AncestorsAndSelf().OfType<MemberAccessExpressionSyntax>()) {
-      var type = model.GetTypeInfo(access.Expression).Type as INamedTypeSymbol;
+    foreach (var access in node.AncestorsAndSelf().OfType<MemberAccessExpressionSyntax>())
+      if (InheritsFromPackage(model.GetTypeInfo(access.Expression).Type as INamedTypeSymbol))
+        return true;
+    return false;
+
+    static bool InheritsFromPackage(INamedTypeSymbol? type) {
       for (; type is not null; type = type.BaseType)
         if (type.ContainingAssembly?.Name is Package or CompatPackage or "Hawkynt.NativeForms.Charting")
           return true;
+      return false;
     }
-    return false;
   }
 }
 

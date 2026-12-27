@@ -71,22 +71,36 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>
   /// Whether the statement assigns a property the mapping drops (#626: <c>DataGridView.ImeMode</c> in a user
-  /// control's constructor), so it goes and the report keeps it, as InitializeComponent's do. A receiver or value
-  /// that may have side effects (a call, a creation) keeps the statement for the compiler check to report.
+  /// control's constructor), or subscribes or unsubscribes an event it drops (#770: <c>MenuStart += …</c>, with or
+  /// without a receiver), so it goes and the report keeps it, as InitializeComponent's do. A receiver or value that
+  /// may have side effects (a call, a creation) keeps the statement for the compiler check to report; a handler
+  /// lambda or a delegate creation runs nothing when subscribed.
   /// </summary>
   private bool IsDroppedAssignment(ExpressionStatementSyntax statement) {
-    if (statement.Expression is not AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: var left, Right: var value }
+    if (statement.Expression is not AssignmentExpressionSyntax { Left: var left, Right: var value } assignment
         || Member(left) is not var (receiver, name, node)
-        || receiver is not null && !IsPure(receiver) || !IsPure(value))
+        || receiver is not null && !IsPure(receiver))
+      return false;
+
+    var subscription = assignment.Kind() is SyntaxKind.AddAssignmentExpression or SyntaxKind.SubtractAssignmentExpression;
+    if (!subscription && !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) || !(IsPure(value) || subscription && IsHandler(value)))
       return false;
 
     var symbol = model.GetSymbolInfo(node).Symbol;
-    if (symbol is not (null or IPropertySymbol { IsStatic: false }) || symbol?.ContainingType?.ContainingNamespace?.ToDisplayString() is { } declared && declared != Forms
-        || this.TierOwner(receiver, node, symbol) is not { } owner || Mapping.FindProperty(owner, name) is not { Kind: WinFormsMemberKind.Drop } map)
+    if ((subscription ? symbol is not IEventSymbol { IsStatic: false } : symbol is not (null or IPropertySymbol { IsStatic: false }))
+        || symbol?.ContainingType?.ContainingNamespace?.ToDisplayString() is { } declared && declared != Forms
+        || this.TierOwner(receiver, node, symbol) is not { } owner
+        || (subscription ? Mapping.FindEvent(owner, name) : Mapping.FindProperty(owner, name)) is not { Kind: WinFormsMemberKind.Drop } map)
       return false;
 
     this.Record(statement, $"{Simple(owner)}.{name}", "Dropped: " + (map.Note ?? "NativeForms has no such setting."));
     return true;
+
+    static bool IsHandler(ExpressionSyntax expression) => expression switch {
+      AnonymousFunctionExpressionSyntax => true,
+      ObjectCreationExpressionSyntax { ArgumentList.Arguments: [{ Expression: var target }], Initializer: null } => IsPure(target),
+      _ => false,
+    };
 
     static bool IsPure(ExpressionSyntax expression) => expression.DescendantNodesAndSelf().All(static n => n
       is LiteralExpressionSyntax or IdentifierNameSyntax or MemberAccessExpressionSyntax or QualifiedNameSyntax or AliasQualifiedNameSyntax
