@@ -54,7 +54,8 @@ public abstract partial class Control {
   /// width while their logical <see cref="Bounds"/> stay as set; a mirrored supporting control also
   /// paints and takes mouse input mirrored.
   /// </summary>
-  internal bool IsMirrored {
+  [ComponentModel.DesignerBrowsable(false)]
+  public bool IsMirrored {
     get {
       if (!this.IsRightToLeft)
         return false;

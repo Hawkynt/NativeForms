@@ -423,6 +423,7 @@ public abstract partial class Control {
 
   /// <summary>The effective font changed here: tell this control, then every child that inherits it.</summary>
   private void RaiseFontChanged() {
+    this.ForgetFontHeight();
     this.OnFontChanged(EventArgs.Empty);
     this.RequestAutoSize(nameof(this.Font));
     if (_controls is not { } children)

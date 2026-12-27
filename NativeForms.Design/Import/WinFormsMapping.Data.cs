@@ -52,6 +52,7 @@ public sealed partial class WinFormsMapping {
         Compat("UseWaitCursor"),
         Compat("Region", "Kept on the control; no backend applies it as a shape yet, so the control stays rectangular."),
         Rename("ContextMenu", "ContextMenuStrip", "The .NET Framework ContextMenu becomes a ContextMenuStrip (#468)."),
+        Drop("CheckForIllegalCrossThreadCalls", "NativeForms does not check the calling thread of a control call; marshal to the UI thread with Invoke or BeginInvoke, as WinForms requires anyway."),
       ],
       Events = [
         ..Same("Click", "DoubleClick", "DragDrop", "DragEnter", "DragLeave", "DragOver", "Enter", "HelpRequested", "KeyDown", "KeyPress", "KeyUp", "Leave", "LocationChanged", "MouseDoubleClick", "MouseDown", "MouseEnter", "MouseLeave", "MouseMove", "MouseUp", "Move", "PreviewKeyDown", "Resize", "SizeChanged", "TextChanged"),
@@ -62,12 +63,14 @@ public sealed partial class WinFormsMapping {
         Drop("RegionChanged", "The compatibility package's Region raises no change event, so a handler never runs."),
         Drop("StyleChanged", "NativeForms has no ControlStyles (SetStyle, UpdateStyles), so nothing raises the event."),
         Drop("ImeModeChanged", "NativeForms has no per-control IME mode (the import drops ImeMode), so nothing raises the event."),
+        Rename("ContextMenuChanged", "ContextMenuStripChanged", "The .NET Framework ContextMenu becomes a ContextMenuStrip (#468)."),
       ],
       Methods = [
         ..Same("SuspendLayout", "ResumeLayout", "PerformLayout", "Controls.Add", "Controls.AddRange"),
         Compat("LogicalToDeviceUnits", "Control.LogicalToDevice, under the WinForms name."),
         SameWith("DataBindings.Add", DataBindingsNote),
         ..Same("DataBindings.Clear", "DataBindings.Remove"),
+        Drop("ResetImeMode", "The platform's input method handles text entry; NativeForms has no per-control IME mode to reset."),
       ],
     },
     Map("ScrollableControl", "Control", null) with {

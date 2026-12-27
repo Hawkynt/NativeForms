@@ -26,11 +26,16 @@ internal sealed partial class WinFormsRewriter {
     ["OnPaintBackground"] = "A form or native control paints its own background, so NativeForms has no OnPaintBackground to override there; draw it at the start of a Paint handler.",
   };
 
+  /// <summary>Overridable WinForms methods the toolkit names otherwise: an override (and its <c>base</c> call) takes the toolkit's name.</summary>
+  internal static readonly Dictionary<string, string> RenamedOverrides = new(StringComparer.Ordinal) {
+    ["OnContextMenuChanged"] = "OnContextMenuStripChanged",
+  };
+
   /// <summary>
   /// Keep the override as it is, keep it and note what needs a look (<see cref="KeepNoted"/>), relay it from the
   /// toolkit's event, or keep the original under the guard and report it.
   /// </summary>
-  private enum OverrideKind { Keep, KeepNoted, Relay, Report }
+  private enum OverrideKind { Keep, KeepNoted, Relay, Report, Rename }
 
   /// <summary>What becomes of a member that overrides a WinForms member; <see langword="null"/> for any other member.</summary>
   private (OverrideKind Kind, string Detail)? OverrideOf(ISymbol member) {
@@ -46,10 +51,12 @@ internal sealed partial class WinFormsRewriter {
 
     var name = member.Name;
     var parameters = member is IMethodSymbol method ? method.Parameters.Length : -1;
+    // A method the toolkit knows by another name overrides that one.
+    if (member is IMethodSymbol && RenamedOverrides.TryGetValue(name, out var renamed) && Overridable(toolkit, renamed, parameters))
+      return (OverrideKind.Rename, renamed);
+
     for (var t = toolkit; t is not null; t = t.BaseType)
-      if (t.GetMembers(name).Any(m => m.IsVirtual || m.IsAbstract || m.IsOverride)
-          && t.GetMembers(name).Any(m => !m.IsSealed && m.DeclaredAccessibility is Accessibility.Protected or Accessibility.ProtectedOrInternal or Accessibility.Public
-            && (m is IMethodSymbol tm ? tm.Parameters.Length == parameters : parameters < 0)))
+      if (OverridableHere(t, name, parameters))
         return name == "WndProc" && member is IMethodSymbol wndProc && this.UncoveredMessage(wndProc, IsOwnerDrawn(toolkit)) is { } why
           ? (IsOwnerDrawn(toolkit) ? OverrideKind.Report : OverrideKind.KeepNoted, why)
           : (OverrideKind.Keep, $"Overrides {t.Name}.{name}.");
@@ -61,6 +68,19 @@ internal sealed partial class WinFormsRewriter {
       return (OverrideKind.Relay, name[2..]);
     return (OverrideKind.Report, $"The toolkit's {toolkit.Name} has no overridable {name} and no {(name.StartsWith("On", StringComparison.Ordinal) ? name[2..] : name)} event.");
   }
+
+  /// <summary>Whether <paramref name="toolkit"/> or a base of it declares an overridable <paramref name="name"/> taking <paramref name="parameters"/> arguments (-1: a property).</summary>
+  private static bool Overridable(INamedTypeSymbol toolkit, string name, int parameters) {
+    for (var t = toolkit; t is not null; t = t.BaseType)
+      if (OverridableHere(t, name, parameters))
+        return true;
+    return false;
+  }
+
+  private static bool OverridableHere(INamedTypeSymbol t, string name, int parameters)
+    => t.GetMembers(name).Any(m => m.IsVirtual || m.IsAbstract || m.IsOverride)
+      && t.GetMembers(name).Any(m => !m.IsSealed && m.DeclaredAccessibility is Accessibility.Protected or Accessibility.ProtectedOrInternal or Accessibility.Public
+        && (m is IMethodSymbol tm ? tm.Parameters.Length == parameters : parameters < 0));
 
   /// <summary>Whether a toolkit type paints itself, so its <c>WndProc</c> gets only the canvas input.</summary>
   private static bool IsOwnerDrawn(INamedTypeSymbol toolkit) {
@@ -218,6 +238,8 @@ internal sealed partial class WinFormsRewriter {
       case OverrideKind.KeepNoted:
         this.Record(node, node.Identifier.ValueText, detail + " The override is kept: check what it does where those messages never come.", MigrationOutcome.NeedsAttention);
         return null;
+      case OverrideKind.Rename:
+        return this.RenamedOverride(node, detail);
     }
 
     this.Record(node, node.Identifier.ValueText,
@@ -243,6 +265,17 @@ internal sealed partial class WinFormsRewriter {
     else if (visited.ExpressionBody is { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax } } })
       visited = visited.WithExpressionBody(null).WithSemicolonToken(default).WithBody(Block().WithTrailingTrivia(visited.SemicolonToken.TrailingTrivia));
     return visited;
+  }
+
+  /// <summary>An override of a method the mapping renames: it overrides <paramref name="target"/>, and its <c>base</c> calls call that.</summary>
+  private SyntaxNode RenamedOverride(MethodDeclarationSyntax node, string target) {
+    var name = node.Identifier.ValueText;
+    this.Record(node, name, $"Overrides {target}, the toolkit's name for {name}.");
+    var visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
+    var baseCalls = visited.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+      .Where(a => a.Expression is BaseExpressionSyntax && a.Name.Identifier.ValueText == name).ToList();
+    visited = visited.ReplaceNodes(baseCalls, (_, a) => a.WithName(IdentifierName(target).WithTriviaFrom(a.Name)));
+    return visited.WithIdentifier(Identifier(target).WithTriviaFrom(visited.Identifier));
   }
 
   public override SyntaxNode? VisitPropertyDeclaration(PropertyDeclarationSyntax node) {

@@ -482,6 +482,12 @@ public abstract partial class OwnerDrawnControl : Control {
   /// <see cref="Control.Paint"/> handlers draw on top once it returns, whether or not an override calls the base.</summary>
   protected virtual void OnPaint(PaintEventArgs e) { }
 
+  /// <summary>Runs <see cref="OnPaint"/> for <see cref="Control"/>'s <c>InvokePaint</c>.</summary>
+  internal void InvokeOnPaint(PaintEventArgs e) => this.OnPaint(e);
+
+  /// <summary>Runs <see cref="OnPaintBackground"/> for <see cref="Control"/>'s <c>InvokePaintBackground</c>.</summary>
+  internal void InvokeOnPaintBackground(PaintEventArgs e) => this.OnPaintBackground(e);
+
   /// <summary>Handles a mouse-button press.</summary>
   protected virtual void OnMouseDown(MouseEventArgs e) { }
 

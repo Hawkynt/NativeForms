@@ -21,6 +21,7 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "Control", "UpdateStyles", null, "dropped: the canvas has no styles to apply"),
     (Forms + "Control", "DoubleBuffered", null, "dropped: the canvas is always double-buffered"),
     (Forms + "Control", "ResizeRedraw", null, "dropped: the canvas repaints when resized"),
+    (Forms + "Control", "OnContextMenuChanged", null, "an override becomes one of `OnContextMenuStripChanged`, its `base` call too: the .NET Framework ContextMenu is a ContextMenuStrip (#468)"),
     (Forms + "Control", "GetStyle", null, "`true` for the styles the canvas always has; any other is reported"),
     (Forms + "Control", "Invoke", "Invoke(Delegate, params object[])", "the generic overload, each argument cast to its parameter's type"),
     (Forms + "Control", "BeginInvoke", "BeginInvoke(Delegate, params object[])", "the generic overload, each argument cast to its parameter's type"),
