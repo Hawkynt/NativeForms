@@ -1590,6 +1590,10 @@ strategy (may differ per platform; note exceptions inline).
             button, overflow, strip background, border, grip and separator from the table it was given
             (gradients begin → middle → end, `RoundedEdges` leaving the border's corners out); without one it
             keeps the theme look, and `ColorTable` hands out the theme's table
+      - [x] Menu and status strips from the table (#761): a menu strip runs `MenuStripGradientBegin` →
+            `MenuStripGradientEnd` across (right to left from the right edge, solid when vertical) and has no
+            border; a status strip runs `StatusStripGradientBegin` → `StatusStripGradientEnd` the same way and
+            draws its top line in `StatusStripBorder`, through `DrawToolStripBorder` as in WinForms
       - [x] The rest of the WinForms renderer shape (#761): `DrawMenuItemBackground`, `DrawImageMargin`,
             `DrawItemCheck`, `DrawLabelBackground`, `DrawToolStripStatusLabelBackground` and
             `DrawStatusStripSizingGrip` with their `OnRender…` overrides; a `Render…` event per part raised after it

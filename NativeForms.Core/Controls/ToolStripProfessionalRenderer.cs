@@ -13,7 +13,10 @@ namespace Hawkynt.NativeForms;
 /// strip's background, border and grip and the separators from that table, as Windows Forms' renderer does: a
 /// gradient from each part's <c>…Begin</c> over its <c>…Middle</c> to its <c>…End</c> colour, a border in
 /// <see cref="ProfessionalColorTable.ButtonSelectedBorder"/> around a hot, pressed or checked button, a bottom line in
-/// <see cref="ProfessionalColorTable.ToolStripBorder"/>. Which colour paints which state follows dotnet/winforms'
+/// <see cref="ProfessionalColorTable.ToolStripBorder"/>. A menu strip runs its own
+/// <see cref="ProfessionalColorTable.MenuStripGradientBegin"/>-to-<see cref="ProfessionalColorTable.MenuStripGradientEnd"/>
+/// gradient across and has no border; a status strip runs the <c>StatusStripGradient…</c> pair across with a top line in
+/// <see cref="ProfessionalColorTable.StatusStripBorder"/>. Which colour paints which state follows dotnet/winforms'
 /// <c>ToolStripProfessionalRenderer</c> (MIT).
 /// </remarks>
 public class ToolStripProfessionalRenderer : ToolStripRenderer {
@@ -70,6 +73,15 @@ public class ToolStripProfessionalRenderer : ToolStripRenderer {
       return;
     }
 
+    switch (e.ToolStrip) {
+      case MenuStrip:
+        FillAcross(e, table.MenuStripGradientBegin, table.MenuStripGradientEnd);
+        return;
+      case StatusStrip:
+        FillAcross(e, table.StatusStripGradientBegin, table.StatusStripGradientEnd);
+        return;
+    }
+
     var across = e.ToolStrip is ToolStrip { IsVertical: true } ? GradientDirection.Horizontal : GradientDirection.Vertical;
     Fill(e.Graphics, table.ToolStripGradientBegin, table.ToolStripGradientMiddle, table.ToolStripGradientEnd, e.AffectedBounds, across);
   }
@@ -82,6 +94,14 @@ public class ToolStripProfessionalRenderer : ToolStripRenderer {
     }
 
     var b = e.AffectedBounds;
+    switch (e.ToolStrip) {
+      case MenuStrip:
+        return;
+      case StatusStrip:
+        e.Graphics.DrawLine(table.StatusStripBorder, b.X, b.Y, b.Right - 1, b.Y);
+        return;
+    }
+
     var corner = this.RoundedEdges ? 1 : 0;
     if (e.ToolStrip is ToolStrip { IsVertical: true })
       e.Graphics.DrawLine(table.ToolStripBorder, b.Right - 1, b.Y + corner, b.Right - 1, b.Bottom - 1 - corner);
@@ -170,6 +190,26 @@ public class ToolStripProfessionalRenderer : ToolStripRenderer {
       return;
 
     g.DrawRectangle(table.ButtonSelectedBorder, new(b.X, b.Y, b.Width - 1, b.Height - 1));
+  }
+
+  /// <summary>
+  /// A menu or status strip's background: a gradient from <paramref name="begin"/> on the leading edge to
+  /// <paramref name="end"/> on the trailing one (the right edge leads right to left); a vertical strip is a solid
+  /// <paramref name="begin"/>.
+  /// </summary>
+  private static void FillAcross(ToolStripRenderEventArgs e, Color begin, Color end) {
+    if (e.ToolStrip.Orientation != Orientation.Horizontal) {
+      e.Graphics.FillRectangle(begin, e.AffectedBounds);
+      return;
+    }
+
+    if (e.ToolStrip.IsRightToLeft)
+      (begin, end) = (end, begin);
+
+    if (begin == end)
+      e.Graphics.FillRectangle(begin, e.AffectedBounds);
+    else
+      e.Graphics.FillGradient(begin, end, e.AffectedBounds, GradientDirection.Horizontal);
   }
 
   /// <summary>Fills <paramref name="bounds"/> from <paramref name="begin"/> over <paramref name="middle"/> to

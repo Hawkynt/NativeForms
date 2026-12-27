@@ -36,6 +36,11 @@ internal sealed class ProfessionalColorTableTests {
     public static readonly Color Dark = Color.FromArgb(0xFF, 0x00, 0x00, 0xA1);
     public static readonly Color Light = Color.FromArgb(0xFF, 0x00, 0x00, 0xB1);
     public static readonly Color Highlight = Color.FromArgb(0xFF, 0x00, 0x00, 0xC1);
+    public static readonly Color MenuBegin = Color.FromArgb(0xFF, 0xE1, 0x00, 0x00);
+    public static readonly Color MenuEnd = Color.FromArgb(0xFF, 0xE2, 0x00, 0x00);
+    public static readonly Color StatusBegin = Color.FromArgb(0xFF, 0x00, 0xE1, 0x00);
+    public static readonly Color StatusEnd = Color.FromArgb(0xFF, 0x00, 0xE2, 0x00);
+    public static readonly Color StatusEdge = Color.FromArgb(0xFF, 0x00, 0x00, 0xE1);
 
     public bool Gradient { get; init; }
 
@@ -58,6 +63,11 @@ internal sealed class ProfessionalColorTableTests {
     public override Color SeparatorLight => Light;
     public override Color GripDark => Dark;
     public override Color GripLight => Light;
+    public override Color MenuStripGradientBegin => MenuBegin;
+    public override Color MenuStripGradientEnd => MenuEnd;
+    public override Color StatusStripGradientBegin => StatusBegin;
+    public override Color StatusStripGradientEnd => StatusEnd;
+    public override Color StatusStripBorder => StatusEdge;
   }
 
   private static ToolStrip CreateStrip(ToolStripRenderer renderer, out HeadlessCanvasPeer canvas, int width = 200) {
@@ -68,6 +78,15 @@ internal sealed class ProfessionalColorTableTests {
     Application.Run(form, backend);
     canvas = backend.Created.OfType<HeadlessCanvasPeer>().Single();
     return strip;
+  }
+
+  private static HeadlessCanvasPeer Host(ToolStripBase strip) {
+    strip.Bounds = new(0, 0, 200, 24);
+    var backend = new HeadlessBackend();
+    var form = new Form();
+    form.Controls.Add(strip);
+    Application.Run(form, backend);
+    return backend.Created.OfType<HeadlessCanvasPeer>().Single();
   }
 
   private static string Hex(Color c) => $"#{c.ToArgb():X8}";
@@ -250,6 +269,50 @@ internal sealed class ProfessionalColorTableTests {
     Assert.Multiple(() => {
       Assert.That(g.Operations, Does.Contain($"fill {Hex(_theme.HeaderBackground)} {Box(button.Bounds)}"));
       Assert.That(g.Operations.Exists(o => o.StartsWith("rect ", StringComparison.Ordinal)), Is.False);
+    });
+  }
+
+  [Test]
+  public void A_menu_strip_runs_the_menu_gradient_across_from_its_begin_to_its_end_colour() {
+    var g = Host(new MenuStrip { Renderer = new ToolStripProfessionalRenderer(new Palette()) }).RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(g.Operations, Does.Contain($"fill {Hex(Palette.MenuBegin)} 0,0,1,24"));
+      Assert.That(g.Operations, Does.Contain($"fill {Hex(Palette.MenuEnd)} 199,0,1,24"));
+      Assert.That(g.Operations.Exists(o => o.StartsWith($"fill {Hex(Palette.Strip)} ", StringComparison.Ordinal)), Is.False);
+      Assert.That(g.Operations.Exists(o => o.StartsWith($"line {Hex(Palette.Edge)} ", StringComparison.Ordinal)), Is.False);
+    });
+  }
+
+  [Test]
+  public void A_right_to_left_menu_strip_runs_the_gradient_from_the_right() {
+    var g = Host(new MenuStrip { Renderer = new ToolStripProfessionalRenderer(new Palette()), RightToLeft = RightToLeft.Yes }).RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(g.Operations, Does.Contain($"fill {Hex(Palette.MenuEnd)} 0,0,1,24"));
+      Assert.That(g.Operations, Does.Contain($"fill {Hex(Palette.MenuBegin)} 199,0,1,24"));
+    });
+  }
+
+  [Test]
+  public void A_status_strip_runs_the_status_gradient_and_its_top_line_comes_from_the_table() {
+    var g = Host(new StatusStrip { Renderer = new ToolStripProfessionalRenderer(new Palette()) }).RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(g.Operations, Does.Contain($"fill {Hex(Palette.StatusBegin)} 0,0,1,24"));
+      Assert.That(g.Operations, Does.Contain($"fill {Hex(Palette.StatusEnd)} 199,0,1,24"));
+      Assert.That(g.Operations, Does.Contain($"line {Hex(Palette.StatusEdge)} 0,0-199,0"));
+    });
+  }
+
+  [Test]
+  public void Without_a_table_a_status_strip_keeps_the_theme_fill_and_line() {
+    Application.Theme = _theme;
+    var g = Host(new StatusStrip { Renderer = new ToolStripProfessionalRenderer() }).RaisePaint();
+
+    Assert.Multiple(() => {
+      Assert.That(g.Operations, Does.Contain($"fill {Hex(_theme.ControlBackground)} 0,0,200,24"));
+      Assert.That(g.Operations, Does.Contain($"line {Hex(_theme.Border)} 0,0-199,0"));
     });
   }
 }

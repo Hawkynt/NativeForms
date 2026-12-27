@@ -206,6 +206,7 @@ public class StatusStrip : ToolStripBase {
       }
     }
 
+    renderer.DrawToolStripBorder(strip);
     if (this.SizingGrip)
       renderer.DrawStatusStripSizingGrip(strip);
   }
