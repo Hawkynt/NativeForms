@@ -110,6 +110,12 @@ var treeIndex = Array.IndexOf(args, "--a11y-tree");
 if (caseIndex >= 0 && caseIndex + 1 < args.Length && treeIndex >= 0 && treeIndex + 1 < args.Length)
   return AccessibilityTree.DumpCase(args[caseIndex + 1], args[treeIndex + 1]);
 
+// --runtime-check FILE uses the backend's runtime services from a running window and writes what works,
+// then exits. CocoaRuntimeServicesTests starts it on macOS.
+var runtimeIndex = Array.IndexOf(args, "--runtime-check");
+if (runtimeIndex >= 0 && runtimeIndex + 1 < args.Length)
+  return RuntimeCheck.Run(args[runtimeIndex + 1]);
+
 // --measure-startup-minimal isolates the toolkit's cold floor from the gallery's construction cost:
 // a bare one-label window instead of the whole tabbed showcase.
 Form form = minimalStartup

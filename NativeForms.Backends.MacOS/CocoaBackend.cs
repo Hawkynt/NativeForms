@@ -967,7 +967,8 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// which is what a pointer grab would do on the platforms that take one. The text box comes after
   /// them, for the reason <see cref="CocoaTextBoxPeer.InterceptKey"/> gives: this is the only
   /// place on this platform that stands ahead of the editor's own handling, so a key the toolkit
-  /// consumes is one that is never sent on. A focused radio button is offered its keys the same way.
+  /// consumes is one that is never sent on. A focused radio button is offered its keys the same way. What nobody
+  /// consumed may still be an editing shortcut (<see cref="CocoaEditingKeys"/>).
   /// </para>
   /// <para>
   /// One method rather than a pair of calls at the site that made them, because there are two sites
@@ -983,7 +984,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     try {
       CocoaWindowPeer.ObserveEvent(theEvent);
       return CocoaMessageFilter.Filter(theEvent) || CocoaPopupPeer.Intercept(theEvent) || CocoaWindowPeer.InterceptHelp(theEvent) || CocoaTextBoxPeer.InterceptKey(theEvent)
-          || CocoaRadioButtonPeer.InterceptKey(theEvent);
+          || CocoaRadioButtonPeer.InterceptKey(theEvent) || CocoaEditingKeys.Intercept(theEvent);
     } catch (Exception exception) {
       // A handler the interception ran threw: reported like one from a callback, and the event consumed.
       Application.OnNativeCallbackException(exception);

@@ -192,7 +192,9 @@ What the WinForms-shaped runtime API (`Application.DoEvents`/`Idle`, `Screen`, `
 | `WndProc` on forms and native controls | every window message | the synthesized input messages | the synthesized input messages |
 | `CreateGraphics` | the window's device context (`GetDC`), drawn at once | measures; replayed over an owner-drawn control until it is invalidated | as GTK |
 
-The macOS column is written and builds, but has not run on a Mac yet.
+`dotnet run --project NativeForms.Demo -- --runtime-check <file>` uses these services from a running window and
+writes one line per check. `CocoaRuntimeServicesTests` runs it on macOS in CI. What needs a person at a Mac is not
+covered: real typing and pointing, horizontal scrolling, several screens.
 
 ### Drawing outside a paint
 
