@@ -1640,6 +1640,8 @@ strategy (may differ per platform; note exceptions inline).
             `Offset2X`/`Offset2Y` and `ScaleArrowOffsetsIfNeeded`. The menu bar paints its background, items and
             captions, the status bar its background, labels and sizing grip, and the tool strip its labels through
             the renderer; drop-down rows are still painted by the menu engine
+      - [x] `ToolStripRenderer.CreateDisabledImage` (#761): the image's own `DisabledImage` (the greyed variant the
+            backend realises from its pixels), the image itself when it has none
     - [x] `ToolStripManager.Merge`/`RevertMerge` (both overloads, the latter reapplying later merges), `Renderer`,
           `RenderMode`, `RendererChanged`; merging follows the WinForms rules (`MergeAction` `Append`, `Insert`,
           `Replace`, `Remove`, `MatchOnly` matched by text then `MergeIndex`, recursing into drop-downs) and

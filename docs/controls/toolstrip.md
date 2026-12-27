@@ -139,6 +139,8 @@ Code that drives a renderer itself builds them with the public constructors —
 separator, arrow and grip ones — which fill the theme, slot and state from the strip or item.
 `ToolStripProfessionalRenderer` is the toolkit look and `ToolStripSystemRenderer` a bevelled one; both
 take their colours from the theme.
+`ToolStripRenderer.CreateDisabledImage(image)` hands out the greyed copy a disabled item shows: the image's own
+`DisabledImage`, or the image itself when it has none.
 
 The menu, label and status parts have their pairs too: `DrawMenuItemBackground` (the menu bar's items),
 `DrawLabelBackground`, `DrawToolStripStatusLabelBackground` and `DrawStatusStripSizingGrip`, with `DrawImageMargin` and
