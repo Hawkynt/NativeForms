@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// <summary>Carries the drawing surface and clip region to a paint handler. Valid only for the
 /// duration of that paint: canvas peers reuse one instance across frames (via <see cref="Reset"/>)
 /// so a steady-state repaint allocates nothing.</summary>
-public sealed class PaintEventArgs(IGraphics graphics, Rectangle clipRectangle) : EventArgs {
+public sealed class PaintEventArgs(IGraphics graphics, Rectangle clipRectangle) : EventArgs, IDisposable {
   /// <summary>The surface to draw on.</summary>
   public IGraphics Graphics { get; private set; } = graphics;
 
@@ -18,6 +18,10 @@ public sealed class PaintEventArgs(IGraphics graphics, Rectangle clipRectangle) 
     this.Graphics = graphics;
     this.ClipRectangle = clipRectangle;
   }
+
+  /// <summary>Does nothing: the arguments borrow <see cref="Graphics"/> from whoever made them, who disposes it,
+  /// so <c>using (var e = new PaintEventArgs(g, rectangle))</c> reads as in Windows Forms and leaves <c>g</c> usable.</summary>
+  public void Dispose() { }
 }
 
 /// <summary>Describes a mouse event, matching <c>System.Windows.Forms.MouseEventArgs</c> plus the
@@ -240,6 +244,10 @@ public sealed class LayoutEventArgs(Control? affectedControl, string? affectedPr
 
   /// <summary>The name of the property that changed (<c>"Bounds"</c>, <c>"Dock"</c>, <c>"Parent"</c> …).</summary>
   public string? AffectedProperty { get; } = affectedProperty;
+
+  /// <summary>The component the change happened on, as <c>System.Windows.Forms.LayoutEventArgs.AffectedComponent</c>:
+  /// every layout here starts at a control, so this is <see cref="AffectedControl"/>.</summary>
+  public object? AffectedComponent => this.AffectedControl;
 }
 
 /// <summary>

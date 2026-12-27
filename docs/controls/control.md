@@ -376,9 +376,9 @@ Input and event-argument types (used chiefly by [owner-drawn controls](../custom
 
 | Type | Description |
 |---|---|
-| `PaintEventArgs` | `Graphics` (`IGraphics` surface) + `ClipRectangle` |
+| `PaintEventArgs` | `Graphics` (`IGraphics` surface) + `ClipRectangle`; `IDisposable`, but `Dispose()` does nothing: the graphics belong to whoever made the arguments |
 | `ControlEventArgs` | `Control`: the child a `ControlAdded`/`ControlRemoved` is about |
-| `LayoutEventArgs` | `AffectedControl` + `AffectedProperty`: what asked for a `Layout` pass (either may be `null`) |
+| `LayoutEventArgs` | `AffectedControl` + `AffectedProperty`: what asked for a `Layout` pass (either may be `null`); `AffectedComponent` is `AffectedControl` as an `object` |
 | `MouseEventArgs` | `Button`, `X`/`Y`/`Location` (client space), wheel `Delta`, plus `Modifiers` with `Shift`/`Control`/`Alt` helpers for selection gestures |
 | `KeyEventArgs` | `KeyCode`, `Modifiers` (+ `Shift`/`Control`/`Alt` helpers), combined `KeyData`, settable `Handled` |
 | `KeyPressEventArgs` | Typed `KeyChar`, settable `Handled` |
