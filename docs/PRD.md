@@ -1636,6 +1636,10 @@ strategy (may differ per platform; note exceptions inline).
     - [x] The editing members (#761): `ToolStripTextBox.CanUndo`/`Undo`/`ClearUndo`/`Copy`/`Cut`/`Paste`/
           `DeselectAll`/`ScrollToCaret`, and `ToolStripComboBox.SelectionChangeCommitted` (so an
           `OnSelectionChangeCommitted` override converts to a handler)
+    - [x] The character and line queries (#766): `ToolStripTextBox.GetLineFromCharIndex`/
+          `GetFirstCharIndexFromLine`/`GetFirstCharIndexOfCurrentLine`/`GetPositionFromCharIndex`/
+          `GetCharIndexFromPosition`/`GetCharFromPosition` forward to the hosted `TextBox`
+          (`ToolStripTextBoxCharQueryTests`)
 - [x] `StatusStrip` — `ToolStripStatusLabel` (incl. `Spring`; `&` shown as typed, `ToolStripItem.UseMnemonic`), embedded progress item (shared
       renderer), size grip, hosted controls via `ToolStripControlHost` (`HostWidth` slot, inset 2 px,
       pushed right by springs, hidden with their item) (#105); hosts are placed by the layout pass, before

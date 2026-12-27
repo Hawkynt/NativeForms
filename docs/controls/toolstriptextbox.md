@@ -45,6 +45,7 @@ strip.Items.Add(search);
 | `WordWrap` | `bool` | `true` | Whether a multiline box wraps long lines. |
 | `Select(start, length)`, `SelectAll()`, `Clear()`, `AppendText(text)` | methods | | As on `TextBox`. |
 | `CanUndo`, `Undo()`, `ClearUndo()`, `Copy()`, `Cut()`, `Paste()`, `DeselectAll()`, `ScrollToCaret()` | | | As on `TextBox`. |
+| `GetLineFromCharIndex(index)`, `GetFirstCharIndexFromLine(line)`, `GetFirstCharIndexOfCurrentLine()`, `GetPositionFromCharIndex(index)`, `GetCharIndexFromPosition(point)`, `GetCharFromPosition(point)` | methods | | The character and line queries, as on [`TextBox`](textbox.md). |
 | `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelectionChanged`, `ModifiedChanged`, `MultilineChanged`, `ReadOnlyChanged`, `TextBoxTextAlignChanged` | events | | The hosted box's notifications (`TextBoxTextAlignChanged` is its `TextAlignChanged`); the sender is the box. |
 
 The `ToolStripControlHost` members apply too: `Control`, `Focus()`, and the forwarded `TextChanged`

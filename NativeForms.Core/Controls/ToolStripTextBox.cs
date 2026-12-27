@@ -1,3 +1,4 @@
+using System.Drawing;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
@@ -233,6 +234,25 @@ public class ToolStripTextBox : ToolStripControlHost {
 
   /// <summary>Scrolls the box so the caret is in view.</summary>
   public void ScrollToCaret() => this.TextBox.ScrollToCaret();
+
+  /// <summary>The line, from 0, the character at <paramref name="index"/> is on (<see cref="TextBox.GetLineFromCharIndex"/>).</summary>
+  public int GetLineFromCharIndex(int index) => this.TextBox.GetLineFromCharIndex(index);
+
+  /// <summary>The index of the first character of line <paramref name="lineNumber"/>, or -1 (<see cref="TextBox.GetFirstCharIndexFromLine"/>).</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="lineNumber"/> is negative.</exception>
+  public int GetFirstCharIndexFromLine(int lineNumber) => this.TextBox.GetFirstCharIndexFromLine(lineNumber);
+
+  /// <summary>The index of the first character of the line the caret is on (<see cref="TextBox.GetFirstCharIndexOfCurrentLine"/>).</summary>
+  public int GetFirstCharIndexOfCurrentLine() => this.TextBox.GetFirstCharIndexOfCurrentLine();
+
+  /// <summary>Where the character at <paramref name="index"/> is drawn, in pixels from the box's top-left (<see cref="TextBox.GetPositionFromCharIndex"/>).</summary>
+  public Point GetPositionFromCharIndex(int index) => this.TextBox.GetPositionFromCharIndex(index);
+
+  /// <summary>The index of the character nearest <paramref name="pt"/>, in pixels from the box's top-left (<see cref="TextBox.GetCharIndexFromPosition"/>).</summary>
+  public int GetCharIndexFromPosition(Point pt) => this.TextBox.GetCharIndexFromPosition(pt);
+
+  /// <summary>The character nearest <paramref name="pt"/>, or <c>'\0'</c> (<see cref="TextBox.GetCharFromPosition"/>).</summary>
+  public char GetCharFromPosition(Point pt) => this.TextBox.GetCharFromPosition(pt);
 
   /// <inheritdoc/>
   private protected override bool DefaultUseMnemonic => false;
