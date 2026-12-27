@@ -190,6 +190,10 @@ public sealed partial class GdiPlusMapping {
         No("GetStockIcon", "images", "The stock icon catalogue of Windows; the ten SystemIcons properties cover the standard ones."),
       ],
     },
+    new("System.Drawing.SystemFonts", "Hawkynt.NativeForms.WinForms.Drawing.SystemFonts", "text") {
+      Note = "Every role is the theme's user interface font, the one the controls draw with.",
+      AllMembers = true,
+    },
     new("System.Drawing.SystemColors", "Hawkynt.NativeForms.WinForms.Drawing.SystemColors", "pens and brushes") {
       Note = "In code-behind, read from the NativeForms theme (application theme, else the desktop's); colours the theme has no role for keep System.Drawing's value. Designer files keep System.Drawing.SystemColors.",
       AllMembers = true,

@@ -4306,6 +4306,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       coordinates; `Render()` and `Render(graphics)` draw it at the rectangle, and disposing releases it.
       `MaximumBuffer` is kept and `Invalidate` does nothing, as no buffer is shared; the handle overloads are out of
       scope (`WinFormsBufferedGraphicsTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+'s `SystemFonts` in the compatibility package (#768): every role (`CaptionFont`, `MenuFont`, `MessageBoxFont`,
+      `IconTitleFont`, `DefaultFont`, …) is the theme's user interface font, the application's theme first, and
+      `GetFontByName` finds exactly those names; the importer maps it in and outside drawing code
+      (`WinFormsDrawingCompatTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ members that take or make a Win32 GDI handle are out of scope with their reason (#768, `GdiPlusMapping`):
       `Graphics.FromHdc`, `GetHdc`, `ReleaseHdc` and their `Internal` forms, `IDeviceContext`, `Brush.SetNativeBrush`,
       `Region.FromHrgn`/`GetHrgn`/`ReleaseHrgn`, `Image.FromHbitmap`, `Bitmap.GetHbitmap`/`GetHicon`/`FromHicon`/

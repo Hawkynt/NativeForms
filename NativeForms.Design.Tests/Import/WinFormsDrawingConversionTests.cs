@@ -367,6 +367,30 @@ internal sealed class WinFormsDrawingConversionTests {
     """;
 
   [Test]
+  public void Given_SystemFonts_Then_TheyReadTheThemesFontInAndOutsideDrawingCode() {
+    const string fonts = """
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public void UseMenuFont() => Font = SystemFonts.MenuFont;
+        public void Caption(object sender, PaintEventArgs e) => e.Graphics.DrawString("x", SystemFonts.CaptionFont, Brushes.Black, 0, 0);
+        public bool Known(string name) => SystemFonts.GetFontByName(name) != null;
+      }
+      """;
+    var result = Convert(fonts, designer: null);
+    var code = result.Files["Sketch.cs"];
+    Run(result.Files);
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.SystemFonts.MenuFont"), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+    });
+  }
+
+  [Test]
   public void Given_APaintHandlerThatBuffersByHand_Then_ItConvertsAndRendersTheBufferOntoTheSurface() {
     const string buffered = """
       using System.Drawing;
