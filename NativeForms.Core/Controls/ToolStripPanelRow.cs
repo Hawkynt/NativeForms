@@ -163,9 +163,17 @@ public class ToolStripPanelRow : Component {
     if (index >= 0)
       _cells.RemoveAt(index);
 
+    // A newcomer goes by the offsets asked for; a strip moving within the row passes a neighbour once it is past the
+    // middle of where that one asked to be, so dragging it into the next strip pushes that one along, then they swap.
     var at = 0;
-    while (at < _cells.Count && _cells[at].Requested < along)
-      ++at;
+    if (index < 0)
+      while (at < _cells.Count && _cells[at].Requested < along)
+        ++at;
+    else {
+      var horizontal = this.Orientation == Orientation.Horizontal;
+      while (at < _cells.Count && _cells[at].Requested + (horizontal ? _cells[at].Placed.Width : _cells[at].Placed.Height) / 2 <= along)
+        ++at;
+    }
 
     _cells.Insert(at, new(strip, along));
     if (index < 0)

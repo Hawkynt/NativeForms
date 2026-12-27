@@ -71,6 +71,12 @@ indexer); a row taken out lets its strips go the same way.
   moves it to the row there; removing it or hiding the last strip of a row gives the room back. Only strips go into
   a panel: adding another control throws `NotSupportedException`.
 - **The grip.** A `ToolStrip` in a panel shows its grip unless `GripStyle` was set; outside one it hides it.
+- **Dragging by the grip.** Over the grip the pointer turns into the move cursor. Dragging it (past a few pixels;
+  `BeginDrag` then, `EndDrag` on release) moves the strip with the pointer: along its row, pushing the next strip
+  along and swapping with it past its middle, and into the row under the pointer, or a new row before or after the
+  others. Released over another panel of the form (within 10 px of it, so an empty panel takes a strip too), the
+  strip joins that panel there and turns with it; released elsewhere it stays where the drag left it. The strip
+  changes panels on release only. A locked panel neither lets its strips go nor takes others.
 - **Painting.** `Renderer.DrawToolStripPanelBackground` paints the background with `ToolStripPanelRenderEventArgs`
   (`Graphics`, `ToolStripPanel`, `Handled`); a renderer that sets `Handled` keeps the panel from painting its own.
   The professional renderer with a colour table of its own fills `ToolStripPanelGradientBegin`→`End`.

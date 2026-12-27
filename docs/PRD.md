@@ -1891,6 +1891,10 @@ strategy (may differ per platform; note exceptions inline).
         `ToolStripContentPanel` raises `Load` once, paints through its `Renderer` (`RenderMode` `System` by
         default) with `DrawToolStripContentPanelBackground`, `ToolStripContentPanelRenderEventArgs.Handled` and
         `InitializeContentPanel` (`ToolStripContainerTests`)
+  - [x] Moving strips by the grip (rafting): the move cursor over the grip; a drag moves the strip along its row
+        (pushing the next one, swapping past its middle), into another row or a new one, and on release into
+        another panel within 10 px of the pointer, which turns it; `BeginDrag`/`EndDrag`; locked panels neither
+        give nor take strips (`ToolStripPanelDragTests`)
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on
