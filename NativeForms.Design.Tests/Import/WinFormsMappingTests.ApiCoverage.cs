@@ -216,6 +216,27 @@ internal sealed partial class WinFormsMappingTests {
     Assert.That(rows.Members.Prepend(rows.Self).Where(r => r.Status == Status.Missing).Select(r => r.Key), Is.Empty);
   }
 
+  [TestCase("System.Drawing.Printing.PrintController")]
+  [TestCase("System.Drawing.Printing.StandardPrintController")]
+  [TestCase("System.Drawing.Printing.PreviewPrintController")]
+  [TestCase("System.Drawing.Printing.PreviewPageInfo")]
+  [TestCase("System.Drawing.Printing.PrintDocument")]
+  [TestCase(Forms + "PrintControllerWithStatusDialog")]
+  public void Given_APrintControllerType_Then_NoneOfItsMembersIsMissing(string type) {
+    // #767: a document prints through a controller: the standard one, a preview, one of the application's own or one with a status window.
+    var rows = Api.Single(t => t.Type == type);
+
+    Assert.That(rows.Members.Prepend(rows.Self).Where(r => r.Status == Status.Missing).Select(r => r.Key), Is.Empty);
+  }
+
+  [Test]
+  public void Given_ThePrintingGroup_Then_NoMemberIsMissing() {
+    // #767 closes: every printing member WinForms code uses has a counterpart or is out of scope with its reason.
+    var missing = Api.SelectMany(t => t.Members.Prepend(t.Self)).Where(r => r.Status == Status.Missing && GroupOf(r).Issue == 767).Select(r => r.Key);
+
+    Assert.That(missing, Is.Empty);
+  }
+
   [TestCase("PageSettings", "SetHdevmode(nint)")]
   [TestCase("PageSettings", "CopyToHdevmode(nint)")]
   [TestCase("PrinterSettings", "GetHdevmode()")]

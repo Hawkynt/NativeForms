@@ -166,7 +166,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     "PrintPageEventHandler" or "PrintEventHandler" or "QueryPageSettingsEventHandler" => $"System.EventHandler<global::{Printing}.{name[..^"Handler".Length]}Args>",
     "PrintDocument" or "PrintPageEventArgs" or "PrintEventArgs" or "QueryPageSettingsEventArgs" or "PageSettings" or "PrinterSettings"
       or "Margins" or "PaperSize" or "PaperKind" or "PrintRange" or "Duplex" or "PrintAction" or "InvalidPrinterException"
-      or "PaperSource" or "PaperSourceKind" or "PrinterResolution" or "PrinterResolutionKind" or "PrinterUnit" or "PrinterUnitConvert" => Printing + "." + name,
+      or "PaperSource" or "PaperSourceKind" or "PrinterResolution" or "PrinterResolutionKind" or "PrinterUnit" or "PrinterUnitConvert"
+      or "PrintController" or "StandardPrintController" or "PreviewPrintController" or "PreviewPageInfo" => Printing + "." + name,
     // PrinterSettings' lists stay nested in it (#767).
     "PaperSizeCollection" or "PaperSourceCollection" or "PrinterResolutionCollection" or "StringCollection" => Printing + ".PrinterSettings." + name,
     _ => null,
