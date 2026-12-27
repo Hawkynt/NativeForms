@@ -129,6 +129,93 @@ internal sealed class ToolStripItemDataBindingsTests {
     });
   }
 
+  private static (ContextMenuStrip Menu, ToolStripMenuItem First, ToolStripMenuItem Second, ToolStripMenuItem Nested) BoundContextMenu(object tools) {
+    var menu = new ContextMenuStrip();
+    ToolStripMenuItem first = new(), second = new(), nested = new();
+    menu.Items.Add(first);
+    menu.Items.Add(second);
+    second.DropDownItems.Add(nested);
+    foreach (var item in new[] { first, second, nested })
+      item.DataBindings.Add("Text", tools, "Caption");
+    return (menu, first, second, nested);
+  }
+
+  [Test]
+  public void Given_AContextMenu_When_TheCurrencyMoves_Then_AllItsItemsFollow() {
+    var tools = Tools();
+    var (menu, first, second, nested) = BoundContextMenu(tools);
+
+    menu.BindingContext![tools].Position = 1;
+
+    Assert.Multiple(() => {
+      Assert.That(first.BindingContext, Is.SameAs(menu.BindingContext));
+      Assert.That(second.BindingContext, Is.SameAs(menu.BindingContext));
+      Assert.That(nested.BindingContext, Is.SameAs(menu.BindingContext));
+      Assert.That(new[] { first.Text, second.Text, nested.Text }, Is.All.EqualTo("Copy"));
+    });
+  }
+
+  [Test]
+  public void Given_AContextMenu_When_ItTakesTheFormsContext_Then_ItsItemsRebindAndAreTold() {
+    var tools = Tools();
+    var (menu, first, _, nested) = BoundContextMenu(tools);
+    var form = new Form();
+    form.BindingContext![tools].Position = 1;
+    var told = 0;
+    menu.BindingContextChanged += (_, _) => ++told;
+    nested.BindingContextChanged += (_, _) => ++told;
+
+    menu.BindingContext = form.BindingContext;
+    menu.BindingContext = form.BindingContext;
+
+    Assert.Multiple(() => {
+      Assert.That(first.Text, Is.EqualTo("Copy"));
+      Assert.That(nested.Text, Is.EqualTo("Copy"));
+      Assert.That(told, Is.EqualTo(2), "the menu and the nested item, once each");
+    });
+  }
+
+  [Test]
+  public void Given_AContextMenu_When_AnItemOnAFormOwnsIt_Then_ItsItemsFollowTheFormUntilItIsLetGo() {
+    var tools = Tools();
+    var (menu, first, _, nested) = BoundContextMenu(tools);
+    var strip = new ToolStrip();
+    var button = new ToolStripDropDownButton();
+    strip.Items.Add(button);
+    var form = new Form();
+    form.Controls.Add(strip);
+    form.BindingContext![tools].Position = 1;
+
+    button.DropDown = menu;
+    Assert.That(new[] { first.Text, nested.Text }, Is.All.EqualTo("Copy"));
+
+    button.DropDown = null!;
+    Assert.Multiple(() => {
+      Assert.That(menu.BindingContext, Is.Not.SameAs(form.BindingContext));
+      Assert.That(first.BindingContext, Is.SameAs(menu.BindingContext));
+      Assert.That(first.Text, Is.EqualTo("Cut"), "a context of the menu's own again, at the first tool");
+    });
+  }
+
+  [Test]
+  public void Given_ADropDownWithItsOwnContext_When_TheStripsChanges_Then_ItsItemsKeepIt() {
+    var tools = Tools();
+    var own = new BindingContext();
+    var item = new ToolStripMenuItem();
+    var edit = new ToolStripMenuItem("Edit");
+    edit.DropDownItems.Add(item);
+    edit.DropDown.BindingContext = own;
+    item.DataBindings.Add("Text", tools, "Caption");
+    var menu = new MenuStrip();
+    menu.Items.Add(edit);
+    var form = new Form { BindingContext = new() };
+    form.BindingContext[tools].Position = 1;
+
+    form.Controls.Add(menu);
+
+    Assert.That((item.BindingContext, item.Text), Is.EqualTo((own, "Cut")));
+  }
+
   [Test]
   public void Removing_the_binding_lets_the_item_go() {
     var tool = new BoundTool { Caption = "Cut" };

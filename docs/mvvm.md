@@ -437,7 +437,7 @@ A strip item is a bindable component too (`IBindableComponent`, as in Windows Fo
 `saveButton.DataBindings.Add("Enabled", document, "IsDirty")`. It binds `Text`, `Enabled`, `Visible`, `Tag`,
 `BackColor`, `ForeColor`, `Image`, `ToolTipText`, `Checked`/`CheckState` (buttons and menu items),
 `SelectedIndex`/`SelectedItem` (`ToolStripComboBox`) and `Value` (`ToolStripProgressBarItem`) by name, and follows
-the `BindingContext` of its strip (a drop-down's items that of the owning item); as in Windows Forms it is never
+the `BindingContext` of its strip (a drop-down's items that of the owning item, a `ContextMenuStrip`'s items one of the menu's own, which can be set to the form's); as in Windows Forms it is never
 validated, so `OnValidation` writes back only through `WriteValue`.
 
 ## Worked example

@@ -136,6 +136,10 @@ Hawkynt.NativeForms.Designer           (the designer app, dotnet tool nativeform
       `CurrencyManager` `ItemChanged`, `ListChanged`, `MetaDataChanged`, `CheckEmpty`, `listposition`, `finalType`;
       `BindingNavigator` `BeginInit`/`EndInit` and `OnRefreshItems()`; every data binding member WinForms code uses
       maps or is out of scope with its reason (`BindingCollectionsTests`, `WinFormsMappingTests`, `WinFormsConversionTests`)
+- [x] The items of a drop-down no item owns share one `BindingContext` (#716): `ToolStripDropDown.BindingContext` and
+      `BindingContextChanged` (so `ContextMenuStrip`'s) — the one set, else the owner item's, else one the drop-down
+      makes on first use; joining or leaving an owner item, or setting one, rebinds the items
+      (`ToolStripItemDataBindingsTests`)
 - [x] `ToolStripItem.DataBindings`, `BindingContext` and `BindingContextChanged` (#626): a strip item is an
       `IBindableComponent`; its common properties bind by name, it follows its strip's context (a drop-down's items
       the owning item's) and rebinds when it moves or the strip's context changes; the state lives in the item's

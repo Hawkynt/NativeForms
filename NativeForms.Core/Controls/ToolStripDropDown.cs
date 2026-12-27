@@ -20,7 +20,7 @@ namespace Hawkynt.NativeForms;
 /// one go is to cancel a close whose reason is <see cref="ToolStripDropDownCloseReason.ItemClicked"/>.
 /// </remarks>
 [DesignerBrowsable(false)]
-public class ToolStripDropDown : Component, IToolStrip {
+public partial class ToolStripDropDown : Component, IToolStrip {
   private MenuDropDown? _engine;
   private IPlatformBackend? _backend;
 
@@ -51,9 +51,18 @@ public class ToolStripDropDown : Component, IToolStrip {
   List<ToolStripManager.MergeRecord>? IToolStrip.MergeHistory { get; set; }
 
   /// <summary>The item whose drop-down this is, or <see langword="null"/> for a free-standing one such
-  /// as a context menu. Setting it only changes what the drop-down opens next to; it does not make it
-  /// that item's <see cref="ToolStripDropDownItem.DropDown"/>.</summary>
-  public ToolStripItem? OwnerItem { get; set; }
+  /// as a context menu. Setting it changes what the drop-down opens next to and whose <see cref="BindingContext"/>
+  /// its items follow; it does not make it that item's <see cref="ToolStripDropDownItem.DropDown"/>.</summary>
+  public ToolStripItem? OwnerItem {
+    get;
+    set {
+      if (ReferenceEquals(field, value))
+        return;
+
+      field = value;
+      this.OnOwnerItemChangedForBindings();
+    }
+  }
 
   /// <summary>Whether the drop-down item it belongs to made it (on first reading its <c>DropDown</c>), rather than code
   /// assigning it. The item disposes a drop-down it made along with itself.</summary>

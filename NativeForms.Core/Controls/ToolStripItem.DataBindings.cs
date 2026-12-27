@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms;
 
 // Simple data binding on strip items (#626): an item is a bindable component, as in Windows Forms. Its bindings and
 // any context of its own live in the item's lazy settings, so an item that never binds pays nothing. Without a
-// context of its own an item uses its strip's — a drop-down's items that of the item owning the drop-down — and
+// context of its own an item uses its strip's — a drop-down's is that of the item owning it, or its own (#716) — and
 // one on no strip makes its own; the bindings follow when the item moves or the strip's context changes.
 public abstract partial class ToolStripItem : IBindableComponent {
   private static readonly object _bindingContextChangedEvent = new();
@@ -33,7 +33,7 @@ public abstract partial class ToolStripItem : IBindableComponent {
 
   /// <summary>
   /// The currencies the item's bindings follow: the one set here, else the hosting strip's (for an item of a
-  /// drop-down, the owning item's); an item on no strip makes its own.
+  /// drop-down, the <see cref="ToolStripDropDown.BindingContext"/>); an item on no strip makes its own.
   /// </summary>
   [DesignerBrowsable(false)]
   public BindingContext? BindingContext {
@@ -43,7 +43,7 @@ public abstract partial class ToolStripItem : IBindableComponent {
 
       var inherited = this.Owner switch {
         Control strip => strip.BindingContext,
-        ToolStripDropDown { OwnerItem: { } owner } => owner.BindingContext,
+        ToolStripDropDown dropDown => dropDown.BindingContext,
         _ => null,
       };
       return inherited ?? (this.OwnBindings.ImplicitBindingContext ??= new());
@@ -95,8 +95,7 @@ public abstract partial class ToolStripItem : IBindableComponent {
 
     this.OnBindingContextChanged(EventArgs.Empty);
     this.Bindings?.DataBindings?.UpdateContext();
-    if (this is ToolStripDropDownItem { HasDropDownItems: true } owner)
-      foreach (var item in owner.DropDownItems)
-        item.NotifyBindingContextChanged(force: false);
+    if (this is ToolStripDropDownItem { HasDropDown: true, DropDown: var dropDown } && ReferenceEquals(dropDown.OwnerItem, this))
+      dropDown.NotifyBindingContextChanged(force: false);
   }
 }

@@ -420,7 +420,7 @@ internal static partial class WinFormsApiCoverage {
   /// <summary>Why a strip member (#761) is out of scope, or <see langword="null"/>.</summary>
   private static string? StripOutOfScope(string type, string member) => (type, member) switch {
     (Forms + "ToolStripDropDown", "AllowTransparency" or "Opacity" or "Region" or "RegionChanged" or "TopLevel" or "TopMost"
-        or "BackgroundImageChanged" or "BackgroundImageLayoutChanged" or "BindingContextChanged" or "ChangeUICues"
+        or "BackgroundImageChanged" or "BackgroundImageLayoutChanged" or "ChangeUICues"
         or "ContextMenuStripChanged" or "DockChanged" or "Enter" or "Leave" or "FontChanged" or "HelpRequested"
         or "ImeModeChanged" or "KeyDown" or "KeyPress" or "KeyUp" or "StyleChanged") => DropDownPopup,
     (Forms + "ToolStrip", "SetItemParent") => "an item's parent is the strip whose `Items` hold it; NativeForms moves an item by adding it to the other strip's `Items`, which takes it out of the old one",
