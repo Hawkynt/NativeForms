@@ -3,6 +3,8 @@ HlsColor.cs converts ControlPaint.HLSColor of dotnet/winforms
 VisualStyles/VisualStyleElement.cs converts the element catalogue of dotnet/winforms
 (https://github.com/dotnet/winforms, src/System.Windows.Forms/System/Windows/Forms/VisualStyles/VisualStyleElement.cs):
 its class names and part and state numbers.
+Parts of ControlPaint.cs (disabled-image matrix, designer adornments, ContrastControlDark) convert ControlPaint
+of the same repository (src/System.Windows.Forms/System/Windows/Forms/Rendering/ControlPaint.cs).
 
 The MIT License (MIT)
 
