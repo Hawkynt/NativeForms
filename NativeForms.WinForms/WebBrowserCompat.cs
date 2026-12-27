@@ -89,6 +89,13 @@ public static class WebBrowserCompat {
 
   extension(WebView view) {
     /// <summary>
+    /// The browser engine's version, as WinForms' <c>WebBrowser.Version</c> — WebView2's, WebKitGTK's or WebKit's
+    /// (<see cref="WebView.EngineVersion"/>) where Windows Forms reported Internet Explorer's; <c>0.0</c> when the
+    /// platform has no engine or does not tell.
+    /// </summary>
+    public Version Version => ParseVersion(WebView.EngineVersion);
+
+    /// <summary>
     /// How far the current document has loaded, as WinForms' <c>WebBrowser.ReadyState</c>: <c>Uninitialized</c>
     /// before the first document, <c>Loading</c> while one loads (<see cref="WebView.IsBusy"/>), <c>Complete</c>
     /// once it has. The engines do not report <c>Loaded</c> and <c>Interactive</c>.
@@ -291,5 +298,25 @@ public static class WebBrowserCompat {
     } catch (UnauthorizedAccessException) {
       return null;
     }
+  }
+
+  /// <summary>The leading numeric parts of an engine version (<c>120.0.2210.91</c>, <c>2.44.1</c>, <c>19618.1.15</c>).</summary>
+  internal static Version ParseVersion(string? text) {
+    Span<int> parts = stackalloc int[4];
+    var count = 0;
+    foreach (var range in (text ?? string.Empty).AsSpan().Split('.')) {
+      if (count == 4 || !int.TryParse((text ?? string.Empty).AsSpan()[range], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var part))
+        break;
+
+      parts[count++] = part;
+    }
+
+    return count switch {
+      0 => new(0, 0),
+      1 => new(parts[0], 0),
+      2 => new(parts[0], parts[1]),
+      3 => new(parts[0], parts[1], parts[2]),
+      _ => new(parts[0], parts[1], parts[2], parts[3]),
+    };
   }
 }

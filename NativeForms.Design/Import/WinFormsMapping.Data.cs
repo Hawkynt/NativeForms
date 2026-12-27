@@ -1078,7 +1078,8 @@ public sealed partial class WinFormsMapping {
     Map("WebBrowser", "WebBrowserBase", "WebView") with {
       Note = "WebView hosts the platform's browser engine instead of Internet Explorer.",
       Properties = [
-        ..Same("AllowNavigation", "IsBusy", "ScrollBarsEnabled"),
+        ..Same("AllowNavigation", "IsBusy", "ScrollBarsEnabled", "StatusText"),
+        SameWith("ObjectForScripting", "A [ComVisible(true)] class is marked [ScriptObject] and partial, so pages reach its public methods through window.external without COM; each call returns a promise to the page."),
         Compat("EncryptionLevel", "Bit128 for an https document, Insecure for any other, Unknown without one."),
         Compat("IsOffline", "Always false: the engines have no offline mode."),
         Compat("ReadyState", "Uninitialized, Loading or Complete; the engines do not report Loaded and Interactive."),
@@ -1089,10 +1090,11 @@ public sealed partial class WinFormsMapping {
         Translate("ScriptErrorsSuppressed", new() { Set = "{target}.ScriptDialogsEnabled = !{value};", Get = "!{target}.ScriptDialogsEnabled" },
           "As in Windows Forms it silences every dialog the page opens (alert, confirm, prompt); script errors themselves never show a dialog in these engines."),
         Convert("Url", WinFormsConversion.Uri),
+        Compat("Version", "The engine's version (WebView2, WebKitGTK or WebKit), not Internet Explorer's."),
         Rename("WebBrowserShortcutsEnabled", "ShortcutsEnabled"),
       ],
       Events = [
-        ..Same("CanGoBackChanged", "CanGoForwardChanged"),
+        ..Same("CanGoBackChanged", "CanGoForwardChanged", "StatusTextChanged"),
         Handler("DocumentCompleted", "WebViewNavigatedEventArgs", "The address is a string; raised for the top-level document only, not for each frame."),
         new("EncryptionLevelChanged", WinFormsMemberKind.Rename, "Navigated", WinFormsConversion.EventArgs,
           "Raised after every top-level navigation, which is when the level can change; read EncryptionLevel.", Args: "WebViewNavigatedEventArgs"),

@@ -2055,6 +2055,14 @@ strategy (may differ per platform; note exceptions inline).
       `OnEncryptionLevelChanged` and `OnFileDownload` run from `Navigated` and `DownloadStarting`
       (`WebViewNavigationStateTests`, `WebViewRequestTests`, `WinFormsWebBrowserTests`, the request scenario on
       WebKitGTK and WebView2)
+- [x] `WebView` script bridge (#544) — `WebMessageReceived` (`window.nativeForms.postMessage` over WebView2's
+      `WebMessageReceived`, a WebKitGTK script message handler and a `WKScriptMessageHandler`), `StatusText` /
+      `StatusTextChanged` (the link under the pointer, `window.status`), `ObjectForScripting` (`window.external`
+      calls answered by promises) with `IScriptObject`, the `[ScriptObject]` source generator and `ScriptValue`,
+      `EngineVersion` (WebView2, WebKitGTK, WebKit.framework); `WebBrowser.Version` from the compatibility package;
+      the importer marks `[ComVisible(true)]` classes `[ScriptObject]` partial; the bridge opens only when used
+      (`WebViewScriptBridgeTests`, `WinFormsWebBrowserTests`, `WinFormsTierTests`, the bridge scenario on WebKitGTK
+      and WebView2)
 - [x] `PropertyGrid` (owner) — category grouping, per-type editors reusing the real pickers, and the
       source-generated `PopulateGrid` of §16; see [controls/propertygrid.md](controls/propertygrid.md)
 
