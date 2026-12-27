@@ -122,6 +122,24 @@ sealed class CapsRenderer : ToolStripProfessionalRenderer {
 strip.Renderer = new CapsRenderer();
 ```
 
+A `ProfessionalColorTable` names the professional look's colours as in WinForms (`ButtonSelectedGradientBegin`,
+`ButtonPressedBorder`, `ToolStripGradientMiddle`, `SeparatorDark`, … 57 of them), each a theme colour by default and
+overridable; `ProfessionalColors` reads the same values statically. A renderer created with a table of its own paints
+buttons, the overflow button, the strip's background, bottom border and grip and the separators from it, gradients
+from `…Begin` over `…Middle` to `…End`; `RoundedEdges` (default on) leaves the border's corners out and
+`UseSystemColors` fills buttons with the solid `…Highlight` colours of the desktop's theme. Without a table the
+renderer keeps the theme look, and `ColorTable` hands out the theme's table.
+
+```csharp
+sealed class Ocean : ProfessionalColorTable {
+  public override Color ButtonSelectedGradientBegin => Color.LightSkyBlue;
+  public override Color ButtonSelectedGradientEnd => Color.DeepSkyBlue;
+  public override Color ButtonSelectedBorder => Color.SteelBlue;
+}
+
+strip.Renderer = new ToolStripProfessionalRenderer(new Ocean()) { RoundedEdges = false };
+```
+
 `ToolStripManager` holds the application-wide `Renderer` (and `RenderMode`, `RendererChanged`) that
 strips in `ManagerRenderMode` use, and merges strips the way an MDI parent merges a child's menu:
 
