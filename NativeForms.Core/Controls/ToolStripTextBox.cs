@@ -1,4 +1,6 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
+using Hawkynt.NativeForms.ComponentModel;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms;
@@ -154,8 +156,14 @@ public class ToolStripTextBox : ToolStripControlHost {
     set => this.TextBox.AutoCompleteSource = value;
   }
 
-  /// <summary>The suggestions of <see cref="AutoCompleteSource.CustomSource"/>.</summary>
-  public AutoCompleteStringCollection AutoCompleteCustomSource => this.TextBox.AutoCompleteCustomSource;
+  /// <summary>The suggestions of <see cref="AutoCompleteSource.CustomSource"/>; see <see cref="TextBox.AutoCompleteCustomSource"/>
+  /// (assigning shares the collection with the box, <see langword="null"/> leaves an empty one).</summary>
+  [AllowNull]
+  [DesignerBrowsable(false)]
+  public AutoCompleteStringCollection AutoCompleteCustomSource {
+    get => this.TextBox.AutoCompleteCustomSource;
+    set => this.TextBox.AutoCompleteCustomSource = value!;
+  }
 
   /// <summary>Raised after <see cref="AcceptsTab"/> changed.</summary>
   public event EventHandler? AcceptsTabChanged {

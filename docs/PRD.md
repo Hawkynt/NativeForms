@@ -1675,6 +1675,8 @@ strategy (may differ per platform; note exceptions inline).
           `GetFirstCharIndexFromLine`/`GetFirstCharIndexOfCurrentLine`/`GetPositionFromCharIndex`/
           `GetCharIndexFromPosition`/`GetCharFromPosition` forward to the hosted `TextBox`
           (`ToolStripTextBoxCharQueryTests`)
+    - [x] `ToolStripTextBox.AutoCompleteCustomSource` is assignable (#766), as on `TextBox` and
+          `ToolStripComboBox`: the hosted box shares the collection, `null` leaves an empty one (`ToolStripHostedItemTests`)
 - [x] `StatusStrip` — `ToolStripStatusLabel` (incl. `Spring`; `&` shown as typed, `ToolStripItem.UseMnemonic`), embedded progress item (shared
       renderer), size grip, hosted controls via `ToolStripControlHost` (`HostWidth` slot, inset 2 px,
       pushed right by springs, hidden with their item) (#105); hosts are placed by the layout pass, before
