@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms`
 
-[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Appearance`](#appearance) · [`Application`](#application) · [`ApplicationContext`](#applicationcontext) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`ArrowDirection`](#arrowdirection) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoCompleteSource`](#autocompletesource) · [`AutoCompleteStringCollection`](#autocompletestringcollection) · [`AutoScaleMode`](#autoscalemode) · [`AutoSizeMode`](#autosizemode) · [`AutoValidate`](#autovalidate) · [`AutomationLiveSetting`](#automationlivesetting) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BindableMember`](#bindablemember) · [`Binding`](#binding) · [`BindingCompleteContext`](#bindingcompletecontext) · [`BindingCompleteEventArgs`](#bindingcompleteeventargs) · [`BindingCompleteState`](#bindingcompletestate) · [`BindingContext`](#bindingcontext) · [`BindingManagerBase`](#bindingmanagerbase) · [`BindingManagerDataErrorEventArgs`](#bindingmanagerdataerroreventargs) · [`BindingMemberInfo`](#bindingmemberinfo) · [`BindingNavigator`](#bindingnavigator) · [`BindingSource`](#bindingsource) · [`BindingsCollection`](#bindingscollection) · [`Border3DStyle`](#border3dstyle) · [`BorderStyle`](#borderstyle) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`ButtonBase`](#buttonbase) · [`CacheVirtualItemsEventArgs`](#cachevirtualitemseventargs) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`CheckedListBoxItemsExtensions`](#checkedlistboxitemsextensions) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDepth`](#colordepth) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnHeaderCollectionExtensions`](#columnheadercollectionextensions) · [`ColumnHeaderStyle`](#columnheaderstyle) · [`ColumnReorderedEventArgs`](#columnreorderedeventargs) · [`ColumnStyle`](#columnstyle) · [`ColumnWidthChangedEventArgs`](#columnwidthchangedeventargs) · [`ColumnWidthChangingEventArgs`](#columnwidthchangingeventargs) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContentsResizedEventArgs`](#contentsresizedeventargs) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlBindingsCollection`](#controlbindingscollection) · [`ControlCollection`](#controlcollection) · [`ControlEventArgs`](#controleventargs) · [`ControlUpdateMode`](#controlupdatemode) · [`ConvertEventArgs`](#converteventargs) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`CurrencyManager`](#currencymanager) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataFormats`](#dataformats) · [`DataGridView`](#datagridview) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeColumnModeEventArgs`](#datagridviewautosizecolumnmodeeventargs) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewBindingCompleteEventArgs`](#datagridviewbindingcompleteeventargs) · [`DataGridViewCell`](#datagridviewcell) · [`DataGridViewCellBorderStyle`](#datagridviewcellborderstyle) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellCollection`](#datagridviewcellcollection) · [`DataGridViewCellContextMenuStripNeededEventArgs`](#datagridviewcellcontextmenustripneededeventargs) · [`DataGridViewCellErrorTextNeededEventArgs`](#datagridviewcellerrortextneededeventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellFormattingEventArgs`](#datagridviewcellformattingeventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellPaintingEventArgs`](#datagridviewcellpaintingeventargs) · [`DataGridViewCellParsingEventArgs`](#datagridviewcellparsingeventargs) · [`DataGridViewCellStateChangedEventArgs`](#datagridviewcellstatechangedeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellToolTipTextNeededEventArgs`](#datagridviewcelltooltiptextneededeventargs) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewCellValueEventArgs`](#datagridviewcellvalueeventargs) · [`DataGridViewClipboardCopyMode`](#datagridviewclipboardcopymode) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnCollection`](#datagridviewcolumncollection) · [`DataGridViewColumnCollection.Enumerator`](#datagridviewcolumncollectionenumerator) · [`DataGridViewColumnDividerDoubleClickEventArgs`](#datagridviewcolumndividerdoubleclickeventargs) · [`DataGridViewColumnEventArgs`](#datagridviewcolumneventargs) · [`DataGridViewColumnHeaderCell`](#datagridviewcolumnheadercell) · [`DataGridViewColumnHeadersHeightSizeMode`](#datagridviewcolumnheadersheightsizemode) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewColumnStateChangedEventArgs`](#datagridviewcolumnstatechangedeventargs) · [`DataGridViewComboBoxDisplayStyle`](#datagridviewcomboboxdisplaystyle) · [`DataGridViewDataErrorContexts`](#datagridviewdataerrorcontexts) · [`DataGridViewDataErrorEventArgs`](#datagridviewdataerroreventargs) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewEditingControlShowingEventArgs`](#datagridvieweditingcontrolshowingeventargs) · [`DataGridViewElementStates`](#datagridviewelementstates) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewHeaderBorderStyle`](#datagridviewheaderborderstyle) · [`DataGridViewImageCellLayout`](#datagridviewimagecelllayout) · [`DataGridViewPaintParts`](#datagridviewpaintparts) · [`DataGridViewRow`](#datagridviewrow) · [`DataGridViewRowCancelEventArgs`](#datagridviewrowcanceleventargs) · [`DataGridViewRowCollection`](#datagridviewrowcollection) · [`DataGridViewRowContextMenuStripNeededEventArgs`](#datagridviewrowcontextmenustripneededeventargs) · [`DataGridViewRowDividerDoubleClickEventArgs`](#datagridviewrowdividerdoubleclickeventargs) · [`DataGridViewRowErrorTextNeededEventArgs`](#datagridviewrowerrortextneededeventargs) · [`DataGridViewRowEventArgs`](#datagridviewroweventargs) · [`DataGridViewRowHeaderCell`](#datagridviewrowheadercell) · [`DataGridViewRowHeadersWidthSizeMode`](#datagridviewrowheaderswidthsizemode) · [`DataGridViewRowHeightInfoNeededEventArgs`](#datagridviewrowheightinfoneededeventargs) · [`DataGridViewRowHeightInfoPushedEventArgs`](#datagridviewrowheightinfopushedeventargs) · [`DataGridViewRowPostPaintEventArgs`](#datagridviewrowpostpainteventargs) · [`DataGridViewRowPrePaintEventArgs`](#datagridviewrowprepainteventargs) · [`DataGridViewRowStateChangedEventArgs`](#datagridviewrowstatechangedeventargs) · [`DataGridViewRowTemplate`](#datagridviewrowtemplate) · [`DataGridViewRowsAddedEventArgs`](#datagridviewrowsaddedeventargs) · [`DataGridViewRowsRemovedEventArgs`](#datagridviewrowsremovedeventargs) · [`DataGridViewSelectedCellCollection`](#datagridviewselectedcellcollection) · [`DataGridViewSelectedColumnCollection`](#datagridviewselectedcolumncollection) · [`DataGridViewSelectedRowCollection`](#datagridviewselectedrowcollection) · [`DataGridViewSelectionMode`](#datagridviewselectionmode) · [`DataGridViewSortCompareEventArgs`](#datagridviewsortcompareeventargs) · [`DataGridViewTextBoxEditingControl`](#datagridviewtextboxeditingcontrol) · [`DataGridViewTriState`](#datagridviewtristate) · [`DataObject`](#dataobject) · [`DataSourceUpdateMode`](#datasourceupdatemode) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPaddingEdges`](#dockpaddingedges) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DpiChangedEventArgs`](#dpichangedeventargs) · [`DragAction`](#dragaction) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawItemEventArgs`](#drawitemeventargs) · [`DrawItemState`](#drawitemstate) · [`DrawListViewColumnHeaderEventArgs`](#drawlistviewcolumnheadereventargs) · [`DrawListViewItemEventArgs`](#drawlistviewitemeventargs) · [`DrawListViewSubItemEventArgs`](#drawlistviewsubitemeventargs) · [`DrawMode`](#drawmode) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosedEventArgs`](#formclosedeventargs) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormCollection`](#formcollection) · [`FormCornerPreference`](#formcornerpreference) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GetChildAtPointSkip`](#getchildatpointskip) · [`GiveFeedbackEventArgs`](#givefeedbackeventargs) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`HScrollProperties`](#hscrollproperties) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableComponent`](#ibindablecomponent) · [`IBindableItem`](#ibindableitem) · [`IBindableMembers`](#ibindablemembers) · [`IDataGridViewEditingControl`](#idatagridvieweditingcontrol) · [`IDataObject`](#idataobject) · [`IGraphLayout`](#igraphlayout) · [`IGridEditable`](#igrideditable) · [`IMessageFilter`](#imessagefilter) · [`IToolStrip`](#itoolstrip) · [`IWin32Window`](#iwin32window) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageLayout`](#imagelayout) · [`ImageList`](#imagelist) · [`ImageList.ImageCollection`](#imagelistimagecollection) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`InputLanguage`](#inputlanguage) · [`InputLanguageChangedEventArgs`](#inputlanguagechangedeventargs) · [`InputLanguageChangingEventArgs`](#inputlanguagechangingeventargs) · [`InsertKeyMode`](#insertkeymode) · [`ItemActivation`](#itemactivation) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`KeyStroke`](#keystroke) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LayoutEventArgs`](#layouteventargs) · [`LeftRightAlignment`](#leftrightalignment) · [`LinkArea`](#linkarea) · [`LinkBehavior`](#linkbehavior) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkLabel.Link`](#linklabellink) · [`LinkLabel.LinkCollection`](#linklabellinkcollection) · [`LinkLabelLinkClickedEventArgs`](#linklabellinkclickedeventargs) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListControl`](#listcontrol) · [`ListControlConvertEventArgs`](#listcontrolconverteventargs) · [`ListView`](#listview) · [`ListViewAlignment`](#listviewalignment) · [`ListViewGroup`](#listviewgroup) · [`ListViewGroupCollapsedState`](#listviewgroupcollapsedstate) · [`ListViewGroupEventArgs`](#listviewgroupeventargs) · [`ListViewItem`](#listviewitem) · [`ListViewItemMouseHoverEventArgs`](#listviewitemmousehovereventargs) · [`ListViewItemSelectionChangedEventArgs`](#listviewitemselectionchangedeventargs) · [`ListViewItemStates`](#listviewitemstates) · [`ListViewView`](#listviewview) · [`ListViewVirtualItemsSelectionRangeChangedEventArgs`](#listviewvirtualitemsselectionrangechangedeventargs) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskFormat`](#maskformat) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MdiClient`](#mdiclient) · [`MdiLayout`](#mdilayout) · [`MeasureItemEventArgs`](#measureitemeventargs) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MergeAction`](#mergeaction) · [`Message`](#message) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxDefaultButton`](#messageboxdefaultbutton) · [`MessageBoxIcon`](#messageboxicon) · [`MessageBoxOptions`](#messageboxoptions) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`NumericUpDownAcceleration`](#numericupdownacceleration) · [`NumericUpDownAccelerationCollection`](#numericupdownaccelerationcollection) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PageSetupDialog`](#pagesetupdialog) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`PrintDialog`](#printdialog) · [`PrintPreviewControl`](#printpreviewcontrol) · [`PrintPreviewDialog`](#printpreviewdialog) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridCommand`](#propertygridcommand) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyManager`](#propertymanager) · [`PropertySort`](#propertysort) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QueryAccessibilityHelpEventArgs`](#queryaccessibilityhelpeventargs) · [`QueryContinueDragEventArgs`](#querycontinuedrageventargs) · [`QuestionEventArgs`](#questioneventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RichTextBoxScrollBars`](#richtextboxscrollbars) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`Screen`](#screen) · [`ScreenCaptureMode`](#screencapturemode) · [`ScreenInfo`](#screeninfo) · [`ScrollBar`](#scrollbar) · [`ScrollBars`](#scrollbars) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`ScrollOrientation`](#scrollorientation) · [`ScrollProperties`](#scrollproperties) · [`SearchBox`](#searchbox) · [`SearchDirectionHint`](#searchdirectionhint) · [`SearchForVirtualItemEventArgs`](#searchforvirtualitemeventargs) · [`SegmentedControl`](#segmentedcontrol) · [`SelectedRowChangedEventArgs`](#selectedrowchangedeventargs) · [`SelectionMode`](#selectionmode) · [`SelectionRange`](#selectionrange) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SendKeys`](#sendkeys) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeGripStyle`](#sizegripstyle) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`Splitter`](#splitter) · [`SplitterCancelEventArgs`](#splittercanceleventargs) · [`SplitterEventArgs`](#splittereventargs) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`SystemMetric`](#systemmetric) · [`TabAlignment`](#tabalignment) · [`TabAppearance`](#tabappearance) · [`TabControl`](#tabcontrol) · [`TabControlAction`](#tabcontrolaction) · [`TabControlCancelEventArgs`](#tabcontrolcanceleventargs) · [`TabControlEventArgs`](#tabcontroleventargs) · [`TabDrawMode`](#tabdrawmode) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TabSizeMode`](#tabsizemode) · [`TableLayoutCellPaintEventArgs`](#tablelayoutcellpainteventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutPanelGrowStyle`](#tablelayoutpanelgrowstyle) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TaskDialog`](#taskdialog) · [`TaskDialogButton`](#taskdialogbutton) · [`TaskDialogButtonCollection`](#taskdialogbuttoncollection) · [`TaskDialogCommandLinkButton`](#taskdialogcommandlinkbutton) · [`TaskDialogControl`](#taskdialogcontrol) · [`TaskDialogExpander`](#taskdialogexpander) · [`TaskDialogExpanderPosition`](#taskdialogexpanderposition) · [`TaskDialogFootnote`](#taskdialogfootnote) · [`TaskDialogIcon`](#taskdialogicon) · [`TaskDialogLinkClickedEventArgs`](#taskdialoglinkclickedeventargs) · [`TaskDialogPage`](#taskdialogpage) · [`TaskDialogProgressBar`](#taskdialogprogressbar) · [`TaskDialogProgressBarState`](#taskdialogprogressbarstate) · [`TaskDialogRadioButton`](#taskdialogradiobutton) · [`TaskDialogRadioButtonCollection`](#taskdialogradiobuttoncollection) · [`TaskDialogStartupLocation`](#taskdialogstartuplocation) · [`TaskDialogVerificationCheckBox`](#taskdialogverificationcheckbox) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`ThreadExceptionDialog`](#threadexceptiondialog) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripArrowRenderEventArgs`](#toolstriparrowrendereventargs) · [`ToolStripBase`](#toolstripbase) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDown`](#toolstripdropdown) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownCloseReason`](#toolstripdropdownclosereason) · [`ToolStripDropDownClosedEventArgs`](#toolstripdropdownclosedeventargs) · [`ToolStripDropDownClosingEventArgs`](#toolstripdropdownclosingeventargs) · [`ToolStripDropDownDirection`](#toolstripdropdowndirection) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripDropDownMenu`](#toolstripdropdownmenu) · [`ToolStripGripDisplayStyle`](#toolstripgripdisplaystyle) · [`ToolStripGripRenderEventArgs`](#toolstripgriprendereventargs) · [`ToolStripGripStyle`](#toolstripgripstyle) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemAlignment`](#toolstripitemalignment) · [`ToolStripItemClickedEventArgs`](#toolstripitemclickedeventargs) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripItemDisplayStyle`](#toolstripitemdisplaystyle) · [`ToolStripItemEventArgs`](#toolstripitemeventargs) · [`ToolStripItemImageRenderEventArgs`](#toolstripitemimagerendereventargs) · [`ToolStripItemImageScaling`](#toolstripitemimagescaling) · [`ToolStripItemOverflow`](#toolstripitemoverflow) · [`ToolStripItemPlacement`](#toolstripitemplacement) · [`ToolStripItemRenderEventArgs`](#toolstripitemrendereventargs) · [`ToolStripItemTextRenderEventArgs`](#toolstripitemtextrendereventargs) · [`ToolStripLabel`](#toolstriplabel) · [`ToolStripLayoutStyle`](#toolstriplayoutstyle) · [`ToolStripManager`](#toolstripmanager) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProfessionalRenderer`](#toolstripprofessionalrenderer) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripRenderEventArgs`](#toolstriprendereventargs) · [`ToolStripRenderMode`](#toolstriprendermode) · [`ToolStripRenderer`](#toolstriprenderer) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSeparatorRenderEventArgs`](#toolstripseparatorrendereventargs) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripStatusLabelBorderSides`](#toolstripstatuslabelbordersides) · [`ToolStripSystemRenderer`](#toolstripsystemrenderer) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolStripTextDirection`](#toolstriptextdirection) · [`ToolTip`](#tooltip) · [`ToolTipIcon`](#tooltipicon) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`TypeValidationEventArgs`](#typevalidationeventargs) · [`UICues`](#uicues) · [`UICuesEventArgs`](#uicueseventargs) · [`UnhandledExceptionMode`](#unhandledexceptionmode) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VScrollProperties`](#vscrollproperties) · [`ValidationConstraints`](#validationconstraints) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewDownloadStartingEventArgs`](#webviewdownloadstartingeventargs) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewNewWindowEventArgs`](#webviewnewwindoweventargs) · [`WebViewProgressChangedEventArgs`](#webviewprogresschangedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
+[`AccessibleEvent`](#accessibleevent) · [`AccessibleObject`](#accessibleobject) · [`AccessibleRole`](#accessiblerole) · [`AccessibleStates`](#accessiblestates) · [`Accordion`](#accordion) · [`AccordionExpandMode`](#accordionexpandmode) · [`AccordionPane`](#accordionpane) · [`AccordionPaneCancelEventArgs`](#accordionpanecanceleventargs) · [`AccordionPaneCollection`](#accordionpanecollection) · [`AccordionPaneEventArgs`](#accordionpaneeventargs) · [`AnchorStyles`](#anchorstyles) · [`Appearance`](#appearance) · [`Application`](#application) · [`ApplicationContext`](#applicationcontext) · [`ApplicationMenu`](#applicationmenu) · [`Appointment`](#appointment) · [`AppointmentEventArgs`](#appointmenteventargs) · [`AppointmentMoveEventArgs`](#appointmentmoveeventargs) · [`ArrowDirection`](#arrowdirection) · [`AttachedProperty<T>`](#attachedpropertyt) · [`AutoCompleteMode`](#autocompletemode) · [`AutoCompleteSource`](#autocompletesource) · [`AutoCompleteStringCollection`](#autocompletestringcollection) · [`AutoScaleMode`](#autoscalemode) · [`AutoSizeMode`](#autosizemode) · [`AutoValidate`](#autovalidate) · [`AutomationLiveSetting`](#automationlivesetting) · [`Backstage`](#backstage) · [`BackstageCommand`](#backstagecommand) · [`BackstageItem`](#backstageitem) · [`BackstageItemCollection`](#backstageitemcollection) · [`BackstagePage`](#backstagepage) · [`BackstagePageEventArgs`](#backstagepageeventargs) · [`BindableAttribute`](#bindableattribute) · [`BindableMember`](#bindablemember) · [`Binding`](#binding) · [`BindingCompleteContext`](#bindingcompletecontext) · [`BindingCompleteEventArgs`](#bindingcompleteeventargs) · [`BindingCompleteState`](#bindingcompletestate) · [`BindingContext`](#bindingcontext) · [`BindingManagerBase`](#bindingmanagerbase) · [`BindingManagerDataErrorEventArgs`](#bindingmanagerdataerroreventargs) · [`BindingMemberInfo`](#bindingmemberinfo) · [`BindingNavigator`](#bindingnavigator) · [`BindingSource`](#bindingsource) · [`BindingsCollection`](#bindingscollection) · [`Border3DStyle`](#border3dstyle) · [`BorderStyle`](#borderstyle) · [`BoundsSpecified`](#boundsspecified) · [`Breadcrumb`](#breadcrumb) · [`BreadcrumbItem`](#breadcrumbitem) · [`BreadcrumbItemCollection`](#breadcrumbitemcollection) · [`BreadcrumbItemEventArgs`](#breadcrumbitemeventargs) · [`BreadcrumbPathEventArgs`](#breadcrumbpatheventargs) · [`Breakpoint`](#breakpoint) · [`BreakpointChangedEventArgs`](#breakpointchangedeventargs) · [`BreakpointCollection`](#breakpointcollection) · [`BreakpointOrientation`](#breakpointorientation) · [`Button`](#button) · [`ButtonBase`](#buttonbase) · [`CacheVirtualItemsEventArgs`](#cachevirtualitemseventargs) · [`CalendarView`](#calendarview) · [`CalendarViewMode`](#calendarviewmode) · [`CaretSelection`](#caretselection) · [`CharacterCasing`](#charactercasing) · [`CheckBox`](#checkbox) · [`CheckState`](#checkstate) · [`CheckedListBox`](#checkedlistbox) · [`CheckedListBox.CheckedIndexCollection`](#checkedlistboxcheckedindexcollection) · [`CheckedListBox.CheckedItemCollection`](#checkedlistboxcheckeditemcollection) · [`CheckedListBoxItemsExtensions`](#checkedlistboxitemsextensions) · [`Clipboard`](#clipboard) · [`ClockFace`](#clockface) · [`ClockFacePrecision`](#clockfaceprecision) · [`ClockFaceStage`](#clockfacestage) · [`CloseReason`](#closereason) · [`CodeAction`](#codeaction) · [`CodeActionKind`](#codeactionkind) · [`CodeActionsRequest`](#codeactionsrequest) · [`CodeCompletionChange`](#codecompletionchange) · [`CodeCompletionCommitRequest`](#codecompletioncommitrequest) · [`CodeCompletionItem`](#codecompletionitem) · [`CodeCompletionKind`](#codecompletionkind) · [`CodeFoldingStrategy`](#codefoldingstrategy) · [`CodeHoverEventArgs`](#codehovereventargs) · [`CodeSearchMatch`](#codesearchmatch) · [`CodeSearchOptions`](#codesearchoptions) · [`CodeSearchResult`](#codesearchresult) · [`CodeSignature`](#codesignature) · [`CodeSignatureParameter`](#codesignatureparameter) · [`CodeTextBox`](#codetextbox) · [`CodeToken`](#codetoken) · [`CodeTokenKind`](#codetokenkind) · [`ColorDepth`](#colordepth) · [`ColorDialog`](#colordialog) · [`ColorPicker`](#colorpicker) · [`ColumnClickEventArgs`](#columnclickeventargs) · [`ColumnHeader`](#columnheader) · [`ColumnHeaderAutoResizeStyle`](#columnheaderautoresizestyle) · [`ColumnHeaderCollectionExtensions`](#columnheadercollectionextensions) · [`ColumnHeaderStyle`](#columnheaderstyle) · [`ColumnReorderedEventArgs`](#columnreorderedeventargs) · [`ColumnStyle`](#columnstyle) · [`ColumnWidthChangedEventArgs`](#columnwidthchangedeventargs) · [`ColumnWidthChangingEventArgs`](#columnwidthchangingeventargs) · [`ComboBox`](#combobox) · [`ComboBoxStyle`](#comboboxstyle) · [`CommonDialog`](#commondialog) · [`CompletionRequest`](#completionrequest) · [`CompletionResult`](#completionresult) · [`CompletionTriggerKind`](#completiontriggerkind) · [`ContentsResizedEventArgs`](#contentsresizedeventargs) · [`ContextMenuStrip`](#contextmenustrip) · [`Control`](#control) · [`ControlAccessibleObject`](#controlaccessibleobject) · [`ControlBindingsCollection`](#controlbindingscollection) · [`ControlCollection`](#controlcollection) · [`ControlEventArgs`](#controleventargs) · [`ControlUpdateMode`](#controlupdatemode) · [`ConvertEventArgs`](#converteventargs) · [`CultureEntry`](#cultureentry) · [`CulturePicker`](#culturepicker) · [`CurrencyManager`](#currencymanager) · [`Cursor`](#cursor) · [`CursorKind`](#cursorkind) · [`Cursors`](#cursors) · [`DataFormats`](#dataformats) · [`DataGridView`](#datagridview) · [`DataGridView.HitTestInfo`](#datagridviewhittestinfo) · [`DataGridViewAutoSizeColumnMode`](#datagridviewautosizecolumnmode) · [`DataGridViewAutoSizeColumnModeEventArgs`](#datagridviewautosizecolumnmodeeventargs) · [`DataGridViewAutoSizeRowMode`](#datagridviewautosizerowmode) · [`DataGridViewAutoSizeRowsMode`](#datagridviewautosizerowsmode) · [`DataGridViewBindingCompleteEventArgs`](#datagridviewbindingcompleteeventargs) · [`DataGridViewButtonCell`](#datagridviewbuttoncell) · [`DataGridViewCell`](#datagridviewcell) · [`DataGridViewCellBorderStyle`](#datagridviewcellborderstyle) · [`DataGridViewCellCancelEventArgs`](#datagridviewcellcanceleventargs) · [`DataGridViewCellCollection`](#datagridviewcellcollection) · [`DataGridViewCellContextMenuStripNeededEventArgs`](#datagridviewcellcontextmenustripneededeventargs) · [`DataGridViewCellErrorTextNeededEventArgs`](#datagridviewcellerrortextneededeventargs) · [`DataGridViewCellEventArgs`](#datagridviewcelleventargs) · [`DataGridViewCellFormattingEventArgs`](#datagridviewcellformattingeventargs) · [`DataGridViewCellMouseEventArgs`](#datagridviewcellmouseeventargs) · [`DataGridViewCellPaintingEventArgs`](#datagridviewcellpaintingeventargs) · [`DataGridViewCellParsingEventArgs`](#datagridviewcellparsingeventargs) · [`DataGridViewCellStateChangedEventArgs`](#datagridviewcellstatechangedeventargs) · [`DataGridViewCellStyle`](#datagridviewcellstyle) · [`DataGridViewCellToolTipTextNeededEventArgs`](#datagridviewcelltooltiptextneededeventargs) · [`DataGridViewCellValidatingEventArgs`](#datagridviewcellvalidatingeventargs) · [`DataGridViewCellValueEventArgs`](#datagridviewcellvalueeventargs) · [`DataGridViewCheckBoxCell`](#datagridviewcheckboxcell) · [`DataGridViewClipboardCopyMode`](#datagridviewclipboardcopymode) · [`DataGridViewColumn`](#datagridviewcolumn) · [`DataGridViewColumnCollection`](#datagridviewcolumncollection) · [`DataGridViewColumnCollection.Enumerator`](#datagridviewcolumncollectionenumerator) · [`DataGridViewColumnDividerDoubleClickEventArgs`](#datagridviewcolumndividerdoubleclickeventargs) · [`DataGridViewColumnEventArgs`](#datagridviewcolumneventargs) · [`DataGridViewColumnHeaderCell`](#datagridviewcolumnheadercell) · [`DataGridViewColumnHeadersHeightSizeMode`](#datagridviewcolumnheadersheightsizemode) · [`DataGridViewColumnKind`](#datagridviewcolumnkind) · [`DataGridViewColumnSortMode`](#datagridviewcolumnsortmode) · [`DataGridViewColumnStateChangedEventArgs`](#datagridviewcolumnstatechangedeventargs) · [`DataGridViewComboBoxCell`](#datagridviewcomboboxcell) · [`DataGridViewComboBoxDisplayStyle`](#datagridviewcomboboxdisplaystyle) · [`DataGridViewComboBoxEditingControl`](#datagridviewcomboboxeditingcontrol) · [`DataGridViewDataErrorContexts`](#datagridviewdataerrorcontexts) · [`DataGridViewDataErrorEventArgs`](#datagridviewdataerroreventargs) · [`DataGridViewEditMode`](#datagridvieweditmode) · [`DataGridViewEditingControlShowingEventArgs`](#datagridvieweditingcontrolshowingeventargs) · [`DataGridViewElementStates`](#datagridviewelementstates) · [`DataGridViewFilterButtonClickEventArgs`](#datagridviewfilterbuttonclickeventargs) · [`DataGridViewHeaderBorderStyle`](#datagridviewheaderborderstyle) · [`DataGridViewHitTestType`](#datagridviewhittesttype) · [`DataGridViewImageCell`](#datagridviewimagecell) · [`DataGridViewImageCellLayout`](#datagridviewimagecelllayout) · [`DataGridViewLinkCell`](#datagridviewlinkcell) · [`DataGridViewPaintParts`](#datagridviewpaintparts) · [`DataGridViewRow`](#datagridviewrow) · [`DataGridViewRowCancelEventArgs`](#datagridviewrowcanceleventargs) · [`DataGridViewRowCollection`](#datagridviewrowcollection) · [`DataGridViewRowContextMenuStripNeededEventArgs`](#datagridviewrowcontextmenustripneededeventargs) · [`DataGridViewRowDividerDoubleClickEventArgs`](#datagridviewrowdividerdoubleclickeventargs) · [`DataGridViewRowErrorTextNeededEventArgs`](#datagridviewrowerrortextneededeventargs) · [`DataGridViewRowEventArgs`](#datagridviewroweventargs) · [`DataGridViewRowHeaderCell`](#datagridviewrowheadercell) · [`DataGridViewRowHeadersWidthSizeMode`](#datagridviewrowheaderswidthsizemode) · [`DataGridViewRowHeightInfoNeededEventArgs`](#datagridviewrowheightinfoneededeventargs) · [`DataGridViewRowHeightInfoPushedEventArgs`](#datagridviewrowheightinfopushedeventargs) · [`DataGridViewRowPostPaintEventArgs`](#datagridviewrowpostpainteventargs) · [`DataGridViewRowPrePaintEventArgs`](#datagridviewrowprepainteventargs) · [`DataGridViewRowStateChangedEventArgs`](#datagridviewrowstatechangedeventargs) · [`DataGridViewRowTemplate`](#datagridviewrowtemplate) · [`DataGridViewRowsAddedEventArgs`](#datagridviewrowsaddedeventargs) · [`DataGridViewRowsRemovedEventArgs`](#datagridviewrowsremovedeventargs) · [`DataGridViewSelectedCellCollection`](#datagridviewselectedcellcollection) · [`DataGridViewSelectedColumnCollection`](#datagridviewselectedcolumncollection) · [`DataGridViewSelectedRowCollection`](#datagridviewselectedrowcollection) · [`DataGridViewSelectionMode`](#datagridviewselectionmode) · [`DataGridViewSortCompareEventArgs`](#datagridviewsortcompareeventargs) · [`DataGridViewTextBoxCell`](#datagridviewtextboxcell) · [`DataGridViewTextBoxEditingControl`](#datagridviewtextboxeditingcontrol) · [`DataGridViewTriState`](#datagridviewtristate) · [`DataObject`](#dataobject) · [`DataSourceUpdateMode`](#datasourceupdatemode) · [`DateRangeEventArgs`](#daterangeeventargs) · [`DateTimePicker`](#datetimepicker) · [`DateTimePickerFormat`](#datetimepickerformat) · [`DialogResult`](#dialogresult) · [`DockContent`](#dockcontent) · [`DockContentClosingEventArgs`](#dockcontentclosingeventargs) · [`DockContentEventArgs`](#dockcontenteventargs) · [`DockEdge`](#dockedge) · [`DockGuide`](#dockguide) · [`DockPaddingEdges`](#dockpaddingedges) · [`DockPanel`](#dockpanel) · [`DockState`](#dockstate) · [`DockStyle`](#dockstyle) · [`DomainUpDown`](#domainupdown) · [`DpiChangedEventArgs`](#dpichangedeventargs) · [`DragAction`](#dragaction) · [`DragDropEffects`](#dragdropeffects) · [`DragEventArgs`](#drageventargs) · [`DrawItemEventArgs`](#drawitemeventargs) · [`DrawItemState`](#drawitemstate) · [`DrawListViewColumnHeaderEventArgs`](#drawlistviewcolumnheadereventargs) · [`DrawListViewItemEventArgs`](#drawlistviewitemeventargs) · [`DrawListViewSubItemEventArgs`](#drawlistviewsubitemeventargs) · [`DrawMode`](#drawmode) · [`DrawToolTipEventArgs`](#drawtooltipeventargs) · [`DrawTreeNodeEventArgs`](#drawtreenodeeventargs) · [`DropDownButton`](#dropdownbutton) · [`DropDownButtonBase`](#dropdownbuttonbase) · [`ErrorBlinkStyle`](#errorblinkstyle) · [`ErrorIconAlignment`](#erroriconalignment) · [`ErrorProvider`](#errorprovider) · [`Expander`](#expander) · [`FileDialog`](#filedialog) · [`FilePicker`](#filepicker) · [`FilePickerMode`](#filepickermode) · [`FixedPanel`](#fixedpanel) · [`FlatStyle`](#flatstyle) · [`FlowDirection`](#flowdirection) · [`FlowLayoutPanel`](#flowlayoutpanel) · [`FolderBrowserDialog`](#folderbrowserdialog) · [`FolderPicker`](#folderpicker) · [`FoldingRange`](#foldingrange) · [`FoldingRangesRequest`](#foldingrangesrequest) · [`FoldingSection`](#foldingsection) · [`FontDialog`](#fontdialog) · [`Form`](#form) · [`FormBorderStyle`](#formborderstyle) · [`FormClosedEventArgs`](#formclosedeventargs) · [`FormClosingEventArgs`](#formclosingeventargs) · [`FormCollection`](#formcollection) · [`FormCornerPreference`](#formcornerpreference) · [`FormStartPosition`](#formstartposition) · [`FormWindowState`](#formwindowstate) · [`GetChildAtPointSkip`](#getchildatpointskip) · [`GiveFeedbackEventArgs`](#givefeedbackeventargs) · [`GraphArrowheads`](#grapharrowheads) · [`GraphEdge`](#graphedge) · [`GraphEdgeCollection`](#graphedgecollection) · [`GraphEdgeCreatingEventArgs`](#graphedgecreatingeventargs) · [`GraphEdgeEventArgs`](#graphedgeeventargs) · [`GraphEdgeRouting`](#graphedgerouting) · [`GraphEmptySpaceDrag`](#graphemptyspacedrag) · [`GraphGroup`](#graphgroup) · [`GraphGroupCollection`](#graphgroupcollection) · [`GraphHitArea`](#graphhitarea) · [`GraphHitTestInfo`](#graphhittestinfo) · [`GraphLayoutEdge`](#graphlayoutedge) · [`GraphLayoutGraph`](#graphlayoutgraph) · [`GraphLayoutGroup`](#graphlayoutgroup) · [`GraphLayoutNode`](#graphlayoutnode) · [`GraphNode`](#graphnode) · [`GraphNodeCollection`](#graphnodecollection) · [`GraphNodeEventArgs`](#graphnodeeventargs) · [`GraphNodesMovedEventArgs`](#graphnodesmovedeventargs) · [`GraphPort`](#graphport) · [`GraphPortCollection`](#graphportcollection) · [`GraphPortDirection`](#graphportdirection) · [`GraphPortMultiplicity`](#graphportmultiplicity) · [`GraphSelectionDeletingEventArgs`](#graphselectiondeletingeventargs) · [`GraphView`](#graphview) · [`GridCategoryAttribute`](#gridcategoryattribute) · [`GridColumnImageAttribute`](#gridcolumnimageattribute) · [`GridColumnImageSizeAttribute`](#gridcolumnimagesizeattribute) · [`GridColumnImagesAttribute`](#gridcolumnimagesattribute) · [`GridColumnKindAttribute`](#gridcolumnkindattribute) · [`GridColumnOverlayImagesAttribute`](#gridcolumnoverlayimagesattribute) · [`GridColumnReadOnlyWhenAttribute`](#gridcolumnreadonlywhenattribute) · [`GridColumnSortModeAttribute`](#gridcolumnsortmodeattribute) · [`GridColumnTextImageRelationAttribute`](#gridcolumntextimagerelationattribute) · [`GridColumnWidthAttribute`](#gridcolumnwidthattribute) · [`GridDescriptionAttribute`](#griddescriptionattribute) · [`GridDisplayNameAttribute`](#griddisplaynameattribute) · [`GridEditableAttribute`](#grideditableattribute) · [`GridIgnoreAttribute`](#gridignoreattribute) · [`GridPicker`](#gridpicker) · [`GridRangeAttribute`](#gridrangeattribute) · [`GridRangeEventArgs`](#gridrangeeventargs) · [`GridRowHeightFromAttribute`](#gridrowheightfromattribute) · [`GridRowHiddenWhenAttribute`](#gridrowhiddenwhenattribute) · [`GridRowSelectableWhenAttribute`](#gridrowselectablewhenattribute) · [`GroupBox`](#groupbox) · [`GutterMarker`](#guttermarker) · [`GutterMarkerClickEventArgs`](#guttermarkerclickeventargs) · [`GutterMarkerKind`](#guttermarkerkind) · [`HScrollBar`](#hscrollbar) · [`HScrollProperties`](#hscrollproperties) · [`Help`](#help) · [`HelpEventArgs`](#helpeventargs) · [`HelpNavigator`](#helpnavigator) · [`HelpProvider`](#helpprovider) · [`HoverRequest`](#hoverrequest) · [`IBindableComponent`](#ibindablecomponent) · [`IBindableItem`](#ibindableitem) · [`IBindableMembers`](#ibindablemembers) · [`IDataGridViewEditingControl`](#idatagridvieweditingcontrol) · [`IDataObject`](#idataobject) · [`IGraphLayout`](#igraphlayout) · [`IGridEditable`](#igrideditable) · [`IMessageFilter`](#imessagefilter) · [`IToolStrip`](#itoolstrip) · [`IWin32Window`](#iwin32window) · [`IconLabel`](#iconlabel) · [`ImageDrawState`](#imagedrawstate) · [`ImageLayout`](#imagelayout) · [`ImageList`](#imagelist) · [`ImageList.ImageCollection`](#imagelistimagecollection) · [`InfoBar`](#infobar) · [`InfoBarAction`](#infobaraction) · [`InfoBarActionCollection`](#infobaractioncollection) · [`InfoBarSeverity`](#infobarseverity) · [`InputLanguage`](#inputlanguage) · [`InputLanguageChangedEventArgs`](#inputlanguagechangedeventargs) · [`InputLanguageChangingEventArgs`](#inputlanguagechangingeventargs) · [`InsertKeyMode`](#insertkeymode) · [`InvalidateEventArgs`](#invalidateeventargs) · [`ItemActivation`](#itemactivation) · [`ItemBoundsPortion`](#itemboundsportion) · [`ItemCheckEventArgs`](#itemcheckeventargs) · [`ItemCheckedEventArgs`](#itemcheckedeventargs) · [`ItemDragEventArgs`](#itemdrageventargs) · [`KeyEventArgs`](#keyeventargs) · [`KeyModifiers`](#keymodifiers) · [`KeyPressEventArgs`](#keypresseventargs) · [`KeyStroke`](#keystroke) · [`Keys`](#keys) · [`Label`](#label) · [`LabelEditEventArgs`](#labelediteventargs) · [`LayeredEdgeRouting`](#layerededgerouting) · [`LayeredGraphDirection`](#layeredgraphdirection) · [`LayeredGraphLayout`](#layeredgraphlayout) · [`LayoutEventArgs`](#layouteventargs) · [`LeftRightAlignment`](#leftrightalignment) · [`LinkArea`](#linkarea) · [`LinkBehavior`](#linkbehavior) · [`LinkClickedEventArgs`](#linkclickedeventargs) · [`LinkLabel`](#linklabel) · [`LinkLabel.Link`](#linklabellink) · [`LinkLabel.LinkCollection`](#linklabellinkcollection) · [`LinkLabelLinkClickedEventArgs`](#linklabellinkclickedeventargs) · [`LinkedEditChangedEventArgs`](#linkededitchangedeventargs) · [`LinkedEditCommittedEventArgs`](#linkededitcommittedeventargs) · [`LinkedRange`](#linkedrange) · [`ListBox`](#listbox) · [`ListBox.IntegerCollection`](#listboxintegercollection) · [`ListBox.SelectedIndexCollection`](#listboxselectedindexcollection) · [`ListBox.SelectedObjectCollection`](#listboxselectedobjectcollection) · [`ListControl`](#listcontrol) · [`ListControlConvertEventArgs`](#listcontrolconverteventargs) · [`ListView`](#listview) · [`ListView.CheckedIndexCollection`](#listviewcheckedindexcollection) · [`ListView.CheckedListViewItemCollection`](#listviewcheckedlistviewitemcollection) · [`ListView.SelectedIndexCollection`](#listviewselectedindexcollection) · [`ListView.SelectedListViewItemCollection`](#listviewselectedlistviewitemcollection) · [`ListViewAlignment`](#listviewalignment) · [`ListViewGroup`](#listviewgroup) · [`ListViewGroup.GroupItemCollection`](#listviewgroupgroupitemcollection) · [`ListViewGroupCollapsedState`](#listviewgroupcollapsedstate) · [`ListViewGroupCollectionExtensions`](#listviewgroupcollectionextensions) · [`ListViewGroupEventArgs`](#listviewgroupeventargs) · [`ListViewHitTestInfo`](#listviewhittestinfo) · [`ListViewHitTestLocations`](#listviewhittestlocations) · [`ListViewInsertionMark`](#listviewinsertionmark) · [`ListViewItem`](#listviewitem) · [`ListViewItem.ListViewSubItem`](#listviewitemlistviewsubitem) · [`ListViewItem.ListViewSubItemCollection`](#listviewitemlistviewsubitemcollection) · [`ListViewItemCollectionExtensions`](#listviewitemcollectionextensions) · [`ListViewItemMouseHoverEventArgs`](#listviewitemmousehovereventargs) · [`ListViewItemSelectionChangedEventArgs`](#listviewitemselectionchangedeventargs) · [`ListViewItemStates`](#listviewitemstates) · [`ListViewView`](#listviewview) · [`ListViewVirtualItemsSelectionRangeChangedEventArgs`](#listviewvirtualitemsselectionrangechangedeventargs) · [`LiteModeTriggers`](#litemodetriggers) · [`MaskFormat`](#maskformat) · [`MaskInputRejectedEventArgs`](#maskinputrejectedeventargs) · [`MaskedTextBox`](#maskedtextbox) · [`MaskedTextResultHint`](#maskedtextresulthint) · [`MdiClient`](#mdiclient) · [`MdiLayout`](#mdilayout) · [`MeasureItemEventArgs`](#measureitemeventargs) · [`MenuButton`](#menubutton) · [`MenuButtonDropDirection`](#menubuttondropdirection) · [`MenuStrip`](#menustrip) · [`MergeAction`](#mergeaction) · [`Message`](#message) · [`MessageBox`](#messagebox) · [`MessageBoxButtons`](#messageboxbuttons) · [`MessageBoxDefaultButton`](#messageboxdefaultbutton) · [`MessageBoxIcon`](#messageboxicon) · [`MessageBoxOptions`](#messageboxoptions) · [`MonthCalendar`](#monthcalendar) · [`MouseButtons`](#mousebuttons) · [`MouseEventArgs`](#mouseeventargs) · [`NativeFormsSynchronizationContext`](#nativeformssynchronizationcontext) · [`NavigationView`](#navigationview) · [`NavigationViewPaneDisplayMode`](#navigationviewpanedisplaymode) · [`NodeLabelEditEventArgs`](#nodelabelediteventargs) · [`NotifyIcon`](#notifyicon) · [`NumericUpDown`](#numericupdown) · [`NumericUpDownAcceleration`](#numericupdownacceleration) · [`NumericUpDownAccelerationCollection`](#numericupdownaccelerationcollection) · [`OpenFileDialog`](#openfiledialog) · [`Orientation`](#orientation) · [`OwnerDrawnControl`](#ownerdrawncontrol) · [`Padding`](#padding) · [`PageSetupDialog`](#pagesetupdialog) · [`PaintEventArgs`](#painteventargs) · [`Panel`](#panel) · [`PathPickerBase`](#pathpickerbase) · [`PictureBox`](#picturebox) · [`PictureBoxSizeMode`](#pictureboxsizemode) · [`PopupEventArgs`](#popupeventargs) · [`PreviewKeyDownEventArgs`](#previewkeydowneventargs) · [`PrintDialog`](#printdialog) · [`PrintPreviewControl`](#printpreviewcontrol) · [`PrintPreviewDialog`](#printpreviewdialog) · [`ProfessionalColorTable`](#professionalcolortable) · [`ProfessionalColors`](#professionalcolors) · [`ProgressBar`](#progressbar) · [`ProgressBarStyle`](#progressbarstyle) · [`ProgressTile`](#progresstile) · [`PropertyGrid`](#propertygrid) · [`PropertyGridCommand`](#propertygridcommand) · [`PropertyGridEditor`](#propertygrideditor) · [`PropertyGridRow`](#propertygridrow) · [`PropertyManager`](#propertymanager) · [`PropertySort`](#propertysort) · [`PropertyValueChangedEventArgs`](#propertyvaluechangedeventargs) · [`QueryAccessibilityHelpEventArgs`](#queryaccessibilityhelpeventargs) · [`QueryContinueDragEventArgs`](#querycontinuedrageventargs) · [`QuestionEventArgs`](#questioneventargs) · [`QuickInfoBlock`](#quickinfoblock) · [`QuickInfoBlockKind`](#quickinfoblockkind) · [`QuickInfoRequest`](#quickinforequest) · [`QuickInfoRun`](#quickinforun) · [`RadioButton`](#radiobutton) · [`RangeSlider`](#rangeslider) · [`RecentItem`](#recentitem) · [`RecentItemEventArgs`](#recentitemeventargs) · [`RecentItems`](#recentitems) · [`RenderingMode`](#renderingmode) · [`RetrieveVirtualItemEventArgs`](#retrievevirtualitemeventargs) · [`RetrieveVirtualRowEventArgs`](#retrievevirtualroweventargs) · [`Ribbon`](#ribbon) · [`RibbonApplicationButton`](#ribbonapplicationbutton) · [`RibbonButton`](#ribbonbutton) · [`RibbonComboBox`](#ribboncombobox) · [`RibbonContextualTabGroup`](#ribboncontextualtabgroup) · [`RibbonContextualTabGroupCollection`](#ribboncontextualtabgroupcollection) · [`RibbonFieldItem`](#ribbonfielditem) · [`RibbonGridButton`](#ribbongridbutton) · [`RibbonGroup`](#ribbongroup) · [`RibbonGroupCollection`](#ribbongroupcollection) · [`RibbonHostItem`](#ribbonhostitem) · [`RibbonItem`](#ribbonitem) · [`RibbonItemSize`](#ribbonitemsize) · [`RibbonQuickAccessCollection`](#ribbonquickaccesscollection) · [`RibbonSpinner`](#ribbonspinner) · [`RibbonTab`](#ribbontab) · [`RibbonTabCollection`](#ribbontabcollection) · [`RibbonToggleButton`](#ribbontogglebutton) · [`RichTextBox`](#richtextbox) · [`RichTextBoxLanguageOptions`](#richtextboxlanguageoptions) · [`RichTextBoxScrollBars`](#richtextboxscrollbars) · [`RightToLeft`](#righttoleft) · [`RowStyle`](#rowstyle) · [`Ruler`](#ruler) · [`RulerGuideEventArgs`](#rulerguideeventargs) · [`RulerMarkerCollection`](#rulermarkercollection) · [`RulerUnit`](#rulerunit) · [`SaveFileDialog`](#savefiledialog) · [`Screen`](#screen) · [`ScreenCaptureMode`](#screencapturemode) · [`ScreenInfo`](#screeninfo) · [`ScrollBar`](#scrollbar) · [`ScrollBars`](#scrollbars) · [`ScrollEventArgs`](#scrolleventargs) · [`ScrollEventType`](#scrolleventtype) · [`ScrollOrientation`](#scrollorientation) · [`ScrollProperties`](#scrollproperties) · [`SearchBox`](#searchbox) · [`SearchDirectionHint`](#searchdirectionhint) · [`SearchForVirtualItemEventArgs`](#searchforvirtualitemeventargs) · [`SegmentedControl`](#segmentedcontrol) · [`SelectedRowChangedEventArgs`](#selectedrowchangedeventargs) · [`SelectionMode`](#selectionmode) · [`SelectionRange`](#selectionrange) · [`SemanticRangesRequest`](#semanticrangesrequest) · [`SendKeys`](#sendkeys) · [`SignatureHelp`](#signaturehelp) · [`SignatureHelpRequest`](#signaturehelprequest) · [`SignatureHelpTriggerKind`](#signaturehelptriggerkind) · [`SizeGripStyle`](#sizegripstyle) · [`SizeType`](#sizetype) · [`SortOrder`](#sortorder) · [`SplitButton`](#splitbutton) · [`SplitContainer`](#splitcontainer) · [`Splitter`](#splitter) · [`SplitterCancelEventArgs`](#splittercanceleventargs) · [`SplitterEventArgs`](#splittereventargs) · [`StatusStrip`](#statusstrip) · [`Strings`](#strings) · [`SystemInformation`](#systeminformation) · [`SystemMetric`](#systemmetric) · [`TabAlignment`](#tabalignment) · [`TabAppearance`](#tabappearance) · [`TabControl`](#tabcontrol) · [`TabControlAction`](#tabcontrolaction) · [`TabControlCancelEventArgs`](#tabcontrolcanceleventargs) · [`TabControlEventArgs`](#tabcontroleventargs) · [`TabDrawMode`](#tabdrawmode) · [`TabPage`](#tabpage) · [`TabPageCancelEventArgs`](#tabpagecanceleventargs) · [`TabPageCollection`](#tabpagecollection) · [`TabPageEventArgs`](#tabpageeventargs) · [`TabSizeMode`](#tabsizemode) · [`TableLayoutCellPaintEventArgs`](#tablelayoutcellpainteventargs) · [`TableLayoutControlCollection`](#tablelayoutcontrolcollection) · [`TableLayoutPanel`](#tablelayoutpanel) · [`TableLayoutPanelCellBorderStyle`](#tablelayoutpanelcellborderstyle) · [`TableLayoutPanelCellPosition`](#tablelayoutpanelcellposition) · [`TableLayoutPanelGrowStyle`](#tablelayoutpanelgrowstyle) · [`TableLayoutStyle`](#tablelayoutstyle) · [`TableLayoutStyleCollection<TStyle>`](#tablelayoutstylecollectiontstyle) · [`TaskDialog`](#taskdialog) · [`TaskDialogButton`](#taskdialogbutton) · [`TaskDialogButtonCollection`](#taskdialogbuttoncollection) · [`TaskDialogCommandLinkButton`](#taskdialogcommandlinkbutton) · [`TaskDialogControl`](#taskdialogcontrol) · [`TaskDialogExpander`](#taskdialogexpander) · [`TaskDialogExpanderPosition`](#taskdialogexpanderposition) · [`TaskDialogFootnote`](#taskdialogfootnote) · [`TaskDialogIcon`](#taskdialogicon) · [`TaskDialogLinkClickedEventArgs`](#taskdialoglinkclickedeventargs) · [`TaskDialogPage`](#taskdialogpage) · [`TaskDialogProgressBar`](#taskdialogprogressbar) · [`TaskDialogProgressBarState`](#taskdialogprogressbarstate) · [`TaskDialogRadioButton`](#taskdialogradiobutton) · [`TaskDialogRadioButtonCollection`](#taskdialogradiobuttoncollection) · [`TaskDialogStartupLocation`](#taskdialogstartuplocation) · [`TaskDialogVerificationCheckBox`](#taskdialogverificationcheckbox) · [`TextBox`](#textbox) · [`TextEdit`](#textedit) · [`TextMarker`](#textmarker) · [`TextMarkerKind`](#textmarkerkind) · [`TextMarkerTrackingMode`](#textmarkertrackingmode) · [`ThreadExceptionDialog`](#threadexceptiondialog) · [`TickStyle`](#tickstyle) · [`TimePicker`](#timepicker) · [`TimePickerField`](#timepickerfield) · [`Timer`](#timer) · [`Toast`](#toast) · [`ToggleSwitch`](#toggleswitch) · [`TokenBox`](#tokenbox) · [`TokenChipStyle`](#tokenchipstyle) · [`ToolStrip`](#toolstrip) · [`ToolStripArrowRenderEventArgs`](#toolstriparrowrendereventargs) · [`ToolStripBase`](#toolstripbase) · [`ToolStripButton`](#toolstripbutton) · [`ToolStripComboBox`](#toolstripcombobox) · [`ToolStripControlHost`](#toolstripcontrolhost) · [`ToolStripDropDown`](#toolstripdropdown) · [`ToolStripDropDownButton`](#toolstripdropdownbutton) · [`ToolStripDropDownCloseReason`](#toolstripdropdownclosereason) · [`ToolStripDropDownClosedEventArgs`](#toolstripdropdownclosedeventargs) · [`ToolStripDropDownClosingEventArgs`](#toolstripdropdownclosingeventargs) · [`ToolStripDropDownDirection`](#toolstripdropdowndirection) · [`ToolStripDropDownItem`](#toolstripdropdownitem) · [`ToolStripDropDownMenu`](#toolstripdropdownmenu) · [`ToolStripGripDisplayStyle`](#toolstripgripdisplaystyle) · [`ToolStripGripRenderEventArgs`](#toolstripgriprendereventargs) · [`ToolStripGripStyle`](#toolstripgripstyle) · [`ToolStripItem`](#toolstripitem) · [`ToolStripItemAlignment`](#toolstripitemalignment) · [`ToolStripItemClickedEventArgs`](#toolstripitemclickedeventargs) · [`ToolStripItemCollection`](#toolstripitemcollection) · [`ToolStripItemDisplayStyle`](#toolstripitemdisplaystyle) · [`ToolStripItemEventArgs`](#toolstripitemeventargs) · [`ToolStripItemImageRenderEventArgs`](#toolstripitemimagerendereventargs) · [`ToolStripItemImageScaling`](#toolstripitemimagescaling) · [`ToolStripItemOverflow`](#toolstripitemoverflow) · [`ToolStripItemPlacement`](#toolstripitemplacement) · [`ToolStripItemRenderEventArgs`](#toolstripitemrendereventargs) · [`ToolStripItemTextRenderEventArgs`](#toolstripitemtextrendereventargs) · [`ToolStripLabel`](#toolstriplabel) · [`ToolStripLayoutStyle`](#toolstriplayoutstyle) · [`ToolStripManager`](#toolstripmanager) · [`ToolStripMenuItem`](#toolstripmenuitem) · [`ToolStripProfessionalRenderer`](#toolstripprofessionalrenderer) · [`ToolStripProgressBarItem`](#toolstripprogressbaritem) · [`ToolStripRenderEventArgs`](#toolstriprendereventargs) · [`ToolStripRenderMode`](#toolstriprendermode) · [`ToolStripRenderer`](#toolstriprenderer) · [`ToolStripSeparator`](#toolstripseparator) · [`ToolStripSeparatorRenderEventArgs`](#toolstripseparatorrendereventargs) · [`ToolStripSplitButton`](#toolstripsplitbutton) · [`ToolStripStatusLabel`](#toolstripstatuslabel) · [`ToolStripStatusLabelBorderSides`](#toolstripstatuslabelbordersides) · [`ToolStripSystemRenderer`](#toolstripsystemrenderer) · [`ToolStripTextBox`](#toolstriptextbox) · [`ToolStripTextDirection`](#toolstriptextdirection) · [`ToolTip`](#tooltip) · [`ToolTipIcon`](#tooltipicon) · [`TrackBar`](#trackbar) · [`TreeListView`](#treelistview) · [`TreeListViewCellPaintEventArgs`](#treelistviewcellpainteventargs) · [`TreeListViewColumn`](#treelistviewcolumn) · [`TreeNode`](#treenode) · [`TreeNodeCollection`](#treenodecollection) · [`TreeNodeDragEventArgs`](#treenodedrageventargs) · [`TreeNodeMouseClickEventArgs`](#treenodemouseclickeventargs) · [`TreeNodeMouseHoverEventArgs`](#treenodemousehovereventargs) · [`TreeNodeStates`](#treenodestates) · [`TreeView`](#treeview) · [`TreeViewAction`](#treeviewaction) · [`TreeViewCancelEventArgs`](#treeviewcanceleventargs) · [`TreeViewDrawMode`](#treeviewdrawmode) · [`TreeViewDropLocation`](#treeviewdroplocation) · [`TreeViewEventArgs`](#treevieweventargs) · [`TreeViewHitTestInfo`](#treeviewhittestinfo) · [`TreeViewHitTestLocations`](#treeviewhittestlocations) · [`TypeValidationEventArgs`](#typevalidationeventargs) · [`UICues`](#uicues) · [`UICuesEventArgs`](#uicueseventargs) · [`UnhandledExceptionMode`](#unhandledexceptionmode) · [`UpDownBase`](#updownbase) · [`UserControl`](#usercontrol) · [`VScrollBar`](#vscrollbar) · [`VScrollProperties`](#vscrollproperties) · [`ValidationConstraints`](#validationconstraints) · [`VirtualFile`](#virtualfile) · [`WebView`](#webview) · [`WebViewDownloadStartingEventArgs`](#webviewdownloadstartingeventargs) · [`WebViewEnvironment`](#webviewenvironment) · [`WebViewError`](#webviewerror) · [`WebViewNavigatedEventArgs`](#webviewnavigatedeventargs) · [`WebViewNavigatingEventArgs`](#webviewnavigatingeventargs) · [`WebViewNavigationFailedEventArgs`](#webviewnavigationfailedeventargs) · [`WebViewNewWindowEventArgs`](#webviewnewwindoweventargs) · [`WebViewProgressChangedEventArgs`](#webviewprogresschangedeventargs) · [`WebViewScriptException`](#webviewscriptexception) · [`ZoomPanel`](#zoompanel) · [`ZoomPanelPaintEventArgs`](#zoompanelpainteventargs)
 
 #### `AccessibleEvent`
 
@@ -857,6 +857,21 @@ The border a control paints around itself.
 | `FixedSingle` | `1` | A single flat line. |
 | `Fixed3D` | `2` | A sunken 3-D edge. |
 
+#### `BoundsSpecified`
+
+The parts of a control's bounds a `SetBounds` call gives, matching `System.Windows.Forms.BoundsSpecified`; the parts not given keep their values.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | No part. |
+| `X` | `1` | The left edge. |
+| `Y` | `2` | The top edge. |
+| `Location` | `3` | Both edges of the location. |
+| `Width` | `4` | The width. |
+| `Height` | `8` | The height. |
+| `Size` | `12` | Both dimensions of the size. |
+| `All` | `15` | Location and size. |
+
 #### `Breadcrumb`
 
 An Explorer-style breadcrumb bar (§7.9): a row of `BreadcrumbItem` path segments separated by chevrons, each hover-highlit and clickable. When the segments outgrow the width the leading ones fold behind a "…" overflow chip (the trailing path and the last segment always stay visible), so a deep path never spills out of frame. Owner-drawn in the platform theme.
@@ -1200,8 +1215,8 @@ Inherits `ListBox`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | --- | --- | --- |
 | `CheckedListBox` | `CheckedListBox()` | Creates an empty check list. |
 | `CheckOnClick` | `bool CheckOnClick { get; set; }` | Whether a single click toggles the check; otherwise a row must be selected first and only a click on the already-selected row toggles. |
-| `CheckedIndices` | `IReadOnlyList<int> CheckedIndices { get; }` | The checked row indices, sorted ascending. A live view over the check states. |
-| `CheckedItems` | `IReadOnlyList<object> CheckedItems { get; }` | The checked items, in index order. A live view over the check states. |
+| `CheckedIndices` | `CheckedIndexCollection CheckedIndices { get; }` | The checked row indices, sorted ascending; a live view over the check states, as WinForms' `CheckedIndexCollection`. An indeterminate row counts as checked. |
+| `CheckedItems` | `CheckedItemCollection CheckedItems { get; }` | The checked items, in index order; a live view over the check states, as WinForms' `CheckedItemCollection`. An indeterminate item counts as checked. |
 | `DrawMode` | `override DrawMode DrawMode { get; set; }` | Always `Normal`: the rows carry this control's check boxes, so it paints them itself, and assigning another mode is ignored, as in Windows Forms. |
 | `ThreeDCheckBoxes` | `bool ThreeDCheckBoxes { get; set; }` | Whether the check boxes carry a sunken three-dimensional edge, the classic look, on top of the theme's box. Off by default: the theme's own flat box. |
 | `GetItemCheckState` | `CheckState GetItemCheckState(int index)` | The item's check state, as Windows Forms' `GetItemCheckState`. |
@@ -1214,6 +1229,38 @@ Inherits `ListBox`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | `SetItemCheckState` | `void SetItemCheckState(int index, CheckState value)` | Sets the item's check state, `Indeterminate` included, raising `ItemCheck` first; a handler may veto or redirect the change. Setting the state an item already has does nothing. |
 | `SetItemChecked` | `void SetItemChecked(int index, bool value)` | Checks or unchecks the item, raising `ItemCheck` first; a handler may veto or redirect the change. Setting the state an item already has does nothing. |
 | `ItemCheck` | `event EventHandler<ItemCheckEventArgs> ItemCheck` | Raised before an item's check state flips; see `ItemCheckEventArgs`. |
+
+#### `CheckedListBox.CheckedIndexCollection`
+
+The checked row indices of a `CheckedListBox`, sorted ascending, as WinForms' `CheckedListBox.CheckedIndexCollection`: a live, read-only view over the check states.
+
+Implements `ICollection`, `IEnumerable`, `IEnumerable<int>`, `IReadOnlyCollection<int>`, `IReadOnlyList<int>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Count` | `int Count { get; }` |  |
+| `IsReadOnly` | `bool IsReadOnly { get; }` | `true`: rows are checked through the list. |
+| `Item` | `int this[int index] { get; }` | The index of the `index`-th checked row. |
+| `Contains` | `bool Contains(int index)` | Whether the row at `index` is checked or indeterminate. |
+| `CopyTo` | `void CopyTo(Array destination, int index)` | Copies the checked indices into `destination` from `index` on. |
+| `GetEnumerator` | `IEnumerator<int> GetEnumerator()` |  |
+| `IndexOf` | `int IndexOf(int index)` | Where the row at `index` stands among the checked rows, or -1 when it is unchecked. |
+
+#### `CheckedListBox.CheckedItemCollection`
+
+The checked items of a `CheckedListBox`, in index order, as WinForms' `CheckedListBox.CheckedItemCollection`: a live, read-only view; assigning through the indexer throws.
+
+Implements `ICollection`, `IEnumerable`, `IEnumerable<object>`, `IReadOnlyCollection<object>`, `IReadOnlyList<object>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Count` | `int Count { get; }` |  |
+| `IsReadOnly` | `bool IsReadOnly { get; }` | `true`: items are checked through the list. |
+| `Item` | `object this[int index] { get; set; }` | The `index`-th checked item; assigning one throws `NotSupportedException`, as in WinForms. |
+| `Contains` | `bool Contains(object item)` | Whether `item` is checked or indeterminate. |
+| `CopyTo` | `void CopyTo(Array destination, int index)` | Copies the checked items into `destination` from `index` on. |
+| `GetEnumerator` | `IEnumerator<object> GetEnumerator()` |  |
+| `IndexOf` | `int IndexOf(object item)` | Where `item` stands among the checked items, or -1 when it is not checked. |
 
 #### `CheckedListBoxItemsExtensions`
 
@@ -1254,9 +1301,9 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `Committed` | `Action Committed { get; set; }` | Invoked when the user commits: the OK affordance, or Enter on the final stage. |
 | `FinalStage` | `ClockFaceStage FinalStage { get; }` | The final stage of the current layout — the deepest hand `Precision` offers. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
-| `Invalidated` | `Action Invalidated { get; set; }` | Invoked whenever a host surface needs repainting — the popup-hosting hook, left `null` for a stand-alone control that repaints through its own canvas. |
 | `OriginalValue` | `TimeSpan OriginalValue { get; set; }` | The value the dial opened on — a host reverts to it on cancel. Assigning it does not raise `ValueChanged`. |
 | `Precision` | `ClockFacePrecision Precision { get; set; }` | How far the dial lets the user drill: hours only, hours+minutes, or hours+minutes+seconds. Lowering it while a now-hidden hand is active falls the stage back to the deepest one still shown. Defaults to `Minutes`. |
+| `RepaintRequested` | `Action RepaintRequested { get; set; }` | Invoked whenever a host surface needs repainting — the popup-hosting hook, left `null` for a stand-alone control that repaints through its own canvas. |
 | `ShowSeconds` | `bool ShowSeconds { get; set; }` | Whether the dial offers a seconds stage after the minute — the `Precision` value `Seconds` in boolean form. Setting it toggles between `Seconds` and `Minutes`. |
 | `Stage` | `ClockFaceStage Stage { get; set; }` | The hand the dial is currently editing. Assigning a stage past the current `Precision` falls back to the deepest hand it offers. |
 | `Use24HourClock` | `bool Use24HourClock { get; set; }` | Whether the hour ring runs 00–23 over two rings rather than a single 01–12 ring with an AM/PM toggle. Defaults to `true`, matching `TimePicker`. |
@@ -1746,17 +1793,30 @@ A single column in a `ListView`'s `Columns` collection (Details view). Carries t
 | `DisplayIndex` | `int DisplayIndex { get; set; }` | Where the column is shown, counted from the left, while `Columns` keeps the order the sub-items follow. Setting it on an attached column moves it there and shifts the columns in between, as dragging its header does (`AllowColumnReorder`); a column not yet attached keeps the value until it is added. Reads the column's position in `Columns` until anything reorders it. |
 | `ImageIndex` | `int ImageIndex { get; set; }` | The index of the header icon in the owning `SmallImageList`, or -1 for none (the default). It wins over `ImageKey`. |
 | `ImageKey` | `string ImageKey { get; set; }` | The key of the header icon in the owning `SmallImageList`, used while `ImageIndex` is -1. |
+| `ImageList` | `ImageList ImageList { get; }` | The images of the column's list, its `SmallImageList`, that `ImageIndex` and `ImageKey` pick from; `null` for a column in no list. |
 | `Index` | `int Index { get; }` | The column's position in its list view's `Columns`, or -1 while it is not in one. |
 | `ListView` | `ListView ListView { get; }` | The list view the column belongs to, or `null` while it is not in one. |
 | `Name` | `string Name { get; set; }` | The column's key, as WinForms' `Name`: what `Columns.IndexOfKey`, `ContainsKey` and `RemoveByKey` look it up by, ignoring case. Empty (the default) is no key; `null` is normalized to empty. It is never painted. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary caller data associated with the column. |
 | `TextAlign` | `ContentAlignment TextAlign { get; set; }` | How the header and cell text are aligned. Defaults to `MiddleLeft`. |
 | `Text` | `string Text { get; set; }` | The header caption. |
-| `Width` | `int Width { get; set; }` | The column width in pixels. Defaults to 120. |
+| `Width` | `int Width { get; set; }` | The column width in pixels. Defaults to 120. WinForms' -1 fits the column to its content and -2 to its caption (the last column then reaching the list's right edge): at once on a shown list, else when the list is shown. |
+| `AutoResize` | `void AutoResize(ColumnHeaderAutoResizeStyle headerAutoResize)` | Sizes the column as `headerAutoResize` says, as `AutoResizeColumn`; a column in no list keeps its width. |
+| `Clone` | `ColumnHeader Clone()` | A copy of the column's caption, width and alignment, as WinForms' `Clone`; in no list. |
+
+#### `ColumnHeaderAutoResizeStyle`
+
+How `AutoResizeColumn` sizes a column, as WinForms' `ColumnHeaderAutoResizeStyle`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | The width stays. |
+| `HeaderSize` | `1` | The column fits its caption; the last column also reaches the list's right edge. |
+| `ColumnContent` | `2` | The column fits the longest text of its cells. |
 
 #### `ColumnHeaderCollectionExtensions`
 
-The Windows Forms shapes of `ListView.ColumnHeaderCollection` on `Columns`: columns created from a caption, a width, an alignment, a key and an image, and found or removed by their `Name`, ignoring case.
+The Windows Forms shapes of `ListView.ColumnHeaderCollection` on `Columns`: columns created from a caption, a width, an alignment, a key and an image, and found or removed by their `Name`, ignoring case. `ColumnByKey` is WinForms' `Columns[key]`; the importer rewrites that indexer to it.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
@@ -1767,6 +1827,7 @@ The Windows Forms shapes of `ListView.ColumnHeaderCollection` on `Columns`: colu
 | `Add` | `static ColumnHeader Add(this ObservableList<ColumnHeader> columns, string text)` | Appends a column with the caption and returns it. |
 | `Add` | `static ColumnHeader Add(this ObservableList<ColumnHeader> columns, string text, int width)` | Appends a column with the caption and width and returns it. |
 | `Add` | `static ColumnHeader Add(this ObservableList<ColumnHeader> columns, string text, int width, ContentAlignment textAlign)` | Appends a column with the caption, width and text alignment and returns it. |
+| `ColumnByKey` | `static ColumnHeader ColumnByKey(this ObservableList<ColumnHeader> columns, string key)` | The first column whose `Name` is `key`, ignoring case, or `null` (WinForms' `Columns[key]`). |
 | `ContainsKey` | `static bool ContainsKey(this ObservableList<ColumnHeader> columns, string key)` | Whether a column has the key `key`, ignoring case. |
 | `IndexOfKey` | `static int IndexOfKey(this ObservableList<ColumnHeader> columns, string key)` | The index of the first column whose `Name` is `key`, ignoring case, or -1. |
 | `Insert` | `static void Insert(this ObservableList<ColumnHeader> columns, int index, string key, string text)` | Inserts a column with the key and caption at `index`. |
@@ -1834,6 +1895,7 @@ Inherits `CancelEventArgs`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ColumnWidthChangingEventArgs` | `ColumnWidthChangingEventArgs(int columnIndex, int newWidth)` | A column is being resized by its header divider: `NewWidth` can be changed, and `Cancel` keeps the old width. See `ColumnWidthChanging`. |
+| `ColumnWidthChangingEventArgs` | `ColumnWidthChangingEventArgs(int columnIndex, int newWidth, bool cancel)` | Describes a resize of column `columnIndex` to `newWidth`, already cancelled if `cancel`. |
 | `ColumnIndex` | `int ColumnIndex { get; }` | The index of the column in `Columns`. |
 | `NewWidth` | `int NewWidth { get; set; }` | The width the drag asks for; a handler may replace it. |
 
@@ -1846,7 +1908,7 @@ Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32W
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ComboBox` | `ComboBox()` | Creates a combo box in the closed, non-editable `DropDownList` style. |
-| `AutoCompleteCustomSource` | `AutoCompleteStringCollection AutoCompleteCustomSource { get; }` | The strings an `CustomSource` completion offers. |
+| `AutoCompleteCustomSource` | `AutoCompleteStringCollection AutoCompleteCustomSource { get; set; }` | The strings an `CustomSource` completion offers. Assigning a collection makes the combo complete from it; assigning `null` leaves an empty one. |
 | `AutoCompleteMode` | `AutoCompleteMode AutoCompleteMode { get; set; }` | How the editable style completes what is typed against the items: not at all (the default), by filling the rest of the first match into the field (`Append`), by narrowing the drop-down to the matches (`Suggest`), or both. |
 | `AutoCompleteSource` | `AutoCompleteSource AutoCompleteSource { get; set; }` | Where `AutoCompleteMode` takes its candidates from: the items (the default), the strings of `AutoCompleteCustomSource`, the file system, or nowhere. Unlike Windows Forms, whose default is `None`, a mode alone completes against the items. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 121×23. |
@@ -1867,6 +1929,7 @@ Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32W
 | `MaxDropDownItems` | `int MaxDropDownItems { get; set; }` | The maximum number of rows the drop-down shows before it scrolls. Defaults to 8. |
 | `MaxLength` | `int MaxLength { get; set; }` | The most characters the user can type into an editable combo; 0 (the default) for no limit. |
 | `PlaceholderText` | `string PlaceholderText { get; set; }` | The greyed hint shown while nothing is selected (closed style) or the editor is empty. |
+| `PreferredHeight` | `int PreferredHeight { get; }` | The height the combo box wants, as WinForms': one measured line of its font plus the field's border and padding. Measured by the combo box's backend, else the running one; 0 while there is none. |
 | `SelectedIndex` | `override int SelectedIndex { get; set; }` | The selected item's index, or -1 for none. Setting it repaints and raises `SelectedIndexChanged` when the value actually changes. |
 | `SelectedItem` | `object SelectedItem { get; set; }` | The selected item, or `null` for none. |
 | `SelectedText` | `string SelectedText { get; set; }` | The selected run of the editable field's text, empty in the `DropDownList` style; assigning replaces the selection. |
@@ -1896,7 +1959,8 @@ Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32W
 | `OnMouseLeave` | `protected override void OnMouseLeave(EventArgs e)` | Handles the pointer leaving the control. |
 | `OnMouseMove` | `protected override void OnMouseMove(MouseEventArgs e)` | Handles pointer movement. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
-| `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
+| `OnSelectedIndexChanged` | `protected override void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
+| `OnSelectedItemChanged` | `protected virtual void OnSelectedItemChanged(EventArgs e)` | Called when code sets `SelectedIndex` (or `SelectedItem`) to another item, just before `OnSelectedIndexChanged`, as in WinForms; a choice in the list raises only the latter. |
 | `OnSelectionChangeCommitted` | `protected virtual void OnSelectionChangeCommitted(EventArgs e)` | Raises `SelectionChangeCommitted`. |
 | `OnTextUpdate` | `protected virtual void OnTextUpdate(EventArgs e)` | Raises `TextUpdate`. |
 | `OpenDropDown` | `void OpenDropDown()` | Opens the drop-down below the field: field width, one row per item up to `MaxDropDownItems`, hover starting on the selected item. A no-op while already open or before the control is realized (only a live widget knows its screen position). |
@@ -2015,9 +2079,11 @@ Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 | `Bottom` | `int Bottom { get; }` | The y-coordinate of the bottom edge: `Top` plus `Height`. |
 | `Bounds` | `Rectangle Bounds { get; set; }` | Position and size relative to the parent's client area, in pixels. |
 | `CanFocus` | `bool CanFocus { get; }` | Whether `Focus` would succeed right now: the control kind takes focus at all, the control is visible and enabled, and a native peer exists to receive it. |
+| `Capture` | `bool Capture { get; set; }` | Whether the control holds the mouse, as `System.Windows.Forms.Control.Capture`: an owner-drawn control captures it with a button press on it and lets go on the release, so this reads `true` in between. Setting `false` gives it up there and then (raising `MouseCaptureChanged`), and the release that follows is no click. Setting `true` asks for nothing more: the press already holds the mouse, and the toolkit takes no capture without one. |
 | `CausesValidation` | `bool CausesValidation { get; set; }` | Whether moving the focus to this control validates the control the focus leaves, and whether this control validates at all. Defaults to `true`; a Cancel or Help button sets it to `false` so the user can leave a form whose fields are not valid yet. |
 | `ClientRectangle` | `virtual Rectangle ClientRectangle { get; }` | The client area at the origin, matching `System.Windows.Forms.Control.ClientRectangle`: a control's whole size, and a form's `ClientSize`. |
 | `ClientSize` | `virtual Size ClientSize { get; set; }` | The size of the client area, `ClientRectangle`'s size, as `System.Windows.Forms.Control.ClientSize`. Setting it resizes the control so its client area gets that size; the location stays. A control's client area is its whole size, so on a control this is `Size`; a `Form` has its own. |
+| `ContainsFocus` | `bool ContainsFocus { get; }` | Whether the control or one of its children has the keyboard focus, as `System.Windows.Forms.Control.ContainsFocus`. The form tracks the focus for its whole tree, so this reads its active control; no walk over the children. |
 | `ContextMenuStrip` | `ContextMenuStrip ContextMenuStrip { get; set; }` | The context menu a right-click on this control opens at the cursor, or `null` for none. Owner-drawn controls open it from their mouse pipeline; native-widget controls open it from their peer's `ContextMenuRequested`. |
 | `Controls` | `ControlCollection Controls { get; }` | The child controls hosted by this control. Created on first access, so the many leaf controls that never host children pay no collection allocation — internal traversals go through `ChildrenOrNull` and skip the empty case. |
 | `Created` | `bool Created { get; }` | Whether the control has been created: its native peer exists and `OnCreateControl` has run, as `System.Windows.Forms.Control.Created`. A bit of the packed state, so it costs no field. |
@@ -2026,6 +2092,7 @@ Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 | `DataContext` | `object DataContext { get; set; }` | The object this control and its descendants bind against, as in Windows Forms (.NET 7+): ambient, so a control without one of its own returns its parent's, and `null` clears the own value so it inherits again. `BindDataContext` binds against it and follows every change. |
 | `DefaultFont` | `static Font DefaultFont { get; }` | The font controls use when nothing sets one: the application's theme font, else the desktop's. |
 | `DefaultSize` | `protected virtual Size DefaultSize { get; }` | The size a control has before anything sets one, as in Windows Forms (a `Label` is 100×23); `Empty` here. Read once, from the constructor, so an override must return a constant and not touch the derived control's own fields. |
+| `DeviceDpi` | `int DeviceDpi { get; }` | The dots per inch the control is drawn at: 96 times the backend's display scale (96 before the control is shown), as Windows Forms' `DeviceDpi`. |
 | `DisplayRectangle` | `virtual Rectangle DisplayRectangle { get; }` | The client rectangle available to content: the full client area deflated by `Padding`. Containers with chrome of their own (a `GroupBox` frame) deflate further. |
 | `Disposing` | `bool Disposing { get; }` | Whether the control is being disposed: true while `Dispose` runs, overrides of `Dispose` included. |
 | `Dock` | `DockStyle Dock { get; set; }` | The parent edge this control glues itself to, `None` by default. Docked siblings claim their edges of the parent's `DisplayRectangle` in reverse `Controls` order — the last-added sibling docks first — each shrinking the rectangle left for the next; `Fill` takes whatever remains. Assigning a dock resets `Anchor` to its default — the property assigned last wins, exactly like Windows Forms. |
@@ -2051,7 +2118,8 @@ Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 | `MousePosition` | `static Point MousePosition { get; }` | The pointer's position in screen coordinates: `Position`, or the origin where the platform cannot tell. |
 | `Name` | `string Name { get; set; }` | The programmatic name of the control — designer-style lookup data, never rendered. Defaults to the empty string; assigning `null` resets to it. |
 | `Padding` | `Padding Padding { get; set; }` | The interior spacing between the control's edges and its content, in pixels per side. Not ambient (each control owns its padding); owner-drawn controls honor it through `DisplayRectangle` and their content layout. |
-| `Parent` | `Control Parent { get; }` | The containing control, or `null` for a top-level form. |
+| `ParentForm` | `Form ParentForm { get; }` | The form the control's parent sits on, as `System.Windows.Forms.ContainerControl.ParentForm`: for a user control the form around it, for an MDI child its container form, for a top-level form or an unparented control `null`. |
+| `Parent` | `Control Parent { get; set; }` | The containing control, or `null` for a top-level form. Setting it moves the control, as in Windows Forms: it leaves its parent's `Controls` and joins the new parent's, with the same events and realization as `Add` and `Remove`; `null` only removes it. |
 | `PreferredSize` | `Size PreferredSize { get; }` | `GetPreferredSize` with no limit proposed on either axis. |
 | `RightToLeft` | `RightToLeft RightToLeft { get; set; }` | The text direction, `Inherit` by default: the effective value comes from the nearest ancestor with an explicit setting, falling back to `No`. When it resolves to `Yes` text reads right to left and owner-drawn controls put their glyphs on the right and align their text toward them. Mirroring the coordinate system as well — where children sit, and the surface of a tree, list, tab strip or gauge — is what `RightToLeftLayout` adds on the controls that offer it (`RightToLeftLayout` for a whole window), as in Windows Forms. |
 | `Right` | `int Right { get; }` | The x-coordinate of the right edge: `Left` plus `Width`. |
@@ -2072,6 +2140,7 @@ Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 | `BeginInvoke` | `IAsyncResult BeginInvoke<T1, T2>(Action<T1, T2> method, T1 arg1, T2 arg2)` | Queues `method` with the arguments, evaluated now, for the UI thread. |
 | `BeginInvoke` | `IAsyncResult BeginInvoke<T>(Action<T> method, T arg)` | Queues `method` with `arg`, evaluated now, for the UI thread. |
 | `BringToFront` | `void BringToFront()` | Moves this control to the top of its parent's z-order, over its siblings. |
+| `Contains` | `bool Contains(Control control)` | Whether `control` is a child of this control, directly or further down, as `System.Windows.Forms.Control.Contains`; `false` for the control itself and for `null`. |
 | `CreateAccessibilityInstance` | `protected virtual AccessibleObject CreateAccessibilityInstance()` | Creates `AccessibilityObject`; a control with parts a screen reader should reach (rows, nodes, items) returns its own `ControlAccessibleObject` subclass with children. |
 | `CreateGraphics` | `ControlGraphics CreateGraphics()` | A surface for drawing on the control and measuring text outside its paint: WinForms' `Control.CreateGraphics`. It measures on every backend, realized or not. Win32 draws at once and its next repaint erases it; GTK 3 and Cocoa replay the drawing over an owner-drawn control's painting until it is next invalidated, and drop it on a native control (see `ControlGraphics`). Dispose it when done. |
 | `CreatePopup` | `IPopupPeer CreatePopup()` | Creates a floating surface owned by this control's top-level window — the kind the toolkit's own drop-downs, menus and tooltips use — for an application completion list, fly-out panel or tip. Being owned, it stays with its form, does not grey the form out while it is up, and lands where `ShowAt` puts it; with `LightDismiss` on (the default) a click outside, a lost grab or Escape closes it and raises `Dismissed`. Turn light dismiss off for a passive surface such as a tip. The caller owns the surface: paint it through its `Paint` event and dispose it when done. |
@@ -2089,6 +2158,7 @@ Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 | `GetAutoSizeMode` | `protected AutoSizeMode GetAutoSizeMode()` | How an auto-sized control follows its content; `GrowOnly` unless `SetAutoSizeMode` chose otherwise — the Windows Forms protected pair the public `AutoSizeMode` properties are built on. |
 | `GetChildAtPoint` | `Control GetChildAtPoint(Point point)` | The topmost child whose bounds contain `point` (in this control's client coordinates), or `null`. |
 | `GetChildAtPoint` | `Control GetChildAtPoint(Point point, GetChildAtPointSkip skip)` | The topmost child whose bounds contain `point`, passing over the children `skip` names. |
+| `GetNextControl` | `Control GetNextControl(Control control, bool forward)` | The control after (or before) `control` in this control's subtree, in tab order: siblings by `TabIndex` (ties keep the `Controls` order), each child followed by its own children. |
 | `GetPreferredSize` | `virtual Size GetPreferredSize(Size proposedSize)` | The size the control would like to be when offered `proposedSize`, as in Windows Forms. A zero component proposes no limit on that axis. The proposal is first fitted into `MaximumSize`/`MinimumSize`, the answer of `GetPreferredSizeCore` is fitted again, so the result always respects both limits. The base answers the current `Size`; controls that size themselves measure their content (an auto-sized `Label` or `Button` its caption, a `Panel` its children plus its padding). |
 | `Hide` | `void Hide()` | Hides the control: clears `Visible`. A form's window hides with it. |
 | `Invalidate` | `virtual void Invalidate()` | Requests a full repaint. Owner-drawn controls forward to their canvas surface; controls backed by a native widget repaint themselves through the platform and treat this as a no-op — `IControlPeer` exposes no invalidation seam. |
@@ -2136,6 +2206,7 @@ Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 | `OnHandleCreated` | `protected virtual void OnHandleCreated(EventArgs e)` | Raises `HandleCreated`. |
 | `OnHandleDestroyed` | `protected virtual void OnHandleDestroyed(EventArgs e)` | Raises `HandleDestroyed`. |
 | `OnHelpRequested` | `protected virtual void OnHelpRequested(HelpEventArgs e)` | Raises `HelpRequested`, marking the request handled when a handler ran (as Windows Forms does), and hands an untaken request to the `Parent`. |
+| `OnInvalidated` | `protected virtual void OnInvalidated(InvalidateEventArgs e)` | Raises `Invalidated`. |
 | `OnKeyDown` | `protected virtual void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnKeyPress` | `protected virtual void OnKeyPress(KeyPressEventArgs e)` | The control's own handling of a typed character, after an unhandled `KeyPress`. |
 | `OnKeyUp` | `protected virtual void OnKeyUp(KeyEventArgs e)` | The control's own handling of a key release, after an unhandled `KeyUp`. |
@@ -2175,6 +2246,7 @@ Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 | `ResetCursor` | `void ResetCursor()` | Clears an explicitly set `Cursor` so the control inherits again. |
 | `ResetFont` | `void ResetFont()` | Clears an explicitly set `Font` so the control inherits again. |
 | `ResetForeColor` | `void ResetForeColor()` | Clears an explicitly set `ForeColor` so the control inherits again. |
+| `ResetText` | `virtual void ResetText()` | Empties `Text`. |
 | `ResumeLayout` | `void ResumeLayout()` | Resumes the layout engine and runs the pass the suspension held back, if any. |
 | `ResumeLayout` | `void ResumeLayout(bool performLayout)` | Resumes the layout engine after a `SuspendLayout`. With `performLayout` the held-back pass runs now; without it the request is dropped and the children keep their current bounds until the next layout trigger or an explicit `PerformLayout`. |
 | `ScaleControl` | `protected virtual void ScaleControl(SizeF factor)` | Scales this control's own pixel state — by default its `Bounds`, `Margin` and `Padding`. Override to scale pixel state of your own as well (call the base), or to keep a size the control computes itself (an auto-sized label keeps its measured size). Children are scaled separately, after this returns. |
@@ -2182,6 +2254,9 @@ Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 | `Select` | `void Select()` | Activates this control: gives it the keyboard focus, as WinForms' parameterless `Control.Select`. |
 | `SendToBack` | `void SendToBack()` | Moves this control to the bottom of its parent's z-order, under its siblings. |
 | `SetAutoSizeMode` | `protected void SetAutoSizeMode(AutoSizeMode mode)` | Chooses how an auto-sized control follows its content. Stores the mode only; the public `AutoSizeMode` properties also ask for a layout pass. |
+| `SetBoundsCore` | `protected virtual void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)` | Applies new bounds, as Windows Forms' `SetBoundsCore`: every write of `Bounds`, `Location`, `Size`, the edges, `SetBounds` and a layout engine placing the control ends here, so an override can constrain them (keep the control square, snap it to a grid) and call the base with the values it wants. `MinimumSize` and `MaximumSize` still apply after it. A native window reporting a user's move or resize does not pass through it. |
+| `SetBounds` | `void SetBounds(int x, int y, int width, int height)` | Sets location and size at once, as Windows Forms' `SetBounds`. |
+| `SetBounds` | `void SetBounds(int x, int y, int width, int height, BoundsSpecified specified)` | Sets the parts of the bounds `specified` names; the others keep their values. Calls `SetBoundsCore` when anything changes. |
 | `Show` | `void Show()` | Shows the control: sets `Visible`. |
 | `SuspendLayout` | `void SuspendLayout()` | Suspends the layout engine on this container until a matching `ResumeLayout`, so bulk changes (adding many children, resizing several of them) coalesce into one pass. Calls nest; each needs its own resume. |
 | `Update` | `void Update()` | Paints what is invalid now, without waiting for the loop: WinForms' `Control.Update`. The toolkit paints invalid regions on the next pass of the loop, so this processes the waiting messages, paints included. |
@@ -2218,6 +2293,7 @@ Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 | `HandleCreated` | `event EventHandler HandleCreated` | Raised once the control's native peer exists and its state is flushed into it — after its children's, so a handler sees the child handles too. Raised again after a peer re-creation. |
 | `HandleDestroyed` | `event EventHandler HandleDestroyed` | Raised just before the control's native peer is disposed, while `Handle` is still valid — after its children's. Undo any native registration made against the handle here. |
 | `HelpRequested` | `event EventHandler<HelpEventArgs> HelpRequested` | Raised when the user asks for help on this control — F1 while it, or a child that did not take the request, has the focus. A handler takes the request, so it goes no further; one nobody here takes moves on to the `Parent`. `HelpProvider` answers through this event. |
+| `Invalidated` | `event EventHandler<InvalidateEventArgs> Invalidated` | Raised after `Invalidate` asked for a repaint of part of the control, as `System.Windows.Forms.Control.Invalidated`; `InvalidRect` is the part, in client coordinates (the client rectangle for a whole-control invalidation). The arguments are valid only while the handler runs. |
 | `KeyDown` | `event EventHandler<KeyEventArgs> KeyDown` | Raised when a key goes down while this control has the keyboard focus, after the form's dialog-key chain (Tab, Enter → `AcceptButton`, Escape → `CancelButton`, shortcuts, mnemonics) passed on it. As on a native control the event fires before the control acts on the key; a handler that sets `Handled` keeps the key from the control. Owner-drawn controls and the composites hosting an editor raise it for every key; a native `TextBox` raises it through its key seam. |
 | `KeyPress` | `event EventHandler<KeyPressEventArgs> KeyPress` | Raised for a typed character while this control has the keyboard focus; a handler that sets `Handled` keeps the character from the control (type-ahead, text entry). Owner-drawn controls raise it; native widgets keep their characters. |
 | `KeyUp` | `event EventHandler<KeyEventArgs> KeyUp` | Raised when a key is released while this control has the keyboard focus; a handler that sets `Handled` keeps the release from the control. Owner-drawn controls raise it; native widgets keep their releases. |
@@ -2301,13 +2377,23 @@ Implements `IEnumerable`, `IEnumerable<Control>`, `IReadOnlyCollection<Control>`
 | --- | --- | --- |
 | `Count` | `int Count { get; }` | The number of child controls. |
 | `Item` | `Control this[int index] { get; }` | The child control at the given index. |
+| `Item` | `Control this[string key] { get; }` | The first child named `key` (ignoring case), or `null`. |
+| `Owner` | `Control Owner { get; }` | The control whose children these are. |
 | `AddRange` | `void AddRange(params Control[] controls)` | Adds several controls in order. For absolutely-placed or anchored children this is linear (the base `OnChildAdded` lays out only for a docked child); a layout panel that positions its own children re-flows per add, so wrap a large batch into it in `SuspendLayout`/`ResumeLayout` to keep it linear. |
 | `Add` | `void Add(Control control)` | Adds a control and sets its `Parent` to the owner. When the owner is already realized as a container, the control (and its subtree) realizes immediately. |
 | `Clear` | `void Clear()` | Removes every child, clearing their parents and disposing their peer trees. |
+| `ContainsKey` | `bool ContainsKey(string key)` | Whether a child is named `key` (ignoring case). |
 | `Contains` | `bool Contains(Control control)` | Whether the control is a direct child. |
 | `Find` | `Control[] Find(string key, bool searchAllChildren)` | The controls named `key` (ignoring case) among the children, and with `searchAllChildren` among all descendants, depth first, as WinForms' `Controls.Find`. |
+| `GetChildIndex` | `int GetChildIndex(Control child)` | The position of a child. |
+| `GetChildIndex` | `int GetChildIndex(Control child, bool throwException)` | The position of a child; for a control that is none, -1, or with `throwException` an exception. |
 | `GetEnumerator` | `IEnumerator<Control> GetEnumerator()` |  |
+| `IndexOfKey` | `int IndexOfKey(string key)` | The position of the first child named `key` (ignoring case), or -1. |
+| `IndexOf` | `int IndexOf(Control control)` | The position of a child, or -1 when it is none. |
+| `RemoveAt` | `void RemoveAt(int index)` | Removes the child at `index`, as `Remove` does. |
+| `RemoveByKey` | `void RemoveByKey(string key)` | Removes the first child named `key` (ignoring case), if there is one. |
 | `Remove` | `bool Remove(Control control)` | Removes a control, clears its parent and disposes its peer tree, returning the control to its unrealized (but re-realizable) shape. Returns whether it was present. |
+| `SetChildIndex` | `void SetChildIndex(Control child, int newIndex)` | Moves a child to `newIndex`; -1 or an index past the end moves it last. The index is the docking order (the last child docks first), and the native children are stacked again in the new order, the last one on top. |
 
 #### `ControlEventArgs`
 
@@ -2533,14 +2619,20 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `DefaultCellStyle` | `DataGridViewCellStyle DefaultCellStyle { get; set; }` | The grid level of the cell-style chain: what every cell inherits when nothing closer sets a member. Unset members fall back to the theme (field background, control text, selection colours), the grid's `Font` and the column's own `Alignment` and `WrapText`. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 240×150. |
 | `EditMode` | `DataGridViewEditMode EditMode { get; set; }` | How cells enter edit mode. Defaults to `EditOnKeystrokeOrF2`. |
-| `EditingControl` | `Control EditingControl { get; }` | The hosted editor control while a `Text`, `MaskedText`, `NumericUpDown` or `DomainUpDown` cell is in edit mode, or `null` (popup- and dialog-based kinds host no child control). |
+| `EditingControl` | `Control EditingControl { get; }` | The hosted editor control while a `Text`, `MaskedText`, `NumericUpDown` or `DomainUpDown` cell is in edit mode, the `DataGridViewComboBoxEditingControl` a `ComboBox` cell's edit hands out (not hosted: the popup picks), or `null` (the other popup- and dialog-based kinds host no child control). |
 | `EnableHeadersVisualStyles` | `bool EnableHeadersVisualStyles { get; set; }` | Whether the headers are drawn as the platform draws them (its header part, the theme's header colours), ignoring the header styles' colours and border styles. Defaults to `true`; switch it off to colour the headers yourself. |
+| `FirstDisplayedCell` | `DataGridViewCell FirstDisplayedCell { get; set; }` | The top-left cell shown, or `null`; setting it scrolls that cell's row and column into the first scrolling place (a frozen one stays where it is). |
+| `FirstDisplayedScrollingColumnHiddenWidth` | `int FirstDisplayedScrollingColumnHiddenWidth { get; }` | How many pixels of `FirstDisplayedScrollingColumnIndex` are scrolled out of view. |
+| `FirstDisplayedScrollingColumnIndex` | `int FirstDisplayedScrollingColumnIndex { get; set; }` | The first column shown right of the frozen columns, or -1; setting it scrolls that column to the left edge. |
+| `FirstDisplayedScrollingRowIndex` | `int FirstDisplayedScrollingRowIndex { get; set; }` | The first row shown below the frozen rows, or -1; setting it scrolls that row to the top. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
 | `FullRowTextSelector` | `Func<object, string> FullRowTextSelector { get; set; }` | Optional selector merging a row into one full-width cell: a row whose result is non-`null` paints that text across every column (a group or separator row) and is skipped by selection, navigation and editing. Runs on the paint path — return a cached string, capture nothing. |
 | `GridColor` | `Color GridColor { get; set; }` | The colour of the lines between cells and headers, or `Empty` (the default) for the theme's `WindowFrame`, as in WinForms (`SystemColors.WindowFrame`). |
 | `HeaderHeight` | `protected int HeaderHeight { get; }` | The pixel height of the column-header row, or 0 when hidden. |
 | `HorizontalOffset` | `int HorizontalOffset { get; set; }` | The horizontal scroll offset in pixels, clamped so the non-frozen columns never scroll past their total width; they are shifted left by this amount while frozen columns stay put. |
+| `HorizontalScrollingOffset` | `int HorizontalScrollingOffset { get; set; }` | The horizontal scroll position in pixels: `HorizontalOffset` under its WinForms name. |
 | `IsCurrentCellDirty` | `bool IsCurrentCellDirty { get; }` | Whether the hosted editor's content has changed since the edit began — cleared when the edit ends. Popup-based kinds commit through their pick gesture and never report dirty. |
+| `IsCurrentCellInEditMode` | `bool IsCurrentCellInEditMode { get; }` | Whether the current cell edits, as WinForms' `IsCurrentCellInEditMode`: `IsEditing`. |
 | `IsCurrentRowDirty` | `bool IsCurrentRowDirty { get; }` | Whether the current row has changes not yet committed: an edited cell, or a value stored since the row became current. A `VirtualMode` grid asks `RowDirtyStateNeeded`. |
 | `IsEditing` | `bool IsEditing { get; }` | Whether a cell is currently in edit mode. |
 | `IsHorizontalScrollBarVisible` | `bool IsHorizontalScrollBarVisible { get; }` | Whether the horizontal scrollbar strip is currently shown (the columns overflow the viewport). |
@@ -2587,29 +2679,62 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `SortedColumn` | `DataGridViewColumn SortedColumn { get; }` | The column the grid is currently sorted by, or `null`. |
 | `StandardTab` | `bool StandardTab { get; set; }` | Whether Tab moves the focus to the next control rather than to the next cell. Off (the default), Tab and Shift+Tab walk the cells in display order, wrapping over the row edges, and leave the grid only past its last (or before its first) cell; while a cell edits, Tab always commits and moves to the next editable cell. |
 | `TopRow` | `int TopRow { get; set; }` | The display index of the first visible data row (vertical scroll position). Assigning scrolls there, clamped to the scrollable range — the same state the vertical scrollbar's thumb reads and writes. |
+| `VerticalScrollingOffset` | `int VerticalScrollingOffset { get; }` | The vertical scroll position in pixels: the height of the rows scrolled out above the first one shown. |
 | `VirtualMode` | `bool VirtualMode { get; set; }` | Whether rows are served on demand by `RetrieveVirtualRow` over a `VirtualRowCount` instead of from `Items`, so a million-row query never materialises. Sorting is left to the data source while virtual (the grid cannot compare rows it has not fetched), and `Items` is ignored. Defaults to `false`. |
 | `VirtualRowCount` | `int VirtualRowCount { get; set; }` | The row count exposed while `VirtualMode` is on, or `-1` for an unknown size: the grid then probes past what it has confirmed, growing as you scroll until `RetrieveVirtualRow` reports the end. |
 | `VisibleRowCount` | `protected int VisibleRowCount { get; }` | The number of fully visible data rows, assuming the default `RowHeight` and accounting for the horizontal scrollbar strip when it is shown. |
+| `AreAllCellsSelected` | `bool AreAllCellsSelected(bool includeInvisibleCells)` | Whether every cell is selected; `includeInvisibleCells` counts the cells of hidden rows and columns too. `false` for a grid without cells. |
+| `AutoResizeColumnHeadersHeight` | `protected void AutoResizeColumnHeadersHeight(bool fixedRowHeadersWidth, bool fixedColumnsWidth)` | Sizes the column header row once; the row and column headers keep their widths either way. |
+| `AutoResizeColumnHeadersHeight` | `protected void AutoResizeColumnHeadersHeight(int columnIndex, bool fixedRowHeadersWidth, bool fixedColumnWidth)` | Grows the column header row once to fit one column's caption; the headers keep their widths. |
+| `AutoResizeColumnHeadersHeight` | `void AutoResizeColumnHeadersHeight()` | Sizes the column header row once to its tallest caption, wrapped to its column when the header style wraps. Does nothing before the grid is realized. |
+| `AutoResizeColumnHeadersHeight` | `void AutoResizeColumnHeadersHeight(int columnIndex)` | Grows the column header row once to fit one column's caption. |
 | `AutoResizeColumn` | `void AutoResizeColumn(int columnIndex)` | Sizes a column to its contents, as WinForms' `AutoResizeColumn` with `AllCells`: the widest of its header text and every row's cell text, plus the cell padding. Does nothing before the grid is realized. |
+| `AutoResizeColumns` | `protected void AutoResizeColumns(DataGridViewAutoSizeColumnMode autoSizeColumnsMode, bool fixedHeight)` | Sizes every visible column once; rows keep their heights either way, so `fixedHeight` changes nothing. |
+| `AutoResizeColumns` | `void AutoResizeColumns()` | Sizes every visible column to its contents, as `AutoResizeColumn` does one. |
+| `AutoResizeColumns` | `void AutoResizeColumns(DataGridViewAutoSizeColumnMode autoSizeColumnsMode)` | Sizes every visible column once by `autoSizeColumnsMode`; `None` leaves them. |
+| `AutoResizeRowHeadersWidth` | `void AutoResizeRowHeadersWidth(DataGridViewRowHeadersWidthSizeMode rowHeadersWidthSizeMode)` | Sizes the row header column once to fit the row header values, as WinForms' method of that name. Does nothing before the grid is realized. |
+| `AutoResizeRowHeadersWidth` | `void AutoResizeRowHeadersWidth(DataGridViewRowHeadersWidthSizeMode rowHeadersWidthSizeMode, bool fixedColumnHeadersHeight, bool fixedRowsHeight)` | Sizes the row header column once to fit the row header values, as WinForms' method of that name. Does nothing before the grid is realized. |
+| `AutoResizeRowHeadersWidth` | `void AutoResizeRowHeadersWidth(int rowIndex, DataGridViewRowHeadersWidthSizeMode rowHeadersWidthSizeMode)` | Widens the row header column once so the header of row `rowIndex` fits, as WinForms' method of that name; a negative index fits the headers `rowHeadersWidthSizeMode` names. |
+| `AutoResizeRowHeadersWidth` | `void AutoResizeRowHeadersWidth(int rowIndex, DataGridViewRowHeadersWidthSizeMode rowHeadersWidthSizeMode, bool fixedColumnHeadersHeight, bool fixedRowHeight)` | Widens the row header column once so the header of row `rowIndex` fits, as WinForms' method of that name; a negative index fits the headers `rowHeadersWidthSizeMode` names. |
 | `AutoResizeRow` | `void AutoResizeRow(int rowIndex)` | Sizes a row to its contents, as WinForms' `AutoResizeRow` with `AllCells`: the tallest of its wrapped text cells, at least `RowHeight`; the row keeps that height as its own. Does nothing before the grid is realized. |
+| `AutoResizeRows` | `protected void AutoResizeRows(DataGridViewAutoSizeRowsMode autoSizeRowsMode, bool fixedWidth)` | Sizes every row once; columns keep their widths either way, so `fixedWidth` changes nothing. |
+| `AutoResizeRows` | `protected void AutoResizeRows(int rowIndexStart, int rowsCount, DataGridViewAutoSizeRowMode autoSizeRowMode, bool fixedWidth)` | Sizes `rowsCount` rows from `rowIndexStart` once: `RowHeader` to the one line a row header shows, the cell modes to the tallest wrapped cell. |
+| `AutoResizeRows` | `void AutoResizeRows()` | Sizes every row to its contents, as `AutoResizeRow` does one. |
+| `AutoResizeRows` | `void AutoResizeRows(DataGridViewAutoSizeRowsMode autoSizeRowsMode)` | Sizes every row once by `autoSizeRowsMode`. |
+| `BeginEdit` | `bool BeginEdit(bool selectAll)` | Puts the current cell into edit mode, as `BeginEdit` does for it, then selects the editor's whole text or puts the caret at its end. |
 | `BeginEdit` | `bool BeginEdit(int rowIndex, int columnIndex)` | Puts the given cell into edit mode: a hosted `TextBox` (`Text`) or `NumericUpDown` (`NumericUpDown`) positioned over the cell, or a popup — the choice list of a `ComboBox` cell, the taller list of a `ListBox` or `CheckedListBox` cell, the month calendar of a `DateTime` cell — below it. Refused (returning `false`) for read-only cells, kinds without their edit selectors/setters, merged or hidden rows, cells outside the visible window, a veto from `CellBeginEdit`, or popup kinds before realization. An edit already active on another cell is committed first; its validation veto also refuses the new edit. |
 | `CancelEdit` | `void CancelEdit()` | Leaves edit mode without writing anything, raising `CellEndEdit`. A no-op while nothing edits. |
 | `ClearSelection` | `void ClearSelection()` | Deselects everything. The current cell stays where it is, except in a single-row `FullRowSelect` grid, whose selected row is its current row. |
 | `CommitEdit` | `bool CommitEdit()` | Commits the active edit: the editor's value runs through `CellValidating` (a veto returns `false` and keeps the cell in edit mode), is written through the column's setter, and the cell leaves edit mode raising `CellEndEdit`. For the single-value popup kinds — which commit through their own pick gestures — this closes the popup without a write; for the set-valued ones it is the commit, writing everything the popup has ticked through `CheckedItemsSetter`. A no-op returning `true` while nothing edits. |
+| `CommitEdit` | `bool CommitEdit(DataGridViewDataErrorContexts context)` | Stores the active edit, as WinForms' `CommitEdit` does, and keeps the cell in edit mode: `CellValueChanged` follows and `IsCurrentCellDirty` turns false. |
 | `CreateAccessibilityInstance` | `protected override AccessibleObject CreateAccessibilityInstance()` | Creates `AccessibilityObject`; a control with parts a screen reader should reach (rows, nodes, items) returns its own `ControlAccessibleObject` subclass with children. |
 | `CreateColumnFilterMenu` | `ContextMenuStrip CreateColumnFilterMenu(DataGridViewColumn column)` | Builds the filter menu for a column: a searchable list of its distinct values as check items, headed by an all-or-nothing toggle. Public so an application can open it from its own gesture — a keyboard shortcut, a toolbar button — rather than only from the header glyph. |
+| `DisplayedColumnCount` | `int DisplayedColumnCount(bool includePartialColumns)` | How many columns show, frozen ones included; `includePartialColumns` counts those the right edge or the frozen columns cut. |
+| `DisplayedRowCount` | `int DisplayedRowCount(bool includePartialRow)` | How many rows show, frozen ones included; `includePartialRow` counts the one the bottom edge cuts. |
+| `EndEdit` | `bool EndEdit()` | Stores the active edit and leaves edit mode: `CommitEdit` under its WinForms name. |
+| `EndEdit` | `bool EndEdit(DataGridViewDataErrorContexts context)` | Stores the active edit and leaves edit mode; the context is not needed, as an error goes to `DataError` either way. |
 | `EnsureVisible` | `void EnsureVisible(int rowIndex)` | Scrolls so the given data row (an `Items` index) is visible. |
 | `GenerateColumnsFor` | `void GenerateColumnsFor<T>()` | Makes the columns `AutoGenerateColumns` makes for items of `T`, before any item is there: the headers of an empty typed list, as WinForms shows them. Does nothing while `AutoGenerateColumns` is off. |
 | `GetCellBounds` | `Rectangle GetCellBounds(int rowIndex, int columnIndex)` | The client-space rectangle of a cell, honoring scroll positions, per-row heights, hidden rows, sorting and the display order (frozen columns at their pinned x). `Empty` when the cell lies outside the visible window — the geometry editors are hosted over. |
+| `GetCellCount` | `int GetCellCount(DataGridViewElementStates includeFilter)` | How many cells have every state of `includeFilter`; `None` counts them all. |
+| `GetCellDisplayRectangle` | `Rectangle GetCellDisplayRectangle(int columnIndex, int rowIndex, bool cutOverflow)` | The rectangle a cell shows in, a header cell for `rowIndex` or `columnIndex` -1 (the top-left header for both); empty when it is scrolled out of view. `cutOverflow` clips it to the part not under a scroll bar or the frozen columns. |
 | `GetCellErrorText` | `string GetCellErrorText(int rowIndex, int columnIndex)` | The error text of a cell, empty for none. Indices are model (Items/Columns) indices. |
 | `GetCellTooltip` | `string GetCellTooltip(int rowIndex, int columnIndex)` | The tooltip text the column's `TooltipSelector` yields for the given cell, or `null`. Indices are model (Items/Columns) indices. |
 | `GetCellTooltip` | `string GetCellTooltip(int rowIndex, int columnIndex, int imageIndex)` | The tooltip text for a cell, preferring the column's `ImageTooltipSelector` when `imageIndex` names an icon of a `MultiImage` cell, and falling back to the cell-wide `TooltipSelector`. Indices are model indices. |
 | `GetClipboardContent` | `string GetClipboardContent()` | The selection as clipboard text: tab-separated cells in display column order, one line per row in display order, lines joined with CR LF, each cell formatted through the usual display selectors. Whole rows (FullRowSelect) copy every column and merged rows their full-row text; selected columns copy every row; cells copy the rectangle around them, with the unselected cells inside it empty. The column header texts lead as `ClipboardCopyMode` says, and so do the row header cells, which copy empty, as in WinForms. Empty without a selection; Ctrl+C puts exactly this on the system clipboard through the backend. |
+| `GetColumnDisplayRectangle` | `Rectangle GetColumnDisplayRectangle(int columnIndex, bool cutOverflow)` | The rectangle a column shows in, from its header to the bottom of the grid; empty when it is scrolled out of view. `cutOverflow` clips it to the part not under a scroll bar or the frozen columns. |
 | `GetFilterValues` | `IReadOnlyList<string> GetFilterValues(DataGridViewColumn column)` | The distinct values a column displays, in first-seen order, as the filter menu offers them. Built from the rows the other columns' filters still admit, so narrowing one column does not empty the menus of the rest — the behaviour every spreadsheet has. |
+| `GetRowDisplayRectangle` | `Rectangle GetRowDisplayRectangle(int rowIndex, bool cutOverflow)` | The rectangle a row shows in, from its header to its last displayed column; empty when it is scrolled out of view. `cutOverflow` clips it to the part not under a scroll bar. |
 | `GetRowErrorText` | `string GetRowErrorText(int rowIndex)` | The error text of a row, empty for none. The index is a model (Items) index. |
+| `HitTest` | `HitTestInfo HitTest(int x, int y)` | Where a point lies: the cell, header or scroll bar, with the row and column found there. |
+| `InvalidateCell` | `void InvalidateCell(DataGridViewCell dataGridViewCell)` | Repaints one cell. |
+| `InvalidateCell` | `void InvalidateCell(int columnIndex, int rowIndex)` | Repaints one cell. |
+| `InvalidateColumn` | `void InvalidateColumn(int columnIndex)` | Repaints one column, its cells read again. |
+| `InvalidateRow` | `void InvalidateRow(int rowIndex)` | Repaints one row, its cells read again. |
 | `IsCellReadOnly` | `bool IsCellReadOnly(object rowItem, DataGridViewColumn column)` | Whether the given cell refuses edits and check toggling: read-only at any level (grid, column, or the column's per-cell predicate) makes the cell read-only, matching WinForms semantics. |
 | `IsCellSelected` | `bool IsCellSelected(int columnIndex, int rowIndex)` | Whether the cell at `columnIndex` (into `Columns`) and `rowIndex` (into `Items`) is selected, through its row, its column or itself. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | The grid claims Enter (activate/commit) always, plus Escape (cancel) and Tab/Shift+Tab (in-grid cell navigation) while a cell edit runs. |
+| `NotifyCurrentCellDirty` | `void NotifyCurrentCellDirty(bool dirty)` | Marks the edited cell's value changed or not, as a custom editor tells WinForms' grid: raises `CurrentCellDirtyStateChanged` when `IsCurrentCellDirty` flips. Does nothing while no cell edits. |
 | `OnCancelRowEdit` | `protected virtual void OnCancelRowEdit(QuestionEventArgs e)` | Raises `CancelRowEdit`. |
 | `OnCellBeginEdit` | `protected virtual void OnCellBeginEdit(DataGridViewCellCancelEventArgs e)` | Raises `CellBeginEdit`. |
 | `OnCellClick` | `protected virtual void OnCellClick(DataGridViewCellEventArgs e)` | Raises `CellClick`. |
@@ -2673,16 +2798,24 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `OnUserDeletedRow` | `protected virtual void OnUserDeletedRow(DataGridViewRowEventArgs e)` | Raises `UserDeletedRow`. |
 | `OnUserDeletingRow` | `protected virtual void OnUserDeletingRow(DataGridViewRowCancelEventArgs e)` | Raises `UserDeletingRow`. |
 | `Paste` | `void Paste(string text)` | Pastes tab-separated text into the grid starting at the current cell: lines map onto display rows from the current row downward (skipping hidden, unselectable and merged rows), cells onto display columns from the current column rightward; content past the last column or row is dropped. Each target cell converts its text to the column kind's value and writes through that kind's setter — read-only cells, display-only columns and unparseable text are skipped, their position still consumed, and every write runs `CellValidating` first (a veto skips that one cell). `PasteCompleted` closes the operation. Ctrl+V feeds this from the system clipboard through the backend. A no-op without a current cell. |
+| `RefreshEdit` | `bool RefreshEdit()` | Puts the cell's stored value back into the active editor, dropping what was typed; the cell stays in edit mode. |
 | `ResetAlternatingRowColor` | `void ResetAlternatingRowColor()` | Clears an explicit `AlternatingRowColor` so it follows the theme again. |
 | `SelectAll` | `void SelectAll()` | Selects every row, column or cell the `SelectionMode` selects in. Does nothing without `MultiSelect`; Ctrl+A calls it. |
 | `SetColumnFilter` | `void SetColumnFilter(DataGridViewColumn column, IReadOnlyCollection<string> accepted)` | Applies a column's accepted values and re-lays the grid out. A set covering every value the column shows is stored as no filter at all, so the header glyph stops claiming one is active. |
 | `Sort` | `void Sort(DataGridViewColumn column, SortOrder order)` | Sorts the presentation by the given column and direction, or clears the sort when `column` is `null` or `order` is `None`. Sorting reorders an index indirection — `Items` is never mutated — rebuilt lazily after item changes. |
+| `Sort` | `void Sort(IComparer comparer)` | Orders the rows by `comparer`, which compares two `DataGridViewRow`s; ties keep the items' order. The order holds, rows added later sorted in, until a column sorts. `Items` is not reordered. |
+| `UpdateCellErrorText` | `void UpdateCellErrorText(int columnIndex, int rowIndex)` | Shows a cell's error text again: `CellErrorTextNeeded` is asked at the next paint. |
+| `UpdateCellValue` | `void UpdateCellValue(int columnIndex, int rowIndex)` | Shows a cell's value again after it changed outside the grid: the cell is read and formatted anew. |
+| `UpdateRowErrorText` | `void UpdateRowErrorText(int rowIndex)` | Shows a row's error text again: `RowErrorTextNeeded` is asked at the next paint. |
+| `UpdateRowErrorText` | `void UpdateRowErrorText(int rowIndexStart, int rowIndexEnd)` | Shows the error texts of a range of rows again. |
+| `UpdateRowHeightInfo` | `void UpdateRowHeightInfo(int rowIndex, bool updateToEnd)` | Lays a row out again after its height info changed outside the grid (`RowHeightInfoNeeded` is asked anew); `updateToEnd` lays out the rows below it too. |
 | `AllowUserToAddRowsChanged` | `event EventHandler AllowUserToAddRowsChanged` | `AllowUserToAddRows` changed. |
 | `AllowUserToDeleteRowsChanged` | `event EventHandler AllowUserToDeleteRowsChanged` | `AllowUserToDeleteRows` changed. |
 | `AllowUserToOrderColumnsChanged` | `event EventHandler AllowUserToOrderColumnsChanged` | `AllowUserToOrderColumns` changed. |
 | `AllowUserToResizeColumnsChanged` | `event EventHandler AllowUserToResizeColumnsChanged` | `AllowUserToResizeColumns` changed. |
 | `AllowUserToResizeRowsChanged` | `event EventHandler AllowUserToResizeRowsChanged` | `AllowUserToResizeRows` changed. |
 | `AlternatingRowsDefaultCellStyleChanged` | `event EventHandler AlternatingRowsDefaultCellStyleChanged` | Raised after `AlternatingRowsDefaultCellStyle` changed. |
+| `AutoGenerateColumnsChanged` | `event EventHandler AutoGenerateColumnsChanged` | `AutoGenerateColumns` changed. |
 | `AutoSizeChanged` | `event EventHandler AutoSizeChanged` | Raised after `AutoSize` changed. |
 | `AutoSizeColumnModeChanged` | `event EventHandler<DataGridViewAutoSizeColumnModeEventArgs> AutoSizeColumnModeChanged` | A column's `AutoSizeMode` changed. |
 | `AutoSizeColumnsModeChanged` | `event EventHandler AutoSizeColumnsModeChanged` | `AutoSizeColumnsMode` changed. |
@@ -2797,6 +2930,25 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `UserDeletedRow` | `event EventHandler<DataGridViewRowEventArgs> UserDeletedRow` | Raised after the Delete key removed a row. |
 | `UserDeletingRow` | `event EventHandler<DataGridViewRowCancelEventArgs> UserDeletingRow` | Raised before the Delete key removes a row; set `Cancel` to keep it. |
 
+#### `DataGridView.HitTestInfo`
+
+What `HitTest` found at a point: the kind of place, and the row and column there (-1 where there is none) with the edges they start at.
+
+Implements `IEquatable<HitTestInfo>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Nowhere` | `static readonly HitTestInfo Nowhere` | The result for a point on none of the grid's parts. |
+| `ColumnIndex` | `int ColumnIndex { get; }` | The column there, or -1. |
+| `ColumnX` | `int ColumnX { get; }` | The left edge of the column there, or -1. |
+| `RowIndex` | `int RowIndex { get; }` | The row there, or -1. |
+| `RowY` | `int RowY { get; }` | The top edge of the row there, or -1. |
+| `Type` | `DataGridViewHitTestType Type { get; }` | The kind of place the point is on. |
+| `Equals` | `bool Equals(HitTestInfo other)` |  |
+| `Equals` | `override bool Equals(object obj)` |  |
+| `GetHashCode` | `override int GetHashCode()` |  |
+| `ToString` | `override string ToString()` |  |
+
 #### `DataGridViewAutoSizeColumnMode`
 
 How a `DataGridViewColumn` computes its width.
@@ -2819,6 +2971,16 @@ Inherits `EventArgs`.
 | `Column` | `DataGridViewColumn Column { get; }` | The column. |
 | `PreviousMode` | `DataGridViewAutoSizeColumnMode PreviousMode { get; }` | The mode the column had before. |
 
+#### `DataGridViewAutoSizeRowMode`
+
+Which cells of a row size it, for the protected `DataGridView` row sizing.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `RowHeader` | `1` | The row header only. |
+| `AllCellsExceptHeader` | `2` | The cells, not the row header. |
+| `AllCells` | `3` | The cells and the row header. |
+
 #### `DataGridViewAutoSizeRowsMode`
 
 How a data grid determines the height of each row.
@@ -2839,32 +3001,64 @@ Inherits `EventArgs`.
 | `DataGridViewBindingCompleteEventArgs` | `DataGridViewBindingCompleteEventArgs(ListChangedType listChangedType)` | A `DataGridView` finished filling its rows from the data source (`DataBindingComplete`). |
 | `ListChangedType` | `ListChangedType ListChangedType { get; }` | How the rows changed: `Reset` for a fill from the data source. |
 
+#### `DataGridViewButtonCell`
+
+A cell of a `Button` column.
+
+Inherits `DataGridViewCell`. Implements `IEquatable<DataGridViewCell>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `UseColumnTextForButtonValue` | `bool UseColumnTextForButtonValue { get; }` | Whether the button shows the column's text: the column's `UseColumnTextForValue`. |
+
 #### `DataGridViewCell`
 
-A cell of a `DataGridView`: a view over one column of one row item, as the row's `Cells` and `SelectedCells` hand it out. The grid keeps no cell objects, so two views of the same cell are equal rather than the same object.
+A cell of a `DataGridView`: a view over one column of one row item, as the row's `Cells` and `SelectedCells` hand it out. The grid keeps no cell objects, so two views of the same cell are equal rather than the same object. A cell of a column whose `Kind` WinForms has a cell class for is that class (`DataGridViewTextBoxCell`, `DataGridViewCheckBoxCell`, `DataGridViewComboBoxCell`, `DataGridViewButtonCell`, `DataGridViewLinkCell`, `DataGridViewImageCell`), so `grid[0, row] as DataGridViewComboBoxCell` works as it does there.
 
 Implements `IEquatable<DataGridViewCell>`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ColumnIndex` | `int ColumnIndex { get; }` | The cell's column index into `Columns`. |
+| `ContentBounds` | `Rectangle ContentBounds { get; }` | Where the cell's contents sit, relative to the cell: inside its padding. |
 | `ContextMenuStrip` | `ContextMenuStrip ContextMenuStrip { get; set; }` | The menu a right-click on the cell opens: `CellContextMenuStripNeeded` starts from it, and without one the row's, the column's and the grid's menu follow. |
 | `DataGridView` | `DataGridView DataGridView { get; }` | The grid the cell belongs to. |
+| `DefaultNewRowValue` | `object DefaultNewRowValue { get; }` | The value a new row's cell starts with: none. |
+| `Displayed` | `bool Displayed { get; }` | Whether the cell shows on screen. |
+| `EditType` | `Type EditType { get; }` | The type of the control the cell edits in, as WinForms' `EditType`: the text box editing control for a text cell, the combo box editing control for a combo box cell, the up-down or time picker for those kinds; `null` for a cell that edits in a popup, a dialog or not at all. |
+| `EditedFormattedValue` | `object EditedFormattedValue { get; }` | What the cell shows while it edits: the editor's text; otherwise its `FormattedValue`. |
+| `ErrorIconBounds` | `Rectangle ErrorIconBounds { get; }` | Where the error glyph sits, relative to the cell; empty while the cell shows none. |
 | `ErrorText` | `string ErrorText { get; set; }` | The cell's own error text, shown as the error glyph while `ShowCellErrors` is on; it comes before the column's `ErrorTextSelector`. Empty for none. |
+| `FormattedValueType` | `Type FormattedValueType { get; }` | The type of what the cell shows: a check state for a check box cell, an image for an image cell, else text. |
 | `FormattedValue` | `object FormattedValue { get; }` | The text the cell shows (a `String`), through the column's display selectors and `CellFormatting`. |
+| `Frozen` | `bool Frozen { get; }` | Whether the cell's row or column is frozen. |
+| `HasStyle` | `bool HasStyle { get; }` | Whether the cell has a style of its own. |
+| `InheritedState` | `DataGridViewElementStates InheritedState { get; }` | The cell's states, as its row, its column and itself give them. |
 | `InheritedStyle` | `DataGridViewCellStyle InheritedStyle { get; }` | The style the cell shows: its `Style` over the column's `CellStyleSelector`, the row's `DefaultCellStyle`, on an alternating row `AlternatingRowsDefaultCellStyle`, `RowsDefaultCellStyle`, the column's and the grid's `DefaultCellStyle`, as WinForms resolves it. A member no level sets stays empty: the theme supplies it. |
+| `IsInEditMode` | `bool IsInEditMode { get; }` | Whether this cell edits now. |
 | `OwningColumn` | `DataGridViewColumn OwningColumn { get; }` | The column the cell is in. |
 | `OwningRow` | `DataGridViewRow OwningRow { get; }` | The row the cell is in. |
+| `PreferredSize` | `Size PreferredSize { get; }` | The size the cell's contents want; -1 by -1 before the grid is realized. |
 | `ReadOnly` | `bool ReadOnly { get; set; }` | Whether the cell refuses edits: its own setting, or a read-only grid, column or row, as in WinForms. Setting it sets the cell's own. |
+| `Resizable` | `bool Resizable { get; }` | Whether the user may resize the cell's row or column. |
 | `RowIndex` | `int RowIndex { get; }` | The cell's row index into `Items`. |
-| `Selected` | `bool Selected { get; }` | Whether the cell is selected, through its row, its column or itself. |
+| `Selected` | `bool Selected { get; set; }` | Whether the cell is selected, through its row, its column or itself. Setting it selects the cell (its row in `FullRowSelect`, its column in `FullColumnSelect`) or takes it out of the selection. |
+| `Size` | `Size Size { get; }` | The cell's size: its column's width and its row's height. |
+| `State` | `DataGridViewElementStates State { get; }` | The states the cell has of its own: selected, read only. |
 | `Style` | `DataGridViewCellStyle Style { get; set; }` | The cell level of the style chain, kept with the row item: it comes over the column's `CellStyleSelector`, the row levels, the column's and the grid's style. Assign a whole style to change it. |
 | `Tag` | `object Tag { get; set; }` | Data of the caller's own, kept with the row item, so it follows the item through sorting. |
 | `ToolTipText` | `string ToolTipText { get; set; }` | The cell's own tip; it comes before the column's `TooltipSelector`. Empty for none. |
+| `ValueType` | `Type ValueType { get; }` | The type of the cell's value: its column's `ValueType`. |
 | `Value` | `object Value { get; set; }` | The cell's value: the column's `ValueSelector` over the row item. Setting it stores through the column's `ValueSetter`, else its `TextSetter` with the value's text, else into an unbound `object?[]` row at the column's index, and raises `CellValueChanged`; a column with none of them throws `NotSupportedException`. |
+| `Visible` | `bool Visible { get; }` | Whether the cell's row and column both show rather than being hidden. |
 | `Equals` | `bool Equals(DataGridViewCell other)` |  |
 | `Equals` | `override bool Equals(object obj)` |  |
+| `GetContentBounds` | `Rectangle GetContentBounds(int rowIndex)` | Where the contents of this column's cell in the row at `rowIndex` sit, relative to the cell. |
+| `GetEditedFormattedValue` | `object GetEditedFormattedValue(int rowIndex, DataGridViewDataErrorContexts context)` | What this column's cell in the row at `rowIndex` shows while it edits, else its formatted value. |
 | `GetHashCode` | `override int GetHashCode()` |  |
+| `GetInheritedContextMenuStrip` | `ContextMenuStrip GetInheritedContextMenuStrip(int rowIndex)` | The menu a right-click on this column's cell in the row at `rowIndex` opens without a `CellContextMenuStripNeeded` handler: the cell's own, else the row's, the column's or the grid's. |
+| `GetInheritedState` | `DataGridViewElementStates GetInheritedState(int rowIndex)` | The states of the cell of this column in the row at `rowIndex`. |
+| `GetInheritedStyle` | `DataGridViewCellStyle GetInheritedStyle(DataGridViewCellStyle? inheritedCellStyle, int rowIndex, bool includeColors)` | The style this column's cell in the row at `rowIndex` shows, over `inheritedCellStyle` when given; WinForms' `includeColors` leaves the colours out when `false`. |
 | `ToString` | `override string ToString()` |  |
 
 #### `DataGridViewCellBorderStyle`
@@ -3109,6 +3303,19 @@ Inherits `EventArgs`.
 | `RowIndex` | `int RowIndex { get; }` | The row's index. |
 | `Value` | `object Value { get; set; }` | The cell's value: the one to show for `CellValueNeeded`, the edited one for `CellValuePushed`. |
 
+#### `DataGridViewCheckBoxCell`
+
+A cell of a `Check` column.
+
+Inherits `DataGridViewCell`. Implements `IEquatable<DataGridViewCell>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `FalseValue` | `object FalseValue { get; }` | The value that stands for unchecked: the column's `FalseValue`. |
+| `IndeterminateValue` | `object IndeterminateValue { get; }` | The value that stands for indeterminate: the column's `IndeterminateValue`. |
+| `ThreeState` | `bool ThreeState { get; }` | Whether the cell has an indeterminate state: the column's `ThreeState`. |
+| `TrueValue` | `object TrueValue { get; }` | The value that stands for checked: the column's `TrueValue`. |
+
 #### `DataGridViewClipboardCopyMode`
 
 Whether Ctrl+C copies the `DataGridView` selection, and when the column header texts come with it.
@@ -3132,6 +3339,7 @@ A column definition for a `DataGridView`. Cell values are produced by reflection
 | `AutoComplete` | `bool AutoComplete { get; set; }` | Whether typing while the choice popup is open moves to the first choice whose display text starts with the typed text, ignoring case; a keystroke that matches nothing any more starts a new search. `true` by default, as in WinForms. |
 | `AutoSizeMode` | `DataGridViewAutoSizeColumnMode AutoSizeMode { get; set; }` | How the column width is computed. Defaults to `None`. |
 | `CellStyleSelector` | `Func<object, DataGridViewCellStyle> CellStyleSelector { get; set; }` | The cell level of the style chain per row item, the counterpart of a WinForms cell's `Style`; `null` sets nothing. Returns a value type, so it is safe on the paint path. |
+| `CellType` | `Type CellType { get; }` | The WinForms cell class the column's cells are, by its `Kind`. |
 | `CheckedItemsSelector` | `Func<object, IReadOnlyList<object>> CheckedItemsSelector { get; set; }` | Maps a row item to the items currently in the set of a `CheckedListBox` — or multi-select `ListBox` — cell. The cell's text is those items' display texts joined with `", "`, cached per row, so the selector never runs on the paint path. |
 | `CheckedItemsSetter` | `Action<object, IReadOnlyList<object>> CheckedItemsSetter { get; set; }` | Writes the whole picked set back to the row item when a `CheckedListBox` — or multi-select `ListBox` — cell commits. The grid hands over a freshly allocated array holding the picked items in `ItemsSelector` order and keeps no reference to it, so the setter may store it as-is. |
 | `CheckedSelector` | `Func<object, bool> CheckedSelector { get; set; }` | Maps a row item to the check state of a `Check` cell; unset cells render unchecked. |
@@ -3152,6 +3360,7 @@ A column definition for a `DataGridView`. Cell values are produced by reflection
 | `DisplayStyleForCurrentCellOnly` | `bool DisplayStyleForCurrentCellOnly { get; set; }` | Whether `DisplayStyle` applies to the current cell only, every other cell showing just its text. |
 | `DisplayStyle` | `DataGridViewComboBoxDisplayStyle DisplayStyle { get; set; }` | How the cell shows that a list opens there: a drop-down arrow (`DropDownButton`, the default, and `ComboBox`) or nothing but its text (`Nothing`). |
 | `DisplayTextSelector` | `Func<object, string> DisplayTextSelector { get; set; }` | Optional override of the displayed cell text; return `null` to fall back to `ValueSelector`. |
+| `Displayed` | `bool Displayed { get; }` | Whether the column shows on screen. |
 | `DropDownWidth` | `int DropDownWidth { get; set; }` | The width of the choice popup; it is never narrower than the cell, so the default (`1`, as in WinForms) is the cell's width. |
 | `EnabledSelector` | `Func<object, bool> EnabledSelector { get; set; }` | Maps a row item to whether a `Button` cell is enabled; `null` means always enabled. Disabled buttons grey their text and raise no `CellContentClick`. |
 | `ErrorTextSelector` | `Func<object, string> ErrorTextSelector { get; set; }` | The error text of a cell over the row item, shown as the error glyph in the cell and as its tooltip while `ShowCellErrors` is on; `null` or empty for none. Runs on the paint path: return a cached string, capture nothing. |
@@ -3160,6 +3369,7 @@ A column definition for a `DataGridView`. Cell values are produced by reflection
 | `Filter` | `IReadOnlyCollection<string> Filter { get; set; }` | The display values this column accepts, or `null` when it filters nothing. A row shows only while every filtered column accepts the text that column displays for it. |
 | `FormatSelector` | `Func<object, string> FormatSelector { get; set; }` | Optional formatter over the `ValueSelector` result — the reflection-free `CellFormatting` seam: it runs after the value selector and shapes the displayed text only, so editors still seed from the raw value. Its result is cached per cell until the row changes, so it never runs per frame. |
 | `Frozen` | `bool Frozen { get; set; }` | Whether the column is pinned at the left edge: frozen columns form the leading run of the display order and stay put while `HorizontalOffset` scrolls the rest underneath them. |
+| `HasDefaultCellStyle` | `bool HasDefaultCellStyle { get; }` | Whether the column has a style of its own. |
 | `HeaderCell` | `DataGridViewColumnHeaderCell HeaderCell { get; set; }` | The column's header cell: a view over the column, so it is the same header however often it is read. |
 | `HeaderText` | `string HeaderText { get; set; }` | The text painted in the column header. |
 | `ImageGap` | `int ImageGap { get; set; }` | The gap between adjacent icons in a `MultiImage` cell. Defaults to `4`. |
@@ -3174,6 +3384,9 @@ A column definition for a `DataGridView`. Cell values are produced by reflection
 | `Increment` | `decimal Increment { get; set; }` | The step of the `NumericUpDown` editor's spinner buttons and Up/Down keys. |
 | `IndeterminateValue` | `object IndeterminateValue { get; set; }` | The cell value a `ThreeState` check cell shows indeterminate, and stores when it becomes so; `null` stands for `Indeterminate`. |
 | `Index` | `int Index { get; }` | The column's index in its grid's `Columns`, or -1 outside a grid. |
+| `InheritedAutoSizeMode` | `DataGridViewAutoSizeColumnMode InheritedAutoSizeMode { get; }` | How the column sizes: its own `AutoSizeMode`, else the grid's `AutoSizeColumnsMode`. |
+| `InheritedStyle` | `DataGridViewCellStyle InheritedStyle { get; }` | The style the column's cells start from: its `DefaultCellStyle` over the grid's. |
+| `IsDataBound` | `bool IsDataBound { get; }` | Whether the column shows a member of the grid's data source (it has a `DataPropertyName` and the grid a `DataSource`). |
 | `ItemDisplaySelector` | `Func<object, string> ItemDisplaySelector { get; set; }` | Maps a `ItemsSelector` choice to its display text in the popup list; `null` falls back to `ToString()`. It also shapes the closed cell's text for the `ListBox` and `CheckedListBox` kinds, so writing it drops the cached display text. |
 | `ItemValueSelector` | `Func<object, object> ItemValueSelector { get; set; }` | Maps a choice to the value a cell holds and a pick stores, as WinForms' `ValueMember`; `null` (the default) stores the choice itself. With it, the closed cell shows the display text of the choice whose value it holds, and editing starts on that choice. |
 | `ItemsSelector` | `Func<object, IReadOnlyList<object>> ItemsSelector { get; set; }` | Maps a row item to the choices a `ComboBox` cell offers while editing. Return a cached list — required (with `ValueSetter`) for the cell to enter edit mode. |
@@ -3198,11 +3411,13 @@ A column definition for a `DataGridView`. Cell values are produced by reflection
 | `ReadOnlyCellSelector` | `Func<object, bool> ReadOnlyCellSelector { get; set; }` | Optional per-cell read-only predicate over the row item; `null` means not read-only at the cell level. |
 | `ReadOnly` | `bool ReadOnly { get; set; }` | Whether every cell in this column refuses edits and check toggling. Combined with the grid and per-cell levels by `IsCellReadOnly`. |
 | `Resizable` | `DataGridViewTriState Resizable { get; set; }` | Whether the user may drag this column's divider: `True` and `False` override the grid's `AllowUserToResizeColumns`; `NotSet` (the default) inherits it — WinForms semantics. |
+| `Selected` | `bool Selected { get; set; }` | Whether the whole column is selected (in `FullColumnSelect` and `ColumnHeaderSelect`); setting it selects the column there and throws `InvalidOperationException` in the other modes, as in WinForms. |
 | `SelectionMode` | `SelectionMode SelectionMode { get; set; }` | How a `ListBox` cell's popup lets the user pick: `One` (the default) is a single pick committed through `ValueSetter`; `MultiSimple` and `MultiExtended` turn the cell into a set-valued one — read through `CheckedItemsSelector`, committed through `CheckedItemsSetter` — and `None` makes it display-only. Ignored by every other kind (a `CheckedListBox` cell is always set-valued). |
 | `ShowSeconds` | `bool ShowSeconds { get; set; }` | Whether the `TimePicker` editor carries a seconds part. |
 | `SortComparison` | `Comparison<object> SortComparison { get; set; }` | Optional row-item comparison used when this column sorts; `null` falls back to comparing the values `ValueSelector` produces. |
 | `SortMode` | `DataGridViewColumnSortMode SortMode { get; set; }` | Whether clicking this column's header sorts the grid. Defaults to `NotSortable`. |
 | `Sorted` | `bool Sorted { get; set; }` | Whether the `Items` choices are offered sorted by their display text, as WinForms' `DataGridViewComboBoxColumn.Sorted`; choices from `DataSource` or `ItemsSelector` keep their order (WinForms refuses `Sorted` with a data source). |
+| `State` | `DataGridViewElementStates State { get; }` | The column's states: displayed, frozen, read only, resizable, selected, visible; none before it joins a grid. |
 | `Tag` | `object Tag { get; set; }` | Data of the caller's own. |
 | `TextImageRelation` | `TextImageRelation TextImageRelation { get; set; }` | Where the `ImageSelector` icon sits relative to the cell text. Defaults to `ImageBeforeText`, the classic leading icon. |
 | `TextSetter` | `Action<object, string> TextSetter { get; set; }` | Writes a committed `Text` edit back to the row item; `null` (the default) makes the cell display-only, like an unset `CheckedSetter`. |
@@ -3222,6 +3437,7 @@ A column definition for a `DataGridView`. Cell values are produced by reflection
 | `Visible` | `bool Visible { get; set; }` | Whether the column shows. A hidden column takes no space, paints, hit-tests and copies nothing, and the current cell leaves it, as in WinForms. Defaults to `true`. |
 | `Width` | `int Width { get; set; }` | The column width in pixels. |
 | `WrapText` | `bool WrapText { get; set; }` | Whether a text cell without an icon breaks its text into lines at word boundaries and at its own line breaks, instead of one line ending in an ellipsis. The lines start at the cell's top; the last line that fits ends in an ellipsis when more text follows. To grow rows automatically set `AutoSizeRowsMode`. Defaults to `false`. |
+| `GetPreferredWidth` | `int GetPreferredWidth(DataGridViewAutoSizeColumnMode autoSizeColumnMode, bool fixedHeight)` | The width the column wants by `autoSizeColumnMode`: the widest of its cells for the measuring modes, its `Width` otherwise; its width before the grid is realized. |
 
 #### `DataGridViewColumnCollection`
 
@@ -3232,6 +3448,7 @@ Implements `ICollection<DataGridViewColumn>`, `IEnumerable`, `IEnumerable<DataGr
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `Count` | `int Count { get; }` | The number of columns. |
+| `DataGridView` | `DataGridView DataGridView { get; }` | The grid the columns belong to. |
 | `Item` | `DataGridViewColumn this[int index] { get; set; }` | The column at `index`. |
 | `Item` | `DataGridViewColumn this[string columnName] { get; }` | The column named `columnName`, matched regardless of case, or `null` when no column has that name, as in Windows Forms. |
 | `AddRange` | `void AddRange(params DataGridViewColumn[] dataGridViewColumns)` | Adds the columns at the end, in order. |
@@ -3241,7 +3458,14 @@ Implements `ICollection<DataGridViewColumn>`, `IEnumerable`, `IEnumerable<DataGr
 | `Contains` | `bool Contains(DataGridViewColumn dataGridViewColumn)` | Whether `dataGridViewColumn` is one of these columns. |
 | `Contains` | `bool Contains(string columnName)` | Whether a column is named `columnName`, matched regardless of case. |
 | `CopyTo` | `void CopyTo(DataGridViewColumn[] array, int arrayIndex)` |  |
+| `GetColumnCount` | `int GetColumnCount(DataGridViewElementStates includeFilter)` | How many columns have all of `includeFilter`'s states. |
+| `GetColumnsWidth` | `int GetColumnsWidth(DataGridViewElementStates includeFilter)` | The combined width of the columns that have all of `includeFilter`'s states. |
 | `GetEnumerator` | `Enumerator GetEnumerator()` | The columns in order; a value enumerator, so `foreach` allocates nothing. |
+| `GetFirstColumn` | `DataGridViewColumn GetFirstColumn(DataGridViewElementStates includeFilter)` | The first column, in display order, with all of `includeFilter`'s states, or `null`. |
+| `GetFirstColumn` | `DataGridViewColumn GetFirstColumn(DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter)` | The first column, in display order, with all of `includeFilter`'s states and none of `excludeFilter`'s, or `null`. |
+| `GetLastColumn` | `DataGridViewColumn GetLastColumn(DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter)` | The last column, in display order, with all of `includeFilter`'s states and none of `excludeFilter`'s, or `null`. |
+| `GetNextColumn` | `DataGridViewColumn GetNextColumn(DataGridViewColumn dataGridViewColumnStart, DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter)` | The column after `dataGridViewColumnStart`, in display order, with all of `includeFilter`'s states and none of `excludeFilter`'s, or `null`. |
+| `GetPreviousColumn` | `DataGridViewColumn GetPreviousColumn(DataGridViewColumn dataGridViewColumnStart, DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter)` | The column before `dataGridViewColumnStart`, in display order, with all of `includeFilter`'s states and none of `excludeFilter`'s, or `null`. |
 | `IndexOf` | `int IndexOf(DataGridViewColumn dataGridViewColumn)` | The index of `dataGridViewColumn`, or -1. |
 | `Insert` | `void Insert(int columnIndex, DataGridViewColumn dataGridViewColumn)` | Inserts `dataGridViewColumn` at `columnIndex`. |
 | `RemoveAt` | `void RemoveAt(int index)` | Removes the column at `index`. |
@@ -3368,6 +3592,25 @@ Inherits `EventArgs`.
 | `Column` | `DataGridViewColumn Column { get; }` | The column. |
 | `StateChanged` | `DataGridViewElementStates StateChanged { get; }` | The state that changed. |
 
+#### `DataGridViewComboBoxCell`
+
+A cell of a `ComboBox` column, which can list choices of its own.
+
+Inherits `DataGridViewCell`. Implements `IEquatable<DataGridViewCell>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `AutoComplete` | `bool AutoComplete { get; }` | The column's `AutoComplete`. |
+| `DataSource` | `object DataSource { get; }` | The column's `DataSource`. |
+| `DisplayMember` | `string DisplayMember { get; }` | The column's `DisplayMember`. |
+| `DisplayStyleForCurrentCellOnly` | `bool DisplayStyleForCurrentCellOnly { get; }` | The column's `DisplayStyleForCurrentCellOnly`. |
+| `DisplayStyle` | `DataGridViewComboBoxDisplayStyle DisplayStyle { get; }` | The column's `DisplayStyle`. |
+| `DropDownWidth` | `int DropDownWidth { get; }` | The column's `DropDownWidth`. |
+| `Items` | `ObservableList<object> Items { get; }` | The cell's own choices, empty until code adds to it; while it holds any, the cell offers them instead of the column's `Items` or `DataSource`. Kept with the row item, so it follows the item through sorting. |
+| `MaxDropDownItems` | `int MaxDropDownItems { get; }` | The column's `MaxDropDownItems`. |
+| `Sorted` | `bool Sorted { get; }` | The column's `Sorted`. |
+| `ValueMember` | `string ValueMember { get; }` | The column's `ValueMember`. |
+
 #### `DataGridViewComboBoxDisplayStyle`
 
 How a `ComboBox` cell shows that a list opens there, as WinForms' enum of the same name.
@@ -3377,6 +3620,27 @@ How a `ComboBox` cell shows that a list opens there, as WinForms' enum of the sa
 | `ComboBox` | `0` | Drawn as a combo box: here the text and the drop-down arrow, as `DropDownButton`. |
 | `DropDownButton` | `1` | The text and a drop-down arrow (the default). |
 | `Nothing` | `2` | The text alone, across the whole cell. |
+
+#### `DataGridViewComboBoxEditingControl`
+
+The combo box a `DataGridView` hands out while a `ComboBox` cell edits, as WinForms' editing control of that name: its `Items` are the cell's choices and its `SelectedIndex` follows the pick. The grid picks in its own popup list, so the control is never hosted on screen; made by the grid, never designed.
+
+Inherits `ComboBox`. Implements `IBindableComponent`, `IDataGridViewEditingControl`, `IDisposable`, `IWin32Window`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `DataGridViewComboBoxEditingControl` | `DataGridViewComboBoxEditingControl()` | A drop-down list, as the grid makes it. |
+| `EditingControlDataGridView` | `DataGridView EditingControlDataGridView { get; set; }` | The grid whose cell the control edits. |
+| `EditingControlFormattedValue` | `object EditingControlFormattedValue { get; set; }` | The selected choice's text; setting it selects the choice with that text, ignoring case. |
+| `EditingControlRowIndex` | `int EditingControlRowIndex { get; set; }` | The model index of the edited cell's row. |
+| `EditingControlValueChanged` | `bool EditingControlValueChanged { get; set; }` | Whether the value changed since the edit began. |
+| `EditingPanelCursor` | `Cursor EditingPanelCursor { get; }` | The cursor over the area around the control within the cell. |
+| `RepositionEditingControlOnValueChange` | `bool RepositionEditingControlOnValueChange { get; }` | Whether a changed value moves the control within its cell: never, since the grid keeps it at the cell's bounds. |
+| `ApplyCellStyleToEditingControl` | `void ApplyCellStyleToEditingControl(DataGridViewCellStyle dataGridViewCellStyle)` | Takes the cell's font and colours. |
+| `EditingControlWantsInputKey` | `bool EditingControlWantsInputKey(Keys keyData, bool dataGridViewWantsInputKey)` | The list keeps the keys that move its selection, as WinForms' combo box editing control: Up, Down, Page Up, Page Down, Home, End and F4. |
+| `GetEditingControlFormattedValue` | `object GetEditingControlFormattedValue(DataGridViewDataErrorContexts context)` | The edited value as the control shows it, for the given purpose. |
+| `OnSelectedIndexChanged` | `protected override void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
+| `PrepareEditingControlForEdit` | `void PrepareEditingControlForEdit(bool selectAll)` | A drop-down list has no text to select: nothing to do, as in WinForms. |
 
 #### `DataGridViewDataErrorContexts`
 
@@ -3476,6 +3740,31 @@ The edge a `DataGridView` draws around its header cells while `EnableHeadersVisu
 | `Sunken` | `3` | A sunken edge: dark above and to the left, light below and to the right. |
 | `None` | `4` | No edge. |
 
+#### `DataGridViewHitTestType`
+
+The kind of place `HitTest` finds a point on.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `0` | None of the grid's parts. |
+| `Cell` | `1` | A cell. |
+| `ColumnHeader` | `2` | A column header. |
+| `RowHeader` | `3` | A row header. |
+| `TopLeftHeader` | `4` | The header cell above the row headers, left of the column headers. |
+| `HorizontalScrollBar` | `5` | The horizontal scroll bar. |
+| `VerticalScrollBar` | `6` | The vertical scroll bar. |
+
+#### `DataGridViewImageCell`
+
+A cell of an `Image` column.
+
+Inherits `DataGridViewCell`. Implements `IEquatable<DataGridViewCell>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Description` | `string Description { get; }` | What the image shows, in words: the column's `Description`. |
+| `ImageLayout` | `DataGridViewImageCellLayout ImageLayout { get; }` | How the image is laid out: the column's `ImageLayout`. |
+
 #### `DataGridViewImageCellLayout`
 
 How an `Image` cell lays its image out, as WinForms names it.
@@ -3486,6 +3775,16 @@ How an `Image` cell lays its image out, as WinForms names it.
 | `Normal` | `1` | At its own size, centred in the cell and cut off at the cell's edges. |
 | `Stretch` | `2` | Stretched over the whole cell, whatever its proportions. |
 | `Zoom` | `3` | As large as fits in the cell with its proportions kept, centred. |
+
+#### `DataGridViewLinkCell`
+
+A cell of a `Link` column.
+
+Inherits `DataGridViewCell`. Implements `IEquatable<DataGridViewCell>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `UseColumnTextForLinkValue` | `bool UseColumnTextForLinkValue { get; }` | Whether the link shows the column's text: the column's `UseColumnTextForValue`. |
 
 #### `DataGridViewPaintParts`
 
@@ -3516,8 +3815,10 @@ Implements `IEquatable<DataGridViewRow>`.
 | `DataBoundItem` | `object DataBoundItem { get; }` | The row item, or `null` once the row is gone. |
 | `DataGridView` | `DataGridView DataGridView { get; }` | The grid the row belongs to. |
 | `DefaultCellStyle` | `DataGridViewCellStyle DefaultCellStyle { get; set; }` | The row's own style: the row level of the style chain, over `RowStyleSelector`. A value: assign a changed copy (`row.DefaultCellStyle = row.DefaultCellStyle with { BackColor = c }`). |
+| `Displayed` | `bool Displayed { get; }` | Whether the row shows on screen. |
 | `ErrorText` | `string ErrorText { get; set; }` | The row's error text, shown as the error glyph in its row header while `ShowRowErrors` is on; it comes before `RowErrorTextSelector`. |
 | `Frozen` | `bool Frozen { get; set; }` | Whether the row stays under the column headers while the others scroll. Freezing a row freezes every row above it and thawing it thaws every row below it, as in WinForms; frozen rows are counted in display order. |
+| `HasDefaultCellStyle` | `bool HasDefaultCellStyle { get; }` | Whether the row has a style of its own. |
 | `HeaderCell` | `DataGridViewRowHeaderCell HeaderCell { get; set; }` | The row's header cell, a view over the row: its `Value` paints in the row header. Assigning a header cell made on its own takes its settings. |
 | `Height` | `int Height { get; set; }` | The row's height in pixels: its own (set here or dragged by the user), else the one the grid gives it (`RowHeightSelector`, the auto-size mode, `RowHeight`). Setting it gives the row its own height, at least 4 pixels. |
 | `Index` | `int Index { get; }` | The row's index into `Items`. |
@@ -3527,11 +3828,17 @@ Implements `IEquatable<DataGridViewRow>`.
 | `ReadOnly` | `bool ReadOnly { get; set; }` | Whether the row's cells refuse edits; reads `true` on a `ReadOnly` grid, as in WinForms. |
 | `Resizable` | `DataGridViewTriState Resizable { get; set; }` | Whether the user may drag the row's edge in the row headers: the row's own setting, else `AllowUserToResizeRows`. |
 | `Selected` | `bool Selected { get; set; }` | Whether the row is selected as a whole. Setting it selects or deselects the row in `FullRowSelect` and `RowHeaderSelect` (alongside the others only with `MultiSelect`); selecting it in the other modes throws `InvalidOperationException`, as in WinForms. |
+| `State` | `DataGridViewElementStates State { get; }` | The row's states: displayed, frozen, read only, resizable, selected, visible. |
 | `Tag` | `object Tag { get; set; }` | Any object the application keeps with the row. |
 | `Visible` | `bool Visible { get; set; }` | Whether the row shows. A hidden row takes no space; `RowHiddenSelector` and the column filters hide rows as well. |
 | `Equals` | `bool Equals(DataGridViewRow other)` |  |
 | `Equals` | `override bool Equals(object obj)` |  |
+| `GetContextMenuStrip` | `ContextMenuStrip GetContextMenuStrip(int rowIndex)` | The menu a right-click on the row at `rowIndex` opens without a handler: its own, else the grid's. |
+| `GetErrorText` | `string GetErrorText(int rowIndex)` | The error text the row at `rowIndex` shows. |
 | `GetHashCode` | `override int GetHashCode()` |  |
+| `GetPreferredHeight` | `int GetPreferredHeight(int rowIndex, DataGridViewAutoSizeRowMode autoSizeRowMode, bool fixedWidth)` | The height the row at `rowIndex` wants: one line for its header, the tallest wrapped cell for the cell modes. |
+| `GetState` | `DataGridViewElementStates GetState(int rowIndex)` | The states of the row at `rowIndex`. |
+| `SetValues` | `bool SetValues(params object[] values)` | Sets the row's cell values, one per column in order; `false` when there are more values than columns (the extra ones are left out). |
 | `ToString` | `override string ToString()` |  |
 
 #### `DataGridViewRowCancelEventArgs`
@@ -3542,10 +3849,12 @@ Inherits `EventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `DataGridViewRowCancelEventArgs` | `DataGridViewRowCancelEventArgs(int rowIndex, object item)` | A row about to be deleted by the user (`UserDeletingRow`); setting `Cancel` keeps it. |
+| `DataGridViewRowCancelEventArgs` | `DataGridViewRowCancelEventArgs(DataGridViewRow dataGridViewRow)` | Arguments for a row view, as WinForms' constructor of that shape. |
+| `DataGridViewRowCancelEventArgs` | `DataGridViewRowCancelEventArgs(int rowIndex, object item)` | Arguments for the row at `rowIndex` holding `item`, of no grid. |
 | `Cancel` | `bool Cancel { get; set; }` | Set by a handler to keep the row. |
 | `Item` | `object Item { get; }` | The row item. |
 | `RowIndex` | `int RowIndex { get; }` | The row's index into `Items`. |
+| `Row` | `DataGridViewRow Row { get; set; }` | The row as a view, as WinForms' `Row`; `null` for arguments made with an index. |
 
 #### `DataGridViewRowCollection`
 
@@ -3556,18 +3865,35 @@ Implements `IEnumerable`, `IEnumerable<DataGridViewRow>`, `IReadOnlyCollection<D
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `Count` | `int Count { get; }` | The number of rows: the data rows and the new row while it shows. |
+| `DataGridView` | `DataGridView DataGridView { get; }` | The grid the rows belong to. |
 | `Item` | `DataGridViewRow this[int index] { get; }` | The row at `index`; the new row's index is `NewRowIndex`. |
+| `AddCopies` | `int AddCopies(int indexSource, int count)` | Adds `count` empty unbound rows taking the row at `indexSource`'s own style and height, and returns the index of the last. |
+| `AddCopy` | `int AddCopy(int indexSource)` | Adds an empty unbound row taking the row at `indexSource`'s own style and height, and returns its index. |
 | `Add` | `int Add()` | Adds an empty unbound row before the new row and returns its index. |
 | `Add` | `int Add(int count)` | Adds `count` empty unbound rows and returns the index of the last. |
 | `Add` | `int Add(params object[] values)` | Adds an unbound row holding `values`, one per column in `Columns` order (values beyond the last column are left out), and returns its index. |
 | `Clear` | `void Clear()` | Removes every row; the new row stays. |
 | `Contains` | `bool Contains(DataGridViewRow dataGridViewRow)` | Whether `dataGridViewRow` is one of these rows. |
+| `CopyTo` | `void CopyTo(DataGridViewRow[] array, int index)` | Copies the rows into `array` from `index` on. |
 | `GetEnumerator` | `IEnumerator<DataGridViewRow> GetEnumerator()` | The rows in index order, the new row last. |
+| `GetFirstRow` | `int GetFirstRow(DataGridViewElementStates includeFilter)` | The first row, in index order, with all of `includeFilter`'s states, or -1. |
+| `GetFirstRow` | `int GetFirstRow(DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter)` | The first row with all of `includeFilter`'s states and none of `excludeFilter`'s, or -1. |
+| `GetLastRow` | `int GetLastRow(DataGridViewElementStates includeFilter)` | The last row with all of `includeFilter`'s states, or -1. |
+| `GetNextRow` | `int GetNextRow(int indexStart, DataGridViewElementStates includeFilter)` | The next row after `indexStart` with all of `includeFilter`'s states, or -1. |
+| `GetNextRow` | `int GetNextRow(int indexStart, DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter)` | The next row after `indexStart` with all of `includeFilter`'s states and none of `excludeFilter`'s, or -1. |
+| `GetPreviousRow` | `int GetPreviousRow(int indexStart, DataGridViewElementStates includeFilter)` | The row before `indexStart` with all of `includeFilter`'s states, or -1. |
+| `GetPreviousRow` | `int GetPreviousRow(int indexStart, DataGridViewElementStates includeFilter, DataGridViewElementStates excludeFilter)` | The row before `indexStart` with all of `includeFilter`'s states and none of `excludeFilter`'s, or -1. |
+| `GetRowCount` | `int GetRowCount(DataGridViewElementStates includeFilter)` | How many rows have all of `includeFilter`'s states. |
+| `GetRowState` | `DataGridViewElementStates GetRowState(int rowIndex)` | The states of the row at `rowIndex`. |
+| `GetRowsHeight` | `int GetRowsHeight(DataGridViewElementStates includeFilter)` | The combined height of the rows that have all of `includeFilter`'s states. |
 | `IndexOf` | `int IndexOf(DataGridViewRow dataGridViewRow)` | The index of `dataGridViewRow`, or -1 when it is not one of these rows. |
+| `InsertCopies` | `void InsertCopies(int indexSource, int indexDestination, int count)` | Inserts `count` empty unbound rows at `indexDestination` taking the row at `indexSource`'s own style and height. |
+| `InsertCopy` | `void InsertCopy(int indexSource, int indexDestination)` | Inserts an empty unbound row at `indexDestination` taking the row at `indexSource`'s own style and height. |
 | `Insert` | `void Insert(int rowIndex, int count)` | Inserts `count` empty unbound rows at `rowIndex`. |
 | `Insert` | `void Insert(int rowIndex, params object[] values)` | Inserts an unbound row holding `values` at `rowIndex`. |
 | `RemoveAt` | `void RemoveAt(int index)` | Removes the row at `index`; the new row cannot be removed. |
 | `Remove` | `void Remove(DataGridViewRow dataGridViewRow)` | Removes `dataGridViewRow`, a row of this grid. |
+| `SharedRow` | `DataGridViewRow SharedRow(int rowIndex)` | The row at `rowIndex`, as WinForms' `SharedRow`: rows are views, so this is `Item`. |
 
 #### `DataGridViewRowContextMenuStripNeededEventArgs`
 
@@ -3856,6 +4182,16 @@ Inherits `HandledEventArgs`.
 | `RowIndex2` | `int RowIndex2 { get; }` | The second row's index into `Items`. |
 | `SortResult` | `int SortResult { get; set; }` | How the first row orders against the second in ascending order; the grid reverses it for descending. |
 
+#### `DataGridViewTextBoxCell`
+
+A cell of a `Text` or `MaskedText` column.
+
+Inherits `DataGridViewCell`. Implements `IEquatable<DataGridViewCell>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `MaxInputLength` | `int MaxInputLength { get; }` | The most characters the cell's editor takes: the column's `MaxInputLength`. |
+
 #### `DataGridViewTextBoxEditingControl`
 
 The text box a `DataGridView` hosts while a `Text` cell edits; made by the grid, never designed.
@@ -3869,6 +4205,10 @@ Inherits `TextBox`. Implements `IBindableComponent`, `IDataGridViewEditingContro
 | `EditingControlFormattedValue` | `object EditingControlFormattedValue { get; set; }` | The edited value as the control shows it. |
 | `EditingControlRowIndex` | `int EditingControlRowIndex { get; set; }` | The model index of the edited cell's row. |
 | `EditingControlValueChanged` | `bool EditingControlValueChanged { get; set; }` | Whether the value changed since the edit began. |
+| `EditingPanelCursor` | `Cursor EditingPanelCursor { get; }` | The cursor over the area around the control within the cell. |
+| `RepositionEditingControlOnValueChange` | `bool RepositionEditingControlOnValueChange { get; }` | Whether a changed value moves the control within its cell: never, since the grid keeps it at the cell's bounds. |
+| `ApplyCellStyleToEditingControl` | `void ApplyCellStyleToEditingControl(DataGridViewCellStyle dataGridViewCellStyle)` | Takes the cell's style: its font, colours and, for text, its alignment. |
+| `EditingControlWantsInputKey` | `bool EditingControlWantsInputKey(Keys keyData, bool dataGridViewWantsInputKey)` | The text box keeps the caret keys while the caret can still move that way, and Home, End and Delete; the grid gets the rest, as WinForms' text box editing control decides. |
 | `GetEditingControlFormattedValue` | `object GetEditingControlFormattedValue(DataGridViewDataErrorContexts context)` | The edited value as the control shows it, for the given purpose. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 | `PrepareEditingControlForEdit` | `void PrepareEditingControlForEdit(bool selectAll)` | Readies the control for the edit: selects all its text, or puts the caret at its end. |
@@ -4174,6 +4514,7 @@ Inherits `UpDownBase`. Implements `IBindableComponent`, `IDisposable`, `IWin32Wi
 | `DownButton` | `override void DownButton()` | Steps the value one increment down. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
 | `OnSelectedItemChanged` | `protected virtual void OnSelectedItemChanged(EventArgs e)` | Raises `SelectedItemChanged`. |
+| `OnSelectedItemChanged` | `protected void OnSelectedItemChanged(object source, EventArgs e)` | WinForms' (non-virtual) shape: raises the change through `OnSelectedItemChanged`, for subclasses that call it. |
 | `UpButton` | `override void UpButton()` | Steps the value one increment up. |
 | `UpdateEditText` | `protected override void UpdateEditText()` | Rewrites the editor from the current value, clearing any pending edit. |
 | `ValidateEditText` | `protected override void ValidateEditText()` | Commits the editor's text into the value: parse and clamp, or revert when invalid. |
@@ -4234,10 +4575,12 @@ Inherits `EventArgs`.
 
 What a `DrawItem` handler of an owner-drawn `ListBox` or `ComboBox` paints: one row, through the toolkit's `IGraphics`.
 
-Inherits `EventArgs`.
+Inherits `EventArgs`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `DrawItemEventArgs` | `DrawItemEventArgs(IGraphics graphics, Font? font, Rectangle rect, int index, DrawItemState state)` | The arguments of a row painted by hand, as WinForms: in the theme's text colour on the list background, or in the selection colours while `state` has `Selected`. |
+| `DrawItemEventArgs` | `DrawItemEventArgs(IGraphics graphics, Font? font, Rectangle rect, int index, DrawItemState state, Color foreColor, Color backColor)` | The arguments of a row painted by hand in `foreColor` on `backColor`, as WinForms: a selected row (`Selected`) is in the theme's selection colours instead. `font``null` is `DefaultFont`. |
 | `BackColor` | `Color BackColor { get; }` | The background colour for the row: the theme's selection highlight while selected, else the control's. |
 | `Bounds` | `Rectangle Bounds { get; }` | The row's rectangle, in the control's (or the drop-down's) client coordinates. |
 | `Font` | `Font Font { get; }` | The control's font. |
@@ -4245,8 +4588,10 @@ Inherits `EventArgs`.
 | `Graphics` | `IGraphics Graphics { get; }` | The surface to paint on. |
 | `Index` | `int Index { get; }` | The item's index, or -1 for the empty field of a combo box with nothing selected. |
 | `State` | `DrawItemState State { get; }` | The row's state: selected, focused, disabled, the combo field. |
-| `DrawBackground` | `void DrawBackground()` | Fills `Bounds` with `BackColor`. |
-| `DrawFocusRectangle` | `void DrawFocusRectangle()` | Draws the theme's focus ring inside `Bounds` when the row has the focus (`Focus` without `NoFocusRect`). |
+| `Dispose` | `protected virtual void Dispose(bool disposing)` | Releases what a derived class holds; the arguments themselves own nothing, not even `Graphics`. |
+| `Dispose` | `void Dispose()` | Ends the arguments' use, as WinForms; the surface is the caller's and stays open. |
+| `DrawBackground` | `virtual void DrawBackground()` | Fills `Bounds` with `BackColor`. |
+| `DrawFocusRectangle` | `virtual void DrawFocusRectangle()` | Draws the theme's focus ring inside `Bounds` when the row has the focus (`Focus` without `NoFocusRect`). |
 
 #### `DrawItemState`
 
@@ -4287,6 +4632,7 @@ Inherits `EventArgs`.
 | `State` | `ListViewItemStates State { get; }` | Whether the header is pressed (`Selected`) or at rest. |
 | `DrawBackground` | `void DrawBackground()` | Fills `Bounds` with `BackColor`. |
 | `DrawText` | `void DrawText()` | Draws the caption in `Bounds`, shortened to fit, aligned as the column. |
+| `DrawText` | `void DrawText(ContentAlignment alignment)` | Draws the caption as `DrawText`, placed in `Bounds` as `alignment` says. |
 
 #### `DrawListViewItemEventArgs`
 
@@ -4306,6 +4652,7 @@ Inherits `EventArgs`.
 | `DrawBackground` | `void DrawBackground()` | Fills `Bounds` with the selection colour when the item is selected, else with the list's background. |
 | `DrawFocusRectangle` | `void DrawFocusRectangle()` | Draws the keyboard focus ring around `Bounds` when the item has the focus. |
 | `DrawText` | `void DrawText()` | Draws the item's label in `Bounds`, shortened to fit, in the list's font and the state's colour. |
+| `DrawText` | `void DrawText(ContentAlignment alignment)` | Draws the item's label as `DrawText`, placed in `Bounds` as `alignment` says. |
 
 #### `DrawListViewSubItemEventArgs`
 
@@ -4324,10 +4671,12 @@ Inherits `EventArgs`.
 | `ItemIndex` | `int ItemIndex { get; }` | The row's index. |
 | `ItemState` | `ListViewItemStates ItemState { get; }` | The row's state. |
 | `Item` | `ListViewItem Item { get; }` | The row's item. |
+| `SubItem` | `ListViewSubItem SubItem { get; }` | The item's cell being drawn, as WinForms' `SubItem`: `Item.Cells[ColumnIndex]`, or `null` past its last cell. |
 | `Text` | `string Text { get; }` | The cell's text: the item's label in column 0, its sub-item for the others (WinForms' `SubItem.Text`). |
 | `DrawBackground` | `void DrawBackground()` | Fills `Bounds` with the selection colour when the row is selected, else with the list's background. |
 | `DrawFocusRectangle` | `void DrawFocusRectangle(Rectangle bounds)` | Draws the focus ring around `bounds` when the row has the focus. |
 | `DrawText` | `void DrawText()` | Draws `Text` in `Bounds`, shortened to fit, aligned as the column. |
+| `DrawText` | `void DrawText(ContentAlignment alignment)` | Draws `Text` as `DrawText`, placed in `Bounds` as `alignment` says. |
 
 #### `DrawMode`
 
@@ -4575,6 +4924,8 @@ Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`
 | `FlowLayoutPanel` | `FlowLayoutPanel()` |  |
 | `FlowDirection` | `FlowDirection FlowDirection { get; set; }` | The edge children flow from and the axis they advance along. |
 | `WrapContents` | `bool WrapContents { get; set; }` | Whether the flow wraps at the client edge; off keeps a single row or column. |
+| `GetFlowBreak` | `bool GetFlowBreak(Control control)` | Whether `control` ends its row (column of a top-down or bottom-up flow): the next child starts a new one, with `WrapContents` off too. |
+| `SetFlowBreak` | `void SetFlowBreak(Control control, bool value)` | Makes `control` end its row or column, or flow on again; see `GetFlowBreak`. |
 
 #### `FolderBrowserDialog`
 
@@ -4705,6 +5056,8 @@ Inherits `Control`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | `ClientSize` | `override Size ClientSize { get; set; }` | The client area — the space children are laid out into — which on every platform is also what `Size` means for a form: the window peer adds the non-client frame itself (on Win32 the caption and borders measured at the window's DPI; on GTK the window manager's decorations). Windows Forms counts the frame in `Size`; here the two are equal. |
 | `ControlBox` | `bool ControlBox { get; set; }` | Whether the caption carries the window menu and its buttons. Off, the title bar has no system menu and no close, minimize, maximize or help button; the form still closes through `Close` and Alt+F4. GTK hides the close button through the window manager (`gtk_window_set_deletable`); macOS removes the caption's buttons. |
 | `CurrentAutoScaleDimensions` | `SizeF CurrentAutoScaleDimensions { get; }` | The dimensions of the display the form opens on, in the unit `AutoScaleMode` picks: `96 × scale` for `Dpi`, the form font's average character width (the alphabet's width ÷ 52, rounded to a whole pixel as Windows Forms does) and line height for `Font`. Empty without a backend or for a mode that does not scale. |
+| `DesktopBounds` | `Rectangle DesktopBounds { get; set; }` | The form's bounds relative to the working area of its screen; assigning places it there. |
+| `DesktopLocation` | `Point DesktopLocation { get; set; }` | The form's location relative to the working area of its screen (the part task bars and docks leave free), as Windows Forms' `DesktopLocation`; assigning places it there. |
 | `DialogResult` | `DialogResult DialogResult { get; set; }` | The verdict this form reports from `ShowDialog`. Setting a value other than `None` while the form is shown modally closes it — the WinForms contract a `DialogResult` click relies on. |
 | `DisplayRectangle` | `override Rectangle DisplayRectangle { get; }` | The client rectangle available to content, with the band of each visible scroll bar taken out, so docked and anchored children are never laid out underneath one. It stays at the unscrolled origin: children keep their logical bounds while the form scrolls. An MDI child starts from the area inside its caption and frame. |
 | `DockPadding` | `DockPaddingEdges DockPadding { get; }` | The form's `Padding` edge by edge — the older Windows Forms spelling. Each read returns a fresh view. |
@@ -4729,12 +5082,15 @@ Inherits `Control`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | `MdiClient` | `MdiClient MdiClient { get; }` | The client area of an MDI container, or `null` for any other form — the control the child forms are hosted in. |
 | `MdiParent` | `Form MdiParent { get; set; }` | The MDI container this form is a child of, or `null`. Assigning hosts the form inside the container's client area: it keeps its `ClientSize` and gets a caption and frame of its own around it, and it stays hidden until `Show` (or `Visible`) shows it. |
 | `MinimizeBox` | `bool MinimizeBox { get; set; }` | Whether the caption shows a minimize button. On GTK the value is advisory — the window manager owns the caption buttons. |
+| `Modal` | `bool Modal { get; }` | Whether the form runs as a dialog now, inside `ShowDialog`. |
 | `Opacity` | `double Opacity { get; set; }` | The window's overall opacity, clamped to 0 (invisible) … 1 (opaque). On Linux the effect needs a compositing window manager. |
+| `OwnedForms` | `Form[] OwnedForms { get; }` | The forms whose `Owner` is this one, in the order they got it. |
 | `Owner` | `Form Owner { get; set; }` | The form that owns this one, or `null`. An owned form stays above its owner and is minimized with it — a floating tool window, a find dialog. Ownership may change while the form is shown; a form cannot own itself, directly or through a chain of owners. |
 | `QuitsOnClose` | `bool QuitsOnClose { get; set; }` | Whether closing this form, when it is the `MainForm` of the running loop (the form `Run` shows), calls `ApplicationContext`'s `OnMainFormClosed`, which ends the loop. Kept from before `ApplicationContext`: false on the main form keeps the loop running after it closed, until `ExitThread` or `Exit`. A form shown beside the main form closes alone whatever this says. |
 | `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether a right-to-left form mirrors its layout, off by default as in Windows Forms. When it is on and `RightToLeft` resolves to `Yes`, the client area runs from the right: a child at `Left = 10` sits 10 pixels from the right edge, a control docked or anchored left sits at the right, and the containers inside follow. The logical `Bounds` stay as set. Controls with a `RightToLeftLayout` of their own (tree, list, tab strip, gauges, date controls) decide their own surface. Without it, only the text direction changes. |
 | `ShowIcon` | `bool ShowIcon { get; set; }` | Whether the caption shows the `Icon`. Off, Win32 drops it from the caption (and gives the frame a dialog's edge, as Windows Forms does) while the taskbar keeps it; GTK and macOS window managers draw no caption icon to hide. |
 | `ShowInTaskbar` | `bool ShowInTaskbar { get; set; }` | Whether the window has an entry of its own in the taskbar. Off, Win32 takes an unowned form's button away through a hidden owner, GTK sets the skip-taskbar hint (which the window manager honours), and macOS leaves the window out of the Window menu. An owned form (`Owner`) has no button of its own either way. |
+| `ShowWithoutActivation` | `protected virtual bool ShowWithoutActivation { get; }` | Whether showing the form leaves the keyboard with the window that has it, as a notification or a tool window does: override to return `true`. Win32 shows the window with `SW_SHOWNOACTIVATE`, GTK maps it without the focus, Cocoa orders it front without making it key. |
 | `SizeGripStyle` | `SizeGripStyle SizeGripStyle { get; set; }` | Whether a size grip sits in the lower-right corner of a resizable form: `Auto` (the default) shows it while the form is shown modally, as Windows Forms does. Win32 draws the native grip; GTK 3 and macOS have none, their windows resize from every edge (docs/backends.md). |
 | `StartPosition` | `FormStartPosition StartPosition { get; set; }` | Where the form is placed when it is shown. Centering is computed in the core against `GetScreenSize` (or the owner's bounds) and written into `Bounds` just before realization. |
 | `TopMost` | `bool TopMost { get; set; }` | Keeps the window above all normal windows. |
@@ -4746,7 +5102,10 @@ Inherits `Control`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | `ActivateMdiChild` | `void ActivateMdiChild(Form form)` | Activates a child form of this MDI container: brings it to the front, highlights its caption, moves the keyboard into it and raises `MdiChildActivate`. Ignored for a form that is not a shown child of this container. |
 | `Activate` | `void Activate()` | Brings the form's window to the front and gives it the keyboard focus. A no-op before the form is shown. Where the platform does not let a background application take the focus, the window asks for attention instead. |
 | `AddBreakpointOverride` | `void AddBreakpointOverride<TComponent, TValue>(string breakpoint, TComponent component, string property, Func<TComponent, TValue> getter, Action<TComponent, TValue> setter, TValue value)` | Registers what one property of one component is while breakpoint `breakpoint` is active. The property is named by `property` and read and written through the two delegates — no reflection, so the table survives trimming and NativeAOT. Its value outside every breakpoint that overrides it is captured the first time an override replaces it and restored when none applies. |
+| `AddOwnedForm` | `void AddOwnedForm(Form ownedForm)` | Makes this form the owner of `ownedForm`, as assigning its `Owner` does. |
 | `ApplyBreakpoint` | `protected virtual void ApplyBreakpoint(Breakpoint breakpoint)` | Called after the override table of a newly active breakpoint is applied, inside the same `SuspendLayout`/`ResumeLayout`. A designer-generated form overrides it in its `.Designer.cs` for what the table cannot express. |
+| `CenterToParent` | `protected void CenterToParent()` | Centers the form over its `Owner`, or without one in the working area of its screen. |
+| `CenterToScreen` | `protected void CenterToScreen()` | Centers the form in the working area of the screen it is on, as `CenterScreen` does at show time. |
 | `Close` | `void Close()` | Closes the form as the native close button would, running the `FormClosing` veto with `ProgrammaticClosing` first. A no-op before realization; on a modal form this ends the `ShowDialog` loop. |
 | `Dispose` | `protected override void Dispose(bool disposing)` | Destroys the form's window if it is still open, without the `FormClosing` veto, and disposes its controls, as WinForms' `Form.Dispose`. A dialog shown with `ShowDialog` has already given its window up when the call returns, so `using (var dialog = new MyDialog()) dialog.ShowDialog(this);` costs nothing extra; disposing a dialog while it still runs modally does nothing. |
 | `FromWindowPeer` | `static Form FromWindowPeer(IWindowPeer peer)` | The open form whose native window is `peer`, or `null` for `null`, a window no form owns, or the window of a form that has closed. |
@@ -4756,6 +5115,8 @@ Inherits `Control`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | `OnActivated` | `protected virtual void OnActivated(EventArgs e)` | Raises `Activated`. |
 | `OnAutoValidateChanged` | `protected virtual void OnAutoValidateChanged(EventArgs e)` | Raises `AutoValidateChanged`. |
 | `OnBreakpointChanged` | `protected virtual void OnBreakpointChanged(BreakpointChangedEventArgs e)` | Raises `BreakpointChanged`. |
+| `OnClosed` | `protected virtual void OnClosed(EventArgs e)` | Called before `OnFormClosed`: the override point of Windows Forms' obsolete `Closed` event. |
+| `OnClosing` | `protected virtual void OnClosing(CancelEventArgs e)` | Called before `OnFormClosing` with the same arguments, so setting `Cancel` keeps the form open: the override point of Windows Forms' obsolete `Closing` event, which NativeForms raises as `FormClosing`. |
 | `OnDeactivate` | `protected virtual void OnDeactivate(EventArgs e)` | Raises `Deactivate`. |
 | `OnDpiChanged` | `protected virtual void OnDpiChanged(DpiChangedEventArgs e)` | Raises `DpiChanged`. |
 | `OnFormBorderColorChanged` | `protected virtual void OnFormBorderColorChanged(EventArgs e)` | Raises `FormBorderColorChanged`. |
@@ -4779,11 +5140,14 @@ Inherits `Control`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | `OnShown` | `protected virtual void OnShown(EventArgs e)` | Raises `Shown`. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 | `PerformAutoScale` | `void PerformAutoScale()` | Scales the form and its controls by `AutoScaleFactor` now, then adopts the current dimensions. Runs by itself before the form is first realized; call it again after changing `AutoScaleDimensions` or adding a designed control tree at run time. |
+| `RemoveOwnedForm` | `void RemoveOwnedForm(Form ownedForm)` | Releases `ownedForm` when this form owns it; any other form is left as it is. |
 | `ScaleControl` | `protected override void ScaleControl(SizeF factor)` | Scales this control's own pixel state — by default its `Bounds`, `Margin` and `Padding`. Override to scale pixel state of your own as well (call the base), or to keep a size the control computes itself (an auto-sized label keeps its measured size). Children are scaled separately, after this returns. |
 | `ScrollControlIntoView` | `void ScrollControlIntoView(Control activeControl)` | Scrolls so `activeControl`, a descendant, is in view — nothing when `AutoScroll` is off or no bar shows. |
 | `ScrollToControl` | `protected virtual Point ScrollToControl(Control activeControl)` | Where the content has to sit for `activeControl` to be in view: the `AutoScrollPosition` to scroll to. Override to change what bringing a control into view does — returning `AutoScrollPosition` keeps the form where it is. |
 | `SelectNextControl` | `bool SelectNextControl(Control control, bool forward, bool tabStopOnly, bool nested, bool wrap)` | Moves focus to the next or previous control in the tab order, the Windows Forms way. |
 | `SetAutoScrollMargin` | `void SetAutoScrollMargin(int x, int y)` | Sets `AutoScrollMargin`; negative components count as 0. |
+| `SetDesktopBounds` | `void SetDesktopBounds(int x, int y, int width, int height)` | Places the form at `x`, `y` of its screen's working area, at the given size. |
+| `SetDesktopLocation` | `void SetDesktopLocation(int x, int y)` | Moves the form to `x`, `y` of its screen's working area. |
 | `SetDisplayRectLocation` | `protected void SetDisplayRectLocation(int x, int y)` | Scrolls so the content's top-left corner sits at (`x`, `y`): zero or negative, as `AutoScrollPosition` reads. |
 | `SetIcon` | `void SetIcon(int width, int height, ReadOnlySpan<int> argb)` | Replaces the caption/taskbar icon from 32-bit ARGB pixels (row-major, length = width * height) — the same decoder-free pipeline as `ImageList` and `SetIcon`. `Icon` then holds the pixels as a decoded image. |
 | `ShowDialog` | `DialogResult ShowDialog(IWin32Window owner = null)` | Shows this form modally: `owner` (when given) is disabled while a nested native message loop runs, and the call blocks until the form closes. Returns `DialogResult` — `Cancel` when the form was closed without a verdict (close box, Alt+F4). The form unrealizes on return and can be shown again. |
@@ -4851,6 +5215,7 @@ Inherits `CancelEventArgs`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `FormClosingEventArgs` | `FormClosingEventArgs(CloseReason closeReason)` | Describes an imminent `Form` close, matching `System.Windows.Forms.FormClosingEventArgs`: the `CloseReason` says who asked, and setting `Cancel` vetoes the close. |
+| `FormClosingEventArgs` | `FormClosingEventArgs(CloseReason closeReason, bool cancel)` | Creates the arguments with `Cancel` already set to `cancel`. |
 | `CloseReason` | `CloseReason CloseReason { get; }` | Why the form is closing. |
 
 #### `FormCollection`
@@ -5751,6 +6116,10 @@ A control a `DataGridView` hosts while one of its cells edits, as WinForms' inte
 | `EditingControlFormattedValue` | `object EditingControlFormattedValue { get; set; }` | The edited value as the control shows it. |
 | `EditingControlRowIndex` | `int EditingControlRowIndex { get; set; }` | The model index of the edited cell's row. |
 | `EditingControlValueChanged` | `bool EditingControlValueChanged { get; set; }` | Whether the value changed since the edit began. |
+| `EditingPanelCursor` | `Cursor EditingPanelCursor { get; }` | The cursor over the area around the control within the cell. |
+| `RepositionEditingControlOnValueChange` | `bool RepositionEditingControlOnValueChange { get; }` | Whether a changed value moves the control within its cell: never, since the grid keeps it at the cell's bounds. |
+| `ApplyCellStyleToEditingControl` | `void ApplyCellStyleToEditingControl(DataGridViewCellStyle dataGridViewCellStyle)` | Takes the cell's style: its font, colours and, for text, its alignment. |
+| `EditingControlWantsInputKey` | `bool EditingControlWantsInputKey(Keys keyData, bool dataGridViewWantsInputKey)` | Whether the control handles `keyData` itself rather than the grid. |
 | `GetEditingControlFormattedValue` | `object GetEditingControlFormattedValue(DataGridViewDataErrorContexts context)` | The edited value as the control shows it, for the given purpose. |
 | `PrepareEditingControlForEdit` | `void PrepareEditingControlForEdit(bool selectAll)` | Readies the control for the edit: selects all its text, or puts the caret at its end. |
 
@@ -5896,6 +6265,9 @@ Inherits `Component`. Implements `IDisposable`.
 | `Clear` | `void Clear()` | Removes all images and disposes any realized native bitmaps. |
 | `ContainsKey` | `bool ContainsKey(string key)` | Whether an image is stored under `key`. |
 | `Dispose` | `protected override void Dispose(bool disposing)` | Disposes all realized native bitmaps; the pixel data stays usable. |
+| `Draw` | `void Draw(IGraphics g, Point pt, int index)` | Draws image `index` at `pt` in `ImageSize`, as WinForms. |
+| `Draw` | `void Draw(IGraphics g, int x, int y, int index)` | Draws image `index` at (`x`, `y`) in `ImageSize`, as WinForms. |
+| `Draw` | `void Draw(IGraphics g, int x, int y, int width, int height, int index)` | Draws image `index` into the rectangle at (`x`, `y`) of `width` by `height`, as WinForms: the variant that suits the size best, a template image in the theme's text colour. |
 | `GetScales` | `double[] GetScales(int index)` | The scales stored for entry `index`, the 1x original first. |
 | `IndexOfKey` | `int IndexOfKey(string key)` | The index of the image stored under `key`, or `-1` when the key is empty or unknown. Keys are matched case-insensitively, exactly like the Windows Forms namesake. |
 | `IsTemplate` | `bool IsTemplate(int index)` | Whether entry `index` is a template image. |
@@ -6062,6 +6434,17 @@ Whether typing into a `MaskedTextBox` inserts characters or overwrites them.
 | `Insert` | `1` | Always inserts: the characters after the caret move right. |
 | `Overwrite` | `2` | Always overwrites the character at the caret. |
 
+#### `InvalidateEventArgs`
+
+Names the part of a control an `Invalidate` asked to repaint, matching `System.Windows.Forms.InvalidateEventArgs`. Like `PaintEventArgs`, the instance the toolkit raises is reused for the next invalidation: keep `InvalidRect`, not the arguments.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `InvalidateEventArgs` | `InvalidateEventArgs(Rectangle invalidRect)` | Names the part of a control an `Invalidate` asked to repaint, matching `System.Windows.Forms.InvalidateEventArgs`. Like `PaintEventArgs`, the instance the toolkit raises is reused for the next invalidation: keep `InvalidRect`, not the arguments. |
+| `InvalidRect` | `Rectangle InvalidRect { get; }` | The part to repaint, in the control's client coordinates. |
+
 #### `ItemActivation`
 
 Which gesture activates a `ListView` item; see `Activation`.
@@ -6071,6 +6454,17 @@ Which gesture activates a `ListView` item; see `Activation`.
 | `Standard` | `0` | A double-click or Enter (the default). |
 | `OneClick` | `1` | A single click; the item under the pointer is underlined. |
 | `TwoClick` | `2` | A click on an item that is already selected, or a double-click; the item under the pointer is underlined. |
+
+#### `ItemBoundsPortion`
+
+A part of a list view item's cell, for `GetItemRect`, as WinForms'.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Entire` | `0` | The whole cell. |
+| `Icon` | `1` | The icon. |
+| `Label` | `2` | The label. |
+| `ItemOnly` | `3` | Icon and label together. |
 
 #### `ItemCheckEventArgs`
 
@@ -6398,6 +6792,7 @@ Inherits `EventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `LabelEditEventArgs` | `LabelEditEventArgs(int item)` | Describes an edit of item `item` without a label, as WinForms' `LabelEditEventArgs(int)`. |
 | `LabelEditEventArgs` | `LabelEditEventArgs(int item, string label)` | Describes a label edit at both ends of its life. For `BeforeLabelEdit` it carries the item's current text and `CancelEdit` vetoes the edit before it starts; for `AfterLabelEdit` it carries the entered text and `CancelEdit` discards it, leaving the item's original text in place. |
 | `CancelEdit` | `bool CancelEdit { get; set; }` | Set by a handler to veto the pending edit (before) or discard the entered text (after). |
 | `Item` | `int Item { get; }` | The index of the edited item. |
@@ -6453,6 +6848,7 @@ Inherits `EventArgs`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `LayoutEventArgs` | `LayoutEventArgs(Control affectedControl, string affectedProperty)` | Describes a `Layout` pass, matching `System.Windows.Forms.LayoutEventArgs`: the control whose change asked for it and the property that changed, either of which may be `null` when the pass has no single cause (a resumed layout, an explicit `PerformLayout`). |
+| `AffectedComponent` | `object AffectedComponent { get; }` | The component the change happened on, as `System.Windows.Forms.LayoutEventArgs.AffectedComponent`: every layout here starts at a control, so this is `AffectedControl`. |
 | `AffectedControl` | `Control AffectedControl { get; }` | The control the change happened on: the container itself, or one of its children. |
 | `AffectedProperty` | `string AffectedProperty { get; }` | The name of the property that changed (`"Bounds"`, `"Dock"`, `"Parent"` …). |
 
@@ -6639,10 +7035,13 @@ Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32W
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ListBox` | `ListBox()` | Creates a list box. |
+| `DefaultItemHeight` | `const int DefaultItemHeight` | The item height of an owner-drawn list box, as WinForms' `DefaultItemHeight`: 13 pixels. |
 | `NoMatches` | `const int NoMatches` | What `FindString` and `FindStringExact` return when no item matches. |
+| `AllowSelection` | `protected override bool AllowSelection { get; }` | Whether the list lets the user select items, as WinForms; a `ListBox` with `None` does not. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The frame around the list: none, or the theme's field frame (`FixedSingle` and `Fixed3D`, the default, look alike in every theme, as they do on a visual-styles desktop). |
 | `ColumnWidth` | `int ColumnWidth { get; set; }` | The width of each column of a `MultiColumn` list; 0 (the default) uses 120 pixels. |
 | `ContentWidth` | `protected int ContentWidth { get; }` | The width the rows have, which is the control's less whatever the bar takes. |
+| `CustomTabOffsets` | `IntegerCollection CustomTabOffsets { get; }` | The tab stops `UseCustomTabOffsets` uses, in dialog units (a quarter of the font's average character width), as WinForms' `CustomTabOffsets` and Win32's `LB_SETTABSTOPS`: one value sets a stop every that many units; several set the stops at those positions, kept ascending, and past the last one tabs fall back to every eight average characters. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 120×96. |
 | `DisplaySelector` | `override Func<object, string> DisplaySelector { get; set; }` | Produces the display text for an item. Defaults to `ToString()`. |
 | `DrawMode` | `virtual DrawMode DrawMode { get; set; }` | Who paints the rows: the list itself (`Normal`), or `DrawItem` handlers, at one shared `ItemHeight` or at heights `MeasureItem` reports per item. A platform list paints its own rows, so an owner-drawn list keeps the painter. |
@@ -6655,14 +7054,16 @@ Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32W
 | `IsNativeWidget` | `override bool IsNativeWidget { get; }` | Whether this list is currently rendered by a real platform widget. |
 | `ItemHeight` | `virtual int ItemHeight { get; set; }` | The pixel height of a row. Defaults to the theme row height. In a `OwnerDrawVariable` list it is the height `MeasureItem` starts from, so changing it measures every item again. |
 | `MultiColumn` | `bool MultiColumn { get; set; }` | Whether items flow top to bottom into columns that scroll sideways, instead of one scrolling column. |
+| `PreferredHeight` | `int PreferredHeight { get; }` | The height that shows every item, as WinForms' `PreferredHeight`: the measured heights in `OwnerDrawVariable`, else one row's height times the number of items (one row for none), plus the frame unless `BorderStyle` is `None`. |
 | `ScrollAlwaysVisible` | `bool ScrollAlwaysVisible { get; set; }` | Whether the scroll bar shows even while everything fits — the vertical one, or for a `MultiColumn` list the horizontal one — so the rows never change width. |
 | `SelectedIndex` | `override int SelectedIndex { get; set; }` | The first selected index, or -1 for none. Setting it replaces the whole selection with the one item (in `None` it only moves the caret). |
-| `SelectedIndices` | `IReadOnlyList<int> SelectedIndices { get; }` | The selected row indices, sorted ascending. Empty for none. |
+| `SelectedIndices` | `SelectedIndexCollection SelectedIndices { get; }` | The selected row indices, sorted ascending; empty for none. `Add`, `Remove` and `Clear` select and deselect rows, as WinForms' `SelectedIndexCollection`. |
 | `SelectedItem` | `object SelectedItem { get; set; }` | The first selected item, or `null`. |
-| `SelectedItems` | `IReadOnlyList<object> SelectedItems { get; }` | The selected items, in index order. A live view over `SelectedIndices`. |
+| `SelectedItems` | `SelectedObjectCollection SelectedItems { get; }` | The selected items, in index order; a live view over `SelectedIndices`. `Add`, `Remove` and `Clear` select and deselect them, as WinForms' `SelectedObjectCollection`. |
 | `SelectionMode` | `SelectionMode SelectionMode { get; set; }` | How the user selects items. Changing the mode clears the selection. |
 | `Sorted` | `bool Sorted { get; set; }` | Whether the items are kept in culture order by their display text: turning it on sorts them, and while it is on every added or replaced item moves to its place. Selection follows the items. |
 | `TopIndex` | `int TopIndex { get; set; }` | The index of the first visible row (scroll position); in a `MultiColumn` list the first item of the first visible column. Setting it scrolls there, as far as the rows reach: the last row stays at the bottom. Set before the list is shown, it opens scrolled there. |
+| `UseCustomTabOffsets` | `bool UseCustomTabOffsets { get; set; }` | Whether tabs advance to `CustomTabOffsets` instead of every eight average characters, as WinForms' `UseCustomTabOffsets`; tabs still need `UseTabStops`. |
 | `UseTabStops` | `bool UseTabStops { get; set; }` | Whether a tab in an item's text advances to the next tab stop (the default), every eight average characters. |
 | `VisibleRowCount` | `protected int VisibleRowCount { get; }` | The number of fully visible rows below `TopIndex`; for a `MultiColumn` list, the items of the fully visible columns. |
 | `BeginUpdate` | `void BeginUpdate()` | Opens a batch of `Items` changes. The list repaints at the next frame however many items changed in between, so there is nothing to hold back; the pair is there so a batch reads the same as in WinForms. |
@@ -6676,6 +7077,7 @@ Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32W
 | `GetItemHeight` | `int GetItemHeight(int index)` | The height of the row at `index`: its measured height in a `OwnerDrawVariable` list, otherwise `ItemHeight`. |
 | `GetItemRectangle` | `Rectangle GetItemRectangle(int index)` | The rectangle the row at `index` occupies at the current scroll position, in client coordinates; it lies outside the client area when the row is scrolled away. |
 | `GetSelected` | `bool GetSelected(int index)` | Whether the row at the given index is selected. |
+| `IndexFromPoint` | `int IndexFromPoint(Point point)` | The index of the row at `point`, in client coordinates, or -1 for none. |
 | `IndexFromPoint` | `int IndexFromPoint(int x, int y)` | The index of the row at the given client coordinates, or -1 for none. |
 | `OnDrawItem` | `protected virtual void OnDrawItem(DrawItemEventArgs e)` | Raises `DrawItem`. |
 | `OnDrawRow` | `protected virtual void OnDrawRow(IGraphics g, int index, Rectangle bounds, bool selected)` | Draws one row's content (icon and text) inside the given bounds; the selection highlight is already painted. Subclasses override to add leading adornments and delegate to the base with the remaining, right-shifted bounds. |
@@ -6689,12 +7091,75 @@ Inherits `ListControl`. Implements `IBindableComponent`, `IDisposable`, `IWin32W
 | `OnMouseUp` | `protected override void OnMouseUp(MouseEventArgs e)` | Handles a mouse-button release. |
 | `OnMouseWheel` | `protected override void OnMouseWheel(MouseEventArgs e)` | Handles a mouse-wheel turn. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
-| `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
+| `OnSelectedIndexChanged` | `protected override void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
 | `SetDataSource` | `void SetDataSource<T>(IEnumerable<T> items, string displayMember = null)` | Replaces the items from a sequence and resolves `displayMember` to an accessor at compile time, so the Windows Forms shape — a data source plus a member name — works without reflection. |
 | `SetSelected` | `void SetSelected(int index, bool value)` | Selects or deselects the row at the given index without touching the rest of the selection — the programmatic sibling of the multi-selection gestures, raising `SelectedIndexChanged` at most once per call. In `One` selecting a row replaces the previous selection. |
+| `Sort` | `protected virtual void Sort()` | Sorts the items while `Sorted` is on, as WinForms' `Sort`; turning `Sorted` on calls it, so a list box that orders its items its own way overrides it. |
 | `DrawItem` | `event EventHandler<DrawItemEventArgs> DrawItem` | Raised once per visible row while an owner-drawn list (`DrawMode` not `Normal`) paints; the handler draws the whole row, background included. |
 | `MeasureItem` | `event EventHandler<MeasureItemEventArgs> MeasureItem` | Raised once per item of a `OwnerDrawVariable` list to learn its height; the answer is kept until the item is replaced. Subscribing asks again for every item. |
 | `SelectedIndexChanged` | `event EventHandler SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes. |
+
+#### `ListBox.IntegerCollection`
+
+A list box's `CustomTabOffsets`, as WinForms' `ListBox.IntegerCollection`: `Add` keeps the values ascending and each once; a change repaints the list.
+
+Implements `ICollection`, `IEnumerable`, `IEnumerable<int>`, `IReadOnlyCollection<int>`, `IReadOnlyList<int>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `IntegerCollection` | `IntegerCollection(ListBox owner)` | A collection for `owner`; its own is `CustomTabOffsets`. |
+| `Count` | `int Count { get; }` |  |
+| `Item` | `int this[int index] { get; set; }` | The value at `index`; setting it replaces the value in place, without sorting, as in WinForms. |
+| `AddRange` | `void AddRange(IntegerCollection value)` | Adds every value of `value`, as `Add`. |
+| `AddRange` | `void AddRange(params int[] items)` | Adds every value, as `Add`. |
+| `Add` | `int Add(int item)` | Adds `item` at its ascending place unless it is there already, and returns its index. |
+| `Clear` | `void Clear()` | Removes every value. |
+| `Contains` | `bool Contains(int item)` | Whether `item` is one of the values. |
+| `CopyTo` | `void CopyTo(Array destination, int index)` | Copies the values into `destination` from `index` on. |
+| `GetEnumerator` | `IEnumerator<int> GetEnumerator()` |  |
+| `IndexOf` | `int IndexOf(int item)` | The index of `item`, or -1. |
+| `RemoveAt` | `void RemoveAt(int index)` | Removes the value at `index`. |
+| `Remove` | `void Remove(int item)` | Removes `item`, if it is there. |
+
+#### `ListBox.SelectedIndexCollection`
+
+The selected row indices of a `ListBox`, sorted ascending, as WinForms' `ListBox.SelectedIndexCollection`: a live view that selects and deselects rows through `Add`, `Remove` and `Clear`. Like WinForms it reports `IsReadOnly`.
+
+Implements `ICollection`, `IEnumerable`, `IEnumerable<int>`, `IReadOnlyCollection<int>`, `IReadOnlyList<int>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SelectedIndexCollection` | `SelectedIndexCollection(ListBox owner)` | The collection of `owner`, as WinForms' constructor. |
+| `Count` | `int Count { get; }` |  |
+| `IsReadOnly` | `bool IsReadOnly { get; }` | `true`, as WinForms reports it; `Add` and `Remove` still select. |
+| `Item` | `int this[int index] { get; }` | The index of the `index`-th selected row. |
+| `Add` | `void Add(int index)` | Selects the row at `index`, as `SetSelected`. |
+| `Clear` | `void Clear()` | Deselects every row, as `ClearSelected`. |
+| `Contains` | `bool Contains(int selectedIndex)` | Whether the row at `selectedIndex` is selected. |
+| `CopyTo` | `void CopyTo(Array destination, int index)` | Copies the selected indices into `destination` from `index` on. |
+| `GetEnumerator` | `IEnumerator<int> GetEnumerator()` |  |
+| `IndexOf` | `int IndexOf(int selectedIndex)` | Where `selectedIndex` stands among the selected rows, or -1 when it is not selected. |
+| `Remove` | `void Remove(int index)` | Deselects the row at `index`; an unselected or unknown row does nothing. |
+
+#### `ListBox.SelectedObjectCollection`
+
+The selected items of a `ListBox`, in index order, as WinForms' `ListBox.SelectedObjectCollection`: a live view that selects and deselects items through `Add`, `Remove` and `Clear`. Like WinForms it reports `IsReadOnly` and refuses assigning through the indexer.
+
+Implements `ICollection`, `IEnumerable`, `IEnumerable<object>`, `IReadOnlyCollection<object>`, `IReadOnlyList<object>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SelectedObjectCollection` | `SelectedObjectCollection(ListBox owner)` | The collection of `owner`, as WinForms' constructor. |
+| `Count` | `int Count { get; }` |  |
+| `IsReadOnly` | `bool IsReadOnly { get; }` | `true`, as WinForms reports it; `Add` and `Remove` still select. |
+| `Item` | `object this[int index] { get; set; }` | The `index`-th selected item; assigning one throws `NotSupportedException`, as in WinForms. |
+| `Add` | `void Add(object value)` | Selects the first row holding `value`; an item not in the list does nothing. |
+| `Clear` | `void Clear()` | Deselects every row, as `ClearSelected`. |
+| `Contains` | `bool Contains(object selectedObject)` | Whether `selectedObject` is a selected item. |
+| `CopyTo` | `void CopyTo(Array destination, int index)` | Copies the selected items into `destination` from `index` on. |
+| `GetEnumerator` | `IEnumerator<object> GetEnumerator()` |  |
+| `IndexOf` | `int IndexOf(object selectedObject)` | Where `selectedObject` stands among the selected items, or -1 when it is not selected. |
+| `Remove` | `void Remove(object value)` | Deselects `value`; an unselected item does nothing. |
 
 #### `ListControl`
 
@@ -6704,6 +7169,8 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `AllowSelection` | `protected virtual bool AllowSelection { get; }` | Whether the list lets the user select items, as WinForms; a `ListBox` with `None` does not. |
+| `DataManager` | `protected CurrencyManager DataManager { get; }` | The currency manager of the `BindingSource` the list is bound to, or `null` for any other `DataSource`. |
 | `DataSource` | `object DataSource { get; set; }` | Where the items come from: an `IList`, an `IListSource`, an `ObservableList`, a `BindingSource` or any other sequence. A list that reports its changes — the observable list, a binding source, an `IBindingList`, an `INotifyCollectionChanged` collection — is followed, so an item added there shows up here; any other sequence is read once. Bound to a binding source, the selection and the source's `Position` move together. `null` unbinds and empties the list. |
 | `DisplayMember` | `string DisplayMember { get; set; }` | The name of the item property shown as its text, or empty for the item itself. The name resolves through the item's `IBindableItem` lookup (the `[Bindable]` generator); an item without the member shows itself. `SetDisplayMember` binds the same thing through a typed selector. |
 | `DisplaySelector` | `abstract Func<object, string> DisplaySelector { get; set; }` | Produces the text of an item. Defaults to `ToString()`; setting `DisplayMember` or a formatting member installs the binding's own text, and setting this afterwards replaces it entirely. |
@@ -6715,8 +7182,15 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `SelectedValue` | `object SelectedValue { get; set; }` | The selected item's value — `ValueSelector` applied to the selected item, or the item itself without a selector. Assigning selects the first item whose value equals the given one, and clears the selection when none does. |
 | `ValueMember` | `string ValueMember { get; set; }` | The name of the item property behind `SelectedValue`, or empty for the item itself. It resolves like `DisplayMember`; `SetValueMember` is the typed form. |
 | `ValueSelector` | `Func<object, object> ValueSelector { get; set; }` | Produces the value of an item, the reflection-free stand-in for `ValueMember`; `null` makes the item its own value. Setting `ValueMember` installs the binding's own selector. |
+| `FilterItemOnProperty` | `protected object FilterItemOnProperty(object item)` | The value `DisplayMember` (or `SetDisplayMember`) reads off `item`, unformatted; the item itself without one. |
+| `FilterItemOnProperty` | `protected object FilterItemOnProperty(object item, string field)` | The value of the member `field` of `item`, as WinForms: the last part of a dotted path, resolved through the item's `[Bindable]` lookup; the item itself when it has no such member or `field` is empty. |
 | `GetItemText` | `string GetItemText(object item)` | The text the list shows for `item`: `DisplaySelector` applied to it, empty for `null`. |
+| `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Called when `SelectedIndex` changed, as WinForms' `ListControl.OnSelectedIndexChanged`: raises `SelectedValueChanged` and moves a bound `BindingSource` along. `ListBox` and `ComboBox` raise their `SelectedIndexChanged` first; an override calls the base. |
+| `RefreshItem` | `protected virtual void RefreshItem(int index)` | Shows the item at `index` afresh after it changed, as WinForms: its text is read again (a sorted list puts it in place). |
+| `RefreshItems` | `protected virtual void RefreshItems()` | Shows every item afresh, as `RefreshItem` does one. |
 | `SetDisplayMember` | `void SetDisplayMember<T>(Func<T, object> member, string name = null)` | Shows each item through a typed selector instead of a member name — no lookup, checked by the compiler, and what the WinForms importer writes for `DisplayMember = "Name"` once it knows the item type. An item that is not a `T` shows as empty. Formatting applies to the selected value as it does to a named member. |
+| `SetItemCore` | `protected virtual void SetItemCore(int index, object value)` | Puts `value` in place of the item at `index`, as WinForms' `SetItemCore`. |
+| `SetItemsCore` | `protected virtual void SetItemsCore(IList items)` | Replaces every item with those of `items`, as WinForms' `SetItemsCore`. |
 | `SetValueMember` | `void SetValueMember<T>(Func<T, object> member, string name = null)` | The typed form of `ValueMember`: each item's value through a selector instead of a name. |
 | `DataSourceChanged` | `event EventHandler DataSourceChanged` | Raised when `DataSource` changes. |
 | `DisplayMemberChanged` | `event EventHandler DisplayMemberChanged` | Raised when `DisplayMember` changes. |
@@ -6754,8 +7228,8 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `BackgroundImageTiled` | `bool BackgroundImageTiled { get; set; }` | Whether `BackgroundImage` is repeated over the whole client area instead of drawn once at the top-left corner: a view of `BackgroundImageLayout`, on for `Tile`. Turning it off lays the image out as `None`, a list view's default. Defaults to `false`. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The frame around the list: `Fixed3D` (the default) and `FixedSingle` draw the theme's field border, as visual styles draw both; `None` draws none. |
 | `CheckBoxes` | `bool CheckBoxes { get; set; }` | Whether every item shows a themed check box; see `Checked`. |
-| `CheckedIndices` | `IReadOnlyList<int> CheckedIndices { get; }` | The checked item indices, sorted ascending. A live view over the items' check states. |
-| `CheckedItems` | `IReadOnlyList<ListViewItem> CheckedItems { get; }` | The checked items, in index order. A live view over the items' check states. |
+| `CheckedIndices` | `CheckedIndexCollection CheckedIndices { get; }` | The checked item indices, sorted ascending. A live view over the items' check states. |
+| `CheckedItems` | `CheckedListViewItemCollection CheckedItems { get; }` | The checked items, in index order. A live view over the items' check states. |
 | `Columns` | `ObservableList<ColumnHeader> Columns { get; }` | The columns shown in Details view. Mutating this collection repaints the control. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 121×97. |
 | `Focusable` | `protected override bool Focusable { get; }` | Owner-drawn surfaces take no focus by default; interactive controls override. |
@@ -6770,6 +7244,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `HideSelection` | `bool HideSelection { get; set; }` | Whether the selection is hidden while the list does not have focus, as WinForms' `HideSelection`: the items stay selected, they are only drawn as if they were not. Defaults to `true`; set it to `false` to keep the highlight when focus moves on. |
 | `HotTracking` | `bool HotTracking { get; set; }` | Whether the item under the pointer is highlighted, as WinForms' `HotTracking`. Turning it on also turns on `HoverSelection` and sets `Activation` to `OneClick`, as WinForms does. Defaults to `false`. |
 | `HoverSelection` | `bool HoverSelection { get; set; }` | Whether resting the pointer on an item selects it (alone), as WinForms' `HoverSelection`. Defaults to `false`. |
+| `InsertionMark` | `ListViewInsertionMark InsertionMark { get; }` | The insertion mark drawn between items of the icon views while the user drags one, as WinForms'. |
 | `IsEditing` | `bool IsEditing { get; }` | Whether a label edit is currently in progress. |
 | `ItemHeight` | `int ItemHeight { get; set; }` | The pixel height of a row (and of the header). Defaults to the theme row height. |
 | `ItemSorter` | `Comparison<ListViewItem> ItemSorter { get; set; }` | An optional custom item ordering — the delegate-shaped stand-in for the classic `ListViewItemSorter`. When set it wins over `Sorting`; assigning a non-`null` comparison sorts immediately. |
@@ -6777,14 +7252,15 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `LabelEdit` | `bool LabelEdit { get; set; }` | Whether the user can edit item labels; see `BeginEdit`. |
 | `LabelWrap` | `bool LabelWrap { get; set; }` | Whether a `LargeIcon` label wraps onto a second line, as WinForms' `LabelWrap`: the cells are two text lines tall, the label breaks at a space (or, for one long word, anywhere) and a second line that still does not fit ends in "…". With `false` a label is one shortened line. Defaults to `true`. |
 | `LargeImageList` | `ImageList LargeImageList { get; set; }` | The icon store for `LargeIcon` and `Tile` (via `ImageIndex`); its image size drives those views' cell size. |
+| `ListViewItemSorter` | `IComparer ListViewItemSorter { get; set; }` | WinForms' `ListViewItemSorter`: an `IComparer` of two items that orders `Items`, as `ItemSorter` does with a delegate (which it sets); assigning one sorts at once. Setting `ItemSorter` drops it. |
 | `MultiSelect` | `bool MultiSelect { get; set; }` | Whether the user can select more than one item (Ctrl/Shift click and keyboard, like a `MultiExtended` list box). Defaults to `true`, like the classic control; turning it off collapses the selection to its first item. |
 | `OwnerDraw` | `bool OwnerDraw { get; set; }` | Whether the app paints the items and headers itself, as WinForms' `OwnerDraw`: every item raises `DrawItem`; in Details view a row whose handler leaves `DrawDefault` off then raises `DrawSubItem` for each of its cells, and each header raises `DrawColumnHeader`. A part whose handler sets `DrawDefault`, or that nobody handles, is painted as without owner draw. Defaults to `false`. |
 | `RightToLeftLayout` | `bool RightToLeftLayout { get; set; }` | Whether the control mirrors its layout when `RightToLeft` resolves to `Yes`: columns, icons and the scroll bar run from the right. Painting, mouse coordinates and hosted children are mirrored together, so the control's own coordinates run from the right. Off by default, as in Windows Forms; without it only the text direction changes. |
 | `Scrollable` | `bool Scrollable { get; set; }` | Whether the list scrolls when its items do not fit: with `false` there is no scroll bar, the wheel does nothing and the first rows stay in view, as WinForms' `Scrollable`. Defaults to `true`. |
 | `SelectedIndex` | `int SelectedIndex { get; set; }` | The first selected index, or -1 for none. Setting it replaces the whole selection. |
-| `SelectedIndices` | `IReadOnlyList<int> SelectedIndices { get; }` | The selected row indices, sorted ascending. Empty for none. |
+| `SelectedIndices` | `SelectedIndexCollection SelectedIndices { get; }` | The selected row indices, sorted ascending, as WinForms' `SelectedIndices`: `Add` and `Remove` select and deselect a row, `Clear` deselects every one. Empty for none. |
 | `SelectedItem` | `ListViewItem SelectedItem { get; set; }` | The first selected item, or `null`. |
-| `SelectedItems` | `IReadOnlyList<ListViewItem> SelectedItems { get; }` | The selected items, in index order. A live view over `SelectedIndices`. |
+| `SelectedItems` | `SelectedListViewItemCollection SelectedItems { get; }` | The selected items, in index order, as WinForms' `SelectedItems`. A live view over `SelectedIndices`. |
 | `ShowColumnHeaders` | `bool ShowColumnHeaders { get; set; }` | Whether the column header row is shown (Details view only): `HeaderStyle` is not `None`. Turning it on again restores a clickable header. Defaults to `true`. |
 | `ShowGroups` | `bool ShowGroups { get; set; }` | Whether items render under their group's header section (in every view except `List`, like the classic control). Defaults to `true`; without any `Groups` it has no effect. |
 | `ShowItemToolTips` | `bool ShowItemToolTips { get; set; }` | Whether an item's `ToolTipText` pops up while the pointer rests on it, with the `ToolTip` component's delays. Defaults to `false`. |
@@ -6799,6 +7275,9 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `VirtualMode` | `bool VirtualMode { get; set; }` | Whether rows are served on demand by `RetrieveVirtualItem` over a `VirtualListSize` instead of from `Items`, so a huge folder or search result never materialises every row. Selection and keyboard navigation stay index-based; grouping, sorting, check boxes and label editing are inert while virtual. Defaults to `false`. |
 | `VisibleRowCount` | `protected int VisibleRowCount { get; }` | The number of fully visible rows (of cells, in the icon views) in the item area. |
 | `ArrangeIcons` | `void ArrangeIcons()` | Lays the icon views out again for the current width; with `AutoArrange` off this is what makes a resize count. |
+| `ArrangeIcons` | `void ArrangeIcons(ListViewAlignment value)` | Lays the icon views out again, as `ArrangeIcons`; the cells keep flowing as `Alignment` says, whatever `value` asks. |
+| `AutoResizeColumn` | `void AutoResizeColumn(int columnIndex, ColumnHeaderAutoResizeStyle headerAutoResize)` | Sizes the column at `columnIndex` as `headerAutoResize` says, as WinForms' `AutoResizeColumn`: to the longest text of its cells, or to its caption (the last column also reaching the right edge). Before the list is shown the column keeps WinForms' -1 or -2 and fits once it is. |
+| `AutoResizeColumns` | `void AutoResizeColumns(ColumnHeaderAutoResizeStyle headerAutoResize)` | Sizes every column as `headerAutoResize` says; see `AutoResizeColumn`. |
 | `BeginEdit` | `void BeginEdit(int index)` | Starts editing the given item's label: a hosted native text box appears over the label, pre-filled and fully selected. `BeforeLabelEdit` runs first and may veto the edit. See the class remarks for the commit points. |
 | `BeginUpdate` | `void BeginUpdate()` | Opens a batch of `Items` changes. The list re-flattens its rows and repaints once at the next frame however many items changed in between, so there is nothing to hold back; the pair is there so a batch reads the same as in WinForms. |
 | `Clear` | `void Clear()` | Removes every item and every column, as WinForms' `Clear`. |
@@ -6809,9 +7288,14 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `FindItemWithText` | `ListViewItem FindItemWithText(string text)` | The first item whose label starts with `text` (ignoring case), or `null`. |
 | `FindItemWithText` | `ListViewItem FindItemWithText(string text, bool includeSubItemsInSearch, int startIndex)` | The first item from `startIndex` on whose label (or, with `includeSubItemsInSearch`, a sub-item) starts with `text`, ignoring case. |
 | `FindItemWithText` | `ListViewItem FindItemWithText(string text, bool includeSubItemsInSearch, int startIndex, bool isPrefixSearch)` | The first item from `startIndex` on whose label (or, with `includeSubItemsInSearch`, a sub-item) starts with — or, without `isPrefixSearch`, equals — `text`, ignoring case; `null` for none. In `VirtualMode` the list asks `SearchForVirtualItem` and returns the row the handler names. |
+| `FindNearestItem` | `ListViewItem FindNearestItem(SearchDirectionHint dir, Point point)` | The item nearest the point in the direction; see `FindNearestItem`. |
+| `FindNearestItem` | `ListViewItem FindNearestItem(SearchDirectionHint searchDirection, int x, int y)` | The item whose cell centre lies nearest the client point in the given direction (strictly above, below, left or right of it), not counting the item under the point; `null` for none. Only the icon views can answer, as in WinForms. |
 | `GetItemAt` | `ListViewItem GetItemAt(int x, int y)` | The item at the given client coordinates, or `null` over the header, a group header, the scroll bar or empty space. The whole cell counts — in Details the full row width, in the icon views the full grid cell, not just the icon and label. In `VirtualMode` the item is fetched through `RetrieveVirtualItem`, as Windows Forms does. |
 | `GetItemBounds` | `Rectangle GetItemBounds(int index)` | The cell rectangle of the item at the given index, in client coordinates for the current scroll position (possibly outside the visible area). Details and List cells span the full control width. |
 | `GetItemRect` | `Rectangle GetItemRect(int index)` | The cell of the item at `index`, as WinForms' `GetItemRect`; see `GetItemBounds`. |
+| `GetItemRect` | `Rectangle GetItemRect(int index, ItemBoundsPortion portion)` | A part of the item's cell, as WinForms': `Entire` is the cell (`GetItemRect`), `Icon` the icon (no wider than zero in the Details, List and SmallIcon views when the item shows none), `Label` the label and `ItemOnly` icon and label together. |
+| `HitTest` | `ListViewHitTestInfo HitTest(Point point)` | What lies under the point: the item, in the Details view its cell, and the part hit. |
+| `HitTest` | `ListViewHitTestInfo HitTest(int x, int y)` | What lies under the client point, as WinForms: the item (the whole cell counts, as for `GetItemAt`); in the Details view the cell of the column there; and where on the item, the state image, the icon or the label (a Details column after the first is the label of its cell). Off every item the location is `None`. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | A running label edit claims Enter (commit) and Escape (cancel) ahead of the form; outside an edit, Enter is claimed for item activation while an item holds the caret. |
 | `OnAfterLabelEdit` | `protected virtual void OnAfterLabelEdit(LabelEditEventArgs e)` | Raises `AfterLabelEdit`. |
 | `OnBeforeLabelEdit` | `protected virtual void OnBeforeLabelEdit(LabelEditEventArgs e)` | Raises `BeforeLabelEdit`. |
@@ -6844,6 +7328,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `OnSearchForVirtualItem` | `protected virtual void OnSearchForVirtualItem(SearchForVirtualItemEventArgs e)` | Raises `SearchForVirtualItem`. |
 | `OnSelectedIndexChanged` | `protected virtual void OnSelectedIndexChanged(EventArgs e)` | Raises `SelectedIndexChanged`. |
 | `OnVirtualItemsSelectionRangeChanged` | `protected virtual void OnVirtualItemsSelectionRangeChanged(ListViewVirtualItemsSelectionRangeChangedEventArgs e)` | Raises `VirtualItemsSelectionRangeChanged`. |
+| `RedrawItems` | `void RedrawItems(int startIndex, int endIndex, bool invalidateOnly)` | Repaints the items `startIndex` to `endIndex`, as WinForms; with `invalidateOnly` off the list paints them at once. |
 | `SetDataSource` | `void SetDataSource<T>(IEnumerable<T> items, Func<T, ListViewItem> itemFactory)` | Replaces the rows from a model sequence (one-way binding convenience, the `DataSource` parity for this control). Because a row here is a structured `ListViewItem` rather than a single display string, the mapping is a reflection-free item factory instead of a display selector. Each produced item whose `Tag` the factory left `null` gets its source model stored there, so the selection maps back to the model. A `null` sequence just clears. |
 | `Sort` | `void Sort()` | Sorts `Items` in place — stably — by `ItemSorter` when set, else by the active column's text in the `Sorting` direction; a no-op while neither is active. Selected items stay selected and the caret follows its item. See the class remarks for why this mutates the collection where `DataGridView` sorts by indirection. |
 | `AfterLabelEdit` | `event EventHandler<LabelEditEventArgs> AfterLabelEdit` | Raised after a label edit finished; see `LabelEditEventArgs`. |
@@ -6870,6 +7355,84 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `SelectedIndexChanged` | `event EventHandler SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes. |
 | `VirtualItemsSelectionRangeChanged` | `event EventHandler<ListViewVirtualItemsSelectionRangeChangedEventArgs> VirtualItemsSelectionRangeChanged` | Raised in `VirtualMode` when a run of rows is selected or deselected at once; see `ItemSelectionChanged`. |
 
+#### `ListView.CheckedIndexCollection`
+
+The checked item indices, sorted ascending, as WinForms' `ListView.CheckedIndexCollection`.
+
+Implements `ICollection`, `IEnumerable`, `IEnumerable<int>`, `IReadOnlyCollection<int>`, `IReadOnlyList<int>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CheckedIndexCollection` | `CheckedIndexCollection(ListView owner)` | The checked indices of `owner`; the same as its `CheckedIndices`. |
+| `Count` | `int Count { get; }` | The number of checked items. |
+| `IsReadOnly` | `bool IsReadOnly { get; }` | Always `true`, as in WinForms; check through the items. |
+| `Item` | `int this[int index] { get; }` | The index of the `index`th checked item. |
+| `Contains` | `bool Contains(int checkedIndex)` | Whether the item at `checkedIndex` is checked. |
+| `CopyTo` | `void CopyTo(Array array, int index)` | Copies the checked indices into `array` from `index` on. |
+| `GetEnumerator` | `IEnumerator<int> GetEnumerator()` |  |
+| `IndexOf` | `int IndexOf(int checkedIndex)` | The position of item `checkedIndex` among the checked ones, or -1. |
+
+#### `ListView.CheckedListViewItemCollection`
+
+The checked items, in index order, as WinForms' `ListView.CheckedListViewItemCollection`.
+
+Implements `ICollection`, `IEnumerable`, `IEnumerable<ListViewItem>`, `IReadOnlyCollection<ListViewItem>`, `IReadOnlyList<ListViewItem>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CheckedListViewItemCollection` | `CheckedListViewItemCollection(ListView owner)` | The checked items of `owner`; the same as its `CheckedItems`. |
+| `Count` | `int Count { get; }` | The number of checked items. |
+| `IsReadOnly` | `bool IsReadOnly { get; }` | Always `true`, as in WinForms; check through the items. |
+| `Item` | `ListViewItem this[int index] { get; }` | The `index`th checked item. |
+| `Item` | `ListViewItem this[string key] { get; }` | The first checked item whose `Name` is `key` (ignoring case), or `null`. |
+| `ContainsKey` | `bool ContainsKey(string key)` | Whether a checked item is keyed `key` (ignoring case). |
+| `Contains` | `bool Contains(ListViewItem item)` | Whether `item` is a checked item of this list. |
+| `CopyTo` | `void CopyTo(Array array, int index)` | Copies the checked items into `array` from `index` on. |
+| `GetEnumerator` | `IEnumerator<ListViewItem> GetEnumerator()` |  |
+| `IndexOfKey` | `int IndexOfKey(string key)` | The position of the first checked item keyed `key` (ignoring case), or -1. |
+| `IndexOf` | `int IndexOf(ListViewItem item)` | The position of `item` among the checked items, or -1. |
+
+#### `ListView.SelectedIndexCollection`
+
+The selected row indices, sorted ascending, as WinForms' `ListView.SelectedIndexCollection`.
+
+Implements `ICollection`, `IEnumerable`, `IEnumerable<int>`, `IReadOnlyCollection<int>`, `IReadOnlyList<int>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SelectedIndexCollection` | `SelectedIndexCollection(ListView owner)` | The selected indices of `owner`; the same as its `SelectedIndices`. |
+| `Count` | `int Count { get; }` | The number of selected rows. |
+| `IsReadOnly` | `bool IsReadOnly { get; }` | Always `false`: `Add`, `Remove` and `Clear` change the selection, as in WinForms. |
+| `Item` | `int this[int index] { get; }` | The `index`th selected row. |
+| `Add` | `int Add(int itemIndex)` | Selects row `itemIndex` (alone, without `MultiSelect`) and returns the number of selected rows. |
+| `Clear` | `void Clear()` | Deselects every row. |
+| `Contains` | `bool Contains(int selectedIndex)` | Whether row `selectedIndex` is selected. |
+| `CopyTo` | `void CopyTo(Array array, int index)` | Copies the selected indices into `array` from `index` on. |
+| `GetEnumerator` | `IEnumerator<int> GetEnumerator()` |  |
+| `IndexOf` | `int IndexOf(int selectedIndex)` | The position of row `selectedIndex` among the selected ones, or -1. |
+| `Remove` | `void Remove(int itemIndex)` | Deselects row `itemIndex`. |
+
+#### `ListView.SelectedListViewItemCollection`
+
+The selected items, in index order, as WinForms' `ListView.SelectedListViewItemCollection`.
+
+Implements `ICollection`, `IEnumerable`, `IEnumerable<ListViewItem>`, `IReadOnlyCollection<ListViewItem>`, `IReadOnlyList<ListViewItem>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `SelectedListViewItemCollection` | `SelectedListViewItemCollection(ListView owner)` | The selected items of `owner`; the same as its `SelectedItems`. |
+| `Count` | `int Count { get; }` | The number of selected items. |
+| `IsReadOnly` | `bool IsReadOnly { get; }` | Always `true`, as in WinForms; select through the items or `SelectedIndices`. |
+| `Item` | `ListViewItem this[int index] { get; }` | The `index`th selected item. |
+| `Item` | `ListViewItem this[string key] { get; }` | The first selected item whose `Name` is `key` (ignoring case), or `null`. |
+| `Clear` | `void Clear()` | Deselects every item. |
+| `ContainsKey` | `bool ContainsKey(string key)` | Whether a selected item is keyed `key` (ignoring case). |
+| `Contains` | `bool Contains(ListViewItem item)` | Whether `item` is selected. |
+| `CopyTo` | `void CopyTo(Array array, int index)` | Copies the selected items into `array` from `index` on. |
+| `GetEnumerator` | `IEnumerator<ListViewItem> GetEnumerator()` |  |
+| `IndexOfKey` | `int IndexOfKey(string key)` | The position of the first selected item keyed `key` (ignoring case), or -1. |
+| `IndexOf` | `int IndexOf(ListViewItem item)` | The position of `item` among the selected items, or -1. |
+
 #### `ListViewAlignment`
 
 How the icon views of a `ListView` flow their cells; see `Alignment`.
@@ -6889,14 +7452,39 @@ A titled section of `ListView` items. Items join a group through `Group`; the co
 | --- | --- | --- |
 | `ListViewGroup` | `ListViewGroup()` | Creates a group with an empty header. |
 | `ListViewGroup` | `ListViewGroup(string header)` | Creates a group with the given header caption. |
+| `ListViewGroup` | `ListViewGroup(string header, ContentAlignment headerAlignment)` | Creates a group with the given header caption and its alignment. |
+| `ListViewGroup` | `ListViewGroup(string key, string headerText)` | Creates a group with the given key and header caption, as WinForms' `ListViewGroup(string, string)`. |
 | `CollapsedState` | `ListViewGroupCollapsedState CollapsedState { get; set; }` | Whether the group can collapse, and whether it is: `Default` (the default) cannot, `Expanded` shows its items under a header with a collapse glyph, `Collapsed` hides them. A click on a collapsible header toggles it; every change between the two raises `GroupCollapsedStateChanged`. |
+| `FooterAlignment` | `ContentAlignment FooterAlignment { get; set; }` | Where the `Footer` text sits across its row, as WinForms' `FooterAlignment`. |
 | `Footer` | `string Footer { get; set; }` | The text of a row under the group's items; empty (the default) for none. A collapsed group hides it. |
+| `HeaderAlignment` | `ContentAlignment HeaderAlignment { get; set; }` | Where the header caption (and its subtitle) sits across the row: `MiddleLeft` (the default), centred or right, as WinForms' `HeaderAlignment`; only the column of the value counts. |
 | `Header` | `string Header { get; set; }` | The caption shown in the group's header row. |
+| `Items` | `GroupItemCollection Items { get; }` | The items of the group's list that are in the group, in list order, as WinForms' `Items`. Adding an item puts it in the group (`Group`), removing one takes it out; the item still has to be in the list's `Items` to show, and a group in no list counts none. |
+| `ListView` | `ListView ListView { get; }` | The list the group is one of the `Groups` of, or `null`. |
+| `Name` | `string Name { get; set; }` | The group's key, as WinForms' `Name`; empty (the default) is no key. It is never painted. |
 | `Subtitle` | `string Subtitle { get; set; }` | A second, quieter caption after `Header`; empty (the default) for none. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary caller data associated with the group. |
 | `TaskLink` | `string TaskLink { get; set; }` | A link at the trailing end of the header; clicking it raises `GroupTaskLinkClick`. Empty (the default) for none. |
 | `TitleImageIndex` | `int TitleImageIndex { get; set; }` | The index of the image the header shows before its caption, in the owner's `GroupImageList`, or -1 for none (the default). It wins over `TitleImageKey`. |
 | `TitleImageKey` | `string TitleImageKey { get; set; }` | The key of the header image in the owner's `GroupImageList`, used while `TitleImageIndex` is -1. |
+
+#### `ListViewGroup.GroupItemCollection`
+
+A group's `Items`: a live view of its list's items whose `Group` it is.
+
+Implements `IEnumerable`, `IEnumerable<ListViewItem>`, `IReadOnlyCollection<ListViewItem>`, `IReadOnlyList<ListViewItem>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Count` | `int Count { get; }` | The number of the list's items in the group. |
+| `Item` | `ListViewItem this[int index] { get; }` | The `index`th of the list's items in the group. |
+| `AddRange` | `void AddRange(params ListViewItem[] items)` | Puts every item in the group. |
+| `Add` | `ListViewItem Add(ListViewItem item)` | Puts `item` in the group and returns it. |
+| `Clear` | `void Clear()` | Takes every item of the list out of the group. |
+| `Contains` | `bool Contains(ListViewItem item)` | Whether `item` is in the group. |
+| `GetEnumerator` | `IEnumerator<ListViewItem> GetEnumerator()` |  |
+| `IndexOf` | `int IndexOf(ListViewItem item)` | The position of `item` among the group's items, or -1. |
+| `Remove` | `void Remove(ListViewItem item)` | Takes `item` out of the group, if it is in it. |
 
 #### `ListViewGroupCollapsedState`
 
@@ -6907,6 +7495,15 @@ Whether a `ListViewGroup` can collapse, and whether it is; see `CollapsedState`.
 | `Default` | `0` | The group cannot collapse (the default). |
 | `Expanded` | `1` | The group can collapse and shows its items. |
 | `Collapsed` | `2` | The group can collapse and hides its items. |
+
+#### `ListViewGroupCollectionExtensions`
+
+The Windows Forms shapes of `ListViewGroupCollection` on `Groups`: a group made from its key and caption, and found by its key. `GroupByKey` is WinForms' `Groups[key]`; the importer rewrites that indexer to it.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Add` | `static ListViewGroup Add(this ObservableList<ListViewGroup> groups, string key, string headerText)` | Appends a group with the key and header caption and returns it, as WinForms' `Add(string, string)`. |
+| `GroupByKey` | `static ListViewGroup GroupByKey(this ObservableList<ListViewGroup> groups, string key)` | The first group whose `Name` is `key`, compared as WinForms does (case and culture sensitive), or `null` (WinForms' `Groups[key]`). |
 
 #### `ListViewGroupEventArgs`
 
@@ -6919,6 +7516,44 @@ Inherits `EventArgs`.
 | `ListViewGroupEventArgs` | `ListViewGroupEventArgs(int groupIndex)` | Names a group of a `ListView`; see `GroupCollapsedStateChanged` and `GroupTaskLinkClick`. |
 | `GroupIndex` | `int GroupIndex { get; }` | The index of the group in `Groups`. |
 
+#### `ListViewHitTestInfo`
+
+What `HitTest` found, as WinForms'.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ListViewHitTestInfo` | `ListViewHitTestInfo(ListViewItem hitItem, ListViewSubItem hitSubItem, ListViewHitTestLocations hitLocation)` | Creates the result. |
+| `Item` | `ListViewItem Item { get; }` | The item under the point, or `null`. |
+| `Location` | `ListViewHitTestLocations Location { get; }` | Where on the item the point lies. |
+| `SubItem` | `ListViewSubItem SubItem { get; }` | The cell under the point in the Details view, or `null`. |
+
+#### `ListViewHitTestLocations`
+
+Where a `HitTest` point lies, as WinForms' flags (with its values).
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `1` | On no item. |
+| `AboveClientArea` | `256` | Above the client area. |
+| `BelowClientArea` | `16` | Below the client area. |
+| `LeftOfClientArea` | `64` | Left of the client area. |
+| `RightOfClientArea` | `32` | Right of the client area. |
+| `Image` | `2` | On the item's icon. |
+| `StateImage` | `512` | On the item's state image or check box. |
+| `Label` | `4` | On the item's label (or, in the Details view, a later cell). |
+
+#### `ListViewInsertionMark`
+
+WinForms' `ListViewInsertionMark`: a bar at the leading (or, with `AppearsAfterItem`, trailing) edge of the item at `Index`, shown in the `LargeIcon`, `SmallIcon` and `Tile` views, where a dragged item would drop.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `AppearsAfterItem` | `bool AppearsAfterItem { get; set; }` | Whether the bar stands after the item instead of before it. |
+| `Bounds` | `Rectangle Bounds { get; }` | The bar in client coordinates; empty with no bar, out of the icon views, or for an item not shown. |
+| `Color` | `Color Color { get; set; }` | The bar's colour; the list's `ForeColor` until one is set. |
+| `Index` | `int Index { get; set; }` | The item the bar stands at, or -1 (the default) for no bar. |
+| `NearestIndex` | `int NearestIndex(Point pt)` | The item whose cell centre lies nearest the client point, or -1 for a list without items, as WinForms. |
+
 #### `ListViewItem`
 
 A single row in a `ListView`. `Text` is the primary (first-column) label; `SubItems` supplies the text for the remaining Details-view columns (and the Tile view's second line) and `Image`/`ImageIndex` select the item's icon. While the item is attached to a control, `Selected` and `Checked` writes route through the owner so its selection set, events and paint stay consistent.
@@ -6926,28 +7561,128 @@ A single row in a `ListView`. `Text` is the primary (first-column) label; `SubIt
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ListViewItem` | `ListViewItem()` | Creates an empty item. |
+| `ListViewItem` | `ListViewItem(ListViewGroup group)` | Creates an empty item in the given group. |
+| `ListViewItem` | `ListViewItem(ListViewSubItem[] subItems, int imageIndex)` | Creates an item from cell objects, which become its `Cells`; the first is the label. |
+| `ListViewItem` | `ListViewItem(ListViewSubItem[] subItems, int imageIndex, ListViewGroup group)` | Creates an item from cell objects and icon in the given group. |
+| `ListViewItem` | `ListViewItem(ListViewSubItem[] subItems, string imageKey)` | Creates an item from cell objects with an icon by key. |
+| `ListViewItem` | `ListViewItem(ListViewSubItem[] subItems, string imageKey, ListViewGroup group)` | Creates an item from cell objects and icon key in the given group. |
 | `ListViewItem` | `ListViewItem(string text)` | Creates an item with the given primary text. |
+| `ListViewItem` | `ListViewItem(string text, ListViewGroup group)` | Creates an item with the given label in the given group. |
+| `ListViewItem` | `ListViewItem(string text, int imageIndex)` | Creates an item with the given label and an icon by index. |
+| `ListViewItem` | `ListViewItem(string text, int imageIndex, ListViewGroup group)` | Creates an item with the given label and icon in the given group. |
 | `ListViewItem` | `ListViewItem(string text, params string[] subItems)` | Creates an item with primary text and additional column texts. |
+| `ListViewItem` | `ListViewItem(string[] items)` | Creates an item whose first text is the label and whose others are the remaining columns, as WinForms' `ListViewItem(string[])`. |
+| `ListViewItem` | `ListViewItem(string[] items, ListViewGroup group)` | Creates an item from its column texts in the given group. |
+| `ListViewItem` | `ListViewItem(string[] items, int imageIndex)` | Creates an item from its column texts with an icon by index. |
+| `ListViewItem` | `ListViewItem(string[] items, int imageIndex, Color foreColor, Color backColor, Font? font)` | Creates an item from its column texts with an icon, text colour, background and font, as WinForms. |
+| `ListViewItem` | `ListViewItem(string[] items, int imageIndex, Color foreColor, Color backColor, Font? font, ListViewGroup group)` | Creates an item in a group from its column texts with an icon, text colour, background and font, as WinForms. |
+| `ListViewItem` | `ListViewItem(string[] items, int imageIndex, ListViewGroup group)` | Creates an item from its column texts and icon in the given group. |
+| `ListViewItem` | `ListViewItem(string[] items, string imageKey)` | Creates an item from its column texts with an icon by key. |
+| `ListViewItem` | `ListViewItem(string[] items, string imageKey, Color foreColor, Color backColor, Font? font)` | Creates an item from its column texts with an icon key, text colour, background and font, as WinForms. |
+| `ListViewItem` | `ListViewItem(string[] items, string imageKey, Color foreColor, Color backColor, Font? font, ListViewGroup group)` | Creates an item in a group from its column texts with an icon key, text colour, background and font, as WinForms. |
+| `ListViewItem` | `ListViewItem(string[] items, string imageKey, ListViewGroup group)` | Creates an item from its column texts and icon key in the given group. |
+| `BackColor` | `Color BackColor { get; set; }` | The item's background: its own, else the list's. Its cells show it too while `UseItemStyleForSubItems` is on. |
 | `Bounds` | `Rectangle Bounds { get; }` | The item's cell in client coordinates, as `GetItemBounds`; empty for an item in no list or in a collapsed group. |
+| `Cells` | `ListViewSubItemCollection Cells { get; }` | Every cell of the item's row as an object, the item's own `Text` first and then the `SubItems` texts, as WinForms' `SubItems`: `Cells[1].Text` is the second column. A cell object reads and writes the same texts, so `Text`, `SubItems` and the cells always agree. |
 | `Checked` | `bool Checked { get; set; }` | Whether the item is checked (`CheckBoxes`). Writes on an attached item run through the owner's vetoable `ItemCheck` pipeline. |
 | `Focused` | `bool Focused { get; set; }` | Whether the item is its list's `FocusedItem`, the caret keyboard navigation moves from. Setting it moves the caret without changing the selection; an item in no list is never focused. |
+| `Font` | `Font Font { get; set; }` | The item's font: its own, else the list's. Its cells show it too while `UseItemStyleForSubItems` is on. |
+| `ForeColor` | `Color ForeColor { get; set; }` | The item's text colour: its own, else the list's. Its cells show it too while `UseItemStyleForSubItems` is on. |
 | `Group` | `ListViewGroup Group { get; set; }` | The group this item is rendered under, or `null` for the default section. |
 | `ImageIndex` | `int ImageIndex { get; set; }` | The index into the owner's image list (large or small, per view), or -1 for no icon. |
 | `ImageKey` | `string ImageKey { get; set; }` | The key of this item's icon in the owning `ListView.SmallImageList`/`LargeImageList`, used when `ImageIndex` is unset (< 0). The index takes precedence when both are set. |
+| `ImageList` | `ImageList ImageList { get; }` | The image list the item's icon comes from in the list's current view: the large one for LargeIcon and Tile, else the small one. |
 | `Image` | `IImage Image { get; set; }` | The item's explicit icon; `null` falls back to `ImageIndex`. |
+| `IndentCount` | `int IndentCount { get; set; }` | How many small-icon widths the label is indented in the Details view. Negative values throw, as in WinForms. |
 | `Index` | `int Index { get; }` | The item's position in its list's `Items`, or -1 for an item in no list. |
 | `ListView` | `ListView ListView { get; }` | The list the item is in, or `null`. |
 | `Name` | `string Name { get; set; }` | The item's key, as WinForms' `Name`. Empty (the default) is no key; `null` is normalized to empty. It is never painted. |
+| `Position` | `Point Position { get; set; }` | Where the item's cell is, its top-left corner in client coordinates, as WinForms; (-1, -1) for an item in no list. Setting it in the LargeIcon, SmallIcon or Tile view moves the item to the cell nearest the point (to the end past the last cell): the list keeps its icons on a grid, so the item takes that cell's place in `Items`. The other views, and an item in no list, place nothing, as in WinForms. |
 | `Selected` | `bool Selected { get; set; }` | Whether the item is currently selected. Writes on an attached item change the owner's selection (respecting `MultiSelect`) and raise its selection event. |
 | `StateImageIndex` | `int StateImageIndex { get; set; }` | The index of the item's state image in the owner's `StateImageList`, or -1 for none (the default). With `CheckBoxes` the check state picks the image instead. |
 | `SubItems` | `List<string> SubItems { get; }` | The texts for the additional Details-view columns, in column order. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary caller data associated with the item. |
 | `Text` | `string Text { get; set; }` | The primary label, shown in the first column and in every non-Details view. |
 | `ToolTipText` | `string ToolTipText { get; set; }` | The text that pops up while the pointer rests on the item and the owner's `ShowItemToolTips` is on; empty (the default) shows none. |
+| `UseItemStyleForSubItems` | `bool UseItemStyleForSubItems { get; set; }` | Whether every cell shows the item's `ForeColor`, `BackColor` and `Font` (the default, as WinForms); off, each cell of the Details view shows its own. |
 | `BeginEdit` | `void BeginEdit()` | Starts editing this item's label on its owning control; see `BeginEdit`. |
 | `Clone` | `ListViewItem Clone()` | A copy of the item, as WinForms' `Clone`: its text and column texts, icon, images, tip, `Tag` (the same object), group and check state. The copy is in no list and not selected; like WinForms it has no `Name`. |
 | `EnsureVisible` | `void EnsureVisible()` | Scrolls the item's list until the item is on screen; see `EnsureVisible`. |
+| `FindNearestItem` | `ListViewItem FindNearestItem(SearchDirectionHint searchDirection)` | The item nearest this one in the direction, in the icon views of its list; see `FindNearestItem`. |
+| `GetBounds` | `Rectangle GetBounds(ItemBoundsPortion portion)` | A part of the item's cell in its list, as `GetItemRect`; empty in no list. |
+| `GetSubItemAt` | `ListViewSubItem GetSubItemAt(int x, int y)` | The item's cell under the client point in the Details view, or `null` when the point is not on this item. |
 | `Remove` | `void Remove()` | Removes the item from its list; a no-op for an item in no list. |
+
+#### `ListViewItem.ListViewSubItem`
+
+One cell of a `ListViewItem`'s row, as WinForms' `ListViewSubItem`. While it is one of an item's `Cells` its `Text` is that cell's text; on its own it keeps its text until it is added.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ListViewSubItem` | `ListViewSubItem()` | Creates a cell with no text. |
+| `ListViewSubItem` | `ListViewSubItem(ListViewItem owner, string text)` | Creates a cell with the given text; the owner is only remembered until the cell is added to an item. |
+| `ListViewSubItem` | `ListViewSubItem(ListViewItem owner, string text, Color foreColor, Color backColor, Font? font)` | Creates a cell with the given text, colours and font, as WinForms; empty colours and a `null` font keep the list's. |
+| `BackColor` | `Color BackColor { get; set; }` | The cell's background: its own, else the list's, as WinForms. |
+| `Bounds` | `Rectangle Bounds { get; }` | The cell in client coordinates while its item is in a list in the Details view: the whole row for the first cell, its column otherwise, as WinForms. Empty in the other views, for a cell without a column and off a list. |
+| `Font` | `Font Font { get; set; }` | The cell's font: its own, else the list's, as WinForms. |
+| `ForeColor` | `Color ForeColor { get; set; }` | The cell's text colour: its own, else the list's, as WinForms. |
+| `Name` | `string Name { get; set; }` | The cell's key for `IndexOfKey`; the first cell's is the item's `Name`. |
+| `Tag` | `object Tag { get; set; }` | Arbitrary caller data associated with the cell. |
+| `Text` | `string Text { get; set; }` | The cell's text; never `null`. |
+| `ResetStyle` | `void ResetStyle()` | Drops the cell's own colours and font, so it shows the list's again. |
+| `ToString` | `override string ToString()` |  |
+
+#### `ListViewItem.ListViewSubItemCollection`
+
+An item's `Cells`, as WinForms' `ListViewSubItemCollection`: cell 0 is the item's label, the others its `SubItems`. Cell objects are made the first time they are asked for and kept, so the same cell answers every time; a change made straight to `SubItems` that adds or removes a text starts the cells afresh.
+
+Implements `ICollection`, `ICollection<ListViewSubItem>`, `IEnumerable`, `IEnumerable<ListViewSubItem>`, `IList`, `IList<ListViewSubItem>`, `IReadOnlyCollection<ListViewSubItem>`, `IReadOnlyList<ListViewSubItem>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ListViewSubItemCollection` | `ListViewSubItemCollection(ListViewItem owner)` | Creates the cells of `owner`; the same as its `Cells`. |
+| `Count` | `int Count { get; }` | The number of cells: the label and every sub-item. |
+| `IsReadOnly` | `bool IsReadOnly { get; }` |  |
+| `Item` | `ListViewSubItem this[int index] { get; set; }` | The cell at `index`; setting it puts another cell object (and its text) in that place. |
+| `Item` | `ListViewSubItem this[string key] { get; }` | The first cell whose `Name` is `key` (ignoring case), or `null`. |
+| `AddRange` | `void AddRange(params ListViewSubItem[] items)` | Adds every cell; `null` entries are skipped, as in WinForms. |
+| `AddRange` | `void AddRange(params string[] items)` | Adds a cell for every text; `null` entries are skipped, as in WinForms. |
+| `Add` | `ListViewSubItem Add(ListViewSubItem item)` | Adds the given cell, which takes its text along, and returns it. |
+| `Add` | `ListViewSubItem Add(string text)` | Adds a cell with the given text and returns it. |
+| `Add` | `ListViewSubItem Add(string text, Color foreColor, Color backColor, Font? font)` | Adds a cell with the given text, colours and font and returns it. |
+| `Clear` | `void Clear()` | Removes every cell: the label and all sub-item texts are cleared, leaving the one blank first cell. |
+| `ContainsKey` | `bool ContainsKey(string key)` | Whether a cell is keyed `key` (ignoring case). |
+| `Contains` | `bool Contains(ListViewSubItem item)` | Whether the given cell object is one of these. |
+| `CopyTo` | `void CopyTo(ListViewSubItem[] array, int arrayIndex)` |  |
+| `GetEnumerator` | `IEnumerator<ListViewSubItem> GetEnumerator()` |  |
+| `IndexOfKey` | `int IndexOfKey(string key)` | The position of the first cell whose `Name` is `key` (ignoring case), or -1 for none or an empty key. |
+| `IndexOf` | `int IndexOf(ListViewSubItem item)` | The position of the given cell object, or -1. |
+| `Insert` | `void Insert(int index, ListViewSubItem item)` | Puts `item` at `index`, the later cells moving one column on. |
+| `RemoveAt` | `void RemoveAt(int index)` | Removes the cell at `index`; removing the first makes the next one the label. |
+| `RemoveByKey` | `void RemoveByKey(string key)` | Removes the first cell keyed `key`, if any. |
+| `Remove` | `bool Remove(ListViewSubItem item)` | Removes the given cell, if it is one of these. |
+
+#### `ListViewItemCollectionExtensions`
+
+The Windows Forms shapes of `ListView.ListViewItemCollection` on `Items`: items created from a label, a key and an icon, and found or removed by their `Name`, ignoring case. `ItemByKey` is WinForms' `Items[key]`; the importer rewrites that indexer to it.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Add` | `static ListViewItem Add(this ObservableList<ListViewItem> items, string key, string text, int imageIndex)` | Appends an item with the key, label and icon index and returns it. |
+| `Add` | `static ListViewItem Add(this ObservableList<ListViewItem> items, string key, string text, string imageKey)` | Appends an item with the key, label and icon key and returns it. |
+| `Add` | `static ListViewItem Add(this ObservableList<ListViewItem> items, string text)` | Appends an item with the label and returns it. |
+| `Add` | `static ListViewItem Add(this ObservableList<ListViewItem> items, string text, int imageIndex)` | Appends an item with the label and icon index and returns it. |
+| `Add` | `static ListViewItem Add(this ObservableList<ListViewItem> items, string text, string imageKey)` | Appends an item with the label and icon key and returns it. |
+| `ContainsKey` | `static bool ContainsKey(this ObservableList<ListViewItem> items, string key)` | Whether an item has the key `key`, ignoring case. |
+| `Find` | `static ListViewItem[] Find(this ObservableList<ListViewItem> items, string key, bool searchAllSubItems)` | The items keyed `key` (ignoring case), in order; with `searchAllSubItems` also those with a cell after the first keyed so. Throws when the key is `null` or empty. |
+| `IndexOfKey` | `static int IndexOfKey(this ObservableList<ListViewItem> items, string key)` | The index of the first item whose `Name` is `key`, ignoring case, or -1. |
+| `Insert` | `static ListViewItem Insert(this ObservableList<ListViewItem> items, int index, string key, string text, int imageIndex)` | Inserts an item with the key, label and icon index at `index` and returns it. |
+| `Insert` | `static ListViewItem Insert(this ObservableList<ListViewItem> items, int index, string key, string text, string imageKey)` | Inserts an item with the key, label and icon key at `index` and returns it. |
+| `Insert` | `static ListViewItem Insert(this ObservableList<ListViewItem> items, int index, string text)` | Inserts an item with the label at `index` and returns it. |
+| `Insert` | `static ListViewItem Insert(this ObservableList<ListViewItem> items, int index, string text, int imageIndex)` | Inserts an item with the label and icon index at `index` and returns it. |
+| `Insert` | `static ListViewItem Insert(this ObservableList<ListViewItem> items, int index, string text, string imageKey)` | Inserts an item with the label and icon key at `index` and returns it. |
+| `ItemByKey` | `static ListViewItem ItemByKey(this ObservableList<ListViewItem> items, string key)` | The first item whose `Name` is `key`, ignoring case, or `null` (WinForms' `Items[key]`). |
+| `RemoveByKey` | `static void RemoveByKey(this ObservableList<ListViewItem> items, string key)` | Removes the first item with the key `key`; an unknown key does nothing. |
 
 #### `ListViewItemMouseHoverEventArgs`
 
@@ -7078,6 +7813,9 @@ Inherits `TextBox`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | `ValidatingType` | `Type ValidatingType { get; set; }` | The type the text is parsed as when the focus leaves the box, raising `TypeValidationCompleted`; `null` (the default) validates nothing. The common types are known by name — every `IParsable` numeric type, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `Guid`, `Char` and `String`; any other `IParsable` type is set through `SetValidatingType`, which needs no reflection for it either. |
 | `Copy` | `override void Copy()` | Puts the selected text on the clipboard. Does nothing while nothing is selected or the box masks its text (`PasswordChar`, `UseSystemPasswordChar`); a `MaskedTextBox` copies in its `CutCopyMaskFormat`. |
 | `Cut` | `override void Cut()` | Puts the selected text on the clipboard and removes it from the box, as an undoable edit that sets `Modified` and raises `TextChanged`. A `ReadOnly` box only copies; a password box does nothing. |
+| `GetFirstCharIndexFromLine` | `int GetFirstCharIndexFromLine(int lineNumber)` | Always 0: a masked box holds one line, which starts at 0, whatever line is asked for. |
+| `GetFirstCharIndexOfCurrentLine` | `int GetFirstCharIndexOfCurrentLine()` | Always 0: a masked box holds one line, which starts at 0. |
+| `GetLineFromCharIndex` | `override int GetLineFromCharIndex(int index)` | Always 0: a masked box holds one line. |
 | `GetTextWithoutPromptOrLiterals` | `string GetTextWithoutPromptOrLiterals()` | Returns only the characters the user actually entered — mask literals and prompt characters stripped. Without a mask this is simply `Text`. |
 | `OnEnter` | `protected override void OnEnter(EventArgs e)` | Raises `Enter`. |
 | `OnKeyDown` | `protected override void OnKeyDown(KeyEventArgs e)` | The control's own handling of a key going down. `KeyDown` has already been raised and left the key unhandled; set `Handled` to keep it from the native widget behind a hosted editor. |
@@ -7138,6 +7876,8 @@ Inherits `EventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `MeasureItemEventArgs` | `MeasureItemEventArgs(IGraphics graphics, int index)` | The arguments of measuring the item at `index` by hand, as WinForms: no height or width yet. |
+| `MeasureItemEventArgs` | `MeasureItemEventArgs(IGraphics graphics, int index, int itemHeight)` | The arguments of measuring the item at `index` by hand, starting at `itemHeight`, as WinForms. |
 | `Graphics` | `IGraphics Graphics { get; }` | The surface the item will be painted on, for measuring text. |
 | `Index` | `int Index { get; }` | The item's index. |
 | `ItemHeight` | `int ItemHeight { get; set; }` | The item's height; starts at the control's `ItemHeight`. |
@@ -7476,6 +8216,7 @@ Inherits `EventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `NodeLabelEditEventArgs` | `NodeLabelEditEventArgs(TreeNode node)` | Creates the arguments of an edit without a proposed label. |
 | `NodeLabelEditEventArgs` | `NodeLabelEditEventArgs(TreeNode node, string label)` | Carries a node label edit to a `TreeView` Before/After label-edit handler; a `CancelEdit` handler vetoes the edit (before) or the commit (after). `Label` is the proposed text, or `null` when the edit was cancelled. |
 | `CancelEdit` | `bool CancelEdit { get; set; }` | Set by a handler to veto the edit (before) or discard the entered text (after). |
 | `Label` | `string Label { get; }` | The proposed new label, or `null` when the edit is cancelled. |
@@ -7629,13 +8370,19 @@ Implements `IEquatable<Padding>`.
 | --- | --- | --- |
 | `Padding` | `Padding(int Left, int Top, int Right, int Bottom)` | The spacing a layout container reserves around a control's outside edge, in pixels per side. A 16-byte value type, so every control carries a `Margin` without allocation. |
 | `Padding` | `Padding(int all)` | Creates a padding with the same spacing on every side. |
-| `All` | `int All { get; }` | The uniform spacing when all four sides agree, otherwise -1. |
+| `Empty` | `static readonly Padding Empty` | No spacing on any side. |
+| `All` | `int All { get; init; }` | The uniform spacing when all four sides agree, otherwise -1; initializing it sets every side. |
 | `Bottom` | `int Bottom { get; init; }` | The spacing below the control. |
 | `Horizontal` | `int Horizontal { get; }` | The combined horizontal spacing: `Left` + `Right`. |
 | `Left` | `int Left { get; init; }` | The spacing left of the control. |
 | `Right` | `int Right { get; init; }` | The spacing right of the control. |
+| `Size` | `Size Size { get; }` | The combined spacing as a size: `Horizontal` by `Vertical`. |
 | `Top` | `int Top { get; init; }` | The spacing above the control. |
 | `Vertical` | `int Vertical { get; }` | The combined vertical spacing: `Top` + `Bottom`. |
+| `Add` | `static Padding Add(Padding p1, Padding p2)` | The side-by-side sum of two paddings. |
+| `Subtract` | `static Padding Subtract(Padding p1, Padding p2)` | The side-by-side difference of two paddings. |
+| `operator +` | `static Padding operator +(Padding p1, Padding p2)` | The side-by-side sum of two paddings. |
+| `operator -` | `static Padding operator -(Padding p1, Padding p2)` | The side-by-side difference of two paddings. |
 
 #### `PageSetupDialog`
 
@@ -7663,13 +8410,14 @@ Inherits `CommonDialog`. Implements `IDisposable`.
 
 Carries the drawing surface and clip region to a paint handler. Valid only for the duration of that paint: canvas peers reuse one instance across frames (via `Reset`) so a steady-state repaint allocates nothing.
 
-Inherits `EventArgs`.
+Inherits `EventArgs`. Implements `IDisposable`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `PaintEventArgs` | `PaintEventArgs(IGraphics graphics, Rectangle clipRectangle)` | Carries the drawing surface and clip region to a paint handler. Valid only for the duration of that paint: canvas peers reuse one instance across frames (via `Reset`) so a steady-state repaint allocates nothing. |
 | `ClipRectangle` | `Rectangle ClipRectangle { get; }` | The region that needs repainting; drawing may be clipped to it. |
 | `Graphics` | `IGraphics Graphics { get; }` | The surface to draw on. |
+| `Dispose` | `void Dispose()` | Does nothing: the arguments borrow `Graphics` from whoever made them, who disposes it, so `using (var e = new PaintEventArgs(g, rectangle))` reads as in Windows Forms and leaves `g` usable. |
 
 #### `Panel`
 
@@ -7867,6 +8615,136 @@ Inherits `Form`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`.
 | `PrintPreviewDialog` | `PrintPreviewDialog()` | An empty preview window. |
 | `Document` | `PrintDocument Document { get; set; }` | The document previewed. |
 | `PrintPreviewControl` | `PrintPreviewControl PrintPreviewControl { get; }` | The preview the window shows. |
+
+#### `ProfessionalColorTable`
+
+The colours a `ToolStripProfessionalRenderer` paints with, one overridable property per part and state, named as in Windows Forms. Each defaults to a colour of the theme (`Theme`, else the desktop's), read at every call, so a table follows a theme switch; derive and override the ones to change, then pass the table to `#ctor`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ProfessionalColorTable` | `ProfessionalColorTable()` | Creates a table of the theme's colours. |
+| `ButtonCheckedGradientBegin` | `virtual Color ButtonCheckedGradientBegin { get; }` | The start of the gradient a checked button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonCheckedGradientEnd` | `virtual Color ButtonCheckedGradientEnd { get; }` | The end of the gradient a checked button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonCheckedGradientMiddle` | `virtual Color ButtonCheckedGradientMiddle { get; }` | The middle of the gradient a checked button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonCheckedHighlightBorder` | `virtual Color ButtonCheckedHighlightBorder { get; }` | The border of a checked button when the table uses the desktop's colours. By default the theme's `Accent`. |
+| `ButtonCheckedHighlight` | `virtual Color ButtonCheckedHighlight { get; }` | The solid fill of a checked button when the table uses the desktop's colours. By default the theme's `HeaderBackground`. |
+| `ButtonPressedBorder` | `virtual Color ButtonPressedBorder { get; }` | The border of a pressed button. By default the theme's `Accent`. |
+| `ButtonPressedGradientBegin` | `virtual Color ButtonPressedGradientBegin { get; }` | The start of the gradient a pressed button is filled with. By default the theme's `SelectionBackground`. |
+| `ButtonPressedGradientEnd` | `virtual Color ButtonPressedGradientEnd { get; }` | The end of the gradient a pressed button is filled with. By default the theme's `SelectionBackground`. |
+| `ButtonPressedGradientMiddle` | `virtual Color ButtonPressedGradientMiddle { get; }` | The middle of the gradient a pressed button is filled with. By default the theme's `SelectionBackground`. |
+| `ButtonPressedHighlightBorder` | `virtual Color ButtonPressedHighlightBorder { get; }` | The border of a pressed button when the table uses the desktop's colours. By default the theme's `Accent`. |
+| `ButtonPressedHighlight` | `virtual Color ButtonPressedHighlight { get; }` | The solid fill of a pressed button when the table uses the desktop's colours. By default the theme's `SelectionBackground`. |
+| `ButtonSelectedBorder` | `virtual Color ButtonSelectedBorder { get; }` | The border of a selected (hot) button. By default the theme's `Accent`. |
+| `ButtonSelectedGradientBegin` | `virtual Color ButtonSelectedGradientBegin { get; }` | The start of the gradient a selected (hot) button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonSelectedGradientEnd` | `virtual Color ButtonSelectedGradientEnd { get; }` | The end of the gradient a selected (hot) button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonSelectedGradientMiddle` | `virtual Color ButtonSelectedGradientMiddle { get; }` | The middle of the gradient a selected (hot) button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonSelectedHighlightBorder` | `virtual Color ButtonSelectedHighlightBorder { get; }` | The border of a selected (hot) button when the table uses the desktop's colours. By default the theme's `Accent`. |
+| `ButtonSelectedHighlight` | `virtual Color ButtonSelectedHighlight { get; }` | The solid fill of a selected (hot) button when the table uses the desktop's colours. By default the theme's `HeaderBackground`. |
+| `CheckBackground` | `virtual Color CheckBackground { get; }` | The background of a checked menu item's check box. By default the theme's `HeaderBackground`. |
+| `CheckPressedBackground` | `virtual Color CheckPressedBackground { get; }` | The background of the check box of a pressed menu item. By default the theme's `HeaderBackground`. |
+| `CheckSelectedBackground` | `virtual Color CheckSelectedBackground { get; }` | The background of the check box of a selected menu item. By default the theme's `HeaderBackground`. |
+| `GripDark` | `virtual Color GripDark { get; }` | The shadow of the grip's dots. By default the theme's `Border`. |
+| `GripLight` | `virtual Color GripLight { get; }` | The highlight of the grip's dots. By default the theme's `FieldBackground`. |
+| `ImageMarginGradientBegin` | `virtual Color ImageMarginGradientBegin { get; }` | The start of the gradient the image margin of a drop-down is filled with. By default the theme's `ControlBackground`. |
+| `ImageMarginGradientEnd` | `virtual Color ImageMarginGradientEnd { get; }` | The end of the gradient the image margin of a drop-down is filled with. By default the theme's `ControlBackground`. |
+| `ImageMarginGradientMiddle` | `virtual Color ImageMarginGradientMiddle { get; }` | The middle of the gradient the image margin of a drop-down is filled with. By default the theme's `ControlBackground`. |
+| `ImageMarginRevealedGradientBegin` | `virtual Color ImageMarginRevealedGradientBegin { get; }` | The start of the gradient the image margin of a drop-down that shows its hidden items is filled with. By default the theme's `ControlBackground`. |
+| `ImageMarginRevealedGradientEnd` | `virtual Color ImageMarginRevealedGradientEnd { get; }` | The end of the gradient the image margin of a drop-down that shows its hidden items is filled with. By default the theme's `ControlBackground`. |
+| `ImageMarginRevealedGradientMiddle` | `virtual Color ImageMarginRevealedGradientMiddle { get; }` | The middle of the gradient the image margin of a drop-down that shows its hidden items is filled with. By default the theme's `ControlBackground`. |
+| `MenuBorder` | `virtual Color MenuBorder { get; }` | The border of a drop-down and of a pressed top-level menu item. By default the theme's `Border`. |
+| `MenuItemBorder` | `virtual Color MenuItemBorder { get; }` | The border of a selected menu item. By default the theme's `SelectionBackground`. |
+| `MenuItemPressedGradientBegin` | `virtual Color MenuItemPressedGradientBegin { get; }` | The start of the gradient a pressed top-level menu item is filled with. By default the theme's `SelectionBackground`. |
+| `MenuItemPressedGradientEnd` | `virtual Color MenuItemPressedGradientEnd { get; }` | The end of the gradient a pressed top-level menu item is filled with. By default the theme's `SelectionBackground`. |
+| `MenuItemPressedGradientMiddle` | `virtual Color MenuItemPressedGradientMiddle { get; }` | The middle of the gradient a pressed top-level menu item is filled with. By default the theme's `SelectionBackground`. |
+| `MenuItemSelectedGradientBegin` | `virtual Color MenuItemSelectedGradientBegin { get; }` | The start of the gradient a selected menu item is filled with. By default the theme's `SelectionBackground`. |
+| `MenuItemSelectedGradientEnd` | `virtual Color MenuItemSelectedGradientEnd { get; }` | The end of the gradient a selected menu item is filled with. By default the theme's `SelectionBackground`. |
+| `MenuItemSelected` | `virtual Color MenuItemSelected { get; }` | The fill of a selected menu item. By default the theme's `SelectionBackground`. |
+| `MenuStripGradientBegin` | `virtual Color MenuStripGradientBegin { get; }` | The start of the gradient a menu strip is filled with. By default the theme's `ControlBackground`. |
+| `MenuStripGradientEnd` | `virtual Color MenuStripGradientEnd { get; }` | The end of the gradient a menu strip is filled with. By default the theme's `ControlBackground`. |
+| `OverflowButtonGradientBegin` | `virtual Color OverflowButtonGradientBegin { get; }` | The start of the gradient the overflow button is filled with. By default the theme's `ControlBackground`. |
+| `OverflowButtonGradientEnd` | `virtual Color OverflowButtonGradientEnd { get; }` | The end of the gradient the overflow button is filled with. By default the theme's `ControlBackground`. |
+| `OverflowButtonGradientMiddle` | `virtual Color OverflowButtonGradientMiddle { get; }` | The middle of the gradient the overflow button is filled with. By default the theme's `ControlBackground`. |
+| `RaftingContainerGradientBegin` | `virtual Color RaftingContainerGradientBegin { get; }` | The start of the gradient a tool strip container is filled with. By default the theme's `ControlBackground`. |
+| `RaftingContainerGradientEnd` | `virtual Color RaftingContainerGradientEnd { get; }` | The end of the gradient a tool strip container is filled with. By default the theme's `ControlBackground`. |
+| `SeparatorDark` | `virtual Color SeparatorDark { get; }` | The line of a separator. By default the theme's `Border`. |
+| `SeparatorLight` | `virtual Color SeparatorLight { get; }` | The highlight line beside a separator. By default the theme's `FieldBackground`. |
+| `StatusStripBorder` | `virtual Color StatusStripBorder { get; }` | The line along a status strip's top edge. By default the theme's `Border`. |
+| `StatusStripGradientBegin` | `virtual Color StatusStripGradientBegin { get; }` | The start of the gradient a status strip is filled with. By default the theme's `ControlBackground`. |
+| `StatusStripGradientEnd` | `virtual Color StatusStripGradientEnd { get; }` | The end of the gradient a status strip is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripBorder` | `virtual Color ToolStripBorder { get; }` | The shadow line along a tool strip's bottom (or right) edge. By default the theme's `Border`. |
+| `ToolStripContentPanelGradientBegin` | `virtual Color ToolStripContentPanelGradientBegin { get; }` | The start of the gradient a tool strip content panel is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripContentPanelGradientEnd` | `virtual Color ToolStripContentPanelGradientEnd { get; }` | The end of the gradient a tool strip content panel is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripDropDownBackground` | `virtual Color ToolStripDropDownBackground { get; }` | The background of a drop-down. By default the theme's `ControlBackground`. |
+| `ToolStripGradientBegin` | `virtual Color ToolStripGradientBegin { get; }` | The start of the gradient a tool strip is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripGradientEnd` | `virtual Color ToolStripGradientEnd { get; }` | The end of the gradient a tool strip is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripGradientMiddle` | `virtual Color ToolStripGradientMiddle { get; }` | The middle of the gradient a tool strip is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripPanelGradientBegin` | `virtual Color ToolStripPanelGradientBegin { get; }` | The start of the gradient a tool strip panel is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripPanelGradientEnd` | `virtual Color ToolStripPanelGradientEnd { get; }` | The end of the gradient a tool strip panel is filled with. By default the theme's `ControlBackground`. |
+| `UseSystemColors` | `bool UseSystemColors { get; set; }` | Whether the defaults come from the desktop's theme (`SystemTheme`) even while the application sets its own, and the renderer fills buttons with the solid `…Highlight` colours instead of gradients, as Windows Forms does with system colours. |
+
+#### `ProfessionalColors`
+
+The colours of the theme's `ProfessionalColorTable`, as static properties, named as in Windows Forms: what a `ToolStripProfessionalRenderer` without a table of its own paints with.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ButtonCheckedGradientBegin` | `static Color ButtonCheckedGradientBegin { get; }` | The start of the gradient a checked button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonCheckedGradientEnd` | `static Color ButtonCheckedGradientEnd { get; }` | The end of the gradient a checked button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonCheckedGradientMiddle` | `static Color ButtonCheckedGradientMiddle { get; }` | The middle of the gradient a checked button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonCheckedHighlightBorder` | `static Color ButtonCheckedHighlightBorder { get; }` | The border of a checked button when the table uses the desktop's colours. By default the theme's `Accent`. |
+| `ButtonCheckedHighlight` | `static Color ButtonCheckedHighlight { get; }` | The solid fill of a checked button when the table uses the desktop's colours. By default the theme's `HeaderBackground`. |
+| `ButtonPressedBorder` | `static Color ButtonPressedBorder { get; }` | The border of a pressed button. By default the theme's `Accent`. |
+| `ButtonPressedGradientBegin` | `static Color ButtonPressedGradientBegin { get; }` | The start of the gradient a pressed button is filled with. By default the theme's `SelectionBackground`. |
+| `ButtonPressedGradientEnd` | `static Color ButtonPressedGradientEnd { get; }` | The end of the gradient a pressed button is filled with. By default the theme's `SelectionBackground`. |
+| `ButtonPressedGradientMiddle` | `static Color ButtonPressedGradientMiddle { get; }` | The middle of the gradient a pressed button is filled with. By default the theme's `SelectionBackground`. |
+| `ButtonPressedHighlightBorder` | `static Color ButtonPressedHighlightBorder { get; }` | The border of a pressed button when the table uses the desktop's colours. By default the theme's `Accent`. |
+| `ButtonPressedHighlight` | `static Color ButtonPressedHighlight { get; }` | The solid fill of a pressed button when the table uses the desktop's colours. By default the theme's `SelectionBackground`. |
+| `ButtonSelectedBorder` | `static Color ButtonSelectedBorder { get; }` | The border of a selected (hot) button. By default the theme's `Accent`. |
+| `ButtonSelectedGradientBegin` | `static Color ButtonSelectedGradientBegin { get; }` | The start of the gradient a selected (hot) button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonSelectedGradientEnd` | `static Color ButtonSelectedGradientEnd { get; }` | The end of the gradient a selected (hot) button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonSelectedGradientMiddle` | `static Color ButtonSelectedGradientMiddle { get; }` | The middle of the gradient a selected (hot) button is filled with. By default the theme's `HeaderBackground`. |
+| `ButtonSelectedHighlightBorder` | `static Color ButtonSelectedHighlightBorder { get; }` | The border of a selected (hot) button when the table uses the desktop's colours. By default the theme's `Accent`. |
+| `ButtonSelectedHighlight` | `static Color ButtonSelectedHighlight { get; }` | The solid fill of a selected (hot) button when the table uses the desktop's colours. By default the theme's `HeaderBackground`. |
+| `CheckBackground` | `static Color CheckBackground { get; }` | The background of a checked menu item's check box. By default the theme's `HeaderBackground`. |
+| `CheckPressedBackground` | `static Color CheckPressedBackground { get; }` | The background of the check box of a pressed menu item. By default the theme's `HeaderBackground`. |
+| `CheckSelectedBackground` | `static Color CheckSelectedBackground { get; }` | The background of the check box of a selected menu item. By default the theme's `HeaderBackground`. |
+| `GripDark` | `static Color GripDark { get; }` | The shadow of the grip's dots. By default the theme's `Border`. |
+| `GripLight` | `static Color GripLight { get; }` | The highlight of the grip's dots. By default the theme's `FieldBackground`. |
+| `ImageMarginGradientBegin` | `static Color ImageMarginGradientBegin { get; }` | The start of the gradient the image margin of a drop-down is filled with. By default the theme's `ControlBackground`. |
+| `ImageMarginGradientEnd` | `static Color ImageMarginGradientEnd { get; }` | The end of the gradient the image margin of a drop-down is filled with. By default the theme's `ControlBackground`. |
+| `ImageMarginGradientMiddle` | `static Color ImageMarginGradientMiddle { get; }` | The middle of the gradient the image margin of a drop-down is filled with. By default the theme's `ControlBackground`. |
+| `ImageMarginRevealedGradientBegin` | `static Color ImageMarginRevealedGradientBegin { get; }` | The start of the gradient the image margin of a drop-down that shows its hidden items is filled with. By default the theme's `ControlBackground`. |
+| `ImageMarginRevealedGradientEnd` | `static Color ImageMarginRevealedGradientEnd { get; }` | The end of the gradient the image margin of a drop-down that shows its hidden items is filled with. By default the theme's `ControlBackground`. |
+| `ImageMarginRevealedGradientMiddle` | `static Color ImageMarginRevealedGradientMiddle { get; }` | The middle of the gradient the image margin of a drop-down that shows its hidden items is filled with. By default the theme's `ControlBackground`. |
+| `MenuBorder` | `static Color MenuBorder { get; }` | The border of a drop-down and of a pressed top-level menu item. By default the theme's `Border`. |
+| `MenuItemBorder` | `static Color MenuItemBorder { get; }` | The border of a selected menu item. By default the theme's `SelectionBackground`. |
+| `MenuItemPressedGradientBegin` | `static Color MenuItemPressedGradientBegin { get; }` | The start of the gradient a pressed top-level menu item is filled with. By default the theme's `SelectionBackground`. |
+| `MenuItemPressedGradientEnd` | `static Color MenuItemPressedGradientEnd { get; }` | The end of the gradient a pressed top-level menu item is filled with. By default the theme's `SelectionBackground`. |
+| `MenuItemPressedGradientMiddle` | `static Color MenuItemPressedGradientMiddle { get; }` | The middle of the gradient a pressed top-level menu item is filled with. By default the theme's `SelectionBackground`. |
+| `MenuItemSelectedGradientBegin` | `static Color MenuItemSelectedGradientBegin { get; }` | The start of the gradient a selected menu item is filled with. By default the theme's `SelectionBackground`. |
+| `MenuItemSelectedGradientEnd` | `static Color MenuItemSelectedGradientEnd { get; }` | The end of the gradient a selected menu item is filled with. By default the theme's `SelectionBackground`. |
+| `MenuItemSelected` | `static Color MenuItemSelected { get; }` | The fill of a selected menu item. By default the theme's `SelectionBackground`. |
+| `MenuStripGradientBegin` | `static Color MenuStripGradientBegin { get; }` | The start of the gradient a menu strip is filled with. By default the theme's `ControlBackground`. |
+| `MenuStripGradientEnd` | `static Color MenuStripGradientEnd { get; }` | The end of the gradient a menu strip is filled with. By default the theme's `ControlBackground`. |
+| `OverflowButtonGradientBegin` | `static Color OverflowButtonGradientBegin { get; }` | The start of the gradient the overflow button is filled with. By default the theme's `ControlBackground`. |
+| `OverflowButtonGradientEnd` | `static Color OverflowButtonGradientEnd { get; }` | The end of the gradient the overflow button is filled with. By default the theme's `ControlBackground`. |
+| `OverflowButtonGradientMiddle` | `static Color OverflowButtonGradientMiddle { get; }` | The middle of the gradient the overflow button is filled with. By default the theme's `ControlBackground`. |
+| `RaftingContainerGradientBegin` | `static Color RaftingContainerGradientBegin { get; }` | The start of the gradient a tool strip container is filled with. By default the theme's `ControlBackground`. |
+| `RaftingContainerGradientEnd` | `static Color RaftingContainerGradientEnd { get; }` | The end of the gradient a tool strip container is filled with. By default the theme's `ControlBackground`. |
+| `SeparatorDark` | `static Color SeparatorDark { get; }` | The line of a separator. By default the theme's `Border`. |
+| `SeparatorLight` | `static Color SeparatorLight { get; }` | The highlight line beside a separator. By default the theme's `FieldBackground`. |
+| `StatusStripBorder` | `static Color StatusStripBorder { get; }` | The line along a status strip's top edge. By default the theme's `Border`. |
+| `StatusStripGradientBegin` | `static Color StatusStripGradientBegin { get; }` | The start of the gradient a status strip is filled with. By default the theme's `ControlBackground`. |
+| `StatusStripGradientEnd` | `static Color StatusStripGradientEnd { get; }` | The end of the gradient a status strip is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripBorder` | `static Color ToolStripBorder { get; }` | The shadow line along a tool strip's bottom (or right) edge. By default the theme's `Border`. |
+| `ToolStripContentPanelGradientBegin` | `static Color ToolStripContentPanelGradientBegin { get; }` | The start of the gradient a tool strip content panel is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripContentPanelGradientEnd` | `static Color ToolStripContentPanelGradientEnd { get; }` | The end of the gradient a tool strip content panel is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripDropDownBackground` | `static Color ToolStripDropDownBackground { get; }` | The background of a drop-down. By default the theme's `ControlBackground`. |
+| `ToolStripGradientBegin` | `static Color ToolStripGradientBegin { get; }` | The start of the gradient a tool strip is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripGradientEnd` | `static Color ToolStripGradientEnd { get; }` | The end of the gradient a tool strip is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripGradientMiddle` | `static Color ToolStripGradientMiddle { get; }` | The middle of the gradient a tool strip is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripPanelGradientBegin` | `static Color ToolStripPanelGradientBegin { get; }` | The start of the gradient a tool strip panel is filled with. By default the theme's `ControlBackground`. |
+| `ToolStripPanelGradientEnd` | `static Color ToolStripPanelGradientEnd { get; }` | The end of the gradient a tool strip panel is filled with. By default the theme's `ControlBackground`. |
 
 #### `ProgressBar`
 
@@ -8610,9 +9488,11 @@ Inherits `TextBox`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×96. |
 | `DetectUrls` | `bool DetectUrls { get; set; }` | Whether URLs in the text are detected, rendered as links and raise `LinkClicked`. |
 | `EnableAutoDragDrop` | `bool EnableAutoDragDrop { get; set; }` | Whether the selected text can be dragged to another place in the editor, or out of it, and text dropped into it. Off by default, as in WinForms; `AllowDrop` still raises the drag events. |
+| `LanguageOption` | `RichTextBoxLanguageOptions LanguageOption { get; set; }` | The Rich Edit language options: how the editor switches fonts and keyboards for the script being typed. The default is `AutoFont` \| `DualFont`, as in WinForms. Win32 hands them to the rich edit (`EM_SETLANGOPTIONS`) and reads them back from it; GTK and Cocoa keep the value, since Pango and Core Text choose fallback fonts themselves. |
 | `RightMargin` | `int RightMargin { get; set; }` | Where lines wrap, in pixels from the left edge; 0 (the default) wraps at the right edge of the box. |
 | `Rtf` | `string Rtf { get; set; }` | The whole document as RTF (the NativeForms subset — see `RtfSerializer`). Before realization the getter serializes the buffered state; afterwards both directions go straight through the native widget. |
 | `ScrollBars` | `RichTextBoxScrollBars ScrollBars { get; set; }` | Which scroll bars the editor shows; `Both` (the default) shows each one while the document overflows that way, the `Forced` values keep it on screen. |
+| `SelectedRtf` | `string SelectedRtf { get; set; }` | The selection as RTF (the NativeForms subset, or the platform's own writer where it has one); an empty document when nothing is selected. Assigning replaces the selection with the document — or, where the value does not open like RTF (`{\rtf`), with the value as plain text — and leaves the caret after it; `null` or empty deletes the selection. Before realization both directions work on the buffered `Rtf`. |
 | `SelectionAlignment` | `ContentAlignment SelectionAlignment { get; set; }` | The alignment of the paragraphs the current selection touches. Only the horizontal component (left/center/right) is meaningful. |
 | `SelectionBold` | `bool SelectionBold { get; set; }` | Whether the current selection is bold. Writing formats the selection. |
 | `SelectionBullet` | `bool SelectionBullet { get; set; }` | Whether the paragraphs the current selection touches are bulleted list items. |
@@ -8637,6 +9517,20 @@ Inherits `TextBox`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | `Protected` | `event EventHandler Protected` | Raised when the user tried to change text marked with `SelectionProtected`; the edit did not happen. |
 | `SelectionChanged` | `event EventHandler SelectionChanged` | Raised when the selection or the caret moved, by the user or by the program. |
 | `VScroll` | `event EventHandler VScroll` | Raised when the user scrolled the view up or down. |
+
+#### `RichTextBoxLanguageOptions`
+
+The Rich Edit language options (`IMF_*`) `LanguageOption` holds; the values are the WinForms ones. They steer the Win32 rich edit's font and keyboard switching; Pango and Core Text pick fallback fonts on their own, so GTK and Cocoa keep the value without acting on it.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `AutoKeyboard` | `1` | Switches the keyboard layout to match the script of the text at the caret. |
+| `AutoFont` | `2` | Switches to a font that has the script being typed or pasted. |
+| `ImeCancelComplete` | `4` | Completes an IME composition that is cancelled, rather than dropping it. |
+| `ImeAlwaysSendNotify` | `8` | Sends IME notifications to the parent even while the editor handles them. |
+| `AutoFontSizeAdjust` | `16` | Scales a font switched by `AutoFont` to the size of the text around it. |
+| `UIFonts` | `32` | Uses the user-interface fonts for text the editor switches fonts for. |
+| `DualFont` | `128` | Uses an English font for ASCII text inside East Asian text. |
 
 #### `RichTextBoxScrollBars`
 
@@ -8859,7 +9753,7 @@ Inherits `EventArgs`.
 | `ScrollEventArgs` | `ScrollEventArgs(ScrollEventType type, int newValue, ScrollOrientation scroll)` | A gesture on `scroll` whose previous value is unknown (`OldValue` is -1). |
 | `ScrollEventArgs` | `ScrollEventArgs(ScrollEventType type, int oldValue, int newValue)` | A gesture on the horizontal axis from `oldValue` to `newValue`. |
 | `ScrollEventArgs` | `ScrollEventArgs(ScrollEventType type, int oldValue, int newValue, ScrollOrientation scroll)` | A gesture on `scroll` from `oldValue` to `newValue`. |
-| `NewValue` | `int NewValue { get; }` | The value the gesture scrolled to. |
+| `NewValue` | `int NewValue { get; set; }` | The value the gesture scrolled to. A `Scroll` handler may set it to move the bar elsewhere (snapping, vetoing with `OldValue`), as in Windows Forms; the scrolling containers (`Panel`, `Form`, `DataGridView`) report a scroll that already happened and ignore it, as there too. |
 | `OldValue` | `int OldValue { get; }` | The value before the gesture, or -1 when the sender did not say. |
 | `ScrollOrientation` | `ScrollOrientation ScrollOrientation { get; }` | The axis that scrolled. |
 | `Type` | `ScrollEventType Type { get; }` | The gesture that produced the notification. |
@@ -9221,6 +10115,7 @@ Inherits `ToolStripBase`. Implements `IBindableComponent`, `IDisposable`, `ITool
 | `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 200×22. |
 | `ImageList` | `ImageList ImageList { get; set; }` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms, or `null`. Kept on `Items`, so the strip carries no extra field. |
+| `SizeGripBounds` | `Rectangle SizeGripBounds { get; }` | The square the resize grip takes at the right end of the strip, in strip coordinates; empty while `SizingGrip` is off. |
 | `SizingGrip` | `bool SizingGrip { get; set; }` | Whether the resize grip is painted in the bottom-right corner. |
 | `CreateDefaultItem` | `protected override ToolStripItem CreateDefaultItem(string text, IImage image, EventHandler onClick)` | A status bar creates a `ToolStripStatusLabel`, or a `ToolStripSeparator` for the text `"-"`, as in Windows Forms. |
 | `GetItemWidth` | `int GetItemWidth(int index)` | The pixel width panel `index` currently occupies — fixed panels their measured width, springs their equal share of the leftover. |
@@ -9419,7 +10314,13 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `SizeMode` | `TabSizeMode SizeMode { get; set; }` | How the tabs are sized: from their captions (`Normal`), all the same (`Fixed`), or stretched to fill each row of a multiline strip (`FillToRight`). |
 | `TabCount` | `int TabCount { get; }` | The number of pages, as WinForms' `TabCount`: `TabPages.Count`. |
 | `TabPages` | `TabPageCollection TabPages { get; }` | The pages, in tab order. Adding a page parents it into `Controls`. |
+| `DeselectTab` | `void DeselectTab(TabPage tabPage)` | Moves the selection off `tabPage`, as `DeselectTab` does. |
+| `DeselectTab` | `void DeselectTab(int index)` | Moves the selection off the page at `index`, to the next page, or from the last back to the first; a page that is not selected stays as it is. |
+| `DeselectTab` | `void DeselectTab(string tabPageName)` | Moves the selection off the page named `tabPageName`, as `DeselectTab` does. |
+| `GetControl` | `Control GetControl(int index)` | The page at `index`, as a control. |
+| `GetItems` | `protected virtual object[] GetItems()` | The pages, in order. |
 | `GetTabRect` | `Rectangle GetTabRect(int index)` | The bounds of a tab's header, in client coordinates, from the latest arrangement; `Empty` while the tab is scrolled out of the strip or the control has not been shown yet. |
+| `GetToolTipText` | `protected virtual string GetToolTipText(object item)` | The tip of a page's tab: its `ToolTipText`; override to give another. |
 | `OnChangeUICues` | `protected override void OnChangeUICues(UICuesEventArgs e)` | Raises `ChangeUICues`. |
 | `OnDeselected` | `protected virtual void OnDeselected(TabControlEventArgs e)` | Raises `Deselected`. |
 | `OnDeselecting` | `protected virtual void OnDeselecting(TabControlCancelEventArgs e)` | Raises `Deselecting`. |
@@ -9435,6 +10336,11 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `OnSelecting` | `protected virtual void OnSelecting(TabControlCancelEventArgs e)` | Raises `Selecting`. |
 | `OnTabClosed` | `protected virtual void OnTabClosed(TabPageEventArgs e)` | Raises `TabClosed`. |
 | `OnTabClosing` | `protected virtual void OnTabClosing(TabPageCancelEventArgs e)` | Raises `TabClosing`. |
+| `RemoveAll` | `void RemoveAll()` | Removes every page: `TabPages`' `Clear`. |
+| `SelectTab` | `void SelectTab(TabPage tabPage)` | Selects `tabPage`. |
+| `SelectTab` | `void SelectTab(int index)` | Selects the page at `index`, as `SelectedIndex` does. |
+| `SelectTab` | `void SelectTab(string tabPageName)` | Selects the page named `tabPageName` (ignoring case). |
+| `UpdateTabSelection` | `protected virtual void UpdateTabSelection(bool updateFocus)` | Shows the selected page in the content area and hides the others; the selection calls it. `updateFocus` is not used: the keyboard focus stays where it is. |
 | `Deselected` | `event EventHandler<TabControlEventArgs> Deselected` | Raised after the previously selected page was left. |
 | `Deselecting` | `event EventHandler<TabControlCancelEventArgs> Deselecting` | Raised before the selected page is left; set `Cancel` to keep it selected. |
 | `DrawItem` | `event EventHandler<DrawItemEventArgs> DrawItem` | Raised once per tab while a `OwnerDrawFixed` strip paints, after the control drew the tab's background and frame; the handler paints the content inside `Bounds`, to which the surface is clipped. |
@@ -9504,6 +10410,7 @@ Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`
 | `ImageIndex` | `int ImageIndex { get; set; }` | The index of this page's icon in the owning `ImageList`, or -1 for no icon. The icon is painted before the caption in the tab header. |
 | `ImageKey` | `string ImageKey { get; set; }` | The key of this page's icon in the owning `ImageList`, used when `ImageIndex` is unset (< 0). The index takes precedence when both are set. |
 | `ToolTipText` | `string ToolTipText { get; set; }` | The text that pops up while the pointer rests on this page's tab, when the owning `ShowToolTips` is on; empty by default. |
+| `GetTabPageOfComponent` | `static TabPage GetTabPageOfComponent(object comp)` | The page `comp` sits on (itself for a page), or `null` for a control on no page and for anything that is no control. |
 | `OnTextChanged` | `protected override void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 
 #### `TabPageCancelEventArgs`
@@ -9527,12 +10434,28 @@ Implements `IEnumerable`, `IEnumerable<TabPage>`, `IReadOnlyCollection<TabPage>`
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `Count` | `int Count { get; }` | The number of pages. |
-| `Item` | `TabPage this[int index] { get; }` | The page at the given index. |
+| `IsReadOnly` | `bool IsReadOnly { get; }` | Always `false`: pages can be added and removed. |
+| `Item` | `TabPage this[int index] { get; set; }` | The page at the given index; assigning puts another page in its place (selected if the old one was). |
+| `Item` | `TabPage this[string key] { get; }` | The first page named `key` (ignoring case), or `null`. |
 | `AddRange` | `void AddRange(params TabPage[] pages)` | Appends several pages in order. |
 | `Add` | `void Add(TabPage page)` | Appends a page; the first page added becomes the selected one. |
+| `Add` | `void Add(string key, string text)` | Appends a new page named `key` with the caption `text`. |
+| `Add` | `void Add(string key, string text, int imageIndex)` | Appends a new page named `key` with a caption and the icon at `imageIndex`. |
+| `Add` | `void Add(string key, string text, string imageKey)` | Appends a new page named `key` with a caption and the icon keyed `imageKey`. |
+| `Add` | `void Add(string text)` | Appends a new page with the caption `text`. |
 | `Clear` | `void Clear()` | Removes every page. |
+| `ContainsKey` | `bool ContainsKey(string key)` | Whether a page is named `key` (ignoring case). |
+| `Contains` | `bool Contains(TabPage page)` | Whether the page is one of this control's. |
 | `GetEnumerator` | `IEnumerator<TabPage> GetEnumerator()` |  |
+| `IndexOfKey` | `int IndexOfKey(string key)` | The index of the first page named `key` (ignoring case), or -1. |
 | `IndexOf` | `int IndexOf(TabPage page)` | The index of the page, or -1 when it is not part of this control. |
+| `Insert` | `void Insert(int index, TabPage page)` | Puts `page` at `index` (the count appends it); the selected page stays selected. |
+| `Insert` | `void Insert(int index, string key, string text)` | Inserts a new page named `key` with the caption `text`. |
+| `Insert` | `void Insert(int index, string key, string text, int imageIndex)` | Inserts a new page named `key` with a caption and the icon at `imageIndex`. |
+| `Insert` | `void Insert(int index, string key, string text, string imageKey)` | Inserts a new page named `key` with a caption and the icon keyed `imageKey`. |
+| `Insert` | `void Insert(int index, string text)` | Inserts a new page with the caption `text`. |
+| `RemoveAt` | `void RemoveAt(int index)` | Removes the page at `index`, as `Remove` does. |
+| `RemoveByKey` | `void RemoveByKey(string key)` | Removes the first page named `key` (ignoring case), if there is one. |
 | `Remove` | `bool Remove(TabPage page)` | Removes a page, disposing its peer tree. Returns whether it was present. |
 
 #### `TabPageEventArgs`
@@ -9607,12 +10530,21 @@ Inherits `Panel`. Implements `IBindableComponent`, `IDisposable`, `IWin32Window`
 | `RowStyles` | `TableLayoutStyleCollection<RowStyle> RowStyles { get; }` | The sizing rules per row, in track order. |
 | `GetCellPosition` | `TableLayoutPanelCellPosition GetCellPosition(Control control)` | The cell a control was pinned to, or (-1, -1) while it auto-places. |
 | `GetColumnSpan` | `int GetColumnSpan(Control control)` | The number of columns the control spans; 1 by default. |
+| `GetColumnWidths` | `int[] GetColumnWidths()` | The widths of the columns the last layout used, in pixels. |
+| `GetColumn` | `int GetColumn(Control control)` | The column a control was pinned to, or -1. |
+| `GetControlFromPosition` | `Control GetControlFromPosition(int column, int row)` | The child laid out in the cell at `column`, `row` (its span included), or `null`. |
+| `GetPositionFromControl` | `TableLayoutPanelCellPosition GetPositionFromControl(Control control)` | The cell a child is laid out in, pinned or auto-placed, or (-1, -1) for a control the table does not place. |
+| `GetRowHeights` | `int[] GetRowHeights()` | The heights of the rows the last layout used, in pixels. |
 | `GetRowSpan` | `int GetRowSpan(Control control)` | The number of rows the control spans; 1 by default. |
+| `GetRow` | `int GetRow(Control control)` | The row a control was pinned to, or -1. |
 | `OnCellPaint` | `protected virtual void OnCellPaint(TableLayoutCellPaintEventArgs e)` | Raises `CellPaint`. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
+| `SetCellPosition` | `void SetCellPosition(Control control, TableLayoutPanelCellPosition position)` | Pins a control to the given cell, as `SetCellPosition` does. |
 | `SetCellPosition` | `void SetCellPosition(Control control, int column, int row)` | Pins a control to the given cell; auto-placement flows the other children around it. |
 | `SetColumnSpan` | `void SetColumnSpan(Control control, int value)` | Stretches a control across the given number of columns. |
+| `SetColumn` | `void SetColumn(Control control, int column)` | Pins a control to a column; with no row of its own it takes the first free cell of that column. -1 lets it auto-place along that axis again. |
 | `SetRowSpan` | `void SetRowSpan(Control control, int value)` | Stretches a control across the given number of rows. |
+| `SetRow` | `void SetRow(Control control, int row)` | Pins a control to a row; with no column of its own it takes the first free cell of that row. -1 lets it auto-place along that axis again. |
 | `CellPaint` | `event EventHandler<TableLayoutCellPaintEventArgs> CellPaint` | Raised for every cell while the table paints, after its background and before the grid lines, with the cell's bounds and coordinates and the paint's graphics. One argument instance is reused for every cell. |
 
 #### `TableLayoutPanelCellBorderStyle`
@@ -9981,6 +10913,7 @@ Inherits `Control`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | `Multiline` | `bool Multiline { get; set; }` | Whether the box is a multiline editor (with vertical scrolling) rather than a single-line entry. |
 | `PasswordChar` | `char PasswordChar { get; set; }` | The character that masks displayed text, or `'\0'` for no masking. |
 | `PlaceholderText` | `string PlaceholderText { get; set; }` | The greyed hint shown while the box is empty. Single-line only on most platforms. |
+| `PreferredHeight` | `int PreferredHeight { get; }` | The height a single-line box needs for one line of its font and its frame, as Windows Forms computes it (the line height plus seven pixels unless `BorderStyle` is `None`). Before realization the line height is estimated from the font size. |
 | `ReadOnly` | `bool ReadOnly { get; set; }` | Whether the text can be selected and copied but not edited. |
 | `ScrollBars` | `ScrollBars ScrollBars { get; set; }` | Which scroll bars a multiline box shows; `None` (the default) still scrolls with the caret. A horizontal bar only has something to scroll while `WordWrap` is off. A single-line box shows none. |
 | `SelectedText` | `string SelectedText { get; set; }` | The currently selected run of `Text`; assigning replaces the selection. |
@@ -9988,15 +10921,23 @@ Inherits `Control`. Implements `IBindableComponent`, `IDisposable`, `IWin32Windo
 | `SelectionStart` | `int SelectionStart { get; set; }` | The index of the first selected character (the caret position when nothing is selected). |
 | `ShortcutsEnabled` | `bool ShortcutsEnabled { get; set; }` | Whether the editing shortcuts work (the default): Ctrl+Z, Ctrl+Y, Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+A, Ctrl+L, Ctrl+R, Ctrl+E, Ctrl+J, Ctrl+Backspace, Ctrl+Delete, Shift+Delete and Shift+Insert, and the editor's own context menu. Off, those keys do nothing in the box and the platform's edit menu stays closed; a `ContextMenuStrip` still opens. |
 | `TextAlign` | `ContentAlignment TextAlign { get; set; }` | How the text sits in the box: left, centred or right. Only the column of the value counts — a text box has one line to place, so `TopRight` reads back as `MiddleRight`. The counterpart of WinForms' `TextAlign`, which takes a `HorizontalAlignment`; the importer maps that enum onto these three values. Defaults to `MiddleLeft`. |
+| `TextLength` | `int TextLength { get; }` | The number of characters in `Text`. |
 | `Text` | `override string Text { get; set; }` | The content of the box. Assigned text is normalized by `CharacterCasing` and pushed to the native widget; user edits arrive here through the peer and raise `TextChanged` exactly once. |
 | `UseSystemPasswordChar` | `bool UseSystemPasswordChar { get; set; }` | Masks input with the platform's standard password glyph, overriding `PasswordChar`. |
 | `WordWrap` | `bool WordWrap { get; set; }` | Whether a multiline box wraps long lines at its right edge (the default) instead of scrolling them sideways. A single-line box never wraps. |
 | `AppendText` | `void AppendText(string text)` | Appends `text` to the content and parks the caret at the end — the classic log-window helper. |
 | `ClearUndo` | `void ClearUndo()` | Forgets the edit `Undo` would take back, so `CanUndo` turns `false`. Assigning `Text` does the same. |
 | `Clear` | `void Clear()` | Empties the box, raising `TextChanged` when it held text. |
+| `ContainsNavigationKeyCode` | `protected bool ContainsNavigationKeyCode(Keys keyCode)` | Whether `keyCode` moves the caret: the arrows, Home, End, Page Up and Page Down. |
 | `Copy` | `virtual void Copy()` | Puts the selected text on the clipboard. Does nothing while nothing is selected or the box masks its text (`PasswordChar`, `UseSystemPasswordChar`); a `MaskedTextBox` copies in its `CutCopyMaskFormat`. |
 | `Cut` | `virtual void Cut()` | Puts the selected text on the clipboard and removes it from the box, as an undoable edit that sets `Modified` and raises `TextChanged`. A `ReadOnly` box only copies; a password box does nothing. |
 | `DeselectAll` | `void DeselectAll()` | Collapses the selection to the caret at its start, leaving the text alone. |
+| `GetCharFromPosition` | `virtual char GetCharFromPosition(Point pt)` | The character nearest `pt` (see `GetCharIndexFromPosition`), or `'\0'` where there is none. |
+| `GetCharIndexFromPosition` | `virtual int GetCharIndexFromPosition(Point pt)` | The index of the character nearest `pt` (pixels from the box's top-left), a point past the middle of a character counting as the next one; a `TextBox` answers at most its last character, a `RichTextBox` up to the end of the text. 0 before realization. |
+| `GetFirstCharIndexFromLine` | `int GetFirstCharIndexFromLine(int lineNumber)` | The index of the first character of line `lineNumber`, counted as `GetLineFromCharIndex` counts, or -1 when the text has fewer lines. |
+| `GetFirstCharIndexOfCurrentLine` | `int GetFirstCharIndexOfCurrentLine()` | The index of the first character of the line the caret (the start of the selection) is on. |
+| `GetLineFromCharIndex` | `virtual int GetLineFromCharIndex(int index)` | The line, from 0, the character at `index` is on (an index outside the text counts as its nearest end). Where the platform wraps lines (Win32, the GTK multiline view) the lines are counted as displayed; otherwise, and before realization, the line breaks in `Text` are counted. |
+| `GetPositionFromCharIndex` | `virtual Point GetPositionFromCharIndex(int index)` | Where the character at `index` is drawn: the top-left of its cell, in pixels from the box's top-left; `Empty` for an index outside the text (a `RichTextBox` also places the end of the text) and before realization. The platform's editor answers where it can; otherwise the core measures the text line by line, without wrapping. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Whether the control claims `keyData` for its own input, exempting the key from the owning form's dialog handling (Tab navigation, Enter → `AcceptButton`, Escape → `CancelButton`). The base claims nothing; controls that consume Enter or Escape themselves — an open drop-down, a grid edit — override this. |
 | `OnAcceptsTabChanged` | `protected virtual void OnAcceptsTabChanged(EventArgs e)` | Raises `AcceptsTabChanged`. |
 | `OnBorderStyleChanged` | `protected virtual void OnBorderStyleChanged(EventArgs e)` | Raises `BorderStyleChanged`. |
@@ -10225,10 +11166,13 @@ Inherits `ToolStripBase`. Implements `IBindableComponent`, `IDisposable`, `ITool
 | `AllowUserToOrderItems` | `bool AllowUserToOrderItems { get; set; }` | Whether dragging an item along the strip reorders it (PRD §14), without the Alt key `AllowItemReorder` asks for. Off by default, because a toolbar whose buttons move when you brush past them is worse than one that cannot be rearranged. |
 | `AutoSize` | `override bool AutoSize { get; set; }` | Whether the control resizes itself to its preferred size, as in Windows Forms. Off by default. The container the control sits in applies it in its layout pass — growing an anchored control towards the edges it is not anchored to, or giving a docked one its preferred height or width — and a `Form` does it for itself; an unparented control waits for its container. How far it follows its content is `GetAutoSizeMode`: `GrowOnly` (the default) never shrinks, `GrowAndShrink` fits exactly. `MinimumSize` and `MaximumSize` bound the result. The base hides it from the designer, as Windows Forms does; the controls that size themselves offer it again. Kept in a flag bit, so it costs no field. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 100×25. |
+| `DisplayedItems` | `IReadOnlyList<ToolStripItem> DisplayedItems { get; }` | The items the last layout put on the strip itself, in order; the overflowed and hidden ones are not among them. |
+| `GripDisplayStyle` | `ToolStripGripDisplayStyle GripDisplayStyle { get; }` | Whether the items run down a column rather than along a row, by `LayoutStyle` (and, for `StackWithOverflow`, by docking left or right). |
 | `GripRectangle` | `Rectangle GripRectangle { get; }` | The bounds of the grip after the last layout pass; empty while `GripStyle` hides it. |
 | `HasOverflow` | `bool HasOverflow { get; }` | Whether the bar currently shows the overflow button. |
 | `ImageList` | `ImageList ImageList { get; set; }` | The icons items without their own `ImageList` take their `ImageIndex`/`ImageKey` from, as in Windows Forms, or `null`. Kept on `Items`, so the strip carries no extra field. |
-| `IsVertical` | `bool IsVertical { get; }` | Whether the items run down a column rather than along a row, by `LayoutStyle` (and, for `StackWithOverflow`, by docking left or right). |
+| `IsCurrentlyDragging` | `bool IsCurrentlyDragging { get; }` | Whether the user is dragging an item to reorder it right now. |
+| `IsVertical` | `bool IsVertical { get; }` |  |
 | `OverflowButtonBounds` | `Rectangle OverflowButtonBounds { get; }` | The bounds of the overflow button after the last layout pass; empty when it is not shown. |
 | `OnItemOrderChanged` | `protected virtual void OnItemOrderChanged(int index)` | Raises `ItemOrderChanged`. |
 | `OnMouseDown` | `protected override void OnMouseDown(MouseEventArgs e)` | Handles a mouse-button press. |
@@ -10247,9 +11191,10 @@ Inherits `ToolStripItemRenderEventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `ToolStripArrowRenderEventArgs` | `ToolStripArrowRenderEventArgs(IGraphics g, ToolStripItem toolStripItem, Rectangle arrowRectangle, Color arrowColor, ArrowDirection arrowDirection)` | Arguments for painting an arrow for `toolStripItem` in `arrowRectangle`. |
 | `ArrowColor` | `Color ArrowColor { get; set; }` | The arrow's colour. |
-| `ArrowRectangle` | `Rectangle ArrowRectangle { get; }` | The arrow's box. |
-| `Direction` | `ArrowDirection Direction { get; }` | Which way the arrow points. |
+| `ArrowRectangle` | `Rectangle ArrowRectangle { get; set; }` | The arrow's box. |
+| `Direction` | `ArrowDirection Direction { get; set; }` | Which way the arrow points. |
 
 #### `ToolStripBase`
 
@@ -10262,27 +11207,38 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `AllowItemReorder` | `bool AllowItemReorder { get; set; }` | Whether the user can rearrange the items by dragging them with Alt held, as in Windows Forms. `BeginDrag` and `EndDrag` bracket the gesture. Off by default. |
 | `AllowMerge` | `bool AllowMerge { get; set; }` | Whether `Merge` may merge this strip, as source or target. Defaults to `true`. |
 | `CanOverflow` | `bool CanOverflow { get; set; }` | Whether items that do not fit move into an overflow drop-down. On by default for a `ToolStrip`, off for the menu and status bars. |
-| `GripMargin` | `Padding GripMargin { get; set; }` | The space around the grip. Defaults to 2 pixels on every side. |
+| `DefaultGripMargin` | `protected virtual Padding DefaultGripMargin { get; }` | The `GripMargin` a strip has until one is set: 2 pixels on every side, as in Windows Forms. |
+| `GripMargin` | `Padding GripMargin { get; set; }` | The space around the grip. Defaults to `DefaultGripMargin`. |
 | `GripStyle` | `ToolStripGripStyle GripStyle { get; set; }` | Whether the strip shows its dotted move grip at the leading edge. Hidden by default: the platforms' own toolbars show none, and the grip moves nothing outside a tool strip panel. (Windows Forms shows it on a `ToolStrip` by default.) |
 | `ImageScalingSize` | `Size ImageScalingSize { get; set; }` | The size item images are scaled to (`ImageScaling`). Defaults to 16×16. |
+| `IsDropDown` | `bool IsDropDown { get; }` | Whether this is a drop-down; a strip is not (a `ToolStripDropDown` is no strip here). |
 | `Items` | `ToolStripItemCollection Items { get; }` | The strip's items. Mutating the collection (or any item in it) lays the strip out anew and repaints it. |
 | `LayoutStyle` | `ToolStripLayoutStyle LayoutStyle { get; set; }` | How the strip arranges its items. A `ToolStrip` defaults to `StackWithOverflow`, the menu bar to a horizontal stack and the status bar to `Table`, as in Windows Forms. |
+| `Orientation` | `Orientation Orientation { get; }` | Which way the items run: `Vertical` for a `ToolStrip` laid out in a column (`IsVertical`), else `Horizontal`; the menu and status bars are always horizontal. |
 | `RenderMode` | `ToolStripRenderMode RenderMode { get; set; }` | Which renderer paints the strip: `ManagerRenderMode` (the default) uses `Renderer`, `System` and `Professional` the stock renderers. Assigning `Renderer` switches it to `Custom`, which cannot be chosen directly. |
 | `Renderer` | `ToolStripRenderer Renderer { get; set; }` | The renderer that paints the strip. Reading it gives the one `RenderMode` selects; assigning one sets `RenderMode` to `Custom`, and assigning `null` goes back to `ManagerRenderMode`. |
 | `ShowItemToolTips` | `bool ShowItemToolTips { get; set; }` | Whether hovering an item shows its `ToolTipText`. On by default for a `ToolStrip`, off for the menu and status bars, as in Windows Forms. |
 | `Stretch` | `bool Stretch { get; set; }` | Whether the strip spans the whole row of the tool strip panel it sits in rather than its own length. Off by default for a `ToolStrip`, on for the menu and status bars; a strip docked straight on a form spans its edge either way. |
 | `TextDirection` | `ToolStripTextDirection TextDirection { get; set; }` | Which way the item captions run unless an item says otherwise. Defaults to `Horizontal`. |
 | `CreateDefaultItem` | `protected virtual ToolStripItem CreateDefaultItem(string text, IImage image, EventHandler onClick)` | The item `Add` creates on this strip: a `ToolStripButton`, or a `ToolStripSeparator` for the text `"-"`, as in Windows Forms. |
+| `GetItemAt` | `ToolStripItem GetItemAt(Point point)` | The item whose slot holds `point` (strip coordinates), or `null`. |
+| `GetItemAt` | `ToolStripItem GetItemAt(int x, int y)` | The item whose slot on the strip holds (`x`, `y`), in the strip's coordinates, or `null` for none. |
+| `GetNextItem` | `virtual ToolStripItem GetNextItem(ToolStripItem start, ArrowDirection direction)` | The item the keyboard moves to from `start`: the next one for `Right` and `Down`, the previous one for `Left` and `Up`, wrapping around and skipping separators and items that are not available. A `null` start begins at the near end; `null` when no item qualifies. |
+| `OnBackColorChanged` | `protected override void OnBackColorChanged(EventArgs e)` | Raises `BackColorChanged`; owner-drawn controls have repainted by then. |
 | `OnBeginDrag` | `protected virtual void OnBeginDrag(EventArgs e)` | Raises `BeginDrag`. |
 | `OnBindingContextChanged` | `protected override void OnBindingContextChanged(EventArgs e)` | Raises `BindingContextChanged`. |
+| `OnEnabledChanged` | `protected override void OnEnabledChanged(EventArgs e)` | Raises `EnabledChanged`. |
 | `OnEndDrag` | `protected virtual void OnEndDrag(EventArgs e)` | Raises `EndDrag`. |
+| `OnFontChanged` | `protected override void OnFontChanged(EventArgs e)` | Raises `FontChanged`. |
+| `OnForeColorChanged` | `protected override void OnForeColorChanged(EventArgs e)` | Raises `ForeColorChanged`. |
 | `OnItemAdded` | `protected virtual void OnItemAdded(ToolStripItemEventArgs e)` | Raises `ItemAdded`. |
 | `OnItemClicked` | `protected virtual void OnItemClicked(ToolStripItemClickedEventArgs e)` | Raises `ItemClicked`. |
 | `OnItemRemoved` | `protected virtual void OnItemRemoved(ToolStripItemEventArgs e)` | Raises `ItemRemoved`. |
 | `OnLayoutCompleted` | `protected virtual void OnLayoutCompleted(EventArgs e)` | Raises `LayoutCompleted`. |
 | `OnLayoutStyleChanged` | `protected virtual void OnLayoutStyleChanged(EventArgs e)` | Raises `LayoutStyleChanged`. |
 | `OnPaintGrip` | `protected virtual void OnPaintGrip(PaintEventArgs e)` | Raises `PaintGrip`. |
-| `OnRendererChanged` | `protected virtual void OnRendererChanged(EventArgs e)` | Raises `RendererChanged`; the strip repaints in the new renderer. |
+| `OnRendererChanged` | `protected virtual void OnRendererChanged(EventArgs e)` | Raises `RendererChanged`; the strip repaints in the new renderer, which first gets the strip through `Initialize` and `InitializeItem`. |
+| `OnRightToLeftChanged` | `protected override void OnRightToLeftChanged(EventArgs e)` | Raises `RightToLeftChanged`; owner-drawn controls also repaint here. |
 | `BeginDrag` | `event EventHandler BeginDrag` | Raised when the user starts dragging an item to reorder it (`AllowItemReorder`). |
 | `EndDrag` | `event EventHandler EndDrag` | Raised when the user drops a dragged item. |
 | `ItemAdded` | `event EventHandler<ToolStripItemEventArgs> ItemAdded` | Raised after an item joined `Items`. |
@@ -10354,6 +11310,7 @@ Inherits `ToolStripControlHost`. Implements `IBindableComponent`.
 | `DropDownStyleChanged` | `event EventHandler DropDownStyleChanged` | Raised when `DropDownStyle` changed. |
 | `DropDown` | `event EventHandler DropDown` | Raised when the list opens. |
 | `SelectedIndexChanged` | `event EventHandler SelectedIndexChanged` | Raised when the selection changes. |
+| `SelectionChangeCommitted` | `event EventHandler SelectionChangeCommitted` | Raised when the user commits a pick from the list — not for a selection set in code. |
 | `TextUpdate` | `event EventHandler TextUpdate` | Raised when the user edits the field's text, before `TextChanged`; never for text set in code. |
 
 #### `ToolStripControlHost`
@@ -10367,8 +11324,12 @@ Inherits `ToolStripItem`. Implements `IBindableComponent`.
 | `ToolStripControlHost` | `ToolStripControlHost(Control control)` | Creates a host item for the given control. |
 | `CausesValidation` | `bool CausesValidation { get; set; }` | Whether moving the focus to the hosted control validates the control the focus leaves, and whether the hosted control validates; the hosted control's own `CausesValidation`. |
 | `Control` | `Control Control { get; }` | The hosted control. |
+| `Focused` | `bool Focused { get; }` | Whether the hosted control has the keyboard focus. |
 | `HostWidth` | `int HostWidth { get; set; }` | The pixel width the toolbar reserves for the item, its inner padding included. On a `StatusStrip`, 0 gives the item the hosted control's own width plus that padding. |
+| `Dispose` | `void Dispose()` | Releases the item: unsubscribes from the hosted control, then disposes it. |
 | `Focus` | `void Focus()` | Gives the hosted control the keyboard focus. |
+| `OnSubscribeControlEvents` | `protected virtual void OnSubscribeControlEvents(Control control)` | Hook for a derived host to subscribe to its control's own events — a numeric box's `ValueChanged`, say — and re-raise them as item events. Called once from the constructor; the host's own forwarded events (`KeyDown`, `Enter`, …) need no call. |
+| `OnUnsubscribeControlEvents` | `protected virtual void OnUnsubscribeControlEvents(Control control)` | Counterpart of `OnSubscribeControlEvents`, called from `Dispose`. |
 | `Enter` | `event EventHandler Enter` | Raised when the hosted control becomes the active control. |
 | `GotFocus` | `event EventHandler GotFocus` | Raised when the hosted control receives the keyboard focus. |
 | `KeyDown` | `event EventHandler<KeyEventArgs> KeyDown` | Raised when a key is pressed in the hosted control. |
@@ -10395,7 +11356,8 @@ Inherits `Component`. Implements `IDisposable`, `IToolStrip`.
 | `DropShadowEnabled` | `bool DropShadowEnabled { get; set; }` | Whether the platform draws a shadow under the drop-down, where it can (Win32, Cocoa); a GTK popup is drawn as the compositor and theme decide. Defaults to `true`. |
 | `IsOpen` | `bool IsOpen { get; }` | Whether the drop-down is open. |
 | `Items` | `ToolStripItemCollection Items { get; }` | The items the drop-down lists. |
-| `OwnerItem` | `ToolStripItem OwnerItem { get; }` | The item whose drop-down this is, or `null` for a free-standing one such as a context menu. |
+| `OwnerItem` | `ToolStripItem OwnerItem { get; set; }` | The item whose drop-down this is, or `null` for a free-standing one such as a context menu. Setting it only changes what the drop-down opens next to; it does not make it that item's `DropDown`. |
+| `Visible` | `bool Visible { get; set; }` | Whether the drop-down is open, as `IsOpen`. Setting it to `false` closes it as `Close` does; setting it to `true` opens a closed one as `Show` does. |
 | `Close` | `void Close()` | Closes the drop-down, and any submenu open below it, unless a `Closing` handler keeps it open. |
 | `Close` | `void Close(ToolStripDropDownCloseReason reason)` | Closes the drop-down for `reason`, unless a `Closing` handler keeps it open. |
 | `CreateDefaultItem` | `protected virtual ToolStripItem CreateDefaultItem(string text, IImage image, EventHandler onClick)` | The item `Add` creates on this strip: a `ToolStripButton`, or a `ToolStripSeparator` for the text `"-"`, as in Windows Forms. |
@@ -10405,8 +11367,13 @@ Inherits `Component`. Implements `IDisposable`, `IToolStrip`.
 | `OnItemClicked` | `protected virtual void OnItemClicked(ToolStripItemClickedEventArgs e)` | Raises `ItemClicked`. |
 | `OnOpened` | `protected virtual void OnOpened(EventArgs e)` | Raises `Opened`. |
 | `OnOpening` | `protected virtual void OnOpening(CancelEventArgs e)` | Raises `Opening`. |
+| `Show` | `void Show()` | Opens the drop-down where it was last shown; one never shown opens at the pointer. |
 | `Show` | `void Show(Control control, Point clientLocation)` | Opens the drop-down at a position given in `control`'s client space. The control must be realized — only a live widget knows its screen position. |
 | `Show` | `void Show(Control control, Point clientLocation, ToolStripDropDownDirection direction)` | Opens the drop-down at a point in `control`'s client space, extending in `direction` from it — `AboveLeft` puts its bottom-right corner on the point. |
+| `Show` | `void Show(Control control, int x, int y)` | Opens the drop-down at a point in `control`'s client space. |
+| `Show` | `void Show(Point screenLocation)` | Opens the drop-down at a point on the screen, extending down and to the right of it. It belongs to the window of the strip its `OwnerItem` is on, else to the active form; with neither (no form is up) it does not open. |
+| `Show` | `void Show(Point screenLocation, ToolStripDropDownDirection direction)` | Opens the drop-down at a point on the screen, extending in `direction` from it. |
+| `Show` | `void Show(int x, int y)` | Opens the drop-down at a point on the screen. |
 | `Closed` | `event EventHandler<ToolStripDropDownClosedEventArgs> Closed` | Raised after the drop-down closed, with the reason. |
 | `Closing` | `event EventHandler<ToolStripDropDownClosingEventArgs> Closing` | Raised before the drop-down closes, with the reason; set `Cancel` to keep it open. |
 | `ItemClicked` | `event EventHandler<ToolStripItemClickedEventArgs> ItemClicked` | Raised when one of the drop-down's items is clicked, before the item's own `Click` and before the drop-down closes. |
@@ -10482,13 +11449,21 @@ Inherits `ToolStripItem`. Implements `IBindableComponent`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ToolStripDropDownItem` | `protected ToolStripDropDownItem()` |  |
+| `DropDownDirection` | `ToolStripDropDownDirection DropDownDirection { get; set; }` | Which way the drop-down extends from the item. `Default` (the initial value) reads as the natural side: beside the item in a drop-down (its `DefaultDropDownDirection`) or a vertical strip, below it otherwise. |
 | `DropDownItems` | `ToolStripItemCollection DropDownItems { get; }` | The child items shown when this item's drop-down opens: the `DropDown`'s items. |
+| `DropDownLocation` | `Point DropDownLocation { get; }` | The screen point the drop-down's top-left corner opens at from its strip, for the current `DropDownDirection`; `Empty` while the item is not on a realized `ToolStrip` or `MenuStrip`. |
 | `DropDown` | `ToolStripDropDown DropDown { get; set; }` | The drop-down this item opens. Created on first use as a `ToolStripDropDownMenu`, so leaf items never pay for one; assign another drop-down — a `ContextMenuStrip` shared by several buttons — to open that instead. Assigning `null` goes back to a fresh default. |
 | `HasDropDownItems` | `bool HasDropDownItems { get; }` | Whether a drop-down would show anything — the seam the paint code uses to decide on the submenu arrow without materializing an empty collection. |
+| `HasDropDown` | `bool HasDropDown { get; }` | Whether the item has a drop-down yet: assigned, or created by reading `DropDown`. |
+| `CreateDefaultDropDown` | `protected virtual ToolStripDropDown CreateDefaultDropDown()` | Creates the drop-down `DropDown` starts with: a `ToolStripDropDownMenu`. Override to open a drop-down of your own kind instead. |
+| `HideDropDown` | `void HideDropDown()` | Closes the drop-down if it is open. |
 | `OnDropDownClosed` | `protected virtual void OnDropDownClosed(EventArgs e)` | Raises `DropDownClosed`. |
+| `OnDropDownHide` | `protected virtual void OnDropDownHide(EventArgs e)` | Called as the drop-down hides, before `DropDownClosed`. |
 | `OnDropDownItemClicked` | `protected virtual void OnDropDownItemClicked(ToolStripItemClickedEventArgs e)` | Raises `DropDownItemClicked`. |
 | `OnDropDownOpened` | `protected virtual void OnDropDownOpened(EventArgs e)` | Raises `DropDownOpened`. |
 | `OnDropDownOpening` | `protected virtual void OnDropDownOpening(EventArgs e)` | Raises `DropDownOpening`. |
+| `OnDropDownShow` | `protected virtual void OnDropDownShow(EventArgs e)` | Called as the drop-down shows, before `DropDownOpened`. |
+| `ShowDropDown` | `void ShowDropDown()` | Opens the drop-down as a click on the item would. Only an item on a `ToolStrip` or `MenuStrip` opens; one inside a drop-down opens with its menu. |
 | `DropDownClosed` | `event EventHandler DropDownClosed` | Raised after the drop-down closed. |
 | `DropDownItemClicked` | `event EventHandler<ToolStripItemClickedEventArgs> DropDownItemClicked` | Raised when an item in the drop-down is clicked, before that item's own `Click`. |
 | `DropDownOpened` | `event EventHandler DropDownOpened` | Raised after the drop-down opened. |
@@ -10524,6 +11499,7 @@ Inherits `ToolStripRenderEventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `ToolStripGripRenderEventArgs` | `ToolStripGripRenderEventArgs(IGraphics g, ToolStrip toolStrip)` | Arguments for painting the grip of `toolStrip`. |
 | `GripBounds` | `Rectangle GripBounds { get; }` | The grip's box. |
 | `GripDisplayStyle` | `ToolStripGripDisplayStyle GripDisplayStyle { get; }` | Which way the grip runs. |
 | `GripStyle` | `ToolStripGripStyle GripStyle { get; }` | Whether the strip shows its grip. |
@@ -10550,6 +11526,7 @@ Implements `IBindableComponent`.
 | `AccessibleName` | `string AccessibleName { get; set; }` | The name an accessibility client reads for the item; `null` (the default) reads its caption. |
 | `AccessibleRole` | `AccessibleRole AccessibleRole { get; set; }` | The role reported to accessibility clients; `Default` lets the item report its kind (push button, menu item, separator, …). |
 | `Alignment` | `ToolStripItemAlignment Alignment { get; set; }` | Which end of a stacking strip the item sits at. `Right` items are placed from the trailing edge inwards, the first of them outermost — the usual spot for a status panel or a help button. |
+| `Anchor` | `AnchorStyles Anchor { get; set; }` | The edges of the strip the item is bound to, as Windows Forms' `ToolStripItem.Anchor`. Kept for code that sets it: NativeForms' strips lay their items out in a row, a column or flowing, which places them whatever it says. `Top` \| `Left` by default. |
 | `AutoSize` | `bool AutoSize { get; set; }` | Whether the strip measures the item — its padding, icon, caption and drop-down arrow — as in Windows Forms, where it defaults to `true`. Off, the item takes the width of its `Size`; the height is always the strip's row. |
 | `AutoToolTip` | `bool AutoToolTip { get; set; }` | Whether the item's caption doubles as its tooltip while `ToolTipText` is empty. On by default for buttons, drop-down buttons and split buttons — whose icon-only form otherwise says nowhere what it does — and off for everything else, as in Windows Forms. |
 | `Available` | `bool Available { get; set; }` | Whether the item takes part in its strip: it occupies space and paints when there is room. This is the item's own flag, which `Visible` combines with the visibility of the strip. |
@@ -10558,14 +11535,22 @@ Implements `IBindableComponent`.
 | `BackgroundImage` | `IImage BackgroundImage { get; set; }` | The image painted behind the item's icon and caption, laid out over its slot by `BackgroundImageLayout`; `null` (the default) for none. A hover or press highlight paints over it, as in Windows Forms. Kept in a part allocated on the first set, so an item without one pays a single null reference. |
 | `BindingContext` | `BindingContext BindingContext { get; set; }` | The currencies the item's bindings follow: the one set here, else the hosting strip's (for an item of a drop-down, the owning item's); an item on no strip makes its own. |
 | `Bounds` | `Rectangle Bounds { get; }` | The item's slot on its strip after the last layout pass, in the strip's coordinates; empty while it is not on a strip, in the overflow or not placed. |
+| `CanSelect` | `virtual bool CanSelect { get; }` | Whether the item can take the highlight; a separator and a label that is not a link cannot. |
 | `CommandParameter` | `object CommandParameter { get; set; }` | The value the `Command` receives in `CanExecute` and `Execute`; `null` by default. |
 | `Command` | `ICommand Command { get; set; }` | The MVVM command this item invokes. `PerformClick` executes it, its `CanExecuteChanged` re-evaluates `Enabled`, and the hosting strip repaints — the same wiring a bound button gets. |
+| `ContentRectangle` | `Rectangle ContentRectangle { get; }` | Where the item's image and caption go, inside the two-pixel edge its hot and pressed backgrounds frame, in the item's own coordinates (its top-left corner is 0, 0), as in Windows Forms. |
 | `DataBindings` | `ControlBindingsCollection DataBindings { get; }` | The item's simple data bindings: `saveButton.DataBindings.Add("Enabled", document, "IsDirty")` enables the button while the current document has changes. See `Binding`. |
+| `DefaultMargin` | `protected virtual Padding DefaultMargin { get; }` | The `Margin` an item has until one is set: none, as the button padding already spaces a strip. |
+| `DefaultPadding` | `protected virtual Padding DefaultPadding { get; }` | The `Padding` an item has until one is set: none. |
+| `DefaultSize` | `protected virtual Size DefaultSize { get; }` | The item's `Size` until one is set. Empty in the base, which the strip reads as "measure the item"; an override gives a derived item a designed size, which the strip lays it out at while `AutoSize` is off. |
+| `DismissWhenClicked` | `protected virtual bool DismissWhenClicked { get; }` | Whether a click on the item in a drop-down closes the menu; override to keep it open (a check list, say). |
 | `DisplayStyle` | `ToolStripItemDisplayStyle DisplayStyle { get; set; }` | What the item shows: its image, its text, both (the default) or neither. |
+| `Dock` | `DockStyle Dock { get; set; }` | The edge of the strip the item docks to, as Windows Forms' `ToolStripItem.Dock`. Kept for code that sets it, like `Anchor`. `None` by default. |
 | `DoubleClickEnabled` | `bool DoubleClickEnabled { get; set; }` | Whether a second click soon after the first raises `DoubleClick` rather than a second `Click`. Off by default. |
 | `Enabled` | `bool Enabled { get; set; }` | Whether the item reacts to the user. With a `Command` attached the command's `CanExecute` gates the effective value on top of the assigned one, so a view-model guard greys the item out automatically. |
 | `Font` | `Font? Font { get; set; }` | The font of the item's text; `null` (the default) uses the theme's. |
 | `ForeColor` | `Color ForeColor { get; set; }` | The colour of the item's text; `Empty` (the default) uses the theme's. |
+| `Height` | `int Height { get; set; }` | The item's height: its slot's after the last layout pass, else the height of its `Size`. Setting it sets the height of `Size`; on a strip the item still takes the row's height. |
 | `ImageAlign` | `ContentAlignment ImageAlign { get; set; }` | Where the image sits in the item's box. Defaults to `MiddleCenter`. |
 | `ImageIndex` | `int ImageIndex { get; set; }` | The index of this item's icon within `ImageList`; negative for none. |
 | `ImageKey` | `string ImageKey { get; set; }` | The key of this item's icon in the owning toolbar's `ImageList`, used when `ImageIndex` is unset (< 0). The index takes precedence when both are set. |
@@ -10573,6 +11558,8 @@ Implements `IBindableComponent`.
 | `ImageScaling` | `ToolStripItemImageScaling ImageScaling { get; set; }` | Whether the image is scaled to the strip's `ImageScalingSize` (the default) or keeps its own size. |
 | `ImageTransparentColor` | `Color ImageTransparentColor { get; set; }` | A colour painted as transparent in `Image` — the magenta key of classic toolbar bitmaps. `Empty` (the default) keys nothing. Applies to decoded images (`AnimatedImage`, which is what the decoders and the importer produce); a backend bitmap keeps its pixels. |
 | `Image` | `IImage Image { get; set; }` | A direct icon for the item; wins over `ImageList` + `ImageIndex`. |
+| `IsOnDropDown` | `bool IsOnDropDown { get; }` | Whether the item lists in a drop-down: a menu's, a context menu, or the overflow of its strip. |
+| `IsOnOverflow` | `bool IsOnOverflow { get; }` | Whether the strip's last layout pass sent the item to its overflow. |
 | `Margin` | `Padding Margin { get; set; }` | The space kept free around the item on the strip. Defaults to none — the button padding inside an item already spaces a toolbar the way the platform does. |
 | `MergeAction` | `MergeAction MergeAction { get; set; }` | What `Merge` does with this item when its strip is merged into another: append it (the default), insert it at `MergeIndex`, replace or remove the matching target item, or only match it so its drop-down items merge. |
 | `MergeIndex` | `int MergeIndex { get; set; }` | Where `Insert` puts the item in the target, and which target item the matching actions fall back to when no text matches; -1 (the default) for none. |
@@ -10581,11 +11568,14 @@ Implements `IBindableComponent`.
 | `OwnerItem` | `ToolStripItem OwnerItem { get; }` | The drop-down item whose list this item is in, or `null` for an item on a strip, in a free-standing drop-down such as a context menu, or detached. |
 | `Owner` | `IToolStrip Owner { get; }` | The strip or drop-down hosting the item, or `null` while it is detached. |
 | `Padding` | `Padding Padding { get; set; }` | Extra space inside the item, around its image and text, on top of the standard button padding. |
+| `Parent` | `protected ToolStripBase Parent { get; }` | The strip the item is on, or `null` in a drop-down or detached. |
 | `Placement` | `ToolStripItemPlacement Placement { get; }` | Where the strip's last layout pass put the item: on the strip, in its overflow, or nowhere. |
 | `Pressed` | `bool Pressed { get; }` | Whether the item is being pressed right now. |
+| `Renderer` | `protected ToolStripRenderer Renderer { get; }` | The renderer that paints the item: its strip's, or `Renderer` off a strip. |
 | `RightToLeftAutoMirrorImage` | `bool RightToLeftAutoMirrorImage { get; set; }` | Whether the icon is drawn flipped left to right when the hosting strip is right to left — for images that point somewhere (back, forward, indent). Off by default, as in Windows Forms. |
 | `RightToLeft` | `RightToLeft RightToLeft { get; set; }` | Whether the item lays out right to left; `Inherit` (the default) follows the hosting strip, whose own setting follows its parents. |
 | `Selected` | `bool Selected { get; }` | Whether the item is the strip's highlighted one: under the pointer, or reached with the keyboard. |
+| `ShowKeyboardCues` | `protected virtual bool ShowKeyboardCues { get; }` | Whether mnemonic underlines show: the strip's state; shown when the item is on none. |
 | `Size` | `Size Size { get; set; }` | The designed size of the item. The strip lays the item out at this width while `AutoSize` is off (a zero width falls back to the measured one) and measures it otherwise; the height follows the strip's row either way. |
 | `Tag` | `object Tag { get; set; }` | Arbitrary user data riding along with the item. |
 | `TextAlign` | `ContentAlignment TextAlign { get; set; }` | Where the text sits in the item's box — and, with the image beside or above it, where the pair sits. Defaults to `MiddleCenter`. |
@@ -10595,9 +11585,17 @@ Implements `IBindableComponent`.
 | `ToolTipText` | `string ToolTipText { get; set; }` | Hover text for this item, the moral equivalent of `ToolStripItem.ToolTipText`. An item owns no peer, so the tip is floated by the hosting `ToolStrip` rather than by the `ToolTip` component, which registers per `Control` — but the delays and the popup painting are the same ones. Empty or `null` means no tip. |
 | `UseMnemonic` | `bool UseMnemonic { get; set; }` | Whether `&` in `Text` marks the next character as the mnemonic (`&&` escapes it). When off, the caption is shown exactly as typed — right for data such as a file path. Defaults to `true`; a `ToolStripStatusLabel` defaults to `false`. |
 | `Visible` | `bool Visible { get; set; }` | Whether the item is shown: it is `Available` and the strip control hosting it is visible. A detached item, or one in a drop-down, reports its own flag. Setting it sets `Available`. |
+| `Width` | `int Width { get; set; }` | The item's width: its slot's after the last layout pass, else the width of its `Size`. Setting it sets the width of `Size`, which the strip lays the item out at while `AutoSize` is off. |
+| `GetCurrentParent` | `ToolStripBase GetCurrentParent()` | The strip the item is on (`Parent`), or `null`. |
+| `GetPreferredSize` | `Size GetPreferredSize(Size constrainingSize)` | The size the strip lays the item out at; `constrainingSize` is ignored, as items take their own measured size. Off a strip that measures, the designed `Size`. |
+| `Invalidate` | `void Invalidate()` | Repaints the item: asks the hosting strip to repaint the item's slot. |
+| `Invalidate` | `void Invalidate(Rectangle r)` | Repaints part of the item, `r` in the item's own coordinates. |
+| `IsInputChar` | `protected virtual bool IsInputChar(char charCode)` | Whether the item takes `charCode` itself while the keyboard is on it in an open menu: the character is then no mnemonic and no search text. The base claims none. |
+| `IsInputKey` | `protected virtual bool IsInputKey(Keys keyData)` | Whether the item takes `keyData` itself while the keyboard is on it: the menu then leaves the key alone (after `ProcessDialogKey` saw it), and on the menu bar the form's dialog keys do not get it. The base claims none. |
 | `OnAvailableChanged` | `protected virtual void OnAvailableChanged(EventArgs e)` | Raises `AvailableChanged`. |
 | `OnBackColorChanged` | `protected virtual void OnBackColorChanged(EventArgs e)` | Raises `BackColorChanged`. |
 | `OnBindingContextChanged` | `protected virtual void OnBindingContextChanged(EventArgs e)` | Raises `BindingContextChanged`. |
+| `OnBoundsChanged` | `protected virtual void OnBoundsChanged()` | Called after `SetBounds` changed the item's slot, as Windows Forms' `ToolStripItem.OnBoundsChanged`. The base raises `OnLayout` for `"Bounds"`. |
 | `OnClick` | `protected virtual void OnClick(EventArgs e)` | Raises `Click`. Subclasses toggle their check state before delegating here. |
 | `OnCommandCanExecuteChanged` | `protected virtual void OnCommandCanExecuteChanged(EventArgs e)` | Raises `CommandCanExecuteChanged`. |
 | `OnCommandChanged` | `protected virtual void OnCommandChanged(EventArgs e)` | Raises `CommandChanged`. |
@@ -10605,7 +11603,9 @@ Implements `IBindableComponent`.
 | `OnDisplayStyleChanged` | `protected virtual void OnDisplayStyleChanged(EventArgs e)` | Raises `DisplayStyleChanged`. |
 | `OnDoubleClick` | `protected virtual void OnDoubleClick(EventArgs e)` | Raises `DoubleClick`. |
 | `OnEnabledChanged` | `protected virtual void OnEnabledChanged(EventArgs e)` | Raises `EnabledChanged`. |
+| `OnFontChanged` | `protected virtual void OnFontChanged(EventArgs e)` | Called after `Font` changed, or the strip's font changed while the item inherits it. |
 | `OnForeColorChanged` | `protected virtual void OnForeColorChanged(EventArgs e)` | Raises `ForeColorChanged`. |
+| `OnLayout` | `protected virtual void OnLayout(LayoutEventArgs e)` | Lays the item's own content out after its slot changed, as Windows Forms' `ToolStripItem.OnLayout`. The base does nothing: the strip places the image and caption inside the slot when it paints. |
 | `OnLocationChanged` | `protected virtual void OnLocationChanged(EventArgs e)` | Raises `LocationChanged`. |
 | `OnMouseDown` | `protected virtual void OnMouseDown(MouseEventArgs e)` | Raises `MouseDown`. |
 | `OnMouseEnter` | `protected virtual void OnMouseEnter(EventArgs e)` | Raises `MouseEnter`. |
@@ -10614,13 +11614,34 @@ Implements `IBindableComponent`.
 | `OnMouseMove` | `protected virtual void OnMouseMove(MouseEventArgs e)` | Raises `MouseMove`. |
 | `OnMouseUp` | `protected virtual void OnMouseUp(MouseEventArgs e)` | Raises `MouseUp`. |
 | `OnOwnerChanged` | `protected virtual void OnOwnerChanged(EventArgs e)` | Raises `OwnerChanged`. |
+| `OnOwnerFontChanged` | `protected virtual void OnOwnerFontChanged(EventArgs e)` | Called when the strip's font changed; calls `OnFontChanged` while the item has no font of its own. |
 | `OnPaint` | `protected virtual void OnPaint(PaintEventArgs e)` | Raises `Paint`. |
+| `OnParentBackColorChanged` | `protected virtual void OnParentBackColorChanged(EventArgs e)` | Called when the strip's background colour changed; raises `BackColorChanged` while the item has none of its own. |
+| `OnParentChanged` | `protected virtual void OnParentChanged(ToolStripBase oldParent, ToolStripBase newParent)` | Called when the item moves onto, off or between strips, before `OwnerChanged`. |
+| `OnParentEnabledChanged` | `protected virtual void OnParentEnabledChanged(EventArgs e)` | Called when the strip's `Enabled` changed; raises `EnabledChanged`. |
+| `OnParentForeColorChanged` | `protected virtual void OnParentForeColorChanged(EventArgs e)` | Called when the strip's text colour changed; raises `ForeColorChanged` while the item has none of its own. |
+| `OnParentRightToLeftChanged` | `protected virtual void OnParentRightToLeftChanged(EventArgs e)` | Called when the strip's text direction changed; raises `RightToLeftChanged` while the item inherits it. |
 | `OnQueryAccessibilityHelp` | `protected virtual void OnQueryAccessibilityHelp(QueryAccessibilityHelpEventArgs e)` | Raises `QueryAccessibilityHelp`. |
 | `OnRightToLeftChanged` | `protected virtual void OnRightToLeftChanged(EventArgs e)` | Raises `RightToLeftChanged`. |
 | `OnSelectedChanged` | `protected virtual void OnSelectedChanged(EventArgs e)` | Raises `SelectedChanged`. |
 | `OnTextChanged` | `protected virtual void OnTextChanged(EventArgs e)` | Raises `TextChanged`. |
 | `OnVisibleChanged` | `protected virtual void OnVisibleChanged(EventArgs e)` | Raises `VisibleChanged`. |
 | `PerformClick` | `void PerformClick()` | Activates the item as a user click would: raises `Click` and executes `Command`. A no-op while the item is not `Enabled`. |
+| `ProcessCmdKey` | `protected virtual bool ProcessCmdKey(ref Message m, Keys keyData)` | Processes a command key, as Windows Forms' `ToolStripItem.ProcessCmdKey`: a menu bar hands every shortcut chord the form did not take to each of its items, drop-downs included, until one returns `true`. The base takes nothing; a `ToolStripMenuItem` clicks on its own `ShortcutKeys`. |
+| `ProcessDialogKey` | `protected virtual bool ProcessDialogKey(Keys keyData)` | Processes a key that goes down while the keyboard is on the item in an open menu or on the menu bar, before the menu handles it (moving the highlight, Enter, Escape). `true` keeps the key from the menu. The base leaves every key to the menu, which clicks the item on Enter as Windows Forms' base does. |
+| `ProcessMnemonic` | `protected virtual bool ProcessMnemonic(char charCode)` | Processes the item's mnemonic, typed in its open menu or with Alt on the menu bar. `true` keeps it from the menu. The base leaves it to the menu, which clicks the item or opens its drop-down, as Windows Forms' base does. |
+| `ResetBackColor` | `virtual void ResetBackColor()` | Puts `BackColor` back to `Empty`, the strip's background. |
+| `ResetDisplayStyle` | `virtual void ResetDisplayStyle()` | Puts `DisplayStyle` back to the item kind's default. |
+| `ResetFont` | `virtual void ResetFont()` | Puts `Font` back to `null`, the theme's font. |
+| `ResetForeColor` | `virtual void ResetForeColor()` | Puts `ForeColor` back to `Empty`, the theme's text colour. |
+| `ResetImage` | `virtual void ResetImage()` | Clears `Image`. |
+| `ResetMargin` | `void ResetMargin()` | Puts `Margin` back to `DefaultMargin`. |
+| `ResetPadding` | `void ResetPadding()` | Puts `Padding` back to `DefaultPadding`. |
+| `ResetRightToLeft` | `virtual void ResetRightToLeft()` | Puts `RightToLeft` back to `Inherit`. |
+| `ResetTextDirection` | `virtual void ResetTextDirection()` | Puts `TextDirection` back to `Inherit`. |
+| `Select` | `void Select()` | Makes the item the strip's highlighted one, as if the keyboard had moved to it; `Selected` turns true and `SelectedChanged` is raised. |
+| `SetBounds` | `protected virtual void SetBounds(Rectangle bounds)` | Places the item at `bounds` in the strip's coordinates, as Windows Forms' `ToolStripItem.SetBounds`: a `ToolStrip`'s layout pass places every item on it through here, so an override can adjust the slot before passing it on. Called from code, it moves the slot until the next layout pass. A changed slot raises `OnBoundsChanged` (and `LocationChanged` when it moved). An item on no tool strip, or not on the strip itself (in the overflow), stays where it is; a menu bar and a status bar place their items themselves. |
+| `SetVisibleCore` | `protected virtual void SetVisibleCore(bool visible)` | Sets whether the item takes part in its strip, as Windows Forms' `ToolStripItem.SetVisibleCore`: what `Available` and `Visible` set. A change lays the strip out anew and raises `AvailableChanged` and `VisibleChanged`. |
 | `AvailableChanged` | `event EventHandler AvailableChanged` | Raised after `Available` changed. |
 | `BackColorChanged` | `event EventHandler BackColorChanged` | Raised after `BackColor` changed. |
 | `BindingContextChanged` | `event EventHandler BindingContextChanged` | Raised when `BindingContext` changed: set here, or on the strip, or the item moved to another one. |
@@ -10729,6 +11750,8 @@ Inherits `ToolStripItemRenderEventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `ToolStripItemImageRenderEventArgs` | `ToolStripItemImageRenderEventArgs(IGraphics g, ToolStripItem item, IImage image, Rectangle imageRectangle)` | Arguments for painting `image` for `item` in `imageRectangle`. |
+| `ToolStripItemImageRenderEventArgs` | `ToolStripItemImageRenderEventArgs(IGraphics g, ToolStripItem item, Rectangle imageRectangle)` | Arguments for painting `item`'s own `Image` in `imageRectangle`. |
 | `ImageRectangle` | `Rectangle ImageRectangle { get; }` | The image's box. |
 | `Image` | `IImage Image { get; }` | The image, already resolved for the item's state. |
 
@@ -10769,6 +11792,7 @@ Inherits `EventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `ToolStripItemRenderEventArgs` | `ToolStripItemRenderEventArgs(IGraphics g, ToolStripItem item)` | Arguments for painting `item` in its slot on its strip, in its current state, as converted code builds them to call a renderer itself. |
 | `Checked` | `bool Checked { get; }` | Whether the item shows as checked (a toggled button). |
 | `Enabled` | `bool Enabled { get; }` | Whether the item reacts to the user. |
 | `Graphics` | `IGraphics Graphics { get; }` | Where to paint, in the strip's coordinates. |
@@ -10787,11 +11811,12 @@ Inherits `ToolStripItemRenderEventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `ToolStripItemTextRenderEventArgs` | `ToolStripItemTextRenderEventArgs(IGraphics g, ToolStripItem item, string text, Rectangle textRectangle, Color textColor, Font? textFont, ContentAlignment textAlign)` | Arguments for painting `text` of `item` in `textRectangle`. `textAlign` is accepted for the WinForms shape; the stock renderers centre the caption vertically and start it at the box's left edge. |
 | `TextColor` | `Color TextColor { get; set; }` | The caption's colour. |
-| `TextDirection` | `ToolStripTextDirection TextDirection { get; }` | Which way the caption runs. |
-| `TextFont` | `Font TextFont { get; }` | The caption's font. |
-| `TextRectangle` | `Rectangle TextRectangle { get; }` | The caption's box. |
-| `Text` | `string Text { get; }` | The caption, without its mnemonic marker. |
+| `TextDirection` | `ToolStripTextDirection TextDirection { get; set; }` | Which way the caption runs. |
+| `TextFont` | `Font TextFont { get; set; }` | The caption's font. |
+| `TextRectangle` | `Rectangle TextRectangle { get; set; }` | The caption's box. |
+| `Text` | `string Text { get; set; }` | The caption, without its mnemonic marker. |
 
 #### `ToolStripLabel`
 
@@ -10804,6 +11829,7 @@ Inherits `ToolStripItem`. Implements `IBindableComponent`.
 | `ToolStripLabel` | `ToolStripLabel()` | Creates an empty label. |
 | `ToolStripLabel` | `ToolStripLabel(string text)` | Creates a label with the given caption. |
 | `ActiveLinkColor` | `Color ActiveLinkColor { get; set; }` | The colour of the link while it is pressed; `Empty` darkens the accent toward the text colour. |
+| `CanSelect` | `override bool CanSelect { get; }` | Only a link label takes the highlight. |
 | `IsLink` | `bool IsLink { get; set; }` | Whether the label is a hyperlink: link colours, underline and the hand cursor. |
 | `LinkBehavior` | `LinkBehavior LinkBehavior { get; set; }` | When the link is underlined. `SystemDefault` underlines always, as every desktop does. |
 | `LinkColor` | `Color LinkColor { get; set; }` | The colour of a link not yet visited; `Empty` takes the theme's accent. |
@@ -10830,9 +11856,15 @@ The application-wide side of the strips: the renderer the strips in `ManagerRend
 | --- | --- | --- |
 | `RenderMode` | `static ToolStripRenderMode RenderMode { get; set; }` | The stock renderer `Renderer` is, by name: `Professional` (the default) or `System`; `Custom` while an application renderer is assigned. |
 | `Renderer` | `static ToolStripRenderer Renderer { get; set; }` | The renderer strips in `ManagerRenderMode` paint with. Defaults to the `ToolStripProfessionalRenderer`; assigning `null` goes back to it. Strips pick a new renderer up on their next paint. |
+| `VisualStylesEnabled` | `static bool VisualStylesEnabled { get; set; }` | Whether the strips paint in the platform's current look. Always on in NativeForms, where every renderer takes its colours from the theme; turning it off is kept and raises `RendererChanged`, as in Windows Forms, but changes no colour. Defaults to `true`. |
+| `FindToolStrip` | `static ToolStripBase FindToolStrip(string toolStripName)` | The strip named `toolStripName` on an open form (its `Name`), or `null`; the first one in the order the forms opened and their controls were added. |
+| `IsShortcutDefined` | `static bool IsShortcutDefined(Keys shortcut)` | Whether a menu item on a strip of an open form, or in one of its drop-downs, has `shortcut` as its `ShortcutKeys`. |
+| `IsValidShortcut` | `static bool IsValidShortcut(Keys shortcut)` | Whether `shortcut` can be a menu shortcut, by Windows Forms' rule: Delete, Insert and the function keys alone, or any other key with Control or Alt (Shift alone is not enough); a modifier key is never one. |
 | `Merge` | `static bool Merge(IToolStrip source, IToolStrip target)` | Merges the items of `source` into `target`, each as its `MergeAction` says. Nothing happens unless both strips allow merging and one is the kind of the other (a menu bar into a menu bar, a tool strip into a tool strip). |
+| `Merge` | `static bool Merge(IToolStrip sourceToolStrip, string targetName)` | Merges `sourceToolStrip` into the strip `FindToolStrip` finds under `targetName`; `false` when there is none or the merge is not allowed. |
 | `RevertMerge` | `static bool RevertMerge(IToolStrip target)` | Takes back every merge made into `target`. |
 | `RevertMerge` | `static bool RevertMerge(IToolStrip target, IToolStrip source)` | Takes back the merge of `source` into `target`. Merges made after it are taken back first and then applied again, so the rest stays merged. |
+| `RevertMerge` | `static bool RevertMerge(string targetName)` | Undoes every merge into the strip `FindToolStrip` finds under `targetName`; `false` when there is none or nothing was merged. |
 | `RendererChanged` | `static event EventHandler RendererChanged` | Raised after `Renderer` changed. |
 
 #### `ToolStripMenuItem`
@@ -10856,6 +11888,7 @@ Inherits `ToolStripDropDownItem`. Implements `IBindableComponent`.
 | `ShortcutKeys` | `Keys ShortcutKeys { get; set; }` | The shortcut chord that activates this item, for example `Keys.Control \| Keys.S`, or `None`. Dispatched by the owning `MenuStrip`. |
 | `ShowShortcutKeys` | `bool ShowShortcutKeys { get; set; }` | Whether the drop-down row shows the shortcut text right-aligned. Off hides the text only: the chord in `ShortcutKeys` still fires the item. Defaults to `true`. |
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Raises `Click`. Subclasses toggle their check state before delegating here. |
+| `ProcessCmdKey` | `protected override bool ProcessCmdKey(ref Message m, Keys keyData)` | Clicks the item when `keyData` is its `ShortcutKeys` and it is enabled. |
 | `CheckStateChanged` | `event EventHandler CheckStateChanged` | Raised after `CheckState` changes, including between the two marked states, which leave `Checked` alone. |
 | `CheckedChanged` | `event EventHandler CheckedChanged` | Raised after `Checked` changes. |
 
@@ -10867,8 +11900,16 @@ Inherits `ToolStripRenderer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `ToolStripProfessionalRenderer` | `ToolStripProfessionalRenderer()` |  |
+| `ToolStripProfessionalRenderer` | `ToolStripProfessionalRenderer()` | Creates a renderer in the theme's look. |
+| `ToolStripProfessionalRenderer` | `ToolStripProfessionalRenderer(ProfessionalColorTable professionalColorTable)` | Creates a renderer that paints from `professionalColorTable`. |
+| `ColorTable` | `ProfessionalColorTable ColorTable { get; }` | The colours the renderer paints with: the table it was created with, else the theme's. |
+| `RoundedEdges` | `bool RoundedEdges { get; set; }` | Whether the strip's border leaves its corners out, so it reads as rounded. Defaults to `true`. |
 | `OnRenderButtonBackground` | `protected override void OnRenderButtonBackground(ToolStripItemRenderEventArgs e)` | Paints a button's hot, pressed and checked states. |
+| `OnRenderGrip` | `protected override void OnRenderGrip(ToolStripGripRenderEventArgs e)` | Paints the grip as a column (or row) of dots in the border colour, each with a light shadow. |
+| `OnRenderOverflowButtonBackground` | `protected override void OnRenderOverflowButtonBackground(ToolStripItemRenderEventArgs e)` | Paints the overflow button like a button, and its chevron: a bar over a down-pointing triangle. |
+| `OnRenderSeparator` | `protected override void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)` | Draws a separator as a line in the border colour across the middle of its slot. |
+| `OnRenderToolStripBackground` | `protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)` | Fills the strip with its background colour. |
+| `OnRenderToolStripBorder` | `protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)` | Paints no border; the stock renderers do not frame a strip. |
 
 #### `ToolStripProgressBarItem`
 
@@ -10900,8 +11941,11 @@ Inherits `EventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `ToolStripRenderEventArgs` | `ToolStripRenderEventArgs(IGraphics g, ToolStripBase toolStrip)` | Arguments for painting all of `toolStrip` in its own background colour, as converted code builds them to call a renderer itself. |
+| `ToolStripRenderEventArgs` | `ToolStripRenderEventArgs(IGraphics g, ToolStripBase toolStrip, Rectangle affectedBounds, Color backColor)` | Arguments for painting `affectedBounds` of `toolStrip` in `backColor`. |
 | `AffectedBounds` | `Rectangle AffectedBounds { get; }` | The area to paint. |
 | `BackColor` | `Color BackColor { get; }` | The strip's background colour. |
+| `ConnectedArea` | `Rectangle ConnectedArea { get; }` | The part of a drop-down's edge its owner item covers, which WinForms leaves unpainted; always empty here, as drop-downs are painted by the menu engine rather than through the renderer. |
 | `Graphics` | `IGraphics Graphics { get; }` | Where to paint, in the strip's coordinates. |
 | `Theme` | `ITheme Theme { get; }` | The theme the strip paints in; renderers take their colours from it. |
 | `ToolStrip` | `ToolStripBase ToolStrip { get; }` | The strip being painted. |
@@ -10924,30 +11968,66 @@ Paints the parts of a strip — its background, border and grip, each item's bac
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ToolStripRenderer` | `protected ToolStripRenderer()` | Creates a renderer. |
+| `Offset2X` | `protected static int Offset2X` | How far the arrow's tip sits from its box's centre, across (`Offset2X`) and along (`Offset2Y`) the way it points; two pixels, as in Windows Forms at 96 dpi. |
+| `Offset2Y` | `protected static int Offset2Y` | How far the arrow's tip sits from its box's centre, across (`Offset2X`) and along (`Offset2Y`) the way it points; two pixels, as in Windows Forms at 96 dpi. |
 | `DrawArrow` | `void DrawArrow(ToolStripArrowRenderEventArgs e)` | Paints a drop-down arrow. |
 | `DrawButtonBackground` | `void DrawButtonBackground(ToolStripItemRenderEventArgs e)` | Paints the background of a button (also a label or a host slot that has a `BackColor`). |
 | `DrawDropDownButtonBackground` | `void DrawDropDownButtonBackground(ToolStripItemRenderEventArgs e)` | Paints the background of a drop-down button. |
 | `DrawGrip` | `void DrawGrip(ToolStripGripRenderEventArgs e)` | Paints the strip's grip. |
+| `DrawImageMargin` | `void DrawImageMargin(ToolStripRenderEventArgs e)` | Paints the image margin of a drop-down menu, the column its icons and check marks stand in. |
 | `DrawItemBackground` | `void DrawItemBackground(ToolStripItemRenderEventArgs e)` | Paints the fill of an item's own `BackColor`. |
+| `DrawItemCheck` | `void DrawItemCheck(ToolStripItemImageRenderEventArgs e)` | Paints the check mark of a checked menu item. |
 | `DrawItemImage` | `void DrawItemImage(ToolStripItemImageRenderEventArgs e)` | Paints an item's image. |
 | `DrawItemText` | `void DrawItemText(ToolStripItemTextRenderEventArgs e)` | Paints an item's caption. |
+| `DrawLabelBackground` | `void DrawLabelBackground(ToolStripItemRenderEventArgs e)` | Paints the background of a label. |
+| `DrawMenuItemBackground` | `void DrawMenuItemBackground(ToolStripItemRenderEventArgs e)` | Paints the background of a menu item. |
 | `DrawOverflowButtonBackground` | `void DrawOverflowButtonBackground(ToolStripItemRenderEventArgs e)` | Paints the background and the chevron of the overflow button. |
 | `DrawSeparator` | `void DrawSeparator(ToolStripSeparatorRenderEventArgs e)` | Paints a separator. |
 | `DrawSplitButton` | `void DrawSplitButton(ToolStripItemRenderEventArgs e)` | Paints the background of a split button, its divider included. |
+| `DrawStatusStripSizingGrip` | `void DrawStatusStripSizingGrip(ToolStripRenderEventArgs e)` | Paints a status strip's sizing grip. |
 | `DrawToolStripBackground` | `void DrawToolStripBackground(ToolStripRenderEventArgs e)` | Paints the strip's background. |
 | `DrawToolStripBorder` | `void DrawToolStripBorder(ToolStripRenderEventArgs e)` | Paints the strip's border, after the items. |
+| `DrawToolStripStatusLabelBackground` | `void DrawToolStripStatusLabelBackground(ToolStripItemRenderEventArgs e)` | Paints the background of a status strip's label (panel). |
+| `InitializeItem` | `protected virtual void InitializeItem(ToolStripItem item)` | Called for each item of a strip the renderer takes over, and for every item added to it after; the base does nothing. |
+| `Initialize` | `protected virtual void Initialize(ToolStrip toolStrip)` | Called when the renderer takes `toolStrip` over: assigned to it, or the strip realized with it. Set strip-wide defaults here (a back colour, the grip margin); the base does nothing. |
 | `OnRenderArrow` | `protected virtual void OnRenderArrow(ToolStripArrowRenderEventArgs e)` | Draws a small solid triangle pointing the arrow's way, centred in its box. |
 | `OnRenderButtonBackground` | `protected virtual void OnRenderButtonBackground(ToolStripItemRenderEventArgs e)` | Paints a button's hot, pressed and checked states. |
 | `OnRenderDropDownButtonBackground` | `protected virtual void OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs e)` | Paints a drop-down button like a button. |
 | `OnRenderGrip` | `protected virtual void OnRenderGrip(ToolStripGripRenderEventArgs e)` | Paints the grip as a column (or row) of dots in the border colour, each with a light shadow. |
+| `OnRenderImageMargin` | `protected virtual void OnRenderImageMargin(ToolStripRenderEventArgs e)` | Paints nothing: the image margin has the menu's own background. |
 | `OnRenderItemBackground` | `protected virtual void OnRenderItemBackground(ToolStripItemRenderEventArgs e)` | Fills the item's slot with its `BackColor`, when it has one. |
+| `OnRenderItemCheck` | `protected virtual void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e)` | Paints the check mark of the item centred in its box: the two-stroke tick, the bar of a mixed item or the bullet of a radio item, in the item's text colour. |
 | `OnRenderItemImage` | `protected virtual void OnRenderItemImage(ToolStripItemImageRenderEventArgs e)` | Draws the item's image in its box. |
 | `OnRenderItemText` | `protected virtual void OnRenderItemText(ToolStripItemTextRenderEventArgs e)` | Draws the caption, its mnemonic underlined; a vertical caption is turned a quarter. |
+| `OnRenderLabelBackground` | `protected virtual void OnRenderLabelBackground(ToolStripItemRenderEventArgs e)` | Paints nothing: a label shows its own `BackColor` through `OnRenderItemBackground`. |
+| `OnRenderMenuItemBackground` | `protected virtual void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)` | Fills a hot (or open) menu item with the theme's selection colour. |
 | `OnRenderOverflowButtonBackground` | `protected virtual void OnRenderOverflowButtonBackground(ToolStripItemRenderEventArgs e)` | Paints the overflow button like a button, and its chevron: a bar over a down-pointing triangle. |
 | `OnRenderSeparator` | `protected virtual void OnRenderSeparator(ToolStripSeparatorRenderEventArgs e)` | Draws a separator as a line in the border colour across the middle of its slot. |
 | `OnRenderSplitButtonBackground` | `protected virtual void OnRenderSplitButtonBackground(ToolStripItemRenderEventArgs e)` | Paints a split button like a button, with the divider in front of its arrow zone. |
+| `OnRenderStatusStripSizingGrip` | `protected virtual void OnRenderStatusStripSizingGrip(ToolStripRenderEventArgs e)` | Paints the diagonal dot grip in the bottom-right corner of `AffectedBounds`: three rows of 2×2 dots, the shortest innermost. |
 | `OnRenderToolStripBackground` | `protected virtual void OnRenderToolStripBackground(ToolStripRenderEventArgs e)` | Fills the strip with its background colour. |
 | `OnRenderToolStripBorder` | `protected virtual void OnRenderToolStripBorder(ToolStripRenderEventArgs e)` | Paints no border; the stock renderers do not frame a strip. |
+| `OnRenderToolStripStatusLabelBackground` | `protected virtual void OnRenderToolStripStatusLabelBackground(ToolStripItemRenderEventArgs e)` | Fills a status label with its own `BackColor`, when it has one. |
+| `ScaleArrowOffsetsIfNeeded` | `protected static void ScaleArrowOffsetsIfNeeded()` | Keeps the arrow offsets: a NativeForms renderer paints in device-independent pixels, which the backend scales, so there is nothing to scale here. |
+| `ScaleArrowOffsetsIfNeeded` | `protected static void ScaleArrowOffsetsIfNeeded(int dpi)` | Keeps the arrow offsets: a NativeForms renderer paints in device-independent pixels, which the backend scales, so there is nothing to scale here. |
+| `RenderArrow` | `event EventHandler<ToolStripArrowRenderEventArgs> RenderArrow` | Raised after `DrawArrow` painted. |
+| `RenderButtonBackground` | `event EventHandler<ToolStripItemRenderEventArgs> RenderButtonBackground` | Raised after `DrawButtonBackground` painted. |
+| `RenderDropDownButtonBackground` | `event EventHandler<ToolStripItemRenderEventArgs> RenderDropDownButtonBackground` | Raised after `DrawDropDownButtonBackground` painted. |
+| `RenderGrip` | `event EventHandler<ToolStripGripRenderEventArgs> RenderGrip` | Raised after `DrawGrip` painted. |
+| `RenderImageMargin` | `event EventHandler<ToolStripRenderEventArgs> RenderImageMargin` | Raised after `DrawImageMargin` painted. |
+| `RenderItemBackground` | `event EventHandler<ToolStripItemRenderEventArgs> RenderItemBackground` | Raised after `DrawItemBackground` painted. |
+| `RenderItemCheck` | `event EventHandler<ToolStripItemImageRenderEventArgs> RenderItemCheck` | Raised after `DrawItemCheck` painted. |
+| `RenderItemImage` | `event EventHandler<ToolStripItemImageRenderEventArgs> RenderItemImage` | Raised after `DrawItemImage` painted. |
+| `RenderItemText` | `event EventHandler<ToolStripItemTextRenderEventArgs> RenderItemText` | Raised after `DrawItemText` painted. |
+| `RenderLabelBackground` | `event EventHandler<ToolStripItemRenderEventArgs> RenderLabelBackground` | Raised after `DrawLabelBackground` painted. |
+| `RenderMenuItemBackground` | `event EventHandler<ToolStripItemRenderEventArgs> RenderMenuItemBackground` | Raised after `DrawMenuItemBackground` painted. |
+| `RenderOverflowButtonBackground` | `event EventHandler<ToolStripItemRenderEventArgs> RenderOverflowButtonBackground` | Raised after `DrawOverflowButtonBackground` painted. |
+| `RenderSeparator` | `event EventHandler<ToolStripSeparatorRenderEventArgs> RenderSeparator` | Raised after `DrawSeparator` painted. |
+| `RenderSplitButtonBackground` | `event EventHandler<ToolStripItemRenderEventArgs> RenderSplitButtonBackground` | Raised after `DrawSplitButton` painted. |
+| `RenderStatusStripSizingGrip` | `event EventHandler<ToolStripRenderEventArgs> RenderStatusStripSizingGrip` | Raised after `DrawStatusStripSizingGrip` painted. |
+| `RenderToolStripBackground` | `event EventHandler<ToolStripRenderEventArgs> RenderToolStripBackground` | Raised after `DrawToolStripBackground` painted. |
+| `RenderToolStripBorder` | `event EventHandler<ToolStripRenderEventArgs> RenderToolStripBorder` | Raised after `DrawToolStripBorder` painted. |
+| `RenderToolStripStatusLabelBackground` | `event EventHandler<ToolStripItemRenderEventArgs> RenderToolStripStatusLabelBackground` | Raised after `DrawToolStripStatusLabelBackground` painted. |
 
 #### `ToolStripSeparator`
 
@@ -10958,6 +12038,7 @@ Inherits `ToolStripItem`. Implements `IBindableComponent`.
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `ToolStripSeparator` | `ToolStripSeparator()` |  |
+| `CanSelect` | `override bool CanSelect { get; }` | A separator never takes the highlight. |
 
 #### `ToolStripSeparatorRenderEventArgs`
 
@@ -10967,6 +12048,7 @@ Inherits `ToolStripItemRenderEventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `ToolStripSeparatorRenderEventArgs` | `ToolStripSeparatorRenderEventArgs(IGraphics g, ToolStripSeparator separator, bool vertical)` | Arguments for painting `separator`, its line running vertically when `vertical`. |
 | `Vertical` | `bool Vertical { get; }` | Whether the separator line runs vertically (between items of a horizontal strip). |
 
 #### `ToolStripSplitButton`
@@ -10979,11 +12061,19 @@ Inherits `ToolStripDropDownItem`. Implements `IBindableComponent`.
 | --- | --- | --- |
 | `ToolStripSplitButton` | `ToolStripSplitButton()` | Creates an empty split button. |
 | `ToolStripSplitButton` | `ToolStripSplitButton(string text)` | Creates a split button with the given caption. |
+| `ButtonBounds` | `Rectangle ButtonBounds { get; }` | The main (button) zone, in item coordinates: everything left of the splitter. |
+| `ButtonPressed` | `bool ButtonPressed { get; }` | Whether the main zone is held down. |
+| `ButtonSelected` | `bool ButtonSelected { get; }` | Whether the main zone shows hot: the item is highlighted or its drop-down is open. |
 | `DefaultItem` | `ToolStripItem DefaultItem { get; set; }` | The drop-down item the main zone runs, or `null` for none: a click on the main zone clicks it before `ButtonClick` is raised — the "repeat the last choice" button. |
+| `DropDownButtonBounds` | `Rectangle DropDownButtonBounds { get; }` | The arrow zone at the trailing edge, in item coordinates; the zone a press opens the drop-down from. |
+| `DropDownButtonPressed` | `bool DropDownButtonPressed { get; }` | Whether the arrow zone shows pressed: the drop-down is open. |
+| `DropDownButtonSelected` | `bool DropDownButtonSelected { get; }` | Whether the arrow zone shows hot: the item is highlighted. |
 | `DropDownButtonWidth` | `int DropDownButtonWidth { get; set; }` | The pixel width of the arrow zone at the trailing edge; at least 0. Defaults to 12. |
+| `SplitterBounds` | `Rectangle SplitterBounds { get; }` | The one-pixel splitter between the two zones, in item coordinates. |
 | `OnButtonClick` | `protected virtual void OnButtonClick(EventArgs e)` | Runs `DefaultItem` and raises `ButtonClick`. |
 | `OnButtonDoubleClick` | `protected virtual void OnButtonDoubleClick(EventArgs e)` | Raises `ButtonDoubleClick`. |
 | `PerformButtonClick` | `void PerformButtonClick()` | Clicks the main zone as the user would: runs `DefaultItem`, raises `ButtonClick`, then `Click` and the command. A no-op while the button is not `Enabled`. |
+| `ResetDropDownButtonWidth` | `virtual void ResetDropDownButtonWidth()` | Puts `DropDownButtonWidth` back to its default, 12. |
 | `ButtonClick` | `event EventHandler ButtonClick` | Raised when the main zone is clicked — not when the arrow zone opens the drop-down. |
 | `ButtonDoubleClick` | `event EventHandler ButtonDoubleClick` | Raised when the main zone is double-clicked. |
 | `DefaultItemChanged` | `event EventHandler DefaultItemChanged` | Raised after `DefaultItem` changes. |
@@ -11044,6 +12134,7 @@ Inherits `ToolStripControlHost`. Implements `IBindableComponent`.
 | `AutoCompleteMode` | `AutoCompleteMode AutoCompleteMode { get; set; }` | How typing completes against `AutoCompleteSource`. |
 | `AutoCompleteSource` | `AutoCompleteSource AutoCompleteSource { get; set; }` | Where completion finds its suggestions; see `AutoCompleteSource`. |
 | `BorderStyle` | `BorderStyle BorderStyle { get; set; }` | The frame the native editor draws; `None` for none. |
+| `CanUndo` | `bool CanUndo { get; }` | Whether `Undo` has an edit to take back. |
 | `CharacterCasing` | `CharacterCasing CharacterCasing { get; set; }` | Forces the typed text to upper or lower case. |
 | `HideSelection` | `bool HideSelection { get; set; }` | Whether an unfocused box hides its selection; see `HideSelection`. |
 | `Lines` | `string[] Lines { get; set; }` | The text split at its line breaks; assigning joins the lines with `\n`. |
@@ -11062,9 +12153,16 @@ Inherits `ToolStripControlHost`. Implements `IBindableComponent`.
 | `Text` | `string Text { get; set; }` | The content of the box. Hides the item caption on purpose: on a text box item the text is the box's content, as in WinForms. The caption mirrors it, which is what the overflow menu lists. |
 | `WordWrap` | `bool WordWrap { get; set; }` | Whether a multiline box wraps long lines at its right edge. |
 | `AppendText` | `void AppendText(string text)` | Appends `text` and parks the caret at the end. |
+| `ClearUndo` | `void ClearUndo()` | Forgets the edit `Undo` would take back. |
 | `Clear` | `void Clear()` | Empties the box. |
+| `Copy` | `void Copy()` | Copies the selection to the clipboard. |
+| `Cut` | `void Cut()` | Moves the selection to the clipboard. |
+| `DeselectAll` | `void DeselectAll()` | Collapses the selection to the caret. |
+| `Paste` | `void Paste()` | Replaces the selection with the clipboard's text. |
+| `ScrollToCaret` | `void ScrollToCaret()` | Scrolls the box so the caret is in view. |
 | `SelectAll` | `void SelectAll()` | Selects the whole text. |
 | `Select` | `void Select(int start, int length)` | Selects `length` characters from `start`. |
+| `Undo` | `void Undo()` | Takes the last edit back. |
 | `AcceptsTabChanged` | `event EventHandler AcceptsTabChanged` | Raised after `AcceptsTab` changed. |
 | `BorderStyleChanged` | `event EventHandler BorderStyleChanged` | Raised after `BorderStyle` changed. |
 | `HideSelectionChanged` | `event EventHandler HideSelectionChanged` | Raised after `HideSelection` changed. |
@@ -11450,17 +12548,26 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `ShowNodeToolTips` | `bool ShowNodeToolTips { get; set; }` | Whether a node's `ToolTipText` pops up while the pointer rests on it, with the `ToolTip` component's delays. Off by default, as in Windows Forms. |
 | `ShowPlusMinus` | `bool ShowPlusMinus { get; set; }` | Whether expand/collapse glyphs are drawn for parent nodes. Defaults to `true`. |
 | `ShowRootLines` | `bool ShowRootLines { get; set; }` | Whether root nodes get their own glyph/line cell. When `false`, everything shifts one indent level left and roots lose their glyphs. Defaults to `true`. |
+| `Sorted` | `bool Sorted { get; set; }` | Whether the tree keeps its nodes sorted, as WinForms' `Sorted`: turning it on sorts every level (by text, or by `TreeViewNodeSorter`), and while it is on, an added or inserted node goes to its sorted place among its siblings, its own children sorted with it. A changed label stays where it is until `Sort`. |
 | `StateImageList` | `ImageList StateImageList { get; set; }` | The images for `StateImageIndex`, drawn left of a node's icon. With `CheckBoxes` on, its first two images replace the check box: image 0 unchecked, image 1 checked. |
 | `TopIndex` | `int TopIndex { get; }` | The index of the first visible row in the flattened tree (scroll position). |
+| `TopNode` | `TreeNode TopNode { get; set; }` | The node on the first shown row, or `null` for an empty tree, as WinForms' `TopNode`. Setting a node of this tree expands its ancestors and scrolls it to the top, as far as the rows reach. |
+| `TreeViewNodeSorter` | `IComparer TreeViewNodeSorter { get; set; }` | The order of a sorted tree, as WinForms' `TreeViewNodeSorter`: `Compare` is given two `TreeNode`s. Setting one sorts the tree (`Sort`); setting `null` turns `Sorted` off and leaves the nodes where they are. |
+| `VisibleCount` | `int VisibleCount { get; }` | How many whole rows the tree shows at once, as WinForms' `VisibleCount`. |
 | `VisibleNodeCount` | `int VisibleNodeCount { get; }` | The number of rows the expanded part of the tree currently occupies. |
 | `VisibleRowCount` | `protected int VisibleRowCount { get; }` | The number of fully visible rows in the client area. |
 | `BeginEdit` | `void BeginEdit(TreeNode node)` | Opens an inline editor over `node`'s label, pre-filled and selected. |
+| `BeginUpdate` | `void BeginUpdate()` | Opens a batch of `Nodes` changes. The tree re-flattens its rows and repaints once at the next frame however many nodes changed in between, so there is nothing to hold back; the pair is there so a batch reads the same as in WinForms. |
 | `CollapseAll` | `void CollapseAll()` | Collapses every node of the tree, descendants included. |
 | `CreateAccessibilityInstance` | `protected override AccessibleObject CreateAccessibilityInstance()` | Creates `AccessibilityObject`; a control with parts a screen reader should reach (rows, nodes, items) returns its own `ControlAccessibleObject` subclass with children. |
 | `EndEdit` | `void EndEdit(bool cancel)` | Ends a pending label edit, committing the text unless `cancel`. A no-op while idle. |
+| `EndUpdate` | `void EndUpdate()` | Closes a batch opened by `BeginUpdate`. |
 | `ExpandAll` | `void ExpandAll()` | Expands every node of the tree. |
 | `GetNodeAt` | `TreeNode GetNodeAt(Point pt)` | The node whose row contains the given client point; see `GetNodeAt`. |
 | `GetNodeAt` | `TreeNode GetNodeAt(int x, int y)` | The node whose row contains the given client coordinates, or `null` below the last row or outside the client area. The whole row width counts, indent and glyph cell included — the same row a press there would act on. A drop target converts `X`/`Y` (screen space) to client space first. |
+| `GetNodeCount` | `int GetNodeCount(bool includeSubTrees)` | How many root nodes the tree has, or with `includeSubTrees` how many nodes in all. |
+| `HitTest` | `TreeViewHitTestInfo HitTest(Point pt)` | The node and the part of its row at client point `pt`; see `HitTest`. |
+| `HitTest` | `TreeViewHitTestInfo HitTest(int x, int y)` | The node and the part of its row at client point (`x`, `y`), as WinForms' `HitTest`: the expand button, the indentation, the check box or state image, the icon, the label or the space right of it; off the rows, where the point is instead. |
 | `IsInputKey` | `protected override bool IsInputKey(Keys keyData)` | Enter toggles the selected node, so it stays out of the form's AcceptButton routing. |
 | `OnAfterCheck` | `protected virtual void OnAfterCheck(TreeViewEventArgs e)` | Raises `AfterCheck`. |
 | `OnAfterCollapse` | `protected virtual void OnAfterCollapse(TreeViewEventArgs e)` | Raises `AfterCollapse`. |
@@ -11489,6 +12596,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `OnNodeMouseHover` | `protected virtual void OnNodeMouseHover(TreeNodeMouseHoverEventArgs e)` | Raises `NodeMouseHover`. |
 | `OnPaint` | `protected override void OnPaint(PaintEventArgs e)` | Paints the control. Override to draw through `Graphics`; `Paint` handlers draw on top once it returns, whether or not an override calls the base. |
 | `OnRightToLeftLayoutChanged` | `protected virtual void OnRightToLeftLayoutChanged(EventArgs e)` | Raises `RightToLeftLayoutChanged`. |
+| `Sort` | `void Sort()` | Sorts every level of the tree and turns `Sorted` on, as WinForms' `Sort`. |
 | `AfterCheck` | `event EventHandler<TreeViewEventArgs> AfterCheck` | Raised after a node's `Checked` state changed. |
 | `AfterCollapse` | `event EventHandler<TreeViewEventArgs> AfterCollapse` | Raised after a node collapsed. |
 | `AfterExpand` | `event EventHandler<TreeViewEventArgs> AfterExpand` | Raised after a node expanded. |
@@ -11508,6 +12616,18 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `NodeMouseHover` | `event EventHandler<TreeNodeMouseHoverEventArgs> NodeMouseHover` | Raised once the pointer has rested on a node for the hover time; again only after it moved to another node. |
 | `RightToLeftLayoutChanged` | `event EventHandler RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
 
+#### `TreeViewAction`
+
+What caused a `TreeView` or `TreeListView` event, as WinForms' `TreeViewAction`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Unknown` | `0` | Code, or nothing the tree can tell. |
+| `ByKeyboard` | `1` | A key the user pressed. |
+| `ByMouse` | `2` | A mouse press or drop. |
+| `Collapse` | `3` | A node collapsing. |
+| `Expand` | `4` | A node expanding. |
+
 #### `TreeViewCancelEventArgs`
 
 Carries the affected node to a cancelable `TreeView`/`TreeListView` Before* event handler; setting `Cancel` vetoes the pending state change.
@@ -11516,8 +12636,10 @@ Inherits `EventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `TreeViewCancelEventArgs` | `TreeViewCancelEventArgs(TreeNode node)` | Carries the affected node to a cancelable `TreeView`/`TreeListView` Before* event handler; setting `Cancel` vetoes the pending state change. |
-| `Cancel` | `bool Cancel { get; set; }` | Set by a handler to abort the pending expand/collapse. |
+| `TreeViewCancelEventArgs` | `TreeViewCancelEventArgs(TreeNode node)` | Creates the arguments of an event code caused, not yet cancelled. |
+| `TreeViewCancelEventArgs` | `TreeViewCancelEventArgs(TreeNode node, bool cancel, TreeViewAction action)` | Carries the affected node to a cancelable `TreeView`/`TreeListView` Before* event handler; setting `Cancel` vetoes the pending state change. |
+| `Action` | `TreeViewAction Action { get; }` | What caused the event: the mouse, a key, code, or for the expand events the expansion itself. |
+| `Cancel` | `bool Cancel { get; set; }` | Set by a handler to abort the pending change. |
 | `Node` | `TreeNode Node { get; }` | The node the event is about. |
 
 #### `TreeViewDrawMode`
@@ -11548,8 +12670,38 @@ Inherits `EventArgs`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
-| `TreeViewEventArgs` | `TreeViewEventArgs(TreeNode node)` | Carries the affected node to a `TreeView`/`TreeListView` After* event handler. |
+| `TreeViewEventArgs` | `TreeViewEventArgs(TreeNode node)` | Creates the arguments of an event code caused. |
+| `TreeViewEventArgs` | `TreeViewEventArgs(TreeNode node, TreeViewAction action)` | Carries the affected node to a `TreeView`/`TreeListView` After* event handler. |
+| `Action` | `TreeViewAction Action { get; }` | What caused the event: the mouse, a key, code, or for the expand events the expansion itself. |
 | `Node` | `TreeNode Node { get; }` | The node the event is about. |
+
+#### `TreeViewHitTestInfo`
+
+What `HitTest` found at a point: the node of the row, if any, and the part.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `TreeViewHitTestInfo` | `TreeViewHitTestInfo(TreeNode hitNode, TreeViewHitTestLocations hitLocation)` | What `HitTest` found at a point: the node of the row, if any, and the part. |
+| `Location` | `TreeViewHitTestLocations Location { get; }` | The part of the tree the point is on. |
+| `Node` | `TreeNode Node { get; }` | The node of the row the point is on, or `null`. |
+
+#### `TreeViewHitTestLocations`
+
+The part of a `TreeView` a point is on, as WinForms' `TreeViewHitTestLocations`; the values are Win32's `TVHT_*` flags.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `1` | In the client area, but on no row. |
+| `Image` | `2` | On the node's icon. |
+| `Label` | `4` | On the node's label. |
+| `Indent` | `8` | On the indentation left of the node. |
+| `PlusMinus` | `16` | On the node's expand/collapse button. |
+| `RightOfLabel` | `32` | On the row, right of the label. |
+| `StateImage` | `64` | On the node's state image, or its check box. |
+| `AboveClientArea` | `256` | Above the client area. |
+| `BelowClientArea` | `512` | Below the client area. |
+| `RightOfClientArea` | `1024` | Right of the client area. |
+| `LeftOfClientArea` | `2048` | Left of the client area. |
 
 #### `TypeValidationEventArgs`
 
@@ -12121,6 +13273,7 @@ Implements `IContainerPeer`, `IControlPeer`, `IDisposable`.
 | --- | --- | --- |
 | `InvalidateAll` | `void InvalidateAll()` | Requests a repaint of the whole surface. |
 | `Invalidate` | `void Invalidate(Rectangle bounds)` | Requests a repaint of the given client-space region. |
+| `ReleaseCapture` | `void ReleaseCapture()` | Gives up the mouse capture of the press in flight, for `Capture` set to `false`: the platform stops sending the press's moves and release to the surface where it can. Win32 releases its capture; GTK and Cocoa keep the press's implicit grab until the button goes up, so they do nothing. |
 | `SetFocusable` | `void SetFocusable(bool focusable)` | Sets whether the surface can receive keyboard focus. |
 | `CaptureLost` | `event EventHandler CaptureLost` | Raised when the platform takes the mouse away from the surface while a button is held on it — another window capturing it, a grab breaking — so the press will never see its release. Not raised for the surface's own release. A backend that cannot tell leaves it silent. |
 | `KeyDown` | `event EventHandler<KeyEventArgs> KeyDown` | Raised when a key goes down while focused. |
@@ -12438,13 +13591,17 @@ Implements `IControlPeer`, `IDisposable`, `ITextBoxPeer`.
 
 | Member | Signature | Summary |
 | --- | --- | --- |
+| `GetLanguageOptions` | `int? GetLanguageOptions()` | The language options the widget holds, or `null` when it has none and the core's value stands. |
 | `GetRtf` | `string GetRtf()` | Returns the whole document as RTF (the core subset, or the platform's native writer where one exists). |
+| `GetSelectedRtf` | `string GetSelectedRtf()` | Returns the current selection as an RTF document — an empty one when nothing is selected. The default slices the core subset out of `GetRtf`, for a peer whose offsets are those of its RTF document's plain text; a platform with a native RTF writer writes the selection itself (Win32 `SFF_SELECTION`). |
 | `SetAutoWordSelection` | `void SetAutoWordSelection(bool enabled)` | Selects whole words while the user drags a selection, as the Win32 rich edit's `ECO_AUTOWORDSELECTION` does. The core only sends `true` to a fresh widget. |
 | `SetBulletIndent` | `void SetBulletIndent(int pixels)` | The gap, in pixels, between a bullet and the text of its paragraph; 0 is the platform's default. |
 | `SetDetectUrls` | `void SetDetectUrls(bool detectUrls)` | Whether URLs in the text are detected, rendered as links and reported via `LinkClicked`. |
 | `SetEnableAutoDragDrop` | `void SetEnableAutoDragDrop(bool enabled)` | Whether text (and, where the platform has them, objects) can be dragged within, into and out of the editor. The core always sends it on realization. |
+| `SetLanguageOptions` | `void SetLanguageOptions(int options)` | Sets the Rich Edit language options (`IMF_*` flags); a widget without them ignores the call. The core sends them on realization. |
 | `SetRightMargin` | `void SetRightMargin(int pixels)` | Wraps lines at `pixels` from the left edge instead of at the right edge; 0 wraps at the edge. |
 | `SetRtf` | `void SetRtf(string rtf)` | Replaces the whole document from RTF; the resulting plain text is reported through `TextChangedByUser` like any other widget-side change. |
+| `SetSelectedRtf` | `void SetSelectedRtf(string rtf)` | Replaces the current selection with `rtf`, an RTF document or, where it does not open like one, plain text, and leaves the caret after what was inserted. The default splices the parsed fragment into `GetRtf` and sets the result through `SetRtf`; a platform with a native RTF reader pastes it over the selection itself. The core reads the resulting text back afterwards, so a peer need not report it. |
 | `SetSelectionAlignment` | `void SetSelectionAlignment(ContentAlignment alignment)` | Aligns the paragraphs the current selection touches. Only the horizontal component (left/center/right) is meaningful; the vertical component is ignored. |
 | `SetSelectionBullet` | `void SetSelectionBullet(bool bullet)` | Turns bullet-list rendering on or off for the paragraphs the current selection touches. |
 | `SetSelectionColor` | `void SetSelectionColor(Color color)` | Sets the text color of the current selection; `Empty` restores the default. |
@@ -12526,6 +13683,10 @@ Implements `IControlPeer`, `IDisposable`.
 | `CanUndo` | `bool CanUndo { get; }` | Whether the widget's undo buffer holds an edit to take back — `EM_CANUNDO`. |
 | `HasUndo` | `bool HasUndo { get; }` | Whether the widget keeps an undo buffer of its own (a Win32 `EDIT` or rich edit). Without one the core keeps a single-level buffer, and `CanUndo`, `Undo` and `ClearUndo` are never called. |
 | `ClearUndo` | `void ClearUndo()` | Empties the widget's undo buffer — `EM_EMPTYUNDOBUFFER`. |
+| `GetCharIndexFromPosition` | `int GetCharIndexFromPosition(Point point)` | The index of the character nearest `point` (pixels from the widget's top-left), counting a point past a character's middle as the next index, as a caret would land; from 0 to the text length, or -1 when the peer cannot say and the core measures the text itself. |
+| `GetFirstCharIndexFromLine` | `int GetFirstCharIndexFromLine(int line)` | The index of the first character of line `line` (not negative), counted as `GetLineFromCharIndex` counts, or -1 past the last line (Win32 `EM_LINEINDEX`). |
+| `GetLineFromCharIndex` | `int GetLineFromCharIndex(int index)` | The line the character at `index` (clamped to the text) is on, counting from 0. A platform that wraps lines counts the lines as displayed (Win32 `EM_LINEFROMCHAR`); the default counts the line breaks of `GetText`. |
+| `GetPositionFromCharIndex` | `Point? GetPositionFromCharIndex(int index)` | Where the character at `index` is drawn: the top-left of its cell in pixels from the widget's top-left, or `null` when the peer cannot say and the core measures the text itself. |
 | `GetSelection` | `ValueTuple<int, int> GetSelection()` | Returns the current selection as a start/length pair (length 0 = a bare caret). |
 | `GetText` | `string GetText()` | Returns the live text held by the widget, including edits the user has made. |
 | `ReplaceSelection` | `bool ReplaceSelection(string text)` | Replaces the selection with `text` (an empty string deletes it) through the widget's own editing, so its undo buffer records the change and a rich editor keeps the formatting around it — the Win32 `EM_REPLACESEL`. The widget reports the result through `TextChangedByUser` once. The core has already applied casing, length limit and line breaks to `text`. Returns `false` when the widget has no such edit; the core then replaces the whole text itself. |
@@ -12652,6 +13813,7 @@ Implements `IContainerPeer`, `IControlPeer`, `IDisposable`.
 | `SetTopMost` | `void SetTopMost(bool topMost)` | Keeps the window above all normal windows. |
 | `SetTransparencyKey` | `void SetTransparencyKey(Color key)` | The colour that is drawn transparent, click-through included (`TransparencyKey`), or `Empty` for none. Win32 uses a layered window's colour key. |
 | `SetWindowState` | `void SetWindowState(FormWindowState state)` | Minimizes, maximizes or restores the window. Before `Show` the wish is buffered and honored by the initial show; the resulting native state change is reported back through `WindowStateChanged`. |
+| `ShowWithoutActivation` | `void ShowWithoutActivation()` | Shows the window as `Show` does, but leaves the keyboard focus with the window that has it (`Form`'s `ShowWithoutActivation`). |
 | `Show` | `void Show()` | Makes the window visible and ready to receive input. |
 | `Activated` | `event EventHandler Activated` | Raised when the window becomes the active (foreground, key) window. The seam behind `Activated`. |
 | `BoundsChangedByUser` | `event EventHandler<Rectangle> BoundsChangedByUser` | Raised when the native window is moved or resized (by the user or the window manager), carrying the new bounds in this platform's window coordinates. The core adopts them without echoing a `SetBounds` back. |
@@ -13347,6 +14509,7 @@ Implements `IDisposable`, `IImage`.
 | --- | --- | --- |
 | `AnimatedImage` | `AnimatedImage(DecodedImage decoded)` | Wraps a decoded image. |
 | `FrameCount` | `int FrameCount { get; }` | The number of frames. |
+| `FrameIndex` | `int FrameIndex { get; }` | The frame showing now: the one a paint draws, so code that repaints on a change of it stays in step. |
 | `Height` | `int Height { get; }` | The pixel height, shared by every frame. |
 | `IsAnimated` | `bool IsAnimated { get; }` | Whether there is more than one frame. |
 | `LoopCount` | `int LoopCount { get; set; }` | How many times the animation plays before it stops on the last frame: 0 loops forever, 1 plays once (no loop), N plays N times. Defaults to the value the format declared. |
@@ -13452,6 +14615,7 @@ The dash pattern a stroke is drawn with. Dash and gap lengths are multiples of t
 | `Dot` | `2` | Dots one thickness long, one thickness apart. |
 | `DashDot` | `3` | A dash and a dot, repeated. |
 | `DashDotDot` | `4` | A dash and two dots, repeated. |
+| `Custom` | `5` | A pattern of the caller's own, as GDI+'s `DashStyle.Custom`: the caller cuts the stroke into dashes itself (the compatibility package's `Pen.DashPattern`); a surface handed it draws the line solid. |
 
 #### `DecodedImage`
 
@@ -14153,8 +15317,11 @@ The platform-neutral rich-text document: an ordered list of paragraphs of format
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `RichDocument` | `RichDocument()` |  |
+| `Length` | `int Length { get; }` | The number of characters of `ToPlainText`: every paragraph break counts as one. |
 | `Paragraphs` | `List<RichParagraph> Paragraphs { get; }` | The document's paragraphs, in order. An empty document renders as empty text. |
 | `FromPlainText` | `static RichDocument FromPlainText(string text)` | Builds an unformatted document from plain text, splitting paragraphs on line breaks. |
+| `Replace` | `int Replace(int start, int length, RichDocument fragment)` | Replaces the characters `start` to `start` + `length` of `ToPlainText` with `fragment`, as a rich editor pastes: the fragment's first paragraph continues the paragraph the range starts in and its last one runs on into the rest of the paragraph the range ends in, which keeps its own properties. With several paragraphs the first one ends in the fragment's paragraph mark and takes the fragment's first paragraph's properties. Neighbouring runs of the same format merge. |
+| `Slice` | `RichDocument Slice(int start, int length)` | A copy of the characters `start` to `start` + `length` of `ToPlainText`, with their formats and the properties of every paragraph they touch. The range is clamped to the document; an empty range is one empty paragraph. |
 | `ToPlainText` | `string ToPlainText()` | The document's characters without formatting, paragraphs joined by `'\n'`. |
 
 #### `RichParagraph`
@@ -14189,7 +15356,11 @@ Writes and reads the RTF subset NativeForms speaks: character styles (bold/itali
 | Member | Signature | Summary |
 | --- | --- | --- |
 | `HorizontalComponent` | `static ContentAlignment HorizontalComponent(ContentAlignment alignment)` | Collapses an alignment to its horizontal component, expressed on the top row — the shared interpretation of paragraph alignment across the serializer and the peers. |
+| `IsRtf` | `static bool IsRtf(string text)` | Whether `text` opens like an RTF document (`{\rtf`), as a rich editor tells RTF from plain text. |
+| `ParseFragment` | `static RichDocument ParseFragment(string text)` | What a rich editor pastes for `text`: the parsed document when it is RTF (`IsRtf`), otherwise the text itself unformatted; `null` or empty is an empty document. |
 | `Parse` | `static RichDocument Parse(string rtf)` | Parses `rtf` into a document, ignoring everything outside the subset. |
+| `Slice` | `static string Slice(string rtf, int start, int length)` | The characters `start` to `start` + `length` of the document `rtf` as an RTF document of their own (`Slice`). |
+| `Splice` | `static string Splice(string rtf, int start, int length, string fragment, out int inserted)` | The document `rtf` with the characters `start` to `start` + `length` replaced by `fragment` (`ParseFragment`, `Replace`); `inserted` is the number of characters put in. |
 | `Write` | `static string Write(RichDocument document)` | Serializes `document` into an RTF string. |
 
 #### `TextSegment`

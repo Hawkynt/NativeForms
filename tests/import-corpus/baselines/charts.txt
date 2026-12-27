@@ -589,7 +589,7 @@ ChartAppearance/Appearance/ChartAppearance.Designer.cs | title1.ShadowColor | Ma
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartAppearance/Appearance/ChartAppearance.Designer.cs | title1.Text | Mapped | 1
 ChartAppearance/Appearance/ChartAppearance.cs | CS0246 | NeedsAttention | 4
-ChartAppearance/Appearance/ChartAppearance.cs | CS1061 | NeedsAttention | 7
+ChartAppearance/Appearance/ChartAppearance.cs | CS1061 | NeedsAttention | 11
 ChartAppearance/Appearance/ChartAppearance.cs | ChartAppearance | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.cs | Encoding | Adjusted | 1
 ChartAppearance/Appearance/ChartAppearance.cs | System.Windows.Forms | Adjusted | 1
@@ -4060,9 +4060,8 @@ ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.Designer.cs | title1.Visible | Mapped | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.cs | AxisTitle | Adjusted | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.cs | AxisTitle | NeedsAttention | 1
-ChartFeatures/Axis/Axis Title/AxisTitle.cs | CS0103 | NeedsAttention | 1
+ChartFeatures/Axis/Axis Title/AxisTitle.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.cs | CS1061 | NeedsAttention | 5
-ChartFeatures/Axis/Axis Title/AxisTitle.cs | CS1069 | NeedsAttention | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 ChartFeatures/Axis/Axis Title/AxisTitle.cs | System.Windows.Forms.DataVisualization.Charting | Adjusted | 1
@@ -6782,8 +6781,7 @@ ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | this.panel1.Re
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | CS0103 | NeedsAttention | 1
-ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | CS1069 | NeedsAttention | 1
+ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | ControlChange | NeedsAttention | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | StripLineTitle | Adjusted | 1
 ChartFeatures/Axis/Strip Lines Title/StripLineTitle.cs | StripLineTitle | NeedsAttention | 1
@@ -12665,7 +12663,7 @@ ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.Designer.cs | title1.Name | M
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.Designer.cs | title1.Text | Mapped | 1
-ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | CS1061 | NeedsAttention | 24
+ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | CS1061 | NeedsAttention | 23
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | Encoding | Adjusted | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/DataSeries/UsingMarkers/UsingMarkers.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -21254,7 +21252,7 @@ ChartFeatures/Legend/LegendCells/LegendCells.Designer.cs | title1.Name | Mapped 
 ChartFeatures/Legend/LegendCells/LegendCells.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/Legend/LegendCells/LegendCells.cs | AxisX | Adjusted | 2
 ChartFeatures/Legend/LegendCells/LegendCells.cs | AxisY | Adjusted | 5
-ChartFeatures/Legend/LegendCells/LegendCells.cs | CS1061 | NeedsAttention | 24
+ChartFeatures/Legend/LegendCells/LegendCells.cs | CS1061 | NeedsAttention | 23
 ChartFeatures/Legend/LegendCells/LegendCells.cs | LegendCells | Adjusted | 1
 ChartFeatures/Legend/LegendCells/LegendCells.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Legend/LegendCells/LegendCells.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -21402,7 +21400,7 @@ ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.Designer.cs | title1.Sh
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.Designer.cs | title1.Text | Mapped | 1
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | AxisY | Adjusted | 1
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | CS0246 | NeedsAttention | 2
-ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | CS1061 | NeedsAttention | 18
+ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | CS1061 | NeedsAttention | 17
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | LegendCustomItems | Adjusted | 1
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | MarkerStyle.Circle | Adjusted | 1
 ChartFeatures/Legend/LegendCustomItems/LegendCustomItems.cs | MarkerStyle.Cross | Adjusted | 1
@@ -21870,9 +21868,8 @@ ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.ResumeLayou
 ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Legend/LegendFont/LegendFont.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/Legend/LegendFont/LegendFont.cs | CS0103 | NeedsAttention | 1
+ChartFeatures/Legend/LegendFont/LegendFont.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | CS1061 | NeedsAttention | 1
-ChartFeatures/Legend/LegendFont/LegendFont.cs | CS1069 | NeedsAttention | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | ForeColor | Adjusted | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | LegendFont | Adjusted | 1
 ChartFeatures/Legend/LegendFont/LegendFont.cs | LegendFont | NeedsAttention | 1
@@ -22337,7 +22334,7 @@ ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | title2.Sh
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | title2.ShadowOffset | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.Designer.cs | title2.Text | Mapped | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | BorderWidth | Adjusted | 1
-ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | CS1061 | NeedsAttention | 12
+ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | CS1061 | NeedsAttention | 14
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | Enabled | Adjusted | 3
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | LegendInteractive | Adjusted | 1
 ChartFeatures/Legend/LegendInteractive/LegendInteractive.cs | SeriesChartType.Line | Adjusted | 1
@@ -25341,7 +25338,7 @@ ChartFeatures/Serialization/Templates/Templates.Designer.cs | this.panel1.Resume
 ChartFeatures/Serialization/Templates/Templates.Designer.cs | this.panel1.Size | Mapped | 1
 ChartFeatures/Serialization/Templates/Templates.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartFeatures/Serialization/Templates/Templates.Designer.cs | this.panel1.TabIndex | Mapped | 1
-ChartFeatures/Serialization/Templates/Templates.cs | CS1061 | NeedsAttention | 1
+ChartFeatures/Serialization/Templates/Templates.cs | CS1061 | NeedsAttention | 4
 ChartFeatures/Serialization/Templates/Templates.cs | System.Drawing.Printing | Adjusted | 1
 ChartFeatures/Serialization/Templates/Templates.cs | System.Windows.Forms | Adjusted | 1
 ChartFeatures/Serialization/Templates/Templates.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -25636,9 +25633,8 @@ ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.Name | Mapped | 
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.ShadowColor | Mapped | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.ShadowOffset | Mapped | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.Designer.cs | title1.Text | Mapped | 1
-ChartFeatures/Titles/ChartTitle/ChartTitle.cs | CS0103 | NeedsAttention | 1
+ChartFeatures/Titles/ChartTitle/ChartTitle.cs | CS0117 | NeedsAttention | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | CS1061 | NeedsAttention | 4
-ChartFeatures/Titles/ChartTitle/ChartTitle.cs | CS1069 | NeedsAttention | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | ChartTitle | Adjusted | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | ChartTitle | NeedsAttention | 1
 ChartFeatures/Titles/ChartTitle/ChartTitle.cs | System.Windows.Forms | Adjusted | 1
@@ -30810,7 +30806,7 @@ ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | this.panel1.Si
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | this.panel1.SuspendLayout | Mapped | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.Designer.cs | this.panel1.TabIndex | Mapped | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | CS0021 | NeedsAttention | 5
-ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | CS1061 | NeedsAttention | 22
+ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | CS1061 | NeedsAttention | 20
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | FinancialChartType | Adjusted | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/FinancialCharts/Stock/FinancialChartType.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -32503,7 +32499,7 @@ ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | title1.ShadowOffset 
 ChartTypes/PointCharts/Bubble/BubbleChartType.Designer.cs | title1.Text | Mapped | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.cs | BubbleChartType | Adjusted | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.cs | CS0021 | NeedsAttention | 5
-ChartTypes/PointCharts/Bubble/BubbleChartType.cs | CS1061 | NeedsAttention | 5
+ChartTypes/PointCharts/Bubble/BubbleChartType.cs | CS1061 | NeedsAttention | 7
 ChartTypes/PointCharts/Bubble/BubbleChartType.cs | MarkerStyle.None | Adjusted | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.cs | System.Windows.Forms | Adjusted | 1
 ChartTypes/PointCharts/Bubble/BubbleChartType.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
@@ -35668,24 +35664,21 @@ SampleMain/MainForm.Designer.cs | this.webBrowser1.Size | Mapped | 1
 SampleMain/MainForm.Designer.cs | this.webBrowser1.TabIndex | Mapped | 1
 SampleMain/MainForm.cs | CS0029 | NeedsAttention | 2
 SampleMain/MainForm.cs | CS0144 | NeedsAttention | 1
-SampleMain/MainForm.cs | CS1061 | NeedsAttention | 4
 SampleMain/MainForm.cs | ContextMenu | Adjusted | 1
 SampleMain/MainForm.cs | MainForm | Adjusted | 1
 SampleMain/MainForm.cs | System.Windows.Forms | Adjusted | 1
 SampleMain/MainForm.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 SampleMain/MainForm.cs | WndProc | NeedsAttention | 1
-SampleMain/TabPageButton.cs | CS0103 | NeedsAttention | 1
-SampleMain/TabPageButton.cs | CS1061 | NeedsAttention | 3
 SampleMain/TabPageButton.cs | Category | Adjusted | 3
 SampleMain/TabPageButton.cs | DefaultValue | Adjusted | 3
 SampleMain/TabPageButton.cs | Description | Adjusted | 3
+SampleMain/TabPageButton.cs | DrawButton | NeedsAttention | 1
 SampleMain/TabPageButton.cs | DrawHorizontalButtonBack | NeedsAttention | 1
 SampleMain/TabPageButton.cs | Encoding | Adjusted | 1
+SampleMain/TabPageButton.cs | OnPaint | NeedsAttention | 1
 SampleMain/TabPageButton.cs | SetStyle | Adjusted | 4
 SampleMain/TabPageButton.cs | System.Windows.Forms | Adjusted | 1
 SampleMain/TabPageButton.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
-SampleMain/VerticalTabControl.cs | CS1061 | NeedsAttention | 1
-SampleMain/VerticalTabControl.cs | CS1929 | NeedsAttention | 3
 SampleMain/VerticalTabControl.cs | Category | Adjusted | 12
 SampleMain/VerticalTabControl.cs | DefaultValue | Adjusted | 12
 SampleMain/VerticalTabControl.cs | Description | Adjusted | 12
@@ -36102,7 +36095,6 @@ Utilities/SampleMain/MainForm.Designer.cs | this.webBrowser1.Size | Mapped | 1
 Utilities/SampleMain/MainForm.Designer.cs | this.webBrowser1.TabIndex | Mapped | 1
 Utilities/SampleMain/MainForm.cs | CS0029 | NeedsAttention | 2
 Utilities/SampleMain/MainForm.cs | CS0144 | NeedsAttention | 1
-Utilities/SampleMain/MainForm.cs | CS1061 | NeedsAttention | 4
 Utilities/SampleMain/MainForm.cs | CS1501 | NeedsAttention | 1
 Utilities/SampleMain/MainForm.cs | ContextMenu | Adjusted | 1
 Utilities/SampleMain/MainForm.cs | Encoding | Adjusted | 1
@@ -36111,18 +36103,16 @@ Utilities/SampleMain/MainForm.cs | System.Windows.Forms | Adjusted | 1
 Utilities/SampleMain/MainForm.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
 Utilities/SampleMain/MainForm.cs | WndProc | NeedsAttention | 1
 Utilities/SampleMain/SourceCodeToRtf.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
-Utilities/SampleMain/TabPageButton.cs | CS0103 | NeedsAttention | 1
-Utilities/SampleMain/TabPageButton.cs | CS1061 | NeedsAttention | 3
 Utilities/SampleMain/TabPageButton.cs | Category | Adjusted | 3
 Utilities/SampleMain/TabPageButton.cs | DefaultValue | Adjusted | 3
 Utilities/SampleMain/TabPageButton.cs | Description | Adjusted | 3
+Utilities/SampleMain/TabPageButton.cs | DrawButton | NeedsAttention | 1
 Utilities/SampleMain/TabPageButton.cs | DrawHorizontalButtonBack | NeedsAttention | 1
 Utilities/SampleMain/TabPageButton.cs | Encoding | Adjusted | 1
+Utilities/SampleMain/TabPageButton.cs | OnPaint | NeedsAttention | 1
 Utilities/SampleMain/TabPageButton.cs | SetStyle | Adjusted | 4
 Utilities/SampleMain/TabPageButton.cs | System.Windows.Forms | Adjusted | 1
 Utilities/SampleMain/TabPageButton.cs | System.Windows.Forms.DataVisualization | NeedsAttention | 1
-Utilities/SampleMain/VerticalTabControl.cs | CS1061 | NeedsAttention | 1
-Utilities/SampleMain/VerticalTabControl.cs | CS1929 | NeedsAttention | 3
 Utilities/SampleMain/VerticalTabControl.cs | Category | Adjusted | 12
 Utilities/SampleMain/VerticalTabControl.cs | DefaultValue | Adjusted | 12
 Utilities/SampleMain/VerticalTabControl.cs | Description | Adjusted | 12

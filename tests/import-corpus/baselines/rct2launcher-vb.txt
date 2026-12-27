@@ -109,7 +109,7 @@ Forms/Extras.Designer.cs | this.gboOpenRCTnet.SuspendLayout | Mapped | 1
 Forms/Extras.Designer.cs | this.gboOpenRCTnet.TabIndex | Mapped | 1
 Forms/Extras.Designer.cs | this.gboOpenRCTnet.TabStop | Mapped | 1
 Forms/Extras.Designer.cs | this.gboOpenRCTnet.Text | Mapped | 1
-Forms/Extras.cs | CS0103 | NeedsAttention | 27
+Forms/Extras.cs | CS0103 | NeedsAttention | 17
 Forms/Extras.cs | CS0234 | NeedsAttention | 1
 Forms/Extras.cs | FormBorderStyle.Fixed3D | Adjusted | 1
 Forms/Extras.cs | System.Windows.Forms | Adjusted | 1
@@ -1056,7 +1056,7 @@ Forms/Options.Designer.cs | this.tcMain.Size | Mapped | 1
 Forms/Options.Designer.cs | this.tcMain.SuspendLayout | Mapped | 1
 Forms/Options.Designer.cs | this.tcMain.TabIndex | Mapped | 1
 Forms/Options.cs | CS0029 | NeedsAttention | 2
-Forms/Options.cs | CS0103 | NeedsAttention | 28
+Forms/Options.cs | CS0103 | NeedsAttention | 25
 Forms/Options.cs | CS0234 | NeedsAttention | 1
 Forms/Options.cs | CS1061 | NeedsAttention | 6
 Forms/Options.cs | System.Windows.Forms | Adjusted | 1
@@ -1170,7 +1170,7 @@ Launcher.Designer.cs | this.wbSlideshow.TabIndex | Mapped | 1
 Launcher.Designer.cs | this.wbSlideshow.TabStop | Mapped | 1
 Launcher.Designer.cs | this.wbSlideshow.Url | Mapped | 1
 Launcher.Designer.cs | this.wbSlideshow.WebBrowserShortcutsEnabled | Mapped | 1
-Launcher.cs | CS0103 | NeedsAttention | 41
+Launcher.cs | CS0103 | NeedsAttention | 39
 Launcher.cs | CS0234 | NeedsAttention | 1
 Launcher.cs | CS1061 | NeedsAttention | 1
 Launcher.cs | CS1503 | NeedsAttention | 1
@@ -2069,7 +2069,7 @@ OpenRCTdotNet/OpenRCTdotNetConfigure.Designer.cs | this.lblWarning.Location | Ma
 OpenRCTdotNet/OpenRCTdotNetConfigure.Designer.cs | this.lblWarning.Name | Mapped | 1
 OpenRCTdotNet/OpenRCTdotNetConfigure.Designer.cs | this.lblWarning.Size | Mapped | 1
 OpenRCTdotNet/OpenRCTdotNetConfigure.Designer.cs | this.lblWarning.TabIndex | Mapped | 1
-OpenRCTdotNet/OpenRCTdotNetConfigure.cs | CS0103 | NeedsAttention | 13
+OpenRCTdotNet/OpenRCTdotNetConfigure.cs | CS0103 | NeedsAttention | 12
 OpenRCTdotNet/OpenRCTdotNetConfigure.cs | CS0234 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetConfigure.cs | FormBorderStyle.Fixed3D | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetConfigure.cs | System.Windows.Forms | Adjusted | 1

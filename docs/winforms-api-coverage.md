@@ -27,13 +27,13 @@ in its baseline (48 samples counted). A test keeps the statuses from getting wor
 
 | Status | Types | Members | Uses |
 | --- | ---: | ---: | ---: |
-| mapped | 696 | 7,295 | 114,384 |
+| mapped | 697 | 7,461 | 114,419 |
 | rewritten | 4 | 497 | 2,425 |
-| out of scope | 48 | 423 | 112 |
-| missing | 539 | 4,669 | 643 |
-| **all** | 1,287 | 12,884 | 117,564 |
+| out of scope | 48 | 424 | 112 |
+| missing | 538 | 4,495 | 605 |
+| **all** | 1,287 | 12,877 | 117,561 |
 
-The mapped uses include 154 of members missing on their declaring type's counterpart, used through a derived type whose counterpart has them (`Control.ClientSize` on a `UserControl`).
+The mapped uses include 153 of members missing on their declaring type's counterpart, used through a derived type whose counterpart has them (`Control.ClientSize` on a `UserControl`).
 
 The rewritten uses include 18 of properties that are not mapped, read to call a method a mapping row rewrites (`ToolBar.Buttons.Add`).
 
@@ -77,7 +77,6 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `FlatButtonAppearance.BorderColor` | 5 | 2 | Remaining controls and types (#771) |  |
 | `FlatButtonAppearance.MouseOverBackColor` | 5 | 2 | Remaining controls and types (#771) |  |
 | `KeyPressEventArgs.KeyChar (set)` | 5 | 1 | Application, input and system services (#769) | an assignment: NativeForms has no setter |
-| `ToolStripRenderer.OnRenderMenuItemBackground(ToolStripItemRenderEventArgs)` | 5 | 3 | ToolStrip, menus and their renderers (#761) |  |
 | `Image.RotateFlip(RotateFlipType)` | 4 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 | `Imaging.ImageFormat.Bmp` | 4 | 2 | GDI+ drawing, imaging and fonts (#768) |  |
 | `Imaging.ImageLockMode.ReadOnly` | 4 | 1 | GDI+ drawing, imaging and fonts (#768) |  |
@@ -89,10 +88,11 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | `KeysConverter..ctor()` | 4 | 1 | Application, input and system services (#769) |  |
 | `LinkClickedEventArgs.LinkStart` | 4 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
 | `RichTextBox.SaveFile(string, RichTextBoxStreamType)` | 4 | 1 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) (#766) |  |
-| `ToolStripRenderer.Initialize(ToolStrip)` | 4 | 2 | ToolStrip, menus and their renderers (#761) |  |
-| `ToolStripRenderer.InitializeItem(ToolStripItem)` | 4 | 1 | ToolStrip, menus and their renderers (#761) |  |
 | `VisualStyles.VisualStyleElement.CreateElement(string, int, int)` | 4 | 1 | Visual styles and control renderers (#763) |  |
 | `VisualStyles.VisualStyleRenderer..ctor(VisualStyleElement)` | 4 | 1 | Visual styles and control renderers (#763) |  |
+| `Drawing2D.LinearGradientBrush.Blend` | 3 | 2 | GDI+ drawing, imaging and fonts (#768) | Only two-colour linear blends. |
+| `Drawing2D.Matrix..ctor(Rectangle, params Point[])` | 3 | 1 | GDI+ drawing, imaging and fonts (#768) | `WinForms.Drawing.Matrix` has no such member |
+| `Image.Save(string, ImageFormat)` | 3 | 1 | GDI+ drawing, imaging and fonts (#768) | `Drawing.IImage` has no such member |
 
 ## Missing groups
 
@@ -102,18 +102,17 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | Drag and drop and the clipboard | #764 | 13 | 96 | 94 |
 | Application, input and system services | #769 | 36 | 245 | 88 |
 | Text editing (TextBoxBase, RichTextBox, MaskedTextBox, IME) | #766 | 13 | 82 | 67 |
-| ToolStrip, menus and their renderers | #761 | 29 | 223 | 47 |
 | Visual styles and control renderers | #763 | 239 | 902 | 45 |
 | Control, form and layout members | #770 | 27 | 235 | 32 |
 | Remaining controls and types | #771 | 83 | 333 | 26 |
 | WebBrowser and the HTML document | #544 | 17 | 234 | 20 |
+| ToolStrip, menus and their renderers | #761 | 22 | 103 | 11 |
 | Accessibility objects | #269 | 21 | 146 | 7 |
 | Removed .NET Framework controls (Menu, DataGrid, StatusBar, ToolBar) | #762 | 42 | 418 | 7 |
 | Printing | #767 | 21 | 202 | 6 |
-| DataGridView | #715 | 56 | 328 | 4 |
+| DataGridView | #715 | 56 | 271 | 4 |
 | Data binding | #716 | 11 | 67 | 3 |
-| Lists, trees and image lists | #765 | 2 | 9 | 2 |
-| ToolStripContainer and its panels | #349 | 9 | 73 | 0 |
+| ToolStripContainer and its panels | #349 | 11 | 85 | 0 |
 
 ## Out of scope
 
@@ -123,7 +122,7 @@ Up to 50 missing members (or types), the ones the corpus uses most first.
 | ActiveX hosting through COM, Windows only; NativeForms hosts no ActiveX controls | 11 | 110 | 2 |
 | Win32 GDI handles (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH); each backend owns its native objects | 0 | 34 | 20 |
 | hidden from code in WinForms (`[EditorBrowsable(Never)]`): an inherited member re-declared only to retire it on strips, drop-downs and items, where it does not apply | 0 | 25 | 0 |
-| a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them | 0 | 18 | 0 |
+| a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them | 0 | 19 | 0 |
 | Win32 interop structures for P/Invoke | 2 | 15 | 0 |
 | Win32 window class and style bits; each backend creates its own native widgets | 1 | 14 | 16 |
 | Win32 window subclassing; a NativeForms control has no window procedure of its own to replace | 1 | 13 | 16 |
@@ -2829,12 +2828,11 @@ Mapped (7): every member; used: `AllCells` (1)
 
 missing: no `DataGridViewBand` in NativeForms; missing ones: DataGridView (#715)
 
-Missing (10):
+Missing (6):
 
-- `Clone()`, `DefaultHeaderCellType`, `Displayed`, `Dispose()`, `Dispose(bool)`, `HasDefaultCellStyle`, `HeaderCellCore`, `IsRow`
-- `InheritedStyle`, `Selected`: NativeForms has it only on `DataGridViewRow`
+- `Clone()`, `DefaultHeaderCellType`, `Dispose()`, `Dispose(bool)`, `HeaderCellCore`, `IsRow`
 
-Mapped (8): `ContextMenuStrip`, `DefaultCellStyle` (3), `Frozen`, `Index` (7), `ReadOnly` (2), `Resizable` (1), `Tag`, `Visible` (3)
+Mapped (12): `ContextMenuStrip`, `DefaultCellStyle` (3), `Displayed`, `Frozen`, `HasDefaultCellStyle`, `Index` (7), `InheritedStyle`, `ReadOnly` (2), `Resizable` (1), `Selected` (1), `Tag`, `Visible` (3)
 
 #### `DataGridViewBindingCompleteEventArgs`
 
@@ -2881,12 +2879,16 @@ Mapped (2): `Text` (1), `UseColumnTextForButtonValue` (1)
 
 mapped: → `DataGridViewCell`; missing ones: DataGridView (#715)
 
-Missing (83):
+Missing (63):
 
-- `.ctor()`, `AccessibilityObject`, `AdjustCellBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool)`, `BorderWidths(DataGridViewAdvancedBorderStyle)`, `ClickUnsharesRow(DataGridViewCellEventArgs)`, `Clone()`, `ContentBounds`, `ContentClickUnsharesRow(DataGridViewCellEventArgs)`, `ContentDoubleClickUnsharesRow(DataGridViewCellEventArgs)`, `CreateAccessibilityInstance()`, `DefaultNewRowValue`, `DetachEditingControl()`, `Displayed`, `Dispose()`, `Dispose(bool)`, `DoubleClickUnsharesRow(DataGridViewCellEventArgs)`, `EditedFormattedValue`, `EnterUnsharesRow(int, bool)`, `ErrorIconBounds`, `FormattedValueType`, `Frozen`, `GetClipboardContent(int, bool, bool, bool, bool, string)`, `GetContentBounds(Graphics, DataGridViewCellStyle, int)`, `GetContentBounds(int)`, `GetEditedFormattedValue(int, DataGridViewDataErrorContexts)`, `GetErrorIconBounds(Graphics, DataGridViewCellStyle, int)`, `GetErrorText(int)`, `GetFormattedValue(object, int, ref DataGridViewCellStyle, TypeConverter, TypeConverter, DataGridViewDataErrorContexts)`, `GetInheritedContextMenuStrip(int)`, `GetInheritedState(int)`, `GetInheritedStyle(DataGridViewCellStyle, int, bool)`, `GetPreferredSize(Graphics, DataGridViewCellStyle, int, Size)`, `GetSize(int)`, `GetValue(int)`, `HasStyle`, `InheritedState`, `InitializeEditingControl(int, object, DataGridViewCellStyle)` (2), `KeyDownUnsharesRow(KeyEventArgs, int)`, `KeyEntersEditMode(KeyEventArgs)`, `KeyPressUnsharesRow(KeyPressEventArgs, int)`, `KeyUpUnsharesRow(KeyEventArgs, int)`, `LeaveUnsharesRow(int, bool)`, `MeasureTextHeight(Graphics, string, Font, int, TextFormatFlags)`, `MeasureTextHeight(Graphics, string, Font, int, TextFormatFlags, out bool)`, `MeasureTextPreferredSize(Graphics, string, Font, float, TextFormatFlags)`, `MeasureTextSize(Graphics, string, Font, TextFormatFlags)`, `MeasureTextWidth(Graphics, string, Font, int, TextFormatFlags)`, `MouseClickUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseDoubleClickUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseDownUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseEnterUnsharesRow(int)`, `MouseLeaveUnsharesRow(int)`, `MouseMoveUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseUpUnsharesRow(DataGridViewCellMouseEventArgs)`, `OnClick(DataGridViewCellEventArgs)`, `OnContentClick(DataGridViewCellEventArgs)`, `OnContentDoubleClick(DataGridViewCellEventArgs)`, `OnDoubleClick(DataGridViewCellEventArgs)`, `OnEnter(int, bool)`, `OnKeyDown(KeyEventArgs, int)`, `OnKeyPress(KeyPressEventArgs, int)`, `OnKeyUp(KeyEventArgs, int)`, `OnLeave(int, bool)`, `OnMouseClick(DataGridViewCellMouseEventArgs)`, `OnMouseDoubleClick(DataGridViewCellMouseEventArgs)`, `OnMouseDown(DataGridViewCellMouseEventArgs)`, `OnMouseEnter(int)`, `OnMouseLeave(int)`, `OnMouseMove(DataGridViewCellMouseEventArgs)`, `OnMouseUp(DataGridViewCellMouseEventArgs)`, `Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, object, object, string, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle, DataGridViewPaintParts)`, `PaintBorder(Graphics, Rectangle, Rectangle, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle)`, `PaintErrorIcon(Graphics, Rectangle, Rectangle, string)`, `ParseFormattedValue(object, DataGridViewCellStyle, TypeConverter, TypeConverter)`, `PositionEditingControl(bool, bool, Rectangle, Rectangle, DataGridViewCellStyle, bool, bool, bool, bool)`, `PositionEditingPanel(Rectangle, Rectangle, DataGridViewCellStyle, bool, bool, bool, bool)`, `PreferredSize`, `Resizable`, `SetValue(int, object)`, `Size`, `ValueType`, `Visible`
-- `Selected (set)`: an assignment: NativeForms has no setter
+- `.ctor()`, `AccessibilityObject`, `AdjustCellBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool)`, `BorderWidths(DataGridViewAdvancedBorderStyle)`, `ClickUnsharesRow(DataGridViewCellEventArgs)`, `Clone()`, `ContentClickUnsharesRow(DataGridViewCellEventArgs)`, `ContentDoubleClickUnsharesRow(DataGridViewCellEventArgs)`, `CreateAccessibilityInstance()`, `DetachEditingControl()`, `Dispose()`, `Dispose(bool)`, `DoubleClickUnsharesRow(DataGridViewCellEventArgs)`, `EnterUnsharesRow(int, bool)`, `GetClipboardContent(int, bool, bool, bool, bool, string)`, `GetErrorIconBounds(Graphics, DataGridViewCellStyle, int)`, `GetErrorText(int)`, `GetFormattedValue(object, int, ref DataGridViewCellStyle, TypeConverter, TypeConverter, DataGridViewDataErrorContexts)`, `GetPreferredSize(Graphics, DataGridViewCellStyle, int, Size)`, `GetSize(int)`, `GetValue(int)`, `InitializeEditingControl(int, object, DataGridViewCellStyle)` (2), `KeyDownUnsharesRow(KeyEventArgs, int)`, `KeyEntersEditMode(KeyEventArgs)`, `KeyPressUnsharesRow(KeyPressEventArgs, int)`, `KeyUpUnsharesRow(KeyEventArgs, int)`, `LeaveUnsharesRow(int, bool)`, `MeasureTextHeight(Graphics, string, Font, int, TextFormatFlags)`, `MeasureTextHeight(Graphics, string, Font, int, TextFormatFlags, out bool)`, `MeasureTextPreferredSize(Graphics, string, Font, float, TextFormatFlags)`, `MeasureTextSize(Graphics, string, Font, TextFormatFlags)`, `MeasureTextWidth(Graphics, string, Font, int, TextFormatFlags)`, `MouseClickUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseDoubleClickUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseDownUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseEnterUnsharesRow(int)`, `MouseLeaveUnsharesRow(int)`, `MouseMoveUnsharesRow(DataGridViewCellMouseEventArgs)`, `MouseUpUnsharesRow(DataGridViewCellMouseEventArgs)`, `OnClick(DataGridViewCellEventArgs)`, `OnContentClick(DataGridViewCellEventArgs)`, `OnContentDoubleClick(DataGridViewCellEventArgs)`, `OnDoubleClick(DataGridViewCellEventArgs)`, `OnEnter(int, bool)`, `OnKeyDown(KeyEventArgs, int)`, `OnKeyPress(KeyPressEventArgs, int)`, `OnKeyUp(KeyEventArgs, int)`, `OnLeave(int, bool)`, `OnMouseClick(DataGridViewCellMouseEventArgs)`, `OnMouseDoubleClick(DataGridViewCellMouseEventArgs)`, `OnMouseDown(DataGridViewCellMouseEventArgs)`, `OnMouseEnter(int)`, `OnMouseLeave(int)`, `OnMouseMove(DataGridViewCellMouseEventArgs)`, `OnMouseUp(DataGridViewCellMouseEventArgs)`, `Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, object, object, string, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle, DataGridViewPaintParts)`, `PaintBorder(Graphics, Rectangle, Rectangle, DataGridViewCellStyle, DataGridViewAdvancedBorderStyle)`, `PaintErrorIcon(Graphics, Rectangle, Rectangle, string)`, `ParseFormattedValue(object, DataGridViewCellStyle, TypeConverter, TypeConverter)`, `PositionEditingControl(bool, bool, Rectangle, Rectangle, DataGridViewCellStyle, bool, bool, bool, bool)`, `PositionEditingPanel(Rectangle, Rectangle, DataGridViewCellStyle, bool, bool, bool, bool)`, `SetValue(int, object)`
+- `GetContentBounds(Graphics, DataGridViewCellStyle, int)`: NativeForms has it with other parameters or not overridable
 
-Mapped (16): `ColumnIndex` (4), `ContextMenuStrip`, `EditType` (1), `ErrorText`, `FormattedValue`, `InheritedStyle`, `IsInEditMode`, `OwningColumn` (1), `OwningRow`, `ReadOnly` (2), `RowIndex` (2), `Selected`, `Style` (5), `Tag`, `ToolTipText`, `Value` (31)
+Out of scope (1):
+
+- `ValueType (set)`: a grid cell's kind settings are its column's, which all its cells share: a NativeForms cell is a view that reads them from its `DataGridViewColumn`, where code sets them
+
+Mapped (35): `ColumnIndex` (4), `ContentBounds`, `ContextMenuStrip`, `DefaultNewRowValue`, `Displayed`, `EditType` (1), `EditedFormattedValue`, `ErrorIconBounds`, `ErrorText`, `FormattedValue`, `FormattedValueType`, `Frozen`, `GetContentBounds(int)`, `GetEditedFormattedValue(int, DataGridViewDataErrorContexts)`, `GetInheritedContextMenuStrip(int)`, `GetInheritedState(int)`, `GetInheritedStyle(DataGridViewCellStyle, int, bool)`, `HasStyle`, `InheritedState`, `InheritedStyle`, `IsInEditMode`, `OwningColumn` (1), `OwningRow`, `PreferredSize`, `ReadOnly` (2), `Resizable`, `RowIndex` (2), `Selected`, `Size`, `Style` (5), `Tag`, `ToolTipText`, `Value` (31), `ValueType`, `Visible`
 
 #### `DataGridViewCell.DataGridViewCellAccessibleObject`
 
@@ -3134,9 +3136,9 @@ Mapped (4): every member
 
 mapped: → `DataGridViewColumn`; missing ones: DataGridView (#715)
 
-Missing (6):
+Missing (2):
 
-- `CellType`, `Disposed`, `GetPreferredWidth(DataGridViewAutoSizeColumnMode, bool)`, `InheritedAutoSizeMode`, `IsDataBound`, `Site`
+- `Disposed`, `Site`
 
 Rewritten (3):
 
@@ -3144,21 +3146,21 @@ Rewritten (3):
 - `CellTemplate` (8): dropped: The grid keeps no cell objects: the column's Kind, which the column type gives, and its selectors stand for the template.
 - `.ctor()`: in `InitializeComponent`: a `DataGridViewColumn` of `Kind` Text
 
-Mapped (13): `.ctor(DataGridViewCell)` (1), `AutoSizeMode` (2), `DataPropertyName` (3), `DisplayIndex`, `FillWeight`, `HeaderCell` (6), `HeaderText` (37), `MinimumWidth` (1), `Name` (29), `SortMode`, `ToolTipText`, `ValueType` (1), `Width` (20)
+Mapped (17): `.ctor(DataGridViewCell)` (1), `AutoSizeMode` (2), `CellType`, `DataPropertyName` (3), `DisplayIndex`, `FillWeight`, `GetPreferredWidth(DataGridViewAutoSizeColumnMode, bool)`, `HeaderCell` (6), `HeaderText` (37), `InheritedAutoSizeMode`, `IsDataBound`, `MinimumWidth` (1), `Name` (29), `SortMode`, `ToolTipText`, `ValueType` (1), `Width` (20)
 
 #### `DataGridViewColumnCollection`
 
 mapped: → `DataGridViewColumnCollection`; missing ones: DataGridView (#715)
 
-Missing (10):
+Missing (2):
 
-- `.ctor(DataGridView)`, `DataGridView`, `GetColumnCount(DataGridViewElementStates)`, `GetColumnsWidth(DataGridViewElementStates)`, `GetFirstColumn(DataGridViewElementStates)`, `GetFirstColumn(DataGridViewElementStates, DataGridViewElementStates)`, `GetLastColumn(DataGridViewElementStates, DataGridViewElementStates)`, `GetNextColumn(DataGridViewColumn, DataGridViewElementStates, DataGridViewElementStates)`, `GetPreviousColumn(DataGridViewColumn, DataGridViewElementStates, DataGridViewElementStates)`, `OnCollectionChanged(CollectionChangeEventArgs)`
+- `.ctor(DataGridView)`, `OnCollectionChanged(CollectionChangeEventArgs)`
 
 Rewritten (1):
 
 - `CollectionChanged`: dropped: ColumnAdded and ColumnRemoved report the same changes on the grid.
 
-Mapped (14): `Add(DataGridViewColumn)` (9), `Add(string, string)` (7), `AddRange(params DataGridViewColumn[])` (5), `Clear()`, `Contains(DataGridViewColumn)`, `Contains(string)`, `CopyTo(DataGridViewColumn[], int)`, `IndexOf(DataGridViewColumn)`, `Insert(int, DataGridViewColumn)`, `Remove(DataGridViewColumn)`, `Remove(string)`, `RemoveAt(int)`, `this[int]` (11), `this[string]` (4)
+Mapped (22): `Add(DataGridViewColumn)` (9), `Add(string, string)` (7), `AddRange(params DataGridViewColumn[])` (5), `Clear()`, `Contains(DataGridViewColumn)`, `Contains(string)`, `CopyTo(DataGridViewColumn[], int)`, `DataGridView`, `GetColumnCount(DataGridViewElementStates)`, `GetColumnsWidth(DataGridViewElementStates)`, `GetFirstColumn(DataGridViewElementStates)`, `GetFirstColumn(DataGridViewElementStates, DataGridViewElementStates)`, `GetLastColumn(DataGridViewElementStates, DataGridViewElementStates)`, `GetNextColumn(DataGridViewColumn, DataGridViewElementStates, DataGridViewElementStates)`, `GetPreviousColumn(DataGridViewColumn, DataGridViewElementStates, DataGridViewElementStates)`, `IndexOf(DataGridViewColumn)`, `Insert(int, DataGridViewColumn)`, `Remove(DataGridViewColumn)`, `Remove(string)`, `RemoveAt(int)`, `this[int]` (11), `this[string]` (4)
 
 #### `DataGridViewColumnDesignTimeVisibleAttribute`
 
@@ -3325,7 +3327,8 @@ missing: no `DataGridViewElement` in NativeForms; missing ones: DataGridView (#7
 
 Missing (9):
 
-- `OnDataGridViewChanged()`, `RaiseCellClick(DataGridViewCellEventArgs)`, `RaiseCellContentClick(DataGridViewCellEventArgs)`, `RaiseCellContentDoubleClick(DataGridViewCellEventArgs)`, `RaiseCellValueChanged(DataGridViewCellEventArgs)`, `RaiseDataError(DataGridViewDataErrorEventArgs)`, `RaiseMouseWheel(MouseEventArgs)`, `State`
+- `OnDataGridViewChanged()`, `RaiseCellClick(DataGridViewCellEventArgs)`, `RaiseCellContentClick(DataGridViewCellEventArgs)`, `RaiseCellContentDoubleClick(DataGridViewCellEventArgs)`, `RaiseCellValueChanged(DataGridViewCellEventArgs)`, `RaiseDataError(DataGridViewDataErrorEventArgs)`, `RaiseMouseWheel(MouseEventArgs)`
+- `State`: NativeForms has it only on `DataGridViewButtonCell`, `DataGridViewCell`, `DataGridViewCheckBoxCell`, `DataGridViewColumn` and 5 more
 - `.ctor()`: NativeForms has it only on `DataGridViewColumnHeaderCell`, `DataGridViewRowHeaderCell`
 
 Mapped (1): `DataGridView` (21)
@@ -3438,15 +3441,15 @@ Mapped (9): every member
 
 mapped: → `DataGridViewRow`; missing ones: DataGridView (#715)
 
-Missing (16):
+Missing (11):
 
-- `.ctor()` (1), `AccessibilityObject`, `AdjustRowHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool)`, `CreateAccessibilityInstance()`, `CreateCells(DataGridView)`, `CreateCells(DataGridView, params object[])`, `CreateCellsInstance()`, `DrawFocus(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, DataGridViewCellStyle, bool)`, `GetContextMenuStrip(int)`, `GetErrorText(int)`, `GetPreferredHeight(int, DataGridViewAutoSizeRowMode, bool)`, `GetState(int)`, `Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool)`, `PaintCells(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`, `PaintHeader(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`, `SetValues(params object[])`
+- `.ctor()` (1), `AccessibilityObject`, `AdjustRowHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool)`, `CreateAccessibilityInstance()`, `CreateCells(DataGridView)`, `CreateCells(DataGridView, params object[])`, `CreateCellsInstance()`, `DrawFocus(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, DataGridViewCellStyle, bool)`, `Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool)`, `PaintCells(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`, `PaintHeader(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts)`
 
 Rewritten (1):
 
 - `DividerHeight`: dropped: Rows have no divider of their own; the grid lines separate them.
 
-Mapped (7): `Cells` (24), `DataBoundItem`, `ErrorText`, `HeaderCell` (5), `Height` (3), `IsNewRow`, `MinimumHeight`
+Mapped (12): `Cells` (24), `DataBoundItem`, `ErrorText`, `GetContextMenuStrip(int)`, `GetErrorText(int)`, `GetPreferredHeight(int, DataGridViewAutoSizeRowMode, bool)`, `GetState(int)`, `HeaderCell` (5), `Height` (3), `IsNewRow`, `MinimumHeight`, `SetValues(params object[])`
 
 #### `DataGridViewRow.DataGridViewRowAccessibleObject`
 
@@ -3468,15 +3471,15 @@ mapped: → `System.EventHandler<DataGridViewRowCancelEventArgs>`
 
 mapped: → `DataGridViewRowCollection`; missing ones: DataGridView (#715)
 
-Missing (21):
+Missing (5):
 
-- `.ctor(DataGridView)`, `AddCopies(int, int)`, `AddCopy(int)`, `AddRange(params DataGridViewRow[])`, `CopyTo(DataGridViewRow[], int)`, `DataGridView`, `GetFirstRow(DataGridViewElementStates)`, `GetFirstRow(DataGridViewElementStates, DataGridViewElementStates)`, `GetLastRow(DataGridViewElementStates)`, `GetNextRow(int, DataGridViewElementStates)`, `GetNextRow(int, DataGridViewElementStates, DataGridViewElementStates)`, `GetPreviousRow(int, DataGridViewElementStates)`, `GetPreviousRow(int, DataGridViewElementStates, DataGridViewElementStates)`, `GetRowCount(DataGridViewElementStates)`, `GetRowState(int)`, `GetRowsHeight(DataGridViewElementStates)`, `InsertCopies(int, int, int)`, `InsertCopy(int, int)`, `InsertRange(int, params DataGridViewRow[])`, `List`, `OnCollectionChanged(CollectionChangeEventArgs)`
+- `.ctor(DataGridView)`, `AddRange(params DataGridViewRow[])`, `InsertRange(int, params DataGridViewRow[])`, `List`, `OnCollectionChanged(CollectionChangeEventArgs)`
 
 Rewritten (1):
 
 - `CollectionChanged`: dropped: RowsAdded and RowsRemoved report the same changes on the grid.
 
-Mapped (15): `Add()` (1), `Add(DataGridViewRow)` (1), `Add(int)` (1), `Add(params object[])` (3), `Clear()`, `Contains(DataGridViewRow)`, `Count` (9), `IndexOf(DataGridViewRow)`, `Insert(int, DataGridViewRow)`, `Insert(int, int)`, `Insert(int, params object[])`, `Remove(DataGridViewRow)`, `RemoveAt(int)` (1), `SharedRow(int)` (5), `this[int]` (24)
+Mapped (31): `Add()` (1), `Add(DataGridViewRow)` (1), `Add(int)` (1), `Add(params object[])` (3), `AddCopies(int, int)`, `AddCopy(int)`, `Clear()`, `Contains(DataGridViewRow)`, `CopyTo(DataGridViewRow[], int)`, `Count` (9), `DataGridView`, `GetFirstRow(DataGridViewElementStates)`, `GetFirstRow(DataGridViewElementStates, DataGridViewElementStates)`, `GetLastRow(DataGridViewElementStates)`, `GetNextRow(int, DataGridViewElementStates)`, `GetNextRow(int, DataGridViewElementStates, DataGridViewElementStates)`, `GetPreviousRow(int, DataGridViewElementStates)`, `GetPreviousRow(int, DataGridViewElementStates, DataGridViewElementStates)`, `GetRowCount(DataGridViewElementStates)`, `GetRowState(int)`, `GetRowsHeight(DataGridViewElementStates)`, `IndexOf(DataGridViewRow)`, `Insert(int, DataGridViewRow)`, `Insert(int, int)`, `Insert(int, params object[])`, `InsertCopies(int, int, int)`, `InsertCopy(int, int)`, `Remove(DataGridViewRow)`, `RemoveAt(int)` (1), `SharedRow(int)` (5), `this[int]` (24)
 
 #### `DataGridViewRowContextMenuStripNeededEventArgs`
 
@@ -4944,12 +4947,7 @@ mapped: → `System.EventHandler<ListControlConvertEventArgs>`
 
 #### `ListView` (18)
 
-mapped: → `ListView`; missing ones: Lists, trees and image lists (#765)
-
-Missing (4):
-
-- `InsertionMark` (1), `ListViewItemSorter`, `RedrawItems(int, int, bool)`
-- `ArrangeIcons(ListViewAlignment)`: NativeForms has it with other parameters
+mapped: → `ListView`
 
 Out of scope (2):
 
@@ -4960,7 +4958,7 @@ Rewritten (2):
 - `OnRetrieveVirtualItem(RetrieveVirtualItemEventArgs)`: an override runs from the `RetrieveVirtualItem` event
 - `UseCompatibleStateImageBehavior` (6): dropped: NativeForms has one state image behaviour, WinForms' with this off (what its designer writes): StateImageList images sit before the icon, and with CheckBoxes on images 0 and 1 stand for the check box.
 
-Mapped (108): `.ctor()` (6), `Activation`, `AfterLabelEdit`, `Alignment`, `AllowColumnReorder` (3), `ArrangeIcons()`, `AutoArrange` (1), `AutoResizeColumn(int, ColumnHeaderAutoResizeStyle)`, `AutoResizeColumns(ColumnHeaderAutoResizeStyle)` (2), `BackgroundImageLayoutChanged`, `BackgroundImageTiled`, `BeforeLabelEdit`, `BeginUpdate()` (1), `BorderStyle` (2), `CacheVirtualItems`, `CheckBoxes` (4), `CheckedIndices`, `CheckedItems`, `Clear()` (1), `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `Columns` (16), `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `EndUpdate()` (1), `EnsureVisible(int)` (1), `FindItemWithText(string)`, `FindItemWithText(string, bool, int)`, `FindItemWithText(string, bool, int, bool)`, `FindNearestItem(SearchDirectionHint, Point)`, `FindNearestItem(SearchDirectionHint, int, int)`, `FocusedItem` (1), `FullRowSelect` (6), `GetItemAt(int, int)` (1), `GetItemRect(int)`, `GetItemRect(int, ItemBoundsPortion)`, `GridLines` (4), `GroupCollapsedStateChanged` (1), `GroupImageList`, `GroupTaskLinkClick` (1), `Groups` (6), `HeaderStyle` (3), `HideSelection` (4), `HitTest(Point)`, `HitTest(int, int)`, `HotTracking`, `HoverSelection`, `ItemActivate` (1), `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `Items` (20), `LabelEdit` (3), `LabelWrap`, `LargeImageList` (5), `MultiSelect` (2), `OnAfterLabelEdit(LabelEditEventArgs)`, `OnBeforeLabelEdit(LabelEditEventArgs)`, `OnCacheVirtualItems(CacheVirtualItemsEventArgs)`, `OnColumnClick(ColumnClickEventArgs)`, `OnColumnReordered(ColumnReorderedEventArgs)`, `OnColumnWidthChanged(ColumnWidthChangedEventArgs)`, `OnColumnWidthChanging(ColumnWidthChangingEventArgs)`, `OnDrawColumnHeader(DrawListViewColumnHeaderEventArgs)` (1), `OnDrawItem(DrawListViewItemEventArgs)` (1), `OnDrawSubItem(DrawListViewSubItemEventArgs)`, `OnGroupCollapsedStateChanged(ListViewGroupEventArgs)`, `OnGroupTaskLinkClick(ListViewGroupEventArgs)`, `OnItemActivate(EventArgs)`, `OnItemCheck(ItemCheckEventArgs)`, `OnItemChecked(ItemCheckedEventArgs)` (1), `OnItemDrag(ItemDragEventArgs)`, `OnItemMouseHover(ListViewItemMouseHoverEventArgs)`, `OnItemSelectionChanged(ListViewItemSelectionChangedEventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)`, `OnSearchForVirtualItem(SearchForVirtualItemEventArgs)`, `OnSelectedIndexChanged(EventArgs)`, `OnVirtualItemsSelectionRangeChanged(ListViewVirtualItemsSelectionRangeChangedEventArgs)`, `OwnerDraw` (2), `Padding`, `PaddingChanged`, `Paint`, `RetrieveVirtualItem` (3), `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SearchForVirtualItem`, `SelectedIndexChanged` (2), `SelectedIndices` (4), `SelectedItems` (7), `ShowGroups`, `ShowItemToolTips`, `SmallImageList` (3), `Sort()`, `Sorting` (2), `StateImageList`, `TextChanged`, `TileSize` (2), `TopItem`, `View` (8), `VirtualItemsSelectionRangeChanged`, `VirtualListSize` (3), `VirtualMode` (3)
+Mapped (112): `.ctor()` (6), `Activation`, `AfterLabelEdit`, `Alignment`, `AllowColumnReorder` (3), `ArrangeIcons()`, `ArrangeIcons(ListViewAlignment)`, `AutoArrange` (1), `AutoResizeColumn(int, ColumnHeaderAutoResizeStyle)`, `AutoResizeColumns(ColumnHeaderAutoResizeStyle)` (2), `BackgroundImageLayoutChanged`, `BackgroundImageTiled`, `BeforeLabelEdit`, `BeginUpdate()` (1), `BorderStyle` (2), `CacheVirtualItems`, `CheckBoxes` (4), `CheckedIndices`, `CheckedItems`, `Clear()` (1), `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `Columns` (16), `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `EndUpdate()` (1), `EnsureVisible(int)` (1), `FindItemWithText(string)`, `FindItemWithText(string, bool, int)`, `FindItemWithText(string, bool, int, bool)`, `FindNearestItem(SearchDirectionHint, Point)`, `FindNearestItem(SearchDirectionHint, int, int)`, `FocusedItem` (1), `FullRowSelect` (6), `GetItemAt(int, int)` (1), `GetItemRect(int)`, `GetItemRect(int, ItemBoundsPortion)`, `GridLines` (4), `GroupCollapsedStateChanged` (1), `GroupImageList`, `GroupTaskLinkClick` (1), `Groups` (6), `HeaderStyle` (3), `HideSelection` (4), `HitTest(Point)`, `HitTest(int, int)`, `HotTracking`, `HoverSelection`, `InsertionMark` (1), `ItemActivate` (1), `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `Items` (20), `LabelEdit` (3), `LabelWrap`, `LargeImageList` (5), `ListViewItemSorter`, `MultiSelect` (2), `OnAfterLabelEdit(LabelEditEventArgs)`, `OnBeforeLabelEdit(LabelEditEventArgs)`, `OnCacheVirtualItems(CacheVirtualItemsEventArgs)`, `OnColumnClick(ColumnClickEventArgs)`, `OnColumnReordered(ColumnReorderedEventArgs)`, `OnColumnWidthChanged(ColumnWidthChangedEventArgs)`, `OnColumnWidthChanging(ColumnWidthChangingEventArgs)`, `OnDrawColumnHeader(DrawListViewColumnHeaderEventArgs)` (1), `OnDrawItem(DrawListViewItemEventArgs)` (1), `OnDrawSubItem(DrawListViewSubItemEventArgs)`, `OnGroupCollapsedStateChanged(ListViewGroupEventArgs)`, `OnGroupTaskLinkClick(ListViewGroupEventArgs)`, `OnItemActivate(EventArgs)`, `OnItemCheck(ItemCheckEventArgs)`, `OnItemChecked(ItemCheckedEventArgs)` (1), `OnItemDrag(ItemDragEventArgs)`, `OnItemMouseHover(ListViewItemMouseHoverEventArgs)`, `OnItemSelectionChanged(ListViewItemSelectionChangedEventArgs)`, `OnRightToLeftLayoutChanged(EventArgs)`, `OnSearchForVirtualItem(SearchForVirtualItemEventArgs)`, `OnSelectedIndexChanged(EventArgs)`, `OnVirtualItemsSelectionRangeChanged(ListViewVirtualItemsSelectionRangeChangedEventArgs)`, `OwnerDraw` (2), `Padding`, `PaddingChanged`, `Paint`, `RedrawItems(int, int, bool)`, `RetrieveVirtualItem` (3), `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SearchForVirtualItem`, `SelectedIndexChanged` (2), `SelectedIndices` (4), `SelectedItems` (7), `ShowGroups`, `ShowItemToolTips`, `SmallImageList` (3), `Sort()`, `Sorting` (2), `StateImageList`, `TextChanged`, `TileSize` (2), `TopItem`, `View` (8), `VirtualItemsSelectionRangeChanged`, `VirtualListSize` (3), `VirtualMode` (3)
 
 #### `ListView.CheckedIndexCollection`
 
@@ -5054,9 +5052,9 @@ Mapped (8): every member
 
 #### `ListViewInsertionMark`
 
-missing: no `ListViewInsertionMark` in NativeForms; missing ones: Lists, trees and image lists (#765)
+mapped: → `ListViewInsertionMark`
 
-Missing (5): every member; used: `NearestIndex(Point)` (1)
+Mapped (5): every member; used: `NearestIndex(Point)` (1)
 
 #### `ListViewItem` (28)
 
@@ -5255,7 +5253,8 @@ mapped: → `ToolStripMenuItem`; missing ones: Removed .NET Framework controls (
 
 Missing (23):
 
-- `BarBreak`, `Break`, `CloneMenu()`, `CloneMenu(MenuItem)`, `MenuID`, `MergeMenu()`, `MergeMenu(MenuItem)`, `Mnemonic` (1), `OnDrawItem(DrawItemEventArgs)`, `OnInitMenuPopup(EventArgs)`, `OnMeasureItem(MeasureItemEventArgs)`, `OnPopup(EventArgs)`, `OnSelect(EventArgs)`, `Parent` (1), `PerformSelect()`
+- `BarBreak`, `Break`, `CloneMenu()`, `CloneMenu(MenuItem)`, `MenuID`, `MergeMenu()`, `MergeMenu(MenuItem)`, `Mnemonic` (1), `OnDrawItem(DrawItemEventArgs)`, `OnInitMenuPopup(EventArgs)`, `OnMeasureItem(MeasureItemEventArgs)`, `OnPopup(EventArgs)`, `OnSelect(EventArgs)`, `PerformSelect()`
+- `Parent` (1): NativeForms has a property of that name
 - `DefaultItem`: unsupported in the mapping: Menu items have no font of their own yet (ToolStripItem.Font, #552), so the default item is not shown in bold.
 - `Select`: unsupported in the mapping: Menu items raise no event when the pointer or the keyboard highlights them.
 - `MergeType`: unsupported in the mapping: Menu merging waits on ToolStripItem.MergeAction (#552).
@@ -6166,7 +6165,8 @@ mapped: → `ToolStripStatusLabel`; missing ones: Removed .NET Framework control
 
 Missing (7):
 
-- `BeginInit()`, `EndInit()`, `Parent`
+- `BeginInit()`, `EndInit()`
+- `Parent`: NativeForms has a property of that name
 - `Style`: unsupported in the mapping: Owner-drawn panels have no counterpart; the label shows its text.
 - `MinWidth`: unsupported in the mapping: Status labels have no minimum width.
 - `Alignment`: unsupported in the mapping: Status labels place their text themselves (ToolStripItem.TextAlign, #552).
@@ -6211,11 +6211,11 @@ Missing (2): every member
 
 mapped: → `StatusStrip`; missing ones: ToolStrip, menus and their renderers (#761)
 
-Missing (2):
+Missing (1):
 
-- `OnSpringTableLayoutCore()`, `SizeGripBounds` (1)
+- `OnSpringTableLayoutCore()`
 
-Mapped (9): `.ctor()` (10), `CanOverflow`, `GripStyle`, `LayoutStyle`, `Padding` (4), `PaddingChanged`, `ShowItemToolTips`, `SizingGrip` (3), `Stretch`
+Mapped (10): `.ctor()` (10), `CanOverflow`, `GripStyle`, `LayoutStyle`, `Padding` (4), `PaddingChanged`, `ShowItemToolTips`, `SizeGripBounds` (1), `SizingGrip` (3), `Stretch`
 
 #### `StructFormat`
 
@@ -6671,7 +6671,8 @@ mapped: → `ToolStripButton`; missing ones: Removed .NET Framework controls (Me
 
 Missing (2):
 
-- `Parent`, `Rectangle`
+- `Rectangle`
+- `Parent`: NativeForms has a property of that name
 
 Rewritten (4):
 
@@ -6707,9 +6708,9 @@ Missing (2): every member
 
 mapped: → `ToolStrip`; missing ones: ToolStrip, menus and their renderers (#761)
 
-Missing (21):
+Missing (13):
 
-- `CreateLayoutSettings(ToolStripLayoutStyle)`, `DefaultDock`, `DefaultGripMargin`, `DisplayedItems`, `GetItemAt(Point)`, `GetItemAt(int, int)`, `GetNextItem(ToolStripItem, ArrowDirection)`, `GripDisplayStyle`, `IsCurrentlyDragging`, `IsDropDown`, `LayoutSettings`, `MaxItemSize`, `OverflowButton`, `ResetMinimumSize()`, `RestoreFocus()`, `SetDisplayedItems()`, `SetItemLocation(ToolStripItem, Point)`, `SetItemParent(ToolStripItem, ToolStrip)`
+- `CreateLayoutSettings(ToolStripLayoutStyle)`, `DefaultDock`, `LayoutSettings`, `MaxItemSize`, `OverflowButton`, `ResetMinimumSize()`, `RestoreFocus()`, `SetDisplayedItems()`, `SetItemLocation(ToolStripItem, Point)`, `SetItemParent(ToolStripItem, ToolStrip)`
 - `DefaultShowItemToolTips`: NativeForms has a property of that name
 - `DefaultDropDownDirection`: NativeForms has it only on `ContextMenuStrip`, `ToolStripDropDownMenu`, `ToolStripDropDown`
 - `.ctor(params ToolStripItem[])`: NativeForms' constructors take other arguments
@@ -6723,7 +6724,7 @@ Rewritten (3):
 - `AllowClickThrough`: dropped: NativeForms strips always act on the click that activates their window, which is what AllowClickThrough = true asks for; the designer writes it only then.
 - `AutoScrollMargin`, `AutoScrollMinSize`: dropped: Only counts while AutoScroll is on, which WinForms hides on a tool strip: it does not scroll its own content.
 
-Mapped (50): `.ctor()` (15), `AllowItemReorder` (2), `AllowMerge`, `AutoSizeChanged`, `BackColor` (14), `BeginDrag`, `CanOverflow` (2), `CausesValidation`, `CausesValidationChanged`, `ControlAdded`, `ControlRemoved`, `Controls`, `CreateDefaultItem(string, Image, EventHandler)`, `CursorChanged`, `EndDrag`, `ForeColor` (6), `ForeColorChanged`, `GetChildAtPoint(Point)`, `GetChildAtPoint(Point, GetChildAtPointSkip)`, `GripMargin` (3), `GripRectangle`, `GripStyle` (6), `HasChildren`, `ImageList` (1), `ImageScalingSize` (10), `ItemAdded`, `ItemClicked` (1), `ItemRemoved`, `Items` (108), `LayoutCompleted`, `LayoutStyle` (5), `LayoutStyleChanged`, `OnBeginDrag(EventArgs)`, `OnEndDrag(EventArgs)`, `OnItemAdded(ToolStripItemEventArgs)`, `OnItemClicked(ToolStripItemClickedEventArgs)` (3), `OnItemRemoved(ToolStripItemEventArgs)`, `OnLayoutCompleted(EventArgs)`, `OnLayoutStyleChanged(EventArgs)`, `OnPaintGrip(PaintEventArgs)`, `OnRendererChanged(EventArgs)`, `Orientation` (3), `PaintGrip`, `RenderMode` (18), `Renderer` (12), `RendererChanged`, `ShowItemToolTips` (1), `Stretch` (1), `TabStop` (7), `TextDirection`
+Mapped (58): `.ctor()` (15), `AllowItemReorder` (2), `AllowMerge`, `AutoSizeChanged`, `BackColor` (14), `BeginDrag`, `CanOverflow` (2), `CausesValidation`, `CausesValidationChanged`, `ControlAdded`, `ControlRemoved`, `Controls`, `CreateDefaultItem(string, Image, EventHandler)`, `CursorChanged`, `DefaultGripMargin`, `DisplayedItems`, `EndDrag`, `ForeColor` (6), `ForeColorChanged`, `GetChildAtPoint(Point)`, `GetChildAtPoint(Point, GetChildAtPointSkip)`, `GetItemAt(Point)`, `GetItemAt(int, int)`, `GetNextItem(ToolStripItem, ArrowDirection)`, `GripDisplayStyle`, `GripMargin` (3), `GripRectangle`, `GripStyle` (6), `HasChildren`, `ImageList` (1), `ImageScalingSize` (10), `IsCurrentlyDragging`, `IsDropDown`, `ItemAdded`, `ItemClicked` (1), `ItemRemoved`, `Items` (108), `LayoutCompleted`, `LayoutStyle` (5), `LayoutStyleChanged`, `OnBeginDrag(EventArgs)`, `OnEndDrag(EventArgs)`, `OnItemAdded(ToolStripItemEventArgs)`, `OnItemClicked(ToolStripItemClickedEventArgs)` (3), `OnItemRemoved(ToolStripItemEventArgs)`, `OnLayoutCompleted(EventArgs)`, `OnLayoutStyleChanged(EventArgs)`, `OnPaintGrip(PaintEventArgs)`, `OnRendererChanged(EventArgs)`, `Orientation` (3), `PaintGrip`, `RenderMode` (18), `Renderer` (12), `RendererChanged`, `ShowItemToolTips` (1), `Stretch` (1), `TabStop` (7), `TextDirection`
 
 #### `ToolStrip.ToolStripAccessibleObject`
 
@@ -6733,14 +6734,9 @@ Missing (1): every member
 
 #### `ToolStripArrowRenderEventArgs` (4)
 
-mapped: → `ToolStripArrowRenderEventArgs`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripArrowRenderEventArgs`
 
-Missing (3):
-
-- `.ctor(Graphics, ToolStripItem, Rectangle, Color, ArrowDirection)`
-- `ArrowRectangle (set)` (1), `Direction (set)`: an assignment: NativeForms has no setter
-
-Mapped (5): `ArrowColor` (2), `ArrowRectangle` (12), `Direction`, `Graphics` (2), `Item` (3)
+Mapped (6): every member; used: `ArrowColor` (2), `ArrowRectangle` (12), `Graphics` (2), `Item` (3)
 
 #### `ToolStripArrowRenderEventHandler`
 
@@ -6819,9 +6815,9 @@ missing: no `System.EventHandler<ToolStripContentPanelRenderEventArgs>` in Nativ
 
 mapped: → `ToolStripControlHost`; missing ones: ToolStrip, menus and their renderers (#761)
 
-Missing (6):
+Missing (3):
 
-- `ControlAlign`, `Focused` (2), `OnHostedControlResize(EventArgs)`, `OnSubscribeControlEvents(Control)` (2), `OnUnsubscribeControlEvents(Control)` (2)
+- `ControlAlign`, `OnHostedControlResize(EventArgs)`
 - `.ctor(Control, string)`: NativeForms' constructors take other arguments
 
 Rewritten (9):
@@ -6836,7 +6832,7 @@ Rewritten (9):
 - `OnValidated(EventArgs)`: an override runs from the `Validated` event
 - `OnValidating(CancelEventArgs)`: an override runs from the `Validating` event
 
-Mapped (22): `.ctor(Control)` (6), `CausesValidation`, `Control` (1), `DisplayStyle`, `DisplayStyleChanged`, `DoubleClickEnabled`, `Enter`, `Focus()` (2), `GotFocus` (1), `ImageAlign`, `ImageScaling`, `ImageTransparentColor`, `KeyDown` (1), `KeyPress` (1), `KeyUp`, `Leave`, `LostFocus`, `RightToLeftAutoMirrorImage`, `TextAlign`, `TextImageRelation`, `Validated`, `Validating`
+Mapped (25): `.ctor(Control)` (6), `CausesValidation`, `Control` (1), `DisplayStyle`, `DisplayStyleChanged`, `DoubleClickEnabled`, `Enter`, `Focus()` (2), `Focused` (2), `GotFocus` (1), `ImageAlign`, `ImageScaling`, `ImageTransparentColor`, `KeyDown` (1), `KeyPress` (1), `KeyUp`, `Leave`, `LostFocus`, `OnSubscribeControlEvents(Control)` (2), `OnUnsubscribeControlEvents(Control)` (2), `RightToLeftAutoMirrorImage`, `TextAlign`, `TextImageRelation`, `Validated`, `Validating`
 
 #### `ToolStripControlHost.ToolStripHostedControlAccessibleObject`
 
@@ -6848,10 +6844,9 @@ Missing (1): every member
 
 mapped: → `ToolStripDropDown`; missing ones: ToolStrip, menus and their renderers (#761)
 
-Missing (23):
+Missing (22):
 
 - `AllowTransparency`, `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `ChangeUICues`, `ContextMenuStripChanged`, `DockChanged`, `Enter`, `FontChanged`, `HelpRequested`, `ImeModeChanged`, `IsAutoGenerated`, `KeyDown`, `KeyPress`, `KeyUp`, `Leave`, `Opacity`, `Region`, `RegionChanged`, `StyleChanged`, `TopLevel`, `TopMost`
-- `OwnerItem (set)` (2): an assignment: NativeForms has no setter
 
 Out of scope (19):
 
@@ -6911,12 +6906,11 @@ Mapped (7): every member; used: `AboveLeft` (1), `AboveRight` (6), `Default` (2)
 
 mapped: → `ToolStripDropDownItem`; missing ones: ToolStrip, menus and their renderers (#761)
 
-Missing (5):
+Missing (3):
 
-- `CreateDefaultDropDown()` (2), `HasDropDown` (1)
 - `.ctor(string, Image, EventHandler)`, `.ctor(string, Image, EventHandler, string)`, `.ctor(string, Image, params ToolStripItem[])`: NativeForms' constructors are protected
 
-Mapped (17): `.ctor()`, `DropDown` (6), `DropDownClosed`, `DropDownDirection`, `DropDownItemClicked` (3), `DropDownItems` (58), `DropDownLocation`, `DropDownOpened`, `DropDownOpening` (5), `HasDropDownItems`, `HideDropDown()`, `OnDropDownClosed(EventArgs)`, `OnDropDownHide(EventArgs)`, `OnDropDownItemClicked(ToolStripItemClickedEventArgs)`, `OnDropDownOpened(EventArgs)`, `OnDropDownShow(EventArgs)`, `ShowDropDown()`
+Mapped (19): `.ctor()`, `CreateDefaultDropDown()` (2), `DropDown` (6), `DropDownClosed`, `DropDownDirection`, `DropDownItemClicked` (3), `DropDownItems` (58), `DropDownLocation`, `DropDownOpened`, `DropDownOpening` (5), `HasDropDown` (1), `HasDropDownItems`, `HideDropDown()`, `OnDropDownClosed(EventArgs)`, `OnDropDownHide(EventArgs)`, `OnDropDownItemClicked(ToolStripItemClickedEventArgs)`, `OnDropDownOpened(EventArgs)`, `OnDropDownShow(EventArgs)`, `ShowDropDown()`
 
 #### `ToolStripDropDownItemAccessibleObject`
 
@@ -6942,13 +6936,9 @@ Mapped (2): every member
 
 #### `ToolStripGripRenderEventArgs` (2)
 
-mapped: → `ToolStripGripRenderEventArgs`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripGripRenderEventArgs`
 
-Missing (1):
-
-- `.ctor(Graphics, ToolStrip)`
-
-Mapped (3): `GripBounds` (1), `GripDisplayStyle`, `GripStyle` (1)
+Mapped (4): every member; used: `GripBounds` (1), `GripStyle` (1)
 
 #### `ToolStripGripRenderEventHandler`
 
@@ -6964,14 +6954,14 @@ Mapped (2): every member; used: `Hidden` (7), `Visible` (1)
 
 mapped: → `ToolStripItem`; missing ones: ToolStrip, menus and their renderers (#761)
 
-Missing (65):
+Missing (25):
 
-- `AccessibilityObject`, `AccessibleDefaultActionDescription`, `AllowDrop` (3), `Anchor`, `CanSelect`, `CreateAccessibilityInstance()`, `DefaultMargin`, `DefaultPadding`, `DefaultSize` (1), `DismissWhenClicked`, `DoDragDrop(object, DragDropEffects)`, `DoDragDrop(object, DragDropEffects, Bitmap, Point, bool)` (3), `Dock`, `DragDrop`, `DragEnter` (3), `DragLeave`, `DragOver`, `GetCurrentParent()`, `GetPreferredSize(Size)` (1), `GiveFeedback`, `Invalidate()` (1), `Invalidate(Rectangle)`, `IsDisposed`, `IsInputChar(char)`, `IsInputKey(Keys)`, `OnBoundsChanged()`, `OnDragDrop(DragEventArgs)`, `OnDragEnter(DragEventArgs)`, `OnDragLeave(EventArgs)`, `OnDragOver(DragEventArgs)`, `OnFontChanged(EventArgs)`, `OnGiveFeedback(GiveFeedbackEventArgs)`, `OnLayout(LayoutEventArgs)`, `OnOwnerFontChanged(EventArgs)`, `OnParentBackColorChanged(EventArgs)`, `OnParentChanged(ToolStrip, ToolStrip)`, `OnParentEnabledChanged(EventArgs)`, `OnParentForeColorChanged(EventArgs)`, `OnParentRightToLeftChanged(EventArgs)`, `OnQueryContinueDrag(QueryContinueDragEventArgs)`, `OnRequestCommandExecute(EventArgs)`, `Parent`, `ProcessCmdKey(ref Message, Keys)`, `ProcessDialogKey(Keys)`, `ProcessMnemonic(char)`, `QueryContinueDrag`, `Renderer`, `ResetBackColor()`, `ResetDisplayStyle()`, `ResetFont()`, `ResetForeColor()`, `ResetImage()`, `ResetMargin()`, `ResetPadding()`, `ResetRightToLeft()`, `ResetTextDirection()`, `Select()` (1), `SetBounds(Rectangle)`, `SetVisibleCore(bool)`, `ShowKeyboardCues`
+- `AccessibilityObject`, `AccessibleDefaultActionDescription`, `AllowDrop` (3), `CreateAccessibilityInstance()`, `DoDragDrop(object, DragDropEffects)`, `DoDragDrop(object, DragDropEffects, Bitmap, Point, bool)` (3), `DragDrop`, `DragEnter` (3), `DragLeave`, `DragOver`, `GiveFeedback`, `IsDisposed`, `OnDragDrop(DragEventArgs)`, `OnDragEnter(DragEventArgs)`, `OnDragLeave(EventArgs)`, `OnDragOver(DragEventArgs)`, `OnGiveFeedback(GiveFeedbackEventArgs)`, `OnQueryContinueDrag(QueryContinueDragEventArgs)`, `OnRequestCommandExecute(EventArgs)`, `QueryContinueDrag`
 - `DefaultAutoToolTip`, `DefaultDisplayStyle`: NativeForms has a property of that name
 - `.ctor(string, Image, EventHandler)`, `.ctor(string, Image, EventHandler, string)`: NativeForms' constructors are protected
 - `Owner (set)`: an assignment: NativeForms has no setter
 
-Mapped (99): `.ctor()`, `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (1), `Alignment` (19), `AutoSize` (17), `AutoToolTip` (9), `Available`, `AvailableChanged`, `BackColor` (5), `BackColorChanged`, `BackgroundImage`, `BackgroundImageLayout`, `Bounds` (16), `Click` (241), `Command`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameter`, `CommandParameterChanged`, `ContentRectangle` (8), `DisplayStyle` (75), `DisplayStyleChanged`, `DoubleClick`, `DoubleClickEnabled`, `Enabled` (123), `EnabledChanged`, `Font` (7), `ForeColor` (24), `ForeColorChanged`, `Height` (7), `Image` (164), `ImageAlign`, `ImageIndex` (10), `ImageKey` (1), `ImageScaling` (20), `ImageTransparentColor` (89), `IsOnDropDown` (5), `IsOnOverflow`, `LocationChanged`, `Margin` (12), `MergeAction` (1), `MergeIndex` (5), `MouseDown` (3), `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp` (3), `Name` (445), `OnAvailableChanged(EventArgs)`, `OnBackColorChanged(EventArgs)`, `OnClick(EventArgs)`, `OnCommandCanExecuteChanged(EventArgs)`, `OnCommandChanged(EventArgs)`, `OnCommandParameterChanged(EventArgs)`, `OnDisplayStyleChanged(EventArgs)`, `OnDoubleClick(EventArgs)`, `OnEnabledChanged(EventArgs)`, `OnForeColorChanged(EventArgs)`, `OnLocationChanged(EventArgs)`, `OnMouseDown(MouseEventArgs)`, `OnMouseEnter(EventArgs)`, `OnMouseHover(EventArgs)`, `OnMouseLeave(EventArgs)`, `OnMouseMove(MouseEventArgs)`, `OnMouseUp(MouseEventArgs)`, `OnOwnerChanged(EventArgs)`, `OnPaint(PaintEventArgs)`, `OnRightToLeftChanged(EventArgs)`, `OnSelectedChanged(EventArgs)`, `OnTextChanged(EventArgs)`, `OnVisibleChanged(EventArgs)`, `Overflow`, `Owner` (1), `OwnerChanged`, `OwnerItem`, `Padding` (1), `Paint`, `PerformClick()` (6), `Placement`, `Pressed` (8), `QueryAccessibilityHelp`, `RightToLeft`, `RightToLeftAutoMirrorImage`, `RightToLeftChanged`, `Selected` (18), `SelectedChanged`, `Size` (448), `Tag` (114), `Text` (432), `TextAlign` (6), `TextChanged` (1), `TextDirection`, `TextImageRelation`, `ToolTipText` (30), `Visible` (7), `VisibleChanged`, `Width` (6)
+Mapped (139): `.ctor()`, `AccessibleDescription`, `AccessibleName`, `AccessibleRole` (1), `Alignment` (19), `Anchor`, `AutoSize` (17), `AutoToolTip` (9), `Available`, `AvailableChanged`, `BackColor` (5), `BackColorChanged`, `BackgroundImage`, `BackgroundImageLayout`, `Bounds` (16), `CanSelect`, `Click` (241), `Command`, `CommandCanExecuteChanged`, `CommandChanged`, `CommandParameter`, `CommandParameterChanged`, `ContentRectangle` (8), `DefaultMargin`, `DefaultPadding`, `DefaultSize` (1), `DismissWhenClicked`, `DisplayStyle` (75), `DisplayStyleChanged`, `Dock`, `DoubleClick`, `DoubleClickEnabled`, `Enabled` (123), `EnabledChanged`, `Font` (7), `ForeColor` (24), `ForeColorChanged`, `GetCurrentParent()`, `GetPreferredSize(Size)` (1), `Height` (7), `Image` (164), `ImageAlign`, `ImageIndex` (10), `ImageKey` (1), `ImageScaling` (20), `ImageTransparentColor` (89), `Invalidate()` (1), `Invalidate(Rectangle)`, `IsInputChar(char)`, `IsInputKey(Keys)`, `IsOnDropDown` (5), `IsOnOverflow`, `LocationChanged`, `Margin` (12), `MergeAction` (1), `MergeIndex` (5), `MouseDown` (3), `MouseEnter`, `MouseHover`, `MouseLeave`, `MouseMove`, `MouseUp` (3), `Name` (445), `OnAvailableChanged(EventArgs)`, `OnBackColorChanged(EventArgs)`, `OnBoundsChanged()`, `OnClick(EventArgs)`, `OnCommandCanExecuteChanged(EventArgs)`, `OnCommandChanged(EventArgs)`, `OnCommandParameterChanged(EventArgs)`, `OnDisplayStyleChanged(EventArgs)`, `OnDoubleClick(EventArgs)`, `OnEnabledChanged(EventArgs)`, `OnFontChanged(EventArgs)`, `OnForeColorChanged(EventArgs)`, `OnLayout(LayoutEventArgs)`, `OnLocationChanged(EventArgs)`, `OnMouseDown(MouseEventArgs)`, `OnMouseEnter(EventArgs)`, `OnMouseHover(EventArgs)`, `OnMouseLeave(EventArgs)`, `OnMouseMove(MouseEventArgs)`, `OnMouseUp(MouseEventArgs)`, `OnOwnerChanged(EventArgs)`, `OnOwnerFontChanged(EventArgs)`, `OnPaint(PaintEventArgs)`, `OnParentBackColorChanged(EventArgs)`, `OnParentChanged(ToolStrip, ToolStrip)`, `OnParentEnabledChanged(EventArgs)`, `OnParentForeColorChanged(EventArgs)`, `OnParentRightToLeftChanged(EventArgs)`, `OnRightToLeftChanged(EventArgs)`, `OnSelectedChanged(EventArgs)`, `OnTextChanged(EventArgs)`, `OnVisibleChanged(EventArgs)`, `Overflow`, `Owner` (1), `OwnerChanged`, `OwnerItem`, `Padding` (1), `Paint`, `Parent`, `PerformClick()` (6), `Placement`, `Pressed` (8), `ProcessCmdKey(ref Message, Keys)`, `ProcessDialogKey(Keys)`, `ProcessMnemonic(char)`, `QueryAccessibilityHelp`, `Renderer`, `ResetBackColor()`, `ResetDisplayStyle()`, `ResetFont()`, `ResetForeColor()`, `ResetImage()`, `ResetMargin()`, `ResetPadding()`, `ResetRightToLeft()`, `ResetTextDirection()`, `RightToLeft`, `RightToLeftAutoMirrorImage`, `RightToLeftChanged`, `Select()` (1), `Selected` (18), `SelectedChanged`, `SetBounds(Rectangle)`, `SetVisibleCore(bool)`, `ShowKeyboardCues`, `Size` (448), `Tag` (114), `Text` (432), `TextAlign` (6), `TextChanged` (1), `TextDirection`, `TextImageRelation`, `ToolTipText` (30), `Visible` (7), `VisibleChanged`, `Width` (6)
 
 #### `ToolStripItem.ToolStripItemAccessibleObject`
 
@@ -7023,13 +7013,9 @@ mapped: → `System.EventHandler<ToolStripItemEventArgs>`
 
 #### `ToolStripItemImageRenderEventArgs` (3)
 
-mapped: → `ToolStripItemImageRenderEventArgs`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripItemImageRenderEventArgs`
 
-Missing (2):
-
-- `.ctor(Graphics, ToolStripItem, Image, Rectangle)`, `.ctor(Graphics, ToolStripItem, Rectangle)`
-
-Mapped (2): `Image` (6), `ImageRectangle` (13)
+Mapped (4): every member; used: `Image` (6), `ImageRectangle` (13)
 
 #### `ToolStripItemImageRenderEventHandler`
 
@@ -7055,13 +7041,9 @@ Mapped (3): every member
 
 #### `ToolStripItemRenderEventArgs` (9)
 
-mapped: → `ToolStripItemRenderEventArgs`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripItemRenderEventArgs`
 
-Missing (1):
-
-- `.ctor(Graphics, ToolStripItem)`
-
-Mapped (3): `Graphics` (23), `Item` (73), `ToolStrip` (4)
+Mapped (4): every member; used: `Graphics` (23), `Item` (73), `ToolStrip` (4)
 
 #### `ToolStripItemRenderEventHandler`
 
@@ -7071,12 +7053,11 @@ mapped: → `System.EventHandler<ToolStripItemRenderEventArgs>`
 
 mapped: → `ToolStripItemTextRenderEventArgs`; missing ones: ToolStrip, menus and their renderers (#761)
 
-Missing (7):
+Missing (1):
 
-- `.ctor(Graphics, ToolStripItem, string, Rectangle, Color, Font, ContentAlignment)`, `.ctor(Graphics, ToolStripItem, string, Rectangle, Color, Font, TextFormatFlags)`, `TextFormat` (1)
-- `Text (set)`, `TextDirection (set)`, `TextFont (set)`, `TextRectangle (set)`: an assignment: NativeForms has no setter
+- `TextFormat` (1)
 
-Mapped (5): `Text` (4), `TextColor`, `TextDirection`, `TextFont` (1), `TextRectangle` (2)
+Mapped (7): `.ctor(Graphics, ToolStripItem, string, Rectangle, Color, Font, ContentAlignment)`, `.ctor(Graphics, ToolStripItem, string, Rectangle, Color, Font, TextFormatFlags)`, `Text` (4), `TextColor`, `TextDirection`, `TextFont` (1), `TextRectangle` (2)
 
 #### `ToolStripItemTextRenderEventHandler`
 
@@ -7100,7 +7081,7 @@ Mapped (5): every member; used: `HorizontalStackWithOverflow` (3), `VerticalStac
 
 #### `ToolStripManager` (4)
 
-mapped: → `ToolStripManager`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripManager`; missing ones: ToolStripContainer and its panels (#349)
 
 Missing (4):
 
@@ -7196,13 +7177,9 @@ Mapped (15): `.ctor()` (4), `Increment(int)`, `LocationChanged`, `MarqueeAnimati
 
 #### `ToolStripRenderEventArgs` (11)
 
-mapped: → `ToolStripRenderEventArgs`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripRenderEventArgs`
 
-Missing (3):
-
-- `.ctor(Graphics, ToolStrip)`, `.ctor(Graphics, ToolStrip, Rectangle, Color)`, `ConnectedArea`
-
-Mapped (4): `AffectedBounds` (11), `BackColor`, `Graphics` (9), `ToolStrip` (15)
+Mapped (7): every member; used: `AffectedBounds` (11), `Graphics` (9), `ToolStrip` (15)
 
 #### `ToolStripRenderEventHandler`
 
@@ -7216,13 +7193,13 @@ Mapped (4): every member; used: `Custom` (7), `ManagerRenderMode` (3), `Professi
 
 #### `ToolStripRenderer` (9)
 
-mapped: → `ToolStripRenderer`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripRenderer`; missing ones: ToolStrip, menus and their renderers (#761); ToolStripContainer and its panels (#349)
 
-Missing (45):
+Missing (9):
 
-- `CreateDisabledImage(Image)`, `DrawImageMargin(ToolStripRenderEventArgs)`, `DrawItemCheck(ToolStripItemImageRenderEventArgs)`, `DrawLabelBackground(ToolStripItemRenderEventArgs)`, `DrawMenuItemBackground(ToolStripItemRenderEventArgs)`, `DrawStatusStripSizingGrip(ToolStripRenderEventArgs)`, `DrawToolStripContentPanelBackground(ToolStripContentPanelRenderEventArgs)`, `DrawToolStripPanelBackground(ToolStripPanelRenderEventArgs)`, `DrawToolStripStatusLabelBackground(ToolStripItemRenderEventArgs)`, `Initialize(ToolStrip)` (4), `InitializeContentPanel(ToolStripContentPanel)`, `InitializeItem(ToolStripItem)` (4), `InitializePanel(ToolStripPanel)`, `Offset2X`, `Offset2Y`, `OnRenderImageMargin(ToolStripRenderEventArgs)` (3), `OnRenderItemCheck(ToolStripItemImageRenderEventArgs)` (2), `OnRenderLabelBackground(ToolStripItemRenderEventArgs)`, `OnRenderMenuItemBackground(ToolStripItemRenderEventArgs)` (5), `OnRenderStatusStripSizingGrip(ToolStripRenderEventArgs)` (1), `OnRenderToolStripContentPanelBackground(ToolStripContentPanelRenderEventArgs)`, `OnRenderToolStripPanelBackground(ToolStripPanelRenderEventArgs)`, `OnRenderToolStripStatusLabelBackground(ToolStripItemRenderEventArgs)`, `RenderArrow`, `RenderButtonBackground`, `RenderDropDownButtonBackground`, `RenderGrip`, `RenderImageMargin`, `RenderItemBackground`, `RenderItemCheck`, `RenderItemImage`, `RenderItemText`, `RenderLabelBackground`, `RenderMenuItemBackground`, `RenderOverflowButtonBackground`, `RenderSeparator`, `RenderSplitButtonBackground`, `RenderStatusStripSizingGrip`, `RenderToolStripBackground`, `RenderToolStripBorder`, `RenderToolStripContentPanelBackground`, `RenderToolStripPanelBackground`, `RenderToolStripStatusLabelBackground`, `ScaleArrowOffsetsIfNeeded()`, `ScaleArrowOffsetsIfNeeded(int)`
+- `CreateDisabledImage(Image)`, `DrawToolStripContentPanelBackground(ToolStripContentPanelRenderEventArgs)`, `DrawToolStripPanelBackground(ToolStripPanelRenderEventArgs)`, `InitializeContentPanel(ToolStripContentPanel)`, `InitializePanel(ToolStripPanel)`, `OnRenderToolStripContentPanelBackground(ToolStripContentPanelRenderEventArgs)`, `OnRenderToolStripPanelBackground(ToolStripPanelRenderEventArgs)`, `RenderToolStripContentPanelBackground`, `RenderToolStripPanelBackground`
 
-Mapped (25): `.ctor()`, `DrawArrow(ToolStripArrowRenderEventArgs)`, `DrawButtonBackground(ToolStripItemRenderEventArgs)`, `DrawDropDownButtonBackground(ToolStripItemRenderEventArgs)`, `DrawGrip(ToolStripGripRenderEventArgs)`, `DrawItemBackground(ToolStripItemRenderEventArgs)`, `DrawItemImage(ToolStripItemImageRenderEventArgs)`, `DrawItemText(ToolStripItemTextRenderEventArgs)`, `DrawOverflowButtonBackground(ToolStripItemRenderEventArgs)`, `DrawSeparator(ToolStripSeparatorRenderEventArgs)`, `DrawSplitButton(ToolStripItemRenderEventArgs)`, `DrawToolStripBackground(ToolStripRenderEventArgs)`, `DrawToolStripBorder(ToolStripRenderEventArgs)`, `OnRenderArrow(ToolStripArrowRenderEventArgs)` (6), `OnRenderButtonBackground(ToolStripItemRenderEventArgs)` (3), `OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs)` (1), `OnRenderGrip(ToolStripGripRenderEventArgs)` (2), `OnRenderItemBackground(ToolStripItemRenderEventArgs)`, `OnRenderItemImage(ToolStripItemImageRenderEventArgs)` (1), `OnRenderItemText(ToolStripItemTextRenderEventArgs)` (3), `OnRenderOverflowButtonBackground(ToolStripItemRenderEventArgs)` (3), `OnRenderSeparator(ToolStripSeparatorRenderEventArgs)` (6), `OnRenderSplitButtonBackground(ToolStripItemRenderEventArgs)`, `OnRenderToolStripBackground(ToolStripRenderEventArgs)` (7), `OnRenderToolStripBorder(ToolStripRenderEventArgs)` (7)
+Mapped (61): `.ctor()`, `DrawArrow(ToolStripArrowRenderEventArgs)`, `DrawButtonBackground(ToolStripItemRenderEventArgs)`, `DrawDropDownButtonBackground(ToolStripItemRenderEventArgs)`, `DrawGrip(ToolStripGripRenderEventArgs)`, `DrawImageMargin(ToolStripRenderEventArgs)`, `DrawItemBackground(ToolStripItemRenderEventArgs)`, `DrawItemCheck(ToolStripItemImageRenderEventArgs)`, `DrawItemImage(ToolStripItemImageRenderEventArgs)`, `DrawItemText(ToolStripItemTextRenderEventArgs)`, `DrawLabelBackground(ToolStripItemRenderEventArgs)`, `DrawMenuItemBackground(ToolStripItemRenderEventArgs)`, `DrawOverflowButtonBackground(ToolStripItemRenderEventArgs)`, `DrawSeparator(ToolStripSeparatorRenderEventArgs)`, `DrawSplitButton(ToolStripItemRenderEventArgs)`, `DrawStatusStripSizingGrip(ToolStripRenderEventArgs)`, `DrawToolStripBackground(ToolStripRenderEventArgs)`, `DrawToolStripBorder(ToolStripRenderEventArgs)`, `DrawToolStripStatusLabelBackground(ToolStripItemRenderEventArgs)`, `Initialize(ToolStrip)` (4), `InitializeItem(ToolStripItem)` (4), `Offset2X`, `Offset2Y`, `OnRenderArrow(ToolStripArrowRenderEventArgs)` (6), `OnRenderButtonBackground(ToolStripItemRenderEventArgs)` (3), `OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs)` (1), `OnRenderGrip(ToolStripGripRenderEventArgs)` (2), `OnRenderImageMargin(ToolStripRenderEventArgs)` (3), `OnRenderItemBackground(ToolStripItemRenderEventArgs)`, `OnRenderItemCheck(ToolStripItemImageRenderEventArgs)` (2), `OnRenderItemImage(ToolStripItemImageRenderEventArgs)` (1), `OnRenderItemText(ToolStripItemTextRenderEventArgs)` (3), `OnRenderLabelBackground(ToolStripItemRenderEventArgs)`, `OnRenderMenuItemBackground(ToolStripItemRenderEventArgs)` (5), `OnRenderOverflowButtonBackground(ToolStripItemRenderEventArgs)` (3), `OnRenderSeparator(ToolStripSeparatorRenderEventArgs)` (6), `OnRenderSplitButtonBackground(ToolStripItemRenderEventArgs)`, `OnRenderStatusStripSizingGrip(ToolStripRenderEventArgs)` (1), `OnRenderToolStripBackground(ToolStripRenderEventArgs)` (7), `OnRenderToolStripBorder(ToolStripRenderEventArgs)` (7), `OnRenderToolStripStatusLabelBackground(ToolStripItemRenderEventArgs)`, `RenderArrow`, `RenderButtonBackground`, `RenderDropDownButtonBackground`, `RenderGrip`, `RenderImageMargin`, `RenderItemBackground`, `RenderItemCheck`, `RenderItemImage`, `RenderItemText`, `RenderLabelBackground`, `RenderMenuItemBackground`, `RenderOverflowButtonBackground`, `RenderSeparator`, `RenderSplitButtonBackground`, `RenderStatusStripSizingGrip`, `RenderToolStripBackground`, `RenderToolStripBorder`, `RenderToolStripStatusLabelBackground`, `ScaleArrowOffsetsIfNeeded()`, `ScaleArrowOffsetsIfNeeded(int)`
 
 #### `ToolStripSeparator` (121)
 
@@ -7232,13 +7209,9 @@ Mapped (16): every member; used: `.ctor()` (62)
 
 #### `ToolStripSeparatorRenderEventArgs` (5)
 
-mapped: → `ToolStripSeparatorRenderEventArgs`; missing ones: ToolStrip, menus and their renderers (#761)
+mapped: → `ToolStripSeparatorRenderEventArgs`
 
-Missing (1):
-
-- `.ctor(Graphics, ToolStripSeparator, bool)`
-
-Mapped (1): `Vertical` (1)
+Mapped (2): every member; used: `Vertical` (1)
 
 #### `ToolStripSeparatorRenderEventHandler`
 

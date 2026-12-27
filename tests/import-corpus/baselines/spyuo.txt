@@ -405,12 +405,11 @@ Exe/Display.Designer.cs | this.sfdSaveVendor.Filter | Mapped | 1
 Exe/Display.Designer.cs | this.sfdSaveVendor.Title | Mapped | 1
 Exe/Display.cs | Application.Run | Adjusted | 1
 Exe/Display.cs | BeginInvoke | Adjusted | 1
-Exe/Display.cs | CS0030 | NeedsAttention | 8
+Exe/Display.cs | CS0030 | NeedsAttention | 10
 Exe/Display.cs | CS0103 | NeedsAttention | 1
-Exe/Display.cs | CS0426 | NeedsAttention | 2
-Exe/Display.cs | CS1061 | NeedsAttention | 1
 Exe/Display.cs | CS1503 | NeedsAttention | 1
 Exe/Display.cs | Display | Adjusted | 1
+Exe/Display.cs | ListViewItem.SubItems | Adjusted | 1
 Exe/Display.cs | System.Windows.Forms | Adjusted | 1
 Exe/Display.resx | $this.Icon | Adjusted | 1
 Exe/Exe.csproj | ../Dll/Dll.csproj | Mapped | 1
