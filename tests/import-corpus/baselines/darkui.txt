@@ -1071,12 +1071,12 @@ DarkUI.sln | forms | 11 | 1
 DarkUI/Controls/DarkButton.cs | Browsable | Adjusted | 8
 DarkUI/Controls/DarkButton.cs | Button.UseCompatibleTextRendering | Adjusted | 1
 DarkUI/Controls/DarkButton.cs | Button.UseVisualStyleBackColor | Adjusted | 1
+DarkUI/Controls/DarkButton.cs | CS0103 | NeedsAttention | 1
 DarkUI/Controls/DarkButton.cs | Category | Adjusted | 2
 DarkUI/Controls/DarkButton.cs | DefaultEvent | Adjusted | 1
 DarkUI/Controls/DarkButton.cs | DefaultValue | Adjusted | 2
 DarkUI/Controls/DarkButton.cs | Description | Adjusted | 2
 DarkUI/Controls/DarkButton.cs | DesignerSerializationVisibility | Adjusted | 8
-DarkUI/Controls/DarkButton.cs | NotifyDefault | NeedsAttention | 1
 DarkUI/Controls/DarkButton.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkButton.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkButton.cs | ToolboxBitmap | Adjusted | 1
@@ -1121,7 +1121,7 @@ DarkUI/Controls/DarkListView.cs | Font | Adjusted | 1
 DarkUI/Controls/DarkListView.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkMenuStrip.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkNumericUpDown.cs | Browsable | Adjusted | 2
-DarkUI/Controls/DarkNumericUpDown.cs | CS0103 | NeedsAttention | 3
+DarkUI/Controls/DarkNumericUpDown.cs | CS0103 | NeedsAttention | 4
 DarkUI/Controls/DarkNumericUpDown.cs | DarkNumericUpDown_Paint | NeedsAttention | 1
 DarkUI/Controls/DarkNumericUpDown.cs | DesignerSerializationVisibility | Adjusted | 2
 DarkUI/Controls/DarkNumericUpDown.cs | OnMouseEnter | Adjusted | 1
@@ -1343,7 +1343,6 @@ DarkUI/Forms/DarkDialog.Designer.cs | this.pnlFooter.Size | Mapped | 1
 DarkUI/Forms/DarkDialog.Designer.cs | this.pnlFooter.SuspendLayout | Mapped | 1
 DarkUI/Forms/DarkDialog.Designer.cs | this.pnlFooter.TabIndex | Mapped | 1
 DarkUI/Forms/DarkDialog.cs | Browsable | Adjusted | 3
-DarkUI/Forms/DarkDialog.cs | CS0246 | NeedsAttention | 4
 DarkUI/Forms/DarkDialog.cs | DefaultValue | Adjusted | 1
 DarkUI/Forms/DarkDialog.cs | Description | Adjusted | 1
 DarkUI/Forms/DarkDialog.cs | DesignerSerializationVisibility | Adjusted | 3

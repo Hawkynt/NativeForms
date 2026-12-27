@@ -1,21 +1,19 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 9166
-members missing: 2365
-members out of scope: 804
-members rewritten: 531
-types mapped: 978
-types missing: 222
-types out of scope: 83
-types rewritten: 4
+members mapped: 9447
+members missing: 2048
+members out of scope: 823
+members rewritten: 548
+types mapped: 995
+types missing: 202
+types out of scope: 84
+types rewritten: 6
 
 member System.Drawing.Bitmap..ctor(Type, string): missing
 member System.Drawing.Bitmap..ctor(int, int, Graphics): missing
 member System.Drawing.Bitmap..ctor(int, int, int, PixelFormat, nint): missing
 member System.Drawing.Bitmap.ApplyEffect(Effect, Rectangle): missing
-member System.Drawing.Bitmap.Clone(Rectangle, PixelFormat): missing
-member System.Drawing.Bitmap.Clone(RectangleF, PixelFormat): missing
 member System.Drawing.Bitmap.ConvertFormat(PixelFormat): missing
 member System.Drawing.Bitmap.ConvertFormat(PixelFormat, DitherType, PaletteType, ColorPalette, float): missing
 member System.Drawing.Bitmap.FromHicon(nint): out of scope
@@ -23,9 +21,6 @@ member System.Drawing.Bitmap.FromResource(nint, string): out of scope
 member System.Drawing.Bitmap.GetHbitmap(): out of scope
 member System.Drawing.Bitmap.GetHbitmap(Color): out of scope
 member System.Drawing.Bitmap.GetHicon(): out of scope
-member System.Drawing.Bitmap.MakeTransparent(): missing
-member System.Drawing.Bitmap.MakeTransparent(Color): missing
-member System.Drawing.Bitmap.SetResolution(float, float): missing
 member System.Drawing.BitmapSuffixInSameAssemblyAttribute..ctor(): missing
 member System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute..ctor(): missing
 member System.Drawing.Brush.SetNativeBrush(nint): out of scope
@@ -271,16 +266,13 @@ member System.Drawing.Image.Flags: missing
 member System.Drawing.Image.FrameDimensionsList: missing
 member System.Drawing.Image.FromHbitmap(nint): out of scope
 member System.Drawing.Image.FromHbitmap(nint, nint): out of scope
-member System.Drawing.Image.GetBounds(ref GraphicsUnit): missing
 member System.Drawing.Image.GetEncoderParameterList(Guid): missing
 member System.Drawing.Image.GetFrameCount(FrameDimension): missing
 member System.Drawing.Image.GetPropertyItem(int): missing
-member System.Drawing.Image.GetThumbnailImage(int, int, Image.GetThumbnailImageAbort, nint): missing
 member System.Drawing.Image.Palette: missing
 member System.Drawing.Image.PropertyIdList: missing
 member System.Drawing.Image.PropertyItems: missing
 member System.Drawing.Image.RemovePropertyItem(int): missing
-member System.Drawing.Image.RotateFlip(RotateFlipType): missing
 member System.Drawing.Image.SaveAdd(EncoderParameters): missing
 member System.Drawing.Image.SaveAdd(Image, EncoderParameters): missing
 member System.Drawing.Image.SelectActiveFrame(FrameDimension, int): missing
@@ -883,129 +875,9 @@ member System.Drawing.Pen.ScaleTransform(float, float, MatrixOrder): missing
 member System.Drawing.Pen.Transform: missing
 member System.Drawing.Pen.TranslateTransform(float, float): missing
 member System.Drawing.Pen.TranslateTransform(float, float, MatrixOrder): missing
-member System.Drawing.Printing.MarginsConverter..ctor(): missing
-member System.Drawing.Printing.PageSettings.CopyToHdevmode(nint): missing
-member System.Drawing.Printing.PageSettings.PaperSource: missing
-member System.Drawing.Printing.PageSettings.PrinterResolution: missing
-member System.Drawing.Printing.PageSettings.SetHdevmode(nint): missing
-member System.Drawing.Printing.PaperKind.A2: missing
-member System.Drawing.Printing.PaperKind.A3Extra: missing
-member System.Drawing.Printing.PaperKind.A3ExtraTransverse: missing
-member System.Drawing.Printing.PaperKind.A3Rotated: missing
-member System.Drawing.Printing.PaperKind.A3Transverse: missing
-member System.Drawing.Printing.PaperKind.A4Extra: missing
-member System.Drawing.Printing.PaperKind.A4Plus: missing
-member System.Drawing.Printing.PaperKind.A4Rotated: missing
-member System.Drawing.Printing.PaperKind.A4Small: missing
-member System.Drawing.Printing.PaperKind.A4Transverse: missing
-member System.Drawing.Printing.PaperKind.A5Extra: missing
-member System.Drawing.Printing.PaperKind.A5Rotated: missing
-member System.Drawing.Printing.PaperKind.A5Transverse: missing
-member System.Drawing.Printing.PaperKind.A6Rotated: missing
-member System.Drawing.Printing.PaperKind.APlus: missing
-member System.Drawing.Printing.PaperKind.B4Envelope: missing
-member System.Drawing.Printing.PaperKind.B4JisRotated: missing
-member System.Drawing.Printing.PaperKind.B5Envelope: missing
-member System.Drawing.Printing.PaperKind.B5Extra: missing
-member System.Drawing.Printing.PaperKind.B5JisRotated: missing
-member System.Drawing.Printing.PaperKind.B5Transverse: missing
-member System.Drawing.Printing.PaperKind.B6Envelope: missing
-member System.Drawing.Printing.PaperKind.B6Jis: missing
-member System.Drawing.Printing.PaperKind.B6JisRotated: missing
-member System.Drawing.Printing.PaperKind.BPlus: missing
-member System.Drawing.Printing.PaperKind.C3Envelope: missing
-member System.Drawing.Printing.PaperKind.C4Envelope: missing
-member System.Drawing.Printing.PaperKind.C65Envelope: missing
-member System.Drawing.Printing.PaperKind.C6Envelope: missing
-member System.Drawing.Printing.PaperKind.CSheet: missing
-member System.Drawing.Printing.PaperKind.DSheet: missing
-member System.Drawing.Printing.PaperKind.ESheet: missing
-member System.Drawing.Printing.PaperKind.GermanLegalFanfold: missing
-member System.Drawing.Printing.PaperKind.GermanStandardFanfold: missing
-member System.Drawing.Printing.PaperKind.InviteEnvelope: missing
-member System.Drawing.Printing.PaperKind.IsoB4: missing
-member System.Drawing.Printing.PaperKind.ItalyEnvelope: missing
-member System.Drawing.Printing.PaperKind.JapaneseDoublePostcard: missing
-member System.Drawing.Printing.PaperKind.JapaneseDoublePostcardRotated: missing
-member System.Drawing.Printing.PaperKind.JapaneseEnvelopeChouNumber3: missing
-member System.Drawing.Printing.PaperKind.JapaneseEnvelopeChouNumber3Rotated: missing
-member System.Drawing.Printing.PaperKind.JapaneseEnvelopeChouNumber4: missing
-member System.Drawing.Printing.PaperKind.JapaneseEnvelopeChouNumber4Rotated: missing
-member System.Drawing.Printing.PaperKind.JapaneseEnvelopeKakuNumber2: missing
-member System.Drawing.Printing.PaperKind.JapaneseEnvelopeKakuNumber2Rotated: missing
-member System.Drawing.Printing.PaperKind.JapaneseEnvelopeKakuNumber3: missing
-member System.Drawing.Printing.PaperKind.JapaneseEnvelopeKakuNumber3Rotated: missing
-member System.Drawing.Printing.PaperKind.JapaneseEnvelopeYouNumber4: missing
-member System.Drawing.Printing.PaperKind.JapaneseEnvelopeYouNumber4Rotated: missing
-member System.Drawing.Printing.PaperKind.JapanesePostcard: missing
-member System.Drawing.Printing.PaperKind.JapanesePostcardRotated: missing
-member System.Drawing.Printing.PaperKind.LegalExtra: missing
-member System.Drawing.Printing.PaperKind.LetterExtra: missing
-member System.Drawing.Printing.PaperKind.LetterExtraTransverse: missing
-member System.Drawing.Printing.PaperKind.LetterPlus: missing
-member System.Drawing.Printing.PaperKind.LetterRotated: missing
-member System.Drawing.Printing.PaperKind.LetterSmall: missing
-member System.Drawing.Printing.PaperKind.LetterTransverse: missing
-member System.Drawing.Printing.PaperKind.MonarchEnvelope: missing
-member System.Drawing.Printing.PaperKind.Note: missing
-member System.Drawing.Printing.PaperKind.Number11Envelope: missing
-member System.Drawing.Printing.PaperKind.Number12Envelope: missing
-member System.Drawing.Printing.PaperKind.Number14Envelope: missing
-member System.Drawing.Printing.PaperKind.Number9Envelope: missing
-member System.Drawing.Printing.PaperKind.PersonalEnvelope: missing
-member System.Drawing.Printing.PaperKind.Prc16K: missing
-member System.Drawing.Printing.PaperKind.Prc16KRotated: missing
-member System.Drawing.Printing.PaperKind.Prc32K: missing
-member System.Drawing.Printing.PaperKind.Prc32KBig: missing
-member System.Drawing.Printing.PaperKind.Prc32KBigRotated: missing
-member System.Drawing.Printing.PaperKind.Prc32KRotated: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber1: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber10: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber10Rotated: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber1Rotated: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber2: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber2Rotated: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber3: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber3Rotated: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber4: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber4Rotated: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber5: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber5Rotated: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber6: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber6Rotated: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber7: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber7Rotated: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber8: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber8Rotated: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber9: missing
-member System.Drawing.Printing.PaperKind.PrcEnvelopeNumber9Rotated: missing
-member System.Drawing.Printing.PaperKind.Quarto: missing
-member System.Drawing.Printing.PaperKind.Standard10x11: missing
-member System.Drawing.Printing.PaperKind.Standard10x14: missing
-member System.Drawing.Printing.PaperKind.Standard11x17: missing
-member System.Drawing.Printing.PaperKind.Standard12x11: missing
-member System.Drawing.Printing.PaperKind.Standard15x11: missing
-member System.Drawing.Printing.PaperKind.Standard9x11: missing
-member System.Drawing.Printing.PaperKind.TabloidExtra: missing
-member System.Drawing.Printing.PaperKind.USStandardFanfold: missing
-member System.Drawing.Printing.PaperSource..ctor(): missing
-member System.Drawing.Printing.PaperSource.Kind: missing
-member System.Drawing.Printing.PaperSource.RawKind: missing
-member System.Drawing.Printing.PaperSource.SourceName: missing
-member System.Drawing.Printing.PaperSourceKind.AutomaticFeed: missing
-member System.Drawing.Printing.PaperSourceKind.Cassette: missing
-member System.Drawing.Printing.PaperSourceKind.Custom: missing
-member System.Drawing.Printing.PaperSourceKind.Envelope: missing
-member System.Drawing.Printing.PaperSourceKind.FormSource: missing
-member System.Drawing.Printing.PaperSourceKind.LargeCapacity: missing
-member System.Drawing.Printing.PaperSourceKind.LargeFormat: missing
-member System.Drawing.Printing.PaperSourceKind.Lower: missing
-member System.Drawing.Printing.PaperSourceKind.Manual: missing
-member System.Drawing.Printing.PaperSourceKind.ManualFeed: missing
-member System.Drawing.Printing.PaperSourceKind.Middle: missing
-member System.Drawing.Printing.PaperSourceKind.SmallFormat: missing
-member System.Drawing.Printing.PaperSourceKind.TractorFeed: missing
-member System.Drawing.Printing.PaperSourceKind.Upper: missing
+member System.Drawing.Printing.MarginsConverter..ctor(): out of scope
+member System.Drawing.Printing.PageSettings.CopyToHdevmode(nint): out of scope
+member System.Drawing.Printing.PageSettings.SetHdevmode(nint): out of scope
 member System.Drawing.Printing.PreviewPageInfo..ctor(Image, Size): missing
 member System.Drawing.Printing.PreviewPageInfo.Image: missing
 member System.Drawing.Printing.PreviewPageInfo.PhysicalSize: missing
@@ -1019,90 +891,17 @@ member System.Drawing.Printing.PrintController.OnEndPrint(PrintDocument, PrintEv
 member System.Drawing.Printing.PrintController.OnStartPage(PrintDocument, PrintPageEventArgs): missing
 member System.Drawing.Printing.PrintController.OnStartPrint(PrintDocument, PrintEventArgs): missing
 member System.Drawing.Printing.PrintDocument.PrintController: missing
-member System.Drawing.Printing.PrinterResolution..ctor(): missing
-member System.Drawing.Printing.PrinterResolution.Kind: missing
-member System.Drawing.Printing.PrinterResolution.X: missing
-member System.Drawing.Printing.PrinterResolution.Y: missing
-member System.Drawing.Printing.PrinterResolutionKind.Custom: missing
-member System.Drawing.Printing.PrinterResolutionKind.Draft: missing
-member System.Drawing.Printing.PrinterResolutionKind.High: missing
-member System.Drawing.Printing.PrinterResolutionKind.Low: missing
-member System.Drawing.Printing.PrinterResolutionKind.Medium: missing
-member System.Drawing.Printing.PrinterSettings.CanDuplex: missing
-member System.Drawing.Printing.PrinterSettings.CreateMeasurementGraphics(): missing
-member System.Drawing.Printing.PrinterSettings.CreateMeasurementGraphics(PageSettings): missing
-member System.Drawing.Printing.PrinterSettings.CreateMeasurementGraphics(PageSettings, bool): missing
-member System.Drawing.Printing.PrinterSettings.CreateMeasurementGraphics(bool): missing
-member System.Drawing.Printing.PrinterSettings.GetHdevmode(): missing
-member System.Drawing.Printing.PrinterSettings.GetHdevmode(PageSettings): missing
-member System.Drawing.Printing.PrinterSettings.GetHdevnames(): missing
-member System.Drawing.Printing.PrinterSettings.IsDirectPrintingSupported(Image): missing
-member System.Drawing.Printing.PrinterSettings.IsDirectPrintingSupported(ImageFormat): missing
-member System.Drawing.Printing.PrinterSettings.IsPlotter: missing
-member System.Drawing.Printing.PrinterSettings.LandscapeAngle: missing
-member System.Drawing.Printing.PrinterSettings.MaximumCopies: missing
-member System.Drawing.Printing.PrinterSettings.PaperSizeCollection..ctor(PaperSize[]): missing
-member System.Drawing.Printing.PrinterSettings.PaperSizeCollection.Add(PaperSize): missing
-member System.Drawing.Printing.PrinterSettings.PaperSizeCollection.CopyTo(PaperSize[], int): missing
-member System.Drawing.Printing.PrinterSettings.PaperSizeCollection.Count: missing
-member System.Drawing.Printing.PrinterSettings.PaperSizeCollection.GetEnumerator(): missing
-member System.Drawing.Printing.PrinterSettings.PaperSizeCollection.this[int]: missing
-member System.Drawing.Printing.PrinterSettings.PaperSizes: missing
-member System.Drawing.Printing.PrinterSettings.PaperSourceCollection..ctor(PaperSource[]): missing
-member System.Drawing.Printing.PrinterSettings.PaperSourceCollection.Add(PaperSource): missing
-member System.Drawing.Printing.PrinterSettings.PaperSourceCollection.CopyTo(PaperSource[], int): missing
-member System.Drawing.Printing.PrinterSettings.PaperSourceCollection.Count: missing
-member System.Drawing.Printing.PrinterSettings.PaperSourceCollection.GetEnumerator(): missing
-member System.Drawing.Printing.PrinterSettings.PaperSourceCollection.this[int]: missing
-member System.Drawing.Printing.PrinterSettings.PaperSources: missing
-member System.Drawing.Printing.PrinterSettings.PrinterResolutionCollection..ctor(PrinterResolution[]): missing
-member System.Drawing.Printing.PrinterSettings.PrinterResolutionCollection.Add(PrinterResolution): missing
-member System.Drawing.Printing.PrinterSettings.PrinterResolutionCollection.CopyTo(PrinterResolution[], int): missing
-member System.Drawing.Printing.PrinterSettings.PrinterResolutionCollection.Count: missing
-member System.Drawing.Printing.PrinterSettings.PrinterResolutionCollection.GetEnumerator(): missing
-member System.Drawing.Printing.PrinterSettings.PrinterResolutionCollection.this[int]: missing
-member System.Drawing.Printing.PrinterSettings.PrinterResolutions: missing
-member System.Drawing.Printing.PrinterSettings.SetHdevmode(nint): missing
-member System.Drawing.Printing.PrinterSettings.SetHdevnames(nint): missing
-member System.Drawing.Printing.PrinterSettings.StringCollection..ctor(string[]): missing
-member System.Drawing.Printing.PrinterSettings.StringCollection.Add(string): missing
-member System.Drawing.Printing.PrinterSettings.StringCollection.CopyTo(string[], int): missing
-member System.Drawing.Printing.PrinterSettings.StringCollection.Count: missing
-member System.Drawing.Printing.PrinterSettings.StringCollection.GetEnumerator(): missing
-member System.Drawing.Printing.PrinterSettings.StringCollection.this[int]: missing
-member System.Drawing.Printing.PrinterSettings.SupportsColor: missing
-member System.Drawing.Printing.PrinterUnit.Display: missing
-member System.Drawing.Printing.PrinterUnit.HundredthsOfAMillimeter: missing
-member System.Drawing.Printing.PrinterUnit.TenthsOfAMillimeter: missing
-member System.Drawing.Printing.PrinterUnit.ThousandthsOfAnInch: missing
-member System.Drawing.Printing.PrinterUnitConvert.Convert(Margins, PrinterUnit, PrinterUnit): missing
-member System.Drawing.Printing.PrinterUnitConvert.Convert(Point, PrinterUnit, PrinterUnit): missing
-member System.Drawing.Printing.PrinterUnitConvert.Convert(Rectangle, PrinterUnit, PrinterUnit): missing
-member System.Drawing.Printing.PrinterUnitConvert.Convert(Size, PrinterUnit, PrinterUnit): missing
-member System.Drawing.Printing.PrinterUnitConvert.Convert(double, PrinterUnit, PrinterUnit): missing
-member System.Drawing.Printing.PrinterUnitConvert.Convert(int, PrinterUnit, PrinterUnit): missing
+member System.Drawing.Printing.PrinterSettings.GetHdevmode(): out of scope
+member System.Drawing.Printing.PrinterSettings.GetHdevmode(PageSettings): out of scope
+member System.Drawing.Printing.PrinterSettings.GetHdevnames(): out of scope
+member System.Drawing.Printing.PrinterSettings.SetHdevmode(nint): out of scope
+member System.Drawing.Printing.PrinterSettings.SetHdevnames(nint): out of scope
 member System.Drawing.Printing.StandardPrintController..ctor(): missing
 member System.Drawing.Region.Equals(Region, Graphics): missing
 member System.Drawing.Region.FromHrgn(nint): out of scope
 member System.Drawing.Region.GetHrgn(Graphics): out of scope
 member System.Drawing.Region.GetRegionData(): missing
 member System.Drawing.Region.ReleaseHrgn(nint): out of scope
-member System.Drawing.RotateFlipType.Rotate180FlipNone: missing
-member System.Drawing.RotateFlipType.Rotate180FlipX: missing
-member System.Drawing.RotateFlipType.Rotate180FlipXY: missing
-member System.Drawing.RotateFlipType.Rotate180FlipY: missing
-member System.Drawing.RotateFlipType.Rotate270FlipNone: missing
-member System.Drawing.RotateFlipType.Rotate270FlipX: missing
-member System.Drawing.RotateFlipType.Rotate270FlipXY: missing
-member System.Drawing.RotateFlipType.Rotate270FlipY: missing
-member System.Drawing.RotateFlipType.Rotate90FlipNone: missing
-member System.Drawing.RotateFlipType.Rotate90FlipX: missing
-member System.Drawing.RotateFlipType.Rotate90FlipXY: missing
-member System.Drawing.RotateFlipType.Rotate90FlipY: missing
-member System.Drawing.RotateFlipType.RotateNoneFlipNone: missing
-member System.Drawing.RotateFlipType.RotateNoneFlipX: missing
-member System.Drawing.RotateFlipType.RotateNoneFlipXY: missing
-member System.Drawing.RotateFlipType.RotateNoneFlipY: missing
 member System.Drawing.StockIconId.Application: missing
 member System.Drawing.StockIconId.AudioFiles: missing
 member System.Drawing.StockIconId.AutoList: missing
@@ -1431,7 +1230,6 @@ member System.Windows.Forms.AmbientProperties.Cursor: missing
 member System.Windows.Forms.AmbientProperties.Font: missing
 member System.Windows.Forms.AmbientProperties.ForeColor: missing
 member System.Windows.Forms.Application.OleRequired(): out of scope
-member System.Windows.Forms.Application.VisualStyleState: missing
 member System.Windows.Forms.Automation.AutomationNotificationKind.ActionAborted: missing
 member System.Windows.Forms.Automation.AutomationNotificationKind.ActionCompleted: missing
 member System.Windows.Forms.Automation.AutomationNotificationKind.ItemAdded: missing
@@ -1606,11 +1404,7 @@ member System.Windows.Forms.Border3DSide.Left: missing
 member System.Windows.Forms.Border3DSide.Middle: missing
 member System.Windows.Forms.Border3DSide.Right: missing
 member System.Windows.Forms.Border3DSide.Top: missing
-member System.Windows.Forms.Button.NotifyDefault(bool): missing
 member System.Windows.Forms.ButtonBase.ButtonBaseAccessibleObject..ctor(Control): missing
-member System.Windows.Forms.ButtonBase.IsDefault: missing
-member System.Windows.Forms.ButtonBase.OnRequestCommandExecute(EventArgs): missing
-member System.Windows.Forms.ButtonBase.ResetFlagsandPaint(): missing
 member System.Windows.Forms.CheckBox.CheckBoxAccessibleObject..ctor(Control): missing
 member System.Windows.Forms.CloseReason.FormOwnerClosing: missing
 member System.Windows.Forms.CloseReason.TaskManagerClosing: missing
@@ -1633,10 +1427,7 @@ member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.LoadS
 member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.SaveState(RegistryKey): out of scope
 member System.Windows.Forms.ContainerControl..ctor(): out of scope
 member System.Windows.Forms.ContainerControl.ScaleMinMaxSize(float, float, bool): out of scope
-member System.Windows.Forms.ContextMenu..ctor(MenuItem[]): missing
-member System.Windows.Forms.ContextMenu.OnCollapse(EventArgs): missing
-member System.Windows.Forms.ContextMenu.OnPopup(EventArgs): missing
-member System.Windows.Forms.ContextMenu.ProcessCmdKey(ref Message, Keys, Control): missing
+member System.Windows.Forms.ContextMenu.ProcessCmdKey(ref Message, Keys, Control): out of scope
 member System.Windows.Forms.ContextMenu.RightToLeft: missing
 member System.Windows.Forms.Control..ctor(): out of scope
 member System.Windows.Forms.Control..ctor(Control, string): out of scope
@@ -1658,8 +1449,6 @@ member System.Windows.Forms.Control.CreateHandle(): out of scope
 member System.Windows.Forms.Control.CreateParams: out of scope
 member System.Windows.Forms.Control.DefaultImeMode: out of scope
 member System.Windows.Forms.Control.DestroyHandle(): out of scope
-member System.Windows.Forms.Control.DoDragDropAsJson<T>(T, DragDropEffects): missing
-member System.Windows.Forms.Control.DoDragDropAsJson<T>(T, DragDropEffects, Bitmap, Point, bool): missing
 member System.Windows.Forms.Control.GetAccessibilityObjectById(int): out of scope
 member System.Windows.Forms.Control.ImeModeBase: out of scope
 member System.Windows.Forms.Control.IsAccessible: out of scope
@@ -1677,7 +1466,7 @@ member System.Windows.Forms.Control.ProcessKeyEventArgs(ref Message): out of sco
 member System.Windows.Forms.Control.ProcessKeyMessage(ref Message): out of scope
 member System.Windows.Forms.Control.ProcessKeyPreview(ref Message): out of scope
 member System.Windows.Forms.Control.PropagatingImeMode: out of scope
-member System.Windows.Forms.Control.RaiseDragEvent(object, DragEventArgs): missing
+member System.Windows.Forms.Control.RaiseDragEvent(object, DragEventArgs): out of scope
 member System.Windows.Forms.Control.RaiseKeyEvent(object, KeyEventArgs): out of scope
 member System.Windows.Forms.Control.RaiseMouseEvent(object, MouseEventArgs): out of scope
 member System.Windows.Forms.Control.RaisePaintEvent(object, PaintEventArgs): out of scope
@@ -2347,11 +2136,6 @@ member System.Windows.Forms.DrawToolTipEventArgs.Font: missing
 member System.Windows.Forms.FileDialog.EventFileOk: out of scope
 member System.Windows.Forms.FileDialog.Instance: out of scope
 member System.Windows.Forms.FileDialog.Options: out of scope
-member System.Windows.Forms.FlatButtonAppearance.BorderColor: missing
-member System.Windows.Forms.FlatButtonAppearance.BorderSize: missing
-member System.Windows.Forms.FlatButtonAppearance.CheckedBackColor: missing
-member System.Windows.Forms.FlatButtonAppearance.MouseDownBackColor: missing
-member System.Windows.Forms.FlatButtonAppearance.MouseOverBackColor: missing
 member System.Windows.Forms.FontDialog.EventApply: out of scope
 member System.Windows.Forms.FontDialog.Options: out of scope
 member System.Windows.Forms.Form.ApplyAutoScaling(): out of scope
@@ -2601,9 +2385,6 @@ member System.Windows.Forms.HtmlWindowCollection.GetEnumerator(): missing
 member System.Windows.Forms.HtmlWindowCollection.this[int]: missing
 member System.Windows.Forms.HtmlWindowCollection.this[string]: missing
 member System.Windows.Forms.IAsyncDropTarget.OnAsyncDragDrop(DragEventArgs): missing
-member System.Windows.Forms.IButtonControl.DialogResult: missing
-member System.Windows.Forms.IButtonControl.NotifyDefault(bool): missing
-member System.Windows.Forms.IButtonControl.PerformClick(): missing
 member System.Windows.Forms.ICommandExecutor.Execute(): missing
 member System.Windows.Forms.IComponentEditorPageSite.GetControl(): missing
 member System.Windows.Forms.IComponentEditorPageSite.SetDirty(): missing
@@ -2677,71 +2458,26 @@ member System.Windows.Forms.ListViewItem.Deserialize(SerializationInfo, Streamin
 member System.Windows.Forms.ListViewItem.Serialize(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.ListViewItemConverter..ctor(): out of scope
 member System.Windows.Forms.ListViewItemStateImageIndexConverter..ctor(): out of scope
-member System.Windows.Forms.MainMenu..ctor(IContainer): missing
-member System.Windows.Forms.MainMenu..ctor(MenuItem[]): missing
-member System.Windows.Forms.MainMenu.CloneMenu(): missing
-member System.Windows.Forms.MainMenu.GetForm(): missing
-member System.Windows.Forms.MainMenu.OnCollapse(EventArgs): missing
 member System.Windows.Forms.MdiClient.ControlCollection..ctor(MdiClient): out of scope
-member System.Windows.Forms.Menu..ctor(MenuItem[]): missing
-member System.Windows.Forms.Menu.CloneMenu(Menu): missing
-member System.Windows.Forms.Menu.CreateMenuHandle(): missing
-member System.Windows.Forms.Menu.FindHandle: missing
-member System.Windows.Forms.Menu.FindMenuItem(int, nint): missing
-member System.Windows.Forms.Menu.FindMergePosition(int): missing
-member System.Windows.Forms.Menu.FindShortcut: missing
-member System.Windows.Forms.Menu.GetContextMenu(): missing
-member System.Windows.Forms.Menu.GetMainMenu(): missing
-member System.Windows.Forms.Menu.Handle: missing
-member System.Windows.Forms.Menu.IsParent: missing
-member System.Windows.Forms.Menu.MdiListItem: missing
-member System.Windows.Forms.Menu.MenuItemCollection..ctor(Menu): missing
-member System.Windows.Forms.Menu.MenuItemCollection.Add(string, MenuItem[]): missing
-member System.Windows.Forms.Menu.MenuItemCollection.Clear(): missing
-member System.Windows.Forms.Menu.MenuItemCollection.Contains(MenuItem): missing
-member System.Windows.Forms.Menu.MenuItemCollection.ContainsKey(string): missing
-member System.Windows.Forms.Menu.MenuItemCollection.CopyTo(Array, int): missing
-member System.Windows.Forms.Menu.MenuItemCollection.Count: missing
-member System.Windows.Forms.Menu.MenuItemCollection.Find(string, bool): missing
-member System.Windows.Forms.Menu.MenuItemCollection.GetEnumerator(): missing
-member System.Windows.Forms.Menu.MenuItemCollection.IndexOf(MenuItem): missing
-member System.Windows.Forms.Menu.MenuItemCollection.IndexOfKey(string): missing
-member System.Windows.Forms.Menu.MenuItemCollection.IsReadOnly: missing
-member System.Windows.Forms.Menu.MenuItemCollection.Remove(MenuItem): missing
-member System.Windows.Forms.Menu.MenuItemCollection.RemoveAt(int): missing
-member System.Windows.Forms.Menu.MenuItemCollection.RemoveByKey(string): missing
-member System.Windows.Forms.Menu.MenuItemCollection.this[int]: missing
-member System.Windows.Forms.Menu.MenuItemCollection.this[string]: missing
-member System.Windows.Forms.Menu.MergeMenu(Menu): missing
-member System.Windows.Forms.Menu.Name: missing
-member System.Windows.Forms.Menu.ProcessCmdKey(ref Message, Keys): missing
+member System.Windows.Forms.Menu..ctor(MenuItem[]): out of scope
+member System.Windows.Forms.Menu.CreateMenuHandle(): out of scope
+member System.Windows.Forms.Menu.FindHandle: out of scope
+member System.Windows.Forms.Menu.FindMenuItem(int, nint): out of scope
+member System.Windows.Forms.Menu.FindShortcut: out of scope
+member System.Windows.Forms.Menu.Handle: out of scope
+member System.Windows.Forms.Menu.MenuItemCollection..ctor(Menu): out of scope
+member System.Windows.Forms.Menu.ProcessCmdKey(ref Message, Keys): out of scope
 member System.Windows.Forms.MenuItem.BarBreak: missing
 member System.Windows.Forms.MenuItem.Break: missing
-member System.Windows.Forms.MenuItem.CloneMenu(): missing
-member System.Windows.Forms.MenuItem.CloneMenu(MenuItem): missing
-member System.Windows.Forms.MenuItem.DefaultItem: missing
 member System.Windows.Forms.MenuItem.DrawItem: missing
-member System.Windows.Forms.MenuItem.MdiList: missing
 member System.Windows.Forms.MenuItem.MeasureItem: missing
-member System.Windows.Forms.MenuItem.MenuID: missing
-member System.Windows.Forms.MenuItem.MergeMenu(): missing
-member System.Windows.Forms.MenuItem.MergeMenu(MenuItem): missing
-member System.Windows.Forms.MenuItem.MergeOrder: missing
-member System.Windows.Forms.MenuItem.MergeType: missing
-member System.Windows.Forms.MenuItem.Mnemonic: missing
+member System.Windows.Forms.MenuItem.MenuID: out of scope
 member System.Windows.Forms.MenuItem.OnDrawItem(DrawItemEventArgs): missing
-member System.Windows.Forms.MenuItem.OnInitMenuPopup(EventArgs): missing
 member System.Windows.Forms.MenuItem.OnMeasureItem(MeasureItemEventArgs): missing
-member System.Windows.Forms.MenuItem.OnPopup(EventArgs): missing
 member System.Windows.Forms.MenuItem.OnSelect(EventArgs): missing
 member System.Windows.Forms.MenuItem.OwnerDraw: missing
-member System.Windows.Forms.MenuItem.Parent: missing
 member System.Windows.Forms.MenuItem.PerformSelect(): missing
 member System.Windows.Forms.MenuItem.Select: missing
-member System.Windows.Forms.MenuMerge.Add: missing
-member System.Windows.Forms.MenuMerge.MergeItems: missing
-member System.Windows.Forms.MenuMerge.Remove: missing
-member System.Windows.Forms.MenuMerge.Replace: missing
 member System.Windows.Forms.Message.GetLParam(Type): out of scope
 member System.Windows.Forms.MonthCalendar.GetDisplayRange(bool): missing
 member System.Windows.Forms.MonthCalendar.HitArea.CalendarBackground: missing
@@ -2868,23 +2604,6 @@ member System.Windows.Forms.StatusBar.OnDrawItem(StatusBarDrawItemEventArgs): mi
 member System.Windows.Forms.StatusBar.OnPanelClick(StatusBarPanelClickEventArgs): missing
 member System.Windows.Forms.StatusBar.Panels: missing
 member System.Windows.Forms.StatusBar.StatusBarPanelCollection..ctor(StatusBar): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.Add(StatusBarPanel): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.Add(string): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.AddRange(StatusBarPanel[]): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.Clear(): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.Contains(StatusBarPanel): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.ContainsKey(string): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.Count: missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.GetEnumerator(): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.IndexOf(StatusBarPanel): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.IndexOfKey(string): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.Insert(int, StatusBarPanel): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.IsReadOnly: missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.Remove(StatusBarPanel): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.RemoveAt(int): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.RemoveByKey(string): missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.this[int]: missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection.this[string]: missing
 member System.Windows.Forms.StatusBarDrawItemEventArgs..ctor(Graphics, Font, Rectangle, int, DrawItemState, StatusBarPanel): missing
 member System.Windows.Forms.StatusBarDrawItemEventArgs..ctor(Graphics, Font, Rectangle, int, DrawItemState, StatusBarPanel, Color, Color): missing
 member System.Windows.Forms.StatusBarDrawItemEventArgs.Panel: missing
@@ -2933,23 +2652,6 @@ member System.Windows.Forms.ToolBar.ImageSize: missing
 member System.Windows.Forms.ToolBar.OnButtonClick(ToolBarButtonClickEventArgs): missing
 member System.Windows.Forms.ToolBar.OnButtonDropDown(ToolBarButtonClickEventArgs): missing
 member System.Windows.Forms.ToolBar.ToolBarButtonCollection..ctor(ToolBar): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.Add(ToolBarButton): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.Add(string): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.AddRange(ToolBarButton[]): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.Clear(): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.Contains(ToolBarButton): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.ContainsKey(string): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.Count: missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.GetEnumerator(): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.IndexOf(ToolBarButton): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.IndexOfKey(string): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.Insert(int, ToolBarButton): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.IsReadOnly: missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.Remove(ToolBarButton): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.RemoveAt(int): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.RemoveByKey(string): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.this[int]: missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection.this[string]: missing
 member System.Windows.Forms.ToolBarAppearance.Flat: missing
 member System.Windows.Forms.ToolBarAppearance.Normal: missing
 member System.Windows.Forms.ToolBarButton.Parent: missing
@@ -3261,22 +2963,11 @@ type System.Drawing.Imaging.PropertyItem: missing
 type System.Drawing.Imaging.WmfPlaceableFileHeader: missing
 type System.Drawing.Interop.LOGFONT: out of scope
 type System.Drawing.Interop.LOGFONT.<_lfFaceName>e__FixedBuffer: out of scope
-type System.Drawing.Printing.MarginsConverter: missing
-type System.Drawing.Printing.PaperSource: missing
-type System.Drawing.Printing.PaperSourceKind: missing
+type System.Drawing.Printing.MarginsConverter: out of scope
 type System.Drawing.Printing.PreviewPageInfo: missing
 type System.Drawing.Printing.PreviewPrintController: missing
 type System.Drawing.Printing.PrintController: missing
-type System.Drawing.Printing.PrinterResolution: missing
-type System.Drawing.Printing.PrinterResolutionKind: missing
-type System.Drawing.Printing.PrinterSettings.PaperSizeCollection: missing
-type System.Drawing.Printing.PrinterSettings.PaperSourceCollection: missing
-type System.Drawing.Printing.PrinterSettings.PrinterResolutionCollection: missing
-type System.Drawing.Printing.PrinterSettings.StringCollection: missing
-type System.Drawing.Printing.PrinterUnit: missing
-type System.Drawing.Printing.PrinterUnitConvert: missing
 type System.Drawing.Printing.StandardPrintController: missing
-type System.Drawing.RotateFlipType: missing
 type System.Drawing.StockIconId: missing
 type System.Drawing.StockIconOptions: missing
 type System.Drawing.StringDigitSubstitute: missing
@@ -3369,7 +3060,6 @@ type System.Windows.Forms.DockingAttribute: missing
 type System.Windows.Forms.DockingBehavior: missing
 type System.Windows.Forms.DomainUpDown.DomainItemAccessibleObject: missing
 type System.Windows.Forms.DomainUpDown.DomainUpDownAccessibleObject: missing
-type System.Windows.Forms.FlatButtonAppearance: missing
 type System.Windows.Forms.Form.ControlCollection: out of scope
 type System.Windows.Forms.FrameStyle: missing
 type System.Windows.Forms.GridColumnStylesCollection: missing
@@ -3390,7 +3080,6 @@ type System.Windows.Forms.HtmlHistory: missing
 type System.Windows.Forms.HtmlWindow: missing
 type System.Windows.Forms.HtmlWindowCollection: missing
 type System.Windows.Forms.IAsyncDropTarget: missing
-type System.Windows.Forms.IButtonControl: missing
 type System.Windows.Forms.ICommandExecutor: missing
 type System.Windows.Forms.IComponentEditorPageSite: missing
 type System.Windows.Forms.ICurrencyManagerProvider: missing
@@ -3416,9 +3105,6 @@ type System.Windows.Forms.ListBindingHelper: missing
 type System.Windows.Forms.ListViewItemConverter: out of scope
 type System.Windows.Forms.ListViewItemStateImageIndexConverter: out of scope
 type System.Windows.Forms.MdiClient.ControlCollection: out of scope
-type System.Windows.Forms.Menu: missing
-type System.Windows.Forms.Menu.MenuItemCollection: missing
-type System.Windows.Forms.MenuMerge: missing
 type System.Windows.Forms.MonthCalendar.HitArea: missing
 type System.Windows.Forms.MonthCalendar.HitTestInfo: missing
 type System.Windows.Forms.NativeWindow: out of scope
@@ -3437,10 +3123,8 @@ type System.Windows.Forms.RadioButton.RadioButtonAccessibleObject: missing
 type System.Windows.Forms.RelatedImageListAttribute: missing
 type System.Windows.Forms.RichTextBoxSelectionAttribute: out of scope
 type System.Windows.Forms.RichTextBoxWordPunctuations: out of scope
-type System.Windows.Forms.ScrollableControl: missing
 type System.Windows.Forms.ScrollableControl.DockPaddingEdgesConverter: out of scope
 type System.Windows.Forms.SelectionRangeConverter: missing
-type System.Windows.Forms.StatusBar.StatusBarPanelCollection: missing
 type System.Windows.Forms.StatusBarDrawItemEventArgs: missing
 type System.Windows.Forms.StatusBarDrawItemEventHandler: missing
 type System.Windows.Forms.StatusBarPanelAutoSize: missing
@@ -3452,7 +3136,6 @@ type System.Windows.Forms.StructFormat: missing
 type System.Windows.Forms.TabControl.ControlCollection: out of scope
 type System.Windows.Forms.TabPage.TabPageControlCollection: out of scope
 type System.Windows.Forms.TableLayoutStyleCollection: out of scope
-type System.Windows.Forms.ToolBar.ToolBarButtonCollection: missing
 type System.Windows.Forms.ToolBarAppearance: missing
 type System.Windows.Forms.ToolBarButtonClickEventArgs: missing
 type System.Windows.Forms.ToolBarButtonClickEventHandler: missing

@@ -1,10 +1,11 @@
 AssemblyInfo.cs | CS0119 | NeedsAttention | 3
 AssemblyInfo.cs | System.Windows.Forms | Adjusted | 1
 AssemblyInfo.vb | Encoding | Adjusted | 1
-Dir2Mnu.cs | CS0122 | NeedsAttention | 1
-Dir2Mnu.cs | CS0165 | NeedsAttention | 1
-Dir2Mnu.cs | CS1061 | NeedsAttention | 2
+Dir2Mnu.cs | CS1503 | NeedsAttention | 1
+Dir2Mnu.cs | MenuItem.IsParent | Adjusted | 1
 Dir2Mnu.cs | MenuItem.MenuItems | Adjusted | 1
+Dir2Mnu.cs | MenuItem.Mnemonic | Adjusted | 1
+Dir2Mnu.cs | MenuItem.Parent | Adjusted | 1
 Dir2Mnu.cs | Strings | Adjusted | 1
 Dir2Mnu.cs | System.Windows.Forms | Adjusted | 1
 DirectoryDialog.cs | System.Windows.Forms | Adjusted | 1

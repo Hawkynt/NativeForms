@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`ImageCompat`](#imagecompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat)
+[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`PrintingCompat`](#printingcompat)
 
 #### `ApplicationCompat`
 
@@ -20,7 +20,9 @@ WinForms members of `System.Windows.Forms.Application` that the toolkit's `Appli
 | `get_CommonAppDataRegistry` | `static RegistryKey get_CommonAppDataRegistry()` | The registry key for data every user shares, as WinForms' `Application.CommonAppDataRegistry`: `HKEY_LOCAL_MACHINE\Software\CompanyName\ProductName\ProductVersion`, created when missing. Windows only; elsewhere use `CommonAppDataPath`. |
 | `get_UseWaitCursor` | `static bool get_UseWaitCursor()` | Whether every open form shows the wait cursor, as WinForms' `Application.UseWaitCursor`: setting it sets `UseWaitCursor` on each form in `OpenForms`, and so on all their controls. A form opened while it is on does not pick it up. |
 | `get_UserAppDataRegistry` | `static RegistryKey get_UserAppDataRegistry()` | The user's registry key for application data, as WinForms' `Application.UserAppDataRegistry`: `HKEY_CURRENT_USER\Software\CompanyName\ProductName\ProductVersion`, created when missing. Windows only; elsewhere use `UserAppDataPath`. |
+| `get_VisualStyleState` | `static VisualStyleState get_VisualStyleState()` | Where visual styles apply, as WinForms' `Application.VisualStyleState`: client and non-client areas until set. `IsSupported` follows the client area, so ported owner-draw code takes its classic path when the client area is turned off. The backends draw their own widgets and window frames in the platform's style either way. |
 | `set_UseWaitCursor` | `static void set_UseWaitCursor(bool value)` | Whether every open form shows the wait cursor, as WinForms' `Application.UseWaitCursor`: setting it sets `UseWaitCursor` on each form in `OpenForms`, and so on all their controls. A form opened while it is on does not pick it up. |
+| `set_VisualStyleState` | `static void set_VisualStyleState(VisualStyleState value)` | Where visual styles apply, as WinForms' `Application.VisualStyleState`: client and non-client areas until set. `IsSupported` follows the client area, so ported owner-draw code takes its classic path when the client area is turned off. The backends draw their own widgets and window frames in the platform's style either way. |
 
 #### `ButtonBaseCompat`
 
@@ -119,6 +121,21 @@ The members of GDI+'s `System.Drawing.Image` and `Bitmap` that the toolkit's `II
 | `get_VerticalResolution` | `static float get_VerticalResolution(IImage image)` | 96 dots per inch, as GDI+ gives a bitmap made in memory: NativeForms draws images pixel for pixel. |
 | `set_Tag` | `static void set_Tag(IImage image, object value)` | Any object the code keeps with the image, as GDI+'s `Image.Tag`; it lives as long as the image. |
 
+#### `ImageEditCompat`
+
+GDI+'s image edits on the toolkit's `IImage` (#768). A NativeForms image never changes, so each edit is a new image of the running backend: `RotateFlipped` and `MadeTransparent` are what the importer assigns for GDI+'s in-place `RotateFlip` and `MakeTransparent`; `Clone(rectangle, format)` crops and `GetThumbnailImage` scales.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Clone` | `static IImage Clone(this IImage image, Rectangle rect, PixelFormat format)` | The pixels of `rect` as a new image, as GDI+'s `Bitmap.Clone(rectangle, format)`; it is 32-bit whatever the format. |
+| `Clone` | `static IImage Clone(this IImage image, RectangleF rect, PixelFormat format)` | The pixels of `rect`, rounded out to whole pixels, as a new image; see `Clone(Rectangle, PixelFormat)`. |
+| `GetBounds` | `static RectangleF GetBounds(this IImage image, ref GraphicsUnit pageUnit)` | The image's bounds in pixels, as GDI+'s `Image.GetBounds` gives them for a bitmap. |
+| `GetThumbnailImage` | `static IImage GetThumbnailImage(this IImage image, int thumbWidth, int thumbHeight, Func<bool> callback, nint callbackData)` | The image scaled to `thumbWidth` × `thumbHeight`, as GDI+'s `Image.GetThumbnailImage`: each pixel the average of those it covers. The callback is never called, as GDI+ never calls it either. |
+| `MadeTransparent` | `static IImage MadeTransparent(this IImage image)` | The image with the colour of its bottom-left pixel made transparent, as GDI+'s `Bitmap.MakeTransparent()` leaves it. |
+| `MadeTransparent` | `static IImage MadeTransparent(this IImage image, Color transparentColor)` | The image with every pixel of `transparentColor` made transparent, as GDI+'s `Bitmap.MakeTransparent(color)` leaves it. |
+| `RotateFlipped` | `static IImage RotateFlipped(this IImage image, RotateFlipType rotateFlipType)` | The image turned and flipped as `rotateFlipType` says, as GDI+'s `Image.RotateFlip` leaves it. |
+| `SetResolution` | `static void SetResolution(this IImage image, float xDpi, float yDpi)` | Does nothing: NativeForms draws images pixel for pixel, and every image reads 96 dots per inch. |
+
 #### `ListViewDrawCompat`
 
 WinForms' `DrawText(TextFormatFlags)` of the list view's owner-draw arguments (#765): the flags' horizontal and vertical alignment place the text, which is shortened to fit and drawn in the list's font and the state's colour as the arguments' own `DrawText` does.
@@ -144,9 +161,54 @@ GDI+'s direct pixel access on the toolkit's `IImage` (#768): `LockBits`/`UnlockB
 | `UnlockBits` | `static void UnlockBits(this IImage image, BitmapData bitmapdata)` | Ends a `LockBits`, as GDI+'s `Bitmap.UnlockBits`: what was written into a buffer locked for writing goes into the off-screen bitmap, and a buffer `LockBits` allocated is freed. |
 | `get_PixelFormat` | `static PixelFormat get_PixelFormat(IImage image)` | `Format32bppArgb`: every NativeForms image is 32-bit ARGB, as GDI+ makes a bitmap in memory. |
 
+#### `MenuCompat`
+
+The members of the .NET Framework `Menu`, `MainMenu`, `ContextMenu` and `MenuItem` that their successors `MenuStrip`, `ContextMenuStrip` and `ToolStripMenuItem` do not carry themselves (#762). The import turns the removed menus into those successors; these keep the code that used the old members.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CloneMenu` | `static ContextMenuStrip CloneMenu(this ContextMenuStrip menu)` | A new context menu strip with copies of the items; see `CloneMenu()` of an item. |
+| `CloneMenu` | `static MenuStrip CloneMenu(this MenuStrip menu)` | A new menu strip with copies of the items, as WinForms' `MainMenu.CloneMenu()`; see `CloneMenu()` of an item. |
+| `CloneMenu` | `static ToolStripMenuItem CloneMenu(this ToolStripMenuItem item)` | A copy of the item with copies of its drop-down items, as WinForms' `MenuItem.CloneMenu()`. Clicking a copy clicks the original, so the original's `Click` handlers run, with the original as sender; its `DropDownOpening` and `SelectedChanged` handlers stay with the original. |
+| `CloneMenu` | `static void CloneMenu(this IToolStrip menu, IToolStrip source)` | Makes the strip hold copies of `source`'s items after its own, as WinForms' protected `Menu.CloneMenu(Menu)`; see `CloneMenu()` of an item for what a copy keeps. |
+| `CloneMenu` | `static void CloneMenu(this ToolStripMenuItem item, ToolStripMenuItem source)` | Makes the item a copy of `source`, as WinForms' protected `MenuItem.CloneMenu(MenuItem)`: its settings, and copies of its drop-down items after the item's own. |
+| `FindMergePosition` | `static int FindMergePosition(this IToolStrip menu, int mergeOrder)` | Where an item of the merge order goes among the strip's items, as WinForms' protected `Menu.FindMergePosition`. |
+| `FindMergePosition` | `static int FindMergePosition(this ToolStripMenuItem item, int mergeOrder)` | Where an item of the merge order goes among the drop-down items, as WinForms' protected `Menu.FindMergePosition`: the index of the first item whose merge order (its `MergeIndex`, 0 when unset) is above it. |
+| `GetContextMenu` | `static ContextMenuStrip GetContextMenu(this IToolStrip menu)` | The strip itself when it is a context menu strip, as WinForms' `Menu.GetContextMenu`. |
+| `GetContextMenu` | `static ContextMenuStrip GetContextMenu(this ToolStripMenuItem item)` | The context menu strip the item is on, through its owner items, as WinForms' `Menu.GetContextMenu`; `null` on a menu strip or none. |
+| `GetMainMenu` | `static MenuStrip GetMainMenu(this IToolStrip menu)` | The strip itself when it is a menu strip, as WinForms' `Menu.GetMainMenu`. |
+| `GetMainMenu` | `static MenuStrip GetMainMenu(this ToolStripMenuItem item)` | The menu strip the item is on, through its owner items, as WinForms' `Menu.GetMainMenu`; `null` on a context menu or none. |
+| `MergeMenu` | `static ToolStripMenuItem MergeMenu(this ToolStripMenuItem item)` | A copy of the item, as WinForms' `MenuItem.MergeMenu()`; see `CloneMenu()` of an item. |
+| `MergeMenu` | `static void MergeMenu(this IToolStrip menu, IToolStrip source)` | Merges copies of `source`'s items into the strip's, as WinForms' `Menu.MergeMenu(Menu)`. Each item goes by its `MergeAction`: `Append` and `Insert` add it before the first item of a higher merge order (`MergeIndex`, 0 when unset); `Replace` puts it in place of the items of its order, `MatchOnly` merges its drop-down items into theirs; `Remove` leaves it out. An item of the strip whose own action is `Append` or `Insert` is never replaced. |
+| `MergeMenu` | `static void MergeMenu(this IToolStrip menu, ToolStripMenuItem source)` | Merges copies of an item's drop-down items into the strip's items; see `MergeMenu` of a strip. |
+| `MergeMenu` | `static void MergeMenu(this IToolStrip menu, object source)` | Merges copies of the items of a menu written as `object` into the strip's items; see the other overloads. |
+| `MergeMenu` | `static void MergeMenu(this ToolStripMenuItem item, IToolStrip source)` | Merges copies of a strip's items into the item's drop-down items; see `MergeMenu` of a strip. |
+| `MergeMenu` | `static void MergeMenu(this ToolStripMenuItem item, ToolStripMenuItem source)` | Merges copies of `source`'s drop-down items into the item's, as WinForms' `MenuItem.MergeMenu(MenuItem)`; see `MergeMenu` of a strip. |
+| `MergeMenu` | `static void MergeMenu(this ToolStripMenuItem item, object source)` | Merges copies of the items of a menu written as `object` (a `Menu` variable becomes one) into the item's drop-down items: a menu item's drop-down items or a strip's items. |
+| `get_DefaultItem` | `static bool get_DefaultItem(ToolStripMenuItem item)` | Whether the item is the menu's default item, as WinForms' `MenuItem.DefaultItem`: it is shown in the bold menu font (`Font`). Windows also runs the default item on a double click of its parent; the toolkit does not. |
+| `get_IsParent` | `static bool get_IsParent(IToolStrip menu)` | Whether the strip holds items, as WinForms' `Menu.IsParent`. |
+| `get_IsParent` | `static bool get_IsParent(ToolStripMenuItem item)` | Whether the item holds drop-down items, as WinForms' `Menu.IsParent`. |
+| `get_MdiListItem` | `static ToolStripMenuItem get_MdiListItem(IToolStrip menu)` | The item that lists the MDI children, as WinForms' `Menu.MdiListItem`: a menu strip's `MdiWindowListItem`. |
+| `get_MdiListItem` | `static ToolStripMenuItem get_MdiListItem(ToolStripMenuItem item)` | The item that lists the MDI children, as WinForms' `Menu.MdiListItem`: the menu strip's `MdiWindowListItem` where that is this item or one of its drop-down items, else `null`. |
+| `get_MdiList` | `static bool get_MdiList(ToolStripMenuItem item)` | Whether the item lists the MDI children of the form, as WinForms' `MenuItem.MdiList`: it is the `MdiWindowListItem` of the menu strip it is on. Set it once the item is on the menu strip; on an item that is not, setting it changes nothing. |
+| `get_Mnemonic` | `static char get_Mnemonic(ToolStripMenuItem item)` | The access key of the item, as WinForms' `MenuItem.Mnemonic`: the uppercase character after the single `&` in `Text`, or `'\0'` when there is none (`&&` is a literal ampersand). |
+| `get_Name` | `static string get_Name(ToolStripDropDown menu)` | The name the code gave the context menu, as WinForms' `Menu.Name`; a menu strip and a menu item have a `Name` of their own. Kept beside the drop-down, so one without a name pays nothing. |
+| `set_DefaultItem` | `static void set_DefaultItem(ToolStripMenuItem item, bool value)` | Whether the item is the menu's default item, as WinForms' `MenuItem.DefaultItem`: it is shown in the bold menu font (`Font`). Windows also runs the default item on a double click of its parent; the toolkit does not. |
+| `set_MdiList` | `static void set_MdiList(ToolStripMenuItem item, bool value)` | Whether the item lists the MDI children of the form, as WinForms' `MenuItem.MdiList`: it is the `MdiWindowListItem` of the menu strip it is on. Set it once the item is on the menu strip; on an item that is not, setting it changes nothing. |
+| `set_Name` | `static void set_Name(ToolStripDropDown menu, string value)` | The name the code gave the context menu, as WinForms' `Menu.Name`; a menu strip and a menu item have a `Name` of their own. Kept beside the drop-down, so one without a name pays nothing. |
+
+#### `PrintingCompat`
+
+The members of `System.Drawing.Printing.PrinterSettings` that take GDI+ types the toolkit does not have (#767).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `IsDirectPrintingSupported` | `static bool IsDirectPrintingSupported(this PrinterSettings settings, IImage image)` | Whether the printer takes the image as it is, without the application drawing it: never, as every backend prints the pages a `PrintDocument` draws, so draw the image in a `PrintPage` handler. |
+| `IsDirectPrintingSupported` | `static bool IsDirectPrintingSupported(this PrinterSettings settings, ImageFormat imageFormat)` | Whether the printer takes images of the format as they are, without the application drawing them: never, as every backend prints the pages a `PrintDocument` draws, so draw the image in a `PrintPage` handler. |
+
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
-[`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`BufferedGraphics`](#bufferedgraphics) · [`BufferedGraphicsContext`](#bufferedgraphicscontext) · [`BufferedGraphicsManager`](#bufferedgraphicsmanager) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageFormat`](#imageformat) · [`ImageLockMode`](#imagelockmode) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`ProgressBarRenderer`](#progressbarrenderer) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemFonts`](#systemfonts) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TrackBarRenderer`](#trackbarrenderer) · [`WrapMode`](#wrapmode)
+[`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`BufferedGraphics`](#bufferedgraphics) · [`BufferedGraphicsContext`](#bufferedgraphicscontext) · [`BufferedGraphicsManager`](#bufferedgraphicsmanager) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageFormat`](#imageformat) · [`ImageLockMode`](#imagelockmode) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`ProgressBarRenderer`](#progressbarrenderer) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`RotateFlipType`](#rotatefliptype) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemFonts`](#systemfonts) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TrackBarRenderer`](#trackbarrenderer) · [`WrapMode`](#wrapmode)
 
 #### `BitmapData`
 
@@ -1581,6 +1643,29 @@ Implements `ICloneable`, `IDisposable`.
 | `Xor` | `void Xor(Rectangle rect)` | Keeps what exactly one of it and `rect` covers. |
 | `Xor` | `void Xor(RectangleF rect)` | Keeps what exactly one of it and `rect` covers. |
 | `Xor` | `void Xor(Region region)` | Keeps what exactly one of it and `region` covers. |
+
+#### `RotateFlipType`
+
+GDI+'s rotations and flips (`System.Drawing.RotateFlipType`), with GDI+'s values: the low two bits are the clockwise quarter turns, bit 2 a horizontal flip after the turn, so each flip about Y is a half turn and a flip about X.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `RotateNoneFlipNone` | `0` | Neither turned nor flipped. |
+| `Rotate90FlipNone` | `1` | A quarter turn clockwise. |
+| `Rotate180FlipNone` | `2` | A half turn. |
+| `Rotate270FlipNone` | `3` | Three quarter turns clockwise. |
+| `RotateNoneFlipX` | `4` | Flipped horizontally. |
+| `Rotate90FlipX` | `5` | A quarter turn clockwise, then flipped horizontally. |
+| `Rotate180FlipX` | `6` | A half turn, then flipped horizontally. |
+| `Rotate270FlipX` | `7` | Three quarter turns clockwise, then flipped horizontally. |
+| `RotateNoneFlipY` | `6` | Flipped vertically. |
+| `Rotate90FlipY` | `7` | A quarter turn clockwise, then flipped vertically. |
+| `Rotate180FlipY` | `4` | A half turn, then flipped vertically. |
+| `Rotate270FlipY` | `5` | Three quarter turns clockwise, then flipped vertically. |
+| `RotateNoneFlipXY` | `2` | Flipped both ways. |
+| `Rotate90FlipXY` | `3` | A quarter turn clockwise, then flipped both ways. |
+| `Rotate180FlipXY` | `0` | A half turn, then flipped both ways. |
+| `Rotate270FlipXY` | `1` | Three quarter turns clockwise, then flipped both ways. |
 
 #### `ScrollBarRenderer`
 
@@ -4365,7 +4450,7 @@ WinForms' `System.Windows.Forms.VisualStyles.VisualStyleRenderer` over the toolk
 | `VisualStyleRenderer` | `VisualStyleRenderer(VisualStyleElement element)` | A renderer for `element`. |
 | `VisualStyleRenderer` | `VisualStyleRenderer(string className, int part, int state)` | A renderer for the element of this class, part and state. |
 | `Class` | `string Class { get; }` | The element's class name. |
-| `IsSupported` | `static bool IsSupported { get; }` | Always `true`: every backend draws in its platform's own style. |
+| `IsSupported` | `static bool IsSupported { get; }` | Whether visual styles apply to the client area (`Application.VisualStyleState`, client and non-client areas until set), as in WinForms; every backend draws in its platform's own style. |
 | `LastHResult` | `int LastHResult { get; }` | Always 0: drawing through the theme does not fail. |
 | `Part` | `int Part { get; }` | The element's part. |
 | `State` | `int State { get; }` | The element's state. |
