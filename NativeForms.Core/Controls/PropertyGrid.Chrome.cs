@@ -13,6 +13,7 @@ public partial class PropertyGrid {
   private const int _ButtonPad = 3;         // logical px around a toolbar glyph
   private const int _ToolbarPad = 2;        // logical px around the toolbar buttons
   private const int _CommandsPad = 4;       // logical px above and below the command links
+  private const int _MaxExpandDepth = 10;   // levels ExpandAllGridItems opens, WinForms' limit
   private const string _CommandSeparator = ", ";
 
   [Flags]
@@ -128,25 +129,30 @@ public partial class PropertyGrid {
   /// <summary>Raises <see cref="PropertySortChanged"/>.</summary>
   protected virtual void OnPropertySortChanged(EventArgs e) => this.PropertySortChanged?.Invoke(this, e);
 
-  /// <summary>Expands every category.</summary>
+  /// <summary>
+  /// Expands every category and every row that has rows below it, up to ten levels deep as in WinForms. An object that
+  /// leads back to one already open above it stays closed there.
+  /// </summary>
   public void ExpandAllGridItems() {
-    if (_collapsed.Count == 0)
-      return;
-
     this.CloseEditor();
     this.EndPickerEdit();
     _collapsed.Clear();
+    foreach (var row in _rows)
+      row.Items?.ExpandAll(row, _MaxExpandDepth);
+
     _visualDirty = true;
     this.Invalidate();
   }
 
-  /// <summary>Collapses every category; a selected row inside one is deselected.</summary>
+  /// <summary>Collapses every category and every row; a selected row inside a category is deselected.</summary>
   public void CollapseAllGridItems() {
     this.CloseEditor();
     this.EndPickerEdit();
-    foreach (var row in _rows)
+    foreach (var row in _rows) {
+      row.Items?.CollapseAll();
       if (!_collapsed.Contains(row.Category))
         _collapsed.Add(row.Category);
+    }
 
     _visualDirty = true;
     this.DeselectIfHidden();

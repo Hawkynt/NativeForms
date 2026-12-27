@@ -2348,6 +2348,15 @@ strategy (may differ per platform; note exceptions inline).
         reads `System.ComponentModel`'s display attributes) with `SelectedObjectsChanged`, and
         `SelectedRowChanged` carrying the old and new row; the importer maps them all and marks a project
         class selected into a grid `[GridEditable]`
+  - [x] Rows that open (#1009): a value with parts (`Size`, `Point`, `Rectangle` and their `F` kinds, `Padding`,
+        `Font`), an object that describes itself (`IGridEditable`, `ICustomTypeDescriptor`, `[Bindable]`) or a
+        row with `CreateGridItems` opens into child rows by glyph, arrow keys or `Expanded`; `GridItems` and
+        `Parent` walk them, a child of a value type writes the whole value back through the parent's `Validate`,
+        merged selections merge the children too, and `ExpandAllGridItems`/`CollapseAllGridItems` reach every
+        level. The values read and write WinForms' texts (`10, 20`; `Segoe UI, 9pt, style=Bold`). The generator
+        adds get-only objects that describe themselves; the importer marks the classes with an
+        `ExpandableObjectConverter` `[GridEditable]` and turns a written `GridItem` into `PropertyGridRow`
+        (`PropertyGridExpandTests`, `PropertyGridGeneratorTests`, `PropertyGridImportTests`)
 - [x] `CodeTextBox` / syntax-highlighting editor (owner) — a multiline text surface with a line-number
       gutter, current-line highlight, tab/indent handling, and a pluggable delegate tokenizer for
       colouring (keyword/string/comment spans); optional autocomplete popup reusing the light-dismiss
@@ -3101,7 +3110,7 @@ that list and have since shipped (§7.2, #351; §7.8, #353).
   with `CheckBox`, `ProgressBar` and `TrackBar` promoted on GTK; the Win32 halves and the remaining
   candidates follow.
 - **M12 — Editor depth (§13).** The refinements the shipped M10 controls still want: undo/redo and
-  find/replace in `CodeTextBox`, multiline and nested rows in `PropertyGrid`, virtual mode for
+  find/replace in `CodeTextBox`, multiline rows in `PropertyGrid`, virtual mode for
   `TreeView`. `[~]` (`DataGridView` virtual mode shipped)
 - **M13 — Attribute-driven grids & lists (§14).** Extend the `[GridEditable]` source generator so one
   annotated model emits the `PropertyGrid` rows, the `DataGridView` columns and the `ListView` columns,

@@ -10,7 +10,7 @@ namespace NativeForms.Generators;
 
 /// <summary>
 /// Emits a <c>PopulateGrid(PropertyGrid)</c> method for every <c>[GridEditable]</c> partial class: one row
-/// per public settable property, with the editor inferred from the property type and the category /
+/// per public settable property, and per get-only one whose object describes itself, with the editor inferred from the property type and the category /
 /// description / range read from the <c>Grid*</c> attributes (or, without them, from
 /// <c>System.ComponentModel</c>'s <c>[DisplayName]</c>, <c>[Category]</c>, <c>[Description]</c>,
 /// <c>[Browsable(false)]</c> and <c>[ReadOnly(true)]</c>) — resolved at compile time from the Roslyn
@@ -88,7 +88,8 @@ public sealed class PropertyGridGenerator : IIncrementalGenerator {
       if (member is not IPropertySymbol prop
           || prop.IsStatic || prop.IsIndexer
           || prop.DeclaredAccessibility != Accessibility.Public
-          || prop.GetMethod is null || prop.SetMethod is null
+          || prop.GetMethod is null
+          || (prop.SetMethod is null && !DescribesItself(prop.Type))
           || HasAttribute(prop, "GridIgnoreAttribute")
           || ComponentModelFlag(prop, "BrowsableAttribute") == false)
         continue;
@@ -101,6 +102,14 @@ public sealed class PropertyGridGenerator : IIncrementalGenerator {
       var reference = "this." + prop.Name;
 
       sb.Append("            grid.");
+      if (prop.SetMethod is null) {
+        // An object held for good: its own row cannot be written, the rows below it can.
+        sb.Append("AddRow(").Append(Quote(display)).Append(", () => ").Append(reference).Append(", static _ => { }");
+        AppendOptions(sb, category, description, null, null);
+        sb.AppendLine(").Set = null;");
+        continue;
+      }
+
       if (prop.Type.TypeKind == TypeKind.Enum) {
         sb.Append(HasFlags(prop.Type) ? "AddFlagsEnumRow(" : "AddEnumRow(");
         sb.Append(Quote(display)).Append(", () => ").Append(reference).Append(", v => ").Append(reference).Append(" = v");
@@ -423,6 +432,19 @@ public sealed class PropertyGridGenerator : IIncrementalGenerator {
   }
 
   /// <summary>The attribute of the given name applied to a symbol, or <see langword="null"/>.</summary>
+  /// <summary>Whether a property grid can open an object of the type into rows of its own: it is generated a
+  /// description, or implements one.</summary>
+  private static bool DescribesItself(ITypeSymbol type) {
+    if (type.TypeKind != TypeKind.Class && type.TypeKind != TypeKind.Interface)
+      return false;
+
+    return HasAttribute(type, "GridEditableAttribute") || HasAttribute(type, "BindableAttribute")
+        || IsDescription(type) || type.AllInterfaces.Any(IsDescription);
+
+    static bool IsDescription(ITypeSymbol candidate) => candidate.OriginalDefinition.ToDisplayString()
+        is "Hawkynt.NativeForms.IGridEditable" or "Hawkynt.NativeForms.IBindableItem" or "System.ComponentModel.ICustomTypeDescriptor";
+  }
+
   private static AttributeData? GetAttribute(ISymbol symbol, string attributeName) {
     foreach (var attribute in symbol.GetAttributes())
       if (attribute.AttributeClass?.Name == attributeName)

@@ -22,7 +22,7 @@ public partial class PropertyGrid {
   /// name and editor): a row shows the shared value, or nothing where the values differ, and a commit
   /// writes all of them. A row read-only on any object is read-only. Setting a different selection raises
   /// <see cref="SelectedObjectsChanged"/> once; setting the same objects again only re-reads the rows.
-  /// The selected row is kept when the new rows have one of the same name.
+  /// Open rows stay open, and the selected row is kept, when the new rows have one of the same name.
   /// </summary>
   /// <exception cref="ArgumentException">An element is <see langword="null"/>.</exception>
   [DesignerBrowsable(false)]
@@ -53,7 +53,8 @@ public partial class PropertyGrid {
 
   /// <summary>Replaces the rows with the selection's, keeping the selected row by name.</summary>
   private void ShowSelectedObjects() {
-    var keep = _selectedRow?.Name;
+    var keep = _selectedRow;
+    var before = _rows.ToArray();
     this.EndEdit(commit: false);
     this.EndPickerEdit();
     this.HideNameTip();
@@ -66,17 +67,23 @@ public partial class PropertyGrid {
     else if (objects.Length > 1)
       this.MergeRows(objects);
 
-    PropertyGridRow? again = null;
-    if (keep is not null)
-      foreach (var row in _rows)
-        if (string.Equals(row.Name, keep, StringComparison.Ordinal) && this.PassesFilter(row) && !_collapsed.Contains(row.Category)) {
-          again = row;
-          break;
-        }
-
-    this.SetSelectedRow(again);
+    PropertyGridItems.KeepExpanded(before, _rows);
+    var again = keep is null ? null : this.SameRow(keep);
+    this.SetSelectedRow(again is not null && this.VisualIndexOf(again) >= 0 ? again : null);
     this.ClampTop();
     this.Invalidate();
+  }
+
+  /// <summary>The row now at the place <paramref name="old"/> had: the same names from the top down.</summary>
+  private PropertyGridRow? SameRow(PropertyGridRow old) {
+    if (old.Parent is { } parent)
+      return this.SameRow(parent)?.GridItems[old.Name];
+
+    foreach (var row in _rows)
+      if (string.Equals(row.Name, old.Name, StringComparison.Ordinal) && this.PassesFilter(row) && !_collapsed.Contains(row.Category))
+        return row;
+
+    return null;
   }
 
   /// <summary>Lets every object add its rows, then keeps the rows all of them have, merged into one each.</summary>
@@ -122,7 +129,7 @@ public partial class PropertyGrid {
   }
 
   /// <summary>One row over the same property of several objects.</summary>
-  private static PropertyGridRow Merge(PropertyGridRow[] parts) {
+  internal static PropertyGridRow Merge(PropertyGridRow[] parts) {
     var first = parts[0];
     var writable = true;
     foreach (var part in parts)
@@ -146,6 +153,7 @@ public partial class PropertyGrid {
 
         return null;
       },
+      Items = Array.TrueForAll(parts, static p => p.Items is not null) ? PropertyGridItems.OfMerged(parts) : null,
     };
   }
 

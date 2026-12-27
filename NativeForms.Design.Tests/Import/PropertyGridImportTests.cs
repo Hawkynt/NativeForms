@@ -131,6 +131,71 @@ internal sealed class PropertyGridImportTests {
   }
 
   [Test]
+  public void Given_properties_with_an_expandable_converter_Then_they_open_into_the_rows_of_their_class() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Shop.Designer.cs"] = """
+        namespace Store;
+        partial class Shop {
+          private void InitializeComponent() {
+            this.grid = new System.Windows.Forms.PropertyGrid();
+            this.SuspendLayout();
+            this.grid.Name = "grid";
+            this.Controls.Add(this.grid);
+            this.ResumeLayout(false);
+          }
+          private System.Windows.Forms.PropertyGrid grid;
+        }
+        """,
+      ["Shop.cs"] = """
+        using System.ComponentModel;
+        using System.Windows.Forms;
+        namespace Store;
+        public class Plain { public int Depth { get; set; } }
+        [TypeConverter(typeof(ExpandableObjectConverter))]
+        public class Address { public string Street { get; set; } = "Main"; }
+        public class Contact { public int Phone { get; set; } = 1; }
+        public class Customer {
+          public string Name { get; set; } = "";
+          public Address Home { get; } = new Address();
+          [TypeConverter(typeof(ExpandableObjectConverter))]
+          public Contact Office { get; set; } = new Contact();
+          public Plain Other { get; } = new Plain();
+        }
+        public partial class Shop : Form {
+          public Customer Current = new Customer();
+          public Shop() { InitializeComponent(); grid.SelectedObject = Current; }
+          public void Open() {
+            GridItem home = grid.SelectedGridItem;
+            home.Expanded = true;
+            home.GridItems[0].Select();
+          }
+          public string Path() { return grid.SelectedGridItem.Parent.Label + "." + grid.SelectedGridItem.Label; }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var code = result.Files["Shop.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Match(@"GridEditable\](?s:.{0,120})partial class Address").And.Match(@"GridEditable\]\r?\npublic partial class Contact"), code);
+      Assert.That(code, Does.Contain("public class Plain"), "WinForms does not open it either");
+    });
+
+    var shop = Run(result.Files);
+    var grid = Field<PropertyGrid>(shop, "grid");
+    grid.SelectedRow = grid.Rows.Single(static r => r.Name == "Home");
+    shop.GetType().GetMethod("Open")!.Invoke(shop, []);
+    grid.SelectedRow!.Set!("Side");
+    var current = shop.GetType().GetField("Current")!.GetValue(shop)!;
+    var home = current.GetType().GetProperty("Home")!.GetValue(current)!;
+    Assert.Multiple(() => {
+      Assert.That(grid.Rows.Select(static r => r.Name), Is.EqualTo(new[] { "Name", "Home", "Office" }));
+      Assert.That(shop.GetType().GetMethod("Path")!.Invoke(shop, []), Is.EqualTo("Home.Street"));
+      Assert.That(home.GetType().GetProperty("Street")!.GetValue(home), Is.EqualTo("Side"));
+      Assert.That(grid.Rows[2].GridItems["Phone"]!.Get(), Is.EqualTo("1"));
+    });
+  }
+
+  [Test]
   public void Given_an_object_the_project_does_not_declare_Then_the_selection_is_reported() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Shop.Designer.cs"] = """

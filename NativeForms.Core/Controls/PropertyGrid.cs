@@ -140,27 +140,66 @@ public sealed class PropertyGridRow(string name, Func<string> get, Action<string
   /// <summary>What the row stands for: always <see cref="NativeForms.GridItemType.Property"/>, as categories are headers, not rows.</summary>
   public GridItemType GridItemType => GridItemType.Property;
 
-  /// <summary>Whether the row has rows below it to expand: never, a row is one value.</summary>
-  public bool Expandable => false;
-
-  /// <summary>Whether the row's rows below it are shown: never, it has none.</summary>
-  /// <exception cref="NotSupportedException">Set to <see langword="true"/>: the row cannot expand, as in WinForms.</exception>
-  public bool Expanded {
-    get => false;
+  /// <summary>
+  /// Makes the rows below this one, or <see langword="null"/> for a row that is one value. The grid calls it once,
+  /// when the row first opens or its <see cref="GridItems"/> are read, and sets their <see cref="Parent"/>. A row
+  /// added with <see cref="PropertyGrid.AddRow{T}"/> needs none: its value's own parts are its rows.
+  /// </summary>
+  public Func<IEnumerable<PropertyGridRow>>? CreateGridItems {
+    get => this.Items?.Source;
     set {
-      if (value)
-        throw new NotSupportedException("A property grid row has no rows below it to expand.");
+      this.Items = value is null ? null : PropertyGridItems.OfSource(value);
+      this.Owner?.RowItemsChanged();
     }
   }
 
-  /// <summary>The rows below this one: <see cref="GridItemCollection.Empty"/>.</summary>
-  public GridItemCollection GridItems => GridItemCollection.Empty;
+  /// <summary>
+  /// Whether the row has rows below it to expand: its value has parts (a size, a padding, a font), is an object that
+  /// describes itself, or <see cref="CreateGridItems"/> makes rows.
+  /// </summary>
+  public bool Expandable => this.Items is { } items && items.HasRows(this);
 
-  /// <summary>The item above the row: <see langword="null"/>, as categories are headers, not items.</summary>
-  public PropertyGridRow? Parent => null;
+  /// <summary>Whether the rows below this one are shown. Closing a row that holds the selected one selects it instead.</summary>
+  /// <exception cref="NotSupportedException">Set to <see langword="true"/> on a row that is not <see cref="Expandable"/>, as in WinForms.</exception>
+  public bool Expanded {
+    get => this.Items is { IsExpanded: true } && this.Expandable;
+    set {
+      if (value && !this.Expandable)
+        throw new NotSupportedException("The property grid row has no rows below it to expand.");
+      if (this.Items is not { } items || items.IsExpanded == value)
+        return;
 
-  /// <summary>The grid the row was added to, or <see langword="null"/>.</summary>
-  internal PropertyGrid? Owner { get; set; }
+      items.IsExpanded = value;
+      this.Owner?.RowItemsChanged();
+    }
+  }
+
+  /// <summary>The rows below this one, whether they are shown or not; <see cref="GridItemCollection.Empty"/> when it is one value.</summary>
+  public GridItemCollection GridItems => this.Items?.RowsOf(this) ?? GridItemCollection.Empty;
+
+  /// <summary>The row this one is a part of, or <see langword="null"/> for a row of the grid itself, as categories are headers, not items.</summary>
+  public PropertyGridRow? Parent { get; internal set; }
+
+  /// <summary>Where the rows below this one come from and whether they are shown; <see langword="null"/> for one value.</summary>
+  internal PropertyGridItems? Items { get; set; }
+
+  /// <summary>The row of the grid itself this one is below, or this one.</summary>
+  internal PropertyGridRow Top => this.Parent is { } parent ? parent.Top : this;
+
+  /// <summary>Whether <paramref name="row"/> is directly below this one now.</summary>
+  internal bool HasItem(PropertyGridRow row) {
+    foreach (var item in this.GridItems)
+      if (ReferenceEquals(item, row))
+        return true;
+
+    return false;
+  }
+
+  /// <summary>The grid the row, or the row it is below, was added to; <see langword="null"/> for none.</summary>
+  internal PropertyGrid? Owner {
+    get => this.Parent is { } parent ? parent.Owner : field;
+    set;
+  }
 
   /// <summary>Selects the row in its grid, as <see cref="PropertyGrid.SelectedRow"/> does.</summary>
   /// <returns><see langword="true"/> when the row is selected now; <see langword="false"/> when it is in no grid or the grid's filter hides it.</returns>
@@ -204,9 +243,9 @@ public partial class PropertyGrid : OwnerDrawnControl {
   private readonly List<PropertyGridRow> _rows = [];
   private readonly List<string> _collapsed = [];   // category names currently collapsed
 
-  // The flattened visible rows: a category header (RowIndex < 0, its name in Category) or a property
-  // (RowIndex is the index into _rows). Rebuilt lazily.
-  private readonly List<(int RowIndex, string Category)> _visual = [];
+  // The flattened visible lines: a category header (no Row, its name in Category) or a row, one of _rows or below
+  // one of them. Expandable is what the row said when the lines were laid out. Rebuilt lazily.
+  private readonly List<(PropertyGridRow? Row, string Category, bool Expandable)> _visual = [];
   private bool _visualDirty = true;
 
   private int _topIndex;               // the first visual line painted
@@ -241,8 +280,12 @@ public partial class PropertyGrid : OwnerDrawnControl {
   /// <summary>The rows, in insertion order; categories are formed from their <see cref="PropertyGridRow.Category"/>.</summary>
   public IReadOnlyList<PropertyGridRow> Rows => _rows;
 
-  /// <summary>Whether <paramref name="row"/> is one of <see cref="Rows"/> now.</summary>
+  /// <summary>Whether <paramref name="row"/> is one of <see cref="Rows"/>, or below one of them, now.</summary>
   internal bool Owns(PropertyGridRow row) {
+    for (; row.Parent is { } parent; row = parent)
+      if (!parent.HasItem(row))
+        return false;
+
     foreach (var mine in _rows)
       if (ReferenceEquals(mine, row))
         return true;
@@ -265,7 +308,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
   /// cref="PropertyGridRow.Set"/> string plumbing and no reflection: <c>bool</c> → check box,
   /// <c>bool?</c> → tristate, a numeric type → number (clamped to <paramref name="minimum"/>/
   /// <paramref name="maximum"/>, or nullable → allows empty), <see cref="System.Drawing.Color"/> →
-  /// colour picker, everything else → text. Use <see cref="AddEnumRow{TEnum}(string, Func{TEnum}, Action{TEnum}, string?, string?)"/> for an enum drop-down.
+  /// colour picker, everything else → text. A value with parts of its own (a size, a point, a rectangle, a
+  /// padding, a font, an object that describes itself) opens into <see cref="PropertyGridRow.GridItems"/>. Use <see cref="AddEnumRow{TEnum}(string, Func{TEnum}, Action{TEnum}, string?, string?)"/> for an enum drop-down.
   /// </summary>
   public PropertyGridRow AddRow<T>(
       string name,
@@ -292,6 +336,12 @@ public partial class PropertyGrid : OwnerDrawnControl {
 
     if (category is not null)
       row.Category = category;
+
+    if (PropertyGridItems.MayHaveParts(typeof(T))) {
+      row.Items = PropertyGridItems.OfValue(row, () => get(), v => set((T)v!));
+      if (PropertyGridItems.IsDescribedObject(typeof(T)))
+        row.Set = null; // an object is edited through the rows below it: there is no text to read it from
+    }
 
     this.AddRow(row);
     return row;
@@ -427,7 +477,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
     return row;
   }
 
-  private static PropertyGridEditor EditorFor(Type underlying, bool nullable)
+  internal static PropertyGridEditor EditorFor(Type underlying, bool nullable)
       => underlying == typeof(bool) ? (nullable ? PropertyGridEditor.TriState : PropertyGridEditor.Boolean)
           : underlying == typeof(Color) ? PropertyGridEditor.Color
           : underlying == typeof(DateOnly) ? PropertyGridEditor.Date
@@ -441,39 +491,40 @@ public partial class PropertyGrid : OwnerDrawnControl {
           || t == typeof(uint) || t == typeof(ulong) || t == typeof(ushort)
           || t == typeof(double) || t == typeof(float) || t == typeof(decimal);
 
-  private static string FormatValue<T>(T value) => value switch {
+  internal static string FormatValue<T>(T value) => value switch {
     null => string.Empty,
     bool b => b ? "True" : "False",
     Color c => ColorMath.ToHex(c, withAlpha: c.A < 255),
     string s => s,
+    _ when PropertyGridItems.TextOf(value) is { } text => text,
     IFormattable f => f.ToString(null, System.Globalization.CultureInfo.CurrentCulture),
     _ => value.ToString() ?? string.Empty,
   };
 
-  private static T ParseValue<T>(string text) {
-    var nullableUnderlying = Nullable.GetUnderlyingType(typeof(T));
+  private static T ParseValue<T>(string text) => (T)ParseValue(typeof(T), text)!;
+
+  /// <summary>Reads <paramref name="text"/> as a value of <paramref name="type"/>; throws where it is none.</summary>
+  internal static object? ParseValue(Type type, string text) {
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    var nullableUnderlying = Nullable.GetUnderlyingType(type);
     if (nullableUnderlying is not null && string.IsNullOrWhiteSpace(text))
-      return default!; // an empty value on a nullable type is null
+      return null; // an empty value on a nullable type is null
 
-    var target = nullableUnderlying ?? typeof(T);
-    object parsed;
+    var target = nullableUnderlying ?? type;
     if (target == typeof(bool))
-      parsed = string.Equals(text.Trim(), "True", StringComparison.OrdinalIgnoreCase);
-    else if (target == typeof(Color)) {
+      return string.Equals(text.Trim(), "True", StringComparison.OrdinalIgnoreCase);
+    if (target == typeof(Color)) {
       ColorMath.TryParseHex(text, out var c);
-      parsed = c;
-    } else if (target == typeof(string))
-      return (T)(object)text;
-    else if (target == typeof(DateTime))
-      parsed = DateTime.Parse(text, System.Globalization.CultureInfo.CurrentCulture);
-    else if (target == typeof(DateOnly))
-      parsed = DateOnly.Parse(text, System.Globalization.CultureInfo.CurrentCulture);
-    else if (target == typeof(TimeOnly))
-      parsed = TimeOnly.Parse(text, System.Globalization.CultureInfo.CurrentCulture);
-    else
-      parsed = Convert.ChangeType(text, target, System.Globalization.CultureInfo.CurrentCulture);
+      return c;
+    }
 
-    return (T)parsed;
+    return target == typeof(string) ? text
+        : target == typeof(DateTime) ? DateTime.Parse(text, culture)
+        : target == typeof(DateOnly) ? DateOnly.Parse(text, culture)
+        : target == typeof(TimeOnly) ? TimeOnly.Parse(text, culture)
+        : target.IsEnum ? Enum.Parse(target, text)
+        : PropertyGridItems.TryParse(target, text, culture, out var parts) ? parts
+        : Convert.ChangeType(text, target, culture);
   }
 
   /// <summary>Removes every row.</summary>
@@ -529,17 +580,23 @@ public partial class PropertyGrid : OwnerDrawnControl {
     this.OnSelectedRowChanged(new SelectedRowChangedEventArgs(old, row));
   }
 
-  /// <summary>Drops the selection when the selected row is no longer laid out (collapsed, filtered).</summary>
+  /// <summary>
+  /// Drops the selection when the selected row is no longer laid out (collapsed, filtered): to the nearest row
+  /// above it in the hierarchy that is, as WinForms does, or to nothing.
+  /// </summary>
   private void DeselectIfHidden() {
-    if (_selectedRow is not null && this.VisualIndexOf(_selectedRow) < 0)
-      this.SetSelectedRow(null);
+    var row = _selectedRow;
+    while (row is not null && this.VisualIndexOf(row) < 0)
+      row = row.Parent;
+
+    this.SetSelectedRow(row);
   }
 
   /// <summary>The visual line showing <paramref name="row"/>, or -1 when it is not laid out.</summary>
   private int VisualIndexOf(PropertyGridRow row) {
     this.EnsureVisual();
     for (var v = 0; v < _visual.Count; ++v)
-      if (_visual[v].RowIndex >= 0 && ReferenceEquals(_rows[_visual[v].RowIndex], row))
+      if (_visual[v].Row is not null && ReferenceEquals(_visual[v].Row!, row))
         return v;
 
     return -1;
@@ -562,6 +619,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
     reset();
     row.ErrorText = null;
     var now = row.Get();
+    this.RefreshItems();
     this.Invalidate();
     if (!string.Equals(old, now, StringComparison.Ordinal))
       this.OnPropertyValueChanged(new PropertyValueChangedEventArgs(row, old, now));
@@ -577,7 +635,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
       var visual = _selectedRow is null ? -1 : this.VisualIndexOf(_selectedRow);
       var client = visual < _topIndex || this.LineTop(visual + 1) > this.Height
           ? new Point(0, this.GridTop)
-          : new Point(this.LogicalToDevice(_Indent), this.LineTop(visual + 1));
+          : new Point(this.LogicalToDevice(_Indent) + IndentOf(_selectedRow!), this.LineTop(visual + 1));
       return this.PointToScreen(client);
     }
   }
@@ -643,10 +701,13 @@ public partial class PropertyGrid : OwnerDrawnControl {
 
   /// <summary>Validates <paramref name="row"/>, expands its category and scrolls it into view.</summary>
   private void Reveal(PropertyGridRow row) {
-    if (!_rows.Contains(row))
+    if (!this.Owns(row))
       throw new ArgumentException("The row does not belong to this PropertyGrid.", nameof(row));
-    if (!this.PassesFilter(row))
+    if (!this.PassesFilter(row.Top))
       throw new InvalidOperationException("The row is hidden by the RowFilter.");
+
+    for (var parent = row.Parent; parent is not null; parent = parent.Parent)
+      parent.Expanded = true;
 
     if (_collapsed.Remove(row.Category)) {
       this.CloseEditor();
@@ -728,7 +789,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
 
     if ((_sort & PropertySort.Categorized) == 0) {
       foreach (var i in order)
-        _visual.Add((i, _rows[i].Category));
+        this.AddLines(_rows[i]);
 
       this.ClampTop();
       return;
@@ -745,13 +806,13 @@ public partial class PropertyGrid : OwnerDrawnControl {
       categories.Sort(static (a, b) => CompareNames(a, b));
 
     foreach (var category in categories) {
-      _visual.Add((-1, category));
+      _visual.Add((null, category, false));
       if (_collapsed.Contains(category))
         continue;
 
       foreach (var i in order)
         if (string.Equals(_rows[i].Category, category, StringComparison.Ordinal))
-          _visual.Add((i, category));
+          this.AddLines(_rows[i]);
     }
 
     this.ClampTop();
@@ -802,11 +863,11 @@ public partial class PropertyGrid : OwnerDrawnControl {
 
     var y = gridTop;
     for (var v = _topIndex; v < _visual.Count && y < gridBottom; ++v) {
-      var (rowIndex, category) = _visual[v];
-      if (rowIndex < 0)
+      var (row, category, expandable) = _visual[v];
+      if (row is null)
         this.PaintCategory(g, theme, category, y, rowHeight, v > _topIndex);
       else
-        this.PaintRow(g, theme, _rows[rowIndex], ReferenceEquals(_rows[rowIndex], _selectedRow), splitX, y, rowHeight);
+        this.PaintRow(g, theme, row, expandable, ReferenceEquals(row, _selectedRow), splitX, y, rowHeight);
 
       y += rowHeight;
     }
@@ -836,7 +897,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
     g.DrawText(category, this.Font, Pick(look?.CategoryForeColor, theme.HeaderText), new Rectangle(rowHeight, y, this.Width - rowHeight, rowHeight), ContentAlignment.MiddleLeft);
   }
 
-  private void PaintRow(IGraphics g, ITheme theme, PropertyGridRow row, bool selected, int splitX, int y, int rowHeight) {
+  private void PaintRow(IGraphics g, ITheme theme, PropertyGridRow row, bool expandable, bool selected, int splitX, int y, int rowHeight) {
     var look = _look;
     var text = Pick(look?.ViewForeColor, theme.ControlText);
     var disabled = Pick(look?.DisabledItemForeColor, theme.DisabledText);
@@ -852,12 +913,18 @@ public partial class PropertyGrid : OwnerDrawnControl {
       nameColor = focused ? Pick(look?.SelectedItemWithFocusForeColor, theme.SelectionText) : theme.SelectionText;
     }
 
+    // The glyph takes the row's indent, where a row without one shows its error marker.
+    var indent = IndentOf(row);
+    if (expandable)
+      ExpandGlyph.Draw(g, theme, indent, y, _Indent, rowHeight, row.Items!.IsExpanded, this.CanShowVisualStyleGlyphs);
+
+    var nameLeft = NameLeft(row, expandable);
     if (!string.IsNullOrEmpty(row.ErrorText))
-      this.PaintErrorMarker(g, y, rowHeight);
+      this.PaintErrorMarker(g, nameLeft - _CellPad - _Indent, y, rowHeight);
 
-    g.DrawText(row.Name, this.Font, nameColor, new Rectangle(_Indent + _CellPad, y, this.NameWidth(splitX), rowHeight), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
+    g.DrawText(row.Name, this.Font, nameColor, new Rectangle(nameLeft, y, NameWidth(splitX, nameLeft), rowHeight), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
 
-    if (_editVisual >= 0 && _visual[_editVisual].RowIndex >= 0 && ReferenceEquals(_rows[_visual[_editVisual].RowIndex], row))
+    if (_editVisual >= 0 && _visual[_editVisual].Row is not null && ReferenceEquals(_visual[_editVisual].Row!, row))
       return; // the hosted text editor covers this value cell
 
     if (this.IsPickerEditing(row))
@@ -921,15 +988,15 @@ public partial class PropertyGrid : OwnerDrawnControl {
   }
 
   /// <summary>The error marker in a row indent: a disc in the alert red with a white "!".</summary>
-  private void PaintErrorMarker(IGraphics g, int y, int rowHeight) {
+  private void PaintErrorMarker(IGraphics g, int left, int y, int rowHeight) {
     var size = Math.Max(1, Math.Min(_Indent - 4, rowHeight - 6));
-    var disc = new Rectangle((_Indent - size) / 2, y + ((rowHeight - size) / 2), size, size);
+    var disc = new Rectangle(left + ((_Indent - size) / 2), y + ((rowHeight - size) / 2), size, size);
     g.FillEllipse(GlyphRenderer.Warning, disc);
     g.DrawText("!", this.Font, Color.White, disc, ContentAlignment.MiddleCenter);
   }
 
-  /// <summary>The width a row name has between its indent and the splitter.</summary>
-  private int NameWidth(int splitX) => Math.Max(0, splitX - _Indent - (2 * _CellPad));
+  /// <summary>The width a name starting at <paramref name="nameLeft"/> has before the splitter.</summary>
+  private static int NameWidth(int splitX, int nameLeft) => Math.Max(0, splitX - nameLeft - _CellPad);
 
   private void PaintDescription(IGraphics g, ITheme theme, int top) {
     var look = _look;
@@ -1012,14 +1079,17 @@ public partial class PropertyGrid : OwnerDrawnControl {
     if (v < 0)
       return;
 
-    var (rowIndex, category) = _visual[v];
-    if (rowIndex < 0) {
+    var (row, category, expandable) = _visual[v];
+    if (row is null) {
       this.ToggleCategory(category);
       return;
     }
 
-    var row = _rows[rowIndex];
     this.SetSelectedRow(row);
+    if (expandable && e.X >= IndentOf(row) && e.X < IndentOf(row) + _Indent) {
+      row.Expanded = !row.Expanded;
+      return;
+    }
 
     if (e.X <= this.SplitX)
       return;
@@ -1027,7 +1097,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
     if (HasCustomEditor(row) && e.X >= this.EllipsisButton(0, this.RowHeight).Left)
       this.RunCustomEditor(row);
     else
-      this.ActivateValue(v, rowIndex);
+      this.ActivateValue(v, row);
   }
 
   /// <inheritdoc/>
@@ -1072,7 +1142,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
 
     this.EnsureVisual();
     var v = e.X < this.SplitX ? this.VisualAt(e.Y) : -1;
-    var row = v >= 0 && _visual[v].RowIndex >= 0 ? _rows[_visual[v].RowIndex] : null;
+    var row = v >= 0 ? _visual[v].Row : null;
     (_tip ??= new(this, this.HoveredNameTip)).Location = e.Location;
     if (ReferenceEquals(row, _tipRow))
       return;
@@ -1084,7 +1154,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
   /// <summary>The hovered row's full name when the name column trims it, else <see langword="null"/>.</summary>
   private string? HoveredNameTip()
       => _tipRow is { } row && this.Backend is { } backend
-          && backend.MeasureText(row.Name, this.Font).Width > this.NameWidth(this.SplitX)
+          && backend.MeasureText(row.Name, this.Font).Width > NameWidth(this.SplitX, NameLeft(row, row.Expandable))
               ? row.Name
               : null;
 
@@ -1104,8 +1174,10 @@ public partial class PropertyGrid : OwnerDrawnControl {
 
       case Keys.Down: this.MoveSelection(1); e.Handled = true; break;
       case Keys.Up: this.MoveSelection(-1); e.Handled = true; break;
+      case Keys.Right or Keys.Add when _selectedRow is { } closed && this.OpenOrEnter(closed, enter: e.KeyCode == Keys.Right): e.Handled = true; break;
+      case Keys.Left or Keys.Subtract when _selectedRow is { } open && this.CloseOrLeave(open, leave: e.KeyCode == Keys.Left): e.Handled = true; break;
       case Keys.Enter or Keys.F2 when _selectedRow is { } selected && this.VisualIndexOf(selected) is var v and >= 0:
-        this.ActivateValue(v, _visual[v].RowIndex);
+        this.ActivateValue(v, selected);
         e.Handled = true;
         break;
     }
@@ -1149,9 +1221,9 @@ public partial class PropertyGrid : OwnerDrawnControl {
     // skipping headers; at either end with no row left, the selection stays.
     var v = _selectedRow is { } selected ? this.VisualIndexOf(selected) : -1;
     for (var next = v + delta; next >= 0 && next < _visual.Count; next += delta)
-      if (_visual[next].RowIndex >= 0) {
+      if (_visual[next].Row is not null) {
         this.ScrollToLine(next);
-        this.SetSelectedRow(_rows[_visual[next].RowIndex]);
+        this.SetSelectedRow(_visual[next].Row!);
         return;
       }
   }
@@ -1166,8 +1238,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
     this.Invalidate();
   }
 
-  private void ActivateValue(int visual, int rowIndex) {
-    var row = _rows[rowIndex];
+  private void ActivateValue(int visual, PropertyGridRow row) {
     if (row.Set is null)
       return;
 
@@ -1254,8 +1325,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
       return true;
 
     var visual = _editVisual;
-    if (commit && visual < _visual.Count && _visual[visual].RowIndex >= 0
-        && !this.Commit(_rows[_visual[visual].RowIndex], _editor.Text)) {
+    if (commit && visual < _visual.Count && _visual[visual].Row is not null
+        && !this.Commit(_visual[visual].Row!, _editor.Text)) {
       _editRejected = true;
       _editor.Focus();
       return false;
@@ -1277,8 +1348,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
 
   /// <summary>Escape: drops the typed text, and with it the error a refused commit of it raised.</summary>
   private void CancelEdit() {
-    if (_editRejected && _editVisual >= 0 && _editVisual < _visual.Count && _visual[_editVisual].RowIndex >= 0)
-      _rows[_visual[_editVisual].RowIndex].ErrorText = null;
+    if (_editRejected && _editVisual >= 0 && _editVisual < _visual.Count && _visual[_editVisual].Row is not null)
+      _visual[_editVisual].Row!.ErrorText = null;
 
     this.EndEdit(commit: false);
   }
@@ -1322,6 +1393,7 @@ public partial class PropertyGrid : OwnerDrawnControl {
 
     row.ErrorText = null;
     var applied = row.Get();
+    this.RefreshItems();
     this.Invalidate();
     if (!string.Equals(old, applied, StringComparison.Ordinal))
       this.OnPropertyValueChanged(new PropertyValueChangedEventArgs(row, old, applied));
@@ -1378,8 +1450,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
   }
 
   private IReadOnlyList<string> ChoiceList
-      => _choiceVisual >= 0 && _choiceVisual < _visual.Count && _visual[_choiceVisual].RowIndex >= 0
-          ? _rows[_visual[_choiceVisual].RowIndex].Choices ?? [] : [];
+      => _choiceVisual >= 0 && _choiceVisual < _visual.Count && _visual[_choiceVisual].Row is not null
+          ? _visual[_choiceVisual].Row!.Choices ?? [] : [];
 
   private void OnChoicePaint(IGraphics g) {
     var theme = this.Theme;
@@ -1433,8 +1505,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
     var picked = choices[index];
     _choicePopup?.Hide();
     _choiceVisual = -1;
-    if (visual < _visual.Count && _visual[visual].RowIndex >= 0)
-      this.Commit(_rows[_visual[visual].RowIndex], picked);
+    if (visual < _visual.Count && _visual[visual].Row is not null)
+      this.Commit(_visual[visual].Row!, picked);
 
     this.Focus();
   }
@@ -1484,8 +1556,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
   // The nine cell values for the row being grid-edited: its GridValues (spatial enum) or the default
   // alignment names.
   private IReadOnlyList<string> CurrentGridCells()
-      => _alignVisual >= 0 && _alignVisual < _visual.Count && _visual[_alignVisual].RowIndex >= 0
-          && _rows[_visual[_alignVisual].RowIndex].GridValues is { Count: > 0 } custom
+      => _alignVisual >= 0 && _alignVisual < _visual.Count && _visual[_alignVisual].Row is not null
+          && _visual[_alignVisual].Row!.GridValues is { Count: > 0 } custom
               ? custom
               : _AlignNames;
 
@@ -1493,8 +1565,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
     var theme = this.Theme;
     var cells = this.CurrentGridCells();
     var isAlign = ReferenceEquals(cells, _AlignNames);
-    var current = _alignVisual >= 0 && _alignVisual < _visual.Count && _visual[_alignVisual].RowIndex >= 0
-        ? _rows[_visual[_alignVisual].RowIndex].Get() : string.Empty;
+    var current = _alignVisual >= 0 && _alignVisual < _visual.Count && _visual[_alignVisual].Row is not null
+        ? _visual[_alignVisual].Row!.Get() : string.Empty;
 
     g.FillRectangle(theme.FieldBackground, new Rectangle(0, 0, (3 * _AlignCell) + 2, (3 * _AlignCell) + 2));
     for (var i = 0; i < 9; ++i) {
@@ -1534,8 +1606,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
 
     _alignPopup?.Hide();
     _alignVisual = -1;
-    if (visual >= 0 && visual < _visual.Count && _visual[visual].RowIndex >= 0)
-      this.Commit(_rows[_visual[visual].RowIndex], picked);
+    if (visual >= 0 && visual < _visual.Count && _visual[visual].Row is not null)
+      this.Commit(_visual[visual].Row!, picked);
 
     this.Focus();
   }
@@ -1563,8 +1635,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
   }
 
   private IReadOnlyList<string> FlagNames
-      => _flagsVisual >= 0 && _flagsVisual < _visual.Count && _visual[_flagsVisual].RowIndex >= 0
-          ? _rows[_visual[_flagsVisual].RowIndex].Choices ?? [] : [];
+      => _flagsVisual >= 0 && _flagsVisual < _visual.Count && _visual[_flagsVisual].Row is not null
+          ? _visual[_flagsVisual].Row!.Choices ?? [] : [];
 
   private IPopupPeer CreateFlagsPopup(IPlatformBackend backend) {
     var popup = backend.CreatePopup(this.OwnerWindowPeer);
@@ -1608,8 +1680,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
         selected.Add(n);
 
     var value = selected.Count == 0 ? "0" : string.Join(", ", selected); // "0" parses to the enum's zero member
-    if (_flagsVisual >= 0 && _flagsVisual < _visual.Count && _visual[_flagsVisual].RowIndex >= 0)
-      this.Commit(_rows[_visual[_flagsVisual].RowIndex], value);
+    if (_flagsVisual >= 0 && _flagsVisual < _visual.Count && _visual[_flagsVisual].Row is not null)
+      this.Commit(_visual[_flagsVisual].Row!, value);
 
     _flagsPopup?.InvalidateAll();
   }
@@ -1677,8 +1749,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
     _pickerVisual = visual;
     _picker = picker;
     _pickerCommit = () => {
-      if (_pickerVisual >= 0 && _pickerVisual < _visual.Count && _visual[_pickerVisual].RowIndex >= 0)
-        this.Commit(_rows[_visual[_pickerVisual].RowIndex], read());
+      if (_pickerVisual >= 0 && _pickerVisual < _visual.Count && _visual[_pickerVisual].Row is not null)
+        this.Commit(_visual[_pickerVisual].Row!, read());
     };
 
     var y = this.LineTop(visual);
@@ -1693,8 +1765,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
 
   /// <summary>Whether the given row is the one a hosted picker currently covers.</summary>
   private bool IsPickerEditing(PropertyGridRow row)
-      => _pickerVisual >= 0 && _pickerVisual < _visual.Count && _visual[_pickerVisual].RowIndex >= 0
-          && ReferenceEquals(_rows[_visual[_pickerVisual].RowIndex], row);
+      => _pickerVisual >= 0 && _pickerVisual < _visual.Count && _visual[_pickerVisual].Row is not null
+          && ReferenceEquals(_visual[_pickerVisual].Row!, row);
 
   private void EndPickerEdit() {
     if (_pickerVisual < 0)

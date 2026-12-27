@@ -55,6 +55,19 @@ internal partial class ComponentModelSettings {
   public GeneratedDock Side { get; set; }
 }
 
+/// <summary>A model holding other models: one for good, one replaceable, one the grid knows nothing about.</summary>
+[GridEditable]
+internal partial class NestedSettings {
+  [GridCategory("Server")]
+  public ComponentModelSettings Server { get; } = new();
+
+  public ComponentModelSettings? Fallback { get; set; }
+
+  public System.Drawing.Size Window { get; set; } = new(800, 600);
+
+  public System.Text.StringBuilder Log { get; } = new();
+}
+
 /// <summary>
 /// The <c>NativeForms.Generators</c> source generator emits a reflection-free <c>PopulateGrid</c> that adds a
 /// row per public settable property, honouring the <c>Grid*</c> attributes.
@@ -67,6 +80,26 @@ internal sealed class PropertyGridGeneratorTests {
     form.Controls.Add(grid);
     Application.Run(form, backend);
     return grid;
+  }
+
+  [Test]
+  public void PopulateGrid_opens_the_objects_a_model_holds() {
+    var model = new NestedSettings();
+    var grid = new PropertyGrid { SelectedObject = model };
+
+    var server = grid.Rows[0];
+    server.GridItems["Host name"]!.Set!("db1");
+    grid.Rows[2].GridItems["Width"]!.Set!("640");
+
+    Assert.Multiple(() => {
+      Assert.That(grid.Rows.Select(r => r.Name), Is.EqualTo(new[] { "Server", "Fallback", "Window" }), "a get-only object that describes itself has a row, any other has none");
+      Assert.That(server.Category, Is.EqualTo("Server"));
+      Assert.That(server.Set, Is.Null);
+      Assert.That(server.GridItems["Port"]!.Set, Is.Null);
+      Assert.That(grid.Rows[1].Expandable, Is.False, "nothing is there yet");
+      Assert.That(model.Server.Host, Is.EqualTo("db1"));
+      Assert.That(model.Window, Is.EqualTo(new System.Drawing.Size(640, 600)));
+    });
   }
 
   [Test]
