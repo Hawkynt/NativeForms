@@ -68,7 +68,7 @@ internal static partial class WinFormsLegacy {
     ["ToolBarButtonClickEventArgs"] = "ToolStripItemClickedEventArgs", ["ToolBarButtonClickEventHandler"] = "ToolStripItemClickedEventHandler",
     ["StatusBarPanelClickEventArgs"] = "ToolStripItemClickedEventArgs", ["StatusBarPanelClickEventHandler"] = "ToolStripItemClickedEventHandler",
     ["Shortcut"] = "Keys",
-    ["NavigateEventArgs"] = "System.EventArgs",
+    ["NavigateEventArgs"] = "System.EventArgs", ["NavigateEventHandler"] = "System.EventHandler",
     // MenuStrip, ContextMenuStrip and ToolStripMenuItem share no base: a variable typed Menu holds any of them.
     ["Menu"] = "System.Object",
     ["Menu.MenuItemCollection"] = "ToolStripItemCollection",

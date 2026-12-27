@@ -19,7 +19,7 @@ public sealed partial class WinFormsMapping {
   private const string NoNavigation = "DataGridView shows one table and never navigates to related rows.";
   private const string GridColours = "Grid colours and fonts follow the theme (DataGridView cell styles, #448).";
   private const string NoLinks = "No links to related rows are shown.";
-  private const string ColumnEvent = "The grid's ColumnWidthChanged or ColumnStateChanged for this column, with the column as sender; the column is in its grid by then.";
+  private const string ColumnEvent = "The grid's ColumnWidthChanged, ColumnStateChanged, ColumnAlignmentChanged or ColumnHeaderTextChanged for this column, with the column as sender; the column is in its grid by then.";
   private const string NeverRaised = "DataGridView shows one table and never navigates to related rows, so nothing raises it.";
   private const string RowArgs = "e.RowIndex and e.Item stand for e.Row.";
   private const string OwnerDrawGraphics = "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.";
@@ -313,7 +313,8 @@ public sealed partial class WinFormsMapping {
         Drop("PropertyDescriptor", "Set by the grid at run time from MappingName; the column reads the field by name."),
       ],
       Events = [
-        ..NoChangeEvents("A grid column raises no event when its alignment or header text changes.", "AlignmentChanged", "HeaderTextChanged"),
+        Restructure("AlignmentChanged", ColumnEvent),
+        Restructure("HeaderTextChanged", ColumnEvent),
         Restructure("WidthChanged", ColumnEvent),
         Restructure("ReadOnlyChanged", ColumnEvent),
         ..DroppedChangeEvents("The setting is folded into the column's selectors at import, so it never changes.", "MappingNameChanged", "NullTextChanged"),
@@ -907,7 +908,7 @@ public sealed partial class WinFormsMapping {
     Map("DataGridViewColumnCollection", "BaseCollection", "DataGridViewColumnCollection") with {
       Properties = [..Same("Count")],
       Methods = [..Same("Add", "AddRange", "Insert", "Remove", "RemoveAt", "Clear", "Contains", "IndexOf")],
-      Events = [Drop("CollectionChanged", "ColumnAdded and ColumnRemoved report the same changes on the grid.")],
+      Events = [..Same("CollectionChanged")],
     },
     Map("DataGridViewRowCollection", "System.Object", "DataGridViewRowCollection") with {
       Properties = [..Same("Count")],
@@ -916,7 +917,7 @@ public sealed partial class WinFormsMapping {
     },
     Map("DataGridViewCellCollection", "BaseCollection", "DataGridViewCellCollection") with {
       Properties = [..Same("Count")],
-      Events = [Drop("CollectionChanged", "A row's cells follow the grid's columns; Columns raises no change events.")],
+      Events = [Drop("CollectionChanged", "A row's cells follow the grid's columns, whose CollectionChanged reports the change.")],
     },
     Map("DataGridViewRow", "DataGridViewBand", "DataGridViewRow") with {
       Properties = [

@@ -2292,8 +2292,9 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   `CancelEditing` and `ResetSelection`, and subscribes `RowHeaderClick` as `RowHeaderMouseClick`. The
   compatibility package (`DataGridCompat`) serves `DataGridCell`, `GridLineStyle`, `HitTest(Point)`,
   `GetCellBounds(cell)`, `GetCurrentCellBounds`, `BeginEdit`/`EndEdit` with a column style,
-  `IsSelected`/`UnSelect` and `IsExpanded`. A column's `WidthChanged` and `ReadOnlyChanged` run from the
-  grid's `ColumnWidthChanged` and `ColumnStateChanged` for that column. Navigation to related rows and parent
+  `IsSelected`/`UnSelect` and `IsExpanded`. A column's `WidthChanged`, `ReadOnlyChanged`, `AlignmentChanged` and
+  `HeaderTextChanged` run from the grid's `ColumnWidthChanged`, `ColumnStateChanged`, `ColumnAlignmentChanged` and
+  `ColumnHeaderTextChanged` for that column, and `GridColumnStyles.CollectionChanged` is that of the grid's `Columns`. Navigation to related rows and parent
   rows are dropped: `DataGridView` shows one table, so nothing would raise their events.
 Code-behind that calls the WinForms runtime API converts unguarded: `Application` (`DoEvents`,
 `StartupPath`, `ProductName`, `OpenForms`, `ThreadException`, `Idle`, `ApplicationExit`), `MessageBox.Show`

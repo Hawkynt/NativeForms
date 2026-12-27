@@ -294,13 +294,14 @@ internal static partial class WinFormsLegacy {
             when this.KindOf(left.Expression) == Kind.DataGrid:
           this.Record(statement, "DataGrid.CurrentCell", "Selects the row and makes the column current.");
           return [$"{left.Expression}.SelectedRowIndex = {row};", $"{left.Expression}.CurrentColumnIndex = {column};"];
-        // A column's WidthChanged and ReadOnlyChanged are its grid's column events, for this column (#762).
-        case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "WidthChanged" or "ReadOnlyChanged" } changed, Right: var handler } }
+        // A column's change events are its grid's column events, for this column (#762).
+        case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "WidthChanged" or "ReadOnlyChanged" or "AlignmentChanged" or "HeaderTextChanged" } changed, Right: var handler } }
             when this.KindOf(changed.Expression) is Kind.ColumnStyle or Kind.TextColumn or Kind.BoolColumn:
-          var width = changed.Name.Identifier.ValueText == "WidthChanged";
+          var state = changed.Name.Identifier.ValueText == "ReadOnlyChanged";
+          var raised = state ? "ColumnStateChanged" : "Column" + changed.Name.Identifier.ValueText;
           var method = handler is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var only] } ? only.Expression : handler;
-          this.Record(statement, "DataGridColumnStyle." + changed.Name.Identifier.ValueText, $"The handler runs from the grid's {(width ? "ColumnWidthChanged" : "ColumnStateChanged")} for this column.");
-          return [$"{{ var __column = {changed.Expression}; if (__column.DataGridView is {{ }} __grid) __grid.{(width ? "ColumnWidthChanged" : "ColumnStateChanged")} += (__sender, __e) => {{ if (__e.Column == __column{(width ? "" : " && __e.StateChanged == global::Hawkynt.NativeForms.DataGridViewElementStates.ReadOnly")}) {method}(__column, global::System.EventArgs.Empty); }}; }}"];
+          this.Record(statement, "DataGridColumnStyle." + changed.Name.Identifier.ValueText, $"The handler runs from the grid's {raised} for this column.");
+          return [$"{{ var __column = {changed.Expression}; if (__column.DataGridView is {{ }} __grid) __grid.{raised} += (__sender, __e) => {{ if (__e.Column == __column{(!state ? "" : " && __e.StateChanged == global::Hawkynt.NativeForms.DataGridViewElementStates.ReadOnly")}) {method}(__column, global::System.EventArgs.Empty); }}; }}"];
         default:
           return null;
       }
