@@ -568,6 +568,29 @@ public abstract partial class ToolStripBase : OwnerDrawnControl, IToolStrip {
       this.OnItemRemoved(new(item));
   }
 
+  // --- Focus -----------------------------------------------------------------------------------
+
+  /// <summary>
+  /// Gives the focus back once a menu interaction that took it ends: to the control that had it before, when that
+  /// control can still take it. The menu bar calls it when its menu closes, or a command on it ran, while the bar
+  /// still has the focus; override to send the focus elsewhere.
+  /// </summary>
+  protected virtual void RestoreFocus() {
+    if (this.ReleaseFocusReturn() is { IsDisposed: false, CanFocus: true } control)
+      control.Focus();
+  }
+
+  /// <summary>Runs <see cref="RestoreFocus"/> when the strip still has the focus, forgetting the control to return to either way.</summary>
+  private protected void EndFocusedInteraction() {
+    if (this.Focused)
+      this.RestoreFocus();
+
+    this.ReleaseFocusReturn();
+  }
+
+  /// <summary>Hands out, and forgets, the control the focus goes back to; none on a strip that never takes it.</summary>
+  private protected virtual Control? ReleaseFocusReturn() => null;
+
   // --- The strip's side of the item state ------------------------------------------------------
 
   /// <summary>The highlighted item — under the pointer or reached with the keyboard — or <see langword="null"/>.</summary>
