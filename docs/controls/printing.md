@@ -39,7 +39,8 @@ new PrintPreviewDialog { Document = document }.ShowDialog(this);
 | `OriginAtMargins` | `bool` | `false` | Whether a page's 0, 0 is the corner of the margins rather than of the paper; drawing is then clipped to the margins. |
 | `PrinterSettings` | `PrinterSettings` | default printer | The printer and the job: `PrinterName`, `Copies`, `Collate`, `Duplex`, `PrintRange`, `FromPage`/`ToPage`, `MinimumPage`/`MaximumPage`, `PrintToFile`/`PrintFileName`, `IsDefaultPrinter`, `IsValid`, static `InstalledPrinters`. |
 | `DefaultPageSettings` | `PageSettings` | region's paper | The layout every page starts with: `PaperSize`, `Landscape`, `Margins` (100 each), `Color`, `PaperSource`, `PrinterResolution`, and the read-only `Bounds`, `PrintableArea`, `HardMarginX`/`Y`. |
-| `Print()` | method | | Prints to `PrinterSettings`' printer. Throws `InvalidPrinterException` for a printer that is not installed. |
+| `PrintController` | `PrintController` | `StandardPrintController` | Where the pages go: the printer, a `PreviewPrintController` that keeps them, a controller of the application's own, or a `PrintControllerWithStatusDialog` around another. |
+| `Print()` | method | | Runs the document through `PrintController`: to `PrinterSettings`' printer by default. Throws `InvalidPrinterException` for a printer that is not installed. |
 | `BeginPrint` / `EndPrint` | `EventHandler<PrintEventArgs>` | | Before the first page and after the last. Cancelling `BeginPrint` starts no job. `EndPrint` always comes, with `Cancel` set when the job was cancelled. |
 | `QueryPageSettings` | `EventHandler<QueryPageSettingsEventArgs>` | | Before each page, with a copy of `DefaultPageSettings` to change for that page only (a landscape page in a portrait document). |
 | `PrintPage` | `EventHandler<PrintPageEventArgs>` | | Draws a page on `Graphics` within `PageBounds`/`MarginBounds`; `HasMorePages` asks for another, `Cancel` stops the job. |
@@ -55,6 +56,15 @@ Win32 asks the driver (`DeviceCapabilitiesW`, the printer's `DEVMODEW` for its d
 `CreateMeasurementGraphics` gives the `IGraphics` a `PrintPage` handler measures text with, in page units, for laying a document out before it prints. `PrinterUnitConvert` converts between hundredths of an inch (`PrinterUnit.Display`), thousandths of an inch and hundredths or tenths of a millimetre, rounding as Windows Forms does. `PaperKind` has every Win32 paper number; `PaperSize.FromKind` knows the dimensions of the sixteen common ones.
 
 `PrintAction` says where the run goes: `PrintToPrinter`, `PrintToFile` or `PrintToPreview`. As in Windows Forms the document decides which pages it prints: `PrintRange` and `FromPage`/`ToPage` come back from the dialog, and a `PrintPage` handler that honours them skips the other pages.
+
+## Print controllers
+
+`Print()` runs the document through its `PrintController`, in Windows Forms' order: `BeginPrint`, the controller's `OnStartPrint`, then for each page `QueryPageSettings`, `OnStartPage`, `PrintPage` and `OnEndPage`, and finally `EndPrint` and `OnEndPrint`. A run that fails reaches `OnEndPrint` as a cancelled one.
+
+- `StandardPrintController` (the default) prints: it checks the printer before any event, starts the job with the first page and sends it after the last, or throws it away when the run is cancelled or fails.
+- `PreviewPrintController` keeps the pages instead (`IsPreview`, `PrintAction.PrintToPreview`, no printer needed); `GetPreviewPageInfo()` returns each as a `PreviewPageInfo` with its `PhysicalSize` in hundredths of an inch and an `Image` of the page at the screen's resolution, drawn the first time it is read. `UseAntiAlias` is kept and changes nothing.
+- A controller of the application's own derives from `PrintController`; its `OnStartPage` may return an `IGraphics` for the handlers to draw on instead of the page's recording.
+- `PrintControllerWithStatusDialog` shows the progress of another controller in a small window (`Strings.PrintStatusTitle`, `PrintStatusPage`, `PrintStatusCanceling`, `PrintStatusCancel`) while an application runs; Cancel stops the run at the page under way.
 
 ## PrintDialog
 
@@ -97,7 +107,7 @@ A window around a `PrintPreviewControl`, with a bar to print, zoom (Auto and 500
 
 - **`Graphics` is `IGraphics`**, not GDI+'s `Graphics`: `DrawText`, `FillRectangle(Color, …)`, `DrawLine(Color, …)` instead of brushes, pens and `DrawString`.
 - **Events are `EventHandler<T>`**: there are no `PrintPageEventHandler`-style delegate types.
-- **No `PrintController`**: the document prints through the backend, and the preview is the control's own run.
+- **The preview control runs a `PreviewPrintController` of its own**, without a status window.
 - **`CreateMeasurementGraphics` returns an `IGraphics`**, and `IsDirectPrintingSupported` (in the compatibility package) is always `false`: every page is drawn by the document. The `DEVMODE` and `DEVNAMES` handles (`GetHdevmode`, `SetHdevmode`, `GetHdevnames`, `SetHdevnames`, `PageSettings.CopyToHdevmode`) do not exist.
 - **`UseAntiAlias`** does not exist: the preview always draws anti-aliased.
 - **Help**: `ShowHelp` shows the Help button on Win32, but `HelpRequest` is not raised there yet; GTK and Cocoa have no Help button.

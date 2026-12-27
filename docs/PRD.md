@@ -2087,6 +2087,12 @@ strategy (may differ per platform; note exceptions inline).
       elsewhere; `IsDirectPrintingSupported` in the compatibility package; the `DEVMODE`/`DEVNAMES` handles and
       `MarginsConverter` are out of scope with their reason (`PrinterCapabilitiesTests`, `Win32PrintingTests`,
       `WinFormsConversionTests`, `WinFormsMappingTests.ApiCoverage`)
+- [x] Print controllers (#767) — `PrintDocument.PrintController` (a `StandardPrintController` until set) runs in
+      Windows Forms' order around the document's events; `PreviewPrintController` keeps the pages
+      (`GetPreviewPageInfo`, `PreviewPageInfo` with an image drawn at the screen's resolution, `UseAntiAlias`); a
+      controller of the application's own may hand the handlers its own surface; `PrintControllerWithStatusDialog`
+      shows the page under way and cancels the run; a failed run reaches the controller as cancelled
+      (`PrintControllerTests`, `PrintDocumentTests`, `WinFormsMappingTests.ApiCoverage`)
 - [x] The WinForms import maps the printing components (#353) — `PrintDocument`, `PrintDialog`,
       `PageSetupDialog`, `PrintPreviewDialog`, `PrintPreviewControl` with their designer members;
       `System.Drawing.Printing` becomes `Hawkynt.NativeForms.Printing`; a `PrintPage` handler drawing with

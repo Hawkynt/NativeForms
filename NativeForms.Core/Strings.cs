@@ -372,6 +372,42 @@ public static class Strings {
     }
   } = "Auto";
 
+  /// <summary>The title of a <see cref="PrintControllerWithStatusDialog"/>'s window unless the application gives one.</summary>
+  public static string PrintStatusTitle {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Printing";
+
+  /// <summary>What a <see cref="PrintControllerWithStatusDialog"/>'s window says while a page prints: {0} is the page, {1} the document's name.</summary>
+  public static string PrintStatusPage {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Printing page {0} of '{1}'";
+
+  /// <summary>What a <see cref="PrintControllerWithStatusDialog"/>'s window says once Cancel was pressed.</summary>
+  public static string PrintStatusCanceling {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Cancelling...";
+
+  /// <summary>The cancel button of a <see cref="PrintControllerWithStatusDialog"/>'s window.</summary>
+  public static string PrintStatusCancel {
+    get => field;
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      field = value;
+    }
+  } = "Cancel";
+
   /// <summary>Restores every provider to its built-in default.</summary>
   public static void Reset() {
     SearchPlaceholder = "Search";
@@ -411,5 +447,9 @@ public static class Strings {
     PrintPreviewClose = "Close";
     PrintPreviewPage = "Page";
     PrintPreviewZoomAuto = "Auto";
+    PrintStatusTitle = "Printing";
+    PrintStatusPage = "Printing page {0} of '{1}'";
+    PrintStatusCanceling = "Cancelling...";
+    PrintStatusCancel = "Cancel";
   }
 }
