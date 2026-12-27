@@ -1509,6 +1509,9 @@ strategy (may differ per platform; note exceptions inline).
 - [x] `ContextMenuStrip` — `Control.ContextMenuStrip` + right-click at the cursor on both
       owner-drawn and native-widget controls (peer `ContextMenuRequested` from WM_CONTEXTMENU /
       a GTK button-3 press, plus the Menu / Shift+F10 keyboard request)
+  - [x] `SourceControl` (#761): the control the menu last opened for (right-click, keyboard request or
+        `Show(control, …)`; a show at a screen point keeps it); `ToolStripMenuItem.IsMdiWindowListEntry` tells the MDI
+        window list's generated entries from the menu's own items (`ContextMenuSourceControlTests`)
 - [x] `ToolStrip` (owner) — icon+text buttons, toggles (`CheckOnClick`), separators,
       `ToolStripDropDownButton`/`ToolStripSplitButton` (checkboxes + icons in their drop-downs via
       `ToolStripMenuItem`), `ToolStripControlHost` hosting a real `Control` (combo/date/time/colour

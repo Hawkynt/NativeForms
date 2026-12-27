@@ -144,8 +144,12 @@ public class ToolStripDropDown : Component, IToolStrip {
     if (backend is null)
       return;
 
+    this.OnShowingFor(control);
     this.ShowAt(backend, control.PointToScreen(clientLocation), control.OwnerWindowPeer, direction);
   }
+
+  /// <summary>Called as the drop-down opens for <paramref name="control"/>; a <see cref="ContextMenuStrip"/> keeps it as its <see cref="ContextMenuStrip.SourceControl"/>.</summary>
+  private protected virtual void OnShowingFor(Control control) { }
 
   /// <summary>Opens the drop-down at a point in <paramref name="control"/>'s client space.</summary>
   public void Show(Control control, int x, int y) => this.Show(control, new Point(x, y));

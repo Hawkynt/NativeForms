@@ -53,6 +53,7 @@ menu item's drop-down as well.
 | `Show()` | method | Opens the menu again where it was last shown (at the pointer when it never was). |
 | `Visible` | `bool` | Whether the menu is open; `false` closes it, `true` opens it as `Show()` does. |
 | `ShowSearchBox` | `bool` (default `false`) | Whether the menu opens with a search field as its first row, narrowing the items below it as you type. |
+| `SourceControl` | `Control?` (get) | The control the menu last opened for: the one right-clicked (or asked from the keyboard), or the one passed to `Show(control, …)`; `null` until then. A show at a screen point keeps the last one, so a menu shared by several controls knows which one it serves. |
 
 `ContextMenuStrip` is a component, not a control: it does not derive from `Control`, owns no peer
 until it opens, and can serve any number of controls at once.

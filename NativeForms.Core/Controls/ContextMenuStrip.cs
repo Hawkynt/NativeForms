@@ -31,6 +31,17 @@ public class ContextMenuStrip : ToolStripDropDownMenu {
   /// </remarks>
   public bool ShowSearchBox { get; set; }
 
+  /// <summary>
+  /// The control the menu last opened for: the one right-clicked (or asked for its menu from the keyboard), or the one
+  /// passed to <see cref="ToolStripDropDown.Show(Control, System.Drawing.Point)"/>. <see langword="null"/> until it opens
+  /// for a control; a show at a screen point keeps the last one. A menu shared by several controls tells its handlers
+  /// which one it serves through it.
+  /// </summary>
+  public Control? SourceControl { get; private set; }
+
   /// <inheritdoc/>
   private protected override bool Searchable => this.ShowSearchBox;
+
+  /// <inheritdoc/>
+  private protected override void OnShowingFor(Control control) => this.SourceControl = control;
 }
