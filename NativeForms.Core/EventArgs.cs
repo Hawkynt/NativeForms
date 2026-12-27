@@ -95,6 +95,20 @@ public sealed class MouseEventArgs(MouseButtons button, int x, int y, int delta,
 
 /// <summary>Describes a key-down/up event.</summary>
 public sealed class KeyEventArgs(Keys keyCode, KeyModifiers modifiers) : EventArgs {
+  private bool _suppressKeyPress;
+
+  /// <summary>
+  /// Creates the arguments from a key code combined with its modifier bits (<c>Keys.Control | Keys.S</c>), as
+  /// <c>System.Windows.Forms.KeyEventArgs(Keys)</c> takes them.
+  /// </summary>
+  public KeyEventArgs(Keys keyData) : this(keyData & Keys.KeyCode, ModifiersOf(keyData)) { }
+
+  /// <summary>The modifier flags of a key data value's <see cref="Keys.Shift"/>, <see cref="Keys.Control"/> and <see cref="Keys.Alt"/> bits.</summary>
+  private static KeyModifiers ModifiersOf(Keys keyData)
+      => ((keyData & Keys.Shift) != 0 ? KeyModifiers.Shift : KeyModifiers.None)
+         | ((keyData & Keys.Control) != 0 ? KeyModifiers.Control : KeyModifiers.None)
+         | ((keyData & Keys.Alt) != 0 ? KeyModifiers.Alt : KeyModifiers.None);
+
   /// <summary>The virtual key.</summary>
   public Keys KeyCode { get; } = keyCode;
 
@@ -120,6 +134,19 @@ public sealed class KeyEventArgs(Keys keyCode, KeyModifiers modifiers) : EventAr
 
   /// <summary>Set by a handler to indicate the key was consumed.</summary>
   public bool Handled { get; set; }
+
+  /// <summary>
+  /// Whether the character the key types is dropped too: the <see cref="Control.KeyPress"/> that would follow does not
+  /// fire and the control does not see the character. Setting it sets <see cref="Handled"/> to the same value, as in
+  /// WinForms; <see cref="Handled"/> alone keeps the character.
+  /// </summary>
+  public bool SuppressKeyPress {
+    get => _suppressKeyPress;
+    set {
+      _suppressKeyPress = value;
+      this.Handled = value;
+    }
+  }
 }
 
 /// <summary>Describes a key previewed by <see cref="Control.PreviewKeyDown"/> before the form's
@@ -130,6 +157,9 @@ public sealed class PreviewKeyDownEventArgs(Keys keyData) : EventArgs {
 
   /// <summary>The key code without modifiers.</summary>
   public Keys KeyCode => this.KeyData & Keys.KeyCode;
+
+  /// <summary>The key code as a number, as <c>System.Windows.Forms.PreviewKeyDownEventArgs.KeyValue</c>.</summary>
+  public int KeyValue => (int)this.KeyCode;
 
   /// <summary>The modifier bits (<see cref="Keys.Shift"/>, <see cref="Keys.Control"/>, <see cref="Keys.Alt"/>).</summary>
   public Keys Modifiers => this.KeyData & Keys.Modifiers;
@@ -176,8 +206,11 @@ public sealed class FormClosingEventArgs(CloseReason closeReason) : System.Compo
 
 /// <summary>Describes a character typed, matching <c>System.Windows.Forms.KeyPressEventArgs</c>.</summary>
 public sealed class KeyPressEventArgs(char keyChar) : EventArgs {
-  /// <summary>The character produced.</summary>
-  public char KeyChar { get; } = keyChar;
+  /// <summary>
+  /// The character produced. A handler may replace it, as in WinForms: the handlers after it and the control's own
+  /// <see cref="Control.OnKeyPress"/> see the new character.
+  /// </summary>
+  public char KeyChar { get; set; } = keyChar;
 
   /// <summary>Set by a handler to indicate the character was consumed.</summary>
   public bool Handled { get; set; }

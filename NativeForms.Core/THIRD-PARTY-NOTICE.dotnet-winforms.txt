@@ -12,6 +12,9 @@ TaskDialogPage and its controls) follows the API and the rules of System.Windows
 which button closes the dialog, the placeholder result, the order of the page events, the checks
 before a page shows and while it shows — and the Win32 backend's TaskDialogIndirect peer follows its
 use of the TDN_/TDM_ protocol. The composed dialog GTK and macOS show is an addition of this repository.
+KeysConverter.cs converts System.Windows.Forms.KeysConverter (its name table and display order, the
+parsing and writing of a shortcut's terms), with the invariant names only and the enum parsing
+reflection-free.
 https://github.com/dotnet/winforms
 
 The MIT License (MIT)

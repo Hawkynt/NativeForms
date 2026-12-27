@@ -335,6 +335,10 @@ public abstract partial class OwnerDrawnControl : Control {
       // Ctrl+Alt is AltGr, whose character is text.
       if (e.Handled && e.Control != e.Alt)
         _handledChord = e.KeyCode;
+
+      // SuppressKeyPress drops whatever character the key types.
+      if (e.SuppressKeyPress)
+        _handledChord = SuppressedPress;
     };
     canvas.KeyUp += (_, e) => {
       if (DragDropSession.RouteKey(this, e, down: false))
@@ -357,10 +361,15 @@ public abstract partial class OwnerDrawnControl : Control {
     this.UpdateImageAnimation();
   }
 
+  /// <summary>The <see cref="_handledChord"/> of a key whose <see cref="KeyEventArgs.SuppressKeyPress"/> was set: no key code is this.</summary>
+  private const Keys SuppressedPress = Keys.KeyCode;
+
   /// <summary>Whether a typed character is the one a handled chord's key produces: its letter or digit, a control character, or the punctuation of a non-letter key.</summary>
   private static bool IsCharacterOf(Keys chord, char c) {
     if (chord == Keys.None)
       return false;
+    if (chord == SuppressedPress)
+      return true;
 
     if (char.IsControl(c))
       return true;
