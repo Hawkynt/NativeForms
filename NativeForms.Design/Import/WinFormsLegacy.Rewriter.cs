@@ -27,6 +27,7 @@ internal static partial class WinFormsLegacy {
   private static readonly Dictionary<(Kind Kind, string Member), (string Name, string? Parameter, string? Guard)> Overrides = new() {
     [(Kind.MenuItem, "OnPopup")] = ("OnDropDownOpening", null, null),
     [(Kind.MenuItem, "OnInitMenuPopup")] = ("OnDropDownOpening", null, null),
+    [(Kind.MenuItem, "OnSelect")] = ("OnHighlighted", null, null),
     [(Kind.ContextMenu, "OnPopup")] = ("OnOpening", "System.ComponentModel.CancelEventArgs", null),
     [(Kind.ContextMenu, "OnCollapse")] = ("OnClosed", Forms + "ToolStripDropDownClosedEventArgs", null),
     [(Kind.MainMenu, "OnCollapse")] = ("OnMenuDeactivate", null, null),

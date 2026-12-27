@@ -2240,9 +2240,10 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   compatibility package (`Hawkynt.NativeForms.WinForms`) serves the rest under their own names: `IsParent`,
   `Mnemonic`, `DefaultItem` (the bold menu font), `MdiList` and `MdiListItem`, `GetMainMenu`, `GetContextMenu`,
   `CloneMenu`, `MergeMenu` and `FindMergePosition` with the .NET Framework's merge rules, and a context menu's
-  `Name`. The following stay under `#if WINFORMS_ORIGINAL` with a report entry: owner draw, `Select` and
-  `PerformSelect` (drop-down menus report no highlight), `BarBreak`/`Break` (drop-downs have one column), and a
-  context menu's `RightToLeft`.
+  `Name`. Owner draw (`OwnerDraw`, `DrawItem`, `MeasureItem` and their overrides), `BarBreak`, `Break` and a context
+  menu's `RightToLeft` keep their names; `Select`, `PerformSelect` and an `OnSelect` override become `Highlighted`,
+  `PerformHighlight` and `OnHighlighted` (#762). On a menu bar, which has one row, `BarBreak` and `Break` change
+  nothing.
 - **`ToolBar` and `ToolBarButton`** become a `ToolStrip` docked at the top. Each button style gets its own
   item: `PushButton` a `ToolStripButton`, `ToggleButton` one with `CheckOnClick`, and `Separator` a
   `ToolStripSeparator`. `DropDownButton` becomes a `ToolStripSplitButton` with `DropDownArrows`, or a

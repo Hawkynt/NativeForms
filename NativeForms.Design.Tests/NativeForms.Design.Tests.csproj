@@ -19,6 +19,11 @@
     <Using Include="NUnit.Framework" />
   </ItemGroup>
 
+  <!-- The toolkit tests' display-free backend: converted forms open their menus and paint on it. -->
+  <ItemGroup>
+    <Compile Include="..\NativeForms.Tests\Fakes\HeadlessBackend.cs;..\NativeForms.Tests\Fakes\StubTheme.cs;..\NativeForms.Tests\Fakes\HeadlessPrintSystem.cs" LinkBase="Fakes" />
+  </ItemGroup>
+
   <!-- Real-world .resx files from dotnet/winforms (MIT, see the notice in the folder) for the
        resource model's round-trip tests. -->
   <ItemGroup>
