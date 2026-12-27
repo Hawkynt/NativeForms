@@ -247,6 +247,13 @@ Constructors: `ColumnHeader()`, `ColumnHeader(string text)`, `ColumnHeader(strin
 index or key; each returns the new column. `Insert` takes the same shapes behind an index. `IndexOfKey`,
 `ContainsKey` and `RemoveByKey` (an unknown key does nothing) work on `Name`, ignoring case. A column given no
 width keeps the default width; WinForms' -1 fits it to its content and -2 to its caption, as `Width` does.
+`ColumnByKey(key)` is WinForms' `Columns[key]` (`null` for no match); the importer rewrites the indexer to it.
+
+`Items` likewise takes the shapes of WinForms' `ListViewItemCollection` (`ListViewItemCollectionExtensions`):
+`Add` with a label; a label and an icon index or key; or a key, label and an icon index or key; each returns the
+new item, and `Insert` takes the same shapes behind an index. `IndexOfKey`, `ContainsKey`, `RemoveByKey` and
+`ItemByKey` (WinForms' `Items[key]`, which the importer rewrites to it) work on the item's `Name`, ignoring case;
+`Find(key, searchAllSubItems)` returns every item so keyed, with `searchAllSubItems` also those with a cell so keyed.
 
 ### ListViewView
 

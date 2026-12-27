@@ -183,6 +183,20 @@ internal sealed class WinFormsRuntimeApiTests {
   }
 
   [Test]
+  public void Keyed_list_view_indexers_become_the_lookups() {
+    var code = Converts("""
+          var list = new ListView();
+          list.Items.Add("docs", "Documents", 0);
+          list.Columns.Add("size", "Size");
+          label.Text = list.Items["docs"].Text + list.Columns["size"].Width + list.Items[0].Text;
+      """);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("list.Items.ItemByKey(\"docs\").Text").And.Contain("list.Columns.ColumnByKey(\"size\").Width"), code);
+      Assert.That(code, Does.Contain("list.Items[0].Text"), code);
+    });
+  }
+
+  [Test]
   public void Program_startup_converts_unguarded() {
     var result = WinFormsConverter.Convert(new Dictionary<string, string> {
       ["Program.cs"] = """

@@ -38,6 +38,8 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "ListViewItem", "SubItems", null, "`Cells`: the item's cells, its own text first, as WinForms' `SubItems` (NativeForms' `SubItems` are the texts after the first)"),
     (Forms + "ListViewItem", ".ctor", ".ctor(string, string)", "the label, with `ImageKey` set: NativeForms' two-string constructor takes the second column's text"),
     (Forms + "ListViewItem", ".ctor", ".ctor(string, string, ListViewGroup)", "the label, with `ImageKey` and `Group` set"),
+    (Forms + "ListView.ListViewItemCollection", "this[]", "this[string]", "`Items.ItemByKey(key)`: NativeForms' `Items` is indexed by position only"),
+    (Forms + "ListView.ColumnHeaderCollection", "this[]", "this[string]", "`Columns.ColumnByKey(key)`: NativeForms' `Columns` is indexed by position only"),
     (Forms + "ControlStyles", "*", null, "goes with the `SetStyle` or `GetStyle` call it is an argument of"),
     (Forms + "Timer", ".ctor", ".ctor(IContainer)", "in `InitializeComponent`: created, then added to the form's component container"),
     (Forms + "NotifyIcon", ".ctor", ".ctor(IContainer)", "in `InitializeComponent`: created, then added to the form's component container"),

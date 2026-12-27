@@ -12,6 +12,9 @@ public sealed partial class ListViewItem {
   /// </summary>
   public ListViewSubItemCollection Cells => _cells ??= new(this);
 
+  /// <summary>Whether a cell after the first is keyed <paramref name="key"/> (ignoring case), without making the cell objects.</summary>
+  internal bool HasSubItemKeyed(string key) => _cells?.IndexOfKey(key) > 0;
+
   /// <summary>Creates an item whose first text is the label and whose others are the remaining columns, as WinForms' <c>ListViewItem(string[])</c>.</summary>
   /// <param name="items">The texts, first column first; <see langword="null"/> or empty makes an empty item.</param>
   public ListViewItem(string[]? items) {

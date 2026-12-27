@@ -56,6 +56,30 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
+  /// WinForms' keyed indexers of the list view's collections as the toolkit's lookups: <c>Items[key]</c> is
+  /// <c>Items.ItemByKey(key)</c> and <c>Columns[key]</c> <c>Columns.ColumnByKey(key)</c>, since the toolkit's collections
+  /// are observable lists with an index-only indexer (#765).
+  /// </summary>
+  public override SyntaxNode? VisitElementAccessExpression(ElementAccessExpressionSyntax node) {
+    if (model.GetSymbolInfo(node).Symbol is IPropertySymbol { IsIndexer: true, Parameters: [{ Type.SpecialType: SpecialType.System_String }], ContainingType: { } collection }
+        && KeyedLookup(collection.ToDisplayString()) is { } lookup && !IsWritten(node)) {
+      this.Record(node, Simple(collection.ToDisplayString()) + "[string]", $"Use {lookup}: the toolkit's collection is indexed by position only.");
+      var receiver = (ExpressionSyntax)this.Visit(node.Expression)!;
+      var key = (ArgumentSyntax)this.Visit(node.ArgumentList.Arguments[0])!;
+      return InvocationExpression(MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, receiver, IdentifierName(lookup)), ArgumentList(SingletonSeparatedList(key)))
+        .WithTriviaFrom(node);
+    }
+
+    return base.VisitElementAccessExpression(node);
+  }
+
+  private static string? KeyedLookup(string collection) => collection switch {
+    Forms + ".ListView.ListViewItemCollection" => "ItemByKey",
+    Forms + ".ListView.ColumnHeaderCollection" => "ColumnByKey",
+    _ => null,
+  };
+
+  /// <summary>
   /// <c>new ListViewItem(text, imageKey)</c> (and with a group) as the label with <c>ImageKey</c> (and <c>Group</c>) set:
   /// the toolkit's two-string constructor takes a sub-item text instead (#765). <see langword="null"/> for the others,
   /// which the toolkit has with WinForms' meaning.
