@@ -122,7 +122,7 @@ public sealed partial class Win32Backend {
     SystemMetric.SmallIconHeight => NativeMethods.GetSystemMetrics(50),
     SystemMetric.CursorWidth => NativeMethods.GetSystemMetrics(13),
     SystemMetric.CursorHeight => NativeMethods.GetSystemMetrics(14),
-    _ => null,
+    _ => Setting(metric),
   };
 
   private static int? Parameter(uint action) => RuntimeNative.SystemParametersInfoW(action, 0, out var value, 0) ? value : null;

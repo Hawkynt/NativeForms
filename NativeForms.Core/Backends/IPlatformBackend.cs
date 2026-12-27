@@ -402,6 +402,12 @@ public interface IPlatformBackend {
   int? GetSystemMetric(SystemMetric metric) => null;
 
   /// <summary>
+  /// A length metric at <paramref name="dpi"/> (the <c>SystemInformation.Get…ForDpi</c> methods), or <see langword="null"/>
+  /// (the default): the core then scales the value at the display's DPI.
+  /// </summary>
+  int? GetSystemMetricForDpi(SystemMetric metric, int dpi) => null;
+
+  /// <summary>
   /// The keyboard input language in use (<paramref name="systemDefault"/> <see langword="false"/>) or the system's
   /// default one — the seam behind <see cref="InputLanguage.CurrentInputLanguage"/> and
   /// <see cref="InputLanguage.DefaultInputLanguage"/>. The default, <see langword="null"/>, falls back to the culture.

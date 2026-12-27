@@ -177,6 +177,8 @@ What the WinForms-shaped runtime API (`Application.DoEvents`/`Idle`, `Screen`, `
 | `Idle` | each time the queue empties | an idle-priority source, at most ten times a second | once each time the loop finds nothing waiting |
 | Screens | `EnumDisplayMonitors` | GDK monitors and work areas | `NSScreen` frames, flipped to a top-left origin |
 | Metrics | `GetSystemMetrics`, `SystemParametersInfoW` | double-click, drag and blink settings | the double-click interval |
+| Desktop settings (#769) | `SM_*` and `SPI_GET*` of every `SystemInformation` member, `GetSystemMetricsForDpi`, `EnumDisplaySettingsW` orientation | `gtk-enable-animations` for the animation switches, `gtk-xft-antialias` for font smoothing, GIO's network monitor; the rest the Windows defaults | the animation switches from "Reduce motion"; the rest the Windows defaults |
+| `PowerStatus` (#769) | `GetSystemPowerStatus` | the kernel's `/sys/class/power_supply` (mains `online`, battery `status`, `capacity`, `energy_now`/`power_now`); full lifetime unknown | `IOPSGetTimeRemainingEstimate`: power line and remaining time; charge unknown |
 | Keys and buttons held | `GetKeyState` | the keymap's modifier state, the pointer's mask | `NSEvent` `modifierFlags`, `pressedMouseButtons` |
 | Clipboard images | `CF_DIB` | `GdkPixbuf` | TIFF out, TIFF or PNG in |
 | Clipboard formats | `CF_UNICODETEXT`, `CF_HDROP`, registered formats, one `OpenClipboard` (busy: retried) | `gtk_clipboard_set_with_data` with MIME targets, `x-special/gnome-copied-files`, stored by a clipboard manager | `NSPasteboard` types (UTIs), file URLs |

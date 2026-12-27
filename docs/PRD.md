@@ -266,6 +266,13 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
 - [x] Reduced motion: `SystemInformation.ClientAreaAnimation` (Win32 `SPI_GETCLIENTAREAANIMATION`, GTK
       `gtk-enable-animations`, macOS `accessibilityDisplayShouldReduceMotion`) via the default-implemented
       `IPlatformBackend.ClientAreaAnimation`; true when unknown or before any backend is registered (#84)
+- [x] The rest of WinForms' `SystemInformation` (#769): the window, menu and icon metrics, the `SPI_GET*` switches,
+      the `Get…ForDpi` methods, `ScreenOrientation`, `BootMode`, `Arrange…`, `Network`, `UserInteractive`, and
+      `PowerStatus` with `PowerLineStatus`/`BatteryChargeStatus`; `OSFeature`/`FeatureSupport` (by object, by name without
+      reflection, by `SystemParameter`) and `SecurityIDType`. Through `IPlatformBackend.GetSystemMetric` and
+      `GetSystemMetricForDpi`: Win32 natively, GTK animations, font smoothing, network and the Linux power supplies,
+      macOS animations and the power line; otherwise the Windows defaults (`SystemInformationSettingsTests`, converted
+      unguarded in `WinFormsSystemInformationTests`)
 - [x] Lite rendering mode (#276): `Application.RenderingMode` = `Full` | `Lite`.
       - Lite has no animations: the animation clock is held, animated images show their first frame,
         tooltips do not fade.
