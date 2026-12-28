@@ -176,6 +176,25 @@ The built-in renderers take their options the same way:
 diagram.CustomRenderer = new NetworkTopologyRenderer { Arrangement = NetworkLayout.Tree };
 ```
 
+Sizes are the least a node gets: a longer text makes it larger, so none is cut.
+
+| Renderer | Options |
+|---|---|
+| `SankeyRenderer` | `NodeWidth`, `NodePadding` |
+| `ChordRenderer` | `GroupGap` |
+| `NetworkRenderer` | `MinNodeSize`, `MaxNodeSize` (radii) |
+| `OrgChartRenderer` | `Orientation`, `NodeWidth`, `NodeHeight`, `LevelGap`, `SiblingGap` |
+| `WBSRenderer` | `NodeWidth`, `NodeHeight`, `LevelGap`, `PartGap` |
+| `DecisionTreeRenderer` | `Orientation`, `DecisionSize`, `NodeWidth`, `NodeHeight` |
+| `FishboneRenderer` | `BoneAngle` |
+| `StateDiagramRenderer`, `ActivityDiagramRenderer`, `ComponentDiagramRenderer`, `DeploymentDiagramRenderer`, `PackageDiagramRenderer` | `NodeWidth`, `NodeHeight` |
+| `UseCaseDiagramRenderer` | `NodeWidth`, `NodeHeight`, `ActorHeight` |
+| `ClassDiagramRenderer` | `NodeWidth`, `HeaderHeight`, `RowHeight` |
+| `SequenceDiagramRenderer` | `HeaderHeight`, `LifelineSpacing`, `MessageSpacing` |
+| `TimingDiagramRenderer` | `RowHeight` |
+
+Set them before the first paint; to change one later set `CustomRenderer` again.
+
 Coordinates are 1/96 inch before zoom. A renderer that does not read `context.Viewport` draws at its natural size: the
 control centres the picture and makes it smaller until it fits. One that does is asked again when the control is resized.
 
@@ -201,4 +220,5 @@ Types and members keep their names, except:
 | `node.Fields = list` and the other lists of the data | `node.FieldList = list`, an extension member; adding to `Fields` works as before |
 | `DiagramRenderer`, `DiagramRenderContext` of an own renderer | `GraphicsDiagramRenderer`, `GraphicsDiagramRenderContext` of `Hawkynt.NativeForms.Diagrams.WinForms`: the same members over a GDI+ `Graphics` |
 | `ToImage`, `SaveAsImage` | extension members of `Hawkynt.NativeForms.WinForms` for every owner-drawn control |
-| `NodeWidth`, `LevelSpacing` and the other sizes of a built-in renderer | none: the assignment goes and is listed in the report |
+| `NodeWidth`, `LevelSpacing` and the other sizes of a built-in renderer | the same names on the renderers of `Hawkynt.NativeForms.Diagrams.WinForms` |
+| `MindMapDiagramRenderer.MinRadius`, `.RadiusIncrement` | none, the assignment goes and is listed in the report: the original sets thoughts out on rings, here they stand to the right and left |
