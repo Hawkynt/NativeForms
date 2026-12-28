@@ -116,11 +116,13 @@ most twice as high; a faster one keeps the limit. A metric with a budget that a 
 printed and not checked.
 
 The budgets are the figures of the GitHub-hosted runners, with headroom: about 15 % over the
-measured median for `startup_ms` on Linux (20 % on Windows, 30 % on macOS, whose runners vary
-more) and 10 % for memory. The `reference` budgets are the plain medians, so a slow runner shows at once. A busy or slower machine exceeds the timings, so read a local run's
-numbers rather than its verdicts, or pass a budget file of its own. When an improvement lands,
-lower the budget to the new figure in the same change, so the next regression is measured from
-there.
+measured median for `startup_ms` on Linux (20 % on Windows, 30 % on macOS, whose runners vary more)
+and 10 % for memory. The `reference` budgets are the plain medians over several CI runs (three for
+the current ones), so they describe the usual runner, as the `startup_ms` budgets do. A figure from
+one run may come from a fast machine, and then every ordinary one counts as slow. A busy or slower
+machine exceeds the timings, so read a local run's numbers rather than its verdicts, or pass a
+budget file of its own. When an improvement lands, lower the budget to the new figure in the same
+change, so the next regression is measured from there.
 
 For scale, the Linux runner measured the NativeAOT demo at about 215 ms from process start to first
 paint, with a 109 MB working set and a 3.1 MB managed heap. The 1 000-control fixture took about

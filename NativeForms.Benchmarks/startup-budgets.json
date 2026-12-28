@@ -7,7 +7,7 @@
       "budgets": {
         "linux": {
           "reference/jit": {"startup_ms": 69},
-          "reference/aot": {"startup_ms": 32},
+          "reference/aot": {"startup_ms": 34},
           "demo/jit": {"startup_ms": 630, "working_set_kb": 154000, "managed_heap_kb": 3620},
           "fixture-100/jit": {"startup_ms": 290, "working_set_kb": 137000, "managed_heap_kb": 226},
           "fixture-1000/jit": {"startup_ms": 660, "working_set_kb": 174000, "managed_heap_kb": 1500},
@@ -16,8 +16,8 @@
           "fixture-1000/aot": {"startup_ms": 490, "working_set_kb": 124000, "managed_heap_kb": 1370}
         },
         "windows": {
-          "reference/jit": {"startup_ms": 89},
-          "reference/aot": {"startup_ms": 30},
+          "reference/jit": {"startup_ms": 108},
+          "reference/aot": {"startup_ms": 36},
           "demo/jit": {"startup_ms": 880, "working_set_kb": 79000, "managed_heap_kb": 3890},
           "fixture-100/jit": {"startup_ms": 430, "working_set_kb": 43000, "managed_heap_kb": 460},
           "fixture-1000/jit": {"startup_ms": 1480, "working_set_kb": 65000, "managed_heap_kb": 1830},
@@ -26,8 +26,8 @@
           "fixture-1000/aot": {"startup_ms": 1150, "working_set_kb": 26000, "managed_heap_kb": 1470}
         },
         "macos": {
-          "reference/jit": {"startup_ms": 117},
-          "reference/aot": {"startup_ms": 57},
+          "reference/jit": {"startup_ms": 128},
+          "reference/aot": {"startup_ms": 59},
           "demo/jit": {"startup_ms": 1280, "working_set_kb": 183000, "managed_heap_kb": 8360},
           "fixture-100/jit": {"startup_ms": 880, "working_set_kb": 139000, "managed_heap_kb": 616},
           "fixture-1000/jit": {"startup_ms": 1720, "working_set_kb": 214000, "managed_heap_kb": 3340},
@@ -42,7 +42,7 @@
       "limits": {"cpus": 1, "memory_mb": 512},
       "budgets": {
         "linux": {
-          "reference/jit": {"startup_ms": 80},
+          "reference/jit": {"startup_ms": 83},
           "reference/aot": {"startup_ms": 47},
           "demo/jit": {"startup_ms": 600, "working_set_kb": 154000, "managed_heap_kb": 3620},
           "fixture-100/jit": {"startup_ms": 340, "working_set_kb": 137000, "managed_heap_kb": 226},
@@ -58,8 +58,8 @@
       "limits": {"cpus": 1, "memory_mb": 256},
       "budgets": {
         "linux": {
-          "reference/jit": {"startup_ms": 81},
-          "reference/aot": {"startup_ms": 42},
+          "reference/jit": {"startup_ms": 83},
+          "reference/aot": {"startup_ms": 43},
           "demo/jit": {"startup_ms": 600, "working_set_kb": 154000, "managed_heap_kb": 3620},
           "fixture-100/jit": {"startup_ms": 330, "working_set_kb": 137000, "managed_heap_kb": 226},
           "fixture-1000/jit": {"startup_ms": 660, "working_set_kb": 174000, "managed_heap_kb": 1500},
