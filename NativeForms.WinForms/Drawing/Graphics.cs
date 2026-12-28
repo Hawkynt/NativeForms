@@ -1327,7 +1327,7 @@ public sealed partial class Graphics : IDisposable {
     return new(Round(p.X), Round(p.Y));
   }
 
-  private int Stroke(Pen pen) => Math.Max(1, Round(pen.Width * _transform.LineScale));
+  private int Stroke(Pen pen) => Math.Max(1, Round(pen.StrokeWidth * _transform.LineScale));
 
   /// <summary>
   /// Strokes the device points as connected lines (closed back to the first): through the surface in the pen's

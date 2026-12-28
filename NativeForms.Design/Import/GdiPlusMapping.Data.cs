@@ -142,7 +142,7 @@ public sealed partial class GdiPlusMapping {
       ],
     },
     new("System.Drawing.Pen", "Hawkynt.NativeForms.WinForms.Drawing.Pen", "pens and brushes") {
-      Note = "Holds no native resource; `using` blocks and Dispose stay and do nothing. A DashPattern (DashStyle.Custom) is cut into solid dashes in multiples of the width, from DashOffset, the phase running on across corners; dashes end flat.",
+      Note = "Holds no native resource; `using` blocks and Dispose stay and do nothing. A DashPattern (DashStyle.Custom) is cut into solid dashes in multiples of the width, from DashOffset, the phase running on across corners; dashes end flat. A pen transform scales the stroke width by its area; Alignment and MiterLimit are kept, strokes centred.",
       Members = [
         Ok("Color", "pens and brushes"),
         Ok("Width", "pens and brushes"),
@@ -154,21 +154,21 @@ public sealed partial class GdiPlusMapping {
         Ok("SetLineCap", "pens and brushes"),
         Ok("Clone", "pens and brushes"),
         Ok("Dispose", "pens and brushes"),
-        No("Alignment", "pens and brushes", "Strokes are centred."),
+        Ok("Alignment", "pens and brushes"),
         No("CompoundArray", "pens and brushes", "No compound lines."),
         No("CustomEndCap", "pens and brushes", "No custom caps."),
         No("CustomStartCap", "pens and brushes", "No custom caps."),
         Ok("DashPattern", "pens and brushes"),
         Ok("DashOffset", "pens and brushes"),
         Ok("DashCap", "pens and brushes"),
-        No("MiterLimit", "pens and brushes", "Corners join as the backend joins them."),
-        No("PenType", "pens and brushes", "Every pen is a solid colour."),
-        No("Transform", "transforms", "No pen transforms."),
-        No("MultiplyTransform", "transforms", "No pen transforms."),
-        No("ResetTransform", "transforms", "No pen transforms."),
-        No("RotateTransform", "transforms", "No pen transforms."),
-        No("ScaleTransform", "transforms", "No pen transforms."),
-        No("TranslateTransform", "transforms", "No pen transforms."),
+        Ok("MiterLimit", "pens and brushes"),
+        Ok("PenType", "pens and brushes"),
+        Ok("Transform", "transforms"),
+        Ok("MultiplyTransform", "transforms"),
+        Ok("ResetTransform", "transforms"),
+        Ok("RotateTransform", "transforms"),
+        Ok("ScaleTransform", "transforms"),
+        Ok("TranslateTransform", "transforms"),
       ],
     },
     new("System.Drawing.Brush", "Hawkynt.NativeForms.WinForms.Drawing.Brush", "pens and brushes") {
@@ -512,8 +512,13 @@ public sealed partial class GdiPlusMapping {
     new("System.Drawing.Drawing2D.AdjustableArrowCap", null, "pens and brushes") {
       Note = "No custom caps.",
     },
-    new("System.Drawing.Drawing2D.PenAlignment", null, "pens and brushes") {
-      Note = "Strokes are centred.",
+    new("System.Drawing.Drawing2D.PenAlignment", "Hawkynt.NativeForms.WinForms.Drawing.PenAlignment", "pens and brushes") {
+      Note = "GDI+'s values; kept on the pen, strokes centred.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Drawing2D.PenType", "Hawkynt.NativeForms.WinForms.Drawing.PenType", "pens and brushes") {
+      Note = "GDI+'s values; the kind of brush the pen was made from.",
+      AllMembers = true,
     },
     new("System.Drawing.Drawing2D.DashCap", "Hawkynt.NativeForms.WinForms.Drawing.DashCap", "pens and brushes") {
       Note = "Kept for Pen.SetLineCap; dashes end as the backend ends them.",

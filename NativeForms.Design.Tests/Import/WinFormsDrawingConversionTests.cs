@@ -1137,6 +1137,35 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_APenWithATransformAlignmentAndMiterLimit_Then_ItConvertsAndTheTransformWidensTheStroke() {
+    const string pens = """
+      using System.Drawing;
+      using System.Drawing.Drawing2D;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public void Wide(object sender, PaintEventArgs e) {
+          using var pen = new Pen(Color.Black, 1) { Alignment = PenAlignment.Inset, MiterLimit = 3f };
+          pen.ScaleTransform(3, 3);
+          if (pen.PenType == PenType.SolidColor)
+            e.Graphics.DrawLine(pen, 0, 0, 7, 0);
+        }
+      }
+      """;
+    var result = Convert(pens, designer: null);
+    var form = Run(result.Files);
+    var surface = new Recording();
+
+    form.GetType().GetMethod("Wide")!.Invoke(form, [form, new PaintEventArgs(surface, new(0, 0, 200, 100))]);
+
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Sketch.cs"], Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.PenAlignment.Inset"));
+      Assert.That(result.Files["Sketch.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(surface.Calls, Is.EqualTo(new[] { "line Black 0,0 7,0 3" }), string.Join("\n", surface.Calls));
+    });
+  }
+
+  [Test]
   public void Given_UnsupportedGdiPlusMembers_Then_TheMethodIsKeptAndReportedWithFileAndLine() {
     var result = Convert(Code);
     var code = result.Files["Sketch.cs"];

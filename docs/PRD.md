@@ -4644,6 +4644,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [ ] Runtime API left for later (#471, #578): the parts of the Cocoa runtime services that need a person at a Mac,
       which the hosted macOS runner cannot check: typing and pointing with real hardware, horizontal scrolling's
       sign, several screens.
+- [x] GDI+'s pen settings in the compatibility package (#768, `PenType`, `PenAlignment`, GDI+'s values): `PenType` tells
+      the kind of brush the pen was made from (solid colour, hatch, texture, path or linear gradient); a pen
+      `Transform` (with `MultiplyTransform`, `ResetTransform`, `Rotate`/`Scale`/`TranslateTransform`) scales the stroke
+      width by its area, as the world transform does, its shear and direction left out; `Alignment` and `MiterLimit`
+      (10 by default) are kept for imported code and strokes stay centred and joined as the backend joins
+      them. `Clone` copies them (`WinFormsPenTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+'s `SystemIcons.GetStockIcon` in the compatibility package (#768, `StockIconId`, `StockIconOptions`, GDI+'s
       values): the stock icons with a `SystemIcons` counterpart (`Shield`, `Warning`, `Info`, `Error`, `Help`,
       `Application`, the computer for `DesktopPC` and `MobilePC`) give the platform's own icon, every other one the
