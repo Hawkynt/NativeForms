@@ -111,6 +111,13 @@ public static class ChartRenderers {
     ChartType.ScatterMatrix => ScatterMatrixRenderer.ScatterMatrix,
     ChartType.Hexbin => HexbinRenderer.Hexbin,
     ChartType.Contour => ContourRenderer.Contour,
+    ChartType.OrderedBar => OrderedBarRenderer.OrderedBar,
+    ChartType.Slope => SlopeRenderer.Slope,
+    ChartType.Bump => SlopeRenderer.Bump,
+    ChartType.ParallelCoordinates => ParallelCoordinatesRenderer.ParallelCoordinates,
+    ChartType.RadialBar => RadialBarRenderer.RadialBar,
+    ChartType.TableHeatmap => TableRenderer.TableHeatmap,
+    ChartType.TableChart => TableRenderer.TableChart,
     _ => null,
   };
 }
