@@ -5205,6 +5205,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       every pair of the types it compares, without reflection; `Select Case` on an `Object` and `Option Compare Text`
       included. `Is` stays a comparison of references, a comparison of known types stays an operator, and a class
       library that needs only this gets only that package (`LateBoundTests`, `VbComparisonTests`, `VisualBasicImportTests`).
+- [x] Visual Basic full-width punctuation, a line break after the dot in a type name and `? _` before `.Member` are read
+      (#1056) (`VbLexerTests`, `VbParserTests`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
       a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
       (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime

@@ -333,6 +333,20 @@ internal sealed class VbParserTests {
   [TestCase("Aggregate(1)")]
   public void From_and_Aggregate_are_names_without_a_range_variable(string text) => Assert.That(Expression(text), Is.Not.TypeOf<VbQuery>());
 
+  // ---- Line continuation ------------------------------------------------------------------------------
+
+  [Test]
+  public void A_type_name_continues_on_the_next_line_after_a_dot() {
+    var statements = Body("Dim a As New System.Text.\n  StringBuilder\nDim b As System.\n  Collections.\n  ArrayList\nx = 1");
+    Assert.That(statements.Select(s => s.GetType()), Is.EqualTo(new[] { typeof(VbLocalDeclaration), typeof(VbLocalDeclaration), typeof(VbAssignment) }));
+  }
+
+  [Test]
+  public void A_null_conditional_access_continues_between_its_two_signs() {
+    var access = (VbMemberAccess)Expression("a.First(1)? _\n  .Name");
+    Assert.That((access.Operator, access.Name.Text), Is.EqualTo(("?.", "Name")));
+  }
+
   // ---- Recovery ---------------------------------------------------------------------------------------
 
   [Test]
