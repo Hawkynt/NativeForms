@@ -115,6 +115,12 @@ Hawkynt.NativeForms.Designer           (the designer app, dotnet tool nativeform
       `ITypedList` descriptors, which the data set writes itself — no reflection, and Core stays free of
       System.Data. A grid over a binding source of a table generates the table's columns; `DataGridView.DataSource`
       takes any `object`, as WinForms code assigns it (`DataSetDataMemberTests`)
+- [x] A binding path through a `DataSet` resolves by name (#716): `DataBindings.Add("Text", set, "Menu.Beverages")`,
+      relations included (`"Menu.MenuSizes.Size"`), and a column of a `DataTable`, a `DataView` or a binding source over
+      one, without `MemberPath`: a name the item does not resolve comes from its list's `ITypedList` descriptors, matched
+      ignoring case, never through reflection. Every binding of a path, named or compiled, follows the currency
+      `BindingContext[set, "Menu"]` returns; an unknown table or column throws at the `Add`, on an empty table too
+      (`DataSetBindingPathTests`)
 - [x] List metadata in descriptor terms (#716): `ListBindingHelper` (`GetList`, `GetListName`, `GetListItemType`,
       `GetListItemProperties`), `BindingManagerBase.GetItemProperties`/`GetListName`, and on `BindingSource`
       `GetItemProperties`, `GetListName`, `ApplySort` by descriptor or descriptions, `SortProperty`,

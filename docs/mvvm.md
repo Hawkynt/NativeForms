@@ -389,11 +389,20 @@ share one `CurrencyManager` per data source through `BindingContext` (`Position`
 The names resolve without reflection. Each member comes from the item's `[Bindable]` lookup, which also writes
 the member and follows its change — `INotifyPropertyChanged`, or a `NameChanged` event as Windows Forms'
 convention has it; the control property from the toolkit's own table (`Text`, `Checked`, `Value`,
-`SelectedValue`, …) or a `[Bindable]` control's lookup. Where neither knows a name, pass the members compiled:
+`SelectedValue`, …) or a `[Bindable]` control's lookup. ADO.NET data names its own members, so tables, relations and
+columns need nothing more:
 
 ```csharp
-box.DataBindings.Add(new Binding("Text", source, "Beverage") {
-    MemberPath = [BindableMember.Create<DataRowView, object?>("Beverage", static r => r["Beverage"], static (r, v) => r["Beverage"] = v)],
+nameBox.DataBindings.Add("Text", set, "Menu.Beverages");             // a table's current row
+sizeBox.DataBindings.Add("Text", set, "Menu.MenuSizes.Size");        // a relation's rows, which follow it
+form.BindingContext[set, "Menu"].Position++;                         // moves both
+```
+
+Where nothing knows a name, pass the members compiled:
+
+```csharp
+box.DataBindings.Add(new Binding("Text", invoice, "Total") {
+    MemberPath = [BindableMember.Create<Invoice, decimal>("Total", static i => i.Total, static (i, v) => i.Total = v)],
 });
 ```
 

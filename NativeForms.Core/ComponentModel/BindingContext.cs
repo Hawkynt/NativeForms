@@ -119,6 +119,16 @@ public class BindingContext : IEnumerable<BindingManagerBase> {
 
   IEnumerator IEnumerable.GetEnumerator() => this.GetEnumerator();
 
+  /// <summary>
+  /// The currency of the table <paramref name="member"/> of a source of lists: the one its path already has, else that
+  /// of <paramref name="table"/>, which the path keeps from then on. Bindings that name the table and ones with
+  /// compiled members so follow the same row.
+  /// </summary>
+  internal BindingManagerBase TableOf(object source, string member, object table) {
+    var key = new Key(source, member);
+    return _managers.TryGetValue(key, out var manager) ? manager : _managers[key] = this[table];
+  }
+
   /// <summary>The currency of a member: a binding source over the parent's, which follows its current item.</summary>
   private BindingManagerBase Related(object dataSource, string dataMember) {
     var dot = dataMember.LastIndexOf('.');
