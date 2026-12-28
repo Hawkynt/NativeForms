@@ -343,7 +343,8 @@ public sealed partial class DesignDocument {
         && Integer(count.Expression) is > 0)
       return new(DesignStatementKind.Layout, target, method) { Original = statement, Arguments = [spanned, count.Expression.ToString()] };
 
-    var isControls = path is "Controls" or "TabPages" or "Panel1.Controls" or "Panel2.Controls";
+    var isControls = path is "Controls" or "TabPages" or "Panel1.Controls" or "Panel2.Controls"
+      or "ContentPanel.Controls" or "TopToolStripPanel.Controls" or "BottomToolStripPanel.Controls" or "LeftToolStripPanel.Controls" or "RightToolStripPanel.Controls";
     if (owner is Owner.Component or Owner.Root && (isControls || path is "Items" or "AutoCompleteCustomSource" or "Columns" or "DropDownItems" or "ColumnStyles" or "RowStyles")
         && arguments is [var single]) {
       if (method == "Add") {

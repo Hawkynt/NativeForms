@@ -1888,7 +1888,7 @@ strategy (may differ per platform; note exceptions inline).
           smaller size than its slot (tool and status strips) sits at `ControlAlign` (default `MiddleCenter`); a
           control resizing itself, not placed by the strip, calls the overridable `OnHostedControlResize`, whose
           base lays the strip out again (`ToolStripControlHostAlignTests`)
-- [~] `ToolStripContainer` / `ToolStripPanel` (#349) — tool strips docked into edge panels, in rows, movable
+- [x] `ToolStripContainer` / `ToolStripPanel` (#349) — tool strips docked into edge panels, in rows, movable
       between rows and panels
   - [x] `ToolStripPanel` with `ToolStripPanelRow` rows: strips side by side at the offsets they ask for (pushed
         along by the one before, springing back when it leaves; a too-short row closes its gaps from the end, then
@@ -1909,6 +1909,13 @@ strategy (may differ per platform; note exceptions inline).
         (pushing the next one, swapping past its middle), into another row or a new one, and on release into
         another panel within 10 px of the pointer, which turns it; `BeginDrag`/`EndDrag`; locked panels neither
         give nor take strips (`ToolStripPanelDragTests`)
+  - [x] `ToolStripManager.SaveSettings`/`LoadSettings` (form, optional key): each named strip's panel, location,
+        visibility and (with `AllowItemReorder`) item order in a plain file under `LocalUserAppDataPath`, no
+        reflection (`ToolStripManagerSettingsTests`)
+  - [x] Import and designer: `ToolStripContainer`, `ToolStripContentPanel`, `ToolStripPanel` and `ToolStripPanelRow`
+        map to the toolkit's; the designer's `ContentPanel.Controls`/`TopToolStripPanel.Controls`… paths fill the
+        container's panels in the converted form and on the design surface; the container and the panel are in the toolbox
+        (`WinFormsToolStripContainerTests`)
 - [~] `ToolTip` — owner-drawn controls with Initial/AutoPop delays via `Timer` + popup done;
       `OwnerDraw` + `Popup` (size/cancel) + `Draw` (with standard-part helpers) done, owner-drawn tips
       use the toolkit surface on native widgets too, `UseFading` fades toolkit tips in over 150 ms on

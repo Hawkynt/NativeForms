@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms;
 /// every move is recorded on the target so <see cref="RevertMerge(IToolStrip)"/> undoes it in reverse.
 /// Items move: while merged, the source strip no longer holds them.
 /// </remarks>
-public static class ToolStripManager {
+public static partial class ToolStripManager {
   /// <summary>The renderer strips in <see cref="ToolStripRenderMode.ManagerRenderMode"/> paint with.
   /// Defaults to the <see cref="ToolStripProfessionalRenderer"/>; assigning <see langword="null"/> goes back
   /// to it. Strips pick a new renderer up on their next paint.</summary>

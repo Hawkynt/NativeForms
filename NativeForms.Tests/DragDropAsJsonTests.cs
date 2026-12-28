@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
 /// Windows Forms' <c>Control.DoDragDropAsJson&lt;T&gt;</c> (#770): the payload travels in a <see cref="DataObject"/>
-/// under the full name of <typeparamref name="T"/>, as <see cref="DataObject.SetDataAsJson{T}(T)"/> stores it, and the
+/// under the full name of <c>T</c>, as <see cref="DataObject.SetDataAsJson{T}(T)"/> stores it, and the
 /// drop target reads it back with <see cref="DataObject.TryGetData{T}(out T)"/>. A source at (0,0,50,50) and a target
 /// at (100,0,50,50) in a 300 × 200 window.
 /// </summary>

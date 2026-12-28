@@ -2635,7 +2635,7 @@ A migration never drops anything silently (#236). `WinFormsFallbacks.Apply` appl
 form, its `.Designer.cs` and its code-behind, and adds an entry with file and line to a `MigrationReport` for
 every change:
 
-- **Controls without a counterpart** (`Chart`, `Splitter`, `ToolStripContainer`) become a `Panel` with the
+- **Controls without a counterpart** (`Chart`, `Splitter`) become a `Panel` with the
   same name. The statements a panel takes stay: bounds, docking, anchoring, children, colours, events. The field
   keeps the original type in `[MigratedFrom("System.Windows.Forms.DataVisualization.Charting.Chart")]`
   (`Hawkynt.NativeForms.ComponentModel`).

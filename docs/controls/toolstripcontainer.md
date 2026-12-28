@@ -42,6 +42,10 @@ on `ToolStripPanel`; the background is painted through `Renderer.DrawToolStripCo
 - **Only its panels.** Adding a control to the container's own `Controls` throws `NotSupportedException`; add
   controls to `ContentPanel` and strips to the edge panels.
 - Rows, joining and the panels' layout: [toolstrippanel.md](toolstrippanel.md).
+- **Import and designer.** A WinForms `ToolStripContainer` converts as is: the designer's
+  `toolStripContainer1.TopToolStripPanel.Controls.Add(…)` and `ContentPanel.Controls.Add(…)` fill the same panels,
+  in the converted form and on the design surface. `ToolStripManager.SaveSettings`/`LoadSettings` keep where the
+  strips were between runs.
 - Tracked in [docs/PRD.md](../PRD.md) §7.6 (#349).
 
 ## Differences from System.Windows.Forms.ToolStripContainer

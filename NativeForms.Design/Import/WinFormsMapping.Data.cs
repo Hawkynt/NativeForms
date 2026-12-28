@@ -1141,6 +1141,55 @@ public sealed partial class WinFormsMapping {
         ..NoScrollingMethods("a tool strip"),
       ],
     },
+    // Tool strips docked into edge panels, in rows, moved by their grips (#349).
+    Map("ToolStripContainer", "ContainerControl", "ToolStripContainer") with {
+      Note = "The edge panels and the content panel are made with the container; the designer's ContentPanel.Controls.Add and TopToolStripPanel.Controls.Add go to them.",
+      Properties = [
+        ..Same("BottomToolStripPanel", "ContentPanel", "LeftToolStripPanel", "RightToolStripPanel", "TopToolStripPanel"),
+        ..Same("BottomToolStripPanelVisible", "LeftToolStripPanelVisible", "RightToolStripPanelVisible", "TopToolStripPanelVisible"),
+        ..NoContainer("a tool strip container", reason: StripPanelsNoContainer),
+      ],
+      Events = [
+        ..NoContainer("a tool strip container", events: true, reason: StripPanelsNoContainer),
+      ],
+      Methods = [
+        ..NoContainer("a tool strip container", methods: true, reason: StripPanelsNoContainer),
+      ],
+    },
+    Map("ToolStripContentPanel", "Panel", "ToolStripContentPanel") with {
+      Properties = [
+        ..Same("Renderer"),
+        Enum("RenderMode"),
+      ],
+      Events = [
+        ..Same("Load", "RendererChanged"),
+      ],
+    },
+    Map("ToolStripPanel", "ContainerControl", "ToolStripPanel") with {
+      Properties = [
+        ..Same("AutoSize", "Locked", "Renderer", "RowMargin", "Rows"),
+        Enum("Orientation"),
+        Enum("RenderMode"),
+        ..NoContainer("a tool strip panel", reason: StripPanelsNoContainer),
+      ],
+      Events = [
+        ..Same("AutoSizeChanged", "RendererChanged"),
+        ..NoContainer("a tool strip panel", events: true, reason: StripPanelsNoContainer),
+      ],
+      Methods = [
+        ..Same("BeginInit", "EndInit", "Join", "PointToRow"),
+        ..NoContainer("a tool strip panel", methods: true, reason: StripPanelsNoContainer),
+      ],
+    },
+    Map("ToolStripPanelRow", Component, "ToolStripPanelRow") with {
+      Properties = [
+        ..Same("Bounds", "Controls", "DisplayRectangle", "Margin", "Padding", "ToolStripPanel"),
+        Enum("Orientation"),
+      ],
+      Methods = [
+        ..Same("CanMove"),
+      ],
+    },
     Base("System.Windows.Forms.Layout.ArrangedElementCollection", "System.Object", null),
     Map("ToolStripItemCollection", "System.Windows.Forms.Layout.ArrangedElementCollection", "ToolStripItemCollection") with {
       Properties = [..Same("Count")],
@@ -1695,10 +1744,6 @@ public sealed partial class WinFormsMapping {
     },
     Missing("ToolStripOverflowButton", "ToolStripDropDownButton", WinFormsFallback.ConditionalCode, "Created by the tool strip itself, never designed."),
     Missing("ToolStripOverflow", "ToolStripDropDown", WinFormsFallback.ConditionalCode, "Created by the tool strip itself, never designed."),
-    Missing("ToolStripContainer", "ContainerControl", WinFormsFallback.Placeholder, "No tool strip container (docking tool strips at the form's edges) yet."),
-    Missing("ToolStripContentPanel", "Panel", WinFormsFallback.Placeholder, "Part of ToolStripContainer."),
-    Missing("ToolStripPanel", "ContainerControl", WinFormsFallback.Placeholder, "Part of ToolStripContainer."),
-    Missing("ToolStripPanelRow", Component, WinFormsFallback.ConditionalCode, "Part of ToolStripContainer."),
     // Handed out while a combo box cell edits; the grid's popup picks and the control follows the pick (#715).
     Map("DataGridViewComboBoxEditingControl", "ComboBox", "DataGridViewComboBoxEditingControl") with {
       Note = "The grid's popup list picks; the control is not shown, its Items are the cell's choices and SelectedIndex follows the pick (SelectedIndexChanged comes before the value is stored). DropDownStyle set on it changes nothing.",
@@ -1958,8 +2003,11 @@ public sealed partial class WinFormsMapping {
   /// The ContainerControl members of a control WinForms derives from it only for its own parts (an up-down control's
   /// edit box, a property grid's views): it has no active control, Tab walk, scaling or validation of its own.
   /// </summary>
-  private static IEnumerable<WinFormsMemberMap> NoContainer(string control, bool events = false, bool methods = false) {
-    var reason = $"WinForms makes {control} a ContainerControl only for its own parts; NativeForms draws them itself, so it has no active control, Tab walk or scaling of its own.";
+  /// <summary>Why a tool strip container or panel keeps no active control of its own.</summary>
+  private const string StripPanelsNoContainer = "WinForms makes the tool strip container and its panels ContainerControls; NativeForms makes them panels, so the form or user control around them keeps the active control, validates and scales.";
+
+  private static IEnumerable<WinFormsMemberMap> NoContainer(string control, bool events = false, bool methods = false, string? reason = null) {
+    reason ??= $"WinForms makes {control} a ContainerControl only for its own parts; NativeForms draws them itself, so it has no active control, Tab walk or scaling of its own.";
     string[] names = methods || events ? [] : ["ActiveControl", "CurrentAutoScaleDimensions"];
     return [.. names.Select(n => Drop(n, reason)), .. NoValidation(control, events, methods)];
   }
