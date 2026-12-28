@@ -150,7 +150,10 @@ Inherits the common members of [`Control`](control.md).
   preview (`ShowPrintUI`), or calls `window.print()` on a runtime without it. The document script is
   `AddScriptToExecuteOnDocumentCreated`; a new-window request is marked handled, so WebView2's own popup never
   opens; downloads come from `ICoreWebView2_4::DownloadStarting`. WebView2 has no load progress, so
-  `ProgressChanged` reports only 0 and 100.
+  `ProgressChanged` reports only 0 and 100. WebView2 answers no script while one of its callbacks is on the
+  stack, so `Navigated`, `DocumentCompleted`, `NavigationFailed`, `DocumentTitleChanged` and the page's messages are
+  raised from the message loop: their handlers may read `Document` or `DocumentText`. `Navigating`, `NewWindow` and
+  `DownloadStarting` are raised inside the callback, where a script's answer cannot be waited for.
 - **GTK — WebKitGTK.** `libwebkit2gtk-4.1`, falling back to `libwebkit2gtk-4.0`, loaded on first use; a
   desktop without it runs every other control and gets the placeholder here. WebKit asks about sub-frame
   navigations too, so `Navigating` is also raised for an `<iframe>` load on GTK. `Print` runs GTK's print dialog

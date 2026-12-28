@@ -47,7 +47,10 @@ internal static class WebViewDomScenario {
 
         var clicked = new TaskCompletionSource<HtmlElementEventArgs>();
         var link = document.GetElementById("link")!;
-        link.Click += (_, e) => clicked.TrySetResult(e);
+        link.Click += (_, e) => {
+          outcome.Facts.Add("heard " + link.InnerText); // a handler asks the page as well
+          clicked.TrySetResult(e);
+        };
         link.InvokeMember("click");
         var e = await clicked.Task;
         outcome.Facts.Add("click " + e.EventType);
@@ -85,7 +88,7 @@ internal static class WebViewDomScenario {
       Assert.That(outcome.Unexpected, Is.Null, outcome.Unexpected?.ToString());
       Assert.That(outcome.Finished, Is.True, "stalled after: " + string.Join(" | ", outcome.Facts));
       Assert.That(outcome.Facts, Is.EqualTo(new[] {
-        "title dom", "tag INPUT", "value Ann", "set Bob", "items 2", "after 3 c", "sum 5", "same True", "parent BODY", "click click",
+        "title dom", "tag INPUT", "value Ann", "set Bob", "items 2", "after 3 c", "sum 5", "same True", "parent BODY", "heard go", "click click",
       }));
     });
   }

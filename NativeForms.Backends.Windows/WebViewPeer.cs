@@ -30,6 +30,12 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// sinks are cut loose on <see cref="Dispose"/>, so a late callback finds no peer and does nothing.
 /// </para>
 /// <para>
+/// WebView2 delivers nothing while one of its callbacks is on the stack, not even a script's answer to a nested
+/// message loop. So the events that only tell (a finished navigation, the title, a page's message) are raised
+/// from the message loop, in order; the ones the page waits on (a starting navigation, a new window, a download)
+/// are raised inside the callback.
+/// </para>
+/// <para>
 /// Scripts run through <c>ICoreWebView2_21::ExecuteScriptWithResult</c> where the runtime has it, which tells a
 /// thrown exception from a <c>null</c> result; an older runtime falls back to <c>ExecuteScript</c>, where an
 /// exception reads as <c>null</c>. Printing opens the runtime's own print preview
@@ -55,6 +61,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   private nint _core4;
   private readonly long[] _tokens = new long[6];
   private Sink? _sink;
+  private Queue<Action>? _deferred;
   private bool _requested;
   private bool _dead;
   private bool _disposed;
@@ -110,7 +117,18 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
     var message = NativeMethods.ComTryGetString(args, NativeMethods.WV2_Message_TryGetWebMessageAsString)
       ?? NativeMethods.ComGetString(args, NativeMethods.WV2_Message_get_WebMessageAsJson);
-    handler(this, new(message));
+    this.Defer(() => handler(this, new(message)));
+  }
+
+  /// <summary>Raises an event from the message loop, once WebView2's callback has returned.</summary>
+  private void Defer(Action raise) {
+    (_deferred ??= new()).Enqueue(raise);
+    Win32Dispatcher.Post(this.RaiseDeferred);
+  }
+
+  private void RaiseDeferred() {
+    while (!_disposed && _deferred is not null && _deferred.TryDequeue(out var raise))
+      raise();
   }
 
   /// <summary>Whether the controller is attached — for tests that wait for the engine.</summary>
@@ -128,6 +146,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   /// <inheritdoc/>
   internal override void CreateChildHandle(nint parent, int controlId) {
     base.CreateChildHandle(parent, controlId);
+    Win32Dispatcher.EnsureCreated(); // the deferred events need it, also under a loop other than Run's
     if (_requested || _dead)
       return;
 
@@ -566,6 +585,11 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   }
 
   private void OnNavigationStarting(nint args) {
+    // What is still waiting belongs to the document before this navigation.
+    this.RaiseDeferred();
+    if (_disposed)
+      return;
+
     var url = NativeMethods.ComGetString(args, NativeMethods.WV2_Starting_get_Uri);
     NativeMethods.ComGetUInt64(args, NativeMethods.WV2_Starting_get_NavigationId, out var id);
     _startingUrl = url;
@@ -585,15 +609,18 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
     if (id == _cancelledNavigation)
       return; // the core cancelled it; the contract is silence
 
-    ProgressChanged?.Invoke(this, new(100, 100));
+    // The arguments live only as long as the callback: read them now, raise afterwards.
+    this.Defer(() => ProgressChanged?.Invoke(this, new(100, 100)));
     NativeMethods.ComGetInt(args, NativeMethods.WV2_Completed_get_IsSuccess, out var success);
     if (success != 0) {
-      Navigated?.Invoke(this, new(NativeMethods.ComGetString(_core, NativeMethods.WV2_get_Source)));
+      var source = NativeMethods.ComGetString(_core, NativeMethods.WV2_get_Source);
+      this.Defer(() => Navigated?.Invoke(this, new(source)));
       return;
     }
 
     NativeMethods.ComGetInt(args, NativeMethods.WV2_Completed_get_WebErrorStatus, out var status);
-    NavigationFailed?.Invoke(this, new(_startingUrl, MapStatus(status), status));
+    var url = _startingUrl;
+    this.Defer(() => NavigationFailed?.Invoke(this, new(url, MapStatus(status), status)));
   }
 
   /// <summary>The page wants a window: never WebView2's own popup (Handled), the core decides about the address.</summary>
@@ -617,7 +644,7 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
 
   private void OnTitleChanged() {
     _title = NativeMethods.ComGetString(_core, NativeMethods.WV2_get_DocumentTitle);
-    DocumentTitleChanged?.Invoke(this, EventArgs.Empty);
+    this.Defer(() => DocumentTitleChanged?.Invoke(this, EventArgs.Empty));
   }
 
   /// <summary>Folds a <c>COREWEBVIEW2_WEB_ERROR_STATUS</c> into the toolkit's coarser kinds.</summary>
