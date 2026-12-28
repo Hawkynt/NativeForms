@@ -188,12 +188,13 @@ internal sealed class CocoaGroupBoxPeer : CocoaControlPeer, IGroupBoxPeer {
       CocoaRuntime.SendRectVoidOnly(_box, CocoaRuntime.sel_registerName("setFrame:"), new(0, 0, bounds.Width, bounds.Height));
   }
 
-  /// <summary>The caption belongs to the box; the view behind it has nothing to say.</summary>
+  /// <summary>The caption belongs to the box; the view behind it has nothing to say. The marked letter is not
+  /// underlined: a box's title is plain text.</summary>
   public override void SetText(string text) {
     if (_box == 0)
       return;
 
-    var title = CocoaRuntime.NSString(text);
+    var title = CocoaRuntime.NSString(Drawing.Mnemonics.Strip(text));
     if (title == 0)
       return;
 

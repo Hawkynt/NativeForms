@@ -935,6 +935,10 @@ strategy (may differ per platform; note exceptions inline).
 - [~] `GroupBox` (native frame, or owner-drawn — §12) — themed frame + caption, caption image (icon before the text in the
       frame gap), real nested children, `FlatStyle` (`Standard`/`System` promote, `Flat`/`Popup` paint; mapped from
       WinForms, #454) done; child inset/layout convenience pending
+  - [x] Caption mnemonic (#1130): Alt with the letter, or the plain letter from a control that takes no characters, focuses
+        the first tab stop inside the group in tab order, nested ones included, also while the focus is already inside. A
+        group without one keeps the focus where it is, the letter taken. The caption drops the `&` and underlines
+        the letter, `&&` stays an ampersand (`GroupBoxMnemonicTests`, `GtkGroupBoxCaptionTests`)
 - [~] `TabControl` / `TabPage` (owner, themed header strip; pages host real nested children)
   - [x] Tab headers with **icon + text** (`ImageList` + per-page `ImageIndex`), accent underline
         on the active tab, hover feedback

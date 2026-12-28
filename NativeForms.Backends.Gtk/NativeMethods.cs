@@ -541,6 +541,10 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
   internal static partial void gtk_frame_set_label(nint frame, string? label);
 
+  /// <summary>The label showing a frame's caption, or 0 without one.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_frame_get_label_widget(nint frame);
+
   /// <summary>Creates a <c>GtkComboBoxText</c> — a drop-down list of plain strings.</summary>
   [LibraryImport(Gtk)]
   internal static partial nint gtk_combo_box_text_new();
@@ -916,6 +920,10 @@ internal static partial class NativeMethods {
   /// <summary>Selects a row and puts the keyboard cursor on it.</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_tree_view_set_cursor(nint treeView, nint path, nint focusColumn, int startEditing);
+
+  /// <summary>The row the keyboard cursor is on, to be freed by the caller, or 0 without one.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_tree_view_get_cursor(nint treeView, out nint path, nint focusColumn);
 
   /// <summary>Whether a widget is the focus widget of its window.</summary>
   [LibraryImport(Gtk)]

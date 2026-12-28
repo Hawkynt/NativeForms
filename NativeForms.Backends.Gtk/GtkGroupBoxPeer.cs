@@ -23,7 +23,8 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
   /// <inheritdoc />
   protected override nint CreateWidget() {
     var fixedContainer = NativeMethods.gtk_fixed_new();
-    _frame = NativeMethods.gtk_frame_new(_text);
+    _frame = NativeMethods.gtk_frame_new(null);
+    this.ApplyText(_text);
     NativeMethods.gtk_fixed_put(fixedContainer, _frame, 0, 0);
     NativeMethods.gtk_widget_show(_frame);
     return fixedContainer;
@@ -31,8 +32,12 @@ internal sealed class GtkGroupBoxPeer : GtkControlPeer, IGroupBoxPeer {
 
   /// <inheritdoc />
   protected override void ApplyText(string text) {
-    if (_frame != 0)
-      NativeMethods.gtk_frame_set_label(_frame, text);
+    if (_frame == 0)
+      return;
+
+    NativeMethods.gtk_frame_set_label(_frame, text);
+    if (text.Contains('&') && NativeMethods.gtk_frame_get_label_widget(_frame) is var label and not 0)
+      NativeMethods.gtk_label_set_text_with_mnemonic(label, GtkLabelPeer.TranslateMnemonics(text));
   }
 
   /// <inheritdoc />

@@ -8,8 +8,8 @@ namespace Hawkynt.NativeForms;
 /// <summary>
 /// An owner-drawn container that frames its children with a themed border and paints its
 /// <see cref="Control.Text"/> as a caption over the top-left of that frame, optionally preceded by a
-/// small <see cref="Image"/>. Purely decorative — it takes no focus and handles no input; children
-/// are added to <see cref="Control.Controls"/> as usual.
+/// small <see cref="Image"/>. It takes no focus itself: the letter its caption marks with <c>&amp;</c> focuses the
+/// first tab stop inside it. Children are added to <see cref="Control.Controls"/> as usual.
 /// </summary>
 [DesignerCategory("Containers and layout")]
 public class GroupBox : OwnerDrawnControl {
@@ -180,7 +180,7 @@ public class GroupBox : OwnerDrawnControl {
     get {
       var captionHeight = 0;
       if (this.Text.Length > 0 && this.Backend is { } backend)
-        captionHeight = backend.MeasureText(this.Text, this.Font).Height;
+        captionHeight = backend.MeasureText(Mnemonics.Strip(this.Text), this.Font).Height;
 
       if (this.Image is { } image)
         captionHeight = Math.Max(captionHeight, image.Height);
@@ -207,7 +207,7 @@ public class GroupBox : OwnerDrawnControl {
     if (this.IsNativeWidget)
       return;
 
-    var caption = this.Text;
+    var caption = Mnemonics.Strip(this.Text);
     var image = this.Image;
     var captionSize = string.IsNullOrEmpty(caption) ? Size.Empty : g.MeasureText(caption, font);
     var imageSize = image is null ? Size.Empty : new Size(image.Width, image.Height);
@@ -243,7 +243,11 @@ public class GroupBox : OwnerDrawnControl {
     if (image is not null)
       IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
 
-    if (!string.IsNullOrEmpty(caption))
-      g.DrawText(caption, font, this.Enabled ? this.ForeColor : theme.DisabledText, textRect, ContentAlignment.TopLeft);
+    if (string.IsNullOrEmpty(caption))
+      return;
+
+    var color = this.Enabled ? this.ForeColor : theme.DisabledText;
+    g.DrawText(caption, font, color, textRect, ContentAlignment.TopLeft);
+    Mnemonics.Underline(g, this.Text, caption, font, color, textRect, ContentAlignment.TopLeft);
   }
 }
