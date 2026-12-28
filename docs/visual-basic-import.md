@@ -120,6 +120,8 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | A `For Each` variable that the loop assigns or passes `ByRef` | a variable of its own in the loop, `foreach (var wItem in words) { var w = wItem; …` |
 | `q(i)` on a query result or another `IEnumerable(Of T)` | `q.ElementAtOrDefault(i)` |
 | `o(i)`, `o(i) = v` on an `Object` | `LateBound.Index(o, i)`, `LateBound.SetIndex(o, [i], v)` of the compatibility package: arrays, strings, lists, dictionaries, name-value collections, data rows and records; the value converts to the element's type (reported as adjusted) |
+| A member of an `Object` whose values all have one type: `sender.Left`, `o.Count` | that type: a local or private field is declared with it, otherwise the object is cast, `((Button)sender).Left` (reported as adjusted). The type comes from what the project assigns, passes, returns or puts into a collection, and for `sender` from the controls the handler is attached to. Results have the member's declared type, so integer arithmetic does not widen to `Long` as on an `Object` |
+| A member that several types have, or of an object from outside the project | `LateMembers.Text(o)`, `LateMembers.SetText(o, v)`: a method at the end of the file that tests each type of the project, and of the projects it references, that has the member; another object throws the `MissingMemberException` of the Visual Basic runtime |
 | A type nested in a module, named without the module | `Module.Type` |
 | Optional `ByRef` parameters a call leaves out | a local with the parameter's default, as the Visual Basic compiler passes it |
 | A field initializer that reads the instance: `Private _cells(_width) As Integer`, `= AddressOf Bump` | an assignment at the start of the constructor, in the order of the declarations |
@@ -159,8 +161,14 @@ Each entry names the `.vb` file and line it is about and, as `convertedTo`, the 
 file. The report window opens that line. Entries the C# check and the C# import report in a converted file
 name the `.vb` line it came from as `convertedFrom`.
 
-- **Late binding** of members (comparisons, arithmetic and `o(i)` convert, see above; `o(i)` throws a `MissingMemberException` for a class of the project with a default property): a member called on an `Object` under `Option Strict Off` binds at run time in Visual
-  Basic. C# needs the type: the report names each call, and the import keeps the statement aside.
+- **Late binding** of members the project does not decide: the statement is kept aside, and the report names the reason.
+  - *The object is a COM object*, from `CreateObject`, `GetObject`, `Type.GetTypeFromProgID` or a member of such an object: only `IDispatch` finds its
+    members, and NativeAOT has no counterpart. The entry names the ProgID and what replaces it.
+  - *The member is not public*: Visual Basic finds only public members at run time, so the original throws here.
+  - *Several overloads*, one of which takes a type derived from the argument's: Visual Basic picks it by the value.
+  - *An anonymous type*, *a type of a missing package*, or *no type with such a member*: cast the object to its type.
+  Comparisons, arithmetic and `o(i)` always convert; `o(i)` throws a `MissingMemberException` for a type with a default
+  property that the import could not find out.
 - **Unstructured error handling** other than the shapes above (loops or `Select Case` after `On Error Resume
   Next`, `Resume` and `Resume Next` in a handler, several handlers): the statement stays as Visual Basic.
 - **XML literals that are not well-formed**: kept as Visual Basic.

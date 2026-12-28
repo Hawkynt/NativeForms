@@ -189,4 +189,15 @@ internal sealed class LateBoundTests {
   }
 
   private static string Text(object? value) => value is null ? "Nothing" : value.GetType().Name + " " + Convert.ToString(value, CultureInfo.InvariantCulture);
+
+  [Test]
+  public void A_missing_member_throws_what_the_Visual_Basic_runtime_throws() {
+    foreach (var target in Values.Append(new int[1][,]).Append(new List<int>()).Append(new Dictionary<string, List<long[]>>()).Append(new KeyValuePair<short, DateTime>())) {
+      var theirs = Assert.Catch(() => NewLateBinding.LateGet(target, null, "Frobnicate", [], null, null, null))!;
+      var ours = LateBound.Missing(target, "Frobnicate");
+      Assert.That(ours, Is.TypeOf(theirs.GetType()), $"{target}");
+      if (target is not null)
+        Assert.That(ours.Message, Is.EqualTo(theirs.Message));
+    }
+  }
 }

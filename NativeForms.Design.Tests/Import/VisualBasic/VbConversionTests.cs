@@ -744,9 +744,9 @@ internal sealed class VbConversionTests {
 
   [Test]
   public void Late_bound_call_is_reported() {
-    var (_, report) = VbTestConverter.Convert("Module M\nSub Run()\nDim o As Object = New Form()\no.Show()\nEnd Sub\nEnd Module", new() { Strict = false });
+    var (_, report) = VbTestConverter.Convert("Module M\nSub Run(o As Object)\no.Frobnicate()\nEnd Sub\nEnd Module", new() { Strict = false });
     var item = report.Items.Single(i => i.Item.StartsWith("Late binding", StringComparison.Ordinal));
-    Assert.That((item.Item, item.Outcome), Is.EqualTo(("Late binding: o.Show", MigrationOutcome.NeedsAttention)));
+    Assert.That((item.Item, item.Outcome), Is.EqualTo(("Late binding: o.Frobnicate", MigrationOutcome.NeedsAttention)));
   }
 
   [Test]

@@ -366,7 +366,7 @@ internal sealed class VisualBasicImportTests : ImportFixture {
           ' Adds the typed name.
           Private Sub btnAdd_Click(sender As Object, e As EventArgs) Handles btnAdd.Click
               Dim target As Object = txtName
-              target.Focus()
+              target.Refocus()
               MsgBox("Added.", &H100)
           End Sub
       End Class
@@ -389,9 +389,9 @@ internal sealed class VisualBasicImportTests : ImportFixture {
       Assert.That(file, Is.EqualTo("Form1.cs"));
       Assert.That(code[line - 1], Does.Contain("\"Added.\""));
       Assert.That(lateBound.File, Is.EqualTo("Form1.cs"));
-      Assert.That(code[lateBound.Line - 1], Does.Contain("Focus"));
+      Assert.That(code[lateBound.Line - 1], Does.Contain("Refocus"));
       Assert.That(lateBound.ConvertedFrom, Is.EqualTo("Form1.vb:5"));
-      Assert.That(vb[4], Does.Contain("target.Focus()"));
+      Assert.That(vb[4], Does.Contain("target.Refocus()"));
     });
   }
 
@@ -637,6 +637,90 @@ internal sealed class VisualBasicImportTests : ImportFixture {
 
     Assert.That(this.Read(Path.Combine("Packer", "Pack.cs")), Does.Contain("int PackMember(int n)"));
     Assert.That(this.Read(Path.Combine("App", "Caller.cs")), Does.Contain("return p.PackMember(1) + big.PackMember(2);"));
+  }
+
+  [Test]
+  public async Task Given_ProjectsThatReferenceEachOther_When_MembersAreCalledOnAnObject_Then_TheTypesOfTheReferencedProjectAreToldApart() {
+    static string Project(string name, string files, string references) => $"""
+      <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+        <PropertyGroup>
+          <OutputType>Library</OutputType>
+          <RootNamespace>{name}</RootNamespace>
+          <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+        </PropertyGroup>
+        <ItemGroup><Compile Include="{files}" />{references}</ItemGroup>
+        <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
+      </Project>
+      """;
+    this.Write("App/App.vbproj", Project("App", "Report.vb", """<ProjectReference Include="..\Shapes\Shapes.vbproj"><Name>Shapes</Name></ProjectReference>"""));
+    this.Write("App/Report.vb", """
+      Public Class Report
+          Private ReadOnly _first As Object = New Shapes.Circle(1)
+          Public Function Total() As String
+              Dim second = Shapes.Factory.Make(2)
+              Dim sum As String = _first.Size & "/" & second.Size & "/"
+              For Each shape In Shapes.Factory.All
+                  shape.Grow(1)
+                  sum &= shape.Size
+              Next
+              Return sum
+          End Function
+          Public Function Hidden() As Object
+              Return Shapes.Factory.Secret().Code
+          End Function
+      End Class
+      """);
+    this.Write("Shapes/Shapes.vbproj", Project("Shapes", "Shapes.vb", ""));
+    this.Write("Shapes/Shapes.vb", """
+      Public Class Circle
+          Public Size As Integer
+          Public Sub New(size As Integer)
+              Me.Size = size
+          End Sub
+          Public Sub Grow(by As Integer)
+              Size += by
+          End Sub
+      End Class
+      Public Class Square
+          Public Property Size As Integer = 10
+          Public Sub Grow(by As Integer)
+              Size += by * 2
+          End Sub
+      End Class
+      Friend Class Inner
+          Public Code As Integer = 3
+      End Class
+      Public Module Factory
+          Public ReadOnly All As New System.Collections.ArrayList
+          Public Function Make(kind As Integer) As Object
+              If kind = 1 Then Return New Circle(kind)
+              Return New Square
+          End Function
+          Public Function Secret() As Object
+              Return New Inner
+          End Function
+      End Module
+      """);
+
+    var result = await this.Import(Path.Combine("App", "App.vbproj"));
+
+    var shapes = this.Read(Path.Combine("Shapes", "Shapes.cs"));
+    var report = this.Read(Path.Combine("App", "Report.cs"));
+    var tests = report.Split("static class LateMembers", 2);
+    Assert.Multiple(() => {
+      Assert.That(tests[0], Does.Contain("Shapes.Circle _first"));
+      Assert.That(tests[0], Does.Contain("LateMembers.Size(second)").And.Contain("LateMembers.Grow(shape, 1)"));
+      Assert.That(tests[^1], Does.Contain("Circle").And.Contain("Square").And.Not.Contain("Inner"));
+      Assert.That(result.Report.Items.Where(i => i.Item.StartsWith("Late binding", StringComparison.Ordinal) && i.Outcome == MigrationOutcome.NeedsAttention).Select(i => i.Item),
+        Is.EqualTo(new[] { "Late binding: Shapes.Factory.Secret().Code" }), "the application cannot name the library's internal class");
+    });
+
+    // Each project is an assembly of its own, as when the solution is built.
+    var options = new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary);
+    var references = WinFormsConverter.DesktopReferences().Append(ImportDiagnostics.Compat).ToList();
+    var library = CSharpCompilation.Create("Shapes", [CSharpSyntaxTree.ParseText(shapes)], references, options);
+    var application = CSharpCompilation.Create("App", [CSharpSyntaxTree.ParseText(report.Replace("Shapes.Factory.Secret().Code", "null", StringComparison.Ordinal))], references.Append(library.ToMetadataReference()), options);
+    Assert.That(library.GetDiagnostics().Concat(application.GetDiagnostics()).Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.ToString()), Is.Empty, report);
   }
 
   [Test]
