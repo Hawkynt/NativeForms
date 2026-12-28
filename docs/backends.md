@@ -697,7 +697,9 @@ Cancellation is therefore inferred, not reported: each chooser answers what the 
 if they changed nothing. The colour is compared with the one passed in, whatever its name: `Color.Black` is
 the panel's black. The font is compared with what the panel held when it opened, since a font that is not
 installed opens as the system font. The panel's own `panelConvertFont:` reads it; `NSFontManager`'s
-`convertFont:` converts only inside `changeFont:`. For any caller the two readings are the same outcome — a
+`convertFont:` converts only inside `changeFont:`. Underline, strikethrough and text colour can be read inside
+`changeAttributes:` only, so the panel gets a delegate of the toolkit's for the time of the dialog, which is asked
+before a focused rich text box behind it; it also opens showing the effects and the colour the dialog was given. For any caller the two readings are the same outcome — a
 dialog that hands back exactly what it was passed has changed nothing — but an application that
 distinguishes "cancelled" from "confirmed the current value" will see the first where Windows would give it
 the second. The colour comes back through sRGB rather than
@@ -705,8 +707,9 @@ raw: a colour picked from the crayon or spectrum pickers lives in whatever space
 and asking such a colour for its red component raises rather than converting.
 
 The macOS gallery probe opens each panel twice, once untouched and once with a change made through AppKit,
-and closes it from a timer: `Cancel`, then `OK`. A click by a person is not exercised, nor are the font
-panel's underline, strikethrough and text colour.
+and closes it from a timer: `Cancel`, then `OK`. The font panel's underline, strikethrough and text colour are
+changed through its own menu and colour well, and the answer and the count of `Apply` compared. A click by a
+person is not exercised.
 
 Hover is asked for in both places AppKit needs it asked. A window generates no mouse-moved events
 until `setAcceptsMouseMovedEvents:` says so, and even then it sends `mouseMoved:` to whichever view

@@ -846,6 +846,9 @@ strategy (may differ per platform; note exceptions inline).
         `Win32DialogOwnerTests` (real dialogs), `CocoaSheetTests` and the macOS gallery probe
   - [x] The Cocoa colour and font panels answer `Cancel` when nothing was changed, also for a named colour and a font that
         is not installed, and `OK` with a change of the font (#1026). `CocoaSheetTests` and the macOS gallery probe
+  - [x] The Cocoa font panel opens with the given underline, strikethrough and text colour and answers the chosen ones
+        with `ShowEffects` and `ShowColor`, `Apply` raised for each change; without the flags they are left alone (#1047).
+        macOS gallery probe
   - [x] MDI (#351): `IsMdiContainer` docks an `MdiClient` behind the form's other controls; `MdiParent`,
         `IsMdiChild`, `MdiChildren`, `ActiveMdiChild`, `ActivateMdiChild`, `MdiChildActivate`,
         `LayoutMdi(MdiLayout)` (Cascade, TileHorizontal, TileVertical, ArrangeIcons),

@@ -635,10 +635,9 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// <remarks>
   /// <para>
   /// The panel's effects — underline, strikethrough, text colour — reach an application as
-  /// <c>changeAttributes:</c>, answered by asking <c>NSFontManager</c> to <c>convertAttributes:</c>;
-  /// this asks the same question every tenth of a second while the panel is up, so each change is
-  /// folded in before the next one replaces it. Underline and strikeout are read with
-  /// <see cref="FontDialogFlags.ShowEffects"/>, the colour with <see cref="FontDialogFlags.ShowColor"/>.
+  /// <c>changeAttributes:</c> and can be read inside that message only, which <see cref="CocoaFontPanelEffects"/>
+  /// takes as the panel's delegate. Underline and strikeout are read with
+  /// <see cref="FontDialogFlags.ShowEffects"/>, the colour with <see cref="FontDialogFlags.ShowColor"/> as well.
   /// </para>
   /// <para>
   /// The panel applies as the user goes and has no Apply button, so with
@@ -657,6 +656,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
     var apply = options.Has(FontDialogFlags.ShowApply) ? options.Apply : null;
     var effects = options.Has(FontDialogFlags.ShowEffects);
+    var showColour = effects && options.Has(FontDialogFlags.ShowColor);
     var colour = options.Color;
     while (true) {
       CocoaRuntime.SendVoid(manager, CocoaRuntime.sel_registerName("setSelectedFont:isMultiple:"), initial, false);
@@ -668,13 +668,11 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
       // What the untouched panel answers. Not the font asked for: one that is not installed opens as the system font.
       var opened = default(FontDialogResult?);
-      var attributes = CocoaRuntime.SendToClass("NSDictionary", "dictionary");
       var last = default(FontDialogResult?);
-      void Poll() {
-        if (attributes != 0)
-          attributes = CocoaRuntime.SendPointer(manager, CocoaRuntime.sel_registerName("convertAttributes:"), attributes);
-
-        if ((opened is not null && apply is null) || ReadFontPanel(panel, manager, initial, font, attributes, effects, colour) is not { } current || current == last)
+      var shown = default(FontDialogResult?);
+      var chosen = default(FontDialogResult?);
+      void Read() {
+        if ((opened is not null && apply is null) || ReadFontPanel(panel, manager, initial, font, effects, showColour, colour) is not { } current || current == last)
           return;
 
         last = current;
@@ -684,12 +682,26 @@ public sealed partial class CocoaBackend : IPlatformBackend {
           apply?.Invoke(current);
       }
 
-      if (!RunPanel(panel, SheetParent(options.Owner), Poll))
-        return null;
+      CocoaFontPanelEffects.Begin(panel, font, colour, Read);
+      try {
+        if (!RunPanel(panel, SheetParent(options.Owner), () => {
+              Read();
+              var current = ReadFontPanel(panel, manager, initial, font, effects: true, showColour: true, colour);
+              if (current == shown)
+                return;
 
-      Poll();
-      if (ReadFontPanel(panel, manager, initial, font, attributes, effects, colour) is not { } chosen
-          || opened is not { } untouched || IsSameChoice(chosen, untouched))
+              shown = current; // a change of the font empties the panel's effects too
+              CocoaFontPanelEffects.Show(manager);
+            }))
+          return null;
+
+        Read();
+        chosen = ReadFontPanel(panel, manager, initial, font, effects, showColour, colour);
+      } finally {
+        CocoaFontPanelEffects.End(panel);
+      }
+
+      if (chosen is null || opened is not { } untouched || IsSameChoice(chosen.Value, untouched))
         return null;
 
       if (options.Has(FontDialogFlags.FixedPitchOnly) && !IsFixedPitch(panel, initial)) {
@@ -703,9 +715,9 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
   /// <summary>
   /// What the font panel holds now: <c>panelConvertFont:</c> of the font handed in, with the underline,
-  /// strikethrough and colour the folded attribute changes carry.
+  /// strikethrough and colour the dialog's attributes carry, each where it is asked for.
   /// </summary>
-  private static FontDialogResult? ReadFontPanel(nint panel, nint manager, nint initial, Font font, nint attributes, bool effects, Color colour) {
+  private static FontDialogResult? ReadFontPanel(nint panel, nint manager, nint initial, Font font, bool effects, bool showColour, Color colour) {
     var chosen = CocoaRuntime.SendPointer(panel, CocoaRuntime.sel_registerName("panelConvertFont:"), initial);
     if (chosen == 0)
       return null;
@@ -722,18 +734,22 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     if ((traits & 1) != 0)
       style |= FontStyle.Italic;
 
-    if (effects && attributes != 0) {
-      if (Attribute(attributes, "NSUnderline") is var underline and not 0)
-        style = CocoaRuntime.SendInteger(underline, CocoaRuntime.sel_registerName("integerValue")) != 0 ? style | FontStyle.Underline : style & ~FontStyle.Underline;
-      if (Attribute(attributes, "NSStrikethrough") is var strike and not 0)
-        style = CocoaRuntime.SendInteger(strike, CocoaRuntime.sel_registerName("integerValue")) != 0 ? style | FontStyle.Strikeout : style & ~FontStyle.Strikeout;
-      if (ReadColor(Attribute(attributes, "NSColor")) is { } picked)
-        colour = picked;
-    }
+    var attributes = CocoaFontPanelEffects.Attributes;
+    if (effects)
+      style = (style & ~(FontStyle.Underline | FontStyle.Strikeout))
+          | (HasLine(CocoaFontPanelEffects.Underline) ? FontStyle.Underline : FontStyle.Regular)
+          | (HasLine(CocoaFontPanelEffects.Strikethrough) ? FontStyle.Strikeout : FontStyle.Regular);
+
+    // The colour handed in stays as it is, name included, until another one is chosen.
+    if (showColour && ReadColor(Attribute(attributes, CocoaFontPanelEffects.TextColor)) is { } picked && !IsSameColor(picked, colour))
+      colour = picked;
 
     return new FontDialogResult(
         new Font(name.Length > 0 ? name : font.Family, size > 0 ? (float)size : font.SizeInPoints, style),
         colour);
+
+    bool HasLine(string name)
+        => Attribute(attributes, name) is var line and not 0 && CocoaRuntime.SendInteger(line, CocoaRuntime.sel_registerName("integerValue")) != 0;
   }
 
   /// <summary>One entry of an attribute dictionary by its key's string value, or 0.</summary>
