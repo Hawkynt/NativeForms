@@ -643,6 +643,11 @@ strategy (may differ per platform; note exceptions inline).
         A `KeyChar` a handler assigned reaches the widget on every backend, and a letter typed on a GTK list or combo box
         selects the next item starting with it instead of opening GTK's search box (`DialogCharacterTests`,
         `WidgetKeyTests`, `GtkTypeAheadTests`; the steps in real windows as above)
+  - [x] Letter search in the painted `ListBox` and `CheckedListBox` (#1130): a typed character selects the next item starting
+        with it, ignoring case and wrapping, from the caret on; each character searches on its own however quickly they
+        follow, as the native `LISTBOX` and `COMBOBOX` do and the combo box did already. `MultiExtended` selects only that
+        item, `MultiSimple` and `None` move the caret, no match changes nothing, and Space toggles in `MultiSimple` instead
+        (`ListBoxLetterSearchTests`)
   - [x] A native GTK list with nothing selected keeps nothing selected when it gets the focus, by code, Tab or a click, and
         raises no `SelectedIndexChanged` for it; the first arrow key then selects its first row (#1130)
         (`GtkListFocusTests`)

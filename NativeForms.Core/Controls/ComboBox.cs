@@ -586,7 +586,7 @@ public partial class ComboBox : ListControl, ITextEditorHost {
     if (e.IsWidgetKey || _editorTyping || char.IsControl(e.KeyChar) || this.Items.Count == 0)
       return;
 
-    var match = this.FindPrefixMatch(e.KeyChar, _droppedDown ? this.ItemIndexAt(_hoverRow) : _selectedIndex);
+    var match = this.FindLetter(e.KeyChar, _droppedDown ? this.ItemIndexAt(_hoverRow) : _selectedIndex);
     if (match < 0)
       return;
 
@@ -985,21 +985,6 @@ public partial class ComboBox : ListControl, ITextEditorHost {
     for (var i = 0; i < this.Items.Count; ++i)
       if (this.DisplaySelector(this.Items[i]).StartsWith(prefix, StringComparison.CurrentCultureIgnoreCase))
         return i;
-
-    return -1;
-  }
-
-  /// <summary>Finds the next item after <paramref name="after"/> (wrapping) whose display text
-  /// starts with <paramref name="prefix"/>, case-insensitively; -1 for no match.</summary>
-  private int FindPrefixMatch(char prefix, int after) {
-    var count = this.Items.Count;
-    var upper = char.ToUpperInvariant(prefix);
-    for (var step = 1; step <= count; ++step) {
-      var i = (after + step + count) % count;
-      var text = this.DisplaySelector(this.Items[i]);
-      if (text.Length > 0 && char.ToUpperInvariant(text[0]) == upper)
-        return i;
-    }
 
     return -1;
   }

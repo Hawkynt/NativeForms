@@ -716,12 +716,30 @@ public partial class ListBox : ListControl {
       return;
 
     e.Handled = true;
-    if (target < 0 || target >= count)
+    if (target >= 0 && target < count)
+      this.MoveCaret(target, e.Shift);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>A letter moves to the next item starting with it, as in the native list; Space belongs to the toggle in
+  /// <see cref="SelectionMode.MultiSimple"/>.</remarks>
+  protected override void OnKeyPress(KeyPressEventArgs e) {
+    if (e.IsWidgetKey || char.IsControl(e.KeyChar) || e.KeyChar == ' ' && this.SelectionMode == SelectionMode.MultiSimple)
       return;
 
+    var target = this.FindLetter(e.KeyChar, _focusedIndex);
+    if (target < 0)
+      return;
+
+    e.Handled = true;
+    this.MoveCaret(target, extend: false);
+  }
+
+  /// <summary>Moves the caret to a row by the keyboard and selects as the mode says; <paramref name="extend"/> is Shift held.</summary>
+  private void MoveCaret(int target, bool extend) {
     _focusedIndex = target;
     this.EnsureVisible(target);
-    switch (mode) {
+    switch (this.SelectionMode) {
       case SelectionMode.None:
       case SelectionMode.MultiSimple:
         this.Invalidate(); // the caret moved; the selection stays put
@@ -732,7 +750,7 @@ public partial class ListBox : ListControl {
         this.FinishSelectionGesture(this.SelectOnlyCore(target));
         break;
 
-      case SelectionMode.MultiExtended when e.Shift:
+      case SelectionMode.MultiExtended when extend:
         if (_anchorIndex < 0)
           _anchorIndex = target;
 
