@@ -2061,7 +2061,7 @@ in the same folder. Each run replaces the toolkit packages in that cache and kee
 A member mapped in the same change therefore compiles before its package is released. Without
 `PackageVersion` the converter references the released packages.
 
-The eleven inputs are the five markup examples above, the following MIT-licensed WinForms examples, and three
+The thirteen inputs are the five markup examples above, the following MIT-licensed WinForms examples, and five
 samples of the repository's own under `tests/import-corpus/local` for the shapes those lack.
 
 | Source | Coverage |
@@ -2072,8 +2072,10 @@ samples of the repository's own under `tests/import-corpus/local` for the shapes
 | `local/controls/Shapes` | A control library: a `Button` and a `TextBox` subclass and a `Control` with overrides, extra properties and designer attributes |
 | `local/composite/AddressBook` | A user control with its own `.Designer.cs`, `Load` and categorized properties, hosted on a form |
 | `local/inherit/Editor` | A base form with private and protected controls and a derived form that edits the inherited ones |
+| `local/fctb/Snippets` | A C# application that uses the `FCTB` package: a code editor with its own style, folding, auto-completion, hints, a document map and the export to HTML |
+| `local/fctb/SnippetsVb` | A Visual Basic application that uses the `FCTB` package: highlighting, folding, auto-indent and bookmarks |
 
-These eleven inputs form the core set, which CI runs on every change. The script checks all 21 converted
+These thirteen inputs form the core set, which CI runs on every change. The script checks all 23 converted
 forms and user controls on each host. Linux and Windows also run the
 designer smoke test on a copy, capture the form before editing and verify save and reopen. macOS
 uses the managed renderer. Find the PNGs, full migration reports and `actual.txt` files under
@@ -2094,7 +2096,7 @@ corpus too, and the baseline changes the day it improves.
 
 #### The wide set
 
-`python tests/import-corpus/run.py --set wide --headless` runs 32 more real-world WinForms projects,
+`python tests/import-corpus/run.py --set wide --headless` runs 34 more real-world WinForms projects,
 one or more per control family and import feature (#478). CI runs them on Linux with the managed
 renderer on every pull request and in the merge train, beside the test matrix (#623), with
 `--regressions-only`: a wide sample fails only when a build that succeeded fails, the sample no longer
@@ -2127,6 +2129,8 @@ from, and `generate.yml` writes it on main after the landing.
 | `material` | [IgnaceMaes/MaterialSkin](https://github.com/IgnaceMaes/MaterialSkin/tree/7c7634cf0873b829401f36fbe03c92f4a5da2dae) (MIT) | Owner-drawn themed controls and form inheritance | 1 form, build fails |
 | `ookii` | [ookii-dialogs/ookii-dialogs-winforms](https://github.com/ookii-dialogs/ookii-dialogs-winforms/tree/2170af666425e39e719dd57d034fd080a1c6f9f9) (BSD-3-Clause) | Task, progress, credential and folder dialogs | 6 forms, build fails |
 | `fctb` | [PavelTorgashov/FastColoredTextBox](https://github.com/PavelTorgashov/FastColoredTextBox/tree/601cde39971d763d0164479c525370faaaffa2da) (LGPL-3.0-only) | A .NET Framework owner-drawn editor control and its sample forms, in C# and VB.NET | 53 forms, build fails |
+| `fctb-package` | The same repository's `Tester` (LGPL-3.0-only), its project reference replaced by the `FCTB` package | The control as a package, ported by the toolkit | 42 forms, build succeeds |
+| `fctb-package-vb` | The same repository's `TesterVB` (LGPL-3.0-only), its project reference replaced by the `FCTB` package | The control as a package, in Visual Basic | 23 forms, build succeeds |
 | `spyuo` | [val-andrushko/SpyUO](https://github.com/val-andrushko/SpyUO/tree/f4223a59f8978376394eb42e837ac900dca0a9bb) (MIT) | .NET 1.x forms with InitializeComponent in the form file, a list view and a library | 0 forms, build fails |
 | `taskdialog` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/TaskDialogDemo/cs) (MIT) | TaskDialog | 0 forms, build fails |
 | `formatting` | [dotnet/samples](https://github.com/dotnet/samples/tree/0548526c92d9ade7f272bf53fbd9c04fc2618688/windowsforms/formatting-utility/cs) (MIT) | Formatting utility | 1 form, build succeeds |

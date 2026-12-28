@@ -22,7 +22,8 @@ ROOT = HERE.parents[1]
 # its package is released. A prerelease version below every release never matches a published package.
 VERSION = "0.0.0-corpus"
 PACKAGES = ["NativeForms.Core", "NativeForms.Backends.Windows", "NativeForms.Backends.Gtk",
-            "NativeForms.Backends.MacOS", "NativeForms.WinForms", "NativeForms.Charting"]
+            "NativeForms.Backends.MacOS", "NativeForms.WinForms", "NativeForms.Charting",
+            "NativeForms.FastColoredTextBox"]
 
 
 # A download that fails with a 5xx or a connection error is tried again, up to ATTEMPTS times in all, waiting
@@ -63,6 +64,16 @@ def fetch(job):
     target.write_bytes(data)
 
 
+def replace(target, changes):
+    """Turns a pinned file into the variant sources.json describes: each old text occurs once and becomes the new one."""
+    text = target.read_text(encoding="utf-8")
+    for old, new in changes:
+        if text.count(old) != 1:
+            raise ValueError(f"{target}: the text to replace occurs {text.count(old)} times: {old[:80]}")
+        text = text.replace(old, new)
+    target.write_text(text, encoding="utf-8")
+
+
 def prepare(cache, folder, selected):
     cache.mkdir(parents=True, exist_ok=True)
     jobs = []
@@ -71,13 +82,19 @@ def prepare(cache, folder, selected):
         if selected != "all" and sample.get("set", "core") != selected:
             continue
         repository = sample.get("repository", key)
-        name = repository.split("/")[1]
+        # A variant of a repository's project gets a folder of its own.
+        name = sample.get("folder", repository.split("/")[1])
         for path, digest in sample["files"].items():
             url = f'https://raw.githubusercontent.com/{repository}/{sample["commit"]}/{quote(path)}'
             jobs.append((url, digest, cache / digest, folder / "sources" / name / path))
     # Only verified manifest entries reach the build. Never build directly out of the cache.
     with ThreadPoolExecutor(max_workers=5) as pool:
         list(pool.map(fetch, jobs))
+    for key, sample in sources.items():
+        for path, changes in sample.get("replace", {}).items():
+            target = folder / "sources" / sample.get("folder", key.split("/")[1]) / path
+            if target.is_file():
+                replace(target, changes)
     # Self-made samples for shapes the pinned projects lack (custom controls, visual inheritance).
     shutil.copytree(HERE / "local", folder / "sources" / "local")
     shutil.copytree(HERE / "baselines", folder / "baselines")

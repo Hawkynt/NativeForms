@@ -5296,7 +5296,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       converted view without parse diagnostics or scene placeholders (#238, #242). Exercise 17 views
       across eight inputs on Linux and capture each GTK rendering before editing the form.
 - [ ] Confirm the Windows native captures and macOS build and open checks in CI (#242).
-- [x] Widen the corpus to every control family (#478): a wide set of 32 pinned WinForms projects
+- [x] Widen the corpus to every control family (#478): a wide set of 34 pinned WinForms projects
       (MIT, BSD-3-Clause and LGPL-3.0, the licence recorded per source in `sources.json`) for menus and
       tool strips, grids and binding, lists and trees, layout panels, dialogs, printing, MDI docking,
       charts, owner draw, custom and user controls, localized resources, Invoke and async handlers,
@@ -5444,6 +5444,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Corpus samples of the repository's own (#472) under `tests/import-corpus/local`: a control library, a
       user control composite and a base/derived form pair; built, opened and rendered with ratcheted
       baselines (`ImportCorpusTests`).
+- [x] Corpus samples that use FastColoredTextBox as a package (#755), in C# and Visual Basic: `custom-fctb` and
+      `custom-fctb-vb` of the repository's own in the core set, `fctb-package` and `fctb-package-vb` (the original's
+      testers, the project reference replaced through the `replace` list of `sources.json`) in the wide set.
 - [ ] `ControlCollection.SetChildIndex` in a derived `.Designer.cs`, and GDI+ `OnPaint` bodies of custom
       controls (#568), still stay under `#if WINFORMS_ORIGINAL`.
 

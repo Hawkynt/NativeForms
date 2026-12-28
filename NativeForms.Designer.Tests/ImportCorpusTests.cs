@@ -175,6 +175,9 @@ internal sealed class ImportCorpusTests {
     yield return Core("custom-controls", "local/controls/Shapes/Shapes.csproj", winForms: true);
     yield return Core("custom-composite", "local/composite/AddressBook/AddressBook.csproj", winForms: true);
     yield return Core("custom-inherit", "local/inherit/Editor/Editor.csproj", winForms: true);
+    // An application that uses a control the toolkit ports as a package (#755).
+    yield return Core("custom-fctb", "local/fctb/Snippets/Snippets.csproj", winForms: true);
+    yield return Core("custom-fctb-vb", "local/fctb/SnippetsVb/SnippetsVb.vbproj", winForms: true);
 
     // Wide set: run weekly by import-corpus-wide.yml, one sample per control family and import feature.
     yield return Wide("controls", "winforms/src/test/integration/WinformsControlsTest/WinformsControlsTest.csproj"); // Every control family: menus, tool strips, MDI, dialogs, lists, trees, grids, charts, splitters, scrolling
@@ -185,6 +188,8 @@ internal sealed class ImportCorpusTests {
     yield return Wide("material", "MaterialSkin/MaterialSkin.sln"); // Owner-drawn themed controls and form inheritance
     yield return Wide("ookii", "ookii-dialogs-winforms/Ookii.Dialogs.WinForms.sln"); // Task, progress, credential and folder dialogs
     yield return Wide("fctb", "FastColoredTextBox/FastColoredTextBox.sln"); // A .NET Framework owner-drawn editor control and its sample forms
+    yield return Wide("fctb-package", "FastColoredTextBox-package/Tester/Tester.csproj"); // The same sample forms with the control as a package
+    yield return Wide("fctb-package-vb", "FastColoredTextBox-package/TesterVB/TesterVB.vbproj"); // VB.NET, the control as a package
     yield return Wide("spyuo", "SpyUO/SpyUO.sln"); // .NET 1.x forms with InitializeComponent in the form file, a list view and a library
     yield return Wide("taskdialog", "samples/windowsforms/TaskDialogDemo/cs/TaskDialogDemo.csproj"); // TaskDialog
     yield return Wide("formatting", "samples/windowsforms/formatting-utility/cs/FormatUtility.csproj"); // Formatting utility
