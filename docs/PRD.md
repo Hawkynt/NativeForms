@@ -2779,23 +2779,30 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `CirclePacking` and `VennDiagram` compile the circle packing and lens geometry of `CircularTreemap` and
         `Venn` from the chart package's source, so neither is written twice and no package reference is needed
   - [x] Its own package: packed with symbols, checked by the release job, listed in the designer's toolbox, a demo page
-- [ ] Import of the FrameworkExtensions charts and diagrams (owner, #557) — code written for `SimpleChart`,
+- [x] Import of the FrameworkExtensions charts and diagrams (owner, #557) — code written for `SimpleChart`,
       `AdvancedChart` and `DiagramControl` of `FrameworkExtensions.System.Windows.Forms` converts 1:1.
-  - [ ] Binding: the importer compiles the project against the public API of the three controls (declarations without
+  - [x] Binding: the importer compiles the project against the public API of the three controls (declarations without
         bodies), so `ChartSeries`, `ChartType` or `Chart` mean what the project means by them; DataVisualization and
         FrameworkExtensions may stand in one project, or in one file
-  - [ ] Charts: `AdvancedChart` and `SimpleChart` become `Chart`; types, enums and members by the mapping. What has no
+  - [x] Charts: `AdvancedChart` and `SimpleChart` become `Chart`; types, enums and members by the mapping. What has no
         counterpart by name comes from `Hawkynt.NativeForms.Charting.WinForms`: extension members and data items over
         the toolkit's points, nothing that draws, no reflection
-  - [ ] The collections of the control (`GanttTasks`, `OHLCData`, `BoxPlotData`, `HierarchicalData`, …) put their items
+  - [x] The collections of the control (`GanttTasks`, `OHLCData`, `BoxPlotData`, `HierarchicalData`, …) put their items
         into a series of their own, shown where the original's renderer of the current `ChartType` reads them. Given a
         filled chart, when an item is added, removed, replaced or changed after a paint, then the next paint shows it
-  - [ ] Diagrams: `DiagramControl` keeps its names in `Hawkynt.NativeForms.Diagrams`; `NetworkData`, `TriggerAnimation`,
+  - [x] Diagrams: `DiagramControl` keeps its names in `Hawkynt.NativeForms.Diagrams`; `NetworkData`, `TriggerAnimation`,
         `RegisterRenderer`, `Custom` as the person of a C4 context and the renderers' names by the mapping
-  - [ ] `ToImage` and `SaveAsImage` of all three come from `Hawkynt.NativeForms.WinForms` for every owner-drawn control
+  - [x] Renderers of the application: `ChartRenderer` and `DiagramRenderer` subclasses become `GraphicsChartRenderer`
+        and `GraphicsDiagramRenderer` of the two compatibility packages, with the original's context, helpers and
+        hit-test registration over the GDI+ `Graphics` of `Hawkynt.NativeForms.WinForms`. Given such a renderer, when the
+        form is converted, then it compiles, draws into the plot and its points or nodes can be clicked
+  - [x] Settings of the original's built-in renderers without a counterpart (`NeckWidth`, `BullishColor`, …): the
+        assignment goes and is reported, a read gets the original's default
+  - [x] `ToImage` and `SaveAsImage` of all three come from `Hawkynt.NativeForms.WinForms` for every owner-drawn control
         (`OwnerDrawnControl.DrawTo` on an off-screen image, `Image.Save`), so neither control's package needs the other
-  - [ ] References: the charting packages only where a chart is used, the diagram package only where a diagram is
-  - [ ] A converted form with all three controls compiles and draws; the package is packed and checked like the others
+  - [x] References: the charting packages only where a chart is used, the diagram packages only where a diagram is;
+        the diagram adapters are a package of their own, so neither side brings the other
+  - [x] A converted form with all three controls compiles and draws; the package is packed and checked like the others
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object

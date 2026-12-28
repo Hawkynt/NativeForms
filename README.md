@@ -242,6 +242,8 @@ Hawkynt.NativeForms.Flags               optional asset package: country/region f
 Hawkynt.NativeForms.WinForms            WinForms compatibility members for imported projects (C# 14 extensions)
 Hawkynt.NativeForms.Charting            the owner-drawn Chart: line, area, bar, pie, scatter, bubble, financial series
 Hawkynt.NativeForms.Diagrams            the owner-drawn DiagramControl: Sankey, chord, arc, network, tree, flow chart, UML, C4, Git, racks, networks, bit fields
+Hawkynt.NativeForms.Charting.WinForms   FrameworkExtensions' SimpleChart and AdvancedChart members on Chart, for imported projects
+Hawkynt.NativeForms.Diagrams.WinForms   FrameworkExtensions' diagram renderers on GDI+, for imported projects
 Hawkynt.NativeForms.FastColoredTextBox  FastColoredTextBox ported, for applications that use the FCTB package
 Hawkynt.NativeForms.Designer            the designer app, dotnet tool `nativeforms-designer` (Roslyn, tool side)
 Hawkynt.NativeForms.Templates           the `dotnet new nativeforms-form` item template
