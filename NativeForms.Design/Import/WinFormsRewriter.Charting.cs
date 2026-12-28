@@ -79,6 +79,8 @@ internal sealed partial class WinFormsRewriter {
     ("Chart", "Legends") => "Legend[]",
     ("Chart", "Titles") => "Title[]",
     ("ChartArea", "AxisX" or "AxisY" or "AxisX2" or "AxisY2") => "Axis",
+    ("ChartArea", "Position" or "InnerPlotPosition") => "ElementPosition",
+    ("Axis", "StripLines") => "StripLine[]",
     ("Axis", "MajorGrid" or "MinorGrid") => "Grid",
     ("Axis", "LabelStyle") => "LabelStyle",
     ("Series", "Points") => "DataPoint[]",

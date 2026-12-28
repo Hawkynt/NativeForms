@@ -2574,7 +2574,7 @@ strategy (may differ per platform; note exceptions inline).
       `Area`, `StepArea`, `StackedArea`, `StackedArea100`, `Column`, `Bar`, `StackedColumn`,
       `StackedBar`, `StackedColumn100`, `StackedBar100`, `Pie`, `Donut`, `Scatter`, `Bubble`,
       `Candlestick`, `OHLC`. Axes with round automatic ranges, `Minimum`/`Maximum`/`Interval`,
-      logarithmic/date scales, inversion, major/minor grids, `StripLines`, a secondary value axis and labels thinned
+      logarithmic/date scales, inversion, `ChartArea.Position`/`InnerPlotPosition`, major/minor grids, `StripLines`, a secondary value axis and labels thinned
       where they would overlap; a theme-derived palette (primaries in high contrast) or the WinForms
       palettes; `HitTest`, hover tips, selection, crosshair, legend items that toggle their series or
       slice; `Customize`/`PrePaint`/`PostPaint`, `DataPointClicked`/`DataPointHovered`. Laid out once per
