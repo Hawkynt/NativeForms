@@ -26,6 +26,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+    <!-- Hands a renderer written against GDI+ the surface instead of a scene (imported projects). -->
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Diagrams.WinForms" />
   </ItemGroup>
 
   <ItemGroup>

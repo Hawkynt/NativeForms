@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Hawkynt.NativeForms.Diagrams.WinForms</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.Diagrams.WinForms</RootNamespace>
+    <PackageId>Hawkynt.NativeForms.Diagrams.WinForms</PackageId>
+    <Version>1.0.0</Version>
+    <Description>Diagram renderers written against GDI+ on the NativeForms diagram: the base class, context and drawing helpers of the DiagramRenderer of FrameworkExtensions.System.Windows.Forms, and its built-in renderers by their names, each drawn by the toolkit's own. Referenced by projects the NativeForms designer imports, only when they have a diagram renderer of their own; it does not bring in the charts.</Description>
+    <PackageTags>ui;winforms;gui;cross-platform;native;diagram;migration;compatibility;aot;trimming</PackageTags>
+
+    <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this
+         overrides the repo-wide Release DebugType=none (see Directory.Build.props). -->
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+
+    <!-- Imported apps publish with NativeAOT like any other NativeForms app: no reflection, and a trim
+         or AOT warning fails the build instead of reaching an app. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The repository README packed by Directory.Build.targets yields to this package's own, as in every package. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU5118</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
+    <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

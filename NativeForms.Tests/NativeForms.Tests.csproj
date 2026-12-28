@@ -59,6 +59,7 @@
     <!-- The chart package: layout, geometry and paint output asserted on the recording graphics. -->
     <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
     <ProjectReference Include="..\NativeForms.Charting.WinForms\NativeForms.Charting.WinForms.csproj" />
+    <ProjectReference Include="..\NativeForms.Diagrams.WinForms\NativeForms.Diagrams.WinForms.csproj" />
     <ProjectReference Include="..\NativeForms.Diagrams\NativeForms.Diagrams.csproj" />
     <!-- The FastColoredTextBox port: the original's API and behaviour asserted on the headless backend. -->
     <ProjectReference Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />

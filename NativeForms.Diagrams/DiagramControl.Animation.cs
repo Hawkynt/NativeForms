@@ -71,7 +71,7 @@ public partial class DiagramControl {
 
   /// <summary>Starts a waiting animation with the first paint that has something to show.</summary>
   private void BeginAnimation() {
-    if (_animation is not { Pending: true } animation || _layout!.Scene.Count == 0)
+    if (_animation is not { Pending: true } animation || _layout is not { } layout || layout.Scene.Count == 0 && layout.Renderer is not { IgnoresScene: true })
       return;
 
     animation.Pending = false;

@@ -47,6 +47,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NativeForms.FastColoredText
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NativeForms.Charting.WinForms", "NativeForms.Charting.WinForms\NativeForms.Charting.WinForms.csproj", "{E6340BE4-C310-4266-AEE0-6B1124ABDE93}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NativeForms.Diagrams.WinForms", "NativeForms.Diagrams.WinForms\NativeForms.Diagrams.WinForms.csproj", "{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -309,6 +311,18 @@ Global
 		{E6340BE4-C310-4266-AEE0-6B1124ABDE93}.Release|x64.Build.0 = Release|Any CPU
 		{E6340BE4-C310-4266-AEE0-6B1124ABDE93}.Release|x86.ActiveCfg = Release|Any CPU
 		{E6340BE4-C310-4266-AEE0-6B1124ABDE93}.Release|x86.Build.0 = Release|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Debug|x64.Build.0 = Debug|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Debug|x86.Build.0 = Debug|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Release|x64.ActiveCfg = Release|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Release|x64.Build.0 = Release|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Release|x86.ActiveCfg = Release|Any CPU
+		{C4988A11-46AA-4C22-ACA8-DDC287DFF7CE}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -14,6 +14,10 @@ public partial class DiagramControl {
     public Size Size;
     public ITheme? Theme;
     public bool UsesViewport;
+    public DiagramRenderer? Renderer;
+
+    /// <summary>What a renderer that draws by itself said about where its elements are; none without one.</summary>
+    public List<(DiagramElement Element, RectangleF Box)>? Hits;
 
     /// <summary>Scene units to device pixels before zoom, and where the scene's origin stands then, from the plot's corner.</summary>
     public float FitScale = 1;
@@ -97,6 +101,9 @@ public partial class DiagramControl {
     layout.Subtitle = this.Heading(this.Subtitle, this.SubtitleFont ?? this.Font, ref bounds);
 
     var renderer = this.CustomRenderer ?? DiagramRenderers.Get(this.DiagramType);
+    layout.Renderer = renderer;
+    if (!renderer.UsesSurface)
+      layout.Hits = null;
     if (changed) {
       layout.Legend.Clear();
       if (this.ShowLegend && this.LegendPosition != DiagramLegendPosition.None)
