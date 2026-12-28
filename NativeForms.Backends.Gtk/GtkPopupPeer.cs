@@ -210,6 +210,8 @@ internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// <inheritdoc />
   public override void Dispose() {
     Hide();
+    if (this.HostsControls)
+      NativeMethods.gtk_window_set_focus(_window, 0); // it keeps naming the canvas otherwise, destroyed or not
 
     // The base disposes the canvas (removing it from the window); the empty top-level follows.
     base.Dispose();

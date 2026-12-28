@@ -110,8 +110,14 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   /// <inheritdoc />
   public void Focus() {
     var widget = FocusWidget;
-    if (widget != 0)
-      NativeMethods.gtk_widget_grab_focus(widget);
+    if (widget == 0)
+      return;
+
+    // What hears of the change may take the widget down (a drop-down closed because its owner lost the focus),
+    // while GTK goes on with it.
+    NativeMethods.g_object_ref(widget);
+    NativeMethods.gtk_widget_grab_focus(widget);
+    NativeMethods.g_object_unref(widget);
   }
 
   /// <inheritdoc />
