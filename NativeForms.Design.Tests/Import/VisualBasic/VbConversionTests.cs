@@ -684,7 +684,7 @@ internal sealed class VbConversionTests {
     Assert.That(cs, Does.Contain("var q = a / b;"));
     Assert.That(cs, Does.Contain("var r = a % b;"));
     Assert.That(cs, Does.Contain("var p = Math.Pow(a, b);"));
-    Assert.That(cs, Does.Contain("var y = Conversions.ToLong(x) / Conversions.ToLong(2);"));
+    Assert.That(cs, Does.Contain("var y = Conversions.ToLong(x) / 2;"));
   }
 
   [Test]

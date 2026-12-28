@@ -5205,6 +5205,15 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       every pair of the types it compares, without reflection; `Select Case` on an `Object` and `Option Compare Text`
       included. `Is` stays a comparison of references, a comparison of known types stays an operator, and a class
       library that needs only this gets only that package (`LateBoundTests`, `VbComparisonTests`, `VisualBasicImportTests`).
+- [x] Visual Basic operators convert their operands (#1056): `+`, `-`, `*`, `/`, `\`, `Mod`, `^`, `And`, `Or`, `Xor`,
+      `Not`, shifts and `&` on an `Object` compute at run time through `LateBound`, whose results and result types agree
+      with the Visual Basic runtime for every pair of the types it computes with; a string beside a number is the number
+      it holds, an enum its number, `True` -1; a compound assignment converts its result (`LateBoundTests`, `VbOperatorTests`).
+- [x] Visual Basic `ByRef` arguments that C# cannot pass by reference (#1056): a property or a variable of another type is
+      copied into a local and written back after the call, in Visual Basic's order; a `For Each` variable the loop changes
+      gets a variable of its own (`VbOperatorTests`).
+- [x] Visual Basic `Select Case` labels that are no constants, repeat or have another type than the selector (#1056):
+      comparisons that convert the label to the selector's type, as `vbc` does (`VbOperatorTests`).
 - [x] Visual Basic full-width punctuation, a line break after the dot in a type name and `? _` before `.Member` are read
       (#1056) (`VbLexerTests`, `VbParserTests`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes

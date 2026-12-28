@@ -837,6 +837,7 @@ internal sealed partial class VbConverter {
       case "Xor":
         return this.Infix(binary, "^", CsExpr.BitXor);
       case "+":
+        return this.Sum(binary);
       case "-":
         return this.Infix(binary, op, CsExpr.Additive);
       case "*":
@@ -960,6 +961,9 @@ internal sealed partial class VbConverter {
     }
     Flatten(binary);
     var types = items.Select(this.InferType).ToList();
+    // A date, an enum value and an Object read differently in C#, and only the types say which operand is one.
+    if (items.Zip(types).Any(i => !JoinsAlike(i.Second) && !IsNothing(i.First)))
+      return new("__Vb.Concat(" + string.Join(", ", items.Select(i => this.Expr(i).Text)) + ")");
     if (types[0] == "string" || types[1] == "string") {
       var parts = items.Select((item, i) => {
         var text = IsNothing(item) ? new CsExpr("\"\"") : this.Expr(item);
@@ -968,6 +972,28 @@ internal sealed partial class VbConverter {
       return new(string.Join(" + ", parts), CsExpr.Additive);
     }
     return new("string.Concat(" + string.Join(", ", items.Select(i => this.Expr(i).Text)) + ")");
+  }
+
+  /// <summary>Whether C# joins a value of an inferred type to a string as Visual Basic does.</summary>
+  private static bool JoinsAlike(string? type) => type is "string" or "char" or "bool" || IsNumeric(type);
+
+  /// <summary>
+  /// <c>a + b + c</c>. Two strings are joined and two numbers added in both languages; a string beside a number is added
+  /// as the number it holds, and beside an <c>Object</c> the values decide, so other operands wait for their types.
+  /// </summary>
+  private CsExpr Sum(VbBinary binary) {
+    var items = new List<VbExpression>();
+    for (VbExpression left = binary; ; left = ((VbBinary)left).Left)
+      if (left is VbBinary { Operator: "+" } sum)
+        items.Insert(0, sum.Right);
+      else {
+        items.Insert(0, left);
+        break;
+      }
+    var types = items.Select(this.InferType).ToList();
+    if (types.All(IsNumeric) || types.All(t => t is "string" or "char") && (types[0] == "string" || types[1] == "string"))
+      return this.Infix(binary, "+", CsExpr.Additive);
+    return new("__Vb.Add(" + string.Join(", ", items.Select(i => this.Expr(i).Text)) + ")");
   }
 
   // ---- Conversions ----------------------------------------------------------------------------------------
@@ -1357,7 +1383,8 @@ internal sealed partial class VbConverter {
           case "+": {
             var left = this.InferType(binary.Left);
             var right = this.InferType(binary.Right);
-            return left == "string" || right == "string" ? "string" : Promote(left, right);
+            return left == "string" && right is "string" or "char" || right == "string" && left == "char" ? "string"
+              : left == "string" && IsNumeric(right) || right == "string" && IsNumeric(left) ? "double" : Promote(left, right);
           }
           default:
             return Promote(this.InferType(binary.Left), this.InferType(binary.Right));

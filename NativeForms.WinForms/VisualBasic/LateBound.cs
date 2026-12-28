@@ -4,18 +4,18 @@ using Microsoft.VisualBasic.CompilerServices;
 namespace Hawkynt.NativeForms.WinForms.VisualBasic;
 
 /// <summary>
-/// Visual Basic's comparisons of <c>Object</c> values (<c>Option Strict Off</c>), for code imported from Visual Basic:
-/// the operands are compared by the types they have at run time, so <c>1</c> equals <c>1.0</c>, <c>"1"</c> and
-/// <c>True</c> equals <c>-1</c> (#1029).
+/// Visual Basic's operators on <c>Object</c> values (<c>Option Strict Off</c>), for code imported from Visual Basic:
+/// they work by the types the operands have at run time, so <c>1</c> equals <c>1.0</c>, <c>"1"</c> and
+/// <c>"1" + 1</c> is <c>2.0</c>, and <c>True</c> equals <c>-1</c> (#1029, #1056).
 /// </summary>
 /// <remarks>
-/// The rules are those of the Visual Basic runtime's <c>Operators.ConditionalCompareObjectEqual</c> and its siblings,
+/// The rules are those of the Visual Basic runtime's <c>Operators.ConditionalCompareObjectEqual</c>, <c>AddObject</c> and their siblings,
 /// which find a type's own operators through reflection and so do not survive trimming. Here the operators of
 /// <see cref="TimeSpan"/>, <see cref="DateTimeOffset"/>, <see cref="Guid"/>, <see cref="Color"/>, <see cref="Point"/>,
 /// <see cref="Size"/>, <see cref="Rectangle"/> and <see cref="Type"/> are known; any other type that is not a number, <see cref="bool"/>,
 /// <see cref="char"/>, <see cref="string"/> or date is not compared, as when it had no operator.
 /// </remarks>
-public static class LateBound {
+public static partial class LateBound {
   /// <summary>Visual Basic's <c>left = right</c>.</summary>
   /// <param name="left">The left operand; <see langword="null"/> stands for the default value of the other's type.</param>
   /// <param name="right">The right operand.</param>
@@ -73,8 +73,7 @@ public static class LateBound {
       case TypeCode.String:
         return Operators.CompareString(left is null ? null : Convert.ToString(left), right is null ? null : Convert.ToString(right), ignoreCase);
     }
-    return CompareKnown(left, right, @operator) ?? throw new InvalidCastException(
-      $"Operator '{@operator}' is not defined for type '{Name(left)}' and type '{Name(right)}'.");
+    return CompareKnown(left, right, @operator) ?? throw Undefined(@operator, left, right);
   }
 
   /// <summary>The type two operands are compared in; <see cref="TypeCode.Object"/> when Visual Basic has none.</summary>
@@ -110,7 +109,7 @@ public static class LateBound {
 
   private static double ToDouble(object? value, TypeCode code) => code switch {
     TypeCode.String => Conversions.ToDouble(Convert.ToString(value)),
-    TypeCode.Boolean => -Convert.ToDouble(value),
+    TypeCode.Boolean => (double)Whole(value, code),
     _ => Convert.ToDouble(value),
   };
 

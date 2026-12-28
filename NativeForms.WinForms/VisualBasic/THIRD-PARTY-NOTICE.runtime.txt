@@ -1,6 +1,6 @@
-LateBound.cs converts the rules of the object comparisons of dotnet/runtime
+LateBound.cs and LateBound.Arithmetic.cs convert the rules of the object operators of dotnet/runtime
 (https://github.com/dotnet/runtime, src/libraries/Microsoft.VisualBasic.Core/src/Microsoft/VisualBasic/CompilerServices/Operators.vb):
-the type two operands are compared in, and the conversions into it.
+the type two operands are compared or computed in, the conversions into it and the type of a result that does not fit.
 
 The MIT License (MIT)
 

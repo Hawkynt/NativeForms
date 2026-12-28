@@ -231,11 +231,14 @@ internal sealed partial class VbConverter {
       case "=":
         _w.Line(target.Text + " = " + this.Converted(assignment.Value, type).Text + ";");
         return;
+      case "+=" when !(IsNumeric(type) && IsNumeric(this.InferType(assignment.Value)) || type == "string" && this.InferType(assignment.Value) is "string" or "char"):
+        _w.Line(target.Text + " = __Vb.Add(" + target.Text + ", " + this.Expr(assignment.Value).Text + ");");
+        return;
       case "+=" or "-=" or "*=" or "<<=" or ">>=":
         _w.Line(target.Text + " " + assignment.Operator + " " + this.Expr(assignment.Value).Text + ";");
         return;
       case "&=":
-        _w.Line(type == "string" || this.InferType(assignment.Value) == "string"
+        _w.Line(type == "string" && JoinsAlike(this.InferType(assignment.Value))
           ? target.Text + " += " + this.Expr(assignment.Value).Text + ";"
           : target.Text + " = __Vb.Concat(" + target.Text + ", " + this.Expr(assignment.Value).Text + ");");
         return;
@@ -787,21 +790,35 @@ internal sealed partial class VbConverter {
 
   private CsExpr CaseCondition(string selector, VbCaseClause clause, bool compareText, string? selectorType) {
     var value = this.Expr(clause.Value);
-    string Compare(string op, CsExpr right) {
+    string Compare(string op, CsExpr right, VbExpression label) {
       if (compareText) {
-        if (selectorType != "string" || this.InferType(clause.Value) != "string")
+        if (selectorType != "string" || this.InferType(label) != "string")
           return TextPlaceholder(op, selector, right.Text).Text;
         this.Using("System");
         return op == "=="
           ? "string.Equals(" + selector + ", " + right.Text + ", StringComparison.CurrentCultureIgnoreCase)"
           : "string.Compare(" + selector + ", " + right.Text + ", StringComparison.CurrentCultureIgnoreCase) " + op + " 0";
       }
+      // A label converts to the selector's type, so beside a string it is a text.
+      if (selectorType == "string" && this.InferType(label) is { } type) {
+        if (type != "string" && JoinsAlike(type)) {
+          if (right.Text.All(char.IsAsciiDigit))
+            right = new("\"" + right.Text + "\"");
+          else {
+            this.Using("Microsoft.VisualBasic.CompilerServices");
+            right = new("Conversions.ToString(" + right.Text + ")");
+          }
+          type = "string";
+        }
+        if (type == "string" && op is not ("==" or "!="))
+          return "string.CompareOrdinal(" + selector + ", " + right.Text + ") " + op + " 0";
+      }
       return selector + " " + op + " " + right.At(CsExpr.Relational);
     }
     return clause.Kind switch {
-      VbCaseClauseKind.Value => new(Compare("==", value), CsExpr.Equality),
-      VbCaseClauseKind.Range => new(Compare(">=", value) + " && " + Compare("<=", this.Expr(clause.Upper!)), CsExpr.And),
-      _ => new(Compare(clause.Operator switch { "=" => "==", "<>" => "!=", var op => op! }, value), CsExpr.Equality),
+      VbCaseClauseKind.Value => new(Compare("==", value, clause.Value), CsExpr.Equality),
+      VbCaseClauseKind.Range => new(Compare(">=", value, clause.Value) + " && " + Compare("<=", this.Expr(clause.Upper!), clause.Upper!), CsExpr.And),
+      _ => new(Compare(clause.Operator switch { "=" => "==", "<>" => "!=", var op => op! }, value, clause.Value), CsExpr.Equality),
     };
   }
 
