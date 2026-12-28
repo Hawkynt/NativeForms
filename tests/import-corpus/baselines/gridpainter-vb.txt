@@ -784,10 +784,12 @@ frmFileNew.cs | CS1061 | NeedsAttention | 2
 frmFileNew.cs | System.Windows.Forms | Adjusted | 1
 frmFileNew.cs | frmFileNew | Adjusted | 1
 frmFileNew.vb | btnOK.Click | Adjusted | 1
+frmMain.cs | AutoScaleBaseSize | Adjusted | 1
 frmMain.cs | Bitmap | Adjusted | 3
-frmMain.cs | CS0103 | NeedsAttention | 1
+frmMain.cs | Closing | Adjusted | 1
+frmMain.cs | Container | Adjusted | 1
 frmMain.cs | Form.Menu | Adjusted | 1
-frmMain.cs | InitializeComponent | NeedsAttention | 1
+frmMain.cs | IContainer | Adjusted | 1
 frmMain.cs | MainMenu.MenuItems | Adjusted | 1
 frmMain.cs | MenuItem.MenuItems | Adjusted | 6
 frmMain.cs | MenuItem.Shortcut | Adjusted | 7

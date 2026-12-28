@@ -1,14 +1,14 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 10274
-members missing: 642
-members out of scope: 1373
-members rewritten: 574
-types mapped: 1078
-types missing: 76
-types out of scope: 127
-types rewritten: 6
+members mapped: 10386
+members missing: 265
+members out of scope: 1546
+members rewritten: 665
+types mapped: 1088
+types missing: 43
+types out of scope: 148
+types rewritten: 8
 
 member System.Drawing.Bitmap..ctor(Type, string): missing
 member System.Drawing.Bitmap..ctor(int, int, int, PixelFormat, nint): missing
@@ -96,30 +96,11 @@ member System.Drawing.Drawing2D.CustomLineCap.StrokeJoin: missing
 member System.Drawing.Drawing2D.CustomLineCap.WidthScale: missing
 member System.Drawing.Drawing2D.FlushIntention.Flush: missing
 member System.Drawing.Drawing2D.FlushIntention.Sync: missing
-member System.Drawing.Drawing2D.GraphicsPath..ctor(PointF[], byte[]): missing
-member System.Drawing.Drawing2D.GraphicsPath..ctor(PointF[], byte[], FillMode): missing
-member System.Drawing.Drawing2D.GraphicsPath..ctor(Point[], byte[]): missing
-member System.Drawing.Drawing2D.GraphicsPath..ctor(Point[], byte[], FillMode): missing
-member System.Drawing.Drawing2D.GraphicsPath..ctor(ReadOnlySpan<Point>, ReadOnlySpan<byte>, FillMode): missing
-member System.Drawing.Drawing2D.GraphicsPath..ctor(ReadOnlySpan<PointF>, ReadOnlySpan<byte>, FillMode): missing
 member System.Drawing.Drawing2D.GraphicsPath.AddString(string, FontFamily, int, float, Point, StringFormat): missing
 member System.Drawing.Drawing2D.GraphicsPath.AddString(string, FontFamily, int, float, PointF, StringFormat): missing
 member System.Drawing.Drawing2D.GraphicsPath.AddString(string, FontFamily, int, float, Rectangle, StringFormat): missing
 member System.Drawing.Drawing2D.GraphicsPath.AddString(string, FontFamily, int, float, RectangleF, StringFormat): missing
 member System.Drawing.Drawing2D.GraphicsPath.ClearMarkers(): missing
-member System.Drawing.Drawing2D.GraphicsPath.GetPathPoints(Span<PointF>): missing
-member System.Drawing.Drawing2D.GraphicsPath.GetPathTypes(Span<byte>): missing
-member System.Drawing.Drawing2D.GraphicsPath.IsOutlineVisible(Point, Pen): missing
-member System.Drawing.Drawing2D.GraphicsPath.IsOutlineVisible(Point, Pen, Graphics): missing
-member System.Drawing.Drawing2D.GraphicsPath.IsOutlineVisible(PointF, Pen): missing
-member System.Drawing.Drawing2D.GraphicsPath.IsOutlineVisible(PointF, Pen, Graphics): missing
-member System.Drawing.Drawing2D.GraphicsPath.IsOutlineVisible(float, float, Pen): missing
-member System.Drawing.Drawing2D.GraphicsPath.IsOutlineVisible(float, float, Pen, Graphics): missing
-member System.Drawing.Drawing2D.GraphicsPath.IsOutlineVisible(int, int, Pen): missing
-member System.Drawing.Drawing2D.GraphicsPath.IsOutlineVisible(int, int, Pen, Graphics): missing
-member System.Drawing.Drawing2D.GraphicsPath.PathData: missing
-member System.Drawing.Drawing2D.GraphicsPath.PathTypes: missing
-member System.Drawing.Drawing2D.GraphicsPath.Reverse(): missing
 member System.Drawing.Drawing2D.GraphicsPath.SetMarkers(): missing
 member System.Drawing.Drawing2D.GraphicsPath.Warp(PointF[], RectangleF): missing
 member System.Drawing.Drawing2D.GraphicsPath.Warp(PointF[], RectangleF, Matrix): missing
@@ -144,27 +125,6 @@ member System.Drawing.Drawing2D.GraphicsPathIterator.NextSubpath(GraphicsPath, o
 member System.Drawing.Drawing2D.GraphicsPathIterator.NextSubpath(out int, out int, out bool): missing
 member System.Drawing.Drawing2D.GraphicsPathIterator.Rewind(): missing
 member System.Drawing.Drawing2D.GraphicsPathIterator.SubpathCount: missing
-member System.Drawing.Drawing2D.PathData..ctor(): missing
-member System.Drawing.Drawing2D.PathData.Points: missing
-member System.Drawing.Drawing2D.PathData.Types: missing
-member System.Drawing.Drawing2D.PathPointType.Bezier: missing
-member System.Drawing.Drawing2D.PathPointType.Bezier3: missing
-member System.Drawing.Drawing2D.PathPointType.CloseSubpath: missing
-member System.Drawing.Drawing2D.PathPointType.DashMode: missing
-member System.Drawing.Drawing2D.PathPointType.Line: missing
-member System.Drawing.Drawing2D.PathPointType.PathMarker: missing
-member System.Drawing.Drawing2D.PathPointType.PathTypeMask: missing
-member System.Drawing.Drawing2D.PathPointType.Start: missing
-member System.Drawing.Drawing2D.PenAlignment.Center: missing
-member System.Drawing.Drawing2D.PenAlignment.Inset: missing
-member System.Drawing.Drawing2D.PenAlignment.Left: missing
-member System.Drawing.Drawing2D.PenAlignment.Outset: missing
-member System.Drawing.Drawing2D.PenAlignment.Right: missing
-member System.Drawing.Drawing2D.PenType.HatchFill: missing
-member System.Drawing.Drawing2D.PenType.LinearGradient: missing
-member System.Drawing.Drawing2D.PenType.PathGradient: missing
-member System.Drawing.Drawing2D.PenType.SolidColor: missing
-member System.Drawing.Drawing2D.PenType.TextureFill: missing
 member System.Drawing.Drawing2D.QualityMode.Default: missing
 member System.Drawing.Drawing2D.QualityMode.High: missing
 member System.Drawing.Drawing2D.QualityMode.Invalid: missing
@@ -183,9 +143,9 @@ member System.Drawing.Font.ToLogFont(object): out of scope
 member System.Drawing.Font.ToLogFont(object, Graphics): out of scope
 member System.Drawing.Font.ToLogFont(out LOGFONT): out of scope
 member System.Drawing.Font.ToLogFont(out LOGFONT, Graphics): out of scope
-member System.Drawing.FontConverter..ctor(): missing
-member System.Drawing.FontConverter.FontNameConverter..ctor(): missing
-member System.Drawing.FontConverter.FontUnitConverter..ctor(): missing
+member System.Drawing.FontConverter..ctor(): out of scope
+member System.Drawing.FontConverter.FontNameConverter..ctor(): out of scope
+member System.Drawing.FontConverter.FontUnitConverter..ctor(): out of scope
 member System.Drawing.FontFamily..ctor(string, FontCollection): missing
 member System.Drawing.FontFamily.Families: out of scope
 member System.Drawing.FontFamily.GetCellAscent(FontStyle): missing
@@ -253,7 +213,7 @@ member System.Drawing.Icon.ExtractIcon(string, int, bool): out of scope
 member System.Drawing.Icon.ExtractIcon(string, int, int): out of scope
 member System.Drawing.Icon.FromHandle(nint): out of scope
 member System.Drawing.Icon.Handle: out of scope
-member System.Drawing.IconConverter..ctor(): missing
+member System.Drawing.IconConverter..ctor(): out of scope
 member System.Drawing.Image.Dispose(bool): missing
 member System.Drawing.Image.Flags: missing
 member System.Drawing.Image.FrameDimensionsList: missing
@@ -270,27 +230,27 @@ member System.Drawing.Image.SaveAdd(EncoderParameters): missing
 member System.Drawing.Image.SaveAdd(Image, EncoderParameters): missing
 member System.Drawing.Image.SelectActiveFrame(FrameDimension, int): missing
 member System.Drawing.Image.SetPropertyItem(PropertyItem): missing
-member System.Drawing.ImageConverter..ctor(): missing
-member System.Drawing.ImageFormatConverter..ctor(): missing
+member System.Drawing.ImageConverter..ctor(): out of scope
+member System.Drawing.ImageFormatConverter..ctor(): out of scope
 member System.Drawing.Imaging.CachedBitmap..ctor(Bitmap, Graphics): out of scope
 member System.Drawing.Imaging.CachedBitmap.Dispose(): out of scope
 member System.Drawing.Imaging.ColorMode.Argb32Mode: missing
 member System.Drawing.Imaging.ColorMode.Argb64Mode: missing
-member System.Drawing.Imaging.ColorPalette..ctor(PaletteType): missing
-member System.Drawing.Imaging.ColorPalette..ctor(params Color[]): missing
-member System.Drawing.Imaging.ColorPalette.CreateOptimalPalette(int, bool, Bitmap): missing
-member System.Drawing.Imaging.ColorPalette.Entries: missing
-member System.Drawing.Imaging.ColorPalette.Flags: missing
-member System.Drawing.Imaging.DitherType.DualSpiral4x4: missing
-member System.Drawing.Imaging.DitherType.DualSpiral8x8: missing
-member System.Drawing.Imaging.DitherType.ErrorDiffusion: missing
-member System.Drawing.Imaging.DitherType.None: missing
-member System.Drawing.Imaging.DitherType.Ordered16x16: missing
-member System.Drawing.Imaging.DitherType.Ordered4x4: missing
-member System.Drawing.Imaging.DitherType.Ordered8x8: missing
-member System.Drawing.Imaging.DitherType.Solid: missing
-member System.Drawing.Imaging.DitherType.Spiral4x4: missing
-member System.Drawing.Imaging.DitherType.Spiral8x8: missing
+member System.Drawing.Imaging.ColorPalette..ctor(PaletteType): out of scope
+member System.Drawing.Imaging.ColorPalette..ctor(params Color[]): out of scope
+member System.Drawing.Imaging.ColorPalette.CreateOptimalPalette(int, bool, Bitmap): out of scope
+member System.Drawing.Imaging.ColorPalette.Entries: out of scope
+member System.Drawing.Imaging.ColorPalette.Flags: out of scope
+member System.Drawing.Imaging.DitherType.DualSpiral4x4: out of scope
+member System.Drawing.Imaging.DitherType.DualSpiral8x8: out of scope
+member System.Drawing.Imaging.DitherType.ErrorDiffusion: out of scope
+member System.Drawing.Imaging.DitherType.None: out of scope
+member System.Drawing.Imaging.DitherType.Ordered16x16: out of scope
+member System.Drawing.Imaging.DitherType.Ordered4x4: out of scope
+member System.Drawing.Imaging.DitherType.Ordered8x8: out of scope
+member System.Drawing.Imaging.DitherType.Solid: out of scope
+member System.Drawing.Imaging.DitherType.Spiral4x4: out of scope
+member System.Drawing.Imaging.DitherType.Spiral8x8: out of scope
 member System.Drawing.Imaging.Effects.BlackSaturationCurveEffect..ctor(CurveChannel, int): missing
 member System.Drawing.Imaging.Effects.BlackSaturationCurveEffect.BlackSaturation: missing
 member System.Drawing.Imaging.Effects.BlurEffect..ctor(float, bool): missing
@@ -805,24 +765,24 @@ member System.Drawing.Imaging.MetafileHeader.MetafileSize: out of scope
 member System.Drawing.Imaging.MetafileHeader.Type: out of scope
 member System.Drawing.Imaging.MetafileHeader.Version: out of scope
 member System.Drawing.Imaging.MetafileHeader.WmfHeader: out of scope
-member System.Drawing.Imaging.MetafileType.Emf: missing
-member System.Drawing.Imaging.MetafileType.EmfPlusDual: missing
-member System.Drawing.Imaging.MetafileType.EmfPlusOnly: missing
-member System.Drawing.Imaging.MetafileType.Invalid: missing
-member System.Drawing.Imaging.MetafileType.Wmf: missing
-member System.Drawing.Imaging.MetafileType.WmfPlaceable: missing
-member System.Drawing.Imaging.PaletteFlags.GrayScale: missing
-member System.Drawing.Imaging.PaletteFlags.Halftone: missing
-member System.Drawing.Imaging.PaletteFlags.HasAlpha: missing
-member System.Drawing.Imaging.PaletteType.Custom: missing
-member System.Drawing.Imaging.PaletteType.FixedBlackAndWhite: missing
-member System.Drawing.Imaging.PaletteType.FixedHalftone125: missing
-member System.Drawing.Imaging.PaletteType.FixedHalftone216: missing
-member System.Drawing.Imaging.PaletteType.FixedHalftone252: missing
-member System.Drawing.Imaging.PaletteType.FixedHalftone256: missing
-member System.Drawing.Imaging.PaletteType.FixedHalftone27: missing
-member System.Drawing.Imaging.PaletteType.FixedHalftone64: missing
-member System.Drawing.Imaging.PaletteType.FixedHalftone8: missing
+member System.Drawing.Imaging.MetafileType.Emf: out of scope
+member System.Drawing.Imaging.MetafileType.EmfPlusDual: out of scope
+member System.Drawing.Imaging.MetafileType.EmfPlusOnly: out of scope
+member System.Drawing.Imaging.MetafileType.Invalid: out of scope
+member System.Drawing.Imaging.MetafileType.Wmf: out of scope
+member System.Drawing.Imaging.MetafileType.WmfPlaceable: out of scope
+member System.Drawing.Imaging.PaletteFlags.GrayScale: out of scope
+member System.Drawing.Imaging.PaletteFlags.Halftone: out of scope
+member System.Drawing.Imaging.PaletteFlags.HasAlpha: out of scope
+member System.Drawing.Imaging.PaletteType.Custom: out of scope
+member System.Drawing.Imaging.PaletteType.FixedBlackAndWhite: out of scope
+member System.Drawing.Imaging.PaletteType.FixedHalftone125: out of scope
+member System.Drawing.Imaging.PaletteType.FixedHalftone216: out of scope
+member System.Drawing.Imaging.PaletteType.FixedHalftone252: out of scope
+member System.Drawing.Imaging.PaletteType.FixedHalftone256: out of scope
+member System.Drawing.Imaging.PaletteType.FixedHalftone27: out of scope
+member System.Drawing.Imaging.PaletteType.FixedHalftone64: out of scope
+member System.Drawing.Imaging.PaletteType.FixedHalftone8: out of scope
 member System.Drawing.Imaging.PropertyItem.Id: missing
 member System.Drawing.Imaging.PropertyItem.Len: missing
 member System.Drawing.Imaging.PropertyItem.Type: missing
@@ -852,22 +812,9 @@ member System.Drawing.Interop.LOGFONT.lfStrikeOut: out of scope
 member System.Drawing.Interop.LOGFONT.lfUnderline: out of scope
 member System.Drawing.Interop.LOGFONT.lfWeight: out of scope
 member System.Drawing.Interop.LOGFONT.lfWidth: out of scope
-member System.Drawing.Pen.Alignment: missing
 member System.Drawing.Pen.CompoundArray: missing
 member System.Drawing.Pen.CustomEndCap: missing
 member System.Drawing.Pen.CustomStartCap: missing
-member System.Drawing.Pen.MiterLimit: missing
-member System.Drawing.Pen.MultiplyTransform(Matrix): missing
-member System.Drawing.Pen.MultiplyTransform(Matrix, MatrixOrder): missing
-member System.Drawing.Pen.PenType: missing
-member System.Drawing.Pen.ResetTransform(): missing
-member System.Drawing.Pen.RotateTransform(float): missing
-member System.Drawing.Pen.RotateTransform(float, MatrixOrder): missing
-member System.Drawing.Pen.ScaleTransform(float, float): missing
-member System.Drawing.Pen.ScaleTransform(float, float, MatrixOrder): missing
-member System.Drawing.Pen.Transform: missing
-member System.Drawing.Pen.TranslateTransform(float, float): missing
-member System.Drawing.Pen.TranslateTransform(float, float, MatrixOrder): missing
 member System.Drawing.Printing.MarginsConverter..ctor(): out of scope
 member System.Drawing.Printing.PageSettings.CopyToHdevmode(nint): out of scope
 member System.Drawing.Printing.PageSettings.SetHdevmode(nint): out of scope
@@ -881,23 +828,23 @@ member System.Drawing.Region.FromHrgn(nint): out of scope
 member System.Drawing.Region.GetHrgn(Graphics): out of scope
 member System.Drawing.Region.GetRegionData(): missing
 member System.Drawing.Region.ReleaseHrgn(nint): out of scope
-member System.Drawing.StringDigitSubstitute.National: missing
-member System.Drawing.StringDigitSubstitute.None: missing
-member System.Drawing.StringDigitSubstitute.Traditional: missing
-member System.Drawing.StringDigitSubstitute.User: missing
+member System.Drawing.StringDigitSubstitute.National: out of scope
+member System.Drawing.StringDigitSubstitute.None: out of scope
+member System.Drawing.StringDigitSubstitute.Traditional: out of scope
+member System.Drawing.StringDigitSubstitute.User: out of scope
 member System.Drawing.StringFormat.DigitSubstitutionLanguage: out of scope
 member System.Drawing.StringFormat.DigitSubstitutionMethod: out of scope
 member System.Drawing.StringFormat.GetTabStops(out float): missing
 member System.Drawing.StringFormat.SetDigitSubstitution(int, StringDigitSubstitute): out of scope
 member System.Drawing.StringFormat.SetTabStops(float, float[]): missing
-member System.Drawing.StringUnit.Display: missing
-member System.Drawing.StringUnit.Document: missing
-member System.Drawing.StringUnit.Em: missing
-member System.Drawing.StringUnit.Inch: missing
-member System.Drawing.StringUnit.Millimeter: missing
-member System.Drawing.StringUnit.Pixel: missing
-member System.Drawing.StringUnit.Point: missing
-member System.Drawing.StringUnit.World: missing
+member System.Drawing.StringUnit.Display: out of scope
+member System.Drawing.StringUnit.Document: out of scope
+member System.Drawing.StringUnit.Em: out of scope
+member System.Drawing.StringUnit.Inch: out of scope
+member System.Drawing.StringUnit.Millimeter: out of scope
+member System.Drawing.StringUnit.Pixel: out of scope
+member System.Drawing.StringUnit.Point: out of scope
+member System.Drawing.StringUnit.World: out of scope
 member System.Drawing.SystemColors.UseAlternativeColorSet: missing
 member System.Drawing.Text.FontCollection.Dispose(): out of scope
 member System.Drawing.Text.FontCollection.Dispose(bool): out of scope
@@ -1091,14 +1038,6 @@ member System.Windows.Forms.AxHost.StyleChanged: out of scope
 member System.Windows.Forms.AxHost.TextChanged: out of scope
 member System.Windows.Forms.AxHost.TypeLibraryTimeStampAttribute..ctor(string): out of scope
 member System.Windows.Forms.AxHost.TypeLibraryTimeStampAttribute.Value: out of scope
-member System.Windows.Forms.BaseCollection..ctor(): missing
-member System.Windows.Forms.BaseCollection.CopyTo(Array, int): missing
-member System.Windows.Forms.BaseCollection.IsReadOnly: missing
-member System.Windows.Forms.BaseCollection.IsSynchronized: missing
-member System.Windows.Forms.BaseCollection.List: missing
-member System.Windows.Forms.BaseCollection.SyncRoot: missing
-member System.Windows.Forms.BindableComponent..ctor(): missing
-member System.Windows.Forms.BindableComponent.OnBindingContextChanged(EventArgs): missing
 member System.Windows.Forms.ColorDialog.Instance: out of scope
 member System.Windows.Forms.ColorDialog.Options: out of scope
 member System.Windows.Forms.ColumnHeaderConverter..ctor(): out of scope
@@ -1141,7 +1080,6 @@ member System.Windows.Forms.Control.PreProcessControlMessage(ref Message): out o
 member System.Windows.Forms.Control.PreProcessMessage(ref Message): out of scope
 member System.Windows.Forms.Control.ProcessDialogChar(char): out of scope
 member System.Windows.Forms.Control.ProcessKeyEventArgs(ref Message): out of scope
-member System.Windows.Forms.Control.ProcessKeyMessage(ref Message): out of scope
 member System.Windows.Forms.Control.ProcessKeyPreview(ref Message): out of scope
 member System.Windows.Forms.Control.PropagatingImeMode: out of scope
 member System.Windows.Forms.Control.RaiseDragEvent(object, DragEventArgs): out of scope
@@ -1179,242 +1117,114 @@ member System.Windows.Forms.Cursor..ctor(nint): out of scope
 member System.Windows.Forms.Cursor.CopyHandle(): out of scope
 member System.Windows.Forms.Cursor.Handle: out of scope
 member System.Windows.Forms.CursorConverter..ctor(): out of scope
-member System.Windows.Forms.DataGrid.AllowNavigationChanged: missing
-member System.Windows.Forms.DataGrid.BackButtonClick: missing
-member System.Windows.Forms.DataGrid.BackgroundColor: missing
-member System.Windows.Forms.DataGrid.BackgroundColorChanged: missing
-member System.Windows.Forms.DataGrid.BeginInit(): missing
-member System.Windows.Forms.DataGrid.BorderStyle: missing
-member System.Windows.Forms.DataGrid.BorderStyleChanged: missing
-member System.Windows.Forms.DataGrid.CancelEditing(): missing
-member System.Windows.Forms.DataGrid.CaptionVisibleChanged: missing
-member System.Windows.Forms.DataGrid.Collapse(int): missing
-member System.Windows.Forms.DataGrid.ColumnStartedEditing(Control): missing
-member System.Windows.Forms.DataGrid.ColumnStartedEditing(Rectangle): missing
-member System.Windows.Forms.DataGrid.CreateGridColumn(PropertyDescriptor): missing
-member System.Windows.Forms.DataGrid.CreateGridColumn(PropertyDescriptor, bool): missing
-member System.Windows.Forms.DataGrid.EndEdit(DataGridColumnStyle, int, bool): missing
-member System.Windows.Forms.DataGrid.EndInit(): missing
-member System.Windows.Forms.DataGrid.Expand(int): missing
-member System.Windows.Forms.DataGrid.FirstVisibleColumn: missing
-member System.Windows.Forms.DataGrid.FlatModeChanged: missing
-member System.Windows.Forms.DataGrid.GetCellBounds(DataGridCell): missing
-member System.Windows.Forms.DataGrid.GetCurrentCellBounds(): missing
-member System.Windows.Forms.DataGrid.GetOutputTextDelimiter(): missing
-member System.Windows.Forms.DataGrid.GridHScrolled(object, ScrollEventArgs): missing
-member System.Windows.Forms.DataGrid.GridLineColor: missing
-member System.Windows.Forms.DataGrid.GridVScrolled(object, ScrollEventArgs): missing
-member System.Windows.Forms.DataGrid.HeaderBackColor: missing
-member System.Windows.Forms.DataGrid.HeaderFont: missing
-member System.Windows.Forms.DataGrid.HeaderForeColor: missing
-member System.Windows.Forms.DataGrid.HitTest(Point): missing
-member System.Windows.Forms.DataGrid.HitTestInfo.Column: missing
-member System.Windows.Forms.DataGrid.HitTestInfo.Row: missing
-member System.Windows.Forms.DataGrid.HitTestType.Caption: missing
-member System.Windows.Forms.DataGrid.HitTestType.Cell: missing
-member System.Windows.Forms.DataGrid.HitTestType.ColumnHeader: missing
-member System.Windows.Forms.DataGrid.HitTestType.ColumnResize: missing
-member System.Windows.Forms.DataGrid.HitTestType.None: missing
-member System.Windows.Forms.DataGrid.HitTestType.ParentRows: missing
-member System.Windows.Forms.DataGrid.HitTestType.RowHeader: missing
-member System.Windows.Forms.DataGrid.HitTestType.RowResize: missing
-member System.Windows.Forms.DataGrid.HorizScrollBar: missing
-member System.Windows.Forms.DataGrid.IsExpanded(int): missing
-member System.Windows.Forms.DataGrid.IsSelected(int): missing
-member System.Windows.Forms.DataGrid.LinkHoverColor: missing
-member System.Windows.Forms.DataGrid.ListManager: missing
-member System.Windows.Forms.DataGrid.Navigate: missing
-member System.Windows.Forms.DataGrid.NavigateBack(): missing
-member System.Windows.Forms.DataGrid.NavigateTo(int, string): missing
-member System.Windows.Forms.DataGrid.OnAllowNavigationChanged(EventArgs): missing
-member System.Windows.Forms.DataGrid.OnBackButtonClicked(object, EventArgs): missing
-member System.Windows.Forms.DataGrid.OnCaptionVisibleChanged(EventArgs): missing
-member System.Windows.Forms.DataGrid.OnFlatModeChanged(EventArgs): missing
-member System.Windows.Forms.DataGrid.OnNavigate(NavigateEventArgs): missing
-member System.Windows.Forms.DataGrid.OnParentRowsLabelStyleChanged(EventArgs): missing
-member System.Windows.Forms.DataGrid.OnParentRowsVisibleChanged(EventArgs): missing
-member System.Windows.Forms.DataGrid.OnRowHeaderClick(EventArgs): missing
-member System.Windows.Forms.DataGrid.OnScroll(EventArgs): missing
-member System.Windows.Forms.DataGrid.OnShowParentDetailsButtonClicked(object, EventArgs): missing
-member System.Windows.Forms.DataGrid.ParentRowsLabelStyleChanged: missing
-member System.Windows.Forms.DataGrid.ParentRowsVisibleChanged: missing
-member System.Windows.Forms.DataGrid.ProcessGridKey(KeyEventArgs): missing
-member System.Windows.Forms.DataGrid.ProcessTabKey(Keys): missing
-member System.Windows.Forms.DataGrid.ResetAlternatingBackColor(): missing
-member System.Windows.Forms.DataGrid.ResetGridLineColor(): missing
-member System.Windows.Forms.DataGrid.ResetHeaderBackColor(): missing
-member System.Windows.Forms.DataGrid.ResetHeaderFont(): missing
-member System.Windows.Forms.DataGrid.ResetHeaderForeColor(): missing
-member System.Windows.Forms.DataGrid.ResetLinkColor(): missing
-member System.Windows.Forms.DataGrid.ResetLinkHoverColor(): missing
-member System.Windows.Forms.DataGrid.ResetSelection(): missing
-member System.Windows.Forms.DataGrid.ResetSelectionBackColor(): missing
-member System.Windows.Forms.DataGrid.ResetSelectionForeColor(): missing
-member System.Windows.Forms.DataGrid.RowHeaderClick: missing
-member System.Windows.Forms.DataGrid.Scroll: missing
-member System.Windows.Forms.DataGrid.SelectionBackColor: missing
-member System.Windows.Forms.DataGrid.SelectionForeColor: missing
-member System.Windows.Forms.DataGrid.ShouldSerializeAlternatingBackColor(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeBackgroundColor(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeCaptionBackColor(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeCaptionForeColor(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeGridLineColor(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeHeaderBackColor(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeHeaderFont(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeHeaderForeColor(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeLinkHoverColor(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeParentRowsBackColor(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeParentRowsForeColor(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializePreferredRowHeight(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeSelectionBackColor(): missing
-member System.Windows.Forms.DataGrid.ShouldSerializeSelectionForeColor(): missing
-member System.Windows.Forms.DataGrid.ShowParentDetailsButtonClick: missing
-member System.Windows.Forms.DataGrid.SubObjectsSiteChange(bool): missing
-member System.Windows.Forms.DataGrid.UnSelect(int): missing
-member System.Windows.Forms.DataGrid.VertScrollBar: missing
-member System.Windows.Forms.DataGrid.VisibleColumnCount: missing
-member System.Windows.Forms.DataGrid.VisibleRowCount: missing
-member System.Windows.Forms.DataGrid.this[DataGridCell]: missing
-member System.Windows.Forms.DataGrid.this[int, int] (set): missing
-member System.Windows.Forms.DataGridBoolColumn..ctor(): missing
-member System.Windows.Forms.DataGridBoolColumn.AllowNullChanged: missing
-member System.Windows.Forms.DataGridBoolColumn.FalseValueChanged: missing
-member System.Windows.Forms.DataGridBoolColumn.TrueValueChanged: missing
-member System.Windows.Forms.DataGridCell..ctor(int, int): missing
-member System.Windows.Forms.DataGridCell.ColumnNumber: missing
-member System.Windows.Forms.DataGridCell.RowNumber: missing
-member System.Windows.Forms.DataGridColumnStyle..ctor(): missing
-member System.Windows.Forms.DataGridColumnStyle.Abort(int): missing
-member System.Windows.Forms.DataGridColumnStyle.AlignmentChanged: missing
-member System.Windows.Forms.DataGridColumnStyle.BeginUpdate(): missing
-member System.Windows.Forms.DataGridColumnStyle.CheckValidDataSource(CurrencyManager): missing
-member System.Windows.Forms.DataGridColumnStyle.ColumnStartedEditing(Control): missing
-member System.Windows.Forms.DataGridColumnStyle.Commit(CurrencyManager, int): missing
-member System.Windows.Forms.DataGridColumnStyle.CompModSwitches..ctor(): missing
-member System.Windows.Forms.DataGridColumnStyle.CompModSwitches.DGEditColumnEditing: missing
-member System.Windows.Forms.DataGridColumnStyle.ConcedeFocus(): missing
-member System.Windows.Forms.DataGridColumnStyle.CreateHeaderAccessibleObject(): missing
+member System.Windows.Forms.DataGrid.ColumnStartedEditing(Control): out of scope
+member System.Windows.Forms.DataGrid.ColumnStartedEditing(Rectangle): out of scope
+member System.Windows.Forms.DataGrid.CreateGridColumn(PropertyDescriptor): out of scope
+member System.Windows.Forms.DataGrid.CreateGridColumn(PropertyDescriptor, bool): out of scope
+member System.Windows.Forms.DataGrid.GetOutputTextDelimiter(): out of scope
+member System.Windows.Forms.DataGrid.GridHScrolled(object, ScrollEventArgs): out of scope
+member System.Windows.Forms.DataGrid.GridVScrolled(object, ScrollEventArgs): out of scope
+member System.Windows.Forms.DataGrid.HitTestType.Caption: out of scope
+member System.Windows.Forms.DataGrid.HitTestType.ColumnResize: out of scope
+member System.Windows.Forms.DataGrid.HitTestType.ParentRows: out of scope
+member System.Windows.Forms.DataGrid.HitTestType.RowResize: out of scope
+member System.Windows.Forms.DataGrid.HorizScrollBar: out of scope
+member System.Windows.Forms.DataGrid.ListManager: out of scope
+member System.Windows.Forms.DataGrid.OnAllowNavigationChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnBackButtonClicked(object, EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnCaptionVisibleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnFlatModeChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnNavigate(NavigateEventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnParentRowsLabelStyleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnParentRowsVisibleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnRowHeaderClick(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnScroll(EventArgs): out of scope
+member System.Windows.Forms.DataGrid.OnShowParentDetailsButtonClicked(object, EventArgs): out of scope
+member System.Windows.Forms.DataGrid.ProcessGridKey(KeyEventArgs): out of scope
+member System.Windows.Forms.DataGrid.ProcessTabKey(Keys): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeAlternatingBackColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeBackgroundColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeCaptionBackColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeCaptionForeColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeGridLineColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeHeaderBackColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeHeaderFont(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeHeaderForeColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeLinkHoverColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeParentRowsBackColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeParentRowsForeColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializePreferredRowHeight(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeSelectionBackColor(): out of scope
+member System.Windows.Forms.DataGrid.ShouldSerializeSelectionForeColor(): out of scope
+member System.Windows.Forms.DataGrid.VertScrollBar: out of scope
+member System.Windows.Forms.DataGridColumnStyle..ctor(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Abort(int): out of scope
+member System.Windows.Forms.DataGridColumnStyle.BeginUpdate(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.CheckValidDataSource(CurrencyManager): out of scope
+member System.Windows.Forms.DataGridColumnStyle.ColumnStartedEditing(Control): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Commit(CurrencyManager, int): out of scope
+member System.Windows.Forms.DataGridColumnStyle.CompModSwitches..ctor(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.CompModSwitches.DGEditColumnEditing: out of scope
+member System.Windows.Forms.DataGridColumnStyle.ConcedeFocus(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.CreateHeaderAccessibleObject(): out of scope
 member System.Windows.Forms.DataGridColumnStyle.DataGridColumnHeaderAccessibleObject..ctor(): out of scope
 member System.Windows.Forms.DataGridColumnStyle.DataGridColumnHeaderAccessibleObject..ctor(DataGridColumnStyle): out of scope
 member System.Windows.Forms.DataGridColumnStyle.DataGridColumnHeaderAccessibleObject.Owner: out of scope
-member System.Windows.Forms.DataGridColumnStyle.DataGridTableStyle: missing
-member System.Windows.Forms.DataGridColumnStyle.Edit(CurrencyManager, int, Rectangle, bool): missing
-member System.Windows.Forms.DataGridColumnStyle.Edit(CurrencyManager, int, Rectangle, bool, string): missing
-member System.Windows.Forms.DataGridColumnStyle.Edit(CurrencyManager, int, Rectangle, bool, string, bool): missing
-member System.Windows.Forms.DataGridColumnStyle.EndUpdate(): missing
-member System.Windows.Forms.DataGridColumnStyle.EnterNullValue(): missing
-member System.Windows.Forms.DataGridColumnStyle.FontChanged: missing
-member System.Windows.Forms.DataGridColumnStyle.FontHeight: missing
-member System.Windows.Forms.DataGridColumnStyle.GetColumnValueAtRow(CurrencyManager, int): missing
-member System.Windows.Forms.DataGridColumnStyle.GetMinimumHeight(): missing
-member System.Windows.Forms.DataGridColumnStyle.GetPreferredHeight(Graphics, object): missing
-member System.Windows.Forms.DataGridColumnStyle.GetPreferredSize(Graphics, object): missing
-member System.Windows.Forms.DataGridColumnStyle.HeaderAccessibleObject: missing
-member System.Windows.Forms.DataGridColumnStyle.HeaderTextChanged: missing
-member System.Windows.Forms.DataGridColumnStyle.Invalidate(): missing
-member System.Windows.Forms.DataGridColumnStyle.MappingNameChanged: missing
-member System.Windows.Forms.DataGridColumnStyle.NullTextChanged: missing
-member System.Windows.Forms.DataGridColumnStyle.Paint(Graphics, Rectangle, CurrencyManager, int): missing
-member System.Windows.Forms.DataGridColumnStyle.Paint(Graphics, Rectangle, CurrencyManager, int, Brush, Brush, bool): missing
-member System.Windows.Forms.DataGridColumnStyle.Paint(Graphics, Rectangle, CurrencyManager, int, bool): missing
-member System.Windows.Forms.DataGridColumnStyle.PropertyDescriptor: missing
-member System.Windows.Forms.DataGridColumnStyle.PropertyDescriptorChanged: missing
-member System.Windows.Forms.DataGridColumnStyle.ReadOnlyChanged: missing
-member System.Windows.Forms.DataGridColumnStyle.ReleaseHostedControl(): missing
-member System.Windows.Forms.DataGridColumnStyle.ResetHeaderText(): missing
-member System.Windows.Forms.DataGridColumnStyle.SetColumnValueAtRow(CurrencyManager, int, object): missing
-member System.Windows.Forms.DataGridColumnStyle.SetDataGrid(DataGrid): missing
-member System.Windows.Forms.DataGridColumnStyle.SetDataGridInColumn(DataGrid): missing
-member System.Windows.Forms.DataGridColumnStyle.UpdateUI(CurrencyManager, int, string): missing
-member System.Windows.Forms.DataGridColumnStyle.WidthChanged: missing
-member System.Windows.Forms.DataGridLineStyle.None: missing
-member System.Windows.Forms.DataGridLineStyle.Solid: missing
-member System.Windows.Forms.DataGridParentRowsLabelStyle.Both: missing
-member System.Windows.Forms.DataGridParentRowsLabelStyle.ColumnName: missing
-member System.Windows.Forms.DataGridParentRowsLabelStyle.None: missing
-member System.Windows.Forms.DataGridParentRowsLabelStyle.TableName: missing
-member System.Windows.Forms.DataGridPreferredColumnWidthTypeConverter..ctor(): missing
-member System.Windows.Forms.DataGridTableStyle..ctor(CurrencyManager): missing
-member System.Windows.Forms.DataGridTableStyle..ctor(bool): missing
-member System.Windows.Forms.DataGridTableStyle.AllowSortingChanged: missing
-member System.Windows.Forms.DataGridTableStyle.AlternatingBackColorChanged: missing
-member System.Windows.Forms.DataGridTableStyle.BackColor: missing
-member System.Windows.Forms.DataGridTableStyle.BackColorChanged: missing
-member System.Windows.Forms.DataGridTableStyle.ColumnHeadersVisibleChanged: missing
-member System.Windows.Forms.DataGridTableStyle.CreateGridColumn(PropertyDescriptor): missing
-member System.Windows.Forms.DataGridTableStyle.CreateGridColumn(PropertyDescriptor, bool): missing
-member System.Windows.Forms.DataGridTableStyle.DefaultTableStyle: missing
-member System.Windows.Forms.DataGridTableStyle.EndEdit(DataGridColumnStyle, int, bool): missing
-member System.Windows.Forms.DataGridTableStyle.ForeColor: missing
-member System.Windows.Forms.DataGridTableStyle.ForeColorChanged: missing
-member System.Windows.Forms.DataGridTableStyle.GridLineColor: missing
-member System.Windows.Forms.DataGridTableStyle.GridLineColorChanged: missing
-member System.Windows.Forms.DataGridTableStyle.GridLineStyleChanged: missing
-member System.Windows.Forms.DataGridTableStyle.HeaderBackColor: missing
-member System.Windows.Forms.DataGridTableStyle.HeaderBackColorChanged: missing
-member System.Windows.Forms.DataGridTableStyle.HeaderFont: missing
-member System.Windows.Forms.DataGridTableStyle.HeaderFontChanged: missing
-member System.Windows.Forms.DataGridTableStyle.HeaderForeColor: missing
-member System.Windows.Forms.DataGridTableStyle.HeaderForeColorChanged: missing
-member System.Windows.Forms.DataGridTableStyle.LinkColorChanged: missing
-member System.Windows.Forms.DataGridTableStyle.LinkHoverColor: missing
-member System.Windows.Forms.DataGridTableStyle.LinkHoverColorChanged: missing
-member System.Windows.Forms.DataGridTableStyle.MappingNameChanged: missing
-member System.Windows.Forms.DataGridTableStyle.OnAllowSortingChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnAlternatingBackColorChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnColumnHeadersVisibleChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnGridLineColorChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnGridLineStyleChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnHeaderBackColorChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnHeaderFontChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnHeaderForeColorChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnLinkColorChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnLinkHoverColorChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnMappingNameChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnPreferredColumnWidthChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnPreferredRowHeightChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnRowHeadersVisibleChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnSelectionBackColorChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.OnSelectionForeColorChanged(EventArgs): missing
-member System.Windows.Forms.DataGridTableStyle.PreferredColumnWidthChanged: missing
-member System.Windows.Forms.DataGridTableStyle.PreferredRowHeightChanged: missing
-member System.Windows.Forms.DataGridTableStyle.ReadOnlyChanged: missing
-member System.Windows.Forms.DataGridTableStyle.ResetAlternatingBackColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ResetGridLineColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ResetHeaderBackColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ResetHeaderFont(): missing
-member System.Windows.Forms.DataGridTableStyle.ResetHeaderForeColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ResetLinkColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ResetLinkHoverColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ResetSelectionBackColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ResetSelectionForeColor(): missing
-member System.Windows.Forms.DataGridTableStyle.RowHeaderWidthChanged: missing
-member System.Windows.Forms.DataGridTableStyle.RowHeadersVisibleChanged: missing
-member System.Windows.Forms.DataGridTableStyle.SelectionBackColor: missing
-member System.Windows.Forms.DataGridTableStyle.SelectionBackColorChanged: missing
-member System.Windows.Forms.DataGridTableStyle.SelectionForeColor: missing
-member System.Windows.Forms.DataGridTableStyle.SelectionForeColorChanged: missing
-member System.Windows.Forms.DataGridTableStyle.ShouldSerializeAlternatingBackColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ShouldSerializeBackColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ShouldSerializeForeColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ShouldSerializeGridLineColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ShouldSerializeHeaderBackColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ShouldSerializeHeaderForeColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ShouldSerializeLinkColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ShouldSerializeLinkHoverColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ShouldSerializePreferredRowHeight(): missing
-member System.Windows.Forms.DataGridTableStyle.ShouldSerializeSelectionBackColor(): missing
-member System.Windows.Forms.DataGridTableStyle.ShouldSerializeSelectionForeColor(): missing
-member System.Windows.Forms.DataGridTextBox..ctor(): missing
-member System.Windows.Forms.DataGridTextBox.IsInEditOrNavigateMode: missing
-member System.Windows.Forms.DataGridTextBox.SetDataGrid(DataGrid): missing
-member System.Windows.Forms.DataGridTextBoxColumn..ctor(): missing
-member System.Windows.Forms.DataGridTextBoxColumn..ctor(PropertyDescriptor, string, bool): missing
-member System.Windows.Forms.DataGridTextBoxColumn.EndEdit(): missing
-member System.Windows.Forms.DataGridTextBoxColumn.HideEditBox(): missing
-member System.Windows.Forms.DataGridTextBoxColumn.PaintText(Graphics, Rectangle, string, Brush, Brush, bool): missing
-member System.Windows.Forms.DataGridTextBoxColumn.PaintText(Graphics, Rectangle, string, bool): missing
-member System.Windows.Forms.DataGridTextBoxColumn.TextBox: missing
+member System.Windows.Forms.DataGridColumnStyle.Edit(CurrencyManager, int, Rectangle, bool): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Edit(CurrencyManager, int, Rectangle, bool, string): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Edit(CurrencyManager, int, Rectangle, bool, string, bool): out of scope
+member System.Windows.Forms.DataGridColumnStyle.EndUpdate(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.EnterNullValue(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.FontHeight: out of scope
+member System.Windows.Forms.DataGridColumnStyle.GetColumnValueAtRow(CurrencyManager, int): out of scope
+member System.Windows.Forms.DataGridColumnStyle.GetMinimumHeight(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.GetPreferredHeight(Graphics, object): out of scope
+member System.Windows.Forms.DataGridColumnStyle.GetPreferredSize(Graphics, object): out of scope
+member System.Windows.Forms.DataGridColumnStyle.HeaderAccessibleObject: out of scope
+member System.Windows.Forms.DataGridColumnStyle.Invalidate(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Paint(Graphics, Rectangle, CurrencyManager, int): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Paint(Graphics, Rectangle, CurrencyManager, int, Brush, Brush, bool): out of scope
+member System.Windows.Forms.DataGridColumnStyle.Paint(Graphics, Rectangle, CurrencyManager, int, bool): out of scope
+member System.Windows.Forms.DataGridColumnStyle.ReleaseHostedControl(): out of scope
+member System.Windows.Forms.DataGridColumnStyle.SetColumnValueAtRow(CurrencyManager, int, object): out of scope
+member System.Windows.Forms.DataGridColumnStyle.SetDataGrid(DataGrid): out of scope
+member System.Windows.Forms.DataGridColumnStyle.SetDataGridInColumn(DataGrid): out of scope
+member System.Windows.Forms.DataGridColumnStyle.UpdateUI(CurrencyManager, int, string): out of scope
+member System.Windows.Forms.DataGridPreferredColumnWidthTypeConverter..ctor(): out of scope
+member System.Windows.Forms.DataGridTableStyle..ctor(CurrencyManager): out of scope
+member System.Windows.Forms.DataGridTableStyle..ctor(bool): out of scope
+member System.Windows.Forms.DataGridTableStyle.CreateGridColumn(PropertyDescriptor): out of scope
+member System.Windows.Forms.DataGridTableStyle.CreateGridColumn(PropertyDescriptor, bool): out of scope
+member System.Windows.Forms.DataGridTableStyle.DefaultTableStyle: out of scope
+member System.Windows.Forms.DataGridTableStyle.OnAllowSortingChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnAlternatingBackColorChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnColumnHeadersVisibleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnGridLineStyleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnLinkColorChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnLinkHoverColorChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnMappingNameChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnPreferredColumnWidthChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.OnRowHeadersVisibleChanged(EventArgs): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeAlternatingBackColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeBackColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeForeColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeGridLineColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeHeaderBackColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeHeaderForeColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeLinkColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeLinkHoverColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializePreferredRowHeight(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeSelectionBackColor(): out of scope
+member System.Windows.Forms.DataGridTableStyle.ShouldSerializeSelectionForeColor(): out of scope
+member System.Windows.Forms.DataGridTextBox..ctor(): out of scope
+member System.Windows.Forms.DataGridTextBox.IsInEditOrNavigateMode: out of scope
+member System.Windows.Forms.DataGridTextBox.SetDataGrid(DataGrid): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn..ctor(PropertyDescriptor, string, bool): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn.EndEdit(): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn.HideEditBox(): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn.PaintText(Graphics, Rectangle, string, Brush, Brush, bool): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn.PaintText(Graphics, Rectangle, string, bool): out of scope
+member System.Windows.Forms.DataGridTextBoxColumn.TextBox: out of scope
 member System.Windows.Forms.DataGridView.AdjustColumnHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool): out of scope
 member System.Windows.Forms.DataGridView.AdjustedTopLeftHeaderBorderStyle: out of scope
 member System.Windows.Forms.DataGridView.AdvancedCellBorderStyle: out of scope
@@ -1593,7 +1403,6 @@ member System.Windows.Forms.DataGridViewCheckBoxCell.TrueValue (set): out of sco
 member System.Windows.Forms.DataGridViewColumn.Disposed: out of scope
 member System.Windows.Forms.DataGridViewColumn.Site: out of scope
 member System.Windows.Forms.DataGridViewColumnCollection..ctor(DataGridView): out of scope
-member System.Windows.Forms.DataGridViewColumnCollection.OnCollectionChanged(CollectionChangeEventArgs): out of scope
 member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute..ctor(): out of scope
 member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute..ctor(bool): out of scope
 member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute.Default: out of scope
@@ -1775,35 +1584,22 @@ member System.Windows.Forms.Form.ShowDialogAsync(IWin32Window): out of scope
 member System.Windows.Forms.FormCollection..ctor(): out of scope
 member System.Windows.Forms.FrameStyle.Dashed: out of scope
 member System.Windows.Forms.FrameStyle.Thick: out of scope
-member System.Windows.Forms.GridColumnStylesCollection.Add(DataGridColumnStyle): missing
-member System.Windows.Forms.GridColumnStylesCollection.AddRange(DataGridColumnStyle[]): missing
-member System.Windows.Forms.GridColumnStylesCollection.Clear(): missing
-member System.Windows.Forms.GridColumnStylesCollection.CollectionChanged: missing
-member System.Windows.Forms.GridColumnStylesCollection.Contains(DataGridColumnStyle): missing
-member System.Windows.Forms.GridColumnStylesCollection.Contains(PropertyDescriptor): missing
-member System.Windows.Forms.GridColumnStylesCollection.Contains(string): missing
-member System.Windows.Forms.GridColumnStylesCollection.IndexOf(DataGridColumnStyle): missing
-member System.Windows.Forms.GridColumnStylesCollection.OnCollectionChanged(CollectionChangeEventArgs): missing
-member System.Windows.Forms.GridColumnStylesCollection.Remove(DataGridColumnStyle): missing
-member System.Windows.Forms.GridColumnStylesCollection.RemoveAt(int): missing
-member System.Windows.Forms.GridColumnStylesCollection.ResetPropertyDescriptors(): missing
-member System.Windows.Forms.GridColumnStylesCollection.this[PropertyDescriptor]: missing
-member System.Windows.Forms.GridColumnStylesCollection.this[int]: missing
-member System.Windows.Forms.GridColumnStylesCollection.this[string]: missing
+member System.Windows.Forms.GridColumnStylesCollection.Contains(PropertyDescriptor): out of scope
+member System.Windows.Forms.GridColumnStylesCollection.OnCollectionChanged(CollectionChangeEventArgs): out of scope
+member System.Windows.Forms.GridColumnStylesCollection.ResetPropertyDescriptors(): out of scope
+member System.Windows.Forms.GridColumnStylesCollection.this[PropertyDescriptor]: out of scope
 member System.Windows.Forms.GridItem..ctor(): out of scope
 member System.Windows.Forms.GridItem.PropertyDescriptor: out of scope
-member System.Windows.Forms.GridTableStylesCollection.Add(DataGridTableStyle): missing
-member System.Windows.Forms.GridTableStylesCollection.AddRange(DataGridTableStyle[]): missing
-member System.Windows.Forms.GridTableStylesCollection.Clear(): missing
-member System.Windows.Forms.GridTableStylesCollection.CollectionChanged: missing
-member System.Windows.Forms.GridTableStylesCollection.Contains(DataGridTableStyle): missing
-member System.Windows.Forms.GridTableStylesCollection.Contains(string): missing
-member System.Windows.Forms.GridTableStylesCollection.OnCollectionChanged(CollectionChangeEventArgs): missing
-member System.Windows.Forms.GridTableStylesCollection.Remove(DataGridTableStyle): missing
-member System.Windows.Forms.GridTableStylesCollection.RemoveAt(int): missing
-member System.Windows.Forms.GridTableStylesCollection.this[int]: missing
-member System.Windows.Forms.GridTableStylesCollection.this[string]: missing
-member System.Windows.Forms.GridTablesFactory.CreateGridTables(DataGridTableStyle, object, string, BindingContext): missing
+member System.Windows.Forms.GridTableStylesCollection.Add(DataGridTableStyle): out of scope
+member System.Windows.Forms.GridTableStylesCollection.AddRange(DataGridTableStyle[]): out of scope
+member System.Windows.Forms.GridTableStylesCollection.Clear(): out of scope
+member System.Windows.Forms.GridTableStylesCollection.CollectionChanged: out of scope
+member System.Windows.Forms.GridTableStylesCollection.Contains(DataGridTableStyle): out of scope
+member System.Windows.Forms.GridTableStylesCollection.Contains(string): out of scope
+member System.Windows.Forms.GridTableStylesCollection.OnCollectionChanged(CollectionChangeEventArgs): out of scope
+member System.Windows.Forms.GridTableStylesCollection.Remove(DataGridTableStyle): out of scope
+member System.Windows.Forms.GridTableStylesCollection.RemoveAt(int): out of scope
+member System.Windows.Forms.GridTablesFactory.CreateGridTables(DataGridTableStyle, object, string, BindingContext): out of scope
 member System.Windows.Forms.HtmlDocument.DomDocument: out of scope
 member System.Windows.Forms.HtmlElement.DomElement: out of scope
 member System.Windows.Forms.HtmlHistory.DomHistory: out of scope
@@ -1812,9 +1608,9 @@ member System.Windows.Forms.IAsyncDropTarget.OnAsyncDragDrop(DragEventArgs): out
 member System.Windows.Forms.ICommandExecutor.Execute(): out of scope
 member System.Windows.Forms.IComponentEditorPageSite.GetControl(): out of scope
 member System.Windows.Forms.IComponentEditorPageSite.SetDirty(): out of scope
-member System.Windows.Forms.IDataGridColumnStyleEditingNotificationService.ColumnStartedEditing(Control): missing
-member System.Windows.Forms.IDataGridEditingService.BeginEdit(DataGridColumnStyle, int): missing
-member System.Windows.Forms.IDataGridEditingService.EndEdit(DataGridColumnStyle, int, bool): missing
+member System.Windows.Forms.IDataGridColumnStyleEditingNotificationService.ColumnStartedEditing(Control): out of scope
+member System.Windows.Forms.IDataGridEditingService.BeginEdit(DataGridColumnStyle, int): out of scope
+member System.Windows.Forms.IDataGridEditingService.EndEdit(DataGridColumnStyle, int, bool): out of scope
 member System.Windows.Forms.IDataGridViewEditingCell.EditingCellFormattedValue: out of scope
 member System.Windows.Forms.IDataGridViewEditingCell.EditingCellValueChanged: out of scope
 member System.Windows.Forms.IDataGridViewEditingCell.GetEditingCellFormattedValue(DataGridViewDataErrorContexts): out of scope
@@ -1876,8 +1672,8 @@ member System.Windows.Forms.NativeWindow.DestroyHandle(): out of scope
 member System.Windows.Forms.NativeWindow.OnThreadException(Exception): out of scope
 member System.Windows.Forms.NativeWindow.WmDpiChangedAfterParent(ref Message): out of scope
 member System.Windows.Forms.NativeWindow.WmDpiChangedBeforeParent(ref Message): out of scope
-member System.Windows.Forms.NavigateEventArgs..ctor(bool): missing
-member System.Windows.Forms.NavigateEventArgs.Forward: missing
+member System.Windows.Forms.NavigateEventArgs..ctor(bool): out of scope
+member System.Windows.Forms.NavigateEventArgs.Forward: out of scope
 member System.Windows.Forms.OpacityConverter..ctor(): out of scope
 member System.Windows.Forms.OwnerDrawPropertyBag..ctor(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.OwnerDrawPropertyBag.BackColor: out of scope
@@ -2040,27 +1836,23 @@ type System.Drawing.Drawing2D.AdjustableArrowCap: missing
 type System.Drawing.Drawing2D.CustomLineCap: missing
 type System.Drawing.Drawing2D.FlushIntention: missing
 type System.Drawing.Drawing2D.GraphicsPathIterator: missing
-type System.Drawing.Drawing2D.PathData: missing
-type System.Drawing.Drawing2D.PathPointType: missing
-type System.Drawing.Drawing2D.PenAlignment: missing
-type System.Drawing.Drawing2D.PenType: missing
 type System.Drawing.Drawing2D.QualityMode: missing
 type System.Drawing.Drawing2D.RegionData: missing
 type System.Drawing.Drawing2D.WarpMode: missing
-type System.Drawing.FontConverter: missing
-type System.Drawing.FontConverter.FontNameConverter: missing
-type System.Drawing.FontConverter.FontUnitConverter: missing
+type System.Drawing.FontConverter: out of scope
+type System.Drawing.FontConverter.FontNameConverter: out of scope
+type System.Drawing.FontConverter.FontUnitConverter: out of scope
 type System.Drawing.Graphics.DrawImageAbort: missing
-type System.Drawing.Graphics.EnumerateMetafileProc: missing
+type System.Drawing.Graphics.EnumerateMetafileProc: out of scope
 type System.Drawing.IDeviceContext: out of scope
-type System.Drawing.IconConverter: missing
+type System.Drawing.IconConverter: out of scope
 type System.Drawing.Image.GetThumbnailImageAbort: missing
-type System.Drawing.ImageConverter: missing
-type System.Drawing.ImageFormatConverter: missing
+type System.Drawing.ImageConverter: out of scope
+type System.Drawing.ImageFormatConverter: out of scope
 type System.Drawing.Imaging.CachedBitmap: out of scope
 type System.Drawing.Imaging.ColorMode: missing
-type System.Drawing.Imaging.ColorPalette: missing
-type System.Drawing.Imaging.DitherType: missing
+type System.Drawing.Imaging.ColorPalette: out of scope
+type System.Drawing.Imaging.DitherType: out of scope
 type System.Drawing.Imaging.Effects.BlackSaturationCurveEffect: missing
 type System.Drawing.Imaging.Effects.BlurEffect: missing
 type System.Drawing.Imaging.Effects.BrightnessContrastEffect: missing
@@ -2099,17 +1891,17 @@ type System.Drawing.Imaging.MetaHeader: out of scope
 type System.Drawing.Imaging.Metafile: out of scope
 type System.Drawing.Imaging.MetafileFrameUnit: out of scope
 type System.Drawing.Imaging.MetafileHeader: out of scope
-type System.Drawing.Imaging.MetafileType: missing
-type System.Drawing.Imaging.PaletteFlags: missing
-type System.Drawing.Imaging.PaletteType: missing
+type System.Drawing.Imaging.MetafileType: out of scope
+type System.Drawing.Imaging.PaletteFlags: out of scope
+type System.Drawing.Imaging.PaletteType: out of scope
 type System.Drawing.Imaging.PlayRecordCallback: out of scope
 type System.Drawing.Imaging.PropertyItem: missing
 type System.Drawing.Imaging.WmfPlaceableFileHeader: out of scope
 type System.Drawing.Interop.LOGFONT: out of scope
 type System.Drawing.Interop.LOGFONT.<_lfFaceName>e__FixedBuffer: out of scope
 type System.Drawing.Printing.MarginsConverter: out of scope
-type System.Drawing.StringDigitSubstitute: missing
-type System.Drawing.StringUnit: missing
+type System.Drawing.StringDigitSubstitute: out of scope
+type System.Drawing.StringUnit: out of scope
 type System.Drawing.Text.FontCollection: out of scope
 type System.Drawing.Text.InstalledFontCollection: out of scope
 type System.Drawing.Text.PrivateFontCollection: out of scope
@@ -2131,8 +1923,6 @@ type System.Windows.Forms.AxHost.InvalidActiveXStateException: out of scope
 type System.Windows.Forms.AxHost.State: out of scope
 type System.Windows.Forms.AxHost.StateConverter: out of scope
 type System.Windows.Forms.AxHost.TypeLibraryTimeStampAttribute: out of scope
-type System.Windows.Forms.BaseCollection: missing
-type System.Windows.Forms.BindableComponent: missing
 type System.Windows.Forms.ColumnHeaderConverter: out of scope
 type System.Windows.Forms.ComboBox.ChildAccessibleObject: out of scope
 type System.Windows.Forms.ComponentModel.Com2Interop.Com2Variant: out of scope
@@ -2140,13 +1930,10 @@ type System.Windows.Forms.ComponentModel.Com2Interop.ICom2PropertyPageDisplaySer
 type System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser: out of scope
 type System.Windows.Forms.CreateParams: out of scope
 type System.Windows.Forms.CursorConverter: out of scope
-type System.Windows.Forms.DataGrid.HitTestType: missing
-type System.Windows.Forms.DataGridColumnStyle.CompModSwitches: missing
+type System.Windows.Forms.DataGridColumnStyle.CompModSwitches: out of scope
 type System.Windows.Forms.DataGridColumnStyle.DataGridColumnHeaderAccessibleObject: out of scope
-type System.Windows.Forms.DataGridLineStyle: missing
-type System.Windows.Forms.DataGridParentRowsLabelStyle: missing
-type System.Windows.Forms.DataGridPreferredColumnWidthTypeConverter: missing
-type System.Windows.Forms.DataGridTextBox: missing
+type System.Windows.Forms.DataGridPreferredColumnWidthTypeConverter: out of scope
+type System.Windows.Forms.DataGridTextBox: out of scope
 type System.Windows.Forms.DataGridView.DataGridViewControlCollection: out of scope
 type System.Windows.Forms.DataGridViewAdvancedBorderStyle: out of scope
 type System.Windows.Forms.DataGridViewAdvancedCellBorderStyle: out of scope
@@ -2175,14 +1962,13 @@ type System.Windows.Forms.DockingAttribute: out of scope
 type System.Windows.Forms.DockingBehavior: out of scope
 type System.Windows.Forms.Form.ControlCollection: out of scope
 type System.Windows.Forms.FrameStyle: out of scope
-type System.Windows.Forms.GridColumnStylesCollection: missing
-type System.Windows.Forms.GridTableStylesCollection: missing
-type System.Windows.Forms.GridTablesFactory: missing
+type System.Windows.Forms.GridTableStylesCollection: out of scope
+type System.Windows.Forms.GridTablesFactory: out of scope
 type System.Windows.Forms.IAsyncDropTarget: out of scope
 type System.Windows.Forms.ICommandExecutor: out of scope
 type System.Windows.Forms.IComponentEditorPageSite: out of scope
-type System.Windows.Forms.IDataGridColumnStyleEditingNotificationService: missing
-type System.Windows.Forms.IDataGridEditingService: missing
+type System.Windows.Forms.IDataGridColumnStyleEditingNotificationService: out of scope
+type System.Windows.Forms.IDataGridEditingService: out of scope
 type System.Windows.Forms.IDataGridViewEditingCell: out of scope
 type System.Windows.Forms.IFileReaderService: out of scope
 type System.Windows.Forms.IWindowTarget: out of scope
@@ -2199,8 +1985,6 @@ type System.Windows.Forms.ListBindingConverter: out of scope
 type System.Windows.Forms.ListViewItemConverter: out of scope
 type System.Windows.Forms.ListViewItemStateImageIndexConverter: out of scope
 type System.Windows.Forms.MdiClient.ControlCollection: out of scope
-type System.Windows.Forms.NavigateEventArgs: missing
-type System.Windows.Forms.NavigateEventHandler: missing
 type System.Windows.Forms.OpacityConverter: out of scope
 type System.Windows.Forms.OwnerDrawPropertyBag: out of scope
 type System.Windows.Forms.PaddingConverter: out of scope

@@ -6,7 +6,6 @@ ExtraBlackUI.Helper.vb | Declare DwmSetWindowAttribute | Mapped | 1
 ExtraBlackUI.Helper.vb | DllImport SendMessage | Adjusted | 1
 ExtraBlackUI.cs | BorderColor | Adjusted | 1
 ExtraBlackUI.cs | CS0234 | NeedsAttention | 2
-ExtraBlackUI.cs | CS0266 | NeedsAttention | 1
 ExtraBlackUI.cs | FlatAppearance | Adjusted | 2
 ExtraBlackUI.cs | Font | Adjusted | 3
 ExtraBlackUI.cs | MouseOverBackColor | Adjusted | 1
@@ -431,7 +430,7 @@ PassByCode.csproj | api | System.Drawing.Point.Y | 8
 PassByCode.csproj | api | System.Drawing.Rectangle | 1
 PassByCode.csproj | api | System.Drawing.Rectangle.Height | 1
 PassByCode.csproj | api | System.Drawing.Rectangle.Width | 1
-PassByCode.csproj | api | System.Drawing.Size | 29
+PassByCode.csproj | api | System.Drawing.Size | 30
 PassByCode.csproj | api | System.Drawing.Size..ctor(int, int) | 27
 PassByCode.csproj | api | System.Drawing.Size.Height (set) | 4
 PassByCode.csproj | api | System.Drawing.Size.Height | 9

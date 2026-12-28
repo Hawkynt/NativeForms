@@ -1,4 +1,3 @@
- | SpyUO (third-party): 1 type without a mapping | NeedsAttention | 1
 Dll/Dll.csproj | AssemblyInfo | Adjusted | 1
 Dll/Dll.csproj | AssemblyVersion | Adjusted | 1
 Dll/Dll.csproj | Hawkynt.NativeForms | Adjusted | 1
@@ -162,7 +161,6 @@ Exe/Display.Designer.cs | component | OpenFileDialog | 3
 Exe/Display.Designer.cs | component | SaveFileDialog | 7
 Exe/Display.Designer.cs | component | ToolStripMenuItem | 33
 Exe/Display.Designer.cs | component | ToolStripSeparator | 1
-Exe/Display.Designer.cs | components (SpyUO.Packets.IContainer) | NeedsAttention | 1
 Exe/Display.Designer.cs | lvPackets.UseCompatibleStateImageBehavior | Adjusted | 1
 Exe/Display.Designer.cs | miAbout.Index | Adjusted | 1
 Exe/Display.Designer.cs | miAttach.Index | Adjusted | 1

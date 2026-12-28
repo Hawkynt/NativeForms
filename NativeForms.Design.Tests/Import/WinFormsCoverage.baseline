@@ -1,80 +1,20 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 122
-members mapped: 1683
+members dropped: 147
+members mapped: 1724
 members not mapped: 6
-members unsupported: 57
-types mapped: 124
-types partial: 4
+members unsupported: 0
+types mapped: 127
+types partial: 1
 types unsupported: 3
 
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
 member Control.Site: not mapped
-member DataGrid.AllowNavigationChanged: unsupported
-member DataGrid.BackButtonClick: unsupported
-member DataGrid.BackgroundColor: unsupported
-member DataGrid.BackgroundColorChanged: unsupported
-member DataGrid.BorderStyle: unsupported
-member DataGrid.BorderStyleChanged: unsupported
-member DataGrid.CaptionVisibleChanged: unsupported
-member DataGrid.FlatModeChanged: unsupported
-member DataGrid.GridLineColor: unsupported
-member DataGrid.HeaderBackColor: unsupported
-member DataGrid.HeaderFont: unsupported
-member DataGrid.HeaderForeColor: unsupported
-member DataGrid.Navigate: unsupported
-member DataGrid.ParentRowsLabelStyleChanged: unsupported
-member DataGrid.ParentRowsVisibleChanged: unsupported
-member DataGrid.Scroll: unsupported
-member DataGrid.SelectionBackColor: unsupported
-member DataGrid.SelectionForeColor: unsupported
-member DataGrid.ShowParentDetailsButtonClick: unsupported
-member DataGridBoolColumn.AllowNullChanged: unsupported
-member DataGridBoolColumn.FalseValueChanged: unsupported
-member DataGridBoolColumn.TrueValueChanged: unsupported
-member DataGridColumnStyle.AlignmentChanged: unsupported
-member DataGridColumnStyle.FontChanged: unsupported
-member DataGridColumnStyle.HeaderTextChanged: unsupported
-member DataGridColumnStyle.MappingNameChanged: unsupported
-member DataGridColumnStyle.NullTextChanged: unsupported
-member DataGridColumnStyle.ReadOnlyChanged: unsupported
-member DataGridColumnStyle.WidthChanged: unsupported
-member DataGridTableStyle.AllowSortingChanged: unsupported
-member DataGridTableStyle.AlternatingBackColorChanged: unsupported
-member DataGridTableStyle.BackColor: unsupported
-member DataGridTableStyle.BackColorChanged: unsupported
-member DataGridTableStyle.ColumnHeadersVisibleChanged: unsupported
-member DataGridTableStyle.ForeColor: unsupported
-member DataGridTableStyle.ForeColorChanged: unsupported
-member DataGridTableStyle.GridLineColor: unsupported
-member DataGridTableStyle.GridLineColorChanged: unsupported
-member DataGridTableStyle.GridLineStyleChanged: unsupported
-member DataGridTableStyle.HeaderBackColor: unsupported
-member DataGridTableStyle.HeaderBackColorChanged: unsupported
-member DataGridTableStyle.HeaderFont: unsupported
-member DataGridTableStyle.HeaderFontChanged: unsupported
-member DataGridTableStyle.HeaderForeColor: unsupported
-member DataGridTableStyle.HeaderForeColorChanged: unsupported
-member DataGridTableStyle.LinkColorChanged: unsupported
-member DataGridTableStyle.LinkHoverColorChanged: unsupported
-member DataGridTableStyle.MappingNameChanged: unsupported
-member DataGridTableStyle.PreferredColumnWidthChanged: unsupported
-member DataGridTableStyle.PreferredRowHeightChanged: unsupported
-member DataGridTableStyle.ReadOnlyChanged: unsupported
-member DataGridTableStyle.RowHeaderWidthChanged: unsupported
-member DataGridTableStyle.RowHeadersVisibleChanged: unsupported
-member DataGridTableStyle.SelectionBackColor: unsupported
-member DataGridTableStyle.SelectionBackColorChanged: unsupported
-member DataGridTableStyle.SelectionForeColor: unsupported
-member DataGridTableStyle.SelectionForeColorChanged: unsupported
 member DataGridTextBox.IsInEditOrNavigateMode: not mapped
 member ToolStrip.BindingContext: not mapped
 member ToolStripControlHost.Site: not mapped
-type DataGrid: partial
-type DataGridBoolColumn: partial
-type DataGridTableStyle: partial
 type DataGridTextBox: unsupported
 type ToolStrip: partial
 type ToolStripOverflow: unsupported

@@ -906,8 +906,7 @@ Viewport.cs | CS0246 | NeedsAttention | 4
 Viewport.cs | CS0266 | NeedsAttention | 2
 Viewport.cs | CS0572 | NeedsAttention | 6
 Viewport.cs | CS1061 | NeedsAttention | 2
-Viewport.cs | CS1503 | NeedsAttention | 1
-Viewport.cs | CS1510 | NeedsAttention | 1
+Viewport.cs | CS1503 | NeedsAttention | 2
 Viewport.cs | System.Windows.Forms | Adjusted | 1
 Viewport.vb | Me.KeyDown | Adjusted | 1
 Viewport.vb | Me.KeyUp | Adjusted | 1

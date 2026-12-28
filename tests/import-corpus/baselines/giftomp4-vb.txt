@@ -108,8 +108,7 @@ Form1.Designer.cs | this.StartPosition | Mapped | 1
 Form1.Designer.cs | this.SuspendLayout | Mapped | 1
 Form1.Designer.cs | this.Text | Mapped | 1
 Form1.cs | CS0117 | NeedsAttention | 2
-Form1.cs | CS1061 | NeedsAttention | 4
-Form1.cs | CS1929 | NeedsAttention | 4
+Form1.cs | DragEventArgs.Data | Adjusted | 4
 Form1.cs | System.Windows.Forms | Adjusted | 1
 Form1.resx | $this.Icon | Adjusted | 1
 Form1.vb | Form1() | Adjusted | 1
@@ -126,6 +125,7 @@ GIFtoMP4.csproj | Hawkynt.NativeForms | Adjusted | 1
 GIFtoMP4.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
 GIFtoMP4.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
 GIFtoMP4.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+GIFtoMP4.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
 GIFtoMP4.csproj | Import | Adjusted | 2
 GIFtoMP4.csproj | My Project/Settings.Designer.cs | Adjusted | 1
 GIFtoMP4.csproj | Project | Adjusted | 1

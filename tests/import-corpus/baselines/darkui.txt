@@ -1150,7 +1150,6 @@ DarkUI/Controls/DarkSectionPanel.cs | Browsable | Adjusted | 1
 DarkUI/Controls/DarkSectionPanel.cs | Category | Adjusted | 1
 DarkUI/Controls/DarkSectionPanel.cs | Description | Adjusted | 1
 DarkUI/Controls/DarkSectionPanel.cs | DesignerSerializationVisibility | Adjusted | 1
-DarkUI/Controls/DarkSectionPanel.cs | OnPaintBackground | Adjusted | 1
 DarkUI/Controls/DarkSectionPanel.cs | SetStyle | Adjusted | 1
 DarkUI/Controls/DarkSectionPanel.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Controls/DarkSeparator.cs | Control | Adjusted | 1
@@ -1191,7 +1190,6 @@ DarkUI/Docking/DarkDockContent.cs | Description | Adjusted | 4
 DarkUI/Docking/DarkDockContent.cs | DesignerSerializationVisibility | Adjusted | 5
 DarkUI/Docking/DarkDockContent.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Docking/DarkDockContent.cs | ToolboxItem | Adjusted | 1
-DarkUI/Docking/DarkDockGroup.cs | OnPaintBackground | Adjusted | 1
 DarkUI/Docking/DarkDockGroup.cs | SetStyle | Adjusted | 1
 DarkUI/Docking/DarkDockGroup.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Docking/DarkDockGroup.cs | ToolboxItem | Adjusted | 1
@@ -1208,7 +1206,6 @@ DarkUI/Docking/DarkDocument.cs | DesignerSerializationVisibility | Adjusted | 1
 DarkUI/Docking/DarkDocument.cs | ToolboxItem | Adjusted | 1
 DarkUI/Docking/DarkToolWindow.cs | Browsable | Adjusted | 1
 DarkUI/Docking/DarkToolWindow.cs | DesignerSerializationVisibility | Adjusted | 1
-DarkUI/Docking/DarkToolWindow.cs | OnPaintBackground | Adjusted | 1
 DarkUI/Docking/DarkToolWindow.cs | SetStyle | Adjusted | 1
 DarkUI/Docking/DarkToolWindow.cs | System.Windows.Forms | Adjusted | 1
 DarkUI/Docking/DarkToolWindow.cs | ToolboxItem | Adjusted | 1

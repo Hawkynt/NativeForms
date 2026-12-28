@@ -873,8 +873,8 @@ MaterialSkin/Controls/MaterialCheckbox.cs | Browsable | Adjusted | 4
 MaterialSkin/Controls/MaterialCheckbox.cs | Category | Adjusted | 1
 MaterialSkin/Controls/MaterialCheckbox.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialContextMenuStrip.cs | Browsable | Adjusted | 3
-MaterialSkin/Controls/MaterialContextMenuStrip.cs | CS0039 | NeedsAttention | 2
 MaterialSkin/Controls/MaterialContextMenuStrip.cs | CS0103 | NeedsAttention | 2
+MaterialSkin/Controls/MaterialContextMenuStrip.cs | MaterialContextMenuStrip | Adjusted | 1
 MaterialSkin/Controls/MaterialContextMenuStrip.cs | OnMouseUp | NeedsAttention | 1
 MaterialSkin/Controls/MaterialContextMenuStrip.cs | System.Windows.Forms | Adjusted | 1
 MaterialSkin/Controls/MaterialDivider.cs | Browsable | Adjusted | 3
@@ -939,11 +939,12 @@ MaterialSkin/MaterialSkin.csproj | Reference | Adjusted | 4
 MaterialSkin/MaterialSkin.csproj | TargetFrameworkProfile | Adjusted | 1
 MaterialSkin/MaterialSkin.csproj | TargetFrameworkVersion | Adjusted | 1
 MaterialSkin/MaterialSkinManager.cs | CS0103 | NeedsAttention | 8
-MaterialSkin/MaterialSkinManager.cs | CS1503 | NeedsAttention | 2
+MaterialSkin/MaterialSkinManager.cs | CS1061 | NeedsAttention | 1
 MaterialSkin/MaterialSkinManager.cs | LoadFont | NeedsAttention | 1
 MaterialSkin/MaterialSkinManager.cs | Resources.Roboto_Medium | Adjusted | 3
 MaterialSkin/MaterialSkinManager.cs | Resources.Roboto_Regular | Adjusted | 1
 MaterialSkin/MaterialSkinManager.cs | System.Windows.Forms | Adjusted | 1
+MaterialSkin/MaterialSkinManager.cs | ToolStrip | Adjusted | 1
 MaterialSkin/MaterialSkinManager.cs | privateFontCollection | NeedsAttention | 1
 MaterialSkin/Properties/Resources.resx | Roboto_Medium | Adjusted | 1
 MaterialSkin/Properties/Resources.resx | Roboto_Regular | Adjusted | 1

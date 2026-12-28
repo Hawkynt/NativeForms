@@ -182,11 +182,10 @@ BasicNCViewer/MG_BasicViewer.Designer.cs | this.timerQuickPick.Enabled | Mapped 
 BasicNCViewer/MG_BasicViewer.Designer.cs | this.timerQuickPick.Interval | Mapped | 1
 BasicNCViewer/MG_BasicViewer.Designer.cs | this.timerQuickPick.Tick | Mapped | 1
 BasicNCViewer/MG_BasicViewer.cs | Browsable | Adjusted | 13
-BasicNCViewer/MG_BasicViewer.cs | CS0019 | NeedsAttention | 15
+BasicNCViewer/MG_BasicViewer.cs | CS0019 | NeedsAttention | 9
 BasicNCViewer/MG_BasicViewer.cs | CS0023 | NeedsAttention | 3
 BasicNCViewer/MG_BasicViewer.cs | CS0037 | NeedsAttention | 3
 BasicNCViewer/MG_BasicViewer.cs | CS0103 | NeedsAttention | 87
-BasicNCViewer/MG_BasicViewer.cs | CS0152 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0234 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0236 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0246 | NeedsAttention | 44
@@ -194,7 +193,6 @@ BasicNCViewer/MG_BasicViewer.cs | CS0535 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0664 | NeedsAttention | 2
 BasicNCViewer/MG_BasicViewer.cs | CS1061 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS1657 | NeedsAttention | 4
-BasicNCViewer/MG_BasicViewer.cs | CS8119 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | Category | Adjusted | 44
 BasicNCViewer/MG_BasicViewer.cs | Cursor | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | DefaultValue | Adjusted | 37
@@ -717,8 +715,6 @@ NcParser/clsParser.cs | CS0030 | NeedsAttention | 1
 NcParser/clsParser.cs | CS0103 | NeedsAttention | 427
 NcParser/clsParser.cs | CS0246 | NeedsAttention | 82
 NcParser/clsParser.cs | CS1061 | NeedsAttention | 50
-NcParser/clsParser.cs | CS1503 | NeedsAttention | 20
-NcParser/clsParser.cs | CS1510 | NeedsAttention | 1
 NcParser/clsParser.cs | System.Windows.Forms | Adjusted | 1
 NcParser/clsParser.vb | Option Compare Text | Adjusted | 1
 NcParser/clsParser.vb | percent | Adjusted | 1
@@ -779,13 +775,12 @@ RichTextBox/MG_RichTextBox.cs | CS0029 | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | CS0117 | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | CS0152 | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | CS0206 | NeedsAttention | 2
-RichTextBox/MG_RichTextBox.cs | CS0234 | NeedsAttention | 2
 RichTextBox/MG_RichTextBox.cs | CS0236 | NeedsAttention | 3
-RichTextBox/MG_RichTextBox.cs | CS1061 | NeedsAttention | 2
+RichTextBox/MG_RichTextBox.cs | CS1061 | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | CS1503 | NeedsAttention | 1
-RichTextBox/MG_RichTextBox.cs | CS1510 | NeedsAttention | 19
 RichTextBox/MG_RichTextBox.cs | CS1612 | NeedsAttention | 3
 RichTextBox/MG_RichTextBox.cs | DefaultValue | Adjusted | 1
+RichTextBox/MG_RichTextBox.cs | DragEventArgs.Data | Adjusted | 1
 RichTextBox/MG_RichTextBox.cs | KeyEventArgs.KeyValue | Adjusted | 1
 RichTextBox/MG_RichTextBox.cs | OnMouseDoubleClick | Adjusted | 1
 RichTextBox/MG_RichTextBox.cs | System.Windows.Forms | Adjusted | 1
@@ -809,13 +804,11 @@ RichTextBox/MG_RichTextBox.vb | MyBase.VScroll | Adjusted | 1
 RichTextBox/MG_RichTextBox.vb | TimerVisibleTextChanged.Tick | Adjusted | 1
 RichTextBox/MG_RichTextBox.vb | lastTopline | Adjusted | 1
 RichTextBox/clsColorScheme.cs | CS0030 | NeedsAttention | 1
-RichTextBox/clsColorScheme.cs | CS0037 | NeedsAttention | 1
 RichTextBox/clsColorScheme.cs | CS0206 | NeedsAttention | 33
 RichTextBox/clsColorScheme.cs | CS1061 | NeedsAttention | 8
-RichTextBox/clsColorScheme.cs | CS1510 | NeedsAttention | 2
 RichTextBox/clsColorScheme.cs | CS1657 | NeedsAttention | 4
 RichTextBox/clsColorScheme.cs | DefaultValue | Adjusted | 1
-RichTextBox/clsColorScheme.cs | Font | Adjusted | 1
+RichTextBox/clsColorScheme.cs | Font | Adjusted | 2
 RichTextBox/clsColorScheme.cs | System.Windows.Forms | Adjusted | 1
 SimpleViewer.Designer.cs | Button.Click | Same | 3
 SimpleViewer.Designer.cs | Button.Location | Same | 3
@@ -974,6 +967,7 @@ SimpleViewer.vb | MG_View2.OnStatus | Adjusted | 1
 SimpleViewer.vb | SimpleViewer() | Adjusted | 1
 SimpleViewer.vb | WithEvents | Adjusted | 2
 ToolStripImageLoader.cs | System.Windows.Forms | Adjusted | 1
+ToolStripImageLoader.cs | ToolStrip | Adjusted | 1
 ViewCNC.csproj | Abacus | Adjusted | 1
 ViewCNC.csproj | AssemblyInfo | Adjusted | 1
 ViewCNC.csproj | Hawkynt.NativeForms | Adjusted | 1
@@ -1301,7 +1295,7 @@ ViewCNC.csproj | api | System.Windows.Forms.CheckBox.CheckStateChanged | 9
 ViewCNC.csproj | api | System.Windows.Forms.CheckBox.Checked (set) | 21
 ViewCNC.csproj | api | System.Windows.Forms.CheckBox.Checked | 38
 ViewCNC.csproj | api | System.Windows.Forms.CheckBox.CheckedChanged | 4
-ViewCNC.csproj | api | System.Windows.Forms.CheckState | 12
+ViewCNC.csproj | api | System.Windows.Forms.CheckState | 13
 ViewCNC.csproj | api | System.Windows.Forms.CheckState.Checked | 10
 ViewCNC.csproj | api | System.Windows.Forms.CheckState.Unchecked | 2
 ViewCNC.csproj | api | System.Windows.Forms.Clipboard | 7
@@ -1955,7 +1949,7 @@ ViewCNC.csproj | api | System.Windows.Forms.KeyPressEventArgs.Handled | 26
 ViewCNC.csproj | api | System.Windows.Forms.KeyPressEventArgs.KeyChar (set) | 5
 ViewCNC.csproj | api | System.Windows.Forms.KeyPressEventArgs.KeyChar then ToString | 1
 ViewCNC.csproj | api | System.Windows.Forms.KeyPressEventArgs.KeyChar | 23
-ViewCNC.csproj | api | System.Windows.Forms.Keys | 85
+ViewCNC.csproj | api | System.Windows.Forms.Keys | 88
 ViewCNC.csproj | api | System.Windows.Forms.Keys.A | 1
 ViewCNC.csproj | api | System.Windows.Forms.Keys.B | 1
 ViewCNC.csproj | api | System.Windows.Forms.Keys.Back | 4
@@ -2025,7 +2019,7 @@ ViewCNC.csproj | api | System.Windows.Forms.MessageBoxButtons.YesNo | 2
 ViewCNC.csproj | api | System.Windows.Forms.MessageBoxIcon | 5
 ViewCNC.csproj | api | System.Windows.Forms.MessageBoxIcon.Information | 4
 ViewCNC.csproj | api | System.Windows.Forms.MessageBoxIcon.Warning | 1
-ViewCNC.csproj | api | System.Windows.Forms.MouseButtons | 9
+ViewCNC.csproj | api | System.Windows.Forms.MouseButtons | 10
 ViewCNC.csproj | api | System.Windows.Forms.MouseButtons.Left | 5
 ViewCNC.csproj | api | System.Windows.Forms.MouseButtons.Middle | 3
 ViewCNC.csproj | api | System.Windows.Forms.MouseButtons.Right | 1
@@ -2413,7 +2407,7 @@ ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag (set) | 66
 ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag on System.Windows.Forms.ToolStripButton | 31
 ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag on System.Windows.Forms.ToolStripDropDownButton | 5
 ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag on System.Windows.Forms.ToolStripMenuItem | 42
-ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag then ToString | 1
+ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag then ToString | 3
 ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Tag | 81
 ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Text (set) | 84
 ViewCNC.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripButton | 31
@@ -3572,7 +3566,6 @@ frmBasicViewer.cs | CS1001 | NeedsAttention | 4
 frmBasicViewer.cs | CS1503 | NeedsAttention | 2
 frmBasicViewer.cs | CS1929 | NeedsAttention | 1
 frmBasicViewer.cs | CS1955 | NeedsAttention | 2
-frmBasicViewer.cs | CS8119 | NeedsAttention | 2
 frmBasicViewer.cs | System.Windows.Forms | Adjusted | 1
 frmBasicViewer.cs.resx | $this.Icon | Adjusted | 1
 frmBasicViewer.cs.resx | mnuWebSite.Image | Adjusted | 1
@@ -7116,9 +7109,9 @@ frmViewerSetup.cs | CS0103 | NeedsAttention | 1
 frmViewerSetup.cs | CS0165 | NeedsAttention | 1
 frmViewerSetup.cs | CS0428 | NeedsAttention | 1
 frmViewerSetup.cs | CS1503 | NeedsAttention | 1
-frmViewerSetup.cs | CS1674 | NeedsAttention | 1
 frmViewerSetup.cs | CS1929 | NeedsAttention | 2
 frmViewerSetup.cs | CS1955 | NeedsAttention | 4
+frmViewerSetup.cs | Font | Adjusted | 1
 frmViewerSetup.cs | LoadFontsList | NeedsAttention | 1
 frmViewerSetup.cs | System.Windows.Forms | Adjusted | 1
 frmViewerSetup.vb | IIf | Adjusted | 2
