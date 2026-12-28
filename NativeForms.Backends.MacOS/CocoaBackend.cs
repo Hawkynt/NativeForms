@@ -604,9 +604,10 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
     AttachPanel(panel, parent);
     try {
-      var clock = System.Diagnostics.Stopwatch.StartNew();
+      // The first tick comes at once: it sees the panel before the user can have changed anything.
+      var clock = new System.Diagnostics.Stopwatch();
       this.RunSession(panel, () => {
-        if (tick is not null && clock.ElapsedMilliseconds >= 100) {
+        if (tick is not null && (!clock.IsRunning || clock.ElapsedMilliseconds >= 100)) {
           tick();
           clock.Restart();
         }
