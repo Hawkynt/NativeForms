@@ -7,9 +7,12 @@ internal static partial class Shoot {
   private const ushort _WinTab = 0x09, _WinEscape = 0x1B;
   private const ushort _MacTab = 0x30, _MacEscape = 0x35;
 
+  /// <summary>How many ticks a state may take to arrive: three seconds.</summary>
+  private const int _Patience = 20;
+
   /// <summary>
   /// Opens a drop-down with hosted controls from a text box and a completion list below it, clicks and types into
-  /// both and says what arrived. One gesture per tick, so each is delivered by the platform's own message loop.
+  /// both and says what arrived. At most one gesture per tick, so each is delivered by the platform's own message loop.
   /// </summary>
   public static void HostedDropDown(Form owner, Action<string> note, ref int failures) {
     if (!InjectionAvailable) {
@@ -42,79 +45,62 @@ internal static partial class Shoot {
     var completion = new ToolStripDropDown { AutoClose = false };
     completion.Items.Add(new ToolStripControlHost(list));
 
-    Action[] steps = [
-      () => {
+    // What each gesture leads to, waited for, and the next gesture.
+    (string? What, Func<bool>? Held, Action? Then)[] steps = [
+      (null, null, () => {
         if (OperatingSystem.IsWindows())
           ShootInput.Activate(form.Text);
         else
           ShootInputMac.Activate();
         editor.Focus();
-      },
-      () => dropDown.Show(editor, 0, 28),
-      () => {
-        Expect("opens and leaves the keyboard in the form", dropDown.IsOpen && editor.Focused && !box.Focused);
+      }),
+      (null, null, () => dropDown.Show(editor, 0, 28)),
+      ("opens and leaves the keyboard in the form", () => dropDown.IsOpen && editor.Focused && !box.Focused, () => {
         deactivated = 0;
         InjectClick(Middle(box));
-      },
-      () => {
-        Expect("a click focuses the hosted text box", box.Focused && !editor.Focused);
-        InjectType('Z');
-      },
-      () => {
-        Expect("a key reaches it and not the form", box.Text.Length == 1 && editor.Text.Length == 0);
-        Key(_WinTab, _MacTab, '\t');
-      },
-      () => {
-        Expect("Tab moves to the button on the hosted panel", button.Focused);
-        InjectClick(Middle(button));
-      },
-      () => {
-        Expect("a click presses that button and the drop-down stays", clicks == 1 && dropDown.IsOpen);
-        box.Size = new(260, 26);
-      },
-      () => {
-        Expect("the drop-down grows with the hosted text box", box.Width == 260 && dropDown.IsOpen);
-        InjectClick(Middle(box));
-      },
-      () => Key(_WinEscape, _MacEscape, '\u001B'),
-      () => {
-        Expect("Escape closes it and the keyboard is back in the form", !dropDown.IsOpen && editor.Focused);
-        Expect("the form counted as active all along", deactivated == 0);
-        InjectType('X');
-      },
-      () => {
-        Expect("typing goes to the form again", editor.Text.Length == 1 && box.Text.Length == 1);
-        dropDown.Show(editor, 0, 28);
-      },
-      () => InjectClick(Middle(box)),
-      () => {
-        Expect("it opens again", dropDown.IsOpen && box.Focused);
-        InjectClick(Middle(other));
-      },
-      () => {
-        Expect("a press outside closes it", !dropDown.IsOpen);
+      }),
+      ("a click focuses the hosted text box", () => box.Focused && !editor.Focused, () => InjectType('Z')),
+      ("a key reaches it and not the form", () => box.Text.Length == 1 && editor.Text.Length == 0, () => Key(_WinTab, _MacTab, '\t')),
+      ("Tab moves to the button on the hosted panel", () => button.Focused, () => InjectClick(Middle(button))),
+      ("a click presses that button and the drop-down stays", () => clicks == 1 && dropDown.IsOpen, () => box.Size = new(260, 26)),
+      ("the drop-down grows with the hosted text box", () => box.Width == 260 && dropDown.IsOpen, () => InjectClick(Middle(box))),
+      ("a click brings the keyboard back to it", () => box.Focused, () => Key(_WinEscape, _MacEscape, '\u001B')),
+      ("Escape closes it and the keyboard is back in the form", () => !dropDown.IsOpen && editor.Focused, null),
+      ("the form counted as active all along", () => deactivated == 0, () => InjectType('X')),
+      ("typing goes to the form again", () => editor.Text.Length == 1 && box.Text.Length == 1, () => dropDown.Show(editor, 0, 28)),
+      (null, null, () => InjectClick(Middle(box))),
+      ("it opens again", () => dropDown.IsOpen && box.Focused, () => InjectClick(Middle(other))),
+      ("a press outside closes it", () => !dropDown.IsOpen, () => {
         editor.Focus();
         completion.Show(editor, 0, 28);
-      },
-      () => InjectType('A'),
-      () => {
-        Expect("a completion list leaves the keyboard in the text box", completion.IsOpen && editor.Focused && editor.Text.EndsWith('A'));
-        InjectClick(list.PointToScreen(new(20, 12)));
-      },
-      () => {
-        Expect("a click picks an entry of it", completion.IsOpen && list.SelectedIndex == 0);
-        completion.Close();
-      },
-      () => Expect("closing it leaves the keyboard in the text box", !completion.IsOpen && editor.Focused),
+      }),
+      (null, null, () => InjectType('A')),
+      ("a completion list leaves the keyboard in the text box", () => completion.IsOpen && editor.Focused && editor.Text.EndsWith('A'),
+        () => InjectClick(list.PointToScreen(new(20, 12)))),
+      ("a click picks an entry of it", () => completion.IsOpen && list.SelectedIndex == 0, completion.Close),
+      ("closing it leaves the keyboard in the text box", () => !completion.IsOpen && editor.Focused, null),
     ];
 
     var step = 0;
+    var waited = 0;
     var clock = new Timer { Interval = 150 };
     clock.Tick += (_, _) => {
       if (step < steps.Length) {
+        var (what, held, then) = steps[step];
+        var current = step;
         try {
-          steps[step++]();
+          var holds = held?.Invoke() ?? true;
+          if (!holds && ++waited < _Patience)
+            return; // a loaded machine delivers late
+
+          waited = 0;
+          ++step;
+          if (what is not null)
+            Expect(what, holds);
+
+          then?.Invoke();
         } catch (Exception e) {
+          step = current + 1;
           Expect($"step {step} threw {e.GetType().Name}: {e.Message}", false);
         }
 
