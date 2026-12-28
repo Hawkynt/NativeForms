@@ -217,9 +217,23 @@ public class RadioButton : ButtonBase {
   /// <summary>
   /// Adopts a click the widget reported. The peers are non-automatic, so the widget has not changed
   /// its own state yet and this runs the same <see cref="OnClick"/> path as the owner-drawn button —
-  /// which checks it, unchecks the siblings and raises <see cref="Control.Click"/>.
+  /// which checks it, unchecks the siblings and raises <see cref="Control.Click"/>. A platform whose widget checks
+  /// itself all the same, or clears its neighbours, is put right afterwards: validation may have refused the click, and
+  /// one without <see cref="AutoCheck"/> checks nothing.
   /// </summary>
-  private void OnNativeCheckedChanged(object? sender, EventArgs e) => this.OnUserClick();
+  private void OnNativeCheckedChanged(object? sender, EventArgs e) {
+    this.OnUserClick();
+    this.SyncWidget();
+    if (this.Parent?.ChildrenOrNull is { } siblings)
+      for (var i = 0; i < siblings.Count; ++i)
+        (siblings[i] as RadioButton)?.SyncWidget();
+  }
+
+  /// <summary>Has the widget show <see cref="Checked"/>.</summary>
+  private void SyncWidget() {
+    if (_native is { } peer && peer.GetChecked() != this.Checked)
+      peer.SetChecked(this.Checked);
+  }
 
   /// <summary>
   /// The arrow keys inside the group (Windows Forms' <c>ProcessArrowKey</c>): moves the focus to the

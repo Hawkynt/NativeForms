@@ -172,8 +172,8 @@ public abstract partial class Control {
   /// <summary>
   /// Whether a click the user made on this control has to be dropped: the press tried to move the focus
   /// here, validation cancelled and kept the focus where it was, and the release must not act — or a
-  /// control that validates before a click (<see cref="ValidatesBeforeClick"/>) does not take the focus
-  /// on one (a macOS push button), so the click itself has to validate first, as
+  /// control that validates before a click (<see cref="ValidatesBeforeClick"/>) or a platform widget does not take the
+  /// focus on one (a macOS button), so the click itself has to validate first, as
   /// <see cref="PerformClick"/> does.
   /// </summary>
   private protected bool SuppressesUserClick() {
@@ -183,6 +183,6 @@ public abstract partial class Control {
     if (form.ConsumeCancelledClick(this))
       return true;
 
-    return this.ValidatesBeforeClick && !this.Focused && this.CausesValidation && !form.ValidateActiveControlFor(this);
+    return (this.ValidatesBeforeClick || this.IsNativeWidget) && !this.Focused && this.CausesValidation && !form.ValidateActiveControlFor(this);
   }
 }
