@@ -941,7 +941,8 @@ strategy (may differ per platform; note exceptions inline).
       `SplitterMoved`, min-size clamps (deferred until the container has a size, so a distance set
       before the form is shown survives), keyboard splitter movement; `BorderStyle`, `IsSplitterFixed`,
       `SplitterIncrement`, cancelable `SplitterMoving` (`SplitterCancelEventArgs`) and `SplitterMoved` with the
-      position (`SplitterEventArgs`), all mapped from WinForms (#454)
+      position (`SplitterEventArgs`), all mapped from WinForms (#454); a `SplitterDistance` set in code raises
+      `SplitterMoved` too (#538)
   - [x] Leftovers (#770): `SplitterRectangle` (the bar in client coordinates, empty while a panel is collapsed),
         `OnSplitterMoving`/`OnSplitterMoved` public as in WinForms; `BeginInit`/`EndInit` dropped on import (no
         `ISupportInitialize`); `ScrollBar.UpdateScrollInfo` (protected: pushes the range again and repaints),
@@ -982,8 +983,8 @@ strategy (may differ per platform; note exceptions inline).
       AutoScroll interplay) and `TableLayoutPanel` (absolute/percent/auto-size styles, spans,
       auto-placement, cell borders, in-cell Dock/Anchor for explicitly assigned children,
       `Controls.Add(control, column, row)` via `TableLayoutControlCollection`, `GrowStyle` auto-grow
-      (`AddRows`/`AddColumns` with WinForms' placement, `FixedSize` refusing a control for a full table with
-      `ArgumentException`), `CellPaint` per cell with reused `IGraphics`-based args (#454)) done;
+      (`AddRows`/`AddColumns` with WinForms' placement, `FixedSize` throwing `ArgumentException` from the layout of
+      a table too small for its controls, #538), `CellPaint` per cell with reused `IGraphics`-based args (#454)) done;
       invisible-child skip pending
   - [x] Layout engine and settings (#770): `Control.LayoutEngine` (each container reports its built-in engine; a
         subclass's own `LayoutEngine` gets the pass, `true` lays the parent out again) and `InitLayout` on every join;

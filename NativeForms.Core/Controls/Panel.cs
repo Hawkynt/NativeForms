@@ -507,7 +507,8 @@ public class Panel : OwnerDrawnControl, IScrollHost {
 
     switch (this.BorderStyle) {
       case BorderStyle.FixedSingle:
-        g.DrawRectangle(this.Theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+        // On the outermost pixels: a child docked inside a padding of 1 must not cover the frame.
+        g.DrawRectangle(this.Theme.Border, new Rectangle(0, 0, this.Width, this.Height));
         break;
       case BorderStyle.Fixed3D:
         g.DrawLine(this.Theme.Border, 0, 0, this.Width - 1, 0);

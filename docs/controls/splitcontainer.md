@@ -35,7 +35,7 @@ form.Controls.Add(split);
 | `Panel2` | `Panel` (get) | — | The right (or bottom) panel; parented by the constructor. |
 | `Panel2Collapsed` | `bool` | `false` | Hides `Panel2` and gives the whole area to `Panel1`. |
 | `Panel2MinSize` | `int` | `25` | The smallest size `Panel2` may be squeezed to. |
-| `SplitterDistance` | `int` | `50` | Pixel size of `Panel1` along the split axis. Assignments clamp to the minimum sizes against the current control size; one made before the container has a size (e.g. before the form is shown) is kept and clamped by the first sized layout. |
+| `SplitterDistance` | `int` | `50` | Pixel size of `Panel1` along the split axis. Assignments clamp to the minimum sizes against the current control size; one made before the container has a size (e.g. before the form is shown) is kept and clamped by the first sized layout. An assignment that differs raises `SplitterMoved`; a negative one throws `ArgumentOutOfRangeException`. |
 | `SplitterIncrement` | `int` | `1` | The step the bar moves by: a drag moves it in whole steps from where it started, an arrow key by the smallest whole number of steps that is at least 8 px. Less than 1 throws `ArgumentOutOfRangeException`. |
 | `SplitterWidth` | `int` | `4` | Thickness of the splitter bar; at least 1. |
 | `ActiveControl` | `Control?` | `null` | The control in the panels that has the focus, or had it last, as WinForms' `ContainerControl.ActiveControl`; assigning moves the focus there while it is inside (to the splitter for `null`), otherwise it is remembered. Focusing the split container focuses its splitter, as before. The protected `ProcessTabKey(bool)`, `UpdateDefaultButton()` and `AutoScaleFactor` and the public `CurrentAutoScaleDimensions` behave as on a [`UserControl`](usercontrol.md). Validation members stay with the form or user control around it. |
@@ -46,7 +46,7 @@ form.Controls.Add(split);
 | Event | Description |
 |---|---|
 | `SplitterMoving` | `SplitterCancelEventArgs`: raised before each step of a drag or keyboard nudge with the pointer (`MouseCursorX`/`MouseCursorY`) and where the bar's upper-left corner is about to go (`SplitX`/`SplitY`, client coordinates). `Cancel` keeps the bar where it is for that step; a changed `SplitX`/`SplitY` moves it there instead (clamped like any other move). |
-| `SplitterMoved` | `SplitterEventArgs`: raised when a move is committed — on mouse release after a drag, or on each keyboard nudge that actually moved the bar — with the pointer (`X`/`Y`; the bar's centre for a key) and the bar's upper-left corner (`SplitX`/`SplitY`). Not raised during the live drag. |
+| `SplitterMoved` | `SplitterEventArgs`: raised when a move is committed — on mouse release after a drag, on each keyboard nudge that actually moved the bar, or after `SplitterDistance` was set to another value in code (or a minimum size pushed the bar) — with the pointer (`X`/`Y`; the bar's centre for a key or code) and the bar's upper-left corner (`SplitX`/`SplitY`). Not raised during the live drag, nor when the bar moves because the container resized. |
 
 `OnSplitterMoving(SplitterCancelEventArgs)` and `OnSplitterMoved(SplitterEventArgs)` raise them and are public, as in Windows Forms.
 
@@ -75,6 +75,5 @@ Inherits the common members of [`Control`](control.md), plus the owner-drawn sur
 
 - The drag is live: the panels follow the pointer, where WinForms draws a preview bar and moves the panels on release.
 - A canceled `SplitterMoving` vetoes only that step; the drag goes on.
-- `SplitterMoved` is not raised when `SplitterDistance` is set in code.
 - The arrow keys move the bar by at least 8 px (WinForms: one `SplitterIncrement`, 1 px by default).
 - `BorderStyle`, `IsSplitterFixed`, `SplitterIncrement`, `FixedPanel` and `Panel1Collapsed`/`Panel2Collapsed` match WinForms.

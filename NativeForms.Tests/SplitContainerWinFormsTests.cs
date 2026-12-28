@@ -41,6 +41,78 @@ internal sealed class SplitContainerWinFormsTests {
   }
 
   [Test]
+  public void Setting_the_distance_in_code_raises_SplitterMoved_with_the_centre_and_corner_of_the_bar() {
+    var split = Make();
+    var moved = new List<(int X, int Y, int SplitX, int SplitY, int Distance)>();
+    var moving = 0;
+    split.SplitterMoving += (_, _) => ++moving;
+    split.SplitterMoved += (_, e) => moved.Add((e.X, e.Y, e.SplitX, e.SplitY, split.Panel1.Width));
+
+    split.SplitterDistance = 150;
+
+    Assert.That(moved, Is.EqualTo(new[] { (152, 50, 150, 0, 150) }), "raised once, after the panels moved");
+    Assert.That(moving, Is.Zero, "only a user's move asks first");
+  }
+
+  [Test]
+  public void Setting_the_same_distance_raises_nothing() {
+    var split = Make();
+    var moved = 0;
+    split.SplitterMoved += (_, _) => ++moved;
+
+    split.SplitterDistance = 100;
+
+    Assert.That(moved, Is.Zero);
+  }
+
+  [Test]
+  public void A_distance_beyond_the_limits_raises_SplitterMoved_at_the_limit() {
+    var split = Make();
+    var moved = new List<int>();
+    split.SplitterMoved += (_, e) => moved.Add(e.SplitX);
+
+    split.SplitterDistance = 5000;
+
+    Assert.That(moved, Is.EqualTo(new[] { 300 - split.SplitterWidth - split.Panel2MinSize }));
+  }
+
+  [Test]
+  public void A_minimum_size_that_pushes_the_bar_raises_SplitterMoved() {
+    var split = Make();
+    var moved = new List<int>();
+    split.SplitterMoved += (_, e) => moved.Add(e.SplitX);
+
+    split.Panel1MinSize = 80;
+    split.Panel1MinSize = 120;
+
+    Assert.That(moved, Is.EqualTo(new[] { 120 }), "the first minimum leaves the bar where it is");
+  }
+
+  [Test]
+  public void Resizing_the_container_raises_no_SplitterMoved() {
+    var split = Make();
+    var moved = 0;
+    split.SplitterMoved += (_, _) => ++moved;
+
+    split.Width = 600;
+
+    Assert.Multiple(() => {
+      Assert.That(split.SplitterDistance, Is.EqualTo(200));
+      Assert.That(moved, Is.Zero);
+    });
+  }
+
+  [Test]
+  public void A_negative_distance_throws_and_changes_nothing() {
+    var split = Make();
+
+    Assert.Multiple(() => {
+      Assert.That(() => split.SplitterDistance = -1, Throws.InstanceOf<ArgumentOutOfRangeException>());
+      Assert.That(split.SplitterDistance, Is.EqualTo(100));
+    });
+  }
+
+  [Test]
   public void SplitterMoving_is_raised_with_the_proposed_position_before_each_live_step() {
     var split = Make();
     var proposals = new List<(int X, int Distance)>();
@@ -196,7 +268,7 @@ internal sealed class SplitContainerWinFormsTests {
 
     var g = canvas.RaisePaint();
 
-    Assert.That(g.Operations.Exists(o => o.StartsWith("rect ", StringComparison.Ordinal) && o.EndsWith(" 0,0,299,99", StringComparison.Ordinal)), Is.True);
+    Assert.That(g.Operations.Exists(o => o.StartsWith("rect ", StringComparison.Ordinal) && o.EndsWith(" 0,0,300,100", StringComparison.Ordinal)), Is.True);
   }
 
   [Test]

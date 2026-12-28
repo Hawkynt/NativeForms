@@ -72,16 +72,66 @@ internal sealed class TableLayoutPanelGrowTests {
   }
 
   [Test]
-  public void FixedSize_throws_when_a_control_is_added_to_a_full_table_and_adds_nothing() {
+  public void FixedSize_throws_from_the_layout_a_control_too_many_causes() {
     var table = Grid(2, 1, TableLayoutPanelGrowStyle.FixedSize);
     table.Controls.AddRange(Child(), Child());
     var extra = Child();
 
     Assert.Multiple(() => {
       Assert.That(() => table.Controls.Add(extra), Throws.ArgumentException);
-      Assert.That(table.Controls, Has.Count.EqualTo(2));
-      Assert.That(extra.Parent, Is.Null);
+      Assert.That(extra.Parent, Is.SameAs(table), "the layout refuses, not the collection, as in WinForms");
+      Assert.That(() => table.PerformLayout(), Throws.ArgumentException, "every pass refuses while the grid is too small");
     });
+
+    table.RowCount = 2;
+    Assert.That(extra.Bounds, Is.EqualTo(new Rectangle(0, 50, 100, 50)), "a bigger grid takes it");
+  }
+
+  [Test]
+  public void FixedSize_lets_designer_code_add_the_controls_before_it_sets_the_counts() {
+    var table = new TableLayoutPanel { Bounds = new(0, 0, 200, 100), GrowStyle = TableLayoutPanelGrowStyle.FixedSize };
+
+    table.SuspendLayout();
+    table.Controls.Add(Child(), 0, 0);
+    table.Controls.Add(Child(), 1, 0);
+    table.Controls.Add(Child(), 1, 1);
+    table.ColumnCount = 2;
+    table.RowCount = 2;
+    table.ResumeLayout();
+
+    Assert.That(table.Controls[2].Bounds, Is.EqualTo(new Rectangle(100, 50, 100, 50)));
+  }
+
+  [Test]
+  public void FixedSize_throws_on_resume_when_the_counts_never_came() {
+    var table = Grid(2, 1, TableLayoutPanelGrowStyle.FixedSize);
+    table.SuspendLayout();
+    table.Controls.AddRange(Child(), Child(), Child());
+
+    Assert.That(() => table.ResumeLayout(), Throws.ArgumentException);
+  }
+
+  [Test]
+  public void FixedSize_throws_for_a_cell_or_span_outside_the_grid() {
+    var pinned = Grid(2, 2, TableLayoutPanelGrowStyle.FixedSize);
+    var spanning = Grid(2, 2, TableLayoutPanelGrowStyle.FixedSize);
+    var wide = Child();
+    spanning.SetColumnSpan(wide, 2);
+
+    Assert.Multiple(() => {
+      Assert.That(() => pinned.Controls.Add(Child(), 2, 0), Throws.ArgumentException);
+      Assert.That(() => spanning.Controls.Add(wide, 1, 0), Throws.ArgumentException);
+    });
+  }
+
+  [Test]
+  public void FixedSize_does_not_count_hidden_controls() {
+    var table = Grid(2, 1, TableLayoutPanelGrowStyle.FixedSize);
+    var hidden = Child();
+    hidden.Visible = false;
+    table.Controls.AddRange(Child(), Child());
+
+    Assert.That(() => table.Controls.Add(hidden), Throws.Nothing);
   }
 
   [Test]
@@ -104,18 +154,11 @@ internal sealed class TableLayoutPanelGrowTests {
   }
 
   [Test]
-  public void Switching_to_FixedSize_drops_the_added_rows_from_the_layout() {
+  public void Switching_a_grown_table_to_FixedSize_throws() {
     var table = Grid(2, 1);
     table.Controls.AddRange(Child(), Child(), Child());
-    var third = table.Controls[2];
-    var before = third.Bounds;
 
-    table.GrowStyle = TableLayoutPanelGrowStyle.FixedSize;
-
-    Assert.Multiple(() => {
-      Assert.That(table.Controls[0].Bounds, Is.EqualTo(new Rectangle(0, 0, 100, 100)), "one row again");
-      Assert.That(third.Bounds, Is.EqualTo(before), "a child no cell holds keeps its bounds");
-    });
+    Assert.That(() => table.GrowStyle = TableLayoutPanelGrowStyle.FixedSize, Throws.ArgumentException);
   }
 
   [Test]
