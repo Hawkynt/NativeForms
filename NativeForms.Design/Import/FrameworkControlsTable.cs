@@ -310,6 +310,11 @@ internal static class FrameworkControlsTable {
     return false;
   }
 
+  /// <summary>Whether application code can create a type as it did the original.</summary>
+  internal static bool CanCreate(INamedTypeSymbol type)
+    => type.Name != "DiagramElementEventArgs" && Find(TypeName(type)) is { } target
+      && (target.IsAbstract || target.InstanceConstructors.Any(static c => c.DeclaredAccessibility == Accessibility.Public));
+
   private static string Key(ISymbol member) => $"{member.ContainingType.OriginalDefinition.ToDisplayString()}.{member.Name}";
 
   private static INamedTypeSymbol? Find(string type) => Toolkit.Value.GetTypeByMetadataName(type.IndexOf('<') is var i and > 0 ? type[..i] + "`1" : type);

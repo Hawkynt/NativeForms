@@ -82,8 +82,7 @@ internal static class FrameworkControlsUsage {
 
     if (!type.IsAbstract) {
       code.AppendLine("  static void Create() {");
-      // A list the control does not own is of no use to it.
-      foreach (var constructor in type.InstanceConstructors.Where(static c => c.DeclaredAccessibility == Accessibility.Public && c.Parameters is not ([{ Name: "owner" }] or [{ Name: "element" }, ..])))
+      foreach (var constructor in type.InstanceConstructors.Where(static c => c.DeclaredAccessibility == Accessibility.Public))
         for (var count = constructor.Parameters.Count(static p => !p.IsOptional && !p.IsParams); count <= constructor.Parameters.Length; ++count)
           code.AppendLine($"    var c{n++} = new {name}({string.Join(", ", constructor.Parameters.Take(count).Select(Argument))});");
       var settable = type.GetMembers().OfType<IPropertySymbol>().Where(static p => p is { DeclaredAccessibility: Accessibility.Public, SetMethod.DeclaredAccessibility: Accessibility.Public }).ToArray();

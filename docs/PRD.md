@@ -2797,7 +2797,10 @@ strategy (may differ per platform; note exceptions inline).
         hit-test registration over the GDI+ `Graphics` of `Hawkynt.NativeForms.WinForms`. Given such a renderer, when the
         form is converted, then it compiles, draws into the plot and its points or nodes can be clicked
   - [x] Settings of the original's built-in renderers without a counterpart (`NeckWidth`, `BullishColor`, …): the
-        assignment goes and is reported, a read gets the original's default
+        assignment goes and is reported, a read gets the original's default (#1126)
+  - [x] Parts of a control an application creates itself (`new DiagramNodeCollection(diagram)`, …): the toolkit only
+        creates them with the control. Given such code, when it is converted, then it is reported, compiles, and throws
+        `NotSupportedException` where it runs
   - [x] `ToImage` and `SaveAsImage` of all three come from `Hawkynt.NativeForms.WinForms` for every owner-drawn control
         (`OwnerDrawnControl.DrawTo` on an off-screen image, `Image.Save`), so neither control's package needs the other
   - [x] References: the charting packages only where a chart is used, the diagram packages only where a diagram is;

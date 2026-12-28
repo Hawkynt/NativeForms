@@ -327,6 +327,13 @@ internal sealed class FrameworkControlsRewriter(SemanticModel model, MigrationRe
     if (model.GetTypeInfo(node).Type is not INamedTypeSymbol type || !IsOriginal(type))
       return visited;
 
+    if (!FrameworkControlsTable.CanCreate(type)) {
+      this.Report(node, type.ToDisplayString(), "The toolkit creates these itself, as part of a control. Throws until it is replaced: use the control's own, or a List<T>.", MigrationOutcome.NeedsAttention);
+      // As a statement of its own nothing takes the value.
+      var target = node.Parent is ExpressionStatementSyntax ? "_ = " : "";
+      return ParseExpression($"{target}(true ? throw new global::System.NotSupportedException(\"{type.Name}\") : default({this.Name(type, node)}))").WithTriviaFrom(node);
+    }
+
     // The third argument of a point names it on the axis; the toolkit's third is what its label says.
     if (type.Name == "ChartPoint" && visited.ArgumentList is { Arguments: { Count: 3 } arguments } list) {
       var label = Enumerable.Range(0, 3).FirstOrDefault(i => arguments[i].NameColon?.Name.Identifier.ValueText == "label", 2);

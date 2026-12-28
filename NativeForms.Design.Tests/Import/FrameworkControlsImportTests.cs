@@ -178,7 +178,7 @@ internal sealed class FrameworkControlsImportTests : ImportFixture {
 
     WinFormsConversionTests.Compile(result.Files);
     var guarded = result.Files.Where(static f => f.Value.Contains("WINFORMS_ORIGINAL", StringComparison.Ordinal)).Select(static f => f.Key);
-    var open = Open(result.Report).Where(static i => !i.Detail.StartsWith("A case went", StringComparison.Ordinal));
+    var open = Open(result.Report).Where(static i => !i.Detail.StartsWith("A case went", StringComparison.Ordinal) && !i.Detail.StartsWith("The toolkit creates these itself", StringComparison.Ordinal));
     Assert.Multiple(() => {
       Assert.That(guarded, Is.Empty, string.Join("\n", result.Files.Where(static f => f.Value.Contains("WINFORMS_ORIGINAL", StringComparison.Ordinal)).Select(static f => f.Value)));
       Assert.That(open, Is.Empty, string.Join("\n", open));
@@ -456,6 +456,40 @@ internal sealed class FrameworkControlsImportTests : ImportFixture {
       Assert.That(code, Does.Contain("using Kind = global::Hawkynt.NativeForms.Charting.ChartType;").And.Contain("""<see cref="Chart.AddSeries(string)"/>"""));
       Assert.That(code, Does.Contain("if (chart.TitleFont == default)").And.Contain("chart.XAxis.TitleFont = chart.YAxis.TitleFont;"));
       Assert.That(code, Does.Contain("DockStyle.Fill,\n").And.Contain("// the title").And.Contain("// a comment"));
+    });
+  }
+
+  [Test]
+  public void Given_APartOfAControlTheApplicationCreates_When_Converted_Then_ItIsReportedAndCompiles() {
+    var result = Convert(("Tool.cs", """
+      using System.Drawing;
+      using System.Windows.Forms.Charting;
+      using System.Windows.Forms.Charting.Diagrams;
+      namespace Store {
+        class Tool {
+          private readonly DiagramNodeCollection _spare = new DiagramNodeCollection(null);
+          private ChartPointCollection _points;
+          int Count(DiagramControl diagram, AdvancedChart chart) {
+            var edges = new DiagramEdgeCollection(diagram);
+            edges.Add(new DiagramEdge("a", "b"));
+            _points = new(chart);
+            new ChartSeriesCollection(chart);
+            Told(new DiagramElementEventArgs(edges, new RectangleF()));
+            var bars = new OHLCDataCollection(chart);
+            return edges.Count + _spare.Count + bars.Count;
+          }
+          static void Told(DiagramElementEventArgs e) { }
+        }
+      }
+      """));
+    WinFormsConversionTests.Compile(result.Files);
+    var code = result.Files["Tool.cs"];
+    Assert.Multiple(() => {
+      Assert.That(Open(result.Report).Select(static i => (i.Line, i.Item[(i.Item.LastIndexOf('.') + 1)..])).Order(), Is.EqualTo(new[] {
+        (6, "DiagramNodeCollection"), (9, "DiagramEdgeCollection"), (11, "ChartPointCollection"), (12, "ChartSeriesCollection"), (13, "DiagramElementEventArgs"),
+      }), string.Join("\n", Open(result.Report)));
+      Assert.That(Open(result.Report).Select(static i => i.Original), Does.Contain("new DiagramEdgeCollection(diagram)"));
+      Assert.That(code, Does.Contain("throw new global::System.NotSupportedException(\"DiagramEdgeCollection\")").And.Contain("new OHLCDataCollection(chart)"), code);
     });
   }
 
