@@ -92,8 +92,10 @@ public sealed class ChartShapes {
   /// Adds the vertices of a smooth curve through <paramref name="points"/>. The tangents are limited so the
   /// curve never leaves the range of the two points it joins: a density does not dip below zero.
   /// </summary>
-  public void CurveVertices(ReadOnlySpan<Point> points) {
-    if (points.Length < 3) {
+  /// <param name="points">The points the curve passes.</param>
+  /// <param name="level">Whether the curve is level at every point, an S between any two: the line of a rank.</param>
+  public void CurveVertices(ReadOnlySpan<Point> points, bool level = false) {
+    if (points.Length < (level ? 2 : 3)) {
       foreach (var point in points)
         this.Vertex(point);
       return;
@@ -105,6 +107,11 @@ public sealed class ChartShapes {
       var steps = Math.Clamp((Math.Abs(p2.X - p1.X) + Math.Abs(p2.Y - p1.Y)) / 6, 1, 24);
       for (var k = 1; k <= steps; ++k) {
         var t = k / (double)steps;
+        if (level) {
+          this.Vertex(new((int)Math.Round(p1.X + (p2.X - p1.X) * t), (int)Math.Round(p1.Y + (p2.Y - p1.Y) * t * t * (3 - 2 * t))));
+          continue;
+        }
+
         this.Vertex(new(Between(p0.X, p1.X, p2.X, p3.X, t), Between(p0.Y, p1.Y, p2.Y, p3.Y, t)));
       }
     }
@@ -197,8 +204,14 @@ public sealed class ChartShapes {
     }
   }
 
-  /// <summary>Adds a place that answers hit tests but draws nothing until its point is hovered or selected.</summary>
-  public void Hit(int series, int point, Rectangle box) => this.Add(new() { Kind = Kind.Hit, Series = series, Point = point, Box = box });
+  /// <summary>
+  /// Adds a place that answers hit tests but draws nothing until its point is hovered or selected; then a
+  /// ring shows around <paramref name="mark"/>, or around the middle of <paramref name="box"/>.
+  /// </summary>
+  public void Hit(int series, int point, Rectangle box, Point? mark = null) {
+    var at = mark ?? new(box.X + box.Width / 2, box.Y + box.Height / 2);
+    this.Add(new() { Kind = Kind.Hit, Series = series, Point = point, Box = box, Start = at.X, Count = at.Y, Width = Math.Clamp(Math.Min(box.Width, box.Height) / 2, 3, 6) });
+  }
 
   /// <summary>Adds a text; texts are drawn over every shape, cut with an ellipsis where they do not fit.</summary>
   public void Text(string text, Font font, Color color, Rectangle box, ContentAlignment alignment = ContentAlignment.MiddleCenter) {
@@ -276,12 +289,15 @@ public sealed class ChartShapes {
         case Kind.Line:
           graphics.DrawPolyline(stroke, _vertices.AsSpan(shape.Start, shape.Count), width, shape.Dash);
           break;
-        default:
-          if (hovered && shape.Point >= 0)
-            graphics.DrawEllipse(owner!.EffectiveColor, shape.Box, 2);
-          if (selected)
-            graphics.DrawEllipse(selection, shape.Box, 2);
+        default: {
+          if (!selected && !(shape.Point >= 0 && owner is not null && chart.IsHovered(owner, shape.Point)))
+            break;
+
+          var ring = new Rectangle(shape.Start - shape.Width, shape.Count - shape.Width, shape.Width * 2, shape.Width * 2);
+          graphics.FillEllipse(owner!.EffectiveColor, ring);
+          graphics.DrawEllipse(selected ? selection : chart.BackColor, ring, 2);
           break;
+        }
       }
     }
 

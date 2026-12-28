@@ -135,6 +135,32 @@ public abstract class ShapeRenderer : ChartRenderer {
     return ((series - (context.Series.Count - 1) / 2.0) * width, width);
   }
 
+  /// <summary>Adds the vertices of a band between two edges with as many points each, smoothed or straight; the caller ends the polygon.</summary>
+  protected static void Ribbon(ChartShapes shapes, Span<Point> upper, Span<Point> lower, bool smooth, bool level = false) {
+    ArgumentNullException.ThrowIfNull(shapes);
+    lower.Reverse();
+    if (smooth) {
+      shapes.CurveVertices(upper, level);
+      shapes.CurveVertices(lower, level);
+      return;
+    }
+
+    foreach (var point in upper)
+      shapes.Vertex(point);
+    foreach (var point in lower)
+      shapes.Vertex(point);
+  }
+
+  /// <summary>The distance to the nearer neighbour of each point along the category axis, halved: how far a point's hit area reaches.</summary>
+  protected static int Reach(ReadOnlySpan<Point> points, int index) {
+    var reach = int.MaxValue;
+    if (index > 0)
+      reach = Math.Abs(points[index].X - points[index - 1].X);
+    if (index < points.Length - 1)
+      reach = Math.Min(reach, Math.Abs(points[index + 1].X - points[index].X));
+    return reach == int.MaxValue ? 6 : Math.Max(3, (reach + 1) / 2);
+  }
+
   /// <summary>A rectangle from a value range and a place across it, whichever way the categories run.</summary>
   protected static Rectangle Box(ChartRenderContext context, int from, int to, double across, double thickness) {
     ArgumentNullException.ThrowIfNull(context);

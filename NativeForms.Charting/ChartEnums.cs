@@ -91,6 +91,21 @@ public enum ChartType {
 
   /// <summary>A small line chart per series in a grid, all on the same scales.</summary>
   SmallMultiples,
+
+  /// <summary>Smooth bands stacked around a middle line, the width of a band its value: how a whole and its parts move over time.</summary>
+  StreamGraph,
+
+  /// <summary>A bare line per series without axes, a dot at its end, for a table cell or a line of text.</summary>
+  Sparkline,
+
+  /// <summary>The band between a low and a high value per point, with a line at an optional middle (<c>YValues</c>: low, high, middle).</summary>
+  RangeArea,
+
+  /// <summary>A smooth band per series at its rank over time, rank 1 on top; an optional second value sets the band's width.</summary>
+  BumpArea,
+
+  /// <summary>A stripe across the plot at each X value, the stronger the higher the value.</summary>
+  Barcode,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

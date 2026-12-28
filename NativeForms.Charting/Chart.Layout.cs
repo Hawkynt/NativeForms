@@ -618,6 +618,8 @@ public partial class Chart {
           bottom = Math.Max(bottom, tallest + tick + gap + title);
           if (layout.Count > 0 && !showSecondary)
             right = Math.Max(right, layout.LabelBounds[layout.Count - 1].Width / 2 + gap);
+          if (layout.Count > 0 && !y.Layout.Shown && !context.IsCategorical)
+            left = Math.Max(left, layout.LabelBounds[0].Width / 2);
           break;
         case AxisEdge.Top:
           top = Math.Max(top, tallest + tick + gap + title);

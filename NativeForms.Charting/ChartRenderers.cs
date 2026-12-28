@@ -72,6 +72,11 @@ public static class ChartRenderers {
     ChartType.Nightingale => PolarAreaRenderer.Nightingale,
     ChartType.RangePlot => RangePlotRenderer.RangePlot,
     ChartType.SmallMultiples => SmallMultiplesRenderer.SmallMultiples,
+    ChartType.StreamGraph => StreamGraphRenderer.StreamGraph,
+    ChartType.Sparkline => SparklineRenderer.Sparkline,
+    ChartType.RangeArea => RangeAreaRenderer.RangeArea,
+    ChartType.BumpArea => BumpAreaRenderer.BumpArea,
+    ChartType.Barcode => BarcodeRenderer.Barcode,
     _ => null,
   };
 }

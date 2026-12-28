@@ -11,6 +11,9 @@ internal static class ChartSamples {
       ChartType.DivergingStackedBar, ChartType.Lollipop, ChartType.DotPlot, ChartType.Dumbbell, ChartType.Bullet,
       ChartType.Radar, ChartType.PolarArea, ChartType.Nightingale, ChartType.RangePlot, ChartType.SmallMultiples,
     ]),
+    ("Trend", [
+      ChartType.StreamGraph, ChartType.Sparkline, ChartType.RangeArea, ChartType.BumpArea, ChartType.Barcode,
+    ]),
   ];
 
   /// <summary>A chart of <paramref name="type"/> with sample data.</summary>
@@ -76,6 +79,48 @@ internal static class ChartSamples {
         for (var site = 0; site < 6; ++site)
           Values(chart, $"Site {(char)('A' + site)}", Wave(12, 40 + site * 6, 6 + site * 2, site));
         break;
+
+      case ChartType.StreamGraph:
+        chart.Title = "Listening hours by genre";
+        for (var genre = 0; genre < 5; ++genre) {
+          var stream = Values(chart, ((string[])["Rock", "Pop", "Jazz", "Classical", "Podcasts"])[genre], Wave(24, 20 + genre % 3 * 8, 14, genre * 2));
+          for (var i = 0; i < stream.Points.Count; ++i)
+            stream.Points[i].Y = Math.Max(1, stream.Points[i].Y);
+        }
+
+        break;
+      case ChartType.Sparkline:
+        chart.Title = "Last 30 days";
+        chart.ShowDataLabels = true;
+        Values(chart, "CPU", Wave(30, 50, 22, 1));
+        Values(chart, "Memory", Wave(30, 60, 8, 4));
+        Values(chart, "Disk", Wave(30, 30, 16, 7));
+        break;
+      case ChartType.RangeArea: {
+        chart.Title = "Forecast with its range";
+        chart.ShowLegend = false;
+        var forecast = chart.Series.Add("Forecast");
+        var middles = Wave(14, 60, 12, 3);
+        for (var i = 0; i < middles.Length; ++i)
+          forecast.Points.AddXY(i + 1, Math.Round(middles[i] - 3 - i * 0.9, 1), Math.Round(middles[i] + 3 + i * 0.9, 1), middles[i]);
+        break;
+      }
+      case ChartType.BumpArea:
+        chart.Title = "Club ranking by season";
+        double[][] clubs = [[1, 2, 2, 1, 1, 3], [2, 1, 3, 3, 2, 1], [3, 4, 1, 2, 4, 2], [4, 3, 4, 4, 3, 4]];
+        for (var club = 0; club < clubs.Length; ++club)
+          Labelled(chart, $"Club {club + 1}", ["2019", "2020", "2021", "2022", "2023", "2024"], clubs[club]);
+        break;
+      case ChartType.Barcode: {
+        chart.Title = "Mean temperature by year";
+        chart.ShowLegend = false;
+        var years = chart.Series.Add("Temperature");
+        years.LineWidth = 4;
+        var temperatures = Wave(60, 9, 0.6, 5);
+        for (var i = 0; i < temperatures.Length; ++i)
+          years.Points.AddXY(1965d + i, Math.Round(temperatures[i] + i * 0.03, 2));
+        break;
+      }
     }
 
     return chart;

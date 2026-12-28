@@ -91,6 +91,12 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `PolarArea`, `Nightingale` | Slices of equal angle: the radius or the area follows the value. | |
 | `RangePlot` | A capped line per point with a dot at an optional middle. | low, high, middle |
 | `SmallMultiples` | A panel with a line per series, all on one scale, headed by the series' name. | |
+| **Trend** | | |
+| `StreamGraph` | Smooth bands stacked around a middle line; the band's width is the value, so the value axis is hidden. | |
+| `Sparkline` | A bare line per series, each in its own row and scale, with a dot (and on request the value) at its end. | |
+| `RangeArea` | The band between two values, with a line at an optional middle. | low, high, middle |
+| `BumpArea` | A band per series at its rank, rank 1 on top. | rank, optional width |
+| `Barcode` | A stripe at each X value, the stronger the higher the value; a row per series. | |
 
 A renderer of your own derives from `ShapeRenderer`: override `LayoutShapes` and add rectangles, ellipses,
 polygons, lines and texts to the `ChartShapes` it is given, each with the index of its series and point.

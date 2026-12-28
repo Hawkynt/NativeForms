@@ -2550,7 +2550,7 @@ strategy (may differ per platform; note exceptions inline).
       zero-allocation repaint (`ChartTypeTests`, `PaintAllocationTests`, gallery page "Chart types")
   - [x] Comparison: `DivergingStackedBar`, `Lollipop`, `DotPlot`, `Dumbbell`, `Bullet`, `Radar`,
         `PolarArea`, `Nightingale`, `RangePlot`, `SmallMultiples` (`ComparisonChartTests`)
-  - [ ] Trend: stream graph, sparkline, range area, bump area, barcode
+  - [x] Trend: `StreamGraph`, `Sparkline`, `RangeArea`, `BumpArea`, `Barcode` (`TrendChartTests`)
   - [ ] Part-to-whole: semi-circle and nested donut, treemaps, sunburst, waffle, icicle, mosaic, Marimekko, parliament, unit
   - [ ] Distribution: histograms, box plot, violin, density, beeswarm, strip, jitter, ridgeline, horizon, cumulative, population pyramid, one-dimensional heatmap
   - [ ] Correlation: categorical and connected scatter, heatmap, correlogram, scatter matrix, hexbin, contour, quadrant, matrix
