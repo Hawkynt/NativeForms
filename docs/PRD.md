@@ -4560,10 +4560,23 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] GDI+'s `Image.Save` and `ImageFormat` in the compatibility package (#768, `ImageEncoder`): Core's encoder, the
       counterpart of `ImageDecoder`, writes PNG (RGB or RGBA), a 32-bit BMP whose `BITMAPV4HEADER` bit fields keep the
       alpha, and an icon of one PNG entry, each read back by the decoder; the Designer's `PngWriter` uses it.
-      `Save(file)` writes PNG, as GDI+ writes a bitmap made in memory; `Save(file or stream, format)` PNG, JPEG, BMP or
-      an icon (`MemoryBmp` as PNG) and refuses a format without an encoder by name; `Icon.Save(stream)` an icon file;
-      `RawFormat` is `MemoryBmp`. `ImageFormat` carries GDI+'s GUIDs and names (`WinFormsImageSaveTests`,
-      `WinFormsDrawingConversionTests`).
+      `Save(file)` writes the format the image was loaded from, PNG for a bitmap made in memory, as GDI+ does;
+      `Save(file or stream, format)` PNG, JPEG, BMP, GIF, TIFF or an icon (`MemoryBmp` as PNG); a format without an
+      encoder is refused for a stream and becomes a PNG in a file, as in GDI+; `Icon.Save(stream)` an icon file.
+      `ImageFormat` carries GDI+'s GUIDs and names (`WinFormsImageSaveTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+'s encoders, frames and property items in the compatibility package (#768, `ImageCodecInfo`, `Encoder`,
+      `EncoderParameters`, `FrameDimension`, `PropertyItem`, `ImageFile`): `Save(file or stream, encoder, settings)`
+      honours the settings GDI+'s encoders honour (JPEG `Quality`, the lossless `Transformation` of a loaded JPEG and its
+      tables; TIFF `Compression` none, LZW, PackBits, CCITT 3 and 4, `ColorDepth` 1, 4, 8, 24, 32 and `SaveAsCmyk`;
+      `SaveFlag` with `SaveAdd` for the pages of a TIFF and the frames of a GIF) and ignores what they ignore;
+      `GetEncoderParameterList` lists them. A loaded image tells its `RawFormat`, `Flags`, pixel format, palette, frames
+      (`FrameDimensionsList`, `GetFrameCount`, `SelectActiveFrame`, whose frame is the one read and drawn) and the
+      property items of its Exif, TIFF, GIF and PNG data, which `Save` writes back where the format keeps them; TIFF files
+      are read. Checked against files GDI+ 10.0.26100 wrote on Windows Server 2025 (`Fixtures/GdiPlus/codecs.txt`):
+      JPEG, GIF, TIFF and BMP byte for byte, a PNG in everything but its compressed data. Other than GDI+: a 32-bit
+      BMP keeps its alpha, 48 and 64-bit pixels are saved with 8 bits a channel, CMYK is the plain complement
+      without a colour profile, every resolution is 96 DPI, and a loaded JPEG's chroma is spread out by the toolkit's
+      decoder (`WinFormsCodecTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+'s `BufferedGraphics` in the compatibility package (#768): `BufferedGraphicsManager.Current.Allocate(graphics,
       rectangle)` gives an off-screen bitmap of the rectangle's size whose `Graphics` draws in the target's
       coordinates; `Render()` and `Render(graphics)` draw it at the rectangle, and disposing releases it.
@@ -4748,7 +4761,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       took a `Graphics` (`WinFormsDrawingConversionTests`).
 - [x] JPEG saving (#768, `ImageEncoder.EncodeJpeg`): baseline sequential JPEG (ITU-T T.81) in a JFIF 1.01 file at
       96 DPI, YCbCr with the chroma halved both ways (4:2:0) as GDI+ writes it, the Annex K quantization tables scaled
-      by quality as the IJG library scales them (GDI+'s default 75), the Annex K Huffman tables, the alpha dropped;
+      by quality as the IJG library scales them (GDI+'s default 90), the Annex K Huffman tables, the alpha dropped,
+      computed as that library computes it, so a file is GDI+'s own byte for byte;
       read back close to the original by the decoder and by libjpeg, closer at a higher quality. `Image.Save(…,
       ImageFormat.Jpeg)` uses it (`ImageEncoderJpegTests`, `WinFormsImageSaveTests`).
 - [x] GDI+'s path points and types in the compatibility package (#768, `PathPointType`, `PathData`, GDI+'s values): a

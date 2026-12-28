@@ -85,7 +85,7 @@ public static class Bitmaps {
   public static IBitmapSurface Create(IImage original, int width, int height) {
     ArgumentNullException.ThrowIfNull(original);
     var bitmap = Create(width, height);
-    bitmap.Graphics.DrawImage(original, new Rectangle(0, 0, width, height), ImageScaling.Smooth);
+    bitmap.Graphics.DrawImage(Graphics.Frame(original), new Rectangle(0, 0, width, height), ImageScaling.Smooth);
     return bitmap;
   }
 

@@ -20,11 +20,11 @@ public static class ImageEditCompat {
       ArgumentNullException.ThrowIfNull(image);
       var (width, height) = ((int)rotateFlipType & 1) != 0 ? (image.Height, image.Width) : (image.Width, image.Height);
       if (ImageStore.Of(image) is not { } store)
-        return BackendRegistry.Resolve().CreateImage(width, height, Turn(Pixels(image), image.Width, image.Height, rotateFlipType));
+        return ImageFile.CarryItems(image, BackendRegistry.Resolve().CreateImage(width, height, Turn(Pixels(image), image.Width, image.Height, rotateFlipType)));
 
       var turned = new ImageStore(store.Format, store.Palette?.Copy(), store.Indices is { } indices ? Turn(indices, image.Width, image.Height, rotateFlipType) : null);
       var pixels = turned.Indices is { } own ? turned.Colors(own) : Turn(Pixels(image), image.Width, image.Height, rotateFlipType);
-      return ImageStore.Keep(BackendRegistry.Resolve().CreateImage(width, height, pixels), turned);
+      return ImageFile.CarryItems(image, ImageStore.Keep(BackendRegistry.Resolve().CreateImage(width, height, pixels), turned));
     }
 
     /// <summary>The image with the colour of its bottom-left pixel made transparent, as GDI+'s <c>Bitmap.MakeTransparent()</c> leaves it.</summary>
@@ -101,7 +101,7 @@ public static class ImageEditCompat {
   }
 
   /// <summary>The cells turned clockwise by quarters, then mirrored left to right, as the bits of <paramref name="type"/> say.</summary>
-  private static T[] Turn<T>(T[] source, int width, int height, Drawing.RotateFlipType type) {
+  internal static T[] Turn<T>(T[] source, int width, int height, Drawing.RotateFlipType type) {
     var turns = (int)type & 3;
     var flip = ((int)type & 4) != 0;
     var across = turns is 1 or 3 ? height : width;
@@ -134,6 +134,9 @@ public static class ImageEditCompat {
     var pixels = new int[image.Width * image.Height];
     if (image is IBitmapSurface surface)
       surface.CopyPixels(pixels);
+    else if (image is AnimatedImage { IsAnimated: true } animated)
+      // The frame GDI+ has active: the one selected, or the first.
+      return [.. animated.Decoded.Frames[Math.Max(0, ImageFile.Of(image)?.Selected ?? 0)].Argb];
     else if (!image.TryCopyPixels(pixels))
       throw new InvalidOperationException("The image gives no pixels to edit.");
     return pixels;

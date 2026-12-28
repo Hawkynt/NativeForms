@@ -5,6 +5,10 @@ VisualStyles/VisualStyleElement.cs converts the element catalogue of dotnet/winf
 its class names and part and state numbers.
 Parts of ControlPaint.cs (disabled-image matrix, designer adornments, ContrastControlDark) convert ControlPaint
 of the same repository (src/System.Windows.Forms/System/Windows/Forms/Rendering/ControlPaint.cs).
+The types in Effects, Palettes and Codecs that carry GDI+'s names (the effects and their parameters, ColorPalette,
+Encoder, EncoderParameter, EncoderParameters, ImageCodecInfo, FrameDimension, PropertyItem and their enumerations)
+convert System.Drawing.Common of the same repository (src/System.Drawing.Common/src/System/Drawing/Imaging): their
+members, values, GUIDs and argument checks.
 
 The MIT License (MIT)
 

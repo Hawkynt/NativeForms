@@ -1015,6 +1015,90 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_EncodersFramesAndPropertyItems_Then_TheyConvertBuildAndWriteTheFile() {
+    const string exporting = """
+      using System.Drawing;
+      using System.Drawing.Imaging;
+      using System.IO;
+      using System.Linq;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        static ImageCodecInfo GetEncoder(string mime) {
+          foreach (ImageCodecInfo codec in ImageCodecInfo.GetImageEncoders())
+            if (codec.MimeType == mime)
+              return codec;
+          return null;
+        }
+        public byte[] Photo(Image image, long quality) {
+          using (var stream = new MemoryStream()) {
+            var settings = new EncoderParameters(1);
+            settings.Param[0] = new EncoderParameter(System.Drawing.Imaging.Encoder.Quality, quality);
+            image.Save(stream, GetEncoder("image/jpeg"), settings);
+            return stream.ToArray();
+          }
+        }
+        public byte[] Pages(Image[] pages) {
+          using (var stream = new MemoryStream()) {
+            var tiff = ImageCodecInfo.GetImageEncoders().First(c => c.FormatID == ImageFormat.Tiff.Guid);
+            var settings = new EncoderParameters(2);
+            settings.Param[0] = new EncoderParameter(Encoder.SaveFlag, (long)EncoderValue.MultiFrame);
+            settings.Param[1] = new EncoderParameter(Encoder.Compression, (long)EncoderValue.CompressionLZW);
+            Image first = pages[0];
+            first.Save(stream, tiff, settings);
+            settings.Param[0] = new EncoderParameter(Encoder.SaveFlag, (long)EncoderValue.FrameDimensionPage);
+            for (int i = 1; i < pages.Length; i++)
+              first.SaveAdd(pages[i], settings);
+            settings.Param[0] = new EncoderParameter(Encoder.SaveFlag, (long)EncoderValue.Flush);
+            first.SaveAdd(settings);
+            return stream.ToArray();
+          }
+        }
+        public int LastWidth(byte[] file) {
+          using (Image image = Image.FromStream(new MemoryStream(file))) {
+            var dimension = new FrameDimension(image.FrameDimensionsList[0]);
+            int count = image.GetFrameCount(dimension);
+            image.SelectActiveFrame(FrameDimension.Page, count - 1);
+            return image.Width * 100 + count;
+          }
+        }
+        public int Orientation(Image image) {
+          const int id = 0x112;
+          if ((image.Flags & (int)ImageFlags.ReadOnly) != 0 && image.PropertyIdList.Contains(id)) {
+            PropertyItem item = image.GetPropertyItem(id);
+            item.Value[0] = 1;
+            image.SetPropertyItem(item);
+            image.RemovePropertyItem(id);
+          }
+          return image.PropertyItems.Length;
+        }
+      }
+      """;
+    var result = Convert(exporting, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    try {
+      IImage small = new LoopImage(1, 1, [System.Drawing.Color.Red.ToArgb()]);
+      IImage wide = new LoopImage(3, 1, [-1, -1, -1]);
+      var photo = (byte[])form.GetType().GetMethod("Photo")!.Invoke(form, [small, 40L])!;
+      var pages = (byte[])form.GetType().GetMethod("Pages")!.Invoke(form, [new[] { small, wide }])!;
+
+      Assert.Multiple(() => {
+        Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+        Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+          string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+        Assert.That(photo[..2], Is.EqualTo(new byte[] { 0xFF, 0xD8 }));
+        Assert.That(form.GetType().GetMethod("LastWidth")!.Invoke(form, [pages]), Is.EqualTo(302));
+        Assert.That(form.GetType().GetMethod("Orientation")!.Invoke(form, [small]), Is.Zero);
+      });
+    } finally {
+      BackendRegistry.Clear();
+    }
+  }
+
+  [Test]
   public void Given_TheGdiPlusTable_Then_EveryShimEnumHasGdiPlusValues() {
     var package = typeof(Hawkynt.NativeForms.WinForms.Drawing.Bitmaps).Assembly;
     var compared = 0;

@@ -1197,11 +1197,13 @@ public sealed partial class Graphics : IDisposable {
   // ---- images -------------------------------------------------------------------------------------
 
   /// <summary>
-  /// What the surface can paint of an image: the frame an <see cref="AnimatedImage"/> shows now, as the running
+  /// What the surface can paint of an image: the frame <c>SelectActiveFrame</c> chose or the one an <see cref="AnimatedImage"/> shows now, as the running
   /// backend's bitmap (kept by the image). Every picture a converted project reads from its resources is one.
   /// </summary>
-  private static IImage Frame(IImage image)
-    => image is AnimatedImage animated && FontCompat.Backend() is { } backend ? animated.FrameImage(backend, animated.FrameIndex) : image;
+  internal static IImage Frame(IImage image)
+    => image is AnimatedImage animated && FontCompat.Backend() is { } backend
+      ? animated.FrameImage(backend, animated.HeldFrame < 0 && ImageFile.Of(image) is { Selected: >= 0 and var selected } ? selected : animated.FrameIndex)
+      : image;
 
   /// <summary>Draws the image scaled into the rectangle.</summary>
   /// <remarks>Under a rotation or shear the surface draws it through the world transform.</remarks>

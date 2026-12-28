@@ -2,12 +2,38 @@ namespace Hawkynt.NativeForms.Drawing;
 
 /// <summary>One frame of a decoded image: its row-major 32-bit ARGB pixels (0xAARRGGBB, straight alpha)
 /// and how long the frame is shown before the next. A static image is a single frame with delay 0.</summary>
-public sealed class ImageFrame(int[] argb, int delayMilliseconds) {
+public sealed class ImageFrame {
+  private readonly int[]? _argb;
+  private readonly Func<int[]>? _load;
+
+  /// <summary>A frame of the decoded image's size.</summary>
+  public ImageFrame(int[] argb, int delayMilliseconds) {
+    _argb = argb;
+    this.DelayMilliseconds = delayMilliseconds;
+  }
+
+  /// <summary>
+  /// A page of its own size, such as one of a scanned document's: <paramref name="load"/> gives its pixels each time
+  /// they are read, so the pages of a long document need not all be in memory.
+  /// </summary>
+  public ImageFrame(int width, int height, Func<int[]> load) {
+    ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
+    ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
+    ArgumentNullException.ThrowIfNull(load);
+    (this.Width, this.Height, _load) = (width, height, load);
+  }
+
+  /// <summary>The page's own width, or 0 for that of the decoded image.</summary>
+  public int Width { get; }
+
+  /// <summary>The page's own height, or 0 for that of the decoded image.</summary>
+  public int Height { get; }
+
   /// <summary>The frame's row-major ARGB pixels.</summary>
-  public int[] Argb { get; } = argb;
+  public int[] Argb => _argb ?? _load!();
 
   /// <summary>How long the frame is shown, in milliseconds; 0 for a static image.</summary>
-  public int DelayMilliseconds { get; } = delayMilliseconds;
+  public int DelayMilliseconds { get; }
 }
 
 /// <summary>

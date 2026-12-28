@@ -57,7 +57,7 @@ public static class ImageEffectsCompat {
         return image;
       }
 
-      return Run(image, effect, ref area) is { } pixels ? BackendRegistry.Resolve().CreateImage(image.Width, image.Height, pixels) : image;
+      return Run(image, effect, ref area) is { } pixels ? ImageFile.CarryItems(image, BackendRegistry.Resolve().CreateImage(image.Width, image.Height, pixels)) : image;
     }
   }
 

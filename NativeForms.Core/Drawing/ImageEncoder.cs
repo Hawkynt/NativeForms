@@ -113,7 +113,7 @@ public static partial class ImageEncoder {
       throw new ArgumentException($"{width}×{height} needs {(long)width * height} pixels.", nameof(argb));
   }
 
-  private static void Chunk(Stream png, ReadOnlySpan<byte> type, ReadOnlySpan<byte> data) {
+  internal static void Chunk(Stream png, ReadOnlySpan<byte> type, ReadOnlySpan<byte> data) {
     Span<byte> word = stackalloc byte[4];
     BinaryPrimitives.WriteInt32BigEndian(word, data.Length);
     png.Write(word);

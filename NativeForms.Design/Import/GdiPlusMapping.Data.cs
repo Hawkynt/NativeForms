@@ -655,7 +655,46 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Imaging.ImageFormat", "Hawkynt.NativeForms.WinForms.Drawing.ImageFormat", "images") {
-      Note = "GDI+'s GUIDs and names; Save encodes PNG, baseline JPEG (quality 75), BMP (32-bit, alpha kept) and icons in-house, and refuses the formats without an encoder (GIF, TIFF, the metafiles).",
+      Note = "GDI+'s GUIDs and names; Save encodes PNG, baseline JPEG, BMP, GIF, TIFF and icons in-house, a JPEG, GIF or TIFF as GDI+ writes it; a format without an encoder is refused for a stream and written as PNG to a file, as in GDI+.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.Encoder", "Hawkynt.NativeForms.WinForms.Drawing.Encoder", "images") {
+      Note = "GDI+'s GUIDs; quality and lossless turn (JPEG), compression, colour depth, CMYK and pages (TIFF) and frames (GIF) are honoured, and what an encoder of GDI+ ignores is ignored.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.EncoderParameter", "Hawkynt.NativeForms.WinForms.Drawing.EncoderParameter", "images") {
+      Note = "Keeps its values in managed memory, so Dispose releases nothing.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.EncoderParameters", "Hawkynt.NativeForms.WinForms.Drawing.EncoderParameters", "images") {
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.EncoderParameterValueType", "Hawkynt.NativeForms.WinForms.Drawing.EncoderParameterValueType", "images") {
+      Note = "GDI+'s values.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.EncoderValue", "Hawkynt.NativeForms.WinForms.Drawing.EncoderValue", "images") {
+      Note = "GDI+'s values.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.ImageCodecInfo", "Hawkynt.NativeForms.WinForms.Drawing.ImageCodecInfo", "images") {
+      Note = "GDI+'s built-in codecs with their GUIDs, names, extensions and signatures; the encoders and decoders themselves are the package's own.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.ImageCodecFlags", "Hawkynt.NativeForms.WinForms.Drawing.ImageCodecFlags", "images") {
+      Note = "GDI+'s values.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.ImageFlags", "Hawkynt.NativeForms.WinForms.Drawing.ImageFlags", "images") {
+      Note = "GDI+'s values.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.FrameDimension", "Hawkynt.NativeForms.WinForms.Drawing.FrameDimension", "images") {
+      Note = "GDI+'s GUIDs; an animated GIF has frames in time, a TIFF pages.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.PropertyItem", "Hawkynt.NativeForms.WinForms.Drawing.PropertyItem", "images") {
+      Note = "The Exif, TIFF, GIF and PNG properties of a loaded image, copied; its constructor is public.",
       AllMembers = true,
     },
     new("System.Drawing.Imaging.ImageLockMode", "Hawkynt.NativeForms.WinForms.Drawing.ImageLockMode", "images") {
@@ -887,7 +926,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Image", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone), and reads its Size, Tag and resolution (96 DPI); writes it (Save: PNG, JPEG, BMP or an icon, encoded in-house); a member IImage lacks fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone), and reads its Size, Tag and resolution (96 DPI); writes it (Save: PNG, JPEG, BMP, GIF, TIFF or an icon, encoded in-house, with an encoder's settings, and SaveAdd for further frames); reads and sets its property items; gives its frames, the selected one being drawn; a member IImage lacks fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
       Members = [
         Ok("FromFile", "images"),
@@ -908,6 +947,17 @@ public sealed partial class GdiPlusMapping {
         Ok("GetThumbnailImage", "images"),
         Ok("GetBounds", "images"),
         Ok("Save", "images"),
+        Ok("SaveAdd", "images"),
+        Ok("Flags", "images"),
+        Ok("FrameDimensionsList", "images"),
+        Ok("GetFrameCount", "images"),
+        Ok("SelectActiveFrame", "images"),
+        Ok("GetEncoderParameterList", "images"),
+        Ok("PropertyIdList", "images"),
+        Ok("PropertyItems", "images"),
+        Ok("GetPropertyItem", "images"),
+        Ok("SetPropertyItem", "images"),
+        Ok("RemovePropertyItem", "images"),
         No("FromHbitmap", "images", Win32Handles),
       ],
     },
