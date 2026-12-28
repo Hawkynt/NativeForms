@@ -26,6 +26,7 @@ internal abstract class ImportFixture {
   private static readonly string[] _toolkitIds = [
     "Hawkynt.NativeForms", "Hawkynt.NativeForms.Backends.Windows", "Hawkynt.NativeForms.Backends.Gtk", "Hawkynt.NativeForms.Backends.MacOS",
     "Hawkynt.NativeForms.WinForms", "Hawkynt.NativeForms.Charting", "Hawkynt.NativeForms.Diagrams", "Hawkynt.NativeForms.FastColoredTextBox",
+    "Hawkynt.NativeForms.Charting.WinForms", "Hawkynt.NativeForms.Diagrams.WinForms",
   ];
 
   /// <summary>

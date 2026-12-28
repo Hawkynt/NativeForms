@@ -2019,7 +2019,7 @@ describes the format.
 
 A converted project references the versions of the toolkit's packages that were packed together with the designer that converted it,
 for WinForms, WPF, WinUI, MAUI and WebForms projects alike. A release gives each package its own version before it packs them, and the
-build of `NativeForms.Design` reads those versions from the project files of the eight packages and compiles them in. An importer
+build of `NativeForms.Design` reads those versions from the project files of the ten packages and compiles them in. An importer
 therefore writes code for exactly the packages it references. A nightly build is stamped the same way, but its packages are not
 on nuget.org: they are among the files of the nightly, to be used as a local feed.
 

@@ -49,7 +49,7 @@ internal static class ImportDiagnostics {
       IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null, IReadOnlyDictionary<string, List<string>>? drawing = null, bool implicitUsings = false,
       GeneratorInputs? generated = null, IReadOnlyList<MetadataReference>? ports = null,
       CSharpParseOptions? options = null) {
-    MetadataReference[] references = [.. platform, Toolkit, Compat, ChartingReference, .. ports ?? []];
+    MetadataReference[] references = [.. platform, Toolkit, Compat, .. (ports ?? []).Contains(FrameworkControls.References[0]) ? [] : new[] { ChartingReference }, .. ports ?? []];
     // The converted projects this one references, so their types are not taken for missing ones.
     if (referenced is { Count: > 0 })
       references = [.. references, CSharpCompilation.Create(WinFormsConverter.ReferencedProjects,
@@ -206,7 +206,7 @@ internal static class ImportDiagnostics {
         return true;
     return false;
 
-    static bool IsPackage(string? assembly) => assembly is Package or CompatPackage or WinFormsMapping.ChartingPackage || WinFormsPort.Find(assembly) is not null;
+    static bool IsPackage(string? assembly) => assembly is Package or CompatPackage or WinFormsMapping.ChartingPackage or FrameworkControls.ChartingCompat or FrameworkControls.Diagrams or FrameworkControls.DiagramsCompat || WinFormsPort.Find(assembly) is not null;
 
     static bool InheritsFromPackage(INamedTypeSymbol? type) {
       for (; type is not null; type = type.BaseType)

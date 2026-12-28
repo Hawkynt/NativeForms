@@ -45,7 +45,7 @@ internal sealed class ToolkitPackagesTests : ImportFixture {
     this.Write("MainWindow.xaml", """<Window xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Store.MainWindow"><Grid /></Window>""");
   }
 
-  private static readonly string[] _winForms = [.. _ids.Where(static id => !id.EndsWith(".Diagrams", StringComparison.Ordinal))];
+  private static readonly string[] _winForms = [.. _ids.Where(static id => !id.Contains(".Diagrams", StringComparison.Ordinal) && !id.EndsWith(".Charting.WinForms", StringComparison.Ordinal))];
 
   [Test]
   public async Task The_stamped_versions_reach_a_WinForms_project() {

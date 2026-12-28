@@ -5523,7 +5523,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       project references and custom build steps, and replace packages.config with PackageReference.
       Stage a separate copy by default. In-place import makes a sibling backup before replacing files.
 - [x] Converted projects reference the toolkit packages released with the importer (#1185): the build compiles in the versions
-      `version.pl` stamped into the eight package projects, and WinForms and markup imports reference exactly those. A build
+      `version.pl` stamped into the ten package projects, and WinForms and markup imports reference exactly those. A build
       from a checkout references the last released set and reports a package that nuget.org does not have;
       `ProjectImportOptions.PackageVersion` wins over both (`ToolkitPackagesTests`).
 - [ ] A CI job checks the released set against nuget.org: every package exists, and the converted fixtures compile against it (#1185).
