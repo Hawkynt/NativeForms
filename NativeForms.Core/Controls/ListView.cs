@@ -1794,6 +1794,9 @@ public partial class ListView : OwnerDrawnControl {
     }
 
     if (e.KeyCode == Keys.Space) {
+      if (LetterSearch.IsRunning(this))
+        return; // part of the text being typed
+
       if (this.CheckBoxes) {
         this.ToggleSelectionChecks();
         e.Handled = true;
@@ -1849,6 +1852,47 @@ public partial class ListView : OwnerDrawnControl {
 
     _anchorIndex = itemIndex;
     this.FinishSelectionGesture(this.SelectOnlyCore(itemIndex));
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>Typed letters select the next item starting with them, by index whatever the view.</remarks>
+  protected override void OnKeyPress(KeyPressEventArgs e) {
+    if (_editIndex >= 0 || char.IsControl(e.KeyChar) || e.KeyChar == ' ' && !LetterSearch.IsRunning(this))
+      return;
+
+    var count = this.RowSourceCount;
+    if (count == 0)
+      return;
+
+    var text = LetterSearch.Add(this, e.KeyChar, out var next);
+    var start = _focusedIndex < 0 ? 0 : (next ? _focusedIndex + 1 : _focusedIndex) % count;
+    var target = this.FindTyped(text, start, count);
+    if (target < 0)
+      return;
+
+    e.Handled = true;
+    _focusedIndex = target;
+    _anchorIndex = target;
+    this.EnsureVisible(target);
+    this.FinishSelectionGesture(this.SelectOnlyCore(target));
+  }
+
+  /// <summary>The first item from <paramref name="start"/> on, wrapping, whose label starts with <paramref name="text"/> and that
+  /// is not in a collapsed group, or -1. In <see cref="VirtualMode"/> the application is asked, with the arguments WinForms has.</summary>
+  private int FindTyped(string text, int start, int count) {
+    if (this.VirtualMode) {
+      var args = new SearchForVirtualItemEventArgs(true, false, false, text, Point.Empty, SearchDirectionHint.Down, start);
+      this.OnSearchForVirtualItem(args);
+      return args.Index >= 0 && args.Index < this.RowSourceCount ? args.Index : -1;
+    }
+
+    for (var i = 0; i < count; ++i) {
+      var index = (start + i) % count;
+      if (Matches(this.Items[index].Text, text, prefix: true) && this.DisplayPosOf(index) >= 0)
+        return index;
+    }
+
+    return -1;
   }
 
   // --- Painting --------------------------------------------------------------------------------

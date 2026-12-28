@@ -122,7 +122,7 @@ Inherits the common members of [`Control`](control.md).
 | `ItemSelectionChanged` | Raised for every item whose selection changed, with `Item`, `ItemIndex` and `IsSelected`. |
 | `RetrieveVirtualItem` | Raised in `VirtualMode` for each row painted or queried; the handler sets `Item`. |
 | `RightToLeftLayoutChanged` | Raised after `RightToLeftLayout` changed. |
-| `SearchForVirtualItem` | Raised in `VirtualMode` by `FindItemWithText`; the handler sets `Index` to the match. |
+| `SearchForVirtualItem` | Raised in `VirtualMode` by `FindItemWithText` and by letters typed on the list; the handler sets `Index` to the match. |
 | `SelectedIndexChanged` | Raised once per gesture when the set of selected indices changes — a Shift range over ten rows is one event. |
 | `VirtualItemsSelectionRangeChanged` | Raised in `VirtualMode` when a range of rows was selected or cleared at once (Shift range, Ctrl+A, clearing). |
 
@@ -352,6 +352,12 @@ set icon: enlarged by whole factors with nearest-neighbour sampling and centred,
 **Keyboard.** Up/Down move by one row — one rank of cells in the icon views, where Left/Right move
 by one cell. Home/End jump to the first/last item, PageUp/PageDown by one visible page. Navigation
 maps through the display order, and selection changes scroll the caret into view.
+
+**Letter search.** Typed characters less than a second apart form one text, and the first item starting with it is selected, as
+in Windows Forms: `b`, `r` quickly goes to "bravo", slowly to "beta" and then "red". One character, or the same one repeated,
+goes to the next item starting with it. The search ignores case, wraps, follows the item index and passes over collapsed
+groups; a space typed after a letter is part of the text and toggles nothing. In `VirtualMode` it raises
+`SearchForVirtualItem` with `IsPrefixSearch` off, as Windows Forms does; without a handler nothing is found.
 
 **Sub-item mutation.** `SubItems` is a plain `List<string>` with no change notification — mutating
 it in place does not repaint. Setting `Text` (or any collection or selection change) does; after

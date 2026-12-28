@@ -648,6 +648,12 @@ strategy (may differ per platform; note exceptions inline).
         follow, as the native `LISTBOX` and `COMBOBOX` do and the combo box did already. `MultiExtended` selects only that
         item, `MultiSimple` and `None` move the caret, no match changes nothing, and Space toggles in `MultiSimple` instead
         (`ListBoxLetterSearchTests`)
+  - [x] Letter search in `ListView`, `TreeView` and `TreeListView` (#1130), as measured on the native controls: characters less
+        than a second apart form one text and the first item starting with it is selected, ignoring case and wrapping, the
+        current one included; one character, or the same one repeated, goes to the next item instead. No match changes
+        nothing and the text goes on. The tree searches the visible nodes (`ByKeyboard`) and leaves out spaces; the list
+        view searches by index, takes a space after the first character (Space then toggles nothing), selects only the
+        found item and asks `SearchForVirtualItem` in `VirtualMode`. Not while a label is edited (`LetterSearchTests`)
   - [x] A native GTK list with nothing selected keeps nothing selected when it gets the focus, by code, Tab or a click, and
         raises no `SelectedIndexChanged` for it; the first arrow key then selects its first row (#1130)
         (`GtkListFocusTests`)

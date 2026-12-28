@@ -69,7 +69,8 @@ on every click with `CheckOnClick`. Space toggles the check of every selected ro
 selection modes this replaces the inherited Space gesture (which would toggle selection membership).
 A toggle unchecks a checked or indeterminate item and checks an unchecked one, as in WinForms.
 All toggling funnels through `SetItemChecked`, so the `ItemCheck` veto covers mouse, keyboard and
-code alike, and the state is still unflipped while the event runs.
+code alike, and the state is still unflipped while the event runs. Typed letters search as in the
+[`ListBox`](listbox.md) and check nothing.
 
 **Item mutation.** The check states are a parallel list kept aligned by the `Items` change pipeline:
 inserts start unchecked, removals drop the state so surviving items keep theirs at their new index,

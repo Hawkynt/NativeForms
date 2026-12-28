@@ -204,6 +204,10 @@ to the parent. `+`/`−` expand/collapse, `*` expands the whole subtree, Enter t
 toggles the check when `CheckBoxes` is on (expansion otherwise). The model lives in a shared
 `TreeNavigation` helper, so [`TreeListView`](treelistview.md) navigates identically.
 
+**Letter search.** Typed characters less than a second apart form one text, and the first visible node starting with it is
+selected, from the selected node on, wrapping and ignoring case; one character, or the same one repeated, goes to the next such
+node. Spaces are left out, as in Windows Forms, so a text with one inside is not found past it.
+
 **Icons.** With an `ImageList` set, a node with a valid `ImageIndex` paints its icon (sized to the
 row height minus 4 px) between the check box and the text; `SelectedImageIndex` swaps it while the
 node is selected. A node without an image of its own falls back to the tree's `ImageIndex` (and

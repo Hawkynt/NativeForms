@@ -668,6 +668,13 @@ public class TreeListView : OwnerDrawnControl, ITreeNodeHost {
       => e.Handled = TreeNavigation.HandleKey(this, _rows, this.VisibleRowCount, this.CheckBoxes, e);
 
   /// <inheritdoc/>
+  /// <remarks>Typed letters select the next visible node starting with them.</remarks>
+  protected override void OnKeyPress(KeyPressEventArgs e) {
+    if (TreeNavigation.HandleCharacter(this, this, _rows, e.KeyChar))
+      e.Handled = true;
+  }
+
+  /// <inheritdoc/>
   protected override void OnPaint(PaintEventArgs e) {
     var g = e.Graphics;
     var theme = this.Theme;

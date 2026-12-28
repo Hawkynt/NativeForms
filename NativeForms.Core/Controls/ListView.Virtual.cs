@@ -19,7 +19,7 @@ public partial class ListView {
   }
 
   /// <summary>
-  /// Raised in <see cref="VirtualMode"/> by <see cref="FindItemWithText(string, bool, int, bool)"/>: the
+  /// Raised in <see cref="VirtualMode"/> by <see cref="FindItemWithText(string, bool, int, bool)"/> and by letters typed on the list: the
   /// handler looks the text up in its own rows and sets <see cref="SearchForVirtualItemEventArgs.Index"/>.
   /// </summary>
   public event EventHandler<SearchForVirtualItemEventArgs>? SearchForVirtualItem {
