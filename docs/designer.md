@@ -2254,7 +2254,15 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   none. `ButtonClick` is split when the handler only tells the buttons apart, as an `if (e.Button == b)` chain
   or a `switch` on `Buttons.IndexOf(e.Button)` or on the button's `Text` or `Tag`. Each branch then becomes the
   `Click` handler of its button. Otherwise each button gets an adapter, which calls the original handler
-  with the button as `e.ClickedItem`.
+  with the button as `e.ClickedItem`. Without `TextAlign = Right` a button with an image and text shows the text under the image
+  (`TextImageRelation = ImageAboveText`), and `ButtonSize` gives every button but the separators that size.
+  `Buttons` becomes the strip's `Items`, `ImageSize` its `ImageScalingSize`, a button's `Rectangle` its `Bounds`
+  and `Parent` the strip; `ToolBarButtonClickEventArgs` are the item-clicked arguments, and an `OnButtonClick`
+  override becomes one of `OnItemClicked`. In code `Style` reads the item's kind back and switches a button
+  between `PushButton` and `ToggleButton`; `Appearance`, `TextAlign` and `ButtonSize` come from the
+  compatibility package, with the `ToolBarAppearance`, `ToolBarTextAlign` and `ToolBarButtonStyle` enums (#762).
+  The bar's `BorderStyle` and an `OnButtonDropDown` override stay under `#if WINFORMS_ORIGINAL` with a report
+  entry.
 - **`StatusBar` and `StatusBarPanel`** become a `StatusStrip` docked at the bottom with
   `ToolStripStatusLabel`s. `AutoSize = Spring` sets `Spring`. The default sunken border and `Raised` become a
   border on all sides. With `ShowPanels = false` (the default) the bar's `Text`, in the designer and in code,

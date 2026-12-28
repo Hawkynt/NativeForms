@@ -210,7 +210,22 @@ internal static partial class WinFormsLegacy {
                 this.Record(statement, $"{field}.{member}", member == "ButtonClick" ? "Each button raises Click." : "Each drop-down button raises DropDownOpening.");
               return [];
             case "Buttons.Add" or "Buttons.AddRange":
-              return this.ButtonsAdded(statement, model);
+              var added = this.ButtonsAdded(statement, model).ToList();
+              // The text goes under the image unless the bar says Right: a button with both shows them stacked.
+              if (Member(model.Value(field, "TextAlign")) != "Right")
+                foreach (var button in model.ChildrenOf(field).Where(b => model.FieldTypes.GetValueOrDefault(b) != "ToolStripSeparator"
+                           && (model.Value(b, "ImageIndex") ?? model.Value(b, "ImageKey")) is not null && model.Value(b, "Text") is not null))
+                  added.Add($"this.{button}.TextImageRelation = {Forms}TextImageRelation.ImageAboveText;");
+              return added;
+            case "Appearance" or "TextAlign":
+              this.Record(statement, $"{field}.{member}", member == "Appearance"
+                ? "Left out: the strip draws its buttons flat, in the theme."
+                : "Each button with an image and text shows the text under the image unless TextAlign is Right.");
+              return [];
+            case "ButtonSize" when value is not null:
+              this.Record(statement, $"{field}.ButtonSize", "Each button but the separators gets that size.");
+              return model.ChildrenOf(field).Where(b => model.FieldTypes.GetValueOrDefault(b) != "ToolStripSeparator" && Member(model.Value(b, "Style")) != "Separator")
+                .SelectMany(b => new[] { $"this.{b}.AutoSize = false;", $"this.{b}.Size = {value};" });
           }
           return null;
         case Kind.ToolBarButton:

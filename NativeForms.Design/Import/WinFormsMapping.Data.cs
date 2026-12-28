@@ -1484,19 +1484,21 @@ public sealed partial class WinFormsMapping {
     Map("ToolBar", "Control", "ToolStrip") with {
       Note = "Docked at the top unless it sets Dock, as a ToolBar is.",
       Properties = [
-        Drop("Appearance", "Every NativeForms tool strip draws its buttons flat, in the theme, which is what Flat asks for; the designer does not write the raised default."),
+        Compat("Appearance", "Kept for code that reads it; every NativeForms tool strip draws its buttons flat, in the theme, which is what Flat asks for. In InitializeComponent it is left out."),
         Drop("AutoSize", "A NativeForms tool strip is as tall as its items."),
         Drop("Divider", "NativeForms draws no line above a tool strip, which is what Divider = false asks for; the designer does not write the default."),
-        Drop("TextAlign", "Tool strip items put their text beside the image, which is what Right asks for; the designer does not write Underneath, the default (ToolStripItem.TextImageRelation, #552)."),
+        Compat("TextAlign", "Each button's TextImageRelation: Underneath, the default, puts the text under the image, Right beside it. In InitializeComponent a button with an image and text gets ImageAboveText unless the bar says Right."),
         Drop("Wrappable", "Items that do not fit go to the overflow button; with Wrappable = false WinForms cuts them off."),
         Unsupported("BorderStyle", WinFormsFallback.ConditionalCode, "NativeForms tool strips have no border."),
-        Unsupported("ButtonSize", WinFormsFallback.ConditionalCode, "Tool strip items size themselves to their image and text."),
+        Compat("ButtonSize", "Every button but the separators gets that fixed size (AutoSize off); in InitializeComponent each button's Size is set."),
+        Rename("Buttons", "Items", "The buttons are the strip's items."),
+        Translate("ImageSize", new() { Get = "{target}.ImageScalingSize" }, "The size the strip draws the button images at."),
         Restructure("DropDownArrows", "A drop-down button becomes a ToolStripSplitButton with an arrow of its own, or without arrows a ToolStripDropDownButton that opens on a click."),
         Restructure("ImageList", "Each button gets the list as its ToolStripItem.ImageList."),
         Restructure("ShowToolTips", "Without it the buttons' ToolTipText is left out, as WinForms shows none."),
       ],
       Events = [
-        Unsupported("AutoSizeChanged", WinFormsFallback.ConditionalCode, "A tool strip sizes itself; it raises no AutoSizeChanged."),
+        ..Same("AutoSizeChanged"),
         Restructure("ButtonClick", "Each button gets a Click handler of its own: its branch of the if or switch on e.Button, or an adapter that calls the original handler with the button as e.ClickedItem."),
         Restructure("ButtonDropDown", "Each drop-down button's DropDownOpening calls the handler with the button as e.ClickedItem."),
       ],
@@ -1514,7 +1516,12 @@ public sealed partial class WinFormsMapping {
           Set = "{target}.CheckState = {value} ? global::Hawkynt.NativeForms.CheckState.Indeterminate : {target}.CheckState == global::Hawkynt.NativeForms.CheckState.Indeterminate ? global::Hawkynt.NativeForms.CheckState.Unchecked : {target}.CheckState;",
           Get = "({target}.CheckState == global::Hawkynt.NativeForms.CheckState.Indeterminate)",
         }, "Shown as the mixed check state."),
-        Restructure("Style", "Picks the item type; ToggleButton sets CheckOnClick."),
+        Translate("Style", new() {
+          Set = $"if ((object){{target}} is global::Hawkynt.NativeForms.ToolStripButton) ((global::Hawkynt.NativeForms.ToolStripButton)(object){{target}}).CheckOnClick = {{value}} == {BarStyle}.ToggleButton;",
+          Get = $"((object){{target}} is global::Hawkynt.NativeForms.ToolStripSeparator ? {BarStyle}.Separator : (object){{target}} is global::Hawkynt.NativeForms.ToolStripDropDownItem ? {BarStyle}.DropDownButton : ((object){{target}} as global::Hawkynt.NativeForms.ToolStripButton)?.CheckOnClick == true ? {BarStyle}.ToggleButton : {BarStyle}.PushButton)",
+        }, "In InitializeComponent it picks the item type, ToggleButton with CheckOnClick; in code it reads the item's kind back and switches a button between PushButton and ToggleButton, as the item type cannot change."),
+        Translate("Rectangle", new() { Get = "{target}.Bounds" }, "The button's bounds on the strip."),
+        Translate("Parent", new() { Get = "({target}.Owner as global::Hawkynt.NativeForms.ToolStrip)" }, "The tool strip the item is on."),
         Restructure("DropDownMenu", "The drop-down item's DropDown."),
         Drop("Name", "NativeForms tool strip items have no Name; the field identifies the item."),
       ],
@@ -1871,6 +1878,9 @@ public sealed partial class WinFormsMapping {
   private static IEnumerable<WinFormsEnumMap> CreateEnums() => [
     EnumMap("AccessibleRole", "AccessibleRole", "Default", "None", "TitleBar", "MenuBar", "ScrollBar", "Grip", "Sound", "Cursor", "Caret", "Alert", "Window", "Client", "MenuPopup", "MenuItem", "ToolTip", "Application", "Document", "Pane", "Chart", "Dialog", "Border", "Grouping", "Separator", "ToolBar", "StatusBar", "Table", "ColumnHeader", "RowHeader", "Column", "Row", "Cell", "Link", "HelpBalloon", "Character", "List", "ListItem", "Outline=Tree", "OutlineItem=TreeItem", "PageTab", "PropertyPage", "Indicator", "Graphic", "StaticText", "Text", "PushButton", "CheckButton", "RadioButton", "ComboBox", "DropList=ComboBox", "ProgressBar", "Dial", "HotkeyField", "Slider", "SpinButton", "Diagram", "Animation", "Equation", "ButtonDropDown=PushButton", "ButtonMenu=PushButton", "ButtonDropDownGrid=PushButton", "WhiteSpace", "PageTabList", "Clock", "SplitButton=PushButton", "IpAddress", "OutlineButton"),
     EnumMap("AccessibleEvents", "AccessibleEvent", "SystemSound", "SystemAlert", "SystemForeground", "SystemMenuStart", "SystemMenuEnd", "SystemMenuPopupStart", "SystemMenuPopupEnd", "SystemCaptureStart", "SystemCaptureEnd", "SystemMoveSizeStart", "SystemMoveSizeEnd", "SystemContextHelpStart", "SystemContextHelpEnd", "SystemDragDropStart", "SystemDragDropEnd", "SystemDialogStart", "SystemDialogEnd", "SystemScrollingStart", "SystemScrollingEnd", "SystemSwitchStart", "SystemSwitchEnd", "SystemMinimizeStart", "SystemMinimizeEnd", "Create", "Destroy", "Show", "Hide", "Reorder", "Focus", "Selection", "SelectionAdd", "SelectionRemove", "SelectionWithin", "StateChange", "LocationChange", "NameChange", "DescriptionChange", "ValueChange", "ParentChange", "HelpChange", "DefaultActionChange", "AcceleratorChange"),
+    EnumMap("ToolBarAppearance", "WinForms.ToolBarAppearance", "Normal", "Flat"),
+    EnumMap("ToolBarTextAlign", "WinForms.ToolBarTextAlign", "Underneath", "Right"),
+    EnumMap("ToolBarButtonStyle", "WinForms.ToolBarButtonStyle", "PushButton", "ToggleButton", "Separator", "DropDownButton"),
     EnumMap("StatusBarPanelAutoSize", "WinForms.StatusBarPanelAutoSize", "None", "Spring", "Contents"),
     EnumMap("StatusBarPanelStyle", "WinForms.StatusBarPanelStyle", "Text", "OwnerDraw"),
     EnumMap("StatusBarPanelBorderStyle", "WinForms.StatusBarPanelBorderStyle", "None", "Raised", "Sunken"),
@@ -2101,6 +2111,7 @@ public sealed partial class WinFormsMapping {
   private const string StatusSize = "global::Hawkynt.NativeForms.WinForms.StatusBarPanelAutoSize";
   private const string StatusStyle = "global::Hawkynt.NativeForms.WinForms.StatusBarPanelStyle";
   private const string StatusBorder = "global::Hawkynt.NativeForms.WinForms.StatusBarPanelBorderStyle";
+  private const string BarStyle = "global::Hawkynt.NativeForms.WinForms.ToolBarButtonStyle";
 
   private static WinFormsEnumMap EnumMap(string source, string target, params string[] members)
     => new(source.Contains('.', StringComparison.Ordinal) ? source : Forms + source,

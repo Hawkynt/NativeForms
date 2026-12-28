@@ -32,10 +32,13 @@ internal static partial class WinFormsLegacy {
     [(Kind.ContextMenu, "OnCollapse")] = ("OnClosed", Forms + "ToolStripDropDownClosedEventArgs", null),
     [(Kind.MainMenu, "OnCollapse")] = ("OnMenuDeactivate", null, null),
     [(Kind.StatusBar, "OnPanelClick")] = ("OnItemClicked", null, null),
+    [(Kind.ToolBar, "OnButtonClick")] = ("OnItemClicked", null, null),
   };
 
-  /// <summary>The StatusBarPanel enums the compatibility package keeps, which the translated AutoSize, BorderStyle and Style read as.</summary>
-  private static readonly HashSet<string> CompatEnums = new(StringComparer.Ordinal) { "StatusBarPanelAutoSize", "StatusBarPanelBorderStyle", "StatusBarPanelStyle" };
+  /// <summary>The status bar's and tool bar's enums the compatibility package keeps, which translated members read as.</summary>
+  private static readonly HashSet<string> CompatEnums = new(StringComparer.Ordinal) {
+    "StatusBarPanelAutoSize", "StatusBarPanelBorderStyle", "StatusBarPanelStyle", "ToolBarAppearance", "ToolBarTextAlign", "ToolBarButtonStyle",
+  };
 
   /// <summary>Rewrites one file: types, members, values and, in <c>InitializeComponent</c>, whole statements.</summary>
   private sealed partial class Rewriter(Project project, SyntaxTree tree) : CSharpSyntaxRewriter {

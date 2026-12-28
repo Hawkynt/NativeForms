@@ -132,8 +132,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     // The item collections of the removed menus, tool bar and status bar are the tool strip items they become (#762).
     if (relative is "Menu.MenuItemCollection" or "ToolBar.ToolBarButtonCollection" or "StatusBar.StatusBarPanelCollection")
       return Toolkit + ".ToolStripItemCollection";
-    // And a status bar panel's click is a tool strip item's (#762).
-    if (relative == "StatusBarPanelClickEventArgs")
+    // And a status bar panel's or a tool bar button's click is a tool strip item's (#762).
+    if (relative is "StatusBarPanelClickEventArgs" or "ToolBarButtonClickEventArgs")
       return Toolkit + ".ToolStripItemClickedEventArgs";
     if (relative == "StatusBarDrawItemEventArgs")
       return Toolkit + ".StatusStripDrawItemEventArgs";
