@@ -21,7 +21,7 @@ namespace Hawkynt.NativeForms.WinForms.Drawing;
 /// (as a path with holes once something is cut out) and popped again by <see cref="Dispose"/>,
 /// <see cref="ResetClip"/> and <see cref="Restore"/>.</para>
 /// </remarks>
-public sealed class Graphics : IDisposable {
+public sealed partial class Graphics : IDisposable {
   private readonly IGraphics _surface;
   private Affine _transform = Affine.Identity;
   private RectangleF? _clip;

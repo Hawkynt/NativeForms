@@ -3482,6 +3482,8 @@ public abstract partial class Control : IWin32Window {
     if (_peer is null)
       return; // a handler re-entered and tore the peer down already
 
+    NativeWindow.Forget(_peer.NativeHandle);
+
     _peer.GotFocus -= this.OnPeerGotFocus;
     _peer.LostFocus -= this.OnPeerLostFocus;
     _peer.ContextMenuRequested -= this.OnPeerContextMenuRequested;

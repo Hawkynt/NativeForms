@@ -268,6 +268,9 @@ public sealed partial class WinFormsMapping {
         ..Same("AllowMerge", "AutoClose", "DropShadowEnabled"),
         Enum("DefaultDropDownDirection"),
         Enum("RightToLeft"),
+        ..Same("AutoSize", "BackColor", "ForeColor", "MinimumSize"),
+        Convert("Font", WinFormsConversion.Font),
+        Enum("RenderMode"),
       ],
       Events = [
         ..Same("Closed", "Closing", "Opened", "Opening"),
@@ -1255,7 +1258,7 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map("ContextMenuStrip", "ToolStripDropDownMenu", "ContextMenuStrip") with {
-      Note = "NativeForms' ContextMenuStrip is a component, not a control: the ToolStripDropDown members carry over, the control ones do not.",
+      Note = "NativeForms' ContextMenuStrip is a component, not a control: the ToolStripDropDown members carry over, the ones it inherits from a control do not beyond its colours, font, size and renderer.",
     },
     Map("ToolStripButton", "ToolStripItem", "ToolStripButton") with {
       Properties = [

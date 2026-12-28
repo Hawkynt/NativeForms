@@ -37,6 +37,16 @@ public sealed class ToolTip : Component {
   private double _opacity = 1;
   private bool _fading;
 
+  /// <summary>Creates a tool tip component.</summary>
+  public ToolTip() { }
+
+  /// <summary>Creates a tool tip component that <paramref name="container"/> disposes along with itself.</summary>
+  /// <param name="container">The owner, such as a form's <c>components</c>.</param>
+  public ToolTip(IContainer container) : this() {
+    ArgumentNullException.ThrowIfNull(container);
+    container.Add(this);
+  }
+
   private readonly Dictionary<Control, string> _texts = [];
   private Timer? _timer;
   private IPopupPeer? _popup;

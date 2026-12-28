@@ -305,8 +305,28 @@ internal sealed class MenuDropDown {
 
     level.Slots = null;
     var size = this.ComputeSize(level.Items, level);
-    return new(Math.Max(size.Width, _MinSearchableWidth * (level.Searchable ? 1 : 0)), size.Height);
+    size = new(Math.Max(size.Width, _MinSearchableWidth * (level.Searchable ? 1 : 0)), size.Height);
+    return level.DropDown?.SizeFor(size) ?? size;
   }
+
+  /// <summary>The size <paramref name="dropDown"/> has while it is open here, else the size it would open with.</summary>
+  internal Size SizeOf(ToolStripDropDown dropDown) {
+    foreach (var level in _levels)
+      if (ReferenceEquals(level.DropDown, dropDown))
+        return level.Size;
+
+    return this.CreateLevel(dropDown.Items, dropDown, null, searchable: false).Size;
+  }
+
+  /// <summary>Repaints <paramref name="dropDown"/>'s level, if it is open here.</summary>
+  internal void Repaint(ToolStripDropDown dropDown) {
+    foreach (var level in _levels)
+      if (ReferenceEquals(level.DropDown, dropDown))
+        level.Popup.InvalidateAll();
+  }
+
+  /// <summary>The theme a level is painted and measured with: the desktop's, as its drop-down restyles it.</summary>
+  private ITheme ThemeOf(Level? level) => level?.DropDown?.ThemeOn(_theme) ?? _theme;
 
   /// <summary>Wide enough for a search field to be worth typing into, however short the items are.</summary>
   private const int _MinSearchableWidth = 160;
@@ -403,7 +423,7 @@ internal sealed class MenuDropDown {
   }
 
   private Size ComputeSize(IReadOnlyList<ToolStripItem> items, Level? level) {
-    var font = _theme.DefaultFont;
+    var font = this.ThemeOf(level).DefaultFont;
     var maxText = 0;
     var maxShortcut = 0;
     var height = 2 + (level is null ? 0 : this.SearchHeight(level));
@@ -959,7 +979,7 @@ internal sealed class MenuDropDown {
 
   /// <summary>Paints one level: background, rows (mark/icon, text, shortcut, arrow), border.</summary>
   private void PaintLevel(Level level, IGraphics g) {
-    var theme = _theme;
+    var theme = this.ThemeOf(level);
     var size = level.Size;
     g.FillRectangle(theme.ControlBackground, new(0, 0, size.Width, size.Height));
 

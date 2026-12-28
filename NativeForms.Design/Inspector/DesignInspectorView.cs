@@ -54,7 +54,7 @@ public sealed class DesignInspectorView : TabControl {
   public PropertyGrid Properties { get; }
 
   /// <summary>The grid of the Events tab.</summary>
-  public PropertyGrid Events { get; }
+  public new PropertyGrid Events { get; }
 
   /// <summary>The Anchor &amp; Dock tab's editor, made when the tab is first shown.</summary>
   internal DesignAnchorDock? AnchorDock { get; private set; }

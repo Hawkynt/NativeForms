@@ -37,6 +37,8 @@ public abstract partial class Control : IDisposable {
     GC.SuppressFinalize(this);
     if (this.IsDisposed)
       this.RaiseEvent(_disposedEvent, EventArgs.Empty);
+
+    this.DisposeHandlerList();
   }
 
   /// <summary>

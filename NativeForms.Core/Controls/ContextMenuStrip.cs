@@ -19,6 +19,16 @@ namespace Hawkynt.NativeForms;
 /// </remarks>
 [DesignerCategory("Menus and navigation")]
 public class ContextMenuStrip : ToolStripDropDownMenu {
+  /// <summary>Creates an empty menu.</summary>
+  public ContextMenuStrip() { }
+
+  /// <summary>Creates an empty menu that <paramref name="container"/> disposes along with itself.</summary>
+  /// <param name="container">The owner, such as a form's <c>components</c>.</param>
+  public ContextMenuStrip(IContainer container) {
+    ArgumentNullException.ThrowIfNull(container);
+    container.Add(this);
+  }
+
   /// <summary>
   /// Whether the menu opens with a search field as its first row, narrowing the items below it as
   /// you type (PRD §14). Off by default, because it costs the menu its mnemonics: type-to-filter and

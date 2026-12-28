@@ -50,6 +50,12 @@ menu item's drop-down as well.
 | `ShowCheckMargin` | `bool` (default `false`) | A column of its own for the check and radio marks, so a checked item can show its icon too. |
 | `ShowImageMargin` | `bool` (default `true`) | The column for item icons (and the marks, without a check margin). With neither margin the captions start 6 px from the edge and no icons or marks are drawn. |
 | `LayoutStyle` (on `ToolStripDropDownMenu`) | `ToolStripLayoutStyle` (default `Flow`) | Kept for converted code; the menu engine stacks the rows whatever the style; an item's `Break` or `BarBreak` starts another column. |
+| `Renderer`, `RenderMode` | `ToolStripRenderer`, `ToolStripRenderMode` (default `ManagerRenderMode`) | Where the menu takes its colours from: a professional renderer's own `ColorTable`; any other leaves it in the theme. A menu a drop-down item made itself follows the strip the item is on. |
+| `BackColor`, `ForeColor`, `Font` | `Color`, `Color`, `Font` | The menu's own colours and font; empty for the renderer's or the theme's. |
+| `AutoSize` | `bool` (default `true`) | Whether the menu is as large as its items need. Off, it opens with `Size`. |
+| `Size`, `Width`, `Height`, `MinimumSize` | `Size`, `int` | The size with `AutoSize` off, else the size the items need; never below `MinimumSize`. |
+| `Enabled` | `bool` (default `true`) | Off, every item reads and paints disabled. |
+| `Name`, `Padding`, `Margin` | `string`, `Padding` | Kept for code that reads them; the rows have the theme's spacing. |
 | `Show(Control control, Point clientLocation)` | method | Opens the menu at a position given in `control`'s client space. The control must be realized — only a live widget knows its screen position; before that the call is a no-op. |
 | `Show(Control, Point, ToolStripDropDownDirection)` | method | As above, extending in the given direction from the point (`AboveLeft` puts the menu's bottom-right corner on it). |
 | `Show(Control, int x, int y)` | method | `Show(control, new Point(x, y))`. |
@@ -96,6 +102,9 @@ until it opens, and can serve any number of controls at once.
 ## Differences from System.Windows.Forms.ContextMenuStrip
 
 - It is a component, not a control, so the control members WinForms' `ToolStripDropDown` inherits from
-  `ToolStrip` (`ImageScalingSize`, `RenderMode`, `Size`, …) do not carry over; the drop-down members do.
+  `ToolStrip` (`ImageScalingSize`, `Controls`, `Parent`, …) do not carry over beyond those listed above. `IToolStrip`
+  is the type every strip shares, menus and bars, where WinForms code says `ToolStrip`.
+- A renderer gives the menu its colours only: its `OnRender…` methods are not called for a drop-down.
+- It shows items only: a control in a `ToolStripControlHost` does not appear in a menu.
 - `AutoClose` off also ignores Escape: only `Close()` closes the menu.
 - `Show(Control, …)` needs the control realized; a screen-point `Show` needs a form up, whose window the menu belongs to.

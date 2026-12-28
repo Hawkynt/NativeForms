@@ -85,10 +85,10 @@ internal sealed partial class WinFormsRewriter {
     return false;
   }
 
-  /// <summary>Whether <paramref name="toolkit"/> is or derives from the toolkit type named <paramref name="name"/>.</summary>
+  /// <summary>Whether <paramref name="toolkit"/> is or derives from the type named <paramref name="name"/>, with or without its namespace.</summary>
   private static bool Derives(INamedTypeSymbol toolkit, string name) {
     for (var t = toolkit; t is not null; t = t.BaseType)
-      if (t.Name == name)
+      if (t.Name == name || t.ToDisplayString() == name)
         return true;
     return false;
   }
@@ -119,7 +119,9 @@ internal sealed partial class WinFormsRewriter {
     if (method.Parameters is not [var parameter])
       return null;
 
-    var scope = ownerDrawn
+    var scope = Derives(method.ContainingType, Forms + ".NativeWindow")
+      ? "NativeForms gives a NativeWindow the messages of the control whose handle it has: every one of a form or native control on Win32, but only the key, character, pointer and vertical wheel messages on GTK and Cocoa and for owner-drawn controls"
+      : ownerDrawn
       ? "NativeForms gives an owner-drawn control's WndProc only its key, character, pointer and vertical wheel messages"
       : "NativeForms gives a form's or native control's WndProc every message on Win32, but only its key, character, pointer and vertical wheel messages on GTK and Cocoa";
     foreach (var reference in method.DeclaringSyntaxReferences) {

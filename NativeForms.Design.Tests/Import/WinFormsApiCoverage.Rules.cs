@@ -227,8 +227,6 @@ internal static partial class WinFormsApiCoverage {
       return Plain(note);
     if (name == Forms + "PropertyGrid.PropertyTabCollection")
       return PropertyTabs;
-    if (name == Forms + "NativeWindow")
-      return "Win32 window subclassing; a NativeForms control has no window procedure of its own to replace";
     if (GridTypeScope(name) is { } grid)
       return grid;
     if (name == "System.Drawing.Printing.MarginsConverter")
@@ -536,8 +534,12 @@ internal static partial class WinFormsApiCoverage {
       return "a subclass's own item collection; a NativeForms list box owns one observable `Items` list, which a subclass follows through its `ListChanged`";
     if (name == Forms + "ImageListStreamer" && member.Name is "Dispose")
       return "a NativeForms image list has no stream object: the designer's `ImageStream` resource becomes the list's images";
-    if (name == Forms + "PaintEventArgs" && member is IMethodSymbol { Name: "Dispose", Parameters.Length: 1 })
-      return "the disposer a derived arguments class overrides; NativeForms' PaintEventArgs is sealed and borrows its graphics, so `Dispose()` is all there is";
+    if (name == Forms + "NativeWindow" && member.Name is "CreateHandle" or "DestroyHandle")
+      return "creates a bare Win32 window from a class name and styles; a NativeForms window follows the handle of a control, which the toolkit creates and destroys";
+    if (name == Forms + "NativeWindow" && member.Name is "WmDpiChangedBeforeParent" or "WmDpiChangedAfterParent")
+      return "handles the Win32 DPI messages of a child window; NativeForms rescales a form's controls itself";
+    if (name == Forms + "NativeWindow" && member.Name is "OnThreadException")
+      return "gets the exceptions of the Win32 window procedure; NativeForms hands every one to Application.ThreadException";
     if (name is Forms + "CommonDialog" or Forms + "FileDialog" or Forms + "ColorDialog" or Forms + "FontDialog" && member.Name is "HookProc" or "OwnerWndProc")
       return "the Win32 hook procedure of a common dialog's window; a NativeForms dialog raises HelpRequest, FileOk and Apply itself";
     if (name is Forms + "FileDialog" or Forms + "ColorDialog" or Forms + "FontDialog" && member.Name is "Instance" or "Options")
