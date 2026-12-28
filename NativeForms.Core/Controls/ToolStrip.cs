@@ -239,13 +239,40 @@ public partial class ToolStrip : ToolStripBase {
     if (this.GripStyle == ToolStripGripStyle.Visible)
       length += GripThickness + (vertical ? this.GripMargin.Vertical : this.GripMargin.Horizontal);
 
-    length = Math.Max(length, ChevronWidth);
+    var border = 2 * this.BorderWidth;
+    length = Math.Max(length, ChevronWidth) + border;
     var row = Math.Max(this.ImageScalingSize.Height, this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0) + (2 * ButtonPadding) + 1;
     var thickness = !this.AutoSize ? (vertical ? this.Width : this.Height)
-        : vertical ? Math.Max(across, this.ImageScalingSize.Width + (2 * ButtonPadding) + 1)
-        : Math.Max(row, across);
+        : vertical ? Math.Max(across, this.ImageScalingSize.Width + (2 * ButtonPadding) + 1) + border
+        : Math.Max(row, across) + border;
     return new(length, thickness);
   }
+
+  /// <summary>
+  /// The border around the bar: none (the default), a line, or a two-pixel sunken edge. The items, the grip and the
+  /// overflow button keep inside it, and an auto-sized bar grows by it.
+  /// </summary>
+  public BorderStyle BorderStyle {
+    get => this.StripBorder;
+    set {
+      if (value is < BorderStyle.None or > BorderStyle.Fixed3D)
+        throw new ArgumentOutOfRangeException(nameof(value), value, "Not a BorderStyle value.");
+
+      if (value == this.BorderStyle)
+        return;
+
+      this.StripBorder = value;
+      this.OnStripLayoutChanged();
+      this.GrowToContentHeight();
+    }
+  }
+
+  /// <summary>The pixels <see cref="BorderStyle"/> takes from each side.</summary>
+  private int BorderWidth => this.StripBorder switch {
+    BorderStyle.FixedSingle => 1,
+    BorderStyle.Fixed3D => 2,
+    _ => 0,
+  };
 
   /// <summary>The Windows Forms default of 100×25.</summary>
   protected override Size DefaultSize => new(100, 25);
@@ -291,7 +318,7 @@ public partial class ToolStrip : ToolStripBase {
         return 0;
 
       var line = this.Backend?.MeasureText("Ag", this.Theme.DefaultFont).Height ?? 0;
-      return Math.Max(this.ImageScalingSize.Height, line) + (2 * ButtonPadding) + 1;
+      return Math.Max(this.ImageScalingSize.Height, line) + (2 * ButtonPadding) + 1 + (2 * this.BorderWidth);
     }
   }
 
@@ -562,19 +589,20 @@ public partial class ToolStrip : ToolStripBase {
 
   /// <summary>The area the items share: the client area less the grip and its margin.</summary>
   private Rectangle DisplayArea(bool vertical, out Rectangle grip) {
-    var area = new Rectangle(0, 0, this.Width, this.Height);
+    var border = this.BorderWidth;
+    var area = new Rectangle(border, border, Math.Max(0, this.Width - (2 * border)), Math.Max(0, this.Height - (2 * border)));
     grip = Rectangle.Empty;
     if (this.GripStyle != ToolStripGripStyle.Visible)
       return area;
 
     var margin = this.GripMargin;
     if (vertical) {
-      grip = new(margin.Left, margin.Top, Math.Max(0, area.Width - margin.Horizontal), GripThickness);
+      grip = new(area.X + margin.Left, area.Y + margin.Top, Math.Max(0, area.Width - margin.Horizontal), GripThickness);
       var used = margin.Vertical + GripThickness;
       return new(area.X, area.Y + used, area.Width, Math.Max(0, area.Height - used));
     }
 
-    grip = new(margin.Left, margin.Top, GripThickness, Math.Max(0, area.Height - margin.Vertical));
+    grip = new(area.X + margin.Left, area.Y + margin.Top, GripThickness, Math.Max(0, area.Height - margin.Vertical));
     var width = margin.Horizontal + GripThickness;
     return new(area.X + width, area.Y, Math.Max(0, area.Width - width), area.Height);
   }
@@ -679,7 +707,7 @@ public partial class ToolStrip : ToolStripBase {
     }
 
     // An item is shown when it starts inside the strip and does not run into the items of the other end.
-    var end = vertical ? this.Height : this.Width;
+    var end = vertical ? display.Bottom : display.Right;
     var leadEnd = lead;
     var trailStart = trail;
     var hasLead = false;
@@ -956,7 +984,7 @@ public partial class ToolStrip : ToolStripBase {
       return new(gauge.Width, this.RowHeight(font));
 
     if (item is ToolStripSeparator)
-      return vertical ? new(this.Width, SeparatorWidth) : new(SeparatorWidth, this.RowHeight(font));
+      return vertical ? new(Math.Max(0, this.Width - (2 * this.BorderWidth)), SeparatorWidth) : new(SeparatorWidth, this.RowHeight(font));
 
     var content = this.ContentSize(item, font);
     var padding = item.Padding;
@@ -1107,6 +1135,8 @@ public partial class ToolStrip : ToolStripBase {
     }
 
     renderer.DrawToolStripBorder(strip);
+    if (this.BorderStyle is not BorderStyle.None and var border)
+      ToolStripRenderer.PaintBorder(g, theme, strip.AffectedBounds, ToolStripStatusLabelBorderSides.All, border == BorderStyle.Fixed3D ? Border3DStyle.Sunken : Border3DStyle.Flat);
   }
 
   private ToolStripItemRenderEventArgs FillItemArgs(ToolStripItemRenderEventArgs target, IGraphics g, ToolStripItem? item, Rectangle slot) {
@@ -1538,9 +1568,29 @@ public partial class ToolStrip : ToolStripBase {
   /// <summary>Whether this bar put up the hand cursor for a link label.</summary>
   private bool _linkCursor;
 
-  /// <summary>Opens a drop-down/split button's menu below the item (beside it in a vertical strip).</summary>
+  private static readonly object _itemDropDownOpeningEvent = new();
+
+  /// <summary>
+  /// Raised when a drop-down or split button on the strip, or in its overflow, is about to open its drop-down, before
+  /// the item's own <see cref="ToolStripDropDownItem.DropDownOpening"/>: what is added to the drop-down here shows in
+  /// the same opening. On the strip itself a button without a drop-down raises it as well.
+  /// </summary>
+  public event EventHandler<ToolStripItemClickedEventArgs>? ItemDropDownOpening {
+    add => this.AddHandler(_itemDropDownOpeningEvent, value);
+    remove => this.RemoveHandler(_itemDropDownOpeningEvent, value);
+  }
+
+  /// <summary>Raises <see cref="ItemDropDownOpening"/>.</summary>
+  protected virtual void OnItemDropDownOpening(ToolStripItemClickedEventArgs e)
+    => (this.GetHandler(_itemDropDownOpeningEvent) as EventHandler<ToolStripItemClickedEventArgs>)?.Invoke(this, e);
+
+  /// <summary>Runs <see cref="OnItemDropDownOpening"/>, which a derived strip may override even when nobody listens.</summary>
+  internal void RaiseItemDropDownOpening(ToolStripDropDownItem item) => this.OnItemDropDownOpening(new(item));
+
+  /// <summary>Opens a drop-down/split button's menu below the item (beside it in a vertical strip). A button with
+  /// nothing to show runs the opening events all the same, which may add something.</summary>
   private void OpenItemDropDown(ToolStripDropDownItem item, Rectangle slot) {
-    if (this.Backend is null || !item.CanOpenDropDown)
+    if (this.Backend is null)
       return;
 
     var direction = item.DropDownDirection;

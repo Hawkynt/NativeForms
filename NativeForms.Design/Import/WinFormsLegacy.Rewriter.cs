@@ -33,6 +33,7 @@ internal static partial class WinFormsLegacy {
     [(Kind.MainMenu, "OnCollapse")] = ("OnMenuDeactivate", null, null),
     [(Kind.StatusBar, "OnPanelClick")] = ("OnItemClicked", null, null),
     [(Kind.ToolBar, "OnButtonClick")] = ("OnItemClicked", null, null),
+    [(Kind.ToolBar, "OnButtonDropDown")] = ("OnItemDropDownOpening", null, null),
   };
 
   /// <summary>The status bar's and tool bar's enums the compatibility package keeps, which translated members read as.</summary>

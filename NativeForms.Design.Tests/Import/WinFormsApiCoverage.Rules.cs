@@ -85,6 +85,7 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "StatusBarPanelClickEventArgs", "StatusBarPanel", null, "read as `ClickedItem`, the clicked label (#762)"),
     (Forms + "MenuItem", "OnSelect", null, "an override becomes one of `OnHighlighted`, its `base` call too (#762)"),
     (Forms + "ToolBar", "OnButtonClick", null, "an override becomes one of `OnItemClicked`, its `base` call too; the strip calls it for every click on an item (#762)"),
+    (Forms + "ToolBar", "OnButtonDropDown", null, "an override becomes one of `OnItemDropDownOpening`, its `base` call too; the strip calls it before a drop-down button opens (#762)"),
     (Forms + "ToolBarButtonClickEventArgs", ".ctor", null, "`new ToolStripItemClickedEventArgs(button)` (#762)"),
     (Forms + "ToolBarButtonClickEventArgs", "Button", null, "read as `ClickedItem`, the clicked item (#762)"),
     ("System.Drawing.Font", ".ctor", ".ctor(Font, FontStyle)", "`WithStyle`: a NativeForms font is immutable and derives a styled copy"),

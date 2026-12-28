@@ -1533,7 +1533,7 @@ public sealed partial class WinFormsMapping {
         Drop("Divider", "NativeForms draws no line above a tool strip, which is what Divider = false asks for; the designer does not write the default."),
         Compat("TextAlign", "Each button's TextImageRelation: Underneath, the default, puts the text under the image, Right beside it. In InitializeComponent a button with an image and text gets ImageAboveText unless the bar says Right."),
         Drop("Wrappable", "Items that do not fit go to the overflow button; with Wrappable = false WinForms cuts them off."),
-        Unsupported("BorderStyle", WinFormsFallback.ConditionalCode, "NativeForms tool strips have no border."),
+        Enum("BorderStyle"),
         Compat("ButtonSize", "Every button but the separators gets that fixed size (AutoSize off); in InitializeComponent each button's Size is set."),
         Rename("Buttons", "Items", "The buttons are the strip's items."),
         Translate("ImageSize", new() { Get = "{target}.ImageScalingSize" }, "The size the strip draws the button images at."),
