@@ -18,6 +18,9 @@ public sealed partial class WinFormsMapping {
   private const string ParentRows = "Parent rows only show after navigating to related rows, which DataGridView does not do.";
   private const string NoNavigation = "DataGridView shows one table and never navigates to related rows.";
   private const string GridColours = "Grid colours and fonts follow the theme (DataGridView cell styles, #448).";
+  private const string NoLinks = "No links to related rows are shown.";
+  private const string ColumnEvent = "The grid's ColumnWidthChanged or ColumnStateChanged for this column, with the column as sender; the column is in its grid by then.";
+  private const string NeverRaised = "DataGridView shows one table and never navigates to related rows, so nothing raises it.";
   private const string RowArgs = "e.RowIndex and e.Item stand for e.Row.";
   private const string OwnerDrawGraphics = "e.Graphics is the toolkit's IGraphics, not a GDI+ Graphics; the DrawBackground, DrawText and DrawDefault members carry over.";
   private const string DataBindingsNote = "Binding objects as in Windows Forms. Where Roslyn knows the data source's item type the importer gives each binding its compiled members (MemberPath), so nothing is looked up at run time; otherwise the names resolve through the items' [Bindable] lookup, and the importer marks the project's classes it binds [Bindable] (and partial).";
@@ -306,9 +309,19 @@ public sealed partial class WinFormsMapping {
         Enum("Alignment"),
         Restructure("MappingName", "The column reads the field of this name from each DataRow or DataRowView row."),
         Restructure("NullText", "Shown for a DBNull cell; \"(null)\" unless set, as in WinForms."),
+        Translate("DataGridTableStyle", new() { Get = "{target}.DataGridView" }, "The grid the column is in, which the table style is folded into."),
+        Drop("PropertyDescriptor", "Set by the grid at run time from MappingName; the column reads the field by name."),
       ],
       Events = [
-        ..NoChangeEvents("Grid columns raise no change events.", "AlignmentChanged", "FontChanged", "HeaderTextChanged", "MappingNameChanged", "NullTextChanged", "ReadOnlyChanged", "WidthChanged"),
+        ..NoChangeEvents("A grid column raises no event when its alignment or header text changes.", "AlignmentChanged", "HeaderTextChanged"),
+        Restructure("WidthChanged", ColumnEvent),
+        Restructure("ReadOnlyChanged", ColumnEvent),
+        ..DroppedChangeEvents("The setting is folded into the column's selectors at import, so it never changes.", "MappingNameChanged", "NullTextChanged"),
+        Drop("FontChanged", "A column style has no font of its own: the grid's font applies to every column."),
+        Drop("PropertyDescriptorChanged", "The column reads the field by MappingName and is given no property descriptor, so this never changes."),
+      ],
+      Methods = [
+        Translate("ResetHeaderText", new() { Call = "{target}.HeaderText = \"\";" }),
       ],
     },
 
@@ -1621,11 +1634,13 @@ public sealed partial class WinFormsMapping {
     Map("DataGrid", "Control", "DataGridView") with {
       Note = "One table: the table style for DataMember gives typed columns bound by name; relations, parent rows and navigation have no counterpart.",
       Properties = [
-        ..Same("ReadOnly", "RowHeaderWidth"),
+        ..Same("BackgroundColor", "ReadOnly", "RowHeaderWidth"),
+        Enum("BorderStyle"),
         SameWith("DataSource", "A DataTable shows its rows, a DataSet the table DataMember names."),
         Rename("ColumnHeadersVisible", "ShowColumnHeaders"),
         Rename("RowHeadersVisible", "ShowRowHeaders"),
         Rename("PreferredRowHeight", "RowHeight"),
+        Rename("GridLineColor", "GridColor"),
         AlternatingBackColor(),
         Restructure("AllowSorting", "Each column's SortMode is Automatic, or NotSortable when it is false."),
         Restructure("CaptionText", Caption),
@@ -1634,74 +1649,123 @@ public sealed partial class WinFormsMapping {
         Restructure("CaptionForeColor", Caption),
         Restructure("CaptionFont", Caption),
         Restructure("DataMember", "Picks the table of a DataSet DataSource, and the table style of that name."),
-        Restructure("GridLineStyle", "None hides the grid lines (ShowGridLines), Solid shows them."),
+        Compat("GridLineStyle", "ShowGridLines: None hides the grid lines, Solid shows them."),
         Restructure("PreferredColumnWidth", "The width of the columns that set none."),
-        Restructure("TableStyles", "The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; other table styles are reported."),
+        Restructure("TableStyles", "The table style for DataMember, or the only one, gives the columns and its settings apply to the grid; other table styles are reported. In code, TableStyles[i] is the grid itself."),
         Drop("AllowNavigation", "DataGridView shows one table and offers no links to related rows, which is what AllowNavigation = false asks for."),
         Drop("FlatMode", "The grid is drawn flat, in the theme."),
-        Drop("LinkColor", "No links to related rows are shown."),
+        Drop("LinkColor", NoLinks),
+        Drop("LinkHoverColor", NoLinks),
         Drop("ParentRowsBackColor", ParentRows),
         Drop("ParentRowsForeColor", ParentRows),
         Drop("ParentRowsLabelStyle", ParentRows),
         Drop("ParentRowsVisible", ParentRows),
-        Unsupported("BackgroundColor", WinFormsFallback.ConditionalCode, "The area below the rows has the theme's colour (DataGridView.BackgroundColor, #448)."),
-        Unsupported("BorderStyle", WinFormsFallback.ConditionalCode, "The grid draws the theme's border."),
-        Unsupported("GridLineColor", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("HeaderBackColor", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("HeaderFont", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("HeaderForeColor", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("SelectionBackColor", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("SelectionForeColor", WinFormsFallback.ConditionalCode, GridColours),
+        HeaderStyle("HeaderBackColor", "BackColor"),
+        HeaderStyle("HeaderForeColor", "ForeColor"),
+        HeaderStyle("HeaderFont", "Font"),
+        RowStyle("SelectionBackColor", "SelectionBackColor"),
+        RowStyle("SelectionForeColor", "SelectionForeColor"),
         Translate("CurrentRowIndex", new() { Set = "{target}.SelectedRowIndex = {value};", Get = "{target}.SelectedRowIndex" }),
+        Translate("CurrentCell", new() {
+          Set = "{target}.SelectedRowIndex = ({value}).RowNumber; {target}.CurrentColumnIndex = ({value}).ColumnNumber;",
+          Get = "new global::Hawkynt.NativeForms.WinForms.DataGridCell({target}.SelectedRowIndex, {target}.CurrentColumnIndex)",
+        }, "The selected row and the current column, as a DataGridCell of the compatibility package."),
+        Translate("VisibleRowCount", new() { Get = "{target}.DisplayedRowCount(true)" }, "The rows on screen, the last one perhaps in part."),
+        Translate("VisibleColumnCount", new() { Get = "{target}.DisplayedColumnCount(true)" }, "The columns on screen, the last one perhaps in part."),
+        Translate("FirstVisibleColumn", new() { Get = "{target}.FirstDisplayedScrollingColumnIndex" }),
       ],
       Events = [
         Rename("CurrentCellChanged", "SelectionChanged", "Raised when the selected row changes; moving to another column of the same row does not raise it."),
-        Unsupported("Navigate", WinFormsFallback.ConditionalCode, NoNavigation),
-        Unsupported("BackButtonClick", WinFormsFallback.ConditionalCode, NoNavigation),
-        Unsupported("ShowParentDetailsButtonClick", WinFormsFallback.ConditionalCode, NoNavigation),
-        Unsupported("Scroll", WinFormsFallback.ConditionalCode, "DataGridView's Scroll passes ScrollEventArgs where DataGrid's passes EventArgs; subscribe the handler to it by hand."),
-        ..Same("DataSourceChanged", "ReadOnlyChanged"),
-        ..NoChangeEvents("DataGridView raises no event when this setting changes.", "AllowNavigationChanged", "BackgroundColorChanged", "BorderStyleChanged", "CaptionVisibleChanged", "FlatModeChanged", "ParentRowsLabelStyleChanged", "ParentRowsVisibleChanged"),
+        Drop("Navigate", NeverRaised),
+        Drop("BackButtonClick", NeverRaised),
+        Drop("ShowParentDetailsButtonClick", NeverRaised),
+        Translate("Scroll", new() { Event = "Scroll" }, "DataGridView's Scroll passes ScrollEventArgs, an EventArgs, so the handler method takes it; a handler held in an EventHandler variable does not convert."),
+        ..Same("BackgroundColorChanged", "BorderStyleChanged", "DataSourceChanged", "ReadOnlyChanged"),
+        Restructure("CaptionVisibleChanged", "The caption Label's VisibleChanged."),
+        ..DroppedChangeEvents("The setting is dropped, so it never changes.", "AllowNavigationChanged", "FlatModeChanged", "ParentRowsLabelStyleChanged", "ParentRowsVisibleChanged"),
       ],
       Methods = [
         Restructure("SetDataBinding", "DataSource is the table DataMember names."),
         Restructure("TableStyles.Add", "See TableStyles."),
         Restructure("TableStyles.AddRange", "See TableStyles."),
         Translate("Select", new() { Call = "{target}.SelectedRowIndex = {0};" }),
+        Compat("BeginEdit", "Edits the cell of the column in the row."),
+        Compat("EndEdit", "Cancels the edit when it should abort, else commits it."),
+        Compat("GetCellBounds", "Also of a DataGridCell."),
+        Compat("GetCurrentCellBounds", "The bounds of the selected row's cell in the current column."),
+        Compat("HitTest", "Also at a Point."),
+        Compat("IsSelected", "Whether the row is selected."),
+        Compat("UnSelect", "Takes the row out of the selection."),
+        Compat("IsExpanded", "Always false: no row shows links to related rows."),
+        Rename("ResetAlternatingBackColor", "ResetAlternatingRowColor"),
+        Translate("ResetGridLineColor", new() { Call = "{target}.GridColor = default;" }, "The theme's colour."),
+        HeaderReset("ResetHeaderBackColor", "BackColor = default"),
+        HeaderReset("ResetHeaderForeColor", "ForeColor = default"),
+        HeaderReset("ResetHeaderFont", "Font = null"),
+        Translate("ResetSelectionBackColor", new() { Call = "{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionBackColor = default };" }, "The theme's colour."),
+        Translate("ResetSelectionForeColor", new() { Call = "{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionForeColor = default };" }, "The theme's colour."),
+        Drop("ResetLinkColor", NoLinks),
+        Drop("ResetLinkHoverColor", NoLinks),
+        Drop("Collapse", NoNavigation),
+        Drop("Expand", NoNavigation),
+        Drop("NavigateBack", NoNavigation),
+        Drop("NavigateTo", NoNavigation),
+        Drop("SubObjectsSiteChange", "Sites the table and column styles in the Visual Studio designer's container; the import folds them into the grid."),
+        Drop("BeginInit", NoIsupportInitialize),
+        Drop("EndInit", NoIsupportInitialize),
         Drop("ISupportInitialize.BeginInit", NoIsupportInitialize),
         Drop("ISupportInitialize.EndInit", NoIsupportInitialize),
       ],
     },
     Map("DataGridTableStyle", Component, "DataGridView") with {
-      Note = "The table style that applies is folded into the grid and its columns at import.",
+      Note = "The table style that applies is folded into the grid and its columns at import; code reaching the style reaches the grid.",
       Properties = [
         ..Same("ReadOnly", "RowHeaderWidth"),
         Rename("ColumnHeadersVisible", "ShowColumnHeaders"),
         Rename("RowHeadersVisible", "ShowRowHeaders"),
         Rename("PreferredRowHeight", "RowHeight"),
+        Rename("GridLineColor", "GridColor"),
+        Translate("GridColumnStyles", new() { Get = "{target}.Columns" }, "The grid's columns, in order; the designer's AddRange adds them."),
         AlternatingBackColor(),
         Restructure("AllowSorting", "Each column's SortMode is Automatic, or NotSortable when it is false."),
         Restructure("DataGrid", "The grid the settings go to."),
-        Restructure("GridColumnStyles", "The grid's columns, in order."),
-        Restructure("GridLineStyle", "None hides the grid lines (ShowGridLines), Solid shows them."),
+        Compat("GridLineStyle", "ShowGridLines: None hides the grid lines, Solid shows them."),
         Restructure("MappingName", "Picks the table style for the grid's DataMember."),
         Restructure("PreferredColumnWidth", "The width of the columns that set none."),
-        Drop("LinkColor", "No links to related rows are shown."),
-        Unsupported("BackColor", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("ForeColor", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("GridLineColor", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("HeaderBackColor", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("HeaderFont", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("HeaderForeColor", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("SelectionBackColor", WinFormsFallback.ConditionalCode, GridColours),
-        Unsupported("SelectionForeColor", WinFormsFallback.ConditionalCode, GridColours),
+        Drop("LinkColor", NoLinks),
+        Drop("LinkHoverColor", NoLinks),
+        RowStyle("BackColor", "BackColor"),
+        RowStyle("ForeColor", "ForeColor"),
+        HeaderStyle("HeaderBackColor", "BackColor"),
+        HeaderStyle("HeaderForeColor", "ForeColor"),
+        HeaderStyle("HeaderFont", "Font"),
+        RowStyle("SelectionBackColor", "SelectionBackColor"),
+        RowStyle("SelectionForeColor", "SelectionForeColor"),
       ],
       Events = [
-        ..NoChangeEvents("The table style is folded into the grid at import; nothing raises its change events.", "AllowSortingChanged", "AlternatingBackColorChanged", "BackColorChanged", "ColumnHeadersVisibleChanged", "ForeColorChanged", "GridLineColorChanged", "GridLineStyleChanged", "HeaderBackColorChanged", "HeaderFontChanged", "HeaderForeColorChanged", "LinkColorChanged", "LinkHoverColorChanged", "MappingNameChanged", "PreferredColumnWidthChanged", "PreferredRowHeightChanged", "ReadOnlyChanged", "RowHeaderWidthChanged", "RowHeadersVisibleChanged", "SelectionBackColorChanged", "SelectionForeColorChanged"),
+        ..Same("ReadOnlyChanged", "RowHeaderWidthChanged"),
+        Rename("GridLineColorChanged", "GridColorChanged"),
+        Rename("PreferredRowHeightChanged", "RowHeightChanged", "Raised when a row's height changes, the grid's RowHeight among them."),
+        ..RenameEvents("ColumnHeaderDefaultCellStyleChanged", "Raised when the header style changes, any of its settings.", "HeaderBackColorChanged", "HeaderFontChanged", "HeaderForeColorChanged"),
+        ..RenameEvents("DefaultCellStyleChanged", "Raised when the cells' default style changes, any of its settings.", "BackColorChanged", "ForeColorChanged", "SelectionBackColorChanged", "SelectionForeColorChanged"),
+        ..DroppedChangeEvents("The table style is folded into the grid at import, which raises no event for this setting.", "AllowSortingChanged", "AlternatingBackColorChanged", "ColumnHeadersVisibleChanged", "GridLineStyleChanged", "LinkColorChanged", "LinkHoverColorChanged", "MappingNameChanged", "PreferredColumnWidthChanged", "RowHeadersVisibleChanged"),
       ],
       Methods = [
         Restructure("GridColumnStyles.Add", "See GridColumnStyles."),
         Restructure("GridColumnStyles.AddRange", "See GridColumnStyles."),
+        Compat("BeginEdit", "Edits the cell of the column in the row."),
+        Compat("EndEdit", "Cancels the edit when it should abort, else commits it."),
+        Rename("ResetAlternatingBackColor", "ResetAlternatingRowColor"),
+        Translate("ResetBackColor", new() { Call = "{target}.DefaultCellStyle = {target}.DefaultCellStyle with { BackColor = default };" }, "The theme's colour."),
+        Translate("ResetForeColor", new() { Call = "{target}.DefaultCellStyle = {target}.DefaultCellStyle with { ForeColor = default };" }, "The theme's colour."),
+        Translate("ResetGridLineColor", new() { Call = "{target}.GridColor = default;" }, "The theme's colour."),
+        HeaderReset("ResetHeaderBackColor", "BackColor = default"),
+        HeaderReset("ResetHeaderForeColor", "ForeColor = default"),
+        HeaderReset("ResetHeaderFont", "Font = null"),
+        Translate("ResetSelectionBackColor", new() { Call = "{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionBackColor = default };" }, "The theme's colour."),
+        Translate("ResetSelectionForeColor", new() { Call = "{target}.DefaultCellStyle = {target}.DefaultCellStyle with { SelectionForeColor = default };" }, "The theme's colour."),
+        Drop("ResetLinkColor", NoLinks),
+        Drop("ResetLinkHoverColor", NoLinks),
       ],
     },
     Map("DataGridTextBoxColumn", "DataGridColumnStyle", "DataGridViewColumn") with {
@@ -1721,7 +1785,7 @@ public sealed partial class WinFormsMapping {
         Drop("AllowNull", "A check column has two states, which is what AllowNull = false asks for; a DBNull cell shows unchecked."),
       ],
       Events = [
-        ..NoChangeEvents("Grid columns raise no change events.", "AllowNullChanged", "FalseValueChanged", "TrueValueChanged"),
+        ..DroppedChangeEvents("The setting is folded into the column's selectors at import, so it never changes.", "AllowNullChanged", "FalseValueChanged", "TrueValueChanged"),
       ],
     },
     Map("BindingSource", Component, "BindingSource") with {
@@ -1973,6 +2037,9 @@ public sealed partial class WinFormsMapping {
     EnumMap("DataGridViewImageCellLayout", "DataGridViewImageCellLayout", "NotSet", "Normal", "Stretch", "Zoom"),
     EnumMap("DataGridViewClipboardCopyMode", "DataGridViewClipboardCopyMode", "Disable", "EnableWithAutoHeaderText", "EnableWithoutHeaderText", "EnableAlwaysIncludeHeaderText"),
     EnumMap("DataGridViewEditMode", "DataGridViewEditMode", "EditOnEnter", "EditOnKeystroke=EditOnKeystrokeOrF2", "EditOnKeystrokeOrF2", "EditOnF2=EditOnKeystrokeOrF2", "EditProgrammatically"),
+    // The removed DataGrid's line and parent-row styles are the compatibility package's (#762).
+    EnumMap("DataGridLineStyle", "WinForms.DataGridLineStyle", "None", "Solid"),
+    EnumMap("DataGridParentRowsLabelStyle", "WinForms.DataGridParentRowsLabelStyle", "None", "TableName", "ColumnName", "Both"),
     EnumMap("DateTimePickerFormat", "DateTimePickerFormat", "Long", "Short", "Time", "Custom"),
     EnumMap("Day", "System.DayOfWeek", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Default="),
     EnumMap("DialogResult", "DialogResult", "None", "OK", "Cancel", "Abort", "Retry", "Ignore", "Yes", "No", "TryAgain", "Continue"),
@@ -2153,6 +2220,29 @@ public sealed partial class WinFormsMapping {
     Set = "{target}.AlternatingRows = true; {target}.AlternatingRowColor = {value};",
     Get = "{target}.AlternatingRowColor",
   });
+
+  /// <summary>A DataGrid's or table style's header setting: the column and row headers' cell styles (#762).</summary>
+  private static WinFormsMemberMap HeaderStyle(string name, string member) => Translate(name, new() {
+    Set = $"{{target}}.ColumnHeaderDefaultCellStyle = {{target}}.ColumnHeaderDefaultCellStyle with {{ {member} = {{value}} }}; {{target}}.RowHeaderDefaultCellStyle = {{target}}.RowHeaderDefaultCellStyle with {{ {member} = {{value}} }};",
+    Get = member == "Font" ? "({target}.ColumnHeaderDefaultCellStyle.Font ?? {target}.Font)" : $"{{target}}.ColumnHeaderDefaultCellStyle.{member}",
+  }, "The column and row headers' cell styles; unset, the theme's (the grid's font).");
+
+  /// <summary>A DataGrid's or table style's header reset: the theme's again (#762).</summary>
+  private static WinFormsMemberMap HeaderReset(string name, string member) => Translate(name, new() {
+    Call = $"{{target}}.ColumnHeaderDefaultCellStyle = {{target}}.ColumnHeaderDefaultCellStyle with {{ {member} }}; {{target}}.RowHeaderDefaultCellStyle = {{target}}.RowHeaderDefaultCellStyle with {{ {member} }};",
+  }, "The theme's again.");
+
+  /// <summary>A DataGrid's or table style's row setting: the cells' default style (#762).</summary>
+  private static WinFormsMemberMap RowStyle(string name, string member) => Translate(name, new() {
+    Set = $"{{target}}.DefaultCellStyle = {{target}}.DefaultCellStyle with {{ {member} = {{value}} }};",
+    Get = $"{{target}}.DefaultCellStyle.{member}",
+  }, "The cells' default style; unset, the theme's.");
+
+  /// <summary>Change events of settings the import drops or folds away, whose subscriptions go with them (#762).</summary>
+  private static IEnumerable<WinFormsMemberMap> DroppedChangeEvents(string reason, params string[] names) => names.Select(n => Drop(n, reason));
+
+  /// <summary>Change events the grid reports under one event of its own (#762).</summary>
+  private static IEnumerable<WinFormsMemberMap> RenameEvents(string target, string note, params string[] names) => names.Select(n => Rename(n, target, note));
 
   private static WinFormsMemberMap Unsupported(string name, WinFormsFallback fallback, string reason)
     => new(name, WinFormsMemberKind.Unsupported, Note: reason, Fallback: fallback);

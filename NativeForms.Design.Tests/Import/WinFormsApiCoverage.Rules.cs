@@ -72,6 +72,17 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "Menu", "FindMergePosition", null, "a subclass's call is the compatibility package's `FindMergePosition(order)` on the strip or item it derives from now (#762)"),
     (Forms + "StatusBar.StatusBarPanelCollection", "this[]", "this[int]", "`this[i]` reads the label; assigning one replaces the label at the index (`RemoveAt`, then `Insert`) (#762)"),
     (Forms + "ToolBar.ToolBarButtonCollection", "this[]", "this[int]", "`this[i]` reads the item; assigning one replaces the item at the index (`RemoveAt`, then `Insert`) (#762)"),
+    // The removed DataGrid (#762): what the conversion writes for members no mapping row carries.
+    (Forms + "DataGrid", "this[]", "this[int, int]", "the value of the cell at `[column, row]`: `grid[column, row].Value`, read or assigned (#762)"),
+    (Forms + "DataGrid", "this[]", "this[DataGridCell]", "the value of the cell at the `DataGridCell`'s column and row: `grid[cell.ColumnNumber, cell.RowNumber].Value`, read or assigned (#762)"),
+    (Forms + "DataGrid", "CancelEditing", null, "a subclass's call is `CancelEdit()`; that is not virtual, so an override of it overrides nothing (#762)"),
+    (Forms + "DataGrid", "ResetSelection", null, "a subclass's call is `ClearSelection()` (#762)"),
+    (Forms + "DataGrid", "RowHeaderClick", null, "a subclass's subscription goes to `RowHeaderMouseClick`, raised for the same clicks, whose arguments are an `EventArgs` the handler takes (#762)"),
+    (Forms + "DataGridTextBoxColumn", ".ctor", ".ctor()", "`new DataGridViewTextBoxColumn()`: a text column of the grid (#468)"),
+    (Forms + "DataGridBoolColumn", ".ctor", ".ctor()", "`new DataGridViewCheckBoxColumn()`: a check column of the grid (#468)"),
+    (Forms + "DataGrid.HitTestInfo", "Row", null, "`RowIndex` of DataGridView's hit-test info (#762)"),
+    (Forms + "DataGrid.HitTestInfo", "Column", null, "`ColumnIndex` of DataGridView's hit-test info (#762)"),
+    (Forms + "GridTableStylesCollection", "this[]", null, "the grid itself: the table style that applies is folded into it (#762)"),
     (Forms + "MainMenu", ".ctor", ".ctor(IContainer)", "in `InitializeComponent`: a `MenuStrip`, which the form holds, without the container (#468)"),
     (Forms + "MainMenu", ".ctor", ".ctor(MenuItem[])", "`new MenuStrip { Items = { … } }` (#468)"),
     (Forms + "ContextMenu", ".ctor", ".ctor(MenuItem[])", "`new ContextMenuStrip { Items = { … } }` (#468)"),
@@ -233,6 +244,8 @@ internal static partial class WinFormsApiCoverage {
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes margins as `new Margins(left, right, top, bottom)`, without TypeDescriptor";
     if (name == Forms + "ListBindingConverter")
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer writes a binding as the `DataBindings.Add` call it is (#716)";
+    if (DataGridTypeScope(name) is { } dataGrid)
+      return dataGrid;
     if (name == Forms + "CursorConverter")
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer reads and writes a control's cursor as the `Cursors` member it names";
     if (name is Forms + "ImeContext" or Forms + "ImeModeConversion")
@@ -253,7 +266,7 @@ internal static partial class WinFormsApiCoverage {
   private static string? AccessibleTypeScope(string name) => name switch {
     Forms + "ComboBox.ChildAccessibleObject" => "the element of a native combo box's Win32 child window (its edit or list box), made from the child's handle; the platform's own combo box widget publishes its parts itself",
     Forms + "ToolStripDropDown.ToolStripDropDownAccessibleObject" => "the element of a drop-down window; a NativeForms `ToolStripDropDown` is a component the menu engine shows, not a control, so there is no element of its own to derive from, and its items publish `ToolStripItem.ToolStripItemAccessibleObject`s",
-    Forms + "DataGridColumnStyle.DataGridColumnHeaderAccessibleObject" => "the column header element of the removed .NET Framework `DataGrid`; the grid converts to `DataGridView`, which publishes its column headers itself",
+    Forms + "DataGridColumnStyle.DataGridColumnHeaderAccessibleObject" => DataGridHeaderElement,
     _ => null,
   };
 
@@ -437,11 +450,11 @@ internal static partial class WinFormsApiCoverage {
   /// Why one member is out of scope even though the counterpart has a member of its name and arity, or <see langword="null"/>:
   /// <c>new Cursor(nint)</c> would otherwise count as <c>new Cursor(Stream)</c>.
   /// </summary>
-  private static string? OutOfScopeAhead(string name, string id) => name == Forms + "Cursor" ? id switch {
+  private static string? OutOfScopeAhead(string name, string id) => DataGridAhead(name, id) ?? (name == Forms + "Cursor" ? id switch {
     ".ctor(nint)" or "Handle" or "CopyHandle()" => "the Win32 cursor handle (HCURSOR); each backend makes its own native cursor from a `Cursor`'s shape or pixels",
     ".ctor(Type, string)" => "a manifest resource found through a type's assembly, which is reflection; read the resource as a stream and pass it to `new Cursor(stream)`",
     _ => null,
-  } : null;
+  } : null);
 
   /// <summary>Why a member of the removed menus, status bar or tool bar is out of scope (#762), or <see langword="null"/>.</summary>
   private static string? MenuOutOfScope(string name, ISymbol member) => (name, member.Name) switch {
@@ -458,11 +471,72 @@ internal static partial class WinFormsApiCoverage {
     _ => null,
   };
 
+  // #762: what of the removed DataGrid NativeForms leaves out. The import folds the table style that applies into the grid.
+  private const string GridFolded = "the table style is folded into the grid at import, so no table style exists at run time to raise, override or test this";
+  private const string GridSerialization = "the Visual Studio designer's test whether to write a setting; the import writes what `InitializeComponent` sets, and the NativeForms designer writes what differs from the default itself";
+  private const string GridDescriptor = "a `PropertyDescriptor`, which is `TypeDescriptor` reflection that trimming and NativeAOT cannot keep; a column reads its field by `MappingName`";
+  private const string DataGridHeaderElement = "the column header element of the removed .NET Framework `DataGrid`; the grid converts to `DataGridView`, which publishes its column headers itself";
+  private const string GridColumnContract = "the painting and editing contract of a custom column style, which DataGrid drives with its `CurrencyManager`; a NativeForms column takes its cells' look and editor from its `Kind`, and custom drawing and editing go through the grid's `CellPainting` and `EditingControlShowing`";
+  private const string GridNavigation = "navigation to related rows, which DataGridView does not do: it shows one table";
+
+  /// <summary>Why a whole type of the removed DataGrid is out of scope, or <see langword="null"/> (#762).</summary>
+  private static string? DataGridTypeScope(string name) => name switch {
+    Forms + "DataGridPreferredColumnWidthTypeConverter" => DesignTime,
+    Forms + "DataGridColumnStyle.CompModSwitches" => "a trace switch of the .NET Framework grid's own column editing, for debugging WinForms itself",
+    Forms + "DataGridTextBox" => "the edit box a DataGridTextBoxColumn hosts; DataGridView hosts its own editor, which `EditingControlShowing` hands out",
+    Forms + "GridTableStylesCollection" => "DataGridView is one table: the table style that applies is folded into the grid at import, so the grid holds no table styles to add, remove or look up",
+    Forms + "GridTablesFactory" => "builds the table styles of a list's properties through `TypeDescriptor`; DataGridView makes its columns from its `DataSource` (`AutoGenerateColumns`)",
+    Forms + "IDataGridEditingService" => "the editing service DataGrid offers its column styles' hosted editors; DataGridView hosts its editors itself, and `BeginEdit` and `EndEdit` are the grid's",
+    _ => null,
+  };
+
+  /// <summary>Why a member of the removed DataGrid is out of scope although NativeForms has one of its name and arity, or <see langword="null"/> (#762).</summary>
+  private static string? DataGridAhead(string name, string id) => name == Forms + "GridColumnStylesCollection" && id is "Contains(PropertyDescriptor)" or "this[PropertyDescriptor]" or "ResetPropertyDescriptors()"
+    || name == Forms + "DataGridTextBoxColumn" && id == ".ctor(PropertyDescriptor, string, bool)" ? GridDescriptor : null;
+
+  /// <summary>Why a member of the removed DataGrid is out of scope, or <see langword="null"/> (#762).</summary>
+  private static string? DataGridOutOfScope(string name, ISymbol member) {
+    if (!name.StartsWith(Forms + "DataGrid", StringComparison.Ordinal) && !name.StartsWith(Forms + "Grid", StringComparison.Ordinal))
+      return null;
+    if (member.Name.StartsWith("ShouldSerialize", StringComparison.Ordinal))
+      return name == Forms + "DataGridTableStyle" ? GridFolded : GridSerialization;
+    if (member.Name is "CreateGridColumn")
+      return GridDescriptor;
+    return (name[Forms.Length..], member.Name) switch {
+      ("DataGridTableStyle", ".ctor" or "DefaultTableStyle") => "a table style made from a binding context's `CurrencyManager`, or DataGrid's default one; the import folds the designer's table style into the grid, whose own settings are the default",
+      ("DataGridTableStyle", var raiser) when raiser.StartsWith("On", StringComparison.Ordinal) => GridFolded,
+      ("DataGrid", "OnAllowNavigationChanged" or "OnCaptionVisibleChanged" or "OnFlatModeChanged" or "OnParentRowsLabelStyleChanged" or "OnParentRowsVisibleChanged")
+        => "the raiser of the change event of a setting the import drops or moves onto the caption label; nothing calls it",
+      ("DataGrid", "OnNavigate" or "OnBackButtonClicked" or "OnShowParentDetailsButtonClicked") => GridNavigation,
+      ("DataGrid", "OnRowHeaderClick" or "OnScroll")
+        => "not virtual: a subclass calls it to raise the event, which the NativeForms grid raises only itself, from the mouse (`RowHeaderMouseClick`) and its scrolling (`Scroll`)",
+      ("DataGrid", "GridHScrolled" or "GridVScrolled") => "the handler of the .NET Framework grid's own scroll bars; NativeForms paints its scroll bars and raises `Scroll`",
+      ("DataGrid", "HorizScrollBar" or "VertScrollBar") => GridChildren,
+      ("DataGrid", "ListManager") => "the `CurrencyManager` of the bound list in the form's `BindingContext`; DataGridView binds its `DataSource` itself, and its position is `SelectedRowIndex`",
+      ("DataGrid", "GetOutputTextDelimiter") => "the delimiter DataGrid puts between the cells it copies; DataGridView copies tab-separated text (`ClipboardCopyMode`)",
+      ("DataGrid", "ProcessGridKey" or "ProcessTabKey") => GridDerivedGrid,
+      ("DataGrid" or "DataGridColumnStyle", "ColumnStartedEditing") => GridColumnContract,
+      ("DataGrid.HitTestType", "Caption" or "ParentRows") => "the caption is a Label of its own and there are no parent rows, so no point of the grid is on either",
+      ("DataGrid.HitTestType", "ColumnResize" or "RowResize") => "DataGridView, the successor, reports no divider either: a point on a divider is in its header, and the grid resizes the band itself",
+      ("DataGridColumnStyle", "HeaderAccessibleObject" or "CreateHeaderAccessibleObject") => DataGridHeaderElement,
+      ("DataGridColumnStyle", ".ctor") => "the constructor of the abstract base of custom column styles; " + GridColumnContract,
+      ("DataGridColumnStyle", "Abort" or "BeginUpdate" or "CheckValidDataSource" or "Commit" or "ConcedeFocus" or "Edit" or "EndUpdate" or "EnterNullValue" or "FontHeight"
+        or "GetColumnValueAtRow" or "GetMinimumHeight" or "GetPreferredHeight" or "GetPreferredSize" or "Invalidate" or "Paint" or "ReleaseHostedControl"
+        or "SetColumnValueAtRow" or "SetDataGrid" or "SetDataGridInColumn" or "UpdateUI") => GridColumnContract,
+      ("DataGridTextBoxColumn", "EndEdit" or "HideEditBox" or "PaintText") => GridColumnContract,
+      ("DataGridTextBoxColumn", "TextBox") => "the edit box the column hosts; DataGridView hosts its own editor, which `EditingControlShowing` hands out",
+      ("GridColumnStylesCollection", "OnCollectionChanged") => "the raiser of a subclass's own collection; the grid's columns raise `ColumnAdded` and `ColumnRemoved`",
+      _ => null,
+    };
+  }
+
   /// <summary>Why one member is out of scope, or <see langword="null"/>.</summary>
   private static string? OutOfScope(INamedTypeSymbol type, ISymbol member, string id) {
     var name = WinFormsApiUses.Key(type);
     if (OutOfScopeAhead(name, id) is { } ahead)
       return ahead;
+    if (DataGridOutOfScope(name, member) is { } dataGrid)
+      return dataGrid;
     if ((IsKindCell(name) || (name == Forms + "DataGridViewCell" && member.Name == "ValueType")) && member is IPropertySymbol && id.EndsWith("(set)", StringComparison.Ordinal))
       return CellKindSettings;
     if (GridMemberScope(name, member, id) is { } grid)

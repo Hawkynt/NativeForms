@@ -144,6 +144,12 @@ internal static partial class WinFormsLegacy {
     public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node) {
       if (_usesForms && CompatEnums.Contains(node.Identifier.ValueText) && !project.Declared.Contains(node.Identifier.ValueText))
         this.UsesCompat = true;
+      if (GridCompatTypes.Contains(node.Identifier.ValueText) && !project.Declared.Contains(node.Identifier.ValueText))
+        this.UsesCompat = true;
+      if (node.Parent is InvocationExpressionSyntax or AssignmentExpressionSyntax && this.GridCall(node, node) is { } call)
+        return IdentifierName(call).WithTriviaFrom(node);
+      if (this.FoldedStyle(node) is { } folded)
+        return folded;
       if (node.Parent is QualifiedNameSyntax or AliasQualifiedNameSyntax or NameEqualsSyntax or NameColonSyntax
           || node.Parent is MemberAccessExpressionSyntax access && access.Name == node)
         return node;
@@ -188,6 +194,8 @@ internal static partial class WinFormsLegacy {
     }
 
     public override SyntaxNode? VisitElementAccessExpression(ElementAccessExpressionSyntax node) {
+      if (this.GridElement(node) is { } element)
+        return element;
       var visited = base.VisitElementAccessExpression(node)!;
       // menu.MenuItems[i] is a ToolStripItem; where a menu item is wanted it is the ToolStripMenuItem it holds.
       if (node.Expression is MemberAccessExpressionSyntax { Name.Identifier.ValueText: var collection } access && ItemOf(collection, this.KindOf(access.Expression)) is { } item
@@ -277,6 +285,7 @@ internal static partial class WinFormsLegacy {
           var value = this.Visit(right)!.ToString();
           if (right is ConditionalExpressionSyntax or BinaryExpressionSyntax && set.Contains("{value} ==", StringComparison.Ordinal))
             value = $"({value})"; // compared as a whole
+          this.UsesCompat |= set.Contains(WinFormsMapping.CompatPackage + ".", StringComparison.Ordinal);
           this.Record(statement, $"{Source(kind)}.{map.Source}", "Translated to " + set.Split(';')[0].Replace("{target}", "", StringComparison.Ordinal).Trim(' ', '.') + ".");
           return Statements(set.Replace("{target}", target, StringComparison.Ordinal).Replace("{value}", value, StringComparison.Ordinal));
         }
@@ -297,9 +306,11 @@ internal static partial class WinFormsLegacy {
           this.Record(statement, $"{Source(kind)}.{map.Source}", "Translated the call: " + map.Note);
           return Statements(filled);
         }
-        // panel.BeginInit(): a member with nothing to do on the successor goes.
+        // panel.BeginInit(): a call with nothing to do on the successor goes. A dropped call whose behaviour is lost
+        // (DataGrid.Expand, NavigateTo, …) stays under #if WINFORMS_ORIGINAL instead.
         case ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee } }
-            when this.KindOf(callee.Expression) is not (Kind.None or Kind.Form) and var kind
+            when callee.Name.Identifier.ValueText is "BeginInit" or "EndInit"
+              && this.KindOf(callee.Expression) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Kind: WinFormsMemberKind.Drop } map:
           this.Record(statement, $"{Source(kind)}.{map.Source}", "Left out: " + map.Note);
           return [];
@@ -365,6 +376,12 @@ internal static partial class WinFormsLegacy {
 
     public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) {
       var name = node.Name.Identifier.ValueText;
+      if (this.FoldedStyle(node) is { } folded)
+        return folded;
+      if (this.HitTestNested(node) is { } nested)
+        return nested;
+      if (node.Expression is ThisExpressionSyntax or BaseExpressionSyntax && this.GridCall(node.Name, node) is { } call)
+        return node.WithName(IdentifierName(call).WithTriviaFrom(node.Name));
 
       // Shortcut.CtrlO is Keys.Control | Keys.O.
       if (project.LegacyName(node.Expression, _usesForms) == "Shortcut" && ShortcutKeys(name) is { } keys) {
@@ -397,6 +414,7 @@ internal static partial class WinFormsLegacy {
 
       if (Mapping.FindProperty(Source(kind), name) is { Translation.Get: { } get } && !(node.Parent is AssignmentExpressionSyntax assignment && assignment.Left == node)) {
         this.Record(node, $"{Source(kind)}.{name}", "Translated to " + get.Replace("{target}", "", StringComparison.Ordinal).Trim('(', ')', '.') + ".");
+        this.UsesCompat |= get.Contains(WinFormsMapping.CompatPackage + ".", StringComparison.Ordinal);
         return ParseExpression(get.Replace("{target}", receiver.ToString(), StringComparison.Ordinal)).WithTriviaFrom(node);
       }
 
@@ -456,6 +474,9 @@ internal static partial class WinFormsLegacy {
     private ExpressionSyntax? Special(MemberAccessExpressionSyntax node, Kind kind, ExpressionSyntax receiver) {
       var name = node.Name.Identifier.ValueText;
       switch (kind, name) {
+        case (Kind.HitTestInfo, "Row" or "Column"):
+          this.Record(node, "DataGrid.HitTestInfo." + name, $"Reads {name}Index.");
+          return ParseExpression($"{receiver}.{name}Index");
         case (Kind.ToolBarArgs, "Button"):
         case (Kind.PanelArgs, "StatusBarPanel"):
           this.Record(node, name, "The clicked item is e.ClickedItem.");
@@ -505,6 +526,8 @@ internal static partial class WinFormsLegacy {
           return _class.KindOfField(field);
         case IdentifierNameSyntax identifier:
           return this.LocalKind(identifier);
+        case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "HitTest" } hit } when this.KindOf(hit.Expression) == Kind.DataGrid:
+          return Kind.HitTestInfo;
         default:
           return Kind.None;
       }

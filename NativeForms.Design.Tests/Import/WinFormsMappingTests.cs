@@ -389,7 +389,7 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(WinFormsCoverage.Of(Mapping.FindType("BindingSource")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Mapped), "#348");
       Assert.That(WinFormsCoverage.Of(Mapping.FindType("BindingNavigator")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Mapped), "#348");
       Assert.That(WinFormsCoverage.Of(Mapping.FindType("HScrollBar")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Mapped));
-      Assert.That(WinFormsCoverage.Of(Mapping.FindType("DataGrid")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Partial));
+      Assert.That(WinFormsCoverage.Of(Mapping.FindType("DataGrid")!, reference).Status, Is.EqualTo(WinFormsCoverage.Status.Mapped), "#762");
       Assert.That(WinFormsCoverage.Of(Mapping.FindType("ListBox")!, reference).Properties.Single(p => p.Name == "Items").IsHandled, Is.True, "through Items.AddRange");
     });
   }

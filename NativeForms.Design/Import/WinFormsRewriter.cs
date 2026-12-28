@@ -137,6 +137,14 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return Toolkit + ".ToolStripItemClickedEventArgs";
     if (relative == "StatusBarDrawItemEventArgs")
       return Toolkit + ".StatusStripDrawItemEventArgs";
+    // The removed DataGrid's hit-test parts are DataGridView's, its column styles the grid's columns and its cell the
+    // compatibility package's (#762).
+    if (relative == "DataGrid.HitTestType")
+      return Toolkit + ".DataGridViewHitTestType";
+    if (relative == "GridColumnStylesCollection")
+      return Toolkit + ".DataGridViewColumnCollection";
+    if (relative == "DataGridCell")
+      return WinFormsMapping.CompatNamespace + ".DataGridCell";
     if (relative.IndexOf('.') is var dot and > 0 && mapping.FindType(Forms + "." + relative[..dot]) is { Target: [var first, ..] } outer && char.IsLetter(first))
       return Toolkit + "." + outer.Target + relative[dot..];
     // The toolkit keeps a list item's cell types nested as WinForms does (ListViewItem.ListViewSubItem, #765).

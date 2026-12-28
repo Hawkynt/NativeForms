@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 
 namespace Hawkynt.NativeForms.Design;
 
@@ -40,7 +41,7 @@ internal static partial class WinFormsLegacy {
         var caption = this.Fresh(grid + "Caption");
         this.Captions[grid] = caption;
         this.NewFields.Add((caption, "Label", grid));
-        foreach (var (from, to) in (ReadOnlySpan<(string, string)>)[("CaptionText", "Text"), ("CaptionVisible", "Visible"), ("CaptionBackColor", "BackColor"), ("CaptionForeColor", "ForeColor"), ("CaptionFont", "Font")])
+        foreach (var (from, to) in (ReadOnlySpan<(string, string)>)[("CaptionText", "Text"), ("CaptionVisible", "Visible"), ("CaptionBackColor", "BackColor"), ("CaptionForeColor", "ForeColor"), ("CaptionFont", "Font"), ("CaptionVisibleChanged", "VisibleChanged")])
           this.Redirects[(grid, from)] = (caption, to);
       }
     }
@@ -55,7 +56,90 @@ internal static partial class WinFormsLegacy {
       => this.Folded.FirstOrDefault(f => f.Value == grid).Key is { } style && this.Value(style, member) is { } own ? own : this.Value(grid, member);
   }
 
+  /// <summary>The protected members of DataGrid a class deriving from it calls, and the DataGridView members they are (#762).</summary>
+  private static readonly Dictionary<string, string> GridCalls = new(StringComparer.Ordinal) {
+    ["CancelEditing"] = "CancelEdit",
+    ["ResetSelection"] = "ClearSelection",
+    ["RowHeaderClick"] = "RowHeaderMouseClick",
+  };
+
+  /// <summary>The DataGrid types the compatibility package serves (#762); a file naming one needs it.</summary>
+  private static readonly HashSet<string> GridCompatTypes = new(StringComparer.Ordinal) { "DataGridCell", "DataGridLineStyle", "DataGridParentRowsLabelStyle" };
+
   private sealed partial class Rewriter {
+    /// <summary>
+    /// <c>grid[row, column]</c> is the value of the cell at <c>[column, row]</c>, <c>grid[cell]</c> that of the
+    /// DataGridCell, and <c>grid.TableStyles[i]</c> the grid itself, which its table style is folded into (#762).
+    /// </summary>
+    private ExpressionSyntax? GridElement(ElementAccessExpressionSyntax node) {
+      switch (node) {
+        case { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "TableStyles" } styles } when this.KindOf(styles.Expression) == Kind.DataGrid:
+          this.Record(node, "DataGrid.TableStyles[index]", "The table style is folded into the grid, so it is the grid.");
+          return ((ExpressionSyntax)this.Visit(styles.Expression)!).WithTriviaFrom(node);
+        case { ArgumentList.Arguments: [var row, var column] } when this.KindOf(node.Expression) == Kind.DataGrid:
+          this.Record(node, "DataGrid[row, column]", "The value of the cell at [column, row].");
+          return ParseExpression($"{this.Visit(node.Expression)}[{this.Visit(column.Expression)}, {this.Visit(row.Expression)}].Value").WithTriviaFrom(node);
+        case { ArgumentList.Arguments: [var cell] } when this.KindOf(node.Expression) == Kind.DataGrid:
+          var at = this.Visit(cell.Expression)!.ToString();
+          this.Record(node, "DataGrid[cell]", "The value of the cell at the DataGridCell's column and row.");
+          return ParseExpression($"{this.Visit(node.Expression)}[({at}).ColumnNumber, ({at}).RowNumber].Value").WithTriviaFrom(node);
+        default:
+          return null;
+      }
+    }
+
+    /// <summary>A reference to a table style folded into a grid, which is the grid (#762).</summary>
+    private ExpressionSyntax? FoldedStyle(ExpressionSyntax node) {
+      if (_class is not { } model || model.FieldOf(node) is not { } field || !model.Folded.TryGetValue(field, out var grid) || this.Shadowed(node)
+          || node.Parent is AssignmentExpressionSyntax { Left: var left } && left == node || node.Parent is MemberAccessExpressionSyntax { Name: var member } && member == node)
+        return null;
+      this.Record(node, field, $"The table style is folded into {grid}.");
+      return ParseExpression($"this.{grid}").WithTriviaFrom(node);
+    }
+
+    /// <summary>
+    /// A protected DataGrid member a class deriving from it calls or subscribes to on itself, renamed to its DataGridView member
+    /// (<c>CancelEditing</c> is <c>CancelEdit</c>), or <see langword="null"/> (#762).
+    /// </summary>
+    private string? GridCall(SimpleNameSyntax name, SyntaxNode call) {
+      if (call.Parent switch {
+            InvocationExpressionSyntax invocation => invocation.Expression != call,
+            AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression } subscription => subscription.Left != call,
+            _ => true,
+          } || !GridCalls.TryGetValue(name.Identifier.ValueText, out var target)
+          || name.FirstAncestorOrSelf<ClassDeclarationSyntax>() is not { BaseList.Types: [var first, ..] } || project.TypeKind(first.Type, _usesForms) != Kind.DataGrid)
+        return null;
+      this.Record(call, "DataGrid." + name.Identifier.ValueText, $"Calls {target}, DataGridView's counterpart.");
+      return target;
+    }
+
+    /// <summary>
+    /// <c>DataGrid.HitTestInfo</c> and <c>DataGrid.HitTestType</c> written in code, as DataGridView's hit-test info and
+    /// parts: <c>None</c>, <c>Cell</c>, <c>ColumnHeader</c> and <c>RowHeader</c> keep their names; the caption, the
+    /// parent rows and the dividers are no part of a DataGridView and stay reported (#762).
+    /// </summary>
+    private ExpressionSyntax? HitTestNested(MemberAccessExpressionSyntax node) {
+      if (this.GridNested(node) is { } type)
+        return ParseExpression("global::" + Successors[type]).WithTriviaFrom(node);
+      if (this.GridNested(node.Expression) != "DataGrid.HitTestType")
+        return null;
+      var part = node.Name.Identifier.ValueText;
+      if (part is "None" or "Cell" or "ColumnHeader" or "RowHeader")
+        return ParseExpression($"global::{Successors["DataGrid.HitTestType"]}.{part}").WithTriviaFrom(node);
+      this.Record(node, "DataGrid.HitTestType." + part, "A DataGridView has no such part: the caption is a Label of its own, there are no parent rows, and a divider is in its header.", MigrationOutcome.NeedsAttention);
+      return null;
+    }
+
+    /// <summary>The nested DataGrid type an expression names (<c>DataGrid.HitTestType</c>, qualified or not), or <see langword="null"/>.</summary>
+    private string? GridNested(ExpressionSyntax expression) {
+      var written = expression.ToString().Replace("global::", "", StringComparison.Ordinal);
+      if (written.StartsWith(Forms, StringComparison.Ordinal))
+        written = written[Forms.Length..];
+      else if (!_usesForms || project.Declared.Contains("DataGrid"))
+        return null;
+      return written is "DataGrid.HitTestInfo" or "DataGrid.HitTestType" ? written : null;
+    }
+
     private IEnumerable<string>? DesignerGrid(StatementSyntax statement, ClassModel model, string field, string member, AssignmentExpressionSyntax? assignment) {
       var value = assignment is { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } ? assignment.Right : null;
 
@@ -92,7 +176,16 @@ internal static partial class WinFormsLegacy {
           return this.GridStatement(statement, model, grid, member, ((AssignmentExpressionSyntax)((ExpressionStatementSyntax)statement).Expression).Right) ?? [];
         default:
           this.Record(statement, $"{style}.{member}", $"The table style applies to {grid}.");
-          return [statement.WithoutTrivia().ToString().Replace($"this.{style}.", $"this.{grid}.", StringComparison.Ordinal)];
+          var moved = statement.WithoutTrivia().ToString().Replace($"this.{style}.", $"this.{grid}.", StringComparison.Ordinal);
+          // The table style's own rows first: its BackColor is the cells', its change events the grid's (#762).
+          switch (Mapping.FindProperty(Source(Kind.TableStyle), member) ?? Mapping.FindEvent(Source(Kind.TableStyle), member)) {
+            case { Translation.Set: { } set } when statement is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } assignment }:
+              return set.Replace("{target}", $"this.{grid}", StringComparison.Ordinal).Replace("{value}", assignment.Right.ToString(), StringComparison.Ordinal)
+                .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(s => s + ";");
+            case { Kind: WinFormsMemberKind.Rename, Target: { } target } when target != member && Mapping.FindProperty(Source(Kind.DataGrid), member) is null && Mapping.FindEvent(Source(Kind.DataGrid), member) is null:
+              return [moved.Replace($"this.{grid}.{member}", $"this.{grid}.{target}", StringComparison.Ordinal)];
+          }
+          return [moved];
       }
     }
 
@@ -201,6 +294,13 @@ internal static partial class WinFormsLegacy {
             when this.KindOf(left.Expression) == Kind.DataGrid:
           this.Record(statement, "DataGrid.CurrentCell", "Selects the row and makes the column current.");
           return [$"{left.Expression}.SelectedRowIndex = {row};", $"{left.Expression}.CurrentColumnIndex = {column};"];
+        // A column's WidthChanged and ReadOnlyChanged are its grid's column events, for this column (#762).
+        case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "WidthChanged" or "ReadOnlyChanged" } changed, Right: var handler } }
+            when this.KindOf(changed.Expression) is Kind.ColumnStyle or Kind.TextColumn or Kind.BoolColumn:
+          var width = changed.Name.Identifier.ValueText == "WidthChanged";
+          var method = handler is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var only] } ? only.Expression : handler;
+          this.Record(statement, "DataGridColumnStyle." + changed.Name.Identifier.ValueText, $"The handler runs from the grid's {(width ? "ColumnWidthChanged" : "ColumnStateChanged")} for this column.");
+          return [$"{{ var __column = {changed.Expression}; if (__column.DataGridView is {{ }} __grid) __grid.{(width ? "ColumnWidthChanged" : "ColumnStateChanged")} += (__sender, __e) => {{ if (__e.Column == __column{(width ? "" : " && __e.StateChanged == global::Hawkynt.NativeForms.DataGridViewElementStates.ReadOnly")}) {method}(__column, global::System.EventArgs.Empty); }}; }}"];
         default:
           return null;
       }
