@@ -192,6 +192,8 @@ internal sealed class FrameworkDiagramRendererTests {
     Setting<WBSDiagramRenderer>("NodeHeight", 90, static (r, v) => r.NodeHeight = v, static r => r.NodeHeight),
     Setting<WBSDiagramRenderer>("HorizontalSpacing", 60, static (r, v) => r.HorizontalSpacing = v, static r => r.HorizontalSpacing),
     Setting<WBSDiagramRenderer>("VerticalSpacing", 60, static (r, v) => r.VerticalSpacing = v, static r => r.VerticalSpacing),
+    Setting<MindMapDiagramRenderer>("MinRadius", 200, static (r, v) => r.MinRadius = v, static r => r.MinRadius),
+    Setting<MindMapDiagramRenderer>("RadiusIncrement", 40, static (r, v) => r.RadiusIncrement = v, static r => r.RadiusIncrement),
     Setting<FishboneDiagramRenderer>("BoneAngle", 80, static (r, v) => r.BoneAngle = v, static r => r.BoneAngle),
     Setting<DecisionTreeDiagramRenderer>("DecisionSize", 180, static (r, v) => r.DecisionSize = v, static r => r.DecisionSize),
     Setting<DecisionTreeDiagramRenderer>("OutcomeWidth", 200, static (r, v) => r.OutcomeWidth = v, static r => r.OutcomeWidth),
@@ -288,6 +290,69 @@ internal sealed class FrameworkDiagramRendererTests {
     var painted = DiagramSamples.Realize(Diagram(new People()), out _).RaisePaint().Operations;
     foreach (var text in new[] { "Bank", "Customer", "Web", "[C#]", "uses" })
       Assert.That(painted, Has.Some.Contains(text));
+  }
+
+  /// <summary>A renderer that draws two things of the application's own beside a node.</summary>
+  private sealed class Spots : GraphicsDiagramRenderer {
+    public override DiagramType DiagramType => DiagramType.Network;
+
+    public override void Render(GraphicsDiagramRenderContext context) {
+      var plot = context.PlotArea;
+      context.RegisterHitTestRect(context.Diagram.Nodes[0], new(plot.X, plot.Y, 50, 50));
+      context.RegisterHitTestRect("spot", new(plot.X + 100, plot.Y, 50, 50));
+      context.RegisterHitTestRect(7, new(plot.X + 200, plot.Y, 50, 50));
+    }
+  }
+
+  [Test]
+  public void An_object_of_the_application_can_be_clicked_and_hovered() {
+    var diagram = Diagram(new Spots());
+    diagram.SelectionMode = DiagramSelectionMode.Single;
+    var seen = new List<string>();
+    diagram.ElementClicked += (_, e) => seen.Add($"click {e.Subject} {e.ElementTypeName} {e.Bounds.Width}");
+    diagram.ElementHovered += (_, e) => seen.Add($"hover {e.Subject}");
+    diagram.NodeClicked += (_, _) => seen.Add("node");
+    var canvas = DiagramSamples.Realize(diagram, out _);
+    canvas.RaisePaint();
+    var plot = diagram.PlotArea;
+    foreach (var x in new[] { 110, 120, 210, 10 }) {
+      canvas.RaiseMouseMove(plot.X + x, plot.Y + 10);
+      canvas.RaisePaint();
+    }
+
+    Assert.That(seen, Is.EqualTo(new[] { "hover spot", "hover 7", "hover " + diagram.Nodes[0] }), "a paint between does not make it another one");
+    seen.Clear();
+    foreach (var x in new[] { 110, 10 }) {
+      canvas.RaiseMouseDown(plot.X + x, plot.Y + 10);
+      canvas.RaiseMouseUp(plot.X + x, plot.Y + 10);
+    }
+
+    Assert.Multiple(() => {
+      Assert.That(seen, Is.EqualTo(new[] { "click spot String 50", "click " + diagram.Nodes[0] + " DiagramNode 50", "node" }));
+      Assert.That(diagram.HitTest(plot.X + 210, plot.Y + 10).Element?.Tag, Is.EqualTo(7));
+      Assert.That(FrameworkDiagramEvents.ElementArgs(null, new(1.6f, 2, 3, 4)) is { Bounds: { X: 2, Width: 3 } } args && args.Subject is null && args.ElementTypeName == "Unknown");
+    });
+  }
+
+  [Test]
+  public void A_list_of_the_applications_own_repaints_the_diagram_and_leaves_its_elements_alone() {
+    var diagram = Diagram();
+    var canvas = DiagramSamples.Realize(diagram, out _);
+    var before = canvas.RaisePaint().Operations.ToArray();
+    var node = diagram.Nodes[0];
+    var list = new DiagramList<DiagramNode>(diagram);
+    var repaints = canvas.InvalidateCount;
+    list.Add(node);
+    list.AddRange(new DiagramNode("x"), new DiagramNode("y"));
+    Assert.That(canvas.InvalidateCount, Is.GreaterThan(repaints));
+    Assert.That(canvas.RaisePaint().Operations, Is.EqualTo(before), "the diagram shows its own nodes");
+
+    list[1] = node;
+    list.Remove(node);
+    list.Clear();
+    new DiagramList<DiagramNode>(null).Add(node);
+    node.Label = "Renamed";
+    Assert.That(canvas.RaisePaint().Operations, Has.Some.Contains("Renamed"), "the node is still the diagram's");
   }
 
   [Test]

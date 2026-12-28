@@ -30,8 +30,8 @@ public class GraphicsDiagramRenderContext {
   public double AnimationProgress { get; set; } = 1;
 
   /// <summary>
-  /// Says where an element of the diagram was drawn, so that it can be hovered, clicked and selected. An object that is
-  /// no <see cref="DiagramElement"/> stays in <see cref="HitTestRects"/>; the control raises nothing for it.
+  /// Says where an element of the diagram was drawn, so that it can be hovered, clicked and selected. So can an object
+  /// that is none: the events then carry it as <c>e.Subject</c>.
   /// </summary>
   public void RegisterHitTestRect(object element, RectangleF rect) => this.HitTestRects[element] = rect;
 

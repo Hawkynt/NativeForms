@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Runtime.CompilerServices;
 using Graphics = Hawkynt.NativeForms.WinForms.Drawing.Graphics;
 
 namespace Hawkynt.NativeForms.Diagrams.WinForms;
@@ -14,6 +15,9 @@ namespace Hawkynt.NativeForms.Diagrams.WinForms;
 public abstract partial class GraphicsDiagramRenderer : DiagramRenderer {
   private DiagramRenderer? _inner;
   private WeakReference<DiagramControl>? _drawn;
+
+  /// <summary>What stands for the application's own objects in the last paint of each diagram, so that the one under the pointer stays the same.</summary>
+  private ConditionalWeakTable<DiagramControl, Dictionary<object, DiagramArea>>? _areas;
 
   /// <summary>A renderer that draws by itself.</summary>
   protected GraphicsDiagramRenderer() { }
@@ -111,9 +115,20 @@ public abstract partial class GraphicsDiagramRenderer : DiagramRenderer {
     if (known is not null)
       foreach (var (element, box) in paint.SceneElements())
         known[element] = box;
+    Dictionary<object, DiagramArea>? last = null, areas = null;
+    _areas?.TryGetValue(diagram, out last);
     foreach (var (key, box) in context.HitTestRects)
-      if (key is DiagramElement element && !(known?.TryGetValue(key, out var scene) == true && scene == box))
+      if (key is not DiagramElement element) {
+        var area = last?.GetValueOrDefault(key) ?? new DiagramArea { Tag = key };
+        (areas ??= [])[key] = area;
+        paint.Hits.Add((area, box));
+      } else if (!(known?.TryGetValue(key, out var scene) == true && scene == box))
         paint.Hits.Add((element, box));
+
+    if (areas is not null)
+      (_areas ??= []).AddOrUpdate(diagram, areas);
+    else if (last is not null)
+      _areas!.Remove(diagram);
   }
 }
 

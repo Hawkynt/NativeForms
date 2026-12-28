@@ -309,7 +309,35 @@ public class OrgChartDiagramRenderer : BuiltInDiagramRenderer {
 }
 
 /// <summary>Draws <see cref="DiagramType.MindMap"/>.</summary>
-public class MindMapDiagramRenderer() : BuiltInDiagramRenderer(DiagramType.MindMap);
+public class MindMapDiagramRenderer : BuiltInDiagramRenderer {
+  private readonly Diagrams.Renderers.MindMapRenderer _inner = new() { RingRadius = 180, RingGap = 100 };
+  private float _minRadius = 80;
+
+  /// <summary>Creates one that looks as the original does untouched.</summary>
+  public MindMapDiagramRenderer() : base(DiagramType.MindMap) => this.Inner = _inner;
+
+  /// <summary>How far thoughts stand from the one they belong to, before the increment of their level.</summary>
+  public float MinRadius {
+    get => _minRadius;
+    set => this.Set(value, this.RadiusIncrement);
+  }
+
+  /// <summary>What each level adds, the first one too.</summary>
+  public float RadiusIncrement {
+    get => _inner.RingGap;
+    set => this.Set(_minRadius, value);
+  }
+
+  private void Set(float radius, float increment) {
+    if (_minRadius == radius && _inner.RingGap == increment)
+      return;
+
+    _minRadius = radius;
+    _inner.RingGap = increment;
+    _inner.RingRadius = radius + increment;
+    this.Changed();
+  }
+}
 
 /// <summary>Draws <see cref="DiagramType.WBS"/>.</summary>
 public class WBSDiagramRenderer : BuiltInDiagramRenderer {
