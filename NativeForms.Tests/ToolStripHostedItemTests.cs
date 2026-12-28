@@ -199,6 +199,35 @@ internal sealed class ToolStripHostedItemTests {
   // ---- overflow ----
 
   [Test]
+  public void A_hosted_item_raises_the_events_of_its_control_with_itself_as_the_sender() {
+    // Converted handlers cast the sender to the item: (ToolStripComboBox)sender.
+    var senders = new List<object?>();
+    EventHandler record = (s, _) => senders.Add(s);
+    var combo = new ToolStripComboBox();
+    combo.Items.AddRange(["a", "b"]);
+    combo.SelectedIndexChanged += record;
+    combo.TextChanged += record;
+    combo.ComboBox.SelectedIndex = 1;
+    Assert.That(senders, Is.Not.Empty.And.All.SameAs(combo));
+
+    senders.Clear();
+    combo.SelectedIndexChanged -= record;
+    combo.TextChanged -= record;
+    combo.ComboBox.SelectedIndex = 0;
+    Assert.That(senders, Is.Empty);
+
+    var text = new ToolStripTextBox();
+    text.TextChanged += record;
+    text.TextChanged += record;
+    text.TextBox.Text = "x";
+    text.TextChanged -= record;
+    text.TextBox.Text = "y";
+    text.ReadOnlyChanged += record;
+    text.TextBox.ReadOnly = true;
+    Assert.That(senders, Has.Count.EqualTo(4).And.All.SameAs(text), "two handlers, then one, then ReadOnly");
+  }
+
+  [Test]
   public void Hosted_items_move_into_the_overflow_like_other_items() {
     var combo = new ToolStripComboBox();
     combo.Items.AddRange(["Draft", "Final"]);
@@ -280,7 +309,7 @@ internal sealed class ToolStripHostedItemTests {
   public void Text_box_item_change_events_are_the_hosted_box_events() {
     var item = new ToolStripTextBox();
     var raised = new List<string>();
-    void Log(object? sender, EventArgs e) => raised.Add(sender == item.TextBox ? "box" : "other");
+    void Log(object? sender, EventArgs e) => raised.Add(sender == item ? "item" : "other");
     item.AcceptsTabChanged += (s, e) => raised.Add("AcceptsTab");
     item.BorderStyleChanged += (s, e) => raised.Add("BorderStyle");
     item.HideSelectionChanged += (s, e) => raised.Add("HideSelection");
@@ -300,7 +329,7 @@ internal sealed class ToolStripHostedItemTests {
     item.ReadOnlyChanged -= Log;
     item.ReadOnly = false;
 
-    Assert.That(raised, Is.EqualTo(new[] { "AcceptsTab", "BorderStyle", "HideSelection", "Modified", "Multiline", "ReadOnly", "box", "TextBoxTextAlign", "ReadOnly" }));
+    Assert.That(raised, Is.EqualTo(new[] { "AcceptsTab", "BorderStyle", "HideSelection", "Modified", "Multiline", "ReadOnly", "item", "TextBoxTextAlign", "ReadOnly" }));
   }
 
   [Test]
@@ -400,7 +429,7 @@ internal sealed class ToolStripHostedItemTests {
     var item = new ToolStripComboBox { DropDownStyle = ComboBoxStyle.DropDown };
     CreateStrip(out _, out var backend, 300, item);
     var raised = new List<string>();
-    item.DropDownStyleChanged += (s, _) => raised.Add(s == item.ComboBox ? "DropDownStyle" : "other");
+    item.DropDownStyleChanged += (s, _) => raised.Add(s == item ? "DropDownStyle" : "other");
     item.TextUpdate += (_, _) => raised.Add("TextUpdate");
     item.TextChanged += (_, _) => raised.Add("TextChanged");
 

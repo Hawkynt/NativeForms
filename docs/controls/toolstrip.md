@@ -319,7 +319,7 @@ not keep, before Tab moves on and Escape closes.
 
 `Focus()` focuses the hosted control, and the host forwards its `TextChanged`, `KeyDown`, `KeyUp`,
 `KeyPress`, `Enter`, `Leave`, `GotFocus`, `LostFocus`, `Validating` and `Validated` events (the sender
-is the hosted control) and its `CausesValidation`.
+is the item, as in Windows Forms; so it is for the events of `ToolStripComboBox` and `ToolStripTextBox`) and its `CausesValidation`.
 `Focused` reports the hosted control's focus. A derived host hooks its control's own events in
 `OnSubscribeControlEvents` (called from the constructor) and unhooks them in `OnUnsubscribeControlEvents`
 (called from `Dispose()`, which then disposes the control).

@@ -696,7 +696,7 @@ strategy (may differ per platform; note exceptions inline).
       a click whose press was refused the focus is dropped (by `ButtonBase`, so on a painted button, check
       box or radio button and on a platform button or radio button), and a click on a `Button`/`RadioButton`
       that takes no focus (a macOS push button) validates like `PerformClick`. `ToolStripControlHost` forwards `CausesValidation`,
-      `Validating`, `Validated`. The form runs it from the peers' focus notifications, so Win32, GTK and
+      `Validating`, `Validated`, raised with the item as the sender like all its events (#537). The form runs it from the peers' focus notifications, so Win32, GTK and
       Cocoa share it; Win32 combo and list boxes now report their focus too. The flag is an attached entry
       only when off, the events ride the `SparseEventList`, the arguments are reused: no `Control` field, a
       Tab press allocates nothing (`ControlValidationTests`, `GtkFocusValidationTests`, `FocusModelTests`).
@@ -1214,7 +1214,8 @@ strategy (may differ per platform; note exceptions inline).
         paste skips what does not fit), `ResetOnPrompt`, `ResetOnSpace`, `SkipLiterals`,
         `MaskChanged`, and `ValidatingType` + `TypeValidationCompleted` on leaving the box: the type
         is parsed without reflection — the common `IParsable<T>` types by a switch, any other through
-        `SetValidatingType<T>()`; `Cancel` keeps the focus
+        `SetValidatingType<T>()`; `Cancel` cancels `Validating` (#537), so it follows `CausesValidation` and
+        `AutoValidate` and keeps the form open; an incomplete mask is not valid (`ControlValidationTests`)
   - [x] `FormatProvider` and `MaskedTextProvider` (#766): validation parses with the provider when one is
         set, else with `Culture`; `MaskedTextProvider` is a copy of the box's state as the .NET
         `System.ComponentModel.MaskedTextProvider` (mask, culture, prompt and password characters, options,

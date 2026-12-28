@@ -44,8 +44,8 @@ public sealed class TypeValidationEventArgs(Type? validatingType, bool isValidIn
   /// <summary>Why the text did not parse; empty when it did.</summary>
   public string Message { get; } = message;
 
-  /// <summary>Set by a handler that wants the box to keep the focus: the box takes it back once the focus change
-  /// that triggered the validation has finished.</summary>
+  /// <summary>Set by a handler that rejects the value: <see cref="Control.Validating"/> then arrives cancelled, so the box
+  /// keeps the focus where <see cref="Form.AutoValidate"/> prevents the change, and the form does not close.</summary>
   public bool Cancel { get; set; }
 }
 
@@ -232,8 +232,9 @@ public class MaskedTextBox : TextBox {
   /// <summary>Raised after <see cref="IsOverwriteMode"/> changed: the Insert key, or a new <see cref="InsertKeyMode"/>.</summary>
   public event EventHandler? IsOverwriteModeChanged;
 
-  /// <summary>Raised when the box has parsed its text as <see cref="ValidatingType"/>: as the focus leaves it,
-  /// and on <see cref="ValidateText"/>.</summary>
+  /// <summary>Raised when the box has parsed its text as <see cref="ValidatingType"/>: when it is validated, before
+  /// <see cref="Control.Validating"/> (the focus moves to a control that causes validation, the form validates or
+  /// closes), and on <see cref="ValidateText"/>. Text that does not complete the <see cref="Mask"/> is not valid.</summary>
   public event EventHandler<TypeValidationEventArgs>? TypeValidationCompleted;
 
   /// <summary>
@@ -475,7 +476,7 @@ public class MaskedTextBox : TextBox {
   }
 
   /// <summary>
-  /// The type the text is parsed as when the focus leaves the box, raising <see cref="TypeValidationCompleted"/>;
+  /// The type the text is parsed as when the box is validated, raising <see cref="TypeValidationCompleted"/>;
   /// <see langword="null"/> (the default) validates nothing. The common types are known by name — every
   /// <see cref="IParsable{TSelf}"/> numeric type, <see cref="DateTime"/>, <see cref="DateTimeOffset"/>,
   /// <see cref="DateOnly"/>, <see cref="TimeOnly"/>, <see cref="TimeSpan"/>, <see cref="Guid"/>,
@@ -562,13 +563,19 @@ public class MaskedTextBox : TextBox {
   }
 
   /// <inheritdoc/>
-  /// <remarks>Validates the text as <see cref="ValidatingType"/> and hides the prompts while
-  /// <see cref="HidePromptOnLeave"/> asks for it.</remarks>
+  /// <remarks>Parses the text as <see cref="ValidatingType"/> first, as Windows Forms does.</remarks>
+  protected override void OnValidating(System.ComponentModel.CancelEventArgs e) {
+    if (this.PerformTypeValidation() is { } result)
+      e.Cancel = result.Cancel;
+
+    base.OnValidating(e);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>Hides the prompts while <see cref="HidePromptOnLeave"/> asks for it.</remarks>
   protected override void OnLeave(EventArgs e) {
     base.OnLeave(e);
-    if (this.PerformTypeValidation() is { Cancel: true })
-      this.Focus();
-    else if (this.HidePromptOnLeave && _slots.Length != 0) {
+    if (this.HidePromptOnLeave && _slots.Length != 0) {
       this.Set(Options.PromptHidden, true);
       this.PushText(base.Text);
     }
@@ -666,12 +673,13 @@ public class MaskedTextBox : TextBox {
       return null;
 
     var text = this.Text;
-    var (valid, value) = parse(text, this.FormatProvider ?? this.Culture);
+    var complete = this.MaskCompleted;
+    var (valid, value) = complete ? parse(text, this.FormatProvider ?? this.Culture) : (false, null);
     var args = new TypeValidationEventArgs(
         this.ValidatingType,
         valid,
         valid ? value : null,
-        valid ? string.Empty : $"'{text}' is not a valid {this.ValidatingType?.Name}.");
+        valid ? string.Empty : !complete ? $"'{text}' does not complete the mask {this.Mask}." : $"'{text}' is not a valid {this.ValidatingType?.Name}.");
     this.OnTypeValidationCompleted(args);
     return args;
   }

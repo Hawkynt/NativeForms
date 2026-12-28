@@ -13,6 +13,14 @@ namespace Hawkynt.NativeForms;
 /// item sits in the overflow, where the item is listed with the box's text.
 /// </summary>
 public class ToolStripTextBox : ToolStripControlHost {
+  private static readonly object _acceptsTabChangedEvent = new();
+  private static readonly object _borderStyleChangedEvent = new();
+  private static readonly object _hideSelectionChangedEvent = new();
+  private static readonly object _modifiedChangedEvent = new();
+  private static readonly object _multilineChangedEvent = new();
+  private static readonly object _readOnlyChangedEvent = new();
+  private static readonly object _textBoxTextAlignChangedEvent = new();
+
   /// <summary>Creates an item hosting a new, empty text box, 100 pixels wide like its WinForms
   /// namesake.</summary>
   public ToolStripTextBox()
@@ -167,45 +175,101 @@ public class ToolStripTextBox : ToolStripControlHost {
 
   /// <summary>Raised after <see cref="AcceptsTab"/> changed.</summary>
   public event EventHandler? AcceptsTabChanged {
-    add => this.TextBox.AcceptsTabChanged += value;
-    remove => this.TextBox.AcceptsTabChanged -= value;
+    add {
+      if (this.AddItemHandler(_acceptsTabChangedEvent, value))
+        this.TextBox.AcceptsTabChanged += this.ForwardAcceptsTabChanged;
+    }
+    remove {
+      if (this.RemoveItemHandler(_acceptsTabChangedEvent, value))
+        this.TextBox.AcceptsTabChanged -= this.ForwardAcceptsTabChanged;
+    }
   }
+
+  private void ForwardAcceptsTabChanged(object? sender, EventArgs e) => (this.ItemHandler(_acceptsTabChangedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised after <see cref="BorderStyle"/> changed.</summary>
   public event EventHandler? BorderStyleChanged {
-    add => this.TextBox.BorderStyleChanged += value;
-    remove => this.TextBox.BorderStyleChanged -= value;
+    add {
+      if (this.AddItemHandler(_borderStyleChangedEvent, value))
+        this.TextBox.BorderStyleChanged += this.ForwardBorderStyleChanged;
+    }
+    remove {
+      if (this.RemoveItemHandler(_borderStyleChangedEvent, value))
+        this.TextBox.BorderStyleChanged -= this.ForwardBorderStyleChanged;
+    }
   }
+
+  private void ForwardBorderStyleChanged(object? sender, EventArgs e) => (this.ItemHandler(_borderStyleChangedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised after <see cref="HideSelection"/> changed.</summary>
   public event EventHandler? HideSelectionChanged {
-    add => this.TextBox.HideSelectionChanged += value;
-    remove => this.TextBox.HideSelectionChanged -= value;
+    add {
+      if (this.AddItemHandler(_hideSelectionChangedEvent, value))
+        this.TextBox.HideSelectionChanged += this.ForwardHideSelectionChanged;
+    }
+    remove {
+      if (this.RemoveItemHandler(_hideSelectionChangedEvent, value))
+        this.TextBox.HideSelectionChanged -= this.ForwardHideSelectionChanged;
+    }
   }
+
+  private void ForwardHideSelectionChanged(object? sender, EventArgs e) => (this.ItemHandler(_hideSelectionChangedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised after <see cref="Modified"/> changed.</summary>
   public event EventHandler? ModifiedChanged {
-    add => this.TextBox.ModifiedChanged += value;
-    remove => this.TextBox.ModifiedChanged -= value;
+    add {
+      if (this.AddItemHandler(_modifiedChangedEvent, value))
+        this.TextBox.ModifiedChanged += this.ForwardModifiedChanged;
+    }
+    remove {
+      if (this.RemoveItemHandler(_modifiedChangedEvent, value))
+        this.TextBox.ModifiedChanged -= this.ForwardModifiedChanged;
+    }
   }
+
+  private void ForwardModifiedChanged(object? sender, EventArgs e) => (this.ItemHandler(_modifiedChangedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised after <see cref="Multiline"/> changed.</summary>
   public event EventHandler? MultilineChanged {
-    add => this.TextBox.MultilineChanged += value;
-    remove => this.TextBox.MultilineChanged -= value;
+    add {
+      if (this.AddItemHandler(_multilineChangedEvent, value))
+        this.TextBox.MultilineChanged += this.ForwardMultilineChanged;
+    }
+    remove {
+      if (this.RemoveItemHandler(_multilineChangedEvent, value))
+        this.TextBox.MultilineChanged -= this.ForwardMultilineChanged;
+    }
   }
+
+  private void ForwardMultilineChanged(object? sender, EventArgs e) => (this.ItemHandler(_multilineChangedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised after <see cref="ReadOnly"/> changed.</summary>
   public event EventHandler? ReadOnlyChanged {
-    add => this.TextBox.ReadOnlyChanged += value;
-    remove => this.TextBox.ReadOnlyChanged -= value;
+    add {
+      if (this.AddItemHandler(_readOnlyChangedEvent, value))
+        this.TextBox.ReadOnlyChanged += this.ForwardReadOnlyChanged;
+    }
+    remove {
+      if (this.RemoveItemHandler(_readOnlyChangedEvent, value))
+        this.TextBox.ReadOnlyChanged -= this.ForwardReadOnlyChanged;
+    }
   }
+
+  private void ForwardReadOnlyChanged(object? sender, EventArgs e) => (this.ItemHandler(_readOnlyChangedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised after <see cref="TextBoxTextAlign"/> changed.</summary>
   public event EventHandler? TextBoxTextAlignChanged {
-    add => this.TextBox.TextAlignChanged += value;
-    remove => this.TextBox.TextAlignChanged -= value;
+    add {
+      if (this.AddItemHandler(_textBoxTextAlignChangedEvent, value))
+        this.TextBox.TextAlignChanged += this.ForwardTextBoxTextAlignChanged;
+    }
+    remove {
+      if (this.RemoveItemHandler(_textBoxTextAlignChangedEvent, value))
+        this.TextBox.TextAlignChanged -= this.ForwardTextBoxTextAlignChanged;
+    }
   }
+
+  private void ForwardTextBoxTextAlignChanged(object? sender, EventArgs e) => (this.ItemHandler(_textBoxTextAlignChangedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Selects <paramref name="length"/> characters from <paramref name="start"/>.</summary>
   public void Select(int start, int length) => this.TextBox.Select(start, length);
