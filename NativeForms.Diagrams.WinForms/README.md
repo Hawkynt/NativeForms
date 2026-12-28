@@ -18,7 +18,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 ## ✨ Features
 
 - `GraphicsDiagramRenderer`: a renderer written against the original's `DiagramRenderer` keeps its code. It gets a GDI+ `Graphics`, the plot area, the highlighted node and the hit-test registration of the original, and its drawing helpers.
-- The original's built-in renderers by name, to derive from or to set: each draws as the toolkit's renderer of its type; `TreeDiagramRenderer` and `NetworkTopologyDiagramRenderer` have their layout setting.
+- The original's built-in renderers by name, to derive from or to set: each draws as the toolkit's renderer of its type and keeps its settings (`NodeWidth`, `LevelSpacing`, `Orientation`, …) with the original's defaults. Sizes of nodes are the least they get, so no text is cut.
 - `BuildTree` and `Depth` on hierarchy nodes, and the data's lists as `List<T>` (`FieldList`, `MethodList`, `AttributeList`, …) for code that assigns them.
 - Independent of the chart packages. No reflection: trim- and NativeAOT-safe.
 

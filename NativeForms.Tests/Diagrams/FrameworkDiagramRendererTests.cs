@@ -144,8 +144,8 @@ internal sealed class FrameworkDiagramRendererTests {
 
   [Test]
   public void A_renderer_deriving_from_one_of_the_original_draws_over_its_picture() {
-    var plain = DiagramSamples.Realize(Diagram(), out _).RaisePaint().Operations;
-    var renderer = new Marked();
+    var plain = DiagramSamples.Realize(Diagram(new NetworkDiagramRenderer { MinNodeSize = 20 }), out _).RaisePaint().Operations;
+    var renderer = new Marked { MinNodeSize = 20 };
     var diagram = Diagram(renderer);
     var canvas = DiagramSamples.Realize(diagram, out _);
     var painted = canvas.RaisePaint().Operations;
@@ -157,9 +157,9 @@ internal sealed class FrameworkDiagramRendererTests {
     });
   }
 
-  /// <summary>Every renderer the original ships, by its type.</summary>
+  /// <summary>Renderers the original ships without sizes of their own, and one whose size is the toolkit's.</summary>
   private static GraphicsDiagramRenderer[] Originals => [
-    new SankeyDiagramRenderer(), new ChordDiagramRenderer(), new TreeDiagramRenderer(), new FlowChartDiagramRenderer(), new ClassDiagramRenderer(),
+    new ChordDiagramRenderer(), new TreeDiagramRenderer(), new FlowChartDiagramRenderer(), new ObjectDiagramRenderer(),
     new C4ContextDiagramRenderer(), new C4DeploymentDiagramRenderer(), new KanbanDiagramRenderer(), new SWOTDiagramRenderer(), new WaveformDiagramRenderer(),
   ];
 
@@ -172,6 +172,102 @@ internal sealed class FrameworkDiagramRendererTests {
     DiagramSamples.Fill(actual);
     var painted = DiagramSamples.Realize(actual, out _).RaisePaint().Operations;
     Assert.That(painted, Is.EqualTo(DiagramSamples.Realize(expected, out _).RaisePaint().Operations));
+  }
+
+  private static TestCaseData Setting<T>(string name, float value, Action<T, float> set, Func<T, float> get) where T : BuiltInDiagramRenderer, new()
+    => new TestCaseData(new T(), (Action<BuiltInDiagramRenderer>)(r => set((T)r, value)), (Func<BuiltInDiagramRenderer, float>)(r => get((T)r)), value).SetArgDisplayNames(typeof(T).Name, name);
+
+  /// <summary>The settings of the original's renderers, each with a value that has to show.</summary>
+  private static IEnumerable<TestCaseData> Settings => [
+    Setting<SankeyDiagramRenderer>("NodeWidth", 40, static (r, v) => r.NodeWidth = v, static r => r.NodeWidth),
+    Setting<SankeyDiagramRenderer>("NodePadding", 40, static (r, v) => r.NodePadding = v, static r => r.NodePadding),
+    Setting<ChordDiagramRenderer>("GroupGap", 12, static (r, v) => r.GroupGap = v, static r => r.GroupGap),
+    Setting<NetworkDiagramRenderer>("MinNodeSize", 26, static (r, v) => r.MinNodeSize = v, static r => r.MinNodeSize),
+    Setting<NetworkDiagramRenderer>("MaxNodeSize", 60, static (r, v) => r.MaxNodeSize = v, static r => r.MaxNodeSize),
+    Setting<OrgChartDiagramRenderer>("NodeWidth", 200, static (r, v) => r.NodeWidth = v, static r => r.NodeWidth),
+    Setting<OrgChartDiagramRenderer>("NodeHeight", 90, static (r, v) => r.NodeHeight = v, static r => r.NodeHeight),
+    Setting<OrgChartDiagramRenderer>("LevelSpacing", 80, static (r, v) => r.LevelSpacing = v, static r => r.LevelSpacing),
+    Setting<OrgChartDiagramRenderer>("SiblingSpacing", 60, static (r, v) => r.SiblingSpacing = v, static r => r.SiblingSpacing),
+    Setting<WBSDiagramRenderer>("NodeWidth", 200, static (r, v) => r.NodeWidth = v, static r => r.NodeWidth),
+    Setting<WBSDiagramRenderer>("NodeHeight", 90, static (r, v) => r.NodeHeight = v, static r => r.NodeHeight),
+    Setting<WBSDiagramRenderer>("HorizontalSpacing", 60, static (r, v) => r.HorizontalSpacing = v, static r => r.HorizontalSpacing),
+    Setting<WBSDiagramRenderer>("VerticalSpacing", 60, static (r, v) => r.VerticalSpacing = v, static r => r.VerticalSpacing),
+    Setting<FishboneDiagramRenderer>("BoneAngle", 80, static (r, v) => r.BoneAngle = v, static r => r.BoneAngle),
+    Setting<DecisionTreeDiagramRenderer>("DecisionSize", 180, static (r, v) => r.DecisionSize = v, static r => r.DecisionSize),
+    Setting<DecisionTreeDiagramRenderer>("OutcomeWidth", 200, static (r, v) => r.OutcomeWidth = v, static r => r.OutcomeWidth),
+    Setting<DecisionTreeDiagramRenderer>("OutcomeHeight", 90, static (r, v) => r.OutcomeHeight = v, static r => r.OutcomeHeight),
+    Setting<ClassDiagramRenderer>("ClassWidth", 250, static (r, v) => r.ClassWidth = v, static r => r.ClassWidth),
+    Setting<ClassDiagramRenderer>("HeaderHeight", 90, static (r, v) => r.HeaderHeight = v, static r => r.HeaderHeight),
+    Setting<ClassDiagramRenderer>("MemberLineHeight", 40, static (r, v) => r.MemberLineHeight = v, static r => r.MemberLineHeight),
+    Setting<SequenceDiagramRenderer>("HeaderHeight", 80, static (r, v) => r.HeaderHeight = v, static r => r.HeaderHeight),
+    Setting<SequenceDiagramRenderer>("LifelineSpacing", 220, static (r, v) => r.LifelineSpacing = v, static r => r.LifelineSpacing),
+    Setting<SequenceDiagramRenderer>("MessageSpacing", 80, static (r, v) => r.MessageSpacing = v, static r => r.MessageSpacing),
+    Setting<StateDiagramRenderer>("StateWidth", 200, static (r, v) => r.StateWidth = v, static r => r.StateWidth),
+    Setting<StateDiagramRenderer>("StateHeight", 90, static (r, v) => r.StateHeight = v, static r => r.StateHeight),
+    Setting<ActivityDiagramRenderer>("ActivityWidth", 200, static (r, v) => r.ActivityWidth = v, static r => r.ActivityWidth),
+    Setting<ActivityDiagramRenderer>("ActivityHeight", 90, static (r, v) => r.ActivityHeight = v, static r => r.ActivityHeight),
+    Setting<UseCaseDiagramRenderer>("UseCaseWidth", 250, static (r, v) => r.UseCaseWidth = v, static r => r.UseCaseWidth),
+    Setting<UseCaseDiagramRenderer>("UseCaseHeight", 120, static (r, v) => r.UseCaseHeight = v, static r => r.UseCaseHeight),
+    Setting<UseCaseDiagramRenderer>("ActorSize", 80, static (r, v) => r.ActorSize = v, static r => r.ActorSize),
+    Setting<ComponentDiagramRenderer>("ComponentWidth", 220, static (r, v) => r.ComponentWidth = v, static r => r.ComponentWidth),
+    Setting<ComponentDiagramRenderer>("ComponentHeight", 120, static (r, v) => r.ComponentHeight = v, static r => r.ComponentHeight),
+    Setting<DeploymentDiagramRenderer>("NodeWidth", 260, static (r, v) => r.NodeWidth = v, static r => r.NodeWidth),
+    Setting<DeploymentDiagramRenderer>("NodeHeight", 180, static (r, v) => r.NodeHeight = v, static r => r.NodeHeight),
+    Setting<PackageDiagramRenderer>("PackageWidth", 260, static (r, v) => r.PackageWidth = v, static r => r.PackageWidth),
+    Setting<PackageDiagramRenderer>("PackageHeight", 160, static (r, v) => r.PackageHeight = v, static r => r.PackageHeight),
+    Setting<TimingDiagramRenderer>("RowHeight", 30, static (r, v) => r.RowHeight = v, static r => r.RowHeight),
+  ];
+
+  [TestCaseSource(nameof(Settings))]
+  public void A_setting_of_the_original_shows_and_does_so_after_the_first_paint_too(BuiltInDiagramRenderer renderer, Action<BuiltInDiagramRenderer> set, Func<BuiltInDiagramRenderer, float> get, float value) {
+    var diagram = DiagramSamples.Bare(renderer.DiagramType, 1600, 1400);
+    DiagramSamples.Fill(diagram);
+    diagram.CustomRenderer = renderer;
+    var canvas = DiagramSamples.Realize(diagram, out _);
+    var before = canvas.RaisePaint().Operations.ToArray();
+    set(renderer);
+    var after = canvas.RaisePaint().Operations.ToArray();
+    Assert.Multiple(() => {
+      Assert.That(get(renderer), Is.EqualTo(value));
+      Assert.That(after, Is.Not.EqualTo(before));
+      Assert.That(canvas.RaisePaint().Operations, Is.EqualTo(after));
+    });
+  }
+
+  private static DiagramControl Sized(BuiltInDiagramRenderer renderer) {
+    var diagram = DiagramSamples.Bare(renderer.DiagramType, 1600, 1400);
+    DiagramSamples.Fill(diagram);
+    diagram.CustomRenderer = renderer;
+    return diagram;
+  }
+
+  [Test]
+  public void Sizes_of_the_original_are_the_least_a_node_gets() {
+    var states = Sized(new StateDiagramRenderer { StateWidth = 140, StateHeight = 70 });
+    var classes = Sized(new ClassDiagramRenderer { ClassWidth = 220, HeaderHeight = 60, MemberLineHeight = 30 });
+    var packages = Sized(new PackageDiagramRenderer { PackageWidth = 180, PackageHeight = 90 });
+    var small = Sized(new StateDiagramRenderer { StateWidth = 1, StateHeight = float.NaN });
+    var plain = DiagramSamples.Bare(DiagramType.StateDiagram, 1600, 1400);
+    DiagramSamples.Fill(plain);
+    Assert.Multiple(() => {
+      foreach (var node in states.Nodes)
+        Assert.That(states.Scene.BoundsOf(node) is { Width: >= 139, Height: >= 69 }, $"{node.Id} {states.Scene.BoundsOf(node)}");
+      Assert.That(classes.ClassNodes.Select(classes.Scene.BoundsOf).Select(static b => b.Width), Is.All.EqualTo(220).Within(2));
+      Assert.That(classes.Scene.BoundsOf(classes.ClassNodes[1]).Height, Is.EqualTo(60 + 10 + 2 * 31).Within(3), "head, rule and two fields");
+      Assert.That(packages.Scene.BoundsOf(packages.Packages[2]) is { Width: >= 179, Height: >= 101 }, "the tab stands on top");
+      foreach (var (own, given) in small.Nodes.Zip(plain.Nodes))
+        Assert.That(small.Scene.BoundsOf(own), Is.EqualTo(plain.Scene.BoundsOf(given)), "a text is never cut");
+    });
+  }
+
+  [Test]
+  public void Lifelines_and_messages_keep_the_distance_asked_for() {
+    var diagram = Sized(new SequenceDiagramRenderer { LifelineSpacing = 300, MessageSpacing = 90 });
+    var lines = diagram.Lifelines.Select(diagram.Scene.BoundsOf).Select(static b => b.X + b.Width / 2).ToArray();
+    Assert.Multiple(() => {
+      Assert.That(lines[1] - lines[0], Is.EqualTo(300).Within(1));
+      Assert.That(lines[2] - lines[1], Is.EqualTo(300).Within(1));
+    });
   }
 
   /// <summary>A C4 renderer of the application's own, on the shapes of the original.</summary>

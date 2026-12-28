@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Linq;
 using Hawkynt.NativeForms.Charting;
 using Hawkynt.NativeForms.Charting.WinForms;
 using Hawkynt.NativeForms.Charting.WinForms.Renderers;
@@ -264,6 +265,66 @@ internal sealed class FrameworkChartTests {
     Assert.Multiple(() => {
       Assert.That(hole, Is.EqualTo(0.7).Within(1e-6));
       Assert.That((chart.Series[0].Options.LowColor, chart.Series[0].EffectiveColor), Is.EqualTo((Color.Black, Color.Lime)));
+    });
+  }
+
+  private static readonly Color _own = Color.FromArgb(1, 2, 3);
+  private static ChartPoint[] Prices => [new(1, 12, 8, 9, 11), new(2, 13, 6, 11, 7), new(3, 22, 6, 7, 21), new(4, 21, 4, 20, 5), new(5, 30, 4, 5, 28)];
+
+  private static TestCaseData Setting<T>(string name, Action<T> set, params ChartPoint[] points) where T : BuiltInRenderer, new()
+    => new TestCaseData(new T(), (Action<BuiltInRenderer>)(r => set((T)r)), points).SetArgDisplayNames(typeof(T).Name, name);
+
+  private static ChartPoint[] Values(params double[] values) => [.. values.Select(static (v, i) => new ChartPoint(i, v))];
+
+  private static ChartPoint[] Tasks => [
+    new GanttTask("a", "First", new(2025, 1, 1), new(2025, 1, 11)) { Progress = 50 }, new GanttTask("b", "Second", new(2025, 1, 11), new(2025, 1, 21), "a"),
+  ];
+
+  private static ChartPoint[] Events => [new TimelineEvent(new(2025, 1, 1), "A"), new TimelineEvent(new(2025, 2, 1), "B"), new TimelineEvent(new(2025, 3, 1), "C")];
+
+  private static ChartPoint[] Changes => [.. Values(5, -3, 4), new ChartTotal("Sum")];
+
+  /// <summary>The settings of the original's renderers, each with a value that has to show.</summary>
+  private static IEnumerable<TestCaseData> Settings => [
+    Setting<CandlestickRenderer>("BullishColor", static r => r.BullishColor = _own, Prices),
+    Setting<CandlestickRenderer>("BearishColor", static r => r.BearishColor = _own, Prices),
+    Setting<OHLCRenderer>("BullishColor", static r => r.BullishColor = _own, Prices),
+    Setting<OHLCRenderer>("BearishColor", static r => r.BearishColor = _own, Prices),
+    Setting<RenkoChartRenderer>("BullishColor", static r => r.BullishColor = _own, Prices),
+    Setting<RenkoChartRenderer>("BearishColor", static r => r.BearishColor = _own, Prices),
+    Setting<KagiChartRenderer>("YangColor", static r => r.YangColor = _own, Prices),
+    Setting<KagiChartRenderer>("YinColor", static r => r.YinColor = _own, Prices),
+    Setting<PointFigureRenderer>("XColor", static r => r.XColor = _own, Prices),
+    Setting<PointFigureRenderer>("OColor", static r => r.OColor = _own, Prices),
+    Setting<WaterfallChartRenderer>("PositiveColor", static r => r.PositiveColor = _own, Changes),
+    Setting<WaterfallChartRenderer>("NegativeColor", static r => r.NegativeColor = _own, Changes),
+    Setting<WaterfallChartRenderer>("TotalColor", static r => r.TotalColor = _own, Changes),
+    Setting<GanttChartRenderer>("CompletedColor", static r => r.CompletedColor = _own, Tasks),
+    Setting<GanttChartRenderer>("RemainingColor", static r => r.RemainingColor = _own, Tasks),
+    Setting<GanttChartRenderer>("ShowDependencies", static r => r.ShowDependencies = false, Tasks),
+    Setting<TimelineChartRenderer>("AxisColor", static r => r.AxisColor = _own, Events),
+    Setting<TimelineChartRenderer>("AlternatePosition", static r => r.AlternatePosition = false, Events),
+    Setting<FunnelChartRenderer>("NeckWidth", static r => r.NeckWidth = 0.6f, Values(9, 6, 4, 2)),
+    Setting<FunnelChartRenderer>("NeckHeight", static r => r.NeckHeight = 0.1f, Values(9, 6, 4, 2)),
+    Setting<GaugeChartRenderer>("StartAngle", static r => r.StartAngle = 180, Values(40)),
+    Setting<GaugeChartRenderer>("SweepAngle", static r => r.SweepAngle = 180, Values(40)),
+    Setting<GaugeChartRenderer>("ArcThickness", static r => r.ArcThickness = 0.5f, Values(40)),
+    Setting<TreemapRenderer>("Padding", static r => r.Padding = 12, Values(9, 6, 4, 2)),
+    Setting<HeatmapRenderer>("CellPadding", static r => r.CellPadding = 6, new ChartCell(0, 0, 1), new ChartCell(1, 1, 5)),
+    Setting<IconArrayRenderer>("TotalIcons", static r => r.TotalIcons = 40, Values(3, 1)),
+  ];
+
+  [TestCaseSource(nameof(Settings))]
+  public void A_setting_of_the_original_shows_and_does_so_after_the_first_paint_too(BuiltInRenderer renderer, Action<BuiltInRenderer> set, ChartPoint[] points) {
+    var chart = new Chart { ChartType = renderer.ChartType, ShowLegend = false, CustomRenderer = renderer };
+    chart.Series.Add("S").Points.AddRange(points);
+    var canvas = ChartTypeTests.Realize(chart);
+    var before = Paint(canvas);
+    set(renderer);
+    var after = Paint(canvas);
+    Assert.Multiple(() => {
+      Assert.That(after, Is.Not.EqualTo(before));
+      Assert.That(Paint(canvas), Is.EqualTo(after));
     });
   }
 

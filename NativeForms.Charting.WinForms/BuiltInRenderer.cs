@@ -10,6 +10,8 @@ namespace Hawkynt.NativeForms.Charting.WinForms;
 public abstract class BuiltInRenderer : GraphicsChartRenderer {
   private readonly ChartRenderer _inner;
 
+  private WeakReference<Chart>? _drawn;
+
   private protected BuiltInRenderer(ChartType type) => _inner = ChartRenderers.BuiltInOrLine(type);
 
   internal sealed override bool PaintsByItself => false;
@@ -63,7 +65,22 @@ public abstract class BuiltInRenderer : GraphicsChartRenderer {
   public sealed override string? DescribeValues(ChartSeries series, int index) => _inner.DescribeValues(series, index);
 
   /// <inheritdoc/>
-  public sealed override void Layout(ChartRenderContext context) => _inner.Layout(context);
+  public sealed override void Layout(ChartRenderContext context) {
+    ArgumentNullException.ThrowIfNull(context);
+    if (context.Chart is { } chart && !(_drawn?.TryGetTarget(out var last) == true && ReferenceEquals(last, chart)))
+      _drawn = new(chart);
+    _inner.Layout(context);
+  }
+
+  /// <summary>Takes a setting over; the chart drawn last shows it.</summary>
+  private protected void Set<T>(ref T storage, T value) {
+    if (EqualityComparer<T>.Default.Equals(storage, value))
+      return;
+
+    storage = value;
+    if (_drawn?.TryGetTarget(out var chart) == true)
+      chart.ModelChanged();
+  }
 
   /// <inheritdoc/>
   public override void Render(GraphicsChartRenderContext context) {

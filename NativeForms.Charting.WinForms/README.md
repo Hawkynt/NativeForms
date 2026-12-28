@@ -21,7 +21,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - The control-wide settings the toolkit has per axis or legend: `ShowGrid`, `GridColor`, `GridLineStyle`, `LegendPosition`, `XAxisTitle`, `XAxisMin`, `AutoScale`.
 - `EnableZoom`, `EnablePan` and `ResetZoom`, and the original's `SelectionChanged` and `ZoomChanged` on `chart.FrameworkEvents`.
 - `GraphicsChartRenderer`: a renderer written against the original's `ChartRenderer` keeps its code. It gets a GDI+ `Graphics`, the plot area, the ranges and the hit-test registration of the original, and its helpers (`ValueToPixelX`, `DrawMarker`, `FillRoundedRectangle`, `GetGradientColor`, …).
-- The original's built-in renderers by name, to derive from or to set: each draws as the toolkit's renderer of its type.
+- The original's built-in renderers by name, to derive from or to set: each draws as the toolkit's renderer of its type and keeps its settings (`NeckWidth`, `BullishColor`, `ArcThickness`, …) with the original's defaults.
 - No second chart control and no reflection: trim- and NativeAOT-safe.
 
 ## 🚀 Quick start
@@ -65,7 +65,7 @@ sealed class Crosses : GraphicsChartRenderer {
 
 ## ⚠️ Limitations
 
-- Details of the original's own drawing (`FunnelChartRenderer.NeckWidth`, `CandlestickRenderer.BullishColor`, …) have no counterpart: the toolkit's renderers have their own look. The importer drops such an assignment and lists it.
+- `CalendarHeatmapRenderer.ColorSteps` is there but has no effect, as in the original.
 
 ## ❤️ Support
 
