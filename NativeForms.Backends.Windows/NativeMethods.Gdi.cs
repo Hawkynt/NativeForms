@@ -566,6 +566,13 @@ internal static unsafe partial class NativeMethods {
   [return: MarshalAs(UnmanagedType.Bool)]
   internal static partial bool GetTextMetricsW(nint hdc, out TEXTMETRICW lptm);
 
+  /// <summary>
+  /// Copies a table of the selected font's file, named by its tag with the first letter in the low byte; without a
+  /// buffer it answers the table's size, and <c>GDI_ERROR</c> (-1) when the font has none.
+  /// </summary>
+  [LibraryImport("gdi32.dll")]
+  internal static partial uint GetFontData(nint hdc, uint dwTable, uint dwOffset, byte[]? pvBuffer, uint cjBuffer);
+
   /// <summary>Requests notification (<c>WM_MOUSELEAVE</c>) when the pointer leaves a window.</summary>
   [LibraryImport("user32.dll")]
   [return: MarshalAs(UnmanagedType.Bool)]

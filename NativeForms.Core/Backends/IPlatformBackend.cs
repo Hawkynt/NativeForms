@@ -275,6 +275,14 @@ public interface IPlatformBackend {
   Size MeasureLabelText(string text, Font font) => this.MeasureText(text, font);
 
   /// <summary>
+  /// A copy of one table of the font file the platform draws <paramref name="font"/> with, by its four-letter
+  /// OpenType <paramref name="tag"/> (<c>glyf</c>, <c>OS/2</c>, <c>CFF </c> with its blank): for a caller that needs
+  /// the design metrics or the outlines themselves, as text turned into a path does. <see langword="null"/> when the
+  /// font has no such table or the platform does not hand it out.
+  /// </summary>
+  byte[]? GetFontTable(Font font, string tag) => null;
+
+  /// <summary>
   /// Shows the platform's native message box, application-modal, and blocks until the user picks a
   /// button. With an <paramref name="owner"/> the box is owned by (transient to) that window.
   /// Returns which button was pressed.

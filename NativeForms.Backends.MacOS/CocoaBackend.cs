@@ -226,6 +226,24 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   }
 
   /// <inheritdoc/>
+  public unsafe byte[]? GetFontTable(Font font, string tag) {
+    if (tag.Length != 4 || CocoaFontCache.FontFor(font) is not (not 0 and var face))
+      return null;
+
+    var name = (uint)(tag[0] << 24 | tag[1] << 16 | tag[2] << 8 | tag[3]);
+    var data = CocoaNative.CTFontCopyTable(face, name, 0);
+    if (data == 0)
+      return null;
+
+    try {
+      var length = (int)CocoaNative.CFDataGetLength(data);
+      return length <= 0 ? null : new ReadOnlySpan<byte>((void*)CocoaNative.CFDataGetBytePtr(data), length).ToArray();
+    } finally {
+      CocoaNative.CFRelease(data);
+    }
+  }
+
+  /// <inheritdoc/>
   public IButtonPeer CreateButton() => new CocoaButtonPeer();
 
   /// <inheritdoc/>

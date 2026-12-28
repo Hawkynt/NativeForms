@@ -492,6 +492,11 @@ internal sealed class HeadlessBackend : IPlatformBackend {
   /// <see cref="MeasureText"/>, the interface's default.</summary>
   public Func<string, Font, Size>? LabelTextMeasure { get; set; }
 
+  /// <summary>When set, plays a platform that hands out the tables of its fonts' files; none by default.</summary>
+  public Func<Font, string, byte[]?>? FontTables { get; set; }
+
+  public byte[]? GetFontTable(Font font, string tag) => this.FontTables?.Invoke(font, tag);
+
   public Size MeasureLabelText(string text, Font font)
       => this.LabelTextMeasure is { } measure ? measure(text, font) : this.MeasureText(text, font);
 

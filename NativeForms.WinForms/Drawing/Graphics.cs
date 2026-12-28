@@ -908,6 +908,11 @@ public sealed partial class Graphics : IDisposable {
       return;
 
     var text = Prefix(s, format?.HotkeyPrefix ?? HotkeyPrefix.None);
+    if (HasTabStops(text, format)) {
+      this.Tabbed(text, font, format!, layoutRectangle, brush);
+      return;
+    }
+
     if (layoutRectangle.Width <= 0 && layoutRectangle.Height <= 0) {
       this.DrawString(text, font, brush, layoutRectangle.Location, format);
       return;
@@ -943,6 +948,11 @@ public sealed partial class Graphics : IDisposable {
       return;
 
     var text = Prefix(s, format?.HotkeyPrefix ?? HotkeyPrefix.None);
+    if (HasTabStops(text, format)) {
+      this.Tabbed(text, font, format!, new(point.X, point.Y, 0, 0), brush);
+      return;
+    }
+
     var h = Horizontal(format);
     var v = (int)(format?.LineAlignment ?? StringAlignment.Near);
     if (!_transform.KeepsLetterShapes) {
@@ -963,6 +973,42 @@ public sealed partial class Graphics : IDisposable {
   /// <summary>Draws text with its top left at (<paramref name="x"/>, <paramref name="y"/>).</summary>
   public void DrawString(string? s, Font font, Brush brush, float x, float y, StringFormat? format = null) => this.DrawString(s, font, brush, new PointF(x, y), format);
 
+  private static bool HasTabStops(string text, StringFormat? format) => format is not null && !format.TabStops.IsEmpty && text.Contains('\t', StringComparison.Ordinal);
+
+  /// <summary>
+  /// Draws text with tabs to the stops of <paramref name="format"/>, or only measures it without a
+  /// <paramref name="brush"/>: a line per hard break, each piece between two tabs by itself.
+  /// </summary>
+  private SizeF Tabbed(string text, Font font, StringFormat format, RectangleF box, Brush? brush) {
+    var lines = text.ReplaceLineEndings("\n").Split('\n');
+    var height = this.Measure("Ag", font, int.MaxValue).Height;
+    var (h, v) = (Horizontal(format), (int)format.LineAlignment);
+    var widest = 0.0;
+    for (var i = 0; i < lines.Length; ++i) {
+      var pieces = lines[i].Split('\t');
+      var width = 0.0;
+      for (var k = 0; k < pieces.Length; ++k)
+        width = (k == 0 ? 0 : format.NextTab(width)) + this.Width(pieces[k], font);
+      widest = Math.Max(widest, width);
+      if (brush is null)
+        continue;
+
+      var left = box.X + (h * (box.Width - width) / 2);
+      var top = box.Y + (v * (box.Height - (lines.Length * height)) / 2) + (i * height);
+      width = 0;
+      for (var k = 0; k < pieces.Length; ++k) {
+        if (k > 0)
+          width = format.NextTab(width);
+        this.DrawString(pieces[k], font, brush, new PointF((float)(left + width), top));
+        width += this.Width(pieces[k], font);
+      }
+    }
+
+    return new((float)widest, lines.Length * height);
+  }
+
+  private int Width(string text, Font font) => text.Length == 0 ? 0 : this.Measure(text, font, int.MaxValue).Width;
+
   /// <summary>The size the text takes on one line per hard break.</summary>
   public SizeF MeasureString(string? text, Font font) => this.MeasureString(text, font, 0, null);
 
@@ -973,6 +1019,9 @@ public sealed partial class Graphics : IDisposable {
   public SizeF MeasureString(string? text, Font font, int width, StringFormat? format) {
     if (string.IsNullOrEmpty(text))
       return SizeF.Empty;
+
+    if (HasTabStops(text, format))
+      return this.Tabbed(Prefix(text, format!.HotkeyPrefix), font, format, default, null);
 
     var wrap = width > 0 && (format is null || (format.FormatFlags & StringFormatFlags.NoWrap) == 0);
     return this.Measure(Prefix(text, format?.HotkeyPrefix ?? HotkeyPrefix.None), font, wrap ? width : int.MaxValue);

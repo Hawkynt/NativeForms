@@ -322,7 +322,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.StringFormat", "Hawkynt.NativeForms.WinForms.Drawing.StringFormat", "text") {
-      Note = "Alignment and LineAlignment become the toolkit's ContentAlignment; text wraps between words unless NoWrap is set; the ellipsis trimmings become TextTrimming.Ellipsis.",
+      Note = "Alignment and LineAlignment become the toolkit's ContentAlignment; text wraps between words unless NoWrap is set; the ellipsis trimmings become TextTrimming.Ellipsis. Text with tab stops is drawn a line per hard break. GraphicsPath.AddString lays text out as GDI+ does, with every trimming, flag and stop.",
       Members = [
         Ok("Alignment", "text"),
         Ok("LineAlignment", "text"),
@@ -333,8 +333,8 @@ public sealed partial class GdiPlusMapping {
         Ok("GenericTypographic", "text"),
         Ok("Clone", "text"),
         Ok("Dispose", "text"),
-        No("SetTabStops", "text", "Tabs are drawn as the platform draws them."),
-        No("GetTabStops", "text", "Tabs are drawn as the platform draws them."),
+        Ok("SetTabStops", "text"),
+        Ok("GetTabStops", "text"),
         Ok("SetMeasurableCharacterRanges", "text"),
         No("DigitSubstitutionLanguage", "text", NoDigitSubstitution),
         No("DigitSubstitutionMethod", "text", NoDigitSubstitution),
@@ -435,7 +435,7 @@ public sealed partial class GdiPlusMapping {
         Ok("Transform", "paths"),
         Ok("Clone", "paths"),
         Ok("Dispose", "paths"),
-        No("AddString", "paths", "Text outlines have no counterpart."),
+        Ok("AddString", "paths"),
         Ok("ClearMarkers", "paths"),
         Ok("SetMarkers", "paths"),
         Ok("GetPathPoints", "paths"),
@@ -753,7 +753,7 @@ public sealed partial class GdiPlusMapping {
       ],
     },
     new("System.Drawing.FontFamily", "Hawkynt.NativeForms.WinForms.Drawing.FontFamily", "text") {
-      Note = "A family name, which converts to the name where the toolkit's font takes one (`new Font(family, 9f)`); the generic families are the platform's faces; every style is available, as the backend synthesises it; metrics are in design units of an em of 2048, the line spacing measured by the backend.",
+      Note = "A family name, which converts to the name where the toolkit's font takes one (`new Font(family, 9f)`); the generic families are the platform's faces; every style is available, as the backend synthesises it; metrics are the font's own, in its design units.",
       Members = [
         Ok("Name", "text"),
         Ok("GetName", "text"),
@@ -764,8 +764,8 @@ public sealed partial class GdiPlusMapping {
         Ok("GetEmHeight", "text"),
         Ok("GetLineSpacing", "text"),
         Ok("Dispose", "text"),
-        No("GetCellAscent", "text", "The backends measure a line, not the ascent and descent of a face."),
-        No("GetCellDescent", "text", "The backends measure a line, not the ascent and descent of a face."),
+        Ok("GetCellAscent", "text"),
+        Ok("GetCellDescent", "text"),
         No("Families", "text", NoFontCollections),
         No("GetFamilies", "text", NoFontCollections),
       ],

@@ -1083,6 +1083,58 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_TextInAPathTabStopsAndFaceMetrics_Then_TheyConvertBuildAndRun() {
+    const string outlined = """
+      using System.Drawing;
+      using System.Drawing.Drawing2D;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        protected override void OnPaint(PaintEventArgs e) {
+          base.OnPaint(e);
+          using (var path = new GraphicsPath())
+          using (var format = new StringFormat { Alignment = StringAlignment.Center }) {
+            path.AddString("Title", Font.FontFamily, (int)FontStyle.Bold, 32f, ClientRectangle, format);
+            e.Graphics.DrawPath(Pens.Black, path);
+            e.Graphics.FillPath(Brushes.White, path);
+          }
+        }
+        public int Points(string text) {
+          using (var family = new FontFamily("Arial"))
+          using (var path = new GraphicsPath()) {
+            path.AddString(text, family, (int)FontStyle.Regular, 20f, new PointF(0, 0), StringFormat.GenericTypographic);
+            path.AddString(text, family, 0, 20f, new Point(0, 0), null);
+            return path.PointCount;
+          }
+        }
+        public string Stops() {
+          using (var format = new StringFormat()) {
+            format.SetTabStops(10f, new float[] { 20f, 30f });
+            float first;
+            float[] stops = format.GetTabStops(out first);
+            return first + ":" + stops.Length;
+          }
+        }
+        public bool Metrics() {
+          FontFamily family = Font.FontFamily;
+          return family.GetCellAscent(FontStyle.Regular) + family.GetCellDescent(FontStyle.Regular) <= family.GetLineSpacing(FontStyle.Regular) + family.GetEmHeight(FontStyle.Regular);
+        }
+      }
+      """;
+    var result = Convert(outlined, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(form.GetType().GetMethod("Points")!.Invoke(form, [""]), Is.Zero);
+      Assert.That(form.GetType().GetMethod("Stops")!.Invoke(form, []), Is.EqualTo("10:2"));
+      Assert.That(form.GetType().GetMethod("Metrics")!.Invoke(form, []), Is.True);
+    });
+  }
+
+  [Test]
   public void Given_EncodersFramesAndPropertyItems_Then_TheyConvertBuildAndWriteTheFile() {
     const string exporting = """
       using System.Drawing;

@@ -4550,9 +4550,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       converts to the name the toolkit's `Font` takes (`new Font(family, 9f)`), `Font.FontFamily`, the generic
       sans-serif, serif and monospace faces of the platform (GDI+'s on Windows, Helvetica/Times/Courier on macOS,
       fontconfig's aliases elsewhere), `GetName`, `IsStyleAvailable` (always, the backend synthesises styles),
-      `GetEmHeight` (2048) and `GetLineSpacing` from the backend's measured line, equality by name; the `FontFamily`
-      constructors of `Font` with a unit keep family, size and style. `GetCellAscent` and `GetCellDescent` stay
-      unsupported until the backends report face metrics; `Families` and `GetFamilies` are out of scope with the font
+      `GetEmHeight`, `GetLineSpacing`, `GetCellAscent` and `GetCellDescent` from the font's tables as GDI+ reads them
+      (an em of 2048 and the backend's measured line where a platform hands out none), equality by name; the
+      `FontFamily` constructors of `Font` with a unit keep family, size and style; `Families` and `GetFamilies` are out of scope with the font
       collections (`WinFormsFontCompatTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ regions combined exactly in the compatibility package (#768, `Region`): a set of disjoint rectangles
       (a path's region is its box, an infinite one GDI+'s huge square) that `Intersect`, `Union`, `Exclude`, `Xor`
@@ -4811,6 +4811,19 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `Region.Equals(region, graphics)`. Points agree with GDI+ 10.0.26100 on Windows Server 2025 to 0.001 units (bounds
       0.02), types and region bytes exactly (`Fixtures/GdiPlus/paths.txt`, `WinFormsPathOutlineTests`,
       `WinFormsDrawingConversionTests`). Drawing keeps plain caps, joins and dash ends as the backend makes them.
+- [x] GDI+'s text in paths in the compatibility package (#768): `GraphicsPath.AddString`, every overload, and
+      `StringFormat.SetTabStops`/`GetTabStops`, which `DrawString` and `MeasureString` keep to as well.
+      `IPlatformBackend.GetFontTable` hands out a table of a font's file (GDI's `GetFontData`, HarfBuzz under Pango,
+      Core Text); an in-house OpenType reader takes metrics (the typographic ones where the font asks for them),
+      characters, pairs (the `GPOS` table's `kern` feature; GDI+ passes a `kern` table over) and TrueType or CFF
+      outlines from it. The layout is GDI+'s, in an em of 2048 units whatever the font's own is: a sixth of an em free
+      on both sides and 3 % between letters except for the typographic format, word and character breaks, all six trimmings, `LineLimit`, `NoClip`, alignment, right to
+      left and vertical text, hotkeys, underline and strikeout, made bold and italic faces. Boxes and points agree with
+      GDI+ 10.0.26100 on Windows Server 2025 (`Fixtures/GdiPlus/text.txt`) to 0.02 units or a point in 1600
+      (`WinFormsTextPathCaptureTests`, on Windows; `WinFormsTextPathTests` with two fonts of our own everywhere). A
+      character the font lacks is its box, as no other font steps in (GDI+ has one for U+FFFD at least); a font's
+      instructions are not run (1.5 of 2048 units in the four faces that move points by them) and made-bold letters
+      are within 1.9 % of the em; Arabic letters are not joined; letters that run to the left stand up to 3 % of their width aside in a line of both directions.
 - [x] GDI+'s pen settings in the compatibility package (#768, `PenType`, `PenAlignment`, GDI+'s values): `PenType` tells
       the kind of brush the pen was made from (solid colour, hatch, texture, path or linear gradient); a pen
       `Transform` (with `MultiplyTransform`, `ResetTransform`, `Rotate`/`Scale`/`TranslateTransform`) scales the stroke
