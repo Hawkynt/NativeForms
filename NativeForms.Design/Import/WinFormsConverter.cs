@@ -138,6 +138,7 @@ public static class WinFormsConverter {
     var usesCompat = false;
     var described = WinFormsRewriter.DescribedTypes(original, trees, report);
     var lists = WinFormsRewriter.ListBindings(original, trees, report);
+    var planned = WinFormsRewriter.Plan(original, trees, formSet);
     var suites = new List<WinFormsSuite>();
     var charting = trees.Any(t => t.GetText(cancellationToken).ToString().Contains(WinFormsRewriter.ChartingMarker, StringComparison.Ordinal));
     var drawing = new Dictionary<string, List<string>>(ProjectImporter.Paths);
@@ -148,6 +149,7 @@ public static class WinFormsConverter {
         Described = described,
         Clashes = clashes,
         Lists = lists,
+        Planned = planned,
         Charting = charting,
         LegacyCompat = legacyCompat.Contains(tree.FilePath),
       };

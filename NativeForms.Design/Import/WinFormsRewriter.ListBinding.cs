@@ -450,7 +450,7 @@ internal sealed partial class WinFormsRewriter {
       lines.Add($"{target}.ValueSetter = null;");
       lines.Add($"{target}.TextSetter = null;");
     } else {
-      var valueType = property.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat); // int, int?, global::System.DateTime
+      var valueType = this.TypeText(property.Type); // int, int?, global::System.DateTime
       lines.Add($"{target}.ValueType = typeof({valueType});");
       lines.Add($"{target}.ValueSetter = static (item, value) => {read} = ({valueType})value!;");
     }

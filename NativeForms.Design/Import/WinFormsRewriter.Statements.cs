@@ -22,7 +22,7 @@ internal sealed partial class WinFormsRewriter {
         && node.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(a => a.Name.Identifier.ValueText == "Graphics"
           && a.Expression is IdentifierNameSyntax { Identifier.ValueText: var paintOwner } && paintOwner == paintName))
       return this.KeepOriginal(node, node.Identifier.ValueText, "Port the GDI+ drawing on the grid paint event's Graphics to the NativeForms graphics interface.");
-    if (designer && DisposeOverride(node)) {
+    if (designer && DisposeOverride(node) && !this.IsDesignedComponent(node)) {
       this.Record(node, "Dispose", "Run the component cleanup when the form closes or the user control loses its handle.");
       var body = node.Body ?? Block();
       var calls = body.DescendantNodes().OfType<ExpressionStatementSyntax>().Where(s =>

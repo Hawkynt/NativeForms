@@ -78,7 +78,7 @@ internal static class ImportDiagnostics {
             continue;
           }
           if (node.AncestorsAndSelf().OfType<StatementSyntax>()
-              .FirstOrDefault(s => s.Parent is BlockSyntax && s is ExpressionStatementSyntax or IfStatementSyntax) is not { } statement)
+              .FirstOrDefault(s => s.Parent is BlockSyntax && s is ExpressionStatementSyntax or IfStatementSyntax || IsDeviceContextUse(s, node)) is not { } statement)
             continue;
           if (!NativeMemberFailure(model, node, error.Id))
             continue;
@@ -138,6 +138,14 @@ internal static class ImportDiagnostics {
         (fault ? "The converter left code that does not parse; this is a converter fault, please report it with the original file. " : "Check after restoring the project. ") + message));
     }
   }
+
+  /// <summary>
+  /// Whether <paramref name="statement"/> is the <c>using</c> around a <c>GetHdc()</c> (#1030): what it does with the
+  /// Win32 device context has no meaning without it, so it is kept aside as a whole.
+  /// </summary>
+  private static bool IsDeviceContextUse(StatementSyntax statement, SyntaxNode failing)
+    => statement is UsingStatementSyntax { Parent: BlockSyntax }
+      && failing.AncestorsAndSelf().OfType<MemberAccessExpressionSyntax>().Any(a => a.Name.Identifier.ValueText == "GetHdc");
 
   /// <summary>
   /// Whether the error is a <c>[LibraryImport]</c> partial method without its implementation (CS8795): the SDK's

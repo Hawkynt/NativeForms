@@ -2429,6 +2429,24 @@ Designer attributes become the toolkit's, without reflection:
 | `[Designer]`, `[Editor]` | dropped and reported: the designer has no custom designers or editors |
 | `[TypeConverter]`, `[Localizable(true)]` | kept and reported |
 
+A class derived from `UITypeEditor` stays under `#if WINFORMS_ORIGINAL`: WinForms' property grid finds it by
+reflection. Give the property's row `PropertyGridEditor.Custom` and call the editor's form from `EditValue`.
+
+**Code around controls.** What suites hand around in hand-written code is converted by what flows where in the
+whole project:
+
+| WinForms code | Converted |
+|---|---|
+| A parameter, field, local or collection of `ToolStrip` that also takes a menu, a drop-down or a status bar | `IToolStrip`, or `ToolStripBase` when only bars go in; also a public method's parameter whose code allows it, as another project can call it |
+| `x is ToolStrip` | `x is IToolStrip`, or `ToolStripBase` for a control |
+| `IContainer`, `Container` and `Component` in code that puts toolkit components in a container | the toolkit's, as in designer files; a component without a window keeps its `Dispose` |
+| A `Font` that is `null` | `default`: a NativeForms font is a value, and the empty one equals no font that was made |
+| `using (var f = new Font(…))` | a plain local: a font holds nothing to dispose |
+| `control.Parent` set to or read as a drop-down | the package's `DropDownParent`, as a NativeForms drop-down is a component |
+| `e.Data` of a drag event | the package's `e.DataObject` |
+| A `ToolStripControlHost` added to a drop-down | kept and reported: menus show items only |
+| `using (var g = …)` around `g.GetHdc()` in a constructor | kept aside under `#if WINFORMS_ORIGINAL` and reported: there is no Win32 device context |
+
 Opened in the designer, the converted classes are in the toolbox with their categories, descriptions
 and defaults; a user control shows its own design on every form that hosts it.
 

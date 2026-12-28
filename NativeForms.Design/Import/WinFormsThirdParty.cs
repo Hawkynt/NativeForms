@@ -121,7 +121,7 @@ internal static class WinFormsThirdParty {
       if (mapping.FindType(written) is not null || mapping.FindEnum(written) is not null || mapping.Resolve(written, usings) is not null)
         return null;
       var candidates = usings.Where(u => !WinFormsMapping.IsFramework(u + ".X") && !u.StartsWith("Hawkynt.", StringComparison.Ordinal)).ToList();
-      if (candidates.Count != 1 || written is "Form" or "UserControl")
+      if (candidates.Count != 1 || written is "Form" or "UserControl" || written is "IContainer" or "Container" && usings.Contains("System.ComponentModel"))
         return null;
       written = candidates[0] + "." + written;
     }

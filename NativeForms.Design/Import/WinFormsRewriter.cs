@@ -29,7 +29,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       foreach (var field in root.DescendantNodes().OfType<FieldDeclarationSyntax>())
         foreach (var variable in field.Declaration.Variables)
           _fields[variable.Identifier.ValueText] = this.SourceType(field.Declaration.Type) ?? DesignValue.LastIdentifier(field.Declaration.Type);
-      _dispose = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(DisposeOverride);
+      _dispose = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m => DisposeOverride(m) && !this.IsDesignedComponent(m));
       _imports.Add(Toolkit);
     }
     if (this.LegacyCompat) {
@@ -288,7 +288,7 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   }
 
   public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) {
-    if (this.DrawingSurface(node) is { } surface)
+    if ((this.DrawingSurface(node) ?? this.DragData(node)) is { } surface)
       return surface;
     var name = node.Name.Identifier.ValueText;
     var type = this.SourceType(node.Expression);
