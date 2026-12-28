@@ -429,6 +429,25 @@ public sealed class ImageAttributes : ICloneable, IDisposable {
   // ---- the adjustment -----------------------------------------------------------------------------
 
   /// <summary>
+  /// Adjusts the palette's entries as the pixels of an image are, as GDI+'s <c>GetAdjustedPalette</c>. System.Drawing.Common 10.0.0
+  /// threw GDI+'s answer away and left the palette as it was; this does what the call is for.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="palette"/> is <see langword="null"/>.</exception>
+  /// <exception cref="ArgumentException"><paramref name="type"/> is not one of bitmap, brush, pen and text, or the palette is empty.</exception>
+  public void GetAdjustedPalette(ColorPalette palette, ColorAdjustType type) {
+    ArgumentNullException.ThrowIfNull(palette);
+    if (type is <= ColorAdjustType.Default or > ColorAdjustType.Text || palette.Entries.Length == 0)
+      throw new ArgumentException("Parameter is not valid.", nameof(type));
+    if (!this.Adjusts(type))
+      return;
+
+    var colors = palette.ToArgb();
+    this.Adjust(colors, type);
+    for (var i = 0; i < colors.Length; ++i)
+      palette.Entries[i] = Color.FromArgb(colors[i]);
+  }
+
+  /// <summary>
   /// The image as <paramref name="type"/> draws it: a recoloured copy, or the image itself when nothing adjusts
   /// it or it gives no pixels.
   /// </summary>

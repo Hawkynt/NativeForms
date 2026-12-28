@@ -31,9 +31,15 @@ public static class ImageEffectsCompat {
       var changed = new int[area.Width * area.Height];
       for (var y = 0; y < area.Height; ++y)
         pixels.AsSpan(((area.Y + y) * image.Width) + area.X, area.Width).CopyTo(changed.AsSpan(y * area.Width));
-      surface.Graphics.FillRectangle(Color.White, area);
-      using var written = BackendRegistry.Resolve().CreateImage(area.Width, area.Height, changed);
-      surface.Graphics.DrawImage(written, area);
+      if (ImageStore.Of(image) is { Indices: { } indices, Palette: { } palette } store) {
+        // An indexed bitmap stays one: the changed colours go to its palette's nearest.
+        var near = Halftone.Quantize(changed, area.Width, PaletteType.Custom, DitherType.Solid, palette.ToArgb(), 0);
+        for (var y = 0; y < area.Height; ++y)
+          near.AsSpan(y * area.Width, area.Width).CopyTo(indices.AsSpan(((area.Y + y) * image.Width) + area.X));
+        changed = store.Colors(near);
+      }
+
+      ImageStore.Replace(surface, changed, area);
     }
 
     /// <summary>
@@ -64,7 +70,7 @@ public static class ImageEffectsCompat {
     if (area.Width <= 0 || area.Height <= 0)
       return null;
 
-    var pixels = ImageEditCompat.Pixels(image);
+    var pixels = ImageStore.Source(image);
     effect.Apply(pixels, image.Width, area);
     return pixels;
   }

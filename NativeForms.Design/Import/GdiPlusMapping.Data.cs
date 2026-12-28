@@ -12,13 +12,10 @@ public sealed partial class GdiPlusMapping {
   /// <summary>Why the CMYK output channel members of ImageAttributes have no counterpart.</summary>
   internal const string NoCmyk = "CMYK output channels and ICC colour profiles have no counterpart: every backend draws in RGB.";
 
-  /// <summary>Why a member that works on an indexed colour palette has no counterpart.</summary>
-  internal const string NoPalettes = "Indexed colour palettes have no counterpart: every image is 32-bit ARGB.";
-
   /// <summary>Why a member that takes or makes a Win32 GDI handle has no counterpart.</summary>
   internal const string ScreenDrawing = "Reversible (XOR) drawing straight onto the screen, outside any window: Wayland and macOS give no client the screen to draw on, so a rubber band is drawn on the control's own canvas and repainted away.";
 
-  internal const string Win32Handles = "A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.";
+  internal const string Win32Handles = "A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH, HPALETTE) has no counterpart: each backend owns its native objects.";
 
   /// <summary>Why metafile members and types have no counterpart.</summary>
   internal const string NoMetafiles = "Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.";
@@ -48,7 +45,7 @@ public sealed partial class GdiPlusMapping {
   internal const string NoStringUnit = "No public member takes a StringUnit: text is measured and drawn in pixels.";
 
   /// <summary>The notes of members and types that are out of scope for good, not merely unsupported yet.</summary>
-  internal static readonly HashSet<string> OutOfScopeNotes = [Win32Handles, NoCmyk, NoPalettes, NoMetafiles, NoScreen, NoFontCollections, NoDeviceContext, NoDesignerChrome, NoExecutableIcons, NoDigitSubstitution, NoTypeConverters, NoStringUnit];
+  internal static readonly HashSet<string> OutOfScopeNotes = [Win32Handles, NoCmyk, NoMetafiles, NoScreen, NoFontCollections, NoDeviceContext, NoDesignerChrome, NoExecutableIcons, NoDigitSubstitution, NoTypeConverters, NoStringUnit];
 
   private static GdiPlusMemberMap No(string member, string area, string note) => new(member, WinFormsTier.Unsupported, area, note);
 
@@ -134,7 +131,7 @@ public sealed partial class GdiPlusMapping {
         Ok("FromImage", "state"),
         No("GetHdc", "state", Win32Handles),
         No("ReleaseHdc", "state", Win32Handles),
-        No("GetHalftonePalette", "state", NoPalettes),
+        No("GetHalftonePalette", "state", Win32Handles),
         No("CopyFromScreen", "state", NoScreen),
         No("EnumerateMetafile", "state", NoMetafiles),
         No("AddMetafileComment", "state", NoMetafiles),
@@ -560,7 +557,7 @@ public sealed partial class GdiPlusMapping {
         No("ClearOutputChannel", "images", NoCmyk),
         No("SetOutputChannelColorProfile", "images", NoCmyk),
         No("ClearOutputChannelColorProfile", "images", NoCmyk),
-        No("GetAdjustedPalette", "images", NoPalettes),
+        Ok("GetAdjustedPalette", "images"),
       ],
     },
     new("System.Drawing.Imaging.ColorMatrix", "Hawkynt.NativeForms.WinForms.Drawing.ColorMatrix", "images") {
@@ -654,7 +651,7 @@ public sealed partial class GdiPlusMapping {
       AllMembers = true,
     },
     new("System.Drawing.Imaging.PixelFormat", "Hawkynt.NativeForms.WinForms.Drawing.PixelFormat", "images") {
-      Note = "GDI+'s values; every NativeForms image is 32-bit ARGB, and LockBits converts to and from 24-bit and 32-bit RGB.",
+      Note = "GDI+'s values; an image is drawn as 32-bit ARGB and keeps its GDI+ format, palette and indices beside it, and LockBits and ConvertFormat convert to and from every format GDI+ keeps a bitmap in (not the 16-bit grey and CMYK ones).",
       AllMembers = true,
     },
     new("System.Drawing.Imaging.ImageFormat", "Hawkynt.NativeForms.WinForms.Drawing.ImageFormat", "images") {
@@ -784,17 +781,25 @@ public sealed partial class GdiPlusMapping {
     new("System.Drawing.StringUnit", null, "text") {
       Note = NoStringUnit,
     },
-    new("System.Drawing.Imaging.ColorPalette", null, "images") {
-      Note = NoPalettes,
+    new("System.Drawing.Imaging.ColorPalette", "Hawkynt.NativeForms.WinForms.Drawing.ColorPalette", "images") {
+      Note = "The colours of an indexed image: GDI+'s fixed palettes by PaletteType, own colours, and CreateOptimalPalette with GDI+'s median cut.",
+      AllMembers = true,
     },
-    new("System.Drawing.Imaging.PaletteFlags", null, "images") {
-      Note = NoPalettes,
+    new("System.Drawing.Imaging.PaletteFlags", "Hawkynt.NativeForms.WinForms.Drawing.PaletteFlags", "images") {
+      Note = "GDI+'s values.",
+      AllMembers = true,
     },
-    new("System.Drawing.Imaging.PaletteType", null, "images") {
-      Note = NoPalettes,
+    new("System.Drawing.Imaging.ColorMode", "Hawkynt.NativeForms.WinForms.Drawing.ColorMode", "images") {
+      Note = "GDI+'s values, which no member takes.",
+      AllMembers = true,
     },
-    new("System.Drawing.Imaging.DitherType", null, "images") {
-      Note = NoPalettes,
+    new("System.Drawing.Imaging.PaletteType", "Hawkynt.NativeForms.WinForms.Drawing.PaletteType", "images") {
+      Note = "GDI+'s values.",
+      AllMembers = true,
+    },
+    new("System.Drawing.Imaging.DitherType", "Hawkynt.NativeForms.WinForms.Drawing.DitherType", "images") {
+      Note = "GDI+'s values; every dither gives GDI+'s own pixels.",
+      AllMembers = true,
     },
     new("System.Drawing.CopyPixelOperation", null, "state") {
       Note = NoScreen,
@@ -894,6 +899,7 @@ public sealed partial class GdiPlusMapping {
         Ok("VerticalResolution", "images"),
         Ok("Tag", "images"),
         Ok("PixelFormat", "images"),
+        Ok("Palette", "images"),
         Ok("GetPixelFormatSize", "images"),
         Ok("IsAlphaPixelFormat", "images"),
         Ok("IsCanonicalPixelFormat", "images"),
@@ -906,7 +912,7 @@ public sealed partial class GdiPlusMapping {
       ],
     },
     new("System.Drawing.Bitmap", "Hawkynt.NativeForms.Drawing.IImage", "images") {
-      Note = "The toolkit's image through the WinForms mapping's image conversion; `new Bitmap(width, height)` in drawing code and `new Bitmap(image[, size])` become the package's opaque off-screen `Bitmaps.Create`, `new Bitmap(file or stream)` the loaded image (`Bitmaps.FromFile`, `FromStream`). GetPixel reads any image; SetPixel and LockBits for writing work on an off-screen bitmap, as a loaded image never changes. A member IImage lacks (MakeTransparent, SetResolution) fails the compiler check, and a drawing method using one is kept whole.",
+      Note = "The toolkit's image through the WinForms mapping's image conversion; `new Bitmap(width, height)` in drawing code and `new Bitmap(image[, size])` become the package's opaque off-screen `Bitmaps.Create`, `new Bitmap(file or stream)` the loaded image (`Bitmaps.FromFile`, `FromStream`). GetPixel reads any image; SetPixel and LockBits for writing work on an off-screen bitmap, as a loaded image never changes; RotateFlip, MakeTransparent, ApplyEffect, ConvertFormat and setting Palette assign the changed copy the package makes. A member IImage lacks fails the compiler check, and a drawing method using one is kept whole.",
       AllMembers = true,
       Members = [
         Ok("GetPixel", "images"),
@@ -916,6 +922,7 @@ public sealed partial class GdiPlusMapping {
         Ok("Clone", "images"),
         Ok("SetResolution", "images"),
         Ok("ApplyEffect", "images"),
+        Ok("ConvertFormat", "images"),
         No("GetHbitmap", "images", Win32Handles),
         No("GetHicon", "images", Win32Handles),
         No("FromHicon", "images", Win32Handles),

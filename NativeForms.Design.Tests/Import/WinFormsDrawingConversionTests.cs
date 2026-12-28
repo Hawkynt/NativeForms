@@ -500,6 +500,69 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_PalettesAndFormatConversions_Then_TheyConvertBuildAndRun() {
+    const string palettes = """
+      using System.Drawing;
+      using System.Drawing.Imaging;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public Bitmap Indexed(Bitmap bitmap) {
+          bitmap.ConvertFormat(PixelFormat.Format8bppIndexed);
+          return bitmap;
+        }
+        public Bitmap Blue(Bitmap bitmap) {
+          ColorPalette palette = bitmap.Palette;
+          for (int i = 0; i < palette.Entries.Length; i++)
+            palette.Entries[i] = Color.FromArgb(0, 0, palette.Entries[i].R);
+          bitmap.Palette = palette;
+          return bitmap;
+        }
+        public Bitmap Dithered(Bitmap bitmap) {
+          bitmap.ConvertFormat(PixelFormat.Format4bppIndexed, DitherType.Ordered8x8, PaletteType.FixedHalftone8, new ColorPalette(PaletteType.FixedHalftone8), 50f);
+          return bitmap;
+        }
+        public ColorPalette Every(ImageAttributes attributes, Bitmap bitmap) {
+          using var sheet = new Bitmap(4, 4, PixelFormat.Format8bppIndexed);
+          sheet.ConvertFormat(PixelFormat.Format1bppIndexed, DitherType.Solid, PaletteType.FixedBlackAndWhite, new ColorPalette(PaletteType.FixedBlackAndWhite), 0);
+          sheet.Palette = new ColorPalette(Color.Red, Color.Blue);
+          var best = ColorPalette.CreateOptimalPalette(16, false, bitmap);
+          attributes.GetAdjustedPalette(best, ColorAdjustType.Bitmap);
+          return (best.Flags & (int)PaletteFlags.HasAlpha) == 0 ? sheet.Palette : best;
+        }
+      }
+      """;
+    var result = Convert(palettes, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    object? indexed, blue, dithered;
+    try {
+      object? Call(string name, object? image) => form.GetType().GetMethod(name)!.Invoke(form, [image]);
+      IImage Two() => new LoopImage(2, 1, [unchecked((int)0xFFFF0000), unchecked((int)0xFF00FF00)]);
+      indexed = Call("Indexed", Two());
+      blue = Call("Blue", indexed);
+      dithered = Call("Dithered", Two());
+    } finally {
+      BackendRegistry.Clear();
+    }
+
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("bitmap = bitmap.WithPalette(palette)"), code);
+      Assert.That(code, Does.Contain("bitmap = bitmap.WithFormat("), code);
+      Assert.That(code, Does.Contain("sheet.ConvertFormat("), code);
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(code, Does.Not.Contain("System.Drawing.Imaging"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(((LoopImage)indexed!).Pixels, Is.EqualTo(new[] { unchecked((int)0xFFFF0000), unchecked((int)0xFF00FF00) }));
+      Assert.That(((LoopImage)blue!).Pixels, Is.EqualTo(new[] { unchecked((int)0xFF0000FF), unchecked((int)0xFF000000) }));
+      Assert.That(((LoopImage)dithered!).Pixels, Is.EqualTo(new[] { unchecked((int)0xFFFF0000), unchecked((int)0xFF00FF00) }));
+    });
+  }
+
+  [Test]
   public void Given_AnInPlaceEditOnAnImageTheCodeCannotAssign_Then_TheMethodIsKept() {
     const string edits = """
       using System.Drawing;

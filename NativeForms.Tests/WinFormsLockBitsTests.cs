@@ -87,7 +87,7 @@ internal sealed class WinFormsLockBitsTests {
     Assert.Multiple(() => {
       Assert.That(() => image.LockBits(new Rectangle(0, 0, 1, 1), G.ImageLockMode.ReadWrite, G.PixelFormat.Format32bppArgb), Throws.InvalidOperationException);
       Assert.That(() => image.LockBits(new Rectangle(0, 0, 4, 1), G.ImageLockMode.ReadOnly, G.PixelFormat.Format32bppArgb), Throws.ArgumentException, "outside the image");
-      Assert.That(() => image.LockBits(new Rectangle(0, 0, 1, 1), G.ImageLockMode.ReadOnly, G.PixelFormat.Format8bppIndexed), Throws.ArgumentException, "no palettes");
+      Assert.That(() => image.LockBits(new Rectangle(0, 0, 1, 1), G.ImageLockMode.ReadOnly, G.PixelFormat.Format16bppGrayScale), Throws.ArgumentException, "no format GDI+ locks");
     });
   }
 

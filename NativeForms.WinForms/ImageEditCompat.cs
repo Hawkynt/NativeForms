@@ -17,33 +17,21 @@ public static class ImageEditCompat {
     /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
     /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
     public IImage RotateFlipped(Drawing.RotateFlipType rotateFlipType) {
-      var (w, h) = (image.Width, image.Height);
-      var source = Pixels(image);
-      var turns = (int)rotateFlipType & 3;
-      var flip = ((int)rotateFlipType & 4) != 0;
-      var (width, height) = turns is 1 or 3 ? (h, w) : (w, h);
-      var result = new int[source.Length];
-      for (var y = 0; y < h; ++y)
-        for (var x = 0; x < w; ++x) {
-          var (tx, ty) = turns switch {
-            1 => (h - 1 - y, x),
-            2 => (w - 1 - x, h - 1 - y),
-            3 => (y, w - 1 - x),
-            _ => (x, y),
-          };
-          if (flip)
-            tx = width - 1 - tx;
-          result[(ty * width) + tx] = source[(y * w) + x];
-        }
+      ArgumentNullException.ThrowIfNull(image);
+      var (width, height) = ((int)rotateFlipType & 1) != 0 ? (image.Height, image.Width) : (image.Width, image.Height);
+      if (ImageStore.Of(image) is not { } store)
+        return BackendRegistry.Resolve().CreateImage(width, height, Turn(Pixels(image), image.Width, image.Height, rotateFlipType));
 
-      return BackendRegistry.Resolve().CreateImage(width, height, result);
+      var turned = new ImageStore(store.Format, store.Palette?.Copy(), store.Indices is { } indices ? Turn(indices, image.Width, image.Height, rotateFlipType) : null);
+      var pixels = turned.Indices is { } own ? turned.Colors(own) : Turn(Pixels(image), image.Width, image.Height, rotateFlipType);
+      return ImageStore.Keep(BackendRegistry.Resolve().CreateImage(width, height, pixels), turned);
     }
 
     /// <summary>The image with the colour of its bottom-left pixel made transparent, as GDI+'s <c>Bitmap.MakeTransparent()</c> leaves it.</summary>
     /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
     /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
     public IImage MadeTransparent() {
-      var pixels = Pixels(image);
+      var pixels = ImageStore.Source(image);
       return image.MadeTransparent(Color.FromArgb(pixels[(image.Height - 1) * image.Width]));
     }
 
@@ -51,7 +39,7 @@ public static class ImageEditCompat {
     /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
     /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
     public IImage MadeTransparent(Color transparentColor) {
-      var pixels = Pixels(image);
+      var pixels = ImageStore.Source(image);
       var key = transparentColor.ToArgb();
       for (var i = 0; i < pixels.Length; ++i)
         if (pixels[i] == key)
@@ -59,18 +47,25 @@ public static class ImageEditCompat {
       return BackendRegistry.Resolve().CreateImage(image.Width, image.Height, pixels);
     }
 
-    /// <summary>The pixels of <paramref name="rect"/> as a new image, as GDI+'s <c>Bitmap.Clone(rectangle, format)</c>; it is 32-bit whatever the format.</summary>
+    /// <summary>The pixels of <paramref name="rect"/> as a new image, as GDI+'s <c>Bitmap.Clone(rectangle, format)</c>, converted to the format with its nearest colours.</summary>
     /// <exception cref="OutOfMemoryException">The rectangle is empty or lies outside the image, as GDI+ reports it.</exception>
     /// <exception cref="InvalidOperationException">The image gives no pixels (an animated image).</exception>
     /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
     public IImage Clone(Rectangle rect, Drawing.PixelFormat format) {
       if (rect.Width <= 0 || rect.Height <= 0 || rect.X < 0 || rect.Y < 0 || rect.Right > image.Width || rect.Bottom > image.Height)
         throw new OutOfMemoryException("The rectangle lies outside the image.");
-      var source = Pixels(image);
-      var crop = new int[rect.Width * rect.Height];
-      for (var y = 0; y < rect.Height; ++y)
-        source.AsSpan(((rect.Y + y) * image.Width) + rect.X, rect.Width).CopyTo(crop.AsSpan(y * rect.Width));
-      return BackendRegistry.Resolve().CreateImage(rect.Width, rect.Height, crop);
+      var store = ImageStore.Of(image);
+      if (store?.Indices is { } indices && store.Format == format) {
+        var part = new ImageStore(format, store.Palette?.Copy(), Crop(indices, image.Width, rect));
+        return ImageStore.Keep(BackendRegistry.Resolve().CreateImage(rect.Width, rect.Height, part.Colors(part.Indices!)), part);
+      }
+
+      var crop = Crop(ImageStore.Source(image), image.Width, rect);
+      if (format == Drawing.PixelFormat.Format32bppArgb || !PixelCodec.IsStored(format))
+        return BackendRegistry.Resolve().CreateImage(rect.Width, rect.Height, crop);
+
+      var (pixels, made) = ImageStore.Convert(crop, rect.Width, format);
+      return ImageStore.Keep(BackendRegistry.Resolve().CreateImage(rect.Width, rect.Height, pixels), made);
     }
 
     /// <summary>The pixels of <paramref name="rect"/>, rounded out to whole pixels, as a new image; see <c>Clone(Rectangle, PixelFormat)</c>.</summary>
@@ -103,6 +98,35 @@ public static class ImageEditCompat {
 
     /// <summary>Does nothing: NativeForms draws images pixel for pixel, and every image reads 96 dots per inch.</summary>
     public void SetResolution(float xDpi, float yDpi) { }
+  }
+
+  /// <summary>The cells turned clockwise by quarters, then mirrored left to right, as the bits of <paramref name="type"/> say.</summary>
+  private static T[] Turn<T>(T[] source, int width, int height, Drawing.RotateFlipType type) {
+    var turns = (int)type & 3;
+    var flip = ((int)type & 4) != 0;
+    var across = turns is 1 or 3 ? height : width;
+    var result = new T[source.Length];
+    for (var y = 0; y < height; ++y)
+      for (var x = 0; x < width; ++x) {
+        var (tx, ty) = turns switch {
+          1 => (height - 1 - y, x),
+          2 => (width - 1 - x, height - 1 - y),
+          3 => (y, width - 1 - x),
+          _ => (x, y),
+        };
+        if (flip)
+          tx = across - 1 - tx;
+        result[(ty * across) + tx] = source[(y * width) + x];
+      }
+
+    return result;
+  }
+
+  private static T[] Crop<T>(T[] source, int width, Rectangle rect) {
+    var result = new T[rect.Width * rect.Height];
+    for (var y = 0; y < rect.Height; ++y)
+      source.AsSpan(((rect.Y + y) * width) + rect.X, rect.Width).CopyTo(result.AsSpan(y * rect.Width));
+    return result;
   }
 
   internal static int[] Pixels(IImage image) {
