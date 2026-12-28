@@ -38,7 +38,7 @@ internal sealed partial class Win32PopupPeer {
     if (!_hosting.Contains(this))
       return;
 
-    var focus = HostingNative.GetFocus();
+    var focus = NativeMethods.GetFocus();
     if (focus != 0 && NativeMethods.GetAncestor(focus, _GaRoot) == this.Handle)
       NativeMethods.SetFocus(HostingNative.IsWindow(_returnFocus) ? _returnFocus : _owner);
 
@@ -84,7 +84,7 @@ internal sealed partial class Win32PopupPeer {
     foreach (var popup in _hosting)
       if (popup.Handle == other && popup._owner == hwnd) {
         if ((int)(wParam & 0xFFFF) == NativeMethods.WA_INACTIVE)
-          popup._returnFocus = HostingNative.GetFocus();
+          popup._returnFocus = NativeMethods.GetFocus();
         return true;
       }
 
@@ -132,9 +132,6 @@ internal sealed partial class Win32PopupPeer {
     internal const uint WM_NCACTIVATE = 0x0086;
     internal const uint WM_NCLBUTTONDOWN = 0x00A1;
     internal const uint WM_NCRBUTTONDOWN = 0x00A4;
-
-    [LibraryImport("user32.dll")]
-    internal static partial nint GetFocus();
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

@@ -282,7 +282,12 @@ on every backend: Win32 takes it from `BN_`/`EN_`/`CBN_`/`LBN_SETFOCUS` and `…
 `WM_SETFOCUS`/`WM_KILLFOCUS`, GTK from "focus-in-event"/"focus-out-event", Cocoa from the window's
 `makeFirstResponder:`. When validation keeps the focus, the form moves it back from inside the arriving
 widget's notification — `SetFocus`, `gtk_widget_grab_focus` and a nested `makeFirstResponder:`, which
-each platform accepts there (`GtkFocusValidationTests` runs it on real GTK). A Win32 track bar, scroll
+each platform accepts there (`GtkFocusValidationTests` runs it on real GTK). A Win32 `BUTTON` (push button,
+check box, radio button) sends its two only with `BS_NOTIFY`, and then answers the second press of a fast
+double click with `BN_DBLCLK` instead of a click; the peer hands that press on as an ordinary one, so each
+release clicks. The form makes a focused button its default in the middle of the press that focuses it, so
+`BM_SETSTYLE` changes the live window. No dialog manager runs, so a focused button or check box offers Tab to
+the core itself (`Win32ButtonFocusTests`). A Win32 track bar, scroll
 bar or link label sends no focus notification, so moving the focus onto one validates nothing. A macOS
 push button takes no focus when clicked, so its click validates the active control itself, as
 `PerformClick` does.

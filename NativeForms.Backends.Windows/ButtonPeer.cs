@@ -10,16 +10,13 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// BUTTON cannot render image and text together — themed common controls draw both, classic rendering
 /// keeps the text — and it offers no image placement, so alignment and relation are not rendered.
 /// </summary>
-internal sealed class ButtonPeer : Win32ChildPeer, IButtonPeer {
+internal sealed class ButtonPeer : Win32ButtonClassPeer, IButtonPeer {
   private Win32Image? _image;
 
   /// <inheritdoc/>
-  protected override string WindowClass => "BUTTON";
-
-  /// <inheritdoc/>
-  protected override uint ExtraStyle {
+  private protected override uint ButtonStyle {
     get {
-      var style = NativeMethods.BS_PUSHBUTTON | NativeMethods.WS_TABSTOP;
+      var style = NativeMethods.BS_PUSHBUTTON;
       if (_image is not null && _text.Length == 0)
         style |= NativeMethods.BS_BITMAP;
       if (_isDefault)
@@ -35,12 +32,17 @@ internal sealed class ButtonPeer : Win32ChildPeer, IButtonPeer {
   public event EventHandler? Clicked;
 
   /// <inheritdoc/>
+  /// <remarks>
+  /// Changed on the live window: the form makes a button its default when it reports the focus, which is in the
+  /// middle of the press that focuses it, and a rebuilt window would lose both.
+  /// </remarks>
   public void SetDefault(bool isDefault) {
     if (_isDefault == isDefault)
       return;
 
     _isDefault = isDefault;
-    this.RecreateHandle(); // BS_DEFPUSHBUTTON is a creation-time style, like BS_BITMAP above
+    if (Handle != 0)
+      NativeMethods.SendMessageW(Handle, NativeMethods.BM_SETSTYLE, (nint)(isDefault ? NativeMethods.BS_DEFPUSHBUTTON : NativeMethods.BS_PUSHBUTTON), 1);
   }
 
   /// <inheritdoc/>
@@ -62,19 +64,5 @@ internal sealed class ButtonPeer : Win32ChildPeer, IButtonPeer {
   }
 
   /// <inheritdoc/>
-  internal override void OnCommand(int notifyCode) {
-    switch (notifyCode) {
-      case NativeMethods.BN_CLICKED:
-        Clicked?.Invoke(this, EventArgs.Empty);
-        break;
-
-      case NativeMethods.BN_SETFOCUS:
-        RaiseGotFocus();
-        break;
-
-      case NativeMethods.BN_KILLFOCUS:
-        RaiseLostFocus();
-        break;
-    }
-  }
+  private protected override void OnClicked() => Clicked?.Invoke(this, EventArgs.Empty);
 }

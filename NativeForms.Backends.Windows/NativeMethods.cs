@@ -69,6 +69,12 @@ internal static partial class NativeMethods {
   /// <summary>The button displays the bitmap attached via <c>BM_SETIMAGE</c> instead of text.</summary>
   internal const uint BS_BITMAP = 0x00000080;
 
+  /// <summary>The button reports the focus and double clicks to its parent; without it only clicks.</summary>
+  internal const uint BS_NOTIFY = 0x00004000;
+
+  /// <summary>Changes the button type on the live window; wParam is the style, lParam whether to repaint.</summary>
+  internal const uint BM_SETSTYLE = 0x00F4;
+
   /// <summary>Attaches an image to a button; wParam is the image type, lParam the handle.</summary>
   internal const uint BM_SETIMAGE = 0x00F7;
 
@@ -266,10 +272,10 @@ internal static partial class NativeMethods {
   /// <summary>The button was clicked.</summary>
   internal const int BN_CLICKED = 0;
 
-  /// <summary>The button gained keyboard focus.</summary>
+  /// <summary>The button gained keyboard focus (needs <c>BS_NOTIFY</c>).</summary>
   internal const int BN_SETFOCUS = 6;
 
-  /// <summary>The button lost keyboard focus.</summary>
+  /// <summary>The button lost keyboard focus (needs <c>BS_NOTIFY</c>).</summary>
   internal const int BN_KILLFOCUS = 7;
 
   /// <summary>The edit control gained keyboard focus.</summary>

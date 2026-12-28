@@ -186,8 +186,12 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
           break;
       }
 
-    return NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
+    return peer?.PassToStock(hwnd, msg, wParam, lParam) ?? NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
   }
+
+  /// <summary>Gives the stock control a message the toolkit has seen; a peer overrides it to change what the control makes of one.</summary>
+  private protected virtual nint PassToStock(nint hwnd, uint msg, nint wParam, nint lParam)
+    => NativeMethods.DefSubclassProc(hwnd, msg, wParam, lParam);
 
   /// <summary><c>base.WndProc</c> runs the toolkit's handling and the stock control's; <c>DefWndProc</c> only the latter.</summary>
   nint IWindowMessageDefault.RunDefault(in Message m, bool platformOnly)
@@ -265,17 +269,29 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
 
   /// <summary>
   /// Rebuilds the HWND with the current style bits. Several stock controls read their style only at
-  /// creation (<c>BS_DEFPUSHBUTTON</c>, <c>PBS_MARQUEE</c>, <c>TBS_VERT</c>), so changing one means
-  /// making a new window; buffered state is re-flushed by creation.
+  /// creation (<c>BS_BITMAP</c>, <c>PBS_MARQUEE</c>, <c>TBS_VERT</c>), so changing one means
+  /// making a new window; buffered state is re-flushed by creation, and the new window takes the focus
+  /// over from the old one before that goes.
   /// </summary>
   private protected void RecreateHandle() {
     if (Handle == 0)
       return;
 
-    NativeMethods.DestroyWindow(Handle);
-    Handle = 0;
-    this.CreateChildHandle(_parent, _controlId);
+    var old = Handle;
+    var focused = NativeMethods.GetFocus() == old;
+    this.IsRebuilding = true;
+    try {
+      this.CreateChildHandle(_parent, _controlId);
+      if (focused)
+        NativeMethods.SetFocus(Handle);
+      NativeMethods.DestroyWindow(old);
+    } finally {
+      this.IsRebuilding = false;
+    }
   }
+
+  /// <summary>Whether <see cref="RecreateHandle"/> is moving the focus between the two windows, which nobody else did.</summary>
+  private protected bool IsRebuilding { get; private set; }
 
   /// <summary>
   /// Handles a <c>WM_COMMAND</c> notification addressed to this control. The base implementation does
