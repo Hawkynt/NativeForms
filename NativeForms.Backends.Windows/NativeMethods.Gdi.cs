@@ -537,6 +537,10 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport("user32.dll")]
   internal static partial nint SetFocus(nint hWnd);
 
+  /// <summary>The window of this thread that has the keyboard focus, or 0.</summary>
+  [LibraryImport("user32.dll")]
+  internal static partial nint GetFocus();
+
   /// <summary>Retrieves the current color of a display element (see <c>COLOR_*</c>).</summary>
   [LibraryImport("user32.dll")]
   internal static partial uint GetSysColor(int nIndex);

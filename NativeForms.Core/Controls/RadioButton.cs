@@ -344,9 +344,13 @@ public class RadioButton : ButtonBase {
   /// </remarks>
   protected override void OnGotFocus(EventArgs e) {
     base.OnGotFocus(e);
-    if (!IsRestoringFocus && !this.IsMousePressInFlight && !this.Checked && this.AutoCheck && this.FindForm()?.IsTabArrival(this) != true)
+    if (!IsRestoringFocus && !this.IsPressedByMouse && !this.Checked && this.AutoCheck && this.FindForm()?.IsTabArrival(this) != true)
       this.Checked = true;
   }
+
+  /// <summary>Whether a mouse press is bringing the focus: the painted button knows it from its own pipeline, a widget
+  /// that consumes its presses only from the state of the mouse buttons, which Windows Forms reads too.</summary>
+  private bool IsPressedByMouse => this.IsMousePressInFlight || (_native is not null && MouseButtons != MouseButtons.None);
 
   /// <summary>Space selects on the key <em>release</em>, like the Windows Forms button base — a
   /// held key must not auto-repeat the click.</summary>

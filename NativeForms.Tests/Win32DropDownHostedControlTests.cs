@@ -80,6 +80,11 @@ public sealed partial class Win32DropDownHostedControlTests {
       },
       () => {
         _seen["button"] = (clicks, dropDown.IsOpen);
+        _seen["button focus"] = (HasFocus(button), button.Focused);
+        Key(button, 0x09);
+      },
+      () => {
+        _seen["tab from the button"] = (HasFocus(box), box.Focused, button.Focused);
         box.Size = new(260, 40);
       },
       () => {
@@ -167,6 +172,12 @@ public sealed partial class Win32DropDownHostedControlTests {
 
   [Test]
   public void A_button_on_a_hosted_panel_clicks() => this.Expect("button", (1, true));
+
+  [Test]
+  public void A_button_on_a_hosted_panel_reports_the_focus() => this.Expect("button focus", (true, true));
+
+  [Test]
+  public void Tab_moves_on_from_a_button_on_a_hosted_panel() => this.Expect("tab from the button", (true, true, false));
 
   [Test]
   public void The_popup_follows_the_hosted_controls_size() => this.Expect("resized", (262, 260));

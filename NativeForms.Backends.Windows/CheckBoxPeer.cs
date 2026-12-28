@@ -20,7 +20,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// gains or loses the third state afterwards has it swapped in place on the live window.
 /// </para>
 /// </remarks>
-internal sealed class CheckBoxPeer : Win32ChildPeer, ICheckBoxPeer {
+internal sealed class CheckBoxPeer : Win32ButtonClassPeer, ICheckBoxPeer {
   /// <inheritdoc/>
   internal override bool ShowsParentBackground => true;
 
@@ -31,11 +31,7 @@ internal sealed class CheckBoxPeer : Win32ChildPeer, ICheckBoxPeer {
   public event EventHandler? CheckedChanged;
 
   /// <inheritdoc/>
-  protected override string WindowClass => "BUTTON";
-
-  /// <inheritdoc/>
-  protected override uint ExtraStyle
-      => (_threeState ? NativeMethods.BS_AUTO3STATE : NativeMethods.BS_AUTOCHECKBOX) | NativeMethods.WS_TABSTOP;
+  private protected override uint ButtonStyle => _threeState ? NativeMethods.BS_AUTO3STATE : NativeMethods.BS_AUTOCHECKBOX;
 
   /// <inheritdoc/>
   public void SetChecked(bool value) => this.SetCheckState(value ? CheckState.Checked : CheckState.Unchecked);
@@ -85,21 +81,9 @@ internal sealed class CheckBoxPeer : Win32ChildPeer, ICheckBoxPeer {
   }
 
   /// <inheritdoc/>
-  internal override void OnCommand(int notifyCode) {
-    switch (notifyCode) {
-      case NativeMethods.BN_CLICKED:
-        _state = this.GetCheckState();
-        CheckedChanged?.Invoke(this, EventArgs.Empty);
-        break;
-
-      case NativeMethods.BN_SETFOCUS:
-        RaiseGotFocus();
-        break;
-
-      case NativeMethods.BN_KILLFOCUS:
-        RaiseLostFocus();
-        break;
-    }
+  private protected override void OnClicked() {
+    _state = this.GetCheckState();
+    CheckedChanged?.Invoke(this, EventArgs.Empty);
   }
 
   /// <summary>Maps a state onto the <c>BM_SETCHECK</c> value carrying it.</summary>

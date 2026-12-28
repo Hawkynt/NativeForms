@@ -602,6 +602,11 @@ strategy (may differ per platform; note exceptions inline).
       crossing), `Form.ActiveControl` + initial focus, Tab/Shift+Tab navigation through nested
       containers, `IsInputKey` claims (and `PreviewKeyDown` with `IsInputKey` from outside the control,
       #51), form-wide menu shortcuts + Alt-mnemonic bar activation
+  - [x] Win32 push buttons, check boxes and radio buttons report the focus (#1048): `Focused`, `Enter`/`GotFocus`,
+        `LostFocus`/`Leave`, `Form.ActiveControl` and focus-change validation follow them; a fast double click clicks
+        twice, Tab leaves them on a form and in a drop-down, a press on a radio button selects it on the release, and a
+        button keeps the focus when it becomes the default or gets another picture (`Win32ButtonFocusTests`,
+        `Win32DropDownHostedControlTests`)
 - [x] Tab order and page switching: Tab/Shift+Tab walk the flattened order; `Ctrl+Tab`/`Ctrl+Shift+Tab`
       cycle the innermost enclosing `TabControl`'s pages from anywhere inside them, and are not swallowed
       when there is none; `SelectNextControl(control, forward, tabStopOnly, nested, wrap)` (on any container) drives the
