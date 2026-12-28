@@ -57,6 +57,20 @@ public sealed partial class GtkPathPrimitiveTests {
   }
 
   [Test]
+  public void An_ellipse_or_image_without_an_extent_draws_nothing_and_leaves_the_surface_usable() {
+    _graphics.FillEllipse(Color.Black, new Rectangle(10, 10, 0, 0));
+    _graphics.DrawEllipse(Color.Black, new Rectangle(10, 10, 0, 8));
+    using var picture = new GtkBitmapSurface(4, 4, Color.Black);
+    _graphics.DrawImage(picture, new Rectangle(10, 10, 0, 4));
+    _graphics.FillRectangle(Color.Black, new Rectangle(20, 20, 10, 10));
+
+    Assert.Multiple(() => {
+      Assert.That(this.Red(25, 25), Is.Zero, "what is painted after it still shows");
+      Assert.That(this.Red(10, 10), Is.EqualTo(255));
+    });
+  }
+
+  [Test]
   public void A_filled_triangle_is_solid_inside_exact_on_its_straight_edge_and_empty_outside() {
     _graphics.FillPolygon(Color.Black, [new(10, 10), new(50, 10), new(10, 50)]);
 

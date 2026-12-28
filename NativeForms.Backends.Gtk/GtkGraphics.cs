@@ -64,6 +64,9 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
 
   /// <inheritdoc />
   public void FillEllipse(Color color, Rectangle bounds) {
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return; // Cairo cannot scale to nothing, and its error would stay with the whole window's paint.
+
     SetSource(color);
     AddEllipsePath(bounds);
     NativeMethods.cairo_fill(_cr);
@@ -71,6 +74,9 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
 
   /// <inheritdoc />
   public void DrawEllipse(Color color, Rectangle bounds, int thickness = 1) {
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
     SetSource(color);
     NativeMethods.cairo_set_line_width(_cr, thickness);
     AddEllipsePath(bounds);
@@ -365,6 +371,9 @@ internal sealed class GtkGraphics : IGraphics, IDisposable {
   public void DrawImageMirrored(IImage image, Rectangle bounds, ImageScaling scaling) => this.DrawImage(image, bounds, scaling, mirrored: true);
 
   private void DrawImage(IImage image, Rectangle bounds, ImageScaling scaling, bool mirrored) {
+    if (bounds.Width <= 0 || bounds.Height <= 0)
+      return;
+
     // A bitmap surface is a Cairo image surface like any icon, so both paint the same way. A large
     // image drawn small paints from a halved copy near the drawn size (GtkImage.SurfaceFor).
     var (width, height) = (image.Width, image.Height);
