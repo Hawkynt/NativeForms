@@ -1,3 +1,6 @@
+using System.Drawing;
+using System.Runtime.InteropServices;
+using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Printing;
 
 namespace Hawkynt.NativeForms.Demo;
@@ -21,6 +24,24 @@ internal static partial class Shoot {
     Check("colour panel, changed", ShootMacOS.ChildPanel, () => Show(new ColorDialog()), expected: DialogResult.OK, first: ShootMacOS.TurnRed);
     Check("font panel", ShootMacOS.ChildPanel, () => Show(new FontDialog()));
     Check("font panel, changed", ShootMacOS.ChildPanel, () => Show(new FontDialog()), expected: DialogResult.OK, first: ShootMacOS.SizeUp);
+
+    // The effects through the panel's own menu and colour well, and then the colour panel the well opens (#1047).
+    Effects("underlined", panel => ShootMacOS.ChooseEffect(panel, ShootMacOS.Underline), FontStyle.Regular, FontStyle.Underline, Color.Blue, applied: 1);
+    Effects("underline taken off", panel => ShootMacOS.ChooseEffect(panel, ShootMacOS.Underline), FontStyle.Underline, FontStyle.Regular, Color.Blue, applied: 1);
+    Effects("struck through", panel => ShootMacOS.ChooseEffect(panel, ShootMacOS.Strikethrough), FontStyle.Regular, FontStyle.Strikeout, Color.Blue, applied: 1);
+    Effects("red", ShootMacOS.TurnTextRed, FontStyle.Regular, FontStyle.Regular, Color.Red, applied: 1);
+    Effects("all three", panel => {
+      ShootMacOS.ChooseEffect(panel, ShootMacOS.Underline);
+      ShootMacOS.ChooseEffect(panel, ShootMacOS.Strikethrough);
+      ShootMacOS.TurnTextRed(panel);
+      ShootMacOS.TurnRed(ShootMacOS.ColorPanelInFront());
+      ShootMacOS.TurnGreen(ShootMacOS.ColorPanelInFront());
+    }, FontStyle.Regular, FontStyle.Underline | FontStyle.Strikeout, Color.Lime, applied: 4);
+    Effects("larger, the effects kept", ShootMacOS.SizeUp, FontStyle.Underline, FontStyle.Underline, Color.Blue, applied: 1);
+    Effects("effects not offered", panel => {
+      ShootMacOS.ChooseEffect(panel, ShootMacOS.Underline);
+      ShootMacOS.TurnTextRed(panel);
+    }, FontStyle.Strikeout, FontStyle.Strikeout, Color.Blue, applied: 0, offered: false);
     Check("page setup", ShootMacOS.AttachedSheet, () => Show(new PageSetupDialog { Document = new PrintDocument() }));
     Check("print panel", ShootMacOS.AttachedSheet, () => Show(new PrintDialog()));
 
@@ -49,6 +70,23 @@ internal static partial class Shoot {
     }
 
     failures += failed;
+
+    void Effects(string name, Action<nint> change, FontStyle given, FontStyle style, Color color, int applied, bool offered = true) {
+      using var dialog = new FontDialog { Font = new Font("Helvetica", 12, given), Color = Color.Blue, ShowEffects = offered, ShowColor = offered, ShowApply = true };
+      var applies = 0;
+      dialog.Apply += (_, _) => ++applies;
+      Check($"font panel, {name}", ShootMacOS.ChildPanel, () => dialog.ShowDialog(owner), expected: applied > 0 ? DialogResult.OK : DialogResult.Cancel, first: change);
+
+      const FontStyle lines = FontStyle.Underline | FontStyle.Strikeout;
+      var held = $"{dialog.Font.Style & lines}, #{dialog.Color.ToArgb() & 0xFFFFFF:X6}, {applies} time(s) applied";
+      if ((dialog.Font.Style & lines) == style && ((dialog.Color.ToArgb() ^ color.ToArgb()) & 0xFFFFFF) == 0 && applies == applied && !ShootMacOS.ColorPanelIsUp()) {
+        note($"    holds {held}");
+        return;
+      }
+
+      ++failed;
+      note($"    FAILED: holds {held}, for {style}, #{color.ToArgb() & 0xFFFFFF:X6}, {applied}{(ShootMacOS.ColorPanelIsUp() ? "; the colour panel stayed" : "")}");
+    }
 
     DialogResult Show(CommonDialog dialog) {
       using (dialog)
@@ -119,6 +157,51 @@ internal static unsafe partial class ShootMacOS {
 
   /// <summary>Picks red in the colour panel, as a click on a swatch does.</summary>
   public static void TurnRed(nint panel) => Send(panel, sel_registerName("setColor:"), Send(objc_getClass("NSColor"), sel_registerName("redColor")));
+
+  /// <summary>Picks green in the colour panel.</summary>
+  public static void TurnGreen(nint panel) => Send(panel, sel_registerName("setColor:"), Send(objc_getClass("NSColor"), sel_registerName("greenColor")));
+
+  /// <summary>The colour panel with the keyboard, as after a click into one of its fields.</summary>
+  public static nint ColorPanelInFront() {
+    var panel = Send(objc_getClass("NSColorPanel"), sel_registerName("sharedColorPanel"));
+    Send(panel, sel_registerName("makeKeyAndOrderFront:"), 0);
+    return panel;
+  }
+
+  /// <summary>Whether the colour panel is on screen.</summary>
+  public static bool ColorPanelIsUp()
+      => SendBool(objc_getClass("NSColorPanel"), sel_registerName("sharedColorPanelExists"))
+         && SendBool(Send(objc_getClass("NSColorPanel"), sel_registerName("sharedColorPanel")), sel_registerName("isVisible"));
+
+  /// <summary>The tags of the font panel's effects menu.</summary>
+  public const nint Underline = 4, Strikethrough = 8;
+
+  /// <summary>Chooses an entry of the font panel's effects menu, which turns it on or off.</summary>
+  public static void ChooseEffect(nint panel, nint tag) {
+    var menu = Send(ToolbarView(panel, "NSFontPanelBIUSToolbarItem"), sel_registerName("menu"));
+    var index = Send(menu, sel_registerName("indexOfItemWithTag:"), tag);
+    if (menu != 0 && index >= 0)
+      Send(menu, sel_registerName("performActionForItemAtIndex:"), index);
+  }
+
+  /// <summary>Gives the font panel's text colour well red and has it say so, as it does for a colour picked in it.</summary>
+  public static void TurnTextRed(nint panel) {
+    var well = ToolbarView(panel, "NSFontPanelTextColorToolbarItem");
+    TurnRed(well);
+    Send(well, sel_registerName("sendAction:to:"), Send(well, sel_registerName("action")), Send(well, sel_registerName("target")));
+  }
+
+  private static nint ToolbarView(nint panel, string identifier) {
+    var items = Send(Send(panel, sel_registerName("toolbar")), sel_registerName("items"));
+    var count = Send(items, sel_registerName("count"));
+    for (nint i = 0; i < count; ++i) {
+      var item = Send(items, sel_registerName("objectAtIndex:"), i);
+      if (Marshal.PtrToStringUTF8(Send(Send(item, sel_registerName("itemIdentifier")), sel_registerName("UTF8String"))) == identifier)
+        return Send(item, sel_registerName("view"));
+    }
+
+    return 0;
+  }
 
   /// <summary>Makes the font panel's font a step larger, as Bigger in a Font menu does.</summary>
   public static void SizeUp(nint panel) {
