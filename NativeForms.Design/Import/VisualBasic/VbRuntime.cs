@@ -214,7 +214,7 @@ internal static class VbRuntime {
   }
 
   /// <summary>What replaces the COM object a ProgID names, for the ProgIDs Visual Basic projects use most.</summary>
-  private static string ComReplacement(string progId) {
+  internal static string ComReplacement(string progId) {
     var id = progId.Trim('"').ToUpperInvariant();
     return id switch {
       "WSCRIPT.SHELL" => "For WScript.Shell use Process.Start, Environment and Microsoft.Win32.Registry.",

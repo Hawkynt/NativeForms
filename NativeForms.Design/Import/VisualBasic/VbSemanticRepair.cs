@@ -16,37 +16,48 @@ internal static partial class VbSemanticRepair {
   private const string CompilerServices = "Microsoft.VisualBasic.CompilerServices";
   internal const string LateBoundNamespace = "Hawkynt.NativeForms.WinForms.VisualBasic";
   private const int Rounds = 12;
+  private const int LateRounds = 10;
+
+  /// <summary>The assembly the converted sources of the projects a project references are checked as.</summary>
+  private const string ReferencedProjects = "ReferencedProjects";
 
   private static readonly CSharpParseOptions Parse = new(LanguageVersion.Latest);
 
   internal static Dictionary<string, string> Repair(IReadOnlyDictionary<string, string> files, (IReadOnlyList<MetadataReference> Metadata, IReadOnlyList<string> Sources) references,
-      MigrationReport report, string root, CancellationToken token, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports = null) {
+      MigrationReport report, string root, CancellationToken token, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports = null, bool library = false) {
     var current = new Dictionary<string, string>(files, ProjectImporter.Paths);
     var metadata = WinFormsConverter.DesktopReferences().Append(ImportDiagnostics.Compat).Concat(references.Metadata).ToList();
     if (references.Sources.Count > 0)
-      metadata.Add(CSharpCompilation.Create("ReferencedProjects", references.Sources.Select(s => CSharpSyntaxTree.ParseText(s, Parse, cancellationToken: token)),
+      metadata.Add(CSharpCompilation.Create(ReferencedProjects, references.Sources.Select(s => CSharpSyntaxTree.ParseText(s, Parse, cancellationToken: token)),
         metadata, new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true)).ToMetadataReference());
 
     // Code an #if switches off is no code to the compiler; it is completed with every symbol the files ask for.
     var symbols = current.Values.SelectMany(t => CSharpSyntaxTree.ParseText(t, Parse, cancellationToken: token).GetRoot(token).DescendantTrivia(descendIntoTrivia: true))
       .Where(t => t.IsKind(SyntaxKind.IfDirectiveTrivia) || t.IsKind(SyntaxKind.ElifDirectiveTrivia)).SelectMany(t => t.GetStructure()!.DescendantTokens())
       .Where(t => t.IsKind(SyntaxKind.IdentifierToken)).Select(t => t.ValueText).Distinct().ToList();
+    var reasons = new Dictionary<string, string>(StringComparer.Ordinal);
+    var entries = new List<LateEntry>();
     // The usings such code needs, which the rest of its file may not.
     var needed = new HashSet<(string File, string Using)>();
-    if (symbols.Count > 0 && Complete(current, metadata, Parse.WithPreprocessorSymbols(symbols), null, report, root, imports, token).Compilation is { } whole)
+    if (symbols.Count > 0 && Complete(current, metadata, Parse.WithPreprocessorSymbols(symbols), null, report, root, imports, library, reasons, entries, token).Compilation is { } whole)
       foreach (var tree in whole.SyntaxTrees.Where(t => t.GetRoot(token).ContainsDirectives)) {
         var unused = Unused(whole, tree, token).Select(s => Directive(tree, s)).ToHashSet(StringComparer.Ordinal);
         needed.UnionWith(tree.GetCompilationUnitRoot(token).Usings.Select(u => u.ToString().Trim()).Where(u => !unused.Contains(u)).Select(u => (tree.FilePath, u)));
       }
-    var (compilation, diagnostics) = Complete(current, metadata, Parse, needed, report, root, imports, token);
+    var (compilation, diagnostics) = Complete(current, metadata, Parse, needed, report, root, imports, library, reasons, entries, token);
     if (compilation is not null)
-      ReportLateBinding(compilation, diagnostics, report, root, token);
+      ReportLateBinding(compilation, diagnostics, reasons, report, root, token);
+    foreach (var entry in entries) {
+      var (_, moved) = LineMatch.Map(Lines(entry.Text), Lines(current[entry.Path]));
+      report.Add(new(root.Length > 0 ? Path.GetRelativePath(root, entry.Path) : entry.Path, moved[entry.Line] + 1, entry.Item, MigrationOutcome.Adjusted, entry.Detail));
+    }
     return current;
   }
 
   private static (CSharpCompilation? Compilation, Dictionary<SyntaxTree, List<Diagnostic>> Diagnostics) Complete(Dictionary<string, string> current, List<MetadataReference> metadata, CSharpParseOptions options,
-      HashSet<(string File, string Using)>? needed, MigrationReport report, string root, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports, CancellationToken token) {
+      HashSet<(string File, string Using)>? needed, MigrationReport report, string root, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports, bool library, Dictionary<string, string> reasons, List<LateEntry> entries, CancellationToken token) {
     var force = false;
+    var late = 0;
     CSharpCompilation? compilation = null;
     Dictionary<SyntaxTree, List<Diagnostic>> diagnostics = [];
     for (var round = 0; round < Rounds; ++round) {
@@ -73,6 +84,11 @@ internal static partial class VbSemanticRepair {
         }
       }
       if (!changed) {
+        // Members of an Object are bound when everything around them has its type, and before an operator beside them is guessed.
+        if (late++ < LateRounds && BindLateMembers(current, compilation, diagnostics, library, reasons, entries, token)) {
+          round = -1;
+          continue;
+        }
         // Placeholders whose operand types stay unknown get VB's general conversion once nothing else changes.
         if (!force && current.Values.Any(t => t.Contains("__Vb.", StringComparison.Ordinal))) {
           force = true;
@@ -135,27 +151,22 @@ internal static partial class VbSemanticRepair {
   /// them. Each is reported where it stays; the import's own diagnostics then keep the statement aside. A comparison of
   /// an <c>Object</c> works as before, but is reported too: a cast makes it cheaper and clearer.
   /// </summary>
-  private static void ReportLateBinding(CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> diagnostics, MigrationReport report, string root, CancellationToken token) {
+  private static void ReportLateBinding(CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> diagnostics, Dictionary<string, string> reasons, MigrationReport report, string root, CancellationToken token) {
     foreach (var tree in compilation.SyntaxTrees.Where(t => t.GetCompilationUnitRoot(token).Usings.Any(u => u.Name?.ToString() == LateBoundNamespace)))
       foreach (var line in tree.GetRoot(token).DescendantNodes().OfType<InvocationExpressionSyntax>()
                  .Where(c => IsLateBound(c) && !c.Ancestors().Any(IsLateBound))
                  .GroupBy(c => c.GetLocation().GetLineSpan().StartLinePosition.Line))
         report.Add(new(root.Length > 0 ? Path.GetRelativePath(root, tree.FilePath) : tree.FilePath, line.Key + 1, "Late binding: " + string.Join(", ", line), MigrationOutcome.Adjusted,
           "An Object is compared, computed with or indexed by the type it has at run time, as in Visual Basic, through the compatibility package. Cast it to its type to use a C# operator."));
-    // LateBound.Text only writes a value; there is nothing to clarify.
-    static bool IsLateBound(SyntaxNode node) => node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "LateBound" }, Name.Identifier.ValueText: not "Text" } };
-    foreach (var (tree, errors) in diagnostics) {
-      var model = compilation.GetSemanticModel(tree);
-      var syntax = tree.GetRoot(token);
-      foreach (var error in errors.Where(e => e.Id == "CS1061")) {
-        if (syntax.FindNode(error.Location.SourceSpan, getInnermostNodeForTie: true).FirstAncestorOrSelf<MemberAccessExpressionSyntax>() is not { } access
-            || model.GetTypeInfo(access.Expression, token).Type?.SpecialType != SpecialType.System_Object)
-          continue;
-        var file = root.Length > 0 ? Path.GetRelativePath(root, tree.FilePath) : tree.FilePath;
-        report.Add(new(file, error.Location.GetLineSpan().StartLinePosition.Line + 1, "Late binding: " + access, MigrationOutcome.NeedsAttention,
-          $"'{access.Name}' is called on an Object; Visual Basic binds it at run time, C# needs the type. Cast the object to the type that declares it."));
-      }
-    }
+    // LateBound.Text only writes a value and Missing throws; there is nothing to clarify.
+    static bool IsLateBound(SyntaxNode node) => node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "LateBound" }, Name.Identifier.ValueText: not ("Text" or "Missing") } };
+    foreach (var (tree, errors) in diagnostics)
+      foreach (var (error, access) in errors.Select(e => (e, LateAccess(tree, e, compilation, token))).DistinctBy(e => e.Item2))
+        if (access is not null)
+          report.Add(new(root.Length > 0 ? Path.GetRelativePath(root, tree.FilePath) : tree.FilePath, error.Location.GetLineSpan().StartLinePosition.Line + 1,
+            "Late binding: " + (access is MemberBindingExpressionSyntax ? LateReceiver(access) + "?" : "") + access, MigrationOutcome.NeedsAttention,
+            $"'{LateMember(access)}' is called on an Object; Visual Basic binds it at run time, C# needs the type. "
+            + reasons.GetValueOrDefault(tree.FilePath + "|" + access, "Cast the object to the type that declares it.")));
   }
 
   private static List<TextSpan> Unused(CSharpCompilation compilation, SyntaxTree tree, CancellationToken token)
@@ -800,6 +811,19 @@ internal static partial class VbSemanticRepair {
           match = type.GetMembers().FirstOrDefault(m => m.Name.TrimEnd('_') == type.Name + NamesakeSuffix);
       if (match is not null)
         this.Replace(access.Name.Identifier.Span, match.Name);
+      else if (receiver is not null && access.Parent is InvocationExpressionSyntax { ArgumentList.Arguments: { Count: > 0 } indices } read && read.Expression == access)
+        this.PropertyWithParameters(access, read, indices, candidates.OfType<IMethodSymbol>().Where(m => m.DeclaringSyntaxReferences.Length > 0));
+    }
+
+    /// <summary><c>x.Cells(1, 2)</c> where <c>Cells</c> is a property with parameters, which the converter wrote as <c>GetCells</c> and <c>SetCells</c>.</summary>
+    private void PropertyWithParameters(MemberAccessExpressionSyntax access, InvocationExpressionSyntax read, SeparatedSyntaxList<ArgumentSyntax> indices, IEnumerable<IMethodSymbol> methods) {
+      var stored = read.Parent is AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Parent: ExpressionStatementSyntax } assignment && assignment.Left == read ? assignment : null;
+      if (methods.FirstOrDefault(m => m.Name.Equals((stored is null ? "Get" : "Set") + access.Name.Identifier.ValueText, StringComparison.OrdinalIgnoreCase)) is not { } accessor)
+        return;
+      if (stored is null)
+        this.Replace(access.Name.Identifier.Span, accessor.Name);
+      else
+        this.Replace(stored, access.Expression + "." + accessor.Name + "(" + indices + ", " + stored.Right + ")");
     }
 
     private void MissingName(SyntaxNode node) {
@@ -1132,7 +1156,7 @@ internal static partial class VbSemanticRepair {
       return null;
     }
 
-    private static bool Derives(ITypeSymbol type, ITypeSymbol baseType) {
+    internal static bool Derives(ITypeSymbol type, ITypeSymbol baseType) {
       for (var t = type.BaseType; t is not null; t = t.BaseType)
         if (SymbolEqualityComparer.Default.Equals(t, baseType))
           return true;

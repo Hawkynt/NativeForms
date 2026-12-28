@@ -5247,6 +5247,19 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Visual Basic `o(i)` on an `Object` reads and stores by the type of the value at run time through `LateBound.Index`
       and `SetIndex`, with the results of the Visual Basic runtime for arrays, strings, lists, dictionaries, name-value
       collections and data rows (#1056) (`LateBoundTests`, `VbNameTests`).
+- [x] Members Visual Basic calls on an `Object` bind without reflection (#1069), decided from the values the project
+      stores: assignments, arguments of every caller, results, the elements of untyped collections, the argument of
+      `RaiseEvent`, and the control whose event a handler is attached to. In this order
+  - [x] a local or private field all of whose values have one type is declared with it,
+  - [x] an `Object` whose values have one type, or take the member from one base type, is cast to it; a structure is changed
+        in its box, as Visual Basic does,
+  - [x] for several types, or a value from outside the project (then the types the project turns into an `Object`
+        somewhere and those of the projects it references, else those it declares or uses), the file gets a method `LateMembers.X(o)` that tests each type and
+        throws what the Visual Basic runtime throws for any other (`LateBound.Missing`),
+  - [x] what stays undecided keeps its line and is reported with the reason: a COM object with its ProgID and
+        what replaces it, a member that is not public, an overload that depends on the run-time type of an argument, an anonymous
+        type, a type that is missing from the project, a member no known type has.
+        Converted programs print what the `vbc`-compiled original prints (`VbLateMemberTests`, `VbNameTests`, `VisualBasicImportTests`).
 - [x] Visual Basic full-width punctuation, a line break after the dot in a type name and `? _` before `.Member` are read
       (#1056) (`VbLexerTests`, `VbParserTests`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes

@@ -16,6 +16,37 @@ namespace Hawkynt.NativeForms.WinForms.VisualBasic;
 /// <see cref="char"/>, <see cref="string"/> or date is not compared, as when it had no operator.
 /// </remarks>
 public static partial class LateBound {
+  /// <summary>
+  /// What Visual Basic throws for a member it does not find at run time. The import tells the types that have the member
+  /// apart and throws this for any other.
+  /// </summary>
+  /// <param name="target">The object the member is called on.</param>
+  /// <param name="member">The name of the member.</param>
+  /// <returns>A <see cref="NullReferenceException"/> for <see langword="null"/>, else a <see cref="MissingMemberException"/>.</returns>
+  public static Exception Missing(object? target, string member)
+    => target is null ? new NullReferenceException() : new MissingMemberException($"Public member '{member}' on type '{NameOf(target.GetType())}' not found.");
+
+  /// <summary>A type as the Visual Basic runtime names it in a message: <c>Integer</c>, <c>List(Of String)</c>, <c>Byte()</c>.</summary>
+  private static string NameOf(Type type) {
+    var ranks = "";
+    for (; type.IsArray; type = type.GetElementType()!)
+      ranks += "(" + new string(',', type.GetArrayRank() - 1) + ")";
+    var name = type.IsEnum ? type.Name : Type.GetTypeCode(type) switch {
+      TypeCode.Int16 => "Short",
+      TypeCode.UInt16 => "UShort",
+      TypeCode.Int32 => "Integer",
+      TypeCode.UInt32 => "UInteger",
+      TypeCode.Int64 => "Long",
+      TypeCode.UInt64 => "ULong",
+      TypeCode.DateTime => "Date",
+      _ => type.Name,
+    };
+    if (type.IsGenericType && name.LastIndexOf('`') is var mark and > 0)
+      name = name[..mark] + "(Of " + string.Join(",", Array.ConvertAll(type.GetGenericArguments(), NameOf)) + ")";
+    return name + ranks;
+  }
+
+
   /// <summary>Visual Basic's <c>left = right</c>.</summary>
   /// <param name="left">The left operand; <see langword="null"/> stands for the default value of the other's type.</param>
   /// <param name="right">The right operand.</param>
