@@ -743,6 +743,12 @@ internal abstract class HeadlessPeer : IControlPeer {
   /// <summary>Simulates a key pressed on the platform widget with the focus, as the backends offer it; returns whether the core consumed it.</summary>
   public bool RaiseWidgetKey(Keys key, KeyModifiers modifiers = KeyModifiers.None) => this.AccessibleOwner!.OfferWidgetKey(new(key, modifiers));
 
+  /// <summary>Simulates the character of a key typed on the platform widget with the focus; returns whether the core consumed it.</summary>
+  public bool RaiseWidgetCharacter(ref char character) => this.AccessibleOwner!.OfferWidgetCharacter(ref character);
+
+  /// <summary>Simulates a key released on the platform widget with the focus; returns whether the core consumed it.</summary>
+  public bool RaiseWidgetKeyUp(Keys key, KeyModifiers modifiers = KeyModifiers.None) => this.AccessibleOwner!.OfferWidgetKeyUp(new(key, modifiers));
+
   public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element)
       => (this.AccessibleEvents ??= []).Add((kind, element));
 

@@ -423,7 +423,9 @@ internal static partial class ShootInputMac {
       Keys.Space => (0x31, ' '),
       Keys.Down => (0x7D, '\uF701'),
       Keys.End => (0x77, '\uF72B'),
+      Keys.F4 => (0x76, '\uF707'),
       Keys.F5 => (0x60, '\uF708'),
+      Keys.B => (0x0B, 'b'),
       Keys.K => (0x28, 'k'),
       _ => throw new ArgumentOutOfRangeException(nameof(key), key, "has no key code here"),
     };

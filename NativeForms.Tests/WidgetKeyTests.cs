@@ -4,8 +4,8 @@ using Hawkynt.NativeForms.ComponentModel;
 namespace Hawkynt.NativeForms.Tests;
 
 /// <summary>
-/// The core's half of #1061: the one route a key on a platform widget takes (<see cref="Control.OfferWidgetKey"/>) and
-/// the click of a native check box and radio button. The backends' half works in real windows: see
+/// The core's half of #1061 and #1075: the one route a key on a platform widget takes (<see cref="Control.OfferWidgetKey"/>,
+/// <see cref="Control.OfferWidgetCharacter"/>, <see cref="Control.OfferWidgetKeyUp"/>) and the click of a native check box and radio button. The backends' half works in real windows: see
 /// <see cref="GtkDialogKeyTests"/>, <see cref="Win32DialogKeyTests"/> and the gallery's shoot run.
 /// </summary>
 [TestFixture]
@@ -18,7 +18,7 @@ public sealed class WidgetKeyTests {
   [SetUp]
   public void Build() {
     _log.Clear();
-    _backend = new() { OfferNativeCheckBox = true, OfferNativeRadioButton = true, OfferNativeListBox = true, OfferNativeTrackBar = true };
+    _backend = new() { OfferNativeCheckBox = true, OfferNativeRadioButton = true, OfferNativeListBox = true, OfferNativeTrackBar = true, OfferNativeComboBox = true };
     _form = new();
     _ok = this.Named(new Button { TabIndex = 90 }, "ok");
     var cancel = this.Named(new Button { TabIndex = 91 }, "cancel");
@@ -210,5 +210,112 @@ public sealed class WidgetKeyTests {
 
     Assert.That(_log, Is.EqualTo(new[] { "radio Click" }));
     Assert.That((radio.Checked, widget.GetChecked()), Is.EqualTo((false, false)));
+  }
+
+  private void Trace(Control control, string name) {
+    control.KeyDown += (_, e) => _log.Add($"{name} down {e.KeyCode}");
+    control.KeyPress += (_, e) => _log.Add($"{name} press {e.KeyChar}");
+    control.KeyUp += (_, e) => _log.Add($"{name} up {e.KeyCode}");
+  }
+
+  [Test]
+  public void Given_KeyPreview_When_a_key_is_typed_on_a_native_widget_Then_the_form_hears_all_three_events_first() {
+    var list = this.Named(new ListBox(), "list");
+    _form.KeyPreview = true;
+    this.Trace(_form, "form");
+    this.Trace(list, "list");
+    var peer = this.Realize(list);
+    var typed = 'k';
+
+    var taken = peer.RaiseWidgetKey(Keys.K) | peer.RaiseWidgetCharacter(ref typed) | peer.RaiseWidgetKeyUp(Keys.K);
+
+    Assert.That(_log, Is.EqualTo(new[] { "form down K", "list down K", "form press k", "list press k", "form up K", "list up K" }));
+    Assert.That(taken, Is.False);
+  }
+
+  [Test]
+  public void Given_a_native_widget_When_a_handler_takes_or_changes_the_character_Then_the_backend_hears_of_it() {
+    var list = this.Named(new ListBox(), "list");
+    list.KeyPress += (_, e) => {
+      e.Handled = e.KeyChar == 'x';
+      e.KeyChar = char.ToUpperInvariant(e.KeyChar);
+    };
+    var peer = this.Realize(list);
+    char dropped = 'x', changed = 'y';
+
+    Assert.Multiple(() => {
+      Assert.That(peer.RaiseWidgetCharacter(ref dropped), Is.True);
+      Assert.That(peer.RaiseWidgetCharacter(ref changed), Is.False);
+      Assert.That(changed, Is.EqualTo('Y'));
+    });
+  }
+
+  [Test]
+  public void Given_a_native_button_When_Space_goes_up_Then_the_click_is_the_widgets_and_a_handled_release_keeps_it_away() {
+    var handled = false;
+    var push = this.Named(new Button(), "push");
+    var check = this.Named(new CheckBox(), "check");
+    var radio = this.Named(new RadioButton(), "radio");
+    Control[] controls = [push, check, radio];
+    foreach (var control in controls)
+      control.KeyUp += (_, e) => e.Handled = handled;
+
+    foreach (var control in controls) {
+      var peer = this.Realize(control);
+      Assume.That(control.IsNativeWidget, Is.True);
+      handled = false;
+      Assert.That(peer.RaiseWidgetKeyUp(Keys.Space), Is.False);
+      handled = true;
+      Assert.That(peer.RaiseWidgetKeyUp(Keys.Space), Is.True);
+    }
+
+    Assert.That(_log, Is.Empty);
+  }
+
+  [Test]
+  public void Given_a_disabled_control_When_a_key_goes_up_or_types_Then_nothing_is_raised() {
+    var list = this.Named(new ListBox(), "list");
+    this.Trace(list, "list");
+    var peer = this.Realize(list);
+    list.Enabled = false;
+    var typed = 'k';
+
+    Assert.That(peer.RaiseWidgetCharacter(ref typed) || peer.RaiseWidgetKeyUp(Keys.K), Is.False);
+    Assert.That(_log, Is.Empty);
+  }
+
+  [Test]
+  public void Given_a_dialog_button_When_Shift_is_held_with_Enter_or_Escape_Then_it_is_clicked_all_the_same() {
+    var check = this.Named(new CheckBox(), "check");
+    var push = this.Named(new Button(), "push");
+    var peer = this.Realize(check);
+
+    check.Focus();
+    Assert.That(peer.RaiseWidgetKey(Keys.Enter, KeyModifiers.Shift), Is.True);
+    Assert.That(peer.RaiseWidgetKey(Keys.Escape, KeyModifiers.Shift), Is.True);
+    Assert.That(peer.RaiseWidgetKey(Keys.Enter, KeyModifiers.Control), Is.False, "only Shift is overlooked");
+    push.Focus();
+    Assert.That(this.Realize(push).RaiseWidgetKey(Keys.Enter, KeyModifiers.Shift), Is.True);
+
+    Assert.That(_log, Is.EqualTo(new[] { "ok Click", "cancel Click", "push Click" }));
+  }
+
+  [Test]
+  public void Given_a_native_combo_box_When_F4_or_Alt_Down_goes_down_Then_its_list_opens_and_F4_closes_it() {
+    var combo = this.Named(new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList }, "combo");
+    combo.Items.AddRange(["one", "two"]);
+    var peer = this.Realize(combo);
+    Assume.That(combo.IsNativeWidget, Is.True);
+
+    Assert.Multiple(() => {
+      Assert.That(peer.RaiseWidgetKey(Keys.F4), Is.True);
+      Assert.That(combo.DroppedDown, Is.True);
+      Assert.That(peer.RaiseWidgetKey(Keys.F4), Is.True);
+      Assert.That(combo.DroppedDown, Is.False);
+      Assert.That(peer.RaiseWidgetKey(Keys.F4, KeyModifiers.Alt), Is.False, "Alt+F4 closes the window");
+      Assert.That(combo.DroppedDown, Is.False);
+      Assert.That(peer.RaiseWidgetKey(Keys.Down, KeyModifiers.Alt), Is.True);
+      Assert.That(combo.DroppedDown, Is.True);
+    });
   }
 }
