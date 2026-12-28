@@ -25,7 +25,7 @@ internal sealed class VisualBasicProject {
 
   /// <summary>Project properties that only the VB compiler reads.</summary>
   private static readonly HashSet<string> VbProperties = new(StringComparer.OrdinalIgnoreCase) {
-    "MyType", "OptionStrict", "OptionExplicit", "OptionCompare", "OptionInfer", "DefineDebug", "DefineTrace", "RemoveIntegerChecks", "LangVersion",
+    "MyType", "OptionStrict", "OptionExplicit", "OptionCompare", "OptionInfer", "DefineDebug", "DefineTrace", "LangVersion",
     "NoWarn", "WarningsAsErrors", "VBRuntime", "ImportedNamespaces", "DisableImplicitNamespaceImports",
   };
 
@@ -193,7 +193,7 @@ internal sealed class VisualBasicProject {
     if (ports.Count > 0)
       references = (references.Metadata, [.. references.Sources, .. ports]);
     var repaired = VbSemanticRepair.Repair(output, references, _report, _root, token,
-      model.Files.ToDictionary(f => Path.ChangeExtension(Path.Combine(_root, f.Path), ".cs"), f => (IReadOnlyList<string>)f.Imports, ProjectImporter.Paths), library: constants["TARGET"] is "library");
+      model.Files.ToDictionary(f => Path.ChangeExtension(Path.Combine(_root, f.Path), ".cs"), f => (IReadOnlyList<string>)f.Imports, ProjectImporter.Paths), library: constants["TARGET"] is "library", checks: this.ChecksIntegers(), wraps: this.RemovesIntegerChecks());
     foreach (var (path, map) in maps)
       _maps[path] = repaired.TryGetValue(path, out var text) && text != map.Text ? map.Through(text, out _) : map;
     _report.Revise(first, item => Locate(item, _maps.Values));
@@ -207,6 +207,80 @@ internal sealed class VisualBasicProject {
     if (File.Exists(myApp))
       File.Delete(myApp);
     this.WriteProject(program, generated, framework is not null, unsafeCode);
+  }
+
+  // ---- Integer checks -------------------------------------------------------------------------------------
+
+  private const string RemoveIntegerChecks = "RemoveIntegerChecks";
+  private const string CheckForOverflow = "CheckForOverflowUnderflow";
+
+  private List<XElement> IntegerCheckSettings => [.. _xml.Descendants().Where(e => e.Parent?.Name.LocalName == "PropertyGroup"
+    && e.Name.LocalName.Equals(RemoveIntegerChecks, StringComparison.OrdinalIgnoreCase))];
+
+  /// <summary>Whether a setting counts for every build: neither it nor what it stands in has a condition.</summary>
+  private static bool IsUnconditional(XElement setting) => !setting.AncestorsAndSelf().Any(e => e.Attribute("Condition") is not null || e.Name.LocalName is "When" or "Otherwise");
+
+  /// <summary>Whether <c>RemoveIntegerChecks</c> comes from a <c>Directory.Build.props</c> above the project, which MSBuild reads before it.</summary>
+  private bool InheritsIntegerChecks() {
+    for (var folder = _folder; ProjectImporter.Within(_root, folder); folder = Path.GetDirectoryName(folder)!) {
+      var file = Path.Combine(folder, "Directory.Build.props");
+      if (File.Exists(file))
+        return File.ReadAllText(file).Contains(RemoveIntegerChecks, StringComparison.OrdinalIgnoreCase);
+      if (ProjectImporter.Paths.Equals(folder, _root))
+        break;
+    }
+    return false;
+  }
+
+  /// <summary>Whether some build of the project checks integer arithmetic, which Visual Basic does unless told otherwise.</summary>
+  private bool ChecksIntegers() => this.IntegerCheckSettings is var settings && (settings.Count == 0 || this.InheritsIntegerChecks()
+    || !settings.All(IsTrue) || !settings.Any(IsUnconditional));
+
+  /// <summary>Whether some build of the project removes them.</summary>
+  private bool RemovesIntegerChecks() => this.InheritsIntegerChecks() || this.IntegerCheckSettings.Exists(e => !IsFalse(e));
+
+  private static bool IsFalse(XElement setting) => setting.Value.Trim().Equals("false", StringComparison.OrdinalIgnoreCase);
+
+  private static bool IsTrue(XElement setting) => setting.Value.Trim().Equals("true", StringComparison.OrdinalIgnoreCase);
+
+  /// <summary>
+  /// <c>RemoveIntegerChecks</c> as C#'s <c>CheckForOverflowUnderflow</c>, which means the opposite and is off by default:
+  /// each configuration keeps what it had.
+  /// </summary>
+  private void ConvertIntegerChecks() {
+    var settings = this.IntegerCheckSettings;
+    var checks = this.ChecksIntegers();
+    var inherits = this.InheritsIntegerChecks();
+    if (!inherits && settings.Any(IsUnconditional) && settings.All(IsTrue)) {
+      settings.ForEach(e => e.Remove());
+      this.Report(_path, 0, RemoveIntegerChecks, MigrationOutcome.Mapped, "Integer arithmetic and conversions wrap without a check, as C# does by default.");
+      return;
+    }
+    var everywhere = !this.RemovesIntegerChecks();
+    if (everywhere)
+      settings.ForEach(e => e.Remove());
+    else
+      foreach (var setting in settings) {
+        setting.Name = _ns + CheckForOverflow;
+        if (bool.TryParse(setting.Value.Trim(), out var removed))
+          setting.Value = removed ? "false" : "true";
+        else {
+          // A value that names another property is only known to the build.
+          setting.AddAfterSelf(new XElement(_ns + CheckForOverflow, new XAttribute("Condition", "'" + setting.Value.Trim() + "' == 'true'"), "false"));
+          setting.Value = "true";
+        }
+      }
+    if (everywhere || !settings.Any(IsUnconditional)) {
+      // Before every other setting, so a configuration's own wins.
+      var first = _xml.Elements().FirstOrDefault(e => e.Name.LocalName is "PropertyGroup" or "Choose");
+      if (first is not { Name.LocalName: "PropertyGroup" } || first.Attribute("Condition") is not null)
+        _xml.AddFirst(first = new XElement(_ns + "PropertyGroup"));
+      first.AddFirst(new XElement(_ns + CheckForOverflow, inherits ? new XAttribute("Condition", "'$(" + RemoveIntegerChecks + ")' != 'true'") : null, "true"));
+    }
+    if (checks)
+      this.Report(_path, 0, CheckForOverflow, MigrationOutcome.Adjusted, everywhere
+        ? "Turned on: Visual Basic checks integer arithmetic and conversions, and a result that does not fit throws an OverflowException. It counts for every file of the project; C# code added to it that relies on wrapping, such as a hash, needs unchecked."
+        : "Written for the builds in which Visual Basic checks integer arithmetic and conversions, from " + RemoveIntegerChecks + ". It counts for every file of the project; C# code added to it that relies on wrapping, such as a hash, needs unchecked.");
   }
 
   /// <summary>
@@ -764,6 +838,7 @@ internal sealed class VisualBasicProject {
   // ---- The project file -----------------------------------------------------------------------------------
 
   private void WriteProject(string? program, IReadOnlyList<string> generated, bool framework, bool unsafeCode) {
+    this.ConvertIntegerChecks();
     var generatedNames = generated.Select(f => Path.GetRelativePath(_folder, f).Replace('\\', '/')).ToHashSet(StringComparer.OrdinalIgnoreCase);
     foreach (var element in _xml.Descendants().ToList()) {
       var local = element.Name.LocalName;

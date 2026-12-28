@@ -24,7 +24,7 @@ internal static partial class VbSemanticRepair {
   private static readonly CSharpParseOptions Parse = new(LanguageVersion.Latest);
 
   internal static Dictionary<string, string> Repair(IReadOnlyDictionary<string, string> files, (IReadOnlyList<MetadataReference> Metadata, IReadOnlyList<string> Sources) references,
-      MigrationReport report, string root, CancellationToken token, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports = null, bool library = false) {
+      MigrationReport report, string root, CancellationToken token, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports = null, bool library = false, bool checks = true, bool wraps = false) {
     var current = new Dictionary<string, string>(files, ProjectImporter.Paths);
     var metadata = WinFormsConverter.DesktopReferences().Append(ImportDiagnostics.Compat).Concat(references.Metadata).ToList();
     if (references.Sources.Count > 0)
@@ -39,12 +39,12 @@ internal static partial class VbSemanticRepair {
     var entries = new List<LateEntry>();
     // The usings such code needs, which the rest of its file may not.
     var needed = new HashSet<(string File, string Using)>();
-    if (symbols.Count > 0 && Complete(current, metadata, Parse.WithPreprocessorSymbols(symbols), null, report, root, imports, library, reasons, entries, token).Compilation is { } whole)
+    if (symbols.Count > 0 && Complete(current, metadata, Parse.WithPreprocessorSymbols(symbols), null, report, root, imports, library, checks, wraps, reasons, entries, token).Compilation is { } whole)
       foreach (var tree in whole.SyntaxTrees.Where(t => t.GetRoot(token).ContainsDirectives)) {
         var unused = Unused(whole, tree, token).Select(s => Directive(tree, s)).ToHashSet(StringComparer.Ordinal);
         needed.UnionWith(tree.GetCompilationUnitRoot(token).Usings.Select(u => u.ToString().Trim()).Where(u => !unused.Contains(u)).Select(u => (tree.FilePath, u)));
       }
-    var (compilation, diagnostics) = Complete(current, metadata, Parse, needed, report, root, imports, library, reasons, entries, token);
+    var (compilation, diagnostics) = Complete(current, metadata, Parse, needed, report, root, imports, library, checks, wraps, reasons, entries, token);
     if (compilation is not null)
       ReportLateBinding(compilation, diagnostics, reasons, report, root, token);
     foreach (var entry in entries) {
@@ -55,9 +55,10 @@ internal static partial class VbSemanticRepair {
   }
 
   private static (CSharpCompilation? Compilation, Dictionary<SyntaxTree, List<Diagnostic>> Diagnostics) Complete(Dictionary<string, string> current, List<MetadataReference> metadata, CSharpParseOptions options,
-      HashSet<(string File, string Using)>? needed, MigrationReport report, string root, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports, bool library, Dictionary<string, string> reasons, List<LateEntry> entries, CancellationToken token) {
+      HashSet<(string File, string Using)>? needed, MigrationReport report, string root, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports, bool library, bool checks, bool wraps, Dictionary<string, string> reasons, List<LateEntry> entries, CancellationToken token) {
     var force = false;
     var late = 0;
+    var computed = false;
     CSharpCompilation? compilation = null;
     Dictionary<SyntaxTree, List<Diagnostic>> diagnostics = [];
     for (var round = 0; round < Rounds; ++round) {
@@ -71,7 +72,7 @@ internal static partial class VbSemanticRepair {
         continue;
       var changed = false;
       foreach (var tree in trees) {
-        var fixer = new Fixer(compilation.GetSemanticModel(tree), tree, imports?.GetValueOrDefault(tree.FilePath) ?? [], token);
+        var fixer = new Fixer(compilation.GetSemanticModel(tree), tree, imports?.GetValueOrDefault(tree.FilePath) ?? [], token, wraps);
         fixer.Placeholders(force: force || last || round >= 6);
         fixer.RedundantConversions();
         fixer.LateComparisons();
@@ -94,12 +95,35 @@ internal static partial class VbSemanticRepair {
           force = true;
           continue;
         }
+        // Every operand has its type now.
+        if (!computed) {
+          computed = true;
+          if (Compute(current, compilation, checks, wraps, token)) {
+            round = -1;
+            continue;
+          }
+        }
         if (needed is not null)
           RemoveUnusedUsings(current, compilation, diagnostics, needed, token);
         break;
       }
     }
     return (compilation, diagnostics);
+  }
+
+  /// <summary>Gives arithmetic on small integers its Visual Basic type.</summary>
+  /// <returns>Whether a file changed.</returns>
+  private static bool Compute(Dictionary<string, string> files, CSharpCompilation compilation, bool checks, bool wraps, CancellationToken token) {
+    var changed = false;
+    foreach (var tree in compilation.SyntaxTrees) {
+      var root = tree.GetRoot(token);
+      var computed = new VbArithmetic(compilation.GetSemanticModel(tree), checks, wraps, token).Visit(root);
+      if (computed == root)
+        continue;
+      files[tree.FilePath] = computed!.ToFullString();
+      changed = true;
+    }
+    return changed;
   }
 
   /// <summary>What a member named like its type gets after its name.</summary>
@@ -194,7 +218,7 @@ internal static partial class VbSemanticRepair {
     "==" => "Equal", "!=" => "NotEqual", "<" => "Less", "<=" => "LessOrEqual", ">" => "Greater", _ => "GreaterOrEqual",
   };
 
-  private sealed partial class Fixer(SemanticModel model, SyntaxTree tree, IReadOnlyList<string> imports, CancellationToken token) {
+  private sealed partial class Fixer(SemanticModel model, SyntaxTree tree, IReadOnlyList<string> imports, CancellationToken token, bool wraps = false) {
     private readonly CompilationUnitSyntax _root = (CompilationUnitSyntax)tree.GetRoot(token);
     private readonly List<TextChange> _changes = [];
     private readonly HashSet<string> _usings = new(StringComparer.Ordinal);
@@ -666,7 +690,10 @@ internal static partial class VbSemanticRepair {
         case "CS1503":
           this.ArgumentConversion(node, diagnostic);
           break;
-        case "CS0019":
+        case "CS0031" or "CS0221" when wraps:
+          this.WrapConstant(node);
+          break;
+        case "CS0019" or "CS0034":
           this.Operator(node);
           break;
         case "CS0104":
@@ -755,6 +782,23 @@ internal static partial class VbSemanticRepair {
             && types.All(t => t is SpecialType.System_Decimal or SpecialType.System_Single or SpecialType.System_Double))
           this.Replace(argument.Expression, "(decimal)" + Operand(argument.Expression));
       }
+      this.BesideConstants(list, candidates);
+    }
+
+    /// <summary>
+    /// <c>Math.Min(s, 5)</c> with a <c>Short</c>: to C# the constant fits the overload for <c>short</c> as well, Visual Basic
+    /// calls the one that takes an <c>Integer</c> in its place.
+    /// </summary>
+    private void BesideConstants(ArgumentListSyntax list, List<IMethodSymbol> candidates) {
+      if (list.Arguments.Any(a => a.NameColon is not null))
+        return;
+      var constants = Enumerable.Range(0, list.Arguments.Count).Where(i => model.GetConstantValue(list.Arguments[i].Expression, token) is { HasValue: true, Value: int }).ToList();
+      if (constants.Count == 0 || candidates.Where(c => constants.All(i => c.Parameters.ElementAtOrDefault(i)?.Type.SpecialType == SpecialType.System_Int32)).ToList() is not [var called])
+        return;
+      foreach (var (argument, parameter) in list.Arguments.Zip(called.Parameters))
+        if (argument.RefKindKeyword.RawKind == 0 && model.GetTypeInfo(argument.Expression, token).Type?.SpecialType is SpecialType.System_Byte or SpecialType.System_SByte or SpecialType.System_Int16 or SpecialType.System_UInt16
+            && parameter.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_Int64)
+          this.Replace(argument.Expression, "(" + parameter.Type.ToDisplayString() + ")" + Operand(argument.Expression));
     }
 
     /// <summary>An <c>Object</c> indexed with parentheses, whose default property Visual Basic looks up at run time.</summary>
@@ -966,6 +1010,16 @@ internal static partial class VbSemanticRepair {
         this.Replace(expression, Embedded(expression, text));
     }
 
+    /// <summary>A constant that does not fit its type, which Visual Basic only refuses in a project with integer checks.</summary>
+    private void WrapConstant(SyntaxNode node) {
+      if (node.FirstAncestorOrSelf<ExpressionSyntax>() is not { } expression)
+        return;
+      if (expression.FirstAncestorOrSelf<CastExpressionSyntax>(e => model.GetTypeInfo(e, token).Type is { } type && IsIntegral(type)) is { } cast)
+        this.Replace(cast, "unchecked(" + cast + ")");
+      else if (model.GetTypeInfo(expression, token).ConvertedType is { } target && IsIntegral(target))
+        this.Replace(expression, "unchecked((" + target.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat) + ")" + (expression is LiteralExpressionSyntax ? expression.ToString() : "(" + expression + ")") + ")");
+    }
+
     private void ArgumentConversion(SyntaxNode node, Diagnostic diagnostic) {
       if (node.FirstAncestorOrSelf<ArgumentSyntax>() is not { } argument)
         return;
@@ -1123,7 +1177,7 @@ internal static partial class VbSemanticRepair {
       if (IsBoolean(target) && (IsNumeric(source) || source.TypeKind == TypeKind.Enum))
         return Operand(expression) + " != 0";
       if (IsIntegral(target) && source.SpecialType == SpecialType.System_Boolean)
-        return "(" + Operand(expression) + " ? (" + type + ")(-1) : (" + type + ")0)";
+        return "(" + Operand(expression) + " ? " + (target.SpecialType is SpecialType.System_Byte or SpecialType.System_UInt16 or SpecialType.System_UInt32 or SpecialType.System_UInt64 ? type + ".MaxValue" : "(" + type + ")(-1)") + " : (" + type + ")0)";
       if (ConversionMethod(target.SpecialType) is { } method && source.SpecialType is SpecialType.System_String or SpecialType.System_Object or SpecialType.System_Char or SpecialType.System_Boolean
           && !(target.SpecialType == SpecialType.System_Char && source.SpecialType == SpecialType.System_Boolean)) {
         _usings.Add(CompilerServices);
@@ -1142,6 +1196,8 @@ internal static partial class VbSemanticRepair {
       // Nullable values, pointers and numbers, and what only a cast can tell.
       if (target is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [{ } underlying] } && !SymbolEqualityComparer.Default.Equals(underlying, source) && this.Convert(expression, source, underlying) is { } inner)
         return inner;
+      if (NullableNumber(source) is { } from && NullableNumber(target) is { } to && !(IsFloating(from) && IsIntegral(to)))
+        return "(" + type + ")" + Operand(expression);
       if (target.SpecialType is SpecialType.System_IntPtr or SpecialType.System_UIntPtr && (IsIntegral(source) || source.TypeKind == TypeKind.Enum)
           || source.SpecialType is SpecialType.System_IntPtr or SpecialType.System_UIntPtr && (IsIntegral(target) || target.TypeKind == TypeKind.Enum)
           || target is ITypeParameterSymbol && IsObject(source))
@@ -1155,6 +1211,10 @@ internal static partial class VbSemanticRepair {
         return "(" + type + ")" + Operand(expression);
       return null;
     }
+
+    /// <summary>The number type a <c>T?</c> holds.</summary>
+    private static ITypeSymbol? NullableNumber(ITypeSymbol type)
+      => type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [{ } value] } && IsNumeric(value) ? value : null;
 
     internal static bool Derives(ITypeSymbol type, ITypeSymbol baseType) {
       for (var t = type.BaseType; t is not null; t = t.BaseType)

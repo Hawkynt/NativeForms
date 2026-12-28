@@ -84,6 +84,9 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `Is`, `IsNot`, `TypeOf … Is` | `is null`, `is not null`, `==`, or `ReferenceEquals` beside an `Object`, `is T` |
 | `CInt`, `CLng`, `CShort`, `CByte` on floating values | `(int)Math.Round(x)`: rounding to even, as Visual Basic does |
 | `CInt(o)`, `CStr(o)`, `CDbl(s)`, `CType` on strings and objects | `Conversions.ToInteger`, `ToString`, `ToDouble` (Visual Basic's parsing rules) |
+| Integer arithmetic and conversions, which Visual Basic checks: `i + 1`, `CInt(someLong)` | the same operators and casts; the project gets `CheckForOverflowUnderflow`, so they throw the `OverflowException` they threw before. A configuration with `RemoveIntegerChecks` stays unchecked and wraps (see [Integer checks](#integer-checks)) |
+| Arithmetic on `Byte`, `SByte`, `Short`, `UShort`: `b1 + b2` | `(byte)(b1 + b2)`: the result has the operands' type in Visual Basic, `int` in C# |
+| `Not b`, `b << 1`, `b << n` on these types | `unchecked((byte)~b)`, `unchecked((byte)(b << 1))`, `unchecked((byte)(b << (n & 7)))`: they drop bits without a check, and the count is taken modulo the width |
 | `DirectCast`, `TryCast` | cast, `as` |
 | Implicit narrowing under `Option Strict Off` | the explicit Visual Basic conversion |
 | `Nothing` for a value type | `default` |
@@ -135,6 +138,18 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `MyProject.ThreadSafeObjectProvider(Of T)`, `.GetInstance` | `ThreadLocal<T>`, `.Value` |
 | `CallByName(o, "Name", CallType.Get / Let / Set / Method, args…)` with a literal name | the member access itself: `o.Name`, `o.Name = value;`, `o.Name(args)`, converted as if written so (an indexed property becomes its accessor call or indexer) |
 | Comments, `'''` documentation comments, `#Region` | `//`, `///`, `#region` |
+
+### Integer checks
+
+`RemoveIntegerChecks` becomes `CheckForOverflowUnderflow` with the opposite value, in the configuration it was set for; a
+project without it gets `CheckForOverflowUnderflow` `true`, because Visual Basic checks by default and C# does not. The
+switch counts for the whole project: C# code you add later that relies on wrapping, such as a hash function, needs
+`unchecked`. C# projects of the same solution keep their own setting.
+
+A `Boolean` in arithmetic with a small integer computes as `int`, where Visual Basic takes a `Short`: the value is the
+same unless it leaves the range of a `Short`.
+
+### The application framework
 
 The application framework (`MyType` `WindowsForms`, `My Project/Application.myapp` with `MySubMain`)
 becomes `Program.cs`: visual styles, the main form (or its default instance), the splash screen, a

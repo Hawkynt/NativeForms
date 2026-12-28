@@ -38,7 +38,7 @@ internal static class VisualStudioProject {
   ];
 
   /// <summary>Config attributes of a Visual Basic project that the Visual Basic conversion reads.</summary>
-  private static readonly string[] _VisualBasicConfigSettings = ["DefineDebug", "DefineTrace"];
+  private static readonly string[] _VisualBasicConfigSettings = ["DefineDebug", "DefineTrace", "RemoveIntegerChecks"];
 
   /// <summary>Whether the file is a Visual Studio .NET 2002/2003 project.</summary>
   internal static bool Is(XElement xml) => xml.Name.LocalName == "VisualStudioProject";

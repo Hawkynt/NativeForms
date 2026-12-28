@@ -16,7 +16,7 @@ internal static class VbTestConverter {
 
   /// <summary>Converts the files (path to VB source) of one project; the result maps each <c>.vb</c> path to its C#.</summary>
   internal static (Dictionary<string, string> Files, MigrationReport Report) ConvertProject(IReadOnlyDictionary<string, string> files, VbOptions? options = null,
-      string rootNamespace = "App", IReadOnlyList<string>? imports = null, IReadOnlyDictionary<string, object?>? constants = null, bool repair = true) {
+      string rootNamespace = "App", IReadOnlyList<string>? imports = null, IReadOnlyDictionary<string, object?>? constants = null, bool repair = true, bool checks = true) {
     var model = new VbProjectModel { RootNamespace = rootNamespace, Options = options ?? new(), ProjectImports = imports ?? DefaultImports };
     constants ??= new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase) { ["TRACE"] = true, ["CONFIG"] = "Release" };
     foreach (var (path, text) in files)
@@ -30,12 +30,12 @@ internal static class VbTestConverter {
       output[Path.ChangeExtension(file.Path, ".cs")] = VbConverter.Convert(model, file, report, constants);
     if (repair)
       output = VbSemanticRepair.Repair(output, ([], []), report, "", CancellationToken.None,
-        model.Files.ToDictionary(f => Path.ChangeExtension(f.Path, ".cs"), f => (IReadOnlyList<string>)f.Imports));
+        model.Files.ToDictionary(f => Path.ChangeExtension(f.Path, ".cs"), f => (IReadOnlyList<string>)f.Imports), checks: checks, wraps: !checks);
     return (model.Files.ToDictionary(f => f.Path, f => output[Path.ChangeExtension(f.Path, ".cs")]), report);
   }
 
-  internal static (string CSharp, MigrationReport Report) Convert(string vb, VbOptions? options = null, bool repair = true) {
-    var (files, report) = ConvertProject(new Dictionary<string, string> { ["Test.vb"] = vb }, options, repair: repair);
+  internal static (string CSharp, MigrationReport Report) Convert(string vb, VbOptions? options = null, bool repair = true, bool checks = true) {
+    var (files, report) = ConvertProject(new Dictionary<string, string> { ["Test.vb"] = vb }, options, repair: repair, checks: checks);
     return (files["Test.vb"], report);
   }
 
@@ -55,9 +55,13 @@ internal static class VbTestConverter {
   }
 
   /// <summary>Compiles the C# and calls the parameterless static method <paramref name="method"/> of the type named <paramref name="type"/>.</summary>
-  internal static object? Run(string cs, string type, string method) {
+  /// <param name="cs">The C# source.</param>
+  /// <param name="type">The name of the type.</param>
+  /// <param name="method">The name of the method.</param>
+  /// <param name="checks">Whether integer arithmetic is checked, as the project file sets it.</param>
+  internal static object? Run(string cs, string type, string method, bool checks = false) {
     var compilation = CSharpCompilation.Create("Converted" + Guid.NewGuid().ToString("N"), [CSharpSyntaxTree.ParseText(cs)], References,
-      new(OutputKind.DynamicallyLinkedLibrary));
+      new(OutputKind.DynamicallyLinkedLibrary, checkOverflow: checks));
     using var image = new MemoryStream();
     var emitted = compilation.Emit(image);
     Assert.That(emitted.Success, Is.True, () => string.Join("\n", emitted.Diagnostics) + "\n\n" + cs);

@@ -5349,6 +5349,18 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         what replaces it, a member that is not public, an overload that depends on the run-time type of an argument, an anonymous
         type, a type that is missing from the project, a member no known type has.
         Converted programs print what the `vbc`-compiled original prints (`VbLateMemberTests`, `VbNameTests`, `VisualBasicImportTests`).
+- [x] Integer arithmetic and conversions of a Visual Basic project overflow as before (#1123): Visual Basic checks them
+      unless the project sets `RemoveIntegerChecks`, C# only under `CheckForOverflowUnderflow`
+  - [x] the project gets `CheckForOverflowUnderflow`, per configuration where `RemoveIntegerChecks` is, also from
+        `Directory.Build.props`; a project that removes the checks stays without them, so a hash that wraps still does. The
+        report says that the switch counts for C# code added to the project later,
+  - [x] what never throws in Visual Basic does not throw in the converted code: `Not` and `<<` on `Byte`, `SByte`,
+        `Short` and `UShort` drop bits (`unchecked`), `ChrW` takes a negative code, `True` is the largest unsigned value,
+  - [x] a result on small integers has Visual Basic's type: `Byte + Byte` is a `Byte` that overflows at 256, where C# adds
+        two `int`; `Byte << 9` shifts by one,
+  - [x] without checks, conversions keep the low bits (`CInt` of a `Long`, a constant that does not fit), and an `IntPtr`
+        still throws.
+        Results agree with the same code compiled by `vbc` with either setting (`VbArithmeticTests`, `VisualBasicImportTests`).
 - [x] Visual Basic full-width punctuation, a line break after the dot in a type name and `? _` before `.Member` are read
       (#1056) (`VbLexerTests`, `VbParserTests`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
