@@ -143,6 +143,12 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | **Prices** | | |
 | `Waterfall` | Changes, each from where the last one ended; a `new ChartTotal(name)` stands from zero to the sum so far. | |
 | `Kagi`, `Renko`, `PointFigure` | The moves of a price without its time, in steps of `Options.BoxSize`, turning after `Options.ReversalAmount`. | price, or high, low, open, close |
+| **Special forms** | | |
+| `Funnel`, `Pyramid` | Stages as wide, or as high, as their values. | |
+| `Gauge`, `CircularGauge` | A dial per point from the `Minimum` to the `Maximum` of the value axis, 0 to 100 by default; the axis' `StripLines` are its zones. | |
+| `WordCloud` | The names of the points between `Options.MinFontSize` and `MaxFontSize`; words that do not fit make all smaller. | |
+| `Pictogram`, `IconArray` | Figures for `Options.UnitValue` each, or a hundred shared out; another `MarkerStyle` than the circle replaces the figure. | |
+| `Venn`, `EulerDiagram` | Sets as points, or as series by their first point, and `new SetOverlap(value, names…)`. An Euler diagram makes areas follow the values. | |
 
 Maps run from 0 to 100 to the right and upwards, or over the `Minimum` and `Maximum` of the axes, so projected
 coordinates fit as they are; no map data is included. The regions of a map that is not a choropleth are drawn as
@@ -164,7 +170,7 @@ series.Points.Add(new ChartNode("photos", "Photos", 74, parentId: "media"));
 Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`,
 `TreemapLayout`, `Bands`, `LowColor`, `CenterX`, `CenterY`,
 `QuadrantNames`, `Levels`, `Period`, `Turns`, `ShowToday`,
-`BoxSize`, `ReversalAmount`.
+`BoxSize`, `ReversalAmount`, `MinFontSize`, `MaxFontSize`.
 
 A renderer of your own derives from `ShapeRenderer`: override `LayoutShapes` and add rectangles, ellipses,
 polygons, lines and texts to the `ChartShapes` it is given, each with the index of its series and point.
@@ -192,7 +198,7 @@ Painting, hover, selection and hit testing follow from that list.
 | `SeriesChartType.Point`, `StepLine`, `Doughnut`, `Stock` | `Scatter`, `Step`, `Donut`, `OHLC` |
 | Defaults: column series, `BrightPastel`, no legend unless added, thin lines without markers | `Line`, `Theme`, an implicit legend, 2 px lines with markers (the importer restores the WinForms defaults) |
 | `StripLine` | `ChartStripLine`; without a colour of its own it takes one of the theme instead of staying invisible |
-| 3-D, annotations, zoom and scroll bars, data manipulator, range, radar, polar, funnel and pyramid types | Not available yet |
+| 3-D, annotations, zoom and scroll bars, data manipulator, range column types | Not available yet |
 
 The [WinForms importer](../winforms-import.md) converts DataVisualization charts in designer files and
 code and swaps the DataVisualization package for `Hawkynt.NativeForms.Charting`.

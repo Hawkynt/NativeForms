@@ -247,9 +247,12 @@ public abstract class ShapeRenderer : ChartRenderer {
   /// <summary>Black or white, whichever has more contrast on <paramref name="fill"/> over the chart's background.</summary>
   protected internal static Color InkOn(ChartRenderContext context, Color fill) {
     ArgumentNullException.ThrowIfNull(context);
-    var over = Mix(context.Chart!.BackColor, fill, fill.A / 255.0);
-    var luminance = 0.2126 * Linear(over.R) + 0.7152 * Linear(over.G) + 0.0722 * Linear(over.B);
-    return luminance > 0.179 ? Color.Black : Color.White;
+    return Luminance(Mix(context.Chart!.BackColor, fill, fill.A / 255.0)) > 0.179 ? Color.Black : Color.White;
+  }
+
+  /// <summary>The relative luminance of a colour, 0 to 1.</summary>
+  protected static double Luminance(Color color) {
+    return 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
 
     static double Linear(byte channel) {
       var c = channel / 255.0;

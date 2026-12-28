@@ -42,6 +42,10 @@ internal static class ChartSamples {
     ("Financial", [
       ChartType.Waterfall, ChartType.Kagi, ChartType.Renko, ChartType.PointFigure,
     ]),
+    ("Specialized", [
+      ChartType.Funnel, ChartType.Pyramid, ChartType.Gauge, ChartType.CircularGauge, ChartType.WordCloud,
+      ChartType.Pictogram, ChartType.IconArray, ChartType.Venn, ChartType.EulerDiagram,
+    ]),
   ];
 
   /// <summary>A chart of <paramref name="type"/> with sample data.</summary>
@@ -550,6 +554,65 @@ internal static class ChartSamples {
           price.Points.AddXY(new DateTime(2025, 1, 2).AddDays(day), last += steps[day] * 1.4 + Math.Sin(day / 5.0) * 1.5);
         chart.XAxis.ScaleType = ChartScaleType.DateTime;
         chart.XAxis.LabelStyle.Format = "MM/dd";
+        break;
+      }
+
+      case ChartType.Funnel:
+      case ChartType.Pyramid: {
+        chart.Title = type == ChartType.Funnel ? "From visit to order" : "Staff by level";
+        chart.ShowLegend = false;
+        var stages = type == ChartType.Funnel
+          ? Labelled(chart, "Visitors", ["Visit", "Product", "Basket", "Address", "Order"], 8400, 5200, 2100, 1300, 960)
+          : Labelled(chart, "People", ["Board", "Leads", "Seniors", "Staff"], 6, 14, 31, 58);
+        stages.IsValueShownAsLabel = true;
+        break;
+      }
+      case ChartType.Gauge:
+        chart.Title = "Load, %";
+        chart.ShowLegend = false;
+        chart.YAxis.StripLines.Add(new(0, 60, Color.FromArgb(46, 160, 87)));
+        chart.YAxis.StripLines.Add(new(60, 25, Color.FromArgb(230, 160, 30)));
+        chart.YAxis.StripLines.Add(new(85, 15, Color.FromArgb(208, 59, 59)));
+        Labelled(chart, "Load", ["Server"], 72);
+        break;
+      case ChartType.CircularGauge:
+        chart.Title = "Goals reached, %";
+        chart.ShowLegend = false;
+        Labelled(chart, "Goal", ["Sales", "Service", "Delivery"], 82, 64, 37);
+        break;
+      case ChartType.WordCloud: {
+        chart.Title = "Words in reviews";
+        var words = chart.Series.Add("Mentions");
+        string[] names = ["fast", "simple", "native", "stable", "small", "clean", "charts", "themes", "keyboard", "dark mode", "tables", "docs", "import", "layout", "printing", "touch", "fonts", "icons", "menus", "speed", "colour", "tests", "samples", "scaling"];
+        for (var i = 0; i < names.Length; ++i)
+          words.Points.AddXY(names[i], Math.Round(120 / Math.Pow(i + 1, 0.8)));
+        break;
+      }
+      case ChartType.Pictogram:
+        chart.Title = "Members by club";
+        chart.ShowLegend = false;
+        Labelled(chart, "Members", ["Rowing", "Chess", "Hiking", "Choir"], 87, 34, 62, 45).IsValueShownAsLabel = true;
+        break;
+      case ChartType.IconArray:
+        chart.Title = "Of 100 patients";
+        Labelled(chart, "Patients", ["Recovered", "Improved", "Unchanged"], 64, 25, 11);
+        break;
+      case ChartType.Venn:
+      case ChartType.EulerDiagram: {
+        chart.Title = type == ChartType.Venn ? "Languages spoken" : "Customers by product";
+        chart.ShowDataLabels = true;
+        string[] names = type == ChartType.Venn ? ["English", "French", "Spanish"] : ["Mail", "Office", "Cloud", "Phone"];
+        var sets = type == ChartType.Venn ? Labelled(chart, "People", names, 48, 31, 27) : Labelled(chart, "Customers", names, 520, 300, 140, 90);
+        if (type == ChartType.Venn) {
+          sets.Points.Add(new SetOverlap(14, names[0], names[1]));
+          sets.Points.Add(new SetOverlap(11, names[0], names[2]));
+          sets.Points.Add(new SetOverlap(9, names[1], names[2]));
+          sets.Points.Add(new SetOverlap(5, names));
+          break;
+        }
+
+        sets.Points.Add(new SetOverlap(130, names[0], names[1]));
+        sets.Points.Add(new SetOverlap(60, names[0], names[2]));
         break;
       }
     }

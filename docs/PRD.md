@@ -2572,7 +2572,8 @@ strategy (may differ per platform; note exceptions inline).
         (`TemporalChartTests`)
   - [x] Financial: `Waterfall` (`ChartTotal`), `Kagi` (thick above the last high, thin below the last low),
         `Renko`, `PointFigure`; `Options.BoxSize` and `ReversalAmount` (`FinancialChartTests`)
-  - [ ] Specialized: funnel, pyramid, gauges, word cloud, pictogram, Venn, Euler, icon array
+  - [x] Specialized: `Funnel`, `Pyramid`, `Gauge`, `CircularGauge` (zones by `ChartAxis.StripLines`),
+        `WordCloud`, `Pictogram`, `IconArray`, `Venn`, `EulerDiagram` (`SetOverlap`) (`SpecializedChartTests`)
   - [ ] Animation styles without per-frame allocation
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
