@@ -130,6 +130,7 @@ internal sealed partial class ProjectConversion {
 
     foreach (var target in _xml.Descendants("Target"))
       this.Review(target, (string?)target.Attribute("Name") ?? "Target", "Custom build target kept. Review its tasks before building.");
+    this.ConvertBuildEvents();
 
     foreach (var analyzer in _xml.Descendants().Where(e => e.Name.LocalName == "Analyzer"
         || e.Name.LocalName == "PackageReference" && Include(e).Contains("Analyzer", StringComparison.OrdinalIgnoreCase)).ToList())

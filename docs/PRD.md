@@ -5145,6 +5145,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       once, for the first project that builds it; each project gets the resource class of its own namespace, and the clone
       of an image resource is the image decoded for it. A resource class generated from a single-file form's own
       `.resx` makes room for the form's designer file (`FormAccessorImportTests`).
+- [x] Pre- and post-build events (#1030, `BuildEventImportTests`): a build target runs their commands, on Windows only and
+      reported, as an SDK project reads the event before `$(TargetDir)` has a value.
 - [x] A suite imported as source (#1018): a project that declares types a mapping file lists keeps them, and so do
       the projects that reference it, directly or not; one report entry per suite and project says so. The
       mapping applies only to what comes from the package, in the same solution too (`SuiteSourceImportTests`).
