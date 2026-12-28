@@ -78,7 +78,7 @@ public sealed class TableRenderer : ShapeRenderer {
           shapes.Hit(s, i, box);
         else
           shapes.Rectangle(s, i, new(box.X + 1, box.Y + 1, box.Width - 1, box.Height - 1), fill);
-        shapes.Text(context.Chart.FormatLabel(series, i, double.NaN), series.Geometry.LabelFont, fill.IsEmpty ? ink : InkOn(context, fill), new(box.X, box.Y, box.Width - pad, box.Height), ContentAlignment.MiddleRight);
+        shapes.Text(context.Chart.FormatLabel(series, i, double.NaN), series.Geometry.LabelFont, LabelInk(context, series, fill), new(box.X, box.Y, box.Width - pad, box.Height), ContentAlignment.MiddleRight);
       }
     }
 

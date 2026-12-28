@@ -90,9 +90,9 @@ public sealed class OrderedBarRenderer : ShapeRenderer {
           : point.Y < 0 ? new(box.X - gap - size.Width, box.Y + (box.Height - size.Height) / 2, size.Width, size.Height)
           : new(box.Right + gap, box.Y + (box.Height - size.Height) / 2, size.Width, size.Height);
         if (context.PlotArea.Contains(beyond))
-          shapes.Text(text, series.Geometry.LabelFont, context.Theme.ControlText, beyond);
+          shapes.Text(text, series.Geometry.LabelFont, LabelInk(context, series), beyond);
         else
-          TextInside(context, text, series.Geometry.LabelFont, this.ColorOf(series, i), box);
+          TextInside(context, text, series.Geometry.LabelFont, this.ColorOf(series, i), box, series.LabelForeColor);
       }
     }
   }

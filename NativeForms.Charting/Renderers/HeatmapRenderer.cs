@@ -61,7 +61,7 @@ public sealed class HeatmapRenderer : ShapeRenderer {
         var box = MatrixLayout.Cell(plot, grid.Columns, grid.Rows, column, row, matrix ? 2 : 1);
         shapes.Rectangle(s, i, box, fill);
         if (matrix)
-          TextInside(context, context.Chart!.FormatLabel(series, i, double.NaN), series.Geometry.LabelFont, fill, box);
+          TextInside(context, context.Chart!.FormatLabel(series, i, double.NaN), series.Geometry.LabelFont, fill, box, series.LabelForeColor);
         else
           LabelInside(context, series, i, box, fill);
       }

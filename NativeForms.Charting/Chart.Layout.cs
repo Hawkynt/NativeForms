@@ -8,6 +8,7 @@ public partial class Chart {
   private bool _inLayout;
   private Size _layoutSize;
   private ITheme? _layoutTheme;
+  private Color _layoutBackColor;
   private IGraphics? _measuring;
   private Rectangle _titleBounds;
   private Rectangle _subtitleBounds;
@@ -16,7 +17,7 @@ public partial class Chart {
   /// <summary>Lays the chart out if the data, size or theme changed since the last pass.</summary>
   internal void EnsureLayout(IGraphics? graphics) {
     var size = new Size(this.Width, this.Height);
-    if (_layoutValid && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme))
+    if (_layoutValid && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme) && _layoutBackColor == this.BackColor)
       return;
 
     _inLayout = true;
@@ -32,6 +33,7 @@ public partial class Chart {
     _layoutValid = true;
     _layoutSize = size;
     _layoutTheme = this.Theme;
+    _layoutBackColor = this.BackColor;
   }
 
   /// <summary>Measures text with the surface at hand: the paint's graphics, the backend, or an estimate while unrealized.</summary>

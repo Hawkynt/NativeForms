@@ -70,7 +70,7 @@ public sealed class BoxPlotRenderer : ShapeRenderer {
           var y = context.YToPixel(point.YValues[5], series.YAxisType);
           var x = (int)(across + width / 2) + context.Scale(4);
           if (x + size.Width <= context.PlotArea.Right + context.Scale(8))
-            shapes.Text(text, series.Geometry.LabelFont, context.Theme.ControlText, new(x, y - size.Height / 2, size.Width, size.Height));
+            shapes.Text(text, series.Geometry.LabelFont, LabelInk(context, series), new(x, y - size.Height / 2, size.Width, size.Height));
         }
       }
     }

@@ -42,7 +42,7 @@ public sealed class PartitionRenderer : TreeRenderer {
         var part = sweep * child.Value / node.Value;
         double from = inner + (child.Depth - 1) * ring, to = from + ring;
         shapes.Sector(child.Series, child.Point, center, from, to, start, part, child.Color, context.Chart!.BackColor, context.Scale(1));
-        TextInSector(context, TextOf(context, child), context.Series[child.Series].Geometry.LabelFont, child.Color, center, from, to, start, part);
+        TextInSector(context, TextOf(context, child), context.Series[child.Series].Geometry.LabelFont, child.Color, center, from, to, start, part, context.Series[child.Series].LabelForeColor);
         Rings(child, start, part);
         start += part;
       }
@@ -56,7 +56,7 @@ public sealed class PartitionRenderer : TreeRenderer {
         var box = new Rectangle(left, top, (int)Math.Round(x + part) - left, bounds.Y + child.Depth * bounds.Height / tree.Levels - top);
         if (box.Width > 0)
           shapes.Rectangle(child.Series, child.Point, box, child.Color, context.Chart!.BackColor);
-        TextInside(context, TextOf(context, child), context.Series[child.Series].Geometry.LabelFont, child.Color, box);
+        TextInside(context, TextOf(context, child), context.Series[child.Series].Geometry.LabelFont, child.Color, box, context.Series[child.Series].LabelForeColor);
         Rows(child, x, part);
         x += part;
       }

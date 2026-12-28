@@ -66,7 +66,7 @@ public sealed class PolarAreaRenderer : ShapeRenderer {
         var size = context.MeasureText(text, series.Geometry.LabelFont);
         var inside = outer * 0.72 * Math.Min(1, 2 * Math.Tan(Math.Min(85, sweep / 2) * Math.PI / 180)) > size.Width + context.Scale(4) && outer > size.Height * 3;
         var at = ChartShapes.OnCircle(center, inside ? outer * 0.72 : Math.Min(radius - size.Height / 2, outer + size.Height * 0.8), start + sweep / 2);
-        shapes.Text(text, series.Geometry.LabelFont, inside ? InkOn(context, color) : context.Theme.ControlText, new(at.X - size.Width / 2, at.Y - size.Height / 2, size.Width, size.Height));
+        shapes.Text(text, series.Geometry.LabelFont, LabelInk(context, series, inside ? color : default), new(at.X - size.Width / 2, at.Y - size.Height / 2, size.Width, size.Height));
       }
 
       start += sweep;

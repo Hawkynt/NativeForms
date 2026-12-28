@@ -132,7 +132,7 @@ public sealed class HistogramRenderer : ShapeRenderer {
       var color = this.ColorOf(series, i);
       shapes.Sector(0, i, center, inner, outer, start, sweep, color, chart.BackColor);
       if (WantsLabel(context, series, point))
-        TextInSector(context, chart.FormatLabel(series, i, double.NaN), series.Geometry.LabelFont, color, center, inner, outer, start, sweep);
+        TextInSector(context, chart.FormatLabel(series, i, double.NaN), series.Geometry.LabelFont, color, center, inner, outer, start, sweep, series.LabelForeColor);
     }
   }
 }

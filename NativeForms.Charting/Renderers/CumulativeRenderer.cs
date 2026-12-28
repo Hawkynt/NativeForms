@@ -60,7 +60,7 @@ public sealed class CumulativeRenderer : ShapeRenderer {
         if (series.IsValueShownAsLabel || point.IsValueShownAsLabel || point.Label is not null) {
           var text = point.Label is null ? (sum / total).ToString("P0", System.Globalization.CultureInfo.CurrentCulture) : context.Chart.FormatLabel(series, order[k], sum / total);
           var size = context.MeasureText(text, series.Geometry.LabelFont);
-          shapes.Text(text, series.Geometry.LabelFont, context.Theme.ControlText, new(places[k].X - size.Width - context.Scale(4), places[k].Y - size.Height, size.Width, size.Height));
+          shapes.Text(text, series.Geometry.LabelFont, LabelInk(context, series), new(places[k].X - size.Width - context.Scale(4), places[k].Y - size.Height, size.Width, size.Height));
         }
       }
     }
