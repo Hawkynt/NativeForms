@@ -136,7 +136,8 @@ public class KeysConverter : TypeConverter, IComparer {
       if (string.Equals(known, name, StringComparison.Ordinal))
         return key;
 
-    return null;
+    // .NET Framework's name for it, in the shortcuts its designer saved.
+    return name == "Ins" ? Keys.Insert : null;
   }
 
   /// <summary>Every key the table names but <see cref="Keys.None"/>, in ascending order.</summary>
