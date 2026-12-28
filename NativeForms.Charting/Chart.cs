@@ -26,12 +26,12 @@ namespace Hawkynt.NativeForms.Charting;
 [DesignerCategory("Data and visualization")]
 public partial class Chart : OwnerDrawnControl {
   private ChartSeriesCollection? _series;
+
+  /// <summary>What the last layout pass drew: <see cref="_series"/>, or what the <see cref="Companion"/> has for the chart's type.</summary>
+  private ChartSeriesCollection? _drawn;
   private ChartAreaCollection? _areas;
   private ChartLegendCollection? _legends;
   private ChartTitleCollection? _titles;
-
-  /// <summary>Creates an empty chart.</summary>
-  public Chart() => this.Size = new(320, 240);
 
   /// <summary>The fonts and colours of the headings; a chart that sets none has none of it.</summary>
   private sealed class HeadingLook {
@@ -40,6 +40,12 @@ public partial class Chart : OwnerDrawnControl {
   }
 
   private HeadingLook? _headings;
+
+  /// <summary>Creates an empty chart.</summary>
+  public Chart() => this.Size = new(320, 240);
+
+  /// <summary>What a package on top of the chart keeps with it.</summary>
+  internal IChartCompanion? Companion { get; set; }
 
   /// <summary>The series to draw.</summary>
   public ChartSeriesCollection Series => _series ??= new(this);
@@ -468,10 +474,10 @@ public partial class Chart : OwnerDrawnControl {
   /// <summary>Gives every series (and, in pies, every point) that sets no colour its palette colour, so the colours can be read.</summary>
   public void ApplyPaletteColors() {
     this.EnsureLayout(null);
-    if (_series is null)
+    if (_drawn is null)
       return;
 
-    foreach (var series in _series.Items)
+    foreach (var series in _drawn.Items)
       if (series.Color.IsEmpty)
         series.Color = series.EffectiveColor;
   }
@@ -556,6 +562,12 @@ public partial class Chart : OwnerDrawnControl {
 
     return string.IsNullOrEmpty(series.Legend) ? legends[0] : legends.FindByName(series.Legend) ?? legends[0];
   }
+
+  /// <summary>The renderer of a series: the companion's for the whole chart, or the one registered for the series' type.</summary>
+  internal ChartRenderer RendererOf(ChartType type) => this.Companion?.Renderer ?? ChartRenderers.Get(type);
+
+  /// <summary>The index of a drawn series among those drawn, or -1.</summary>
+  internal int IndexOf(ChartSeries series) => _drawn?.IndexOf(series) ?? -1;
 
   /// <summary>Whether the series' points are placed by index.</summary>
   internal bool IsIndexed(ChartSeries series) => series.Indexed;

@@ -125,7 +125,8 @@ public partial class Chart {
       // Handlers draw outside the clip, as over the room above a bar.
       this.RaiseSeriesPaint(this.PrePaint, g, context, context.Groups[i]);
       g.PushClip(reach);
-      context.Use(i).Render(context, data);
+      var renderer = context.Use(i);
+      renderer.Render(context, renderer.AnimatesItself ? g : data);
       g.PopClip();
       this.RaiseSeriesPaint(this.PostPaint, g, context, context.Groups[i]);
     }

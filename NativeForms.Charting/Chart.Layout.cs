@@ -17,7 +17,7 @@ public partial class Chart {
   /// <summary>Lays the chart out if the data, size or theme changed since the last pass.</summary>
   internal void EnsureLayout(IGraphics? graphics) {
     var size = this.Extent;
-    if (_layoutValid && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme) && _layoutBackColor == this.BackColor) {
+    if (_layoutValid && this.Companion is not { IsOutdated: true } && size == _layoutSize && ReferenceEquals(_layoutTheme, this.Theme) && _layoutBackColor == this.BackColor) {
       if (_notes is { IsStale: true })
         this.LayoutAnnotations();
       return;
@@ -77,12 +77,14 @@ public partial class Chart {
     bounds.Inflate(-this.Scale(this.ChartPadding), -this.Scale(this.ChartPadding));
 
     var color = 0;
-    if (_series is { } all)
+    _drawn = this.Companion?.SeriesFor(this.ChartType) ?? _series;
+    if (_drawn is { } all)
       foreach (var series in all.Items) {
         series.EffectiveColor = series.Color.IsEmpty ? this.PaletteColor(color) : series.Color;
         ++color;
         series.Indexed = series.IsXValueIndexed || AllAtZero(series);
-        series.Renderer = ChartRenderers.Get(series.EffectiveType(this));
+        series.Renderer = this.RendererOf(series.EffectiveType(this));
+        series.Renderer.Prepare(series);
       }
 
     this.LayoutTitles(ref bounds, font, titleBand);
@@ -90,7 +92,7 @@ public partial class Chart {
     // As a rule the first try is the only one: legends give way step by step only where they leave a plot too little.
     foreach (var room in _legendRooms) {
       _legendPass = new() { Room = room };
-      if (_series is { } drawn)
+      if (_drawn is { } drawn)
         foreach (var series in drawn.Items) {
           series.Geometry.Reset();
           series.Geometry.LabelFont = series.Font ?? font;
@@ -276,7 +278,7 @@ public partial class Chart {
     var showsValues = context.GroupCount == 0;
     for (var g = 0; g < context.GroupCount; ++g) {
       var renderer = context.Groups[g].Renderer;
-      context.IsHorizontal |= renderer.DefaultOrientation == ChartOrientation.Horizontal;
+      context.IsHorizontal |= renderer.AxisOrientation == ChartOrientation.Horizontal;
       context.IsCategorical |= renderer.IsCategorical;
       context.FirstCategoryOnTop |= renderer.FirstCategoryOnTop;
       context.InvertsValues |= renderer.InvertsValues;
@@ -298,6 +300,9 @@ public partial class Chart {
       context.Y2Max = context.YMax;
     }
 
+    if (context.GroupCount == 1)
+      context.Use(0).AdjustRanges(context);
+    this.Companion?.AdjustRanges(context);
     this.LayoutAxes(context, font, allIndexed, showsValues, usesSecondary || area.Y2Axis.Visible);
     for (var g = 0; g < context.GroupCount; ++g)
       context.Use(g).Layout(context);
@@ -306,14 +311,17 @@ public partial class Chart {
 
   private void GroupSeries(ChartArea area, ChartRenderContext context) {
     context.GroupCount = 0;
-    if (_series is null)
-      return;
-
-    foreach (var series in _series.Items) {
+    foreach (var series in _drawn?.Items ?? []) {
       if (!series.Visible || !ReferenceEquals(this.AreaOf(series), area))
         continue;
 
-      var renderer = series.Renderer!;
+      AddGroup(series.Renderer!).Series.Add(series);
+    }
+
+    if (context.GroupCount == 0 && ReferenceEquals(area, this.DefaultArea) && this.RendererOf(this.ChartType) is { DrawsWithoutSeries: true } alone)
+      AddGroup(alone);
+
+    RendererGroup AddGroup(ChartRenderer renderer) {
       RendererGroup? group = null;
       for (var g = 0; g < context.GroupCount; ++g)
         if (ReferenceEquals(context.Groups[g].Renderer, renderer)) {
@@ -329,7 +337,7 @@ public partial class Chart {
         group.Series.Clear();
       }
 
-      group.Series.Add(series);
+      return group;
     }
   }
 

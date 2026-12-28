@@ -12,7 +12,7 @@ namespace Hawkynt.NativeForms.Charting;
 /// </summary>
 /// <remarks>
 /// To add a chart type, derive from this class and register an instance with
-/// <see cref="ChartRenderers.Register"/>; the chart, its axes, legends and hit testing pick it up
+/// <see cref="ChartRenderers.Register(ChartRenderer)"/>; the chart, its axes, legends and hit testing pick it up
 /// without any other change.
 /// </remarks>
 public abstract class ChartRenderer {
@@ -42,6 +42,27 @@ public abstract class ChartRenderer {
 
   /// <summary>Whether small values are at the top of the value axis (ranks).</summary>
   public virtual bool InvertsValues => false;
+
+  /// <summary>Whether the renderer runs in a chart without series, because it draws from elsewhere.</summary>
+  internal virtual bool DrawsWithoutSeries => false;
+
+  /// <summary>Which way the axes run; a renderer that paints by itself may not follow <see cref="DefaultOrientation"/>.</summary>
+  internal virtual ChartOrientation AxisOrientation => this.DefaultOrientation;
+
+  /// <summary>Whether the renderer names the legend items of the whole chart in <see cref="AddLegendItems"/> rather than those of each series.</summary>
+  internal virtual bool KeysWholeChart => false;
+
+  /// <summary>Adds the legend items of the whole chart, when <see cref="KeysWholeChart"/>.</summary>
+  internal virtual void AddLegendItems(Chart chart, IList<LegendItem> items) { }
+
+  /// <summary>Gives a series what the renderer sets for it, before anything is measured.</summary>
+  internal virtual void Prepare(ChartSeries series) { }
+
+  /// <summary>Changes the measured value ranges of an area the renderer draws alone.</summary>
+  internal virtual void AdjustRanges(ChartRenderContext context) { }
+
+  /// <summary>Whether the renderer moves its data by <see cref="Chart.AnimationProgress"/> itself rather than being moved.</summary>
+  internal virtual bool AnimatesItself => false;
 
   /// <summary>
   /// How many category slots the renderer lays its series out in, or 0 (the default) for one per X value.
@@ -141,7 +162,7 @@ public abstract class ChartRenderer {
           return new() {
             ElementType = ChartHitTestElement.DataPoint,
             Series = series,
-            SeriesIndex = context.Chart!.Series.IndexOf(series),
+            SeriesIndex = context.Chart!.IndexOf(series),
             PointIndex = geometry.HitPoints[i],
             DataPoint = series.Points[geometry.HitPoints[i]],
             ChartArea = context.Area,
@@ -836,28 +857,28 @@ public sealed class SeriesGeometry {
 /// <summary>What <see cref="Chart.HitTest(int, int)"/> found at a point.</summary>
 public sealed class ChartHitTestResult {
   /// <summary>The kind of element.</summary>
-  public ChartHitTestElement ElementType { get; init; }
+  public ChartHitTestElement ElementType { get; set; }
 
   /// <summary>The series of the point, label or legend item.</summary>
-  public ChartSeries? Series { get; init; }
+  public ChartSeries? Series { get; set; }
 
   /// <summary>The point.</summary>
-  public ChartPoint? DataPoint { get; init; }
+  public ChartPoint? DataPoint { get; set; }
 
   /// <summary>The series' index in <see cref="Chart.Series"/>, or -1.</summary>
-  public int SeriesIndex { get; init; } = -1;
+  public int SeriesIndex { get; set; } = -1;
 
   /// <summary>The point's index in its series, or -1.</summary>
-  public int PointIndex { get; init; } = -1;
+  public int PointIndex { get; set; } = -1;
 
   /// <summary>The chart area.</summary>
-  public ChartArea? ChartArea { get; init; }
+  public ChartArea? ChartArea { get; set; }
 
   /// <summary>The axis.</summary>
-  public ChartAxis? Axis { get; init; }
+  public ChartAxis? Axis { get; set; }
 
   /// <summary>The element itself: a title, a legend, a legend item, an axis.</summary>
-  public object? Object { get; init; }
+  public object? Object { get; set; }
 }
 
 /// <summary>The series of an area one renderer draws.</summary>

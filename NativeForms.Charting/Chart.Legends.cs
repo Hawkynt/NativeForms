@@ -128,8 +128,8 @@ public partial class Chart {
 
   /// <summary>Whether a legend lists series that stack upwards, whose last one is on top.</summary>
   private bool StacksUpwards(ChartLegend legend) {
-    if (_series is not null)
-      foreach (var series in _series.Items)
+    if (_drawn is not null)
+      foreach (var series in _drawn.Items)
         if (series.IsVisibleInLegend && series.EffectiveType(this) is ChartType.StackedArea or ChartType.StackedArea100 or ChartType.StackedColumn or ChartType.StackedColumn100 or ChartType.Pyramid
             && ReferenceEquals(this.LegendOf(series), legend))
           return true;
@@ -153,10 +153,12 @@ public partial class Chart {
     if (takes && allowed.Moved)
       position = position is ChartDocking.Left or ChartDocking.Right ? ChartDocking.Bottom : ChartDocking.Right;
 
-    if (_series is not null)
-      foreach (var series in _series.Items)
+    if (this.RendererOf(this.ChartType) is { KeysWholeChart: true } keyed && ReferenceEquals(legend, this.DefaultLegend))
+      keyed.AddLegendItems(this, legend.Items);
+    else
+      foreach (var series in _drawn?.Items ?? [])
         if (series.IsVisibleInLegend && ReferenceEquals(this.LegendOf(series), legend))
-          (series.Renderer ?? ChartRenderers.Get(series.EffectiveType(this))).GetLegendItems(series, legend.Items);
+          (series.Renderer ?? this.RendererOf(series.EffectiveType(this))).GetLegendItems(series, legend.Items);
     if (legend.LegendItemOrder == LegendItemOrder.ReversedSeriesOrder || legend.LegendItemOrder == LegendItemOrder.Auto && this.StacksUpwards(legend))
       legend.Items.Reverse();
     var details = legend.Details;

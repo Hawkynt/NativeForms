@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Hawkynt.NativeForms.Charting.WinForms</AssemblyName>
+    <RootNamespace>Hawkynt.NativeForms.Charting.WinForms</RootNamespace>
+    <PackageId>Hawkynt.NativeForms.Charting.WinForms</PackageId>
+    <Version>1.0.0</Version>
+    <Description>Charts of FrameworkExtensions.System.Windows.Forms (SimpleChart, AdvancedChart) on the NativeForms chart: the collections, axis and legend properties and events imported projects still use and the toolkit chart itself does not carry, as C# extension members and plain data types, and the base class custom chart renderers derive from, painting with GDI+. Draws nothing itself. Referenced by projects the NativeForms designer imports, only when they use one.</Description>
+    <PackageTags>ui;winforms;gui;cross-platform;native;chart;charting;migration;compatibility;aot;trimming</PackageTags>
+
+    <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this
+         overrides the repo-wide Release DebugType=none (see Directory.Build.props). -->
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+
+    <!-- Imported apps publish with NativeAOT like any other NativeForms app: no reflection, and a trim
+         or AOT warning fails the build instead of reaching an app. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The repository README packed by Directory.Build.targets yields to this package's own, as in every package. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU5118</WarningsNotAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Hawkynt.NativeForms.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- PackageReadmeFile names the README inside the package; it does not put it there. -->
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
