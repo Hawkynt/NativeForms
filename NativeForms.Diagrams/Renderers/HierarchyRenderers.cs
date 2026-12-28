@@ -8,10 +8,22 @@ namespace Hawkynt.NativeForms.Diagrams.Renderers;
 public sealed class OrgChartRenderer : DiagramRenderer {
   internal static readonly OrgChartRenderer Default = new();
 
-  private const float _WidestText = 130, _LevelGap = 44;
+  private const float _WidestText = 130;
 
   /// <summary>The direction the chart grows in.</summary>
   public TreeOrientation Orientation { get; init; }
+
+  /// <summary>The least width of a box; all are as wide as the widest needs.</summary>
+  public float NodeWidth { get; set; } = 100;
+
+  /// <summary>The least height of a box; all are as high as the highest needs.</summary>
+  public float NodeHeight { get; set; } = 40;
+
+  /// <summary>The gap between two levels.</summary>
+  public float LevelGap { get; set; } = 44;
+
+  /// <summary>The gap between two boxes side by side.</summary>
+  public float SiblingGap { get; set; } = 18;
 
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.OrgChart;
@@ -21,7 +33,7 @@ public sealed class OrgChartRenderer : DiagramRenderer {
     ArgumentNullException.ThrowIfNull(context);
     var tree = new HierarchyTree(context.Diagram);
     var texts = new List<string>[tree.Items.Count];
-    SizeF size = new(100, 40);
+    SizeF size = new(this.NodeWidth, this.NodeHeight);
     for (var i = 0; i < texts.Length; ++i) {
       var font = FontOf(tree.Items[i]);
       texts[i] = context.Wrap(tree.Items[i].Data.Text, font, _WidestText);
@@ -31,7 +43,7 @@ public sealed class OrgChartRenderer : DiagramRenderer {
 
     foreach (var item in tree.Items)
       item.Size = size;
-    tree.Arrange(this.Orientation, _LevelGap, 18);
+    tree.Arrange(this.Orientation, this.LevelGap, this.SiblingGap);
 
     foreach (var item in tree.Items)
       if (item.Parent is { } parent)
@@ -187,7 +199,19 @@ public sealed class MindMapRenderer : DiagramRenderer {
 public sealed class WBSRenderer : DiagramRenderer {
   internal static readonly WBSRenderer Default = new();
 
-  private const float _WidestText = 130, _Indent = 20, _Gap = 10, _LevelGap = 40, _Apart = 24;
+  private const float _WidestText = 130, _Indent = 20, _Gap = 10;
+
+  /// <summary>The least width of a box; a longer text makes it wider.</summary>
+  public float NodeWidth { get; set; } = 90;
+
+  /// <summary>The least height of a box; more text makes it higher.</summary>
+  public float NodeHeight { get; set; }
+
+  /// <summary>The gap between a project and its parts.</summary>
+  public float LevelGap { get; set; } = 40;
+
+  /// <summary>The gap between two parts side by side.</summary>
+  public float PartGap { get; set; } = 24;
 
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.WBS;
@@ -208,13 +232,13 @@ public sealed class WBSRenderer : DiagramRenderer {
       var font = item.Depth == 0 ? context.BoldFont : context.Font;
       texts[i] = context.Wrap(item.Data.Text, font, _WidestText);
       var size = context.Measure(texts[i], font);
-      item.Size = new(Math.Max(90, Math.Max(size.Width, context.Measure(numbers[i], context.SmallFont).Width) + 18), size.Height + line + 10);
+      item.Size = DiagramShapes.AtLeast(DiagramNodeShape.Rectangle, new(Math.Max(size.Width, context.Measure(numbers[i], context.SmallFont).Width) + 18, size.Height + line + 10), this.NodeWidth, this.NodeHeight);
     }
 
     var x = 0f;
     foreach (var root in tree.Roots) {
       var start = x;
-      var top = root.Size.Height + _LevelGap;
+      var top = root.Size.Height + this.LevelGap;
       foreach (var part in root.Children) {
         // All below a part in the order of their numbers, each level a step to the right.
         var y = top;
@@ -229,16 +253,16 @@ public sealed class WBSRenderer : DiagramRenderer {
             waiting.Push(item.Children[i]);
         }
 
-        x = right + _Apart;
+        x = right + this.PartGap;
       }
 
-      x = Math.Max(x, start + root.Size.Width + _Apart);
+      x = Math.Max(x, start + root.Size.Width + this.PartGap);
       // The project stands over the middle of its parts, never left of the first.
       var middle = root.Children.Count == 0
         ? start + root.Size.Width / 2
         : (DiagramShapes.Center(root.Children[0].Box).X + DiagramShapes.Center(root.Children[^1].Box).X) / 2;
       root.Box = new(Math.Max(start, middle - root.Size.Width / 2), 0, root.Size.Width, root.Size.Height);
-      x += _Apart;
+      x += this.PartGap;
     }
 
     var scene = context.Scene;
@@ -282,6 +306,15 @@ public sealed class DecisionTreeRenderer : DiagramRenderer {
   /// <summary>The direction the tree grows in.</summary>
   public TreeOrientation Orientation { get; init; }
 
+  /// <summary>The least width and height of a decision.</summary>
+  public float DecisionSize { get; set; }
+
+  /// <summary>The least width of a outcome; a longer text makes it wider.</summary>
+  public float NodeWidth { get; set; }
+
+  /// <summary>The least height of a outcome; more text makes it higher.</summary>
+  public float NodeHeight { get; set; }
+
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.DecisionTree;
 
@@ -293,7 +326,9 @@ public sealed class DecisionTreeRenderer : DiagramRenderer {
     for (var i = 0; i < texts.Length; ++i) {
       var item = tree.Items[i];
       texts[i] = context.Wrap(item.Data.Text, context.Font, _WidestText);
-      item.Size = DiagramShapes.Around(ShapeOf(item), context.Measure(texts[i], context.Font));
+      var shape = ShapeOf(item);
+      var size = DiagramShapes.Around(shape, context.Measure(texts[i], context.Font));
+      item.Size = shape == DiagramNodeShape.Decision ? DiagramShapes.AtLeast(shape, size, this.DecisionSize, this.DecisionSize) : DiagramShapes.AtLeast(shape, size, this.NodeWidth, this.NodeHeight);
     }
 
     tree.Arrange(this.Orientation, _LevelGap, 18);
@@ -338,7 +373,7 @@ public sealed class FishboneRenderer : DiagramRenderer {
   private const float _WidestText = 150, _Indent = 12, _Gap = 26;
 
   /// <summary>The angle between the spine and the bones, in degrees from 30 to 90.</summary>
-  public float BoneAngle { get; init; } = 60;
+  public float BoneAngle { get; set; } = 60;
 
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.Fishbone;
