@@ -17,6 +17,9 @@ internal sealed class DropDownSurface : Control {
 
   private DropDownSurface(ToolStripDropDown dropDown) => _dropDown = dropDown;
 
+  /// <summary>The drop-down the controls are hosted in.</summary>
+  internal ToolStripDropDown DropDown => _dropDown;
+
   /// <summary>The window the open drop-down belongs to, which owns the popups of the hosted controls.</summary>
   internal IWindowPeer? OwnerWindow { get; private set; }
 
@@ -24,6 +27,29 @@ internal sealed class DropDownSurface : Control {
   internal Control? ActiveControl { get; private set; }
 
   private static DropDownSurface? _last;
+  private static DropDownSurface? _entering;
+
+  /// <summary>Whether a hosted control has the keyboard, or is being given it: the owner's focused control hears of its loss first.</summary>
+  internal bool HasFocus => this.ActiveControl is { Focused: true } || ReferenceEquals(_entering, this);
+
+  /// <summary>Notes that <paramref name="target"/> is about to get the focus; the result goes to <see cref="LeaveFocus"/>.</summary>
+  internal static DropDownSurface? EnterFocus(Control target) {
+    var outer = _entering;
+    _entering = Of(target);
+    return outer;
+  }
+
+  /// <summary>Ends what <see cref="EnterFocus"/> began.</summary>
+  internal static void LeaveFocus(DropDownSurface? outer) => _entering = outer;
+
+  /// <summary>The surface the controls <paramref name="items"/> host are on, or <see langword="null"/>.</summary>
+  internal static DropDownSurface? For(IReadOnlyList<ToolStripItem> items) {
+    for (var i = 0; i < items.Count; ++i)
+      if (items[i] is ToolStripControlHost { Control.Parent: DropDownSurface surface })
+        return surface;
+
+    return null;
+  }
 
   /// <summary>The hosted control with the keyboard in a drop-down of <paramref name="form"/>, or <see langword="null"/>.</summary>
   internal static Control? FocusedOver(Form form)
@@ -143,6 +169,8 @@ internal sealed class DropDownSurface : Control {
       return true;
     if (input)
       return false;
+    if (_dropDown.ProcessDialogKey(keyData))
+      return true;
 
     switch (keyData) {
       case Keys.Tab or (Keys.Tab | Keys.Shift):

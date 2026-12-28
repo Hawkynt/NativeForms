@@ -2,7 +2,7 @@ namespace Hawkynt.NativeForms.Design.Tests;
 
 /// <summary>
 /// #770: an <c>OnPaintBackground</c> override converts unguarded. WinForms paints the background before <c>OnPaint</c>;
-/// the toolkit's panels, labels, check and radio boxes, group boxes and list views call it from their own
+/// the toolkit's panels do too, its labels, check and radio boxes, group boxes and list views call it from their own
 /// <c>OnPaint</c>, and for any other owner-drawn base the importer calls it at the start of the class's <c>OnPaint</c>.
 /// </summary>
 [TestFixture]
@@ -74,14 +74,14 @@ internal sealed class WinFormsPaintBackgroundTests {
   }
 
   [Test]
-  public void A_panel_whose_OnPaint_skips_the_base_gets_its_background_painted_first() {
+  public void A_panel_whose_OnPaint_skips_the_base_needs_no_call_as_the_toolkit_paints_the_background_first() {
     var code = Converts("""
       class Shade : Panel {
         protected override void OnPaintBackground(PaintEventArgs e) => e.Graphics.FillRectangle(Brushes.Gray, ClientRectangle);
         protected override void OnPaint(PaintEventArgs e) => e.Graphics.DrawLine(Pens.Black, 0, 0, 10, 10);
       }
       """);
-    Assert.That(Count(code, "this.OnPaintBackground(e);"), Is.EqualTo(1), code);
+    Assert.That(Count(code, "this.OnPaintBackground(e);"), Is.Zero, code);
   }
 
   [Test]

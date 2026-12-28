@@ -501,7 +501,7 @@ public class Panel : OwnerDrawnControl, IScrollHost {
   }
 
   /// <inheritdoc/>
-  protected override void OnPaint(PaintEventArgs e) {
+  private protected override void PaintFrame(PaintEventArgs e) {
     var g = e.Graphics;
     this.OnPaintBackground(e);
 
@@ -517,10 +517,14 @@ public class Panel : OwnerDrawnControl, IScrollHost {
       default:
         break;
     }
+  }
 
+  /// <inheritdoc/>
+  private protected override void PaintScrollBars(PaintEventArgs e) {
     if (!this.IsScrolling)
       return;
 
+    var g = e.Graphics;
     var scroller = _scroller!;
     scroller.Measure(out var extent, out var horizontalBar, out var verticalBar, out var viewport);
     if (verticalBar)

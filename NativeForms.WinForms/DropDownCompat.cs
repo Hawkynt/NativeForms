@@ -7,11 +7,12 @@ public static class DropDownCompat {
   extension(Control control) {
     /// <summary>
     /// The drop-down a control sits in, where WinForms code sets and reads it as <c>Control.Parent</c>: a WinForms
-    /// drop-down is a control, a NativeForms one a component. It only keeps the link; a
-    /// <see cref="ToolStripControlHost"/> is what puts the control on a strip.
+    /// drop-down is a control, a NativeForms one a component. Setting it only keeps the link; a
+    /// <see cref="ToolStripControlHost"/> is what puts the control on a strip. While none was set it is the drop-down
+    /// that hosts the control, from its first opening on.
     /// </summary>
     public ToolStripDropDown? DropDownParent {
-      get => _dropDown.Get(control);
+      get => _dropDown.Get(control) ?? (control.Parent as DropDownSurface)?.DropDown;
       set => _dropDown.Set(control, value);
     }
   }

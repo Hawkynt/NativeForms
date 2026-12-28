@@ -314,6 +314,9 @@ popup.Items.Add(new ToolStripControlHost(list));
 popup.Show(textBox, 0, textBox.Height);
 ```
 
+A drop-down of your own can override `ProcessDialogKey(Keys)`: it gets each key the hosted control with the focus did
+not keep, before Tab moves on and Escape closes.
+
 `Focus()` focuses the hosted control, and the host forwards its `TextChanged`, `KeyDown`, `KeyUp`,
 `KeyPress`, `Enter`, `Leave`, `GotFocus`, `LostFocus`, `Validating` and `Validated` events (the sender
 is the hosted control) and its `CausesValidation`.

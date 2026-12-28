@@ -4,8 +4,8 @@ namespace Hawkynt.NativeForms.Demo;
 
 // Controls hosted in a drop-down, worked with through the system's own input queue (#1037).
 internal static partial class Shoot {
-  private const ushort _WinTab = 0x09, _WinEscape = 0x1B;
-  private const ushort _MacTab = 0x30, _MacEscape = 0x35;
+  private const ushort _WinTab = 0x09, _WinReturn = 0x0D, _WinEscape = 0x1B, _WinDown = 0x28;
+  private const ushort _MacReturn = 0x24, _MacTab = 0x30, _MacEscape = 0x35, _MacDown = 0x7D;
 
   /// <summary>How many ticks a state may take to arrive: three seconds.</summary>
   private const int _Patience = 20;
@@ -45,6 +45,15 @@ internal static partial class Shoot {
     var completion = new ToolStripDropDown { AutoClose = false };
     completion.Items.Add(new ToolStripControlHost(list));
 
+    var combo = new ComboBox { Size = new(180, 26), DropDownStyle = ComboBoxStyle.DropDownList };
+    combo.Items.AddRange(["one", "two", "three"]);
+    var tree = new TreeView { Size = new(180, 80) };
+    tree.Nodes.Add("root");
+    var menu = new ContextMenuStrip();
+    menu.Items.Add("All");
+    menu.Items.Add(new ToolStripControlHost(combo));
+    menu.Items.Add(new ToolStripControlHost(tree));
+
     // What each gesture leads to, waited for, and the next gesture.
     (string? What, Func<bool>? Held, Action? Then)[] steps = [
       (null, null, () => {
@@ -78,7 +87,15 @@ internal static partial class Shoot {
       ("a completion list leaves the keyboard in the text box", () => completion.IsOpen && editor.Focused && editor.Text.EndsWith('A'),
         () => InjectClick(list.PointToScreen(new(20, 12)))),
       ("a click picks an entry of it", () => completion.IsOpen && list.SelectedIndex == 0, completion.Close),
-      ("closing it leaves the keyboard in the text box", () => !completion.IsOpen && editor.Focused, null),
+      ("closing it leaves the keyboard in the text box", () => !completion.IsOpen && editor.Focused, () => menu.Show(editor, 0, 28)),
+      (null, null, () => InjectClick(Middle(combo))),
+      ("a hosted combo box opens its list over the menu", () => combo.DroppedDown && menu.IsOpen, null),
+      // By keyboard: where the list opens is the platform's, below the box or over it.
+      (null, null, () => Key(_WinDown, _MacDown, '\uF701')),
+      (null, null, () => Key(_WinReturn, _MacReturn, '\r')),
+      ("the keyboard picks an entry of that list and the menu stays", () => !combo.DroppedDown && combo.SelectedIndex >= 0 && menu.IsOpen,
+        () => InjectClick(tree.PointToScreen(new(40, 10)))),
+      ("a click selects a node of a hosted tree", () => tree.SelectedNode?.Text == "root" && menu.IsOpen, menu.Close),
     ];
 
     var step = 0;
@@ -131,7 +148,8 @@ internal static partial class Shoot {
 
       ++failed;
       note($"    open {dropDown.IsOpen}/{completion.IsOpen}, focus editor {editor.Focused} box {box.Focused} button {button.Focused} list {list.Focused}, "
-          + $"text \"{editor.Text}\" \"{box.Text}\", clicks {clicks}, deactivated {deactivated}, picked {list.SelectedIndex}"
+          + $"text \"{editor.Text}\" \"{box.Text}\", clicks {clicks}, deactivated {deactivated}, picked {list.SelectedIndex}, "
+          + $"menu {menu.IsOpen} combo {combo.DroppedDown}/{combo.SelectedIndex} node {tree.SelectedNode?.Text}"
           + (OperatingSystem.IsMacOS() ? $", {ShootInputMac.Activation()}" : string.Empty));
     }
   }

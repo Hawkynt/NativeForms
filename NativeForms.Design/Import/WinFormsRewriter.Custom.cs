@@ -358,8 +358,8 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>
   /// An <c>OnPaintBackground</c> override on an owner-drawn base: Windows Forms paints the background before <c>OnPaint</c>,
-  /// whether or not <c>OnPaint</c> calls its base. The toolkit controls of <see cref="PaintsBackgroundFirst"/> do that from
-  /// their own <c>OnPaint</c>; otherwise, or when the class's <c>OnPaint</c> skips its base, the class's <c>OnPaint</c> calls
+  /// whether or not <c>OnPaint</c> calls its base. A toolkit panel does so too; the other controls of
+  /// <see cref="PaintsBackgroundFirst"/> do it from their own <c>OnPaint</c>; otherwise, or when the class's <c>OnPaint</c> skips its base, the class's <c>OnPaint</c> calls
   /// <c>OnPaintBackground</c> first, and a class with no <c>OnPaint</c> gets one that does. Only the first class of the
   /// project's chain to override <c>OnPaintBackground</c> does it: virtual dispatch reaches the overrides below it.
   /// </summary>
@@ -375,9 +375,14 @@ internal sealed partial class WinFormsRewriter {
       if (b.GetMembers("OnPaintBackground").Any(m => m.IsOverride))
         return rewritten;
 
-    var routes = false;
-    for (var t = toolkit; t is not null && !routes; t = t.BaseType)
+    var (routes, panel) = (false, false);
+    for (var t = toolkit; t is not null && !routes; t = t.BaseType) {
       routes = PaintsBackgroundFirst.Contains(t.Name) && t.ContainingNamespace?.ToDisplayString() == Toolkit;
+      panel = routes && t.Name == "Panel";
+    }
+
+    if (panel)
+      return rewritten;
 
     if (rewritten.Members.OfType<MethodDeclarationSyntax>().FirstOrDefault(m => IsPaintOverride(m, "OnPaint")) is { } paint) {
       var callsBase = paint.DescendantNodes().OfType<InvocationExpressionSyntax>()

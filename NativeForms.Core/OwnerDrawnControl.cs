@@ -247,7 +247,9 @@ public abstract partial class OwnerDrawnControl : Control {
         e.Reset(surface, mirror is not null ? RtlLayout.Mirror(clip, this.Width) : clip);
 
       try {
+        this.PaintFrame(e);
         this.OnPaint(e);
+        this.PaintScrollBars(e);
         this.RaisePaintEvent(e);
         ControlGraphics.Replay(this, surface);
       } finally {
@@ -430,7 +432,9 @@ public abstract partial class OwnerDrawnControl : Control {
     graphics.PushClip(bounds);
     try {
       var e = new PaintEventArgs(graphics, bounds);
+      this.PaintFrame(e);
       this.OnPaint(e);
+      this.PaintScrollBars(e);
       this.RaisePaintEvent(e);
     } finally {
       graphics.PopClip();
@@ -476,7 +480,7 @@ public abstract partial class OwnerDrawnControl : Control {
   /// <summary>
   /// Paints the control's background, as Windows Forms' <c>Control.OnPaintBackground</c>: the base paints
   /// <see cref="Control.BackColor"/> and <see cref="Control.BackgroundImage"/> over the client rectangle
-  /// (<see cref="PaintBackground"/>). <see cref="Panel"/>, <see cref="Label"/>, <see cref="LinkLabel"/>, <see cref="CheckBox"/>,
+  /// (<see cref="PaintBackground"/>). A <see cref="Panel"/> calls it before <see cref="OnPaint"/>. <see cref="Label"/>, <see cref="LinkLabel"/>, <see cref="CheckBox"/>,
   /// <see cref="RadioButton"/>, <see cref="GroupBox"/> and <see cref="ListView"/> call it at the start of their
   /// <see cref="OnPaint"/>, so a subclass of one of them overrides it to paint a background of its own, or to
   /// paint none. Other controls paint their whole face in <see cref="OnPaint"/>; a control deriving from
@@ -484,6 +488,15 @@ public abstract partial class OwnerDrawnControl : Control {
   /// </summary>
   /// <param name="e">The paint in progress.</param>
   protected virtual void OnPaintBackground(PaintEventArgs e) => this.PaintBackground(e, this.ClientRectangle);
+
+  /// <summary>
+  /// What is under everything <see cref="OnPaint"/> draws, whether and wherever it calls its base: nothing here,
+  /// a <see cref="Panel"/>'s background and border, which Windows Forms paints ahead of <c>OnPaint</c>.
+  /// </summary>
+  private protected virtual void PaintFrame(PaintEventArgs e) { }
+
+  /// <summary>What is over everything <see cref="OnPaint"/> draws: nothing here, a <see cref="Panel"/>'s scroll bars.</summary>
+  private protected virtual void PaintScrollBars(PaintEventArgs e) { }
 
   /// <summary>Paints the control. Override to draw through <see cref="PaintEventArgs.Graphics"/>;
   /// <see cref="Control.Paint"/> handlers draw on top once it returns, whether or not an override calls the base.</summary>

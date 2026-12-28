@@ -603,6 +603,8 @@ public abstract partial class Control : IWin32Window {
   /// </summary>
   protected virtual bool Focusable => true;
 
+  internal bool TakesFocus => this.Focusable;
+
   /// <summary>Whether Tab stops here until <see cref="TabStop"/> is assigned. Follows <see cref="Focusable"/>.</summary>
   private protected virtual bool DefaultTabStop => this.Focusable;
 
@@ -634,8 +636,15 @@ public abstract partial class Control : IWin32Window {
     var target = this.FocusTarget;
     for (var next = target.FocusTarget; !ReferenceEquals(next, target); next = target.FocusTarget)
       target = next;
-    if (target.CanFocus)
+    if (!target.CanFocus)
+      return;
+
+    var from = DropDownSurface.EnterFocus(target);
+    try {
       target._peer!.Focus();
+    } finally {
+      DropDownSurface.LeaveFocus(from);
+    }
   }
 
   /// <summary>The form this control sits on — itself for a form — or <see langword="null"/> while unparented.</summary>
@@ -1029,12 +1038,17 @@ public abstract partial class Control : IWin32Window {
   /// <summary>
   /// The pointer shape shown over the control — ambient like <see cref="Font"/>: unset controls
   /// inherit from the parent chain, then <see cref="Cursors.Arrow"/>.
-  /// <see cref="ResetCursor"/> returns to the ambient value.
+  /// <see cref="ResetCursor"/>, or <see langword="null"/> as in Windows Forms, returns to the ambient value.
   /// </summary>
+  [System.Diagnostics.CodeAnalysis.AllowNull]
   public Cursor Cursor {
     get => this.GetAmbientCursor() ?? Cursors.Arrow;
     set {
-      ArgumentNullException.ThrowIfNull(value);
+      if (value is null) {
+        this.ResetCursor();
+        return;
+      }
+
       if (ReferenceEquals(_appearance?.Cursor, value))
         return;
 

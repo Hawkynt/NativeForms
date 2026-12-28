@@ -26,7 +26,7 @@ internal sealed partial class WinFormsRewriter {
     Containers(original, Mentioning("Container"), plan);
     Fonts(original, Mentioning("Font"), plan);
     Editors(original, Mentioning("Design"), plan);
-    DropDownParents(original, Mentioning("ToolStripDropDown", "ContextMenuStrip", "ToolStripControlHost"), plan);
+    DropDownParents(original, Mentioning("ToolStripDropDown", "ContextMenuStrip"), plan);
     return plan;
 
     List<(SyntaxNode Root, SemanticModel Model)> Mentioning(params string[] words) {
@@ -77,8 +77,7 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>
   /// Plans a control whose <c>Parent</c> is a drop-down (#1030): a WinForms drop-down is a control, a toolkit one a
-  /// component, so the package's <c>DropDownParent</c> keeps the link. A control hosted in a drop-down is reported,
-  /// as the toolkit's menus show items only.
+  /// component, so the package's <c>DropDownParent</c> keeps the link.
   /// </summary>
   private static void DropDownParents(CSharpCompilation original, List<(SyntaxNode Root, SemanticModel Model)> files, Dictionary<SyntaxNode, PlannedEdit> plan) {
     const string dropDown = Forms + ".ToolStripDropDown";
@@ -96,14 +95,6 @@ internal sealed partial class WinFormsRewriter {
           case CastExpressionSyntax { Expression: var read, Type: var type } when IsParent(model, read) && Derives(model.GetTypeInfo(type).Type, dropDown):
             plan.TryAdd(read, Linked);
             break;
-          case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Add", Expression: var items }, ArgumentList.Arguments: [var item] } call
-              when IsPlainHost(model.GetTypeInfo(item.Expression).Type) && ItemsOwner(model, items) is { } owner && Derives(owner, dropDown):
-            plan.TryAdd(call, static (rewriter, n) => {
-              rewriter.Record(n, "ToolStripControlHost", "NativeForms' drop-downs show menu items only: a control hosted in a drop-down is not shown. Show the control in a borderless form at the same place instead.",
-                MigrationOutcome.NeedsAttention);
-              return rewriter.Unplanned(n);
-            });
-            break;
         }
       }
 
@@ -118,16 +109,6 @@ internal sealed partial class WinFormsRewriter {
     static bool IsParent(SemanticModel model, ExpressionSyntax expression)
       => expression is IdentifierNameSyntax { Identifier.ValueText: "Parent" } or MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Parent" }
          && model.GetSymbolInfo(expression).Symbol is IPropertySymbol { ContainingType: var owner } && owner.ToDisplayString() == Forms + ".Control";
-
-    // The text box, combo box and progress bar items derive from it as well and have a look of their own in a menu.
-    static bool IsPlainHost(ITypeSymbol? type) => type?.ToDisplayString() == Forms + ".ToolStripControlHost";
-
-    static ITypeSymbol? ItemsOwner(SemanticModel model, ExpressionSyntax items) => items switch {
-      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Items", Expression: BaseExpressionSyntax or ThisExpressionSyntax } or IdentifierNameSyntax { Identifier.ValueText: "Items" }
-        => model.GetEnclosingSymbol(items.SpanStart)?.ContainingType,
-      MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Items", Expression: var owner } => model.GetTypeInfo(owner).Type,
-      _ => null,
-    };
   }
 
   /// <summary>

@@ -32,7 +32,7 @@ public abstract partial class OwnerDrawnControl {
   /// </summary>
   protected override void WndProc(ref Message m) {
     if (ReferenceEquals(_pending.Control, this) && _pending.Msg == m.Msg)
-      this.RunDefault();
+      this.RunDefault(ref m);
     else
       base.WndProc(ref m);
   }
@@ -48,7 +48,7 @@ public abstract partial class OwnerDrawnControl {
     try {
       // An input the model has no message for (a press of no known button) is handled as before.
       if (m.Msg == 0)
-        this.RunDefault();
+        this.RunDefault(ref m);
       else
         NativeWindow.Dispatch(this, ref m);
     } finally {
@@ -57,13 +57,21 @@ public abstract partial class OwnerDrawnControl {
   }
 
   /// <summary>The control's own handling of the routed input, once.</summary>
-  private void RunDefault() {
+  private void RunDefault(ref Message m) {
     if (_pending.Ran)
       return;
 
     _pending.Ran = true;
     var args = _pending.Args!;
-    switch (_pending.Kind) {
+    var kind = _pending.Kind;
+    if (kind is InputKind.KeyDown or InputKind.KeyUp or InputKind.KeyPress) {
+      if (this.ProcessKeyMessage(ref m))
+        SetHandled(args);
+
+      return;
+    }
+
+    switch (kind) {
       case InputKind.MouseDown:
         this.DefaultMouseDown((MouseEventArgs)args, _pending.Physical!);
         break;
@@ -78,16 +86,39 @@ public abstract partial class OwnerDrawnControl {
         this.OnMouseWheel((MouseEventArgs)args);
         this.RaiseMouseWheel((MouseEventArgs)args);
         break;
-      case InputKind.KeyDown:
-        this.DispatchKeyDown((KeyEventArgs)args);
-        break;
-      case InputKind.KeyUp:
-        this.DispatchKeyUp((KeyEventArgs)args);
-        break;
-      case InputKind.KeyPress:
-        this.DispatchKeyPress((KeyPressEventArgs)args);
-        break;
     }
+  }
+
+  /// <summary>
+  /// Handles a key message the control received (<c>WM_KEYDOWN</c>, <c>WM_KEYUP</c>, their <c>WM_SYSKEY…</c> forms,
+  /// <c>WM_CHAR</c>), as <c>System.Windows.Forms.Control.ProcessKeyMessage</c> does: <see cref="WndProc"/>'s base calls
+  /// it, and the base raises <see cref="Control.KeyDown"/>, <see cref="Control.KeyUp"/> or <see cref="Control.KeyPress"/>.
+  /// </summary>
+  /// <returns>Whether the key was handled. An override that returns without its base raises no event.</returns>
+  protected virtual bool ProcessKeyMessage(ref Message m) {
+    if (!ReferenceEquals(_pending.Control, this) || _pending.Msg != m.Msg)
+      return false;
+
+    switch (_pending.Args) {
+      case KeyPressEventArgs press:
+        this.DispatchKeyPress(press);
+        return press.Handled;
+      case KeyEventArgs key when _pending.Kind == InputKind.KeyUp:
+        this.DispatchKeyUp(key);
+        return key.Handled;
+      case KeyEventArgs key:
+        this.DispatchKeyDown(key);
+        return key.Handled;
+      default:
+        return false;
+    }
+  }
+
+  private static void SetHandled(EventArgs args) {
+    if (args is KeyPressEventArgs press)
+      press.Handled = true;
+    else
+      ((KeyEventArgs)args).Handled = true;
   }
 
   /// <summary>The press: click-to-focus, then the control's handling, the observers, the events and the context menu.</summary>

@@ -122,6 +122,7 @@ internal sealed class KeyEventMembersTests {
   [TestCase("Ctrl + Shift + F4", Keys.Control | Keys.Shift | Keys.F4)]
   [TestCase("Alt+PgUp", Keys.Alt | Keys.PageUp)]
   [TestCase("Control+A", Keys.Control | Keys.A)]
+  [TestCase("Shift+Ins", Keys.Shift | Keys.Insert)] // as .NET Framework wrote it
   [TestCase("(none)", Keys.None)]
   public void KeysConverter_reads_the_text_back(string text, Keys keys) {
     var converter = new KeysConverter();

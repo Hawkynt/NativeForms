@@ -245,4 +245,47 @@ internal sealed class ContainerControlMembersTests {
     var (form, placed, _, _, _, _) = Layout();
     Assert.That(placed.Factor, Is.EqualTo(form.AutoScaleFactor));
   }
+
+  [Test]
+  public void A_user_control_with_nothing_inside_to_focus_takes_the_focus_itself() {
+    var form = new Form();
+    var before = new CheckBox { TabIndex = 0 };
+    var drawn = new UserControl { TabIndex = 1 };
+    drawn.Controls.Add(new Label());
+    form.Controls.AddRange(before, drawn);
+    Realize(form);
+    before.Focus();
+
+    Assert.Multiple(() => {
+      Assert.That(drawn.CanFocus, Is.True);
+      Assert.That(drawn.TabStop, Is.True);
+      Assert.That(CanvasOf(drawn).Focusable, Is.True);
+    });
+
+    CanvasOf(drawn).RaiseMouseDown(5, 5);
+
+    Assert.That(drawn.Focused, Is.True, "a click focuses it, as in Windows Forms");
+  }
+
+  [Test]
+  public void A_user_control_with_a_control_to_focus_is_no_tab_stop_of_its_own() {
+    var (_, user, _, _, _, _) = Layout();
+
+    Assert.That(user.CanFocus, Is.False);
+  }
+
+  [Test]
+  public void A_user_control_takes_the_focus_from_the_first_control_added_to_it_on() {
+    var form = new Form();
+    var user = new UserControl();
+    form.Controls.Add(user);
+    Realize(form);
+
+    user.Controls.Add(new CheckBox());
+
+    Assert.Multiple(() => {
+      Assert.That(user.CanFocus, Is.False);
+      Assert.That(CanvasOf(user).Focusable, Is.False);
+    });
+  }
 }

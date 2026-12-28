@@ -134,10 +134,19 @@ public partial class ToolStripDropDown {
     set => (_look ??= new()).Font = value;
   }
 
-  /// <summary>Kept for code that reads it: the rows of a menu reach its border on every platform. Empty by default.</summary>
+  /// <summary>
+  /// The space around the items of a drop-down that hosts controls. Kept for code that reads it in a menu without any,
+  /// whose rows reach its border on every platform. Empty by default.
+  /// </summary>
   public Padding Padding {
     get => _look?.Padding ?? Padding.Empty;
-    set => (_look ??= new()).Padding = value;
+    set {
+      if (value == this.Padding)
+        return;
+
+      (_look ??= new()).Padding = value;
+      this.Host?.Refit();
+    }
   }
 
   /// <summary>Kept for code that reads it: a drop-down floats, so nothing is laid out around it. Empty by default.</summary>
@@ -149,15 +158,24 @@ public partial class ToolStripDropDown {
   /// <summary>The least size the drop-down opens with; 0 in a dimension leaves it to the items.</summary>
   public Size MinimumSize {
     get => _look?.MinimumSize ?? Size.Empty;
-    set => (_look ??= new()).MinimumSize = value;
+    set {
+      if (value == this.MinimumSize)
+        return;
+
+      (_look ??= new()).MinimumSize = value;
+      this.Host?.Refit();
+    }
   }
 
   /// <summary>Whether the drop-down is as large as its items need (the default). Off, it opens with the <see cref="Size"/> set.</summary>
   public bool AutoSize {
     get => _look is not { Fixed: true };
     set {
-      if (value != this.AutoSize)
-        (_look ??= new()).Fixed = !value;
+      if (value == this.AutoSize)
+        return;
+
+      (_look ??= new()).Fixed = !value;
+      this.Host?.Refit();
     }
   }
 
@@ -177,7 +195,11 @@ public partial class ToolStripDropDown {
           ? (_engine ?? new MenuDropDown(backend, Application.ThemeFor(backend))).SizeOf(this)
           : Size.Empty;
     }
-    set => (_look ??= new()).Size = value;
+    set {
+      (_look ??= new()).Size = value;
+      if (!this.AutoSize)
+        this.Host?.Refit();
+    }
   }
 
   /// <summary>The width of <see cref="Size"/>.</summary>
@@ -204,8 +226,11 @@ public partial class ToolStripDropDown {
     }
   }
 
-  /// <summary>Always <see langword="false"/>: an open menu gets its keys from the window underneath, which keeps the focus.</summary>
-  public bool Focused => false;
+  /// <summary>
+  /// Whether a control the drop-down hosts has the focus, or is just being given it. An open menu without one gets its
+  /// keys from the window underneath, which keeps the focus.
+  /// </summary>
+  public bool Focused => this.IsOpen && DropDownSurface.For(this.Items) is { HasFocus: true };
 
   /// <summary>Whether the drop-down has been disposed.</summary>
   public bool IsDisposed => this.IsDisposedCore;

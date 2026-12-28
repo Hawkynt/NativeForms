@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.ComponentModel;
 
 namespace Hawkynt.NativeForms;
@@ -22,6 +23,33 @@ namespace Hawkynt.NativeForms;
 public class UserControl : Panel, IContainerControl {
   /// <summary>The Windows Forms default of 150×150 — what a user control whose designer sets no size shows at.</summary>
   protected override Size DefaultSize => new(150, 150);
+
+  /// <summary>
+  /// As in Windows Forms, a user control with nothing inside that takes the focus takes it itself, by Tab and by a
+  /// click: one that paints itself and handles the keys. Otherwise the focus goes to the controls inside.
+  /// </summary>
+  protected override bool Focusable => !HoldsFocusable(this);
+
+  private static bool HoldsFocusable(Control container) {
+    var children = container.Controls;
+    for (var i = 0; i < children.Count; ++i)
+      if (children[i].TakesFocus || HoldsFocusable(children[i]))
+        return true;
+
+    return false;
+  }
+
+  /// <inheritdoc/>
+  protected override void OnControlAdded(ControlEventArgs e) {
+    (this.Peer as ICanvasPeer)?.SetFocusable(this.Focusable);
+    base.OnControlAdded(e);
+  }
+
+  /// <inheritdoc/>
+  protected override void OnControlRemoved(ControlEventArgs e) {
+    (this.Peer as ICanvasPeer)?.SetFocusable(this.Focusable);
+    base.OnControlRemoved(e);
+  }
 
   private static readonly object _loadEvent = new();
 

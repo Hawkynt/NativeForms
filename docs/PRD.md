@@ -4703,8 +4703,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `IWindowPeer.ShowWithoutActivation` (Win32 `SW_SHOWNOACTIVATE`, GTK `gtk_window_set_focus_on_map`, Cocoa
         `orderFront:`; `Show` by default) (`FormOwnedFormsTests`, `WinFormsFormOwnershipTests`).
   - [x] `OnPaintBackground(PaintEventArgs)` on `OwnerDrawnControl`: the base fills `BackColor` and the background
-        image; `Panel`, `Label`, `LinkLabel`, `CheckBox`, `RadioButton`, `GroupBox` and `ListView` paint theirs
-        through it. The importer keeps a converted override and, as WinForms paints the background first, has the
+        image; `Panel` (background and border before `OnPaint`, scroll bars after it), `Label`, `LinkLabel`,
+        `CheckBox`, `RadioButton`, `GroupBox` and `ListView` paint theirs through it. The importer keeps a converted override and, as WinForms paints the background first, has the
         class's `OnPaint` call it at the start where the toolkit base does not (or the override skips the base), or
         adds an `OnPaint` that does; a form's override stays guarded with the reason (`OnPaintBackgroundTests`,
         `WinFormsPaintBackgroundTests`).
@@ -5321,9 +5321,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `ToolStrip` that take a menu, a drop-down or a status bar become `IToolStrip` or `ToolStripBase` by the flow of the
       whole project; component containers of hand-written code, fonts that are `null` or in a `using`, drop-downs as
       `Parent`, drag data and enum-typed grid columns are translated; a designed component keeps its `Dispose`;
-      `UITypeEditor` classes and controls hosted in a drop-down are reported with the reason. DockPanelSuite's solution
+      `UITypeEditor` classes are reported with the reason. DockPanelSuite's solution
       builds after the import.
-  - [ ] Controls hosted in a drop-down (a `ToolStripControlHost` in a `ToolStripDropDown`)
+  - [x] Controls hosted in a drop-down (a `ToolStripControlHost` in a `ToolStripDropDown`, #1037): the usual popup
+        classes import as they are, `Padding`, `Size` and an overridden `ProcessDialogKey` included, and
+        `DropDownParent` answers the drop-down that hosts a control (`DropDownHostedControlTests`, `SuiteCompatTests`,
+        runtime corpus `HostedPopups.cs`); a `UserControl` that draws itself takes the focus, `ProcessKeyMessage`,
+        `Cursor = null` and `ToolStripDropDown.Focused` work as `fctb`'s autocomplete list needs them: it opens and
+        takes a choice by Enter and by a double click
 - [x] A resource class the build generates (`Strings` from `Strings.resx`) keeps its binding where a using
       imports it next to the toolkit's type of that name: it is written fully qualified, as a declared type is
       (#666, `ProjectImportTests`).

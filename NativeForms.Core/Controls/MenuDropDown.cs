@@ -307,13 +307,38 @@ internal sealed class MenuDropDown {
 
   /// <summary>The size a level needs as it currently stands, filter and search field included.</summary>
   private Size ComputeLevelSize(Level level) {
-    if (NeedsSlots(level.Items))
-      return this.ArrangeSlots(level);
+    if (NeedsSlots(level.Items)) {
+      var needed = this.ArrangeSlots(level);
+      var given = level.DropDown?.SizeFor(needed) ?? needed;
+      if (given.Width != needed.Width)
+        Widen(level, given.Width - needed.Width);
+      return given;
+    }
 
     level.Slots = null;
     var size = this.ComputeSize(level.Items, level);
     size = new(Math.Max(size.Width, _MinSearchableWidth * (level.Searchable ? 1 : 0)), size.Height);
     return level.DropDown?.SizeFor(size) ?? size;
+  }
+
+  /// <summary>
+  /// Carries the captions of the only or last column to the edge of a drop-down whose size was set. Hosted controls keep
+  /// their size.
+  /// </summary>
+  private static void Widen(Level level, int by) {
+    var slots = level.Slots!;
+    var last = 0;
+    foreach (var slot in slots)
+      last = Math.Max(last, slot.X);
+
+    for (var i = 0; i < slots.Length; ++i) {
+      if (slots[i].Height == 0)
+        continue;
+      if (level.RightToLeft)
+        slots[i].X += by;
+      else if (slots[i].X == last && level.Items[i] is not ToolStripControlHost)
+        slots[i].Width = Math.Max(0, slots[i].Width + by);
+    }
   }
 
   /// <summary>The size <paramref name="dropDown"/> has while it is open here, else the size it would open with.</summary>
@@ -372,8 +397,9 @@ internal sealed class MenuDropDown {
 
     var font = this.ThemeOf(level).DefaultFont;
     var margins = LeadingWidth(level) + ArrowColumnWidth;
-    var top = 1 + this.SearchHeight(level);
-    var left = 1;
+    var padding = level.DropDown is { } dropDown && DropDownSurface.Needed(items) ? dropDown.Padding : Padding.Empty;
+    var top = 1 + this.SearchHeight(level) + padding.Top;
+    var left = 1 + padding.Left;
     var y = top;
     var bottom = top;
     var first = 0; // the first item of the column being filled
@@ -427,13 +453,13 @@ internal sealed class MenuDropDown {
       surface?.Dispose();
     }
 
-    var width = left + CloseColumn(items.Count, level.Searchable ? _MinSearchableWidth - left - 1 : 0) + 1;
+    var width = left + CloseColumn(items.Count, level.Searchable ? _MinSearchableWidth - left - 1 : 0) + padding.Right + 1;
     if (level.RightToLeft)
       for (var i = 0; i < slots.Length; ++i)
         if (slots[i].Height > 0)
           slots[i].X = width - slots[i].Right;
 
-    return new(width, bottom + 1);
+    return new(width, bottom + padding.Bottom + 1);
 
     int CloseColumn(int end, int minimum) {
       var columnWidth = Math.Max(minimum, Math.Max(hosted, texts || hosted == 0 ? margins + Math.Max(own, text + (shortcut > 0 ? ShortcutGap + shortcut : 0)) : 0));
@@ -480,6 +506,8 @@ internal sealed class MenuDropDown {
     var level = _levels[^1];
     // The item the keyboard is on sees the key first and may keep it, or claim it as its own input.
     if (Hovered(level) is { } hovered && (hovered.ProcessDialogKey(e.KeyData) || hovered.IsInputKey(e.KeyData)))
+      return true;
+    if (level.DropDown?.ProcessDialogKey(e.KeyData) == true || _levels.Count == 0)
       return true;
 
     switch (e.KeyCode) {

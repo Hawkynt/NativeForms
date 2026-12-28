@@ -2453,9 +2453,9 @@ whole project:
 | `IContainer`, `Container` and `Component` in code that puts toolkit components in a container | the toolkit's, as in designer files; a component without a window keeps its `Dispose` |
 | A `Font` that is `null` | `default`: a NativeForms font is a value, and the empty one equals no font that was made |
 | `using (var f = new Font(…))` | a plain local: a font holds nothing to dispose |
-| `control.Parent` set to or read as a drop-down | the package's `DropDownParent`, as a NativeForms drop-down is a component |
+| `control.Parent` set to or read as a drop-down | the package's `DropDownParent`, as a NativeForms drop-down is a component; it also answers for a hosted control nobody set it on |
 | `e.Data` of a drag event | the package's `e.DataObject` |
-| A `ToolStripControlHost` added to a drop-down | kept and reported: menus show items only |
+| A `ToolStripControlHost` added to a drop-down | kept: the drop-down shows the control |
 | `using (var g = …)` around `g.GetHdc()` in a constructor | kept aside under `#if WINFORMS_ORIGINAL` and reported: there is no Win32 device context |
 
 Opened in the designer, the converted classes are in the toolbox with their categories, descriptions
