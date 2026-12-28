@@ -30,6 +30,7 @@ public partial class FastColoredTextBox : UserControl, ISupportInitialize {
   private Color foldingIndicatorColor;
   protected Dictionary<int, int> foldingPairs = new Dictionary<int, int>();
   private bool handledChar;
+  private bool keyReachedEditor;
   private bool highlightFoldingIndicator;
   private Hints hints;
   private Color indentBackColor;
@@ -246,7 +247,9 @@ public partial class FastColoredTextBox : UserControl, ISupportInitialize {
   bool findCharMode;
   static Dictionary<FCTBAction, bool> scrollActions = new Dictionary<FCTBAction, bool>() { { FCTBAction.ScrollDown, true }, { FCTBAction.ScrollUp, true }, { FCTBAction.ZoomOut, true }, { FCTBAction.ZoomIn, true }, { FCTBAction.ZoomNormal, true } };
   Font originalFont;
+  const int WM_KEYDOWN = 0x100;
   const int WM_CHAR = 0x102;
+  const int WM_SYSKEYDOWN = 0x104;
   protected Range draggedRange;
 
   /// <summary>

@@ -16,6 +16,8 @@
     <!-- The WinForms mapping files for third-party suites (#473), next to the assemblies of whatever ships the
          designer (mappings/*.json), where WinFormsMappingSources looks for them. -->
     <None Include="Import/Mappings/*.json" Link="mappings/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The public API of the controls the toolkit ports (WinFormsPort.cs), for binding an application's code. -->
+    <EmbeddedResource Include="Import/Ports/*.api.txt" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
@@ -68,6 +70,8 @@
     <ProjectReference Include="..\NativeForms.WinForms\NativeForms.WinForms.csproj" />
     <!-- The chart package: its Chart is catalogued beside the toolkit's controls, and imported charts compile against it. -->
     <ProjectReference Include="..\NativeForms.Charting\NativeForms.Charting.csproj" />
+    <!-- The ported controls: an application imported with the original's package is checked against the port (#755). -->
+    <ProjectReference Include="..\NativeForms.FastColoredTextBox\NativeForms.FastColoredTextBox.csproj" />
     <!-- Referenced as an assembly too: the import's compiler check runs the generators a converted project's
          build runs (resource accessors, form resources, bindable members, property grids), #577. -->
     <ProjectReference Include="..\NativeForms.Generators\NativeForms.Generators.csproj"

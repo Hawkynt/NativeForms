@@ -179,7 +179,13 @@ internal sealed class VisualBasicProject {
     if (File.Exists(settings))
       output[Path.Combine(myProject, "Settings.Designer.cs")] = SettingsDeclaration(rootNamespace);
 
-    var repaired = VbSemanticRepair.Repair(output, this.References(otherProjects), _report, _root, token);
+    var references = this.References(otherProjects);
+    // A control the toolkit ports binds against the original's public API, as in the C# import that follows (#755).
+    var declared = WinFormsThirdParty.Declared(output.Values.Concat(references.Sources), token);
+    var ports = WinFormsPort.All.Where(p => p.IsUsed(declared, output.Values.Concat(references.Sources))).Select(p => p.Api).ToList();
+    if (ports.Count > 0)
+      references = (references.Metadata, [.. references.Sources, .. ports]);
+    var repaired = VbSemanticRepair.Repair(output, references, _report, _root, token);
     foreach (var (path, map) in maps)
       _maps[path] = repaired.TryGetValue(path, out var text) && text != map.Text ? map.Through(text, out _) : map;
     _report.Revise(first, item => Locate(item, _maps.Values));

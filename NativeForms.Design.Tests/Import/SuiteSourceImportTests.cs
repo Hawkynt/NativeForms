@@ -195,7 +195,7 @@ internal sealed class SuiteSourceImportTests : ImportFixture {
     static string Parent(string type) => type[..type.LastIndexOf('.')];
   }
 
-  private static IEnumerable<string?> Suites() => WinFormsShippedMappingTests.Files().Select(Path.GetFileName);
+  private static IEnumerable<string?> Suites() => WinFormsShippedMappingTests.Files().Where(f => WinFormsMappingFile.Load(f).Suite.Port is null).Select(Path.GetFileName);
 
   [Test]
   public void Given_APackageUserWithATypeOfItsOwnInTheSuitesNamespace_When_Converted_Then_ThePackagesTypesAreStillMapped() {

@@ -30,6 +30,7 @@
         }
       }
     },
+    "port": { "enum": ["Hawkynt.NativeForms.FastColoredTextBox"], "description": "A package of the toolkit that ports the suite: its types keep their names and need no entries, and a converted project references it instead of the packages it drops." },
     "types": { "type": "array", "items": { "$ref": "#/$defs/type" } },
     "enums": { "type": "array", "items": { "$ref": "#/$defs/enum" } }
   },

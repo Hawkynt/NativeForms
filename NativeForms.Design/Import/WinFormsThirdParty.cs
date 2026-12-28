@@ -38,10 +38,12 @@ internal static class WinFormsThirdParty {
   /// </summary>
   internal static void ReportOwn(string project, WinFormsMapping mapping, IReadOnlySet<string> declared, MigrationReport report) {
     foreach (var suite in mapping.Suites) {
-      var own = mapping.Types.Select(t => t.Source).Concat(mapping.Enums.Select(e => e.Source)).Count(s => declared.Contains(s) && mapping.FindSuite(s) == suite);
+      var own = WinFormsPort.Find(suite.Port) is { } port
+        ? declared.Contains(port.Control) ? declared.Count(n => suite.Contains(n) && !suite.Namespaces.Contains(n)) : 0
+        : mapping.Types.Select(t => t.Source).Concat(mapping.Enums.Select(e => e.Source)).Count(s => declared.Contains(s) && mapping.FindSuite(s) == suite);
       if (own > 0)
         report.Add(new(project, 0, suite.Name, MigrationOutcome.Adjusted, string.Create(CultureInfo.InvariantCulture,
-          $"{Plural(own, "type")} the {suite.Name} mapping lists {(own == 1 ? "is" : "are")} declared in this project or one it references. They are converted from source; the mapping does not apply to them.")));
+          $"{Plural(own, "type")} {(suite.Port is null ? $"the {suite.Name} mapping lists" : $"of {suite.Name}")} {(own == 1 ? "is" : "are")} declared in this project or one it references. They are converted from source; the mapping does not apply to them.")));
     }
   }
 

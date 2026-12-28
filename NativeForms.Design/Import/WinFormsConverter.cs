@@ -13,6 +13,9 @@ public sealed record WinFormsConversionResult(IReadOnlyDictionary<string, string
   /// <summary>The third-party suites whose mapped types the converted files use (#473), so the project swaps their packages.</summary>
   public IReadOnlyList<WinFormsSuite> UsesSuites { get; init; } = [];
 
+  /// <summary>The ported controls the code, or that of a project it references, takes from a package.</summary>
+  internal IReadOnlyList<WinFormsPort> Ports { get; init; } = [];
+
   /// <summary>Whether a converted file uses a DataVisualization chart, so the project needs a reference to <see cref="WinFormsMapping.ChartingPackage"/>.</summary>
   public bool UsesCharting { get; init; }
 }
@@ -61,6 +64,12 @@ public static class WinFormsConverter {
     // A suite imported as source keeps its own types, here and in the projects that reference it (#1018).
     var declared = WinFormsThirdParty.Declared(sources.Where(s => s.Key.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).Select(s => s.Value).Concat(referenced), cancellationToken);
     WinFormsThirdParty.ReportOwn(project, mapping, declared, report);
+    // A suite the toolkit ports: its public API stands in for the package, so the code binds like that of a referenced project (#755).
+    var ports = WinFormsPort.Used(mapping, declared, [.. sources.Values, .. referenced]);
+    if (ports.Count > 0) {
+      referenced = [.. referenced, .. ports.Select(p => p.Api)];
+      declared.UnionWith(WinFormsThirdParty.Declared(ports.Select(p => p.Api), cancellationToken));
+    }
     mapping = mapping.Without(declared);
     WinFormsThirdParty.Report(sources, mapping, declared, report);
     var files = new Dictionary<string, string>(sources, ProjectImporter.Paths);
@@ -172,7 +181,7 @@ public static class WinFormsConverter {
 
     var unparsed = sources.Where(s => CSharpSyntaxTree.ParseText(s.Value, cancellationToken: cancellationToken).GetDiagnostics(cancellationToken).Any(d => d.Severity == DiagnosticSeverity.Error))
       .Select(s => s.Key).ToHashSet(ProjectImporter.Paths);
-    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted, drawing, implicitUsings, generated);
+    ImportDiagnostics.Check(files, Platform.Value, report, cancellationToken, unparsed, referencedConverted, drawing, implicitUsings, generated, [.. ports.Select(p => p.Reference)]);
     // A method kept whole: what the conversion did inside it no longer happens.
     foreach (var (file, methods) in drawingItems)
       foreach (var (method, items) in methods)
@@ -180,7 +189,7 @@ public static class WinFormsConverter {
           report.Remove(items);
     // Converted drawing needs the package only where it is compiled, not where it ended up kept under #if.
     usesCompat |= files.Values.Any(UsesDrawingShim);
-    return new(files, forms, report) { UsesCompat = usesCompat, UsesSuites = suites, UsesCharting = charting };
+    return new(files, forms, report) { UsesCompat = usesCompat, UsesSuites = suites, UsesCharting = charting, Ports = ports };
 
     static SyntaxTree Declaration(string type) {
       var name = type.Replace("global::", "", StringComparison.Ordinal);

@@ -6,7 +6,7 @@ say, for each vendor type, which NativeForms type it becomes and what happens to
 events and methods. They use the same vocabulary and the same template engine as the built-in table, which
 round-trips through this format (`WinFormsMappingFileTests`).
 
-The designer ships files for ScintillaNET, FastColoredTextBox, DockPanel Suite, Krypton (both namespaces),
+The designer ships files for ScintillaNET, DockPanel Suite, Krypton (both namespaces),
 ObjectListView, MetroFramework and the FarsiLibrary tab strip. [Third-party suites](winforms-import-third-party.md) lists what each covers.
 The shipped files were written from each library's public API names only. No library code was copied.
 
@@ -76,6 +76,7 @@ without a `target` needs a `fallback` and a `note`.
     "remove": ["Vendor.Controls"],     // PackageReference or Reference names a converted project drops
     "add": [{ "id": "Vendor.Shim", "version": "1.0.0" }]
   },
+  // "port": "Hawkynt.NativeForms.FastColoredTextBox",   // a package of the toolkit that ports the suite, see below
   "types": [
     {
       "source": "Vendor.Grid",                   // the vendor's full type name
@@ -109,6 +110,11 @@ without a `target` needs a `fallback` and a `note`.
   ]
 }
 ```
+
+A suite the toolkit ports has `port` instead of `types` and `enums`: the port has the suite's own namespaces and
+types, so the application's code keeps them. The import binds the code against the original's public API, which ships
+with the designer, checks the result against the port, reports each member the port lacks, and swaps the packages. The
+ports are `Hawkynt.NativeForms.FastColoredTextBox`.
 
 ### Types
 

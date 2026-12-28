@@ -272,6 +272,12 @@ public sealed record WinFormsSuite(string Name, int Version, IReadOnlyList<strin
   /// <summary>Packages a converted project needs once it uses one of the suite's mapped types.</summary>
   public IReadOnlyList<WinFormsPackage> AddPackages { get; init; } = [];
 
+  /// <summary>
+  /// The package of the toolkit that ports the suite (#755), or <see langword="null"/>: its types keep their names and need
+  /// no entries, the converted project references the port instead of <see cref="RemovePackages"/>.
+  /// </summary>
+  public string? Port { get; init; }
+
   /// <summary>The mapping file it comes from.</summary>
   public string? Origin { get; init; }
 

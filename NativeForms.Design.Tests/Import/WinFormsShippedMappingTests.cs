@@ -28,7 +28,7 @@ internal sealed class WinFormsShippedMappingTests {
 
     Assert.Multiple(() => {
       Assert.That(problems, Is.Empty, string.Join(Environment.NewLine, problems));
-      Assert.That(file.Types, Is.Not.Empty);
+      Assert.That(file.Types.Count > 0, Is.EqualTo(file.Suite.Port is null), "a ported suite keeps its types, any other lists them");
       Assert.That(file.Suite.Namespaces, Is.Not.Empty);
       Assert.That(file.Types.Select(t => t.Source).Concat(file.Enums.Select(e => e.Source)), Has.All.Matches<string>(s => file.Suite.Contains(s)),
         "every type lies in the suite's namespaces");

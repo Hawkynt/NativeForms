@@ -43,10 +43,11 @@ internal static class ImportDiagnostics {
   /// <param name="report">Receives what the compiler finds.</param>
   /// <param name="token">Cancels the check.</param>
   /// <param name="drawing">By file, the methods whose GDI+ drawing is kept as the original code.</param>
+  /// <param name="ports">The ported controls the project uses.</param>
   internal static void Check(Dictionary<string, string> files, MetadataReference[] platform, MigrationReport report, CancellationToken token,
       IReadOnlySet<string>? unparsedBefore = null, IReadOnlyCollection<string>? referenced = null, IReadOnlyDictionary<string, List<string>>? drawing = null, bool implicitUsings = false,
-      GeneratorInputs? generated = null) {
-    MetadataReference[] references = [.. platform, Toolkit, Compat, ChartingReference];
+      GeneratorInputs? generated = null, IReadOnlyList<MetadataReference>? ports = null) {
+    MetadataReference[] references = [.. platform, Toolkit, Compat, ChartingReference, .. ports ?? []];
     // The converted projects this one references, so their types are not taken for missing ones.
     if (referenced is { Count: > 0 })
       references = [.. references, CSharpCompilation.Create(WinFormsConverter.ReferencedProjects,
@@ -188,7 +189,7 @@ internal static class ImportDiagnostics {
 
   private static bool NativeMemberFailure(SemanticModel model, SyntaxNode node, string id) {
     if (id == "CS0103" && node.Parent is AssignmentExpressionSyntax add && add.IsKind(SyntaxKind.AddAssignmentExpression)
-        && model.GetSymbolInfo(add.Left).Symbol is IEventSymbol { ContainingAssembly.Name: Package or CompatPackage or "Hawkynt.NativeForms.Charting" })
+        && model.GetSymbolInfo(add.Left).Symbol is IEventSymbol { ContainingAssembly.Name: { } declaring } && IsPackage(declaring))
       return true;
     // A bare name (`RecreateHandle()`, `TopLevel = false`) a WinForms base had and the toolkit base does not (#770). A
     // name that may be a type or a namespace (`NoteStore.Add`) may come from a reference only the real build resolves.
@@ -203,9 +204,11 @@ internal static class ImportDiagnostics {
         return true;
     return false;
 
+    static bool IsPackage(string? assembly) => assembly is Package or CompatPackage or WinFormsMapping.ChartingPackage || WinFormsPort.Find(assembly) is not null;
+
     static bool InheritsFromPackage(INamedTypeSymbol? type) {
       for (; type is not null; type = type.BaseType)
-        if (type.ContainingAssembly?.Name is Package or CompatPackage or "Hawkynt.NativeForms.Charting")
+        if (IsPackage(type.ContainingAssembly?.Name))
           return true;
       return false;
     }
