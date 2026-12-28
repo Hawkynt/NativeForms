@@ -565,6 +565,11 @@ strategy (may differ per platform; note exceptions inline).
       runtime corpus `NoPasteBox.cs`.
 - [x] `NativeWindow` (#1030, `NativeWindowTests`): watches the messages of a control's handle before its `WndProc`, the
       last window assigned first, on every backend the set of [backends.md](backends.md); it creates no window.
+- [x] What custom controls inherit from WinForms' `Component` and drop-downs (#1030, `ComponentMembersTests`,
+      `ToolStripDropDownLookTests`, `SuiteCompatTests`): `Events` (an `EventHandlerList` made on first use, no `Control`
+      field) and `DesignMode`, `Invalidate(bool)`, the `(IContainer)` constructors, WinForms' `MouseEventArgs` order; a
+      drop-down's renderer, colours, font, size, name and enabled state, `IToolStrip.Renderer` and `RenderMode`; in the
+      compatibility package `Control.DropDownParent`, `DragEventArgs.DataObject` and `Graphics.DrawImage(image, points)`.
 - [x] `Control` base (Bounds/Location/Size/Left/Top/Width/Height, Visible, Enabled, Text, Parent,
       Controls, Click/TextChanged, realize/peer lifecycle)
 - [x] `ControlCollection`
