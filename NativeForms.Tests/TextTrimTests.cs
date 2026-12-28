@@ -166,8 +166,13 @@ internal sealed class TextTrimTests {
       names[i] = $"a rather long file name number {i} that does not fit its column.txt";
 
     const int Width = 20 * 7; // twenty chars of the headless metrics — every name overflows
-    foreach (var name in names)
-      TextTrim.ToWidth(g, name, TestFont, Width);
+
+    // Twice, because the memo is shared by the whole process and starts over at its cap: when the
+    // labels of earlier tests nearly fill it, it empties halfway through the first pass and forgets
+    // the names before that point. The second pass finds room for all of them.
+    for (var pass = 0; pass < 2; ++pass)
+      foreach (var name in names)
+        TextTrim.ToWidth(g, name, TestFont, Width);
 
     var allocated = AllocationMeter.Measure(() => {
       foreach (var name in names)
