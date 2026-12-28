@@ -903,6 +903,8 @@ public sealed partial class CocoaBackend : IPlatformBackend {
     CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("activateIgnoringOtherApps:"), true);
     mainWindow?.Show();
 
+    // The loop before this one may have ended by a quit (a login window's); it must not end this one's dialogs.
+    _quitting = false;
     _running = true;
     var nextEvent = CocoaRuntime.sel_registerName("nextEventMatchingMask:untilDate:inMode:dequeue:");
     var sendEvent = CocoaRuntime.sel_registerName("sendEvent:");
@@ -1048,7 +1050,7 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   /// Separate from <see cref="_running"/> on purpose. That flag says the loop is turning, and it is
   /// false both before <see cref="Run"/> starts and after it ends — so a modal dialog reading it
   /// would close itself instantly when one is shown from an application that never called
-  /// <see cref="Run"/> at all. This one only ever goes true, and only because somebody said so.
+  /// <see cref="Run"/> at all. This one only goes true because somebody said so, until the next loop starts.
   /// </remarks>
   private volatile bool _quitting;
 
