@@ -53,7 +53,7 @@ internal sealed class AutoScrollTests {
       Assert.That(panel.AutoScrollPosition, Is.EqualTo(new Point(0, -200)));
       Assert.That(panel.VerticalScroll.Value, Is.EqualTo(200));
       Assert.That(PeerOf(tall).Bottom, Is.EqualTo(100), "the bottom edge reaches the viewport's");
-      Assert.That(tall.Bounds, Is.EqualTo(new Rectangle(10, 0, 50, 300)), "the logical bounds stay");
+      Assert.That(tall.Bounds, Is.EqualTo(new Rectangle(10, -200, 50, 300)), "the child has moved, untrimmed");
     });
   }
 

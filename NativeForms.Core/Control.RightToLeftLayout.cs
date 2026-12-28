@@ -107,7 +107,9 @@ public abstract partial class Control {
     if (this.MirrorsOwnSurface)
       return new Rectangle(this.Width - bounds.Right, bounds.Y, bounds.Width, bounds.Height);
 
+    // A scrolled container reflects across the client area, not across content that has moved.
     var display = this.DisplayRectangle;
-    return new Rectangle(display.Left + display.Right - bounds.Right, bounds.Y, bounds.Width, bounds.Height);
+    var scrolled = this.Scroller?.Offset.X ?? 0;
+    return new Rectangle(display.Left + display.Right + (2 * scrolled) - bounds.Right, bounds.Y, bounds.Width, bounds.Height);
   }
 }

@@ -297,6 +297,12 @@ public interface IWindowPeer : IContainerPeer {
   void SetBackgroundImage(IImage? image, ImageLayout layout) { }
 
   /// <summary>
+  /// The client-area rectangle the background image is laid out over: the content of a form that scrolls, whose
+  /// corner is negative once it has. An empty one, the initial state, is the client area itself, whatever its size.
+  /// </summary>
+  void SetBackgroundImageArea(Rectangle area) { }
+
+  /// <summary>
   /// Raised before the window commits to closing — from <c>WM_CLOSE</c> on Win32, the
   /// <c>delete-event</c> signal on GTK, or a <see cref="Close"/> call. Setting
   /// <see cref="System.ComponentModel.CancelEventArgs.Cancel"/> vetoes the close and the window

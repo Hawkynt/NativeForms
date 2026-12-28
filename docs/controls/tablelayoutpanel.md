@@ -101,8 +101,8 @@ auto-sized tracks). Tracks beyond the styled ones share the remaining space equa
 - **Cell borders.** `Single` paints a themed grid line around every cell, offsets every track by one
   pixel per line, and shifts the grid along with the content when the inherited `AutoScroll`
   scrolls.
-- Layout runs in logical space, so an overflowing grid paints themed scrollbars with `AutoScroll`
-  and scrolls by moving the child peers.
+- An overflowing grid paints themed scrollbars with `AutoScroll` and scrolls by moving its children;
+  the tracks are kept in content coordinates, so a scroll measures nothing again.
 - Re-layout triggers: panel resize, `Controls.Add`/`Remove`, a child's `Bounds` or `Margin` change,
   `ColumnCount`/`RowCount`, `CellBorderStyle`, style edits and cell/span assignments. The pass is a
   single deterministic sweep over reused buffers — no per-layout allocation once warm.

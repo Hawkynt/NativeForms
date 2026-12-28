@@ -30,7 +30,7 @@ Realization walks the **whole tree** depth-first: any control can parent childre
 - `Controls.Add` on a realized container realizes the added control **and its subtree** immediately.
 - `Controls.Remove`/`Clear` dispose the removed control's peer tree, children first. Its managed state (text, bounds, children) survives, so the control is back to its unrealized shape and re-realizes from the buffer when re-added.
 - `HandleCreated` marks the end of a control's realization (after its children's), `HandleDestroyed` the start of its teardown (while `Handle` is still valid). Both fire again when a control re-creates its peer — e.g. a `Button` whose `FlatStyle` moves it off the native widget.
-- A child's peer rectangle is the container's mapping of its logical `Bounds` (identity by default; an auto-scrolling `Panel` or `Form` shifts it by the scroll offset), so scrolling moves native widgets without touching anyone's `Bounds`.
+- A child's peer rectangle is the container's mapping of its logical `Bounds` (identity by default; an auto-scrolling `Panel` or `Form` trims it to its viewport, so a native widget never covers a scroll bar).
 
 ## API
 

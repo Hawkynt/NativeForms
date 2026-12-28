@@ -441,6 +441,7 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
 
   private IImage? _backgroundImage;
   private ImageLayout _backgroundLayout;
+  private Rectangle _backgroundArea;
   private bool _backgroundDrawConnected;
   private GtkGraphics? _backgroundGraphics;
 
@@ -462,6 +463,16 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
     }
 
     NativeMethods.gtk_widget_queue_draw(_layout);
+  }
+
+  /// <inheritdoc />
+  public void SetBackgroundImageArea(Rectangle area) {
+    if (_backgroundArea == area)
+      return;
+
+    _backgroundArea = area;
+    if (_backgroundImage is not null)
+      NativeMethods.gtk_widget_queue_draw(_layout);
   }
 
   /// <inheritdoc />
@@ -497,7 +508,7 @@ internal sealed class GtkWindowPeer : GtkControlPeer, IWindowPeer {
       var clip = NativeMethods.gdk_cairo_get_clip_rectangle(cr, out var area) != 0 ? new Rectangle(area.X, area.Y, area.Width, area.Height) : bounds;
       var graphics = peer._backgroundGraphics ??= new GtkGraphics(cr);
       graphics.Bind(cr);
-      BackgroundImageRenderer.Paint(graphics, image, peer._backgroundLayout, bounds, clip);
+      BackgroundImageRenderer.Paint(graphics, image, peer._backgroundLayout, peer._backgroundArea.IsEmpty ? bounds : peer._backgroundArea, clip);
       return 0;
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);

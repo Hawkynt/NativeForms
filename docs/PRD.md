@@ -992,7 +992,7 @@ strategy (may differ per platform; note exceptions inline).
         indexer; `ControlCollection.IsReadOnly`/`CopyTo(Array, int)`; the import maps `System.Windows.Forms.Layout`
         to the NativeForms namespace (`LayoutEngineTests`, `WinFormsLayoutEngineTests`)
 - [x] `Panel.AutoScroll` — themed scrollbars (shared `ScrollBarRenderer`), wheel + thumb drag,
-      children scrolled via the logical→peer bounds mapping seam (`AutoScrollPosition`). Hiding
+      children scrolled by moving their `Bounds` (`AutoScrollPosition`, #549). Hiding
       overflow releases the scrollbars and clamps the offset and child peer bounds (#356)
 - [x] Windows Forms `ScrollableControl` members (#439) on `Panel` — and so `UserControl`, `FlowLayoutPanel`,
       `TableLayoutPanel`, `TabPage` and a `SplitContainer`'s panels — and on `Form`: `AutoScrollMargin`,
@@ -1003,8 +1003,10 @@ strategy (may differ per platform; note exceptions inline).
       `DockPadding`, and `Control.AutoScrollOffset`. Extent, bars and scroll-into-view follow WinForms'
       `ApplyScrollbarChanges`/`ScrollToControl` (MIT, converted into one `ScrollState` engine, made lazily);
       focus moving onto a control scrolls every auto-scrolling container around it. A form's bars are an
-      `HScrollBar`/`VScrollBar` it owns outside `Controls` (platform widgets where offered). Children keep their
-      logical `Bounds` (`AutoScrollTests`, `PanelScrollTests`, `AllocationBudgetTests`)
+      `HScrollBar`/`VScrollBar` it owns outside `Controls` (platform widgets where offered) (`AutoScrollTests`, `PanelScrollTests`, `AllocationBudgetTests`)
+  - [x] Children move with the content as in Windows Forms (#549): `Location` and `LocationChanged`, the corner of
+        `DisplayRectangle` and a `BackgroundImage` follow `AutoScrollPosition`; docked, anchored, flowed, gridded,
+        mirrored and scaled children keep their place in the content (`ScrolledChildrenTests`)
 
 ### 7.3 Buttons & simple inputs
 - [x] Button, CheckBox and RadioButton mnemonic parsing, literal mode, painted captions and

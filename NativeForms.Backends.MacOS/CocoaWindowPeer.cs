@@ -512,6 +512,7 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
 
   private IImage? _backgroundImage;
   private ImageLayout _backgroundLayout;
+  private Rectangle _backgroundArea;
 
   /// <inheritdoc/>
   /// <remarks>
@@ -534,6 +535,17 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
     CocoaRuntime.SendVoid(content, CocoaRuntime.sel_registerName("setNeedsDisplay:"), true);
   }
 
+  /// <inheritdoc/>
+  public void SetBackgroundImageArea(Rectangle area) {
+    if (_backgroundArea == area)
+      return;
+
+    _backgroundArea = area;
+    var content = _window == 0 || _backgroundImage is null ? 0 : CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("contentView"));
+    if (content != 0)
+      CocoaRuntime.SendVoid(content, CocoaRuntime.sel_registerName("setNeedsDisplay:"), true);
+  }
+
   /// <summary>Paints the background image of the window whose content view is <paramref name="view"/>; <see langword="false"/> when it has none.</summary>
   internal static bool DrawBackground(nint view, nint context) {
     if (!_backgrounds.TryGetValue(view, out var window) || window._backgroundImage is not { } image)
@@ -542,7 +554,7 @@ internal sealed class CocoaWindowPeer : IWindowPeer, ICocoaWindowDelegateTarget 
     var frame = CocoaRuntime.SendRect(view, CocoaRuntime.sel_registerName("bounds"));
     var bounds = new Rectangle(0, 0, (int)Math.Ceiling(frame.Width), (int)Math.Ceiling(frame.Height));
     using var graphics = new CocoaGraphics(context);
-    BackgroundImageRenderer.Paint(graphics, image, window._backgroundLayout, bounds, bounds);
+    BackgroundImageRenderer.Paint(graphics, image, window._backgroundLayout, window._backgroundArea.IsEmpty ? bounds : window._backgroundArea, bounds);
     return true;
   }
 

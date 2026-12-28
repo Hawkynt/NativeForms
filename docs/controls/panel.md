@@ -28,7 +28,7 @@ form.Controls.Add(panel);
 | `AutoSizeMode` | `AutoSizeMode` | `GrowOnly` | `GrowOnly` grows to fit and never shrinks; `GrowAndShrink` fits exactly (an empty panel shrinks to its padding) |
 | `AutoScrollPosition` | `Point` | `(0, 0)` | The scroll offset, negated exactly like its Windows Forms namesake: a panel scrolled 10 px down reports `(0, -10)`. Assigning accepts either sign and scrolls to the absolute offset, clamped to the content extent. |
 | `BorderStyle` | `BorderStyle` | `BorderStyle.None` | The border drawn around the panel; changing it invalidates the control. |
-| `DisplayRectangle` | `Rectangle` | — | The padded client area less the band of each visible bar (read-only). It stays at the unscrolled origin; see the notes. |
+| `DisplayRectangle` | `Rectangle` | — | The padded client area less the band of each visible bar (read-only). Its corner moves with `AutoScrollPosition`, as in Windows Forms. |
 | `DockPadding` | `DockPaddingEdges` | — | The `Padding` edge by edge (`All`, `Left`, `Top`, `Right`, `Bottom`), the older Windows Forms spelling: `panel.DockPadding.All = 4`. |
 | `HorizontalScroll` / `VerticalScroll` | `HScrollProperties` / `VScrollProperties` | — | One bar each: `Visible`, `Enabled`, `Minimum`, `Maximum`, `Value`, `SmallChange`, `LargeChange`. While `AutoScroll` is on the panel owns the bar: `Maximum` is the content size − 1, `LargeChange` the viewport, `SmallChange` 5, and assignments to `Visible`/`Minimum`/`Maximum`/`Enabled` are ignored; `Value` scrolls. With `AutoScroll` off, making a bar `Visible` shows one whose `Maximum` is the content size the application manages. |
 
@@ -77,8 +77,11 @@ they do on `TabPage`, `UserControl`, `FlowLayoutPanel` and `TableLayoutPanel`, w
 - Moving focus onto a control scrolls every auto-scrolling container around it, innermost first, so
   the control is in view — Tab, a click or `Focus()` alike, as in Windows Forms. Override
   `ScrollToControl` to return `AutoScrollPosition` where that jump is unwanted.
-- Scrolling physically moves the child *peers*; each child's logical `Bounds` stays untouched.
-  Disabling `AutoScroll` resets the offset and restores the peer positions.
+- Scrolling moves the children, as in Windows Forms: a child at y = 300 reads y = 100 after scrolling
+  200 px, raises `LocationChanged` and keeps its size (only its peer is trimmed, so a native widget never
+  covers a bar). To place a control at a position of the content, add `AutoScrollPosition` to it.
+  Disabling `AutoScroll` resets the offset and puts the children back.
+- A `BackgroundImage` lies under the whole content and scrolls with it.
 - The scroll state lives in one part made on the first scroll member the panel is given, so a panel
   that never scrolls carries a single null reference for all of it.
 - Painted with the platform `ITheme` (`ControlBackground`, `Border`, scrollbar colors), so the panel matches the host desktop; testable headlessly through the test backend's recording canvas.
@@ -87,10 +90,5 @@ they do on `TabPage`, `UserControl`, `FlowLayoutPanel` and `TableLayoutPanel`, w
 
 ## Differences from System.Windows.Forms.Panel
 
-- A child's `Location` stays where it was laid out while the panel scrolls: Windows Forms moves the
-  children (a child at y = 300 reads y = 100 after scrolling 200 px), NativeForms moves only their
-  peers. Code that adds `AutoScrollPosition` to a location before placing a child places it that much
-  too far; place it at its content position instead. For the same reason `DisplayRectangle` keeps its
-  unscrolled origin rather than following `AutoScrollPosition`.
 - `Scroll` is also raised for the wheel and when focus brings a child into view; Windows Forms raises
   it only for the bars' own messages.

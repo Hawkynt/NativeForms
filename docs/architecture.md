@@ -52,7 +52,7 @@ The tree stays live afterwards: `Controls.Add` on a realized container realizes 
 
 ### The bounds-mapping seam
 
-A child's logical `Bounds` is not always the rectangle its peer occupies. The container maps one to the other (identity by default); `Panel.AutoScroll` shifts the mapping by its scroll offset, so native children physically move while every child's logical `Bounds` stays put. The same seam lets a container veto a child's effective peer visibility (a collapsed expander) without clobbering the child's own `Visible`.
+A child's logical `Bounds` is not always the rectangle its peer occupies. The container maps one to the other (identity by default); `Panel.AutoScroll` trims the mapping to its viewport, so a native child never covers a scroll bar while its own `Bounds` keep their size; scrolling itself moves the children's `Bounds`, as in Windows Forms. The same seam lets a container veto a child's effective peer visibility (a collapsed expander) without clobbering the child's own `Visible`.
 
 ## The message loop
 
