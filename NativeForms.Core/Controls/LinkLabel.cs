@@ -312,10 +312,11 @@ public partial class LinkLabel : Label {
   /// <summary>
   /// The widget reported an activation. Raises the same pair the painted mouse path does — the generic
   /// <see cref="Control.Click"/> and then <see cref="LinkClicked"/> for the one link — because no
-  /// platform tells a clicked link from one opened with Enter.
+  /// platform tells a clicked link from one opened with Enter. As in Windows Forms, a click validation refused
+  /// the focus raises no Click and still follows the link.
   /// </summary>
   private void OnNativeLinkActivated(object? sender, EventArgs e) {
-    this.OnClick(EventArgs.Empty);
+    this.OnUserClick();
     if (this.Parts.Links is [var link])
       this.OnLinkClicked(new(link));
   }
@@ -751,7 +752,8 @@ public partial class LinkLabel : Label {
       this.Invalidate();
     }
 
-    // Windows Forms raises the generic Click first, then LinkClicked for a link pressed and released.
+    // Windows Forms raises the generic Click first, then LinkClicked for a link pressed and released; validation
+    // that refused the press the focus drops only the former.
     base.OnMouseUp(e);
     if (active is { Enabled: true } && ReferenceEquals(this.LinkAt(e.Location), active))
       this.OnLinkClicked(new(active, e.Button));

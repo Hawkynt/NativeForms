@@ -238,6 +238,9 @@ public partial class Form {
     return true;
   }
 
+  /// <summary>Whether validation refused the focus to the press now held on <paramref name="control"/>.</summary>
+  internal bool RefusedPressOn(Control control) => ReferenceEquals(_cancelledClick, control);
+
   /// <summary>
   /// Whether a click the user is completing on <paramref name="control"/> started with a press that
   /// validation refused the focus to; the record is cleared, so only that one click is dropped.

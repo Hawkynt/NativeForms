@@ -144,11 +144,16 @@ public abstract partial class OwnerDrawnControl {
   private protected virtual ContextMenuStrip? ContextMenuAt(System.Drawing.Point location) => this.ContextMenuStrip;
 
   /// <summary>The release, in the Windows Forms order: the control's own handling (which raises Click), then
-  /// MouseClick for a press that began here, then MouseUp.</summary>
+  /// MouseClick for a press that began here, then MouseUp. A press validation refused the focus is no click.</summary>
   private void DefaultMouseUp(MouseEventArgs e, bool pressed) {
+    var form = pressed ? this.FindForm() : null;
+    var refused = form?.RefusedPressOn(this) ?? false;
     this.OnMouseUp(e);
+    if (refused)
+      form!.ConsumeCancelledClick(this);
+
     if (pressed)
-      this.RaiseMouseClick(e);
+      this.RaiseMouseClick(e, refused);
 
     this.RaiseMouseUp(e);
   }

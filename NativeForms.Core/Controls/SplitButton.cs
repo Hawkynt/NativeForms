@@ -50,7 +50,7 @@ public class SplitButton : DropDownButtonBase {
 
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
-    if (this.Enabled && e.Button == MouseButtons.Left && this.MainZone.Contains(e.Location))
+    if (this.Enabled && e.Button == MouseButtons.Left && this.MainZone.Contains(e.Location) && !this.SuppressesUserClick())
       this.PerformMainClick();
   }
 

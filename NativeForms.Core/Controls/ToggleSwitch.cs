@@ -67,7 +67,7 @@ public class ToggleSwitch : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
     if (e.Button == MouseButtons.Left && HitTest.ClientContains(this, e.Location))
-      this.OnClick(EventArgs.Empty);
+      this.OnUserClick();
   }
 
   /// <summary>Space toggles on the key <em>release</em>, like the Windows Forms button base — a
