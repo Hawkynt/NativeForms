@@ -5,7 +5,7 @@
     <RootNamespace>Hawkynt.NativeForms.Charting</RootNamespace>
     <PackageId>Hawkynt.NativeForms.Charting</PackageId>
     <Version>1.0.0</Version>
-    <Description>Charts for NativeForms: an owner-drawn Chart control with line, spline, step, area, stacked, bar, column, pie, donut, scatter, bubble, candlestick and OHLC series, axes, legends, titles, hit testing, tooltips and selection, drawn through the toolkit's graphics in the platform's theme. A separate package, so the core stays small.</Description>
+    <Description>Charts for NativeForms: an owner-drawn Chart control with line, spline, step, area, stacked, bar, column, pie, donut, scatter, bubble, candlestick, OHLC, radar, bullet, dumbbell and further series, axes, legends, titles, hit testing, tooltips and selection, drawn through the toolkit's graphics in the platform's theme. A separate package, so the core stays small.</Description>
     <PackageTags>ui;winforms;gui;cross-platform;native;chart;charting;plot;aot;trimming</PackageTags>
 
     <!-- Ships a .snupkg to nuget.org's symbol server, which needs a real portable PDB; this

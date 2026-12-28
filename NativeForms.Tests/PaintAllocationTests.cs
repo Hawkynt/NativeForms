@@ -1271,4 +1271,14 @@ internal sealed class PaintAllocationTests {
 
     Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
   }
+
+  [TestCaseSource(typeof(Charting.ChartTypeTests), nameof(Charting.ChartTypeTests.Sampled))]
+  public void Chart_type_steady_state_repaint_allocates_nothing(Hawkynt.NativeForms.Charting.ChartType type) {
+    // The gallery's sample of every further chart type, value labels on: its shapes are laid out once and replayed.
+    var chart = Demo.ChartSamples.Create(type);
+    chart.Bounds = new(0, 0, 480, 320);
+    chart.ShowDataLabels = true;
+
+    Assert.That(MeasureSteadyStatePaint(chart), Is.Zero);
+  }
 }

@@ -264,6 +264,14 @@ public class ChartSeries : ChartNamedElement {
     }
   }
 
+  /// <summary>What only some chart types know: the hole of a donut, the layout of a treemap.</summary>
+  public ChartSeriesOptions Options => _options ??= new() { Parent = this };
+
+  /// <summary>The options without creating them.</summary>
+  internal ChartSeriesOptions OptionsOrDefault => _options ?? ChartSeriesOptions.Default;
+
+  private ChartSeriesOptions? _options;
+
   /// <summary>Adds a point at <paramref name="x"/> with the value <paramref name="y"/>.</summary>
   public void AddPoint(double x, double y, string? label = null) => this.Points.Add(new ChartPoint(x, y, label));
 

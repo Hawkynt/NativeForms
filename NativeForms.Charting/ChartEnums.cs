@@ -61,6 +61,87 @@ public enum ChartType {
 
   /// <summary>Financial bars from high, low, open and close (<c>YValues[0..3]</c>) with open and close ticks.</summary>
   OHLC,
+
+  /// <summary>Horizontal bars stacked away from a centre line: negative values to the left, positive ones to the right, on a symmetric axis (survey answers).</summary>
+  DivergingStackedBar,
+
+  /// <summary>A dot at each value on a thin stem from zero.</summary>
+  Lollipop,
+
+  /// <summary>A dot per value on a horizontal guide line per category.</summary>
+  DotPlot,
+
+  /// <summary>The dots of two or more series on one row per category, joined by a line: the gap is the message.</summary>
+  Dumbbell,
+
+  /// <summary>A bar for a value over bands of ranges, with a mark at its target (<c>YValues</c>: value, target, then the end of each range).</summary>
+  Bullet,
+
+  /// <summary>Each series a polygon over spokes, one spoke per category.</summary>
+  Radar,
+
+  /// <summary>Slices of equal angle whose radius follows the value.</summary>
+  PolarArea,
+
+  /// <summary>Slices of equal angle whose area follows the value (Florence Nightingale's rose).</summary>
+  Nightingale,
+
+  /// <summary>A capped line from a low to a high value per point, with a dot at an optional middle (<c>YValues</c>: low, high, middle).</summary>
+  RangePlot,
+
+  /// <summary>A small line chart per series in a grid, all on the same scales.</summary>
+  SmallMultiples,
+
+  /// <summary>Smooth bands stacked around a middle line, the width of a band its value: how a whole and its parts move over time.</summary>
+  StreamGraph,
+
+  /// <summary>A bare line per series without axes, a dot at its end, for a table cell or a line of text.</summary>
+  Sparkline,
+
+  /// <summary>The band between a low and a high value per point, with a line at an optional middle (<c>YValues</c>: low, high, middle).</summary>
+  RangeArea,
+
+  /// <summary>A smooth band per series at its rank over time, rank 1 on top; an optional second value sets the band's width.</summary>
+  BumpArea,
+
+  /// <summary>A stripe across the plot at each X value, the stronger the higher the value.</summary>
+  Barcode,
+
+  /// <summary>A donut bent into a half circle, from left to right.</summary>
+  SemiCircleDonut,
+
+  /// <summary>A ring per series, one inside the other, a point's colour the same in every ring.</summary>
+  NestedDonut,
+
+  /// <summary>Rectangles as large as their values, nested by the parents of <see cref="ChartNode"/>s.</summary>
+  Treemap,
+
+  /// <summary>Circles as large as their values, packed inside the circle of their parent.</summary>
+  CircularTreemap,
+
+  /// <summary>Straight-edged cells as large as their values inside a round outline, nested by parents.</summary>
+  ConvexTreemap,
+
+  /// <summary>A hierarchy as rings, the top level inside, each node over the angle of its children.</summary>
+  Sunburst,
+
+  /// <summary>A hundred squares shared out by percent.</summary>
+  Waffle,
+
+  /// <summary>A hierarchy as rows of rectangles, the top level first, each node as wide as its children.</summary>
+  Icicle,
+
+  /// <summary>Columns, one per series, as wide as their totals and divided by the shares of their points.</summary>
+  Mosaic,
+
+  /// <summary>A <see cref="Mosaic"/>, by its other name.</summary>
+  Marimekko,
+
+  /// <summary>Seats in a half circle of rows, each party a wedge from left to right.</summary>
+  Parliament,
+
+  /// <summary>A dot for every unit (or every ten, hundred …) of the values.</summary>
+  Unit,
 }
 
 /// <summary>The shape drawn at a data point.</summary>
