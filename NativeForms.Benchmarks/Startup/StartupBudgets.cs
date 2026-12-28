@@ -75,8 +75,9 @@ internal sealed class StartupBudgets {
   /// <param name="os">The operating system measured on.</param>
   /// <param name="key">The scenario and build, such as <c>demo/aot</c>.</param>
   /// <param name="measured">Metric to measured value.</param>
+  /// <param name="slowness">How much slower than the budgets' machine this one ran (<see cref="Slowness"/>); it widens the timing's limit only.</param>
   /// <returns>One verdict per metric that was measured or budgeted, in <see cref="Metrics"/> order.</returns>
-  public IReadOnlyList<BudgetVerdict> Check(StartupProfile profile, string os, string key, IReadOnlyDictionary<string, double> measured) {
+  public IReadOnlyList<BudgetVerdict> Check(StartupProfile profile, string os, string key, IReadOnlyDictionary<string, double> measured, double slowness = 1) {
     var budgets = profile.For(os, key);
     var verdicts = new List<BudgetVerdict>();
     foreach (var metric in Metrics) {
@@ -88,11 +89,26 @@ internal sealed class StartupBudgets {
       verdicts.Add(new(profile.Name, os, key, metric,
           hasValue ? value : null,
           hasBudget ? budget : null,
-          hasBudget ? budget * (1 + this.ToleranceOf(metric)) : null));
+          hasBudget ? budget * (1 + this.ToleranceOf(metric)) * (metric == "startup_ms" ? slowness : 1) : null));
     }
 
     return verdicts;
   }
+
+  /// <summary>The scenario that times fixed work without the toolkit; its budget is what that work takes on the budgets' machine.</summary>
+  public const string Reference = "reference";
+
+  /// <summary>The most a slow machine widens a timing's limit: past it the run says nothing about the toolkit.</summary>
+  public const double MaximumSlowness = 2;
+
+  /// <summary>
+  /// How much slower than the budgets' machine this one ran the reference work: 1 for a machine as fast or faster (the
+  /// limit never tightens) and without a reference budget, at most <see cref="MaximumSlowness"/>.
+  /// </summary>
+  public static double Slowness(StartupProfile profile, string os, string build, double referenceMs)
+    => profile.For(os, $"{Reference}/{build}").TryGetValue("startup_ms", out var budget)
+        ? Math.Clamp(referenceMs / budget, 1, MaximumSlowness)
+        : 1;
 
   private static StartupProfile ReadProfile(string name, JsonElement element) {
     var description = element.TryGetProperty("description", out var text) && text.ValueKind == JsonValueKind.String

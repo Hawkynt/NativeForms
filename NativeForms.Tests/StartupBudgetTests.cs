@@ -66,6 +66,27 @@ public sealed class StartupBudgetTests {
     Assert.That(verdicts.Single(v => v.Failed).Metric, Is.EqualTo("working_set_kb"));
   }
 
+  [TestCase(100, 1)]
+  [TestCase(200, 1)]
+  [TestCase(260, 1.3)]
+  [TestCase(900, StartupBudgets.MaximumSlowness)]
+  public void Slowness_follows_the_reference_work_and_never_tightens(double referenceMs, double expected) {
+    var budgets = StartupBudgets.Parse("""{ "profiles": { "desktop": { "budgets": { "macos": { "reference/jit": { "startup_ms": 200 } } } } } }""");
+
+    Assert.That(StartupBudgets.Slowness(budgets.Profiles["desktop"], "macos", "jit", referenceMs), Is.EqualTo(expected).Within(1e-9));
+    Assert.That(StartupBudgets.Slowness(budgets.Profiles["desktop"], "macos", "aot", referenceMs), Is.EqualTo(1), "no reference budget");
+  }
+
+  [Test]
+  public void A_slow_machine_widens_the_timing_limit_but_not_the_memory_limits() {
+    // #705: demo/jit took 2259 ms against a limit of 1920 on a runner whose every timing was 30 to 45 % high.
+    var budgets = StartupBudgets.Parse(Budgets);
+    var verdicts = budgets.Check(budgets.Profiles["desktop"], "linux", "demo/aot", Measured(780, 50_001, 7000), slowness: 1.4);
+
+    Assert.That(verdicts.Single(v => v.Metric == "startup_ms").Limit, Is.EqualTo(840).Within(1e-9));
+    Assert.That(verdicts.Single(v => v.Failed).Metric, Is.EqualTo("working_set_kb"));
+  }
+
   [Test]
   public void Budgeted_metric_that_was_not_measured_fails() {
     var budgets = StartupBudgets.Parse(Budgets);
@@ -99,10 +120,12 @@ public sealed class StartupBudgetTests {
     // profiles on Linux, the only system with cgroups.
     foreach (var (profile, systems) in new[] { ("desktop", new[] { "linux", "windows", "macos" }), ("low", new[] { "linux" }), ("tiny", new[] { "linux" }) })
       foreach (var os in systems)
-        foreach (var scenario in StartupHarness.Scenarios)
-          foreach (var build in new[] { "jit", "aot" })
+        foreach (var build in new[] { "jit", "aot" }) {
+          Assert.That(budgets.Profiles[profile].For(os, $"{StartupBudgets.Reference}/{build}").Keys, Is.EqualTo(new[] { "startup_ms" }), $"{profile}/{os} reference/{build}");
+          foreach (var scenario in StartupHarness.Scenarios)
             Assert.That(budgets.Profiles[profile].For(os, $"{scenario}/{build}").Keys, Is.EquivalentTo(StartupBudgets.Metrics),
                 $"{profile}/{os} {scenario}/{build}");
+        }
   }
 
   [Test]
