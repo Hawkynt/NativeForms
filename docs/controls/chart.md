@@ -127,6 +127,16 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `ParallelCoordinates` | An upright axis with its own scale per category, a line across them per series. | |
 | `RadialBar` | A ring per point over three quarters of a circle, names in the gap. | |
 | `TableChart`, `TableHeatmap` | The numbers: a column per series in its `LabelFormat`, a row per category; shaded on a scale per column. | |
+| **Maps** | | |
+| `Choropleth` | `MapRegion`s shaded by value, with a key. | |
+| `BubbleMap`, `DotMap` | A circle or dot per place. | y, size |
+| `GeographicHeatmap` | A glow where weighted places lie close together. | y, weight |
+| `ConnectionMap` | Places and the `ChartLink`s between them, the wider the higher the value. | y, size |
+| `TileMap` | Equal tiles: `ChartCell`s named by `AxisLabel`, or filled in row by row (`Options.Columns`). | |
+
+Maps run from 0 to 100 to the right and upwards, or over the `Minimum` and `Maximum` of the axes, so projected
+coordinates fit as they are; no map data is included. The regions of a map that is not a choropleth are drawn as
+its land.
 
 A grid is a row per series, or one series of `new ChartCell(row, column, value)`. Where the values lie on both
 sides of zero the lower ones take `Options.LowColor`.

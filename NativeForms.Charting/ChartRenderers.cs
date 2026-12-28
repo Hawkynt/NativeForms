@@ -118,6 +118,12 @@ public static class ChartRenderers {
     ChartType.RadialBar => RadialBarRenderer.RadialBar,
     ChartType.TableHeatmap => TableRenderer.TableHeatmap,
     ChartType.TableChart => TableRenderer.TableChart,
+    ChartType.Choropleth => ChoroplethRenderer.Choropleth,
+    ChartType.GeographicHeatmap => GeographicHeatmapRenderer.GeographicHeatmap,
+    ChartType.TileMap => TileMapRenderer.TileMap,
+    ChartType.BubbleMap => PlaceMapRenderer.BubbleMap,
+    ChartType.ConnectionMap => PlaceMapRenderer.ConnectionMap,
+    ChartType.DotMap => PlaceMapRenderer.DotMap,
     _ => null,
   };
 }

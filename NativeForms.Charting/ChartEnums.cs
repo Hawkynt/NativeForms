@@ -229,6 +229,24 @@ public enum ChartType {
 
   /// <summary>A table of the values, a column per series and a row per category.</summary>
   TableChart,
+
+  /// <summary>Regions (<see cref="MapRegion"/>), the stronger the colour the higher the value.</summary>
+  Choropleth,
+
+  /// <summary>How dense weighted places lie on a map, as a glow.</summary>
+  GeographicHeatmap,
+
+  /// <summary>A map of equal tiles (<see cref="ChartCell"/>), each named and shaded by its value.</summary>
+  TileMap,
+
+  /// <summary>A circle per place on a map, sized by its second value.</summary>
+  BubbleMap,
+
+  /// <summary>Places on a map and the links between them (<see cref="ChartLink"/>).</summary>
+  ConnectionMap,
+
+  /// <summary>A small dot per place on a map.</summary>
+  DotMap,
 }
 
 /// <summary>The shape drawn at a data point.</summary>
