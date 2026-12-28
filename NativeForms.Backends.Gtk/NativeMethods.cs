@@ -432,6 +432,14 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk)]
   internal static partial void gtk_tree_view_set_headers_visible(nint treeView, int visible);
 
+  /// <summary>Whether typing in a tree view opens its search box.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_tree_view_set_enable_search(nint treeView, int enable);
+
+  /// <summary>The column the search box looks in; -1 keeps the box shut for its key binding (Ctrl+F) too.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_tree_view_set_search_column(nint treeView, int column);
+
   /// <summary>Creates a cell renderer that draws text.</summary>
   [LibraryImport(Gtk)]
   internal static partial nint gtk_cell_renderer_text_new();

@@ -17,7 +17,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// the buffer and drop it into that container's <c>GtkFixed</c>. The window peer creates its own
 /// widget eagerly and overrides the pieces that differ (title, sizing).
 /// </remarks>
-internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
+internal abstract class GtkControlPeer : IControlPeer, ISpaceClickPeer, IRightToLeftLayoutPeer {
   /// <summary>The native widget handle, or 0 before the widget is created.</summary>
   protected nint _widget;
 
@@ -713,8 +713,17 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   /// </summary>
   private protected virtual bool ClicksOnSpace => false;
 
-  /// <summary>Whether the widget looks something up by the characters typed, which a consumed character has to stop.</summary>
+  /// <summary>
+  /// Whether the widget searches by what is typed, Space included, which a consumed character has to stop. Elsewhere Space
+  /// and Enter are keys that work the widget whatever became of their characters.
+  /// </summary>
   private protected virtual bool ActsOnCharacters => false;
+
+  /// <summary>
+  /// What a list makes of a character the core left it, which is the one a handler put in its place if any: GTK's own
+  /// search is a box that takes the keyboard. Returns whether the key ends here.
+  /// </summary>
+  private protected virtual bool Type(char character) => false;
 
   /// <summary>The button Space went down on and has not come up from yet.</summary>
   private static GtkControlPeer? _pressedBySpace;
@@ -742,8 +751,13 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   private bool OnWidgetKeyDown(Control owner, Keys key, KeyModifiers modifiers, char typed) {
     var e = new KeyEventArgs(key, modifiers);
     var taken = owner.OfferWidgetKey(e);
-    if (typed != '\0' && !e.SuppressKeyPress && _widget != 0)
-      taken |= owner.OfferWidgetCharacter(ref typed) && this.ActsOnCharacters;
+    if (typed != '\0' && !e.SuppressKeyPress && _widget != 0) {
+      var text = typed > ' ';
+      if (owner.OfferWidgetCharacter(ref typed))
+        taken |= text || this.ActsOnCharacters;
+      else if (text && typed > ' ' && _widget != 0 && (modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) is KeyModifiers.None or (KeyModifiers.Control | KeyModifiers.Alt))
+        taken |= this.Type(typed);
+    }
 
     if (taken || _widget == 0) // a handler may have closed the window
       return true;
@@ -757,16 +771,22 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
     return true;
   }
 
-  /// <summary>The same for a key going up, which clicks the button Space went down on unless a handler took the release.</summary>
+  /// <summary>The same for a key going up. The core has the button Space went down on click in between, unless the form took the release.</summary>
   private bool OnWidgetKeyUp(Control owner, Keys key, KeyModifiers modifiers) {
+    var pressed = key == Keys.Space ? _pressedBySpace : null;
     var taken = owner.OfferWidgetKeyUp(new KeyEventArgs(key, modifiers));
-    if (key != Keys.Space || _pressedBySpace is not { } pressed)
-      return taken;
+    pressed?.EndSpace();
+    return taken || pressed is not null;
+  }
 
-    pressed.EndSpace();
-    if (!taken && ReferenceEquals(pressed, this) && _widget != 0)
+  /// <inheritdoc/>
+  void ISpaceClickPeer.ClickOnSpaceRelease() {
+    if (!ReferenceEquals(_pressedBySpace, this))
+      return;
+
+    this.EndSpace();
+    if (_widget != 0)
       NativeMethods.gtk_button_clicked(_widget);
-    return true;
   }
 
   /// <summary>Shows the button Space went down on as released.</summary>

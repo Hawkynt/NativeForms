@@ -80,6 +80,9 @@ public class MenuButton : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
   /// <inheritdoc/>
   private protected override Color FallbackBackColor => this.Parent?.BackColor ?? this.Theme.ControlBackground;
 

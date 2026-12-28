@@ -77,6 +77,9 @@ public class RangeSlider : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
   /// <summary>Raises <see cref="RangeChanged"/>.</summary>
   protected virtual void OnRangeChanged(EventArgs e) => this.RangeChanged?.Invoke(this, e);
 

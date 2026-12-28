@@ -184,7 +184,8 @@ control text, border, default font. Every selected row gets the selection highli
 under the cursor. Up/Down move by one row, PageUp/PageDown by one visible page, Home/End jump to
 first/last item — selecting in `One` and `MultiExtended`, caret-only in `None` and `MultiSimple`.
 Space toggles the caret row in both multi modes. The wheel scrolls three rows per notch without
-changing the selection. Keyboard moves call `EnsureVisible`.
+changing the selection. Keyboard moves call `EnsureVisible`. A letter typed on the native list selects the next item
+starting with it, or with the letter a `KeyPress` handler put into `KeyChar`.
 
 ## Differences from System.Windows.Forms.ListBox
 

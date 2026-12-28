@@ -628,12 +628,21 @@ strategy (may differ per platform; note exceptions inline).
   - [x] `KeyPress` and `KeyUp` on focused native widgets (#1075): a button, check box, radio button, list, combo box,
         track bar and link raise them after `KeyDown` on every backend, the form first with `KeyPreview`. As in Windows
         Forms the character follows a `KeyDown` that was only handled, `SuppressKeyPress` drops it, a key the dialog took
-        types none, and a Tab's `KeyUp` goes to the control it went to. A button clicks when Space goes up, after its
-        `KeyUp`, and not if that was handled. Shift+Enter and Shift+Escape click the dialog buttons, F4 and Alt+Down open
+        types none, and a Tab's `KeyUp` goes to the control it went to. A button clicks when Space goes up. Shift+Enter and Shift+Escape click the dialog buttons, F4 and Alt+Down open
         the list of a native combo box on every backend, the arrows of a GTK list go on from a `SelectedIndex` set by
         code, and a scroll bar takes the focus as in Windows Forms, no tab stop, its keys scrolling (GTK's and AppKit's own
         bars take none) (`WidgetKeyTests`; the steps in real windows as above;
         `Win32ScrollBarFocusTests`, `ScrollBarTests`)
+  - [x] Characters on focused widgets as in Windows Forms (#1092). A character goes through `IsInputChar` first: a control
+        that takes none (button, check box, radio button, link, track bar, scroll bar, switch) hands it to
+        `ProcessDialogChar` up its parents, so the plain letter activates the mnemonic, the innermost container's first,
+        starting after the focused control, before any `KeyPress`; Space never does. Text boxes, editors, lists, combo
+        boxes, grids, trees and a custom owner-drawn control keep every character, and a menu or tool strip takes a letter
+        only from Alt or while the keyboard is on it. A check box's or radio button's mnemonic focuses it as well. A button
+        raises `Click` for Space before its `KeyUp`; `Handled` there comes too late to stop it, the form's preview does not.
+        A `KeyChar` a handler assigned reaches the widget on every backend, and a letter typed on a GTK list or combo box
+        selects the next item starting with it instead of opening GTK's search box (`DialogCharacterTests`,
+        `WidgetKeyTests`, `GtkTypeAheadTests`; the steps in real windows as above)
 - [x] Tab order and page switching: Tab/Shift+Tab walk the flattened order; `Ctrl+Tab`/`Ctrl+Shift+Tab`
       cycle the innermost enclosing `TabControl`'s pages from anywhere inside them, and are not swallowed
       when there is none; `SelectNextControl(control, forward, tabStopOnly, nested, wrap)` (on any container) drives the
@@ -4824,8 +4833,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         receiver). No backend shapes the control by it yet (documented in `docs/controls/control.md`), and
         `RegionChanged` stays dropped (`ControlRegionCompatTests`, `WinFormsControlRegionTests`).
   - [x] The `Control` members with no NativeForms counterpart are out of scope with a reason each, in
-        `docs/winforms-api-coverage.md`: the Win32 message preprocessing and window-procedure chain, character
-        preprocessing (`IsInputChar`, `ProcessDialogChar`), the IME modes, handle creation and re-creation, raising
+        `docs/winforms-api-coverage.md`: the Win32 message preprocessing and window-procedure chain, the IME modes, handle creation and re-creation, raising
         by `EventHandlerList` key (`RaiseKeyEvent`, `RaiseMouseEvent`, `RaisePaintEvent`, `RaiseDragEvent`), `IsAccessible`, the obsolete `RenderRightToLeft` and
         `ScaleCore`, `ScaleBitmapLogicalToDevice`, `OnPrint`, `UpdateZOrder`, `OnRegionChanged`/`OnStyleChanged` (their events are
         dropped), the designer site, and the bare constructors (`WinFormsMappingTests.ApiCoverage`).
@@ -4863,7 +4871,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `…Enabled…`, `…Visible…`, `…RightToLeft…`, `…BackgroundImage…`, `…BindingContext…` and `…DataContext…`
         (the parent's change reaches each child through them; an override that skips the base stops it there),
         `SetClientSizeCore`/`SizeFromClientSize` behind `ClientSize`, `Select(bool directed, bool forward)` (the
-        form's focus walk selects directed), `ProcessMnemonic(char)` (offered before a button or label takes the
+        form's focus walk selects directed), `IsInputChar(char)`, `ProcessDialogChar(char)` (#1092), `ProcessMnemonic(char)` (offered before a button or label takes the
         mnemonic), `ScaleControl(SizeF, BoundsSpecified)` and `GetScaledBounds`, `RescaleConstantsForDpi` (old and
         new DPI, before `DpiChangedBeforeParent`), `UpdateBounds` (adopts bounds without writing the widget) and
         `CreateControl()`. Core only, so every backend runs them (`ControlHooksTests`, `WinFormsControlHooksImportTests`).

@@ -699,6 +699,41 @@ public abstract partial class Control : IWin32Window {
   /// </summary>
   protected virtual bool ProcessDialogKey(Keys keyData) => this.Parent is { } parent && parent.ProcessDialogKey(keyData);
 
+  /// <summary>
+  /// Whether the control takes the typed <paramref name="charCode"/> itself, as <c>System.Windows.Forms.Control.IsInputChar</c>:
+  /// asked before <see cref="KeyPress"/>. A character it does not take goes to <see cref="ProcessDialogChar"/> first, so the
+  /// plain letter of a mnemonic activates it. Buttons, links, sliders and the like take none; everything else takes all of
+  /// them, a custom control too: only it knows whether it is typed into, so one that is not returns <see langword="false"/>.
+  /// </summary>
+  protected virtual bool IsInputChar(char charCode) => true;
+
+  /// <summary>
+  /// Processes a character the focused control does not take (<see cref="IsInputChar"/>), as
+  /// <c>System.Windows.Forms.Control.ProcessDialogChar</c>; <see langword="true"/> consumes it before <see cref="KeyPress"/>.
+  /// The base asks the <see cref="Parent"/>; a <see cref="UserControl"/>, a <see cref="SplitContainer"/> and the form look for a
+  /// mnemonic among their controls first.
+  /// </summary>
+  protected virtual bool ProcessDialogChar(char charCode) => this.Parent is { } parent && parent.ProcessDialogChar(charCode);
+
+  /// <summary>Offers a typed character to the mnemonics around this control, unless it takes characters; whether one was activated.</summary>
+  private protected bool OfferDialogCharacter(char character) {
+    var command = _commandKey;
+    _commandKey = false;
+    return !command && !this.IsInputChar(character) && this.ProcessDialogChar(character);
+  }
+
+  /// <summary>
+  /// Whether the key that went down last is held with Control but not Alt (AltGr). GTK and macOS give Ctrl+1 and Command+K
+  /// the character of the bare key, Windows none, and it is no mnemonic.
+  /// </summary>
+  private static bool _commandKey;
+
+  /// <summary>Notes the modifiers of a key going down for the character that follows it.</summary>
+  private protected static void NoteModifiers(KeyEventArgs e) => _commandKey = e.Control && !e.Alt;
+
+  /// <summary>The mnemonic search of a container that is asked before those around it.</summary>
+  private protected bool ActivateOwnMnemonic(char character) => this.FindForm() is { } form && form.ActivateMnemonic(character, this);
+
   /// <summary>The <see cref="ProcessCmdKey"/> and <see cref="ProcessDialogKey(Keys)"/> chain of the form's key processing,
   /// for a key that went down on this control; <see langword="true"/> when one consumed it.</summary>
   internal bool PreprocessKey(Keys keyData, out bool claimedAsInput) {
@@ -2293,6 +2328,7 @@ public abstract partial class Control : IWin32Window {
       return false;
 
     e.IsWidgetKey = true;
+    NoteModifiers(e);
     if (DragDropSession.RouteKey(this, e, down: true) || DropDownSurface.OfferDialogKey(this, e)) {
       e.SuppressKeyPress = true; // a key the core took types nothing either
       return true;
@@ -2304,13 +2340,16 @@ public abstract partial class Control : IWin32Window {
 
   /// <summary>
   /// The character a key typed on a platform widget with the focus, after <see cref="OfferWidgetKey"/> and before the
-  /// widget sees it: the form's preview, then <see cref="KeyPress"/>. A backend leaves it out when the key set
+  /// widget sees it: the mnemonics when the control takes no characters, the form's preview, then <see cref="KeyPress"/>. A backend leaves it out when the key set
   /// <see cref="KeyEventArgs.SuppressKeyPress"/>, and not for one that was only handled, as in Windows Forms. Returns
   /// whether the character was consumed; a handler may have put another one in its place.
   /// </summary>
   internal bool OfferWidgetCharacter(ref char character) {
     if (!this.Enabled)
       return false;
+
+    if (this.OfferDialogCharacter(character))
+      return true;
 
     var e = new KeyPressEventArgs(character) { IsWidgetKey = true };
     this.DispatchKeyPress(e);
@@ -2321,7 +2360,8 @@ public abstract partial class Control : IWin32Window {
   /// <summary>
   /// A key that went up on a platform widget with the focus, before the widget sees it: the form's preview, then
   /// <see cref="KeyUp"/>. It has no dialog keys, so the release of a Tab is raised on the control the Tab went to, as in
-  /// Windows Forms. Returns whether it was consumed and must not reach the widget: a button then does not click.
+  /// Windows Forms. Returns whether it was consumed and must not reach the widget. A button clicks between the two
+  /// (<see cref="ISpaceClickPeer"/>), unless the preview took the release.
   /// </summary>
   internal bool OfferWidgetKeyUp(KeyEventArgs e) {
     if (!this.Enabled)
@@ -2333,7 +2373,13 @@ public abstract partial class Control : IWin32Window {
     return e.Handled;
   }
 
-  /// <summary>Delivers a key release: <see cref="KeyUp"/>, then <see cref="OnKeyUp"/> if unhandled.</summary>
+  /// <summary>Whether the release of <paramref name="key"/> clicks this painted control, which then comes before its <see cref="KeyUp"/>.</summary>
+  private protected virtual bool ClicksOnRelease(Keys key) => false;
+
+  /// <summary>
+  /// Delivers a key release: <see cref="KeyUp"/>, then <see cref="OnKeyUp"/> if unhandled. A button clicks on Space
+  /// before its <see cref="KeyUp"/>, as in Windows Forms, so there <see cref="OnKeyUp"/> goes first.
+  /// </summary>
   private protected void DispatchKeyUp(KeyEventArgs e) {
     if (Form.PreviewFormOf(this) is { } form) {
       form.DispatchKeyUp(e);
@@ -2341,8 +2387,17 @@ public abstract partial class Control : IWin32Window {
         return;
     }
 
+    var clicks = false;
+    if (e.IsWidgetKey) {
+      if (e.KeyCode == Keys.Space && !e.Alt)
+        (_peer as ISpaceClickPeer)?.ClickOnSpaceRelease();
+    } else if (this.ClicksOnRelease(e.KeyCode)) {
+      clicks = true;
+      this.OnKeyUp(e);
+    }
+
     _pointer?.KeyUp?.Invoke(this, e);
-    if (!e.Handled)
+    if (!clicks && !e.Handled)
       this.OnKeyUp(e);
   }
 

@@ -321,6 +321,7 @@ public abstract partial class OwnerDrawnControl : Control {
         return;
 
       _handledChord = Keys.None;
+      NoteModifiers(e);
 
       // The form's dialog-key chain previews every key ahead of the control — Tab navigation,
       // Enter/Escape routing, menu shortcuts and Alt+mnemonics — unless IsInputKey claims it.
@@ -352,7 +353,7 @@ public abstract partial class OwnerDrawnControl : Control {
       if (ReferenceEquals(DragDropSession.Source, this))
         return;
 
-      if (this.Enabled && !IsCharacterOf(chord, e.KeyChar))
+      if (this.Enabled && !IsCharacterOf(chord, e.KeyChar) && !this.OfferDialogCharacter(e.KeyChar))
         this.Route(InputKind.KeyPress, e, e);
     };
 

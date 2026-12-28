@@ -57,6 +57,9 @@ public abstract class DropDownButtonBase : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
   /// <summary>The lazily created drop-down engine; only valid while the control is realized.</summary>
   private MenuDropDown Engine {
     get {

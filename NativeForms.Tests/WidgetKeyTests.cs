@@ -264,7 +264,7 @@ public sealed class WidgetKeyTests {
   }
 
   [Test]
-  public void Given_a_native_button_When_Space_goes_up_Then_the_click_is_the_widgets_and_a_handled_release_keeps_it_away() {
+  public void Given_a_native_button_When_Space_goes_up_Then_the_widget_clicks_once_and_hears_whether_the_release_was_handled() {
     var handled = false;
     var push = this.Named(new Button(), "push");
     var check = this.Named(new CheckBox(), "check");
@@ -282,7 +282,7 @@ public sealed class WidgetKeyTests {
       Assert.That(peer.RaiseWidgetKeyUp(Keys.Space), Is.True);
     }
 
-    Assert.That(_log, Is.Empty);
+    Assert.That(_log, Is.EqualTo(new[] { "push Click", "push Click", "check Click", "check Click", "radio Click", "radio Click" }), "Handled comes after the click, as in Windows Forms");
   }
 
   [Test]

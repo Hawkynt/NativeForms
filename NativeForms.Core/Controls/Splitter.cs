@@ -108,6 +108,9 @@ public class Splitter : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override bool Focusable => true;
 
+  /// <summary>It is not typed into: a plain letter goes to the mnemonics.</summary>
+  protected override bool IsInputChar(char charCode) => false;
+
   /// <summary>The bar takes focus from a click, not from Tab, as in WinForms.</summary>
   private protected override bool DefaultTabStop => false;
 
