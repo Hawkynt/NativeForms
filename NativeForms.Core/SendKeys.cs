@@ -76,13 +76,24 @@ public static class SendKeys {
     }
   }
 
-  /// <summary>The form the user works in: the last opened form whose window or drop-down has a focused control, else the last opened one.</summary>
+  /// <summary>
+  /// The form the user works in: the last opened form of the running loop whose window or drop-down has a focused
+  /// control, else the last opened one. A form another backend left open has no part in the loop, and its handle means
+  /// nothing to the backend that asks.
+  /// </summary>
   internal static Form? TargetForm() {
+    var running = Application.Current;
     var forms = Form.OpenWindows();
-    for (var i = forms.Count - 1; i >= 0; --i)
-      if (forms[i].ActiveControl is { Focused: true } || DropDownSurface.FocusedOver(forms[i]) is not null)
-        return forms[i];
-    return forms.Count > 0 ? forms[^1] : null;
+    Form? last = null;
+    for (var i = forms.Count - 1; i >= 0; --i) {
+      var form = forms[i];
+      if (running is not null && !ReferenceEquals(form.Backend, running))
+        continue;
+      if (form.ActiveControl is { Focused: true } || DropDownSurface.FocusedOver(form) is not null)
+        return form;
+      last ??= form;
+    }
+    return last;
   }
 
   /// <summary>Turns <c>SendKeys</c> syntax into the presses and releases it means.</summary>

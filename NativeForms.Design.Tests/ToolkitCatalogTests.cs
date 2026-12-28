@@ -234,8 +234,8 @@ internal sealed class ToolkitCatalogTests {
   /// nothing. A property whose default depends on the clock or on the instance would fail here.
   /// </summary>
   /// <remarks>
-  /// The one known exception is <c>DateTimePicker.Value</c>, which starts at the construction instant, so
-  /// two fresh pickers differ by a few ticks. Windows Forms answers that with a <c>ShouldSerializeValue</c>
+  /// The known exceptions start at the construction instant: two fresh <c>DateTimePicker</c>s differ by a few ticks, two
+  /// fresh <c>TimePicker</c>s by a second when the clock moves on between them (#1076). Windows Forms answers that with a <c>ShouldSerializeValue</c>
   /// method that remembers whether the value was set; the catalog has no such hook yet (#111, Should).
   /// </remarks>
   [Test]
@@ -248,7 +248,7 @@ internal sealed class ToolkitCatalogTests {
           offenders.Add(type.Name + "." + property.Name);
     }
 
-    Assert.That(offenders, Is.SubsetOf(new[] { "DateTimePicker.Value" }));
+    Assert.That(offenders, Is.SubsetOf(new[] { "DateTimePicker.Value", "TimePicker.Value" }));
   }
 
   // --- What is not in the catalog or the toolbox ---------------------------------------------------

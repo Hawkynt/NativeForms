@@ -1,6 +1,7 @@
 using System.Drawing;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Backends.Gtk;
+using Hawkynt.NativeForms.Tests.Fakes;
 
 namespace Hawkynt.NativeForms.Tests;
 
@@ -34,6 +35,7 @@ public sealed class GtkRuntimeApiTests {
     public List<int> FilteredWhileTyping = [];
     public string? Shifted;
     public string? AfterSelectAllAndDelete;
+    public string? TypedBesideAnotherBackendsForm;
     public bool DoEventsRan;
     public string? Failure;
   }
@@ -115,6 +117,19 @@ public sealed class GtkRuntimeApiTests {
         observed.Shifted = box.Text;
         SendKeys.SendWait("^a{DEL}");
         observed.AfterSelectAllAndDelete = box.Text;
+
+        // A focused form of another backend, opened last: its handle is no GtkWidget, and GTK crashed on it (#1076).
+        var strayBox = new TextBox();
+        var stray = new Form { Controls = { strayBox } };
+        stray.RealizeWindow(new HeadlessBackend());
+        try {
+          strayBox.Focus();
+          SendKeys.SendWait("ok");
+          observed.TypedBesideAnotherBackendsForm = box.Text;
+        } finally {
+          stray.Close();
+        }
+
         observed.DoEventsRan = true;
       } catch (Exception exception) {
         observed.Failure = exception.ToString();
@@ -200,6 +215,9 @@ public sealed class GtkRuntimeApiTests {
 
   [Test]
   public void SendKeys_control_A_runs_the_entry_s_own_select_all() => Assert.That(Result().AfterSelectAllAndDelete, Is.Empty);
+
+  [Test]
+  public void SendKeys_leaves_a_form_of_another_backend_alone() => Assert.That(Result().TypedBesideAnotherBackendsForm, Is.EqualTo("ok"));
 
   /// <summary>Records the key messages the filters are offered.</summary>
   private sealed class KeyRecorder : IMessageFilter {

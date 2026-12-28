@@ -699,6 +699,38 @@ internal sealed class RuntimeApiTests {
   }
 
   [Test]
+  public void SendKeys_leaves_a_focused_form_of_another_backend_alone() {
+    var strayBox = new TextBox();
+    var stray = new Form { Controls = { strayBox } };
+    var box = new TextBox();
+    var form = new Form { Controls = { box } };
+    var backend = new HeadlessBackend();
+    var typedWithoutFocus = (Form?)null;
+    backend.RunAction = () => {
+      // Opened last and focused: what a loop that ended with its form still open leaves behind (#1076).
+      stray.RealizeWindow(new HeadlessBackend());
+      strayBox.Focus();
+      typedWithoutFocus = SendKeys.TargetForm();
+      box.Focus();
+      strayBox.Focus();
+      SendKeys.Send("hi");
+    };
+
+    try {
+      Application.Run(form, backend);
+
+      Assert.Multiple(() => {
+        Assert.That(strayBox.Focused, Is.True, "the stray form has a focused control");
+        Assert.That(typedWithoutFocus, Is.SameAs(form));
+        Assert.That(box.Text, Is.EqualTo("hi"));
+        Assert.That(strayBox.Text, Is.Empty);
+      });
+    } finally {
+      stray.Close();
+    }
+  }
+
+  [Test]
   public void A_backend_that_synthesizes_keys_gets_them_all() {
     var backend = new HeadlessBackend { SynthesizesKeys = true };
     backend.RunAction = () => SendKeys.SendWait("^a");
