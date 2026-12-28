@@ -444,9 +444,10 @@ public partial class BindingSource : Component, IList, INotifyListChanged, INoti
   // --- Notifications ------------------------------------------------------------------------------
 
   /// <summary>Tells everything bound to the source to read it again: one <see cref="ListChangeType.Reset"/>.</summary>
-  /// <param name="metadataChanged">Whether the items' shape changed too; NativeForms binds through selectors, so it reads the same either way.</param>
+  /// <param name="metadataChanged">Whether the items' shape changed too: the currency raises <see cref="NativeForms.CurrencyManager.MetaDataChanged"/>; NativeForms binds through selectors, so it reads the same either way.</param>
   public void ResetBindings(bool metadataChanged) {
-    _ = metadataChanged;
+    if (metadataChanged)
+      _currencyManager?.OnMetaDataChanged(EventArgs.Empty);
     this.RebuildView();
   }
 

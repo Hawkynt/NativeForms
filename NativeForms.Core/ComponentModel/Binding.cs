@@ -632,11 +632,24 @@ public class Binding {
     this.Connect(strict: false);
   }
 
-  private void Connect(bool strict) {
+  /// <summary>
+  /// Binds again through <paramref name="context"/> rather than the component's own (<see cref="BindingContext.UpdateBinding"/>),
+  /// or only leaves the currency for <see langword="null"/>; a binding that belongs to no component has nothing to bind.
+  /// </summary>
+  internal void UpdateContext(BindingContext? context) {
+    if (this.BindableComponent is null)
+      return;
+
+    this.Disconnect();
+    if (context is not null)
+      this.Connect(strict: false, context);
+  }
+
+  private void Connect(bool strict, BindingContext? context = null) {
     var component = this.BindableComponent!;
-    _context = component.BindingContext!;
+    _context = context ?? component.BindingContext!;
     _manager = _context[this.DataSource!];
-    _manager.Bindings.AddCore(this);
+    _manager.Bindings.Add(this);
     _manager.CurrentItemChanged += this.OnCurrencyChanged;
     _property!.AddValueChanged(component, _targetChanged ??= this.OnTargetChanged);
     // A strip item is never validated: as in Windows Forms, OnValidation writes back only through WriteValue.
@@ -654,7 +667,7 @@ public class Binding {
     this.Unwalk();
     if (_manager is { } manager) {
       manager.CurrentItemChanged -= this.OnCurrencyChanged;
-      manager.Bindings.RemoveCore(this);
+      manager.Bindings.Remove(this);
       manager.Bindings.NotifyChanged();
     }
 

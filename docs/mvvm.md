@@ -413,6 +413,17 @@ its `BindableMember`s. Windows Forms describes an item *type*; here the items de
 list has no properties yet, and an item type is an array's element type, a generic list's type argument or the
 first item's type.
 
+Code that extends or watches the plumbing finds Windows Forms' hooks: a `BindingContext` subclass overrides
+`AddCore`, `RemoveCore`, `ClearCore` and `OnCollectionChanged` (`Add`, `Remove`, `Clear` call them, and
+`CollectionChanged` is raised, where Windows Forms throws on subscribing), `BindingContext.UpdateBinding` moves a
+binding to another context's currency; a `BindingsCollection` (a control's or a currency's) runs `AddCore`,
+`RemoveCore` and `ClearCore` between `CollectionChanging` and `CollectionChanged`; a project's own currency derives
+from `BindingManagerBase` (`onCurrentChangedHandler` and `onPositionChangedHandler` back the events,
+`UpdateIsBinding` is its to write); a `CurrencyManager` raises `ItemChanged`, `ListChanged` (in
+System.ComponentModel's terms) and `MetaDataChanged` (`ResetBindings(true)`), and keeps `listposition` and
+`finalType` for a derived class; a `BindingNavigator` holds its refresh back between `BeginInit` and `EndInit`,
+and `OnRefreshItems()` runs `RefreshItemsCore` before the `RefreshItems` event.
+
 A strip item is a bindable component too (`IBindableComponent`, as in Windows Forms):
 `saveButton.DataBindings.Add("Enabled", document, "IsDirty")`. It binds `Text`, `Enabled`, `Visible`, `Tag`,
 `BackColor`, `ForeColor`, `Image`, `ToolTipText`, `Checked`/`CheckState` (buttons and menu items),

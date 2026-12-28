@@ -1,5 +1,8 @@
 using System.Collections;
 using System.Runtime.CompilerServices;
+using CollectionChangeAction = System.ComponentModel.CollectionChangeAction;
+using CollectionChangeEventArgs = System.ComponentModel.CollectionChangeEventArgs;
+using CollectionChangeEventHandler = System.ComponentModel.CollectionChangeEventHandler;
 using IListSource = System.ComponentModel.IListSource;
 
 namespace Hawkynt.NativeForms;
@@ -55,6 +58,61 @@ public class BindingContext : IEnumerable<BindingManagerBase> {
 
   /// <summary>Always <see langword="false"/>: currencies are made on demand.</summary>
   public bool IsReadOnly => false;
+
+  /// <summary>Raised after a currency was added or removed through <see cref="Add"/> or <see cref="Remove"/>, or the context was cleared.</summary>
+  /// <remarks>Windows Forms throws when this is subscribed; here it is raised.</remarks>
+  public event CollectionChangeEventHandler? CollectionChanged;
+
+  /// <summary>Makes <paramref name="listManager"/> the currency of <paramref name="dataSource"/>.</summary>
+  /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+  protected internal void Add(object dataSource, BindingManagerBase listManager) {
+    this.AddCore(dataSource, listManager);
+    this.OnCollectionChanged(new(CollectionChangeAction.Add, dataSource));
+  }
+
+  /// <summary>Holds <paramref name="listManager"/> as the currency of <paramref name="dataSource"/>.</summary>
+  /// <exception cref="ArgumentNullException">An argument is <see langword="null"/>.</exception>
+  protected virtual void AddCore(object dataSource, BindingManagerBase listManager) {
+    ArgumentNullException.ThrowIfNull(dataSource);
+    ArgumentNullException.ThrowIfNull(listManager);
+    _managers[new(dataSource, string.Empty)] = listManager;
+  }
+
+  /// <summary>Forgets the currency of <paramref name="dataSource"/>; the next lookup makes a new one.</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="dataSource"/> is <see langword="null"/>.</exception>
+  protected internal void Remove(object dataSource) {
+    this.RemoveCore(dataSource);
+    this.OnCollectionChanged(new(CollectionChangeAction.Remove, dataSource));
+  }
+
+  /// <summary>Drops the currency of <paramref name="dataSource"/>.</summary>
+  /// <exception cref="ArgumentNullException"><paramref name="dataSource"/> is <see langword="null"/>.</exception>
+  protected virtual void RemoveCore(object dataSource) {
+    ArgumentNullException.ThrowIfNull(dataSource);
+    _managers.Remove(new(dataSource, string.Empty));
+  }
+
+  /// <summary>Forgets every currency.</summary>
+  protected internal void Clear() {
+    this.ClearCore();
+    this.OnCollectionChanged(new(CollectionChangeAction.Refresh, null));
+  }
+
+  /// <summary>Drops every currency.</summary>
+  protected virtual void ClearCore() => _managers.Clear();
+
+  /// <summary>Raises <see cref="CollectionChanged"/>.</summary>
+  protected virtual void OnCollectionChanged(CollectionChangeEventArgs ccevent) => this.CollectionChanged?.Invoke(this, ccevent);
+
+  /// <summary>
+  /// Moves <paramref name="binding"/> to the currency of its data source in <paramref name="newBindingContext"/>, or only
+  /// out of its currency for <see langword="null"/>. A binding no control holds yet binds when one adds it.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="binding"/> is <see langword="null"/>.</exception>
+  public static void UpdateBinding(BindingContext? newBindingContext, Binding binding) {
+    ArgumentNullException.ThrowIfNull(binding);
+    binding.UpdateContext(newBindingContext);
+  }
 
   /// <inheritdoc/>
   public IEnumerator<BindingManagerBase> GetEnumerator() => _managers.Values.GetEnumerator();
