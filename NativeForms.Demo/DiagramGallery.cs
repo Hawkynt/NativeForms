@@ -3,7 +3,7 @@ using Hawkynt.NativeForms.Diagrams;
 namespace Hawkynt.NativeForms.Demo;
 
 /// <summary>Sample data for every type of <see cref="DiagramControl"/>.</summary>
-internal static class DiagramGallery {
+internal static partial class DiagramGallery {
   /// <summary>Shows a type with data that suits it.</summary>
   public static void Show(DiagramControl diagram, DiagramType type) {
     diagram.Clear();
@@ -16,8 +16,25 @@ internal static class DiagramGallery {
       DiagramType.Network => "Services and what they call",
       DiagramType.Tree => "Species",
       DiagramType.Dendrogram => "Languages by likeness",
+      DiagramType.ClassDiagram => "Shapes of a drawing program",
+      DiagramType.SequenceDiagram => "Ordering in a web shop",
+      DiagramType.StateDiagram => "A disc player",
+      DiagramType.UseCaseDiagram => "A library",
+      DiagramType.ActivityDiagram => "From order to payment",
+      DiagramType.ComponentDiagram => "Parts of a web shop",
+      DiagramType.DeploymentDiagram => "Where the web shop runs",
+      DiagramType.ObjectDiagram => "One order",
+      DiagramType.PackageDiagram => "Layers of a web shop",
+      DiagramType.CommunicationDiagram => "Submitting an order",
+      DiagramType.TimingDiagram => "A read cycle",
+      DiagramType.InteractionOverview => "A visit to the shop",
+      DiagramType.EntityRelationship => "Tables of a web shop",
+      DiagramType.DataFlow => "What happens to an order",
       _ => "An order",
     };
+    if (ShowUml(diagram, type))
+      return;
+
     switch (type) {
       case DiagramType.Sankey:
         diagram.SankeyLinks.AddRange(
