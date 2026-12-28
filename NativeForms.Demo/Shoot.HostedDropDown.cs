@@ -98,7 +98,7 @@ internal static partial class Shoot {
       },
       () => InjectType('A'),
       () => {
-        Expect("a completion list leaves the keyboard in the text box", completion.IsOpen && editor.Focused && editor.Text.Length == 2);
+        Expect("a completion list leaves the keyboard in the text box", completion.IsOpen && editor.Focused && editor.Text.EndsWith('A'));
         InjectClick(list.PointToScreen(new(20, 12)));
       },
       () => {

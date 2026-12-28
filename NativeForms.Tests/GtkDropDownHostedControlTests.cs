@@ -66,10 +66,28 @@ public sealed partial class GtkDropDownHostedControlTests {
     watchdog.Start();
     Application.Run(form);
     watchdog.Stop();
+    if (_display != 0) {
+      _ = XSetInputFocus(_display, _focus, _revert, 0);
+      _ = XFlush(_display);
+    }
   }
 
-  /// <summary>Gives the form the display's focus, which a display without a window manager leaves nowhere.</summary>
-  private static void Activate(nint window) => gdk_window_focus(gtk_widget_get_window(window), 0);
+  private static nint _display;
+  private static nint _focus;
+  private static int _revert;
+
+  /// <summary>
+  /// Gives the form the display's focus. Without a window manager it is wherever the pointer is, and would be nowhere
+  /// once the form is gone, so the fixture puts it back for the ones after it.
+  /// </summary>
+  private static void Activate(nint window) {
+    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"))) {
+      _display = gdk_x11_get_default_xdisplay();
+      _ = XGetInputFocus(_display, out _focus, out _revert);
+    }
+
+    gdk_window_focus(gtk_widget_get_window(window), 0);
+  }
 
   /// <summary>A drop-down that closes itself: a text box, a combo box and a panel with a button.</summary>
   private static void Popup(TextBox editor, TextBox other) {
@@ -397,6 +415,10 @@ public sealed partial class GtkDropDownHostedControlTests {
   [LibraryImport(Gtk)] private static partial int gtk_main_iteration_do(int blocking);
   [LibraryImport(Gtk)] private static partial void gtk_main_do_event(nint @event);
 
+  [LibraryImport("libX11.so.6")] private static partial int XGetInputFocus(nint display, out nint focus, out int revertTo);
+  [LibraryImport("libX11.so.6")] private static partial int XSetInputFocus(nint display, nint focus, int revertTo, nuint time);
+  [LibraryImport("libX11.so.6")] private static partial int XFlush(nint display);
+  [LibraryImport(Gdk)] private static partial nint gdk_x11_get_default_xdisplay();
   [LibraryImport(Gdk)] private static partial void gdk_window_focus(nint window, uint timestamp);
   [LibraryImport(Gdk)] private static partial nint gdk_event_new(int type);
   [LibraryImport(Gdk)] private static partial void gdk_event_free(nint @event);

@@ -49,11 +49,17 @@ internal sealed partial class CocoaPopupPeer {
     return own;
   }
 
-  /// <summary>The first responder of a panel moved: one of its controls taking it makes a hosting panel the key window.</summary>
-  internal static void ResponderMoved(nint panel) {
-    if (MayBeKey(panel) || !_hosting.TryGetValue(panel, out var popup) || !popup._shown
-        || CocoaRuntime.SendPointer(panel, CocoaRuntime.sel_registerName("firstResponder")) is var responder && (responder == panel || responder == popup._canvas.Handle))
-      return;
+  /// <summary>
+  /// The first responder of <paramref name="window"/> moved: one of its controls taking it makes a hosting panel the key
+  /// window. Returns whether the keyboard is where that responder is; AppKit gives a panel a first responder of its own
+  /// when it opens, and the keyboard is still in the form then.
+  /// </summary>
+  internal static bool ResponderMoved(nint window) {
+    if (!_hosting.TryGetValue(window, out var popup) || MayBeKey(window))
+      return true;
+    if (!popup._shown
+        || CocoaRuntime.SendPointer(window, CocoaRuntime.sel_registerName("firstResponder")) is var responder && (responder == window || responder == popup._canvas.Handle))
+      return false;
 
     // From one drop-down to another the keyboard still belongs to the form.
     if (_key is null) {
@@ -62,7 +68,8 @@ internal sealed partial class CocoaPopupPeer {
     }
 
     _key = popup;
-    CocoaRuntime.SendVoid(panel, CocoaRuntime.sel_registerName("makeKeyWindow"));
+    CocoaRuntime.SendVoid(window, CocoaRuntime.sel_registerName("makeKeyWindow"));
+    return true;
   }
 
   /// <summary>Gives the keyboard back to the form's window when the popup that has it hides.</summary>

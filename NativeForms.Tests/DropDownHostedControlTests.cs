@@ -22,6 +22,9 @@ internal sealed class DropDownHostedControlTests {
     Application.Run(_form, _backend);
   }
 
+  [TearDown]
+  public void CloseForm() => _form.Close();
+
   private HeadlessPopupPeer Popup(int index = 0) => _backend.Created.OfType<HeadlessPopupPeer>().ElementAt(index);
 
   private static HeadlessPeer PeerOf(Control control) => (HeadlessPeer)control.Peer!;
@@ -59,6 +62,31 @@ internal sealed class DropDownHostedControlTests {
       Assert.That(PeerOf(control).Bounds, Is.EqualTo(new Rectangle(new(1, 1), control.Size)));
       Assert.That(popup.ShowCalls.Single().Size, Is.EqualTo(control.Size + new Size(2, 2)), "the border is all that is added");
     });
+  }
+
+  [Test]
+  public void Sent_keys_go_to_the_hosted_control_with_the_focus() {
+    var box = new TextBox { Size = new(100, 24) };
+    var editor = new TextBox();
+    var form = new Form { Controls = { editor } };
+    var other = new Form { Controls = { new TextBox() } };
+    form.Load += (_, _) => other.Show(); // opened last, so what keys go to while no form has a focused control
+    Application.Run(form, new HeadlessBackend());
+    try {
+      DropDown(box, new ListBox()).Show(editor, 0, 24);
+      box.Focus();
+
+      Assert.That(SendKeys.TargetForm(), Is.SameAs(form), "the drop-down belongs to it");
+      SendKeys.DeliverToFocus(SendKeys.Parse("x{TAB}"));
+
+      Assert.Multiple(() => {
+        Assert.That(box.Text, Is.EqualTo("x"));
+        Assert.That(box.Focused, Is.False, "Tab went on to the list");
+      });
+    } finally {
+      other.Close();
+      form.Close();
+    }
   }
 
   [Test]

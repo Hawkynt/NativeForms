@@ -64,23 +64,23 @@ public static class SendKeys {
       if (!stroke.Down || TargetForm() is not { } form)
         continue;
 
-      var target = form.ActiveControl ?? form;
+      var target = DropDownSurface.FocusedOver(form) ?? form.ActiveControl ?? form;
       if (stroke.Key == Keys.None) {
         target.InjectCharacter(stroke.Character);
         continue;
       }
 
       var e = new KeyEventArgs(stroke.Key, modifiers);
-      if (!form.ProcessDialogKey(target, e))
+      if (!DropDownSurface.OfferDialogKey(target, e))
         target.InjectKey(e);
     }
   }
 
-  /// <summary>The form the user works in: the last opened form whose window has a focused control, else the last opened one.</summary>
+  /// <summary>The form the user works in: the last opened form whose window or drop-down has a focused control, else the last opened one.</summary>
   internal static Form? TargetForm() {
     var forms = Form.OpenWindows();
     for (var i = forms.Count - 1; i >= 0; --i)
-      if (forms[i].ActiveControl is { Focused: true })
+      if (forms[i].ActiveControl is { Focused: true } || DropDownSurface.FocusedOver(forms[i]) is not null)
         return forms[i];
     return forms.Count > 0 ? forms[^1] : null;
   }

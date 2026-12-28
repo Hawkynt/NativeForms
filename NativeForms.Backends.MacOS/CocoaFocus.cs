@@ -284,11 +284,7 @@ internal static unsafe class CocoaFocus {
   [UnmanagedCallersOnly]
   private static byte PanelMakeFirstResponder(nint self, nint selector, nint responder) {
     try {
-      var accepted = Forward(_panelBase, self, selector, responder);
-      if (_depth == 0)
-        CocoaPopupPeer.ResponderMoved(self);
-
-      return accepted;
+      return Forward(_panelBase, self, selector, responder);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
@@ -306,7 +302,7 @@ internal static unsafe class CocoaFocus {
       --_depth;
     }
 
-    if (_depth == 0)
+    if (_depth == 0 && CocoaPopupPeer.ResponderMoved(self))
       Moved(CocoaRuntime.SendPointer(self, CocoaRuntime.sel_registerName("firstResponder")));
 
     return accepted;

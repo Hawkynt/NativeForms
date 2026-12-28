@@ -23,6 +23,12 @@ internal sealed class DropDownSurface : Control {
   /// <summary>The hosted control that has, or last had, the keyboard since the drop-down opened.</summary>
   internal Control? ActiveControl { get; private set; }
 
+  private static DropDownSurface? _last;
+
+  /// <summary>The hosted control with the keyboard in a drop-down of <paramref name="form"/>, or <see langword="null"/>.</summary>
+  internal static Control? FocusedOver(Form form)
+    => _last is { OwnerWindow: { } owner, ActiveControl: { Focused: true } active } && ReferenceEquals(owner, form.WindowPeer) ? active : null;
+
   /// <inheritdoc/>
   protected override bool Focusable => false;
 
@@ -85,6 +91,8 @@ internal sealed class DropDownSurface : Control {
     _popup = null;
     this.OwnerWindow = null;
     this.ActiveControl = null;
+    if (ReferenceEquals(_last, this))
+      _last = null;
     for (var i = 0; i < _dropDown.Items.Count; ++i)
       if (_dropDown.Items[i] is ToolStripControlHost host)
         host.Placed = false;
@@ -117,7 +125,10 @@ internal sealed class DropDownSurface : Control {
   private protected override IControlPeer CreatePeer(IPlatformBackend backend) => new PopupContents(_popup!);
 
   /// <summary>Takes note of the hosted control the keyboard went to.</summary>
-  internal void NotifyFocusGained(Control gained) => this.ActiveControl = gained;
+  internal void NotifyFocusGained(Control gained) {
+    this.ActiveControl = gained;
+    _last = this;
+  }
 
   /// <summary>
   /// The key preprocessing of <see cref="Form.ProcessDialogKey(Control, KeyEventArgs)"/> for a hosted control: the
