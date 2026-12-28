@@ -319,6 +319,9 @@ internal static partial class VbSemanticRepair {
         case ("Activator", "CreateInstance") when arguments is [{ Expression: TypeOfExpressionSyntax created }, ..] && this.Model(call).GetTypeInfo(created.Type, _token).Type is { } made and not IErrorTypeSymbol:
           origin.Add(made);
           return origin;
+        case ("Activator", "CreateInstance") when arguments.Count > 0 && this.ProgId(arguments[0].Expression) is { } program:
+          origin.Com = program;
+          return origin;
         case ("LateBound", "Index") when arguments.Count > 0:
           return this.Elements(arguments[0].Expression, seen);
         case ("LateBound", "Concatenate" or "Text"):
@@ -333,6 +336,18 @@ internal static partial class VbSemanticRepair {
           return this.Elements(receiver, seen);
       }
       return Unknown();
+    }
+
+    /// <summary>
+    /// The ProgID of <c>Type.GetTypeFromProgID("…")</c>, written in place or stored in a variable; empty where the code does
+    /// not say which, <see langword="null"/> for any other type.
+    /// </summary>
+    private string? ProgId(ExpressionSyntax type) {
+      type = Unwrapped(type);
+      if (type is not InvocationExpressionSyntax && this.Symbol(type) is ILocalSymbol or IFieldSymbol && _values.TryGetValue(this.Symbol(type)!.OriginalDefinition, out var stored))
+        return stored.Select(v => v.Value).OfType<InvocationExpressionSyntax>().Select(this.ProgId).FirstOrDefault(p => p is not null);
+      return type is InvocationExpressionSyntax call && this.Symbol(call) is IMethodSymbol { Name: "GetTypeFromProgID" or "GetTypeFromCLSID", ContainingType.Name: "Type" } method
+        ? method.Name == "GetTypeFromProgID" ? (call.ArgumentList.Arguments.FirstOrDefault()?.Expression as LiteralExpressionSyntax)?.Token.ValueText ?? "" : "" : null;
     }
 
     /// <summary>The elements of a collection or array.</summary>

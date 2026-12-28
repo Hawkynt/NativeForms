@@ -162,7 +162,7 @@ file. The report window opens that line. Entries the C# check and the C# import 
 name the `.vb` line it came from as `convertedFrom`.
 
 - **Late binding** of members the project does not decide: the statement is kept aside, and the report names the reason.
-  - *The object is a COM object*, from `CreateObject`, `GetObject` or a member of such an object: only `IDispatch` finds its
+  - *The object is a COM object*, from `CreateObject`, `GetObject`, `Type.GetTypeFromProgID` or a member of such an object: only `IDispatch` finds its
     members, and NativeAOT has no counterpart. The entry names the ProgID and what replaces it.
   - *The member is not public*: Visual Basic finds only public members at run time, so the original throws here.
   - *Several overloads*, one of which takes a type derived from the argument's: Visual Basic picks it by the value.

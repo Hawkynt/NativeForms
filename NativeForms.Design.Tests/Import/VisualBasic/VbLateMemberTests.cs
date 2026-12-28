@@ -363,6 +363,9 @@ internal sealed class VbLateMemberTests {
           Dim parts As New List(Of Object)
           parts.Add(label)
           parts(0).Left = 1
+          Dim wordType As Type = Type.GetTypeFromProgID("Word.Application")
+          Dim word As Object = Activator.CreateInstance(wordType)
+          word.Quit()
           Dim h As Object = New Hider
           h.Secret = 1
           h.Take(value)
@@ -378,6 +381,7 @@ internal sealed class VbLateMemberTests {
     Assert.Multiple(() => {
       Assert.That(open["Late binding: xl.Workbooks"], Does.Contain("COM object (Excel.Application)"));
       Assert.That(open["Late binding: parts[0].Left"], Does.Contain("COM object"), "a value of a COM object's member is one");
+      Assert.That(open["Late binding: word.Quit"], Does.Contain("COM object (Word.Application)"));
       Assert.That(open["Late binding: h.Secret"], Does.Contain("Hider.Secret is not public"));
       Assert.That(open["Late binding: h.Take"], Does.Contain("several overloads"));
       Assert.That(open["Late binding: value.NobodyHasThis"], Does.Contain("No type the project declares or uses has a public member"));
