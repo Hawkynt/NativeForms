@@ -67,6 +67,8 @@ public sealed class FunnelRenderer : ShapeRenderer {
       if (isFunnel) {
         wide = points[i].Y / most;
         narrow = Next(points, i) / most;
+        if (series.OptionsOrDefault is { NeckWidth: >= 0 } options)
+          (wide, narrow) = Neck(wide, used, used + share, options.NeckWidth, 1 - options.NeckHeight);
       }
 
       used += share;
@@ -98,6 +100,16 @@ public sealed class FunnelRenderer : ShapeRenderer {
       if (beside.Right <= bounds.Right && bottom - top >= size.Height * 2 / 3)
         shapes.Text(text, series.Geometry.LabelFont, LabelInk(context, series), beside);
     }
+  }
+
+  /// <summary>
+  /// The shares of the plot's width a stage begins and ends with above a neck: as wide as its value, less the further
+  /// down it stands; from <paramref name="start"/> on the neck.
+  /// </summary>
+  private static (double Wide, double Narrow) Neck(double value, double from, double to, double neck, double start) {
+    return (At(from), At(to));
+
+    double At(double height) => height >= start - 1e-9 ? neck : value * (1 - height / start * (1 - neck));
   }
 
   /// <summary>The value the stage after <paramref name="index"/> starts with; the last stage keeps its own.</summary>

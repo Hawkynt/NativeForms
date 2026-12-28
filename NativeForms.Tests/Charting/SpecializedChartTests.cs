@@ -35,6 +35,60 @@ internal sealed class SpecializedChartTests {
   }
 
   [Test]
+  public void A_funnel_with_a_neck_narrows_to_it_and_keeps_its_width_below() {
+    var chart = Plain(ChartType.Funnel, [100, 100, 100, 100]);
+    chart.Series[0].Options.NeckWidth = 0.25;
+    chart.Series[0].Options.NeckHeight = 0.5;
+    Paint(chart);
+    var plot = chart.DefaultArea.Context.PlotArea.Width;
+    Assert.Multiple(() => {
+      Assert.That(Box(chart, 0, 0).Width, Is.EqualTo(plot).Within(2));
+      Assert.That(Box(chart, 0, 1).Width, Is.EqualTo(plot * 0.625).Within(2), "half way down to the neck");
+      Assert.That(Box(chart, 0, 2).Width, Is.EqualTo(plot * 0.25).Within(2));
+      Assert.That(Box(chart, 0, 3).Width, Is.EqualTo(plot * 0.25).Within(2));
+    });
+  }
+
+  [Test]
+  public void A_gauge_of_half_a_circle_uses_the_room_the_other_half_leaves() {
+    var whole = Plain(ChartType.Gauge, [50]);
+    Realize(whole, 480, 200).RaisePaint();
+    var half = Plain(ChartType.Gauge, [50]);
+    half.Series[0].Options.StartAngle = -90;
+    half.Series[0].Options.SweepAngle = 180;
+    var g = Realize(half, 480, 200).RaisePaint();
+    var needle = g.Operations.Last(static o => o.StartsWith("fillpoly", StringComparison.OrdinalIgnoreCase));
+    Assert.Multiple(() => {
+      Assert.That(Box(half, 0, 0).Width, Is.GreaterThanOrEqualTo(Box(whole, 0, 0).Width));
+      Assert.That(needle, Does.Contain($" {Middle(Box(half, 0, 0)).X},"), "half way is straight up");
+      Assert.That(half.DefaultArea.Context.Bounds.Contains(Box(half, 0, 0)), Is.True);
+    });
+  }
+
+  [TestCase(-1)]
+  [TestCase(0)]
+  [TestCase(8)]
+  public void The_gap_of_a_treemap_is_the_one_asked_for(int gap) {
+    var chart = Plain(ChartType.Treemap, [1, 1]);
+    chart.Series[0].Options.TreemapLayout = TreemapLayout.Dice;
+    chart.Series[0].Options.CellGap = gap;
+    Paint(chart);
+    Assert.That(Box(chart, 0, 1).Left - Box(chart, 0, 0).Right, Is.EqualTo(Math.Max(0, gap)).Within(1));
+  }
+
+  [Test]
+  public void An_icon_array_shares_out_as_many_figures_as_asked_for() {
+    static int Figures(int count) {
+      var chart = Plain(ChartType.IconArray, [3, 1]);
+      chart.Series[0].Options.SymbolCount = count;
+      Paint(chart);
+      return Shapes(chart).Count;
+    }
+
+    Assert.That(Figures(100), Is.EqualTo(Figures(20) * 5));
+  }
+
+  [Test]
   public void A_gauge_points_at_its_value_between_the_ends_of_its_scale() {
     var chart = Plain(ChartType.Gauge, [50]);
     var g = Paint(chart);

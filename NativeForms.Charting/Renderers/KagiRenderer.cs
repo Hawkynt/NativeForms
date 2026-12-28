@@ -95,7 +95,7 @@ public sealed class KagiRenderer : ShapeRenderer {
 
     int Pixel(double price) => context.YToPixel(price, series.YAxisType);
 
-    Color Color() => yang ? FinancialRenderer.RisingColor : FinancialRenderer.FallingColor;
+    Color Color() => FinancialRenderer.TrendColor(series, yang);
 
     int Width() => yang ? context.Scale(3) : Math.Max(1, context.Scale(1));
   }

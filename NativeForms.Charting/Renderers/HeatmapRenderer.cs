@@ -58,7 +58,7 @@ public sealed class HeatmapRenderer : ShapeRenderer {
         var series = context.Series[s];
         var point = series.Points.Items[i];
         var fill = point.Color.IsEmpty ? scale.Of(point.Y) : point.Color;
-        var box = MatrixLayout.Cell(plot, grid.Columns, grid.Rows, column, row, matrix ? 2 : 1);
+        var box = MatrixLayout.Cell(plot, grid.Columns, grid.Rows, column, row, context.Series[0].OptionsOrDefault.CellGap is >= 0 and var gap ? gap : matrix ? 2 : 1);
         shapes.Rectangle(s, i, box, fill);
         if (matrix)
           TextInside(context, context.Chart!.FormatLabel(series, i, double.NaN), series.Geometry.LabelFont, fill, box, series.LabelForeColor);
