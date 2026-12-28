@@ -17,7 +17,8 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// </para>
 /// <para>
 /// Everything is asynchronous, so the start of the loop does not wait for the bus. Without a session bus or such a manager
-/// nothing is registered and the session ends unannounced.
+/// <see cref="GtkXsmpClient"/> looks for one that speaks the older X protocol; without that too the session ends unannounced.
+/// A sandboxed application asks the desktop portal first (<see cref="GtkSessionPortal"/>).
 /// </para>
 /// </remarks>
 internal static unsafe class GtkSessionManager {
@@ -47,14 +48,18 @@ internal static unsafe class GtkSessionManager {
     ++_run;
     _service = 0;
     if (BusForTest != 0)
-      Register(BusForTest);
-    else if (HasSessionBus())
+      Connect(BusForTest);
+    else if (GtkXsmpClient.ManagerForTest is null && HasSessionBus())
       NativeMethods.g_bus_get(NativeMethods.G_BUS_TYPE_SESSION, 0, &OnBus, _run);
+    else
+      GtkXsmpClient.Start();
   }
 
   /// <summary>Leaves the session manager again, so it does not ask an application that no longer runs a loop.</summary>
   internal static void Stop() {
     ++_run;
+    GtkXsmpClient.Stop();
+    GtkSessionPortal.Stop();
     Unsubscribe();
     if (_client is { } client)
       Unregister(_bus, client);
@@ -64,6 +69,18 @@ internal static unsafe class GtkSessionManager {
       NativeMethods.g_object_unref(_bus);
     _bus = 0;
   }
+
+  /// <summary>Looks for who announces the end of the session on <paramref name="bus"/>: in a sandbox the portal first.</summary>
+  private static void Connect(nint bus) {
+    _bus = bus;
+    if (GtkSessionPortal.IsSandboxed)
+      GtkSessionPortal.Start(bus);
+    else
+      Register(bus);
+  }
+
+  /// <summary>There is no portal that announces it: a sandbox may still let the session manager through.</summary>
+  internal static void OnNoPortal(nint bus) => Register(bus);
 
   /// <summary>Whether there is a session bus to connect to: without one GIO would try to launch it.</summary>
   private static bool HasSessionBus()
@@ -75,7 +92,6 @@ internal static unsafe class GtkSessionManager {
   /// client's path since the own one is not known yet: one sent right after the answer would otherwise be missed.
   /// </summary>
   private static void Register(nint bus) {
-    _bus = bus;
     var service = _services[_service];
     _subscription = NativeMethods.g_dbus_connection_signal_subscribe(bus, service.Name, service.Client, null, null, null, 0, &OnSignal, _run, 0);
     var arguments = stackalloc nint[2] {
@@ -112,17 +128,20 @@ internal static unsafe class GtkSessionManager {
       var bus = NativeMethods.g_bus_get_finish(result, out var error);
       if (error != 0)
         NativeMethods.g_error_free(error);
-      if (bus == 0)
-        return;
-
       if (run != _run) {
-        NativeMethods.g_object_unref(bus);
+        if (bus != 0)
+          NativeMethods.g_object_unref(bus);
+        return;
+      }
+
+      if (bus == 0) {
+        GtkXsmpClient.Start();
         return;
       }
 
       // A shared connection ends the process when the bus goes away; an application that only listens must survive that.
       NativeMethods.g_dbus_connection_set_exit_on_close(bus, 0);
-      Register(bus);
+      Connect(bus);
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
@@ -131,11 +150,7 @@ internal static unsafe class GtkSessionManager {
   [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
   private static void OnRegistered(nint bus, nint result, nint run) {
     try {
-      var reply = NativeMethods.g_dbus_connection_call_finish(bus, result, out var error);
-      if (error != 0)
-        NativeMethods.g_error_free(error);
-
-      var client = ClientPath(reply);
+      var client = ReadPath(NativeMethods.g_dbus_connection_call_finish(bus, result, out var error), error);
       if (run != _run) {
         // The loop ended before the answer came.
         if (client is not null)
@@ -147,8 +162,10 @@ internal static unsafe class GtkSessionManager {
         Unsubscribe();
         if (++_service < _services.Length)
           Register(bus);
-        else
+        else {
           _service = 0;
+          GtkXsmpClient.Start();
+        }
         return;
       }
 
@@ -159,8 +176,10 @@ internal static unsafe class GtkSessionManager {
     }
   }
 
-  /// <summary>The client object's path out of <c>RegisterClient</c>'s <c>(o)</c> reply, which is released; null without one.</summary>
-  private static string? ClientPath(nint reply) {
+  /// <summary>The object path out of a call's <c>(o)</c> reply; null without one. Releases the reply and the error.</summary>
+  internal static string? ReadPath(nint reply, nint error) {
+    if (error != 0)
+      NativeMethods.g_error_free(error);
     if (reply == 0)
       return null;
 
