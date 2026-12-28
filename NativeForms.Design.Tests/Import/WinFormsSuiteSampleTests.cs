@@ -518,4 +518,76 @@ internal sealed class WinFormsSuiteSampleTests {
       Assert.That(result.Files["Settings.Designer.cs"], Does.Not.Contain("UseSelectable").And.Not.Contain("MetroFramework.Controls"));
     });
   }
+
+  [Test]
+  public void Given_AFarsiLibraryTabStrip_Then_ItBecomesATabControlWithClosableTabs() {
+    var (result, scene) = Convert("farsilibrary.json",
+      ("Editor.Designer.cs", """
+        namespace Notes;
+        partial class Editor {
+          private System.ComponentModel.IContainer components = null;
+          private void InitializeComponent() {
+            this.files = new FarsiLibrary.Win.FATabStrip();
+            ((System.ComponentModel.ISupportInitialize)(this.files)).BeginInit();
+            this.SuspendLayout();
+            this.files.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.files.Name = "files";
+            this.files.Text = "faTabStrip1";
+            this.files.TabStripItemClosing += new FarsiLibrary.Win.TabStripItemClosingHandler(this.OnClosing);
+            this.files.TabStripItemSelectionChanged += new FarsiLibrary.Win.TabStripItemChangedHandler(this.OnChanged);
+            this.ClientSize = new System.Drawing.Size(400, 300);
+            this.Controls.Add(this.files);
+            this.Name = "Editor";
+            ((System.ComponentModel.ISupportInitialize)(this.files)).EndInit();
+            this.ResumeLayout(false);
+          }
+
+          private FarsiLibrary.Win.FATabStrip files;
+        }
+        """),
+      ("Editor.cs", """
+        using System.Collections.Generic;
+        using System.Windows.Forms;
+        using FarsiLibrary.Win;
+        namespace Notes;
+        partial class Editor : Form {
+          public Editor() { InitializeComponent(); }
+
+          private void OnClosing(TabStripItemClosingEventArgs e) => e.Cancel = !Save(e.Item);
+
+          private void OnChanged(TabStripItemChangedEventArgs e) => this.Text = e.Item.Title;
+
+          private bool Save(FATabStripItem tab) => tab.Title != "" && files.SelectedItem != tab;
+
+          public void Open(string name) {
+            var box = new TextBox();
+            var tab = new FATabStripItem(name, box);
+            files.AddTab(tab);
+            files.SelectedItem = tab;
+            files.SelectedItem = box.Parent as FATabStripItem;
+          }
+
+          public void CloseAll() {
+            var tabs = new List<FATabStripItem>();
+            foreach (FATabStripItem tab in files.Items)
+              tabs.Add(tab);
+            foreach (var tab in tabs) {
+              var args = new TabStripItemClosingEventArgs(tab);
+              OnClosing(args);
+              if (!args.Cancel)
+                files.RemoveTab(tab);
+            }
+          }
+        }
+        """));
+
+    var code = result.Files["Editor.cs"];
+    var designer = result.Files["Editor.Designer.cs"];
+    Assert.Multiple(() => {
+      Assert.That(((TabControl)scene.Find("files")!).ShowCloseButtons, Is.True, designer);
+      Assert.That(designer, Does.Contain(".TabClosing += (__sender, __e) => this.OnClosing(__e);").And.Contain(".Selected += (__sender, __e) => this.OnChanged(__e);"));
+      Assert.That(code, Does.Contain("new global::Hawkynt.NativeForms.TabPage(name) { Controls = { box } }").And.Contain("files.TabPages.Add(tab);")
+        .And.Contain("files.TabPages.Remove(tab);").And.Contain("Save(e.Page)").And.Contain("e.TabPage.Text"), code);
+    });
+  }
 }

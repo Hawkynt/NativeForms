@@ -114,10 +114,11 @@ internal static class WinFormsDefaults {
     _ => null,
   };
 
-  /// <summary>The WinForms type a creation names, fully qualified or through <c>using System.Windows.Forms</c>; a user's own type is not one.</summary>
+  /// <summary>The WinForms type a creation names, fully qualified or through <c>using System.Windows.Forms</c>, or a fully
+  /// qualified type of a mapped control suite; a user's own type is not one.</summary>
   private static WinFormsTypeMap? TypeOf(TypeSyntax type, WinFormsMapping mapping, bool importsForms) {
     var name = type.ToString().Replace("global::", "", StringComparison.Ordinal);
-    var full = name.StartsWith(Forms, StringComparison.Ordinal) ? name : importsForms && !name.Contains('.', StringComparison.Ordinal) ? Forms + name : null;
+    var full = name.Contains('.', StringComparison.Ordinal) ? name : importsForms ? Forms + name : null;
     return full is null ? null : mapping.FindType(full) is { IsSupported: true } found && found.Source == full ? found : null;
   }
 }

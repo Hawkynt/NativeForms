@@ -78,6 +78,11 @@ internal sealed partial class WinFormsRewriter {
     if (receiver is IdentifierNameSyntax or MemberAccessExpressionSyntax { Expression: ThisExpressionSyntax }
         && _fields.TryGetValue(DesignValue.LastIdentifier(receiver), out var field) && Mapping.FindType(field) is { IsThirdParty: true })
       return field;
+    // A member of a mapped type whose entry states its type (e.Item, strip.SelectedItem).
+    if (receiver is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression, Expression: not ThisExpressionSyntax } member
+        && this.ThirdPartyOwner(member.Expression) is { } owner && Mapping.FindProperty(owner, member.Name.Identifier.ValueText)?.SourceType is { } stated
+        && Mapping.FindType(stated) is { IsThirdParty: true })
+      return stated;
     return null;
   }
 

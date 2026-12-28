@@ -264,7 +264,25 @@ internal sealed partial class WinFormsRewriter {
 
     var arguments = Fill(rule.Args ?? "{e}", n => n switch { "target" => target, "sender" => "__sender", "e" => "__e", _ => null })!;
     this.Record(statement, map.Source, Describe(map, "subscription"));
-    return [$"{target}.{e} += (__sender, __e) => {visited}(__sender, {arguments});"];
+    // A vendor's own delegate can leave out the sender (FATabStrip.TabStripItemClosing): the method it names tells.
+    var info = model.GetSymbolInfo(handler);
+    var alone = (info.Symbol ?? info.CandidateSymbols.FirstOrDefault()) is IMethodSymbol { Parameters.Length: 1 };
+    return [$"{target}.{e} += (__sender, __e) => {visited}({(alone ? "" : "__sender, ")}{arguments});"];
+  }
+
+  /// <summary>
+  /// A constructor call of a third-party type whose mapping has a <c>new</c> method with a rule, as that rule's
+  /// expression, or <see langword="null"/>. A call with another number of arguments is left to the compiler check.
+  /// </summary>
+  private ExpressionSyntax? TranslateCreation(ObjectCreationExpressionSyntax node, string? source) {
+    if (source is null || node.ArgumentList is not { Arguments.Count: > 0 } arguments || node.Initializer is not null || WinFormsMapping.IsFramework(source)
+        || Mapping.FindMethod(source, "new") is not { Kind: WinFormsMemberKind.Translate, Translation.Call: { } call } map
+        || this.Translated(node, map, call, null, null, [.. arguments.Arguments.Select(a => a.Expression)]) is not [var single]
+        || ParseStatement(single) is not ExpressionStatementSyntax { Expression: var expression })
+      return null;
+
+    this.MappedThirdParty(node.Type, source, Mapping.FindType(source)!.FullTarget!);
+    return expression.WithTriviaFrom(node);
   }
 
   private string[]? Untranslated(SyntaxNode statement, WinFormsMemberMap map, string reason) {
