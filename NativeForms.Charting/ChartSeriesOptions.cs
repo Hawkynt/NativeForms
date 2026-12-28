@@ -61,11 +61,35 @@ public sealed class ChartSeriesOptions : ChartElement {
     set => this.Set(ref field, Math.Clamp(value, 1, 8));
   } = 3;
 
-  /// <summary>The colour of the negative side: a horizon's values below zero; <see cref="Color.Empty"/> takes the palette's second colour.</summary>
+  /// <summary>The colour of the negative side: a horizon's or heatmap's values below zero; <see cref="Color.Empty"/> takes the palette's second colour.</summary>
   public Color LowColor {
     get => field;
     set => this.Set(ref field, value);
   }
+
+  /// <summary>Where the quadrants of a quadrant chart meet on the X axis; <see cref="double.NaN"/> is its middle.</summary>
+  public double CenterX {
+    get => field;
+    set => this.Set(ref field, value);
+  } = double.NaN;
+
+  /// <summary>Where the quadrants of a quadrant chart meet on the Y axis; <see cref="double.NaN"/> is its middle.</summary>
+  public double CenterY {
+    get => field;
+    set => this.Set(ref field, value);
+  } = double.NaN;
+
+  /// <summary>The names of a quadrant chart's quadrants: top right, top left, bottom left, bottom right; <see langword="null"/> numbers them I to IV.</summary>
+  public string[]? QuadrantNames {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>How many steps a contour chart divides its values into, 2 to 32.</summary>
+  public int Levels {
+    get => field;
+    set => this.Set(ref field, Math.Clamp(value, 2, 32));
+  } = 8;
 
   /// <summary>How a treemap divides its area.</summary>
   public TreemapLayout TreemapLayout {

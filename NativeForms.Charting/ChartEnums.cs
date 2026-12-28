@@ -181,6 +181,33 @@ public enum ChartType {
 
   /// <summary>One row of cells per series, the stronger the colour the higher the value.</summary>
   OneDimensionalHeatmap,
+
+  /// <summary>Markers over categories instead of a number axis.</summary>
+  CategoricalScatter,
+
+  /// <summary>Markers joined in the order of the points, arrows showing the way.</summary>
+  ConnectedScatter,
+
+  /// <summary>A scatter chart cut into four named quarters.</summary>
+  QuadrantChart,
+
+  /// <summary>A grid of cells (<see cref="ChartCell"/>, or a row per series), the stronger the colour the higher the value.</summary>
+  Heatmap,
+
+  /// <summary>A heatmap that writes the value into every cell.</summary>
+  MatrixChart,
+
+  /// <summary>How closely every two series go together: a grid of correlation coefficients from -1 to 1.</summary>
+  Correlogram,
+
+  /// <summary>A grid of small scatter charts, every series against every other.</summary>
+  ScatterMatrix,
+
+  /// <summary>Hexagons over a scatter of many points, the stronger the colour the more points in them.</summary>
+  Hexbin,
+
+  /// <summary>The heights of a grid of values (<see cref="ChartCell"/>) as shaded steps with lines between them.</summary>
+  Contour,
 }
 
 /// <summary>The shape drawn at a data point.</summary>
