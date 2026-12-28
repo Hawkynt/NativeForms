@@ -14,6 +14,11 @@ internal static class ChartSamples {
     ("Trend", [
       ChartType.StreamGraph, ChartType.Sparkline, ChartType.RangeArea, ChartType.BumpArea, ChartType.Barcode,
     ]),
+    ("Part-to-whole", [
+      ChartType.SemiCircleDonut, ChartType.NestedDonut, ChartType.Treemap, ChartType.CircularTreemap, ChartType.ConvexTreemap,
+      ChartType.Sunburst, ChartType.Waffle, ChartType.Icicle, ChartType.Mosaic, ChartType.Marimekko,
+      ChartType.Parliament, ChartType.Unit,
+    ]),
   ];
 
   /// <summary>A chart of <paramref name="type"/> with sample data.</summary>
@@ -121,6 +126,58 @@ internal static class ChartSamples {
           years.Points.AddXY(1965d + i, Math.Round(temperatures[i] + i * 0.03, 2));
         break;
       }
+
+      case ChartType.SemiCircleDonut:
+        chart.Title = "Energy mix";
+        Labelled(chart, "Mix", ["Wind", "Solar", "Gas", "Coal", "Other"], 34, 21, 17, 16, 12);
+        chart.Series[0].LabelFormat = "0'%'";
+        chart.ShowDataLabels = true;
+        break;
+      case ChartType.NestedDonut:
+        chart.Title = "Revenue by channel";
+        Labelled(chart, "2024", ["Shop", "Web", "Partners"], 38, 47, 15);
+        Labelled(chart, "2020", ["Shop", "Web", "Partners"], 61, 24, 15);
+        Labelled(chart, "2016", ["Shop", "Web", "Partners"], 80, 9, 11);
+        break;
+      case ChartType.Treemap:
+      case ChartType.CircularTreemap:
+      case ChartType.ConvexTreemap:
+      case ChartType.Sunburst:
+      case ChartType.Icicle: {
+        chart.Title = "Disk usage, GB";
+        chart.ShowLegend = type is ChartType.CircularTreemap or ChartType.ConvexTreemap;
+        var disk = chart.Series.Add("Disk");
+        foreach (var (id, parent, size) in new (string, string?, double)[] {
+                   ("Home", null, 0), ("System", null, 0), ("Media", null, 0), ("Backup", null, 90),
+                   ("Photos", "Media", 74), ("Music", "Media", 41), ("Films", "Media", 118),
+                   ("Documents", "Home", 22), ("Projects", "Home", 0), ("Mail", "Home", 14),
+                   ("Sources", "Projects", 31), ("Builds", "Projects", 27),
+                   ("Programs", "System", 46), ("Libraries", "System", 28), ("Logs", "System", 7),
+                 })
+          disk.Points.Add(new ChartNode(id, id, size, parent));
+        break;
+      }
+      case ChartType.Waffle:
+        chart.Title = "How people commute";
+        Labelled(chart, "Commute", ["Car", "Train", "Bike", "On foot"], 47, 26, 18, 9);
+        break;
+      case ChartType.Mosaic:
+      case ChartType.Marimekko:
+        chart.Title = type == ChartType.Mosaic ? "Tickets by cabin" : "Market by region";
+        string[] parts = type == ChartType.Mosaic ? ["First", "Second", "Third"] : ["Phones", "Tablets", "Laptops"];
+        Labelled(chart, type == ChartType.Mosaic ? "Women" : "Europe", parts, 144, 103, 196);
+        Labelled(chart, type == ChartType.Mosaic ? "Men" : "Asia", parts, 179, 168, 493);
+        Labelled(chart, type == ChartType.Mosaic ? "Children" : "America", parts, 60, 124, 109);
+        chart.ShowDataLabels = true;
+        break;
+      case ChartType.Parliament:
+        chart.Title = "Seats";
+        Labelled(chart, "Seats", ["Left", "Greens", "Centre", "Liberals", "Right"], 39, 118, 206, 92, 152);
+        break;
+      case ChartType.Unit:
+        chart.Title = "Volunteers";
+        Labelled(chart, "Volunteers", ["North", "South", "East"], 42, 27, 18);
+        break;
     }
 
     return chart;

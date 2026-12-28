@@ -303,7 +303,7 @@ public sealed class ChartShapes {
 
     for (var i = 0; i < _labelCount; ++i) {
       ref readonly var label = ref _labels[i];
-      graphics.DrawText(label.Text, label.Font, label.Color, label.Box, label.Alignment);
+      graphics.DrawText(label.Text, label.Font, label.Color, label.Box, label.Alignment, TextTrimming.Ellipsis);
     }
   }
 

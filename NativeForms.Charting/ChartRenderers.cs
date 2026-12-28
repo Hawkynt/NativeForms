@@ -77,6 +77,18 @@ public static class ChartRenderers {
     ChartType.RangeArea => RangeAreaRenderer.RangeArea,
     ChartType.BumpArea => BumpAreaRenderer.BumpArea,
     ChartType.Barcode => BarcodeRenderer.Barcode,
+    ChartType.SemiCircleDonut => RingRenderer.SemiCircleDonut,
+    ChartType.NestedDonut => RingRenderer.NestedDonut,
+    ChartType.Treemap => TreemapRenderer.Treemap,
+    ChartType.CircularTreemap => TreemapRenderer.CircularTreemap,
+    ChartType.ConvexTreemap => TreemapRenderer.ConvexTreemap,
+    ChartType.Sunburst => PartitionRenderer.Sunburst,
+    ChartType.Waffle => UnitRenderer.Waffle,
+    ChartType.Icicle => PartitionRenderer.Icicle,
+    ChartType.Mosaic => MosaicRenderer.Mosaic,
+    ChartType.Marimekko => MosaicRenderer.Marimekko,
+    ChartType.Parliament => UnitRenderer.Parliament,
+    ChartType.Unit => UnitRenderer.Unit,
     _ => null,
   };
 }

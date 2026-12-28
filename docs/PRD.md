@@ -2551,7 +2551,10 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Comparison: `DivergingStackedBar`, `Lollipop`, `DotPlot`, `Dumbbell`, `Bullet`, `Radar`,
         `PolarArea`, `Nightingale`, `RangePlot`, `SmallMultiples` (`ComparisonChartTests`)
   - [x] Trend: `StreamGraph`, `Sparkline`, `RangeArea`, `BumpArea`, `Barcode` (`TrendChartTests`)
-  - [ ] Part-to-whole: semi-circle and nested donut, treemaps, sunburst, waffle, icicle, mosaic, Marimekko, parliament, unit
+  - [x] Part-to-whole: `SemiCircleDonut`, `NestedDonut`, `Treemap` (squarified, slice, dice, slice and
+        dice, binary), `CircularTreemap`, `ConvexTreemap`, `Sunburst`, `Waffle`, `Icicle`, `Mosaic`,
+        `Marimekko`, `Parliament`, `Unit`; hierarchies as `ChartNode` points naming their parent
+        (`PartToWholeChartTests`)
   - [ ] Distribution: histograms, box plot, violin, density, beeswarm, strip, jitter, ridgeline, horizon, cumulative, population pyramid, one-dimensional heatmap
   - [ ] Correlation: categorical and connected scatter, heatmap, correlogram, scatter matrix, hexbin, contour, quadrant, matrix
   - [ ] Ranking: ordered bar, slope, bump, parallel coordinates, radial bar, table heatmap, table

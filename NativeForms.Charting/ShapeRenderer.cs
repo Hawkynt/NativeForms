@@ -244,6 +244,47 @@ public abstract class ShapeRenderer : ChartRenderer {
     return Mix(context.Chart!.BackColor, color, 0.12 + 0.88 * Math.Clamp(double.IsNaN(share) ? 0 : share, 0, 1));
   }
 
+  /// <summary>
+  /// Adds a text centred on the middle of a ring's slice in the ink that reads on <paramref name="fill"/>, unless
+  /// one of its corners would leave the slice.
+  /// </summary>
+  protected static bool TextInSector(ChartRenderContext context, string text, Font font, Color fill, Point center, double inner, double outer, double start, double sweep) {
+    ArgumentNullException.ThrowIfNull(context);
+    if (string.IsNullOrEmpty(text))
+      return false;
+
+    var size = context.MeasureText(text, font);
+    var middle = ChartShapes.OnCircle(center, inner <= 0 && sweep >= 360 ? 0 : inner <= 0 ? outer * 0.62 : (inner + outer) / 2, start + sweep / 2);
+    var box = new Rectangle(middle.X - size.Width / 2, middle.Y - size.Height / 2, size.Width, size.Height);
+    foreach (var corner in (ReadOnlySpan<Point>)[box.Location, new(box.Right, box.Top), new(box.Left, box.Bottom), new(box.Right, box.Bottom)]) {
+      double dx = corner.X - center.X, dy = corner.Y - center.Y;
+      var distance = Math.Sqrt(dx * dx + dy * dy);
+      if (distance > outer - 1 || distance < inner + 1)
+        return false;
+
+      var angle = Math.Atan2(dy, dx) * 180 / Math.PI + 90 - start;
+      angle -= Math.Floor(angle / 360) * 360;
+      if (sweep < 360 && angle > sweep)
+        return false;
+    }
+
+    context.Shapes.Text(text, font, InkOn(context, fill), box);
+    return true;
+  }
+
+  /// <summary>Whether a series is the first of the chart that a renderer draws and the legend lists: the one that names what all of them share.</summary>
+  protected bool IsFirstOfItsKind(ChartSeries series) {
+    ArgumentNullException.ThrowIfNull(series);
+    if (series.Chart is not { } chart)
+      return true;
+
+    foreach (var other in chart.Series.Items)
+      if (ReferenceEquals(other.Renderer, series.Renderer) && ReferenceEquals(chart.AreaOf(other), chart.AreaOf(series)) && other.IsVisibleInLegend && other.Visible)
+        return ReferenceEquals(other, series);
+
+    return true;
+  }
+
   /// <summary>A quiet surface for tracks, bands and map backgrounds: the background with a little of the text colour.</summary>
   protected static Color Surface(ChartRenderContext context, double strength = 0.08) {
     ArgumentNullException.ThrowIfNull(context);

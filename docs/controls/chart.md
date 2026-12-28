@@ -97,6 +97,22 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `RangeArea` | The band between two values, with a line at an optional middle. | low, high, middle |
 | `BumpArea` | A band per series at its rank, rank 1 on top. | rank, optional width |
 | `Barcode` | A stripe at each X value, the stronger the higher the value; a row per series. | |
+| **Part to whole** | | |
+| `SemiCircleDonut`, `NestedDonut` | A donut bent into a half circle; a ring per series with the same colours in each. | |
+| `Treemap`, `ConvexTreemap`, `CircularTreemap` | A hierarchy as nested rectangles, straight-edged cells or packed circles, as large as their values. | |
+| `Sunburst`, `Icicle` | A hierarchy as rings or rows, each node as wide as its children. | |
+| `Waffle` | A hundred squares shared out by percent. | |
+| `Unit`, `Parliament` | A dot per unit of the values, in a block or as seats in a half circle. | |
+| `Mosaic`, `Marimekko` | A column per series, as wide as its total, divided by the shares of its points. | |
+
+Hierarchies are `ChartNode` points in one series; each has an `Id` and names its parent with `ParentId`:
+
+```csharp
+series.Points.Add(new ChartNode("media", "Media", 0));
+series.Points.Add(new ChartNode("photos", "Photos", 74, parentId: "media"));
+```
+
+Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`, `TreemapLayout`.
 
 A renderer of your own derives from `ShapeRenderer`: override `LayoutShapes` and add rectangles, ellipses,
 polygons, lines and texts to the `ChartShapes` it is given, each with the index of its series and point.
