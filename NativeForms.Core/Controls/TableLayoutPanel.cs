@@ -142,7 +142,7 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
   /// What the table does with a child that no free cell can hold: <see cref="TableLayoutPanelGrowStyle.AddRows"/>
   /// (the default) and <see cref="TableLayoutPanelGrowStyle.AddColumns"/> lay out extra tracks, while
   /// <see cref="ColumnCount"/>/<see cref="RowCount"/> keep the values set, as in WinForms;
-  /// <see cref="TableLayoutPanelGrowStyle.FixedSize"/> makes adding a control to a full table throw.
+  /// <see cref="TableLayoutPanelGrowStyle.FixedSize"/> makes laying out a table too small for its controls throw.
   /// </summary>
   public TableLayoutPanelGrowStyle GrowStyle {
     get => field;
@@ -300,31 +300,27 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
   void ITableLayoutHost.SetRowSpan(object child, int value) => this.SetRowSpan(FlowLayoutSettings.ControlOf(child), value);
 
   /// <summary>
-  /// A <see cref="TableLayoutPanelGrowStyle.FixedSize"/> table refuses a child once the cells its children
-  /// take (spans included) would outnumber the grid's — the WinForms check, made before the child joins.
+  /// Refuses to lay out a <see cref="TableLayoutPanelGrowStyle.FixedSize"/> table whose visible children take more
+  /// cells (spans included) than the grid has, or that holds one pinned beyond it — the check WinForms makes at the
+  /// start of the layout pass, so code that adds the controls before it sets the counts works while suspended.
   /// </summary>
-  /// <exception cref="ArgumentException">The table is full and may not grow.</exception>
-  private protected override void OnChildAdding(Control child) {
-    if (this.GrowStyle != TableLayoutPanelGrowStyle.FixedSize || child.IsLayoutExempt)
-      return;
+  /// <exception cref="ArgumentException">The table is too small for its children and may not grow.</exception>
+  private void ThrowIfFull(int columns, int rows, int children) {
+    long cells = 0;
+    for (var i = 0; i < children; ++i) {
+      var child = this.Controls[i];
+      if (child.IsLayoutExempt || !child.IsVisibleLocal)
+        continue;
 
-    var columns = this.ColumnCount;
-    var rows = this.RowCount;
-    var cells = this.CellsOf(this.GetSlot(child), columns, rows);
-    var children = this.Controls;
-    for (var i = 0; i < children.Count; ++i)
-      if (!children[i].IsLayoutExempt)
-        cells += this.CellsOf(this.GetSlot(children[i]), columns, rows);
+      var slot = this.GetSlot(child);
+      cells += (long)slot.ColumnSpan * slot.RowSpan;
+      if (slot.Column >= 0 && slot.Row >= 0 && ((long)slot.Column + slot.ColumnSpan > columns || (long)slot.Row + slot.RowSpan > rows))
+        throw new ArgumentException($"A control lies outside the table: its GrowStyle is FixedSize and it has {columns} × {rows} cells.");
+    }
 
-    if (cells <= columns * rows)
-      return;
-
-    _slots.Remove(child); // a cell or span assigned before the add belongs to nothing now
-    throw new ArgumentException($"The table has no room for another control: its GrowStyle is FixedSize and its {columns} × {rows} cells are taken.", nameof(child));
+    if (cells > (long)columns * rows)
+      throw new ArgumentException($"The table has no room for its controls: its GrowStyle is FixedSize and they take {cells} cells of {columns} × {rows}.");
   }
-
-  /// <summary>The number of cells a slot takes, its spans clamped to the grid.</summary>
-  private int CellsOf(Slot slot, int columns, int rows) => Math.Min(slot.ColumnSpan, columns) * Math.Min(slot.RowSpan, rows);
 
   /// <inheritdoc/>
   private protected override void OnChildAdded(Control child) {
@@ -414,12 +410,15 @@ public class TableLayoutPanel : Panel, ITableLayoutHost {
   /// rows until every child fits; <see cref="TableLayoutPanelGrowStyle.AddColumns"/> keeps the rows, starts
   /// from as many columns as the children's cells need (at least the widest span or pinned column) and adds
   /// one until every child fits, then lays out at least <see cref="ColumnCount"/> columns;
-  /// <see cref="TableLayoutPanelGrowStyle.FixedSize"/> keeps the grid and leaves out what does not fit.
+  /// <see cref="TableLayoutPanelGrowStyle.FixedSize"/> keeps the grid and throws when it is too small.
   /// </summary>
   private void PlaceChildren(int children, out int columns, out int rows) {
     columns = this.ColumnCount;
     rows = this.RowCount;
     var growStyle = this.GrowStyle;
+    if (growStyle == TableLayoutPanelGrowStyle.FixedSize)
+      this.ThrowIfFull(columns, rows, children);
+
     var placeColumns = columns;
     if (growStyle == TableLayoutPanelGrowStyle.AddColumns && children > 0) {
       var cells = 0;

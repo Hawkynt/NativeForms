@@ -121,11 +121,20 @@ public class SplitContainer : OwnerDrawnControl, IContainerControl {
   /// The pixel size of <see cref="Panel1"/> along the split axis. Assignments clamp to
   /// <see cref="Panel1MinSize"/>/<see cref="Panel2MinSize"/> against the current control size; one
   /// made before the container's first layout (while it still has its default size) is kept as given
-  /// and clamped by the first layout that has a size.
+  /// and clamped by the first layout that has a size. An assignment that differs raises
+  /// <see cref="SplitterMoved"/> with the centre and the upper-left corner of the bar, as in Windows Forms.
   /// </summary>
+  /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
   public int SplitterDistance {
     get => _splitterDistance;
-    set => this.ApplyDistance(value);
+    set {
+      if (value == _splitterDistance)
+        return;
+
+      ArgumentOutOfRangeException.ThrowIfNegative(value);
+      this.ApplyDistance(value);
+      this.RaiseSplitterMovedAtBar();
+    }
   }
 
   /// <summary>The thickness of the splitter bar in pixels.</summary>
@@ -197,7 +206,8 @@ public class SplitContainer : OwnerDrawnControl, IContainerControl {
     get => field;
     set {
       field = Math.Max(0, value);
-      this.ApplyDistance(_splitterDistance);
+      if (this.ApplyDistance(_splitterDistance))
+        this.RaiseSplitterMovedAtBar();
     }
   } = 25;
 
@@ -206,7 +216,8 @@ public class SplitContainer : OwnerDrawnControl, IContainerControl {
     get => field;
     set {
       field = Math.Max(0, value);
-      this.ApplyDistance(_splitterDistance);
+      if (this.ApplyDistance(_splitterDistance))
+        this.RaiseSplitterMovedAtBar();
     }
   } = 25;
 
@@ -217,7 +228,7 @@ public class SplitContainer : OwnerDrawnControl, IContainerControl {
   /// </summary>
   public event EventHandler<SplitterCancelEventArgs>? SplitterMoving;
 
-  /// <summary>Raised when a splitter move is committed (mouse release or keyboard nudge), with the pointer and the bar's new upper-left corner.</summary>
+  /// <summary>Raised when a splitter move is committed — mouse release, keyboard nudge, or a new <see cref="SplitterDistance"/> set in code — with the pointer and the bar's new upper-left corner.</summary>
   public event EventHandler<SplitterEventArgs>? SplitterMoved;
 
   /// <inheritdoc/>
@@ -473,6 +484,12 @@ public class SplitContainer : OwnerDrawnControl, IContainerControl {
   private void RaiseSplitterMoved(int pointerX, int pointerY) {
     var bar = this.GetSplitterBounds();
     this.OnSplitterMoved(new(pointerX, pointerY, bar.X, bar.Y));
+  }
+
+  /// <summary>Raises <see cref="SplitterMoved"/> for a move made in code, which has no pointer: the bar's centre stands in for it.</summary>
+  private void RaiseSplitterMovedAtBar() {
+    var bar = this.GetSplitterBounds();
+    this.RaiseSplitterMoved(bar.X + (bar.Width / 2), bar.Y + (bar.Height / 2));
   }
 
   /// <summary>

@@ -314,9 +314,9 @@ internal sealed class SplitContainerTests {
   }
 
   [Test]
-  public void A_negative_pending_distance_clamps_to_the_panel1_minimum_once_sized() {
+  public void A_pending_distance_below_the_panel1_minimum_clamps_to_it_once_sized() {
     var split = new SplitContainer();
-    split.SplitterDistance = -10;
+    split.SplitterDistance = 3;
 
     ShownFilling(split);
 
