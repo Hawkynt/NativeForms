@@ -170,7 +170,7 @@ internal static partial class WinFormsApiCoverage {
 
   /// <summary>Why a <c>Control</c> member is out of scope, or <see langword="null"/>.</summary>
   private static string? ControlOutOfScope(ISymbol member) => member.Name switch {
-    "PreProcessMessage" or "PreProcessControlMessage" or "ProcessKeyMessage" or "ProcessKeyEventArgs" or "ReflectMessage" or "ProcessKeyPreview" => WindowMessages,
+    "PreProcessMessage" or "PreProcessControlMessage" or "ProcessKeyEventArgs" or "ReflectMessage" or "ProcessKeyPreview" => WindowMessages,
     "WindowTarget" or "OnNotifyMessage" => "the control's Win32 window procedure chain; a NativeForms control has no window of its own to subclass, and WndProc sees only the synthesized input messages",
     "IsInputChar" or "ProcessDialogChar" => "character preprocessing before KeyPress; NativeForms preprocesses keys (ProcessCmdKey, IsInputKey, ProcessDialogKey) and hands every character to the focused control's KeyPress, mnemonics coming from Alt with the key",
     "CanEnableIme" or "DefaultImeMode" or "ImeModeBase" or "PropagatingImeMode" => ImeModes,

@@ -211,4 +211,52 @@ internal sealed class WndProcTests {
 
     protected override void OnMouseDown(MouseEventArgs e) => ++this.Downs;
   }
+
+  /// <summary>Takes its characters where Windows Forms hands a control its key messages, as FastColoredTextBox does.</summary>
+  private sealed class KeyMessages : OwnerDrawnControl {
+    public readonly List<int> Seen = [];
+    public readonly List<char> Pressed = [];
+    public bool CallsBase = true;
+    protected override bool Focusable => true;
+
+    protected override bool ProcessKeyMessage(ref Message m) {
+      this.Seen.Add(m.Msg);
+      return !this.CallsBase || base.ProcessKeyMessage(ref m);
+    }
+
+    protected override void OnKeyPress(KeyPressEventArgs e) => this.Pressed.Add(e.KeyChar);
+  }
+
+  [Test]
+  public void ProcessKeyMessage_sees_the_key_messages_and_its_base_raises_the_events() {
+    var control = new KeyMessages { Size = new(50, 20) };
+    var form = new Form();
+    form.Controls.Add(control);
+    Application.Run(form, new HeadlessBackend());
+    var canvas = (HeadlessCanvasPeer)control.Peer!;
+
+    canvas.RaiseKeyDown(Keys.A);
+    canvas.RaiseKeyPress('a');
+    canvas.RaiseMouseDown(1, 1);
+
+    Assert.Multiple(() => {
+      Assert.That(control.Seen, Is.EqualTo(new[] { 0x0100, 0x0102 }), "WM_KEYDOWN and WM_CHAR, no mouse message");
+      Assert.That(control.Pressed, Is.EqualTo("a"));
+    });
+  }
+
+  [Test]
+  public void ProcessKeyMessage_that_returns_true_without_its_base_takes_the_key() {
+    var control = new KeyMessages { Size = new(50, 20), CallsBase = false };
+    var form = new Form();
+    form.Controls.Add(control);
+    Application.Run(form, new HeadlessBackend());
+
+    ((HeadlessCanvasPeer)control.Peer!).RaiseKeyPress('a');
+
+    Assert.Multiple(() => {
+      Assert.That(control.Seen, Is.EqualTo(new[] { 0x0102 }));
+      Assert.That(control.Pressed, Is.Empty);
+    });
+  }
 }

@@ -16,6 +16,7 @@ internal sealed class WinFormsKeyPreprocessingTests {
         }
         class Grid : UserControl {
           protected override bool ProcessDialogKey(Keys keyData) => keyData == Keys.Enter || base.ProcessDialogKey(keyData);
+          protected override bool ProcessKeyMessage(ref Message m) => m.Msg == 0x102 || base.ProcessKeyMessage(ref m);
         }
         """,
     }, WinFormsReference.Instance.Folder);
@@ -26,6 +27,7 @@ internal sealed class WinFormsKeyPreprocessingTests {
       Assert.That(code, Does.Not.Contain("#if WINFORMS_ORIGINAL"), code);
       Assert.That(code, Does.Contain("protected override bool ProcessCmdKey(ref Message msg, Keys keyData) {").And.Contain("return base.ProcessCmdKey(ref msg, keyData);"));
       Assert.That(code, Does.Contain("protected override bool ProcessDialogKey(Keys keyData) =>"));
+      Assert.That(code, Does.Contain("protected override bool ProcessKeyMessage(ref Message m) =>"));
     });
   }
 }
