@@ -213,6 +213,12 @@ public class ChartAxis : ChartElement {
   /// <summary>How the labels look and are formatted.</summary>
   public ChartLabelStyle LabelStyle { get; }
 
+  /// <summary>Bands and lines across the plot at values of the axis; the zones of a gauge on the value axis.</summary>
+  public ChartStripLineCollection StripLines => this.Strips ??= new(this);
+
+  /// <summary>The strip lines, or <see langword="null"/> while nobody asked for them.</summary>
+  internal ChartStripLineCollection? Strips { get; private set; }
+
   /// <summary>Whether <see cref="Minimum"/> follows the data.</summary>
   public bool AutoMinimum => double.IsNaN(this.Minimum);
 

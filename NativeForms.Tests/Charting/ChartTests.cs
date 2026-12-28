@@ -701,4 +701,43 @@ internal sealed class ChartTests {
 
     public override void Render(ChartRenderContext context, IGraphics graphics) => ++this.Rendered;
   }
+
+  // ---- strip lines ----
+
+  [Test]
+  public void A_strip_line_marks_a_range_of_an_axis_behind_the_data() {
+    var chart = Line(0, 10, 20);
+    chart.YAxis.StripLines.Add(new(5, 5, Color.Gold, "Goal"));
+    var limit = new ChartStripLine { IntervalOffset = 15, BorderColor = Color.Red, BorderDashStyle = ChartLineStyle.Dash, Text = "Limit" };
+    chart.YAxis.StripLines.Add(limit);
+    var canvas = Realize(chart, out _);
+    var operations = canvas.RaisePaint().Operations.ToList();
+
+    var context = chart.DefaultArea.Context;
+    var plot = context.PlotArea;
+    var band = operations.FindIndex(o => o.StartsWith($"fill {Hex(Color.Gold)} {plot.X},{context.YToPixel(10)},{plot.Width},{context.YToPixel(5) - context.YToPixel(10)}"));
+    Assert.Multiple(() => {
+      Assert.That(band, Is.GreaterThan(0), string.Join('\n', operations.Where(static o => o.Contains("FFD700"))));
+      Assert.That(band, Is.LessThan(operations.FindIndex(static o => o.StartsWith("polyline"))));
+      Assert.That(operations, Has.Some.Matches<string>(o => o.StartsWith("line " + Hex(Color.Red)) && o.Contains($",{context.YToPixel(15)}")));
+      Assert.That(operations, Has.Some.Contains("\"Goal\"").And.Some.Contains("\"Limit\""));
+    });
+
+    limit.IntervalOffset = 500;
+    Assert.That(canvas.RaisePaint().Operations.Count(static o => o.Contains(Hex(Color.Red)) || o.Contains("Limit")), Is.LessThanOrEqualTo(1), "a value the axis does not reach shows nothing");
+  }
+
+  [Test]
+  public void A_strip_line_with_an_interval_repeats_and_categories_count_from_one() {
+    var chart = Line(1, 2, 3, 4, 5, 6);
+    chart.ChartType = ChartType.Column;
+    chart.XAxis.StripLines.Add(new ChartStripLine { Interval = 2, IntervalOffset = 0.5, StripWidth = 1, BackColor = Color.Gold });
+    var g = Realize(chart, out _).RaisePaint();
+    var context = chart.DefaultArea.Context;
+    Assert.Multiple(() => {
+      for (var slot = 0; slot < 6; slot += 2)
+        Assert.That(g.Operations, Has.Some.StartsWith($"fill {Hex(Color.Gold)} {context.XToPixel(slot - 0.5)},"), $"point {slot + 1}");
+      Assert.That(g.Operations, Has.None.StartsWith($"fill {Hex(Color.Gold)} {context.XToPixel(0.5)},"));
+    });
+  }
 }
