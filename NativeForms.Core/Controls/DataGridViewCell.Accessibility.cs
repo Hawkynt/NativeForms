@@ -152,10 +152,13 @@ public sealed partial class DataGridViewButtonCell {
 public sealed partial class DataGridViewLinkCell {
   internal override DataGridViewCellAccessibleObject CreateAccessibleObject() => new DataGridViewLinkCellAccessibleObject(this);
 
-  /// <summary>The element of a link cell: a link whose action raises <see cref="DataGridView.CellContentClick"/>.</summary>
+  /// <summary>
+  /// The element of a link cell: a link whose action raises <see cref="DataGridView.CellContentClick"/>, named by its
+  /// text; an empty cell shows no link to follow and is a plain cell.
+  /// </summary>
   public class DataGridViewLinkCellAccessibleObject(DataGridViewCell? owner) : DataGridViewCellAccessibleObject(owner) {
     /// <inheritdoc/>
-    public override AccessibleRole Role => AccessibleRole.Link;
+    public override AccessibleRole Role => string.IsNullOrEmpty(this.Value) ? AccessibleRole.Cell : AccessibleRole.Link;
 
     /// <inheritdoc/>
     public override string? DefaultAction => "Click";

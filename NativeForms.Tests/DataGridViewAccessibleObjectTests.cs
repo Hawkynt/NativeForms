@@ -103,6 +103,19 @@ internal sealed class DataGridViewAccessibleObjectTests {
   }
 
   [Test]
+  public void A_link_cell_is_a_link_while_it_shows_text_and_a_plain_cell_while_it_is_empty() {
+    var grid = new DataGridView();
+    grid.Columns.Add(new DataGridViewColumn("Site", static o => ((Task)o!).Name) { Kind = DataGridViewColumnKind.Link });
+    grid.Items.AddRange([new Task { Name = "example.org" }, new Task()]);
+    Realize(grid);
+    Assert.Multiple(() => {
+      Assert.That(grid[0, 0].AccessibilityObject.Role, Is.EqualTo(AccessibleRole.Link));
+      Assert.That(grid[0, 0].AccessibilityObject.Name, Is.EqualTo("example.org"));
+      Assert.That(grid[0, 1].AccessibilityObject.Role, Is.EqualTo(AccessibleRole.Cell), "nothing to follow: an unnamed link would be announced");
+    });
+  }
+
+  [Test]
   public void Selecting_a_cells_element_selects_the_cell() {
     var grid = Realize(Tasks(new DataGridView { SelectionMode = DataGridViewSelectionMode.CellSelect, MultiSelect = true }));
     grid[0, 0].AccessibilityObject.Select(AccessibleSelection.TakeFocus | AccessibleSelection.TakeSelection);
