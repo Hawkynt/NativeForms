@@ -31,9 +31,12 @@ public sealed partial class WinFormsMapping {
   /// <summary>The mapping NativeForms ships.</summary>
   public static WinFormsMapping Default { get; } = new(CurrentVersion, CreateTypes(), CreateEnums());
 
+  private const string HtmlDom = "Reading and changing it runs a script in the page and waits for the answer; its events arrive after the page's own handlers ran, and an object of an earlier document is detached.";
+
   private static IEnumerable<WinFormsTypeMap> CreateTypes() => [
     // Bases.
     Base("System.Object", null, null),
+    Base("System.EventArgs", "System.Object", null),
     Base(Component, null, null),
     Base("BindableComponent", Component, null),
     Map("Control", Component, "Control") with {
@@ -1085,8 +1088,10 @@ public sealed partial class WinFormsMapping {
         Compat("IsOffline", "Always false: the engines have no offline mode."),
         Compat("ReadyState", "Uninitialized, Loading or Complete; the engines do not report Loaded and Interactive."),
         Rename("AllowWebBrowserDrop", "AllowExternalDrop"),
-        Translate("DocumentText", new() { Set = "{target}.NavigateToString({value});" },
-          "Setting it shows the HTML; the engines hand a document's text out only asynchronously (ExecuteScriptAsync)."),
+        Compat("Document", "The page's DOM through scripts the call waits for; its events arrive after the page's own handlers ran."),
+        Compat("DocumentStream", "The markup as UTF-8; setting it shows the stream's text."),
+        Compat("DocumentText", "Reading it asks the page for its markup and waits; setting it shows the HTML."),
+        Compat("DocumentType", "HTML Document for an HTML page, else its media type."),
         Rename("IsWebBrowserContextMenuEnabled", "ContextMenuEnabled"),
         Translate("ScriptErrorsSuppressed", new() { Set = "{target}.ScriptDialogsEnabled = !{value};", Get = "!{target}.ScriptDialogsEnabled" },
           "As in Windows Forms it silences every dialog the page opens (alert, confirm, prompt); script errors themselves never show a dialog in these engines."),
@@ -1117,6 +1122,45 @@ public sealed partial class WinFormsMapping {
         Compat("ShowPropertiesDialog", "A message box with the title, address, protocol and connection."),
         Compat("ShowSaveAsDialog", "Saves the markup (or, as a text file, the text) where the user chooses."),
       ],
+    },
+
+    // The HTML document of a WebBrowser: the compatibility package reaches the page's DOM through scripts.
+    Map("HtmlDocument", "System.Object", CompatNamespace + ".HtmlDocument") with {
+      Note = HtmlDom,
+      Properties = [..Compats("ActiveElement", "ActiveLinkColor", "All", "BackColor", "Body", "Cookie", "DefaultEncoding", "Domain", "Encoding", "Focused", "ForeColor", "Forms", "Images", "LinkColor", "Links", "RightToLeft", "Title", "Url", "VisitedLinkColor", "Window")],
+      Events = [
+        ..Compats("Click", "ContextMenuShowing", "Focusing", "LosingFocus", "MouseDown", "MouseLeave", "MouseMove", "MouseOver", "MouseUp"),
+        Compat("Stop", "Never raised: Internet Explorer's onstop (the user pressed Stop) has no counterpart in the engines' documents."),
+      ],
+    },
+    Map("HtmlElement", "System.Object", CompatNamespace + ".HtmlElement") with {
+      Note = HtmlDom,
+      Properties = [..Compats("All", "CanHaveChildren", "Children", "ClientRectangle", "Document", "Enabled", "FirstChild", "Id", "InnerHtml", "InnerText", "Name", "NextSibling", "OffsetParent", "OffsetRectangle", "OuterHtml", "OuterText", "Parent", "ScrollLeft", "ScrollRectangle", "ScrollTop", "Style", "TabIndex", "TagName")],
+      Events = [..Compats("Click", "DoubleClick", "Drag", "DragEnd", "DragLeave", "DragOver", "Focusing", "GotFocus", "KeyDown", "KeyPress", "KeyUp", "LosingFocus", "LostFocus", "MouseDown", "MouseEnter", "MouseLeave", "MouseMove", "MouseOver", "MouseUp")],
+    },
+    Map("HtmlElementCollection", "System.Object", CompatNamespace + ".HtmlElementCollection") with {
+      Note = "A snapshot of the elements, taken when it was asked for.",
+      Properties = [..Compats("Count")],
+    },
+    Map("HtmlElementErrorEventArgs", "System.EventArgs", CompatNamespace + ".HtmlElementErrorEventArgs") with {
+      Note = "The error has already reached the page's console, so Handled does not suppress it.",
+      Properties = [..Compats("Description", "Handled", "LineNumber", "Url")],
+    },
+    Map("HtmlElementEventArgs", "System.EventArgs", CompatNamespace + ".HtmlElementEventArgs") with {
+      Note = "The page's handlers already ran, so ReturnValue and BubbleEvent neither cancel nor stop the event.",
+      Properties = [..Compats("AltKeyPressed", "BubbleEvent", "ClientMousePosition", "CtrlKeyPressed", "EventType", "FromElement", "KeyPressedCode", "MouseButtonsPressed", "MousePosition", "OffsetMousePosition", "ReturnValue", "ShiftKeyPressed", "ToElement")],
+    },
+    Map("HtmlHistory", "System.Object", CompatNamespace + ".HtmlHistory") with {
+      Properties = [..Compats("Length")],
+    },
+    Map("HtmlWindow", "System.Object", CompatNamespace + ".HtmlWindow") with {
+      Note = HtmlDom,
+      Properties = [..Compats("Document", "Frames", "History", "IsClosed", "Name", "Opener", "Parent", "Position", "Size", "StatusBarText", "Url", "WindowFrameElement")],
+      Events = [..Compats("Error", "GotFocus", "Load", "LostFocus", "Resize", "Scroll", "Unload")],
+    },
+    Map("HtmlWindowCollection", "System.Object", CompatNamespace + ".HtmlWindowCollection") with {
+      Note = "A snapshot of the frames, taken when it was asked for.",
+      Properties = [..Compats("Count")],
     },
 
     // Menus and tool strips.
@@ -1888,6 +1932,7 @@ public sealed partial class WinFormsMapping {
     EnumMap("AnchorStyles", "AnchorStyles", "None", "Top", "Bottom", "Left", "Right"),
     EnumMap("WebBrowserEncryptionLevel", "WinForms.WebBrowserEncryptionLevel", "Insecure", "Mixed", "Unknown", "Bit40", "Bit56", "Fortezza", "Bit128"),
     EnumMap("WebBrowserReadyState", "WinForms.WebBrowserReadyState", "Uninitialized", "Loading", "Loaded", "Interactive", "Complete"),
+    EnumMap("HtmlElementInsertionOrientation", "WinForms.HtmlElementInsertionOrientation", "BeforeBegin", "AfterBegin", "BeforeEnd", "AfterEnd"),
     EnumMap("WebBrowserRefreshOption", "WinForms.WebBrowserRefreshOption", "Normal", "IfExpired", "Continue", "Completely"),
     EnumMap("Appearance", "Appearance", "Normal", "Button"),
     EnumMap("AutoCompleteMode", "AutoCompleteMode", "None", "Suggest", "Append", "SuggestAppend"),
@@ -2085,6 +2130,9 @@ public sealed partial class WinFormsMapping {
 
   /// <summary>A member the compatibility package serves under the same name; the note says what differs.</summary>
   private static WinFormsMemberMap Compat(string name, string? note = null) => new(name, WinFormsMemberKind.Compat, name, Note: note);
+  /// <summary>Members the compatibility package serves under the same names.</summary>
+  private static IEnumerable<WinFormsMemberMap> Compats(params string[] names) => names.Select(static n => Compat(n));
+
   private static WinFormsMemberMap RenameHandler(string source, string target, string args, string note)
     => new(source, WinFormsMemberKind.Rename, target, WinFormsConversion.EventArgs, note, Args: args);
 

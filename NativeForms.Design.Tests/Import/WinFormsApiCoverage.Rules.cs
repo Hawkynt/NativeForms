@@ -484,6 +484,9 @@ internal static partial class WinFormsApiCoverage {
       return ActiveX;
     if (name == Forms + "WebBrowser" && member.Name is "ActiveXInstance")
       return ActiveX;
+    if (name is Forms + "HtmlDocument" or Forms + "HtmlElement" or Forms + "HtmlWindow" or Forms + "HtmlHistory"
+        && member.Name is "DomDocument" or "DomElement" or "DomWindow" or "DomHistory")
+      return "the MSHTML COM object (IHTMLDocument2, IHTMLElement, IHTMLWindow2, IOmHistory) behind the wrapper; WebView2, WebKitGTK and WKWebView hand out no COM DOM, so reach the page through the wrapper's members, InvokeScript or InvokeMember";
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name is Forms + "TableLayoutStyle" or Forms + "Layout.LayoutEngine" or Forms + "LayoutSettings")
       return "the constructor of an abstract base: ColumnStyle and RowStyle are the styles to create, a subclass of LayoutEngine the engine, and a container hands out its settings";
     if (member is IMethodSymbol { MethodKind: MethodKind.Constructor } && name == Forms + "TableLayoutCellPaintEventArgs")

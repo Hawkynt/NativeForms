@@ -76,6 +76,7 @@ reporting `EngineUnavailable` with `NativeStatus` `0x80010106` (`RPC_E_CHANGED_M
 | `Stop()` | Stops the load in progress; a no-op without an engine. |
 | `Print()` | Opens the engine's own print UI for the current document. Before a document has loaded (or before realization) it waits and opens once the next document has loaded. A no-op on the placeholder. |
 | `ExecuteScriptAsync(string script, CancellationToken token = default)` | Runs `script` in the current document. The `Task<string>` carries the completion value as JSON (`"null"` for `undefined` and for values JSON cannot express) and completes on the UI thread. It faults with `WebViewScriptException` (`Message`, `NativeStatus`) when the script throws or the engine refuses it. On the placeholder it faults with `InvalidOperationException`. It is cancelled by the token, and by `Dispose` or a lost engine before the answer arrives. A script requested before realization runs once the engine is attached, after the buffered navigation. |
+| `SetMessageChannel(string name, Action<string>? receiver)` | Hands the messages pages send with `window.nativeForms.postChannel(name, text)` to `receiver`; `null` stops. |
 | `Dispose()` | Tears the engine down and removes the view from its parent. Later commands throw `ObjectDisposedException`; a second `Dispose` does nothing. |
 
 ### Events
@@ -90,7 +91,7 @@ reporting `EngineUnavailable` with `NativeStatus` `0x80010106` (`RPC_E_CHANGED_M
 | `DocumentCompleted` | Once per top-level document that finished loading, right after `Navigated`, with its `Url`. Not raised for a failed or cancelled navigation. |
 | `NewWindow` | The page asks for a new window (`target="_blank"`, `window.open`): `Url` and `Cancel`. No window ever opens; unless cancelled, an `http`, `https` or `file` address loads in this view. |
 | `ProgressChanged` | A top-level load's progress: `CurrentProgress` out of `MaximumProgress` (100), 0 as it starts and 100 as it ends. |
-| `WebMessageReceived` | A page posted text through `window.nativeForms.postMessage(text)`. |
+| `WebMessageReceived` | A page posted text through `window.nativeForms.postMessage(text)`. Messages on a channel (`SetMessageChannel`) do not come here. |
 | `StatusTextChanged` | `StatusText` changed. |
 | `DownloadStarting` | The engine is about to download a response it cannot show: `Url`, `SuggestedFileName` and `Cancel`. |
 
@@ -127,7 +128,13 @@ Windows Forms' `WebBrowser` members the toolkit carries in another shape come fr
 pages on Windows unless set), `Navigate` into a new window (a form of its own) or a named frame (a new window when the
 page has none), `ShowPrintDialog`, `ShowPrintPreviewDialog` and `ShowPageSetupDialog` (the engine's print UI),
 `ShowPropertiesDialog` (a message box), `ShowSaveAsDialog` (the markup, or the text, saved as UTF-8) and `Version`
-(the engine's, as a `System.Version`). The importer marks every `[ComVisible(true)]` class `[ScriptObject]` and
+(the engine's, as a `System.Version`). `Document` (`WebBrowserDocumentCompat`) is the page's DOM as WinForms' `HtmlDocument`,
+`HtmlElement`, `HtmlWindow`, their collections and `HtmlHistory`: every object is a number in a registry the
+calls' scripts keep in the page (`window.__nfDom`), each call waits for the page's answer (pumping the loop), and
+the DOM events arrive over the view's `dom` message channel after the page's own handlers ran — so
+`HtmlElementEventArgs.ReturnValue`/`BubbleEvent` and `HtmlElementErrorEventArgs.Handled` cannot cancel anything,
+and `HtmlDocument.Stop` (Internet Explorer's `onstop`) is never raised. An object of an earlier document is
+detached: it answers defaults. `DocumentText`, `DocumentStream` and `DocumentType` read the page the same way. The importer marks every `[ComVisible(true)]` class `[ScriptObject]` and
 partial, so an `ObjectForScripting` keeps working.
 
 Inherits the common members of [`Control`](control.md).
@@ -143,7 +150,10 @@ Inherits the common members of [`Control`](control.md).
   preview (`ShowPrintUI`), or calls `window.print()` on a runtime without it. The document script is
   `AddScriptToExecuteOnDocumentCreated`; a new-window request is marked handled, so WebView2's own popup never
   opens; downloads come from `ICoreWebView2_4::DownloadStarting`. WebView2 has no load progress, so
-  `ProgressChanged` reports only 0 and 100.
+  `ProgressChanged` reports only 0 and 100. WebView2 answers no script while one of its callbacks is on the
+  stack, so `Navigated`, `DocumentCompleted`, `NavigationFailed`, `DocumentTitleChanged` and the page's messages are
+  raised from the message loop: their handlers may read `Document` or `DocumentText`. `Navigating`, `NewWindow` and
+  `DownloadStarting` are raised inside the callback, where a script's answer cannot be waited for.
 - **GTK — WebKitGTK.** `libwebkit2gtk-4.1`, falling back to `libwebkit2gtk-4.0`, loaded on first use; a
   desktop without it runs every other control and gets the placeholder here. WebKit asks about sub-frame
   navigations too, so `Navigating` is also raised for an `<iframe>` load on GTK. `Print` runs GTK's print dialog

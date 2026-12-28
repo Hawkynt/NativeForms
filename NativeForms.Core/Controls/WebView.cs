@@ -96,6 +96,7 @@ public class WebView : OwnerDrawnControl {
   private bool _messagesOpen;
   private string _status = string.Empty;
   private object? _objectForScripting;
+  private Dictionary<string, Action<string>>? _channels;
   private double _zoom = 1.0;
   private List<ScriptRequest>? _scripts;
   private (byte[]? PostData, string? Headers)? _request;
@@ -258,6 +259,24 @@ public class WebView : OwnerDrawnControl {
       this.Open(Bridge.Messages);
     }
     remove => this.RemoveHandler(_webMessageReceivedEvent, value);
+  }
+
+  /// <summary>
+  /// Hands the page's messages on the channel <paramref name="name"/> to <paramref name="receiver"/>, or stops when it
+  /// is <see langword="null"/>. Pages send them with <c>window.nativeForms.postChannel(name, text)</c>, which they get
+  /// once a channel is set; such messages never reach <see cref="WebMessageReceived"/>. A component that talks to
+  /// its own page scripts (the compatibility package's HTML document) keeps its messages apart this way; any page
+  /// the view shows can send on any channel, so treat a message as input from the page.
+  /// </summary>
+  public void SetMessageChannel(string name, Action<string>? receiver) {
+    ArgumentException.ThrowIfNullOrEmpty(name);
+    if (receiver is null) {
+      _channels?.Remove(name);
+      return;
+    }
+
+    (_channels ??= new(StringComparer.Ordinal))[name] = receiver;
+    this.Open(Bridge.Messages);
   }
 
   /// <summary>
@@ -695,7 +714,8 @@ public class WebView : OwnerDrawnControl {
   /// <summary><c>window.nativeForms.postMessage(text)</c> over the engine's own channel: WebView2's or WebKit's.</summary>
   private const string BridgeScript = "(function(w){if(w.nativeForms&&w.nativeForms.postMessage)return;"
     + "w.nativeForms={postMessage:function(m){m=String(m);var c=w.chrome&&w.chrome.webview,k=w.webkit&&w.webkit.messageHandlers&&w.webkit.messageHandlers.nativeForms;"
-    + "if(c)c.postMessage(m);else if(k)k.postMessage(m);}};})(window);";
+    + "if(c)c.postMessage(m);else if(k)k.postMessage(m);},"
+    + "postChannel:function(n,m){this.postMessage('" + _OwnMessage + "c:'+String(n).replace(/\\n/g,' ')+'\\n'+String(m));}};})(window);";
 
   /// <summary>Reports the link under the pointer and what a script writes to <c>window.status</c>.</summary>
   private const string StatusScript = "(function(w){var n=w.nativeForms;if(n._status)return;n._status=1;var d=w.document,l='';"
@@ -894,6 +914,9 @@ public class WebView : OwnerDrawnControl {
       this.SetStatus(kind[2..].ToString());
     else if (kind.StartsWith("x:"))
       this.CallExternal(kind[2..].ToString());
+    else if (kind.StartsWith("c:") && kind.IndexOf('\n') is var end and > 2
+        && _channels is { } channels && channels.TryGetValue(kind[2..end].ToString(), out var receiver))
+      receiver(kind[(end + 1)..].ToString());
   }
 
   private void SetStatus(string status) {
