@@ -542,6 +542,54 @@ internal sealed partial class WinFormsMappingTests {
     Assert.That(row.Status, Is.EqualTo(Status.Mapped), row.Detail);
   }
 
+  [TestCase("DateTimePicker", "MinimumDateTime")]
+  [TestCase("DateTimePicker", "MaximumDateTime")]
+  [TestCase("DateTimePicker", "MinDateTime")]
+  [TestCase("DateTimePicker", "MaxDateTime")]
+  [TestCase("DateTimePicker", "DefaultMonthBackColor")]
+  [TestCase("DateTimePicker", "DefaultTitleBackColor")]
+  [TestCase("DateTimePicker", "DefaultTitleForeColor")]
+  [TestCase("DateTimePicker", "DefaultTrailingForeColor")]
+  [TestCase("DateTimePicker", "PreferredHeight")]
+  [TestCase("MonthCalendar", "GetDisplayRange(bool)")]
+  [TestCase("MonthCalendar", "HitTest(Point)")]
+  [TestCase("MonthCalendar", "HitTest(int, int)")]
+  [TestCase("MonthCalendar", "SetCalendarDimensions(int, int)")]
+  [TestCase("MonthCalendar", "SingleMonthSize")]
+  [TestCase("MonthCalendar", "TodayDateSet")]
+  [TestCase("MonthCalendar.HitArea", TypeId)]
+  [TestCase("MonthCalendar.HitArea", "PrevMonthDate")]
+  [TestCase("MonthCalendar.HitTestInfo", "HitArea")]
+  [TestCase("MonthCalendar.HitTestInfo", "Point")]
+  [TestCase("MonthCalendar.HitTestInfo", "Time")]
+  public void Given_ACalendarMemberOfTheRemainingGroup_Then_ItIsMapped(string type, string id) {
+    var row = id == TypeId ? Api.Single(t => t.Type == Forms + type).Self : RowOf(Api, Forms + type, id);
+
+    Assert.That(row.Status, Is.EqualTo(Status.Mapped), row.Detail);
+  }
+
+  [Test]
+  public void Given_TheCalendarsHitAreas_Then_TheirValuesAreWinForms() {
+    // The oracle: the reference pack's enum, so a cast integer means the same area on both sides.
+    var winForms = WinFormsReference.Instance.WinForms.GetTypeByMetadataName(Forms + "MonthCalendar+HitArea")!;
+    var values = winForms.GetMembers().OfType<Microsoft.CodeAnalysis.IFieldSymbol>().Where(f => f.HasConstantValue)
+      .ToDictionary(f => f.Name, f => (int)f.ConstantValue!);
+
+    Assert.That(Enum.GetValues<MonthCalendar.HitArea>().ToDictionary(v => v.ToString(), v => (int)v), Is.EquivalentTo(values));
+  }
+
+  [Test]
+  public void Given_TheRestOfTheDateGroup_Then_DayDefaultIsRewrittenAndTheBoldingArgumentsAreOutOfScope() {
+    var day = RowOf(Api, Forms + "Day", "Default");
+
+    Assert.Multiple(() => {
+      Assert.That(day.Status, Is.EqualTo(Status.Rewritten));
+      Assert.That(day.Detail, Does.Contain("FirstDayOfWeek"));
+      Assert.That(Api.Single(t => t.Type == Forms + "DateBoldEventArgs").Self.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(Api.Single(t => t.Type == Forms + "DateBoldEventHandler").Self.Status, Is.EqualTo(Status.OutOfScope));
+    });
+  }
+
   [Test]
   public void Given_TheUpDownButtonArguments_Then_TheyAreOutOfScopeAsNoPublicMemberUsesThem() {
     var self = Api.Single(t => t.Type == Forms + "UpDownEventArgs").Self;

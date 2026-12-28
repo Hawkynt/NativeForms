@@ -4759,6 +4759,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `FormOwnerClosing` (an owner asks its owned forms first, any one can veto, they close with it), next to
         `WindowsShutDown` and `TaskManagerClosing` from the session's end (`LabelAndTipMembersTests`,
         `WinFormsMappingTests.ApiCoverage`, the `LabelsAndTips` runtime sample).
+  - [x] Calendar and date picker: `MonthCalendar.HitTest` (point or coordinates) with the nested `HitArea` (WinForms'
+        values) and `HitTestInfo`, the core telling the weekday captions and the week-number column apart;
+        `GetDisplayRange`, `SetCalendarDimensions`, `SingleMonthSize`, `TodayDateSet`; `DateTimePicker`'s
+        `MinimumDateTime`/`MaximumDateTime` and their fields, the default colours and `PreferredHeight`. The importer
+        writes `Day.Default` as the culture's first day of the week; `DateBoldEventArgs` is out of scope, no public
+        member raises it (`MonthCalendarHitTestTests`, `WinFormsMappingTests.ApiCoverage`, the `CalendarPicks`
+        runtime sample).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

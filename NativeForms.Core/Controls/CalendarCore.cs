@@ -26,6 +26,12 @@ internal enum CalendarHit {
 
   /// <summary>The today row under the pages, which selects today.</summary>
   Today,
+
+  /// <summary>The weekday captions above a month page's days.</summary>
+  DayOfWeek,
+
+  /// <summary>The week-number column; the day is the first one of that week's row.</summary>
+  WeekNumber,
 }
 
 /// <summary>
@@ -191,6 +197,9 @@ internal sealed class CalendarCore {
 
   /// <summary>The largest number of days a selection gesture may span.</summary>
   public int MaxSelectionCount { get; set; } = 7;
+
+  /// <summary>Whether code set <see cref="TodayDate"/>, rather than it being the date the calendar was made on.</summary>
+  public bool TodayDateSet { get; set; }
 
   /// <summary>The day painted with the accent circle. Setting it drops the cached today caption.</summary>
   public DateTime TodayDate {
@@ -789,7 +798,7 @@ internal sealed class CalendarCore {
 
     var top = 2 * rowHeight;
     if (localY < top)
-      return CalendarHit.None;
+      return CalendarHit.DayOfWeek;
 
     var weekColumn = this.ShowWeekNumbers ? 1 : 0;
     var cellWidth = pageWidth / (7 + weekColumn);
@@ -798,15 +807,16 @@ internal sealed class CalendarCore {
       return CalendarHit.None;
 
     var gridX = localX - (weekColumn * cellWidth);
-    if (gridX < 0)
-      return CalendarHit.None;
-
     var col = gridX / cellWidth;
     var row = (localY - top) / cellHeight;
     if (col >= 7 || row >= 6)
       return CalendarHit.None;
 
     var month = _displayMonth.AddMonths(page);
+    if (gridX < 0) {
+      day = FirstGridDate(month, this.FirstDayOfWeek).AddDays(row * 7);
+      return CalendarHit.WeekNumber;
+    }
     var hit = FirstGridDate(month, this.FirstDayOfWeek).AddDays((row * 7) + col);
     var inMonth = hit.Month == month.Month && hit.Year == month.Year;
     if (!inMonth && (hit < month ? page != 0 : page != this.MonthCount - 1))

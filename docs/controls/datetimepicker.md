@@ -48,6 +48,8 @@ form.Controls.Add(picker);
 | `CloseDropDown()` | Closes the popup without committing. A no-op while closed. |
 | `OpenDropDown()` | Opens the calendar popup below the field, its page centered on `Value`. A no-op while already open or before realization. |
 
+`MinimumDateTime` and `MaximumDateTime` (static, with the fields `MinDateTime` and `MaxDateTime`) are the limits, 1 January 1753 and 31 December 9998; `PreferredHeight` is one line of the field's text plus its frame. The protected `DefaultMonthBackColor`, `DefaultTitleBackColor`, `DefaultTitleForeColor` and `DefaultTrailingForeColor` name WinForms' system colours; the calendar paints in the theme's colours until its own are set.
+
 ### Events
 
 | Name | Description |
