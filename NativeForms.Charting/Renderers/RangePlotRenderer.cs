@@ -66,7 +66,7 @@ public sealed class RangePlotRenderer : ShapeRenderer {
           var text = ValueText(series, value);
           var size = context.MeasureText(text, series.Geometry.LabelFont);
           var lower = place == Math.Max(low, high);
-          shapes.Text(text, series.Geometry.LabelFont, context.Theme.ControlText,
+          shapes.Text(text, series.Geometry.LabelFont, LabelInk(context, series),
             new((int)across - size.Width / 2, lower ? place + context.Scale(3) : place - context.Scale(3) - size.Height, size.Width, size.Height));
         }
       }

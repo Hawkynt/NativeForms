@@ -83,7 +83,7 @@ public sealed class RadialBarRenderer : ShapeRenderer {
       var width = Math.Min(room, context.MeasureText(name, font).Width);
       shapes.Text(name, font, context.Theme.ControlText, new(center.X - context.Scale(6) - width, center.Y - (int)Math.Round((from + outer) / 2) - line / 2, width, line), Drawing.ContentAlignment.MiddleRight);
       if (WantsLabel(context, series, point))
-        TextInSector(context, context.Chart.FormatLabel(series, i, double.NaN), series.Geometry.LabelFont, color, center, from - 2, outer + 2, Math.Max(0, _Sweep * share - 40), Math.Min(40, _Sweep * share));
+        TextInSector(context, context.Chart.FormatLabel(series, i, double.NaN), series.Geometry.LabelFont, color, center, from - 2, outer + 2, Math.Max(0, _Sweep * share - 40), Math.Min(40, _Sweep * share), series.LabelForeColor);
     }
   }
 }

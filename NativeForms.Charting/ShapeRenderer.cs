@@ -119,7 +119,7 @@ public abstract class ShapeRenderer : ChartRenderer {
     ArgumentNullException.ThrowIfNull(context);
     ArgumentNullException.ThrowIfNull(series);
     if (WantsLabel(context, series, series.Points.Items[index]))
-      TextInside(context, context.Chart!.FormatLabel(series, index, percent), series.Geometry.LabelFont, fill, box);
+      TextInside(context, context.Chart!.FormatLabel(series, index, percent), series.Geometry.LabelFont, fill, box, series.LabelForeColor);
   }
 
   /// <summary>Widens a range to every value of the points of an axis' series, not only the first.</summary>
@@ -223,8 +223,8 @@ public abstract class ShapeRenderer : ChartRenderer {
     return scale;
   }
 
-  /// <summary>Adds a text centred in <paramref name="box"/> in the ink that reads on <paramref name="fill"/>, unless it does not fit.</summary>
-  protected static bool TextInside(ChartRenderContext context, string text, Font font, Color fill, Rectangle box) {
+  /// <summary>Adds a text centred in <paramref name="box"/> in <paramref name="ink"/>, or what reads on <paramref name="fill"/>, unless it does not fit.</summary>
+  protected static bool TextInside(ChartRenderContext context, string text, Font font, Color fill, Rectangle box, Color ink = default) {
     ArgumentNullException.ThrowIfNull(context);
     if (string.IsNullOrEmpty(text))
       return false;
@@ -233,8 +233,15 @@ public abstract class ShapeRenderer : ChartRenderer {
     if (size.Width + context.Scale(4) > box.Width || size.Height > box.Height)
       return false;
 
-    context.Shapes.Text(text, font, InkOn(context, fill), box);
+    context.Shapes.Text(text, font, ink.IsEmpty ? InkOn(context, fill) : ink, box);
     return true;
+  }
+
+  /// <summary>The colour of a series' value labels: its own, else what reads on <paramref name="fill"/>, or on the background when there is none.</summary>
+  protected static Color LabelInk(ChartRenderContext context, ChartSeries series, Color fill = default) {
+    ArgumentNullException.ThrowIfNull(context);
+    ArgumentNullException.ThrowIfNull(series);
+    return !series.LabelForeColor.IsEmpty ? series.LabelForeColor : fill.IsEmpty ? context.Theme.ControlText : InkOn(context, fill);
   }
 
   /// <summary>Black or white, whichever has more contrast on <paramref name="fill"/> over the chart's background.</summary>
@@ -271,7 +278,7 @@ public abstract class ShapeRenderer : ChartRenderer {
   /// Adds a text centred on the middle of a ring's slice in the ink that reads on <paramref name="fill"/>, unless
   /// one of its corners would leave the slice.
   /// </summary>
-  protected static bool TextInSector(ChartRenderContext context, string text, Font font, Color fill, Point center, double inner, double outer, double start, double sweep) {
+  protected static bool TextInSector(ChartRenderContext context, string text, Font font, Color fill, Point center, double inner, double outer, double start, double sweep, Color ink = default) {
     ArgumentNullException.ThrowIfNull(context);
     if (string.IsNullOrEmpty(text))
       return false;
@@ -291,7 +298,7 @@ public abstract class ShapeRenderer : ChartRenderer {
         return false;
     }
 
-    context.Shapes.Text(text, font, InkOn(context, fill), box);
+    context.Shapes.Text(text, font, ink.IsEmpty ? InkOn(context, fill) : ink, box);
     return true;
   }
 

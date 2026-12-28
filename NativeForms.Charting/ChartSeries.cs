@@ -49,7 +49,7 @@ public class ChartSeries : ChartNamedElement {
         return;
 
       field = value;
-      this.Repaint();
+      this.Changed();
     }
   }
 
@@ -74,7 +74,7 @@ public class ChartSeries : ChartNamedElement {
         return;
 
       field = value;
-      this.Repaint();
+      this.Changed();
     }
   }
 
@@ -123,7 +123,7 @@ public class ChartSeries : ChartNamedElement {
         return;
 
       field = value;
-      this.Repaint();
+      this.Changed();
     }
   }
 
@@ -233,7 +233,7 @@ public class ChartSeries : ChartNamedElement {
         return;
 
       field = value;
-      this.Repaint();
+      this.Changed();
     }
   }
 
