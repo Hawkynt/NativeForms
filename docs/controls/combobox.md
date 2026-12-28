@@ -108,6 +108,8 @@ beside a row, while `DrawMode` is not `Normal`, `FlatStyle` is `Flat` or `Popup`
 platform's own drop-down; `DropDown` and `DropDownClosed` still fire, but there is no popup surface of
 ours on screen to inspect. `Items`, `SelectedIndex` and `SelectedIndexChanged` behave identically either
 way — items are rendered through `DisplaySelector` and handed over whole whenever the collection changes.
+F4 and Alt+Down open it on every platform, whatever its own widget does with them; on macOS, where the open list runs a
+loop of its own, F4 does not close it again (Escape does).
 
 **Crossing the gate on a live control swaps the peer** in either direction — assigning an
 `ImageSelector`, switching to the editable style, setting or clearing a placeholder — keeping the items and
