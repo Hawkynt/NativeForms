@@ -20,6 +20,9 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
   private readonly HashSet<string> _read = new(StringComparer.Ordinal);
   private int _icon;
 
+  /// <summary>The accessor properties of byte-array resources, which read as an array where the code uses them.</summary>
+  internal IReadOnlySet<string> ByteProperties { get; init; } = new HashSet<string>();
+
   internal string Rewrite(CompilationUnitSyntax root) {
     var before = root.ToFullString();
     foreach (var declaration in root.DescendantNodes().OfType<FieldDeclarationSyntax>())
@@ -295,22 +298,54 @@ internal sealed class ResourceRewriter(string file, FormResources? form, Diction
 
   public override SyntaxNode? VisitParenthesizedExpression(ParenthesizedExpressionSyntax node) => this.NestedResource(node) ?? base.VisitParenthesizedExpression(node);
 
-  public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) => this.NestedResource(node) ?? base.VisitInvocationExpression(node);
+  public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) {
+    // Resources.Close.Clone(): decoding the resource makes an image of its own, so there is nothing left to copy (#1030).
+    if (node is { ArgumentList.Arguments.Count: 0, Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Clone", Expression: var image } } && this.ImageProperty(image) is not null)
+      return this.Visit(image)!.WithTriviaFrom(node);
+    return this.NestedResource(node) ?? base.VisitInvocationExpression(node);
+  }
 
   public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node) {
     if (this.ImageProperty(node) is { } source)
       return ParseExpression($"{Drawing}AnimatedImage.Decode({source})").WithTriviaFrom(node);
+    // The generated accessor returns the data as a span; WinForms' returns an array.
+    if (this.ByteProperties.Count > 0 && node.Parent is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Length" or "ToArray" } && Accessor(node, this.ByteProperties) is not null) {
+      this.Record(node, node.ToString(), "The resource's data is a span; copied into the byte array the code expects.");
+      return ParseExpression(node.WithoutTrivia() + ".ToArray()").WithTriviaFrom(node);
+    }
     return base.VisitMemberAccessExpression(node);
   }
 
-  private string? ImageProperty(ExpressionSyntax value) {
-    if (value is not MemberAccessExpressionSyntax)
-      return null;
+  private string? ImageProperty(ExpressionSyntax value)
+    => value is MemberAccessExpressionSyntax && Accessor(value, properties.Keys) is { } key ? properties[key] : null;
+
+  /// <summary>
+  /// The accessor property (full name) an expression reads, or <see langword="null"/>: the one its text names in full,
+  /// else the only one that ends in it. When a project has several classes of the name (<c>Resources</c> in two
+  /// namespaces), the namespace the code is in decides, from the innermost out, then its using directives.
+  /// </summary>
+  private static string? Accessor(ExpressionSyntax value, IEnumerable<string> known) {
     var text = value.ToString().Replace("global::", "", StringComparison.Ordinal);
-    if (properties.TryGetValue(text, out var source))
-      return source;
-    var matches = properties.Where(p => p.Key.EndsWith("." + text, StringComparison.Ordinal)).Take(2).ToList();
-    return matches.Count == 1 ? matches[0].Value : null;
+    var suffix = "." + text;
+    var matches = known.Where(k => k == text || k.EndsWith(suffix, StringComparison.Ordinal)).ToList();
+    if (matches.Count <= 1 || matches.Contains(text))
+      return matches.Count == 0 ? null : matches.Contains(text) ? text : matches[0];
+
+    var scopes = value.Ancestors().OfType<BaseNamespaceDeclarationSyntax>().Select(n => n.Name.ToString()).ToList();
+    var enclosing = new List<string>();
+    for (var name = string.Join('.', Enumerable.Reverse(scopes)); name.Length > 0; name = name.LastIndexOf('.') is > 0 and var dot ? name[..dot] : "")
+      enclosing.Add(name);
+    foreach (var name in enclosing)
+      if (matches.Contains(name + suffix))
+        return name + suffix;
+
+    var usings = value.Ancestors().SelectMany(n => n switch {
+      BaseNamespaceDeclarationSyntax scope => scope.Usings,
+      CompilationUnitSyntax unit => unit.Usings,
+      _ => default,
+    }).Where(u => u.Alias is null && u.Name is not null).Select(u => u.Name!.ToString().Replace("global::", "", StringComparison.Ordinal)).ToList();
+    var imported = matches.Where(m => usings.Any(u => m == u + suffix || enclosing.Any(e => m == e + "." + u + suffix))).Take(2).ToList();
+    return imported.Count == 1 ? imported[0] : null;
   }
 
   private void Record(SyntaxNode node, string key, string reason, MigrationOutcome outcome = MigrationOutcome.Adjusted)

@@ -7,6 +7,8 @@ namespace Hawkynt.NativeForms.Design;
 internal sealed partial class ProjectConversion {
   private readonly Dictionary<string, FormResources> _formResources = new(ProjectImporter.Paths);
   private readonly Dictionary<string, string> _imageProperties = new(StringComparer.Ordinal);
+  // Accessor properties of byte-array resources: WinForms' return an array, the generated ones a span over the data.
+  private readonly HashSet<string> _byteProperties = new(StringComparer.Ordinal);
   // Manifest name a ResourceManager would look a converted .resx up by → the generated accessor type.
   private readonly Dictionary<string, string> _resourceManagers = new(StringComparer.Ordinal);
 
@@ -66,13 +68,18 @@ internal sealed partial class ProjectConversion {
       try {
         if (this.EmbedFile(file, data, entry) is { } embedded) {
           _report.Add(new(relative, 0, entry.Name, MigrationOutcome.Adjusted, embedded));
+          if (form is null && neutral && entry.FileReference?.TypeName.Split(',')[0].Trim() == "System.Byte[]")
+            _byteProperties.Add($"{ns}.{set.BaseName}.{CodeNames.Escape(Identifier(entry.Name))}");
           continue;
         }
         if (entry.Kind == ResxValueKind.Serialized && this.SerializedObject(relative, entry, form, neutral))
           continue;
         var bytes = this.ImageData(file, entry);
-        if (bytes is null)
+        if (bytes is null) {
+          if (form is null && neutral && entry.Kind == ResxValueKind.ByteArray)
+            _byteProperties.Add($"{ns}.{set.BaseName}.{CodeNames.Escape(Identifier(entry.Name))}");
           continue;
+        }
         var decoded = LegacyImages.Decode(bytes);
         var list = decoded.Kind == "ImageList";
         var type = "global::" + ns + "." + CodeNames.Escape(Identifier(form is null ? set.BaseName : assetName));
@@ -226,11 +233,11 @@ internal sealed partial class ProjectConversion {
       var form = _formResources.GetValueOrDefault(file);
       if (form is null && file.EndsWith(WinFormsConverter.DesignerSuffix, StringComparison.OrdinalIgnoreCase) && source.Contains("ImageList", StringComparison.Ordinal))
         form = new("", ResxDocument.CreateEmpty(), false);
-      if (form is null && _imageProperties.Count == 0 && (_resourceManagers.Count == 0 || !source.Contains("ResourceManager", StringComparison.Ordinal)))
+      if (form is null && _imageProperties.Count == 0 && _byteProperties.Count == 0 && (_resourceManagers.Count == 0 || !source.Contains("ResourceManager", StringComparison.Ordinal)))
         continue;
       var tree = CSharpSyntaxTree.ParseText(source, path: file, cancellationToken: token);
       forms ??= FormClasses(sources.Values, token);
-      var rewriter = new ResourceRewriter(file, form, _imageProperties, _resourceManagers, forms, _report);
+      var rewriter = new ResourceRewriter(file, form, _imageProperties, _resourceManagers, forms, _report) { ByteProperties = _byteProperties };
       result[file] = rewriter.Rewrite(tree.GetCompilationUnitRoot(token));
       if (form is { Path.Length: > 0 } && form.Data.IsModified)
         form.Data.Save(form.Path);

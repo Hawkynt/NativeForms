@@ -145,7 +145,9 @@ public static class ProjectImporter {
             Source = Path.GetDirectoryName(Path.Combine(source, project)),
             References = graph.References,
           };
+          using var shared = solution.Shared(project, done);
           conversion.Convert(forms, cancellationToken);
+          shared.Complete();
         } catch (Exception e) when (e is not (OperationCanceledException or WinFormsMappingException) && !single) {
           // One project that cannot be converted does not end the import: it stays as it was, with the reason.
           // A broken mapping file is the import's own input and still stops it, with its line.
@@ -159,7 +161,8 @@ public static class ProjectImporter {
           continue;
         }
         foreach (var item in done.Items)
-          staged.Add(item);
+          if (!solution.AlreadyReported(item))
+            staged.Add(item);
         solution.Converted(project);
       }
       var finalMaps = lineMaps.Count > 0 ? VisualBasic.VisualBasicProject.Follow(staged, fromVisualBasic, lineMaps) : [];
