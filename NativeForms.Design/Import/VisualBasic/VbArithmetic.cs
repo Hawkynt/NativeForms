@@ -17,9 +17,11 @@ namespace Hawkynt.NativeForms.Design.VisualBasic;
 /// <param name="checks">Whether some build configuration of the project checks integer arithmetic.</param>
 /// <param name="wraps">Whether some build configuration removes the checks.</param>
 /// <param name="token">Cancels the pass.</param>
-internal sealed class VbArithmetic(SemanticModel model, bool checks, bool wraps, CancellationToken token) : CSharpSyntaxRewriter {
+internal sealed partial class VbArithmetic(SemanticModel model, bool checks, bool wraps, CancellationToken token) : CSharpSyntaxRewriter {
   public override SyntaxNode? VisitBinaryExpression(BinaryExpressionSyntax node) {
     var visited = (BinaryExpressionSyntax)base.VisitBinaryExpression(node)!;
+    if (this.IsLateArithmetic(node))
+      return this.Late(node, visited);
     if (this.Operand(node) is not { IsNarrow: true } type)
       return visited;
     if (IsShift(node.Kind()))
@@ -35,6 +37,8 @@ internal sealed class VbArithmetic(SemanticModel model, bool checks, bool wraps,
 
   public override SyntaxNode? VisitPrefixUnaryExpression(PrefixUnaryExpressionSyntax node) {
     var visited = (PrefixUnaryExpressionSyntax)base.VisitPrefixUnaryExpression(node)!;
+    if (this.IsLateArithmetic(node))
+      return this.Late(node, visited);
     if (this.Operand(node) is not { IsNarrow: true } type)
       return visited;
     // The complement of a signed value fits; of an unsigned one, the bits above it are only gone beside And with another one.
@@ -59,6 +63,9 @@ internal sealed class VbArithmetic(SemanticModel model, bool checks, bool wraps,
 
   /// <summary>A compound shift whose target has a side effect stays one statement, so the target is evaluated once.</summary>
   public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node) {
+    if (wraps && node.Expression is AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression or (int)SyntaxKind.MultiplyAssignmentExpression } sum
+        && this.Operand(sum.Left) is not null && this.Operand(sum.Right) is not null && (this.IsLate(sum.Left) || this.IsLate(sum.Right)))
+      return SyntaxFactory.ParseStatement("checked { " + base.VisitExpressionStatement(node)!.WithoutTrivia() + " }").WithTriviaFrom(node);
     if (!checks || node.Expression is not AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.LeftShiftAssignmentExpression } shift || !shift.Left.DescendantNodesAndSelf().Any(n => n is InvocationExpressionSyntax)
         || this.Operand(shift.Left) is not { IsNarrow: true } target)
       return base.VisitExpressionStatement(node);
@@ -78,7 +85,7 @@ internal sealed class VbArithmetic(SemanticModel model, bool checks, bool wraps,
   private static bool IsShift(SyntaxKind kind) => kind is SyntaxKind.LeftShiftExpression or SyntaxKind.RightShiftExpression;
 
   /// <summary>The type Visual Basic gives an operand, which is C#'s except where C# widened a small result.</summary>
-  private Number? Operand(ExpressionSyntax expression) => expression switch {
+  private Number? Operand(ExpressionSyntax expression) => this.IsLate(expression) ? Of(model.GetTypeInfo(expression, token).Type) : expression switch {
     ParenthesizedExpressionSyntax inner => this.Operand(inner.Expression),
     BinaryExpressionSyntax binary when IsShift(binary.Kind()) && this.Operand(binary.Left) is { IsNarrow: true } shifted => shifted,
     BinaryExpressionSyntax binary when this.ResultOf(binary) is { IsNarrow: true } result => result,
@@ -176,7 +183,7 @@ internal sealed class VbArithmetic(SemanticModel model, bool checks, bool wraps,
     };
     if (text is null)
       return visited;
-    var cast = SyntaxFactory.ParseExpression("(" + type + ")" + text);
+    var cast = SyntaxFactory.ParseExpression(this.IsLate(argument) ? "checked((" + type + ")" + text + ")" : "(" + type + ")" + text);
     return (node.Parent is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax ? SyntaxFactory.ParenthesizedExpression(cast) : cast).WithTriviaFrom(visited);
   }
 
@@ -186,6 +193,8 @@ internal sealed class VbArithmetic(SemanticModel model, bool checks, bool wraps,
     // The operator Visual Basic calls checks the pointer; C# converts it like a number.
     if (wraps && model.GetTypeInfo(node.Type, token).Type?.SpecialType == SpecialType.System_Int32 && model.GetTypeInfo(node.Expression, token).Type?.SpecialType == SpecialType.System_IntPtr)
       return SyntaxFactory.ParseExpression((node.Expression is IdentifierNameSyntax or MemberAccessExpressionSyntax or InvocationExpressionSyntax or ElementAccessExpressionSyntax or ParenthesizedExpressionSyntax ? visited.Expression.WithoutTrivia().ToString() : "(" + visited.Expression.WithoutTrivia() + ")") + ".ToInt32()").WithTriviaFrom(visited);
+    if (wraps && this.IsCheckedLate(node))
+      return SyntaxFactory.ParseExpression("checked(" + visited.WithoutTrivia() + ")").WithTriviaFrom(visited);
     if (Of(model.GetTypeInfo(node.Type, token).Type) is not { IsNarrow: true } target)
       return visited;
     var inner = node.Expression;

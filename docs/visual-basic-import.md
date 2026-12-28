@@ -123,7 +123,9 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | A `For Each` variable that the loop assigns or passes `ByRef` | a variable of its own in the loop, `foreach (var wItem in words) { var w = wItem; …` |
 | `q(i)` on a query result or another `IEnumerable(Of T)` | `q.ElementAtOrDefault(i)` |
 | `o(i)`, `o(i) = v` on an `Object` | `LateBound.Index(o, i)`, `LateBound.SetIndex(o, [i], v)` of the compatibility package: arrays, strings, lists, dictionaries, name-value collections, data rows and records; the value converts to the element's type (reported as adjusted) |
-| A member of an `Object` whose values all have one type: `sender.Left`, `o.Count` | that type: a local or private field is declared with it, otherwise the object is cast, `((Button)sender).Left` (reported as adjusted). The type comes from what the project assigns, passes, returns or puts into a collection, and for `sender` from the controls the handler is attached to. Results have the member's declared type, so integer arithmetic does not widen to `Long` as on an `Object` |
+| A member of an `Object` whose values all have one type: `sender.Left`, `o.Count` | that type: a local or private field is declared with it, otherwise the object is cast, `((Button)sender).Left` (reported as adjusted). The type comes from what the project assigns, passes, returns or puts into a collection, and for `sender` from the controls the handler is attached to. |
+| Arithmetic on integers of such a member: `o.Count * 2` | `(long)((Box)o).Count * 2`, and `LateBound.Multiply(…)` where an `Object` takes the result or it can leave a `Long`: Visual Basic takes the next larger type. Where a small type takes it, `Dim n As Integer = o.Count * 2`, it overflows, with and without integer checks (`checked(…)`). A sum that always fits stays as it is |
+| `For Each item In o.Items`, `For Each s As String In o` on an `Object` | `foreach (var item in (IEnumerable)…)`; with a type, each element is converted, `.Cast<object>().Select(s => Conversions.ToString(s))` |
 | A member that several types have, or of an object from outside the project | `LateMembers.Text(o)`, `LateMembers.SetText(o, v)`: a method at the end of the file that tests each type of the project, and of the projects it references, that has the member; another object throws the `MissingMemberException` of the Visual Basic runtime |
 | A type nested in a module, named without the module | `Module.Type` |
 | Optional `ByRef` parameters a call leaves out | a local with the parameter's default, as the Visual Basic compiler passes it |
@@ -182,6 +184,10 @@ name the `.vb` line it came from as `convertedFrom`.
   - *The member is not public*: Visual Basic finds only public members at run time, so the original throws here.
   - *Several overloads*, one of which takes a type derived from the argument's: Visual Basic picks it by the value.
   - *An anonymous type*, *a type of a missing package*, or *no type with such a member*: cast the object to its type.
+  - *A call with a lambda*, `o.Select(Function(x) …)`, that no method of a known type takes: Visual Basic finds no extension
+    methods at run time, so the original throws here.
+- **A library that calls a member of an `Object`**, for the types of a project that references it: the library cannot name them,
+  so the converted call throws for one. The entry names the member, the types and their project; an interface in the library solves it.
   Comparisons, arithmetic and `o(i)` always convert; `o(i)` throws a `MissingMemberException` for a type with a default
   property that the import could not find out.
 - **Unstructured error handling** other than the shapes above (loops or `Select Case` after `On Error Resume

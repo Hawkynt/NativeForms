@@ -41,6 +41,9 @@ internal sealed class VisualBasicProject {
   /// <summary>The line maps of the converted files, by full <c>.cs</c> path.</summary>
   private readonly Dictionary<string, VbLineMap> _maps;
 
+  /// <summary>The members the project calls on an <c>Object</c> that can come from a project referencing it.</summary>
+  private readonly List<VbSemanticRepair.OpenCall> _openCalls = [];
+
   private VisualBasicProject(string root, string project, MigrationReport report, Dictionary<string, VbLineMap> maps) {
     _maps = maps;
     _root = root;
@@ -72,6 +75,7 @@ internal sealed class VisualBasicProject {
     var sources = projects.Where(p => !IsVisualBasic(p)).ToList();
     // A referenced project comes first: its converted sources tell the others which members it has and how they are spelled.
     var waiting = vb.Select(p => new VisualBasicProject(root, p, report, maps)).ToList();
+    var libraries = waiting.ToList();
     while (waiting.Count > 0) {
       token.ThrowIfCancellationRequested();
       var next = waiting.Find(p => !waiting.Exists(o => o != p && p.IsReferencing(o))) ?? waiting[0];
@@ -82,9 +86,62 @@ internal sealed class VisualBasicProject {
     var renamed = projects.Select(p => IsVisualBasic(p) ? Path.ChangeExtension(p, ".csproj") : p).ToList();
     foreach (var project in renamed)
       RenameReferences(Path.Combine(root, project));
+    ReportUnknownTypes(root, renamed, libraries.Where(l => l._openCalls.Count > 0).ToList(), token);
     foreach (var solution in Directory.EnumerateFiles(root, "*.sln*", SearchOption.TopDirectoryOnly))
       RenameInSolution(solution);
     return renamed;
+  }
+
+  /// <summary>
+  /// Reports the late-bound calls of a library that fail for a type of a project referencing it: the library's code can
+  /// only name the types it sees.
+  /// </summary>
+  private static void ReportUnknownTypes(string root, IReadOnlyList<string> projects, IReadOnlyList<VisualBasicProject> libraries, CancellationToken token) {
+    if (libraries.Count == 0)
+      return;
+    var references = projects.Select(p => Path.Combine(root, p)).Where(File.Exists).ToDictionary(p => p, p => ReferencedPaths(root, p), ProjectImporter.Paths);
+    foreach (var project in references.Keys) {
+      var reached = new HashSet<string>(ProjectImporter.Paths);
+      var pending = new Stack<string>(references[project]);
+      while (pending.TryPop(out var next))
+        if (reached.Add(next))
+          foreach (var further in references.GetValueOrDefault(next, []))
+            pending.Push(further);
+      var called = libraries.Where(l => reached.Contains(Path.ChangeExtension(l._path, ".csproj"))).ToList();
+      if (called.Count == 0)
+        continue;
+      token.ThrowIfCancellationRequested();
+      var sources = SourcesOf(root, project);
+      foreach (var library in called)
+        foreach (var (call, types) in VbSemanticRepair.Unknown(library._openCalls, sources, reached.SelectMany(r => SourcesOf(root, r)), token))
+          library._report.Add(Locate(new(library.Relative(call.Path), call.Line, call.Item, MigrationOutcome.NeedsAttention,
+            $"'{call.Name}' is also a member of {string.Join(", ", types)} in {Path.GetFileNameWithoutExtension(project)}, which references this project and uses {(types.Count == 1 ? "it" : "them")} as an Object. "
+            + "The converted code cannot name a type of a project that references it and throws for one. Declare an interface with the member in this project, implement it there and cast the object to it."), library._maps.Values));
+    }
+  }
+
+  private static List<string> ReferencedPaths(string root, string project) {
+    try {
+      return VisualStudioProject.AsMsBuild(XElement.Load(project), root, project).Descendants().Where(e => e.Name.LocalName == "ProjectReference").Select(Include)
+        .Select(i => ProjectImporter.Resolve(Path.GetDirectoryName(project)!, i)).Select(p => IsVisualBasic(p) ? Path.ChangeExtension(p, ".csproj") : p).ToList();
+    } catch (System.Xml.XmlException) {
+      return [];
+    }
+  }
+
+  /// <summary>The C# sources a project compiles.</summary>
+  private static List<string> SourcesOf(string root, string path) {
+    try {
+      var xml = VisualStudioProject.AsMsBuild(XElement.Load(path), root, path);
+      var folder = Path.GetDirectoryName(path)!;
+      var compile = xml.Descendants().Where(e => e.Name.LocalName == "Compile").Select(Include).Where(p => p.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).ToList();
+      var files = xml.Attribute("Sdk") is null && compile.Count > 0 ? compile.Select(p => ProjectImporter.Resolve(folder, p)) : Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
+        .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+          && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+      return files.Where(File.Exists).Select(File.ReadAllText).ToList();
+    } catch (System.Xml.XmlException) {
+      return [];
+    }
   }
 
   internal static bool IsVisualBasic(string project) => project.EndsWith(".vbproj", StringComparison.OrdinalIgnoreCase);
@@ -193,7 +250,7 @@ internal sealed class VisualBasicProject {
     if (ports.Count > 0)
       references = (references.Metadata, [.. references.Sources, .. ports]);
     var repaired = VbSemanticRepair.Repair(output, references, _report, _root, token,
-      model.Files.ToDictionary(f => Path.ChangeExtension(Path.Combine(_root, f.Path), ".cs"), f => (IReadOnlyList<string>)f.Imports, ProjectImporter.Paths), library: constants["TARGET"] is "library", checks: this.ChecksIntegers(), wraps: this.RemovesIntegerChecks());
+      model.Files.ToDictionary(f => Path.ChangeExtension(Path.Combine(_root, f.Path), ".cs"), f => (IReadOnlyList<string>)f.Imports, ProjectImporter.Paths), library: constants["TARGET"] is "library", checks: this.ChecksIntegers(), wraps: this.RemovesIntegerChecks(), open: _openCalls);
     foreach (var (path, map) in maps)
       _maps[path] = repaired.TryGetValue(path, out var text) && text != map.Text ? map.Through(text, out _) : map;
     _report.Revise(first, item => Locate(item, _maps.Values));
@@ -348,16 +405,7 @@ internal sealed class VisualBasicProject {
       var relative = Path.GetRelativePath(_root, path);
       if (!otherProjects.Contains(relative, ProjectImporter.Paths) || !File.Exists(path))
         continue;
-      try {
-        var xml = VisualStudioProject.AsMsBuild(XElement.Load(path), _root, path);
-        var folder = Path.GetDirectoryName(path)!;
-        var compile = xml.Descendants().Where(e => e.Name.LocalName == "Compile").Select(Include).Where(p => p.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).ToList();
-        var files = xml.Attribute("Sdk") is null && compile.Count > 0 ? compile.Select(p => ProjectImporter.Resolve(folder, p)) : Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)
-          .Where(f => !f.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
-            && !f.Contains(Path.DirectorySeparatorChar + "bin" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
-        sources.AddRange(files.Where(File.Exists).Select(File.ReadAllText));
-      } catch (System.Xml.XmlException) {
-      }
+      sources.AddRange(SourcesOf(_root, path));
     }
     return (metadata, sources);
   }
