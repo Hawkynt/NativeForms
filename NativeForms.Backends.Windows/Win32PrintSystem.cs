@@ -208,9 +208,16 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
   /// <remarks>
   /// <see cref="PrintDialogFlags.UseEXDialog"/> picks <c>PrintDlgExW</c>, as Windows Forms does; otherwise
   /// the classic <c>PrintDlgW</c>, which has no current-page range. The Help button shows, but COMDLG32
-  /// sends its press to the owner window as a registered message, which is not routed back.
+  /// sends its press to the owner window as a registered message, which is not routed back. The dialog runs on
+  /// a thread of its own when this one is no STA (<see cref="Win32StaDialog"/>).
   /// </remarks>
   public PrinterChoice? ShowPrintDialog(in PrintDialogOptions options) {
+    // The active window is the calling thread's, so the owner is settled here.
+    var (request, owner) = (options, Owner(options.Owner));
+    return Win32StaDialog.Run(() => this.ShowPrintDialog(in request, owner));
+  }
+
+  private PrinterChoice? ShowPrintDialog(in PrintDialogOptions options, nint owner) {
     var printer = options.Printer;
     var name = string.IsNullOrEmpty(printer.PrinterName) ? this.DefaultPrinterName : printer.PrinterName;
     var devMode = name is null ? 0 : ToGlobal(WithChoice(DevMode(name), name, printer, null));
@@ -250,7 +257,7 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
         var range = new NativeMethods.PRINTPAGERANGE { nFromPage = (uint)from, nToPage = (uint)to };
         var ex = new NativeMethods.PRINTDLGEXW {
           lStructSize = (uint)sizeof(NativeMethods.PRINTDLGEXW),
-          hwndOwner = Owner(options.Owner),
+          hwndOwner = owner,
           hDevMode = devMode,
           hDevNames = devNames,
           Flags = flags,
@@ -272,7 +279,7 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
       } else {
         var pd = new NativeMethods.PRINTDLGW {
           lStructSize = (uint)sizeof(NativeMethods.PRINTDLGW),
-          hwndOwner = Owner(options.Owner),
+          hwndOwner = owner,
           hDevMode = devMode,
           hDevNames = devNames,
           Flags = flags,
@@ -318,8 +325,14 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
   /// Margins travel in thousandths of an inch, or in hundredths of a millimetre where
   /// <see cref="PageSetupDialogFlags.EnableMetric"/> is set and the region measures in them, which is the
   /// unit the dialog then shows. The paper and orientation come back in the printer's <c>DEVMODEW</c>.
+  /// The dialog runs on a thread of its own when this one is no STA (<see cref="Win32StaDialog"/>).
   /// </remarks>
   public PageSetupChoice? ShowPageSetupDialog(in PageSetupDialogOptions options) {
+    var (request, owner) = (options, Owner(options.Owner));
+    return Win32StaDialog.Run(() => this.ShowPageSetupDialog(in request, owner));
+  }
+
+  private PageSetupChoice? ShowPageSetupDialog(in PageSetupDialogOptions options, nint owner) {
     var page = options.Page;
     var name = string.IsNullOrEmpty(page.PrinterName) ? this.DefaultPrinterName : page.PrinterName;
     var devMode = name is null ? 0 : ToGlobal(WithChoice(DevMode(name), name, null, page));
@@ -348,7 +361,7 @@ internal sealed unsafe class Win32PrintSystem : IPrintSystem {
     int From(int value) => (int)Math.Round(value * fromDialog);
     var psd = new NativeMethods.PAGESETUPDLGW {
       lStructSize = (uint)sizeof(NativeMethods.PAGESETUPDLGW),
-      hwndOwner = Owner(options.Owner),
+      hwndOwner = owner,
       hDevMode = devMode,
       hDevNames = devNames,
       Flags = flags,

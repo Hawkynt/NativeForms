@@ -391,14 +391,20 @@ public sealed partial class Win32Backend {
   }
 
   /// <summary>Runs <paramref name="show"/> with <paramref name="hook"/> installed for this thread.</summary>
+  /// <remarks>
+  /// COMDLG32 settles on the ComCtl32 of its first dialog: a font dialog asked for from a timer, whose callback Windows
+  /// runs without the thread's activation context, failed after one shown with version 6 (#1026).
+  /// </remarks>
   private static T WithHook<T>(DialogHook? hook, Func<T> show) {
     var (previous, window) = (_hook, _dialogWindow);
     _hook = hook;
+    var cookie = Win32CommonControls.Enter();
     try {
       var result = show();
       hook?.Error?.Throw();
       return result;
     } finally {
+      Win32CommonControls.Leave(cookie);
       (_hook, _dialogWindow) = (previous, window);
     }
   }

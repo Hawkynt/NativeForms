@@ -2181,7 +2181,8 @@ strategy (may differ per platform; note exceptions inline).
       `NSPrintOperation`); see [controls/printing.md](controls/printing.md); `PrintDocumentTests`, `GtkPrintingTests`
 - [x] `PrintDialog` and `PageSetupDialog` (#353) — `PrintDlgExW`/`PrintDlgW`/`PageSetupDlgW`,
       `GtkPrintUnixDialog`/`GtkPageSetupUnixDialog`, `NSPrintPanel`/`NSPageLayout`; a cancelled dialog
-      changes nothing and returns `Cancel`, as does a backend without printing; `PrintDialogTests`, `Win32PrintingTests`
+      changes nothing and returns `Cancel`, as does a backend without printing; on Win32 also from a thread that is no
+      STA, over an owner or none (#1026); `PrintDialogTests`, `Win32PrintingTests`, `Win32DialogOwnerTests`
 - [x] `PrintPreviewControl` (owner) and `PrintPreviewDialog` (#353) — `Zoom`/`AutoZoom`, `Columns`/`Rows`,
       `StartPage` + `StartPageChanged`; cached page recordings repainted without allocation; a two-page
       document shows two pages; `PrintPreviewTests`
