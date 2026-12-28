@@ -99,6 +99,7 @@ Adds the menu-specific surface on top of `ToolStripDropDownItem` (below):
 | `DrawItem` | event (`DrawItemEventArgs`) | | Paints the item while `OwnerDraw` is on: the whole `Bounds`, to which the surface is clipped. `State` says whether it is `Selected`, `Checked`, `Disabled`/`Grayed`. The menu adds only the submenu arrow. |
 | `MeasureItem` | event (`MeasureItemEventArgs`) | | Sizes the item while `OwnerDraw` is on, as the drop-down opens. `ItemWidth` is the width between the mark column and the arrow column, which the menu adds as Windows does; both sizes start at a themed row's. The menu bar grows to its tallest item. |
 | `OwnerDraw` | `bool` | `false` | Whether `DrawItem` paints the item instead of the menu. |
+| `PerformDrawItem(DrawItemEventArgs)`, `PerformMeasureItem(MeasureItemEventArgs)` | method | | Raise the item's `DrawItem`/`MeasureItem` with another item's arguments, so that one item can size and paint another. |
 | `ShortcutKeyDisplayString` | `string?` | `null` | Overrides the shortcut text shown right-aligned in the drop-down; `null` renders the formatted chord (`"Ctrl+Shift+S"`, digits without the `D` prefix). |
 | `ShortcutKeys` | `Keys` | `None` | The chord that activates the item, e.g. `Keys.Control \| Keys.S`. Dispatched by the owning `MenuStrip`. |
 | `ShowShortcutKeys` | `bool` | `true` | Whether the row shows the shortcut text. Off hides the text only; the chord still fires. |

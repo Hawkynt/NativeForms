@@ -65,11 +65,25 @@ public partial class ToolStripMenuItem {
   /// <summary>
   /// Raised to size the item while <see cref="OwnerDraw"/> is on. <see cref="MeasureItemEventArgs.ItemWidth"/> is the
   /// width between the mark column and the arrow column, which the menu adds as Windows does; both sizes start at those
-  /// of a themed row. A menu bar keeps its height and takes only the width.
+  /// of a themed row. A menu bar grows to the tallest of its items.
   /// </summary>
   public event EventHandler<MeasureItemEventArgs>? MeasureItem {
     add => this.AddItemHandler(_measureItemEvent, value);
     remove => this.RemoveItemHandler(_measureItemEvent, value);
+  }
+
+  /// <summary>Raises <see cref="DrawItem"/> with the arguments of another item, which this one paints.</summary>
+  /// <param name="e">What that item's <see cref="OnDrawItem"/> was called with.</param>
+  public void PerformDrawItem(DrawItemEventArgs e) {
+    ArgumentNullException.ThrowIfNull(e);
+    this.OnDrawItem(e);
+  }
+
+  /// <summary>Raises <see cref="MeasureItem"/> with the arguments of another item, which this one sizes.</summary>
+  /// <param name="e">What that item's <see cref="OnMeasureItem"/> was called with.</param>
+  public void PerformMeasureItem(MeasureItemEventArgs e) {
+    ArgumentNullException.ThrowIfNull(e);
+    this.OnMeasureItem(e);
   }
 
   /// <summary>Raises <see cref="DrawItem"/>.</summary>

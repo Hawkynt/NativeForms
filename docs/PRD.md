@@ -1699,6 +1699,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Item fonts (#1020): `ToolStripItem.Font` measures and draws the caption and the shortcut text of a row in a
         drop-down and of an item on the menu bar; a font taller than the themed row makes the row, or the bar, taller
         (`MenuItemCapabilityTests`)
+  - [x] Copies of owner-drawn items (#1020): `CloneMenu` and `MergeMenu` of the compatibility package have the original
+        measure and draw its copies, through `PerformMeasureItem`/`PerformDrawItem` (`WinFormsMenuCloneTests`)
   - [x] Multi-column drop-downs (#762): `Break` starts a column, `BarBreak` one behind a line; Left/Right move between
         them. A drop-down using neither these nor owner draw keeps no layout
   - [x] Right-to-left drop-downs (#762): `ToolStripDropDown.RightToLeft`, inherited from the owner item, its strip or
