@@ -58,6 +58,13 @@ Every [`Label`](label.md) member applies: `TextAlign` (default `TopLeft`, as in 
 
 A mouse click also raises the inherited `Click` — first, then `LinkClicked`, as in Windows Forms — anywhere on the label.
 
+### For derived link labels
+
+`PointInLink(x, y)` (protected) returns the link at a point in client coordinates, or `null`. `OverrideCursor`
+(protected) is the cursor shown in place of `Cursor`'s own: the label sets the hand while the pointer rests on an
+enabled link and `null` elsewhere; a derived label may set its own. `new LinkLabel.LinkCollection(label)` is a view
+onto the same links as `label.Links`.
+
 ### Keyboard
 
 The label is a tab stop. On focus the first enabled link takes the focus ring. Tab and Right/Down move it to the next link, Shift+Tab and Left/Up to the previous one; on the last (or first) link Tab leaves the label for the next control. Enter and Space activate the focused link; the label claims Enter, so it wins over the form's `AcceptButton`.

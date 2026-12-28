@@ -343,7 +343,7 @@ public sealed class ToolTip : Component {
 
     var size = this.IsStyled ? this.MeasureStyled(backend, text) : MeasureTip(backend, text);
     if (this.Popup is { } popupHandler) {
-      var args = new PopupEventArgs(control, size);
+      var args = new PopupEventArgs(control, control, this.IsBalloon, size);
       popupHandler(this, args);
       if (args.Cancel)
         return;
@@ -418,7 +418,7 @@ public sealed class ToolTip : Component {
     var usePlatformTip = control.IsNativeWidget && !this.OwnerDraw && !this.IsStyled;
     var size = this.IsStyled ? this.MeasureStyled(backend, text) : MeasureTip(backend, text);
     if (this.Popup is { } popupHandler) {
-      var args = new PopupEventArgs(control, size);
+      var args = new PopupEventArgs(control, control, this.IsBalloon, size);
       popupHandler(this, args);
       if (args.Cancel)
         return;

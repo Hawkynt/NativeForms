@@ -282,6 +282,55 @@ public class Label : OwnerDrawnControl, IAutomationLiveRegion {
   }
 
   /// <summary>
+  /// The width the caption takes on one line, with its image and the label's margins, as Windows Forms'
+  /// <c>PreferredWidth</c>; before realization there is nothing to measure with and the current width is the answer.
+  /// </summary>
+  public int PreferredWidth => this.Backend is { } backend ? this.Measure(backend, 0).Width : this.Width;
+
+  /// <summary>
+  /// Whether the container's background shows through the label: its <see cref="Control.BackColor"/> is not
+  /// opaque. As in Windows Forms the setter changes nothing; set a transparent back colour instead.
+  /// </summary>
+  protected virtual bool RenderTransparent {
+    get => this.BackColor.A < 255;
+    set { }
+  }
+
+  /// <summary>
+  /// Where <paramref name="image"/> lands in <paramref name="r"/> under <paramref name="align"/>, at the image's own
+  /// size, as Windows Forms places a label's image: two pixels in from a left or top edge, four from a right or
+  /// bottom one, centred otherwise.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="image"/> is <see langword="null"/>.</exception>
+  protected Rectangle CalcImageRenderBounds(IImage image, Rectangle r, ContentAlignment align) {
+    ArgumentNullException.ThrowIfNull(image);
+    var width = image.Width;
+    var height = image.Height;
+    var x = ((int)align % 3) switch {
+      0 => r.X + 2,
+      1 => r.X + ((r.Width - width) / 2),
+      _ => r.Right - 4 - width,
+    };
+    var y = ((int)align / 3) switch {
+      0 => r.Y + 2,
+      1 => r.Y + ((r.Height - height) / 2),
+      _ => r.Bottom - 4 - height,
+    };
+    return new(x, y, width, height);
+  }
+
+  /// <summary>
+  /// Draws <paramref name="image"/> into <paramref name="r"/> where <see cref="CalcImageRenderBounds"/> places it.
+  /// The label paints its <see cref="Image"/> through this, centred in the slot its layout gave the image, so a
+  /// derived label overrides it to draw the picture its own way.
+  /// </summary>
+  /// <exception cref="ArgumentNullException"><paramref name="g"/> or <paramref name="image"/> is <see langword="null"/>.</exception>
+  protected virtual void DrawImage(IGraphics g, IImage image, Rectangle r, ContentAlignment align) {
+    ArgumentNullException.ThrowIfNull(g);
+    IconPlacement.Draw(g, image, this.CalcImageRenderBounds(image, r, align));
+  }
+
+  /// <summary>
   /// The one wrapping rule for the caption, shared by painting and measuring so the height an
   /// auto-sized label takes is exactly the height its painted lines need.
   /// </summary>
@@ -681,7 +730,7 @@ public class Label : OwnerDrawnControl, IAutomationLiveRegion {
         out var textRect);
 
     if (image is not null)
-      IconPlacement.Draw(g, this.CurrentFrameOf(image)!, imageRect);
+      this.DrawImage(g, this.CurrentFrameOf(image)!, imageRect, ContentAlignment.MiddleCenter);
     else if (backend is not null)
       this.ImageList!.Draw(g, backend, theme, listIndex, imageRect, this.Enabled ? ImageDrawState.Normal : ImageDrawState.Disabled);
 

@@ -4751,6 +4751,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `SpinnerHooks` runtime sample).
   - [x] `ITypedDataObject`: the four `TryGetData<T>` overloads as an interface, which `DataObject` implements, so a
         clipboard or drag object tested for it reads typed values (`DataObjectTests`, `WinFormsMappingTests.ApiCoverage`).
+  - [x] Labels, tips and owned forms: `Label.PreferredWidth`, the protected `RenderTransparent` (the back colour is
+        not opaque; the setter changes nothing, as in WinForms), `CalcImageRenderBounds` and the overridable
+        `DrawImage` the label paints its image through; `LinkLabel.PointInLink`, `OverrideCursor` (the hand over a
+        link) and the public `LinkCollection` constructor; `PopupEventArgs` and `DrawToolTipEventArgs` with WinForms'
+        constructors, `AssociatedWindow`, `IsBalloon`, `Font` and `DrawText(TextFormatFlags)`. `CloseReason` gains
+        `FormOwnerClosing` (an owner asks its owned forms first, any one can veto, they close with it), next to
+        `WindowsShutDown` and `TaskManagerClosing` from the session's end (`LabelAndTipMembersTests`,
+        `WinFormsMappingTests.ApiCoverage`, the `LabelsAndTips` runtime sample).
 - [x] Defaults that differ (#546): a member row can carry WinForms' default (`DefaultDiffers`, optionally only
       when one of some members is set); `WinFormsDefaults` writes it into `InitializeComponent` for every control
       of the type that leaves the member unset, before the fallbacks and the rewrite, with a report entry

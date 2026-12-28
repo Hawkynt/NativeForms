@@ -29,4 +29,8 @@ public enum CloseReason {
   /// another program posting <c>WM_CLOSE</c>. Only Windows tells this apart from <see cref="UserClosing"/>; no other
   /// platform reports it.</summary>
   TaskManagerClosing,
+
+  /// <summary>The form's <see cref="Form.Owner"/> is closing: every owned form hears it before the owner does, any
+  /// one of them can veto the owner's close, and the owned forms close with it.</summary>
+  FormOwnerClosing,
 }

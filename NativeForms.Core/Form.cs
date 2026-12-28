@@ -1593,7 +1593,41 @@ public partial class Form : Control, IContainerControl {
   }
 
   /// <summary>Closes the window for <paramref name="reason"/> without asking: the veto (<see cref="VetoesExit"/>) is over.</summary>
-  internal void CloseForExit(CloseReason reason) {
+  internal void CloseForExit(CloseReason reason) => this.CloseAsked(reason);
+
+  /// <summary>
+  /// Asks every owned form whether its owner may close, with <see cref="CloseReason.FormOwnerClosing"/>, as
+  /// Windows Forms does before the owner's own <see cref="FormClosing"/>.
+  /// </summary>
+  /// <returns><see langword="true"/> when a handler cancelled.</returns>
+  private bool OwnedFormsVetoClose() {
+    if (_ownedForms.Get(this) is not { Count: > 0 } owned)
+      return false;
+
+    var veto = false;
+    foreach (var form in owned.ToArray()) {
+      if (form._window is null)
+        continue;
+
+      var args = new FormClosingEventArgs(CloseReason.FormOwnerClosing);
+      form.RaiseClosing(args);
+      veto |= args.Cancel;
+    }
+
+    return veto;
+  }
+
+  /// <summary>Closes the owned forms with their owner; each was asked already, so none is asked again.</summary>
+  private void CloseOwnedForms() {
+    if (_ownedForms.Get(this) is not { Count: > 0 } owned)
+      return;
+
+    foreach (var form in owned.ToArray())
+      form.CloseAsked(CloseReason.FormOwnerClosing);
+  }
+
+  /// <summary>Closes the window for a <paramref name="reason"/> whose <see cref="FormClosing"/> veto the form already passed.</summary>
+  private void CloseAsked(CloseReason reason) {
     if (_window is not { } window)
       return;
 
@@ -1613,7 +1647,7 @@ public partial class Form : Control, IContainerControl {
   /// <see cref="CloseReason.UserClosing"/> (the native close button, Alt+F4). Cancelling keeps the window open.
   /// </summary>
   private void OnPeerCloseRequested(object? sender, System.ComponentModel.CancelEventArgs e) {
-    if (_closeReason is CloseReason.ApplicationExitCall or CloseReason.WindowsShutDown) {
+    if (_closeReason is CloseReason.ApplicationExitCall or CloseReason.WindowsShutDown or CloseReason.FormOwnerClosing) {
       _closingReason = _closeReason;
       return;
     }
@@ -1622,8 +1656,8 @@ public partial class Form : Control, IContainerControl {
       : e is WindowCloseRequestedEventArgs { Reason: not CloseReason.None } request ? request.Reason
       : CloseReason.UserClosing;
     var args = new FormClosingEventArgs(reason) {
-      // An MDI container asks its children first; any one of them can keep it open.
-      Cancel = this.MdiChildrenVetoClose(),
+      // An MDI container asks its children first, an owner its owned forms; any one of them can keep it open.
+      Cancel = this.MdiChildrenVetoClose() | this.OwnedFormsVetoClose(),
     };
 
     // Windows Forms validates a modeless form before it closes and hands the result to FormClosing
@@ -1634,6 +1668,8 @@ public partial class Form : Control, IContainerControl {
     this.RaiseClosing(args);
     e.Cancel = args.Cancel;
     _closingReason = args.Cancel ? CloseReason.None : args.CloseReason;
+    if (!args.Cancel)
+      this.CloseOwnedForms();
   }
 
   /// <summary>Forwards the peer's close notification to <see cref="OnFormClosed"/> with the reason its closing had.</summary>
