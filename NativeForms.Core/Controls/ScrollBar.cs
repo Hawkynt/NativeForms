@@ -261,6 +261,43 @@ public abstract class ScrollBar : OwnerDrawnControl {
   protected override void OnMouseLeave(EventArgs e) => this.ReleaseArrow();
 
   /// <inheritdoc/>
+  protected override bool Focusable => true;
+
+  /// <summary>Tab passes a scroll bar by, as in Windows Forms.</summary>
+  private protected override bool DefaultTabStop => false;
+
+  /// <summary>The keys the stock Windows bar moves on: either pair of arrows, Page Up/Down, Home and End.</summary>
+  protected override void OnKeyDown(KeyEventArgs e) {
+    if (e.IsWidgetKey || e.Modifiers != KeyModifiers.None)
+      return; // the platform's bar scrolls itself
+
+    switch (e.KeyCode) {
+      case Keys.Up or Keys.Left:
+        this.ScrollBy(-this.SmallChange, ScrollEventType.SmallDecrement);
+        break;
+      case Keys.Down or Keys.Right:
+        this.ScrollBy(this.SmallChange, ScrollEventType.SmallIncrement);
+        break;
+      case Keys.PageUp:
+        this.ScrollBy(-this.LargeChange, ScrollEventType.LargeDecrement);
+        break;
+      case Keys.PageDown:
+        this.ScrollBy(this.LargeChange, ScrollEventType.LargeIncrement);
+        break;
+      case Keys.Home:
+        this.SetValue(_minimum, ScrollEventType.First);
+        break;
+      case Keys.End:
+        this.SetValue(this.MaximumValue, ScrollEventType.Last);
+        break;
+      default:
+        return;
+    }
+
+    e.Handled = true;
+  }
+
+  /// <inheritdoc/>
   private protected override void OnUnrealized() {
     if (_native is { } peer) {
       peer.Scrolled -= this.OnNativeScrolled;

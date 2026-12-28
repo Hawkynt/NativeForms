@@ -32,6 +32,9 @@ internal sealed class ScrollBarPeer : Win32ChildPeer, IScrollBarPeer {
   protected override string WindowClass => "SCROLLBAR";
 
   /// <inheritdoc/>
+  private protected override bool ReportsFocusItself => true;
+
+  /// <inheritdoc/>
   protected override uint ExtraStyle => _vertical ? NativeMethods.SBS_VERT : NativeMethods.SBS_HORZ;
 
   /// <inheritdoc/>

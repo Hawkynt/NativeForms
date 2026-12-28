@@ -39,6 +39,9 @@ form.Controls.Add(bar);
 
 A subclass calls the protected `UpdateScrollInfo()` to hand the range and position to the bar again and repaint it.
 
+`Focus()` gives a bar the focus, and Tab passes it by unless `TabStop` is set, as in Windows Forms. The arrows, Page Up,
+Page Down, Home and End then scroll it. The native bars of GTK and macOS take no focus.
+
 Inherits the common members of [`Control`](control.md), plus the owner-drawn surface of `OwnerDrawnControl` (`Invalidate`, `Focus`).
 
 ## Native widget promotion
