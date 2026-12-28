@@ -1510,7 +1510,7 @@ public sealed partial class WinFormsMapping {
       ],
     },
     Map("MenuItem", "Menu", "ToolStripMenuItem") with {
-      Note = "An item whose Text is \"-\" becomes a ToolStripSeparator; new MenuItem(text, onClick[, shortcut]) and new MenuItem(text, items) become the ToolStripMenuItem constructors.",
+      Note = "An item whose Text is \"-\" becomes a ToolStripSeparator; new MenuItem(text, onClick[, shortcut]) and new MenuItem(text, items) become the ToolStripMenuItem constructors, and the one with merge settings and handlers an item the compatibility package sets up.",
       Properties = [
         ..Same("Checked", "Enabled", "Text", "Visible"),
         new("Shortcut", WinFormsMemberKind.Convert, "ShortcutKeys", WinFormsConversion.Shortcut),
@@ -1591,7 +1591,7 @@ public sealed partial class WinFormsMapping {
       Note = "Docked at the bottom unless it sets Dock, as a StatusBar is.",
       Properties = [
         ..Same("SizingGrip"),
-        Restructure("ShowPanels", "Without panels the bar's Text goes to a spring ToolStripStatusLabel of its own, named after the bar with Text appended, and the panels are hidden."),
+        Compat("ShowPanels", "The bar shows its Text while it is false, as a new StatusBar does, and its panels are hidden; in InitializeComponent the Text goes to a spring ToolStripStatusLabel of its own, named after the bar with Text appended."),
         Rename("Panels", "Items", "The panels are the strip's status labels."),
       ],
       Events = [

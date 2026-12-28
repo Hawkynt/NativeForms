@@ -11,7 +11,8 @@ internal static partial class WinFormsLegacy {
     public readonly Dictionary<string, string> StatusText = new(StringComparer.Ordinal);
 
     private void AnalyzeStatusBars() {
-      foreach (var (bar, _) in this.Fields.Where(f => f.Value == Kind.StatusBar).ToList()) {
+      // A bar the code creates itself is the compatibility package's to switch, as one held in a local is (#1020).
+      foreach (var (bar, _) in this.Fields.Where(f => f.Value == Kind.StatusBar && this.Created.Contains(f.Key)).ToList()) {
         if (Flag(this.Value(bar, "ShowPanels")) != true) {
           var label = this.Fresh(bar + "Text");
           this.NewFields.Add((label, "ToolStripStatusLabel", bar));
@@ -34,6 +35,14 @@ internal static partial class WinFormsLegacy {
       var minimum = model.Value(panel, "MinWidth") is { } m ? Number(m) : 10;
       return width is { } fixedWidth && minimum is { } min ? Math.Max(fixedWidth, min) : null;
     }
+
+    /// <summary>What switches a status bar between its text and its panels in code.</summary>
+    private const string StatusBarCompat = "global::" + WinFormsMapping.CompatNamespace + ".StatusBarCompat";
+
+    /// <summary>The label that shows the Text of the bar whose member is accessed, when it is a bar of InitializeComponent without panels.</summary>
+    private string? TextLabelOf(MemberAccessExpressionSyntax access)
+      => _class is { } model && this.KindOf(access.Expression) == Kind.StatusBar && !this.Shadowed(access.Expression)
+        && model.FieldOf(access.Expression) is { } bar ? model.StatusText.GetValueOrDefault(bar) : null;
 
     /// <summary>A statement that sets the label's own member of a panel's name, which no rule translates again.</summary>
     private string Successor(string statement) {

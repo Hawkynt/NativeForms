@@ -4966,6 +4966,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `OnPanelClick` override one of `OnItemClicked`, which a strip now calls for every click; `MinWidth` in
       code comes from the compatibility package (`StatusBarCompat`). The code compiles with nothing under
       `#if WINFORMS_ORIGINAL` and behaves (`WinFormsLegacyTests.StatusBar`, `StatusStripTests`).
+- [x] Removed controls in every shape of code (#1020): members that translate to other statements do so in
+      expression-bodied methods, constructors, setters, local functions and lambdas and in statements without braces,
+      as a block where one statement becomes several; the eight-argument `MenuItem` constructor, also called as
+      `base(…)`, sets the item up through `MenuCompat.SetUp`; `ShowPanels` in code, on a bar held in a local too,
+      comes from the compatibility package, and a `StatusBar` created in code shows its `Text` until it is set
+      (`WinFormsLegacyTests.CodeShapes`, `WinFormsStatusBarCompatTests`).
 - [x] Owner-drawn status panels (#762): `ToolStripStatusLabel.OwnerDraw` and `StatusStrip.DrawItem`
       (`StatusStripDrawItemEventArgs`: the panel and the bounds inside its border, clipped, allocation-free). The
       removed `StatusBarPanel.Style`, `StatusBar.DrawItem`, `OnDrawItem` and `StatusBarDrawItemEventArgs` convert

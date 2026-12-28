@@ -154,20 +154,55 @@ internal static partial class WinFormsLegacy {
           return visited.WithArgumentList(ArgumentList(SeparatedList([text, Argument(ParseExpression("null")), handler])));
         case "MenuItem" when args is [var text, var handler, var shortcut]:
           return visited.WithArgumentList(ArgumentList(SeparatedList([text, Argument(ParseExpression("null")), handler, shortcut])));
-        case "MenuItem" when args.Count > 3:
-          this.Record(node, "MenuItem", "The constructor with merge settings and Popup and Select handlers has no counterpart; create the item and set its members.", MigrationOutcome.NeedsAttention);
-          return visited;
+        case "MenuItem" when args.Count == 8:
+          if (Text(arguments[3].Expression) == "-")
+            return ParseExpression($"new {this.Modern(node.Type, "ToolStripSeparator")}()").WithTriviaFrom(node);
+          this.UsesCompat = true;
+          this.Record(node, "MenuItem(mergeType, …, items)", "The item is created with the merge settings, the shortcut, the handlers and the items by the compatibility package.");
+          return ParseExpression($"{MenuCompat}.SetUp(new {visited.Type}() {visited.Initializer}, {string.Join(", ", args)})".Replace("() ,", "(),", StringComparison.Ordinal)).WithTriviaFrom(node);
+        case "StatusBar" when !_designer:
+          // A new bar shows its Text until ShowPanels is set; the initializer still has the last word.
+          this.UsesCompat = true;
+          this.Record(node, "StatusBar", "A new bar shows its Text rather than its panels, as a new StatusBar.");
+          return WithDefaults(visited, "ShowPanels = false").WithTriviaFrom(node);
         case "StatusBarPanel" when args.Count == 0 && !_designer:
           // A new panel is 100 wide with a sunken border, as the removed one was; the initializer still has the last word.
           this.Record(node, "StatusBarPanel", "A fixed-width label, 100 wide, with a sunken border on all sides, as a new StatusBarPanel.");
-          string[] defaults = ["AutoSize = false", "Width = 100", $"BorderSides = {Toolkit}ToolStripStatusLabelBorderSides.All", $"BorderStyle = {Toolkit}Border3DStyle.SunkenOuter"];
-          return ParseExpression($"new {visited.Type}() {{ {string.Join(", ", defaults.Concat(visited.Initializer?.Expressions.Select(e => e.ToString()) ?? []))} }}").WithTriviaFrom(node);
+          return WithDefaults(visited, "AutoSize = false", "Width = 100", $"BorderSides = {Toolkit}ToolStripStatusLabelBorderSides.All", $"BorderStyle = {Toolkit}Border3DStyle.SunkenOuter").WithTriviaFrom(node);
         case "StatusBarPanelClickEventArgs" when args.Count > 1:
           this.Record(node, "StatusBarPanelClickEventArgs", "The arguments carry the clicked label; the button, the click count and the position are not passed.");
           return visited.WithArgumentList(ArgumentList(SingletonSeparatedList(args[0])));
         default:
           return visited;
       }
+    }
+
+    /// <summary>A creation whose initializer sets the removed type's defaults first, but for the members it sets itself.</summary>
+    private static ExpressionSyntax WithDefaults(ObjectCreationExpressionSyntax creation, params string[] defaults) {
+      var own = creation.Initializer?.Expressions.ToList() ?? [];
+      var set = own.OfType<AssignmentExpressionSyntax>().Select(a => a.Left.ToString()).ToHashSet(StringComparer.Ordinal);
+      return ParseExpression($"new {creation.Type}() {{ {string.Join(", ", defaults.Where(d => !set.Contains(d[..d.IndexOf(' ')])).Concat(own.Select(e => e.ToString())))} }}");
+    }
+
+    private const string MenuCompat = "global::" + WinFormsMapping.CompatNamespace + ".MenuCompat";
+
+    /// <summary>
+    /// A constructor of a class deriving from <c>MenuItem</c> that calls the base with the merge settings, handlers and
+    /// items: the item is set up in the constructor's body instead, before anything it did there.
+    /// </summary>
+    private ConstructorDeclarationSyntax MergeItemBase(ConstructorDeclarationSyntax node, ConstructorDeclarationSyntax visited) {
+      if (visited.Initializer is not { RawKind: (int)SyntaxKind.BaseConstructorInitializer, ArgumentList.Arguments: { Count: 8 } arguments } || this.BaseKind(node) != Kind.MenuItem)
+        return visited;
+
+      this.UsesCompat = true;
+      this.Record(node.Initializer!, "MenuItem(mergeType, …, items)", "The item gets the merge settings, the shortcut, the handlers and the items at the start of the constructor.");
+      var setUp = ParseStatement($"{MenuCompat}.SetUp(this, {string.Join(", ", arguments)});");
+      visited = visited.WithInitializer(null).WithParameterList(visited.ParameterList.WithTrailingTrivia(visited.Initializer.GetTrailingTrivia()));
+      if (visited.ExpressionBody is { } expression)
+        return visited.WithExpressionBody(null).WithSemicolonToken(default).WithBody(Block([setUp, ExpressionStatement(expression.Expression.WithoutTrivia())]).WithTrailingTrivia(visited.SemicolonToken.TrailingTrivia));
+      var body = visited.Body!;
+      var first = body.Statements.FirstOrDefault();
+      return visited.WithBody(body.WithStatements(body.Statements.Insert(0, setUp.WithLeadingTrivia(first?.GetLeadingTrivia() ?? default).WithTrailingTrivia(first?.GetTrailingTrivia() ?? TriviaList(Space)))));
     }
 
     private static string DesignValueName(ExpressionSyntax expression) => expression switch {
