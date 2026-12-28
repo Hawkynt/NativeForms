@@ -29,7 +29,8 @@ internal static class VbTestConverter {
     foreach (var file in model.Files)
       output[Path.ChangeExtension(file.Path, ".cs")] = VbConverter.Convert(model, file, report, constants);
     if (repair)
-      output = VbSemanticRepair.Repair(output, ([], []), report, "", CancellationToken.None);
+      output = VbSemanticRepair.Repair(output, ([], []), report, "", CancellationToken.None,
+        model.Files.ToDictionary(f => Path.ChangeExtension(f.Path, ".cs"), f => (IReadOnlyList<string>)f.Imports));
     return (model.Files.ToDictionary(f => f.Path, f => output[Path.ChangeExtension(f.Path, ".cs")]), report);
   }
 

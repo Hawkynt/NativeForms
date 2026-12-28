@@ -5217,7 +5217,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] Visual Basic names, calls and default properties resolve as `vbc` resolves them (#1056): types nested in a module are
       found without its name and come before promoted members, private members of a module do not hide others, a method
       without parentheses is called, omitted optional `ByRef` arguments get a local, handlers with convertible parameters
-      are adapted, and an initializer that reads the instance runs in the constructor in declaration order (`VbNameTests`).
+      are adapted, and an initializer that reads the instance runs in the constructor in declaration order. The file's own
+      imports come before the project's, `_X` is the field behind an auto-implemented property, `Finalize` a finalizer,
+      and a member named like its type is renamed (`VbNameTests`).
 - [x] Visual Basic `o(i)` on an `Object` reads and stores by the type of the value at run time through `LateBound.Index`
       and `SetIndex`, with the results of the Visual Basic runtime for arrays, strings, lists, dictionaries, name-value
       collections and data rows (#1056) (`LateBoundTests`, `VbNameTests`).

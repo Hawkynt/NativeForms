@@ -365,7 +365,7 @@ internal sealed partial class VbConverter {
         continue;
       }
       var target = this.TypeName(clause.Target!);
-      if (target.StartsWith("Microsoft.VisualBasic", StringComparison.Ordinal) && clause.Alias is null)
+      if (target.StartsWith("Microsoft.VisualBasic", StringComparison.Ordinal) && target != CompilerServices && clause.Alias is null)
         continue;
       this.Using(clause.Alias is null ? target : clause.Alias + " = " + target);
     }

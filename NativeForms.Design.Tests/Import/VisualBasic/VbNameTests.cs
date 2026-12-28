@@ -235,6 +235,154 @@ internal sealed class VbNameTests {
   }
 
   [Test]
+  public void Fields_constants_finalizers_and_conversions_work_as_in_Visual_Basic() {
+    var (cs, _) = VbTestConverter.Convert("""
+      Imports System.Threading
+      Module Data1
+        Public grid(,), line1(), big(,) As Integer
+      End Module
+      Class Node
+        Public Vector As Integer() = {1, 2}
+        Public Parent As Node
+      End Class
+      Class Tree
+        Public Class Leaf
+          Public Vector As Integer = 4
+        End Class
+        Public Function Total(items As List(Of Leaf)) As Integer
+          Dim t = 0
+          For Each leaf In items
+            t += leaf.Vector
+          Next
+          Return t
+        End Function
+      End Class
+      Class Scene
+        Public ReadOnly Property Current As String
+        Public Property Playing As Boolean = True
+        Public Property Level As Integer
+        Public Sub Go(name As String)
+          _Current = name
+          _Playing = Not _Playing
+          Me._Level += 2
+        End Sub
+        Private _full As Integer = 5
+        Public Property Full As Integer
+          Get
+            Return _full
+          End Get
+          Set(value As Integer)
+            Static saved As Integer = Me._full
+            Static calls As Integer
+            calls += 1
+            saved += calls
+            _full = value + saved
+          End Set
+        End Property
+      End Class
+      Class Res
+        Public Shared Count As Integer
+        Protected Overrides Sub Finalize()
+          Count += 1
+          MyBase.Finalize()
+        End Sub
+      End Class
+      Class Writer1
+        Public Log As String = ""
+        Sub Write(n As String, v As Object)
+          Log &= "o" & n
+        End Sub
+        Sub Write(n As String, v As Decimal)
+          Log &= "d" & v
+        End Sub
+        Sub Write(n As String, v As Single)
+          Log &= "s" & v
+        End Sub
+      End Class
+      Class Menu1
+        Private _items As New Dictionary(Of String, Integer)
+        Default Public Property Item(name As String) As Integer
+          Get
+            Return _items(name)
+          End Get
+          Set(value As Integer)
+            _items(name) = value
+          End Set
+        End Property
+        Public Function Twice(name As String) As Integer
+          Item(name) = Me.Item(name) + 1
+          Item(name) += 1
+          Return Item(name) * 2
+        End Function
+      End Class
+      Enum Piece
+        Pawn = 1
+        Queen = 5
+      End Enum
+      Module M
+        Const Esc As String = ChrW(65) & "[35m"
+        Const Mass As Double = 9.5 * 10 ^ 2
+        Function Take(ByRef p As Integer) As Integer
+          p += 1
+          Return p * 10
+        End Function
+        Function Kind(Of T)(v As T) As String
+          Return If(v Is Nothing, "none", "some")
+        End Function
+        Function Cast(Of T)(o As Object) As T
+          Dim r As T
+          r = o
+          Return r
+        End Function
+        Function Run() As String
+          Const Local As String = ChrW(66) & "x"
+          Dim s = Esc & Mass & Local & ";"
+          ReDim grid(1, 1), line1(2)
+          grid(1, 0) = 3 : line1(2) = 4
+          s &= grid(1, 0) & line1(2) & ";"
+          Dim nodes As New List(Of Node) From {New Node}
+          For Each node In nodes
+            s &= node.Vector(1)
+          Next
+          s &= New Tree().Total(New List(Of Tree.Leaf) From {New Tree.Leaf, New Tree.Leaf}) & ";"
+          Dim c As New Scene
+          c.Go("intro")
+          c.Full = 1
+          c.Full = 2
+          s &= c.Current & c.Playing & c.Level & "," & c.Full & ";"
+          Dim w As New Writer1
+          w.Write("a", 7)
+          w.Write("b", "t")
+          s &= w.Log & ";"
+          s &= Take(Piece.Queen) & Kind(Of String)(Nothing) & Cast(Of Integer)(5) & ";"
+          Dim d = New Double?(2.5), n As New Integer?(3), a As Integer?() = {1, Nothing}
+          s &= d.Value & n.Value & a.Length & a(1).HasValue & ";"
+          Dim p As Piece = "5", q As Piece? = 1, day As String = New Date(2020, 1, 2), text As String = "xy".ToCharArray()
+          s &= p.ToString() & q.Value.ToString() & day & text & ";"
+          Dim parts As Array = "k,v".Split(",")
+          s &= parts(1).ToString.Trim & parts.Length & ";"
+          Dim col As New Collection
+          col.Add("first", "key")
+          s &= col.Count & col("key") & col(1) & ";"
+          Dim list As New ArrayList
+          list.Add(1)
+          s &= list.Count() & ";"
+          Dim ptr As IntPtr = 12, num As Integer = ptr
+          s &= num & ";"
+          Dim menu As New Menu1
+          menu("a") = 3
+          menu.Item("a") += 1
+          s &= menu.Twice("a") & menu.Item("a") & menu("a") & ";"
+          Dim held As Object = {1, 2, 3}
+          s &= UBound(held) & LBound(held)
+          Return s
+        End Function
+      End Module
+      """);
+    Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("A[35m950Bx;34;28;introFalse2,10;d7ob;60none5;2.532False;QueenPawn01/02/2020xy;v2;1firstfirst;1;12;1266;20"), cs);
+  }
+
+  [Test]
   public void A_value_per_thread_is_a_ThreadLocal() {
     var (cs, _) = VbTestConverter.Convert("""
       Module M
@@ -250,5 +398,52 @@ internal sealed class VbNameTests {
       """);
     Assert.That(cs, Does.Contain("ThreadLocal<Holder>").And.Contain("_holders.Value.Count += 2"));
     Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("2"), cs);
+  }
+
+  [Test]
+  public void A_member_named_like_its_type_is_renamed_where_the_project_names_it() {
+    var (cs, report) = VbTestConverter.Convert("""
+      Class Offset
+        Public Property Offset As Integer
+        Public Sub New(offset As Integer)
+          Me.Offset = offset
+        End Sub
+      End Class
+      Class Castle
+        Public Function Castle(n As Integer) As Integer
+          Return n + 1
+        End Function
+        Public Function Castle(n As String) As String
+          Return n & "!"
+        End Function
+      End Class
+      Module M
+        Function Run() As String
+          Dim o As New Offset(4), c As New Castle
+          o.Offset += 1
+          Return o.Offset & c.Castle(2) & c.Castle("a")
+        End Function
+      End Module
+      """);
+    Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("53a!"), cs);
+    Assert.That(cs, Does.Contain("public int OffsetMember").And.Contain("public Offset(int offset)"));
+    Assert.That(report.Items.Select(i => i.Item), Does.Contain("Offset.Offset").And.Contain("Castle.Castle"));
+  }
+
+  [Test]
+  public void A_type_of_two_imports_is_the_one_of_the_files_own_import() {
+    var (cs, _) = VbTestConverter.Convert("""
+      Imports System.Threading
+      Module M
+        Private _timer As Timer
+        Function Run() As String
+          _timer = New Timer(Sub(x) x = Nothing, Nothing, -1, -1)
+          _timer.Dispose()
+          Return "done"
+        End Function
+      End Module
+      """);
+    Assert.That(cs, Does.Contain("using Timer = global::System.Threading.Timer;"));
+    Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("done"), cs);
   }
 }

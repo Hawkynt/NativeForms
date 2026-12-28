@@ -202,7 +202,18 @@ internal sealed partial class VbConverter {
         var type = this.DeclaredType(declarator, name) ?? (declarator.Value is null ? "object" : this.InferType(declarator.Value) ?? "object");
         var field = this.Fresh("_" + char.ToLowerInvariant(_method!.Name[0]) + _method.Name[1..] + "_" + name.Identifier);
         var value = declarator.Value is null ? "" : " = " + this.Initializer(declarator.Value, type);
-        _method.StaticFields.Add("private " + (_method.IsShared ? "static " : "") + type + " " + field + value + ";");
+        var modifiers = "private " + (_method.IsShared ? "static " : "");
+        if (declarator.Value is { } initial && _type is not null && this.ReadsInstance(_type, [initial])) {
+          // Visual Basic runs the initializer when the statement is first reached.
+          var ready = this.Fresh(field + "Set");
+          _method.StaticFields.Add(modifiers + type + " " + field + ";");
+          _method.StaticFields.Add(modifiers + "bool " + ready + ";");
+          _w.Open("if (!" + ready + ")");
+          _w.Line(ready + " = true;");
+          _w.Line(field + value + ";");
+          _w.Close();
+        } else
+          _method.StaticFields.Add(modifiers + type + " " + field + value + ";");
         _scopes[^1][name.Identifier] = new(field, type, type.EndsWith(']'));
         this.Report(declaration, name.Identifier, MigrationOutcome.Adjusted, $"The Static local became the field {field}; its initializer runs once per {(_method.IsShared ? "type" : "instance")}.");
       }
@@ -462,7 +473,7 @@ internal sealed partial class VbConverter {
       var type = variable.Type is null ? "var" : this.TypeName(variable.Type);
       var name = this.Declare(declared.Identifier, type == "var" ? null : type).Name;
       _w.Line("foreach (" + type + " " + name + " in " + collection + ")");
-    } else if (variable.Variable is VbName simple && this.FindLocal(simple.Identifier) is null && _type?.Find(simple.Identifier) is null) {
+    } else if (variable.Variable is VbName simple && this.FindLocal(simple.Identifier) is null && this.MemberOfScope(simple.Identifier) is not { Member.Kind: VbMemberKind.Field or VbMemberKind.Property }) {
       var name = this.Declare(simple.Identifier, null).Name;
       _w.Line("foreach (var " + name + " in " + collection + ")");
     } else {

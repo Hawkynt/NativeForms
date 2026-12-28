@@ -185,7 +185,8 @@ internal sealed class VisualBasicProject {
     var ports = WinFormsPort.All.Where(p => p.IsUsed(declared, output.Values.Concat(references.Sources))).Select(p => p.Api).ToList();
     if (ports.Count > 0)
       references = (references.Metadata, [.. references.Sources, .. ports]);
-    var repaired = VbSemanticRepair.Repair(output, references, _report, _root, token);
+    var repaired = VbSemanticRepair.Repair(output, references, _report, _root, token,
+      model.Files.ToDictionary(f => Path.ChangeExtension(Path.Combine(_root, f.Path), ".cs"), f => (IReadOnlyList<string>)f.Imports, ProjectImporter.Paths));
     foreach (var (path, map) in maps)
       _maps[path] = repaired.TryGetValue(path, out var text) && text != map.Text ? map.Through(text, out _) : map;
     _report.Revise(first, item => Locate(item, _maps.Values));

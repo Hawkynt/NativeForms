@@ -20,7 +20,7 @@ internal static partial class VbSemanticRepair {
   private static readonly CSharpParseOptions Parse = new(LanguageVersion.Latest);
 
   internal static Dictionary<string, string> Repair(IReadOnlyDictionary<string, string> files, (IReadOnlyList<MetadataReference> Metadata, IReadOnlyList<string> Sources) references,
-      MigrationReport report, string root, CancellationToken token) {
+      MigrationReport report, string root, CancellationToken token, IReadOnlyDictionary<string, IReadOnlyList<string>>? imports = null) {
     var current = new Dictionary<string, string>(files, ProjectImporter.Paths);
     var metadata = WinFormsConverter.DesktopReferences().Append(ImportDiagnostics.Compat).Concat(references.Metadata).ToList();
     if (references.Sources.Count > 0)
@@ -37,9 +37,11 @@ internal static partial class VbSemanticRepair {
       compilation = CSharpCompilation.Create("VisualBasicImport", trees, metadata, new(OutputKind.WindowsApplication, allowUnsafe: true));
       diagnostics = compilation.GetDiagnostics(token).Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.SourceTree is not null && !ImportDiagnostics.ImplementedByGenerator(d, token))
         .GroupBy(d => d.Location.SourceTree!).ToDictionary(g => g.Key, g => g.ToList());
+      if (RenameNamesakes(current, compilation, diagnostics, report, root, token))
+        continue;
       var changed = false;
       foreach (var tree in trees) {
-        var fixer = new Fixer(compilation.GetSemanticModel(tree), tree, token);
+        var fixer = new Fixer(compilation.GetSemanticModel(tree), tree, imports?.GetValueOrDefault(tree.FilePath) ?? [], token);
         fixer.Placeholders(force: force || last || round >= 6);
         fixer.RedundantConversions();
         fixer.LateComparisons();
@@ -64,6 +66,44 @@ internal static partial class VbSemanticRepair {
     if (compilation is not null)
       ReportLateBinding(compilation, diagnostics, report, root, token);
     return current;
+  }
+
+  /// <summary>
+  /// A member named like its type, which Visual Basic allows and C# keeps for the constructor, gets <c>Member</c> after
+  /// its name wherever the project names it.
+  /// </summary>
+  private static bool RenameNamesakes(Dictionary<string, string> files, CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> diagnostics, MigrationReport report, string root, CancellationToken token) {
+    var renamed = new Dictionary<ISymbol, string>(SymbolEqualityComparer.Default);
+    foreach (var (tree, errors) in diagnostics)
+      foreach (var error in errors.Where(e => e.Id == "CS0542")) {
+        var declaration = tree.GetRoot(token).FindToken(error.Location.SourceSpan.Start).Parent;
+        if (declaration?.FirstAncestorOrSelf<SyntaxNode>(n => n is MemberDeclarationSyntax or VariableDeclaratorSyntax) is not { } node
+            || compilation.GetSemanticModel(tree).GetDeclaredSymbol(node, token) is not { ContainingType: { } type } member)
+          continue;
+        var name = member.Name + "Member";
+        while (type.GetMembers(name).Length > 0)
+          name += "_";
+        if (renamed.TryAdd(member, name))
+          report.Add(new(root.Length > 0 ? Path.GetRelativePath(root, tree.FilePath) : tree.FilePath, error.Location.GetLineSpan().StartLinePosition.Line + 1, type.Name + "." + member.Name, MigrationOutcome.Adjusted,
+            $"C# keeps the name of a type for its constructors; the member became '{name}'."));
+      }
+    if (renamed.Count == 0)
+      return false;
+    var spellings = renamed.Keys.Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
+    foreach (var tree in compilation.SyntaxTrees) {
+      var changes = new List<TextChange>();
+      SemanticModel? model = null;
+      foreach (var identifier in tree.GetRoot(token).DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken) && spellings.Contains(t.ValueText) && t.Parent is not (BaseTypeDeclarationSyntax or ConstructorDeclarationSyntax))) {
+        model ??= compilation.GetSemanticModel(tree);
+        var info = model.GetSymbolInfo(identifier.Parent!, token);
+        var symbol = model.GetDeclaredSymbol(identifier.Parent!, token) ?? info.Symbol ?? info.CandidateSymbols.FirstOrDefault();
+        if (symbol is not null && renamed.TryGetValue(symbol.OriginalDefinition, out var name))
+          changes.Add(new(identifier.Span, name));
+      }
+      if (changes.Count > 0)
+        files[tree.FilePath] = tree.GetText(token).WithChanges(changes).ToString();
+    }
+    return true;
   }
 
   /// <summary>
@@ -114,7 +154,7 @@ internal static partial class VbSemanticRepair {
     "==" => "Equal", "!=" => "NotEqual", "<" => "Less", "<=" => "LessOrEqual", ">" => "Greater", _ => "GreaterOrEqual",
   };
 
-  private sealed partial class Fixer(SemanticModel model, SyntaxTree tree, CancellationToken token) {
+  private sealed partial class Fixer(SemanticModel model, SyntaxTree tree, IReadOnlyList<string> imports, CancellationToken token) {
     private readonly CompilationUnitSyntax _root = (CompilationUnitSyntax)tree.GetRoot(token);
     private readonly List<TextChange> _changes = [];
     private readonly HashSet<string> _usings = new(StringComparer.Ordinal);
@@ -487,11 +527,31 @@ internal static partial class VbSemanticRepair {
             && model.GetTypeInfo(property.Expression, token).Type is { } holding && model.LookupSymbols(property.SpanStart, holding, property.Name.Identifier.ValueText).Any(s => s is IPropertySymbol):
           this.Replace((InvocationExpressionSyntax)property.Parent!, property + "[" + ((InvocationExpressionSyntax)property.Parent!).ArgumentList.Arguments + "]");
           break;
+        case "CS1501" when node.AncestorsAndSelf().OfType<MemberAccessExpressionSyntax>().FirstOrDefault(m => m.Parent is InvocationExpressionSyntax) is { Parent: InvocationExpressionSyntax indexedCall } indexed
+            && model.GetTypeInfo(indexed.Expression, token).Type is { } owning && model.LookupSymbols(indexed.SpanStart, owning, indexed.Name.Identifier.ValueText).Any(s => s is IPropertySymbol):
+          this.Replace(indexedCall, indexed + "[" + indexedCall.ArgumentList.Arguments + "]");
+          break;
+        case "CS0411" when node.AncestorsAndSelf().OfType<InvocationExpressionSyntax>().FirstOrDefault() is { ArgumentList.Arguments.Count: 0, Expression: MemberAccessExpressionSyntax read }
+            && model.GetTypeInfo(read.Expression, token).Type is { } counted && model.LookupSymbols(read.SpanStart, counted, read.Name.Identifier.ValueText).Any(s => s is IPropertySymbol):
+          this.Replace((InvocationExpressionSyntax)read.Parent!, read.ToString());
+          break;
+        case "CS0133" when node.FirstAncestorOrSelf<FieldDeclarationSyntax>() is { } constant && constant.Modifiers.FirstOrDefault(m => m.IsKind(SyntaxKind.ConstKeyword)) is { RawKind: not 0 } keyword:
+          // ChrW(27) & "x" and 10 ^ -19 are constants in Visual Basic only.
+          this.Replace(keyword.Span, "static readonly");
+          break;
+        case "CS0133" when node.FirstAncestorOrSelf<LocalDeclarationStatementSyntax>() is { } constant && constant.Modifiers.FirstOrDefault(m => m.IsKind(SyntaxKind.ConstKeyword)) is { RawKind: not 0 } keyword:
+          this.Replace(TextSpan.FromBounds(keyword.SpanStart, constant.Declaration.SpanStart), "");
+          break;
         case "CS1955" or "CS0118" or "CS0149" or "CS1593":
           this.CallToElementAccess(node);
           break;
         case "CS0021":
           this.ElementAccessToCall(node);
+          break;
+        case "CS1061" when node.FirstAncestorOrSelf<MemberAccessExpressionSyntax>() is { Name.Identifier.ValueText: "GetUpperBound" or "GetLowerBound" } bound && IsObject(model.GetTypeInfo(bound.Expression, token).Type):
+          // UBound takes any Object that holds an array.
+          _usings.Add("System");
+          this.Replace(bound.Expression, "((Array)" + Operand(bound.Expression) + ")");
           break;
         case "CS1061" or "CS0117":
           this.MissingMember(node);
@@ -640,8 +700,8 @@ internal static partial class VbSemanticRepair {
           continue;
         }
         var index = list.Arguments.IndexOf(argument);
-        if (argument.NameColon is null && argument.RefKindKeyword.RawKind == 0 && IsIntegral(model.GetTypeInfo(argument.Expression, token).Type)
-            && candidates.Select(c => c.Parameters.ElementAtOrDefault(index)?.Type.SpecialType).ToHashSet() is var types && types.Contains(SpecialType.System_Decimal)
+        if (argument.NameColon is null && argument.RefKindKeyword.RawKind == 0 && model.GetTypeInfo(argument.Expression, token).Type is { } whole && IsIntegral(whole)
+            && candidates.Select(c => c.Parameters.ElementAtOrDefault(index)?.Type).Where(t => t is not null && !IsObject(t) && model.Compilation.ClassifyConversion(whole, t).IsImplicit).Select(t => t!.SpecialType).ToHashSet() is var types && types.Contains(SpecialType.System_Decimal)
             && types.All(t => t is SpecialType.System_Decimal or SpecialType.System_Single or SpecialType.System_Double))
           this.Replace(argument.Expression, "(decimal)" + Operand(argument.Expression));
       }
@@ -649,7 +709,7 @@ internal static partial class VbSemanticRepair {
 
     /// <summary>An <c>Object</c> indexed with parentheses, whose default property Visual Basic looks up at run time.</summary>
     private bool LateIndex(ExpressionSyntax place, ExpressionSyntax indexed, SeparatedSyntaxList<ArgumentSyntax> indices) {
-      if (!IsObject(model.GetTypeInfo(indexed, token).Type) || indices.Any(i => i.NameColon is not null || i.RefKindKeyword.RawKind != 0))
+      if (model.GetTypeInfo(indexed, token).Type is not { SpecialType: SpecialType.System_Object or SpecialType.System_Array } || indices.Any(i => i.NameColon is not null || i.RefKindKeyword.RawKind != 0))
         return false;
       _usings.Add(LateBoundNamespace);
       var read = "LateBound.Index(" + Unparenthesized(indexed) + ", " + indices + ")";
@@ -851,7 +911,17 @@ internal static partial class VbSemanticRepair {
       var source = model.GetTypeInfo(argument.Expression, token).Type;
       var message = diagnostic.GetMessage();
       if (argument.RefKindKeyword.RawKind != 0) {
-        this.CopyBack(argument);
+        // A copy of a value that has another type than the parameter.
+        if (argument.Expression is ElementAccessExpressionSyntax { Expression: ImplicitArrayCreationExpressionSyntax { Initializer.Expressions: [{ } copied] } } && this.ParameterOf(argument)?.Type is { TypeKind: not TypeKind.TypeParameter } wanted
+            && model.GetTypeInfo(copied, token).Type is { } own && this.Convert(copied, own, wanted) is { } copy)
+          this.Replace(argument.Expression, "new " + wanted.ToMinimalDisplayString(model, argument.SpanStart) + "[] { " + copy + " }[0]");
+        else
+          this.CopyBack(argument);
+        return;
+      }
+      if (argument.Expression.IsKind(SyntaxKind.NullLiteralExpression)) {
+        // Nothing for a structure or a type parameter.
+        this.Replace(argument.Expression, "default");
         return;
       }
       if (message.Contains(" to 'ref ", StringComparison.Ordinal) || message.Contains(" to 'out ", StringComparison.Ordinal)) {
@@ -992,6 +1062,23 @@ internal static partial class VbSemanticRepair {
         _usings.Add(CompilerServices);
         return "Conversions." + method + "(" + expression + ")";
       }
+      if (target.SpecialType == SpecialType.System_String && source.SpecialType == SpecialType.System_DateTime) {
+        _usings.Add(CompilerServices);
+        return "Conversions.ToString(" + expression + ")";
+      }
+      if (target.SpecialType == SpecialType.System_String && source is IArrayTypeSymbol { Rank: 1, ElementType.SpecialType: SpecialType.System_Char })
+        return "new string(" + expression + ")";
+      if (target.TypeKind == TypeKind.Enum && (IsString(source) || IsObject(source))) {
+        _usings.Add(CompilerServices);
+        return "(" + type + ")Conversions." + (ConversionMethod(((INamedTypeSymbol)target).EnumUnderlyingType!.SpecialType) ?? "ToInteger") + "(" + expression + ")";
+      }
+      // Nullable values, pointers and numbers, and what only a cast can tell.
+      if (target is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [{ } underlying] } && !SymbolEqualityComparer.Default.Equals(underlying, source) && this.Convert(expression, source, underlying) is { } inner)
+        return inner;
+      if (target.SpecialType is SpecialType.System_IntPtr or SpecialType.System_UIntPtr && (IsIntegral(source) || source.TypeKind == TypeKind.Enum)
+          || source.SpecialType is SpecialType.System_IntPtr or SpecialType.System_UIntPtr && (IsIntegral(target) || target.TypeKind == TypeKind.Enum)
+          || target is ITypeParameterSymbol && IsObject(source))
+        return "(" + type + ")" + Operand(expression);
       if (target.TypeKind == TypeKind.Enum && (IsIntegral(source) || source.TypeKind == TypeKind.Enum) || source.TypeKind == TypeKind.Enum && IsIntegral(target)
           || IsNumeric(target) && IsNumeric(source) || target.SpecialType == SpecialType.System_Char && IsIntegral(source))
         return "(" + type + ")" + Operand(expression);
@@ -1011,13 +1098,19 @@ internal static partial class VbSemanticRepair {
 
     /// <summary>
     /// A name that two imported namespaces declare. The sources were written against .NET Framework, which lacks the
-    /// newer <c>System</c> types (<c>System.Range</c>), so the other one is meant: an alias says so.
+    /// newer <c>System</c> types (<c>System.Range</c>), so the other one is meant: an alias says so. Of two <c>System</c>
+    /// types it is the one the file itself imports, which Visual Basic asks before the project's imports.
     /// </summary>
     private void Ambiguous(SyntaxNode node, Diagnostic diagnostic) {
       if (node is not SimpleNameSyntax name)
         return;
       var candidates = System.Text.RegularExpressions.Regex.Matches(diagnostic.GetMessage(), "'([^']+)'").Select(m => m.Groups[1].Value).Skip(1).ToList();
       var chosen = candidates.Where(c => !c.StartsWith("System.", StringComparison.Ordinal)).ToList();
+      if (chosen.Count != 1)
+        chosen = candidates.Where(c => c.LastIndexOf('.') is var dot and > 0 && imports.Contains(c[..dot], StringComparer.OrdinalIgnoreCase)).ToList();
+      // What MsgBox became.
+      if (chosen.Count != 1 && candidates.Contains("System.Windows.Forms.MessageBox"))
+        chosen = ["System.Windows.Forms.MessageBox"];
       if (chosen.Count != 1 || _aliases.Contains(name.Identifier.ValueText))
         return;
       _aliases.Add(name.Identifier.ValueText);

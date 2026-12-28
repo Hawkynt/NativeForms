@@ -832,9 +832,12 @@ internal sealed class VbParser {
       this.Next();
       type = this.Node(new VbNullableType(type), first);
     }
-    if (allowArray && this.Current.Is("(") && this.PeekAt(1) is var after && (after.Is(")") || after.Is(","))) {
+    if (allowArray && (this.Current.Is("(") || this.Current.Is("?(")) && this.PeekAt(1) is var after && (after.Is(")") || after.Is(","))) {
       var ranks = new List<int>();
-      while (this.Current.Is("(") && this.PeekAt(1) is var next && (next.Is(")") || next.Is(","))) {
+      // "As Date?()": the two signs are one token.
+      if (this.Current.Is("?("))
+        type = this.Node(new VbNullableType(type), first);
+      while ((this.Current.Is("(") || ranks.Count == 0) && this.PeekAt(1) is var next && (next.Is(")") || next.Is(","))) {
         this.Next();
         var rank = 1;
         while (this.Accept(","))
@@ -1716,6 +1719,11 @@ internal sealed class VbParser {
     List<VbArgument>? arguments = null;
     if (this.Current.Is("("))
       arguments = this.Arguments();
+    else if (this.Current.Is("?(")) {
+      // "New Date?(value)": the two signs are one token.
+      type = this.Node(new VbNullableType(type), first + 1);
+      arguments = this.Arguments(open: "?(");
+    }
     // "New T(5) {}", "New T() {1, 2}", "New T(,) {{…}}", "New T(2)() {}": an array creation.
     var ranks = new List<int>();
     if (arguments is not null && (this.Current.Is("{") || this.Current.Is("("))) {

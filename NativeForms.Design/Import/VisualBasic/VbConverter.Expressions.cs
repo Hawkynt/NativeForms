@@ -65,6 +65,11 @@ internal sealed partial class VbConverter {
       for (var i = 0; i < spelled.Length; ++i)
         parts[i] = spelled[i];
     }
+    // The runtime's one collection type; the namespace is written only where something needs it.
+    if (symbol is null && parts is ["Collection" or "collection"] && named.Parts[0].TypeArguments is null) {
+      parts[0] = "Collection";
+      this.Using(VisualBasicNamespace);
+    }
     var text = new System.Text.StringBuilder(named.Global ? "global::" : "");
     for (var i = 0; i < parts.Count; ++i) {
       if (i > 0)
@@ -284,7 +289,7 @@ internal sealed partial class VbConverter {
 
     if (_project.ResolveDotted([identifier], _file, _type, _ns) is { } type)
       return new((this.OmittedModule(type, [identifier]) is { } module ? module + "." : "") + CSharpWriter.Name(type.Name) + typeArguments);
-    if (EventField(_type, identifier) is { } field)
+    if ((EventField(_type, identifier) ?? BackingField(_type, identifier)) is { } field)
       return new(CSharpWriter.Name(field.Name));
 
     if (VbRuntime.Constant(identifier) is { } constant && !callee) {
@@ -310,6 +315,14 @@ internal sealed partial class VbConverter {
   /// <summary><c>XEvent</c>, the field Visual Basic keeps the handlers of the event <c>X</c> in; C# reaches it by the event's name.</summary>
   private static VbMemberSymbol? EventField(VbTypeSymbol? type, string identifier)
     => identifier.Length > 5 && identifier.EndsWith("Event", StringComparison.OrdinalIgnoreCase) && type?.Members.GetValueOrDefault(identifier[..^5]) is { Kind: VbMemberKind.Event } member ? member : null;
+
+  /// <summary>
+  /// <c>_X</c>, the field behind an auto-implemented property <c>X</c>, which Visual Basic code may name. C# hides its
+  /// own; the property itself reads and stores the same value.
+  /// </summary>
+  private static VbMemberSymbol? BackingField(VbTypeSymbol? type, string identifier)
+    => identifier.Length > 1 && identifier[0] == '_' && type?.Members.GetValueOrDefault(identifier[1..]) is { Kind: VbMemberKind.Property, Property: { Accessors: null, Parameters.Count: 0 } property } member
+      && !property.Has("Overridable") && !property.Has("MustOverride") ? member : null;
 
   /// <summary>A member reachable by a simple name, and the qualifier C# needs for it (a module's name), if any.</summary>
   private (VbMemberSymbol Member, string? Qualifier)? MemberOfScope(string identifier) {
@@ -495,7 +508,7 @@ internal sealed partial class VbConverter {
   private string MemberName(VbTypeSymbol? type, string identifier, bool callee, IReadOnlyList<VbType?>? typeArguments) {
     if (type?.Find(identifier) is { } member)
       return this.MemberText(member, callee, typeArguments);
-    if (type == _type && EventField(type, identifier) is { } field)
+    if (type == _type && (EventField(type, identifier) ?? BackingField(type, identifier)) is { } field)
       return CSharpWriter.Name(field.Name);
     return this.InQuery(CSharpWriter.Name(identifier)) + this.TypeArguments(typeArguments);
   }
@@ -658,7 +671,9 @@ internal sealed partial class VbConverter {
         return new(prefix + "Get" + member.Name + "(" + this.Arguments(arguments, null) + ")");
       }
       case VbMemberKind.Property when member.IsDefault:
-        return new(callee.AsPrimary + open + this.Indexes(arguments) + "]");
+        // C# names no indexer: Item(i) inside the type is this[i].
+        var indexer = CSharpWriter.Name(member.Name);
+        return new((callee.Text == indexer ? "this" : callee.Text.EndsWith("." + indexer, StringComparison.Ordinal) ? callee.Text[..^(indexer.Length + 1)] : callee.AsPrimary) + open + this.Indexes(arguments) + "]");
       case VbMemberKind.Field or VbMemberKind.Property:
         if (member.Arrays.Count > 0 || member.Type is VbArrayType || member.Type is VbPredefinedType { Keyword: "String" })
           return new(callee.AsPrimary + open + this.Indexes(arguments) + "]");

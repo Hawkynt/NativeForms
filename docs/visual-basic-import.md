@@ -123,6 +123,11 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | Optional `ByRef` parameters a call leaves out | a local with the parameter's default, as the Visual Basic compiler passes it |
 | A field initializer that reads the instance: `Private _cells(_width) As Integer`, `= AddressOf Bump` | an assignment at the start of the constructor, in the order of the declarations |
 | `AddHandler x.Tick, AddressOf OnTick` where the handler's parameters differ but convert | a lambda that converts them, as in Visual Basic |
+| `_X`, the field behind an auto-implemented property `X` | the property; a `ReadOnly` one the code assigns this way gets a `private set` |
+| A member named like its type: `Property Offset` in `Class Offset` | `OffsetMember`, wherever the project names it (reported): C# keeps the name for constructors |
+| `Protected Overrides Sub Finalize()` | the finalizer `~T()`, without the call of `MyBase.Finalize()`, which C# makes itself |
+| `Const` with `ChrW(27) & "x"` or `10 ^ -19` | `static readonly`, a local a variable: C# does not count these as constants |
+| A type that a file's own `Imports` and the project's both name (`Timer`) | the file's own, through `using Timer = global::System.Threading.Timer;` |
 | `XEvent` (the delegate behind an event) | the event itself, `X is not null` |
 | `MyProject.ThreadSafeObjectProvider(Of T)`, `.GetInstance` | `ThreadLocal<T>`, `.Value` |
 | `CallByName(o, "Name", CallType.Get / Let / Set / Method, args…)` with a literal name | the member access itself: `o.Name`, `o.Name = value;`, `o.Name(args)`, converted as if written so (an indexed property becomes its accessor call or indexer) |
