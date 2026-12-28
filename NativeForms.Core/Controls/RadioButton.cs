@@ -233,7 +233,7 @@ public class RadioButton : ButtonBase {
     if (!this.Enabled || e.KeyData == Keys.F1)
       return;
 
-    if (this.FindForm() is { } form && form.ProcessDialogKey(this, e)) {
+    if (DropDownSurface.OfferDialogKey(this, e)) {
       e.Handled = true;
       return;
     }

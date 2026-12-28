@@ -19,7 +19,7 @@ namespace Hawkynt.NativeForms.Backends.Gtk;
 /// hide. The keyboard is deliberately not grabbed, so Escape only arrives while the application holds
 /// keyboard focus; richer keyboard forwarding is left to the owning control.
 /// </summary>
-internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
+internal sealed partial class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   private readonly nint _window;
   private bool _shown;
 
@@ -45,6 +45,7 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// <summary>Creates the popup top-level, realizes the canvas into it and wires the dismissal signals.</summary>
   /// <param name="owner">The <c>GtkWindow</c> this surface belongs to, or zero when none is known.</param>
   internal GtkPopupPeer(nint owner) {
+    _owner = owner;
     _window = NativeMethods.gtk_window_new(NativeMethods.GTK_WINDOW_POPUP);
 
     // Without a transient parent a GTK_WINDOW_POPUP is an unrelated, override-redirect top-level:
@@ -113,7 +114,7 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
     // latter. Set on every show because LightDismiss is written after construction.
     NativeMethods.gtk_window_set_type_hint(
         _window,
-        this.LightDismiss ? NativeMethods.GDK_WINDOW_TYPE_HINT_DROPDOWN_MENU : NativeMethods.GDK_WINDOW_TYPE_HINT_TOOLTIP);
+        this.LightDismiss || this.HostsControls ? NativeMethods.GDK_WINDOW_TYPE_HINT_DROPDOWN_MENU : NativeMethods.GDK_WINDOW_TYPE_HINT_TOOLTIP);
     NativeMethods.gtk_window_move(_window, screenLocation.X, screenLocation.Y);
 
     // A popup is sized here rather than through SetBounds, so record the size as this peer's
@@ -121,7 +122,10 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
     // to, and leaving it stale would shrink the popup to whatever it last measured.
     _bounds = new Rectangle(_bounds.Location, size);
     NativeMethods.gtk_widget_set_size_request(_widget, size.Width, size.Height);
-    NativeMethods.gtk_widget_show_all(_window);
+    if (this.HostsControls)
+      this.ShowHosting();
+    else
+      NativeMethods.gtk_widget_show_all(_window);
     _shown = true;
 
     // A passive surface takes no grab either, so the next press keeps its normal delivery path
@@ -152,6 +156,7 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
   /// <see cref="OnWindowButtonPress"/>.
   /// </summary>
   private void TakeGrab() {
+    this.AnnounceGrab();
     var seat = NativeMethods.gdk_display_get_default_seat(NativeMethods.gdk_display_get_default());
     NativeMethods.gdk_seat_grab(
         seat,
@@ -189,6 +194,8 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
     // grab-broken event, and the handler must see the surface as already gone rather than dismiss
     // it a second time.
     _shown = false;
+    _hosting.Remove(this);
+    this.ReleaseKeyboard(restore: true);
 
     if (_grabbed) {
       NativeMethods.gtk_grab_remove(_window);
@@ -197,6 +204,7 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
     }
 
     NativeMethods.gtk_widget_hide(_window);
+    this.HandGrabBack();
   }
 
   /// <inheritdoc />
@@ -342,9 +350,13 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
       // persistent flag (not a synchronous guard) is what catches it; the grab is now the child's.
       if (peer._expectGrabBroken) {
         peer._expectGrabBroken = false;
-        peer._grabbed = false;
+        if (!ReferenceEquals(_grabHolder, peer)) // reported late: the child is closed and the grab taken again
+          peer._grabbed = false;
         return 0;
       }
+
+      if (peer.GrabStaysInside(eventPtr))
+        return 0;
 
       peer.Dismiss();
       return 0; // let the event propagate; dismissal is a side effect, not a consumption
@@ -368,6 +380,14 @@ internal sealed class GtkPopupPeer : GtkCanvasPeer, IPopupPeer {
         if (e.KeyVal != NativeMethods.GDK_KEY_Escape)
           return 0;
       }
+
+      if (peer.HasKeyboard) {
+        peer.EscapeInHosted(eventPtr);
+        return 1;
+      }
+
+      if (peer is { HostsControls: true, LightDismiss: false })
+        return 0;
 
       peer.Dismiss();
       return 1;

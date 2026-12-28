@@ -28,6 +28,9 @@ internal sealed unsafe class CocoaCanvasPeer : ICanvasPeer, ICocoaFocusTarget, I
   /// <summary>Live canvases by view pointer, so the static callback can find the one being painted.</summary>
   private static readonly System.Collections.Concurrent.ConcurrentDictionary<nint, CocoaCanvasPeer> _canvases = new();
 
+  /// <summary>Whether the view is an owner-drawn surface.</summary>
+  internal static bool IsCanvas(nint view) => _canvases.ContainsKey(view);
+
   private readonly nint _view;
   private Rectangle _bounds;
 

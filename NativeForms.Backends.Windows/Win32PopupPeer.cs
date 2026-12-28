@@ -14,7 +14,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// Because the surface never activates, keyboard messages only arrive while it is explicitly focused;
 /// forwarding richer keyboard input into an unfocused popup is left to the owning control.
 /// </summary>
-internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
+internal sealed partial class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
   private bool _shown;
 
   /// <summary>The window that owns the surface, or zero. An owned <c>WS_POPUP</c> stays above its
@@ -61,7 +61,7 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
 
   /// <inheritdoc/>
   public void Regrab() {
-    if (!this._shown || !this.LightDismiss || this.Handle == 0 || NativeMethods.GetCapture() == this.Handle)
+    if (!this._shown || !this.LightDismiss || this.HostsControls || this.Handle == 0 || NativeMethods.GetCapture() == this.Handle)
       return;
 
     NativeMethods.SetCapture(this.Handle);
@@ -103,6 +103,11 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
         NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_SHOWWINDOW);
     this._shown = true;
 
+    if (this.HostsControls) {
+      this.StartHosting();
+      return;
+    }
+
     // A passive surface — a tooltip — takes no capture at all, so the next click keeps its normal
     // delivery path and reaches the window the user aimed at.
     if (!this.LightDismiss)
@@ -119,6 +124,7 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
     // re-enter dismissal for a surface that is already going away.
     this._shown = false;
     this._expectHandoff = false;
+    this.EndHosting();
     if (this.Handle == 0)
       return;
 
@@ -136,10 +142,13 @@ internal sealed class Win32PopupPeer : Win32CanvasPeer, IPopupPeer {
 
   /// <summary>Releasing a button must not end the capture that keeps light dismiss armed — the
   /// release of the very click that opened the surface would otherwise close it again.</summary>
-  private protected override bool KeepsCaptureOnRelease => this._shown && this.LightDismiss;
+  private protected override bool KeepsCaptureOnRelease => this._shown && this.LightDismiss && !this.HostsControls;
 
   /// <inheritdoc/>
   private protected override bool PreProcessMessage(uint msg, nint wParam, nint lParam) {
+    if (this.HostsControls)
+      return this.PreProcessHosting(msg, wParam);
+
     switch (msg) {
       case NativeMethods.WM_LBUTTONUP or NativeMethods.WM_RBUTTONUP or NativeMethods.WM_MBUTTONUP
           when this.KeepsCaptureOnRelease && !this.IsInClient(lParam):

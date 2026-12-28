@@ -88,6 +88,9 @@ internal sealed class MenuDropDown {
 
     /// <summary>What has been typed into that field; empty means every item shows.</summary>
     public string Filter = string.Empty;
+
+    /// <summary>What holds the hosted controls; <see langword="null"/> for a level without any.</summary>
+    public DropDownSurface? Surface;
   }
 
   /// <summary>
@@ -149,6 +152,7 @@ internal sealed class MenuDropDown {
       return false;
 
     var level = this.CreateLevel(dropDown.Items, dropDown, owner, searchable);
+    this.HostControls(level);
     if (direction == ToolStripDropDownDirection.Default && level.RightToLeft)
       direction = ToolStripDropDownDirection.BelowLeft;
     level.Location = Place(point, level.Size, direction);
@@ -318,10 +322,10 @@ internal sealed class MenuDropDown {
   internal Size ComputeSize(IReadOnlyList<ToolStripItem> items)
       => NeedsSlots(items) ? this.ArrangeSlots(new() { Items = items }) : this.ComputeSize(items, level: null);
 
-  /// <summary>Whether a list has a row of its own size or a second column.</summary>
+  /// <summary>Whether a list has a row of its own size (an owner-drawn item, a hosted control) or a second column.</summary>
   private static bool NeedsSlots(IReadOnlyList<ToolStripItem> items) {
     for (var i = 0; i < items.Count; ++i)
-      if (items[i] is ToolStripMenuItem { HasOwnRowLayout: true })
+      if (items[i] is ToolStripMenuItem { HasOwnRowLayout: true } or ToolStripControlHost)
         return true;
 
     return false;
@@ -346,6 +350,8 @@ internal sealed class MenuDropDown {
     var text = 0;
     var shortcut = 0;
     var own = 0;
+    var hosted = 0;
+    var texts = false; // whether the column has a row with a caption
     IBitmapSurface? surface = null;
     try {
       for (var i = 0; i < items.Count; ++i) {
@@ -358,11 +364,17 @@ internal sealed class MenuDropDown {
           left += CloseColumn(i, 0) + (menuItem.BarBreak ? ColumnBarWidth : 0);
           first = i;
           y = top;
-          text = shortcut = own = 0;
+          text = shortcut = own = hosted = 0;
+          texts = false;
         }
 
         var height = SeparatorHeight;
-        if (item is not ToolStripSeparator) {
+        if (item is ToolStripControlHost host && level.DropDown is not null) {
+          var size = host.DropDownSlotSize;
+          hosted = Math.Max(hosted, HostLeading(level) + size.Width);
+          height = size.Height;
+        } else if (item is not ToolStripSeparator) {
+          texts = true;
           height = _theme.RowHeight;
           var textWidth = _backend.MeasureText(item.DisplayText, font).Width;
           var shortcutWidth = menuItem is { ShortcutText.Length: > 0 } ? _backend.MeasureText(menuItem.ShortcutText, font).Width : 0;
@@ -393,7 +405,7 @@ internal sealed class MenuDropDown {
     return new(width, bottom + 1);
 
     int CloseColumn(int end, int minimum) {
-      var columnWidth = Math.Max(minimum, margins + Math.Max(own, text + (shortcut > 0 ? ShortcutGap + shortcut : 0)));
+      var columnWidth = Math.Max(minimum, Math.Max(hosted, texts || hosted == 0 ? margins + Math.Max(own, text + (shortcut > 0 ? ShortcutGap + shortcut : 0)) : 0));
       for (var i = first; i < end; ++i)
         if (slots[i].Height > 0)
           slots[i].Width = columnWidth;
@@ -601,6 +613,7 @@ internal sealed class MenuDropDown {
 
     level.Size = this.ComputeLevelSize(level);
     level.Popup.Resize(level.Size);
+    PlaceHosted(level);
     level.Popup.InvalidateAll();
   }
 
@@ -617,6 +630,7 @@ internal sealed class MenuDropDown {
     _suppressDismiss = true;
     try {
       level.Popup.Hide();
+      level.Surface?.Close();
       level.Popup.Dispose();
     } finally {
       _suppressDismiss = false;
@@ -642,10 +656,41 @@ internal sealed class MenuDropDown {
     return level;
   }
 
+  /// <summary>
+  /// Puts the controls hosted in a level that is about to open on its popup, and measures the level again: a control
+  /// that sizes itself knows its size only now. Does nothing for a level that hosts none.
+  /// </summary>
+  private void HostControls(Level level) {
+    if (level.DropDown is not { } dropDown || !DropDownSurface.Needed(level.Items))
+      return;
+
+    level.Popup = _backend.CreatePopup(this.Owner);
+    level.Popup.DropShadow = dropDown.DropShadowEnabled; // read when the window is made, which hosting does at once
+    level.Surface = DropDownSurface.Open(dropDown, _backend, level.Popup, this.Owner);
+    level.Size = this.ComputeLevelSize(level);
+    PlaceHosted(level);
+  }
+
+  /// <summary>Moves each hosted control into its row and hides those whose row does not show.</summary>
+  private static void PlaceHosted(Level level) {
+    if (level.Surface is null || level.Slots is not { } slots)
+      return;
+
+    for (var i = 0; i < slots.Length && i < level.Items.Count; ++i)
+      if (level.Items[i] is ToolStripControlHost host)
+        DropDownSurface.Place(host, HostArea(level, slots[i]));
+  }
+
+  /// <summary>The part of a row a hosted control gets: all of it, but for the image and check margins of a menu.</summary>
+  private static Rectangle HostArea(Level level, Rectangle row)
+      => row.Height == 0 ? Rectangle.Empty : InRow(level, row, row with { X = row.X + HostLeading(level), Width = row.Width - HostLeading(level) });
+
+  /// <summary>The width a menu keeps free in front of a hosted control; a plain drop-down keeps none.</summary>
+  private static int HostLeading(Level level) => level.DropDown is ToolStripDropDownMenu ? LeadingWidth(level) : 0;
+
   /// <summary>Creates the popup of a placed level, wires it, shows it and raises the opened events.</summary>
   private void ShowLevel(Level level) {
-    var popup = _backend.CreatePopup(this.Owner);
-    level.Popup = popup;
+    var popup = level.Popup ??= _backend.CreatePopup(this.Owner);
     var dropDown = level.DropDown;
     popup.DropShadow = dropDown?.DropShadowEnabled ?? true;
     if (dropDown is { AutoClose: false })
@@ -710,6 +755,7 @@ internal sealed class MenuDropDown {
       return false;
 
     var child = this.CreateLevel(dropDown.Items, dropDown, parent, searchable: false);
+    this.HostControls(child);
     var row = this.RowBounds(level, index);
     var rowTop = level.Location.Y + row.Y;
     var direction = level.DropDown?.DefaultDropDownDirection ?? ToolStripDropDownDirection.Right;
@@ -742,6 +788,11 @@ internal sealed class MenuDropDown {
     if (item is ToolStripSeparator || !RowVisible(level, item))
       return;
 
+    if (item is ToolStripControlHost host && level.Surface is not null) {
+      host.Focus(); // its control is what there is to use, so the drop-down stays
+      return;
+    }
+
     if (item is ToolStripDropDownItem { CanOpenDropDown: true } parent) {
       if (parent.Enabled && this.OpenSubmenu(level, index, parent))
         this.MoveHover(_levels[^1], +1); // land on the first selectable child row
@@ -768,15 +819,17 @@ internal sealed class MenuDropDown {
 
   /// <summary>Re-measures and repaints every level still open, after an item that stayed up changed
   /// (a check toggled, a row added).</summary>
-  private void Refit() {
+  internal void Refit() {
     for (var i = 0; i < _levels.Count; ++i) {
       var level = _levels[i];
+      level.Surface?.Adopt();
       var size = this.ComputeLevelSize(level);
       if (size != level.Size) {
         level.Size = size;
         level.Popup.Resize(size);
       }
 
+      PlaceHosted(level);
       level.Popup.InvalidateAll();
     }
   }
@@ -790,7 +843,9 @@ internal sealed class MenuDropDown {
       if (item is ToolStripSeparator || !RowVisible(level, item))
         continue;
 
-      this.SetHover(level, i);
+      // The keyboard reaching a hosted control hands itself over to it.
+      if (this.SetHover(level, i) && item is ToolStripControlHost host && level.Surface is not null)
+        host.Focus();
       return;
     }
   }
@@ -1013,6 +1068,9 @@ internal sealed class MenuDropDown {
         g.DrawLine(theme.Border, line.X, line.Y, line.Right - 1, line.Y);
         continue;
       }
+
+      if (item is ToolStripControlHost && level.Surface is not null)
+        continue; // the control paints itself, in its own peer
 
       if (slots is not null && item is ToolStripMenuItem { BarBreak: true } && row.Y == columnTop && (rightToLeft ? row.Right < size.Width - 1 : row.X > 1)) {
         var bar = rightToLeft ? row.Right + (ColumnBarWidth / 2) : row.X - ColumnBarWidth + (ColumnBarWidth / 2);

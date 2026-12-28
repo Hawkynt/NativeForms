@@ -25,6 +25,9 @@ internal unsafe class Win32CanvasPeer : Win32ChildPeer, ICanvasPeer, IFileDragSo
   /// <summary>Maps a live canvas HWND to its peer so the static <see cref="WndProc"/> can find it.</summary>
   private static readonly ConcurrentDictionary<nint, Win32CanvasPeer> _canvases = new();
 
+  /// <summary>Whether the window is an owner-drawn surface.</summary>
+  private protected static bool IsCanvas(nint hwnd) => _canvases.ContainsKey(hwnd);
+
   private static int _classRegistered;
   private static nint _classNamePtr;
 

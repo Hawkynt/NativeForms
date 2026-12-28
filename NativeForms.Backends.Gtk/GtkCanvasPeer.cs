@@ -519,6 +519,12 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
     return default;
   }
 
+  /// <summary>
+  /// Whether a pointer event of the GDK window <paramref name="window"/> is not this surface's. GTK passes an event a
+  /// child widget did not consume on to the widget around it, still at the child's coordinates.
+  /// </summary>
+  private protected virtual bool IgnoresPointerOf(nint window) => false;
+
   /// <summary>Native "button-press-event" handler: <c>gboolean (GtkWidget*, GdkEventButton*, gpointer)</c>.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnButtonPress(nint widget, nint eventPtr, nint userData) {
@@ -527,6 +533,8 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
       if (peer is not null) {
         unsafe {
           ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+          if (peer.IgnoresPointerOf(e.Window))
+            return 0;
 
           // GDK follows the second press of a double click with a summary event describing the
           // whole gesture. It is passed on rather than dropped — controls that toggle on the
@@ -563,6 +571,9 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
       if (peer is not null) {
         unsafe {
           ref var e = ref Unsafe.AsRef<GdkEventButton>((void*)eventPtr);
+          if (peer.IgnoresPointerOf(e.Window))
+            return 0;
+
           peer.RaiseMouseUp(ToButton(e.Button), (int)e.X, (int)e.Y, ToModifiers(e.State));
         }
       }
@@ -583,6 +594,9 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
       if (peer is not null) {
         unsafe {
           ref var e = ref Unsafe.AsRef<GdkEventMotion>((void*)eventPtr);
+          if (peer.IgnoresPointerOf(e.Window))
+            return 0;
+
           peer.RaiseMouseMove(MotionArgs(in e));
         }
       }
