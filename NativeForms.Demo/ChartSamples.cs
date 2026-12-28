@@ -36,6 +36,9 @@ internal static class ChartSamples {
       ChartType.Choropleth, ChartType.GeographicHeatmap, ChartType.TileMap, ChartType.BubbleMap, ChartType.ConnectionMap,
       ChartType.DotMap,
     ]),
+    ("Temporal", [
+      ChartType.Timeline, ChartType.Gantt, ChartType.CalendarHeatmap, ChartType.Seasonal, ChartType.Spiral,
+    ]),
   ];
 
   /// <summary>A chart of <paramref name="type"/> with sample data.</summary>
@@ -460,6 +463,60 @@ internal static class ChartSamples {
             trees.Points.AddXY(x[i], y[i]);
         }
 
+        break;
+      }
+
+      case ChartType.Timeline: {
+        chart.Title = "Project";
+        chart.ShowLegend = false;
+        foreach (var (month, day, title, text) in new (int, int, string, string?)[] {
+                   (1, 12, "Kickoff", null), (2, 20, "Prototype", "runs on Linux"), (4, 3, "Review", null), (5, 18, "Beta", "40 testers"), (6, 4, "Freeze", null), (7, 1, "Release", "version 1.0"),
+                 }) {
+          var events = chart.Series.Count == 0 ? chart.Series.Add("Events") : chart.Series[0];
+          events.Points.Add(new TimelineEvent(new(2025, month, day), title, text));
+        }
+
+        break;
+      }
+      case ChartType.Gantt: {
+        chart.Title = "Building the house";
+        chart.ShowLegend = false;
+        var tasks = chart.Series.Add("Tasks").Points;
+        tasks.Add(new GanttTask("plan", "Plans", new(2025, 3, 3), new(2025, 3, 21)) { Progress = 100 });
+        tasks.Add(new GanttTask("base", "Foundation", new(2025, 3, 24), new(2025, 4, 11), "plan") { Progress = 100 });
+        tasks.Add(new GanttTask("walls", "Walls", new(2025, 4, 14), new(2025, 5, 16), "base") { Progress = 60 });
+        tasks.Add(new GanttTask("roof", "Roof", new(2025, 5, 12), new(2025, 6, 6), "walls") { Progress = 10 });
+        tasks.Add(new GanttTask("wires", "Wiring", new(2025, 5, 19), new(2025, 6, 13), "walls"));
+        tasks.Add(new GanttTask("done", "Handover", new(2025, 6, 20), new(2025, 6, 20), "roof", "wires"));
+        break;
+      }
+      case ChartType.CalendarHeatmap: {
+        chart.Title = "Commits per day";
+        var commits = chart.Series.Add("Commits");
+        var random = new Random(11);
+        for (var day = new DateTime(2025, 1, 1); day < new DateTime(2025, 6, 15); day = day.AddDays(1))
+          if (random.Next(5) > 0)
+            commits.Points.AddXY(day, (double)(day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday ? random.Next(4) : random.Next(3, 16)));
+        break;
+      }
+      case ChartType.Seasonal: {
+        chart.Title = "Power drawn, MWh, by month";
+        chart.XAxis.ScaleType = ChartScaleType.DateTime;
+        var noise = Bell(48, 0, 5, 21);
+        for (var house = 0; house < 2; ++house) {
+          var draw = chart.Series.Add(house == 0 ? "Hall 1" : "Hall 2");
+          for (var month = 0; month < 48; ++month)
+            draw.Points.AddXY(new DateTime(2021, 1, 1).AddMonths(month), 90 - house * 35 + (28 - house * 12) * Math.Cos((month - 0.5) / 6 * Math.PI) + noise[(month + house * 7) % 48]);
+        }
+
+        break;
+      }
+      case ChartType.Spiral: {
+        chart.Title = "Temperature, three years";
+        var degrees = chart.Series.Add("°C");
+        var noise = Bell(36, 0, 1.2, 8);
+        for (var month = 0; month < 36; ++month)
+          degrees.Points.AddXY(Months[month % 12], Math.Round(10 - 10 * Math.Cos(month / 6.0 * Math.PI) + noise[month], 1));
         break;
       }
     }

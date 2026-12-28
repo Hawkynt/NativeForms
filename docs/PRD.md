@@ -2590,7 +2590,9 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Geospatial: `Choropleth`, `GeographicHeatmap`, `TileMap`, `BubbleMap`, `ConnectionMap`, `DotMap`;
         `MapRegion` outlines color a choropleth and lie as land under the others, `ChartLink` joins places by
         name (`GeospatialChartTests`)
-  - [ ] Temporal: timeline, Gantt, calendar heatmap, seasonal, spiral
+  - [x] Temporal: `Timeline` (`TimelineEvent`), `Gantt` (`GanttTask` with progress, milestones,
+        dependencies), `CalendarHeatmap` (the culture's first day of the week), `Seasonal`, `Spiral`
+        (`TemporalChartTests`)
   - [ ] Financial: Kagi, Renko, waterfall, point and figure
   - [ ] Specialized: funnel, pyramid, gauges, word cloud, pictogram, Venn, Euler, icon array
   - [ ] Animation styles without per-frame allocation

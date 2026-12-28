@@ -20,6 +20,21 @@ public enum TreemapLayout {
   Binary,
 }
 
+/// <summary>The parts of a year a <see cref="ChartType.Seasonal"/> chart compares.</summary>
+public enum SeasonalPeriod {
+  /// <summary>The twelve months.</summary>
+  Monthly,
+
+  /// <summary>The four quarters.</summary>
+  Quarterly,
+
+  /// <summary>The weeks by ISO 8601, 1 to 53.</summary>
+  Weekly,
+
+  /// <summary>The days, 1 to 366.</summary>
+  Daily,
+}
+
 /// <summary>
 /// What only some chart types know: <see cref="ChartSeries.Options"/>. Created when first asked for, so a
 /// series of a plain type carries none.
@@ -90,6 +105,24 @@ public sealed class ChartSeriesOptions : ChartElement {
     get => field;
     set => this.Set(ref field, Math.Clamp(value, 2, 32));
   } = 8;
+
+  /// <summary>What part of the year a seasonal chart puts over each other.</summary>
+  public SeasonalPeriod Period {
+    get => field;
+    set => this.Set(ref field, value);
+  }
+
+  /// <summary>How often a spiral goes around, 0.25 to 100 times.</summary>
+  public double Turns {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 3 : Math.Clamp(value, 0.25, 100));
+  } = 3;
+
+  /// <summary>Whether a Gantt chart marks today with a line, when it lies within its dates.</summary>
+  public bool ShowToday {
+    get => field;
+    set => this.Set(ref field, value);
+  } = true;
 
   /// <summary>How a treemap divides its area.</summary>
   public TreemapLayout TreemapLayout {
