@@ -5213,10 +5213,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       copied into a local and written back after the call, in Visual Basic's order; a `For Each` variable the loop changes
       gets a variable of its own (`VbOperatorTests`).
 - [x] Visual Basic `Select Case` labels that are no constants, repeat or have another type than the selector (#1056):
-      comparisons that convert the label to the selector's type, as `vbc` does (`VbOperatorTests`).
+      comparisons that convert the label to the selector's type, as `vbc` does, also in parentheses (`VbOperatorTests`,
+      `VbNameTests`).
 - [x] Visual Basic names, calls and default properties resolve as `vbc` resolves them (#1056): types nested in a module are
       found without its name and come before promoted members, private members of a module do not hide others, a method
-      without parentheses is called, omitted optional `ByRef` arguments get a local, handlers with convertible parameters
+      without parentheses is called, also beside `Is Nothing`, omitted optional `ByRef` arguments get a local, handlers with convertible parameters
       are adapted, and an initializer that reads the instance runs in the constructor in declaration order. The file's own
       imports come before the project's, `_X` is the field behind an auto-implemented property, `Finalize` a finalizer,
       and a member named like its type is renamed. Code an `#If` switches off is completed with the types it has when it

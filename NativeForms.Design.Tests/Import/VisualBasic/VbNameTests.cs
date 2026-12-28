@@ -450,6 +450,41 @@ internal sealed class VbNameTests {
   }
 
   [Test]
+  public void Labels_in_parentheses_and_methods_compared_with_Nothing_work_as_in_Visual_Basic() {
+    var (cs, _) = VbTestConverter.Convert("""
+      Module M
+        Enum Script
+          None = 0
+          Simple = 2
+          Classic = 4
+        End Enum
+        Function Pick(s As Script, n As Integer) As String
+          Dim r As String = ""
+          Select Case s
+            Case (Script.Simple + Script.Classic) : r = "both"
+            Case (Script.Simple) : r = "simple"
+            Case Else : r = "none"
+          End Select
+          Select Case n
+            Case (1 + 1), (3) : r &= "a"
+            Case (4) To (6) : r &= "b"
+            Case Is > (7 + 1) : r &= "c"
+          End Select
+          Return r
+        End Function
+        Function Run() As String
+          Dim empty As New List(Of String), full As New List(Of String) From {"x"}
+          Dim s As String = Pick(6, 2) & Pick(2, 5) & Pick(0, 9) & Pick(1, 7) & ";"
+          If empty.FirstOrDefault Is Nothing Then s &= "none"
+          If full.FirstOrDefault IsNot Nothing Then s &= "some"
+          Return s
+        End Function
+      End Module
+      """);
+    Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("bothasimplebnonecnone;nonesome"), cs);
+  }
+
+  [Test]
   public void A_value_per_thread_is_a_ThreadLocal() {
     var (cs, _) = VbTestConverter.Convert("""
       Module M

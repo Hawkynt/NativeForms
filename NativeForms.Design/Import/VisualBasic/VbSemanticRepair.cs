@@ -601,6 +601,9 @@ internal static partial class VbSemanticRepair {
         case "CS0446" when node is ExpressionSyntax sequence && this.IsUncalledMethod(sequence):
           this.Replace(sequence, sequence + "()");
           break;
+        case "CS0837" when node.FirstAncestorOrSelf<IsPatternExpressionSyntax>() is { } unset && this.IsUncalledMethod(unset.Expression):
+          this.Replace(unset.Expression, unset.Expression + "()");
+          break;
         case "CS0119" when (node.Parent is MemberAccessExpressionSyntax named && named.Name == node ? named : node) is ExpressionSyntax uncalled && this.IsUncalledMethod(uncalled):
           this.Replace(uncalled, uncalled + "()");
           break;

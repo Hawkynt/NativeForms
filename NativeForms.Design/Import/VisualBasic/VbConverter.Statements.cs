@@ -745,7 +745,10 @@ internal sealed partial class VbConverter {
   }
 
   private string Pattern(VbCaseClause clause) {
-    var value = this.Expr(clause.Value);
+    var label = clause.Value;
+    while (label is VbParenthesized parenthesized)
+      label = parenthesized.Inner;
+    var value = this.Expr(label);
     // A label that starts with a call would read as a pattern; the repair pass takes the plus away with the placeholder.
     if (value.Text.StartsWith("__Vb.", StringComparison.Ordinal))
       value = new("+" + value.Text, CsExpr.Unary);
