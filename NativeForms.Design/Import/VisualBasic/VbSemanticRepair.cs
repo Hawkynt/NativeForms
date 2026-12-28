@@ -193,6 +193,12 @@ internal static class VbSemanticRepair {
         foreach (var value in values)
           if (this.IsUncalledMethod(value))
             this.Replace(value, value + "()");
+          else if (Unparenthesized(value) is LambdaExpressionSyntax lambda)
+            this.TypeLambda(lambda);
+          else if (value is AnonymousObjectCreationExpressionSyntax row)
+            foreach (var member in row.Initializers)
+              if (Unparenthesized(member.Expression) is LambdaExpressionSyntax inRow)
+                this.TypeLambda(inRow);
         switch (node) {
           case FromClauseSyntax from:
             this.RangeVariable(from.Type, from.Identifier, from.Expression);
@@ -203,6 +209,43 @@ internal static class VbSemanticRepair {
             break;
         }
       }
+    }
+
+    private static ExpressionSyntax Unparenthesized(ExpressionSyntax expression) => expression is ParenthesizedExpressionSyntax inner ? Unparenthesized(inner.Expression) : expression;
+
+    /// <summary>
+    /// Gives a lambda its delegate type where C# infers none: as an element or a variable of a query, or as the result
+    /// of another lambda. A parameter without a type is an <c>Object</c>, as in Visual Basic.
+    /// </summary>
+    private void TypeLambda(LambdaExpressionSyntax lambda) {
+      if (lambda.Parent is ParenthesizedExpressionSyntax { Parent: CastExpressionSyntax })
+        return;
+      var parameters = lambda is ParenthesizedLambdaExpressionSyntax list ? list.ParameterList.Parameters.ToList() : [((SimpleLambdaExpressionSyntax)lambda).Parameter];
+      if (parameters.Any(p => p.Type is null)) {
+        var text = "(" + string.Join(", ", parameters.Select(p => p.Type is null ? "object " + p.Identifier.Text : p.ToString())) + ")";
+        this.Replace(lambda is ParenthesizedLambdaExpressionSyntax typed ? typed.ParameterList : parameters[0], text);
+        return;
+      }
+      if (parameters.Count > 16 || parameters.Any(p => p.Modifiers.Count > 0) || model.GetSymbolInfo(lambda, token).Symbol is not IMethodSymbol { ReturnType: { } result } || result is IErrorTypeSymbol)
+        return;
+      var types = parameters.Select(p => p.Type!.ToString()).ToList();
+      if (result.SpecialType != SpecialType.System_Void)
+        types.Add(result.ToMinimalDisplayString(model, lambda.SpanStart));
+      _usings.Add("System");
+      var type = (result.SpecialType == SpecialType.System_Void ? "Action" : "Func") + (types.Count == 0 ? "" : "<" + string.Join(", ", types) + ">");
+      ExpressionSyntax whole = lambda;
+      while (whole.Parent is ParenthesizedExpressionSyntax outer)
+        whole = outer;
+      this.Replace(whole, "(" + type + ")(" + lambda + ")");
+    }
+
+    /// <summary>A call whose type arguments C# cannot infer because a lambda among its arguments returns a lambda.</summary>
+    private void ReturnedLambdas(SyntaxNode node) {
+      if (node.AncestorsAndSelf().OfType<InvocationExpressionSyntax>().FirstOrDefault(i => i.Expression.Span.Contains(node.Span)) is not { } call)
+        return;
+      foreach (var argument in call.ArgumentList.Arguments)
+        if (Unparenthesized(argument.Expression) is LambdaExpressionSyntax { ExpressionBody: { } body } && Unparenthesized(body) is LambdaExpressionSyntax returned)
+          this.TypeLambda(returned);
     }
 
     /// <summary>C# wants both keys of a join to have one type; Visual Basic converts the narrower one.</summary>
@@ -297,6 +340,17 @@ internal static class VbSemanticRepair {
 
     private static bool IsFloating(ITypeSymbol? type) => type?.SpecialType is SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_Decimal;
 
+    /// <summary>The C# number type under an enum, <c>int?</c> for a nullable one; null for any other type.</summary>
+    private static string? Underlying(ITypeSymbol? type) => type switch {
+      INamedTypeSymbol { EnumUnderlyingType: { } number } => number.ToDisplayString(),
+      INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [INamedTypeSymbol { EnumUnderlyingType: { } number }] } => number.ToDisplayString() + "?",
+      _ => null,
+    };
+
+    /// <summary>What Visual Basic computes with as a number beside an enum value: a number or enum, nullable or not, or a string it parses.</summary>
+    private static bool IsNumber(ITypeSymbol? type) => IsNumeric(type) || type?.SpecialType == SpecialType.System_String || Underlying(type) is not null
+      || type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [var value] } && IsNumeric(value);
+
     private static bool IsNumeric(ITypeSymbol? type) => IsIntegral(type) || IsFloating(type);
 
     // ---- Diagnostics ----------------------------------------------------------------------------------
@@ -362,6 +416,16 @@ internal static class VbSemanticRepair {
         case "CS1620":
           if (node.FirstAncestorOrSelf<ArgumentSyntax>() is { RefKindKeyword.RawKind: 0 } argument)
             this.Replace(new TextSpan(argument.Expression.SpanStart, 0), diagnostic.GetMessage().Contains("'out'", StringComparison.Ordinal) ? "out " : "ref ");
+          break;
+        case "CS1939" or "CS1510":
+          this.CopyByReference(node);
+          break;
+        case "CS0206" when node is ExpressionSyntax read && model.GetSymbolInfo(read, token) is var info && (info.Symbol ?? info.CandidateSymbols.FirstOrDefault()) is IPropertySymbol { SetMethod: null }:
+          // A range variable read from a row or a group is such a property too.
+          this.CopyByReference(node);
+          break;
+        case "CS0411":
+          this.ReturnedLambdas(node);
           break;
         case "CS0165":
           this.Unassigned(node);
@@ -485,6 +549,71 @@ internal static class VbSemanticRepair {
       }
     }
 
+    /// <summary>
+    /// A range variable or a value without a place, passed <c>ByRef</c>: Visual Basic passes a copy and drops what the
+    /// method writes to it. The element of an array made for the call is such a copy.
+    /// </summary>
+    private void CopyByReference(SyntaxNode node) {
+      if (node.FirstAncestorOrSelf<ArgumentSyntax>() is not { RefKindKeyword.RawKind: not 0 } argument)
+        return;
+      if (argument.RefKindKeyword.IsKind(SyntaxKind.OutKeyword)) {
+        this.Replace(argument.Expression, "_");
+        return;
+      }
+      var type = model.GetTypeInfo(argument.Expression, token).Type;
+      var declared = this.ParameterOf(argument)?.Type;
+      if (type is IErrorTypeSymbol || this.ReceivesValue(argument.Expression))
+        return;
+      if (declared is null or ITypeParameterSymbol || SymbolEqualityComparer.Default.Equals(declared, type)) {
+        // The array takes its type from the value.
+        if (type is not null)
+          this.Replace(argument.Expression, "new[] { " + argument.Expression + " }[0]");
+        return;
+      }
+      // Nothing, or a value Visual Basic converts to the parameter's type.
+      var value = type is null || model.Compilation.ClassifyConversion(type, declared).IsImplicit ? argument.Expression.ToString() : this.Convert(argument.Expression, type, declared);
+      if (value is not null)
+        this.Replace(argument.Expression, "new " + declared.ToMinimalDisplayString(model, argument.SpanStart) + "[] { " + value + " }[0]");
+    }
+
+    /// <summary>
+    /// Whether an argument is a conversion of a variable or property: what the method writes to it goes back there in
+    /// Visual Basic, so a copy would lose it. The compiler's error stays.
+    /// </summary>
+    private bool ReceivesValue(ExpressionSyntax argument) {
+      var value = argument;
+      while (true)
+        switch (value) {
+          case ParenthesizedExpressionSyntax inner:
+            value = inner.Expression;
+            break;
+          case CastExpressionSyntax cast:
+            value = cast.Expression;
+            break;
+          case InvocationExpressionSyntax { ArgumentList.Arguments: [var only] } call when call.Expression.ToString() is var name && (name.StartsWith("Conversions.", StringComparison.Ordinal) || name.EndsWith("Math.Round", StringComparison.Ordinal)):
+            value = only.Expression;
+            break;
+          default:
+            return value != argument && (model.GetSymbolInfo(value, token).Symbol switch {
+              IFieldSymbol field => !field.IsConst,
+              ILocalSymbol local => !local.IsConst,
+              IPropertySymbol property => property.SetMethod is not null,
+              IParameterSymbol => true,
+              _ => value is ElementAccessExpressionSyntax,
+            });
+        }
+    }
+
+    /// <summary>The parameter an argument is for, when the call names one method.</summary>
+    private IParameterSymbol? ParameterOf(ArgumentSyntax argument) {
+      if (argument.Parent is not ArgumentListSyntax { Parent: { } call } list)
+        return null;
+      var info = model.GetSymbolInfo(call, token);
+      if ((info.Symbol ?? (info.CandidateSymbols.Length == 1 ? info.CandidateSymbols[0] : null)) is not IMethodSymbol method)
+        return null;
+      return argument.NameColon is { } name ? method.Parameters.FirstOrDefault(p => p.Name == name.Name.Identifier.ValueText) : method.Parameters.ElementAtOrDefault(list.Arguments.IndexOf(argument));
+    }
+
     private void Unassigned(SyntaxNode node) {
       if (model.GetSymbolInfo(node, token).Symbol is not ILocalSymbol local)
         return;
@@ -516,6 +645,12 @@ internal static class VbSemanticRepair {
     private void ArgumentConversion(SyntaxNode node, Diagnostic diagnostic) {
       if (node.FirstAncestorOrSelf<ArgumentSyntax>() is not { } argument)
         return;
+      // Nothing passed ByRef: a new variable of the parameter's type.
+      if (argument is { RefKindKeyword.RawKind: 0, Expression: LiteralExpressionSyntax { RawKind: (int)SyntaxKind.DefaultLiteralExpression or (int)SyntaxKind.NullLiteralExpression } }
+          && this.ParameterOf(argument) is { RefKind: RefKind.Ref, Type: { TypeKind: not (TypeKind.TypeParameter or TypeKind.Error) } variable }) {
+        this.Replace(argument.Expression, "ref new " + variable.ToMinimalDisplayString(model, argument.SpanStart) + "[] { " + argument.Expression + " }[0]");
+        return;
+      }
       var source = model.GetTypeInfo(argument.Expression, token).Type;
       var message = diagnostic.GetMessage();
       // A method VB calls without parentheses.
@@ -632,6 +767,17 @@ internal static class VbSemanticRepair {
           this.Replace(operand, operand + "()");
           return;
         }
+      // VB computes with the number an enum value stands for; C# only with one enum type at a time.
+      if (op is not ("&&" or "||") && (Underlying(left) is not null && IsNumber(right) || Underlying(right) is not null && IsNumber(left)) && !SymbolEqualityComparer.Default.Equals(left, right)) {
+        foreach (var (operand, type) in new[] { (binary.Left, left), (binary.Right, right) })
+          if (Underlying(type) is { } number)
+            this.Replace(operand, "(" + number + ")" + Operand(operand));
+          else if (type?.SpecialType == SpecialType.System_String) {
+            _usings.Add(CompilerServices);
+            this.Replace(operand, "Conversions.ToDouble(" + operand + ")");
+          }
+        return;
+      }
       // VB converts a number to Boolean for AndAlso and OrElse.
       if (op is "&&" or "||") {
         foreach (var operand in new[] { binary.Left, binary.Right })

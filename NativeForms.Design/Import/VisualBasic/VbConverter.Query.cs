@@ -301,7 +301,12 @@ internal sealed partial class VbConverter {
 
     // ---- Clauses -------------------------------------------------------------------------------------------
 
-    private CsExpr Value(VbExpressionRange item) => item.Type is null ? converter.Expr(item.Value) : this.Typed(item.Value, converter.TypeName(item.Type));
+    private CsExpr Value(VbExpressionRange item) => item switch {
+      { Type: { } type } => this.Typed(item.Value, converter.TypeName(type)),
+      // C# takes the element's type from the lambda itself, so the result type Visual Basic declares is written out.
+      { Value: VbLambda lambda } => converter.Lambda(lambda, declareResult: true),
+      _ => converter.Expr(item.Value),
+    };
 
     private CsExpr Typed(VbExpression value, string type)
       => IntrinsicTypes.ContainsValue(type) ? converter.Convert(value, type, explicitly: false)

@@ -5082,6 +5082,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       where C# has no clause; the range variables' declared types convert the elements, `q(i)` is
       `ElementAtOrDefault(i)`, and a query over several lines ends where Visual Basic ends it. Results agree with the
       same code compiled by `vbc` (`VbQueryTests`, `VbParserTests`, `VbLexerTests`).
+- [x] Visual Basic code around queries that C# types more strictly converts (#1029): an enum compared or computed with a
+      number, a string or another enum uses its number; a lambda that a query, a `Let` or another lambda returns gets its
+      delegate type; a range variable or a value without a place passed `ByRef` is passed as a copy. Results agree with
+      the same code compiled by `vbc` (`VbComparisonTests`, `VbQueryTests`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes
       a `[LibraryImport]` `static partial` method in a partial type, with the marshalling the runtime gave it
       (a `Declare`'s `SetLastError`, the exact entry point for `Ansi`/`Unicode`, the `A`/`W` export the runtime
