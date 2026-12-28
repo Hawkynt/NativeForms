@@ -4691,6 +4691,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [ ] Runtime API left for later (#471, #578): the parts of the Cocoa runtime services that need a person at a Mac,
       which the hosted macOS runner cannot check: typing and pointing with real hardware, horizontal scrolling's
       sign, several screens.
+- [x] An imported label that draws its image itself (#768): `DrawImage(g, image, r, align)`, which Windows Forms has
+      protected and not virtual, is called with the GDI+ `Graphics`; the importer hands the toolkit's method that
+      surface (`g.Surface`), as it does for any toolkit method that takes an `IGraphics` where the Windows Forms one
+      took a `Graphics` (`WinFormsDrawingConversionTests`).
 - [x] JPEG saving (#768, `ImageEncoder.EncodeJpeg`): baseline sequential JPEG (ITU-T T.81) in a JFIF 1.01 file at
       96 DPI, YCbCr with the chroma halved both ways (4:2:0) as GDI+ writes it, the Annex K quantization tables scaled
       by quality as the IJG library scales them (GDI+'s default 75), the Annex K Huffman tables, the alpha dropped;

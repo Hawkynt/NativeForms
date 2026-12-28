@@ -282,6 +282,27 @@ internal sealed partial class WinFormsRewriter {
     };
   }
 
+  /// <summary>
+  /// In converted drawing code, a call of a WinForms method that is handed a <c>Graphics</c> where the toolkit's takes an
+  /// <c>IGraphics</c> (<c>Label.DrawImage(g, image, r, align)</c> from a derived label): each such argument as its surface.
+  /// </summary>
+  private InvocationExpressionSyntax? SurfaceCall(InvocationExpressionSyntax node, InvocationExpressionSyntax visited) {
+    if (!_drawing || model.GetSymbolInfo(node).Symbol is not IMethodSymbol { ContainingType: { } owner } method || owner.ContainingNamespace?.ToDisplayString() != Forms
+        || !TakesSurface(method) || this.ToolkitBaseName(owner) is not { } name || ToolkitTypes.Value.GetTypeByMetadataName(Toolkit + "." + name) is not { } toolkit
+        || !toolkit.GetMembers(method.Name).OfType<IMethodSymbol>().Any(TakesSurface))
+      return null;
+
+    var arguments = visited.ArgumentList.Arguments;
+    for (var i = 0; i < arguments.Count; ++i) {
+      var graphics = node.ArgumentList.Arguments[i].Expression;
+      if (model.GetTypeInfo(graphics).Type?.ToDisplayString() == DrawingGraphics)
+        arguments = arguments.Replace(arguments[i], arguments[i].WithExpression(this.SurfaceOf(graphics, arguments[i].Expression)));
+    }
+    return visited.WithArgumentList(visited.ArgumentList.WithArguments(arguments));
+
+    static bool TakesSurface(IMethodSymbol m) => m.Parameters.Any(p => p.Type.Name == "IGraphics" || p.Type.ToDisplayString() == DrawingGraphics);
+  }
+
   /// <summary>A control's <c>CreateGraphics()</c> as the package's Graphics around the toolkit's <c>ControlGraphics</c>, which it disposes with itself.</summary>
   private ExpressionSyntax? CreatedGraphics(InvocationExpressionSyntax node) {
     if (!_drawing || node.ArgumentList.Arguments.Count != 0 || !IsCreateGraphics(model.GetSymbolInfo(node).Symbol))

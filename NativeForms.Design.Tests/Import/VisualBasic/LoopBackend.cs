@@ -92,6 +92,9 @@ internal sealed class LoopBitmap(int width, int height, Color background) : IBit
   public int Height => height;
   public IGraphics Graphics => this;
 
+  /// <summary>Where images were drawn, in order.</summary>
+  public List<Rectangle> Images { get; } = [];
+
   public void CopyPixels(Span<int> argb) => argb[..(width * height)].Fill(background.ToArgb());
 
   public void Dispose() { }
@@ -105,7 +108,7 @@ internal sealed class LoopBitmap(int width, int height, Color background) : IBit
   public void DrawLine(Color color, int x1, int y1, int x2, int y2, int thickness = 1) { }
   public void DrawText(string text, Font font, Color color, Rectangle bounds, ContentAlignment alignment = ContentAlignment.TopLeft) { }
   public Size MeasureText(string text, Font font) => new(text.Length * 7, 16);
-  public void DrawImage(IImage image, Rectangle bounds) { }
+  public void DrawImage(IImage image, Rectangle bounds) => this.Images.Add(bounds);
   public void PushClip(Rectangle bounds) { }
   public void PopClip() { }
 }
