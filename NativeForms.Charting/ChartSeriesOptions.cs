@@ -1,3 +1,5 @@
+using System.Drawing;
+
 namespace Hawkynt.NativeForms.Charting;
 
 /// <summary>How a <see cref="ChartType.Treemap"/> divides the area of a node among its children.</summary>
@@ -51,6 +53,18 @@ public sealed class ChartSeriesOptions : ChartElement {
   public double UnitValue {
     get => field;
     set => this.Set(ref field, double.IsFinite(value) ? Math.Max(0, value) : 0);
+  }
+
+  /// <summary>How many times a horizon chart folds its rows, 1 to 8.</summary>
+  public int Bands {
+    get => field;
+    set => this.Set(ref field, Math.Clamp(value, 1, 8));
+  } = 3;
+
+  /// <summary>The colour of the negative side: a horizon's values below zero; <see cref="Color.Empty"/> takes the palette's second colour.</summary>
+  public Color LowColor {
+    get => field;
+    set => this.Set(ref field, value);
   }
 
   /// <summary>How a treemap divides its area.</summary>

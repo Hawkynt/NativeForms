@@ -142,6 +142,45 @@ public enum ChartType {
 
   /// <summary>A dot for every unit (or every ten, hundred …) of the values.</summary>
   Unit,
+
+  /// <summary>Bars without gaps over ranges of values, as high as the number of values in each (<see cref="ChartStatistics.Histogram"/>).</summary>
+  Histogram,
+
+  /// <summary>A histogram bent around a circle, for hours, months or directions.</summary>
+  RadialHistogram,
+
+  /// <summary>A box from the lower to the upper quartile, whiskers, median, mean and outliers per point (<see cref="SampledPoint"/>).</summary>
+  BoxPlot,
+
+  /// <summary>A shape as wide as the values are dense, mirrored, with the quartiles and median inside (<see cref="SampledPoint"/>).</summary>
+  Violin,
+
+  /// <summary>A smooth curve filled down to the axis (<see cref="ChartStatistics.Density"/>).</summary>
+  Density,
+
+  /// <summary>Every value of a series a dot in its column, moved aside just enough not to cover another.</summary>
+  Beeswarm,
+
+  /// <summary>Every value of a series a translucent dot on one line.</summary>
+  StripPlot,
+
+  /// <summary>Every value of a series a translucent dot, scattered across its column.</summary>
+  JitterPlot,
+
+  /// <summary>The density curves of the series in rows that overlap a little.</summary>
+  Ridgeline,
+
+  /// <summary>A row per series: an area folded into bands of ever stronger colour, negative values in a second colour.</summary>
+  Horizon,
+
+  /// <summary>The running share of the total in steps from 0 to 100 %.</summary>
+  Cumulative,
+
+  /// <summary>Lying bars back to back: the first series to the left, the second to the right.</summary>
+  PopulationPyramid,
+
+  /// <summary>One row of cells per series, the stronger the colour the higher the value.</summary>
+  OneDimensionalHeatmap,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

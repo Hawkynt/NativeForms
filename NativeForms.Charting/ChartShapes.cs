@@ -123,6 +123,9 @@ public sealed class ChartShapes {
     return (int)Math.Round(Math.Clamp(value, Math.Min(b, c), Math.Max(b, c)));
   }
 
+  /// <summary>Forgets the vertices added since the last shape.</summary>
+  public void DropVertices() => _vertexCount = _open;
+
   /// <summary>Closes the vertices added since the last shape into a polygon.</summary>
   public void EndPolygon(int series, int point, Color fill, Color stroke = default, int width = 1)
     => this.End(Kind.Polygon, 3, series, point, fill, stroke, width, DashStyle.Solid);

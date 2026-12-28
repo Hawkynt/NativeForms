@@ -104,6 +104,19 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `Waffle` | A hundred squares shared out by percent. | |
 | `Unit`, `Parliament` | A dot per unit of the values, in a block or as seats in a half circle. | |
 | `Mosaic`, `Marimekko` | A column per series, as wide as its total, divided by the shares of its points. | |
+| **Distribution** | | |
+| `Histogram`, `RadialHistogram` | Bars without gaps from `XValue` to the upper bound, or bent around a circle. | count, upper bound |
+| `BoxPlot` | Box, whiskers, median, mean (a diamond) and outliers per point. | low, high, lower quartile, upper quartile, mean, median, outliers… |
+| `Violin` | The density of a `SampledPoint`'s values, mirrored; a point with only the summary shows how dense each quarter is. | as `BoxPlot` |
+| `Density`, `Ridgeline` | Smooth curves filled to the axis, over each other or a row per series. | |
+| `Beeswarm`, `StripPlot`, `JitterPlot` | Every value of a series a dot in its column: moved aside, on one line, or scattered (the same way every time). | |
+| `Horizon` | A row per series folded into `Options.Bands` bands, negative values in `Options.LowColor`. | |
+| `Cumulative` | The running share of the total in steps, 0 to 100 %. | |
+| `PopulationPyramid` | Two series back to back, amounts without a sign. | |
+| `OneDimensionalHeatmap` | A row of shaded cells per series with a key. | |
+
+`ChartStatistics` turns raw values into points: `Histogram(values, bins)`, `Density(values)` and
+`BoxPlot(values)`; `new SampledPoint("7a", values)` keeps the values for a violin.
 
 Hierarchies are `ChartNode` points in one series; each has an `Id` and names its parent with `ParentId`:
 
@@ -112,7 +125,8 @@ series.Points.Add(new ChartNode("media", "Media", 0));
 series.Points.Add(new ChartNode("photos", "Photos", 74, parentId: "media"));
 ```
 
-Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`, `TreemapLayout`.
+Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`,
+`TreemapLayout`, `Bands`, `LowColor`.
 
 A renderer of your own derives from `ShapeRenderer`: override `LayoutShapes` and add rectangles, ellipses,
 polygons, lines and texts to the `ChartShapes` it is given, each with the index of its series and point.
