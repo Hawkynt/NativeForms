@@ -434,6 +434,79 @@ internal sealed class VisualBasicImportTests : ImportFixture {
     });
   }
 
+  // Visual Basic checks integer arithmetic unless told not to, C# only when told to; each build keeps what it had.
+  [TestCase("", "", true, true, TestName = "Integer_checks_are_on_without_a_setting")]
+  [TestCase("<RemoveIntegerChecks>false</RemoveIntegerChecks>", "", true, true, TestName = "Integer_checks_are_on_when_they_are_not_removed")]
+  [TestCase("<RemoveIntegerChecks>True</RemoveIntegerChecks>", "", false, false, TestName = "Integer_checks_stay_off_where_they_are_removed")]
+  [TestCase("", "<RemoveIntegerChecks>true</RemoveIntegerChecks>", true, false, TestName = "Integer_checks_removed_for_Release_stay_on_for_Debug")]
+  [TestCase("<RemoveIntegerChecks>true</RemoveIntegerChecks>", "<RemoveIntegerChecks>false</RemoveIntegerChecks>", false, true, TestName = "Integer_checks_a_configuration_turns_on_again_are_on_there")]
+  [TestCase("<Fast>true</Fast><RemoveIntegerChecks>$(Fast)</RemoveIntegerChecks>", "", false, false, TestName = "Integer_checks_set_from_another_property_follow_it")]
+  public async Task Integer_checks_carry_over_per_configuration(string common, string release, bool debugChecks, bool releaseChecks) {
+    this.Write("Names.vbproj", $$"""
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+          <Optimize>false</Optimize>
+        </PropertyGroup>
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <TargetFramework>net8.0-windows</TargetFramework>
+          <StartupObject>Names.Form1</StartupObject>
+          <UseWindowsForms>true</UseWindowsForms>
+          {{common}}
+        </PropertyGroup>
+        <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+          <Optimize>true</Optimize>
+          {{release}}
+        </PropertyGroup>
+        <ItemGroup>
+          <Import Include="System.Drawing" />
+          <Import Include="System.Windows.Forms" />
+        </ItemGroup>
+      </Project>
+      """);
+    this.Write("Form1.vb", FormCode);
+    this.Write("Form1.Designer.vb", FormDesigner);
+
+    var result = await this.Import("Names.vbproj");
+
+    var project = XElement.Load(result.EntryPoint);
+    Assert.Multiple(() => {
+      Assert.That(project.Descendants().Where(e => e.Name.LocalName == "RemoveIntegerChecks"), Is.Empty);
+      Assert.That(Checks(project, "Debug"), Is.EqualTo(debugChecks), project.ToString());
+      Assert.That(Checks(project, "Release"), Is.EqualTo(releaseChecks), project.ToString());
+      Assert.That(result.Report.Items.Any(i => i.Item == "CheckForOverflowUnderflow" && i.Outcome == MigrationOutcome.Adjusted), Is.EqualTo(debugChecks || releaseChecks || common.Contains("Fast", StringComparison.Ordinal)));
+    });
+  }
+
+  [Test]
+  public async Task Integer_checks_removed_in_Directory_Build_props_stay_off() {
+    this.Write("Directory.Build.props", "<Project><PropertyGroup><RemoveIntegerChecks>true</RemoveIntegerChecks></PropertyGroup></Project>");
+    this.Write("Names.vbproj", """
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <TargetFramework>net8.0</TargetFramework>
+        </PropertyGroup>
+      </Project>
+      """);
+    this.Write("Code.vb", "Module Code\n    Function Add(a As Integer) As Integer\n        Return a + 1\n    End Function\nEnd Module\n");
+
+    var result = await this.Import("Names.vbproj");
+
+    var setting = XElement.Load(result.EntryPoint).Descendants("CheckForOverflowUnderflow").Single();
+    Assert.That((setting.Value, (string?)setting.Attribute("Condition")), Is.EqualTo(("true", "'$(RemoveIntegerChecks)' != 'true'")));
+  }
+
+  /// <summary>What <c>CheckForOverflowUnderflow</c> is in a configuration, read in the order MSBuild does; off without a setting.</summary>
+  private static bool Checks(XElement project, string configuration) {
+    var properties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["Configuration"] = configuration };
+    foreach (var setting in project.Elements("PropertyGroup").Where(Holds).Elements().Where(Holds))
+      properties[setting.Name.LocalName] = Expand(setting.Value);
+    return properties.GetValueOrDefault("CheckForOverflowUnderflow") == "true";
+
+    string Expand(string text) => System.Text.RegularExpressions.Regex.Replace(text, @"\$\((\w+)\)", m => properties.GetValueOrDefault(m.Groups[1].Value, ""));
+    bool Holds(XElement element) => (string?)element.Attribute("Condition") is not { } condition || Expand(condition).Split("==") is [var left, var right] && left.Trim() == right.Trim();
+  }
+
   [Test]
   public async Task Comparisons_of_an_object_use_the_compatibility_package() {
     this.Write("Names.vbproj", """

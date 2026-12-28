@@ -519,6 +519,7 @@ internal sealed class VisualStudio2003ImportTests {
                     <Config
                         Name = "Release"
                         DefineConstants = "ROUNDED=True"
+                        RemoveIntegerChecks = "true"
                         DefineDebug = "false"
                         DefineTrace = "true"
                         Optimize = "true"
@@ -753,6 +754,8 @@ internal sealed class VisualStudio2003ImportTests {
       Assert.That(app.Descendants("OutputType").Single().Value, Is.EqualTo("WinExe"));
       Assert.That(app.Descendants("RootNamespace").Single().Value, Is.EqualTo("Ledger"));
       Assert.That(app.Descendants().Select(e => e.Name.LocalName), Has.None.AnyOf("OptionStrict", "OptionExplicit", "OptionCompare", "OptionInfer", "StartupObject", "DefineDebug", "Import"));
+      Assert.That(app.Descendants("CheckForOverflowUnderflow").Select(e => ((string?)e.Parent!.Attribute("Condition"))?.Trim() + ":" + e.Value),
+        Is.EqualTo(new[] { ":true", "'$(Configuration)' == 'Debug':true", "'$(Configuration)' == 'Release':false" }), "RemoveIntegerChecks of each configuration");
       Assert.That(app.Descendants("Deterministic").Single().Value, Is.EqualTo("false"), "AssemblyVersion(\"1.0.*\") needs a non-deterministic build");
       Assert.That(app.Descendants("Compile").Select(c => (string?)c.Attribute("Include")), Is.SupersetOf(new[] { "AssemblyInfo.cs", "MainForm.cs", "Program.cs" }).And.Not.Contain("Old.cs"));
       Assert.That(app.Descendants("EmbeddedResource").First(e => e.Attribute("Include") is not null).Element("DependentUpon")?.Value, Is.EqualTo("MainForm.cs"));

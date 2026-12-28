@@ -369,6 +369,11 @@ internal static partial class VbSemanticRepair {
           this.Replace(binary.Right, "(int)" + Operand(binary.Right));
         return;
       }
+      // An unsigned Long and a signed number have no integer type in common: VB computes in Decimal.
+      if (op is "+" or "-" or "*" or "%" or "==" or "!=" or "<" or "<=" or ">" or ">=" && IsIntegral(left) && IsIntegral(right) && (left!.SpecialType == SpecialType.System_UInt64 || right!.SpecialType == SpecialType.System_UInt64)) {
+        this.Replace(binary.Left, "(decimal)" + Operand(binary.Left));
+        return;
+      }
       // Double and Decimal mix to Double in VB; C# has no implicit conversion between them.
       if (left?.SpecialType == SpecialType.System_Decimal && right?.SpecialType is SpecialType.System_Double or SpecialType.System_Single
           || right?.SpecialType == SpecialType.System_Decimal && left?.SpecialType is SpecialType.System_Double or SpecialType.System_Single)

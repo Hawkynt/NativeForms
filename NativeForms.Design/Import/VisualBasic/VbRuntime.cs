@@ -157,8 +157,11 @@ internal static class VbRuntime {
   internal static VbRuntimeMapping? Call(string name, IReadOnlyList<CsExpr> args) {
     var upper = name.ToUpperInvariant();
     switch (upper) {
+      case "CHRW" when args.Count == 1 && args[0].Text.All(char.IsAsciiDigit):
+        return new(new("(char)" + args[0].Text, CsExpr.Unary), []);
+      // A negative code is a character too, and one above 65535 an ArgumentException.
       case "CHRW" when args.Count == 1:
-        return new(new("(char)" + args[0].At(CsExpr.Unary), CsExpr.Unary), []);
+        return new(new("Strings.ChrW(" + args[0].Text + ")"), [VisualBasic]);
       case "CHR" when args.Count == 1 && int.TryParse(args[0].Text, out var code) && code is >= 0 and < 128:
         return new(new(CSharpWriter.Char((char)code)), []);
       case "ASCW" when args.Count == 1:
