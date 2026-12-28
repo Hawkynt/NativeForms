@@ -121,6 +121,61 @@ public sealed class PropertyGridRow(string name, Func<string> get, Action<string
   /// inline editor stays open on the rejected text.
   /// </summary>
   public Func<string, string?>? Validate { get; set; }
+
+  /// <summary>
+  /// Puts the row's default value back, for <see cref="PropertyGrid.ResetSelectedProperty"/>, or
+  /// <see langword="null"/> when the row has no default to return to.
+  /// </summary>
+  public Action? Reset { get; set; }
+
+  /// <summary>Data the application keeps with the row.</summary>
+  public object? Tag { get; set; }
+
+  /// <summary>The text shown for the row: its <see cref="Name"/>, as WinForms' <c>GridItem.Label</c>.</summary>
+  public string Label => this.Name;
+
+  /// <summary>The row's current value, as <see cref="Get"/> reads it, as WinForms' <c>GridItem.Value</c>.</summary>
+  public object? Value => this.Get();
+
+  /// <summary>What the row stands for: always <see cref="NativeForms.GridItemType.Property"/>, as categories are headers, not rows.</summary>
+  public GridItemType GridItemType => GridItemType.Property;
+
+  /// <summary>Whether the row has rows below it to expand: never, a row is one value.</summary>
+  public bool Expandable => false;
+
+  /// <summary>Whether the row's rows below it are shown: never, it has none.</summary>
+  /// <exception cref="NotSupportedException">Set to <see langword="true"/>: the row cannot expand, as in WinForms.</exception>
+  public bool Expanded {
+    get => false;
+    set {
+      if (value)
+        throw new NotSupportedException("A property grid row has no rows below it to expand.");
+    }
+  }
+
+  /// <summary>The rows below this one: <see cref="GridItemCollection.Empty"/>.</summary>
+  public GridItemCollection GridItems => GridItemCollection.Empty;
+
+  /// <summary>The item above the row: <see langword="null"/>, as categories are headers, not items.</summary>
+  public PropertyGridRow? Parent => null;
+
+  /// <summary>The grid the row was added to, or <see langword="null"/>.</summary>
+  internal PropertyGrid? Owner { get; set; }
+
+  /// <summary>Selects the row in its grid, as <see cref="PropertyGrid.SelectedRow"/> does.</summary>
+  /// <returns><see langword="true"/> when the row is selected now; <see langword="false"/> when it is in no grid or the grid's filter hides it.</returns>
+  public bool Select() {
+    if (this.Owner is not { } grid || !grid.Owns(this))
+      return false;
+
+    try {
+      grid.SelectedRow = this;
+    } catch (InvalidOperationException) {
+      return false;
+    }
+
+    return ReferenceEquals(grid.SelectedRow, this);
+  }
 }
 
 /// <summary>
@@ -186,10 +241,20 @@ public partial class PropertyGrid : OwnerDrawnControl {
   /// <summary>The rows, in insertion order; categories are formed from their <see cref="PropertyGridRow.Category"/>.</summary>
   public IReadOnlyList<PropertyGridRow> Rows => _rows;
 
+  /// <summary>Whether <paramref name="row"/> is one of <see cref="Rows"/> now.</summary>
+  internal bool Owns(PropertyGridRow row) {
+    foreach (var mine in _rows)
+      if (ReferenceEquals(mine, row))
+        return true;
+
+    return false;
+  }
+
   /// <summary>Appends a row. Rows sharing a <see cref="PropertyGridRow.Category"/> group under one header.</summary>
   public void AddRow(PropertyGridRow row) {
     ArgumentNullException.ThrowIfNull(row);
     _rows.Add(row);
+    row.Owner = this;
     _visualDirty = true;
     this.Invalidate();
   }
@@ -414,6 +479,8 @@ public partial class PropertyGrid : OwnerDrawnControl {
   /// <summary>Removes every row.</summary>
   public void ClearRows() {
     this.EndEdit(commit: false);
+    foreach (var row in _rows)
+      row.Owner = null;
     _rows.Clear();
     _collapsed.Clear();
     _visualDirty = true;
@@ -481,6 +548,40 @@ public partial class PropertyGrid : OwnerDrawnControl {
   /// <summary>Whether the row passes <see cref="RowFilter"/>.</summary>
   private bool PassesFilter(PropertyGridRow row) => _rowFilter is null || _rowFilter(row);
 
+  /// <summary>
+  /// Puts the selected row's default value back through its <see cref="PropertyGridRow.Reset"/>, raising
+  /// <see cref="PropertyValueChanged"/> when the value changes. Nothing happens without a selected row or
+  /// without a reset for it.
+  /// </summary>
+  public void ResetSelectedProperty() {
+    if (_selectedRow is not { Reset: { } reset } row)
+      return;
+
+    this.EndEdit(commit: false);
+    var old = row.Get();
+    reset();
+    row.ErrorText = null;
+    var now = row.Get();
+    this.Invalidate();
+    if (!string.Equals(old, now, StringComparison.Ordinal))
+      this.OnPropertyValueChanged(new PropertyValueChangedEventArgs(row, old, now));
+  }
+
+  /// <summary>
+  /// Where a context menu opened from the keyboard appears, in screen coordinates: below the selected row's
+  /// name, or at the top left of the rows when none is selected or it is scrolled out of view.
+  /// </summary>
+  [DesignerBrowsable(false)]
+  public Point ContextMenuDefaultLocation {
+    get {
+      var visual = _selectedRow is null ? -1 : this.VisualIndexOf(_selectedRow);
+      var client = visual < _topIndex || this.LineTop(visual + 1) > this.Height
+          ? new Point(0, this.GridTop)
+          : new Point(this.LogicalToDevice(_Indent), this.LineTop(visual + 1));
+      return this.PointToScreen(client);
+    }
+  }
+
   /// <summary>Raised after an editor commits a new value to a row.</summary>
   public event EventHandler<PropertyValueChangedEventArgs>? PropertyValueChanged;
 
@@ -513,6 +614,13 @@ public partial class PropertyGrid : OwnerDrawnControl {
       this.Reveal(value);
       this.SetSelectedRow(value);
     }
+  }
+
+  /// <summary>The selected row, as WinForms' <c>SelectedGridItem</c>: the same as <see cref="SelectedRow"/>.</summary>
+  [DesignerBrowsable(false)]
+  public PropertyGridRow? SelectedGridItem {
+    get => this.SelectedRow;
+    set => this.SelectedRow = value;
   }
 
   /// <summary>The first visual line shown at the top of the grid — category headers count as lines.

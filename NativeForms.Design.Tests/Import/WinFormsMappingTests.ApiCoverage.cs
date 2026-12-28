@@ -565,6 +565,54 @@ internal sealed partial class WinFormsMappingTests {
     });
   }
 
+  [TestCase("PropertyGrid", "CanShowCommands", Status.Mapped)]
+  [TestCase("PropertyGrid", "ContextMenuDefaultLocation", Status.Mapped)]
+  [TestCase("PropertyGrid", "DrawFlatToolbar", Status.Mapped)]
+  [TestCase("PropertyGrid", "ResetSelectedProperty()", Status.Mapped)]
+  [TestCase("PropertyGrid", "SelectedGridItem", Status.Mapped)]
+  [TestCase("PropertyGrid", "SortByCategoryImage", Status.Mapped)]
+  [TestCase("PropertyGrid", "SortByPropertyImage", Status.Mapped)]
+  [TestCase("PropertyGrid", "OnSelectedGridItemChanged(SelectedGridItemChangedEventArgs)", Status.Rewritten)]
+  [TestCase("PropertyGrid", "PropertyTabs", Status.OutOfScope)]
+  [TestCase("PropertyGrid", "CreatePropertyTab(Type)", Status.OutOfScope)]
+  [TestCase("PropertyGrid", "BrowsableAttributes", Status.OutOfScope)]
+  [TestCase("PropertyGrid", "OnComComponentNameChanged(ComponentRenameEventArgs)", Status.OutOfScope)]
+  [TestCase("PropertyGrid", "OnNotifyPropertyValueUIItemsChanged(object, EventArgs)", Status.OutOfScope)]
+  [TestCase("PropertyGrid", "ShowPropertyPageImage", Status.OutOfScope)]
+  [TestCase("PropertyGrid", "ToolStripRenderer", Status.OutOfScope)]
+  [TestCase("GridItem", "Label", Status.Mapped)]
+  [TestCase("GridItem", "Value", Status.Mapped)]
+  [TestCase("GridItem", "Tag", Status.Mapped)]
+  [TestCase("GridItem", "GridItemType", Status.Mapped)]
+  [TestCase("GridItem", "GridItems", Status.Mapped)]
+  [TestCase("GridItem", "Expandable", Status.Mapped)]
+  [TestCase("GridItem", "Expanded", Status.Mapped)]
+  [TestCase("GridItem", "Parent", Status.Mapped)]
+  [TestCase("GridItem", "Select()", Status.Mapped)]
+  [TestCase("GridItem", "PropertyDescriptor", Status.OutOfScope)]
+  [TestCase("GridItem", ".ctor()", Status.OutOfScope)]
+  [TestCase("GridItemCollection", "Count", Status.Mapped)]
+  [TestCase("GridItemCollection", "Empty", Status.Mapped)]
+  [TestCase("GridItemType", "Category", Status.Mapped)]
+  [TestCase("PropertyValueChangedEventArgs", "ChangedItem", Status.Mapped)]
+  [TestCase("PropertyValueChangedEventArgs", ".ctor(GridItem, object)", Status.Mapped)]
+  [TestCase("PropertyTabChangedEventArgs", "NewTab", Status.OutOfScope)]
+  public void Given_APropertyGridMemberOfTheRemainingGroup_Then_ItHasACounterpartOrAReason(string type, string id, Status status) {
+    var row = RowOf(Api, Forms + type, id);
+
+    Assert.That(row.Status, Is.EqualTo(status), row.Detail);
+  }
+
+  [Test]
+  public void Given_ThePropertyTabCollection_Then_ItIsOutOfScopeAsTheGridHasOneTab() {
+    var self = Api.Single(t => t.Type == Forms + "PropertyGrid.PropertyTabCollection").Self;
+
+    Assert.Multiple(() => {
+      Assert.That(self.Status, Is.EqualTo(Status.OutOfScope));
+      Assert.That(self.Detail, Does.Contain("one Properties tab"));
+    });
+  }
+
   [TestCase("HandledMouseEventArgs", TypeId)]
   [TestCase("HandledMouseEventArgs", ".ctor(MouseButtons, int, int, int, int)")]
   [TestCase("HandledMouseEventArgs", ".ctor(MouseButtons, int, int, int, int, bool)")]

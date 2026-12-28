@@ -21,6 +21,7 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "Control", "UpdateStyles", null, "dropped: the canvas has no styles to apply"),
     (Forms + "Control", "DoubleBuffered", null, "dropped: the canvas is always double-buffered"),
     (Forms + "Control", "ResizeRedraw", null, "dropped: the canvas repaints when resized"),
+    (Forms + "PropertyGrid", "OnSelectedGridItemChanged", null, "an override becomes one of `OnSelectedRowChanged`, its `base` call too, taking `SelectedRowChangedEventArgs` whose selections are rows"),
     (Forms + "Control", "OnContextMenuChanged", null, "an override becomes one of `OnContextMenuStripChanged`, its `base` call too: the .NET Framework ContextMenu is a ContextMenuStrip (#468)"),
     (Forms + "Control", "GetStyle", null, "`true` for the styles the canvas always has; any other is reported"),
     (Forms + "Control", "Invoke", "Invoke(Delegate, params object[])", "the generic overload, each argument cast to its parameter's type"),
@@ -223,6 +224,8 @@ internal static partial class WinFormsApiCoverage {
       return "a TypeConverter for the Visual Studio property grid and CodeDOM serializer; the NativeForms designer writes Padding itself, without TypeDescriptor";
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name) is { Target: null, Note: { } note } && GdiPlusMapping.OutOfScopeNotes.Contains(note))
       return Plain(note);
+    if (name == Forms + "PropertyGrid.PropertyTabCollection")
+      return PropertyTabs;
     if (name == Forms + "NativeWindow")
       return "Win32 window subclassing; a NativeForms control has no window procedure of its own to replace";
     if (GridTypeScope(name) is { } grid)
@@ -291,6 +294,22 @@ internal static partial class WinFormsApiCoverage {
   private const string GridThemeLook = "a cell's look the platform theme decides: buttons, check boxes and links paint in its style, with no flat styles, link colours, visited-link tracking or icon values";
   private const string GridDerivedGrid = "an internal of a derived grid: the NativeForms grid handles its keys in `OnKeyDown`, paints in `OnPaint`, and keeps selection and the current cell behind `CurrentCell`, `Selected` and `ClearSelection`";
   private const string GridArgs = "the constructor of arguments the grid makes; code raising the event itself uses the NativeForms constructor (the WinForms one takes GDI+ graphics, border styles or mouse arguments)";
+
+  private const string PropertyTabs = "the property tabs: a NativeForms grid has the one Properties tab; WinForms adds others (the events tab, a custom PropertyTab) only through PropertyTabs, which does not carry over";
+
+  /// <summary>Why a member of the property grid or its items is out of scope, or <see langword="null"/>.</summary>
+  private static string? PropertyGridOutOfScope(string name, ISymbol member) => (name, member.Name) switch {
+    (Forms + "PropertyGrid", "CreatePropertyTab" or "DefaultTabType" or "OnPropertyTabChanged" or "PropertyTabs" or "RefreshTabs" or "SelectedTab" or "ShowEventsButton") => PropertyTabs,
+    (Forms + "PropertyGrid.PropertyTabCollection", _) or (Forms + "PropertyTabChangedEventArgs", _) => PropertyTabs,
+    (Forms + "PropertyGrid", "BrowsableAttributes") => "filters the properties TypeDescriptor reflects by their attributes; NativeForms rows come from IGridEditable without reflection, so filter them with RowFilter",
+    (Forms + "PropertyGrid", "OnComComponentNameChanged") => "the COM rename notification of the Visual Studio designer's component change service; a NativeForms grid shows objects that describe themselves through IGridEditable",
+    (Forms + "PropertyGrid", "OnNotifyPropertyValueUIItemsChanged") => DesignTime,
+    (Forms + "PropertyGrid", "ShowPropertyPageImage") => "the picture of the Property Pages toolbar button, which WinForms shows only for a COM object with property pages; the NativeForms toolbar has the two sort buttons",
+    (Forms + "PropertyGrid", "ToolStripRenderer") => "the renderer of WinForms' toolbar, which is a ToolStrip; the NativeForms grid paints its toolbar itself in the platform's theme: flatten it with DrawFlatToolbar, picture its buttons with SortByCategoryImage and SortByPropertyImage",
+    (Forms + "GridItem", "PropertyDescriptor") => "the TypeDescriptor property behind the item, which needs reflection; a NativeForms row reads and writes its value through Get and Set",
+    (Forms + "GridItem", ".ctor") => "the constructor of WinForms' abstract item class, which only the grid derives from; a NativeForms row is made with PropertyGridRow's constructor or the grid's AddRow",
+    _ => null,
+  };
 
   /// <summary>Why a whole type of the DataGridView group is out of scope, or <see langword="null"/> (#715).</summary>
   private static string? GridTypeScope(string name) {
@@ -462,6 +481,8 @@ internal static partial class WinFormsApiCoverage {
       return "a bare ScrollableControl is a Panel, which scrolls; a project's class deriving from it derives from Panel and calls that constructor";
     if (name == Forms + "Form" && FormOutOfScope(member.Name) is { } formReason)
       return formReason;
+    if (PropertyGridOutOfScope(name, member) is { } gridReason)
+      return gridReason;
     if (name == Forms + "ContainerControl" && member.Name == "ScaleMinMaxSize")
       return "the hook WinForms' container scaling calls for the minimum and maximum size; NativeForms scales a whole form at once, its MinimumSize and MaximumSize with it";
     if (name == Forms + "ContainerControl" && member is IMethodSymbol { MethodKind: MethodKind.Constructor })
