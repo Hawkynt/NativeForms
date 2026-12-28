@@ -39,6 +39,9 @@ internal static class ChartSamples {
     ("Temporal", [
       ChartType.Timeline, ChartType.Gantt, ChartType.CalendarHeatmap, ChartType.Seasonal, ChartType.Spiral,
     ]),
+    ("Financial", [
+      ChartType.Waterfall, ChartType.Kagi, ChartType.Renko, ChartType.PointFigure,
+    ]),
   ];
 
   /// <summary>A chart of <paramref name="type"/> with sample data.</summary>
@@ -517,6 +520,36 @@ internal static class ChartSamples {
         var noise = Bell(36, 0, 1.2, 8);
         for (var month = 0; month < 36; ++month)
           degrees.Points.AddXY(Months[month % 12], Math.Round(10 - 10 * Math.Cos(month / 6.0 * Math.PI) + noise[month], 1));
+        break;
+      }
+
+      case ChartType.Waterfall: {
+        chart.Title = "Result, million €";
+        chart.ShowLegend = false;
+        var items = chart.Series.Add("Result");
+        items.IsValueShownAsLabel = true;
+        items.Points.AddXY("Sales", 42);
+        items.Points.AddXY("Service", 11);
+        items.Points.Add(new ChartTotal("Income"));
+        items.Points.AddXY("Material", -19);
+        items.Points.AddXY("Wages", -14);
+        items.Points.AddXY("Tax", -5);
+        items.Points.Add(new ChartTotal("Profit"));
+        break;
+      }
+      case ChartType.Kagi:
+      case ChartType.Renko:
+      case ChartType.PointFigure: {
+        chart.Title = type switch { ChartType.Kagi => "Kagi", ChartType.Renko => "Renko", _ => "Point and figure" };
+        chart.ShowLegend = false;
+        chart.YAxis.IsStartedFromZero = false;
+        var price = chart.Series.Add("Price");
+        var steps = Bell(160, 0, 2.2, 14);
+        var last = 120d;
+        for (var day = 0; day < steps.Length; ++day)
+          price.Points.AddXY(new DateTime(2025, 1, 2).AddDays(day), last += steps[day] * 1.4 + Math.Sin(day / 5.0) * 1.5);
+        chart.XAxis.ScaleType = ChartScaleType.DateTime;
+        chart.XAxis.LabelStyle.Format = "MM/dd";
         break;
       }
     }

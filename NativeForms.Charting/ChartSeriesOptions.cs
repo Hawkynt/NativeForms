@@ -124,6 +124,18 @@ public sealed class ChartSeriesOptions : ChartElement {
     set => this.Set(ref field, value);
   } = true;
 
+  /// <summary>The height of a Renko brick or a point-and-figure box in price; 0 takes a round twentieth of the price range.</summary>
+  public double BoxSize {
+    get => field;
+    set => this.Set(ref field, double.IsFinite(value) ? Math.Max(0, value) : 0);
+  }
+
+  /// <summary>How far the price must turn to turn the chart: percent for Kagi (0 takes 4), boxes for point and figure (0 takes 3).</summary>
+  public double ReversalAmount {
+    get => field;
+    set => this.Set(ref field, double.IsFinite(value) ? Math.Max(0, value) : 0);
+  }
+
   /// <summary>How a treemap divides its area.</summary>
   public TreemapLayout TreemapLayout {
     get => field;

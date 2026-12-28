@@ -2593,7 +2593,8 @@ strategy (may differ per platform; note exceptions inline).
   - [x] Temporal: `Timeline` (`TimelineEvent`), `Gantt` (`GanttTask` with progress, milestones,
         dependencies), `CalendarHeatmap` (the culture's first day of the week), `Seasonal`, `Spiral`
         (`TemporalChartTests`)
-  - [ ] Financial: Kagi, Renko, waterfall, point and figure
+  - [x] Financial: `Waterfall` (`ChartTotal`), `Kagi` (thick above the last high, thin below the last low),
+        `Renko`, `PointFigure`; `Options.BoxSize` and `ReversalAmount` (`FinancialChartTests`)
   - [ ] Specialized: funnel, pyramid, gauges, word cloud, pictogram, Venn, Euler, icon array
   - [ ] Animation styles without per-frame allocation
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served

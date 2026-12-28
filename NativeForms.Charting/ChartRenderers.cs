@@ -129,6 +129,10 @@ public static class ChartRenderers {
     ChartType.CalendarHeatmap => CalendarHeatmapRenderer.CalendarHeatmap,
     ChartType.Seasonal => SeasonalRenderer.Seasonal,
     ChartType.Spiral => SpiralRenderer.Spiral,
+    ChartType.Waterfall => WaterfallRenderer.Waterfall,
+    ChartType.Kagi => KagiRenderer.Kagi,
+    ChartType.Renko => BrickRenderer.Renko,
+    ChartType.PointFigure => BrickRenderer.PointFigure,
     _ => null,
   };
 }
