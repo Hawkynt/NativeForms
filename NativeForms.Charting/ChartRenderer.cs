@@ -31,6 +31,34 @@ public abstract class ChartRenderer {
   /// <summary>Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value.</summary>
   public virtual bool IsCategorical => false;
 
+  /// <summary>Whether horizontal categories start at the top (rows are read downwards) rather than at the bottom.</summary>
+  public virtual bool FirstCategoryOnTop => false;
+
+  /// <summary>Whether the value axis may start at zero (<see cref="ChartAxis.IsStartedFromZero"/>); prices and dates do not.</summary>
+  public virtual bool StartsFromZero => true;
+
+  /// <summary>Whether the value axis is shown; without one its values mean nothing by themselves (a stream graph's).</summary>
+  public virtual bool ShowsValueAxis => true;
+
+  /// <summary>Whether small values are at the top of the value axis (ranks).</summary>
+  public virtual bool InvertsValues => false;
+
+  /// <summary>
+  /// How many category slots the renderer lays its series out in, or 0 (the default) for one per X value.
+  /// A renderer that gives a slot to each series, or orders its points, answers here and names the slots
+  /// in <see cref="GetCategoryLabel"/>.
+  /// </summary>
+  public virtual int GetCategoryCount(ChartRenderContext context) => 0;
+
+  /// <summary>The label of a slot of <see cref="GetCategoryCount"/>, or <see langword="null"/> for the points' own.</summary>
+  public virtual string? GetCategoryLabel(ChartRenderContext context, int slot) => null;
+
+  /// <summary>The value axis' fixed range and interval, or <see langword="null"/> (the default) for a round range around the values.</summary>
+  public virtual (double Min, double Max, double Interval)? GetValueRange(ChartRenderContext context) => null;
+
+  /// <summary>The text of a value on the value axis, or <see langword="null"/> (the default) for the axis' own format.</summary>
+  public virtual string? FormatAxisValue(ChartRenderContext context, double value) => null;
+
   /// <summary>The symbol the series' legend item shows.</summary>
   protected virtual LegendSymbolType LegendSymbol => LegendSymbolType.Rectangle;
 
@@ -133,37 +161,41 @@ public abstract class ChartRenderer {
         graphics.DrawLine(color, box.Left, center.Y, box.Right, center.Y, 2);
         graphics.DrawLine(color, center.X, box.Top, center.X, box.Bottom, 2);
         return;
-      case ChartMarkerStyle.Diamond:
-        vertices[0] = new(center.X, box.Top);
-        vertices[1] = new(box.Right, center.Y);
-        vertices[2] = new(center.X, box.Bottom);
-        vertices[3] = new(box.Left, center.Y);
-        Fill(graphics, vertices[..4], color, border);
+      default:
+        Fill(graphics, vertices[..MarkerCorners(vertices, center, style, half)], color, border);
         return;
+    }
+  }
+
+  /// <summary>The corners of a polygon marker into <paramref name="vertices"/>; returns how many.</summary>
+  internal static int MarkerCorners(Span<Point> vertices, Point center, ChartMarkerStyle style, int half) {
+    var box = new Rectangle(center.X - half, center.Y - half, half * 2, half * 2);
+    switch (style) {
       case ChartMarkerStyle.Triangle:
         vertices[0] = new(center.X, box.Top);
         vertices[1] = new(box.Right, box.Bottom);
         vertices[2] = new(box.Left, box.Bottom);
-        Fill(graphics, vertices[..3], color, border);
-        return;
+        return 3;
       case ChartMarkerStyle.InvertedTriangle:
         vertices[0] = new(center.X, box.Bottom);
         vertices[1] = new(box.Right, box.Top);
         vertices[2] = new(box.Left, box.Top);
-        Fill(graphics, vertices[..3], color, border);
-        return;
+        return 3;
       case ChartMarkerStyle.Pentagon:
         Regular(vertices, center, half, 5, 0);
-        Fill(graphics, vertices[..5], color, border);
-        return;
+        return 5;
       case ChartMarkerStyle.Hexagon:
         Regular(vertices, center, half, 6, 0);
-        Fill(graphics, vertices[..6], color, border);
-        return;
+        return 6;
       case ChartMarkerStyle.Star:
         Regular(vertices, center, half, 5, half * 0.4);
-        Fill(graphics, vertices[..10], color, border);
-        return;
+        return 10;
+      default:
+        vertices[0] = new(center.X, box.Top);
+        vertices[1] = new(box.Right, center.Y);
+        vertices[2] = new(center.X, box.Bottom);
+        vertices[3] = new(box.Left, center.Y);
+        return 4;
     }
   }
 
@@ -255,6 +287,7 @@ public abstract class ChartRenderer {
 /// </summary>
 public sealed class ChartRenderContext {
   private List<ChartSeries> _series = [];
+  private RendererGroup? _group;
 
   internal ChartRenderContext() { }
 
@@ -306,6 +339,12 @@ public sealed class ChartRenderContext {
   /// <summary>Whether points sit in category slots: <see cref="CategoryCount"/> slots, one per X value in <see cref="Categories"/>.</summary>
   public bool IsCategorical { get; internal set; }
 
+  /// <summary>Whether horizontal categories start at the top.</summary>
+  internal bool FirstCategoryOnTop { get; set; }
+
+  /// <summary>Whether small values are at the far end of the value axis.</summary>
+  internal bool InvertsValues { get; set; }
+
   /// <summary>How many category slots there are.</summary>
   public int CategoryCount { get; internal set; }
 
@@ -327,10 +366,25 @@ public sealed class ChartRenderContext {
   /// <summary>A length at 96 dpi in device pixels.</summary>
   public int Scale(int logical) => logical <= 0 ? logical : Math.Max(1, (int)Math.Round(logical * this.DpiScale));
 
-  internal List<ChartSeries> SeriesList {
-    get => _series;
-    set => _series = value;
+  /// <summary>The shapes of the renderer at work, for a <see cref="ShapeRenderer"/>.</summary>
+  public ChartShapes Shapes => _group!.Shapes;
+
+  /// <summary>Turns the context to the series and shapes of one renderer.</summary>
+  internal ChartRenderer Use(int group) {
+    this.GroupIndex = group;
+    _group = this.Groups[group];
+    _series = _group.Series;
+    return _group.Renderer;
   }
+
+  /// <summary>The group <see cref="Use"/> last turned to.</summary>
+  internal int GroupIndex { get; private set; }
+
+  /// <summary>Whether every series of the area is placed by index.</summary>
+  internal bool AllIndexed { get; set; }
+
+  /// <summary>The text of a category slot, as the category axis shows it.</summary>
+  public string CategoryText(int slot) => this.Chart!.CategoryLabel(this, slot, this.AllIndexed);
 
   /// <summary>The series of the area grouped by renderer, in the order they first appear.</summary>
   internal List<RendererGroup> Groups { get; } = [];
@@ -349,6 +403,8 @@ public sealed class ChartRenderContext {
   /// <summary>The X position of a value or a category slot's centre; the vertical position in a horizontal area.</summary>
   public int XToPixel(double x) {
     var position = this.XAxis.ValueToPosition(x, this.XMin, this.XMax);
+    if (this.FirstCategoryOnTop && this.IsHorizontal)
+      position = 1 - position;
     return this.IsHorizontal
       ? Clamp(this.PlotArea.Bottom - position * this.PlotArea.Height)
       : Clamp(this.PlotArea.Left + position * this.PlotArea.Width);
@@ -358,6 +414,8 @@ public sealed class ChartRenderContext {
   public int YToPixel(double y, ChartAxisType axis = ChartAxisType.Primary) {
     var (scale, min, max) = axis == ChartAxisType.Secondary ? (this.Y2Axis, this.Y2Min, this.Y2Max) : (this.YAxis, this.YMin, this.YMax);
     var position = scale.ValueToPosition(y, min, max);
+    if (this.InvertsValues)
+      position = 1 - position;
     return this.IsHorizontal
       ? Clamp(this.PlotArea.Left + position * this.PlotArea.Width)
       : Clamp(this.PlotArea.Bottom - position * this.PlotArea.Height);
@@ -654,6 +712,9 @@ public sealed class ChartHitTestResult {
 internal sealed class RendererGroup {
   public ChartRenderer Renderer = null!;
   public readonly List<ChartSeries> Series = [];
+
+  /// <summary>What a <see cref="ShapeRenderer"/> laid out; the others keep their geometry with each series.</summary>
+  public ChartShapes Shapes => field ??= new();
 }
 
 /// <summary>A read-only view of the series a renderer draws; <c>foreach</c> over it allocates nothing.</summary>

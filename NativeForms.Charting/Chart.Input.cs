@@ -97,11 +97,9 @@ public partial class Chart {
       if (!area.Visible || !context.Bounds.Contains(location))
         continue;
 
-      for (var g = context.GroupCount - 1; g >= 0; --g) {
-        context.SeriesList = context.Groups[g].Series;
-        if (context.Groups[g].Renderer.HitTest(context, location) is { } hit)
+      for (var g = context.GroupCount - 1; g >= 0; --g)
+        if (context.Use(g).HitTest(context, location) is { } hit)
           return hit;
-      }
 
       for (var g = 0; g < context.GroupCount; ++g)
         foreach (var series in context.Groups[g].Series) {

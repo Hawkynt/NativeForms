@@ -79,10 +79,8 @@ public partial class Chart {
     // Markers on the edge of the plot stay whole; data beyond a fixed axis range is cut off.
     var overhang = this.Scale(8);
     g.PushClip(context.UsesAxes ? Rectangle.Intersect(Rectangle.Inflate(plot, overhang, overhang), context.Bounds) : context.Bounds);
-    for (var i = 0; i < context.GroupCount; ++i) {
-      context.SeriesList = context.Groups[i].Series;
-      context.Groups[i].Renderer.Render(context, g);
-    }
+    for (var i = 0; i < context.GroupCount; ++i)
+      context.Use(i).Render(context, g);
 
     g.PopClip();
     for (var i = 0; i < context.GroupCount; ++i)

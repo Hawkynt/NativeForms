@@ -301,7 +301,7 @@ public partial class Chart {
     context.DpiScale = this.DpiScale;
     context.Bounds = bounds;
     context.PlotArea = bounds;
-    context.IsHorizontal = context.IsCategorical = false;
+    context.IsHorizontal = context.IsCategorical = context.FirstCategoryOnTop = context.InvertsValues = false;
     this.GroupSeries(area, context);
 
     // An area with a pie draws that one renderer's series alone, filling the area, without axes.
@@ -317,19 +317,33 @@ public partial class Chart {
     area.XAxis.Layout.Reset();
     area.YAxis.Layout.Reset();
     area.Y2Axis.Layout.Reset();
+    var allIndexed = true;
+    var maxCount = 0;
     if (!context.UsesAxes) {
-      context.SeriesList = context.Groups[0].Series;
-      context.Groups[0].Renderer.Layout(context);
+      var alone = context.Use(0);
+      foreach (var series in context.Series) {
+        allIndexed &= series.Indexed;
+        maxCount = Math.Max(maxCount, series.Points.Count);
+      }
+
+      // The slots of a radar's spokes or a matrix' columns, without an axis to show them.
+      context.AllIndexed = allIndexed;
+      context.IsCategorical = alone.IsCategorical;
+      if (alone.IsCategorical)
+        this.ComputeXRange(context, allIndexed, maxCount);
+      context.Use(0).Layout(context);
       return;
     }
 
-    var allIndexed = true;
-    var maxCount = 0;
     var usesSecondary = false;
+    var showsValues = context.GroupCount == 0;
     for (var g = 0; g < context.GroupCount; ++g) {
       var renderer = context.Groups[g].Renderer;
       context.IsHorizontal |= renderer.DefaultOrientation == ChartOrientation.Horizontal;
       context.IsCategorical |= renderer.IsCategorical;
+      context.FirstCategoryOnTop |= renderer.FirstCategoryOnTop;
+      context.InvertsValues |= renderer.InvertsValues;
+      showsValues |= renderer.ShowsValueAxis;
       foreach (var series in context.Groups[g].Series) {
         allIndexed &= series.Indexed;
         maxCount = Math.Max(maxCount, series.Points.Count);
@@ -337,6 +351,7 @@ public partial class Chart {
       }
     }
 
+    context.AllIndexed = allIndexed;
     this.ComputeXRange(context, allIndexed, maxCount);
     ComputeYRange(context, ChartAxisType.Primary, bounds);
     if (usesSecondary || area.Y2Axis.Visible)
@@ -346,11 +361,9 @@ public partial class Chart {
       context.Y2Max = context.YMax;
     }
 
-    this.LayoutAxes(context, font, allIndexed, usesSecondary || area.Y2Axis.Visible);
-    for (var g = 0; g < context.GroupCount; ++g) {
-      context.SeriesList = context.Groups[g].Series;
-      context.Groups[g].Renderer.Layout(context);
-    }
+    this.LayoutAxes(context, font, allIndexed, showsValues, usesSecondary || area.Y2Axis.Visible);
+    for (var g = 0; g < context.GroupCount; ++g)
+      context.Use(g).Layout(context);
   }
 
   private void GroupSeries(ChartArea area, ChartRenderContext context) {
@@ -414,6 +427,19 @@ public partial class Chart {
         count = distinct;
       }
 
+      // Slots a renderer defines itself are numbered; more of them than X values widen the axis.
+      for (var g = 0; g < context.GroupCount; ++g) {
+        var slots = context.Use(g).GetCategoryCount(context);
+        if (slots <= count && (slots == 0 || context.GroupCount > 1))
+          continue;
+
+        count = slots;
+        if (buffer.Length < count)
+          Array.Resize(ref buffer, count);
+        for (var i = 0; i < count; ++i)
+          buffer[i] = i + 1;
+      }
+
       if (count == 0) {
         if (buffer.Length == 0)
           buffer = new double[1];
@@ -471,18 +497,21 @@ public partial class Chart {
   private static void ComputeYRange(ChartRenderContext context, ChartAxisType type, Rectangle bounds) {
     var axis = type == ChartAxisType.Secondary ? context.Y2Axis : context.YAxis;
     double min = double.PositiveInfinity, max = double.NegativeInfinity;
-    var all = context.SeriesList;
+    var fromZero = false;
+    (double Min, double Max, double Interval)? fixedRange = null;
     for (var g = 0; g < context.GroupCount; ++g) {
-      context.SeriesList = context.Groups[g].Series;
-      context.Groups[g].Renderer.MeasureValues(context, type, ref min, ref max);
+      var renderer = context.Use(g);
+      renderer.MeasureValues(context, type, ref min, ref max);
+      fromZero |= renderer.StartsFromZero;
+      if (context.GroupCount == 1)
+        fixedRange = renderer.GetValueRange(context);
     }
 
-    context.SeriesList = all;
     if (min > max)
       (min, max) = (0, 1);
 
     var logarithmic = axis.ScaleType == ChartScaleType.Logarithmic;
-    if (axis.IsStartedFromZero && !logarithmic) {
+    if (axis.IsStartedFromZero && fromZero && !logarithmic) {
       min = Math.Min(min, 0);
       max = Math.Max(max, 0);
     }
@@ -492,6 +521,8 @@ public partial class Chart {
     double interval;
     if (logarithmic)
       (min, max, interval) = LogBounds(min, max);
+    else if (fixedRange is { } range)
+      (min, max, interval) = range;
     else
       (min, max, interval) = ChartAxis.CalculateNiceBounds(min, max, ticks);
 
@@ -528,7 +559,7 @@ public partial class Chart {
     return (low, high <= low ? low * 10 : high, 1);
   }
 
-  private void LayoutAxes(ChartRenderContext context, Font font, bool allIndexed, bool showSecondary) {
+  private void LayoutAxes(ChartRenderContext context, Font font, bool allIndexed, bool showValues, bool showSecondary) {
     var area = context.Area!;
     var bounds = context.Bounds;
     var tick = this.Scale(4);
@@ -541,7 +572,7 @@ public partial class Chart {
     y.Layout.Edge = horizontal ? AxisEdge.Bottom : AxisEdge.Left;
     y2.Layout.Edge = horizontal ? AxisEdge.Top : AxisEdge.Right;
     x.Layout.Shown = x.Visible;
-    y.Layout.Shown = y.Visible;
+    y.Layout.Shown = y.Visible && showValues;
     y2.Layout.Shown = showSecondary;
     x.Layout.Min = context.XMin;
     x.Layout.Max = context.XMax;
@@ -551,9 +582,9 @@ public partial class Chart {
     y2.Layout.Max = context.Y2Max;
 
     this.TickLabels(context, x, allIndexed);
-    ValueTicks(y);
+    ValueTicks(context, y);
     if (showSecondary)
-      ValueTicks(y2);
+      ValueTicks(context, y2);
 
     // The room each edge needs: labels, ticks and, below and above, titles.
     int left = gap, right = gap, top = 0, bottom = gap;
@@ -681,7 +712,7 @@ public partial class Chart {
     }
   }
 
-  private static void ValueTicks(ChartAxis axis) {
+  private static void ValueTicks(ChartRenderContext context, ChartAxis axis) {
     var layout = axis.Layout;
     layout.Count = 0;
     if (!layout.Shown)
@@ -696,10 +727,12 @@ public partial class Chart {
     if (!(interval > 0))
       return;
 
+    // A renderer's own texts (names of rows, dates) give way to a format the axis sets.
+    var renderer = context.GroupCount == 1 && string.IsNullOrEmpty(axis.LabelStyle.Format) && axis.ScaleType == ChartScaleType.Linear ? context.Use(0) : null;
     var first = Math.Ceiling(layout.Min / interval - 1e-9) * interval;
     for (var value = first; value <= layout.Max + interval * 1e-9 && layout.Count < 500; value += interval) {
       var rounded = Math.Round(value, 10) + 0d; // never -0
-      layout.Add(rounded, axis.FormatValue(rounded));
+      layout.Add(rounded, renderer?.FormatAxisValue(context, rounded) ?? axis.FormatValue(rounded));
     }
   }
 
@@ -716,8 +749,16 @@ public partial class Chart {
   }
 
   /// <summary>The label of a category slot: the axis' category, a point's axis label, or the slot's X value.</summary>
-  private string CategoryLabel(ChartRenderContext context, int slot, bool allIndexed) {
+  internal string CategoryLabel(ChartRenderContext context, int slot, bool allIndexed) {
     var axis = context.XAxis;
+    for (var g = 0; g < context.GroupCount; ++g) {
+      var at = context.GroupIndex;
+      var own = context.Use(g).GetCategoryLabel(context, slot);
+      context.Use(at);
+      if (own is not null)
+        return own;
+    }
+
     if (axis.Categories is { } categories && slot < categories.Length)
       return categories[slot];
 
