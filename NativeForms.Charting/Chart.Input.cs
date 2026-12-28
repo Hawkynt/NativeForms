@@ -363,6 +363,8 @@ public partial class Chart {
     var point = series.Points.Items[index];
     if (point.ShownLabel is { } label)
       return this.Expand(label, series, index, percent);
+    if (this.DataLabelsShowNames && point.AxisLabel is { Length: > 0 } name)
+      return name;
 
     return FormatNumber(point.Y, point.LabelFormat);
   }

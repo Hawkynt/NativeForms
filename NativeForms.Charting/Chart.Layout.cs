@@ -62,7 +62,7 @@ public partial class Chart {
   private int Scale(int logical) => logical <= 0 ? logical : Math.Max(1, (int)Math.Round(logical * this.DpiScale));
 
   /// <summary>The font of <see cref="Title"/>: the chart's, larger and bold.</summary>
-  internal Font TitleFont => new(this.Font.Family, this.Font.SizeInPoints * 1.4f, FontStyle.Bold);
+  private Font EffectiveTitleFont => this.TitleFont ?? new(this.Font.Family, this.Font.SizeInPoints * 1.4f, FontStyle.Bold);
 
   private void ComputeLayout(Size size) {
     var font = this.Font;
@@ -120,7 +120,7 @@ public partial class Chart {
     var gap = this.Scale(4);
     _titleBounds = _subtitleBounds = Rectangle.Empty;
     if (this.Title.Length > 0) {
-      var height = this.Measure(this.Title, this.TitleFont).Height;
+      var height = this.Measure(this.Title, this.EffectiveTitleFont).Height;
       if (band.IsEmpty) {
         _titleBounds = new(bounds.X, bounds.Y, bounds.Width, height);
         bounds = Shrink(bounds, top: height + gap);
@@ -131,7 +131,7 @@ public partial class Chart {
     }
 
     if (this.Subtitle.Length > 0) {
-      var height = this.Measure(this.Subtitle, font).Height;
+      var height = this.Measure(this.Subtitle, this.SubtitleFont ?? font).Height;
       _subtitleBounds = new(bounds.X, bounds.Y, bounds.Width, height);
       bounds = Shrink(bounds, top: height + gap);
     }

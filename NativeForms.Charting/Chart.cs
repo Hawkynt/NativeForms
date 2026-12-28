@@ -33,6 +33,14 @@ public partial class Chart : OwnerDrawnControl {
   /// <summary>Creates an empty chart.</summary>
   public Chart() => this.Size = new(320, 240);
 
+  /// <summary>The fonts and colours of the headings; a chart that sets none has none of it.</summary>
+  private sealed class HeadingLook {
+    public Color TitleColor, SubtitleColor;
+    public Font? TitleFont, SubtitleFont;
+  }
+
+  private HeadingLook? _headings;
+
   /// <summary>The series to draw.</summary>
   public ChartSeriesCollection Series => _series ??= new(this);
 
@@ -83,6 +91,54 @@ public partial class Chart : OwnerDrawnControl {
     }
   } = string.Empty;
 
+  /// <summary>The font of <see cref="Title"/>; <see langword="null"/> takes the chart's, larger and bold.</summary>
+  public Font? TitleFont {
+    get => _headings?.TitleFont;
+    set {
+      if (this.TitleFont == value)
+        return;
+
+      (_headings ??= new()).TitleFont = value;
+      this.ModelChanged();
+    }
+  }
+
+  /// <summary>The colour of <see cref="Title"/>; <see cref="Color.Empty"/> takes the theme's text colour.</summary>
+  public Color TitleColor {
+    get => _headings?.TitleColor ?? default;
+    set {
+      if (this.TitleColor == value)
+        return;
+
+      (_headings ??= new()).TitleColor = value;
+      this.Invalidate();
+    }
+  }
+
+  /// <summary>The font of <see cref="Subtitle"/>; <see langword="null"/> takes the chart's.</summary>
+  public Font? SubtitleFont {
+    get => _headings?.SubtitleFont;
+    set {
+      if (this.SubtitleFont == value)
+        return;
+
+      (_headings ??= new()).SubtitleFont = value;
+      this.ModelChanged();
+    }
+  }
+
+  /// <summary>The colour of <see cref="Subtitle"/>; <see cref="Color.Empty"/> takes the theme's muted text colour.</summary>
+  public Color SubtitleColor {
+    get => _headings?.SubtitleColor ?? default;
+    set {
+      if (this.SubtitleColor == value)
+        return;
+
+      (_headings ??= new()).SubtitleColor = value;
+      this.Invalidate();
+    }
+  }
+
   /// <summary>The colours series take in turn when they set none of their own.</summary>
   public ChartColorPalette ColorPalette {
     get => field;
@@ -118,6 +174,18 @@ public partial class Chart : OwnerDrawnControl {
 
   /// <summary>Whether every point shows its value, as with <see cref="ChartSeries.IsValueShownAsLabel"/> on each series.</summary>
   public bool ShowDataLabels {
+    get => field;
+    set {
+      if (field == value)
+        return;
+
+      field = value;
+      this.ModelChanged();
+    }
+  }
+
+  /// <summary>Whether the labels of <see cref="ShowDataLabels"/> show a point's <see cref="ChartPoint.AxisLabel"/> instead of its value, where it has one.</summary>
+  public bool DataLabelsShowNames {
     get => field;
     set {
       if (field == value)
