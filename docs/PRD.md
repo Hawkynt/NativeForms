@@ -844,6 +844,8 @@ strategy (may differ per platform; note exceptions inline).
         transient parent on GTK; on Cocoa the message box, file, folder and print panels are sheets waited for in a modal
         session, the shared colour and font panels child windows. `DialogOwnerTests` (headless), `GtkDialogOwnerTests` and
         `Win32DialogOwnerTests` (real dialogs), `CocoaSheetTests` and the macOS gallery probe
+  - [x] The Cocoa colour and font panels answer `Cancel` when nothing was changed, also for a named colour and a font that
+        is not installed, and `OK` with a change of the font (#1026). `CocoaSheetTests` and the macOS gallery probe
   - [x] MDI (#351): `IsMdiContainer` docks an `MdiClient` behind the form's other controls; `MdiParent`,
         `IsMdiChild`, `MdiChildren`, `ActiveMdiChild`, `ActivateMdiChild`, `MdiChildActivate`,
         `LayoutMdi(MdiLayout)` (Cascade, TileHorizontal, TileVertical, ArrangeIcons),

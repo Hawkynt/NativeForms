@@ -693,20 +693,20 @@ the panel is no longer visible. `runModalForWindow:` is the obvious call and the
 ends when something calls `stopModal` and nothing on either panel ever does. A panel that refuses to
 appear at all ends the wait immediately rather than blocking on a window nobody can see.
 
-Cancellation is therefore inferred, not reported: the colour chooser answers the colour if the user
-changed it and nothing if they did not, and the font chooser does the same by comparing what
-`NSFontManager` converts the incoming font into against the font it was given. For any caller the two
-readings are the same outcome — a dialog that hands back exactly what it was passed has changed
-nothing — but an application that distinguishes "cancelled" from "confirmed the current value" will
-see the first where Windows would give it the second. The colour comes back through sRGB rather than
+Cancellation is therefore inferred, not reported: each chooser answers what the user changed and nothing
+if they changed nothing. The colour is compared with the one passed in, whatever its name: `Color.Black` is
+the panel's black. The font is compared with what the panel held when it opened, since a font that is not
+installed opens as the system font. The panel's own `panelConvertFont:` reads it; `NSFontManager`'s
+`convertFont:` converts only inside `changeFont:`. For any caller the two readings are the same outcome — a
+dialog that hands back exactly what it was passed has changed nothing — but an application that
+distinguishes "cancelled" from "confirmed the current value" will see the first where Windows would give it
+the second. The colour comes back through sRGB rather than
 raw: a colour picked from the crayon or spectrum pickers lives in whatever space that picker works in,
 and asking such a colour for its red component raises rather than converting.
 
-This is also the one thing on this page that CI does not exercise. A modeless panel ends when a person
-closes it, and no runner has one; a probe that opened either would hold the job until its timeout and
-report nothing. What the probe does check is that both shared objects resolve, which rules out the
-silent failure — a chooser whose class never resolved answers null forever, and that is
-indistinguishable from a user who cancels every time.
+The macOS gallery probe opens each panel twice, once untouched and once with a change made through AppKit,
+and closes it from a timer: `Cancel`, then `OK`. A click by a person is not exercised, nor are the font
+panel's underline, strikethrough and text colour.
 
 Hover is asked for in both places AppKit needs it asked. A window generates no mouse-moved events
 until `setAcceptsMouseMovedEvents:` says so, and even then it sends `mouseMoved:` to whichever view
