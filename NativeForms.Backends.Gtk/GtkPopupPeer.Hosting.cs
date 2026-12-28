@@ -79,10 +79,6 @@ internal sealed partial class GtkPopupPeer {
     _keyboardHolder?.ReleaseKeyboard(restore: false);
     _keyboardHolder = this;
     if (_owner != 0) {
-      var focused = NativeMethods.gtk_window_get_focus(_owner);
-      if (focused != 0 && GtkPopupNative.gtk_widget_has_focus(focused) != 0)
-        SendFocus(focused, gained: false);
-
       var data = GCHandle.ToIntPtr(_selfHandle);
       unsafe {
         _ownerHandlers = (
@@ -91,6 +87,14 @@ internal sealed partial class GtkPopupPeer {
             NativeMethods.g_signal_connect_data(_owner, "key-release-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnOwnerKey, data, 0, 0),
             NativeMethods.g_signal_connect_data(_owner, "focus-out-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnOwnerFocusOut, data, 0, 0));
       }
+
+      var focused = NativeMethods.gtk_window_get_focus(_owner);
+      if (focused != 0 && GtkPopupNative.gtk_widget_has_focus(focused) != 0)
+        SendFocus(focused, gained: false);
+
+      // An owner that closes the popup because it lost the focus has released the keyboard again.
+      if (!this.HasKeyboard)
+        return;
     }
 
     SendFocus(_window, gained: true);

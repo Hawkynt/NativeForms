@@ -42,6 +42,7 @@ public sealed partial class GtkDropDownHostedControlTests {
     var timer = new Timer { Interval = 400 };
     timer.Tick += (_, _) => {
       timer.Stop();
+      var previous = CountCriticals();
       try {
         Pump();
         form.Activate();
@@ -49,9 +50,13 @@ public sealed partial class GtkDropDownHostedControlTests {
         Popup(editor, other);
         Completion(form, editor, other);
         Kinds(editor);
+        ClosedByTheFocus(editor);
+        ClosedUntouched(editor);
       } catch (Exception exception) {
         _failure = exception.ToString();
       } finally {
+        StopCounting(previous);
+        _seen["criticals"] = _criticals;
         form.Close();
       }
     };
@@ -202,6 +207,54 @@ public sealed partial class GtkDropDownHostedControlTests {
 
   private static nint Toplevel(Control control) => gtk_widget_get_toplevel(WidgetOf(control));
 
+  private static int _criticals;
+
+  /// <summary>A drop-down its owner closes when the focus leaves it, by a click on the list in it: gone while the focus arrives.</summary>
+  private static void ClosedByTheFocus(TextBox editor) {
+    var list = new ListBox { Size = new(120, 80) };
+    list.Items.AddRange(["one", "two"]);
+    var dropDown = new ToolStripDropDown { AutoClose = false };
+    dropDown.Items.Add(new ToolStripControlHost(list));
+    EventHandler close = (_, _) => dropDown.Close();
+    editor.LostFocus += close;
+    editor.Focus();
+    Settle();
+    dropDown.Show(editor, 0, 30);
+    Settle();
+    var opened = dropDown.IsOpen;
+
+    Press(list, new(20, 10));
+    Settle();
+    editor.LostFocus -= close;
+    _seen["closed by the focus"] = (opened, dropDown.IsOpen);
+  }
+
+  /// <summary>Closed by code, the focus never having left the owner, as a completion list is by Enter.</summary>
+  private static void ClosedUntouched(TextBox editor) {
+    for (var i = 0; i < 3; ++i) {
+      var dropDown = new ToolStripDropDown { AutoClose = false };
+      dropDown.Items.Add(new ToolStripControlHost(new ListBox { Size = new(120, 80) }));
+      dropDown.Show(editor, 0, 30);
+      Settle();
+      dropDown.Close();
+      Settle();
+    }
+  }
+
+  private static unsafe nint CountCriticals() => (nint)g_log_set_default_handler(&OnLog, 0);
+
+  private static unsafe void StopCounting(nint previous)
+    => g_log_set_default_handler((delegate* unmanaged[Cdecl]<nint, int, nint, nint, void>)previous, 0);
+
+  [UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
+  private static void OnLog(nint domain, int level, nint message, nint data) {
+    if ((level & 8) == 0) // G_LOG_LEVEL_CRITICAL
+      return;
+
+    ++_criticals;
+    Console.Error.WriteLine(Marshal.PtrToStringUTF8(message));
+  }
+
   private static void Type(string text) {
     SendKeys.SendWait(text);
     Settle();
@@ -334,6 +387,12 @@ public sealed partial class GtkDropDownHostedControlTests {
   [Test]
   public void Closing_takes_the_widgets_down() => Expect("kinds closed", (false, false));
 
+  [Test]
+  public void One_that_its_owner_closes_as_the_focus_arrives_closes() => Expect("closed by the focus", (true, false));
+
+  [Test]
+  public void GTK_warns_of_no_use_of_a_dead_widget() => Expect("criticals", 0);
+
   // --- GTK plumbing the fixture needs -------------------------------------------------------------------
 
   private static void Pump() {
@@ -403,6 +462,7 @@ public sealed partial class GtkDropDownHostedControlTests {
   [LibraryImport(Gdk)] private static partial nint gdk_display_get_default_seat(nint display);
   [LibraryImport(Gdk)] private static partial nint gdk_seat_get_pointer(nint seat);
 
+  [LibraryImport(GLib)] private static unsafe partial delegate* unmanaged[Cdecl]<nint, int, nint, nint, void> g_log_set_default_handler(delegate* unmanaged[Cdecl]<nint, int, nint, nint, void> handler, nint data);
   [LibraryImport(GLib)] private static partial uint g_list_length(nint list);
   [LibraryImport(GLib)] private static partial nint g_list_nth_data(nint list, uint n);
   [LibraryImport(GLib)] private static partial void g_usleep(nuint microseconds);
