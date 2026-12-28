@@ -66,8 +66,23 @@ public sealed class PathGradientBrush : Brush {
 
   /// <summary>A gradient over the polygon through <paramref name="points"/>.</summary>
   /// <exception cref="ArgumentException">Fewer than two points.</exception>
-  public PathGradientBrush(PointF[] points, WrapMode wrapMode) {
-    ArgumentNullException.ThrowIfNull(points);
+  public PathGradientBrush(PointF[] points, WrapMode wrapMode) : this(wrapMode, points ?? throw new ArgumentNullException(nameof(points))) { }
+
+  /// <summary>A gradient over the polygon through <paramref name="points"/>.</summary>
+  /// <exception cref="ArgumentException">Fewer than two points.</exception>
+  public PathGradientBrush(params ReadOnlySpan<PointF> points) : this(WrapMode.Clamp, points) { }
+
+  /// <summary>A gradient over the polygon through <paramref name="points"/>.</summary>
+  /// <exception cref="ArgumentException">Fewer than two points.</exception>
+  public PathGradientBrush(params ReadOnlySpan<Point> points) : this(WrapMode.Clamp, points) { }
+
+  /// <summary>A gradient over the polygon through <paramref name="points"/>.</summary>
+  /// <exception cref="ArgumentException">Fewer than two points.</exception>
+  public PathGradientBrush(WrapMode wrapMode, params ReadOnlySpan<Point> points) : this(wrapMode, (ReadOnlySpan<PointF>)Floats(points)) { }
+
+  /// <summary>A gradient over the polygon through <paramref name="points"/>.</summary>
+  /// <exception cref="ArgumentException">Fewer than two points.</exception>
+  public PathGradientBrush(WrapMode wrapMode, params ReadOnlySpan<PointF> points) {
     if (points.Length < 2)
       throw new ArgumentException("A path gradient needs at least two points.", nameof(points));
 
@@ -271,6 +286,10 @@ public sealed class PathGradientBrush : Brush {
 
   private static PointF[] Floats(Point[] points) {
     ArgumentNullException.ThrowIfNull(points);
+    return Floats((ReadOnlySpan<Point>)points);
+  }
+
+  private static PointF[] Floats(ReadOnlySpan<Point> points) {
     var floats = new PointF[points.Length];
     for (var i = 0; i < points.Length; ++i)
       floats[i] = points[i];

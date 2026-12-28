@@ -31,6 +31,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - `ImageAnimator`: handlers hear each frame change of an animated image, so a paint handler that draws it repaints in step.
 - Path points and types as GDI+ has them, curves and markers kept: `PathTypes`, `PathData`, a `GraphicsPath` built from points and types, `GraphicsPathIterator`, `Flatten`, `Reverse`, `Warp`, `Widen` with every cap, join, dash and inset, and the `IsOutlineVisible` hit test.
 - Text as a path: `GraphicsPath.AddString` turns text into the font's own outlines, wrapped, aligned, trimmed, set with tab stops, hotkeys and underlines as GDI+ does it, from TrueType and PostScript fonts.
+- `BeginContainer`/`EndContainer`, curves by segment, span overloads, `MeasureString` with the characters and lines that fit, and every `DrawImage`: onto three points, a part in any unit, with a `DrawImageAbort` or an `Effect`.
 - Line caps: GDI+'s anchors, `CustomLineCap` and `AdjustableArrowCap`, and the parallel lines of a `CompoundArray`, drawn and widened.
 - `Region.GetRegionData` and `new Region(data)` in GDI+'s own byte format, and `Region.Equals` by area.
 - GDI+'s icons: `new Icon(file, stream or icon[, size])` as `Icons`, `ToBitmap`, and every image's `Size`, `Tag` and resolution.

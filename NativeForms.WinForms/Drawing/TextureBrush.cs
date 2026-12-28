@@ -73,6 +73,13 @@ public sealed class TextureBrush : Brush {
       whole.AsSpan(((part.Top + y) * image.Width) + part.Left, part.Width).CopyTo(_pixels.AsSpan(y * part.Width));
   }
 
+  /// <summary>The part <paramref name="dstRect"/> of the image, recoloured by <paramref name="imageAttr"/> and repeated as its wrap mode says (<see cref="WrapMode.Clamp"/> unless set).</summary>
+  /// <exception cref="ArgumentOutOfRangeException"><paramref name="dstRect"/> lies outside the image.</exception>
+  public TextureBrush(IImage image, RectangleF dstRect, ImageAttributes? imageAttr) : this(imageAttr?.Apply(image) ?? image, imageAttr?.WrapMode ?? WrapMode.Tile, dstRect) => this.Image = image;
+
+  /// <inheritdoc cref="TextureBrush(IImage, RectangleF, ImageAttributes)"/>
+  public TextureBrush(IImage image, Rectangle dstRect, ImageAttributes? imageAttr) : this(image, (RectangleF)dstRect, imageAttr) { }
+
   private TextureBrush(TextureBrush source) {
     this.Image = source.Image;
     this.WrapMode = source.WrapMode;

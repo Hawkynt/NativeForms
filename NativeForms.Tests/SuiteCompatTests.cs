@@ -29,12 +29,12 @@ internal sealed class SuiteCompatTests {
     => Assert.That(Drawn(static g => g.TranslateTransform(100, 50), new(10, 0), new(10, 10), new(0, 0)), Is.EqualTo(new[] { "image 2x2 @0,0,2,2 0,5,-5,0,110,50" }));
 
   [Test]
-  public void Given_NoneOrFourPoints_Then_TheyAreRejected() {
+  public void Given_NoneOrFourPoints_Then_TheyAreRejectedAsGdiPlusDoes() {
     var graphics = new G.Graphics(new RecordingGraphics());
 
     using (Assert.EnterMultipleScope()) {
       Assert.That(() => graphics.DrawImage(new HeadlessImage(1, 1), Array.Empty<Point>()), Throws.ArgumentException);
-      Assert.That(() => graphics.DrawImage(new HeadlessImage(1, 1), new PointF[4]), Throws.ArgumentException);
+      Assert.That(() => graphics.DrawImage(new HeadlessImage(1, 1), new PointF[4]), Throws.InstanceOf<NotImplementedException>());
     }
   }
 
