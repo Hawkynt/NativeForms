@@ -20,7 +20,7 @@ namespace Hawkynt.NativeForms;
 /// one go is to cancel a close whose reason is <see cref="ToolStripDropDownCloseReason.ItemClicked"/>.
 /// </remarks>
 [DesignerBrowsable(false)]
-public class ToolStripDropDown : Component, IToolStrip {
+public partial class ToolStripDropDown : Component, IToolStrip {
   private MenuDropDown? _engine;
   private IPlatformBackend? _backend;
 

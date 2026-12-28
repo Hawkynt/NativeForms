@@ -254,6 +254,12 @@ control keeps its canvas model ([custom-controls.md](custom-controls.md#api)). `
 (headless), `Win32WndProcTests` and `GtkMessageFilterTests` cover it; the Cocoa column has not run on a
 Mac yet.
 
+`NativeWindow` watches the same messages from outside: `AssignHandle(control.Handle)` puts it before the
+control's `WndProc`, `base.WndProc(ref m)` passes a message on, and not calling it swallows the message.
+Several can watch one control, the last one assigned first. It is released when the control's handle goes.
+It creates no window of its own (no `CreateHandle`), and a handle that is not a toolkit control's gets
+no messages (`NativeWindowTests`).
+
 ## Events the platform keeps
 
 A native widget handles its own input and draws itself, so a few `Control` events cannot surface for

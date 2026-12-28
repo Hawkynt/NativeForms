@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms;
 /// <summary>Carries the drawing surface and clip region to a paint handler. Valid only for the
 /// duration of that paint: canvas peers reuse one instance across frames (via <see cref="Reset"/>)
 /// so a steady-state repaint allocates nothing.</summary>
-public sealed class PaintEventArgs(IGraphics graphics, Rectangle clipRectangle) : EventArgs, IDisposable {
+public class PaintEventArgs(IGraphics graphics, Rectangle clipRectangle) : EventArgs, IDisposable {
   /// <summary>The surface to draw on.</summary>
   public IGraphics Graphics { get; private set; } = graphics;
 
@@ -21,7 +21,14 @@ public sealed class PaintEventArgs(IGraphics graphics, Rectangle clipRectangle) 
 
   /// <summary>Does nothing: the arguments borrow <see cref="Graphics"/> from whoever made them, who disposes it,
   /// so <c>using (var e = new PaintEventArgs(g, rectangle))</c> reads as in Windows Forms and leaves <c>g</c> usable.</summary>
-  public void Dispose() { }
+  public void Dispose() {
+    this.Dispose(true);
+    GC.SuppressFinalize(this);
+  }
+
+  /// <summary>What <see cref="Dispose()"/> runs, for derived arguments that own something; the base does nothing.</summary>
+  /// <param name="disposing">Always <see langword="true"/>: there is no finalizer.</param>
+  protected virtual void Dispose(bool disposing) { }
 }
 
 /// <summary>Names the part of a control an <see cref="Control.Invalidate()"/> asked to repaint, matching
@@ -49,6 +56,11 @@ public class MouseEventArgs(MouseButtons button, int x, int y, int delta, KeyMod
   /// </remarks>
   public MouseEventArgs(MouseButtons button, int x, int y, int delta, KeyModifiers modifiers = KeyModifiers.None)
       : this(button, x, y, delta, modifiers, 1) {
+  }
+
+  /// <summary>A mouse event as Windows Forms' constructor takes it, the click count second.</summary>
+  public MouseEventArgs(MouseButtons button, int clicks, int x, int y, int delta)
+      : this(button, x, y, delta, KeyModifiers.None, clicks) {
   }
 
   /// <summary>The button that changed state (or <see cref="MouseButtons.None"/> for moves).</summary>

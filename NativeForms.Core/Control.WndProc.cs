@@ -71,7 +71,7 @@ public partial class Control {
     var saved = _pendingMessage;
     _pendingMessage = new() { Target = target, Default = defaults };
     try {
-      target.WndProc(ref m);
+      NativeWindow.Dispatch(target, ref m);
       return _pendingMessage.Ran;
     } finally {
       _pendingMessage = saved;

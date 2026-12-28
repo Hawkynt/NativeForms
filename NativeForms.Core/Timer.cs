@@ -29,6 +29,13 @@ public sealed class Timer : Component {
   /// <summary>Creates a timer bound to whatever backend the application runs on.</summary>
   public Timer() { }
 
+  /// <summary>Creates a stopped timer that <paramref name="container"/> disposes along with itself.</summary>
+  /// <param name="container">The owner, such as a form's <c>components</c>.</param>
+  public Timer(IContainer container) : this() {
+    ArgumentNullException.ThrowIfNull(container);
+    container.Add(this);
+  }
+
   /// <summary>Creates a timer against an explicit backend. Intended for tests.</summary>
   internal Timer(IPlatformBackend backend) {
     ArgumentNullException.ThrowIfNull(backend);

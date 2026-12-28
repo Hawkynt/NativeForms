@@ -50,7 +50,7 @@ public abstract partial class OwnerDrawnControl {
       if (m.Msg == 0)
         this.RunDefault();
       else
-        this.WndProc(ref m);
+        NativeWindow.Dispatch(this, ref m);
     } finally {
       _pending = saved;
     }

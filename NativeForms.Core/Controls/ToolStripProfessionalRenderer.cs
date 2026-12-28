@@ -35,6 +35,9 @@ public class ToolStripProfessionalRenderer : ToolStripRenderer {
   /// <summary>The colours the renderer paints with: the table it was created with, else the theme's.</summary>
   public ProfessionalColorTable ColorTable => _table ?? ProfessionalColorTable.Shared;
 
+  /// <summary>The table the renderer was created with, or <see langword="null"/> while it paints in the theme's colours.</summary>
+  internal ProfessionalColorTable? OwnColorTable => _table;
+
   /// <summary>Whether the strip's border leaves its corners out, so it reads as rounded. Defaults to <see langword="true"/>.</summary>
   public bool RoundedEdges { get; set; } = true;
 

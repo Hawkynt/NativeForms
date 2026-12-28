@@ -56,6 +56,13 @@ public sealed class ErrorProvider : Component {
   /// <summary>Creates a provider; set <see cref="ContainerControl"/> and <see cref="DataSource"/> to show a data source's errors.</summary>
   public ErrorProvider() { }
 
+  /// <summary>Creates an error provider that <paramref name="container"/> disposes along with itself.</summary>
+  /// <param name="container">The owner, such as a form's <c>components</c>.</param>
+  public ErrorProvider(IContainer container) : this() {
+    ArgumentNullException.ThrowIfNull(container);
+    container.Add(this);
+  }
+
   /// <summary>Creates a provider whose <see cref="ContainerControl"/> is <paramref name="parentControl"/>, as WinForms' <c>ErrorProvider(ContainerControl)</c>.</summary>
   /// <exception cref="ArgumentNullException"><paramref name="parentControl"/> is <see langword="null"/>.</exception>
   public ErrorProvider(Control parentControl) {

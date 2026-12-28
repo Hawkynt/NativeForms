@@ -212,7 +212,7 @@ public abstract partial class ToolStripItem : IDisposable {
   /// view-model guard greys the item out automatically.
   /// </summary>
   public bool Enabled {
-    get => field && (this.Command?.CanExecute(this.CommandParameter) ?? true);
+    get => field && this.Owner is not ToolStripDropDown { Enabled: false } && (this.Command?.CanExecute(this.CommandParameter) ?? true);
     set {
       if (field == value)
         return;

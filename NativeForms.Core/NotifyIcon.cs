@@ -36,6 +36,13 @@ public sealed class NotifyIcon : Component {
   /// <summary>Creates a tray icon bound to whatever backend the application runs on.</summary>
   public NotifyIcon() { }
 
+  /// <summary>Creates a hidden icon that <paramref name="container"/> disposes along with itself.</summary>
+  /// <param name="container">The owner, such as a form's <c>components</c>.</param>
+  public NotifyIcon(IContainer container) : this() {
+    ArgumentNullException.ThrowIfNull(container);
+    container.Add(this);
+  }
+
   /// <summary>Creates a tray icon against an explicit backend. Intended for tests.</summary>
   internal NotifyIcon(IPlatformBackend backend) {
     ArgumentNullException.ThrowIfNull(backend);

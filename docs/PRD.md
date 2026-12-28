@@ -563,6 +563,8 @@ strategy (may differ per platform; note exceptions inline).
       that tests messages outside the input set, because those arrive only on Win32. `WindowMessageTests`
       (headless), `Win32WndProcTests` (Windows), `GtkMessageFilterTests` (real GTK), `WinFormsCustomControlTests`,
       runtime corpus `NoPasteBox.cs`.
+- [x] `NativeWindow` (#1030, `NativeWindowTests`): watches the messages of a control's handle before its `WndProc`, the
+      last window assigned first, on every backend the set of [backends.md](backends.md); it creates no window.
 - [x] `Control` base (Bounds/Location/Size/Left/Top/Width/Height, Visible, Enabled, Text, Parent,
       Controls, Click/TextChanged, realize/peer lifecycle)
 - [x] `ControlCollection`

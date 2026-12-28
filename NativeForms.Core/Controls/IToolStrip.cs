@@ -14,6 +14,12 @@ public interface IToolStrip {
   /// as source or as target.</summary>
   bool AllowMerge { get; }
 
+  /// <summary>The renderer the strip paints with, or a drop-down takes its colours from.</summary>
+  ToolStripRenderer Renderer { get; set; }
+
+  /// <summary>Which renderer <see cref="Renderer"/> is, by name.</summary>
+  ToolStripRenderMode RenderMode { get; set; }
+
   /// <summary>Called after <paramref name="item"/> joined <see cref="Items"/>.</summary>
   internal void OnItemAdded(ToolStripItem item) { }
 
