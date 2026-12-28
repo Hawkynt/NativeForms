@@ -4757,6 +4757,9 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `OnRequestCommandExecute` runs the command after `Click`; `ResetFlagsandPaint`. `FlatButtonAppearance` maps
         to the compatibility package's view onto the `Flat…` properties (`ButtonDefaultTests`,
         `WinFormsMappingTests.ApiCoverage`, the `DefaultButtons` runtime sample).
+  - [x] `Border3DSide` in the compatibility package with Win32's `BF_` values, and `ControlPaint.DrawBorder3D`
+        drawing only the named sides (`Middle` fills the inside, as `DrawEdge` does) (`Border3DSideTests`,
+        `WinFormsMappingTests.ApiCoverage`).
   - [x] Up-downs, track and progress bars, the wheel: `UpDownBase`'s overridable editor hooks (`OnTextBoxKeyDown`,
         `OnTextBoxKeyPress`, `OnTextBoxLostFocus` through a new `ITextEditorHost` seam, `OnTextBoxTextChanged`,
         `OnTextBoxResize`, `OnChanged`), `ChangingText` and a settable `UserEdit` (bits of the existing options byte),

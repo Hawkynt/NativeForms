@@ -324,6 +324,23 @@ public enum ButtonBorderStyle {
   Outset = 5,
 }
 
+/// <summary>WinForms' <c>System.Windows.Forms.Border3DSide</c>: the sides <c>ControlPaint.DrawBorder3D</c> draws, with Win32's <c>BF_</c> values.</summary>
+[Flags]
+public enum Border3DSide {
+  /// <summary>The left side.</summary>
+  Left = 0x1,
+  /// <summary>The top side.</summary>
+  Top = 0x2,
+  /// <summary>The right side.</summary>
+  Right = 0x4,
+  /// <summary>The bottom side.</summary>
+  Bottom = 0x8,
+  /// <summary>The inside, filled in the control colour.</summary>
+  Middle = 0x800,
+  /// <summary>Every side and the inside.</summary>
+  All = Left | Top | Right | Bottom | Middle,
+}
+
 /// <summary>GDI+'s <c>System.Drawing.GraphicsUnit</c>. Kept for imported code; NativeForms draws in pixels.</summary>
 public enum GraphicsUnit {
   /// <summary>World units.</summary>
