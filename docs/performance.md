@@ -112,20 +112,19 @@ memory on shared runners, so `startup_ms` gets a wider tolerance than the two me
 limit for `startup_ms` also follows the machine: before every run the harness times fixed managed work
 without the toolkit (the probe's `reference` scenario) and compares its median with the profile's
 `reference/<build>` budget. A runner that needs 40 % longer for that work gets a limit 40 % higher, at
-most twice as high; a faster one keeps the limit. A
-metric with a budget that a run did not report fails. A metric reported without a budget is
+most twice as high; a faster one keeps the limit. A metric with a budget that a run did not report fails. A metric reported without a budget is
 printed and not checked.
 
 The budgets are the figures of the GitHub-hosted runners, with headroom: about 15 % over the
 measured median for `startup_ms` on Linux (20 % on Windows, 30 % on macOS, whose runners vary
-more) and 10 % for memory. A busy or slower machine exceeds the timings, so read a local run's
+more) and 10 % for memory. The `reference` budgets are the plain medians, so a slow runner shows at once. A busy or slower machine exceeds the timings, so read a local run's
 numbers rather than its verdicts, or pass a budget file of its own. When an improvement lands,
 lower the budget to the new figure in the same change, so the next regression is measured from
 there.
 
-For scale, the Linux runner measured the NativeAOT demo at about 170 ms from process start to first
-paint, with a 105 MB working set and a 7.5 MB managed heap. The 1 000-control fixture took about
-280 ms, 110 MB and 1.4 MB.
+For scale, the Linux runner measured the NativeAOT demo at about 215 ms from process start to first
+paint, with a 109 MB working set and a 3.1 MB managed heap. The 1 000-control fixture took about
+330 ms, 113 MB and 1.2 MB.
 
 ### Limits on Linux
 

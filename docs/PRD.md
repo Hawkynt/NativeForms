@@ -203,8 +203,9 @@ Targets (measured by the `NativeForms.Benchmarks` project; treat as CI-guarded g
       1 000 controls) as fresh processes, in JIT and NativeAOT builds, and reads cold start to first paint
       (observed by the first `OnPaint` of an owner-drawn strip docked to the top edge), working set and managed heap after it. The
       medians are held against per-profile JSON budgets (`desktop`, `low` = 1 core / 512 MiB, `tiny` =
-      1 core / 256 MiB, per operating system) with a tolerance per metric. A regression exits 1 and names
-      the metric. A budgeted metric that was not reported fails too, and a crashed or silent run exits 2.
+      1 core / 256 MiB, per operating system) with a tolerance per metric; the heap is read after
+      a collection, and a slow runner widens the timing limit by what fixed reference work takes on it (#705). A
+      regression exits 1 and names the metric. A budgeted metric that was not reported fails too, and a crashed or silent run exits 2.
       Budget file, verdicts, report parsing and command line are unit-tested (`StartupBudgetTests`), and
       the fixtures are pinned to the designer's output (`StartupFixtureTests`).
 - [x] Constrained runs on Linux: each process of a profile with limits runs in a transient systemd scope

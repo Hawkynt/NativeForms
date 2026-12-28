@@ -120,10 +120,12 @@ public sealed class StartupBudgetTests {
     // profiles on Linux, the only system with cgroups.
     foreach (var (profile, systems) in new[] { ("desktop", new[] { "linux", "windows", "macos" }), ("low", new[] { "linux" }), ("tiny", new[] { "linux" }) })
       foreach (var os in systems)
-        foreach (var scenario in StartupHarness.Scenarios)
-          foreach (var build in new[] { "jit", "aot" })
+        foreach (var build in new[] { "jit", "aot" }) {
+          Assert.That(budgets.Profiles[profile].For(os, $"{StartupBudgets.Reference}/{build}").Keys, Is.EqualTo(new[] { "startup_ms" }), $"{profile}/{os} reference/{build}");
+          foreach (var scenario in StartupHarness.Scenarios)
             Assert.That(budgets.Profiles[profile].For(os, $"{scenario}/{build}").Keys, Is.EquivalentTo(StartupBudgets.Metrics),
                 $"{profile}/{os} {scenario}/{build}");
+        }
   }
 
   [Test]
