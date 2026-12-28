@@ -74,6 +74,9 @@ public partial class Chart {
       PaintGrid(g, theme, context, area.YAxis);
       if (area.Y2Axis.Layout.Shown && !area.YAxis.MajorGrid.Enabled)
         PaintGrid(g, theme, context, area.Y2Axis);
+      this.PaintStrips(g, theme, context, area.XAxis);
+      this.PaintStrips(g, theme, context, area.YAxis);
+      this.PaintStrips(g, theme, context, area.Y2Axis);
     }
 
     // Markers on the edge of the plot stay whole; data beyond a fixed axis range is cut off.
@@ -100,6 +103,82 @@ public partial class Chart {
       g.DrawLine(theme.DisabledText, _pointer.X, plot.Top, _pointer.X, plot.Bottom, 1, DashStyle.Dash);
       g.DrawLine(theme.DisabledText, plot.Left, _pointer.Y, plot.Right, _pointer.Y, 1, DashStyle.Dash);
     }
+  }
+
+  private void PaintStrips(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis) {
+    if (axis.Strips is not { Count: > 0 } strips || axis.AxisType == ChartAxisType.Secondary && !axis.Layout.Shown)
+      return;
+
+    var (min, max) = axis.IsXAxis ? (context.XMin, context.XMax) : axis.AxisType == ChartAxisType.Secondary ? (context.Y2Min, context.Y2Max) : (context.YMin, context.YMax);
+    g.PushClip(context.PlotArea);
+    foreach (var strip in strips.Items) {
+      var start = strip.IntervalOffset;
+      if (strip.Interval > 0)
+        start += Math.Floor((min - strip.StripWidth - start) / strip.Interval) * strip.Interval;
+      for (var drawn = 0; drawn < 1000 && start <= max + 1; ++drawn, start += strip.Interval) {
+        if (start + strip.StripWidth >= min)
+          this.PaintStrip(g, theme, context, axis, strip, start);
+        if (strip.Interval <= 0)
+          break;
+      }
+    }
+
+    g.PopClip();
+  }
+
+  private void PaintStrip(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis, ChartStripLine strip, double start) {
+    var plot = context.PlotArea;
+    var upright = axis.IsXAxis != context.IsHorizontal;
+    int from = Pixel(start), to = strip.StripWidth > 0 ? Pixel(start + strip.StripWidth) : from;
+    if (from > to)
+      (from, to) = (to, from);
+
+    // Far ends of a band outside the axis range stay near the plot.
+    from = Math.Max(from, (upright ? plot.Left : plot.Top) - 100);
+    to = Math.Min(to, (upright ? plot.Right : plot.Bottom) + 100);
+    if (to < from)
+      return;
+
+    var band = upright ? new Rectangle(from, plot.Top, to - from, plot.Height) : new Rectangle(plot.Left, from, plot.Width, to - from);
+    if (strip.StripWidth > 0)
+      g.FillRectangle(strip.BackColor.IsEmpty ? ShapeRenderer.SurfaceOf(context) : strip.BackColor, band);
+    if (strip.BorderWidth > 0 && (strip.StripWidth <= 0 || !strip.BorderColor.IsEmpty)) {
+      var color = strip.BorderColor.IsEmpty ? theme.ControlText : strip.BorderColor;
+      var width = this.Scale(strip.BorderWidth);
+      var dash = ToDash(strip.BorderDashStyle);
+      DrawGridLine(g, color, width, dash, plot, upright, from);
+      if (to > from)
+        DrawGridLine(g, color, width, dash, plot, upright, to);
+    }
+
+    if (strip.Text.Length == 0)
+      return;
+
+    var gap = this.Scale(4);
+    var alignment = strip.TextAlignment;
+    if (strip.StripWidth <= 0 && upright) {
+      // On the side of the line with more room.
+      var right = from < plot.X + plot.Width / 2;
+      band = right ? new(from + gap, plot.Top + gap, plot.Right - from - gap, plot.Height) : new(plot.Left, plot.Top + gap, from - gap - plot.Left, plot.Height);
+      alignment = right ? ContentAlignment.TopLeft : ContentAlignment.TopRight;
+    } else if (strip.StripWidth <= 0) {
+      var over = from > plot.Y + plot.Height / 4;
+      band = over ? new(plot.Left + gap, plot.Top, plot.Width - gap * 2, from - 1 - plot.Top) : new(plot.Left + gap, from + 2, plot.Width - gap * 2, plot.Bottom - from - 2);
+      alignment = ((int)strip.TextAlignment % 3, over) switch {
+        (0, true) => ContentAlignment.BottomLeft,
+        (1, true) => ContentAlignment.BottomCenter,
+        (_, true) => ContentAlignment.BottomRight,
+        (0, _) => ContentAlignment.TopLeft,
+        (1, _) => ContentAlignment.TopCenter,
+        _ => ContentAlignment.TopRight,
+      };
+    } else
+      band = Rectangle.Intersect(Rectangle.Inflate(band, -gap, -1), plot);
+
+    if (band.Width > 0 && band.Height > 0)
+      g.DrawText(strip.Text, strip.Font ?? this.Font, strip.ForeColor.IsEmpty ? theme.ControlText : strip.ForeColor, band, alignment, TextTrimming.Ellipsis);
+
+    int Pixel(double value) => axis.IsXAxis ? context.XToPixel(context.IsCategorical ? context.SlotOfValue(value) : value) : context.YToPixel(value, axis.AxisType);
   }
 
   private void PaintGrid(IGraphics g, ITheme theme, ChartRenderContext context, ChartAxis axis) {
