@@ -5094,6 +5094,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `Declare`'s `ByRef String`, structures with references) and settings it has no counterpart for
       (`CallingConvention`, …) keep a `static extern` `[DllImport]`, reported (`VbDeclareTests`,
       `VisualBasicImportTests`; corpus `passbycode-vb`).
+- [x] Visual Basic `If` statements on one line read as `vbc` reads them (#1029): a colon after `Then` starts a block that
+      ends with `End If`, `For`, `While`, `Do`, `Using`, `With`, `SyncLock` and `Select Case` blocks stand inside a
+      single-line `If`, `Else x = 1` starts the last branch of a block `If`, and `Else :` leaves the branch of a
+      single-line one empty (`VbIfLineTests`).
 - [x] Visual Basic report locations (#620): an entry of a converted `.vb` file names its `.vb` line and the
       line of the converted `.cs` file (`convertedTo`). The report window opens that line, because the `.vb`
       file is gone. An entry of a converted `.cs` file names the `.vb` line it came from (`convertedFrom`).

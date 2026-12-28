@@ -62,6 +62,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `ReDim`, `ReDim Preserve` | new array, `Array.Resize`; a multi-dimensional `ReDim Preserve` calls `Utils.CopyArray` as the Visual Basic compiler does (only the last dimension may change) |
 | `For … Step`, `For Each`, `Do While/Until … Loop`, `Do … Loop While/Until`, `While` | `for` (bounds and step evaluated once), `foreach`, `while`, `do … while` |
 | `Exit For/Do/While/Select`, `Continue For/Do/While` | `break`, `continue`, or `goto` to a label for an outer loop |
+| `If c Then : a : Else : b : End If`, `If c Then SyncLock x : … : End SyncLock` | the block `if` the colons make, and blocks inside a single-line `If` |
 | `Select Case` with constants, ranges `1 To 5`, `Is > 100` | `switch` with patterns; otherwise an `if` chain |
 | `With` | the target named once (a local `withObject` for an expression) |
 | `Using`, `SyncLock`, `Try … Catch … When … Finally` | `using`, `lock`, `try … catch … when … finally` |
