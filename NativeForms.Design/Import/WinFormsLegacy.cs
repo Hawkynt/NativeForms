@@ -102,7 +102,7 @@ internal static partial class WinFormsLegacy {
       .Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: token)).ToList();
     // What the files leave unsaid is written out first; the classes are then read from that, with what they report.
     var classes = new Project(trees, new());
-    trees = trees.ConvertAll(t => new Speller(classes, t).Visit(t.GetRoot(token)) is { } root && root != t.GetRoot(token)
+    trees = trees.ConvertAll(t => new Speller(classes, t, report).Visit(t.GetRoot(token)) is { } root && root != t.GetRoot(token)
       ? CSharpSyntaxTree.ParseText(root.ToFullString(), path: t.FilePath, cancellationToken: token) : t);
     var project = new Project(trees, report);
     foreach (var tree in trees) {
@@ -180,6 +180,12 @@ internal static partial class WinFormsLegacy {
           }
         }
       }
+
+      // A grid of a class deriving from DataGrid is set up as a DataGrid is.
+      foreach (var model in this.Classes.Values)
+        foreach (var (field, (type, usesForms)) in model.DeclaredTypes)
+          if (!model.Fields.ContainsKey(field) && this.KindOrStrip(type, usesForms) == Kind.DataGrid)
+            model.Fields[field] = Kind.DataGrid;
 
       foreach (var model in this.Classes.Values.Where(m => m.Initialize is not null && m.Fields.Count > 0))
         model.Analyze(this);

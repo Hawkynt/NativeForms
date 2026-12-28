@@ -2301,7 +2301,11 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   `Separator` becomes a `ToolStripSeparator`, and a button with the style `DropDownButton` a `ToolStripDropDownButton`.
   A member the successor has nothing for is left out and reported. A class that derives from a removed menu, tool bar or
   status bar, itself or through a class of the project, has the members it inherits translated with and without `this.`,
-  unless it declares one of that name.
+  unless it declares one of that name. A target-typed `new() { … }` converts as `new MenuItem { … }` does wherever the
+  project's declarations tell its type: an assignment, an argument, an element of an array, a list or a dictionary, a result
+  (#1124). In a lambda, or as an argument of a method the project does not declare, the report asks for the type.
+- **`PanelClick` in code** (#1124): `bar.PanelClick += …` becomes `ItemClicked`, with `e.StatusBarPanel` as `e.ClickedItem`. The strip
+  raises it for a click of the left button; a handler that reads `e.X` or `e.Y` is reported.
 - **`DataGrid`** becomes a `DataGridView`. The table style named by `DataMember` (or the first one) is
   folded into the grid, and its column styles become text and check columns. Each column reads its
   `MappingName` from each `DataRow` or `DataRowView`, with `NullText`, `Format` and `TrueValue`/`FalseValue`.
@@ -2321,6 +2325,12 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   `HeaderTextChanged` run from the grid's `ColumnWidthChanged`, `ColumnStateChanged`, `ColumnAlignmentChanged` and
   `ColumnHeaderTextChanged` for that column, and `GridColumnStyles.CollectionChanged` is that of the grid's `Columns`. Navigation to related rows and parent
   rows are dropped: `DataGridView` shows one table, so nothing would raise their events.
+  Code that works on a `DataGrid` directly, as a class deriving from it does, has its members converted the same way (#1124):
+  `this[row, column]`, `CurrentRowIndex`, `Select(row)`, the colours, and overrides of `OnRowHeaderClick` and `OnScroll`. A
+  `DataGridTableStyle` a method creates in a local variable and adds to the grid is the grid itself, and a column's
+  `MappingName` comes from the compatibility package. What only `InitializeComponent` can restructure (`CaptionText`,
+  `AllowSorting`, `PreferredColumnWidth`) and what `DataGridView` does not have (`ListManager`, `VertScrollBar`, `OnNavigate`,
+  `ColumnStartedEditing`) stays under `#if WINFORMS_ORIGINAL`, and the report says what to use.
 Code-behind that calls the WinForms runtime API converts unguarded: `Application` (`DoEvents`,
 `StartupPath`, `ProductName`, `OpenForms`, `ThreadException`, `Idle`, `ApplicationExit`), `MessageBox.Show`
 with every overload including default button and options, `Invoke`/`BeginInvoke`/`EndInvoke`, the

@@ -25,6 +25,8 @@ internal static partial class WinFormsLegacy {
   /// that leaves the call to the base when the original would not have run.
   /// </summary>
   private static readonly Dictionary<(Kind Kind, string Member), (string Name, string? Parameter, string? Guard)> Overrides = new() {
+    [(Kind.DataGrid, "OnRowHeaderClick")] = ("OnRowHeaderMouseClick", Forms + "DataGridViewCellMouseEventArgs", null),
+    [(Kind.DataGrid, "OnScroll")] = ("OnScroll", Forms + "ScrollEventArgs", null),
     [(Kind.MenuItem, "OnPopup")] = ("OnDropDownOpening", null, null),
     [(Kind.MenuItem, "OnInitMenuPopup")] = ("OnDropDownOpening", null, null),
     [(Kind.MenuItem, "OnSelect")] = ("OnHighlighted", null, null),
@@ -96,6 +98,8 @@ internal static partial class WinFormsLegacy {
         this.Record(node, node.Identifier.ValueText, "The handler is split into one Click handler per button.");
         return null;
       }
+      if (this.LostOverride(node) is { } lost)
+        return lost;
       if (node.Modifiers.Any(SyntaxKind.OverrideKeyword) && node.ParameterList.Parameters is [var parameter]
           && project.BaseKind(_class) is not Kind.None and var kind && Overrides.TryGetValue((kind, node.Identifier.ValueText), out var target))
         return this.Override(node, parameter, target);
@@ -245,11 +249,20 @@ internal static partial class WinFormsLegacy {
       var designer = _class?.Initialize is { } initialize && initialize.Body == node;
       var outerDesigner = _designer;
       _designer = designer;
+      var outerStyles = _styles;
+      if (!designer)
+        _styles = this.StylesOf(node);
       List<StatementSyntax> statements = [];
-      foreach (var statement in node.Statements) {
-        _line = statement.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+      foreach (var statement in node.Statements.SelectMany(s => this.StyleDeclaration(s) ?? [s])) {
+        if (statement.SyntaxTree == tree)
+          _line = statement.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
         IEnumerable<StatementSyntax> expanded = [statement];
-        if (((designer ? this.Designer(statement) : null) ?? this.Code(Expression(statement), statement)) is { } structural)
+        var designed = designer ? this.Designer(statement) : null;
+        if (designed is null && this.Lose(statement) is { } lost) {
+          statements.AddRange(lost);
+          continue;
+        }
+        if ((designed ?? this.Code(Expression(statement), statement)) is { } structural)
           expanded = structural.Select(s => ParseStatement(s)).ToList();
         foreach (var part in expanded) {
           // What the status bar's InitializeComponent rules wrote sets the label's own members.
@@ -265,6 +278,7 @@ internal static partial class WinFormsLegacy {
         }
       }
       _designer = outerDesigner;
+      _styles = outerStyles;
       return node.WithStatements(List(statements)).WithOpenBraceToken(this.VisitToken(node.OpenBraceToken)).WithCloseBraceToken(this.VisitToken(node.CloseBraceToken));
     }
 
@@ -406,7 +420,9 @@ internal static partial class WinFormsLegacy {
         }
         case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee, ArgumentList.Arguments: var arguments }
             when this.OwnerKind(callee) is not (Kind.None or Kind.Form) and var kind
-              && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Translation.Call: { } call } map: {
+              && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Translation.Call: { } call } map
+              // Select() of the control takes no row.
+              && !call.Contains("{" + arguments.Count.ToString(CultureInfo.InvariantCulture) + "}", StringComparison.Ordinal): {
           var filled = call.Replace("{target}", this.Visit(callee.Expression)!.ToString(), StringComparison.Ordinal);
           for (var i = 0; i < arguments.Count; ++i)
             filled = filled.Replace("{" + i.ToString(CultureInfo.InvariantCulture) + "}", this.Visit(arguments[i].Expression)!.ToString(), StringComparison.Ordinal);
@@ -417,7 +433,7 @@ internal static partial class WinFormsLegacy {
         // (DataGrid.Expand, NavigateTo, …) stays under #if WINFORMS_ORIGINAL instead.
         case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee }
             when callee.Name.Identifier.ValueText is "BeginInit" or "EndInit"
-              && this.OwnerKind(callee) is not (Kind.None or Kind.Form) and var kind
+              && this.InitializedKind(callee) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Kind: WinFormsMemberKind.Drop } map:
           this.Record(statement, $"{Source(kind)}.{map.Source}", "Left out: " + map.Note);
           return [];
@@ -427,10 +443,11 @@ internal static partial class WinFormsLegacy {
           var receiver = this.Visit(left.Expression)!.ToString();
           var handler = (ExpressionSyntax)this.Visit(right is ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var method] } ? method.Expression : right)!;
           var adding = subscription.IsKind(SyntaxKind.AddAssignmentExpression);
-          var condition = EventConditions.GetValueOrDefault((kind, map.Source));
+          // The label that shows the Text of a bar without panels is no panel.
+          var condition = map.Source == "PanelClick" && this.TextLabelOf(left) is { } text ? $"__e.ClickedItem != this.{text}" : EventConditions.GetValueOrDefault((kind, map.Source));
           if (map.Translation.Args is null && condition is null) {
             this.Record(statement, $"{Source(kind)}.{map.Source}", $"The handler is subscribed to {target}. {map.Note}".TrimEnd());
-            return Statements($"{receiver}.{target} {(adding ? "+=" : "-=")} {handler};");
+            return [ParseStatement($"{receiver}.{target} {(adding ? "+=" : "-=")} {handler};").WithLeadingTrivia(statement.GetLeadingTrivia())];
           }
           if (!adding || handler is AnonymousFunctionExpressionSyntax) {
             this.Record(statement, $"{Source(kind)}.{map.Source}", $"Not translated: the handler goes to {target} through an adapter, which {(adding ? "needs a named method" : "cannot be unsubscribed")}. {map.Note}".TrimEnd(), MigrationOutcome.NeedsAttention);
@@ -515,6 +532,9 @@ internal static partial class WinFormsLegacy {
         return ParseExpression($"this.{redirect.Field}.{redirect.Member}").WithTriviaFrom(node);
       }
 
+      if (kind == Kind.DataGrid && GridLosses.TryGetValue(name, out var lost))
+        this.Record(node, "DataGrid." + name, lost, MigrationOutcome.NeedsAttention);
+
       var receiver = (ExpressionSyntax)this.Visit(node.Expression)!;
       // What the rules and the compatibility package write takes the object as an argument, which base cannot be.
       if (receiver is BaseExpressionSyntax && (Mapping.FindProperty(Source(kind), name) ?? Mapping.FindMethod(Source(kind), name)) is { Kind: WinFormsMemberKind.Translate or WinFormsMemberKind.Compat })
@@ -594,6 +614,15 @@ internal static partial class WinFormsLegacy {
         case (Kind.PanelArgs, "StatusBarPanel"):
           this.Record(node, name, "The clicked item is e.ClickedItem.");
           return ParseExpression($"{receiver}.ClickedItem");
+        case (Kind.PanelArgs, "Button"):
+          this.Record(node, "StatusBarPanelClickEventArgs.Button", "The strip raises ItemClicked for the left button.");
+          return ParseExpression("global::Hawkynt.NativeForms.MouseButtons.Left");
+        case (Kind.PanelArgs, "Clicks"):
+          this.Record(node, "StatusBarPanelClickEventArgs.Clicks", "The strip raises ItemClicked for one click.");
+          return LiteralExpression(SyntaxKind.NumericLiteralExpression, Literal(1));
+        case (Kind.PanelArgs, "X" or "Y" or "Location" or "Delta"):
+          this.Record(node, "StatusBarPanelClickEventArgs." + name, "ItemClicked passes no position; use the bar's MouseUp, or e.ClickedItem.Bounds.", MigrationOutcome.NeedsAttention);
+          return null;
         default:
           return null;
       }
@@ -614,7 +643,7 @@ internal static partial class WinFormsLegacy {
           return project.KindOrStrip(type, _usesForms);
         case ObjectCreationExpressionSyntax creation:
           return project.KindOrStrip(creation.Type, _usesForms);
-        case ThisExpressionSyntax or BaseExpressionSyntax when project.BaseKind(_class) is var own && IsStrip(own):
+        case ThisExpressionSyntax or BaseExpressionSyntax when project.BaseKind(_class) is var own && IsInheritable(own):
           return own;
         case ThisExpressionSyntax when _class?.IsForm == true:
           return Kind.Form;
@@ -641,11 +670,13 @@ internal static partial class WinFormsLegacy {
           return Kind.MainMenu;
         case MemberAccessExpressionSyntax or IdentifierNameSyntax when _class?.FieldOf(expression) is { } field && !this.Shadowed(expression):
           return this.HeldKind(_class, field);
+        case IdentifierNameSyntax identifier when _styles.ContainsKey(identifier.Identifier.ValueText):
+          return Kind.TableStyle;
         case IdentifierNameSyntax identifier:
           return this.LocalType(identifier) switch {
             ({ } type, _) => project.KindOrStrip(type, _usesForms),
             (_, { } value) => this.KindOf(value),
-            _ => Kind.None,
+            _ => this.HandlerArgument(identifier),
           };
         case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "HitTest" } hit } when this.KindOf(hit.Expression) == Kind.DataGrid:
           return Kind.HitTestInfo;
@@ -654,7 +685,26 @@ internal static partial class WinFormsLegacy {
       }
     }
 
+    /// <summary>The arguments the second parameter of a lambda without types stands for, from the event it handles: <c>bar.PanelClick += (s, e) => …</c>.</summary>
+    private Kind HandlerArgument(IdentifierNameSyntax identifier) {
+      if (identifier.Ancestors().OfType<ParenthesizedLambdaExpressionSyntax>().FirstOrDefault(l => l.ParameterList.Parameters.Any(p => p.Identifier.ValueText == identifier.Identifier.ValueText)) is not { ParameterList.Parameters: [_, { Type: null } args] } lambda
+          || args.Identifier.ValueText != identifier.Identifier.ValueText)
+        return Kind.None;
+      SyntaxNode handler = lambda;
+      if (lambda.Parent is ArgumentSyntax { Parent.Parent: BaseObjectCreationExpressionSyntax created })
+        handler = created;
+      return handler.Parent is AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression, Left: MemberAccessExpressionSyntax raised } ? (this.OwnerKind(raised), raised.Name.Identifier.ValueText) switch {
+        (Kind.StatusBar, "PanelClick") => Kind.PanelArgs,
+        (Kind.StatusBar, "DrawItem") => Kind.PanelDrawArgs,
+        _ => Kind.None,
+      } : Kind.None;
+    }
+
     private bool Shadowed(ExpressionSyntax expression) => expression is IdentifierNameSyntax identifier && IsLocal(identifier);
+
+    /// <summary>The removed control a <c>BeginInit</c> or <c>EndInit</c> is for, also through the interface: <c>((ISupportInitialize)(this.grid)).BeginInit()</c>.</summary>
+    private Kind InitializedKind(MemberAccessExpressionSyntax call)
+      => call.Expression is ParenthesizedExpressionSyntax { Expression: CastExpressionSyntax cast } && Simple(cast.Type.ToString()) == "ISupportInitialize" ? this.KindOf(cast.Expression) : this.OwnerKind(call);
 
     /// <summary>The declared type of a local or parameter, or the value a <c>var</c> starts with.</summary>
     private (TypeSyntax? Type, ExpressionSyntax? Value) LocalType(IdentifierNameSyntax identifier) {
@@ -666,6 +716,8 @@ internal static partial class WinFormsLegacy {
           case LocalFunctionStatementSyntax function when function.ParameterList.Parameters.FirstOrDefault(p => p.Identifier.ValueText == name) is { } parameter:
             return (parameter.Type, null);
           case ParenthesizedLambdaExpressionSyntax lambda when lambda.ParameterList.Parameters.FirstOrDefault(p => p.Identifier.ValueText == name) is { } parameter:
+            return (parameter.Type, null);
+          case AnonymousMethodExpressionSyntax { ParameterList: { } list } when list.Parameters.FirstOrDefault(p => p.Identifier.ValueText == name) is { } parameter:
             return (parameter.Type, null);
           case ForEachStatementSyntax loop when loop.Identifier.ValueText == name:
             return (loop.Type, null);

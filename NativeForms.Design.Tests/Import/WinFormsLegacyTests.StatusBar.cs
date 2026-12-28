@@ -157,4 +157,87 @@ internal sealed partial class WinFormsLegacyTests {
       typeof(StatusStrip).GetMethod(hook, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(bar, [new MouseEventArgs(MouseButtons.Left, 50, 10, 0)]);
     Assert.That(bar.GetType().GetField("Clicked")!.GetValue(bar), Is.EqualTo("One;"));
   }
+
+  /// <summary>#1124: PanelClick subscribed in plain code.</summary>
+  [Test]
+  public void Given_CodeSubscribingToPanelClick_Then_ItsHandlersRunForAClickOnAPanel() {
+    var result = ConvertCode("""
+      using System.Windows.Forms;
+      namespace Store;
+      public class Shop : Form {
+        public StatusBar Bar = new StatusBar();
+        public string Log = "";
+        public Shop() {
+          Bar.ShowPanels = true;
+          var panel = new StatusBarPanel { Text = "One", AutoSize = StatusBarPanelAutoSize.Spring };
+          Bar.Panels.Add(panel);
+          Bar.PanelClick += new StatusBarPanelClickEventHandler(this.Clicked);
+          Bar.PanelClick += Again;
+          Bar.PanelClick -= Again;
+          Bar.PanelClick += (sender, e) => Log += "lambda " + e.StatusBarPanel.Text + ";";
+          Bar.PanelClick += delegate(object sender, StatusBarPanelClickEventArgs e) { var text = e.StatusBarPanel.Text; Log += "delegate " + text + ";"; };
+          this.Controls.Add(Bar);
+        }
+        private void Clicked(object sender, StatusBarPanelClickEventArgs e) {
+          if (e.Button == MouseButtons.Left && e.Clicks == 1)
+            Log += ((StatusBar)sender).Panels.IndexOf(e.StatusBarPanel) + ";";
+        }
+        private void Again(object sender, StatusBarPanelClickEventArgs e) { Log += "again;"; }
+        private void Where(object sender, StatusBarPanelClickEventArgs e) {
+          Log += e.X;
+        }
+      }
+      """);
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Shop.cs"], Does.Contain("Bar.ItemClicked -= Again;").And.Not.Contain("PanelClick"));
+      Assert.That(result.Report.Items.Single(i => i.Item == "StatusBarPanelClickEventArgs.X"), Has.Property("Outcome").EqualTo(MigrationOutcome.NeedsAttention).And.Property("Detail").Contains("no position"));
+    });
+
+    var shop = Run(result.Files);
+    var bar = (StatusStrip)shop.GetType().GetField("Bar")!.GetValue(shop)!;
+    bar.Bounds = new(0, 0, 300, 24);
+    foreach (var hook in new[] { "OnMouseDown", "OnMouseUp" })
+      typeof(StatusStrip).GetMethod(hook, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(bar, [new MouseEventArgs(MouseButtons.Left, 50, 10, 0)]);
+    Assert.That(shop.GetType().GetField("Log")!.GetValue(shop), Is.EqualTo("0;lambda One;delegate One;"));
+  }
+
+  /// <summary>#1124: a bar of InitializeComponent without panels shows its Text on a label, which is no panel.</summary>
+  [Test]
+  public void Given_CodeSubscribingToPanelClickOfADesignedBar_Then_TheLabelOfItsTextRaisesNothing() {
+    var result = Convert("""
+      namespace Store;
+      partial class Shop {
+        private void InitializeComponent() {
+          this.bar = new System.Windows.Forms.StatusBar();
+          this.bar.Text = "Ready";
+          this.Controls.Add(this.bar);
+        }
+        private System.Windows.Forms.StatusBar bar;
+      }
+      """, """
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Shop : Form {
+        public string Log = "";
+        public Shop() {
+          InitializeComponent();
+          this.bar.PanelClick += this.Clicked;
+        }
+        private void Clicked(object sender, StatusBarPanelClickEventArgs e) => Log += e.StatusBarPanel.Text + ";";
+      }
+      """);
+
+    var shop = Run(result.Files);
+    var bar = Field<StatusStrip>(shop, "bar");
+    bar.Bounds = new(0, 0, 300, 24);
+    void Click() {
+      foreach (var hook in new[] { "OnMouseDown", "OnMouseUp" })
+        typeof(StatusStrip).GetMethod(hook, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(bar, [new MouseEventArgs(MouseButtons.Left, 50, 10, 0)]);
+    }
+    Click();
+    Assert.That(shop.GetType().GetField("Log")!.GetValue(shop), Is.EqualTo(""));
+    bar.Items.Insert(0, new ToolStripStatusLabel("One") { AutoSize = false, Width = 100 });
+    Click();
+    Assert.That(shop.GetType().GetField("Log")!.GetValue(shop), Is.EqualTo("One;"));
+  }
 }
