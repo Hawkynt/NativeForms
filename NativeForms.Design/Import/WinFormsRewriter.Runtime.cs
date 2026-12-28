@@ -130,9 +130,7 @@ internal sealed partial class WinFormsRewriter {
   /// for any other creation, and outside drawing code, where <c>e.Graphics</c> already is the surface.
   /// </summary>
   private ObjectCreationExpressionSyntax? SurfaceArguments(ObjectCreationExpressionSyntax node, ObjectCreationExpressionSyntax result, string? source) {
-    if (!_drawing || source is null || !(source is Forms + ".DrawItemEventArgs" or Forms + ".StatusBarDrawItemEventArgs" or Forms + ".MeasureItemEventArgs" or Forms + ".DrawListViewItemEventArgs"
-          or Forms + ".DrawListViewSubItemEventArgs" or Forms + ".DrawListViewColumnHeaderEventArgs" or Forms + ".DrawTreeNodeEventArgs"
-          || IsStripRenderArguments(source))
+    if (!_drawing || source is null || !TakesSurface(source)
         || node.ArgumentList is not { } original || result.ArgumentList is not { } visited || original.Arguments.Count != visited.Arguments.Count)
       return null;
 
@@ -146,6 +144,12 @@ internal sealed partial class WinFormsRewriter {
     }
     return result.WithArgumentList(visited.WithArguments(arguments));
   }
+
+  /// <summary>Whether <paramref name="source"/> is one of the arguments that carry a surface to paint on.</summary>
+  private static bool TakesSurface(string source)
+    => source is Forms + ".DrawItemEventArgs" or Forms + ".StatusBarDrawItemEventArgs" or Forms + ".MeasureItemEventArgs" or Forms + ".DrawListViewItemEventArgs"
+         or Forms + ".DrawListViewSubItemEventArgs" or Forms + ".DrawListViewColumnHeaderEventArgs" or Forms + ".DrawTreeNodeEventArgs"
+       || IsStripRenderArguments(source);
 
   /// <summary>Whether <paramref name="type"/> is one of the arguments a strip renderer paints from (<c>ToolStripItemTextRenderEventArgs</c>, …).</summary>
   private static bool IsStripRenderArguments(string type)

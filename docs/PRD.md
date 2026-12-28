@@ -5282,6 +5282,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [x] A suite imported as source (#1018): a project that declares types a mapping file lists keeps them, and so do
       the projects that reference it, directly or not; one report entry per suite and project says so. The
       mapping applies only to what comes from the package, in the same solution too (`SuiteSourceImportTests`).
+- [x] Custom controls and strips as suites hand them around (#1030, `SuiteMembersImportTests`): declarations of
+      `ToolStrip` that take a menu, a drop-down or a status bar become `IToolStrip` or `ToolStripBase` by the flow of the
+      whole project; component containers of hand-written code, fonts that are `null` or in a `using`, drop-downs as
+      `Parent`, drag data and enum-typed grid columns are translated; a designed component keeps its `Dispose`;
+      `UITypeEditor` classes and controls hosted in a drop-down are reported with the reason. DockPanelSuite's solution
+      builds after the import.
+  - [ ] Controls hosted in a drop-down (a `ToolStripControlHost` in a `ToolStripDropDown`)
 - [x] A resource class the build generates (`Strings` from `Strings.resx`) keeps its binding where a using
       imports it next to the toolkit's type of that name: it is written fully qualified, as a declared type is
       (#666, `ProjectImportTests`).
