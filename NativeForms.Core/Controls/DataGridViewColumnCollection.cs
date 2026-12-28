@@ -1,4 +1,5 @@
 using System.Collections;
+using System.ComponentModel;
 
 namespace Hawkynt.NativeForms;
 
@@ -15,6 +16,16 @@ public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IR
 
   /// <summary>The grid the columns belong to.</summary>
   internal DataGridView Grid { get; }
+
+  /// <summary>
+  /// Raised after the columns changed, as in Windows Forms: <see cref="CollectionChangeAction.Add"/> or
+  /// <see cref="CollectionChangeAction.Remove"/> with the column, or one <see cref="CollectionChangeAction.Refresh"/>
+  /// without one for <see cref="AddRange"/>, <see cref="Clear"/> and a column replaced at its index.
+  /// </summary>
+  public event CollectionChangeEventHandler? CollectionChanged {
+    add => this.Grid.ColumnsChanged += value;
+    remove => this.Grid.ColumnsChanged -= value;
+  }
 
   /// <summary>The number of columns.</summary>
   public int Count { get; private set; }
@@ -120,6 +131,7 @@ public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IR
       this.Release(_items[index]);
       _items[index] = value;
       value.Owner = this;
+      this.Grid.OnColumnsChanged(CollectionChangeAction.Refresh, null);
     }
   }
 
@@ -149,12 +161,21 @@ public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IR
   /// <summary>Adds the columns at the end, in order.</summary>
   public void AddRange(params DataGridViewColumn[] dataGridViewColumns) {
     ArgumentNullException.ThrowIfNull(dataGridViewColumns);
+    if (dataGridViewColumns.Length == 0)
+      return;
+
     foreach (var column in dataGridViewColumns)
-      this.Add(column);
+      this.InsertCore(this.Count, column);
+    this.Grid.OnColumnsChanged(CollectionChangeAction.Refresh, null);
   }
 
   /// <summary>Inserts <paramref name="dataGridViewColumn"/> at <paramref name="columnIndex"/>.</summary>
   public void Insert(int columnIndex, DataGridViewColumn dataGridViewColumn) {
+    this.InsertCore(columnIndex, dataGridViewColumn);
+    this.Grid.OnColumnsChanged(CollectionChangeAction.Add, dataGridViewColumn);
+  }
+
+  private void InsertCore(int columnIndex, DataGridViewColumn dataGridViewColumn) {
     ArgumentNullException.ThrowIfNull(dataGridViewColumn);
     if ((uint)columnIndex > (uint)this.Count)
       throw new ArgumentOutOfRangeException(nameof(columnIndex));
@@ -171,7 +192,9 @@ public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IR
   }
 
   /// <summary>Removes the column at <paramref name="index"/>.</summary>
-  public void RemoveAt(int index) {
+  public void RemoveAt(int index) => this.Grid.OnColumnsChanged(CollectionChangeAction.Remove, this.RemoveCore(index));
+
+  private DataGridViewColumn RemoveCore(int index) {
     if ((uint)index >= (uint)this.Count)
       throw new ArgumentOutOfRangeException(nameof(index));
 
@@ -182,6 +205,7 @@ public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IR
       Array.Copy(_items, index + 1, _items, index, this.Count - index);
     _items[this.Count] = null!;
     this.Grid.OnColumnRemoved(column);
+    return column;
   }
 
   /// <summary>Removes <paramref name="dataGridViewColumn"/>; <see langword="false"/> when it is not one of these columns.</summary>
@@ -207,8 +231,12 @@ public sealed class DataGridViewColumnCollection : IList<DataGridViewColumn>, IR
 
   /// <summary>Removes every column.</summary>
   public void Clear() {
+    if (this.Count == 0)
+      return;
+
     while (this.Count > 0)
-      this.RemoveAt(this.Count - 1);
+      this.RemoveCore(this.Count - 1);
+    this.Grid.OnColumnsChanged(CollectionChangeAction.Refresh, null);
   }
 
   /// <summary>Whether <paramref name="dataGridViewColumn"/> is one of these columns.</summary>

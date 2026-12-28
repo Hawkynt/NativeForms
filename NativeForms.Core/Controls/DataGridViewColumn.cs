@@ -47,7 +47,15 @@ public sealed partial class DataGridViewColumn {
   internal bool IsUnbound { get; private set; }
 
   /// <summary>The text painted in the column header.</summary>
-  public string HeaderText { get; set; }
+  public string HeaderText {
+    get;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.DataGridView?.OnColumnHeaderTextChanged(this);
+    }
+  }
 
   /// <summary>The name a row's <see cref="DataGridViewCellCollection"/> finds the column's cell by (<c>Cells["Id"]</c>),
   /// matched regardless of case as in WinForms. Empty by default.</summary>
@@ -114,7 +122,15 @@ public sealed partial class DataGridViewColumn {
   }
 
   /// <summary>Alignment of the cell content within the column.</summary>
-  public ContentAlignment Alignment { get; set; } = ContentAlignment.MiddleLeft;
+  public ContentAlignment Alignment {
+    get;
+    set {
+      if (value == field)
+        return;
+      field = value;
+      this.DataGridView?.OnColumnAlignmentChanged(this);
+    }
+  } = ContentAlignment.MiddleLeft;
 
   /// <summary>
   /// The formatted cell text per model row (a bounded window of rows past a few thousand), filled lazily by the grid and dropped whenever the

@@ -1437,7 +1437,9 @@ strategy (may differ per platform; note exceptions inline).
         (`DataGridViewPaintEventsTests`), [x] the WinForms notification events (#450): `CellEnter`/`CellLeave`/`RowEnter`/
         `RowLeave`, `CellToolTipTextNeeded`, `CellContextMenuStripNeeded`/`RowContextMenuStripNeeded` with the column's
         `ContextMenuStrip`, `Scroll`, the settings' `…Changed` events and `ColumnAdded`/`ColumnRemoved`/`ColumnWidthChanged`/
-        `ColumnNameChanged`/`ColumnDisplayIndexChanged` (`DataGridViewNotificationEventsTests`), [x] the column and row
+        `ColumnNameChanged`/`ColumnDisplayIndexChanged` (`DataGridViewNotificationEventsTests`), [x]
+        `ColumnHeaderTextChanged`/`ColumnAlignmentChanged` and `Columns.CollectionChanged`, the handlers in the grid's
+        sparse event list (#762, `DataGridViewNotificationEventsTests`), [x] the column and row
         `…Changed` events (#450): `AutoSizeColumnModeChanged`, `ColumnStateChanged`, `RowStateChanged`, `RowHeightChanged`
         and their siblings (`DataGridViewBandEventsTests`), [x] full merged rows
         (`FullRowTextSelector`: one full-width cell, skipped by navigation/selection/editing)
@@ -4968,12 +4970,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       `RowHeaderClick`. `DataGridCell`, `DataGridLineStyle`, `DataGridParentRowsLabelStyle`, `GridLineStyle`,
       `HitTest(Point)`, `GetCellBounds(cell)`, `GetCurrentCellBounds`, `BeginEdit`/`EndEdit` with a column
       style, `IsSelected`, `UnSelect` and `IsExpanded` come from the compatibility package (`DataGridCompat`).
-      A column's `WidthChanged` and `ReadOnlyChanged` run from the grid's `ColumnWidthChanged` and
-      `ColumnStateChanged` for that column. Navigation, parent rows and links are dropped, as `DataGridView`
-      shows one table. The code compiles and behaves (`WinFormsLegacyTests.DataGrid`). A column's
-      `AlignmentChanged` and `HeaderTextChanged` and the column styles' `CollectionChanged` wait on toolkit
-      notifications; custom column styles' painting and editing contract and `PropertyDescriptor` members are
-      out of scope (`docs/winforms-api-coverage.md`).
+      A column's `WidthChanged`, `ReadOnlyChanged`, `AlignmentChanged` and `HeaderTextChanged` run from the grid's
+      `ColumnWidthChanged`, `ColumnStateChanged`, `ColumnAlignmentChanged` and `ColumnHeaderTextChanged` for that
+      column, and the column styles' `CollectionChanged` is that of `Columns`. Navigation, parent rows and links are dropped, as `DataGridView`
+      shows one table; `NavigateEventArgs` and its handler type are written as `EventArgs` and `EventHandler`. The code compiles and behaves (`WinFormsLegacyTests.DataGrid`). Custom
+      column styles' painting and editing contract and `PropertyDescriptor` members are out of scope (`docs/winforms-api-coverage.md`).
 - [x] The obsolete `Form.Closing` and `Form.Closed` events convert (#620): they become `FormClosing` and
       `FormClosed` in designer and code-behind (also subscribed without `this.`), and the existing handler binds
       unchanged because `FormClosingEventArgs` is a `CancelEventArgs` (`WinFormsConversionTests`; corpus

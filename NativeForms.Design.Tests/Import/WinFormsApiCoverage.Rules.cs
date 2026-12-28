@@ -73,6 +73,8 @@ internal static partial class WinFormsApiCoverage {
     (Forms + "StatusBar.StatusBarPanelCollection", "this[]", "this[int]", "`this[i]` reads the label; assigning one replaces the label at the index (`RemoveAt`, then `Insert`) (#762)"),
     (Forms + "ToolBar.ToolBarButtonCollection", "this[]", "this[int]", "`this[i]` reads the item; assigning one replaces the item at the index (`RemoveAt`, then `Insert`) (#762)"),
     // The removed DataGrid (#762): what the conversion writes for members no mapping row carries.
+    (Forms + "NavigateEventArgs", "*", TypeId, "written as `EventArgs`, so a handler of the dropped `Navigate` still compiles (#762)"),
+    (Forms + "NavigateEventHandler", "*", TypeId, "written as `EventHandler` (#762)"),
     (Forms + "DataGrid", "this[]", "this[int, int]", "the value of the cell at `[column, row]`: `grid[column, row].Value`, read or assigned (#762)"),
     (Forms + "DataGrid", "this[]", "this[DataGridCell]", "the value of the cell at the `DataGridCell`'s column and row: `grid[cell.ColumnNumber, cell.RowNumber].Value`, read or assigned (#762)"),
     (Forms + "DataGrid", "CancelEditing", null, "a subclass's call is `CancelEdit()`; that is not virtual, so an override of it overrides nothing (#762)"),
@@ -486,6 +488,7 @@ internal static partial class WinFormsApiCoverage {
     Forms + "DataGridTextBox" => "the edit box a DataGridTextBoxColumn hosts; DataGridView hosts its own editor, which `EditingControlShowing` hands out",
     Forms + "GridTableStylesCollection" => "DataGridView is one table: the table style that applies is folded into the grid at import, so the grid holds no table styles to add, remove or look up",
     Forms + "GridTablesFactory" => "builds the table styles of a list's properties through `TypeDescriptor`; DataGridView makes its columns from its `DataSource` (`AutoGenerateColumns`)",
+    Forms + "IDataGridColumnStyleEditingNotificationService" => "how the editor a DataGrid column style hosts tells the column that typing started; DataGridView hosts its editors itself, and its `CellBeginEdit` and `EditingControlShowing` report the start of an edit",
     Forms + "IDataGridEditingService" => "the editing service DataGrid offers its column styles' hosted editors; DataGridView hosts its editors itself, and `BeginEdit` and `EndEdit` are the grid's",
     _ => null,
   };
@@ -496,6 +499,8 @@ internal static partial class WinFormsApiCoverage {
 
   /// <summary>Why a member of the removed DataGrid is out of scope, or <see langword="null"/> (#762).</summary>
   private static string? DataGridOutOfScope(string name, ISymbol member) {
+    if (name == Forms + "NavigateEventArgs")
+      return GridNavigation;
     if (!name.StartsWith(Forms + "DataGrid", StringComparison.Ordinal) && !name.StartsWith(Forms + "Grid", StringComparison.Ordinal))
       return null;
     if (member.Name.StartsWith("ShouldSerialize", StringComparison.Ordinal))
@@ -525,7 +530,7 @@ internal static partial class WinFormsApiCoverage {
         or "SetColumnValueAtRow" or "SetDataGrid" or "SetDataGridInColumn" or "UpdateUI") => GridColumnContract,
       ("DataGridTextBoxColumn", "EndEdit" or "HideEditBox" or "PaintText") => GridColumnContract,
       ("DataGridTextBoxColumn", "TextBox") => "the edit box the column hosts; DataGridView hosts its own editor, which `EditingControlShowing` hands out",
-      ("GridColumnStylesCollection", "OnCollectionChanged") => "the raiser of a subclass's own collection; the grid's columns raise `ColumnAdded` and `ColumnRemoved`",
+      ("GridColumnStylesCollection", "OnCollectionChanged") => "the raiser of a subclass's own collection; the grid's `Columns` raise `CollectionChanged` themselves",
       _ => null,
     };
   }

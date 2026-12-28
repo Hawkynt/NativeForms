@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Drawing;
 
 namespace Hawkynt.NativeForms;
@@ -30,6 +31,9 @@ public partial class DataGridView {
   private static readonly object _columnRemovedEvent = new();
   private static readonly object _columnWidthChangedEvent = new();
   private static readonly object _columnNameChangedEvent = new();
+  private static readonly object _columnHeaderTextChangedEvent = new();
+  private static readonly object _columnAlignmentChangedEvent = new();
+  private static readonly object _columnsChangedEvent = new();
   private static readonly object _columnDisplayIndexChangedEvent = new();
 
   /// <summary>A cell became the current cell.</summary>
@@ -114,6 +118,24 @@ public partial class DataGridView {
   /// <summary>A column's <see cref="DataGridViewColumn.Name"/> changed.</summary>
   public event EventHandler<DataGridViewColumnEventArgs>? ColumnNameChanged { add => this.AddHandler(_columnNameChangedEvent, value); remove => this.RemoveHandler(_columnNameChangedEvent, value); }
 
+  /// <summary>A column's <see cref="DataGridViewColumn.HeaderText"/> changed.</summary>
+  public event EventHandler<DataGridViewColumnEventArgs>? ColumnHeaderTextChanged {
+    add => this.AddHandler(_columnHeaderTextChangedEvent, value);
+    remove => this.RemoveHandler(_columnHeaderTextChangedEvent, value);
+  }
+
+  /// <summary>A column's <see cref="DataGridViewColumn.Alignment"/> changed.</summary>
+  public event EventHandler<DataGridViewColumnEventArgs>? ColumnAlignmentChanged {
+    add => this.AddHandler(_columnAlignmentChangedEvent, value);
+    remove => this.RemoveHandler(_columnAlignmentChangedEvent, value);
+  }
+
+  /// <summary><see cref="DataGridViewColumnCollection.CollectionChanged"/>, kept with the grid's events so the collection has no field for it.</summary>
+  internal event CollectionChangeEventHandler? ColumnsChanged {
+    add => this.AddHandler(_columnsChangedEvent, value);
+    remove => this.RemoveHandler(_columnsChangedEvent, value);
+  }
+
   /// <summary>A column's <see cref="DataGridViewColumn.DisplayIndex"/> changed.</summary>
   public event EventHandler<DataGridViewColumnEventArgs>? ColumnDisplayIndexChanged {
     add => this.AddHandler(_columnDisplayIndexChangedEvent, value);
@@ -127,6 +149,14 @@ public partial class DataGridView {
   internal void OnColumnAdded(DataGridViewColumn column) => this.RaiseColumnEvent(_columnAddedEvent, column);
   internal void OnColumnRemoved(DataGridViewColumn column) => this.RaiseColumnEvent(_columnRemovedEvent, column);
   internal void OnColumnWidthChanged(DataGridViewColumn column) => this.RaiseColumnEvent(_columnWidthChangedEvent, column);
+  internal void OnColumnHeaderTextChanged(DataGridViewColumn column) => this.RaiseColumnEvent(_columnHeaderTextChangedEvent, column);
+  internal void OnColumnAlignmentChanged(DataGridViewColumn column) => this.RaiseColumnEvent(_columnAlignmentChangedEvent, column);
+
+  internal void OnColumnsChanged(CollectionChangeAction action, DataGridViewColumn? column) {
+    if (this.GetHandler(_columnsChangedEvent) is CollectionChangeEventHandler handler)
+      handler(_columns, new(action, column));
+  }
+
   internal void OnColumnNameChanged(DataGridViewColumn column) => this.RaiseColumnEvent(_columnNameChangedEvent, column);
   internal void OnColumnDisplayIndexChanged(DataGridViewColumn column) => this.RaiseColumnEvent(_columnDisplayIndexChangedEvent, column);
 
