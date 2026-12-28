@@ -144,7 +144,7 @@ if (dialog.ShowDialog(owner) == DialogResult.OK)
 
 The verdict chain is the WinForms one: a clicked `Button` whose `DialogResult` is not `None` walks to its owning form, sets `Form.DialogResult`, and that setter closes a modally shown form. A form closed without a verdict (close box, Alt+F4) reports `DialogResult.Cancel`. A verdict that `FormClosing` cancels is reset to `None`, so it does not come back when the user then closes the dialog. A dialog that calls `Close()` or sets `DialogResult` in `Load` returns without being shown.
 
-**Enter/Escape.** The form runs a dialog-key chain — menu shortcuts, Alt+mnemonics, Tab/Shift+Tab, Enter → the focused button or else `AcceptButton`, Escape → `CancelButton` — for the focused control, owner-drawn or a native widget (each offers its keys to the core before it acts on them); a control that consumes those keys itself (an open drop-down, a grid edit, a multi-line text box) claims them via `IsInputKey` first. Enter clicks when it goes down, Space on the release.
+**Enter/Escape.** The form runs a dialog-key chain — menu shortcuts, Alt+mnemonics, Tab/Shift+Tab, Enter → the focused button or else `AcceptButton`, Escape → `CancelButton`, both also with Shift held, as in Windows Forms — for the focused control, owner-drawn or a native widget (each offers its keys to the core before it acts on them); a control that consumes those keys itself (an open drop-down, a grid edit, a multi-line text box) claims them via `IsInputKey` first. Enter clicks when it goes down, Space on the release.
 
 ## Scrolling
 
