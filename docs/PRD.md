@@ -2621,12 +2621,14 @@ strategy (may differ per platform; note exceptions inline).
 - [ ] `DiagramControl` (owner, separate package `Hawkynt.NativeForms.Diagrams`, #556) — FrameworkExtensions'
       `DiagramControl` with all 45 of its diagram types, one `DiagramRenderer` per type behind a static table.
       A package of its own beside the charts, so an app takes only what it draws; it references Core alone.
-  - [ ] Core: the control, the model (nodes, edges, links, hierarchy nodes and the elements of each family,
+  - [x] Core: the control, the model (nodes, edges, links, hierarchy nodes and the elements of each family,
         named as in the original), title, subtitle, legend of the node groups, palettes, hit testing of the
         drawn shapes, tips, none/single/multiple selection, wheel zoom about the pointer, pan, zoom
         indicator with slider and typed zoom, animation. A renderer lays out into a retained scene once per
         change; zoom, pan, hover and animation replay it, and a repaint allocates nothing
-  - [ ] General (8): `Sankey`, `Chord`, `Arc`, `Network`, `Tree`, `Dendrogram`, `CirclePacking`, `FlowChart`
+  - [ ] General (8): `Sankey`, `Chord`, `Arc`, `Network`, `Tree`, `Dendrogram`, `CirclePacking`, `FlowChart` —
+        all but `CirclePacking` are done: Sankey from d3-sankey (circles run back), network from d3-force
+        (repeatable, names apart), flow chart on `LayeredGraphLayout` with own ports and tracks for the edges
   - [ ] Hierarchy (3): `OrgChart`, `MindMap`, `WBS`
   - [ ] UML (12): `ClassDiagram`, `SequenceDiagram`, `StateDiagram`, `UseCaseDiagram`, `ActivityDiagram`,
         `ComponentDiagram`, `DeploymentDiagram`, `ObjectDiagram`, `PackageDiagram`, `CommunicationDiagram`,

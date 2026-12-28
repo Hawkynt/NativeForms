@@ -109,6 +109,14 @@ internal sealed class AllocationBudgetTests {
   }
 
   [Test]
+  public void DiagramControl_construction_stays_within_the_owner_drawn_budget() {
+    // The collections, the scene, the legend and the animation are created on first use.
+    var perControl = PerInstance(static () => new Hawkynt.NativeForms.Diagrams.DiagramControl());
+
+    Assert.That(perControl, Is.LessThan(768), $"~{perControl:F0} bytes/control");
+  }
+
+  [Test]
   public void ProgressTile_construction_stays_within_the_owner_drawn_budget() {
     var perControl = PerInstance(static () => new ProgressTile());
 

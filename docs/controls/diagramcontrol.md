@@ -1,0 +1,130 @@
+# DiagramControl
+
+> An owner-drawn diagram in its own package: Sankey, chord, arc, network, tree, dendrogram and flow chart, each laid out from the data it is given. The reader zooms, pans, points and selects. For showing how things flow, depend and belong together; to let the user edit a graph, use [GraphView](graphview.md).
+
+`Hawkynt.NativeForms.Diagrams.DiagramControl` · package: `Hawkynt.NativeForms.Diagrams` · strategy: **owner-drawn** · peer: `ICanvasPeer`
+
+## Usage
+
+```csharp
+using Hawkynt.NativeForms.Diagrams;
+
+var diagram = new DiagramControl { Dock = DockStyle.Fill, DiagramType = DiagramType.Sankey, Title = "Energy" };
+diagram.SankeyLinks.Add(new DiagramSankeyLink("Gas", "Power plants", 26));
+diagram.SankeyLinks.Add(new DiagramSankeyLink("Gas", "Heating", 31));
+diagram.SankeyLinks.Add(new DiagramSankeyLink("Power plants", "Homes", 12));
+
+diagram.SelectionMode = DiagramSelectionMode.Multiple;
+diagram.ElementClicked += (_, e) => Console.WriteLine(e.Element);
+```
+
+`DiagramControl` lives in a package of its own: `dotnet add package Hawkynt.NativeForms.Diagrams`. It does not need
+the chart package. The designer lists it in the toolbox under *Data & visualization*.
+
+## Types and their data
+
+| `DiagramType` | Reads | Drawn as |
+|---|---|---|
+| `Sankey` | `SankeyLinks` (`Nodes` for labels, colours and groups) | Ribbons as wide as their value between columns of nodes. A link that closes a circle runs back. |
+| `Chord` | `SankeyLinks`, `Nodes` | Members on a ring, as large as what they exchange, with a ribbon per link. A name that finds no room is left to the tip. |
+| `Arc` | `Edges`, `Nodes` | Nodes on a line in the order they were added, edges as arcs above it. |
+| `Network` | `Edges`, `Nodes` | Circles sized by `Size` that push each other apart while their edges hold them. The same data always gives the same picture. |
+| `Tree` | `HierarchyNodes` | Boxes level by level. `TreeRenderer.Orientation` turns it. |
+| `Dendrogram` | `HierarchyNodes` | Right-angled branches, all leaves in one column. |
+| `FlowChart` | `Nodes`, `Edges` | Shapes in the direction of the arrows, from the first node added; what leads back runs back. `FlowChartRenderer.Direction` turns it. |
+
+An id that only edges or links name gets a node of that name. In a hierarchy a child names its parent in `ParentId` or
+stands in the parent's `Children`; a node whose parent is missing becomes a root.
+
+## Model
+
+| Type | What it is |
+|---|---|
+| `DiagramNode` | `Id`, `Label` (`null` shows the id), `Size`, `Color`, `Group` (nodes of a group share a colour, which the legend names), `Shape`, `Position` (percent of the plot, 0 to 100; empty lets the diagram place it), `Tag`. |
+| `DiagramEdge` | `Source`, `Target`, `Weight` (thickness), `Directed` (arrowhead), `Label`, `Color`, `Tag`. |
+| `DiagramSankeyLink` | `Source`, `Target`, `Value`, `Label`, `Color`, `Tag`. |
+| `DiagramHierarchyNode` | `Id`, `Label`, `ParentId`, `Children`, `Value`, `Color`, `Tag`. |
+
+A changed property or collection shows with the next paint; several changes lay out once.
+
+## API
+
+### Properties
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| `DiagramType` | `DiagramType` | `Network` | How the data is drawn. |
+| `CustomRenderer` | `DiagramRenderer?` | `null` | Draws this control in place of the type's renderer. |
+| `Title`, `Subtitle` | `string` | empty | Headings, with `TitleFont`, `SubtitleFont`, `TitleColor`, `SubtitleColor`. |
+| `ColorPalette` | `DiagramColorPalette` | `Default` | `Default` follows the theme's accent (pure colours in high contrast); `Pastel`, `Bright`, `Dark`, `Monochrome`, `Category10`, `Category20`, `Tableau10`, `Material`, or `Custom` with `CustomColors`. |
+| `ShowLegend`, `LegendPosition` | `bool`, `DiagramLegendPosition` | `true`, `Right` | The legend names the groups; without groups there is none. |
+| `EnableTooltips`, `TooltipTrigger` | `bool`, `DiagramTooltipTrigger` | `true`, `Hover` | Names the element under the pointer with its value. |
+| `SelectionMode` | `DiagramSelectionMode` | `None` | `Single`, or `Multiple` with Ctrl. |
+| `SelectedElements`, `HoveredElement` | | | What is selected and pointed at. |
+| `EnableZoom` | `bool` | `true` | Whether wheel, keys and indicator zoom. |
+| `ZoomLevel`, `MinZoom`, `MaxZoom`, `ZoomStep` | `float` | 1, 0.1, 10, 0.1 | 1 fits the picture into the plot. |
+| `PanOffset`, `IsUserZoomed` | | | How far the picture was dragged, and whether it is off its fitted place. |
+| `ShowZoomIndicator`, `ShowZoomSlider`, `ZoomIndicatorPosition` | | `false`, `true`, `BottomRight` | The zoom in a corner of the plot: buttons, a logarithmic slider with a mark at 100 %, and the number, which takes a typed zoom. |
+| `EnableAnimation`, `AnimationStyle`, `AnimationDuration` | | `false`, `Grow`, 500 | How the picture appears; nothing moves where the desktop asks for reduced motion or in lite mode. |
+| `DiagramPadding`, `PlotAreaBackground`, `PlotAreaBorderColor`, `PlotAreaBorderWidth` | | 10, theme, theme, 1 | The frame of the plot. |
+
+### Methods
+
+| Name | Description |
+|---|---|
+| `HitTest(x, y)` | The node, edge or link under a point, or legend, title and plot. |
+| `ZoomAt(zoom, point)` | Zooms and keeps what is at the point there. |
+| `ResetZoom()`, `ZoomToFit()` | Fits the whole picture again. |
+| `Animate()` | Shows the picture in motion again. |
+| `IsSelected`, `SetSelected`, `ClearSelection` | The selection by code. |
+| `Clear()` | Removes all data. |
+| `DrawTo(IGraphics)` | Draws the diagram elsewhere, for instance onto a printed page. |
+
+### Events
+
+`NodeClicked`, `EdgeClicked`, `LinkClicked`, `ElementClicked`, `NodeHovered`, `EdgeHovered`, `ElementHovered`,
+`SelectionChanged`, `ZoomChanged`.
+
+## Mouse and keyboard
+
+| Input | Does |
+|---|---|
+| Wheel | Zooms about the pointer. |
+| Drag with the middle button; with the left one once zoomed or panned | Moves the picture. |
+| Click | Selects as `SelectionMode` says and raises the click events. |
+| `+`, `-` | Zoom about the middle. |
+| Ctrl+`0` | Fits the picture again. |
+| Arrow keys | Move the picture once it is zoomed. |
+
+## A diagram type of your own
+
+```csharp
+sealed class Steps : DiagramRenderer {
+  public override DiagramType DiagramType => DiagramType.FlowChart;
+
+  public override void Layout(DiagramLayoutContext context) {
+    var x = 0f;
+    foreach (var node in context.Diagram.Nodes) {
+      var size = context.Measure(node.Label ?? node.Id);
+      var box = new RectangleF(x, 0, size.Width + 20, size.Height + 12);
+      context.Scene.Element = node;                       // what it draws can be pointed at and selected
+      context.Scene.Rounded(box, 6, context.Tint(context.ColorOf(node)), context.ColorOf(node));
+      context.Scene.Text(node.Label ?? node.Id, context.Font, context.Ink, box);
+      x = box.Right + 24;
+    }
+  }
+}
+
+diagram.CustomRenderer = new Steps();
+```
+
+Coordinates are 1/96 inch before zoom. A renderer that does not read `context.Viewport` draws at its natural size: the
+control centres the picture and makes it smaller until it fits. One that does is asked again when the control is resized.
+
+## Notes
+
+- The layout runs once per change of data or theme, not per paint. Zoom, pan, hover and animation replay the stored
+  picture, which allocates nothing.
+- The Sankey layout is converted from d3-sankey, the network from d3-force, the flow chart uses
+  [`LayeredGraphLayout`](graphview.md) (Dagre) and routes its edges itself.
+- The network compares all pairs of nodes; a thousand nodes take a noticeable moment.
