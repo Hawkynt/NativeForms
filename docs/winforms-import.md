@@ -38,18 +38,18 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 107 |
-| partial | 9 |
-| unsupported | 7 |
+| mapped | 113 |
+| partial | 7 |
+| unsupported | 3 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1435 |
-| translate | 52 |
-| compat | 14 |
-| drop | 116 |
-| unsupported | 70 |
-| not mapped yet | 26 |
+| native | 1481 |
+| translate | 53 |
+| compat | 19 |
+| drop | 124 |
+| unsupported | 62 |
+| not mapped yet | 6 |
 
 | WinForms | NativeForms | Status | Properties | Events |
 | --- | --- | --- | ---: | ---: |
@@ -65,7 +65,7 @@ only where its behaviour is clear.
 | `ColorDialog` | `ColorDialog` | mapped | 6/6 | – |
 | `ColumnHeader` | `ColumnHeader` | mapped | 7/7 | – |
 | `ComboBox` | `ComboBox` | mapped | 14/14 | 8/8 |
-| `ContextMenu` | `ContextMenuStrip` | partial | 0/1 | 2/2 |
+| `ContextMenu` | `ContextMenuStrip` | mapped | 1/1 | 2/2 |
 | `ContextMenuStrip` | `ContextMenuStrip` | mapped | – | – |
 | `DataGrid` | `DataGridView` | partial | 25/33 | 3/14 |
 | `DataGridBoolColumn` | `DataGridViewColumn` | partial | 4/4 | 0/3 |
@@ -118,7 +118,7 @@ only where its behaviour is clear.
 | `MainMenu` | `MenuStrip` | mapped | 1/1 | 1/1 |
 | `MaskedTextBox` | `MaskedTextBox` | mapped | 18/18 | 5/5 |
 | `MdiClient` | `MdiClient` | mapped | – | – |
-| `MenuItem` | `ToolStripMenuItem` | partial | 14/15 | 2/5 |
+| `MenuItem` | `ToolStripMenuItem` | mapped | 17/17 | 5/5 |
 | `MenuStrip` | `MenuStrip` | mapped | 1/1 | 2/2 |
 | `MonthCalendar` | `MonthCalendar` | mapped | 18/18 | 3/3 |
 | `NotifyIcon` | `NotifyIcon` | mapped | 8/8 | 10/10 |
@@ -141,7 +141,7 @@ only where its behaviour is clear.
 | `Splitter` | `Splitter` | mapped | 3/3 | 2/2 |
 | `SplitterPanel` | `Panel` | mapped | – | – |
 | `StatusBar` | `StatusStrip` | partial | 3/3 | 1/2 |
-| `StatusBarPanel` | `ToolStripStatusLabel` | partial | 7/11 | – |
+| `StatusBarPanel` | `ToolStripStatusLabel` | partial | 11/12 | – |
 | `StatusStrip` | `StatusStrip` | mapped | 2/2 | – |
 | `TabControl` | `TabControl` | mapped | 11/11 | 7/7 |
 | `TabPage` | `TabPage` | mapped | 4/4 | – |
@@ -155,16 +155,16 @@ only where its behaviour is clear.
 | `ToolStrip` | `ToolStrip` | partial | 23/24 | 11/11 |
 | `ToolStripButton` | `ToolStripButton` | mapped | 3/3 | 2/2 |
 | `ToolStripComboBox` | `ToolStripComboBox` | mapped | 12/12 | 6/6 |
-| `ToolStripContainer` | – | unsupported | 0/9 | – |
-| `ToolStripContentPanel` | – | unsupported | 0/1 | 0/2 |
+| `ToolStripContainer` | `ToolStripContainer` | mapped | 12/12 | 1/1 |
+| `ToolStripContentPanel` | `ToolStripContentPanel` | mapped | 2/2 | 2/2 |
 | `ToolStripDropDownButton` | `ToolStripDropDownButton` | mapped | 1/1 | – |
 | `ToolStripItemCollection` | `ToolStripItemCollection` | mapped | 1/1 | – |
 | `ToolStripLabel` | `ToolStripLabel` | mapped | 6/6 | – |
 | `ToolStripMenuItem` | `ToolStripMenuItem` | mapped | 6/6 | 2/2 |
 | `ToolStripOverflow` | – | unsupported | – | – |
 | `ToolStripOverflowButton` | – | unsupported | – | – |
-| `ToolStripPanel` | – | unsupported | 0/4 | 0/2 |
-| `ToolStripPanelRow` | – | unsupported | 0/2 | – |
+| `ToolStripPanel` | `ToolStripPanel` | mapped | 10/10 | 3/3 |
+| `ToolStripPanelRow` | `ToolStripPanelRow` | mapped | 7/7 | – |
 | `ToolStripProgressBar` | `ToolStripProgressBarItem` | mapped | 8/8 | 8/8 |
 | `ToolStripSeparator` | `ToolStripSeparator` | mapped | – | – |
 | `ToolStripSplitButton` | `ToolStripSplitButton` | mapped | 1/1 | 3/3 |
@@ -175,19 +175,15 @@ only where its behaviour is clear.
 | `TreeView` | `TreeView` | mapped | 24/24 | 16/16 |
 | `UserControl` | `UserControl` | mapped | 4/4 | 3/3 |
 | `VScrollBar` | `VScrollBar` | mapped | – | – |
-| `WebBrowser` | `WebView` | mapped | 8/8 | 6/6 |
+| `WebBrowser` | `WebView` | mapped | 15/15 | 10/10 |
 
 ## Missing in NativeForms
 
 | WinForms | Fallback | Why |
 | --- | --- | --- |
 | `DataGridTextBox` | placeholder | Removed from .NET along with DataGrid. |
-| `ToolStripContainer` | placeholder | No tool strip container (docking tool strips at the form's edges) yet. |
-| `ToolStripContentPanel` | placeholder | Part of ToolStripContainer. |
 | `ToolStripOverflow` | `#if WINFORMS_ORIGINAL` | Created by the tool strip itself, never designed. |
 | `ToolStripOverflowButton` | `#if WINFORMS_ORIGINAL` | Created by the tool strip itself, never designed. |
-| `ToolStripPanel` | placeholder | Part of ToolStripContainer. |
-| `ToolStripPanelRow` | `#if WINFORMS_ORIGINAL` | Part of ToolStripContainer. |
 
 ## Defaults written out
 
@@ -204,11 +200,14 @@ A row with a condition applies only to a control that sets one of those members.
 | `TextBox` | `MaxLength` | `32767` | `0` | – |
 | `ComboBox` | `AutoCompleteSource` | `AutoCompleteSource.None` | `AutoCompleteSource.ListItems` | `AutoCompleteMode` |
 | `ComboBox` | `DropDownStyle` | `ComboBoxStyle.DropDown` | `ComboBoxStyle.DropDownList` | – |
+| `TrackBar` | `AutoSize` | `true` | `false` | – |
 | `ListView` | `FullRowSelect` | `false` | `true` | – |
 | `ListView` | `HideSelection` | `false` | `true` | – |
 | `ListView` | `View` | `View.LargeIcon` | `ListViewView.Details` | – |
 | `TreeView` | `FullRowSelect` | `false` | `true` | – |
 | `DataGridView` | `MultiSelect` | `true` | `false` | – |
+| `PropertyGrid` | `PropertySort` | `PropertySort.CategorizedAlphabetical` | `PropertySort.Categorized` | – |
+| `PropertyGrid` | `ToolbarVisible` | `true` | `false` | – |
 | `ToolStrip` | `Dock` | `DockStyle.Top` | `DockStyle.None` | – |
 | `StatusStrip` | `Dock` | `DockStyle.Bottom` | `DockStyle.None` | – |
 
@@ -349,13 +348,12 @@ Derives from `ListControl`.
 - Methods:
   - mapped: `AutoCompleteCustomSource.Add`, `AutoCompleteCustomSource.AddRange`, `Items.Add`, `Items.AddRange`
 
-### `ContextMenu` → `ContextMenuStrip` (partial)
+### `ContextMenu` → `ContextMenuStrip` (mapped)
 
 Derives from `Menu`. Control.ContextMenu becomes Control.ContextMenuStrip.
 
 - Properties:
-  - unsupported:
-    - `RightToLeft` (`#if WINFORMS_ORIGINAL`): NativeForms drop-downs lay their items out left to right.
+  - mapped: `RightToLeft` (enum)
 
 - Events:
   - mapped with a difference:
@@ -1103,12 +1101,12 @@ Derives from `TextBoxBase`.
 
 Derives from `Control`. The client area of an MDI container; IsMdiContainer creates it, so a designer never writes one.
 
-### `MenuItem` → `ToolStripMenuItem` (partial)
+### `MenuItem` → `ToolStripMenuItem` (mapped)
 
 Derives from `Menu`. An item whose Text is "-" becomes a ToolStripSeparator; new MenuItem(text, onClick[, shortcut]) and new MenuItem(text, items) become the ToolStripMenuItem constructors.
 
 - Properties:
-  - mapped: `Checked`, `Enabled`, `MergeType` (→ `MergeAction`), `Shortcut` (shortcut), `ShowShortcut` (→ `ShowShortcutKeys`), `Text`, `Visible`
+  - mapped: `BarBreak`, `Break`, `Checked`, `Enabled`, `MergeType` (→ `MergeAction`), `OwnerDraw`, `Shortcut` (shortcut), `ShowShortcut` (→ `ShowShortcutKeys`), `Text`, `Visible`
   - mapped with a difference:
     - `MergeOrder` (→ `MergeIndex`): The order is the index the item is merged at, which keeps the order of items whose orders count up from 0.
   - translated:
@@ -1119,22 +1117,14 @@ Derives from `Menu`. An item whose Text is "-" becomes a ToolStripSeparator; new
     - `DefaultItem` (from `Hawkynt.NativeForms.WinForms`): Shown in the bold menu font (ToolStripItem.Font); Windows also runs the default item on a double click of its parent, which the toolkit does not.
     - `MdiList` (from `Hawkynt.NativeForms.WinForms`): The item is its menu strip's MdiWindowListItem; in InitializeComponent the menu strip's MdiWindowListItem is set to it.
     - `Mnemonic` (from `Hawkynt.NativeForms.WinForms`): The uppercase letter after the & in Text, or '\0'.
-  - unsupported:
-    - `OwnerDraw` (`#if WINFORMS_ORIGINAL`): The menu draws its items in the theme; there is no owner draw.
 
 - Events:
-  - mapped: `Click`, `Popup` (→ `DropDownOpening`)
-  - unsupported:
-    - `DrawItem` (`#if WINFORMS_ORIGINAL`): The menu draws its items in the theme; there is no owner draw.
-    - `MeasureItem` (`#if WINFORMS_ORIGINAL`): The menu measures its items itself; there is no owner draw.
-    - `Select` (`#if WINFORMS_ORIGINAL`): Drop-down menus raise no event when the pointer or the keyboard highlights an item.
+  - mapped: `Click`, `DrawItem`, `MeasureItem`, `Popup` (→ `DropDownOpening`), `Select` (→ `Highlighted`)
 
 - Methods:
-  - mapped: `MenuItems.Add` (→ `DropDownItems.Add`), `MenuItems.AddRange` (→ `DropDownItems.AddRange`), `PerformClick`
+  - mapped: `MenuItems.Add` (→ `DropDownItems.Add`), `MenuItems.AddRange` (→ `DropDownItems.AddRange`), `PerformClick`, `PerformSelect` (→ `PerformHighlight`)
   - compat:
     - `CloneMenu` (from `Hawkynt.NativeForms.WinForms`): A copy with copies of the items; clicking a copied item clicks the original, so its Click handlers run with the original as sender.
-  - unsupported:
-    - `PerformSelect` (`#if WINFORMS_ORIGINAL`): Drop-down menus raise no event when the pointer or the keyboard highlights an item.
 
 ### `MenuStrip` → `MenuStrip` (mapped)
 
@@ -1286,9 +1276,9 @@ Derives from `ContainerControl`.
 - Properties:
   - mapped: `CanShowVisualStyleGlyphs`, `CategoryForeColor`, `CategorySplitterColor`, `CommandsActiveLinkColor`, `CommandsBackColor`, `CommandsBorderColor`, `CommandsDisabledLinkColor`, `CommandsForeColor`, `CommandsLinkColor`, `CommandsVisibleIfAvailable`, `DisabledItemForeColor`, `HelpBackColor`, `HelpBorderColor`, `HelpForeColor`, `HelpVisible`, `LargeButtons`, `LineColor`, `SelectedItemWithFocusBackColor`, `SelectedItemWithFocusForeColor`, `ViewBackColor`, `ViewBorderColor`, `ViewForeColor`
   - mapped with a difference:
-    - `PropertySort` (enum): NativeForms groups by category in the order the rows are added unless sorted; WinForms' default sorts by category and name, and its designer writes nothing for it.
+    - `PropertySort` (enum; WinForms default `System.Windows.Forms.PropertySort.CategorizedAlphabetical` written out): NativeForms groups by category in the order the rows are added unless sorted; WinForms' default sorts by category and name.
     - `SelectedObject`: The object describes itself through IGridEditable instead of reflection: the importer marks each class of the project assigned to it [GridEditable] (and partial), so the source generator writes its rows, and reports any other object.
-    - `ToolbarVisible`: NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it.
+    - `ToolbarVisible` (WinForms default `true` written out): NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it.
   - dropped:
     - `ActiveControl`: WinForms makes a property grid a ContainerControl only for its own parts; NativeForms draws them itself, so it has no active control, Tab walk or scaling of its own.
     - `AutoScroll`: WinForms hides it on a property grid, which does not scroll its own content.
@@ -1406,7 +1396,9 @@ Derives from `Panel`. SplitContainer.Panel1 and Panel2 are plain panels in Nativ
 Derives from `Control`. Docked at the bottom unless it sets Dock, as a StatusBar is.
 
 - Properties:
-  - mapped: `Panels` (through `Panels.Add`; → `Items.Add`), `SizingGrip`
+  - mapped: `SizingGrip`
+  - mapped with a difference:
+    - `Panels` (→ `Items`): The panels are the strip's status labels.
   - translated:
     - `ShowPanels` (Without panels the bar's Text goes to a spring ToolStripStatusLabel of its own, named after the bar with Text appended, and the panels are hidden.)
 
@@ -1422,22 +1414,24 @@ Derives from `Control`. Docked at the bottom unless it sets Dock, as a StatusBar
 ### `StatusBarPanel` → `ToolStripStatusLabel` (partial)
 
 - Properties:
-  - mapped: `Icon` (image), `Tag`, `Text`, `ToolTipText`
+  - mapped: `Alignment` (→ `TextAlign`), `Icon` (image), `Tag`, `Text`, `ToolTipText`, `Width`
   - translated:
-    - `AutoSize` (Spring springs; Contents and None size the label to its text.)
-    - `BorderStyle` (Sunken, the default, and Raised become a sunken or raised border on all sides; None has none.)
+    - `AutoSize` (set: `{target}.Spring = {value} == WinForms.StatusBarPanelAutoSize.Spring; {target}.AutoSize = {value} != WinForms.StatusBarPanelAutoSize.None;`; read: `({target}.Spring ? WinForms.StatusBarPanelAutoSize.Spring : {target}.AutoSize ? WinForms.StatusBarPanelAutoSize.Contents : WinForms.StatusBarPanelAutoSize.None)`): Spring springs, Contents sizes the label to its text and None, the default, keeps its Width (AutoSize off); in InitializeComponent each panel gets these directly.
+    - `BorderStyle` (set: `{target}.BorderSides = {value} == WinForms.StatusBarPanelBorderStyle.None ? ToolStripStatusLabelBorderSides.None : ToolStripStatusLabelBorderSides.All; {target}.BorderStyle = {value} == WinForms.StatusBarPanelBorderStyle.Raised ? Border3DStyle.RaisedInner : Border3DStyle.SunkenOuter;`; read: `({target}.BorderSides == ToolStripStatusLabelBorderSides.None ? WinForms.StatusBarPanelBorderStyle.None : {target}.BorderStyle == Border3DStyle.RaisedInner ? WinForms.StatusBarPanelBorderStyle.Raised : WinForms.StatusBarPanelBorderStyle.Sunken)`): Sunken, the default, and Raised become a sunken or raised border on all sides; None has none.
+    - `Parent` (read: `({target}.Owner as StatusStrip)`): The status strip the label is on.
+  - compat:
+    - `MinWidth` (from `Hawkynt.NativeForms.WinForms`): The narrowest a panel of a fixed width gets; in InitializeComponent the panel's Width is raised to it. A spring or Contents panel may still get narrower.
   - dropped:
     - `Name`: NativeForms tool strip items have no Name; the field identifies the item.
   - unsupported:
-    - `Alignment` (`#if WINFORMS_ORIGINAL`): Status labels place their text themselves (ToolStripItem.TextAlign, #552).
-    - `MinWidth` (`#if WINFORMS_ORIGINAL`): Status labels have no minimum width.
     - `Style` (`#if WINFORMS_ORIGINAL`): Owner-drawn panels have no counterpart; the label shows its text.
-    - `Width` (`#if WINFORMS_ORIGINAL`): Status labels size themselves to their text unless they spring (ToolStripItem.Width, #552).
 
 - Methods:
   - dropped:
     - `ISupportInitialize.BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
     - `ISupportInitialize.EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+    - `BeginInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
+    - `EndInit`: NativeForms controls do not implement ISupportInitialize, so there is nothing to bracket.
 
 ### `StatusStrip` → `StatusStrip` (mapped)
 
@@ -1611,6 +1605,36 @@ Derives from `ToolStripControlHost`.
 - Methods:
   - mapped: `AutoCompleteCustomSource.Add`, `AutoCompleteCustomSource.AddRange`, `Items.Add`, `Items.AddRange`
 
+### `ToolStripContainer` → `ToolStripContainer` (mapped)
+
+Derives from `ContainerControl`. The edge panels and the content panel are made with the container; the designer's ContentPanel.Controls.Add and TopToolStripPanel.Controls.Add go to them.
+
+- Properties:
+  - mapped: `BottomToolStripPanel`, `BottomToolStripPanelVisible`, `ContentPanel`, `LeftToolStripPanel`, `LeftToolStripPanelVisible`, `RightToolStripPanel`, `RightToolStripPanelVisible`, `TopToolStripPanel`, `TopToolStripPanelVisible`
+  - dropped:
+    - `ActiveControl`: WinForms makes the tool strip container and its panels ContainerControls; NativeForms makes them panels, so the form or user control around them keeps the active control, validates and scales.
+    - `AutoValidate`: Validation of the controls in a tool strip container belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+    - `CurrentAutoScaleDimensions`: WinForms makes the tool strip container and its panels ContainerControls; NativeForms makes them panels, so the form or user control around them keeps the active control, validates and scales.
+
+- Events:
+  - dropped:
+    - `AutoValidateChanged`: Validation of the controls in a tool strip container belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+
+- Methods:
+  - dropped:
+    - `Validate`: Validation of the controls in a tool strip container belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+    - `ValidateChildren`: Validation of the controls in a tool strip container belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+
+### `ToolStripContentPanel` → `ToolStripContentPanel` (mapped)
+
+Derives from `Panel`.
+
+- Properties:
+  - mapped: `RenderMode` (enum), `Renderer`
+
+- Events:
+  - mapped: `Load`, `RendererChanged`
+
 ### `ToolStripDropDownButton` → `ToolStripDropDownButton` (mapped)
 
 Derives from `ToolStripDropDownItem`.
@@ -1644,6 +1668,36 @@ Derives from `ToolStripDropDownItem`.
 
 - Events:
   - mapped: `CheckStateChanged`, `CheckedChanged`
+
+### `ToolStripPanel` → `ToolStripPanel` (mapped)
+
+Derives from `ContainerControl`.
+
+- Properties:
+  - mapped: `AutoSize`, `Locked`, `Orientation` (enum), `RenderMode` (enum), `Renderer`, `RowMargin`, `Rows`
+  - dropped:
+    - `ActiveControl`: WinForms makes the tool strip container and its panels ContainerControls; NativeForms makes them panels, so the form or user control around them keeps the active control, validates and scales.
+    - `AutoValidate`: Validation of the controls in a tool strip panel belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+    - `CurrentAutoScaleDimensions`: WinForms makes the tool strip container and its panels ContainerControls; NativeForms makes them panels, so the form or user control around them keeps the active control, validates and scales.
+
+- Events:
+  - mapped: `AutoSizeChanged`, `RendererChanged`
+  - dropped:
+    - `AutoValidateChanged`: Validation of the controls in a tool strip panel belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+
+- Methods:
+  - mapped: `BeginInit`, `EndInit`, `Join`, `PointToRow`
+  - dropped:
+    - `Validate`: Validation of the controls in a tool strip panel belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+    - `ValidateChildren`: Validation of the controls in a tool strip panel belongs to the form or user control around it: validate there (ValidateChildren, AutoValidate).
+
+### `ToolStripPanelRow` → `ToolStripPanelRow` (mapped)
+
+- Properties:
+  - mapped: `Bounds`, `Controls`, `DisplayRectangle`, `Margin`, `Orientation` (enum), `Padding`, `ToolStripPanel`
+
+- Methods:
+  - mapped: `CanMove`
 
 ### `ToolStripProgressBar` → `ToolStripProgressBarItem` (mapped)
 
@@ -1721,7 +1775,7 @@ Derives from `ToolStripControlHost`.
 Derives from `Control`.
 
 - Properties:
-  - mapped: `AutoSize`, `LargeChange`, `Maximum`, `Minimum`, `Orientation` (enum), `RightToLeftLayout`, `SmallChange`, `TickFrequency`, `TickStyle` (enum), `Value`
+  - mapped: `AutoSize` (WinForms default `true` written out), `LargeChange`, `Maximum`, `Minimum`, `Orientation` (enum), `RightToLeftLayout`, `SmallChange`, `TickFrequency`, `TickStyle` (enum), `Value`
 
 - Events:
   - mapped: `AutoSizeChanged`, `RightToLeftLayoutChanged`, `Scroll`, `ValueChanged`
@@ -1768,14 +1822,23 @@ Derives from `ScrollBar`.
 Derives from `WebBrowserBase`. WebView hosts the platform's browser engine instead of Internet Explorer.
 
 - Properties:
-  - mapped: `AllowNavigation`, `AllowWebBrowserDrop` (→ `AllowExternalDrop`), `IsWebBrowserContextMenuEnabled` (→ `ContextMenuEnabled`), `ScrollBarsEnabled`, `Url` (uri), `WebBrowserShortcutsEnabled` (→ `ShortcutsEnabled`)
+  - mapped: `AllowNavigation`, `AllowWebBrowserDrop` (→ `AllowExternalDrop`), `IsBusy`, `IsWebBrowserContextMenuEnabled` (→ `ContextMenuEnabled`), `ScrollBarsEnabled`, `StatusText`, `Url` (uri), `WebBrowserShortcutsEnabled` (→ `ShortcutsEnabled`)
+  - mapped with a difference:
+    - `ObjectForScripting`: A [ComVisible(true)] class is marked [ScriptObject] and partial, so pages reach its public methods through window.external without COM; each call returns a promise to the page.
   - translated:
     - `DocumentText` (set: `{target}.NavigateToString({value});`): Setting it shows the HTML; the engines hand a document's text out only asynchronously (ExecuteScriptAsync).
     - `ScriptErrorsSuppressed` (set: `{target}.ScriptDialogsEnabled = !{value};`; read: `!{target}.ScriptDialogsEnabled`): As in Windows Forms it silences every dialog the page opens (alert, confirm, prompt); script errors themselves never show a dialog in these engines.
+  - compat:
+    - `EncryptionLevel` (from `Hawkynt.NativeForms.WinForms`): Bit128 for an https document, Insecure for any other, Unknown without one.
+    - `IsOffline` (from `Hawkynt.NativeForms.WinForms`): Always false: the engines have no offline mode.
+    - `ReadyState` (from `Hawkynt.NativeForms.WinForms`): Uninitialized, Loading or Complete; the engines do not report Loaded and Interactive.
+    - `Version` (from `Hawkynt.NativeForms.WinForms`): The engine's version (WebView2, WebKitGTK or WebKit), not Internet Explorer's.
 
 - Events:
+  - mapped: `CanGoBackChanged`, `CanGoForwardChanged`, `StatusTextChanged`
   - mapped with a difference:
     - `DocumentCompleted` (handler takes `WebViewNavigatedEventArgs`): The address is a string; raised for the top-level document only, not for each frame.
+    - `EncryptionLevelChanged` (→ `Navigated`): Raised after every top-level navigation, which is when the level can change; read EncryptionLevel.
     - `FileDownload` (→ `DownloadStarting`): The arguments carry the address and file name, and Cancel refuses the download.
     - `Navigated` (handler takes `WebViewNavigatedEventArgs`): The address is a string.
     - `Navigating` (handler takes `WebViewNavigatingEventArgs`): The address is a string.
@@ -1785,6 +1848,15 @@ Derives from `WebBrowserBase`. WebView hosts the platform's browser engine inste
 - Methods:
   - translated:
     - `Refresh` (call: `{target}.Reload();`): Reloads the page; the refresh options are not passed.
+  - compat:
+    - `GoHome` (from `Hawkynt.NativeForms.WinForms`): Loads WebBrowserCompat.HomePage: Internet Explorer's start page on Windows unless set, else a blank page.
+    - `GoSearch` (from `Hawkynt.NativeForms.WinForms`): Loads WebBrowserCompat.SearchPage: Internet Explorer's search page on Windows unless set, else a blank page.
+    - `Navigate` (from `Hawkynt.NativeForms.WinForms`): A new window is a form of its own with a WebView; a frame name the page has no frame of opens one too.
+    - `ShowPageSetupDialog` (from `Hawkynt.NativeForms.WinForms`): Opens the engine's print UI, which holds the page settings.
+    - `ShowPrintDialog` (from `Hawkynt.NativeForms.WinForms`): Opens the engine's print UI.
+    - `ShowPrintPreviewDialog` (from `Hawkynt.NativeForms.WinForms`): Opens the engine's print UI, which previews the pages.
+    - `ShowPropertiesDialog` (from `Hawkynt.NativeForms.WinForms`): A message box with the title, address, protocol and connection.
+    - `ShowSaveAsDialog` (from `Hawkynt.NativeForms.WinForms`): Saves the markup (or, as a text file, the text) where the user chooses.
 
 ## Base types
 
@@ -2017,7 +2089,7 @@ Derives from `ToolStripItem`.
 Derives from `ToolStrip`; its members do not carry over. A drop-down is a window of its own in WinForms; NativeForms' ToolStripDropDown is a component, so only the members listed here carry over.
 
 - Properties:
-  - mapped: `AllowMerge`, `AutoClose`, `DefaultDropDownDirection` (enum), `DropShadowEnabled`
+  - mapped: `AllowMerge`, `AutoClose`, `DefaultDropDownDirection` (enum), `DropShadowEnabled`, `RightToLeft` (enum)
 
 - Events:
   - mapped: `Closed`, `Closing`, `Opened`, `Opening`
@@ -2213,6 +2285,8 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.SizeGripStyle` | `Hawkynt.NativeForms.SizeGripStyle` | – | – |
 | `System.Windows.Forms.SizeType` | `Hawkynt.NativeForms.SizeType` | – | – |
 | `System.Windows.Forms.SortOrder` | `Hawkynt.NativeForms.SortOrder` | – | – |
+| `System.Windows.Forms.StatusBarPanelAutoSize` | `Hawkynt.NativeForms.WinForms.StatusBarPanelAutoSize` | – | – |
+| `System.Windows.Forms.StatusBarPanelBorderStyle` | `Hawkynt.NativeForms.WinForms.StatusBarPanelBorderStyle` | – | – |
 | `System.Windows.Forms.TabAlignment` | `Hawkynt.NativeForms.TabAlignment` | – | – |
 | `System.Windows.Forms.TabAppearance` | `Hawkynt.NativeForms.TabAppearance` | – | – |
 | `System.Windows.Forms.TabDrawMode` | `Hawkynt.NativeForms.TabDrawMode` | – | – |
@@ -2239,6 +2313,9 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.TreeViewDrawMode` | `Hawkynt.NativeForms.TreeViewDrawMode` | – | – |
 | `System.Windows.Forms.UnhandledExceptionMode` | `Hawkynt.NativeForms.UnhandledExceptionMode` | – | – |
 | `System.Windows.Forms.View` | `Hawkynt.NativeForms.ListViewView` | – | – |
+| `System.Windows.Forms.WebBrowserEncryptionLevel` | `Hawkynt.NativeForms.WinForms.WebBrowserEncryptionLevel` | – | – |
+| `System.Windows.Forms.WebBrowserReadyState` | `Hawkynt.NativeForms.WinForms.WebBrowserReadyState` | – | – |
+| `System.Windows.Forms.WebBrowserRefreshOption` | `Hawkynt.NativeForms.WinForms.WebBrowserRefreshOption` | – | – |
 
 ## GDI+ drawing
 
@@ -2266,8 +2343,8 @@ same way, and the project references the package only when converted drawing is 
 | Area | Types | Mapped members | Unsupported members | Unsupported types |
 | --- | ---: | ---: | ---: | --- |
 | shapes | 16 | 47 | 6 | – |
-| text | 14 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection` |
-| images | 17 | 59 | 16 | – |
+| text | 14 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection`, `FontCollection` |
+| images | 17 | 59 | 17 | `Metafile`, `MetafileHeader`, `MetaHeader`, `WmfPlaceableFileHeader`, `EmfType`, `EmfPlusRecordType`, `MetafileFrameUnit`, `PlayRecordCallback`, `CachedBitmap`, `ToolboxBitmapAttribute`, `BitmapSuffixInSameAssemblyAttribute`, `BitmapSuffixInSatelliteAssemblyAttribute` |
 | transforms | 4 | 47 | 6 | – |
 | clipping | 2 | 27 | 4 | – |
 | paths | 2 | 30 | 11 | – |
@@ -2275,7 +2352,7 @@ same way, and the project references the package only when converted drawing is 
 | hatches | 3 | 7 | 0 | – |
 | compositing | 6 | 8 | 0 | – |
 | pens and brushes | 12 | 17 | 7 | `CustomLineCap`, `AdjustableArrowCap`, `PenAlignment` |
-| state | 5 | 19 | 10 | `IDeviceContext` |
+| state | 5 | 19 | 10 | `CopyPixelOperation`, `IDeviceContext` |
 | visual styles | 59 | 29 | 1 | – |
 
 ### Shapes
@@ -2291,17 +2368,17 @@ same way, and the project references the package only when converted drawing is 
   - mapped (state): `Save`, `Restore`, `BeginContainer`, `EndContainer`, `Flush`, `Dispose`, `DpiX`, `DpiY`, `GetNearestColor`, `FromHwnd`, `FromImage`
   - unsupported (images):
     - `DrawImageAbort`: No callback stops an image while it is drawn.
-    - `EnumerateMetafileProc`: No metafiles.
-    - `DrawCachedBitmap`: No cached device bitmaps.
+    - `EnumerateMetafileProc`: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+    - `DrawCachedBitmap`: GDI device-context state and device-dependent cached bitmaps have no counterpart: each backend owns its drawing state.
   - unsupported (state):
     - `FromHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `GetHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `ReleaseHdc`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
-    - `GetHalftonePalette`: No palettes.
-    - `CopyFromScreen`: No screen capture.
-    - `EnumerateMetafile`: No metafiles.
-    - `AddMetafileComment`: No metafiles.
-    - `GetContextInfo`: No device context.
+    - `GetHalftonePalette`: Indexed colour palettes have no counterpart: every image is 32-bit ARGB.
+    - `CopyFromScreen`: Drawing on or capturing the screen outside the application's windows has no counterpart: Wayland and macOS let an application draw only in its own windows.
+    - `EnumerateMetafile`: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+    - `AddMetafileComment`: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+    - `GetContextInfo`: GDI device-context state and device-dependent cached bitmaps have no counterpart: each backend owns its drawing state.
 
 - `System.Drawing.Color` → `System.Drawing.Color`: The same System.Drawing.Primitives type.
   - mapped: every member
@@ -2365,9 +2442,9 @@ same way, and the project references the package only when converted drawing is 
   - unsupported:
     - `SetTabStops`: Tabs are drawn as the platform draws them.
     - `GetTabStops`: Tabs are drawn as the platform draws them.
-    - `DigitSubstitutionLanguage`: Digits are drawn as the platform draws them.
-    - `DigitSubstitutionMethod`: Digits are drawn as the platform draws them.
-    - `SetDigitSubstitution`: Digits are drawn as the platform draws them.
+    - `DigitSubstitutionLanguage`: Digits are shaped by the platform's text engine for the user's locale; there is no per-string substitution to set.
+    - `DigitSubstitutionMethod`: Digits are shaped by the platform's text engine for the user's locale; there is no per-string substitution to set.
+    - `SetDigitSubstitution`: Digits are shaped by the platform's text engine for the user's locale; there is no per-string substitution to set.
 
 - `System.Drawing.StringAlignment` → `Hawkynt.NativeForms.WinForms.Drawing.StringAlignment`
   - mapped: every member
@@ -2386,15 +2463,17 @@ same way, and the project references the package only when converted drawing is 
   - unsupported:
     - `GetCellAscent`: The backends measure a line, not the ascent and descent of a face.
     - `GetCellDescent`: The backends measure a line, not the ascent and descent of a face.
-    - `Families`: The backends do not list the installed families.
-    - `GetFamilies`: The backends do not list the installed families.
+    - `Families`: The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.
+    - `GetFamilies`: The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.
 
 - `System.Drawing.Text.GenericFontFamilies` → `Hawkynt.NativeForms.WinForms.Drawing.GenericFontFamilies`
   - mapped: every member
 
-- `System.Drawing.Text.PrivateFontCollection` → unsupported: Fonts come from the platform.
+- `System.Drawing.Text.PrivateFontCollection` → unsupported: The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.
 
-- `System.Drawing.Text.InstalledFontCollection` → unsupported: Fonts come from the platform.
+- `System.Drawing.Text.InstalledFontCollection` → unsupported: The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.
+
+- `System.Drawing.Text.FontCollection` → unsupported: The backends offer no list of installed or private font families: a font is named by its family, and the platform finds it.
 
 - `System.Drawing.CharacterRange` → `Hawkynt.NativeForms.WinForms.Drawing.CharacterRange`
   - mapped: every member
@@ -2472,6 +2551,30 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Imaging.ColorChannelFlag` → `Hawkynt.NativeForms.WinForms.Drawing.ColorChannelFlag`: Named only; SetOutputChannel has no counterpart.
   - mapped: every member
 
+- `System.Drawing.Imaging.Metafile` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+
+- `System.Drawing.Imaging.MetafileHeader` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+
+- `System.Drawing.Imaging.MetaHeader` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+
+- `System.Drawing.Imaging.WmfPlaceableFileHeader` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+
+- `System.Drawing.Imaging.EmfType` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+
+- `System.Drawing.Imaging.EmfPlusRecordType` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+
+- `System.Drawing.Imaging.MetafileFrameUnit` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+
+- `System.Drawing.Imaging.PlayRecordCallback` → unsupported: Metafiles (EMF, WMF) are recordings of Windows GDI calls; NativeForms draws through each platform's own graphics and plays none back.
+
+- `System.Drawing.Imaging.CachedBitmap` → unsupported: GDI device-context state and device-dependent cached bitmaps have no counterpart: each backend owns its drawing state.
+
+- `System.Drawing.ToolboxBitmapAttribute` → unsupported: A Visual Studio designer adornment or toolbox picture; the NativeForms designer draws its own.
+
+- `System.Drawing.BitmapSuffixInSameAssemblyAttribute` → unsupported: A Visual Studio designer adornment or toolbox picture; the NativeForms designer draws its own.
+
+- `System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute` → unsupported: A Visual Studio designer adornment or toolbox picture; the NativeForms designer draws its own.
+
 - `System.Drawing.Image` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion. The package loads one (FromFile, FromStream: decoded in-house, an animated GIF or ANI as an AnimatedImage) and copies it (Clone), and reads its Size, Tag and resolution (96 DPI); writes it (Save: PNG, BMP or an icon, encoded in-house); a member IImage lacks fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member but those below
   - unsupported:
@@ -2488,6 +2591,7 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.Icon` → `Hawkynt.NativeForms.Drawing.IImage`: The toolkit's image through the WinForms mapping's image conversion; Icon.ExtractAssociatedIcon is IImage.ExtractAssociatedIcon, the platform's file icon; `new Icon(file, stream or icon[, size])` becomes the package's `Icons`, ToBitmap a copy that keeps the transparency, Save an icon file. A member IImage lacks (ExtractIcon) fails the compiler check, and a drawing method using one is kept whole.
   - mapped: every member but those below
   - unsupported:
+    - `ExtractIcon`: Icons inside executables and DLLs are Win32 resources; IImage.ExtractAssociatedIcon gives a file's own icon on every platform.
     - `FromHandle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
     - `Handle`: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
 
@@ -2668,6 +2772,8 @@ same way, and the project references the package only when converted drawing is 
 
 - `System.Drawing.BufferedGraphicsManager` → `Hawkynt.NativeForms.WinForms.Drawing.BufferedGraphicsManager`
   - mapped: `Current`
+
+- `System.Drawing.CopyPixelOperation` → unsupported: Drawing on or capturing the screen outside the application's windows has no counterpart: Wayland and macOS let an application draw only in its own windows.
 
 - `System.Drawing.IDeviceContext` → unsupported: A Win32 GDI handle (HDC, HFONT, LOGFONT, HBITMAP, HICON, HRGN, HBRUSH) has no counterpart: each backend owns its native objects.
 

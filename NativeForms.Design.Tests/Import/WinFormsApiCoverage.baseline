@@ -1,17 +1,16 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 9645
-members missing: 1844
-members out of scope: 827
-members rewritten: 548
-types mapped: 1016
-types missing: 178
-types out of scope: 87
+members mapped: 9843
+members missing: 1217
+members out of scope: 1235
+members rewritten: 568
+types mapped: 1049
+types missing: 135
+types out of scope: 97
 types rewritten: 6
 
 member System.Drawing.Bitmap..ctor(Type, string): missing
-member System.Drawing.Bitmap..ctor(int, int, Graphics): missing
 member System.Drawing.Bitmap..ctor(int, int, int, PixelFormat, nint): missing
 member System.Drawing.Bitmap.ApplyEffect(Effect, Rectangle): missing
 member System.Drawing.Bitmap.ConvertFormat(PixelFormat): missing
@@ -21,28 +20,28 @@ member System.Drawing.Bitmap.FromResource(nint, string): out of scope
 member System.Drawing.Bitmap.GetHbitmap(): out of scope
 member System.Drawing.Bitmap.GetHbitmap(Color): out of scope
 member System.Drawing.Bitmap.GetHicon(): out of scope
-member System.Drawing.BitmapSuffixInSameAssemblyAttribute..ctor(): missing
-member System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute..ctor(): missing
+member System.Drawing.BitmapSuffixInSameAssemblyAttribute..ctor(): out of scope
+member System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute..ctor(): out of scope
 member System.Drawing.Brush.SetNativeBrush(nint): out of scope
 member System.Drawing.BufferedGraphics.Render(nint): out of scope
 member System.Drawing.BufferedGraphicsContext.Allocate(nint, Rectangle): out of scope
-member System.Drawing.CopyPixelOperation.Blackness: missing
-member System.Drawing.CopyPixelOperation.CaptureBlt: missing
-member System.Drawing.CopyPixelOperation.DestinationInvert: missing
-member System.Drawing.CopyPixelOperation.MergeCopy: missing
-member System.Drawing.CopyPixelOperation.MergePaint: missing
-member System.Drawing.CopyPixelOperation.NoMirrorBitmap: missing
-member System.Drawing.CopyPixelOperation.NotSourceCopy: missing
-member System.Drawing.CopyPixelOperation.NotSourceErase: missing
-member System.Drawing.CopyPixelOperation.PatCopy: missing
-member System.Drawing.CopyPixelOperation.PatInvert: missing
-member System.Drawing.CopyPixelOperation.PatPaint: missing
-member System.Drawing.CopyPixelOperation.SourceAnd: missing
-member System.Drawing.CopyPixelOperation.SourceCopy: missing
-member System.Drawing.CopyPixelOperation.SourceErase: missing
-member System.Drawing.CopyPixelOperation.SourceInvert: missing
-member System.Drawing.CopyPixelOperation.SourcePaint: missing
-member System.Drawing.CopyPixelOperation.Whiteness: missing
+member System.Drawing.CopyPixelOperation.Blackness: out of scope
+member System.Drawing.CopyPixelOperation.CaptureBlt: out of scope
+member System.Drawing.CopyPixelOperation.DestinationInvert: out of scope
+member System.Drawing.CopyPixelOperation.MergeCopy: out of scope
+member System.Drawing.CopyPixelOperation.MergePaint: out of scope
+member System.Drawing.CopyPixelOperation.NoMirrorBitmap: out of scope
+member System.Drawing.CopyPixelOperation.NotSourceCopy: out of scope
+member System.Drawing.CopyPixelOperation.NotSourceErase: out of scope
+member System.Drawing.CopyPixelOperation.PatCopy: out of scope
+member System.Drawing.CopyPixelOperation.PatInvert: out of scope
+member System.Drawing.CopyPixelOperation.PatPaint: out of scope
+member System.Drawing.CopyPixelOperation.SourceAnd: out of scope
+member System.Drawing.CopyPixelOperation.SourceCopy: out of scope
+member System.Drawing.CopyPixelOperation.SourceErase: out of scope
+member System.Drawing.CopyPixelOperation.SourceInvert: out of scope
+member System.Drawing.CopyPixelOperation.SourcePaint: out of scope
+member System.Drawing.CopyPixelOperation.Whiteness: out of scope
 member System.Drawing.Design.CategoryNameCollection..ctor(CategoryNameCollection): out of scope
 member System.Drawing.Design.CategoryNameCollection..ctor(string[]): out of scope
 member System.Drawing.Design.CategoryNameCollection.Contains(string): out of scope
@@ -188,60 +187,60 @@ member System.Drawing.FontConverter..ctor(): missing
 member System.Drawing.FontConverter.FontNameConverter..ctor(): missing
 member System.Drawing.FontConverter.FontUnitConverter..ctor(): missing
 member System.Drawing.FontFamily..ctor(string, FontCollection): missing
-member System.Drawing.FontFamily.Families: missing
+member System.Drawing.FontFamily.Families: out of scope
 member System.Drawing.FontFamily.GetCellAscent(FontStyle): missing
 member System.Drawing.FontFamily.GetCellDescent(FontStyle): missing
-member System.Drawing.FontFamily.GetFamilies(Graphics): missing
-member System.Drawing.Graphics.AddMetafileComment(byte[]): missing
-member System.Drawing.Graphics.CopyFromScreen(Point, Point, Size): missing
-member System.Drawing.Graphics.CopyFromScreen(Point, Point, Size, CopyPixelOperation): missing
-member System.Drawing.Graphics.CopyFromScreen(int, int, int, int, Size): missing
-member System.Drawing.Graphics.CopyFromScreen(int, int, int, int, Size, CopyPixelOperation): missing
-member System.Drawing.Graphics.DrawCachedBitmap(CachedBitmap, int, int): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): missing
-member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): missing
+member System.Drawing.FontFamily.GetFamilies(Graphics): out of scope
+member System.Drawing.Graphics.AddMetafileComment(byte[]): out of scope
+member System.Drawing.Graphics.CopyFromScreen(Point, Point, Size): out of scope
+member System.Drawing.Graphics.CopyFromScreen(Point, Point, Size, CopyPixelOperation): out of scope
+member System.Drawing.Graphics.CopyFromScreen(int, int, int, int, Size): out of scope
+member System.Drawing.Graphics.CopyFromScreen(int, int, int, int, Size, CopyPixelOperation): out of scope
+member System.Drawing.Graphics.DrawCachedBitmap(CachedBitmap, int, int): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, PointF[], RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Point[], Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, Rectangle, Rectangle, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint): out of scope
+member System.Drawing.Graphics.EnumerateMetafile(Metafile, RectangleF, RectangleF, GraphicsUnit, Graphics.EnumerateMetafileProc, nint, ImageAttributes): out of scope
 member System.Drawing.Graphics.FromHdc(nint): out of scope
 member System.Drawing.Graphics.FromHdc(nint, nint): out of scope
 member System.Drawing.Graphics.FromHdcInternal(nint): out of scope
 member System.Drawing.Graphics.FromHwndInternal(nint): out of scope
-member System.Drawing.Graphics.GetContextInfo(): missing
-member System.Drawing.Graphics.GetContextInfo(out PointF): missing
-member System.Drawing.Graphics.GetContextInfo(out PointF, out Region): missing
-member System.Drawing.Graphics.GetHalftonePalette(): missing
+member System.Drawing.Graphics.GetContextInfo(): out of scope
+member System.Drawing.Graphics.GetContextInfo(out PointF): out of scope
+member System.Drawing.Graphics.GetContextInfo(out PointF, out Region): out of scope
+member System.Drawing.Graphics.GetHalftonePalette(): out of scope
 member System.Drawing.Graphics.GetHdc(): out of scope
 member System.Drawing.Graphics.MeasureStringInternal(ReadOnlySpan<char>, Font, RectangleF, StringFormat, out int, out int): missing
 member System.Drawing.Graphics.ReleaseHdc(): out of scope
@@ -250,8 +249,8 @@ member System.Drawing.Graphics.ReleaseHdcInternal(nint): out of scope
 member System.Drawing.IDeviceContext.GetHdc(): out of scope
 member System.Drawing.IDeviceContext.ReleaseHdc(): out of scope
 member System.Drawing.Icon..ctor(Type, string): missing
-member System.Drawing.Icon.ExtractIcon(string, int, bool): missing
-member System.Drawing.Icon.ExtractIcon(string, int, int): missing
+member System.Drawing.Icon.ExtractIcon(string, int, bool): out of scope
+member System.Drawing.Icon.ExtractIcon(string, int, int): out of scope
 member System.Drawing.Icon.FromHandle(nint): out of scope
 member System.Drawing.Icon.Handle: out of scope
 member System.Drawing.IconConverter..ctor(): missing
@@ -273,8 +272,8 @@ member System.Drawing.Image.SelectActiveFrame(FrameDimension, int): missing
 member System.Drawing.Image.SetPropertyItem(PropertyItem): missing
 member System.Drawing.ImageConverter..ctor(): missing
 member System.Drawing.ImageFormatConverter..ctor(): missing
-member System.Drawing.Imaging.CachedBitmap..ctor(Bitmap, Graphics): missing
-member System.Drawing.Imaging.CachedBitmap.Dispose(): missing
+member System.Drawing.Imaging.CachedBitmap..ctor(Bitmap, Graphics): out of scope
+member System.Drawing.Imaging.CachedBitmap.Dispose(): out of scope
 member System.Drawing.Imaging.ColorMode.Argb32Mode: missing
 member System.Drawing.Imaging.ColorMode.Argb64Mode: missing
 member System.Drawing.Imaging.ColorPalette..ctor(PaletteType): missing
@@ -348,262 +347,262 @@ member System.Drawing.Imaging.Effects.TintEffect.Hue: missing
 member System.Drawing.Imaging.Effects.VividEffect..ctor(): missing
 member System.Drawing.Imaging.Effects.WhiteSaturationCurveEffect..ctor(CurveChannel, int): missing
 member System.Drawing.Imaging.Effects.WhiteSaturationCurveEffect.WhiteSaturation: missing
-member System.Drawing.Imaging.EmfPlusRecordType.BeginContainer: missing
-member System.Drawing.Imaging.EmfPlusRecordType.BeginContainerNoParams: missing
-member System.Drawing.Imaging.EmfPlusRecordType.Clear: missing
-member System.Drawing.Imaging.EmfPlusRecordType.Comment: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawArc: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawBeziers: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawClosedCurve: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawCurve: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawDriverString: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawEllipse: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawImage: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawImagePoints: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawLines: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawPath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawPie: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawRects: missing
-member System.Drawing.Imaging.EmfPlusRecordType.DrawString: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfAbortPath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfAlphaBlend: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfAngleArc: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfArcTo: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfBeginPath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfBitBlt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfChord: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfCloseFigure: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfColorCorrectPalette: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfColorMatchToTargetW: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateBrushIndirect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateColorSpace: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateColorSpaceW: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateDibPatternBrushPt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateMonoBrush: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfCreatePalette: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfCreatePen: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfDeleteColorSpace: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfDeleteObject: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfDrawEscape: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfEllipse: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfEndPath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfEof: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfExcludeClipRect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfExtCreateFontIndirect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfExtCreatePen: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfExtEscape: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfExtFloodFill: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfExtSelectClipRgn: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfExtTextOutA: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfExtTextOutW: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfFillPath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfFillRgn: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfFlattenPath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfForceUfiMapping: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfFrameRgn: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfGdiComment: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfGlsBoundedRecord: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfGlsRecord: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfGradientFill: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfHeader: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfIntersectClipRect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfInvertRgn: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfLineTo: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfMaskBlt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfMax: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfMin: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfModifyWorldTransform: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfMoveToEx: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfNamedEscpae: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfOffsetClipRgn: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPaintRgn: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPie: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPixelFormat: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPlgBlt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPlusRecordBase: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezier: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezier16: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezierTo: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezierTo16: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyDraw: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyDraw16: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyLineTo: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolygon: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolygon16: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolyline: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolyline16: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyTextOutA: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyTextOutW: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolygon: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolygon16: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyline: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyline16: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfPolylineTo16: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfRealizePalette: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfRectangle: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfReserved069: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfReserved117: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfResizePalette: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfRestoreDC: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfRoundArc: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfRoundRect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSaveDC: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfScaleViewportExtEx: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfScaleWindowExtEx: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSelectClipPath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSelectObject: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSelectPalette: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetArcDirection: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetBkColor: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetBkMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetBrushOrgEx: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetColorAdjustment: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetColorSpace: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetDIBitsToDevice: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetIcmMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetIcmProfileA: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetIcmProfileW: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetLayout: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetLinkedUfis: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMapMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMapperFlags: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMetaRgn: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMiterLimit: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetPaletteEntries: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetPixelV: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetPolyFillMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetROP2: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetStretchBltMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetTextAlign: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetTextColor: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetTextJustification: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetViewportExtEx: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetViewportOrgEx: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetWindowExtEx: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetWindowOrgEx: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSetWorldTransform: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfSmallTextOut: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfStartDoc: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfStretchBlt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfStretchDIBits: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfStrokeAndFillPath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfStrokePath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfTransparentBlt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EmfWidenPath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EndContainer: missing
-member System.Drawing.Imaging.EmfPlusRecordType.EndOfFile: missing
-member System.Drawing.Imaging.EmfPlusRecordType.FillClosedCurve: missing
-member System.Drawing.Imaging.EmfPlusRecordType.FillEllipse: missing
-member System.Drawing.Imaging.EmfPlusRecordType.FillPath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.FillPie: missing
-member System.Drawing.Imaging.EmfPlusRecordType.FillPolygon: missing
-member System.Drawing.Imaging.EmfPlusRecordType.FillRects: missing
-member System.Drawing.Imaging.EmfPlusRecordType.FillRegion: missing
-member System.Drawing.Imaging.EmfPlusRecordType.GetDC: missing
-member System.Drawing.Imaging.EmfPlusRecordType.Header: missing
-member System.Drawing.Imaging.EmfPlusRecordType.Invalid: missing
-member System.Drawing.Imaging.EmfPlusRecordType.Max: missing
-member System.Drawing.Imaging.EmfPlusRecordType.Min: missing
-member System.Drawing.Imaging.EmfPlusRecordType.MultiFormatEnd: missing
-member System.Drawing.Imaging.EmfPlusRecordType.MultiFormatSection: missing
-member System.Drawing.Imaging.EmfPlusRecordType.MultiFormatStart: missing
-member System.Drawing.Imaging.EmfPlusRecordType.MultiplyWorldTransform: missing
-member System.Drawing.Imaging.EmfPlusRecordType.Object: missing
-member System.Drawing.Imaging.EmfPlusRecordType.OffsetClip: missing
-member System.Drawing.Imaging.EmfPlusRecordType.ResetClip: missing
-member System.Drawing.Imaging.EmfPlusRecordType.ResetWorldTransform: missing
-member System.Drawing.Imaging.EmfPlusRecordType.Restore: missing
-member System.Drawing.Imaging.EmfPlusRecordType.RotateWorldTransform: missing
-member System.Drawing.Imaging.EmfPlusRecordType.Save: missing
-member System.Drawing.Imaging.EmfPlusRecordType.ScaleWorldTransform: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetAntiAliasMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetClipPath: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetClipRect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetClipRegion: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetCompositingMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetCompositingQuality: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetInterpolationMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetPageTransform: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetPixelOffsetMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetRenderingOrigin: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetTextContrast: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetTextRenderingHint: missing
-member System.Drawing.Imaging.EmfPlusRecordType.SetWorldTransform: missing
-member System.Drawing.Imaging.EmfPlusRecordType.Total: missing
-member System.Drawing.Imaging.EmfPlusRecordType.TranslateWorldTransform: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfAnimatePalette: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfArc: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfBitBlt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfChord: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfCreateBrushIndirect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfCreateFontIndirect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfCreatePalette: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfCreatePatternBrush: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfCreatePenIndirect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfCreateRegion: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfDeleteObject: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfDibBitBlt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfDibCreatePatternBrush: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfDibStretchBlt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfEllipse: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfEscape: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfExcludeClipRect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfExtFloodFill: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfExtTextOut: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfFillRegion: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfFloodFill: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfFrameRegion: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfIntersectClipRect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfInvertRegion: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfLineTo: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfMoveTo: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfOffsetCilpRgn: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfOffsetViewportOrg: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfOffsetWindowOrg: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfPaintRegion: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfPatBlt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfPie: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfPolyPolygon: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfPolygon: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfPolyline: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfRealizePalette: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfRecordBase: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfRectangle: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfResizePalette: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfRestoreDC: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfRoundRect: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSaveDC: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfScaleViewportExt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfScaleWindowExt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSelectClipRegion: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSelectObject: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSelectPalette: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetBkColor: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetBkMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetDibToDev: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetLayout: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetMapMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetMapperFlags: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetPalEntries: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetPixel: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetPolyFillMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetROP2: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetRelAbs: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetStretchBltMode: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextAlign: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextCharExtra: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextColor: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextJustification: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetViewportExt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetViewportOrg: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetWindowExt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfSetWindowOrg: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfStretchBlt: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfStretchDib: missing
-member System.Drawing.Imaging.EmfPlusRecordType.WmfTextOut: missing
-member System.Drawing.Imaging.EmfType.EmfOnly: missing
-member System.Drawing.Imaging.EmfType.EmfPlusDual: missing
-member System.Drawing.Imaging.EmfType.EmfPlusOnly: missing
+member System.Drawing.Imaging.EmfPlusRecordType.BeginContainer: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.BeginContainerNoParams: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Clear: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Comment: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawArc: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawBeziers: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawClosedCurve: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawCurve: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawDriverString: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawEllipse: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawImage: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawImagePoints: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawLines: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawPie: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawRects: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.DrawString: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfAbortPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfAlphaBlend: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfAngleArc: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfArcTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfBeginPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfBitBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfChord: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCloseFigure: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfColorCorrectPalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfColorMatchToTargetW: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateBrushIndirect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateColorSpace: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateColorSpaceW: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateDibPatternBrushPt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreateMonoBrush: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreatePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfCreatePen: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfDeleteColorSpace: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfDeleteObject: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfDrawEscape: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfEllipse: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfEndPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfEof: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExcludeClipRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtCreateFontIndirect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtCreatePen: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtEscape: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtFloodFill: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtSelectClipRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtTextOutA: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfExtTextOutW: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfFillPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfFillRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfFlattenPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfForceUfiMapping: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfFrameRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfGdiComment: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfGlsBoundedRecord: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfGlsRecord: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfGradientFill: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfHeader: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfIntersectClipRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfInvertRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfLineTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfMaskBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfMax: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfMin: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfModifyWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfMoveToEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfNamedEscpae: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfOffsetClipRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPaintRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPie: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPixelFormat: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPlgBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPlusRecordBase: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezier: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezier16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezierTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyBezierTo16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyDraw: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyDraw16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyLineTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolygon: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolygon16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolyline: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyPolyline16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyTextOutA: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyTextOutW: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolygon: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolygon16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyline: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolyline16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfPolylineTo16: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfRealizePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfRectangle: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfReserved069: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfReserved117: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfResizePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfRestoreDC: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfRoundArc: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfRoundRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSaveDC: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfScaleViewportExtEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfScaleWindowExtEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSelectClipPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSelectObject: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSelectPalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetArcDirection: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetBkColor: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetBkMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetBrushOrgEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetColorAdjustment: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetColorSpace: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetDIBitsToDevice: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetIcmMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetIcmProfileA: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetIcmProfileW: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetLayout: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetLinkedUfis: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMapMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMapperFlags: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMetaRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetMiterLimit: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetPaletteEntries: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetPixelV: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetPolyFillMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetROP2: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetStretchBltMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetTextAlign: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetTextColor: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetTextJustification: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetViewportExtEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetViewportOrgEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetWindowExtEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetWindowOrgEx: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSetWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfSmallTextOut: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfStartDoc: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfStretchBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfStretchDIBits: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfStrokeAndFillPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfStrokePath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfTransparentBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EmfWidenPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EndContainer: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.EndOfFile: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillClosedCurve: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillEllipse: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillPie: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillPolygon: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillRects: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.FillRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.GetDC: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Header: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Invalid: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Max: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Min: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.MultiFormatEnd: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.MultiFormatSection: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.MultiFormatStart: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.MultiplyWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Object: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.OffsetClip: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.ResetClip: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.ResetWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Restore: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.RotateWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Save: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.ScaleWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetAntiAliasMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetClipPath: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetClipRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetClipRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetCompositingMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetCompositingQuality: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetInterpolationMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetPageTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetPixelOffsetMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetRenderingOrigin: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetTextContrast: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetTextRenderingHint: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.SetWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.Total: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.TranslateWorldTransform: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfAnimatePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfArc: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfBitBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfChord: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreateBrushIndirect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreateFontIndirect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreatePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreatePatternBrush: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreatePenIndirect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfCreateRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfDeleteObject: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfDibBitBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfDibCreatePatternBrush: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfDibStretchBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfEllipse: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfEscape: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfExcludeClipRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfExtFloodFill: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfExtTextOut: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfFillRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfFloodFill: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfFrameRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfIntersectClipRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfInvertRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfLineTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfMoveTo: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfOffsetCilpRgn: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfOffsetViewportOrg: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfOffsetWindowOrg: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPaintRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPatBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPie: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPolyPolygon: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPolygon: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfPolyline: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfRealizePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfRecordBase: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfRectangle: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfResizePalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfRestoreDC: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfRoundRect: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSaveDC: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfScaleViewportExt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfScaleWindowExt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSelectClipRegion: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSelectObject: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSelectPalette: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetBkColor: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetBkMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetDibToDev: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetLayout: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetMapMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetMapperFlags: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetPalEntries: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetPixel: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetPolyFillMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetROP2: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetRelAbs: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetStretchBltMode: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextAlign: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextCharExtra: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextColor: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetTextJustification: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetViewportExt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetViewportOrg: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetWindowExt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfSetWindowOrg: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfStretchBlt: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfStretchDib: out of scope
+member System.Drawing.Imaging.EmfPlusRecordType.WmfTextOut: out of scope
+member System.Drawing.Imaging.EmfType.EmfOnly: out of scope
+member System.Drawing.Imaging.EmfType.EmfPlusDual: out of scope
+member System.Drawing.Imaging.EmfType.EmfPlusOnly: out of scope
 member System.Drawing.Imaging.Encoder..ctor(Guid): missing
 member System.Drawing.Imaging.Encoder.ChrominanceTable: missing
 member System.Drawing.Imaging.Encoder.ColorDepth: missing
@@ -728,84 +727,84 @@ member System.Drawing.Imaging.ImageFlags.None: missing
 member System.Drawing.Imaging.ImageFlags.PartiallyScalable: missing
 member System.Drawing.Imaging.ImageFlags.ReadOnly: missing
 member System.Drawing.Imaging.ImageFlags.Scalable: missing
-member System.Drawing.Imaging.MetaHeader..ctor(): missing
-member System.Drawing.Imaging.MetaHeader.HeaderSize: missing
-member System.Drawing.Imaging.MetaHeader.MaxRecord: missing
-member System.Drawing.Imaging.MetaHeader.NoObjects: missing
-member System.Drawing.Imaging.MetaHeader.NoParameters: missing
-member System.Drawing.Imaging.MetaHeader.Size: missing
-member System.Drawing.Imaging.MetaHeader.Type: missing
-member System.Drawing.Imaging.MetaHeader.Version: missing
-member System.Drawing.Imaging.Metafile..ctor(Stream): missing
-member System.Drawing.Imaging.Metafile..ctor(Stream, nint): missing
-member System.Drawing.Imaging.Metafile..ctor(Stream, nint, EmfType): missing
-member System.Drawing.Imaging.Metafile..ctor(Stream, nint, EmfType, string): missing
-member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle): missing
-member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle, MetafileFrameUnit): missing
-member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle, MetafileFrameUnit, EmfType): missing
-member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle, MetafileFrameUnit, EmfType, string): missing
-member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF): missing
-member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF, MetafileFrameUnit): missing
-member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF, MetafileFrameUnit, EmfType): missing
-member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF, MetafileFrameUnit, EmfType, string): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, EmfType): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, EmfType, string): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle, MetafileFrameUnit): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle, MetafileFrameUnit, EmfType): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle, MetafileFrameUnit, EmfType, string): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF, MetafileFrameUnit): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF, MetafileFrameUnit, EmfType): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF, MetafileFrameUnit, EmfType, string): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, WmfPlaceableFileHeader): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, WmfPlaceableFileHeader, bool): missing
-member System.Drawing.Imaging.Metafile..ctor(nint, bool): missing
-member System.Drawing.Imaging.Metafile..ctor(string): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, EmfType): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, EmfType, string): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit, EmfType): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit, EmfType, string): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit, string): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit, EmfType): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit, EmfType, string): missing
-member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit, string): missing
-member System.Drawing.Imaging.Metafile.GetHenhmetafile(): missing
-member System.Drawing.Imaging.Metafile.GetMetafileHeader(): missing
-member System.Drawing.Imaging.Metafile.GetMetafileHeader(Stream): missing
-member System.Drawing.Imaging.Metafile.GetMetafileHeader(nint): missing
-member System.Drawing.Imaging.Metafile.GetMetafileHeader(nint, WmfPlaceableFileHeader): missing
-member System.Drawing.Imaging.Metafile.GetMetafileHeader(string): missing
-member System.Drawing.Imaging.Metafile.PlayRecord(EmfPlusRecordType, int, int, byte[]): missing
-member System.Drawing.Imaging.MetafileFrameUnit.Document: missing
-member System.Drawing.Imaging.MetafileFrameUnit.GdiCompatible: missing
-member System.Drawing.Imaging.MetafileFrameUnit.Inch: missing
-member System.Drawing.Imaging.MetafileFrameUnit.Millimeter: missing
-member System.Drawing.Imaging.MetafileFrameUnit.Pixel: missing
-member System.Drawing.Imaging.MetafileFrameUnit.Point: missing
-member System.Drawing.Imaging.MetafileHeader.Bounds: missing
-member System.Drawing.Imaging.MetafileHeader.DpiX: missing
-member System.Drawing.Imaging.MetafileHeader.DpiY: missing
-member System.Drawing.Imaging.MetafileHeader.EmfPlusHeaderSize: missing
-member System.Drawing.Imaging.MetafileHeader.IsDisplay(): missing
-member System.Drawing.Imaging.MetafileHeader.IsEmf(): missing
-member System.Drawing.Imaging.MetafileHeader.IsEmfOrEmfPlus(): missing
-member System.Drawing.Imaging.MetafileHeader.IsEmfPlus(): missing
-member System.Drawing.Imaging.MetafileHeader.IsEmfPlusDual(): missing
-member System.Drawing.Imaging.MetafileHeader.IsEmfPlusOnly(): missing
-member System.Drawing.Imaging.MetafileHeader.IsWmf(): missing
-member System.Drawing.Imaging.MetafileHeader.IsWmfPlaceable(): missing
-member System.Drawing.Imaging.MetafileHeader.LogicalDpiX: missing
-member System.Drawing.Imaging.MetafileHeader.LogicalDpiY: missing
-member System.Drawing.Imaging.MetafileHeader.MetafileSize: missing
-member System.Drawing.Imaging.MetafileHeader.Type: missing
-member System.Drawing.Imaging.MetafileHeader.Version: missing
-member System.Drawing.Imaging.MetafileHeader.WmfHeader: missing
+member System.Drawing.Imaging.MetaHeader..ctor(): out of scope
+member System.Drawing.Imaging.MetaHeader.HeaderSize: out of scope
+member System.Drawing.Imaging.MetaHeader.MaxRecord: out of scope
+member System.Drawing.Imaging.MetaHeader.NoObjects: out of scope
+member System.Drawing.Imaging.MetaHeader.NoParameters: out of scope
+member System.Drawing.Imaging.MetaHeader.Size: out of scope
+member System.Drawing.Imaging.MetaHeader.Type: out of scope
+member System.Drawing.Imaging.MetaHeader.Version: out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, Rectangle, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(Stream, nint, RectangleF, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, Rectangle, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, RectangleF, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, WmfPlaceableFileHeader): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, WmfPlaceableFileHeader, bool): out of scope
+member System.Drawing.Imaging.Metafile..ctor(nint, bool): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, Rectangle, MetafileFrameUnit, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit, EmfType): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit, EmfType, string): out of scope
+member System.Drawing.Imaging.Metafile..ctor(string, nint, RectangleF, MetafileFrameUnit, string): out of scope
+member System.Drawing.Imaging.Metafile.GetHenhmetafile(): out of scope
+member System.Drawing.Imaging.Metafile.GetMetafileHeader(): out of scope
+member System.Drawing.Imaging.Metafile.GetMetafileHeader(Stream): out of scope
+member System.Drawing.Imaging.Metafile.GetMetafileHeader(nint): out of scope
+member System.Drawing.Imaging.Metafile.GetMetafileHeader(nint, WmfPlaceableFileHeader): out of scope
+member System.Drawing.Imaging.Metafile.GetMetafileHeader(string): out of scope
+member System.Drawing.Imaging.Metafile.PlayRecord(EmfPlusRecordType, int, int, byte[]): out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.Document: out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.GdiCompatible: out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.Inch: out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.Millimeter: out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.Pixel: out of scope
+member System.Drawing.Imaging.MetafileFrameUnit.Point: out of scope
+member System.Drawing.Imaging.MetafileHeader.Bounds: out of scope
+member System.Drawing.Imaging.MetafileHeader.DpiX: out of scope
+member System.Drawing.Imaging.MetafileHeader.DpiY: out of scope
+member System.Drawing.Imaging.MetafileHeader.EmfPlusHeaderSize: out of scope
+member System.Drawing.Imaging.MetafileHeader.IsDisplay(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsEmf(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsEmfOrEmfPlus(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsEmfPlus(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsEmfPlusDual(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsEmfPlusOnly(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsWmf(): out of scope
+member System.Drawing.Imaging.MetafileHeader.IsWmfPlaceable(): out of scope
+member System.Drawing.Imaging.MetafileHeader.LogicalDpiX: out of scope
+member System.Drawing.Imaging.MetafileHeader.LogicalDpiY: out of scope
+member System.Drawing.Imaging.MetafileHeader.MetafileSize: out of scope
+member System.Drawing.Imaging.MetafileHeader.Type: out of scope
+member System.Drawing.Imaging.MetafileHeader.Version: out of scope
+member System.Drawing.Imaging.MetafileHeader.WmfHeader: out of scope
 member System.Drawing.Imaging.MetafileType.Emf: missing
 member System.Drawing.Imaging.MetafileType.EmfPlusDual: missing
 member System.Drawing.Imaging.MetafileType.EmfPlusOnly: missing
@@ -828,16 +827,16 @@ member System.Drawing.Imaging.PropertyItem.Id: missing
 member System.Drawing.Imaging.PropertyItem.Len: missing
 member System.Drawing.Imaging.PropertyItem.Type: missing
 member System.Drawing.Imaging.PropertyItem.Value: missing
-member System.Drawing.Imaging.WmfPlaceableFileHeader..ctor(): missing
-member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxBottom: missing
-member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxLeft: missing
-member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxRight: missing
-member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxTop: missing
-member System.Drawing.Imaging.WmfPlaceableFileHeader.Checksum: missing
-member System.Drawing.Imaging.WmfPlaceableFileHeader.Hmf: missing
-member System.Drawing.Imaging.WmfPlaceableFileHeader.Inch: missing
-member System.Drawing.Imaging.WmfPlaceableFileHeader.Key: missing
-member System.Drawing.Imaging.WmfPlaceableFileHeader.Reserved: missing
+member System.Drawing.Imaging.WmfPlaceableFileHeader..ctor(): out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxBottom: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxLeft: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxRight: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.BboxTop: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.Checksum: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.Hmf: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.Inch: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.Key: out of scope
+member System.Drawing.Imaging.WmfPlaceableFileHeader.Reserved: out of scope
 member System.Drawing.Interop.LOGFONT.<_lfFaceName>e__FixedBuffer.FixedElementField: out of scope
 member System.Drawing.Interop.LOGFONT.lfCharSet: out of scope
 member System.Drawing.Interop.LOGFONT.lfClipPrecision: out of scope
@@ -872,25 +871,11 @@ member System.Drawing.Pen.TranslateTransform(float, float, MatrixOrder): missing
 member System.Drawing.Printing.MarginsConverter..ctor(): out of scope
 member System.Drawing.Printing.PageSettings.CopyToHdevmode(nint): out of scope
 member System.Drawing.Printing.PageSettings.SetHdevmode(nint): out of scope
-member System.Drawing.Printing.PreviewPageInfo..ctor(Image, Size): missing
-member System.Drawing.Printing.PreviewPageInfo.Image: missing
-member System.Drawing.Printing.PreviewPageInfo.PhysicalSize: missing
-member System.Drawing.Printing.PreviewPrintController..ctor(): missing
-member System.Drawing.Printing.PreviewPrintController.GetPreviewPageInfo(): missing
-member System.Drawing.Printing.PreviewPrintController.UseAntiAlias: missing
-member System.Drawing.Printing.PrintController..ctor(): missing
-member System.Drawing.Printing.PrintController.IsPreview: missing
-member System.Drawing.Printing.PrintController.OnEndPage(PrintDocument, PrintPageEventArgs): missing
-member System.Drawing.Printing.PrintController.OnEndPrint(PrintDocument, PrintEventArgs): missing
-member System.Drawing.Printing.PrintController.OnStartPage(PrintDocument, PrintPageEventArgs): missing
-member System.Drawing.Printing.PrintController.OnStartPrint(PrintDocument, PrintEventArgs): missing
-member System.Drawing.Printing.PrintDocument.PrintController: missing
 member System.Drawing.Printing.PrinterSettings.GetHdevmode(): out of scope
 member System.Drawing.Printing.PrinterSettings.GetHdevmode(PageSettings): out of scope
 member System.Drawing.Printing.PrinterSettings.GetHdevnames(): out of scope
 member System.Drawing.Printing.PrinterSettings.SetHdevmode(nint): out of scope
 member System.Drawing.Printing.PrinterSettings.SetHdevnames(nint): out of scope
-member System.Drawing.Printing.StandardPrintController..ctor(): missing
 member System.Drawing.Region.Equals(Region, Graphics): missing
 member System.Drawing.Region.FromHrgn(nint): out of scope
 member System.Drawing.Region.GetHrgn(Graphics): out of scope
@@ -998,10 +983,10 @@ member System.Drawing.StringDigitSubstitute.National: missing
 member System.Drawing.StringDigitSubstitute.None: missing
 member System.Drawing.StringDigitSubstitute.Traditional: missing
 member System.Drawing.StringDigitSubstitute.User: missing
-member System.Drawing.StringFormat.DigitSubstitutionLanguage: missing
-member System.Drawing.StringFormat.DigitSubstitutionMethod: missing
+member System.Drawing.StringFormat.DigitSubstitutionLanguage: out of scope
+member System.Drawing.StringFormat.DigitSubstitutionMethod: out of scope
 member System.Drawing.StringFormat.GetTabStops(out float): missing
-member System.Drawing.StringFormat.SetDigitSubstitution(int, StringDigitSubstitute): missing
+member System.Drawing.StringFormat.SetDigitSubstitution(int, StringDigitSubstitute): out of scope
 member System.Drawing.StringFormat.SetTabStops(float, float[]): missing
 member System.Drawing.StringUnit.Display: missing
 member System.Drawing.StringUnit.Document: missing
@@ -1014,23 +999,23 @@ member System.Drawing.StringUnit.World: missing
 member System.Drawing.SystemColors.UseAlternativeColorSet: missing
 member System.Drawing.SystemIcons.GetStockIcon(StockIconId, StockIconOptions): missing
 member System.Drawing.SystemIcons.GetStockIcon(StockIconId, int): missing
-member System.Drawing.Text.FontCollection.Dispose(): missing
-member System.Drawing.Text.FontCollection.Dispose(bool): missing
-member System.Drawing.Text.FontCollection.Families: missing
-member System.Drawing.Text.InstalledFontCollection..ctor(): missing
-member System.Drawing.Text.PrivateFontCollection..ctor(): missing
-member System.Drawing.Text.PrivateFontCollection.AddFontFile(string): missing
-member System.Drawing.Text.PrivateFontCollection.AddMemoryFont(nint, int): missing
-member System.Drawing.ToolboxBitmapAttribute..ctor(Type): missing
-member System.Drawing.ToolboxBitmapAttribute..ctor(Type, string): missing
-member System.Drawing.ToolboxBitmapAttribute..ctor(string): missing
-member System.Drawing.ToolboxBitmapAttribute.Default: missing
-member System.Drawing.ToolboxBitmapAttribute.GetImage(Type): missing
-member System.Drawing.ToolboxBitmapAttribute.GetImage(Type, bool): missing
-member System.Drawing.ToolboxBitmapAttribute.GetImage(Type, string, bool): missing
-member System.Drawing.ToolboxBitmapAttribute.GetImage(object): missing
-member System.Drawing.ToolboxBitmapAttribute.GetImage(object, bool): missing
-member System.Drawing.ToolboxBitmapAttribute.GetImageFromResource(Type, string, bool): missing
+member System.Drawing.Text.FontCollection.Dispose(): out of scope
+member System.Drawing.Text.FontCollection.Dispose(bool): out of scope
+member System.Drawing.Text.FontCollection.Families: out of scope
+member System.Drawing.Text.InstalledFontCollection..ctor(): out of scope
+member System.Drawing.Text.PrivateFontCollection..ctor(): out of scope
+member System.Drawing.Text.PrivateFontCollection.AddFontFile(string): out of scope
+member System.Drawing.Text.PrivateFontCollection.AddMemoryFont(nint, int): out of scope
+member System.Drawing.ToolboxBitmapAttribute..ctor(Type): out of scope
+member System.Drawing.ToolboxBitmapAttribute..ctor(Type, string): out of scope
+member System.Drawing.ToolboxBitmapAttribute..ctor(string): out of scope
+member System.Drawing.ToolboxBitmapAttribute.Default: out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImage(Type): out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImage(Type, bool): out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImage(Type, string, bool): out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImage(object): out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImage(object, bool): out of scope
+member System.Drawing.ToolboxBitmapAttribute.GetImageFromResource(Type, string, bool): out of scope
 member System.Resources.ResXDataNode..ctor(string, ResXFileRef): missing
 member System.Resources.ResXDataNode..ctor(string, ResXFileRef, Func<Type, string>): missing
 member System.Resources.ResXDataNode..ctor(string, object): missing
@@ -1223,31 +1208,12 @@ member System.Windows.Forms.BindingContext.OnCollectionChanged(CollectionChangeE
 member System.Windows.Forms.BindingContext.Remove(object): missing
 member System.Windows.Forms.BindingContext.RemoveCore(object): missing
 member System.Windows.Forms.BindingContext.UpdateBinding(BindingContext, Binding): missing
-member System.Windows.Forms.BindingManagerBase..ctor(): missing
-member System.Windows.Forms.BindingManagerBase.GetItemProperties(): missing
-member System.Windows.Forms.BindingManagerBase.GetItemProperties(ArrayList, ArrayList): missing
-member System.Windows.Forms.BindingManagerBase.GetItemProperties(Type, int, ArrayList, ArrayList): missing
-member System.Windows.Forms.BindingManagerBase.GetListName(ArrayList): missing
 member System.Windows.Forms.BindingManagerBase.UpdateIsBinding(): missing
 member System.Windows.Forms.BindingManagerBase.onCurrentChangedHandler: missing
 member System.Windows.Forms.BindingManagerBase.onPositionChangedHandler: missing
 member System.Windows.Forms.BindingNavigator.BeginInit(): missing
 member System.Windows.Forms.BindingNavigator.EndInit(): missing
 member System.Windows.Forms.BindingNavigator.OnRefreshItems(): missing
-member System.Windows.Forms.BindingSource.ApplySort(ListSortDescriptionCollection): missing
-member System.Windows.Forms.BindingSource.ApplySort(PropertyDescriptor, ListSortDirection): missing
-member System.Windows.Forms.BindingSource.GetItemProperties(PropertyDescriptor[]): missing
-member System.Windows.Forms.BindingSource.GetListName(PropertyDescriptor[]): missing
-member System.Windows.Forms.BindingSource.GetRelatedCurrencyManager(string): missing
-member System.Windows.Forms.BindingSource.ResetAllowNew(): missing
-member System.Windows.Forms.BindingSource.SortDescriptions: missing
-member System.Windows.Forms.BindingSource.SortDirection: missing
-member System.Windows.Forms.BindingSource.SortProperty: missing
-member System.Windows.Forms.BindingSource.SupportsAdvancedSorting: missing
-member System.Windows.Forms.BindingSource.SupportsChangeNotification: missing
-member System.Windows.Forms.BindingSource.SupportsFiltering: missing
-member System.Windows.Forms.BindingSource.SupportsSearching: missing
-member System.Windows.Forms.BindingSource.SupportsSorting: missing
 member System.Windows.Forms.BindingsCollection.Add(Binding): missing
 member System.Windows.Forms.BindingsCollection.AddCore(Binding): missing
 member System.Windows.Forms.BindingsCollection.Clear(): missing
@@ -1267,8 +1233,6 @@ member System.Windows.Forms.Border3DSide.Middle: missing
 member System.Windows.Forms.Border3DSide.Right: missing
 member System.Windows.Forms.Border3DSide.Top: missing
 member System.Windows.Forms.CloseReason.FormOwnerClosing: missing
-member System.Windows.Forms.CloseReason.TaskManagerClosing: missing
-member System.Windows.Forms.CloseReason.WindowsShutDown: missing
 member System.Windows.Forms.ColorDialog.Instance: out of scope
 member System.Windows.Forms.ColorDialog.Options: out of scope
 member System.Windows.Forms.ColumnHeaderConverter..ctor(): out of scope
@@ -1285,11 +1249,8 @@ member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.Handl
 member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.InPropertySet: out of scope
 member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.LoadState(RegistryKey): out of scope
 member System.Windows.Forms.ComponentModel.Com2Interop.IComPropertyBrowser.SaveState(RegistryKey): out of scope
-member System.Windows.Forms.ContainerControl..ctor(): out of scope
 member System.Windows.Forms.ContainerControl.ScaleMinMaxSize(float, float, bool): out of scope
 member System.Windows.Forms.ContextMenu.ProcessCmdKey(ref Message, Keys, Control): out of scope
-member System.Windows.Forms.ContextMenu.RightToLeft: missing
-member System.Windows.Forms.Control..ctor(): out of scope
 member System.Windows.Forms.Control..ctor(Control, string): out of scope
 member System.Windows.Forms.Control..ctor(Control, string, int, int, int, int): out of scope
 member System.Windows.Forms.Control..ctor(string): out of scope
@@ -1597,7 +1558,6 @@ member System.Windows.Forms.DataGridTextBoxColumn.HideEditBox(): missing
 member System.Windows.Forms.DataGridTextBoxColumn.PaintText(Graphics, Rectangle, string, Brush, Brush, bool): missing
 member System.Windows.Forms.DataGridTextBoxColumn.PaintText(Graphics, Rectangle, string, bool): missing
 member System.Windows.Forms.DataGridTextBoxColumn.TextBox: missing
-member System.Windows.Forms.DataGridView.AccessibilityNotifyCurrentCellChanged(Point): out of scope
 member System.Windows.Forms.DataGridView.AdjustColumnHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool): out of scope
 member System.Windows.Forms.DataGridView.AdjustedTopLeftHeaderBorderStyle: out of scope
 member System.Windows.Forms.DataGridView.AdvancedCellBorderStyle: out of scope
@@ -1605,27 +1565,15 @@ member System.Windows.Forms.DataGridView.AdvancedColumnHeadersBorderStyle: out o
 member System.Windows.Forms.DataGridView.AdvancedRowHeadersBorderStyle: out of scope
 member System.Windows.Forms.DataGridView.CreateColumnsInstance(): out of scope
 member System.Windows.Forms.DataGridView.CreateRowsInstance(): out of scope
-member System.Windows.Forms.DataGridView.DataGridViewAccessibleObject..ctor(DataGridView): out of scope
 member System.Windows.Forms.DataGridView.DataGridViewControlCollection..ctor(DataGridView): out of scope
 member System.Windows.Forms.DataGridView.DataGridViewControlCollection.CopyTo(Control[], int): out of scope
 member System.Windows.Forms.DataGridView.DataGridViewControlCollection.Insert(int, Control): out of scope
-member System.Windows.Forms.DataGridView.DataGridViewTopRowAccessibleObject..ctor(): out of scope
-member System.Windows.Forms.DataGridView.DataGridViewTopRowAccessibleObject..ctor(DataGridView): out of scope
-member System.Windows.Forms.DataGridView.DataGridViewTopRowAccessibleObject.Owner: out of scope
 member System.Windows.Forms.DataGridView.EditingPanel: out of scope
 member System.Windows.Forms.DataGridView.HorizontalScrollBar: out of scope
 member System.Windows.Forms.DataGridView.OnCellStyleContentChanged(DataGridViewCellStyleContentChangedEventArgs): out of scope
 member System.Windows.Forms.DataGridView.OnColumnDividerWidthChanged(DataGridViewColumnEventArgs): out of scope
-member System.Windows.Forms.DataGridView.OnColumnHeadersBorderStyleChanged(EventArgs): out of scope
-member System.Windows.Forms.DataGridView.OnColumnHeadersDefaultCellStyleChanged(EventArgs): out of scope
-member System.Windows.Forms.DataGridView.OnColumnHeadersHeightChanged(EventArgs): out of scope
-member System.Windows.Forms.DataGridView.OnColumnHeadersHeightSizeModeChanged(DataGridViewAutoSizeModeEventArgs): out of scope
 member System.Windows.Forms.DataGridView.OnDataError(bool, DataGridViewDataErrorEventArgs): out of scope
 member System.Windows.Forms.DataGridView.OnRowDividerHeightChanged(DataGridViewRowEventArgs): out of scope
-member System.Windows.Forms.DataGridView.OnRowHeadersBorderStyleChanged(EventArgs): out of scope
-member System.Windows.Forms.DataGridView.OnRowHeadersDefaultCellStyleChanged(EventArgs): out of scope
-member System.Windows.Forms.DataGridView.OnRowHeadersWidthChanged(EventArgs): out of scope
-member System.Windows.Forms.DataGridView.OnRowHeadersWidthSizeModeChanged(DataGridViewAutoSizeModeEventArgs): out of scope
 member System.Windows.Forms.DataGridView.OnRowStateChanged(int, DataGridViewRowStateChangedEventArgs): out of scope
 member System.Windows.Forms.DataGridView.OnRowUnshared(DataGridViewRowEventArgs): out of scope
 member System.Windows.Forms.DataGridView.PaintBackground(Graphics, Rectangle, Rectangle): out of scope
@@ -1683,11 +1631,9 @@ member System.Windows.Forms.DataGridViewBand.Dispose(bool): out of scope
 member System.Windows.Forms.DataGridViewBand.HeaderCellCore: out of scope
 member System.Windows.Forms.DataGridViewBand.IsRow: out of scope
 member System.Windows.Forms.DataGridViewButtonCell..ctor(): out of scope
-member System.Windows.Forms.DataGridViewButtonCell.DataGridViewButtonCellAccessibleObject..ctor(DataGridViewCell): out of scope
 member System.Windows.Forms.DataGridViewButtonCell.FlatStyle: out of scope
 member System.Windows.Forms.DataGridViewButtonCell.UseColumnTextForButtonValue (set): out of scope
 member System.Windows.Forms.DataGridViewCell..ctor(): out of scope
-member System.Windows.Forms.DataGridViewCell.AccessibilityObject: out of scope
 member System.Windows.Forms.DataGridViewCell.AdjustCellBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool): out of scope
 member System.Windows.Forms.DataGridViewCell.BorderWidths(DataGridViewAdvancedBorderStyle): out of scope
 member System.Windows.Forms.DataGridViewCell.ClickUnsharesRow(DataGridViewCellEventArgs): out of scope
@@ -1695,9 +1641,6 @@ member System.Windows.Forms.DataGridViewCell.Clone(): out of scope
 member System.Windows.Forms.DataGridViewCell.ContentClickUnsharesRow(DataGridViewCellEventArgs): out of scope
 member System.Windows.Forms.DataGridViewCell.ContentDoubleClickUnsharesRow(DataGridViewCellEventArgs): out of scope
 member System.Windows.Forms.DataGridViewCell.CreateAccessibilityInstance(): out of scope
-member System.Windows.Forms.DataGridViewCell.DataGridViewCellAccessibleObject..ctor(): out of scope
-member System.Windows.Forms.DataGridViewCell.DataGridViewCellAccessibleObject..ctor(DataGridViewCell): out of scope
-member System.Windows.Forms.DataGridViewCell.DataGridViewCellAccessibleObject.Owner: out of scope
 member System.Windows.Forms.DataGridViewCell.DetachEditingControl(): out of scope
 member System.Windows.Forms.DataGridViewCell.Dispose(): out of scope
 member System.Windows.Forms.DataGridViewCell.Dispose(bool): out of scope
@@ -1781,7 +1724,6 @@ member System.Windows.Forms.DataGridViewCellStyleScopes.RowHeaders: out of scope
 member System.Windows.Forms.DataGridViewCellStyleScopes.Rows: out of scope
 member System.Windows.Forms.DataGridViewCheckBoxCell..ctor(): out of scope
 member System.Windows.Forms.DataGridViewCheckBoxCell..ctor(bool): out of scope
-member System.Windows.Forms.DataGridViewCheckBoxCell.DataGridViewCheckBoxCellAccessibleObject..ctor(DataGridViewCell): out of scope
 member System.Windows.Forms.DataGridViewCheckBoxCell.EditingCellFormattedValue: out of scope
 member System.Windows.Forms.DataGridViewCheckBoxCell.EditingCellValueChanged: out of scope
 member System.Windows.Forms.DataGridViewCheckBoxCell.FalseValue (set): out of scope
@@ -1802,10 +1744,8 @@ member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute.No: out
 member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute.Visible: out of scope
 member System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute.Yes: out of scope
 member System.Windows.Forms.DataGridViewColumnDividerDoubleClickEventArgs..ctor(int, HandledMouseEventArgs): out of scope
-member System.Windows.Forms.DataGridViewColumnHeaderCell.DataGridViewColumnHeaderCellAccessibleObject..ctor(DataGridViewColumnHeaderCell): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell..ctor(): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.AutoComplete (set): out of scope
-member System.Windows.Forms.DataGridViewComboBoxCell.DataGridViewComboBoxCellAccessibleObject..ctor(DataGridViewCell): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.DataSource (set): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.DisplayMember (set): out of scope
 member System.Windows.Forms.DataGridViewComboBoxCell.DisplayStyle (set): out of scope
@@ -1828,13 +1768,11 @@ member System.Windows.Forms.DataGridViewElement.State: out of scope
 member System.Windows.Forms.DataGridViewHeaderCell.ButtonState: out of scope
 member System.Windows.Forms.DataGridViewImageCell..ctor(): out of scope
 member System.Windows.Forms.DataGridViewImageCell..ctor(bool): out of scope
-member System.Windows.Forms.DataGridViewImageCell.DataGridViewImageCellAccessibleObject..ctor(DataGridViewCell): out of scope
 member System.Windows.Forms.DataGridViewImageCell.Description (set): out of scope
 member System.Windows.Forms.DataGridViewImageCell.ImageLayout (set): out of scope
 member System.Windows.Forms.DataGridViewImageCell.ValueIsIcon: out of scope
 member System.Windows.Forms.DataGridViewLinkCell..ctor(): out of scope
 member System.Windows.Forms.DataGridViewLinkCell.ActiveLinkColor: out of scope
-member System.Windows.Forms.DataGridViewLinkCell.DataGridViewLinkCellAccessibleObject..ctor(DataGridViewCell): out of scope
 member System.Windows.Forms.DataGridViewLinkCell.LinkBehavior: out of scope
 member System.Windows.Forms.DataGridViewLinkCell.LinkColor: out of scope
 member System.Windows.Forms.DataGridViewLinkCell.LinkVisited: out of scope
@@ -1842,15 +1780,11 @@ member System.Windows.Forms.DataGridViewLinkCell.TrackVisitedState: out of scope
 member System.Windows.Forms.DataGridViewLinkCell.UseColumnTextForLinkValue (set): out of scope
 member System.Windows.Forms.DataGridViewLinkCell.VisitedLinkColor: out of scope
 member System.Windows.Forms.DataGridViewRow..ctor(): out of scope
-member System.Windows.Forms.DataGridViewRow.AccessibilityObject: out of scope
 member System.Windows.Forms.DataGridViewRow.AdjustRowHeaderBorderStyle(DataGridViewAdvancedBorderStyle, DataGridViewAdvancedBorderStyle, bool, bool, bool, bool): out of scope
 member System.Windows.Forms.DataGridViewRow.CreateAccessibilityInstance(): out of scope
 member System.Windows.Forms.DataGridViewRow.CreateCells(DataGridView): out of scope
 member System.Windows.Forms.DataGridViewRow.CreateCells(DataGridView, params object[]): out of scope
 member System.Windows.Forms.DataGridViewRow.CreateCellsInstance(): out of scope
-member System.Windows.Forms.DataGridViewRow.DataGridViewRowAccessibleObject..ctor(): out of scope
-member System.Windows.Forms.DataGridViewRow.DataGridViewRowAccessibleObject..ctor(DataGridViewRow): out of scope
-member System.Windows.Forms.DataGridViewRow.DataGridViewRowAccessibleObject.Owner: out of scope
 member System.Windows.Forms.DataGridViewRow.DrawFocus(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, DataGridViewCellStyle, bool): out of scope
 member System.Windows.Forms.DataGridViewRow.Paint(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool): out of scope
 member System.Windows.Forms.DataGridViewRow.PaintCells(Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, bool, bool, DataGridViewPaintParts): out of scope
@@ -1861,7 +1795,6 @@ member System.Windows.Forms.DataGridViewRowCollection.InsertRange(int, params Da
 member System.Windows.Forms.DataGridViewRowCollection.List: out of scope
 member System.Windows.Forms.DataGridViewRowCollection.OnCollectionChanged(CollectionChangeEventArgs): out of scope
 member System.Windows.Forms.DataGridViewRowDividerDoubleClickEventArgs..ctor(int, HandledMouseEventArgs): out of scope
-member System.Windows.Forms.DataGridViewRowHeaderCell.DataGridViewRowHeaderCellAccessibleObject..ctor(DataGridViewRowHeaderCell): out of scope
 member System.Windows.Forms.DataGridViewRowPostPaintEventArgs..ctor(DataGridView, Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, string, DataGridViewCellStyle, bool, bool): out of scope
 member System.Windows.Forms.DataGridViewRowPostPaintEventArgs.ClipBounds (set): out of scope
 member System.Windows.Forms.DataGridViewRowPrePaintEventArgs..ctor(DataGridView, Graphics, Rectangle, Rectangle, int, DataGridViewElementStates, string, DataGridViewCellStyle, bool, bool): out of scope
@@ -1873,7 +1806,6 @@ member System.Windows.Forms.DataGridViewSelectedColumnCollection.Insert(int, Dat
 member System.Windows.Forms.DataGridViewSelectedRowCollection.Clear(): out of scope
 member System.Windows.Forms.DataGridViewSelectedRowCollection.Insert(int, DataGridViewRow): out of scope
 member System.Windows.Forms.DataGridViewTextBoxCell..ctor(): out of scope
-member System.Windows.Forms.DataGridViewTextBoxCell.DataGridViewTextBoxCellAccessibleObject..ctor(DataGridViewCell): out of scope
 member System.Windows.Forms.DataGridViewTextBoxCell.MaxInputLength (set): out of scope
 member System.Windows.Forms.DataGridViewTopLeftHeaderCell..ctor(): out of scope
 member System.Windows.Forms.DataGridViewTopLeftHeaderCell.DataGridViewTopLeftHeaderCellAccessibleObject..ctor(DataGridViewTopLeftHeaderCell): out of scope
@@ -2047,8 +1979,6 @@ member System.Windows.Forms.GridTableStylesCollection.RemoveAt(int): missing
 member System.Windows.Forms.GridTableStylesCollection.this[int]: missing
 member System.Windows.Forms.GridTableStylesCollection.this[string]: missing
 member System.Windows.Forms.GridTablesFactory.CreateGridTables(DataGridTableStyle, object, string, BindingContext): missing
-member System.Windows.Forms.HandledMouseEventArgs..ctor(MouseButtons, int, int, int, int): missing
-member System.Windows.Forms.HandledMouseEventArgs..ctor(MouseButtons, int, int, int, int, bool): missing
 member System.Windows.Forms.HtmlDocument.ActiveElement: missing
 member System.Windows.Forms.HtmlDocument.ActiveLinkColor: missing
 member System.Windows.Forms.HtmlDocument.All: missing
@@ -2236,8 +2166,6 @@ member System.Windows.Forms.IAsyncDropTarget.OnAsyncDragDrop(DragEventArgs): mis
 member System.Windows.Forms.ICommandExecutor.Execute(): missing
 member System.Windows.Forms.IComponentEditorPageSite.GetControl(): missing
 member System.Windows.Forms.IComponentEditorPageSite.SetDirty(): missing
-member System.Windows.Forms.ICurrencyManagerProvider.CurrencyManager: missing
-member System.Windows.Forms.ICurrencyManagerProvider.GetRelatedCurrencyManager(string): missing
 member System.Windows.Forms.IDataGridColumnStyleEditingNotificationService.ColumnStartedEditing(Control): missing
 member System.Windows.Forms.IDataGridEditingService.BeginEdit(DataGridColumnStyle, int): missing
 member System.Windows.Forms.IDataGridEditingService.EndEdit(DataGridColumnStyle, int, bool): missing
@@ -2246,10 +2174,6 @@ member System.Windows.Forms.IDataGridViewEditingCell.EditingCellValueChanged: mi
 member System.Windows.Forms.IDataGridViewEditingCell.GetEditingCellFormattedValue(DataGridViewDataErrorContexts): missing
 member System.Windows.Forms.IDataGridViewEditingCell.PrepareEditingCellForEdit(bool): missing
 member System.Windows.Forms.IFileReaderService.OpenFileFromSource(string): missing
-member System.Windows.Forms.ITypedDataObject.TryGetData<T>(out T): missing
-member System.Windows.Forms.ITypedDataObject.TryGetData<T>(string, Func<TypeName, Type>, bool, out T): missing
-member System.Windows.Forms.ITypedDataObject.TryGetData<T>(string, bool, out T): missing
-member System.Windows.Forms.ITypedDataObject.TryGetData<T>(string, out T): missing
 member System.Windows.Forms.IWindowTarget.OnHandleChange(nint): missing
 member System.Windows.Forms.IWindowTarget.OnMessage(ref Message): missing
 member System.Windows.Forms.ImageIndexConverter..ctor(): missing
@@ -2285,15 +2209,7 @@ member System.Windows.Forms.LinkState.Active: missing
 member System.Windows.Forms.LinkState.Hover: missing
 member System.Windows.Forms.LinkState.Normal: missing
 member System.Windows.Forms.LinkState.Visited: missing
-member System.Windows.Forms.ListBindingConverter..ctor(): missing
-member System.Windows.Forms.ListBindingHelper.GetList(object): missing
-member System.Windows.Forms.ListBindingHelper.GetList(object, string): missing
-member System.Windows.Forms.ListBindingHelper.GetListItemProperties(object): missing
-member System.Windows.Forms.ListBindingHelper.GetListItemProperties(object, PropertyDescriptor[]): missing
-member System.Windows.Forms.ListBindingHelper.GetListItemProperties(object, string, PropertyDescriptor[]): missing
-member System.Windows.Forms.ListBindingHelper.GetListItemType(object): missing
-member System.Windows.Forms.ListBindingHelper.GetListItemType(object, string): missing
-member System.Windows.Forms.ListBindingHelper.GetListName(object, PropertyDescriptor[]): missing
+member System.Windows.Forms.ListBindingConverter..ctor(): out of scope
 member System.Windows.Forms.ListBox.AddItemsCore(object[]): out of scope
 member System.Windows.Forms.ListBox.CreateItemCollection(): out of scope
 member System.Windows.Forms.ListBox.ObjectCollection..ctor(ListBox, ListBox.ObjectCollection): out of scope
@@ -2315,17 +2231,7 @@ member System.Windows.Forms.Menu.FindShortcut: out of scope
 member System.Windows.Forms.Menu.Handle: out of scope
 member System.Windows.Forms.Menu.MenuItemCollection..ctor(Menu): out of scope
 member System.Windows.Forms.Menu.ProcessCmdKey(ref Message, Keys): out of scope
-member System.Windows.Forms.MenuItem.BarBreak: missing
-member System.Windows.Forms.MenuItem.Break: missing
-member System.Windows.Forms.MenuItem.DrawItem: missing
-member System.Windows.Forms.MenuItem.MeasureItem: missing
 member System.Windows.Forms.MenuItem.MenuID: out of scope
-member System.Windows.Forms.MenuItem.OnDrawItem(DrawItemEventArgs): missing
-member System.Windows.Forms.MenuItem.OnMeasureItem(MeasureItemEventArgs): missing
-member System.Windows.Forms.MenuItem.OnSelect(EventArgs): missing
-member System.Windows.Forms.MenuItem.OwnerDraw: missing
-member System.Windows.Forms.MenuItem.PerformSelect(): missing
-member System.Windows.Forms.MenuItem.Select: missing
 member System.Windows.Forms.Message.GetLParam(Type): out of scope
 member System.Windows.Forms.MonthCalendar.GetDisplayRange(bool): missing
 member System.Windows.Forms.MonthCalendar.HitArea.CalendarBackground: missing
@@ -2364,9 +2270,6 @@ member System.Windows.Forms.NativeWindow.WmDpiChangedBeforeParent(ref Message): 
 member System.Windows.Forms.NativeWindow.WndProc(ref Message): out of scope
 member System.Windows.Forms.NavigateEventArgs..ctor(bool): missing
 member System.Windows.Forms.NavigateEventArgs.Forward: missing
-member System.Windows.Forms.NumericUpDown.BeginInit(): missing
-member System.Windows.Forms.NumericUpDown.EndInit(): missing
-member System.Windows.Forms.NumericUpDown.ParseEditText(): missing
 member System.Windows.Forms.OpacityConverter..ctor(): missing
 member System.Windows.Forms.OwnerDrawPropertyBag..ctor(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.OwnerDrawPropertyBag.BackColor: missing
@@ -2382,9 +2285,6 @@ member System.Windows.Forms.PopupEventArgs.IsBalloon: missing
 member System.Windows.Forms.PreProcessControlState.MessageNeeded: missing
 member System.Windows.Forms.PreProcessControlState.MessageNotNeeded: missing
 member System.Windows.Forms.PreProcessControlState.MessageProcessed: missing
-member System.Windows.Forms.PrintControllerWithStatusDialog..ctor(PrintController): missing
-member System.Windows.Forms.PrintControllerWithStatusDialog..ctor(PrintController, string): missing
-member System.Windows.Forms.ProgressBar.Increment(int): missing
 member System.Windows.Forms.PropertyGrid.BrowsableAttributes: missing
 member System.Windows.Forms.PropertyGrid.CanShowCommands: missing
 member System.Windows.Forms.PropertyGrid.ContextMenuDefaultLocation: missing
@@ -2394,7 +2294,6 @@ member System.Windows.Forms.PropertyGrid.DrawFlatToolbar: missing
 member System.Windows.Forms.PropertyGrid.OnComComponentNameChanged(ComponentRenameEventArgs): missing
 member System.Windows.Forms.PropertyGrid.OnNotifyPropertyValueUIItemsChanged(object, EventArgs): missing
 member System.Windows.Forms.PropertyGrid.OnPropertyTabChanged(PropertyTabChangedEventArgs): missing
-member System.Windows.Forms.PropertyGrid.OnSelectedGridItemChanged(SelectedGridItemChangedEventArgs): missing
 member System.Windows.Forms.PropertyGrid.PropertyTabCollection.AddTabType(Type): missing
 member System.Windows.Forms.PropertyGrid.PropertyTabCollection.AddTabType(Type, PropertyTabScope): missing
 member System.Windows.Forms.PropertyGrid.PropertyTabCollection.Clear(PropertyTabScope): missing
@@ -2440,7 +2339,6 @@ member System.Windows.Forms.RichTextBoxWordPunctuations.All: out of scope
 member System.Windows.Forms.RichTextBoxWordPunctuations.Custom: out of scope
 member System.Windows.Forms.RichTextBoxWordPunctuations.Level1: out of scope
 member System.Windows.Forms.RichTextBoxWordPunctuations.Level2: out of scope
-member System.Windows.Forms.ScrollBar..ctor(): out of scope
 member System.Windows.Forms.ScrollProperties..ctor(ScrollableControl): out of scope
 member System.Windows.Forms.ScrollableControl..ctor(): out of scope
 member System.Windows.Forms.ScrollableControl.DockPaddingEdgesConverter..ctor(): out of scope
@@ -2448,27 +2346,11 @@ member System.Windows.Forms.SelectionRangeConverter..ctor(): missing
 member System.Windows.Forms.SplitterPanel..ctor(SplitContainer): out of scope
 member System.Windows.Forms.StatusBar.DrawItem: missing
 member System.Windows.Forms.StatusBar.OnDrawItem(StatusBarDrawItemEventArgs): missing
-member System.Windows.Forms.StatusBar.OnPanelClick(StatusBarPanelClickEventArgs): missing
-member System.Windows.Forms.StatusBar.Panels: missing
-member System.Windows.Forms.StatusBar.StatusBarPanelCollection..ctor(StatusBar): missing
+member System.Windows.Forms.StatusBar.StatusBarPanelCollection..ctor(StatusBar): out of scope
 member System.Windows.Forms.StatusBarDrawItemEventArgs..ctor(Graphics, Font, Rectangle, int, DrawItemState, StatusBarPanel): missing
 member System.Windows.Forms.StatusBarDrawItemEventArgs..ctor(Graphics, Font, Rectangle, int, DrawItemState, StatusBarPanel, Color, Color): missing
 member System.Windows.Forms.StatusBarDrawItemEventArgs.Panel: missing
-member System.Windows.Forms.StatusBarPanel.Alignment: missing
-member System.Windows.Forms.StatusBarPanel.BeginInit(): missing
-member System.Windows.Forms.StatusBarPanel.EndInit(): missing
-member System.Windows.Forms.StatusBarPanel.MinWidth: missing
-member System.Windows.Forms.StatusBarPanel.Parent: missing
 member System.Windows.Forms.StatusBarPanel.Style: missing
-member System.Windows.Forms.StatusBarPanel.Width: missing
-member System.Windows.Forms.StatusBarPanelAutoSize.Contents: missing
-member System.Windows.Forms.StatusBarPanelAutoSize.None: missing
-member System.Windows.Forms.StatusBarPanelAutoSize.Spring: missing
-member System.Windows.Forms.StatusBarPanelBorderStyle.None: missing
-member System.Windows.Forms.StatusBarPanelBorderStyle.Raised: missing
-member System.Windows.Forms.StatusBarPanelBorderStyle.Sunken: missing
-member System.Windows.Forms.StatusBarPanelClickEventArgs..ctor(StatusBarPanel, MouseButtons, int, int, int): missing
-member System.Windows.Forms.StatusBarPanelClickEventArgs.StatusBarPanel: missing
 member System.Windows.Forms.StatusBarPanelStyle.OwnerDraw: missing
 member System.Windows.Forms.StatusBarPanelStyle.Text: missing
 member System.Windows.Forms.StructFormat.Ansi: missing
@@ -2512,28 +2394,6 @@ member System.Windows.Forms.ToolBarButtonStyle.ToggleButton: missing
 member System.Windows.Forms.ToolBarTextAlign.Right: missing
 member System.Windows.Forms.ToolBarTextAlign.Underneath: missing
 member System.Windows.Forms.ToolStrip.SetItemParent(ToolStripItem, ToolStrip): out of scope
-member System.Windows.Forms.ToolStripContainer..ctor(): missing
-member System.Windows.Forms.ToolStripContainer.BottomToolStripPanel: missing
-member System.Windows.Forms.ToolStripContainer.BottomToolStripPanelVisible: missing
-member System.Windows.Forms.ToolStripContainer.ContentPanel: missing
-member System.Windows.Forms.ToolStripContainer.Controls: missing
-member System.Windows.Forms.ToolStripContainer.LeftToolStripPanel: missing
-member System.Windows.Forms.ToolStripContainer.LeftToolStripPanelVisible: missing
-member System.Windows.Forms.ToolStripContainer.RightToolStripPanel: missing
-member System.Windows.Forms.ToolStripContainer.RightToolStripPanelVisible: missing
-member System.Windows.Forms.ToolStripContainer.TopToolStripPanel: missing
-member System.Windows.Forms.ToolStripContainer.TopToolStripPanelVisible: missing
-member System.Windows.Forms.ToolStripContentPanel..ctor(): missing
-member System.Windows.Forms.ToolStripContentPanel.Load: missing
-member System.Windows.Forms.ToolStripContentPanel.OnLoad(EventArgs): missing
-member System.Windows.Forms.ToolStripContentPanel.OnRendererChanged(EventArgs): missing
-member System.Windows.Forms.ToolStripContentPanel.RenderMode: missing
-member System.Windows.Forms.ToolStripContentPanel.Renderer: missing
-member System.Windows.Forms.ToolStripContentPanel.RendererChanged: missing
-member System.Windows.Forms.ToolStripContentPanelRenderEventArgs..ctor(Graphics, ToolStripContentPanel): missing
-member System.Windows.Forms.ToolStripContentPanelRenderEventArgs.Graphics: missing
-member System.Windows.Forms.ToolStripContentPanelRenderEventArgs.Handled: missing
-member System.Windows.Forms.ToolStripContentPanelRenderEventArgs.ToolStripContentPanel: missing
 member System.Windows.Forms.ToolStripDropDown.AllowItemReorder: out of scope
 member System.Windows.Forms.ToolStripDropDown.AllowTransparency: out of scope
 member System.Windows.Forms.ToolStripDropDown.BackgroundImageChanged: out of scope
@@ -2575,32 +2435,8 @@ member System.Windows.Forms.ToolStripDropDown.TopLevel: out of scope
 member System.Windows.Forms.ToolStripDropDown.TopMost: out of scope
 member System.Windows.Forms.ToolStripDropDown.Validated: out of scope
 member System.Windows.Forms.ToolStripDropDown.Validating: out of scope
-member System.Windows.Forms.ToolStripManager.LoadSettings(Form): missing
-member System.Windows.Forms.ToolStripManager.LoadSettings(Form, string): missing
-member System.Windows.Forms.ToolStripManager.SaveSettings(Form): missing
-member System.Windows.Forms.ToolStripManager.SaveSettings(Form, string): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection..ctor(ToolStripPanel): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection..ctor(ToolStripPanel, ToolStripPanelRow[]): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection.Add(ToolStripPanelRow): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection.AddRange(ToolStripPanel.ToolStripPanelRowCollection): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection.AddRange(params ToolStripPanelRow[]): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection.Clear(): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection.Contains(ToolStripPanelRow): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection.CopyTo(ToolStripPanelRow[], int): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection.IndexOf(ToolStripPanelRow): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection.Insert(int, ToolStripPanelRow): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection.Remove(ToolStripPanelRow): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection.RemoveAt(int): missing
-member System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection.this[int]: missing
 member System.Windows.Forms.ToolStripProgressBar.ProgressBar: out of scope
-member System.Windows.Forms.ToolStripRenderer.DrawToolStripContentPanelBackground(ToolStripContentPanelRenderEventArgs): missing
-member System.Windows.Forms.ToolStripRenderer.InitializeContentPanel(ToolStripContentPanel): missing
-member System.Windows.Forms.ToolStripRenderer.OnRenderToolStripContentPanelBackground(ToolStripContentPanelRenderEventArgs): missing
-member System.Windows.Forms.ToolStripRenderer.RenderToolStripContentPanelBackground: missing
 member System.Windows.Forms.ToolTip.CreateParams: out of scope
-member System.Windows.Forms.TrackBar.BeginInit(): missing
-member System.Windows.Forms.TrackBar.EndInit(): missing
-member System.Windows.Forms.TrackBar.SetRange(int, int): missing
 member System.Windows.Forms.TreeNode.Deserialize(SerializationInfo, StreamingContext): out of scope
 member System.Windows.Forms.TreeNode.FromHandle(TreeView, nint): out of scope
 member System.Windows.Forms.TreeNode.Handle: out of scope
@@ -2609,81 +2445,26 @@ member System.Windows.Forms.TreeNodeConverter..ctor(): out of scope
 member System.Windows.Forms.TreeView.GetItemRenderStyles(TreeNode, int): out of scope
 member System.Windows.Forms.TreeViewImageIndexConverter..ctor(): out of scope
 member System.Windows.Forms.TreeViewImageKeyConverter..ctor(): out of scope
-member System.Windows.Forms.UpDownBase..ctor(): missing
-member System.Windows.Forms.UpDownBase.ChangingText: missing
-member System.Windows.Forms.UpDownBase.OnChanged(object, EventArgs): missing
-member System.Windows.Forms.UpDownBase.OnTextBoxKeyDown(object, KeyEventArgs): missing
-member System.Windows.Forms.UpDownBase.OnTextBoxKeyPress(object, KeyPressEventArgs): missing
-member System.Windows.Forms.UpDownBase.OnTextBoxLostFocus(object, EventArgs): missing
-member System.Windows.Forms.UpDownBase.OnTextBoxResize(object, EventArgs): missing
-member System.Windows.Forms.UpDownBase.OnTextBoxTextChanged(object, EventArgs): missing
-member System.Windows.Forms.UpDownBase.Select(int, int): missing
-member System.Windows.Forms.UpDownBase.UserEdit (set): missing
-member System.Windows.Forms.UpDownEventArgs..ctor(int): missing
-member System.Windows.Forms.UpDownEventArgs.ButtonID: missing
+member System.Windows.Forms.UpDownEventArgs..ctor(int): out of scope
+member System.Windows.Forms.UpDownEventArgs.ButtonID: out of scope
 member System.Windows.Forms.VisualStyles.VisualStyleRenderer.Handle: out of scope
-member System.Windows.Forms.WebBrowser.CanGoBackChanged: missing
-member System.Windows.Forms.WebBrowser.CanGoForwardChanged: missing
 member System.Windows.Forms.WebBrowser.Document: missing
 member System.Windows.Forms.WebBrowser.DocumentStream: missing
 member System.Windows.Forms.WebBrowser.DocumentType: missing
-member System.Windows.Forms.WebBrowser.EncryptionLevel: missing
-member System.Windows.Forms.WebBrowser.EncryptionLevelChanged: missing
-member System.Windows.Forms.WebBrowser.GoHome(): missing
-member System.Windows.Forms.WebBrowser.GoSearch(): missing
-member System.Windows.Forms.WebBrowser.IsBusy: missing
-member System.Windows.Forms.WebBrowser.IsOffline: missing
-member System.Windows.Forms.WebBrowser.Navigate(Uri, bool): missing
-member System.Windows.Forms.WebBrowser.Navigate(Uri, string): missing
-member System.Windows.Forms.WebBrowser.Navigate(Uri, string, byte[], string): missing
-member System.Windows.Forms.WebBrowser.Navigate(string, bool): missing
-member System.Windows.Forms.WebBrowser.Navigate(string, string): missing
-member System.Windows.Forms.WebBrowser.Navigate(string, string, byte[], string): missing
-member System.Windows.Forms.WebBrowser.ObjectForScripting: missing
-member System.Windows.Forms.WebBrowser.OnCanGoBackChanged(EventArgs): missing
-member System.Windows.Forms.WebBrowser.OnCanGoForwardChanged(EventArgs): missing
-member System.Windows.Forms.WebBrowser.OnEncryptionLevelChanged(EventArgs): missing
-member System.Windows.Forms.WebBrowser.OnFileDownload(EventArgs): missing
-member System.Windows.Forms.WebBrowser.OnStatusTextChanged(EventArgs): missing
-member System.Windows.Forms.WebBrowser.ReadyState: missing
-member System.Windows.Forms.WebBrowser.ShowPageSetupDialog(): missing
-member System.Windows.Forms.WebBrowser.ShowPrintDialog(): missing
-member System.Windows.Forms.WebBrowser.ShowPrintPreviewDialog(): missing
-member System.Windows.Forms.WebBrowser.ShowPropertiesDialog(): missing
-member System.Windows.Forms.WebBrowser.ShowSaveAsDialog(): missing
-member System.Windows.Forms.WebBrowser.StatusText: missing
-member System.Windows.Forms.WebBrowser.StatusTextChanged: missing
-member System.Windows.Forms.WebBrowser.Version: missing
-member System.Windows.Forms.WebBrowser.WebBrowserSite..ctor(WebBrowser): missing
+member System.Windows.Forms.WebBrowser.WebBrowserSite..ctor(WebBrowser): out of scope
 member System.Windows.Forms.WebBrowserBase.ActiveXInstance: out of scope
 member System.Windows.Forms.WebBrowserBase.AttachInterfaces(object): out of scope
 member System.Windows.Forms.WebBrowserBase.CreateSink(): out of scope
 member System.Windows.Forms.WebBrowserBase.CreateWebBrowserSiteBase(): out of scope
 member System.Windows.Forms.WebBrowserBase.DetachInterfaces(): out of scope
 member System.Windows.Forms.WebBrowserBase.DetachSink(): out of scope
-member System.Windows.Forms.WebBrowserEncryptionLevel.Bit128: missing
-member System.Windows.Forms.WebBrowserEncryptionLevel.Bit40: missing
-member System.Windows.Forms.WebBrowserEncryptionLevel.Bit56: missing
-member System.Windows.Forms.WebBrowserEncryptionLevel.Fortezza: missing
-member System.Windows.Forms.WebBrowserEncryptionLevel.Insecure: missing
-member System.Windows.Forms.WebBrowserEncryptionLevel.Mixed: missing
-member System.Windows.Forms.WebBrowserEncryptionLevel.Unknown: missing
-member System.Windows.Forms.WebBrowserReadyState.Complete: missing
-member System.Windows.Forms.WebBrowserReadyState.Interactive: missing
-member System.Windows.Forms.WebBrowserReadyState.Loaded: missing
-member System.Windows.Forms.WebBrowserReadyState.Loading: missing
-member System.Windows.Forms.WebBrowserReadyState.Uninitialized: missing
-member System.Windows.Forms.WebBrowserRefreshOption.Completely: missing
-member System.Windows.Forms.WebBrowserRefreshOption.Continue: missing
-member System.Windows.Forms.WebBrowserRefreshOption.IfExpired: missing
-member System.Windows.Forms.WebBrowserRefreshOption.Normal: missing
 member System.Windows.Forms.WebBrowserSiteBase.Dispose(): out of scope
 member System.Windows.Forms.WebBrowserSiteBase.Dispose(bool): out of scope
 member System.Windows.Forms.WindowsFormsSection..ctor(): missing
 member System.Windows.Forms.WindowsFormsSection.JitDebugging: missing
-type System.Drawing.BitmapSuffixInSameAssemblyAttribute: missing
-type System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute: missing
-type System.Drawing.CopyPixelOperation: missing
+type System.Drawing.BitmapSuffixInSameAssemblyAttribute: out of scope
+type System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute: out of scope
+type System.Drawing.CopyPixelOperation: out of scope
 type System.Drawing.Design.CategoryNameCollection: out of scope
 type System.Drawing.Design.IPropertyValueUIService: out of scope
 type System.Drawing.Design.PaintValueEventArgs: out of scope
@@ -2708,12 +2489,12 @@ type System.Drawing.FontConverter.FontNameConverter: missing
 type System.Drawing.FontConverter.FontUnitConverter: missing
 type System.Drawing.Graphics.DrawImageAbort: missing
 type System.Drawing.Graphics.EnumerateMetafileProc: missing
-type System.Drawing.IDeviceContext: missing
+type System.Drawing.IDeviceContext: out of scope
 type System.Drawing.IconConverter: missing
 type System.Drawing.Image.GetThumbnailImageAbort: missing
 type System.Drawing.ImageConverter: missing
 type System.Drawing.ImageFormatConverter: missing
-type System.Drawing.Imaging.CachedBitmap: missing
+type System.Drawing.Imaging.CachedBitmap: out of scope
 type System.Drawing.Imaging.ColorMode: missing
 type System.Drawing.Imaging.ColorPalette: missing
 type System.Drawing.Imaging.DitherType: missing
@@ -2740,8 +2521,8 @@ type System.Drawing.Imaging.Effects.SharpenEffect: missing
 type System.Drawing.Imaging.Effects.TintEffect: missing
 type System.Drawing.Imaging.Effects.VividEffect: missing
 type System.Drawing.Imaging.Effects.WhiteSaturationCurveEffect: missing
-type System.Drawing.Imaging.EmfPlusRecordType: missing
-type System.Drawing.Imaging.EmfType: missing
+type System.Drawing.Imaging.EmfPlusRecordType: out of scope
+type System.Drawing.Imaging.EmfType: out of scope
 type System.Drawing.Imaging.Encoder: missing
 type System.Drawing.Imaging.EncoderParameter: missing
 type System.Drawing.Imaging.EncoderParameterValueType: missing
@@ -2751,31 +2532,27 @@ type System.Drawing.Imaging.FrameDimension: missing
 type System.Drawing.Imaging.ImageCodecFlags: missing
 type System.Drawing.Imaging.ImageCodecInfo: missing
 type System.Drawing.Imaging.ImageFlags: missing
-type System.Drawing.Imaging.MetaHeader: missing
-type System.Drawing.Imaging.Metafile: missing
-type System.Drawing.Imaging.MetafileFrameUnit: missing
-type System.Drawing.Imaging.MetafileHeader: missing
+type System.Drawing.Imaging.MetaHeader: out of scope
+type System.Drawing.Imaging.Metafile: out of scope
+type System.Drawing.Imaging.MetafileFrameUnit: out of scope
+type System.Drawing.Imaging.MetafileHeader: out of scope
 type System.Drawing.Imaging.MetafileType: missing
 type System.Drawing.Imaging.PaletteFlags: missing
 type System.Drawing.Imaging.PaletteType: missing
-type System.Drawing.Imaging.PlayRecordCallback: missing
+type System.Drawing.Imaging.PlayRecordCallback: out of scope
 type System.Drawing.Imaging.PropertyItem: missing
-type System.Drawing.Imaging.WmfPlaceableFileHeader: missing
+type System.Drawing.Imaging.WmfPlaceableFileHeader: out of scope
 type System.Drawing.Interop.LOGFONT: out of scope
 type System.Drawing.Interop.LOGFONT.<_lfFaceName>e__FixedBuffer: out of scope
 type System.Drawing.Printing.MarginsConverter: out of scope
-type System.Drawing.Printing.PreviewPageInfo: missing
-type System.Drawing.Printing.PreviewPrintController: missing
-type System.Drawing.Printing.PrintController: missing
-type System.Drawing.Printing.StandardPrintController: missing
 type System.Drawing.StockIconId: missing
 type System.Drawing.StockIconOptions: missing
 type System.Drawing.StringDigitSubstitute: missing
 type System.Drawing.StringUnit: missing
-type System.Drawing.Text.FontCollection: missing
-type System.Drawing.Text.InstalledFontCollection: missing
-type System.Drawing.Text.PrivateFontCollection: missing
-type System.Drawing.ToolboxBitmapAttribute: missing
+type System.Drawing.Text.FontCollection: out of scope
+type System.Drawing.Text.InstalledFontCollection: out of scope
+type System.Drawing.Text.PrivateFontCollection: out of scope
+type System.Drawing.ToolboxBitmapAttribute: out of scope
 type System.Resources.ResXDataNode: missing
 type System.Resources.ResXFileRef: missing
 type System.Resources.ResXFileRef.Converter: missing
@@ -2810,29 +2587,17 @@ type System.Windows.Forms.DataGridLineStyle: missing
 type System.Windows.Forms.DataGridParentRowsLabelStyle: missing
 type System.Windows.Forms.DataGridPreferredColumnWidthTypeConverter: missing
 type System.Windows.Forms.DataGridTextBox: missing
-type System.Windows.Forms.DataGridView.DataGridViewAccessibleObject: out of scope
 type System.Windows.Forms.DataGridView.DataGridViewControlCollection: out of scope
-type System.Windows.Forms.DataGridView.DataGridViewTopRowAccessibleObject: out of scope
 type System.Windows.Forms.DataGridViewAdvancedBorderStyle: out of scope
 type System.Windows.Forms.DataGridViewAdvancedCellBorderStyle: out of scope
 type System.Windows.Forms.DataGridViewBand: out of scope
-type System.Windows.Forms.DataGridViewButtonCell.DataGridViewButtonCellAccessibleObject: out of scope
-type System.Windows.Forms.DataGridViewCell.DataGridViewCellAccessibleObject: out of scope
 type System.Windows.Forms.DataGridViewCellStyleContentChangedEventArgs: out of scope
 type System.Windows.Forms.DataGridViewCellStyleContentChangedEventHandler: out of scope
 type System.Windows.Forms.DataGridViewCellStyleConverter: out of scope
 type System.Windows.Forms.DataGridViewCellStyleScopes: out of scope
-type System.Windows.Forms.DataGridViewCheckBoxCell.DataGridViewCheckBoxCellAccessibleObject: out of scope
 type System.Windows.Forms.DataGridViewColumnDesignTimeVisibleAttribute: out of scope
-type System.Windows.Forms.DataGridViewColumnHeaderCell.DataGridViewColumnHeaderCellAccessibleObject: out of scope
-type System.Windows.Forms.DataGridViewComboBoxCell.DataGridViewComboBoxCellAccessibleObject: out of scope
 type System.Windows.Forms.DataGridViewElement: out of scope
 type System.Windows.Forms.DataGridViewHeaderCell: out of scope
-type System.Windows.Forms.DataGridViewImageCell.DataGridViewImageCellAccessibleObject: out of scope
-type System.Windows.Forms.DataGridViewLinkCell.DataGridViewLinkCellAccessibleObject: out of scope
-type System.Windows.Forms.DataGridViewRow.DataGridViewRowAccessibleObject: out of scope
-type System.Windows.Forms.DataGridViewRowHeaderCell.DataGridViewRowHeaderCellAccessibleObject: out of scope
-type System.Windows.Forms.DataGridViewTextBoxCell.DataGridViewTextBoxCellAccessibleObject: out of scope
 type System.Windows.Forms.DataGridViewTopLeftHeaderCell: out of scope
 type System.Windows.Forms.DataGridViewTopLeftHeaderCell.DataGridViewTopLeftHeaderCellAccessibleObject: out of scope
 type System.Windows.Forms.DateBoldEventArgs: missing
@@ -2855,7 +2620,6 @@ type System.Windows.Forms.GridItemCollection: missing
 type System.Windows.Forms.GridItemType: missing
 type System.Windows.Forms.GridTableStylesCollection: missing
 type System.Windows.Forms.GridTablesFactory: missing
-type System.Windows.Forms.HandledMouseEventArgs: missing
 type System.Windows.Forms.HtmlDocument: missing
 type System.Windows.Forms.HtmlElement: missing
 type System.Windows.Forms.HtmlElementCollection: missing
@@ -2870,12 +2634,10 @@ type System.Windows.Forms.HtmlWindowCollection: missing
 type System.Windows.Forms.IAsyncDropTarget: missing
 type System.Windows.Forms.ICommandExecutor: missing
 type System.Windows.Forms.IComponentEditorPageSite: missing
-type System.Windows.Forms.ICurrencyManagerProvider: missing
 type System.Windows.Forms.IDataGridColumnStyleEditingNotificationService: missing
 type System.Windows.Forms.IDataGridEditingService: missing
 type System.Windows.Forms.IDataGridViewEditingCell: missing
 type System.Windows.Forms.IFileReaderService: missing
-type System.Windows.Forms.ITypedDataObject: missing
 type System.Windows.Forms.IWindowTarget: missing
 type System.Windows.Forms.ImageIndexConverter: missing
 type System.Windows.Forms.ImageKeyConverter: missing
@@ -2888,8 +2650,7 @@ type System.Windows.Forms.Layout.TableLayoutSettingsTypeConverter: out of scope
 type System.Windows.Forms.LinkArea.LinkAreaConverter: missing
 type System.Windows.Forms.LinkConverter: missing
 type System.Windows.Forms.LinkState: missing
-type System.Windows.Forms.ListBindingConverter: missing
-type System.Windows.Forms.ListBindingHelper: missing
+type System.Windows.Forms.ListBindingConverter: out of scope
 type System.Windows.Forms.ListViewItemConverter: out of scope
 type System.Windows.Forms.ListViewItemStateImageIndexConverter: out of scope
 type System.Windows.Forms.MdiClient.ControlCollection: out of scope
@@ -2902,7 +2663,6 @@ type System.Windows.Forms.OpacityConverter: missing
 type System.Windows.Forms.OwnerDrawPropertyBag: missing
 type System.Windows.Forms.PaddingConverter: out of scope
 type System.Windows.Forms.PreProcessControlState: missing
-type System.Windows.Forms.PrintControllerWithStatusDialog: missing
 type System.Windows.Forms.PropertyGrid.PropertyTabCollection: missing
 type System.Windows.Forms.PropertyGridInternal.IRootGridEntry: out of scope
 type System.Windows.Forms.PropertyGridInternal.PropertiesTab: out of scope
@@ -2914,10 +2674,6 @@ type System.Windows.Forms.ScrollableControl.DockPaddingEdgesConverter: out of sc
 type System.Windows.Forms.SelectionRangeConverter: missing
 type System.Windows.Forms.StatusBarDrawItemEventArgs: missing
 type System.Windows.Forms.StatusBarDrawItemEventHandler: missing
-type System.Windows.Forms.StatusBarPanelAutoSize: missing
-type System.Windows.Forms.StatusBarPanelBorderStyle: missing
-type System.Windows.Forms.StatusBarPanelClickEventArgs: missing
-type System.Windows.Forms.StatusBarPanelClickEventHandler: missing
 type System.Windows.Forms.StatusBarPanelStyle: missing
 type System.Windows.Forms.StructFormat: missing
 type System.Windows.Forms.TabControl.ControlCollection: out of scope
@@ -2928,21 +2684,13 @@ type System.Windows.Forms.ToolBarButtonClickEventArgs: missing
 type System.Windows.Forms.ToolBarButtonClickEventHandler: missing
 type System.Windows.Forms.ToolBarButtonStyle: missing
 type System.Windows.Forms.ToolBarTextAlign: missing
-type System.Windows.Forms.ToolStripContainer: missing
-type System.Windows.Forms.ToolStripContentPanel: missing
-type System.Windows.Forms.ToolStripContentPanelRenderEventArgs: missing
-type System.Windows.Forms.ToolStripContentPanelRenderEventHandler: missing
 type System.Windows.Forms.ToolStripDropDown.ToolStripDropDownAccessibleObject: out of scope
-type System.Windows.Forms.ToolStripPanel.ToolStripPanelRowCollection: missing
 type System.Windows.Forms.TreeNodeConverter: out of scope
 type System.Windows.Forms.TreeViewImageIndexConverter: out of scope
 type System.Windows.Forms.TreeViewImageKeyConverter: out of scope
-type System.Windows.Forms.UpDownEventArgs: missing
-type System.Windows.Forms.UpDownEventHandler: missing
-type System.Windows.Forms.WebBrowser.WebBrowserSite: missing
-type System.Windows.Forms.WebBrowserBase: missing
-type System.Windows.Forms.WebBrowserEncryptionLevel: missing
-type System.Windows.Forms.WebBrowserReadyState: missing
-type System.Windows.Forms.WebBrowserRefreshOption: missing
+type System.Windows.Forms.UpDownEventArgs: out of scope
+type System.Windows.Forms.UpDownEventHandler: out of scope
+type System.Windows.Forms.WebBrowser.WebBrowserSite: out of scope
+type System.Windows.Forms.WebBrowserBase: out of scope
 type System.Windows.Forms.WebBrowserSiteBase: out of scope
 type System.Windows.Forms.WindowsFormsSection: missing

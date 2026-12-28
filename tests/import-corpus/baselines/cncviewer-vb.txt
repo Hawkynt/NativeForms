@@ -310,6 +310,7 @@ BasicNCViewer/frmGraphicsDetails.Designer.cs | PropertyGrid.Name | Same | 1
 BasicNCViewer/frmGraphicsDetails.Designer.cs | PropertyGrid.PropertySort | Convert | 1
 BasicNCViewer/frmGraphicsDetails.Designer.cs | PropertyGrid.Size | Same | 1
 BasicNCViewer/frmGraphicsDetails.Designer.cs | PropertyGrid.TabIndex | Same | 1
+BasicNCViewer/frmGraphicsDetails.Designer.cs | PropertyGrid.ToolbarVisible | Same | 1
 BasicNCViewer/frmGraphicsDetails.Designer.cs | System.Windows.Forms.FormBorderStyle.SizableToolWindow | Adjusted | 1
 BasicNCViewer/frmGraphicsDetails.Designer.cs | Tab1.UseVisualStyleBackColor | Adjusted | 1
 BasicNCViewer/frmGraphicsDetails.Designer.cs | Tab2.UseVisualStyleBackColor | Adjusted | 1
@@ -399,6 +400,7 @@ BasicNCViewer/frmGraphicsDetails.Designer.cs | this.pgDetails.Name | Mapped | 1
 BasicNCViewer/frmGraphicsDetails.Designer.cs | this.pgDetails.PropertySort | Mapped | 1
 BasicNCViewer/frmGraphicsDetails.Designer.cs | this.pgDetails.Size | Mapped | 1
 BasicNCViewer/frmGraphicsDetails.Designer.cs | this.pgDetails.TabIndex | Mapped | 1
+BasicNCViewer/frmGraphicsDetails.Designer.cs | this.pgDetails.ToolbarVisible | Mapped | 1
 BasicNCViewer/frmGraphicsDetails.cs | CS0029 | NeedsAttention | 4
 BasicNCViewer/frmGraphicsDetails.cs | CS0103 | NeedsAttention | 11
 BasicNCViewer/frmGraphicsDetails.cs | CS0117 | NeedsAttention | 1

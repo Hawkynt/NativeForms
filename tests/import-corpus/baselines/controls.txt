@@ -745,8 +745,10 @@ CollectionEditors.Designer.cs | MaskedTextBox.TabIndex | Same | 1
 CollectionEditors.Designer.cs | PropertyGrid.Anchor | Convert | 1
 CollectionEditors.Designer.cs | PropertyGrid.Location | Same | 1
 CollectionEditors.Designer.cs | PropertyGrid.Name | Same | 1
+CollectionEditors.Designer.cs | PropertyGrid.PropertySort | Convert | 1
 CollectionEditors.Designer.cs | PropertyGrid.Size | Same | 1
 CollectionEditors.Designer.cs | PropertyGrid.TabIndex | Same | 1
+CollectionEditors.Designer.cs | PropertyGrid.ToolbarVisible | Same | 1
 CollectionEditors.Designer.cs | System.Windows.Forms.View.LargeIcon | Adjusted | 1
 CollectionEditors.Designer.cs | TextBox.Enter | Same | 1
 CollectionEditors.Designer.cs | TextBox.Location | Same | 1
@@ -819,8 +821,10 @@ CollectionEditors.Designer.cs | this.propertyGrid1 | Mapped | 1
 CollectionEditors.Designer.cs | this.propertyGrid1.Anchor | Mapped | 1
 CollectionEditors.Designer.cs | this.propertyGrid1.Location | Mapped | 1
 CollectionEditors.Designer.cs | this.propertyGrid1.Name | Mapped | 1
+CollectionEditors.Designer.cs | this.propertyGrid1.PropertySort | Mapped | 1
 CollectionEditors.Designer.cs | this.propertyGrid1.Size | Mapped | 1
 CollectionEditors.Designer.cs | this.propertyGrid1.TabIndex | Mapped | 1
+CollectionEditors.Designer.cs | this.propertyGrid1.ToolbarVisible | Mapped | 1
 CollectionEditors.Designer.cs | this.textBox1 | Mapped | 1
 CollectionEditors.Designer.cs | this.textBox1.Enter | Mapped | 1
 CollectionEditors.Designer.cs | this.textBox1.Location | Mapped | 1
@@ -1770,9 +1774,11 @@ Dialogs.Designer.cs | PropertyGrid.Dock | Convert | 1
 Dialogs.Designer.cs | PropertyGrid.Location | Same | 1
 Dialogs.Designer.cs | PropertyGrid.Margin | Same | 1
 Dialogs.Designer.cs | PropertyGrid.Name | Same | 1
+Dialogs.Designer.cs | PropertyGrid.PropertySort | Convert | 1
 Dialogs.Designer.cs | PropertyGrid.SelectedObjectsChanged | Same | 1
 Dialogs.Designer.cs | PropertyGrid.Size | Same | 1
 Dialogs.Designer.cs | PropertyGrid.TabIndex | Same | 1
+Dialogs.Designer.cs | PropertyGrid.ToolbarVisible | Same | 1
 Dialogs.Designer.cs | btnColorDialog.UseVisualStyleBackColor | Adjusted | 1
 Dialogs.Designer.cs | btnFolderBrowserDialog.UseVisualStyleBackColor | Adjusted | 1
 Dialogs.Designer.cs | btnOpenFileDialog.UseVisualStyleBackColor | Adjusted | 1
@@ -1871,9 +1877,11 @@ Dialogs.Designer.cs | this.propertyGrid1.Dock | Mapped | 1
 Dialogs.Designer.cs | this.propertyGrid1.Location | Mapped | 1
 Dialogs.Designer.cs | this.propertyGrid1.Margin | Mapped | 1
 Dialogs.Designer.cs | this.propertyGrid1.Name | Mapped | 1
+Dialogs.Designer.cs | this.propertyGrid1.PropertySort | Mapped | 1
 Dialogs.Designer.cs | this.propertyGrid1.SelectedObjectsChanged | Mapped | 1
 Dialogs.Designer.cs | this.propertyGrid1.Size | Mapped | 1
 Dialogs.Designer.cs | this.propertyGrid1.TabIndex | Mapped | 1
+Dialogs.Designer.cs | this.propertyGrid1.ToolbarVisible | Mapped | 1
 Dialogs.Designer.cs | this.resources | Mapped | 1
 Dialogs.Designer.cs | this.saveFileDialog1 | Mapped | 1
 Dialogs.ExposedClientGuidMetadata.cs | Browsable | Adjusted | 1
@@ -2340,6 +2348,8 @@ ListBoxes.Designer.cs | ListBox.SelectionMode | Convert | 1
 ListBoxes.Designer.cs | ListBox.Size | Same | 3
 ListBoxes.Designer.cs | ListBoxes | Adjusted | 1
 ListBoxes.Designer.cs | PropertyGrid.Dock | Convert | 1
+ListBoxes.Designer.cs | PropertyGrid.PropertySort | Convert | 1
+ListBoxes.Designer.cs | PropertyGrid.ToolbarVisible | Same | 1
 ListBoxes.Designer.cs | TextBox.Click | Same | 4
 ListBoxes.Designer.cs | TextBox.Location | Same | 4
 ListBoxes.Designer.cs | TextBox.MaxLength | Same | 4
@@ -2463,8 +2473,10 @@ ListBoxes.Designer.cs | this.listBox4.Name | Mapped | 1
 ListBoxes.Designer.cs | this.listBox4.Size | Mapped | 1
 ListBoxes.Designer.cs | this.propertyGrid | Mapped | 1
 ListBoxes.Designer.cs | this.propertyGrid.Dock | Mapped | 1
+ListBoxes.Designer.cs | this.propertyGrid.PropertySort | Mapped | 1
 ListBoxes.Designer.cs | this.propertyGrid.SelectedObject | Mapped | 1
 ListBoxes.Designer.cs | this.propertyGrid.Size | Mapped | 1
+ListBoxes.Designer.cs | this.propertyGrid.ToolbarVisible | Mapped | 1
 ListBoxes.Designer.cs | this.textBox1 | Mapped | 1
 ListBoxes.Designer.cs | this.textBox1.Click | Mapped | 1
 ListBoxes.Designer.cs | this.textBox1.Location | Mapped | 1
@@ -3070,9 +3082,11 @@ MessageBoxes.Designer.cs | PropertyGrid.Dock | Convert | 1
 MessageBoxes.Designer.cs | PropertyGrid.Location | Same | 1
 MessageBoxes.Designer.cs | PropertyGrid.Margin | Same | 1
 MessageBoxes.Designer.cs | PropertyGrid.Name | Same | 1
+MessageBoxes.Designer.cs | PropertyGrid.PropertySort | Convert | 1
 MessageBoxes.Designer.cs | PropertyGrid.SelectedObjectsChanged | Same | 1
 MessageBoxes.Designer.cs | PropertyGrid.Size | Same | 1
 MessageBoxes.Designer.cs | PropertyGrid.TabIndex | Same | 1
+MessageBoxes.Designer.cs | PropertyGrid.ToolbarVisible | Same | 1
 MessageBoxes.Designer.cs | component | ComponentResourceManager | 1
 MessageBoxes.Designer.cs | component | PropertyGrid | 1
 MessageBoxes.Designer.cs | source | ComponentResourceManager | 1
@@ -3093,9 +3107,11 @@ MessageBoxes.Designer.cs | this.propertyGrid1.Dock | Mapped | 1
 MessageBoxes.Designer.cs | this.propertyGrid1.Location | Mapped | 1
 MessageBoxes.Designer.cs | this.propertyGrid1.Margin | Mapped | 1
 MessageBoxes.Designer.cs | this.propertyGrid1.Name | Mapped | 1
+MessageBoxes.Designer.cs | this.propertyGrid1.PropertySort | Mapped | 1
 MessageBoxes.Designer.cs | this.propertyGrid1.SelectedObjectsChanged | Mapped | 1
 MessageBoxes.Designer.cs | this.propertyGrid1.Size | Mapped | 1
 MessageBoxes.Designer.cs | this.propertyGrid1.TabIndex | Mapped | 1
+MessageBoxes.Designer.cs | this.propertyGrid1.ToolbarVisible | Mapped | 1
 MessageBoxes.Designer.cs | this.resources | Mapped | 1
 MessageBoxes.cs | CS0246 | NeedsAttention | 3
 MessageBoxes.cs | DesignerCategory | Adjusted | 1
@@ -3805,8 +3821,10 @@ PropertyGrid.Designer.cs | PropertyGrid.Dock | Convert | 1
 PropertyGrid.Designer.cs | PropertyGrid.Location | Same | 1
 PropertyGrid.Designer.cs | PropertyGrid.Margin | Same | 1
 PropertyGrid.Designer.cs | PropertyGrid.Name | Same | 1
+PropertyGrid.Designer.cs | PropertyGrid.PropertySort | Convert | 1
 PropertyGrid.Designer.cs | PropertyGrid.Size | Same | 1
 PropertyGrid.Designer.cs | PropertyGrid.TabIndex | Same | 1
+PropertyGrid.Designer.cs | PropertyGrid.ToolbarVisible | Same | 1
 PropertyGrid.Designer.cs | component | PropertyGrid | 1
 PropertyGrid.Designer.cs | source | Form | 1
 PropertyGrid.Designer.cs | source | PropertyGrid | 1
@@ -3826,8 +3844,10 @@ PropertyGrid.Designer.cs | this.propertyGrid1.Dock | Mapped | 1
 PropertyGrid.Designer.cs | this.propertyGrid1.Location | Mapped | 1
 PropertyGrid.Designer.cs | this.propertyGrid1.Margin | Mapped | 1
 PropertyGrid.Designer.cs | this.propertyGrid1.Name | Mapped | 1
+PropertyGrid.Designer.cs | this.propertyGrid1.PropertySort | Mapped | 1
 PropertyGrid.Designer.cs | this.propertyGrid1.Size | Mapped | 1
 PropertyGrid.Designer.cs | this.propertyGrid1.TabIndex | Mapped | 1
+PropertyGrid.Designer.cs | this.propertyGrid1.ToolbarVisible | Mapped | 1
 PropertyGrid.cs | DesignerCategory | Adjusted | 1
 PropertyGrid.cs | SelectedObject | NeedsAttention | 1
 RichTextBoxes.Designer.cs | Dispose | Adjusted | 1
@@ -5177,6 +5197,7 @@ TrackBars.Designer.cs | RadioButton.TabIndex | Same | 2
 TrackBars.Designer.cs | RadioButton.TabStop | Same | 1
 TrackBars.Designer.cs | RadioButton.Text | Same | 2
 TrackBars.Designer.cs | TrackBar.Anchor | Convert | 1
+TrackBars.Designer.cs | TrackBar.AutoSize | Same | 1
 TrackBars.Designer.cs | TrackBar.Location | Same | 1
 TrackBars.Designer.cs | TrackBar.Margin | Same | 1
 TrackBars.Designer.cs | TrackBar.Name | Same | 1
@@ -5343,6 +5364,7 @@ TrackBars.Designer.cs | this.tickstyleNone.TabIndex | Mapped | 1
 TrackBars.Designer.cs | this.tickstyleNone.Text | Mapped | 1
 TrackBars.Designer.cs | this.trackBar1 | Mapped | 1
 TrackBars.Designer.cs | this.trackBar1.Anchor | Mapped | 1
+TrackBars.Designer.cs | this.trackBar1.AutoSize | Mapped | 1
 TrackBars.Designer.cs | this.trackBar1.Location | Mapped | 1
 TrackBars.Designer.cs | this.trackBar1.Margin | Mapped | 1
 TrackBars.Designer.cs | this.trackBar1.Name | Mapped | 1

@@ -29,6 +29,7 @@ Implements `IPlatformBackend`.
 | `SynthesizesWindowMessages` | `bool SynthesizesWindowMessages { get; }` | Cocoa hands the input of realized forms and native controls to their `WndProc` as synthesized messages. |
 | `TextUnitsPerPoint` | `double TextUnitsPerPoint { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |
+| `WebViewVersion` | `string WebViewVersion { get; }` |  |
 | `Beep` | `void Beep()` |  |
 | `ClearClipboard` | `void ClearClipboard()` |  |
 | `CreateBitmapSurface` | `IBitmapSurface CreateBitmapSurface(int width, int height, Color background)` |  |

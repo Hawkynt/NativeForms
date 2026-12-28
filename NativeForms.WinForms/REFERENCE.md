@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`PrintingCompat`](#printingcompat)
+[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`PrintingCompat`](#printingcompat) · [`StatusBarCompat`](#statusbarcompat) · [`StatusBarPanelAutoSize`](#statusbarpanelautosize) · [`StatusBarPanelBorderStyle`](#statusbarpanelborderstyle) · [`WebBrowserCompat`](#webbrowsercompat) · [`WebBrowserEncryptionLevel`](#webbrowserencryptionlevel) · [`WebBrowserReadyState`](#webbrowserreadystate) · [`WebBrowserRefreshOption`](#webbrowserrefreshoption)
 
 #### `ApplicationCompat`
 
@@ -169,7 +169,7 @@ The members of the .NET Framework `Menu`, `MainMenu`, `ContextMenu` and `MenuIte
 | --- | --- | --- |
 | `CloneMenu` | `static ContextMenuStrip CloneMenu(this ContextMenuStrip menu)` | A new context menu strip with copies of the items; see `CloneMenu()` of an item. |
 | `CloneMenu` | `static MenuStrip CloneMenu(this MenuStrip menu)` | A new menu strip with copies of the items, as WinForms' `MainMenu.CloneMenu()`; see `CloneMenu()` of an item. |
-| `CloneMenu` | `static ToolStripMenuItem CloneMenu(this ToolStripMenuItem item)` | A copy of the item with copies of its drop-down items, as WinForms' `MenuItem.CloneMenu()`. Clicking a copy clicks the original, so the original's `Click` handlers run, with the original as sender; its `DropDownOpening` and `SelectedChanged` handlers stay with the original. |
+| `CloneMenu` | `static ToolStripMenuItem CloneMenu(this ToolStripMenuItem item)` | A copy of the item with copies of its drop-down items, as WinForms' `MenuItem.CloneMenu()`. Clicking a copy clicks the original, so the original's `Click` handlers run, with the original as sender, and highlighting it runs the original's `Highlighted` handlers; its `DropDownOpening`, `SelectedChanged`, `DrawItem` and `MeasureItem` handlers stay with the original, so the menu draws the copy of an owner-drawn item in the theme. |
 | `CloneMenu` | `static void CloneMenu(this IToolStrip menu, IToolStrip source)` | Makes the strip hold copies of `source`'s items after its own, as WinForms' protected `Menu.CloneMenu(Menu)`; see `CloneMenu()` of an item for what a copy keeps. |
 | `CloneMenu` | `static void CloneMenu(this ToolStripMenuItem item, ToolStripMenuItem source)` | Makes the item a copy of `source`, as WinForms' protected `MenuItem.CloneMenu(MenuItem)`: its settings, and copies of its drop-down items after the item's own. |
 | `FindMergePosition` | `static int FindMergePosition(this IToolStrip menu, int mergeOrder)` | Where an item of the merge order goes among the strip's items, as WinForms' protected `Menu.FindMergePosition`. |
@@ -206,6 +206,99 @@ The members of `System.Drawing.Printing.PrinterSettings` that take GDI+ types th
 | `IsDirectPrintingSupported` | `static bool IsDirectPrintingSupported(this PrinterSettings settings, IImage image)` | Whether the printer takes the image as it is, without the application drawing it: never, as every backend prints the pages a `PrintDocument` draws, so draw the image in a `PrintPage` handler. |
 | `IsDirectPrintingSupported` | `static bool IsDirectPrintingSupported(this PrinterSettings settings, ImageFormat imageFormat)` | Whether the printer takes images of the format as they are, without the application drawing them: never, as every backend prints the pages a `PrintDocument` draws, so draw the image in a `PrintPage` handler. |
 
+#### `StatusBarCompat`
+
+`StatusBarPanel.MinWidth` of the removed status bar (#762) on the status label it becomes: the narrowest a panel of a fixed width gets. Raising it widens such a label that is narrower.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `get_MinWidth` | `static int get_MinWidth(ToolStripStatusLabel label)` | The narrowest the label gets while it has a fixed width (`AutoSize` off and no `Spring`); 10 unless set. |
+| `set_MinWidth` | `static void set_MinWidth(ToolStripStatusLabel label, int value)` | The narrowest the label gets while it has a fixed width (`AutoSize` off and no `Spring`); 10 unless set. |
+
+#### `StatusBarPanelAutoSize`
+
+How a removed `StatusBarPanel` sized itself (#762); the importer translates it to the status label's `Spring` and `AutoSize`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `1` | As wide as its width says: a label with `AutoSize` off. |
+| `Spring` | `2` | Shares the bar's spare width: a `Spring` label. |
+| `Contents` | `3` | As wide as its text and icon: a label with `AutoSize` on. |
+
+#### `StatusBarPanelBorderStyle`
+
+The border of a removed `StatusBarPanel` (#762); the importer translates it to the status label's `BorderSides` and `BorderStyle`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `None` | `1` | No border. |
+| `Raised` | `2` | A raised border on all sides. |
+| `Sunken` | `3` | A sunken border on all sides, the panel's default. |
+
+#### `WebBrowserCompat`
+
+WinForms members of `System.Windows.Forms.WebBrowser` that NativeForms' `WebView` carries in another shape or not at all: the ready state and encryption level, the home and search pages, navigating into a new window or a named frame, and the dialogs Internet Explorer offered.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `HomePage` | `static string HomePage { get; set; }` | The page `GoHome` loads. Unless set, Internet Explorer's start page on Windows (the user's `Start Page` setting), else a blank page; an empty string is a blank page. |
+| `SearchPage` | `static string SearchPage { get; set; }` | The page `GoSearch` loads. Unless set, Internet Explorer's search page on Windows (the user's `Search Page` setting), else a blank page; an empty string is a blank page. |
+| `GoHome` | `static void GoHome(this WebView view)` | Loads `HomePage`, as WinForms' `WebBrowser.GoHome`. |
+| `GoSearch` | `static void GoSearch(this WebView view)` | Loads `SearchPage`, as WinForms' `WebBrowser.GoSearch`. |
+| `Navigate` | `static void Navigate(this WebView view, Uri url)` | Loads `url`, as WinForms' `WebBrowser.Navigate(Uri)`. |
+| `Navigate` | `static void Navigate(this WebView view, Uri url, bool newWindow)` | Loads `url` here, or in a new window of its own when `newWindow` is set. |
+| `Navigate` | `static void Navigate(this WebView view, Uri url, string targetFrameName)` | Loads `url` into the frame named `targetFrameName`; see `Navigate(string, string)`. |
+| `Navigate` | `static void Navigate(this WebView view, Uri url, string targetFrameName, byte[] postData, string additionalHeaders)` | Loads `url` with a body and headers of the caller's; see `Navigate(string, string, byte[], string)`. |
+| `Navigate` | `static void Navigate(this WebView view, string urlString, bool newWindow)` | Loads `urlString` here, or in a new window of its own when `newWindow` is set. |
+| `Navigate` | `static void Navigate(this WebView view, string urlString, string targetFrameName)` | Loads `urlString` into the frame named `targetFrameName`, as WinForms' `WebBrowser.Navigate(string, string)`: an empty name, `_self`, `_parent` and `_top` load here, `_blank` and a name the page has no frame of open a new window. |
+| `Navigate` | `static void Navigate(this WebView view, string urlString, string targetFrameName, byte[] postData, string additionalHeaders)` | Loads `urlString` with a body and headers of the caller's, as WinForms' `WebBrowser.Navigate(string, string, byte[], string)`: a POST of `postData` when it is not `null`, carrying `additionalHeaders` (see `Navigate`). `_blank` opens a new window for it; any other target loads it here, as the page's frames cannot be given a request of the host's. Without body and headers it is `Navigate(string, string)`. |
+| `ShowPageSetupDialog` | `static void ShowPageSetupDialog(this WebView view)` | Opens the engine's print UI, as WinForms' `WebBrowser.ShowPageSetupDialog`: the engines keep the page settings (paper, orientation, margins) in their print dialog rather than in a dialog of their own. |
+| `ShowPrintDialog` | `static void ShowPrintDialog(this WebView view)` | Opens the engine's print dialog for the current document, as WinForms' `WebBrowser.ShowPrintDialog`. |
+| `ShowPrintPreviewDialog` | `static void ShowPrintPreviewDialog(this WebView view)` | Opens the engine's print UI, as WinForms' `WebBrowser.ShowPrintPreviewDialog`: WebView2's has the preview in it, GTK's print dialog and macOS's print panel a preview of their own. |
+| `ShowPropertiesDialog` | `static void ShowPropertiesDialog(this WebView view)` | Shows the current document's properties — title, address, protocol and connection — in a message box, as WinForms' `WebBrowser.ShowPropertiesDialog` showed Internet Explorer's page properties. |
+| `ShowSaveAsDialog` | `static void ShowSaveAsDialog(this WebView view)` | Asks where to save the current document and saves its markup there as UTF-8, as WinForms' `WebBrowser.ShowSaveAsDialog`; a file of type text gets the page's text instead. Nothing happens without a loaded document or when the user cancels. |
+| `get_EncryptionLevel` | `static WebBrowserEncryptionLevel get_EncryptionLevel(WebView view)` | The protection of the current document's connection, as WinForms' `WebBrowser.EncryptionLevel`: `Bit128` for an https document (the engines refuse weaker ciphers and block insecure active content), `Insecure` for any other, `Unknown` without one. |
+| `get_IsOffline` | `static bool get_IsOffline(WebView view)` | Whether the browser works offline, as WinForms' `WebBrowser.IsOffline`: always `false`, as the engines have no offline mode. |
+| `get_ReadyState` | `static WebBrowserReadyState get_ReadyState(WebView view)` | How far the current document has loaded, as WinForms' `WebBrowser.ReadyState`: `Uninitialized` before the first document, `Loading` while one loads (`IsBusy`), `Complete` once it has. The engines do not report `Loaded` and `Interactive`. |
+| `get_Version` | `static Version get_Version(WebView view)` | The browser engine's version, as WinForms' `WebBrowser.Version` — WebView2's, WebKitGTK's or WebKit's (`EngineVersion`) where Windows Forms reported Internet Explorer's; `0.0` when the platform has no engine or does not tell. |
+
+#### `WebBrowserEncryptionLevel`
+
+WinForms' `System.Windows.Forms.WebBrowserEncryptionLevel`: the protection of the current document's connection.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Insecure` | `0` | The document did not come over an encrypted connection. |
+| `Mixed` | `1` | Parts of the document came over an encrypted connection and parts did not. |
+| `Unknown` | `2` | There is no document to tell. |
+| `Bit40` | `3` | 40-bit encryption. |
+| `Bit56` | `4` | 56-bit encryption. |
+| `Fortezza` | `5` | Fortezza encryption. |
+| `Bit128` | `6` | 128-bit encryption or stronger. |
+
+#### `WebBrowserReadyState`
+
+WinForms' `System.Windows.Forms.WebBrowserReadyState`: how far the current document has loaded.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Uninitialized` | `0` | No document has been loaded. |
+| `Loading` | `1` | A document is loading. |
+| `Loaded` | `2` | The document has loaded but is not interactive yet; the engines do not report this step. |
+| `Interactive` | `3` | The document is interactive while parts still load; the engines do not report this step. |
+| `Complete` | `4` | The document has loaded. |
+
+#### `WebBrowserRefreshOption`
+
+WinForms' `System.Windows.Forms.WebBrowserRefreshOption`: how thoroughly a page is reloaded.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Normal` | `0` | A reload that may use the cache. |
+| `IfExpired` | `1` | A reload of what expired. |
+| `Continue` | `2` | A reload that continues where it stopped. |
+| `Completely` | `3` | A reload of everything. |
+
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
 [`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`BufferedGraphics`](#bufferedgraphics) · [`BufferedGraphicsContext`](#bufferedgraphicscontext) · [`BufferedGraphicsManager`](#bufferedgraphicsmanager) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageFormat`](#imageformat) · [`ImageLockMode`](#imagelockmode) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`ProgressBarRenderer`](#progressbarrenderer) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`RotateFlipType`](#rotatefliptype) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemFonts`](#systemfonts) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TrackBarRenderer`](#trackbarrenderer) · [`WrapMode`](#wrapmode)
@@ -235,6 +328,7 @@ GDI+'s `new Bitmap(width, height)`: an off-screen bitmap of the running backend 
 | `Create` | `static IBitmapSurface Create(IImage original, int width, int height)` | A bitmap of `width` × `height` pixels with `original` drawn scaled onto it, as GDI+'s `new Bitmap(image, width, height)`. |
 | `Create` | `static IBitmapSurface Create(int width, int height)` | A white bitmap of `width` × `height` pixels. |
 | `Create` | `static IBitmapSurface Create(int width, int height, Color background)` | A bitmap of `width` × `height` pixels filled with the opaque `background`. |
+| `Create` | `static IBitmapSurface Create(int width, int height, Graphics graphics)` | A white bitmap of `width` × `height` pixels, as GDI+'s `new Bitmap(width, height, graphics)`, which takes the resolution of `graphics`: every NativeForms surface is at 96 DPI, so it is the plain off-screen bitmap. |
 | `Create` | `static IBitmapSurface Create(int width, int height, PixelFormat format)` | A white bitmap of `width` × `height` pixels, as GDI+'s `new Bitmap(width, height, format)`: it holds 32-bit pixels whatever the format, which `LockBits` converts to the format asked. |
 | `FromFile` | `static IImage FromFile(string filename)` | The image in the file, as GDI+'s `new Bitmap(filename)`; see `IImage.FromFile` of `ImageCompat`. |
 | `FromStream` | `static IImage FromStream(Stream stream)` | The image the stream holds, as GDI+'s `new Bitmap(stream)`; see `IImage.FromStream` of `ImageCompat`. |

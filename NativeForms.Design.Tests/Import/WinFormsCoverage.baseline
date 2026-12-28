@@ -1,17 +1,16 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 116
-members mapped: 1501
-members not mapped: 26
-members unsupported: 70
-types mapped: 107
-types partial: 9
-types unsupported: 7
+members dropped: 124
+members mapped: 1553
+members not mapped: 6
+members unsupported: 62
+types mapped: 113
+types partial: 7
+types unsupported: 3
 
 member BindableComponent.BindingContextChanged: not mapped
 member BindableComponent.DataBindings: not mapped
-member ContextMenu.RightToLeft: unsupported
 member Control.Site: not mapped
 member DataGrid.AllowNavigationChanged: unsupported
 member DataGrid.BackButtonClick: unsupported
@@ -71,53 +70,20 @@ member DataGridTableStyle.SelectionBackColorChanged: unsupported
 member DataGridTableStyle.SelectionForeColor: unsupported
 member DataGridTableStyle.SelectionForeColorChanged: unsupported
 member DataGridTextBox.IsInEditOrNavigateMode: not mapped
-member MenuItem.DrawItem: unsupported
-member MenuItem.MeasureItem: unsupported
-member MenuItem.OwnerDraw: unsupported
-member MenuItem.Select: unsupported
 member StatusBar.DrawItem: unsupported
-member StatusBarPanel.Alignment: unsupported
-member StatusBarPanel.MinWidth: unsupported
 member StatusBarPanel.Style: unsupported
-member StatusBarPanel.Width: unsupported
 member ToolBar.AutoSizeChanged: unsupported
 member ToolBar.BorderStyle: unsupported
 member ToolBar.ButtonSize: unsupported
 member ToolStrip.BindingContext: not mapped
-member ToolStripContainer.BottomToolStripPanel: not mapped
-member ToolStripContainer.BottomToolStripPanelVisible: not mapped
-member ToolStripContainer.ContentPanel: not mapped
-member ToolStripContainer.LeftToolStripPanel: not mapped
-member ToolStripContainer.LeftToolStripPanelVisible: not mapped
-member ToolStripContainer.RightToolStripPanel: not mapped
-member ToolStripContainer.RightToolStripPanelVisible: not mapped
-member ToolStripContainer.TopToolStripPanel: not mapped
-member ToolStripContainer.TopToolStripPanelVisible: not mapped
-member ToolStripContentPanel.Load: not mapped
-member ToolStripContentPanel.RenderMode: not mapped
-member ToolStripContentPanel.RendererChanged: not mapped
 member ToolStripControlHost.Site: not mapped
-member ToolStripPanel.AutoSize: not mapped
-member ToolStripPanel.AutoSizeChanged: not mapped
-member ToolStripPanel.Orientation: not mapped
-member ToolStripPanel.RenderMode: not mapped
-member ToolStripPanel.RendererChanged: not mapped
-member ToolStripPanel.RowMargin: not mapped
-member ToolStripPanelRow.Margin: not mapped
-member ToolStripPanelRow.Padding: not mapped
-type ContextMenu: partial
 type DataGrid: partial
 type DataGridBoolColumn: partial
 type DataGridTableStyle: partial
 type DataGridTextBox: unsupported
-type MenuItem: partial
 type StatusBar: partial
 type StatusBarPanel: partial
 type ToolBar: partial
 type ToolStrip: partial
-type ToolStripContainer: unsupported
-type ToolStripContentPanel: unsupported
 type ToolStripOverflow: unsupported
 type ToolStripOverflowButton: unsupported
-type ToolStripPanel: unsupported
-type ToolStripPanelRow: unsupported

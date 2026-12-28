@@ -29,6 +29,7 @@ Implements `IPlatformBackend`.
 | `Printing` | `IPrintSystem Printing { get; }` |  |
 | `SynthesizesWindowMessages` | `bool SynthesizesWindowMessages { get; }` | GTK hands the input of realized forms and native controls to their `WndProc` as synthesized messages. |
 | `Theme` | `ITheme Theme { get; }` |  |
+| `WebViewVersion` | `string WebViewVersion { get; }` |  |
 | `Beep` | `void Beep()` |  |
 | `ClearClipboard` | `void ClearClipboard()` |  |
 | `CreateBitmapSurface` | `IBitmapSurface CreateBitmapSurface(int width, int height, Color background)` |  |

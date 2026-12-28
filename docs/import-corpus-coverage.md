@@ -9,8 +9,8 @@ tested when the original designer code of a corpus form creates it; a member cou
 corpus form sets or subscribes it. Each member is counted for the type that declares it, so `Font` set on
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
-53 samples, 383 converted forms and user controls; 67 of
-116 mapped designable types are used, 49 are untested.
+53 samples, 376 converted forms and user controls; 67 of
+120 mapped designable types are used, 53 are untested.
 
 ## Types
 
@@ -27,7 +27,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.ColumnHeader` | `ColumnHeader` | 1 | 2 of 7 |
 | `System.Windows.Forms.ComboBox` | `ComboBox` | 11 | 8 of 20 |
 | `System.Windows.Forms.CommonDialog` (base) | `CommonDialog` | 0 | 0 of 2 |
-| `System.Windows.Forms.ContextMenu` | `ContextMenuStrip` | 0 | 0 of 2 |
+| `System.Windows.Forms.ContextMenu` | `ContextMenuStrip` | 0 | 0 of 3 |
 | `System.Windows.Forms.ContextMenuStrip` | `ContextMenuStrip` | 4 | – |
 | `System.Windows.Forms.Control` (base) | `Control` | 0 | 48 of 92 |
 | `System.Windows.Forms.DataGrid` | `DataGridView` | 0 | 0 of 21 |
@@ -77,7 +77,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.FlowLayoutPanel` | `FlowLayoutPanel` | 5 | 1 of 2 |
 | `System.Windows.Forms.FolderBrowserDialog` | `FolderBrowserDialog` | 1 | 4 of 12 |
 | `System.Windows.Forms.FontDialog` | `FontDialog` | 0 | 1 of 16 |
-| `System.Windows.Forms.Form` | `Form` | 197 | 26 of 62 |
+| `System.Windows.Forms.Form` | `Form` | 196 | 26 of 62 |
 | `System.Windows.Forms.GroupBox` | `GroupBox` | 5 | 0 of 4 |
 | `System.Windows.Forms.HScrollBar` | `HScrollBar` | 2 | – |
 | `System.Windows.Forms.HelpProvider` | `HelpProvider` | 0 | 0 of 2 |
@@ -91,7 +91,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.MainMenu` | `MenuStrip` | 0 | 0 of 2 |
 | `System.Windows.Forms.MaskedTextBox` | `MaskedTextBox` | 3 | 3 of 23 |
 | `System.Windows.Forms.MdiClient` | `MdiClient` | 0 | – |
-| `System.Windows.Forms.MenuItem` | `ToolStripMenuItem` | 0 | 0 of 16 |
+| `System.Windows.Forms.MenuItem` | `ToolStripMenuItem` | 0 | 0 of 22 |
 | `System.Windows.Forms.MenuStrip` | `MenuStrip` | 7 | 1 of 3 |
 | `System.Windows.Forms.MonthCalendar` | `MonthCalendar` | 1 | 0 of 21 |
 | `System.Windows.Forms.NotifyIcon` | `NotifyIcon` | 0 | 0 of 18 |
@@ -104,7 +104,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.PrintPreviewControl` | `PrintPreviewControl` | 0 | 0 of 7 |
 | `System.Windows.Forms.PrintPreviewDialog` | `PrintPreviewDialog` | 1 | 1 of 1 |
 | `System.Windows.Forms.ProgressBar` | `ProgressBar` | 2 | 0 of 8 |
-| `System.Windows.Forms.PropertyGrid` | `PropertyGrid` | 6 | 4 of 29 |
+| `System.Windows.Forms.PropertyGrid` | `PropertyGrid` | 6 | 5 of 29 |
 | `System.Windows.Forms.RadioButton` | `RadioButton` | 4 | 3 of 6 |
 | `System.Windows.Forms.RichTextBox` | `RichTextBox` | 5 | 1 of 14 |
 | `System.Windows.Forms.SaveFileDialog` | `SaveFileDialog` | 3 | 0 of 4 |
@@ -112,8 +112,8 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.SplitContainer` | `SplitContainer` | 3 | 3 of 13 |
 | `System.Windows.Forms.Splitter` | `Splitter` | 3 | 4 of 5 |
 | `System.Windows.Forms.SplitterPanel` | `Panel` | 0 | – |
-| `System.Windows.Forms.StatusBar` | `StatusStrip` | 0 | 0 of 3 |
-| `System.Windows.Forms.StatusBarPanel` | `ToolStripStatusLabel` | 0 | 0 of 6 |
+| `System.Windows.Forms.StatusBar` | `StatusStrip` | 0 | 0 of 4 |
+| `System.Windows.Forms.StatusBarPanel` | `ToolStripStatusLabel` | 0 | 0 of 10 |
 | `System.Windows.Forms.StatusStrip` | `StatusStrip` | 4 | 2 of 2 |
 | `System.Windows.Forms.TabControl` | `TabControl` | 3 | 6 of 18 |
 | `System.Windows.Forms.TabPage` | `TabPage` | 4 | 1 of 3 |
@@ -127,8 +127,10 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.ToolStrip` | `ToolStrip` | 5 | 13 of 24 |
 | `System.Windows.Forms.ToolStripButton` | `ToolStripButton` | 6 | 4 of 5 |
 | `System.Windows.Forms.ToolStripComboBox` | `ToolStripComboBox` | 1 | 3 of 16 |
+| `System.Windows.Forms.ToolStripContainer` | `ToolStripContainer` | 0 | 0 of 9 |
+| `System.Windows.Forms.ToolStripContentPanel` | `ToolStripContentPanel` | 0 | 0 of 4 |
 | `System.Windows.Forms.ToolStripControlHost` (base) | `ToolStripControlHost` | 0 | 2 of 8 |
-| `System.Windows.Forms.ToolStripDropDown` (base) | `ToolStripDropDown` | 0 | 2 of 8 |
+| `System.Windows.Forms.ToolStripDropDown` (base) | `ToolStripDropDown` | 0 | 2 of 9 |
 | `System.Windows.Forms.ToolStripDropDownButton` | `ToolStripDropDownButton` | 3 | 0 of 1 |
 | `System.Windows.Forms.ToolStripDropDownItem` (base) | `ToolStripDropDownItem` | 0 | 2 of 5 |
 | `System.Windows.Forms.ToolStripDropDownMenu` (base) | `ToolStripDropDownMenu` | 0 | 0 of 2 |
@@ -136,6 +138,8 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.ToolStripItemCollection` | `ToolStripItemCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.ToolStripLabel` | `ToolStripLabel` | 2 | 1 of 6 |
 | `System.Windows.Forms.ToolStripMenuItem` | `ToolStripMenuItem` | 12 | 5 of 8 |
+| `System.Windows.Forms.ToolStripPanel` | `ToolStripPanel` | 0 | 0 of 9 |
+| `System.Windows.Forms.ToolStripPanelRow` | `ToolStripPanelRow` | 0 | 0 of 7 |
 | `System.Windows.Forms.ToolStripProgressBar` | `ToolStripProgressBarItem` | 1 | 0 of 8 |
 | `System.Windows.Forms.ToolStripSeparator` | `ToolStripSeparator` | 7 | – |
 | `System.Windows.Forms.ToolStripSplitButton` | `ToolStripSplitButton` | 2 | 0 of 4 |
@@ -147,7 +151,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.UpDownBase` (base) | `UpDownBase` | 0 | 1 of 7 |
 | `System.Windows.Forms.UserControl` | `UserControl` | 147 | 2 of 7 |
 | `System.Windows.Forms.VScrollBar` | `VScrollBar` | 2 | – |
-| `System.Windows.Forms.WebBrowser` | `WebView` | 1 | 0 of 14 |
+| `System.Windows.Forms.WebBrowser` | `WebView` | 1 | 0 of 25 |
 
 ## Untested types
 
@@ -201,7 +205,11 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.ThreadExceptionDialog`
 - `System.Windows.Forms.ToolBar`
 - `System.Windows.Forms.ToolBarButton`
+- `System.Windows.Forms.ToolStripContainer`
+- `System.Windows.Forms.ToolStripContentPanel`
 - `System.Windows.Forms.ToolStripItemCollection`
+- `System.Windows.Forms.ToolStripPanel`
+- `System.Windows.Forms.ToolStripPanelRow`
 
 ## Untested members
 
@@ -217,7 +225,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `ColumnHeader`: `DisplayIndex`, `ImageIndex`, `ImageKey`, `Tag`, `TextAlign`
 - `ComboBox`: `AutoCompleteMode`, `AutoCompleteSource`, `DrawMode`, `DropDown`, `DropDownClosed`, `DropDownStyleChanged`, `DropDownWidth`, `MaxDropDownItems`, `MaxLength`, `MeasureItem`, `Sorted`, `TextUpdate`
 - `CommonDialog`: `HelpRequest`, `Tag`
-- `ContextMenu`: `Collapse`, `Popup`
+- `ContextMenu`: `Collapse`, `Popup`, `RightToLeft`
 - `Control`: `BackgroundImageChanged`, `BackgroundImageLayoutChanged`, `BindingContextChanged`, `CausesValidationChanged`, `ChangeUICues`, `ContextMenu`, `ContextMenuChanged`, `ContextMenuStripChanged`, `ControlAdded`, `ControlRemoved`, `Cursor`, `CursorChanged`, `DataContextChanged`, `DockChanged`, `DpiChangedAfterParent`, `DpiChangedBeforeParent`, `DragLeave`, `EnabledChanged`, `FontChanged`, `ForeColorChanged`, `GiveFeedback`, `HelpRequested`, `Layout`, `LocationChanged`, `MarginChanged`, `MouseCaptureChanged`, `MouseClick`, `MouseEnter`, `MouseHover`, `MouseLeave`, `Move`, `PaddingChanged`, `ParentChanged`, `PreviewKeyDown`, `QueryAccessibilityHelp`, `QueryContinueDrag`, `Region`, `RightToLeftChanged`, `SystemColorsChanged`, `TabIndexChanged`, `TabStopChanged`, `UseWaitCursor`, `Validated`, `Validating`
 - `DataGrid`: `AllowSorting`, `AlternatingBackColor`, `CaptionBackColor`, `CaptionFont`, `CaptionForeColor`, `CaptionText`, `CaptionVisible`, `ColumnHeadersVisible`, `CurrentCellChanged`, `CurrentRowIndex`, `DataMember`, `DataSource`, `DataSourceChanged`, `GridLineStyle`, `PreferredColumnWidth`, `PreferredRowHeight`, `ReadOnly`, `ReadOnlyChanged`, `RowHeaderWidth`, `RowHeadersVisible`, `TableStyles`
 - `DataGridBoolColumn`: `FalseValue`, `NullValue`, `TrueValue`
@@ -278,7 +286,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `ListView`: `Activation`, `AfterLabelEdit`, `Alignment`, `BackgroundImageTiled`, `BeforeLabelEdit`, `BorderStyle`, `CacheVirtualItems`, `CheckBoxes`, `ColumnClick`, `ColumnReordered`, `ColumnWidthChanged`, `ColumnWidthChanging`, `DrawColumnHeader`, `DrawItem`, `DrawSubItem`, `GroupCollapsedStateChanged`, `GroupImageList`, `GroupTaskLinkClick`, `HotTracking`, `HoverSelection`, `ItemCheck`, `ItemChecked`, `ItemDrag`, `ItemMouseHover`, `ItemSelectionChanged`, `LabelEdit`, `LabelWrap`, `OwnerDraw`, `RetrieveVirtualItem`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SearchForVirtualItem`, `ShowGroups`, `ShowItemToolTips`, `Sorting`, `StateImageList`, `TileSize`, `VirtualItemsSelectionRangeChanged`, `VirtualListSize`, `VirtualMode`
 - `MainMenu`: `Collapse`, `RightToLeft`
 - `MaskedTextBox`: `AllowPromptAsInput`, `AsciiOnly`, `BeepOnError`, `Culture`, `CutCopyMaskFormat`, `HidePromptOnLeave`, `InsertKeyMode`, `IsOverwriteModeChanged`, `MaskChanged`, `MaskInputRejected`, `PromptChar`, `RejectInputOnFirstFailure`, `ResetOnPrompt`, `ResetOnSpace`, `SelectedText`, `SkipLiterals`, `TextAlign`, `TextAlignChanged`, `TextMaskFormat`, `TypeValidationCompleted`
-- `MenuItem`: `Checked`, `Click`, `DefaultItem`, `Enabled`, `Index`, `MdiList`, `MergeOrder`, `MergeType`, `Mnemonic`, `Parent`, `Popup`, `RadioCheck`, `Shortcut`, `ShowShortcut`, `Text`, `Visible`
+- `MenuItem`: `BarBreak`, `Break`, `Checked`, `Click`, `DefaultItem`, `DrawItem`, `Enabled`, `Index`, `MdiList`, `MeasureItem`, `MergeOrder`, `MergeType`, `Mnemonic`, `OwnerDraw`, `Parent`, `Popup`, `RadioCheck`, `Select`, `Shortcut`, `ShowShortcut`, `Text`, `Visible`
 - `MenuStrip`: `MenuActivate`, `MenuDeactivate`
 - `MonthCalendar`: `AnnuallyBoldedDates`, `BoldedDates`, `CalendarDimensions`, `DateChanged`, `DateSelected`, `FirstDayOfWeek`, `MaxDate`, `MaxSelectionCount`, `MinDate`, `MonthlyBoldedDates`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `ScrollChange`, `SelectionRange`, `ShowToday`, `ShowTodayCircle`, `ShowWeekNumbers`, `TitleBackColor`, `TitleForeColor`, `TodayDate`, `TrailingForeColor`
 - `NotifyIcon`: `BalloonTipClicked`, `BalloonTipClosed`, `BalloonTipIcon`, `BalloonTipShown`, `BalloonTipText`, `BalloonTipTitle`, `Click`, `ContextMenuStrip`, `DoubleClick`, `Icon`, `MouseClick`, `MouseDoubleClick`, `MouseDown`, `MouseMove`, `MouseUp`, `Tag`, `Text`, `Visible`
@@ -290,15 +298,15 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `PrintDialog`: `AllowCurrentPage`, `AllowPrintToFile`, `AllowSelection`, `AllowSomePages`, `Document`, `PrintToFile`, `ShowHelp`, `ShowNetwork`
 - `PrintPreviewControl`: `AutoZoom`, `Columns`, `Document`, `Rows`, `StartPage`, `StartPageChanged`, `Zoom`
 - `ProgressBar`: `MarqueeAnimationSpeed`, `Maximum`, `Minimum`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Step`, `Style`, `Value`
-- `PropertyGrid`: `CanShowVisualStyleGlyphs`, `CategoryForeColor`, `CategorySplitterColor`, `CommandsActiveLinkColor`, `CommandsBackColor`, `CommandsDisabledLinkColor`, `CommandsForeColor`, `CommandsLinkColor`, `CommandsVisibleIfAvailable`, `DisabledItemForeColor`, `HelpBackColor`, `HelpBorderColor`, `HelpForeColor`, `HelpVisible`, `LargeButtons`, `PropertySortChanged`, `PropertyValueChanged`, `SelectedGridItemChanged`, `SelectedItemWithFocusBackColor`, `SelectedItemWithFocusForeColor`, `SelectedObject`, `ToolbarVisible`, `ViewBackColor`, `ViewBorderColor`, `ViewForeColor`
+- `PropertyGrid`: `CanShowVisualStyleGlyphs`, `CategoryForeColor`, `CategorySplitterColor`, `CommandsActiveLinkColor`, `CommandsBackColor`, `CommandsDisabledLinkColor`, `CommandsForeColor`, `CommandsLinkColor`, `CommandsVisibleIfAvailable`, `DisabledItemForeColor`, `HelpBackColor`, `HelpBorderColor`, `HelpForeColor`, `HelpVisible`, `LargeButtons`, `PropertySortChanged`, `PropertyValueChanged`, `SelectedGridItemChanged`, `SelectedItemWithFocusBackColor`, `SelectedItemWithFocusForeColor`, `SelectedObject`, `ViewBackColor`, `ViewBorderColor`, `ViewForeColor`
 - `RadioButton`: `Appearance`, `AppearanceChanged`, `AutoCheck`
 - `RichTextBox`: `AutoWordSelection`, `BulletIndent`, `ContentsResized`, `DetectUrls`, `EnableAutoDragDrop`, `HScroll`, `Protected`, `RightMargin`, `ScrollBars`, `SelectionChanged`, `ShowSelectionMargin`, `VScroll`, `ZoomFactor`
 - `SaveFileDialog`: `CheckWriteAccess`, `CreatePrompt`, `ExpandedMode`, `OverwritePrompt`
 - `ScrollBar`: `Minimum`, `SmallChange`, `Value`
 - `SplitContainer`: `FixedPanel`, `IsSplitterFixed`, `Orientation`, `Panel1Collapsed`, `Panel1MinSize`, `Panel2Collapsed`, `Panel2MinSize`, `SplitterIncrement`, `SplitterMoved`, `SplitterMoving`
 - `Splitter`: `MinExtra`
-- `StatusBar`: `PanelClick`, `ShowPanels`, `SizingGrip`
-- `StatusBarPanel`: `AutoSize`, `BorderStyle`, `Icon`, `Tag`, `Text`, `ToolTipText`
+- `StatusBar`: `PanelClick`, `Panels`, `ShowPanels`, `SizingGrip`
+- `StatusBarPanel`: `Alignment`, `AutoSize`, `BorderStyle`, `Icon`, `MinWidth`, `Parent`, `Tag`, `Text`, `ToolTipText`, `Width`
 - `TabControl`: `Appearance`, `Deselected`, `Deselecting`, `DrawItem`, `HotTrack`, `ImageList`, `Padding`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Selected`, `SelectedIndexChanged`, `Selecting`
 - `TabPage`: `ImageIndex`, `ImageKey`
 - `TableLayoutPanel`: `CellPaint`
@@ -310,8 +318,10 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `ToolStrip`: `AllowMerge`, `AutoSizeChanged`, `BeginDrag`, `EndDrag`, `ItemAdded`, `ItemRemoved`, `LayoutCompleted`, `LayoutStyleChanged`, `PaintGrip`, `RendererChanged`, `TextDirection`
 - `ToolStripButton`: `CheckStateChanged`
 - `ToolStripComboBox`: `AutoCompleteMode`, `AutoCompleteSource`, `DropDown`, `DropDownClosed`, `DropDownHeight`, `DropDownStyleChanged`, `DropDownWidth`, `FlatStyle`, `IntegralHeight`, `MaxLength`, `Sorted`, `TextChanged`, `TextUpdate`
+- `ToolStripContainer`: `BottomToolStripPanel`, `BottomToolStripPanelVisible`, `ContentPanel`, `LeftToolStripPanel`, `LeftToolStripPanelVisible`, `RightToolStripPanel`, `RightToolStripPanelVisible`, `TopToolStripPanel`, `TopToolStripPanelVisible`
+- `ToolStripContentPanel`: `Load`, `RenderMode`, `Renderer`, `RendererChanged`
 - `ToolStripControlHost`: `CausesValidation`, `Enter`, `KeyUp`, `Leave`, `Validated`, `Validating`
-- `ToolStripDropDown`: `AllowMerge`, `AutoClose`, `Closing`, `DefaultDropDownDirection`, `DropShadowEnabled`, `Opened`
+- `ToolStripDropDown`: `AllowMerge`, `AutoClose`, `Closing`, `DefaultDropDownDirection`, `DropShadowEnabled`, `Opened`, `RightToLeft`
 - `ToolStripDropDownButton`: `ShowDropDownArrow`
 - `ToolStripDropDownItem`: `DropDown`, `DropDownClosed`, `DropDownOpened`
 - `ToolStripDropDownMenu`: `ShowCheckMargin`, `ShowImageMargin`
@@ -319,6 +329,8 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `ToolStripItemCollection`: `Count`
 - `ToolStripLabel`: `ActiveLinkColor`, `LinkBehavior`, `LinkColor`, `LinkVisited`, `VisitedLinkColor`
 - `ToolStripMenuItem`: `CheckStateChanged`, `ShortcutKeyDisplayString`, `ShowShortcutKeys`
+- `ToolStripPanel`: `AutoSize`, `AutoSizeChanged`, `Locked`, `Orientation`, `RenderMode`, `Renderer`, `RendererChanged`, `RowMargin`, `Rows`
+- `ToolStripPanelRow`: `Bounds`, `Controls`, `DisplayRectangle`, `Margin`, `Orientation`, `Padding`, `ToolStripPanel`
 - `ToolStripProgressBar`: `MarqueeAnimationSpeed`, `Maximum`, `Minimum`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Step`, `Style`, `Value`
 - `ToolStripSplitButton`: `ButtonClick`, `ButtonDoubleClick`, `DefaultItemChanged`, `DropDownButtonWidth`
 - `ToolStripStatusLabel`: `BorderSides`, `BorderStyle`, `LiveSetting`
@@ -328,7 +340,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `TreeView`: `AfterLabelEdit`, `BeforeCheck`, `BeforeCollapse`, `BeforeExpand`, `BeforeLabelEdit`, `BeforeSelect`, `DrawMode`, `DrawNode`, `ImageKey`, `ItemDrag`, `ItemHeight`, `LabelEdit`, `LineColor`, `NodeMouseClick`, `NodeMouseDoubleClick`, `NodeMouseHover`, `PathSeparator`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SelectedImageKey`, `StateImageList`
 - `UpDownBase`: `AutoSize`, `AutoSizeChanged`, `BorderStyle`, `InterceptArrowKeys`, `ReadOnly`, `UpDownAlign`
 - `UserControl`: `AutoSize`, `AutoSizeChanged`, `AutoSizeMode`, `AutoValidate`, `AutoValidateChanged`
-- `WebBrowser`: `AllowNavigation`, `AllowWebBrowserDrop`, `DocumentCompleted`, `DocumentText`, `FileDownload`, `IsWebBrowserContextMenuEnabled`, `Navigated`, `Navigating`, `NewWindow`, `ProgressChanged`, `ScriptErrorsSuppressed`, `ScrollBarsEnabled`, `Url`, `WebBrowserShortcutsEnabled`
+- `WebBrowser`: `AllowNavigation`, `AllowWebBrowserDrop`, `CanGoBackChanged`, `CanGoForwardChanged`, `DocumentCompleted`, `DocumentText`, `EncryptionLevel`, `EncryptionLevelChanged`, `FileDownload`, `IsBusy`, `IsOffline`, `IsWebBrowserContextMenuEnabled`, `Navigated`, `Navigating`, `NewWindow`, `ObjectForScripting`, `ProgressChanged`, `ReadyState`, `ScriptErrorsSuppressed`, `ScrollBarsEnabled`, `StatusText`, `StatusTextChanged`, `Url`, `Version`, `WebBrowserShortcutsEnabled`
 
 ## Original against conversion
 
