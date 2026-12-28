@@ -5214,6 +5214,13 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       gets a variable of its own (`VbOperatorTests`).
 - [x] Visual Basic `Select Case` labels that are no constants, repeat or have another type than the selector (#1056):
       comparisons that convert the label to the selector's type, as `vbc` does (`VbOperatorTests`).
+- [x] Visual Basic names, calls and default properties resolve as `vbc` resolves them (#1056): types nested in a module are
+      found without its name and come before promoted members, private members of a module do not hide others, a method
+      without parentheses is called, omitted optional `ByRef` arguments get a local, handlers with convertible parameters
+      are adapted, and an initializer that reads the instance runs in the constructor in declaration order (`VbNameTests`).
+- [x] Visual Basic `o(i)` on an `Object` reads and stores by the type of the value at run time through `LateBound.Index`
+      and `SetIndex`, with the results of the Visual Basic runtime for arrays, strings, lists, dictionaries, name-value
+      collections and data rows (#1056) (`LateBoundTests`, `VbNameTests`).
 - [x] Visual Basic full-width punctuation, a line break after the dot in a type name and `? _` before `.Member` are read
       (#1056) (`VbLexerTests`, `VbParserTests`).
 - [x] Visual Basic P/Invoke as source-generated P/Invoke (#620): a `Declare` or a `<DllImport>` method becomes

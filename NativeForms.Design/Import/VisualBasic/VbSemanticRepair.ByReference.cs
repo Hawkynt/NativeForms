@@ -129,7 +129,7 @@ internal static partial class VbSemanticRepair {
       IFieldSymbol field => !field.IsConst && !field.IsReadOnly,
       ILocalSymbol local => !local.IsConst && !local.IsForEach && !local.IsUsing,
       IPropertySymbol property => property.SetMethod is { IsInitOnly: false },
-      IParameterSymbol => true,
+      IParameterSymbol parameter => !parameter.IsThis,
       _ => place is ElementAccessExpressionSyntax,
     };
 

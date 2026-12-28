@@ -51,7 +51,8 @@ internal static partial class VbSemanticRepair {
       }
       foreach (var call in _resolved.Keys.Where(c => !c.Ancestors().Any(_resolved.ContainsKey)))
         if (!this.CompoundAssignment(call))
-          this.Replace(call, this.Embedded(call));
+          // The converter writes a plus before the placeholder of a label, which otherwise reads as a pattern.
+          this.Replace(call.Parent is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.UnaryPlusExpression } sign ? sign : call, this.Embedded(call));
     }
 
     /// <summary><c>x = x + y</c>, as the converter writes <c>x &amp;= y</c>, becomes <c>x += y</c> again.</summary>
@@ -306,6 +307,12 @@ internal static partial class VbSemanticRepair {
           this.Replace(operand, operand + "()");
           return;
         }
+      if (op == "??") {
+        // The result is an Object where the two have no common type.
+        if (left is { IsReferenceType: true } && left is not IErrorTypeSymbol && right is not null)
+          this.Replace(new TextSpan(binary.Left.SpanStart, 0), "(object)");
+        return;
+      }
       if (op is "&&" or "||") {
         this.Condition(binary.Left, left);
         this.Condition(binary.Right, right);

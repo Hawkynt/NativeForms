@@ -42,14 +42,22 @@ internal sealed partial class VbConverter {
       return predefined;
     if (this.ApplicationFrameworkType(named, parts) is { } framework)
       return framework;
+    if (ThreadSafeProvider(named) is { } provided) {
+      this.Using("System.Threading");
+      return "ThreadLocal<" + this.TypeName(provided) + ">";
+    }
     var symbol = _project.ResolveType(named, _file, _type, _ns);
+    string? module = null;
+    var at = -1;
     if (symbol is not null) {
       // The declared spelling of each type in the chain.
       var chain = new List<VbTypeSymbol>();
-      for (var t = symbol; t is not null && chain.Count < parts.Count; t = t.Container)
+      for (var t = symbol; t is not null && chain.Count < parts.Count && !IsOmitted(t, symbol, parts); t = t.Container)
         chain.Insert(0, t);
       for (var i = 0; i < chain.Count; ++i)
         parts[parts.Count - chain.Count + i] = chain[i].Name;
+      module = this.OmittedModule(symbol, parts);
+      at = parts.Count - chain.Count;
     } else if (parts.Count > 1 && _project.ResolveNamespace(parts, _file, _ns) is { } ns) {
       return (named.Global ? "global::" : "") + ns;
     } else if (parts.Count > 1 && _project.ResolveNamespace(parts.Take(parts.Count - 1).ToList(), _file, _ns) is { } outer && outer.Split('.').Length == parts.Count - 1) {
@@ -61,12 +69,43 @@ internal sealed partial class VbConverter {
     for (var i = 0; i < parts.Count; ++i) {
       if (i > 0)
         text.Append('.');
+      if (i == at && module is not null)
+        text.Append(module).Append('.');
       text.Append(CSharpWriter.Name(parts[i]));
       if (named.Parts[i].TypeArguments is { } arguments)
         text.Append('<').Append(string.Join(arguments.All(a => a is null) ? "," : ", ", arguments.Select(a => a is null ? "" : this.TypeName(a)))).Append('>');
     }
     return text.ToString();
   }
+
+  /// <summary>Whether a container is a module the source left out: Visual Basic promotes the types nested in a module.</summary>
+  private static bool IsOmitted(VbTypeSymbol container, VbTypeSymbol type, IReadOnlyList<string> written) {
+    if (!container.IsModule || container == type)
+      return false;
+    var depth = 0;
+    for (var t = type; t != container; t = t!.Container)
+      ++depth;
+    return written.Count <= depth || !written[written.Count - 1 - depth].Equals(container.Name, StringComparison.OrdinalIgnoreCase);
+  }
+
+  /// <summary>The module C# needs before a type nested in it, where the source left it out and the code is not in the module itself.</summary>
+  private string? OmittedModule(VbTypeSymbol type, IReadOnlyList<string> written) {
+    for (var container = type.Container; container is not null; container = container.Container)
+      if (IsOmitted(container, type, written)) {
+        for (var outer = _type; outer is not null; outer = outer.Container)
+          if (outer == container)
+            return null;
+        return CSharpWriter.Name(container.Name);
+      }
+    return null;
+  }
+
+  /// <summary>
+  /// The type argument of <c>ThreadSafeObjectProvider(Of T)</c>, which the Visual Basic compiler adds to every project
+  /// for its <c>My</c> objects: one instance for each thread, as <c>ThreadLocal&lt;T&gt;</c> holds it.
+  /// </summary>
+  private static VbType? ThreadSafeProvider(VbType? type)
+    => type is VbNamedType { Parts: [.., { TypeArguments: [{ } argument] } part] } && VbProjectModel.Identifier(part.Name).Equals("ThreadSafeObjectProvider", StringComparison.OrdinalIgnoreCase) ? argument : null;
 
   /// <summary>The event arguments of the Visual Basic application framework, by name, with the namespace that declares them.</summary>
   private static readonly Dictionary<string, (string Name, string Namespace)> ApplicationFrameworkTypes = new(StringComparer.OrdinalIgnoreCase) {
@@ -117,7 +156,7 @@ internal sealed partial class VbConverter {
 
   private CsExpr Expr(VbExpression expression) => expression switch {
     VbLiteral literal => this.Literal(literal),
-    VbName name => this.Name(name, callee: false),
+    VbName name => this.Value(name),
     VbKeywordExpression keyword => new(keyword.Keyword switch { "MyBase" => "base", "Global" => "global::", _ => "this" }),
     VbTypeExpression type => new(this.TypeName(type.Type)),
     VbMemberAccess access => this.MemberAccess(access, callee: false),
@@ -129,11 +168,11 @@ internal sealed partial class VbConverter {
     VbTuple tuple => this.Tuple(tuple, null),
     VbCast cast => this.Cast(cast),
     VbGetType getType => new("typeof(" + this.TypeName(getType.Type) + ")"),
-    VbNameOf nameOf => new("nameof(" + NameOfOperand(this.Expr(nameOf.Operand).Text) + ")"),
+    VbNameOf nameOf => new("nameof(" + NameOfOperand((nameOf.Operand is VbName plain ? this.Name(plain, callee: false) : this.Expr(nameOf.Operand)).Text) + ")"),
     VbNew creation => this.New(creation),
     VbAnonymousNew anonymous => new("new { " + string.Join(", ", anonymous.Members.Select(this.FieldInitializer)) + " }"),
     VbArrayCreation array => this.ArrayCreation(array),
-    VbCollectionLiteral collection => new("new[] { " + string.Join(", ", collection.Items.Select(i => this.Expr(i).Text)) + " }"),
+    VbCollectionLiteral collection => this.ArrayLiteral(collection),
     VbTernary ternary => ternary.Condition is null
       ? new(this.Expr(ternary.WhenTrue).At(CsExpr.Coalesce + 1) + " ?? " + this.Expr(ternary.WhenFalse).At(CsExpr.Coalesce), CsExpr.Coalesce)
       : new(this.Expr(ternary.Condition).At(CsExpr.Coalesce) + " ? " + this.Expr(ternary.WhenTrue).At(CsExpr.Conditional) + " : " + this.Expr(ternary.WhenFalse).At(CsExpr.Conditional), CsExpr.Conditional),
@@ -244,7 +283,9 @@ internal sealed partial class VbConverter {
     }
 
     if (_project.ResolveDotted([identifier], _file, _type, _ns) is { } type)
-      return new(CSharpWriter.Name(type.Name) + typeArguments);
+      return new((this.OmittedModule(type, [identifier]) is { } module ? module + "." : "") + CSharpWriter.Name(type.Name) + typeArguments);
+    if (EventField(_type, identifier) is { } field)
+      return new(CSharpWriter.Name(field.Name));
 
     if (VbRuntime.Constant(identifier) is { } constant && !callee) {
       this.Mapped(name, identifier, constant);
@@ -256,6 +297,19 @@ internal sealed partial class VbConverter {
       return new(ns.Split('.')[^1]);
     return new(this.InQuery(CSharpWriter.Name(identifier)) + typeArguments);
   }
+
+  /// <summary>A name as a value: a form's name alone is its default instance.</summary>
+  private CsExpr Value(VbName name) {
+    var text = this.Name(name, callee: false);
+    if (name.TypeArguments is not null || this.IsTypeReference(name) is not { IsForm: true } form)
+      return text;
+    form.UsesDefaultInstance = true;
+    return new(text.Text + ".Default");
+  }
+
+  /// <summary><c>XEvent</c>, the field Visual Basic keeps the handlers of the event <c>X</c> in; C# reaches it by the event's name.</summary>
+  private static VbMemberSymbol? EventField(VbTypeSymbol? type, string identifier)
+    => identifier.Length > 5 && identifier.EndsWith("Event", StringComparison.OrdinalIgnoreCase) && type?.Members.GetValueOrDefault(identifier[..^5]) is { Kind: VbMemberKind.Event } member ? member : null;
 
   /// <summary>A member reachable by a simple name, and the qualifier C# needs for it (a module's name), if any.</summary>
   private (VbMemberSymbol Member, string? Qualifier)? MemberOfScope(string identifier) {
@@ -309,6 +363,12 @@ internal sealed partial class VbConverter {
     var path = Path(access);
     if (this.IsMy(path))
       return this.My(access, path!, args);
+    // The methods of every Object and String, which Visual Basic calls without parentheses; the repair pass finds the others.
+    if (!callee && access.TypeArguments is null && Uncalled.FirstOrDefault(m => m.Equals(identifier, StringComparison.OrdinalIgnoreCase)) is { } uncalled
+        && (this.IsTypeReference(access.Target) ?? this.TypeSymbolOf(access.Target))?.Find(identifier) is null) {
+      var text = this.MemberAccess(access, callee: true).Text;
+      return new(text[..^uncalled.Length] + uncalled + "()");
+    }
     if (this.ResourceAccessor(access) is { } resource)
       return new(resource);
 
@@ -347,7 +407,10 @@ internal sealed partial class VbConverter {
       }
     }
 
-    var target = this.Expr(access.Target);
+    if (identifier.Equals("GetInstance", StringComparison.OrdinalIgnoreCase) && access.Target is VbName provider && ThreadSafeProvider(this.MemberOfScope(provider.Identifier)?.Member.Type) is not null)
+      return new(this.Expr(provider).AsPrimary + ".Value");
+
+    var target = access.Target is VbName simple ? this.Name(simple, callee: false) : this.Expr(access.Target);
     var targetType = this.TypeSymbolOf(access.Target);
     var op = access.Operator == "?." ? "?." : ".";
     // A form used through its default instance: "Form2.Show()".
@@ -361,6 +424,8 @@ internal sealed partial class VbConverter {
     }
     return new(target.AsPrimary + op + this.MemberName(targetType, identifier, callee, access.TypeArguments));
   }
+
+  private static readonly string[] Uncalled = ["ToString", "GetType", "ToUpper", "ToLower", "GetHashCode"];
 
   /// <summary>
   /// <c>Global.Root.My.Resources.Resources.Name</c>, as designer code spells a resource: the class the import
@@ -391,8 +456,9 @@ internal sealed partial class VbConverter {
   private string Qualified(List<VbToken> path, VbTypeSymbol type) {
     var names = path.Select(VbProjectModel.Identifier).ToList();
     var chain = new List<VbTypeSymbol>();
-    for (var t = type; t is not null && chain.Count < names.Count; t = t.Container)
+    for (var t = type; t is not null && chain.Count < names.Count && !IsOmitted(t, type, names); t = t.Container)
       chain.Insert(0, t);
+    var module = this.OmittedModule(type, names);
     for (var i = 0; i < chain.Count; ++i)
       names[names.Count - chain.Count + i] = chain[i].Name;
     if (names.Count > chain.Count && _project.ResolveNamespace(names.Take(names.Count - chain.Count).ToList(), _file, _ns) is { } ns) {
@@ -401,7 +467,10 @@ internal sealed partial class VbConverter {
       for (var i = 0; i < count && i < spelled.Length; ++i)
         names[i] = spelled[spelled.Length - count + i];
     }
-    return string.Join('.', names.Select(CSharpWriter.Name));
+    var written = names.Select(CSharpWriter.Name).ToList();
+    if (module is not null)
+      written.Insert(names.Count - chain.Count, module);
+    return string.Join('.', written);
   }
 
   /// <summary>A namespace path in the project's spelling, as far as the source wrote it.</summary>
@@ -426,6 +495,8 @@ internal sealed partial class VbConverter {
   private string MemberName(VbTypeSymbol? type, string identifier, bool callee, IReadOnlyList<VbType?>? typeArguments) {
     if (type?.Find(identifier) is { } member)
       return this.MemberText(member, callee, typeArguments);
+    if (type == _type && EventField(type, identifier) is { } field)
+      return CSharpWriter.Name(field.Name);
     return this.InQuery(CSharpWriter.Name(identifier)) + this.TypeArguments(typeArguments);
   }
 
@@ -468,6 +539,11 @@ internal sealed partial class VbConverter {
           return new(settings + ".Save()");
         return new(string.Join('.', [settings, .. rest.Select(CSharpWriter.Name)]));
       }
+      case "RESOURCES" when names.Count > 2 && names[1].Equals("Resources", StringComparison.OrdinalIgnoreCase):
+        names.RemoveAt(1);
+        goto case "RESOURCES";
+      case "RESOURCES" when names.Count > 2 && _project.ResolveDotted(["My", "Resources", names[1]], _file, _type, _ns) is { } resources:
+        return new("My.Resources." + string.Join('.', [CSharpWriter.Name(resources.Name), .. names.Skip(2).Select(CSharpWriter.Name)]));
       case "RESOURCES":
         return new(string.Join('.', [_project.ResourcesClass, .. names.Skip(1).Select(CSharpWriter.Name)]));
       case "FORMS" when names.Count >= 2: {
@@ -548,7 +624,10 @@ internal sealed partial class VbConverter {
         var callee = this.MemberAccess(access, callee: true);
         if (symbol?.Find(access.Identifier) is { } member)
           return this.MemberInvocation(callee, member, arguments, open, receiver);
-        if (this.InferType(access) is { } knownType && (knownType.EndsWith(']') || knownType == "string"))
+        // String.Chars and StringBuilder.Chars are the indexers of C#.
+        if (symbol is null && arguments.Count == 1 && access.Identifier.Equals("Chars", StringComparison.OrdinalIgnoreCase))
+          return new(this.Expr(receiver).AsPrimary + (access.Operator == "?." ? "?[" : "[") + this.Indexes(arguments) + "]");
+        if (arguments.Count > 0 && !IsTextMethod(access) && this.InferType(access) is { } knownType && (knownType.EndsWith(']') || knownType == "string"))
           return new(callee.AsPrimary + open + this.Indexes(arguments) + "]");
         return new(callee.AsPrimary + (invocation.NullConditional ? "?.Invoke(" : "(") + this.Arguments(arguments, null) + ")");
       }
@@ -653,6 +732,10 @@ internal sealed partial class VbConverter {
   /// <summary>The runtime function an invocation target names, if it is one and nothing in scope hides it.</summary>
   private string? RuntimeFunction(VbExpression target) {
     switch (target) {
+      // The file imports System.Console, whose method hides the one of a module the project imports.
+      case VbName { Identifier: var shared } when _file.Imports.Any(i => i.Equals("System.Console", StringComparison.OrdinalIgnoreCase))
+          && (shared.Equals("Write", StringComparison.OrdinalIgnoreCase) || shared.Equals("WriteLine", StringComparison.OrdinalIgnoreCase) || shared.Equals("Beep", StringComparison.OrdinalIgnoreCase)):
+        return null;
       case VbName name when VbRuntime.Module(name.Identifier) is not null && this.FindLocal(name.Identifier) is null && this.MemberOfScope(name.Identifier) is null
           && _project.ResolveDotted([name.Identifier], _file, _type, _ns) is null:
         return name.Identifier;
@@ -728,7 +811,25 @@ internal sealed partial class VbConverter {
       else
         items.Add(text);
     }
+    // An optional ByRef parameter has no default in C#, nor have those before it: the call says what Visual Basic would pass.
+    for (var i = 0; method is not null && i <= LastOptionalByRef(method.Parameters); ++i) {
+      var parameter = method.Parameters[i];
+      if (i < arguments.Count && arguments[i] is { Value: not null, Name: null } || arguments.Any(a => a.Value is not null && a.Name is { } n && VbProjectModel.Identifier(n).Equals(parameter.Name.Identifier, StringComparison.OrdinalIgnoreCase)))
+        continue;
+      if (parameter.Default is null)
+        break;
+      var type = this.ParameterType(parameter);
+      var value = this.DefaultValue(parameter, type);
+      items.Add(CSharpWriter.Name(parameter.Name.Identifier) + ": " + (parameter.Has("ByRef") ? "ref new " + type + "[] { " + value + " }[0]" : value));
+    }
     return string.Join(", ", items);
+  }
+
+  private static int LastOptionalByRef(IReadOnlyList<VbParameter> parameters) {
+    for (var i = parameters.Count - 1; i >= 0; --i)
+      if (parameters[i].Has("ByRef") && parameters[i].Default is not null)
+        return i;
+    return -1;
   }
 
   /// <summary>Whether C# can pass an expression by reference: a local, a parameter, a field or an array element.</summary>
@@ -1142,16 +1243,35 @@ internal sealed partial class VbConverter {
     if (creation.Members is { } members)
       return new("new " + type + args + " { " + string.Join(", ", members.Select(this.FieldInitializer)) + " }");
     if (creation.Collection is { } collection)
-      return new("new " + type + args + " { " + string.Join(", ", collection.Items.Select(this.CollectionItem)) + " }");
+      return new("new " + type + args + " { " + string.Join(", ", collection.Items.Select(i => this.CollectionItem(i, type))) + " }");
+    if (creation.Arguments is not { Count: > 0 } && ThreadSafeProvider(creation.Type) is { } provided)
+      return new("new " + type + "(() => new " + this.TypeName(provided) + "())");
     return new("new " + type + args);
   }
 
-  private string CollectionItem(VbExpression item)
-    => item is VbCollectionLiteral pair ? "{ " + string.Join(", ", pair.Items.Select(this.CollectionItem)) + " }" : this.Expr(item).Text;
+  /// <summary>
+  /// An item of <c>From { … }</c>: braces around it are the arguments of <c>Add</c>, and braces inside those an array.
+  /// Values convert to the type arguments of the collection, as in Visual Basic.
+  /// </summary>
+  private string CollectionItem(VbExpression item, string type) {
+    var open = type.IndexOf('<');
+    var types = open >= 0 && type.EndsWith('>') ? TupleElementTypes("(" + type[(open + 1)..^1] + ")") : [];
+    if (item is not VbCollectionLiteral pair)
+      return types.Count == 1 ? this.Converted(item, types[0]).Text : this.Expr(item).Text;
+    return "{ " + string.Join(", ", pair.Items.Select((value, i) => types.Count == pair.Items.Count ? this.Converted(value, types[i]).Text : this.Expr(value).Text)) + " }";
+  }
 
-  private List<VbMethod> ConstructorsOf(VbType type)
-    => _project.ResolveType(type, _file, _type, _ns) is not { } symbol ? []
-      : [.. symbol.Parts.Select(p => p.Declaration).OfType<VbTypeBlock>().SelectMany(b => b.Members).OfType<VbMethod>().Where(m => m.Kind == VbMethodKind.Constructor && !m.Has("Shared"))];
+  /// <summary><c>{1, 2}</c> alone: an array of the items' common type, of <c>Object</c> where they have none.</summary>
+  private CsExpr ArrayLiteral(VbCollectionLiteral literal) {
+    var types = literal.Items.Select(this.InferType).ToList();
+    var mixed = types.Count == 0 || types.All(t => t is not null) && types.Distinct().Count() > 1 && !types.All(IsNumeric);
+    return new((mixed ? "new object[] { " : "new[] { ") + string.Join(", ", literal.Items.Select(i => this.Expr(i).Text)) + " }");
+  }
+
+  private List<VbMethod> ConstructorsOf(VbType type) => _project.ResolveType(type, _file, _type, _ns) is { } symbol ? ConstructorsOf(symbol) : [];
+
+  private static List<VbMethod> ConstructorsOf(VbTypeSymbol symbol)
+    => [.. symbol.Parts.Select(p => p.Declaration).OfType<VbTypeBlock>().SelectMany(b => b.Members).OfType<VbMethod>().Where(m => m.Kind == VbMethodKind.Constructor && !m.Has("Shared"))];
 
   private CsExpr ArrayCreation(VbArrayCreation array) {
     var element = this.TypeName(array.Element);
@@ -1326,6 +1446,8 @@ internal sealed partial class VbConverter {
       case VbMemberAccess access when access.Target is not null: {
         if (access.Target is VbName { Identifier: "ControlChars" } || access.Target is VbName { Identifier: "vbCrLf" })
           return "string";
+        if (IsTextMethod(access))
+          return "string";
         if (access.Identifier is "Length" or "Count" && access.Target is not null && this.InferType(access.Target) is { } owner && (owner == "string" || owner.EndsWith(']')))
           return "int";
         var symbol = this.IsTypeReference(access.Target!) ?? this.TypeSymbolOf(access.Target!);
@@ -1343,6 +1465,8 @@ internal sealed partial class VbConverter {
             "ISNUMERIC" or "ISNOTHING" or "ISDATE" or "ISDBNULL" or "ISARRAY" => "bool",
             _ => null,
           };
+        if (invocation.Target is VbMemberAccess { Target: not null } text && IsTextMethod(text) && this.MethodNamed(text) is null)
+          return "string";
         var type = this.InferType(invocation.Target);
         switch (invocation.Target) {
           case VbName name when this.FindLocal(name.Identifier) is { IsArray: true } array:
@@ -1350,7 +1474,8 @@ internal sealed partial class VbConverter {
           case VbName name when this.MemberOfScope(name.Identifier) is { Member: { Kind: VbMemberKind.Field, Arrays.Count: > 0 } field }:
             return field.Type is null ? null : this.TypeName(field.Type);
         }
-        if (invocation.Arguments.Count == 0)
+        // The arguments are those of a method, or index what it or a property returns.
+        if (invocation.Arguments.Count == 0 || this.MethodNamed(invocation.Target) is { } called && called.Overloads.Any(o => o.Parameters.Count > 0))
           return type;
         if (type == "string")
           return "char";
@@ -1404,6 +1529,16 @@ internal sealed partial class VbConverter {
     }
     return null;
   }
+
+  private static bool IsTextMethod(VbMemberAccess access) => access.Operator == "." && access.Identifier.Equals("ToString", StringComparison.OrdinalIgnoreCase);
+
+  /// <summary>The project method an invocation target names.</summary>
+  private VbMemberSymbol? MethodNamed(VbExpression target) => target switch {
+    VbName name => this.FindLocal(name.Identifier) is null ? this.MemberOfScope(name.Identifier)?.Member : null,
+    VbMemberAccess { Target: { } receiver } access => (this.IsTypeReference(receiver) ?? this.TypeSymbolOf(receiver))?.Find(access.Identifier),
+    VbMemberAccess access => this.WithType()?.Find(access.Identifier),
+    _ => null,
+  } is { Kind: VbMemberKind.Method } method ? method : null;
 
   private string? MemberType(VbMemberSymbol member) {
     switch (member.Kind) {

@@ -118,6 +118,13 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | A property, or a variable of another type, passed `ByRef`: `F(box.Text)`, `If F(box.Text) Then` | a local that is written back after the call: `var text = box.Text; F(ref text); box.Text = text;`, inside an expression `(text = box.Text, F(ref text), box.Text = text).Item2` |
 | A `For Each` variable that the loop assigns or passes `ByRef` | a variable of its own in the loop, `foreach (var wItem in words) { var w = wItem; …` |
 | `q(i)` on a query result or another `IEnumerable(Of T)` | `q.ElementAtOrDefault(i)` |
+| `o(i)`, `o(i) = v` on an `Object` | `LateBound.Index(o, i)`, `LateBound.SetIndex(o, [i], v)` of the compatibility package: arrays, strings, lists, dictionaries, name-value collections, data rows and records; the value converts to the element's type (reported as adjusted) |
+| A type nested in a module, named without the module | `Module.Type` |
+| Optional `ByRef` parameters a call leaves out | a local with the parameter's default, as the Visual Basic compiler passes it |
+| A field initializer that reads the instance: `Private _cells(_width) As Integer`, `= AddressOf Bump` | an assignment at the start of the constructor, in the order of the declarations |
+| `AddHandler x.Tick, AddressOf OnTick` where the handler's parameters differ but convert | a lambda that converts them, as in Visual Basic |
+| `XEvent` (the delegate behind an event) | the event itself, `X is not null` |
+| `MyProject.ThreadSafeObjectProvider(Of T)`, `.GetInstance` | `ThreadLocal<T>`, `.Value` |
 | `CallByName(o, "Name", CallType.Get / Let / Set / Method, args…)` with a literal name | the member access itself: `o.Name`, `o.Name = value;`, `o.Name(args)`, converted as if written so (an indexed property becomes its accessor call or indexer) |
 | Comments, `'''` documentation comments, `#Region` | `//`, `///`, `#region` |
 
@@ -144,7 +151,7 @@ Each entry names the `.vb` file and line it is about and, as `convertedTo`, the 
 file. The report window opens that line. Entries the C# check and the C# import report in a converted file
 name the `.vb` line it came from as `convertedFrom`.
 
-- **Late binding** of members (comparisons and arithmetic convert, see above): a member called on an `Object` under `Option Strict Off` binds at run time in Visual
+- **Late binding** of members (comparisons, arithmetic and `o(i)` convert, see above; `o(i)` throws a `MissingMemberException` for a class of the project with a default property): a member called on an `Object` under `Option Strict Off` binds at run time in Visual
   Basic. C# needs the type: the report names each call, and the import keeps the statement aside.
 - **Unstructured error handling** other than the shapes above (loops or `Select Case` after `On Error Resume
   Next`, `Resume` and `Resume Next` in a handler, several handlers): the statement stays as Visual Basic.
