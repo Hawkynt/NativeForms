@@ -1,3 +1,6 @@
+using System.Collections;
+using System.Collections.Specialized;
+using System.Data;
 using System.Drawing;
 using System.Globalization;
 using Hawkynt.NativeForms.WinForms.VisualBasic;
@@ -112,6 +115,53 @@ internal sealed class LateBoundTests {
       Assert.Throws<InvalidCastException>(() => LateBound.Multiply(new Version(1, 0), 2));
     });
   }
+
+  [Test]
+  public void An_Object_is_indexed_as_in_the_Visual_Basic_runtime() {
+    var table = new DataTable { Columns = { { "a", typeof(int) }, { "b", typeof(string) } }, Rows = { { 1, "x" } } };
+    (object? Target, object?[] Indices)[] cases = [
+      (new[] { 1, 2 }, [1]), (new[] { 1, 2 }, ["1"]), (new[] { 1, 2 }, [0.6]), (new[] { 1, 2 }, [5]), (new[] { 1, 2 }, [1, 1]), (new[,] { { 1, 2 }, { 3, 4 } }, [1, 0]),
+      ("text", [2]), ("text", ["2"]), ("text", [9]), (new List<string> { "a", "b" }, [1]), (new ArrayList { 1, "z" }, [1L]), (new List<int>(), [0]),
+      (new Dictionary<string, int> { ["k"] = 3 }, ["k"]), (new Dictionary<string, int>(), ["k"]), (new Hashtable { ["k"] = 4 }, ["k"]), (new Hashtable(), ["k"]),
+      (new NameValueCollection { ["n"] = "v" }, ["n"]), (new NameValueCollection { ["n"] = "v" }, [0]), (table.Rows[0], ["b"]), (table.Rows[0], [0]), (table.DefaultView[0], ["a"]),
+      (null, [0]), (new object(), [0]),
+    ];
+    var wrong = new List<string>();
+    foreach (var (target, indices) in cases) {
+      var ours = Outcome(() => LateBound.Index(target, indices));
+      var theirs = Outcome(() => NewLateBinding.LateIndexGet(target!, (object?[])indices.Clone(), null!));
+      if (ours != theirs)
+        wrong.Add($"{Text(target)}({string.Join(", ", indices)}): {ours}, Visual Basic {theirs}");
+    }
+    Assert.That(wrong, Is.Empty, () => string.Join("\n", wrong));
+  }
+
+  [Test]
+  public void An_Object_stores_by_index_as_in_the_Visual_Basic_runtime() {
+    (Func<object?> Target, object?[] Indices, object? Value)[] cases = [
+      (() => new[] { 1, 2 }, [1], "7"), (() => new[] { 1, 2 }, ["0"], 2.5), (() => new[] { 1, 2 }, [1], null), (() => new[] { 1, 2 }, [1], "x"), (() => new[] { 1, 2 }, [4], 1),
+      (() => new[] { "a" }, [0], 5), (() => new object[1], [0], 5), (() => new[] { DayOfWeek.Monday }, [0], 3), (() => new[,] { { 1d, 2 } }, [0, 1], "1.5"),
+      (() => new List<int> { 1 }, [0], 2.5), (() => new List<string> { "a" }, [0], 3), (() => new List<int> { 1 }, [3], 2), (() => new ArrayList { 1 }, [0], "q"),
+      (() => new Dictionary<string, string> { ["a"] = "b" }, ["c"], 3), (() => new Hashtable(), ["c"], 3), (() => new NameValueCollection(), ["c"], 3),
+      (() => null, [0], 1), (() => new object(), [0], 1),
+    ];
+    var wrong = new List<string>();
+    foreach (var (create, indices, value) in cases) {
+      object? mine = create(), its = create();
+      var ours = Outcome(() => { LateBound.SetIndex(mine, indices, value); return Held(mine); });
+      var theirs = Outcome(() => { NewLateBinding.LateIndexSet(its!, [.. indices, value], null!); return Held(its); });
+      if (ours != theirs)
+        wrong.Add($"{Text(mine)}({string.Join(", ", indices)}) = {Text(value)}: {ours}, Visual Basic {theirs}");
+    }
+    Assert.That(wrong, Is.Empty, () => string.Join("\n", wrong));
+  }
+
+  private static string Held(object? target) => target switch {
+    IDictionary map => string.Join("|", map.Keys.Cast<object>().Select(k => k + "=" + Text(map[k]))),
+    NameValueCollection values => string.Join("|", values.AllKeys.Select(k => k + "=" + values[k])),
+    IEnumerable items => string.Join("|", items.Cast<object?>().Select(Text)),
+    _ => "",
+  };
 
   // The values whose types bring operators of their own; the runtime finds those through reflection.
   private static bool BringsOperators(object? value) => value is TimeSpan or DateTimeOffset or Point or Size or Rectangle or Color or Guid or Type;
