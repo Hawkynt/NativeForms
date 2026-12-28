@@ -63,6 +63,66 @@ internal sealed class VisualBasicImportTests : ImportFixture {
     </MyApplicationData>
     """;
 
+  // A legacy project whose root namespace holds a namespace of its own name, with a MainForm in both, as TesterVB has.
+  [TestCase("App.MainForm", null, null, "App.App.MainForm", TestName = "The_start_form_of_Application_myapp_is_named_below_the_root_namespace")]
+  [TestCase("MainForm", null, null, "App.MainForm", TestName = "The_start_form_without_a_namespace_is_the_one_of_the_root_namespace")]
+  [TestCase("App.Other", null, null, "App.Other", TestName = "The_start_form_named_with_the_root_namespace_is_found_too")]
+  [TestCase("MainForm", "Global.App.App.MainForm", null, "App.App.MainForm", TestName = "The_start_form_is_the_one_Application_Designer_vb_assigns")]
+  [TestCase("MainForm", "Other", null, "App.Other", TestName = "The_start_form_of_the_designer_file_may_have_a_simple_name")]
+  [TestCase("MainForm", "My.Forms.Other", null, "App.Other", TestName = "The_start_form_of_the_designer_file_may_be_a_default_instance")]
+  [TestCase("MainForm", "New Other()", null, "App.Other", TestName = "The_start_form_of_the_designer_file_may_be_a_new_one")]
+  [TestCase(null, null, "App.MainForm", "App.MainForm", TestName = "A_form_as_StartupObject_has_its_full_name")]
+  [TestCase(null, null, "App.App.MainForm", "App.App.MainForm", TestName = "A_form_as_StartupObject_in_a_namespace_has_its_full_name")]
+  public async Task The_program_starts_the_form_the_original_starts(string? setting, string? compiled, string? startupObject, string expected) {
+    this.Write("App.vbproj", $"""
+      <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <RootNamespace>App</RootNamespace>
+          <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+          <StartupObject>{startupObject ?? "App.My.MyApplication"}</StartupObject>
+          <MyType>WindowsForms</MyType>
+        </PropertyGroup>
+        <ItemGroup>
+          <Reference Include="System.Windows.Forms" />
+          <Import Include="System.Windows.Forms" />
+        </ItemGroup>
+        <ItemGroup>
+          <Compile Include="Forms.vb" />
+          <Compile Include="My Project\Application.Designer.vb" />
+        </ItemGroup>
+      </Project>
+      """);
+    this.Write("Forms.vb", """
+      Public Class MainForm
+          Inherits Form
+      End Class
+      Public Class Other
+          Inherits Form
+      End Class
+      Namespace App
+          Public Class MainForm
+              Inherits Form
+          End Class
+      End Namespace
+      """);
+    if (setting is not null)
+      this.Write("My Project/Application.myapp", MyApp.Replace("Form1", setting, StringComparison.Ordinal));
+    this.Write("My Project/Application.Designer.vb", $"""
+      Namespace My
+        Partial Friend Class MyApplication
+          Protected Overrides Sub OnCreateMainForm()
+            {(compiled is null ? "" : "Me.MainForm = " + compiled)}
+          End Sub
+        End Class
+      End Namespace
+      """);
+
+    await this.Import("App.vbproj");
+
+    Assert.That(this.Read("Program.cs"), Does.Contain($"Application.Run(new global::{expected}());"));
+  }
+
   [Test]
   public async Task Sdk_project_with_the_application_framework_gets_a_program_and_imports_its_form() {
     this.Write("Names.vbproj", """

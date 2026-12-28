@@ -145,7 +145,7 @@ internal sealed class VisualBasicProject {
     var generated = all.Where(f => ProjectImporter.Paths.Equals(Path.GetDirectoryName(f), myProject)
       && Path.GetFileName(f).ToLowerInvariant() is "application.designer.vb" or "settings.designer.vb" or "resources.designer.vb").ToList();
     var files = all.Except(generated, ProjectImporter.Paths).ToList();
-    var framework = this.ApplicationFramework(myApp, rootNamespace);
+    var framework = this.ApplicationFramework(myApp, generated.FirstOrDefault(f => Path.GetFileName(f).Equals("Application.Designer.vb", StringComparison.OrdinalIgnoreCase)));
     model.ApplicationFramework = framework is not null;
     // The lexer and the converter evaluate #If with the same constants, so both keep the same branches.
     var constants = this.Constants(model.ApplicationFramework);
@@ -300,10 +300,12 @@ internal sealed class VisualBasicProject {
 
   // ---- Startup --------------------------------------------------------------------------------------------
 
+  /// <param name="MainForm">The start form as the project names it; <c>Global.</c> before a full name.</param>
+  /// <param name="SplashScreen">The splash screen, named in the same way.</param>
   private sealed record Framework(string? MainForm, string? SplashScreen, bool SingleInstance, int ShutdownMode, bool VisualStyles, bool SaveSettings);
 
   /// <summary>The VB application framework settings, when the project uses it (<c>Sub Main</c> or <c>My.MyApplication</c> starts it).</summary>
-  private Framework? ApplicationFramework(string myApp, string rootNamespace) {
+  private Framework? ApplicationFramework(string myApp, string? designer) {
     var startup = this.Value("StartupObject");
     var uses = startup is null ? File.Exists(myApp) : startup.Equals("Sub Main", StringComparison.OrdinalIgnoreCase) && this.Value("MyType") is "WindowsForms" or null
       || startup.EndsWith(".My.MyApplication", StringComparison.OrdinalIgnoreCase) || startup.Equals("My.MyApplication", StringComparison.OrdinalIgnoreCase);
@@ -318,10 +320,50 @@ internal sealed class VisualBasicProject {
     string? Text(string element) => data.Elements().FirstOrDefault(e => e.Name.LocalName == element)?.Value.Trim() is { Length: > 0 } text ? text : null;
     if (Text("MySubMain")?.Equals("true", StringComparison.OrdinalIgnoreCase) != true)
       return null;
-    string? Strip(string? type) => type is not null && rootNamespace.Length > 0 && type.StartsWith(rootNamespace + ".", StringComparison.OrdinalIgnoreCase) ? type[(rootNamespace.Length + 1)..] : type;
-    return new(Strip(Text("MainForm")), Strip(Text("SplashScreen")), Text("SingleInstance")?.Equals("true", StringComparison.OrdinalIgnoreCase) == true,
+    // The compiler sees only the class Visual Studio generates from the settings, and that is sometimes newer than they are.
+    var compiled = designer is null ? [] : DesignerForms(designer);
+    return new(compiled.GetValueOrDefault("MainForm") ?? Text("MainForm"), compiled.GetValueOrDefault("SplashScreen") ?? Text("SplashScreen"), Text("SingleInstance")?.Equals("true", StringComparison.OrdinalIgnoreCase) == true,
       int.TryParse(Text("ShutdownMode"), out var mode) ? mode : 0, Text("EnableVisualStyles")?.Equals("false", StringComparison.OrdinalIgnoreCase) != true,
       Text("SaveMySettingsOnExit")?.Equals("true", StringComparison.OrdinalIgnoreCase) == true);
+  }
+
+  /// <summary>The forms <c>Application.Designer.vb</c> assigns: <c>Me.MainForm = Global.Root.Form1</c>, <c>My.Forms.Form1</c> or <c>New Form1()</c>.</summary>
+  private static Dictionary<string, string> DesignerForms(string designer) {
+    var forms = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    foreach (var assignment in Types(VbSyntaxTree.Parse(File.ReadAllText(designer), new()).Root.Members).SelectMany(t => t.Members).OfType<VbMethod>().SelectMany(m => VbWalker.DescendantsOf(m.Body ?? [])).OfType<VbAssignment>())
+      if (VbProjectModel.FieldName(assignment.Target) is { } property && (property.Equals("MainForm", StringComparison.OrdinalIgnoreCase) || property.Equals("SplashScreen", StringComparison.OrdinalIgnoreCase))
+          && Named(assignment.Value) is { } form)
+        forms[property] = form.StartsWith("My.Forms.", StringComparison.OrdinalIgnoreCase) ? form["My.Forms.".Length..] : form;
+    return forms;
+
+    static IEnumerable<VbTypeBlock> Types(IEnumerable<VbDeclaration> declarations)
+      => declarations.SelectMany(d => d switch { VbNamespace ns => Types(ns.Members), VbTypeBlock block => [block], _ => (IEnumerable<VbTypeBlock>)[] });
+    static string? Named(VbExpression value) => value switch {
+      VbParenthesized inner => Named(inner.Inner),
+      VbNew { Type: VbNamedType type } => (type.Global ? "Global." : "") + type.Dotted,
+      VbKeywordExpression { Keyword: "Global" } => "Global",
+      VbName name => name.Identifier,
+      VbMemberAccess { Operator: ".", Target: { } target } access => Named(target) is { } outer ? outer + "." + access.Identifier : null,
+      _ => null,
+    };
+  }
+
+  /// <summary>
+  /// The type a project setting names. <c>Application.myapp</c> writes it below the root namespace, so <c>App.MainForm</c>
+  /// in the project <c>App</c> is <c>App.App.MainForm</c> where that exists; <c>Global.</c> and <c>StartupObject</c> name it in full.
+  /// </summary>
+  private static VbTypeSymbol? StartType(VbProjectModel model, string name, string rootNamespace, bool full = false) {
+    const string global = "Global.";
+    if (name.StartsWith(global, StringComparison.OrdinalIgnoreCase)) {
+      name = name[global.Length..];
+      full = true;
+    }
+    if (full && model.Types.GetValueOrDefault(name) is { } exact)
+      return exact;
+    if (model.ResolveDotted(name.Split('.'), null, null, rootNamespace) is { } below)
+      return below;
+    return rootNamespace.Length > 0 && name.StartsWith(rootNamespace + ".", StringComparison.OrdinalIgnoreCase)
+      ? model.ResolveDotted(name[(rootNamespace.Length + 1)..].Split('.'), null, null, rootNamespace) : null;
   }
 
   /// <summary>
@@ -333,12 +375,11 @@ internal sealed class VisualBasicProject {
     if (framework is not null)
       formName = framework.MainForm;
     else if (this.Value("StartupObject") is { } startup && !startup.Equals("Sub Main", StringComparison.OrdinalIgnoreCase)) {
-      var relative = rootNamespace.Length > 0 && startup.StartsWith(rootNamespace + ".", StringComparison.OrdinalIgnoreCase) ? startup[(rootNamespace.Length + 1)..] : startup;
-      var type = model.ResolveDotted(relative.Split('.'), null, null, rootNamespace);
+      var type = StartType(model, startup, rootNamespace, full: true);
       // A form with its own Shared Sub Main starts there, in C# as well.
       if (type is null || !type.IsForm || type.Members.TryGetValue("Main", out var ownMain) && ownMain is { Kind: VbMemberKind.Method, IsShared: true })
         return null;
-      formName = relative;
+      formName = "Global." + type.FullName;
     } else
       return null;
     if (formName is null) {
@@ -346,7 +387,7 @@ internal sealed class VisualBasicProject {
       return null;
     }
 
-    var form = model.ResolveDotted(formName.Split('.'), null, null, rootNamespace);
+    var form = StartType(model, formName, rootNamespace);
     if (form is null) {
       this.Report(_path, 0, "Startup form", MigrationOutcome.NeedsAttention, $"The startup form '{formName}' is not part of the project.");
       return null;
@@ -380,7 +421,7 @@ internal sealed class VisualBasicProject {
       w.Open("try");
     }
     var main = instance;
-    if (framework?.SplashScreen is { } splashName && model.ResolveDotted(splashName.Split('.'), null, null, rootNamespace) is { } splash) {
+    if (framework?.SplashScreen is { } splashName && StartType(model, splashName, rootNamespace) is { } splash) {
       w.Line("var splash = new global::" + splash.FullName + "();");
       w.Line("splash.Show();");
       w.Line("Application.DoEvents();");
