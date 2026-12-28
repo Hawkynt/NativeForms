@@ -160,11 +160,13 @@ public static class ImageCompat {
       if (image is IBitmapSurface surface) {
         var copy = BackendRegistry.Resolve().CreateBitmapSurface(surface.Width, surface.Height, Color.White);
         copy.Graphics.DrawImage(surface, new Rectangle(0, 0, surface.Width, surface.Height));
-        return copy;
+        return Drawing.ImageStore.Keep(copy, Drawing.ImageStore.Of(image)?.Copy());
       }
 
       var pixels = new int[image.Width * image.Height];
-      return image.TryCopyPixels(pixels) ? BackendRegistry.Resolve().CreateImage(image.Width, image.Height, pixels) : image;
+      return image.TryCopyPixels(pixels)
+        ? Drawing.ImageStore.Keep(BackendRegistry.Resolve().CreateImage(image.Width, image.Height, pixels), Drawing.ImageStore.Of(image)?.Copy())
+        : image;
     }
 
     /// <summary>The colour of the pixel, as GDI+'s <c>Bitmap.GetPixel</c>.</summary>
@@ -196,13 +198,15 @@ public static class ImageCompat {
     /// pixel there.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The pixel lies outside the image.</exception>
-    /// <exception cref="InvalidOperationException">The image is a loaded one, which never changes.</exception>
+    /// <exception cref="InvalidOperationException">The image is a loaded one, which never changes, or indexed, as in GDI+.</exception>
     public void SetPixel(int x, int y, Color color) {
       ArgumentNullException.ThrowIfNull(image);
       Check(image, x, y);
       if (image is not IBitmapSurface surface)
         throw new InvalidOperationException("A loaded image never changes; set pixels on a bitmap made by Bitmaps.Create, for example Bitmaps.Create(image).");
 
+      if (Drawing.PixelCodec.IsIndexed(image.PixelFormat))
+        throw new InvalidOperationException("SetPixel is not supported for images with indexed pixel formats.");
       surface.Graphics.FillRectangle(color, new Rectangle(x, y, 1, 1));
     }
   }

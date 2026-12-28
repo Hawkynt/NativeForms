@@ -4485,8 +4485,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       per `ColorAdjustType`, an image taking its `Bitmap` settings over the default ones setting by setting, `SetNoOp`
       and `ClearNoOp` per kind, `Clone` independent. The recoloured copy is kept until the image or a setting
       changes, so a warm repaint allocates nothing; the wrap mode is kept and images draw clamped. The importer maps
-      the `System.Drawing.Imaging` types and drops their using; CMYK output channels, ICC profiles and
-      `GetAdjustedPalette` are out of scope (`WinFormsImageAttributesTests`, `WinFormsDrawingConversionTests`).
+      the `System.Drawing.Imaging` types and drops their using; `GetAdjustedPalette` recolours a palette
+      the same way; CMYK output channels and ICC profiles are out of scope (`WinFormsImageAttributesTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ font members in the compatibility package (#768, `FontCompat`): extension members on the toolkit's `Font`
       read it in GDI+'s shape: `Name`, `OriginalFontName`, `SystemFontName`, `Size` (points), `Unit` (always `Point`),
       `Bold`/`Italic`/`Underline`/`Strikeout`, `IsSystemFont`, `GdiCharSet`, `GdiVerticalFont`, `Height` (the line the
@@ -4543,10 +4543,10 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       package's `Icons` (`WinFormsIconCompatTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+ direct pixel access in the compatibility package (#768, `LockBitsCompat`, `BitmapData`, `PixelFormat`,
       `ImageLockMode`): `LockBits` copies a rectangle into an unmanaged buffer in GDI+'s layout (rows a multiple of
-      four bytes, blue-green-red-alpha) as 24-bit RGB, 32-bit RGB, ARGB or premultiplied ARGB, or into the caller's
+      four bytes, blue-green-red-alpha) in every format GDI+ keeps a bitmap in, or into the caller's
       buffer (`UserInputBuffer`); `UnlockBits` draws what was written onto an off-screen bitmap and frees the buffer;
-      a loaded image locks for reading only, a palette format or a rectangle outside the image throws. Every image
-      reports `Format32bppArgb`; `GetPixelFormatSize` and the `Is…PixelFormat` helpers read GDI+'s bits, and the
+      a loaded image locks for reading only, a rectangle outside the image throws. An image
+      reports `Format32bppArgb` unless it was made in or converted to another format; `GetPixelFormatSize` and the `Is…PixelFormat` helpers read GDI+'s bits, and the
       shim enums carry GDI+'s values, checked against the reference pack. The importer turns
       `new Bitmap(width, height, format)` into `Bitmaps.Create(width, height, format)` (`WinFormsLockBitsTests`,
       `WinFormsDrawingConversionTests`).
@@ -4582,6 +4582,19 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       pixels captured from GDI+ 10.0.26100 on Windows Server 2025 (`Fixtures/GdiPlus/effects.txt`): every value equal,
       but one of the levels' (highlight 25, midtone 50, shadow 25), which is one step off (`WinFormsImageEffectTests`,
       `WinFormsDrawingConversionTests`).
+- [x] GDI+'s palettes and format conversions in the compatibility package (#768, `ColorPalette`, `PaletteType`,
+      `PaletteFlags`, `DitherType`, `ImageStore`, `PaletteCompat`): the toolkit draws 32-bit pixels, and the package keeps
+      an image's GDI+ format, palette and indices beside it, so `new Bitmap(w, h, Format8bppIndexed)` can be locked,
+      written and recoloured by its `Palette`, and `Clone`, `RotateFlip` and `ApplyEffect` keep it indexed;
+      `Graphics.FromImage` and `SetPixel` refuse it, as GDI+ does. The importer turns `bitmap.ConvertFormat(…)` and
+      `image.Palette = palette`, as statements on a plain chain of names it can assign, into
+      `bitmap = bitmap.WithFormat(…)` and `image = image.WithPalette(palette)`; anywhere else they change an off-screen
+      bitmap in place and refuse a loaded image. The fixed palettes, the median cut of `CreateOptimalPalette`, the
+      threshold patterns, the error diffusion and the 1, 4, 8, 16, 24, 32, 48 and 64-bit layouts are GDI+'s: every
+      palette, index and colour equals what GDI+ 10.0.26100 made on Windows Server 2025
+      (`Fixtures/GdiPlus/palettes.txt`). A converted translucent image read back as premultiplied or 64-bit pixels may
+      be a rounding step off, and as 32-bit RGB has 255 in the unused byte, as the toolkit keeps 32-bit ARGB
+      (`WinFormsPaletteTests`, `WinFormsLockBitsTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+'s `Matrix` from a parallelogram or a `Matrix3x2` (#768): `new Matrix(rectangle, points)` maps the rectangle's
       top-left, top-right and bottom-left corners onto the three points and refuses other counts or an empty
       rectangle; `new Matrix(Matrix3x2)`, `MatrixElements` and `VectorTransformPoints` (rounded, no translation)
@@ -4615,8 +4628,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       handles and frames are drawn), icons inside executables (`Icon.ExtractIcon`), digit
       substitution (`StringDigitSubstitute`), and `ControlPaint`'s HBITMAP masks with the Win32 handles. Whole types
       too: the `TypeDescriptor` converters (`FontConverter` and its nested ones, `IconConverter`, `ImageConverter`,
-      `ImageFormatConverter`), `EnumerateMetafileProc` and `MetafileType`, the palette types (`ColorPalette`,
-      `PaletteFlags`, `PaletteType`, `DitherType`) and `StringUnit`, which no member takes. Members that could be
+      `ImageFormatConverter`), `EnumerateMetafileProc` and `MetafileType`, and `StringUnit`, which no member takes. Members that could be
       drawn later keep their "not yet" note and stay missing (`WinFormsMappingTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind

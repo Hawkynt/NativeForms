@@ -19,13 +19,23 @@ public static class Bitmaps {
   public static IBitmapSurface Create(int width, int height) => Create(width, height, Color.White);
 
   /// <summary>
-  /// A white bitmap of <paramref name="width"/> × <paramref name="height"/> pixels, as GDI+'s
-  /// <c>new Bitmap(width, height, format)</c>: it holds 32-bit pixels whatever the format, which <c>LockBits</c>
-  /// converts to the format asked.
+  /// A bitmap of <paramref name="width"/> × <paramref name="height"/> pixels, as GDI+'s
+  /// <c>new Bitmap(width, height, format)</c>: white in a format with alpha, whose pixels GDI+ starts transparent, and
+  /// black in any other, as in GDI+. It draws 32-bit pixels whatever the format; in an indexed one it keeps the palette
+  /// indices beside them, which <c>LockBits</c> gives and <c>Palette</c> recolours.
   /// </summary>
   /// <exception cref="ArgumentOutOfRangeException">A side is zero or negative.</exception>
+  /// <exception cref="ArgumentException">GDI+ keeps no bitmap in the format.</exception>
   /// <exception cref="PlatformNotSupportedException">No backend is registered.</exception>
-  public static IBitmapSurface Create(int width, int height, PixelFormat format) => Create(width, height, Color.White);
+  public static IBitmapSurface Create(int width, int height, PixelFormat format) {
+    if (!PixelCodec.IsStored(format))
+      throw new ArgumentException($"{format} is no format a bitmap is kept in.", nameof(format));
+
+    var bitmap = Create(width, height, (format & PixelFormat.Alpha) != 0 ? Color.White : Color.Black);
+    if (PixelCodec.IsIndexed(format))
+      return ImageStore.Keep(bitmap, new(format, Halftone.DefaultPalette(format), new byte[width * height]));
+    return format == PixelFormat.Format32bppArgb ? bitmap : ImageStore.Keep(bitmap, new(format));
+  }
 
   /// <summary>
   /// A white bitmap of <paramref name="width"/> × <paramref name="height"/> pixels, as GDI+'s

@@ -113,7 +113,7 @@ internal static partial class WinFormsApiCoverage {
     ("System.Drawing.Bitmap", "MakeTransparent", "MakeTransparent()", "as a statement on an assignable bitmap: `bitmap = bitmap.MadeTransparent()`, the package's copy keyed on the bottom-left pixel"),
     ("System.Drawing.Bitmap", "MakeTransparent", "MakeTransparent(Color)", "as a statement on an assignable bitmap: `bitmap = bitmap.MadeTransparent(color)`, the package's keyed copy"),
     ("System.Drawing.Bitmap", "ApplyEffect", null, "as a statement on an assignable bitmap: `bitmap = bitmap.WithEffect(effect, area)`; elsewhere the off-screen bitmap is edited in place"),
-    ("System.Drawing.Bitmap", ".ctor", ".ctor(int, int, PixelFormat)", "in drawing code: the compatibility package's off-screen `Bitmaps.Create(width, height, format)`, 32-bit whatever the format"),
+    ("System.Drawing.Bitmap", ".ctor", ".ctor(int, int, PixelFormat)", "in drawing code: the compatibility package's off-screen `Bitmaps.Create(width, height, format)`, drawn as 32-bit pixels, with the format, palette and indices kept beside them"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(int, int, Graphics)", "in drawing code: the compatibility package's off-screen `Bitmaps.Create(width, height, graphics)`, at 96 DPI as every surface"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(string)", "the compatibility package's `Bitmaps.FromFile`: the loaded image"),
     ("System.Drawing.Bitmap", ".ctor", ".ctor(string, bool)", "the compatibility package's `Bitmaps.FromFile`; colour management is not applied"),
@@ -643,10 +643,10 @@ internal static partial class WinFormsApiCoverage {
     if (name == Forms + "TaskDialogIcon" && member.Name is "IconHandle")
       return "the Win32 icon handle (HICON) of a custom icon; a NativeForms TaskDialogIcon carries an image that each backend turns into its own icon";
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is { } scoped
-        && scoped is not (GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes or GdiPlusMapping.Win32Handles) && GdiPlusMapping.OutOfScopeNotes.Contains(scoped))
+        && scoped is not (GdiPlusMapping.NoCmyk or GdiPlusMapping.Win32Handles) && GdiPlusMapping.OutOfScopeNotes.Contains(scoped))
       return Plain(scoped);
-    if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.NoCmyk or GdiPlusMapping.NoPalettes)
-      return "CMYK output channels, ICC profiles and indexed palettes; every backend draws 32-bit ARGB";
+    if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.NoCmyk)
+      return "CMYK output channels and ICC profiles; every backend draws 32-bit ARGB";
     if (GdiPlusMapping.IsDrawingType(name) && GdiPlusMapping.Default.FindType(name)?.Members.FirstOrDefault(m => m.Source == member.Name)?.Note is GdiPlusMapping.ScreenDrawing)
       return "reversible drawing straight onto the screen outside any window; Wayland and macOS give no client the screen, so draw the rubber band on the control's own canvas";
     // The Internal handle members and SetNativeBrush are hidden from the reference pack, so the GDI+ table cannot list them.

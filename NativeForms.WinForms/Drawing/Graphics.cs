@@ -39,9 +39,12 @@ public sealed partial class Graphics : IDisposable {
   /// <c>IPlatformBackend.CreateBitmapSurface</c> (an imported <c>new Bitmap(width, height)</c> becomes the former).
   /// Disposing the graphics leaves the bitmap alone, as in GDI+.
   /// </summary>
-  /// <exception cref="ArgumentException"><paramref name="image"/> is a loaded picture, which cannot be drawn on.</exception>
+  /// <exception cref="ArgumentException"><paramref name="image"/> is a loaded picture, which cannot be drawn on, or indexed, as in GDI+.</exception>
   public static Graphics FromImage(IImage image) {
     ArgumentNullException.ThrowIfNull(image);
+    if (PixelCodec.IsIndexed(image.PixelFormat))
+      throw new ArgumentException("A Graphics object cannot be created from an image that has an indexed pixel format.", nameof(image));
+
     return image is IBitmapSurface bitmap
       ? new(bitmap.Graphics)
       : throw new ArgumentException("Only an off-screen bitmap (Bitmaps.Create, IPlatformBackend.CreateBitmapSurface) can be drawn on.", nameof(image));

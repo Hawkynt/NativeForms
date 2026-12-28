@@ -382,6 +382,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
   }
 
   public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node) {
+    if (this.InPlacePalette(node) is { } recoloured)
+      return recoloured;
     var visited = (AssignmentExpressionSyntax)base.VisitAssignmentExpression(node)!;
     if (this.CellStyleMemberAssignment(node, visited) is { } copied)
       return copied;

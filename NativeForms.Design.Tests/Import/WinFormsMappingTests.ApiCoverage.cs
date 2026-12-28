@@ -329,8 +329,6 @@ internal sealed partial class WinFormsMappingTests {
   [TestCase("System.Drawing.Imaging.MetafileType", "Metafiles")]
   [TestCase("System.Drawing.StringDigitSubstitute", "Digits")]
   [TestCase("System.Drawing.StringUnit", "StringUnit")]
-  [TestCase("System.Drawing.Imaging.ColorPalette", "palettes")]
-  [TestCase("System.Drawing.Imaging.DitherType", "palettes")]
   public void Given_AGdiPlusTypeWithNoCounterpartForGood_Then_ItAndItsMembersAreOutOfScopeWithItsReason(string type, string reason) {
     var rows = Api.Single(t => t.Type == type);
 

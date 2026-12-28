@@ -247,28 +247,48 @@ internal sealed partial class WinFormsRewriter {
   }
 
   /// <summary>
-  /// GDI+'s in-place image edits, <c>image.RotateFlip(type)</c>, <c>bitmap.MakeTransparent([colour])</c> and
-  /// <c>bitmap.ApplyEffect(effect[, area])</c>, as a statement on an image the code can assign:
-  /// <c>image = image.RotateFlipped(type)</c>, as a NativeForms image never changes and the package makes the edited
-  /// copy. Any other receiver is left to the compiler check; <c>ApplyEffect</c> then edits an off-screen bitmap in place.
+  /// GDI+'s in-place image edits, <c>image.RotateFlip(type)</c>, <c>bitmap.MakeTransparent([colour])</c>,
+  /// <c>bitmap.ApplyEffect(effect[, area])</c> and <c>bitmap.ConvertFormat(format, …)</c>, as a statement on an image the
+  /// code can assign: <c>image = image.RotateFlipped(type)</c>, as a NativeForms image never changes and the package
+  /// makes the edited copy. Any other receiver is left to the compiler check; <c>ApplyEffect</c> and
+  /// <c>ConvertFormat</c> then edit an off-screen bitmap in place.
   /// </summary>
   private ExpressionSyntax? InPlaceImageEdit(InvocationExpressionSyntax node) {
     // GDI+'s edits return nothing, so the call is a statement or a void member's expression body.
-    if (node.Parent is not (ExpressionStatementSyntax or ArrowExpressionClauseSyntax) || node.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "RotateFlip" or "MakeTransparent" or "ApplyEffect" } access
-        || model.GetSymbolInfo(node).Symbol is not IMethodSymbol { ContainingType: var owner } method
-        || owner.ToDisplayString() is not ("System.Drawing.Image" or "System.Drawing.Bitmap") || !IsAssignable(access.Expression))
+    if (node.Parent is not (ExpressionStatementSyntax or ArrowExpressionClauseSyntax) || node.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: "RotateFlip" or "MakeTransparent" or "ApplyEffect" or "ConvertFormat" } access
+        || model.GetSymbolInfo(node).Symbol is not IMethodSymbol method || !IsGdiPlusImage(method) || !this.IsAssignableChain(access.Expression))
       return null;
 
-    var receiver = ((ExpressionSyntax)this.Visit(access.Expression)!).WithoutTrivia();
     var arguments = (ArgumentListSyntax)this.Visit(node.ArgumentList)!;
-    var edit = method.Name switch { "RotateFlip" => "RotateFlipped", "ApplyEffect" => "WithEffect", _ => "MadeTransparent" };
-    this.Record(node, method.Name, $"An image never changes: {method.Name} assigns the edited copy {edit} makes; dispose the old one where the code owns it.");
+    var edit = method.Name switch { "RotateFlip" => "RotateFlipped", "ApplyEffect" => "WithEffect", "ConvertFormat" => "WithFormat", _ => "MadeTransparent" };
+    return this.ImageCopyAssigned(node, access, edit, arguments.WithoutTrivia());
+  }
+
+  /// <summary>
+  /// GDI+'s <c>image.Palette = palette</c> as a statement on an image the code can assign:
+  /// <c>image = image.WithPalette(palette)</c>, the recoloured copy, or the off-screen bitmap itself with its palette set.
+  /// </summary>
+  private ExpressionSyntax? InPlacePalette(AssignmentExpressionSyntax node)
+    => node.IsKind(SyntaxKind.SimpleAssignmentExpression) && node.Parent is ExpressionStatementSyntax or ArrowExpressionClauseSyntax
+       && node.Left is MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Palette" } access
+       && model.GetSymbolInfo(access).Symbol is IPropertySymbol property && IsGdiPlusImage(property) && this.IsAssignableChain(access.Expression)
+      ? this.ImageCopyAssigned(node, access, "WithPalette", ArgumentList(SingletonSeparatedList(Argument(((ExpressionSyntax)this.Visit(node.Right)!).WithoutTrivia()))))
+      : null;
+
+  private ExpressionSyntax ImageCopyAssigned(ExpressionSyntax node, MemberAccessExpressionSyntax access, string edit, ArgumentListSyntax arguments) {
+    var receiver = ((ExpressionSyntax)this.Visit(access.Expression)!).WithoutTrivia();
+    var member = access.Name.Identifier.ValueText;
+    this.Record(node, member, $"An image never changes: {member} assigns the edited copy {edit} makes; dispose the old one where the code owns it.");
     _imports.Add(WinFormsMapping.CompatNamespace);
     this.UsesCompat = true;
-    return ParseExpression($"{receiver} = {receiver}.{edit}{arguments.WithoutTrivia()}").WithTriviaFrom(node);
+    return ParseExpression($"{receiver} = {receiver}.{edit}{arguments}").WithTriviaFrom(node);
+  }
 
-    // Only a plain chain of names: the receiver is read and written once each, so it must have no side effects.
-    bool IsAssignable(ExpressionSyntax expression) => IsChain(expression) && model.GetSymbolInfo(expression).Symbol switch {
+  private static bool IsGdiPlusImage(ISymbol member) => member.ContainingType.ToDisplayString() is "System.Drawing.Image" or "System.Drawing.Bitmap";
+
+  // Only a plain chain of names: the receiver is read and written once each, so it must have no side effects.
+  private bool IsAssignableChain(ExpressionSyntax expression) {
+    return IsChain(expression) && model.GetSymbolInfo(expression).Symbol switch {
       ILocalSymbol { IsUsing: false, IsForEach: false, IsConst: false } or IParameterSymbol { RefKind: RefKind.None } => true,
       IFieldSymbol { IsReadOnly: false, IsConst: false } => true,
       IPropertySymbol { SetMethod: not null } => true,
