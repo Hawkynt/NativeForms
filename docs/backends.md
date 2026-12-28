@@ -320,6 +320,10 @@ peer does it: GTK's own search is a window that takes the keyboard, so it is swi
 GTK combo box has none, no more than an AppKit pop-up button. An AppKit list keeps its own search, which also follows
 several letters typed quickly.
 
+A GTK tree view without a cursor selects its first row when it gets the focus. The list peer puts the cursor there itself
+while nothing is selected, so a list with `SelectedIndex` -1 keeps it through Tab, `Focus()` and a click on another row, and
+the first arrow key selects the first row (#1130).
+
 F4 and Alt+Down open the list of a native combo box from the core, as GTK knows only Alt+Down and AppKit neither. While the
 list is open its keys are the platform's, and no key events are raised for them on GTK and macOS, where the list is a window of
 its own.

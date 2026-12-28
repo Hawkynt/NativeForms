@@ -643,6 +643,9 @@ strategy (may differ per platform; note exceptions inline).
         A `KeyChar` a handler assigned reaches the widget on every backend, and a letter typed on a GTK list or combo box
         selects the next item starting with it instead of opening GTK's search box (`DialogCharacterTests`,
         `WidgetKeyTests`, `GtkTypeAheadTests`; the steps in real windows as above)
+  - [x] A native GTK list with nothing selected keeps nothing selected when it gets the focus, by code, Tab or a click, and
+        raises no `SelectedIndexChanged` for it; the first arrow key then selects its first row (#1130)
+        (`GtkListFocusTests`)
 - [x] Tab order and page switching: Tab/Shift+Tab walk the flattened order; `Ctrl+Tab`/`Ctrl+Shift+Tab`
       cycle the innermost enclosing `TabControl`'s pages from anywhere inside them, and are not swallowed
       when there is none; `SelectNextControl(control, forward, tabStopOnly, nested, wrap)` (on any container) drives the
