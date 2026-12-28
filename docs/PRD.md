@@ -2796,8 +2796,13 @@ strategy (may differ per platform; note exceptions inline).
         and `GraphicsDiagramRenderer` of the two compatibility packages, with the original's context, helpers and
         hit-test registration over the GDI+ `Graphics` of `Hawkynt.NativeForms.WinForms`. Given such a renderer, when the
         form is converted, then it compiles, draws into the plot and its points or nodes can be clicked
-  - [x] Settings of the original's built-in renderers without a counterpart (`NeckWidth`, `BullishColor`, …): the
-        assignment goes and is reported, a read gets the original's default (#1126)
+  - [x] Settings of the original's built-in renderers (#1126): colours, widths, necks, angles, gaps and node sizes are
+        options of the toolkit's renderers (`ChartSeries.Options`, properties of the diagram renderers), and the
+        compatibility packages' renderers have them by the original's names and defaults. Given such a setting, when it
+        is set before or after the first paint, then the next paint shows it; a node never gets smaller than its text.
+        What the original ignores (`ColorSteps`, `ActivationWidth`, a decision tree's `VerticalSpacing`) compiles without
+        effect. Without a counterpart stay `MinRadius` and `RadiusIncrement` of the mind map, which has no rings here:
+        the assignment goes and is reported, a read gets the original's default
   - [x] Parts of a control an application creates itself (`new DiagramNodeCollection(diagram)`, …): the toolkit only
         creates them with the control. Given such code, when it is converted, then it is reported, compiles, and throws
         `NotSupportedException` where it runs
