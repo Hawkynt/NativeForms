@@ -2235,7 +2235,9 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   `Control | O`). An item with the text `-` becomes a `ToolStripSeparator`. `RadioCheck` items between the same
   separators share a `CheckedGroup`, so checking one unchecks the others. `Popup` becomes `DropDownOpening` or
   `Opening`, and `Control.ContextMenu` becomes `ContextMenuStrip`. The constructors (`new MenuItem(text, onClick,
-  shortcut)`, `new MenuItem(text, items)`, `new ContextMenu(items)`) and `MenuItems.Add(text)` convert too.
+  shortcut)`, `new MenuItem(text, items)`, `new ContextMenu(items)`) and `MenuItems.Add(text)` convert too; the
+  eight-argument one with merge settings, handlers and items becomes `MenuCompat.SetUp` on a new item, also as the
+  `base(…)` call of a deriving class (#1020).
   `MdiList` makes the item the strip's `MdiWindowListItem`, `MergeType` and `MergeOrder` become `MergeAction`
   and `MergeIndex` (`MenuMerge` values to `MergeAction` ones), `GetForm` becomes `FindForm`, and `Parent` reads
   the owner item or strip. `MenuItems[i]` reads the `ToolStripMenuItem` it holds, a `foreach` over `MenuItems`
@@ -2278,6 +2280,9 @@ code-behind, so the reference pack is not needed. Each change is in the report w
   override becomes one of `OnItemClicked`, and `MinWidth` in code comes from the compatibility package (#762).
   A panel's `Style` translates to `OwnerDraw`, reading back as the package's `StatusBarPanelStyle`, and the bar's
   `DrawItem` and an `OnDrawItem` override stay, with `StatusBarDrawItemEventArgs` as `StatusStripDrawItemEventArgs`.
+  `ShowPanels` in code comes from the compatibility package: a bar the code creates, held in a local or a field,
+  shows its `Text` and hides its panels until it is set; for a bar of `InitializeComponent` the label and the
+  panels take turns (#1020).
 - **`DataGrid`** becomes a `DataGridView`. The table style named by `DataMember` (or the first one) is
   folded into the grid, and its column styles become text and check columns. Each column reads its
   `MappingName` from each `DataRow` or `DataRowView`, with `NullText`, `Format` and `TrueValue`/`FalseValue`.

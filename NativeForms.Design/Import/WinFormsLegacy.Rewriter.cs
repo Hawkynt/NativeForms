@@ -99,7 +99,7 @@ internal static partial class WinFormsLegacy {
       if (node.Modifiers.Any(SyntaxKind.OverrideKeyword) && node.ParameterList.Parameters is [var parameter]
           && this.BaseKind(node) is not Kind.None and var kind && Overrides.TryGetValue((kind, node.Identifier.ValueText), out var target))
         return this.Override(node, parameter, target);
-      return base.VisitMethodDeclaration(node);
+      return this.WithStatements((MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!);
     }
 
     /// <summary>The removed control the class around a member derives from, or <see cref="Kind.None"/>.</summary>
@@ -109,7 +109,7 @@ internal static partial class WinFormsLegacy {
     /// <summary>An override renamed to the toolkit member it becomes, its <c>base</c> calls with it.</summary>
     private SyntaxNode Override(MethodDeclarationSyntax node, ParameterSyntax parameter, (string Name, string? Parameter, string? Guard) target) {
       var original = node.Identifier.ValueText;
-      var visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
+      var visited = this.WithStatements((MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!);
       visited = visited.ReplaceNodes(visited.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
           .Where(a => a.Expression is BaseExpressionSyntax && a.Name.Identifier.ValueText == original),
         (_, access) => access.WithName(IdentifierName(target.Name).WithTriviaFrom(access.Name)));
@@ -249,11 +249,11 @@ internal static partial class WinFormsLegacy {
       foreach (var statement in node.Statements) {
         _line = statement.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
         IEnumerable<StatementSyntax> expanded = [statement];
-        if (((designer ? this.Designer(statement) : null) ?? this.Code(statement)) is { } structural)
+        if (((designer ? this.Designer(statement) : null) ?? this.Code(Expression(statement), statement)) is { } structural)
           expanded = structural.Select(s => ParseStatement(s)).ToList();
         foreach (var part in expanded) {
           // What the status bar's InitializeComponent rules wrote sets the label's own members.
-          var parts = (designer && _successorStatements.Contains(part.ToString()) ? null : this.Translate(part)) ?? [part];
+          var parts = (designer && _successorStatements.Contains(part.ToString()) ? null : this.Translate(Expression(part), part)) ?? [part];
           foreach (var piece in parts) {
             var visited = (StatementSyntax?)this.Visit(piece);
             if (visited is null)
@@ -268,17 +268,124 @@ internal static partial class WinFormsLegacy {
       return node.WithStatements(List(statements)).WithOpenBraceToken(this.VisitToken(node.OpenBraceToken)).WithCloseBraceToken(this.VisitToken(node.CloseBraceToken));
     }
 
+    private static ExpressionSyntax? Expression(StatementSyntax statement) => (statement as ExpressionStatementSyntax)?.Expression;
+
+    /// <summary>
+    /// What an expression in place of a statement becomes: an expression body, or a statement that stands alone under
+    /// an <c>if</c> or a <c>case</c>. <see langword="null"/> when no rule applies, and it is rewritten member by member.
+    /// </summary>
+    private List<StatementSyntax>? Expand(ExpressionSyntax expression, SyntaxNode origin) {
+      if (origin.SyntaxTree == tree)
+        _line = origin.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+      var structural = this.Code(expression, origin)?.Select(s => ParseStatement(s)).ToList();
+      if (structural is null && this.Translate(expression, origin) is { } translated)
+        return Visited(translated);
+      return structural is null ? null : Visited(structural.SelectMany(s => this.Translate(Expression(s), s) ?? [s]));
+
+      List<StatementSyntax> Visited(IEnumerable<StatementSyntax> statements)
+        => statements.Select(s => (StatementSyntax?)this.Visit(s)).OfType<StatementSyntax>().Select(s => s.WithoutTrivia()).ToList();
+    }
+
+    /// <summary>Statements as a block on one line, <c>{ a; b; }</c>.</summary>
+    private static BlockSyntax Block(List<StatementSyntax> statements)
+      => (BlockSyntax)ParseStatement(statements.Count == 0 ? "{ }" : $"{{ {string.Join(" ", statements)} }}");
+
+    /// <summary>A statement outside a block: <c>if (x) panel.Style = …;</c>, or one of a <c>case</c>.</summary>
+    public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node) {
+      if (node.Parent is null or BlockSyntax || this.Expand(node.Expression, node) is not { } statements)
+        return base.VisitExpressionStatement(node);
+      // An if statement a rule wrote stays in a block, so that no else of the original binds to it.
+      return (statements is [ExpressionStatementSyntax only] ? (StatementSyntax)only : Block(statements)).WithTriviaFrom(node);
+    }
+
+    /// <summary>The statements the expression body just visited became, which its member takes as its block.</summary>
+    private List<StatementSyntax>? _body;
+
+    public override SyntaxNode? VisitArrowExpressionClause(ArrowExpressionClauseSyntax node) {
+      if (!IsStatement(node) || this.Expand(node.Expression, node.Expression) is not { } statements)
+        return base.VisitArrowExpressionClause(node);
+      if (statements is [ExpressionStatementSyntax only])
+        return node.WithExpression(only.Expression.WithTriviaFrom(node.Expression));
+      _body = statements;
+      return node;
+    }
+
+    /// <summary>Whether an expression body runs as a statement: its member returns nothing.</summary>
+    private static bool IsStatement(ArrowExpressionClauseSyntax node) => node.Parent switch {
+      MethodDeclarationSyntax method => IsVoid(method.ReturnType),
+      LocalFunctionStatementSyntax function => IsVoid(function.ReturnType),
+      ConstructorDeclarationSyntax or DestructorDeclarationSyntax => true,
+      AccessorDeclarationSyntax accessor => !accessor.IsKind(SyntaxKind.GetAccessorDeclaration),
+      _ => false,
+    };
+
+    private static bool IsVoid(TypeSyntax type) => type is PredefinedTypeSyntax { Keyword.RawKind: (int)SyntaxKind.VoidKeyword };
+
+    /// <summary>The block that takes an expression body's place, when it became several statements or none.</summary>
+    private BlockSyntax? TakeBody(SyntaxToken end) {
+      if (_body is not { } statements)
+        return null;
+      _body = null;
+      return Block(statements).WithTrailingTrivia(end.TrailingTrivia);
+    }
+
+    private MethodDeclarationSyntax WithStatements(MethodDeclarationSyntax node)
+      => this.TakeBody(node.SemicolonToken) is { } body ? node.WithExpressionBody(null).WithSemicolonToken(default).WithBody(body) : node;
+
+    public override SyntaxNode? VisitConstructorDeclaration(ConstructorDeclarationSyntax node) {
+      var visited = (ConstructorDeclarationSyntax)base.VisitConstructorDeclaration(node)!;
+      if (this.TakeBody(node.SemicolonToken) is { } body)
+        visited = visited.WithExpressionBody(null).WithSemicolonToken(default).WithBody(body);
+      return this.MergeItemBase(node, visited);
+    }
+
+    public override SyntaxNode? VisitDestructorDeclaration(DestructorDeclarationSyntax node) {
+      var visited = (DestructorDeclarationSyntax)base.VisitDestructorDeclaration(node)!;
+      return this.TakeBody(node.SemicolonToken) is { } body ? visited.WithExpressionBody(null).WithSemicolonToken(default).WithBody(body) : visited;
+    }
+
+    public override SyntaxNode? VisitAccessorDeclaration(AccessorDeclarationSyntax node) {
+      var visited = (AccessorDeclarationSyntax)base.VisitAccessorDeclaration(node)!;
+      return this.TakeBody(node.SemicolonToken) is { } body ? visited.WithExpressionBody(null).WithSemicolonToken(default).WithBody(body) : visited;
+    }
+
+    public override SyntaxNode? VisitLocalFunctionStatement(LocalFunctionStatementSyntax node) {
+      var visited = (LocalFunctionStatementSyntax)base.VisitLocalFunctionStatement(node)!;
+      return this.TakeBody(node.SemicolonToken) is { } body ? visited.WithExpressionBody(null).WithSemicolonToken(default).WithBody(body) : visited;
+    }
+
+    // A lambda whose expression is an assignment or a call of a removed control's member: () => panel.Style = ….
+    public override SyntaxNode? VisitParenthesizedLambdaExpression(ParenthesizedLambdaExpressionSyntax node)
+      => this.LambdaBody(node) is { } body
+        ? node.WithParameterList((ParameterListSyntax)this.Visit(node.ParameterList)!).WithBody(body)
+        : base.VisitParenthesizedLambdaExpression(node);
+
+    public override SyntaxNode? VisitSimpleLambdaExpression(SimpleLambdaExpressionSyntax node)
+      => this.LambdaBody(node) is { } body ? node.WithBody(body) : base.VisitSimpleLambdaExpression(node);
+
+    private CSharpSyntaxNode? LambdaBody(LambdaExpressionSyntax node) {
+      if (node.ExpressionBody is not (AssignmentExpressionSyntax or InvocationExpressionSyntax) || this.Expand(node.ExpressionBody, node.ExpressionBody) is not { } statements)
+        return null;
+      return (statements is [ExpressionStatementSyntax only] ? (CSharpSyntaxNode)only.Expression : Block(statements)).WithTriviaFrom(node.ExpressionBody);
+    }
+
     private static SyntaxTriviaList Indent(StatementSyntax statement)
       => TriviaList(statement.GetLeadingTrivia().Reverse().TakeWhile(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).Reverse());
 
     /// <summary>
-    /// A Translate rule for a statement on a removed control, as statements: the Set template for <c>r.P = v;</c>,
+    /// A Translate rule for a statement's expression on a removed control, as statements: the Set template for <c>r.P = v;</c>,
     /// the Call template for <c>r.M(a, b);</c>, and the Event the handler of <c>r.E += h;</c> goes to, through an
     /// adapter when the rule builds other arguments.
     /// </summary>
-    private List<StatementSyntax>? Translate(StatementSyntax statement) {
-      switch (statement) {
-        case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax left, Right: var right } }
+    private List<StatementSyntax>? Translate(ExpressionSyntax? expression, SyntaxNode statement) {
+      switch (expression) {
+        // A bar of InitializeComponent has the label its Text went to, which takes turns with the panels.
+        case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ShowPanels" } shown, Right: var show }
+            when this.TextLabelOf(shown) is { } label:
+          this.UsesCompat = true;
+          this.Record(statement, "StatusBar.ShowPanels", $"The bar shows its panels, or its Text through {label}.");
+          return [ParseStatement($"{StatusBarCompat}.SetShowPanels({this.Visit(shown.Expression)}, this.{label}, {this.Visit(show)});").WithLeadingTrivia(statement.GetLeadingTrivia())];
+        case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax left, Right: var right }
             when this.KindOf(left.Expression) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindProperty(Source(kind), left.Name.Identifier.ValueText) is { Translation.Set: { } set } map: {
           var target = this.Visit(left.Expression)!.ToString();
@@ -290,14 +397,14 @@ internal static partial class WinFormsLegacy {
           return Statements(set.Replace("{target}", target, StringComparison.Ordinal).Replace("{value}", value, StringComparison.Ordinal));
         }
         // bar.Panels[i] = panel: the collection it becomes has no setter, so the item at the index is replaced.
-        case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: ElementAccessExpressionSyntax { Expression: MemberAccessExpressionSyntax collection, ArgumentList.Arguments: [var index] }, Right: var item } }
+        case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: ElementAccessExpressionSyntax { Expression: MemberAccessExpressionSyntax collection, ArgumentList.Arguments: [var index] }, Right: var item }
             when collection.Name.Identifier.ValueText is "MenuItems" or "Buttons" or "Panels" && this.KindOf(collection.Expression) is Kind.MainMenu or Kind.ContextMenu or Kind.MenuItem or Kind.ToolBar or Kind.StatusBar: {
           var items = this.Visit(collection)!.ToString();
           var at = this.Visit(index.Expression)!.ToString();
           this.Record(statement, collection.Name.Identifier.ValueText + "[index]", "The item at the index is replaced: removed, and the new one inserted there.");
           return [ParseStatement($"{{ var __index = {at}; {items}.RemoveAt(__index); {items}.Insert(__index, {this.Visit(item)}); }}").WithLeadingTrivia(statement.GetLeadingTrivia())];
         }
-        case ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee, ArgumentList.Arguments: var arguments } }
+        case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee, ArgumentList.Arguments: var arguments }
             when this.KindOf(callee.Expression) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Translation.Call: { } call } map: {
           var filled = call.Replace("{target}", this.Visit(callee.Expression)!.ToString(), StringComparison.Ordinal);
@@ -308,13 +415,13 @@ internal static partial class WinFormsLegacy {
         }
         // panel.BeginInit(): a call with nothing to do on the successor goes. A dropped call whose behaviour is lost
         // (DataGrid.Expand, NavigateTo, …) stays under #if WINFORMS_ORIGINAL instead.
-        case ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee } }
+        case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax callee }
             when callee.Name.Identifier.ValueText is "BeginInit" or "EndInit"
               && this.KindOf(callee.Expression) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindMethod(Source(kind), callee.Name.Identifier.ValueText) is { Kind: WinFormsMemberKind.Drop } map:
           this.Record(statement, $"{Source(kind)}.{map.Source}", "Left out: " + map.Note);
           return [];
-        case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression, Left: MemberAccessExpressionSyntax left, Right: var right } subscription }
+        case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression, Left: MemberAccessExpressionSyntax left, Right: var right } subscription
             when this.KindOf(left.Expression) is not (Kind.None or Kind.Form) and var kind
               && Mapping.FindEvent(Source(kind), left.Name.Identifier.ValueText) is { Translation.Event: { } target } map: {
           var receiver = this.Visit(left.Expression)!.ToString();
@@ -474,6 +581,9 @@ internal static partial class WinFormsLegacy {
     private ExpressionSyntax? Special(MemberAccessExpressionSyntax node, Kind kind, ExpressionSyntax receiver) {
       var name = node.Name.Identifier.ValueText;
       switch (kind, name) {
+        case (Kind.StatusBar, "ShowPanels") when this.TextLabelOf(node) is { } label:
+          this.Record(node, "StatusBar.ShowPanels", $"Reads whether {label}, which shows the bar's Text, is hidden.");
+          return ParseExpression($"(!this.{label}.Available)");
         case (Kind.HitTestInfo, "Row" or "Column"):
           this.Record(node, "DataGrid.HitTestInfo." + name, $"Reads {name}Index.");
           return ParseExpression($"{receiver}.{name}Index");

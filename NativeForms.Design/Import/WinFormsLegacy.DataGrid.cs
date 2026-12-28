@@ -281,21 +281,21 @@ internal static partial class WinFormsLegacy {
     }
 
     /// <summary>Statements of any method that change shape: SetDataBinding, CurrentCell.</summary>
-    private IEnumerable<string>? Code(StatementSyntax statement) {
-      switch (statement) {
-        case ExpressionStatementSyntax { Expression: InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "SetDataBinding" } call, ArgumentList.Arguments: [var source, var member] } }
+    private IEnumerable<string>? Code(ExpressionSyntax? expression, SyntaxNode statement) {
+      switch (expression) {
+        case InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "SetDataBinding" } call, ArgumentList.Arguments: [var source, var member] }
             when this.KindOf(call.Expression) == Kind.DataGrid:
           var table = Text(member.Expression);
           this.Record(statement, "DataGrid.SetDataBinding", table is { Length: > 0 } ? $"DataSource is the table \"{table}\"." : "DataSource is the data source.");
           return [table is { Length: > 0 } || member.Expression is not LiteralExpressionSyntax
             ? $"{call.Expression}.DataSource = ((System.Data.DataSet)({source})).Tables[{member}];"
             : $"{call.Expression}.DataSource = {source};"];
-        case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "CurrentCell" } left, Right: ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var row, var column] } } }
+        case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "CurrentCell" } left, Right: ObjectCreationExpressionSyntax { ArgumentList.Arguments: [var row, var column] } }
             when this.KindOf(left.Expression) == Kind.DataGrid:
           this.Record(statement, "DataGrid.CurrentCell", "Selects the row and makes the column current.");
           return [$"{left.Expression}.SelectedRowIndex = {row};", $"{left.Expression}.CurrentColumnIndex = {column};"];
         // A column's change events are its grid's column events, for this column (#762).
-        case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "WidthChanged" or "ReadOnlyChanged" or "AlignmentChanged" or "HeaderTextChanged" } changed, Right: var handler } }
+        case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "WidthChanged" or "ReadOnlyChanged" or "AlignmentChanged" or "HeaderTextChanged" } changed, Right: var handler }
             when this.KindOf(changed.Expression) is Kind.ColumnStyle or Kind.TextColumn or Kind.BoolColumn:
           var state = changed.Name.Identifier.ValueText == "ReadOnlyChanged";
           var raised = state ? "ColumnStateChanged" : "Column" + changed.Name.Identifier.ValueText;

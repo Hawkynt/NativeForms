@@ -19,6 +19,34 @@ namespace Hawkynt.NativeForms.WinForms;
 public static class MenuCompat {
   private static readonly ConditionalWeakTable<ToolStripDropDown, string> _names = new();
 
+  /// <summary>
+  /// Gives an item what the eight-argument constructor of the removed <c>MenuItem</c> took, and returns it; the import
+  /// writes that constructor as this call on a new item (#1020).
+  /// </summary>
+  /// <param name="item">The item to set up.</param>
+  /// <param name="mergeType">Its <see cref="ToolStripItem.MergeAction"/>.</param>
+  /// <param name="mergeOrder">Its <see cref="ToolStripItem.MergeIndex"/>.</param>
+  /// <param name="shortcut">Its <see cref="ToolStripMenuItem.ShortcutKeys"/>.</param>
+  /// <param name="text">Its caption; <see langword="null"/> for none.</param>
+  /// <param name="onClick">Subscribed to <see cref="ToolStripItem.Click"/>; <see langword="null"/> for none.</param>
+  /// <param name="onPopup">Subscribed to <see cref="ToolStripDropDownItem.DropDownOpening"/>; <see langword="null"/> for none.</param>
+  /// <param name="onSelect">Subscribed to <see cref="ToolStripItem.Highlighted"/>; <see langword="null"/> for none.</param>
+  /// <param name="items">The items of its drop-down, in order; <see langword="null"/> for none.</param>
+  public static T SetUp<T>(T item, MergeAction mergeType, int mergeOrder, Keys shortcut, string? text, EventHandler? onClick, EventHandler? onPopup, EventHandler? onSelect, ToolStripItem[]? items)
+      where T : ToolStripMenuItem {
+    ArgumentNullException.ThrowIfNull(item);
+    item.MergeAction = mergeType;
+    item.MergeIndex = mergeOrder;
+    item.ShortcutKeys = shortcut;
+    item.Text = text ?? "";
+    item.Click += onClick;
+    item.DropDownOpening += onPopup;
+    item.Highlighted += onSelect;
+    if (items is { Length: > 0 })
+      item.DropDownItems.AddRange(items);
+    return item;
+  }
+
   extension(ToolStripMenuItem item) {
     /// <summary>Whether the item holds drop-down items, as WinForms' <c>Menu.IsParent</c>.</summary>
     public bool IsParent => item.HasDropDownItems;

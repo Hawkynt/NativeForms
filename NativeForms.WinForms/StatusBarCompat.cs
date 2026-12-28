@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using System.Drawing;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.WinForms;
 
@@ -39,14 +41,77 @@ public enum StatusBarPanelStyle {
 }
 
 /// <summary>
-/// <c>StatusBarPanel.MinWidth</c> of the removed status bar (#762) on the status label it becomes: the narrowest a
-/// panel of a fixed width gets. Raising it widens such a label that is narrower.
+/// What the removed status bar (#762) had and the status strip it becomes does not: <c>StatusBar.ShowPanels</c>, and
+/// <c>StatusBarPanel.MinWidth</c>, the narrowest a panel of a fixed width gets. Raising it widens such a label that is
+/// narrower.
 /// </summary>
 public static class StatusBarCompat {
   /// <summary>The minimum width of a panel that never set one, as in Windows Forms.</summary>
   private const int DefaultMinWidth = 10;
 
   private static readonly ConditionalWeakTable<ToolStripStatusLabel, StrongBox<int>> _minWidths = new();
+
+  /// <summary>Whether a bar shows its panels; a bar that is not listed does.</summary>
+  private static readonly ConditionalWeakTable<StatusStrip, StrongBox<bool>> _shown = new();
+
+  extension(StatusStrip bar) {
+    /// <summary>
+    /// Whether the bar shows its items, as WinForms' <c>StatusBar.ShowPanels</c>; while it is <see langword="false"/>
+    /// they are hidden, added ones too, and the bar shows its <see cref="Control.Text"/>. A status strip shows its items
+    /// until this is set.
+    /// </summary>
+    public bool ShowPanels {
+      get => !_shown.TryGetValue(bar, out var shown) || shown.Value;
+      set {
+        ArgumentNullException.ThrowIfNull(bar);
+        if (_shown.TryGetValue(bar, out var shown))
+          shown.Value = value;
+        else if (value)
+          return;
+        else {
+          _shown.Add(bar, new(false));
+          bar.ItemAdded += HideAdded;
+          bar.Paint += PaintText;
+          bar.TextChanged += Repaint;
+        }
+
+        foreach (var item in bar.Items)
+          item.Available = value;
+        bar.Invalidate();
+      }
+    }
+  }
+
+  /// <summary>
+  /// Sets <c>ShowPanels</c> of a bar whose text a label of its own shows, as the import gives one in
+  /// <c>InitializeComponent</c>: that label and the other items take turns.
+  /// </summary>
+  /// <param name="bar">The status bar.</param>
+  /// <param name="text">The label that shows the bar's text.</param>
+  /// <param name="value">Whether the panels are shown rather than the text.</param>
+  public static void SetShowPanels(StatusStrip bar, ToolStripStatusLabel text, bool value) {
+    ArgumentNullException.ThrowIfNull(bar);
+    ArgumentNullException.ThrowIfNull(text);
+    foreach (var item in bar.Items)
+      item.Available = value != (item == text);
+  }
+
+  private static void HideAdded(object? sender, ToolStripItemEventArgs e) {
+    if (sender is StatusStrip { ShowPanels: false } && e.Item is { } item)
+      item.Available = false;
+  }
+
+  private static void Repaint(object? sender, EventArgs e) => (sender as StatusStrip)?.Invalidate();
+
+  private static void PaintText(object? sender, PaintEventArgs e) {
+    if (sender is not StatusStrip { ShowPanels: false, Text: { Length: > 0 } text } bar)
+      return;
+    var right = bar.SizingGrip ? bar.SizeGripBounds.Left : bar.Width;
+    e.Graphics.DrawText(text, bar.Font, bar.Enabled ? bar.ForeColor : SystemColors.GrayText, new(TextInset, 0, Math.Max(0, right - TextInset), bar.Height), ContentAlignment.MiddleLeft, TextTrimming.Ellipsis);
+  }
+
+  /// <summary>The space left of the bar's text, that of a status label.</summary>
+  private const int TextInset = 4;
 
   extension(ToolStripStatusLabel label) {
     /// <summary>The narrowest the label gets while it has a fixed width (<see cref="ToolStripItem.AutoSize"/> off and no
