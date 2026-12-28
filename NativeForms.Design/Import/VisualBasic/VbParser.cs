@@ -37,6 +37,8 @@ internal sealed class VbParser {
   private int _p;
   // "Next j, i" closes two loops: the loops still to close by the Next just read.
   private int _pendingNext;
+  // Whether the block statement being read stands in a single-line If, whose Else may follow its end.
+  private bool _inLine;
 
   private VbParser(string text, IReadOnlyList<VbToken> tokens) {
     _text = text;
@@ -374,7 +376,10 @@ internal sealed class VbParser {
   }
 
   private void EndOrFile() {
-    if (this.Current.Kind != VbTokenKind.EndOfFile)
+    if (_inLine) {
+      if (!this.AtStatementEnd(singleLine: true))
+        throw new SyntaxError($"Unexpected '{Describe(this.Current)}' in a single-line statement.");
+    } else if (this.Current.Kind != VbTokenKind.EndOfFile)
       this.EndStatement();
   }
 
@@ -861,6 +866,15 @@ internal sealed class VbParser {
 
   /// <summary>Statements up to (not including) the one at which <paramref name="end"/> is true.</summary>
   private List<VbStatement> Block(Func<VbToken, bool> end) {
+    // The statements of a block end as usual, also of a block in a single-line If.
+    var inLine = _inLine;
+    _inLine = false;
+    var statements = this.BlockStatements(end);
+    _inLine = inLine;
+    return statements;
+  }
+
+  private List<VbStatement> BlockStatements(Func<VbToken, bool> end) {
     var statements = new List<VbStatement>();
     while (true) {
       // "Next b, a" closes this block too; its line end belongs to the outer loop's Next.
@@ -882,6 +896,7 @@ internal sealed class VbParser {
       return this.StatementCore(singleLine: false);
     } catch (SyntaxError e) {
       this.Error(e.Message);
+      _inLine = false;
       _p = Math.Max(_p, first);
       this.SkipToLineEnd();
       return this.Node(new VbUnsupportedStatement(this.RawText(first)), first);
@@ -1082,12 +1097,14 @@ internal sealed class VbParser {
     this.Next();
     var condition = this.Expression();
     var then = this.AcceptKeyword("Then");
-    if (then && this.Current.Kind is not (VbTokenKind.EndOfLine or VbTokenKind.EndOfFile)) {
+    // A colon ends the line as a line break does: "If c Then : a : Else : b : End If" is a block.
+    if (then && !this.Current.IsTerminator) {
       // Single-line If: "If c Then a : b Else c : d".
       var thenBlock = this.SingleLineStatements();
       List<VbStatement>? elseBlock = null;
       if (this.AcceptKeyword("Else"))
-        elseBlock = this.SingleLineStatements();
+        // After "Else :" the branch is empty, and what follows on the line no longer depends on the condition.
+        elseBlock = this.Current.Kind == VbTokenKind.Colon ? [] : this.SingleLineStatements();
       if (!nested)
         this.EndOrFile();
       return this.Node(new VbIf(condition, thenBlock, [], elseBlock, singleLine: true), first);
@@ -1108,7 +1125,7 @@ internal sealed class VbParser {
         continue;
       }
       if (this.AcceptKeyword("Else")) {
-        this.EndStatement();
+        // The first statement of this branch may follow on the line.
         @else = this.Block(t => t.IsKeyword("End") && this.PeekAt(1).IsKeyword("If"));
         continue;
       }
@@ -1128,7 +1145,10 @@ internal sealed class VbParser {
     while (true) {
       if (this.Current.Kind is VbTokenKind.EndOfLine or VbTokenKind.EndOfFile || this.Current.IsKeyword("Else"))
         return statements;
+      var inLine = _inLine;
+      _inLine = true;
       statements.Add(this.StatementCore(singleLine: true));
+      _inLine = inLine;
       if (this.Current.Kind == VbTokenKind.Colon) {
         this.Next();
         continue;
@@ -1226,7 +1246,7 @@ internal sealed class VbParser {
     }
     this.ExpectKeyword("Next");
     var count = 0;
-    if (!this.Current.IsTerminator)
+    if (!this.AtStatementEnd(_inLine))
       do {
         this.Postfix();
         ++count;
