@@ -22,6 +22,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - `EnableZoom`, `EnablePan` and `ResetZoom`, and the original's `SelectionChanged` and `ZoomChanged` on `chart.FrameworkEvents`.
 - `GraphicsChartRenderer`: a renderer written against the original's `ChartRenderer` keeps its code. It gets a GDI+ `Graphics`, the plot area, the ranges and the hit-test registration of the original, and its helpers (`ValueToPixelX`, `DrawMarker`, `FillRoundedRectangle`, `GetGradientColor`, …).
 - The original's built-in renderers by name, to derive from or to set: each draws as the toolkit's renderer of its type and keeps its settings (`NeckWidth`, `BullishColor`, `ArcThickness`, …) with the original's defaults.
+- `ChartSeriesList` and `ChartPointList`: lists that belong to no chart, for code that creates or derives from the original's collections; the data collections can be derived from too.
 - No second chart control and no reflection: trim- and NativeAOT-safe.
 
 ## 🚀 Quick start

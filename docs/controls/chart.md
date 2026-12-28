@@ -341,5 +341,6 @@ swaps the package. Every public member compiles after the import:
 | `ChartRenderer`, `ChartRenderContext` of an own renderer | `GraphicsChartRenderer`, `GraphicsChartRenderContext`: the same members over a GDI+ `Graphics` |
 | `ToImage`, `SaveAsImage` | extension members of `Hawkynt.NativeForms.WinForms` for every owner-drawn control |
 | `NeckWidth`, `BullishColor` and the other settings of a built-in renderer | the same names on the renderers of `Hawkynt.NativeForms.Charting.WinForms`; new code sets `ChartSeries.Options` |
+| `new ChartSeriesCollection(chart)`, `new ChartPointCollection(chart)` and classes that derive from them | `ChartSeriesList`, `ChartPointList` of `Hawkynt.NativeForms.Charting.WinForms`: as in the original lists of their own that repaint the chart and are not shown |
 
 Names go by the type they are bound to: a `LegendItem` of DataVisualization or a `ChartSeries` of the project stays its own.
