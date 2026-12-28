@@ -263,7 +263,7 @@ public sealed partial class GtkDropDownHostedControlTests {
   private static void Press(Control target) => Press(target, new(target.Width / 2, target.Height / 2));
 
   /// <summary>Presses and releases the left button at a point of the control, on the window a real press lands on.</summary>
-  private static void Press(Control target, Point at) => Send(target, at, _GdkButtonPress, _GdkButtonRelease);
+  internal static void Press(Control target, Point at) => Send(target, at, _GdkButtonPress, _GdkButtonRelease);
 
   private static void Send(Control target, Point at, params ReadOnlySpan<int> types) {
     var widget = WidgetOf(target);

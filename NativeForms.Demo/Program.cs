@@ -304,8 +304,10 @@ if (shooting) {
       if (Shoot.Appearance is { } appearance)
         Note("  " + appearance);
 
-      if (pages is not null && (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()))
+      if (pages is not null && (OperatingSystem.IsWindows() || OperatingSystem.IsMacOS())) {
         Shoot.HostedDropDown(form, Note, ref shootFailures);
+        Shoot.DialogKeys(form, Note, ref shootFailures);
+      }
 
       // Last of the lot, and after the shutter has stopped. It is the only check here that
       // nests a message loop inside this one — a second shutter tick arriving mid-dialog would
