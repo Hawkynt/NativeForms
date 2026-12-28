@@ -25,6 +25,19 @@ namespace RuntimeApi {
         items[0].Select();
     }
 
+    // Opens the item the user is on and goes to its first part, or back to what it is a part of.
+    public string Dive(GridItem item) {
+      if (!item.Expandable)
+        return item.Parent == null ? item.Label : item.Parent.Label;
+
+      item.Expanded = true;
+      foreach (GridItem part in item.GridItems)
+        if (part.Select())
+          return item.Label + "." + part.Label;
+
+      return item.Label;
+    }
+
     protected override void OnSelectedGridItemChanged(SelectedGridItemChangedEventArgs e) {
       base.OnSelectedGridItemChanged(e);
       Status = e.NewSelection == null ? "" : e.NewSelection.Label + " = " + e.NewSelection.Value;

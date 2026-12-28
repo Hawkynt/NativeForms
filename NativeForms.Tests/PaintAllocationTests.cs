@@ -68,6 +68,8 @@ internal sealed class PaintAllocationTests {
     grid.AddRow(new PropertyGridRow("Name", () => "Widget", _ => { }) { Category = "General", Description = "The display name of the widget." });
     grid.AddRow(new PropertyGridRow("Width", () => "120", _ => { }) { Category = "Layout", Editor = PropertyGridEditor.Number });
     grid.AddRow(new PropertyGridRow("Id", () => "7") { Category = "Layout" });
+    grid.AddRow(new PropertyGridRow("Server", () => "db1") { Category = "Layout", CreateGridItems = static () => [new PropertyGridRow("Port", static () => "80")] });
+    grid.Rows[^1].Expanded = true;
     grid.Commands.Add(new PropertyGridCommand("Reset", () => { }));
     grid.Commands.Add(new PropertyGridCommand("Edit", () => { }) { Enabled = false });
     grid.SelectedRow = grid.Rows[0];

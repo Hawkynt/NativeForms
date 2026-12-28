@@ -167,6 +167,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
       return Toolkit + ".WebView" + name["WebBrowser".Length..];
     if (name == "SelectedGridItemChangedEventArgs")
       return Toolkit + ".SelectedRowChangedEventArgs";
+    if (name == "GridItem")
+      return Toolkit + ".PropertyGridRow";
     if (mapping.FindEnum(type) is { } mappedEnum)
       return mappedEnum.Target;
     var mappedType = mapping.FindType(type)?.Target ?? name;

@@ -6,8 +6,8 @@ using static Microsoft.CodeAnalysis.CSharp.SyntaxFactory;
 namespace Hawkynt.NativeForms.Design;
 
 // PropertyGrid.SelectedObject: WinForms reads the object's properties by reflection, NativeForms asks the
-// object through IGridEditable. A class of the project assigned to it is marked [GridEditable], so the
-// source generator writes its rows; any other object is reported.
+// object through IGridEditable. A class of the project assigned to it is marked [GridEditable], as is the
+// class of a property with an ExpandableObjectConverter, which opens into rows of its own, so the source generator writes its rows; any other object is reported.
 internal sealed partial class WinFormsRewriter {
   private const string GridEditable = "global::" + Toolkit + ".GridEditable";
 
@@ -38,8 +38,8 @@ internal sealed partial class WinFormsRewriter {
             type = (type as IArrayTypeSymbol)?.ElementType;
 
           var line = value.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
-          if (Describable(type) is { } name)
-            described.Add(name);
+          if (Describable(type) is not null)
+            AddDescribed(described, (INamedTypeSymbol)type!);
           else
             report.Add(new(tree.FilePath, line, member.Name, MigrationOutcome.NeedsAttention,
               $"{value} ({type?.ToDisplayString() ?? "unknown type"}) shows no rows until it implements IGridEditable; mark its class [GridEditable] or describe it with PopulateGrid.") {
@@ -50,6 +50,30 @@ internal sealed partial class WinFormsRewriter {
     }
 
     return described;
+  }
+
+  /// <summary>
+  /// Adds <paramref name="type"/> and the classes of its properties that WinForms opens into child rows: those with an
+  /// <c>ExpandableObjectConverter</c>, on the class or on the property. They need a description of their own to open here.
+  /// </summary>
+  private static void AddDescribed(HashSet<string> described, INamedTypeSymbol type) {
+    if (!described.Add(type.ToDisplayString()))
+      return;
+
+    foreach (var property in type.GetMembers().OfType<IPropertySymbol>())
+      if (property is { IsStatic: false, IsIndexer: false, DeclaredAccessibility: Accessibility.Public, Type: INamedTypeSymbol value }
+          && (HasExpandableConverter(property) || HasExpandableConverter(value)) && Describable(value) is not null)
+        AddDescribed(described, value);
+  }
+
+  private static bool HasExpandableConverter(ISymbol symbol) {
+    foreach (var attribute in symbol.GetAttributes())
+      if (attribute.AttributeClass?.Name == "TypeConverterAttribute" && attribute.ConstructorArguments is [{ Value: ITypeSymbol converter }])
+        for (var type = converter; type is not null; type = type.BaseType)
+          if (type.Name == "ExpandableObjectConverter")
+            return true;
+
+    return false;
   }
 
   private static bool IsPropertyGridMember(SemanticModel model, ExpressionSyntax node, ExpressionSyntax? receiver) {
