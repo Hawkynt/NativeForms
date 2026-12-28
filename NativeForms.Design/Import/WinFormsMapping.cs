@@ -313,6 +313,7 @@ public sealed partial class WinFormsMapping {
   private readonly Dictionary<string, WinFormsTypeMap> _types = new(StringComparer.Ordinal);
   private readonly Dictionary<string, WinFormsTypeMap> _bySimpleName = new(StringComparer.Ordinal);
   private readonly Dictionary<string, WinFormsEnumMap> _enums = new(StringComparer.Ordinal);
+  private IReadOnlySet<string> _declared = new HashSet<string>(StringComparer.Ordinal);
 
   /// <summary>The package that serves the <see cref="WinFormsMemberKind.Compat"/> members; a converted project references it only when it uses one.</summary>
   public const string CompatPackage = "Hawkynt.NativeForms.WinForms";
@@ -353,6 +354,28 @@ public sealed partial class WinFormsMapping {
     this.Suites = [.. suites];
   }
 
+  /// <summary>
+  /// The mapping for a project whose sources, or those of a project it references, declare types of a mapped suite
+  /// (#1018): the suite is imported as source there, so its types are converted like any others and only what still
+  /// comes from the package is mapped. <paramref name="declared"/> holds full type names and their namespaces.
+  /// </summary>
+  internal WinFormsMapping Without(IReadOnlySet<string> declared) {
+    if (!this.Suites.Any(s => declared.Any(s.Contains)))
+      return this;
+
+    // A listed type whose base is declared here inherits the mapped members of the next base still mapped.
+    string? Base(string? name) {
+      while (name is not null && Own(name))
+        name = _types.GetValueOrDefault(name)?.Base;
+      return name;
+    }
+
+    bool Own(string name) => !IsFramework(name) && declared.Contains(name);
+    return new(this.Version, this.Types.Where(t => !Own(t.Source)).Select(t => t with { Base = Base(t.Base) }), this.Enums.Where(e => !Own(e.Source)), this.Suites) {
+      _declared = declared,
+    };
+  }
+
   /// <summary>The third-party suites the mapping files describe, in the order they were loaded.</summary>
   public IReadOnlyList<WinFormsSuite> Suites { get; }
 
@@ -362,9 +385,15 @@ public sealed partial class WinFormsMapping {
     return !name.Contains('.', StringComparison.Ordinal) || name.StartsWith("System.", StringComparison.Ordinal) || name.StartsWith("Microsoft.", StringComparison.Ordinal);
   }
 
-  /// <summary>The suite a full type or namespace name belongs to, the last loaded first, or <see langword="null"/>.</summary>
+  /// <summary>
+  /// The suite a full type or namespace name belongs to, the last loaded first, or <see langword="null"/>: also for a
+  /// name the project's own sources declare.
+  /// </summary>
   public WinFormsSuite? FindSuite(string name) {
     ArgumentNullException.ThrowIfNull(name);
+    if (_declared.Contains(name))
+      return null;
+
     for (var i = this.Suites.Count - 1; i >= 0; --i)
       if (this.Suites[i].Contains(name))
         return this.Suites[i];

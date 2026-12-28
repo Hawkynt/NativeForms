@@ -49,15 +49,20 @@ public static class WinFormsConverter {
   /// <paramref name="referencedConverted"/> the converted sources of those already converted, for the check.
   /// <paramref name="accessors"/> names the resource classes the build generates, <c>global::Namespace.Name</c>: no
   /// source declares them, and a name bound to one still has to be told from a toolkit type (<c>Strings</c>).
+  /// <paramref name="project"/> is the project's path for report entries about it as a whole.
   /// </summary>
   internal static WinFormsConversionResult Convert(IReadOnlyDictionary<string, string> sources, IReadOnlyCollection<string> referenced,
       IReadOnlyCollection<string> referencedConverted,
       string? referenceDirectory = null, MigrationReport? report = null, CancellationToken cancellationToken = default, WinFormsMapping? mapping = null,
-      bool keepFrameworkFont = false, bool implicitUsings = false, GeneratorInputs? generated = null, IEnumerable<string>? accessors = null) {
+      bool keepFrameworkFont = false, bool implicitUsings = false, GeneratorInputs? generated = null, IEnumerable<string>? accessors = null, string project = "") {
     ArgumentNullException.ThrowIfNull(sources);
     report ??= new();
     mapping ??= WinFormsMapping.Default;
-    WinFormsThirdParty.Report(sources, mapping, report);
+    // A suite imported as source keeps its own types, here and in the projects that reference it (#1018).
+    var declared = WinFormsThirdParty.Declared(sources.Where(s => s.Key.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).Select(s => s.Value).Concat(referenced), cancellationToken);
+    WinFormsThirdParty.ReportOwn(project, mapping, declared, report);
+    mapping = mapping.Without(declared);
+    WinFormsThirdParty.Report(sources, mapping, declared, report);
     var files = new Dictionary<string, string>(sources, ProjectImporter.Paths);
     var forms = new List<string>();
     var controls = new HashSet<string>(ProjectImporter.Paths);
@@ -345,7 +350,7 @@ internal sealed partial class ProjectConversion {
     var implicitUsings = _xml.Descendants("ImplicitUsings").Any(e => e.Value.Trim().ToLowerInvariant() is "enable" or "true");
     var result = WinFormsConverter.Convert(prepared, _solution?.Referenced(_project, own) ?? [], _solution?.ReferencedConverted(_project, own) ?? [],
       report: _report, cancellationToken: token, mapping: mapping, keepFrameworkFont: _netFramework, implicitUsings: implicitUsings,
-      generated: GeneratorInputs.FromFiles(this.AdditionalFiles(), this.RootNamespace, _folder), accessors: _resourceManagers.Values);
+      generated: GeneratorInputs.FromFiles(this.AdditionalFiles(), this.RootNamespace, _folder), accessors: _resourceManagers.Values, project: _project);
     this.SwapSuitePackages(mapping, result);
     if (result.Report.Items.Any(i => i.Item == "MetroForm" && i.Outcome == MigrationOutcome.Fallback && sources.ContainsKey(i.File))
         && !result.Files.Values.Any(t => t.Contains("MetroFramework.", StringComparison.Ordinal)))

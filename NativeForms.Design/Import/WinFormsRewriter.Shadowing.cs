@@ -45,7 +45,8 @@ internal sealed partial class WinFormsRewriter {
 
   /// <summary>The prefix that qualifies the name, <c>global::Some.Namespace.</c>, or <see langword="null"/> when it keeps its binding as written.</summary>
   private string? Qualifier(SimpleNameSyntax node) {
-    if (node.Parent is QualifiedNameSyntax or AliasQualifiedNameSyntax or NameEqualsSyntax or NameColonSyntax or UsingDirectiveSyntax
+    // The outer type of a nested one (DockPanel.IPaneIndicator) starts its qualified name; what follows a dot is bound by it.
+    if (node.Parent is QualifiedNameSyntax outer && outer.Left != node || node.Parent is AliasQualifiedNameSyntax or NameEqualsSyntax or NameColonSyntax or UsingDirectiveSyntax
         || node.Parent is MemberAccessExpressionSyntax m && m.Name == node || node.Parent is MemberBindingExpressionSyntax)
       return null;
     var text = node.Identifier.ValueText;
