@@ -1,0 +1,154 @@
+Program.cs | Application.Run | Adjusted | 1
+Program.cs | EnableVisualStyles | Adjusted | 1
+Program.cs | SetCompatibleTextRenderingDefault | Adjusted | 1
+Program.cs | System.Windows.Forms | Adjusted | 1
+SnippetForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.Editor).BeginInit | Mapped | 1
+SnippetForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)this.Editor).EndInit | Mapped | 1
+SnippetForm.Designer.cs | Button.Click | Same | 1
+SnippetForm.Designer.cs | Button.Dock | Convert | 1
+SnippetForm.Designer.cs | Button.Location | Same | 1
+SnippetForm.Designer.cs | Button.Name | Same | 1
+SnippetForm.Designer.cs | Button.Size | Same | 1
+SnippetForm.Designer.cs | Button.TabIndex | Same | 1
+SnippetForm.Designer.cs | Button.Text | Same | 1
+SnippetForm.Designer.cs | Dispose(bool) | Adjusted | 1
+SnippetForm.Designer.cs | Font | Adjusted | 2
+SnippetForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
+SnippetForm.Designer.cs | Form.AutoScaleMode | Convert | 1
+SnippetForm.Designer.cs | Form.ClientSize | Same | 1
+SnippetForm.Designer.cs | Form.Font | Convert | 1
+SnippetForm.Designer.cs | Form.Load | Same | 1
+SnippetForm.Designer.cs | Form.Name | Same | 1
+SnippetForm.Designer.cs | Form.Text | Same | 1
+SnippetForm.Designer.cs | component | Button | 1
+SnippetForm.Designer.cs | component | FastColoredTextBox | 1
+SnippetForm.Designer.cs | source | Form | 1
+SnippetForm.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+SnippetForm.Designer.cs | this.AutoScaleMode | Mapped | 1
+SnippetForm.Designer.cs | this.ClientSize | Mapped | 1
+SnippetForm.Designer.cs | this.Controls.Add | Mapped | 2
+SnippetForm.Designer.cs | this.Editor | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.AutoCompleteBrackets | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.AutoIndentNeeded | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.AutoScrollMinSize | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.BackBrush | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.CharHeight | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.CharWidth | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.Cursor | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.Dock | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.Location | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.Name | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.Paddings | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.Size | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.TabIndex | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.Text | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.TextChanged | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.WordWrapMode | Mapped | 1
+SnippetForm.Designer.cs | this.Editor.Zoom | Mapped | 1
+SnippetForm.Designer.cs | this.Font | Mapped | 1
+SnippetForm.Designer.cs | this.Load | Mapped | 1
+SnippetForm.Designer.cs | this.Mark | Mapped | 1
+SnippetForm.Designer.cs | this.Mark.Click | Mapped | 1
+SnippetForm.Designer.cs | this.Mark.Dock | Mapped | 1
+SnippetForm.Designer.cs | this.Mark.Location | Mapped | 1
+SnippetForm.Designer.cs | this.Mark.Name | Mapped | 1
+SnippetForm.Designer.cs | this.Mark.Size | Mapped | 1
+SnippetForm.Designer.cs | this.Mark.TabIndex | Mapped | 1
+SnippetForm.Designer.cs | this.Mark.Text | Mapped | 1
+SnippetForm.Designer.cs | this.Name | Mapped | 1
+SnippetForm.Designer.cs | this.ResumeLayout | Mapped | 1
+SnippetForm.Designer.cs | this.SuspendLayout | Mapped | 1
+SnippetForm.Designer.cs | this.Text | Mapped | 1
+SnippetForm.Designer.cs | this.components | Mapped | 1
+SnippetForm.vb | Editor.AutoIndentNeeded | Adjusted | 1
+SnippetForm.vb | Editor.TextChanged | Adjusted | 1
+SnippetForm.vb | Mark.Click | Adjusted | 1
+SnippetForm.vb | MyBase.Load | Adjusted | 1
+SnippetForm.vb | SnippetForm() | Adjusted | 1
+SnippetsVb.csproj | FastColoredTextBox | Mapped | 1
+SnippetsVb.csproj | Hawkynt.NativeForms | Adjusted | 1
+SnippetsVb.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+SnippetsVb.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+SnippetsVb.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+SnippetsVb.csproj | Hawkynt.NativeForms.FastColoredTextBox | Adjusted | 1
+SnippetsVb.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+SnippetsVb.csproj | PackageReference | Adjusted | 1
+SnippetsVb.csproj | Project | Adjusted | 1
+SnippetsVb.csproj | SnippetForm.Designer.cs | Adjusted | 1
+SnippetsVb.csproj | TargetFramework | Adjusted | 1
+SnippetsVb.csproj | UseWindowsForms | Adjusted | 1
+SnippetsVb.csproj | api | System.Drawing.Brushes | 1
+SnippetsVb.csproj | api | System.Drawing.Brushes.Blue | 1
+SnippetsVb.csproj | api | System.Drawing.FontStyle | 1
+SnippetsVb.csproj | api | System.Drawing.FontStyle.Bold | 1
+SnippetsVb.csproj | api | System.Drawing.Graphics | 1
+SnippetsVb.csproj | api | System.Drawing.Pens | 1
+SnippetsVb.csproj | api | System.Drawing.Pens.Red | 1
+SnippetsVb.csproj | api | System.Drawing.Point | 3
+SnippetsVb.csproj | api | System.Drawing.Point..ctor(int, int) | 2
+SnippetsVb.csproj | api | System.Drawing.Point.X | 2
+SnippetsVb.csproj | api | System.Drawing.Point.Y | 2
+SnippetsVb.csproj | api | System.Drawing.Size | 4
+SnippetsVb.csproj | api | System.Drawing.Size..ctor(int, int) | 4
+SnippetsVb.csproj | api | System.Drawing.SizeF | 1
+SnippetsVb.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Application | 3
+SnippetsVb.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Application.SetCompatibleTextRenderingDefault(bool) | 1
+SnippetsVb.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+SnippetsVb.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Button | 2
+SnippetsVb.csproj | api | System.Windows.Forms.Button..ctor() | 1
+SnippetsVb.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+SnippetsVb.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+SnippetsVb.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+SnippetsVb.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+SnippetsVb.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+SnippetsVb.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Click on System.Windows.Forms.Button | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Click | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 2
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 2
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Controls then Add | 2
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Controls | 2
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Dock (set) | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Dock on System.Windows.Forms.Button | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Dock | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Location (set) | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.Button | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Location | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Name (set) | 2
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Button | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Name | 2
+SnippetsVb.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Size (set) | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.Button | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Size | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.Button | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.TabIndex | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Text (set) | 2
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Button | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Control.Text | 2
+SnippetsVb.csproj | api | System.Windows.Forms.Cursors | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Cursors.IBeam | 1
+SnippetsVb.csproj | api | System.Windows.Forms.DockStyle | 2
+SnippetsVb.csproj | api | System.Windows.Forms.DockStyle.Bottom | 1
+SnippetsVb.csproj | api | System.Windows.Forms.DockStyle.Fill | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Form | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Form.Load | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Padding | 1
+SnippetsVb.csproj | api | System.Windows.Forms.Padding..ctor(int) | 1
+SnippetsVb.csproj | app.manifest | Adjusted | 1
+SnippetsVb.csproj | build | Succeeded | 1
+SnippetsVb.csproj | forms | 1 | 1
+SnippetsVb.vbproj | Project | Adjusted | 1
+SnippetsVb.vbproj | StartupObject | Adjusted | 1

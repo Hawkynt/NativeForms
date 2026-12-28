@@ -1,0 +1,221 @@
+BoxStyle.cs | Range | Adjusted | 1
+Program.cs | Application.Run | Adjusted | 1
+Program.cs | EnableVisualStyles | Adjusted | 1
+Program.cs | System.Windows.Forms | Adjusted | 1
+SnippetForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctb)).BeginInit | Mapped | 1
+SnippetForm.Designer.cs | ((System.ComponentModel.ISupportInitialize)(this.fctb)).EndInit | Mapped | 1
+SnippetForm.Designer.cs | Dispose | Adjusted | 1
+SnippetForm.Designer.cs | Font | Adjusted | 2
+SnippetForm.Designer.cs | Form.AutoScaleDimensions | Same | 1
+SnippetForm.Designer.cs | Form.AutoScaleMode | Convert | 1
+SnippetForm.Designer.cs | Form.ClientSize | Same | 1
+SnippetForm.Designer.cs | Form.Font | Convert | 1
+SnippetForm.Designer.cs | Form.MainMenuStrip | Same | 1
+SnippetForm.Designer.cs | Form.Name | Same | 1
+SnippetForm.Designer.cs | Form.StartPosition | Convert | 1
+SnippetForm.Designer.cs | Form.Text | Same | 1
+SnippetForm.Designer.cs | MenuStrip.Dock | Convert | 1
+SnippetForm.Designer.cs | MenuStrip.Location | Same | 1
+SnippetForm.Designer.cs | MenuStrip.Name | Same | 1
+SnippetForm.Designer.cs | MenuStrip.Size | Same | 1
+SnippetForm.Designer.cs | MenuStrip.TabIndex | Same | 1
+SnippetForm.Designer.cs | ToolStripMenuItem.Click | Same | 3
+SnippetForm.Designer.cs | ToolStripMenuItem.Name | Same | 3
+SnippetForm.Designer.cs | ToolStripMenuItem.Size | Same | 3
+SnippetForm.Designer.cs | ToolStripMenuItem.Text | Same | 3
+SnippetForm.Designer.cs | component | DocumentMap | 1
+SnippetForm.Designer.cs | component | FastColoredTextBox | 1
+SnippetForm.Designer.cs | component | MenuStrip | 1
+SnippetForm.Designer.cs | component | ToolStripMenuItem | 3
+SnippetForm.Designer.cs | source | DocumentMap | 1
+SnippetForm.Designer.cs | source | FastColoredTextBox | 1
+SnippetForm.Designer.cs | source | Form | 1
+SnippetForm.Designer.cs | source | MenuStrip | 1
+SnippetForm.Designer.cs | source | ToolStripMenuItem | 3
+SnippetForm.Designer.cs | this.AutoScaleDimensions | Mapped | 1
+SnippetForm.Designer.cs | this.AutoScaleMode | Mapped | 1
+SnippetForm.Designer.cs | this.ClientSize | Mapped | 1
+SnippetForm.Designer.cs | this.Controls.Add | Mapped | 3
+SnippetForm.Designer.cs | this.Font | Mapped | 1
+SnippetForm.Designer.cs | this.MainMenuStrip | Mapped | 1
+SnippetForm.Designer.cs | this.Name | Mapped | 1
+SnippetForm.Designer.cs | this.PerformLayout | Mapped | 1
+SnippetForm.Designer.cs | this.ResumeLayout | Mapped | 1
+SnippetForm.Designer.cs | this.StartPosition | Mapped | 1
+SnippetForm.Designer.cs | this.SuspendLayout | Mapped | 1
+SnippetForm.Designer.cs | this.Text | Mapped | 1
+SnippetForm.Designer.cs | this.components | Mapped | 1
+SnippetForm.Designer.cs | this.documentMap1 | Mapped | 1
+SnippetForm.Designer.cs | this.documentMap1.Dock | Mapped | 1
+SnippetForm.Designer.cs | this.documentMap1.ForeColor | Mapped | 1
+SnippetForm.Designer.cs | this.documentMap1.Location | Mapped | 1
+SnippetForm.Designer.cs | this.documentMap1.Name | Mapped | 1
+SnippetForm.Designer.cs | this.documentMap1.Size | Mapped | 1
+SnippetForm.Designer.cs | this.documentMap1.TabIndex | Mapped | 1
+SnippetForm.Designer.cs | this.documentMap1.Target | Mapped | 1
+SnippetForm.Designer.cs | this.documentMap1.Text | Mapped | 1
+SnippetForm.Designer.cs | this.exportToolStripMenuItem | Mapped | 1
+SnippetForm.Designer.cs | this.exportToolStripMenuItem.Click | Mapped | 1
+SnippetForm.Designer.cs | this.exportToolStripMenuItem.Name | Mapped | 1
+SnippetForm.Designer.cs | this.exportToolStripMenuItem.Size | Mapped | 1
+SnippetForm.Designer.cs | this.exportToolStripMenuItem.Text | Mapped | 1
+SnippetForm.Designer.cs | this.fctb | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.AutoCompleteBracketsList | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.AutoScrollMinSize | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.BackBrush | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.CharHeight | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.CharWidth | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.CurrentLineColor | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.Cursor | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.DisabledColor | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.Dock | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.IsReplaceMode | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.KeyDown | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.LeftBracket | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.Location | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.Name | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.Paddings | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.RightBracket | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.SelectionColor | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.Size | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.TabIndex | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.Text | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.TextChanged | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.ToolTipDelay | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.ToolTipNeeded | Mapped | 1
+SnippetForm.Designer.cs | this.fctb.Zoom | Mapped | 1
+SnippetForm.Designer.cs | this.findToolStripMenuItem | Mapped | 1
+SnippetForm.Designer.cs | this.findToolStripMenuItem.Click | Mapped | 1
+SnippetForm.Designer.cs | this.findToolStripMenuItem.Name | Mapped | 1
+SnippetForm.Designer.cs | this.findToolStripMenuItem.Size | Mapped | 1
+SnippetForm.Designer.cs | this.findToolStripMenuItem.Text | Mapped | 1
+SnippetForm.Designer.cs | this.hintToolStripMenuItem | Mapped | 1
+SnippetForm.Designer.cs | this.hintToolStripMenuItem.Click | Mapped | 1
+SnippetForm.Designer.cs | this.hintToolStripMenuItem.Name | Mapped | 1
+SnippetForm.Designer.cs | this.hintToolStripMenuItem.Size | Mapped | 1
+SnippetForm.Designer.cs | this.hintToolStripMenuItem.Text | Mapped | 1
+SnippetForm.Designer.cs | this.menuStrip1 | Mapped | 1
+SnippetForm.Designer.cs | this.menuStrip1.Dock | Mapped | 1
+SnippetForm.Designer.cs | this.menuStrip1.Items.AddRange | Mapped | 1
+SnippetForm.Designer.cs | this.menuStrip1.Location | Mapped | 1
+SnippetForm.Designer.cs | this.menuStrip1.Name | Mapped | 1
+SnippetForm.Designer.cs | this.menuStrip1.PerformLayout | Mapped | 1
+SnippetForm.Designer.cs | this.menuStrip1.ResumeLayout | Mapped | 1
+SnippetForm.Designer.cs | this.menuStrip1.Size | Mapped | 1
+SnippetForm.Designer.cs | this.menuStrip1.SuspendLayout | Mapped | 1
+SnippetForm.Designer.cs | this.menuStrip1.TabIndex | Mapped | 1
+SnippetForm.cs | System.Windows.Forms | Adjusted | 1
+Snippets.csproj | FastColoredTextBox | Mapped | 1
+Snippets.csproj | Hawkynt.NativeForms | Adjusted | 1
+Snippets.csproj | Hawkynt.NativeForms.Backends.Gtk | Adjusted | 1
+Snippets.csproj | Hawkynt.NativeForms.Backends.MacOS | Adjusted | 1
+Snippets.csproj | Hawkynt.NativeForms.Backends.Windows | Adjusted | 1
+Snippets.csproj | Hawkynt.NativeForms.FastColoredTextBox | Adjusted | 1
+Snippets.csproj | Hawkynt.NativeForms.WinForms | Adjusted | 1
+Snippets.csproj | PackageReference | Adjusted | 1
+Snippets.csproj | Project | Adjusted | 1
+Snippets.csproj | SnippetForm.Designer.cs | Adjusted | 1
+Snippets.csproj | TargetFramework | Adjusted | 1
+Snippets.csproj | UseWindowsForms | Adjusted | 1
+Snippets.csproj | api | System.Drawing.Brushes | 1
+Snippets.csproj | api | System.Drawing.Brushes.Blue | 1
+Snippets.csproj | api | System.Drawing.Color | 4
+Snippets.csproj | api | System.Drawing.Color.FromArgb(int, int, int, int) | 2
+Snippets.csproj | api | System.Drawing.Color.LightSteelBlue | 1
+Snippets.csproj | api | System.Drawing.Color.Maroon | 1
+Snippets.csproj | api | System.Drawing.FontStyle | 1
+Snippets.csproj | api | System.Drawing.FontStyle.Bold | 1
+Snippets.csproj | api | System.Drawing.Graphics | 1
+Snippets.csproj | api | System.Drawing.Graphics.DrawRectangle(Pen, Rectangle) | 1
+Snippets.csproj | api | System.Drawing.Pens | 1
+Snippets.csproj | api | System.Drawing.Pens.Red | 1
+Snippets.csproj | api | System.Drawing.Point | 4
+Snippets.csproj | api | System.Drawing.Point..ctor(int, int) | 3
+Snippets.csproj | api | System.Drawing.Rectangle | 1
+Snippets.csproj | api | System.Drawing.Size | 8
+Snippets.csproj | api | System.Drawing.Size..ctor(int, int) | 8
+Snippets.csproj | api | System.Drawing.SizeF | 1
+Snippets.csproj | api | System.Drawing.SizeF..ctor(float, float) | 1
+Snippets.csproj | api | System.Windows.Forms.Application | 2
+Snippets.csproj | api | System.Windows.Forms.Application.EnableVisualStyles() | 1
+Snippets.csproj | api | System.Windows.Forms.Application.Run(Form) | 1
+Snippets.csproj | api | System.Windows.Forms.AutoScaleMode | 1
+Snippets.csproj | api | System.Windows.Forms.AutoScaleMode.Font | 1
+Snippets.csproj | api | System.Windows.Forms.Clipboard | 1
+Snippets.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions (set) | 1
+Snippets.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions on System.Windows.Forms.Form | 1
+Snippets.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleDimensions | 1
+Snippets.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode (set) | 1
+Snippets.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode on System.Windows.Forms.Form | 1
+Snippets.csproj | api | System.Windows.Forms.ContainerControl.AutoScaleMode | 1
+Snippets.csproj | api | System.Windows.Forms.Control.ControlCollection.Add(Control) | 3
+Snippets.csproj | api | System.Windows.Forms.Control.Controls on System.Windows.Forms.Form | 3
+Snippets.csproj | api | System.Windows.Forms.Control.Controls then Add | 3
+Snippets.csproj | api | System.Windows.Forms.Control.Controls | 3
+Snippets.csproj | api | System.Windows.Forms.Control.Location (set) | 1
+Snippets.csproj | api | System.Windows.Forms.Control.Location on System.Windows.Forms.MenuStrip | 1
+Snippets.csproj | api | System.Windows.Forms.Control.Location | 1
+Snippets.csproj | api | System.Windows.Forms.Control.Name (set) | 2
+Snippets.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.Form | 1
+Snippets.csproj | api | System.Windows.Forms.Control.Name on System.Windows.Forms.MenuStrip | 1
+Snippets.csproj | api | System.Windows.Forms.Control.Name | 2
+Snippets.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.Form | 1
+Snippets.csproj | api | System.Windows.Forms.Control.PerformLayout() on System.Windows.Forms.MenuStrip | 1
+Snippets.csproj | api | System.Windows.Forms.Control.PerformLayout() | 2
+Snippets.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.Form | 1
+Snippets.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) on System.Windows.Forms.MenuStrip | 1
+Snippets.csproj | api | System.Windows.Forms.Control.ResumeLayout(bool) | 2
+Snippets.csproj | api | System.Windows.Forms.Control.Size (set) | 1
+Snippets.csproj | api | System.Windows.Forms.Control.Size on System.Windows.Forms.MenuStrip | 1
+Snippets.csproj | api | System.Windows.Forms.Control.Size | 1
+Snippets.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.Form | 1
+Snippets.csproj | api | System.Windows.Forms.Control.SuspendLayout() on System.Windows.Forms.MenuStrip | 1
+Snippets.csproj | api | System.Windows.Forms.Control.SuspendLayout() | 2
+Snippets.csproj | api | System.Windows.Forms.Control.TabIndex (set) | 1
+Snippets.csproj | api | System.Windows.Forms.Control.TabIndex on System.Windows.Forms.MenuStrip | 1
+Snippets.csproj | api | System.Windows.Forms.Control.TabIndex | 1
+Snippets.csproj | api | System.Windows.Forms.Control.Text (set) | 2
+Snippets.csproj | api | System.Windows.Forms.Control.Text on System.Windows.Forms.Form | 2
+Snippets.csproj | api | System.Windows.Forms.Control.Text | 2
+Snippets.csproj | api | System.Windows.Forms.Cursors | 1
+Snippets.csproj | api | System.Windows.Forms.Cursors.IBeam | 1
+Snippets.csproj | api | System.Windows.Forms.DockStyle | 2
+Snippets.csproj | api | System.Windows.Forms.DockStyle.Fill | 1
+Snippets.csproj | api | System.Windows.Forms.DockStyle.Right | 1
+Snippets.csproj | api | System.Windows.Forms.Form | 1
+Snippets.csproj | api | System.Windows.Forms.Form.ClientSize (set) | 1
+Snippets.csproj | api | System.Windows.Forms.Form.ClientSize | 1
+Snippets.csproj | api | System.Windows.Forms.Form.MainMenuStrip (set) | 1
+Snippets.csproj | api | System.Windows.Forms.Form.MainMenuStrip | 1
+Snippets.csproj | api | System.Windows.Forms.KeyEventArgs | 1
+Snippets.csproj | api | System.Windows.Forms.KeyEventArgs.KeyData | 1
+Snippets.csproj | api | System.Windows.Forms.KeyEventHandler | 1
+Snippets.csproj | api | System.Windows.Forms.Keys | 4
+Snippets.csproj | api | System.Windows.Forms.Keys.B | 1
+Snippets.csproj | api | System.Windows.Forms.Keys.Control | 2
+Snippets.csproj | api | System.Windows.Forms.Keys.H | 1
+Snippets.csproj | api | System.Windows.Forms.MenuStrip | 2
+Snippets.csproj | api | System.Windows.Forms.MenuStrip..ctor() | 1
+Snippets.csproj | api | System.Windows.Forms.Padding | 1
+Snippets.csproj | api | System.Windows.Forms.Padding..ctor(int) | 1
+Snippets.csproj | api | System.Windows.Forms.ToolStrip.Items on System.Windows.Forms.MenuStrip | 1
+Snippets.csproj | api | System.Windows.Forms.ToolStrip.Items then AddRange | 1
+Snippets.csproj | api | System.Windows.Forms.ToolStrip.Items | 1
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem | 1
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem.Click on System.Windows.Forms.ToolStripMenuItem | 3
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem.Click | 3
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem.Name (set) | 3
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem.Name on System.Windows.Forms.ToolStripMenuItem | 3
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem.Name | 3
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem.Size (set) | 3
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem.Size on System.Windows.Forms.ToolStripMenuItem | 3
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem.Size | 3
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem.Text (set) | 3
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem.Text on System.Windows.Forms.ToolStripMenuItem | 3
+Snippets.csproj | api | System.Windows.Forms.ToolStripItem.Text | 3
+Snippets.csproj | api | System.Windows.Forms.ToolStripItemCollection.AddRange(params ToolStripItem[]) | 1
+Snippets.csproj | api | System.Windows.Forms.ToolStripMenuItem | 6
+Snippets.csproj | api | System.Windows.Forms.ToolStripMenuItem..ctor() | 3
+Snippets.csproj | app.manifest | Adjusted | 1
+Snippets.csproj | build | Succeeded | 1
+Snippets.csproj | forms | 1 | 1

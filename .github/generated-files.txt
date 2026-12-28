@@ -35,3 +35,5 @@ tests/import-corpus/baselines/*.txt
 !tests/import-corpus/baselines/custom-controls.txt
 !tests/import-corpus/baselines/custom-composite.txt
 !tests/import-corpus/baselines/custom-inherit.txt
+!tests/import-corpus/baselines/custom-fctb.txt
+!tests/import-corpus/baselines/custom-fctb-vb.txt
