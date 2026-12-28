@@ -16,7 +16,7 @@ Each scenario is a fresh process. A run counts as one measurement once it has re
 | `main_to_paint_ms` | `Main` to the first paint: backend registration, construction, realization and painting. Reported, not budgeted. |
 | `main_to_loaded_ms` | `Main` to the form's `Load`, with the whole peer tree realized. Reported, not budgeted. |
 | `working_set_kb` | `Environment.WorkingSet` once the first paint has returned. |
-| `managed_heap_kb` | `GC.GetTotalMemory(false)` at the same moment. |
+| `managed_heap_kb` | `GC.GetTotalMemory(true)` right after, once a collection ran: what the form holds, not when the runtime last collected. |
 | `controls` | Controls in the form's tree, counting the children that composite controls create. Reported, not budgeted. |
 
 The first paint is observed, not assumed. A 2-pixel owner-drawn strip is docked to the form's top
@@ -82,7 +82,7 @@ artifact.
 | `--profile NAME` | The budget profile, `desktop` by default. |
 | `--budgets FILE` | The budget file, `NativeForms.Benchmarks/startup-budgets.json` by default. |
 | `--runs N` | Measured runs per scenario after the warm-up run. |
-| `--scenarios a,b` | A subset of `demo`, `fixture-100`, `fixture-1000` (also `demo-minimal`, `minimal`). |
+| `--scenarios a,b` | A subset of `demo`, `fixture-100`, `fixture-1000` (also `demo-minimal`, `minimal`, `reference`). |
 | `--cgroup auto\|off\|require` | How a profile's limits are applied (below). `require` fails when they cannot be. |
 | `--os NAME` | Check against another system's budgets. |
 | `--out FILE` | Write the results as JSON. |
@@ -109,6 +109,10 @@ Each profile has budgets per operating system and per `scenario/build` key (`dem
 `fixture-1000/jit`, …). A budget is the expected value, and the tolerance is the regression
 allowance: a measurement fails when it exceeds `budget × (1 + tolerance)`. Timing is noisier than
 memory on shared runners, so `startup_ms` gets a wider tolerance than the two memory metrics. A
+limit for `startup_ms` also follows the machine: before every run the harness times fixed managed work
+without the toolkit (the probe's `reference` scenario) and compares its median with the profile's
+`reference/<build>` budget. A runner that needs 40 % longer for that work gets a limit 40 % higher, at
+most twice as high; a faster one keeps the limit. A
 metric with a budget that a run did not report fails. A metric reported without a budget is
 printed and not checked.
 

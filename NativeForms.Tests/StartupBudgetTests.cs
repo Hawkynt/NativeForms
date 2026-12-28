@@ -66,6 +66,27 @@ public sealed class StartupBudgetTests {
     Assert.That(verdicts.Single(v => v.Failed).Metric, Is.EqualTo("working_set_kb"));
   }
 
+  [TestCase(100, 1)]
+  [TestCase(200, 1)]
+  [TestCase(260, 1.3)]
+  [TestCase(900, StartupBudgets.MaximumSlowness)]
+  public void Slowness_follows_the_reference_work_and_never_tightens(double referenceMs, double expected) {
+    var budgets = StartupBudgets.Parse("""{ "profiles": { "desktop": { "budgets": { "macos": { "reference/jit": { "startup_ms": 200 } } } } } }""");
+
+    Assert.That(StartupBudgets.Slowness(budgets.Profiles["desktop"], "macos", "jit", referenceMs), Is.EqualTo(expected).Within(1e-9));
+    Assert.That(StartupBudgets.Slowness(budgets.Profiles["desktop"], "macos", "aot", referenceMs), Is.EqualTo(1), "no reference budget");
+  }
+
+  [Test]
+  public void A_slow_machine_widens_the_timing_limit_but_not_the_memory_limits() {
+    // #705: demo/jit took 2259 ms against a limit of 1920 on a runner whose every timing was 30 to 45 % high.
+    var budgets = StartupBudgets.Parse(Budgets);
+    var verdicts = budgets.Check(budgets.Profiles["desktop"], "linux", "demo/aot", Measured(780, 50_001, 7000), slowness: 1.4);
+
+    Assert.That(verdicts.Single(v => v.Metric == "startup_ms").Limit, Is.EqualTo(840).Within(1e-9));
+    Assert.That(verdicts.Single(v => v.Failed).Metric, Is.EqualTo("working_set_kb"));
+  }
+
   [Test]
   public void Budgeted_metric_that_was_not_measured_fails() {
     var budgets = StartupBudgets.Parse(Budgets);
