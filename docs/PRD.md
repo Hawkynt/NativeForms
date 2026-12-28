@@ -4697,8 +4697,8 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
         `IWindowPeer.ShowWithoutActivation` (Win32 `SW_SHOWNOACTIVATE`, GTK `gtk_window_set_focus_on_map`, Cocoa
         `orderFront:`; `Show` by default) (`FormOwnedFormsTests`, `WinFormsFormOwnershipTests`).
   - [x] `OnPaintBackground(PaintEventArgs)` on `OwnerDrawnControl`: the base fills `BackColor` and the background
-        image; `Panel`, `Label`, `LinkLabel`, `CheckBox`, `RadioButton`, `GroupBox` and `ListView` paint theirs
-        through it. The importer keeps a converted override and, as WinForms paints the background first, has the
+        image; `Panel` (background and border before `OnPaint`, scroll bars after it), `Label`, `LinkLabel`,
+        `CheckBox`, `RadioButton`, `GroupBox` and `ListView` paint theirs through it. The importer keeps a converted override and, as WinForms paints the background first, has the
         class's `OnPaint` call it at the start where the toolkit base does not (or the override skips the base), or
         adds an `OnPaint` that does; a form's override stays guarded with the reason (`OnPaintBackgroundTests`,
         `WinFormsPaintBackgroundTests`).

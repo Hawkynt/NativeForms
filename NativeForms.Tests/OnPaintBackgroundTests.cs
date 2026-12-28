@@ -74,4 +74,45 @@ internal sealed class OnPaintBackgroundTests {
 
     Assert.That(g.Operations.First(o => o.StartsWith("fill ", StringComparison.Ordinal)), Is.EqualTo("fill #FF0000FF 0,0,40,20"));
   }
+
+  /// <summary>A panel that draws first and calls the base last, or never, as self-drawn Windows Forms controls do.</summary>
+  private sealed class Drawn(bool callsBase) : UserControl {
+    protected override void OnPaint(PaintEventArgs e) {
+      e.Graphics.FillRectangle(Color.Red, new Rectangle(1, 1, 4, 4));
+      if (callsBase)
+        base.OnPaint(e);
+    }
+  }
+
+  [TestCase(true)]
+  [TestCase(false)]
+  public void Given_A_user_control_that_paints_itself_Then_background_and_border_are_under_what_OnPaint_draws(bool callsBase) {
+    var control = new Drawn(callsBase) { Size = new(40, 20), BackColor = Color.Blue, BorderStyle = BorderStyle.FixedSingle };
+    var g = new RecordingGraphics();
+
+    control.DrawTo(g);
+
+    var operations = g.Operations.ToList();
+    Assert.Multiple(() => {
+      Assert.That(operations.Count(o => o == "fill #FF0000FF 0,0,40,20"), Is.EqualTo(1));
+      Assert.That(operations.FindIndex(o => o == "fill #FF0000FF 0,0,40,20"), Is.LessThan(operations.FindIndex(o => o == "fill #FFFF0000 1,1,4,4")));
+      Assert.That(operations.Count, Is.GreaterThanOrEqualTo(3), "the border is drawn too");
+    });
+  }
+
+  [TestCase(true)]
+  [TestCase(false)]
+  public void Given_A_scrolling_user_control_that_paints_itself_Then_its_scroll_bar_is_over_what_OnPaint_draws(bool callsBase) {
+    var control = new Drawn(callsBase) { Size = new(40, 40), AutoScroll = true, AutoScrollMinSize = new(10, 400) };
+    var form = new Form();
+    form.Controls.Add(control);
+    Application.Run(form, new HeadlessBackend());
+    var g = new RecordingGraphics();
+
+    control.DrawTo(g);
+
+    var operations = g.Operations.ToList();
+    var after = operations.Skip(operations.FindIndex(o => o == "fill #FFFF0000 1,1,4,4") + 1).ToList();
+    Assert.That(after, Has.Some.StartsWith("fill "), string.Join("\n", operations));
+  }
 }
