@@ -1254,7 +1254,9 @@ internal sealed class WinFormsDrawingConversionTests {
   public void Given_TheGdiPlusTable_Then_EverySourceExistsInTheReferencePackAndEveryTargetInThePackage() {
     var problems = new List<string>();
     foreach (var type in GdiPlusMapping.Default.Types) {
-      var source = WinFormsReference.Instance.Source(type.Source);
+      // A nested type (FontConverter.FontNameConverter) is listed by its C# name, as code names it.
+      var source = WinFormsReference.Instance.Source(type.Source)
+        ?? (type.Source.LastIndexOf('.') is var dot and > 0 ? WinFormsReference.Instance.Source(type.Source[..dot] + "+" + type.Source[(dot + 1)..]) : null);
       if (source is null) {
         problems.Add($"{type.Source}: not in the reference pack");
         continue;

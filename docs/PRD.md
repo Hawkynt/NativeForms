@@ -4532,8 +4532,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       collections (`InstalledFontCollection`, `PrivateFontCollection`), device-context state and cached device
       bitmaps (`GetContextInfo`, `CachedBitmap`), toolbox pictures (`ToolboxBitmapAttribute`; `ControlPaint`'s grab
       handles and frames are drawn), icons inside executables (`Icon.ExtractIcon`), digit
-      substitution, and `ControlPaint`'s HBITMAP masks with the Win32 handles. Members that could be drawn later keep
-      their "not yet" note and stay missing (`WinFormsMappingTests`).
+      substitution (`StringDigitSubstitute`), and `ControlPaint`'s HBITMAP masks with the Win32 handles. Whole types
+      too: the `TypeDescriptor` converters (`FontConverter` and its nested ones, `IconConverter`, `ImageConverter`,
+      `ImageFormatConverter`), `EnumerateMetafileProc` and `MetafileType`, the palette types (`ColorPalette`,
+      `PaletteFlags`, `PaletteType`, `DitherType`) and `StringUnit`, which no member takes. Members that could be
+      drawn later keep their "not yet" note and stay missing (`WinFormsMappingTests`).
 - [x] GDI+ painting converted by the importer (#470, `GdiPlusMapping`): a table of every GDI+ type and member
       (and `TextRenderer`, `ControlPaint`) by area, checked against the reference pack and the package; code-behind
       that draws is rewritten onto the package's shim types, `e.Graphics` wrapped once per handler (`using var`),
