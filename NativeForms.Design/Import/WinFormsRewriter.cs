@@ -441,6 +441,8 @@ internal sealed partial class WinFormsRewriter(SemanticModel model, MigrationRep
     var visited = (InvocationExpressionSyntax)base.VisitInvocationExpression(node)!;
     if (this.ImageListDraw(node, visited) is { } drawn)
       return drawn;
+    if (this.SurfaceCall(node, visited) is { } surfaced)
+      return surfaced;
     var method = DesignValue.LastIdentifier(node.Expression);
     if (method is "Invoke" or "BeginInvoke" && node.ArgumentList.Arguments is [var arg]
         && arg.Expression is ObjectCreationExpressionSyntax wrapper && (this.SourceType(wrapper.Type) == Forms + ".MethodInvoker" || this.ParameterlessCallback(node, wrapper))

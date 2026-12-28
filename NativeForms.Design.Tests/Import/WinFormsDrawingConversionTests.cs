@@ -854,6 +854,46 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_ALabelThatDrawsItsImageItself_Then_DrawImageGetsTheToolkitsSurfaceAndDraws() {
+    // Label.DrawImage is protected and not virtual in Windows Forms: a derived label calls it, none overrides it.
+    const string source = """
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public class FramedLabel : Label {
+        protected override void OnPaint(PaintEventArgs e) => DrawImage(e.Graphics, Image, ClientRectangle, ContentAlignment.TopLeft);
+        public void Frame(Graphics g, Rectangle r) {
+          this.DrawImage(g, Image, r, ContentAlignment.MiddleCenter);
+          base.DrawImage(g, Image, r, ContentAlignment.BottomRight);
+        }
+      }
+      public partial class Sketch : Form {
+        public Image Draw() {
+          var red = new Bitmap(4, 4);
+          using (var g = Graphics.FromImage(red)) g.Clear(Color.Red);
+          var canvas = new Bitmap(40, 40);
+          using (var g = Graphics.FromImage(canvas)) new FramedLabel { Image = red }.Frame(g, new Rectangle(0, 0, 40, 40));
+          return canvas;
+        }
+      }
+      """;
+    var result = Convert(source, designer: null);
+    var code = result.Files["Sketch.cs"];
+
+    Assert.That(code, Does.Contain("DrawImage(e.Graphics, Image").And.Contain("this.DrawImage(g.Surface, Image").And.Contain("base.DrawImage(g.Surface, Image").And.Not.Contain("WINFORMS_ORIGINAL"), code);
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    try {
+      var form = Run(result.Files);
+      var canvas = (LoopBitmap)form.GetType().GetMethod("Draw")!.Invoke(form, null)!;
+      // Centred in 40 x 40, then four pixels in from the bottom right corner, as CalcImageRenderBounds places them.
+      Assert.That(canvas.Images, Is.EqualTo(new[] { new Rectangle(18, 18, 4, 4), new Rectangle(32, 32, 4, 4) }));
+    } finally {
+      BackendRegistry.Clear();
+    }
+  }
+
+  [Test]
   public void Given_TheGdiPlusTable_Then_EveryShimEnumHasGdiPlusValues() {
     var package = typeof(Hawkynt.NativeForms.WinForms.Drawing.Bitmaps).Assembly;
     var compared = 0;
