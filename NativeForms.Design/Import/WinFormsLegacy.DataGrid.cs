@@ -107,7 +107,7 @@ internal static partial class WinFormsLegacy {
             AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression or (int)SyntaxKind.SubtractAssignmentExpression } subscription => subscription.Left != call,
             _ => true,
           } || !GridCalls.TryGetValue(name.Identifier.ValueText, out var target)
-          || name.FirstAncestorOrSelf<ClassDeclarationSyntax>() is not { BaseList.Types: [var first, ..] } || project.TypeKind(first.Type, _usesForms) != Kind.DataGrid)
+          || project.BaseKind(_class) != Kind.DataGrid)
         return null;
       this.Record(call, "DataGrid." + name.Identifier.ValueText, $"Calls {target}, DataGridView's counterpart.");
       return target;
@@ -294,6 +294,15 @@ internal static partial class WinFormsLegacy {
             when this.KindOf(left.Expression) == Kind.DataGrid:
           this.Record(statement, "DataGrid.CurrentCell", "Selects the row and makes the column current.");
           return [$"{left.Expression}.SelectedRowIndex = {row};", $"{left.Expression}.CurrentColumnIndex = {column};"];
+        // A column code creates binds by name through the compatibility package; the ones of InitializeComponent have their selectors.
+        case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "MappingName" or "NullText" or "Format" } setting, Right: var set }
+            when !_designer && IsColumn(this.KindOf(setting.Expression)): {
+          var name = setting.Name.Identifier.ValueText;
+          this.UsesCompat |= name == "MappingName";
+          this.Record(statement, "DataGridColumnStyle." + name, name == "MappingName" ? $"Served by {WinFormsMapping.CompatPackage}: the column reads and writes the field of this name." : "Set on the column's DefaultCellStyle.");
+          return [name == "MappingName" ? statement.WithoutTrivia().ToString()
+            : $"{setting.Expression}.DefaultCellStyle = {setting.Expression}.DefaultCellStyle with {{ {(name == "Format" ? "Format" : "NullValue")} = {set} }};"];
+        }
         // A column's change events are its grid's column events, for this column (#762).
         case AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.AddAssignmentExpression, Left: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "WidthChanged" or "ReadOnlyChanged" or "AlignmentChanged" or "HeaderTextChanged" } changed, Right: var handler }
             when this.KindOf(changed.Expression) is Kind.ColumnStyle or Kind.TextColumn or Kind.BoolColumn:

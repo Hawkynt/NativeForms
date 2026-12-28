@@ -53,7 +53,7 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - The .NET Framework tool bar's `Appearance`, `TextAlign` (each item's `TextImageRelation`) and `ButtonSize` (every button's size) on `ToolStrip`, with the `ToolBarAppearance`, `ToolBarTextAlign` and `ToolBarButtonStyle` enums.
 - `BindableComponent`, the base of an own component with `DataBindings` and a `BindingContext`, and `BaseCollection`, the base of a read-only collection over an `ArrayList`.
 - `SystemIcons.GetStockIcon`: the platform's own icon where `SystemIcons` has one for the stock icon, the application icon otherwise, at 16 pixels with `SmallIcon` or the size asked for.
-- The .NET Framework `DataGrid`'s members on its successor, `DataGridView`: `DataGridCell`, `GridLineStyle` with `DataGridLineStyle`, `HitTest(Point)`, `GetCellBounds(DataGridCell)`, `GetCurrentCellBounds`, `BeginEdit`/`EndEdit` with a column, `IsSelected`, `UnSelect` and `IsExpanded`.
+- The .NET Framework `DataGrid`'s members on its successor, `DataGridView`: `DataGridCell`, `GridLineStyle` with `DataGridLineStyle`, `HitTest(Point)`, `GetCellBounds(DataGridCell)`, `GetCurrentCellBounds`, `BeginEdit`/`EndEdit` with a column, `IsSelected`, `UnSelect`, `IsExpanded` and a column's `MappingName`, which binds it to the field of a `DataTable`.
 - No reflection: trim- and NativeAOT-safe.
 
 ## 🚀 Quick start

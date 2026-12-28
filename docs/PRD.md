@@ -5107,6 +5107,17 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       with `this.` and without it, also through a base class of the project; a class deriving from `StatusBar`
       shows its `Text` until `ShowPanels` is set. Verified by converted classes that compile and run
       (`WinFormsLegacyTests.Initializers`).
+- [x] Removed controls in event code, `DataGrid` subclasses and target-typed `new()` (#1124). Verified by converted classes that
+      compile and run (`WinFormsLegacyTests.StatusBar`, `.DataGridClasses`, `.Initializers`)
+  - [x] `bar.PanelClick += h` and `-= h` in plain code subscribe `ItemClicked`, also a lambda or an anonymous method;
+        `e.StatusBarPanel` is `e.ClickedItem`, `e.Button` and `e.Clicks` the left button and one click, the position is reported,
+  - [x] a class deriving from `DataGrid`, itself or through a class of the project, has the members it inherits converted with and
+        without `this.`, and `OnRowHeaderClick` and `OnScroll` override their successors; a grid of such a class on a form is set
+        up as a `DataGrid` is. A new table style a method adds to the grid is folded into it, and the columns read their
+        `MappingName` through the compatibility package. Caption, navigation, sorting per grid, scroll bars and cell editing hooks
+        stay under `#if WINFORMS_ORIGINAL` with the reason in the report,
+  - [x] `new()` takes the type of the variable, field, property, parameter, collection or result it is for; where no declaration of the
+        project tells it, the report asks for the type.
 - [x] Owner-drawn status panels (#762): `ToolStripStatusLabel.OwnerDraw` and `StatusStrip.DrawItem`
       (`StatusStripDrawItemEventArgs`: the panel and the bounds inside its border, clipped, allocation-free). The
       removed `StatusBarPanel.Style`, `StatusBar.DrawItem`, `OnDrawItem` and `StatusBarDrawItemEventArgs` convert

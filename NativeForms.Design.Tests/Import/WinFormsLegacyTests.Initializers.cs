@@ -201,4 +201,93 @@ partial class WinFormsLegacyTests {
     message.GetType().GetMethod("Toggle")!.Invoke(message, null);
     Assert.That(message.Items[0].Available, Is.False);
   }
+
+  /// <summary>#1124: the type a new() creates comes from where it stands.</summary>
+  [Test]
+  public void Given_ATargetTypedNewOfARemovedControl_Then_ItConvertsWhereverItStands() {
+    var result = ConvertCode("""
+      using System;
+      using System.Collections.Generic;
+      using System.Linq;
+      using System.Windows.Forms;
+      namespace Store;
+      public class Entry : MenuItem { public string Key { get; set; } = ""; }
+      public class Holder {
+        public MenuItem Item { get; set; }
+        public List<MenuItem> Items { get; } = new();
+        public Holder(MenuItem item = null) { Item = item; }
+      }
+      public class Shop : Form {
+        private MenuItem _item;
+        private readonly List<MenuItem> _items = new() { new() { MergeOrder = 1 } };
+        private readonly MenuItem[] _array = { new() { MergeOrder = 2 }, new() };
+        private readonly List<MenuItem> _list = [new() { MergeOrder = 3 }];
+        private readonly Dictionary<string, MenuItem> _map = new() { ["x"] = new() { MergeOrder = 4 } };
+        private readonly Dictionary<string, MenuItem> _pairs = new() { { "y", new() { MergeOrder = 5 } } };
+        private readonly StatusBar _bar = new() { ShowPanels = true };
+        public ContextMenu Popup => this.ContextMenu;
+        public StatusBar Bar => _bar;
+        public Entry Entry;
+        public List<int> Orders = new();
+        public Shop() {
+          Note(_items[0]); Note(_array[0]); Note(_list[0]); Note(_map["x"]); Note(_pairs["y"]);
+          _item = new() { MergeOrder = 6 }; Note(_item);
+          this._item = new() { MergeOrder = 7, MenuItems = { new MenuItem("x") } }; Note(_item);
+          _items.Add(new() { MergeOrder = 8 }); Note(_items[1]);
+          _items[0] = new() { MergeOrder = 9 }; Note(_items[0]);
+          _array[1] = new() { MergeOrder = 10 }; Note(_array[1]);
+          MenuItem local;
+          local = new() { MergeOrder = 11 };
+          Note(local);
+          Note(new() { MergeOrder = 12 });
+          Note(item: new() { MergeOrder = 13 });
+          Many(1, new() { MergeOrder = 14 }, new() { MergeOrder = 15 });
+          var holder = new Holder(new() { MergeOrder = 16 }) { Items = { new() { MergeOrder = 17 } } };
+          Note(holder.Item); Note(holder.Items[0]);
+          holder.Item = new() { MergeOrder = 18 }; Note(holder.Item);
+          Note(Orders.Count > 0 ? new() { MergeOrder = 19 } : local);
+          var made = new[] { new MenuItem("a"), new() { MergeOrder = 20 } };
+          Note(made[1]);
+          Entry = new() { Key = "k", MergeOrder = 21 }; Note(Entry);
+          Note((MenuItem)new() { MergeOrder = 22 });
+          void Inner(MenuItem item) => Note(item);
+          Inner(new() { MergeOrder = 23 });
+          Note(Get()); Note(Got); Note(Each().First());
+          this.ContextMenu = new() { MenuItems = { new MenuItem("&Copy") } };
+          _bar.Panels.Insert(0, new() { Text = "p", AutoSize = StatusBarPanelAutoSize.Spring });
+        }
+        private MenuItem Get() { return new() { MergeOrder = 24 }; }
+        private MenuItem Got { get { return new() { MergeOrder = 25 }; } }
+        private IEnumerable<MenuItem> Each() { yield return new() { MergeOrder = 26 }; }
+        private void Note(MenuItem item) => Orders.Add(item.MergeOrder);
+        private void Many(int n, params MenuItem[] items) { foreach (MenuItem i in items) Note(i); }
+      }
+      """);
+    Assert.That(result.Report.Items, Has.None.Matches<MigrationItem>(i => i.Outcome == MigrationOutcome.NeedsAttention));
+
+    var shop = Run(result.Files);
+    T Get<T>(string name) => (T)shop.GetType().GetProperty(name)!.GetValue(shop)!;
+    Assert.Multiple(() => {
+      Assert.That(shop.GetType().GetField("Orders")!.GetValue(shop), Is.EqualTo(Enumerable.Range(1, 26)));
+      Assert.That(Get<ContextMenuStrip>("Popup").Items[0].Text, Is.EqualTo("&Copy"));
+      Assert.That(Get<StatusStrip>("Bar").Items[0], Is.TypeOf<ToolStripStatusLabel>().With.Property("Spring").True);
+    });
+  }
+
+  /// <summary>#1124: a new() whose type the project's declarations do not tell is reported, not guessed.</summary>
+  [Test]
+  public void Given_ATargetTypedNewWhoseTypeIsNotDeclaredInTheProject_Then_ItIsReported() {
+    var result = ConvertCode("""
+      using System;
+      using System.Windows.Forms;
+      namespace Store;
+      public class Shop : Form {
+        public Func<MenuItem> Make = () => new() { Text = "&Open", MergeOrder = 3 };
+        public Func<Button> Press = () => new() { Text = "Press", Enabled = false };
+      }
+      """);
+    var entry = result.Report.Items.Single(i => i.Item == "new()");
+    Assert.That((entry.Outcome, entry.Line), Is.EqualTo((MigrationOutcome.NeedsAttention, 5)));
+    Assert.That(entry.Detail, Does.Contain("Write the type out"));
+  }
 }

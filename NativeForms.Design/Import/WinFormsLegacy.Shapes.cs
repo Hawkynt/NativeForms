@@ -26,7 +26,7 @@ internal static partial class WinFormsLegacy {
 
     /// <summary>Whether a file uses a class that derives from a removed control, or is part of one or of a class that holds one, though it may not name the control.</summary>
     public bool Derives(SyntaxTree tree) {
-      _derived ??= this.Classes.Values.Where(c => IsStrip(this.BaseKind(c))).Select(c => Simple(c.Name)).ToHashSet(StringComparer.Ordinal);
+      _derived ??= this.Classes.Values.Where(c => IsInheritable(this.BaseKind(c))).Select(c => Simple(c.Name)).ToHashSet(StringComparer.Ordinal);
       return _derived.Count > 0 && (tree.GetRoot().DescendantTokens().Any(t => t.IsKind(SyntaxKind.IdentifierToken) && _derived.Contains(t.ValueText))
         || this.Classes.Values.Any(c => c.Parts.Any(p => p.Tree == tree) && c.DeclaredTypes.Values.Any(d => _derived.Contains(Simple(d.Type.ToString())))));
     }
@@ -35,7 +35,7 @@ internal static partial class WinFormsLegacy {
 
     /// <summary>The removed control a type is, or the removed menu, tool bar or status bar it derives from.</summary>
     public Kind KindOrStrip(TypeSyntax? type, bool usesForms)
-      => type is null ? Kind.None : this.TypeKind(type, usesForms) is not Kind.None and var kind ? kind : this.BaseKind(this.ClassNamed(type)) is var held && IsStrip(held) ? held : Kind.None;
+      => type is null ? Kind.None : this.TypeKind(type, usesForms) is not Kind.None and var kind ? kind : this.BaseKind(this.ClassNamed(type)) is var held && IsInheritable(held) ? held : Kind.None;
 
     /// <summary>The project's only class of a type's simple name, or <see langword="null"/>.</summary>
     public ClassModel? ClassNamed(TypeSyntax type) {
@@ -57,9 +57,9 @@ internal static partial class WinFormsLegacy {
 
   /// <summary>
   /// Writes out what the conversion of a file needs spelled: <c>this.</c> before the members a class inherits from a
-  /// removed control (<c>ShowPanels = true;</c>), and the type a <c>new()</c> creates one of. Lines stay where they are.
+  /// removed control (<c>ShowPanels = true;</c>), and the type where a <c>new()</c> creates one. Lines stay where they are.
   /// </summary>
-  private sealed class Speller(Project project, SyntaxTree tree) : CSharpSyntaxRewriter {
+  private sealed partial class Speller(Project project, SyntaxTree tree, MigrationReport report) : CSharpSyntaxRewriter {
     private readonly bool _usesForms = UsesForms(tree.GetCompilationUnitRoot());
 
     private ClassModel? _class;
@@ -76,23 +76,20 @@ internal static partial class WinFormsLegacy {
 
     public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node) {
       var name = node.Identifier.ValueText;
-      if (!IsStrip(_kind) || !IsInherited(_kind, name) || project.Declares(_class, name) || !IsMemberUse(node, name) || Hides(node, name))
+      if (!IsInheritable(_kind) || !IsInherited(_kind, name) || project.Declares(_class, name) || !IsMemberUse(node, name) || Hides(node, name))
         return node;
       return MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, ThisExpression(), node.WithoutTrivia()).WithTriviaFrom(node);
     }
 
     public override SyntaxNode? VisitImplicitObjectCreationExpression(ImplicitObjectCreationExpressionSyntax node) {
       var visited = (ImplicitObjectCreationExpressionSyntax)base.VisitImplicitObjectCreationExpression(node)!;
-      var type = node.Parent switch {
-        EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax { Parent: VariableDeclarationSyntax declaration } } => declaration.Type,
-        EqualsValueClauseSyntax { Parent: PropertyDeclarationSyntax property } => property.Type,
-        ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax property } => property.Type,
-        ArrowExpressionClauseSyntax { Parent: MethodDeclarationSyntax method } => method.ReturnType,
-        _ => null,
-      };
-      if (type is NullableTypeSyntax nullable)
-        type = nullable.ElementType;
-      if (type is null || !IsStrip(project.TypeKind(type, _usesForms)))
+      if (this.Target(node) is not { } target) {
+        if (LooksRemoved(node.Initializer))
+          report.Add(new(tree.FilePath, node.GetLocation().GetLineSpan().StartLinePosition.Line + 1, "new()", MigrationOutcome.NeedsAttention,
+            "The members set here are a removed control's, but no declaration in the project tells the type new() creates. Write the type out and import again.") { Original = node.ToString() });
+        return visited;
+      }
+      if (this.Spelled(target) is not { } type)
         return visited;
       return ObjectCreationExpression(type.WithoutTrivia().WithTrailingTrivia(visited.NewKeyword.TrailingTrivia), visited.ArgumentList, visited.Initializer)
         .WithNewKeyword(visited.NewKeyword.WithTrailingTrivia(Space)).WithTrailingTrivia(visited.GetTrailingTrivia());
@@ -100,7 +97,7 @@ internal static partial class WinFormsLegacy {
 
     /// <summary>Whether a removed control has a member of a name that becomes something else.</summary>
     private static bool IsInherited(Kind kind, string name)
-      => name is "MenuItems" && kind is Kind.MainMenu or Kind.ContextMenu or Kind.MenuItem
+      => name is "MenuItems" && kind is Kind.MainMenu or Kind.ContextMenu or Kind.MenuItem || kind == Kind.DataGrid && GridLosses.ContainsKey(name)
         || (Mapping.FindProperty(Source(kind), name) ?? Mapping.FindEvent(Source(kind), name) ?? Mapping.FindMethod(Source(kind), name)) is { Kind: not WinFormsMemberKind.Same };
 
     /// <summary>Whether a name reads, sets or calls a member of the object, rather than naming a type, an argument or another object's member.</summary>
@@ -173,6 +170,19 @@ internal static partial class WinFormsLegacy {
 
     private IEnumerable<ExpressionSyntax> InitializeMember(InitializerExpressionSyntax initializer, AssignmentExpressionSyntax assignment, string name, Kind kind) {
       var source = Source(kind);
+      if (IsColumn(kind)) {
+        // The grid's own column rules take the rest.
+        if (name == "MappingName") {
+          this.UsesCompat = true;
+          this.Record(assignment, $"{source}.{name}", $"Served by {WinFormsMapping.CompatPackage}: the column reads and writes the field of this name.");
+        }
+        return [(ExpressionSyntax)this.Visit(assignment)!];
+      }
+      if (kind == Kind.DataGrid && (GridLosses.GetValueOrDefault(name)
+          ?? (Mapping.FindProperty(source, name)?.Translation?.Set?.Split(" = ", 2) is [_, var right] && right.Contains("{target}", StringComparison.Ordinal) ? "The value goes into a cell style the new grid has; set it in a statement after the grid is created." : null)) is { } lost) {
+        this.Record(assignment, $"{source}.{name}", "Left out: " + lost, MigrationOutcome.NeedsAttention);
+        return [];
+      }
       if (assignment.Right is InitializerExpressionSyntax { RawKind: (int)SyntaxKind.CollectionInitializerExpression } items && ElementKind(name, kind) is not Kind.None and var element)
         return [assignment.WithLeft(IdentifierName(kind == Kind.MenuItem ? "DropDownItems" : "Items").WithTriviaFrom(assignment.Left))
           .WithRight(items.WithExpressions(SeparatedList(items.Expressions.Select(e => this.InitializeItem(e, element)), items.Expressions.GetSeparators())))];
@@ -180,7 +190,7 @@ internal static partial class WinFormsLegacy {
       var map = Mapping.FindProperty(source, name);
       // Nothing to set on the successor; Restructure is a rule for InitializeComponent, which sees more than this object.
       if (map is { Kind: WinFormsMemberKind.Drop } or { Kind: WinFormsMemberKind.Translate, Translation: { Set: null, Structure: not null } } && (kind, name) != (Kind.ToolBar, "ImageList")) {
-        this.Record(assignment, $"{source}.{name}", "Left out: " + map.Note);
+        this.Record(assignment, $"{source}.{name}", "Left out: " + (map.Note ?? map.Translation?.Structure));
         return [];
       }
 
@@ -209,7 +219,7 @@ internal static partial class WinFormsLegacy {
       => initializer.Expressions.OfType<AssignmentExpressionSyntax>().FirstOrDefault(a => a.Left is IdentifierNameSyntax { Identifier.ValueText: "Pushed" })?.Right is { } pushed ? $"({pushed})" : null;
 
     /// <summary>What a removed control's collection holds, or <see cref="Kind.None"/>.</summary>
-    private static Kind ElementKind(string collection, Kind owner) => (collection, owner) switch {
+    public static Kind ElementKind(string collection, Kind owner) => (collection, owner) switch {
       ("MenuItems", Kind.MainMenu or Kind.ContextMenu or Kind.MenuItem) => Kind.MenuItem,
       ("Buttons", Kind.ToolBar) => Kind.ToolBarButton,
       ("Panels", Kind.StatusBar) => Kind.StatusBarPanel,
@@ -234,7 +244,7 @@ internal static partial class WinFormsLegacy {
     /// <summary>The initializer of a creation, when it sets members of a removed control or of a class deriving from one.</summary>
     public override SyntaxNode? VisitInitializerExpression(InitializerExpressionSyntax node)
       => node.IsKind(SyntaxKind.ObjectInitializerExpression) && node.Parent is ObjectCreationExpressionSyntax creation
-          && project.KindOrStrip(creation.Type, _usesForms) is var kind && IsStrip(kind)
+          && project.KindOrStrip(creation.Type, _usesForms) is var kind && (IsInheritable(kind) || IsColumn(kind))
         ? this.InitializeMembers(node, kind, project.ClassNamed(creation.Type))
         : base.VisitInitializerExpression(node);
 

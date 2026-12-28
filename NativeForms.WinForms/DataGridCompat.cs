@@ -1,4 +1,6 @@
+using System.Data;
 using System.Drawing;
+using System.Runtime.CompilerServices;
 
 namespace Hawkynt.NativeForms.WinForms;
 
@@ -130,4 +132,45 @@ public static class DataGridCompat {
     /// </summary>
     public bool IsExpanded(int rowNumber) => false;
   }
+
+  /// <summary>The field each column of a <c>MappingName</c> reads.</summary>
+  private static readonly ConditionalWeakTable<DataGridViewColumn, string> _mappings = new();
+
+  extension(DataGridViewColumn column) {
+    /// <summary>
+    /// The field of each row the column shows and edits, as WinForms' <c>DataGridColumnStyle.MappingName</c> (#1124): of a
+    /// <see cref="DataRow"/> or <see cref="DataRowView"/> by its name, of any other item its <c>[Bindable]</c> member
+    /// (<see cref="DataGridViewColumn.DataPropertyName"/>). A field without a value shows <c>(null)</c>, or what the
+    /// column's <see cref="DataGridViewCellStyle.NullValue"/> says.
+    /// </summary>
+    public string MappingName {
+      get => _mappings.TryGetValue(column, out var name) ? name : string.Empty;
+      set {
+        ArgumentNullException.ThrowIfNull(column);
+        value ??= string.Empty;
+        _mappings.AddOrUpdate(column, value);
+        column.DataPropertyName = value;
+        if (value.Length == 0)
+          return;
+
+        var (read, write) = (column.ValueSelector, column.TextSetter);
+        column.ValueSelector = item => RowOf(item, value) is { } row ? row[value] : read(item);
+        column.TextSetter = (item, text) => {
+          if (RowOf(item, value) is { } row)
+            row[value] = text.Length == 0 || text == column.DefaultCellStyle.NullValue as string ? DBNull.Value : text;
+          else
+            write?.Invoke(item, text);
+        };
+        if (column.Kind == DataGridViewColumnKind.Check) {
+          column.CheckedSelector = item => column.ValueSelector(item) is true;
+          column.CheckedSetter = (item, value) => column.TextSetter?.Invoke(item, value ? bool.TrueString : bool.FalseString);
+        } else if (column.DefaultCellStyle.IsNullValueDefault)
+          column.DefaultCellStyle = column.DefaultCellStyle with { NullValue = "(null)" };
+      }
+    }
+  }
+
+  /// <summary>The data row an item is or shows, when its table has the field.</summary>
+  private static DataRow? RowOf(object? item, string field)
+    => (item is DataRowView view ? view.Row : item as DataRow) is { } row && row.Table.Columns.Contains(field) ? row : null;
 }

@@ -1595,7 +1595,7 @@ public sealed partial class WinFormsMapping {
         Rename("Panels", "Items", "The panels are the strip's status labels."),
       ],
       Events = [
-        Restructure("PanelClick", "Each panel's Click calls the handler with the panel as e.ClickedItem; the button, the click count and the position are not passed."),
+        Translate("PanelClick", new() { Event = "ItemClicked" }, "In InitializeComponent each panel's Click calls the handler. It gets the panel as e.ClickedItem. The strip raises it for one click of the left button, which is what e.Button and e.Clicks read as; the position is not passed."),
         RenameHandler("DrawItem", "DrawItem", "StatusStripDrawItemEventArgs", "e.Panel is the label to draw."),
       ],
       Methods = [
