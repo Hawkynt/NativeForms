@@ -1465,7 +1465,7 @@ three.
 | Printers | `EnumPrintersW`, `GetDefaultPrinterW` | `gtk_enumerate_printers` | `NSPrinter printerNames` |
 | Job | `CreateDCW`, `StartDocW`/`StartPage`/`EndPage`/`EndDoc` through `Win32Graphics`; `ResetDCW` for a page with its own layout; `AbortDoc` when cancelled | `GtkPrintOperation` over the collected pages through `GtkGraphics`, run when the document ends | the pages drawn into a PDF through `CocoaGraphics`, printed with PDFKit's `NSPrintOperation` |
 | Print to file | the spooler's `FILE:` port or `PrintFileName` | PDF export to `PrintFileName` | the PDF copied to `PrintFileName` |
-| Print dialog | `PrintDlgExW` (`UseEXDialog`) or `PrintDlgW` | `GtkPrintUnixDialog` | `NSPrintPanel` |
+| Print dialog | `PrintDlgExW` (`UseEXDialog`) or `PrintDlgW`; like page setup on an STA thread of its own when the UI thread is MTA | `GtkPrintUnixDialog` | `NSPrintPanel` |
 | Page ranges, selection, current page | `PD_*` flags; the classic dialog has no current page | the dialog's ranges, selection and current page | page range and selection; no current page |
 | Copies, collate | `DEVMODEW` | `GtkPrintSettings` | print info |
 | `Duplex` | `DEVMODEW` | `GtkPrintSettings` (long edge is GTK's horizontal) | the printer's own setting |

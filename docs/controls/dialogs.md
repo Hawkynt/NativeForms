@@ -106,7 +106,7 @@ Any [`Form`](form.md) runs modally via `ShowDialog(IWin32Window? owner = null)`:
 
 - Common dialogs are not controls: nothing realizes, there is no peer to keep — construct, set options, `ShowDialog()`, read the properties back after `OK`.
 - `ShowDialog(owner)` takes any `IWin32Window`, as `Form.ShowDialog` and `MessageBox.Show(owner, …)` do: a control stands for its top-level form, another window for the open form with its `Handle`. Every common dialog opens over the owner's window, which takes no input meanwhile: owned by it on Win32, transient for it on GTK, a sheet on it on macOS. The macOS colour and font panels have no answer a sheet could end with and float above the owner as child windows instead ([docs/backends.md](../backends.md#dialog-owners)).
-- The print dialog needs an STA thread on Windows, as in Windows Forms: `[STAThread] static void Main`. On an MTA thread, which a program with top-level statements has, `PrintDlgW` and `PrintDlgExW` crash the process.
+- `PrintDialog` and `PageSetupDialog` need no `[STAThread]` on Windows, unlike Windows Forms' (#1026): on an MTA thread, which a program with top-level statements has, the dialog runs on an STA thread of its own while the UI thread goes on handling messages.
 - Per [docs/PRD.md](../PRD.md) §7.8: `MessageBox`, `ColorDialog`, `FontDialog`, the folder browser and the option sets are done; the file dialogs pend `FilterIndex` write-back (the extension rule therefore follows the entry the dialog opened on).
 
 ## Differences from System.Windows.Forms
