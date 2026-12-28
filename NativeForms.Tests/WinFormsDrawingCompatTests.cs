@@ -338,4 +338,18 @@ internal sealed class WinFormsDrawingCompatTests {
     public int Height => height;
     public void Dispose() { }
   }
+
+  [Test]
+  public void Right_to_left_text_starts_at_the_right_edge() {
+    var surface = new RecordingGraphics();
+    using var g = new G.Graphics(surface);
+    var format = new G.StringFormat(G.StringFormatFlags.DirectionRightToLeft);
+
+    g.DrawString("12", DefaultTheme.Instance.DefaultFont, G.Brushes.Black, new RectangleF(10, 0, 100, 20), format);
+    g.DrawString("12", DefaultTheme.Instance.DefaultFont, G.Brushes.Black, 50, 0, format);
+
+    var draws = surface.Operations.Where(static o => o.StartsWith("text", StringComparison.Ordinal)).ToArray();
+    Assert.That(draws[0], Does.Contain("TopRight @10,0"));
+    Assert.That(draws[1], Does.Contain("TopRight @36,0"), "the text ends at the point");
+  }
 }

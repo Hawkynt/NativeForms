@@ -916,7 +916,7 @@ public sealed partial class Graphics : IDisposable {
         world.Width = short.MaxValue;
       if (layoutRectangle.Height <= 0)
         world.Height = short.MaxValue;
-      this.DrawBlock(text, font, brush.Solid, world, (int)(format?.Alignment ?? StringAlignment.Near), (int)(format?.LineAlignment ?? StringAlignment.Near),
+      this.DrawBlock(text, font, brush.Solid, world, Horizontal(format), (int)(format?.LineAlignment ?? StringAlignment.Near),
         wraps, Trimming(format?.Trimming ?? StringTrimming.None), _transform.ToMatrix());
       return;
     }
@@ -928,7 +928,7 @@ public sealed partial class Graphics : IDisposable {
     if (layoutRectangle.Height <= 0)
       device.Height = short.MaxValue;
     var wrap = format is null || (format.FormatFlags & StringFormatFlags.NoWrap) == 0;
-    this.DrawBlock(text, scaled, brush.Solid, device, (int)(format?.Alignment ?? StringAlignment.Near), (int)(format?.LineAlignment ?? StringAlignment.Near),
+    this.DrawBlock(text, scaled, brush.Solid, device, Horizontal(format), (int)(format?.LineAlignment ?? StringAlignment.Near),
       wrap, Trimming(format?.Trimming ?? StringTrimming.None));
   }
 
@@ -939,7 +939,7 @@ public sealed partial class Graphics : IDisposable {
       return;
 
     var text = Prefix(s, format?.HotkeyPrefix ?? HotkeyPrefix.None);
-    var h = (int)(format?.Alignment ?? StringAlignment.Near);
+    var h = Horizontal(format);
     var v = (int)(format?.LineAlignment ?? StringAlignment.Near);
     if (!_transform.IsAxisAligned) {
       var unscaled = this.Measure(text, font, int.MaxValue);
@@ -1156,6 +1156,12 @@ public sealed partial class Graphics : IDisposable {
   }
 
   internal static ContentAlignment Alignment(int h, int v) => (ContentAlignment)((3 * Math.Clamp(v, 0, 2)) + Math.Clamp(h, 0, 2));
+
+  /// <summary>0 left, 1 centre, 2 right: <see cref="StringFormatFlags.DirectionRightToLeft"/> starts the text at the right, so near and far swap.</summary>
+  private static int Horizontal(StringFormat? format) {
+    var alignment = (int)(format?.Alignment ?? StringAlignment.Near);
+    return format is not null && (format.FormatFlags & StringFormatFlags.DirectionRightToLeft) != 0 ? 2 - alignment : alignment;
+  }
 
   private static TextTrimming Trimming(StringTrimming trimming) => trimming is StringTrimming.EllipsisCharacter or StringTrimming.EllipsisWord or StringTrimming.EllipsisPath
     ? TextTrimming.Ellipsis : TextTrimming.None;
