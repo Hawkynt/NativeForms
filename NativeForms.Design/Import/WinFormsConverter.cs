@@ -125,6 +125,9 @@ public static class WinFormsConverter {
 
     var legacyCompat = WinFormsLegacy.Apply(files, report, cancellationToken);
     var references = SourceReferences(referenceDirectory ?? LocateReferencePack(), report).ToList();
+    var lateBound = files.Values.Any(ComparesLateBound);
+    if (lateBound)
+      references.Add(ImportDiagnostics.Compat);
     var trees = files.Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key, cancellationToken: cancellationToken)).ToArray();
     var assumed = CSharpSyntaxTree.ParseText("global using System; global using System.Drawing; global using System.Windows.Forms;"
       + (implicitUsings ? ImportDiagnostics.SdkImplicitUsings.Replace("global using global::System;", "", StringComparison.Ordinal) : ""));
@@ -135,7 +138,7 @@ public static class WinFormsConverter {
     var original = CSharpCompilation.Create("BeforeImport", [.. trees, assumed, .. (accessors ?? []).Select(Declaration)], references, new(OutputKind.DynamicallyLinkedLibrary));
     var clashes = new HashSet<string>(StringComparer.Ordinal);
     var formSet = new HashSet<string>(forms, ProjectImporter.Paths);
-    var usesCompat = false;
+    var usesCompat = lateBound;
     var described = WinFormsRewriter.DescribedTypes(original, trees, report);
     var lists = WinFormsRewriter.ListBindings(original, trees, report);
     var planned = WinFormsRewriter.Plan(original, trees, formSet);
@@ -185,6 +188,9 @@ public static class WinFormsConverter {
       return CSharpSyntaxTree.ParseText($"namespace {name[..dot]} {{ internal static partial class {name[(dot + 1)..]} {{ }} }}");
     }
   }
+
+  /// <summary>Whether code converted from Visual Basic compares an <c>Object</c> through the compatibility package.</summary>
+  internal static bool ComparesLateBound(string text) => text.Contains("using " + VisualBasic.VbSemanticRepair.LateBoundNamespace + ";", StringComparison.Ordinal);
 
   private static bool UsesDrawingShim(string text) {
     const string prefix = "global::" + GdiPlusMapping.ShimNamespace + ".";

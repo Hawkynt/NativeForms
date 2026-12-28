@@ -14,6 +14,7 @@ namespace Hawkynt.NativeForms.Design.VisualBasic;
 /// </summary>
 internal static class VbSemanticRepair {
   private const string CompilerServices = "Microsoft.VisualBasic.CompilerServices";
+  internal const string LateBoundNamespace = "Hawkynt.NativeForms.WinForms.VisualBasic";
   private const int Rounds = 12;
 
   private static readonly CSharpParseOptions Parse = new(LanguageVersion.Latest);
@@ -21,7 +22,7 @@ internal static class VbSemanticRepair {
   internal static Dictionary<string, string> Repair(IReadOnlyDictionary<string, string> files, (IReadOnlyList<MetadataReference> Metadata, IReadOnlyList<string> Sources) references,
       MigrationReport report, string root, CancellationToken token) {
     var current = new Dictionary<string, string>(files, ProjectImporter.Paths);
-    var metadata = WinFormsConverter.DesktopReferences().Concat(references.Metadata).ToList();
+    var metadata = WinFormsConverter.DesktopReferences().Append(ImportDiagnostics.Compat).Concat(references.Metadata).ToList();
     if (references.Sources.Count > 0)
       metadata.Add(CSharpCompilation.Create("ReferencedProjects", references.Sources.Select(s => CSharpSyntaxTree.ParseText(s, Parse, cancellationToken: token)),
         metadata, new(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true)).ToMetadataReference());
@@ -41,6 +42,7 @@ internal static class VbSemanticRepair {
         var fixer = new Fixer(compilation.GetSemanticModel(tree), tree, token);
         fixer.Placeholders(force: force || last || round >= 6);
         fixer.RedundantConversions();
+        fixer.LateComparisons();
         fixer.Queries();
         foreach (var diagnostic in diagnostics.GetValueOrDefault(tree, []))
           fixer.Fix(diagnostic);
@@ -66,9 +68,16 @@ internal static class VbSemanticRepair {
 
   /// <summary>
   /// Members called on <c>Object</c>: VB binds them at run time under <c>Option Strict Off</c>, C# does not compile
-  /// them. Each is reported where it stays; the import's own diagnostics then keep the statement aside.
+  /// them. Each is reported where it stays; the import's own diagnostics then keep the statement aside. A comparison of
+  /// an <c>Object</c> works as before, but is reported too: a cast makes it cheaper and clearer.
   /// </summary>
   private static void ReportLateBinding(CSharpCompilation compilation, Dictionary<SyntaxTree, List<Diagnostic>> diagnostics, MigrationReport report, string root, CancellationToken token) {
+    foreach (var tree in compilation.SyntaxTrees.Where(t => t.GetCompilationUnitRoot(token).Usings.Any(u => u.Name?.ToString() == LateBoundNamespace)))
+      foreach (var line in tree.GetRoot(token).DescendantNodes().OfType<InvocationExpressionSyntax>()
+                 .Where(c => c.Expression is MemberAccessExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "LateBound" } })
+                 .GroupBy(c => c.GetLocation().GetLineSpan().StartLinePosition.Line))
+        report.Add(new(root.Length > 0 ? Path.GetRelativePath(root, tree.FilePath) : tree.FilePath, line.Key + 1, "Late binding: " + string.Join(", ", line), MigrationOutcome.Adjusted,
+          "An Object is compared by the type it has at run time, as in Visual Basic, through the compatibility package. Cast it to its type to compare with a C# operator."));
     foreach (var (tree, errors) in diagnostics) {
       var model = compilation.GetSemanticModel(tree);
       var syntax = tree.GetRoot(token);
@@ -98,18 +107,22 @@ internal static class VbSemanticRepair {
     }
   }
 
+  /// <summary>The compatibility package's <c>LateBound</c> method for a C# comparison operator.</summary>
+  internal static string LateBoundName(string op) => op switch {
+    "==" => "Equal", "!=" => "NotEqual", "<" => "Less", "<=" => "LessOrEqual", ">" => "Greater", _ => "GreaterOrEqual",
+  };
+
   private sealed class Fixer(SemanticModel model, SyntaxTree tree, CancellationToken token) {
     private readonly CompilationUnitSyntax _root = (CompilationUnitSyntax)tree.GetRoot(token);
     private readonly List<TextChange> _changes = [];
     private readonly HashSet<string> _usings = new(StringComparer.Ordinal);
 
     internal string? Apply() {
-      foreach (var ns in _usings)
-        if (!_root.Usings.Any(u => u.Name?.ToString() == ns && u.Alias is null && u.StaticKeyword.IsKind(SyntaxKind.None))) {
-          var at = _root.Usings.FirstOrDefault()?.SpanStart ?? _root.Members.FirstOrDefault()?.SpanStart ?? 0;
-          if (!this.Overlaps(new(at, 0)))
-            _changes.Add(new(new(at, 0), "using " + ns + ";\r\n"));
-        }
+      // One insertion: a second one at the same place would count as overlapping.
+      var missing = _usings.Where(ns => !_root.Usings.Any(u => u.Name?.ToString() == ns && u.Alias is null && u.StaticKeyword.IsKind(SyntaxKind.None))).Order(StringComparer.Ordinal).ToList();
+      var at = _root.Usings.FirstOrDefault()?.SpanStart ?? _root.Members.FirstOrDefault()?.SpanStart ?? 0;
+      if (missing.Count > 0 && !this.Overlaps(new(at, 0)))
+        _changes.Add(new(new(at, 0), string.Concat(missing.Select(ns => "using " + ns + ";\r\n"))));
       if (_changes.Count == 0)
         return null;
       return tree.GetText(token).WithChanges(_changes.OrderBy(c => c.Span.Start).ThenBy(c => c.Span.Length)).ToString();
@@ -138,6 +151,10 @@ internal static class VbSemanticRepair {
           continue;
         var args = call.ArgumentList.Arguments.Select(a => a.Expression).ToList();
         var types = args.Select(a => model.GetTypeInfo(a, token).Type).ToList();
+        if (args.FirstOrDefault(this.IsUncalledMethod) is { } uncalled) {
+          this.Replace(uncalled, uncalled + "()");
+          continue;
+        }
         var known = types.All(t => t is not null and not IErrorTypeSymbol);
         if (!known && !force)
           continue;
@@ -145,12 +162,123 @@ internal static class VbSemanticRepair {
           "Divide" when args.Count == 2 => Divide(args, types),
           "IntDiv" when args.Count == 2 => IntegerDivide(args, types),
           "Not" when args.Count == 1 => IsIntegral(types[0]) || types[0]?.TypeKind == TypeKind.Enum ? "~" + Operand(args[0]) : "!" + Operand(args[0]),
+          "Is" when args.Count == 2 => types.Any(IsObject) ? "ReferenceEquals(" + args[0] + ", " + args[1] + ")" : Operand(args[0]) + " == " + Operand(args[1]),
+          "Empty" when args.Count == 1 => IsObject(types[0]) ? this.LateBound("==", args[0], "\"\"") : "string.IsNullOrEmpty(" + args[0] + ")",
+          ['T', 'e', 'x', 't', .. var comparison] when args.Count == 2 => this.CompareText(Array.Find(_comparisons, o => LateBoundName(o) == comparison)!, args, types),
           _ => null,
         };
         if (text is not null)
-          this.Replace(call, NeedsParentheses(call) ? "(" + text + ")" : text);
+          this.Replace(call, NeedsParentheses(call) && SyntaxFactory.ParseExpression(text) is not InvocationExpressionSyntax ? "(" + text + ")" : text);
       }
     }
+
+    private static readonly string[] _comparisons = ["==", "!=", "<", "<=", ">", ">="];
+
+    private static bool IsObject(ITypeSymbol? type) => type?.SpecialType == SpecialType.System_Object;
+
+    /// <summary>A comparison under <c>Option Compare Text</c>, once the types of its operands are known.</summary>
+    private string CompareText(string op, List<ExpressionSyntax> args, List<ITypeSymbol?> types) {
+      if (types.Any(IsObject))
+        return this.LateBound(op, args[0], args[1] + ", true");
+      if (types.All(t => t?.SpecialType != SpecialType.System_String))
+        return Operand(args[0]) + " " + op + " " + Operand(args[1]);
+      _usings.Add("System");
+      var texts = args.Zip(types, (a, t) => t?.SpecialType == SpecialType.System_Char ? Operand(a) + ".ToString()" : a.ToString()).ToList();
+      var operands = "(" + texts[0] + ", " + texts[1] + ", StringComparison.CurrentCultureIgnoreCase)";
+      return op switch { "==" => "string.Equals" + operands, "!=" => "!string.Equals" + operands, _ => "string.Compare" + operands + " " + op + " 0" };
+    }
+
+    private string LateBound(string op, object left, object right) {
+      _usings.Add(LateBoundNamespace);
+      return "LateBound." + LateBoundName(op) + "(" + left + ", " + right + ")";
+    }
+
+    /// <summary>
+    /// Comparisons with an <c>Object</c>, which Visual Basic makes at run time by the values' types: C# compares the
+    /// references, or nothing at all. What <c>Is</c> compares is written as <c>ReferenceEquals</c> or <c>is</c>.
+    /// </summary>
+    internal void LateComparisons() {
+      foreach (var node in _root.DescendantNodes())
+        if (node is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.EqualsExpression or (int)SyntaxKind.NotEqualsExpression or (int)SyntaxKind.LessThanExpression
+              or (int)SyntaxKind.LessThanOrEqualExpression or (int)SyntaxKind.GreaterThanExpression or (int)SyntaxKind.GreaterThanOrEqualExpression } binary)
+          this.LateComparison(binary);
+        else if (node is SwitchStatementSyntax { Expression: var selector } && this.IsUncalledMethod(selector))
+          this.Replace(selector, selector + "()");
+        else if (node is VariableDeclarationSyntax { Type.IsVar: true, Variables: [{ Initializer.Value: { } value }] } && this.IsUncalledMethod(value))
+          // C# would infer a delegate; the selector of a Select Case is held in such a variable.
+          this.Replace(value, value + "()");
+        else if (node is SwitchStatementSyntax select && IsObject(model.GetTypeInfo(select.Expression, token).Type))
+          this.LateSwitch(select);
+    }
+
+    private void LateComparison(BinaryExpressionSyntax binary) {
+      var left = model.GetTypeInfo(binary.Left, token).Type;
+      var right = model.GetTypeInfo(binary.Right, token).Type;
+      if (!IsObject(left) && !IsObject(right) || left is IErrorTypeSymbol || right is IErrorTypeSymbol || !IsValue(binary.Left, left) || !IsValue(binary.Right, right) || this.InExpressionTree(binary))
+        return;
+      var (untyped, other) = IsObject(left) ? (binary.Left, right) : (binary.Right, left);
+      // The base library's types with operators are known to the helper; the project's own bring theirs.
+      if (other is INamedTypeSymbol { SpecialType: SpecialType.None, TypeKind: TypeKind.Class or TypeKind.Struct } type && HasOperators(type) && !_compared.Contains(type.ToDisplayString()))
+        this.Replace(untyped, "(" + type.ToMinimalDisplayString(model, untyped.SpanStart) + ")" + Operand(untyped));
+      else
+        this.Replace(binary, this.LateBound(binary.OperatorToken.Text, binary.Left, binary.Right));
+    }
+
+    private static readonly string[] _compared = [
+      "System.TimeSpan", "System.DateTimeOffset", "System.Guid", "System.Type", "System.Drawing.Color", "System.Drawing.Point", "System.Drawing.Size", "System.Drawing.Rectangle",
+    ];
+
+    private static bool HasOperators(INamedTypeSymbol type) {
+      for (var t = type; t is not null; t = t.BaseType)
+        if (t.GetMembers("op_Equality").Length > 0 || t.GetMembers("op_LessThan").Length > 0)
+          return type.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T;
+      return false;
+    }
+
+    /// <summary>Whether an operand has a type or is <c>null</c>; a method that is not called yet has neither.</summary>
+    private static bool IsValue(ExpressionSyntax operand, ITypeSymbol? type) => type is not null || Unparenthesized(operand).Kind() is SyntaxKind.NullLiteralExpression or SyntaxKind.DefaultLiteralExpression;
+
+    /// <summary>Whether code becomes an expression tree, as a query a database runs: it has no use for a call only this program can make.</summary>
+    private bool InExpressionTree(SyntaxNode node) => node.Ancestors().Any(a => a switch {
+      LambdaExpressionSyntax lambda => model.GetTypeInfo(lambda, token).ConvertedType is { Name: "Expression" },
+      QueryClauseSyntax clause => model.GetQueryClauseInfo(clause, token).OperationInfo.Symbol?.ContainingType.Name == "Queryable",
+      OrderingSyntax or SelectOrGroupClauseSyntax => model.GetSymbolInfo(a, token).Symbol?.ContainingType.Name == "Queryable",
+      _ => false,
+    });
+
+    /// <summary>A C# <c>switch</c> tests the type with the value; Visual Basic compares an <c>Object</c> with each case.</summary>
+    private void LateSwitch(SwitchStatementSyntax select) {
+      var taken = (select.Ancestors().OfType<MemberDeclarationSyntax>().FirstOrDefault() ?? (SyntaxNode)_root).DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken)).Select(t => t.ValueText).ToHashSet(StringComparer.Ordinal);
+      if (select.Ancestors().Any(a => a is AccessorDeclarationSyntax { Keyword.RawKind: not (int)SyntaxKind.GetKeyword }))
+        taken.Add("value");
+      // One switch in another needs its own name.
+      var number = 1 + select.Ancestors().OfType<SwitchStatementSyntax>().Count();
+      var name = number == 1 ? "value" : "value" + number;
+      while (taken.Contains(name))
+        name = "value" + ++number;
+      foreach (var section in select.Sections) {
+        var labels = section.Labels.Where(l => l is not DefaultSwitchLabelSyntax).ToList();
+        var tests = labels.Select(l => l switch {
+          CaseSwitchLabelSyntax constant => this.LateBound("==", name, constant.Value),
+          CasePatternSwitchLabelSyntax { WhenClause: null } pattern => this.LatePattern(name, pattern.Pattern),
+          _ => null,
+        }).ToList();
+        if (labels.Count == 0 || tests.Contains(null))
+          continue;
+        var condition = string.Join(" || ", tests.Select(t => tests.Count > 1 && t!.Contains(" && ", StringComparison.Ordinal) ? "(" + t + ")" : t));
+        if (this.Replace(labels[0], "case var " + name + " when " + condition + ":"))
+          foreach (var label in labels.Skip(1))
+            _changes.Add(new(TextSpan.FromBounds(label.GetFirstToken().GetPreviousToken().Span.End, label.Span.End), ""));
+      }
+    }
+
+    private string? LatePattern(string name, PatternSyntax pattern) => pattern switch {
+      ConstantPatternSyntax constant => this.LateBound("==", name, constant.Expression),
+      UnaryPatternSyntax { Pattern: ConstantPatternSyntax constant } => this.LateBound("!=", name, constant.Expression),
+      RelationalPatternSyntax relational => this.LateBound(relational.OperatorToken.Text, name, relational.Expression),
+      BinaryPatternSyntax { RawKind: (int)SyntaxKind.AndPattern } both when this.LatePattern(name, both.Left) is { } from && this.LatePattern(name, both.Right) is { } to => from + " && " + to,
+      _ => null,
+    };
 
     /// <summary>
     /// Drops <c>Conversions.ToX(e)</c> where <c>e</c> already is an X: the converter writes VB's general conversion
@@ -668,7 +796,7 @@ internal static class VbSemanticRepair {
       var to = message.LastIndexOf(" to '", StringComparison.Ordinal);
       if (source is null || to < 0)
         return;
-      var targetName = message[(to + 5)..].TrimEnd('\'', '.');
+      var targetName = message[(to + 5)..].TrimEnd('\'', '.', '?');
       var target = SpecialTypeNamed(model.Compilation, targetName);
       if (target is null && model.Compilation.GetSymbolsWithName(targetName.Split('.')[^1], SymbolFilter.Type, token).OfType<ITypeSymbol>().FirstOrDefault(t => t.ToDisplayString() == targetName) is { } named)
         target = named;
@@ -717,7 +845,7 @@ internal static class VbSemanticRepair {
         return "(" + type + ")" + Operand(expression);
       if (target.IsReferenceType && (source.SpecialType == SpecialType.System_Object || source.TypeKind is TypeKind.Interface or TypeKind.Class && Derives(target, source)))
         return "(" + type + ")" + Operand(expression);
-      if (target.IsValueType && source.SpecialType == SpecialType.System_Object)
+      if (target.IsValueType && source.SpecialType == SpecialType.System_Object || model.Compilation.ClassifyConversion(source, target) is { IsUserDefined: true, IsExplicit: true })
         return "(" + type + ")" + Operand(expression);
       return null;
     }

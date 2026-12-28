@@ -148,6 +148,7 @@ internal sealed partial class ProjectConversion {
       files = this.ConvertResources(files, token);
       this.ConvertWinForms(files, forms, token);
     }
+    _usesCompat |= files.Any(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) && WinFormsConverter.ComparesLateBound(File.ReadAllText(f)));
     if (usesToolkit) {
       // The four packages are released independently. Pin a matching, published set.
       this.AddPackage("Hawkynt.NativeForms", this.Toolkit("1.0.0.336"));
@@ -157,9 +158,6 @@ internal sealed partial class ProjectConversion {
         this.AddPackage("Hawkynt.NativeForms.Backends.MacOS", this.Toolkit("1.0.0.111"));
         this.AddManifest();
       }
-      // Only a project whose converted code uses a compatibility member needs the package.
-      if (_usesCompat)
-        this.AddPackage(WinFormsMapping.CompatPackage, this.Toolkit("1.0.0"));
       if (_usesCharting) {
         foreach (var chart in _xml.Descendants().Concat(_items.Elements()).Where(e => e.Name.LocalName is "PackageReference" or "Reference"
                      && Include(e).Split(',')[0].Trim() is "System.Windows.Forms.DataVisualization" or "HIC.System.Windows.Forms.DataVisualization").ToList())
@@ -167,6 +165,9 @@ internal sealed partial class ProjectConversion {
         this.AddPackage(WinFormsMapping.ChartingPackage, this.Toolkit("1.0.0"));
       }
     }
+    // Only a project whose converted code uses a compatibility member needs the package; a class library without forms can.
+    if (_usesCompat)
+      this.AddPackage(WinFormsMapping.CompatPackage, this.Toolkit("1.0.0"));
 
     _xml.Elements().Where(e => e.Name.LocalName is "PropertyGroup" or "ItemGroup" && !e.HasElements && !e.Nodes().Any()).Remove();
     _xml.AddFirst(_properties);
