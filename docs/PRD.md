@@ -4630,6 +4630,12 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [ ] Runtime API left for later (#471, #578): the parts of the Cocoa runtime services that need a person at a Mac,
       which the hosted macOS runner cannot check: typing and pointing with real hardware, horizontal scrolling's
       sign, several screens.
+- [x] GDI+'s `SystemIcons.GetStockIcon` in the compatibility package (#768, `StockIconId`, `StockIconOptions`, GDI+'s
+      values): the stock icons with a `SystemIcons` counterpart (`Shield`, `Warning`, `Info`, `Error`, `Help`,
+      `Application`, the computer for `DesktopPC` and `MobilePC`) give the platform's own icon, every other one the
+      application icon. `SmallIcon` gives 16 pixels, `GetStockIcon(id, size)` any size; `LinkOverlay` and `Selected`
+      are dropped. Each call gives a new image the caller disposes, as GDI+'s `Icon` (`WinFormsStockIconTests`,
+      `WinFormsDrawingConversionTests`).
 - [ ] Control, form and layout members (#770): the `Control`, `ScrollableControl` and container members converted
       code lost, each with a counterpart or a reason (`docs/winforms-api-coverage.md`).
   - [x] `SetBounds(int, int, int, int[, BoundsSpecified])`, the `SetBoundsCore` hook and `BoundsSpecified`: every
