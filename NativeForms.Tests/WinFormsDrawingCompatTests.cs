@@ -228,7 +228,7 @@ internal sealed class WinFormsDrawingCompatTests {
     Assert.Multiple(() => {
       Assert.That(path.IsVisible(20, 15), Is.True);
       Assert.That(path.IsVisible(0.2f, 0.2f), Is.False, "the corner is rounded off");
-      Assert.That(path.GetLastPoint().X, Is.EqualTo(0).Within(0.01), "the last arc ends on the left edge");
+      Assert.That(path.GetLastPoint(), Is.EqualTo(new PointF(2.5f, 0)).Using<PointF>(static (a, b) => MathF.Abs(a.X - b.X) + MathF.Abs(a.Y - b.Y) < 0.01f), "the last arc ends on the top edge");
       Assert.That(recorder.Operations, Has.Count.EqualTo(2));
       Assert.That(recorder.Operations[0], Does.StartWith("fillpolygon "));
       Assert.That(recorder.Operations[1], Does.StartWith("polygon "));

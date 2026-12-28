@@ -56,9 +56,9 @@ internal sealed class WinFormsDrawingConversionTests {
       }
       private void Outline(Graphics g) => g.DrawRectangle(_frame, 0, 0, 9, 9);
       public void Framed(PaintEventArgs e) => e.Graphics.DrawEllipse(Pens.Black, 0, 0, 5, 5);
-      private void Compound(object sender, PaintEventArgs e) {
-        using var pen = new Pen(Color.Red, 3) { CompoundArray = new[] { 0f, 0.3f, 0.7f, 1f } };
-        e.Graphics.DrawLine(pen, 0, 0, 9, 9);
+      private void Handles(object sender, PaintEventArgs e) {
+        using var region = new Region(new Rectangle(0, 0, 9, 9));
+        region.ReleaseHrgn(region.GetHrgn(e.Graphics));
       }
       private void Device(PaintEventArgs e) {
         e.Graphics.ReleaseHdc(e.Graphics.GetHdc());
@@ -1015,6 +1015,74 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_CustomCapsOutlinesWarpsAndRegionData_Then_TheyConvertBuildAndRun() {
+    const string outlining = """
+      using System.Drawing;
+      using System.Drawing.Drawing2D;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        protected override void OnPaint(PaintEventArgs e) {
+          base.OnPaint(e);
+          using (var cap = new AdjustableArrowCap(4, 6, true) { MiddleInset = 1 })
+          using (var pen = new Pen(Color.Red, 2) { CustomEndCap = cap, StartCap = LineCap.RoundAnchor })
+            e.Graphics.DrawLine(pen, 10, 30, 90, 30);
+          using (var pen = new Pen(Color.Blue, 8) { CompoundArray = new float[] { 0f, 0.25f, 0.75f, 1f } })
+            e.Graphics.DrawRectangle(pen, 20, 20, 40, 40);
+          e.Graphics.Flush(FlushIntention.Sync);
+        }
+        public string Outline() {
+          using (var path = new GraphicsPath()) {
+            path.AddLine(0, 0, 40, 0);
+            path.SetMarkers();
+            path.AddEllipse(0, 0, 20, 20);
+            string parts = "";
+            using (var iterator = new GraphicsPathIterator(path)) {
+              int start, end;
+              bool closed;
+              while (iterator.NextSubpath(out start, out end, out closed) > 0)
+                parts += start + "-" + end + (closed ? "c " : " ");
+              parts += iterator.HasCurve() + " ";
+            }
+            path.ClearMarkers();
+            path.Widen(new Pen(Color.Black, 2));
+            path.Warp(new[] { new PointF(0, 0), new PointF(200, 0), new PointF(0, 200) }, new RectangleF(0, 0, 100, 100), null, WarpMode.Bilinear);
+            return parts + path.GetBounds(new Matrix(), Pens.Black).Width.ToString("0");
+          }
+        }
+        public bool SameRegion(Graphics g) {
+          using (var region = new Region(new Rectangle(0, 0, 10, 10))) {
+            region.Exclude(new Rectangle(2, 2, 3, 3));
+            RegionData data = region.GetRegionData();
+            using (var again = new Region(data))
+              return data.Data.Length == 60 && again.Equals(region, g) && !again.Equals(new Region(), g);
+          }
+        }
+        public CustomLineCap Cap() {
+          using (var figure = new GraphicsPath()) {
+            figure.AddLines(new[] { new Point(-3, -2), new Point(0, 3), new Point(3, -2) });
+            var cap = new CustomLineCap(null, figure, LineCap.Round, 1f) { StrokeJoin = LineJoin.Round, WidthScale = 0.5f };
+            cap.SetStrokeCaps(LineCap.Round, LineCap.Round);
+            return cap;
+          }
+        }
+      }
+      """;
+    var result = Convert(outlining, designer: null);
+    var code = result.Files["Sketch.cs"];
+    var form = Run(result.Files);
+    using var g = new Hawkynt.NativeForms.WinForms.Drawing.Graphics(new Recording());
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Not.Contain("WINFORMS_ORIGINAL"), code);
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(form.GetType().GetMethod("Outline")!.Invoke(form, []), Is.EqualTo("0-1 2-14c True 96"));
+      Assert.That(form.GetType().GetMethod("SameRegion")!.Invoke(form, [g]), Is.True);
+      Assert.That(form.GetType().GetMethod("Cap")!.Invoke(form, []), Has.Property("BaseInset").EqualTo(1));
+    });
+  }
+
+  [Test]
   public void Given_EncodersFramesAndPropertyItems_Then_TheyConvertBuildAndWriteTheFile() {
     const string exporting = """
       using System.Drawing;
@@ -1446,17 +1514,17 @@ internal sealed class WinFormsDrawingConversionTests {
   public void Given_UnsupportedGdiPlusMembers_Then_TheMethodIsKeptAndReportedWithFileAndLine() {
     var result = Convert(Code);
     var code = result.Files["Sketch.cs"];
-    var compound = result.Report.Items.Single(i => i.Item == "Compound");
+    var handles = result.Report.Items.Single(i => i.Item == "Handles");
     var device = result.Report.Items.Single(i => i.Item == "Device");
 
     Assert.Multiple(() => {
-      Assert.That(compound.Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
-      Assert.That(compound.File, Is.EqualTo("Sketch.cs"));
-      Assert.That(compound.Line, Is.EqualTo(Line(Code, "private void Compound(")));
-      Assert.That(compound.Detail, Does.Contain("Pen.CompoundArray").And.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(handles.Outcome, Is.EqualTo(MigrationOutcome.NeedsAttention));
+      Assert.That(handles.File, Is.EqualTo("Sketch.cs"));
+      Assert.That(handles.Line, Is.EqualTo(Line(Code, "private void Handles(")));
+      Assert.That(handles.Detail, Does.Contain("Region.GetHrgn").And.Contain("WINFORMS_ORIGINAL"));
       Assert.That(device.Detail, Does.Contain("Graphics.GetHdc"));
       Assert.That(device.Line, Is.EqualTo(Line(Code, "private void Device(")));
-      Assert.That(code, Does.Match(@"#if WINFORMS_ORIGINAL\s+private void Compound\("), code);
+      Assert.That(code, Does.Match(@"#if WINFORMS_ORIGINAL\s+private void Handles\("), code);
     });
   }
 
@@ -1623,7 +1691,7 @@ internal sealed class WinFormsDrawingConversionTests {
 
       var members = source.GetMembers().Where(m => m.DeclaredAccessibility == Accessibility.Public && !m.IsImplicitlyDeclared
         && m is not IMethodSymbol { MethodKind: not MethodKind.Ordinary } && !m.Name.EndsWith("Internal", StringComparison.Ordinal)
-        && m.Name is not ("Equals" or "GetHashCode" or "ToString" or "Finalize" or "value__"))
+        && m is not IMethodSymbol { Name: "Equals", Parameters.Length: 1 } && m.Name is not ("GetHashCode" or "ToString" or "Finalize" or "value__"))
         .Select(m => m.Name).ToHashSet(StringComparer.Ordinal);
       foreach (var member in type.Members)
         if (!members.Contains(member.Source))

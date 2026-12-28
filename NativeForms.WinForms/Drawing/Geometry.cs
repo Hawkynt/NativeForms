@@ -107,12 +107,117 @@ internal static class Geometry {
       AppendBezier(into, p1, new(p1.X + (k * (p2.X - p0.X)), p1.Y + (k * (p2.Y - p0.Y))),
         new(p2.X - (k * (p3.X - p1.X)), p2.Y - (k * (p3.Y - p1.Y))), p2);
     }
-
-    static int Index(int i, int n, bool closed) => closed ? ((i % n) + n) % n : Math.Clamp(i, 0, n - 1);
   }
 
   private static float Distance(PointF p, PointF q) {
     float dx = q.X - p.X, dy = q.Y - p.Y;
     return MathF.Sqrt((dx * dx) + (dy * dy));
   }
+
+  // ---- the curves a path keeps ----------------------------------------------------------------------
+
+  /// <summary>The points of an ellipse or a whole turn: a start and four curves.</summary>
+  internal const int MostArcPoints = 13;
+
+  /// <summary>The largest single no larger than a number: how GDI+, which switches the processor over to it, rounds.</summary>
+  internal static float Down(double value) {
+    var single = (float)value;
+    return single > value ? MathF.BitDecrement(single) : single;
+  }
+
+  /// <summary>The parametric angle, in radians from 0 to a full turn, of the point the ray at <paramref name="degrees"/> meets the ellipse, in GDI+'s precision.</summary>
+  private static float Turned(float degrees, float width, float height) {
+    degrees = Down(degrees - (360 * Math.Floor(degrees / 360.0)));
+    if (width == height)
+      return Down(degrees * Math.PI / 180);
+
+    // folded into the first quarter, so that every multiple of a right angle stays one
+    var (turned, mirrored, back) = degrees switch {
+      > 270 => (360 - degrees, true, 2 * MathF.PI),
+      > 180 => (degrees - 180, false, MathF.PI),
+      > 90 => (180 - degrees, true, MathF.PI),
+      _ => (degrees, false, 0f),
+    };
+    var (sin, cos) = Math.SinCos(Down(turned * Math.PI / 180));
+    var angle = Down(Math.Atan2(sin * width, height * cos));
+    return Down((double)back + (mirrored ? -angle : angle));
+  }
+
+  /// <summary>
+  /// The curves of an arc as GDI+ makes them: quarter turns, then one for the rest. Returns how many of
+  /// <paramref name="into"/> were written, none for no sweep.
+  /// </summary>
+  /// <remarks>
+  /// Every step is rounded as GDI+ rounds it. That moves the points by a few millionths only, but it decides whether an
+  /// arc that starts at 270 degrees gets a last sliver of a curve, and whether it starts exactly where a line ended.
+  /// </remarks>
+  internal static int ArcCurves(Span<PointF> into, RectangleF box, float startAngle, float sweepAngle) {
+    if (sweepAngle == 0)
+      return 0;
+
+    double a = box.Width / 2, b = box.Height / 2;
+    double cx = Down(a + box.X), cy = Down(b + box.Y);
+    var turn = sweepAngle > 0 ? 1 : -1;
+    double at = Turned(startAngle, box.Width, box.Height), left = 2 * MathF.PI;
+    if (MathF.Abs(sweepAngle) < 360) {
+      left = Down((Turned(Down((double)startAngle + sweepAngle), box.Width, box.Height) - at) * turn);
+      if (left < 0)
+        left = Down(left + (2 * MathF.PI));
+    }
+
+    var curves = Math.Clamp((int)Math.Ceiling(left / (Math.PI / 2)), 1, 4);
+    double quarter = Down(Math.PI / 2);
+    for (var i = 0; i < curves; ++i) {
+      // the curve across the x axis, then turned to where it belongs
+      var half = Math.Min(left, quarter) / 2;
+      double cos = Down(Math.Cos(half)), sin = Down(Math.Sin(half));
+      double reach = Down(Down(Down(3 - cos) * sin) / Down(Down(3 * cos) + 3)), middle = Down(Down(4 - cos) / 3);
+      var (turnedSin, turnedCos) = Math.SinCos(Down(at + (turn * half)));
+      (turnedSin, turnedCos) = (Down(turnedSin), Down(turnedCos));
+      double xx = Down(turnedCos * a), xy = Down(turnedSin * b), yx = Down(-turnedSin * a), yy = Down(turnedCos * b);
+      PointF At(double x, double y) => new(Down(Down(Down(y * yx) + Down(x * xx)) + cx), Down(Down(Down(y * yy) + Down(x * xy)) + cy));
+      into[i * 3] = At(cos, -turn * sin);
+      into[(i * 3) + 1] = At(middle, -turn * reach);
+      into[(i * 3) + 2] = At(middle, turn * reach);
+      if (i == curves - 1)
+        into[(i * 3) + 3] = At(cos, turn * sin);
+      at = Down(at + (turn * quarter));
+      left = Down(left - quarter);
+    }
+
+    return (curves * 3) + 1;
+  }
+
+  /// <summary>The four curves of the ellipse in <paramref name="box"/>, clockwise from its rightmost point.</summary>
+  internal static void EllipseCurves(Span<PointF> into, RectangleF box) {
+    var reach = (MathF.Sqrt(2) - 1) * 4 / 3;
+    ReadOnlySpan<(float X, float Y)> unit = [(1, 0), (1, reach), (reach, 1), (0, 1), (-reach, 1), (-1, reach), (-1, 0), (-1, -reach), (-reach, -1), (0, -1), (reach, -1), (1, -reach), (1, 0)];
+    float a = box.Width / 2, b = box.Height / 2;
+    for (var i = 0; i < unit.Length; ++i)
+      into[i] = new((a * unit[i].X) + a + box.X, (b * unit[i].Y) + b + box.Y);
+  }
+
+  /// <summary>
+  /// The curves of <paramref name="segments"/> segments of a cardinal spline from the point at <paramref name="offset"/>,
+  /// as <see cref="AppendCardinal"/> bends them.
+  /// </summary>
+  internal static PointF[] CardinalCurves(ReadOnlySpan<PointF> points, int offset, int segments, float tension, bool closed) {
+    var n = points.Length;
+    var k = tension / 3;
+    var curves = new PointF[(segments * 3) + 1];
+    curves[0] = points[offset];
+    for (var i = 0; i < segments; ++i) {
+      var p0 = points[Index(offset + i - 1, n, closed)];
+      var p1 = points[Index(offset + i, n, closed)];
+      var p2 = points[Index(offset + i + 1, n, closed)];
+      var p3 = points[Index(offset + i + 2, n, closed)];
+      curves[(i * 3) + 1] = new(p1.X - (k * p0.X) + (k * p2.X), p1.Y - (k * p0.Y) + (k * p2.Y));
+      curves[(i * 3) + 2] = new((k * p1.X) + p2.X - (k * p3.X), (k * p1.Y) + p2.Y - (k * p3.Y));
+      curves[(i * 3) + 3] = p2;
+    }
+
+    return curves;
+  }
+
+  private static int Index(int i, int n, bool closed) => closed ? ((i % n) + n) % n : Math.Clamp(i, 0, n - 1);
 }

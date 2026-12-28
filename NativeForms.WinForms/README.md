@@ -29,7 +29,9 @@ You rarely add it by hand: the [NativeForms designer](https://www.nuget.org/pack
 - GDI+'s image members on the toolkit's `IImage`: `IImage.FromFile`/`FromStream` (decoded in-house), `Clone`, `GetPixel` and, on a `Bitmaps.Create` bitmap, `SetPixel`.
 - Custom dash patterns: `Pen.DashPattern` and `DashOffset` cut every stroke into dashes in multiples of the width.
 - `ImageAnimator`: handlers hear each frame change of an animated image, so a paint handler that draws it repaints in step.
-- Path points and types: `PathTypes`, `PathData`, a `GraphicsPath` built from points and types (Beziers flattened), `Reverse` and the `IsOutlineVisible` hit test.
+- Path points and types as GDI+ has them, curves and markers kept: `PathTypes`, `PathData`, a `GraphicsPath` built from points and types, `GraphicsPathIterator`, `Flatten`, `Reverse`, `Warp`, `Widen` with every cap, join, dash and inset, and the `IsOutlineVisible` hit test.
+- Line caps: GDI+'s anchors, `CustomLineCap` and `AdjustableArrowCap`, and the parallel lines of a `CompoundArray`, drawn and widened.
+- `Region.GetRegionData` and `new Region(data)` in GDI+'s own byte format, and `Region.Equals` by area.
 - GDI+'s icons: `new Icon(file, stream or icon[, size])` as `Icons`, `ToBitmap`, and every image's `Size`, `Tag` and resolution.
 - `LockBits`/`UnlockBits` with `BitmapData` in GDI+'s byte layout, in every `PixelFormat` GDI+ keeps a bitmap in, from 1-bit indexed to 64-bit.
 - GDI+'s palettes: `ColorPalette` with the fixed halftones and `CreateOptimalPalette`, `Image.Palette`, indexed bitmaps, and `ConvertFormat` with every `DitherType`, with GDI+'s own pixels; `WithFormat` and `WithPalette` for a changed copy of any image (assigned by the importer).

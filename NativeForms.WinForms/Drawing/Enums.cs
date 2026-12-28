@@ -176,7 +176,7 @@ public enum LineCap {
   Custom = 0xFF,
 }
 
-/// <summary>GDI+'s <c>System.Drawing.Drawing2D.LineJoin</c>. Kept on a <see cref="Pen"/> for imported code; corners join as the backend joins them.</summary>
+/// <summary>GDI+'s <c>System.Drawing.Drawing2D.LineJoin</c>. It counts in <see cref="GraphicsPath.Widen(Pen)"/>; drawn corners join as the backend joins them.</summary>
 public enum LineJoin {
   /// <summary>Mitred.</summary>
   Miter = 0,
@@ -202,7 +202,7 @@ public enum PenType {
   LinearGradient = 4,
 }
 
-/// <summary>GDI+'s <c>System.Drawing.Drawing2D.PenAlignment</c>. Kept on a <see cref="Pen"/> for imported code; strokes are centred on the line.</summary>
+/// <summary>GDI+'s <c>System.Drawing.Drawing2D.PenAlignment</c>. It counts in <see cref="GraphicsPath.Widen(Pen)"/>; drawn strokes are centred on the line.</summary>
 public enum PenAlignment {
   /// <summary>Centred on the line.</summary>
   Center = 0,
@@ -214,6 +214,34 @@ public enum PenAlignment {
   Left = 3,
   /// <summary>Right of the line.</summary>
   Right = 4,
+}
+
+/// <summary>GDI+'s <c>System.Drawing.Drawing2D.WarpMode</c>: how <see cref="GraphicsPath"/> fills the quadrilateral.</summary>
+public enum WarpMode {
+  /// <summary>In perspective: straight lines stay straight.</summary>
+  Perspective = 0,
+  /// <summary>Evenly along each edge: lines at an angle bend.</summary>
+  Bilinear = 1,
+}
+
+/// <summary>GDI+'s <c>System.Drawing.Drawing2D.QualityMode</c>: the values its quality enumerations share.</summary>
+public enum QualityMode {
+  /// <summary>No valid mode.</summary>
+  Invalid = -1,
+  /// <summary>The default.</summary>
+  Default = 0,
+  /// <summary>Fast.</summary>
+  Low = 1,
+  /// <summary>Good.</summary>
+  High = 2,
+}
+
+/// <summary>GDI+'s <c>System.Drawing.Drawing2D.FlushIntention</c>: whether <see cref="Graphics.Flush(FlushIntention)"/> waits; nothing is buffered here, so there is nothing to wait for.</summary>
+public enum FlushIntention {
+  /// <summary>Starts drawing what is buffered.</summary>
+  Flush = 0,
+  /// <summary>Waits until it is drawn.</summary>
+  Sync = 1,
 }
 
 /// <summary>GDI+'s <c>System.Drawing.StringAlignment</c>: where text sits along one axis of its layout rectangle.</summary>

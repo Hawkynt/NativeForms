@@ -340,28 +340,100 @@ public sealed class Pen : IDisposable, ICloneable {
   /// <summary>How far into the pattern a line starts, in multiples of the width, as GDI+'s <c>Pen.DashOffset</c>.</summary>
   public float DashOffset { get; set; }
 
-  /// <summary>Kept for imported code; dashes end flat, as the backend ends a line.</summary>
+  /// <summary>How dashes end in <see cref="GraphicsPath.Widen(Pen)"/>; drawn ones end flat, as the backend ends a line.</summary>
   public DashCap DashCap { get; set; }
 
   /// <summary>The custom pattern a stroke is cut into, or empty for a solid or predefined one, which the surface draws.</summary>
   internal ReadOnlySpan<float> CustomPattern => this.DashStyle == DashStyle.Custom && _pattern is not null ? _pattern : default;
 
-  /// <summary>Kept for imported code; lines end as the backend ends them.</summary>
-  public LineCap StartCap { get; set; }
+  private LineCap _startCap;
+  private LineCap _endCap;
+  private CustomLineCap? _customStart;
+  private CustomLineCap? _customEnd;
 
-  /// <summary>Kept for imported code; lines end as the backend ends them.</summary>
-  public LineCap EndCap { get; set; }
+  /// <summary>
+  /// How a line starts. The anchors and <see cref="LineCap.Custom"/>, which <see cref="CustomStartCap"/> sets, are drawn;
+  /// the others show in <see cref="GraphicsPath.Widen(Pen)"/>, while a drawn line ends as the backend ends it.
+  /// </summary>
+  public LineCap StartCap {
+    get => _startCap;
+    set => (_startCap, _customStart) = (value, null);
+  }
+
+  /// <summary>How a line ends, as <see cref="StartCap"/> says how it starts.</summary>
+  public LineCap EndCap {
+    get => _endCap;
+    set => (_endCap, _customEnd) = (value, null);
+  }
+
+  /// <summary>The figure a line starts with. Setting it keeps a copy and makes <see cref="StartCap"/> <see cref="LineCap.Custom"/>; reading it gives a copy.</summary>
+  /// <exception cref="ArgumentException">Read without one.</exception>
+  public CustomLineCap CustomStartCap {
+    get => _customStart?.Copy() ?? throw new ArgumentException("Parameter is not valid.");
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      this.ThrowIfShared();
+      (_startCap, _customStart) = (LineCap.Custom, value.Copy());
+    }
+  }
+
+  /// <summary>The figure a line ends with, as <see cref="CustomStartCap"/> is the one it starts with.</summary>
+  /// <exception cref="ArgumentException">Read without one.</exception>
+  public CustomLineCap CustomEndCap {
+    get => _customEnd?.Copy() ?? throw new ArgumentException("Parameter is not valid.");
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      this.ThrowIfShared();
+      (_endCap, _customEnd) = (LineCap.Custom, value.Copy());
+    }
+  }
+
+  /// <summary>The figure of the start's anchor or custom cap, if it has one.</summary>
+  internal CustomLineCap? StartShape => _customStart ?? CustomLineCap.Of(_startCap);
+
+  /// <summary>The figure of the end's anchor or custom cap, if it has one.</summary>
+  internal CustomLineCap? EndShape => _customEnd ?? CustomLineCap.Of(_endCap);
+
+  private float[] _compound = [];
+
+  /// <summary>
+  /// Where across its width the pen draws: pairs of the start and end of a line, from 0 at the left edge to 1 at the
+  /// right; empty for a pen of one line. Reading it gives a copy.
+  /// </summary>
+  /// <exception cref="ArgumentException">There are fewer than two values, or they do not ascend from 0 to 1.</exception>
+  public float[] CompoundArray {
+    get => [.. _compound];
+    set {
+      ArgumentNullException.ThrowIfNull(value);
+      this.ThrowIfShared();
+      var isValid = value.Length >= 2 && (value.Length & 1) == 0;
+      for (var i = 0; i < value.Length; ++i)
+        isValid &= value[i] is >= 0 and <= 1 && (i == 0 || value[i] >= value[i - 1]);
+      if (!isValid)
+        throw new ArgumentException("Parameter is not valid.", nameof(value));
+      _compound = [.. value];
+    }
+  }
+
+  /// <summary>Whether the pen draws several lines side by side.</summary>
+  internal bool IsCompound => _compound.Length > 0;
+
+  /// <summary>Whether a line drawn with the pen has more than its plain body: an anchor, a custom cap or lines side by side.</summary>
+  internal bool IsShaped => this.IsCompound || this.StartShape is not null || this.EndShape is not null;
+
+  /// <summary>What the outline of a stroke this wide depends on.</summary>
+  internal StrokeStyle Style(float width) => new(width, _startCap, _endCap, this.LineJoin, this.MiterLimit) { Inset = this.Alignment == PenAlignment.Inset, Compound = _compound };
 
   /// <summary>Sets the three caps at once.</summary>
   public void SetLineCap(LineCap startCap, LineCap endCap, DashCap dashCap) => (this.StartCap, this.EndCap, this.DashCap) = (startCap, endCap, dashCap);
 
-  /// <summary>Kept for imported code; corners join as the backend joins them.</summary>
+  /// <summary>How corners join in <see cref="GraphicsPath.Widen(Pen)"/>; drawn lines join as the backend joins them.</summary>
   public LineJoin LineJoin { get; set; }
 
-  /// <summary>Kept for imported code; strokes are centred on the line.</summary>
+  /// <summary>Where the stroke of a closed figure lies in <see cref="GraphicsPath.Widen(Pen)"/>; drawn strokes are centred on the line.</summary>
   public PenAlignment Alignment { get; set; }
 
-  /// <summary>Kept for imported code, 10 by default as in GDI+; corners join as the backend joins them.</summary>
+  /// <summary>How far a mitred corner of <see cref="GraphicsPath.Widen(Pen)"/> may reach, 10 by default as in GDI+; drawn corners join as the backend joins them.</summary>
   public float MiterLimit { get; set; } = 10;
 
   /// <summary>The kind of brush the pen was made from: <see cref="PenType.SolidColor"/> without one.</summary>
@@ -419,7 +491,7 @@ public sealed class Pen : IDisposable, ICloneable {
   /// <inheritdoc/>
   public object Clone() => new Pen(_color, _width) {
     Brush = this.Brush, DashStyle = this.DashStyle, _pattern = _pattern is null ? null : [.. _pattern], DashOffset = this.DashOffset, DashCap = this.DashCap,
-    StartCap = this.StartCap, EndCap = this.EndCap, LineJoin = this.LineJoin, Alignment = this.Alignment, MiterLimit = this.MiterLimit,
+    _startCap = _startCap, _endCap = _endCap, _customStart = _customStart, _customEnd = _customEnd, _compound = _compound, LineJoin = this.LineJoin, Alignment = this.Alignment, MiterLimit = this.MiterLimit,
     _transform = _transform,
   };
 

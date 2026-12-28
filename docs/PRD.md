@@ -4766,13 +4766,20 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       read back close to the original by the decoder and by libjpeg, closer at a higher quality. `Image.Save(…,
       ImageFormat.Jpeg)` uses it (`ImageEncoderJpegTests`, `WinFormsImageSaveTests`).
 - [x] GDI+'s path points and types in the compatibility package (#768, `PathPointType`, `PathData`, GDI+'s values): a
-      flattened path's `PathTypes` (and `GetPathTypes(span)`, `PathData`) mark each figure's first point `Start`,
-      the others `Line` and a closed figure's last point `CloseSubpath`; `GetPathPoints(span)` copies as many points
-      as fit. `new GraphicsPath(points, types[, fillMode])` builds the figures back, flattening each `Bezier`
-      triple, and refuses arrays of different lengths. `Reverse()` reverses the points, the figures in reverse
-      order, each keeping whether it is closed. `IsOutlineVisible(point, pen[, graphics])` tells whether the point
-      lies within half the pen's stroke width of a segment, a closed figure's closing one included
-      (`WinFormsPathTests`, `WinFormsDrawingConversionTests`).
+      path keeps the points its figures are made of, Beziers and markers included, with the figures GDI+ would have:
+      `PathTypes` (and `GetPathTypes(span)`, `PathData`) mark each figure's first point `Start`, the others `Line` or
+      `Bezier` and a closed figure's last point `CloseSubpath`; `GetPathPoints(span)` copies as many points as fit.
+      `new GraphicsPath(points, types[, fillMode])` builds the figures back and refuses arrays of different lengths.
+      `Reverse()` reverses the points, the figures in reverse order, each keeping whether it is closed.
+      `IsOutlineVisible(point, pen[, graphics])` tells whether the point lies within half the pen's stroke width of a
+      segment, a closed figure's closing one included (`WinFormsPathTests`, `WinFormsDrawingConversionTests`).
+- [x] GDI+'s outlines, line caps and region data in the compatibility package (#768): `GraphicsPathIterator`,
+      `SetMarkers`, `Flatten` (GDI+'s own chords), `Widen` with every cap, join, dash, inset and compound pen, `Warp`
+      in perspective and bilinear, `GetBounds` with a matrix and a pen; `CustomLineCap`, `AdjustableArrowCap` and the
+      predefined anchors, `Pen.CompoundArray`, drawn as filled outlines; `Region.GetRegionData`, `new Region(data)` and
+      `Region.Equals(region, graphics)`. Points agree with GDI+ 10.0.26100 on Windows Server 2025 to 0.001 units (bounds
+      0.02), types and region bytes exactly (`Fixtures/GdiPlus/paths.txt`, `WinFormsPathOutlineTests`,
+      `WinFormsDrawingConversionTests`). Drawing keeps plain caps, joins and dash ends as the backend makes them.
 - [x] GDI+'s pen settings in the compatibility package (#768, `PenType`, `PenAlignment`, GDI+'s values): `PenType` tells
       the kind of brush the pen was made from (solid colour, hatch, texture, path or linear gradient); a pen
       `Transform` (with `MultiplyTransform`, `ResetTransform`, `Rotate`/`Scale`/`TranslateTransform`) scales the stroke
