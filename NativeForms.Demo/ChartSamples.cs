@@ -32,6 +32,10 @@ internal static class ChartSamples {
       ChartType.OrderedBar, ChartType.Slope, ChartType.Bump, ChartType.ParallelCoordinates, ChartType.RadialBar,
       ChartType.TableHeatmap, ChartType.TableChart,
     ]),
+    ("Geospatial", [
+      ChartType.Choropleth, ChartType.GeographicHeatmap, ChartType.TileMap, ChartType.BubbleMap, ChartType.ConnectionMap,
+      ChartType.DotMap,
+    ]),
   ];
 
   /// <summary>A chart of <paramref name="type"/> with sample data.</summary>
@@ -395,6 +399,69 @@ internal static class ChartSamples {
         chart.Series[1].LabelFormat = "P1";
         break;
       }
+
+      case ChartType.Choropleth:
+        chart.Title = "Rain per year, mm";
+        chart.Series.Add("Rain").Points.AddRange(Island(820, 640, 1130, 930, 710, 560));
+        break;
+      case ChartType.GeographicHeatmap: {
+        chart.Title = "Sightings";
+        chart.Series.Add("Island").Points.AddRange(Island());
+        var sightings = chart.Series.Add("Sightings");
+        double[] x = Bell(70, 0, 7, 3), y = Bell(70, 0, 7, 4);
+        for (var i = 0; i < x.Length; ++i)
+          sightings.Points.AddXY((i % 3 == 0 ? 34 : 64) + x[i], (i % 3 == 0 ? 62 : 44) + y[i]);
+        break;
+      }
+      case ChartType.TileMap: {
+        chart.Title = "Wind power, share of demand";
+        var tiles = chart.Series.Add("Share");
+        tiles.LabelFormat = "P0";
+        foreach (var (name, row, column, share) in new (string, int, int, double)[] {
+                   ("SH", 0, 2, 1.45), ("HB", 1, 1, 0.18), ("HH", 1, 2, 0.06), ("MV", 1, 3, 1.32), ("NI", 2, 1, 0.92), ("ST", 2, 2, 0.98), ("BB", 2, 3, 1.05), ("BE", 2, 4, 0.02),
+                   ("NW", 3, 0, 0.21), ("HE", 3, 1, 0.24), ("TH", 3, 2, 0.38), ("SN", 3, 3, 0.16), ("SL", 4, 0, 0.2), ("RP", 4, 1, 0.33), ("BW", 5, 1, 0.07), ("BY", 5, 2, 0.08),
+                 })
+          tiles.Points.Add(new ChartCell(row, column, share) { AxisLabel = name });
+        break;
+      }
+      case ChartType.BubbleMap: {
+        chart.Title = "Inhabitants";
+        chart.ShowLegend = false;
+        chart.Series.Add("Island").Points.AddRange(Island());
+        var towns = chart.Series.Add("Towns");
+        towns.IsValueShownAsLabel = true;
+        foreach (var (name, x, y, size) in new (string, double, double, double)[] { ("Norhaven", 38, 74, 210), ("Port Ell", 70, 60, 640), ("Midway", 50, 48, 90), ("Sund", 28, 34, 330), ("Cape Om", 74, 26, 150) })
+          towns.Points.Add(new ChartPoint(x, y, size) { AxisLabel = name, Label = "#AXISLABEL" });
+        break;
+      }
+      case ChartType.ConnectionMap: {
+        chart.Title = "Ferries per day";
+        chart.ShowLegend = false;
+        chart.Series.Add("Island").Points.AddRange(Island());
+        var ports = chart.Series.Add("Ports");
+        foreach (var (name, x, y) in new (string, double, double)[] { ("Norhaven", 38, 76), ("Port Ell", 80, 56), ("Sund", 18, 34), ("Cape Om", 74, 24) })
+          ports.Points.Add(new ChartPoint(x, y) { AxisLabel = name, Label = "#AXISLABEL" });
+        var ferries = chart.Series.Add("Ferries");
+        ferries.Points.Add(new ChartLink("Norhaven", "Port Ell", 9));
+        ferries.Points.Add(new ChartLink("Norhaven", "Sund", 4));
+        ferries.Points.Add(new ChartLink("Port Ell", "Cape Om", 6));
+        ferries.Points.Add(new ChartLink("Sund", "Cape Om", 2));
+        ferries.Points.Add(new ChartLink("Sund", "Port Ell", 3));
+        break;
+      }
+      case ChartType.DotMap: {
+        chart.Title = "Trees counted";
+        chart.Series.Add("Island").Points.AddRange(Island());
+        chart.Series[0].IsVisibleInLegend = false;
+        for (var kind = 0; kind < 2; ++kind) {
+          var trees = chart.Series.Add(kind == 0 ? "Oaks" : "Pines");
+          double[] x = Bell(110, 44 + kind * 16, 10, 20 + kind), y = Bell(110, 58 - kind * 16, 10, 30 + kind);
+          for (var i = 0; i < x.Length; ++i)
+            trees.Points.AddXY(x[i], y[i]);
+        }
+
+        break;
+      }
     }
 
     return chart;
@@ -414,6 +481,21 @@ internal static class ChartSamples {
     foreach (var value in values)
       series.Points.AddY(value);
     return series;
+  }
+
+  /// <summary>The six districts of an island that does not exist, on a map from 0 to 100.</summary>
+  private static MapRegion[] Island(params double[] values) {
+    double Value(int index) => index < values.Length ? values[index] : 0;
+    PointF[] coast = [new(22, 78), new(40, 90), new(58, 86), new(76, 74), new(88, 60), new(84, 40), new(90, 22), new(70, 10), new(50, 16), new(30, 12), new(12, 28), new(18, 48), new(10, 62)];
+    PointF north = new(44, 64), south = new(56, 40);
+    return [
+      new("Northshore", Value(0), coast[12], coast[0], coast[1], north, coast[11]),
+      new("Eastcliff", Value(1), coast[1], coast[2], coast[3], north),
+      new("Portland", Value(2), coast[3], coast[4], coast[5], south, north),
+      new("Cape", Value(3), coast[5], coast[6], coast[7], coast[8], south),
+      new("Southmoor", Value(4), coast[8], coast[9], coast[10], south),
+      new("Westfield", Value(5), coast[10], coast[11], north, south),
+    ];
   }
 
   private static int[] Enumerable(int count) {

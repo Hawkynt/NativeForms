@@ -2564,7 +2564,9 @@ strategy (may differ per platform; note exceptions inline).
         row per series, values on both sides of zero take two colours (`CorrelationChartTests`)
   - [x] Ranking: `OrderedBar`, `Slope`, `Bump` (ranks worked out from the values), `ParallelCoordinates`,
         `RadialBar`, `TableHeatmap` (a scale per column), `TableChart` (`RankingChartTests`)
-  - [ ] Geospatial: choropleth, geographic heatmap, tile map, bubble map, connection map, dot map
+  - [x] Geospatial: `Choropleth`, `GeographicHeatmap`, `TileMap`, `BubbleMap`, `ConnectionMap`, `DotMap`;
+        `MapRegion` outlines color a choropleth and lie as land under the others, `ChartLink` joins places by
+        name (`GeospatialChartTests`)
   - [ ] Temporal: timeline, Gantt, calendar heatmap, seasonal, spiral
   - [ ] Financial: Kagi, Renko, waterfall, point and figure
   - [ ] Specialized: funnel, pyramid, gauges, word cloud, pictogram, Venn, Euler, icon array
