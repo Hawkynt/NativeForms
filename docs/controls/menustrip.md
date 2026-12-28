@@ -97,7 +97,7 @@ Adds the menu-specific surface on top of `ToolStripDropDownItem` (below):
 | `CheckedGroup` | `string?` | `null` | The radio group among siblings, or `null` for an ordinary check item. Group members are mutually exclusive and paint a bullet instead of a check mark. |
 | `CheckOnClick` | `bool` | `false` | Whether clicking toggles `Checked` automatically. In a `CheckedGroup`, clicking always checks (radio semantics — the checked member stays checked). |
 | `DrawItem` | event (`DrawItemEventArgs`) | | Paints the item while `OwnerDraw` is on: the whole `Bounds`, to which the surface is clipped. `State` says whether it is `Selected`, `Checked`, `Disabled`/`Grayed`. The menu adds only the submenu arrow. |
-| `MeasureItem` | event (`MeasureItemEventArgs`) | | Sizes the item while `OwnerDraw` is on, as the drop-down opens. `ItemWidth` is the width between the mark column and the arrow column, which the menu adds as Windows does; both sizes start at a themed row's. The menu bar takes only the width. |
+| `MeasureItem` | event (`MeasureItemEventArgs`) | | Sizes the item while `OwnerDraw` is on, as the drop-down opens. `ItemWidth` is the width between the mark column and the arrow column, which the menu adds as Windows does; both sizes start at a themed row's. The menu bar grows to its tallest item. |
 | `OwnerDraw` | `bool` | `false` | Whether `DrawItem` paints the item instead of the menu. |
 | `ShortcutKeyDisplayString` | `string?` | `null` | Overrides the shortcut text shown right-aligned in the drop-down; `null` renders the formatted chord (`"Ctrl+Shift+S"`, digits without the `D` prefix). |
 | `ShortcutKeys` | `Keys` | `None` | The chord that activates the item, e.g. `Keys.Control \| Keys.S`. Dispatched by the owning `MenuStrip`. |
@@ -175,7 +175,7 @@ model — tracked in [docs/PRD.md](../PRD.md) §7.1/§7.6.
 
 ## Notes
 
-- **Height.** A new strip starts at its Windows Forms `DefaultSize` (200×24); once realized, a strip shorter than its content (a text line plus 8 px) grows to it — on realization, theme and font changes — so a strip docked without a height is visible. A taller height is kept.
+- **Height.** A new strip starts at its Windows Forms `DefaultSize` (200×24); once realized, a strip shorter than its content (a text line plus 8 px, in the largest item `Font`, or its tallest owner-drawn item) grows to it — on realization, theme and font changes and when an item changes — so a strip docked without a height is visible. A taller height is kept.
 
 - **Owner-drawn via popups, by design.** One `MenuDropDown` engine drives menu-bar drop-downs,
   context menus, tool-strip drop-down/split buttons and the overflow chevron, so a menu looks and

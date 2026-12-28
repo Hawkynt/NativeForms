@@ -32,7 +32,7 @@ namespace Hawkynt.NativeForms;
 /// </para>
 /// <para>
 /// The rows of a level are one column of uniform height, computed as they are needed. Only a level with an
-/// owner-drawn item or a column break keeps a rectangle per row (<c>Level.Slots</c>).
+/// owner-drawn item, a caption in a taller font or a column break keeps a rectangle per row (<c>Level.Slots</c>).
 /// </para>
 /// </remarks>
 internal sealed class MenuDropDown {
@@ -47,6 +47,9 @@ internal sealed class MenuDropDown {
 
   /// <summary>The pixel height of a separator row.</summary>
   internal const int SeparatorHeight = 5;
+
+  /// <summary>The room above and below a caption whose own font is taller than the themed row, together.</summary>
+  internal const int CaptionPadding = 4;
 
   /// <summary>The minimum gap between an item's text and its shortcut text.</summary>
   internal const int ShortcutGap = 16;
@@ -342,14 +345,21 @@ internal sealed class MenuDropDown {
   internal Size ComputeSize(IReadOnlyList<ToolStripItem> items)
       => NeedsSlots(items) ? this.ArrangeSlots(new() { Items = items }) : this.ComputeSize(items, level: null);
 
-  /// <summary>Whether a list has a row of its own size (an owner-drawn item, a hosted control) or a second column.</summary>
-  private static bool NeedsSlots(IReadOnlyList<ToolStripItem> items) {
+  /// <summary>
+  /// Whether a list has a row of its own size (an owner-drawn item, a hosted control, a font taller than the themed row)
+  /// or a second column.
+  /// </summary>
+  private bool NeedsSlots(IReadOnlyList<ToolStripItem> items) {
     for (var i = 0; i < items.Count; ++i)
-      if (items[i] is ToolStripMenuItem { HasOwnRowLayout: true } or ToolStripControlHost)
+      if (items[i] is ToolStripMenuItem { HasOwnRowLayout: true } or ToolStripControlHost || this.CaptionRowHeight(items[i]) != _theme.RowHeight)
         return true;
 
     return false;
   }
+
+  /// <summary>The height of a row with a caption: the themed one, or more where the item's own font does not fit it.</summary>
+  private int CaptionRowHeight(ToolStripItem item)
+      => item.Font is { } font && item is not ToolStripSeparator ? Math.Max(_theme.RowHeight, _backend.MeasureText("Ag", font).Height + CaptionPadding) : _theme.RowHeight;
 
   /// <summary>
   /// Places the rows of a level with owner-drawn items or columns into <see cref="Level.Slots"/> and returns the size
@@ -360,7 +370,7 @@ internal sealed class MenuDropDown {
     var slots = new Rectangle[items.Count];
     level.Slots = slots;
 
-    var font = _theme.DefaultFont;
+    var font = this.ThemeOf(level).DefaultFont;
     var margins = LeadingWidth(level) + ArrowColumnWidth;
     var top = 1 + this.SearchHeight(level);
     var left = 1;
@@ -395,9 +405,10 @@ internal sealed class MenuDropDown {
           height = size.Height;
         } else if (item is not ToolStripSeparator) {
           texts = true;
-          height = _theme.RowHeight;
-          var textWidth = _backend.MeasureText(item.DisplayText, font).Width;
-          var shortcutWidth = menuItem is { ShortcutText.Length: > 0 } ? _backend.MeasureText(menuItem.ShortcutText, font).Width : 0;
+          height = this.CaptionRowHeight(item);
+          var itemFont = item.Font ?? font;
+          var textWidth = _backend.MeasureText(item.DisplayText, itemFont).Width;
+          var shortcutWidth = menuItem is { ShortcutText.Length: > 0 } ? _backend.MeasureText(menuItem.ShortcutText, itemFont).Width : 0;
           if (menuItem is { OwnerDraw: true }) {
             var size = menuItem.MeasureOwnerDrawn(_backend, ref surface, _theme, i, new(textWidth + (shortcutWidth > 0 ? ShortcutGap + shortcutWidth : 0), height));
             own = Math.Max(own, size.Width);
@@ -450,9 +461,10 @@ internal sealed class MenuDropDown {
       }
 
       height += _theme.RowHeight;
-      maxText = Math.Max(maxText, _backend.MeasureText(item.DisplayText, font).Width);
+      var itemFont = item.Font ?? font;
+      maxText = Math.Max(maxText, _backend.MeasureText(item.DisplayText, itemFont).Width);
       if (item is ToolStripMenuItem { ShortcutText.Length: > 0 } menuItem)
-        maxShortcut = Math.Max(maxShortcut, _backend.MeasureText(menuItem.ShortcutText, font).Width);
+        maxShortcut = Math.Max(maxShortcut, _backend.MeasureText(menuItem.ShortcutText, itemFont).Width);
     }
 
     var width = 2 + LeadingWidth(level) + maxText + (maxShortcut > 0 ? ShortcutGap + maxShortcut : 0) + ArrowColumnWidth;
@@ -1128,10 +1140,11 @@ internal sealed class MenuDropDown {
       }
 
       var textRect = InRow(level, row, new(row.X + leading, row.Y, row.Width - leading - ArrowColumnWidth, rowHeight));
-      ToolStripRenderer.PaintMnemonicText(g, theme.DefaultFont, textColor, item, textRect, rightToLeft);
+      var font = item.Font ?? theme.DefaultFont;
+      ToolStripRenderer.PaintMnemonicText(g, font, textColor, item, textRect, rightToLeft);
 
       if (item is ToolStripMenuItem { ShortcutText.Length: > 0 } withShortcut)
-        g.DrawText(withShortcut.ShortcutText, theme.DefaultFont, textColor, textRect, rightToLeft ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight);
+        g.DrawText(withShortcut.ShortcutText, font, textColor, textRect, rightToLeft ? ContentAlignment.MiddleLeft : ContentAlignment.MiddleRight);
 
       PaintArrow();
 

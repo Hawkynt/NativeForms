@@ -1694,7 +1694,11 @@ strategy (may differ per platform; note exceptions inline).
         highlight on an item, on a strip, the menu bar or in an open drop-down, where `Selected`/`SelectedChanged` now
         work too (`MenuItemCapabilityTests`)
   - [x] Owner-drawn menu items (#762): `ToolStripMenuItem.OwnerDraw` with `MeasureItem` (as the drop-down opens) and
-        `DrawItem` (every paint, clipped, allocation-free) in drop-downs and on the menu bar
+        `DrawItem` (every paint, clipped, allocation-free) in drop-downs and on the menu bar, which grows to its tallest
+        item (#1020)
+  - [x] Item fonts (#1020): `ToolStripItem.Font` measures and draws the caption and the shortcut text of a row in a
+        drop-down and of an item on the menu bar; a font taller than the themed row makes the row, or the bar, taller
+        (`MenuItemCapabilityTests`)
   - [x] Multi-column drop-downs (#762): `Break` starts a column, `BarBreak` one behind a line; Left/Right move between
         them. A drop-down using neither these nor owner draw keeps no layout
   - [x] Right-to-left drop-downs (#762): `ToolStripDropDown.RightToLeft`, inherited from the owner item, its strip or
