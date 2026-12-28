@@ -42,9 +42,12 @@ public sealed partial class Win32DialogKeyTests {
     var code = (nint)(int)(key & Keys.KeyCode);
     nint context = alt ? 1 << 29 : 0;
     NativeMethods.PostMessageW(focus, alt ? 0x0104u : NativeMethods.WM_KEYDOWN, code, 1 | context);
-    var loop = SynchronizationContext.Current!;
-    loop.Post(_ => loop.Post( // the first runs ahead of the character, the second behind it
-        _ => NativeMethods.PostMessageW(GetFocus(), alt ? 0x0105u : NativeMethods.WM_KEYUP, code, 1 | context | unchecked((nint)(int)0xC0000000)), null), null);
+    var release = new Timer { Interval = 1 }; // the queue hands out a timer only when no posted message is left, so behind the character
+    release.Tick += (_, _) => {
+      release.Dispose();
+      NativeMethods.PostMessageW(GetFocus(), alt ? 0x0105u : NativeMethods.WM_KEYUP, code, 1 | context | unchecked((nint)(int)0xC0000000));
+    };
+    release.Start();
   }
 
   private static unsafe void Hold(bool shift) {
