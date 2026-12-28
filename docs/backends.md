@@ -1188,6 +1188,12 @@ timer ticks and cross-thread work would stop being drained for as long as the di
 session is the shape that lets the pumping stay in the toolkit's own loop, and that loop drains the
 queue on every turn, which is what a dialog with a timer in it needs.
 
+Timer ticks have a queue of their own beside the posted work, because `WM_TIMER` differs from a posted message in two
+ways an application relies on: one tick of a timer waits at most, and input goes first. All ticks a busy loop missed used
+to run at once, ahead of the keys already waiting, so a handler that moved the focus sent an earlier Enter to the next
+button as well (#1094). A turn now runs one tick of every timer that is due, and only once no key and no mouse button
+waits; in a modal session the session has dispatched those by then. Pointer moves and scrolling do not hold a tick back.
+
 Three things end it, and the order they are asked in is the design. A window closed by the core sets a
 flag; a window closed by its own red button sets nothing, because there is no window delegate on this
 backend, so `isVisible` is asked as well — a dialog dismissed by the user would otherwise hang the

@@ -70,6 +70,19 @@ public sealed class WidgetKeyTests {
     Assert.That(_log, Is.EqualTo(new[] { "push Click" }));
   }
 
+  /// <summary>As in Windows Forms, whose <c>Form.ProcessDialogKey</c> does not ask whether the key repeats.</summary>
+  [Test]
+  public void Given_a_focused_native_button_When_Enter_is_held_Then_every_repeat_clicks() {
+    var push = this.Named(new Button(), "push");
+    var peer = this.Realize(push);
+    push.Focus();
+
+    for (var i = 0; i < 3; ++i)
+      peer.RaiseWidgetKey(Keys.Enter);
+
+    Assert.That(_log, Is.EqualTo(new[] { "push Click", "push Click", "push Click" }));
+  }
+
   [Test]
   public void Given_no_AcceptButton_When_Enter_goes_down_on_a_check_box_Then_nobody_takes_it() {
     var check = this.Named(new CheckBox(), "check");

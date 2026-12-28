@@ -21,6 +21,9 @@ internal sealed class NativeDialogKeyScenario {
   /// <summary>Clicks the middle of a control with the left mouse button.</summary>
   internal required Action<Control> Click { get; init; }
 
+  /// <summary>Whether <see cref="Click"/> hands the click to the widget at once rather than putting it in the platform's queue.</summary>
+  internal bool ClicksAtOnce { get; init; }
+
   /// <summary>Opens the list of a focused combo box, on a platform where Alt+Down does not.</summary>
   internal Action<Control>? OpenList { get; init; }
 
@@ -104,26 +107,27 @@ internal sealed class NativeDialogKeyScenario {
     // Clicks.
     this.Key("Space on push", push, Keys.Space);
     this.Do(() => { check.Checked = false; this.Start(check, Keys.Space); }, "Space on check", () => $"{this.Take()}: {check.Checked} {this.ShowsChecked(check)}");
-    this.Do(() => { check.Checked = false; check.Focus(); _log.Clear(); this.Click(check); }, "click on check", () => $"{this.Take()}: {check.Checked} {this.ShowsChecked(check)}");
-    this.Do(() => { check.ThreeState = true; check.CheckState = CheckState.Checked; _log.Clear(); this.Click(check); }, "click on check, three states",
+    this.Do(() => { check.Checked = false; check.Focus(); _log.Clear(); this.ClickOn(check); }, "click on check", () => $"{this.Take()}: {check.Checked} {this.ShowsChecked(check)}");
+    this.Do(() => { check.ThreeState = true; check.CheckState = CheckState.Checked; _log.Clear(); this.ClickOn(check); }, "click on check, three states",
       () => $"{this.Take()}: {check.CheckState}");
     this.Do(() => { check.ThreeState = false; check.Checked = false; _log.Clear(); check.PerformClick(); }, "PerformClick on check", () => $"{this.Take()}: {check.Checked} {this.ShowsChecked(check)}");
     this.Do(() => { check.Checked = true; check.Checked = false; _log.Clear(); check.Checked = true; }, "check from code", this.Take);
-    this.Do(() => { radio.Focus(); radio.Checked = false; _log.Clear(); this.Press(Keys.Space); }, "Space on radio", () => $"{this.Take()}: {radio.Checked} {this.ShowsChecked(radio)}");
-    this.Do(() => { _log.Clear(); this.Click(radio); }, "click on checked radio", () => $"{this.Take()}: {radio.Checked} {this.ShowsChecked(radio)}");
+    this.Do(() => { radio.Focus(); radio.Checked = false; _log.Clear(); this.Stroke(Keys.Space); }, "Space on radio", () => $"{this.Take()}: {radio.Checked} {this.ShowsChecked(radio)}");
+    this.Do(() => { _log.Clear(); this.ClickOn(radio); }, "click on checked radio", () => $"{this.Take()}: {radio.Checked} {this.ShowsChecked(radio)}");
     this.Do(() => { radio.Checked = false; _log.Clear(); radio.Checked = true; }, "radio from code", this.Take);
-    this.Do(() => { manual.Focus(); _log.Clear(); this.Click(manual); }, "click on manual radio", () => $"{this.Take()}: {manual.Checked} {this.ShowsChecked(manual)}");
+    this.Do(() => { manual.Focus(); _log.Clear(); this.ClickOn(manual); }, "click on manual radio", () => $"{this.Take()}: {manual.Checked} {this.ShowsChecked(manual)}");
 
     // Nothing to accept: the key does nothing, on every platform.
     this.Do(() => { form.AcceptButton = null; check.Checked = false; this.Start(check, Keys.Enter); }, "Enter on check, no accept button", () => $"{this.Take()}: {check.Checked}");
-    this.Do(() => { radio.Focus(); radio.Checked = false; _log.Clear(); this.Press(Keys.Enter); }, "Enter on radio, no accept button", () => $"{this.Take()}: {radio.Checked}");
+    this.Do(() => { radio.Focus(); radio.Checked = false; _log.Clear(); this.Stroke(Keys.Enter); }, "Enter on radio, no accept button", () => $"{this.Take()}: {radio.Checked}");
     this.Do(() => this.Start(push, Keys.Enter), "Enter on push, no accept button", this.Take);
     this.Do(() => form.AcceptButton = ok);
 
-    // The open list of a combo box is the combo box's own. The keys follow the opening at once: a pop-up button's list
+    // The open list of a combo box is the combo box's own, and may take the keys from the queue itself: its events show
+    // that they came. The keys follow the opening at once: a pop-up button's list
     // on macOS runs a loop of its own that no timer interrupts.
-    this.Do(() => { this.Open(combo); this.Press(Keys.Escape); }, "Escape in the open list", () => $"{this.Take()}: {combo.DroppedDown} {combo.Focused}");
-    this.Do(() => { this.Open(combo); this.Press(Keys.Down); this.Press(Keys.Enter); }, "Enter in the open list", () => $"{this.Take()}: {combo.DroppedDown} {combo.SelectedIndex}");
+    this.Do(() => { this.Open(combo); this.Stroke(Keys.Escape); _undelivered.Clear(); }, "Escape in the open list", () => $"{this.Take()}: {combo.DroppedDown} {combo.Focused}");
+    this.Do(() => { this.Open(combo); this.Stroke(Keys.Down); this.Stroke(Keys.Enter); _undelivered.Clear(); }, "Enter in the open list", () => $"{this.Take()}: {combo.DroppedDown} {combo.SelectedIndex}");
 
     // Text boxes keep the keys they accept.
     this.Do(() => this.Start(lines, Keys.Enter), "Enter in lines", () => $"{this.Take()}: {lines.Text.Replace("\r", string.Empty).Replace("\n", "|")}");
@@ -187,7 +191,7 @@ internal sealed class NativeDialogKeyScenario {
 
     // The keyboard goes on from what the code selected, and F4 opens a list.
     this.Do(() => { list.SelectedIndex = 0; list.SelectedIndex = 1; this.Start(list, Keys.Down); }, "Down after SelectedIndex", () => $"{list.SelectedIndex}");
-    this.Do(() => { combo.Focus(); _log.Clear(); this.Press(Keys.F4); this.Press(Keys.Escape); }, "F4 on combo", () => $"{this.Take()}: {combo.DroppedDown}");
+    this.Do(() => { combo.Focus(); _log.Clear(); this.Stroke(Keys.F4); this.Stroke(Keys.Escape); _undelivered.Clear(); }, "F4 on combo", () => $"{this.Take()}: {combo.DroppedDown}");
 
     // Validation.
     var refuse = true;
@@ -196,9 +200,9 @@ internal sealed class NativeDialogKeyScenario {
     this.Do(() => this.Start(null, Keys.Tab), "Tab from an invalid check", Focused);
     this.Do(() => { cancel.CausesValidation = false; this.Start(null, Keys.Escape); }, "Escape on an invalid check", () => $"{this.Take()}: {Focused()}");
     this.Do(() => { refuse = false; check.Validating -= Refuse; });
-    this.Do(() => { editor.Validating += Refuse; editor.Focus(); refuse = true; check.Checked = false; picky.Checked = false; _log.Clear(); this.Click(check); }, "refused click on check",
+    this.Do(() => { editor.Validating += Refuse; editor.Focus(); refuse = true; check.Checked = false; picky.Checked = false; _log.Clear(); this.ClickOn(check); }, "refused click on check",
       () => $"{this.Take()}: {Focused()} {check.Checked} {this.ShowsChecked(check)}");
-    this.Do(() => this.Click(picky), "refused click on radio", () => $"{this.Take()}: {Focused()} {picky.Checked} {this.ShowsChecked(picky)}");
+    this.Do(() => this.ClickOn(picky), "refused click on radio", () => $"{this.Take()}: {Focused()} {picky.Checked} {this.ShowsChecked(picky)}");
     this.Do(() => { refuse = false; editor.Validating -= Refuse; });
 
     // Hosted in a drop-down.
@@ -213,12 +217,12 @@ internal sealed class NativeDialogKeyScenario {
       dropDown.Items.Add(new ToolStripControlHost(control));
     this.Do(() => { editor.Focus(); dropDown.Show(editor, 0, 30); });
     this.Do(() => hostedCheck.Focus());
-    this.Do(() => { _log.Clear(); this.Press(Keys.Enter); }, "Enter on a hosted check", () => $"{this.Take()}: {dropDown.IsOpen} {hostedCheck.Checked}");
-    this.Do(() => this.Press(Keys.Tab), "Tab from a hosted check", () => $"{hostedPush.Focused} {dropDown.IsOpen}");
-    this.Do(() => { hostedPush.Focus(); _log.Clear(); this.Press(Keys.Enter); }, "Enter on a hosted push", () => $"{this.Take()}: {dropDown.IsOpen}");
-    this.Do(() => this.Press(Keys.Tab), "Tab from a hosted push", () => $"{hostedCombo.Focused} {dropDown.IsOpen}");
-    this.Do(() => { this.Open(hostedCombo); this.Press(Keys.Escape); }, "Escape in the open hosted list", () => $"{this.Take()}: {hostedCombo.DroppedDown} {dropDown.IsOpen}");
-    this.Do(() => { hostedPush.Focus(); _log.Clear(); this.Press(Keys.Escape); }, "Escape on a hosted push", () => $"{this.Take()}: {dropDown.IsOpen}");
+    this.Do(() => { _log.Clear(); this.Stroke(Keys.Enter); }, "Enter on a hosted check", () => $"{this.Take()}: {dropDown.IsOpen} {hostedCheck.Checked}");
+    this.Do(() => this.Stroke(Keys.Tab), "Tab from a hosted check", () => $"{hostedPush.Focused} {dropDown.IsOpen}");
+    this.Do(() => { hostedPush.Focus(); _log.Clear(); this.Stroke(Keys.Enter); }, "Enter on a hosted push", () => $"{this.Take()}: {dropDown.IsOpen}");
+    this.Do(() => this.Stroke(Keys.Tab), "Tab from a hosted push", () => $"{hostedCombo.Focused} {dropDown.IsOpen}");
+    this.Do(() => { this.Open(hostedCombo); this.Stroke(Keys.Escape); _undelivered.Clear(); }, "Escape in the open hosted list", () => $"{this.Take()}: {hostedCombo.DroppedDown} {dropDown.IsOpen}");
+    this.Do(() => { hostedPush.Focus(); _log.Clear(); this.Stroke(Keys.Escape); }, "Escape on a hosted push", () => $"{this.Take()}: {dropDown.IsOpen}");
 
     foreach (var box in new[] { combo, hostedCombo }) {
       box.DropDown += (_, _) => _log.Add("DropDown");
@@ -234,8 +238,10 @@ internal sealed class NativeDialogKeyScenario {
           var (name, _, look) = _steps[step];
           if (name is not null) {
             var seen = _seen[name] = look!();
-            if (seen != ExpectedOf(name) && ++waited < _Patience)
-              return; // a loaded machine delivers late
+            if ((_undelivered.Count > 0 || seen != ExpectedOf(name)) && ++waited < _Patience)
+              return; // a loaded machine delivers late, and a key on its way would go to the next step's control
+            if (_undelivered.Count > 0)
+              _seen[name] = $"{seen} ({string.Join(", ", _undelivered)} never arrived)";
           }
 
           ++step;
@@ -244,6 +250,7 @@ internal sealed class NativeDialogKeyScenario {
         if (step < _steps.Count) {
           waited = 0;
           _log.Clear();
+          _undelivered.Clear();
           _steps[step].Act();
           return;
         }
@@ -255,9 +262,42 @@ internal sealed class NativeDialogKeyScenario {
       refuse = false;
       form.Close();
     };
+    var deliveries = new Deliveries(_undelivered);
+    Application.AddMessageFilter(deliveries);
     timer.Start();
-    show(form);
-    timer.Stop();
+    try {
+      show(form);
+    } finally {
+      timer.Stop();
+      Application.RemoveMessageFilter(deliveries);
+    }
+  }
+
+  /// <summary>The keys and clicks of the step that the platform has not delivered yet.</summary>
+  private readonly List<Keys> _undelivered = [];
+
+  private void Stroke(Keys key) {
+    _undelivered.Add(key & Keys.KeyCode);
+    this.Press(key);
+  }
+
+  private void ClickOn(Control control) {
+    if (!this.ClicksAtOnce)
+      _undelivered.Add(Keys.LButton);
+    this.Click(control);
+  }
+
+  /// <summary>Strikes off what the loop takes from the queue: a key when it goes up, a click when the button goes down.</summary>
+  private sealed class Deliveries(List<Keys> undelivered) : IMessageFilter {
+    private const int WM_KEYUP = 0x0101, WM_SYSKEYUP = 0x0105, WM_LBUTTONDOWN = 0x0201, WM_LBUTTONDBLCLK = 0x0203;
+
+    public bool PreFilterMessage(ref Message m) {
+      if (m.Msg is WM_KEYUP or WM_SYSKEYUP)
+        undelivered.Remove((Keys)(int)m.WParam);
+      else if (m.Msg is WM_LBUTTONDOWN or WM_LBUTTONDBLCLK)
+        undelivered.Remove(Keys.LButton);
+      return false;
+    }
   }
 
   private void Do(Action act) => _steps.Add(new(null, act, null));
@@ -270,7 +310,7 @@ internal sealed class NativeDialogKeyScenario {
   private void Start(Control? control, Keys key) {
     control?.Focus();
     _log.Clear();
-    this.Press(key);
+    this.Stroke(key);
   }
 
   /// <summary>The event the traced controls handle: "down", "suppress" (the key with its character), "press" or "up".</summary>
@@ -305,7 +345,7 @@ internal sealed class NativeDialogKeyScenario {
     if (this.OpenList is { } open)
       open(combo);
     else
-      this.Press(Keys.Down | Keys.Alt);
+      this.Stroke(Keys.Down | Keys.Alt);
   }
 
   private string Take() => string.Join(", ", _log);

@@ -589,6 +589,8 @@ strategy (may differ per platform; note exceptions inline).
 - [x] Backend abstraction (`IPlatformBackend`, peer interfaces, `BackendRegistry`)
 - [x] `Timer` (WinForms-shaped, `ITimerPeer`: WM_TIMER on Win32, `g_timeout` on GTK, fireable
       headless fake; deferred arm until a backend runs) — drives marquee/caret/tooltip/autorepeat
+  - [x] macOS: a busy loop leaves one tick waiting, not all it missed, and a waiting key or mouse button goes before it,
+        as with `WM_TIMER` (#1094, `CocoaTimerTests`, `CocoaRuntimeServicesTests`)
 - [x] Popup surface (`IPopupPeer : ICanvasPeer`: WS_POPUP + capture light-dismiss on Win32,
       `GTK_WINDOW_POPUP` + seat/GTK grabs; `ShowAt`/`Hide`/`Dismissed`; `Control.PointToScreen`)
       — hosts ComboBox drop-downs, menus, tooltips, calendar fly-outs; `Control.CreatePopup()` hands

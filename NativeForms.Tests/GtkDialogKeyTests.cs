@@ -23,6 +23,7 @@ public sealed partial class GtkDialogKeyTests {
     _scenario = new() {
       Press = Press,
       Click = control => GtkDropDownHostedControlTests.Press(control, new(12, control.Height / 2)),
+      ClicksAtOnce = true,
       ShowsChecked = control => gtk_toggle_button_get_active(control.Handle) != 0,
     };
     _scenario.Run(static form => Application.Run(form, new GtkBackend()));

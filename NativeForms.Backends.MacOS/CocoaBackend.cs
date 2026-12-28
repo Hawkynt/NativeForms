@@ -911,6 +911,8 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
     while (_running) {
       var busy = this.RunPostedWork();
+      if (!_dueTicks.IsEmpty && !InputWaits(app, nextEvent, distantPast, mode))
+        busy |= this.RunDueTicks();
 
       var next = CocoaRuntime.SendEvent(app, nextEvent, unchecked((nint)ulong.MaxValue), distantPast, mode, true);
       this.LoopTurned(busy || next != 0);
@@ -1019,12 +1021,12 @@ public sealed partial class CocoaBackend : IPlatformBackend {
   }
 
   /// <summary>
-  /// The managed half of a loop turn: the posted actions (timer ticks, <c>BeginInvoke</c>, <c>await</c>
-  /// continuations) and the gesture poll. Each action that throws is reported on its own, so the rest
+  /// The managed half of a loop turn: the posted actions (<c>BeginInvoke</c>, <c>await</c>
+  /// continuations) and the gesture poll; timers tick in <see cref="RunDueTicks"/>. Each action that throws is reported on its own, so the rest
   /// of the queue still runs, as an exception from a Windows Forms message does. Answers whether any
   /// action ran.
   /// </summary>
-  private bool RunPostedWork() {
+  internal bool RunPostedWork() {
     var busy = false;
     while (_posted.TryDequeue(out var action)) {
       busy = true;
@@ -1043,6 +1045,39 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
     return busy;
   }
+
+  /// <summary>The timers with a tick waiting, each at most once.</summary>
+  private readonly System.Collections.Concurrent.ConcurrentQueue<CocoaTimerPeer> _dueTicks = new();
+
+  /// <summary>Has <paramref name="timer"/> tick when the loop gets to it; called on a pool thread.</summary>
+  internal void PostTick(CocoaTimerPeer timer) => _dueTicks.Enqueue(timer);
+
+  /// <summary>
+  /// The timers' part of a loop turn: one tick of every timer that is due, as Windows has a <c>WM_TIMER</c> wait at
+  /// most once per timer. A tick that falls due meanwhile is the next turn's, so a handler slower than its interval
+  /// does not keep the loop from the events. Answers whether anything ticked.
+  /// </summary>
+  internal bool RunDueTicks() {
+    var due = _dueTicks.Count;
+    for (var i = 0; i < due && _dueTicks.TryDequeue(out var timer); ++i)
+      try {
+        timer.RunTick();
+      } catch (Exception exception) {
+        Application.OnNativeCallbackException(exception);
+      }
+
+    return due != 0;
+  }
+
+  /// <summary>
+  /// Whether a key or a mouse button waits in the queue. A tick lets those go first, as <c>WM_TIMER</c> does on Windows:
+  /// one that moved the focus would otherwise send a key pressed before it to another control (#1094).
+  /// </summary>
+  private static bool InputWaits(nint app, nint nextEvent, nint distantPast, nint mode)
+    => CocoaRuntime.SendEvent(app, nextEvent, _KeysAndButtons, distantPast, mode, false) != 0;
+
+  /// <summary>Keys and mouse buttons going down or up, as an <c>NSEventMask</c>.</summary>
+  private const nint _KeysAndButtons = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4) | (1 << 10) | (1 << 11) | (1 << 25) | (1 << 26);
 
   private volatile bool _running;
 
@@ -1126,8 +1161,9 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
         // The reason this is a session at all. A dialog is not a pause in the application:
         // its timers still tick and its background work still comes home, and both arrive
-        // through this queue.
+        // through these queues. The session has handled the waiting input by now.
         this.RunPostedWork();
+        this.RunDueTicks();
         System.Threading.Thread.Sleep(5); // the session returns at once when the queue is empty
       }
     } finally {
