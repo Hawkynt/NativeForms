@@ -2222,7 +2222,6 @@ OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS0103 | NeedsAttention | 4
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS0119 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS0234 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS0246 | NeedsAttention | 2
-OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS1061 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS1503 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | System.Windows.Forms | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | WebBrowserNavigatingEventArgs.Url | Adjusted | 2

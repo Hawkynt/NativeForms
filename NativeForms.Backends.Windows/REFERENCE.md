@@ -27,6 +27,7 @@ Implements `IPlatformBackend`.
 | `Name` | `string Name { get; }` |  |
 | `Printing` | `IPrintSystem Printing { get; }` |  |
 | `Theme` | `ITheme Theme { get; }` |  |
+| `WebViewVersion` | `string WebViewVersion { get; }` |  |
 | `Beep` | `void Beep()` |  |
 | `ClearClipboard` | `void ClearClipboard()` |  |
 | `CreateBitmapSurface` | `IBitmapSurface CreateBitmapSurface(int width, int height, Color background)` |  |
