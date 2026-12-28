@@ -111,6 +111,19 @@ internal sealed class WinFormsImageCompatTests {
   }
 
   [Test]
+  public void Given_ABitmapMadeForAGraphics_Then_ItIsAWhiteOffScreenBitmapOfThatSize() {
+    var graphics = new G.Graphics(new RecordingGraphics());
+
+    using var bitmap = G.Bitmaps.Create(4, 3, graphics);
+
+    Assert.Multiple(() => {
+      Assert.That((bitmap.Width, bitmap.Height), Is.EqualTo((4, 3)));
+      Assert.That(bitmap.GetPixel(3, 2).ToArgb(), Is.EqualTo(Color.White.ToArgb()));
+      Assert.Throws<ArgumentNullException>(() => G.Bitmaps.Create(4, 3, (G.Graphics)null!));
+    });
+  }
+
+  [Test]
   public void Given_AnImage_When_Cloned_Then_TheCopyHasItsPixelsAndASurfaceStaysASurface() {
     var image = IImage.FromFile(File("one.bmp", Bmp(1, Color.Red)));
     using var bitmap = G.Bitmaps.Create(3, 2);

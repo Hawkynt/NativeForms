@@ -159,12 +159,15 @@ internal sealed partial class WinFormsRewriter {
       && model.GetTypeInfo(arguments[0].Expression).Type?.SpecialType == SpecialType.System_Int32
       && model.GetTypeInfo(arguments[1].Expression).Type?.SpecialType == SpecialType.System_Int32;
 
-  /// <summary>Whether <c>new Bitmap(…)</c> is an empty bitmap of a pixel format: (width, height, format).</summary>
+  /// <summary>
+  /// Whether <c>new Bitmap(…)</c> is an empty bitmap of a pixel format or for a surface: (width, height, format) or
+  /// (width, height, graphics).
+  /// </summary>
   private bool IsFormattedBitmap(SeparatedSyntaxList<ArgumentSyntax> arguments)
     => arguments.Count == 3
       && model.GetTypeInfo(arguments[0].Expression).Type?.SpecialType == SpecialType.System_Int32
       && model.GetTypeInfo(arguments[1].Expression).Type?.SpecialType == SpecialType.System_Int32
-      && model.GetTypeInfo(arguments[2].Expression).Type?.ToDisplayString() == "System.Drawing.Imaging.PixelFormat";
+      && model.GetTypeInfo(arguments[2].Expression).Type?.ToDisplayString() is "System.Drawing.Imaging.PixelFormat" or "System.Drawing.Graphics";
 
   /// <summary>
   /// The image constructors in the member the importer cannot turn into the package's <c>Bitmaps</c>: a toolkit image
