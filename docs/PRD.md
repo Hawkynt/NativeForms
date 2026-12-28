@@ -2553,6 +2553,37 @@ strategy (may differ per platform; note exceptions inline).
       button-styled radio group / iOS-style picker), `SelectedIndex` + `SelectedIndexChanged`. Composable
       from `RadioButton` today but wanted as one control for toolbars and settings
 
+### 7.11 Ported controls (packages of their own)
+
+A third-party WinForms control whose API an application is written against is ported when three things hold: its
+licence is compatible with this project's, its own source converts with the importer, and mapping it onto a toolkit
+control would lose most of its API. The port keeps the original's namespace and names, so imported application code
+keeps every line; it lives in a package of its own, so nobody else pays for it, and Core learns none of its shapes.
+
+- [x] `FastColoredTextBox` (owner, separate package `Hawkynt.NativeForms.FastColoredTextBox`, namespace
+      `FastColoredTextBoxNS`, #755) — the code editor of the `FCTB` package. Weighed and rejected: giving
+      `CodeTextBox` ranges, sixteen styles per text and GDI+-drawn styles (a second text and styling model in Core,
+      beyond its footprint, and still only names in common), and a compatibility type derived from `CodeTextBox`
+      (some twenty thousand lines rewritten over a different text model, never complete). The port is the original's
+      source (LGPL-3.0, `THIRD-PARTY-NOTICE.FastColoredTextBox.txt`) converted by the importer and then reworked.
+  - [x] Every public and protected member of FCTB 2.16.24, except `ImmGetContext`/`ImmAssociateContext`
+        (Windows' input method calls; the toolkit's backends feed composed text to every control)
+  - [x] Ranges and positions, searches by pattern, column selection (`EditorTextTests`)
+  - [x] Styles, an application's own included, the built-in languages and XML descriptions, bracket marking
+        (`EditorViewTests`)
+  - [x] Editing, indentation, undo groups, macros, hotkeys as text, the clipboard, all events at once and delayed
+        (`EditorTextTests`)
+  - [x] Layout, scrolling, zoom, word wrap; folding, bookmarks, hints, navigation; the document map and the ruler
+        (`EditorViewTests`)
+  - [x] Shared and file-bound text sources, encodings, HTML and RTF (`EditorTextTests`)
+  - [x] Autocomplete menu, snippets, method items (`EditorViewTests`)
+  - [x] Printing on `PrintDocument` and the toolkit's dialogs instead of a hidden browser: styled rows wrapped at
+        the margins, line numbers, header and footer with the original's codes (`EditorViewTests`)
+  - [x] A caret of its own that blinks at the system's rate and repaints only its place (`EditorViewTests`)
+  - [x] No reflection and no P/Invoke; trim- and AOT-clean with warnings as errors
+  - [x] A repaint of the editor, the map, the ruler, a hint and the menu's list allocates nothing
+        (`EditorViewTests`)
+
 ---
 
 ## 8. Cross-cutting features
