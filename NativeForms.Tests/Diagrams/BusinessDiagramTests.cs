@@ -79,6 +79,32 @@ internal sealed class BusinessDiagramTests {
   }
 
   [Test]
+  public void A_mind_map_can_have_its_thoughts_on_rings() {
+    var diagram = Company(DiagramType.MindMap);
+    diagram.HierarchyNodes.Add(new("c", "c", 0, "root"));
+    diagram.HierarchyNodes.Add(new("d", "d", 0, "root"));
+    diagram.HierarchyNodes.Add(new("other", "other"));
+    diagram.HierarchyNodes.Add(new("o1", "o1", 0, "other"));
+    diagram.CustomRenderer = new MindMapRenderer { RingRadius = 150, RingGap = 40 };
+    AssertApart(Laid(diagram), diagram.HierarchyNodes);
+
+    PointF root = At("root"), a = At("a"), b = At("b");
+    Assert.Multiple(() => {
+      foreach (var id in new[] { "a", "b", "c", "d" })
+        Assert.That(Distance(root, At(id)), Is.EqualTo(150).Within(1), id);
+      Assert.That((a.X - root.X, a.Y - root.Y), Is.EqualTo((-(b.X - root.X), b.Y - root.Y)).Using<(float, float)>(static (x, y) => Math.Abs(x.Item1 - y.Item1) < 1 && Math.Abs(x.Item2 - y.Item2) < 1), "a quarter each, from the right on clockwise");
+      Assert.That(a.X > root.X && a.Y > root.Y);
+      Assert.That(Distance(a, At("a1")), Is.EqualTo(190).Within(1), "a ring around the thought it belongs to");
+      Assert.That(Distance(At("a1"), At("a11")), Is.EqualTo(230).Within(1));
+      Assert.That(Box(diagram, "other").Top, Is.GreaterThan(diagram.HierarchyNodes.Take(7).Max(n => Box(diagram, n.Id).Bottom)), "a subject of its own stands below");
+      Assert.That(Distance(At("other"), At("o1")), Is.EqualTo(150).Within(1));
+    });
+
+    PointF At(string id) => Middle(Box(diagram, id));
+    static float Distance(PointF x, PointF y) => MathF.Sqrt((x.X - y.X) * (x.X - y.X) + (x.Y - y.Y) * (x.Y - y.Y));
+  }
+
+  [Test]
   public void Parts_of_a_project_are_numbered_and_stand_below_theirs() {
     var diagram = Company(DiagramType.WBS);
     var scene = Laid(diagram);

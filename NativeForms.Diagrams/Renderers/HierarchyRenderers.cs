@@ -67,13 +67,23 @@ public sealed class OrgChartRenderer : DiagramRenderer {
 }
 
 /// <summary>
-/// Draws a subject in the middle with its thoughts to the right and left, about as much on either side. All that
-/// belongs to one of the first thoughts has its colour.
+/// Draws a subject in the middle with its thoughts to the right and left, about as much on either side, or on rings
+/// (<see cref="RingRadius"/>). All that belongs to one of the first thoughts has its colour.
 /// </summary>
 public sealed class MindMapRenderer : DiagramRenderer {
   internal static readonly MindMapRenderer Default = new();
 
   private const float _WidestText = 150, _Across = 44, _Between = 10, _Apart = 40;
+
+  /// <summary>
+  /// How far the first thoughts stand from the middle of the subject, all around it; 0 sets them to the right and left.
+  /// Thoughts below them stand on rings around the one they belong to, each in its share of the angle. The radius holds
+  /// however long the texts are.
+  /// </summary>
+  public float RingRadius { get; set; }
+
+  /// <summary>How much further each level stands from the thought it belongs to than the level before.</summary>
+  public float RingGap { get; set; }
 
   /// <inheritdoc/>
   public override DiagramType DiagramType => DiagramType.MindMap;
@@ -86,6 +96,7 @@ public sealed class MindMapRenderer : DiagramRenderer {
     var index = new Dictionary<HierarchyTree.Item, int>(texts.Length);
     var colors = new Color[texts.Length];
     var branches = 0;
+    var isRing = this.RingRadius > 0;
     for (var i = 0; i < texts.Length; ++i) {
       var item = tree.Items[i];
       index.Add(item, i);
@@ -93,19 +104,22 @@ public sealed class MindMapRenderer : DiagramRenderer {
       var text = context.Measure(texts[i], FontOf(item));
       item.Size = item.Depth switch {
         0 => new(text.Width + 36, text.Height + 24),
-        1 => new(text.Width + 20, text.Height + 10),
+        _ when item.Depth == 1 || isRing => new(text.Width + 20, text.Height + 10),
         _ => new(text.Width + 8, text.Height + 5),
       };
       colors[i] = item.Data.Color ?? (item.Depth <= 1 ? context.Palette(item.Depth == 0 ? 0 : branches++) : colors[index[item.Parent!]]);
     }
 
-    for (var i = texts.Length - 1; i >= 0; --i) {
-      var item = tree.Items[i];
-      item.Span = Math.Max(SpanOf(item.Children, 0, item.Children.Count), item.Size.Height + _Between);
-    }
+    if (isRing)
+      this.PlaceOnRings(tree, index);
+    else
+      for (var i = texts.Length - 1; i >= 0; --i) {
+        var item = tree.Items[i];
+        item.Span = Math.Max(SpanOf(item.Children, 0, item.Children.Count), item.Size.Height + _Between);
+      }
 
     var top = 0f;
-    foreach (var root in tree.Roots) {
+    foreach (var root in isRing ? [] : tree.Roots) {
       // The first thoughts go to the right until that is half of all, the others to the left.
       var half = SpanOf(root.Children, 0, root.Children.Count) / 2;
       var right = 0;
@@ -126,6 +140,15 @@ public sealed class MindMapRenderer : DiagramRenderer {
       if (item.Parent is not { } parent)
         continue;
 
+      if (isRing) {
+        // As far as the boxes cover it the line does not show.
+        PointF inner = DiagramShapes.Center(parent.Box), outer = DiagramShapes.Center(item.Box);
+        var middle = (inner.X + outer.X) / 2;
+        var off = Math.Min(30, Math.Abs(outer.X - inner.X) * 0.3f);
+        scene.Bezier(inner, new(middle, inner.Y + off), new(middle, outer.Y - off), outer, context.Visible(colors[index[item]]), item.Depth == 1 ? 2.5f : 1.5f);
+        continue;
+      }
+
       var isRight = item.Box.X > parent.Box.X;
       var from = parent.Depth == 0 ? DiagramShapes.Center(parent.Box) : new PointF(isRight ? parent.Box.Right : parent.Box.X, Line(parent));
       var to = new PointF(isRight ? item.Box.X : item.Box.Right, Line(item));
@@ -143,7 +166,9 @@ public sealed class MindMapRenderer : DiagramRenderer {
           scene.Rectangle(item.Box, context.Background);
           scene.Rounded(item.Box, item.Box.Height / 2, fill, stroke, 2.5f);
           break;
-        case 1:
+        case var depth when depth == 1 || isRing:
+          if (isRing)
+            scene.Rectangle(item.Box, context.Background);
           scene.Rounded(item.Box, 6, fill, stroke, 1.5f);
           break;
         default:
@@ -187,6 +212,43 @@ public sealed class MindMapRenderer : DiagramRenderer {
           waiting.Push((of.Children[i], at));
           at += of.Children[i].Span;
         }
+      }
+    }
+  }
+
+  /// <summary>Sets every thought on a ring around the one it belongs to, and subjects below each other.</summary>
+  private void PlaceOnRings(HierarchyTree tree, Dictionary<HierarchyTree.Item, int> index) {
+    // Where the angle an item shares out among its own goes on, and how much each of them gets.
+    var shares = new (double Next, double Each)[tree.Items.Count];
+    float bottom = -_Apart;
+    for (int i = 0, first = 0; i < shares.Length; ++i) {
+      var item = tree.Items[i];
+      var middle = PointF.Empty;
+      double from = 0, sweep = 2 * Math.PI;
+      if (item.Parent is { } parent) {
+        ref var share = ref shares[index[parent]];
+        (from, sweep) = (share.Next, share.Each);
+        share.Next += sweep;
+        var radius = this.RingRadius + (item.Depth > 1 ? this.RingGap * (item.Depth - 1) : 0);
+        var (sin, cos) = Math.SinCos(from + sweep / 2);
+        middle = DiagramShapes.Center(parent.Box);
+        middle = new(middle.X + (float)(cos * radius), middle.Y + (float)(sin * radius));
+      }
+
+      shares[i] = (from, sweep / Math.Max(1, item.Children.Count));
+      item.Box = new(middle.X - item.Size.Width / 2, middle.Y - item.Size.Height / 2, item.Size.Width, item.Size.Height);
+      if (i + 1 < shares.Length && tree.Items[i + 1].Parent is not null)
+        continue;
+
+      // The last of a subject: all it has goes below the one before.
+      var top = float.MaxValue;
+      for (var j = first; j <= i; ++j)
+        top = Math.Min(top, tree.Items[j].Box.Y);
+      var down = bottom + _Apart - top;
+      for (; first <= i; ++first) {
+        var box = tree.Items[first].Box;
+        tree.Items[first].Box = box with { Y = box.Y + down };
+        bottom = Math.Max(bottom, box.Bottom + down);
       }
     }
   }
