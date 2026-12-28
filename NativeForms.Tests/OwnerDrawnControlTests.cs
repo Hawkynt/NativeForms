@@ -22,7 +22,7 @@ internal sealed class OwnerDrawnControlTests {
 
     Assert.Multiple(() => {
       Assert.That(g.Operations.Exists(o => o.StartsWith("fill ")), Is.True, "fills background");
-      Assert.That(g.Operations.Exists(o => o.StartsWith("rect ")), Is.True, "draws border");
+      Assert.That(g.Operations.Exists(o => o.StartsWith("rect ") && o.Contains("0,0,50,40")), Is.True, "draws the border on the outermost pixels");
     });
   }
 

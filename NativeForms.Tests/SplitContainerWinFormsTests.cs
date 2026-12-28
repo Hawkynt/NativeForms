@@ -268,7 +268,7 @@ internal sealed class SplitContainerWinFormsTests {
 
     var g = canvas.RaisePaint();
 
-    Assert.That(g.Operations.Exists(o => o.StartsWith("rect ", StringComparison.Ordinal) && o.EndsWith(" 0,0,299,99", StringComparison.Ordinal)), Is.True);
+    Assert.That(g.Operations.Exists(o => o.StartsWith("rect ", StringComparison.Ordinal) && o.EndsWith(" 0,0,300,100", StringComparison.Ordinal)), Is.True);
   }
 
   [Test]

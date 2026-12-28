@@ -593,11 +593,11 @@ public class SplitContainer : OwnerDrawnControl, IContainerControl {
     this.PaintBackgroundImage(g, full, e.ClipRectangle);
     switch (this.BorderStyle) {
       case BorderStyle.FixedSingle:
-        g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+        g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
         break;
       case BorderStyle.Fixed3D:
         // A sunken double edge: the outer frame, and the inner top/left line that deepens it.
-        g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width - 1, this.Height - 1));
+        g.DrawRectangle(theme.Border, new Rectangle(0, 0, this.Width, this.Height));
         g.DrawLine(theme.Border, 1, 1, this.Width - 2, 1);
         g.DrawLine(theme.Border, 1, 1, 1, this.Height - 2);
         break;

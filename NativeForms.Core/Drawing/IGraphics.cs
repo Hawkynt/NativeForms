@@ -18,7 +18,7 @@ public interface IGraphics {
   /// <summary>Fills a rectangle with a solid color.</summary>
   void FillRectangle(Color color, Rectangle bounds);
 
-  /// <summary>Strokes the outline of a rectangle.</summary>
+  /// <summary>Strokes the outline of a rectangle. The stroke stays inside <paramref name="bounds"/>: its right and bottom lines are the last pixels of the bounds.</summary>
   void DrawRectangle(Color color, Rectangle bounds, int thickness = 1);
 
   /// <summary>Fills an ellipse inscribed in the given bounds.</summary>
