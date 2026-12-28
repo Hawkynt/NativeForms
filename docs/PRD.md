@@ -5221,6 +5221,11 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       imports come before the project's, `_X` is the field behind an auto-implemented property, `Finalize` a finalizer,
       and a member named like its type is renamed. Code an `#If` switches off is completed with the types it has when it
       is on (`VbNameTests`).
+- [x] Visual Basic `Char` values join to a `String` with `+` and `&`, `UCase` and `LCase` of a `Char` and `Char?` included
+      (#1056): results agree with the same code compiled by `vbc` (`VbNameTests`).
+- [x] The converted program starts the form the original starts (#1056): the one `Application.Designer.vb` assigns, else the
+      one `Application.myapp` names below the root namespace, else the `StartupObject` by its full name, also where
+      several namespaces have a form of that name (`VisualBasicImportTests`).
 - [x] Visual Basic `o(i)` on an `Object` reads and stores by the type of the value at run time through `LateBound.Index`
       and `SetIndex`, with the results of the Visual Basic runtime for arrays, strings, lists, dictionaries, name-value
       collections and data rows (#1056) (`LateBoundTests`, `VbNameTests`).

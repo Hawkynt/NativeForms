@@ -383,6 +383,73 @@ internal sealed class VbNameTests {
   }
 
   [Test]
+  public void Two_Char_make_a_String_as_in_Visual_Basic() {
+    var (cs, _) = VbTestConverter.Convert("""
+      Class Box
+        Public C As Char = "p"c
+        Public S As String = "s"
+        Public Property P As Char = "q"c
+        Public O As Object = "o"c
+      End Class
+      Module M
+        Function Pick() As Char
+          Return "f"c
+        End Function
+        Function Join2(x As String, y As Object) As String
+          Return x & y
+        End Function
+        Function Run() As String
+          Dim a = "a"c, b As Char = "b"c, s = "x", b2 As New Box, n As Char? = "n"c, r = ""
+          Dim cs = "hi".ToCharArray()
+          r = a + b & "," & (a + b) & "," & (a & b) & "," & a + s & "," & s + a & "," & (a & s) & ";"
+          Dim u = a + b, v = a & b, w As String = a + b + "c"c
+          r &= u & v & w & u.Length & ";"
+          s += a
+          s &= b
+          s += a + b
+          s += b2.C + b2.P
+          r &= s & ";"
+          r &= b2.C + b2.C & b2.P + a & Pick() + Pick() & cs(0) + cs(1) & "hey"(0) + "hey"(1) & "hey".Chars(0) + "k"c & ";"
+          b2.S += b2.C
+          b2.S += "z"c
+          r &= b2.S & ";" & b2.O + a & a + b2.O & (a & b2.O) & ";"
+          r &= (a = b) & (a < b) & (a + b = "ab") & ("ab" = a + b) & ";"
+          Dim t As String = Nothing
+          t += a
+          r &= t & (t & Nothing) & (ChrW(65) + ChrW(66)) & (Chr(67) + "d") & Convert.ToChar(70) + Convert.ToChar(71) & ";"
+          For Each ch In "uv"
+            r += ch + ch
+          Next
+          For Each ch As Char In "uv"
+            r += ch
+          Next
+          r &= ";" & String.Concat(a + b, "!") & If(True, a + b, "no") & New List(Of String) From {a + b}(0).ToUpper()
+          Const K As Char = "K"c
+          r &= K + K & (K + "L"c)
+          Dim x1 = 72, x2 = 73
+          r &= ";" & Chr(x1) + Chr(x2) & (Chr(x1) + Chr(x2)) & ChrW(x1) + ChrW(x2) & (Chr(x1) & Chr(x2)) & (Chr(x1) + "z") & ("z" + Chr(x2)) & (Chr(x1) + Chr(x2)).Length
+          Dim h As String = Chr(x1) + Chr(x2) + Chr(x1)
+          h += Chr(x1) + Chr(x2)
+          h &= Chr(x1)
+          h += Chr(x2)
+          r &= h & GetChar("abc", 2) + GetChar("abc", 3) & CChar("q") + CChar("r") & "ab".ToCharArray()(0) + "ab".First() & Char.ToUpper(a) + Char.ToUpper(b)
+          r &= (Chr(x1) + Chr(x2) = "HI") & (UCase(a) + UCase(b)) & (n + a) & (n & a)
+          Dim d As New Dictionary(Of Char, Char) From {{"a"c, "z"c}}
+          r &= d("a"c) + d("a"c) & Join2(a + b, Chr(x1) + Chr(x2)) & (a + 1.ToString()) & AscW(a) + 1
+          r &= ";" & (UCase(a) & 1) & (UCase(a) & UCase(b)) & UCase(s) & (LCase(b2.C) + 2.ToString()) & (LCase(b2.C) & b2.P & 3) & UCase(b2.S)
+          Dim hold As Char = "h"c, up = UCase(hold) + LCase(hold)
+          hold += "i"c
+          r &= hold & up & (b2.C + "!"c + b2.P) & (Pick() & 5) & ("x"c & 2 + 3)
+          Dim sel = From z In "ab" Select z + z
+          r &= String.Join("|", sel) & String.Join("|", "ab".Select(Function(z) z + z))
+          Return r
+        End Function
+      End Module
+      """);
+    Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("ab,ab,ab,ax,xa,ax;abababc2;xababpq;ppqaffhihehk;spz;oaaoao;FalseTrueTrueTrue;aaABCdFG;uuvvuv;ab!abABKKKL;HIHIHIHIHzzI2HIHHIHIbcqraaABTrueABnanazzabHIa198;A1ABXABABPQp2pq3SPZhHhp!qf5x5aa|bbaa|bb"), cs);
+  }
+
+  [Test]
   public void A_value_per_thread_is_a_ThreadLocal() {
     var (cs, _) = VbTestConverter.Convert("""
       Module M

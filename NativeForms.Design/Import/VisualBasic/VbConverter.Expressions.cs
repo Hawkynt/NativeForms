@@ -1474,8 +1474,10 @@ internal sealed partial class VbConverter {
         if (this.RuntimeFunction(invocation.Target) is { } function)
           return function.ToUpperInvariant() switch {
             "LEN" or "INSTR" or "INSTRREV" or "ASC" or "ASCW" or "UBOUND" or "LBOUND" or "YEAR" or "MONTH" or "DAY" or "HOUR" or "MINUTE" or "SECOND" or "WEEKDAY" => "int",
-            "MID" or "LEFT" or "RIGHT" or "TRIM" or "LTRIM" or "RTRIM" or "UCASE" or "LCASE" or "SPACE" or "STR" or "HEX" or "OCT" or "FORMAT" or "REPLACE" or "STRDUP" or "STRREVERSE" or "JOIN" or "FORMATNUMBER" => "string",
-            "CHR" or "CHRW" => "char",
+            "MID" or "LEFT" or "RIGHT" or "TRIM" or "LTRIM" or "RTRIM" or "SPACE" or "STR" or "HEX" or "OCT" or "FORMAT" or "REPLACE" or "STRDUP" or "STRREVERSE" or "JOIN" or "FORMATNUMBER" => "string",
+            // Of a Char they return a Char.
+            "UCASE" or "LCASE" => invocation.Arguments is [{ Value: { } character }] ? this.InferType(character) switch { null => null, "char" => "char", _ => "string" } : null,
+            "CHR" or "CHRW" or "GETCHAR" => "char",
             "VAL" => "double",
             "ISNUMERIC" or "ISNOTHING" or "ISDATE" or "ISDBNULL" or "ISARRAY" => "bool",
             _ => null,

@@ -211,6 +211,10 @@ internal static partial class VbSemanticRepair {
 
     private static readonly string[] _comparisons = ["==", "!=", "<", "<=", ">", ">="];
 
+    /// <summary>Whether a value is a <c>Char</c> or <c>Char?</c>.</summary>
+    private bool IsCharacter(ExpressionSyntax value) => model.GetTypeInfo(value, token).Type is { } type
+      && (type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [{ } underlying] } ? underlying : type).SpecialType == SpecialType.System_Char;
+
     private static bool IsObject(ITypeSymbol? type) => type?.SpecialType == SpecialType.System_Object;
 
     /// <summary>A comparison under <c>Option Compare Text</c>, once the types of its operands are known.</summary>
@@ -239,6 +243,9 @@ internal static partial class VbSemanticRepair {
         if (node is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.EqualsExpression or (int)SyntaxKind.NotEqualsExpression or (int)SyntaxKind.LessThanExpression
               or (int)SyntaxKind.LessThanOrEqualExpression or (int)SyntaxKind.GreaterThanExpression or (int)SyntaxKind.GreaterThanOrEqualExpression } binary)
           this.LateComparison(binary);
+        else if (node is BinaryExpressionSyntax { RawKind: (int)SyntaxKind.AddExpression } sum && this.IsCharacter(sum.Left) && this.IsCharacter(sum.Right))
+          // Two Char make a String in Visual Basic, the sum of their codes in C#.
+          this.Replace(sum.Left, Operand(sum.Left) + ".ToString()");
         else if (node is BinaryExpressionSyntax arithmetic && LateName(arithmetic.OperatorToken.Text) is not null)
           this.LateOperands(arithmetic);
         else if (node is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.UnaryMinusExpression or (int)SyntaxKind.BitwiseNotExpression or (int)SyntaxKind.LogicalNotExpression } unary && IsObject(model.GetTypeInfo(unary.Operand, token).Type))
@@ -704,7 +711,7 @@ internal static partial class VbSemanticRepair {
       }
       var symbol = model.GetSymbolInfo(call.Expression, token);
       // F()(0) indexes what the method F returns.
-      if (call.Expression is not InvocationExpressionSyntax && symbol.Symbol is IMethodSymbol || symbol.CandidateSymbols.Any(s => s is IMethodSymbol) && symbol.Symbol is null && symbol.CandidateReason != CandidateReason.NotInvocable)
+      if (call.Expression is not (InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax) && symbol.Symbol is IMethodSymbol || symbol.CandidateSymbols.Any(s => s is IMethodSymbol) && symbol.Symbol is null && symbol.CandidateReason != CandidateReason.NotInvocable)
         return;
       if (model.GetTypeInfo(call.Expression, token).Type?.TypeKind == TypeKind.Delegate || this.LateIndex(call, call.Expression, call.ArgumentList.Arguments))
         return;

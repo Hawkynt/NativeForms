@@ -72,6 +72,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `&`, `&=` | `+` with a string operand, otherwise `string.Concat`; an enum joins as its number, a date through `Conversions.ToString` (no time at midnight), an `Object` through `LateBound.Text` |
 | `+`, `-`, `*`, `/`, `<`, `=` with a string and a number: `"3" + 4`, `text > 5` | the number the string holds, `Conversions.ToDouble(text) > 5`; `+` joins only two strings |
 | Arithmetic on an `Object`: `o + 1`, `cell.Value -= 1`, `Not o` | `LateBound.Add(o, 1)`, … of the compatibility package, which computes in the type Visual Basic picks at run time (reported as adjusted) |
+| `Chr(a) + Chr(b)`, `ch & "b"c`, `ch += "b"c` on `Char` | text as in Visual Basic, `Strings.Chr(a).ToString() + Strings.Chr(b)`, `string.Concat(…)`: C# would add the character codes |
 | `x -= 1.4` where the result does not fit `x` | `x = (int)Math.Round(x - 1.4)` |
 | `And`, `Or`, `Xor`, `Not` | `&`, `\|`, `^`, `!` or `~` (by operand type) |
 | `AndAlso`, `OrElse` | `&&`, `\|\|` |
@@ -147,7 +148,9 @@ restores and activates the main form) and `NetworkAvailabilityChanged` on the UI
 assembly has, are declared in `My` beside it. `ShutdownMode` `AfterAllFormsClose` becomes an `ApplicationContext`
 in `Program.cs` that, when the main form closes, makes another open form the main form, so the application ends
 with its last form as the framework's own context did. A project whose
-`StartupObject` names a form gets the `Main` Visual Basic generated for it. `My Project/AssemblyInfo.vb`
+`StartupObject` names a form gets the `Main` Visual Basic generated for it. The start form is the one `Application.Designer.vb`
+assigns to `Me.MainForm`, as the compiler reads that file and not `Application.myapp`; without it, the name in
+`Application.myapp` counts below the root namespace (`App.MainForm` in the project `App` is `App.App.MainForm` where that exists). `My Project/AssemblyInfo.vb`
 converts like any other file.
 
 ## What is reported and left for you
