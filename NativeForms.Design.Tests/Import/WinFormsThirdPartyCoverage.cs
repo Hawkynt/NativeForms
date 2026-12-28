@@ -25,13 +25,18 @@ internal static class WinFormsThirdPartyCoverage {
 
     text.Append("| Suite | File | Version | Namespaces | Types |\n| --- | --- | ---: | --- | ---: |\n");
     foreach (var file in files)
-      text.Append($"| {file.Suite.Name} | `{Path.GetFileName(file.Path)}` | {file.Suite.Version} | {string.Join(", ", file.Suite.Namespaces.Select(n => $"`{n}`"))} | {Controls(file).Count()} |\n");
+      text.Append($"| {file.Suite.Name} | `{Path.GetFileName(file.Path)}` | {file.Suite.Version} | {string.Join(", ", file.Suite.Namespaces.Select(n => $"`{n}`"))} | {(file.Suite.Port is null ? Controls(file).Count().ToString(System.Globalization.CultureInfo.InvariantCulture) : "ported")} |\n");
 
     foreach (var file in files) {
       var mapping = WinFormsMappingFile.Merge(WinFormsMapping.Default, [file]);
       text.Append($"\n## {file.Suite.Name}\n\n");
       if (file.Suite.RemovePackages.Count > 0)
         text.Append($"Packages a converted project drops: {string.Join(", ", file.Suite.RemovePackages.Select(p => $"`{p}`"))}.\n\n");
+
+      if (file.Suite.Port is { } port) {
+        text.Append($"Ported as `{port}`: a converted project references it, and every type keeps its name.\n");
+        continue;
+      }
 
       text.Append("| Type | NativeForms | ").Append(string.Join(" | ", Tiers.Select(Name))).Append(" |\n| --- | --- |").Append(string.Concat(Tiers.Select(_ => " ---: |"))).Append('\n');
       foreach (var type in Controls(file)) {

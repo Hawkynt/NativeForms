@@ -34,6 +34,15 @@ internal sealed class SerializedValueTests {
   }
 
   [Test]
+  public void Given_TheMarkerColoursOfAFastColoredTextBox_When_Decoded_Then_TheyAreCode() {
+    var colors = new Obj("FastColoredTextBoxNS.ServiceColors", "FastColoredTextBox, Version=2.16.24.0, Culture=neutral, PublicKeyToken=fb8aa12b994ef61b", false,
+      ("<CollapseMarkerForeColor>k__BackingField", NrbfWriter.Color("Silver", known: 150, state: 1)), ("<ExpandMarkerForeColor>k__BackingField", Argb(255, 1, 2, 3)));
+
+    Assert.That(SerializedValues.Decode(Write(colors)).Code, Is.EqualTo("new global::FastColoredTextBoxNS.ServiceColors() { "
+      + "CollapseMarkerForeColor = global::System.Drawing.Color.Silver, ExpandMarkerForeColor = global::System.Drawing.Color.FromArgb(255, 1, 2, 3) }"));
+  }
+
+  [Test]
   public void The_writer_lays_out_records_exactly_like_BinaryFormatter() {
     // The image list stream of the MIT dotnet/winforms TreeViewTest.resx, rebuilt from its own Data bytes.
     var original = Convert.FromBase64String(LegacyImageTests.Stream);

@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -29,6 +30,11 @@ internal sealed partial class ProjectConversion {
     foreach (var suite in mapping.Suites) {
       if (suite.RemovePackages.Count == 0)
         continue;
+      var port = result.Ports.FirstOrDefault(p => p.Package == suite.Port && mapping.FindSuite(p.Namespace) == suite);
+      if (port is not null && result.Files.Values.Any(text => NamesNamespace(text, suite))) {
+        _ports.Add(port);
+        _report.Add(new(_project, 0, suite.Name, MigrationOutcome.Mapped, $"The code keeps its types: {port.Package} ports them onto the toolkit."));
+      }
 
       var references = _xml.Descendants("PackageReference").Concat(_items.Elements("PackageReference")).Concat(_xml.Descendants("Reference"))
         .Where(r => suite.RemovePackages.Contains(Include(r).Split(',')[0].Trim(), StringComparer.OrdinalIgnoreCase)).ToList();
@@ -38,15 +44,24 @@ internal sealed partial class ProjectConversion {
       var file = Path.GetFileName(suite.Origin ?? "");
       var used = result.Files.Values.Any(text => NamesNamespace(text, suite));
       foreach (var reference in references)
-        if (used)
+        if (port is not null)
+          this.Swap(reference, $"{Include(reference)} replaced by {port.Package}, its port with the same types.");
+        else if (used)
           this.Review(reference, Include(reference), $"Kept: converted code still uses the {suite.Name} namespaces, which the {suite.Name} mapping ({file}) does not cover.");
         else
-          this.Remove(reference, $"{Include(reference)} replaced through the {suite.Name} mapping ({file}).");
+          this.Swap(reference, $"{Include(reference)} replaced through the {suite.Name} mapping ({file}).");
     }
 
     foreach (var suite in result.UsesSuites)
       foreach (var package in suite.AddPackages)
         this.AddPackage(package.Id, package.Version);
+  }
+
+  /// <summary>Removes a suite's reference, and the entry that said it was kept and wants a look.</summary>
+  private void Swap(XElement reference, string detail) {
+    var original = reference.ToString(SaveOptions.DisableFormatting);
+    _report.Remove([.. _report.Items.Where(i => i.File == _project && i.Outcome == MigrationOutcome.NeedsAttention && i.Original == original)]);
+    this.Remove(reference, detail);
   }
 
   /// <summary>Whether compiled code (not <c>#if WINFORMS_ORIGINAL</c>, comments or strings) names one of the suite's namespaces.</summary>

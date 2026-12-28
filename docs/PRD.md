@@ -5245,7 +5245,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       merged in that order; every problem reported with file, line and column, and the import stops. Translate rules
       use the compiled rows' template engine. Rules compiled code does are named, not written: a `conversion` names
       a built-in converter from a static table (`shortcut` for `MenuItem.Shortcut`), and a `structure` rule restates
-      what the conversion of a control .NET removed (#468) does, allowed only on those types. Starter files for ScintillaNET and FastColoredTextBox (CodeTextBox),
+      what the conversion of a control .NET removed (#468) does, allowed only on those types. Starter files for ScintillaNET (CodeTextBox),
       DockPanel Suite (DockPanel/DockContent), Krypton in both namespaces (standard controls, palettes dropped),
       ObjectListView (ListView, model binding unsupported with reasons) and MetroFramework, each checked against
       the toolkit and converted, compiled, parsed and rendered from a sample form (`WinFormsShippedMappingTests`,
@@ -5253,6 +5253,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
       (`WinFormsThirdPartyTests`); `docs/winforms-import-third-party.md` generated from the shipped files.
       Written-out defaults (#570) are part of format 1: a member's `default` and `defaultWhen`.
       Written-out defaults (#570) are not part of format 1 yet.
+- [x] A suite the toolkit ports (#755, §7.11): a mapping file names the port instead of types (`port`). Given an
+      application that uses the `FCTB` package or a build of it, in C# or Visual Basic, when it is imported, then its
+      code is bound against the original's public API (declarations shipped with the designer), keeps its
+      `FastColoredTextBoxNS` names, is checked against `Hawkynt.NativeForms.FastColoredTextBox` and references that
+      package instead; a member the port lacks is reported and its statement kept under `#if WINFORMS_ORIGINAL`; the
+      marker colours a designer file reads from its `.resx` (`ServiceColors`) become code. A project whose sources
+      declare the control, or that references one, converts those sources as before (#1018)
+      (`PortedSuiteImportTests`, `SerializedValueTests`).
 - [x] FarsiLibrary's tab strip as a mapping file (#1030, `WinFormsSuiteSampleTests`): `FATabStrip` becomes a `TabControl`
       with close buttons; a mapping file can say how a type is created (`new`), and a member's stated type is
       followed (`e.Item.Title`).

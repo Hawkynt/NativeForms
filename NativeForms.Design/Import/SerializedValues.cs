@@ -69,6 +69,7 @@ internal static class SerializedValues {
       ClassRecord c => c.TypeName.FullName switch {
         "System.Windows.Forms.TreeNode" => TreeNode(c, notes, depth),
         "System.Windows.Forms.ListViewItem" => ListViewItem(c, notes),
+        "FastColoredTextBoxNS.ServiceColors" => ServiceColors(c),
         _ when Converted(c) is var (text, type) && DesignResourceValue.FromEntry(new("x", text, TypeName: type)) is { } value => value.Code,
         _ => null,
       },
@@ -135,6 +136,18 @@ internal static class SerializedValues {
       set.Add("Nodes = { " + string.Join(", ", children) + " }");
     }
     return $"new {Toolkit}TreeNode({Literal(text)})" + Initializer(set);
+  }
+
+  /// <summary>
+  /// The marker colours of a <c>FastColoredTextBox</c> (its <c>ServiceColors</c>, serialized by its auto properties), which
+  /// the WinForms designer writes for every such editor; the type is the port's or the project's own (#755).
+  /// </summary>
+  private static string ServiceColors(ClassRecord colors) {
+    List<string> set = [];
+    foreach (var name in (string[])["CollapseMarkerForeColor", "CollapseMarkerBackColor", "CollapseMarkerBorderColor", "ExpandMarkerForeColor", "ExpandMarkerBackColor", "ExpandMarkerBorderColor"])
+      if (ColorCode(colors, $"<{name}>k__BackingField") is { } color)
+        set.Add($"{name} = {color}");
+    return "new global::FastColoredTextBoxNS.ServiceColors()" + Initializer(set);
   }
 
   /// <summary>A <c>ListViewItem</c> (dotnet/winforms <c>ListViewItem.Serialize</c>) with its sub-items.</summary>

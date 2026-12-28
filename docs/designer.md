@@ -1987,14 +1987,18 @@ suspended, and reports it as adjusted. A suspended layout still scales when the 
 ### Third-party controls
 
 Controls from vendor suites come in through mapping files, which name the toolkit type each vendor type
-becomes and what happens to its members. The designer ships files for ScintillaNET, FastColoredTextBox,
-DockPanel Suite, Krypton, ObjectListView and MetroFramework
-([coverage](winforms-import-third-party.md)). Add your own to `.nativeforms/mappings` next to the
+becomes and what happens to its members. The designer ships files for ScintillaNET, DockPanel Suite,
+Krypton, ObjectListView and MetroFramework ([coverage](winforms-import-third-party.md)). Add your own to `.nativeforms/mappings` next to the
 solution or project, to `NativeForms/mappings` in your profile, or name them with `--mapping`:
 
 ```sh
 nativeforms-designer import Shop.sln --mapping vendor-grid.json
 ```
+
+FastColoredTextBox is not mapped but ported: an application that uses the `FCTB` package, or one built from it, keeps
+its code and its `FastColoredTextBoxNS` types, in C# and in Visual Basic, and references
+[`Hawkynt.NativeForms.FastColoredTextBox`](controls/fastcoloredtextbox.md) instead. A solution that contains the
+control's own source converts that source.
 
 A converted project drops the suite's packages and gets those the file adds. A broken file stops the
 import and names its file, line and column. Third-party types that no file maps are grouped per vendor

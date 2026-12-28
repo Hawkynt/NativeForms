@@ -226,7 +226,8 @@ public static class ProjectCatalog {
         byName.TryAdd(Path.GetFileName(path), path);
 
     var platform = (AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries);
-    foreach (var path in platform)
+    // The ports the importer checks against lie beside the designer too; a project has them only from its own packages.
+    foreach (var path in platform.Where(p => !WinFormsPort.All.Any(port => port.Package == Path.GetFileNameWithoutExtension(p))))
       byName.TryAdd(Path.GetFileName(path), path);
 
     var toolkit = Path.Combine(AppContext.BaseDirectory, ToolkitAssembly + ".dll");

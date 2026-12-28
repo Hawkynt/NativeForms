@@ -1,0 +1,1611 @@
+// The public API of FastColoredTextBox (LGPL-3.0, Copyright (C) Pavel Torgashov, 2011-2016,
+// https://github.com/PavelTorgashov/FastColoredTextBox, commit 601cde39971d763d0164479c525370faaaffa2da) as declarations
+// without bodies. The importer binds an application's code against it when the application uses the control as a package:
+// it says which WinForms type a member takes and returns. It is never compiled into anything.
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Drawing;
+  using System.Drawing.Printing;
+  public class AutocompleteItem {
+    public string Text;
+    public int ImageIndex;
+    public object Tag;
+    public extern AutocompleteMenu Parent { get; }
+    public extern AutocompleteItem();
+    public extern AutocompleteItem(string text);
+    public extern AutocompleteItem(string text, int imageIndex);
+    public extern AutocompleteItem(string text, int imageIndex, string menuText);
+    public extern AutocompleteItem(string text, int imageIndex, string menuText, string toolTipTitle, string toolTipText);
+    public virtual extern string GetTextForReplace();
+    public virtual extern CompareResult Compare(string fragmentText);
+    public override extern string ToString();
+    public virtual extern void OnSelected(AutocompleteMenu popupMenu, SelectedEventArgs e);
+    public virtual extern string ToolTipTitle { get; set; }
+    public virtual extern string ToolTipText { get; set; }
+    public virtual extern string MenuText { get; set; }
+    public virtual extern Color ForeColor { get; set; }
+    public virtual extern Color BackColor { get; set; }
+  }
+  public enum CompareResult { Hidden, Visible, VisibleAndSelected }
+  public class SnippetAutocompleteItem : AutocompleteItem {
+    public extern SnippetAutocompleteItem(string snippet);
+    public override extern string ToString();
+    public override extern string GetTextForReplace();
+    public override extern void OnSelected(AutocompleteMenu popupMenu, SelectedEventArgs e);
+    public override extern CompareResult Compare(string fragmentText);
+  }
+  public class MethodAutocompleteItem : AutocompleteItem {
+    public extern MethodAutocompleteItem(string text);
+    public override extern CompareResult Compare(string fragmentText);
+    public override extern string GetTextForReplace();
+  }
+  public class SuggestItem : AutocompleteItem {
+    public extern SuggestItem(string text, int imageIndex);
+    public override extern CompareResult Compare(string fragmentText);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.Windows.Forms;
+  using System.Drawing;
+  using System.ComponentModel;
+  using System.Drawing.Drawing2D;
+  using System.Text.RegularExpressions;
+  public class AutocompleteMenu : ToolStripDropDown, IDisposable {
+    public ToolStripControlHost host;
+    public extern Range Fragment { get; }
+    public extern string SearchPattern { get; set; }
+    public extern int MinFragmentLength { get; set; }
+    public event EventHandler<SelectingEventArgs> Selecting;
+    public event EventHandler<SelectedEventArgs> Selected;
+    public new event EventHandler<CancelEventArgs> Opening;
+    public extern bool AllowTabKey { get; set; }
+    public extern int AppearInterval { get; set; }
+    public extern Size MaxTooltipSize { get; set; }
+    public extern bool AlwaysShowTooltip { get; set; }
+    public extern Color SelectedColor { get; set; }
+    public extern Color HoveredColor { get; set; }
+    public extern AutocompleteMenu(FastColoredTextBox tb);
+    public new extern Font Font { get; set; }
+    public new extern void Close();
+    public virtual extern void OnSelecting();
+    public extern void SelectNext(int shift);
+    public extern void OnSelected(SelectedEventArgs args);
+    public new extern AutocompleteListView Items { get; }
+    public extern void Show(bool forced);
+    public new extern Size MinimumSize { get; set; }
+    public new extern ImageList ImageList { get; set; }
+    public extern int ToolTipDuration { get; set; }
+    public extern ToolTip ToolTip { get; set; }
+    protected override extern void Dispose(bool disposing);
+  }
+  public class AutocompleteListView : UserControl, IDisposable {
+    public event EventHandler FocussedItemIndexChanged;
+    public extern ImageList ImageList { get; set; }
+    public extern Color SelectedColor { get; set; }
+    public extern Color HoveredColor { get; set; }
+    public extern int FocussedItemIndex { get; set; }
+    public extern AutocompleteItem FocussedItem { get; set; }
+    internal extern AutocompleteListView(FastColoredTextBox tb);
+    protected override extern void Dispose(bool disposing);
+    protected override extern void OnPaint(PaintEventArgs e);
+    protected override extern void OnScroll(ScrollEventArgs se);
+    protected override extern void OnMouseClick(MouseEventArgs e);
+    protected override extern void OnMouseDoubleClick(MouseEventArgs e);
+    protected override extern bool ProcessCmdKey(ref Message msg, Keys keyData);
+    public extern void SelectNext(int shift);
+    public extern int Count { get; }
+    public extern void SetAutocompleteItems(ICollection<string> items);
+    public extern void SetAutocompleteItems(IEnumerable<AutocompleteItem> items);
+  }
+  public class SelectingEventArgs : EventArgs {
+    public extern AutocompleteItem Item { get; }
+    public extern bool Cancel { get; set; }
+    public extern int SelectedIndex { get; set; }
+    public extern bool Handled { get; set; }
+  }
+  public class SelectedEventArgs : EventArgs {
+    public extern AutocompleteItem Item { get; }
+    public extern FastColoredTextBox Tb { get; set; }
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.Drawing;
+  using System.Drawing.Drawing2D;
+  using System.Text;
+  public abstract class BaseBookmarks : ICollection<Bookmark>, IDisposable {
+    public abstract void Add(Bookmark item);
+    public abstract void Clear();
+    public abstract bool Contains(Bookmark item);
+    public abstract void CopyTo(Bookmark[] array, int arrayIndex);
+    public abstract int Count { get; }
+    public abstract bool IsReadOnly { get; }
+    public abstract bool Remove(Bookmark item);
+    public abstract IEnumerator<Bookmark> GetEnumerator();
+    extern System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator();
+    public abstract void Dispose();
+    public abstract void Add(int lineIndex, string bookmarkName);
+    public abstract void Add(int lineIndex);
+    public abstract bool Contains(int lineIndex);
+    public abstract bool Remove(int lineIndex);
+    public abstract Bookmark GetBookmark(int i);
+  }
+  public class Bookmarks : BaseBookmarks {
+    protected FastColoredTextBox tb;
+    protected List<Bookmark> items;
+    protected int counter;
+    public extern Bookmarks(FastColoredTextBox tb);
+    protected virtual extern void tb_LineRemoved(object sender, LineRemovedEventArgs e);
+    protected virtual extern void tb_LineInserted(object sender, LineInsertedEventArgs e);
+    public override extern void Dispose();
+    public override extern IEnumerator<Bookmark> GetEnumerator();
+    public override extern void Add(int lineIndex, string bookmarkName);
+    public override extern void Add(int lineIndex);
+    public override extern void Clear();
+    public override extern void Add(Bookmark bookmark);
+    public override extern bool Contains(Bookmark item);
+    public override extern bool Contains(int lineIndex);
+    public override extern void CopyTo(Bookmark[] array, int arrayIndex);
+    public override extern int Count { get; }
+    public override extern bool IsReadOnly { get; }
+    public override extern bool Remove(Bookmark item);
+    public override extern bool Remove(int lineIndex);
+    public override extern Bookmark GetBookmark(int i);
+  }
+  public class Bookmark {
+    public extern FastColoredTextBox TB { get; }
+    public extern string Name { get; set; }
+    public extern int LineIndex { get; set; }
+    public extern Color Color { get; set; }
+    public virtual extern void DoVisible();
+    public extern Bookmark(FastColoredTextBox tb, string name, int lineIndex);
+    public virtual extern void Paint(Graphics gr, Rectangle lineRect);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  public struct Char {
+    public char c;
+    public StyleIndex style;
+    public extern Char(char c);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System.Collections.Generic;
+  using System;
+  public class CommandManager {
+    public static int MaxHistoryLength;
+    public extern TextSource TextSource { get; }
+    public extern bool UndoRedoStackIsEnabled { get; set; }
+    public event EventHandler RedoCompleted = delegate { };
+    public extern CommandManager(TextSource ts);
+    public virtual extern void ExecuteCommand(Command cmd);
+    public extern void Undo();
+    protected int disabledCommands;
+    public extern void EndAutoUndoCommands();
+    public extern void BeginAutoUndoCommands();
+    public extern bool UndoEnabled { get; }
+    public extern bool RedoEnabled { get; }
+  }
+  public abstract class Command {
+    public TextSource ts;
+    public abstract void Execute();
+  }
+  public abstract class UndoableCommand : Command {
+    public extern UndoableCommand(TextSource ts);
+    public virtual extern void Undo();
+    public override extern void Execute();
+    protected virtual extern void OnTextChanged(bool invert);
+    public abstract UndoableCommand Clone();
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  public class InsertCharCommand : UndoableCommand {
+    public char c;
+    public extern InsertCharCommand(TextSource ts, char c);
+    public override extern void Undo();
+    public override extern void Execute();
+    public override extern UndoableCommand Clone();
+  }
+  public class InsertTextCommand : UndoableCommand {
+    public string InsertedText;
+    public extern InsertTextCommand(TextSource ts, string insertedText);
+    public override extern void Undo();
+    public override extern void Execute();
+    public override extern UndoableCommand Clone();
+  }
+  public class ReplaceTextCommand : UndoableCommand {
+    public extern ReplaceTextCommand(TextSource ts, List<Range> ranges, string insertedText);
+    public override extern void Undo();
+    public override extern void Execute();
+    public override extern UndoableCommand Clone();
+  }
+  public class ClearSelectedCommand : UndoableCommand {
+    public extern ClearSelectedCommand(TextSource ts);
+    public override extern void Undo();
+    public override extern void Execute();
+    public override extern UndoableCommand Clone();
+  }
+  public class ReplaceMultipleTextCommand : UndoableCommand {
+    public class ReplaceRange {
+      public extern Range ReplacedRange { get; set; }
+      public extern String ReplaceText { get; set; }
+    }
+    public extern ReplaceMultipleTextCommand(TextSource ts, List<ReplaceRange> ranges);
+    public override extern void Undo();
+    public override extern void Execute();
+    public override extern UndoableCommand Clone();
+  }
+  public class RemoveLinesCommand : UndoableCommand {
+    public extern RemoveLinesCommand(TextSource ts, List<int> iLines);
+    public override extern void Undo();
+    public override extern void Execute();
+    public override extern UndoableCommand Clone();
+  }
+  public class MultiRangeCommand : UndoableCommand {
+    public extern MultiRangeCommand(UndoableCommand command);
+    public override extern void Execute();
+    public override extern void Undo();
+    public override extern UndoableCommand Clone();
+  }
+  public class SelectCommand : UndoableCommand {
+    public extern SelectCommand(TextSource ts);
+    public override extern void Execute();
+    protected override extern void OnTextChanged(bool invert);
+    public override extern void Undo();
+    public override extern UndoableCommand Clone();
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.ComponentModel;
+  using System.Drawing;
+  using System.Data;
+  using System.Drawing.Drawing2D;
+  using System.Text;
+  using System.Windows.Forms;
+  public class DocumentMap : Control {
+    public EventHandler TargetChanged;
+    public extern FastColoredTextBox Target { get; set; }
+    public extern float Scale { get; set; }
+    public extern bool ScrollbarVisible { get; set; }
+    public extern DocumentMap();
+    protected virtual extern void OnTargetChanged();
+    protected virtual extern void UnSubscribe(FastColoredTextBox target);
+    protected virtual extern void Subscribe(FastColoredTextBox target);
+    protected virtual extern void Target_VisibleRangeChanged(object sender, EventArgs e);
+    protected virtual extern void Target_SelectionChanged(object sender, EventArgs e);
+    protected virtual extern void Target_Scroll(object sender, ScrollEventArgs e);
+    protected override extern void OnResize(EventArgs e);
+    public extern void NeedRepaint();
+    protected override extern void OnPaint(PaintEventArgs e);
+    protected override extern void OnMouseDown(MouseEventArgs e);
+    protected override extern void OnMouseMove(MouseEventArgs e);
+    protected override extern void Dispose(bool disposing);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.IO;
+  using System.Text;
+  using System.Text.RegularExpressions;
+  public static class EncodingDetector {
+    public static extern Encoding DetectTextFileEncoding(string InputFilename);
+    public static extern Encoding DetectTextFileEncoding(FileStream InputFileStream, long HeuristicSampleSize);
+    public static extern Encoding DetectTextFileEncoding(FileStream InputFileStream, long HeuristicSampleSize, out bool HasBOM);
+    public static extern Encoding DetectBOMBytes(byte[] BOMBytes);
+    public static extern Encoding DetectUnicodeInByteSampleByHeuristics(byte[] SampleBytes);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System.Text;
+  using System.Drawing;
+  using System.Collections.Generic;
+  public class ExportToHTML {
+    public string LineNumbersCSS;
+    public extern bool UseNbsp { get; set; }
+    public extern bool UseForwardNbsp { get; set; }
+    public extern bool UseOriginalFont { get; set; }
+    public extern bool UseStyleTag { get; set; }
+    public extern bool UseBr { get; set; }
+    public extern bool IncludeLineNumbers { get; set; }
+    public extern ExportToHTML();
+    public extern string GetHtml(FastColoredTextBox tb);
+    public extern string GetHtml(Range r);
+    public static extern string GetColorAsString(Color color);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.Drawing;
+  using System.Text;
+  public class ExportToRTF {
+    public extern bool IncludeLineNumbers { get; set; }
+    public extern bool UseOriginalFont { get; set; }
+    public extern ExportToRTF();
+    public extern string GetRtf(FastColoredTextBox tb);
+    public extern string GetRtf(Range r);
+    public static extern string GetColorAsString(Color color);
+  }
+  public class RTFStyleDescriptor {
+    public extern Color ForeColor { get; set; }
+    public extern Color BackColor { get; set; }
+    public extern string AdditionalTags { get; set; }
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.ComponentModel;
+  using System.Diagnostics;
+  using System.Drawing;
+  using System.Drawing.Design;
+  using System.Drawing.Drawing2D;
+  using System.IO;
+  using System.Reflection;
+  using System.Runtime.InteropServices;
+  using System.Text;
+  using System.Text.RegularExpressions;
+  using System.Threading;
+  using System.Windows.Forms;
+  using System.Windows.Forms.Design;
+  using Microsoft.Win32;
+  using Timer = System.Windows.Forms.Timer;
+  public class FastColoredTextBox : UserControl, ISupportInitialize {
+    public readonly List<LineInfo> LineInfos;
+    public int TextHeight;
+    public bool AllowInsertRemoveLines;
+    protected Dictionary<int, int> foldingPairs;
+    protected bool needRecalc;
+    protected bool needRecalcWordWrap;
+    public extern FastColoredTextBox();
+    public extern char[] AutoCompleteBracketsList { get; set; }
+    public extern bool AutoCompleteBrackets { get; set; }
+    public extern ServiceColors ServiceColors { get; set; }
+    public extern Dictionary<int, int> FoldedBlocks { get; }
+    public extern BracketsHighlightStrategy BracketsHighlightStrategy { get; set; }
+    public extern bool WordWrapAutoIndent { get; set; }
+    public extern int WordWrapIndent { get; set; }
+    public extern MacrosManager MacrosManager { get; }
+    public override extern bool AllowDrop { get; set; }
+    public extern Hints Hints { get; set; }
+    public extern int ToolTipDelay { get; set; }
+    public extern ToolTip ToolTip { get; set; }
+    public extern Color BookmarkColor { get; set; }
+    public extern BaseBookmarks Bookmarks { get; set; }
+    public extern bool VirtualSpace { get; set; }
+    public extern FindEndOfFoldingBlockStrategy FindEndOfFoldingBlockStrategy { get; set; }
+    public extern bool AcceptsTab { get; set; }
+    public extern bool AcceptsReturn { get; set; }
+    public extern bool CaretVisible { get; set; }
+    public extern bool CaretBlinking { get; set; }
+    public extern bool ShowCaretWhenInactive { get; set; }
+    public extern Color TextAreaBorderColor { get; set; }
+    public extern TextAreaBorderType TextAreaBorder { get; set; }
+    public extern Color CurrentLineColor { get; set; }
+    public extern Color ChangedLineColor { get; set; }
+    public override extern Color ForeColor { get; set; }
+    public extern int CharHeight { get; set; }
+    public extern int LineInterval { get; set; }
+    public extern int CharWidth { get; set; }
+    public extern int TabLength { get; set; }
+    public extern bool IsChanged { get; set; }
+    public extern int TextVersion { get; }
+    public extern bool ReadOnly { get; set; }
+    public extern bool ShowLineNumbers { get; set; }
+    public extern bool ShowFoldingLines { get; set; }
+    public extern Rectangle TextAreaRect { get; }
+    public extern Color LineNumberColor { get; set; }
+    public extern uint LineNumberStartValue { get; set; }
+    public extern LineNumberFormatting LineNumberFormatting { get; set; }
+    public extern Color IndentBackColor { get; set; }
+    public extern Color PaddingBackColor { get; set; }
+    public extern Color DisabledColor { get; set; }
+    public extern Color CaretColor { get; set; }
+    public extern bool WideCaret { get; set; }
+    public extern Color ServiceLinesColor { get; set; }
+    public extern Padding Paddings { get; set; }
+    public new extern Padding Padding { get; set; }
+    public new extern bool RightToLeft { get; set; }
+    public extern Color FoldingIndicatorColor { get; set; }
+    public extern bool HighlightFoldingIndicator { get; set; }
+    public extern int LeftIndent { get; }
+    public extern int LeftPadding { get; set; }
+    public extern int PreferredLineWidth { get; set; }
+    public extern Style[] Styles { get; }
+    public extern string Hotkeys { get; set; }
+    public extern HotkeysMapping HotkeysMapping { get; set; }
+    public extern TextStyle DefaultStyle { get; set; }
+    public extern SelectionStyle SelectionStyle { get; set; }
+    public extern TextStyle FoldedBlockStyle { get; set; }
+    public extern MarkerStyle BracketsStyle { get; set; }
+    public extern MarkerStyle BracketsStyle2 { get; set; }
+    public extern char LeftBracket { get; set; }
+    public extern char RightBracket { get; set; }
+    public extern char LeftBracket2 { get; set; }
+    public extern char RightBracket2 { get; set; }
+    public extern string CommentPrefix { get; set; }
+    public extern HighlightingRangeType HighlightingRangeType { get; set; }
+    public extern bool IsReplaceMode { get; set; }
+    public extern bool AllowSeveralTextStyleDrawing { get; set; }
+    public extern bool AllowMacroRecording { get; set; }
+    public extern bool AutoIndent { get; set; }
+    public extern bool AutoIndentExistingLines { get; set; }
+    public extern int DelayedEventsInterval { get; set; }
+    public extern int DelayedTextChangedInterval { get; set; }
+    public extern Language Language { get; set; }
+    public extern SyntaxHighlighter SyntaxHighlighter { get; set; }
+    public extern string DescriptionFile { get; set; }
+    public extern Range LeftBracketPosition { get; }
+    public extern Range RightBracketPosition { get; }
+    public extern Range LeftBracketPosition2 { get; }
+    public extern Range RightBracketPosition2 { get; }
+    public extern int StartFoldingLine { get; }
+    public extern int EndFoldingLine { get; }
+    public extern TextSource TextSource { get; set; }
+    public extern bool HasSourceTextBox { get; }
+    public extern FastColoredTextBox SourceTextBox { get; set; }
+    public extern Range VisibleRange { get; }
+    public extern Range Selection { get; set; }
+    public override extern Color BackColor { get; set; }
+    public extern Brush BackBrush { get; set; }
+    public extern bool ShowScrollBars { get; set; }
+    public extern bool Multiline { get; set; }
+    public extern bool WordWrap { get; set; }
+    public extern WordWrapMode WordWrapMode { get; set; }
+    public extern bool SelectionHighlightingForLineBreaksEnabled { get; set; }
+    public extern FindForm findForm { get; }
+    public extern ReplaceForm replaceForm { get; }
+    public override extern bool AutoScroll { get; set; }
+    public extern int LinesCount { get; }
+    public extern Char this[Place place] { get; set; }
+    public extern Line this[int iLine] { get; }
+    public override extern string Text { get; set; }
+    public extern int TextLength { get; }
+    public extern IList<string> Lines { get; }
+    public extern string Html { get; }
+    public extern string Rtf { get; }
+    public extern string SelectedText { get; set; }
+    public extern int SelectionStart { get; set; }
+    public extern int SelectionLength { get; set; }
+    public override extern Font Font { get; set; }
+    public new extern Size AutoScrollMinSize { set; get; }
+    // Inherited from Control in the original; the port declares it because the toolkit's Control has none.
+    public new extern ImeMode ImeMode { get; set; }
+    public extern bool ImeAllowed { get; }
+    public extern bool UndoEnabled { get; }
+    public extern bool RedoEnabled { get; }
+    public extern Range Range { get; }
+    public virtual extern Color SelectionColor { get; set; }
+    public override extern Cursor Cursor { get; set; }
+    public extern int ReservedCountOfLineNumberChars { get; set; }
+    public event EventHandler<ToolTipNeededEventArgs> ToolTipNeeded;
+    public extern int DefaultMarkerSize { get; set; }
+    public extern void ClearHints();
+    public virtual extern Hint AddHint(Range range, Control innerControl, bool scrollToHint, bool inline, bool dock);
+    public extern Hint AddHint(Range range, Control innerControl);
+    public virtual extern Hint AddHint(Range range, string text, bool scrollToHint, bool inline, bool dock);
+    public extern Hint AddHint(Range range, string text);
+    public virtual extern void OnHintClick(Hint hint);
+    protected virtual extern void OnToolTip();
+    public virtual extern void OnVisibleRangeChanged();
+    public new extern void Invalidate();
+    protected virtual extern void OnCharSizeChanged();
+    public event EventHandler<HintClickEventArgs> HintClick;
+    public new event EventHandler<TextChangedEventArgs> TextChanged;
+    public event EventHandler<TextChangingEventArgs> Pasting;
+    public event EventHandler<TextChangingEventArgs> TextChanging;
+    public event EventHandler SelectionChanged;
+    public event EventHandler VisibleRangeChanged;
+    public event EventHandler<TextChangedEventArgs> TextChangedDelayed;
+    public event EventHandler SelectionChangedDelayed;
+    public event EventHandler VisibleRangeChangedDelayed;
+    public event EventHandler<VisualMarkerEventArgs> VisualMarkerClick;
+    public event KeyPressEventHandler KeyPressing;
+    public event KeyPressEventHandler KeyPressed;
+    public event EventHandler<AutoIndentEventArgs> AutoIndentNeeded;
+    public event EventHandler<PaintLineEventArgs> PaintLine;
+    public event EventHandler<LineInsertedEventArgs> LineInserted;
+    public event EventHandler<LineRemovedEventArgs> LineRemoved;
+    public event EventHandler<EventArgs> FoldingHighlightChanged;
+    public event EventHandler<EventArgs> UndoRedoStateChanged;
+    public event EventHandler ZoomChanged;
+    public event EventHandler<CustomActionEventArgs> CustomAction;
+    public event EventHandler ScrollbarsUpdated;
+    public event EventHandler<WordWrapNeededEventArgs> WordWrapNeeded;
+    public extern List<Style> GetStylesOfChar(Place place);
+    protected virtual extern TextSource CreateTextSource();
+    protected virtual extern void InitTextSource(TextSource ts);
+    public extern void NeedRecalc();
+    public extern void NeedRecalc(bool forced);
+    public extern void NeedRecalc(bool forced, bool wordWrapRecalc);
+    public extern bool NavigateForward();
+    public extern bool NavigateBackward();
+    public extern void Navigate(int iLine);
+    protected override extern void OnLoad(EventArgs e);
+    public extern void AddVisualMarker(VisualMarker marker);
+    public virtual extern void OnTextChangedDelayed(Range changedRange);
+    public virtual extern void OnSelectionChangedDelayed();
+    public virtual extern void OnVisibleRangeChangedDelayed();
+    protected override extern void OnHandleCreated(EventArgs e);
+    public extern int AddStyle(Style style);
+    public extern int CheckStylesBufferSize();
+    public virtual extern void ShowFindDialog();
+    public virtual extern void ShowFindDialog(string findText);
+    public virtual extern void ShowReplaceDialog();
+    public virtual extern void ShowReplaceDialog(string findText);
+    public extern int GetLineLength(int iLine);
+    public extern Range GetLine(int iLine);
+    public virtual extern void Copy();
+    protected virtual extern void OnCreateClipboardData(DataObject data);
+    protected extern void SetClipboard(DataObject data);
+    public static extern MemoryStream PrepareHtmlForClipboard(string html);
+    public virtual extern void Cut();
+    public virtual extern void Paste();
+    public extern void SelectAll();
+    public extern void GoEnd();
+    public extern void GoHome();
+    public virtual extern void Clear();
+    public extern void ClearStylesBuffer();
+    public extern void ClearStyle(StyleIndex styleIndex);
+    public extern void ClearUndo();
+    public virtual extern void InsertText(string text);
+    public virtual extern void InsertText(string text, bool jumpToCaret);
+    public virtual extern Range InsertText(string text, Style style);
+    public virtual extern Range InsertText(string text, Style style, bool jumpToCaret);
+    public virtual extern Range InsertTextAndRestoreSelection(Range replaceRange, string text, Style style);
+    public virtual extern void AppendText(string text);
+    public virtual extern void AppendText(string text, Style style);
+    public extern int GetStyleIndex(Style style);
+    public extern StyleIndex GetStyleIndexMask(Style[] styles);
+    public static extern SizeF GetCharSize(Font font, char c);
+    public static extern IntPtr ImmGetContext(IntPtr hWnd);
+    public static extern IntPtr ImmAssociateContext(IntPtr hWnd, IntPtr hIMC);
+    protected override extern void WndProc(ref Message m);
+    public extern void OnScroll(ScrollEventArgs se, bool alignByLines);
+    protected override extern void OnScroll(ScrollEventArgs se);
+    protected virtual extern void InsertChar(char c);
+    public virtual extern void ClearSelected();
+    public extern void ClearCurrentLine();
+    public static extern void CalcCutOffs(List<int> cutOffPositions, int maxCharsPerLine, int maxCharsPerSecondaryLine, bool allowIME, bool charWrap, Line line);
+    public static extern bool IsCJKLetter(char c);
+    protected override extern void OnClientSizeChanged(EventArgs e);
+    public extern void UpdateScrollbars();
+    protected virtual extern void OnScrollbarsUpdated();
+    public extern void DoCaretVisible();
+    public extern void ScrollLeft();
+    public extern void DoSelectionVisible();
+    public extern void DoRangeVisible(Range range);
+    public extern void DoRangeVisible(Range range, bool tryToCentre);
+    protected override extern void OnKeyUp(KeyEventArgs e);
+    protected override extern void OnKeyDown(KeyEventArgs e);
+    protected override extern bool ProcessDialogKey(Keys keyData);
+    public virtual extern bool ProcessKey(Keys keyData);
+    protected virtual extern void OnCustomAction(CustomActionEventArgs e);
+    public extern bool GotoNextBookmark(int iLine);
+    public extern bool GotoPrevBookmark(int iLine);
+    public virtual extern void BookmarkLine(int iLine);
+    public virtual extern void UnbookmarkLine(int iLine);
+    public virtual extern void MoveSelectedLinesDown();
+    public virtual extern void MoveSelectedLinesUp();
+    public virtual extern void UpperCase();
+    public virtual extern void LowerCase();
+    public virtual extern void TitleCase();
+    public virtual extern void SentenceCase();
+    public extern void CommentSelected();
+    public virtual extern void CommentSelected(string commentPrefix);
+    public extern void OnKeyPressing(KeyPressEventArgs args);
+    public extern void OnKeyPressed(char c);
+    protected override extern bool ProcessMnemonic(char charCode);
+    protected override extern bool ProcessKeyMessage(ref Message m);
+    public virtual extern bool ProcessKey(char c, Keys modifiers);
+    public extern bool AutoIndentChars { get; set; }
+    public extern string AutoIndentCharsPatterns { get; set; }
+    public extern void DoAutoIndentChars(int iLine);
+    protected extern void DoAutoIndentChars(int iLine, Regex regex);
+    protected virtual extern void FindChar(char c);
+    public virtual extern void DoAutoIndentIfNeed();
+    public virtual extern void DoAutoIndent(int iLine);
+    public virtual extern int CalcAutoIndent(int iLine);
+    protected extern int GetMinStartSpacesCount(int fromLine, int toLine);
+    protected extern int GetMaxStartSpacesCount(int fromLine, int toLine);
+    public virtual extern void Undo();
+    public virtual extern void Redo();
+    protected override extern bool IsInputKey(Keys keyData);
+    protected override extern void OnPaintBackground(PaintEventArgs e);
+    public extern void DrawText(Graphics gr, Place start, Size size);
+    protected override extern void OnPaint(PaintEventArgs e);
+    protected virtual extern void DrawFoldingLines(PaintEventArgs e, int startLine, int endLine);
+    protected override extern void OnEnter(EventArgs e);
+    protected override extern void OnMouseUp(MouseEventArgs e);
+    protected override extern void OnMouseDown(MouseEventArgs e);
+    protected virtual extern void CheckAndChangeSelectionType();
+    protected override extern void OnMouseWheel(MouseEventArgs e);
+    public extern void ChangeFontSize(int step);
+    public extern int Zoom { get; set; }
+    protected virtual extern void OnZoomChanged();
+    protected override extern void OnMouseLeave(EventArgs e);
+    protected Range draggedRange;
+    protected override extern void OnMouseMove(MouseEventArgs e);
+    protected override extern void OnMouseDoubleClick(MouseEventArgs e);
+    public extern int YtoLineIndex(int y);
+    public extern Place PointToPlace(Point point);
+    public extern int PointToPosition(Point point);
+    public virtual extern void OnTextChanging(ref string text);
+    public virtual extern void OnTextChanging();
+    public virtual extern void OnTextChanged();
+    public virtual extern void OnTextChanged(int fromLine, int toLine);
+    public virtual extern void OnTextChanged(Range r);
+    public extern void BeginUpdate();
+    public extern void EndUpdate();
+    protected virtual extern void OnTextChanged(TextChangedEventArgs args);
+    public virtual extern void OnSelectionChanged();
+    protected virtual extern void OnFoldingHighlightChanged();
+    protected override extern void OnGotFocus(EventArgs e);
+    protected override extern void OnLostFocus(EventArgs e);
+    public extern int PlaceToPosition(Place point);
+    public extern Place PositionToPlace(int pos);
+    public extern Point PositionToPoint(int pos);
+    public extern Point PlaceToPoint(Place place);
+    public extern Range GetRange(int fromPos, int toPos);
+    public extern Range GetRange(Place fromPlace, Place toPlace);
+    public extern IEnumerable<Range> GetRanges(string regexPattern);
+    public extern IEnumerable<Range> GetRanges(string regexPattern, RegexOptions options);
+    public extern string GetLineText(int iLine);
+    public virtual extern void ExpandFoldedBlock(int iLine);
+    public virtual extern void AdjustFolding();
+    public virtual extern void ExpandBlock(int fromLine, int toLine);
+    public extern void ExpandBlock(int iLine);
+    public virtual extern void CollapseAllFoldingBlocks();
+    public virtual extern void ExpandAllFoldingBlocks();
+    public virtual extern void CollapseFoldingBlock(int iLine);
+    protected virtual extern int FindEndOfFoldingBlock(int iStartLine, int maxLines);
+    public extern string GetLineFoldingStartMarker(int iLine);
+    public extern string GetLineFoldingEndMarker(int iLine);
+    protected virtual extern void RecalcFoldingLines();
+    public virtual extern void CollapseBlock(int fromLine, int toLine);
+    public virtual extern void IncreaseIndent();
+    public virtual extern void DecreaseIndent();
+    protected virtual extern void DecreaseIndentOfSingleLine();
+    public virtual extern void DoAutoIndent();
+    public virtual extern void InsertLinePrefix(string prefix);
+    public virtual extern void RemoveLinePrefix(string prefix);
+    public extern void BeginAutoUndo();
+    public extern void EndAutoUndo();
+    public virtual extern void OnVisualMarkerClick(MouseEventArgs args, StyleVisualMarker marker);
+    protected virtual extern void OnMarkerClick(MouseEventArgs args, VisualMarker marker);
+    protected virtual extern void OnMarkerDoubleClick(VisualMarker marker);
+    public extern Range GetBracketsRange(Place placeInsideBrackets, char leftBracket, char rightBracket, bool includeBrackets);
+    public extern bool SelectNext(string regexPattern, bool backward = false, RegexOptions options = RegexOptions.None);
+    public virtual extern void OnSyntaxHighlight(TextChangedEventArgs args);
+    public virtual extern void Print(Range range, PrintDialogSettings settings);
+    protected virtual extern string PrepareHtmlText(string s);
+    public extern void Print(PrintDialogSettings settings);
+    public extern void Print();
+    protected override extern void Dispose(bool disposing);
+    protected virtual extern void OnPaintLine(PaintLineEventArgs e);
+    public extern void OpenFile(string fileName, Encoding enc);
+    public extern void OpenFile(string fileName);
+    public extern void OpenBindingFile(string fileName, Encoding enc);
+    public extern void CloseBindingFile();
+    public extern void SaveToFile(string fileName, Encoding enc);
+    public extern void SetVisibleState(int iLine, VisibleState state);
+    public extern VisibleState GetVisibleState(int iLine);
+    public extern void ShowGoToDialog();
+    public extern void SetSelectedLine(int lineNumberToSelect);
+    public extern void OnUndoRedoStateChanged();
+    public extern List<int> FindLines(string searchPattern, RegexOptions options);
+    public extern void RemoveLines(List<int> iLines);
+    extern void ISupportInitialize.BeginInit();
+    extern void ISupportInitialize.EndInit();
+    protected override extern void OnDragEnter(DragEventArgs e);
+    protected override extern void OnDragDrop(DragEventArgs e);
+    protected virtual extern void DoDragDrop(Place place, string text);
+    protected override extern void OnDragOver(DragEventArgs e);
+    protected override extern void OnDragLeave(EventArgs e);
+  }
+  public class PaintLineEventArgs : PaintEventArgs {
+    public extern PaintLineEventArgs(int iLine, Rectangle rect, Graphics gr, Rectangle clipRect);
+    public extern int LineIndex { get; }
+    public extern Rectangle LineRect { get; }
+  }
+  public class LineInsertedEventArgs : EventArgs {
+    public extern LineInsertedEventArgs(int index, int count);
+    public extern int Index { get; }
+    public extern int Count { get; }
+  }
+  public class LineRemovedEventArgs : EventArgs {
+    public extern LineRemovedEventArgs(int index, int count, List<int> removedLineIds);
+    public extern int Index { get; }
+    public extern int Count { get; }
+    public extern List<int> RemovedLineUniqueIds { get; }
+  }
+  public class TextChangedEventArgs : EventArgs {
+    public extern TextChangedEventArgs(Range changedRange);
+    public extern Range ChangedRange { get; set; }
+  }
+  public class TextChangingEventArgs : EventArgs {
+    public extern string InsertingText { get; set; }
+    public extern bool Cancel { get; set; }
+  }
+  public class WordWrapNeededEventArgs : EventArgs {
+    public extern List<int> CutOffPositions { get; }
+    public extern bool ImeAllowed { get; }
+    public extern Line Line { get; }
+    public extern WordWrapNeededEventArgs(List<int> cutOffPositions, bool imeAllowed, Line line);
+  }
+  public enum WordWrapMode { WordWrapControlWidth, WordWrapPreferredWidth, CharWrapControlWidth, CharWrapPreferredWidth, Custom }
+  public class PrintDialogSettings {
+    public extern PrintDialogSettings();
+    public extern bool ShowPageSetupDialog { get; set; }
+    public extern bool ShowPrintDialog { get; set; }
+    public extern bool ShowPrintPreviewDialog { get; set; }
+    public extern string Title { get; set; }
+    public extern string Footer { get; set; }
+    public extern string Header { get; set; }
+    public extern bool IncludeLineNumbers { get; set; }
+  }
+  public class AutoIndentEventArgs : EventArgs {
+    public extern AutoIndentEventArgs(int iLine, string lineText, string prevLineText, int tabLength, int currentIndentation);
+    public extern int iLine { get; }
+    public extern int TabLength { get; }
+    public extern string LineText { get; }
+    public extern string PrevLineText { get; }
+    public extern int Shift { get; set; }
+    public extern int ShiftNextLines { get; set; }
+    public extern int AbsoluteIndentation { get; set; }
+  }
+  public enum HighlightingRangeType { ChangedRange, VisibleRange, AllTextRange }
+  public enum FindEndOfFoldingBlockStrategy { Strategy1, Strategy2 }
+  public enum BracketsHighlightStrategy { Strategy1, Strategy2 }
+  public class ToolTipNeededEventArgs : EventArgs {
+    public extern ToolTipNeededEventArgs(Place place, string hoveredWord);
+    public extern Place Place { get; }
+    public extern string HoveredWord { get; }
+    public extern string ToolTipTitle { get; set; }
+    public extern string ToolTipText { get; set; }
+    public extern ToolTipIcon ToolTipIcon { get; set; }
+  }
+  public class HintClickEventArgs : EventArgs {
+    public extern HintClickEventArgs(Hint hint);
+    public extern Hint Hint { get; }
+  }
+  public class CustomActionEventArgs : EventArgs {
+    public extern FCTBAction Action { get; }
+    public extern CustomActionEventArgs(FCTBAction action);
+  }
+  public enum TextAreaBorderType { None, Single, Shadow }
+  [System.Flags] public enum ScrollDirection : ushort { None = 0, Left = 1, Right = 2, Up = 4, Down = 8 }
+  public class ServiceColors {
+    public extern Color CollapseMarkerForeColor { get; set; }
+    public extern Color CollapseMarkerBackColor { get; set; }
+    public extern Color CollapseMarkerBorderColor { get; set; }
+    public extern Color ExpandMarkerForeColor { get; set; }
+    public extern Color ExpandMarkerBackColor { get; set; }
+    public extern Color ExpandMarkerBorderColor { get; set; }
+    public extern ServiceColors();
+  }
+  [System.Flags] public enum StyleIndex : ushort { None = 0, Style0 = 0x1, Style1 = 0x2, Style2 = 0x4, Style3 = 0x8, Style4 = 0x10, Style5 = 0x20, Style6 = 0x40, Style7 = 0x80, Style8 = 0x100, Style9 = 0x200, Style10 = 0x400, Style11 = 0x800, Style12 = 0x1000, Style13 = 0x2000, Style14 = 0x4000, Style15 = 0x8000, All = 0xffff }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.Text;
+  using System.IO;
+  public class FileTextSource : TextSource, IDisposable {
+    public event EventHandler<LineNeededEventArgs> LineNeeded;
+    public event EventHandler<LinePushedEventArgs> LinePushed;
+    public extern FileTextSource(FastColoredTextBox currentTB);
+    public extern void OpenFile(string fileName, Encoding enc);
+    public extern void CloseFile();
+    public extern string SaveEOL { get; set; }
+    public override extern void SaveToFile(string fileName, Encoding enc);
+    public override extern void ClearIsChanged();
+    public override extern Line this[int i] { get; set; }
+    public override extern void InsertLine(int index, Line line);
+    public override extern void RemoveLine(int index, int count);
+    public override extern void Clear();
+    public override extern int GetLineLength(int i);
+    public override extern bool LineHasFoldingStartMarker(int iLine);
+    public override extern bool LineHasFoldingEndMarker(int iLine);
+    public override extern void Dispose();
+  }
+  public class LineNeededEventArgs : EventArgs {
+    public extern string SourceLineText { get; }
+    public extern int DisplayedLineIndex { get; }
+    public extern string DisplayedLineText { get; set; }
+    public extern LineNeededEventArgs(string sourceLineText, int displayedLineIndex);
+  }
+  public class LinePushedEventArgs : EventArgs {
+    public extern string SourceLineText { get; }
+    public extern int DisplayedLineIndex { get; }
+    public extern string DisplayedLineText { get; }
+    public extern string SavedText { get; set; }
+    public extern LinePushedEventArgs(string sourceLineText, int displayedLineIndex, string displayedLineText);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Windows.Forms;
+  using System.Text.RegularExpressions;
+  using System.Collections.Generic;
+  public class FindForm : Form {
+    protected override extern void Dispose(bool disposing);
+    public System.Windows.Forms.TextBox tbFind;
+    public extern FindForm(FastColoredTextBox tb);
+    public virtual extern void FindNext(string pattern);
+    protected override extern bool ProcessCmdKey(ref Message msg, Keys keyData);
+    protected override extern void OnActivated(EventArgs e);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Windows.Forms;
+  public class GoToForm : Form {
+    protected override extern void Dispose(bool disposing);
+    public extern int SelectedLineNumber { get; set; }
+    public extern int TotalLineCount { get; set; }
+    public extern GoToForm();
+    protected override extern void OnLoad(EventArgs e);
+    protected override extern void OnShown(EventArgs e);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.Drawing;
+  using System.Drawing.Drawing2D;
+  using System.Text;
+  using System.Windows.Forms;
+  public class Hints : ICollection<Hint>, IDisposable {
+    public extern Hints(FastColoredTextBox tb);
+    protected virtual extern void OnTextBoxKeyDown(object sender, System.Windows.Forms.KeyEventArgs e);
+    protected virtual extern void OnTextBoxTextChanged(object sender, TextChangedEventArgs e);
+    public extern void Dispose();
+    public extern IEnumerator<Hint> GetEnumerator();
+    extern System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator();
+    public extern void Clear();
+    public extern void Add(Hint hint);
+    public extern bool Contains(Hint item);
+    public extern void CopyTo(Hint[] array, int arrayIndex);
+    public extern int Count { get; }
+    public extern bool IsReadOnly { get; }
+    public extern bool Remove(Hint item);
+  }
+  public class Hint {
+    public extern string Text { get; set; }
+    public extern Range Range { get; set; }
+    public extern Color BackColor { get; set; }
+    public extern Color BackColor2 { get; set; }
+    public extern Color BorderColor { get; set; }
+    public extern Color ForeColor { get; set; }
+    public extern StringAlignment TextAlignment { get; set; }
+    public extern Font Font { get; set; }
+    public event EventHandler Click;
+    public extern Control InnerControl { get; set; }
+    public extern DockStyle Dock { get; set; }
+    public extern int Width { get; set; }
+    public extern int Height { get; set; }
+    public extern UnfocusablePanel HostPanel { get; }
+    public extern object Tag { get; set; }
+    public extern Cursor Cursor { get; set; }
+    public extern bool Inline { get; set; }
+    public virtual extern void DoVisible();
+    private extern Hint(Range range, Control innerControl, string text, bool inline, bool dock);
+    public extern Hint(Range range, string text, bool inline, bool dock);
+    public extern Hint(Range range, string text);
+    public extern Hint(Range range, Control innerControl, bool inline, bool dock);
+    public extern Hint(Range range, Control innerControl);
+    protected virtual extern void Init();
+    protected virtual extern void OnClick(object sender, EventArgs e);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections;
+  using System.Collections.Generic;
+  using System.ComponentModel;
+  using System.ComponentModel.Design;
+  using System.Drawing;
+  using System.Drawing.Design;
+  using System.Globalization;
+  using System.Reflection;
+  using System.Text;
+  using System.Threading;
+  using System.Windows.Forms;
+  using System.Windows.Forms.Design;
+  using KEYS = System.Windows.Forms.Keys;
+  public class HotkeysMapping : SortedDictionary<Keys, FCTBAction> {
+    public virtual extern void InitDefault();
+    public override extern string ToString();
+    public static extern HotkeysMapping Parse(string s);
+  }
+  public enum FCTBAction { None, AutocompleteMenu, AutoIndentChars, BookmarkLine, ClearHints, ClearWordLeft, ClearWordRight, CommentSelected, Copy, Cut, DeleteCharRight, FindChar, FindDialog, FindNext, GoDown, GoDownWithSelection, GoDown_ColumnSelectionMode, GoEnd, GoEndWithSelection, GoFirstLine, GoFirstLineWithSelection, GoHome, GoHomeWithSelection, GoLastLine, GoLastLineWithSelection, GoLeft, GoLeftWithSelection, GoLeft_ColumnSelectionMode, GoPageDown, GoPageDownWithSelection, GoPageUp, GoPageUpWithSelection, GoRight, GoRightWithSelection, GoRight_ColumnSelectionMode, GoToDialog, GoNextBookmark, GoPrevBookmark, GoUp, GoUpWithSelection, GoUp_ColumnSelectionMode, GoWordLeft, GoWordLeftWithSelection, GoWordRight, GoWordRightWithSelection, IndentIncrease, IndentDecrease, LowerCase, MacroExecute, MacroRecord, MoveSelectedLinesDown, MoveSelectedLinesUp, NavigateBackward, NavigateForward, Paste, Redo, ReplaceDialog, ReplaceMode, ScrollDown, ScrollUp, SelectAll, UnbookmarkLine, Undo, UpperCase, ZoomIn, ZoomNormal, ZoomOut, CustomAction1, CustomAction2, CustomAction3, CustomAction4, CustomAction5, CustomAction6, CustomAction7, CustomAction8, CustomAction9, CustomAction10, CustomAction11, CustomAction12, CustomAction13, CustomAction14, CustomAction15, CustomAction16, CustomAction17, CustomAction18, CustomAction19, CustomAction20 }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.ComponentModel;
+  using System.Data;
+  using System.Drawing;
+  using System.Text;
+  using System.Windows.Forms;
+  public class HotkeysEditorForm : Form {
+    protected override extern void Dispose(bool disposing);
+    public extern HotkeysEditorForm(HotkeysMapping hotkeys);
+    public extern HotkeysMapping GetHotkeys();
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  public class LimitedStack<T> {
+    public extern int MaxItemCount { get; }
+    public extern int Count { get; }
+    public extern LimitedStack(int maxItemCount);
+    public extern T Pop();
+    public extern T Peek();
+    public extern void Push(T item);
+    public extern void Clear();
+    public extern T[] ToArray();
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System.Collections.Generic;
+  using System;
+  using System.Text;
+  using System.Drawing;
+  public class Line : IList<Char> {
+    protected List<Char> chars;
+    public extern string FoldingStartMarker { get; set; }
+    public extern string FoldingEndMarker { get; set; }
+    public extern bool IsChanged { get; set; }
+    public extern DateTime LastVisit { get; set; }
+    public extern Brush BackgroundBrush { get; set; }
+    public extern int UniqueId { get; }
+    public extern int AutoIndentSpacesNeededCount { get; set; }
+    internal extern Line(int uid);
+    public extern void ClearStyle(StyleIndex styleIndex);
+    public virtual extern string Text { get; }
+    public extern void ClearFoldingMarkers();
+    public extern int StartSpacesCount { get; }
+    public extern int IndexOf(Char item);
+    public extern void Insert(int index, Char item);
+    public extern void RemoveAt(int index);
+    public extern Char this[int index] { get; set; }
+    public extern void Add(Char item);
+    public extern void Clear();
+    public extern bool Contains(Char item);
+    public extern void CopyTo(Char[] array, int arrayIndex);
+    public extern int Count { get; }
+    public extern bool IsReadOnly { get; }
+    public extern bool Remove(Char item);
+    public extern IEnumerator<Char> GetEnumerator();
+    extern System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator();
+    public virtual extern void RemoveRange(int index, int count);
+    public virtual extern void TrimExcess();
+    public virtual extern void AddRange(IEnumerable<Char> collection);
+  }
+  public struct LineInfo {
+    public VisibleState VisibleState;
+    public extern LineInfo(int startY);
+    public extern List<int> CutOffPositions { get; }
+    public extern int WordWrapStringsCount { get; }
+    public extern int GetWordWrapStringIndex(int iChar);
+  }
+  public enum VisibleState : byte { Visible, StartOfHiddenBlock, Hidden }
+  public enum IndentMarker { None, Increased, Decreased }
+}
+
+namespace FastColoredTextBoxNS {
+  public abstract class LineNumberFormatting {
+    public abstract string FromLineNumberToString(int lineNumber);
+    public abstract bool TryParseStringIntoLineNumber(string lineNumber, out int parsedLineNumber);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.Text;
+  public class LinesAccessor : IList<string> {
+    public extern LinesAccessor(IList<Line> ts);
+    public extern int IndexOf(string item);
+    public extern void Insert(int index, string item);
+    public extern void RemoveAt(int index);
+    public extern string this[int index] { get; set; }
+    public extern void Add(string item);
+    public extern void Clear();
+    public extern bool Contains(string item);
+    public extern void CopyTo(string[] array, int arrayIndex);
+    public extern int Count { get; }
+    public extern bool IsReadOnly { get; }
+    public extern bool Remove(string item);
+    public extern IEnumerator<string> GetEnumerator();
+    extern System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator();
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System.Collections.Generic;
+  using System.Globalization;
+  using System.IO;
+  using System.Text;
+  using System.Threading;
+  using System.Windows.Forms;
+  using System.Xml;
+  public class MacrosManager {
+    internal extern MacrosManager(FastColoredTextBox ctrl);
+    public extern bool AllowMacroRecordingByUser { get; set; }
+    public extern bool IsRecording { get; set; }
+    public extern FastColoredTextBox UnderlayingControl { get; }
+    public extern void ExecuteMacros();
+    public extern void AddCharToMacros(char c, Keys modifiers);
+    public extern void AddKeyToMacros(Keys keyData);
+    public extern void ClearMacros();
+    public extern bool MacroIsEmpty { get; }
+    public extern string Macros { get; set; }
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  public struct Place : IEquatable<Place> {
+    public int iChar;
+    public int iLine;
+    public extern Place(int iChar, int iLine);
+    public extern void Offset(int dx, int dy);
+    public extern bool Equals(Place other);
+    public override extern bool Equals(object obj);
+    public override extern int GetHashCode();
+    public static extern bool operator !=(Place p1, Place p2);
+    public static extern bool operator ==(Place p1, Place p2);
+    public static extern bool operator <(Place p1, Place p2);
+    public static extern bool operator <=(Place p1, Place p2);
+    public static extern bool operator>(Place p1, Place p2);
+    public static extern bool operator >=(Place p1, Place p2);
+    public static extern Place operator +(Place p1, Place p2);
+    public static extern Place Empty { get; }
+    public override extern string ToString();
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.Text;
+  using System.Runtime.InteropServices;
+  public static class PlatformType {
+    public static extern Platform GetOperationSystemPlatform();
+  }
+  public enum Platform { X86, X64, Unknown }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Text;
+  using System.Drawing;
+  using System.Text.RegularExpressions;
+  using System.Collections.Generic;
+  public class Range : IEnumerable<Place> {
+    public readonly FastColoredTextBox tb;
+    public extern Range(FastColoredTextBox tb);
+    public virtual extern bool IsEmpty { get; }
+    public extern bool ColumnSelectionMode { get; set; }
+    public extern Range(FastColoredTextBox tb, int iStartChar, int iStartLine, int iEndChar, int iEndLine);
+    public extern Range(FastColoredTextBox tb, Place start, Place end);
+    public extern Range(FastColoredTextBox tb, int iLine);
+    public extern bool Contains(Place place);
+    public virtual extern Range GetIntersectionWith(Range range);
+    public extern Range GetUnionWith(Range range);
+    public extern void SelectAll();
+    public extern Place Start { get; set; }
+    public extern Place End { get; set; }
+    public virtual extern string Text { get; }
+    public extern int Length { get; }
+    public extern int TextLength { get; }
+    public extern char CharAfterStart { get; }
+    public extern char CharBeforeStart { get; }
+    public extern string GetCharsBeforeStart(int charsCount);
+    public extern string GetCharsAfterStart(int charsCount);
+    public extern Range Clone();
+    public extern int FromLine { get; }
+    public extern int ToLine { get; }
+    public extern bool GoRight();
+    public virtual extern bool GoRightThroughFolded();
+    public extern bool GoLeft();
+    public extern bool GoLeftThroughFolded();
+    public extern void GoLeft(bool shift);
+    public extern void GoRight(bool shift);
+    public extern void SetStyle(Style style);
+    public extern void SetStyle(Style style, string regexPattern);
+    public extern void SetStyle(Style style, Regex regex);
+    public extern void SetStyle(Style style, string regexPattern, RegexOptions options);
+    public extern void SetStyle(StyleIndex styleLayer, string regexPattern, RegexOptions options);
+    public extern void SetStyle(StyleIndex styleLayer, Regex regex);
+    public extern void SetStyle(StyleIndex styleIndex);
+    public extern void SetFoldingMarkers(string startFoldingPattern, string finishFoldingPattern);
+    public extern void SetFoldingMarkers(string startFoldingPattern, string finishFoldingPattern, RegexOptions options);
+    public extern void SetFoldingMarkers(string foldingPattern, RegexOptions options);
+    public extern IEnumerable<Range> GetRanges(string regexPattern);
+    public extern IEnumerable<Range> GetRanges(string regexPattern, RegexOptions options);
+    public extern IEnumerable<Range> GetRangesByLines(string regexPattern, RegexOptions options);
+    public extern IEnumerable<Range> GetRangesByLines(Regex regex);
+    public extern IEnumerable<Range> GetRangesByLinesReversed(string regexPattern, RegexOptions options);
+    public extern IEnumerable<Range> GetRanges(Regex regex);
+    public extern void ClearStyle(params Style[] styles);
+    public extern void ClearStyle(StyleIndex styleIndex);
+    public extern void ClearFoldingMarkers();
+    public extern void BeginUpdate();
+    public extern void EndUpdate();
+    public override extern string ToString();
+    public extern void Normalize();
+    public extern void Inverse();
+    public extern void Expand();
+    extern IEnumerator<Place> IEnumerable<Place>.GetEnumerator();
+    extern System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator();
+    public extern IEnumerable<Char> Chars { get; }
+    public extern Range GetFragment(string allowedSymbolsPattern);
+    public extern Range GetFragment(Style style, bool allowLineBreaks);
+    public extern Range GetFragment(string allowedSymbolsPattern, RegexOptions options);
+    public extern void GoWordLeft(bool shift);
+    public extern void GoWordRight(bool shift, bool goToStartOfNextWord = false);
+    public static extern StyleIndex ToStyleIndex(int i);
+    public extern RangeRect Bounds { get; }
+    public extern IEnumerable<Range> GetSubRanges(bool includeEmpty);
+    public extern bool ReadOnly { get; set; }
+    public extern bool IsReadOnlyLeftChar();
+    public extern bool IsReadOnlyRightChar();
+    public extern IEnumerable<Place> GetPlacesCyclic(Place startPlace, bool backward = false);
+  }
+  public struct RangeRect {
+    public extern RangeRect(int iStartLine, int iStartChar, int iEndLine, int iEndChar);
+    public int iStartLine;
+    public int iStartChar;
+    public int iEndLine;
+    public int iEndChar;
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Windows.Forms;
+  using System.Text.RegularExpressions;
+  using System.Collections.Generic;
+  public class ReplaceForm : Form {
+    protected override extern void Dispose(bool disposing);
+    public System.Windows.Forms.TextBox tbFind;
+    public System.Windows.Forms.TextBox tbReplace;
+    public extern ReplaceForm(FastColoredTextBox tb);
+    public extern List<Range> FindAll(string pattern);
+    public extern bool Find(string pattern);
+    protected override extern bool ProcessCmdKey(ref Message msg, Keys keyData);
+    protected override extern void OnActivated(EventArgs e);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.ComponentModel;
+  using System.Drawing;
+  using System.Data;
+  using System.Drawing.Drawing2D;
+  using System.Text;
+  using System.Windows.Forms;
+  public class Ruler : UserControl {
+    protected override extern void Dispose(bool disposing);
+    public EventHandler TargetChanged;
+    public extern Color BackColor2 { get; set; }
+    public extern Color TickColor { get; set; }
+    public extern Color CaretTickColor { get; set; }
+    public extern FastColoredTextBox Target { get; set; }
+    public extern Ruler();
+    protected virtual extern void OnTargetChanged();
+    protected virtual extern void UnSubscribe(FastColoredTextBox target);
+    protected virtual extern void Subscribe(FastColoredTextBox target);
+    protected virtual extern void target_Scroll(object sender, ScrollEventArgs e);
+    protected override extern void OnResize(EventArgs e);
+    protected override extern void OnPaint(PaintEventArgs e);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System.Drawing;
+  using System;
+  using System.Drawing.Drawing2D;
+  using System.Collections.Generic;
+  public abstract class Style : IDisposable {
+    public virtual extern bool IsExportable { get; set; }
+    public event EventHandler<VisualMarkerEventArgs> VisualMarkerClick;
+    public extern Style();
+    public abstract void Draw(Graphics gr, Point position, Range range);
+    public virtual extern void OnVisualMarkerClick(FastColoredTextBox tb, VisualMarkerEventArgs args);
+    protected virtual extern void AddVisualMarker(FastColoredTextBox tb, StyleVisualMarker marker);
+    public static extern Size GetSizeOfRange(Range range);
+    public static extern GraphicsPath GetRoundedRectangle(Rectangle rect, int d);
+    public virtual extern void Dispose();
+    public virtual extern string GetCSS();
+    public virtual extern RTFStyleDescriptor GetRTF();
+  }
+  public class TextStyle : Style {
+    public extern Brush ForeBrush { get; set; }
+    public extern Brush BackgroundBrush { get; set; }
+    public extern FontStyle FontStyle { get; set; }
+    public StringFormat stringFormat;
+    public extern TextStyle(Brush foreBrush, Brush backgroundBrush, FontStyle fontStyle);
+    public override extern void Draw(Graphics gr, Point position, Range range);
+    public override extern string GetCSS();
+    public override extern RTFStyleDescriptor GetRTF();
+  }
+  public class FoldedBlockStyle : TextStyle {
+    public extern FoldedBlockStyle(Brush foreBrush, Brush backgroundBrush, FontStyle fontStyle);
+    public override extern void Draw(Graphics gr, Point position, Range range);
+  }
+  public class SelectionStyle : Style {
+    public extern Brush BackgroundBrush { get; set; }
+    public extern Brush ForegroundBrush { get; }
+    public override extern bool IsExportable { get; set; }
+    public extern SelectionStyle(Brush backgroundBrush, Brush foregroundBrush = null);
+    public override extern void Draw(Graphics gr, Point position, Range range);
+  }
+  public class MarkerStyle : Style {
+    public extern Brush BackgroundBrush { get; set; }
+    public extern MarkerStyle(Brush backgroundBrush);
+    public override extern void Draw(Graphics gr, Point position, Range range);
+    public override extern string GetCSS();
+  }
+  public class ShortcutStyle : Style {
+    public Pen borderPen;
+    public extern ShortcutStyle(Pen borderPen);
+    public override extern void Draw(Graphics gr, Point position, Range range);
+  }
+  public class WavyLineStyle : Style {
+    public extern WavyLineStyle(int alpha, Color color);
+    public override extern void Draw(Graphics gr, Point pos, Range range);
+    public override extern void Dispose();
+  }
+  public class ReadOnlyStyle : Style {
+    public extern ReadOnlyStyle();
+    public override extern void Draw(Graphics gr, Point position, Range range);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System.Collections.Generic;
+  using System.Text.RegularExpressions;
+  using System;
+  public class SyntaxDescriptor : IDisposable {
+    public char leftBracket;
+    public char rightBracket;
+    public char leftBracket2;
+    public char rightBracket2;
+    public BracketsHighlightStrategy bracketsHighlightStrategy;
+    public readonly List<Style> styles;
+    public readonly List<RuleDesc> rules;
+    public readonly List<FoldingDesc> foldings;
+    public extern void Dispose();
+  }
+  public class RuleDesc {
+    public string pattern;
+    public RegexOptions options;
+    public Style style;
+    public extern Regex Regex { get; }
+  }
+  public class FoldingDesc {
+    public string startMarkerRegex;
+    public string finishMarkerRegex;
+    public RegexOptions options;
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.Drawing;
+  using System.Globalization;
+  using System.IO;
+  using System.Text.RegularExpressions;
+  using System.Xml;
+  public class SyntaxHighlighter : IDisposable {
+    protected static readonly Platform platformType;
+    public readonly Style BlueBoldStyle;
+    public readonly Style BlueStyle;
+    public readonly Style BoldStyle;
+    public readonly Style BrownStyle;
+    public readonly Style GrayStyle;
+    public readonly Style GreenStyle;
+    public readonly Style MagentaStyle;
+    public readonly Style MaroonStyle;
+    public readonly Style RedStyle;
+    public readonly Style BlackStyle;
+    public readonly Style ForestGreenStyle;
+    public readonly Style CrimsonStyle;
+    public readonly Style OrangeStyle;
+    public readonly Style DodgerBlueStyle;
+    public readonly Style BlackItalicStyle;
+    public readonly Style RedBkgdYellowStyle;
+    public readonly Style RedBoldStyle;
+    public readonly TextStyle GreenStyleItalic;
+    public readonly TextStyle LightBlueStyle;
+    protected readonly Dictionary<string, SyntaxDescriptor> descByXMLfileNames;
+    protected readonly List<Style> resilientStyles;
+    protected Regex BatchFileStringRegex1;
+    protected Regex BatchFileVariableRegex1, BatchFileVariableRegex2;
+    protected Regex BatchFileAttrRegex;
+    protected Regex BatchFileClassNameRegex;
+    protected Regex BatchFileSymbolRegex1, BatchFileSymbolRegex2, BatchFileSymbolRegex3;
+    protected Regex BatchFileKeywordRegex1, BatchFileKeywordRegex2, BatchFileKeywordRegex3;
+    protected Regex BatchFileOutKeyRegex;
+    protected Regex BatchFileCommentRegex1, BatchFileCommentRegex2;
+    protected Regex CSharpAttributeRegex, CSharpClassNameRegex;
+    protected Regex CSharpCommentRegex1, CSharpCommentRegex2, CSharpCommentRegex3;
+    protected Regex CSharpKeywordRegex;
+    protected Regex CSharpNumberRegex;
+    protected Regex CSharpStringRegex;
+    protected Regex HTMLAttrRegex, HTMLAttrValRegex, HTMLCommentRegex1, HTMLCommentRegex2;
+    protected Regex HTMLEndTagRegex;
+    protected Regex HTMLEntityRegex, HTMLTagContentRegex;
+    protected Regex HTMLTagNameRegex;
+    protected Regex HTMLTagRegex;
+    protected Regex XMLAttrRegex, XMLAttrValRegex, XMLCommentRegex1, XMLCommentRegex2;
+    protected Regex XMLEndTagRegex;
+    protected Regex XMLEntityRegex, XMLTagContentRegex;
+    protected Regex XMLTagNameRegex;
+    protected Regex XMLTagRegex;
+    protected Regex XMLCDataRegex;
+    protected Regex XMLFoldingRegex;
+    protected Regex JScriptCommentRegex1, JScriptCommentRegex2, JScriptCommentRegex3;
+    protected Regex JScriptKeywordRegex;
+    protected Regex JScriptNumberRegex;
+    protected Regex JScriptStringRegex;
+    protected Regex JSONKeywordRegex;
+    protected Regex JSONNumberRegex;
+    protected Regex JSONStringRegex;
+    protected Regex LuaCommentRegex1, LuaCommentRegex2, LuaCommentRegex3;
+    protected Regex LuaKeywordRegex;
+    protected Regex LuaNumberRegex;
+    protected Regex LuaStringRegex;
+    protected Regex LuaFunctionsRegex;
+    protected Regex PHPCommentRegex1, PHPCommentRegex2, PHPCommentRegex3;
+    protected Regex PHPKeywordRegex1, PHPKeywordRegex2, PHPKeywordRegex3;
+    protected Regex PHPNumberRegex;
+    protected Regex PHPStringRegex;
+    protected Regex PHPVarRegex;
+    protected Regex SQLCommentRegex1, SQLCommentRegex2, SQLCommentRegex3, SQLCommentRegex4;
+    protected Regex SQLFunctionsRegex;
+    protected Regex SQLKeywordsRegex;
+    protected Regex SQLNumberRegex;
+    protected Regex SQLStatementsRegex;
+    protected Regex SQLStringRegex;
+    protected Regex SQLTypesRegex;
+    protected Regex SQLVarRegex;
+    protected Regex VBClassNameRegex;
+    protected Regex VBCommentRegex;
+    protected Regex VBKeywordRegex;
+    protected Regex VBNumberRegex;
+    protected Regex VBStringRegex;
+    protected Regex AssemblyStringRegex, AssemblyCommentRegex, AssemblyNumberRegex, AssemblyAttributeRegex, AssemblyKeywordsRegex, AssemblyInstructionsRegex, AssemblyRegisterRegex;
+    protected FastColoredTextBox currentTb;
+    public static extern RegexOptions RegexCompiledOption { get; }
+    public extern SyntaxHighlighter(FastColoredTextBox currentTb);
+    public extern void Dispose();
+    public virtual extern void HighlightSyntax(Language language, Range range);
+    public virtual extern void HighlightSyntax(string XMLdescriptionFile, Range range);
+    public virtual extern void AutoIndentNeeded(object sender, AutoIndentEventArgs args);
+    protected extern void PHPAutoIndentNeeded(object sender, AutoIndentEventArgs args);
+    protected extern void SQLAutoIndentNeeded(object sender, AutoIndentEventArgs args);
+    protected extern void HTMLAutoIndentNeeded(object sender, AutoIndentEventArgs args);
+    protected extern void XMLAutoIndentNeeded(object sender, AutoIndentEventArgs args);
+    protected extern void VBAutoIndentNeeded(object sender, AutoIndentEventArgs args);
+    protected extern void CSharpAutoIndentNeeded(object sender, AutoIndentEventArgs args);
+    public virtual extern void AddXmlDescription(string descriptionFileName, XmlDocument doc);
+    public virtual extern void AddResilientStyle(Style style);
+    public static extern SyntaxDescriptor ParseXmlDescription(XmlDocument doc);
+    protected static extern FoldingDesc ParseFolding(XmlNode foldingNode);
+    protected static extern RuleDesc ParseRule(XmlNode ruleNode, Dictionary<string, Style> styles);
+    protected static extern Style ParseStyle(XmlNode styleNode);
+    protected static extern Color ParseColor(string s);
+    public extern void HighlightSyntax(SyntaxDescriptor desc, Range range);
+    protected extern void RestoreBrackets(FastColoredTextBox tb, char[] oldBrackets);
+    protected extern char[] RememberBrackets(FastColoredTextBox tb);
+    protected extern void InitCShaprRegex();
+    public extern void InitStyleSchema(Language lang);
+    public virtual extern void CSharpSyntaxHighlight(Range range);
+    protected extern void InitVBRegex();
+    public virtual extern void VBSyntaxHighlight(Range range);
+    protected extern void InitHTMLRegex();
+    public virtual extern void HTMLSyntaxHighlight(Range range);
+    protected extern void InitXMLRegex();
+    public virtual extern void XMLSyntaxHighlight(Range range);
+    protected extern void InitSQLRegex();
+    public virtual extern void SQLSyntaxHighlight(Range range);
+    protected extern void InitPHPRegex();
+    public virtual extern void PHPSyntaxHighlight(Range range);
+    protected extern void InitJScriptRegex();
+    public virtual extern void JScriptSyntaxHighlight(Range range);
+    protected extern void InitLuaRegex();
+    public virtual extern void LuaSyntaxHighlight(Range range);
+    protected extern void LuaAutoIndentNeeded(object sender, AutoIndentEventArgs args);
+    protected extern void InitJSONRegex();
+    public virtual extern void JSONSyntaxHighlight(Range range);
+    public virtual extern void AssemblySyntaxHighlight(Range range);
+    protected extern void InitBatchFileRegex();
+    public virtual extern void BatchFileSyntaxHighlight(Range range);
+    public extern Style StringStyle { get; set; }
+    public extern Style CommentStyle { get; set; }
+    public extern Style NumberStyle { get; set; }
+    public extern Style AttributeStyle { get; set; }
+    public extern Style ClassNameStyle { get; set; }
+    public extern Style KeywordStyle { get; set; }
+    public extern Style CommentTagStyle { get; set; }
+    public extern Style AttributeValueStyle { get; set; }
+    public extern Style TagBracketStyle { get; set; }
+    public extern Style TagNameStyle { get; set; }
+    public extern Style HtmlEntityStyle { get; set; }
+    public extern Style XmlAttributeStyle { get; set; }
+    public extern Style XmlAttributeValueStyle { get; set; }
+    public extern Style XmlTagBracketStyle { get; set; }
+    public extern Style XmlTagNameStyle { get; set; }
+    public extern Style XmlEntityStyle { get; set; }
+    public extern Style XmlCDataStyle { get; set; }
+    public extern Style VariableStyle { get; set; }
+    public extern Style KeywordStyle2 { get; set; }
+    public extern Style KeywordStyle3 { get; set; }
+    public extern Style StatementsStyle { get; set; }
+    public extern Style FunctionsStyle { get; set; }
+    public extern Style TypesStyle { get; set; }
+    public extern Style AssemblyRegisterStyle { get; set; }
+    public extern Style BatchSymbolStyle1 { get; set; }
+    public extern Style BatchSymbolStyle2 { get; set; }
+    public extern Style BatchSymbolStyle3 { get; set; }
+  }
+  public enum Language { Custom, CSharp, VB, HTML, XML, SQL, PHP, JS, Lua, JSON, Assembly, Batch }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.Text;
+  using System.Collections;
+  using System.Drawing;
+  using System.IO;
+  public class TextSource : IList<Line>, IDisposable {
+    readonly protected List<Line> lines;
+    protected LinesAccessor linesAccessor;
+    public extern CommandManager Manager { get; set; }
+    public readonly Style[] Styles;
+    public event EventHandler<LineInsertedEventArgs> LineInserted;
+    public event EventHandler<LineRemovedEventArgs> LineRemoved;
+    public event EventHandler<TextChangedEventArgs> TextChanged;
+    public event EventHandler<TextChangedEventArgs> RecalcNeeded;
+    public event EventHandler<TextChangedEventArgs> RecalcWordWrap;
+    public event EventHandler<TextChangingEventArgs> TextChanging;
+    public event EventHandler CurrentTBChanged;
+    public extern FastColoredTextBox CurrentTB { get; set; }
+    public virtual extern void ClearIsChanged();
+    public virtual extern Line CreateLine();
+    public extern TextStyle DefaultStyle { get; set; }
+    public extern TextSource(FastColoredTextBox currentTB);
+    public virtual extern void InitDefaultStyle();
+    public virtual extern Line this[int i] { get; set; }
+    public virtual extern bool IsLineLoaded(int iLine);
+    public virtual extern IList<string> GetLines();
+    public extern IEnumerator<Line> GetEnumerator();
+    extern IEnumerator System.Collections.IEnumerable.GetEnumerator();
+    public virtual extern int BinarySearch(Line item, IComparer<Line> comparer);
+    public virtual extern int GenerateUniqueLineId();
+    public virtual extern void InsertLine(int index, Line line);
+    public virtual extern void OnLineInserted(int index);
+    public virtual extern void OnLineInserted(int index, int count);
+    public virtual extern void RemoveLine(int index);
+    public virtual extern bool IsNeedBuildRemovedLineIds { get; }
+    public virtual extern void RemoveLine(int index, int count);
+    public virtual extern void OnLineRemoved(int index, int count, List<int> removedLineIds);
+    public virtual extern void OnTextChanged(int fromLine, int toLine);
+    public class TextChangedEventArgs : EventArgs {
+      public int iFromLine;
+      public int iToLine;
+      public extern TextChangedEventArgs(int iFromLine, int iToLine);
+    }
+    public virtual extern int IndexOf(Line item);
+    public virtual extern void Insert(int index, Line item);
+    public virtual extern void RemoveAt(int index);
+    public virtual extern void Add(Line item);
+    public virtual extern void Clear();
+    public virtual extern bool Contains(Line item);
+    public virtual extern void CopyTo(Line[] array, int arrayIndex);
+    public virtual extern int Count { get; }
+    public virtual extern bool IsReadOnly { get; }
+    public virtual extern bool Remove(Line item);
+    public virtual extern void NeedRecalc(TextChangedEventArgs args);
+    public virtual extern void OnRecalcWordWrap(TextChangedEventArgs args);
+    public virtual extern void OnTextChanging();
+    public virtual extern void OnTextChanging(ref string text);
+    public virtual extern int GetLineLength(int i);
+    public virtual extern bool LineHasFoldingStartMarker(int iLine);
+    public virtual extern bool LineHasFoldingEndMarker(int iLine);
+    public virtual extern void Dispose();
+    public virtual extern void SaveToFile(string fileName, Encoding enc);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.Drawing;
+  using System.Drawing.Drawing2D;
+  using System.Text;
+  using System.Windows.Forms;
+  public class UnfocusablePanel : UserControl {
+    public extern Color BackColor2 { get; set; }
+    public extern Color BorderColor { get; set; }
+    public new extern string Text { get; set; }
+    public extern StringAlignment TextAlignment { get; set; }
+    public extern UnfocusablePanel();
+    protected override extern void OnPaint(PaintEventArgs e);
+  }
+}
+
+namespace FastColoredTextBoxNS {
+  using System;
+  using System.Collections.Generic;
+  using System.Text;
+  using System.Drawing;
+  using System.Windows.Forms;
+  public class VisualMarker {
+    public readonly Rectangle rectangle;
+    public extern VisualMarker(Rectangle rectangle);
+    public virtual extern void Draw(Graphics gr, Pen pen);
+    public virtual extern Cursor Cursor { get; }
+  }
+  public class CollapseFoldingMarker : VisualMarker {
+    public readonly int iLine;
+    public extern CollapseFoldingMarker(int iLine, Rectangle rectangle);
+    public extern void Draw(Graphics gr, Pen pen, Brush backgroundBrush, Pen forePen);
+  }
+  public class ExpandFoldingMarker : VisualMarker {
+    public readonly int iLine;
+    public extern ExpandFoldingMarker(int iLine, Rectangle rectangle);
+    public extern void Draw(Graphics gr, Pen pen, Brush backgroundBrush, Pen forePen);
+  }
+  public class FoldedAreaMarker : VisualMarker {
+    public readonly int iLine;
+    public extern FoldedAreaMarker(int iLine, Rectangle rectangle);
+    public override extern void Draw(Graphics gr, Pen pen);
+  }
+  public class StyleVisualMarker : VisualMarker {
+    public extern Style Style { get; }
+    public extern StyleVisualMarker(Rectangle rectangle, Style style);
+  }
+  public class VisualMarkerEventArgs : MouseEventArgs {
+    public extern Style Style { get; }
+    public extern StyleVisualMarker Marker { get; }
+    public extern VisualMarkerEventArgs(Style style, StyleVisualMarker marker, MouseEventArgs args);
+  }
+}

@@ -214,7 +214,7 @@ public sealed partial class WinFormsMappingFile {
   #region Reading
 
   /// <summary>The settings of a file, a type, a member and a rule; docs/schemas/winforms-mapping.schema.json lists the same.</summary>
-  internal static readonly string[] FileKeys = ["$schema", "format", "name", "description", "version", "namespaces", "packages", "types", "enums"],
+  internal static readonly string[] FileKeys = ["$schema", "format", "name", "description", "version", "namespaces", "packages", "port", "types", "enums"],
     TypeKeys = ["source", "base", "target", "fallback", "note", "isBase", "inheritsMembers", "properties", "events", "methods"],
     MemberKeys = ["source", "kind", "target", "conversion", "args", "type", "note", "fallback", "rule", "default", "defaultWhen"],
     RuleKeys = ["set", "get", "event", "args", "call", "structure"],
@@ -308,10 +308,14 @@ public sealed partial class WinFormsMappingFile {
               add.Add(new(id, ver));
       }
 
+      var port = root.Member("port") is { } portNode ? this.String(portNode, "port") : null;
+      if (port is not null && WinFormsPort.Find(port) is null)
+        this.Error(root.Member("port")!, $"'{port}' is not a port the toolkit ships; known: {string.Join(", ", WinFormsPort.All.Select(p => p.Package))}.");
+
       if (name is null || version is null || this.Errors.Count > 0)
         return null;
 
-      var suite = new WinFormsSuite(name, version.Value, namespaces) { RemovePackages = remove, AddPackages = add, Origin = path };
+      var suite = new WinFormsSuite(name, version.Value, namespaces) { RemovePackages = remove, AddPackages = add, Port = port, Origin = path };
       return new(path, suite, types, enums);
     }
 

@@ -22,6 +22,7 @@ internal sealed partial class ProjectConversion {
   private readonly WinFormsMappingSources _mappings;
   private bool _usesCompat;
   private bool _usesCharting;
+  private readonly List<WinFormsPort> _ports = [];
   private bool _netFramework;
 
   internal ProjectConversion(string root, string project, MigrationReport report, string? packageVersion = null, ImportSolution? solution = null,
@@ -165,6 +166,8 @@ internal sealed partial class ProjectConversion {
         this.AddPackage(WinFormsMapping.ChartingPackage, this.Toolkit("1.0.0"));
       }
     }
+    foreach (var port in _ports)
+      this.AddPackage(port.Package, this.Toolkit("1.0.0"));
     // Only a project whose converted code uses a compatibility member needs the package; a class library without forms can.
     if (_usesCompat)
       this.AddPackage(WinFormsMapping.CompatPackage, this.Toolkit("1.0.0"));
