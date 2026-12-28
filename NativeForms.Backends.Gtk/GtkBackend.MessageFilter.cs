@@ -62,7 +62,7 @@ public sealed partial class GtkBackend {
 
         var repeat = _keyDown == e.HardwareKeycode;
         _keyDown = e.HardwareKeycode;
-        return key != Keys.None && InputMessages.KeyDown(target, key, modifiers, Typed(e.KeyVal, modifiers), repeat, OwnerOf(target));
+        return key != Keys.None && InputMessages.KeyDown(target, key, modifiers, GtkCanvasPeer.TypedCharacter(e.KeyVal, modifiers), repeat, OwnerOf(target));
       }
 
       case NativeMethods.GDK_BUTTON_PRESS or GDK_2BUTTON_PRESS or GDK_3BUTTON_PRESS or GDK_BUTTON_RELEASE: {
@@ -137,16 +137,6 @@ public sealed partial class GtkBackend {
     var toplevel = NativeMethods.gtk_widget_get_toplevel(widget);
     var focus = toplevel != 0 && GtkMessageNative.gtk_widget_is_toplevel(toplevel) != 0 ? NativeMethods.gtk_window_get_focus(toplevel) : 0;
     return focus != 0 ? focus : widget;
-  }
-
-  /// <summary>The character a key types, as <c>TranslateMessage</c> makes it: Control with a letter types its control code.</summary>
-  private static char Typed(uint keyval, KeyModifiers modifiers) {
-    var code = NativeMethods.gdk_keyval_to_unicode(keyval);
-    if (code is 0 or > 0xFFFF)
-      return '\0';
-
-    var typed = (char)code;
-    return (modifiers & KeyModifiers.Control) != 0 && char.IsAsciiLetter(typed) ? (char)(char.ToUpperInvariant(typed) - '@') : typed;
   }
 
   /// <summary>The buttons a GDK modifier state holds down.</summary>

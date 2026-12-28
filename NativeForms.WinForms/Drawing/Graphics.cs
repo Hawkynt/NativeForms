@@ -910,13 +910,13 @@ public sealed partial class Graphics : IDisposable {
     }
 
     var wraps = format is null || (format.FormatFlags & StringFormatFlags.NoWrap) == 0;
-    if (!_transform.IsAxisAligned) {
+    if (!_transform.KeepsLetterShapes) {
       var world = Device(layoutRectangle);
       if (layoutRectangle.Width <= 0)
         world.Width = short.MaxValue;
       if (layoutRectangle.Height <= 0)
         world.Height = short.MaxValue;
-      this.DrawBlock(text, font, brush.Solid, world, (int)(format?.Alignment ?? StringAlignment.Near), (int)(format?.LineAlignment ?? StringAlignment.Near),
+      this.DrawBlock(text, font, brush.Solid, world, Horizontal(format), (int)(format?.LineAlignment ?? StringAlignment.Near),
         wraps, Trimming(format?.Trimming ?? StringTrimming.None), _transform.ToMatrix());
       return;
     }
@@ -928,7 +928,7 @@ public sealed partial class Graphics : IDisposable {
     if (layoutRectangle.Height <= 0)
       device.Height = short.MaxValue;
     var wrap = format is null || (format.FormatFlags & StringFormatFlags.NoWrap) == 0;
-    this.DrawBlock(text, scaled, brush.Solid, device, (int)(format?.Alignment ?? StringAlignment.Near), (int)(format?.LineAlignment ?? StringAlignment.Near),
+    this.DrawBlock(text, scaled, brush.Solid, device, Horizontal(format), (int)(format?.LineAlignment ?? StringAlignment.Near),
       wrap, Trimming(format?.Trimming ?? StringTrimming.None));
   }
 
@@ -939,9 +939,9 @@ public sealed partial class Graphics : IDisposable {
       return;
 
     var text = Prefix(s, format?.HotkeyPrefix ?? HotkeyPrefix.None);
-    var h = (int)(format?.Alignment ?? StringAlignment.Near);
+    var h = Horizontal(format);
     var v = (int)(format?.LineAlignment ?? StringAlignment.Near);
-    if (!_transform.IsAxisAligned) {
+    if (!_transform.KeepsLetterShapes) {
       var unscaled = this.Measure(text, font, int.MaxValue);
       var at = new Point(Round(point.X), Round(point.Y));
       var world = new Rectangle(at.X - (h * unscaled.Width / 2), at.Y - (v * unscaled.Height / 2), unscaled.Width, unscaled.Height);
@@ -1157,6 +1157,12 @@ public sealed partial class Graphics : IDisposable {
 
   internal static ContentAlignment Alignment(int h, int v) => (ContentAlignment)((3 * Math.Clamp(v, 0, 2)) + Math.Clamp(h, 0, 2));
 
+  /// <summary>0 left, 1 centre, 2 right: <see cref="StringFormatFlags.DirectionRightToLeft"/> starts the text at the right, so near and far swap.</summary>
+  private static int Horizontal(StringFormat? format) {
+    var alignment = (int)(format?.Alignment ?? StringAlignment.Near);
+    return format is not null && (format.FormatFlags & StringFormatFlags.DirectionRightToLeft) != 0 ? 2 - alignment : alignment;
+  }
+
   private static TextTrimming Trimming(StringTrimming trimming) => trimming is StringTrimming.EllipsisCharacter or StringTrimming.EllipsisWord or StringTrimming.EllipsisPath
     ? TextTrimming.Ellipsis : TextTrimming.None;
 
@@ -1187,10 +1193,18 @@ public sealed partial class Graphics : IDisposable {
 
   // ---- images -------------------------------------------------------------------------------------
 
+  /// <summary>
+  /// What the surface can paint of an image: the frame an <see cref="AnimatedImage"/> shows now, as the running
+  /// backend's bitmap (kept by the image). Every picture a converted project reads from its resources is one.
+  /// </summary>
+  private static IImage Frame(IImage image)
+    => image is AnimatedImage animated && FontCompat.Backend() is { } backend ? animated.FrameImage(backend, animated.FrameIndex) : image;
+
   /// <summary>Draws the image scaled into the rectangle.</summary>
   /// <remarks>Under a rotation or shear the surface draws it through the world transform.</remarks>
   public void DrawImage(IImage image, RectangleF rect) {
     ArgumentNullException.ThrowIfNull(image);
+    image = Frame(image);
     var scaling = this.InterpolationMode == InterpolationMode.NearestNeighbor ? ImageScaling.Crisp : ImageScaling.Smooth;
     if (_transform.IsAxisAligned) {
       _surface.DrawImage(image, this.DeviceRect(rect), scaling);

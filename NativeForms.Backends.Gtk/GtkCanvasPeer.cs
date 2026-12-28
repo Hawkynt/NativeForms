@@ -690,7 +690,28 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
     return default;
   }
 
-  /// <summary>Native "key-press-event" handler: raises KeyDown and, for printable keys, KeyPress.</summary>
+  /// <summary>
+  /// The character a key types, as <c>TranslateMessage</c> makes it for <c>WM_CHAR</c>; <c>'\0'</c> for a key that
+  /// types none. Enter, Backspace, Tab and Escape type their control character, Control with a letter its control code.
+  /// </summary>
+  internal static char TypedCharacter(uint keyval, KeyModifiers modifiers) {
+    var control = (modifiers & KeyModifiers.Control) != 0;
+    switch (keyval) {
+      case NativeMethods.GDK_KEY_Return or NativeMethods.GDK_KEY_KP_Enter: return control ? '\n' : '\r';
+      case NativeMethods.GDK_KEY_BackSpace: return control ? '\x7f' : '\b';
+      case NativeMethods.GDK_KEY_Tab or NativeMethods.GDK_KEY_ISO_Left_Tab: return control ? '\0' : '\t';
+      case NativeMethods.GDK_KEY_Escape: return '\x1b';
+    }
+
+    var code = NativeMethods.gdk_keyval_to_unicode(keyval);
+    if (code is < 0x20 or 0x7F or > 0xFFFF)
+      return '\0';
+
+    var typed = (char)code;
+    return control && (modifiers & KeyModifiers.Alt) == 0 && char.IsAsciiLetter(typed) ? (char)(char.ToUpperInvariant(typed) - '@') : typed;
+  }
+
+  /// <summary>Native "key-press-event" handler: raises KeyDown and, for a key that types a character, KeyPress.</summary>
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnKeyPress(nint widget, nint eventPtr, nint userData) {
     try {
@@ -703,9 +724,9 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
         ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
         handled = peer.RaiseKeyDown(ToKey(in e), ToModifiers(e.State));
 
-        var unicode = NativeMethods.gdk_keyval_to_unicode(e.KeyVal);
-        if (unicode is >= 0x20 and not 0x7F and <= 0xFFFF)
-          handled |= peer.RaiseKeyPress((char)unicode);
+        // The key may have closed the window it went to.
+        if (peer._widget != 0 && TypedCharacter(e.KeyVal, ToModifiers(e.State)) is not '\0' and var typed)
+          handled |= peer.RaiseKeyPress(typed);
       }
 
       return handled ? 1 : 0;

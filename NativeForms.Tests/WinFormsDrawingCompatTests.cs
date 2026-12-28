@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
 using G = Hawkynt.NativeForms.WinForms.Drawing;
@@ -337,5 +338,48 @@ internal sealed class WinFormsDrawingCompatTests {
     public int Width => width;
     public int Height => height;
     public void Dispose() { }
+  }
+
+  [Test]
+  public void Right_to_left_text_starts_at_the_right_edge() {
+    var surface = new RecordingGraphics();
+    using var g = new G.Graphics(surface);
+    var format = new G.StringFormat(G.StringFormatFlags.DirectionRightToLeft);
+
+    g.DrawString("12", DefaultTheme.Instance.DefaultFont, G.Brushes.Black, new RectangleF(10, 0, 100, 20), format);
+    g.DrawString("12", DefaultTheme.Instance.DefaultFont, G.Brushes.Black, 50, 0, format);
+
+    var draws = surface.Operations.Where(static o => o.StartsWith("text", StringComparison.Ordinal)).ToArray();
+    Assert.That(draws[0], Does.Contain("TopRight @10,0"));
+    Assert.That(draws[1], Does.Contain("TopRight @36,0"), "the text ends at the point");
+  }
+
+  [Test]
+  public void A_picture_from_the_resources_is_drawn_as_its_current_frame() {
+    var (recorder, g) = Surface();
+    var backend = new HeadlessBackend();
+    BackendRegistry.Clear();
+    BackendRegistry.Register(backend);
+    try {
+      using var picture = new AnimatedImage(new DecodedImage(2, 1, [new ImageFrame([-1, -1], 0)], 0));
+
+      g.DrawImage(picture, new Rectangle(1, 2, 4, 2));
+      g.DrawImage(picture, new[] { new Point(0, 0), new Point(0, 2), new Point(-1, 0) });
+
+      Assert.That(recorder.DrawnImages, Has.Count.EqualTo(2).And.None.InstanceOf<AnimatedImage>());
+    } finally {
+      BackendRegistry.Clear();
+    }
+  }
+
+  [Test]
+  public void Text_under_a_scale_of_its_own_for_each_axis_is_squeezed_not_shrunk() {
+    var (recorder, g) = Surface();
+    g.TranslateTransform(20, 0);
+    g.ScaleTransform(0.5f, 1);
+
+    g.DrawString("W", _Font, G.Brushes.Black, 0, 0);
+
+    Assert.That(recorder.Operations.Single(o => o.StartsWith("text", StringComparison.Ordinal)), Does.EndWith(" 0.5,0,0,1,20,0"));
   }
 }
