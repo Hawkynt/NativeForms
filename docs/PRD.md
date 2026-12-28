@@ -4650,6 +4650,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
 - [ ] Runtime API left for later (#471, #578): the parts of the Cocoa runtime services that need a person at a Mac,
       which the hosted macOS runner cannot check: typing and pointing with real hardware, horizontal scrolling's
       sign, several screens.
+- [x] GDI+'s path points and types in the compatibility package (#768, `PathPointType`, `PathData`, GDI+'s values): a
+      flattened path's `PathTypes` (and `GetPathTypes(span)`, `PathData`) mark each figure's first point `Start`,
+      the others `Line` and a closed figure's last point `CloseSubpath`; `GetPathPoints(span)` copies as many points
+      as fit. `new GraphicsPath(points, types[, fillMode])` builds the figures back, flattening each `Bezier`
+      triple, and refuses arrays of different lengths. `Reverse()` reverses the points, the figures in reverse
+      order, each keeping whether it is closed. `IsOutlineVisible(point, pen[, graphics])` tells whether the point
+      lies within half the pen's stroke width of a segment, a closed figure's closing one included
+      (`WinFormsPathTests`, `WinFormsDrawingConversionTests`).
 - [x] GDI+'s pen settings in the compatibility package (#768, `PenType`, `PenAlignment`, GDI+'s values): `PenType` tells
       the kind of brush the pen was made from (solid colour, hatch, texture, path or linear gradient); a pen
       `Transform` (with `MultiplyTransform`, `ResetTransform`, `Rotate`/`Scale`/`TranslateTransform`) scales the stroke

@@ -1166,6 +1166,38 @@ internal sealed class WinFormsDrawingConversionTests {
   }
 
   [Test]
+  public void Given_APathBuiltFromPointsAndTypes_Then_ItConvertsAndReversesAndHitTestsItsOutline() {
+    const string paths = """
+      using System.Drawing;
+      using System.Drawing.Drawing2D;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        public object[] Probe() {
+          var types = new[] { (byte)PathPointType.Start, (byte)PathPointType.Line, (byte)(PathPointType.Line | PathPointType.CloseSubpath) };
+          using var path = new GraphicsPath(new[] { new PointF(0, 0), new PointF(10, 0), new PointF(10, 10) }, types, FillMode.Winding);
+          using var pen = new Pen(Color.Black, 2);
+          var onEdge = path.IsOutlineVisible(5, 1, pen);
+          path.Reverse();
+          return [onEdge, path.PathTypes.Length, path.PathData.Points[0]];
+        }
+      }
+      """;
+    var result = Convert(paths, designer: null);
+    var form = Run(result.Files);
+
+    var probe = (object[])form.GetType().GetMethod("Probe")!.Invoke(form, null)!;
+
+    Assert.Multiple(() => {
+      Assert.That(result.Files["Sketch.cs"], Does.Contain("global::Hawkynt.NativeForms.WinForms.Drawing.PathPointType.CloseSubpath"));
+      Assert.That(result.Files["Sketch.cs"], Does.Not.Contain("WINFORMS_ORIGINAL"));
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty,
+        string.Join("\n", result.Report.Items.Select(i => $"{i.Item}: {i.Detail}")));
+      Assert.That(probe, Is.EqualTo(new object[] { true, 3, new PointF(10, 10) }));
+    });
+  }
+
+  [Test]
   public void Given_UnsupportedGdiPlusMembers_Then_TheMethodIsKeptAndReportedWithFileAndLine() {
     var result = Convert(Code);
     var code = result.Files["Sketch.cs"];
