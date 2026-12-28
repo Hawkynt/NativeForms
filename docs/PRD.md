@@ -693,8 +693,8 @@ strategy (may differ per platform; note exceptions inline).
       controls first, every control even after a failure) and `Validate()`/`Validate(bool)` on `Form` and
       `UserControl` always validate; a modeless form validates before it closes and presets
       `FormClosing`'s `Cancel`; `Button`/`RadioButton.PerformClick` validates the active control first,
-      a click whose press was refused the focus is dropped (by `ButtonBase`, so on a painted button, check
-      box or radio button and on a platform button or radio button), and a click on a `Button`/`RadioButton`
+      a click whose press was refused the focus is dropped (`Click` and `MouseClick`, on every
+      painted control and platform widget; a `LinkLabel` still raises `LinkClicked`, as in Windows Forms, #537), and a click on a `Button`/`RadioButton`
       that takes no focus (a macOS push button) validates like `PerformClick`. `ToolStripControlHost` forwards `CausesValidation`,
       `Validating`, `Validated`, raised with the item as the sender like all its events (#537). The form runs it from the peers' focus notifications, so Win32, GTK and
       Cocoa share it; Win32 combo and list boxes now report their focus too. The flag is an attached entry

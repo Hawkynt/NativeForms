@@ -185,4 +185,15 @@ public abstract partial class Control {
 
     return (this.ValidatesBeforeClick || this.IsNativeWidget) && !this.Focused && this.CausesValidation && !form.ValidateActiveControlFor(this);
   }
+
+  /// <summary>
+  /// A click the user made with the pointer, on the painted face or the platform widget: dropped when
+  /// validation refused this control the focus the press tried to give it, as Windows Forms
+  /// does — pressing OK, ticking a check box or picking a radio button next to an invalid field keeps the
+  /// field focused and changes nothing.
+  /// </summary>
+  private protected void OnUserClick() {
+    if (!this.SuppressesUserClick())
+      this.OnClick(EventArgs.Empty);
+  }
 }

@@ -288,7 +288,8 @@ double click with `BN_DBLCLK` instead of a click; the peer hands that press on a
 release clicks. The form makes a focused button its default in the middle of the press that focuses it, so
 `BM_SETSTYLE` changes the live window. A Win32 track bar
 and link label send no notification either, so theirs is read off `WM_SETFOCUS`/`WM_KILLFOCUS`; a scroll bar
-reports none. A GTK combo box lends the keyboard to its own open list and keeps the focus meanwhile. A macOS
+reports none, as it never takes the focus: like the Windows Forms one it is no tab stop, and a click moves its
+thumb without focusing it. A GTK combo box lends the keyboard to its own open list and keeps the focus meanwhile. A macOS
 button takes no focus when clicked, so its click validates the active control itself, as
 `PerformClick` does.
 

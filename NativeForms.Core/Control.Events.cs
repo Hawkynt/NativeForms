@@ -607,9 +607,9 @@ public abstract partial class Control {
   /// <summary>
   /// A button pressed on this control came up (owner-drawn input path, after the control handled the
   /// release): raises <see cref="MouseClick"/> when the release is over the control and does not complete
-  /// a double-click.
+  /// a double-click. A <paramref name="refused"/> press, one validation kept the focus from, raises nothing.
   /// </summary>
-  internal void RaiseMouseClick(MouseEventArgs e) {
+  internal void RaiseMouseClick(MouseEventArgs e, bool refused) {
     if (_pointer is not { } relay)
       return;
 
@@ -618,7 +618,7 @@ public abstract partial class Control {
       return;
     }
 
-    if (e.X >= 0 && e.Y >= 0 && e.X < this.Width && e.Y < this.Height)
+    if (!refused && e.X >= 0 && e.Y >= 0 && e.X < this.Width && e.Y < this.Height)
       this.OnMouseClick(e);
   }
 

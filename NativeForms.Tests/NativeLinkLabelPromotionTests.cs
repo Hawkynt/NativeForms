@@ -101,6 +101,27 @@ internal sealed class NativeLinkLabelPromotionTests {
   }
 
   [Test]
+  public void Given_a_field_that_does_not_validate_when_the_link_is_clicked_then_it_raises_no_Click_and_follows_the_link() {
+    var backend = Promoting();
+    var form = new Form();
+    var field = new CheckBox { TabIndex = 0 };
+    var link = Link();
+    link.TabIndex = 1;
+    form.Controls.AddRange(field, link);
+    Application.Run(form, backend);
+    field.Validating += (_, e) => e.Cancel = true;
+    var clicks = 0;
+    var linkClicks = 0;
+    link.Click += (_, _) => ++clicks;
+    link.LinkClicked += (_, _) => ++linkClicks;
+    field.Focus();
+
+    backend.LastLinkLabel!.RaiseUserActivate();
+
+    Assert.That((clicks, linkClicks, field.Focused), Is.EqualTo((0, 1, true)), "as in Windows Forms");
+  }
+
+  [Test]
   public void Text_assigned_after_realization_reaches_the_widget() {
     var backend = Promoting();
     var link = Realize(Link(), backend);

@@ -566,7 +566,7 @@ public class Label : OwnerDrawnControl, IAutomationLiveRegion {
     var pressed = _pressed;
     _pressed = false;
     base.OnMouseUp(e);
-    if (pressed && e.Button == MouseButtons.Left && new Rectangle(Point.Empty, this.Size).Contains(e.Location))
+    if (pressed && e.Button == MouseButtons.Left && new Rectangle(Point.Empty, this.Size).Contains(e.Location) && !this.SuppressesUserClick())
       this.PerformClick();
   }
 

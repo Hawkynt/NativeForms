@@ -589,6 +589,55 @@ internal sealed class ControlValidationTests {
     };
   }
 
+  [TestCase("ToggleSwitch")]
+  [TestCase("SplitButton")]
+  [TestCase("ProgressTile")]
+  [TestCase("LinkLabel")]
+  public void A_press_validation_refused_the_focus_clicks_no_other_clickable_control(string kind) {
+    var form = new Form();
+    var field = new CheckBox { TabIndex = 0 };
+    Control target = kind switch {
+      "ToggleSwitch" => new ToggleSwitch { Text = "on" },
+      "SplitButton" => new SplitButton(),
+      "ProgressTile" => new ProgressTile { Clickable = true },
+      _ => new LinkLabel { Text = "a link to follow", AutoSize = false, UseNativeWidget = false },
+    };
+    target.TabIndex = 1;
+    target.Bounds = new(0, 40, 160, 48);
+    form.Controls.AddRange(field, target);
+    Realize(form);
+    var canvas = CanvasOf(target);
+    var valid = false;
+    field.Validating += (_, e) => e.Cancel = !valid;
+    var clicks = 0;
+    var mouseClicks = 0;
+    var links = 0;
+    target.Click += (_, _) => ++clicks;
+    target.MouseClick += (_, _) => ++mouseClicks;
+    if (target is LinkLabel label)
+      label.LinkClicked += (_, _) => ++links;
+    field.Focus();
+    canvas.RaisePaint();
+
+    canvas.RaiseMouseDown(5, 5);
+    canvas.RaiseMouseUp(5, 5);
+    var refused = (clicks, mouseClicks, field.Focused, target is ToggleSwitch { Checked: true });
+    var followed = links;
+
+    // Far enough from the first press to be no double click.
+    valid = true;
+    canvas.RaiseMouseDown(35, 5);
+    canvas.RaiseMouseUp(35, 5);
+
+    Assert.Multiple(() => {
+      Assert.That(refused, Is.EqualTo((0, 0, true, false)), "the field keeps the focus and the press is no click");
+      Assert.That((clicks, mouseClicks), Is.EqualTo((1, 1)));
+      Assert.That(target.Focused, Is.True);
+      if (kind == "LinkLabel")
+        Assert.That((followed, links), Is.EqualTo((1, 2)), "Windows Forms follows the link all the same");
+    });
+  }
+
   [Test]
   public void A_click_that_leaves_the_focus_where_it_was_validates_like_PerformClick() {
     // A macOS push button takes no focus on a click, so the click itself has to validate.

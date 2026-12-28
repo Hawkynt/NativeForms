@@ -301,7 +301,7 @@ public class ProgressTile : OwnerDrawnControl {
   /// <inheritdoc/>
   protected override void OnMouseUp(MouseEventArgs e) {
     if (this.Clickable && e.Button == MouseButtons.Left && HitTest.ClientContains(this, e.Location))
-      this.OnClick(EventArgs.Empty);
+      this.OnUserClick();
   }
 
   /// <inheritdoc/>
