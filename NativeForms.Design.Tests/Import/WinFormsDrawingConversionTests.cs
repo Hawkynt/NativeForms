@@ -1311,6 +1311,59 @@ internal sealed class WinFormsDrawingConversionTests {
     });
   }
 
+  [TestCase("private Bitmap _cache = new Bitmap(8, 4); public int Wide8() => _cache.Width;", TestName = "EmptyBitmap_Field")]
+  [TestCase("private readonly Image _cache = new Bitmap(8, 4); public int Wide8() => _cache.Width;", TestName = "EmptyBitmap_ImageField")]
+  [TestCase("private Bitmap _cache = new(8, 4); public int Wide8() => _cache.Width;", TestName = "EmptyBitmap_TargetTypedField")]
+  [TestCase("public int Wide8() { Bitmap b = new(8, 4); return b.Width; }", TestName = "EmptyBitmap_TargetTypedLocal")]
+  [TestCase("private Bitmap Cache { get; } = new Bitmap(8, 4); public int Wide8() => Cache.Width;", TestName = "EmptyBitmap_Property")]
+  [TestCase("private static Bitmap Make() { return new Bitmap(8, 4); } public int Wide8() => Make().Width;", TestName = "EmptyBitmap_Return")]
+  [TestCase("private static Bitmap Make() => new Bitmap(8, 4); public int Wide8() => Make().Width;", TestName = "EmptyBitmap_ExpressionBody")]
+  [TestCase("private static int Wide(Image image) => image.Width; public int Wide8() => Wide(new Bitmap(8, 4));", TestName = "EmptyBitmap_Argument")]
+  [TestCase("public int Wide8() { System.Func<Bitmap> make = () => new Bitmap(8, 4); return make().Width; }", TestName = "EmptyBitmap_Lambda")]
+  [TestCase("private Bitmap _cache = new Bitmap(8, 4, System.Drawing.Imaging.PixelFormat.Format32bppArgb); public int Wide8() => _cache.Width;", TestName = "EmptyBitmap_FormattedField")]
+  [TestCase("private static Bitmap Make(Image like) => new Bitmap(8, 4, like.PixelFormat); public int Wide8() => Make(new Bitmap(1, 1)).Width;", TestName = "EmptyBitmap_FormatOfAnotherImage")]
+  public void Given_AnEmptyBitmapAnywhereInCSharp_Then_ItConvertsAndRuns(string members)
+    => AssertBitmapWidth($$"""
+      using System.Drawing;
+      using System.Windows.Forms;
+      namespace Store;
+      public partial class Sketch : Form {
+        {{members}}
+      }
+      """);
+
+  [TestCase("Private _cache As New Bitmap(8, 4)", "Return _cache.Width", TestName = "EmptyBitmap_VbField")]
+  [TestCase("Private _cache As Bitmap = New Bitmap(8, 4)", "Return _cache.Width", TestName = "EmptyBitmap_VbInitializer")]
+  [TestCase("Private Function Make() As Bitmap\nReturn New Bitmap(8, 4)\nEnd Function", "Return Make().Width", TestName = "EmptyBitmap_VbReturn")]
+  [TestCase("Private Function Wide(image As Image) As Integer\nReturn image.Width\nEnd Function", "Return Wide(New Bitmap(8, 4))", TestName = "EmptyBitmap_VbArgument")]
+  public void Given_AnEmptyBitmapAnywhereInVisualBasic_Then_ItConvertsAndRuns(string member, string body)
+    => AssertBitmapWidth(VbTestConverter.Convert($"""
+      Namespace Global.Store
+      Partial Public Class Sketch
+      Inherits Form
+      {member}
+      Public Function Wide8() As Integer
+      {body}
+      End Function
+      End Class
+      End Namespace
+      """).CSharp);
+
+  /// <summary>Converts the form, runs it and reads the width of its 8 pixel wide bitmap with <c>Wide8()</c>.</summary>
+  private static void AssertBitmapWidth(string source) {
+    var result = Convert(source, designer: null);
+    var code = result.Files["Sketch.cs"];
+    Assert.That(code, Does.Contain("Bitmaps.Create(8, 4").And.Not.Contain("WINFORMS_ORIGINAL"), code);
+    BackendRegistry.Clear();
+    BackendRegistry.Register(new LoopBackend());
+    try {
+      var form = Run(result.Files);
+      Assert.That(form.GetType().GetMethod("Wide8", Type.EmptyTypes)!.Invoke(form, null), Is.EqualTo(8), code);
+    } finally {
+      BackendRegistry.Clear();
+    }
+  }
+
   [Test]
   public void Given_TheGdiPlusTable_Then_EverySourceExistsInTheReferencePackAndEveryTargetInThePackage() {
     var problems = new List<string>();
