@@ -142,7 +142,7 @@ if (dialog.ShowDialog(owner) == DialogResult.OK)
 
 `ShowDialog(owner)` shows the form modally: the owner (when given) is disabled while a nested native message loop runs, and the call blocks until the form closes. It needs a running message loop — call it from inside `Application.Run`, or it throws `InvalidOperationException`. On return the form **unrealizes** (its peer tree is disposed, managed state kept), so the same instance can be shown again.
 
-The verdict chain is the WinForms one: a clicked `Button` whose `DialogResult` is not `None` walks to its owning form, sets `Form.DialogResult`, and that setter closes a modally shown form. A form closed without a verdict (close box, Alt+F4) reports `DialogResult.Cancel`.
+The verdict chain is the WinForms one: a clicked `Button` whose `DialogResult` is not `None` walks to its owning form, sets `Form.DialogResult`, and that setter closes a modally shown form. A form closed without a verdict (close box, Alt+F4) reports `DialogResult.Cancel`. A verdict that `FormClosing` cancels is reset to `None`, so it does not come back when the user then closes the dialog. A dialog that calls `Close()` or sets `DialogResult` in `Load` returns without being shown.
 
 **Enter/Escape.** The form runs a dialog-key chain — menu shortcuts, Alt+mnemonics, Tab/Shift+Tab, Enter → `AcceptButton`, Escape → `CancelButton` — fed by focused owner-drawn controls; a control that consumes those keys itself (an open drop-down, a grid edit) claims them via `IsInputKey` first. Focused *native* text widgets consume their keys inside the widget; set `KeyPreview` to see them on the form first.
 

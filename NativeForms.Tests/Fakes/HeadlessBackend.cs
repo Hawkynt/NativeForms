@@ -532,7 +532,15 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   /// <summary>Records the action, then executes it inline — there is no real loop to defer to, so
   /// the "queue" drains immediately and marshalling logic stays observable and deterministic.</summary>
+  /// <summary>When set, <see cref="Post"/> only queues here and the test drains it, as a loop another thread posts to does.</summary>
+  public System.Collections.Concurrent.ConcurrentQueue<Action>? PostQueue { get; init; }
+
   public void Post(Action action) {
+    if (this.PostQueue is { } queue) {
+      queue.Enqueue(action);
+      return;
+    }
+
     this.PostedActions.Add(action);
     action();
   }

@@ -31,7 +31,10 @@ public partial class Form : Control, IContainerControl {
   /// <summary>The display scale the form last saw, to tell a scale change from a colour change.</summary>
   private double _dpiScale;
   private Control? _activeControl;
-  private bool _modal;
+  private ModalPhase _modal;
+
+  /// <summary>How far <see cref="ShowDialog(IWin32Window?)"/> got. The peers outlive the window only while its loop runs.</summary>
+  private enum ModalPhase : byte { None, Loading, Running }
 
   /// <summary>The modal dialog whose loop runs innermost on this thread, or <see langword="null"/>.</summary>
   [ThreadStatic]
@@ -151,7 +154,7 @@ public partial class Form : Control, IContainerControl {
     get => field;
     set {
       field = value;
-      if (value != DialogResult.None && _modal)
+      if (value != DialogResult.None && _modal == ModalPhase.Running)
         this.Close();
     }
   }
@@ -454,7 +457,7 @@ public partial class Form : Control, IContainerControl {
 
   /// <summary>Whether the form runs as a dialog now, inside <see cref="ShowDialog(IWin32Window?)"/>.</summary>
   [DesignerBrowsable(false)]
-  public bool Modal => _modal;
+  public bool Modal => _modal != ModalPhase.None;
 
   /// <summary>
   /// Whether showing the form leaves the keyboard with the window that has it, as a notification or a tool
@@ -1444,7 +1447,7 @@ public partial class Form : Control, IContainerControl {
 
   /// <summary>Shows this form modally on an explicit backend. Intended for tests.</summary>
   internal DialogResult ShowDialog(Form? owner, IPlatformBackend backend) {
-    if (_modal)
+    if (this.Modal)
       throw new InvalidOperationException("The form is already being shown modally.");
 
     if (_mdiFrame is not null)
@@ -1454,9 +1457,22 @@ public partial class Form : Control, IContainerControl {
     this.PerformAutoScale(backend);
     this.ApplyStartPosition(backend, owner);
     var window = this.RealizeAsWindow(backend);
-    this.RaiseLoad(backend);
+
+    // Windows Forms marks the form modal before Load, and a Load that closes it or sets a verdict ends the dialog.
+    _modal = ModalPhase.Loading;
+    try {
+      this.RaiseLoad(backend);
+      if (this.DialogResult != DialogResult.None)
+        this.Close();
+    } finally {
+      _modal = ModalPhase.None;
+    }
+
+    if (!ReferenceEquals(_window, window))
+      return this.ModalVerdict();
+
     this.ApplyInitialFocus();
-    _modal = true;
+    _modal = ModalPhase.Running;
     this.UpdateSizeGrip();
     this.ScheduleShown(window, backend);
     var outer = _innermostModal;
@@ -1467,13 +1483,17 @@ public partial class Form : Control, IContainerControl {
     } finally {
       Application.EndModal();
       _innermostModal = outer;
-      _modal = false;
+      _modal = ModalPhase.None;
       this.DisposePeerTree();
     }
 
     // A native callback threw under ThrowException and closed the dialog: the exception surfaces here.
     Application.ThrowPendingNativeException();
+    return this.ModalVerdict();
+  }
 
+  /// <summary>What <see cref="ShowDialog(IWin32Window?)"/> returns: <see cref="DialogResult.Cancel"/> for a dialog closed without a verdict.</summary>
+  private DialogResult ModalVerdict() {
     if (this.DialogResult == DialogResult.None)
       this.DialogResult = DialogResult.Cancel;
 
@@ -1491,6 +1511,11 @@ public partial class Form : Control, IContainerControl {
     this.ApplyStartPosition(backend, owner: null);
     var window = this.RealizeAsWindow(backend);
     this.RaiseLoad(backend);
+
+    // Load closed the form, or ended the application: its window is gone already.
+    if (!ReferenceEquals(_window, window))
+      return window;
+
     this.ShowWindow(window);
     this.ApplyInitialFocus();
     this.ScheduleShown(window, backend);
@@ -1585,7 +1610,7 @@ public partial class Form : Control, IContainerControl {
     var args = new FormClosingEventArgs(reason) { Cancel = this.MdiChildrenVetoClose() };
 
     // As a window's own close does, and Windows Forms' WM_QUERYENDSESSION: an invalid modeless form arrives cancelled.
-    if (reason == CloseReason.WindowsShutDown && !_modal && !this.Validate(checkAutoValidate: true))
+    if (reason == CloseReason.WindowsShutDown && !this.Modal && !this.Validate(checkAutoValidate: true))
       args.Cancel = true;
 
     this.RaiseClosing(args);
@@ -1594,6 +1619,16 @@ public partial class Form : Control, IContainerControl {
 
   /// <summary>Closes the window for <paramref name="reason"/> without asking: the veto (<see cref="VetoesExit"/>) is over.</summary>
   internal void CloseForExit(CloseReason reason) => this.CloseAsked(reason);
+
+  /// <summary>
+  /// Readies the window for an exit every form agreed to: Win32 destroys owned windows with their owner, so each lets
+  /// its owner go first and closes in its own turn with <paramref name="reason"/>.
+  /// </summary>
+  internal void PrepareExit(CloseReason reason) {
+    _closingReason = reason;
+    if (this.Owner is not null)
+      _window?.SetOwner(null);
+  }
 
   /// <summary>
   /// Asks every owned form whether its owner may close, with <see cref="CloseReason.FormOwnerClosing"/>, as
@@ -1662,11 +1697,15 @@ public partial class Form : Control, IContainerControl {
 
     // Windows Forms validates a modeless form before it closes and hands the result to FormClosing
     // as a preset Cancel, which a handler may clear to close anyway; a modal form is not validated.
-    if (!_modal && !this.Validate(checkAutoValidate: true))
+    if (!this.Modal && !this.Validate(checkAutoValidate: true))
       args.Cancel = true;
 
     this.RaiseClosing(args);
     e.Cancel = args.Cancel;
+
+    // A refused verdict is forgotten, as in Windows Forms: the dialog closed later by its close box answers Cancel.
+    if (args.Cancel && this.Modal)
+      this.DialogResult = DialogResult.None;
     _closingReason = args.Cancel ? CloseReason.None : args.CloseReason;
     if (!args.Cancel)
       this.CloseOwnedForms();
@@ -1684,7 +1723,7 @@ public partial class Form : Control, IContainerControl {
     // peers go, as ShowDialog does after its loop, so nothing writes into destroyed widgets later (an
     // application theme change, a property set) and Show opens a new window. A modal window is only
     // hidden here; ShowDialog releases it when its loop returns.
-    if (!_modal)
+    if (_modal != ModalPhase.Running)
       this.DisposePeerTree();
   }
 

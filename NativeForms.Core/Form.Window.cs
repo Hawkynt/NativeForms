@@ -187,7 +187,7 @@ public partial class Form {
   private bool ShowsSizeGrip => this.FormBorderStyle == FormBorderStyle.Sizable
       && this.SizeGripStyle switch {
         SizeGripStyle.Show => true,
-        SizeGripStyle.Auto => _modal,
+        SizeGripStyle.Auto => this.Modal,
         _ => false,
       };
 

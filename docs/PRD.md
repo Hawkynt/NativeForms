@@ -487,6 +487,14 @@ strategy (may differ per platform; note exceptions inline).
       `MdiFormClosing`); one cancel keeps them all open and the loop running, and `Exit(CancelEventArgs)`
       tells the caller. Otherwise every form closes (`FormClosed` with the same reason) and the loop ends.
       Only the forms of the running loop's backend take part: one a finished loop left open cannot veto.
+- [x] An application that ends itself early or from elsewhere does end (#705): `Exit` or `Close` in the main form's
+      `Load` returns from `Run` without starting a loop, a dialog that closes itself or sets its `DialogResult` in `Load`
+      returns from `ShowDialog` (`Modal` is already true there), `Exit` on a worker thread asks and closes the forms on
+      the loop's thread, and a verdict `FormClosing` refused is forgotten, so the close box answers `Cancel` afterwards.
+      Owned forms close with `ApplicationExitCall` on Win32 too; a macOS loop started after a quit keeps its dialogs
+      open (`ApplicationExitTests`, `GtkApplicationExitTests`, `Win32ApplicationExitTests`, the gallery's shoot run).
+- [x] GTK: a window peer let go inside the window's "destroy" signal disconnects its handlers before it frees the
+      handle they find it by (#705, `GtkApplicationExitTests`).
 - [x] `Application.Run(form)` ends with that form alone, as in Windows Forms (#620): a form shown beside it
       closes without ending the loop, on every backend (the core hands each window peer its `SetQuitsOnClose`).
       `Form.QuitsOnClose` now matters on the main form only: `false` keeps the loop running after it closes,
