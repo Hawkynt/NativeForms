@@ -115,6 +115,13 @@ Hawkynt.NativeForms.Designer           (the designer app, dotnet tool nativeform
       `ITypedList` descriptors, which the data set writes itself — no reflection, and Core stays free of
       System.Data. A grid over a binding source of a table generates the table's columns; `DataGridView.DataSource`
       takes any `object`, as WinForms code assigns it (`DataSetDataMemberTests`)
+- [x] List metadata in descriptor terms (#716): `ListBindingHelper` (`GetList`, `GetListName`, `GetListItemType`,
+      `GetListItemProperties`), `BindingManagerBase.GetItemProperties`/`GetListName`, and on `BindingSource`
+      `GetItemProperties`, `GetListName`, `ApplySort` by descriptor or descriptions, `SortProperty`,
+      `SortDirection`, `SortDescriptions`, the `Supports…` flags, `ResetAllowNew` and `GetRelatedCurrencyManager`
+      (`ICurrencyManagerProvider`); the descriptors wrap a self-describing list's own or the items' `BindableMember`s,
+      never `TypeDescriptor`; the importer carries them over unguarded (`ListBindingHelperTests`,
+      `WinFormsConversionTests`)
 - [x] `ToolStripItem.DataBindings`, `BindingContext` and `BindingContextChanged` (#626): a strip item is an
       `IBindableComponent`; its common properties bind by name, it follows its strip's context (a drop-down's items
       the owning item's) and rebinds when it moves or the strip's context changes; the state lives in the item's

@@ -1,4 +1,6 @@
 using System.Collections;
+using PropertyDescriptor = System.ComponentModel.PropertyDescriptor;
+using PropertyDescriptorCollection = System.ComponentModel.PropertyDescriptorCollection;
 using IEditableObject = System.ComponentModel.IEditableObject;
 
 namespace Hawkynt.NativeForms;
@@ -46,6 +48,32 @@ public abstract class BindingManagerBase {
 
   /// <summary>Cancels the current edit: an <see cref="IEditableObject"/> current item rolls back, and every binding shows its value again.</summary>
   public abstract void CancelCurrentEdit();
+
+  /// <summary>The properties of the items, as <see cref="ListBindingHelper.GetListItemProperties(object?)"/> describes them.</summary>
+  public virtual PropertyDescriptorCollection GetItemProperties() => this.GetItemProperties(null, null);
+
+  /// <summary>The properties of the items of the list <paramref name="listAccessors"/> lead to from the items.</summary>
+  /// <param name="dataSources">Not used: Windows Forms passes the sources it walked through.</param>
+  /// <param name="listAccessors">The <see cref="PropertyDescriptor"/>s leading to the list to describe; <see langword="null"/> for the items themselves.</param>
+  protected internal virtual PropertyDescriptorCollection GetItemProperties(ArrayList? dataSources, ArrayList? listAccessors)
+    => ListBindingHelper.GetListItemProperties(this.Described, Accessors(listAccessors));
+
+  /// <summary>The name of the list <paramref name="listAccessors"/> lead to, or of the items' list.</summary>
+  protected internal abstract string GetListName(ArrayList? listAccessors);
+
+  /// <summary>What <see cref="GetItemProperties()"/> describes: the current item; a list's currency describes its list.</summary>
+  internal virtual object? Described => this.Current;
+
+  /// <summary>An <see cref="ArrayList"/> of descriptors as the array <see cref="ListBindingHelper"/> takes.</summary>
+  internal static PropertyDescriptor[]? Accessors(ArrayList? listAccessors) {
+    if (listAccessors is not { Count: > 0 })
+      return null;
+
+    var accessors = new PropertyDescriptor[listAccessors.Count];
+    for (var i = 0; i < accessors.Length; ++i)
+      accessors[i] = (PropertyDescriptor)listAccessors[i]!;
+    return accessors;
+  }
 
   /// <summary>Raised when another item became current.</summary>
   public event EventHandler? CurrentChanged;
@@ -166,6 +194,14 @@ public class CurrencyManager : BindingManagerBase {
   }
 
   /// <inheritdoc/>
+  public override PropertyDescriptorCollection GetItemProperties() => this.Source.GetItemProperties(null);
+
+  /// <inheritdoc/>
+  protected internal override string GetListName(ArrayList? listAccessors) => this.Source.GetListName(Accessors(listAccessors));
+
+  internal override object? Described => this.Source;
+
+  /// <inheritdoc/>
   protected internal override void OnBindingComplete(BindingCompleteEventArgs e) {
     base.OnBindingComplete(e);
     this.Source.RaiseBindingComplete(e);
@@ -201,6 +237,9 @@ public class PropertyManager : BindingManagerBase {
   /// <summary>A single object has no list to remove from.</summary>
   /// <exception cref="NotSupportedException">Always.</exception>
   public override void RemoveAt(int index) => throw new NotSupportedException("A single object has no list to remove an item from.");
+
+  /// <inheritdoc/>
+  protected internal override string GetListName(ArrayList? listAccessors) => ListBindingHelper.GetListName(_dataSource, Accessors(listAccessors));
 
   /// <inheritdoc/>
   public override void SuspendBinding() => _suspended = true;

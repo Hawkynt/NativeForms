@@ -537,4 +537,22 @@ internal sealed partial class WinFormsMappingTests {
       Assert.That(Api.Single(t => t.Type == Forms + "UpDownEventHandler").Self.Status, Is.EqualTo(Status.OutOfScope));
     });
   }
+  [TestCase("ListBindingHelper")]
+  [TestCase("ListBindingConverter")]
+  [TestCase("ICurrencyManagerProvider")]
+  [TestCase("BindingSource")]
+  public void Given_AListMetadataType_Then_NoneOfItsMembersIsMissing(string type) {
+    // #716: item properties, list names, descriptor sorts and related currencies are described from the items'
+    // [Bindable] lookup; the property grid's converter is out of scope with its reason.
+    var rows = Api.Single(t => t.Type == Forms + type);
+
+    Assert.That(rows.Members.Prepend(rows.Self).Where(r => r.Status == Status.Missing).Select(r => r.Key), Is.Empty);
+  }
+
+  [TestCase("GetItemProperties()")]
+  [TestCase("GetItemProperties(ArrayList, ArrayList)")]
+  [TestCase("GetItemProperties(Type, int, ArrayList, ArrayList)")]
+  [TestCase("GetListName(ArrayList)")]
+  public void Given_ACurrencysItemDescription_Then_ItIsNotMissing(string member)
+    => Assert.That(RowOf(Api, Forms + "BindingManagerBase", member).Status, Is.Not.EqualTo(Status.Missing));
 }
