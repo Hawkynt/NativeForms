@@ -83,6 +83,10 @@ internal sealed unsafe class WebViewPeer : Win32ChildPeer, IWebViewPeer {
   protected override string WindowClass => "STATIC";
 
   /// <inheritdoc/>
+  /// <remarks>The page has its own keys.</remarks>
+  private protected override bool OnKeyDownMessage(nint virtualKey) => false;
+
+  /// <inheritdoc/>
   protected override uint ExtraStyle => NativeMethods.WS_CLIPCHILDREN | NativeMethods.WS_TABSTOP;
 
   public event EventHandler<WebViewNavigatingEventArgs>? Navigating;

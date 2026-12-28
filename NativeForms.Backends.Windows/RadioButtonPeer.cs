@@ -11,7 +11,7 @@ namespace Hawkynt.NativeForms.Backends.Windows;
 /// <c>WS_GROUP</c> runs of the tab order, which is a different notion of "group" from the core's (the
 /// controls sharing a parent) and would have the two fighting over the selection. The plain style only
 /// reports the click; the core checks the button and clears its siblings, as it does when owner-drawn.
-/// For the same reason the keys go to the core first (<see cref="KeyDown"/>, from the child subclass):
+/// For the same reason the core sees the keys first, as every child's (<see cref="Win32ChildPeer"/>):
 /// the arrows walk the core's group and Tab the core's order, which no dialog manager here would know.
 /// </remarks>
 internal sealed class RadioButtonPeer : Win32ButtonClassPeer, IRadioButtonPeer {
@@ -22,19 +22,6 @@ internal sealed class RadioButtonPeer : Win32ButtonClassPeer, IRadioButtonPeer {
 
   /// <inheritdoc/>
   public event EventHandler? CheckedChanged;
-
-  /// <inheritdoc/>
-  public event EventHandler<KeyEventArgs>? KeyDown;
-
-  /// <inheritdoc/>
-  private protected override bool OnKeyDownMessage(nint virtualKey) {
-    if (KeyDown is not { } handler)
-      return false;
-
-    var args = new KeyEventArgs((Keys)(int)virtualKey, Win32CanvasPeer.CurrentModifiers());
-    handler(this, args);
-    return args.Handled;
-  }
 
   /// <inheritdoc/>
   private protected override uint ButtonStyle => NativeMethods.BS_RADIOBUTTON;

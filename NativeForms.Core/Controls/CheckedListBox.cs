@@ -197,7 +197,7 @@ public class CheckedListBox : ListBox {
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
-    if (e.KeyCode != Keys.Space) {
+    if (e.KeyCode != Keys.Space || e.IsWidgetKey) {
       base.OnKeyDown(e);
       return;
     }

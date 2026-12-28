@@ -97,7 +97,7 @@ Any [`Form`](form.md) runs modally via `ShowDialog(IWin32Window? owner = null)`:
 
 - Setting `Form.DialogResult` to anything but `None` while modal closes the dialog with that result; closing without one yields `Cancel`.
 - A click on a `Button` with a non-`None` `Button.DialogResult` walks up to its owning form — however deep in the container tree — sets the result and closes; outside a modal loop it only sets `Form.DialogResult`.
-- Assigning `Form.CancelButton` defaults that button's `DialogResult` to `Cancel` when it still has none; Enter/Escape click `AcceptButton`/`CancelButton` through the form's dialog-key chain, fed by focused owner-drawn controls (see [form.md](form.md)).
+- Assigning `Form.CancelButton` defaults that button's `DialogResult` to `Cancel` when it still has none; Enter/Escape click `AcceptButton`/`CancelButton` through the form's dialog-key chain, whichever control has the focus (see [form.md](form.md)).
 - The form unrealizes on close (`FormClosed` fires, the peer is disposed) and can be shown again; calling `ShowDialog` while already modal throws `InvalidOperationException`.
 
 `ModalTests` pin all of the above; `DialogTests` pin the option forwarding, filter parsing/validation, OK/Cancel round-trips of every common dialog and the no-backend exception; `DialogOptionsTests` pin every option's defaults and forwarding and the core's checks — prompts, warnings, extension rules, `FileOk`, the stay-open and reopen paths — through the headless dialog fakes.

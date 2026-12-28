@@ -119,7 +119,7 @@ internal static unsafe class CocoaFocus {
   /// a delegate it has not got would cost a message for nothing.
   /// </para>
   /// </remarks>
-  private static ICocoaFocusTarget? Resolve(nint responder) {
+  internal static ICocoaFocusTarget? Resolve(nint responder) {
     if (responder == 0)
       return null;
 

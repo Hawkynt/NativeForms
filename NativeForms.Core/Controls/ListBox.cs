@@ -679,6 +679,9 @@ public partial class ListBox : ListControl {
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
+    if (e.IsWidgetKey)
+      return; // the platform widget moves its own selection
+
     var mode = this.SelectionMode;
     var count = this.Items.Count;
 

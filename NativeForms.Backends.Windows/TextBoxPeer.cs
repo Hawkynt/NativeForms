@@ -189,21 +189,11 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
   }
 
   /// <inheritdoc/>
-  /// <remarks>
-  /// <c>TranslateMessage</c> queued the key's <c>WM_CHAR</c> before the key reached the core, so a key the core took
-  /// would still type; it is taken back out of the queue, the way WinForms never dispatches a key its preprocessing
-  /// consumed.
-  /// </remarks>
-  public void DiscardTypedCharacter() {
-    if (Handle == 0)
-      return;
+  public void DiscardTypedCharacter() => this.DiscardQueuedCharacter();
 
-    RuntimeNative.PeekMessageW(out _, Handle, NativeMethods.WM_CHAR, NativeMethods.WM_CHAR, RuntimeNative.PM_REMOVE);
-    RuntimeNative.PeekMessageW(out _, Handle, _WM_SYSCHAR, _WM_SYSCHAR, RuntimeNative.PM_REMOVE);
-  }
-
-  /// <summary>The character of an Alt chord, queued after its <c>WM_SYSKEYDOWN</c>.</summary>
-  private const uint _WM_SYSCHAR = 0x0106;
+  /// <inheritdoc/>
+  /// <remarks><see cref="EditProc"/> has offered the key already.</remarks>
+  private protected override bool OnKeyDownMessage(nint virtualKey) => false;
 
   /// <summary>
   /// The EDIT's subclass procedure: gives the owning control first refusal on every key down and
@@ -298,16 +288,11 @@ internal unsafe class TextBoxPeer : Win32ChildPeer, ITextBoxPeer {
     handler(this, args);
 
     // TranslateMessage has already queued the key's character; SuppressKeyPress takes it back out, as WinForms does.
-    if (args.SuppressKeyPress) {
-      RuntimeNative.PeekMessageW(out _, Handle, NativeMethods.WM_CHAR, NativeMethods.WM_CHAR, RuntimeNative.PM_REMOVE);
-      RuntimeNative.PeekMessageW(out _, Handle, WM_SYSCHAR, WM_SYSCHAR, RuntimeNative.PM_REMOVE);
-    }
+    if (args.SuppressKeyPress)
+      this.DiscardQueuedCharacter();
 
     return args.Handled;
   }
-
-  /// <summary>The character of an Alt chord, which <c>TranslateMessage</c> queues after its <c>WM_SYSKEYDOWN</c>.</summary>
-  private const uint WM_SYSCHAR = 0x0106;
 
   /// <inheritdoc/>
   public void SetMultiline(bool multiline) {

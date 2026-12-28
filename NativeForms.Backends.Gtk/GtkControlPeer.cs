@@ -619,6 +619,7 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
       _widget = CreateWidget();
       OnWidgetRealized();
       ConnectFocusSignals();
+      this.ConnectKeySignal();
       ConnectAllocationClamp();
       SelectScrollEvents();
       ConnectPointerSignals();
@@ -668,6 +669,90 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
       NativeMethods.g_signal_connect_data(
           widget, "focus-out-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnFocusOutSignal, data, 0, 0);
     }
+  }
+
+  /// <summary>
+  /// Whether a list of the widget's own holds the keyboard. The focus has not left the control then, whatever GTK tells
+  /// the widget: a combo box that gave it up would close the list it has just opened.
+  /// </summary>
+  private protected virtual bool HasListOpen => false;
+
+  /// <summary>Whether the keyboard went to the widget's own list, so that its return is no news.</summary>
+  private bool _lentFocus;
+
+  /// <summary>The list closed: a focus that moved elsewhere meanwhile is reported now.</summary>
+  private protected void SettleLentFocus() {
+    if (!_lentFocus || NativeMethods.gtk_widget_is_focus(this.FocusWidget) != 0)
+      return;
+
+    _lentFocus = false;
+    LostFocus?.Invoke(this, EventArgs.Empty);
+  }
+
+  /// <summary>The control this peer realizes.</summary>
+  private protected Control? Owner { get; private set; }
+
+  /// <inheritdoc />
+  public virtual void AttachAccessible(Control owner) => this.Owner = owner;
+
+  /// <summary>
+  /// Whether the widget's keys are offered to the core here, before GTK acts on them (#1061). A peer with a key route of
+  /// its own (the canvas, the editors) and one whose keys belong to its content (the browser) override it.
+  /// </summary>
+  private protected virtual bool OffersKeys => true;
+
+  /// <summary>
+  /// Whether the widget does something of its own with an Enter the core left it, which Windows Forms has too: a list
+  /// activates its row, a link opens. GTK clicks every kind of button on Enter; there the key ends instead.
+  /// </summary>
+  private protected virtual bool ActsOnEnter => false;
+
+  /// <summary>
+  /// Wires "key-press-event" on the focus-taking widget. The focused widget hears a key before the window's own Tab,
+  /// arrow and default-button bindings do, and this handler runs ahead of the widget's class handler, so a key the core
+  /// consumes is one GTK never acts on.
+  /// </summary>
+  private unsafe void ConnectKeySignal() {
+    if (this.OffersKeys && this.FocusWidget is var widget and not 0)
+      NativeMethods.g_signal_connect_data(
+          widget, "key-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPressSignal, this.PinSelf(), 0, 0);
+  }
+
+  /// <summary>Native "key-press-event" handler, shaped as <c>gboolean (GtkWidget*, GdkEvent*, gpointer)</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static unsafe int OnKeyPressSignal(nint widget, nint eventPtr, nint userData) {
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkControlPeer { Owner: { } owner } peer
+          || NativeMethods.gtk_widget_is_focus(widget) == 0) // on its way up from a widget inside
+        return 0;
+
+      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+      MarkOffered(eventPtr);
+      var key = GtkCanvasPeer.ToKey(in e);
+      return owner.OfferWidgetKey(new KeyEventArgs(key, GtkCanvasPeer.ToModifiers(e.State))) || (key == Keys.Enter && !peer.ActsOnEnter) ? 1 : 0;
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
+
+  /// <summary>The key press the focused widget has offered to the core last.</summary>
+  private static (nint Event, uint Time, uint Key) _offered;
+
+  /// <summary>
+  /// Remembers that the focused widget offered this key press. GTK hands one it leaves alone up to the widgets around
+  /// it, and a canvas there (a panel) would report it to the core a second time.
+  /// </summary>
+  private protected static unsafe void MarkOffered(nint eventPtr) {
+    var e = (GdkEventKey*)eventPtr;
+    _offered = (eventPtr, e->Time, e->KeyVal);
+  }
+
+  /// <summary>Whether this key press came up from a widget inside that has offered it already.</summary>
+  private protected unsafe bool WasOffered(nint eventPtr) {
+    var e = (GdkEventKey*)eventPtr;
+    return _offered == (eventPtr, e->Time, e->KeyVal) && NativeMethods.gtk_widget_is_focus(_widget) == 0;
   }
 
   /// <summary>
@@ -952,7 +1037,10 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   private static int OnFocusInSignal(nint widget, nint eventPtr, nint userData) {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
-        peer.GotFocus?.Invoke(peer, EventArgs.Empty);
+        if (peer._lentFocus)
+          peer._lentFocus = false;
+        else
+          peer.GotFocus?.Invoke(peer, EventArgs.Empty);
 
       return 0;
     } catch (Exception exception) {
@@ -967,7 +1055,10 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   private static int OnFocusOutSignal(nint widget, nint eventPtr, nint userData) {
     try {
       if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
-        peer.LostFocus?.Invoke(peer, EventArgs.Empty);
+        if (peer.HasListOpen)
+          peer._lentFocus = true;
+        else
+          peer.LostFocus?.Invoke(peer, EventArgs.Empty);
 
       return 0;
     } catch (Exception exception) {

@@ -179,6 +179,12 @@ public sealed class KeyEventArgs(Keys keyCode, KeyModifiers modifiers) : EventAr
   public bool Handled { get; set; }
 
   /// <summary>
+  /// Whether a platform widget reported the key and acts on it itself once the core has left it unhandled, so the
+  /// painted control's own key handling must not run as well.
+  /// </summary>
+  internal bool IsWidgetKey { get; set; }
+
+  /// <summary>
   /// Whether the character the key types is dropped too: the <see cref="Control.KeyPress"/> that would follow does not
   /// fire and the control does not see the character. Setting it sets <see cref="Handled"/> to the same value, as in
   /// WinForms; <see cref="Handled"/> alone keeps the character.

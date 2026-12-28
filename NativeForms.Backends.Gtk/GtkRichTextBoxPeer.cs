@@ -106,6 +106,9 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
   /// <summary>The view's <c>GtkTextBuffer</c> (owned by the view).</summary>
   private nint Buffer => NativeMethods.gtk_text_view_get_buffer(_textView);
 
+  /// <inheritdoc />
+  private protected override bool OffersKeys => false;
+
   /// <summary>
   /// The <c>GtkTextView</c>, not the <c>GtkScrolledWindow</c> wrapped around it: the view is what
   /// actually takes the keyboard focus when the control is clicked, so the focus signals have to be
@@ -1376,6 +1379,7 @@ internal sealed class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxPeer, IGt
 
       unsafe {
         ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        MarkOffered(eventPtr);
         var key = GtkCanvasPeer.ToKey(in e);
         var modifiers = GtkCanvasPeer.ToModifiers(e.State);
         if (peer.KeyDown is { } handler) {

@@ -17,9 +17,8 @@ namespace Hawkynt.NativeForms;
 /// The bar is owner-drawn on every backend for now; the native menu bar mapping (Win32 <c>HMENU</c>,
 /// <c>GtkMenuBar</c>, <c>NSMenu</c>) is tracked in <c>docs/PRD.md</c> §7.6. Shortcuts and
 /// Alt+mnemonics are dispatched form-wide through the owning form's dialog-key chain, which every
-/// focused owner-drawn surface feeds — the form finds its menu strips and routes chords into
-/// <see cref="ProcessShortcut"/> and Alt+letter into <see cref="OpenMnemonic"/>. Keys held inside
-/// native widgets (text boxes) cannot be previewed yet, so shortcuts don't fire from there.
+/// focused owner-drawn surface and native widget feeds — the form finds its menu strips and routes chords into
+/// <see cref="ProcessShortcut"/> and Alt+letter into <see cref="OpenMnemonic"/>.
 /// </remarks>
 [DesignerCategory("Menus and navigation")]
 public partial class MenuStrip : ToolStripBase {

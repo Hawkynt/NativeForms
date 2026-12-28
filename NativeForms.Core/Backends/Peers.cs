@@ -986,20 +986,9 @@ public interface ICheckBoxPeer : IControlPeer {
 /// platforms are therefore asked for a <em>non-automatic</em> radio, one that reports the click and
 /// leaves the state to us — an automatic one would define its own group and fight the core over who owns
 /// the selection. The keyboard is the core's for the same reason: the arrow keys walk the core's group
-/// and Tab the core's order, so the widget reports its keys through <see cref="KeyDown"/> first.
+/// and Tab the core's order, so the widget offers its keys to the core first, as every widget does.
 /// </remarks>
-public interface IRadioButtonPeer : ICheckBoxPeer {
-  /// <summary>
-  /// Raised for a key pressed while the widget has the focus, <em>before</em> the widget or the
-  /// platform's focus handling acts on it. A handler that sets <see cref="KeyEventArgs.Handled"/>
-  /// consumes the key; anything left unhandled (Space) runs the widget's own behaviour unchanged.
-  /// A backend that cannot observe the keys leaves this empty, and its widget keeps the platform's.
-  /// </summary>
-  event EventHandler<KeyEventArgs>? KeyDown {
-    add { }
-    remove { }
-  }
-}
+public interface IRadioButtonPeer : ICheckBoxPeer;
 
 
 /// <summary>

@@ -95,6 +95,6 @@ internal sealed partial class CocoaPopupPeer {
       return false;
 
     var responder = CocoaRuntime.SendPointer(_window, CocoaRuntime.sel_registerName("firstResponder"));
-    return CocoaCanvasPeer.IsCanvas(responder) || CocoaTextBoxPeer.EditingBox(responder) is not null;
+    return CocoaCanvasPeer.IsCanvas(responder) || CocoaTextBoxPeer.EditingBox(responder) is not null || CocoaControlPeer.OffersKeysOf(responder);
   }
 }

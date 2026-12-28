@@ -207,7 +207,6 @@ public class RadioButton : ButtonBase {
         _native = peer;
         peer.SetChecked(this.Checked);
         peer.CheckedChanged += this.OnNativeCheckedChanged;
-        peer.KeyDown += this.OnNativeKeyDown;
         return peer;
       }
     }
@@ -221,25 +220,6 @@ public class RadioButton : ButtonBase {
   /// which checks it, unchecks the siblings and raises <see cref="Control.Click"/>.
   /// </summary>
   private void OnNativeCheckedChanged(object? sender, EventArgs e) => this.OnUserClick();
-
-  /// <summary>
-  /// Gives the core first refusal on a key the widget reported, as the painted button's canvas does: the
-  /// form's dialog-key chain (Tab in the core's order — the platform's own would stop on every button of
-  /// the group — the arrows through the group, Enter and Escape to the dialog buttons), then
-  /// <see cref="Control.KeyDown"/>. A consumed key never reaches the widget; Space stays the widget's own.
-  /// F1 was already offered at the top level, before the widget saw it.
-  /// </summary>
-  private void OnNativeKeyDown(object? sender, KeyEventArgs e) {
-    if (!this.Enabled || e.KeyData == Keys.F1)
-      return;
-
-    if (DropDownSurface.OfferDialogKey(this, e)) {
-      e.Handled = true;
-      return;
-    }
-
-    this.DispatchKeyDown(e);
-  }
 
   /// <summary>
   /// The arrow keys inside the group (Windows Forms' <c>ProcessArrowKey</c>): moves the focus to the
@@ -288,7 +268,6 @@ public class RadioButton : ButtonBase {
   private protected override void OnUnrealized() {
     if (_native is { } peer) {
       peer.CheckedChanged -= this.OnNativeCheckedChanged;
-      peer.KeyDown -= this.OnNativeKeyDown;
       _native = null;
     }
 

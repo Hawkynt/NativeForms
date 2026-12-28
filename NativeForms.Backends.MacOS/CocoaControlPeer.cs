@@ -166,6 +166,64 @@ internal abstract class CocoaControlPeer : IControlPeer, ICocoaFocusTarget, IRig
       CocoaRuntime.SendVoid(window, CocoaRuntime.sel_registerName("makeFirstResponder:"), this.Handle);
   }
 
+  /// <summary>The control this peer realizes.</summary>
+  private protected Control? Owner { get; private set; }
+
+  /// <inheritdoc/>
+  public void AttachAccessible(Control owner) => this.Owner = owner;
+
+  /// <summary>
+  /// Whether the widget's keys are offered to the core through <see cref="InterceptWidgetKey"/>. The editors have a key route
+  /// of their own, and the browser's keys belong to the page.
+  /// </summary>
+  private protected virtual bool OffersKeys => true;
+
+  /// <summary>
+  /// What the widget does with a plain key the core left it, ahead of what AppKit would do. Returns whether the key ends
+  /// here. An Enter does for every widget: AppKit would hand it to the button that has Return as its key equivalent, and
+  /// the core has decided about that one already.
+  /// </summary>
+  private protected virtual bool ActOnKey(Keys key, bool repeated) => key == Keys.Enter;
+
+  /// <summary>
+  /// <see cref="ActOnKey"/> of an <c>NSButton</c>: Space clicks it. AppKit leaves that to the desktop's setting for
+  /// keyboard navigation, which is off on a new Mac, while the core gives the button the focus whatever it says.
+  /// </summary>
+  private protected bool ClickOnSpace(Keys key, bool repeated) {
+    if (key != Keys.Space)
+      return key == Keys.Enter;
+
+    if (!repeated) // a held key must not go on clicking
+      CocoaRuntime.SendVoid(this.Handle, CocoaRuntime.sel_registerName("performClick:"), 0);
+    return true;
+  }
+
+  /// <summary>The peer whose widget is the first responder <paramref name="responder"/> and offers its keys to the core.</summary>
+  private static CocoaControlPeer? KeySource(nint responder) => CocoaFocus.Resolve(responder) is CocoaControlPeer { OffersKeys: true } peer ? peer : null;
+
+  /// <summary>Whether <paramref name="responder"/> is a widget that offers its keys to the core.</summary>
+  internal static bool OffersKeysOf(nint responder) => KeySource(responder) is not null;
+
+  /// <summary>
+  /// Offers a key to the widget that is first responder, before AppKit dispatches it, and answers whether it was
+  /// consumed (#1061) — the place the text box's <see cref="CocoaTextBoxPeer.InterceptKey"/> stands, for the same
+  /// reason: the widget's class is AppKit's, and the window's key-view loop, its key equivalents and the widget's own
+  /// handling run before anything this backend could add to it.
+  /// </summary>
+  internal static bool InterceptWidgetKey(nint theEvent) {
+    // NSEventTypeKeyDown.
+    if (theEvent == 0 || (int)CocoaRuntime.SendInteger(theEvent, CocoaRuntime.sel_registerName("type")) != 10)
+      return false;
+
+    var window = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("window"));
+    if (window == 0 || KeySource(CocoaRuntime.SendPointer(window, CocoaRuntime.sel_registerName("firstResponder"))) is not { Owner: { } owner } peer)
+      return false;
+
+    var e = new KeyEventArgs(CocoaCanvasPeer.KeyOf(theEvent), CocoaCanvasPeer.ModifiersOf(theEvent));
+    return owner.OfferWidgetKey(e)
+        || peer.ActOnKey(e.KeyData, CocoaRuntime.SendBool(theEvent, CocoaRuntime.sel_registerName("isARepeat")));
+  }
+
   /// <inheritdoc/>
   /// <remarks>
   /// A real AppKit control already answers most of this for itself, so what lands here refines what
@@ -672,6 +730,9 @@ internal sealed class CocoaLabelPeer : CocoaControlPeer, ILabelPeer {
 /// cannot report for another one.
 /// </remarks>
 internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
+  /// <inheritdoc/>
+  private protected override bool ActOnKey(Keys key, bool repeated) => this.ClickOnSpace(key, repeated);
+
   private readonly nint _target;
   private char _mnemonic;
   private bool _isDefault;
@@ -870,6 +931,9 @@ internal sealed class CocoaButtonPeer : CocoaControlPeer, IButtonPeer {
 /// </para>
 /// </remarks>
 internal class CocoaTextBoxPeer : CocoaControlPeer, ITextBoxPeer {
+  /// <inheritdoc/>
+  private protected override bool OffersKeys => false;
+
   /// <summary>
   /// The boxes currently editing, by the object AppKit will make first responder for each — the text
   /// view of a multiline box, the field of a single-line one.

@@ -681,6 +681,10 @@ internal static partial class NativeMethods {
   internal static bool IsLabel(nint widget)
       => widget != 0 && g_type_check_instance_is_a(widget, g_type_from_name("GtkLabel")) != 0;
 
+  /// <summary>Whether a widget is a <c>GtkContainer</c>.</summary>
+  internal static bool IsContainer(nint widget)
+      => widget != 0 && g_type_check_instance_is_a(widget, g_type_from_name("GtkContainer")) != 0;
+
   // --- Widget images ---------------------------------------------------------------------------
 
   /// <summary>The image sits left of the button's label (a <c>GtkPositionType</c> value).</summary>
@@ -885,6 +889,18 @@ internal static partial class NativeMethods {
   /// <summary>Sets whether a widget accepts keyboard focus (<c>gboolean</c> is passed as 1/0).</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_widget_set_can_focus(nint widget, int canFocus);
+
+  /// <summary>Whether a widget may take the keyboard focus.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_widget_get_can_focus(nint widget);
+
+  /// <summary>Whether a widget is the focus widget of its window.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial int gtk_widget_is_focus(nint widget);
+
+  /// <summary>Calls <c>void (GtkWidget*, gpointer)</c> for every child of a container, its own internal ones too.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_container_forall(nint container, nint callback, nint data);
 
   /// <summary>Adds the given <c>GdkEventMask</c> bits to those the widget's window receives.</summary>
   [LibraryImport(Gtk)]

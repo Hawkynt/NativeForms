@@ -29,6 +29,12 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
   public event EventHandler? ItemActivated;
 
   /// <inheritdoc />
+  private protected override bool ActsOnEnter => true;
+
+  /// <inheritdoc />
+  private protected override nint FocusWidget => _widget != 0 ? _treeView : 0;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     _store = NativeMethods.gtk_list_store_newv(1, [(nint)NativeMethods.G_TYPE_STRING]);
     _treeView = NativeMethods.gtk_tree_view_new_with_model(_store);

@@ -607,6 +607,13 @@ strategy (may differ per platform; note exceptions inline).
         twice, Tab leaves them on a form and in a drop-down, a press on a radio button selects it on the release, and a
         button keeps the focus when it becomes the default or gets another picture (`Win32ButtonFocusTests`,
         `Win32DropDownHostedControlTests`)
+  - [x] Dialog keys on focused native widgets (#1061): one route from every widget's peer to the form's or the
+        drop-down's dialog keys, the form's preview and `KeyDown`, before the widget acts. Enter clicks the focused
+        button when it goes down and reaches the `AcceptButton` from anything else, Escape the `CancelButton`,
+        Tab/Shift+Tab leave a native list, combo box, track bar and link in the core's order; an open list, a
+        multi-line box and a `PreviewKeyDown` claim keep theirs. A Win32 track bar and link and a GTK list and combo
+        box report the focus (`WidgetKeyTests`; the same steps in real windows in `GtkDialogKeyTests`,
+        `Win32DialogKeyTests` and, on Windows and macOS, the gallery's shoot run)
 - [x] Tab order and page switching: Tab/Shift+Tab walk the flattened order; `Ctrl+Tab`/`Ctrl+Shift+Tab`
       cycle the innermost enclosing `TabControl`'s pages from anywhere inside them, and are not swallowed
       when there is none; `SelectNextControl(control, forward, tabStopOnly, nested, wrap)` (on any container) drives the
@@ -618,9 +625,9 @@ strategy (may differ per platform; note exceptions inline).
       three (sub-box below); mnemonics/accelerators via the
       form dialog-key chain done; a native `TextBox` now previews its keys through that chain over the
       peer key seam (Enter → `AcceptButton`, Escape → `CancelButton`, Tab/Shift+Tab navigation, menu
-      shortcuts), with `AcceptsReturn`/`AcceptsTab` keeping the key for a multiline editor. Native
-      button-mnemonic clicks (an owner-drawn concern already, via the mnemonic chain) are the remaining
-      native-preview gap.
+      shortcuts), with `AcceptsReturn`/`AcceptsTab` keeping the key for a multiline editor. The other
+      native widgets offer their keys the same way and raise `KeyDown` (#1061); their `KeyUp` and `KeyPress`
+      are the remaining gap.
   - [x] Key members of WinForms (#769): `KeyEventArgs(Keys keyData)`, `SuppressKeyPress` (sets `Handled`; the
         character is dropped on owner-drawn controls everywhere and on a Win32 `TextBox` through its `WM_CHAR`),
         a settable `KeyPressEventArgs.KeyChar` the later handlers and `OnKeyPress` see,
@@ -813,7 +820,7 @@ strategy (may differ per platform; note exceptions inline).
         with `MinimumSizeChanged`/`MaximumSizeChanged` on the form) + `Resize`/`SizeChanged`
         (on every `Control`, with `protected virtual OnResize`/`OnSizeChanged`)
         with echo-free peer write-back; `AcceptButton`/`CancelButton` Enter/Escape routing via the
-        dialog-key chain (owner-drawn reach; native-widget preview tracked in §7.1)
+        dialog-key chain, from owner-drawn controls and native widgets (§7.1)
   - [x] `Move`/`LocationChanged` on every `Control` (`protected virtual OnMove`/`OnLocationChanged`,
         raised before the size events, also for a user-dragged window) and `Form.ResizeBegin`/`ResizeEnd`
         around the user's move/size gesture through `IWindowPeer.MoveSizeStarted`/`MoveSizeEnded`
@@ -1012,8 +1019,8 @@ strategy (may differ per platform; note exceptions inline).
         GTK places the image beside the label and AppKit has `imagePosition`, so both keep the
         widget; a classic Win32 `BUTTON` drops the caption outright, so only there does the face fall
         back to the owner-drawn half. The painted half carries what the widget was doing for it —
-        focus ring, pressed face, default-button emphasis, mnemonic underline, Space/Enter on the key
-        release, a press cancelled by sliding off the face, the `DialogResult` walk — and the swap
+        focus ring, pressed face, default-button emphasis, mnemonic underline, Space on the key
+        release, Enter through the form's dialog keys, a press cancelled by sliding off the face, the `DialogResult` walk — and the swap
         runs both ways on a live control, invisibly to the application. `FlatStyle.Flat`/`Popup` are
         painted everywhere, since no platform button offers either
 - [x] `CheckBox` (native, or owner-drawn — §12) — `Checked` + `CheckedChanged`, click/Space toggle, themed checkmark;
@@ -1022,18 +1029,20 @@ strategy (may differ per platform; note exceptions inline).
       `ThreeState`, but a box assigned it directly still clears on the next click rather than trapping
       the user). The mixed mark is a filled square, not a dimmed check, which would read as disabled.
       Each backend keeps its own indicator: `BS_AUTO3STATE`, `gtk_toggle_button_set_inconsistent`,
-      `allowsMixedState`. Win32 and AppKit run the three-step click cycle themselves and the core
-      mirrors what the widget reached; GTK has no such cycle and paints inconsistent as presentation
-      only, so its peer takes the third step itself rather than letting one desktop out of three skip
-      from checked straight back to unchecked
+      `allowsMixedState`. The core takes the step of the click cycle and puts the widget right where it
+      went another way: Win32 agrees, AppKit clears a checked box first, and GTK has no such cycle and
+      paints inconsistent as presentation only, so its peer takes the third step itself
+  - [x] A click on the native box is the painted one's (#1061): `CheckedChanged`, `CheckStateChanged`, then `Click`
+        and `Command`; none of it when validation refused the click, and the widget goes back; a state set from code
+        raises no `Click` (`WidgetKeyTests`, `GtkDialogKeyTests`, `Win32DialogKeyTests`)
 - [~] `RadioButton` (native, or owner-drawn — §12) — themed ring + accent dot, grouping by container, click/Space,
       `CheckedChanged`, image + text via `ContentLayout` done
   - [x] Group keyboard (#574): the arrow keys move the focus to the previous/next radio button of the
         same parent in tab order, wrapping and skipping what cannot take focus, and click it (selects it
         unless `AutoCheck` is off); `TabStop` defaults to `false` and follows `Checked` on an automatic
         button, so Tab enters a group on its checked button, or on its first when nothing is checked, and
-        selects nothing on arrival. The promoted widget reports its keys to the core first (Win32 button
-        subclass, GTK `key-press-event`, the Cocoa event loop), so painted, native and mixed groups walk
+        selects nothing on arrival. The promoted widget offers its keys to the core first, as every widget does
+        (§7.1), so painted, native and mixed groups walk
         alike; the designer's tab order numbers every radio button
 - [x] `ButtonBase` (#442), shared by `Button`, `CheckBox` and `RadioButton`: `TextAlign`, `AutoEllipsis`,
       `UseMnemonic`, `Image` or `ImageList` + `ImageIndex`/`ImageKey` (setting one clears the other, as in
@@ -4748,8 +4757,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `ProcessCmdKey(ref Message, Keys)` and `ProcessDialogKey(Keys)` (named in #435): the form's key chain runs
         `PreviewKeyDown`, then `ProcessCmdKey` up the parent chain (a `WM_KEYDOWN`/`WM_SYSKEYDOWN` of the key code),
         `IsInputKey`, `ProcessDialogKey` up the chain, then menu shortcuts and its own navigation, as WinForms orders
-        them; where the chain runs (owner-drawn controls, `TextBox`, radio buttons) on every backend, documented for
-        native widgets that keep their keys (`ProcessCmdKeyTests`, `WinFormsKeyPreprocessingTests`).
+        them; for owner-drawn controls and native widgets on every backend (`ProcessCmdKeyTests`, `WinFormsKeyPreprocessingTests`).
   - [x] `Form` ownership and activation: `OwnedForms` (sparse slots, kept by the `Owner` setter), `AddOwnedForm`,
         `RemoveOwnedForm`, `Modal`, and the overridable `ShowWithoutActivation` through
         `IWindowPeer.ShowWithoutActivation` (Win32 `SW_SHOWNOACTIVATE`, GTK `gtk_window_set_focus_on_map`, Cocoa

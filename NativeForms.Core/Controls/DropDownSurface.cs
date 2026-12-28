@@ -159,7 +159,7 @@ internal sealed class DropDownSurface : Control {
   /// <summary>
   /// The key preprocessing of <see cref="Form.ProcessDialogKey(Control, KeyEventArgs)"/> for a hosted control: the
   /// control's and its parents' <c>ProcessCmdKey</c> and <c>ProcessDialogKey</c>, the arrows of a radio group, Tab
-  /// among the hosted controls, and Escape, which closes the drop-down unless it keeps itself open.
+  /// among the hosted controls, Enter on a hosted button, and Escape, which closes the drop-down unless it keeps itself open.
   /// </summary>
   private bool ProcessDialogKey(Control source, KeyEventArgs e) {
     var keyData = e.KeyData;
@@ -178,6 +178,9 @@ internal sealed class DropDownSurface : Control {
         return true;
       case Keys.Left or Keys.Up or Keys.Right or Keys.Down:
         return source is RadioButton radio && radio.ProcessArrowKey(forward: keyData is Keys.Right or Keys.Down);
+      case Keys.Enter when source is IButtonControl button:
+        button.PerformClick();
+        return true;
       case Keys.Escape when _dropDown.IsOpen:
         _dropDown.Close(ToolStripDropDownCloseReason.Keyboard);
         return !_dropDown.IsOpen;

@@ -69,6 +69,9 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   public event EventHandler<KeyPressEventArgs>? KeyPress;
 
   /// <inheritdoc />
+  private protected override bool OffersKeys => false;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     // A GtkFixed rather than a GtkDrawingArea: same "draw" signal, but it can also host native
     // children. GtkFixed is window-less by default, so give it its own GDK window (before
@@ -83,7 +86,7 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
 
   /// <inheritdoc />
   protected override void OnWidgetRealized() {
-    if (_accessibleOwner is { } owner)
+    if (this.Owner is { } owner)
       GtkAccessibility.Attach(_widget, owner);
 
     NativeMethods.gtk_widget_set_can_focus(_widget, Bool(_focusable));
@@ -251,20 +254,17 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
   }
 
   /// <inheritdoc />
-  public void AttachAccessible(Control owner) {
-    _accessibleOwner = owner;
+  public override void AttachAccessible(Control owner) {
+    base.AttachAccessible(owner);
     GtkAccessibility.Attach(_widget, owner); // a no-op until the widget exists; OnWidgetRealized repeats it
   }
 
   /// <inheritdoc />
   public void NotifyAccessible(AccessibleEvent kind, AccessibleObject element) => GtkAccessibility.Notify(_widget, kind, element);
 
-  /// <summary>The control this canvas realizes, for the accessibility bridge.</summary>
-  private Control? _accessibleOwner;
-
   /// <inheritdoc />
   public override void Dispose() {
-    GtkAccessibility.Detach(_widget, _accessibleOwner);
+    GtkAccessibility.Detach(_widget, this.Owner);
     _graphics?.Dispose();
     _graphics = null;
     base.Dispose();
@@ -701,7 +701,7 @@ internal class GtkCanvasPeer : GtkControlPeer, ICanvasPeer, IFileDragSourcePeer,
       bool handled;
       unsafe {
         ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
-        handled = peer.RaiseKeyDown(ToKey(in e), ToModifiers(e.State));
+        handled = !peer.WasOffered(eventPtr) && peer.RaiseKeyDown(ToKey(in e), ToModifiers(e.State));
 
         var unicode = NativeMethods.gdk_keyval_to_unicode(e.KeyVal);
         if (unicode is >= 0x20 and not 0x7F and <= 0xFFFF)
