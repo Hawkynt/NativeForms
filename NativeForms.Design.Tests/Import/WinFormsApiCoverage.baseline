@@ -1,13 +1,13 @@
 # The WinForms runtime API coverage ratchet (#435), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped or rewritten.
-members mapped: 9843
-members missing: 1217
-members out of scope: 1235
-members rewritten: 568
-types mapped: 1049
-types missing: 135
-types out of scope: 97
+members mapped: 10274
+members missing: 642
+members out of scope: 1373
+members rewritten: 574
+types mapped: 1078
+types missing: 76
+types out of scope: 127
 types rewritten: 6
 
 member System.Drawing.Bitmap..ctor(Type, string): missing
@@ -881,104 +881,6 @@ member System.Drawing.Region.FromHrgn(nint): out of scope
 member System.Drawing.Region.GetHrgn(Graphics): out of scope
 member System.Drawing.Region.GetRegionData(): missing
 member System.Drawing.Region.ReleaseHrgn(nint): out of scope
-member System.Drawing.StockIconId.Application: missing
-member System.Drawing.StockIconId.AudioFiles: missing
-member System.Drawing.StockIconId.AutoList: missing
-member System.Drawing.StockIconId.ClusteredDrive: missing
-member System.Drawing.StockIconId.Delete: missing
-member System.Drawing.StockIconId.DesktopPC: missing
-member System.Drawing.StockIconId.DeviceAudioPlayer: missing
-member System.Drawing.StockIconId.DeviceCamera: missing
-member System.Drawing.StockIconId.DeviceCellPhone: missing
-member System.Drawing.StockIconId.DeviceVideoCamera: missing
-member System.Drawing.StockIconId.DocumentNoAssociation: missing
-member System.Drawing.StockIconId.DocumentWithAssociation: missing
-member System.Drawing.StockIconId.Drive35: missing
-member System.Drawing.StockIconId.Drive525: missing
-member System.Drawing.StockIconId.DriveBD: missing
-member System.Drawing.StockIconId.DriveCD: missing
-member System.Drawing.StockIconId.DriveDVD: missing
-member System.Drawing.StockIconId.DriveFixed: missing
-member System.Drawing.StockIconId.DriveHDDVD: missing
-member System.Drawing.StockIconId.DriveNet: missing
-member System.Drawing.StockIconId.DriveNetDisabled: missing
-member System.Drawing.StockIconId.DriveRam: missing
-member System.Drawing.StockIconId.DriveRemovable: missing
-member System.Drawing.StockIconId.DriveUnknown: missing
-member System.Drawing.StockIconId.Error: missing
-member System.Drawing.StockIconId.Find: missing
-member System.Drawing.StockIconId.Folder: missing
-member System.Drawing.StockIconId.FolderBack: missing
-member System.Drawing.StockIconId.FolderFront: missing
-member System.Drawing.StockIconId.FolderOpen: missing
-member System.Drawing.StockIconId.Help: missing
-member System.Drawing.StockIconId.ImageFiles: missing
-member System.Drawing.StockIconId.Info: missing
-member System.Drawing.StockIconId.Internet: missing
-member System.Drawing.StockIconId.Key: missing
-member System.Drawing.StockIconId.Link: missing
-member System.Drawing.StockIconId.Lock: missing
-member System.Drawing.StockIconId.MediaAudioDVD: missing
-member System.Drawing.StockIconId.MediaBDR: missing
-member System.Drawing.StockIconId.MediaBDRE: missing
-member System.Drawing.StockIconId.MediaBDROM: missing
-member System.Drawing.StockIconId.MediaBlankCD: missing
-member System.Drawing.StockIconId.MediaBluRay: missing
-member System.Drawing.StockIconId.MediaCDAudio: missing
-member System.Drawing.StockIconId.MediaCDAudioPlus: missing
-member System.Drawing.StockIconId.MediaCDBurn: missing
-member System.Drawing.StockIconId.MediaCDR: missing
-member System.Drawing.StockIconId.MediaCDROM: missing
-member System.Drawing.StockIconId.MediaCDRW: missing
-member System.Drawing.StockIconId.MediaCompactFlash: missing
-member System.Drawing.StockIconId.MediaDVD: missing
-member System.Drawing.StockIconId.MediaDVDPlusR: missing
-member System.Drawing.StockIconId.MediaDVDPlusRW: missing
-member System.Drawing.StockIconId.MediaDVDR: missing
-member System.Drawing.StockIconId.MediaDVDRAM: missing
-member System.Drawing.StockIconId.MediaDVDROM: missing
-member System.Drawing.StockIconId.MediaDVDRW: missing
-member System.Drawing.StockIconId.MediaEnhancedCD: missing
-member System.Drawing.StockIconId.MediaEnhancedDVD: missing
-member System.Drawing.StockIconId.MediaHDDVD: missing
-member System.Drawing.StockIconId.MediaHDDVDR: missing
-member System.Drawing.StockIconId.MediaHDDVDRAM: missing
-member System.Drawing.StockIconId.MediaHDDVDROM: missing
-member System.Drawing.StockIconId.MediaMovieDVD: missing
-member System.Drawing.StockIconId.MediaSVCD: missing
-member System.Drawing.StockIconId.MediaSmartMedia: missing
-member System.Drawing.StockIconId.MediaVCD: missing
-member System.Drawing.StockIconId.MixedFiles: missing
-member System.Drawing.StockIconId.MobilePC: missing
-member System.Drawing.StockIconId.MyNetwork: missing
-member System.Drawing.StockIconId.NetworkConnect: missing
-member System.Drawing.StockIconId.Printer: missing
-member System.Drawing.StockIconId.PrinterFax: missing
-member System.Drawing.StockIconId.PrinterFaxNet: missing
-member System.Drawing.StockIconId.PrinterFile: missing
-member System.Drawing.StockIconId.PrinterNet: missing
-member System.Drawing.StockIconId.Recycler: missing
-member System.Drawing.StockIconId.RecyclerFull: missing
-member System.Drawing.StockIconId.Rename: missing
-member System.Drawing.StockIconId.Server: missing
-member System.Drawing.StockIconId.ServerShare: missing
-member System.Drawing.StockIconId.Settings: missing
-member System.Drawing.StockIconId.Share: missing
-member System.Drawing.StockIconId.Shield: missing
-member System.Drawing.StockIconId.SlowFile: missing
-member System.Drawing.StockIconId.Software: missing
-member System.Drawing.StockIconId.Stack: missing
-member System.Drawing.StockIconId.StuffedFolder: missing
-member System.Drawing.StockIconId.Users: missing
-member System.Drawing.StockIconId.VideoFiles: missing
-member System.Drawing.StockIconId.Warning: missing
-member System.Drawing.StockIconId.World: missing
-member System.Drawing.StockIconId.ZipFile: missing
-member System.Drawing.StockIconOptions.Default: missing
-member System.Drawing.StockIconOptions.LinkOverlay: missing
-member System.Drawing.StockIconOptions.Selected: missing
-member System.Drawing.StockIconOptions.ShellIconSize: missing
-member System.Drawing.StockIconOptions.SmallIcon: missing
 member System.Drawing.StringDigitSubstitute.National: missing
 member System.Drawing.StringDigitSubstitute.None: missing
 member System.Drawing.StringDigitSubstitute.Traditional: missing
@@ -997,8 +899,6 @@ member System.Drawing.StringUnit.Pixel: missing
 member System.Drawing.StringUnit.Point: missing
 member System.Drawing.StringUnit.World: missing
 member System.Drawing.SystemColors.UseAlternativeColorSet: missing
-member System.Drawing.SystemIcons.GetStockIcon(StockIconId, StockIconOptions): missing
-member System.Drawing.SystemIcons.GetStockIcon(StockIconId, int): missing
 member System.Drawing.Text.FontCollection.Dispose(): out of scope
 member System.Drawing.Text.FontCollection.Dispose(bool): out of scope
 member System.Drawing.Text.FontCollection.Families: out of scope
@@ -1016,77 +916,77 @@ member System.Drawing.ToolboxBitmapAttribute.GetImage(Type, string, bool): out o
 member System.Drawing.ToolboxBitmapAttribute.GetImage(object): out of scope
 member System.Drawing.ToolboxBitmapAttribute.GetImage(object, bool): out of scope
 member System.Drawing.ToolboxBitmapAttribute.GetImageFromResource(Type, string, bool): out of scope
-member System.Resources.ResXDataNode..ctor(string, ResXFileRef): missing
-member System.Resources.ResXDataNode..ctor(string, ResXFileRef, Func<Type, string>): missing
-member System.Resources.ResXDataNode..ctor(string, object): missing
-member System.Resources.ResXDataNode..ctor(string, object, Func<Type, string>): missing
-member System.Resources.ResXDataNode.Comment: missing
-member System.Resources.ResXDataNode.FileRef: missing
-member System.Resources.ResXDataNode.GetNodePosition(): missing
-member System.Resources.ResXDataNode.GetValue(AssemblyName[]): missing
-member System.Resources.ResXDataNode.GetValue(ITypeResolutionService): missing
-member System.Resources.ResXDataNode.GetValueTypeName(AssemblyName[]): missing
-member System.Resources.ResXDataNode.GetValueTypeName(ITypeResolutionService): missing
-member System.Resources.ResXDataNode.Name: missing
-member System.Resources.ResXFileRef..ctor(string, string): missing
-member System.Resources.ResXFileRef..ctor(string, string, Encoding): missing
-member System.Resources.ResXFileRef.Converter..ctor(): missing
-member System.Resources.ResXFileRef.FileName: missing
-member System.Resources.ResXFileRef.TextFileEncoding: missing
-member System.Resources.ResXFileRef.TypeName: missing
-member System.Resources.ResXResourceReader..ctor(Stream): missing
-member System.Resources.ResXResourceReader..ctor(Stream, AssemblyName[]): missing
-member System.Resources.ResXResourceReader..ctor(Stream, ITypeResolutionService): missing
-member System.Resources.ResXResourceReader..ctor(TextReader): missing
-member System.Resources.ResXResourceReader..ctor(TextReader, AssemblyName[]): missing
-member System.Resources.ResXResourceReader..ctor(TextReader, ITypeResolutionService): missing
-member System.Resources.ResXResourceReader..ctor(string): missing
-member System.Resources.ResXResourceReader..ctor(string, AssemblyName[]): missing
-member System.Resources.ResXResourceReader..ctor(string, ITypeResolutionService): missing
-member System.Resources.ResXResourceReader.BasePath: missing
-member System.Resources.ResXResourceReader.Close(): missing
-member System.Resources.ResXResourceReader.Dispose(bool): missing
-member System.Resources.ResXResourceReader.FromFileContents(string): missing
-member System.Resources.ResXResourceReader.FromFileContents(string, AssemblyName[]): missing
-member System.Resources.ResXResourceReader.FromFileContents(string, ITypeResolutionService): missing
-member System.Resources.ResXResourceReader.GetEnumerator(): missing
-member System.Resources.ResXResourceReader.GetMetadataEnumerator(): missing
-member System.Resources.ResXResourceReader.UseResXDataNodes: missing
-member System.Resources.ResXResourceSet..ctor(Stream): missing
-member System.Resources.ResXResourceSet..ctor(string): missing
-member System.Resources.ResXResourceWriter..ctor(Stream): missing
-member System.Resources.ResXResourceWriter..ctor(Stream, Func<Type, string>): missing
-member System.Resources.ResXResourceWriter..ctor(TextWriter): missing
-member System.Resources.ResXResourceWriter..ctor(TextWriter, Func<Type, string>): missing
-member System.Resources.ResXResourceWriter..ctor(string): missing
-member System.Resources.ResXResourceWriter..ctor(string, Func<Type, string>): missing
-member System.Resources.ResXResourceWriter.AddAlias(string, AssemblyName): missing
-member System.Resources.ResXResourceWriter.AddMetadata(string, byte[]): missing
-member System.Resources.ResXResourceWriter.AddMetadata(string, object): missing
-member System.Resources.ResXResourceWriter.AddMetadata(string, string): missing
-member System.Resources.ResXResourceWriter.AddResource(ResXDataNode): missing
-member System.Resources.ResXResourceWriter.AddResource(string, byte[]): missing
-member System.Resources.ResXResourceWriter.AddResource(string, object): missing
-member System.Resources.ResXResourceWriter.AddResource(string, string): missing
-member System.Resources.ResXResourceWriter.BasePath: missing
-member System.Resources.ResXResourceWriter.BinSerializedObjectMimeType: missing
-member System.Resources.ResXResourceWriter.ByteArraySerializedObjectMimeType: missing
-member System.Resources.ResXResourceWriter.Close(): missing
-member System.Resources.ResXResourceWriter.DefaultSerializedObjectMimeType: missing
-member System.Resources.ResXResourceWriter.Dispose(): missing
-member System.Resources.ResXResourceWriter.Dispose(bool): missing
-member System.Resources.ResXResourceWriter.Generate(): missing
-member System.Resources.ResXResourceWriter.ResMimeType: missing
-member System.Resources.ResXResourceWriter.ResourceSchema: missing
-member System.Resources.ResXResourceWriter.SoapSerializedObjectMimeType: missing
-member System.Resources.ResXResourceWriter.Version: missing
+member System.Resources.ResXDataNode..ctor(string, ResXFileRef): out of scope
+member System.Resources.ResXDataNode..ctor(string, ResXFileRef, Func<Type, string>): out of scope
+member System.Resources.ResXDataNode..ctor(string, object): out of scope
+member System.Resources.ResXDataNode..ctor(string, object, Func<Type, string>): out of scope
+member System.Resources.ResXDataNode.Comment: out of scope
+member System.Resources.ResXDataNode.FileRef: out of scope
+member System.Resources.ResXDataNode.GetNodePosition(): out of scope
+member System.Resources.ResXDataNode.GetValue(AssemblyName[]): out of scope
+member System.Resources.ResXDataNode.GetValue(ITypeResolutionService): out of scope
+member System.Resources.ResXDataNode.GetValueTypeName(AssemblyName[]): out of scope
+member System.Resources.ResXDataNode.GetValueTypeName(ITypeResolutionService): out of scope
+member System.Resources.ResXDataNode.Name: out of scope
+member System.Resources.ResXFileRef..ctor(string, string): out of scope
+member System.Resources.ResXFileRef..ctor(string, string, Encoding): out of scope
+member System.Resources.ResXFileRef.Converter..ctor(): out of scope
+member System.Resources.ResXFileRef.FileName: out of scope
+member System.Resources.ResXFileRef.TextFileEncoding: out of scope
+member System.Resources.ResXFileRef.TypeName: out of scope
+member System.Resources.ResXResourceReader..ctor(Stream): out of scope
+member System.Resources.ResXResourceReader..ctor(Stream, AssemblyName[]): out of scope
+member System.Resources.ResXResourceReader..ctor(Stream, ITypeResolutionService): out of scope
+member System.Resources.ResXResourceReader..ctor(TextReader): out of scope
+member System.Resources.ResXResourceReader..ctor(TextReader, AssemblyName[]): out of scope
+member System.Resources.ResXResourceReader..ctor(TextReader, ITypeResolutionService): out of scope
+member System.Resources.ResXResourceReader..ctor(string): out of scope
+member System.Resources.ResXResourceReader..ctor(string, AssemblyName[]): out of scope
+member System.Resources.ResXResourceReader..ctor(string, ITypeResolutionService): out of scope
+member System.Resources.ResXResourceReader.BasePath: out of scope
+member System.Resources.ResXResourceReader.Close(): out of scope
+member System.Resources.ResXResourceReader.Dispose(bool): out of scope
+member System.Resources.ResXResourceReader.FromFileContents(string): out of scope
+member System.Resources.ResXResourceReader.FromFileContents(string, AssemblyName[]): out of scope
+member System.Resources.ResXResourceReader.FromFileContents(string, ITypeResolutionService): out of scope
+member System.Resources.ResXResourceReader.GetEnumerator(): out of scope
+member System.Resources.ResXResourceReader.GetMetadataEnumerator(): out of scope
+member System.Resources.ResXResourceReader.UseResXDataNodes: out of scope
+member System.Resources.ResXResourceSet..ctor(Stream): out of scope
+member System.Resources.ResXResourceSet..ctor(string): out of scope
+member System.Resources.ResXResourceWriter..ctor(Stream): out of scope
+member System.Resources.ResXResourceWriter..ctor(Stream, Func<Type, string>): out of scope
+member System.Resources.ResXResourceWriter..ctor(TextWriter): out of scope
+member System.Resources.ResXResourceWriter..ctor(TextWriter, Func<Type, string>): out of scope
+member System.Resources.ResXResourceWriter..ctor(string): out of scope
+member System.Resources.ResXResourceWriter..ctor(string, Func<Type, string>): out of scope
+member System.Resources.ResXResourceWriter.AddAlias(string, AssemblyName): out of scope
+member System.Resources.ResXResourceWriter.AddMetadata(string, byte[]): out of scope
+member System.Resources.ResXResourceWriter.AddMetadata(string, object): out of scope
+member System.Resources.ResXResourceWriter.AddMetadata(string, string): out of scope
+member System.Resources.ResXResourceWriter.AddResource(ResXDataNode): out of scope
+member System.Resources.ResXResourceWriter.AddResource(string, byte[]): out of scope
+member System.Resources.ResXResourceWriter.AddResource(string, object): out of scope
+member System.Resources.ResXResourceWriter.AddResource(string, string): out of scope
+member System.Resources.ResXResourceWriter.BasePath: out of scope
+member System.Resources.ResXResourceWriter.BinSerializedObjectMimeType: out of scope
+member System.Resources.ResXResourceWriter.ByteArraySerializedObjectMimeType: out of scope
+member System.Resources.ResXResourceWriter.Close(): out of scope
+member System.Resources.ResXResourceWriter.DefaultSerializedObjectMimeType: out of scope
+member System.Resources.ResXResourceWriter.Dispose(): out of scope
+member System.Resources.ResXResourceWriter.Dispose(bool): out of scope
+member System.Resources.ResXResourceWriter.Generate(): out of scope
+member System.Resources.ResXResourceWriter.ResMimeType: out of scope
+member System.Resources.ResXResourceWriter.ResourceSchema: out of scope
+member System.Resources.ResXResourceWriter.SoapSerializedObjectMimeType: out of scope
+member System.Resources.ResXResourceWriter.Version: out of scope
 member System.Windows.Forms.AccessibleObject.UseStdAccessibleObjects(nint): out of scope
 member System.Windows.Forms.AccessibleObject.UseStdAccessibleObjects(nint, int): out of scope
-member System.Windows.Forms.AmbientProperties..ctor(): missing
-member System.Windows.Forms.AmbientProperties.BackColor: missing
-member System.Windows.Forms.AmbientProperties.Cursor: missing
-member System.Windows.Forms.AmbientProperties.Font: missing
-member System.Windows.Forms.AmbientProperties.ForeColor: missing
+member System.Windows.Forms.AmbientProperties..ctor(): out of scope
+member System.Windows.Forms.AmbientProperties.BackColor: out of scope
+member System.Windows.Forms.AmbientProperties.Cursor: out of scope
+member System.Windows.Forms.AmbientProperties.Font: out of scope
+member System.Windows.Forms.AmbientProperties.ForeColor: out of scope
 member System.Windows.Forms.Application.OleRequired(): out of scope
 member System.Windows.Forms.AxHost..ctor(string): out of scope
 member System.Windows.Forms.AxHost..ctor(string, int): out of scope
@@ -1199,40 +1099,6 @@ member System.Windows.Forms.BaseCollection.List: missing
 member System.Windows.Forms.BaseCollection.SyncRoot: missing
 member System.Windows.Forms.BindableComponent..ctor(): missing
 member System.Windows.Forms.BindableComponent.OnBindingContextChanged(EventArgs): missing
-member System.Windows.Forms.BindingContext.Add(object, BindingManagerBase): missing
-member System.Windows.Forms.BindingContext.AddCore(object, BindingManagerBase): missing
-member System.Windows.Forms.BindingContext.Clear(): missing
-member System.Windows.Forms.BindingContext.ClearCore(): missing
-member System.Windows.Forms.BindingContext.CollectionChanged: missing
-member System.Windows.Forms.BindingContext.OnCollectionChanged(CollectionChangeEventArgs): missing
-member System.Windows.Forms.BindingContext.Remove(object): missing
-member System.Windows.Forms.BindingContext.RemoveCore(object): missing
-member System.Windows.Forms.BindingContext.UpdateBinding(BindingContext, Binding): missing
-member System.Windows.Forms.BindingManagerBase.UpdateIsBinding(): missing
-member System.Windows.Forms.BindingManagerBase.onCurrentChangedHandler: missing
-member System.Windows.Forms.BindingManagerBase.onPositionChangedHandler: missing
-member System.Windows.Forms.BindingNavigator.BeginInit(): missing
-member System.Windows.Forms.BindingNavigator.EndInit(): missing
-member System.Windows.Forms.BindingNavigator.OnRefreshItems(): missing
-member System.Windows.Forms.BindingsCollection.Add(Binding): missing
-member System.Windows.Forms.BindingsCollection.AddCore(Binding): missing
-member System.Windows.Forms.BindingsCollection.Clear(): missing
-member System.Windows.Forms.BindingsCollection.ClearCore(): missing
-member System.Windows.Forms.BindingsCollection.CollectionChanged: missing
-member System.Windows.Forms.BindingsCollection.CollectionChanging: missing
-member System.Windows.Forms.BindingsCollection.OnCollectionChanged(CollectionChangeEventArgs): missing
-member System.Windows.Forms.BindingsCollection.OnCollectionChanging(CollectionChangeEventArgs): missing
-member System.Windows.Forms.BindingsCollection.Remove(Binding): missing
-member System.Windows.Forms.BindingsCollection.RemoveAt(int): missing
-member System.Windows.Forms.BindingsCollection.RemoveCore(Binding): missing
-member System.Windows.Forms.BindingsCollection.ShouldSerializeMyAll(): missing
-member System.Windows.Forms.Border3DSide.All: missing
-member System.Windows.Forms.Border3DSide.Bottom: missing
-member System.Windows.Forms.Border3DSide.Left: missing
-member System.Windows.Forms.Border3DSide.Middle: missing
-member System.Windows.Forms.Border3DSide.Right: missing
-member System.Windows.Forms.Border3DSide.Top: missing
-member System.Windows.Forms.CloseReason.FormOwnerClosing: missing
 member System.Windows.Forms.ColorDialog.Instance: out of scope
 member System.Windows.Forms.ColorDialog.Options: out of scope
 member System.Windows.Forms.ColumnHeaderConverter..ctor(): out of scope
@@ -1290,7 +1156,6 @@ member System.Windows.Forms.Control.ScaleBitmapLogicalToDevice(ref Bitmap): out 
 member System.Windows.Forms.Control.ScaleCore(float, float): out of scope
 member System.Windows.Forms.Control.UpdateZOrder(): out of scope
 member System.Windows.Forms.Control.WindowTarget: out of scope
-member System.Windows.Forms.ControlBindingsCollection..ctor(IBindableComponent): missing
 member System.Windows.Forms.ControlPaint.CreateHBitmap16Bit(Bitmap, Color): out of scope
 member System.Windows.Forms.ControlPaint.CreateHBitmapColorMask(Bitmap, nint): out of scope
 member System.Windows.Forms.ControlPaint.CreateHBitmapTransparencyMask(Bitmap): out of scope
@@ -1309,14 +1174,6 @@ member System.Windows.Forms.CreateParams.Style: out of scope
 member System.Windows.Forms.CreateParams.Width: out of scope
 member System.Windows.Forms.CreateParams.X: out of scope
 member System.Windows.Forms.CreateParams.Y: out of scope
-member System.Windows.Forms.CurrencyManager.CheckEmpty(): missing
-member System.Windows.Forms.CurrencyManager.ItemChanged: missing
-member System.Windows.Forms.CurrencyManager.ListChanged: missing
-member System.Windows.Forms.CurrencyManager.MetaDataChanged: missing
-member System.Windows.Forms.CurrencyManager.OnItemChanged(ItemChangedEventArgs): missing
-member System.Windows.Forms.CurrencyManager.OnMetaDataChanged(EventArgs): missing
-member System.Windows.Forms.CurrencyManager.finalType: missing
-member System.Windows.Forms.CurrencyManager.listposition: missing
 member System.Windows.Forms.Cursor..ctor(Type, string): out of scope
 member System.Windows.Forms.Cursor..ctor(nint): out of scope
 member System.Windows.Forms.Cursor.CopyHandle(): out of scope
@@ -1809,19 +1666,9 @@ member System.Windows.Forms.DataGridViewTextBoxCell..ctor(): out of scope
 member System.Windows.Forms.DataGridViewTextBoxCell.MaxInputLength (set): out of scope
 member System.Windows.Forms.DataGridViewTopLeftHeaderCell..ctor(): out of scope
 member System.Windows.Forms.DataGridViewTopLeftHeaderCell.DataGridViewTopLeftHeaderCellAccessibleObject..ctor(DataGridViewTopLeftHeaderCell): out of scope
-member System.Windows.Forms.DateBoldEventArgs.DaysToBold: missing
-member System.Windows.Forms.DateBoldEventArgs.Size: missing
-member System.Windows.Forms.DateBoldEventArgs.StartDate: missing
-member System.Windows.Forms.DateTimePicker.DefaultMonthBackColor: missing
-member System.Windows.Forms.DateTimePicker.DefaultTitleBackColor: missing
-member System.Windows.Forms.DateTimePicker.DefaultTitleForeColor: missing
-member System.Windows.Forms.DateTimePicker.DefaultTrailingForeColor: missing
-member System.Windows.Forms.DateTimePicker.MaxDateTime: missing
-member System.Windows.Forms.DateTimePicker.MaximumDateTime: missing
-member System.Windows.Forms.DateTimePicker.MinDateTime: missing
-member System.Windows.Forms.DateTimePicker.MinimumDateTime: missing
-member System.Windows.Forms.DateTimePicker.PreferredHeight: missing
-member System.Windows.Forms.Day.Default: missing
+member System.Windows.Forms.DateBoldEventArgs.DaysToBold: out of scope
+member System.Windows.Forms.DateBoldEventArgs.Size: out of scope
+member System.Windows.Forms.DateBoldEventArgs.StartDate: out of scope
 member System.Windows.Forms.Design.ComponentEditorForm..ctor(object, Type[]): out of scope
 member System.Windows.Forms.Design.ComponentEditorForm.AutoSizeChanged: out of scope
 member System.Windows.Forms.Design.ComponentEditorForm.OnSelChangeSelector(object, TreeViewEventArgs): out of scope
@@ -1902,17 +1749,13 @@ member System.Windows.Forms.Design.WindowsFormsComponentEditor.EditComponent(ITy
 member System.Windows.Forms.Design.WindowsFormsComponentEditor.EditComponent(object, IWin32Window): out of scope
 member System.Windows.Forms.Design.WindowsFormsComponentEditor.GetComponentEditorPages(): out of scope
 member System.Windows.Forms.Design.WindowsFormsComponentEditor.GetInitialComponentEditorPageIndex(): out of scope
-member System.Windows.Forms.DockingAttribute..ctor(): missing
-member System.Windows.Forms.DockingAttribute..ctor(DockingBehavior): missing
-member System.Windows.Forms.DockingAttribute.Default: missing
-member System.Windows.Forms.DockingAttribute.DockingBehavior: missing
-member System.Windows.Forms.DockingBehavior.Ask: missing
-member System.Windows.Forms.DockingBehavior.AutoDock: missing
-member System.Windows.Forms.DockingBehavior.Never: missing
-member System.Windows.Forms.DrawToolTipEventArgs..ctor(Graphics, IWin32Window, Control, Rectangle, string, Color, Color, Font): missing
-member System.Windows.Forms.DrawToolTipEventArgs.AssociatedWindow: missing
-member System.Windows.Forms.DrawToolTipEventArgs.DrawText(TextFormatFlags): missing
-member System.Windows.Forms.DrawToolTipEventArgs.Font: missing
+member System.Windows.Forms.DockingAttribute..ctor(): out of scope
+member System.Windows.Forms.DockingAttribute..ctor(DockingBehavior): out of scope
+member System.Windows.Forms.DockingAttribute.Default: out of scope
+member System.Windows.Forms.DockingAttribute.DockingBehavior: out of scope
+member System.Windows.Forms.DockingBehavior.Ask: out of scope
+member System.Windows.Forms.DockingBehavior.AutoDock: out of scope
+member System.Windows.Forms.DockingBehavior.Never: out of scope
 member System.Windows.Forms.FileDialog.EventFileOk: out of scope
 member System.Windows.Forms.FileDialog.Instance: out of scope
 member System.Windows.Forms.FileDialog.Options: out of scope
@@ -1930,8 +1773,8 @@ member System.Windows.Forms.Form.ShowAsync(IWin32Window): out of scope
 member System.Windows.Forms.Form.ShowDialogAsync(): out of scope
 member System.Windows.Forms.Form.ShowDialogAsync(IWin32Window): out of scope
 member System.Windows.Forms.FormCollection..ctor(): out of scope
-member System.Windows.Forms.FrameStyle.Dashed: missing
-member System.Windows.Forms.FrameStyle.Thick: missing
+member System.Windows.Forms.FrameStyle.Dashed: out of scope
+member System.Windows.Forms.FrameStyle.Thick: out of scope
 member System.Windows.Forms.GridColumnStylesCollection.Add(DataGridColumnStyle): missing
 member System.Windows.Forms.GridColumnStylesCollection.AddRange(DataGridColumnStyle[]): missing
 member System.Windows.Forms.GridColumnStylesCollection.Clear(): missing
@@ -1947,26 +1790,8 @@ member System.Windows.Forms.GridColumnStylesCollection.ResetPropertyDescriptors(
 member System.Windows.Forms.GridColumnStylesCollection.this[PropertyDescriptor]: missing
 member System.Windows.Forms.GridColumnStylesCollection.this[int]: missing
 member System.Windows.Forms.GridColumnStylesCollection.this[string]: missing
-member System.Windows.Forms.GridItem..ctor(): missing
-member System.Windows.Forms.GridItem.Expandable: missing
-member System.Windows.Forms.GridItem.Expanded: missing
-member System.Windows.Forms.GridItem.GridItemType: missing
-member System.Windows.Forms.GridItem.GridItems: missing
-member System.Windows.Forms.GridItem.Label: missing
-member System.Windows.Forms.GridItem.Parent: missing
-member System.Windows.Forms.GridItem.PropertyDescriptor: missing
-member System.Windows.Forms.GridItem.Select(): missing
-member System.Windows.Forms.GridItem.Tag: missing
-member System.Windows.Forms.GridItem.Value: missing
-member System.Windows.Forms.GridItemCollection.Count: missing
-member System.Windows.Forms.GridItemCollection.Empty: missing
-member System.Windows.Forms.GridItemCollection.GetEnumerator(): missing
-member System.Windows.Forms.GridItemCollection.this[int]: missing
-member System.Windows.Forms.GridItemCollection.this[string]: missing
-member System.Windows.Forms.GridItemType.ArrayValue: missing
-member System.Windows.Forms.GridItemType.Category: missing
-member System.Windows.Forms.GridItemType.Property: missing
-member System.Windows.Forms.GridItemType.Root: missing
+member System.Windows.Forms.GridItem..ctor(): out of scope
+member System.Windows.Forms.GridItem.PropertyDescriptor: out of scope
 member System.Windows.Forms.GridTableStylesCollection.Add(DataGridTableStyle): missing
 member System.Windows.Forms.GridTableStylesCollection.AddRange(DataGridTableStyle[]): missing
 member System.Windows.Forms.GridTableStylesCollection.Clear(): missing
@@ -1979,207 +1804,28 @@ member System.Windows.Forms.GridTableStylesCollection.RemoveAt(int): missing
 member System.Windows.Forms.GridTableStylesCollection.this[int]: missing
 member System.Windows.Forms.GridTableStylesCollection.this[string]: missing
 member System.Windows.Forms.GridTablesFactory.CreateGridTables(DataGridTableStyle, object, string, BindingContext): missing
-member System.Windows.Forms.HtmlDocument.ActiveElement: missing
-member System.Windows.Forms.HtmlDocument.ActiveLinkColor: missing
-member System.Windows.Forms.HtmlDocument.All: missing
-member System.Windows.Forms.HtmlDocument.AttachEventHandler(string, EventHandler): missing
-member System.Windows.Forms.HtmlDocument.BackColor: missing
-member System.Windows.Forms.HtmlDocument.Body: missing
-member System.Windows.Forms.HtmlDocument.Click: missing
-member System.Windows.Forms.HtmlDocument.ContextMenuShowing: missing
-member System.Windows.Forms.HtmlDocument.Cookie: missing
-member System.Windows.Forms.HtmlDocument.CreateElement(string): missing
-member System.Windows.Forms.HtmlDocument.DefaultEncoding: missing
-member System.Windows.Forms.HtmlDocument.DetachEventHandler(string, EventHandler): missing
-member System.Windows.Forms.HtmlDocument.DomDocument: missing
-member System.Windows.Forms.HtmlDocument.Domain: missing
-member System.Windows.Forms.HtmlDocument.Encoding: missing
-member System.Windows.Forms.HtmlDocument.ExecCommand(string, bool, object): missing
-member System.Windows.Forms.HtmlDocument.Focus(): missing
-member System.Windows.Forms.HtmlDocument.Focused: missing
-member System.Windows.Forms.HtmlDocument.Focusing: missing
-member System.Windows.Forms.HtmlDocument.ForeColor: missing
-member System.Windows.Forms.HtmlDocument.Forms: missing
-member System.Windows.Forms.HtmlDocument.GetElementById(string): missing
-member System.Windows.Forms.HtmlDocument.GetElementFromPoint(Point): missing
-member System.Windows.Forms.HtmlDocument.GetElementsByTagName(string): missing
-member System.Windows.Forms.HtmlDocument.Images: missing
-member System.Windows.Forms.HtmlDocument.InvokeScript(string): missing
-member System.Windows.Forms.HtmlDocument.InvokeScript(string, object[]): missing
-member System.Windows.Forms.HtmlDocument.LinkColor: missing
-member System.Windows.Forms.HtmlDocument.Links: missing
-member System.Windows.Forms.HtmlDocument.LosingFocus: missing
-member System.Windows.Forms.HtmlDocument.MouseDown: missing
-member System.Windows.Forms.HtmlDocument.MouseLeave: missing
-member System.Windows.Forms.HtmlDocument.MouseMove: missing
-member System.Windows.Forms.HtmlDocument.MouseOver: missing
-member System.Windows.Forms.HtmlDocument.MouseUp: missing
-member System.Windows.Forms.HtmlDocument.OpenNew(bool): missing
-member System.Windows.Forms.HtmlDocument.RightToLeft: missing
-member System.Windows.Forms.HtmlDocument.Stop: missing
-member System.Windows.Forms.HtmlDocument.Title: missing
-member System.Windows.Forms.HtmlDocument.Url: missing
-member System.Windows.Forms.HtmlDocument.VisitedLinkColor: missing
-member System.Windows.Forms.HtmlDocument.Window: missing
-member System.Windows.Forms.HtmlDocument.Write(string): missing
-member System.Windows.Forms.HtmlDocument.op_Equality(HtmlDocument, HtmlDocument): missing
-member System.Windows.Forms.HtmlDocument.op_Inequality(HtmlDocument, HtmlDocument): missing
-member System.Windows.Forms.HtmlElement.All: missing
-member System.Windows.Forms.HtmlElement.AppendChild(HtmlElement): missing
-member System.Windows.Forms.HtmlElement.AttachEventHandler(string, EventHandler): missing
-member System.Windows.Forms.HtmlElement.CanHaveChildren: missing
-member System.Windows.Forms.HtmlElement.Children: missing
-member System.Windows.Forms.HtmlElement.Click: missing
-member System.Windows.Forms.HtmlElement.ClientRectangle: missing
-member System.Windows.Forms.HtmlElement.DetachEventHandler(string, EventHandler): missing
-member System.Windows.Forms.HtmlElement.Document: missing
-member System.Windows.Forms.HtmlElement.DomElement: missing
-member System.Windows.Forms.HtmlElement.DoubleClick: missing
-member System.Windows.Forms.HtmlElement.Drag: missing
-member System.Windows.Forms.HtmlElement.DragEnd: missing
-member System.Windows.Forms.HtmlElement.DragLeave: missing
-member System.Windows.Forms.HtmlElement.DragOver: missing
-member System.Windows.Forms.HtmlElement.Enabled: missing
-member System.Windows.Forms.HtmlElement.FirstChild: missing
-member System.Windows.Forms.HtmlElement.Focus(): missing
-member System.Windows.Forms.HtmlElement.Focusing: missing
-member System.Windows.Forms.HtmlElement.GetAttribute(string): missing
-member System.Windows.Forms.HtmlElement.GetElementsByTagName(string): missing
-member System.Windows.Forms.HtmlElement.GotFocus: missing
-member System.Windows.Forms.HtmlElement.Id: missing
-member System.Windows.Forms.HtmlElement.InnerHtml: missing
-member System.Windows.Forms.HtmlElement.InnerText: missing
-member System.Windows.Forms.HtmlElement.InsertAdjacentElement(HtmlElementInsertionOrientation, HtmlElement): missing
-member System.Windows.Forms.HtmlElement.InvokeMember(string): missing
-member System.Windows.Forms.HtmlElement.InvokeMember(string, params object[]): missing
-member System.Windows.Forms.HtmlElement.KeyDown: missing
-member System.Windows.Forms.HtmlElement.KeyPress: missing
-member System.Windows.Forms.HtmlElement.KeyUp: missing
-member System.Windows.Forms.HtmlElement.LosingFocus: missing
-member System.Windows.Forms.HtmlElement.LostFocus: missing
-member System.Windows.Forms.HtmlElement.MouseDown: missing
-member System.Windows.Forms.HtmlElement.MouseEnter: missing
-member System.Windows.Forms.HtmlElement.MouseLeave: missing
-member System.Windows.Forms.HtmlElement.MouseMove: missing
-member System.Windows.Forms.HtmlElement.MouseOver: missing
-member System.Windows.Forms.HtmlElement.MouseUp: missing
-member System.Windows.Forms.HtmlElement.Name: missing
-member System.Windows.Forms.HtmlElement.NextSibling: missing
-member System.Windows.Forms.HtmlElement.OffsetParent: missing
-member System.Windows.Forms.HtmlElement.OffsetRectangle: missing
-member System.Windows.Forms.HtmlElement.OuterHtml: missing
-member System.Windows.Forms.HtmlElement.OuterText: missing
-member System.Windows.Forms.HtmlElement.Parent: missing
-member System.Windows.Forms.HtmlElement.RaiseEvent(string): missing
-member System.Windows.Forms.HtmlElement.RemoveFocus(): missing
-member System.Windows.Forms.HtmlElement.ScrollIntoView(bool): missing
-member System.Windows.Forms.HtmlElement.ScrollLeft: missing
-member System.Windows.Forms.HtmlElement.ScrollRectangle: missing
-member System.Windows.Forms.HtmlElement.ScrollTop: missing
-member System.Windows.Forms.HtmlElement.SetAttribute(string, string): missing
-member System.Windows.Forms.HtmlElement.Style: missing
-member System.Windows.Forms.HtmlElement.TabIndex: missing
-member System.Windows.Forms.HtmlElement.TagName: missing
-member System.Windows.Forms.HtmlElement.op_Equality(HtmlElement, HtmlElement): missing
-member System.Windows.Forms.HtmlElement.op_Inequality(HtmlElement, HtmlElement): missing
-member System.Windows.Forms.HtmlElementCollection.Count: missing
-member System.Windows.Forms.HtmlElementCollection.GetElementsByName(string): missing
-member System.Windows.Forms.HtmlElementCollection.GetEnumerator(): missing
-member System.Windows.Forms.HtmlElementCollection.this[int]: missing
-member System.Windows.Forms.HtmlElementCollection.this[string]: missing
-member System.Windows.Forms.HtmlElementErrorEventArgs.Description: missing
-member System.Windows.Forms.HtmlElementErrorEventArgs.Handled: missing
-member System.Windows.Forms.HtmlElementErrorEventArgs.LineNumber: missing
-member System.Windows.Forms.HtmlElementErrorEventArgs.Url: missing
-member System.Windows.Forms.HtmlElementEventArgs.AltKeyPressed: missing
-member System.Windows.Forms.HtmlElementEventArgs.BubbleEvent: missing
-member System.Windows.Forms.HtmlElementEventArgs.ClientMousePosition: missing
-member System.Windows.Forms.HtmlElementEventArgs.CtrlKeyPressed: missing
-member System.Windows.Forms.HtmlElementEventArgs.EventType: missing
-member System.Windows.Forms.HtmlElementEventArgs.FromElement: missing
-member System.Windows.Forms.HtmlElementEventArgs.KeyPressedCode: missing
-member System.Windows.Forms.HtmlElementEventArgs.MouseButtonsPressed: missing
-member System.Windows.Forms.HtmlElementEventArgs.MousePosition: missing
-member System.Windows.Forms.HtmlElementEventArgs.OffsetMousePosition: missing
-member System.Windows.Forms.HtmlElementEventArgs.ReturnValue: missing
-member System.Windows.Forms.HtmlElementEventArgs.ShiftKeyPressed: missing
-member System.Windows.Forms.HtmlElementEventArgs.ToElement: missing
-member System.Windows.Forms.HtmlElementInsertionOrientation.AfterBegin: missing
-member System.Windows.Forms.HtmlElementInsertionOrientation.AfterEnd: missing
-member System.Windows.Forms.HtmlElementInsertionOrientation.BeforeBegin: missing
-member System.Windows.Forms.HtmlElementInsertionOrientation.BeforeEnd: missing
-member System.Windows.Forms.HtmlHistory.Back(int): missing
-member System.Windows.Forms.HtmlHistory.Dispose(): missing
-member System.Windows.Forms.HtmlHistory.DomHistory: missing
-member System.Windows.Forms.HtmlHistory.Forward(int): missing
-member System.Windows.Forms.HtmlHistory.Go(Uri): missing
-member System.Windows.Forms.HtmlHistory.Go(int): missing
-member System.Windows.Forms.HtmlHistory.Go(string): missing
-member System.Windows.Forms.HtmlHistory.Length: missing
-member System.Windows.Forms.HtmlWindow.Alert(string): missing
-member System.Windows.Forms.HtmlWindow.AttachEventHandler(string, EventHandler): missing
-member System.Windows.Forms.HtmlWindow.Close(): missing
-member System.Windows.Forms.HtmlWindow.Confirm(string): missing
-member System.Windows.Forms.HtmlWindow.DetachEventHandler(string, EventHandler): missing
-member System.Windows.Forms.HtmlWindow.Document: missing
-member System.Windows.Forms.HtmlWindow.DomWindow: missing
-member System.Windows.Forms.HtmlWindow.Error: missing
-member System.Windows.Forms.HtmlWindow.Focus(): missing
-member System.Windows.Forms.HtmlWindow.Frames: missing
-member System.Windows.Forms.HtmlWindow.GotFocus: missing
-member System.Windows.Forms.HtmlWindow.History: missing
-member System.Windows.Forms.HtmlWindow.IsClosed: missing
-member System.Windows.Forms.HtmlWindow.Load: missing
-member System.Windows.Forms.HtmlWindow.LostFocus: missing
-member System.Windows.Forms.HtmlWindow.MoveTo(Point): missing
-member System.Windows.Forms.HtmlWindow.MoveTo(int, int): missing
-member System.Windows.Forms.HtmlWindow.Name: missing
-member System.Windows.Forms.HtmlWindow.Navigate(Uri): missing
-member System.Windows.Forms.HtmlWindow.Navigate(string): missing
-member System.Windows.Forms.HtmlWindow.Open(Uri, string, string, bool): missing
-member System.Windows.Forms.HtmlWindow.Open(string, string, string, bool): missing
-member System.Windows.Forms.HtmlWindow.OpenNew(Uri, string): missing
-member System.Windows.Forms.HtmlWindow.OpenNew(string, string): missing
-member System.Windows.Forms.HtmlWindow.Opener: missing
-member System.Windows.Forms.HtmlWindow.Parent: missing
-member System.Windows.Forms.HtmlWindow.Position: missing
-member System.Windows.Forms.HtmlWindow.Prompt(string, string): missing
-member System.Windows.Forms.HtmlWindow.RemoveFocus(): missing
-member System.Windows.Forms.HtmlWindow.Resize: missing
-member System.Windows.Forms.HtmlWindow.ResizeTo(Size): missing
-member System.Windows.Forms.HtmlWindow.ResizeTo(int, int): missing
-member System.Windows.Forms.HtmlWindow.Scroll: missing
-member System.Windows.Forms.HtmlWindow.ScrollTo(Point): missing
-member System.Windows.Forms.HtmlWindow.ScrollTo(int, int): missing
-member System.Windows.Forms.HtmlWindow.Size: missing
-member System.Windows.Forms.HtmlWindow.StatusBarText: missing
-member System.Windows.Forms.HtmlWindow.Unload: missing
-member System.Windows.Forms.HtmlWindow.Url: missing
-member System.Windows.Forms.HtmlWindow.WindowFrameElement: missing
-member System.Windows.Forms.HtmlWindow.op_Equality(HtmlWindow, HtmlWindow): missing
-member System.Windows.Forms.HtmlWindow.op_Inequality(HtmlWindow, HtmlWindow): missing
-member System.Windows.Forms.HtmlWindowCollection.Count: missing
-member System.Windows.Forms.HtmlWindowCollection.GetEnumerator(): missing
-member System.Windows.Forms.HtmlWindowCollection.this[int]: missing
-member System.Windows.Forms.HtmlWindowCollection.this[string]: missing
-member System.Windows.Forms.IAsyncDropTarget.OnAsyncDragDrop(DragEventArgs): missing
-member System.Windows.Forms.ICommandExecutor.Execute(): missing
-member System.Windows.Forms.IComponentEditorPageSite.GetControl(): missing
-member System.Windows.Forms.IComponentEditorPageSite.SetDirty(): missing
+member System.Windows.Forms.HtmlDocument.DomDocument: out of scope
+member System.Windows.Forms.HtmlElement.DomElement: out of scope
+member System.Windows.Forms.HtmlHistory.DomHistory: out of scope
+member System.Windows.Forms.HtmlWindow.DomWindow: out of scope
+member System.Windows.Forms.IAsyncDropTarget.OnAsyncDragDrop(DragEventArgs): out of scope
+member System.Windows.Forms.ICommandExecutor.Execute(): out of scope
+member System.Windows.Forms.IComponentEditorPageSite.GetControl(): out of scope
+member System.Windows.Forms.IComponentEditorPageSite.SetDirty(): out of scope
 member System.Windows.Forms.IDataGridColumnStyleEditingNotificationService.ColumnStartedEditing(Control): missing
 member System.Windows.Forms.IDataGridEditingService.BeginEdit(DataGridColumnStyle, int): missing
 member System.Windows.Forms.IDataGridEditingService.EndEdit(DataGridColumnStyle, int, bool): missing
-member System.Windows.Forms.IDataGridViewEditingCell.EditingCellFormattedValue: missing
-member System.Windows.Forms.IDataGridViewEditingCell.EditingCellValueChanged: missing
-member System.Windows.Forms.IDataGridViewEditingCell.GetEditingCellFormattedValue(DataGridViewDataErrorContexts): missing
-member System.Windows.Forms.IDataGridViewEditingCell.PrepareEditingCellForEdit(bool): missing
-member System.Windows.Forms.IFileReaderService.OpenFileFromSource(string): missing
-member System.Windows.Forms.IWindowTarget.OnHandleChange(nint): missing
-member System.Windows.Forms.IWindowTarget.OnMessage(ref Message): missing
-member System.Windows.Forms.ImageIndexConverter..ctor(): missing
-member System.Windows.Forms.ImageIndexConverter.IncludeNoneAsStandardValue: missing
-member System.Windows.Forms.ImageKeyConverter..ctor(): missing
-member System.Windows.Forms.ImageKeyConverter.IncludeNoneAsStandardValue: missing
+member System.Windows.Forms.IDataGridViewEditingCell.EditingCellFormattedValue: out of scope
+member System.Windows.Forms.IDataGridViewEditingCell.EditingCellValueChanged: out of scope
+member System.Windows.Forms.IDataGridViewEditingCell.GetEditingCellFormattedValue(DataGridViewDataErrorContexts): out of scope
+member System.Windows.Forms.IDataGridViewEditingCell.PrepareEditingCellForEdit(bool): out of scope
+member System.Windows.Forms.IFileReaderService.OpenFileFromSource(string): out of scope
+member System.Windows.Forms.IWindowTarget.OnHandleChange(nint): out of scope
+member System.Windows.Forms.IWindowTarget.OnMessage(ref Message): out of scope
+member System.Windows.Forms.ImageIndexConverter..ctor(): out of scope
+member System.Windows.Forms.ImageIndexConverter.IncludeNoneAsStandardValue: out of scope
+member System.Windows.Forms.ImageKeyConverter..ctor(): out of scope
+member System.Windows.Forms.ImageKeyConverter.IncludeNoneAsStandardValue: out of scope
 member System.Windows.Forms.ImageList.Handle: out of scope
 member System.Windows.Forms.ImageList.HandleCreated: out of scope
 member System.Windows.Forms.ImageList.RecreateHandle: out of scope
@@ -2193,22 +1839,14 @@ member System.Windows.Forms.ImeContext.SetImeStatus(ImeMode, nint): out of scope
 member System.Windows.Forms.ImeContext.SetOpenStatus(bool, nint): out of scope
 member System.Windows.Forms.ImeModeConversion.ImeModeConversionBits: out of scope
 member System.Windows.Forms.ImeModeConversion.IsCurrentConversionTableSupported: out of scope
-member System.Windows.Forms.ItemChangedEventArgs.Index: missing
-member System.Windows.Forms.Label.CalcImageRenderBounds(Image, Rectangle, ContentAlignment): missing
-member System.Windows.Forms.Label.DrawImage(Graphics, Image, Rectangle, ContentAlignment): missing
-member System.Windows.Forms.Label.PreferredWidth: missing
-member System.Windows.Forms.Label.RenderTransparent: missing
 member System.Windows.Forms.Layout.TableLayoutSettingsTypeConverter..ctor(): out of scope
 member System.Windows.Forms.LayoutSettings..ctor(): out of scope
-member System.Windows.Forms.LinkArea.LinkAreaConverter..ctor(): missing
-member System.Windows.Forms.LinkConverter..ctor(): missing
-member System.Windows.Forms.LinkLabel.LinkCollection..ctor(LinkLabel): missing
-member System.Windows.Forms.LinkLabel.OverrideCursor: missing
-member System.Windows.Forms.LinkLabel.PointInLink(int, int): missing
-member System.Windows.Forms.LinkState.Active: missing
-member System.Windows.Forms.LinkState.Hover: missing
-member System.Windows.Forms.LinkState.Normal: missing
-member System.Windows.Forms.LinkState.Visited: missing
+member System.Windows.Forms.LinkArea.LinkAreaConverter..ctor(): out of scope
+member System.Windows.Forms.LinkConverter..ctor(): out of scope
+member System.Windows.Forms.LinkState.Active: out of scope
+member System.Windows.Forms.LinkState.Hover: out of scope
+member System.Windows.Forms.LinkState.Normal: out of scope
+member System.Windows.Forms.LinkState.Visited: out of scope
 member System.Windows.Forms.ListBindingConverter..ctor(): out of scope
 member System.Windows.Forms.ListBox.AddItemsCore(object[]): out of scope
 member System.Windows.Forms.ListBox.CreateItemCollection(): out of scope
@@ -2233,84 +1871,43 @@ member System.Windows.Forms.Menu.MenuItemCollection..ctor(Menu): out of scope
 member System.Windows.Forms.Menu.ProcessCmdKey(ref Message, Keys): out of scope
 member System.Windows.Forms.MenuItem.MenuID: out of scope
 member System.Windows.Forms.Message.GetLParam(Type): out of scope
-member System.Windows.Forms.MonthCalendar.GetDisplayRange(bool): missing
-member System.Windows.Forms.MonthCalendar.HitArea.CalendarBackground: missing
-member System.Windows.Forms.MonthCalendar.HitArea.Date: missing
-member System.Windows.Forms.MonthCalendar.HitArea.DayOfWeek: missing
-member System.Windows.Forms.MonthCalendar.HitArea.NextMonthButton: missing
-member System.Windows.Forms.MonthCalendar.HitArea.NextMonthDate: missing
-member System.Windows.Forms.MonthCalendar.HitArea.Nowhere: missing
-member System.Windows.Forms.MonthCalendar.HitArea.PrevMonthButton: missing
-member System.Windows.Forms.MonthCalendar.HitArea.PrevMonthDate: missing
-member System.Windows.Forms.MonthCalendar.HitArea.TitleBackground: missing
-member System.Windows.Forms.MonthCalendar.HitArea.TitleMonth: missing
-member System.Windows.Forms.MonthCalendar.HitArea.TitleYear: missing
-member System.Windows.Forms.MonthCalendar.HitArea.TodayLink: missing
-member System.Windows.Forms.MonthCalendar.HitArea.WeekNumbers: missing
-member System.Windows.Forms.MonthCalendar.HitTest(Point): missing
-member System.Windows.Forms.MonthCalendar.HitTest(int, int): missing
-member System.Windows.Forms.MonthCalendar.HitTestInfo.HitArea: missing
-member System.Windows.Forms.MonthCalendar.HitTestInfo.Point: missing
-member System.Windows.Forms.MonthCalendar.HitTestInfo.Time: missing
-member System.Windows.Forms.MonthCalendar.SetCalendarDimensions(int, int): missing
-member System.Windows.Forms.MonthCalendar.SingleMonthSize: missing
-member System.Windows.Forms.MonthCalendar.TodayDateSet: missing
-member System.Windows.Forms.NativeWindow..ctor(): out of scope
-member System.Windows.Forms.NativeWindow.AssignHandle(nint): out of scope
 member System.Windows.Forms.NativeWindow.CreateHandle(CreateParams): out of scope
-member System.Windows.Forms.NativeWindow.DefWndProc(ref Message): out of scope
 member System.Windows.Forms.NativeWindow.DestroyHandle(): out of scope
-member System.Windows.Forms.NativeWindow.FromHandle(nint): out of scope
-member System.Windows.Forms.NativeWindow.Handle: out of scope
-member System.Windows.Forms.NativeWindow.OnHandleChange(): out of scope
 member System.Windows.Forms.NativeWindow.OnThreadException(Exception): out of scope
-member System.Windows.Forms.NativeWindow.ReleaseHandle(): out of scope
 member System.Windows.Forms.NativeWindow.WmDpiChangedAfterParent(ref Message): out of scope
 member System.Windows.Forms.NativeWindow.WmDpiChangedBeforeParent(ref Message): out of scope
-member System.Windows.Forms.NativeWindow.WndProc(ref Message): out of scope
 member System.Windows.Forms.NavigateEventArgs..ctor(bool): missing
 member System.Windows.Forms.NavigateEventArgs.Forward: missing
-member System.Windows.Forms.OpacityConverter..ctor(): missing
+member System.Windows.Forms.OpacityConverter..ctor(): out of scope
 member System.Windows.Forms.OwnerDrawPropertyBag..ctor(SerializationInfo, StreamingContext): out of scope
-member System.Windows.Forms.OwnerDrawPropertyBag.BackColor: missing
-member System.Windows.Forms.OwnerDrawPropertyBag.Copy(OwnerDrawPropertyBag): missing
-member System.Windows.Forms.OwnerDrawPropertyBag.Font: missing
-member System.Windows.Forms.OwnerDrawPropertyBag.ForeColor: missing
-member System.Windows.Forms.OwnerDrawPropertyBag.IsEmpty(): missing
+member System.Windows.Forms.OwnerDrawPropertyBag.BackColor: out of scope
+member System.Windows.Forms.OwnerDrawPropertyBag.Copy(OwnerDrawPropertyBag): out of scope
+member System.Windows.Forms.OwnerDrawPropertyBag.Font: out of scope
+member System.Windows.Forms.OwnerDrawPropertyBag.ForeColor: out of scope
+member System.Windows.Forms.OwnerDrawPropertyBag.IsEmpty(): out of scope
 member System.Windows.Forms.PaddingConverter..ctor(): out of scope
-member System.Windows.Forms.PaintEventArgs.Dispose(bool): out of scope
-member System.Windows.Forms.PopupEventArgs..ctor(IWin32Window, Control, bool, Size): missing
-member System.Windows.Forms.PopupEventArgs.AssociatedWindow: missing
-member System.Windows.Forms.PopupEventArgs.IsBalloon: missing
-member System.Windows.Forms.PreProcessControlState.MessageNeeded: missing
-member System.Windows.Forms.PreProcessControlState.MessageNotNeeded: missing
-member System.Windows.Forms.PreProcessControlState.MessageProcessed: missing
-member System.Windows.Forms.PropertyGrid.BrowsableAttributes: missing
-member System.Windows.Forms.PropertyGrid.CanShowCommands: missing
-member System.Windows.Forms.PropertyGrid.ContextMenuDefaultLocation: missing
-member System.Windows.Forms.PropertyGrid.CreatePropertyTab(Type): missing
-member System.Windows.Forms.PropertyGrid.DefaultTabType: missing
-member System.Windows.Forms.PropertyGrid.DrawFlatToolbar: missing
-member System.Windows.Forms.PropertyGrid.OnComComponentNameChanged(ComponentRenameEventArgs): missing
-member System.Windows.Forms.PropertyGrid.OnNotifyPropertyValueUIItemsChanged(object, EventArgs): missing
-member System.Windows.Forms.PropertyGrid.OnPropertyTabChanged(PropertyTabChangedEventArgs): missing
-member System.Windows.Forms.PropertyGrid.PropertyTabCollection.AddTabType(Type): missing
-member System.Windows.Forms.PropertyGrid.PropertyTabCollection.AddTabType(Type, PropertyTabScope): missing
-member System.Windows.Forms.PropertyGrid.PropertyTabCollection.Clear(PropertyTabScope): missing
-member System.Windows.Forms.PropertyGrid.PropertyTabCollection.Count: missing
-member System.Windows.Forms.PropertyGrid.PropertyTabCollection.GetEnumerator(): missing
-member System.Windows.Forms.PropertyGrid.PropertyTabCollection.RemoveTabType(Type): missing
-member System.Windows.Forms.PropertyGrid.PropertyTabCollection.this[int]: missing
-member System.Windows.Forms.PropertyGrid.PropertyTabs: missing
-member System.Windows.Forms.PropertyGrid.RefreshTabs(PropertyTabScope): missing
-member System.Windows.Forms.PropertyGrid.ResetSelectedProperty(): missing
-member System.Windows.Forms.PropertyGrid.SelectedGridItem: missing
-member System.Windows.Forms.PropertyGrid.SelectedTab: missing
-member System.Windows.Forms.PropertyGrid.ShowEventsButton(bool): missing
-member System.Windows.Forms.PropertyGrid.ShowPropertyPageImage: missing
-member System.Windows.Forms.PropertyGrid.SortByCategoryImage: missing
-member System.Windows.Forms.PropertyGrid.SortByPropertyImage: missing
-member System.Windows.Forms.PropertyGrid.ToolStripRenderer: missing
+member System.Windows.Forms.PreProcessControlState.MessageNeeded: out of scope
+member System.Windows.Forms.PreProcessControlState.MessageNotNeeded: out of scope
+member System.Windows.Forms.PreProcessControlState.MessageProcessed: out of scope
+member System.Windows.Forms.PropertyGrid.BrowsableAttributes: out of scope
+member System.Windows.Forms.PropertyGrid.CreatePropertyTab(Type): out of scope
+member System.Windows.Forms.PropertyGrid.DefaultTabType: out of scope
+member System.Windows.Forms.PropertyGrid.OnComComponentNameChanged(ComponentRenameEventArgs): out of scope
+member System.Windows.Forms.PropertyGrid.OnNotifyPropertyValueUIItemsChanged(object, EventArgs): out of scope
+member System.Windows.Forms.PropertyGrid.OnPropertyTabChanged(PropertyTabChangedEventArgs): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.AddTabType(Type): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.AddTabType(Type, PropertyTabScope): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.Clear(PropertyTabScope): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.Count: out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.GetEnumerator(): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.RemoveTabType(Type): out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabCollection.this[int]: out of scope
+member System.Windows.Forms.PropertyGrid.PropertyTabs: out of scope
+member System.Windows.Forms.PropertyGrid.RefreshTabs(PropertyTabScope): out of scope
+member System.Windows.Forms.PropertyGrid.SelectedTab: out of scope
+member System.Windows.Forms.PropertyGrid.ShowEventsButton(bool): out of scope
+member System.Windows.Forms.PropertyGrid.ShowPropertyPageImage: out of scope
+member System.Windows.Forms.PropertyGrid.ToolStripRenderer: out of scope
 member System.Windows.Forms.PropertyGridInternal.IRootGridEntry.BrowsableAttributes: out of scope
 member System.Windows.Forms.PropertyGridInternal.IRootGridEntry.ResetBrowsableAttributes(): out of scope
 member System.Windows.Forms.PropertyGridInternal.IRootGridEntry.ShowCategories(bool): out of scope
@@ -2322,14 +1919,11 @@ member System.Windows.Forms.PropertyGridInternal.PropertyGridCommands.Hide: out 
 member System.Windows.Forms.PropertyGridInternal.PropertyGridCommands.Reset: out of scope
 member System.Windows.Forms.PropertyGridInternal.PropertyGridCommands.wfcMenuCommand: out of scope
 member System.Windows.Forms.PropertyGridInternal.PropertyGridCommands.wfcMenuGroup: out of scope
-member System.Windows.Forms.PropertyManager..ctor(): missing
-member System.Windows.Forms.PropertyTabChangedEventArgs..ctor(PropertyTab, PropertyTab): missing
-member System.Windows.Forms.PropertyTabChangedEventArgs.NewTab: missing
-member System.Windows.Forms.PropertyTabChangedEventArgs.OldTab: missing
-member System.Windows.Forms.PropertyValueChangedEventArgs..ctor(GridItem, object): missing
-member System.Windows.Forms.PropertyValueChangedEventArgs.ChangedItem: missing
-member System.Windows.Forms.RelatedImageListAttribute..ctor(string): missing
-member System.Windows.Forms.RelatedImageListAttribute.RelatedImageList: missing
+member System.Windows.Forms.PropertyTabChangedEventArgs..ctor(PropertyTab, PropertyTab): out of scope
+member System.Windows.Forms.PropertyTabChangedEventArgs.NewTab: out of scope
+member System.Windows.Forms.PropertyTabChangedEventArgs.OldTab: out of scope
+member System.Windows.Forms.RelatedImageListAttribute..ctor(string): out of scope
+member System.Windows.Forms.RelatedImageListAttribute.RelatedImageList: out of scope
 member System.Windows.Forms.RichTextBox.CreateRichEditOleCallback(): out of scope
 member System.Windows.Forms.RichTextBox.OnImeChange(EventArgs): out of scope
 member System.Windows.Forms.RichTextBoxSelectionAttribute.All: out of scope
@@ -2342,20 +1936,12 @@ member System.Windows.Forms.RichTextBoxWordPunctuations.Level2: out of scope
 member System.Windows.Forms.ScrollProperties..ctor(ScrollableControl): out of scope
 member System.Windows.Forms.ScrollableControl..ctor(): out of scope
 member System.Windows.Forms.ScrollableControl.DockPaddingEdgesConverter..ctor(): out of scope
-member System.Windows.Forms.SelectionRangeConverter..ctor(): missing
+member System.Windows.Forms.SelectionRangeConverter..ctor(): out of scope
 member System.Windows.Forms.SplitterPanel..ctor(SplitContainer): out of scope
-member System.Windows.Forms.StatusBar.DrawItem: missing
-member System.Windows.Forms.StatusBar.OnDrawItem(StatusBarDrawItemEventArgs): missing
 member System.Windows.Forms.StatusBar.StatusBarPanelCollection..ctor(StatusBar): out of scope
-member System.Windows.Forms.StatusBarDrawItemEventArgs..ctor(Graphics, Font, Rectangle, int, DrawItemState, StatusBarPanel): missing
-member System.Windows.Forms.StatusBarDrawItemEventArgs..ctor(Graphics, Font, Rectangle, int, DrawItemState, StatusBarPanel, Color, Color): missing
-member System.Windows.Forms.StatusBarDrawItemEventArgs.Panel: missing
-member System.Windows.Forms.StatusBarPanel.Style: missing
-member System.Windows.Forms.StatusBarPanelStyle.OwnerDraw: missing
-member System.Windows.Forms.StatusBarPanelStyle.Text: missing
-member System.Windows.Forms.StructFormat.Ansi: missing
-member System.Windows.Forms.StructFormat.Auto: missing
-member System.Windows.Forms.StructFormat.Unicode: missing
+member System.Windows.Forms.StructFormat.Ansi: out of scope
+member System.Windows.Forms.StructFormat.Auto: out of scope
+member System.Windows.Forms.StructFormat.Unicode: out of scope
 member System.Windows.Forms.TabControl.ControlCollection..ctor(TabControl): out of scope
 member System.Windows.Forms.TabControl.GetItems(Type): out of scope
 member System.Windows.Forms.TabControl.TabPageCollection..ctor(TabControl): out of scope
@@ -2373,32 +1959,12 @@ member System.Windows.Forms.TaskDialog.ShowDialogAsync(IWin32Window, TaskDialogP
 member System.Windows.Forms.TaskDialog.ShowDialogAsync(TaskDialogPage, TaskDialogStartupLocation): out of scope
 member System.Windows.Forms.TaskDialog.ShowDialogAsync(nint, TaskDialogPage, TaskDialogStartupLocation): out of scope
 member System.Windows.Forms.TaskDialogIcon.IconHandle: out of scope
-member System.Windows.Forms.ToolBar.AutoSizeChanged: missing
-member System.Windows.Forms.ToolBar.BorderStyle: missing
-member System.Windows.Forms.ToolBar.ButtonSize: missing
-member System.Windows.Forms.ToolBar.Buttons: missing
-member System.Windows.Forms.ToolBar.ImageSize: missing
-member System.Windows.Forms.ToolBar.OnButtonClick(ToolBarButtonClickEventArgs): missing
-member System.Windows.Forms.ToolBar.OnButtonDropDown(ToolBarButtonClickEventArgs): missing
-member System.Windows.Forms.ToolBar.ToolBarButtonCollection..ctor(ToolBar): missing
-member System.Windows.Forms.ToolBarAppearance.Flat: missing
-member System.Windows.Forms.ToolBarAppearance.Normal: missing
-member System.Windows.Forms.ToolBarButton.Parent: missing
-member System.Windows.Forms.ToolBarButton.Rectangle: missing
-member System.Windows.Forms.ToolBarButtonClickEventArgs..ctor(ToolBarButton): missing
-member System.Windows.Forms.ToolBarButtonClickEventArgs.Button: missing
-member System.Windows.Forms.ToolBarButtonStyle.DropDownButton: missing
-member System.Windows.Forms.ToolBarButtonStyle.PushButton: missing
-member System.Windows.Forms.ToolBarButtonStyle.Separator: missing
-member System.Windows.Forms.ToolBarButtonStyle.ToggleButton: missing
-member System.Windows.Forms.ToolBarTextAlign.Right: missing
-member System.Windows.Forms.ToolBarTextAlign.Underneath: missing
+member System.Windows.Forms.ToolBar.ToolBarButtonCollection..ctor(ToolBar): out of scope
 member System.Windows.Forms.ToolStrip.SetItemParent(ToolStripItem, ToolStrip): out of scope
 member System.Windows.Forms.ToolStripDropDown.AllowItemReorder: out of scope
 member System.Windows.Forms.ToolStripDropDown.AllowTransparency: out of scope
 member System.Windows.Forms.ToolStripDropDown.BackgroundImageChanged: out of scope
 member System.Windows.Forms.ToolStripDropDown.BackgroundImageLayoutChanged: out of scope
-member System.Windows.Forms.ToolStripDropDown.BindingContextChanged: out of scope
 member System.Windows.Forms.ToolStripDropDown.CanOverflow: out of scope
 member System.Windows.Forms.ToolStripDropDown.ChangeUICues: out of scope
 member System.Windows.Forms.ToolStripDropDown.ContextMenuStrip: out of scope
@@ -2448,9 +2014,6 @@ member System.Windows.Forms.TreeViewImageKeyConverter..ctor(): out of scope
 member System.Windows.Forms.UpDownEventArgs..ctor(int): out of scope
 member System.Windows.Forms.UpDownEventArgs.ButtonID: out of scope
 member System.Windows.Forms.VisualStyles.VisualStyleRenderer.Handle: out of scope
-member System.Windows.Forms.WebBrowser.Document: missing
-member System.Windows.Forms.WebBrowser.DocumentStream: missing
-member System.Windows.Forms.WebBrowser.DocumentType: missing
 member System.Windows.Forms.WebBrowser.WebBrowserSite..ctor(WebBrowser): out of scope
 member System.Windows.Forms.WebBrowserBase.ActiveXInstance: out of scope
 member System.Windows.Forms.WebBrowserBase.AttachInterfaces(object): out of scope
@@ -2460,8 +2023,8 @@ member System.Windows.Forms.WebBrowserBase.DetachInterfaces(): out of scope
 member System.Windows.Forms.WebBrowserBase.DetachSink(): out of scope
 member System.Windows.Forms.WebBrowserSiteBase.Dispose(): out of scope
 member System.Windows.Forms.WebBrowserSiteBase.Dispose(bool): out of scope
-member System.Windows.Forms.WindowsFormsSection..ctor(): missing
-member System.Windows.Forms.WindowsFormsSection.JitDebugging: missing
+member System.Windows.Forms.WindowsFormsSection..ctor(): out of scope
+member System.Windows.Forms.WindowsFormsSection.JitDebugging: out of scope
 type System.Drawing.BitmapSuffixInSameAssemblyAttribute: out of scope
 type System.Drawing.BitmapSuffixInSatelliteAssemblyAttribute: out of scope
 type System.Drawing.CopyPixelOperation: out of scope
@@ -2545,21 +2108,19 @@ type System.Drawing.Imaging.WmfPlaceableFileHeader: out of scope
 type System.Drawing.Interop.LOGFONT: out of scope
 type System.Drawing.Interop.LOGFONT.<_lfFaceName>e__FixedBuffer: out of scope
 type System.Drawing.Printing.MarginsConverter: out of scope
-type System.Drawing.StockIconId: missing
-type System.Drawing.StockIconOptions: missing
 type System.Drawing.StringDigitSubstitute: missing
 type System.Drawing.StringUnit: missing
 type System.Drawing.Text.FontCollection: out of scope
 type System.Drawing.Text.InstalledFontCollection: out of scope
 type System.Drawing.Text.PrivateFontCollection: out of scope
 type System.Drawing.ToolboxBitmapAttribute: out of scope
-type System.Resources.ResXDataNode: missing
-type System.Resources.ResXFileRef: missing
-type System.Resources.ResXFileRef.Converter: missing
-type System.Resources.ResXResourceReader: missing
-type System.Resources.ResXResourceSet: missing
-type System.Resources.ResXResourceWriter: missing
-type System.Windows.Forms.AmbientProperties: missing
+type System.Resources.ResXDataNode: out of scope
+type System.Resources.ResXFileRef: out of scope
+type System.Resources.ResXFileRef.Converter: out of scope
+type System.Resources.ResXResourceReader: out of scope
+type System.Resources.ResXResourceSet: out of scope
+type System.Resources.ResXResourceWriter: out of scope
+type System.Windows.Forms.AmbientProperties: out of scope
 type System.Windows.Forms.AxHost: out of scope
 type System.Windows.Forms.AxHost.AboutBoxDelegate: out of scope
 type System.Windows.Forms.AxHost.ActiveXInvokeKind: out of scope
@@ -2572,7 +2133,6 @@ type System.Windows.Forms.AxHost.StateConverter: out of scope
 type System.Windows.Forms.AxHost.TypeLibraryTimeStampAttribute: out of scope
 type System.Windows.Forms.BaseCollection: missing
 type System.Windows.Forms.BindableComponent: missing
-type System.Windows.Forms.Border3DSide: missing
 type System.Windows.Forms.ColumnHeaderConverter: out of scope
 type System.Windows.Forms.ComboBox.ChildAccessibleObject: out of scope
 type System.Windows.Forms.ComponentModel.Com2Interop.Com2Variant: out of scope
@@ -2600,8 +2160,8 @@ type System.Windows.Forms.DataGridViewElement: out of scope
 type System.Windows.Forms.DataGridViewHeaderCell: out of scope
 type System.Windows.Forms.DataGridViewTopLeftHeaderCell: out of scope
 type System.Windows.Forms.DataGridViewTopLeftHeaderCell.DataGridViewTopLeftHeaderCellAccessibleObject: out of scope
-type System.Windows.Forms.DateBoldEventArgs: missing
-type System.Windows.Forms.DateBoldEventHandler: missing
+type System.Windows.Forms.DateBoldEventArgs: out of scope
+type System.Windows.Forms.DateBoldEventHandler: out of scope
 type System.Windows.Forms.Design.ComponentEditorForm: out of scope
 type System.Windows.Forms.Design.ComponentEditorPage: out of scope
 type System.Windows.Forms.Design.EventsTab: out of scope
@@ -2611,79 +2171,53 @@ type System.Windows.Forms.Design.PropertyTab: out of scope
 type System.Windows.Forms.Design.ToolStripItemDesignerAvailability: out of scope
 type System.Windows.Forms.Design.ToolStripItemDesignerAvailabilityAttribute: out of scope
 type System.Windows.Forms.Design.WindowsFormsComponentEditor: out of scope
-type System.Windows.Forms.DockingAttribute: missing
-type System.Windows.Forms.DockingBehavior: missing
+type System.Windows.Forms.DockingAttribute: out of scope
+type System.Windows.Forms.DockingBehavior: out of scope
 type System.Windows.Forms.Form.ControlCollection: out of scope
-type System.Windows.Forms.FrameStyle: missing
+type System.Windows.Forms.FrameStyle: out of scope
 type System.Windows.Forms.GridColumnStylesCollection: missing
-type System.Windows.Forms.GridItemCollection: missing
-type System.Windows.Forms.GridItemType: missing
 type System.Windows.Forms.GridTableStylesCollection: missing
 type System.Windows.Forms.GridTablesFactory: missing
-type System.Windows.Forms.HtmlDocument: missing
-type System.Windows.Forms.HtmlElement: missing
-type System.Windows.Forms.HtmlElementCollection: missing
-type System.Windows.Forms.HtmlElementErrorEventArgs: missing
-type System.Windows.Forms.HtmlElementErrorEventHandler: missing
-type System.Windows.Forms.HtmlElementEventArgs: missing
-type System.Windows.Forms.HtmlElementEventHandler: missing
-type System.Windows.Forms.HtmlElementInsertionOrientation: missing
-type System.Windows.Forms.HtmlHistory: missing
-type System.Windows.Forms.HtmlWindow: missing
-type System.Windows.Forms.HtmlWindowCollection: missing
-type System.Windows.Forms.IAsyncDropTarget: missing
-type System.Windows.Forms.ICommandExecutor: missing
-type System.Windows.Forms.IComponentEditorPageSite: missing
+type System.Windows.Forms.IAsyncDropTarget: out of scope
+type System.Windows.Forms.ICommandExecutor: out of scope
+type System.Windows.Forms.IComponentEditorPageSite: out of scope
 type System.Windows.Forms.IDataGridColumnStyleEditingNotificationService: missing
 type System.Windows.Forms.IDataGridEditingService: missing
-type System.Windows.Forms.IDataGridViewEditingCell: missing
-type System.Windows.Forms.IFileReaderService: missing
-type System.Windows.Forms.IWindowTarget: missing
-type System.Windows.Forms.ImageIndexConverter: missing
-type System.Windows.Forms.ImageKeyConverter: missing
+type System.Windows.Forms.IDataGridViewEditingCell: out of scope
+type System.Windows.Forms.IFileReaderService: out of scope
+type System.Windows.Forms.IWindowTarget: out of scope
+type System.Windows.Forms.ImageIndexConverter: out of scope
+type System.Windows.Forms.ImageKeyConverter: out of scope
 type System.Windows.Forms.ImeContext: out of scope
 type System.Windows.Forms.ImeModeConversion: out of scope
-type System.Windows.Forms.ItemChangedEventArgs: missing
-type System.Windows.Forms.ItemChangedEventHandler: missing
 type System.Windows.Forms.Layout.ArrangedElementCollection: out of scope
 type System.Windows.Forms.Layout.TableLayoutSettingsTypeConverter: out of scope
-type System.Windows.Forms.LinkArea.LinkAreaConverter: missing
-type System.Windows.Forms.LinkConverter: missing
-type System.Windows.Forms.LinkState: missing
+type System.Windows.Forms.LinkArea.LinkAreaConverter: out of scope
+type System.Windows.Forms.LinkConverter: out of scope
+type System.Windows.Forms.LinkState: out of scope
 type System.Windows.Forms.ListBindingConverter: out of scope
 type System.Windows.Forms.ListViewItemConverter: out of scope
 type System.Windows.Forms.ListViewItemStateImageIndexConverter: out of scope
 type System.Windows.Forms.MdiClient.ControlCollection: out of scope
-type System.Windows.Forms.MonthCalendar.HitArea: missing
-type System.Windows.Forms.MonthCalendar.HitTestInfo: missing
-type System.Windows.Forms.NativeWindow: out of scope
 type System.Windows.Forms.NavigateEventArgs: missing
 type System.Windows.Forms.NavigateEventHandler: missing
-type System.Windows.Forms.OpacityConverter: missing
-type System.Windows.Forms.OwnerDrawPropertyBag: missing
+type System.Windows.Forms.OpacityConverter: out of scope
+type System.Windows.Forms.OwnerDrawPropertyBag: out of scope
 type System.Windows.Forms.PaddingConverter: out of scope
-type System.Windows.Forms.PreProcessControlState: missing
-type System.Windows.Forms.PropertyGrid.PropertyTabCollection: missing
+type System.Windows.Forms.PreProcessControlState: out of scope
+type System.Windows.Forms.PropertyGrid.PropertyTabCollection: out of scope
 type System.Windows.Forms.PropertyGridInternal.IRootGridEntry: out of scope
 type System.Windows.Forms.PropertyGridInternal.PropertiesTab: out of scope
 type System.Windows.Forms.PropertyGridInternal.PropertyGridCommands: out of scope
-type System.Windows.Forms.RelatedImageListAttribute: missing
+type System.Windows.Forms.RelatedImageListAttribute: out of scope
 type System.Windows.Forms.RichTextBoxSelectionAttribute: out of scope
 type System.Windows.Forms.RichTextBoxWordPunctuations: out of scope
 type System.Windows.Forms.ScrollableControl.DockPaddingEdgesConverter: out of scope
-type System.Windows.Forms.SelectionRangeConverter: missing
-type System.Windows.Forms.StatusBarDrawItemEventArgs: missing
-type System.Windows.Forms.StatusBarDrawItemEventHandler: missing
-type System.Windows.Forms.StatusBarPanelStyle: missing
-type System.Windows.Forms.StructFormat: missing
+type System.Windows.Forms.SelectionRangeConverter: out of scope
+type System.Windows.Forms.StructFormat: out of scope
 type System.Windows.Forms.TabControl.ControlCollection: out of scope
 type System.Windows.Forms.TabPage.TabPageControlCollection: out of scope
 type System.Windows.Forms.TableLayoutStyleCollection: out of scope
-type System.Windows.Forms.ToolBarAppearance: missing
-type System.Windows.Forms.ToolBarButtonClickEventArgs: missing
-type System.Windows.Forms.ToolBarButtonClickEventHandler: missing
-type System.Windows.Forms.ToolBarButtonStyle: missing
-type System.Windows.Forms.ToolBarTextAlign: missing
 type System.Windows.Forms.ToolStripDropDown.ToolStripDropDownAccessibleObject: out of scope
 type System.Windows.Forms.TreeNodeConverter: out of scope
 type System.Windows.Forms.TreeViewImageIndexConverter: out of scope
@@ -2693,4 +2227,4 @@ type System.Windows.Forms.UpDownEventHandler: out of scope
 type System.Windows.Forms.WebBrowser.WebBrowserSite: out of scope
 type System.Windows.Forms.WebBrowserBase: out of scope
 type System.Windows.Forms.WebBrowserSiteBase: out of scope
-type System.Windows.Forms.WindowsFormsSection: missing
+type System.Windows.Forms.WindowsFormsSection: out of scope

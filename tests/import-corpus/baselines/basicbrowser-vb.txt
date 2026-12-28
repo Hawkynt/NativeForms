@@ -566,10 +566,8 @@ BasicBrowser.cs | CS0103 | NeedsAttention | 4
 BasicBrowser.cs | CS0117 | NeedsAttention | 2
 BasicBrowser.cs | CS0123 | NeedsAttention | 1
 BasicBrowser.cs | CS0246 | NeedsAttention | 2
-BasicBrowser.cs | CS1061 | NeedsAttention | 1
 BasicBrowser.cs | CS1503 | NeedsAttention | 1
-BasicBrowser.cs | DocumentText | Adjusted | 1
-BasicBrowser.cs | DocumentText | NeedsAttention | 1
+BasicBrowser.cs | DocumentText | Adjusted | 2
 BasicBrowser.cs | GoHome | Adjusted | 2
 BasicBrowser.cs | Navigate | Adjusted | 6
 BasicBrowser.cs | Refresh | Adjusted | 2

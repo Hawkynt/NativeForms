@@ -119,9 +119,8 @@ Buttons.Designer.cs | this.Text | Mapped | 1
 Buttons.Designer.cs | this.components | Mapped | 1
 Buttons.Designer.cs | this.toolTip1 | Adjusted | 1
 Buttons.Designer.cs | this.toolTip1.IsBalloon | Mapped | 1
-Buttons.cs | CS0117 | NeedsAttention | 2
-Buttons.cs | CS0246 | NeedsAttention | 2
 Buttons.cs | DesignerCategory | Adjusted | 1
+Buttons.cs | OnLoad | NeedsAttention | 1
 Calendar.Designer.cs | Button.Anchor | Convert | 4
 Calendar.Designer.cs | Button.Click | Same | 4
 Calendar.Designer.cs | Button.Location | Same | 4
@@ -329,8 +328,6 @@ Calendar.Designer.cs | this.showWeekNumbersCheckBox.Name | Mapped | 1
 Calendar.Designer.cs | this.showWeekNumbersCheckBox.Size | Mapped | 1
 Calendar.Designer.cs | this.showWeekNumbersCheckBox.TabIndex | Mapped | 1
 Calendar.Designer.cs | this.showWeekNumbersCheckBox.Text | Mapped | 1
-Calendar.cs | CS0103 | NeedsAttention | 2
-Calendar.cs | CS0227 | NeedsAttention | 1
 Calendar.cs | CS0246 | NeedsAttention | 14
 Calendar.cs | CS1061 | NeedsAttention | 1
 Calendar.cs | DesignerCategory | Adjusted | 1
@@ -2138,7 +2135,7 @@ DragDrop.Designer.cs | textBox.TabIndex | Mapped | 1
 DragDrop.Designer.cs | this.OnUnsupportedWinFormsMembers | Mapped | 1
 DragDrop.cs | Bitmap | Adjusted | 2
 DragDrop.cs | CS0103 | NeedsAttention | 16
-DragDrop.cs | CS0117 | NeedsAttention | 3
+DragDrop.cs | CS0117 | NeedsAttention | 2
 DragDrop.cs | CS0123 | NeedsAttention | 2
 DragDrop.cs | CS0144 | NeedsAttention | 6
 DragDrop.cs | CS0165 | NeedsAttention | 8
@@ -3803,8 +3800,7 @@ PictureBoxes.Designer.cs | this.pictureBox1.TabStop | Mapped | 1
 PictureBoxes.cs | CS0246 | NeedsAttention | 3
 PictureBoxes.cs | DesignerCategory | Adjusted | 1
 Program.cs | Application.Run | Adjusted | 1
-Program.cs | CS0103 | NeedsAttention | 10
-Program.cs | CS0117 | NeedsAttention | 1
+Program.cs | CS0103 | NeedsAttention | 8
 Program.cs | CS0246 | NeedsAttention | 1
 Program.cs | CS8805 | NeedsAttention | 1
 Program.cs | Initialize | Adjusted | 1
@@ -3898,7 +3894,6 @@ RichTextBoxes.Designer.cs | this.richTextBox2.Text | Mapped | 1
 RichTextBoxes.cs | CS0103 | NeedsAttention | 7
 RichTextBoxes.cs | CS0122 | NeedsAttention | 2
 RichTextBoxes.cs | CS0123 | NeedsAttention | 1
-RichTextBoxes.cs | CS0227 | NeedsAttention | 1
 RichTextBoxes.cs | CS0246 | NeedsAttention | 10
 RichTextBoxes.cs | DesignerCategory | Adjusted | 1
 ScalingBeforeChanges.Designer.cs | CheckBox.UseVisualStyleBackColor | Adjusted | 1
@@ -5438,8 +5433,8 @@ UserControls/UserControlWithObjectCollectionEditor.cs | TypeConverter | NeedsAtt
 UserControls/UserControlWithObjectCollectionEditor.cs | UserControl.AutoScaleMode | Adjusted | 1
 VisualStylesButtons.cs | BorderColor | Adjusted | 1
 VisualStylesButtons.cs | BorderSize | Adjusted | 1
-VisualStylesButtons.cs | CS0103 | NeedsAttention | 8
-VisualStylesButtons.cs | CS0117 | NeedsAttention | 6
+VisualStylesButtons.cs | CS0103 | NeedsAttention | 7
+VisualStylesButtons.cs | CS0117 | NeedsAttention | 5
 VisualStylesButtons.cs | CS0123 | NeedsAttention | 3
 VisualStylesButtons.cs | CS0246 | NeedsAttention | 20
 VisualStylesButtons.cs | CS1061 | NeedsAttention | 7

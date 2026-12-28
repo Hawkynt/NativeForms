@@ -1,7 +1,6 @@
 ApplicationEvents.cs | System.Windows.Forms | Adjusted | 1
 ApplicationEvents.vb | Me.UnhandledException | Adjusted | 1
 BasicNCViewer/MG_BasicViewer.Designer.cs | CS0117 | NeedsAttention | 9
-BasicNCViewer/MG_BasicViewer.Designer.cs | CS1061 | NeedsAttention | 4
 BasicNCViewer/MG_BasicViewer.Designer.cs | ContextMenuStrip.Closed | Same | 1
 BasicNCViewer/MG_BasicViewer.Designer.cs | ContextMenuStrip.Opening | Same | 1
 BasicNCViewer/MG_BasicViewer.Designer.cs | System.Windows.Forms | Adjusted | 1
@@ -187,15 +186,13 @@ BasicNCViewer/MG_BasicViewer.cs | CS0019 | NeedsAttention | 15
 BasicNCViewer/MG_BasicViewer.cs | CS0023 | NeedsAttention | 3
 BasicNCViewer/MG_BasicViewer.cs | CS0037 | NeedsAttention | 3
 BasicNCViewer/MG_BasicViewer.cs | CS0103 | NeedsAttention | 87
-BasicNCViewer/MG_BasicViewer.cs | CS0119 | NeedsAttention | 6
 BasicNCViewer/MG_BasicViewer.cs | CS0152 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0234 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0236 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0246 | NeedsAttention | 44
 BasicNCViewer/MG_BasicViewer.cs | CS0535 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS0664 | NeedsAttention | 2
-BasicNCViewer/MG_BasicViewer.cs | CS1061 | NeedsAttention | 3
-BasicNCViewer/MG_BasicViewer.cs | CS1503 | NeedsAttention | 5
+BasicNCViewer/MG_BasicViewer.cs | CS1061 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | CS1657 | NeedsAttention | 4
 BasicNCViewer/MG_BasicViewer.cs | CS8119 | NeedsAttention | 1
 BasicNCViewer/MG_BasicViewer.cs | Category | Adjusted | 44
@@ -206,6 +203,11 @@ BasicNCViewer/MG_BasicViewer.cs | Font | Adjusted | 1
 BasicNCViewer/MG_BasicViewer.cs | SetStyle | Adjusted | 3
 BasicNCViewer/MG_BasicViewer.cs | System.Windows.Forms | Adjusted | 1
 BasicNCViewer/MG_BasicViewer.cs | WndProc | NeedsAttention | 1
+BasicNCViewer/MG_BasicViewer.cs | global::MacGen.My_Project.Resources.Measure | Adjusted | 1
+BasicNCViewer/MG_BasicViewer.cs | global::MacGen.My_Project.Resources.MeasureKeypoint | Adjusted | 1
+BasicNCViewer/MG_BasicViewer.cs | global::MacGen.My_Project.Resources.SelectEtc | Adjusted | 1
+BasicNCViewer/MG_BasicViewer.cs | global::MacGen.My_Project.Resources.SelectOne | Adjusted | 1
+BasicNCViewer/MG_BasicViewer.cs | global::MacGen.My_Project.Resources.SetRotate | Adjusted | 1
 BasicNCViewer/MG_BasicViewer.vb | DllImport CloseTouchInputHandle | Mapped | 1
 BasicNCViewer/MG_BasicViewer.vb | DllImport GetSystemMetrics | Mapped | 1
 BasicNCViewer/MG_BasicViewer.vb | DllImport GetTouchInputInfo | Mapped | 1
@@ -279,7 +281,6 @@ BasicNCViewer/clsArcBall.cs | System.Windows.Forms | Adjusted | 1
 BasicNCViewer/clsArcBall.vb | IIf | Adjusted | 2
 BasicNCViewer/clsDisplayLists3D.cs | CS0103 | NeedsAttention | 30
 BasicNCViewer/clsDisplayLists3D.cs | CS0246 | NeedsAttention | 29
-BasicNCViewer/clsDisplayLists3D.cs | CS1955 | NeedsAttention | 1
 BasicNCViewer/clsDisplayLists3D.cs | System.Windows.Forms | Adjusted | 1
 BasicNCViewer/clsMeasureElement.cs | CS0103 | NeedsAttention | 24
 BasicNCViewer/clsMeasureElement.cs | CS0246 | NeedsAttention | 36
@@ -406,7 +407,6 @@ BasicNCViewer/frmGraphicsDetails.cs | CS0103 | NeedsAttention | 11
 BasicNCViewer/frmGraphicsDetails.cs | CS0117 | NeedsAttention | 1
 BasicNCViewer/frmGraphicsDetails.cs | CS0234 | NeedsAttention | 2
 BasicNCViewer/frmGraphicsDetails.cs | CS0246 | NeedsAttention | 2
-BasicNCViewer/frmGraphicsDetails.cs | CS1955 | NeedsAttention | 1
 BasicNCViewer/frmGraphicsDetails.cs | Category | Adjusted | 30
 BasicNCViewer/frmGraphicsDetails.cs | Description | Adjusted | 30
 BasicNCViewer/frmGraphicsDetails.cs | SelectedObject | NeedsAttention | 1
@@ -466,7 +466,6 @@ BasicNCViewer/frmQuickPick.cs | System.Windows.Forms | Adjusted | 1
 BasicNCViewer/frmQuickPick.vb | frmQuickPick() | Adjusted | 1
 BasicNCViewer/frmQuickPick.vb | lstQuickPick.KeyPress | Adjusted | 1
 BasicNCViewer/frmQuickPick.vb | lstQuickPick.SelectedIndexChanged | Adjusted | 1
-ColorCombo.cs | CS0103 | NeedsAttention | 1
 ColorCombo.cs | DisplayMember | Adjusted | 1
 ColorCombo.cs | System.Windows.Forms | Adjusted | 1
 ColorCombo.designer.cs | CS1061 | NeedsAttention | 1
@@ -713,21 +712,16 @@ NcParser/clsBlendCalculatorXY.cs | CS0103 | NeedsAttention | 4
 NcParser/clsBlendCalculatorXY.cs | CS0246 | NeedsAttention | 11
 NcParser/clsBlendCalculatorXY.cs | System.Windows.Forms | Adjusted | 1
 NcParser/clsMotion.cs | CS0019 | NeedsAttention | 1
-NcParser/clsMotion.cs | CS0149 | NeedsAttention | 2
 NcParser/clsMotion.cs | System.Windows.Forms | Adjusted | 1
 NcParser/clsParser.cs | CS0030 | NeedsAttention | 1
 NcParser/clsParser.cs | CS0103 | NeedsAttention | 427
-NcParser/clsParser.cs | CS0119 | NeedsAttention | 1
 NcParser/clsParser.cs | CS0246 | NeedsAttention | 82
-NcParser/clsParser.cs | CS0446 | NeedsAttention | 1
 NcParser/clsParser.cs | CS1061 | NeedsAttention | 50
 NcParser/clsParser.cs | CS1503 | NeedsAttention | 20
 NcParser/clsParser.cs | CS1510 | NeedsAttention | 1
 NcParser/clsParser.cs | System.Windows.Forms | Adjusted | 1
 NcParser/clsParser.vb | Option Compare Text | Adjusted | 1
 NcParser/clsParser.vb | percent | Adjusted | 1
-NcParser/clsProg.cs | CS0446 | NeedsAttention | 1
-NcParser/clsProg.cs | System.Windows.Forms | Adjusted | 1
 NcParser/clsSettings.vb | Option Compare Text | Adjusted | 1
 NcParser/clsWorldOffset.cs | CS0103 | NeedsAttention | 60
 NcParser/clsWorldOffset.cs | CS0246 | NeedsAttention | 29
@@ -783,8 +777,6 @@ RichTextBox/MG_RichTextBox.Designer.cs | this.components | Mapped | 1
 RichTextBox/MG_RichTextBox.cs | Browsable | Adjusted | 15
 RichTextBox/MG_RichTextBox.cs | CS0029 | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | CS0117 | NeedsAttention | 1
-RichTextBox/MG_RichTextBox.cs | CS0119 | NeedsAttention | 3
-RichTextBox/MG_RichTextBox.cs | CS0149 | NeedsAttention | 5
 RichTextBox/MG_RichTextBox.cs | CS0152 | NeedsAttention | 1
 RichTextBox/MG_RichTextBox.cs | CS0206 | NeedsAttention | 2
 RichTextBox/MG_RichTextBox.cs | CS0234 | NeedsAttention | 2
@@ -818,8 +810,6 @@ RichTextBox/MG_RichTextBox.vb | TimerVisibleTextChanged.Tick | Adjusted | 1
 RichTextBox/MG_RichTextBox.vb | lastTopline | Adjusted | 1
 RichTextBox/clsColorScheme.cs | CS0030 | NeedsAttention | 1
 RichTextBox/clsColorScheme.cs | CS0037 | NeedsAttention | 1
-RichTextBox/clsColorScheme.cs | CS0119 | NeedsAttention | 7
-RichTextBox/clsColorScheme.cs | CS0149 | NeedsAttention | 1
 RichTextBox/clsColorScheme.cs | CS0206 | NeedsAttention | 33
 RichTextBox/clsColorScheme.cs | CS1061 | NeedsAttention | 8
 RichTextBox/clsColorScheme.cs | CS1510 | NeedsAttention | 2
@@ -1205,9 +1195,9 @@ ViewCNC.csproj | api | System.Drawing.Point.Y | 88
 ViewCNC.csproj | api | System.Drawing.PointF | 61
 ViewCNC.csproj | api | System.Drawing.PointF..ctor(float, float) | 12
 ViewCNC.csproj | api | System.Drawing.PointF.X (set) | 23
-ViewCNC.csproj | api | System.Drawing.PointF.X | 93
+ViewCNC.csproj | api | System.Drawing.PointF.X | 95
 ViewCNC.csproj | api | System.Drawing.PointF.Y (set) | 20
-ViewCNC.csproj | api | System.Drawing.PointF.Y | 90
+ViewCNC.csproj | api | System.Drawing.PointF.Y | 92
 ViewCNC.csproj | api | System.Drawing.PointF.op_Subtraction(PointF, SizeF) | 1
 ViewCNC.csproj | api | System.Drawing.Printing.PrintDocument | 2
 ViewCNC.csproj | api | System.Drawing.Printing.PrintDocument..ctor() | 1
@@ -1405,6 +1395,7 @@ ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.
 ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TextBox | 51
 ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.TreeView | 1
 ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor on System.Windows.Forms.UserControl | 36
+ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor then ToArgb | 2
 ViewCNC.csproj | api | System.Windows.Forms.Control.BackColor | 189
 ViewCNC.csproj | api | System.Windows.Forms.Control.BackColorChanged on System.Windows.Forms.RichTextBox | 1
 ViewCNC.csproj | api | System.Windows.Forms.Control.BackColorChanged on System.Windows.Forms.UserControl | 1
@@ -1947,6 +1938,7 @@ ViewCNC.csproj | api | System.Windows.Forms.GroupBox | 27
 ViewCNC.csproj | api | System.Windows.Forms.GroupBox..ctor() | 13
 ViewCNC.csproj | api | System.Windows.Forms.GroupBox.TabStop (set) | 13
 ViewCNC.csproj | api | System.Windows.Forms.GroupBox.TabStop | 13
+ViewCNC.csproj | api | System.Windows.Forms.IDataObject.GetDataPresent(string) | 3
 ViewCNC.csproj | api | System.Windows.Forms.IDataObject.GetDataPresent(string, bool) | 1
 ViewCNC.csproj | api | System.Windows.Forms.ImageLayout | 1
 ViewCNC.csproj | api | System.Windows.Forms.ImageLayout.Center | 1
@@ -2511,6 +2503,7 @@ ViewCNC.csproj | api | System.Windows.Forms.TreeNode | 3
 ViewCNC.csproj | api | System.Windows.Forms.TreeNode.Checked (set) | 2
 ViewCNC.csproj | api | System.Windows.Forms.TreeNode.Checked | 4
 ViewCNC.csproj | api | System.Windows.Forms.TreeNode.ForeColor (set) | 2
+ViewCNC.csproj | api | System.Windows.Forms.TreeNode.ForeColor then ToArgb | 1
 ViewCNC.csproj | api | System.Windows.Forms.TreeNode.ForeColor | 5
 ViewCNC.csproj | api | System.Windows.Forms.TreeNode.Index | 1
 ViewCNC.csproj | api | System.Windows.Forms.TreeNode.Tag (set) | 1
@@ -3571,7 +3564,6 @@ frmBasicViewer.Designer.cs | this.tsmTop.Tag | Mapped | 1
 frmBasicViewer.Designer.cs | this.tsmTop.Text | Mapped | 1
 frmBasicViewer.cs | CS0029 | NeedsAttention | 6
 frmBasicViewer.cs | CS0103 | NeedsAttention | 1
-frmBasicViewer.cs | CS0119 | NeedsAttention | 3
 frmBasicViewer.cs | CS0206 | NeedsAttention | 8
 frmBasicViewer.cs | CS0246 | NeedsAttention | 2
 frmBasicViewer.cs | CS0266 | NeedsAttention | 1
@@ -3813,7 +3805,6 @@ frmToolLayers.Designer.cs | Button.Name | Same | 2
 frmToolLayers.Designer.cs | Button.Size | Same | 2
 frmToolLayers.Designer.cs | Button.TabIndex | Same | 2
 frmToolLayers.Designer.cs | Button.Text | Same | 2
-frmToolLayers.Designer.cs | CS1061 | NeedsAttention | 4
 frmToolLayers.Designer.cs | Dispose | Adjusted | 1
 frmToolLayers.Designer.cs | Font | Adjusted | 2
 frmToolLayers.Designer.cs | Form.AcceptButton | Same | 1
@@ -7122,13 +7113,12 @@ frmViewerSetup.cs | CS0019 | NeedsAttention | 3
 frmViewerSetup.cs | CS0029 | NeedsAttention | 4
 frmViewerSetup.cs | CS0075 | NeedsAttention | 1
 frmViewerSetup.cs | CS0103 | NeedsAttention | 1
-frmViewerSetup.cs | CS0119 | NeedsAttention | 2
 frmViewerSetup.cs | CS0165 | NeedsAttention | 1
 frmViewerSetup.cs | CS0428 | NeedsAttention | 1
 frmViewerSetup.cs | CS1503 | NeedsAttention | 1
 frmViewerSetup.cs | CS1674 | NeedsAttention | 1
 frmViewerSetup.cs | CS1929 | NeedsAttention | 2
-frmViewerSetup.cs | CS1955 | NeedsAttention | 5
+frmViewerSetup.cs | CS1955 | NeedsAttention | 4
 frmViewerSetup.cs | LoadFontsList | NeedsAttention | 1
 frmViewerSetup.cs | System.Windows.Forms | Adjusted | 1
 frmViewerSetup.vb | IIf | Adjusted | 2

@@ -15,6 +15,7 @@ becomes a **placeholder** panel or is kept under **`#if WINFORMS_ORIGINAL`**.
 | Suite | File | Version | Namespaces | Types |
 | --- | --- | ---: | --- | ---: |
 | DockPanelSuite | `dockpanelsuite.json` | 1 | `WeifenLuo.WinFormsUI.Docking` | 12 |
+| FarsiLibrary TabStrip | `farsilibrary.json` | 1 | `FarsiLibrary.Win` | 5 |
 | FastColoredTextBox | `fastcoloredtextbox.json` | 1 | `FastColoredTextBoxNS` | 2 |
 | Krypton | `krypton.json` | 1 | `Krypton.Toolkit` | 15 |
 | Krypton (ComponentFactory) | `krypton-componentfactory.json` | 1 | `ComponentFactory.Krypton.Toolkit` | 15 |
@@ -86,6 +87,32 @@ Packages a converted project drops: `DockPanelSuite`, `DockPanelSuite.ThemeVS200
 - `VS2005Theme`: Themes have no counterpart; the panel draws the platform theme.
 
 - `VS2003Theme`: Themes have no counterpart; the panel draws the platform theme.
+
+## FarsiLibrary TabStrip
+
+Packages a converted project drops: `TabStrip`, `FarsiLibrary.Win`, `FarsiLibrary.Win.FATabStrip`.
+
+| Type | NativeForms | native | translate | compat | drop | unsupported |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `FATabStrip` | `TabControl` | 3 | 5 | – | 8 | 3 |
+| `FATabStripItem` | `TabPage` | 2 | 2 | – | – | 4 |
+| `FATabStripItemCollection` | `TabPageCollection` | – | – | – | – | – |
+| `TabStripItemClosingEventArgs` | `TabPageCancelEventArgs` | 2 | 1 | – | – | – |
+| `TabStripItemChangedEventArgs` | `TabControlEventArgs` | 1 | – | – | – | 1 |
+
+- `FATabStrip`
+  - `ShowMenu`: TabControl has no menu of its pages; show a ContextMenuStrip with an item for each of TabPages.
+  - `HitTest`: Compare the point with GetTabRect of each page.
+  - `GetTabItemByPoint`: Compare the point with GetTabRect of each page.
+
+- `FATabStripItem`
+  - `CanClose`: Cancel TabClosing for a page that must stay.
+  - `Image`: Put the image into the tab control's ImageList and set ImageIndex or ImageKey.
+  - `IsDrawn`: Whether the tab has room in the strip; TabControl scrolls its tabs.
+  - `Changed`: Handle TextChanged for the caption.
+
+- `TabStripItemChangedEventArgs`
+  - `ChangeType`: The event comes for a selected page only.
 
 ## FastColoredTextBox
 
