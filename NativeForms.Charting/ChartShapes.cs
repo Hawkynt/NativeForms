@@ -17,7 +17,7 @@ public sealed class ChartShapes {
     public DashStyle Dash;
     public int Series, Point, Start, Count, Width;
     public Color Fill, Stroke;
-    public Rectangle Box;
+    public Rectangle Box, Clip;
   }
 
   private struct Label {
@@ -50,7 +50,13 @@ public sealed class ChartShapes {
   /// <summary>Numbers a renderer works out before the axes are laid out and needs again after.</summary>
   public double[] Values { get; set; } = [];
 
-  internal void Reset() => _shapeCount = _labelCount = _vertexCount = _open = 0;
+  /// <summary>What the shapes added from now on are cut to; <see cref="Rectangle.Empty"/> leaves them whole.</summary>
+  public Rectangle Clip { get; set; }
+
+  internal void Reset() {
+    _shapeCount = _labelCount = _vertexCount = _open = 0;
+    this.Clip = default;
+  }
 
   /// <summary>Adds a rectangle; an empty <paramref name="stroke"/> leaves the outline out.</summary>
   public void Rectangle(int series, int point, Rectangle box, Color fill, Color stroke = default, int width = 1)
@@ -227,7 +233,9 @@ public sealed class ChartShapes {
 
   private void Add(in Shape shape) {
     Grow(ref _shapes, _shapeCount + 1);
-    _shapes[_shapeCount++] = shape;
+    ref var added = ref _shapes[_shapeCount++];
+    added = shape;
+    added.Clip = this.Clip;
   }
 
   private static void Grow<T>(ref T[] buffer, int count) {
@@ -262,6 +270,8 @@ public sealed class ChartShapes {
       var fill = hovered && !shape.Fill.IsEmpty ? ChartRenderer.Lighten(shape.Fill, 0.25f) : shape.Fill;
       var stroke = selected ? selection : shape.Stroke;
       var width = selected ? Math.Max(2, shape.Width) : hovered && shape.Kind == Kind.Line ? shape.Width + 1 : shape.Width;
+      if (!shape.Clip.IsEmpty)
+        graphics.PushClip(shape.Clip);
       switch (shape.Kind) {
         case Kind.Rectangle:
           if (!fill.IsEmpty)
@@ -302,6 +312,9 @@ public sealed class ChartShapes {
           break;
         }
       }
+
+      if (!shape.Clip.IsEmpty)
+        graphics.PopClip();
     }
 
     for (var i = 0; i < _labelCount; ++i) {

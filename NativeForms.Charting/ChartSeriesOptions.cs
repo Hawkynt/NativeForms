@@ -58,13 +58,13 @@ public sealed class ChartSeriesOptions : ChartElement {
     set => this.Set(ref field, double.IsNaN(value) ? value : Math.Clamp(value, 0, 0.9));
   } = double.NaN;
 
-  /// <summary>How many symbols a row of a waffle or unit chart holds; 0 (the default) takes 10 for a waffle and what fits for units.</summary>
+  /// <summary>How many symbols a row of a waffle, unit chart, icon array or pictogram holds; 0 (the default) takes 10, for units what fits.</summary>
   public int Columns {
     get => field;
     set => this.Set(ref field, Math.Max(0, value));
   }
 
-  /// <summary>What one symbol of a unit or parliament chart stands for; 0 (the default) takes the smallest round number that keeps the symbols countable.</summary>
+  /// <summary>What one symbol of a unit, parliament or pictogram chart stands for; 0 (the default) takes the smallest round number that keeps the symbols countable.</summary>
   public double UnitValue {
     get => field;
     set => this.Set(ref field, double.IsFinite(value) ? Math.Max(0, value) : 0);
@@ -135,6 +135,18 @@ public sealed class ChartSeriesOptions : ChartElement {
     get => field;
     set => this.Set(ref field, double.IsFinite(value) ? Math.Max(0, value) : 0);
   }
+
+  /// <summary>The size in points of a word cloud's smallest word.</summary>
+  public double MinFontSize {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 10 : Math.Clamp(value, 4, 200));
+  } = 10;
+
+  /// <summary>The size in points of a word cloud's largest word; smaller when the words do not fit.</summary>
+  public double MaxFontSize {
+    get => field;
+    set => this.Set(ref field, double.IsNaN(value) ? 60 : Math.Clamp(value, 4, 200));
+  } = 60;
 
   /// <summary>How a treemap divides its area.</summary>
   public TreemapLayout TreemapLayout {

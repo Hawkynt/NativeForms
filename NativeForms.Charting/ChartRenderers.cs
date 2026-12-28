@@ -133,6 +133,15 @@ public static class ChartRenderers {
     ChartType.Kagi => KagiRenderer.Kagi,
     ChartType.Renko => BrickRenderer.Renko,
     ChartType.PointFigure => BrickRenderer.PointFigure,
+    ChartType.Funnel => FunnelRenderer.Funnel,
+    ChartType.Pyramid => FunnelRenderer.Pyramid,
+    ChartType.Gauge => GaugeRenderer.Gauge,
+    ChartType.CircularGauge => GaugeRenderer.CircularGauge,
+    ChartType.WordCloud => WordCloudRenderer.WordCloud,
+    ChartType.Pictogram => PictogramRenderer.Pictogram,
+    ChartType.IconArray => PictogramRenderer.IconArray,
+    ChartType.Venn => SetDiagramRenderer.Venn,
+    ChartType.EulerDiagram => SetDiagramRenderer.EulerDiagram,
     _ => null,
   };
 }

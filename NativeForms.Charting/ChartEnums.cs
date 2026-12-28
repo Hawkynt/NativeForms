@@ -274,6 +274,33 @@ public enum ChartType {
 
   /// <summary>Columns of crosses while the price rises and circles while it falls, one per box of price.</summary>
   PointFigure,
+
+  /// <summary>Stages as wide as their values, each narrowing to the next.</summary>
+  Funnel,
+
+  /// <summary>A triangle in layers as high as their values.</summary>
+  Pyramid,
+
+  /// <summary>A needle on a round scale (<see cref="ChartAxis.StripLines"/> of the value axis for its zones).</summary>
+  Gauge,
+
+  /// <summary>A ring filled as far as the value goes, around the number.</summary>
+  CircularGauge,
+
+  /// <summary>Words, the larger the higher their value.</summary>
+  WordCloud,
+
+  /// <summary>Rows of figures that each stand for the same amount.</summary>
+  Pictogram,
+
+  /// <summary>A hundred figures shared out by value.</summary>
+  IconArray,
+
+  /// <summary>Two or three sets as equal circles with all their overlaps (<see cref="SetOverlap"/>).</summary>
+  Venn,
+
+  /// <summary>Sets as circles, areas and overlaps by value (<see cref="SetOverlap"/>).</summary>
+  EulerDiagram,
 }
 
 /// <summary>The shape drawn at a data point.</summary>
