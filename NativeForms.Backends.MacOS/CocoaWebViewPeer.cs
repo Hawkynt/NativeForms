@@ -72,6 +72,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   private string _loadingUrl = string.Empty;
   private long _progress = -1;
   private bool _observing;
+  private bool _messages;
   private bool _disposed;
 
   [LibraryImport(_ObjC, EntryPoint = "objc_msgSend")]
@@ -115,6 +116,64 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
   public event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
   public event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
   public event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
+  public event EventHandler<WebViewMessageReceivedEventArgs>? MessageReceived;
+
+  /// <summary>WebKit.framework's <c>CFBundleShortVersionString</c>, or <see langword="null"/> without it.</summary>
+  internal static string? Version {
+    get {
+      if (!IsAvailable)
+        return null;
+
+      var identifier = CocoaRuntime.NSString("com.apple.WebKit");
+      var key = CocoaRuntime.NSString("CFBundleShortVersionString");
+      try {
+        var bundle = identifier == 0 ? 0 : CocoaRuntime.SendPointer(CocoaRuntime.objc_getClass("NSBundle"), CocoaRuntime.sel_registerName("bundleWithIdentifier:"), identifier);
+        var version = bundle == 0 || key == 0 ? 0 : CocoaRuntime.SendPointer(bundle, CocoaRuntime.sel_registerName("objectForInfoDictionaryKey:"), key);
+        return version == 0 ? null : CocoaNative.ReadString(version) is { Length: > 0 } text ? text : null;
+      } finally {
+        if (identifier != 0)
+          CocoaNative.CFRelease(identifier);
+        if (key != 0)
+          CocoaNative.CFRelease(key);
+      }
+    }
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// The shared delegate as the script message handler <c>nativeForms</c> of the view's user content controller,
+  /// which gives pages <c>window.webkit.messageHandlers.nativeForms.postMessage</c>.
+  /// </remarks>
+  public void EnableMessages() {
+    if (_messages || this.Handle == 0 || UserContentController() is not (var controller and not 0))
+      return;
+
+    _messages = true;
+    var name = CocoaRuntime.NSString("nativeForms");
+    CocoaRuntime.SendVoid(controller, CocoaRuntime.sel_registerName("addScriptMessageHandler:name:"), _delegate, name);
+    if (name != 0)
+      CocoaNative.CFRelease(name);
+  }
+
+  private nint UserContentController() {
+    var configuration = CocoaRuntime.SendPointer(this.Handle, CocoaRuntime.sel_registerName("configuration"));
+    return configuration == 0 ? 0 : CocoaRuntime.SendPointer(configuration, CocoaRuntime.sel_registerName("userContentController"));
+  }
+
+  /// <summary><c>userContentController:didReceiveScriptMessage:</c> — the message's view, and its body as text.</summary>
+  [UnmanagedCallersOnly]
+  private static void DidReceiveScriptMessage(nint self, nint selector, nint controller, nint message) {
+    try {
+      if (message == 0 || From(CocoaRuntime.SendPointer(message, CocoaRuntime.sel_registerName("webView"))) is not { } peer || peer.MessageReceived is not { } handler)
+        return;
+
+      var body = CocoaRuntime.SendPointer(message, CocoaRuntime.sel_registerName("body"));
+      var text = body == 0 ? string.Empty : CocoaNative.ReadString(CocoaRuntime.SendPointer(body, CocoaRuntime.sel_registerName("description")));
+      handler(peer, new(text));
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+  }
 
   /// <summary>Whether WebKit.framework loaded, <c>WKWebView</c> exists and the delegate class could be built.</summary>
   internal static bool IsAvailable {
@@ -176,6 +235,15 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
         CocoaRuntime.class_addProtocol(created, protocol);
       if (CocoaRuntime.objc_getProtocol("WKUIDelegate") is var uiProtocol and not 0)
         CocoaRuntime.class_addProtocol(created, uiProtocol);
+      if (CocoaRuntime.objc_getProtocol("WKScriptMessageHandler") is var messageProtocol and not 0)
+        CocoaRuntime.class_addProtocol(created, messageProtocol);
+
+      // "v@:@@": the user content controller and the WKScriptMessage.
+      CocoaRuntime.class_addMethod(
+          created,
+          CocoaRuntime.sel_registerName("userContentController:didReceiveScriptMessage:"),
+          (nint)(delegate* unmanaged<nint, nint, nint, nint, void>)&DidReceiveScriptMessage,
+          "v@:@@");
 
       // "v@:@@@?": the view, the navigation action and the decision block.
       CocoaRuntime.class_addMethod(
@@ -362,8 +430,7 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
     if (this.Handle == 0)
       return;
 
-    var configuration = CocoaRuntime.SendPointer(this.Handle, CocoaRuntime.sel_registerName("configuration"));
-    var controller = configuration == 0 ? 0 : CocoaRuntime.SendPointer(configuration, CocoaRuntime.sel_registerName("userContentController"));
+    var controller = this.UserContentController();
     if (controller == 0)
       return;
 
@@ -731,6 +798,13 @@ internal sealed unsafe partial class CocoaWebViewPeer : CocoaControlPeer, IWebVi
         if (_observing) {
           CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("removeObserver:forKeyPath:"), _delegate, _titleKey);
           CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("removeObserver:forKeyPath:"), _delegate, _progressKey);
+        }
+
+        if (_messages && this.UserContentController() is var controller and not 0) {
+          var name = CocoaRuntime.NSString("nativeForms");
+          CocoaRuntime.SendVoid(controller, CocoaRuntime.sel_registerName("removeScriptMessageHandlerForName:"), name);
+          if (name != 0)
+            CocoaNative.CFRelease(name);
         }
 
         CocoaRuntime.SendVoid(view, CocoaRuntime.sel_registerName("setNavigationDelegate:"), 0);

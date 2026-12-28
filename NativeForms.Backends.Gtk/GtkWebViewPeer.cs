@@ -44,6 +44,8 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   private long _progress = -1;
   private bool _loadFailed;
   private bool _disposed;
+  private bool _messages;
+  private bool _messagesConnected;
 
   public event EventHandler<WebViewNavigatingEventArgs>? Navigating;
   public event EventHandler<WebViewNavigatedEventArgs>? Navigated;
@@ -52,6 +54,7 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
   public event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
   public event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
   public event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
+  public event EventHandler<WebViewMessageReceivedEventArgs>? MessageReceived;
 
   /// <inheritdoc/>
   public string DocumentTitle => _title;
@@ -75,6 +78,9 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
     NativeMethods.g_signal_connect_data(_widget, "create", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, nint>)&OnCreate, self, 0, 0);
     if (GtkWebKit.get_estimated_load_progress != null)
       NativeMethods.g_signal_connect_data(_widget, "notify::estimated-load-progress", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnProgress, self, 0, 0);
+
+    if (_messages)
+      this.ConnectMessages();
 
     if (_documentScript is { } documentScript)
       this.InstallDocumentScript(documentScript);
@@ -110,6 +116,54 @@ internal sealed unsafe class GtkWebViewPeer : GtkControlPeer, IWebViewPeer {
     _documentScript = script;
     if (_widget != 0)
       this.InstallDocumentScript(script);
+  }
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// A script message handler named <c>nativeForms</c> on the view's user content manager, which gives pages
+  /// <c>window.webkit.messageHandlers.nativeForms.postMessage</c>; its <c>script-message-received::nativeForms</c>
+  /// signal raises <see cref="MessageReceived"/>.
+  /// </remarks>
+  public void EnableMessages() {
+    _messages = true;
+    if (_widget != 0)
+      this.ConnectMessages();
+  }
+
+  private void ConnectMessages() {
+    if (_messagesConnected || !GtkWebKit.CanReceiveMessages)
+      return;
+
+    var manager = GtkWebKit.get_user_content_manager(_widget);
+    if (manager == 0)
+      return;
+
+    _messagesConnected = true;
+    NativeMethods.g_signal_connect_data(manager, "script-message-received::nativeForms", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, void>)&OnScriptMessage, this.PinSelf(), 0, 0);
+    fixed (byte* name = GtkWebKit.Utf8("nativeForms"))
+      GtkWebKit.user_content_manager_register_script_message_handler(manager, name);
+  }
+
+  /// <summary><c>void script-message-received(WebKitUserContentManager*, WebKitJavascriptResult*, gpointer)</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+  private static void OnScriptMessage(nint manager, nint result, nint userData) {
+    try {
+      if (From(userData) is not { } peer || result == 0)
+        return;
+
+      var value = GtkWebKit.javascript_result_get_js_value(result);
+      if (value == 0)
+        return;
+
+      var text = GtkWebKit.jsc_value_to_string(value);
+      var message = GtkWebKit.Text(text);
+      if (text != 0)
+        NativeMethods.g_free(text);
+
+      peer.MessageReceived?.Invoke(peer, new(message));
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
   }
 
   private void InstallDocumentScript(string? script) {

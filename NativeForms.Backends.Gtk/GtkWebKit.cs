@@ -93,10 +93,29 @@ internal static unsafe class GtkWebKit {
   internal static delegate* unmanaged[Cdecl]<nint, nint> uri_request_get_http_headers;
   internal static delegate* unmanaged[Cdecl]<nint, nint, void> load_request;
   internal static delegate* unmanaged[Cdecl]<nint, byte*, byte*, void> soup_message_headers_append;
+  internal static delegate* unmanaged[Cdecl]<nint, byte*, int> user_content_manager_register_script_message_handler;
+  internal static delegate* unmanaged[Cdecl]<nint, nint> jsc_value_to_string;
+  internal static delegate* unmanaged[Cdecl]<uint> get_major_version;
+  internal static delegate* unmanaged[Cdecl]<uint> get_minor_version;
+  internal static delegate* unmanaged[Cdecl]<uint> get_micro_version;
 
   /// <summary>Whether a navigation can carry headers of the caller's: a request object, its headers and libsoup's append.</summary>
   internal static bool CanLoadRequests
       => uri_request_new != null && uri_request_get_http_headers != null && load_request != null && soup_message_headers_append != null;
+
+  /// <summary>
+  /// Whether pages can post messages to the host: a script message handler on the user content manager, whose
+  /// <c>WebKitJavascriptResult</c> carries a <c>JSCValue</c> read as a string.
+  /// </summary>
+  internal static bool CanReceiveMessages
+      => get_user_content_manager != null && user_content_manager_register_script_message_handler != null
+      && javascript_result_get_js_value != null && jsc_value_to_string != null;
+
+  /// <summary>WebKitGTK's version, <c>major.minor.micro</c>, or <see langword="null"/> where it cannot tell.</summary>
+  internal static string? Version
+      => IsAvailable && get_major_version != null && get_minor_version != null && get_micro_version != null
+        ? $"{get_major_version()}.{get_minor_version()}.{get_micro_version()}"
+        : null;
 
   /// <summary>Whether document scripts can be installed: the user content manager and user scripts.</summary>
   internal static bool CanSetDocumentScripts
@@ -191,6 +210,11 @@ internal static unsafe class GtkWebKit {
     uri_request_get_http_headers = (delegate* unmanaged[Cdecl]<nint, nint>)Export("webkit_uri_request_get_http_headers");
     load_request = (delegate* unmanaged[Cdecl]<nint, nint, void>)Export("webkit_web_view_load_request");
 
+    user_content_manager_register_script_message_handler = (delegate* unmanaged[Cdecl]<nint, byte*, int>)Export("webkit_user_content_manager_register_script_message_handler");
+    get_major_version = (delegate* unmanaged[Cdecl]<uint>)Export("webkit_get_major_version");
+    get_minor_version = (delegate* unmanaged[Cdecl]<uint>)Export("webkit_get_minor_version");
+    get_micro_version = (delegate* unmanaged[Cdecl]<uint>)Export("webkit_get_micro_version");
+
     // libsoup is WebKit's own dependency too (libsoup 3 behind 4.1, libsoup 2.4 behind 4.0), searched the same way.
     var append = Export("soup_message_headers_append");
     if (append == 0
@@ -201,11 +225,17 @@ internal static unsafe class GtkWebKit {
     // JavaScriptCore is the engine's own dependency; dlsym on WebKit's handle searches it too, but ask it by
     // name when that does not answer.
     var toJson = Export("jsc_value_to_json");
-    if (toJson == 0
-        && (NativeLibrary.TryLoad("libjavascriptcoregtk-4.1.so.0", out var jsc) || NativeLibrary.TryLoad("libjavascriptcoregtk-4.0.so.18", out jsc)))
-      NativeLibrary.TryGetExport(jsc, "jsc_value_to_json", out toJson);
+    var toString = Export("jsc_value_to_string");
+    if ((toJson == 0 || toString == 0)
+        && (NativeLibrary.TryLoad("libjavascriptcoregtk-4.1.so.0", out var jsc) || NativeLibrary.TryLoad("libjavascriptcoregtk-4.0.so.18", out jsc))) {
+      if (toJson == 0)
+        NativeLibrary.TryGetExport(jsc, "jsc_value_to_json", out toJson);
+      if (toString == 0)
+        NativeLibrary.TryGetExport(jsc, "jsc_value_to_string", out toString);
+    }
 
     jsc_value_to_json = (delegate* unmanaged[Cdecl]<nint, uint, nint>)toJson;
+    jsc_value_to_string = (delegate* unmanaged[Cdecl]<nint, nint>)toString;
     return true;
   }
 

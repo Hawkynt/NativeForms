@@ -22,6 +22,7 @@ internal static unsafe partial class NativeMethods {
   internal static readonly Guid IID_ICoreWebView2DocumentTitleChangedEventHandler = new("f5f2b923-953e-4042-9f95-f3a118e1afd4");
   internal static readonly Guid IID_ICoreWebView2ExecuteScriptCompletedHandler = new("49511172-cc67-4bca-9923-137112f4c4cc");
   internal static readonly Guid IID_ICoreWebView2ExecuteScriptWithResultCompletedHandler = new("1bb5317b-8238-4c67-a7ff-baf6558f289d");
+  internal static readonly Guid IID_ICoreWebView2WebMessageReceivedEventHandler = new("57213f19-00e6-49fa-8e07-898ea01ecbd2");
   internal static readonly Guid IID_ICoreWebView2NewWindowRequestedEventHandler = new("d4c185fe-c81c-4989-97af-2d3fa7ab5651");
   internal static readonly Guid IID_ICoreWebView2AddScriptToExecuteOnDocumentCreatedCompletedHandler = new("b99369f3-9b11-47b5-bc6f-8e7895fcea17");
   internal static readonly Guid IID_ICoreWebView2DownloadStartingEventHandler = new("efedc989-c396-41ca-83f7-07f845a55724");
@@ -59,6 +60,8 @@ internal static unsafe partial class NativeMethods {
   internal const int WV2_GoBack = 40;
   internal const int WV2_GoForward = 41;
   internal const int WV2_Stop = 43;
+  internal const int WV2_add_WebMessageReceived = 34;
+  internal const int WV2_remove_WebMessageReceived = 35;
   internal const int WV2_add_NewWindowRequested = 44;
   internal const int WV2_remove_NewWindowRequested = 45;
   internal const int WV2_add_DocumentTitleChanged = 46;
@@ -95,6 +98,10 @@ internal static unsafe partial class NativeMethods {
 
   // --- ICoreWebView2NewWindowRequestedEventArgs ---
   internal const int WV2_NewWindow_get_Uri = 3;
+
+  // ICoreWebView2WebMessageReceivedEventArgs: IUnknown 0-2, get_Source, get_WebMessageAsJson, TryGetWebMessageAsString.
+  internal const int WV2_Message_get_WebMessageAsJson = 4;
+  internal const int WV2_Message_TryGetWebMessageAsString = 5;
   internal const int WV2_NewWindow_put_Handled = 6;
 
   // --- ICoreWebView2DownloadStartingEventArgs / ICoreWebView2DownloadOperation ---
@@ -113,6 +120,9 @@ internal static unsafe partial class NativeMethods {
 
   /// <summary><c>COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC</c>.</summary>
   internal const int COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC = 0;
+
+  /// <summary>The Evergreen runtime's release channel, under which EdgeUpdate records the installed version (<c>pv</c>).</summary>
+  internal const string WebView2ClientsKey = @"SOFTWARE\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
 
   /// <summary>The Evergreen runtime's release channel, under which EdgeUpdate records where it is installed.</summary>
   internal const string WebView2ClientStateKey = @"SOFTWARE\Microsoft\EdgeUpdate\ClientState\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
@@ -205,6 +215,20 @@ internal static unsafe partial class NativeMethods {
 
     try {
       return new string(text);
+    } finally {
+      CoTaskMemFree((nint)text);
+    }
+  }
+
+  /// <summary>Reads an <c>LPWSTR*</c> out-parameter that may fail, as <c>TryGet…</c> methods do; <see langword="null"/> when it did.</summary>
+  internal static string? ComTryGetString(nint self, int slot) {
+    char* text = null;
+    var hr = ((delegate* unmanaged<nint, char**, int>)Slot(self, slot))(self, &text);
+    if (text == null)
+      return null;
+
+    try {
+      return hr >= 0 ? new string(text) : null;
     } finally {
       CoTaskMemFree((nint)text);
     }

@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Text.Json;
 using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.ComponentModel;
@@ -40,6 +41,26 @@ public class WebView : OwnerDrawnControl {
   private static readonly object _newWindowEvent = new();
   private static readonly object _progressChangedEvent = new();
   private static readonly object _downloadStartingEvent = new();
+  private static readonly object _webMessageReceivedEvent = new();
+  private static readonly object _statusTextChangedEvent = new();
+
+  /// <summary>The prefix of the messages the view's own page scripts send; a page's other messages go to <see cref="WebMessageReceived"/>.</summary>
+  private const string _OwnMessage = "\u0001nf:";
+
+  /// <summary>What the view's script bridge carries; each part adds its script to every document.</summary>
+  [Flags]
+  private enum Bridge : byte {
+    None = 0,
+
+    /// <summary><see cref="WebMessageReceived"/> has a handler: <c>window.nativeForms.postMessage</c>.</summary>
+    Messages = 1,
+
+    /// <summary><see cref="StatusText"/> is followed: the link under the pointer and <c>window.status</c>.</summary>
+    Status = 2,
+
+    /// <summary><see cref="ObjectForScripting"/> is set: <c>window.external</c>.</summary>
+    External = 4,
+  }
   private static readonly object _canGoBackChangedEvent = new();
   private static readonly object _canGoForwardChangedEvent = new();
 
@@ -71,6 +92,10 @@ public class WebView : OwnerDrawnControl {
   private bool _canGoBack;
   private bool _canGoForward;
   private Restrictions _restrictions;
+  private Bridge _bridge;
+  private bool _messagesOpen;
+  private string _status = string.Empty;
+  private object? _objectForScripting;
   private double _zoom = 1.0;
   private List<ScriptRequest>? _scripts;
   private (byte[]? PostData, string? Headers)? _request;
@@ -195,6 +220,61 @@ public class WebView : OwnerDrawnControl {
   /// loaded, failed or was stopped. Always <see langword="false"/> without an engine.
   /// </summary>
   public bool IsBusy => _busy && _web is not null;
+
+  /// <summary>
+  /// The version of the browser engine a view hosts — WebView2's browser version on Windows, WebKitGTK's on GTK,
+  /// WebKit.framework's on macOS — or <see langword="null"/> without an engine or when it cannot tell.
+  /// </summary>
+  public static string? EngineVersion => (Application.Current ?? BackendRegistry.TryResolve())?.WebViewVersion;
+
+  /// <summary>
+  /// What the page shows as its status: the address of the link under the pointer, or the text a script put in
+  /// <c>window.status</c>; empty when there is none. Reading it (or subscribing to <see cref="StatusTextChanged"/>)
+  /// starts following it, so the first read may come before the page reported anything.
+  /// </summary>
+  public string StatusText {
+    get {
+      this.Open(Bridge.Status);
+      return _status;
+    }
+  }
+
+  /// <summary>Raised when <see cref="StatusText"/> changed.</summary>
+  public event EventHandler? StatusTextChanged {
+    add {
+      this.AddHandler(_statusTextChangedEvent, value);
+      this.Open(Bridge.Status);
+    }
+    remove => this.RemoveHandler(_statusTextChangedEvent, value);
+  }
+
+  /// <summary>
+  /// Raised with every message a page sends with <c>window.nativeForms.postMessage(text)</c>. Pages get that function
+  /// once a handler is attached; any page the view shows can call it, so treat a message as input from the page.
+  /// </summary>
+  public event EventHandler<WebViewMessageReceivedEventArgs>? WebMessageReceived {
+    add {
+      this.AddHandler(_webMessageReceivedEvent, value);
+      this.Open(Bridge.Messages);
+    }
+    remove => this.RemoveHandler(_webMessageReceivedEvent, value);
+  }
+
+  /// <summary>
+  /// The object a page reaches as <c>window.external</c>, or <see langword="null"/> for none. A call
+  /// <c>window.external.Name(arguments)</c> runs the object's <see cref="IScriptObject.InvokeScriptMember"/> on the UI
+  /// thread and returns a promise of the result; it is rejected with the error's message when the object is no
+  /// <see cref="IScriptObject"/> or the method throws. Mark the class <see cref="ScriptObjectAttribute"/> to have its
+  /// public methods callable. Every page the view shows can call it.
+  /// </summary>
+  public object? ObjectForScripting {
+    get => _objectForScripting;
+    set {
+      _objectForScripting = value;
+      if (value is not null)
+        this.Open(Bridge.External);
+    }
+  }
 
   /// <summary>Raised when <see cref="CanGoBack"/> changed, after the navigation that changed it.</summary>
   public event EventHandler? CanGoBackChanged {
@@ -529,6 +609,13 @@ public class WebView : OwnerDrawnControl {
   protected virtual void OnDownloadStarting(WebViewDownloadStartingEventArgs e)
       => (this.GetHandler(_downloadStartingEvent) as EventHandler<WebViewDownloadStartingEventArgs>)?.Invoke(this, e);
 
+  /// <summary>Raises <see cref="StatusTextChanged"/>.</summary>
+  protected virtual void OnStatusTextChanged(EventArgs e) => (this.GetHandler(_statusTextChangedEvent) as EventHandler)?.Invoke(this, e);
+
+  /// <summary>Raises <see cref="WebMessageReceived"/>.</summary>
+  protected virtual void OnWebMessageReceived(WebViewMessageReceivedEventArgs e)
+      => (this.GetHandler(_webMessageReceivedEvent) as EventHandler<WebViewMessageReceivedEventArgs>)?.Invoke(this, e);
+
   /// <summary>Raises <see cref="CanGoBackChanged"/>.</summary>
   protected virtual void OnCanGoBackChanged(EventArgs e) => (this.GetHandler(_canGoBackChangedEvent) as EventHandler)?.Invoke(this, e);
 
@@ -556,17 +643,78 @@ public class WebView : OwnerDrawnControl {
 
     _restrictions = restrictions;
     if ((restriction & Restrictions.Document) != 0 && _web is { } web)
-      this.ApplyDocumentScript(web, _documentLoaded);
+      this.ApplyDocumentScript(web, _documentLoaded, restrictionsChanged: true);
   }
 
-  /// <summary>Hands the engine the script that enforces the document restrictions, and runs it in the current document.</summary>
-  private void ApplyDocumentScript(IWebViewPeer web, bool inCurrentDocument) {
-    var restrictions = _restrictions & Restrictions.Document;
-    var script = DocumentScript(restrictions);
-    web.SetDocumentScript(restrictions == Restrictions.None ? null : script);
-    if (inCurrentDocument)
-      web.ExecuteScript(script, static (_, _) => { });
+  /// <summary>Adds a part to the script bridge, once, and brings an attached engine's documents in line.</summary>
+  private void Open(Bridge part) {
+    if ((_bridge & part) != 0)
+      return;
+
+    _bridge |= part;
+    if (_web is not { } web)
+      return;
+
+    this.OpenMessages(web);
+    this.ApplyDocumentScript(web, _documentLoaded);
   }
+
+  /// <summary>Opens the engine's message channel, the first time the bridge needs it.</summary>
+  private void OpenMessages(IWebViewPeer web) {
+    if (_messagesOpen || _bridge == Bridge.None)
+      return;
+
+    _messagesOpen = true;
+    web.EnableMessages();
+  }
+
+  /// <summary>
+  /// Hands the engine the script every document starts with — the document restrictions and the script bridge's
+  /// parts — and runs it in the current document. Each part is safe to run twice; when the restrictions changed,
+  /// the current document gets their script even with none left, which lifts the last one.
+  /// </summary>
+  private void ApplyDocumentScript(IWebViewPeer web, bool inCurrentDocument, bool restrictionsChanged = false) {
+    var restrictions = _restrictions & Restrictions.Document;
+    var script = restrictions == Restrictions.None ? string.Empty : DocumentScript(restrictions);
+    var current = restrictions == Restrictions.None && restrictionsChanged ? DocumentScript(restrictions) : script;
+    var bridge = string.Empty;
+    if (_bridge != Bridge.None)
+      bridge += BridgeScript;
+    if ((_bridge & Bridge.Status) != 0)
+      bridge += StatusScript;
+    if ((_bridge & Bridge.External) != 0)
+      bridge += ExternalScript;
+
+    script += bridge;
+    current += bridge;
+    web.SetDocumentScript(script.Length == 0 ? null : script);
+    if (inCurrentDocument && current.Length > 0)
+      web.ExecuteScript(current, static (_, _) => { });
+  }
+
+  /// <summary><c>window.nativeForms.postMessage(text)</c> over the engine's own channel: WebView2's or WebKit's.</summary>
+  private const string BridgeScript = "(function(w){if(w.nativeForms&&w.nativeForms.postMessage)return;"
+    + "w.nativeForms={postMessage:function(m){m=String(m);var c=w.chrome&&w.chrome.webview,k=w.webkit&&w.webkit.messageHandlers&&w.webkit.messageHandlers.nativeForms;"
+    + "if(c)c.postMessage(m);else if(k)k.postMessage(m);}};})(window);";
+
+  /// <summary>Reports the link under the pointer and what a script writes to <c>window.status</c>.</summary>
+  private const string StatusScript = "(function(w){var n=w.nativeForms;if(n._status)return;n._status=1;var d=w.document,l='';"
+    + "function s(t){t=t==null?'':String(t);if(t!==l){l=t;n.postMessage('" + _OwnMessage + "s:'+t);}}"
+    + "function link(t){for(;t&&t!==d;t=t.parentNode)if((t.tagName==='A'||t.tagName==='AREA')&&t.href)return String(t.href);return '';}"
+    + "d.addEventListener('mouseover',function(e){s(link(e.target));},true);"
+    + "d.addEventListener('mouseout',function(e){if(!link(e.relatedTarget))s('');},true);"
+    + "try{Object.defineProperty(w,'status',{configurable:true,get:function(){return l;},set:function(v){s(v);}});}catch(x){}})(window);";
+
+  /// <summary>
+  /// <c>window.external</c>: any member is a function that sends the call to the host and returns a promise its
+  /// answer settles.
+  /// </summary>
+  private const string ExternalScript = "(function(w){var n=w.nativeForms;if(n._settle)return;var p={},i=0;"
+    + "n._settle=function(id,ok,v){var c=p[id];if(!c)return;delete p[id];if(ok)c[0](v);else c[1](new Error(v));};"
+    + "var x=new Proxy({},{get:function(t,k){if(typeof k!=='string'||k==='then'||k==='toJSON')return undefined;"
+    + "return function(){var a=Array.prototype.slice.call(arguments),id=++i;return new Promise(function(r,j){p[id]=[r,j];"
+    + "n.postMessage('" + _OwnMessage + "x:'+JSON.stringify([id,k,a]));});};}});"
+    + "try{Object.defineProperty(w,'external',{configurable:true,get:function(){return x;}});}catch(e){try{w.external=x;}catch(f){}}})(window);";
 
   /// <summary>
   /// The script behind the document restrictions. Run once, it installs listeners that read the current set from
@@ -646,6 +794,7 @@ public class WebView : OwnerDrawnControl {
       web.NewWindowRequested += this.OnPeerNewWindowRequested;
       web.ProgressChanged += this.OnPeerProgressChanged;
       web.DownloadStarting += this.OnPeerDownloadStarting;
+      web.MessageReceived += this.OnPeerMessageReceived;
       return web;
     }
 
@@ -659,7 +808,8 @@ public class WebView : OwnerDrawnControl {
       if (_zoom != 1.0)
         web.SetZoomFactor(_zoom);
 
-      if ((_restrictions & Restrictions.Document) != 0)
+      this.OpenMessages(web);
+      if ((_restrictions & Restrictions.Document) != 0 || _bridge != Bridge.None)
         this.ApplyDocumentScript(web, inCurrentDocument: false);
 
       // The buffered request, html first because it is always the later of the two (Navigate clears it).
@@ -701,12 +851,13 @@ public class WebView : OwnerDrawnControl {
       web.NewWindowRequested -= this.OnPeerNewWindowRequested;
       web.ProgressChanged -= this.OnPeerProgressChanged;
       web.DownloadStarting -= this.OnPeerDownloadStarting;
+      web.MessageReceived -= this.OnPeerMessageReceived;
       _web = null;
     }
 
     // The engine's answers die with it; a script still queued runs on the next engine.
     _documentLoaded = false;
-    _hostNavigation = _busy = false;
+    _hostNavigation = _busy = _messagesOpen = false;
     (_canGoBack, _canGoForward) = (false, false);
     this.CancelScripts(sentOnly: true);
 
@@ -721,10 +872,64 @@ public class WebView : OwnerDrawnControl {
     }
 
     this.OnNavigating(e);
-    if (e.Cancel)
+    if (e.Cancel) {
       _hostNavigation = false;
-    else
-      _busy = true;
+      return;
+    }
+
+    _busy = true;
+    this.SetStatus(string.Empty);
+  }
+
+  /// <summary>A message from the page: the view's own (status, <c>window.external</c>) or one for <see cref="WebMessageReceived"/>.</summary>
+  private void OnPeerMessageReceived(object? sender, WebViewMessageReceivedEventArgs e) {
+    var message = e.Message;
+    if (!message.StartsWith(_OwnMessage, StringComparison.Ordinal)) {
+      this.OnWebMessageReceived(e);
+      return;
+    }
+
+    var kind = message.AsSpan(_OwnMessage.Length);
+    if (kind.StartsWith("s:"))
+      this.SetStatus(kind[2..].ToString());
+    else if (kind.StartsWith("x:"))
+      this.CallExternal(kind[2..].ToString());
+  }
+
+  private void SetStatus(string status) {
+    if (string.Equals(status, _status, StringComparison.Ordinal))
+      return;
+
+    _status = status;
+    this.OnStatusTextChanged(EventArgs.Empty);
+  }
+
+  /// <summary>Runs a page's <c>window.external</c> call — <c>[id, name, [arguments]]</c> — and settles its promise with the answer.</summary>
+  private void CallExternal(string call) {
+    long id;
+    string name;
+    string[] arguments;
+    try {
+      using var document = JsonDocument.Parse(call);
+      var root = document.RootElement;
+      id = root[0].GetInt64();
+      name = root[1].GetString() ?? string.Empty;
+      arguments = [.. root[2].EnumerateArray().Select(static a => a.GetRawText())];
+    } catch (Exception exception) when (exception is JsonException or InvalidOperationException or IndexOutOfRangeException or FormatException) {
+      return; // not a call the bridge sent
+    }
+
+    string answer;
+    try {
+      answer = _objectForScripting is IScriptObject target
+        ? "true," + target.InvokeScriptMember(name, arguments)
+        : "false," + ScriptValue.FromString(_objectForScripting is null ? "The host offers no object for scripting." : "The host's object for scripting has no members a page can call.");
+    } catch (Exception exception) {
+      // The page's call fails as it did under Internet Explorer: the caller sees the error.
+      answer = "false," + ScriptValue.FromString(exception.Message);
+    }
+
+    _web?.ExecuteScript("window.nativeForms&&window.nativeForms._settle&&window.nativeForms._settle(" + id.ToString(System.Globalization.CultureInfo.InvariantCulture) + "," + answer + ");", static (_, _) => { });
   }
 
   private void OnPeerNavigated(object? sender, WebViewNavigatedEventArgs e) {

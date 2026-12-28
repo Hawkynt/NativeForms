@@ -99,6 +99,15 @@ public sealed class WebViewDownloadStartingEventArgs(string url, string suggeste
   public string SuggestedFileName { get; } = suggestedFileName;
 }
 
+/// <summary>
+/// Carries a message a page sent with <c>window.nativeForms.postMessage(text)</c>; see
+/// <see cref="WebView.WebMessageReceived"/>.
+/// </summary>
+public sealed class WebViewMessageReceivedEventArgs(string message) : EventArgs {
+  /// <summary>The text the page sent: what it passed, converted to a string.</summary>
+  public string Message { get; } = message;
+}
+
 /// <summary>The pieces of a request <see cref="WebView.Navigate(string, byte[], string)"/> hands the engines.</summary>
 internal static class WebViewRequest {
   /// <summary>

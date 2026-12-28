@@ -80,6 +80,22 @@ internal sealed class WinFormsWebBrowserTests {
   [Test]
   public void EncryptionLevel_is_unknown_without_a_document() => Assert.That(new WebView().EncryptionLevel, Is.EqualTo(WebBrowserEncryptionLevel.Unknown));
 
+  [TestCase(null, "0.0")]
+  [TestCase("", "0.0")]
+  [TestCase("120.0.2210.91", "120.0.2210.91")]
+  [TestCase("2.44.1", "2.44.1")]
+  [TestCase("19618", "19618.0")]
+  [TestCase("17.4.1.2.9", "17.4.1.2")]
+  [TestCase("121.0.2277.4 beta", "121.0.2277")]
+  public void Version_is_the_engines_leading_numbers(string? engine, string expected) {
+    var backend = new HeadlessBackend { OfferWebView = true, EngineVersion = engine };
+    Version? version = null;
+    backend.RunAction = () => version = new WebView().Version;
+    Application.Run(new Form(), backend);
+
+    Assert.That(version, Is.EqualTo(Version.Parse(expected)));
+  }
+
   [Test]
   public void IsOffline_is_false_as_the_engines_have_no_offline_mode() => Assert.That(new WebView().IsOffline, Is.False);
 

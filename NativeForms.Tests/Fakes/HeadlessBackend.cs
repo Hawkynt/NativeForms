@@ -344,6 +344,11 @@ internal sealed class HeadlessBackend : IPlatformBackend {
 
   public bool IsWebViewAvailable => this.OfferWebView;
 
+  /// <summary>What <see cref="WebViewVersion"/> answers.</summary>
+  public string? EngineVersion { get; set; }
+
+  public string? WebViewVersion => this.EngineVersion;
+
   public IWebViewPeer? CreateWebView()
       => !this.OfferWebView ? null : this.LastWebView = this.Track(new HeadlessWebViewPeer());
 
@@ -2752,6 +2757,15 @@ internal sealed class HeadlessWebViewPeer : HeadlessPeer, IWebViewPeer {
   public event EventHandler<WebViewNewWindowEventArgs>? NewWindowRequested;
   public event EventHandler<WebViewProgressChangedEventArgs>? ProgressChanged;
   public event EventHandler<WebViewDownloadStartingEventArgs>? DownloadStarting;
+  public event EventHandler<WebViewMessageReceivedEventArgs>? MessageReceived;
+
+  /// <summary>How many times the core opened the message channel.</summary>
+  public int EnableMessagesCalls { get; private set; }
+
+  public void EnableMessages() => ++this.EnableMessagesCalls;
+
+  /// <summary>Plays the page posting <paramref name="message"/> to the host.</summary>
+  public void SimulateMessage(string message) => this.MessageReceived?.Invoke(this, new(message));
 
   /// <summary>Every document script the core set, in order; <see langword="null"/> where it removed it.</summary>
   public List<string?> DocumentScripts { get; } = [];

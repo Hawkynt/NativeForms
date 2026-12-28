@@ -121,6 +121,13 @@ public interface IPlatformBackend {
   /// </summary>
   IWebViewPeer? CreateWebView() => null;
 
+  /// <summary>
+  /// The version of the browser engine a <see cref="WebView"/> would host (WebView2's browser version, WebKitGTK's,
+  /// WebKit.framework's), or <see langword="null"/> when there is none or it cannot tell. Defaults to
+  /// <see langword="null"/>.
+  /// </summary>
+  string? WebViewVersion => null;
+
   /// <summary>Creates a hidden light-dismiss popup surface peer (drop-downs, menus, tooltips).</summary>
   /// <param name="owner">
   /// The top-level window the surface belongs to, or <see langword="null"/> when none is known.

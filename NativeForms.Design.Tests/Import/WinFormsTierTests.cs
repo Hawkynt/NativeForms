@@ -495,6 +495,55 @@ internal sealed class WinFormsTierTests : ImportFixture {
     });
   }
 
+  [Test]
+  public void Given_a_WebBrowser_with_an_object_for_scripting_Then_ComVisible_classes_become_script_objects() {
+    var result = WinFormsConverter.Convert(new Dictionary<string, string> {
+      ["Shop.cs"] = """
+        using System;
+        using System.Runtime.InteropServices;
+        using System.Windows.Forms;
+        namespace Store;
+        [ComVisible(true)]
+        public class Shop : Form {
+          private readonly WebBrowser web = new WebBrowser();
+          public string Status = "";
+          public Version Engine;
+          public Shop() {
+            Controls.Add(web);
+            web.ObjectForScripting = new Host.Bridge();
+            web.StatusTextChanged += (s, e) => Status = web.StatusText;
+            Engine = web.Version;
+          }
+          public string Hello(string name) => "Hello " + name;
+        }
+        """,
+      ["Bridge.cs"] = """
+        using System.Runtime.InteropServices;
+        namespace Store;
+        internal static class Host {
+          [ComVisible(true)]
+          public class Bridge { public int Twice(int value) => 2 * value; }
+          [ComVisible(false)]
+          public class Hidden { }
+        }
+        """,
+    }, referenceDirectory: WinFormsReference.Instance.Folder);
+    var shop = result.Files["Shop.cs"];
+    var bridge = result.Files["Bridge.cs"];
+
+    Assert.Multiple(() => {
+      Assert.That(result.Report.Items.Where(i => i.Outcome == MigrationOutcome.NeedsAttention), Is.Empty, string.Join("\n", result.Files.Values));
+      Assert.That(shop, Does.Contain("[global::Hawkynt.NativeForms.ScriptObject]").And.Contain("public partial class Shop"));
+      Assert.That(bridge, Does.Contain("internal static partial class Host"), "the generated part reopens the containing class");
+      Assert.That(bridge, Does.Contain("[global::Hawkynt.NativeForms.ScriptObject]").And.Contain("public partial class Bridge"));
+      Assert.That(bridge, Does.Contain("public class Hidden"));
+      Assert.That(shop, Does.Contain("web.ObjectForScripting = new Host.Bridge();").And.Contain("web.StatusTextChanged +="));
+    });
+
+    var form = Run(result.Files);
+    Assert.That(form.GetType().GetField("Engine")!.GetValue(form), Is.InstanceOf<Version>());
+  }
+
   /// <summary>Compiles the converted files against the toolkit and the compatibility package, and creates the form.</summary>
   internal static Form Run(IReadOnlyDictionary<string, string> files) {
     WinFormsConversionTests.Compile(files);
