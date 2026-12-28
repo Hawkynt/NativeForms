@@ -3103,6 +3103,11 @@ keeps every line; it lives in a package of its own, so nobody else pays for it, 
       theme change crashed the test host), fixtures left their windows open for the next one (SendKeys
       typed into a stale form), and the tooltip fixture assumed a window manager activates its window
       (Xvfb has none, so it sends a synthetic focus-change first).
+- [x] `SendKeys` types only into a form of the running loop's backend (#1076). It took the last open form with a
+      focused control, whoever had opened it. In a test run that is a headless form, about 1900 of which stay open,
+      whenever the GTK entry had not got the focus yet; GTK then read its made-up handle as a `GtkWidget` and the
+      test host ended without naming a test. `RuntimeApiTests` (headless) and `GtkRuntimeApiTests` (real GTK, the
+      foreign form focused and opened last). `dotnet test --blame-crash` keeps the dump of a host that ends early.
 - [x] `GtkPopupPeer.IsOutside` maps the press through `XRoot`/`YRoot` and the popup's own origin,
       so a grab-redirected click no longer reads as "inside" (was latent until drop-downs began
       staying open, which made it reachable).
