@@ -1,4 +1,8 @@
+#if NATIVEFORMS_DIAGRAMS
+namespace Hawkynt.NativeForms.Diagrams;
+#else
 namespace Hawkynt.NativeForms.Charting;
+#endif
 
 /// <summary>
 /// Packs circles side by side without overlap around the origin. Converted from d3-hierarchy's
