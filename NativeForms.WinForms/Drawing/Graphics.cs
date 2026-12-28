@@ -1193,10 +1193,18 @@ public sealed partial class Graphics : IDisposable {
 
   // ---- images -------------------------------------------------------------------------------------
 
+  /// <summary>
+  /// What the surface can paint of an image: the frame an <see cref="AnimatedImage"/> shows now, as the running
+  /// backend's bitmap (kept by the image). Every picture a converted project reads from its resources is one.
+  /// </summary>
+  private static IImage Frame(IImage image)
+    => image is AnimatedImage animated && FontCompat.Backend() is { } backend ? animated.FrameImage(backend, animated.FrameIndex) : image;
+
   /// <summary>Draws the image scaled into the rectangle.</summary>
   /// <remarks>Under a rotation or shear the surface draws it through the world transform.</remarks>
   public void DrawImage(IImage image, RectangleF rect) {
     ArgumentNullException.ThrowIfNull(image);
+    image = Frame(image);
     var scaling = this.InterpolationMode == InterpolationMode.NearestNeighbor ? ImageScaling.Crisp : ImageScaling.Smooth;
     if (_transform.IsAxisAligned) {
       _surface.DrawImage(image, this.DeviceRect(rect), scaling);

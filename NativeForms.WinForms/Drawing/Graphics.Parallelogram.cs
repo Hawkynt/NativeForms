@@ -30,7 +30,7 @@ public sealed partial class Graphics {
       (right.X - origin.X) / image.Width, (right.Y - origin.Y) / image.Width,
       (down.X - origin.X) / image.Height, (down.Y - origin.Y) / image.Height,
       origin.X, origin.Y);
-    _surface.DrawImage(image, new Rectangle(0, 0, image.Width, image.Height),
+    _surface.DrawImage(Frame(image), new Rectangle(0, 0, image.Width, image.Height),
       this.InterpolationMode == InterpolationMode.NearestNeighbor ? ImageScaling.Crisp : ImageScaling.Smooth, place * _transform.ToMatrix());
   }
 

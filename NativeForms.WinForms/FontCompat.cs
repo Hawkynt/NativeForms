@@ -97,7 +97,7 @@ public static class FontCompat {
   }
 
   // Resolve answers without allocating; only a process without a backend pays for the exception.
-  private static IPlatformBackend? Backend() {
+  internal static IPlatformBackend? Backend() {
     try {
       return BackendRegistry.Resolve();
     } catch (PlatformNotSupportedException) {

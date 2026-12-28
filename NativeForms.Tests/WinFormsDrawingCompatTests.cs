@@ -1,4 +1,5 @@
 using System.Drawing;
+using Hawkynt.NativeForms.Backends;
 using Hawkynt.NativeForms.Drawing;
 using Hawkynt.NativeForms.Tests.Fakes;
 using G = Hawkynt.NativeForms.WinForms.Drawing;
@@ -351,5 +352,23 @@ internal sealed class WinFormsDrawingCompatTests {
     var draws = surface.Operations.Where(static o => o.StartsWith("text", StringComparison.Ordinal)).ToArray();
     Assert.That(draws[0], Does.Contain("TopRight @10,0"));
     Assert.That(draws[1], Does.Contain("TopRight @36,0"), "the text ends at the point");
+  }
+
+  [Test]
+  public void A_picture_from_the_resources_is_drawn_as_its_current_frame() {
+    var (recorder, g) = Surface();
+    var backend = new HeadlessBackend();
+    BackendRegistry.Clear();
+    BackendRegistry.Register(backend);
+    try {
+      using var picture = new AnimatedImage(new DecodedImage(2, 1, [new ImageFrame([-1, -1], 0)], 0));
+
+      g.DrawImage(picture, new Rectangle(1, 2, 4, 2));
+      g.DrawImage(picture, new[] { new Point(0, 0), new Point(0, 2), new Point(-1, 0) });
+
+      Assert.That(recorder.DrawnImages, Has.Count.EqualTo(2).And.None.InstanceOf<AnimatedImage>());
+    } finally {
+      BackendRegistry.Clear();
+    }
   }
 }
