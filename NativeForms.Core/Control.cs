@@ -1029,12 +1029,17 @@ public abstract partial class Control : IWin32Window {
   /// <summary>
   /// The pointer shape shown over the control — ambient like <see cref="Font"/>: unset controls
   /// inherit from the parent chain, then <see cref="Cursors.Arrow"/>.
-  /// <see cref="ResetCursor"/> returns to the ambient value.
+  /// <see cref="ResetCursor"/>, or <see langword="null"/> as in Windows Forms, returns to the ambient value.
   /// </summary>
+  [System.Diagnostics.CodeAnalysis.AllowNull]
   public Cursor Cursor {
     get => this.GetAmbientCursor() ?? Cursors.Arrow;
     set {
-      ArgumentNullException.ThrowIfNull(value);
+      if (value is null) {
+        this.ResetCursor();
+        return;
+      }
+
       if (ReferenceEquals(_appearance?.Cursor, value))
         return;
 

@@ -60,6 +60,17 @@ internal sealed class CursorTests {
   }
 
   [Test]
+  public void A_null_cursor_returns_to_the_ambient_value_as_in_Windows_Forms() {
+    var form = new Form { Cursor = Cursors.Wait };
+    var label = new Label { Cursor = Cursors.Cross };
+    form.Controls.Add(label);
+
+    label.Cursor = null;
+
+    Assert.That(label.Cursor, Is.SameAs(Cursors.Wait));
+  }
+
+  [Test]
   public void Realization_flushes_the_cursor_to_the_peer() {
     var label = new Label { Cursor = Cursors.IBeam };
     var plain = new Label();
