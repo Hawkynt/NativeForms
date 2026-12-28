@@ -600,6 +600,81 @@ internal sealed class VbQueryTests {
   }
 
   [Test]
+  public void Lambdas_a_query_or_another_lambda_returns_get_their_delegate_type() {
+    var (cs, _) = VbTestConverter.Convert("""
+      Module M
+        Function Run() As String
+          Dim s = "", xs = {1, 2, 3}, total = 0
+          For Each f In From x In xs Select Function(y As Integer) x * y
+            s &= f(10) & ","
+          Next
+          Dim gs = (From x In xs Where x > 1 Select Function() x & "!").ToList()
+          s &= gs(0)() & gs(1)() & ";"
+          For Each h In From x In xs Take 2 Select F2 = Function(y As Integer) x + y, x
+            s &= h.F2(5) & "/" & h.x & ","
+          Next
+          For Each u In From x In xs Take 2 Select Function(y) y & x
+            s &= u("a") & ","
+          Next
+          Dim ks = xs.Select(Function(x) Function(y As Integer) x - y).ToList()
+          s &= ks(1)(5) & ";"
+          For Each g In From x In xs Let f = Function(y As Integer) As Long
+                                               If y > x Then Return y
+                                               Return x
+                                             End Function Select f(2)
+            s &= g & ","
+          Next
+          For Each a In (From x In xs Select Sub(y As Integer) total += x * y).ToList()
+            a(2)
+          Next
+          Return s & total
+        End Function
+      End Module
+      """);
+    Assert.Multiple(() => {
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("10,20,30,2!3!;6/1,7/2,a1,a2,-3;2,2,3,12"), cs);
+      Assert.That(cs, Does.Contain("select (Func<int, int>)((int y) => x * y)"));
+      Assert.That(cs, Does.Contain("(Func<int, long>)(long (int y) =>"), "the declared result type");
+    });
+  }
+
+  [Test]
+  public void Range_variables_and_values_passed_by_reference_are_passed_as_copies() {
+    var (cs, _) = VbTestConverter.Convert("""
+      Module M
+        Function Bump(ByRef n As Integer) As Integer
+          n += 1
+          Return n * 10
+        End Function
+        Function Wide(ByRef n As Long) As Long
+          n += 1
+          Return n
+        End Function
+        Function Last(Of T)(ByRef value As T, ByRef count As Double) As String
+          count += 1
+          Return value.ToString() & count
+        End Function
+        Function Run() As String
+          Dim s = "", xs = {1, 2, 3}, total = 12
+          s &= String.Join(",", From x In xs Select Bump(x)) & ";"
+          s &= String.Join(",", From x In xs Where Bump(x) > 20 Select x) & ";"
+          s &= String.Join(",", From x In xs Let y = x * 2 Select Bump(y) + y) & ";"
+          s &= String.Join(",", From x In xs Select Wide(x) + x) & ";"
+          s &= String.Join(",", From x In xs From y In xs Where x = y Order By Bump(y) Descending Select Bump(x) + Bump(y)) & ";"
+          s &= String.Join(",", From x In xs Select Last(x, x)) & ";"
+          s &= String.Join(",", From x In xs Group x By k = x Mod 2 Into Group Select Bump(k) + Group.Count()) & ";"
+          s &= Bump(7) & "," & Bump(xs(0)) & "," & xs(0) & "," & Bump(total + 1) & "," & total & "," & Bump(Nothing) & "," & Wide(CInt(7.5))
+          Return s
+        End Function
+      End Module
+      """);
+    Assert.Multiple(() => {
+      Assert.That(VbTestConverter.Run(cs, "M", "Run"), Is.EqualTo("20,30,40;2,3;32,54,76;3,5,7;80,60,40;12,23,34;22,11;80,20,2,140,12,10,9"), cs);
+      Assert.That(cs, Does.Contain("select Bump(ref new[] { x }[0])").And.Contain("Wide(ref new long[] { x }[0])"));
+    });
+  }
+
+  [Test]
   public void A_variable_of_the_conversion_avoids_every_name_the_file_uses() {
     var (cs, _) = Convert("Dim q = From i In Items(), t In i.Tags Skip 1 Where t <> \"\"\nDim row = 1\ns = q.Count() & row");
     Assert.That(cs, Does.Contain("from row1 in"));

@@ -1098,8 +1098,10 @@ internal sealed partial class VbConverter {
 
   // ---- Lambdas and interpolation ---------------------------------------------------------------------------
 
-  private CsExpr Lambda(VbLambda lambda) {
-    var async = lambda.Modifiers.Any(m => m.Equals("Async", StringComparison.OrdinalIgnoreCase)) ? "async " : "";
+  private CsExpr Lambda(VbLambda lambda, bool declareResult = false) {
+    var prefix = lambda.Modifiers.Any(m => m.Equals("Async", StringComparison.OrdinalIgnoreCase)) ? "async " : "";
+    if (declareResult && lambda.ReturnType is { } result && lambda.Parameters.All(p => p.Type is not null))
+      prefix += this.TypeName(result) + " ";
     var typed = lambda.Parameters.Any(p => p.Type is not null || p.Has("ByRef"));
     var parameters = typed ? "(" + this.ParameterList(lambda.Parameters) + ")"
       : lambda.Parameters.Count == 1 ? CSharpWriter.Name(lambda.Parameters[0].Name.Identifier)
@@ -1114,7 +1116,7 @@ internal sealed partial class VbConverter {
       this.Declare(parameter.Name.Identifier, parameter.Type is null ? null : this.ParameterType(parameter));
     try {
       if (lambda.Body is { } body)
-        return new(async + parameters + " => " + this.Expr(body).At(CsExpr.Lambda), CsExpr.Lambda);
+        return new(prefix + parameters + " => " + this.Expr(body).At(CsExpr.Lambda), CsExpr.Lambda);
       _method = new() {
         Name = "", IsFunction = lambda.IsFunction, IsShared = outerMethod?.IsShared ?? false,
         ReturnType = lambda.ReturnType is null ? null : this.TypeName(lambda.ReturnType),
@@ -1131,8 +1133,8 @@ internal sealed partial class VbConverter {
         }
         var text = single.ToString().TrimEnd();
         if (!text.Contains('\n') && text.EndsWith(';'))
-          return new(async + parameters + " => " + text[..^1], CsExpr.Lambda);
-        return new(async + parameters + " => { " + text + " }", CsExpr.Lambda);
+          return new(prefix + parameters + " => " + text[..^1], CsExpr.Lambda);
+        return new(prefix + parameters + " => { " + text + " }", CsExpr.Lambda);
       }
       var block = lambda.Block ?? (lambda.Statement is { } one ? [one] : []);
       var writer = new CSharpWriter { Indent = _w.Indent + 1, NewLine = _w.NewLine, Source = _source };
@@ -1145,7 +1147,7 @@ internal sealed partial class VbConverter {
         _w = outer;
       }
       var indent = new string(' ', _w.Indent * 4);
-      return new(async + parameters + " =>" + _w.NewLine + indent + "{" + _w.NewLine + writer + indent + "}", CsExpr.Lambda);
+      return new(prefix + parameters + " =>" + _w.NewLine + indent + "{" + _w.NewLine + writer + indent + "}", CsExpr.Lambda);
     } finally {
       this.PopScope();
       _method = outerMethod;

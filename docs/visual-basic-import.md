@@ -29,7 +29,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 5. **Repair** compiles the converted project against the .NET desktop reference assemblies and the
    project's references, and fixes what the errors point at, repeating until nothing changes: calls that are
    element accesses, methods called without parentheses, names in another case, partially qualified
-   namespaces (`IO.File` under `Imports System`), the sources and join keys of queries, and implicit
+   namespaces (`IO.File` under `Imports System`), the sources, join keys and lambdas of queries, enums beside numbers, and implicit
    conversions, which become Visual Basic's explicit ones. Integer and floating division, `\` and `Not` on
    operands of unknown type are settled here.
 6. **Project conversion** turns the `.vbproj` into a `.csproj` (Visual Basic properties, imports and
@@ -73,6 +73,7 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `AndAlso`, `OrElse` | `&&`, `\|\|` |
 | `s = ""`, `s <> Nothing` on strings | `string.IsNullOrEmpty(s)`, `!string.IsNullOrEmpty(s)` (Visual Basic treats `Nothing` as `""`) |
 | `<`, `>` on strings | `string.CompareOrdinal`; with `Option Compare Text` culture comparisons ignoring case |
+| An enum compared or computed with a number, a string or another enum: `level = 2`, `(flags And 2) = 2` | the enum's number, `(int)level == 2`, `((int)flags & 2) == 2` |
 | `Like` | `LikeOperator.LikeString` |
 | `Is`, `IsNot`, `TypeOf … Is` | `is null`, `is not null`, `is T` |
 | `CInt`, `CLng`, `CShort`, `CByte` on floating values | `(int)Math.Round(x)`: rounding to even, as Visual Basic does |
@@ -106,6 +107,8 @@ under `#if VISUALBASIC_ORIGINAL`, so nothing is lost and the rest of the file st
 | `Group x By k = x.Cat Into Group, Count(), Total = Sum(x.Price)`, `Group Join … Into` | `group x by x.Cat into Group`, `join … into Group`, with `let Count = Group.Count()` for each function that a later clause reads |
 | `Distinct`, `Skip`, `Take`, `Skip While`, `Take While` | the operator called on the query so far, `(from … select …).Distinct()`; clauses after it go on with a new `from` |
 | `Aggregate x In xs Into Sum(x.Price)`; as a clause inside a query | `xs.Sum(x => x.Price)`, several functions `new { Sum = …, Max = … }`; a `let` |
+| A lambda as the result of a query, a `Let` or another lambda: `From x In xs Select Function(y As Integer) x * y` | the lambda cast to its delegate type, `select (Func<int, int>)((int y) => x * y)`; a parameter without a type is `object` |
+| A range variable or another value without a place passed `ByRef`: `Select F(x)`, `F(7)` | a copy, as in Visual Basic: `F(ref new[] { x }[0])` |
 | `q(i)` on a query result or another `IEnumerable(Of T)` | `q.ElementAtOrDefault(i)` |
 | `CallByName(o, "Name", CallType.Get / Let / Set / Method, args…)` with a literal name | the member access itself: `o.Name`, `o.Name = value;`, `o.Name(args)`, converted as if written so (an indexed property becomes its accessor call or indexer) |
 | Comments, `'''` documentation comments, `#Region` | `//`, `///`, `#region` |
