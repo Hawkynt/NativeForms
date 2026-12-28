@@ -71,7 +71,7 @@ Unfilled slots render as `PromptChar`.
 | `Text` | `string` | `""` | The content in `TextMaskFormat`; assigning maps the value into the slots. |
 | `TextMaskFormat` | `MaskFormat` | `IncludeLiterals` | Whether `Text` includes the prompts, the literals, both or neither. |
 | `MaskedTextProvider` | `MaskedTextProvider?` | `null` | Read-only: a copy of the box's mask, culture, prompt and password characters, options and input as the .NET `System.ComponentModel.MaskedTextProvider`; changing the copy leaves the box alone. `null` without a mask. |
-| `ValidatingType` | `Type?` | `null` | The type the content is parsed as when the box loses focus. The common types (`DateTime`, `DateOnly`, `TimeOnly`, `TimeSpan`, `DateTimeOffset`, `Guid`, `decimal`, the integers and floating-point types, `char`, `string`) are known by name; any other `IParsable<T>` is set with `SetValidatingType<T>()`, and an unknown one throws. |
+| `ValidatingType` | `Type?` | `null` | The type the content is parsed as when the box is validated. The common types (`DateTime`, `DateOnly`, `TimeOnly`, `TimeSpan`, `DateTimeOffset`, `Guid`, `decimal`, the integers and floating-point types, `char`, `string`) are known by name; any other `IParsable<T>` is set with `SetValidatingType<T>()`, and an unknown one throws. |
 
 ### Events
 
@@ -81,7 +81,7 @@ Unfilled slots render as `PromptChar`.
 | `MaskInputRejected` | Raised when a candidate value fails to map into the mask and is reverted; `MaskInputRejectedEventArgs` carries the failing `Position` and a `MaskedTextResultHint` in `RejectionHint`. |
 | `MaskChanged` | `Mask` changed. |
 | `IsOverwriteModeChanged` | `IsOverwriteMode` flipped (the Insert key, or `InsertKeyMode`). |
-| `TypeValidationCompleted` | The content was parsed as `ValidatingType` on leaving the box; `TypeValidationEventArgs` carries `IsValidInput`, `ReturnValue` and `Message`, and `Cancel = true` keeps the focus in the box. |
+| `TypeValidationCompleted` | The content was parsed as `ValidatingType`, before `Validating`; `TypeValidationEventArgs` carries `IsValidInput`, `ReturnValue` and `Message`, and `Cancel = true` cancels `Validating`: the focus stays in the box and the form stays open, as `AutoValidate` says. |
 
 ### Methods
 
@@ -100,7 +100,7 @@ Inherits the members of [`TextBox`](textbox.md) (selection API, `ReadOnly`, `Cha
 - **A programmatic `Text` is mapped as a whole**: literal positions consume a matching character when one is next (so `"(123) 456-7890"` and `"1234567890"` both fill the phone mask), and a value that does not fit is rejected whatever `RejectInputOnFirstFailure` says.
 - A prompt character stored in a slot reads back as an empty slot.
 - **Clipboard and undo.** `Copy()`/`Cut()` use `CutCopyMaskFormat` like the keys, and `Paste()`/`Paste(string)` replay the text through the mask as a typed run would (a lenient paste keeps what fits unless `RejectInputOnFirstFailure`). As in WinForms the box keeps no undo: `CanUndo` is always `false` and `Undo()`/`ClearUndo()` do nothing.
-- `TypeValidationCompleted` runs when the box loses focus; the toolkit has no `Validating` event yet, so `Cancel` puts the focus back instead of keeping it.
+- `TypeValidationCompleted` runs with the box's validation, so moving to a control whose `CausesValidation` is off (a Cancel button) raises nothing. Text that leaves a required place of the mask empty is not valid, whether or not it parses.
 - `MaskedTextBoxTests` and `MaskedTextBoxOptionsTests` pin the behavior headlessly.
 
 ## Differences from System.Windows.Forms.MaskedTextBox

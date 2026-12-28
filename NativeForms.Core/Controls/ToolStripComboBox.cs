@@ -10,6 +10,13 @@ namespace Hawkynt.NativeForms;
 /// while the item sits in the overflow, where the item is listed with the combo's text.
 /// </summary>
 public class ToolStripComboBox : ToolStripControlHost {
+  private static readonly object _dropDownStyleChangedEvent = new();
+  private static readonly object _textUpdateEvent = new();
+  private static readonly object _selectedIndexChangedEvent = new();
+  private static readonly object _dropDownEvent = new();
+  private static readonly object _dropDownClosedEvent = new();
+  private static readonly object _selectionChangeCommittedEvent = new();
+
   /// <summary>Creates an item hosting a new, empty combo box, 121 pixels wide like its WinForms
   /// namesake.</summary>
   public ToolStripComboBox()
@@ -179,40 +186,88 @@ public class ToolStripComboBox : ToolStripControlHost {
 
   /// <summary>Raised when <see cref="DropDownStyle"/> changed.</summary>
   public event EventHandler? DropDownStyleChanged {
-    add => this.ComboBox.DropDownStyleChanged += value;
-    remove => this.ComboBox.DropDownStyleChanged -= value;
+    add {
+      if (this.AddItemHandler(_dropDownStyleChangedEvent, value))
+        this.ComboBox.DropDownStyleChanged += this.ForwardDropDownStyleChanged;
+    }
+    remove {
+      if (this.RemoveItemHandler(_dropDownStyleChangedEvent, value))
+        this.ComboBox.DropDownStyleChanged -= this.ForwardDropDownStyleChanged;
+    }
   }
+
+  private void ForwardDropDownStyleChanged(object? sender, EventArgs e) => (this.ItemHandler(_dropDownStyleChangedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised when the user edits the field's text, before <see cref="ToolStripControlHost.TextChanged"/>;
   /// never for text set in code.</summary>
   public event EventHandler? TextUpdate {
-    add => this.ComboBox.TextUpdate += value;
-    remove => this.ComboBox.TextUpdate -= value;
+    add {
+      if (this.AddItemHandler(_textUpdateEvent, value))
+        this.ComboBox.TextUpdate += this.ForwardTextUpdate;
+    }
+    remove {
+      if (this.RemoveItemHandler(_textUpdateEvent, value))
+        this.ComboBox.TextUpdate -= this.ForwardTextUpdate;
+    }
   }
+
+  private void ForwardTextUpdate(object? sender, EventArgs e) => (this.ItemHandler(_textUpdateEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised when the selection changes.</summary>
   public event EventHandler? SelectedIndexChanged {
-    add => this.ComboBox.SelectedIndexChanged += value;
-    remove => this.ComboBox.SelectedIndexChanged -= value;
+    add {
+      if (this.AddItemHandler(_selectedIndexChangedEvent, value))
+        this.ComboBox.SelectedIndexChanged += this.ForwardSelectedIndexChanged;
+    }
+    remove {
+      if (this.RemoveItemHandler(_selectedIndexChangedEvent, value))
+        this.ComboBox.SelectedIndexChanged -= this.ForwardSelectedIndexChanged;
+    }
   }
+
+  private void ForwardSelectedIndexChanged(object? sender, EventArgs e) => (this.ItemHandler(_selectedIndexChangedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised when the list opens.</summary>
   public event EventHandler? DropDown {
-    add => this.ComboBox.DropDown += value;
-    remove => this.ComboBox.DropDown -= value;
+    add {
+      if (this.AddItemHandler(_dropDownEvent, value))
+        this.ComboBox.DropDown += this.ForwardDropDown;
+    }
+    remove {
+      if (this.RemoveItemHandler(_dropDownEvent, value))
+        this.ComboBox.DropDown -= this.ForwardDropDown;
+    }
   }
+
+  private void ForwardDropDown(object? sender, EventArgs e) => (this.ItemHandler(_dropDownEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised when the list closes.</summary>
   public event EventHandler? DropDownClosed {
-    add => this.ComboBox.DropDownClosed += value;
-    remove => this.ComboBox.DropDownClosed -= value;
+    add {
+      if (this.AddItemHandler(_dropDownClosedEvent, value))
+        this.ComboBox.DropDownClosed += this.ForwardDropDownClosed;
+    }
+    remove {
+      if (this.RemoveItemHandler(_dropDownClosedEvent, value))
+        this.ComboBox.DropDownClosed -= this.ForwardDropDownClosed;
+    }
   }
+
+  private void ForwardDropDownClosed(object? sender, EventArgs e) => (this.ItemHandler(_dropDownClosedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised when the user commits a pick from the list — not for a selection set in code.</summary>
   public event EventHandler? SelectionChangeCommitted {
-    add => this.ComboBox.SelectionChangeCommitted += value;
-    remove => this.ComboBox.SelectionChangeCommitted -= value;
+    add {
+      if (this.AddItemHandler(_selectionChangeCommittedEvent, value))
+        this.ComboBox.SelectionChangeCommitted += this.ForwardSelectionChangeCommitted;
+    }
+    remove {
+      if (this.RemoveItemHandler(_selectionChangeCommittedEvent, value))
+        this.ComboBox.SelectionChangeCommitted -= this.ForwardSelectionChangeCommitted;
+    }
   }
+
+  private void ForwardSelectionChangeCommitted(object? sender, EventArgs e) => (this.ItemHandler(_selectionChangeCommittedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <inheritdoc/>
   private protected override bool DefaultUseMnemonic => false;

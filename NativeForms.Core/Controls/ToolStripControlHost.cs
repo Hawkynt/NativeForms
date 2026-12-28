@@ -12,6 +12,17 @@ namespace Hawkynt.NativeForms;
 /// popup, in a row as large as the control.
 /// </summary>
 public class ToolStripControlHost : ToolStripItem {
+  private static readonly object _hostedTextChangedEvent = new();
+  private static readonly object _keyDownEvent = new();
+  private static readonly object _keyUpEvent = new();
+  private static readonly object _keyPressEvent = new();
+  private static readonly object _enterEvent = new();
+  private static readonly object _leaveEvent = new();
+  private static readonly object _gotFocusEvent = new();
+  private static readonly object _lostFocusEvent = new();
+  private static readonly object _validatingEvent = new();
+  private static readonly object _validatedEvent = new();
+
   /// <summary>Creates a host item for the given control.</summary>
   /// <exception cref="ArgumentNullException"><paramref name="control"/> is null.</exception>
   public ToolStripControlHost(Control control) {
@@ -171,51 +182,115 @@ public class ToolStripControlHost : ToolStripItem {
   /// <summary>Raised when the hosted control's text changes — every keystroke in a text box, every
   /// new selection or edit in a combo box.</summary>
   public new event EventHandler? TextChanged {
-    add => this.Control.TextChanged += value;
-    remove => this.Control.TextChanged -= value;
+    add {
+      if (this.AddItemHandler(_hostedTextChangedEvent, value))
+        this.Control.TextChanged += this.ForwardTextChanged;
+    }
+    remove {
+      if (this.RemoveItemHandler(_hostedTextChangedEvent, value))
+        this.Control.TextChanged -= this.ForwardTextChanged;
+    }
   }
+
+  private void ForwardTextChanged(object? sender, EventArgs e) => (this.ItemHandler(_hostedTextChangedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised when a key is pressed in the hosted control.</summary>
   public event EventHandler<KeyEventArgs>? KeyDown {
-    add => this.Control.KeyDown += value;
-    remove => this.Control.KeyDown -= value;
+    add {
+      if (this.AddItemHandler(_keyDownEvent, value))
+        this.Control.KeyDown += this.ForwardKeyDown;
+    }
+    remove {
+      if (this.RemoveItemHandler(_keyDownEvent, value))
+        this.Control.KeyDown -= this.ForwardKeyDown;
+    }
   }
+
+  private void ForwardKeyDown(object? sender, KeyEventArgs e) => (this.ItemHandler(_keyDownEvent) as EventHandler<KeyEventArgs>)?.Invoke(this, e);
 
   /// <summary>Raised when a key is released in the hosted control.</summary>
   public event EventHandler<KeyEventArgs>? KeyUp {
-    add => this.Control.KeyUp += value;
-    remove => this.Control.KeyUp -= value;
+    add {
+      if (this.AddItemHandler(_keyUpEvent, value))
+        this.Control.KeyUp += this.ForwardKeyUp;
+    }
+    remove {
+      if (this.RemoveItemHandler(_keyUpEvent, value))
+        this.Control.KeyUp -= this.ForwardKeyUp;
+    }
   }
+
+  private void ForwardKeyUp(object? sender, KeyEventArgs e) => (this.ItemHandler(_keyUpEvent) as EventHandler<KeyEventArgs>)?.Invoke(this, e);
 
   /// <summary>Raised for each character typed into the hosted control.</summary>
   public event EventHandler<KeyPressEventArgs>? KeyPress {
-    add => this.Control.KeyPress += value;
-    remove => this.Control.KeyPress -= value;
+    add {
+      if (this.AddItemHandler(_keyPressEvent, value))
+        this.Control.KeyPress += this.ForwardKeyPress;
+    }
+    remove {
+      if (this.RemoveItemHandler(_keyPressEvent, value))
+        this.Control.KeyPress -= this.ForwardKeyPress;
+    }
   }
+
+  private void ForwardKeyPress(object? sender, KeyPressEventArgs e) => (this.ItemHandler(_keyPressEvent) as EventHandler<KeyPressEventArgs>)?.Invoke(this, e);
 
   /// <summary>Raised when the hosted control becomes the active control.</summary>
   public event EventHandler? Enter {
-    add => this.Control.Enter += value;
-    remove => this.Control.Enter -= value;
+    add {
+      if (this.AddItemHandler(_enterEvent, value))
+        this.Control.Enter += this.ForwardEnter;
+    }
+    remove {
+      if (this.RemoveItemHandler(_enterEvent, value))
+        this.Control.Enter -= this.ForwardEnter;
+    }
   }
+
+  private void ForwardEnter(object? sender, EventArgs e) => (this.ItemHandler(_enterEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised when the hosted control stops being the active control.</summary>
   public event EventHandler? Leave {
-    add => this.Control.Leave += value;
-    remove => this.Control.Leave -= value;
+    add {
+      if (this.AddItemHandler(_leaveEvent, value))
+        this.Control.Leave += this.ForwardLeave;
+    }
+    remove {
+      if (this.RemoveItemHandler(_leaveEvent, value))
+        this.Control.Leave -= this.ForwardLeave;
+    }
   }
+
+  private void ForwardLeave(object? sender, EventArgs e) => (this.ItemHandler(_leaveEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised when the hosted control receives the keyboard focus.</summary>
   public event EventHandler? GotFocus {
-    add => this.Control.GotFocus += value;
-    remove => this.Control.GotFocus -= value;
+    add {
+      if (this.AddItemHandler(_gotFocusEvent, value))
+        this.Control.GotFocus += this.ForwardGotFocus;
+    }
+    remove {
+      if (this.RemoveItemHandler(_gotFocusEvent, value))
+        this.Control.GotFocus -= this.ForwardGotFocus;
+    }
   }
+
+  private void ForwardGotFocus(object? sender, EventArgs e) => (this.ItemHandler(_gotFocusEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>Raised when the hosted control loses the keyboard focus.</summary>
   public event EventHandler? LostFocus {
-    add => this.Control.LostFocus += value;
-    remove => this.Control.LostFocus -= value;
+    add {
+      if (this.AddItemHandler(_lostFocusEvent, value))
+        this.Control.LostFocus += this.ForwardLostFocus;
+    }
+    remove {
+      if (this.RemoveItemHandler(_lostFocusEvent, value))
+        this.Control.LostFocus -= this.ForwardLostFocus;
+    }
   }
+
+  private void ForwardLostFocus(object? sender, EventArgs e) => (this.ItemHandler(_lostFocusEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>
   /// Whether moving the focus to the hosted control validates the control the focus leaves, and whether
@@ -228,15 +303,31 @@ public class ToolStripControlHost : ToolStripItem {
 
   /// <summary>Raised when the hosted control is validated; see <see cref="Control.Validating"/>.</summary>
   public event EventHandler<System.ComponentModel.CancelEventArgs>? Validating {
-    add => this.Control.Validating += value;
-    remove => this.Control.Validating -= value;
+    add {
+      if (this.AddItemHandler(_validatingEvent, value))
+        this.Control.Validating += this.ForwardValidating;
+    }
+    remove {
+      if (this.RemoveItemHandler(_validatingEvent, value))
+        this.Control.Validating -= this.ForwardValidating;
+    }
   }
+
+  private void ForwardValidating(object? sender, System.ComponentModel.CancelEventArgs e) => (this.ItemHandler(_validatingEvent) as EventHandler<System.ComponentModel.CancelEventArgs>)?.Invoke(this, e);
 
   /// <summary>Raised after the hosted control validated; see <see cref="Control.Validated"/>.</summary>
   public event EventHandler? Validated {
-    add => this.Control.Validated += value;
-    remove => this.Control.Validated -= value;
+    add {
+      if (this.AddItemHandler(_validatedEvent, value))
+        this.Control.Validated += this.ForwardValidated;
+    }
+    remove {
+      if (this.RemoveItemHandler(_validatedEvent, value))
+        this.Control.Validated -= this.ForwardValidated;
+    }
   }
+
+  private void ForwardValidated(object? sender, EventArgs e) => (this.ItemHandler(_validatedEvent) as EventHandler)?.Invoke(this, e);
 
   /// <summary>
   /// Whether the last layout pass placed the control on screen. The toolbar's child-peer veto reads

@@ -298,11 +298,25 @@ public abstract partial class ToolStripItem {
   protected virtual void OnQueryAccessibilityHelp(QueryAccessibilityHelpEventArgs e)
       => (_events?[_queryAccessibilityHelpEvent] as EventHandler<QueryAccessibilityHelpEventArgs>)?.Invoke(this, e);
 
-  /// <summary>Adds a handler of a derived item's own rare event to the item's one event list.</summary>
-  private protected void AddItemHandler(object key, Delegate? handler) => (_events ??= new()).Add(key, handler);
+  /// <summary>Adds a handler of a derived item's own rare event to the item's one event list; whether it is the event's first.</summary>
+  private protected bool AddItemHandler(object key, Delegate? handler) {
+    if (handler is null)
+      return false;
 
-  /// <summary>Removes a handler <see cref="AddItemHandler"/> added.</summary>
-  private protected void RemoveItemHandler(object key, Delegate? handler) => _events?.Remove(key, handler);
+    var events = _events ??= new();
+    var first = !events.Contains(key);
+    events.Add(key, handler);
+    return first;
+  }
+
+  /// <summary>Removes a handler <see cref="AddItemHandler"/> added; whether that was the event's last.</summary>
+  private protected bool RemoveItemHandler(object key, Delegate? handler) {
+    if (_events is not { } events || !events.Contains(key))
+      return false;
+
+    events.Remove(key, handler);
+    return !events.Contains(key);
+  }
 
   /// <summary>The handlers of a derived item's own rare event, or <see langword="null"/>.</summary>
   private protected Delegate? ItemHandler(object key) => _events?[key];

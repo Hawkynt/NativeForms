@@ -613,6 +613,77 @@ internal sealed class ControlValidationTests {
     });
   }
 
+  // --- MaskedTextBox ------------------------------------------------------------------------------
+
+  /// <summary>A masked box that rejects what is no date, focused, then a field and a Cancel button.</summary>
+  private static (Form Form, MaskedTextBox Date, CheckBox Next, CheckBox Cancel, List<string> Events) DateField() {
+    var form = new Form();
+    var date = new MaskedTextBox { Mask = "00/00/0000", ValidatingType = typeof(DateTime), TabIndex = 0 };
+    var next = new CheckBox { TabIndex = 1 };
+    var cancel = new CheckBox { TabIndex = 2, CausesValidation = false };
+    var events = new List<string>();
+    date.TypeValidationCompleted += (_, e) => {
+      events.Add("type " + e.IsValidInput);
+      e.Cancel = !e.IsValidInput;
+    };
+    date.Validating += (_, e) => events.Add("validating " + e.Cancel);
+    date.Validated += (_, _) => events.Add("validated");
+    date.Leave += (_, _) => events.Add("leave");
+    form.Controls.AddRange(date, next, cancel);
+    Realize(form);
+    date.Focus();
+    events.Clear();
+    return (form, date, next, cancel, events);
+  }
+
+  [Test]
+  public void A_type_validation_that_cancels_keeps_the_focus_through_Validating() {
+    var (_, date, next, _, events) = DateField();
+
+    next.Focus();
+
+    Assert.Multiple(() => {
+      Assert.That(events, Is.EqualTo((string[])["leave", "type False", "validating True"]));
+      Assert.That(date.Focused, Is.True);
+      Assert.That(next.Focused, Is.False);
+    });
+  }
+
+  [Test]
+  public void Type_validation_waits_for_a_control_that_causes_validation() {
+    var (_, _, next, cancel, events) = DateField();
+
+    cancel.Focus();
+    Assert.That(events, Is.EqualTo((string[])["leave"]), "a Cancel button lets the user out of a half-typed date");
+    Assert.That(cancel.Focused, Is.True);
+
+    next.Focus();
+    Assert.That(events, Is.EqualTo((string[])["leave", "type False", "validating True"]));
+  }
+
+  [Test]
+  public void A_form_with_an_invalid_masked_box_reports_and_does_not_close() {
+    var (form, _, _, _, events) = DateField();
+
+    Assert.That(form.Validate(), Is.False);
+    Assert.That(form.ValidateChildren(), Is.False);
+    form.Close();
+
+    Assert.That(form.IsHandleCreated, Is.True);
+    Assert.That(events, Has.Exactly(3).EqualTo("type False"));
+  }
+
+  [Test]
+  public void Text_that_does_not_complete_the_mask_is_not_valid_even_when_it_parses() {
+    var box = new MaskedTextBox { Mask = "0000", ValidatingType = typeof(int), Text = "12" };
+    TypeValidationEventArgs? result = null;
+    box.TypeValidationCompleted += (_, e) => result = e;
+
+    Assert.That(box.ValidateText(), Is.Null);
+    Assert.That(result!.IsValidInput, Is.False);
+    Assert.That(result.Message, Does.Contain("mask"));
+  }
+
   // --- ErrorProvider, ToolStripControlHost ---------------------------------------------------------
 
   [Test]
@@ -640,11 +711,11 @@ internal sealed class ControlValidationTests {
   }
 
   [Test]
-  public void ToolStripControlHost_forwards_CausesValidation_Validating_and_Validated_to_the_hosted_control() {
+  public void ToolStripControlHost_forwards_CausesValidation_Validating_and_Validated_as_its_own_events() {
     var combo = new ComboBox();
     var host = new ToolStripControlHost(combo);
     var events = new List<string>();
-    EventHandler<CancelEventArgs> validating = (s, _) => events.Add($"validating:{ReferenceEquals(s, combo)}");
+    EventHandler<CancelEventArgs> validating = (s, _) => events.Add($"validating:{ReferenceEquals(s, host)}");
     EventHandler validated = (_, _) => events.Add("validated");
     host.Validating += validating;
     host.Validated += validated;
