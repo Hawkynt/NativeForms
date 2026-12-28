@@ -319,6 +319,7 @@ internal sealed class GtkTyping(object sender) {
 
       unsafe {
         ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+        GtkControlPeer.MarkOffered(eventPtr);
         var args = new KeyEventArgs(GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State));
         handler(typing._sender, args);
         return args.Handled ? 1 : 0;

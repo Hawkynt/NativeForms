@@ -1164,7 +1164,19 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
     for (var i = 0; i < 16; ++i) {
       var pending = CocoaRuntime.SendEvent(app, next, _Interceptable, distantPast, mode, false);
-      if (pending == 0 || !Intercept(pending))
+      if (pending == 0)
+        break;
+
+      // A key goes to the key window, which the session lets through anyway. It is taken out before it is offered: a
+      // list it opens reads the queue itself and would find it again. Dispatching it here offers every key once.
+      if ((int)CocoaRuntime.SendInteger(pending, CocoaRuntime.sel_registerName("type")) is 10 or 11) {
+        CocoaRuntime.SendEvent(app, next, _Interceptable, distantPast, mode, true);
+        if (!Intercept(pending))
+          CocoaRuntime.SendVoid(app, CocoaRuntime.sel_registerName("sendEvent:"), pending);
+        continue;
+      }
+
+      if (!Intercept(pending))
         break;
 
       CocoaRuntime.SendEvent(app, next, _Interceptable, distantPast, mode, true);
@@ -1173,8 +1185,8 @@ public sealed partial class CocoaBackend : IPlatformBackend {
 
   /// <summary>
   /// The events <see cref="Intercept"/> can consume, as an <c>NSEventMask</c>: a left, right or
-  /// other mouse press, and a key going down.
+  /// other mouse press, and a key going down or up.
   /// </summary>
   /// <remarks>A mask bit is one shifted by the event's own type, which is how AppKit spells this.</remarks>
-  private const nint _Interceptable = (1 << 1) | (1 << 3) | (1 << 10) | (1 << 25);
+  private const nint _Interceptable = (1 << 1) | (1 << 3) | (1 << 10) | (1 << 11) | (1 << 25);
 }

@@ -519,10 +519,9 @@ public partial class ComboBox : ListControl, ITextEditorHost {
 
   /// <inheritdoc/>
   protected override void OnKeyDown(KeyEventArgs e) {
-    if (e.IsWidgetKey)
-      return; // the platform widget moves its own selection
-
-    if (e.KeyCode == Keys.F4 || (e.KeyCode == Keys.Down && e.Alt)) {
+    // Asked of a platform widget too: GTK does not open its list on F4, and AppKit on neither key.
+    // Alt+F4 closes the window.
+    if (e.KeyCode == Keys.F4 ? !e.Alt : e.KeyCode == Keys.Down && e.Alt) {
       if (_droppedDown && e.KeyCode == Keys.F4)
         this.CloseDropDown();
       else
@@ -531,6 +530,9 @@ public partial class ComboBox : ListControl, ITextEditorHost {
       e.Handled = true;
       return;
     }
+
+    if (e.IsWidgetKey)
+      return; // the platform widget moves its own selection
 
     if (_droppedDown) {
       switch (e.KeyCode) {
@@ -581,7 +583,7 @@ public partial class ComboBox : ListControl, ITextEditorHost {
 
   /// <inheritdoc/>
   protected override void OnKeyPress(KeyPressEventArgs e) {
-    if (_editorTyping || char.IsControl(e.KeyChar) || this.Items.Count == 0)
+    if (e.IsWidgetKey || _editorTyping || char.IsControl(e.KeyChar) || this.Items.Count == 0)
       return;
 
     var match = this.FindPrefixMatch(e.KeyChar, _droppedDown ? this.ItemIndexAt(_hoverRow) : _selectedIndex);

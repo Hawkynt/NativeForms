@@ -9,7 +9,6 @@ internal static partial class Shoot {
       return;
     }
 
-    Action<Control> click = static control => InjectClick(control.PointToScreen(new(12, control.Height / 2)));
     var scenario = new NativeDialogKeyScenario {
       Press = static key => {
         if (OperatingSystem.IsWindows())
@@ -17,8 +16,7 @@ internal static partial class Shoot {
         else
           ShootInputMac.Press(key);
       },
-      Click = click,
-      OpenList = OperatingSystem.IsMacOS() ? click : null, // a pop-up button does not open on Windows' keys
+      Click = static control => InjectClick(control.PointToScreen(new(12, control.Height / 2))),
       ShowsChecked = static control => OperatingSystem.IsWindows() ? ShootInput.IsChecked(control.Handle) : ShootInputMac.IsChecked(control.Handle),
     };
     scenario.Run(form => {

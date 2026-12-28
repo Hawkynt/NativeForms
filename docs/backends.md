@@ -287,9 +287,7 @@ check box, radio button) sends its two only with `BS_NOTIFY`, and then answers t
 double click with `BN_DBLCLK` instead of a click; the peer hands that press on as an ordinary one, so each
 release clicks. The form makes a focused button its default in the middle of the press that focuses it, so
 `BM_SETSTYLE` changes the live window. A Win32 track bar
-and link label send no notification either, so theirs is read off `WM_SETFOCUS`/`WM_KILLFOCUS`; a scroll bar
-reports none, as it never takes the focus: like the Windows Forms one it is no tab stop, and a click moves its
-thumb without focusing it. A GTK combo box lends the keyboard to its own open list and keeps the focus meanwhile. A macOS
+link label and scroll bar send no notification either, so theirs is read off `WM_SETFOCUS`/`WM_KILLFOCUS`. A GTK combo box lends the keyboard to its own open list and keeps the focus meanwhile. A macOS
 button takes no focus when clicked, so its click validates the active control itself, as
 `PerformClick` does.
 
@@ -299,10 +297,26 @@ runs on Win32, GTK would click a check box on Enter and move the focus in its ow
 skips what the desktop's settings leave out, so none of the three can be left to answer Tab, Enter or Escape. Win32
 offers `WM_KEYDOWN`/`WM_SYSKEYDOWN` from the child subclass and takes the character of a consumed key back out of the
 queue, GTK offers "key-press-event" of the widget that takes the focus ahead of its class handler, and Cocoa looks at
-the first responder before the event is dispatched. There the peer also clicks a focused button on Space, which AppKit
-leaves to the desktop's keyboard navigation setting, and ends an Enter the core left alone, which AppKit would give to
-the button with Return as its key equivalent. The text boxes have a seam of their own that ends in the same
+the first responder before the event is dispatched. There the peer also ends an Enter the core left alone, which AppKit
+would give to the button with Return as its key equivalent. The text boxes have a seam of their own that ends in the same
 chain, and the browser keeps its keys.
+
+The character and the release of the key follow the same way (`OfferWidgetCharacter`, `OfferWidgetKeyUp`, #1075). Win32
+has a message for each. GTK and Cocoa have one event for the key and its character, so the peer raises `KeyPress` right
+after `KeyDown`, with the character Windows would type (Enter `'\r'`, Backspace `'\b'`, Tab, Escape, Ctrl+letter). There a
+handler can keep the character from a list's or combo box's search but not replace it; on Win32 the widget gets what the
+handler left in `KeyChar`. A key the widget left alone comes up to the panel around it on GTK and Cocoa, which ignores it.
+
+A focused button shows pressed while Space is down and clicks when it goes up. A Win32 `BUTTON` does so itself; when a
+handler takes the release, the peer ends the press without a click. GTK would click a quarter of a second after the press and
+again while the key repeats, and AppKit leaves Space to the desktop's keyboard navigation setting, so there the peer does it.
+
+A letter the handlers leave alone opens the search box of a GTK list, a modal window of GTK's own: the release of that letter and
+the keys after it are the box's.
+
+F4 and Alt+Down open the list of a native combo box from the core, as GTK knows only Alt+Down and AppKit neither. While the
+list is open its keys are the platform's, and no key events are raised for them on GTK and macOS, where the list is a window of
+its own.
 
 ## The Win32 backend, specifically
 

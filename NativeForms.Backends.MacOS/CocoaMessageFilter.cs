@@ -95,7 +95,7 @@ internal static class CocoaMessageFilter {
   }
 
   /// <summary>The first character the key types, or <c>'\0'</c>; AppKit already makes Control+letter its control code.</summary>
-  private static char Typed(nint theEvent) {
+  internal static char Typed(nint theEvent) {
     var characters = CocoaRuntime.SendPointer(theEvent, CocoaRuntime.sel_registerName("characters"));
     if (characters == 0)
       return '\0';

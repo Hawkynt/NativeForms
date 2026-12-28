@@ -32,6 +32,9 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
   private protected override bool ActsOnEnter => true;
 
   /// <inheritdoc />
+  private protected override bool ActsOnCharacters => true;
+
+  /// <inheritdoc />
   private protected override nint FocusWidget => _widget != 0 ? _treeView : 0;
 
   /// <inheritdoc />
@@ -91,7 +94,8 @@ internal sealed class GtkListBoxPeer : GtkControlPeer, IListBoxPeer {
       }
 
       var path = NativeMethods.gtk_tree_path_new_from_indicesv([index], 1);
-      NativeMethods.gtk_tree_selection_select_path(selection, path);
+      // The cursor and not only the selection: the arrow keys go on from the cursor.
+      NativeMethods.gtk_tree_view_set_cursor(_treeView, path, 0, 0);
       NativeMethods.gtk_tree_path_free(path);
     } finally {
       _suppress = false;

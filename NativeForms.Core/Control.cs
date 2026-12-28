@@ -712,6 +712,9 @@ public abstract partial class Control : IWin32Window {
     return !claimedAsInput && this.ProcessDialogKey(keyData);
   }
 
+  /// <summary>Whether the control keeps <paramref name="keyData"/> for itself (<see cref="IsInputKey"/>).</summary>
+  internal bool ClaimsInput(Keys keyData) => this.IsInputKey(keyData);
+
   /// <summary>Whether this control is an ancestor of <paramref name="descendant"/>.</summary>
   internal bool IsAncestorOf(Control? descendant) {
     for (var control = descendant?.Parent; control is not null; control = control.Parent)
@@ -2296,6 +2299,37 @@ public abstract partial class Control : IWin32Window {
     }
 
     this.DispatchKeyDown(e);
+    return e.Handled;
+  }
+
+  /// <summary>
+  /// The character a key typed on a platform widget with the focus, after <see cref="OfferWidgetKey"/> and before the
+  /// widget sees it: the form's preview, then <see cref="KeyPress"/>. A backend leaves it out when the key set
+  /// <see cref="KeyEventArgs.SuppressKeyPress"/>, and not for one that was only handled, as in Windows Forms. Returns
+  /// whether the character was consumed; a handler may have put another one in its place.
+  /// </summary>
+  internal bool OfferWidgetCharacter(ref char character) {
+    if (!this.Enabled)
+      return false;
+
+    var e = new KeyPressEventArgs(character) { IsWidgetKey = true };
+    this.DispatchKeyPress(e);
+    character = e.KeyChar;
+    return e.Handled;
+  }
+
+  /// <summary>
+  /// A key that went up on a platform widget with the focus, before the widget sees it: the form's preview, then
+  /// <see cref="KeyUp"/>. It has no dialog keys, so the release of a Tab is raised on the control the Tab went to, as in
+  /// Windows Forms. Returns whether it was consumed and must not reach the widget: a button then does not click.
+  /// </summary>
+  internal bool OfferWidgetKeyUp(KeyEventArgs e) {
+    if (!this.Enabled)
+      return false;
+
+    e.IsWidgetKey = true;
+    if (!DragDropSession.RouteKey(this, e, down: false))
+      this.DispatchKeyUp(e);
     return e.Handled;
   }
 

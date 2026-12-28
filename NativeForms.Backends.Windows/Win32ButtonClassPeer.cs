@@ -49,4 +49,22 @@ internal abstract class Win32ButtonClassPeer : Win32ChildPeer {
   /// </remarks>
   private protected override nint PassToStock(nint hwnd, uint msg, nint wParam, nint lParam)
       => base.PassToStock(hwnd, msg == NativeMethods.WM_LBUTTONDBLCLK ? NativeMethods.WM_LBUTTONDOWN : msg, wParam, lParam);
+
+  /// <inheritdoc/>
+  /// <remarks>
+  /// A <c>BUTTON</c> holds the mouse from the press of Space to its release and clicks then. A release it does not get
+  /// would leave it pressed, so the press is taken back: losing the mouse ends it without a click.
+  /// </remarks>
+  private protected override bool OnKeyUpMessage(nint virtualKey) {
+    if (!base.OnKeyUpMessage(virtualKey))
+      return false;
+
+    if ((Keys)(int)virtualKey == Keys.Space && Handle != 0) {
+      if (NativeMethods.GetCapture() == Handle)
+        NativeMethods.ReleaseCapture();
+      NativeMethods.SendMessageW(Handle, NativeMethods.BM_SETSTATE, 0, 0);
+    }
+
+    return true;
+  }
 }

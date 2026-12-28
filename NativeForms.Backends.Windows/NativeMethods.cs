@@ -75,6 +75,9 @@ internal static partial class NativeMethods {
   /// <summary>Changes the button type on the live window; wParam is the style, lParam whether to repaint.</summary>
   internal const uint BM_SETSTYLE = 0x00F4;
 
+  /// <summary>Shows a button as pressed or not, without a click.</summary>
+  internal const uint BM_SETSTATE = 0x00F3;
+
   /// <summary>Attaches an image to a button; wParam is the image type, lParam the handle.</summary>
   internal const uint BM_SETIMAGE = 0x00F7;
 

@@ -720,11 +720,15 @@ public partial class Form : Control, IContainerControl {
         return CycleEnclosingTabControl(source, forward: (keyData & Keys.Shift) == 0)
             || (this.Parent is MdiClient client && client.ActivateNextChild(forward: (keyData & Keys.Shift) == 0));
 
+      // Windows Forms does not look at Shift here, and neither do its controls when they claim Enter or Escape.
+      case Keys.Enter | Keys.Shift or Keys.Escape | Keys.Shift when source.ClaimsInput(keyData & Keys.KeyCode):
+        return false;
+
       // A focused button is the default button while it has the focus (UpdateDefaultButton).
-      case Keys.Enter:
+      case Keys.Enter or Keys.Enter | Keys.Shift:
         return PerformDialogClick(source as IButtonControl ?? this.AcceptButton);
 
-      case Keys.Escape:
+      case Keys.Escape or Keys.Escape | Keys.Shift:
         return PerformDialogClick(this.CancelButton);
 
       case Keys.F1:

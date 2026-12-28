@@ -25,6 +25,9 @@ internal static partial class NativeMethods {
   /// <summary>Value of <c>GTK_STATE_FLAG_NORMAL</c> — the default, unmodified widget state.</summary>
   internal const uint GTK_STATE_FLAG_NORMAL = 0;
 
+  /// <summary>The pressed state (<c>GTK_STATE_FLAG_ACTIVE</c>).</summary>
+  internal const uint GTK_STATE_FLAG_ACTIVE = 1;
+
   // --- Library init and main loop -------------------------------------------------------------
 
   /// <summary>Initializes GTK. Passing <c>0, 0</c> (NULL argc/argv) is the supported no-args form.</summary>
@@ -456,10 +459,6 @@ internal static partial class NativeMethods {
   /// <summary>Reads the selected row; returns 0 when nothing is selected.</summary>
   [LibraryImport(Gtk)]
   internal static partial int gtk_tree_selection_get_selected(nint selection, out nint model, out GtkTreeIter iter);
-
-  /// <summary>Selects the row at a path.</summary>
-  [LibraryImport(Gtk)]
-  internal static partial void gtk_tree_selection_select_path(nint selection, nint path);
 
   /// <summary>Clears the selection.</summary>
   [LibraryImport(Gtk)]
@@ -893,6 +892,22 @@ internal static partial class NativeMethods {
   /// <summary>Whether a widget may take the keyboard focus.</summary>
   [LibraryImport(Gtk)]
   internal static partial int gtk_widget_get_can_focus(nint widget);
+
+  /// <summary>Adds state flags to a widget (<c>clear</c> drops the others first).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_widget_set_state_flags(nint widget, uint flags, int clear);
+
+  /// <summary>Takes state flags off a widget.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_widget_unset_state_flags(nint widget, uint flags);
+
+  /// <summary>Clicks a button, a check button or a radio button as a mouse does.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_button_clicked(nint button);
+
+  /// <summary>Selects a row and puts the keyboard cursor on it.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_tree_view_set_cursor(nint treeView, nint path, nint focusColumn, int startEditing);
 
   /// <summary>Whether a widget is the focus widget of its window.</summary>
   [LibraryImport(Gtk)]

@@ -174,6 +174,7 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
             return 0;
           break;
         case NativeMethods.WM_CHAR:
+        case _WM_SYSCHAR when peer is not TextBoxPeer: // WinForms raises KeyPress for an Alt chord too
           // The stock control types what the peer leaves in wParam, or nothing.
           if (!peer.OnCharMessage(ref wParam))
             return 0;
@@ -244,16 +245,25 @@ internal abstract class Win32ChildPeer : Win32ControlPeer, IRightToLeftLayoutPee
   private const uint _WM_SYSCHAR = 0x0106;
 
   /// <summary>
-  /// Offers a <c>WM_CHAR</c> to the peer before the stock control types it: <see langword="false"/> swallows it, and
-  /// a character written back to <paramref name="character"/> is typed instead. The base lets every one through.
+  /// Offers a <c>WM_CHAR</c> to the core before the stock control types it: <see langword="false"/> swallows it, and
+  /// a character written back to <paramref name="character"/> is typed instead (#1075).
   /// </summary>
-  private protected virtual bool OnCharMessage(ref nint character) => true;
+  private protected virtual bool OnCharMessage(ref nint character) {
+    if (this.Owner is not { } owner)
+      return true;
+
+    var typed = (char)character;
+    var handled = owner.OfferWidgetCharacter(ref typed);
+    character = typed;
+    return !handled;
+  }
 
   /// <summary>
-  /// Offers a <c>WM_KEYUP</c> (<c>WM_SYSKEYUP</c> with Alt) to the peer before the stock control sees it; returning
-  /// <see langword="true"/> swallows it. The base offers nothing.
+  /// Offers a <c>WM_KEYUP</c> (<c>WM_SYSKEYUP</c> with Alt) to the core before the stock control sees it; returning
+  /// <see langword="true"/> swallows it (#1075).
   /// </summary>
-  private protected virtual bool OnKeyUpMessage(nint virtualKey) => false;
+  private protected virtual bool OnKeyUpMessage(nint virtualKey)
+    => this.Owner is { } owner && owner.OfferWidgetKeyUp(new((Keys)(int)virtualKey, Win32CanvasPeer.CurrentModifiers()));
 
   /// <summary>
   /// Turns a <c>WM_CONTEXTMENU</c> into a client-space context-menu request: the cursor position for a

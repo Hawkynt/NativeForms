@@ -33,6 +33,9 @@ internal sealed class CocoaListBoxPeer : CocoaControlPeer, IListBoxPeer {
   private readonly nint _source;
   private readonly nint _doubleTarget;
 
+  /// <inheritdoc/>
+  private protected override bool ActsOnCharacters => true;
+
   /// <summary>The rows, as retained <c>NSString</c>s owned by this peer.</summary>
   private nint[] _items = [];
 

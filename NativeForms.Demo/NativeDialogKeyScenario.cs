@@ -1,7 +1,7 @@
 namespace Hawkynt.NativeForms.Demo;
 
 /// <summary>
-/// What a key does that goes down on a focused platform widget (#1061), on a real window of the backend it is run with:
+/// What a key does that is pressed on a focused platform widget (#1061, #1075), on a real window of the backend it is run with:
 /// one gesture per timer tick, delivered by the platform's own loop, and the events it raised. The caller supplies the
 /// platform's way to press a key and to click; the tests and the gallery's shoot run share the steps.
 /// </summary>
@@ -148,6 +148,47 @@ internal sealed class NativeDialogKeyScenario {
     this.Do(() => { check.PreviewKeyDown += claim; check.KeyDown += down; this.Start(check, Keys.Enter); }, "Enter claimed by check", this.Take);
     this.Do(() => { check.PreviewKeyDown -= claim; check.KeyDown -= down; });
 
+    // KeyDown, KeyPress and KeyUp.
+    this.Do(() => {
+      foreach (var (name, control) in named)
+        this.Trace(control, name);
+      this.Trace(panel, "panel");
+      this.Trace(form, "form");
+    });
+    this.Key("Space typed on push", push, Keys.Space);
+    this.Do(() => { check.Checked = false; this.Start(check, Keys.Space); }, "Space typed on check", this.Take);
+    this.Do(() => { radio.Focus(); radio.Checked = false; this.Start(radio, Keys.Space); }, "Space typed on radio", this.Take);
+    this.Do(() => { list.SelectedIndex = 0; this.Start(list, Keys.Down); }, "Down typed on list", () => $"{this.Take()}: {list.SelectedIndex}");
+    foreach (var (name, control) in new (string, Control)[] { ("combo", combo), ("track", track), ("link", link), ("editor", editor) })
+      this.Key($"K typed on {name}", control, Keys.K);
+    this.Key("K typed on a check box in a panel", inner, Keys.K);
+    this.Key("K typed on a text box in a panel", note, Keys.K);
+    this.Key("Enter typed on check", check, Keys.Enter);
+    this.Key("Tab typed on check", check, Keys.Tab);
+    this.Do(() => { form.AcceptButton = null; this.Start(check, Keys.Enter); }, "Enter typed on check, no accept button", this.Take);
+    this.Do(() => form.AcceptButton = ok);
+    this.Do(() => { form.KeyPreview = true; this.Start(push, Keys.Space); }, "form previews Space on push", this.Take);
+    this.Do(() => form.KeyPreview = false);
+    this.Do(() => { list.SelectedIndex = 0; _handles = "down"; this.Start(list, Keys.B); }, "B on list, KeyDown handled", this.Take);
+    this.Do(() => { list.SelectedIndex = 0; _handles = "suppress"; this.Start(list, Keys.B); }, "B on list, KeyDown suppressed", () => $"{this.Take()}: {list.SelectedIndex}");
+    this.Do(() => { list.SelectedIndex = 0; _handles = "press"; this.Start(list, Keys.B); }, "B on list, KeyPress handled", () => $"{this.Take()}: {list.SelectedIndex}");
+    foreach (var (name, control) in named.AsSpan(0, 3))
+      this.Do(() => { radio.Checked = false; _handles = "up"; this.Start(control, Keys.Space); }, $"Space on {name}, KeyUp handled", this.Take);
+    this.Do(() => { _handles = "down"; this.Start(push, Keys.Space); }, "Space on push, KeyDown handled", this.Take);
+    this.Do(() => _handles = string.Empty);
+    this.Key("Space on push once more", push, Keys.Space);
+    this.Do(() => _traces = false);
+
+    // Shift does not change what Enter and Escape do.
+    this.Key("Shift+Enter on check", check, Keys.Enter | Keys.Shift);
+    this.Key("Shift+Enter on push", push, Keys.Enter | Keys.Shift);
+    this.Key("Shift+Escape on list", list, Keys.Escape | Keys.Shift);
+    this.Do(() => { lines.Text = string.Empty; lines.AcceptsReturn = true; this.Start(lines, Keys.Enter | Keys.Shift); }, "Shift+Enter in lines", () => $"{this.Take()}: {lines.Text.Replace("\r", string.Empty).Replace("\n", "|")}");
+
+    // The keyboard goes on from what the code selected, and F4 opens a list.
+    this.Do(() => { list.SelectedIndex = 0; list.SelectedIndex = 1; this.Start(list, Keys.Down); }, "Down after SelectedIndex", () => $"{list.SelectedIndex}");
+    this.Do(() => { combo.Focus(); _log.Clear(); this.Press(Keys.F4); this.Press(Keys.Escape); }, "F4 on combo", () => $"{this.Take()}: {combo.DroppedDown}");
+
     // Validation.
     var refuse = true;
     void Refuse(object? sender, System.ComponentModel.CancelEventArgs e) => e.Cancel = refuse;
@@ -232,6 +273,33 @@ internal sealed class NativeDialogKeyScenario {
     this.Press(key);
   }
 
+  /// <summary>The event the traced controls handle: "down", "suppress" (the key with its character), "press" or "up".</summary>
+  private string _handles = string.Empty;
+
+  private bool _traces = true;
+
+  /// <summary>Notes the key events of <paramref name="control"/>, except those of a modifier.</summary>
+  private void Trace(Control control, string name) {
+    bool Note(string text, string kind) {
+      if (_traces)
+        _log.Add($"{name} {text}");
+      return _traces && _handles == kind;
+    }
+
+    control.KeyDown += (_, e) => {
+      if (e.KeyCode is Keys.ShiftKey or Keys.Menu)
+        return;
+      e.Handled = Note($"down {e.KeyCode}", "down");
+      if (_traces && _handles == "suppress")
+        e.SuppressKeyPress = true;
+    };
+    control.KeyPress += (_, e) => e.Handled = Note($"press {(int)e.KeyChar}", "press");
+    control.KeyUp += (_, e) => {
+      if (e.KeyCode is not (Keys.ShiftKey or Keys.Menu))
+        e.Handled = Note($"up {e.KeyCode}", "up");
+    };
+  }
+
   private void Open(ComboBox combo) {
     combo.Focus();
     if (this.OpenList is { } open)
@@ -299,6 +367,34 @@ internal sealed class NativeDialogKeyScenario {
     ("form sees F5 on a check box in a panel", "form F5"),
     ("form sees F5 on a text box in a panel", "form F5"),
     ("Enter claimed by check", "check KeyDown"),
+    ("Space typed on push", "push down Space, push press 32, push up Space, push Click"),
+    ("K typed on link", "link down K, link press 107, link up K"),
+    ("Space typed on check", "check down Space, check press 32, check up Space, CheckedChanged, CheckStateChanged, check Click"),
+    ("Space typed on radio", "radio down Space, radio press 32, radio up Space, CheckedChanged, radio Click"),
+    ("Down typed on list", "list down Down, list up Down: 1"),
+    ("K typed on combo", "combo down K, combo press 107, combo up K"),
+    ("K typed on track", "track down K, track press 107, track up K"),
+    ("K typed on editor", "editor down K, editor press 107, editor up K"),
+    ("K typed on a check box in a panel", "inner down K, inner press 107, inner up K"),
+    ("K typed on a text box in a panel", "note down K, note press 107, note up K"),
+    ("Enter typed on check", "ok Click, check up Return"),
+    ("Tab typed on check", "radio up Tab"),
+    ("Enter typed on check, no accept button", "check down Return, check press 13, check up Return"),
+    ("form previews Space on push", "form down Space, push down Space, form press 32, push press 32, form up Space, push up Space, push Click"),
+    ("B on list, KeyDown handled", "list down B, list press 98, list up B"),
+    ("B on list, KeyDown suppressed", "list down B, list up B: 0"),
+    ("B on list, KeyPress handled", "list down B, list press 98, list up B: 0"),
+    ("Space on push, KeyUp handled", "push down Space, push press 32, push up Space"),
+    ("Space on check, KeyUp handled", "check down Space, check press 32, check up Space"),
+    ("Space on radio, KeyUp handled", "radio down Space, radio press 32, radio up Space"),
+    ("Space on push, KeyDown handled", "push down Space, push press 32, push up Space"),
+    ("Space on push once more", "push down Space, push press 32, push up Space, push Click"),
+    ("Shift+Enter on check", "ok Click"),
+    ("Shift+Enter on push", "push Click"),
+    ("Shift+Escape on list", "cancel Click"),
+    ("Shift+Enter in lines", ": |"),
+    ("Down after SelectedIndex", "2"),
+    ("F4 on combo", "DropDown, DropDownClosed: False"),
     ("Enter on an invalid check", ": check"),
     ("Tab from an invalid check", "check"),
     ("Escape on an invalid check", "cancel Click: check"),

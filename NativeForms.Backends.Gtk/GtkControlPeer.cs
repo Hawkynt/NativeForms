@@ -708,14 +708,75 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   private protected virtual bool ActsOnEnter => false;
 
   /// <summary>
-  /// Wires "key-press-event" on the focus-taking widget. The focused widget hears a key before the window's own Tab,
-  /// arrow and default-button bindings do, and this handler runs ahead of the widget's class handler, so a key the core
+  /// Whether the widget is a button, which Space clicks when it goes up, as in Windows Forms. GTK would click it a quarter
+  /// of a second after the press, and again and again while the key is held.
+  /// </summary>
+  private protected virtual bool ClicksOnSpace => false;
+
+  /// <summary>Whether the widget looks something up by the characters typed, which a consumed character has to stop.</summary>
+  private protected virtual bool ActsOnCharacters => false;
+
+  /// <summary>The button Space went down on and has not come up from yet.</summary>
+  private static GtkControlPeer? _pressedBySpace;
+
+  /// <summary>
+  /// Wires the key signals of the focus-taking widget. The focused widget hears a key before the window's own Tab,
+  /// arrow and default-button bindings do, and these handlers run ahead of the widget's class handlers, so a key the core
   /// consumes is one GTK never acts on.
   /// </summary>
   private unsafe void ConnectKeySignal() {
-    if (this.OffersKeys && this.FocusWidget is var widget and not 0)
-      NativeMethods.g_signal_connect_data(
-          widget, "key-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPressSignal, this.PinSelf(), 0, 0);
+    if (!this.OffersKeys || this.FocusWidget is not (var widget and not 0))
+      return;
+
+    var data = this.PinSelf();
+    NativeMethods.g_signal_connect_data(
+        widget, "key-press-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyPressSignal, data, 0, 0);
+    NativeMethods.g_signal_connect_data(
+        widget, "key-release-event", (nint)(delegate* unmanaged[Cdecl]<nint, nint, nint, int>)&OnKeyReleaseSignal, data, 0, 0);
+  }
+
+  /// <summary>
+  /// The core's part and the widget's part of a key going down; returns whether GTK has nothing left to do. The key's
+  /// character follows it even when the key was handled, as Windows posts it before the key is.
+  /// </summary>
+  private bool OnWidgetKeyDown(Control owner, Keys key, KeyModifiers modifiers, char typed) {
+    var e = new KeyEventArgs(key, modifiers);
+    var taken = owner.OfferWidgetKey(e);
+    if (typed != '\0' && !e.SuppressKeyPress && _widget != 0)
+      taken |= owner.OfferWidgetCharacter(ref typed) && this.ActsOnCharacters;
+
+    if (taken || _widget == 0) // a handler may have closed the window
+      return true;
+    if (key == Keys.Enter)
+      return !this.ActsOnEnter;
+    if (e.KeyData != Keys.Space || !this.ClicksOnSpace)
+      return false;
+
+    _pressedBySpace = this;
+    NativeMethods.gtk_widget_set_state_flags(_widget, NativeMethods.GTK_STATE_FLAG_ACTIVE, 0);
+    return true;
+  }
+
+  /// <summary>The same for a key going up, which clicks the button Space went down on unless a handler took the release.</summary>
+  private bool OnWidgetKeyUp(Control owner, Keys key, KeyModifiers modifiers) {
+    var taken = owner.OfferWidgetKeyUp(new KeyEventArgs(key, modifiers));
+    if (key != Keys.Space || _pressedBySpace is not { } pressed)
+      return taken;
+
+    pressed.EndSpace();
+    if (!taken && ReferenceEquals(pressed, this) && _widget != 0)
+      NativeMethods.gtk_button_clicked(_widget);
+    return true;
+  }
+
+  /// <summary>Shows the button Space went down on as released.</summary>
+  private void EndSpace() {
+    if (!ReferenceEquals(_pressedBySpace, this))
+      return;
+
+    _pressedBySpace = null;
+    if (_widget != 0)
+      NativeMethods.gtk_widget_unset_state_flags(_widget, NativeMethods.GTK_STATE_FLAG_ACTIVE);
   }
 
   /// <summary>Native "key-press-event" handler, shaped as <c>gboolean (GtkWidget*, GdkEvent*, gpointer)</c>.</summary>
@@ -728,8 +789,8 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
 
       ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
       MarkOffered(eventPtr);
-      var key = GtkCanvasPeer.ToKey(in e);
-      return owner.OfferWidgetKey(new KeyEventArgs(key, GtkCanvasPeer.ToModifiers(e.State))) || (key == Keys.Enter && !peer.ActsOnEnter) ? 1 : 0;
+      var modifiers = GtkCanvasPeer.ToModifiers(e.State);
+      return Bool(peer.OnWidgetKeyDown(owner, GtkCanvasPeer.ToKey(in e), modifiers, GtkCanvasPeer.TypedCharacter(e.KeyVal, modifiers)));
     } catch (Exception exception) {
       Application.OnNativeCallbackException(exception);
     }
@@ -737,19 +798,37 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
     return 0;
   }
 
-  /// <summary>The key press the focused widget has offered to the core last.</summary>
+  /// <summary>Native "key-release-event" handler, shaped as <c>gboolean (GtkWidget*, GdkEvent*, gpointer)</c>.</summary>
+  [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
+  private static unsafe int OnKeyReleaseSignal(nint widget, nint eventPtr, nint userData) {
+    try {
+      if (userData == 0 || GCHandle.FromIntPtr(userData).Target is not GtkControlPeer { Owner: { } owner } peer
+          || NativeMethods.gtk_widget_is_focus(widget) == 0)
+        return 0;
+
+      ref var e = ref Unsafe.AsRef<GdkEventKey>((void*)eventPtr);
+      MarkOffered(eventPtr);
+      return Bool(peer.OnWidgetKeyUp(owner, GtkCanvasPeer.ToKey(in e), GtkCanvasPeer.ToModifiers(e.State)));
+    } catch (Exception exception) {
+      Application.OnNativeCallbackException(exception);
+    }
+
+    return 0;
+  }
+
+  /// <summary>The key press or release the focused widget has offered to the core last.</summary>
   private static (nint Event, uint Time, uint Key) _offered;
 
   /// <summary>
-  /// Remembers that the focused widget offered this key press. GTK hands one it leaves alone up to the widgets around
+  /// Remembers that the focused widget offered this key. GTK hands one it leaves alone up to the widgets around
   /// it, and a canvas there (a panel) would report it to the core a second time.
   /// </summary>
-  private protected static unsafe void MarkOffered(nint eventPtr) {
+  internal static unsafe void MarkOffered(nint eventPtr) {
     var e = (GdkEventKey*)eventPtr;
     _offered = (eventPtr, e->Time, e->KeyVal);
   }
 
-  /// <summary>Whether this key press came up from a widget inside that has offered it already.</summary>
+  /// <summary>Whether this key came up from a widget inside that has offered it already.</summary>
   private protected unsafe bool WasOffered(nint eventPtr) {
     var e = (GdkEventKey*)eventPtr;
     return _offered == (eventPtr, e->Time, e->KeyVal) && NativeMethods.gtk_widget_is_focus(_widget) == 0;
@@ -1054,11 +1133,13 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   [UnmanagedCallersOnly(CallConvs = new[] { typeof(CallConvCdecl) })]
   private static int OnFocusOutSignal(nint widget, nint eventPtr, nint userData) {
     try {
-      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer)
+      if (userData != 0 && GCHandle.FromIntPtr(userData).Target is GtkControlPeer peer) {
+        peer.EndSpace();
         if (peer.HasListOpen)
           peer._lentFocus = true;
         else
           peer.LostFocus?.Invoke(peer, EventArgs.Empty);
+      }
 
       return 0;
     } catch (Exception exception) {
@@ -1072,6 +1153,7 @@ internal abstract class GtkControlPeer : IControlPeer, IRightToLeftLayoutPeer {
   public virtual void Dispose() {
     // Destroy before freeing the pinning handle: destroying can emit signals ("destroy",
     // "focus-out-event" …) whose callbacks recover the peer through that handle.
+    this.EndSpace();
     if (_widget != 0) {
       NativeMethods.gtk_widget_destroy(_widget);
       _widget = 0;

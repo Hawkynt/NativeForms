@@ -348,7 +348,7 @@ public class RadioButton : ButtonBase {
   /// <summary>Space selects on the key <em>release</em>, like the Windows Forms button base — a
   /// held key must not auto-repeat the click.</summary>
   protected override void OnKeyUp(KeyEventArgs e) {
-    if (e.KeyCode is not Keys.Space)
+    if (e.KeyCode is not Keys.Space || e.IsWidgetKey) // the platform widget clicks itself
       return;
 
     this.OnClick(EventArgs.Empty);

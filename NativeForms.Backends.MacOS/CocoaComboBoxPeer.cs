@@ -31,6 +31,9 @@ internal sealed class CocoaComboBoxPeer : CocoaControlPeer, IComboBoxPeer {
   private readonly nint _openObserver;
   private readonly nint _closeObserver;
 
+  /// <inheritdoc/>
+  private protected override bool ActsOnCharacters => true;
+
   public CocoaComboBoxPeer()
       : base(Create()) {
     if (this.Handle == 0)
