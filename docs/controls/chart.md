@@ -139,6 +139,9 @@ categories come from `AxisLabel` or `XValue` as for columns.
 | `CalendarHeatmap` | A cell per day; more than a year stands year under year. | |
 | `Seasonal` | The values of each month, quarter, week or day (`Options.Period`) over each other and their mean. X is a date with `XAxis.ScaleType = DateTime`, else a running number. | |
 | `Spiral` | Shaded pieces along a spiral of `Options.Turns` turns. | |
+| **Prices** | | |
+| `Waterfall` | Changes, each from where the last one ended; a `new ChartTotal(name)` stands from zero to the sum so far. | |
+| `Kagi`, `Renko`, `PointFigure` | The moves of a price without its time, in steps of `Options.BoxSize`, turning after `Options.ReversalAmount`. | price, or high, low, open, close |
 
 Maps run from 0 to 100 to the right and upwards, or over the `Minimum` and `Maximum` of the axes, so projected
 coordinates fit as they are; no map data is included. The regions of a map that is not a choropleth are drawn as
@@ -159,7 +162,8 @@ series.Points.Add(new ChartNode("photos", "Photos", 74, parentId: "media"));
 
 Settings only some types know are on `ChartSeries.Options`: `HoleRatio`, `Columns`, `UnitValue`,
 `TreemapLayout`, `Bands`, `LowColor`, `CenterX`, `CenterY`,
-`QuadrantNames`, `Levels`, `Period`, `Turns`, `ShowToday`.
+`QuadrantNames`, `Levels`, `Period`, `Turns`, `ShowToday`,
+`BoxSize`, `ReversalAmount`.
 
 A renderer of your own derives from `ShapeRenderer`: override `LayoutShapes` and add rectangles, ellipses,
 polygons, lines and texts to the `ChartShapes` it is given, each with the index of its series and point.

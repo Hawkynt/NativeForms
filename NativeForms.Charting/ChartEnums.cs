@@ -262,6 +262,18 @@ public enum ChartType {
 
   /// <summary>The points along a spiral, the stronger the colour the higher the value.</summary>
   Spiral,
+
+  /// <summary>Bars that each start where the last one ended: what adds to a sum and what takes from it (<see cref="ChartTotal"/> for the sums).</summary>
+  Waterfall,
+
+  /// <summary>One price line that turns only when the price does by enough, thick above its last high and thin below its last low.</summary>
+  Kagi,
+
+  /// <summary>Bricks of equal height, a new one each time the price has moved by one.</summary>
+  Renko,
+
+  /// <summary>Columns of crosses while the price rises and circles while it falls, one per box of price.</summary>
+  PointFigure,
 }
 
 /// <summary>The shape drawn at a data point.</summary>
