@@ -425,13 +425,11 @@ src/Ookii.Dialogs.WinForms/DialogHelper.cs | DrawText | NeedsAttention | 2
 src/Ookii.Dialogs.WinForms/DialogHelper.cs | GetTextHeight | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/DialogHelper.cs | SizeDialog | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/DialogHelper.cs | System.Windows.Forms | Adjusted | 1
-src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS0103 | NeedsAttention | 1
-src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS1069 | NeedsAttention | 4
+src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS1069 | NeedsAttention | 5
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | CS8852 | NeedsAttention | 4
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | Category | Adjusted | 3
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | DefaultValue | Adjusted | 2
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | Description | Adjusted | 3
-src/Ookii.Dialogs.WinForms/ExtendedForm.cs | OnLoad | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | OnPaintBackground | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | System.Windows.Forms | Adjusted | 1
 src/Ookii.Dialogs.WinForms/ExtendedForm.cs | WndProc | NeedsAttention | 1
@@ -440,7 +438,6 @@ src/Ookii.Dialogs.WinForms/Glass.cs | MeasureCompositedText | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/Glass.cs | System.Windows.Forms | Adjusted | 1
 src/Ookii.Dialogs.WinForms/InputDialog.cs | Browsable | Adjusted | 1
 src/Ookii.Dialogs.WinForms/InputDialog.cs | CS0535 | NeedsAttention | 2
-src/Ookii.Dialogs.WinForms/InputDialog.cs | CS1729 | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/InputDialog.cs | Category | Adjusted | 10
 src/Ookii.Dialogs.WinForms/InputDialog.cs | DefaultEvent | Adjusted | 1
 src/Ookii.Dialogs.WinForms/InputDialog.cs | DefaultProperty | Adjusted | 1
@@ -454,7 +451,6 @@ src/Ookii.Dialogs.WinForms/InputDialog.designer.cs | Dispose(bool) | Adjusted | 
 src/Ookii.Dialogs.WinForms/InputDialog.designer.cs | components | Mapped | 1
 src/Ookii.Dialogs.WinForms/InputDialog.designer.cs | source | Form | 1
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS0117 | NeedsAttention | 1
-src/Ookii.Dialogs.WinForms/InputDialogForm.cs | CS0246 | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | DrawText | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | DrawThemeBackground | NeedsAttention | 1
 src/Ookii.Dialogs.WinForms/InputDialogForm.cs | Font | Adjusted | 1
@@ -647,7 +643,6 @@ src/Ookii.Dialogs.WinForms/TaskDialogRadioButton.cs | Category | Adjusted | 1
 src/Ookii.Dialogs.WinForms/TaskDialogRadioButton.cs | DefaultValue | Adjusted | 1
 src/Ookii.Dialogs.WinForms/TaskDialogRadioButton.cs | Description | Adjusted | 1
 src/Ookii.Dialogs.WinForms/VistaFileDialog.cs | Browsable | Adjusted | 3
-src/Ookii.Dialogs.WinForms/VistaFileDialog.cs | CS0117 | NeedsAttention | 3
 src/Ookii.Dialogs.WinForms/VistaFileDialog.cs | Category | Adjusted | 14
 src/Ookii.Dialogs.WinForms/VistaFileDialog.cs | DefaultEvent | Adjusted | 1
 src/Ookii.Dialogs.WinForms/VistaFileDialog.cs | DefaultProperty | Adjusted | 1

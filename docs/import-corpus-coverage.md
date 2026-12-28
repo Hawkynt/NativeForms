@@ -10,7 +10,7 @@ corpus form sets or subscribes it. Each member is counted for the type that decl
 a `Label` counts for `Control`. Members set only in code-behind are not counted.
 
 53 samples, 376 converted forms and user controls; 67 of
-120 mapped designable types are used, 53 are untested.
+128 mapped designable types are used, 61 are untested.
 
 ## Types
 
@@ -81,6 +81,14 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.GroupBox` | `GroupBox` | 5 | 0 of 4 |
 | `System.Windows.Forms.HScrollBar` | `HScrollBar` | 2 | – |
 | `System.Windows.Forms.HelpProvider` | `HelpProvider` | 0 | 0 of 2 |
+| `System.Windows.Forms.HtmlDocument` | `Hawkynt.NativeForms.WinForms.HtmlDocument` | 0 | 0 of 30 |
+| `System.Windows.Forms.HtmlElement` | `Hawkynt.NativeForms.WinForms.HtmlElement` | 0 | 0 of 42 |
+| `System.Windows.Forms.HtmlElementCollection` | `Hawkynt.NativeForms.WinForms.HtmlElementCollection` | 0 | 0 of 1 |
+| `System.Windows.Forms.HtmlElementErrorEventArgs` | `Hawkynt.NativeForms.WinForms.HtmlElementErrorEventArgs` | 0 | 0 of 4 |
+| `System.Windows.Forms.HtmlElementEventArgs` | `Hawkynt.NativeForms.WinForms.HtmlElementEventArgs` | 0 | 0 of 13 |
+| `System.Windows.Forms.HtmlHistory` | `Hawkynt.NativeForms.WinForms.HtmlHistory` | 0 | 0 of 1 |
+| `System.Windows.Forms.HtmlWindow` | `Hawkynt.NativeForms.WinForms.HtmlWindow` | 0 | 0 of 19 |
+| `System.Windows.Forms.HtmlWindowCollection` | `Hawkynt.NativeForms.WinForms.HtmlWindowCollection` | 0 | 0 of 1 |
 | `System.Windows.Forms.IWin32Window` | `IWin32Window` | 0 | 0 of 1 |
 | `System.Windows.Forms.ImageList` | `ImageList` | 8 | 3 of 5 |
 | `System.Windows.Forms.Label` | `Label` | 65 | 8 of 14 |
@@ -112,8 +120,8 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.SplitContainer` | `SplitContainer` | 3 | 3 of 13 |
 | `System.Windows.Forms.Splitter` | `Splitter` | 3 | 4 of 5 |
 | `System.Windows.Forms.SplitterPanel` | `Panel` | 0 | – |
-| `System.Windows.Forms.StatusBar` | `StatusStrip` | 0 | 0 of 4 |
-| `System.Windows.Forms.StatusBarPanel` | `ToolStripStatusLabel` | 0 | 0 of 10 |
+| `System.Windows.Forms.StatusBar` | `StatusStrip` | 0 | 0 of 5 |
+| `System.Windows.Forms.StatusBarPanel` | `ToolStripStatusLabel` | 0 | 0 of 11 |
 | `System.Windows.Forms.StatusStrip` | `StatusStrip` | 4 | 2 of 2 |
 | `System.Windows.Forms.TabControl` | `TabControl` | 3 | 6 of 18 |
 | `System.Windows.Forms.TabPage` | `TabPage` | 4 | 1 of 3 |
@@ -122,15 +130,15 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.TextBoxBase` (base) | `TextBox` | 0 | 5 of 15 |
 | `System.Windows.Forms.ThreadExceptionDialog` | `ThreadExceptionDialog` | 0 | – |
 | `System.Windows.Forms.Timer` | `Timer` | 4 | 3 of 4 |
-| `System.Windows.Forms.ToolBar` | `ToolStrip` | 0 | 0 of 5 |
-| `System.Windows.Forms.ToolBarButton` | `ToolStripButton` | 0 | 0 of 11 |
+| `System.Windows.Forms.ToolBar` | `ToolStrip` | 0 | 0 of 12 |
+| `System.Windows.Forms.ToolBarButton` | `ToolStripButton` | 0 | 0 of 13 |
 | `System.Windows.Forms.ToolStrip` | `ToolStrip` | 5 | 13 of 24 |
 | `System.Windows.Forms.ToolStripButton` | `ToolStripButton` | 6 | 4 of 5 |
 | `System.Windows.Forms.ToolStripComboBox` | `ToolStripComboBox` | 1 | 3 of 16 |
 | `System.Windows.Forms.ToolStripContainer` | `ToolStripContainer` | 0 | 0 of 9 |
 | `System.Windows.Forms.ToolStripContentPanel` | `ToolStripContentPanel` | 0 | 0 of 4 |
 | `System.Windows.Forms.ToolStripControlHost` (base) | `ToolStripControlHost` | 0 | 2 of 8 |
-| `System.Windows.Forms.ToolStripDropDown` (base) | `ToolStripDropDown` | 0 | 2 of 9 |
+| `System.Windows.Forms.ToolStripDropDown` (base) | `ToolStripDropDown` | 0 | 2 of 15 |
 | `System.Windows.Forms.ToolStripDropDownButton` | `ToolStripDropDownButton` | 3 | 0 of 1 |
 | `System.Windows.Forms.ToolStripDropDownItem` (base) | `ToolStripDropDownItem` | 0 | 2 of 5 |
 | `System.Windows.Forms.ToolStripDropDownMenu` (base) | `ToolStripDropDownMenu` | 0 | 0 of 2 |
@@ -151,7 +159,7 @@ a `Label` counts for `Control`. Members set only in code-behind are not counted.
 | `System.Windows.Forms.UpDownBase` (base) | `UpDownBase` | 0 | 1 of 7 |
 | `System.Windows.Forms.UserControl` | `UserControl` | 147 | 2 of 7 |
 | `System.Windows.Forms.VScrollBar` | `VScrollBar` | 2 | – |
-| `System.Windows.Forms.WebBrowser` | `WebView` | 1 | 0 of 25 |
+| `System.Windows.Forms.WebBrowser` | `WebView` | 1 | 0 of 28 |
 
 ## Untested types
 
@@ -192,6 +200,14 @@ Mapped designable types no corpus form creates.
 - `System.Windows.Forms.FlatButtonAppearance`
 - `System.Windows.Forms.FontDialog`
 - `System.Windows.Forms.HelpProvider`
+- `System.Windows.Forms.HtmlDocument`
+- `System.Windows.Forms.HtmlElement`
+- `System.Windows.Forms.HtmlElementCollection`
+- `System.Windows.Forms.HtmlElementErrorEventArgs`
+- `System.Windows.Forms.HtmlElementEventArgs`
+- `System.Windows.Forms.HtmlHistory`
+- `System.Windows.Forms.HtmlWindow`
+- `System.Windows.Forms.HtmlWindowCollection`
 - `System.Windows.Forms.IWin32Window`
 - `System.Windows.Forms.MainMenu`
 - `System.Windows.Forms.MdiClient`
@@ -277,6 +293,14 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `Form`: `Activated`, `AutoScale`, `AutoScaleBaseSize`, `AutoSize`, `AutoSizeChanged`, `AutoSizeMode`, `AutoValidate`, `AutoValidateChanged`, `Closed`, `Closing`, `Deactivate`, `FormBorderColor`, `FormBorderColorChanged`, `FormCaptionBackColor`, `FormCaptionBackColorChanged`, `FormCaptionTextColor`, `FormCaptionTextColorChanged`, `FormClosed`, `FormCornerPreference`, `FormCornerPreferenceChanged`, `FormScreenCaptureMode`, `HelpButtonClicked`, `Icon`, `InputLanguageChanged`, `InputLanguageChanging`, `MaximizedBoundsChanged`, `MaximumSizeChanged`, `MdiChildActivate`, `MdiChildrenMinimizedAnchorBottom`, `Menu`, `MinimumSizeChanged`, `ResizeBegin`, `ResizeEnd`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `TransparencyKey`
 - `GroupBox`: `AutoSize`, `AutoSizeChanged`, `AutoSizeMode`, `FlatStyle`
 - `HelpProvider`: `HelpNamespace`, `Tag`
+- `HtmlDocument`: `ActiveElement`, `ActiveLinkColor`, `All`, `BackColor`, `Body`, `Click`, `ContextMenuShowing`, `Cookie`, `DefaultEncoding`, `Domain`, `Encoding`, `Focused`, `Focusing`, `ForeColor`, `Forms`, `Images`, `LinkColor`, `Links`, `LosingFocus`, `MouseDown`, `MouseLeave`, `MouseMove`, `MouseOver`, `MouseUp`, `RightToLeft`, `Stop`, `Title`, `Url`, `VisitedLinkColor`, `Window`
+- `HtmlElement`: `All`, `CanHaveChildren`, `Children`, `Click`, `ClientRectangle`, `Document`, `DoubleClick`, `Drag`, `DragEnd`, `DragLeave`, `DragOver`, `Enabled`, `FirstChild`, `Focusing`, `GotFocus`, `Id`, `InnerHtml`, `InnerText`, `KeyDown`, `KeyPress`, `KeyUp`, `LosingFocus`, `LostFocus`, `MouseDown`, `MouseEnter`, `MouseLeave`, `MouseMove`, `MouseOver`, `MouseUp`, `Name`, `NextSibling`, `OffsetParent`, `OffsetRectangle`, `OuterHtml`, `OuterText`, `Parent`, `ScrollLeft`, `ScrollRectangle`, `ScrollTop`, `Style`, `TabIndex`, `TagName`
+- `HtmlElementCollection`: `Count`
+- `HtmlElementErrorEventArgs`: `Description`, `Handled`, `LineNumber`, `Url`
+- `HtmlElementEventArgs`: `AltKeyPressed`, `BubbleEvent`, `ClientMousePosition`, `CtrlKeyPressed`, `EventType`, `FromElement`, `KeyPressedCode`, `MouseButtonsPressed`, `MousePosition`, `OffsetMousePosition`, `ReturnValue`, `ShiftKeyPressed`, `ToElement`
+- `HtmlHistory`: `Length`
+- `HtmlWindow`: `Document`, `Error`, `Frames`, `GotFocus`, `History`, `IsClosed`, `Load`, `LostFocus`, `Name`, `Opener`, `Parent`, `Position`, `Resize`, `Scroll`, `Size`, `StatusBarText`, `Unload`, `Url`, `WindowFrameElement`
+- `HtmlWindowCollection`: `Count`
 - `IWin32Window`: `Handle`
 - `ImageList`: `ImageStream`, `Tag`
 - `Label`: `AutoEllipsis`, `AutoSizeChanged`, `Image`, `ImageKey`, `LiveSetting`, `TextAlignChanged`
@@ -305,23 +329,23 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `ScrollBar`: `Minimum`, `SmallChange`, `Value`
 - `SplitContainer`: `FixedPanel`, `IsSplitterFixed`, `Orientation`, `Panel1Collapsed`, `Panel1MinSize`, `Panel2Collapsed`, `Panel2MinSize`, `SplitterIncrement`, `SplitterMoved`, `SplitterMoving`
 - `Splitter`: `MinExtra`
-- `StatusBar`: `PanelClick`, `Panels`, `ShowPanels`, `SizingGrip`
-- `StatusBarPanel`: `Alignment`, `AutoSize`, `BorderStyle`, `Icon`, `MinWidth`, `Parent`, `Tag`, `Text`, `ToolTipText`, `Width`
+- `StatusBar`: `DrawItem`, `PanelClick`, `Panels`, `ShowPanels`, `SizingGrip`
+- `StatusBarPanel`: `Alignment`, `AutoSize`, `BorderStyle`, `Icon`, `MinWidth`, `Parent`, `Style`, `Tag`, `Text`, `ToolTipText`, `Width`
 - `TabControl`: `Appearance`, `Deselected`, `Deselecting`, `DrawItem`, `HotTrack`, `ImageList`, `Padding`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Selected`, `SelectedIndexChanged`, `Selecting`
 - `TabPage`: `ImageIndex`, `ImageKey`
 - `TableLayoutPanel`: `CellPaint`
 - `TextBox`: `AutoCompleteMode`, `AutoCompleteSource`, `CharacterCasing`, `TextAlignChanged`
 - `TextBoxBase`: `AcceptsTabChanged`, `BorderStyleChanged`, `HideSelection`, `HideSelectionChanged`, `Lines`, `MaxLength`, `ModifiedChanged`, `MultilineChanged`, `ReadOnlyChanged`, `ShortcutsEnabled`
 - `Timer`: `Tag`
-- `ToolBar`: `ButtonClick`, `ButtonDropDown`, `DropDownArrows`, `ImageList`, `ShowToolTips`
-- `ToolBarButton`: `DropDownMenu`, `Enabled`, `ImageIndex`, `ImageKey`, `PartialPush`, `Pushed`, `Style`, `Tag`, `Text`, `ToolTipText`, `Visible`
+- `ToolBar`: `Appearance`, `AutoSizeChanged`, `BorderStyle`, `ButtonClick`, `ButtonDropDown`, `ButtonSize`, `Buttons`, `DropDownArrows`, `ImageList`, `ImageSize`, `ShowToolTips`, `TextAlign`
+- `ToolBarButton`: `DropDownMenu`, `Enabled`, `ImageIndex`, `ImageKey`, `Parent`, `PartialPush`, `Pushed`, `Rectangle`, `Style`, `Tag`, `Text`, `ToolTipText`, `Visible`
 - `ToolStrip`: `AllowMerge`, `AutoSizeChanged`, `BeginDrag`, `EndDrag`, `ItemAdded`, `ItemRemoved`, `LayoutCompleted`, `LayoutStyleChanged`, `PaintGrip`, `RendererChanged`, `TextDirection`
 - `ToolStripButton`: `CheckStateChanged`
 - `ToolStripComboBox`: `AutoCompleteMode`, `AutoCompleteSource`, `DropDown`, `DropDownClosed`, `DropDownHeight`, `DropDownStyleChanged`, `DropDownWidth`, `FlatStyle`, `IntegralHeight`, `MaxLength`, `Sorted`, `TextChanged`, `TextUpdate`
 - `ToolStripContainer`: `BottomToolStripPanel`, `BottomToolStripPanelVisible`, `ContentPanel`, `LeftToolStripPanel`, `LeftToolStripPanelVisible`, `RightToolStripPanel`, `RightToolStripPanelVisible`, `TopToolStripPanel`, `TopToolStripPanelVisible`
 - `ToolStripContentPanel`: `Load`, `RenderMode`, `Renderer`, `RendererChanged`
 - `ToolStripControlHost`: `CausesValidation`, `Enter`, `KeyUp`, `Leave`, `Validated`, `Validating`
-- `ToolStripDropDown`: `AllowMerge`, `AutoClose`, `Closing`, `DefaultDropDownDirection`, `DropShadowEnabled`, `Opened`, `RightToLeft`
+- `ToolStripDropDown`: `AllowMerge`, `AutoClose`, `AutoSize`, `BackColor`, `Closing`, `DefaultDropDownDirection`, `DropShadowEnabled`, `Font`, `ForeColor`, `MinimumSize`, `Opened`, `RenderMode`, `RightToLeft`
 - `ToolStripDropDownButton`: `ShowDropDownArrow`
 - `ToolStripDropDownItem`: `DropDown`, `DropDownClosed`, `DropDownOpened`
 - `ToolStripDropDownMenu`: `ShowCheckMargin`, `ShowImageMargin`
@@ -340,7 +364,7 @@ Mapped own members no converted corpus form sets or subscribes, by declaring typ
 - `TreeView`: `AfterLabelEdit`, `BeforeCheck`, `BeforeCollapse`, `BeforeExpand`, `BeforeLabelEdit`, `BeforeSelect`, `DrawMode`, `DrawNode`, `ImageKey`, `ItemDrag`, `ItemHeight`, `LabelEdit`, `LineColor`, `NodeMouseClick`, `NodeMouseDoubleClick`, `NodeMouseHover`, `PathSeparator`, `RightToLeftLayout`, `RightToLeftLayoutChanged`, `Scrollable`, `SelectedImageKey`, `StateImageList`
 - `UpDownBase`: `AutoSize`, `AutoSizeChanged`, `BorderStyle`, `InterceptArrowKeys`, `ReadOnly`, `UpDownAlign`
 - `UserControl`: `AutoSize`, `AutoSizeChanged`, `AutoSizeMode`, `AutoValidate`, `AutoValidateChanged`
-- `WebBrowser`: `AllowNavigation`, `AllowWebBrowserDrop`, `CanGoBackChanged`, `CanGoForwardChanged`, `DocumentCompleted`, `DocumentText`, `EncryptionLevel`, `EncryptionLevelChanged`, `FileDownload`, `IsBusy`, `IsOffline`, `IsWebBrowserContextMenuEnabled`, `Navigated`, `Navigating`, `NewWindow`, `ObjectForScripting`, `ProgressChanged`, `ReadyState`, `ScriptErrorsSuppressed`, `ScrollBarsEnabled`, `StatusText`, `StatusTextChanged`, `Url`, `Version`, `WebBrowserShortcutsEnabled`
+- `WebBrowser`: `AllowNavigation`, `AllowWebBrowserDrop`, `CanGoBackChanged`, `CanGoForwardChanged`, `Document`, `DocumentCompleted`, `DocumentStream`, `DocumentText`, `DocumentType`, `EncryptionLevel`, `EncryptionLevelChanged`, `FileDownload`, `IsBusy`, `IsOffline`, `IsWebBrowserContextMenuEnabled`, `Navigated`, `Navigating`, `NewWindow`, `ObjectForScripting`, `ProgressChanged`, `ReadyState`, `ScriptErrorsSuppressed`, `ScrollBarsEnabled`, `StatusText`, `StatusTextChanged`, `Url`, `Version`, `WebBrowserShortcutsEnabled`
 
 ## Original against conversion
 

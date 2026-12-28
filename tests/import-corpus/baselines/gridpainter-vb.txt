@@ -1,5 +1,3 @@
-AssemblyInfo.cs | CS0119 | NeedsAttention | 3
-AssemblyInfo.cs | System.Windows.Forms | Adjusted | 1
 AssemblyInfo.vb | Encoding | Adjusted | 1
 Dir2Mnu.cs | CS1503 | NeedsAttention | 1
 Dir2Mnu.cs | MenuItem.IsParent | Adjusted | 1
@@ -23,7 +21,6 @@ INIReader.vb | DllImport WritePrivateProfileString | NeedsAttention | 1
 INIReader.vb | DllImport WritePrivateProfileStruct | NeedsAttention | 1
 INIReader.vb | Encoding | Adjusted | 1
 Microsoft.Common.CurrentVersion.targets | MSB3822 | NeedsAttention | 1
-PCStitch.cs | CS0119 | NeedsAttention | 1
 PCStitch.cs | CS1061 | NeedsAttention | 3
 PCStitch.cs | FromFile5 | NeedsAttention | 1
 PCStitch.cs | FromFile6 | NeedsAttention | 1
@@ -51,12 +48,15 @@ Patterns.csproj | api | System.Drawing.Bitmap..ctor(string) | 4
 Patterns.csproj | api | System.Drawing.Bitmap.GetPixel(int, int) | 10
 Patterns.csproj | api | System.Drawing.Bitmap.SetPixel(int, int, Color) | 2
 Patterns.csproj | api | System.Drawing.Color | 36
+Patterns.csproj | api | System.Drawing.Color.B then ToString | 1
 Patterns.csproj | api | System.Drawing.Color.B | 1
 Patterns.csproj | api | System.Drawing.Color.Black | 4
 Patterns.csproj | api | System.Drawing.Color.Equals(Color) | 2
 Patterns.csproj | api | System.Drawing.Color.FromArgb(int, int, int) | 1
 Patterns.csproj | api | System.Drawing.Color.FromArgb(int, int, int, int) | 1
+Patterns.csproj | api | System.Drawing.Color.G then ToString | 1
 Patterns.csproj | api | System.Drawing.Color.G | 1
+Patterns.csproj | api | System.Drawing.Color.R then ToString | 1
 Patterns.csproj | api | System.Drawing.Color.R | 1
 Patterns.csproj | api | System.Drawing.Color.Red | 1
 Patterns.csproj | api | System.Drawing.Color.ToArgb() | 24
@@ -71,7 +71,9 @@ Patterns.csproj | api | System.Drawing.FontStyle | 1
 Patterns.csproj | api | System.Drawing.FontStyle.Regular | 1
 Patterns.csproj | api | System.Drawing.Graphics | 11
 Patterns.csproj | api | System.Drawing.Graphics.ClipBounds | 2
+Patterns.csproj | api | System.Drawing.Graphics.DrawImage(Image, Rectangle, Rectangle, GraphicsUnit) | 1
 Patterns.csproj | api | System.Drawing.Graphics.DrawImage(Image, Rectangle, int, int, int, int, GraphicsUnit, ImageAttributes) | 4
+Patterns.csproj | api | System.Drawing.Graphics.DrawImage(Image, int, int) | 1
 Patterns.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, Rectangle) | 1
 Patterns.csproj | api | System.Drawing.Graphics.FillRectangle(Brush, RectangleF) | 2
 Patterns.csproj | api | System.Drawing.Graphics.FromImage(Image) | 5
@@ -165,6 +167,8 @@ Patterns.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System
 Patterns.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.OpenFileDialog | 1
 Patterns.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() on System.Windows.Forms.SaveFileDialog | 3
 Patterns.csproj | api | System.Windows.Forms.CommonDialog.ShowDialog() | 7
+Patterns.csproj | api | System.Windows.Forms.ContainerControl.Validate() on System.Windows.Forms.Form | 2
+Patterns.csproj | api | System.Windows.Forms.ContainerControl.Validate() | 2
 Patterns.csproj | api | System.Windows.Forms.Control | 4
 Patterns.csproj | api | System.Windows.Forms.Control.Anchor (set) | 2
 Patterns.csproj | api | System.Windows.Forms.Control.Anchor on System.Windows.Forms.Panel | 2
@@ -555,7 +559,6 @@ frmColorCount.Designer.cs | PictureBox.Size | Same | 1
 frmColorCount.Designer.cs | PictureBox.TabIndex | Same | 1
 frmColorCount.Designer.cs | PictureBox.TabStop | Same | 1
 frmColorCount.Designer.cs | SaveFileDialog.FileOk | Same | 1
-frmColorCount.Designer.cs | System.Windows.Forms | Adjusted | 1
 frmColorCount.Designer.cs | component | Button | 2
 frmColorCount.Designer.cs | component | Label | 2
 frmColorCount.Designer.cs | component | ListBox | 1
@@ -623,8 +626,6 @@ frmColorCount.Designer.cs | this.lblCount.TabIndex | Mapped | 1
 frmColorCount.Designer.cs | this.lblCount.Text | Mapped | 1
 frmColorCount.Designer.cs | this.sfd | Mapped | 1
 frmColorCount.Designer.cs | this.sfd.FileOk | Mapped | 1
-frmColorCount.cs | CS0119 | NeedsAttention | 9
-frmColorCount.cs | System.Windows.Forms | Adjusted | 1
 frmColorCount.cs | frmColorCount | Adjusted | 1
 frmColorCount.vb | InputBox | NeedsAttention | 1
 frmColorCount.vb | ListBox1.DoubleClick | Adjusted | 1
@@ -779,16 +780,14 @@ frmFileNew.Designer.cs | this.txtWidth.Name | Mapped | 1
 frmFileNew.Designer.cs | this.txtWidth.Size | Mapped | 1
 frmFileNew.Designer.cs | this.txtWidth.TabIndex | Mapped | 1
 frmFileNew.Designer.cs | this.txtWidth.Text | Mapped | 1
-frmFileNew.cs | CS0119 | NeedsAttention | 2
+frmFileNew.cs | CS1061 | NeedsAttention | 2
 frmFileNew.cs | System.Windows.Forms | Adjusted | 1
 frmFileNew.cs | frmFileNew | Adjusted | 1
 frmFileNew.vb | btnOK.Click | Adjusted | 1
-frmMain.cs | AutoScaleBaseSize | Adjusted | 1
 frmMain.cs | Bitmap | Adjusted | 3
-frmMain.cs | CS0119 | NeedsAttention | 2
-frmMain.cs | CS1729 | NeedsAttention | 1
-frmMain.cs | Closing | Adjusted | 1
+frmMain.cs | CS0103 | NeedsAttention | 1
 frmMain.cs | Form.Menu | Adjusted | 1
+frmMain.cs | InitializeComponent | NeedsAttention | 1
 frmMain.cs | MainMenu.MenuItems | Adjusted | 1
 frmMain.cs | MenuItem.MenuItems | Adjusted | 6
 frmMain.cs | MenuItem.Shortcut | Adjusted | 7

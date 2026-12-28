@@ -109,7 +109,6 @@ Exe/About.Designer.cs | this.llUodreams.Text | Mapped | 1
 Exe/About.cs | About | Adjusted | 1
 Exe/About.cs | System.Windows.Forms | Adjusted | 1
 Exe/Display.Designer.cs | AutoScaleBaseSize | Adjusted | 1
-Exe/Display.Designer.cs | CS1061 | NeedsAttention | 2
 Exe/Display.Designer.cs | ColumnHeader.Text | Same | 8
 Exe/Display.Designer.cs | ColumnHeader.Width | Same | 6
 Exe/Display.Designer.cs | ContextMenuStrip.Opening | Same | 1

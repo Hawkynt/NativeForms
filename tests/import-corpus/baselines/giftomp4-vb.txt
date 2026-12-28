@@ -108,7 +108,6 @@ Form1.Designer.cs | this.StartPosition | Mapped | 1
 Form1.Designer.cs | this.SuspendLayout | Mapped | 1
 Form1.Designer.cs | this.Text | Mapped | 1
 Form1.cs | CS0117 | NeedsAttention | 2
-Form1.cs | CS0119 | NeedsAttention | 8
 Form1.cs | CS1061 | NeedsAttention | 4
 Form1.cs | CS1929 | NeedsAttention | 4
 Form1.cs | System.Windows.Forms | Adjusted | 1

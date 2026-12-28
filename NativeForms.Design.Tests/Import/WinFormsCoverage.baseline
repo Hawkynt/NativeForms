@@ -1,12 +1,12 @@
 # The WinForms import coverage ratchet (#467), checked by WinFormsMappingTests.
 # A row that gets worse fails the test; one that gets better asks for this file to be rewritten with
 # NATIVEFORMS_REGENERATE_DOCS=1, which never writes a regression. Rows not listed are mapped.
-members dropped: 124
-members mapped: 1553
+members dropped: 122
+members mapped: 1683
 members not mapped: 6
-members unsupported: 62
-types mapped: 113
-types partial: 7
+members unsupported: 57
+types mapped: 124
+types partial: 4
 types unsupported: 3
 
 member BindableComponent.BindingContextChanged: not mapped
@@ -70,20 +70,12 @@ member DataGridTableStyle.SelectionBackColorChanged: unsupported
 member DataGridTableStyle.SelectionForeColor: unsupported
 member DataGridTableStyle.SelectionForeColorChanged: unsupported
 member DataGridTextBox.IsInEditOrNavigateMode: not mapped
-member StatusBar.DrawItem: unsupported
-member StatusBarPanel.Style: unsupported
-member ToolBar.AutoSizeChanged: unsupported
-member ToolBar.BorderStyle: unsupported
-member ToolBar.ButtonSize: unsupported
 member ToolStrip.BindingContext: not mapped
 member ToolStripControlHost.Site: not mapped
 type DataGrid: partial
 type DataGridBoolColumn: partial
 type DataGridTableStyle: partial
 type DataGridTextBox: unsupported
-type StatusBar: partial
-type StatusBarPanel: partial
-type ToolBar: partial
 type ToolStrip: partial
 type ToolStripOverflow: unsupported
 type ToolStripOverflowButton: unsupported

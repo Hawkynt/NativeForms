@@ -9,7 +9,7 @@
 
 ### Namespace `Hawkynt.NativeForms.WinForms`
 
-[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`PrintingCompat`](#printingcompat) · [`StatusBarCompat`](#statusbarcompat) · [`StatusBarPanelAutoSize`](#statusbarpanelautosize) · [`StatusBarPanelBorderStyle`](#statusbarpanelborderstyle) · [`WebBrowserCompat`](#webbrowsercompat) · [`WebBrowserEncryptionLevel`](#webbrowserencryptionlevel) · [`WebBrowserReadyState`](#webbrowserreadystate) · [`WebBrowserRefreshOption`](#webbrowserrefreshoption)
+[`ApplicationCompat`](#applicationcompat) · [`ButtonBaseCompat`](#buttonbasecompat) · [`ControlCompat`](#controlcompat) · [`CursorCompat`](#cursorcompat) · [`DropDownCompat`](#dropdowncompat) · [`FlatButtonAppearance`](#flatbuttonappearance) · [`FontCompat`](#fontcompat) · [`HtmlDocument`](#htmldocument) · [`HtmlElement`](#htmlelement) · [`HtmlElementCollection`](#htmlelementcollection) · [`HtmlElementErrorEventArgs`](#htmlelementerroreventargs) · [`HtmlElementEventArgs`](#htmlelementeventargs) · [`HtmlElementInsertionOrientation`](#htmlelementinsertionorientation) · [`HtmlHistory`](#htmlhistory) · [`HtmlWindow`](#htmlwindow) · [`HtmlWindowCollection`](#htmlwindowcollection) · [`ImageCompat`](#imagecompat) · [`ImageEditCompat`](#imageeditcompat) · [`ListViewDrawCompat`](#listviewdrawcompat) · [`LockBitsCompat`](#lockbitscompat) · [`MenuCompat`](#menucompat) · [`PrintingCompat`](#printingcompat) · [`StatusBarCompat`](#statusbarcompat) · [`StatusBarPanelAutoSize`](#statusbarpanelautosize) · [`StatusBarPanelBorderStyle`](#statusbarpanelborderstyle) · [`StatusBarPanelStyle`](#statusbarpanelstyle) · [`StockIconCompat`](#stockiconcompat) · [`ToolBarAppearance`](#toolbarappearance) · [`ToolBarButtonStyle`](#toolbarbuttonstyle) · [`ToolBarCompat`](#toolbarcompat) · [`ToolBarTextAlign`](#toolbartextalign) · [`WebBrowserCompat`](#webbrowsercompat) · [`WebBrowserDocumentCompat`](#webbrowserdocumentcompat) · [`WebBrowserEncryptionLevel`](#webbrowserencryptionlevel) · [`WebBrowserReadyState`](#webbrowserreadystate) · [`WebBrowserRefreshOption`](#webbrowserrefreshoption)
 
 #### `ApplicationCompat`
 
@@ -55,6 +55,16 @@ The members of WinForms' `System.Windows.Forms.Cursor` that draw it with GDI+ (#
 | `DrawStretched` | `static void DrawStretched(this Cursor cursor, Graphics g, Rectangle targetRect)` | Draws the cursor stretched to fill `targetRect`, as WinForms' `Cursor.DrawStretched`; a stock cursor draws nothing (see `Draw`). |
 | `Draw` | `static void Draw(this Cursor cursor, Graphics g, Rectangle targetRect)` | Draws the cursor at its own size at `targetRect`'s top-left corner, clipped to the rectangle, as WinForms' `Cursor.Draw`. A bitmap cursor draws its pixels; a stock cursor is the platform's own, which offers no image to draw, and draws nothing. |
 
+#### `DropDownCompat`
+
+WinForms members around drop-downs and dragged data that have another shape in NativeForms.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `get_DataObject` | `static IDataObject get_DataObject(DragEventArgs e)` | The dragged data as an `IDataObject`, as WinForms' `DragEventArgs.Data`: the data object that was dragged, or a new one of the plain object given to `DoDragDrop`. |
+| `get_DropDownParent` | `static ToolStripDropDown get_DropDownParent(Control control)` | The drop-down a control sits in, where WinForms code sets and reads it as `Control.Parent`: a WinForms drop-down is a control, a NativeForms one a component. It only keeps the link; a `ToolStripControlHost` is what puts the control on a strip. |
+| `set_DropDownParent` | `static void set_DropDownParent(Control control, ToolStripDropDown value)` | The drop-down a control sits in, where WinForms code sets and reads it as `Control.Parent`: a WinForms drop-down is a control, a NativeForms one a component. It only keeps the link; a `ToolStripControlHost` is what puts the control on a strip. |
+
 #### `FlatButtonAppearance`
 
 WinForms' `System.Windows.Forms.FlatButtonAppearance`: the colours of a flat or popup button, as one object. It holds nothing itself; every member reads and writes the button's own `Flat…` property.
@@ -93,6 +103,264 @@ The members of GDI+'s `System.Drawing.Font` that the toolkit's `Font` descriptor
 | `get_SystemFontName` | `static string get_SystemFontName(Font font)` | The name of the system font this is, as GDI+'s `Font.SystemFontName`: always empty, as no NativeForms font is one. |
 | `get_Underline` | `static bool get_Underline(Font font)` | Whether the style is underlined. |
 | `get_Unit` | `static GraphicsUnit get_Unit(Font font)` | The unit of `Size`: always `Point`, as a NativeForms font is sized in points. |
+
+#### `HtmlDocument`
+
+A page's document, as WinForms' `System.Windows.Forms.HtmlDocument` (from `WebBrowser.Document`): reading and changing it runs a script in the page and waits for its answer; its events arrive after the page's own handlers ran.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ActiveElement` | `HtmlElement ActiveElement { get; }` | The element with the input focus. |
+| `ActiveLinkColor` | `Color ActiveLinkColor { get; set; }` | The color of a link being clicked (`alinkColor`). |
+| `All` | `HtmlElementCollection All { get; }` | Every element of the document. |
+| `BackColor` | `Color BackColor { get; set; }` | The document's background color (`bgColor`). |
+| `Body` | `HtmlElement Body { get; }` | The `body` element. |
+| `Cookie` | `string Cookie { get; set; }` | The document's cookies, as `name=value` pairs separated by semicolons; setting one adds or replaces it. |
+| `DefaultEncoding` | `string DefaultEncoding { get; }` | The encoding the engine reads documents in unless they say otherwise: the document's character set. |
+| `Domain` | `string Domain { get; set; }` | The domain of the document's server. |
+| `Encoding` | `string Encoding { get; set; }` | The document's character set; the engines decide it as the document loads, so setting it does nothing. |
+| `Focused` | `bool Focused { get; }` | Whether the document has the input focus. |
+| `ForeColor` | `Color ForeColor { get; set; }` | The document's text color (`fgColor`). |
+| `Forms` | `HtmlElementCollection Forms { get; }` | The document's forms. |
+| `Images` | `HtmlElementCollection Images { get; }` | The document's images. |
+| `LinkColor` | `Color LinkColor { get; set; }` | The color of links (`linkColor`). |
+| `Links` | `HtmlElementCollection Links { get; }` | The document's links. |
+| `RightToLeft` | `bool RightToLeft { get; set; }` | Whether the document runs right to left (`dir="rtl"`). |
+| `Title` | `string Title { get; set; }` | The document's title. |
+| `Url` | `Uri Url { get; }` | The document's address. |
+| `VisitedLinkColor` | `Color VisitedLinkColor { get; set; }` | The color of visited links (`vlinkColor`). |
+| `Window` | `HtmlWindow Window { get; }` | The window the document is shown in. |
+| `AttachEventHandler` | `void AttachEventHandler(string eventName, EventHandler eventHandler)` | Raises `eventHandler` for the page's `eventName` events (`onclick` or `click`). |
+| `CreateElement` | `HtmlElement CreateElement(string elementTag)` | A new element with the tag `elementTag`, not in the document yet. |
+| `DetachEventHandler` | `void DetachEventHandler(string eventName, EventHandler eventHandler)` | Stops raising a handler `AttachEventHandler` attached. |
+| `Equals` | `override bool Equals(object obj)` |  |
+| `ExecCommand` | `void ExecCommand(string command, bool showUI, object value)` | Runs the editing command `command` (`document.execCommand`). |
+| `Focus` | `void Focus()` | Gives the document's window the input focus. |
+| `GetElementById` | `HtmlElement GetElementById(string id)` | The element with the id `id`. |
+| `GetElementFromPoint` | `HtmlElement GetElementFromPoint(Point point)` | The element at `point` of the window's client area. |
+| `GetElementsByTagName` | `HtmlElementCollection GetElementsByTagName(string tagName)` | The elements with the tag `tagName`. |
+| `GetHashCode` | `override int GetHashCode()` |  |
+| `InvokeScript` | `object InvokeScript(string scriptName)` | Calls the page's global function `scriptName`. |
+| `InvokeScript` | `object InvokeScript(string scriptName, object[] args)` | Calls the page's global function `scriptName` with `args`. |
+| `OpenNew` | `HtmlDocument OpenNew(bool replaceInHistory)` | Opens the document for `Write` anew, replacing its history entry when `replaceInHistory`. |
+| `Write` | `void Write(string text)` | Writes `text` into the document. |
+| `operator !=` | `static bool operator !=(HtmlDocument left, HtmlDocument right)` | Whether they stand for different documents. |
+| `operator ==` | `static bool operator ==(HtmlDocument left, HtmlDocument right)` | Whether both stand for the same document. |
+| `Click` | `event EventHandler<HtmlElementEventArgs> Click` | The document was clicked. |
+| `ContextMenuShowing` | `event EventHandler<HtmlElementEventArgs> ContextMenuShowing` | The page is about to show its context menu. |
+| `Focusing` | `event EventHandler<HtmlElementEventArgs> Focusing` | An element of the document is about to get the focus (`focusin`). |
+| `LosingFocus` | `event EventHandler<HtmlElementEventArgs> LosingFocus` | An element of the document is losing the focus (`focusout`). |
+| `MouseDown` | `event EventHandler<HtmlElementEventArgs> MouseDown` | A mouse button went down over the document. |
+| `MouseLeave` | `event EventHandler<HtmlElementEventArgs> MouseLeave` | The pointer left the document (`mouseout` to nowhere). |
+| `MouseMove` | `event EventHandler<HtmlElementEventArgs> MouseMove` | The pointer moved over the document. |
+| `MouseOver` | `event EventHandler<HtmlElementEventArgs> MouseOver` | The pointer came over an element of the document. |
+| `MouseUp` | `event EventHandler<HtmlElementEventArgs> MouseUp` | A mouse button went up over the document. |
+| `Stop` | `event EventHandler<HtmlElementEventArgs> Stop` | Never raised: Internet Explorer's `onstop` (the user pressed Stop) has no counterpart in the engines' documents; `Stop` is the host's own call. |
+
+#### `HtmlElement`
+
+An element of a page, as WinForms' `System.Windows.Forms.HtmlElement`: reading and changing it runs a script in the page and waits for its answer; its events arrive after the page's own handlers ran.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `All` | `HtmlElementCollection All { get; }` | Every element inside this one, at any depth. |
+| `CanHaveChildren` | `bool CanHaveChildren { get; }` | Whether the element can hold others: not a void element such as `img`, `input` or `br`. |
+| `Children` | `HtmlElementCollection Children { get; }` | The element's children. |
+| `ClientRectangle` | `Rectangle ClientRectangle { get; }` | The element's client area: its borders' widths and the size inside them. |
+| `Document` | `HtmlDocument Document { get; }` | The document the element belongs to. |
+| `Enabled` | `bool Enabled { get; set; }` | Whether the element takes input (not `disabled`). |
+| `FirstChild` | `HtmlElement FirstChild { get; }` | The element's first child element. |
+| `Id` | `string Id { get; set; }` | The element's `id`. |
+| `InnerHtml` | `string InnerHtml { get; set; }` | The markup inside the element. |
+| `InnerText` | `string InnerText { get; set; }` | The text inside the element. |
+| `Name` | `string Name { get; set; }` | The element's `name` attribute. |
+| `NextSibling` | `HtmlElement NextSibling { get; }` | The element after this one among its parent's children. |
+| `OffsetParent` | `HtmlElement OffsetParent { get; }` | The positioned ancestor `OffsetRectangle` is relative to. |
+| `OffsetRectangle` | `Rectangle OffsetRectangle { get; }` | The element's position and size relative to `OffsetParent`. |
+| `OuterHtml` | `string OuterHtml { get; set; }` | The markup of the element and everything inside it. |
+| `OuterText` | `string OuterText { get; set; }` | The text of the element; setting it replaces the element with the text. |
+| `Parent` | `HtmlElement Parent { get; }` | The element's parent element. |
+| `ScrollLeft` | `int ScrollLeft { get; set; }` | How far the element's content is scrolled to the left. |
+| `ScrollRectangle` | `Rectangle ScrollRectangle { get; }` | The scrolled position and the full size of the element's content. |
+| `ScrollTop` | `int ScrollTop { get; set; }` | How far the element's content is scrolled down. |
+| `Style` | `string Style { get; set; }` | The element's inline style, as CSS text. |
+| `TabIndex` | `short TabIndex { get; set; }` | The element's place in the tab order. |
+| `TagName` | `string TagName { get; }` | The element's tag name, in capitals for HTML. |
+| `AppendChild` | `HtmlElement AppendChild(HtmlElement newElement)` | Adds `newElement` as the last child and returns it. |
+| `AttachEventHandler` | `void AttachEventHandler(string eventName, EventHandler eventHandler)` | Raises `eventHandler` for the page's `eventName` events (`onclick` or `click`). |
+| `DetachEventHandler` | `void DetachEventHandler(string eventName, EventHandler eventHandler)` | Stops raising a handler `AttachEventHandler` attached. |
+| `Equals` | `override bool Equals(object obj)` |  |
+| `Focus` | `void Focus()` | Gives the element the input focus. |
+| `GetAttribute` | `string GetAttribute(string attributeName)` | The value of the attribute `attributeName`; empty when the element has none. |
+| `GetElementsByTagName` | `HtmlElementCollection GetElementsByTagName(string tagName)` | The elements inside this one with the tag `tagName`. |
+| `GetHashCode` | `override int GetHashCode()` |  |
+| `InsertAdjacentElement` | `HtmlElement InsertAdjacentElement(HtmlElementInsertionOrientation orient, HtmlElement newElement)` | Puts `newElement` before, into or after this element and returns it. |
+| `InvokeMember` | `object InvokeMember(string methodName)` | Calls the element's method `methodName` (or reads its property of that name). |
+| `InvokeMember` | `object InvokeMember(string methodName, params object[] parameter)` | Calls the element's method `methodName` with `parameter` (or reads its property of that name). |
+| `RaiseEvent` | `void RaiseEvent(string eventName)` | Raises the page's `eventName` event (`onclick` or `click`) on the element. |
+| `RemoveFocus` | `void RemoveFocus()` | Takes the input focus away from the element. |
+| `ScrollIntoView` | `void ScrollIntoView(bool alignWithTop)` | Scrolls the element into view, at the top of the area when `alignWithTop`. |
+| `SetAttribute` | `void SetAttribute(string attributeName, string value)` | Sets the attribute `attributeName` to `value`. |
+| `operator !=` | `static bool operator !=(HtmlElement left, HtmlElement right)` | Whether they stand for different elements. |
+| `operator ==` | `static bool operator ==(HtmlElement left, HtmlElement right)` | Whether both stand for the same element of the same document. |
+| `Click` | `event EventHandler<HtmlElementEventArgs> Click` | The element was clicked. |
+| `DoubleClick` | `event EventHandler<HtmlElementEventArgs> DoubleClick` | The element was double-clicked. |
+| `DragEnd` | `event EventHandler<HtmlElementEventArgs> DragEnd` | A drag of the element ended. |
+| `DragLeave` | `event EventHandler<HtmlElementEventArgs> DragLeave` | Something dragged left the element. |
+| `DragOver` | `event EventHandler<HtmlElementEventArgs> DragOver` | Something is dragged over the element. |
+| `Drag` | `event EventHandler<HtmlElementEventArgs> Drag` | The element is being dragged. |
+| `Focusing` | `event EventHandler<HtmlElementEventArgs> Focusing` | The element is about to get the focus (`focusin`). |
+| `GotFocus` | `event EventHandler<HtmlElementEventArgs> GotFocus` | The element got the focus. |
+| `KeyDown` | `event EventHandler<HtmlElementEventArgs> KeyDown` | A key went down over the element. |
+| `KeyPress` | `event EventHandler<HtmlElementEventArgs> KeyPress` | A character key was pressed over the element. |
+| `KeyUp` | `event EventHandler<HtmlElementEventArgs> KeyUp` | A key went up over the element. |
+| `LosingFocus` | `event EventHandler<HtmlElementEventArgs> LosingFocus` | The element is losing the focus (`focusout`). |
+| `LostFocus` | `event EventHandler<HtmlElementEventArgs> LostFocus` | The element lost the focus. |
+| `MouseDown` | `event EventHandler<HtmlElementEventArgs> MouseDown` | A mouse button went down over the element. |
+| `MouseEnter` | `event EventHandler<HtmlElementEventArgs> MouseEnter` | The pointer entered the element. |
+| `MouseLeave` | `event EventHandler<HtmlElementEventArgs> MouseLeave` | The pointer left the element. |
+| `MouseMove` | `event EventHandler<HtmlElementEventArgs> MouseMove` | The pointer moved over the element. |
+| `MouseOver` | `event EventHandler<HtmlElementEventArgs> MouseOver` | The pointer came over the element or one inside it. |
+| `MouseUp` | `event EventHandler<HtmlElementEventArgs> MouseUp` | A mouse button went up over the element. |
+
+#### `HtmlElementCollection`
+
+Elements of a page, as WinForms' `System.Windows.Forms.HtmlElementCollection`: a snapshot taken when it was asked for.
+
+Implements `ICollection`, `IEnumerable`, `IEnumerable<HtmlElement>`, `IReadOnlyCollection<HtmlElement>`, `IReadOnlyList<HtmlElement>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Count` | `int Count { get; }` | How many elements there are. |
+| `Item` | `HtmlElement this[int index] { get; }` | The element at `index`. |
+| `Item` | `HtmlElement this[string elementId] { get; }` | The first element whose id or name is `elementId`, or `null`. |
+| `GetElementsByName` | `HtmlElementCollection GetElementsByName(string name)` | The elements whose `name` is `name`. |
+| `GetEnumerator` | `IEnumerator<HtmlElement> GetEnumerator()` |  |
+
+#### `HtmlElementErrorEventArgs`
+
+A script error of a page, as WinForms' `System.Windows.Forms.HtmlElementErrorEventArgs`.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Description` | `string Description { get; }` | The error's message. |
+| `Handled` | `bool Handled { get; set; }` | Whether the host handled the error; setting it has no effect (see the remarks). |
+| `LineNumber` | `int LineNumber { get; }` | The line of the script the error came from. |
+| `Url` | `Uri Url { get; }` | The address of the script the error came from. |
+
+#### `HtmlElementEventArgs`
+
+A DOM event of a page, as WinForms' `System.Windows.Forms.HtmlElementEventArgs`.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `AltKeyPressed` | `bool AltKeyPressed { get; }` | Whether Alt was down. |
+| `BubbleEvent` | `bool BubbleEvent { get; set; }` | Whether the event goes on to the elements around; setting it has no effect (see the remarks). |
+| `ClientMousePosition` | `Point ClientMousePosition { get; }` | The pointer's position in the window's client area. |
+| `CtrlKeyPressed` | `bool CtrlKeyPressed { get; }` | Whether Ctrl was down. |
+| `EventType` | `string EventType { get; }` | The DOM event's type, such as `click`. |
+| `FromElement` | `HtmlElement FromElement { get; }` | The element the pointer came from (mouse events). |
+| `KeyPressedCode` | `int KeyPressedCode { get; }` | The key's code (key events). |
+| `MouseButtonsPressed` | `MouseButtons MouseButtonsPressed { get; }` | The mouse buttons that were down. |
+| `MousePosition` | `Point MousePosition { get; }` | The pointer's position in the document (`pageX`, `pageY`). |
+| `OffsetMousePosition` | `Point OffsetMousePosition { get; }` | The pointer's position in the element the event happened on. |
+| `ReturnValue` | `bool ReturnValue { get; set; }` | Whether the page's default action goes ahead; setting it has no effect (see the remarks). |
+| `ShiftKeyPressed` | `bool ShiftKeyPressed { get; }` | Whether Shift was down. |
+| `ToElement` | `HtmlElement ToElement { get; }` | The element the pointer went to (mouse events). |
+
+#### `HtmlElementInsertionOrientation`
+
+Where `InsertAdjacentElement` puts an element, as WinForms' `System.Windows.Forms.HtmlElementInsertionOrientation`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `BeforeBegin` | `0` | Before the element. |
+| `AfterBegin` | `1` | Inside the element, before its first child. |
+| `BeforeEnd` | `2` | Inside the element, after its last child. |
+| `AfterEnd` | `3` | After the element. |
+
+#### `HtmlHistory`
+
+A window's history, as WinForms' `System.Windows.Forms.HtmlHistory`.
+
+Implements `IDisposable`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Length` | `int Length { get; }` | How many entries the history has. |
+| `Back` | `void Back(int numberBack)` | Goes `numberBack` entries back. |
+| `Dispose` | `void Dispose()` | Does nothing: the history holds nothing of the host's. |
+| `Forward` | `void Forward(int numberForward)` | Goes `numberForward` entries forward. |
+| `Go` | `void Go(Uri url)` | Loads `url` in the window. |
+| `Go` | `void Go(int relativePosition)` | Goes `relativePosition` entries back (negative) or forward. |
+| `Go` | `void Go(string urlString)` | Loads `urlString` in the window. |
+
+#### `HtmlWindow`
+
+A page's window or frame, as WinForms' `System.Windows.Forms.HtmlWindow`: reading and changing it runs a script in the page and waits for its answer; its events arrive after the page's own handlers ran. A frame of another origin answers only what the browser lets a page see of it (its frames, closing, navigating).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Document` | `HtmlDocument Document { get; }` | The window's document; `null` for a frame of another origin. |
+| `Frames` | `HtmlWindowCollection Frames { get; }` | The window's frames. |
+| `History` | `HtmlHistory History { get; }` | The window's history. |
+| `IsClosed` | `bool IsClosed { get; }` | Whether the window was closed. |
+| `Name` | `string Name { get; set; }` | The window's name. |
+| `Opener` | `HtmlWindow Opener { get; }` | The window that opened this one. |
+| `Parent` | `HtmlWindow Parent { get; }` | The window holding this frame; the window itself for the top one. |
+| `Position` | `Point Position { get; }` | Where the window is on the screen. |
+| `Size` | `Size Size { get; set; }` | The window's outer size; setting it resizes the window as the page may. |
+| `StatusBarText` | `string StatusBarText { get; set; }` | The text the page shows as its status (`window.status`). |
+| `Url` | `Uri Url { get; }` | The window's address. |
+| `WindowFrameElement` | `HtmlElement WindowFrameElement { get; }` | The `frame` or `iframe` element holding this window; `null` for the top one. |
+| `Alert` | `void Alert(string message)` | Shows the page's message box with `message` and waits until it is closed. |
+| `AttachEventHandler` | `void AttachEventHandler(string eventName, EventHandler eventHandler)` | Raises `eventHandler` for the page's `eventName` events (`onload` or `load`). |
+| `Close` | `void Close()` | Closes the window, where the page may. |
+| `Confirm` | `bool Confirm(string message)` | Shows the page's confirmation box with `message`; whether OK was chosen. |
+| `DetachEventHandler` | `void DetachEventHandler(string eventName, EventHandler eventHandler)` | Stops raising a handler `AttachEventHandler` attached. |
+| `Equals` | `override bool Equals(object obj)` |  |
+| `Focus` | `void Focus()` | Gives the window the input focus. |
+| `GetHashCode` | `override int GetHashCode()` |  |
+| `MoveTo` | `void MoveTo(Point point)` | Moves the window to `point` on the screen, as far as the page may. |
+| `MoveTo` | `void MoveTo(int x, int y)` | Moves the window to (`x`, `y`) on the screen, as far as the page may. |
+| `Navigate` | `void Navigate(Uri url)` | Loads `url` in the window. |
+| `Navigate` | `void Navigate(string urlString)` | Loads `urlString` in the window. |
+| `OpenNew` | `HtmlWindow OpenNew(Uri url, string windowOptions)` | Opens `url` in a new window. |
+| `OpenNew` | `HtmlWindow OpenNew(string urlString, string windowOptions)` | Opens `urlString` in a new window. |
+| `Open` | `HtmlWindow Open(Uri url, string target, string windowOptions, bool replaceEntry)` | Opens `url` in the window or frame `target` with the `window.open``windowOptions`. |
+| `Open` | `HtmlWindow Open(string urlString, string target, string windowOptions, bool replaceEntry)` | Opens `urlString` in the window or frame `target` with the `window.open``windowOptions`. |
+| `Prompt` | `string Prompt(string message, string defaultInputValue)` | Shows the page's input box with `message` and `defaultInputValue`; the text entered, or `null` when cancelled. |
+| `RemoveFocus` | `void RemoveFocus()` | Takes the input focus away from the window. |
+| `ResizeTo` | `void ResizeTo(Size size)` | Resizes the window to `size`, as far as the page may. |
+| `ResizeTo` | `void ResizeTo(int width, int height)` | Resizes the window, as far as the page may. |
+| `ScrollTo` | `void ScrollTo(Point point)` | Scrolls the document to `point`. |
+| `ScrollTo` | `void ScrollTo(int x, int y)` | Scrolls the document to (`x`, `y`). |
+| `operator !=` | `static bool operator !=(HtmlWindow left, HtmlWindow right)` | Whether they stand for different windows. |
+| `operator ==` | `static bool operator ==(HtmlWindow left, HtmlWindow right)` | Whether both stand for the same window. |
+| `Error` | `event EventHandler<HtmlElementErrorEventArgs> Error` | A script of the page raised an error the page did not handle. |
+| `GotFocus` | `event EventHandler<HtmlElementEventArgs> GotFocus` | The window got the focus. |
+| `Load` | `event EventHandler<HtmlElementEventArgs> Load` | The window's document finished loading. |
+| `LostFocus` | `event EventHandler<HtmlElementEventArgs> LostFocus` | The window lost the focus. |
+| `Resize` | `event EventHandler<HtmlElementEventArgs> Resize` | The window was resized. |
+| `Scroll` | `event EventHandler<HtmlElementEventArgs> Scroll` | The window's document was scrolled. |
+| `Unload` | `event EventHandler<HtmlElementEventArgs> Unload` | The window's document is being unloaded; the page may be gone before the host hears of it. |
+
+#### `HtmlWindowCollection`
+
+The frames of a window, as WinForms' `System.Windows.Forms.HtmlWindowCollection`: a snapshot taken when it was asked for.
+
+Implements `ICollection`, `IEnumerable`, `IEnumerable<HtmlWindow>`, `IReadOnlyCollection<HtmlWindow>`, `IReadOnlyList<HtmlWindow>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Count` | `int Count { get; }` | How many frames there are. |
+| `Item` | `HtmlWindow this[int index] { get; }` | The frame at `index`. |
+| `Item` | `HtmlWindow this[string windowId] { get; }` | The frame named `windowId`, or `null`. |
+| `GetEnumerator` | `IEnumerator<HtmlWindow> GetEnumerator()` |  |
 
 #### `ImageCompat`
 
@@ -235,6 +503,66 @@ The border of a removed `StatusBarPanel` (#762); the importer translates it to t
 | `Raised` | `2` | A raised border on all sides. |
 | `Sunken` | `3` | A sunken border on all sides, the panel's default. |
 
+#### `StatusBarPanelStyle`
+
+Who draws a removed `StatusBarPanel` (#762); the importer translates it to the status label's `OwnerDraw`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Text` | `1` | The bar shows the panel's text and icon, the panel's default. |
+| `OwnerDraw` | `2` | The bar's `DrawItem` paints the panel. |
+
+#### `StockIconCompat`
+
+GDI+'s `SystemIcons.GetStockIcon` on the toolkit's `SystemIcons` (#768).
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GetStockIcon` | `static IImage GetStockIcon(StockIconId stockIcon, StockIconOptions options = 0)` | The stock icon, as GDI+'s `SystemIcons.GetStockIcon`: the platform's own icon where `SystemIcons` has one for it, the application icon otherwise; 16 pixels with `SmallIcon`, else 32. A new image each call, which the caller disposes. |
+| `GetStockIcon` | `static IImage GetStockIcon(StockIconId stockIcon, int size)` | The stock icon at `size` pixels square, as GDI+'s `SystemIcons.GetStockIcon(id, size)`. |
+
+#### `ToolBarAppearance`
+
+How a removed `ToolBar` drew its buttons (#762); a tool strip draws them flat in the theme either way.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Normal` | `0` | Raised three-dimensional buttons. |
+| `Flat` | `1` | Flat buttons that show a border under the pointer. |
+
+#### `ToolBarButtonStyle`
+
+What a removed `ToolBarButton` was (#762); the importer picks the tool strip item from it.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `PushButton` | `1` | A `ToolStripButton`. |
+| `ToggleButton` | `2` | A `ToolStripButton` that checks on click. |
+| `Separator` | `3` | A `ToolStripSeparator`. |
+| `DropDownButton` | `4` | A `ToolStripSplitButton` or `ToolStripDropDownButton`. |
+
+#### `ToolBarCompat`
+
+The removed `ToolBar`'s `Appearance`, `TextAlign` and `ButtonSize` on the tool strip it becomes (#762). `TextAlign` and `ButtonSize` apply to the items the strip holds when they are set.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `get_Appearance` | `static ToolBarAppearance get_Appearance(ToolStrip strip)` | The look the tool bar asked for; kept, as the strip draws its buttons flat in the theme either way. |
+| `get_ButtonSize` | `static Size get_ButtonSize(ToolStrip strip)` | The size of the buttons: the one set, else the first button's, else 24 × 22; setting it gives every button but the separators that fixed size. |
+| `get_TextAlign` | `static ToolBarTextAlign get_TextAlign(ToolStrip strip)` | Where the buttons' text goes: under the image, or right of it; setting it sets every item's `TextImageRelation`. |
+| `set_Appearance` | `static void set_Appearance(ToolStrip strip, ToolBarAppearance value)` | The look the tool bar asked for; kept, as the strip draws its buttons flat in the theme either way. |
+| `set_ButtonSize` | `static void set_ButtonSize(ToolStrip strip, Size value)` | The size of the buttons: the one set, else the first button's, else 24 × 22; setting it gives every button but the separators that fixed size. |
+| `set_TextAlign` | `static void set_TextAlign(ToolStrip strip, ToolBarTextAlign value)` | Where the buttons' text goes: under the image, or right of it; setting it sets every item's `TextImageRelation`. |
+
+#### `ToolBarTextAlign`
+
+Where a removed `ToolBar` put a button's text against its image (#762): the items' `TextImageRelation`.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Underneath` | `0` | Under the image (`ImageAboveText`), the default. |
+| `Right` | `1` | Right of the image (`ImageBeforeText`). |
+
 #### `WebBrowserCompat`
 
 WinForms members of `System.Windows.Forms.WebBrowser` that NativeForms' `WebView` carries in another shape or not at all: the ready state and encryption level, the home and search pages, navigating into a new window or a named frame, and the dialogs Internet Explorer offered.
@@ -261,6 +589,19 @@ WinForms members of `System.Windows.Forms.WebBrowser` that NativeForms' `WebView
 | `get_IsOffline` | `static bool get_IsOffline(WebView view)` | Whether the browser works offline, as WinForms' `WebBrowser.IsOffline`: always `false`, as the engines have no offline mode. |
 | `get_ReadyState` | `static WebBrowserReadyState get_ReadyState(WebView view)` | How far the current document has loaded, as WinForms' `WebBrowser.ReadyState`: `Uninitialized` before the first document, `Loading` while one loads (`IsBusy`), `Complete` once it has. The engines do not report `Loaded` and `Interactive`. |
 | `get_Version` | `static Version get_Version(WebView view)` | The browser engine's version, as WinForms' `WebBrowser.Version` — WebView2's, WebKitGTK's or WebKit's (`EngineVersion`) where Windows Forms reported Internet Explorer's; `0.0` when the platform has no engine or does not tell. |
+
+#### `WebBrowserDocumentCompat`
+
+WinForms' document members of `System.Windows.Forms.WebBrowser` on NativeForms' `WebView`: the page's DOM as `HtmlDocument`, and the document as text or a stream.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `get_DocumentStream` | `static Stream get_DocumentStream(WebView view)` | The page's markup as a UTF-8 stream, as WinForms' `WebBrowser.DocumentStream`; setting it shows the stream's text (UTF-8 unless it starts with another byte order mark) as a new document. |
+| `get_DocumentText` | `static string get_DocumentText(WebView view)` | The page's markup, as WinForms' `WebBrowser.DocumentText`: reading it asks the page for its markup (empty before a document has loaded); setting it shows `value` as a new document. |
+| `get_DocumentType` | `static string get_DocumentType(WebView view)` | What kind of document the page is, as WinForms' `WebBrowser.DocumentType`: `HTML Document` for an HTML page, else its media type (`document.contentType`); empty before a document has loaded. |
+| `get_Document` | `static HtmlDocument get_Document(WebView view)` | The page's document, as WinForms' `WebBrowser.Document`; `null` before a document has loaded or without an engine. Its members run scripts in the page and wait for the answers. |
+| `set_DocumentStream` | `static void set_DocumentStream(WebView view, Stream value)` | The page's markup as a UTF-8 stream, as WinForms' `WebBrowser.DocumentStream`; setting it shows the stream's text (UTF-8 unless it starts with another byte order mark) as a new document. |
+| `set_DocumentText` | `static void set_DocumentText(WebView view, string value)` | The page's markup, as WinForms' `WebBrowser.DocumentText`: reading it asks the page for its markup (empty before a document has loaded); setting it shows `value` as a new document. |
 
 #### `WebBrowserEncryptionLevel`
 
@@ -301,7 +642,7 @@ WinForms' `System.Windows.Forms.WebBrowserRefreshOption`: how thoroughly a page 
 
 ### Namespace `Hawkynt.NativeForms.WinForms.Drawing`
 
-[`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`BufferedGraphics`](#bufferedgraphics) · [`BufferedGraphicsContext`](#bufferedgraphicscontext) · [`BufferedGraphicsManager`](#bufferedgraphicsmanager) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageFormat`](#imageformat) · [`ImageLockMode`](#imagelockmode) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`ProgressBarRenderer`](#progressbarrenderer) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`RotateFlipType`](#rotatefliptype) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemFonts`](#systemfonts) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TrackBarRenderer`](#trackbarrenderer) · [`WrapMode`](#wrapmode)
+[`BitmapData`](#bitmapdata) · [`Bitmaps`](#bitmaps) · [`Blend`](#blend) · [`Border3DSide`](#border3dside) · [`Brush`](#brush) · [`Brushes`](#brushes) · [`BufferedGraphics`](#bufferedgraphics) · [`BufferedGraphicsContext`](#bufferedgraphicscontext) · [`BufferedGraphicsManager`](#bufferedgraphicsmanager) · [`ButtonBorderStyle`](#buttonborderstyle) · [`ButtonRenderer`](#buttonrenderer) · [`ButtonState`](#buttonstate) · [`CaptionButton`](#captionbutton) · [`CharacterRange`](#characterrange) · [`CheckBoxRenderer`](#checkboxrenderer) · [`ColorAdjustType`](#coloradjusttype) · [`ColorBlend`](#colorblend) · [`ColorChannelFlag`](#colorchannelflag) · [`ColorMap`](#colormap) · [`ColorMapType`](#colormaptype) · [`ColorMatrixFlag`](#colormatrixflag) · [`CombineMode`](#combinemode) · [`ComboBoxRenderer`](#comboboxrenderer) · [`CompositingMode`](#compositingmode) · [`CompositingQuality`](#compositingquality) · [`ControlPaint`](#controlpaint) · [`CoordinateSpace`](#coordinatespace) · [`DashCap`](#dashcap) · [`FontFamily`](#fontfamily) · [`GenericFontFamilies`](#genericfontfamilies) · [`Graphics`](#graphics) · [`GraphicsContainer`](#graphicscontainer) · [`GraphicsPath`](#graphicspath) · [`GraphicsState`](#graphicsstate) · [`GraphicsUnit`](#graphicsunit) · [`GroupBoxRenderer`](#groupboxrenderer) · [`HatchBrush`](#hatchbrush) · [`HatchStyle`](#hatchstyle) · [`HotkeyPrefix`](#hotkeyprefix) · [`Icons`](#icons) · [`ImageAnimator`](#imageanimator) · [`ImageFormat`](#imageformat) · [`ImageLockMode`](#imagelockmode) · [`InterpolationMode`](#interpolationmode) · [`LineCap`](#linecap) · [`LineJoin`](#linejoin) · [`LinearGradientBrush`](#lineargradientbrush) · [`LinearGradientMode`](#lineargradientmode) · [`Matrix`](#matrix) · [`MatrixOrder`](#matrixorder) · [`MenuGlyph`](#menuglyph) · [`PathGradientBrush`](#pathgradientbrush) · [`Pen`](#pen) · [`Pens`](#pens) · [`PixelFormat`](#pixelformat) · [`PixelOffsetMode`](#pixeloffsetmode) · [`ProgressBarRenderer`](#progressbarrenderer) · [`RadioButtonRenderer`](#radiobuttonrenderer) · [`Region`](#region) · [`RotateFlipType`](#rotatefliptype) · [`ScrollBarRenderer`](#scrollbarrenderer) · [`ScrollButton`](#scrollbutton) · [`SmoothingMode`](#smoothingmode) · [`SolidBrush`](#solidbrush) · [`StockIconId`](#stockiconid) · [`StockIconOptions`](#stockiconoptions) · [`StringAlignment`](#stringalignment) · [`StringFormat`](#stringformat) · [`StringFormatFlags`](#stringformatflags) · [`StringTrimming`](#stringtrimming) · [`SystemBrushes`](#systembrushes) · [`SystemColors`](#systemcolors) · [`SystemFonts`](#systemfonts) · [`SystemPens`](#systempens) · [`TabRenderer`](#tabrenderer) · [`TextBoxRenderer`](#textboxrenderer) · [`TextRenderer`](#textrenderer) · [`TextRenderingHint`](#textrenderinghint) · [`TextureBrush`](#texturebrush) · [`TrackBarRenderer`](#trackbarrenderer) · [`WrapMode`](#wrapmode)
 
 #### `BitmapData`
 
@@ -343,6 +684,19 @@ GDI+'s `System.Drawing.Drawing2D.Blend`: how much of the far colour a gradient h
 | `Blend` | `Blend(int count)` | `count` factors and positions, all zero. |
 | `Factors` | `float[] Factors { get; set; }` | The share of the far colour, 0 to 1, at each position. |
 | `Positions` | `float[] Positions { get; set; }` | The positions, 0 to 1, ascending. |
+
+#### `Border3DSide`
+
+WinForms' `System.Windows.Forms.Border3DSide`: the sides `ControlPaint.DrawBorder3D` draws, with Win32's `BF_` values.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Left` | `1` | The left side. |
+| `Top` | `2` | The top side. |
+| `Right` | `4` | The right side. |
+| `Bottom` | `8` | The bottom side. |
+| `Middle` | `2048` | The inside, filled in the control colour. |
+| `All` | `2063` | Every side and the inside. |
 
 #### `Brush`
 
@@ -756,8 +1110,10 @@ WinForms' `System.Windows.Forms.ControlPaint` on a `Graphics`: the shaded colour
 | `Dark` | `static Color Dark(Color baseColor, float percOfDarkDark)` | A darker shade: `percOfDarkDark` of the way towards `DarkDark`. |
 | `DrawBorder3D` | `static void DrawBorder3D(Graphics graphics, Rectangle rectangle)` | Draws a raised (etched by default in WinForms) three-dimensional border inside the rectangle. |
 | `DrawBorder3D` | `static void DrawBorder3D(Graphics graphics, Rectangle rectangle, Border3DStyle style)` | Draws a three-dimensional border of `style` inside the rectangle, shaded from the theme's control colour. |
+| `DrawBorder3D` | `static void DrawBorder3D(Graphics graphics, Rectangle rectangle, Border3DStyle style, Border3DSide sides)` | Draws the `sides` of a three-dimensional border of `style` inside the rectangle, shaded from the theme's control colour; `Middle` fills the inside in that colour, as Win32's `DrawEdge` does with `BF_MIDDLE`. |
 | `DrawBorder3D` | `static void DrawBorder3D(Graphics graphics, int x, int y, int width, int height)` | Draws a three-dimensional border inside the rectangle. |
 | `DrawBorder3D` | `static void DrawBorder3D(Graphics graphics, int x, int y, int width, int height, Border3DStyle style)` | Draws a three-dimensional border inside the rectangle. |
+| `DrawBorder3D` | `static void DrawBorder3D(Graphics graphics, int x, int y, int width, int height, Border3DStyle style, Border3DSide sides)` | Draws the `sides` of a three-dimensional border of `style` inside the rectangle. |
 | `DrawBorder` | `static void DrawBorder(Graphics graphics, Rectangle bounds, Color color, ButtonBorderStyle style)` | Draws a one-pixel border inside `bounds` in `color` and `style`. |
 | `DrawBorder` | `static void DrawBorder(Graphics graphics, Rectangle bounds, Color leftColor, int leftWidth, ButtonBorderStyle leftStyle, Color topColor, int topWidth, ButtonBorderStyle topStyle, Color rightColor, int rightWidth, ButtonBorderStyle rightStyle, Color bottomColor, int bottomWidth, ButtonBorderStyle bottomStyle)` | Draws a border inside `bounds` with a colour, width and style per side. |
 | `DrawButton` | `static void DrawButton(Graphics graphics, Rectangle rectangle, ButtonState state)` | Draws a push button face in the theme's colours: raised, or sunken while pushed or checked; one frame when flat. |
@@ -908,6 +1264,8 @@ Implements `IDisposable`.
 | `DrawImageUnscaled` | `void DrawImageUnscaled(IImage image, int x, int y)` | Draws the image at its own size with its top left at the point. |
 | `DrawImage` | `void DrawImage(IImage image, Point point)` | Draws the image at its own size with its top left at the point. |
 | `DrawImage` | `void DrawImage(IImage image, PointF point)` | Draws the image at its own size with its top left at the point. |
+| `DrawImage` | `void DrawImage(IImage image, PointF[] destPoints)` | Draws the image into the parallelogram of three points, as GDI+ does: where its top left, top right and bottom left corners go. The points of a rotated rectangle rotate the image, others mirror or shear it. |
+| `DrawImage` | `void DrawImage(IImage image, Point[] destPoints)` | Draws the image into the parallelogram of three points, as GDI+ does: where its top left, top right and bottom left corners go. The points of a rotated rectangle rotate the image, others mirror or shear it. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, Rectangle srcRect, GraphicsUnit srcUnit)` | Draws part of the image scaled into the destination. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, float srcX, float srcY, float srcWidth, float srcHeight, GraphicsUnit srcUnit)` | Draws part of the image scaled into the destination. |
 | `DrawImage` | `void DrawImage(IImage image, Rectangle destRect, float srcX, float srcY, float srcWidth, float srcHeight, GraphicsUnit srcUnit, ImageAttributes imageAttrs)` | Draws part of the image scaled into the destination, recoloured by `imageAttrs`'s `Bitmap` (else default) settings; without attributes it is drawn as it is. |
@@ -1823,6 +2181,118 @@ Inherits `Brush`. Implements `ICloneable`, `IDisposable`.
 | `SolidBrush` | `SolidBrush(Color color)` | GDI+'s `System.Drawing.SolidBrush`: one colour. |
 | `Color` | `Color Color { get; set; }` | The colour. |
 | `Clone` | `override object Clone()` | A copy of the brush. |
+
+#### `StockIconId`
+
+The Windows shell's stock icons (`System.Drawing.StockIconId`, the shell's `SHSTOCKICONID`), with GDI+'s values. `SystemIcons.GetStockIcon` gives the platform's own icon for those with a `SystemIcons` counterpart and the application icon for the rest.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `DocumentNoAssociation` | `0` |  |
+| `DocumentWithAssociation` | `1` |  |
+| `Application` | `2` |  |
+| `Folder` | `3` |  |
+| `FolderOpen` | `4` |  |
+| `Drive525` | `5` |  |
+| `Drive35` | `6` |  |
+| `DriveRemovable` | `7` |  |
+| `DriveFixed` | `8` |  |
+| `DriveNet` | `9` |  |
+| `DriveNetDisabled` | `10` |  |
+| `DriveCD` | `11` |  |
+| `DriveRam` | `12` |  |
+| `World` | `13` |  |
+| `Server` | `15` |  |
+| `Printer` | `16` |  |
+| `MyNetwork` | `17` |  |
+| `Find` | `22` |  |
+| `Help` | `23` |  |
+| `Share` | `28` |  |
+| `Link` | `29` |  |
+| `SlowFile` | `30` |  |
+| `Recycler` | `31` |  |
+| `RecyclerFull` | `32` |  |
+| `MediaCDAudio` | `40` |  |
+| `Lock` | `47` |  |
+| `AutoList` | `49` |  |
+| `PrinterNet` | `50` |  |
+| `ServerShare` | `51` |  |
+| `PrinterFax` | `52` |  |
+| `PrinterFaxNet` | `53` |  |
+| `PrinterFile` | `54` |  |
+| `Stack` | `55` |  |
+| `MediaSVCD` | `56` |  |
+| `StuffedFolder` | `57` |  |
+| `DriveUnknown` | `58` |  |
+| `DriveDVD` | `59` |  |
+| `MediaDVD` | `60` |  |
+| `MediaDVDRAM` | `61` |  |
+| `MediaDVDRW` | `62` |  |
+| `MediaDVDR` | `63` |  |
+| `MediaDVDROM` | `64` |  |
+| `MediaCDAudioPlus` | `65` |  |
+| `MediaCDRW` | `66` |  |
+| `MediaCDR` | `67` |  |
+| `MediaCDBurn` | `68` |  |
+| `MediaBlankCD` | `69` |  |
+| `MediaCDROM` | `70` |  |
+| `AudioFiles` | `71` |  |
+| `ImageFiles` | `72` |  |
+| `VideoFiles` | `73` |  |
+| `MixedFiles` | `74` |  |
+| `FolderBack` | `75` |  |
+| `FolderFront` | `76` |  |
+| `Shield` | `77` |  |
+| `Warning` | `78` |  |
+| `Info` | `79` |  |
+| `Error` | `80` |  |
+| `Key` | `81` |  |
+| `Software` | `82` |  |
+| `Rename` | `83` |  |
+| `Delete` | `84` |  |
+| `MediaAudioDVD` | `85` |  |
+| `MediaMovieDVD` | `86` |  |
+| `MediaEnhancedCD` | `87` |  |
+| `MediaEnhancedDVD` | `88` |  |
+| `MediaHDDVD` | `89` |  |
+| `MediaBluRay` | `90` |  |
+| `MediaVCD` | `91` |  |
+| `MediaDVDPlusR` | `92` |  |
+| `MediaDVDPlusRW` | `93` |  |
+| `DesktopPC` | `94` |  |
+| `MobilePC` | `95` |  |
+| `Users` | `96` |  |
+| `MediaSmartMedia` | `97` |  |
+| `MediaCompactFlash` | `98` |  |
+| `DeviceCellPhone` | `99` |  |
+| `DeviceCamera` | `100` |  |
+| `DeviceVideoCamera` | `101` |  |
+| `DeviceAudioPlayer` | `102` |  |
+| `NetworkConnect` | `103` |  |
+| `Internet` | `104` |  |
+| `ZipFile` | `105` |  |
+| `Settings` | `106` |  |
+| `DriveHDDVD` | `132` |  |
+| `DriveBD` | `133` |  |
+| `MediaHDDVDROM` | `134` |  |
+| `MediaHDDVDR` | `135` |  |
+| `MediaHDDVDRAM` | `136` |  |
+| `MediaBDROM` | `137` |  |
+| `MediaBDR` | `138` |  |
+| `MediaBDRE` | `139` |  |
+| `ClusteredDrive` | `140` |  |
+
+#### `StockIconOptions`
+
+How `SystemIcons.GetStockIcon` draws a stock icon (`System.Drawing.StockIconOptions`), with GDI+'s values.
+
+| Value | Numeric | Summary |
+| --- | --- | --- |
+| `Default` | `0` | The system icon size, 32 pixels. |
+| `SmallIcon` | `1` | The small icon size, 16 pixels. |
+| `ShellIconSize` | `4` | The shell's icon size; the system size here. |
+| `LinkOverlay` | `32768` | The shortcut arrow; dropped, as the platform icons carry none. |
+| `Selected` | `65536` | The selected look; dropped, as the platform icons carry none. |
 
 #### `StringAlignment`
 

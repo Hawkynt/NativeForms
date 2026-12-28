@@ -38,17 +38,17 @@ only where its behaviour is clear.
 
 | Status | Types |
 | --- | ---: |
-| mapped | 113 |
-| partial | 7 |
+| mapped | 124 |
+| partial | 4 |
 | unsupported | 3 |
 
 | Tier | Members |
 | --- | ---: |
-| native | 1481 |
-| translate | 53 |
-| compat | 19 |
-| drop | 124 |
-| unsupported | 62 |
+| native | 1490 |
+| translate | 56 |
+| compat | 137 |
+| drop | 122 |
+| unsupported | 57 |
 | not mapped yet | 6 |
 
 | WinForms | NativeForms | Status | Properties | Events |
@@ -107,6 +107,14 @@ only where its behaviour is clear.
 | `HScrollBar` | `HScrollBar` | mapped | – | – |
 | `HelpProvider` | `HelpProvider` | mapped | 2/2 | – |
 | `HitTestResult` | `Hawkynt.NativeForms.Charting.ChartHitTestResult` | mapped | 6/6 | – |
+| `HtmlDocument` | `Hawkynt.NativeForms.WinForms.HtmlDocument` | mapped | 20/20 | 10/10 |
+| `HtmlElement` | `Hawkynt.NativeForms.WinForms.HtmlElement` | mapped | 23/23 | 19/19 |
+| `HtmlElementCollection` | `Hawkynt.NativeForms.WinForms.HtmlElementCollection` | mapped | 1/1 | – |
+| `HtmlElementErrorEventArgs` | `Hawkynt.NativeForms.WinForms.HtmlElementErrorEventArgs` | mapped | 4/4 | – |
+| `HtmlElementEventArgs` | `Hawkynt.NativeForms.WinForms.HtmlElementEventArgs` | mapped | 13/13 | – |
+| `HtmlHistory` | `Hawkynt.NativeForms.WinForms.HtmlHistory` | mapped | 1/1 | – |
+| `HtmlWindow` | `Hawkynt.NativeForms.WinForms.HtmlWindow` | mapped | 12/12 | 7/7 |
+| `HtmlWindowCollection` | `Hawkynt.NativeForms.WinForms.HtmlWindowCollection` | mapped | 1/1 | – |
 | `IWin32Window` | `IWin32Window` | mapped | 1/1 | – |
 | `ImageList` | `ImageList` | mapped | 5/5 | – |
 | `Label` | `Label` | mapped | 13/13 | 2/2 |
@@ -140,8 +148,8 @@ only where its behaviour is clear.
 | `SplitContainer` | `SplitContainer` | mapped | 20/20 | 3/3 |
 | `Splitter` | `Splitter` | mapped | 3/3 | 2/2 |
 | `SplitterPanel` | `Panel` | mapped | – | – |
-| `StatusBar` | `StatusStrip` | partial | 3/3 | 1/2 |
-| `StatusBarPanel` | `ToolStripStatusLabel` | partial | 11/12 | – |
+| `StatusBar` | `StatusStrip` | mapped | 3/3 | 2/2 |
+| `StatusBarPanel` | `ToolStripStatusLabel` | mapped | 12/12 | – |
 | `StatusStrip` | `StatusStrip` | mapped | 2/2 | – |
 | `TabControl` | `TabControl` | mapped | 11/11 | 7/7 |
 | `TabPage` | `TabPage` | mapped | 4/4 | – |
@@ -150,8 +158,8 @@ only where its behaviour is clear.
 | `ThreadExceptionDialog` | `ThreadExceptionDialog` | mapped | – | – |
 | `Timer` | `Timer` | mapped | 3/3 | 1/1 |
 | `Title` | `Hawkynt.NativeForms.Charting.ChartTitle` | mapped | 7/7 | – |
-| `ToolBar` | `ToolStrip` | partial | 9/11 | 2/3 |
-| `ToolBarButton` | `ToolStripButton` | mapped | 12/12 | – |
+| `ToolBar` | `ToolStrip` | mapped | 12/12 | 3/3 |
+| `ToolBarButton` | `ToolStripButton` | mapped | 14/14 | – |
 | `ToolStrip` | `ToolStrip` | partial | 23/24 | 11/11 |
 | `ToolStripButton` | `ToolStripButton` | mapped | 3/3 | 2/2 |
 | `ToolStripComboBox` | `ToolStripComboBox` | mapped | 12/12 | 6/6 |
@@ -175,7 +183,7 @@ only where its behaviour is clear.
 | `TreeView` | `TreeView` | mapped | 24/24 | 16/16 |
 | `UserControl` | `UserControl` | mapped | 4/4 | 3/3 |
 | `VScrollBar` | `VScrollBar` | mapped | – | – |
-| `WebBrowser` | `WebView` | mapped | 15/15 | 10/10 |
+| `WebBrowser` | `WebView` | mapped | 18/18 | 10/10 |
 
 ## Missing in NativeForms
 
@@ -365,7 +373,7 @@ Derives from `Menu`. Control.ContextMenu becomes Control.ContextMenuStrip.
 
 ### `ContextMenuStrip` → `ContextMenuStrip` (mapped)
 
-Derives from `ToolStripDropDownMenu`. NativeForms' ContextMenuStrip is a component, not a control: the ToolStripDropDown members carry over, the control ones do not.
+Derives from `ToolStripDropDownMenu`. NativeForms' ContextMenuStrip is a component, not a control: the ToolStripDropDown members carry over, the ones it inherits from a control do not beyond its colours, font, size and renderer.
 
 ### `DataGrid` → `DataGridView` (partial)
 
@@ -986,6 +994,182 @@ Derives from `ScrollBar`.
 - Properties:
   - mapped: `Axis`, `ChartArea`, `ChartElementType` (→ `ElementType`), `Object`, `PointIndex`, `Series`
 
+### `HtmlDocument` → `Hawkynt.NativeForms.WinForms.HtmlDocument` (mapped)
+
+Derives from `Object`. Reading and changing it runs a script in the page and waits for the answer; its events arrive after the page's own handlers ran, and an object of an earlier document is detached.
+
+- Properties:
+  - compat:
+    - `ActiveElement` (from `Hawkynt.NativeForms.WinForms`)
+    - `ActiveLinkColor` (from `Hawkynt.NativeForms.WinForms`)
+    - `All` (from `Hawkynt.NativeForms.WinForms`)
+    - `BackColor` (from `Hawkynt.NativeForms.WinForms`)
+    - `Body` (from `Hawkynt.NativeForms.WinForms`)
+    - `Cookie` (from `Hawkynt.NativeForms.WinForms`)
+    - `DefaultEncoding` (from `Hawkynt.NativeForms.WinForms`)
+    - `Domain` (from `Hawkynt.NativeForms.WinForms`)
+    - `Encoding` (from `Hawkynt.NativeForms.WinForms`)
+    - `Focused` (from `Hawkynt.NativeForms.WinForms`)
+    - `ForeColor` (from `Hawkynt.NativeForms.WinForms`)
+    - `Forms` (from `Hawkynt.NativeForms.WinForms`)
+    - `Images` (from `Hawkynt.NativeForms.WinForms`)
+    - `LinkColor` (from `Hawkynt.NativeForms.WinForms`)
+    - `Links` (from `Hawkynt.NativeForms.WinForms`)
+    - `RightToLeft` (from `Hawkynt.NativeForms.WinForms`)
+    - `Title` (from `Hawkynt.NativeForms.WinForms`)
+    - `Url` (from `Hawkynt.NativeForms.WinForms`)
+    - `VisitedLinkColor` (from `Hawkynt.NativeForms.WinForms`)
+    - `Window` (from `Hawkynt.NativeForms.WinForms`)
+
+- Events:
+  - compat:
+    - `Click` (from `Hawkynt.NativeForms.WinForms`)
+    - `ContextMenuShowing` (from `Hawkynt.NativeForms.WinForms`)
+    - `Focusing` (from `Hawkynt.NativeForms.WinForms`)
+    - `LosingFocus` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseDown` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseLeave` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseMove` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseOver` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseUp` (from `Hawkynt.NativeForms.WinForms`)
+    - `Stop` (from `Hawkynt.NativeForms.WinForms`): Never raised: Internet Explorer's onstop (the user pressed Stop) has no counterpart in the engines' documents.
+
+### `HtmlElement` → `Hawkynt.NativeForms.WinForms.HtmlElement` (mapped)
+
+Derives from `Object`. Reading and changing it runs a script in the page and waits for the answer; its events arrive after the page's own handlers ran, and an object of an earlier document is detached.
+
+- Properties:
+  - compat:
+    - `All` (from `Hawkynt.NativeForms.WinForms`)
+    - `CanHaveChildren` (from `Hawkynt.NativeForms.WinForms`)
+    - `Children` (from `Hawkynt.NativeForms.WinForms`)
+    - `ClientRectangle` (from `Hawkynt.NativeForms.WinForms`)
+    - `Document` (from `Hawkynt.NativeForms.WinForms`)
+    - `Enabled` (from `Hawkynt.NativeForms.WinForms`)
+    - `FirstChild` (from `Hawkynt.NativeForms.WinForms`)
+    - `Id` (from `Hawkynt.NativeForms.WinForms`)
+    - `InnerHtml` (from `Hawkynt.NativeForms.WinForms`)
+    - `InnerText` (from `Hawkynt.NativeForms.WinForms`)
+    - `Name` (from `Hawkynt.NativeForms.WinForms`)
+    - `NextSibling` (from `Hawkynt.NativeForms.WinForms`)
+    - `OffsetParent` (from `Hawkynt.NativeForms.WinForms`)
+    - `OffsetRectangle` (from `Hawkynt.NativeForms.WinForms`)
+    - `OuterHtml` (from `Hawkynt.NativeForms.WinForms`)
+    - `OuterText` (from `Hawkynt.NativeForms.WinForms`)
+    - `Parent` (from `Hawkynt.NativeForms.WinForms`)
+    - `ScrollLeft` (from `Hawkynt.NativeForms.WinForms`)
+    - `ScrollRectangle` (from `Hawkynt.NativeForms.WinForms`)
+    - `ScrollTop` (from `Hawkynt.NativeForms.WinForms`)
+    - `Style` (from `Hawkynt.NativeForms.WinForms`)
+    - `TabIndex` (from `Hawkynt.NativeForms.WinForms`)
+    - `TagName` (from `Hawkynt.NativeForms.WinForms`)
+
+- Events:
+  - compat:
+    - `Click` (from `Hawkynt.NativeForms.WinForms`)
+    - `DoubleClick` (from `Hawkynt.NativeForms.WinForms`)
+    - `Drag` (from `Hawkynt.NativeForms.WinForms`)
+    - `DragEnd` (from `Hawkynt.NativeForms.WinForms`)
+    - `DragLeave` (from `Hawkynt.NativeForms.WinForms`)
+    - `DragOver` (from `Hawkynt.NativeForms.WinForms`)
+    - `Focusing` (from `Hawkynt.NativeForms.WinForms`)
+    - `GotFocus` (from `Hawkynt.NativeForms.WinForms`)
+    - `KeyDown` (from `Hawkynt.NativeForms.WinForms`)
+    - `KeyPress` (from `Hawkynt.NativeForms.WinForms`)
+    - `KeyUp` (from `Hawkynt.NativeForms.WinForms`)
+    - `LosingFocus` (from `Hawkynt.NativeForms.WinForms`)
+    - `LostFocus` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseDown` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseEnter` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseLeave` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseMove` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseOver` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseUp` (from `Hawkynt.NativeForms.WinForms`)
+
+### `HtmlElementCollection` → `Hawkynt.NativeForms.WinForms.HtmlElementCollection` (mapped)
+
+Derives from `Object`. A snapshot of the elements, taken when it was asked for.
+
+- Properties:
+  - compat:
+    - `Count` (from `Hawkynt.NativeForms.WinForms`)
+
+### `HtmlElementErrorEventArgs` → `Hawkynt.NativeForms.WinForms.HtmlElementErrorEventArgs` (mapped)
+
+Derives from `EventArgs`. The error has already reached the page's console, so Handled does not suppress it.
+
+- Properties:
+  - compat:
+    - `Description` (from `Hawkynt.NativeForms.WinForms`)
+    - `Handled` (from `Hawkynt.NativeForms.WinForms`)
+    - `LineNumber` (from `Hawkynt.NativeForms.WinForms`)
+    - `Url` (from `Hawkynt.NativeForms.WinForms`)
+
+### `HtmlElementEventArgs` → `Hawkynt.NativeForms.WinForms.HtmlElementEventArgs` (mapped)
+
+Derives from `EventArgs`. The page's handlers already ran, so ReturnValue and BubbleEvent neither cancel nor stop the event.
+
+- Properties:
+  - compat:
+    - `AltKeyPressed` (from `Hawkynt.NativeForms.WinForms`)
+    - `BubbleEvent` (from `Hawkynt.NativeForms.WinForms`)
+    - `ClientMousePosition` (from `Hawkynt.NativeForms.WinForms`)
+    - `CtrlKeyPressed` (from `Hawkynt.NativeForms.WinForms`)
+    - `EventType` (from `Hawkynt.NativeForms.WinForms`)
+    - `FromElement` (from `Hawkynt.NativeForms.WinForms`)
+    - `KeyPressedCode` (from `Hawkynt.NativeForms.WinForms`)
+    - `MouseButtonsPressed` (from `Hawkynt.NativeForms.WinForms`)
+    - `MousePosition` (from `Hawkynt.NativeForms.WinForms`)
+    - `OffsetMousePosition` (from `Hawkynt.NativeForms.WinForms`)
+    - `ReturnValue` (from `Hawkynt.NativeForms.WinForms`)
+    - `ShiftKeyPressed` (from `Hawkynt.NativeForms.WinForms`)
+    - `ToElement` (from `Hawkynt.NativeForms.WinForms`)
+
+### `HtmlHistory` → `Hawkynt.NativeForms.WinForms.HtmlHistory` (mapped)
+
+Derives from `Object`.
+
+- Properties:
+  - compat:
+    - `Length` (from `Hawkynt.NativeForms.WinForms`)
+
+### `HtmlWindow` → `Hawkynt.NativeForms.WinForms.HtmlWindow` (mapped)
+
+Derives from `Object`. Reading and changing it runs a script in the page and waits for the answer; its events arrive after the page's own handlers ran, and an object of an earlier document is detached.
+
+- Properties:
+  - compat:
+    - `Document` (from `Hawkynt.NativeForms.WinForms`)
+    - `Frames` (from `Hawkynt.NativeForms.WinForms`)
+    - `History` (from `Hawkynt.NativeForms.WinForms`)
+    - `IsClosed` (from `Hawkynt.NativeForms.WinForms`)
+    - `Name` (from `Hawkynt.NativeForms.WinForms`)
+    - `Opener` (from `Hawkynt.NativeForms.WinForms`)
+    - `Parent` (from `Hawkynt.NativeForms.WinForms`)
+    - `Position` (from `Hawkynt.NativeForms.WinForms`)
+    - `Size` (from `Hawkynt.NativeForms.WinForms`)
+    - `StatusBarText` (from `Hawkynt.NativeForms.WinForms`)
+    - `Url` (from `Hawkynt.NativeForms.WinForms`)
+    - `WindowFrameElement` (from `Hawkynt.NativeForms.WinForms`)
+
+- Events:
+  - compat:
+    - `Error` (from `Hawkynt.NativeForms.WinForms`)
+    - `GotFocus` (from `Hawkynt.NativeForms.WinForms`)
+    - `Load` (from `Hawkynt.NativeForms.WinForms`)
+    - `LostFocus` (from `Hawkynt.NativeForms.WinForms`)
+    - `Resize` (from `Hawkynt.NativeForms.WinForms`)
+    - `Scroll` (from `Hawkynt.NativeForms.WinForms`)
+    - `Unload` (from `Hawkynt.NativeForms.WinForms`)
+
+### `HtmlWindowCollection` → `Hawkynt.NativeForms.WinForms.HtmlWindowCollection` (mapped)
+
+Derives from `Object`. A snapshot of the frames, taken when it was asked for.
+
+- Properties:
+  - compat:
+    - `Count` (from `Hawkynt.NativeForms.WinForms`)
+
 ### `IWin32Window` → `IWin32Window` (mapped)
 
 - Properties:
@@ -1277,7 +1461,7 @@ Derives from `ContainerControl`.
   - mapped: `CanShowVisualStyleGlyphs`, `CategoryForeColor`, `CategorySplitterColor`, `CommandsActiveLinkColor`, `CommandsBackColor`, `CommandsBorderColor`, `CommandsDisabledLinkColor`, `CommandsForeColor`, `CommandsLinkColor`, `CommandsVisibleIfAvailable`, `DisabledItemForeColor`, `HelpBackColor`, `HelpBorderColor`, `HelpForeColor`, `HelpVisible`, `LargeButtons`, `LineColor`, `SelectedItemWithFocusBackColor`, `SelectedItemWithFocusForeColor`, `ViewBackColor`, `ViewBorderColor`, `ViewForeColor`
   - mapped with a difference:
     - `PropertySort` (enum; WinForms default `System.Windows.Forms.PropertySort.CategorizedAlphabetical` written out): NativeForms groups by category in the order the rows are added unless sorted; WinForms' default sorts by category and name.
-    - `SelectedObject`: The object describes itself through IGridEditable instead of reflection: the importer marks each class of the project assigned to it [GridEditable] (and partial), so the source generator writes its rows, and reports any other object.
+    - `SelectedObject`: The object describes itself through IGridEditable instead of reflection: the importer marks each class of the project assigned to it [GridEditable] (and partial), and the class of each of its properties with an ExpandableObjectConverter, so the source generator writes its rows, and reports any other object.
     - `ToolbarVisible` (WinForms default `true` written out): NativeForms hides the toolbar unless asked; WinForms shows it by default, and its designer writes nothing for it.
   - dropped:
     - `ActiveControl`: WinForms makes a property grid a ContainerControl only for its own parts; NativeForms draws them itself, so it has no active control, Tab walk or scaling of its own.
@@ -1391,7 +1575,7 @@ Derives from `Control`.
 
 Derives from `Panel`. SplitContainer.Panel1 and Panel2 are plain panels in NativeForms.
 
-### `StatusBar` → `StatusStrip` (partial)
+### `StatusBar` → `StatusStrip` (mapped)
 
 Derives from `Control`. Docked at the bottom unless it sets Dock, as a StatusBar is.
 
@@ -1403,15 +1587,15 @@ Derives from `Control`. Docked at the bottom unless it sets Dock, as a StatusBar
     - `ShowPanels` (Without panels the bar's Text goes to a spring ToolStripStatusLabel of its own, named after the bar with Text appended, and the panels are hidden.)
 
 - Events:
+  - mapped with a difference:
+    - `DrawItem` (→ `DrawItem`): e.Panel is the label to draw.
   - translated:
     - `PanelClick` (Each panel's Click calls the handler with the panel as e.ClickedItem; the button, the click count and the position are not passed.)
-  - unsupported:
-    - `DrawItem` (`#if WINFORMS_ORIGINAL`): Owner-drawn panels have no counterpart; the label shows its text.
 
 - Methods:
   - mapped: `Panels.Add` (→ `Items.Add`), `Panels.AddRange` (→ `Items.AddRange`)
 
-### `StatusBarPanel` → `ToolStripStatusLabel` (partial)
+### `StatusBarPanel` → `ToolStripStatusLabel` (mapped)
 
 - Properties:
   - mapped: `Alignment` (→ `TextAlign`), `Icon` (image), `Tag`, `Text`, `ToolTipText`, `Width`
@@ -1419,12 +1603,11 @@ Derives from `Control`. Docked at the bottom unless it sets Dock, as a StatusBar
     - `AutoSize` (set: `{target}.Spring = {value} == WinForms.StatusBarPanelAutoSize.Spring; {target}.AutoSize = {value} != WinForms.StatusBarPanelAutoSize.None;`; read: `({target}.Spring ? WinForms.StatusBarPanelAutoSize.Spring : {target}.AutoSize ? WinForms.StatusBarPanelAutoSize.Contents : WinForms.StatusBarPanelAutoSize.None)`): Spring springs, Contents sizes the label to its text and None, the default, keeps its Width (AutoSize off); in InitializeComponent each panel gets these directly.
     - `BorderStyle` (set: `{target}.BorderSides = {value} == WinForms.StatusBarPanelBorderStyle.None ? ToolStripStatusLabelBorderSides.None : ToolStripStatusLabelBorderSides.All; {target}.BorderStyle = {value} == WinForms.StatusBarPanelBorderStyle.Raised ? Border3DStyle.RaisedInner : Border3DStyle.SunkenOuter;`; read: `({target}.BorderSides == ToolStripStatusLabelBorderSides.None ? WinForms.StatusBarPanelBorderStyle.None : {target}.BorderStyle == Border3DStyle.RaisedInner ? WinForms.StatusBarPanelBorderStyle.Raised : WinForms.StatusBarPanelBorderStyle.Sunken)`): Sunken, the default, and Raised become a sunken or raised border on all sides; None has none.
     - `Parent` (read: `({target}.Owner as StatusStrip)`): The status strip the label is on.
+    - `Style` (set: `{target}.OwnerDraw = {value} == WinForms.StatusBarPanelStyle.OwnerDraw;`; read: `({target}.OwnerDraw ? WinForms.StatusBarPanelStyle.OwnerDraw : WinForms.StatusBarPanelStyle.Text)`): OwnerDraw makes the label an owner-drawn one, which the strip's DrawItem paints.
   - compat:
     - `MinWidth` (from `Hawkynt.NativeForms.WinForms`): The narrowest a panel of a fixed width gets; in InitializeComponent the panel's Width is raised to it. A spring or Contents panel may still get narrower.
   - dropped:
     - `Name`: NativeForms tool strip items have no Name; the field identifies the item.
-  - unsupported:
-    - `Style` (`#if WINFORMS_ORIGINAL`): Owner-drawn panels have no counterpart; the label shows its text.
 
 - Methods:
   - dropped:
@@ -1511,32 +1694,33 @@ Derives from `ChartNamedElement`.
 - Properties:
   - mapped: `Alignment`, `BackColor`, `Docking`, `Font` (font), `ForeColor`, `Text`, `Visible`
 
-### `ToolBar` → `ToolStrip` (partial)
+### `ToolBar` → `ToolStrip` (mapped)
 
 Derives from `Control`. Docked at the top unless it sets Dock, as a ToolBar is.
 
 - Properties:
-  - mapped: `Buttons` (through `Buttons.Add`; → `Items.Add`)
+  - mapped: `BorderStyle` (enum)
+  - mapped with a difference:
+    - `Buttons` (→ `Items`): The buttons are the strip's items.
   - translated:
     - `DropDownArrows` (A drop-down button becomes a ToolStripSplitButton with an arrow of its own, or without arrows a ToolStripDropDownButton that opens on a click.)
     - `ImageList` (Each button gets the list as its ToolStripItem.ImageList.)
+    - `ImageSize` (read: `{target}.ImageScalingSize`): The size the strip draws the button images at.
     - `ShowToolTips` (Without it the buttons' ToolTipText is left out, as WinForms shows none.)
+  - compat:
+    - `Appearance` (from `Hawkynt.NativeForms.WinForms`): Kept for code that reads it; every NativeForms tool strip draws its buttons flat, in the theme, which is what Flat asks for. In InitializeComponent it is left out.
+    - `ButtonSize` (from `Hawkynt.NativeForms.WinForms`): Every button but the separators gets that fixed size (AutoSize off); in InitializeComponent each button's Size is set.
+    - `TextAlign` (from `Hawkynt.NativeForms.WinForms`): Each button's TextImageRelation: Underneath, the default, puts the text under the image, Right beside it. In InitializeComponent a button with an image and text gets ImageAboveText unless the bar says Right.
   - dropped:
-    - `Appearance`: Every NativeForms tool strip draws its buttons flat, in the theme, which is what Flat asks for; the designer does not write the raised default.
     - `AutoSize`: A NativeForms tool strip is as tall as its items.
     - `Divider`: NativeForms draws no line above a tool strip, which is what Divider = false asks for; the designer does not write the default.
-    - `TextAlign`: Tool strip items put their text beside the image, which is what Right asks for; the designer does not write Underneath, the default (ToolStripItem.TextImageRelation, #552).
     - `Wrappable`: Items that do not fit go to the overflow button; with Wrappable = false WinForms cuts them off.
-  - unsupported:
-    - `BorderStyle` (`#if WINFORMS_ORIGINAL`): NativeForms tool strips have no border.
-    - `ButtonSize` (`#if WINFORMS_ORIGINAL`): Tool strip items size themselves to their image and text.
 
 - Events:
+  - mapped: `AutoSizeChanged`
   - translated:
     - `ButtonClick` (Each button gets a Click handler of its own: its branch of the if or switch on e.Button, or an adapter that calls the original handler with the button as e.ClickedItem.)
     - `ButtonDropDown` (Each drop-down button's DropDownOpening calls the handler with the button as e.ClickedItem.)
-  - unsupported:
-    - `AutoSizeChanged` (`#if WINFORMS_ORIGINAL`): A tool strip sizes itself; it raises no AutoSizeChanged.
 
 - Methods:
   - mapped: `Buttons.Add` (→ `Items.Add`), `Buttons.AddRange` (→ `Items.AddRange`)
@@ -1549,8 +1733,10 @@ Style picks the item: PushButton a ToolStripButton, ToggleButton one that checks
   - mapped: `Enabled`, `ImageIndex`, `ImageKey`, `Pushed` (→ `Checked`), `Tag`, `Text`, `ToolTipText`, `Visible`
   - translated:
     - `DropDownMenu` (The drop-down item's DropDown.)
+    - `Parent` (read: `({target}.Owner as ToolStrip)`): The tool strip the item is on.
     - `PartialPush` (set: `{target}.CheckState = {value} ? CheckState.Indeterminate : {target}.CheckState == CheckState.Indeterminate ? CheckState.Unchecked : {target}.CheckState;`; read: `({target}.CheckState == CheckState.Indeterminate)`): Shown as the mixed check state.
-    - `Style` (Picks the item type; ToggleButton sets CheckOnClick.)
+    - `Rectangle` (read: `{target}.Bounds`): The button's bounds on the strip.
+    - `Style` (set: `if ((object){target} is ToolStripButton) ((ToolStripButton)(object){target}).CheckOnClick = {value} == WinForms.ToolBarButtonStyle.ToggleButton;`; read: `((object){target} is ToolStripSeparator ? WinForms.ToolBarButtonStyle.Separator : (object){target} is ToolStripDropDownItem ? WinForms.ToolBarButtonStyle.DropDownButton : ((object){target} as ToolStripButton)?.CheckOnClick == true ? WinForms.ToolBarButtonStyle.ToggleButton : WinForms.ToolBarButtonStyle.PushButton)`): In InitializeComponent it picks the item type, ToggleButton with CheckOnClick; in code it reads the item's kind back and switches a button between PushButton and ToggleButton, as the item type cannot change.
   - dropped:
     - `Name`: NativeForms tool strip items have no Name; the field identifies the item.
 
@@ -1826,9 +2012,12 @@ Derives from `WebBrowserBase`. WebView hosts the platform's browser engine inste
   - mapped with a difference:
     - `ObjectForScripting`: A [ComVisible(true)] class is marked [ScriptObject] and partial, so pages reach its public methods through window.external without COM; each call returns a promise to the page.
   - translated:
-    - `DocumentText` (set: `{target}.NavigateToString({value});`): Setting it shows the HTML; the engines hand a document's text out only asynchronously (ExecuteScriptAsync).
     - `ScriptErrorsSuppressed` (set: `{target}.ScriptDialogsEnabled = !{value};`; read: `!{target}.ScriptDialogsEnabled`): As in Windows Forms it silences every dialog the page opens (alert, confirm, prompt); script errors themselves never show a dialog in these engines.
   - compat:
+    - `Document` (from `Hawkynt.NativeForms.WinForms`): The page's DOM through scripts the call waits for; its events arrive after the page's own handlers ran.
+    - `DocumentStream` (from `Hawkynt.NativeForms.WinForms`): The markup as UTF-8; setting it shows the stream's text.
+    - `DocumentText` (from `Hawkynt.NativeForms.WinForms`): Reading it asks the page for its markup and waits; setting it shows the HTML.
+    - `DocumentType` (from `Hawkynt.NativeForms.WinForms`): HTML Document for an HTML page, else its media type.
     - `EncryptionLevel` (from `Hawkynt.NativeForms.WinForms`): Bit128 for an https document, Insecure for any other, Unknown without one.
     - `IsOffline` (from `Hawkynt.NativeForms.WinForms`): Always false: the engines have no offline mode.
     - `ReadyState` (from `Hawkynt.NativeForms.WinForms`): Uninitialized, Loading or Complete; the engines do not report Loaded and Interactive.
@@ -1863,6 +2052,10 @@ Derives from `WebBrowserBase`. WebView hosts the platform's browser engine inste
 Members declared here apply to every type that derives from them.
 
 ### `Object`
+
+### `EventArgs`
+
+Derives from `Object`.
 
 ### `Component`
 
@@ -2089,7 +2282,7 @@ Derives from `ToolStripItem`.
 Derives from `ToolStrip`; its members do not carry over. A drop-down is a window of its own in WinForms; NativeForms' ToolStripDropDown is a component, so only the members listed here carry over.
 
 - Properties:
-  - mapped: `AllowMerge`, `AutoClose`, `DefaultDropDownDirection` (enum), `DropShadowEnabled`, `RightToLeft` (enum)
+  - mapped: `AllowMerge`, `AutoClose`, `AutoSize`, `BackColor`, `DefaultDropDownDirection` (enum), `DropShadowEnabled`, `Font` (font), `ForeColor`, `MinimumSize`, `RenderMode` (enum), `RightToLeft` (enum)
 
 - Events:
   - mapped: `Closed`, `Closing`, `Opened`, `Opening`
@@ -2263,6 +2456,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.FormWindowState` | `Hawkynt.NativeForms.FormWindowState` | – | – |
 | `System.Windows.Forms.HelpNavigator` | `Hawkynt.NativeForms.HelpNavigator` | – | – |
 | `System.Windows.Forms.HorizontalAlignment` | `Hawkynt.NativeForms.Drawing.ContentAlignment` | `Left` → `MiddleLeft`, `Right` → `MiddleRight`, `Center` → `MiddleCenter` | – |
+| `System.Windows.Forms.HtmlElementInsertionOrientation` | `Hawkynt.NativeForms.WinForms.HtmlElementInsertionOrientation` | – | – |
 | `System.Windows.Forms.ImageLayout` | `Hawkynt.NativeForms.ImageLayout` | – | – |
 | `System.Windows.Forms.InsertKeyMode` | `Hawkynt.NativeForms.InsertKeyMode` | – | – |
 | `System.Windows.Forms.ItemActivation` | `Hawkynt.NativeForms.ItemActivation` | – | – |
@@ -2287,6 +2481,7 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.SortOrder` | `Hawkynt.NativeForms.SortOrder` | – | – |
 | `System.Windows.Forms.StatusBarPanelAutoSize` | `Hawkynt.NativeForms.WinForms.StatusBarPanelAutoSize` | – | – |
 | `System.Windows.Forms.StatusBarPanelBorderStyle` | `Hawkynt.NativeForms.WinForms.StatusBarPanelBorderStyle` | – | – |
+| `System.Windows.Forms.StatusBarPanelStyle` | `Hawkynt.NativeForms.WinForms.StatusBarPanelStyle` | – | – |
 | `System.Windows.Forms.TabAlignment` | `Hawkynt.NativeForms.TabAlignment` | – | – |
 | `System.Windows.Forms.TabAppearance` | `Hawkynt.NativeForms.TabAppearance` | – | – |
 | `System.Windows.Forms.TabDrawMode` | `Hawkynt.NativeForms.TabDrawMode` | – | – |
@@ -2298,6 +2493,9 @@ Derives from `ChartNamedElement`. Series and DataPoint share these in WinForms; 
 | `System.Windows.Forms.TaskDialogStartupLocation` | `Hawkynt.NativeForms.TaskDialogStartupLocation` | – | – |
 | `System.Windows.Forms.TextImageRelation` | `Hawkynt.NativeForms.Drawing.TextImageRelation` | – | – |
 | `System.Windows.Forms.TickStyle` | `Hawkynt.NativeForms.TickStyle` | – | – |
+| `System.Windows.Forms.ToolBarAppearance` | `Hawkynt.NativeForms.WinForms.ToolBarAppearance` | – | – |
+| `System.Windows.Forms.ToolBarButtonStyle` | `Hawkynt.NativeForms.WinForms.ToolBarButtonStyle` | – | – |
+| `System.Windows.Forms.ToolBarTextAlign` | `Hawkynt.NativeForms.WinForms.ToolBarTextAlign` | – | – |
 | `System.Windows.Forms.ToolStripDropDownDirection` | `Hawkynt.NativeForms.ToolStripDropDownDirection` | – | – |
 | `System.Windows.Forms.ToolStripGripStyle` | `Hawkynt.NativeForms.ToolStripGripStyle` | – | – |
 | `System.Windows.Forms.ToolStripItemAlignment` | `Hawkynt.NativeForms.ToolStripItemAlignment` | – | – |
@@ -2342,9 +2540,9 @@ same way, and the project references the package only when converted drawing is 
 
 | Area | Types | Mapped members | Unsupported members | Unsupported types |
 | --- | ---: | ---: | ---: | --- |
-| shapes | 16 | 47 | 6 | – |
+| shapes | 17 | 47 | 6 | – |
 | text | 14 | 41 | 14 | `PrivateFontCollection`, `InstalledFontCollection`, `FontCollection` |
-| images | 17 | 59 | 17 | `Metafile`, `MetafileHeader`, `MetaHeader`, `WmfPlaceableFileHeader`, `EmfType`, `EmfPlusRecordType`, `MetafileFrameUnit`, `PlayRecordCallback`, `CachedBitmap`, `ToolboxBitmapAttribute`, `BitmapSuffixInSameAssemblyAttribute`, `BitmapSuffixInSatelliteAssemblyAttribute` |
+| images | 19 | 60 | 16 | `Metafile`, `MetafileHeader`, `MetaHeader`, `WmfPlaceableFileHeader`, `EmfType`, `EmfPlusRecordType`, `MetafileFrameUnit`, `PlayRecordCallback`, `CachedBitmap`, `ToolboxBitmapAttribute`, `BitmapSuffixInSameAssemblyAttribute`, `BitmapSuffixInSatelliteAssemblyAttribute` |
 | transforms | 4 | 47 | 6 | – |
 | clipping | 2 | 27 | 4 | – |
 | paths | 2 | 30 | 11 | – |
@@ -2421,6 +2619,9 @@ same way, and the project references the package only when converted drawing is 
   - mapped: every member
 
 - `System.Windows.Forms.ButtonBorderStyle` → `Hawkynt.NativeForms.WinForms.Drawing.ButtonBorderStyle`
+  - mapped: every member
+
+- `System.Windows.Forms.Border3DSide` → `Hawkynt.NativeForms.WinForms.Drawing.Border3DSide`
   - mapped: every member
 
 - `System.Windows.Forms.CaptionButton` → `Hawkynt.NativeForms.WinForms.Drawing.CaptionButton`
@@ -2504,10 +2705,14 @@ same way, and the project references the package only when converted drawing is 
 - `System.Drawing.ImageAnimator` → `Hawkynt.NativeForms.WinForms.Drawing.ImageAnimator`: One UI-thread timer raises the handlers when an animated image's time-derived frame changes; an image draws the frame its time selects, so UpdateFrames has nothing to do.
   - mapped: every member
 
-- `System.Drawing.SystemIcons` → `Hawkynt.NativeForms.Drawing.SystemIcons`: The platform's own icons as shared IImages at 32 pixels: Win32 LoadIcon, the GTK icon theme, the Cocoa alert and application icons.
-  - mapped: `Application`, `Asterisk`, `Error`, `Exclamation`, `Hand`, `Information`, `Question`, `Shield`, `Warning`, `WinLogo`
-  - unsupported:
-    - `GetStockIcon`: The stock icon catalogue of Windows; the ten SystemIcons properties cover the standard ones.
+- `System.Drawing.SystemIcons` → `Hawkynt.NativeForms.Drawing.SystemIcons`: The platform's own icons as shared IImages at 32 pixels: Win32 LoadIcon, the GTK icon theme, the Cocoa alert and application icons; GetStockIcon gives a new one of the nearest of them at the size asked for.
+  - mapped: `Application`, `Asterisk`, `Error`, `Exclamation`, `Hand`, `Information`, `Question`, `Shield`, `Warning`, `WinLogo`, `GetStockIcon`
+
+- `System.Drawing.StockIconId` → `Hawkynt.NativeForms.WinForms.Drawing.StockIconId`: GDI+'s values; the stock icons with a SystemIcons counterpart give the platform's own icon, the rest the application icon.
+  - mapped: every member
+
+- `System.Drawing.StockIconOptions` → `Hawkynt.NativeForms.WinForms.Drawing.StockIconOptions`: GDI+'s values; SmallIcon gives 16 pixels, LinkOverlay and Selected are dropped.
+  - mapped: every member
 
 - `System.Drawing.Imaging.ImageAttributes` → `Hawkynt.NativeForms.WinForms.Drawing.ImageAttributes`: DrawImage with attributes recolours the image's pixels first, in GDI+'s order: colour key, remap table, colour matrices (SkipGrays, AltGrays), gamma, threshold; per ColorAdjustType, an image taking its Bitmap settings over the default ones. The recoloured copy is kept until the image or a setting changes. The wrap mode is kept; images are drawn clamped to their edges.
   - mapped: `ClearBrushRemapTable`, `ClearColorKey`, `ClearColorMatrix`, `ClearGamma`, `ClearNoOp`, `ClearRemapTable`, `ClearThreshold`, `Clone`, `Dispose`, `SetBrushRemapTable`, `SetColorKey`, `SetColorMatrices`, `SetColorMatrix`, `SetGamma`, `SetNoOp`, `SetRemapTable`, `SetThreshold`, `SetWrapMode`

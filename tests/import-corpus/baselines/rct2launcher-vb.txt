@@ -1656,7 +1656,7 @@ Launcher.csproj | api | System.Windows.Forms.WebBrowser.Url | 4
 Launcher.csproj | api | System.Windows.Forms.WebBrowser.WebBrowserShortcutsEnabled (set) | 1
 Launcher.csproj | api | System.Windows.Forms.WebBrowser.WebBrowserShortcutsEnabled | 1
 Launcher.csproj | api | System.Windows.Forms.WebBrowserNavigatingEventArgs | 2
-Launcher.csproj | api | System.Windows.Forms.WebBrowserNavigatingEventArgs.Url then ToString | 4
+Launcher.csproj | api | System.Windows.Forms.WebBrowserNavigatingEventArgs.Url then ToString | 5
 Launcher.csproj | api | System.Windows.Forms.WebBrowserNavigatingEventArgs.Url | 5
 Launcher.csproj | app.manifest | Adjusted | 1
 Launcher.csproj | build | Failed | 1
@@ -2219,7 +2219,6 @@ OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.tsslStatus.Name | Map
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.tsslStatus.Size | Mapped | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.Designer.cs | this.tsslStatus.Text | Mapped | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS0103 | NeedsAttention | 4
-OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS0119 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS0234 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS0246 | NeedsAttention | 2
 OpenRCTdotNet/OpenRCTdotNetStoreBrowser.cs | CS1503 | NeedsAttention | 1
@@ -2283,7 +2282,6 @@ OpenRCTdotNet/OpenRCTdotNetSyncSaves.vb | OpenRCTdotNetSyncSaves() | Adjusted | 
 OpenRCTdotNet/OpenRCTdotNetSyncSaves.vb | OpenRCTdotNetSyncSaves.Default | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetSyncSaves.vb | cmdSync.Click | Adjusted | 1
 OpenRCTdotNet/OpenRCTdotNetWebActions.cs | CS0103 | NeedsAttention | 33
-OpenRCTdotNet/OpenRCTdotNetWebActions.cs | CS0119 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetWebActions.cs | CS0234 | NeedsAttention | 1
 OpenRCTdotNet/OpenRCTdotNetWebActions.cs | CS0246 | NeedsAttention | 9
 OpenRCTdotNet/OpenRCTdotNetWebActions.cs | CS1997 | NeedsAttention | 3
