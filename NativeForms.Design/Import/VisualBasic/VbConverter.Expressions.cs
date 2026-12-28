@@ -25,6 +25,8 @@ internal sealed partial class VbConverter {
         return name;
       case VbArrayType array:
         return this.TypeName(array.Element) + string.Concat(array.Ranks.Select(r => "[" + new string(',', r - 1) + "]"));
+      case VbTupleType tuple:
+        return "(" + string.Join(", ", tuple.Elements.Select(e => this.TypeName(e.Type) + (e.Name is { } element ? " " + CSharpWriter.Name(VbProjectModel.Identifier(element)) : ""))) + ")";
       case VbNullableType nullable:
         return this.TypeName(nullable.Element) + "?";
       case VbNamedType named:
@@ -124,6 +126,7 @@ internal sealed partial class VbConverter {
     VbBinary binary => this.Binary(binary),
     VbTypeOf typeOf => new(this.Expr(typeOf.Operand).At(CsExpr.Relational) + (typeOf.Negated ? " is not " : " is ") + this.TypeName(typeOf.Type), CsExpr.Relational),
     VbParenthesized parenthesized => new("(" + this.Expr(parenthesized.Inner).Text + ")"),
+    VbTuple tuple => this.Tuple(tuple, null),
     VbCast cast => this.Cast(cast),
     VbGetType getType => new("typeof(" + this.TypeName(getType.Type) + ")"),
     VbNameOf nameOf => new("nameof(" + NameOfOperand(this.Expr(nameOf.Operand).Text) + ")"),
@@ -1029,6 +1032,8 @@ internal sealed partial class VbConverter {
       return new(IsReferenceTypeName(target) || target.EndsWith('?') || this.ProjectType(target) is { Kind: "Class" or "Interface" or "Delegate" } ? "null" : "default");
     if (value is VbCollectionLiteral literal && target.EndsWith(']'))
       return new(this.ArrayInitializer(literal, target));
+    if (value is VbTuple tuple)
+      return this.Tuple(tuple, target);
     switch (value) {
       case VbLiteral { Token: { Kind: VbTokenKind.FloatingLiteral, LiteralType: VbLiteralType.Double } token } when target is "float" or "decimal":
         return new(((double)token.Value!).ToString("R", CultureInfo.InvariantCulture) + (target == "float" ? "f" : "m"));
@@ -1053,6 +1058,42 @@ internal sealed partial class VbConverter {
     if (IsIntegral(source) && this.ProjectType(target) is { Kind: "Enum" })
       return new("(" + target + ")" + this.Expr(value).At(CsExpr.Unary), CsExpr.Unary);
     return this.Expr(value);
+  }
+
+  /// <summary>A tuple; each element converts to the element type of the tuple <paramref name="target"/>.</summary>
+  private CsExpr Tuple(VbTuple tuple, string? target) {
+    var types = target is null ? [] : TupleElementTypes(target);
+    return new("(" + string.Join(", ", tuple.Elements.Select((e, i) => (e.Name is { } name ? CSharpWriter.Name(VbProjectModel.Identifier(name)) + ": " : "")
+      + (types.Count == tuple.Elements.Count ? this.Converted(e.Value!, types[i]).Text : IsNothing(e.Value!) ? "default" : this.Expr(e.Value!).Text))) + ")");
+  }
+
+  /// <summary>The element types of a C# tuple type, <c>int</c> and <c>List&lt;string&gt;</c> for <c>(int X, List&lt;string&gt; Y)</c>; empty for any other type.</summary>
+  private static List<string> TupleElementTypes(string type) {
+    type = type.TrimEnd('?');
+    var result = new List<string>();
+    if (!type.StartsWith('(') || !type.EndsWith(')'))
+      return result;
+    var depth = 0;
+    var start = 1;
+    var end = -1;
+    for (var i = 1; i < type.Length; ++i)
+      switch (type[i]) {
+        case '(' or '<' or '[':
+          ++depth;
+          break;
+        case ',' or ')' when depth == 0:
+          result.Add(type[start..(end < 0 ? i : end)]);
+          start = i + 2;
+          end = -1;
+          break;
+        case ')' or '>' or ']':
+          --depth;
+          break;
+        case ' ' when depth == 0 && i > start:
+          end = i;
+          break;
+      }
+    return result;
   }
 
   // ---- Creation -------------------------------------------------------------------------------------------
@@ -1227,6 +1268,10 @@ internal sealed partial class VbConverter {
         };
       case VbParenthesized parenthesized:
         return this.InferType(parenthesized.Inner);
+      case VbTuple tuple: {
+        var elements = tuple.Elements.Select(e => (Type: this.InferType(e.Value!), Name: e.Name is { } name ? VbProjectModel.Identifier(name) : (e.Value as VbName)?.Identifier ?? (e.Value as VbMemberAccess)?.Identifier)).ToList();
+        return elements.Any(e => e.Type is null) ? null : "(" + string.Join(", ", elements.Select(e => e.Type + (e.Name is null ? "" : " " + CSharpWriter.Name(e.Name)))) + ")";
+      }
       case VbName name: {
         if (this.FindLocal(name.Identifier) is { } local)
           return local.Type;

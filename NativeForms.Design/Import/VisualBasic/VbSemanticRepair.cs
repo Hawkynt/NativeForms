@@ -439,6 +439,13 @@ internal static class VbSemanticRepair {
           if (node.FirstAncestorOrSelf<MemberAccessExpressionSyntax>() is { } staticAccess && model.GetSymbolInfo(staticAccess, token).CandidateSymbols.FirstOrDefault()?.ContainingType is { } owner)
             this.Replace(staticAccess.Expression, owner.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat));
           break;
+        case "CS0170":
+          // A field of a tuple or structure: the variable that holds it needs the value.
+          var holder = node;
+          while (holder is MemberAccessExpressionSyntax field)
+            holder = field.Expression;
+          this.Unassigned(holder);
+          break;
       }
     }
 

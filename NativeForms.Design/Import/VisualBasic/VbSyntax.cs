@@ -34,6 +34,14 @@ internal sealed class VbArrayType(VbType element, IReadOnlyList<int> ranks) : Vb
   internal IReadOnlyList<int> Ranks { get; } = ranks;
 }
 
+/// <summary>One element of a tuple type: <c>Integer</c> or <c>X As Integer</c>.</summary>
+internal sealed record VbTupleElement(VbToken? Name, VbType Type);
+
+/// <summary><c>(Integer, String)</c>, <c>(X As Integer, Y As Integer)</c>.</summary>
+internal sealed class VbTupleType(IReadOnlyList<VbTupleElement> elements) : VbType {
+  internal IReadOnlyList<VbTupleElement> Elements { get; } = elements;
+}
+
 /// <summary><c>Integer?</c>.</summary>
 internal sealed class VbNullableType(VbType element) : VbType {
   internal VbType Element { get; } = element;
@@ -106,6 +114,11 @@ internal sealed class VbTypeOf(VbExpression operand, VbType type, bool negated) 
   internal VbExpression Operand { get; } = operand;
   internal VbType Type { get; } = type;
   internal bool Negated { get; } = negated;
+}
+
+/// <summary><c>(1, "a")</c>, <c>(X:=1, Y:=2)</c>.</summary>
+internal sealed class VbTuple(IReadOnlyList<VbArgument> elements) : VbExpression {
+  internal IReadOnlyList<VbArgument> Elements { get; } = elements;
 }
 
 internal sealed class VbParenthesized(VbExpression inner) : VbExpression {

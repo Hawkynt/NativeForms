@@ -804,7 +804,9 @@ internal sealed class VbParser {
   private VbType Type(bool allowArray = true, bool allowGenericArguments = true, bool allowKeywordNames = false) {
     var first = _p;
     VbType type;
-    if (this.Current.Kind == VbTokenKind.Keyword && Predefined.Contains(this.Current.Keyword!) && !this.PeekAt(1).Is(".")) {
+    if (this.Current.Is("(")) {
+      type = this.Node(this.TupleType(), first);
+    } else if (this.Current.Kind == VbTokenKind.Keyword && Predefined.Contains(this.Current.Keyword!) && !this.PeekAt(1).Is(".")) {
       type = this.Node(new VbPredefinedType(this.Next().Keyword!), first);
     } else {
       var global = false;
@@ -840,6 +842,23 @@ internal sealed class VbParser {
       type = this.Node(new VbArrayType(type, ranks), first);
     }
     return type;
+  }
+
+  private VbTupleType TupleType() {
+    this.Expect("(");
+    var elements = new List<VbTupleElement>();
+    do {
+      this.SkipLineEnds();
+      var name = this.PeekAt(1).IsKeyword("As") ? this.ExpectName() : null;
+      if (name is not null)
+        this.Next();
+      elements.Add(new(name, this.Type()));
+    } while (this.Accept(","));
+    this.BeforeClosing(")");
+    if (elements.Count < 2)
+      throw new SyntaxError("A tuple type has at least two elements.");
+    this.Expect(")");
+    return new(elements);
   }
 
   private VbToken TypeNameToken() {
@@ -1529,10 +1548,21 @@ internal sealed class VbParser {
           case "(": {
             this.Next();
             this.SkipLineEnds();
-            var inner = this.Expression();
+            var elements = new List<VbArgument>();
+            do {
+              this.SkipLineEnds();
+              var start = _p;
+              VbToken? name = null;
+              if (this.PeekAt(1).Is(":=")) {
+                name = this.ExpectName();
+                this.Next();
+                this.SkipLineEnds();
+              }
+              elements.Add(this.Node(new VbArgument(name, this.Expression()), start));
+            } while (this.Accept(","));
             this.BeforeClosing(")");
             this.Expect(")");
-            return this.Node(new VbParenthesized(inner), first);
+            return this.Node<VbExpression>(elements is [{ Name: null, Value: { } inner }] ? new VbParenthesized(inner) : new VbTuple(elements), first);
           }
           case "{":
             return this.CollectionLiteral();

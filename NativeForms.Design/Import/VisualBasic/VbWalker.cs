@@ -39,6 +39,7 @@ internal static class VbWalker {
     VbBinary n => Of(n.Left, n.Right),
     VbTypeOf n => Of(n.Operand),
     VbParenthesized n => Of(n.Inner),
+    VbTuple n => Arguments(n.Elements),
     VbCast n => Of(n.Operand),
     VbNameOf n => Of(n.Operand),
     VbNew n => Arguments(n.Arguments ?? []).Concat(n.Members?.Select(m => m.Value) ?? []).Concat(Of(n.Collection)),
