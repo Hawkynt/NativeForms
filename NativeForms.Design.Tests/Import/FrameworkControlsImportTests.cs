@@ -49,6 +49,12 @@ internal sealed class FrameworkControlsImportTests : ImportFixture {
     return (form, [.. backend.Created.OfType<HeadlessCanvasPeer>().Select(static c => c.RaisePaint().Operations.ToArray())]);
   }
 
+  /// <summary>What <c>Run()</c> of a converted type returns.</summary>
+  private static object? Run(WinFormsConversionResult result, string type) {
+    var tool = WinFormsTierTests.Create(result.Files, type);
+    return tool.GetType().GetMethod("Run")!.Invoke(tool, null);
+  }
+
   private static string Hex(Color color) => $"{color.R:X2}{color.G:X2}{color.B:X2}";
 
   private const string Designer = """
@@ -178,7 +184,7 @@ internal sealed class FrameworkControlsImportTests : ImportFixture {
 
     WinFormsConversionTests.Compile(result.Files);
     var guarded = result.Files.Where(static f => f.Value.Contains("WINFORMS_ORIGINAL", StringComparison.Ordinal)).Select(static f => f.Key);
-    var open = Open(result.Report).Where(static i => !i.Detail.StartsWith("A case went", StringComparison.Ordinal) && !i.Detail.StartsWith("The toolkit creates these itself", StringComparison.Ordinal));
+    var open = Open(result.Report).Where(static i => !i.Detail.StartsWith("A case went", StringComparison.Ordinal));
     Assert.Multiple(() => {
       Assert.That(guarded, Is.Empty, string.Join("\n", result.Files.Where(static f => f.Value.Contains("WINFORMS_ORIGINAL", StringComparison.Ordinal)).Select(static f => f.Value)));
       Assert.That(open, Is.Empty, string.Join("\n", open));
@@ -460,62 +466,109 @@ internal sealed class FrameworkControlsImportTests : ImportFixture {
   }
 
   [Test]
-  public void Given_APartOfAControlTheApplicationCreates_When_Converted_Then_ItIsReportedAndCompiles() {
+  public void Given_CollectionsOfTheApplication_When_Converted_Then_TheyAreListsOfTheirOwn() {
     var result = Convert(("Tool.cs", """
-      using System.Drawing;
+      using System;
+      using System.Collections.Generic;
       using System.Windows.Forms.Charting;
       using System.Windows.Forms.Charting.Diagrams;
       namespace Store {
-        class Tool {
+        public class Tool {
           private readonly DiagramNodeCollection _spare = new DiagramNodeCollection(null);
           private ChartPointCollection _points;
-          int Count(DiagramControl diagram, AdvancedChart chart) {
-            var edges = new DiagramEdgeCollection(diagram);
-            edges.Add(new DiagramEdge("a", "b"));
+          public string Run() {
+            var diagram = new DiagramControl();
+            var chart = new AdvancedChart();
+            DiagramEdgeCollection edges = new(owner: diagram) { new DiagramEdge("a", "b") };
             _points = new(chart);
+            _points.Add(new ChartPoint(1, 2));
             new ChartSeriesCollection(chart);
-            Told(new DiagramElementEventArgs(edges, new RectangleF()));
-            var bars = new OHLCDataCollection(chart);
-            return edges.Count + _spare.Count + bars.Count;
+            var node = new DiagramNode("n");
+            diagram.Nodes.Add(node);
+            _spare.Add(node);
+            _spare.RemoveAll(n => n.Id == "x");
+            var own = new Recent(diagram, 2) { new DiagramNode("1"), new DiagramNode("2") };
+            own.Add(new DiagramNode("3"));
+            DiagramNodeCollection shown = own.Count > 5 ? own : diagram.Nodes;
+            var bars = new Bars(chart);
+            bars.Add(new OHLCDataPoint(new DateTime(2025, 1, 1), 1, 2, 0, 1));
+            var all = new AllSeries(chart);
+            all.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.Ordinal));
+            return $"{edges.Count} {_points.Count} {_spare.Count} {own.Joined()} {diagram.Nodes.Count} {shown.Count} {bars.Count} {chart.OHLCData.Count} {all.Count}";
           }
-          static void Told(DiagramElementEventArgs e) { }
         }
+        /// <summary>The nodes used last.</summary>
+        public class Recent : DiagramNodeCollection {
+          private readonly int _most;
+          public Recent(DiagramControl diagram, int most) : base(diagram) { _most = most; }
+          public new void Add(DiagramNode node) {
+            base.Add(node);
+            Sort((a, b) => string.CompareOrdinal(b.Id, a.Id));
+            if (Count > _most) RemoveRange(_most, Count - _most);
+          }
+          public void Sort(Comparison<DiagramNode> by) { base.Sort(by); }
+          public string Joined() => string.Join("+", ConvertAll<string>(n => n.Id)) + (Exists(n => n.Id == "3") ? "!" : "");
+        }
+        public class Bars(AdvancedChart chart) : OHLCDataCollection(chart);
+        public class AllSeries(AdvancedChart chart) : ChartSeriesCollection(chart);
       }
       """));
     WinFormsConversionTests.Compile(result.Files);
     var code = result.Files["Tool.cs"];
     Assert.Multiple(() => {
-      Assert.That(Open(result.Report).Select(static i => (i.Line, i.Item[(i.Item.LastIndexOf('.') + 1)..])).Order(), Is.EqualTo(new[] {
-        (6, "DiagramNodeCollection"), (9, "DiagramEdgeCollection"), (11, "ChartPointCollection"), (12, "ChartSeriesCollection"), (13, "DiagramElementEventArgs"),
-      }), string.Join("\n", Open(result.Report)));
-      Assert.That(Open(result.Report).Select(static i => i.Original), Does.Contain("new DiagramEdgeCollection(diagram)"));
-      Assert.That(code, Does.Contain("throw new global::System.NotSupportedException(\"DiagramEdgeCollection\")").And.Contain("new OHLCDataCollection(chart)"), code);
+      Assert.That(Open(result.Report), Is.Empty, string.Join("\n", Open(result.Report)));
+      Assert.That(code, Does.Contain("DiagramCollection<DiagramNode> _spare = new DiagramList<DiagramNode>(null);").And.Contain("class Recent : DiagramList<DiagramNode>")
+        .And.Contain("DiagramCollection<DiagramEdge> edges = new DiagramList<DiagramEdge>(owner: diagram)").And.Contain("_points = new ChartPointList(chart);").And.Contain(": ChartSeriesList(chart)"), code);
+      Assert.That(Run(result, "Store.Tool"), Is.EqualTo("1 1 1 3+2! 1 1 1 0 0"), code);
     });
   }
 
   [Test]
-  public void Given_ASettingOfTheOriginalsDrawing_When_Converted_Then_TheAssignmentGoesAndIsReported() {
+  public void Given_ObjectsOfTheApplicationInADiagram_When_Converted_Then_ClicksCarryThem() {
     var result = Convert(("Tool.cs", """
       using System.Drawing;
       using System.Windows.Forms.Charting.Diagrams;
-      using System.Windows.Forms.Charting.Diagrams.Renderers;
       namespace Store {
-        class Tool {
-          float Rings(DiagramControl diagram) {
-            var map = new MindMapDiagramRenderer { MinRadius = 60 };
-            map.RadiusIncrement = 90;
-            diagram.CustomRenderer = map;
-            return map.MinRadius;
+        public class Spot { public string Name = "spot"; }
+        public class Tool {
+          private object _last;
+          public string Run() {
+            var node = new DiagramNode("n");
+            return Told(new DiagramElementEventArgs(new Spot(), new RectangleF(1, 2, 3, 4))) + "|" + Told(new(node, default)) + "|" + Told(new DiagramElementEventArgs(null, default));
+          }
+          string Told(DiagramElementEventArgs e) {
+            _last = e.Element;
+            var kind = e.Element switch { DiagramNode n => "node " + n.Id, DiagramEdge _ => "edge", _ => "other" };
+            if (e.Element is Spot spot) kind += " " + spot.Name;
+            if (e is { Element: Spot { Name: "spot" } }) kind += " again";
+            if (e is { Element: DiagramNode }) kind += " again";
+            if ((e?.Element as DiagramNode)?.Id == "n") kind += " n";
+            return kind + " " + e.ElementTypeName + " " + e.Bounds.Width + (_last == e.Element);
           }
         }
       }
       """));
-    var code = result.Files["Tool.cs"];
     WinFormsConversionTests.Compile(result.Files);
+    var code = result.Files["Tool.cs"];
     Assert.Multiple(() => {
-      Assert.That(code, Does.Not.Contain("RadiusIncrement").And.Not.Contain("MinRadius").And.Contain("return 80f;").And.Contain("diagram.CustomRenderer = map;"), code);
-      Assert.That(result.Report.Items.Select(static i => i.Item), Has.Some.Contains("RadiusIncrement").And.Some.Contains("MinRadius"));
+      Assert.That(Open(result.Report), Is.Empty, string.Join("\n", Open(result.Report)));
+      Assert.That(code, Does.Contain("e.Element switch { DiagramNode n").And.Contain("e.Subject is Spot spot").And.Contain("_last = e.Subject;").And.Contain("e?.Element as DiagramNode"), code);
+      Assert.That(Run(result, "Store.Tool"), Is.EqualTo("other spot again Spot 3True|node n again n DiagramNode 0True|other Unknown 0True"), code);
     });
+  }
+
+  [Test]
+  public void Given_AHandlerThatAsksForTheDiagramsOwnElements_When_Converted_Then_ItNeedsNoFurtherPackage() {
+    var result = Convert(("Tool.cs", """
+      using System.Windows.Forms.Charting.Diagrams;
+      namespace Store {
+        class Tool {
+          void Listen(DiagramControl diagram) { diagram.ElementClicked += (s, e) => { if (e.Element is DiagramNode node && node.Id != "") diagram.Title = node.Label; }; }
+        }
+      }
+      """));
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.That(result.Files["Tool.cs"], Does.Contain("e.Element is DiagramNode node").And.Not.Contain("Diagrams.WinForms"));
   }
 
   [Test]
@@ -533,10 +586,12 @@ internal sealed class FrameworkControlsImportTests : ImportFixture {
             funnel.NeckHeight = 0.5f;
             chart.CustomRenderer = funnel;
             chart.CustomRenderer = new CandlestickRenderer { BullishColor = Color.Teal };
+            var map = new MindMapDiagramRenderer { MinRadius = 60 };
+            map.RadiusIncrement = 90;
             var tree = new OrgChartDiagramRenderer { NodeWidth = 160, LevelSpacing = 30 };
             tree.NodeHeight += 10;
             diagram.CustomRenderer = tree;
-            return funnel.NeckWidth + tree.NodeHeight;
+            return funnel.NeckWidth + tree.NodeHeight + map.MinRadius;
           }
         }
       }
@@ -544,7 +599,7 @@ internal sealed class FrameworkControlsImportTests : ImportFixture {
     var code = result.Files["Tool.cs"];
     WinFormsConversionTests.Compile(result.Files);
     Assert.Multiple(() => {
-      Assert.That(code, Does.Contain("NeckWidth = 0.2f").And.Contain("funnel.NeckHeight = 0.5f;").And.Contain("BullishColor = Color.Teal").And.Contain("LevelSpacing = 30").And.Contain("tree.NodeHeight += 10;"), code);
+      Assert.That(code, Does.Contain("NeckWidth = 0.2f").And.Contain("funnel.NeckHeight = 0.5f;").And.Contain("BullishColor = Color.Teal").And.Contain("LevelSpacing = 30").And.Contain("tree.NodeHeight += 10;").And.Contain("MinRadius = 60").And.Contain("map.RadiusIncrement = 90;"), code);
       Assert.That(Open(result.Report), Is.Empty, string.Join("\n", Open(result.Report)));
     });
   }

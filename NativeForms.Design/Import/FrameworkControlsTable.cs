@@ -133,7 +133,6 @@ internal static class FrameworkControlsTable {
     [Diagrams + "DiagramControl.NetworkData"] = new() { Read = "{0}" },
     [Diagrams + "DiagramControl.CustomRenderer"] = new() { Read = "({0}.CustomRenderer as global::" + DiagramCompat + "GraphicsDiagramRenderer)" },
     [Diagrams + "Renderers.NetworkTopologyDiagramRenderer.Layout"] = new("Arrangement"),
-    [Diagrams + "DiagramElementEventArgs.ElementTypeName"] = new() { Read = "{0}.Element.GetType().Name" },
     [Diagrams + "DiagramHierarchyNode.Children"] = new() { List = "ChildList" },
     [Diagrams + "DiagramClassNode.Fields"] = new() { List = "FieldList" },
     [Diagrams + "DiagramClassNode.Methods"] = new() { List = "MethodList" },
@@ -155,15 +154,6 @@ internal static class FrameworkControlsTable {
     [Charts + "AdvancedChart.GetRenderer"] = ChartCompat + "GraphicsChartRenderer.Registered",
     [Diagrams + "DiagramControl.RegisterRenderer"] = Diagram + "DiagramRenderers.Register",
     [Diagrams + "DiagramControl.GetRenderer"] = DiagramCompat + "GraphicsDiagramRenderer.Registered",
-  }.ToFrozenDictionary(StringComparer.Ordinal);
-
-  /// <summary>
-  /// The settings of the original's renderers the toolkit's have no equivalent for, each with the value the original starts
-  /// with: an assignment goes, a read gets that value.
-  /// </summary>
-  private static readonly FrozenDictionary<string, string> Looks = new Dictionary<string, string>(StringComparer.Ordinal) {
-    [Charts + "Diagrams.Renderers.MindMapDiagramRenderer.MinRadius"] = "80f",
-    [Charts + "Diagrams.Renderers.MindMapDiagramRenderer.RadiusIncrement"] = "100f",
   }.ToFrozenDictionary(StringComparer.Ordinal);
 
   /// <summary>A font the toolkit has as <c>Font?</c>, where the original has a reference that may be <see langword="null"/>: read as the font drawn with.</summary>
@@ -203,6 +193,16 @@ internal static class FrameworkControlsTable {
     return (Toolkit.Value.GetTypeByMetadataName(ChartCompat + simple) is not null ? ChartCompat : Chart) + simple;
   }
 
+  /// <summary>
+  /// The full name of the type application code creates or derives from. A collection it creates itself is shown by no
+  /// control in the original, so it becomes a list of its own, assignable to the type the control's collections have.
+  /// </summary>
+  internal static string OwnTypeName(INamedTypeSymbol type) => type.OriginalDefinition.ToDisplayString() switch {
+    Charts + "ChartSeriesCollection" => ChartCompat + "ChartSeriesList",
+    Charts + "ChartPointCollection" => ChartCompat + "ChartPointList",
+    _ => TypeName(type).Replace(Diagram + "DiagramCollection<", DiagramCompat + "DiagramList<", StringComparison.Ordinal),
+  };
+
   /// <summary>What a list of the original holds, or <see langword="null"/> for a type that is none.</summary>
   internal static INamedTypeSymbol? Element(INamedTypeSymbol type)
     => type.BaseType is { Name: "List", TypeArguments: [INamedTypeSymbol element] } ? element : null;
@@ -231,8 +231,6 @@ internal static class FrameworkControlsTable {
       return (listed ?? new(), import);
     if (listed?.Read is not null)
       return (listed, null);
-    if (Looks.GetValueOrDefault(Key(member)) is { } value)
-      return (new() { Dropped = "The original sets thoughts out on rings; the toolkit's stand to the right and left, as far out as their texts need.", Read = value }, null);
     return null;
   }
 
@@ -243,11 +241,6 @@ internal static class FrameworkControlsTable {
         return true;
     return false;
   }
-
-  /// <summary>Whether application code can create a type as it did the original.</summary>
-  internal static bool CanCreate(INamedTypeSymbol type)
-    => type.Name != "DiagramElementEventArgs" && Find(TypeName(type)) is { } target
-      && (target.IsAbstract || target.InstanceConstructors.Any(static c => c.DeclaredAccessibility == Accessibility.Public));
 
   private static string Key(ISymbol member) => $"{member.ContainingType.OriginalDefinition.ToDisplayString()}.{member.Name}";
 

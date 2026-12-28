@@ -598,7 +598,10 @@ internal sealed class WinFormsTierTests : ImportFixture {
   }
 
   /// <summary>Compiles the converted files against the toolkit and the compatibility package, and creates the form.</summary>
-  internal static Form Run(IReadOnlyDictionary<string, string> files) {
+  internal static Form Run(IReadOnlyDictionary<string, string> files) => (Form)Create(files, "Store.Shop");
+
+  /// <summary>Compiles the converted files and creates an object of one of their types.</summary>
+  internal static object Create(IReadOnlyDictionary<string, string> files, string type) {
     WinFormsConversionTests.Compile(files);
     var compilation = WinFormsReference.Instance.Toolkit
       .AddSyntaxTrees(files.Select(f => CSharpSyntaxTree.ParseText(f.Value, path: f.Key)))
@@ -609,7 +612,7 @@ internal sealed class WinFormsTierTests : ImportFixture {
     Assert.That(emitted.Success, Is.True, string.Join("\n", emitted.Diagnostics));
     _ = typeof(ControlCompat);
     var assembly = Assembly.Load(image.ToArray());
-    return (Form)Activator.CreateInstance(assembly.GetType("Store.Shop")!)!;
+    return Activator.CreateInstance(assembly.GetType(type)!)!;
   }
 
   internal static T Field<T>(object owner, string name)

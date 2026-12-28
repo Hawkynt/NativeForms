@@ -97,6 +97,8 @@ internal static class FrameworkControlsUsage {
 
     var protecteds = type.GetMembers().OfType<IMethodSymbol>().Where(static m => m is { MethodKind: MethodKind.Ordinary, DeclaredAccessibility: Accessibility.Protected }).ToArray();
     var overridable = Lineage(type).SelectMany(static t => t.GetMembers()).Where(m => SymbolEqualityComparer.Default.Equals(m.ContainingType, type) || m.IsAbstract).Where(static m => (m.IsVirtual || m.IsAbstract) && m is IPropertySymbol or IMethodSymbol { MethodKind: MethodKind.Ordinary, IsOverride: false }).Where(static m => m.IsVirtual || m.IsAbstract).ToArray();
+    if (type.BaseType is { Name: "List" })
+      code.AppendLine($"class Own_{id} : {name} {{ Own_{id}() : base(default({Name(type.InstanceConstructors.Single().Parameters.Single().Type)})) {{ }} }}");
     if (protecteds.Length + overridable.Length == 0)
       return code.ToString();
     code.AppendLine($"class Own_{id} : {name} {{");
