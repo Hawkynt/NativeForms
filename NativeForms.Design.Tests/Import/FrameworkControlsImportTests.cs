@@ -497,15 +497,15 @@ internal sealed class FrameworkControlsImportTests : ImportFixture {
   public void Given_ASettingOfTheOriginalsDrawing_When_Converted_Then_TheAssignmentGoesAndIsReported() {
     var result = Convert(("Tool.cs", """
       using System.Drawing;
-      using System.Windows.Forms.Charting;
-      using System.Windows.Forms.Charting.Renderers;
+      using System.Windows.Forms.Charting.Diagrams;
+      using System.Windows.Forms.Charting.Diagrams.Renderers;
       namespace Store {
         class Tool {
-          float Neck(AdvancedChart chart) {
-            var funnel = new FunnelChartRenderer { NeckWidth = 0.2f };
-            funnel.NeckHeight = 0.5f;
-            chart.CustomRenderer = funnel;
-            return funnel.NeckWidth;
+          float Rings(DiagramControl diagram) {
+            var map = new MindMapDiagramRenderer { MinRadius = 60 };
+            map.RadiusIncrement = 90;
+            diagram.CustomRenderer = map;
+            return map.MinRadius;
           }
         }
       }
@@ -513,8 +513,39 @@ internal sealed class FrameworkControlsImportTests : ImportFixture {
     var code = result.Files["Tool.cs"];
     WinFormsConversionTests.Compile(result.Files);
     Assert.Multiple(() => {
-      Assert.That(code, Does.Not.Contain("NeckHeight").And.Not.Contain("NeckWidth").And.Contain("return 0.3f;").And.Contain("chart.CustomRenderer = funnel;"), code);
-      Assert.That(result.Report.Items.Select(static i => i.Item), Has.Some.Contains("NeckWidth").And.Some.Contains("NeckHeight"));
+      Assert.That(code, Does.Not.Contain("RadiusIncrement").And.Not.Contain("MinRadius").And.Contain("return 80f;").And.Contain("diagram.CustomRenderer = map;"), code);
+      Assert.That(result.Report.Items.Select(static i => i.Item), Has.Some.Contains("RadiusIncrement").And.Some.Contains("MinRadius"));
+    });
+  }
+
+  [Test]
+  public void Given_SettingsOfTheOriginalsRenderers_When_Converted_Then_TheyStayAndNothingIsReported() {
+    var result = Convert(("Tool.cs", """
+      using System.Drawing;
+      using System.Windows.Forms.Charting;
+      using System.Windows.Forms.Charting.Renderers;
+      using System.Windows.Forms.Charting.Diagrams;
+      using System.Windows.Forms.Charting.Diagrams.Renderers;
+      namespace Store {
+        class Tool {
+          float Set(AdvancedChart chart, DiagramControl diagram) {
+            var funnel = new FunnelChartRenderer { NeckWidth = 0.2f };
+            funnel.NeckHeight = 0.5f;
+            chart.CustomRenderer = funnel;
+            chart.CustomRenderer = new CandlestickRenderer { BullishColor = Color.Teal };
+            var tree = new OrgChartDiagramRenderer { NodeWidth = 160, LevelSpacing = 30 };
+            tree.NodeHeight += 10;
+            diagram.CustomRenderer = tree;
+            return funnel.NeckWidth + tree.NodeHeight;
+          }
+        }
+      }
+      """));
+    var code = result.Files["Tool.cs"];
+    WinFormsConversionTests.Compile(result.Files);
+    Assert.Multiple(() => {
+      Assert.That(code, Does.Contain("NeckWidth = 0.2f").And.Contain("funnel.NeckHeight = 0.5f;").And.Contain("BullishColor = Color.Teal").And.Contain("LevelSpacing = 30").And.Contain("tree.NodeHeight += 10;"), code);
+      Assert.That(Open(result.Report), Is.Empty, string.Join("\n", Open(result.Report)));
     });
   }
 
