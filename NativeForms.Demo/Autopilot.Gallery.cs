@@ -25,7 +25,7 @@ internal sealed partial class Autopilot {
     "30-native", "31-web", "32-diagram",
     "33-mdi",
     "34-print",
-    "35-charts",
+    "35-charts", "36-chart-types",
   ];
 
   /// <summary>Poses and photographs every page and every state worth a picture.</summary>
@@ -45,6 +45,7 @@ internal sealed partial class Autopilot {
       this.Screenshot(names[i]);
     }
 
+    this.CaptureChartFamilies();
     this.CaptureComboDropDown();
     this.CaptureColorMixer();
     this.CaptureCalendarDropDown();
@@ -57,6 +58,22 @@ internal sealed partial class Autopilot {
     this.CaptureMessageBox();
     this.CaptureCustomMessageBox();
     this.CaptureTaskDialog();
+  }
+
+  /// <summary>The Chart types page once per group after the first, which its page shot shows.</summary>
+  private void CaptureChartFamilies() {
+    this.SelectTab("Chart types");
+    this.Pristine();
+    var families = _form.Part<ListBox>("chartTypes.families");
+    for (var i = 1; i < ChartSamples.Families.Length; ++i) {
+      var index = i;
+      this.Do(() => families.SelectedIndex = index);
+      this.Settle(200);
+      this.Screenshot($"36-chart-types-{ChartSamples.Families[i].Name.ToLowerInvariant().Replace(' ', '-')}");
+    }
+
+    this.Do(() => families.SelectedIndex = 0);
+    this.Settle(80);
   }
 
   /// <summary>The docking page with its document tabs moved to a side (vertical) strip.</summary>

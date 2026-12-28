@@ -61,6 +61,36 @@ public enum ChartType {
 
   /// <summary>Financial bars from high, low, open and close (<c>YValues[0..3]</c>) with open and close ticks.</summary>
   OHLC,
+
+  /// <summary>Horizontal bars stacked away from a centre line: negative values to the left, positive ones to the right, on a symmetric axis (survey answers).</summary>
+  DivergingStackedBar,
+
+  /// <summary>A dot at each value on a thin stem from zero.</summary>
+  Lollipop,
+
+  /// <summary>A dot per value on a horizontal guide line per category.</summary>
+  DotPlot,
+
+  /// <summary>The dots of two or more series on one row per category, joined by a line: the gap is the message.</summary>
+  Dumbbell,
+
+  /// <summary>A bar for a value over bands of ranges, with a mark at its target (<c>YValues</c>: value, target, then the end of each range).</summary>
+  Bullet,
+
+  /// <summary>Each series a polygon over spokes, one spoke per category.</summary>
+  Radar,
+
+  /// <summary>Slices of equal angle whose radius follows the value.</summary>
+  PolarArea,
+
+  /// <summary>Slices of equal angle whose area follows the value (Florence Nightingale's rose).</summary>
+  Nightingale,
+
+  /// <summary>A capped line from a low to a high value per point, with a dot at an optional middle (<c>YValues</c>: low, high, middle).</summary>
+  RangePlot,
+
+  /// <summary>A small line chart per series in a grid, all on the same scales.</summary>
+  SmallMultiples,
 }
 
 /// <summary>The shape drawn at a data point.</summary>

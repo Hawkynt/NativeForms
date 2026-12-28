@@ -62,6 +62,16 @@ public static class ChartRenderers {
     ChartType.Bubble => ScatterRenderer.Bubble,
     ChartType.Candlestick => FinancialRenderer.Candlestick,
     ChartType.OHLC => FinancialRenderer.Ohlc,
+    ChartType.DivergingStackedBar => DivergingBarRenderer.StackedBar,
+    ChartType.Lollipop => LollipopRenderer.Lollipop,
+    ChartType.DotPlot => LollipopRenderer.DotPlot,
+    ChartType.Dumbbell => DumbbellRenderer.Dumbbell,
+    ChartType.Bullet => BulletRenderer.Bullet,
+    ChartType.Radar => RadarRenderer.Radar,
+    ChartType.PolarArea => PolarAreaRenderer.PolarArea,
+    ChartType.Nightingale => PolarAreaRenderer.Nightingale,
+    ChartType.RangePlot => RangePlotRenderer.RangePlot,
+    ChartType.SmallMultiples => SmallMultiplesRenderer.SmallMultiples,
     _ => null,
   };
 }

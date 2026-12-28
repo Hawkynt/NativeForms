@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/badge/license-LGPL--3.0--or--later-blue)](https://www.gnu.org/licenses/lgpl-3.0.html)
 [![CI](https://img.shields.io/github/actions/workflow/status/Hawkynt/NativeForms/ci.yml?branch=main&label=CI)](https://github.com/Hawkynt/NativeForms/actions/workflows/ci.yml)
 
-> An owner-drawn `Chart` for NativeForms: line, spline, step, area, stacked, column, bar, pie, donut, scatter, bubble, candlestick and OHLC series with axes, legends, titles, hit testing, tooltips and selection, drawn in the platform's theme.
+> An owner-drawn `Chart` for NativeForms: line, spline, step, area, stacked, column, bar, pie, donut, scatter, bubble, candlestick, OHLC, radar, bullet, dumbbell and further series with axes, legends, titles, hit testing, tooltips and selection, drawn in the platform's theme.
 
 ## 📦 Installation
 
@@ -18,7 +18,7 @@ A separate package so the core stays small: install it where charts are wanted. 
 ## ✨ Features
 
 - The model of WinForms charts: `Series` of `ChartPoint`s with `XValue`/`YValues`, `Points.AddXY`/`AddY`/`DataBindXY`/`DataBindY`, `ChartAreas`, `Legends` and `Titles` found by name, `IsValueShownAsLabel`, `LabelFormat` and the label keywords `#VALY`, `#VALX`, `#PERCENT`, `#TOTAL`, `#AXISLABEL`, `#SERIESNAME` with `{format}`.
-- 19 chart types, each drawn by a `ChartRenderer`: `Line`, `Spline`, `Step`, `Area`, `StepArea`, `StackedArea`, `StackedArea100`, `Column`, `Bar`, `StackedColumn`, `StackedBar`, `StackedColumn100`, `StackedBar100`, `Pie`, `Donut`, `Scatter`, `Bubble`, `Candlestick`, `OHLC`. Series of different types share an area.
+- 29 chart types, each drawn by a `ChartRenderer`: `Line`, `Spline`, `Step`, `Area`, `StepArea`, `StackedArea`, `StackedArea100`, `Column`, `Bar`, `StackedColumn`, `StackedBar`, `StackedColumn100`, `StackedBar100`, `Pie`, `Donut`, `Scatter`, `Bubble`, `Candlestick`, `OHLC`, and for comparisons `DivergingStackedBar`, `Lollipop`, `DotPlot`, `Dumbbell`, `Bullet`, `Radar`, `PolarArea`, `Nightingale`, `RangePlot`, `SmallMultiples`. Series of different types share an area.
 - Axes with automatic round ranges, `Minimum`/`Maximum`/`Interval`, logarithmic and date scales, inverted axes, major and minor grids, a secondary value axis, and labels thinned out where they would overlap.
 - A palette derived from the theme's accent (pure colours in high contrast), or one of the WinForms and FrameworkExtensions palettes, or your own.
 - `HitTest(x, y)` names the point, label, legend item, axis, title or plot under a point; hover tips, single/multiple/series selection, a crosshair, and legend items that hide and show their series or slice.

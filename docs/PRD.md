@@ -2539,9 +2539,27 @@ strategy (may differ per platform; note exceptions inline).
       slice; `Customize`/`PrePaint`/`PostPaint`, `DataPointClicked`/`DataPointHovered`. Laid out once per
       change of data, size or theme; a repaint of every type allocates nothing (`ChartTests`,
       `PaintAllocationTests`, autopilot "Charts"). The remaining FrameworkExtensions chart families are
-      #555, the diagram control #556, the import of the FrameworkExtensions charts #557. The WinForms
+      the next box, the diagram control #556, the import of the FrameworkExtensions charts #557. The WinForms
       importer converts DataVisualization charts, restoring their defaults, and swaps the package
       (`WinFormsConversionTests`, `WinFormsTierTests`); the designer lists and round-trips `Chart`
+- [ ] Chart families (owner, #555) — the other renderer families of FrameworkExtensions' `AdvancedChart`,
+      in the same package and model. A `ShapeRenderer` lays its series out as `ChartShapes` (rectangles,
+      ellipses, polygons, lines, texts, each naming its series and point); drawing, hover, selection and
+      hit testing on the exact shape come from that list, and a repaint replays it without allocating.
+      Checked for every type: its geometry, points found where they are drawn, empty and broken data, a
+      zero-allocation repaint (`ChartTypeTests`, `PaintAllocationTests`, gallery page "Chart types")
+  - [x] Comparison: `DivergingStackedBar`, `Lollipop`, `DotPlot`, `Dumbbell`, `Bullet`, `Radar`,
+        `PolarArea`, `Nightingale`, `RangePlot`, `SmallMultiples` (`ComparisonChartTests`)
+  - [ ] Trend: stream graph, sparkline, range area, bump area, barcode
+  - [ ] Part-to-whole: semi-circle and nested donut, treemaps, sunburst, waffle, icicle, mosaic, Marimekko, parliament, unit
+  - [ ] Distribution: histograms, box plot, violin, density, beeswarm, strip, jitter, ridgeline, horizon, cumulative, population pyramid, one-dimensional heatmap
+  - [ ] Correlation: categorical and connected scatter, heatmap, correlogram, scatter matrix, hexbin, contour, quadrant, matrix
+  - [ ] Ranking: ordered bar, slope, bump, parallel coordinates, radial bar, table heatmap, table
+  - [ ] Geospatial: choropleth, geographic heatmap, tile map, bubble map, connection map, dot map
+  - [ ] Temporal: timeline, Gantt, calendar heatmap, seasonal, spiral
+  - [ ] Financial: Kagi, Renko, waterfall, point and figure
+  - [ ] Specialized: funnel, pyramid, gauges, word cloud, pictogram, Venn, Euler, icon array
+  - [ ] Animation styles without per-frame allocation
 - [x] Virtual list mode — `VirtualMode` on `ListView` (and later `DataGridView`/`TreeView`): rows served
       by a `RetrieveVirtualItem`-style delegate over a `VirtualListSize`, so a huge folder or search
       result never materialises every item. Currently every row is a live object
